@@ -1,5 +1,7 @@
 # 01 — Sentry Surface Audit
 
+> **Note (2026-11-30):** this is the pre-migration snapshot of 2026-05-19. The `apps/web`, `apps/server` and `fpp-analytics` paths, the Sentry packages and their env vars were removed when the OTEL migration shipped. Current telemetry lives in `packages/telemetry` (see [05-observability-v2](05-observability-v2.md)).
+
 **Purpose:** parity checklist. Everything Sentry does for fpp today must have an OTEL → HyperDX equivalent or a documented "intentionally dropped" reason.
 
 **Scope:** `apps/web` (Next.js 16 Pages Router on Vercel), `apps/server` (Bun/Elysia WebSocket), `fpp-analytics` (FastAPI). `@fpp/shared` and `@fpp/db` carry no Sentry — out of scope.
