@@ -45,8 +45,16 @@ test('a literal in a visible attribute is found, an id or a message is not', () 
   expect(literalAttributes('<div title="" aria-label="123" />')).toEqual([])
 })
 
-/** A copy of the package and one source file, with the real node_modules linked in: a tree to plant faults in. */
-function plant(edit: (tree: { readonly source: string; readonly de: string }) => void) {
+/** A run of `lingui extract` takes seconds on a loaded host, past the 5 s default. */
+const EXTRACT_TIMEOUT_MS = 30_000
+
+type Tree = { readonly source: string; readonly de: string }
+
+/**
+ * Checks a copy of the package and the room app's sources, with the real node_modules linked in: a tree to plant faults
+ * in. Never the checkout, because extraction rewrites the catalogues while other test files load them.
+ */
+function plant(edit: (tree: Tree) => void, checked: (tree: Tree) => void = () => {}) {
   const root = mkdtempSync(join(tmpdir(), 'fpp-messages-'))
   const here = join(import.meta.dirname, '..')
   const packageDir = join(root, 'packages/i18n')
@@ -58,56 +66,74 @@ function plant(edit: (tree: { readonly source: string; readonly de: string }) =>
   const sourceDir = join(root, 'apps/room/src')
   const real = join(here, '../../apps/room/src')
   cpSync(real, sourceDir, { recursive: true })
-  edit({
+  const tree = {
     source: join(sourceDir, 'features/lobby/lobby-page.tsx'),
     de: join(packageDir, 'locales/lobby/de.po'),
-  })
+  }
+  edit(tree)
   try {
-    return checkMessages({ packageDir, sourceDir })
+    const problems = checkMessages({ packageDir, sourceDir })
+    checked(tree)
+    return problems
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
 }
 
-test('the catalogue of the repository is true', () => {
-  const root = join(import.meta.dirname, '../../..')
-  const before = readFileSync(join(root, 'packages/i18n/locales/lobby/de.po'), 'utf8')
-  expect(
-    checkMessages({
-      packageDir: join(root, 'packages/i18n'),
-      sourceDir: join(root, 'apps/room/src'),
-    }),
-  ).toEqual([])
-  // The check reads: it leaves the files as they were.
-  expect(readFileSync(join(root, 'packages/i18n/locales/lobby/de.po'), 'utf8')).toBe(before)
-})
+test(
+  'the catalogue of the repository is true',
+  () => {
+    let before = ''
+    const problems = plant(
+      ({ de }) => {
+        before = readFileSync(de, 'utf8')
+      },
+      // The check reads: it leaves the files as they were.
+      ({ de }) => expect(readFileSync(de, 'utf8')).toBe(before),
+    )
+    expect(problems).toEqual([])
+  },
+  EXTRACT_TIMEOUT_MS,
+)
 
-test('a message used in code and missing in the catalogue fails', () => {
-  const problems = plant(({ source }) => {
-    const code = readFileSync(source, 'utf8')
-    writeFileSync(source, code.replace('{t`Start planning`}', '{t`Start planning now`}'))
-  })
-  expect(problems.some((problem) => problem.includes('out of date'))).toBe(true)
-})
+test(
+  'a message used in code and missing in the catalogue fails',
+  () => {
+    const problems = plant(({ source }) => {
+      const code = readFileSync(source, 'utf8')
+      writeFileSync(source, code.replace('{t`Start planning`}', '{t`Start planning now`}'))
+    })
+    expect(problems.some((problem) => problem.includes('out of date'))).toBe(true)
+  },
+  EXTRACT_TIMEOUT_MS,
+)
 
-test('a key missing in German fails, a key missing in Spanish does not', () => {
-  const missingDe = plant(({ de }) => {
-    const po = readFileSync(de, 'utf8')
-    writeFileSync(de, po.replace(/(msgid "Start planning"\n)msgstr "[^"]*"/, '$1msgstr ""'))
-  })
-  expect(missingDe).toContain('lobby/de.po: no de translation for "Start planning"')
-  const missingEs = plant(({ de }) => {
-    const es = de.replace('de.po', 'es.po')
-    const po = readFileSync(es, 'utf8')
-    writeFileSync(es, po.replace(/(msgid "Start planning"\n)msgstr "[^"]*"/, '$1msgstr ""'))
-  })
-  expect(missingEs).toEqual([])
-})
+test(
+  'a key missing in German fails, a key missing in Spanish does not',
+  () => {
+    const missingDe = plant(({ de }) => {
+      const po = readFileSync(de, 'utf8')
+      writeFileSync(de, po.replace(/(msgid "Start planning"\n)msgstr "[^"]*"/, '$1msgstr ""'))
+    })
+    expect(missingDe).toContain('lobby/de.po: no de translation for "Start planning"')
+    const missingEs = plant(({ de }) => {
+      const es = de.replace('de.po', 'es.po')
+      const po = readFileSync(es, 'utf8')
+      writeFileSync(es, po.replace(/(msgid "Start planning"\n)msgstr "[^"]*"/, '$1msgstr ""'))
+    })
+    expect(missingEs).toEqual([])
+  },
+  EXTRACT_TIMEOUT_MS,
+)
 
-test('a literal text in a visible attribute fails', () => {
-  const problems = plant(({ source }) => {
-    const code = readFileSync(source, 'utf8')
-    writeFileSync(source, code.replace('<main>', '<main aria-label="Lobby">'))
-  })
-  expect(problems.some((problem) => problem.includes('aria-label="Lobby"'))).toBe(true)
-})
+test(
+  'a literal text in a visible attribute fails',
+  () => {
+    const problems = plant(({ source }) => {
+      const code = readFileSync(source, 'utf8')
+      writeFileSync(source, code.replace('<main>', '<main aria-label="Lobby">'))
+    })
+    expect(problems.some((problem) => problem.includes('aria-label="Lobby"'))).toBe(true)
+  },
+  EXTRACT_TIMEOUT_MS,
+)
