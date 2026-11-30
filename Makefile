@@ -1,4 +1,4 @@
-.PHONY: help check deploy verify logs db-sync-from-prod db-setup-local analytics-update-local
+.PHONY: help check deploy verify verify-next logs db-sync-from-prod db-setup-local analytics-update-local
 
 # Public production hostnames for the web app and its two VPS services.
 # Overridable so `verify` can be pointed at a preview/staging host if needed.
@@ -9,6 +9,9 @@ ANALYTICS_URL ?= https://analytics.free-planning-poker.com/health
 # Compose service whose logs `make logs` tails. Server by default; override for
 # another container, e.g. `make logs SERVICE=fpp-analytics`.
 SERVICE ?= fpp-server
+
+# The v9 beta host's health URL, for `verify-next`.
+NEXT_URL ?= https://next.free-planning-poker.com/api/health
 
 help: ## List available targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*## .*$$' $(MAKEFILE_LIST) \
@@ -51,6 +54,13 @@ verify: ## Probe production health (web + server + analytics)
 	@curl -fsS $(ANALYTICS_URL) >/dev/null
 	@curl -fsS $(WEB_URL) >/dev/null
 	@echo "production healthy"
+
+# The factory reads its verify targets from master's project.yaml but runs them
+# in this branch's tree after a landing here, so the name has to exist here too.
+# Health only: master's Makefile owns the full beta-host check.
+verify-next: ## Probe the v9 beta host's health (for the factory's Watch on v1)
+	@curl -fsS $(NEXT_URL) >/dev/null
+	@echo "beta host healthy"
 
 # Bounded tail of a production container's logs over SSH, then return. Never
 # follows (-f). The container is matched by its Compose service label.
