@@ -20,5 +20,6 @@ description: Cut a Free Planning Poker release with release.yml - dry run, the l
 
 - **"No bump-eligible commits":** only `chore`, `test`, `style` and `build` landed since the last tag. Nothing to release.
 - **"Refusing a major bump":** find the breaking commit before passing `allow_major`.
+- **"lead.md is pending":** the version resolved to a patch. A lead written for a minor or major means the expected commit is missing; else delete the lead.
 - **"no fragment in .changes/unreleased":** nothing since the last release was written for users. The merges are deployed; there is no release to cut.
 - **The tag `v1-freeze` is not a version:** `.release-it.json` `git.tagMatch` skips it. By hand: `git describe --tags --abbrev=0 --match '[0-9]*.[0-9]*.[0-9]*'`.

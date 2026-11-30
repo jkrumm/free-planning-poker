@@ -91,6 +91,15 @@ describe('release notes', () => {
     expect(staged).toContain('CHANGELOG.md')
   })
 
+  test('a patch with a pending lead is refused, so the lead is not spent on it', () => {
+    const cwd = releaseRepo()
+    fragment(cwd, 'Fixed', 'The timer no longer jumps.')
+    lead(cwd, 'Free Planning Poker is rebuilt.')
+    expect(() => prepare(cwd, '8.5.1')).toThrow('a patch, which has no lead')
+    expect(pending(cwd)).toContain('lead.md')
+    expect(refusal(cwd, '8.6.0')).toBeUndefined()
+  })
+
   test('a release with no fragment is refused and writes nothing; a major may stand on its lead', () => {
     const cwd = releaseRepo()
     expect(refusal(cwd, '8.5.1')).toContain('bunx changie new')

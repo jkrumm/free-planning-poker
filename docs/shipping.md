@@ -76,6 +76,7 @@ The run **fails** instead of releasing in these cases:
 | No bump-eligible commits since the last tag | Otherwise the run is green and releases nothing |
 | Major bump without `allow_major=true` | A stray `feat!:` or `BREAKING CHANGE:` footer can't cut a major by accident |
 | No fragment (a major may stand on its lead) | `changie batch` exits 0 with empty notes |
+| A patch while `lead.md` is pending | The batch would spend the lead of the coming minor or major on it |
 
 The release commit `chore: release v<version>` lands on `master` without `[skip ci]`: `deploy-site.yml` runs on it because `CHANGELOG.md` changed, which is how `/roadmap` shows the release, and `deploy-next.yml` because `package.json` did. It does not touch v1.
 
