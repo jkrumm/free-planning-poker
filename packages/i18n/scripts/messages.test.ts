@@ -45,9 +45,6 @@ test('a literal in a visible attribute is found, an id or a message is not', () 
   expect(literalAttributes('<div title="" aria-label="123" />')).toEqual([])
 })
 
-/** A run of `lingui extract` takes seconds on a loaded host, past the 5 s default. */
-const EXTRACT_TIMEOUT_MS = 30_000
-
 type Tree = { readonly source: string; readonly de: string }
 
 /**
@@ -80,60 +77,44 @@ function plant(edit: (tree: Tree) => void, checked: (tree: Tree) => void = () =>
   }
 }
 
-test(
-  'the catalogue of the repository is true',
-  () => {
-    let before = ''
-    const problems = plant(
-      ({ de }) => {
-        before = readFileSync(de, 'utf8')
-      },
-      // The check reads: it leaves the files as they were.
-      ({ de }) => expect(readFileSync(de, 'utf8')).toBe(before),
-    )
-    expect(problems).toEqual([])
-  },
-  EXTRACT_TIMEOUT_MS,
-)
+test('the catalogue of the repository is true', () => {
+  let before = ''
+  const problems = plant(
+    ({ de }) => {
+      before = readFileSync(de, 'utf8')
+    },
+    // The check reads: it leaves the files as they were.
+    ({ de }) => expect(readFileSync(de, 'utf8')).toBe(before),
+  )
+  expect(problems).toEqual([])
+})
 
-test(
-  'a message used in code and missing in the catalogue fails',
-  () => {
-    const problems = plant(({ source }) => {
-      const code = readFileSync(source, 'utf8')
-      writeFileSync(source, code.replace('{t`Start planning`}', '{t`Start planning now`}'))
-    })
-    expect(problems.some((problem) => problem.includes('out of date'))).toBe(true)
-  },
-  EXTRACT_TIMEOUT_MS,
-)
+test('a message used in code and missing in the catalogue fails', () => {
+  const problems = plant(({ source }) => {
+    const code = readFileSync(source, 'utf8')
+    writeFileSync(source, code.replace('{t`Start planning`}', '{t`Start planning now`}'))
+  })
+  expect(problems.some((problem) => problem.includes('out of date'))).toBe(true)
+})
 
-test(
-  'a key missing in German fails, a key missing in Spanish does not',
-  () => {
-    const missingDe = plant(({ de }) => {
-      const po = readFileSync(de, 'utf8')
-      writeFileSync(de, po.replace(/(msgid "Start planning"\n)msgstr "[^"]*"/, '$1msgstr ""'))
-    })
-    expect(missingDe).toContain('lobby/de.po: no de translation for "Start planning"')
-    const missingEs = plant(({ de }) => {
-      const es = de.replace('de.po', 'es.po')
-      const po = readFileSync(es, 'utf8')
-      writeFileSync(es, po.replace(/(msgid "Start planning"\n)msgstr "[^"]*"/, '$1msgstr ""'))
-    })
-    expect(missingEs).toEqual([])
-  },
-  EXTRACT_TIMEOUT_MS,
-)
+test('a key missing in German fails, a key missing in Spanish does not', () => {
+  const missingDe = plant(({ de }) => {
+    const po = readFileSync(de, 'utf8')
+    writeFileSync(de, po.replace(/(msgid "Start planning"\n)msgstr "[^"]*"/, '$1msgstr ""'))
+  })
+  expect(missingDe).toContain('lobby/de.po: no de translation for "Start planning"')
+  const missingEs = plant(({ de }) => {
+    const es = de.replace('de.po', 'es.po')
+    const po = readFileSync(es, 'utf8')
+    writeFileSync(es, po.replace(/(msgid "Start planning"\n)msgstr "[^"]*"/, '$1msgstr ""'))
+  })
+  expect(missingEs).toEqual([])
+})
 
-test(
-  'a literal text in a visible attribute fails',
-  () => {
-    const problems = plant(({ source }) => {
-      const code = readFileSync(source, 'utf8')
-      writeFileSync(source, code.replace('<main>', '<main aria-label="Lobby">'))
-    })
-    expect(problems.some((problem) => problem.includes('aria-label="Lobby"'))).toBe(true)
-  },
-  EXTRACT_TIMEOUT_MS,
-)
+test('a literal text in a visible attribute fails', () => {
+  const problems = plant(({ source }) => {
+    const code = readFileSync(source, 'utf8')
+    writeFileSync(source, code.replace('<main>', '<main aria-label="Lobby">'))
+  })
+  expect(problems.some((problem) => problem.includes('aria-label="Lobby"'))).toBe(true)
+})
