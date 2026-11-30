@@ -28,6 +28,8 @@ slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --name "fre
 # The unit tier's files run in 4 worker processes, each file in a fresh global (docs/development.md, Check tiers): one
 # process after another took the whole budget of check-fast. Not one per core, because several leads share the mini.
 UNIT_WORKERS = 4
+# Many unit tests spawn a CLI (lingui, drizzle-kit, changie, oxlint): bun's 5 s default fails them on a loaded host.
+UNIT_TIMEOUT_MS = 30000
 
 # Server-tier tests start Postgres and run in `make check` only.
 SERVER_TESTS = **/*.server.test.ts
@@ -74,7 +76,7 @@ check-fast: ## Before every push: format, lint, messages, Effect lint, types, bo
 	@$(call step,types (tsc),bunx --no-install tsc --noEmit -p tsconfig.json && bunx --no-install tsc --noEmit -p tsconfig.dom.json && bunx --no-install tsc --noEmit -p e2e/tsconfig.json && bunx --no-install tsc --noEmit -p load/k6/tsconfig.json)
 	@$(call step,boundaries (scripts/boundaries.ts),bun scripts/boundaries.ts)
 	@$(call step,release notes (scripts/check-fragment.sh),bash scripts/check-fragment.sh)
-	@$(call step,unit tests (bun test),bun test --parallel=$(UNIT_WORKERS) $(call JUNIT,unit) --path-ignore-patterns='$(SERVER_TESTS)' --path-ignore-patterns='$(SITE_TESTS)')
+	@$(call step,unit tests (bun test),bun test --parallel=$(UNIT_WORKERS) --timeout=$(UNIT_TIMEOUT_MS) $(call JUNIT,unit) --path-ignore-patterns='$(SERVER_TESTS)' --path-ignore-patterns='$(SITE_TESTS)')
 	@$(MAKE) --no-print-directory factory-files
 	@echo "==> check-fast passed"
 

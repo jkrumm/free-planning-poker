@@ -15,7 +15,7 @@ Many leads run their suites on one host at once, each in its own worktree, with 
 
 - **A port** comes from `freePort()` (`@fpp/test-kit/port`). No test listens on a fixed port, 7738 to 7740 included.
 - **A database** comes from `startPostgres()` (`@fpp/test-kit/postgres`): a private cluster from `PG_BIN_DIR` (or the `initdb` on PATH) in a temporary directory, on a free port; `stop()` deletes it. No test touches the mini's `fpp` database or any shared one. A file that starts Postgres is named `*.server.test.ts` and runs in `make check`, not in `check-fast`. Use nothing newer than PostgreSQL 16: the factory's step host runs 16, CI and production 18.
-- **Unit test files run in parallel** (`bun test --parallel`, `UNIT_WORKERS` in the `Makefile`), each in a fresh global: a test writes only into a temporary directory of its own, never into the checkout, where another file may be reading. A test that spawns a CLI takes an explicit timeout; 5 s is too short on a loaded host.
+- **Unit test files run in parallel** (`bun test --parallel`, `UNIT_WORKERS` in the `Makefile`), each in a fresh global: a test writes only into a temporary directory of its own, never into the checkout, where another file may be reading. The tier's timeout is `UNIT_TIMEOUT_MS`, not bun's 5 s: tests that spawn a CLI run past that on a loaded host.
 - **No sleep.** Time arrives through the injected clock or Effect's test clock; wait on an event, never on a timer.
 - **No module mocks.** Replace an adapter with its in-memory twin from room-core or `/sim`.
 - **A failing simulator seed is replayed before it is fixed**: `bun run sim --seed <n>` prints the same trace; commit the seed as a regression test that fails first, then the fix.
