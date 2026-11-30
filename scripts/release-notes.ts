@@ -7,17 +7,19 @@
  *   prepare <version>  check, then writes .changes/<version>.md (consuming the fragments and the lead), rebuilds
  *                      CHANGELOG.md and stages both, because release-it's own commit stages tracked files only
  *
- * A release needs a fragment. A major may instead stand on its lead (.changes/unreleased/lead.md).
+ * A release needs a fragment. A major may instead stand on its lead (.changes/unreleased/lead.md). A patch has no
+ * lead, so a pending one refuses it: the batch would spend the lead on the wrong release.
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const UNRELEASED = join('.changes', 'unreleased')
 /** changie resolves --header-path inside the unreleased directory. */
 const LEAD = 'lead.md'
 /** The changie that bun installed at the version package.json pins. */
-const CHANGIE = new URL('../node_modules/.bin/changie', import.meta.url).pathname
+const CHANGIE = fileURLToPath(new URL('../node_modules/.bin/changie', import.meta.url))
 
 function changie(cwd: string, args: string[]): string {
   return execFileSync(CHANGIE, args, { cwd, encoding: 'utf8' })
@@ -33,6 +35,9 @@ function batchArgs(cwd: string, version: string): string[] {
 
 /** Why a real release of this version is refused, or undefined when it can be cut. */
 export function refusal(cwd: string, version: string): string | undefined {
+  if (!version.endsWith('.0') && hasLead(cwd)) {
+    return `${LEAD} is pending and ${version} is a patch, which has no lead: remove it, or cut the minor or major it was written for`
+  }
   const dir = join(cwd, UNRELEASED)
   if (existsSync(dir) && readdirSync(dir).some((name) => name.endsWith('.yaml'))) return undefined
   const major = /^\d+\.0\.0$/.test(version)
