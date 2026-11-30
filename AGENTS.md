@@ -79,11 +79,9 @@ From `docs/v9/ARCHITECTURE.md`, section Invariants, which holds the full text. T
 | Command | Runs | Budget, when |
 |-|-|-|
 | `bun install --frozen-lockfile` | the workspace; Bun pinned in `package.json` `packageManager` | after a pull |
-| `make check-fast` | format check, oxlint, messages, Effect lint (`effect-tsgo oxlint`), `tsc`, boundaries, unit tests (`*.test.ts(x)`; room-core properties; 200 simulator seeds), the factory files | 60 s (`budgets.fast`); before every push and after every change you author |
+| `make check-fast` | format check, oxlint, messages, Effect lint, `tsc`, boundaries, release-note gate, unit tests (room-core properties, 200 simulator seeds), the factory files | 60 s (`budgets.fast`); before every push and after every change you author |
 | `make check` | `check-fast`, the server tier (`*.server.test.ts`, each with its own Postgres), the build | CI runs it on every pull request; locally only to reproduce a CI failure, as `factory slot run -- make test-server` |
 | `make site` | the site's four builds and their tests | lane `site`; CI job `site` |
-| `make fmt` | oxfmt over the repo | when the format check fails |
-| `make lanes` | which CI lanes this branch touches | when a row adds a lane job |
 | `make arena-score ENTRY=<name>` | one arena entry's scorecard (`e2e/AGENTS.md`) | lane `arena` |
 | `make e2e` | the end-to-end suite, in a slot (`e2e/AGENTS.md`) | CI job `e2e` |
 
@@ -91,13 +89,13 @@ Vitest component tests (lane `ui`) arrive with their row. `make load` (500 rooms
 
 ## Deploy
 
-1. Work in your worktree; `make check-fast` before each push.
+1. Work in your worktree; `make check-fast` before each push. A change a user or self-hoster notices adds a changie fragment in its commit (the gate says how); a `feat` or `fix` with nothing for them has the trailer `Changelog: none`.
 2. Open a pull request into `master` from `.github/pull_request_template.md`: each acceptance line met or not met with its command and output, the decisions you took, the documents you updated.
 3. CI (`.github/workflows/ci.yml`) runs `make check` in the job `check`; the job `ci` gates on every job and is the only required check. A new lane job goes into `.github/lanes`, gets `if: needs.lanes.outputs.<lane> == 'true'` and joins the `needs` of `ci`.
 4. Merge is rebase-only through the merge window: `factory land`.
 5. Production is v1, deployed from `v1`. A push to `master` touching lane `app` rolls to the beta host through `deploy-next.yml`; `make deploy` is a no-op.
 
-Commits: `<type>(<scope>): <subject>`, types feat, fix, perf, refactor, docs, ci, chore, test, style, build; scope optional, `JK-<number>` if present; header at most 80 characters, body lines at most 300 (`commitlint.config.ts`, run by lefthook). No AI attribution anywhere. Releases are manual (`release.yml`); never edit `CHANGELOG.md` by hand. Branch protection, workflows, Vercel: `docs/shipping.md`.
+Commits: `<type>(<scope>): <subject>`, types feat, fix, perf, refactor, docs, ci, chore, test, style, build; scope optional, `JK-<number>` if present; header at most 80 characters, body lines at most 300 (`commitlint.config.ts`, run by lefthook). No AI attribution anywhere. Releases: manual (skill `release-fpp`); never edit `CHANGELOG.md` by hand. Branch protection, workflows, Vercel: `docs/shipping.md`.
 
 ## Verify & Monitor
 

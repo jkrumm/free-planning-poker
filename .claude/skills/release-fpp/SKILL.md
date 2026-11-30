@@ -1,162 +1,24 @@
 ---
 name: release-fpp
-description: Create releases with AI-enhanced GitHub release notes for Free Planning Poker
+description: Cut a Free Planning Poker release with release.yml - dry run, the lead of a minor or major release, allow_major, and the checks after. Use when the user asks to release or publish a version.
 ---
 
-# Release Skill for Free Planning Poker
+# Release Free Planning Poker
 
-Create releases with AI-enhanced GitHub release notes. Uses `release-it` with `@release-it/conventional-changelog` for automated versioning and changelog generation.
+`release.yml` is the way: it also publishes the release's image (`publish-image.yml`), which a local `bun run release` does not. release-it computes the version from the commits; the notes are the changie fragments already in `.changes/unreleased/`, written for users with each change, so nothing is summarised or edited afterwards. What a release is made of and what the run refuses: `docs/shipping.md`, section Releases. A major is the owner's call. `v1` is not released while frozen.
 
-## Arguments
+## Steps
 
-- `version` - Version to release (patch/minor/major) or explicit version (e.g., 8.4.0). Optional.
+1. **Dry run:** `gh workflow run release.yml -f dry_run=true`, adding `-f allow_major=true` when a major is intended, then `gh run watch`. The step "Resolve and gate next version" names the version, the step "Release notes" prints the notes. The step "Run release-it" also previews a list of commit subjects: release-it's log, not the notes.
+2. **Read the notes** as a user of the app would. A sentence that names a file or an Issue, or a change no user notices, is fixed in its fragment under `.changes/unreleased/`; within a kind, the change most users meet comes first (changie orders fragments by their `time`).
+3. **Lead, for a minor or major** (a patch has none): write `.changes/unreleased/lead.md`, one to three sentences on what the release is about for its user, from the fragments and nothing else, without version numbers, thanks or "this release". Prose paragraphs only. A major's lead is longer: what the version is and how to move to it. Run it through `/prose` where available.
+4. **Merge** steps 2 and 3 through a pull request (`AGENTS.md`, section Deploy) with a `docs:` commit, then repeat the dry run on `master`. It must print what you expect.
+5. **Release:** `gh workflow run release.yml` (with `-f allow_major=true` for a major), then `gh run watch`.
+6. **Prove it:** `gh release view <version>` shows the notes; `.changes/<version>.md` is on `master` and `.changes/unreleased/` is empty; the job "publish image" is green; the "Deploy site" run of the release commit is green, which is what puts the release on `/roadmap`.
 
-## Prerequisites
+## When it fails
 
-- Must be on `master` branch
-- Working directory must be clean (no uncommitted changes)
-- `gh` CLI authenticated (`gh auth login`)
-
-## Configuration
-
-Release configuration is in `.release-it.json`:
-- Conventional commits preset with grouped sections
-- Auto-generates CHANGELOG.md
-- Creates GitHub release automatically
-
----
-
-## Workflow
-
-### Phase 1: Pre-flight Checks
-
-```bash
-# Verify branch and clean state
-git branch --show-current  # Must be master
-git status --porcelain     # Must be empty
-git describe --tags --abbrev=0 --match '[0-9]*.[0-9]*.[0-9]*'  # Show last release tag (skips v1-freeze)
-```
-
-### Phase 2: Analyze Commits
-
-```bash
-# Get commits since last tag
-git log --oneline $(git describe --tags --abbrev=0 --match '[0-9]*.[0-9]*.[0-9]*')..HEAD
-```
-
-Categorize by type for AI summary:
-- `feat:` → Features
-- `fix:` → Bug Fixes
-- `refactor:` → Refactoring
-- `docs:` → Documentation
-- `ci:` → CI/CD
-- `chore:` → Maintenance (hidden in changelog)
-
-### Phase 3: Generate AI Summary
-
-Create a summary with:
-
-1. **Release Title** (theme, ~5 words)
-   - Example: "Observability & Developer Experience"
-
-2. **Summary Paragraph** (2-3 sentences)
-   - What this release brings
-   - Key improvements
-
-3. **Key Highlights** (5-7 bullet points)
-   - Major features
-   - Focus on impact
-
-### Phase 4: Execute Release
-
-```bash
-# Get GitHub token and run release
-GITHUB_TOKEN=$(gh auth token) bun run release -- <version> --ci
-```
-
-Where `<version>` is:
-- Specific version: `8.4.0`
-- Bump type: `patch`, `minor`, `major`
-- Auto (based on commits): omit version argument
-
-This will:
-1. Update version in package.json
-2. Generate changelog entries in CHANGELOG.md
-3. Create git commit and tag
-4. Push to GitHub
-5. Create GitHub release with changelog
-
-### Phase 5: Enhance GitHub Release
-
-After release completes, prepend AI summary:
-
-```bash
-# Get current notes
-gh release view <version> --json body -q .body > /tmp/release-notes-original.md
-
-# Create enhanced notes (AI summary + original)
-# Write to /tmp/release-notes-enhanced.md
-
-# Update release
-gh release edit <version> \
-  --title "Release <version> - <Theme Title>" \
-  --notes-file /tmp/release-notes-enhanced.md
-```
-
-### Phase 6: Verify
-
-```bash
-# Open release in browser
-gh release view <version> --web
-```
-
----
-
-## Example AI Summary Format
-
-```markdown
-## <Theme Title>
-
-<2-3 sentence summary of what this release brings>
-
-### Key Highlights
-- **Feature 1** description
-- **Feature 2** description
-- **Improvement** description
-- ...
-
----
-
-## [<version>](...) (<date>)
-<auto-generated changelog below>
-```
-
----
-
-## Troubleshooting
-
-### "Working dir must be clean"
-```bash
-git status  # Check what's dirty
-git checkout -- <files>  # Restore if needed
-```
-
-### "whatBump is not a function"
-The `.release-it.json` preset config should prevent this; no npm override is needed. If it occurs:
-1. Verify `.release-it.json` exists with proper preset object format
-2. Run `rm -rf node_modules package-lock.json && npm install`
-
-### GitHub token issues
-```bash
-gh auth login  # Re-authenticate if needed
-gh auth token  # Verify token works
-```
-
----
-
-## Notes
-
-- CHANGELOG.md is auto-managed by release-it (don't edit manually)
-- AI summary only appears in GitHub release notes (not CHANGELOG.md)
-- Version follows semantic versioning based on conventional commits
-- The `--ci` flag enables non-interactive mode
+- **"No bump-eligible commits":** only `chore`, `test`, `style` and `build` landed since the last tag. Nothing to release.
+- **"Refusing a major bump":** find the breaking commit before passing `allow_major`.
+- **"no fragment in .changes/unreleased":** nothing since the last release was written for users. The merges are deployed; there is no release to cut.
+- **The tag `v1-freeze` is not a version:** `.release-it.json` `git.tagMatch` skips it. By hand: `git describe --tags --abbrev=0 --match '[0-9]*.[0-9]*.[0-9]*'`.

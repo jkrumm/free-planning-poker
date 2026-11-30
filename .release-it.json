@@ -14,6 +14,7 @@
   "github": {
     "release": true,
     "releaseName": "Release ${version}",
+    "releaseNotes": "cat .changes/${version}.md",
     "tokenRef": "GITHUB_TOKEN"
   },
   "npm": {
@@ -21,12 +22,12 @@
   },
   "hooks": {
     "before:init": ["git pull"],
+    "before:bump": ["bun scripts/release-notes.ts check ${version}"],
+    "after:bump": ["bun scripts/release-notes.ts prepare ${version}"],
     "after:release": ["git pull", "echo Successfully released ${name} v${version}"]
   },
   "plugins": {
     "@release-it/conventional-changelog": {
-      "infile": "CHANGELOG.md",
-      "header": "# Changelog\n\nAll notable changes to this project will be documented in this file.\n",
       "preset": {
         "name": "conventionalcommits",
         "types": [

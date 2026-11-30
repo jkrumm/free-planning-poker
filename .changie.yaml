@@ -1,0 +1,24 @@
+# Release notes: one fragment per user-visible change (the repo-standards skill, release.md).
+# release-it computes the version; changie is always given it, never "auto".
+changesDir: .changes
+unreleasedDir: unreleased
+headerPath: header.tpl.md
+changelogPath: CHANGELOG.md
+versionExt: md
+# The heading release-it wrote up to 8.5.0, so /roadmap and the GitHub Release keep the compare link.
+versionFormat: '## [{{.Version}}](https://github.com/jkrumm/free-planning-poker/compare/{{.PreviousVersion}}...{{.Version}}) ({{.Time.Format "2006-01-02"}})'
+kindFormat: '### {{.Kind}}'
+changeFormat: '* {{.Body}}'
+kinds:
+  - label: Added
+  - label: Changed
+  - label: Fixed
+  - label: Removed
+  - label: Security
+# afterVersion 0 puts a release's lead directly under its heading.
+newlines:
+  afterChangelogHeader: 1
+  afterVersion: 0
+  afterKind: 1
+  beforeKind: 1
+  endOfVersion: 1

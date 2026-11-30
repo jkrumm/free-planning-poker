@@ -54,54 +54,44 @@ The ruleset `protect-default-branch` adds pull request, non-fast-forward, deleti
 
 ## Releases
 
-Manual, deliberate. Nothing releases automatically; version bumps are intentional. A release is cut from `master`; `v1` is not released while frozen.
+Manual, deliberate. Nothing releases automatically; version bumps are intentional. A release is cut from `master` by `release.yml`; `v1` is not released while frozen. The steps, with the lead a release opens with, are the `release-fpp` skill.
 
-**CI-based (canonical):**
 ```bash
 gh workflow run release.yml                       # auto-bump per conventional commits
-gh workflow run release.yml -f dry_run=true       # preview only
+gh workflow run release.yml -f dry_run=true       # version and notes, publishes nothing; any branch (--ref)
 gh workflow run release.yml -f allow_major=true   # required for a major bump
 ```
 Runs on a fresh runner using `RELEASE_TOKEN` (PAT) to push past branch protection; falls back to `GITHUB_TOKEN`.
 
-A pre-flight step resolves the next version and **fails the run** on either of the
-two cases release-it would otherwise wave through:
+**Two owners.** release-it computes the version from the commits, commits, tags and creates the `Release <version>` GitHub release. The text comes from changie fragments, never from commit subjects (the `repo-standards` skill, `release.md`):
 
-| Case | Behaviour |
+- A change a user or self-hoster can notice adds one fragment in the same commit: `bunx changie new --kind <Added|Changed|Fixed|Removed|Security> --body "<one sentence>" --interactive=false`. A `feat` or `fix` with nothing to tell them carries the trailer `Changelog: none`. `scripts/check-fragment.sh` in `make check-fast` holds this for the product paths it lists; it compares with `origin/master`, so CI skips it.
+- A minor or major release opens with a lead, `.changes/unreleased/lead.md`: prose paragraphs with no heading and no list, because `/roadmap` reads no more (a test over the pending files fails otherwise). A patch has none.
+- release-it's hooks call `scripts/release-notes.ts`: `changie batch` writes `.changes/<version>.md` and consumes the fragments and the lead, `changie merge` rebuilds `CHANGELOG.md`, and the GitHub release body is that one file. `.changes/` up to 8.5.0 is the old changelog split by version. `CHANGELOG.md` is never edited by hand; a test compares it with `changie merge`.
+
+The run **fails** instead of releasing in these cases:
+
+| Case | Why |
 |-|-|
-| No bump-eligible commits since the last tag | Fails — otherwise the run is green and releases nothing |
-| Major bump without `allow_major=true` | Fails — a stray `feat!:` or `BREAKING CHANGE:` footer can't cut a major by accident |
+| No bump-eligible commits since the last tag | Otherwise the run is green and releases nothing |
+| Major bump without `allow_major=true` | A stray `feat!:` or `BREAKING CHANGE:` footer can't cut a major by accident |
+| No fragment (a major may stand on its lead) | `changie batch` exits 0 with empty notes |
 
-**Local with AI-enhanced notes — `/release-fpp [version]`:**
-- Pre-flight → analyze commits → AI-generated summary → `release-it --ci` locally → `gh release edit` to prepend AI summary to the auto-generated changelog
-- See `.claude/skills/release-fpp/SKILL.md`
+The release commit `chore: release v<version>` lands on `master` without `[skip ci]`: `deploy-site.yml` runs on it because `CHANGELOG.md` changed, which is how `/roadmap` shows the release, and `deploy-next.yml` because `package.json` did. It does not touch v1.
 
-**What release-it does** (config in `.release-it.json`): bumps version → updates `CHANGELOG.md` → commits `chore: release v<version>` + tag → pushes to master → creates `Release <version>` GitHub release with changelog as body.
+**Bump eligibility** (per `.release-it.json`):
 
-**Notes:**
-- The release chore commit lands on `master` and deploys nothing.
-- `CHANGELOG.md` is auto-managed — never edit by hand. AI summary lives only in GitHub release notes.
-- Must be on `master` with clean working dir (release-it enforces).
+`conventional-changelog-conventionalcommits` v10 bumps only for a type whose
+`effect` is `bump`. A breaking change bumps the major.
 
-**Changelog visibility and bump eligibility** (per `.release-it.json`):
+| Types | `effect` | Bumps? |
+|-|-|-|
+| `feat` | `bump` | minor |
+| `fix`, `perf`, `refactor`, `docs`, `ci` | `bump` | patch |
+| `chore`, `test`, `style`, `build` | `hidden` | no |
 
-`conventional-changelog-conventionalcommits` v10 controls both with one `effect`
-field per type, so a type cannot be hidden from the changelog *and* still count
-toward a version bump — `hidden` means neither.
-
-| Section | Types | `effect` | Bumps? |
-|-|-|-|-|
-| Features | `feat` | `bump` | minor |
-| Bug Fixes | `fix` | `bump` | patch |
-| Performance | `perf` | `bump` | patch |
-| Refactoring | `refactor` | `bump` | patch |
-| Documentation | `docs` | `bump` | patch |
-| CI/CD | `ci` | `bump` | patch |
-| _hidden_ | `chore`, `test`, `style`, `build` | `hidden` | no |
-
-A release window containing only hidden types therefore resolves to no version.
-`release.yml` fails loudly in that case rather than passing with nothing released
-(release-it's own behaviour is to print "No new version to release" and exit 0).
+A release window of hidden types only therefore resolves to no version, and
+release-it alone would print "No new version to release" and exit 0.
 
 The tag `v1-freeze` is not a version: `.release-it.json` sets `git.tagMatch` to `[0-9]*.[0-9]*.[0-9]*`, so release-it takes the last semver tag as the previous version. Without it, `git describe` returns `v1-freeze`.
 
