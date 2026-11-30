@@ -26,6 +26,7 @@ import {
 } from '@opentelemetry/sdk-metrics';
 import { BatchSpanProcessor } from '@opentelemetry/sdk-trace-base';
 import { ATTR, METRIC } from '@fpp/shared/telemetry';
+import { ScrubbingSpanProcessor } from './span-scrubber';
 
 const SERVICE_NAME = process.env.OTEL_SERVICE_NAME ?? 'fpp-server';
 const SERVICE_VERSION = process.env.OTEL_SERVICE_VERSION ?? 'local';
@@ -43,8 +44,10 @@ const resource = resourceFromAttributes({
 });
 
 const spanProcessors = [
-  new BatchSpanProcessor(
-    new OTLPTraceExporter({ url: `${BASE_URL}/v1/traces` }),
+  new ScrubbingSpanProcessor(
+    new BatchSpanProcessor(
+      new OTLPTraceExporter({ url: `${BASE_URL}/v1/traces` }),
+    ),
   ),
 ];
 
