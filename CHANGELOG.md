@@ -2,7 +2,6 @@
 
 All notable changes to this project will be documented in this file.
 
-
 ## [8.5.0](https://github.com/jkrumm/free-planning-poker/compare/8.4.0...8.5.0) (2026-05-21)
 
 ### Features
@@ -40,7 +39,6 @@ All notable changes to this project will be documented in this file.
 * fix global skills path (was stale SourceRoot/.claude reference) ([295472d](https://github.com/jkrumm/free-planning-poker/commit/295472d4cf9e523387d3550b33b38a82485864f3))
 * point database and deploy references to vps stack ([f7a19f0](https://github.com/jkrumm/free-planning-poker/commit/f7a19f0b0fadb23f0655dc4aa87d6ec8bafb4349))
 * reflect monorepo structure across all docs ([b48cd42](https://github.com/jkrumm/free-planning-poker/commit/b48cd42bd5bfcdf73995069348e26063520912cf))
-
 ## [8.4.0](https://github.com/jkrumm/free-planning-poker/compare/8.3.0...8.4.0) (2026-05-10)
 
 ### Features
@@ -77,7 +75,6 @@ All notable changes to this project will be documented in this file.
 * **JK-27:** configure SonarCloud multi-service code quality scanning ([ecedec5](https://github.com/jkrumm/free-planning-poker/commit/ecedec56c854918b5eabcc521f2e4b15db299445))
 * trigger new workflow run ([0e732cc](https://github.com/jkrumm/free-planning-poker/commit/0e732cc9cf4fbb7ce8300419764228bf4c3c3d41))
 * use npm ci with built-in caching, drop node_modules cache ([cf535de](https://github.com/jkrumm/free-planning-poker/commit/cf535de84eb718226a061d5716d02604dc623f38))
-
 ## [8.3.0](https://github.com/jkrumm/free-planning-poker/compare/8.2.0...8.3.0) (2026-01-04)
 
 ### Features
@@ -117,7 +114,6 @@ All notable changes to this project will be documented in this file.
 * implement deep validation infrastructure across all services ([83d281f](https://github.com/jkrumm/free-planning-poker/commit/83d281f49037321a8859ee12d2efd77650e12532))
 
 # Changelog
-
 ## 8.2.0 (2025-11-01)
 
 * fix: add 1005 to allow abnormal WebSocket close codes ([b65a034](https://github.com/jkrumm/free-planning-poker/commit/b65a034))
@@ -170,7 +166,6 @@ All notable changes to this project will be documented in this file.
 * chore: update dependencies ([d88dff3](https://github.com/jkrumm/free-planning-poker/commit/d88dff3))
 * chore: upgrade packages ([f25873b](https://github.com/jkrumm/free-planning-poker/commit/f25873b))
 * chore: upgrade to NextJS 15 and refactor Sentry client instrumentation ([88b7663](https://github.com/jkrumm/free-planning-poker/commit/88b7663))
-
 ## 8.1.0 (2025-07-16)
 
 * feat: change room name ([e38515a](https://github.com/jkrumm/free-planning-poker/commit/e38515a))
@@ -179,7 +174,6 @@ All notable changes to this project will be documented in this file.
 * feat: open sidebar on specific actions ([d8d7914](https://github.com/jkrumm/free-planning-poker/commit/d8d7914))
 * feat: provide hint to copy the room URL to the user ([1d54005](https://github.com/jkrumm/free-planning-poker/commit/1d54005))
 * feat: update dependencies ([bafa352](https://github.com/jkrumm/free-planning-poker/commit/bafa352))
-
 ## 8.0.0 (2025-07-12)
 
 * feat: add room actions to settings and unify implementation ([b5f618b](https://github.com/jkrumm/free-planning-poker/commit/b5f618b))
@@ -196,7 +190,6 @@ All notable changes to this project will be documented in this file.
 * fix: reduce reloading and less aggressive reconnecting logic ([27775b5](https://github.com/jkrumm/free-planning-poker/commit/27775b5))
 * fix: update isFlipped in room store to not spam sounds ([2da0f20](https://github.com/jkrumm/free-planning-poker/commit/2da0f20))
 * chore: add proper husky pre-commit config ([1a79e61](https://github.com/jkrumm/free-planning-poker/commit/1a79e61))
-
 ## 7.7.0 (2025-07-08)
 
 * chore: update default version & default stats ([4f96eba](https://github.com/jkrumm/free-planning-poker/commit/4f96eba))
@@ -206,7 +199,6 @@ All notable changes to this project will be documented in this file.
 * feat: add possibility to kick users ([44897e4](https://github.com/jkrumm/free-planning-poker/commit/44897e4))
 * feat: switch to PyMySQL and update dependencies ([8a05c7d](https://github.com/jkrumm/free-planning-poker/commit/8a05c7d))
 * feat: upgrade to Mantine UI v8 ([62ea311](https://github.com/jkrumm/free-planning-poker/commit/62ea311))
-
 ## [7.6.0](https://github.com/jkrumm/free-planning-poker/compare/7.5.0...7.6.0) (2025-07-06)
 
 
@@ -232,7 +224,6 @@ All notable changes to this project will be documented in this file.
 * move server message handling to message.handler.ts ([d817c28](https://github.com/jkrumm/free-planning-poker/commit/d817c285bfe2b20d84dff19e0feb8e10613c8b18))
 * move UserHoverCard to own component & Websocket constants ([b7e482c](https://github.com/jkrumm/free-planning-poker/commit/b7e482c59a86dbb57f3b7f059bfb7a2108abeeb2))
 * move WS client side implementation to individual hooks ([196dabd](https://github.com/jkrumm/free-planning-poker/commit/196dabd6f4d26a1639a02233d503ce1bec1d4603))
-
 ## [7.5.0](https://github.com/jkrumm/free-planning-poker/compare/7.4.0...7.5.0) (2025-03-23)
 
 
@@ -260,7 +251,6 @@ All notable changes to this project will be documented in this file.
 
 * **analytics:** add debug logging for timezone diagnosis ([0e8023b](https://github.com/jkrumm/free-planning-poker/commit/0e8023bdbde831f53ba4dd49f6d97ff1dc3d3012))
 * **analytics:** add logging for data updates and polling mechanisms ([973b344](https://github.com/jkrumm/free-planning-poker/commit/973b3440fbf97b410300c7a9ef4e38b01ed93203))
-
 ## [7.4.0](https://github.com/jkrumm/free-planning-poker/compare/7.3.0...7.4.0) (2025-03-22)
 
 
@@ -268,7 +258,6 @@ All notable changes to this project will be documented in this file.
 
 * **analytics:** enhance analytics with cache details and improve polling ([32dcadb](https://github.com/jkrumm/free-planning-poker/commit/32dcadbdbde6dd371ae2502e64d139a5ad9c72a8))
 * **analytics:** implement scheduled cache updates and enhance health checks ([bab3ff4](https://github.com/jkrumm/free-planning-poker/commit/bab3ff4118eb856eff2eeb4e12a1f24bebec96a6))
-
 ## [7.3.0](https://github.com/jkrumm/free-planning-poker/compare/7.2.0...7.3.0) (2025-03-18)
 
 
@@ -282,7 +271,6 @@ All notable changes to this project will be documented in this file.
 ### Bug Fixes
 
 * removed differences in form components ([1809131](https://github.com/jkrumm/free-planning-poker/commit/18091311cc62137cbe97cd72fa42d68dc85f66c8))
-
 ## [7.2.0](https://github.com/jkrumm/free-planning-poker/compare/7.1.0...7.2.0) (2025-03-12)
 
 
@@ -306,7 +294,6 @@ All notable changes to this project will be documented in this file.
 ### Other Changes
 
 * **analytics:** update read model on health check ([e61a08f](https://github.com/jkrumm/free-planning-poker/commit/e61a08ffeffc25e101b3d38feb8fb57355768782))
-
 ## [7.1.0](https://github.com/jkrumm/free-planning-poker/compare/7.0.0...7.1.0) (2025-02-05)
 
 
@@ -324,7 +311,6 @@ All notable changes to this project will be documented in this file.
 ### Refactor
 
 * **room:** extract bookmark functionality into separate component ([eb0f842](https://github.com/jkrumm/free-planning-poker/commit/eb0f842655379797bfa204c3db62d965befcd41d))
-
 ## [7.0.0](https://github.com/jkrumm/free-planning-poker/compare/6.3.0...7.0.0) (2025-02-04)
 
 
@@ -365,7 +351,6 @@ All notable changes to this project will be documented in this file.
 ### Other Changes
 
 * **analytics:** update landing page analytics default values ([16b2e74](https://github.com/jkrumm/free-planning-poker/commit/16b2e74d841130719411588e3b46f58b43194aa8))
-
 ## [6.3.0](https://github.com/jkrumm/free-planning-poker/compare/6.2.0...6.3.0) (2025-01-13)
 
 
@@ -379,7 +364,6 @@ All notable changes to this project will be documented in this file.
 
 * disable auto show for now ([ad7ff6e](https://github.com/jkrumm/free-planning-poker/commit/ad7ff6eaedfda31b2d264e52d07f714f726f0609))
 * reduce sound volume a bit ([527004e](https://github.com/jkrumm/free-planning-poker/commit/527004e45b12a0ee4a06c03fc10ebc075a319d96))
-
 ## [6.2.0](https://github.com/jkrumm/free-planning-poker/compare/6.1.0...6.2.0) (2024-10-29)
 
 
@@ -404,7 +388,6 @@ All notable changes to this project will be documented in this file.
 ### Other Changes
 
 * switch to next/dynamic for CSR instead of Suspense ([0c7d83e](https://github.com/jkrumm/free-planning-poker/commit/0c7d83edced702409e0a75446a651c95f676be63))
-
 ## [6.1.0](https://github.com/jkrumm/free-planning-poker/compare/6.0.0...6.1.0) (2024-10-08)
 
 
@@ -420,7 +403,6 @@ All notable changes to this project will be documented in this file.
 ### Bug Fixes
 
 * various Sentry errors ([c91725c](https://github.com/jkrumm/free-planning-poker/commit/c91725cddc787d925b3ce7fdc48b3fe307609d91))
-
 ## [6.0.0](https://github.com/jkrumm/free-planning-poker/compare/5.4.0...6.0.0) (2024-10-05)
 
 
@@ -432,7 +414,6 @@ All notable changes to this project will be documented in this file.
 ### Other Changes
 
 * use wss not ws on prod to access WebSocket ([0881db9](https://github.com/jkrumm/free-planning-poker/commit/0881db9f89af97a68eda75b3cf4d49e6f75e301c))
-
 ## [5.4.0](https://github.com/jkrumm/free-planning-poker/compare/5.3.0...5.4.0) (2024-09-08)
 
 
@@ -455,7 +436,6 @@ All notable changes to this project will be documented in this file.
 * **analytics:** simplified sources mapping algorithm ([b4f2ade](https://github.com/jkrumm/free-planning-poker/commit/b4f2ade8dddf4f850eb3c010818f872ca9b49083))
 * responsive index Contact section ([7e6dd0a](https://github.com/jkrumm/free-planning-poker/commit/7e6dd0aa0fa045e2ba00901bf273ce447b9b6210))
 * upgrade packages ([2b29e26](https://github.com/jkrumm/free-planning-poker/commit/2b29e26392440e353be9f0ee88b1686df45c71d4))
-
 ## [5.3.0](https://github.com/jkrumm/free-planning-poker/compare/5.2.0...5.3.0) (2024-06-02)
 
 
@@ -465,7 +445,6 @@ All notable changes to this project will be documented in this file.
 * **analytics:** add tooltip to historical chart ([0c47ab4](https://github.com/jkrumm/free-planning-poker/commit/0c47ab45de76ecda7a75448d71dc51f7082d1827))
 * **analytics:** added estimation number popularity bar chart ([362d780](https://github.com/jkrumm/free-planning-poker/commit/362d780065eb49c08c757ef1ee858bd3369a1f9e))
 * **analytics:** adjust default values and color of historical chart ([4332266](https://github.com/jkrumm/free-planning-poker/commit/433226651dcd7df5734ba9a02e46d1c892a881d2))
-
 ## [5.2.0](https://github.com/jkrumm/free-planning-poker/compare/5.1.0...5.2.0) (2024-06-01)
 
 
@@ -481,7 +460,6 @@ All notable changes to this project will be documented in this file.
 * improve analytics cron error handling ([90bd371](https://github.com/jkrumm/free-planning-poker/commit/90bd371d50934b1d66e482ed9bf1f413c08605eb))
 * improved google meta title and description ([39808bb](https://github.com/jkrumm/free-planning-poker/commit/39808bb287c06ab20aaa257d041115536332e9c3))
 * update dependencies ([60617fd](https://github.com/jkrumm/free-planning-poker/commit/60617fd5a3f8f4b7c5d62c128859989b488899b3))
-
 ## [5.1.0](https://github.com/jkrumm/free-planning-poker/compare/5.0.0...5.1.0) (2024-05-21)
 
 
@@ -499,7 +477,6 @@ All notable changes to this project will be documented in this file.
 
 * adjusted roadmap subtasks icon to align to the top ([3a8e5e7](https://github.com/jkrumm/free-planning-poker/commit/3a8e5e74599beca6f0a303d1f3f071a855fe27d7))
 * do not return successful message if analytics failed ([6823796](https://github.com/jkrumm/free-planning-poker/commit/68237967df23b8f2e23906ca721010e498d3d90d))
-
 ## [5.0.0](https://github.com/jkrumm/free-planning-poker/compare/4.0.0...5.0.0) (2024-05-19)
 
 
@@ -518,7 +495,6 @@ All notable changes to this project will be documented in this file.
 * disable dark reader ([9dba5fc](https://github.com/jkrumm/free-planning-poker/commit/9dba5fce22b5fc98d416b31fb698a34cfd5a3b23))
 * made index privacy section responsive ([256bd8d](https://github.com/jkrumm/free-planning-poker/commit/256bd8dfebca431706cb729847379bb1c0e328ec))
 * update dependencies ([331f702](https://github.com/jkrumm/free-planning-poker/commit/331f702a56842b6f786d63fa2ef218da2d43f195))
-
 ## [4.0.0](https://github.com/jkrumm/free-planning-poker/compare/3.2.0...4.0.0) (2024-05-16)
 
 
@@ -533,7 +509,6 @@ All notable changes to this project will be documented in this file.
 ### Other Changes
 
 * adjust Sentry config to current and deprecated standard ([377073e](https://github.com/jkrumm/free-planning-poker/commit/377073eebad07f8f4a5d419276bb250523d96c6c))
-
 ## [3.2.0](https://github.com/jkrumm/free-planning-poker/compare/3.1.0...3.2.0) (2024-05-16)
 
 
@@ -552,7 +527,6 @@ All notable changes to this project will be documented in this file.
 
 * add og:site_name to meta ([bb59148](https://github.com/jkrumm/free-planning-poker/commit/bb59148a38f27357636cb6e37f8ad4b1e79a86aa))
 * upgrade dependencies ([83cc217](https://github.com/jkrumm/free-planning-poker/commit/83cc217c938ac7555487d85b9144a456c787233d))
-
 ## [3.1.0](https://github.com/jkrumm/free-planning-poker/compare/3.0.2...3.1.0) (2024-05-07)
 
 
@@ -564,7 +538,6 @@ All notable changes to this project will be documented in this file.
 ### Other Changes
 
 * updated dependencies ([b05932d](https://github.com/jkrumm/free-planning-poker/commit/b05932d10a8569e4cfb01c642a8929b34685d8b0))
-
 ## [3.0.2](https://github.com/jkrumm/free-planning-poker/compare/3.0.1...3.0.2) (2024-05-06)
 
 
@@ -572,7 +545,6 @@ All notable changes to this project will be documented in this file.
 
 * updated imprint ([10b275a](https://github.com/jkrumm/free-planning-poker/commit/10b275a89e96e142f3e59744eacad420cf1dcd90))
 * upgrade to Node 20 ([ca0e753](https://github.com/jkrumm/free-planning-poker/commit/ca0e753feb51d016d292f023c65d7f67cdf70bf3))
-
 ## [3.0.1](https://github.com/jkrumm/free-planning-poker/compare/3.0.0...3.0.1) (2024-05-05)
 
 
@@ -582,7 +554,6 @@ All notable changes to this project will be documented in this file.
 * update dependencies ([2cf402c](https://github.com/jkrumm/free-planning-poker/commit/2cf402c228481ad3792d037ce6547912d48462d8))
 * upgrade packages ([4757e2d](https://github.com/jkrumm/free-planning-poker/commit/4757e2d74c51dfd4c05ada1654a0433cb48b0fce))
 * upgrade to NextJs 14 & remove Axiom ([c7cfefe](https://github.com/jkrumm/free-planning-poker/commit/c7cfefe651140a4400afc23a7dd34c36f44b809b))
-
 ## [3.0.0](https://github.com/jkrumm/free-planning-poker/compare/2.3.0...3.0.0) (2024-02-08)
 
 
@@ -606,7 +577,6 @@ All notable changes to this project will be documented in this file.
 ### Other Changes
 
 * update dependencies ([06623cc](https://github.com/jkrumm/free-planning-poker/commit/06623cc03fdda6fe588889df09faf49fea247f47))
-
 ## [2.3.0](https://github.com/jkrumm/free-planning-poker/compare/2.2.0...2.3.0) (2024-01-27)
 
 
@@ -626,7 +596,6 @@ All notable changes to this project will be documented in this file.
 
 * integrated knip and little code cleanup ([af88dad](https://github.com/jkrumm/free-planning-poker/commit/af88dade5bf3c66394a25f6e46587479b8b257ec))
 * update dependencies ([ed04c98](https://github.com/jkrumm/free-planning-poker/commit/ed04c98a9c25e3d9f1c4e1a738106f1010aed1bc))
-
 ## [2.2.0](https://github.com/jkrumm/free-planning-poker/compare/2.1.0...2.2.0) (2024-01-22)
 
 
@@ -649,7 +618,6 @@ All notable changes to this project will be documented in this file.
 
 * delete packages not used anymore ([4865171](https://github.com/jkrumm/free-planning-poker/commit/48651717e78b5da0d853c01354b4cfe8fc0bc3e9))
 * tailwind always dark theme ([68aeb0e](https://github.com/jkrumm/free-planning-poker/commit/68aeb0edfd68836320a6e2a94ea71a79039e259d))
-
 ## [2.1.0](https://github.com/jkrumm/free-planning-poker/compare/2.0.0...2.1.0) (2024-01-19)
 
 
@@ -668,7 +636,6 @@ All notable changes to this project will be documented in this file.
 
 * automatic Semantic Release on merge to master ([f33d7ad](https://github.com/jkrumm/free-planning-poker/commit/f33d7adec368cef9423674cb5ca86fb1ce620329))
 * delete automatic Semantic Release ([562fef9](https://github.com/jkrumm/free-planning-poker/commit/562fef93946771c4fa718da17cd3dd65a74297d9))
-
 ## [2.0.0](https://github.com/jkrumm/free-planning-poker/compare/1.0.0...2.0.0) (2024-01-19)
 
 

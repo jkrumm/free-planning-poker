@@ -30,8 +30,8 @@ The API needs `DATABASE_URL` and `VISITOR_KEY` (the device hash's key, 32 charac
 
 | Target | Steps |
 |-|-|
-| `make check-fast` | oxfmt `--check`, oxlint `--deny-warnings`, the message check (`packages/i18n/scripts/messages.ts`), `effect-tsgo oxlint --type-aware` over the Effect folders, `tsc --noEmit`, `scripts/boundaries.ts`, `bun test` without `*.server.test.ts` and `*.site.test.ts`, `factory plan check` and `factory project check` (skipped where the CLI is absent, as in CI) |
-| `make check` | `check-fast`, then `make test-server` (the `*.server.test.ts` files), then `make build` (the room app into `apps/room/dist`, its entry-size budget of 130 kB gzip, the API bundle) |
+| `make check-fast` | oxfmt `--check`, oxlint `--deny-warnings`, the message check (`packages/i18n/scripts/messages.ts`), `effect-tsgo oxlint --type-aware` over the Effect folders, `tsc --noEmit`, `scripts/boundaries.ts`, the release-note gate (`scripts/check-fragment.sh`: git only, compares with `origin/master`, so CI skips it), `bun test` without `*.server.test.ts` and `*.site.test.ts`, `factory plan check` and `factory project check` (skipped where the CLI is absent, as in CI) |
+| `make check` | `check-fast`, the gate's own test (`scripts/check-fragment.test.sh`), then `make test-server` (the `*.server.test.ts` files), then `make build` (the room app into `apps/room/dist`, its entry-size budget of 130 kB gzip, the API bundle) |
 
 Each step prints `==> <step>`; a failure prints `==> FAILED: <step>` and stops the target. Measured on the mini on 2026-11-21: `make check-fast` 2.9 s wall clock. A test step writes JUnit to `$FACTORY_JUNIT_DIR/<step>.xml` only when that variable is set.
 

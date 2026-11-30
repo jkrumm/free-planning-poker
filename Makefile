@@ -61,7 +61,7 @@ help: ## List available targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*## .*$$' $(MAKEFILE_LIST) \
 		| awk 'BEGIN {FS = ":.*## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
 
-check-fast: ## Before every push: format, lint, messages, Effect lint, types, boundaries, unit tests, factory files (budget 60 s)
+check-fast: ## Before every push: format, lint, messages, Effect lint, types, boundaries, release notes, unit tests, factory files (budget 60 s)
 	@$(MAKE) --no-print-directory bun-version
 	@$(call step,format (oxfmt --check),bunx --no-install oxfmt --check >/dev/null || bunx --no-install oxfmt --check)
 	@$(call step,lint (oxlint),bunx --no-install oxlint --deny-warnings)
@@ -69,11 +69,13 @@ check-fast: ## Before every push: format, lint, messages, Effect lint, types, bo
 	@$(call step,effect lint (effect-tsgo oxlint),bunx --no-install effect-tsgo oxlint --type-aware -c .oxlintrc.effect.json --deny-warnings $(EFFECT_DIRS))
 	@$(call step,types (tsc),bunx --no-install tsc --noEmit -p tsconfig.json && bunx --no-install tsc --noEmit -p tsconfig.dom.json && bunx --no-install tsc --noEmit -p e2e/tsconfig.json && bunx --no-install tsc --noEmit -p load/k6/tsconfig.json)
 	@$(call step,boundaries (scripts/boundaries.ts),bun scripts/boundaries.ts)
+	@$(call step,release notes (scripts/check-fragment.sh),bash scripts/check-fragment.sh)
 	@$(call step,unit tests (bun test),bun test $(call JUNIT,unit) --path-ignore-patterns='$(SERVER_TESTS)' --path-ignore-patterns='$(SITE_TESTS)')
 	@$(MAKE) --no-print-directory factory-files
 	@echo "==> check-fast passed"
 
 check: check-fast ## The full gate CI runs: check-fast, the server tests against Postgres, the build
+	@$(call step,release-notes gate test,bash scripts/check-fragment.test.sh)
 	@$(call step,server tests,$(call slot,test-server) $(MAKE) --no-print-directory test-server)
 	@$(call step,build,$(MAKE) --no-print-directory build)
 	@echo "==> check passed"

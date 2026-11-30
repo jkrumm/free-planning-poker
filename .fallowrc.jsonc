@@ -13,6 +13,8 @@
     // Make target load: the orchestrator, and the scenario k6 runs in its container
     "load/run.ts",
     "load/k6/scenario.ts",
+    // release-it's hooks (.release-it.json) and release.yml
+    "scripts/release-notes.ts",
     // Run by hand; docs/v9/evidence and the file headers say how
     "apps/api/scripts/bake-off.ts",
     "apps/api/scripts/bake-off-server.ts",

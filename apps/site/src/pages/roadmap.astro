@@ -38,6 +38,7 @@ const releases = parseChangelog(changelog).slice(0, shownReleases)
           {release.compare ? <a href={release.compare}>{release.version}</a> : release.version}{' '}
           <time datetime={release.date}>{release.date}</time>
         </h3>
+        {release.lead.map((paragraph) => <p>{paragraph}</p>)}
         {release.sections.map((section) => (
           <>
             {section.title && <h4>{section.title}</h4>}

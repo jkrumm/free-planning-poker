@@ -1,16 +1,17 @@
 name: Release
 
-# Bumps version, generates CHANGELOG, creates a tag + GitHub release. The chore
-# commit it pushes to master deploys nothing: v1 runs from the branch v1
-# (docs/shipping.md).
+# Bumps the version, writes the release notes from the changie fragments (.changes/, scripts/release-notes.ts),
+# creates a tag and the GitHub release. The chore commit it pushes to master does not touch production: v1 runs from
+# the branch v1. It does roll the beta host and the site, which is how /roadmap shows the release, so it carries no
+# [skip ci] (docs/shipping.md, Releases).
 #
-# Run via `gh workflow run release.yml` (or `/release-fpp` for AI-enhanced notes).
+# Run via `gh workflow run release.yml` (the release-fpp skill has the steps).
 
 on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: Dry run (analyze version without publishing)
+        description: Dry run (print the version and the notes, publish nothing; runs on any branch)
         type: boolean
         default: false
       allow_major:
@@ -72,7 +73,11 @@ jobs:
         run: |
           set -euo pipefail
 
-          if ! OUT=$(bunx release-it --release-version 2>/dev/null); then
+          # A dry run previews from any branch; .release-it.json holds a real release to master.
+          ANY_BRANCH=()
+          if [ "${{ inputs.dry_run }}" = "true" ]; then ANY_BRANCH=(--no-git.requireBranch); fi
+
+          if ! OUT=$(bunx release-it --release-version "${ANY_BRANCH[@]}" 2>/dev/null); then
             echo "::error::release-it could not resolve the next version"
             exit 1
           fi
@@ -96,12 +101,24 @@ jobs:
           echo "next=$NEXT" >> "$GITHUB_OUTPUT"
           echo "Releasing $CURRENT -> $NEXT"
 
+      # The notes as the release will print them, from .changes/unreleased/. It writes nothing: only release-it's hooks
+      # in a real run consume the fragments (.release-it.json), and they refuse a release without one.
+      - name: Release notes
+        env:
+          NEXT: ${{ steps.version.outputs.next }}
+        run: |
+          set -euo pipefail
+          bun scripts/release-notes.ts preview "$NEXT" | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Run release-it
         env:
           GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
-            bunx release-it --ci --dry-run
+            bunx release-it --ci --dry-run --no-git.requireBranch
+            echo "Fragments left in place:"
+            ls -A .changes/unreleased
+            test -z "$(git status --porcelain)"
           else
             bunx release-it --ci
           fi
