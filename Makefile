@@ -18,7 +18,7 @@ help: ## List available targets
 # The same validation CI runs, mirrored locally. Non-mutating: `format:check`
 # never writes, and only gitignored build output/caches are produced. Run
 # `bun install --frozen-lockfile` first; `uv` must be on PATH for fpp-analytics.
-check: ## Run the local validation CI runs (format, lint, type-check, build)
+check: ## Run the local validation CI runs (format, lint, type-check, test, build)
 	@bun run --filter=@fpp/web format:check
 	@SKIP_ENV_VALIDATION=1 bun run --filter=@fpp/web lint
 	@SKIP_ENV_VALIDATION=1 bun run --filter=@fpp/web type-check
@@ -27,6 +27,7 @@ check: ## Run the local validation CI runs (format, lint, type-check, build)
 	@bun run --filter=@fpp/server format:check
 	@bun run --filter=@fpp/server lint
 	@bun run --filter=@fpp/server type-check
+	@bun run --filter=@fpp/server test
 	@bun run --filter=@fpp/server build
 	@bun run --filter=@fpp/db format:check
 	@bun run --filter=@fpp/db lint

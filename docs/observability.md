@@ -12,6 +12,10 @@ OTel `service.name` per service (how HyperDX/ClickStack groups them):
 | fpp-server | `fpp-server` | `apps/server/src/telemetry.ts` |
 | fpp-analytics | `fpp-analytics` | `fpp-analytics/util/telemetry.py` |
 
+## What fpp-server spans never carry
+
+The privacy policy (`apps/web/src/pages/imprint.tsx`) says spans hold no IP addresses and no request headers. `@elysiajs/opentelemetry` records both, plus bodies, cookies and query strings, with no option to turn that off, so `ScrubbingSpanProcessor` (`apps/server/src/span-scrubber.ts`) removes them before export. Every span processor goes behind it; `span-scrubber.test.ts` runs the real plugin and fails when one of those values reaches an exporter.
+
 ## Logdy Integration
 
 Logdy provides a unified web UI for viewing logs from all services in real-time during local development.

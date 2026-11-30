@@ -117,7 +117,7 @@ jobs:
       - run: bun run --filter=@fpp/server lint
 
   validate-server-typecheck:
-    name: Server - Type Checking
+    name: Server - Type Checking and Tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -131,6 +131,7 @@ jobs:
           bun-version: latest
       - run: bun install --frozen-lockfile
       - run: bun run --filter=@fpp/server type-check
+      - run: bun run --filter=@fpp/server test
 
   validate-server-build:
     name: Server - Build
