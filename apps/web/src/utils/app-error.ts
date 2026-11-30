@@ -98,14 +98,12 @@ const flattenExtra = (
 let userContext: {
   userId?: string;
   roomId?: string;
-  username?: string;
 } = {};
 
 const userContextAttrs = (): Record<string, string> => {
   const out: Record<string, string> = {};
   if (userContext.userId) out[ATTR.USER_ID] = userContext.userId;
   if (userContext.roomId) out[ATTR.ROOM_ID] = userContext.roomId;
-  if (userContext.username) out[ATTR.USER_NAME] = userContext.username;
   return out;
 };
 
@@ -239,24 +237,22 @@ export const log = {
 /**
  * Tag every subsequent browser span/log with user + room context so
  * HyperDX can filter sessions and group traces by room. Server-side no-op.
- * Replaces the sentry-context-provider's `setUser` + `setTag` calls.
+ * Ids only: the privacy policy says telemetry is tied to the random id, never
+ * to the user's name, so the username is not a tag.
  */
 export const setUserContext = (ctx: {
   userId?: string | null;
   roomId?: number | null;
-  username?: string | null;
 }): void => {
   if (typeof window === 'undefined') return;
   HyperDX.setGlobalAttributes({
     ...(ctx.userId && { userId: ctx.userId }),
     ...(ctx.roomId && { roomId: String(ctx.roomId) }),
-    ...(ctx.username && { username: ctx.username }),
   });
   // Mirror into the wrapper's own state so recordError / recordEvent
   // pick it up automatically.
   userContext = {
     ...(ctx.userId && { userId: ctx.userId }),
     ...(ctx.roomId && { roomId: String(ctx.roomId) }),
-    ...(ctx.username && { username: ctx.username }),
   };
 };

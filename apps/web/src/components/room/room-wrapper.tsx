@@ -146,12 +146,11 @@ const RoomWrapper = () => {
     }
   }, [userId, setUserIdRoomState]);
 
-  // Tag every browser span/log with userId+roomId+username so HyperDX can
-  // filter sessions and group traces by room. Replaces what
-  // sentry-context-provider's setUser/setTag did pre-migration.
+  // Tag every browser span/log with userId+roomId so HyperDX can filter
+  // sessions and group traces by room.
   useEffect(() => {
-    setUserContext({ userId, roomId, username });
-  }, [userId, roomId, username]);
+    setUserContext({ userId, roomId });
+  }, [userId, roomId]);
 
   useEffect(() => {
     try {
