@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help load check-fast check fmt fmt-check lint types boundaries test test-server build site site-run arena arena-score e2e e2e-beta site-deploy indexnow factory-files bun-version lanes deploy verify verify-production verify-next logs import-v1 v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size
+.PHONY: help load check-fast check-fast-steps check fmt fmt-check lint types boundaries test test-server build site site-run arena arena-score e2e e2e-beta site-deploy indexnow factory-files bun-version lanes deploy verify verify-production verify-next logs import-v1 v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size
 
 # Public production hostnames of v1, which runs from the branch v1 until the
 # cutover, and the beta host, where every push that touches lane app rolls out (deploy-next.yml).
@@ -68,6 +68,10 @@ help: ## List available targets
 		| awk 'BEGIN {FS = ":.*## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
 
 check-fast: ## Before every push: format, lint, messages, Effect lint, types, boundaries, release notes, unit tests, factory files (budget 60 s)
+	@$(call slot,check-fast) $(MAKE) --no-print-directory check-fast-steps
+
+# The steps of check-fast, run inside one slot named `free-planning-poker check-fast`: the throughput record measures the budget on that name.
+check-fast-steps:
 	@$(MAKE) --no-print-directory bun-version
 	@$(call step,format (oxfmt --check),bunx --no-install oxfmt --check >/dev/null || bunx --no-install oxfmt --check)
 	@$(call step,lint (oxlint),bunx --no-install oxlint --deny-warnings)
