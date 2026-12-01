@@ -108,7 +108,8 @@ Resource attributes on every runtime incl. the browser: `service.namespace=free-
 `deploy.yml`; `VERCEL_GIT_COMMIT_SHA` shortened on Vercel; `local` in dev) and
 `deployment.environment.name` = `prod` | `dev` (mapped from `NODE_ENV`). The browser
 SDK runs with `advancedNetworkCapture: false` (no request/response headers or
-bodies) and session replay with `maskAllInputs: true`. Browser spans are tagged with
+bodies) and `disableReplay: true` (no session replay: it would record rendered
+usernames and room names). Browser spans are tagged with
 `userId` and `roomId` only, never the username (`setUserContext`): the privacy policy
 says telemetry is tied to the random id, not to a name.
 
