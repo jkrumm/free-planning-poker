@@ -220,11 +220,15 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
+      # Downloaded raw, extracted by unzip: the action's own unzipper (unzip-stream 0.3.4) fails on some blobs with
+      # "unexpected end of file" on every retry, when the artifact holds the report zip's own signatures uncompressed.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: e2e-blob-*
-          path: e2e/suite/blob-reports
+          path: ${{ runner.temp }}/e2e-blob-zips
           merge-multiple: true
+          skip-decompress: true
+      - run: for zip in "$RUNNER_TEMP"/e2e-blob-zips/*.zip; do unzip -q "$zip" -d e2e/suite/blob-reports; done
       - run: e2e/node_modules/.bin/playwright merge-reports --reporter html,github e2e/suite/blob-reports
         env:
           PLAYWRIGHT_HTML_OPEN: never
