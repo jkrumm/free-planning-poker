@@ -73,8 +73,9 @@ check-fast: ## Before every push: format, lint, messages, Effect lint, types, bo
 # The steps of check-fast, run inside one slot named `free-planning-poker check-fast`: the throughput record measures the budget on that name.
 check-fast-steps:
 	@$(MAKE) --no-print-directory bun-version
+	@$(call step,tool pins (basalt-config),bun node_modules/basalt-config/src/pins.ts)
 	@$(call step,format (oxfmt --check),bunx --no-install oxfmt --check >/dev/null || bunx --no-install oxfmt --check)
-	@$(call step,lint (oxlint),bunx --no-install oxlint --deny-warnings)
+	@$(call step,lint (oxlint),bunx --no-install oxlint --type-aware --deny-warnings)
 	@$(call step,messages (packages/i18n/scripts/messages.ts),bun packages/i18n/scripts/messages.ts)
 	@$(call step,effect lint (effect-tsgo oxlint),bunx --no-install effect-tsgo oxlint --type-aware -c .oxlintrc.effect.json --deny-warnings $(EFFECT_DIRS))
 	@$(call step,types (tsc),bunx --no-install tsc --noEmit -p tsconfig.json && bunx --no-install tsc --noEmit -p tsconfig.dom.json && bunx --no-install tsc --noEmit -p e2e/tsconfig.json && bunx --no-install tsc --noEmit -p load/k6/tsconfig.json)

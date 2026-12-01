@@ -146,7 +146,7 @@ test('floor: seats and cards are elements in reading order with accessible names
     }
     if (facts.found.join(',') !== facts.expected.join(','))
       failures.push(
-        `${scenario.id}: [data-seat] in DOM order is [${facts.found}], the view's seats are [${facts.expected}]`,
+        `${scenario.id}: [data-seat] in DOM order is [${facts.found.join(',')}], the view's seats are [${facts.expected.join(',')}]`,
       )
     for (const seat of facts.expected) {
       const element = page.locator(`.arena-stage [data-seat="${seat}"]`).first()

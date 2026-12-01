@@ -22,5 +22,5 @@ A feature directory a row creates gets its own catalogue files at the next extra
 
 ## Rules
 
-- `.oxfmtrc.json` keeps `packages/i18n/locales` out of oxfmt; the `.po` files are written by Lingui only, apart from a translation typed into `msgstr`.
+- `oxfmt.config.ts` keeps `packages/i18n/locales` out of oxfmt; the `.po` files are written by Lingui only, apart from a translation typed into `msgstr`.
 - `lingui compile` is not run: the Vite plugin compiles each `.po` into its own chunk at build time (`import.meta.glob` in `apps/room/src/main.tsx`), and the Bun preload does the same for tests.

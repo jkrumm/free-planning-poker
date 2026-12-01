@@ -95,7 +95,9 @@ function faqProblems(block: Json, visible: string): string[] {
   for (const item of questions) {
     const data = isObject(item) ? item : {}
     if (data['@type'] !== 'Question') problems.push('FAQPage: an entry that is not a Question')
+    // oxlint-disable-next-line typescript/no-base-to-string -- JSON-LD values are scalars
     const name = String(data.name ?? '')
+    // oxlint-disable-next-line typescript/no-base-to-string -- JSON-LD values are scalars
     const answer = String(valueAt(data, 'acceptedAnswer.text') ?? '')
     if (!filled(name) || !filled(answer))
       problems.push('FAQPage: a question without a name or an answer')

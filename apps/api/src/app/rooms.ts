@@ -107,6 +107,7 @@ export function postgresRooms(deps: RoomsDeps): {
     return { ok: false, error: 'unavailable' }
   }
 
+  // oxlint-disable-next-line typescript/no-redundant-type-constituents -- 'unavailable' is a sentinel, never a key
   async function keyOf(slug: Slug): Promise<RoomKey | null | 'unavailable'> {
     const resolved = await run((db) => resolveAddress(db, { slug, now: now() }))
     if (Result.isFailure(resolved)) {

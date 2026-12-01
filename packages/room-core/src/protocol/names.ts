@@ -129,6 +129,7 @@ export const LIMITS = {
 
 // Every member of each union is listed: these fail to compile when a type gains a name its list lacks.
 type Missing<All, Listed> = Exclude<All, Listed>
+// oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- T carries the missing names into the type error: the compile-time completeness check
 const complete = <T extends never>(): T | undefined => undefined
 complete<Missing<FrameName, (typeof FRAME_NAMES)[number]>>()
 complete<Missing<CommandType, (typeof COMMAND_TYPES)[number]>>()

@@ -40,6 +40,7 @@ describe.each(['fixture-production', 'fixture-beta'] as const)(
       const script = /<script>(window\.fppBeforeSend=[\s\S]*?)<\/script>/.exec(html)?.[1]
       expect(script).toBeDefined()
       const host: Record<string, unknown> = {}
+      // oxlint-disable-next-line typescript/no-implied-eval -- the script under test is a string by design
       new Function('window', script ?? '')(host)
       const hook = host[BEFORE_SEND_GLOBAL] as (
         type: string,

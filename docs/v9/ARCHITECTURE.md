@@ -77,7 +77,7 @@ Versions as read on 2026-11-18; a row that installs one checks it with `agw web 
 | Design system | basalt-ui, profile `app` in `apps/room`, profile `tokens` in `apps/site` | 3.x, see "basalt-ui" |
 | Marketing site | Astro, static output, MDX content collections | 7.4 |
 | PWA | vite-plugin-pwa, precache and update prompt only | 2.0 |
-| Lint, format, types | oxlint, oxfmt and tsconfig from basalt-ui's presets once 3.x is installed; before that the same tools with the repo's own minimal config | as basalt pins |
+| Lint, format, types | oxlint, oxfmt and tsconfig from the `basalt-config` base (exact tool pins, compared in `make check-fast`), plus basalt-ui's presets once 3.x is installed | as basalt pins |
 | Component tests | Vitest browser mode in Chromium | 5.x |
 | End to end | Playwright | 1.65 |
 | Property tests | fast-check | 4.10 |

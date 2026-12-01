@@ -67,14 +67,14 @@ async function spawnServer(adapter: AdapterName): Promise<Server> {
     port: Number(ready['port']),
     ask(line, key) {
       const answer = expect(key)
-      child.stdin.write(`${line}\n`)
-      child.stdin.flush()
+      void child.stdin.write(`${line}\n`)
+      void child.stdin.flush()
       return answer
     },
     async stop() {
       const answer = expect('stopped')
-      child.stdin.write('stop\n')
-      child.stdin.flush()
+      void child.stdin.write('stop\n')
+      void child.stdin.flush()
       const message = await answer
       await child.exited
       await lines

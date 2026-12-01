@@ -70,6 +70,7 @@ export async function upsertTopics(
       )
       const row = rows[0]
       if (!row) throw new Error('topic upsert returned no row')
+      // oxlint-disable-next-line typescript/no-unnecessary-type-conversion -- a raw SQL row: the driver may hand a number back as a string
       stored.push({ id: row.id, position: Number(row.position) })
     }
     return stored

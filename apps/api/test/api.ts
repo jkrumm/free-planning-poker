@@ -44,6 +44,7 @@ const endpoint = (port: number): Endpoint => ({
   http: (path, init) =>
     fetch(`http://127.0.0.1:${port}/api${path}`, {
       ...init,
+      // oxlint-disable-next-line typescript/no-misused-spread -- every caller passes a plain object of headers
       headers: { 'content-type': 'application/json', ...init?.headers },
     }),
 })

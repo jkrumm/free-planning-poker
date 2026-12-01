@@ -49,7 +49,7 @@ export function createMessages(options: MessagesOptions): MessagesApi {
         method: 'POST',
         headers: { 'content-type': 'application/json', authorization: `Bearer ${input.secret}` },
         body: JSON.stringify(input.body),
-        signal: (options.timeout ?? AbortSignal.timeout)(input.timeoutMs),
+        signal: (options.timeout ?? ((ms: number) => AbortSignal.timeout(ms)))(input.timeoutMs),
       })
       // The answer's body is never read: nothing it says is ours to relay or log.
       response.body?.cancel().catch(() => {})

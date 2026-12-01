@@ -1,18 +1,16 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "import", "unicorn", "promise", "oxc", "react"],
-  "categories": {
-    "correctness": "error",
-    "suspicious": "error"
-  },
+  "extends": ["./node_modules/basalt-config/oxlint.json"],
+  "plugins": ["react"],
   "rules": {
-    "eqeqeq": "error",
-    "no-var": "error",
-    "no-unused-vars": "error",
-    "typescript/no-explicit-any": "error",
+    // Off: 211 hits in 92 files against the base's type-aware lint; the casts are narrowings of untyped DOM, JSON and test-double values.
+    "typescript/no-unsafe-type-assertion": "off",
+    // Off: 44 hits in 22 files against the base's type-aware lint; most are redundant `as` casts kept for readability in tests.
+    "typescript/no-unnecessary-type-assertion": "off",
+    // Off: 14 hits in 10 files; 7 are switches over a closed union that return from every case, where a default return would drop TypeScript's exhaustiveness check.
+    "typescript/consistent-return": "off",
     "typescript/consistent-type-imports": "error",
     "import/no-default-export": "error",
-    "import/no-duplicates": "error",
     "no-restricted-imports": [
       "error",
       {
@@ -123,6 +121,7 @@
     {
       "files": [
         "commitlint.config.ts",
+        "oxfmt.config.ts",
         "apps/site/astro.config.ts",
         "apps/arena/vite.config.ts",
         "e2e/arena/playwright.config.ts",

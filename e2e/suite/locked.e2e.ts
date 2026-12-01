@@ -5,6 +5,7 @@ test(
   'a locked room seats the invite link and asks everyone else for the password',
   { tag: '@smoke' },
   async ({ room }) => {
+    // oxlint-disable-next-line typescript/unbound-method -- the room fixture holds closures, none uses this
     const { seats, slug, join, visit } = await room(1)
     const [owner] = seats
     if (owner === undefined) throw new Error('one seat')

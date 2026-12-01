@@ -2,6 +2,8 @@
 # Exact pins on `bun add`, and no package version younger than 3 days (seconds): the estate's supply-chain cooldown.
 exact = true
 minimumReleaseAge = 259200
+# The owner's own package, published by the owner's own pipeline with provenance: the one exemption from the cooldown.
+minimumReleaseAgeExcludes = ["basalt-config"]
 # A package resolves only the dependencies it declares, so a missing declaration fails here and not in production.
 linker = "isolated"
 

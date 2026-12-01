@@ -84,6 +84,7 @@ describe('a round through the runtime', () => {
 
     const hidden = ada.state.getSnapshot().view!.activity.rounds[0]!
     expect(hidden.state).toBe('voting')
+    // oxlint-disable-next-line typescript/require-array-sort-compare -- labels sort as strings
     expect(hidden.votes.map((vote) => vote.card?.label ?? null).toSorted()).toEqual(['5', null])
     expect(ada.state.getSnapshot().pendingVote).toBeNull()
 
@@ -93,6 +94,7 @@ describe('a round through the runtime', () => {
     for (const client of [ada, bo]) {
       const shown = client.state.getSnapshot().view!.activity.rounds[0]!
       expect(shown.state).toBe('revealed')
+      // oxlint-disable-next-line typescript/require-array-sort-compare -- labels sort as strings
       expect(shown.votes.map((vote) => vote.card?.label).toSorted()).toEqual(['5', '8'])
     }
 

@@ -12,7 +12,7 @@ const root = join(import.meta.dirname, '../../..')
 type Override = { files: string[]; rules?: Record<string, unknown> }
 
 test('literal text in JSX fails oxlint in the room app', () => {
-  const config = JSON.parse(readFileSync(join(root, '.oxlintrc.json'), 'utf8')) as {
+  const config = Bun.JSONC.parse(readFileSync(join(root, '.oxlintrc.json'), 'utf8')) as {
     overrides: Override[]
   }
   const rule = config.overrides.find((override) =>

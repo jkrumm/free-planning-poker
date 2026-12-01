@@ -141,7 +141,9 @@ type Live = {
   readonly holds: Map<SeatIndex, TimerHandle>
   readonly lastFx: Map<SeatIndex, number>
   attempts: Attempts
+  // oxlint-disable-next-line typescript/no-redundant-type-constituents -- TimerHandle is opaque: null marks no timer
   save: TimerHandle | null
+  // oxlint-disable-next-line typescript/no-redundant-type-constituents -- TimerHandle is opaque: null marks no timer
   unload: TimerHandle | null
 }
 
@@ -183,6 +185,7 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
   const claiming = new Map<RoomKey, Promise<Live | null>>()
   const releasing = new Map<RoomKey, Promise<unknown>>()
   const addresses = new Map<string, Attempts>()
+  // oxlint-disable-next-line typescript/no-redundant-type-constituents -- TimerHandle is opaque: null marks no timer
   let tick: TimerHandle | null = null
   let draining = false
 

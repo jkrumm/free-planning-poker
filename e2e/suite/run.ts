@@ -75,7 +75,7 @@ process.on('exit', () => {
 const runNative = async (): Promise<number> => {
   if ((await buildNative()) !== 0) throw new Error('the room app or the API did not build')
   const native = await startNative({ port })
-  stack = { down: native.stop, downSync: () => undefined }
+  stack = { down: () => native.stop(), downSync: () => undefined }
   const code = await playwright()
   if (code !== 0) console.log(`==> API output\n${native.current().output()}`)
   return code

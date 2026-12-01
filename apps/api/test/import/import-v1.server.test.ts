@@ -350,6 +350,7 @@ describe('the API over the imported database', () => {
   })
 
   test('a target that holds v9 rooms is refused unless told otherwise', async () => {
+    // oxlint-disable-next-line typescript/await-thenable -- bun's rejects matchers return a promise that its types call void
     await expect(runImport({ ...options, apply: true })).rejects.toBeInstanceOf(ImportRefused)
     const allowed = await runImport({ ...options, allowOtherOrigins: true })
     expect(allowed.target.room.written).toBe(0)
