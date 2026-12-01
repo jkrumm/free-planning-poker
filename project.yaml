@@ -6,6 +6,7 @@ deploy:
   targets:
     - { name: prod, host: vps, verify: make verify } # probes web, server and analytics health
   hold: 10m # Vercel build + RollHook rollout finish before the verify counts
+ciWorkflow: validate.yml # this branch's CI; `factory land --base v1` waits for it
 ship:
   - { via: pr } # master branch protection requires a PR, see AGENTS.md §Shipping & Release
 lanes:
