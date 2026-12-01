@@ -20,6 +20,7 @@ const TREND_STATS = ['avg', 'min', 'med', 'p(90)', 'p(95)', 'p(99)', 'max', 'cou
 
 export const options: Options = {
   scenarios: {
+    // oxlint-disable-next-line typescript/no-unsafe-class-instance-assignment -- k6's Options types a scenario as a class; its own docs pass a literal
     rooms: {
       executor: 'per-vu-iterations',
       vus: Math.ceil(profile.rooms / profile.roomsPerVu),

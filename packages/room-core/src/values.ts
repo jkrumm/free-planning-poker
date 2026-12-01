@@ -99,6 +99,7 @@ const CONTROL = /\p{Cc}/u
 export function parseAccessCode(input: unknown): AccessCode | undefined {
   if (typeof input !== 'string') return undefined
   const code = input.trim()
+  // oxlint-disable-next-line typescript/no-misused-spread -- a code is counted in code points, as people count characters
   const length = [...code].length
   return length >= 2 && length <= 32 && !CONTROL.test(code) ? (code as AccessCode) : undefined
 }

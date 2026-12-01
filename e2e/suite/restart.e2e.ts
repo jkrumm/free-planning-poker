@@ -28,9 +28,9 @@ const startNativeStack = async (port: number): Promise<Stack> => {
   const native = await startNative({ port })
   return {
     baseURL: `http://127.0.0.1:${port}`,
-    replaceApi: native.replaceApi,
+    replaceApi: () => native.replaceApi(),
     logs: async () => native.current().output(),
-    down: native.stop,
+    down: () => native.stop(),
   }
 }
 

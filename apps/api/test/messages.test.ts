@@ -42,7 +42,10 @@ async function start(
     messages,
     ...(clientIpHeader === undefined ? {} : { clientIpHeader }),
   })
-  stops.push(door.stop, room.stop)
+  stops.push(
+    () => door.stop(),
+    () => room.stop(),
+  )
   return { room, door }
 }
 

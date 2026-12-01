@@ -1,19 +1,10 @@
 {
+  "extends": "basalt-config/tsconfig.base.json",
   "compilerOptions": {
-    "target": "ESNext",
-    "module": "Preserve",
-    "moduleResolution": "bundler",
     "lib": ["ESNext"],
     "types": ["bun"],
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true,
-    "exactOptionalPropertyTypes": true,
-    "verbatimModuleSyntax": true,
-    "isolatedModules": true,
-    "noEmit": true,
-    "skipLibCheck": true,
-    "allowImportingTsExtensions": true
+    // Off against the base: 111 property accesses (process.env.X, row.field) would change to bracket access (89 in tsconfig.json's files, 22 in tsconfig.dom.json's).
+    "noPropertyAccessFromIndexSignature": false
   }
 }

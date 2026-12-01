@@ -12,6 +12,7 @@ const ID = '123e4567-e89b-42d3-a456-426614174000'
 /** The hook as the page runs it: the inline script's text, evaluated alone. */
 function shipped(): (type: string, payload: SendPayload) => SendPayload | false {
   const host: Record<string, unknown> = {}
+  // oxlint-disable-next-line typescript/no-implied-eval -- the script under test is a string by design
   new Function('window', beforeSendScript())(host)
   return host[BEFORE_SEND_GLOBAL] as (type: string, payload: SendPayload) => SendPayload | false
 }

@@ -56,7 +56,9 @@ describe('readDump', () => {
   test('refuses a dump not written in UTC, and one without a table asked for', async () => {
     const local =
       "CREATE TABLE `fpp_rooms` (\n  `id` int,\n  `name` text\n);\nINSERT INTO `fpp_rooms` VALUES (1,'a');"
+    // oxlint-disable-next-line typescript/await-thenable -- bun's rejects matchers return a promise that its types call void
     await expect(rooms(local)).rejects.toThrow('not in UTC')
+    // oxlint-disable-next-line typescript/await-thenable -- bun's rejects matchers return a promise that its types call void
     await expect(rooms("/*!40103 SET TIME_ZONE='+00:00' */;")).rejects.toThrow('no table fpp_rooms')
   })
 })

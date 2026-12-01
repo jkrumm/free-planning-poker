@@ -26,7 +26,7 @@ afterEach(async () => {
 
 async function upstream(answer: number | 'hang' = 200) {
   const started = await startUpstream(await freePort(), answer)
-  stops.push(started.stop)
+  stops.push(() => started.stop())
   return started
 }
 
@@ -253,7 +253,7 @@ describe('an upstream that fails', () => {
   })
 
   test('an upstream nobody listens at answers 502', async () => {
-    const app = appWith({ door: { url: await deadUrl(await freePort()), secret: 's' } })
+    const app = appWith({ door: { url: deadUrl(await freePort()), secret: 's' } })
     expect((await post(app, '/feedback', feedback)).status).toBe(502)
     expect(failures).toEqual([{ component: 'feedback', action: 'send' }])
   })

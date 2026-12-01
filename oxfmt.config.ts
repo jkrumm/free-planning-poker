@@ -1,0 +1,15 @@
+import base from 'basalt-config/oxfmt.json' with { type: 'json' }
+
+export default {
+  ...base,
+  // Markdown stays out: oxfmt pads tables, and the docs keep the minimal `|-|-|` separator.
+  ignorePatterns: [
+    '**/*.md',
+    'docs/**',
+    'bun.lock',
+    '.claude/**',
+    '**/routeTree.gen.ts',
+    // The .po catalogues are written by Lingui only.
+    'packages/i18n/locales/**',
+  ],
+}

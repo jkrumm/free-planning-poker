@@ -28,6 +28,7 @@ type Shots = {
   errors: string[]
 }
 
+// oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- T is the caller's assertion about a file this suite wrote
 const read = <T>(name: string): T | undefined => {
   const path = join(OUT, 'parts', `${name}.json`)
   return existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as T) : undefined

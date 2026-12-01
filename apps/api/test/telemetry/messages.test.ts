@@ -38,7 +38,7 @@ test('a failed contact and a failed feedback export no message text, address, su
       stats: NO_STATS,
       messages: createMessages({
         gateway: { url: gateway.url, secret: 'zq7-gateway-secret' },
-        door: { url: await deadUrl(await freePort()), secret: 'zq7-door-token' },
+        door: { url: deadUrl(await freePort()), secret: 'zq7-door-token' },
         now: Date.now,
         failed: (error, at) => telemetry.server.recordError(error, at, 'high'),
       }),

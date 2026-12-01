@@ -13,7 +13,7 @@ const race = (stop: Promise<unknown>) =>
   ])
 
 async function stopAfter(mode: 'close' | 'terminate', waitForClients: boolean, force: boolean) {
-  const sockets = new Set<ServerWebSocket<undefined>>()
+  const sockets = new Set<ServerWebSocket>()
   const server = Bun.serve({
     port: 0,
     hostname: '127.0.0.1',

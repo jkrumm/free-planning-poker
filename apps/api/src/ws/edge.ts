@@ -45,6 +45,7 @@ export const SOCKET_OPTIONS = {
  * cannot look up now (its database is away) is answered 503, so the client tries again.
  */
 export type RoomDirectory = {
+  // oxlint-disable-next-line typescript/no-redundant-type-constituents -- 'unavailable' is a sentinel, never a key
   readonly resolve: (slug: Slug) => Promise<RoomKey | null | 'unavailable'>
 }
 
@@ -152,6 +153,7 @@ export function encode(frame: ServerFrame): string {
 
 /** Resolves `work`, or gives up after `ms` on the runtime's clock: a stop never hangs a shutdown. */
 export function within(work: Promise<unknown>, ms: number, clock: Clock): Promise<void> {
+  // oxlint-disable-next-line typescript/no-redundant-type-constituents -- TimerHandle is opaque
   let handle: TimerHandle | undefined
   const timeout = new Promise<void>((resolve) => {
     handle = clock.schedule(clock.now() + ms, resolve)

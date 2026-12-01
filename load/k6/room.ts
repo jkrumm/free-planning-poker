@@ -137,9 +137,7 @@ async function createRoom(ctx: RoomContext): Promise<string | undefined> {
     responseType: 'text',
   })
   const slug =
-    response.status === 201
-      ? (JSON.parse(String(response.body)) as { slug: string }).slug
-      : undefined
+    response.status === 201 ? (JSON.parse(response.body) as { slug: string }).slug : undefined
   errors.add(slug === undefined ? 1 : 0)
   if (slug === undefined) console.error(`room ${ctx.index}: create answered ${response.status}`)
   return slug

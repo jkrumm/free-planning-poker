@@ -246,6 +246,7 @@ describe('topics and rounds', () => {
     const topicId = stored!.id
 
     const bad = roundOf(roomId, topicId, 1)
+    // oxlint-disable-next-line typescript/await-thenable -- bun's rejects matchers return a promise that its types call void
     await expect(
       insertRound(db(), {
         round: bad,
@@ -515,6 +516,7 @@ describe('addresses', () => {
   test('one primary address per room', async () => {
     const a = await createRoom(db())
     await claimAddress(db(), { roomId: a, slug: '400001', kind: 'number', now: T0 })
+    // oxlint-disable-next-line typescript/await-thenable -- bun's rejects matchers return a promise that its types call void
     await expect(
       claimAddress(db(), { roomId: a, slug: '400002', kind: 'number', now: T0 }),
     ).rejects.toThrow()
@@ -558,6 +560,7 @@ describe('estimating days and rollups', () => {
   })
 
   test('a visitor that is not 16 bytes is refused', async () => {
+    // oxlint-disable-next-line typescript/await-thenable -- bun's rejects matchers return a promise that its types call void
     await expect(
       recordEstimatingDay(db(), { day: '2026-01-01', visitor: new Uint8Array(8) }),
     ).rejects.toThrow()
