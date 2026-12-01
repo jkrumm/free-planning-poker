@@ -555,8 +555,9 @@ class Viewers {
     }
     for (const [seat, view] of this.views) {
       const projected = project(result.state, seat)
-      // The serialised forms agree in nearly every step; the deep comparison runs, and reports, when they do not.
-      if (JSON.stringify(view) !== JSON.stringify(projected)) expect(view).toEqual(projected)
+      // `toEqual`'s comparison without its cost, which stops at the parts both hold; the matcher runs to report a
+      // difference. Serialising both views instead took most of this file's time.
+      if (!Bun.deepEquals(view, projected)) expect(view).toEqual(projected)
     }
   }
 }
