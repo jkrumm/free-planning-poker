@@ -38,7 +38,7 @@ async def send_daily_email(daily_analytics: dict[str, Any]) -> None:
                 timeout=30.0,
             )
 
-            if response.status_code != 200:
+            if not response.is_success:
                 error = EmailServiceError(
                     f"Email service returned status {response.status_code}"
                 )
