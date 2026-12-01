@@ -16,6 +16,10 @@ OTel `service.name` per service (how HyperDX/ClickStack groups them):
 
 The privacy policy (`apps/web/src/pages/imprint.tsx`) says spans hold no IP addresses and no request headers. `@elysiajs/opentelemetry` records both, plus bodies, cookies and query strings, with no option to turn that off, so `ScrubbingSpanProcessor` (`apps/server/src/span-scrubber.ts`) removes them before export. Every span processor goes behind it; `span-scrubber.test.ts` runs the real plugin and fails when one of those values reaches an exporter.
 
+## No cookie from the browser SDK
+
+The privacy policy says the site uses no cookies. `@hyperdx/browser` always writes the session cookie `__rum_sid` and has no option to stop it, so `instrumentation-client.ts` calls `keepCookieInMemory` (`apps/web/src/utils/memory-cookie.ts`) before `HyperDX.init`. `rum.sessionId` lasts as long as the page: a full reload starts a new one. After an SDK upgrade, check a fresh visit to production for cookies and storage.
+
 ## Logdy Integration
 
 Logdy provides a unified web UI for viewing logs from all services in real-time during local development.

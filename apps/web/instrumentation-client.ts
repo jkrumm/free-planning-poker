@@ -6,6 +6,7 @@
 import HyperDX from '@hyperdx/browser';
 
 import { env } from 'fpp/env';
+import { keepCookieInMemory } from 'fpp/utils/memory-cookie';
 
 // fpp doesn't collect PII — users are anonymous nanoid(21) IDs, no auth, no
 // email/IP/headers ever attached to spans. Still, `advancedNetworkCapture` is
@@ -15,6 +16,9 @@ import { env } from 'fpp/env';
 // policy (src/pages/imprint.tsx) does not cover. The SDK default is on.
 // Enabled in dev too: local ingest hits the self-hosted ClickStack on
 // monitoring-net, zero cost.
+// Before init: the SDK writes its session cookie while it starts.
+keepCookieInMemory(document, '__rum_sid');
+
 HyperDX.init({
   apiKey: env.NEXT_PUBLIC_HYPERDX_API_KEY,
   url: env.NEXT_PUBLIC_HYPERDX_URL,
