@@ -61,8 +61,8 @@ Every runtime (fpp-server, fpp-analytics, web server, browser) sets
 `NODE_ENV` in one helper per runtime — never the deprecated
 `deployment.environment`). Every OTLP log record needs a non-empty Body:
 `recordEvent` uses `eventBody(name, attrs)` (`event.name` stays an attribute).
-The browser SDK keeps `advancedNetworkCapture: false` and replay
-`maskAllInputs: true`.
+The browser SDK keeps `advancedNetworkCapture: false` and
+`disableReplay: true`: replay would record rendered usernames and room names.
 
 ## Naming (spec §4)
 

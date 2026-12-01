@@ -1,4 +1,4 @@
-// Browser-side OTEL: @hyperdx/browser wraps web SDK + session replay +
+// Browser-side OTEL: @hyperdx/browser wraps web SDK +
 // Web Vitals + React error boundary attachment, and injects W3C
 // traceparent into fetches matching tracePropagationTargets.
 // The SDK records window errors and unhandled rejections itself: add no
@@ -9,10 +9,10 @@ import { env } from 'fpp/env';
 
 // fpp doesn't collect PII — users are anonymous nanoid(21) IDs, no auth, no
 // email/IP/headers ever attached to spans. Still, `advancedNetworkCapture` is
-// off: it records request/response headers and bodies of every network call
-// (session data is the largest ClickHouse table), and spans + console capture
-// carry what debugging needs. Session replay stays on with all inputs masked
-// (DOM structure and rendered text only, no typed values).
+// off: it records request/response headers and bodies of every network call,
+// and spans + console capture carry what debugging needs. Session replay is off:
+// it records rendered text, usernames and room names included, which the privacy
+// policy (src/pages/imprint.tsx) does not cover. The SDK default is on.
 // Enabled in dev too: local ingest hits the self-hosted ClickStack on
 // monitoring-net, zero cost.
 HyperDX.init({
@@ -38,5 +38,5 @@ HyperDX.init({
   ],
   consoleCapture: true,
   advancedNetworkCapture: false,
-  maskAllInputs: true,
+  disableReplay: true,
 });
