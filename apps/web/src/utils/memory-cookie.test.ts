@@ -11,7 +11,13 @@ class FakeDocument {
     return jar.map((c) => c.split(';', 1)[0]).join('; ');
   }
   set cookie(value: string) {
-    jar.push(value);
+    if (!value.endsWith('max-age=0')) {
+      jar.push(value);
+      return;
+    }
+    const name = value.split('=', 1)[0];
+    const left = jar.filter((c) => c.split('=', 1)[0] !== name);
+    jar.splice(0, jar.length, ...left);
   }
 }
 
@@ -26,8 +32,8 @@ afterAll(() => {
   globals.Document = original;
 });
 
-const install = (): Document => {
-  jar.length = 0;
+const install = (...before: string[]): Document => {
+  jar.splice(0, jar.length, ...before);
   const doc = new FakeDocument() as unknown as Document;
   keepCookieInMemory(doc, '__rum_sid');
   return doc;
@@ -62,13 +68,10 @@ describe('keepCookieInMemory', () => {
     expect(doc.cookie).toBe('other=1; __rum_sid=abc');
   });
 
-  test('prefers the held value over one left in the browser', () => {
-    const doc = install();
-    jar.push('__rum_sid=stale; path=/');
-    expect(doc.cookie).toBe('__rum_sid=stale');
+  test('expires the one an earlier build left in the browser', () => {
+    const doc = install('__rum_sid=stale; path=/', 'other=1; path=/');
 
-    doc.cookie = '__rum_sid=abc; path=/';
-
-    expect(doc.cookie).toBe('__rum_sid=abc');
+    expect(jar).toEqual(['other=1; path=/']);
+    expect(doc.cookie).toBe('other=1');
   });
 });

@@ -18,16 +18,12 @@ export const keepCookieInMemory = (target: Document, name: string): void => {
   const prefix = `${name}=`;
   let held = '';
 
+  // Expires the one an earlier build left behind.
+  write(`${prefix}; path=/; max-age=0`);
+
   Object.defineProperty(target, 'cookie', {
     configurable: true,
-    get: (): string => {
-      // A cookie an earlier build wrote may linger until it expires: the held
-      // value replaces it.
-      const others = read()
-        .split('; ')
-        .filter((pair) => !held || !pair.startsWith(prefix));
-      return [...others, held].filter(Boolean).join('; ');
-    },
+    get: (): string => [read(), held].filter(Boolean).join('; '),
     set: (value: string) => {
       if (value.startsWith(prefix)) {
         held = value.split(';', 1)[0]!;
