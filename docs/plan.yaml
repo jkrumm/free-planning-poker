@@ -1,7 +1,7 @@
 # The v9 rewrite, run by the factory (software-factory docs/plan.md). The concept is docs/v9/; this file wins over docs/v9/PLAN.md.
 # Every row waits for v9-gate-1, the owner's verdict on the concept (an Issue filed by hand with checkpoint gate: no default verdict).
 # All four stages are written out (2026-11-21): stage 1 the spine, stage 2 the room around the table, stage 3 the site and the numbers, stage 4 the launch.
-# The arena's entries are not rows: the owner runs them in sessions of his own (ruling of 2026-11-20).
+# The arena's entries are not rows: the owner runs them in sessions of his own (ruling of 2026-11-20) or as factory Issues on several labs' seats (2026-12-03).
 # No row carries checkpoint: spec. The gates are v9-gate-1, v9-table-pick, v9-room-review (owner, 2026-12-02), v9-room-verdict, v9-cutover-runbook and v9-v1-remove.
 # v9-plan-table, v9-plan-site and v9-plan-launch are correction rows: each fixes the facts of rows not yet started from what was measured.
 # Priority: every row not yet filed carries prio 1 (owner, 2026-11-21: the rewrite ranks above the other projects' default 0;
