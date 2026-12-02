@@ -7,6 +7,7 @@ import HyperDX from '@hyperdx/browser';
 
 import { env } from 'fpp/env';
 import { keepCookieInMemory } from 'fpp/utils/memory-cookie';
+import { ignoreUmamiScriptLoadFailure } from 'fpp/utils/umami';
 
 // fpp doesn't collect PII — users are anonymous nanoid(21) IDs, no auth, no
 // email/IP/headers ever attached to spans. Still, `advancedNetworkCapture` is
@@ -18,6 +19,14 @@ import { keepCookieInMemory } from 'fpp/utils/memory-cookie';
 // monitoring-net, zero cost.
 // Before init: the SDK writes its session cookie while it starts.
 keepCookieInMemory(document, '__rum_sid');
+
+// A visitor whose blocker or network refuses Umami's script would count one
+// browser error per page load; that is not an app fault. The SDK's resource
+// error listener sits on the same element, so this goes first.
+ignoreUmamiScriptLoadFailure(
+  document.documentElement,
+  env.NEXT_PUBLIC_UMAMI_SCRIPT_URL,
+);
 
 HyperDX.init({
   apiKey: env.NEXT_PUBLIC_HYPERDX_API_KEY,

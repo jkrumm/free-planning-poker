@@ -74,3 +74,47 @@ export function buildUmamiScriptProps({
     'data-before-send': UMAMI_BEFORE_SEND_GLOBAL,
   };
 }
+
+/**
+ * Whether an error event is the tracker's own script failing to load. A content
+ * blocker, a filtering network or an offline tab does this on every page load of
+ * that visitor, and none of it is an app fault: the SDK would record each as a
+ * browser error and trip the error-count alert.
+ */
+export function isUmamiScriptLoadFailure(
+  target: { tagName?: string; src?: string } | null,
+  scriptUrl: string | undefined,
+): boolean {
+  if (!scriptUrl || target?.tagName !== 'SCRIPT' || !target.src) return false;
+  try {
+    return new URL(target.src).href === new URL(scriptUrl).href;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Stops the tracker's load failure from reaching the telemetry SDK's capturing
+ * error listener on the same element. Register it before the SDK starts: the
+ * listeners run in the order they were added.
+ */
+export function ignoreUmamiScriptLoadFailure(
+  root: Pick<EventTarget, 'addEventListener'>,
+  scriptUrl: string | undefined,
+): void {
+  if (!scriptUrl) return;
+  root.addEventListener(
+    'error',
+    (event) => {
+      if (
+        isUmamiScriptLoadFailure(
+          event.target as { tagName?: string; src?: string } | null,
+          scriptUrl,
+        )
+      ) {
+        event.stopImmediatePropagation();
+      }
+    },
+    { capture: true },
+  );
+}
