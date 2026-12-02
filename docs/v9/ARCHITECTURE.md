@@ -87,7 +87,7 @@ Not used, with the reason in one clause: Preact (Base UI and Motion run on it on
 
 ### basalt-ui
 
-basalt-ui 3.0.0 is not published on 2026-11-18 and its plan forbids installing an unpublished build. Stage 1 therefore builds everything that has no look: core, server, client, a plain HTML room, E2E, deploy. The first row of stage 2 installs basalt 3.x and starts only when npm serves it.
+basalt-ui 3.0.0 was not published on 2026-11-18 and its plan forbids installing an unpublished build. Stage 1 therefore built everything that has no look: core, server, client, a plain HTML room, E2E, deploy. npm serves 3.0.0 since 2026-12-02, and the first row of stage 2 installs it. The server side has the same kind of package, basalt-server, which `v9-api-basalt-server` adopts in `apps/api`.
 
 basalt covers the chrome: dialogs, sheets, menus, forms, toasts, the settings and insights screens, charts through `basalt-ui/charts`. The game surface in `packages/table` is bespoke: it positions seats and cards from room state, which basalt's `primitive-bypass` lint denies outside its geometry seam. The arena was built before basalt-ui 3: its entries use basalt-ui 3's token names from a token file of the arena's own, and how a table passes basalt's lint waits for the seam basalt adds (basalt-ui Issue 2530), which `v9-ui-foundation` installs. Colours come from basalt tokens through a small set of game tokens (felt, card face, card back, glow); no colour literal appears in a component.
 
