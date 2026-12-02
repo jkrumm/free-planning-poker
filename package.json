@@ -24,23 +24,33 @@
     "db:migrate": "bun --filter @fpp/api db:migrate",
     "sim": "bun packages/room-core/scripts/sim.ts",
     "bots": "bun packages/room-client/scripts/bots.ts",
-    "i18n": "bun --filter @fpp/i18n run extract"
+    "i18n": "bun --filter @fpp/i18n run extract",
+    "lint": "basalt-ui lint",
+    "format": "oxfmt .",
+    "check": "bun run lint"
   },
   "devDependencies": {
     "@commitlint/cli": "21.2.4",
     "@commitlint/config-conventional": "21.2.4",
     "@effect/tsgo": "0.73.7",
     "@release-it/conventional-changelog": "12.0.2",
+    "@shadcn/lint": "0.2.5",
     "@types/bun": "1.4.5",
     "basalt-config": "1.0.0",
+    "basalt-ui": "3.0.0",
     "changie": "1.26.0",
     "lefthook": "2.2.2",
     "oxfmt": "0.80.0",
     "oxlint": "1.95.0",
     "oxlint-tsgolint": "7.0.2008",
+    "postcss-html": "2.0.1",
     "release-it": "21.1.3",
+    "stylelint": "18.1.0",
     "typescript": "7.0.2"
   },
   "packageManager": "bun@1.4.4",
+  "basalt": {
+    "app": "apps/room"
+  },
   "url": "https://free-planning-poker.com/"
 }

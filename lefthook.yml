@@ -10,7 +10,10 @@ pre-commit:
       run: bunx --no-install oxfmt --check {staged_files}
     lint:
       glob: '*.{ts,tsx,mts,js,mjs}'
-      run: bunx --no-install oxlint --deny-warnings {staged_files}
+      run: bunx --no-install oxlint -c .oxlintrc.base.json --deny-warnings {staged_files}
+    basalt:
+      glob: 'apps/room/src/**/*.{ts,tsx,css}'
+      run: bunx --no-install basalt-ui lint --changed
 
 commit-msg:
   commands:

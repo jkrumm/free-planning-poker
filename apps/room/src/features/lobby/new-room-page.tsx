@@ -46,6 +46,7 @@ export function NewRoomPage() {
           <p role="alert" data-testid="new-failed">
             {t`The room could not be created. Check your connection and try again.`}
           </p>
+          {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
           <button
             type="button"
             data-testid="new-retry"
@@ -58,9 +59,7 @@ export function NewRoomPage() {
           </button>
         </>
       ) : (
-        <p role="status" data-testid="new-creating">
-          {t`Creating your room…`}
-        </p>
+        <output data-testid="new-creating">{t`Creating your room…`}</output>
       )}
     </main>
   )

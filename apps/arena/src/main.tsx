@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client'
 import { Gallery } from './gallery.tsx'
 import { installHarness } from './harness.ts'
 import './tokens.css'
+import './game-tokens.css'
 import './gallery.css'
 
 installHarness()

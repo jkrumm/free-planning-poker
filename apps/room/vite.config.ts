@@ -3,9 +3,11 @@
  * (docs/v9/ARCHITECTURE.md, Topology); the dev server answers /room* with the shell and hands /api to the API.
  */
 import babel from '@rolldown/plugin-babel'
+import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import { lingui } from '@lingui/vite-plugin'
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
+import { basalt } from 'basalt-ui/vite'
 import { resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import { umamiScriptTags } from '@fpp/telemetry/umami-script'
@@ -42,8 +44,10 @@ function shellForRooms(): Plugin {
 export default defineConfig({
   base: '/_room/',
   plugins: [
-    tanstackRouter({ target: 'react', autoCodeSplitting: false }),
+    tanstackRouter({ target: 'react', autoCodeSplitting: true }),
     react(),
+    tailwindcss(),
+    basalt(),
     lingui({
       configPath: resolve(import.meta.dirname, '../../packages/i18n/lingui.config.ts'),
       macroTransform: true,

@@ -24,6 +24,7 @@ export function Seats(props: {
 
   return (
     <section aria-labelledby="seats-heading">
+      {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
       <h2 id="seats-heading">{t`Seats`}</h2>
       <ul data-testid="seats">
         {view.seats.map((seat) => {
@@ -68,6 +69,7 @@ export function Seats(props: {
               {mine ? null : (
                 <>
                   {' '}
+                  {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
                   <button
                     type="button"
                     data-testid="kick"

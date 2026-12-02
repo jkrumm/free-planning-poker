@@ -9,6 +9,7 @@ export function LanguageSwitch(props: {
   return (
     <label>
       {t`Language`}
+      {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
       <select
         data-testid="language"
         value={props.language}

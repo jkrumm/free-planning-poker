@@ -1,29 +1,45 @@
 ---
+source: basalt-ui
+description: Imports, primitives and layout — the laws every basalt-ui file obeys.
 paths:
-  - "apps/room/**"
-  - "apps/site/**"
-  - "apps/arena/**"
-  - "packages/table/**"
+  - 'apps/room/src/**'
 ---
 
-# basalt-ui
+# Basalt UI
 
-basalt-ui is the owner's design system, and v9 is the first consumer built on basalt-ui 3 from nothing, so what this repo finds missing flows back into basalt-ui instead of piling up here.
+Compose the shipped surface; each bullet names the lint id or type that holds it.
 
-## The rule
+## Imports
 
-- **basalt-ui 3.x is installed by `v9-ui-foundation`** from npm, which serves 3.0.0 since 2026-12-02. No row installs a prerelease, a path, a git URL or a local build.
-- **A gap is fixed upstream, never patched here.** A missing component, token or lint seam, and a friction with basalt-ui's install, `init`, `sync`, `doctor`, rules, skills, reviewer or docs, becomes a factory Issue in basalt-ui with a minimal reproduction from this repo: `factory issue new` with the repo basalt-ui (the `factory` skill has the filing contract). Then either defer the row until the release that carries it (`factory issue defer`), or build behind a named seam with the Issue's number in a comment, which a later row deletes. Never copy a basalt component into this repo to change it.
-- **No local overrides.** basalt's lint, format and tsconfig presets are used as shipped; a waiver names its reason and the upstream Issue on the same line.
-- **Its agent layer is used.** The rules, the skills and the design reviewer basalt-ui ships are installed with it; a row for the interface runs the reviewer before it asks for review. A basalt rule that is wrong for a game surface is changed in basalt-ui.
-- **Every interface row reports** what it filed upstream, in one line of its pull request, even "nothing".
-- basalt covers the chrome (dialogs, sheets, menus, forms, toasts, settings, insights, charts). The game surface in `packages/table` is bespoke and passes basalt's `primitive-bypass` lint through the seam the arena row establishes. Colours come from basalt tokens through the game tokens (felt, card face, card back, glow); no colour literal in a component.
-- Preferences go through basalt-ui's `persisted`; no global store library.
+- Import a primitive from `basalt-ui/ui/<name>`; never `@base-ui/react`, Radix, cmdk, sonner, streamdown or tailwind-merge. [lint:import-boundary]
+- Compose classes with `cn()`; a chart kind, a table and a command palette come from their basalt subpath, never the library under them. [lint:import-boundary]
+- A hook that owns a stream or a client is created outside the hook and passed in: `useChat({ chat })`. [lint:import-boundary]
 
-## Why
+## Primitives
 
-`docs/v9/ENGINEERING.md`, Working with basalt-ui, which also lists what v9 needs from 3.x and the basalt-ui Issues already filed (2525, 2529 to 2532): check that list before filing a duplicate.
+- Use the primitive for a control, a checkable input, a heading and a table; never the raw element. [lint:primitive-bypass]
+- A static table is the table primitive; data is `DataTable`; hand-drawn chart marks are a chart kind. [lint:primitive-bypass]
+- A surface the app draws itself (a game table, a seating plan) lives in one directory listed under `bespoke` in `.basalt/manifest.json`, then `basalt-ui sync`; there a mark is placed from state through a custom property a class reads (`style={{ '--x': … }}` with `left-(--x)`) or drawn as SVG, and every other rule still runs, so an inline `left` or a raw control still fails. [lint:primitive-bypass]
+- A scroll region is the scroll primitive, or the page owns the scroll; never a raw overflow box. [lint:raw-scroll]
+- An icon prop takes any component with the `IconComponent` shape; the recommended set is `lucide-react`, passed as its component (`icon={Users}`). [type:IconComponent]
+- A figure, date or list a reader sees goes through `useFormat()` (`createFormat` outside React); never `Intl`, `toFixed`, `toLocaleString` or a date library's format call. [lint:format-home]
+- With two or more manifest `locales`, every visible word comes from the app's catalogue, in a declaration's label too; never a literal. [lint:label-literal]
+- A link prop takes `LinkHref`; install `routerDefaults().link` once on `BasaltProvider link`, never per prop; without it a target is a plain anchor. [type:LinkComponent]
 
-## The check
+## Layout
 
-basalt's own lint presets and its design reviewer, once installed. Filing upstream has no script: the pull request template's line for it is the check.
+- Key layout on the container (`@narrow:`, `@regular:`, `@wide:`), never on the viewport or a media query. [lint:viewport-keyed]
+- Chrome follows `useSizeClass()`; page layout follows its container. [type:SizeClass]
+- A numeric container query is a named size; a fixed child width is the parent's job. [lint:tw-off-law]
+
+## Waivers and gates
+
+- A waiver is `// oxlint-disable-next-line basalt/<id> -- <why>` on the line; a file-level waiver exists only for the deep-render paths the manifest declares. Every waiver and seam use (own cell, custom marks or series, own frame content, a hand-built card frame, custom field, filter slot, shell entry, declared control kind, form control, a tree row's own icon, badge or trailing) is a line of `.basalt/record.txt` that review reads, with no ceiling: use one only where no shipped part fits, then run `basalt-ui lint --stats` and commit the file (`sync --check` fails while it is stale). [lint:waiver-needs-reason]
+
+not guarded:
+
+- Icons draw at 16 px (`size-icon`) with the 1.5 px stroke of the shipped glyphs: `<LucideProvider size={16} strokeWidth={1.5} absoluteStrokeWidth>` once at each React root, which the `init` root templates mount; keep it when you edit the root.
+- Run `basalt-ui docs <Name>` before guessing an import or a prop (`basalt-ui parts --json` lists every part). Where no part fits, climb the ladder (`basalt-design`, `references/ladder.md`): a shipped part, a typed seam, a frame built from the card parts, then a report that names what you built in its place. A recipe in `docs/recipes/` often covers the step; never a local copy of a part.
+- Never `shadcn add` a primitive basalt ships; to change one, eject it with `basalt-ui eject <name> --reason`.
+- Run `bun run check` before reporting done; the editor hook is a floor, not the gate.
+- A field names its `autoComplete` token and a numeric one its `inputMode`; it validates on blur and on submit (`validators.onBlur`), never on every change.

@@ -66,6 +66,7 @@ export function createWorld(options: { readonly code?: string; readonly slug?: s
     settings: { ...DEFAULT_SETTINGS },
     accessEpoch: 0,
   })
+  let runtime: RoomRuntime | undefined
   const check = checker({
     room: ROOM,
     now: clock.now,
@@ -82,7 +83,7 @@ export function createWorld(options: { readonly code?: string; readonly slug?: s
     observer: check,
     trace: () => {},
   })
-  const runtime: RoomRuntime = createRoomRuntime(
+  runtime = createRoomRuntime(
     {
       transport: net.transport,
       clock,
@@ -116,14 +117,15 @@ export type World = ReturnType<typeof createWorld>
 /** A WebSocket whose other end is the world's network. */
 function socketsOf(world: World, ip: string): ClientPorts['WebSocket'] {
   return function (this: unknown) {
+    let link: ReturnType<typeof world.net.connect> | undefined
     const socket = {
       onopen: null as ((event: unknown) => void) | null,
       onmessage: null as ((event: { data: unknown }) => void) | null,
       onclose: null as ((event: { code: number }) => void) | null,
       onerror: null as ((event: unknown) => void) | null,
-      send: (data: string) => world.net.send(link, JSON.parse(data) as object),
+      send: (data: string) => world.net.send(link!, JSON.parse(data) as object),
       close: (code?: number) => {
-        world.net.hangUp(link, false)
+        world.net.hangUp(link!, false)
         queueMicrotask(() => socket.onclose?.({ code: code ?? 1005 }))
       },
     }
@@ -131,7 +133,7 @@ function socketsOf(world: World, ip: string): ClientPorts['WebSocket'] {
       frame: (frame) => socket.onmessage?.({ data: JSON.stringify(frame) }),
       close: (code) => socket.onclose?.({ code }),
     }
-    const link = world.net.connect(client, { room: ROOM, ip })
+    link = world.net.connect(client, { room: ROOM, ip })
     queueMicrotask(() => socket.onopen?.({}))
     return socket
   } as unknown as ClientPorts['WebSocket']

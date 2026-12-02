@@ -2,7 +2,7 @@
  * The plain room end to end in a DOM (docs/v9/ARCHITECTURE.md, Testing): two seats of the real runtime in two apps,
  * one vote each, a reveal, and the language switched in place. The test ids are the ones of e2e/TESTIDS.md.
  */
-import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'bun:test'
+import { afterAll, beforeAll, beforeEach, describe, expect, spyOn, test } from 'bun:test'
 import { registerDom, unregisterDom } from './dom.ts'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
@@ -234,6 +234,67 @@ test('a value the route rejects for its length is the same answer as one the rul
   await ann.submit(ann.byId('lock-typed'))
   expect(ann.byId('access-outcome').dataset['outcome']).toBe('invalid-code')
   await ann.unmount()
+})
+
+test('a basalt-ui part renders in the plain room: the error screen names itself and offers a retry', async () => {
+  const [
+    { act },
+    { createRoot },
+    { I18nProvider },
+    router,
+    { RouteError },
+    { BasaltRoot },
+    { i18n },
+  ] = await Promise.all([
+    import('react'),
+    import('react-dom/client'),
+    import('@lingui/react'),
+    import('@tanstack/react-router'),
+    import('../src/components/route-error.tsx'),
+    import('../src/basalt-root.tsx'),
+    import('../src/i18n.ts'),
+  ])
+  await act(async () => {
+    i18n.load('en', {})
+    i18n.activate('en')
+  })
+  const broken = router.createRootRoute({
+    component: () => {
+      throw new Error('a route that fails')
+    },
+  })
+  const tree = router.createRouter({
+    routeTree: broken,
+    history: router.createMemoryHistory({ initialEntries: ['/'] }),
+    defaultErrorComponent: RouteError,
+  })
+  const container = document.createElement('div')
+  document.body.append(container)
+  const root = createRoot(container)
+  const quiet = spyOn(console, 'error').mockImplementation(() => {})
+  try {
+    await act(async () => {
+      root.render(
+        <I18nProvider i18n={i18n}>
+          <BasaltRoot>
+            <router.RouterProvider router={tree} />
+          </BasaltRoot>
+        </I18nProvider>,
+      )
+    })
+    expect(container.textContent).toContain('Something went wrong')
+    // basalt-ui's page bar names the screen once, its empty state carries the retry; both are found by data-slot, never by class.
+    expect(container.querySelector('[data-slot="page-bar"] h1')?.textContent).toBe(
+      'Something went wrong',
+    )
+    expect(container.querySelector('[data-slot="empty-state-action"]')?.textContent).toBe(
+      'Try again',
+    )
+  } finally {
+    quiet.mockRestore()
+    await act(async () => root.unmount())
+    container.remove()
+  }
 })
 
 describe('what the room tells Umami (docs/v9/ARCHITECTURE.md, Measurement; rule telemetry.md)', () => {

@@ -8,6 +8,12 @@ export default {
     'docs/**',
     'bun.lock',
     '.claude/**',
+    // basalt-ui writes these: the manifest, the presets, the token sheets.
+    '.basalt/**',
+    '.oxlintrc.basalt.json',
+    '.stylelintrc.basalt.json',
+    'apps/*/src/tokens.css',
+    'apps/*/src/basalt.tokens.css',
     '**/routeTree.gen.ts',
     // The .po catalogues are written by Lingui only.
     'packages/i18n/locales/**',
