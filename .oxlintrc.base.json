@@ -1,0 +1,349 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "extends": ["./node_modules/basalt-config/oxlint.json"],
+  "plugins": ["react"],
+  "rules": {
+    "typescript/no-unsafe-type-assertion": "off",
+    "typescript/no-unnecessary-type-assertion": "off",
+    "typescript/consistent-return": "off",
+    "typescript/consistent-type-imports": "error",
+    "import/no-default-export": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["effect/unstable", "effect/unstable/*"],
+            "message": "Nothing from effect/unstable: it changes without a major (docs/v9/ARCHITECTURE.md, Stack)."
+          },
+          {
+            "group": ["elysia", "elysia/*", "@elysia/*"],
+            "message": "Elysia is imported in apps/api/src/http and apps/api/src/ws only (docs/v9/ARCHITECTURE.md, Server)."
+          },
+          {
+            "group": ["effect", "effect/*", "@effect/*"],
+            "message": "Effect is imported in apps/api/src/app, src/db and src/jobs only (docs/v9/ENGINEERING.md, Code patterns)."
+          },
+          {
+            "group": ["@opentelemetry/*"],
+            "message": "OpenTelemetry is imported in packages/telemetry only; use its facade (rule telemetry.md)."
+          }
+        ]
+      }
+    ],
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/react-in-jsx-scope": "off",
+    "import/no-unassigned-import": [
+      "error",
+      {
+        "allow": ["**/*.css"]
+      }
+    ]
+  },
+  "ignorePatterns": ["node_modules", "dist", ".claude/**", "docs/**", "**/routeTree.gen.ts"],
+  "overrides": [
+    {
+      "files": ["apps/api/src/http/**", "apps/api/src/ws/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["effect/unstable", "effect/unstable/*"],
+                "message": "Nothing from effect/unstable: it changes without a major (docs/v9/ARCHITECTURE.md, Stack)."
+              },
+              {
+                "group": ["effect", "effect/*", "@effect/*"],
+                "message": "Effect is imported in apps/api/src/app, src/db and src/jobs only (docs/v9/ENGINEERING.md, Code patterns)."
+              },
+              {
+                "group": ["@opentelemetry/*"],
+                "message": "OpenTelemetry is imported in packages/telemetry only; use its facade (rule telemetry.md)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/api/src/app/**", "apps/api/src/db/**", "apps/api/src/jobs/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["effect/unstable", "effect/unstable/*"],
+                "message": "Nothing from effect/unstable: it changes without a major (docs/v9/ARCHITECTURE.md, Stack)."
+              },
+              {
+                "group": ["elysia", "elysia/*", "@elysia/*"],
+                "message": "Elysia is imported in apps/api/src/http and apps/api/src/ws only (docs/v9/ARCHITECTURE.md, Server)."
+              },
+              {
+                "group": ["@opentelemetry/*"],
+                "message": "OpenTelemetry is imported in packages/telemetry only; use its facade (rule telemetry.md)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/telemetry/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["effect/unstable", "effect/unstable/*"],
+                "message": "Nothing from effect/unstable: it changes without a major (docs/v9/ARCHITECTURE.md, Stack)."
+              },
+              {
+                "group": ["elysia", "elysia/*", "@elysia/*"],
+                "message": "Elysia is imported in apps/api/src/http and apps/api/src/ws only (docs/v9/ARCHITECTURE.md, Server)."
+              },
+              {
+                "group": ["effect", "effect/*", "@effect/*"],
+                "message": "Effect is imported in apps/api/src/app, src/db and src/jobs only (docs/v9/ENGINEERING.md, Code patterns)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "commitlint.config.ts",
+        "oxfmt.config.ts",
+        "apps/site/astro.config.ts",
+        "apps/arena/vite.config.ts",
+        "e2e/arena/playwright.config.ts",
+        "e2e/arena/setup.ts",
+        "e2e/arena/report.ts",
+        "e2e/suite/playwright.config.ts",
+        "arena/css-modules.d.ts",
+        "packages/i18n/lingui.config.ts",
+        "apps/room/vite.config.ts",
+        "apps/room/src/basalt.tokens.ts",
+        "apps/arena/src/basalt.tokens.ts"
+      ],
+      "rules": {
+        "import/no-default-export": "off"
+      }
+    },
+    {
+      "files": ["packages/table/**", "arena/**", "apps/arena/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["effect/unstable", "effect/unstable/*"],
+                "message": "Nothing from effect/unstable: it changes without a major (docs/v9/ARCHITECTURE.md, Stack)."
+              },
+              {
+                "group": ["elysia", "elysia/*", "@elysia/*"],
+                "message": "Elysia is imported in apps/api/src/http and apps/api/src/ws only (docs/v9/ARCHITECTURE.md, Server)."
+              },
+              {
+                "group": ["effect", "effect/*", "@effect/*"],
+                "message": "Effect is imported in apps/api/src/app, src/db and src/jobs only (docs/v9/ENGINEERING.md, Code patterns)."
+              },
+              {
+                "group": ["@fpp/room-client", "@fpp/room-client/*"],
+                "message": "A table takes a view and reports intents; it never imports the room client (docs/v9/ENGINEERING.md, React)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["arena/entries/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["effect/unstable", "effect/unstable/*"],
+                "message": "Nothing from effect/unstable: it changes without a major (docs/v9/ARCHITECTURE.md, Stack)."
+              },
+              {
+                "group": ["elysia", "elysia/*", "@elysia/*"],
+                "message": "Elysia is imported in apps/api/src/http and apps/api/src/ws only (docs/v9/ARCHITECTURE.md, Server)."
+              },
+              {
+                "group": ["effect", "effect/*", "@effect/*"],
+                "message": "Effect is imported in apps/api/src/app, src/db and src/jobs only (docs/v9/ENGINEERING.md, Code patterns)."
+              },
+              {
+                "group": [
+                  "@fpp/room-client",
+                  "@fpp/room-client/*",
+                  "@fpp/telemetry",
+                  "@fpp/telemetry/*"
+                ],
+                "message": "An entry imports only the table contract, @fpp/room-core/types and /view, React and its own files (docs/v9/TABLE-BRIEF.md)."
+              },
+              {
+                "group": ["@fpp/room-core/server", "@fpp/room-core/sim", "@fpp/room-core/protocol"],
+                "message": "An entry imports @fpp/room-core/types and /view only: the rules stay on the server (docs/v9/TABLE-BRIEF.md)."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "settings": {
+    "shadcn": {
+      "themeImports": ["^basalt-ui/"]
+    },
+    "jsx-a11y": {
+      "components": {
+        "Accordion": "div",
+        "AccordionContent": "div",
+        "AccordionItem": "div",
+        "AccordionTrigger": "AccordionTrigger",
+        "Alert": "div",
+        "AlertDialogContent": "div",
+        "AlertDialogTrigger": "AlertDialogTrigger",
+        "Autocomplete": "div",
+        "AutocompleteContent": "div",
+        "AutocompleteInput": "AutocompleteInput",
+        "AutocompleteItem": "AutocompleteItem",
+        "Avatar": "div",
+        "AvatarStack": "div",
+        "Badge": "div",
+        "Button": "button",
+        "ButtonGroup": "div",
+        "Calendar": "div",
+        "Card": "div",
+        "CardBand": "div",
+        "CardPhase": "div",
+        "Checkbox": "Checkbox",
+        "CheckboxGroup": "div",
+        "CheckboxMatrix": "div",
+        "ChoiceCard": "div",
+        "Collapsible": "div",
+        "CollapsibleContent": "div",
+        "CollapsibleTrigger": "CollapsibleTrigger",
+        "Combobox": "div",
+        "ComboboxChip": "div",
+        "ComboboxChips": "div",
+        "ComboboxContent": "div",
+        "ComboboxInput": "ComboboxInput",
+        "ComboboxItem": "ComboboxItem",
+        "ContextMenuContent": "div",
+        "ContextMenuTrigger": "div",
+        "ControlGroup": "div",
+        "CopyButton": "button",
+        "CountBadge": "div",
+        "DatePicker": "div",
+        "DateRangePicker": "div",
+        "DeltaBadge": "div",
+        "DialogClose": "DialogClose",
+        "DialogContent": "div",
+        "DialogDescription": "div",
+        "DialogTitle": "div",
+        "DialogTrigger": "DialogTrigger",
+        "EntityChip": "div",
+        "EntityTitle": "div",
+        "Field": "div",
+        "FieldDescription": "div",
+        "FieldError": "div",
+        "FieldLabel": "div",
+        "Fieldset": "fieldset",
+        "FieldsetLegend": "legend",
+        "FileUpload": "div",
+        "Form": "form",
+        "IconTile": "div",
+        "InfoHint": "div",
+        "Input": "input",
+        "InputAddon": "div",
+        "InputGroup": "div",
+        "Inset": "div",
+        "Kbd": "kbd",
+        "MenuCheckboxItem": "MenuCheckboxItem",
+        "MenuContent": "div",
+        "MenuGroup": "div",
+        "MenuItem": "MenuItem",
+        "MenuRadioGroup": "div",
+        "MenuRadioItem": "MenuRadioItem",
+        "MenuSeparator": "div",
+        "MenuSub": "div",
+        "MenuTrigger": "MenuTrigger",
+        "Meter": "div",
+        "NativeSelect": "select",
+        "Num": "div",
+        "NumberField": "input",
+        "OneTimeCode": "div",
+        "PasswordInput": "input",
+        "PopoverContent": "div",
+        "PopoverTrigger": "PopoverTrigger",
+        "Pressable": "button",
+        "Progress": "div",
+        "QuickPicks": "div",
+        "Radio": "Radio",
+        "RadioGroup": "div",
+        "ResizableHandle": "ResizableHandle",
+        "ResizablePanel": "div",
+        "ResizablePanelGroup": "div",
+        "Ring": "div",
+        "ScrollArea": "div",
+        "Segmented": "div",
+        "SegmentedItem": "SegmentedItem",
+        "Select": "div",
+        "SelectContent": "div",
+        "SelectGroup": "div",
+        "SelectItem": "SelectItem",
+        "SelectTrigger": "SelectTrigger",
+        "SelectValue": "div",
+        "Separator": "div",
+        "SheetClose": "SheetClose",
+        "SheetContent": "div",
+        "SheetTitle": "div",
+        "SheetTrigger": "SheetTrigger",
+        "Skeleton": "div",
+        "Slider": "Slider",
+        "SortableList": "div",
+        "Spinner": "div",
+        "Status": "div",
+        "Swatch": "div",
+        "SwatchPicker": "div",
+        "Switch": "Switch",
+        "Table": "table",
+        "TableBody": "tbody",
+        "TableCaption": "caption",
+        "TableCell": "td",
+        "TableHead": "th",
+        "TableHeader": "thead",
+        "TableRow": "tr",
+        "Tabs": "div",
+        "TabsContent": "div",
+        "TabsList": "div",
+        "TabsTrigger": "TabsTrigger",
+        "TagInput": "div",
+        "Textarea": "textarea",
+        "Toast": "div",
+        "ToastClose": "ToastClose",
+        "ToastDescription": "div",
+        "ToastTitle": "div",
+        "ToastViewport": "div",
+        "Toolbar": "div",
+        "ToolbarButton": "ToolbarButton",
+        "ToolbarGroup": "div",
+        "ToolbarSeparator": "div",
+        "Tooltip": "div",
+        "Tree": "div",
+        "VirtualList": "div"
+      }
+    }
+  }
+}

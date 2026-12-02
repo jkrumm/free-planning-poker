@@ -8,7 +8,7 @@ body {
 .arena-chrome {
   min-block-size: 100vh;
   box-sizing: border-box;
-  padding: 12px;
+  padding: calc(var(--basalt-space) * 3);
   background: var(--basalt-canvas);
   color: var(--basalt-ink);
   font-family: var(--basalt-font-sans);
@@ -16,7 +16,7 @@ body {
 }
 
 .arena-head h1 {
-  margin: 0 0 8px;
+  margin: 0 0 calc(var(--basalt-space) * 2);
   font-size: var(--basalt-text-lg);
   font-weight: var(--basalt-weight-strong);
 }
@@ -24,13 +24,13 @@ body {
 .arena-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 12px;
+  gap: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 3);
 }
 
 .arena-controls label {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: calc(var(--basalt-space) * 0.5);
   font-size: var(--basalt-text-xs);
   color: var(--basalt-ink-muted);
 }
@@ -45,15 +45,15 @@ body {
   color: var(--basalt-ink);
   font: inherit;
   font-size: var(--basalt-text-md);
-  padding-inline: 8px;
+  padding-inline: calc(var(--basalt-space) * 2);
 }
 
 .arena-transport {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-block: 12px;
+  gap: calc(var(--basalt-space) * 2);
+  margin-block: calc(var(--basalt-space) * 3);
 }
 
 .arena-transport input[type='range'] {
@@ -62,11 +62,11 @@ body {
 }
 
 .arena-about {
-  margin: 0 0 12px;
+  margin: 0 0 calc(var(--basalt-space) * 3);
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 4px;
+  gap: calc(var(--basalt-space) * 1);
   font-size: var(--basalt-text-sm);
   color: var(--basalt-ink-muted);
 }
@@ -78,7 +78,7 @@ body {
 .arena-stages {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: calc(var(--basalt-space) * 4);
 }
 
 .arena-stages-row {
@@ -89,6 +89,7 @@ body {
 .arena-frame {
   overflow: hidden;
   border-radius: var(--basalt-radius-inset);
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- a one-pixel frame; no basalt-ui shadow token is a frame */
   box-shadow: 0 0 0 1px var(--basalt-hairline);
 }
 
@@ -114,7 +115,7 @@ body {
 
 .arena-problem {
   margin: 0;
-  padding: 16px;
+  padding: calc(var(--basalt-space) * 4);
   color: var(--basalt-bad);
   font-family: var(--basalt-font-sans);
 }

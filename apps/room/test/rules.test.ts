@@ -1,6 +1,6 @@
 /**
- * What the plain room promises about itself, as tests: a literal in JSX fails the lint, and no design system is in it
- * (docs/plan.yaml, v9-room-plain: no basalt-ui, no Tailwind; row v9-ui-foundation installs basalt-ui).
+ * What the room promises about itself, as tests: a literal in JSX fails the lint (basalt-ui's preset, set by the manifest's
+ * languages), and every test id of the source is listed in e2e/TESTIDS.md.
  */
 import { expect, test } from 'bun:test'
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -9,27 +9,21 @@ import { join } from 'node:path'
 
 const root = join(import.meta.dirname, '../../..')
 
-type Override = { files: string[]; rules?: Record<string, unknown> }
-
-test('literal text in JSX fails oxlint in the room app', () => {
-  const config = Bun.JSONC.parse(readFileSync(join(root, '.oxlintrc.json'), 'utf8')) as {
-    overrides: Override[]
+test('literal text in JSX fails basalt-ui lint in the room app', () => {
+  // The preset sets `react/jsx-no-literals` because the manifest declares two or more languages (rule strings.md).
+  const manifest = JSON.parse(readFileSync(join(root, '.basalt/manifest.json'), 'utf8')) as {
+    locales?: string[]
+    roots: Record<string, string>
   }
-  const rule = config.overrides.find((override) =>
-    override.files.includes('apps/room/src/**/*.tsx'),
-  )
-  expect(rule?.rules?.['react/jsx-no-literals']).toBe('error')
+  expect(manifest.roots['apps/room/src']).toBe('app')
+  expect(manifest.locales?.length).toBeGreaterThanOrEqual(2)
 
   const dir = mkdtempSync(join(tmpdir(), 'fpp-lint-'))
   try {
-    writeFileSync(
-      join(dir, 'config.json'),
-      JSON.stringify({ plugins: ['react'], rules: rule?.rules }),
-    )
     const run = (name: string, source: string) => {
       writeFileSync(join(dir, name), source)
       return Bun.spawnSync(
-        ['bunx', '--no-install', 'oxlint', '-c', join(dir, 'config.json'), join(dir, name)],
+        ['bunx', '--no-install', 'oxlint', '-c', join(root, '.oxlintrc.json'), join(dir, name)],
         { cwd: root, stdout: 'pipe', stderr: 'pipe' },
       )
     }
@@ -40,21 +34,6 @@ test('literal text in JSX fails oxlint in the room app', () => {
     expect(clean.exitCode).toBe(0)
   } finally {
     rmSync(dir, { recursive: true, force: true })
-  }
-})
-
-test('the room app imports no design system', () => {
-  const source = join(root, 'apps/room')
-  const files = readdirSync(source, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile() && /\.(tsx?|css|json)$/.test(entry.name))
-    .map((entry) => join(entry.parentPath, entry.name))
-    .filter((path) => !path.includes('node_modules') && !path.includes('/dist/'))
-  expect(files.length).toBeGreaterThan(10)
-  for (const file of files) {
-    if (file.endsWith('rules.test.ts')) continue
-    expect(readFileSync(file, 'utf8'), file).not.toMatch(
-      /basalt-ui|tailwind|@import ['"]tailwindcss/i,
-    )
   }
 })
 

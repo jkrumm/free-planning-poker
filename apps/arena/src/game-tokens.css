@@ -1,0 +1,38 @@
+/*
+ * The table's own tokens (`--fpp-*`), derived from basalt-ui's (`--basalt-*`, apps/arena/src/tokens.css, generated). Felt, card face,
+ * card back and glow are this repo's; the theme is the `data-theme` of the page, which the gallery sets from its selection.
+ * An entry uses these variables only: the scorecard's colour rule.
+ */
+/* stylelint-disable-next-line selector-disallowed-list -- the arena sets the scheme per page from its selection, and the table tokens follow it */
+:root[data-theme='light'] {
+  /* stylelint-disable-next-line color-no-hex -- the table's own felt colour, the one authored colour of the arena */
+  --fpp-felt: #2f6b4f;
+  --fpp-card-face: var(--basalt-card);
+  --fpp-card-back: var(--basalt-brand-fill);
+  --fpp-glow: color-mix(in srgb, var(--basalt-brand-fill) 45%, transparent);
+}
+
+/* stylelint-disable-next-line selector-disallowed-list -- the arena sets the scheme per page from its selection, and the table tokens follow it */
+:root[data-theme='dark'] {
+  /* stylelint-disable-next-line color-no-hex -- the table's own felt colour, the one authored colour of the arena */
+  --fpp-felt: #1f4a37;
+  --fpp-card-face: var(--basalt-raised);
+  --fpp-card-back: var(--basalt-brand-fill);
+  --fpp-glow: color-mix(in srgb, var(--basalt-brand) 40%, transparent);
+}
+
+/* Reduced motion, by the person's setting in the room or by the system: every duration is zero, as in basalt-ui. */
+.arena-stage[data-motion='reduced'] {
+  /* stylelint-disable-next-line property-disallowed-list -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry */
+  --basalt-dur-fast: 0ms;
+  /* stylelint-disable-next-line property-disallowed-list -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry */
+  --basalt-dur-base: 0ms;
+  /* stylelint-disable-next-line property-disallowed-list -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry */
+  --basalt-dur-slow: 0ms;
+  /* stylelint-disable-next-line property-disallowed-list -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry */
+  --basalt-spring: 0ms linear;
+  /* stylelint-disable-next-line property-disallowed-list -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry */
+  --basalt-spring-bouncy: 0ms linear;
+  /* stylelint-disable-next-line property-disallowed-list -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry */
+  --basalt-stagger: 0ms;
+}

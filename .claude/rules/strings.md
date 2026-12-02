@@ -27,4 +27,4 @@ paths:
 
 ## The check
 
-`make check-fast` fails on literal text between JSX tags (oxlint's `react/jsx-no-literals`, set for `apps/room/src/**/*.tsx`), on a literal `aria-label`, `placeholder`, `title` or `alt`, on a catalogue that extraction would change, and on an empty English or German translation (`packages/i18n/scripts/messages.ts`). A pseudo-locale with lengthened strings runs in the screenshot tests to catch clipped labels.
+`make check-fast` fails on literal text between JSX tags (`react/jsx-no-literals`, which basalt-ui's preset sets because `.basalt/manifest.json` declares `locales`), on a literal `aria-label`, `placeholder`, `title` or `alt`, on a catalogue that extraction would change, and on an empty English or German translation (`packages/i18n/scripts/messages.ts`). A pseudo-locale with lengthened strings runs in the screenshot tests to catch clipped labels.

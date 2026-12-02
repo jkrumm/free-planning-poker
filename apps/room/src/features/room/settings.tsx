@@ -36,9 +36,11 @@ export function Settings(props: {
 
   return (
     <section aria-labelledby="settings-heading">
+      {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
       <h2 id="settings-heading">{t`Settings`}</h2>
       <label>
         {t`Deck`}
+        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
         <select
           data-testid="setting-deck"
           value={settings.deck.id}
@@ -59,6 +61,7 @@ export function Settings(props: {
         </select>
       </label>
       <label>
+        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
         <input
           type="checkbox"
           data-testid="auto-reveal"
@@ -69,6 +72,7 @@ export function Settings(props: {
       </label>
       <label>
         {t`Wait before an automatic reveal`}
+        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
         <select
           data-testid="setting-countdown"
           value={settings.revealCountdown}
@@ -83,6 +87,7 @@ export function Settings(props: {
       </label>
       <label>
         {t`Round timer`}
+        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
         <select
           data-testid="setting-timer"
           value={settings.timer}
@@ -104,6 +109,7 @@ export function Settings(props: {
       >
         <label>
           {t`Room title`}
+          {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
           <input
             data-testid="room-title"
             value={title}
@@ -111,6 +117,7 @@ export function Settings(props: {
             onChange={(event) => setTitle(event.currentTarget.value)}
           />
         </label>
+        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
         <button type="submit" data-testid="room-title-save">
           {t`Save title`}
         </button>

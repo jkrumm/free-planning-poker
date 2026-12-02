@@ -9,6 +9,8 @@ import { RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AppEnvProvider, type AppEnv } from './app-env.tsx'
+import { BasaltRoot } from './basalt-root.tsx'
+import './index.css'
 import { activatorOf, i18n } from './i18n.ts'
 import { createAppRouter } from './router.ts'
 
@@ -70,7 +72,9 @@ createRoot(root).render(
   <StrictMode>
     <AppEnvProvider value={env}>
       <I18nProvider i18n={i18n}>
-        <RouterProvider router={router} />
+        <BasaltRoot>
+          <RouterProvider router={router} />
+        </BasaltRoot>
       </I18nProvider>
     </AppEnvProvider>
   </StrictMode>,

@@ -52,6 +52,7 @@ export function Round(props: {
 
   return (
     <section aria-labelledby="round-heading" data-testid="round" data-state={round.state}>
+      {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
       <h2 id="round-heading">{t`Round ${roundNo}`}</h2>
       <p data-testid="round-topic">{topicName}</p>
       <p data-testid="vote-meter">
@@ -63,8 +64,9 @@ export function Round(props: {
       {round.state === 'voting' ? (
         <>
           {isPlayer ? (
-            <div role="group" aria-label={t`Your cards`} data-testid="deck">
+            <fieldset aria-label={t`Your cards`} data-testid="deck">
               {[...round.deck.cards, ...SPECIAL_CARDS].map((card) => (
+                // oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
                 <button
                   key={card.label}
                   type="button"
@@ -78,11 +80,12 @@ export function Round(props: {
                   {card.label}
                 </button>
               ))}
-            </div>
+            </fieldset>
           ) : (
             <p>{t`You are watching. Become a player to vote.`}</p>
           )}
           {isPlayer ? (
+            // oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
             <button
               type="button"
               data-testid="clear-vote"
@@ -92,6 +95,7 @@ export function Round(props: {
             </button>
           ) : null}
           {isPlayer ? (
+            // oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
             <button
               type="button"
               data-testid="reveal"
@@ -106,6 +110,7 @@ export function Round(props: {
                 one: 'Revealing in # second',
                 other: 'Revealing in # seconds',
               })}{' '}
+              {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
               <button
                 type="button"
                 data-testid="cancel-reveal"
@@ -133,8 +138,9 @@ export function Round(props: {
               {t`Final value ${finalLabel}`}
             </p>
           )}
-          <div role="group" aria-label={t`Set the final value`} data-testid="final-values">
+          <fieldset aria-label={t`Set the final value`} data-testid="final-values">
             {round.deck.cards.map((card) => (
+              // oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
               <button
                 key={card.label}
                 type="button"
@@ -147,7 +153,8 @@ export function Round(props: {
                 {card.label}
               </button>
             ))}
-          </div>
+          </fieldset>
+          {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
           <button
             type="button"
             data-testid="revote"
@@ -157,6 +164,7 @@ export function Round(props: {
           </button>
         </>
       )}
+      {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
       <button
         type="button"
         data-testid="next-topic"

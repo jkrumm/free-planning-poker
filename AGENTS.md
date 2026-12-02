@@ -1,114 +1,105 @@
 # Free Planning Poker
 
-Free Planning Poker is a free, open-source planning poker app for agile teams, live at https://free-planning-poker.com: open a room, share the link, estimate together, no account. `master` holds v9, a rewrite that factory leads build row by row from `docs/plan.yaml`, each starting cold from this file; v1 runs in production from the branch `v1` until the cutover. The contract for every row is `docs/v9/`: `ARCHITECTURE.md` (what the system is), `ENGINEERING.md` (how work on it goes), `UX.md`, `STRATEGY.md`, `PLAN.md`. `docs/README.md` indexes every other document. Read the sections your row names before the first edit.
+Free Planning Poker is a free, open-source planning poker app for agile teams, live at https://free-planning-poker.com: open a room, share the link, estimate together, no account. `master` holds v9, a rewrite that factory leads build row by row from `docs/plan.yaml`, each starting cold from this file; v1 runs in production from the branch `v1` until the cutover. The contract for every row is `docs/v9/` (`ARCHITECTURE.md`, `ENGINEERING.md`, `UX.md`, `STRATEGY.md`, `PLAN.md`); `docs/README.md` indexes the rest. Read the sections your row names before the first edit.
 
 ## Repo map
 
-The dependency arrows point down this table only. `boundaries.toml` holds it as data; `make check-fast` fails on an undrawn arrow or an unlisted module directory.
+Arrows point down this table only. `boundaries.toml` holds it as data; `make check-fast` fails on an undrawn arrow or an unlisted module directory. Packages are `@fpp/<directory>`.
 
-| Path | Package | Class | Holds | May import |
-|-|-|-|-|-|
-| `apps/site` | `@fpp/site` | shell at its entry | Astro marketing site | table, room-core, telemetry |
-| `apps/room` | `@fpp/room` | shell at `src/main.tsx` | Vite SPA: the room | table, room-client, room-core, telemetry, i18n |
-| `apps/api` | `@fpp/api` | shell at `src/main.ts`; `src/ws`, `db`, `app`, `jobs` adapter | Elysia HTTP API, WebSocket room server, Postgres, jobs | room-core, telemetry |
-| `apps/arena` | `@fpp/arena` | | the table arena's gallery | table, room-core |
-| `arena` | `@fpp/arena-entries` | | the arena's entries | table, room-core |
-| `packages/table` | `@fpp/table` | `src/layout.ts` pure | the game surface as React components | room-core (types only) |
-| `packages/room-client` | `@fpp/room-client` | adapter | headless client: connection, pending commands, resume | room-core |
-| `packages/room-core` | `@fpp/room-core` | pure | protocol, room kernel, `poker` activity, decks, runtime behind ports, simulator | nothing |
-| `packages/i18n` | `@fpp/i18n` | `src/languages.ts` pure | the five languages, the message catalogues (Lingui) | nothing |
-| `packages/telemetry` | `@fpp/telemetry` | names pure, facades adapter | attribute, event and metric names; `recordError`, `recordEvent` | nothing |
-| `packages/test-kit` | `@fpp/test-kit` | | `freePort`, `startPostgres`: for test files only | nothing |
-| `e2e` | `@fpp/e2e` | | Playwright: arena scorecard, suite against the built image | nothing at runtime |
-| `load` | `@fpp/load` | | k6 load test (`load/AGENTS.md`) | nothing |
+| Path | Class | Holds | May import |
+|-|-|-|-|
+| `apps/site` | shell at its entry | Astro marketing site | table, room-core, telemetry |
+| `apps/room` | shell at `src/main.tsx` | Vite SPA: the room | table, room-client, room-core, telemetry, i18n |
+| `apps/api` | shell at `src/main.ts`; `src/ws`, `db`, `app`, `jobs` adapter | Elysia API, WebSocket server, Postgres, jobs | room-core, telemetry |
+| `apps/arena`, `arena` | | table arena gallery and entries | table, room-core |
+| `packages/table` | `src/layout.ts` pure | the game surface as React components | room-core (types only) |
+| `packages/room-client` | adapter | headless client | room-core |
+| `packages/room-core` | pure | protocol, kernel, `poker` activity, runtime behind ports, simulator | nothing |
+| `packages/i18n` | `src/languages.ts` pure | languages and message catalogues (Lingui) | nothing |
+| `packages/telemetry` | names pure, facades adapter | event and metric names; `recordError`, `recordEvent` | nothing |
+| `packages/test-kit`, `e2e`, `load` | | `freePort`, `startPostgres`; Playwright; k6 | nothing |
 
-A pure module does no I/O. An adapter does I/O but reads no environment. A shell is an app's entry file: it reads the environment and the clock and wires the rest.
-
-A module that does not exist yet is created by its row, and that row writes, in the same pull request, the module's `boundaries.toml` entry and its own `AGENTS.md` with what only work in that directory needs. No nested `AGENTS.md` is written ahead of its module. Before changing anything under a module that has one, Read its `AGENTS.md`.
+A pure module does no I/O. An adapter does I/O but reads no environment. A shell is an app's entry file: it reads the environment and the clock and wires the rest. A module that does not exist yet is created by its row, with its `boundaries.toml` entry and its own `AGENTS.md` in the same pull request. Before changing anything under a module that has an `AGENTS.md`, Read it.
 
 ## Rules by concern
 
-Each file under `.claude/rules/` states one rule, its reason and the check that enforces it. Claude Code loads one when you open a file under its `paths:`; with any other tool, or before the files exist, Read the rule for your concern before the first edit.
-
-- `pure-core.md`: `packages/room-core` and every pure file: decide, evolve, project, and what may not be imported.
-- `protocol.md`: a frame, a command, an event or the protocol version changes.
-- `effect.md`: Effect in `apps/api/src/app`, `src/db`, `src/jobs`.
-- `transport.md`: the WebSocket and HTTP adapters in `apps/api/src/ws` and `src/http`, and Elysia.
-- `tests.md`: any test: ports, Postgres, time, simulator seeds, flakes.
-- `strings.md`: anything a person reads: messages, languages, `Intl`, layout direction.
-- `basalt-ui.md`: the interface, and what to do when basalt-ui lacks something.
-- `telemetry.md`: names, `recordError`, `recordEvent`, Umami events, what telemetry never carries.
-- `migrations.md`: the schema and its migrations.
+`.claude/rules/` holds one rule per concern (pure-core, protocol, effect, transport, tests, strings, telemetry, migrations, upstream-first, and basalt-ui's `basalt-*`). Claude Code loads one when you open a file under its `paths:`; with any other tool, Read the rule for your concern first.
 
 ## Invariants
 
-From `docs/v9/ARCHITECTURE.md`, section Invariants, which holds the full text. They cannot be retrofitted: changing one is a plan change with the owner's verdict, never a side effect of a row.
-
-1. One origin for site, room app, API and WebSocket (Topology).
-2. Room URLs are `/room/<slug>`; a locked room's access code rides in the fragment only (Room model).
-3. The server is the only writer of room state; clients send commands (How a change happens).
-4. A vote value leaves the server only after the reveal, before it only to its own seat; one function builds each seat's view (`project`).
-5. A seat is proven by a server-minted secret scoped to one room; the device id counts visitors and authorises nothing (Data model).
-6. Every server event carries the room's `seq`, every command a client message id; reconnect is last `seq` in, snapshot out (Protocol).
-7. The protocol version is negotiated in `hello`; changes are additive, a breaking one raises the version (Protocol; rule `protocol.md`).
-8. Durable state and ephemeral `fx` are separate: reactions are never stored and get no `seq`.
-9. The reducer is pure: time, chance and ids come in through its context; room-core imports no runtime library (rule `pure-core.md`).
-10. Measurement sets no cookie and shows no banner (Measurement).
-11. Telemetry carries no vote value, display name, room name, topic title, tracker key or access code (rule `telemetry.md`).
-12. One process owns a room at a time, by an epoch column in Postgres (Server).
-13. The topic is the unit of estimation; topic and round ids are UUID v7 minted by the reducer (Room model).
-14. Access is decided when a seat is minted; no owner, no admin, no key in a room (Room model).
-15. One result contract, defined in room-core, for history, exports, embed messages and webhooks.
-16. Activities are namespaced: `poker.*` commands and events; seats, presence, access and topics belong to the room.
-17. One table, keyed by the address, holds every number and name that leads to a room (Data model).
-18. No visible string lives in a component: message catalogue, `Intl`, logical properties, no language in a room URL (rule `strings.md`).
+Full text: `docs/v9/ARCHITECTURE.md`, section Invariants. Changing one is a plan change with the owner's verdict, never a side effect of a row. In short: one origin; `/room/<slug>` with the access code in the fragment only; the server alone writes room state; a vote leaves it only after the reveal, built by one `project`; a seat is a server-minted secret, the device id authorises nothing; `seq` on every event, a message id on every command; additive protocol versions negotiated in `hello`; ephemeral `fx` never stored; a pure reducer; no cookie and no banner; no vote, name, room, topic, tracker key or access code in telemetry; one process per room by epoch; topic ids UUID v7; access decided when a seat is minted; one result contract in room-core; `poker.*` namespaces; one address table; no visible string in a component.
 
 ## Before your first edit: what an agent never does here
 
 - **Start no dev server.** `bun run dev` is the owner's; prove a change with tests.
-- **Listen on no fixed port and touch no shared database**, because many leads run their suites on one host at once: a port from `freePort()` (`@fpp/test-kit/port`), a database from `startPostgres()` (`@fpp/test-kit/postgres`). A test that needs Postgres is named `*.server.test.ts` and runs in `make check`, not in `check-fast`.
-- **`packages/room-core` is pure.** No `node:*`, `bun` or `bun:*` import, no `fetch`, `WebSocket`, timers, `Date.now`, `Math.random`, `process` or `Bun`: time, chance and I/O arrive as arguments or ports. `scripts/boundaries.ts` refuses the rest.
-- **Elysia** (`elysia`, `@elysia/*`) only in `apps/api/src/http` and `src/ws`: a pinned release candidate (`2.0.0-rc.3`). **Effect** (`effect`, `@effect/*`) only in `apps/api/src/app`, `src/db` and `src/jobs`; nothing from `effect/unstable/*` anywhere. oxlint and the boundaries check both refuse the rest.
-- **Install by version, never by npm tag**: `latest` of Elysia is the 1.4 line and tags have moved before. Pin every dependency exactly in the package that uses it (the isolated linker resolves nothing undeclared); check a version with `agw web package npm <name>` on the day. `bunfig.toml` refuses versions younger than 3 days, except `basalt-config`.
+- **Listen on no fixed port and touch no shared database**, because many leads run their suites on one host: a port from `freePort()` (`@fpp/test-kit/port`), a database from `startPostgres()` (`@fpp/test-kit/postgres`). A test that needs Postgres is named `*.server.test.ts` and runs in `make check`, not `check-fast`.
+- **`packages/room-core` is pure.** No `node:*`, `bun` or `bun:*` import, no `fetch`, `WebSocket`, timers, `Date.now`, `Math.random`, `process` or `Bun`: time, chance and I/O arrive as arguments or ports.
+- **Elysia** only in `apps/api/src/http` and `src/ws` (a pinned release candidate), **Effect** only in `apps/api/src/app`, `src/db` and `src/jobs`, nothing from `effect/unstable/*`. oxlint and the boundaries check refuse the rest.
+- **Install by version, never by npm tag**, pinned exactly in the package that uses it (the isolated linker resolves nothing undeclared); check it with `agw web package npm <name>` on the day. `bunfig.toml` refuses versions younger than 3 days, except the owner's `basalt-config` and `basalt-ui`.
 - **Add no visible string outside the message catalogue** (invariant 18), English and German complete in the same change.
-- **Read v1 with `git show origin/v1:<path>`**, list it with `git ls-tree -r --name-only origin/v1`. Never merge `v1` and `master` in either direction and never push to `v1` from a row; v1's fixes and redeploys: `docs/shipping.md`, section v1.
-- Files are kebab-case with a role suffix where a module has several parts (`room.reducer.ts`), named exports only, a test beside its code as `*.test.ts`; a package exposes only what its `exports` map lists. Each app parses its environment once in `env.ts` and passes values down.
+- **basalt-ui is the owner's design system and v9 is its first consumer**: a gap or friction in it becomes a factory Issue in basalt-ui with a minimal reproduction (`factory issue list --repo basalt-ui`, then `factory issue new --repo basalt-ui`), never a local patch, copy or waiver without `-- <why>` (rule `upstream-first.md`). This replaces the managed block's advice to draft an issue for a person.
+- **Read v1 with `git show origin/v1:<path>`**; never merge `v1` and `master` or push to `v1` from a row (`docs/shipping.md`).
+- Files are kebab-case with a role suffix, named exports only, a test beside its code as `*.test.ts`; a package exposes only what its `exports` map lists. Each app parses its environment once in `env.ts`.
 
 ## Validate
 
 | Command | Runs | Budget, when |
 |-|-|-|
-| `bun install --frozen-lockfile` | the workspace; Bun pinned in `package.json` `packageManager` | after a pull |
-| `make check-fast` | tool pins (basalt-config), format check, type-aware oxlint, messages, Effect lint, `tsc`, boundaries, release-note gate, the pending changie fragments parse, unit tests (room-core properties, 200 simulator seeds), the factory files | 60 s (`budgets.fast`); before every push and after every change you author |
-| `make check` | `check-fast`, the server tier (`*.server.test.ts`, each with its own Postgres), the build | CI runs it on every pull request; locally only to reproduce a CI failure, as `factory slot run -- make test-server` |
-| `make site` | the site's four builds and their tests | lane `site`; CI job `site` |
-| `make arena-score ENTRY=<name>` | one arena entry's scorecard (`e2e/AGENTS.md`) | lane `arena` |
-| `make e2e` | the end-to-end suite, in a slot (`e2e/AGENTS.md`) | CI job `e2e` |
+| `bun install --frozen-lockfile` | the workspace; Bun pinned in `package.json` | after a pull |
+| `make check-fast` | tool pins, format, type-aware oxlint, basalt-ui (lint, doctor, sync), messages, Effect lint, `tsc`, boundaries, release notes, unit tests (200 simulator seeds), the factory files | 60 s (`budgets.fast`); before every push and after every change you author |
+| `make check` | `check-fast`, the server tier, the build | CI on every pull request; locally only to reproduce a CI failure, as `factory slot run -- make test-server` |
+| `make site`, `make arena-score ENTRY=<name>`, `make e2e` | the site builds; one arena scorecard; the end-to-end suite in a slot | lanes `site`, `arena`; CI job `e2e` |
 
-Vitest component tests (lane `ui`) arrive with their row. `make load` (500 rooms, 3.5 min); `nightly.yml` runs 10,000 simulator seeds and 50 rooms of load. A missed budget is reported with its number, not met by removing a check. Toolchain and CI: `docs/development.md`.
+Component tests are `bun test` on happy-dom with `installDomShims` from `basalt-ui/testing`; geometry, axe and screenshots belong to the browser lane (`v9-room-ui-tests`). A missed budget is reported with its number, never met by removing a check. Toolchain and CI: `docs/development.md`.
 
 ## Deploy
 
-1. Work in your worktree; `make check-fast` before each push. A change a user or self-hoster notices adds a changie fragment in its commit (the gate says how); a `feat` or `fix` with nothing for them has the trailer `Changelog: none`.
-2. Open a pull request into `master` from `.github/pull_request_template.md`: each acceptance line met or not met with its command and output, the decisions you took, the documents you updated.
-3. CI (`.github/workflows/ci.yml`) runs `make check` in the job `check`; the job `ci` gates on every job and is the only required check. A new lane job goes into `.github/lanes`, gets `if: needs.lanes.outputs.<lane> == 'true'` and joins the `needs` of `ci`.
-4. Merge is rebase-only through the merge window: `factory land`.
-5. Production is v1, deployed from `v1`. A push to `master` touching lane `app` rolls to the beta host through `deploy-next.yml`; `make deploy` is a no-op.
-
-Commits: `<type>(<scope>): <subject>`, types feat, fix, perf, refactor, docs, ci, chore, test, style, build; scope optional, `JK-<number>` if present; header at most 80 characters, body lines at most 300 (`commitlint.config.ts`, run by lefthook). No AI attribution anywhere. Releases: manual (skill `release-fpp`); never edit `CHANGELOG.md` by hand. Branch protection, workflows, Vercel: `docs/shipping.md`.
-
-## Verify & Monitor
-
-`make verify` probes v1, production until the cutover (server, analytics and the web root: URLs in the `Makefile`), and the beta host, `https://next.free-planning-poker.com/api/health`. Uptime Kuma: `FPP - Server - HTTP`, `FPP - Analytics - HTTP`; v1's OTel `service.name` is `fpp-server`. v9 emits as `fpp-api`, `fpp-room` and `fpp-site`, each registered in the vps repo's `observability/services.yaml` by the row that first emits it. `make logs` tails a v1 container.
+`make check-fast` before each push. Open a pull request into `master` from `.github/pull_request_template.md`: each acceptance line met or not met with its command and output, the decisions, the documents updated. CI's job `ci` is the only required check; merge is rebase-only through `factory land`. Commits: `<type>(<scope>): <subject>`, header at most 80 characters, no AI attribution; a change a user notices adds a changie fragment. Production is v1; a push touching lane `app` rolls the beta host (`docs/shipping.md`).
 
 ## Gotchas
 
-- oxfmt leaves Markdown alone, because it pads tables; write tables with the minimal `|-|-|` separator.
-- `factory plan check` and `factory project check` run inside `check-fast` only where the factory CLI exists; CI skips them, so run `make check-fast` locally after editing `docs/plan.yaml` or `project.yaml`.
+- oxfmt skips Markdown; write tables with the minimal `|-|-|` separator.
+- `factory plan check` and `factory project check` run inside `check-fast` only where the factory CLI exists; run `make check-fast` locally after editing `docs/plan.yaml` or `project.yaml`.
 - A fact in `docs/v9` that your row proves wrong is corrected in the same pull request.
+- Time lost to something these files did not say: add the line to the nearest `AGENTS.md` or rule (this file: 12,000 bytes, basalt's block included).
 
-## Keeping this setup true
+<!-- basalt:begin 3.0.0 -->
 
-- Time lost to something these files did not say: add the line to the nearest `AGENTS.md` or rule in the same pull request (this file: 12,000 bytes). A wrong rule is changed, and the pull request says so.
-- Friction with the factory itself goes to `factory signal file`, never into these files.
-- A skill is added by the row that creates the loop it wraps (replaying a simulator seed, scoring an arena entry), not ahead of it.
+## basalt-ui (managed — do not hand-edit)
+
+Placed by `basalt-ui init`, refreshed by `basalt-ui sync` (`--check` gates drift in CI); edit `DESIGN.md`, not this block.
+
+**Stack** (profile `app`): `tokens` is CSS only; `site` is `basalt-ui/static` parts rendered to static HTML with no client JavaScript, wired by `basalt-ui/astro`, with the lint preset and these rules; `bridge` adds Tailwind 4, `cn`, the lint preset and these rules; `parts` adds `basalt-ui/ui/*` and the page, card, control, table, chart and content composites; `app` adds `basalt-ui/shell` and the router. Color is a `BASALT.*` token or a series color, never a literal.
+
+**Precedence** (highest wins): consumer `DESIGN.md` > the `basalt-*` rules below > the `basalt-*` skills > any other skill or general design advice. Each rule bullet ends in the lint id or type that holds it, or sits under `not guarded:`; skills are procedure, not law.
+
+**Rules** (one file each; Claude Code loads each by its paths; any other agent reads the rule whose paths match a file before it edits that file):
+
+- `basalt-charts` (`apps/room/src/**`): `.claude/rules/basalt-charts.md`
+- `basalt-page` (`apps/room/src/**`): `.claude/rules/basalt-page.md`
+- `basalt-state` (`apps/room/src/**`): `.claude/rules/basalt-state.md`
+- `basalt-tokens` (`apps/room/src/**`): `.claude/rules/basalt-tokens.md`
+- `basalt-ui` (`apps/room/src/**`): `.claude/rules/basalt-ui.md`
+
+**Before guessing an import**, read `node_modules/basalt-ui/docs/<name>.md` (`basalt-ui doctor` prints where it is installed). Primitives are `node_modules/basalt-ui/src/ui/<name>.tsx`, or `src/components/ui` once ejected. A missing export is a recipe in `docs/recipes/`.
+
+**Which part.** `basalt-ui docs <Name>` prints one part's doc; `basalt-ui parts --json` lists every part with when to use it, when not, what to take instead and its import. A shape over data starts at the one form table, `.claude/skills/basalt-design/references/encoding.md`; every part is also one line in `references/parts.md` beside it.
+
+**Skills and subagent** (skills in `.claude/skills/` (Claude Code); invoke one by name, or open its `SKILL.md`):
+
+- `/basalt-design`: build or restyle a screen: question first, then the form, then the marks, then a look at 1800 and 390 wide. Reads `DESIGN.md`; its Direction is never yours to write.
+- `/basalt-charts`: any chart, sparkline, heat grid or data mark, and a list that follows a chart's focus; load it together with `/basalt-design`.
+- `/basalt-app`: set up, upgrade or migrate the app (`init`, `doctor`, `sync`), wire the shell, the router or a live query.
+- `basalt-design-reviewer` (subagent, `.claude/agents/basalt-design-reviewer.md`): scores a `basalt-ui shot` out dir per component; run it after every round, never on your own work. Without it, say "reviewer not run".
+
+**Run the local bin** (`./node_modules/.bin/basalt-ui` or a package script), never `bunx`, `init` included: install `basalt-ui` first, then run `init` once from the local bin. In a workspace: the app package's `node_modules/.bin/basalt-ui`. Run `bun run check` before reporting done.
+
+**The edit hook.** `.basalt/hook.mjs` lints each edit in Claude Code as it is written and refuses an edit of a managed file. `bun run check` is the gate.
+
+**Never `shadcn add` a primitive basalt ships.** Eject it (`basalt-ui eject <name> --reason`) to change it.
+
+**Where no part fits**, climb the ladder (`.claude/skills/basalt-design/references/ladder.md`): a shipped part, a typed seam, a frame built from the card parts, then a report that names what you built in its place. Every lint rule holds on each step. **A defect in basalt-ui** (a documented export missing, a rule that refuses a legitimate shape): tell the person, with an issue drafted for the package's tracker (`bugs.url` in `node_modules/basalt-ui/package.json`) that holds the minimal reproduction (the smallest file, the command and what it printed); they decide whether to file it. Never patch it locally: no edit under `node_modules`, no local copy of a part, no waiver standing in for the fix.
+
+**Overrides.** Restraint over any push for a bold aesthetic: neutral by default, the single accent spent only when earned. Basalt charts over general charting advice: compose `CartesianChart` or a shipped kind.
+
+<!-- basalt:end -->

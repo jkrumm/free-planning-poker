@@ -59,7 +59,6 @@ export function Stage(props: StageProps) {
       <div
         className="arena-stage"
         data-entry={loaded.name}
-        data-theme={props.theme}
         data-motion={props.motion}
         style={{
           inlineSize: width,

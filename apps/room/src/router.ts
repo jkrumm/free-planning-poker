@@ -1,14 +1,26 @@
-import { createRouter, type RouterHistory } from '@tanstack/react-router'
+import { createRouter, lazyRouteComponent, type RouterHistory } from '@tanstack/react-router'
+import { routerDefaults } from 'basalt-ui/router'
+import { RoutePending } from './components/route-pending.tsx'
 import { NotFound } from './features/lobby/not-found.tsx'
 import { routeTree } from './routeTree.gen.ts'
 
 /** The app's router; a test passes a memory history, the page uses the browser's. */
 export function createAppRouter(history?: RouterHistory) {
-  return createRouter({
+  const defaults = routerDefaults()
+  const router = createRouter({
     routeTree,
+    ...defaults.options,
+    defaultPendingComponent: RoutePending,
+    // Lazy: its basalt-ui page parts are not part of the entry, which the budget counts.
+    defaultErrorComponent: lazyRouteComponent(
+      () => import('./components/route-error.tsx'),
+      'RouteError',
+    ),
     defaultNotFoundComponent: NotFound,
     ...(history === undefined ? {} : { history }),
   })
+  defaults.bind(router)
+  return router
 }
 
 declare module '@tanstack/react-router' {

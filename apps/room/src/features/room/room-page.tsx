@@ -51,20 +51,25 @@ function JoinForm(props: { readonly onJoin: (name: string) => void }) {
   }
   return (
     <main>
+      {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
       <h1>{t`Join the room`}</h1>
       <form onSubmit={submit}>
         <label>
           {t`Your name`}
+          {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
           <input
             data-testid="name-input"
             value={name}
             maxLength={32}
+            // oxlint-disable-next-line jsx-a11y/autocomplete-valid -- `nickname` is a WHATWG autofill name the rule's token list lacks
             autoComplete="nickname"
             required
+            // oxlint-disable-next-line jsx-a11y/no-autofocus -- the name is the one thing this screen asks for
             autoFocus
             onChange={(event) => setName(event.currentTarget.value)}
           />
         </label>
+        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
         <button type="submit" data-testid="join-room">
           {t`Take a seat`}
         </button>
@@ -90,10 +95,11 @@ function Room(props: { readonly slug: string }) {
 
   return (
     <main>
+      {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
       <h1>{name ?? props.slug}</h1>
-      <p role="status" data-testid="status" data-status={state.status}>
+      <output data-testid="status" data-status={state.status}>
         {i18n._(STATUS[state.status])}
-      </p>
+      </output>
       {notice === null ? null : (
         <p role="alert" data-testid="notice">
           {notice === 'offline'
@@ -123,6 +129,7 @@ function Gate(props: { readonly room: ReturnType<typeof useRoom> }) {
       >
         <label>
           {t`Room password`}
+          {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
           <input
             data-testid="code-input"
             value={code}
@@ -130,6 +137,7 @@ function Gate(props: { readonly room: ReturnType<typeof useRoom> }) {
             onChange={(event) => setCode(event.currentTarget.value)}
           />
         </label>
+        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
         <button type="submit" data-testid="code-submit">
           {t`Enter room`}
         </button>
@@ -143,6 +151,7 @@ function Gate(props: { readonly room: ReturnType<typeof useRoom> }) {
   }
   if (state.status === 'changed-hands') {
     return (
+      // oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
       <button type="button" data-testid="accept-new-room" onClick={props.room.acceptNewRoom}>
         {t`Join the room at this address`}
       </button>
@@ -150,6 +159,7 @@ function Gate(props: { readonly room: ReturnType<typeof useRoom> }) {
   }
   if (state.status === 'kicked' || state.status === 'gone') {
     return (
+      // oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
       <button type="button" data-testid="rejoin" onClick={props.room.rejoin}>
         {t`Take a seat again`}
       </button>
@@ -157,6 +167,7 @@ function Gate(props: { readonly room: ReturnType<typeof useRoom> }) {
   }
   if (state.status === 'reload-required') {
     return (
+      // oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
       <button type="button" data-testid="reload" onClick={env.reload}>
         {t`Reload`}
       </button>

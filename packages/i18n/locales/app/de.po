@@ -6,3 +6,19 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: @lingui/cli\n"
 "Language: de\n"
+
+#: ../../apps/room/src/components/route-error.tsx
+msgid "Try again"
+msgstr "Noch einmal versuchen"
+
+#: ../../apps/room/src/components/route-error.tsx
+msgid "Something went wrong"
+msgstr "Etwas ist schiefgegangen"
+
+#: ../../apps/room/src/components/route-error.tsx
+msgid "Something went wrong loading this page. Try again."
+msgstr "Beim Laden dieser Seite ist etwas schiefgegangen. Versuche es noch einmal."
+
+#: ../../apps/room/src/components/route-pending.tsx
+msgid "Loading this page."
+msgstr "Diese Seite wird geladen."

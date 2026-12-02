@@ -17,6 +17,7 @@ export function MySeat(props: {
   const next = me.role === 'player' ? 'spectator' : 'player'
   return (
     <section aria-labelledby="my-seat-heading">
+      {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
       <h2 id="my-seat-heading">{t`Your seat`}</h2>
       <form
         onSubmit={(event) => {
@@ -30,18 +31,22 @@ export function MySeat(props: {
       >
         <label>
           {t`Your name`}
+          {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
           <input
             data-testid="rename-input"
             value={name}
             maxLength={32}
+            // oxlint-disable-next-line jsx-a11y/autocomplete-valid -- `nickname` is a WHATWG autofill name the rule's token list lacks
             autoComplete="nickname"
             onChange={(event) => setName(event.currentTarget.value)}
           />
         </label>
+        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
         <button type="submit" data-testid="rename">
           {t`Change name`}
         </button>
       </form>
+      {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
       <button
         type="button"
         data-testid="role-toggle"
@@ -51,6 +56,7 @@ export function MySeat(props: {
       >
         {me.role === 'player' ? t`Become a spectator` : t`Become a player`}
       </button>
+      {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
       <button
         type="button"
         data-testid="leave"

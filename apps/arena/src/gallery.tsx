@@ -41,6 +41,10 @@ export function Gallery() {
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
+  // basalt-ui's tokens answer to the page's `data-theme`, so the selection's theme is the page's.
+  useEffect(() => {
+    document.documentElement.dataset.theme = selection.theme
+  }, [selection.theme])
   useEffect(() => {
     const hash = formatSelection(selection)
     if (window.location.hash !== hash) window.history.replaceState(null, '', hash)
@@ -124,7 +128,7 @@ export function Gallery() {
   if (ENTRIES.length === 0) return <p className="arena-problem">{words.noEntries}</p>
 
   return (
-    <main className="arena-chrome" data-theme={selection.theme}>
+    <main className="arena-chrome">
       <header className="arena-head">
         <h1>{words.title}</h1>
         <form className="arena-controls" onSubmit={(event) => event.preventDefault()}>

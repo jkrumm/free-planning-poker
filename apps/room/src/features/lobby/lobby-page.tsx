@@ -26,6 +26,7 @@ export function LobbyPage() {
 
   return (
     <main>
+      {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
       <h1>{t`Estimate together`}</h1>
       <p>{t`Open a room, share the link and estimate. No account needed.`}</p>
       <p>
@@ -36,6 +37,7 @@ export function LobbyPage() {
       <form onSubmit={join}>
         <label>
           {t`Room number or name`}
+          {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
           <input
             data-testid="join-address"
             value={address}
@@ -43,6 +45,7 @@ export function LobbyPage() {
             onChange={(event) => setAddress(event.currentTarget.value)}
           />
         </label>
+        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
         <button type="submit" data-testid="join">
           {t`Open room`}
         </button>
@@ -52,6 +55,7 @@ export function LobbyPage() {
           </p>
         ) : null}
       </form>
+      {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
       <h2>{t`Your rooms`}</h2>
       {recent.length === 0 ? (
         <p>{t`Rooms you open on this device show up here.`}</p>
@@ -65,6 +69,7 @@ export function LobbyPage() {
                   {room.name ?? room.slug}
                 </Link>{' '}
                 <span>{t`Last visit ${visited}`}</span>{' '}
+                {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
                 <button
                   type="button"
                   data-testid="recent-remove"
