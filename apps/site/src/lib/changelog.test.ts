@@ -61,6 +61,16 @@ describe('parseChangelog', () => {
     ])
   })
 
+  test('a title after the day on a release heading is the release title', () => {
+    const [linked, plain] = parseChangelog(
+      '## [2.0.0](https://github.com/o/r/compare/1.0.0...2.0.0) (2026-02-01) — Rooms can be locked.\n\n## 1.0.0 (2026-01-01) — First cut.\n',
+    )
+    expect(linked).toMatchObject({ version: '2.0.0', title: 'Rooms can be locked.' })
+    expect(plain).toMatchObject({ version: '1.0.0', title: 'First cut.' })
+    const [untitled] = parseChangelog('## 1.0.0 (2026-01-01)\n')
+    expect(untitled?.title).toBeUndefined()
+  })
+
   test('prose before the first section is the lead, one paragraph per block; marks and link targets go', () => {
     const release = parseChangelog(
       '## 9.0.0 (2026-12-04)\nThe room is **new**:\nsee [the guide](https://example.com).\n\nRun `docker compose up`.\n\n\n### Added\n\n* A `timer`.\n',
