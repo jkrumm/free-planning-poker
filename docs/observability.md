@@ -95,7 +95,7 @@ All services use structured JSON logging (Pino format):
 
 ### Umami page views (web only)
 
-The cookieless Umami script is loaded by `apps/web/src/components/umami-script.tsx` only when `NEXT_PUBLIC_UMAMI_SCRIPT_URL` and `NEXT_PUBLIC_UMAMI_WEBSITE_ID` are both set (Vercel production). It sends page views only, rewrites room paths to `/room/:slug` (`apps/web/src/utils/umami.ts`), and runs beside, not instead of, the `/api/track-page-view` tracking above.
+The cookieless Umami script is loaded by `apps/web/src/components/umami-script.tsx` only when `NEXT_PUBLIC_UMAMI_SCRIPT_URL` and `NEXT_PUBLIC_UMAMI_WEBSITE_ID` are both set (Vercel production). It sends page views only, rewrites room paths to `/room/:slug` (`apps/web/src/utils/umami.ts`), and runs beside, not instead of, the `/api/track-page-view` tracking above. A failed load of the script (a content blocker or a filtering network) is not recorded as a browser error: `ignoreUmamiScriptLoadFailure` in `instrumentation-client.ts` stops it before the SDK's resource-error listener, which would otherwise raise `fpp browser errors` once per page load of that visitor.
 
 ### Production Logging
 

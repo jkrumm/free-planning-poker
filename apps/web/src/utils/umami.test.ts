@@ -4,6 +4,8 @@ import { describe, expect, test } from 'bun:test';
 import {
   UMAMI_PRODUCTION_HOSTNAME,
   buildUmamiScriptProps,
+  ignoreUmamiScriptLoadFailure,
+  isUmamiScriptLoadFailure,
   umamiBeforeSend,
 } from './umami';
 
@@ -95,5 +97,103 @@ describe('umamiBeforeSend', () => {
     for (const type of ['identify', 'performance', 'error']) {
       expect(umamiBeforeSend(type, { url: '/' })).toBeNull();
     }
+  });
+});
+
+describe('isUmamiScriptLoadFailure', () => {
+  const url = 'https://u.test/p.js';
+
+  test('matches the tracker script, however the address is spelled', () => {
+    expect(
+      isUmamiScriptLoadFailure(
+        { tagName: 'SCRIPT', src: 'https://u.test/p.js' },
+        url,
+      ),
+    ).toBe(true);
+    expect(
+      isUmamiScriptLoadFailure(
+        { tagName: 'SCRIPT', src: 'https://U.test:443/p.js' },
+        url,
+      ),
+    ).toBe(true);
+  });
+
+  test('leaves every other failing resource to the error telemetry', () => {
+    expect(
+      isUmamiScriptLoadFailure(
+        { tagName: 'SCRIPT', src: 'https://u.test/other.js' },
+        url,
+      ),
+    ).toBe(false);
+    expect(
+      isUmamiScriptLoadFailure(
+        { tagName: 'IMG', src: 'https://u.test/p.js' },
+        url,
+      ),
+    ).toBe(false);
+    expect(isUmamiScriptLoadFailure({ tagName: 'SCRIPT' }, url)).toBe(false);
+    expect(isUmamiScriptLoadFailure(null, url)).toBe(false);
+  });
+
+  test('matches nothing while the tracker is not configured', () => {
+    expect(
+      isUmamiScriptLoadFailure(
+        { tagName: 'SCRIPT', src: 'https://u.test/p.js' },
+        undefined,
+      ),
+    ).toBe(false);
+  });
+});
+
+describe('ignoreUmamiScriptLoadFailure', () => {
+  // A capturing listener of an element, as the DOM runs it: in order, until one stops the rest.
+  const listen = (scriptUrl: string | undefined) => {
+    const listeners: ((event: Event) => void)[] = [];
+    const root = {
+      addEventListener: (_: string, fn: (event: Event) => void) => {
+        listeners.push(fn);
+      },
+    };
+    ignoreUmamiScriptLoadFailure(root, scriptUrl);
+    const seen: unknown[] = [];
+    listeners.push((event) => seen.push(event.target));
+    return (target: unknown) => {
+      seen.length = 0;
+      let stopped = false;
+      const event = {
+        target,
+        stopImmediatePropagation: () => {
+          stopped = true;
+        },
+      } as unknown as Event;
+      for (const fn of listeners) {
+        if (stopped) break;
+        fn(event);
+      }
+      return seen.length;
+    };
+  };
+
+  test('hides the tracker failure from a listener added after it', () => {
+    const fire = listen('https://u.test/p.js');
+    expect(fire({ tagName: 'SCRIPT', src: 'https://u.test/p.js' })).toBe(0);
+  });
+
+  test('lets any other failure through', () => {
+    const fire = listen('https://u.test/p.js');
+    expect(
+      fire({
+        tagName: 'SCRIPT',
+        src: 'https://free-planning-poker.com/_next/x.js',
+      }),
+    ).toBe(1);
+    expect(
+      fire({ tagName: 'IMG', src: 'https://free-planning-poker.com/a.png' }),
+    ).toBe(1);
+  });
+
+  test('registers nothing while the tracker is not configured', () => {
+    const fire = listen(undefined);
+    expect(fire({ tagName: 'SCRIPT', src: 'https://u.test/p.js' })).toBe(1);
   });
 });
