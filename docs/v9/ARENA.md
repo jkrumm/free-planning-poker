@@ -19,6 +19,10 @@ The table's look is picked from competing entries (`docs/v9/UX.md`, The table ar
 
 One session per direction; never two directions in one session, or the entries converge.
 
+## Or file it through the factory
+
+An entry can also be a factory Issue in this repository, so that labs your own sessions do not reach take part: the seat names the model (`{"role": "open"}` for the open model, `{"role": "lead"}`, or `{"tier": "opus", "effort": "high", "why": "…"}`). The facts carry the prompt above with its direction, name and author, the acceptance of the brief (scorecard exits 0, `make check-fast` passes, nothing outside the entry's directory changes), and one limit: the lead reads no entry but `reference`. File it with `--lane browser`, because the scorecard runs Chromium, and `--after` the Issue the entries must wait for. The first slate, eight directions on the opus, lead and open seats, was filed on 2026-12-03 as Issues 4390 to 4397.
+
 ## Directions
 
 Each differs in kind from the others. Use each once before you repeat one with another model.
