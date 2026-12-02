@@ -101,26 +101,31 @@ jobs:
           echo "next=$NEXT" >> "$GITHUB_OUTPUT"
           echo "Releasing $CURRENT -> $NEXT"
 
-      # The notes as the release will print them, from .changes/unreleased/. It writes nothing: only release-it's hooks
-      # in a real run consume the fragments (.release-it.json), and they refuse a release without one.
+      # The notes as the release will print them, from .changes/unreleased/, and the name the lead's title gives the
+      # release. It writes nothing: only release-it's hooks in a real run consume the fragments (.release-it.json),
+      # and they refuse a release without one.
       - name: Release notes
+        id: notes
         env:
           NEXT: ${{ steps.version.outputs.next }}
         run: |
           set -euo pipefail
           bun scripts/release-notes.ts preview "$NEXT" | tee -a "$GITHUB_STEP_SUMMARY"
+          name="$(bun scripts/release-notes.ts name "$NEXT")"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
 
       - name: Run release-it
         env:
           GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          RELEASE_NAME: ${{ steps.notes.outputs.name }}
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
-            bunx release-it --ci --dry-run --no-git.requireBranch
+            bunx release-it --ci --dry-run --no-git.requireBranch --github.releaseName "$RELEASE_NAME"
             echo "Fragments left in place:"
             ls -A .changes/unreleased
             test -z "$(git status --porcelain)"
           else
-            bunx release-it --ci
+            bunx release-it --ci --github.releaseName "$RELEASE_NAME"
           fi
 
   # The image of the release, tagged with its version (publish-image.yml). The tag exists once release-it has pushed it.

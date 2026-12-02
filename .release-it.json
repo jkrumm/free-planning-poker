@@ -13,7 +13,7 @@
   },
   "github": {
     "release": true,
-    "releaseName": "Release ${version}",
+    "releaseName": "v${version}",
     "releaseNotes": "cat .changes/${version}.md",
     "tokenRef": "GITHUB_TOKEN"
   },

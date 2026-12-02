@@ -12,6 +12,8 @@ export interface Release {
   version: string
   date: string
   compare?: string
+  /** The title the release lead carried, `# <title>`, after the day on the heading. A release without one has none. */
+  title?: string
   /** The paragraphs a release opens with, before its first section. A patch has none. */
   lead: string[]
   sections: ChangelogSection[]
@@ -27,8 +29,8 @@ class ChangelogError extends Error {
   }
 }
 
-const linkedHeading = /^## \[([^\]]+)\]\((https?:\/\/[^)]+)\) \((\d{4}-\d{2}-\d{2})\)$/
-const plainHeading = /^## (\d+\.\d+\.\d+) \((\d{4}-\d{2}-\d{2})\)$/
+const linkedHeading = /^## \[([^\]]+)\]\((https?:\/\/[^)]+)\) \((\d{4}-\d{2}-\d{2})\)(?: — (.+))?$/
+const plainHeading = /^## (\d+\.\d+\.\d+) \((\d{4}-\d{2}-\d{2})\)(?: — (.+))?$/
 const sectionHeading = /^### (.+)$/
 const bullet = /^\* (.+)$/
 const commitLink = /\s?\(\[([0-9a-f]{7,40})\]\((https?:\/\/[^)]+)\)\)/
@@ -37,13 +39,13 @@ const otherLink = /\[([^\]]+)\]\([^)]+\)/g
 function parseHeading(line: string, lineNo: number): Release {
   const linked = linkedHeading.exec(line)
   if (linked) {
-    const [, version = '', compare = '', date = ''] = linked
-    return { version, date, compare, lead: [], sections: [] }
+    const [, version = '', compare = '', date = '', title] = linked
+    return { version, date, compare, ...(title ? { title } : {}), lead: [], sections: [] }
   }
   const plain = plainHeading.exec(line)
   if (plain) {
-    const [, version = '', date = ''] = plain
-    return { version, date, lead: [], sections: [] }
+    const [, version = '', date = '', title] = plain
+    return { version, date, ...(title ? { title } : {}), lead: [], sections: [] }
   }
   throw new ChangelogError(lineNo, 'unrecognised release heading', line)
 }

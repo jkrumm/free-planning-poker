@@ -12,7 +12,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parseChangelog } from '../apps/site/src/lib/changelog.ts'
-import { prepare, preview, refusal } from './release-notes.ts'
+import { prepare, preview, refusal, releaseName } from './release-notes.ts'
 
 const root = new URL('..', import.meta.url).pathname
 const changie = join(root, 'node_modules/.bin/changie')
@@ -89,6 +89,45 @@ describe('release notes', () => {
     })
     expect(staged).toContain('.changes/8.6.0.md')
     expect(staged).toContain('CHANGELOG.md')
+  })
+
+  test('a lead that opens with a title names the heading and the release, and keeps the line out of the text', () => {
+    const cwd = releaseRepo()
+    fragment(cwd, 'Added', 'A room can be locked.')
+    lead(cwd, '# Rooms can be locked.\n\nThree rooms at once, without an account.')
+    expect(releaseName(cwd, '8.6.0')).toBe('v8.6.0 — Rooms can be locked.')
+    const [release] = parseChangelog(preview(cwd, '8.6.0'))
+    expect(release).toMatchObject({
+      version: '8.6.0',
+      title: 'Rooms can be locked.',
+      lead: ['Three rooms at once, without an account.'],
+    })
+    prepare(cwd, '8.6.0')
+    const notes = readFileSync(join(cwd, '.changes/8.6.0.md'), 'utf8')
+    expect(notes.split('\n')[0]).toMatch(
+      /^## \[8\.6\.0\]\(https?:\/\/\S+\) \(\d{4}-\d{2}-\d{2}\) — Rooms can be locked\.$/,
+    )
+    expect(notes).not.toContain('# Rooms can be locked.')
+    // CHANGELOG.md is merged from the batched file, so the title rides along
+    const [merged] = parseChangelog(readFileSync(join(cwd, 'CHANGELOG.md'), 'utf8'))
+    expect(merged).toMatchObject({ version: '8.6.0', title: 'Rooms can be locked.' })
+    expect(merged?.lead).toEqual(['Three rooms at once, without an account.'])
+  })
+
+  test('an untitled lead and a release without a lead keep the bare heading and name', () => {
+    const cwd = releaseRepo()
+    expect(releaseName(cwd, '8.5.1')).toBe('v8.5.1')
+    fragment(cwd, 'Fixed', 'The timer no longer jumps.')
+    lead(cwd, 'Rooms keep time.')
+    expect(releaseName(cwd, '8.6.0')).toBe('v8.6.0')
+    const [release] = parseChangelog(preview(cwd, '8.6.0'))
+    expect(release?.title).toBeUndefined()
+    expect(release?.lead).toEqual(['Rooms keep time.'])
+    prepare(cwd, '8.6.0')
+    expect(readFileSync(join(cwd, '.changes/8.6.0.md'), 'utf8').split('\n')[0]).toMatch(
+      /\(\d{4}-\d{2}-\d{2}\)$/,
+    )
+    expect(releaseName(cwd, '8.6.0')).toBe('v8.6.0')
   })
 
   test('a patch with a pending lead is refused, so the lead is not spent on it', () => {
