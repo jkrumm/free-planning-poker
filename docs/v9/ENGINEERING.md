@@ -238,7 +238,9 @@ Four rules apply to every row that touches the interface. They exist because v9 
 - **Its agent layer is used.** The rules, the skills and the design reviewer that basalt-ui ships are installed with it, and a row for the interface runs the reviewer before it asks for review. A rule that is wrong for a game surface is changed in basalt-ui.
 - **Every interface row reports** what it filed upstream, in one line of its pull request.
 
-What v9 needs from basalt-ui 3, from a reading of its `master` on 2026-11-20. The basalt-ui planning session confirmed the list the same day and filed it; the last column names its Issue. Motion, the seams and icons are wanted before 3.0.0, because the table arena leans on them first. The site profile can land with 3.0.0 or shortly after, the blocks in 3.x.
+Both packages are the owner's own and still young, with v9 as their first consumer built from nothing, so the rules hold for basalt-server in `apps/api` as for basalt-ui, and for friction as much as for a missing part: a step of an install, `init`, `sync` or `doctor` that failed, a default wrong for this monorepo, a rule, skill or doc that sent an agent the wrong way, a manual step a script could do. Each is an Issue in that package with a reproduction from this repo (owner, 2026-12-02).
+
+What v9 needed from basalt-ui 3, from a reading of its `master` on 2026-11-20. The basalt-ui planning session confirmed the list the same day and filed it; the last column names its Issue. All five closed done before 3.0.0 was published on 2026-12-02. Motion, the seams and icons are wanted before 3.0.0, because the table arena leans on them first. The site profile can land with 3.0.0 or shortly after, the blocks in 3.x.
 
 | Area | In basalt-ui today | v9 needs | Filed in basalt-ui |
 |-|-|-|-|
@@ -250,4 +252,4 @@ What v9 needs from basalt-ui 3, from a reading of its `master` on 2026-11-20. Th
 | Icons | none shipped | a recommended set, so site and room agree | 2530 |
 | Keys and forms | no stated choice | a wrapper or guideline for keyboard shortcuts and for forms, so the room follows basalt-ui's choice among the TanStack libraries and adds none of its own | 2525 |
 
-None of these Issues is a row of basalt-ui's plan, so a row here cannot name one in `after`. A row that needs one checks the registry for the release that carries it and defers itself until then, as `v9-ui-foundation` does.
+An Issue filed in basalt-ui or basalt-server is not a row of this plan, so a row here cannot name one in `after`. A row that needs one checks the registry for the release that carries it and defers itself until then.

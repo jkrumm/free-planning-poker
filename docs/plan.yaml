@@ -2,7 +2,7 @@
 # Every row waits for v9-gate-1, the owner's verdict on the concept (an Issue filed by hand with checkpoint gate: no default verdict).
 # All four stages are written out (2026-11-21): stage 1 the spine, stage 2 the room around the table, stage 3 the site and the numbers, stage 4 the launch.
 # The arena's entries are not rows: the owner runs them in sessions of his own (ruling of 2026-11-20).
-# No row carries checkpoint: spec. The gates are v9-gate-1, v9-table-pick, v9-room-verdict, v9-cutover-runbook and v9-v1-remove.
+# No row carries checkpoint: spec. The gates are v9-gate-1, v9-table-pick, v9-room-review (owner, 2026-12-02), v9-room-verdict, v9-cutover-runbook and v9-v1-remove.
 # v9-plan-table, v9-plan-site and v9-plan-launch are correction rows: each fixes the facts of rows not yet started from what was measured.
 # Priority: every row not yet filed carries prio 1 (owner, 2026-11-21: the rewrite ranks above the other projects' default 0;
 # basalt-ui's Issues rank above it and are raised by hand, because the factory has no priority per project).
@@ -612,30 +612,33 @@ rows:
     after_needs: shipped
     facts:
       why: |-
-        v9's chrome and charts are built on basalt-ui 3 (docs/v9/ARCHITECTURE.md section basalt-ui). On 2026-11-18 npm serves basalt-ui 2.29.0 and basalt-ui's plan forbids installing an unpublished build, so this row waits for the registry.
+        v9's chrome and charts are built on basalt-ui 3 (docs/v9/ARCHITECTURE.md section basalt-ui). npm serves basalt-ui 3.0.0 since 2026-12-02, and everything v9 asked of it shipped before the release (docs/v9/ENGINEERING.md section Working with basalt-ui: Issues 2525 and 2529 to 2532, all closed done). basalt-ui is the owner's own system, still young, and v9 is its first consumer built from nothing (owner, 2026-12-02): what this row finds awkward in its install, init, sync, doctor, presets, rules, skills, design reviewer, editor hook or docs is fixed in basalt-ui, so the next consumer does not meet it.
       what: |-
-        apps/room (dependency, provider, Vite plugin, tokens, the files basalt-ui init writes), apps/arena (basalt-ui's tokens replace the arena's own token file), the lint, format and tsconfig configuration of the whole repo, lefthook.yml, AGENTS.md (basalt-ui's block), .claude/rules and .claude/skills as init writes them, the component test configuration.
+        apps/room (dependency, provider, Vite plugin, tokens, the files basalt-ui init writes), apps/arena (basalt-ui's tokens replace the arena's own token file), .basalt/manifest.json with its roots, the lint, format and stylelint configuration of the interface roots, bunfig.toml (the test preload), lefthook.yml, AGENTS.md (basalt-ui's managed block), .claude/rules and .claude/skills as init writes them, the component test setup.
       change: |-
-        1. First: read the registry (agw web package basalt-ui) and docs/v9/STRATEGY.md section Rulings of gate 1. If no 3.x release is served, and the ruling on basalt-ui timing does not name a release candidate to use, defer this Issue by seven days with factory issue defer and end the turn; repeat on each wake. Never install from a path, a git URL or basalt-ui's master.
-        2. Install basalt-ui 3.x and run its init with profile app from the local bin (never bunx). Wrap the app in its provider; the plain room keeps working unchanged and unstyled apart from what the provider sets.
-        3. Replace the minimal oxlint, oxfmt and tsconfig files of v9-foundation with basalt-ui's presets for every directory (apps/api and the packages take the node and parts presets as they fit). Fix what the presets flag; record any waiver with its reason.
-        4. Set up Vitest browser mode in Chromium with one real component test.
-        5. Keep basalt-ui's default accent: the pick in the arena sets the look.
-        6. Install basalt-ui's rules, skills and design reviewer as its init writes them; add to AGENTS.md the rule of docs/v9/ENGINEERING.md section Working with basalt-ui (a gap is filed in basalt-ui, never patched here). File the six items of that section's table as Issues in basalt-ui unless they exist; list the numbers in the pull request.
+        1. Install basalt-ui exactly, the latest 3.x that agw web package npm basalt-ui names on the day; bunfig.toml exempts it from the release-age cooldown, as the estate's global bunfig does for the owner's own packages. Never install from a path, a git URL or basalt-ui's master.
+        2. Run init from the local bin (never bunx) with --profile app for apps/room. The room already keeps its catalogue in packages/i18n with Lingui 6, as basalt-ui's --locales scaffold does: wire basalt-ui's built-in messages into that catalogue for the five languages, and record what init's --locales did or would have done to it. Declare apps/arena (and arena, the entries) as roots in the manifest with the profile basalt-ui's docs give for each; apps/site is v9-site-look's and packages/table is v9-table-pick's. Wrap the room in the provider; the plain room keeps working, unstyled apart from what the provider sets.
+        3. Lint and format: the repo already extends the basalt-config base (commit aee94ab). The interface roots take the oxlint and stylelint presets init places; apps/api and the other packages stay on the basalt-config base, because basalt-server's preset is v9-api-basalt-server's. Fix what the presets flag; a waiver names its reason and the upstream Issue on its line.
+        4. Component tests take basalt-ui's own path (basalt-ui docs testing): bun test under happy-dom, which apps/room already runs, with installDomShims from basalt-ui/testing in the existing test preload, and one real component test of a basalt part inside the plain room. Geometry, overflow, axe and screenshots belong to the browser lane (Playwright, @axe-core/playwright, basalt-ui shot), which v9-room-ui-tests builds. This row adds no Vitest.
+        5. Keep basalt-ui's default accent: the arena's pick sets the look. In apps/arena basalt-ui's tokens replace the arena's own token file; the reference entry and make arena-score ENTRY=reference stay green.
+        6. Install the agent layer as init writes it (rules, skills, design reviewer, the editor hook for Claude Code) with its managed block in AGENTS.md. Keep AGENTS.md at most 12,000 bytes by removing what basalt's block now says, and cut .claude/rules/basalt-ui.md to what basalt's own rules do not cover.
+        7. Upstream, never around. Keep a list while you work of every friction with basalt-ui: a step that failed, a default wrong for a Bun monorepo with several roots, a doc or rule that sent you the wrong way, a manual step a script could do, a doctor finding with no fix named. Each becomes a factory Issue in basalt-ui (factory issue new --repo basalt-ui) with a minimal reproduction from this repository; check factory issue list --repo basalt-ui first. Never patch basalt-ui's files here.
       acceptance: |-
-        - basalt-ui's doctor command exits 0.
+        - basalt-ui's doctor command exits 0 for every declared root.
+        - rg finds no vitest in any package.json.
         - make check-fast exits 0 and its time is in the pull request; if it exceeds 60 s the budget in project.yaml changes with the reason in its comment.
-        - The end-to-end suite passes unchanged.
+        - The end-to-end suite and make arena-score ENTRY=reference pass unchanged.
         - AGENTS.md holds basalt-ui's block and is at most 12,000 bytes.
         - The room entry size after the install is in the pull request.
+        - The pull request lists every basalt-ui Issue it filed, or says none.
       scope: |-
-        No redesign of any screen. No change in basalt-ui's repo from here: a gap there is a factory Issue in basalt-ui (factory issue new --repo basalt-ui) with a minimal reproduction.
+        No redesign of any screen. No change in basalt-ui's repository from here: a gap or a friction there is a factory Issue in basalt-ui with a minimal reproduction.
 
   - key: v9-table-pick
     title: 'The table, picked: every arena entry scored side by side, the owner''s pick, then packages/table built from the picked pieces (gate)'
     kind: feature
     prio: 1
-    seat: {tier: opus, effort: high}
+    seat: {tier: opus, effort: high, why: 'It turns the owner''s pick into packages/table, the game surface the landing page and every room row mount.'}
     checkpoint: gate
     lane: browser
     after: [v9-table-arena, v9-ui-foundation]
@@ -674,7 +677,7 @@ rows:
         docs/plan.yaml (the stage 2 rows only), docs/v9/PLAN.md (section Stage 2, to match), project.yaml (the lane ui), the evidence file docs/v9/evidence/plan-table.md. Nothing else.
       change: |-
         1. Read, from merged pull requests (gh pr view, gh pr list --state merged) and evidence files only, never from the drafts: (a) docs/v9/evidence/transport.md: which WebSocket adapter won and where its files live; (b) the pull request of v9-room-plain: which catalogue tool stayed (Paraglide JS or Lingui 6), its byte table, where the catalogue package lives, how a message file is laid out and whether one message file per feature is possible, the plain room's entry size, the path of its useRoom hook; (c) packages/table and docs/v9/TABLE-BRIEF.md: the contract's component, manifest, preference fields and intents, where the scenarios are exported, the targets make arena and make arena-score, whether the contract has a slot for content in the table's centre and a way to pass ephemeral fx (reactions, pokes) to the entry; (d) e2e/TESTIDS.md; (e) the times of make check-fast (project.yaml budgets and the pull requests of v9-foundation and v9-e2e), the end-to-end suite's CI time, the CI wall clock; (f) docs/v9/protocol.md: whether a poke, a reaction, the timer, the reveal countdown and a switch that disables reactions for the room exist as commands, fx types or settings; (g) packages/telemetry: whether a track facade for Umami and the event names of ARCHITECTURE.md section Measurement exist, and whether a browser facade or a route /api/otel exists; (h) @fpp/room-client: its status values, its storage module and whether it prunes recent; (i) the access code rule and alphabet in packages/room-core and apps/api.
-        2. Run factory project plan free-planning-poker --format plain. For every stage 2 row without an Issue (waiting or filable), compare each fact with what step 1 found and edit only what no longer holds: a path, a name, a number, a command, a step that has become unnecessary or one that now needs a different first move. For a row whose Issue is already open, add the correction with factory issue note <id> instead of editing the row.
+        2. Run factory --format plain plan show free-planning-poker. For every stage 2 row without an Issue (waiting or filable), compare each fact with what step 1 found and edit only what no longer holds: a path, a name, a number, a command, a step that has become unnecessary or one that now needs a different first move. For a row whose Issue is already open, add the correction with factory issue note <id> instead of editing the row.
         3. Change no seat, no checkpoint and no lane. Change an after edge only where a row names a row or file that no longer exists. Add or drop a row only with its reason in the evidence file.
         4. project.yaml declares the lane ui with 4 as a first guess. Replace the number with one derived from the time and peak memory the component test run of v9-ui-foundation took (its pull request, and factory read throughput if it holds the step), and say in the comment beside it how it was derived. If no measurement exists, leave 4 and say so in the comment and in the evidence file.
         5. docs/v9/PLAN.md section Stage 2: make its table match the rows as corrected. Where a fact in ARCHITECTURE.md or UX.md proved wrong, do not edit those files: list it in the evidence file with the row that owns the area, so that row corrects it in its own pull request.
@@ -704,7 +707,7 @@ rows:
       what: |-
         The component test configuration of apps/room that v9-ui-foundation created, apps/room/test (fixtures, the mount helper, the axe helper, the pseudo-locale, the overflow check), the screenshot baselines, Makefile targets ui-test, ui-shots and ui-shots-update, a job ui in .github/workflows/ci.yml added to the needs of the gate job ci, AGENTS.md (one paragraph: how an interface row proves its screens), docs/development.md.
       change: |-
-        1. Read how v9-ui-foundation set up Vitest browser mode (its pull request) and how the arena's scorecard pins its container (make arena-score, e2e/arena). Reuse that image and its pin, so the arena and the room render with the same fonts. Decide the screenshot mechanism (Vitest browser mode's screenshot assertion inside that container, or Playwright's) and record why in the pull request.
+        1. Read how v9-ui-foundation set up component tests (bun test with basalt-ui/testing, its pull request), basalt-ui's browser lane (basalt-ui docs testing, shot and shot-state: Playwright, @axe-core/playwright, basalt-ui shot) and how the arena's scorecard pins its container (make arena-score, e2e/arena). The axe, overflow and screenshot tests run in that browser lane inside the arena's pinned image, so the arena and the room render with the same fonts. Take basalt-ui shot for the named states where it can write them; what it cannot do (fixed baselines, the pseudo-locale, the overflow check) is filed as a basalt-ui Issue first and built here behind a named seam that names it. docs/v9/ARCHITECTURE.md section Testing names Vitest browser mode for the Component tier: correct it in this pull request.
         2. Fixtures: the arena's scenarios exported by packages/table (2, 5, 9, 16 and 30 seats; the phases voting, countdown, unanimous reveal, split reveal, second vote, settled; away, reconnecting and spectators; containers of 360 by 640, 1280 by 800 and 1920 by 1080; light and dark; reduced motion on and off) become room states mounted by name. One helper mounts a component tree with a view from a scenario, a fake @fpp/room-client state with any connection status, a locale and a theme, the clock fixed and animation off. No socket.
         3. axe-core, pinned exactly, version checked with agw web package npm axe-core, runs in every component test through one helper: serious and critical findings fail, moderate ones are printed.
         4. The pseudo-locale is generated from the English catalogue (the catalogue tool's own pseudo-locale if it has one): every string lengthened, with accented letters and brackets, so an untranslated literal stands out. Decide by how much (at least as long as the longest German string of the same key) and record it. An overflow check runs in every screenshot test: an element whose text is clipped, ellipsised or wider than its box, or a document that scrolls sideways, fails the test with the element's test id and the locale.
@@ -724,13 +727,65 @@ rows:
       scope: |-
         No new screen and no styling of the plain room. The Playwright end-to-end suite stays as v9-e2e built it; other browser engines stay in nightly.yml. The arena's scorecard is unchanged.
 
+  - key: v9-room-review
+    title: 'The owner back in the loop before the room takes its look: the room concept challenged, basalt-ui 3 seen in the room, stage 2 corrected by his verdict (gate)'
+    kind: docs
+    prio: 1
+    seat: {tier: opus, effort: high, why: 'It frames the owner''s challenge of the room concept that fourteen interface rows build on, so its questions must be the right ones.'}
+    checkpoint: gate
+    after: [v9-plan-table]
+    after_needs: shipped
+    facts:
+      why: |-
+        The owner asked on 2026-12-02 to come back into the loop for a review of the interface and a challenge of the room concept before the room's interface is built. v9-room-shell and the fourteen rows after it build the room of docs/v9/UX.md as written on 2026-11-21, before basalt-ui 3 existed and before the plain room could be played. A gate with no default: only his verdict ends the wait.
+      what: |-
+        The Spec docs/v9/evidence/room-review.md; after the verdict docs/v9/UX.md, the stage 2 rows of docs/plan.yaml that have no Issue yet, and docs/v9/PLAN.md section Stage 2 to match.
+      change: |-
+        1. The Spec, readable in fifteen minutes: (a) the room as UX.md describes it on one page: the screens, the flows, layout by size, what a seat can do; (b) the plain room on basalt-ui as v9-ui-foundation left it, and the basalt-ui 3 parts the shell would take (app shell, sheets, panels, settings page, command palette, charts), each as screenshots at 360 and 1280 px wide in light and dark, taken with basalt-ui shot or the browse skill; (c) the challenge: at most seven points where the concept is weakest, each with what v1's users do today (v1's code, the analytics), what it costs to build and your recommendation, cuts included; (d) the stage 2 rows as one table with what each delivers. At most three open choices beside the challenges.
+        2. Submit the Spec and wait for the owner's verdict on the Issue. Then change UX.md and the rows without an Issue as the verdict says; a row already filed gets a factory issue note instead.
+      acceptance: |-
+        - The owner's verdict is recorded on the Issue.
+        - docs/v9/evidence/room-review.md lists every change made after the verdict with the line of the verdict it follows.
+        - factory plan check docs/plan.yaml exits 0.
+        - make check-fast passes.
+      scope: |-
+        No code. Not the table's look (v9-table-pick) and no row of stages 3 and 4.
+
+  - key: v9-api-basalt-server
+    title: 'The API on basalt-server: its lifecycle, telemetry bootstrap, Elysia parts, lint preset, test kit and doctor replace what apps/api built by hand, and what v9 learned goes upstream'
+    kind: chore
+    prio: 1
+    seat: {tier: opus, effort: high, why: 'It replaces the drain and handoff that keep a round alive across a deploy; a wrong swap loses seats and votes on every rollout.'}
+    after: [v9-ui-foundation]
+    after_needs: shipped
+    facts:
+      why: |-
+        basalt-server 1.0.0 is the estate's standard for Bun and Elysia servers, and the owner ruled on 2026-12-02 that v9 uses it and that what v9 learned flows back into it. apps/api was built before it was released and holds its own version of most of what it ships: packages/test-kit (freePort, startPostgres) beside basalt-server/test, the drain and handoff of v9-api-drain beside createLifecycle and onDrain, the OpenTelemetry setup of v9-api-telemetry beside startTelemetry, the health route beside lifecycle.health, and Elysia pinned at 2.0.0-rc.3 where basalt-server's versions.json names its own pin. It waits for v9-ui-foundation because both change bunfig.toml, package.json and the lint configuration. v9 also has what basalt-server lacks: a WebSocket server with its drain and close 4002, an ownership epoch in Postgres (invariant 12), the transport bake-off (docs/v9/evidence/transport.md), the Bun server.stop trap (docs/v9/research/r05-elysia-bun-backend.md section 8) and Effect in the adapters.
+      what: |-
+        apps/api (main.ts, env.ts, telemetry.ts, http, ws, the drain), packages/test-kit (removed if basalt-server/test covers it, with its boundaries.toml entry, its row in the repo map of AGENTS.md and every import), package.json, bunfig.toml (the coverage floor), Makefile (basalt-server doctor in check-fast), .claude/rules/transport.md and tests.md, docs/v9/ARCHITECTURE.md sections Stack and Server, docs/v9/ENGINEERING.md.
+      change: |-
+        1. Read basalt-server's README, MIGRATING.md section Adopting 1.0 and its server AGENTS.md in the installed package, and the backend-standard skill if your harness has it. Install basalt-server exactly, the version agw web package npm basalt-server names on the day; basalt-config is already in.
+        2. Take MIGRATING.md's ten steps in order, one commit each, make check-fast green after each. Where a step clashes with an invariant or a rule here (Effect only in src/app, src/db and src/jobs; Elysia only in src/http and src/ws; the epoch handoff; the WebSocket drain), the invariant holds: take what fits, record the rest, and file the clash.
+        3. Elysia and @elysia/* move to the versions basalt-server's versions.json names; the transport test of docs/v9/evidence/transport.md still passes on them.
+        4. The drain becomes lifecycle.onDrain steps in the order the WebSocket handoff needs; v9-api-drain's two-process kill test and the end-to-end suite's replaced-container test pass with no test changed.
+        5. Upstream, never around. For each thing apps/api does that basalt-server does not (a WebSocket drain step, a close-code convention, a bridge from the lifecycle to Effect, the server.stop trap, the bake-off's finding) and each friction met while adopting (a doctor rule wrong for a monorepo, an entry file that is not src/index.ts, a step MIGRATING.md leaves out, a script that is missing), file a factory Issue in basalt-server (factory issue new --repo basalt-server) with the reproduction or the code it should take; check factory issue list --repo basalt-server first.
+      acceptance: |-
+        - basalt-server doctor exits 0 for apps/api inside make check-fast; every allow entry names its reason.
+        - rg finds no process.on( or process.exit( under apps/api/src.
+        - The two-process kill test and make e2e pass; their times are in the pull request.
+        - bunfig.toml holds the coverage floor of MIGRATING.md step 9.
+        - The pull request lists every basalt-server Issue it filed, or says none.
+        - make check passes.
+      scope: |-
+        No change to packages/room-core, the protocol or the schema. No new route. No change in basalt-server's repository from here.
+
   - key: v9-room-shell
     title: 'The room on basalt-ui: layout by size, header, people rail, connection states, themes, the settings surface and the feature registry every later room row plugs into'
     kind: feature
     prio: 1
-    seat: {tier: opus, effort: high}
+    seat: {tier: opus, effort: high, why: 'The feature registry is the seam fourteen rows build on; a wrong one makes each of them edit shared files.'}
     lane: ui
-    after: [v9-room-ui-tests, v9-plan-table]
+    after: [v9-room-ui-tests, v9-room-review]
     after_needs: shipped
     facts:
       why: |-
@@ -1576,7 +1631,7 @@ rows:
     title: 'The landing page: a live table as the hero with three ways in, the five claims, a bento grid of live tiles, how a round works, open source, and the questions'
     kind: feature
     prio: 1
-    seat: {tier: opus, effort: high}
+    seat: {tier: opus, effort: high, why: 'The landing page is the product''s first impression; its composition, copy and loading order must hold together.'}
     lane: browser
     after: [v9-site-look, v9-site-schema, v9-table-pick]
     after_needs: shipped
@@ -2116,7 +2171,7 @@ rows:
     title: 'The cutover runbook docs/v9/CUTOVER.md, one timed rehearsal on the beta host with a real production dump, and the owner''s go for the weekend switch (gate)'
     kind: feature
     prio: 1
-    seat: {tier: opus, effort: high}
+    seat: {tier: opus, effort: high, why: 'The runbook is the one plan for switching production and its rollback; an error in it costs production data.'}
     checkpoint: gate
     after: [v9-plan-launch, v9-importer, v9-budgets, v9-selfhost, v9-readme, v9-site-data, v9-site-landing-i18n, v9-vps-observability]
     after_needs: shipped
@@ -2148,7 +2203,7 @@ rows:
     title: 'Cutover of Free Planning Poker in the vps repo: execute docs/v9/CUTOVER.md step by step in the window the owner chose, a check per step, rollback at the first failure'
     kind: chore
     prio: 1
-    seat: {tier: opus, effort: high}
+    seat: {tier: opus, effort: high, why: 'It switches production and its data, the one step of the plan that cannot be half done.'}
     repo: vps
     after: [v9-cutover-runbook]
     after_needs: shipped
