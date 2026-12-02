@@ -2,10 +2,11 @@
 // Web Vitals + React error boundary attachment, and injects W3C
 // traceparent into fetches matching tracePropagationTargets.
 // The SDK records window errors and unhandled rejections itself: add no
-// global listener here, it would count every error twice.
+// recording listener here, it would count every error twice.
+import { env } from 'fpp/env';
+
 import HyperDX from '@hyperdx/browser';
 
-import { env } from 'fpp/env';
 import { keepCookieInMemory } from 'fpp/utils/memory-cookie';
 import { ignoreUmamiScriptLoadFailure } from 'fpp/utils/umami';
 
@@ -22,7 +23,8 @@ keepCookieInMemory(document, '__rum_sid');
 
 // A visitor whose blocker or network refuses Umami's script would count one
 // browser error per page load; that is not an app fault. The SDK's resource
-// error listener sits on the same element, so this goes first.
+// error listener sits on the same element (document.documentElement, capture
+// phase, verified in @hyperdx/browser 0.26.0), so this goes first.
 ignoreUmamiScriptLoadFailure(
   document.documentElement,
   env.NEXT_PUBLIC_UMAMI_SCRIPT_URL,
