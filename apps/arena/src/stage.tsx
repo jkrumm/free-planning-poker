@@ -1,6 +1,6 @@
 /**
- * One entry on one frame: a box of exactly the container's size with the tokens, the theme and the motion setting
- * on it, the entry inside, and a boundary that shows a message instead of a blank gallery when the entry throws.
+ * One entry on one frame: a box of exactly the container's size with the motion setting on it (the page carries the theme and the
+ * tokens), the entry inside, and a boundary that shows a message instead of a blank gallery when the entry throws.
  */
 import { Component, type ReactNode } from 'react'
 import type { ScriptFrame } from '@fpp/room-core/sim'
