@@ -371,6 +371,7 @@ describe('a full room', () => {
         expect(response.status).toBe(200)
         expect(took).toBeLessThan(1000)
       }
+    // oxlint-disable-next-line no-console -- the measurement a reader of the run looks for, printed on purpose
     console.log(`history of 200 topics and 1,000 rounds: ${measured.join('; ')}`)
   })
 })

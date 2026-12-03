@@ -303,6 +303,7 @@ describe('the public figures', () => {
     const warmStarted = performance.now()
     const warm = await get()
     const warmMs = performance.now() - warmStarted
+    // oxlint-disable-next-line no-console -- the measurement a reader of the run looks for, printed on purpose
     console.log(
       `stats over ${n} rollup rows (365 days): cold ${coldMs.toFixed(1)} ms, cached ${warmMs.toFixed(2)} ms`,
     )
