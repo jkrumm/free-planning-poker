@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react'
 import type { BasaltMessages } from 'basalt-ui'
 import { BasaltProvider, routerDefaults } from 'basalt-ui/router'
+import { LucideProvider } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { useMaybeAppEnv } from './app-env.tsx'
 import { type Prefs } from '@fpp/room-client'
@@ -45,7 +46,9 @@ export function BasaltRoot(props: { readonly children: ReactNode }) {
       {...(prefs === null ? {} : { scheme: schemeOf(prefs.theme) })}
       {...(messages !== undefined && { messages })}
     >
-      {props.children}
+      <LucideProvider size={16} strokeWidth={1.5} absoluteStrokeWidth>
+        {props.children}
+      </LucideProvider>
     </BasaltProvider>
   )
 }
