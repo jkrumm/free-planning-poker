@@ -2041,13 +2041,13 @@ describe('the session summary (docs/v9/UX.md, Flows: Ending a session)', () => {
     await ann.click(ann.byId('summary-download'))
     const token = ann.env.store.seat.get(ADDRESS)
     expect(token).not.toBeNull()
-    const reads = ann.summaryReads.slice(-3)
-    expect(reads.map((request) => new URL(request.url).searchParams.get('format'))).toEqual([
-      'json',
-      'markdown',
-      'csv',
-    ])
-    for (const request of reads) {
+    const formats = ann.summaryReads.map((request) =>
+      new URL(request.url).searchParams.get('format'),
+    )
+    expect(formats.filter((format) => format === 'markdown')).toHaveLength(1)
+    expect(formats.filter((format) => format === 'csv')).toHaveLength(1)
+    expect(formats).toContain('json')
+    for (const request of ann.summaryReads) {
       expect(request.method).toBe('GET')
       expect(request.url).not.toContain(token!)
       expect(request.headers).toEqual({ authorization: `Bearer ${token}` })
@@ -2073,6 +2073,26 @@ describe('the session summary (docs/v9/UX.md, Flows: Ending a session)', () => {
     expect(ann.copied).toEqual([])
     expect(ann.downloads).toEqual([])
     expect(exported()).toEqual([])
+    await ann.unmount()
+  })
+
+  test('a read the route answered before the round was stored is read again a moment later', async () => {
+    const world = createWorld()
+    let reads = 0
+    const ann = await openSeat(world, {
+      path,
+      ip: '192.0.2.58',
+      profile: 'Ann',
+      fetch: async (url) => {
+        const json = new URL(url).searchParams.get('format') === 'json'
+        if (json) reads += 1
+        const body = reads === 1 ? { ...BODY, topics: BODY.topics.slice(0, 2) } : BODY
+        return { status: 200, json: async () => body, text: async () => '' }
+      },
+    })
+    expect(ann.allById('summary-topic')).toHaveLength(2)
+    await world.advance(2000)
+    expect(ann.allById('summary-topic')).toHaveLength(3)
     await ann.unmount()
   })
 

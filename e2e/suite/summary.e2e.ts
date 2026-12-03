@@ -47,12 +47,9 @@ test("two decided topics and one without a final value are listed, the Markdown 
   const token = await secretOf(a, slug)
   expect(token, 'the seat secret of the first seat').not.toBe('')
   const rows = a.page.getByTestId('summary-topic')
-  // The route answers from what is stored, behind the event: read again until it holds all three.
-  await expect(async () => {
-    await a.page.getByTestId('summary-refresh').click()
-    await expect(rows).toHaveCount(3, { timeout: 1000 })
-    await expect(rows.nth(2)).toHaveAttribute('data-open', 'true', { timeout: 1000 })
-  }).toPass()
+  // The route answers from what is stored, behind the event: the panel reads again a moment after the change on its own.
+  await expect(rows).toHaveCount(3, { timeout: 15_000 })
+  await expect(rows.nth(2)).toHaveAttribute('data-open', 'true')
   await expect(rows.nth(0)).toHaveAttribute('data-open', 'false')
   await expect(rows.nth(0).getByTestId('summary-value')).toHaveAttribute('data-card', '5')
   await expect(rows.nth(1).getByTestId('summary-value')).toHaveAttribute('data-card', '2')

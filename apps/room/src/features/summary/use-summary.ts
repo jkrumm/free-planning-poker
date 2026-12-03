@@ -3,6 +3,9 @@ import { useAppEnv } from '../../app-env.tsx'
 import { useRoomContext } from '../../shell/room-context.tsx'
 import { getSummary, type Summary } from './summary-api.ts'
 
+/** A second read this long after a change: the route answers from what is stored, which trails the room's event. */
+const REREAD_MS = 1500
+
 export type SummaryState =
   | { readonly phase: 'loading' }
   | { readonly phase: 'failed' }
@@ -10,9 +13,9 @@ export type SummaryState =
   | { readonly phase: 'ready'; readonly summary: Summary; readonly read: string }
 
 /**
- * The room's summary from the API. It is read again whenever a topic's state or final value, or the number of revealed
- * rounds, changes in the room's view, and on `reload` (the panel's Refresh): the route answers from what is stored,
- * which trails the event by a moment.
+ * The room's summary from the API. It is read when a topic's state or final value, or the number of revealed rounds,
+ * changes in the room's view, and again `REREAD_MS` later, because the round is stored behind the event the view comes
+ * from. `reload` (the panel's Refresh) reads once more.
  */
 export function useSummary(): { readonly state: SummaryState; readonly reload: () => void } {
   const env = useAppEnv()
@@ -36,8 +39,10 @@ export function useSummary(): { readonly state: SummaryState; readonly reload: (
         setState(outcome.ok ? { phase: 'ready', summary: outcome.body, read } : { phase: 'failed' })
     }
     void load()
+    const later = env.ports.timers.setTimeout(() => void load(), REREAD_MS)
     return () => {
       current = false
+      env.ports.timers.clearTimeout(later)
     }
   }, [env, slug, room, read])
   return { state, reload: () => setAgain((count) => count + 1) }
