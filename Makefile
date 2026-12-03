@@ -70,7 +70,7 @@ help: ## List available targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*## .*$$' $(MAKEFILE_LIST) \
 		| awk 'BEGIN {FS = ":.*## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
 
-check-fast: ## Before every push: format, lint, basalt-ui, messages, Effect lint, types, boundaries, public scan, release notes, unit tests, factory files (budget 60 s)
+check-fast: ## Before every push: format, lint (and basalt-server's preset over apps/api), basalt-ui, messages, Effect lint, types, boundaries, public scan, release notes, unit tests, factory files (budget 60 s)
 	@$(call slot,check-fast) $(MAKE) --no-print-directory check-fast-steps
 
 # The steps of check-fast, run inside one slot named `free-planning-poker check-fast`: the throughput record measures the budget on that name.
@@ -79,6 +79,7 @@ check-fast-steps:
 	@$(call step,tool pins (basalt-config),bun node_modules/basalt-config/src/pins.ts)
 	@$(call step,format (oxfmt --check),bunx --no-install oxfmt --check >/dev/null || bunx --no-install oxfmt --check)
 	@$(call step,lint (oxlint, basalt-config base),bunx --no-install oxlint --type-aware --deny-warnings -c .oxlintrc.base.json)
+	@$(call step,lint (oxlint, basalt-server preset over apps/api),bunx --no-install oxlint --type-aware --deny-warnings -c apps/api/.oxlintrc.json apps/api)
 	@$(call step,basalt-ui (lint, sync --check, doctor),bunx --no-install basalt-ui lint && bunx --no-install basalt-ui sync --check >/dev/null && bunx --no-install basalt-ui doctor >/dev/null)
 	@$(call step,messages (packages/i18n/scripts/messages.ts),bun packages/i18n/scripts/messages.ts)
 	@$(call step,effect lint (effect-tsgo oxlint),bunx --no-install effect-tsgo oxlint --type-aware -c .oxlintrc.effect.json --deny-warnings $(EFFECT_DIRS))
