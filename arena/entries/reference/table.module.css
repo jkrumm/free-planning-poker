@@ -66,10 +66,9 @@
   color: var(--basalt-ink-faint);
 }
 
+/* A long name wraps rather than truncates (docs/v9/UX.md, Phone), in the arena and in the room. */
 .name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   font-weight: var(--basalt-weight-medium);
 }
 

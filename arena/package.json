@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./reference": "./entries/reference/index.tsx"
+  },
   "dependencies": {
     "@fpp/room-core": "workspace:*",
     "@fpp/table": "workspace:*",
