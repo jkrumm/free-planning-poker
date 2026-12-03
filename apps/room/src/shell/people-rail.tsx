@@ -12,8 +12,9 @@ import { Card, CardBand } from 'basalt-ui/ui/card'
 import { Input } from 'basalt-ui/ui/input'
 import { Status } from 'basalt-ui/ui/status'
 import { Check, LogOut, UserMinus } from 'lucide-react'
-import { useAppEnv } from '../app-env.tsx'
+import { useState } from 'react'
 import { useRoomContext } from './room-context.tsx'
+import { useRename } from './use-rename.ts'
 
 const PRESENCE = {
   active: msg`here`,
@@ -157,11 +158,17 @@ function SeatRow(props: { readonly seat: Seat }) {
 
 /** What a person does with their own seat: rename it, swap between player and spectator, leave. */
 function OwnSeat() {
-  const env = useAppEnv()
   const { t } = useLingui()
   const { self, view, run } = useRoomContext()
+  const rename = useRename()
   const nameControl = useLocalControl(self?.name ?? '')
-  const [name] = useControl(nameControl)
+  const [name, setName] = useControl(nameControl)
+  // A rename made elsewhere (the settings sheet) replaces what the field holds, so it cannot be sent back.
+  const [seatName, setSeatName] = useState(self?.name)
+  if (self !== undefined && self.name !== seatName) {
+    setSeatName(self.name)
+    setName(self.name)
+  }
   if (self === undefined || view === null) return null
   const players = view.seats.filter((seat) => seat.role === 'player').length
   // The room's limit of players (docs/v9/ARCHITECTURE.md, Room model): the next one is seated as a spectator.
@@ -179,11 +186,7 @@ function OwnSeat() {
         className="flex flex-wrap items-end gap-2"
         onSubmit={(event) => {
           event.preventDefault()
-          const trimmed = name.trim()
-          if (trimmed === '') return
-          const profile = env.store.profile.get()
-          if (profile !== null) env.store.profile.set({ ...profile, name: trimmed })
-          void run({ type: 'seat.rename', payload: { name: trimmed } })
+          rename(name)
         }}
       >
         <div className="min-w-40 flex-1">

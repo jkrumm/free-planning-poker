@@ -5,7 +5,7 @@ import { Badge } from 'basalt-ui/ui/badge'
 import { NativeSelect } from 'basalt-ui/ui/select'
 import { useAppEnv } from '../../app-env.tsx'
 import { writePrefs } from '../../prefs.ts'
-import { catalogueOf, isBeta } from './beta.ts'
+import { CATALOGUES, isBeta } from './beta.ts'
 import { useLanguageOptions } from './language-options.ts'
 
 /** The language in the room's settings sheet, with what beta means. The pages outside a room have their own switch. */
@@ -13,6 +13,7 @@ export function LanguageSection() {
   const env = useAppEnv()
   const { t, i18n } = useLingui()
   const language = i18n.locale as Language
+  const file = `${language}.po`
   const options = useLanguageOptions()
   const change = (next: string) => {
     writePrefs(env.store, { language: next })
@@ -31,12 +32,12 @@ export function LanguageSection() {
           </span>
           <a
             data-testid="language-catalogue"
-            href={catalogueOf(language)}
+            href={CATALOGUES}
             target="_blank"
             rel="noreferrer"
             className="underline"
           >
-            {t`Suggest a correction in its catalogue file`}
+            {t`Suggest a correction in the ${file} catalogues`}
           </a>
         </p>
       ) : null}

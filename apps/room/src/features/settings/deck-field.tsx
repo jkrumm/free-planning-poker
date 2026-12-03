@@ -5,6 +5,7 @@ import {
   type Command,
   type Deck,
   type DeckId,
+  MAX_CARDS,
 } from '@fpp/room-core/types'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
@@ -15,7 +16,7 @@ import { Button } from 'basalt-ui/ui/button'
 import { Input } from 'basalt-ui/ui/input'
 import { NativeSelect } from 'basalt-ui/ui/select'
 import { useState } from 'react'
-import { deckText, MAX_CARDS, parseCustomDeck, type DeckProblem } from './custom-deck.ts'
+import { deckText, parseCustomDeck, type DeckProblem } from './custom-deck.ts'
 
 const DECK_NAMES = {
   fibonacci: msg`Fibonacci`,
@@ -31,12 +32,15 @@ type SetDeck = (payload: Extract<Command, { type: 'room.setSettings' }>['payload
 export function DeckField(props: { readonly deck: Deck; readonly set: SetDeck }) {
   const { t, i18n } = useLingui()
   const { deck, set } = props
-  // `custom` picked and not yet saved: the room keeps its deck while the cards are typed.
-  const [typing, setTyping] = useState(false)
-  const shown: DeckId = typing ? 'custom' : deck.id
+  // The room's cards over which `custom` was picked: the field stays, with what is typed, until the room's deck is
+  // another one. A saved deck the room has not taken (offline, refused) can so be sent again.
+  const cards = deckText(deck)
+  const [over, setOver] = useState<string | null>(null)
+  if (over !== null && over !== cards) setOver(null)
+  const shown: DeckId = over === cards ? 'custom' : deck.id
   const choose = (id: string) => {
-    if (id === 'custom') return setTyping(deck.id !== 'custom')
-    setTyping(false)
+    if (id === 'custom') return setOver(deck.id === 'custom' ? null : cards)
+    setOver(null)
     if ((BUILT_IN_DECK_IDS as readonly string[]).includes(id))
       set({ deck: DECKS[id as BuiltInDeckId] })
   }
@@ -65,12 +69,9 @@ export function DeckField(props: { readonly deck: Deck; readonly set: SetDeck })
       {shown === 'custom' ? (
         <CustomDeck
           // Another seat's change of the deck starts the field again from the new cards.
-          key={deckText(deck)}
+          key={cards}
           deck={deck}
-          onSave={(next) => {
-            setTyping(false)
-            set({ deck: next })
-          }}
+          onSave={(next) => set({ deck: next })}
         />
       ) : null}
     </>

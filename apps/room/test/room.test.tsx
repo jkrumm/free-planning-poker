@@ -1344,8 +1344,9 @@ describe('the settings', () => {
     await ann.choose(shown('language'), 'es')
     expect(shown('language-beta').textContent).toContain('beta')
     expect(shown('language-catalogue').getAttribute('href')).toBe(
-      'https://github.com/jkrumm/free-planning-poker/blob/master/packages/i18n/locales/app/es.po',
+      'https://github.com/jkrumm/free-planning-poker/tree/master/packages/i18n/locales',
     )
+    expect(shown('language-catalogue').textContent).toContain('es.po')
     // The Spanish catalogue holds no translation yet: the key shows its English text, never an id or nothing.
     expect(words()).toContain('This room')
     expect(ann.address()).toBe(address)
@@ -1373,6 +1374,13 @@ describe('the settings', () => {
 
     // Picking `custom` changes nothing until its cards are saved.
     await ann.choose(shown('setting-deck'), 'custom')
+    // Cards the room did not take stay in the field: here the connection is down while they are saved.
+    await world.cut()
+    await ann.type(shown('custom-deck'), '1 2 4')
+    await ann.submit(shown('custom-deck'))
+    expect((shown('custom-deck') as HTMLInputElement).value).toBe('1 2 4')
+    world.restore()
+    await world.advance(60_000)
     expect(hand(ben)).toContain('XS')
     await ann.type(shown('custom-deck'), '1 one')
     await ann.submit(shown('custom-deck'))
@@ -1423,6 +1431,8 @@ describe('the settings', () => {
     await ann.submit(shown('profile-name'))
     expect(ben.allById('seat-name').map((name) => name.textContent)).toContain('Anna')
     expect(ann.env.store.profile.get()?.name).toBe('Anna')
+    // The people rail's own field holds the new name, so it cannot send the old one back.
+    expect((ann.byId('rename-input') as HTMLInputElement).value).toBe('Anna')
 
     const before = shown('avatar-picture').innerHTML
     expect(ann.env.store.profile.get()?.avatar).toBe('seed')

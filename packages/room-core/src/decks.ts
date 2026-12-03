@@ -88,7 +88,8 @@ const BUILT_IN_CARDS: Readonly<Record<BuiltInDeckId, readonly { label: string; v
     'powers-of-two': numbered([1, 2, 4, 8, 16, 32, 64]),
   }
 
-const MAX_CARDS = 20
+/** The most cards a custom deck holds. */
+export const MAX_CARDS = 20
 
 /**
  * A deck: a built-in one exactly as defined here, or a custom one of 1 to 20 cards, each with a number, unique labels
