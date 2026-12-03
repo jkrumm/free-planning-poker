@@ -12,3 +12,4 @@ export {
 export { buildDecidedResult, buildRevealedResult, distribution, isConsensus } from './result.ts'
 export type { ResultInput } from './result.ts'
 export { parseTopicLine, parseTopicLines, refFromUrl } from './paste.ts'
+export { topicsFromCsv, type CsvTopics } from './csv.ts'

@@ -23,7 +23,7 @@ The room app: a Vite SPA, client only, served by the API under `/room` and `/_ro
 
 Conventions every room row keeps:
 
-- **The plain bridges go one directory at a time.** `plain-topics` keeps the plain room's controls under their test ids until the row named in its `feature.tsx` replaces them; that row deletes the directory and its line. It sits beside the table, not in the settings sheet, because the end-to-end suite clicks it without opening anything.
+- **The topic queue is a panel, never a settings section** (`features/topics`): the end-to-end suite uses it without opening anything. One `topic.add` stays under the runtime's 16 KiB frame (`topics.rules.ts`); a longer frame closes the socket.
 - **Layout follows the room's container** (`src/shell/layout.ts`: 1100 and 700 px), never the viewport. Panels sit beside the table from 1100 px and open as sheets below; the people rail is on the page at every width; settings are one sheet at every width.
 - **Every visible string is a message**, English and German in the same change (rule `strings.md`). Name a value before a message uses it (`const name = seat.name`, then `t\`Remove ${name}\``).
 - **No number that could be a card outside the hand.** The suite's privacy check searches the page for 8, 13 and 21 as tokens of their own, SVG path data included: a lucide icon whose path holds one (`UserX`, `House`) fails it. Check a new icon before using it.

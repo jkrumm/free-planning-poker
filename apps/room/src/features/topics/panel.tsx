@@ -1,0 +1,87 @@
+import { LIMITS, type View } from '@fpp/room-core/types'
+import { plural } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
+import { Alert } from 'basalt-ui/ui/alert'
+import { SortableList } from 'basalt-ui/ui/sortable-list'
+import { useState, type DragEvent } from 'react'
+import { useRoomContext } from '../../shell/room-context.tsx'
+import { AddForm } from './add-form.tsx'
+import { CsvImport } from './csv-import.tsx'
+import { TopicRow } from './topic-row.tsx'
+import { useAddTopics } from './use-add-topics.ts'
+import { useCsvFile } from './use-csv-file.ts'
+
+export function TopicsPanel() {
+  const { view } = useRoomContext()
+  return view === null ? null : <Queue view={view} />
+}
+
+/** Whether a drag carries files: a topic dragged to a new place does not. */
+const carriesFiles = (event: DragEvent) => event.dataTransfer.types.includes('Files')
+
+function Queue(props: { readonly view: View }) {
+  const { t } = useLingui()
+  const { run } = useRoomContext()
+  const { topics } = props.view
+  const add = useAddTopics()
+  const file = useCsvFile()
+  const [open, setOpen] = useState<string | null>(null)
+  const { places } = add
+  const max = LIMITS.openTopics
+  return (
+    // A CSV file may be dropped anywhere on the panel; the drop zone inside is the keyboard's way to the same.
+    <div
+      data-testid="topic-queue"
+      className="flex flex-col gap-3"
+      onDragOver={(event) => {
+        if (carriesFiles(event)) event.preventDefault()
+      }}
+      onDrop={(event) => {
+        // The drop zone has already taken a file dropped on it.
+        if (!carriesFiles(event) || event.defaultPrevented) return
+        event.preventDefault()
+        void file.choose(event.dataTransfer.files[0])
+      }}
+    >
+      <AddForm add={add} />
+      <CsvImport file={file} add={add} />
+      {add.problem === null ? null : (
+        <Alert tone="warn" data-testid="topic-overflow" data-count={add.outcome?.overflow ?? 0}>
+          {add.problem}
+        </Alert>
+      )}
+      <p data-testid="topic-places" data-count={places} className="text-xs text-muted-foreground">
+        {places === 0
+          ? t`The queue is full. Remove a queued topic to make room.`
+          : plural(places, {
+              one: `# of ${max} places left in the queue`,
+              other: `# of ${max} places left in the queue`,
+            })}
+      </p>
+      {topics.some((topic) => topic.state === 'queued') ? null : (
+        <p data-testid="topic-empty" className="text-sm text-muted-foreground">
+          {t`No topic is waiting. Type one, paste a list or drop a CSV export.`}
+        </p>
+      )}
+      <SortableList
+        label={t`Topic queue`}
+        items={topics}
+        itemLabel={(topic) => topic.title ?? t`Untitled topic`}
+        onMove={({ from, to }) => {
+          const moved = topics[from]
+          if (moved !== undefined)
+            void run({ type: 'topic.move', payload: { topic: moved.id, index: to } })
+        }}
+      >
+        {(topic, index) => (
+          <TopicRow
+            topic={topic}
+            index={index}
+            open={open === topic.id}
+            onToggle={() => setOpen(open === topic.id ? null : topic.id)}
+          />
+        )}
+      </SortableList>
+    </div>
+  )
+}

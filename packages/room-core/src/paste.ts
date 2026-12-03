@@ -7,8 +7,8 @@ import { LIMITS } from './protocol/names.ts'
 import type { TopicInput } from './protocol/types.ts'
 import { parseTopicRef, type TopicRef, type TrackerSource } from './values.ts'
 
-const TITLE_MAX = 300
-const URL_MAX = 2048
+export const TITLE_MAX = 300
+export const URL_MAX = 2048
 
 const BULLET = /^(?:[-*•]|\d{1,3}[.)]|\[[ xX]?\])\s+/
 const LINK = /https?:\/\/[^\s<>"']+/i
@@ -16,7 +16,7 @@ const KEY = /^([A-Z][A-Z0-9_]{0,15}-\d{1,9})(?![\w-])/
 const EDGES = /^[\s:|–—-]+|[\s:|–—.,;-]+$/g
 
 /** Cuts to at most `max` UTF-16 units, the unit the schemas count, never inside a character. */
-function clip(text: string, max: number): string {
+export function clip(text: string, max: number): string {
   let out = ''
   for (const char of text) {
     if (out.length + char.length > max) break

@@ -1,0 +1,3 @@
+ID,Team,Title,Description,Status,Estimate,Priority,Project ID,Project,Creator,Assignee,Labels,Cycle Number,Cycle Name,Cycle Start,Cycle End,Created,Updated
+ENG-12,Engineering,Offline mode,"Cache the board, then sync.",Todo,,High,,,sam@example.com,,"mobile, sync",,,,,2026-11-02T09:00:00.000Z,2026-11-02T09:00:00.000Z
+ENG-14,Engineering,"Dark mode for the settings, again",,Backlog,,Low,,,sam@example.com,,,,,,,2026-11-03T09:00:00.000Z,2026-11-03T09:00:00.000Z

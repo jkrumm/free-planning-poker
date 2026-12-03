@@ -45,7 +45,7 @@ export const SETTINGS_STATES = [
 
 export type State = {
   /** The directory under src/features the screen belongs to; `room` is the shell's frame. */
-  readonly feature: 'access' | 'address' | 'lobby' | 'room' | 'round' | 'settings'
+  readonly feature: 'access' | 'address' | 'lobby' | 'room' | 'round' | 'settings' | 'topics'
   readonly name: string
   /** The test id that says the screen is there. */
   readonly ready: string
@@ -103,6 +103,12 @@ const ACCESS_STATES = [
  */
 const ADDRESS_STATES = ['free', 'taken', 'booked', 'changed-hands'] as const
 
+/**
+ * The topic queue: nothing queued, five topics in every state, one of them open in its editor, 200 topics, and a CSV
+ * file's preview (room.ui.ts opens the panel and chooses the file).
+ */
+const TOPIC_STATES = ['empty', 'five', 'editor', 'many', 'csv'] as const
+
 export const STATES: readonly State[] = [
   /** The name field a device without a name sees. */
   room('name', 'name-input'),
@@ -123,6 +129,7 @@ export const STATES: readonly State[] = [
   ...ACCESS_STATES.map((name) => access(name)),
   ...SETTINGS_STATES.map(({ name, ready }): State => ({ feature: 'settings', name, ready })),
   ...ADDRESS_STATES.map((name): State => ({ feature: 'address', name, ready: 'status' })),
+  ...TOPIC_STATES.map((name): State => ({ feature: 'topics', name, ready: 'status' })),
 ]
 
 export type Case = {
@@ -183,6 +190,11 @@ const SHOTS: readonly Case[] = [
   ...ADDRESS_STATES.flatMap((name) =>
     ([360, 1280] as const).flatMap((width) =>
       THEMES.map((theme) => shot(`address--${name}`, width, theme, 'en')),
+    ),
+  ),
+  ...TOPIC_STATES.flatMap((name) =>
+    ([360, 1280] as const).flatMap((width) =>
+      THEMES.map((theme) => shot(`topics--${name}`, width, theme, 'en')),
     ),
   ),
   ...[2, 5, 16, 30].map((seats) => shot(`room--${seats}-voting`, 360, 'light', 'pseudo')),
