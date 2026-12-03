@@ -111,7 +111,7 @@ export function ThirtyFirstTable({
   const hand: readonly Card[] = [...round.deck.cards, ...SPECIAL_CARDS]
   const number = new Intl.NumberFormat(messages.locale)
 
-  const b = board(size.width, size.height, players.length, spectators.length)
+  const b = board(size.width, size.height, players.length, spectators.length, hand.length)
   const rank = (seat: number) => order.get(seat) ?? 0
   const columns: Column[] = counts.map((count) => ({
     key: count.label,
