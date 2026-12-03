@@ -5,6 +5,9 @@ seam frame-body apps/site/src/components/stats/weeks.tsx
 seam frame-body apps/site/src/components/stats/when.tsx
 seam frame-region apps/site/src/components/stats/figures.tsx
 seam frame-region apps/site/src/components/stats/figures.tsx
+seam hand-frame apps/room/src/features/home/create-card.tsx
+seam hand-frame apps/room/src/features/home/join-card.tsx
+seam hand-frame apps/room/src/features/home/your-rooms.tsx
 seam hand-frame apps/room/src/shell/join.tsx
 seam hand-frame apps/room/src/shell/people-rail.tsx
 seam hand-frame apps/room/src/shell/sheets.tsx
@@ -20,12 +23,8 @@ waiver basalt/label-literal apps/site/src/data/next.ts -- English-only site word
 waiver basalt/label-literal apps/site/src/data/next.ts -- English-only site words, no catalogue to take them from; basalt-ui issue_4457
 waiver basalt/label-literal apps/site/src/data/next.ts -- English-only site words, no catalogue to take them from; basalt-ui issue_4457
 waiver basalt/label-literal apps/site/src/data/next.ts -- English-only site words, no catalogue to take them from; basalt-ui issue_4457
+waiver basalt/primitive-bypass apps/room/src/features/home/home-page.tsx -- a page outside any shell with a title that wraps; basalt-ui's PageBar title ends in an ellipsis
 waiver basalt/primitive-bypass apps/room/src/features/language/language-switch.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/lobby/lobby-page.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/lobby/lobby-page.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/lobby/lobby-page.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/lobby/lobby-page.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/lobby/lobby-page.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
 waiver basalt/primitive-bypass apps/room/src/features/lobby/new-room-page.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
 waiver basalt/primitive-bypass apps/room/src/features/lobby/not-found.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
 waiver basalt/primitive-bypass apps/room/src/shell/bar.tsx -- the room is a game screen under one bar of its own (owner's verdict on v9-room-review), with no Page or PageBar to name it; filed upstream as a standalone bar title

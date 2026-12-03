@@ -64,8 +64,8 @@ function plant(edit: (tree: Tree) => void, checked: (tree: Tree) => void = () =>
   const real = join(here, '../../apps/room/src')
   cpSync(real, sourceDir, { recursive: true })
   const tree = {
-    source: join(sourceDir, 'features/lobby/lobby-page.tsx'),
-    de: join(packageDir, 'locales/lobby/de.po'),
+    source: join(sourceDir, 'features/home/create-card.tsx'),
+    de: join(packageDir, 'locales/home/de.po'),
   }
   edit(tree)
   try {
@@ -102,7 +102,7 @@ test('a key missing in German fails, a key missing in Spanish does not', () => {
     const po = readFileSync(de, 'utf8')
     writeFileSync(de, po.replace(/(msgid "Start planning"\n)msgstr "[^"]*"/, '$1msgstr ""'))
   })
-  expect(missingDe).toContain('lobby/de.po: no de translation for "Start planning"')
+  expect(missingDe).toContain('home/de.po: no de translation for "Start planning"')
   const missingEs = plant(({ de }) => {
     const es = de.replace('de.po', 'es.po')
     const po = readFileSync(es, 'utf8')
@@ -114,7 +114,7 @@ test('a key missing in German fails, a key missing in Spanish does not', () => {
 test('a literal text in a visible attribute fails', () => {
   const problems = plant(({ source }) => {
     const code = readFileSync(source, 'utf8')
-    writeFileSync(source, code.replace('<main>', '<main aria-label="Lobby">'))
+    writeFileSync(source, code.replace('<Card>', '<Card aria-label="Lobby">'))
   })
   expect(problems.some((problem) => problem.includes('aria-label="Lobby"'))).toBe(true)
 })

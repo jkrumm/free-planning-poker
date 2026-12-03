@@ -45,7 +45,15 @@ export const SETTINGS_STATES = [
 
 export type State = {
   /** The directory under src/features the screen belongs to; `room` is the shell's frame. */
-  readonly feature: 'access' | 'address' | 'lobby' | 'room' | 'round' | 'settings' | 'topics'
+  readonly feature:
+    | 'access'
+    | 'address'
+    | 'home'
+    | 'lobby'
+    | 'room'
+    | 'round'
+    | 'settings'
+    | 'topics'
   readonly name: string
   /** The test id that says the screen is there. */
   readonly ready: string
@@ -86,6 +94,12 @@ const round = (name: string): State => ({
 const room = (name: string, ready = 'status'): State => ({ feature: 'room', name, ready })
 const lobby = (name: string, ready: string): State => ({ feature: 'lobby', name, ready })
 const access = (name: string): State => ({ feature: 'access', name, ready: 'status' })
+/** `/room` empty and with a list, and the same list in a room's switcher. */
+const HOME_STATES: readonly State[] = [
+  { feature: 'home', name: 'empty', ready: 'recent-empty' },
+  { feature: 'home', name: 'list', ready: 'recent-count' },
+  { feature: 'home', name: 'switcher', ready: 'status', click: 'switcher' },
+]
 
 /** Inviting and the lock (room.ui.ts opens the panel or the sheet). */
 const ACCESS_STATES = [
@@ -121,8 +135,7 @@ export const STATES: readonly State[] = [
   /** The seat list of every scenario of the arena, live. */
   ...SCENARIOS.map((scenario) => room(scenario.id)),
   ...Object.keys(ROUND_STATES).map(round),
-  lobby('empty', 'start'),
-  lobby('recent', 'recent'),
+  ...HOME_STATES,
   lobby('new-creating', 'new-creating'),
   lobby('new-failed', 'new-failed'),
   lobby('not-found', 'back-to-rooms'),
@@ -207,10 +220,16 @@ const SHOTS: readonly Case[] = [
       THEMES.map((theme) => shot(`round--${name}`, width, theme, 'en')),
     ),
   ),
-  ...['empty', 'recent', 'new-creating', 'new-failed', 'not-found'].map((name) =>
+  ...['new-creating', 'new-failed', 'not-found'].map((name) =>
     shot(`lobby--${name}`, 360, 'light', 'pseudo'),
   ),
-  shot('lobby--recent', 1280, 'dark', 'en'),
+  /** The home page and the switcher at both widths and in both themes, and with the longest strings. */
+  ...HOME_STATES.flatMap(({ name }) => [
+    ...([360, 1280] as const).flatMap((width) =>
+      THEMES.map((theme) => shot(`home--${name}`, width, theme, 'en')),
+    ),
+    shot(`home--${name}`, 360, 'light', 'pseudo'),
+  ]),
   /** Every section of the settings sheet in German and the pseudo-locale, and Spanish's beta mark. */
   ...SETTINGS_STATES.flatMap(({ name }) =>
     ([360, 1280] as const).flatMap((width) =>

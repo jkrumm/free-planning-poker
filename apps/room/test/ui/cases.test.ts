@@ -41,7 +41,10 @@ test('STATES selects by a part of the name or by a glob', () => {
     'room--status-gone--360--light',
     'room--status-gone--360--light--pseudo',
   ])
-  expect(names('lobby--*--1280--*')).toEqual(['lobby--recent--1280--dark'])
+  expect(names('home--list--1280--*').toSorted()).toEqual([
+    'home--list--1280--dark',
+    'home--list--1280--light',
+  ])
   expect(names('no-such-state')).toEqual([])
   expect(selectCases(CASES, '')).toBe(CASES)
 })

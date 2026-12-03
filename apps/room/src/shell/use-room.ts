@@ -23,8 +23,8 @@ const CONNECTING: RoomClientState = {
 }
 
 export type UseRoom = {
-  /** The room client this hook reads: a new one when the page moves to another room, the same through a rename. */
-  readonly session: object
+  /** The room client this hook reads: a new number when the page moves to another room, the same through a rename. */
+  readonly session: number
   readonly state: RoomClientState
   readonly send: (command: Command) => Promise<CommandResult>
   /** A reaction or a poke; `false` when it did not leave. */
@@ -44,12 +44,14 @@ function codeOf(fragment: string): string | undefined {
   }
 }
 
+/** Counts the stores made, so each has a number of its own. */
+let stores = 0
+
 /**
  * A room client that lives as long as somebody listens: the first subscriber opens it, the last one closes it. React
  * mounts, unmounts and mounts again in development; each round is one client, so no socket outlives its page.
  */
 function roomStore(env: AppEnv, slug: string) {
-  const session: object = {}
   let client: RoomClient | null = null
   let listeners = 0
   let unwatch: (() => void) | null = null
@@ -73,9 +75,10 @@ function roomStore(env: AppEnv, slug: string) {
     const primary = client?.state.getSnapshot().view?.room.slug
     if (primary !== undefined) addresses.add(primary)
   }
+  stores += 1
   return {
     env,
-    session,
+    session: stores,
     /**
      * Whether this store is the one for that address. A former primary counts: the page still stands at it while the
      * room has already named the next one.

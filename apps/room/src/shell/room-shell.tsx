@@ -2,7 +2,7 @@ import type { ClientStatus } from '@fpp/room-client'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { Alert } from 'basalt-ui/ui/alert'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react'
 import { useAppEnv } from '../app-env.tsx'
 import { usePrefs } from '../prefs.ts'
 import { useAnnouncer } from './announcer.tsx'
@@ -122,67 +122,78 @@ export function RoomShell(props: { readonly slug: string; readonly children: Rea
         data-layout={layout}
         className="flex min-h-dvh flex-col bg-background"
       >
-        <RoomBar
-          title={title}
-          panels={
-            open && !wide
-              ? panels.map((item) => ({ feature: item.feature, title: i18n._(item.title) }))
-              : []
-          }
-          onOpenPanel={setPanel}
-          onOpenPalette={() => setPaletteOpen(true)}
-        />
-        <div className="flex flex-1 items-start gap-4 p-4">
-          <main className="flex min-w-0 flex-1 flex-col gap-4">
-            {notice === null ? null : (
-              <Alert tone="warn" data-testid="notice">
-                {notice === 'offline'
-                  ? t`You are offline. Try again when the connection is back.`
-                  : t`The room did not accept that.`}
-              </Alert>
-            )}
-            {passing === null ? null : (
-              <Alert tone="info" data-testid="room-notice">
-                {passing.text}
-              </Alert>
-            )}
-            {open ? (
-              <>
-                {Screen === undefined ? null : <Screen />}
-                {props.children}
-                {docks.map(({ feature, Dock }) => (
-                  <Dock key={feature} />
+        {/* A switch to another room draws everything anew, so nothing a feature holds of the last room stays. The
+            measured box above is not drawn anew: its size is watched once. */}
+        <Fragment key={room.session}>
+          <RoomBar
+            title={title}
+            panels={
+              open && !wide
+                ? panels.map((item) => ({ feature: item.feature, title: i18n._(item.title) }))
+                : []
+            }
+            onOpenPanel={setPanel}
+            onOpenPalette={() => setPaletteOpen(true)}
+          />
+          <div className="flex flex-1 items-start gap-4 p-4">
+            <main className="flex min-w-0 flex-1 flex-col gap-4">
+              {notice === null ? null : (
+                <Alert tone="warn" data-testid="notice">
+                  {notice === 'offline'
+                    ? t`You are offline. Try again when the connection is back.`
+                    : t`The room did not accept that.`}
+                </Alert>
+              )}
+              {passing === null ? null : (
+                <Alert tone="info" data-testid="room-notice">
+                  {passing.text}
+                </Alert>
+              )}
+              {open ? (
+                <>
+                  {Screen === undefined ? null : <Screen />}
+                  {props.children}
+                  {docks.map(({ feature, Dock }) => (
+                    <Dock key={feature} />
+                  ))}
+                  {wide ? null : <PeopleRail />}
+                </>
+              ) : (
+                <div className="flex min-h-96 flex-1 items-center justify-center">
+                  {Screen === undefined ? null : <Screen />}
+                </div>
+              )}
+            </main>
+            {open && wide ? (
+              <aside
+                aria-label={t`People and panels`}
+                className="flex w-96 shrink-0 flex-col gap-4"
+              >
+                <PeopleRail />
+                {panels.map(({ feature, title: panelTitle, Panel }) => (
+                  <PanelCard key={feature} feature={feature} title={i18n._(panelTitle)}>
+                    <Panel />
+                  </PanelCard>
                 ))}
-                {wide ? null : <PeopleRail />}
-              </>
-            ) : (
-              <div className="flex min-h-96 flex-1 items-center justify-center">
-                {Screen === undefined ? null : <Screen />}
-              </div>
-            )}
-          </main>
-          {open && wide ? (
-            <aside aria-label={t`People and panels`} className="flex w-96 shrink-0 flex-col gap-4">
-              <PeopleRail />
-              {panels.map(({ feature, title: panelTitle, Panel }) => (
-                <PanelCard key={feature} feature={feature} title={i18n._(panelTitle)}>
-                  <Panel />
-                </PanelCard>
-              ))}
-            </aside>
-          ) : null}
-        </div>
-        <PanelSheet
-          feature={open && !wide ? panel : null}
-          onClose={() => setPanel(null)}
-          layout={layout}
-        />
-        <SettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)} layout={layout} />
-        <RoomPalette room={context} open={paletteOpen} onOpenChange={setPaletteOpen} />
-        {region}
-        {features.map(({ id, observer: Observer }) =>
-          Observer === undefined ? null : <Observer key={id} />,
-        )}
+              </aside>
+            ) : null}
+          </div>
+          <PanelSheet
+            feature={open && !wide ? panel : null}
+            onClose={() => setPanel(null)}
+            layout={layout}
+          />
+          <SettingsSheet
+            open={settingsOpen}
+            onClose={() => setSettingsOpen(false)}
+            layout={layout}
+          />
+          <RoomPalette room={context} open={paletteOpen} onOpenChange={setPaletteOpen} />
+          {region}
+          {features.map(({ id, observer: Observer }) =>
+            Observer === undefined ? null : <Observer key={id} />,
+          )}
+        </Fragment>
       </div>
     </RoomContextProvider>
   )

@@ -1,6 +1,7 @@
 /**
  * `GET /api/rooms/:slug` as a lookup port. This is the one place that knows the route's JSON: `state` (`free`,
- * `held` or `released`), `access`, `name`, `primary` and `createdAt` (milliseconds or an ISO 8601 string).
+ * `held` or `released`), `access`, `name`, `primary`, `createdAt` (milliseconds or an ISO 8601 string) and an
+ * open room's `seats`.
  */
 import type { RoomLookup } from './ports.ts'
 
@@ -19,6 +20,8 @@ function toMillis(input: unknown): number | undefined {
   return Number.isNaN(parsed) ? undefined : parsed
 }
 
+const count = (input: unknown): number => (typeof input === 'number' ? input : 0)
+
 export function httpLookup(options: { readonly origin: string; readonly fetch: FetchLike }) {
   return async (slug: string): Promise<RoomLookup> => {
     const response = await options.fetch(`${options.origin}/api/rooms/${encodeURIComponent(slug)}`)
@@ -29,7 +32,9 @@ export function httpLookup(options: { readonly origin: string; readonly fetch: F
     if (body['state'] === 'free') return { kind: 'free' }
     const createdAt = toMillis(body['createdAt'])
     if (createdAt === undefined) throw new Error('lookup answered no creation time')
+    const seats = body['seats']
     return {
+      ...(isRecord(seats) ? { people: count(seats['players']) + count(seats['spectators']) } : {}),
       kind: 'room',
       createdAt,
       name: typeof body['name'] === 'string' ? body['name'] : null,

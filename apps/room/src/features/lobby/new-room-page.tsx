@@ -1,9 +1,8 @@
 import { useLingui } from '@lingui/react/macro'
-import { track } from '@fpp/telemetry/browser'
-import { UMAMI_EVENT } from '@fpp/telemetry/umami'
 import { useNavigate } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useAppEnv } from '../../app-env.tsx'
+import { createRoom } from '../home/create-room.ts'
 
 /** `/room/new`: creates a room and replaces its own address with the room's, so Back does not create another. */
 export function NewRoomPage() {
@@ -23,19 +22,9 @@ export function NewRoomPage() {
     if (started.current === attempt) return
     started.current = attempt
     void (async () => {
-      try {
-        const response = await env.fetch(`${env.origin}/api/rooms`, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: '{}',
-        })
-        const body = (await response.json()) as { slug?: unknown }
-        if (response.status !== 201 || typeof body.slug !== 'string') throw new Error('no room')
-        track(UMAMI_EVENT.roomCreated, { activity: 'poker' })
-        void navigate({ to: '/room/$slug', params: { slug: body.slug }, replace: true })
-      } catch {
-        setFailed(true)
-      }
+      const result = await createRoom(env)
+      if (typeof result === 'string') setFailed(true)
+      else void navigate({ to: '/room/$slug', params: { slug: result.slug }, replace: true })
     })()
   }, [attempt, env, navigate])
 

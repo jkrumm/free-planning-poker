@@ -112,21 +112,57 @@ const memoryStorage = (): StorageLike => {
   }
 }
 
+/** One room of each kind a list holds, and what `GET /api/rooms/:slug` answers for it. */
+const CREATED = '2025-11-01T09:00:00.000Z'
+const RECENT: readonly {
+  readonly slug: string
+  readonly name: string | null
+  readonly days: number
+  readonly pinned?: boolean
+  readonly createdAt?: number
+  readonly answer: Readonly<Record<string, unknown>>
+}[] = [
+  {
+    slug: 'platform-and-infrastructure',
+    name: 'Platform and infrastructure',
+    days: 40,
+    pinned: true,
+    answer: { state: 'held', access: 'open', seats: { players: 0, spectators: 0 } },
+  },
+  {
+    slug: ADDRESS,
+    name: 'Team Alpha',
+    days: 1,
+    answer: { state: 'held', access: 'open', seats: { players: 4, spectators: 1 } },
+  },
+  { slug: 'checkout-squad', name: null, days: 12, answer: { state: 'held', access: 'locked' } },
+  {
+    slug: '771204',
+    name: 'Mobile guild',
+    days: 63,
+    createdAt: NOW - 200 * DAY_MS,
+    answer: { state: 'held', access: 'open', seats: { players: 2, spectators: 0 } },
+  },
+  { slug: '305517', name: null, days: 90, answer: { state: 'free' } },
+]
+
 const recentRooms = (store: LocalStore): void => {
-  const rooms = [
-    { slug: ADDRESS, name: 'Team Alpha', days: 1 },
-    { slug: 'checkout-squad', name: null, days: 12 },
-    { slug: 'platform-and-infrastructure', name: 'Platform and infrastructure', days: 40 },
-  ]
-  for (const room of rooms)
+  for (const room of RECENT)
     store.recent.upsert({
       slug: parseSlug(room.slug)!,
       name: room.name,
-      createdAt: null,
+      createdAt: room.createdAt ?? null,
       code: null,
-      pinned: false,
+      pinned: room.pinned ?? false,
       visitedAt: NOW - room.days * DAY_MS,
     })
+}
+
+const lookup = (url: string) => {
+  const found = RECENT.find((room) => url.endsWith(`/api/rooms/${room.slug}`))
+  if (found === undefined) return new Promise<never>(() => {})
+  const body = { createdAt: CREATED, ...found.answer }
+  return Promise.resolve({ status: 200, json: async () => body })
 }
 
 /** The password of the locked states: one a person typed, with a space and a letter of their language. */
@@ -231,9 +267,14 @@ function clientOf(state: State, view: View, now: number): RoomClient {
   if (state.feature === 'topics')
     return fixedClient(clientState('live', topicsView(state.name, view)))
   if (state.feature === 'address') return addressClient(state.name, view)
-  if (state.feature !== 'access')
+  if (state.feature !== 'access' && state.feature !== 'home')
     return fixedClient(
       clientState(STATUSES.find((status) => state.name === `status-${status}`) ?? 'live', view),
+    )
+  // The switcher marks the room the person is in, which the list knows by this address.
+  if (state.feature === 'home')
+    return fixedClient(
+      clientState('live', { ...view, room: { ...view.room, slug: parseSlug(ADDRESS)! } }),
     )
   if (state.name === 'locked-wrong') return fixedClient(clientState('locked', view))
   if (state.name === 'locked-paused')
@@ -250,12 +291,20 @@ export type Fixture = {
   readonly env: AppEnv
 }
 
+/** The address a state opens: a room's own, except for the pages beside it. */
+function pathOf(state: State): string {
+  if (state.feature === 'home') return state.name === 'switcher' ? `/room/${ADDRESS}` : '/room'
+  if (state.feature !== 'lobby') return `/room/${ADDRESS}`
+  return state.name === 'not-found' ? '/room/no/such/page' : '/room/new'
+}
+
 export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
   const status = STATUSES.find((candidate) => state.name === `status-${candidate}`)
   const scenario =
-    state.feature === 'lobby'
+    state.feature === 'lobby' || (state.feature === 'home' && state.name !== 'switcher')
       ? null
       : state.feature === 'access' ||
+          state.feature === 'home' ||
           state.feature === 'settings' ||
           state.feature === 'address' ||
           state.feature === 'topics' ||
@@ -291,7 +340,7 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
   }
   const store = createLocalStore({ storage, now: () => now, random: ports.random })
   if (state.name !== 'name') store.profile.set({ name: 'Mara', avatar: 'seed' })
-  if (state.name === 'recent') recentRooms(store)
+  if (state.feature === 'home' && state.name !== 'empty') recentRooms(store)
   const client = frame === null ? null : clientOf(state, frame.view, now)
   const env: AppEnv = {
     ports,
@@ -306,11 +355,13 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
     fetch: (url) =>
       state.feature === 'address'
         ? addressLookup(url)
-        : state.name === 'new-failed'
-          ? Promise.resolve({ status: 500, json: async () => ({}) })
-          : state.name === 'feedback-refused'
-            ? Promise.resolve({ status: 429, json: async () => ({}) })
-            : new Promise(() => {}),
+        : state.feature === 'home'
+          ? lookup(url)
+          : state.name === 'new-failed'
+            ? Promise.resolve({ status: 500, json: async () => ({}) })
+            : state.name === 'feedback-refused'
+              ? Promise.resolve({ status: 429, json: async () => ({}) })
+              : new Promise(() => {}),
     hash: () => '',
     copy: () => Promise.resolve(true),
     share: () => Promise.resolve(),
@@ -328,13 +379,5 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
       schedule: () => {},
     }),
   }
-  const path =
-    state.feature !== 'lobby'
-      ? `/room/${ADDRESS}`
-      : state.name === 'not-found'
-        ? '/room/no/such/page'
-        : state.name.startsWith('new-')
-          ? '/room/new'
-          : '/room'
-  return { path, env }
+  return { path: pathOf(state), env }
 }

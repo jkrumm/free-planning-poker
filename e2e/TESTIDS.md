@@ -27,14 +27,28 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `theme` | the colour scheme switch in the settings sheet (system, light, dark) |
 | `notice` | a command the room refused or that went nowhere offline |
 | `room-notice` | a passing line a feature shows above the table, such as a poke aimed at you |
-| **Lobby (/room)** | |
-| `start` | link: start a room |
-| `join-address` | field: room number or name |
+| **Home (/room)** | |
+| `start` | button: create a room and open it |
+| `create-name` | field: a name to book with the new room, optional |
+| `create-name-state` | what the typed name is; `data-state` is `invalid`, `free` or `taken` |
+| `create-failed` | alert: no room was created; `data-reason` is `invalid`, `taken` or `failed` |
+| `join-address` | field: a room link, number or name |
 | `join` | button: open that room |
-| `join-invalid` | alert: not a valid address |
-| `recent` | list of rooms this device visited |
-| `recent-room` | one of them; `data-slug` |
+| `join-invalid` | alert: no link, number or name |
+| `join-free` | alert: there is no room at that address |
+| `join-create` | button beside it: create one |
+| `recent` | list of rooms this device visited, on /room and in the switcher |
+| `recent-room` | one of them; `data-slug`, `data-pinned` |
+| `recent-open` | its link; `aria-current` is `page` for the room you are in |
+| `recent-count` | the people in an open room now; `data-count` |
+| `recent-state` | a room with no count; `data-state` is `locked`, `free` or `changed` |
+| `recent-pin` | button: pin to the top, or unpin |
 | `recent-remove` | button: drop it from the list |
+| `recent-removed` | the line after a removal |
+| `recent-undo` | its button: bring the room back |
+| `recent-empty` | the line where there is no room yet |
+| `switcher` | button in the room's bar: the same list |
+| `switcher-panel` | the panel it opens |
 | `back-to-rooms` | link on the page for an address the app has no page for |
 | **Creating (/room/new)** | |
 | `new-creating` | status while the room is created |
