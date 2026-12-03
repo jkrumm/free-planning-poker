@@ -61,6 +61,7 @@ export const SettingsSchema = z.object({
   autoReveal: z.boolean(),
   revealCountdown,
   timer: TimerSchema,
+  reactions: z.boolean().exactOptional(),
 })
 
 export const SeatSchema = z.object({
@@ -188,6 +189,7 @@ export const CommandSchema = z.discriminatedUnion('type', [
       autoReveal: z.boolean().exactOptional(),
       revealCountdown: revealCountdown.exactOptional(),
       timer: TimerSchema.exactOptional(),
+      reactions: z.boolean().exactOptional(),
     }),
   ),
   def('room.setTitle', z.object({ name: roomName })),

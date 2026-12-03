@@ -388,6 +388,30 @@ describe('limits', () => {
       payload: { emoji: '👍', to: null },
     })
   })
+
+  test('with reactions switched off the room drops them and strikes nobody', async () => {
+    const room = harness()
+    const ada = await room.connect()
+    const bo = await room.connect({ name: 'Bo' })
+    const react = JSON.stringify({
+      frame: 'fx',
+      type: 'seat.react',
+      payload: { emoji: '👍', to: null },
+    })
+    const fxOf = () => room.of(bo).filter((frame) => frame.frame === 'fx')
+    const reactions = (on: boolean) =>
+      room.send(ada, { type: 'room.setSettings', payload: { reactions: on } })
+    expect((await reactions(false))?.frame).toBe('ack')
+    // Twelve throws, two seconds apart: more than the strikes that close a socket.
+    for (let i = 0; i < 12; i += 1) {
+      await room.runtime.receive(ada, react)
+      await room.advance(RUNTIME_LIMITS.fxIntervalMs)
+    }
+    expect(fxOf()).toHaveLength(0)
+    expect((await reactions(true))?.frame).toBe('ack')
+    await room.runtime.receive(ada, react)
+    expect(fxOf()).toHaveLength(1)
+  })
 })
 
 describe('the poke', () => {

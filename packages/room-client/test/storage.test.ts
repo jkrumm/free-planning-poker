@@ -35,6 +35,7 @@ describe('adopting v1', () => {
     expect(store.prefs.get()).toEqual({
       sound: true,
       calm: false,
+      haptics: true,
       view: 'grid',
       theme: 'system',
       language: null,
@@ -51,8 +52,9 @@ describe('adopting v1', () => {
       },
     ])
     for (const [key, value] of Object.entries(V1)) expect(storage.getItem(key)).toBe(value)
-    for (const key of ['profile', 'prefs', 'device', 'recent'])
+    for (const key of ['profile', 'device', 'recent'])
       expect(json(storage, `fpp:v9:${key}`)['v']).toBe(1)
+    expect(json(storage, 'fpp:v9:prefs')['v']).toBe(2)
   })
 
   test('it happens once: a later change is not overwritten by what v1 still holds', () => {
@@ -61,6 +63,7 @@ describe('adopting v1', () => {
     open(storage).prefs.set({
       sound: false,
       calm: true,
+      haptics: false,
       view: 'table',
       theme: 'dark',
       language: 'de',
@@ -70,6 +73,32 @@ describe('adopting v1', () => {
     expect(again.profile.get()).toEqual({ name: 'Grace', avatar: 'g' })
     expect(again.prefs.get()).toMatchObject({ sound: false, calm: true, language: 'de' })
     expect(again.recent.list()).toEqual([])
+  })
+
+  test('prefs of schema 1 keep every choice and gain haptics, on; they are not adopted again', () => {
+    const storage = memoryStorage({
+      ...V1,
+      'fpp:v9:prefs': JSON.stringify({
+        v: 1,
+        sound: false,
+        calm: true,
+        view: 'table',
+        theme: 'dark',
+        language: 'fr',
+      }),
+    })
+    const store = open(storage)
+    expect(store.prefs.get()).toEqual({
+      sound: false,
+      calm: true,
+      haptics: true,
+      view: 'table',
+      theme: 'dark',
+      language: 'fr',
+    })
+    store.prefs.set({ ...store.prefs.get(), haptics: false })
+    expect(json(storage, 'fpp:v9:prefs')).toMatchObject({ v: 2, haptics: false, calm: true })
+    expect(open(storage).prefs.get().haptics).toBe(false)
   })
 
   test('a device without v1 keys gets defaults, a random device id, and no profile to invent', () => {

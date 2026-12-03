@@ -23,6 +23,8 @@ export type Settings = {
   readonly revealCountdown: number
   /** The round timer in seconds; 0 is off. */
   readonly timer: TimerSeconds
+  /** Whether seats may throw reactions; absent means they may, as in a room made before the switch. */
+  readonly reactions?: boolean
 }
 
 export type Seat = {
@@ -196,6 +198,7 @@ export type RoomCommand =
         readonly autoReveal?: boolean
         readonly revealCountdown?: number
         readonly timer?: TimerSeconds
+        readonly reactions?: boolean
       }
     >
   | Def<'room.setTitle', { readonly name: string }>

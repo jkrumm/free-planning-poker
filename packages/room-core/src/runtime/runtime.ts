@@ -721,6 +721,8 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
     const last = room.lastFx.get(index)
     if (last !== undefined && now - last < RUNTIME_LIMITS.fxIntervalMs) return strike(conn)
     room.lastFx.set(index, now)
+    // The room switched reactions off. No strike: a seat may throw one before it learns of the switch.
+    if (parsed.data.type === 'seat.react' && room.state.room.settings.reactions === false) return
     transport.publish(room.key, { ...parsed.data, seat: index })
   }
 

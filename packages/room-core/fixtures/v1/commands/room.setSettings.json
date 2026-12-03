@@ -4,6 +4,7 @@
   "type": "room.setSettings",
   "payload": {
     "autoReveal": true,
-    "revealCountdown": 3
+    "revealCountdown": 3,
+    "reactions": false
   }
 }
