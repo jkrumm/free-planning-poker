@@ -203,13 +203,18 @@ export type Seat = {
   readonly stored: () => string
   /** The address bar: path, query and fragment. */
   readonly location: () => string
-  /** The fetch calls the app made, in order, apart from the summary panel's own reads (`summaryReads`). */
+  /**
+   * The fetch calls the app made, in order, apart from the panels' own reads of the room's summary (`summaryReads`) and of its
+   * history (`historyReads`): every seated seat makes them, and they are no part of what the other tests are about.
+   */
   readonly requests: {
     readonly url: string
     readonly method: string
     readonly headers: Record<string, string>
     readonly body: unknown
   }[]
+  /** The Insights panel's reads of the room's history (`GET /api/rooms/:slug/topics`), in order. */
+  readonly historyReads: Seat['requests']
   /** The element with this `data-testid`; throws when there is none. */
   readonly byId: (id: string) => HTMLElement
   readonly allById: (id: string) => HTMLElement[]
@@ -286,6 +291,7 @@ export async function openSeat(
     store.profile.set({ name: options.profile, avatar: options.avatar ?? 'seed' })
   options.remember?.(store)
   const requests: Seat['requests'] = []
+  const historyReads: Seat['requests'] = []
   const sent: Seat['sent'] = []
   const telemetry = createBrowserTelemetry({
     endpoint: 'http://test.example/api/otel',
@@ -305,10 +311,17 @@ export async function openSeat(
       options.fetch === undefined
         ? async () => ({ status: 500, json: async () => ({}), text: async () => '' })
         : async (url, init) => {
-            const log = new URL(url).pathname.endsWith('/summary') ? summaryReads : requests
+            const pathname = new URL(url).pathname
+            const method = init?.method ?? 'GET'
+            // The summary and Insights panels' reads each have a list of their own, so no other test counts them.
+            const log = pathname.endsWith('/summary')
+              ? summaryReads
+              : method === 'GET' && pathname.endsWith('/topics')
+                ? historyReads
+                : requests
             log.push({
               url,
-              method: init?.method ?? 'GET',
+              method,
               headers: init?.headers ?? {},
               body: init?.body === undefined ? undefined : JSON.parse(init.body),
             })
@@ -376,6 +389,7 @@ export async function openSeat(
     summaryReads,
     stored: () => JSON.stringify([...storage.values]),
     requests,
+    historyReads,
     location: () => history.location.href,
     byId,
     allById: (id) => [...container.querySelectorAll<HTMLElement>(`[data-testid="${id}"]`)],

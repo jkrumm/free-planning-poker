@@ -85,6 +85,28 @@ async function openSummary(page: Page, item: Case) {
     .evaluate((element) => element.scrollIntoView({ block: 'start' }))
 }
 
+/** The Insights states: the panel (a sheet below 1100 px) once its read has settled, from its top. */
+async function openInsights(page: Page, item: Case) {
+  if (item.state.feature !== 'insights') return
+  if (item.width < 1100) {
+    await page.getByTestId('room-menu').click()
+    await page.locator('[data-testid="open-panel"][data-panel="insights"]').click()
+  }
+  const panel = page.getByTestId('insights')
+  await panel.waitFor()
+  const phase = {
+    empty: 'empty',
+    seeded: 'ready',
+    'seeded-bars': 'ready',
+    loading: 'loading',
+    error: 'error',
+  }[item.state.name]
+  await expect(panel).toHaveAttribute('data-phase', phase ?? 'ready')
+  // The bars of the winning cards, or the panel from its top.
+  const from = item.state.name === 'seeded-bars' ? page.getByTestId('insights-wins') : panel
+  await from.evaluate((element) => element.scrollIntoView({ block: 'start' }))
+}
+
 /** The access states: the panel opened, or the lock section in the settings sheet. */
 async function openAccess(page: Page, item: Case) {
   if (item.state.feature !== 'access') return
@@ -140,6 +162,7 @@ for (const item of selected) {
     await openAddress(page, item)
     await openTopics(page, item)
     await openSummary(page, item)
+    await openInsights(page, item)
     if (item.shot) {
       const png = await page.screenshot({
         path: join(SHOTS_DIR, `${name}.png`),
@@ -150,6 +173,7 @@ for (const item of selected) {
           !item.state.name.startsWith('feedback-') &&
           item.state.feature !== 'topics' &&
           item.state.feature !== 'summary' &&
+          item.state.feature !== 'insights' &&
           item.state.feature !== 'settings' &&
           !(item.state.feature === 'address' && item.state.name !== 'changed-hands') &&
           !/^(invite-panel|lock-section)/.test(item.state.name),

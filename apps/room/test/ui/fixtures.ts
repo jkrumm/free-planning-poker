@@ -23,6 +23,7 @@ import {
 } from '@fpp/room-core/types'
 import { scenarioById } from '@fpp/table/scenarios'
 import type { AppEnv } from '../../src/app-env.tsx'
+import history from '../insights-history.json' with { type: 'json' }
 import { ROUND_STATES, STATUSES, type State } from './cases.ts'
 
 /** The room a status state shows where the status keeps a view. */
@@ -245,6 +246,15 @@ const addressLookup: AppEnv['fetch'] = async (url) => ({
       : { state: 'free' },
 })
 
+/** `GET /api/rooms/:slug/topics` for the Insights states: the seeded history, none, a refusal, or no answer yet. */
+function insightsRoute(name: string): ReturnType<AppEnv['fetch']> {
+  if (name === 'loading') return new Promise(() => {})
+  if (name === 'error')
+    return Promise.resolve({ status: 500, json: async () => ({}), text: async () => '' })
+  const body = name.startsWith('seeded') ? history : { room: history.room, topics: [] }
+  return Promise.resolve({ status: 200, json: async () => body, text: async () => '' })
+}
+
 /** A topic of the queue states; its id is its title, which the round of the done one names. */
 const topic = (
   title: string | null,
@@ -356,6 +366,7 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
           state.feature === 'address' ||
           state.feature === 'topics' ||
           state.feature === 'summary' ||
+          state.feature === 'insights' ||
           status ||
           state.name === 'name' ||
           state.name.startsWith('feedback-')
@@ -416,15 +427,17 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
               text: async () => '',
             })
           : new Promise(() => {})
-        : state.feature === 'address'
-          ? addressLookup(url)
-          : state.feature === 'home'
-            ? lookup(url)
-            : state.name === 'new-failed'
-              ? Promise.resolve({ status: 500, json: async () => ({}), text: async () => '' })
-              : state.name === 'feedback-refused'
-                ? Promise.resolve({ status: 429, json: async () => ({}), text: async () => '' })
-                : new Promise(() => {}),
+        : new URL(url).pathname.endsWith('/topics')
+          ? insightsRoute(state.feature === 'insights' ? state.name : 'loading')
+          : state.feature === 'address'
+            ? addressLookup(url)
+            : state.feature === 'home'
+              ? lookup(url)
+              : state.name === 'new-failed'
+                ? Promise.resolve({ status: 500, json: async () => ({}), text: async () => '' })
+                : state.name === 'feedback-refused'
+                  ? Promise.resolve({ status: 429, json: async () => ({}), text: async () => '' })
+                  : new Promise(() => {}),
     hash: () => '',
     copy: () => Promise.resolve(true),
     download: () => {},
