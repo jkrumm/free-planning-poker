@@ -35,7 +35,10 @@ export function useCsvFile() {
         ? { ok: true, topics: sent.slice(count) }
         : current,
     )
-  return { read, choose, refuse, taken, clear: () => setRead(null) }
+  /** Drops the preview of `sent` once the room has all of it; a file chosen meanwhile stays. */
+  const done = (sent: readonly TopicInput[]) =>
+    setRead((current) => (current?.ok === true && current.topics === sent ? null : current))
+  return { read, choose, refuse, taken, done, clear: () => setRead(null) }
 }
 
 export type CsvFile = ReturnType<typeof useCsvFile>

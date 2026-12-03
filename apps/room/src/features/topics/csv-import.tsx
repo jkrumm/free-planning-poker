@@ -13,7 +13,7 @@ const PREVIEW_LINES = 5
 /** A tracker's export: a drop zone that is a button too, then what the file holds before anything is added. */
 export function CsvImport(props: { readonly file: CsvFile; readonly add: AddTopics }) {
   const { t } = useLingui()
-  const { read, choose, refuse, taken, clear } = props.file
+  const { read, choose, refuse, taken, done, clear } = props.file
   const refusal: Readonly<Record<CsvProblem | 'no_title' | 'no_topics', string>> = {
     type: t`That is no CSV file. Choose a file ending in .csv or .tsv.`,
     size: t`That file is larger than 5 MB.`,
@@ -35,7 +35,13 @@ export function CsvImport(props: { readonly file: CsvFile; readonly add: AddTopi
         />
       </div>
       {read === null ? null : read.ok ? (
-        <Preview topics={read.topics} add={props.add} onTaken={taken} onDone={clear} />
+        <Preview
+          topics={read.topics}
+          add={props.add}
+          onTaken={taken}
+          onAdded={done}
+          onCancel={clear}
+        />
       ) : (
         <Alert tone="bad" data-testid="csv-error" data-reason={read.reason}>
           {refusal[read.reason]}
@@ -49,7 +55,8 @@ function Preview(props: {
   readonly topics: readonly TopicInput[]
   readonly add: AddTopics
   readonly onTaken: (sent: readonly TopicInput[], count: number) => void
-  readonly onDone: () => void
+  readonly onAdded: (sent: readonly TopicInput[]) => void
+  readonly onCancel: () => void
 }) {
   const { t } = useLingui()
   const { topics } = props
@@ -103,13 +110,13 @@ function Preview(props: {
           loading={sending}
           onClick={() =>
             void add(topics).then(({ added, failed }) =>
-              failed ? props.onTaken(topics, added) : props.onDone(),
+              failed ? props.onTaken(topics, added) : props.onAdded(topics),
             )
           }
         >
           {plural(fitting, { one: 'Add # topic', other: 'Add # topics' })}
         </Button>
-        <Button variant="ghost" data-testid="csv-cancel" onClick={props.onDone}>
+        <Button variant="ghost" data-testid="csv-cancel" onClick={props.onCancel}>
           {t`Cancel`}
         </Button>
       </div>
