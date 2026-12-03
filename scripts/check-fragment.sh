@@ -37,7 +37,7 @@ if [[ ${#offenders[@]} -eq 0 ]]; then
 fi
 
 # lead.md is the release lead, not a change.
-added="$(git diff --name-only --diff-filter=A "$base" HEAD -- '.changes/unreleased/*.yaml')"
+added="$(git diff --no-renames --name-only --diff-filter=A "$base" HEAD -- '.changes/unreleased/*.yaml')"
 if [[ -n "$added" ]]; then
   exit 0
 fi
