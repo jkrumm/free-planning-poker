@@ -11,6 +11,7 @@ import { createRoot } from 'react-dom/client'
 import { AppEnvProvider } from '../../src/app-env.tsx'
 import { BasaltRoot } from '../../src/basalt-root.tsx'
 import { activatorOf, i18n } from '../../src/i18n.ts'
+import { routeErrorRecorder } from '../../src/features/errors/capture.ts'
 import '../../src/index.css'
 import { createAppRouter } from '../../src/router.ts'
 import { STATES, type Locale } from './cases.ts'
@@ -39,7 +40,10 @@ if (locale === 'pseudo') {
   i18n.activate('en')
 } else await activate(locale)
 
-const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }))
+const router = createAppRouter({
+  history: createMemoryHistory({ initialEntries: [path] }),
+  caught: routeErrorRecorder(env.telemetry),
+})
 const root = document.getElementById('root')
 if (root === null) throw new Error('index.html has no #root')
 createRoot(root).render(

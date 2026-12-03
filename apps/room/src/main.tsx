@@ -4,6 +4,7 @@
  */
 import { createLocalStore, createRoomClient, httpLookup, type ClientPorts } from '@fpp/room-client'
 import { pickLanguage } from '@fpp/i18n'
+import { createBrowserTelemetry } from '@fpp/telemetry/browser'
 import { I18nProvider } from '@lingui/react'
 import { RouterProvider } from '@tanstack/react-router'
 import { setScheme } from 'basalt-ui'
@@ -11,14 +12,24 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AppEnvProvider, type AppEnv } from './app-env.tsx'
 import { BasaltRoot } from './basalt-root.tsx'
+import { captureGlobalErrors, routeErrorRecorder } from './features/errors/capture.ts'
 import './index.css'
 import { activatorOf, i18n } from './i18n.ts'
 import { schemeOf } from './prefs.ts'
 import { createAppRouter } from './router.ts'
 
-const router = createAppRouter()
-
 const origin = window.location.origin
+
+// First, so that what fails while the page starts is reported too.
+const telemetry = createBrowserTelemetry({
+  endpoint: `${origin}/api/otel`,
+  fetch: (url, init) => window.fetch(url, init),
+  now: Date.now,
+  schedule: (run, ms) => void window.setTimeout(run, ms),
+})
+captureGlobalErrors(window, telemetry)
+
+const router = createAppRouter({ caught: routeErrorRecorder(telemetry) })
 const randomFloat = (): number => crypto.getRandomValues(new Uint32Array(1))[0]! / 2 ** 32
 
 const ports: ClientPorts = {
@@ -73,6 +84,7 @@ const env: AppEnv = {
   },
   newAvatar: () => crypto.randomUUID().slice(0, 8),
   reload: () => window.location.reload(),
+  telemetry,
 }
 
 // The stored scheme before the first paint, so a dark choice never flashes light; BasaltRoot keeps it after.

@@ -20,7 +20,8 @@ import {
   telemetryRecorder,
   type Client,
 } from '@fpp/room-core/sim'
-import { parseAccessCode, parseSlug } from '@fpp/room-core/types'
+import { parseAccessCode, parseSlug, type Deck } from '@fpp/room-core/types'
+import { createBrowserTelemetry } from '@fpp/telemetry/browser'
 import { I18nProvider } from '@lingui/react'
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { readdirSync } from 'node:fs'
@@ -29,6 +30,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { AppEnvProvider, type AppEnv } from '../src/app-env.tsx'
 import { activatorOf, i18n, type Catalogues } from '../src/i18n.ts'
+import { routeErrorRecorder } from '../src/features/errors/capture.ts'
 import { createAppRouter } from '../src/router.ts'
 import type { RoomFeature } from '../src/shell/feature.ts'
 import { FEATURES, FeaturesProvider } from '../src/shell/registry.ts'
@@ -45,9 +47,10 @@ const catalogues: Catalogues = Object.fromEntries(
     .map((name) => [name, () => import(join(LOCALES, name))]),
 )
 
-const memoryStorage = (): StorageLike => {
+const memoryStorage = (): StorageLike & { readonly values: ReadonlyMap<string, string> } => {
   const values = new Map<string, string>()
   return {
+    values,
     getItem: (key) => values.get(key) ?? null,
     setItem: (key, value) => void values.set(key, value),
     removeItem: (key) => void values.delete(key),
@@ -55,17 +58,27 @@ const memoryStorage = (): StorageLike => {
 }
 
 /** One room in the real runtime on a calm simulated network, and the clock that moves both. */
-export function createWorld(options: { readonly code?: string; readonly slug?: string } = {}) {
+export function createWorld(
+  options: {
+    readonly code?: string
+    readonly slug?: string
+    readonly name?: string
+    readonly deck?: Deck
+  } = {},
+) {
   const rng = random(1)
   const clock = scheduler(EPOCH)
   const store = memoryStore()
   const telemetry = telemetryRecorder()
   store.rows.set(ROOM, {
     slug: parseSlug(options.slug ?? ADDRESS)!,
-    name: 'Test room',
+    name: options.name ?? 'Test room',
     access: options.code === undefined ? 'open' : 'locked',
     code: options.code === undefined ? null : parseAccessCode(options.code)!,
-    settings: { ...DEFAULT_SETTINGS },
+    settings: {
+      ...DEFAULT_SETTINGS,
+      ...(options.deck === undefined ? {} : { deck: options.deck }),
+    },
     accessEpoch: 0,
   })
   let runtime: RoomRuntime | undefined
@@ -98,9 +111,22 @@ export function createWorld(options: { readonly code?: string; readonly slug?: s
     { build: 'test' },
   )
   net.bind(runtime)
+  /** The open sockets' ends, and whether the way to the server is down. */
+  const line = { down: false, open: new Set<() => void>() }
   return {
     clock,
     net,
+    line,
+    /** Loses every connection (close code 1006) and refuses new ones until `restore`. */
+    cut: () =>
+      act(async () => {
+        line.down = true
+        for (const drop of line.open) drop()
+        line.open.clear()
+      }),
+    restore: () => {
+      line.down = false
+    },
     /** Lets `ms` of simulated time pass, frames included, with React's updates flushed. */
     advance: (ms: number) =>
       act(async () => {
@@ -135,7 +161,15 @@ function socketsOf(world: World, ip: string): ClientPorts['WebSocket'] {
       frame: (frame) => socket.onmessage?.({ data: JSON.stringify(frame) }),
       close: (code) => socket.onclose?.({ code }),
     }
+    if (world.line.down) {
+      queueMicrotask(() => socket.onclose?.({ code: 1006 }))
+      return socket
+    }
     link = world.net.connect(client, { room: ROOM, ip })
+    world.line.open.add(() => {
+      world.net.hangUp(link!, false)
+      socket.onclose?.({ code: 1006 })
+    })
     queueMicrotask(() => socket.onopen?.({}))
     return socket
   } as unknown as ClientPorts['WebSocket']
@@ -144,6 +178,10 @@ function socketsOf(world: World, ip: string): ClientPorts['WebSocket'] {
 export type Seat = {
   readonly container: HTMLElement
   readonly env: AppEnv
+  /** The bodies the app's telemetry sent, in order; `env.telemetry.flush()` sends what waits. */
+  readonly sent: string[]
+  /** Everything the app's storage holds, keys and values. */
+  readonly stored: () => string
   /** The fetch calls the app made, in order. */
   readonly requests: {
     readonly url: string
@@ -195,6 +233,13 @@ export async function openSeat(
   const store = createLocalStore({ storage, now: world.clock.now, random: randomFloat })
   if (options.profile !== undefined) store.profile.set({ name: options.profile, avatar: 'seed' })
   const requests: Seat['requests'] = []
+  const sent: Seat['sent'] = []
+  const telemetry = createBrowserTelemetry({
+    endpoint: 'http://test.example/api/otel',
+    fetch: async (_url, init) => void sent.push(init.body),
+    now: world.clock.now,
+    schedule: (run, ms) => void world.clock.schedule(world.clock.now() + ms, run),
+  })
   const activator = activatorOf(catalogues)
   /** Language switches the app started and the test has not yet awaited. */
   const activations: Promise<void>[] = []
@@ -226,10 +271,15 @@ export async function openSeat(
     watchSystem: () => () => {},
     newAvatar: () => 'seed',
     reload: () => {},
+    telemetry,
   }
   await act(async () => env.activate('en'))
   const history = createMemoryHistory({ initialEntries: [options.path] })
-  const router = createAppRouter(history, options.features)
+  const router = createAppRouter({
+    history,
+    features: options.features,
+    caught: routeErrorRecorder(telemetry),
+  })
   const container = document.createElement('div')
   document.body.append(container)
   const root: Root = createRoot(container)
@@ -254,6 +304,8 @@ export async function openSeat(
   return {
     container,
     env,
+    sent,
+    stored: () => JSON.stringify([...storage.values]),
     requests,
     byId,
     allById: (id) => [...container.querySelectorAll<HTMLElement>(`[data-testid="${id}"]`)],

@@ -1,0 +1,181 @@
+import { describe, expect, test } from 'bun:test'
+import { createBrowserTelemetry, type BrowserRequest } from '../src/facade.browser.ts'
+import { ATTR, SERVICE } from '../src/names.ts'
+import { BROWSER_ATTRS, LOG_LIMITS, logsPayload, readLogs } from '../src/otlp.ts'
+import { framesOf, typeOf } from '../src/scrub.ts'
+
+function start() {
+  const sent: BrowserRequest[] = []
+  const due: (() => void)[] = []
+  const telemetry = createBrowserTelemetry({
+    endpoint: 'https://room.test/api/otel',
+    fetch: async (_url, init) => void sent.push(init),
+    now: () => 1_700_000_000_000,
+    schedule: (run) => void due.push(run),
+  })
+  const tick = () => {
+    for (const run of due.splice(0)) run()
+  }
+  const records = () => sent.flatMap((request) => readLogs(request.body, 0) ?? [])
+  return { telemetry, sent, due, tick, records }
+}
+
+const at = { component: 'window', action: 'error' }
+
+const thrown = (stack: string, message = 'boom Zq7Name'): Error =>
+  Object.assign(new TypeError(message), { stack })
+
+describe('the frames of a browser error', () => {
+  test('a Chrome stack loses its message, origin, query and fragment, and the slug', () => {
+    const message = 'vote of Zq7Name\n    at Zq7Name:1:1'
+    const stack = [
+      `TypeError: ${message}`,
+      '    at render (https://h.test/room/zq7-slug?name=Zq7Name#zq7code:3:7)',
+      '    at https://h.test/_room/assets/index-a1.js?v=2:10:20',
+      '    at async load (https://h.test/api/rooms/zq7-slug/topics:1:2)',
+      '    at JSON.parse (<anonymous>)',
+    ].join('\n')
+    expect(framesOf(thrown(stack, message))).toBe(
+      [
+        'at render (/room/:slug:3:7)',
+        'at /_room/assets/index-a1.js:10:20',
+        'at async load (/api/rooms/:slug/topics:1:2)',
+      ].join('\n'),
+    )
+  })
+
+  test('a Firefox or Safari stack is rewritten the same way', () => {
+    const stack = [
+      'vote@https://h.test/room/zq7-slug/history#zq7code:3:7',
+      '@https://h.test/_room/assets/index-a1.js:10:20',
+      'global code@https://h.test/room/zq7-slug:1:1',
+    ].join('\n')
+    expect(framesOf(thrown(stack))).toBe(
+      [
+        'at vote (/room/:slug/history:3:7)',
+        'at /_room/assets/index-a1.js:10:20',
+        'at global code (/room/:slug:1:1)',
+      ].join('\n'),
+    )
+  })
+
+  test('a thrown value is named by its type, an odd name by Error', () => {
+    expect(typeOf('Zq7Name')).toBe('string')
+    expect(typeOf(Object.assign(new Error('x'), { name: 'a room name' }))).toBe('Error')
+    expect(typeOf(new RangeError('x'))).toBe('RangeError')
+  })
+})
+
+describe('the browser facade', () => {
+  test('records wait, go in one request with keepalive, and share a session id', () => {
+    const { telemetry, sent, due, tick, records } = start()
+    telemetry.recordError(new Error('x'), at, 'high')
+    telemetry.connection({
+      from: 'live',
+      to: 'reconnecting',
+      closeCode: 1006,
+      build: 'b1',
+      seat: 2,
+    })
+    expect(sent).toHaveLength(0)
+    expect(due).toHaveLength(1)
+    tick()
+    expect(sent).toHaveLength(1)
+    expect(sent[0]?.keepalive).toBe(true)
+    const [error, change] = records()
+    expect(error?.severity).toBe('high')
+    expect(error?.attributes).toMatchObject({ [ATTR.COMPONENT]: 'window', [ATTR.ACTION]: 'error' })
+    expect(change?.severity).toBe('low')
+    expect(change?.attributes).toMatchObject({
+      [ATTR.CONNECTION_FROM]: 'live',
+      [ATTR.CONNECTION_TO]: 'reconnecting',
+      [ATTR.CLOSE_CODE]: 1006,
+      [ATTR.BUILD]: 'b1',
+      [ATTR.SEAT_INDEX]: 2,
+    })
+    expect(change?.attributes[ATTR.SESSION_ID]).toBe(error!.attributes[ATTR.SESSION_ID]!)
+    expect(sent[0]?.body).toContain(SERVICE.room)
+  })
+
+  test('one error object is recorded once, a loop is capped, and a request stays under the limit', () => {
+    const { telemetry, sent, tick, records } = start()
+    const same = new Error('x')
+    telemetry.recordError(same, at, 'high')
+    telemetry.recordError(same, at, 'high')
+    const long = `Error\n${'    at f (https://h.test/_room/assets/a.js:1:1)\n'.repeat(200)}`
+    for (let index = 0; index < 100; index++) telemetry.recordError(thrown(long, ''), at, 'high')
+    tick()
+    expect(records()).toHaveLength(50)
+    for (const request of sent)
+      expect(new TextEncoder().encode(request.body).length).toBeLessThan(LOG_LIMITS.bytes)
+  })
+
+  test('with no endpoint nothing is scheduled and nothing is sent', () => {
+    const sent: BrowserRequest[] = []
+    const due: (() => void)[] = []
+    const off = createBrowserTelemetry({
+      endpoint: undefined,
+      fetch: async (_url, init) => void sent.push(init),
+      now: () => 0,
+      schedule: (run) => void due.push(run),
+    })
+    off.recordError(new Error('x'), at, 'high')
+    off.connection({ from: 'live', to: 'reconnecting', closeCode: null, build: null })
+    off.flush()
+    expect(due).toHaveLength(0)
+    expect(sent).toHaveLength(0)
+  })
+
+  test('a send that fails or throws is swallowed', () => {
+    for (const fetch of [
+      async () => Promise.reject(new Error('offline')),
+      () => {
+        throw new Error('refused')
+      },
+    ]) {
+      const telemetry = createBrowserTelemetry({
+        endpoint: '/api/otel',
+        fetch,
+        now: () => 0,
+        schedule: () => {},
+      })
+      telemetry.recordError(new Error('x'), at, 'high')
+      expect(() => telemetry.flush()).not.toThrow()
+    }
+  })
+})
+
+describe('what the route reads of a request', () => {
+  test('only the browser attributes, each cut to its limit, whatever resource was sent', () => {
+    const body = logsPayload(
+      [
+        {
+          time: 12_000,
+          severity: 'critical',
+          body: 'x'.repeat(500),
+          attributes: {
+            [ATTR.ROOM_ID]: 'zq7-slug',
+            [ATTR.COMPONENT]: 'y'.repeat(500),
+            [ATTR.CLOSE_CODE]: 4001,
+          },
+        },
+      ],
+      { 'service.name': 'someone-else' },
+      'other',
+    )
+    expect(BROWSER_ATTRS).not.toContain(ATTR.ROOM_ID)
+    expect(readLogs(body, 0)).toEqual([
+      {
+        time: 12_000,
+        severity: 'critical',
+        body: 'x'.repeat(LOG_LIMITS.text),
+        attributes: { [ATTR.COMPONENT]: 'y'.repeat(LOG_LIMITS.text), [ATTR.CLOSE_CODE]: 4001 },
+      },
+    ])
+  })
+
+  test('a body that is no OTLP logs JSON with a record is refused', () => {
+    for (const body of ['', 'nope', '[]', '{}', '{"resourceLogs":[{"scopeLogs":[{}]}]}'])
+      expect(readLogs(body, 0)).toBeUndefined()
+  })
+})

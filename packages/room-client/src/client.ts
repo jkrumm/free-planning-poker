@@ -63,6 +63,8 @@ export type RoomClientState = {
   } | null
   /** The code of the last close, `null` before any. */
   readonly closeCode: number | null
+  /** The build the server named in its last `welcome`, `null` before any. */
+  readonly build: string | null
   /** In status `locked`: a code was sent and refused (as against none held). */
   readonly codeRefused: boolean
   /** In status `changed-hands`: when this device remembers the room as created, and when the address's room was. */
@@ -119,6 +121,7 @@ const INITIAL: RoomClientState = {
   pendingVote: null,
   ownVote: null,
   closeCode: null,
+  build: null,
   codeRefused: false,
   changedHands: null,
 }
@@ -473,7 +476,13 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
       confirmed = null
       failPending('lost')
     }
-    set({ status: 'live', view: frame.view, seq: frame.seq, codeRefused: false })
+    set({
+      status: 'live',
+      view: frame.view,
+      seq: frame.seq,
+      codeRefused: false,
+      build: typeof frame.build === 'string' ? frame.build : null,
+    })
     remember(frame.view)
     resume(frame.view)
   }

@@ -8,6 +8,8 @@ import { formatter } from '@lingui/format-po'
 import { LANGUAGE_CODES, SOURCE_LANGUAGE } from './src/languages.ts'
 
 const ROOM = '<rootDir>/../../apps/room/src'
+/** Features with no screen: they hold no message, and an empty catalogue fails basalt-ui's doctor. */
+const WITHOUT_STRINGS = ['errors']
 
 export default defineConfig({
   sourceLocale: SOURCE_LANGUAGE,
@@ -19,7 +21,11 @@ export default defineConfig({
   format: formatter({ lineNumbers: false }),
   catalogs: [
     // The trailing slash keeps the registry, `features/index.ts`, from becoming a catalogue of its own.
-    { path: '<rootDir>/locales/{name}/{locale}', include: [`${ROOM}/features/{name}/`] },
+    {
+      path: '<rootDir>/locales/{name}/{locale}',
+      include: [`${ROOM}/features/{name}/`],
+      exclude: WITHOUT_STRINGS.map((name) => `${ROOM}/features/${name}/**`),
+    },
     { path: '<rootDir>/locales/app/{locale}', include: [ROOM], exclude: [`${ROOM}/features/`] },
   ],
 })

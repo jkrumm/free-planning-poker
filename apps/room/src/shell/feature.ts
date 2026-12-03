@@ -69,6 +69,8 @@ export type RoomFeature = {
   readonly commands?: readonly FeatureCommand[]
   /** A strip under the table at every width: the round bar's place. */
   readonly dock?: { readonly order: number; readonly Dock: ComponentType }
+  /** A part that draws nothing and lives as long as the room's frame, in every connection status. */
+  readonly observer?: ComponentType
   /** What the table draws at its centre, such as the invitation while a person sits alone; the first feature's wins. */
   readonly center?: ComponentType
 }

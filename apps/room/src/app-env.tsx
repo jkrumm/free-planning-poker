@@ -1,5 +1,6 @@
 import type { ClientPorts, LocalStore, RoomClient, RoomClientOptions } from '@fpp/room-client'
 import type { Language } from '@fpp/i18n'
+import type { BrowserTelemetry } from '@fpp/telemetry/browser'
 import { createContext, useContext } from 'react'
 
 /** What `fetch` returns of a response, as far as this app reads one. */
@@ -38,6 +39,8 @@ export type AppEnv = {
   /** A seed for a new seat's avatar. */
   readonly newAvatar: () => string
   readonly reload: () => void
+  /** Errors and connection state, sent to `/api/otel` (docs/v9/ARCHITECTURE.md, Measurement). */
+  readonly telemetry: BrowserTelemetry
 }
 
 const AppEnvContext = createContext<AppEnv | null>(null)

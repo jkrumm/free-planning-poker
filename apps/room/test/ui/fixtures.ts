@@ -12,6 +12,7 @@ import {
   type RoomClientState,
   type StorageLike,
 } from '@fpp/room-client'
+import { createBrowserTelemetry } from '@fpp/telemetry/browser'
 import { playScript } from '@fpp/room-core/sim'
 import { parseSlug, type View } from '@fpp/room-core/types'
 import { scenarioById } from '@fpp/table/scenarios'
@@ -42,6 +43,7 @@ export function clientState(status: ClientStatus, view: View): RoomClientState {
     pendingVote: null,
     ownVote: null,
     closeCode: null,
+    build: null,
     codeRefused: false,
     changedHands: null,
   }
@@ -155,6 +157,13 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
     watchSystem: () => () => {},
     newAvatar: () => 'seed',
     reload: () => {},
+    // No endpoint: the harness records and sends nothing.
+    telemetry: createBrowserTelemetry({
+      endpoint: undefined,
+      fetch: () => Promise.resolve(),
+      now: () => now,
+      schedule: () => {},
+    }),
   }
   const path =
     state.feature === 'room'

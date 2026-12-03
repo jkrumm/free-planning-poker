@@ -91,6 +91,8 @@ shell = ["apps/api/src/main.ts", "apps/room/src/main.tsx"]
 pure = [
   "packages/room-core/src/**",
   "packages/telemetry/src/names.ts",
+  "packages/telemetry/src/otlp.ts",
+  "packages/telemetry/src/scrub.ts",
   "packages/telemetry/src/umami.ts",
   "packages/telemetry/src/umami-script.ts",
   "packages/table/src/layout.ts",
