@@ -55,6 +55,10 @@ describe('parseStats', () => {
     expect(parseStats({ ...fixture, added: 1 })).toEqual(parseStats(fixture) as never)
   })
 
+  test('reads an answer from before the peaks of open tables as one without them', () => {
+    expect(parseStats({ ...fixture, tablesOpenByDay: undefined })?.tablesOpenByDay).toEqual([])
+  })
+
   test.each([
     ['a missing total', { ...fixture, totals: { rounds: 1 } }],
     ['a figure that is text', { ...fixture, tablesOpen: '3' }],

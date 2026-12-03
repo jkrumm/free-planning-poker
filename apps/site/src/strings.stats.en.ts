@@ -31,7 +31,12 @@ export const statsStrings = {
     footer: 'Rounds with consensus',
     spark: 'Consensus rate per week over the last 52 weeks',
   },
-  tablesOpen: { text: 'Tables open', sub: 'Rooms running when the figures were read' },
+  tablesOpen: {
+    text: 'Tables open',
+    sub: 'Rooms running when the figures were read',
+    footer: 'Most at once, last 30 days',
+    spark: 'Most tables open at once on each day of the last 30 days',
+  },
   comparison: {
     change: 'against last week',
     before:

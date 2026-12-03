@@ -25,6 +25,7 @@ describe.each(fixtureOutputs)('statistics page from the fixture snapshot, build 
       format.number(totals.consensusRounds),
       percent(consensusRate ?? 0),
       format.number(tablesOpen),
+      format.number(Math.max(...snapshot.tablesOpenByDay.map((one) => one.peak))),
       ...(['rounds', 'votes', 'roomsCreated'] as const).flatMap((metric) => [
         format.number(weekOverWeek.current[metric]),
         format.number(weekOverWeek.previous[metric]),

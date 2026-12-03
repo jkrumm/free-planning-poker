@@ -1,7 +1,8 @@
 /**
  * The answer of `GET /api/stats`, version 1 (docs/v9/ARCHITECTURE.md, HTTP API), as the statistics page reads it: at
  * build time for its snapshot and in the browser for the live figures. A field the API adds is dropped; an answer that
- * misses one, or is of another version, is no answer.
+ * misses one, or is of another version, is no answer. A field added since version 1 began may be missing, as a snapshot
+ * or an API from before it has none.
  */
 export type StatsSpan = { rounds: number; votes: number; roomsCreated: number }
 
@@ -14,6 +15,8 @@ export type Stats = {
   cards: { deck: string; label: string; votes: number }[]
   heatmap: { weekday: number; hour: number; rounds: number }[]
   tablesOpen: number
+  /** The peak of open tables per day, oldest first; empty from an answer without it. */
+  tablesOpenByDay: { day: string; peak: number }[]
   weekOverWeek: {
     workingDays: number
     current: StatsSpan
@@ -41,6 +44,12 @@ const list =
   <T>(item: Reader<T>): Reader<T[]> =>
   (value) =>
     Array.isArray(value) ? value.map(item) : invalid()
+
+/** A list added to version 1 after it began: empty where the answer has none. */
+const since =
+  <T>(read: Reader<T[]>): Reader<T[]> =>
+  (value) =>
+    value === undefined ? [] : read(value)
 
 const object =
   <T>(shape: { [key in keyof T]: Reader<T[key]> }): Reader<T> =>
@@ -71,6 +80,7 @@ const stats = object<Stats>({
   cards: list(object<Stats['cards'][number]>({ deck: text, label: text, votes: count })),
   heatmap: list(object<Stats['heatmap'][number]>({ weekday: count, hour: count, rounds: count })),
   tablesOpen: count,
+  tablesOpenByDay: since(list(object<Stats['tablesOpenByDay'][number]>({ day, peak: count }))),
   weekOverWeek: object<Stats['weekOverWeek']>({
     workingDays: count,
     current: span,
