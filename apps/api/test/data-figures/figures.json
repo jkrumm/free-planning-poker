@@ -1,0 +1,314 @@
+{
+  "version": 1,
+  "generatedOn": "2026-06-15",
+  "period": {
+    "from": "2025-06-01",
+    "to": "2026-05-31"
+  },
+  "minimum": {
+    "count": 100,
+    "rooms": 10
+  },
+  "figures": [
+    {
+      "id": "consensus",
+      "query": "apps/api/src/jobs/data-figures/queries/consensus.sql",
+      "sha256": "f477bc4a08558afdd3df61f660703131490338862535b32839a97b25d0559dc5",
+      "measure": "rate",
+      "span": {
+        "from": "2025-06-01",
+        "to": "2026-05-31"
+      },
+      "cells": [
+        {
+          "series": "",
+          "cell": "all",
+          "count": 745,
+          "total": 745,
+          "rooms": 38,
+          "value": 400
+        }
+      ]
+    },
+    {
+      "id": "consensus-by-voters",
+      "query": "apps/api/src/jobs/data-figures/queries/consensus-by-voters.sql",
+      "sha256": "061278e0ab2a2dff91166db2d13ac7afeae0fa6df66b93dd1b74b2478d2d6d27",
+      "measure": "rate",
+      "span": {
+        "from": "2025-06-01",
+        "to": "2026-05-31"
+      },
+      "cells": [
+        {
+          "series": "",
+          "cell": "2",
+          "count": 120,
+          "total": 745,
+          "rooms": 12,
+          "value": 120
+        },
+        {
+          "series": "",
+          "cell": "3-4",
+          "count": 305,
+          "total": 745,
+          "rooms": 20,
+          "value": 0
+        },
+        {
+          "series": "",
+          "cell": "5-6",
+          "count": 130,
+          "total": 745,
+          "rooms": 15,
+          "value": 130
+        },
+        {
+          "series": "",
+          "cell": "7-9",
+          "suppressed": true
+        },
+        {
+          "series": "",
+          "cell": "10+",
+          "suppressed": true
+        }
+      ]
+    },
+    {
+      "id": "cards",
+      "query": "apps/api/src/jobs/data-figures/queries/cards.sql",
+      "sha256": "693c97a39b26a7eb4c0e8052a8bed162590acfe2b713c557c468b8799b7499aa",
+      "measure": "share",
+      "span": {
+        "from": "2025-06-01",
+        "to": "2026-05-31"
+      },
+      "cells": [
+        {
+          "series": "fibonacci",
+          "cell": "5",
+          "count": 1200,
+          "total": 1840,
+          "rooms": 38
+        },
+        {
+          "series": "fibonacci",
+          "cell": "3",
+          "count": 600,
+          "total": 1840,
+          "rooms": 38
+        },
+        {
+          "series": "fibonacci",
+          "cell": "21",
+          "suppressed": true
+        },
+        {
+          "series": "t-shirt",
+          "cell": "M",
+          "suppressed": true
+        }
+      ]
+    },
+    {
+      "id": "duration",
+      "query": "apps/api/src/jobs/data-figures/queries/duration.sql",
+      "sha256": "c6dc324bafbbc9164add9cad93c95f71be354a06762ec6a063455ed0861f6ac7",
+      "measure": "value",
+      "span": {
+        "from": "2025-06-01",
+        "to": "2026-05-31"
+      },
+      "cells": [
+        {
+          "series": "",
+          "cell": "p25",
+          "count": 640,
+          "total": 745,
+          "rooms": 38,
+          "value": 45
+        },
+        {
+          "series": "",
+          "cell": "median",
+          "count": 640,
+          "total": 745,
+          "rooms": 38,
+          "value": 90
+        },
+        {
+          "series": "",
+          "cell": "p75",
+          "count": 640,
+          "total": 745,
+          "rooms": 38,
+          "value": 200
+        }
+      ]
+    },
+    {
+      "id": "duration-bands",
+      "query": "apps/api/src/jobs/data-figures/queries/duration-bands.sql",
+      "sha256": "b2378ca787e1e9fc2d8e223d9d2941f3eb94b50543857a8172c420a49ee53070",
+      "measure": "share",
+      "span": {
+        "from": "2025-06-01",
+        "to": "2026-05-31"
+      },
+      "cells": [
+        {
+          "series": "",
+          "cell": "under-30s",
+          "count": 120,
+          "total": 640,
+          "rooms": 12
+        },
+        {
+          "series": "",
+          "cell": "30s-1m",
+          "suppressed": true
+        },
+        {
+          "series": "",
+          "cell": "1m-2m",
+          "count": 200,
+          "total": 640,
+          "rooms": 20
+        },
+        {
+          "series": "",
+          "cell": "2m-5m",
+          "count": 130,
+          "total": 640,
+          "rooms": 15
+        },
+        {
+          "series": "",
+          "cell": "5m-15m",
+          "suppressed": true
+        }
+      ]
+    },
+    {
+      "id": "weekdays",
+      "query": "apps/api/src/jobs/data-figures/queries/weekdays.sql",
+      "sha256": "eea9d9fdbd280ffa865ea97abc4fd186e8ec90f7e1283c6aff7b4ef71a2fac5d",
+      "measure": "share",
+      "span": {
+        "from": "2025-06-01",
+        "to": "2026-05-31"
+      },
+      "cells": [
+        {
+          "series": "",
+          "cell": "1",
+          "count": 230,
+          "total": 855,
+          "rooms": 12
+        },
+        {
+          "series": "",
+          "cell": "2",
+          "count": 305,
+          "total": 855,
+          "rooms": 20
+        },
+        {
+          "series": "",
+          "cell": "3",
+          "count": 130,
+          "total": 855,
+          "rooms": 15
+        },
+        {
+          "series": "",
+          "cell": "4",
+          "suppressed": true
+        },
+        {
+          "series": "",
+          "cell": "5",
+          "suppressed": true
+        }
+      ]
+    },
+    {
+      "id": "hours",
+      "query": "apps/api/src/jobs/data-figures/queries/hours.sql",
+      "sha256": "b95fd3a80d35ae10daea0fc446844a76db1f7e1126c8ee324a7160845dace7c7",
+      "measure": "share",
+      "span": {
+        "from": "2025-06-01",
+        "to": "2026-05-31"
+      },
+      "cells": [
+        {
+          "series": "",
+          "cell": "09",
+          "count": 230,
+          "total": 855,
+          "rooms": 12
+        },
+        {
+          "series": "",
+          "cell": "10",
+          "count": 130,
+          "total": 855,
+          "rooms": 15
+        },
+        {
+          "series": "",
+          "cell": "11",
+          "suppressed": true
+        },
+        {
+          "series": "",
+          "cell": "14",
+          "count": 305,
+          "total": 855,
+          "rooms": 20
+        },
+        {
+          "series": "",
+          "cell": "16",
+          "suppressed": true
+        }
+      ]
+    },
+    {
+      "id": "years",
+      "query": "apps/api/src/jobs/data-figures/queries/years.sql",
+      "sha256": "1076ebd4e6efa6a56dfdd4d4a71830fb2cffdee7f8926d4b2f53174df0d33233",
+      "measure": "count",
+      "span": {
+        "from": "2024-03-04",
+        "to": "2026-05-31"
+      },
+      "cells": [
+        {
+          "series": "",
+          "cell": "2024",
+          "count": 150,
+          "total": 1005,
+          "rooms": 12
+        },
+        {
+          "series": "",
+          "cell": "2025",
+          "count": 320,
+          "total": 1005,
+          "rooms": 20
+        },
+        {
+          "series": "",
+          "cell": "2026",
+          "count": 535,
+          "total": 1005,
+          "rooms": 30
+        }
+      ]
+    }
+  ]
+}
