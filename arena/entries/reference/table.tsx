@@ -188,13 +188,16 @@ export function ReferenceTable({
       </div>
 
       {!revealed && me?.role === 'player' ? (
-        <div className={styles.hand} role="group" aria-label={messages.hand}>
+        // The room's end-to-end suite finds the hand and its cards by these ids (e2e/TESTIDS.md): every table carries them.
+        <div className={styles.hand} role="group" aria-label={messages.hand} data-testid="deck">
           {hand.map((card) => {
             const selected = mine?.label === card.label
             return (
               <button
                 key={card.label}
                 type="button"
+                data-testid="card"
+                data-card={card.label}
                 className={styles.choice}
                 aria-pressed={selected}
                 aria-label={messages.voteFor({ card, selected })}
