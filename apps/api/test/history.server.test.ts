@@ -3,15 +3,14 @@
  * Markdown, proved by a seat of that room (docs/v9/ARCHITECTURE.md, HTTP API).
  */
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'bun:test'
-import { freePort } from '@fpp/test-kit/port'
-import { startPostgres, type PostgresCluster } from '@fpp/test-kit/postgres'
 import { sql } from 'drizzle-orm'
+import { freePort, startTestDatabase, type TestDatabase, until } from 'basalt-server/test'
 import type { DbClient } from '../src/db/client.ts'
 import { SUMMARY_CSV_COLUMNS, TOPICS_CSV_COLUMNS } from '../src/http/history.format.ts'
-import { createRoom, prepare, query, roomIdOf, startApi, until } from './api.ts'
+import { createRoom, prepare, query, roomIdOf, startApi } from './api.ts'
 import { join, type TestClient } from './contract/client.ts'
 
-let cluster: PostgresCluster
+let cluster: TestDatabase
 let db: DbClient
 let api: Awaited<ReturnType<typeof startApi>>
 const open: TestClient[] = []
@@ -20,7 +19,7 @@ const open: TestClient[] = []
 const MARKER = 'Zed-marker-7f3a91'
 
 beforeAll(async () => {
-  cluster = await startPostgres()
+  cluster = await startTestDatabase()
   db = await prepare(cluster.url)
   api = await startApi(cluster.url, await freePort())
 }, 60_000)
@@ -99,6 +98,8 @@ async function play() {
       (await count(
         sql`SELECT count(*) AS n FROM fpp.topic WHERE room_id = ${roomId} AND final_value = 5`,
       )) === 1,
+    'three rounds and the decided topic',
+    10_000,
   )
   return { slug, roomId, zed, bob, sam }
 }

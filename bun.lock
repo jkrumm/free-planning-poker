@@ -207,6 +207,9 @@
     "packages/test-kit": {
       "name": "@fpp/test-kit",
       "version": "0.0.0",
+      "dependencies": {
+        "basalt-server": "1.0.0",
+      },
     },
   },
   "packages": {

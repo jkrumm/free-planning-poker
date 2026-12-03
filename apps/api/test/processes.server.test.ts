@@ -5,13 +5,12 @@
  */
 import { afterAll, afterEach, beforeAll, expect, test } from 'bun:test'
 import { CLOSE_CODES } from '@fpp/room-core/types'
-import { freePort } from '@fpp/test-kit/port'
-import { startPostgres, type PostgresCluster } from '@fpp/test-kit/postgres'
+import { freePort, startTestDatabase, type TestDatabase, until } from 'basalt-server/test'
 import type { DbClient } from '../src/db/client.ts'
-import { createRoom, prepare, roomIdOf, spawnApi, storedSeq, until } from './api.ts'
+import { createRoom, prepare, roomIdOf, spawnApi, storedSeq } from './api.ts'
 import { join, type TestClient } from './contract/client.ts'
 
-let cluster: PostgresCluster
+let cluster: TestDatabase
 let db: DbClient
 const processes: Awaited<ReturnType<typeof spawnApi>>[] = []
 const open: TestClient[] = []
@@ -23,7 +22,7 @@ const spawn = async () => {
 }
 
 beforeAll(async () => {
-  cluster = await startPostgres()
+  cluster = await startTestDatabase()
   db = await prepare(cluster.url)
 }, 60_000)
 
@@ -53,7 +52,11 @@ test("of two processes on one database, the first's next write after the second'
   const roomId = await roomIdOf(db, slug)
   const alice = await join(first.ws(slug), { name: 'Alice' })
   open.push(alice.client)
-  await until(async () => (await storedSeq(db, roomId)) >= lastSeq(alice.client))
+  await until(
+    async () => (await storedSeq(db, roomId)) >= lastSeq(alice.client),
+    'the snapshot of the last event',
+    10_000,
+  )
   // The second process claims the room: the epoch moves on.
   const bob = await join(second.ws(slug), { name: 'Bob' })
   open.push(bob.client)

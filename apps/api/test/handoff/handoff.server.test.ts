@@ -6,17 +6,16 @@
  */
 import { afterAll, afterEach, beforeAll, expect, test } from 'bun:test'
 import { CLOSE_CODES } from '@fpp/room-core/types'
-import { freePort } from '@fpp/test-kit/port'
-import { startPostgres, type PostgresCluster } from '@fpp/test-kit/postgres'
+import { freePort, startTestDatabase, type TestDatabase, until } from 'basalt-server/test'
 import type { DbClient } from '../../src/db/client.ts'
 import { DRAIN_DEADLINE_MS } from '../../src/ws/edge.ts'
-import { createRoom, eventOf, prepare, roomIdOf, spawnApi, storedSeq, until } from '../api.ts'
+import { createRoom, eventOf, prepare, roomIdOf, spawnApi, storedSeq } from '../api.ts'
 import { join, type TestClient } from '../contract/client.ts'
 
 /** The longest pause a client may see between losing A and its welcome on B. */
 const MAX_GAP_MS = 5_000
 
-let cluster: PostgresCluster
+let cluster: TestDatabase
 let db: DbClient
 const processes: Awaited<ReturnType<typeof spawnApi>>[] = []
 const open: TestClient[] = []
@@ -28,7 +27,7 @@ const spawn = async () => {
 }
 
 beforeAll(async () => {
-  cluster = await startPostgres()
+  cluster = await startTestDatabase()
   db = await prepare(cluster.url)
 }, 60_000)
 
@@ -122,7 +121,11 @@ test('on SIGKILL mid-round every vote whose snapshot window closed before the ki
   const scene = await midRound()
   // The window closes for a vote when the debounced snapshot holding it is stored.
   const voted = lastSeq(scene.seats[2]!.client)
-  await until(async () => (await storedSeq(db, scene.roomId)) >= voted)
+  await until(
+    async () => (await storedSeq(db, scene.roomId)) >= voted,
+    'the snapshot of the last vote',
+    10_000,
+  )
   await scene.a.kill('SIGKILL')
   await resumeOnB(scene)
 }, 40_000)

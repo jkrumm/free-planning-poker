@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { freePort } from '@fpp/test-kit/port'
+import { freePort } from 'basalt-server/test'
 import { createMessages, type MessagesOptions } from '../app/messages.ts'
 import { deadUrl, startUpstream } from '../../test/upstream.ts'
 import { NO_ROOMS, NO_STATS, HEALTHY } from '../../test/support.ts'

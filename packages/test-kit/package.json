@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./port": "./src/port.ts",
     "./postgres": "./src/postgres.ts"
+  },
+  "dependencies": {
+    "basalt-server": "1.0.0"
   }
 }

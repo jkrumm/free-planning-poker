@@ -6,7 +6,7 @@
 import { expect, test } from 'bun:test'
 import { leaksIn, memoryTelemetry } from '@fpp/telemetry/memory'
 import { SERVICE } from '@fpp/telemetry/names'
-import { freePort } from '@fpp/test-kit/port'
+import { freePort } from 'basalt-server/test'
 import { createMessages } from '../../src/app/messages.ts'
 import { parseEnv } from '../../src/env.ts'
 import { createApp } from '../../src/http/app.ts'

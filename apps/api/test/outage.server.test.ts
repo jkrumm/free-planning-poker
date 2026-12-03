@@ -4,11 +4,11 @@
  * outage `POST /api/rooms` answers 503 and the health route reports degraded.
  */
 import { afterAll, beforeAll, expect, test } from 'bun:test'
-import { freePort } from '@fpp/test-kit/port'
 import { startPostgres, type PostgresCluster } from '@fpp/test-kit/postgres'
 import { sql } from 'drizzle-orm'
+import { freePort, until } from 'basalt-server/test'
 import type { DbClient } from '../src/db/client.ts'
-import { createRoom, eventOf, prepare, query, roomIdOf, startApi, storedSeq, until } from './api.ts'
+import { createRoom, eventOf, prepare, query, roomIdOf, startApi, storedSeq } from './api.ts'
 import { join, ORIGIN, type TestClient, upgradeStatus } from './contract/client.ts'
 
 /** The length of the outage is what this test is about, so it is waited out on the wall clock. */
@@ -52,7 +52,11 @@ test(
     open.push(alice.client, bob.client)
     const round = alice.welcome.view.activity.current
     await cmd(alice.client, 'poker.vote', { round, card: '3' })
-    await until(async () => (await storedSeq(db, roomId)) >= lastSeq(alice.client))
+    await until(
+      async () => (await storedSeq(db, roomId)) >= lastSeq(alice.client),
+      'the snapshot of the last event',
+      10_000,
+    )
 
     await cluster.halt()
     const halted = Date.now()
@@ -72,7 +76,11 @@ test(
     await cluster.resume()
 
     const latest = lastSeq(alice.client)
-    await until(async () => (await storedSeq(db, roomId)) >= latest, 30_000)
+    await until(
+      async () => (await storedSeq(db, roomId)) >= latest,
+      'the writes held during the outage',
+      30_000,
+    )
     await until(
       async () =>
         (
@@ -81,6 +89,7 @@ test(
             sql`SELECT count(*) AS n FROM fpp.round WHERE room_id = ${roomId}`,
           )
         )[0]?.n === '1',
+      'the rounds held during the outage',
       30_000,
     )
     const votes = await query<{ seat: number; label: string }>(

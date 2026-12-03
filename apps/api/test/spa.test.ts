@@ -7,7 +7,7 @@ import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { freePort } from '@fpp/test-kit/port'
+import { freePort } from 'basalt-server/test'
 import { createSpa } from '../src/http/spa.ts'
 import { startServer, type Started } from './contract/harness.ts'
 

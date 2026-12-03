@@ -97,18 +97,6 @@ export async function spawnApi(url: string, port: number) {
   }
 }
 
-/**
- * Resolves once `probe` holds, checking every 20 ms: the wait on a condition another process (or the store's writer)
- * makes true, such as a row Postgres holds. Fails after `timeoutMs`.
- */
-export async function until(probe: () => Promise<boolean>, timeoutMs = 10_000): Promise<void> {
-  const deadline = Date.now() + timeoutMs
-  while (!(await probe())) {
-    if (Date.now() > deadline) throw new Error('the condition did not hold in time')
-    await Bun.sleep(20)
-  }
-}
-
 export const query = async <Row>(client: DbClient, statement: ReturnType<typeof sql>) =>
   rowsOf<Row>(await client.db.execute(statement))
 

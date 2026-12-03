@@ -17,7 +17,7 @@ Arrows point down this table only. `boundaries.toml` holds it as data; `make che
 | `packages/room-core` | pure | protocol, kernel, `poker` activity, runtime behind ports, simulator | nothing |
 | `packages/i18n` | `src/languages.ts` pure | languages and message catalogues (Lingui) | nothing |
 | `packages/telemetry` | names pure, facades adapter | event and metric names; `recordError`, `recordEvent` | nothing |
-| `packages/test-kit`, `e2e`, `load` | | `freePort`, `startPostgres`; Playwright; k6 | nothing |
+| `packages/test-kit`, `e2e`, `load` | | `startPostgres` (halt, resume); Playwright; k6 | nothing |
 
 A pure module does no I/O. An adapter does I/O but reads no environment. A shell is an app's entry file: it reads the environment and the clock and wires the rest. A module that does not exist yet is created by its row, with its `boundaries.toml` entry and its own `AGENTS.md` in the same pull request. Before changing anything under a module that has an `AGENTS.md`, Read it.
 
@@ -32,7 +32,7 @@ Full text: `docs/v9/ARCHITECTURE.md`, section Invariants. Changing one is a plan
 ## Before your first edit: what an agent never does here
 
 - **Start no dev server.** `bun run dev` is the owner's; prove a change with tests.
-- **Listen on no fixed port and touch no shared database**, because many leads run their suites on one host: a port from `freePort()` (`@fpp/test-kit/port`), a database from `startPostgres()` (`@fpp/test-kit/postgres`). A test that needs Postgres is named `*.server.test.ts` and runs in `make check`, not `check-fast`.
+- **Listen on no fixed port and touch no shared database**, because many leads run their suites on one host: a port from `freePort()`, a database from `startTestDatabase()`, both `basalt-server/test`. A test that needs Postgres is named `*.server.test.ts` and runs in `make check`, not `check-fast`.
 - **`packages/room-core` is pure.** No `node:*`, `bun` or `bun:*` import, no `fetch`, `WebSocket`, timers, `Date.now`, `Math.random`, `process` or `Bun`: time, chance and I/O arrive as arguments or ports.
 - **Elysia** only in `apps/api/src/http` and `src/ws` (a pinned release candidate), **Effect** only in `apps/api/src/app`, `src/db` and `src/jobs`, nothing from `effect/unstable/*`. oxlint and the boundaries check refuse the rest.
 - **Install by version, never by npm tag**, pinned exactly in the package that uses it (the isolated linker resolves nothing undeclared); check it with `agw web package npm <name>` on the day. `bunfig.toml` refuses versions younger than 3 days, except the owner's `basalt-config` and `basalt-ui`.
