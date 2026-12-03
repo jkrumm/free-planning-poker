@@ -204,7 +204,7 @@ describe('the lock', () => {
     expect(bob.welcome.view.room).toMatchObject({ access: 'locked', code })
   })
 
-  test('changing the lock or the name needs a player seated in that room', async () => {
+  test('changing the lock or the name needs a seat in that room, spectators included', async () => {
     const slug = await createRoom(api)
     const other = await createRoom(api)
     const alice = track(await join(api.ws(slug), { name: 'Alice' }))
@@ -215,7 +215,6 @@ describe('the lock', () => {
       [{}, 'not_seated'],
       [{ authorization: 'Basic abc' }, 'not_seated'],
       [auth(outsider.welcome.seatToken), 'not_seated'],
-      [auth(sam.welcome.seatToken), 'not_player'],
     ]
     for (const [headers, error] of cases) {
       const access = await put(`/rooms/${slug}/access`, { access: 'locked' }, headers)
@@ -223,8 +222,20 @@ describe('the lock', () => {
       const name = await put(`/rooms/${slug}/name`, { name: 'taken-by-nobody' }, headers)
       expect([name.status, await name.json()]).toEqual([403, { error }])
     }
+    const locked = await put(
+      `/rooms/${slug}/access`,
+      { access: 'locked' },
+      auth(sam.welcome.seatToken),
+    )
+    expect(locked.status).toBe(200)
     const ok = await put(`/rooms/${slug}/access`, { access: 'open' }, auth(alice.welcome.seatToken))
     expect(ok.status).toBe(200)
+    const booked = await put(
+      `/rooms/${slug}/name`,
+      { name: 'booked-by-sam' },
+      auth(sam.welcome.seatToken),
+    )
+    expect([booked.status, await booked.json()]).toEqual([200, { slug: 'booked-by-sam' }])
   })
 })
 

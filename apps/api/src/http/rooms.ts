@@ -32,8 +32,8 @@ export type RoomLookup =
 export type Failure<E extends string> = { readonly ok: false; readonly error: E }
 type Outcome<T, E extends string> = ({ readonly ok: true } & T) | Failure<E>
 
-/** Who may change a room: a player seated in it. */
-export type SeatError = 'unknown_room' | 'not_seated' | 'not_player'
+/** Who may change a room: a seat in it, a spectator's included. */
+export type SeatError = 'unknown_room' | 'not_seated'
 
 /** Who may read a room's history: any seat of that room, a spectator's included. */
 export type ReadError = 'invalid_slug' | 'unknown_room' | 'not_seated' | 'unavailable'
@@ -74,7 +74,7 @@ export type RoomsApi = {
 
 export const Err = <const E extends string>(error: E) => t.Object({ error: t.Literal(error) })
 
-const NotSeated = t.Object({ error: t.Union([t.Literal('not_seated'), t.Literal('not_player')]) })
+const NotSeated = t.Object({ error: t.Literal('not_seated') })
 
 const SettingsBody = t.Unsafe<Settings>(t.Object({}, { additionalProperties: true }))
 
@@ -177,7 +177,6 @@ export function roomRoutes(api: RoomsApi) {
           case 'invalid_code':
             return status(400, { error: result.error })
           case 'not_seated':
-          case 'not_player':
             return status(403, { error: result.error })
           case 'unknown_room':
             return status(404, { error: result.error })
@@ -211,7 +210,6 @@ export function roomRoutes(api: RoomsApi) {
           case 'invalid_name':
             return status(400, { error: result.error })
           case 'not_seated':
-          case 'not_player':
             return status(403, { error: result.error })
           case 'unknown_room':
             return status(404, { error: result.error })
