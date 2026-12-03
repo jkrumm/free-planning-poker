@@ -75,7 +75,7 @@ function Effects({
       {list.slice(-4).map((effect) => (
         <span
           key={effect.id}
-          className={cx(styles.effect, animate && styles.pop)}
+          className={animate ? styles.pop : undefined}
           style={animate ? MOTION.pop() : undefined}
         >
           {effect.emoji}
@@ -121,6 +121,10 @@ export function FeltTable({
   )
   const ring = [...players.slice(anchor), ...players.slice(0, anchor)]
   const orderOf = new Map(ring.map((seat, order) => [seat.index, order]))
+  // Spectators stand in a column by the table, in the order the view lists them.
+  const watching = new Map(
+    view.seats.filter((seat) => seat.role !== 'player').map((seat, nth) => [seat.index, nth]),
+  )
   const hand: readonly Card[] = [...round.deck.cards, ...SPECIAL_CARDS]
   const seconds =
     round.countdown === null ? null : Math.max(0, Math.ceil((round.countdown.endsAt - now) / 1000))
@@ -237,7 +241,7 @@ export function FeltTable({
       // The viewer's own card lies face down too, its corner lifted so they can see what they played.
       return (
         <span
-          className={cx(styles.card, styles.peek, animate && styles.dealt)}
+          className={cx(styles.card, animate && styles.dealt)}
           style={animate ? MOTION.deal() : undefined}
           role="img"
           aria-label={messages.card(vote.card)}
@@ -279,9 +283,7 @@ export function FeltTable({
             place = { insetInlineStart: px(spot.x), insetBlockStart: px(spot.y) }
             spotVars = { '--dx': px(spot.cardX - spot.x), '--dy': px(spot.cardY - spot.y) }
           } else {
-            const nth = view.seats
-              .slice(0, seat.index)
-              .filter((other) => other.role !== 'player').length
+            const nth = watching.get(seat.index) ?? 0
             place = {
               insetInlineEnd: px(-layout.margin.inline),
               insetBlockStart: px(-layout.margin.block + nth * Math.round(layout.plate.h * 0.92)),
