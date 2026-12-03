@@ -164,8 +164,8 @@ fpp-analytics/
     -H "Content-Type: application/json" -d '{"resourceSpans":[]}'
   # Expect: 200 (empty payload accepted)
   ```
-- [ ] Generate fpp-dedicated ingestion key in HyperDX UI → save to `op://vps/fpp/HYPERDX_INGESTION_KEY`.
-- [ ] Generate fpp source-map key → `op://vps/fpp/HYPERDX_SERVICE_KEY`.
+- [ ] Generate fpp-dedicated ingestion key in HyperDX UI → save to `<1Password ref: HYPERDX_INGESTION_KEY>`.
+- [ ] Generate fpp source-map key → `<1Password ref: HYPERDX_SERVICE_KEY>`.
 
 ### Phase 1 — Next.js instrumentation (3-5 days)
 
@@ -348,7 +348,7 @@ These need resolution during or before the relevant phase:
 1. **Browser cross-origin vs. Vercel rewrite for OTLP ingest.** v1 picks cross-origin bearer (simpler). v2 could move to Vercel rewrite if same-origin / auth-injection at edge is preferred.
 2. **Keep `Sentry.captureFeedback`?** Phase 4 decision. PRD leans toward keeping just for feedback widget.
 3. **Drop `sentry.router.ts` page or rebuild on HyperDX?** Phase 4 decision. PRD leans toward dropping.
-4. **Dedicated fpp ingestion key or share argo's `op://vps/argo/HYPERDX_API_KEY_PROD`?** Phase 0 decision. PRD recommends dedicated (`op://vps/fpp/HYPERDX_INGESTION_KEY`) for surgical rotation.
+4. **Dedicated fpp ingestion key or share argo's `<1Password ref: HYPERDX_API_KEY_PROD>`?** Phase 0 decision. PRD recommends dedicated (`<1Password ref: HYPERDX_INGESTION_KEY>`) for surgical rotation.
 5. **mysql2 Drizzle instrumentation strategy.** Phase 2 spike: try `@kubiks/otel-drizzle` first, fall back to manual Proxy. Decision based on spike outcome.
 6. **Sampling.** PRD assumes 100% sampling at fpp scale. If disk growth exceeds 1 GB/week sustained, add Collector with tail-sampling in a later phase.
 

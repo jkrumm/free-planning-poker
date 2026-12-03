@@ -234,7 +234,7 @@ export async function simulate(options: SimOptions): Promise<SimResult> {
           },
           close: () => {},
         },
-        { room: ROOM, ip: '10.9.9.9', perfect: true },
+        { room: ROOM, ip: '203.0.113.9', perfect: true },
       )
       net.send(link, {
         frame: 'hello',

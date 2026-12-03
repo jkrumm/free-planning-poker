@@ -223,7 +223,7 @@ export const EXPECTED: Record<string, DayFigures> = {
   },
 }
 
-const VISITOR_KEY = 'a-test-key-that-is-long-enough-000000'
+const VISITOR_KEY = 'a-test-key-that-is-long-enough-zzzzzz'
 
 const valueOf = (label: string): number | null => {
   if (label === '?') return null

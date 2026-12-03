@@ -163,7 +163,7 @@ export async function upgradeStatus(
     `Host: 127.0.0.1:${port}`,
     'Upgrade: websocket',
     'Connection: Upgrade',
-    'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==',
+    'Sec-WebSocket-Key: AAAAAAAAAAAAAAAAAAAAAA==',
     'Sec-WebSocket-Version: 13',
     ...(origin === null ? [] : [`Origin: ${origin}`]),
     '',

@@ -78,7 +78,7 @@ function harness(
   )
   let count = 0
 
-  async function connect(hello: Record<string, unknown> = {}, ip = '10.0.0.1') {
+  async function connect(hello: Record<string, unknown> = {}, ip = '192.0.2.1') {
     count += 1
     const conn = `c${count}`
     runtime.open(conn, { room: ROOM, ip })
@@ -151,7 +151,7 @@ describe('the handshake', () => {
     const room = harness()
     const old = await room.connect({ v: 2 })
     expect(room.closes.get(old)).toBe(4001)
-    room.runtime.open('raw', { room: ROOM, ip: '10.0.0.1' })
+    room.runtime.open('raw', { room: ROOM, ip: '192.0.2.1' })
     await room.runtime.receive('raw', JSON.stringify({ frame: 'ping' }))
     expect(room.closes.get('raw')).toBe(1008)
     expect(room.of('raw')).toEqual([])
@@ -160,7 +160,7 @@ describe('the handshake', () => {
   test('a room the store does not know is closed with 4004', async () => {
     const room = harness()
     room.store.rows.clear()
-    room.runtime.open('x', { room: 'nowhere', ip: '10.0.0.1' })
+    room.runtime.open('x', { room: 'nowhere', ip: '192.0.2.1' })
     await room.runtime.receive(
       'x',
       JSON.stringify({ frame: 'hello', v: 1, build: 't', name: 'Ada', avatar: 'a' }),
@@ -259,15 +259,15 @@ describe('the lock', () => {
   test('the sixth attempt of one address within a minute is refused without a comparison', async () => {
     const room = harness({ code: 'Kröte' })
     for (let attempt = 0; attempt < RUNTIME_LIMITS.addressAttempts; attempt += 1)
-      expect(room.closes.get(await room.connect({ code: `guess ${attempt}` }, '10.0.0.9'))).toBe(
+      expect(room.closes.get(await room.connect({ code: `guess ${attempt}` }, '192.0.2.9'))).toBe(
         4005,
       )
-    const sixth = await room.connect({ code: 'Kröte' }, '10.0.0.9')
+    const sixth = await room.connect({ code: 'Kröte' }, '192.0.2.9')
     expect(room.closes.get(sixth)).toBe(4005)
-    const elsewhere = await room.connect({ code: 'Kröte' }, '10.0.0.10')
+    const elsewhere = await room.connect({ code: 'Kröte' }, '192.0.2.10')
     expect(room.welcome(elsewhere).seat).toBe(0 as SeatIndex)
     await room.advance(RUNTIME_LIMITS.attemptBlockMs)
-    const later = await room.connect({ name: 'Bo', code: 'Kröte' }, '10.0.0.9')
+    const later = await room.connect({ name: 'Bo', code: 'Kröte' }, '192.0.2.9')
     expect(room.welcome(later).seat).toBe(1 as SeatIndex)
   })
 
@@ -275,7 +275,7 @@ describe('the lock', () => {
     const room = harness({ code: 'Kröte' })
     for (let attempt = 0; attempt < RUNTIME_LIMITS.roomAttempts; attempt += 1)
       await room.connect({ code: 'guess' }, `10.0.1.${attempt}`)
-    const right = await room.connect({ code: 'Kröte' }, '10.0.2.1')
+    const right = await room.connect({ code: 'Kröte' }, '192.0.2.21')
     expect(room.closes.get(right)).toBe(4005)
   })
 
