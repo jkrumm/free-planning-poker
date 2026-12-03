@@ -4,8 +4,12 @@ import { useAppEnv } from '../../app-env.tsx'
 import { useRoomContext } from '../../shell/room-context.tsx'
 import { figuresOf, type Figures, type History, parseHistory } from './insights.rules.ts'
 
-/** How long after a reveal or a decision the panel asks again, so a burst of them is one request. */
-export const REFRESH_AFTER_MS = 500
+/**
+ * How long after a reveal or a decision the panel asks again. The first wait lets a burst of events be one read; the
+ * later ones are because the API stores a round behind the event the view comes from, so an early read can miss it
+ * (the summary panel does the same).
+ */
+export const REREAD_MS = [500, 1500, 5000] as const
 
 export type Failure = 'refused' | 'unavailable'
 
@@ -95,10 +99,10 @@ export function useInsights(): { readonly insights: Insights; readonly retry: ()
         current = false
       }
     }
-    const handle = env.ports.timers.setTimeout(() => void run(), REFRESH_AFTER_MS)
+    const handles = REREAD_MS.map((ms) => env.ports.timers.setTimeout(() => void run(), ms))
     return () => {
       current = false
-      env.ports.timers.clearTimeout(handle)
+      for (const handle of handles) env.ports.timers.clearTimeout(handle)
     }
   }, [env, slug, trigger])
 
