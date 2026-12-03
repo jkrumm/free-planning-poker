@@ -3,21 +3,20 @@
  * holds, and `GET /api/stats` answers from the rollups, with the tables the process runs, and from its cache after.
  */
 import { afterAll, beforeAll, expect, test } from 'bun:test'
-import { freePort } from '@fpp/test-kit/port'
-import { startPostgres, type PostgresCluster } from '@fpp/test-kit/postgres'
 import { sql } from 'drizzle-orm'
+import { freePort, startTestDatabase, type TestDatabase, until } from 'basalt-server/test'
 import type { DbClient } from '../src/db/client.ts'
 import { STATS_CACHE_CONTROL, type StatsBody } from '../src/http/stats.ts'
-import { prepare, query, startApi, until } from './api.ts'
+import { prepare, query, startApi } from './api.ts'
 import { FIXTURE_DAYS, seedFixture } from './stat-fixture.ts'
 
-let cluster: PostgresCluster
+let cluster: TestDatabase
 let db: DbClient
 let api: Awaited<ReturnType<typeof startApi>>
 let clock = Date.parse('2026-06-10T12:00:00Z')
 
 beforeAll(async () => {
-  cluster = await startPostgres()
+  cluster = await startTestDatabase()
   db = await prepare(cluster.url)
   await seedFixture(db)
   api = await startApi(cluster.url, await freePort(), { now: () => clock })
@@ -30,13 +29,17 @@ afterAll(async () => {
 })
 
 test('the job rolls the seeded days at start, and GET /api/stats answers from them, then from its cache', async () => {
-  await until(async () => {
-    const [row] = await query<{ n: string }>(
-      db,
-      sql`SELECT count(*) AS n FROM fpp.stat_daily WHERE metric = 'rounds'`,
-    )
-    return Number(row?.n) === FIXTURE_DAYS.length
-  })
+  await until(
+    async () => {
+      const [row] = await query<{ n: string }>(
+        db,
+        sql`SELECT count(*) AS n FROM fpp.stat_daily WHERE metric = 'rounds'`,
+      )
+      return Number(row?.n) === FIXTURE_DAYS.length
+    },
+    'the rollup of the rounds',
+    10_000,
+  )
 
   const first = await api.http('/stats')
   expect(first.status).toBe(200)

@@ -4,16 +4,15 @@
  */
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'bun:test'
 import { ACCESS_CODE_ALPHABET, CLOSE_CODES } from '@fpp/room-core/types'
-import { freePort } from '@fpp/test-kit/port'
-import { startPostgres, type PostgresCluster } from '@fpp/test-kit/postgres'
 import { sql } from 'drizzle-orm'
+import { freePort, startTestDatabase, type TestDatabase, until } from 'basalt-server/test'
 import type { DbClient } from '../src/db/client.ts'
-import { createRoom, eventOf, prepare, query, roomIdOf, startApi, storedSeq, until } from './api.ts'
+import { createRoom, eventOf, prepare, query, roomIdOf, startApi, storedSeq } from './api.ts'
 import { hello, join, TestClient } from './contract/client.ts'
 
 const DAY = 24 * 60 * 60 * 1000
 
-let cluster: PostgresCluster
+let cluster: TestDatabase
 let db: DbClient
 let api: Awaited<ReturnType<typeof startApi>>
 /** Added to the wall clock: lets a test move past a hold without waiting for it. */
@@ -26,7 +25,7 @@ const track = <T extends { client: TestClient }>(joined: T) => {
 }
 
 beforeAll(async () => {
-  cluster = await startPostgres()
+  cluster = await startTestDatabase()
   db = await prepare(cluster.url)
   api = await startApi(cluster.url, await freePort(), { now: () => Date.now() + offset })
 }, 60_000)
@@ -67,6 +66,8 @@ describe('a room in play', () => {
     await until(
       async () =>
         (await count(sql`SELECT count(*) AS n FROM fpp.round WHERE room_id = ${roomId}`)) > 0,
+      'the round in history',
+      10_000,
     )
     expect(await count(sql`SELECT count(*) AS n FROM fpp.round WHERE room_id = ${roomId}`)).toBe(1)
     const votes = await query<{ seat: number; label: string; value: number }>(
@@ -96,10 +97,12 @@ describe('a room in play', () => {
         (await count(
           sql`SELECT count(*) AS n FROM fpp.topic WHERE room_id = ${roomId} AND final_value = 8`,
         )) === 1,
+      'the decided topic',
+      10_000,
     )
     // The room is given up once nobody is in it; its snapshot row is then deleted, as the expiry would.
     alice.client.close()
-    await until(async () => (await storedSeq(db, roomId)) >= 0)
+    await until(async () => (await storedSeq(db, roomId)) >= 0, 'a stored snapshot', 10_000)
     const restarted = await startApi(cluster.url, await freePort())
     try {
       await db.db.execute(sql`DELETE FROM fpp.room_snapshot WHERE room_id = ${roomId}`)
@@ -131,7 +134,11 @@ describe('a room in play', () => {
     const before = await count(sql`SELECT count(*) AS n FROM fpp.visitor_day`)
     await cmd(client, 'poker.vote', { round, card: '3' })
     await cmd(client, 'poker.vote', { round, card: '5' })
-    await until(async () => (await count(sql`SELECT count(*) AS n FROM fpp.visitor_day`)) > before)
+    await until(
+      async () => (await count(sql`SELECT count(*) AS n FROM fpp.visitor_day`)) > before,
+      'the visit of the day',
+      10_000,
+    )
     const rows = await query<{ visitor: Uint8Array }>(db, sql`SELECT visitor FROM fpp.visitor_day`)
     expect(rows).toHaveLength(before + 1)
     for (const row of rows) {
@@ -261,7 +268,7 @@ describe('numbers and names', () => {
     await cmd(alice.client, 'poker.vote', { round, card: '2' })
     await cmd(alice.client, 'poker.reveal', { round })
     const rounds = sql`SELECT count(*) AS n FROM fpp.round WHERE room_id = ${firstRoom}`
-    await until(async () => (await count(rounds)) === 1)
+    await until(async () => (await count(rounds)) === 1, 'the round in history', 10_000)
     alice.client.close()
 
     offset += 7 * 30 * DAY

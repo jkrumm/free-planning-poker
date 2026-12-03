@@ -1,8 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { startPostgres } from '@fpp/test-kit/postgres'
-import type { PostgresCluster } from '@fpp/test-kit/postgres'
 import { sql } from 'drizzle-orm'
 import { Effect } from 'effect'
+import { startTestDatabase, type TestDatabase } from 'basalt-server/test'
 import { createApp } from '../http/app.ts'
 import { HEALTHY, NO_MESSAGES, NO_ROOMS } from '../../test/support.ts'
 import { postgresStats } from '../app/stats.ts'
@@ -19,7 +18,7 @@ import { EXPECTED, FIXTURE_DAYS, seedFixture, type DayFigures } from '../../test
 
 const MIGRATIONS = new URL('../../drizzle', import.meta.url).pathname
 
-let cluster: PostgresCluster
+let cluster: TestDatabase
 let client: DbClient
 const clients: DbClient[] = []
 
@@ -31,7 +30,7 @@ const databaseOf = (on: DbClient): Database => ({
 })
 
 beforeAll(async () => {
-  cluster = await startPostgres()
+  cluster = await startTestDatabase()
   client = createDb({ url: cluster.url })
   clients.push(client)
   await runMigrations(client.db, MIGRATIONS)

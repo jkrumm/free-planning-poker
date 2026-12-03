@@ -1,9 +1,8 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test'
-import { freePort } from '@fpp/test-kit/port'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { startPostgres, type PostgresCluster } from '@fpp/test-kit/postgres'
+import { freePort, startTestDatabase, type TestDatabase } from 'basalt-server/test'
 import { ENV } from '../../test/support.ts'
 import { startUpstream } from '../../test/upstream.ts'
 import { parseEnv } from '../env.ts'
@@ -11,10 +10,10 @@ import { createApiTelemetry } from '../telemetry.ts'
 import { serveBun } from '../ws/bun.transport.ts'
 import { composeApi } from './compose.ts'
 
-let cluster: PostgresCluster
+let cluster: TestDatabase
 
 beforeAll(async () => {
-  cluster = await startPostgres()
+  cluster = await startTestDatabase()
 }, 60_000)
 
 afterAll(async () => {

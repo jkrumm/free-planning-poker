@@ -1,8 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { startPostgres } from '@fpp/test-kit/postgres'
-import type { PostgresCluster } from '@fpp/test-kit/postgres'
 import { readdir, readFile } from 'node:fs/promises'
 import { sql } from 'drizzle-orm'
+import { startTestDatabase, type TestDatabase } from 'basalt-server/test'
 import { bookName, claimAddress, findClaimable, resolveAddress, touchAddress } from './addresses.ts'
 import { createDb, runMigrations } from './client.ts'
 import type { DbClient } from './client.ts'
@@ -37,12 +36,12 @@ const T0 = new Date('2026-06-01T10:00:00Z')
 const plus = (when: Date, ms: number) => new Date(when.getTime() + ms)
 const DAY = 24 * 60 * 60 * 1000
 
-let cluster: PostgresCluster
+let cluster: TestDatabase
 let client: DbClient
 const db = () => client.db
 
 beforeAll(async () => {
-  cluster = await startPostgres()
+  cluster = await startTestDatabase()
   client = createDb({ url: cluster.url })
   await runMigrations(client.db, MIGRATIONS)
 }, 60_000)

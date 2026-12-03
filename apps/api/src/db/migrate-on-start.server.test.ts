@@ -4,17 +4,17 @@
  */
 import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { readFile } from 'node:fs/promises'
-import { startPostgres, type PostgresCluster } from '@fpp/test-kit/postgres'
 import { sql } from 'drizzle-orm'
+import { startTestDatabase, type TestDatabase } from 'basalt-server/test'
 import { createDb, migrateOnStart } from './client.ts'
 import { rowsOf } from './sql.ts'
 
 const MIGRATIONS = new URL('../../drizzle', import.meta.url).pathname
 
-let cluster: PostgresCluster
+let cluster: TestDatabase
 
 beforeAll(async () => {
-  cluster = await startPostgres()
+  cluster = await startTestDatabase()
 }, 60_000)
 
 afterAll(async () => {

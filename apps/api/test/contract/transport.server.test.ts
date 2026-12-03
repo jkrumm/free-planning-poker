@@ -10,8 +10,8 @@ import {
   parseSlug,
   type ServerFrame,
 } from '@fpp/room-core/types'
-import { freePort } from '@fpp/test-kit/port'
 import { readdirSync, readFileSync } from 'node:fs'
+import { freePort } from 'basalt-server/test'
 import { encode } from '../../src/ws/edge.ts'
 import { join, plainStatus, statusOf, TestClient, hello, upgradeStatus } from './client.ts'
 import { ADAPTERS, type AdapterName, SETTINGS, startServer, type Started } from './harness.ts'

@@ -4,9 +4,8 @@
  * applies, what the rows hold, then the API on the imported data.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { freePort } from '@fpp/test-kit/port'
-import { startPostgres, type PostgresCluster } from '@fpp/test-kit/postgres'
 import { sql } from 'drizzle-orm'
+import { freePort, startTestDatabase, type TestDatabase, until } from 'basalt-server/test'
 import type { DbClient } from '../../src/db/client.ts'
 import { NAME_HOLD, NUMBER_HOLD } from '../../src/db/holds.ts'
 import { computeDay } from '../../src/db/rollups.ts'
@@ -21,7 +20,7 @@ import {
   runImport,
 } from '../../src/jobs/import-v1/command.ts'
 import { TARGET_TABLES } from '../../src/jobs/import-v1/target.ts'
-import { createRoom, prepare, query, startApi, until } from '../api.ts'
+import { createRoom, prepare, query, startApi } from '../api.ts'
 import { hello, TestClient } from '../contract/client.ts'
 import { ENV } from '../support.ts'
 
@@ -35,12 +34,12 @@ const USERS = [
   'v1userAAAAAAAAAAAAAA4',
 ]
 
-let cluster: PostgresCluster
+let cluster: TestDatabase
 let db: DbClient
 let options: ImportOptions
 
 beforeAll(async () => {
-  cluster = await startPostgres()
+  cluster = await startTestDatabase()
   db = await prepare(cluster.url)
   options = {
     dump: Bun.file(DUMP),
@@ -287,6 +286,8 @@ describe('the import', () => {
       await until(
         async () =>
           (await one(sql`SELECT 1 FROM fpp.visitor_day WHERE day = '2026-11-20'`)) !== undefined,
+        'the visit of the day',
+        10_000,
       )
       client.close()
       const written = await one<{ visitor: string }>(
@@ -334,6 +335,8 @@ describe('the API over the imported database', () => {
           (await one(sql`SELECT 1 FROM fpp.stat_daily
             WHERE day = '2026-11-20' AND metric = ${METRIC.roomsCreated} AND dimension = '' AND value = 1`)) !==
           undefined,
+        'the room created on the day',
+        10_000,
       )
       const stats = (await (await api.http('/stats')).json()) as StatsBody
       // v1's own counting: 7 votes rows, 12 estimates in them, 13 rooms, 4 reveals with lowest equal to highest; plus the

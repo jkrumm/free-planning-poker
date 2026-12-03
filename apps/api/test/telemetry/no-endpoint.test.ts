@@ -5,10 +5,10 @@
  */
 import { afterEach, beforeEach, expect, spyOn, test } from 'bun:test'
 import { parseSlug } from '@fpp/room-core/types'
-import { freePort } from '@fpp/test-kit/port'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { freePort } from 'basalt-server/test'
 import { parseEnv } from '../../src/env.ts'
 import { startTelemetry } from 'basalt-server/telemetry'
 import { createApiTelemetry, telemetryOptions } from '../../src/telemetry.ts'

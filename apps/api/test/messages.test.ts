@@ -3,7 +3,7 @@
  * names one, else the socket's peer, and a body past the server's cap is refused before a route reads it.
  */
 import { afterEach, expect, test } from 'bun:test'
-import { freePort } from '@fpp/test-kit/port'
+import { freePort } from 'basalt-server/test'
 import { createMessages } from '../src/app/messages.ts'
 import { MAX_BODY_BYTES } from '../src/ws/edge.ts'
 import { ORIGIN } from './contract/client.ts'

@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { freePort } from './port.ts'
+import { freePort } from 'basalt-server/test'
 
 export type PostgresCluster = {
   /** `postgres://postgres@127.0.0.1:<port>/postgres`, superuser, no password */
@@ -19,6 +19,10 @@ export type PostgresCluster = {
 const START_ATTEMPTS = 5
 
 /**
+ * Only the outage test needs this cluster: it stops and starts the server under a running round (`halt`, `resume`),
+ * which basalt-server's `startTestCluster` cannot yet. Every other test takes `startTestDatabase` from
+ * `basalt-server/test`.
+ *
  * Starts a private PostgreSQL cluster in a new temporary directory, from the server binaries in `PG_BIN_DIR` (or,
  * when it is unset, the directory of the `initdb` on PATH). Nothing is shared with another test run: own data
  * directory, own port, TCP on 127.0.0.1 only, no Unix socket. Durability is switched off; a test cluster is thrown away.

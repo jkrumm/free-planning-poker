@@ -1,8 +1,7 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { readFile } from 'node:fs/promises'
-import { startPostgres } from '@fpp/test-kit/postgres'
-import type { PostgresCluster } from '@fpp/test-kit/postgres'
 import { sql } from 'drizzle-orm'
+import { startTestDatabase, type TestDatabase } from 'basalt-server/test'
 import { createDb, runMigrations } from './client.ts'
 import type { DbClient } from './client.ts'
 import { createRoom, findRoom, updateRoom } from './rooms.ts'
@@ -12,11 +11,11 @@ import { upsertTopics } from './topics.ts'
 
 const MIGRATIONS = new URL('../../drizzle', import.meta.url).pathname
 
-let cluster: PostgresCluster
+let cluster: TestDatabase
 let client: DbClient
 
 beforeAll(async () => {
-  cluster = await startPostgres()
+  cluster = await startTestDatabase()
   client = createDb({ url: cluster.url })
   await runMigrations(client.db, MIGRATIONS)
 }, 60_000)
