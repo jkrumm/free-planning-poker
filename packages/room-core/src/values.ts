@@ -46,6 +46,19 @@ export function parseSlug(input: unknown): Slug | undefined {
   return NUMBER_SLUG.test(slug) || NAME_SLUG.test(slug) ? (slug as Slug) : undefined
 }
 
+/** Words the room app's own addresses take: `/room/new` creates a room, so a team may not book it. */
+const RESERVED_NAMES: ReadonlySet<string> = new Set(['new'])
+
+/**
+ * A name a team may book, exactly as typed: 3 to 30 characters of a-z, 0-9 and - with at least one letter, and no word
+ * the app takes. The API's rule, and the one the room's field holds a value against.
+ */
+export function parseRoomName(input: unknown): Slug | undefined {
+  const slug = parseSlug(input)
+  if (slug === undefined || slug !== input) return undefined
+  return /^\d+$/.test(slug) || RESERVED_NAMES.has(slug) ? undefined : slug
+}
+
 /**
  * The address a v1 room link leads to in v9. v1 read `/room/<x>` lowercased and trimmed and kept any 2 to 15 characters
  * as a name, so the importer and the room shell map a v1 name by this one function: an address valid already is itself;

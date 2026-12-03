@@ -3,8 +3,13 @@
  * clock stand in for the server, each seat is an app of its own in a DOM (happy-dom) with its own storage, and time
  * moves only when the test says so. A seat's app is what a browser tab runs; nothing in it is replaced but its ports.
  */
-import type { ClientPorts, StorageLike } from '@fpp/room-client'
-import { createLocalStore, createRoomClient } from '@fpp/room-client'
+import {
+  createLocalStore,
+  createRoomClient,
+  type ClientPorts,
+  type LocalStore,
+  type StorageLike,
+} from '@fpp/room-client'
 import { createRoomRuntime, DEFAULT_SETTINGS, type RoomRuntime } from '@fpp/room-core/server'
 import {
   checker,
@@ -127,6 +132,11 @@ export function createWorld(
     restore: () => {
       line.down = false
     },
+    /** The room's primary address changed over HTTP: what `PUT /api/rooms/:slug/name` does to the live room. */
+    rename: (slug: string) =>
+      act(async () => {
+        runtime!.setSlug(ROOM, parseSlug(slug)!)
+      }),
     /** Lets `ms` of simulated time pass, frames included, with React's updates flushed. */
     advance: (ms: number) =>
       act(async () => {
@@ -187,6 +197,8 @@ export type Seat = {
   readonly copied: string[]
   /** Everything the app's storage holds, keys and values. */
   readonly stored: () => string
+  /** The address bar: path, query and fragment. */
+  readonly location: () => string
   /** The fetch calls the app made, in order. */
   readonly requests: {
     readonly url: string
@@ -227,6 +239,10 @@ export async function openSeat(
     readonly share?: AppEnv['share']
     /** Whether the system asks for reduced motion; it does by default, so nothing waits on an animation. */
     readonly reducedMotion?: boolean
+    /** The client's lookup before `hello`; a seat without one connects at once. */
+    readonly lookup?: ClientPorts['lookup']
+    /** What the device remembers before the page opens. */
+    readonly remember?: (store: LocalStore) => void
     /** The room's features, where a test hands in a registry of its own. */
     readonly features?: readonly RoomFeature[]
   },
@@ -247,9 +263,11 @@ export async function openSeat(
     timers,
     signals: { onOnline: () => () => {}, onVisible: () => () => {} },
     random: randomFloat,
+    ...(options.lookup === undefined ? {} : { lookup: options.lookup }),
   }
   const store = createLocalStore({ storage, now: world.clock.now, random: randomFloat })
   if (options.profile !== undefined) store.profile.set({ name: options.profile, avatar: 'seed' })
+  options.remember?.(store)
   const requests: Seat['requests'] = []
   const sent: Seat['sent'] = []
   const telemetry = createBrowserTelemetry({
@@ -332,6 +350,7 @@ export async function openSeat(
     copied,
     stored: () => JSON.stringify([...storage.values]),
     requests,
+    location: () => history.location.href,
     byId,
     allById: (id) => [...container.querySelectorAll<HTMLElement>(`[data-testid="${id}"]`)],
     maybeById: (id) => container.querySelector<HTMLElement>(`[data-testid="${id}"]`),

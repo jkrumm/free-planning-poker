@@ -45,7 +45,7 @@ export const SETTINGS_STATES = [
 
 export type State = {
   /** The directory under src/features the screen belongs to; `room` is the shell's frame. */
-  readonly feature: 'access' | 'lobby' | 'room' | 'round' | 'settings'
+  readonly feature: 'access' | 'address' | 'lobby' | 'room' | 'round' | 'settings'
   readonly name: string
   /** The test id that says the screen is there. */
   readonly ready: string
@@ -97,6 +97,12 @@ const ACCESS_STATES = [
   'locked-refused',
 ] as const
 
+/**
+ * "Room address" in the settings sheet with a free name typed, a taken one and a booked name (room.ui.ts opens the
+ * sheet and types), and the screen of an address that changed hands.
+ */
+const ADDRESS_STATES = ['free', 'taken', 'booked', 'changed-hands'] as const
+
 export const STATES: readonly State[] = [
   /** The name field a device without a name sees. */
   room('name', 'name-input'),
@@ -116,6 +122,7 @@ export const STATES: readonly State[] = [
   lobby('not-found', 'back-to-rooms'),
   ...ACCESS_STATES.map((name) => access(name)),
   ...SETTINGS_STATES.map(({ name, ready }): State => ({ feature: 'settings', name, ready })),
+  ...ADDRESS_STATES.map((name): State => ({ feature: 'address', name, ready: 'status' })),
 ]
 
 export type Case = {
@@ -171,6 +178,11 @@ const SHOTS: readonly Case[] = [
   ...ACCESS_STATES.flatMap((name) =>
     ([360, 1280] as const).flatMap((width) =>
       THEMES.map((theme) => shot(`access--${name}`, width, theme, 'en')),
+    ),
+  ),
+  ...ADDRESS_STATES.flatMap((name) =>
+    ([360, 1280] as const).flatMap((width) =>
+      THEMES.map((theme) => shot(`address--${name}`, width, theme, 'en')),
     ),
   ),
   ...[2, 5, 16, 30].map((seats) => shot(`room--${seats}-voting`, 360, 'light', 'pseudo')),

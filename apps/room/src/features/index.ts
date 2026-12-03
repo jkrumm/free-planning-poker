@@ -5,11 +5,10 @@
  * apps/room/AGENTS.md.
  */
 export { feature as access } from './access/feature.tsx'
+export { feature as address } from './address/feature.tsx'
 export { feature as errors } from './errors/feature.tsx'
 export { feature as feedback } from './feedback/feature.tsx'
 export { feature as language } from './language/feature.tsx'
-export { feature as plainAccess } from './plain-access/feature.tsx'
-export { feature as plainSettings } from './plain-settings/feature.tsx'
 export { feature as plainTopics } from './plain-topics/feature.tsx'
 export { feature as round } from './round/feature.tsx'
 export { feature as settings } from './settings/feature.tsx'

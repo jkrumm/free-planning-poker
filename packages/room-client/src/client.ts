@@ -271,10 +271,13 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     failPending('lost')
   }
 
-  function remember(view: View) {
+  function remember(view: View, former?: Slug) {
     if (slug === undefined) return
     const address = view.room.slug
-    const existing = store.recent.get(slug) ?? store.recent.get(address)
+    const existing =
+      store.recent.get(slug) ??
+      (former === undefined ? undefined : store.recent.get(former)) ??
+      store.recent.get(address)
     const locked = view.room.access === 'locked'
     store.recent.upsert({
       slug: address,
@@ -285,6 +288,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
       visitedAt: timers.now(),
     })
     if (address !== slug) store.recent.remove(slug)
+    if (former !== undefined && former !== address) store.recent.remove(former)
     if (token !== null) {
       store.seat.set(slug, token)
       store.seat.set(address, token)
@@ -524,6 +528,8 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
       confirmed = null
       failPending('lost')
     }
+    // A rename the page missed while it was away leaves the address it last saw behind.
+    const former = state.view?.room.slug
     set({
       status: 'live',
       view: frame.view,
@@ -531,7 +537,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
       codeRefused: false,
       build: typeof frame.build === 'string' ? frame.build : null,
     })
-    remember(frame.view)
+    remember(frame.view, former)
     resume(frame.view)
   }
 
@@ -580,7 +586,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
       room.code !== view.room.code ||
       room.slug !== view.room.slug
     )
-      remember(next)
+      remember(next, view.room.slug)
   }
 
   function answer(id: string, result: CommandResult) {

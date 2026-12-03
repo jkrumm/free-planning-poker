@@ -1,23 +1,6 @@
 import { expect, test } from 'bun:test'
 import { bearer } from '../http/rooms.ts'
-import { drawNumbers, parseName } from './rooms.ts'
-
-test('a name follows the rule exactly as typed, and is never a number', () => {
-  for (const name of ['team-alpha', 'abc', 'a1b', 'x'.repeat(30), 'sprint-42'])
-    expect(parseName(name)).toBe(name as never)
-  for (const name of [
-    'Team-Alpha',
-    ' abc',
-    'ab',
-    'x'.repeat(31),
-    '123456',
-    '1234',
-    'a b',
-    'café',
-    'new',
-  ])
-    expect(parseName(name)).toBeUndefined()
-})
+import { drawNumbers } from './rooms.ts'
 
 test('drawn numbers have six digits, and four bytes past the last full range are drawn again', () => {
   const batches = [

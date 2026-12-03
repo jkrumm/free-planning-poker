@@ -48,6 +48,7 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `code-refused` | alert: wrong password |
 | `code-paused` | alert: too many wrong passwords, with the seconds until the next try |
 | `accept-new-room` | button: take the address as a new room (status `changed-hands`) |
+| `to-rooms` | link: to /room instead (status `changed-hands`) |
 | `rejoin` | button: take a seat again (status `kicked` or `gone`) |
 | `reload` | button: reload (status `reload-required`) |
 | **Seats** | |
@@ -108,8 +109,6 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `avatar-picture`, `avatar-reroll` | the avatar drawn from this device's seed, and the button for a new one |
 | `pref-sound`, `pref-calm`, `pref-haptics` | switches: sound, calm mode, vibration |
 | `pref-view` | the view switch (automatic, table, grid) |
-| **Room title** (a panel until v9-room-address) | |
-| `room-title`, `room-title-save` | field and button: the room's title |
 | **Inviting** | |
 | `invite` | button in the bar: copies the invite link and opens the panel |
 | `invite-panel` | the panel the button opens |
@@ -125,10 +124,12 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `lock-generated` | button: lock with a generated password, or change to one |
 | `sign-out` | switch: everyone else enters again |
 | `unlock` | button: unlock |
-| `access-outcome` | status of the last lock request (in the lock section) or name request (in the address panel); `data-outcome` |
-| **Address** | |
-| `book-name`, `book-name-submit` | field and button: book a name |
-| `room-address` | text: the room's primary address |
+| `access-outcome` | status of the last lock request (in the lock section) or name request (in the address section); `data-outcome` |
+| **Address (settings sheet)** | |
+| `room-address` | text: the room's primary address, a number or a name |
+| `book-name`, `book-name-submit` | field and button: book a name, or change it |
+| `name-check` | status of what is typed; `data-state` is `invalid`, `checking`, `free`, `taken`, `mine` (a former name of this room), `current` or `unknown` |
+| `room-title`, `room-title-save` | field and button: the room's display name |
 | **Feedback (the panel)** | |
 | `feedback-form` | the form: a title and optional details, sent to the factory's door |
 | `feedback-title` | field: the title, required, at most 200 characters |
