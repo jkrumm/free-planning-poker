@@ -388,8 +388,11 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
   }
   const store = createLocalStore({ storage, now: () => now, random: ports.random })
   if (state.name !== 'name') store.profile.set({ name: 'Mara', avatar: 'seed' })
-  // The summary route answers a seat of the room: the page opens the room at ADDRESS with this secret.
-  if (state.feature === 'summary') store.seat.set(parseSlug(ADDRESS)!, 'seat-secret')
+  // Every room is read by a seat that holds its secret, under the address the page opens it at and the room's own: the
+  // summary panel beside the table reads with it, and a read that is refused would draw an alert in a screenshot.
+  if (frame !== null)
+    for (const slug of new Set([ADDRESS, frame.view.room.slug]))
+      store.seat.set(parseSlug(slug)!, 'seat-secret')
   if (state.feature === 'home' && state.name !== 'empty') recentRooms(store)
   const client = frame === null ? null : clientOf(state, frame.view, now)
   const env: AppEnv = {
@@ -402,13 +405,17 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
     origin: 'https://example.com',
     // `new-failed` is answered with an error; every other request stays open.
     // `feedback-refused` is answered with a 429: the window of the feedback route, the refusal the panel shows.
+    // The panel's summary read is answered only in the summary states; elsewhere it stays open, so the panel is the same
+    // in every screenshot and no state waits on it.
     fetch: (url) =>
-      state.feature === 'summary'
-        ? Promise.resolve({
-            status: 200,
-            json: async () => summaryBody(state.name),
-            text: async () => '',
-          })
+      new URL(url).pathname.endsWith('/summary')
+        ? state.feature === 'summary'
+          ? Promise.resolve({
+              status: 200,
+              json: async () => summaryBody(state.name),
+              text: async () => '',
+            })
+          : new Promise(() => {})
         : state.feature === 'address'
           ? addressLookup(url)
           : state.feature === 'home'
