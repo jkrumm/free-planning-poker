@@ -40,16 +40,16 @@ msgstr ""
 msgid "Keep voting"
 msgstr ""
 
-#: ../../apps/room/src/features/round/missing-seats.tsx
-msgid "Still thinking"
-msgstr ""
-
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "Someone is waiting for your card"
 msgstr ""
 
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "Cards revealed. Spread from {low} to {high}."
+msgstr ""
+
+#: ../../apps/room/src/features/round/missing-seats.tsx
+msgid "Not voted yet"
 msgstr ""
 
 #: ../../apps/room/src/features/round/use-round-voice.ts

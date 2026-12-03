@@ -64,24 +64,26 @@ function Bar(props: { readonly view: View }) {
           <div className="flex flex-wrap items-center gap-3">
             <VoteMeter voters={voters} progress={progress} />
             <RevealCountdown round={round} now={now} />
-            {own?.voted === true ? (
+            <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
+              {own?.voted === true ? (
+                <Button
+                  variant="ghost"
+                  data-testid="clear-vote"
+                  onClick={() => void run({ type: 'poker.clearVote', payload: { round: id } })}
+                >
+                  {t`Take back my vote`}
+                </Button>
+              ) : null}
               <Button
-                variant="ghost"
-                data-testid="clear-vote"
-                onClick={() => void run({ type: 'poker.clearVote', payload: { round: id } })}
+                variant="primary"
+                data-testid="reveal"
+                disabled={voted === 0}
+                onClick={() => void run({ type: 'poker.reveal', payload: { round: id } })}
               >
-                {t`Take back my vote`}
+                <Eye aria-hidden className="size-icon" />
+                {t`Reveal cards`}
               </Button>
-            ) : null}
-            <Button
-              variant="primary"
-              data-testid="reveal"
-              disabled={voted === 0}
-              onClick={() => void run({ type: 'poker.reveal', payload: { round: id } })}
-            >
-              <Eye aria-hidden className="size-icon" />
-              {t`Reveal cards`}
-            </Button>
+            </div>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-end gap-2">
