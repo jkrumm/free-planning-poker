@@ -22,7 +22,8 @@ Every version is pinned exactly and was checked with `agw web package` on 2026-1
 | Lingui | 6.12.0 | `packages/i18n`, `apps/room` | `@lingui/core`, `react`, `cli`, `vite-plugin` (native macro transform: no Babel step for macros). Its Bun twin for tests is `apps/room/test/lingui-bun.ts` |
 | happy-dom | 21.0.4 | `apps/room` | the DOM of the component tests, through `@happy-dom/global-registrator` |
 | Effect | 4.1.4 | `apps/api` | checked with `agw web package` on 2026-11-22; 4.1.5 was two days old and inside the cooldown. Only in `apps/api/src/app`, `src/db`, `src/jobs`; nothing from `effect/unstable`. Drizzle 0.45 has no Effect integration, so the adapters wrap each repository call in `Effect.tryPromise` (`src/db/resilience.ts`) |
-| Elysia | 2.0.0-rc.3 | `apps/api` | by the owner's ruling; never installed by tag. Its peers `typebox` 1.4.7, `exact-mirror` 1.2.7 and `openapi-types` 12.1.3 are pinned beside it |
+| Elysia | 2.0.0-rc.5 | `apps/api` | by the owner's ruling; never installed by tag, and moved only with basalt-server's `versions.json` (`basalt-server doctor` fails another). Its peers `typebox` 1.4.7, `exact-mirror` 1.2.8 and `openapi-types` 12.1.3 are pinned beside it |
+| basalt-server | 1.0.0 | `apps/api`, `packages/test-kit` | the lifecycle, `startTelemetry`, the test kit, the lint preset and `doctor`; the owner's package, exempt from the cooldown |
 
 `bunfig.toml` sets the isolated linker (a package resolves only what it declares), exact pins for `bun add`, and a 3-day release-age cooldown. CI installs with `bun install --frozen-lockfile`.
 
