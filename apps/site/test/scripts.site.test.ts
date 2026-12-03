@@ -12,9 +12,23 @@ describe.each(allOutputs)('zero JavaScript by default, build %s', (output) => {
 test('every allowlist entry names its page and gives a reason', () => {
   for (const entry of allowlist) {
     expect(entry.reason.length).toBeGreaterThan(40)
-    expect(entry.match).toMatch(/^[\w./-]*\.html: <script/)
+    // A script of a named page, or one emitted file named by its chunk.
+    expect(entry.match).toMatch(/^[\w./-]*\.html: <script|^_astro\/[\w-]+\.$/)
   }
   expect(allowlist.map((entry) => entry.match)).toEqual([
+    '_astro/figures.',
+    '_astro/weeks.',
+    '_astro/cards.',
+    '_astro/when.',
+    '_astro/read-at.',
+    '_astro/series.',
+    '_astro/bars.',
+    '_astro/canvas.',
+    '_astro/client.',
+    '_astro/react.',
+    '_astro/react-dom.',
+    'analytics.html: <script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()}',
+    'analytics.html: <script>(function(){function e(t){"@babel/helpers - typeof"',
     '.html: <script>(function(){var d=document.documentElement,a="data-theme",c=null,v;',
     '.html: <script>(function(){var d=document,r=d.documentElement,k="basalt:scheme"',
     'contact.html: <script type="module">',

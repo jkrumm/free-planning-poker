@@ -108,6 +108,7 @@
         "@astrojs/rss": "4.0.19",
         "@astrojs/sitemap": "3.7.6",
         "@fontsource/inter": "5.3.0",
+        "@fpp/room-core": "workspace:*",
         "@fpp/telemetry": "workspace:*",
         "@resvg/resvg-js": "2.6.2",
         "astro": "7.4.13",
@@ -120,6 +121,7 @@
       "devDependencies": {
         "@astrojs/check": "0.9.12",
         "@tailwindcss/vite": "4.3.5",
+        "@types/react": "19.3.0",
         "wrangler": "4.168.0",
       },
     },

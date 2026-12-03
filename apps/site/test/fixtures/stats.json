@@ -1,0 +1,1195 @@
+{
+  "version": 1,
+  "computedAt": "2026-11-30T08:15:00.000Z",
+  "totals": {
+    "rounds": 48213,
+    "votes": 231904,
+    "roomsCreated": 9137,
+    "consensusRounds": 17555
+  },
+  "consensusRate": 0.3641134133947276,
+  "weeks": [
+    {
+      "week": "2025-12-08",
+      "rounds": 400,
+      "consensus": 100
+    },
+    {
+      "week": "2025-12-15",
+      "rounds": 537,
+      "consensus": 172
+    },
+    {
+      "week": "2025-12-22",
+      "rounds": 674,
+      "consensus": 263
+    },
+    {
+      "week": "2025-12-29",
+      "rounds": 811,
+      "consensus": 373
+    },
+    {
+      "week": "2026-01-05",
+      "rounds": 948,
+      "consensus": 502
+    },
+    {
+      "week": "2026-01-12",
+      "rounds": 0,
+      "consensus": 0
+    },
+    {
+      "week": "2026-01-19",
+      "rounds": 622,
+      "consensus": 230
+    },
+    {
+      "week": "2026-01-26",
+      "rounds": 759,
+      "consensus": 334
+    },
+    {
+      "week": "2026-02-02",
+      "rounds": 896,
+      "consensus": 457
+    },
+    {
+      "week": "2026-02-09",
+      "rounds": 433,
+      "consensus": 121
+    },
+    {
+      "week": "2026-02-16",
+      "rounds": 570,
+      "consensus": 200
+    },
+    {
+      "week": "2026-02-23",
+      "rounds": 707,
+      "consensus": 297
+    },
+    {
+      "week": "2026-03-02",
+      "rounds": 844,
+      "consensus": 414
+    },
+    {
+      "week": "2026-03-09",
+      "rounds": 981,
+      "consensus": 255
+    },
+    {
+      "week": "2026-03-16",
+      "rounds": 518,
+      "consensus": 171
+    },
+    {
+      "week": "2026-03-23",
+      "rounds": 655,
+      "consensus": 262
+    },
+    {
+      "week": "2026-03-30",
+      "rounds": 792,
+      "consensus": 372
+    },
+    {
+      "week": "2026-04-06",
+      "rounds": 929,
+      "consensus": 502
+    },
+    {
+      "week": "2026-04-13",
+      "rounds": 0,
+      "consensus": 0
+    },
+    {
+      "week": "2026-04-20",
+      "rounds": 603,
+      "consensus": 229
+    },
+    {
+      "week": "2026-04-27",
+      "rounds": 740,
+      "consensus": 333
+    },
+    {
+      "week": "2026-05-04",
+      "rounds": 877,
+      "consensus": 456
+    },
+    {
+      "week": "2026-05-11",
+      "rounds": 414,
+      "consensus": 120
+    },
+    {
+      "week": "2026-05-18",
+      "rounds": 551,
+      "consensus": 198
+    },
+    {
+      "week": "2026-05-25",
+      "rounds": 688,
+      "consensus": 296
+    },
+    {
+      "week": "2026-06-01",
+      "rounds": 825,
+      "consensus": 413
+    },
+    {
+      "week": "2026-06-08",
+      "rounds": 962,
+      "consensus": 260
+    },
+    {
+      "week": "2026-06-15",
+      "rounds": 499,
+      "consensus": 170
+    },
+    {
+      "week": "2026-06-22",
+      "rounds": 636,
+      "consensus": 261
+    },
+    {
+      "week": "2026-06-29",
+      "rounds": 773,
+      "consensus": 371
+    },
+    {
+      "week": "2026-07-06",
+      "rounds": 910,
+      "consensus": 228
+    },
+    {
+      "week": "2026-07-13",
+      "rounds": 0,
+      "consensus": 0
+    },
+    {
+      "week": "2026-07-20",
+      "rounds": 584,
+      "consensus": 228
+    },
+    {
+      "week": "2026-07-27",
+      "rounds": 721,
+      "consensus": 332
+    },
+    {
+      "week": "2026-08-03",
+      "rounds": 858,
+      "consensus": 455
+    },
+    {
+      "week": "2026-08-10",
+      "rounds": 995,
+      "consensus": 299
+    },
+    {
+      "week": "2026-08-17",
+      "rounds": 532,
+      "consensus": 197
+    },
+    {
+      "week": "2026-08-24",
+      "rounds": 669,
+      "consensus": 294
+    },
+    {
+      "week": "2026-08-31",
+      "rounds": 806,
+      "consensus": 411
+    },
+    {
+      "week": "2026-09-07",
+      "rounds": 943,
+      "consensus": 264
+    },
+    {
+      "week": "2026-09-14",
+      "rounds": 480,
+      "consensus": 168
+    },
+    {
+      "week": "2026-09-21",
+      "rounds": 617,
+      "consensus": 259
+    },
+    {
+      "week": "2026-09-28",
+      "rounds": 754,
+      "consensus": 369
+    },
+    {
+      "week": "2026-10-05",
+      "rounds": 891,
+      "consensus": 232
+    },
+    {
+      "week": "2026-10-12",
+      "rounds": 0,
+      "consensus": 0
+    },
+    {
+      "week": "2026-10-19",
+      "rounds": 565,
+      "consensus": 226
+    },
+    {
+      "week": "2026-10-26",
+      "rounds": 702,
+      "consensus": 330
+    },
+    {
+      "week": "2026-11-02",
+      "rounds": 839,
+      "consensus": 453
+    },
+    {
+      "week": "2026-11-09",
+      "rounds": 976,
+      "consensus": 303
+    },
+    {
+      "week": "2026-11-16",
+      "rounds": 513,
+      "consensus": 195
+    },
+    {
+      "week": "2026-11-23",
+      "rounds": 650,
+      "consensus": 293
+    },
+    {
+      "week": "2026-11-30",
+      "rounds": 787,
+      "consensus": 409
+    }
+  ],
+  "cards": [
+    {
+      "deck": "fibonacci",
+      "label": "5",
+      "votes": 61234
+    },
+    {
+      "deck": "fibonacci",
+      "label": "3",
+      "votes": 55120
+    },
+    {
+      "deck": "fibonacci",
+      "label": "8",
+      "votes": 40311
+    },
+    {
+      "deck": "fibonacci",
+      "label": "2",
+      "votes": 30877
+    },
+    {
+      "deck": "fibonacci",
+      "label": "13",
+      "votes": 17544
+    },
+    {
+      "deck": "fibonacci",
+      "label": "1",
+      "votes": 12011
+    },
+    {
+      "deck": "fibonacci",
+      "label": "?",
+      "votes": 4102
+    },
+    {
+      "deck": "t-shirt",
+      "label": "M",
+      "votes": 3912
+    },
+    {
+      "deck": "t-shirt",
+      "label": "S",
+      "votes": 2788
+    },
+    {
+      "deck": "t-shirt",
+      "label": "L",
+      "votes": 2410
+    },
+    {
+      "deck": "t-shirt",
+      "label": "XL",
+      "votes": 905
+    }
+  ],
+  "heatmap": [
+    {
+      "weekday": 1,
+      "hour": 0,
+      "rounds": 0
+    },
+    {
+      "weekday": 1,
+      "hour": 1,
+      "rounds": 2
+    },
+    {
+      "weekday": 1,
+      "hour": 2,
+      "rounds": 4
+    },
+    {
+      "weekday": 1,
+      "hour": 3,
+      "rounds": 6
+    },
+    {
+      "weekday": 1,
+      "hour": 4,
+      "rounds": 8
+    },
+    {
+      "weekday": 1,
+      "hour": 5,
+      "rounds": 1
+    },
+    {
+      "weekday": 1,
+      "hour": 6,
+      "rounds": 3
+    },
+    {
+      "weekday": 1,
+      "hour": 7,
+      "rounds": 251
+    },
+    {
+      "weekday": 1,
+      "hour": 8,
+      "rounds": 94
+    },
+    {
+      "weekday": 1,
+      "hour": 9,
+      "rounds": 147
+    },
+    {
+      "weekday": 1,
+      "hour": 10,
+      "rounds": 200
+    },
+    {
+      "weekday": 1,
+      "hour": 11,
+      "rounds": 253
+    },
+    {
+      "weekday": 1,
+      "hour": 12,
+      "rounds": 96
+    },
+    {
+      "weekday": 1,
+      "hour": 13,
+      "rounds": 149
+    },
+    {
+      "weekday": 1,
+      "hour": 14,
+      "rounds": 202
+    },
+    {
+      "weekday": 1,
+      "hour": 15,
+      "rounds": 255
+    },
+    {
+      "weekday": 1,
+      "hour": 16,
+      "rounds": 98
+    },
+    {
+      "weekday": 1,
+      "hour": 17,
+      "rounds": 7
+    },
+    {
+      "weekday": 1,
+      "hour": 18,
+      "rounds": 0
+    },
+    {
+      "weekday": 1,
+      "hour": 19,
+      "rounds": 2
+    },
+    {
+      "weekday": 1,
+      "hour": 20,
+      "rounds": 4
+    },
+    {
+      "weekday": 1,
+      "hour": 21,
+      "rounds": 6
+    },
+    {
+      "weekday": 1,
+      "hour": 22,
+      "rounds": 8
+    },
+    {
+      "weekday": 1,
+      "hour": 23,
+      "rounds": 1
+    },
+    {
+      "weekday": 2,
+      "hour": 0,
+      "rounds": 3
+    },
+    {
+      "weekday": 2,
+      "hour": 1,
+      "rounds": 5
+    },
+    {
+      "weekday": 2,
+      "hour": 2,
+      "rounds": 7
+    },
+    {
+      "weekday": 2,
+      "hour": 3,
+      "rounds": 0
+    },
+    {
+      "weekday": 2,
+      "hour": 4,
+      "rounds": 2
+    },
+    {
+      "weekday": 2,
+      "hour": 5,
+      "rounds": 4
+    },
+    {
+      "weekday": 2,
+      "hour": 6,
+      "rounds": 6
+    },
+    {
+      "weekday": 2,
+      "hour": 7,
+      "rounds": 263
+    },
+    {
+      "weekday": 2,
+      "hour": 8,
+      "rounds": 106
+    },
+    {
+      "weekday": 2,
+      "hour": 9,
+      "rounds": 159
+    },
+    {
+      "weekday": 2,
+      "hour": 10,
+      "rounds": 212
+    },
+    {
+      "weekday": 2,
+      "hour": 11,
+      "rounds": 265
+    },
+    {
+      "weekday": 2,
+      "hour": 12,
+      "rounds": 108
+    },
+    {
+      "weekday": 2,
+      "hour": 13,
+      "rounds": 161
+    },
+    {
+      "weekday": 2,
+      "hour": 14,
+      "rounds": 214
+    },
+    {
+      "weekday": 2,
+      "hour": 15,
+      "rounds": 267
+    },
+    {
+      "weekday": 2,
+      "hour": 16,
+      "rounds": 110
+    },
+    {
+      "weekday": 2,
+      "hour": 17,
+      "rounds": 1
+    },
+    {
+      "weekday": 2,
+      "hour": 18,
+      "rounds": 3
+    },
+    {
+      "weekday": 2,
+      "hour": 19,
+      "rounds": 5
+    },
+    {
+      "weekday": 2,
+      "hour": 20,
+      "rounds": 7
+    },
+    {
+      "weekday": 2,
+      "hour": 21,
+      "rounds": 0
+    },
+    {
+      "weekday": 2,
+      "hour": 22,
+      "rounds": 2
+    },
+    {
+      "weekday": 2,
+      "hour": 23,
+      "rounds": 4
+    },
+    {
+      "weekday": 3,
+      "hour": 0,
+      "rounds": 6
+    },
+    {
+      "weekday": 3,
+      "hour": 1,
+      "rounds": 8
+    },
+    {
+      "weekday": 3,
+      "hour": 2,
+      "rounds": 1
+    },
+    {
+      "weekday": 3,
+      "hour": 3,
+      "rounds": 3
+    },
+    {
+      "weekday": 3,
+      "hour": 4,
+      "rounds": 5
+    },
+    {
+      "weekday": 3,
+      "hour": 5,
+      "rounds": 7
+    },
+    {
+      "weekday": 3,
+      "hour": 6,
+      "rounds": 0
+    },
+    {
+      "weekday": 3,
+      "hour": 7,
+      "rounds": 275
+    },
+    {
+      "weekday": 3,
+      "hour": 8,
+      "rounds": 118
+    },
+    {
+      "weekday": 3,
+      "hour": 9,
+      "rounds": 171
+    },
+    {
+      "weekday": 3,
+      "hour": 10,
+      "rounds": 224
+    },
+    {
+      "weekday": 3,
+      "hour": 11,
+      "rounds": 277
+    },
+    {
+      "weekday": 3,
+      "hour": 12,
+      "rounds": 120
+    },
+    {
+      "weekday": 3,
+      "hour": 13,
+      "rounds": 173
+    },
+    {
+      "weekday": 3,
+      "hour": 14,
+      "rounds": 226
+    },
+    {
+      "weekday": 3,
+      "hour": 15,
+      "rounds": 279
+    },
+    {
+      "weekday": 3,
+      "hour": 16,
+      "rounds": 122
+    },
+    {
+      "weekday": 3,
+      "hour": 17,
+      "rounds": 4
+    },
+    {
+      "weekday": 3,
+      "hour": 18,
+      "rounds": 6
+    },
+    {
+      "weekday": 3,
+      "hour": 19,
+      "rounds": 8
+    },
+    {
+      "weekday": 3,
+      "hour": 20,
+      "rounds": 1
+    },
+    {
+      "weekday": 3,
+      "hour": 21,
+      "rounds": 3
+    },
+    {
+      "weekday": 3,
+      "hour": 22,
+      "rounds": 5
+    },
+    {
+      "weekday": 3,
+      "hour": 23,
+      "rounds": 7
+    },
+    {
+      "weekday": 4,
+      "hour": 0,
+      "rounds": 0
+    },
+    {
+      "weekday": 4,
+      "hour": 1,
+      "rounds": 2
+    },
+    {
+      "weekday": 4,
+      "hour": 2,
+      "rounds": 4
+    },
+    {
+      "weekday": 4,
+      "hour": 3,
+      "rounds": 6
+    },
+    {
+      "weekday": 4,
+      "hour": 4,
+      "rounds": 8
+    },
+    {
+      "weekday": 4,
+      "hour": 5,
+      "rounds": 1
+    },
+    {
+      "weekday": 4,
+      "hour": 6,
+      "rounds": 3
+    },
+    {
+      "weekday": 4,
+      "hour": 7,
+      "rounds": 287
+    },
+    {
+      "weekday": 4,
+      "hour": 8,
+      "rounds": 130
+    },
+    {
+      "weekday": 4,
+      "hour": 9,
+      "rounds": 183
+    },
+    {
+      "weekday": 4,
+      "hour": 10,
+      "rounds": 236
+    },
+    {
+      "weekday": 4,
+      "hour": 11,
+      "rounds": 289
+    },
+    {
+      "weekday": 4,
+      "hour": 12,
+      "rounds": 132
+    },
+    {
+      "weekday": 4,
+      "hour": 13,
+      "rounds": 185
+    },
+    {
+      "weekday": 4,
+      "hour": 14,
+      "rounds": 238
+    },
+    {
+      "weekday": 4,
+      "hour": 15,
+      "rounds": 291
+    },
+    {
+      "weekday": 4,
+      "hour": 16,
+      "rounds": 134
+    },
+    {
+      "weekday": 4,
+      "hour": 17,
+      "rounds": 7
+    },
+    {
+      "weekday": 4,
+      "hour": 18,
+      "rounds": 0
+    },
+    {
+      "weekday": 4,
+      "hour": 19,
+      "rounds": 2
+    },
+    {
+      "weekday": 4,
+      "hour": 20,
+      "rounds": 4
+    },
+    {
+      "weekday": 4,
+      "hour": 21,
+      "rounds": 6
+    },
+    {
+      "weekday": 4,
+      "hour": 22,
+      "rounds": 8
+    },
+    {
+      "weekday": 4,
+      "hour": 23,
+      "rounds": 1
+    },
+    {
+      "weekday": 5,
+      "hour": 0,
+      "rounds": 3
+    },
+    {
+      "weekday": 5,
+      "hour": 1,
+      "rounds": 5
+    },
+    {
+      "weekday": 5,
+      "hour": 2,
+      "rounds": 7
+    },
+    {
+      "weekday": 5,
+      "hour": 3,
+      "rounds": 0
+    },
+    {
+      "weekday": 5,
+      "hour": 4,
+      "rounds": 2
+    },
+    {
+      "weekday": 5,
+      "hour": 5,
+      "rounds": 4
+    },
+    {
+      "weekday": 5,
+      "hour": 6,
+      "rounds": 6
+    },
+    {
+      "weekday": 5,
+      "hour": 7,
+      "rounds": 299
+    },
+    {
+      "weekday": 5,
+      "hour": 8,
+      "rounds": 142
+    },
+    {
+      "weekday": 5,
+      "hour": 9,
+      "rounds": 195
+    },
+    {
+      "weekday": 5,
+      "hour": 10,
+      "rounds": 248
+    },
+    {
+      "weekday": 5,
+      "hour": 11,
+      "rounds": 91
+    },
+    {
+      "weekday": 5,
+      "hour": 12,
+      "rounds": 144
+    },
+    {
+      "weekday": 5,
+      "hour": 13,
+      "rounds": 197
+    },
+    {
+      "weekday": 5,
+      "hour": 14,
+      "rounds": 250
+    },
+    {
+      "weekday": 5,
+      "hour": 15,
+      "rounds": 93
+    },
+    {
+      "weekday": 5,
+      "hour": 16,
+      "rounds": 146
+    },
+    {
+      "weekday": 5,
+      "hour": 17,
+      "rounds": 1
+    },
+    {
+      "weekday": 5,
+      "hour": 18,
+      "rounds": 3
+    },
+    {
+      "weekday": 5,
+      "hour": 19,
+      "rounds": 5
+    },
+    {
+      "weekday": 5,
+      "hour": 20,
+      "rounds": 7
+    },
+    {
+      "weekday": 5,
+      "hour": 21,
+      "rounds": 0
+    },
+    {
+      "weekday": 5,
+      "hour": 22,
+      "rounds": 2
+    },
+    {
+      "weekday": 5,
+      "hour": 23,
+      "rounds": 4
+    },
+    {
+      "weekday": 6,
+      "hour": 0,
+      "rounds": 6
+    },
+    {
+      "weekday": 6,
+      "hour": 1,
+      "rounds": 8
+    },
+    {
+      "weekday": 6,
+      "hour": 2,
+      "rounds": 1
+    },
+    {
+      "weekday": 6,
+      "hour": 3,
+      "rounds": 3
+    },
+    {
+      "weekday": 6,
+      "hour": 4,
+      "rounds": 5
+    },
+    {
+      "weekday": 6,
+      "hour": 5,
+      "rounds": 7
+    },
+    {
+      "weekday": 6,
+      "hour": 6,
+      "rounds": 0
+    },
+    {
+      "weekday": 6,
+      "hour": 7,
+      "rounds": 2
+    },
+    {
+      "weekday": 6,
+      "hour": 8,
+      "rounds": 4
+    },
+    {
+      "weekday": 6,
+      "hour": 9,
+      "rounds": 6
+    },
+    {
+      "weekday": 6,
+      "hour": 10,
+      "rounds": 8
+    },
+    {
+      "weekday": 6,
+      "hour": 11,
+      "rounds": 1
+    },
+    {
+      "weekday": 6,
+      "hour": 12,
+      "rounds": 3
+    },
+    {
+      "weekday": 6,
+      "hour": 13,
+      "rounds": 5
+    },
+    {
+      "weekday": 6,
+      "hour": 14,
+      "rounds": 7
+    },
+    {
+      "weekday": 6,
+      "hour": 15,
+      "rounds": 0
+    },
+    {
+      "weekday": 6,
+      "hour": 16,
+      "rounds": 2
+    },
+    {
+      "weekday": 6,
+      "hour": 17,
+      "rounds": 4
+    },
+    {
+      "weekday": 6,
+      "hour": 18,
+      "rounds": 6
+    },
+    {
+      "weekday": 6,
+      "hour": 19,
+      "rounds": 8
+    },
+    {
+      "weekday": 6,
+      "hour": 20,
+      "rounds": 1
+    },
+    {
+      "weekday": 6,
+      "hour": 21,
+      "rounds": 3
+    },
+    {
+      "weekday": 6,
+      "hour": 22,
+      "rounds": 5
+    },
+    {
+      "weekday": 6,
+      "hour": 23,
+      "rounds": 7
+    },
+    {
+      "weekday": 7,
+      "hour": 0,
+      "rounds": 0
+    },
+    {
+      "weekday": 7,
+      "hour": 1,
+      "rounds": 2
+    },
+    {
+      "weekday": 7,
+      "hour": 2,
+      "rounds": 4
+    },
+    {
+      "weekday": 7,
+      "hour": 3,
+      "rounds": 6
+    },
+    {
+      "weekday": 7,
+      "hour": 4,
+      "rounds": 8
+    },
+    {
+      "weekday": 7,
+      "hour": 5,
+      "rounds": 1
+    },
+    {
+      "weekday": 7,
+      "hour": 6,
+      "rounds": 3
+    },
+    {
+      "weekday": 7,
+      "hour": 7,
+      "rounds": 5
+    },
+    {
+      "weekday": 7,
+      "hour": 8,
+      "rounds": 7
+    },
+    {
+      "weekday": 7,
+      "hour": 9,
+      "rounds": 0
+    },
+    {
+      "weekday": 7,
+      "hour": 10,
+      "rounds": 2
+    },
+    {
+      "weekday": 7,
+      "hour": 11,
+      "rounds": 4
+    },
+    {
+      "weekday": 7,
+      "hour": 12,
+      "rounds": 6
+    },
+    {
+      "weekday": 7,
+      "hour": 13,
+      "rounds": 8
+    },
+    {
+      "weekday": 7,
+      "hour": 14,
+      "rounds": 1
+    },
+    {
+      "weekday": 7,
+      "hour": 15,
+      "rounds": 3
+    },
+    {
+      "weekday": 7,
+      "hour": 16,
+      "rounds": 5
+    },
+    {
+      "weekday": 7,
+      "hour": 17,
+      "rounds": 7
+    },
+    {
+      "weekday": 7,
+      "hour": 18,
+      "rounds": 0
+    },
+    {
+      "weekday": 7,
+      "hour": 19,
+      "rounds": 2
+    },
+    {
+      "weekday": 7,
+      "hour": 20,
+      "rounds": 4
+    },
+    {
+      "weekday": 7,
+      "hour": 21,
+      "rounds": 6
+    },
+    {
+      "weekday": 7,
+      "hour": 22,
+      "rounds": 8
+    },
+    {
+      "weekday": 7,
+      "hour": 23,
+      "rounds": 1
+    }
+  ],
+  "tablesOpen": 23,
+  "weekOverWeek": {
+    "workingDays": 3,
+    "current": {
+      "from": "2026-11-30",
+      "to": "2026-12-02",
+      "rounds": 612,
+      "votes": 2987,
+      "roomsCreated": 118
+    },
+    "previous": {
+      "from": "2026-11-23",
+      "to": "2026-11-25",
+      "rounds": 544,
+      "votes": 3120,
+      "roomsCreated": 118
+    },
+    "change": {
+      "rounds": 0.125,
+      "votes": -0.04262820512820513,
+      "roomsCreated": 0
+    }
+  }
+}

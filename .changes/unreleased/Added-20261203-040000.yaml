@@ -1,0 +1,3 @@
+kind: Added
+body: A public statistics page at /analytics with totals, rounds per week, card popularity, the consensus rate, tables open right now and when the world estimates. When the live figures cannot be read, it shows the last known ones with their date.
+time: 2026-12-03T04:00:00+01:00

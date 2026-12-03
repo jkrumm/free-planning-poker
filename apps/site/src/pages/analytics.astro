@@ -1,11 +1,40 @@
 ---
+import Article from '../components/schema/article.astro'
+import { Cards } from '../components/stats/cards.tsx'
+import { Figures } from '../components/stats/figures.tsx'
+import { format, percent, readAt } from '../components/stats/model.ts'
+import { Weeks } from '../components/stats/weeks.tsx'
+import { When } from '../components/stats/when.tsx'
 import Base from '../layouts/base.astro'
+import { buildSnapshot } from '../lib/stats-snapshot.ts'
+import { statsStrings as words } from '../strings.stats.en.ts'
+
+const { stats } = await buildSnapshot()
+const { computedAt, totals, consensusRate, weeks, cards, heatmap, tablesOpen, weekOverWeek } = stats
+
+const description = 'Public statistics of Free Planning Poker.'
+const published = new Date('2026-12-03T00:00:00Z')
+// The figures are the page's content: it was modified when they were read, never before it was published.
+const updated = new Date(Math.max(published.getTime(), Date.parse(computedAt)))
 ---
 
-<Base
-  title="Analytics"
-  description="Public statistics of Free Planning Poker. The figures return with the new statistics page."
->
-  <h1>Analytics</h1>
-  <p>The public statistics return with the new statistics page.</p>
+<Base title={words.heading} description={description} type="article">
+  <Article slot="structured-data" headline={words.heading} description={description} published={published} updated={updated} />
+  <h1>{words.heading}</h1>
+  <p>{words.intro}</p>
+  <p>
+    {words.summary.asOf} <time datetime={computedAt}>{readAt(computedAt)}</time> {words.summary.played}{' '}
+    {format.number(totals.rounds)} {words.summary.rounds} {format.number(totals.votes)} {words.summary.votes}{' '}
+    {format.number(totals.roomsCreated)} {words.summary.rooms}
+    {consensusRate !== null && <> {percent(consensusRate)} {words.summary.consensus}</>}
+  </p>
+  <p>{words.refresh}</p>
+  <h2>{words.sections.now}</h2>
+  <Figures client:visible snapshot={{ computedAt, totals, consensusRate, weeks, tablesOpen, weekOverWeek }} />
+  <h2>{words.sections.weeks}</h2>
+  <Weeks client:visible snapshot={{ computedAt, weeks }} />
+  <h2>{words.sections.cards}</h2>
+  <Cards client:visible snapshot={{ computedAt, cards }} />
+  <h2>{words.sections.when}</h2>
+  <When client:visible snapshot={{ computedAt, heatmap }} />
 </Base>

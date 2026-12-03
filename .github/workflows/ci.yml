@@ -78,6 +78,15 @@ jobs:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
       - run: make site
+      # The statistics page in a browser (e2e/site). The bundled headless shell, cached per Playwright version.
+      - id: playwright
+        run: echo "version=$(jq -r '.devDependencies["@playwright/test"]' e2e/package.json)" >> "$GITHUB_OUTPUT"
+      - id: browser
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-headless-shell
+      - run: make site-browser
 
   # The table arena: scores the reference entry and every entry the change touches (.github/arena.sh), in Playwright's
   # bundled headless shell; the scorecards are an artifact. Playwright runs on the runner's Node (20, which it needs at least).
