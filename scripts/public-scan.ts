@@ -35,11 +35,12 @@ const RULES: Array<{ rule: string; pattern: RegExp }> = [
   { rule: 'token:aws', pattern: /\bAKIA[0-9A-Z]{16}\b/g },
   { rule: 'token:pem', pattern: /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----/g },
   { rule: 'token:jwt', pattern: /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]*/g },
-  // A long value with letters and digits, given to a name that says it is secret.
+  // A long value with letters and digits, given to a name that says it is secret, by `:`, `=` or one
+  // of make's `:=`, `::=`, `:::=`, `?=` and `+=`.
   {
     rule: 'token:assigned-secret',
     pattern:
-      /(?:key|token|secret|password|passwd)[A-Za-z0-9_]*["']?\s*[:=]\s*["']?(?=[A-Za-z0-9+/_=-]*\d)(?=[A-Za-z0-9+/_=-]*[A-Za-z])[A-Za-z0-9+/_=-]{24,}/gi,
+      /(?:key|token|secret|password|passwd)[A-Za-z0-9_]*["']?\s*(?:(?::{1,3}|[?+])?=|:)\s*["']?(?=[A-Za-z0-9+/_=-]*\d)(?=[A-Za-z0-9+/_=-]*[A-Za-z])[A-Za-z0-9+/_=-]{24,}/gi,
   },
   { rule: 'op-reference', pattern: /\bop:\/\/[\w$<{-]/g },
 ]
@@ -77,6 +78,9 @@ function absent(error: unknown): undefined {
   throw error
 }
 
+/** Git's rule: a file is binary when a NUL byte is in its first 8000 bytes. */
+const BINARY_PROBE_BYTES = 8000
+
 /** Every finding in the tracked text files of the repository at `root`. */
 async function scanRepo(root: string): Promise<Finding[]> {
   const paths = await trackedFiles(root)
@@ -88,7 +92,7 @@ async function scanRepo(root: string): Promise<Finding[]> {
       const stats = await lstat(full).catch(absent)
       if (stats?.isFile() !== true) return []
       const bytes = await Bun.file(full).bytes()
-      if (bytes.includes(0)) return []
+      if (bytes.subarray(0, BINARY_PROBE_BYTES).includes(0)) return []
       return scanText(path, new TextDecoder().decode(bytes))
     }),
   )
