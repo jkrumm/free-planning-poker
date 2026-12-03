@@ -23,7 +23,8 @@ describe.each(allOutputs)('structured data of every page, build %s', (output) =>
       const noindex = metaOf(html, 'robots')?.includes('noindex') === true
       const expected = ['Organization', 'WebSite']
       if (rel === 'index.html') expected.push('SoftwareApplication')
-      if (rel === 'guide.html' || entryPage.test(rel)) expected.push('Article')
+      if (rel === 'guide.html' || rel === 'analytics.html' || entryPage.test(rel))
+        expected.push('Article')
       // A page kept out of every index has no trail; the home page is the top of every trail.
       if (!noindex && rel !== 'index.html') expected.push('BreadcrumbList')
       for (const type of expected)

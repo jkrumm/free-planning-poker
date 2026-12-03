@@ -13,7 +13,7 @@ export const statsStrings = {
     consensus: 'of the rounds ended in consensus.',
   },
   refresh:
-    'Each block below asks for fresh figures when you reach it and names the time of the figures it shows.',
+    'The page asks once for fresh figures when you reach the first block, and each block names the time of the figures it shows.',
   asOf: 'Figures from',
   utc: 'UTC',
   sections: {
