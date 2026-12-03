@@ -2,6 +2,7 @@
  * The name a team books (docs/v9/ARCHITECTURE.md, Room model: Address): the rule a value is held against while it is
  * typed, the question `GET /api/rooms/:slug` answers about it, and `PUT /api/rooms/:slug/name`.
  */
+import { httpLookup } from '@fpp/room-client'
 import { parseRoomName } from '@fpp/room-core/types'
 import type { AppEnv } from '../../app-env.tsx'
 
@@ -14,22 +15,16 @@ export const isName = (value: string): boolean => parseRoomName(value) !== undef
  */
 export type Availability = 'free' | 'mine' | 'taken' | 'unknown'
 
-const isRecord = (input: unknown): input is Record<string, unknown> =>
-  typeof input === 'object' && input !== null && !Array.isArray(input)
-
 export async function lookupName(
   env: AppEnv,
   /** `primary` is the room's address now: a held address that answers with it is a former one of this room. */
   asked: { readonly name: string; readonly primary: string },
 ): Promise<Availability> {
+  const lookup = httpLookup({ origin: env.origin, fetch: (url) => env.fetch(url) })
   try {
-    const response = await env.fetch(`${env.origin}/api/rooms/${asked.name}`)
-    if (response.status !== 200) return 'unknown'
-    const body = await response.json()
-    if (!isRecord(body)) return 'unknown'
-    if (body['state'] === 'free' || body['state'] === 'released') return 'free'
-    if (body['state'] !== 'held') return 'unknown'
-    return body['primary'] === asked.primary ? 'mine' : 'taken'
+    const found = await lookup(asked.name)
+    if (found.kind === 'free' || found.released === true) return 'free'
+    return found.primary === asked.primary ? 'mine' : 'taken'
   } catch {
     return 'unknown'
   }

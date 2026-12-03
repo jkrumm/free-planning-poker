@@ -57,6 +57,10 @@ export type RoomLookup =
       readonly createdAt: number
       readonly name: string | null
       readonly access: 'open' | 'locked'
+      /** The address the room holds now; `null` when the route names none. */
+      readonly primary?: string | null
+      /** A released address still leads to its room, but nobody holds it: it is free to book. */
+      readonly released?: boolean
     }
 
 export type ClientPorts = {

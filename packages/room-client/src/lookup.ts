@@ -1,12 +1,11 @@
 /**
  * `GET /api/rooms/:slug` as a lookup port. This is the one place that knows the route's JSON: `state` (`free`,
- * `held` or `released`), `access`, `name` and `createdAt` (milliseconds or an ISO 8601 string). A 404 is a free address.
+ * `held` or `released`), `access`, `name`, `primary` and `createdAt` (milliseconds or an ISO 8601 string).
  */
 import type { RoomLookup } from './ports.ts'
 
 export type FetchLike = (url: string) => Promise<{
   readonly status: number
-  readonly ok: boolean
   readonly json: () => Promise<unknown>
 }>
 
@@ -23,8 +22,8 @@ function toMillis(input: unknown): number | undefined {
 export function httpLookup(options: { readonly origin: string; readonly fetch: FetchLike }) {
   return async (slug: string): Promise<RoomLookup> => {
     const response = await options.fetch(`${options.origin}/api/rooms/${encodeURIComponent(slug)}`)
-    if (response.status === 404) return { kind: 'free' }
-    if (!response.ok) throw new Error(`lookup answered ${response.status}`)
+    if (response.status < 200 || response.status > 299)
+      throw new Error(`lookup answered ${response.status}`)
     const body = await response.json()
     if (!isRecord(body)) throw new Error('lookup answered no object')
     if (body['state'] === 'free') return { kind: 'free' }
@@ -35,6 +34,8 @@ export function httpLookup(options: { readonly origin: string; readonly fetch: F
       createdAt,
       name: typeof body['name'] === 'string' ? body['name'] : null,
       access: body['access'] === 'locked' ? 'locked' : 'open',
+      primary: typeof body['primary'] === 'string' ? body['primary'] : null,
+      released: body['state'] === 'released',
     }
   }
 }
