@@ -10,7 +10,7 @@ The names every telemetry signal carries, and the facades that send them. Rule `
 | `src/umami.ts` | pure: the registry of Umami's events and their properties; a property is a boolean or a closed list |
 | `src/umami-script.ts` | pure: the two script tags (the `data-before-send` hook, then the tracker from `/api/u/p.js`) that the site's base layout and the room's `vite.config.ts` both render; `beforeSend` is shipped as its own text, so it stays one self-contained function |
 | `src/facade.server.ts` | `createServerTelemetry`: spans, metrics, log records, `recordError`, `recordEvent` through the global OpenTelemetry API; the SDK is basalt-server's `startTelemetry`, called in `apps/api/src/main.ts` |
-| `src/facade.browser.ts` | `track(event, data)` for `window.umami`; `createBrowserTelemetry`: `recordError` and connection state as OTLP logs to `/api/otel` (`v9-browser-telemetry`), a small exporter in place of the OpenTelemetry web SDK (13.8 kB gzip) |
+| `src/facade.browser.ts` | `track(event, data)` for `window.umami`; `createBrowserTelemetry`: `recordError` and connection state as OTLP logs to `/api/otel` (row `v9-room-errors`), a small exporter in place of the OpenTelemetry web SDK (13.8 kB gzip) |
 | `src/otlp.ts`, `src/scrub.ts` | pure: the browser's wire format, which the API reads with `BROWSER_ATTRS` and length caps; a browser error's type and frames without origin, query, fragment or slug |
 | `src/facade.memory.ts` | `memoryTelemetry`, an SDK with in-memory exporters passed as the facade's `providers`, and `leaksIn`; tests only, until basalt-server ships an in-memory provider |
 

@@ -129,12 +129,14 @@ type Deps = {
   readonly client: (request: Request) => string
 }
 
+/** Site and room share the API's origin, so there is no CORS: a request from any other origin is refused. */
+export const foreignTo = (origins: ReadonlySet<string>) => (request: Request) => {
+  const origin = request.headers.get('origin')
+  return origin === null || !origins.has(origin)
+}
+
 export function messageRoutes({ api, origins, client }: Deps) {
-  /** Site and room share the API's origin, so there is no CORS: a request from any other origin is refused. */
-  const foreign = (request: Request) => {
-    const origin = request.headers.get('origin')
-    return origin === null || !origins.has(origin)
-  }
+  const foreign = foreignTo(origins)
   return new Elysia()
     .onError(ParseError, ({ status }) => status(400, { error: 'invalid_body' }))
     .onError(ValidationError, ({ error, request, status }) => {
