@@ -35,6 +35,17 @@ export async function mount(
     .catch((error: unknown) => {
       throw new Error([`${item.state.name} did not mount`, ...errors, String(error)].join('\n'))
     })
+  // The room lays itself out by its container's width after the first paint: wait for the layout this width gives. The
+  // Insights states then wait for the panel's one read of the room's history, but for the state that shows it loading.
+  const layout = item.width >= 1100 ? 'wide' : item.width >= 700 ? 'regular' : 'narrow'
+  await page.waitForFunction((want) => {
+    const frame = document.querySelector('[data-testid=room]')
+    return frame === null || frame.getAttribute('data-layout') === want
+  }, layout)
+  if (item.state.feature === 'insights' && item.state.name !== 'loading')
+    await page.waitForFunction(
+      () => document.querySelector('[data-testid=insights][data-phase=loading]') === null,
+    )
   await page.evaluate(async () => {
     await document.fonts.ready
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
