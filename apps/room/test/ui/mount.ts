@@ -27,6 +27,7 @@ export async function mount(
   await page.goto(`${process.env['UI_URL']}/test/ui/index.html?${query.toString()}`)
   // The route and basalt-ui's language pack are lazy chunks.
   await page.waitForLoadState('networkidle')
+  if (item.state.click !== undefined) await page.getByTestId(item.state.click).click()
   await page
     .getByTestId(item.state.ready)
     .first()

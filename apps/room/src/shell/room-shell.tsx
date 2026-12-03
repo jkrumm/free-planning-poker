@@ -3,6 +3,7 @@ import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { Alert } from 'basalt-ui/ui/alert'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { useAppEnv } from '../app-env.tsx'
 import { usePrefs } from '../prefs.ts'
 import { useAnnouncer } from './announcer.tsx'
 import { RoomBar } from './bar.tsx'
@@ -10,10 +11,13 @@ import { layoutOf, useBoxSize } from './layout.ts'
 import { RoomPalette } from './palette.tsx'
 import { PeopleRail } from './people-rail.tsx'
 import { contributions, useFeatures } from './registry.ts'
-import { RoomContextProvider, type RoomContextValue } from './room-context.tsx'
+import { type CommandGate, RoomContextProvider, type RoomContextValue } from './room-context.tsx'
 import { PanelCard, PanelSheet, SettingsSheet } from './sheets.tsx'
 import { OPEN_STATUSES, SHELL_SCREENS } from './status.tsx'
 import { useRoom } from './use-room.ts'
+
+/** How long a passing notice stays above the table. */
+const NOTICE_MS = 6_000
 
 /** What the live region says when the connection changes. */
 const SAID = {
@@ -48,6 +52,15 @@ export function RoomShell(props: { readonly slug: string; readonly children: Rea
   const [panel, setPanel] = useState<string | null>(null)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const { announce, region } = useAnnouncer()
+  const { timers } = useAppEnv().ports
+  const gates = useRef(new Set<CommandGate>())
+  // A new notice is a new object, so the same words said twice stay another full while.
+  const [passing, setPassing] = useState<{ readonly text: string } | null>(null)
+  useEffect(() => {
+    if (passing === null) return
+    const handle = timers.setTimeout(() => setPassing(null), NOTICE_MS)
+    return () => timers.clearTimeout(handle)
+  }, [passing, timers])
 
   const name = view?.room.name ?? ''
   const title = name.trim() === '' ? (view?.room.slug ?? props.slug) : name
@@ -63,9 +76,13 @@ export function RoomShell(props: { readonly slug: string; readonly children: Rea
     announce(i18n._(SAID[status]))
   }, [status, announce, i18n])
 
-  const run = async (command: Parameters<RoomContextValue['run']>[0]) => {
+  const send = async (command: Parameters<RoomContextValue['run']>[0]) => {
     const result = await room.send(command)
     setNotice(result.ok ? null : result.reason === 'offline' ? 'offline' : 'refused')
+  }
+  const run: RoomContextValue['run'] = async (command) => {
+    for (const gate of gates.current) if (gate(command, () => send(command))) return
+    await send(command)
   }
   const context: RoomContextValue = {
     slug: props.slug,
@@ -74,6 +91,14 @@ export function RoomShell(props: { readonly slug: string; readonly children: Rea
     self: view?.seats.find((seat) => seat.index === view.self),
     room,
     run,
+    addGate: (gate) => {
+      gates.current.add(gate)
+      return () => void gates.current.delete(gate)
+    },
+    showNotice: (text) => {
+      setPassing({ text })
+      announce(text)
+    },
     prefs,
     setPrefs,
     announce,
@@ -114,6 +139,11 @@ export function RoomShell(props: { readonly slug: string; readonly children: Rea
                 {notice === 'offline'
                   ? t`You are offline. Try again when the connection is back.`
                   : t`The room did not accept that.`}
+              </Alert>
+            )}
+            {passing === null ? null : (
+              <Alert tone="info" data-testid="room-notice">
+                {passing.text}
               </Alert>
             )}
             {open ? (

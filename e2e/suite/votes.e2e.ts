@@ -127,6 +127,7 @@ test('the countdown of the automatic reveal can be cancelled', async ({ room }) 
   await everyone(seats, async ({ page }) => {
     await expect(page.getByTestId('countdown')).toHaveCount(0)
     await expectVoting(page)
+    await expect(page.getByTestId('result')).toHaveCount(0)
   })
 
   // The cancelled round is still open: a person can reveal it.

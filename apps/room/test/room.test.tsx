@@ -178,7 +178,7 @@ test('topics are pasted, renamed, moved and removed; a seat becomes a spectator 
   expect(names()).toEqual(['Untitled topic', 'Login page', 'Export to CSV'])
   expect(ben.allById('topic-name').map((name) => name.textContent)).toEqual(names())
 
-  await ann.click(ann.byId('next-topic'))
+  await ann.click(ann.allById('topic-activate')[0]!)
   expect(ann.byId('round-topic').textContent).toBe('Login page')
 
   await ben.click(ben.byId('role-toggle'))
@@ -430,6 +430,199 @@ describe('the room shell and its registry', () => {
     expect(ann.allById('seat')).toHaveLength(2)
     await again.unmount()
     await ann.unmount()
+  })
+})
+
+const found = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`)
+/** A key where the focus is, as a browser sends it. Every app of the page hears it: key tests open one seat. */
+const press = async (world: ReturnType<typeof createWorld>, key: string) => {
+  const code = /^\d$/.test(key) ? `Digit${key}` : key.length === 1 ? `Key${key.toUpperCase()}` : key
+  await flush(async () => {
+    const target = document.activeElement ?? document.body
+    target.dispatchEvent(new KeyboardEvent('keydown', { key, code, bubbles: true }))
+    target.dispatchEvent(new KeyboardEvent('keyup', { key, code, bubbles: true }))
+  })
+  await world.advance(500)
+}
+
+describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibility)', () => {
+  type Tab = Awaited<ReturnType<typeof openSeat>>
+  const table = async (names: readonly string[], block: number) => {
+    const world = createWorld()
+    const seats: Tab[] = []
+    for (const [index, name] of names.entries())
+      seats.push(
+        await openSeat(world, {
+          path: `/room/${ADDRESS}`,
+          ip: `198.18.${block}.${index + 1}`,
+          profile: name,
+        }),
+      )
+    const close = async () => {
+      for (const seat of seats) await seat.unmount()
+    }
+    return { world, seats, close }
+  }
+  const cardOf = (seat: Tab, label: string) =>
+    seat.allById('card').find((element) => element.dataset['card'] === label)!
+  const pressed = (seat: Tab) =>
+    seat
+      .allById('card')
+      .filter((element) => element.getAttribute('aria-pressed') === 'true')
+      .map((element) => element.dataset['card'])
+  const stateOf = (seat: Tab) => seat.byId('round').dataset['state']
+  test('after 20 s the bar names who is still thinking, and a poke reaches that seat as a notice, one per 2 s', async () => {
+    const { world, seats, close } = await table(['Ann', 'Ben', 'Cleo'], 1)
+    const [ann, ben, cleo] = seats as [Tab, Tab, Tab]
+    await ann.click(cardOf(ann, '5'))
+    expect(ann.maybeById('missing')).toBeNull()
+    expect(ann.byId('vote-meter').textContent).toContain('1 of 3 voted')
+    await world.advance(20_000)
+    const missing = (seat: Tab) =>
+      seat.allById('missing-seat').map((item) => item.textContent?.trim())
+    expect(missing(ann)).toEqual(['Ben', 'Cleo'])
+    expect(missing(ben)).toEqual(['You', 'Cleo'])
+
+    const pokes = () => ann.allById('poke') as HTMLButtonElement[]
+    const resting = () => pokes().map((button) => button.getAttribute('aria-disabled') === 'true')
+    await ann.click(pokes()[0]!)
+    expect(ben.byId('room-notice').textContent).toBe('Ann is waiting for your card')
+    expect(cleo.maybeById('room-notice')).toBeNull()
+    expect(resting()).toEqual([true, true])
+    await world.advance(2_000)
+    expect(resting()).toEqual([false, false])
+    await world.advance(6_000)
+    expect(ben.maybeById('room-notice')).toBeNull()
+    await close()
+  })
+
+  test('a reveal with a seat still thinking asks first, from the button and from the table; with every card in it reveals at once', async () => {
+    const { seats, close } = await table(['Ann', 'Ben'], 2)
+    const [ann, ben] = seats as [Tab, Tab]
+    expect((ann.byId('reveal') as HTMLButtonElement).disabled).toBe(true)
+    await ann.click(cardOf(ann, '5'))
+
+    await ann.click(ann.byId('reveal'))
+    expect(found('confirm-reveal')?.textContent).toContain('1 still thinking. Reveal anyway?')
+    await ann.click(found('reveal-cancel')!)
+    expect(stateOf(ann)).toBe('voting')
+
+    const onTable = [...ann.byId('table').querySelectorAll('button')].find(
+      (button) => button.textContent === 'Reveal cards',
+    )!
+    await ann.click(onTable)
+    expect(stateOf(ann)).toBe('voting')
+    await ann.click(found('reveal-confirm')!)
+    expect(stateOf(ann)).toBe('revealed')
+    expect(ben.byId('announcer').textContent?.trim()).toBe('Cards revealed. Everyone played 5.')
+
+    // A unanimous reveal decided the topic, so there is nothing to vote on again.
+    expect(ann.maybeById('revote')).toBeNull()
+    await ann.click(ann.byId('next-topic'))
+    await ann.click(cardOf(ann, '3'))
+    expect(ben.byId('announcer').textContent?.trim()).toBe('1 of 2 voted')
+    await ben.click(cardOf(ben, '8'))
+    await ben.click(ben.byId('reveal'))
+    expect(found('confirm-reveal')).toBeNull()
+    expect(stateOf(ben)).toBe('revealed')
+    expect(ann.byId('announcer').textContent?.trim()).toBe('Cards revealed. Spread from 3 to 8.')
+    await close()
+  })
+
+  test('digits vote by position in the deck, 0 the tenth, never from a text field; Enter reveals, but not from a control', async () => {
+    const { world, seats, close } = await table(['Ann'], 3)
+    const [ann] = seats as [Tab]
+    await press(world, '3')
+    expect(pressed(ann)).toEqual(['3'])
+    await press(world, 'x')
+    expect(pressed(ann)).toEqual([])
+
+    await ann.choose(ann.byId('setting-deck'), 't-shirt')
+    await press(world, '3')
+    expect(pressed(ann)).toEqual(['M'])
+    await press(world, '9')
+    expect(pressed(ann)).toEqual(['M'])
+    await press(world, 'x')
+
+    await ann.choose(ann.byId('setting-deck'), 'modified-fibonacci')
+    await press(world, '0')
+    expect(pressed(ann)).toEqual(['40'])
+    const field = ann.byId('rename-input') as HTMLInputElement
+    field.focus()
+    await press(world, '3')
+    await press(world, 'Enter')
+    expect(pressed(ann)).toEqual(['40'])
+    expect(stateOf(ann)).toBe('voting')
+
+    // A checkbox keeps only Space for itself: Enter on it must still not reveal.
+    ann.byId('auto-reveal').focus()
+    await press(world, 'Enter')
+    expect(stateOf(ann)).toBe('voting')
+    cardOf(ann, '40').focus()
+    await press(world, 'Enter')
+    expect(stateOf(ann)).toBe('voting')
+    ;(document.activeElement as HTMLElement).blur()
+    await press(world, 'Enter')
+    expect(stateOf(ann)).toBe('revealed')
+    await press(world, 'n')
+    expect(stateOf(ann)).toBe('voting')
+    await close()
+  })
+
+  test('the topic is edited in place: Enter saves, Escape gives up', async () => {
+    const { world, seats, close } = await table(['Ann', 'Ben'], 4)
+    const [ann, ben] = seats as [Tab, Tab]
+    expect(ann.byId('round-topic').textContent).toBe('Untitled topic')
+    await ann.click(ann.byId('round-topic'))
+    await ann.type(ann.byId('round-topic-input'), 'Checkout')
+    await ann.submit(ann.byId('round-topic-input'))
+    expect(ben.byId('round-topic').textContent).toBe('Checkout')
+
+    await ann.click(ann.byId('round-topic'))
+    await ann.type(ann.byId('round-topic-input'), 'Never mind')
+    await flush(async () => {
+      ann
+        .byId('round-topic-input')
+        .dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }),
+        )
+    })
+    await world.advance(500)
+    expect(ann.maybeById('round-topic-input')).toBeNull()
+    expect(ben.byId('round-topic').textContent).toBe('Checkout')
+    await close()
+  })
+
+  test('the timer at zero changes nothing with auto reveal off, and starts the countdown with it on', async () => {
+    const { world, seats, close } = await table(['Ann', 'Ben'], 5)
+    const [ann, ben] = seats as [Tab, Tab]
+    await ann.choose(ann.byId('setting-timer'), '30')
+    await ann.choose(ann.byId('setting-countdown'), '10')
+    // The timer runs from the next round on.
+    const nextRound = async () => {
+      await ann.click(cardOf(ann, '5'))
+      await ann.click(ann.byId('reveal'))
+      await ann.click(found('reveal-confirm')!)
+      await ann.click(ann.byId('next-topic'))
+      await ann.click(cardOf(ann, '3'))
+    }
+    await nextRound()
+    expect(ben.byId('timer').textContent).toContain('left')
+    await world.advance(31_000)
+    expect(ben.byId('timer').textContent).toBe('Time is up')
+    expect(ben.maybeById('countdown')).toBeNull()
+    expect(stateOf(ben)).toBe('voting')
+
+    await ann.click(ann.byId('auto-reveal'))
+    expect(ben.maybeById('countdown')).toBeNull()
+    await nextRound()
+    await world.advance(31_000)
+    expect(ben.byId('countdown').textContent).toContain('Revealing in')
+    expect(ben.byId('elapsed').textContent).toContain('00:30')
+    await ben.click(ben.byId('cancel-reveal'))
+    expect(ann.maybeById('countdown')).toBeNull()
+    expect(stateOf(ann)).toBe('voting')
+    await close()
   })
 })
 

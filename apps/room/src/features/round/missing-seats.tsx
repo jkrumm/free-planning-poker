@@ -1,0 +1,74 @@
+import { LIMITS } from '@fpp/room-core/types'
+import { useLingui } from '@lingui/react/macro'
+import { Button } from 'basalt-ui/ui/button'
+import { Bell } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { useAppEnv } from '../../app-env.tsx'
+import { useRoomContext } from '../../shell/room-context.tsx'
+import type { Voter } from './round.rules.ts'
+
+/**
+ * Who is still thinking, each with a poke any seat may send. The room takes one effect per seat in 2 s, so after one
+ * poke every button rests that long.
+ */
+export function MissingSeats(props: { readonly voters: readonly Voter[] }) {
+  const { t } = useLingui()
+  const { view, room, state } = useRoomContext()
+  const { timers } = useAppEnv().ports
+  const [resting, setResting] = useState<{ readonly since: number } | null>(null)
+  useEffect(() => {
+    if (resting === null) return
+    const handle = timers.setTimeout(() => setResting(null), LIMITS.fxIntervalMs)
+    return () => timers.clearTimeout(handle)
+  }, [resting, timers])
+  const missing = props.voters.filter((voter) => !voter.voted)
+  return (
+    <div data-testid="missing" className="flex flex-wrap items-center gap-2">
+      <p className="text-sm text-muted-foreground">{t`Still thinking`}</p>
+      <ul className="contents">
+        {missing.map(({ seat }) => {
+          const name = seat.name
+          const own = seat.index === view?.self
+          const absent =
+            seat.presence === 'away'
+              ? t`away`
+              : seat.presence === 'reconnecting'
+                ? t`reconnecting`
+                : null
+          return (
+            <li
+              key={seat.index}
+              data-testid="missing-seat"
+              data-seat={seat.index}
+              className="flex min-w-0 flex-wrap items-center gap-1"
+            >
+              {own ? (
+                <span className="text-sm font-medium">{t`You`}</span>
+              ) : (
+                <Button
+                  size="sm"
+                  data-testid="poke"
+                  aria-label={t`Poke ${name}`}
+                  disabled={
+                    resting !== null || seat.presence === 'reconnecting' || state.status !== 'live'
+                  }
+                  focusableWhenDisabled
+                  onClick={() => {
+                    if (room.sendFx({ type: 'seat.poke', payload: { to: seat.index } }))
+                      setResting({ since: timers.now() })
+                  }}
+                >
+                  <Bell aria-hidden className="size-icon" />
+                  {name}
+                </Button>
+              )}
+              {absent === null ? null : (
+                <span className="text-xs text-muted-foreground">{absent}</span>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}

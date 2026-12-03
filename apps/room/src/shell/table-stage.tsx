@@ -4,8 +4,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useAppEnv } from '../app-env.tsx'
 import {
   commandOf,
-  NO_EFFECTS,
   Table,
+  tableEffects,
   tableMessages,
   tablePreferences,
   tableView,
@@ -67,7 +67,7 @@ export function TableStage() {
             const command = commandOf(intent, view)
             if (command !== null) void run(command)
           }}
-          effects={NO_EFFECTS}
+          effects={tableEffects(state.effects)}
           {...(Center === undefined ? {} : { center: <Center /> })}
         />
       )}

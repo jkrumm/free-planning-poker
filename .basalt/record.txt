@@ -39,13 +39,6 @@ waiver basalt/primitive-bypass apps/room/src/features/plain-access/invite.tsx --
 waiver basalt/primitive-bypass apps/room/src/features/plain-access/screens.tsx -- plain control until v9-room-access replaces it; the end-to-end suite selects it by test id
 waiver basalt/primitive-bypass apps/room/src/features/plain-access/screens.tsx -- plain control until v9-room-access replaces it; the end-to-end suite selects it by test id
 waiver basalt/primitive-bypass apps/room/src/features/plain-access/screens.tsx -- plain control until v9-room-address replaces it; the end-to-end suite selects it by test id
-waiver basalt/primitive-bypass apps/room/src/features/plain-round/round.tsx -- plain control until v9-room-round replaces it; the end-to-end suite selects it by test id
-waiver basalt/primitive-bypass apps/room/src/features/plain-round/round.tsx -- plain control until v9-room-round replaces it; the end-to-end suite selects it by test id
-waiver basalt/primitive-bypass apps/room/src/features/plain-round/round.tsx -- plain control until v9-room-round replaces it; the end-to-end suite selects it by test id
-waiver basalt/primitive-bypass apps/room/src/features/plain-round/round.tsx -- plain control until v9-room-round replaces it; the end-to-end suite selects it by test id
-waiver basalt/primitive-bypass apps/room/src/features/plain-round/round.tsx -- plain control until v9-room-round replaces it; the end-to-end suite selects it by test id
-waiver basalt/primitive-bypass apps/room/src/features/plain-round/round.tsx -- plain control until v9-room-round replaces it; the end-to-end suite selects it by test id
-waiver basalt/primitive-bypass apps/room/src/features/plain-round/round.tsx -- plain control until v9-room-round replaces it; the end-to-end suite selects it by test id
 waiver basalt/primitive-bypass apps/room/src/features/plain-settings/settings.tsx -- plain control until v9-room-settings replaces it; the end-to-end suite selects it by test id
 waiver basalt/primitive-bypass apps/room/src/features/plain-settings/settings.tsx -- plain control until v9-room-settings replaces it; the end-to-end suite selects it by test id
 waiver basalt/primitive-bypass apps/room/src/features/plain-settings/settings.tsx -- plain control until v9-room-settings replaces it; the end-to-end suite selects it by test id

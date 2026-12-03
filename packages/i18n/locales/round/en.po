@@ -1,0 +1,153 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-03 13:19+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: ../../apps/room/src/features/round/topic-title.tsx
+msgid "Edit topic: {title}"
+msgstr "Edit topic: {title}"
+
+#: ../../apps/room/src/features/round/round-clocks.tsx
+msgid "{left, plural, one {Revealing in # second} other {Revealing in # seconds}}"
+msgstr "{left, plural, one {Revealing in # second} other {Revealing in # seconds}}"
+
+#: ../../apps/room/src/features/round/round-clocks.tsx
+msgid "left"
+msgstr "left"
+
+#: ../../apps/room/src/features/round/reveal-confirm.tsx
+msgid "Reveal anyway"
+msgstr "Reveal anyway"
+
+#: ../../apps/room/src/features/round/feature.tsx
+#: ../../apps/room/src/features/round/round-bar.tsx
+msgid "Take back my vote"
+msgstr "Take back my vote"
+
+#: ../../apps/room/src/features/round/missing-seats.tsx
+msgid "away"
+msgstr "away"
+
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Edit the topic"
+msgstr "Edit the topic"
+
+#: ../../apps/room/src/features/round/reveal-confirm.tsx
+msgid "Keep voting"
+msgstr "Keep voting"
+
+#: ../../apps/room/src/features/round/missing-seats.tsx
+msgid "Still thinking"
+msgstr "Still thinking"
+
+#: ../../apps/room/src/features/round/use-round-voice.ts
+msgid "Someone is waiting for your card"
+msgstr "Someone is waiting for your card"
+
+#: ../../apps/room/src/features/round/use-round-voice.ts
+msgid "Cards revealed. Spread from {low} to {high}."
+msgstr "Cards revealed. Spread from {low} to {high}."
+
+#: ../../apps/room/src/features/round/use-round-voice.ts
+msgid "Cards revealed. No estimates."
+msgstr "Cards revealed. No estimates."
+
+#: ../../apps/room/src/features/round/feature.tsx
+#: ../../apps/room/src/features/round/round-bar.tsx
+msgid "Reveal cards"
+msgstr "Reveal cards"
+
+#: ../../apps/room/src/features/round/round-bar.tsx
+msgid "No players at the table"
+msgstr "No players at the table"
+
+#: ../../apps/room/src/features/round/round-clocks.tsx
+msgid "Round timer, {time} left"
+msgstr "Round timer, {time} left"
+
+#: ../../apps/room/src/features/round/feature.tsx
+#: ../../apps/room/src/features/round/round-bar.tsx
+msgid "Vote again"
+msgstr "Vote again"
+
+#: ../../apps/room/src/features/round/topic-title.tsx
+msgid "Untitled topic"
+msgstr "Untitled topic"
+
+#: ../../apps/room/src/features/round/table-result.tsx
+msgid "{votes, plural, one {{label}: # vote} other {{label}: # votes}}"
+msgstr "{votes, plural, one {{label}: # vote} other {{label}: # votes}}"
+
+#: ../../apps/room/src/features/round/table-result.tsx
+msgid "Set the final value"
+msgstr "Set the final value"
+
+#: ../../apps/room/src/features/round/missing-seats.tsx
+msgid "You"
+msgstr "You"
+
+#: ../../apps/room/src/features/round/feature.tsx
+#: ../../apps/room/src/features/round/round-bar.tsx
+msgid "Next topic"
+msgstr "Next topic"
+
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Vote card number {position}"
+msgstr "Vote card number {position}"
+
+#: ../../apps/room/src/features/round/table-result.tsx
+msgid "Final value {finalLabel}"
+msgstr "Final value {finalLabel}"
+
+#: ../../apps/room/src/features/round/round-clocks.tsx
+msgid "Time is up"
+msgstr "Time is up"
+
+#: ../../apps/room/src/features/round/use-round-voice.ts
+msgid "{players, plural, one {{voted} of # voted} other {{voted} of # voted}}"
+msgstr "{players, plural, one {{voted} of # voted} other {{voted} of # voted}}"
+
+#: ../../apps/room/src/features/round/missing-seats.tsx
+msgid "Poke {name}"
+msgstr "Poke {name}"
+
+#: ../../apps/room/src/features/round/round-bar.tsx
+msgid "Round {roundNo}"
+msgstr "Round {roundNo}"
+
+#: ../../apps/room/src/features/round/feature.tsx
+#: ../../apps/room/src/features/round/round-clocks.tsx
+msgid "Cancel the reveal"
+msgstr "Cancel the reveal"
+
+#: ../../apps/room/src/features/round/missing-seats.tsx
+msgid "reconnecting"
+msgstr "reconnecting"
+
+#: ../../apps/room/src/features/round/reveal-confirm.tsx
+msgid "{thinking, plural, one {# still thinking. Reveal anyway?} other {# still thinking. Reveal anyway?}}"
+msgstr "{thinking, plural, one {# still thinking. Reveal anyway?} other {# still thinking. Reveal anyway?}}"
+
+#: ../../apps/room/src/features/round/round-clocks.tsx
+msgid "Time in this round"
+msgstr "Time in this round"
+
+#: ../../apps/room/src/features/round/reveal-confirm.tsx
+msgid "Everyone has voted. Reveal the cards?"
+msgstr "Everyone has voted. Reveal the cards?"
+
+#: ../../apps/room/src/features/round/topic-title.tsx
+msgid "Topic title"
+msgstr "Topic title"
+
+#: ../../apps/room/src/features/round/use-round-voice.ts
+msgid "Cards revealed. Everyone played {low}."
+msgstr "Cards revealed. Everyone played {low}."
+
+#: ../../apps/room/src/features/round/use-round-voice.ts
+msgid "{name} is waiting for your card"
+msgstr "{name} is waiting for your card"

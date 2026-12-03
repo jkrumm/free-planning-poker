@@ -1,0 +1,76 @@
+import type { RoundView } from '@fpp/room-core/types'
+import { plural } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
+import { useFormat } from 'basalt-ui'
+import { Button } from 'basalt-ui/ui/button'
+import { Ring } from 'basalt-ui/ui/progress'
+import { X } from 'lucide-react'
+import { useRoomContext } from '../../shell/room-context.tsx'
+import { elapsedOf, secondsUntil } from './round.rules.ts'
+
+/** From here the timer's ring warns. */
+const TIMER_WARNS_AT_S = 10
+
+/** How long this round has run, as v1 counted it. */
+export function Elapsed(props: { readonly round: RoundView; readonly now: number }) {
+  const { t } = useLingui()
+  const format = useFormat()
+  const time = format.duration(elapsedOf(props.round, props.now), 'clock')
+  return (
+    <span data-testid="elapsed" className="tabular-nums">
+      <span className="sr-only">{t`Time in this round`}</span> {time}
+    </span>
+  )
+}
+
+/** The optional round timer: the room's deadline, counted down. At zero nothing happens by itself. */
+export function RoundTimer(props: { readonly round: RoundView; readonly now: number }) {
+  const { t } = useLingui()
+  const format = useFormat()
+  const { startedAt, timerEndsAt } = props.round
+  if (timerEndsAt === null) return null
+  const total = Math.max(1, Math.round((timerEndsAt - startedAt) / 1000))
+  const left = Math.min(total, secondsUntil(timerEndsAt, props.now))
+  const time = format.duration(left * 1000, 'clock')
+  const over = left === 0
+  return (
+    <div role="timer" data-testid="timer" data-seconds={left}>
+      <Ring
+        value={left}
+        max={total}
+        tone={left <= TIMER_WARNS_AT_S ? 'warn' : 'accent'}
+        sentence={over ? t`Time is up` : t`Round timer, ${time} left`}
+        beside={over ? { value: t`Time is up` } : { value: time, label: t`left` }}
+      />
+    </div>
+  )
+}
+
+/** The countdown to an automatic reveal, which any seat may stop. */
+export function RevealCountdown(props: { readonly round: RoundView; readonly now: number }) {
+  const { t } = useLingui()
+  const { view, run } = useRoomContext()
+  const { countdown, id } = props.round
+  if (countdown === null || view === null) return null
+  const left = secondsUntil(countdown.endsAt, props.now)
+  const sentence = plural(left, { one: 'Revealing in # second', other: 'Revealing in # seconds' })
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <div role="timer" data-testid="countdown">
+        <Ring
+          value={left}
+          max={Math.max(1, view.room.settings.revealCountdown)}
+          sentence={sentence}
+          beside={{ value: sentence }}
+        />
+      </div>
+      <Button
+        data-testid="cancel-reveal"
+        onClick={() => void run({ type: 'poker.cancelReveal', payload: { round: id } })}
+      >
+        <X aria-hidden className="size-icon" />
+        {t`Cancel the reveal`}
+      </Button>
+    </div>
+  )
+}

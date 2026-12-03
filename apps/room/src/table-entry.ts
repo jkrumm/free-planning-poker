@@ -5,11 +5,11 @@
  * person sees it, and the command each intent becomes.
  *
  * The table's `now` is the device clock (docs/v9/ARCHITECTURE.md, Client): the view's deadlines are the server's times,
- * and the protocol carries no clock of its own yet. Effects are none until the client reads fx frames (v9-room-round or
- * v9-table-feel).
+ * and the protocol carries no clock of its own yet. The client's effects reach the table as they arrive; throwing a
+ * reaction from the table waits for v9-table-feel.
  */
 import { entry } from '@fpp/arena-entries/reference'
-import type { Prefs, RoomClientState } from '@fpp/room-client'
+import type { Prefs, RoomClientState, RoomEffect } from '@fpp/room-client'
 import { findCard, type Card, type Command, type View } from '@fpp/room-core/types'
 import type {
   Intent,
@@ -27,7 +27,17 @@ export type { TableProps, TableSize }
 /** The table component of the entry this room mounts. */
 export const Table = entry.Table
 
-export const NO_EFFECTS: readonly TableEffect[] = []
+/** What a poke looks like on a table that draws effects as emoji. */
+const POKE = '👉'
+
+/** The client's effects as the contract's. */
+export const tableEffects = (effects: readonly RoomEffect[]): readonly TableEffect[] =>
+  effects.map((effect) => {
+    const base = { id: effect.id, from: effect.from, at: effect.at }
+    return effect.type === 'seat.react'
+      ? { ...base, kind: 'reaction', to: effect.payload.to, emoji: effect.payload.emoji }
+      : { ...base, kind: 'poke', to: effect.payload.to, emoji: POKE }
+  })
 
 const REACTIONS = ['👍', '🎉', '🤔', '☕', '🔥']
 
@@ -133,8 +143,8 @@ export function tableView(view: View, ownVote: RoomClientState['ownVote']): View
 }
 
 /**
- * The command an intent becomes, for the round the view shows. `react` has none until the client sends fx frames, so
- * it is dropped, as the contract allows for any intent the room would refuse.
+ * The command an intent becomes, for the round the view shows. `react` is no command and nothing throws it yet, so it
+ * is dropped, as the contract allows for any intent the room would refuse.
  */
 export function commandOf(intent: Intent, view: View): Command | null {
   const round = view.activity.current

@@ -27,13 +27,45 @@ export const STATUSES = [
 ] as const
 
 export type State = {
-  /** The directory under src/features the screen belongs to. */
-  readonly feature: 'lobby' | 'room'
+  /** The directory under src/features the screen belongs to; `room` is the shell's frame. */
+  readonly feature: 'lobby' | 'room' | 'round'
   readonly name: string
   /** The test id that says the screen is there. */
   readonly ready: string
+  /** A test id the harness clicks after mounting, for a screen one click away. */
+  readonly click?: string
 }
 
+/**
+ * The round bar's states: an arena scenario, and what the fixture changes on it (`after`: this long since the round
+ * started; `timer`: a round timer with this many seconds left).
+ */
+export const ROUND_STATES: Readonly<
+  Record<string, { readonly scenario: string; readonly after?: number; readonly timer?: number }>
+> = {
+  'voting-2': { scenario: '2-voting' },
+  'voting-9': { scenario: '9-voting' },
+  'voting-30': { scenario: '30-voting' },
+  missing: { scenario: '9-voting', after: 25_000 },
+  confirm: { scenario: '9-voting' },
+  'auto-reveal': { scenario: '9-countdown' },
+  timer: { scenario: '9-voting', timer: 42 },
+  revealed: { scenario: '9-split-reveal' },
+}
+
+const ROUND_READY: Readonly<Record<string, Pick<State, 'ready' | 'click'>>> = {
+  missing: { ready: 'missing' },
+  confirm: { ready: 'confirm-reveal', click: 'reveal' },
+  'auto-reveal': { ready: 'countdown' },
+  timer: { ready: 'timer' },
+  revealed: { ready: 'result' },
+}
+
+const round = (name: string): State => ({
+  feature: 'round',
+  name,
+  ...(ROUND_READY[name] ?? { ready: 'round' }),
+})
 const room = (name: string, ready = 'status'): State => ({ feature: 'room', name, ready })
 const lobby = (name: string, ready: string): State => ({ feature: 'lobby', name, ready })
 
@@ -48,6 +80,7 @@ export const STATES: readonly State[] = [
   ...STATUSES.map((status) => room(`status-${status}`)),
   /** The seat list of every scenario of the arena, live. */
   ...SCENARIOS.map((scenario) => room(scenario.id)),
+  ...Object.keys(ROUND_STATES).map(round),
   lobby('empty', 'start'),
   lobby('recent', 'recent'),
   lobby('new-creating', 'new-creating'),
@@ -110,6 +143,11 @@ const SHOTS: readonly Case[] = [
   shot('room--9-split-reveal', 1280, 'light', 'en'),
   shot('room--9-split-reveal', 1920, 'dark', 'en'),
   shot('room--9-settled', 360, 'dark', 'en'),
+  ...Object.keys(ROUND_STATES).flatMap((name) =>
+    ([360, 1280] as const).flatMap((width) =>
+      THEMES.map((theme) => shot(`round--${name}`, width, theme, 'en')),
+    ),
+  ),
   ...['empty', 'recent', 'new-creating', 'new-failed', 'not-found'].map((name) =>
     shot(`lobby--${name}`, 360, 'light', 'pseudo'),
   ),

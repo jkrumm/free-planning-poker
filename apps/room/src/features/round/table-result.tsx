@@ -1,0 +1,61 @@
+import type { RoundView, Topic } from '@fpp/room-core/types'
+import { distribution } from '@fpp/room-core/view'
+import { plural } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
+import { Button } from 'basalt-ui/ui/button'
+import { useRoomContext } from '../../shell/room-context.tsx'
+
+/**
+ * The revealed votes and the final value as plain controls under the bar. Both belong to the table (docs/v9/UX.md,
+ * Flows: the distribution is the decision); v9-table-pick deletes this file when its table carries their test ids.
+ */
+export function TableResult(props: {
+  readonly round: RoundView
+  readonly topic: Topic | undefined
+}) {
+  const { t } = useLingui()
+  const { run } = useRoomContext()
+  const { round } = props
+  const final = props.topic?.final ?? null
+  const finalLabel = final?.label
+  const id = round.id
+  return (
+    <div className="flex flex-col gap-2 border-t border-border pt-3">
+      <ul data-testid="result" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        {distribution(round.deck, round.votes).map((count) => {
+          const label = count.label
+          const votes = count.count
+          return (
+            <li key={label} data-testid="result-card" data-card={label}>
+              {plural(votes, { one: `${label}: # vote`, other: `${label}: # votes` })}
+            </li>
+          )
+        })}
+      </ul>
+      {final === null ? null : (
+        <p data-testid="final-value-result" data-card={final.label} className="font-semibold">
+          {t`Final value ${finalLabel}`}
+        </p>
+      )}
+      <fieldset
+        aria-label={t`Set the final value`}
+        data-testid="final-values"
+        className="flex flex-wrap gap-1"
+      >
+        {round.deck.cards.map((card) => (
+          <Button
+            key={card.label}
+            size="sm"
+            data-testid="final-value"
+            data-card={card.label}
+            onClick={() =>
+              void run({ type: 'poker.settle', payload: { round: id, card: card.label } })
+            }
+          >
+            {card.label}
+          </Button>
+        ))}
+      </fieldset>
+    </div>
+  )
+}

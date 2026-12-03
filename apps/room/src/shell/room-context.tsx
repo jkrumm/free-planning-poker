@@ -6,6 +6,12 @@ import type { UseRoom } from './use-room.ts'
 /** The room container's width class (docs/v9/UX.md, Layout by size): 1100 px and more, 700 to 1099 px, under 700 px. */
 export type RoomLayout = 'wide' | 'regular' | 'narrow'
 
+/**
+ * Takes a command over before it leaves, wherever it came from (a button, a key, the table's intent): `true` means the
+ * gate answers for it, and `send` sends it after all.
+ */
+export type CommandGate = (command: Command, send: () => Promise<void>) => boolean
+
 /** What the shell gives every feature: the room, the own seat, the device's preferences and the live region. */
 export type RoomContextValue = {
   /** The address the page was opened at. */
@@ -18,6 +24,10 @@ export type RoomContextValue = {
   readonly room: UseRoom
   /** Sends a command; a refusal or an offline send shows the shell's notice. */
   readonly run: (command: Command) => Promise<void>
+  /** Registers a gate in front of `run` and returns its removal; an effect's job. */
+  readonly addGate: (gate: CommandGate) => () => void
+  /** Shows a passing line above the table and says it in the live region. */
+  readonly showNotice: (text: string) => void
   readonly prefs: Prefs
   readonly setPrefs: (change: Partial<Prefs>) => void
   /**
