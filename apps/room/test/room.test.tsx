@@ -2529,7 +2529,7 @@ describe('the Insights panel (docs/v9/UX.md, Insights)', () => {
     await ann.unmount()
   })
 
-  test('reads again once after a reveal that decides its topic, not once for each event', async () => {
+  test('reads again, at later offsets too, after a reveal that decides its topic, and once for both events', async () => {
     const world = createWorld()
     const open = (name: string, host: number) =>
       openSeat(world, {
@@ -2543,11 +2543,12 @@ describe('the Insights panel (docs/v9/UX.md, Insights)', () => {
     expect(ann.historyReads).toHaveLength(1)
     await voteAs(ann, '5')
     await voteAs(ben, '5')
-    // A unanimous reveal carries `poker.revealed` and `topic.decided` together; the panel reads once for both.
+    // A unanimous reveal carries `poker.revealed` and `topic.decided` together. The room stores the round behind the
+    // event, so the panel reads at 500, 1500 and 5000 ms after it: three reads, not six.
     await ann.click(ann.byId('reveal'))
     expect(ann.byId('final-value-result').dataset['card']).toBe('5')
-    await world.advance(5_000)
-    expect(ann.historyReads).toHaveLength(2)
+    await world.advance(10_000)
+    expect(ann.historyReads).toHaveLength(4)
     await ann.unmount()
     await ben.unmount()
   })
