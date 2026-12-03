@@ -11,6 +11,7 @@ Elysia 2 is a pinned release candidate (owner ruling of 2026-11-19), at the vers
 
 ## The rule
 
+- `apps/api` is on basalt-server: before writing a guard, a telemetry call, a signal handler, a drain step, a test helper or a lint rule, read `apps/api/node_modules/basalt-server/AGENTS.md`, which owns each. What it lacks is an Issue in basalt-server (rule `upstream-first.md`), never a local copy.
 - `elysia` and `@elysia/*` are imported in `apps/api/src/http` and `src/ws` only. Of the official plugins only `@elysia/eden`; a request span is basalt-server's `requestSpan`, never `@elysia/opentelemetry`.
 - Install by exact version, never by tag: `latest` is the 1.4 line. The pin moves when basalt-server's `versions.json` does, and the bump reruns the transport contract suite in the same pull request.
 - The adapter implements the room-core transport port (accept, send, publish to room, close) and nothing more. Key a connection by your own id, take the room's address from the path `/api/ws/<slug>`, validate outgoing frames yourself (`encode` in `edge.ts`), check `Origin` against `ALLOWED_ORIGINS` before the upgrade, take the client's address from the header `CLIENT_IP_HEADER` names (behind the proxy the peer is the proxy), keep per-message deflate off, and bound a slow consumer's memory (Bun's 256 KB backpressure limit closes it, never buffer). The protocol's 16 KB cap is the runtime's: Bun's own `maxPayloadLength` sits at 64 KB because Bun ends a larger frame without a close code, so a 1009 can only come from the runtime.
