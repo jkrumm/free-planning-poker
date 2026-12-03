@@ -28,7 +28,7 @@ export const STATUSES = [
 
 export type State = {
   /** The directory under src/features the screen belongs to; `room` is the shell's frame. */
-  readonly feature: 'lobby' | 'room' | 'round'
+  readonly feature: 'access' | 'lobby' | 'room' | 'round'
   readonly name: string
   /** The test id that says the screen is there. */
   readonly ready: string
@@ -68,6 +68,17 @@ const round = (name: string): State => ({
 })
 const room = (name: string, ready = 'status'): State => ({ feature: 'room', name, ready })
 const lobby = (name: string, ready: string): State => ({ feature: 'lobby', name, ready })
+const access = (name: string): State => ({ feature: 'access', name, ready: 'status' })
+
+/** Inviting and the lock (room.ui.ts opens the panel or the sheet; the refused screen is reached by trying). */
+const ACCESS_STATES = [
+  'invite-panel',
+  'invite-panel-locked',
+  'empty-table',
+  'lock-section',
+  'locked-wrong',
+  'locked-refused',
+] as const
 
 export const STATES: readonly State[] = [
   /** The name field a device without a name sees. */
@@ -86,6 +97,7 @@ export const STATES: readonly State[] = [
   lobby('new-creating', 'new-creating'),
   lobby('new-failed', 'new-failed'),
   lobby('not-found', 'back-to-rooms'),
+  ...ACCESS_STATES.map((name) => access(name)),
 ]
 
 export type Case = {
@@ -136,6 +148,11 @@ const SHOTS: readonly Case[] = [
   ...['feedback-empty', 'feedback-filled', 'feedback-refused'].flatMap((name) =>
     ([360, 1280] as const).flatMap((width) =>
       THEMES.map((theme) => shot(`room--${name}`, width, theme, 'en')),
+    ),
+  ),
+  ...ACCESS_STATES.flatMap((name) =>
+    ([360, 1280] as const).flatMap((width) =>
+      THEMES.map((theme) => shot(`access--${name}`, width, theme, 'en')),
     ),
   ),
   ...[2, 5, 16, 30].map((seats) => shot(`room--${seats}-voting`, 360, 'light', 'pseudo')),

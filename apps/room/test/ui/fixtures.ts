@@ -14,7 +14,7 @@ import {
 } from '@fpp/room-client'
 import { createBrowserTelemetry } from '@fpp/telemetry/browser'
 import { playScript } from '@fpp/room-core/sim'
-import { parseSlug, type View } from '@fpp/room-core/types'
+import { parseAccessCode, parseSlug, type View } from '@fpp/room-core/types'
 import { scenarioById } from '@fpp/table/scenarios'
 import type { AppEnv } from '../../src/app-env.tsx'
 import { ROUND_STATES, STATUSES, type State } from './cases.ts'
@@ -122,6 +122,62 @@ const recentRooms = (store: LocalStore): void => {
     })
 }
 
+/** A client that answers a password as the room does a wrong one: connecting, then locked and refused again. */
+function refusingClient(view: View): RoomClient {
+  let state = clientState('locked', view)
+  const listeners = new Set<() => void>()
+  const move = (next: RoomClientState) => {
+    state = next
+    for (const listener of listeners) listener()
+  }
+  return {
+    ...fixedClient(state),
+    state: {
+      subscribe: (listener) => {
+        listeners.add(listener)
+        return () => void listeners.delete(listener)
+      },
+      getSnapshot: () => state,
+    },
+    submitCode: () => {
+      const refused = state
+      move(clientState('connecting', view))
+      setTimeout(() => move({ ...refused }), 20)
+    },
+  }
+}
+
+/** The password of the locked states: one a person typed, with a space and a letter of their language. */
+const PASSWORD = 'Grüne Wiese 7'
+
+/** The room of an access state: locked where the state says so, and with the own seat alone at the empty table. */
+function accessView(name: string, view: View): View {
+  if (name === 'empty-table')
+    return {
+      ...view,
+      seats: view.seats.filter((seat) => seat.index === view.self),
+      activity: {
+        ...view.activity,
+        rounds: view.activity.rounds.map((round) => ({ ...round, votes: [] })),
+      },
+    }
+  if (name === 'invite-panel') return view
+  return {
+    ...view,
+    room: { ...view.room, access: 'locked', code: parseAccessCode(PASSWORD)! },
+  }
+}
+
+function clientOf(state: State, view: View): RoomClient {
+  if (state.feature !== 'access')
+    return fixedClient(
+      clientState(STATUSES.find((status) => state.name === `status-${status}`) ?? 'live', view),
+    )
+  if (state.name === 'locked-wrong') return fixedClient(clientState('locked', view))
+  if (state.name === 'locked-refused') return refusingClient(view)
+  return fixedClient(clientState('live', accessView(state.name, view)))
+}
+
 export type Fixture = {
   readonly path: string
   readonly env: AppEnv
@@ -130,11 +186,14 @@ export type Fixture = {
 export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
   const status = STATUSES.find((candidate) => state.name === `status-${candidate}`)
   const scenario =
-    state.feature === 'room'
-      ? status || state.name === 'name' || state.name.startsWith('feedback-')
+    state.feature === 'lobby'
+      ? null
+      : state.feature === 'access' ||
+          status ||
+          state.name === 'name' ||
+          state.name.startsWith('feedback-')
         ? STATUS_SCENARIO
         : state.name
-      : null
   const frame =
     state.feature === 'round'
       ? roundFrame(state.name)
@@ -155,7 +214,7 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
   const store = createLocalStore({ storage, now: () => now, random: ports.random })
   if (state.name !== 'name') store.profile.set({ name: 'Mara', avatar: 'seed' })
   if (state.name === 'recent') recentRooms(store)
-  const client = frame === null ? null : fixedClient(clientState(status ?? 'live', frame.view))
+  const client = frame === null ? null : clientOf(state, frame.view)
   const env: AppEnv = {
     ports,
     store,
@@ -173,6 +232,8 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
           ? Promise.resolve({ status: 429, json: async () => ({}) })
           : new Promise(() => {}),
     hash: () => '',
+    copy: () => Promise.resolve(true),
+    share: () => Promise.resolve(),
     activate,
     prefersDark: () => matchMedia('(prefers-color-scheme: dark)').matches,
     prefersReducedMotion: () => matchMedia('(prefers-reduced-motion: reduce)').matches,

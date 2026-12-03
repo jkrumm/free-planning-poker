@@ -44,6 +44,7 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `code-input` | field: the room password (status `locked`) |
 | `code-submit` | button: enter the room |
 | `code-refused` | alert: wrong password |
+| `code-paused` | alert: too many wrong passwords, with the seconds until the next try |
 | `accept-new-room` | button: take the address as a new room (status `changed-hands`) |
 | `rejoin` | button: take a seat again (status `kicked` or `gone`) |
 | `reload` | button: reload (status `reload-required`) |
@@ -97,17 +98,25 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `setting-countdown` | select: the wait before it |
 | `setting-timer` | select: the round timer |
 | `room-title`, `room-title-save` | field and button: the room's title |
-| **Invite, lock, address** | |
-| `invite-link` | readonly field: the link; in a locked room it ends in `#<password>` (`encodeURIComponent`) |
-| `access-code` | the password of a locked room, to read out |
+| **Inviting** | |
+| `invite` | button in the bar: copies the invite link and opens the panel |
+| `invite-panel` | the panel the button opens |
+| `invite-outcome` | status in the panel: the link was copied or not; `data-outcome` is `copied` or `failed` |
+| `invite-center` | the invitation at the table's centre, while a person sits alone |
+| `invite-link` | readonly field, in the panel and at the centre: the link; in a locked room it ends in `#<password>` (`encodeURIComponent`) |
+| `invite-copy` | button: copy the link |
+| `invite-share` | button: open the system's share sheet, where the device has one |
+| `access-code` | the password of a locked room, to read out: in the panel, at the centre and in the lock section |
+| **The lock (settings sheet)** | |
 | `access-state` | text; `data-access` is `open` or `locked` |
-| `lock-code`, `lock-typed` | field and button: lock with a typed password |
-| `lock-generated` | button: lock with a generated password |
-| `sign-out` | checkbox: remove everyone seated now |
+| `lock-code`, `lock-typed` | field and button: lock with a typed password, or change to it |
+| `lock-generated` | button: lock with a generated password, or change to one |
+| `sign-out` | switch: everyone else enters again |
 | `unlock` | button: unlock |
+| `access-outcome` | status of the last lock request (in the lock section) or name request (in the address panel); `data-outcome` |
+| **Address** | |
 | `book-name`, `book-name-submit` | field and button: book a name |
 | `room-address` | text: the room's primary address |
-| `access-outcome` | status of the last lock or name request; `data-outcome` |
 | **Feedback (the panel)** | |
 | `feedback-form` | the form: a title and optional details, sent to the factory's door |
 | `feedback-title` | field: the title, required, at most 200 characters |

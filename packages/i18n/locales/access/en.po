@@ -1,0 +1,129 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-03 14:10+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: ../../apps/room/src/features/access/locked-screen.tsx
+msgid "That password is not right."
+msgstr "That password is not right."
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "New password"
+msgstr "New password"
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "The room is locked."
+msgstr "The room is locked."
+
+#: ../../apps/room/src/features/access/locked-screen.tsx
+msgid "Type the password, or open the invite link from someone at the table."
+msgstr "Type the password, or open the invite link from someone at the table."
+
+#: ../../apps/room/src/features/access/invite-button.tsx
+msgid "Invite link copied."
+msgstr "Invite link copied."
+
+#: ../../apps/room/src/features/access/locked-screen.tsx
+msgid "Too many wrong passwords. Try again in {seconds, plural, one {# second} other {# seconds}}."
+msgstr "Too many wrong passwords. Try again in {seconds, plural, one {# second} other {# seconds}}."
+
+#: ../../apps/room/src/features/access/invitation.tsx
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Password"
+msgstr "Password"
+
+#: ../../apps/room/src/features/access/invitation.tsx
+msgid "invite link"
+msgstr "invite link"
+
+#: ../../apps/room/src/features/access/invite-center.tsx
+msgid "Invite your team"
+msgstr "Invite your team"
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Unlock the room"
+msgstr "Unlock the room"
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "The room is open to anyone with the link."
+msgstr "The room is open to anyone with the link."
+
+#: ../../apps/room/src/features/access/feature.tsx
+msgid "Lock"
+msgstr "Lock"
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Lock with a generated password"
+msgstr "Lock with a generated password"
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Everyone at the table can see the password, so do not type one you use elsewhere."
+msgstr "Everyone at the table can see the password, so do not type one you use elsewhere."
+
+#: ../../apps/room/src/features/access/invite-center.tsx
+msgid "Whoever opens this link takes a seat at your table."
+msgstr "Whoever opens this link takes a seat at your table."
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "That password is not allowed. Use 2 to 32 characters, no control characters."
+msgstr "That password is not allowed. Use 2 to 32 characters, no control characters."
+
+#: ../../apps/room/src/features/access/invite-button.tsx
+msgid "Invite"
+msgstr "Invite"
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Saved."
+msgstr "Saved."
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Change the password"
+msgstr "Change the password"
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "The room could not be reached. Try again."
+msgstr "The room could not be reached. Try again."
+
+#: ../../apps/room/src/features/access/invitation.tsx
+msgid "Invite link"
+msgstr "Invite link"
+
+#: ../../apps/room/src/features/access/locked-screen.tsx
+msgid "This room is locked"
+msgstr "This room is locked"
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Everyone else enters again with the new password"
+msgstr "Everyone else enters again with the new password"
+
+#: ../../apps/room/src/features/access/invite-button.tsx
+msgid "Copying did not work. Select the link and copy it."
+msgstr "Copying did not work. Select the link and copy it."
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Only players seated in this room can change this."
+msgstr "Only players seated in this room can change this."
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Change to a generated password"
+msgstr "Change to a generated password"
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Lock with this password"
+msgstr "Lock with this password"
+
+#: ../../apps/room/src/features/access/locked-screen.tsx
+msgid "Enter room"
+msgstr "Enter room"
+
+#: ../../apps/room/src/features/access/invitation.tsx
+msgid "Share"
+msgstr "Share"
+
+#: ../../apps/room/src/features/access/locked-screen.tsx
+msgid "Room password"
+msgstr "Room password"

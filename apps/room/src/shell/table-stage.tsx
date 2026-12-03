@@ -22,7 +22,8 @@ const TICK_MS = 250
 export function TableStage() {
   const env = useAppEnv()
   const { i18n } = useLingui()
-  const { view, state, prefs, run } = useRoomContext()
+  const room = useRoomContext()
+  const { view, state, prefs, run } = room
   const features = useFeatures()
   const box = useRef<HTMLDivElement>(null)
   const size = useBoxSize(box)
@@ -32,7 +33,10 @@ export function TableStage() {
   // A theme of `system` follows the system while the room is open, as basalt-ui's provider does for the page.
   const dark = useSyncExternalStore(env.watchSystem, env.prefersDark)
   const reducedMotion = useSyncExternalStore(env.watchSystem, env.prefersReducedMotion)
-  const Center = features.find((feature) => feature.center !== undefined)?.center
+  // The first feature with a centre that has something to show now: a table frames whatever it is handed.
+  const Center = features.find(
+    (feature) => feature.center !== undefined && (feature.centerShown?.(room) ?? true),
+  )?.center
   return (
     <div ref={box} data-testid="table" className="flex min-h-96 flex-col">
       {view === null ? null : (
