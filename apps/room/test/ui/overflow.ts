@@ -1,0 +1,138 @@
+/**
+ * The overflow check of every case: no element's text is clipped, ellipsised or wider than its box, and the document
+ * does not scroll sideways. A finding names the element's test id (the nearest one around it) and the locale. It needs
+ * layout, so it runs in the browser. A box that scrolls on purpose (`overflow: auto` or `scroll`) and text hidden for
+ * the eye alone (a box of one pixel) are not findings.
+ */
+import { expect, type Page } from '@playwright/test'
+
+/* oxlint-disable unicorn/consistent-function-scoping -- the function runs in the page: all it uses lives inside it */
+export function overflowFindings(page: Page): Promise<readonly string[]> {
+  return page.evaluate(() => {
+    const SLACK = 1
+    const findings = new Set<string>()
+    const canvas = document.createElement('canvas').getContext('2d')!
+
+    const nameOf = (element: Element): string => {
+      const own = element.closest('[data-testid]')
+      const tag = element.tagName.toLowerCase()
+      if (own === null) return `${tag} (no test id) "${element.textContent?.trim().slice(0, 40)}"`
+      const id = own.getAttribute('data-testid')!
+      return own === element ? id : `${id} > ${tag}`
+    }
+    const scrolls = (value: string) => value === 'auto' || value === 'scroll'
+    const clips = (value: string) => value === 'hidden' || value === 'clip'
+    const widthOf = (text: string, style: CSSStyleDeclaration) => {
+      canvas.font = style.font
+      return canvas.measureText(text).width
+    }
+
+    const root = document.documentElement
+    if (root.scrollWidth > root.clientWidth + SLACK)
+      findings.add(
+        `the document scrolls sideways: ${root.scrollWidth} px in ${root.clientWidth} px`,
+      )
+
+    for (const element of document.body.querySelectorAll<HTMLElement>('*')) {
+      if (element.closest('svg, option, script, style')) continue
+      const style = getComputedStyle(element)
+      const box = element.getBoundingClientRect()
+      if (style.visibility === 'hidden' || box.width <= 1 || box.height <= 1) continue
+
+      const control =
+        element instanceof HTMLInputElement ||
+        element instanceof HTMLSelectElement ||
+        element instanceof HTMLTextAreaElement
+      const text = [...element.childNodes].filter(
+        (node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim() !== '',
+      )
+
+      // A control's placeholder or shown option is no DOM text: measure it against the room inside the control.
+      if (control) {
+        const shown =
+          element instanceof HTMLSelectElement
+            ? (element.selectedOptions[0]?.text ?? '')
+            : element.value === ''
+              ? element.placeholder
+              : ''
+        const room =
+          element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+        if (widthOf(shown, style) > room + SLACK)
+          findings.add(`${nameOf(element)}: "${shown}" is clipped in its control`)
+      }
+
+      // The box's own content wider or, where it clips, taller than the box.
+      const wide = element.scrollWidth > element.clientWidth + SLACK
+      if (!control && element.clientWidth > 0 && wide && !scrolls(style.overflowX)) {
+        const kind =
+          style.textOverflow === 'ellipsis'
+            ? 'ellipsised'
+            : clips(style.overflowX)
+              ? 'clipped'
+              : 'wider than its box'
+        findings.add(
+          `${nameOf(element)}: ${kind} (${element.scrollWidth} px in ${element.clientWidth} px)`,
+        )
+      }
+      if (clips(style.overflowY) && element.scrollHeight > element.clientHeight + SLACK)
+        if (element.textContent!.trim() !== '' && element.clientHeight > 1)
+          findings.add(
+            `${nameOf(element)}: clipped (${element.scrollHeight} px in ${element.clientHeight} px of height)`,
+          )
+
+      // Text that leaves the screen, or the nearest box that clips it.
+      let holder = element.parentElement
+      while (holder !== null && holder !== document.body) {
+        if (clips(getComputedStyle(holder).overflowX)) break
+        if (scrolls(getComputedStyle(holder).overflowX)) break
+        holder = holder.parentElement
+      }
+      if (
+        holder !== null &&
+        holder !== document.body &&
+        scrolls(getComputedStyle(holder).overflowX)
+      )
+        continue
+      const edge =
+        holder === null || holder === document.body ? null : holder.getBoundingClientRect()
+      const left = Math.max(0, edge?.left ?? 0)
+      const right = Math.min(root.clientWidth, edge?.right ?? root.clientWidth)
+      const rects = control
+        ? [box]
+        : text.flatMap((node) => {
+            const range = document.createRange()
+            range.selectNodeContents(node)
+            return [...range.getClientRects()]
+          })
+      if (rects.some((rect) => rect.right > right + SLACK || rect.left < left - SLACK))
+        findings.add(`${nameOf(element)}: leaves ${edge === null ? 'the screen' : 'its box'}`)
+
+      // A label wider than the box around it: a button that does not wrap in a narrow column.
+      const parent = element.parentElement
+      if (parent !== null && parent !== document.body && style.position === 'static') {
+        const around = parent.getBoundingClientRect()
+        const outer = getComputedStyle(parent)
+        const labelled = control || text.length > 0
+        if (labelled && outer.display !== 'inline' && outer.display !== 'contents')
+          if (box.width > around.width + SLACK && !scrolls(outer.overflowX))
+            findings.add(
+              `${nameOf(element)}: wider than its box (${Math.round(box.width)} px in ${Math.round(around.width)} px)`,
+            )
+      }
+    }
+    return [...findings]
+  })
+}
+
+export async function expectNoOverflow(
+  page: Page,
+  at: { readonly locale: string; readonly width: number },
+): Promise<void> {
+  const findings = await overflowFindings(page)
+  expect
+    .soft(
+      findings.map((finding) => `${finding} [locale ${at.locale}, ${at.width} px]`),
+      'overflow',
+    )
+    .toEqual([])
+}

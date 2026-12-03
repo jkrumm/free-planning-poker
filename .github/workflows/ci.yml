@@ -5,7 +5,7 @@ name: CI
 #
 # Lanes by a file and a script, not by `paths:` here: a workflow a path filter skips leaves its required check pending
 # forever, while a job skipped by a condition counts as passed. `lanes` reads .github/lanes and the diff; a lane job
-# (image, e2e, site, arena: added by their rows) runs with `if: needs.lanes.outputs.<lane> == 'true'` and goes into the
+# (image, e2e, site, arena, ui: added by their rows) runs with `if: needs.lanes.outputs.<lane> == 'true'` and goes into the
 # `needs` of `ci`, whose script (.github/gate.sh) reads every needed job without a change.
 on:
   pull_request:
@@ -61,6 +61,8 @@ jobs:
       - run: make check
         env:
           PG_BIN_DIR: /usr/lib/postgresql/18/bin
+          # The interface harness has its own job (ui), on the architecture its baselines are rendered on.
+          SKIP_UI: '1'
 
   # make site: builds apps/site for production and beta, then tests the output (scripts, links, page budgets, the draft rule).
   # Astro runs on Bun (bunx --bun), so no Node setup. Runs only when lane site changed; the gate counts a skip as passed.
@@ -87,6 +89,34 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ms-playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-headless-shell
       - run: make site-browser
+
+  # The interface harness (apps/room/test/ui): the room's screens in Chromium inside the pinned Playwright image, with axe,
+  # the overflow check and the screenshot comparison (docs/development.md, Interface tests). On arm64, as the mini renders
+  # the baselines; the screenshots and the diffs of a failed run are an artifact. Runs only when lane app changed.
+  ui:
+    needs: lanes
+    if: needs.lanes.outputs.app == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: make ui-image
+      - run: make ui-test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: ui-shots
+          path: |
+            apps/room/ui-shots
+            apps/room/ui-results
+          retention-days: 14
+          if-no-files-found: ignore
 
   # The table arena: scores the reference entry and every entry the change touches (.github/arena.sh), in Playwright's
   # bundled headless shell; the scorecards are an artifact. Playwright runs on the runner's Node (20, which it needs at least).
@@ -253,7 +283,7 @@ jobs:
 
   # The required check. It runs whatever happened before it and is red when a needed job failed or was cancelled.
   ci:
-    needs: [lanes, check, site, arena, image, e2e, e2e-report]
+    needs: [lanes, check, site, arena, ui, image, e2e, e2e-report]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5

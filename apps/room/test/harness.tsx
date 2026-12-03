@@ -4,7 +4,7 @@
  * moves only when the test says so. A seat's app is what a browser tab runs; nothing in it is replaced but its ports.
  */
 import type { ClientPorts, StorageLike } from '@fpp/room-client'
-import { createLocalStore } from '@fpp/room-client'
+import { createLocalStore, createRoomClient } from '@fpp/room-client'
 import { createRoomRuntime, DEFAULT_SETTINGS, type RoomRuntime } from '@fpp/room-core/server'
 import {
   checker,
@@ -197,6 +197,7 @@ export async function openSeat(
   const env: AppEnv = {
     ports,
     store,
+    createClient: createRoomClient,
     origin: 'http://test.example',
     fetch:
       options.fetch === undefined

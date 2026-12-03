@@ -1,9 +1,4 @@
-import {
-  createRoomClient,
-  type CommandResult,
-  type RoomClient,
-  type RoomClientState,
-} from '@fpp/room-client'
+import type { CommandResult, RoomClient, RoomClientState } from '@fpp/room-client'
 import type { Command } from '@fpp/room-core/types'
 import { useMemo, useSyncExternalStore } from 'react'
 import { type AppEnv, useAppEnv } from '../../app-env.tsx'
@@ -55,7 +50,7 @@ function roomStore(env: AppEnv, slug: string) {
   )
   const open = (): RoomClient => {
     const code = codeOf(env.hash())
-    return createRoomClient({
+    return env.createClient({
       slug,
       profile: () => env.store.profile.get() ?? { name: slug, avatar: env.newAvatar() },
       ports: env.ports,

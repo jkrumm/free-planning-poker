@@ -1,0 +1,128 @@
+/**
+ * The room's named states and the cases the interface harness runs them in (docs/development.md, Interface tests).
+ * Data only: the page (main.tsx) mounts a state by name, the Playwright files (*.ui.ts) list their tests from here.
+ * A row that builds a screen adds its states and the cases it wants a screenshot of; nothing else changes.
+ */
+import { SCENARIOS } from '@fpp/table/scenarios'
+
+export const WIDTHS = [360, 1280, 1920] as const
+export type Width = (typeof WIDTHS)[number]
+/** The containers of the arena's scenarios (`@fpp/table/scenarios`, CONTAINERS), by width. */
+export const HEIGHTS: Readonly<Record<Width, number>> = { 360: 640, 1280: 800, 1920: 1080 }
+
+export type Theme = 'light' | 'dark'
+/** `pseudo` is English lengthened, accented and bracketed (pseudo.ts). */
+export type Locale = 'en' | 'de' | 'es' | 'fr' | 'zh' | 'pseudo'
+
+export const STATUSES = [
+  'connecting',
+  'locked',
+  'changed-hands',
+  'live',
+  'reconnecting',
+  'draining',
+  'reload-required',
+  'kicked',
+  'gone',
+] as const
+
+export type State = {
+  /** The directory under src/features the screen belongs to. */
+  readonly feature: 'lobby' | 'room'
+  readonly name: string
+  /** The test id that says the screen is there. */
+  readonly ready: string
+}
+
+const room = (name: string, ready = 'status'): State => ({ feature: 'room', name, ready })
+const lobby = (name: string, ready: string): State => ({ feature: 'lobby', name, ready })
+
+export const STATES: readonly State[] = [
+  /** The name field a device without a name sees. */
+  room('name', 'name-input'),
+  /** The room in every connection status of `@fpp/room-client`, with the view of `9-voting` where the status keeps one. */
+  ...STATUSES.map((status) => room(`status-${status}`)),
+  /** The seat list of every scenario of the arena, live. */
+  ...SCENARIOS.map((scenario) => room(scenario.id)),
+  lobby('empty', 'start'),
+  lobby('recent', 'recent'),
+  lobby('new-creating', 'new-creating'),
+  lobby('new-failed', 'new-failed'),
+  lobby('not-found', 'back-to-rooms'),
+]
+
+export type Case = {
+  readonly state: State
+  readonly width: Width
+  readonly theme: Theme
+  readonly locale: Locale
+  /** A screenshot with a committed baseline; without it the case is axe and the overflow check alone. */
+  readonly shot: boolean
+}
+
+/** `<feature>--<state>--<width>--<theme>[--<locale>]`: the test's name and the PNG's. */
+export const nameOf = (item: Omit<Case, 'shot'>): string =>
+  [
+    item.state.feature,
+    item.state.name,
+    item.width,
+    item.theme,
+    ...(item.locale === 'en' ? [] : [item.locale]),
+  ].join('--')
+
+const stateOf = (id: string): State => {
+  const found = STATES.find((state) => `${state.feature}--${state.name}` === id)
+  if (found === undefined) throw new Error(`no state ${id}`)
+  return found
+}
+
+const shot = (id: string, width: Width, theme: Theme, locale: Locale): Case => ({
+  state: stateOf(id),
+  width,
+  theme,
+  locale,
+  shot: true,
+})
+
+const SHOTS: readonly Case[] = [
+  ...['name', ...STATUSES.map((status) => `status-${status}`)].flatMap((name) => [
+    shot(`room--${name}`, 360, 'light', 'en'),
+    shot(`room--${name}`, 360, 'light', 'pseudo'),
+  ]),
+  shot('room--name', 1280, 'dark', 'en'),
+  ...[2, 5, 16, 30].map((seats) => shot(`room--${seats}-voting`, 360, 'light', 'pseudo')),
+  shot('room--9-split-reveal', 360, 'light', 'de'),
+  shot('room--9-split-reveal', 1280, 'light', 'en'),
+  shot('room--9-split-reveal', 1920, 'dark', 'en'),
+  shot('room--9-settled', 360, 'dark', 'en'),
+  ...['empty', 'recent', 'new-creating', 'new-failed', 'not-found'].map((name) =>
+    shot(`lobby--${name}`, 360, 'light', 'pseudo'),
+  ),
+  shot('lobby--recent', 1280, 'dark', 'en'),
+]
+
+/** Every shot, then every state without one on the narrowest container with the longest strings. */
+export const CASES: readonly Case[] = [
+  ...SHOTS,
+  ...STATES.map((state): Case => ({
+    state,
+    width: 360,
+    theme: 'light',
+    locale: 'pseudo',
+    shot: false,
+  })).filter((item) => !SHOTS.some((taken) => nameOf(taken) === nameOf(item))),
+]
+
+/** `STATES=<pattern>`: a part of a case's name, or a glob with `*` over the whole name. */
+export function selectCases(cases: readonly Case[], pattern: string | undefined): readonly Case[] {
+  if (pattern === undefined || pattern === '') return cases
+  const glob = new RegExp(
+    `^${pattern
+      .split('*')
+      .map((part) => part.replaceAll(/[.+?^${}()|[\]\\]/g, '\\$&'))
+      .join('.*')}$`,
+  )
+  return cases.filter((item) =>
+    pattern.includes('*') ? glob.test(nameOf(item)) : nameOf(item).includes(pattern),
+  )
+}
