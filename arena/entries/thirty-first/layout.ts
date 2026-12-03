@@ -58,17 +58,38 @@ function fit(n: number, w: number, h: number): { cols: number; rows: number; car
   return best
 }
 
-/** The board for a room with `players` cards on the felt and `spectators` on the rail, in a `width` × `height` box. */
-export function board(width: number, height: number, players: number, spectators: number): Board {
+/** The gap between two cards of the hand, as the stylesheet sets it. */
+const HAND_GAP = 6
+
+/**
+ * The board for a room with `players` cards on the felt, `spectators` on the rail and `hand` cards in the person's hand,
+ * in a `width` × `height` box.
+ */
+export function board(
+  width: number,
+  height: number,
+  players: number,
+  spectators: number,
+  hand: number,
+): Board {
   const compact = width < 560
   const wide = width >= 1600
   const pad = compact ? 12 : wide ? 28 : 20
   const headerH = compact ? 56 : wide ? 80 : 68
   const handMax = compact ? 44 : wide ? 64 : 52
-  const handW = Math.max(28, Math.min(handMax, Math.floor((width - 2 * pad - 8 * 6) / 9)))
+  // The hand shares the dock's row with the actions on a wide box and has a row of its own on a phone; a long deck
+  // wraps into a second row rather than shrinking its cards below a touch target.
+  const handRoom = compact ? width - 2 * pad : width - 2 * pad - 520
+  const cards = Math.max(1, hand)
+  const perRow = (count: number) => Math.floor((handRoom - (count - 1) * HAND_GAP) / count)
+  const handRows = perRow(cards) >= 28 ? 1 : 2
+  const handW = Math.max(28, Math.min(handMax, perRow(Math.ceil(cards / handRows))))
   const handH = Math.round(handW * CARD_RATIO)
+  const handBlock = handRows * handH + (handRows - 1) * HAND_GAP
   const row = compact ? 40 : 44
-  const dockH = compact ? pad + 10 + handH + 8 + row + pad : pad + 10 + Math.max(handH, row) + pad
+  const dockH = compact
+    ? pad + 10 + handBlock + 8 + row + pad
+    : pad + 10 + Math.max(handBlock, row) + pad
   const dockRevealedH = compact ? pad + row + 8 + row + pad : pad + row + pad
   const header = { x: pad, y: 0, w: width - 2 * pad, h: headerH }
   const dock = { x: 0, y: height - dockH, w: width, h: dockH }

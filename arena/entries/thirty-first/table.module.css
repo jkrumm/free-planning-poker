@@ -484,7 +484,9 @@
 
 .hand {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
+  min-inline-size: 0;
   gap: calc(var(--basalt-space) * 1.5);
   padding-block-start: calc(var(--basalt-space) * 2.5);
 }
