@@ -131,7 +131,7 @@ Rules the reducer enforces:
 - Every copied link carries it as its fragment, percent-encoded: `/room/482913#k7m2qx`, and `#caf%C3%A9%20au%20lait` for a typed "café au lait". Percent-encoding is what a fragment allows; the client writes it with `encodeURIComponent` and reads it with `decodeURIComponent`. Base64 would add nothing but an unreadable link. The browser never sends a fragment to a server, so the password is in no access log and no referrer, and a test asserts that no analytics event carries it. The client sends it in `hello`.
 - A device that got in once keeps the password with the room in its storage. A bookmark without the fragment then opens the room without a question.
 - A link without the fragment on a new device opens the table behind one field. After ten wrong attempts within a minute on one room, or five from one IP address, further attempts are refused for a minute.
-- Any player can change the password or remove the lock, and chooses whether the people already seated stay.
+- Any seat can change the password or remove the lock, and chooses whether the people already seated stay.
 
 **A room is reached by a number, and by a name if someone books one.** v1 gives every room a six-digit number and lets a team name it, and never takes either back. v9 keeps both kinds and adds the way back into the pool.
 
