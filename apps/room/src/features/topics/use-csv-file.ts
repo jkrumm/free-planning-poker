@@ -24,7 +24,12 @@ export function useCsvFile() {
       refuse('unreadable')
     }
   }
-  return { read, choose, refuse, clear: () => setRead(null) }
+  /** Leaves out the file's first `count` topics, once the room has taken them, so adding again sends the rest. */
+  const taken = (count: number) =>
+    setRead((current) =>
+      current?.ok === true ? { ok: true, topics: current.topics.slice(count) } : current,
+    )
+  return { read, choose, refuse, taken, clear: () => setRead(null) }
 }
 
 export type CsvFile = ReturnType<typeof useCsvFile>

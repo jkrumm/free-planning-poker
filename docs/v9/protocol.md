@@ -85,7 +85,7 @@ A seat sends these in a `cmd` frame. Each type starts with its owner: `poker` (t
 
 ### `topic.add`
 
-`{ topics: [{ title, url, ref }] }`: 1 to 200 topics at the end of the queue, so a pasted list is one command (the room client splits a list whose frame would pass the 16 KiB a frame may have). `title` is 1 to 300 characters or `null` (untitled), `url` an http(s) link or `null`, `ref` a tracker reference `{ source, id, key, site }` or `null`. Refused with `queue_full` beyond 200 open topics. Publishes `topic.added`. Example: [`commands/topic.add.json`](../../packages/room-core/fixtures/v1/commands/topic.add.json).
+`{ topics: [{ title, url, ref }] }`: 1 to 200 topics at the end of the queue, so a pasted list is one command (a frame holds at most 16 KiB, so a client splits a longer list into several commands, as the room app's topic panel does). `title` is 1 to 300 characters or `null` (untitled), `url` an http(s) link or `null`, `ref` a tracker reference `{ source, id, key, site }` or `null`. Refused with `queue_full` beyond 200 open topics. Publishes `topic.added`. Example: [`commands/topic.add.json`](../../packages/room-core/fixtures/v1/commands/topic.add.json).
 
 ### `topic.update`
 

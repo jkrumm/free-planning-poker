@@ -19,15 +19,13 @@ export function AddForm(props: { readonly add: AddTopics }) {
       .map((line) => ({ line, topic: parseTopicLine(line) }))
       .flatMap(({ line, topic }) => (topic === undefined ? [] : [{ line, topic }]))
     if (lines.length === 0 || sending) return
-    const { added, failed } = await add(lines.map(({ topic }) => topic))
-    // What the room did not take stays in the field after a failed send.
+    const { added } = await add(lines.map(({ topic }) => topic))
+    // What the room did not take stays in the field: a send that failed, or lines beyond the queue's places.
     setText(
-      failed
-        ? lines
-            .slice(added)
-            .map(({ line }) => line)
-            .join('\n')
-        : '',
+      lines
+        .slice(added)
+        .map(({ line }) => line)
+        .join('\n'),
     )
   }
 
