@@ -3,6 +3,7 @@ import { parseTopicLines } from '@fpp/room-core/view'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { useState } from 'react'
+import { useRoomContext } from '../../shell/room-context.tsx'
 
 const STATE = {
   queued: msg`queued`,
@@ -11,11 +12,13 @@ const STATE = {
   skipped: msg`skipped`,
 } as const
 
-/** The topic queue: paste a list to add, rename, move, remove, and pick what is estimated next. */
-export function Topics(props: {
-  readonly view: View
-  readonly run: (command: Command) => Promise<void>
-}) {
+/** The plain room's topic queue, a panel until v9-room-topics replaces it: paste, rename, move, remove, pick next. */
+export function PlainTopics() {
+  const { view, run } = useRoomContext()
+  return view === null ? null : <Topics view={view} run={run} />
+}
+
+function Topics(props: { readonly view: View; readonly run: (command: Command) => Promise<void> }) {
   const { t } = useLingui()
   const { view, run } = props
   const [paste, setPaste] = useState('')
@@ -23,9 +26,7 @@ export function Topics(props: {
   const last = view.topics.length - 1
 
   return (
-    <section aria-labelledby="topics-heading" data-testid="topic-queue">
-      {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
-      <h2 id="topics-heading">{t`Topics`}</h2>
+    <div data-testid="topic-queue" className="flex flex-col gap-3">
       <form
         onSubmit={(event) => {
           event.preventDefault()
@@ -37,7 +38,7 @@ export function Topics(props: {
       >
         <label>
           {t`Paste topics, one per line`}
-          {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
+          {/* oxlint-disable-next-line basalt/primitive-bypass -- plain control until v9-room-topics replaces it; the end-to-end suite selects it by test id */}
           <textarea
             data-testid="topic-paste"
             value={paste}
@@ -45,7 +46,7 @@ export function Topics(props: {
             onChange={(event) => setPaste(event.currentTarget.value)}
           />
         </label>
-        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
+        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain control until v9-room-topics replaces it; the end-to-end suite selects it by test id */}
         <button type="submit" data-testid="topic-add">
           {t`Add topics`}
         </button>
@@ -63,7 +64,7 @@ export function Topics(props: {
           />
         ))}
       </ol>
-    </section>
+    </div>
   )
 }
 
@@ -93,7 +94,7 @@ function TopicRow(props: {
       <div>
         <label>
           {t`Title`}
-          {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
+          {/* oxlint-disable-next-line basalt/primitive-bypass -- plain control until v9-room-topics replaces it; the end-to-end suite selects it by test id */}
           <input
             data-testid="topic-title"
             value={title}
@@ -101,7 +102,7 @@ function TopicRow(props: {
             onChange={(event) => setTitle(event.currentTarget.value)}
           />
         </label>
-        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
+        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain control until v9-room-topics replaces it; the end-to-end suite selects it by test id */}
         <button
           type="button"
           data-testid="topic-rename"
@@ -119,7 +120,7 @@ function TopicRow(props: {
         >
           {t`Rename`}
         </button>
-        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
+        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain control until v9-room-topics replaces it; the end-to-end suite selects it by test id */}
         <button
           type="button"
           data-testid="topic-up"
@@ -130,7 +131,7 @@ function TopicRow(props: {
         >
           {t`Move up`}
         </button>
-        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
+        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain control until v9-room-topics replaces it; the end-to-end suite selects it by test id */}
         <button
           type="button"
           data-testid="topic-down"
@@ -142,7 +143,7 @@ function TopicRow(props: {
           {t`Move down`}
         </button>
         {topic.state === 'queued' ? (
-          // oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
+          // oxlint-disable-next-line basalt/primitive-bypass -- plain control until v9-room-topics replaces it; the end-to-end suite selects it by test id
           <button
             type="button"
             data-testid="topic-activate"
@@ -153,7 +154,7 @@ function TopicRow(props: {
             {t`Estimate this next`}
           </button>
         ) : null}
-        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
+        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain control until v9-room-topics replaces it; the end-to-end suite selects it by test id */}
         <button
           type="button"
           data-testid="topic-remove"

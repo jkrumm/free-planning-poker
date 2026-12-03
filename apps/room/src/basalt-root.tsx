@@ -2,6 +2,9 @@ import { useLingui } from '@lingui/react'
 import type { BasaltMessages } from 'basalt-ui'
 import { BasaltProvider, routerDefaults } from 'basalt-ui/router'
 import { type ReactNode, useEffect, useState } from 'react'
+import { useMaybeAppEnv } from './app-env.tsx'
+import { type Prefs } from '@fpp/room-client'
+import { schemeOf, usePrefsOf } from './prefs.ts'
 
 /** basalt-ui's own words for a language (`basalt-ui/messages/<language>`); English is its default and needs no pack. */
 const PACKS: Readonly<Record<string, () => Promise<BasaltMessages>>> = {
@@ -15,10 +18,12 @@ const { link } = routerDefaults()
 
 /**
  * basalt-ui's provider in the person's language: the locale of the one `i18n` instance, and that language's pack of
- * basalt's built-in words (a part's labels, dates, plurals). A language without a pack shows basalt's English.
+ * basalt's built-in words (a part's labels, dates, plurals). A language without a pack shows basalt's English. The scheme
+ * is the device's `prefs.theme`: one copy of the preference, in the room client's store.
  */
 export function BasaltRoot(props: { readonly children: ReactNode }) {
   const { i18n } = useLingui()
+  const prefs: Prefs | null = usePrefsOf(useMaybeAppEnv()?.store ?? null)
   const language = i18n.locale
   const [pack, setPack] = useState<{ language: string; messages: BasaltMessages } | null>(null)
   useEffect(() => {
@@ -34,7 +39,12 @@ export function BasaltRoot(props: { readonly children: ReactNode }) {
   }, [language])
   const messages = pack?.language === language ? pack.messages : undefined
   return (
-    <BasaltProvider link={link} locale={language} {...(messages !== undefined && { messages })}>
+    <BasaltProvider
+      link={link}
+      locale={language}
+      {...(prefs === null ? {} : { scheme: schemeOf(prefs.theme) })}
+      {...(messages !== undefined && { messages })}
+    >
       {props.children}
     </BasaltProvider>
   )

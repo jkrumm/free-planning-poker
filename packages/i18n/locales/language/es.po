@@ -15,6 +15,7 @@ msgstr ""
 msgid "Main"
 msgstr ""
 
+#: ../../apps/room/src/features/language/feature.tsx
 #: ../../apps/room/src/features/language/language-switch.tsx
 msgid "Language"
 msgstr ""

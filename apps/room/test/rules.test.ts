@@ -44,10 +44,17 @@ test('e2e/TESTIDS.md lists every test id of the source, and only those', () => {
     ),
   )
   const used = new Set<string>()
-  const sources = readdirSync(join(root, 'apps/room/src'), { recursive: true, withFileTypes: true })
-  for (const entry of sources.filter((file) => file.isFile() && file.name.endsWith('.tsx'))) {
-    const text = readFileSync(join(entry.parentPath, entry.name), 'utf8')
-    for (const match of text.matchAll(/data-testid="([a-z-]+)"/g)) used.add(match[1] as string)
+  // The room's own source and the table it mounts: the table draws the hand, whose ids the suite selects too.
+  const mounted = /@fpp\/arena-entries\/([a-z0-9-]+)'/.exec(
+    readFileSync(join(root, 'apps/room/src/table-entry.ts'), 'utf8'),
+  )?.[1]
+  expect(mounted).toBeDefined()
+  for (const dir of ['apps/room/src', `arena/entries/${mounted}`]) {
+    const sources = readdirSync(join(root, dir), { recursive: true, withFileTypes: true })
+    for (const entry of sources.filter((file) => file.isFile() && file.name.endsWith('.tsx'))) {
+      const text = readFileSync(join(entry.parentPath, entry.name), 'utf8')
+      for (const match of text.matchAll(/data-testid="([a-z-]+)"/g)) used.add(match[1] as string)
+    }
   }
   expect([...used].filter((id) => !listed.has(id)).toSorted()).toEqual([])
   const testids = readFileSync(join(root, 'e2e/TESTIDS.md'), 'utf8')

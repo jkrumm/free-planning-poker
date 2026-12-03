@@ -147,6 +147,8 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
         : new Promise(() => {}),
     hash: () => '',
     activate,
+    prefersDark: () => matchMedia('(prefers-color-scheme: dark)').matches,
+    prefersReducedMotion: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
     newAvatar: () => 'seed',
     reload: () => {},
   }

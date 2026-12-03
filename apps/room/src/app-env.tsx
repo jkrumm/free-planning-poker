@@ -29,6 +29,10 @@ export type AppEnv = {
   readonly hash: () => string
   /** Loads a language's catalogues and makes it the active one. */
   readonly activate: (language: Language) => Promise<void>
+  /** Whether the system asks for the dark scheme now; read at render, so a theme of `system` resolves for the table. */
+  readonly prefersDark: () => boolean
+  /** Whether the system asks for reduced motion now. */
+  readonly prefersReducedMotion: () => boolean
   /** A seed for a new seat's avatar. */
   readonly newAvatar: () => string
   readonly reload: () => void
@@ -37,6 +41,9 @@ export type AppEnv = {
 const AppEnvContext = createContext<AppEnv | null>(null)
 
 export const AppEnvProvider = AppEnvContext.Provider
+
+/** The environment where there is one: a part that also renders alone (basalt-ui's root in a test) reads it so. */
+export const useMaybeAppEnv = (): AppEnv | null => useContext(AppEnvContext)
 
 export function useAppEnv(): AppEnv {
   const env = useContext(AppEnvContext)

@@ -30,6 +30,8 @@ import { createRoot, type Root } from 'react-dom/client'
 import { AppEnvProvider, type AppEnv } from '../src/app-env.tsx'
 import { activatorOf, i18n, type Catalogues } from '../src/i18n.ts'
 import { createAppRouter } from '../src/router.ts'
+import type { RoomFeature } from '../src/shell/feature.ts'
+import { FEATURES, FeaturesProvider } from '../src/shell/registry.ts'
 
 export const ADDRESS = '482913'
 const ROOM = '1'
@@ -172,6 +174,8 @@ export async function openSeat(
     readonly profile?: string
     readonly hash?: string
     readonly fetch?: AppEnv['fetch']
+    /** The room's features, where a test hands in a registry of its own. */
+    readonly features?: readonly RoomFeature[]
   },
 ): Promise<Seat> {
   const storage = memoryStorage()
@@ -217,6 +221,8 @@ export async function openSeat(
       activations.push(done)
       return done
     },
+    prefersDark: () => false,
+    prefersReducedMotion: () => true,
     newAvatar: () => 'seed',
     reload: () => {},
   }
@@ -230,7 +236,9 @@ export async function openSeat(
     root.render(
       <AppEnvProvider value={env}>
         <I18nProvider i18n={i18n}>
-          <RouterProvider router={router} />
+          <FeaturesProvider value={options.features ?? FEATURES}>
+            <RouterProvider router={router} />
+          </FeaturesProvider>
         </I18nProvider>
       </AppEnvProvider>,
     )

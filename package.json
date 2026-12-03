@@ -24,7 +24,7 @@
     "db:migrate": "bun --filter @fpp/api db:migrate",
     "sim": "bun packages/room-core/scripts/sim.ts",
     "bots": "bun packages/room-client/scripts/bots.ts",
-    "i18n": "bun --filter @fpp/i18n run extract",
+    "i18n": "bun --filter @fpp/i18n extract",
     "lint": "basalt-ui lint",
     "format": "oxfmt .",
     "check": "bun run lint"

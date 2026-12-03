@@ -1,15 +1,28 @@
 # Test ids of the room
 
-The `data-testid` of every interactive element and every seat of the plain room (`apps/room`). Stage 2 keeps these ids when it gives the room a look: an end-to-end test selects by them and by role, never by text, because the text is in the user's language. `apps/room/test/rules.test.ts` fails when this list and the source differ.
+The `data-testid` of every interactive element and every seat of the room (`apps/room`), and of the hand the table draws (the entry `apps/room/src/table-entry.ts` mounts). Stage 2 keeps these ids when it gives the room a look: an end-to-end test selects by them and by role, never by text, because the text is in the user's language. `apps/room/test/rules.test.ts` fails when this list and the source differ.
 
 Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic, topic queue, access code, invite link.
 
 | Id | What |
 |-|-|
 | **Page** | |
-| `home` | header link to /room |
-| `language` | the language select in the header; its value is a language code |
-| `status` | the connection status text; `data-status` is the client status (`connecting`, `locked`, `live`, `reconnecting`, ...) |
+| `home` | link to /room, in the header of every page and in the room's bar |
+| `language` | the language select in the header, and in the room's settings sheet; its value is a language code |
+| `status` | the connection status in the room's bar; `data-status` is the client status (`connecting`, `locked`, `live`, `reconnecting`, ...) |
+| `room` | the room's frame; `data-layout` is `wide` (1100 px and more), `regular` (700 to 1099 px) or `narrow` |
+| `table` | the box the table is drawn in |
+| `status-screen` | the card a status that covers the table shows (`connecting`, `reload-required`, `kicked`, `gone`, `locked`, `changed-hands`) |
+| `announcer` | the live region |
+| `open-settings` | button in the bar: open the settings sheet |
+| `room-menu` | button in the bar: open the room's menu |
+| `open-panel` | menu item: open a panel as a sheet, below 1100 px; `data-panel` is the feature |
+| `open-palette` | menu item: open the command palette |
+| `panel` | a panel beside the table, from 1100 px; `data-panel` is the feature |
+| `panel-sheet` | the sheet a panel opens in, below 1100 px |
+| `settings-sheet` | the settings sheet |
+| `settings-section` | one section of it; `data-section` is the feature |
+| `theme` | the colour scheme switch in the settings sheet (system, light, dark) |
 | `notice` | a command the room refused or that went nowhere offline |
 | **Lobby (/room)** | |
 | `start` | link: start a room |
@@ -42,8 +55,8 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `round` | the round; `data-state` is `voting` or `revealed` |
 | `round-topic` | the topic being estimated |
 | `vote-meter` | "n of m players voted" |
-| `deck` | the cards of the round |
-| `card` | one card button; `data-card` is its label; `aria-pressed` for your vote |
+| `deck` | the hand of cards, drawn by the table while the round is open and the seat is a player |
+| `card` | one card of the hand; `data-card` is its label; `aria-pressed` for your vote |
 | `clear-vote` | button: take your vote back |
 | `reveal` | button: reveal the cards |
 | `countdown` | text: the automatic reveal is coming |

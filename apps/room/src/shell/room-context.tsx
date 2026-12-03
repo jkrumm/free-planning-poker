@@ -1,0 +1,40 @@
+import type { Prefs, RoomClientState } from '@fpp/room-client'
+import type { Command, Seat, View } from '@fpp/room-core/types'
+import { createContext, useContext } from 'react'
+import type { UseRoom } from './use-room.ts'
+
+/** The room container's width class (docs/v9/UX.md, Layout by size): 1100 px and more, 700 to 1099 px, under 700 px. */
+export type RoomLayout = 'wide' | 'regular' | 'narrow'
+
+/** What the shell gives every feature: the room, the own seat, the device's preferences and the live region. */
+export type RoomContextValue = {
+  /** The address the page was opened at. */
+  readonly slug: string
+  readonly state: RoomClientState
+  /** What this seat sees; `null` until the room has sent it. */
+  readonly view: View | null
+  readonly self: Seat | undefined
+  /** The room client: `submitCode`, `acceptNewRoom`, `rejoin`, and `send` with its answer. */
+  readonly room: UseRoom
+  /** Sends a command; a refusal or an offline send shows the shell's notice. */
+  readonly run: (command: Command) => Promise<void>
+  readonly prefs: Prefs
+  readonly setPrefs: (change: Partial<Prefs>) => void
+  /**
+   * Says a line in the live region (docs/v9/UX.md, Accessibility): progress and the result, never anything that hints
+   * at a vote before the reveal.
+   */
+  readonly announce: (text: string) => void
+  readonly layout: RoomLayout
+  readonly openSettings: () => void
+}
+
+const RoomContext = createContext<RoomContextValue | null>(null)
+
+export const RoomContextProvider = RoomContext.Provider
+
+export function useRoomContext(): RoomContextValue {
+  const room = useContext(RoomContext)
+  if (room === null) throw new Error('a room feature renders outside the room shell')
+  return room
+}

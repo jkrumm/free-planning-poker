@@ -1,0 +1,156 @@
+import type { ClientStatus } from '@fpp/room-client'
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
+import { Alert } from 'basalt-ui/ui/alert'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { usePrefs } from '../prefs.ts'
+import { useAnnouncer } from './announcer.tsx'
+import { RoomBar } from './bar.tsx'
+import { layoutOf, useBoxSize } from './layout.ts'
+import { RoomPalette } from './palette.tsx'
+import { PeopleRail } from './people-rail.tsx'
+import { contributions, useFeatures } from './registry.ts'
+import { RoomContextProvider, type RoomContextValue } from './room-context.tsx'
+import { PanelCard, PanelSheet, SettingsSheet } from './sheets.tsx'
+import { OPEN_STATUSES, SHELL_SCREENS } from './status.tsx'
+import { useRoom } from './use-room.ts'
+
+/** What the live region says when the connection changes. */
+const SAID = {
+  connecting: msg`Connecting to the room…`,
+  locked: msg`This room is locked.`,
+  'changed-hands': msg`This address now leads to a different room than the one you remember.`,
+  live: msg`Connected.`,
+  reconnecting: msg`Connection lost. Reconnecting…`,
+  draining: msg`The server is restarting. Reconnecting…`,
+  'reload-required': msg`This page is out of date. Reload it to continue.`,
+  kicked: msg`You were removed from the room.`,
+  gone: msg`You have no seat in this room.`,
+} as const
+
+/**
+ * The room's frame (docs/v9/UX.md, The room; Layout by size): one bar, the table with the docked strips under it, the
+ * people rail, the panels beside the table from 1100 px of the room's own width and as sheets below, the settings
+ * sheet, the command palette and the live region. What is in it comes from the features (`src/features/index.ts`);
+ * `children` is the route's content, the table or a feature's page.
+ */
+export function RoomShell(props: { readonly slug: string; readonly children: ReactNode }) {
+  const { t, i18n } = useLingui()
+  const features = useFeatures()
+  const room = useRoom(props.slug)
+  const { state } = room
+  const { status, view } = state
+  const [prefs, setPrefs] = usePrefs()
+  const frame = useRef<HTMLDivElement>(null)
+  const layout = layoutOf(useBoxSize(frame).width)
+  const [notice, setNotice] = useState<'offline' | 'refused' | null>(null)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [panel, setPanel] = useState<string | null>(null)
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const { announce, region } = useAnnouncer()
+
+  const name = view?.room.name ?? ''
+  const title = name.trim() === '' ? (view?.room.slug ?? props.slug) : name
+  useEffect(() => {
+    document.title = title
+  }, [title])
+
+  // A change of the connection is said once; the first status is the page itself and needs no announcement.
+  const said = useRef<ClientStatus>(status)
+  useEffect(() => {
+    if (said.current === status) return
+    said.current = status
+    announce(i18n._(SAID[status]))
+  }, [status, announce, i18n])
+
+  const run = async (command: Parameters<RoomContextValue['run']>[0]) => {
+    const result = await room.send(command)
+    setNotice(result.ok ? null : result.reason === 'offline' ? 'offline' : 'refused')
+  }
+  const context: RoomContextValue = {
+    slug: props.slug,
+    state,
+    view,
+    self: view?.seats.find((seat) => seat.index === view.self),
+    room,
+    run,
+    prefs,
+    setPrefs,
+    announce,
+    layout,
+    openSettings: () => setSettingsOpen(true),
+  }
+
+  const Screen =
+    features.find((feature) => feature.screens?.[status] !== undefined)?.screens?.[status] ??
+    SHELL_SCREENS[status]
+  const open = OPEN_STATUSES.has(status) && view !== null
+  const wide = layout === 'wide'
+  const panels = contributions(features, (feature) => feature.panel)
+  const docks = contributions(features, (feature) => feature.dock)
+
+  return (
+    <RoomContextProvider value={context}>
+      <div
+        ref={frame}
+        data-testid="room"
+        data-layout={layout}
+        className="flex min-h-dvh flex-col bg-background"
+      >
+        <RoomBar
+          title={title}
+          panels={
+            open && !wide
+              ? panels.map((item) => ({ feature: item.feature, title: i18n._(item.title) }))
+              : []
+          }
+          onOpenPanel={setPanel}
+          onOpenPalette={() => setPaletteOpen(true)}
+        />
+        <div className="flex flex-1 items-start gap-4 p-4">
+          <main className="flex min-w-0 flex-1 flex-col gap-4">
+            {notice === null ? null : (
+              <Alert tone="warn" data-testid="notice">
+                {notice === 'offline'
+                  ? t`You are offline. Try again when the connection is back.`
+                  : t`The room did not accept that.`}
+              </Alert>
+            )}
+            {open ? (
+              <>
+                {Screen === undefined ? null : <Screen />}
+                {props.children}
+                {docks.map(({ feature, Dock }) => (
+                  <Dock key={feature} />
+                ))}
+                {wide ? null : <PeopleRail />}
+              </>
+            ) : (
+              <div className="flex min-h-96 flex-1 items-center justify-center">
+                {Screen === undefined ? null : <Screen />}
+              </div>
+            )}
+          </main>
+          {open && wide ? (
+            <aside aria-label={t`People and panels`} className="flex w-96 shrink-0 flex-col gap-4">
+              <PeopleRail />
+              {panels.map(({ feature, title: panelTitle, Panel }) => (
+                <PanelCard key={feature} feature={feature} title={i18n._(panelTitle)}>
+                  <Panel />
+                </PanelCard>
+              ))}
+            </aside>
+          ) : null}
+        </div>
+        <PanelSheet
+          feature={open && !wide ? panel : null}
+          onClose={() => setPanel(null)}
+          layout={layout}
+        />
+        <SettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)} layout={layout} />
+        <RoomPalette room={context} open={paletteOpen} onOpenChange={setPaletteOpen} />
+        {region}
+      </div>
+    </RoomContextProvider>
+  )
+}

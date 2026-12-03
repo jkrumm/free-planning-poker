@@ -55,9 +55,7 @@ export function Access(props: { readonly view: View; readonly slug: string }) {
     )
 
   return (
-    <section aria-labelledby="access-heading">
-      {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
-      <h2 id="access-heading">{t`Lock and address`}</h2>
+    <div className="flex flex-col gap-3">
       <p data-testid="access-state" data-access={access}>
         {access === 'locked'
           ? t`The room is locked.`
@@ -72,7 +70,7 @@ export function Access(props: { readonly view: View; readonly slug: string }) {
       >
         <label>
           {t`Password`}
-          {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
+          {/* oxlint-disable-next-line basalt/primitive-bypass -- plain control until v9-room-access or v9-room-address replaces it; the end-to-end suite selects it by test id */}
           <input
             data-testid="lock-code"
             value={typed}
@@ -80,17 +78,17 @@ export function Access(props: { readonly view: View; readonly slug: string }) {
             onChange={(event) => setTyped(event.currentTarget.value)}
           />
         </label>
-        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
+        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain control until v9-room-access or v9-room-address replaces it; the end-to-end suite selects it by test id */}
         <button type="submit" data-testid="lock-typed">
           {t`Lock with this password`}
         </button>
       </form>
-      {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
+      {/* oxlint-disable-next-line basalt/primitive-bypass -- plain control until v9-room-access or v9-room-address replaces it; the end-to-end suite selects it by test id */}
       <button type="button" data-testid="lock-generated" onClick={() => void lock(undefined)}>
         {t`Lock with a generated password`}
       </button>
       <label>
-        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
+        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain control until v9-room-access or v9-room-address replaces it; the end-to-end suite selects it by test id */}
         <input
           type="checkbox"
           data-testid="sign-out"
@@ -100,7 +98,7 @@ export function Access(props: { readonly view: View; readonly slug: string }) {
         {t`Remove everyone who is seated now`}
       </label>
       {access === 'locked' ? (
-        // oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
+        // oxlint-disable-next-line basalt/primitive-bypass -- plain control until v9-room-access or v9-room-address replaces it; the end-to-end suite selects it by test id
         <button
           type="button"
           data-testid="unlock"
@@ -120,7 +118,7 @@ export function Access(props: { readonly view: View; readonly slug: string }) {
       >
         <label>
           {t`Book a name for this room`}
-          {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
+          {/* oxlint-disable-next-line basalt/primitive-bypass -- plain control until v9-room-access or v9-room-address replaces it; the end-to-end suite selects it by test id */}
           <input
             data-testid="book-name"
             value={booked}
@@ -128,7 +126,7 @@ export function Access(props: { readonly view: View; readonly slug: string }) {
             onChange={(event) => setBooked(event.currentTarget.value)}
           />
         </label>
-        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
+        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain control until v9-room-access or v9-room-address replaces it; the end-to-end suite selects it by test id */}
         <button type="submit" data-testid="book-name-submit">
           {t`Book name`}
         </button>
@@ -149,6 +147,6 @@ export function Access(props: { readonly view: View; readonly slug: string }) {
                     : t`The room could not be reached. Try again.`}
         </output>
       )}
-    </section>
+    </div>
   )
 }

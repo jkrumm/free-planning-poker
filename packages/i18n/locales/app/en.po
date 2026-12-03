@@ -7,18 +7,434 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
+#: ../../apps/room/src/shell/people-rail.tsx
+#: ../../apps/room/src/table-entry.ts
+msgid "voted"
+msgstr "voted"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Vote {label}, selected"
+msgstr "Vote {label}, selected"
+
+#: ../../apps/room/src/shell/people-rail.tsx
+msgid "{spectatorCount, plural, one {# spectator} other {# spectators}}"
+msgstr "{spectatorCount, plural, one {# spectator} other {# spectators}}"
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "Restarting"
+msgstr "Restarting"
+
+#: ../../apps/room/src/shell/join.tsx
+msgid "Take a seat"
+msgstr "Take a seat"
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "The room you remember is no longer at this address."
+msgstr "The room you remember is no longer at this address."
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Average {value}"
+msgstr "Average {value}"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "revealed"
+msgstr "revealed"
+
+#: ../../apps/room/src/shell/bar.tsx
+msgid "Room menu"
+msgstr "Room menu"
+
+#: ../../apps/room/src/shell/people-rail.tsx
+msgid "People"
+msgstr "People"
+
+#: ../../apps/room/src/shell/people-rail.tsx
+#: ../../apps/room/src/table-entry.ts
+msgid "left"
+msgstr "left"
+
+#: ../../apps/room/src/shell/people-rail.tsx
+msgid "(you)"
+msgstr "(you)"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Take back my vote"
+msgstr "Take back my vote"
+
+#: ../../apps/room/src/shell/people-rail.tsx
+#: ../../apps/room/src/table-entry.ts
+msgid "away"
+msgstr "away"
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "A newer version of the room is running. Reload the page to continue."
+msgstr "A newer version of the room is running. Reload the page to continue."
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "You were removed from the room"
+msgstr "You were removed from the room"
+
+#: ../../apps/room/src/shell/people-rail.tsx
+#: ../../apps/room/src/table-entry.ts
+msgid "watching"
+msgstr "watching"
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "Connecting"
+msgstr "Connecting"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Settle on {label}"
+msgstr "Settle on {label}"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "{count} × {label}"
+msgstr "{count} × {label}"
+
+#: ../../apps/room/src/shell/people-rail.tsx
+msgid "Become a spectator"
+msgstr "Become a spectator"
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "Reconnecting"
+msgstr "Reconnecting"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Vote {label}"
+msgstr "Vote {label}"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Median {value}"
+msgstr "Median {value}"
+
+#: ../../apps/room/src/shell/people-rail.tsx
+msgid "All 30 player seats are taken, so you watch as a spectator. Become a player when a seat is free."
+msgstr "All 30 player seats are taken, so you watch as a spectator. Become a player when a seat is free."
+
+#: ../../apps/room/src/shell/room-shell.tsx
+msgid "The room did not accept that."
+msgstr "The room did not accept that."
+
+#: ../../apps/room/src/shell/people-rail.tsx
+msgid "Change name"
+msgstr "Change name"
+
+#: ../../apps/room/src/shell/room-shell.tsx
+msgid "This address now leads to a different room than the one you remember."
+msgstr "This address now leads to a different room than the one you remember."
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Stop the countdown"
+msgstr "Stop the countdown"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Break"
+msgstr "Break"
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "The table appears in a moment."
+msgstr "The table appears in a moment."
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "Live"
+msgstr "Live"
+
+#: ../../apps/room/src/shell/people-rail.tsx
+msgid "thinking"
+msgstr "thinking"
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "This address leads to a different room now"
+msgstr "This address leads to a different room now"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "{count, plural, one {# spectator} other {# spectators}}"
+msgstr "{count, plural, one {# spectator} other {# spectators}}"
+
+#: ../../apps/room/src/shell/people-rail.tsx
+msgid "Leave the room"
+msgstr "Leave the room"
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "Removed"
+msgstr "Removed"
+
+#: ../../apps/room/src/shell/room-shell.tsx
+msgid "The server is restarting. Reconnecting…"
+msgstr "The server is restarting. Reconnecting…"
+
+#: ../../apps/room/src/shell/room-shell.tsx
+msgid "Connected."
+msgstr "Connected."
+
+#: ../../apps/room/src/shell/people-rail.tsx
+msgid "spectator"
+msgstr "spectator"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Reveal cards"
+msgstr "Reveal cards"
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "Locked"
+msgstr "Locked"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Near consensus: {low} to {high}"
+msgstr "Near consensus: {low} to {high}"
+
+#: ../../apps/room/src/shell/room-shell.tsx
+msgid "People and panels"
+msgstr "People and panels"
+
+#: ../../apps/room/src/shell/room-shell.tsx
+msgid "You are offline. Try again when the connection is back."
+msgstr "You are offline. Try again when the connection is back."
+
+#: ../../apps/room/src/shell/people-rail.tsx
+msgid "Remove {name}"
+msgstr "Remove {name}"
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "Reload"
+msgstr "Reload"
+
+#: ../../apps/room/src/shell/people-rail.tsx
+msgid "Players"
+msgstr "Players"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Vote again"
+msgstr "Vote again"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Throw {emoji}"
+msgstr "Throw {emoji}"
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "You are back at the table in a moment. Your seat and your vote are kept."
+msgstr "You are back at the table in a moment. Your seat and your vote are kept."
+
+#: ../../apps/room/src/table-entry.ts
+msgid "{players, plural, one {{voted} of # player voted} other {{voted} of # players voted}}"
+msgstr "{players, plural, one {{voted} of # player voted} other {{voted} of # players voted}}"
+
+#: ../../apps/room/src/shell/room-shell.tsx
+msgid "This room is locked."
+msgstr "This room is locked."
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Untitled topic"
+msgstr "Untitled topic"
+
 #: ../../apps/room/src/components/route-error.tsx
 msgid "Try again"
 msgstr "Try again"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Planning poker table"
+msgstr "Planning poker table"
+
+#: ../../apps/room/src/shell/people-rail.tsx
+msgid "player"
+msgstr "player"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Next topic"
+msgstr "Next topic"
+
+#: ../../apps/room/src/shell/people-rail.tsx
+msgid "The table is full"
+msgstr "The table is full"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "{name} (you), {state}"
+msgstr "{name} (you), {state}"
+
+#: ../../apps/room/src/shell/join.tsx
+msgid "Guest {number}"
+msgstr "Guest {number}"
+
+#: ../../apps/room/src/shell/people-rail.tsx
+msgid "Spectators"
+msgstr "Spectators"
+
+#: ../../apps/room/src/shell/room-shell.tsx
+msgid "Connection lost. Reconnecting…"
+msgstr "Connection lost. Reconnecting…"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Split: {low} to {high}"
+msgstr "Split: {low} to {high}"
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "The server is restarting"
+msgstr "The server is restarting"
 
 #: ../../apps/room/src/components/route-error.tsx
 msgid "Something went wrong"
 msgstr "Something went wrong"
 
+#: ../../apps/room/src/shell/people-rail.tsx
+msgid "here"
+msgstr "here"
+
+#: ../../apps/room/src/shell/bar.tsx
+msgid "Your rooms"
+msgstr "Your rooms"
+
 #: ../../apps/room/src/components/route-error.tsx
 msgid "Something went wrong loading this page. Try again."
 msgstr "Something went wrong loading this page. Try again."
 
+#: ../../apps/room/src/shell/status.tsx
+msgid "This page is out of date"
+msgstr "This page is out of date"
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "Someone at the table removed your seat."
+msgstr "Someone at the table removed your seat."
+
+#: ../../apps/room/src/shell/join.tsx
+#: ../../apps/room/src/shell/people-rail.tsx
+msgid "Your name"
+msgstr "Your name"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Decided: {label}"
+msgstr "Decided: {label}"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Most common {value}"
+msgstr "Most common {value}"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Throw {emoji} at {name}"
+msgstr "Throw {emoji} at {name}"
+
+#: ../../apps/room/src/shell/people-rail.tsx
+#: ../../apps/room/src/table-entry.ts
+msgid "reconnecting"
+msgstr "reconnecting"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Abstain"
+msgstr "Abstain"
+
+#: ../../apps/room/src/shell/people-rail.tsx
+msgid "no vote"
+msgstr "no vote"
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "This room is locked"
+msgstr "This room is locked"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "not voted yet"
+msgstr "not voted yet"
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "No seat"
+msgstr "No seat"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Face-down card"
+msgstr "Face-down card"
+
+#: ../../apps/room/src/shell/bar.tsx
+#: ../../apps/room/src/shell/sheets.tsx
+msgid "Settings"
+msgstr "Settings"
+
+#: ../../apps/room/src/shell/bar.tsx
+msgid "All commands"
+msgstr "All commands"
+
+#: ../../apps/room/src/shell/join.tsx
+msgid "Join the room"
+msgstr "Join the room"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Your cards"
+msgstr "Your cards"
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "Take a seat again"
+msgstr "Take a seat again"
+
+#: ../../apps/room/src/shell/room-shell.tsx
+#: ../../apps/room/src/shell/status.tsx
+msgid "Connecting to the room…"
+msgstr "Connecting to the room…"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "{seconds, plural, one {Revealing in # second} other {Revealing in # seconds}}"
+msgstr "{seconds, plural, one {Revealing in # second} other {Revealing in # seconds}}"
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "Out of date"
+msgstr "Out of date"
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "Your seat and your vote are kept."
+msgstr "Your seat and your vote are kept."
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "Your seat was given up while you were away. Take a seat again to join the table."
+msgstr "Your seat was given up while you were away. Take a seat again to join the table."
+
+#: ../../apps/room/src/shell/room-shell.tsx
+msgid "You have no seat in this room."
+msgstr "You have no seat in this room."
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "Ask someone at the table for the link."
+msgstr "Ask someone at the table for the link."
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "New room here"
+msgstr "New room here"
+
 #: ../../apps/room/src/components/route-pending.tsx
 msgid "Loading this page."
 msgstr "Loading this page."
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "Connection lost"
+msgstr "Connection lost"
+
+#: ../../apps/room/src/shell/people-rail.tsx
+msgid "Become a player"
+msgstr "Become a player"
+
+#: ../../apps/room/src/shell/people-rail.tsx
+msgid "{playerCount, plural, one {# player} other {# players}}"
+msgstr "{playerCount, plural, one {# player} other {# players}}"
+
+#: ../../apps/room/src/shell/palette.tsx
+msgid "Open settings"
+msgstr "Open settings"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Round {no}"
+msgstr "Round {no}"
+
+#: ../../apps/room/src/shell/room-shell.tsx
+msgid "This page is out of date. Reload it to continue."
+msgstr "This page is out of date. Reload it to continue."
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Consensus on {low}"
+msgstr "Consensus on {low}"
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "You have no seat in this room"
+msgstr "You have no seat in this room"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "{name}, {state}"
+msgstr "{name}, {state}"
+
+#: ../../apps/room/src/shell/room-shell.tsx
+msgid "You were removed from the room."
+msgstr "You were removed from the room."

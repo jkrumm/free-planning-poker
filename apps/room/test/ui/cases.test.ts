@@ -33,6 +33,11 @@ const names = (pattern: string) => selectCases(CASES, pattern).map(nameOf)
 
 test('STATES selects by a part of the name or by a glob', () => {
   expect(names('status-gone').toSorted()).toEqual([
+    'room--status-gone--1280--dark',
+    'room--status-gone--1280--light',
+    'room--status-gone--1920--dark',
+    'room--status-gone--1920--light',
+    'room--status-gone--360--dark',
     'room--status-gone--360--light',
     'room--status-gone--360--light--pseudo',
   ])
