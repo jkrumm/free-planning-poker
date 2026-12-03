@@ -1,0 +1,26 @@
+---
+import { canonicalPath } from '../../lib/canonical.ts'
+import { dataset } from './dataset.ts'
+import { jsonLd } from './json-ld.ts'
+
+interface Props {
+  name: string
+  description: string
+  /** Path of the JSON file on this site. */
+  file: string
+  coverage: { from: string; to: string }
+  license: string
+}
+
+const { name, description, file, coverage, license } = Astro.props
+const data = dataset({
+  name,
+  description,
+  url: new URL(canonicalPath(Astro.url.pathname), Astro.site).href,
+  file: new URL(file, Astro.site).href,
+  coverage,
+  license,
+})
+---
+
+<script type="application/ld+json" is:inline set:html={jsonLd(data)} />

@@ -52,6 +52,13 @@ export async function pillarEntry(): Promise<SectionEntry<'guides'>> {
   return entry as unknown as SectionEntry<'guides'>
 }
 
+/** The yearly figures page at /data, if this build shows it: while it is a draft, only beta does. */
+export async function reportEntry(): Promise<SectionEntry<'blog'> | undefined> {
+  const entry = await getEntry('report', 'data')
+  if (!entry) throw new Error('src/content/report/data.md is missing')
+  return visibleEntries([entry as unknown as SectionEntry<'blog'>], target)[0]
+}
+
 /** One entry of a section if this build shows it. A link from one page to another entry goes through here. */
 export async function visibleEntry<S extends Section>(
   section: S,

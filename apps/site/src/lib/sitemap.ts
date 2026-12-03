@@ -17,12 +17,15 @@ export function sitemapOptions(
   target: Target,
   entries: IndexedEntry[],
   pillarDate: Date,
+  /** /data's date. Its draft state needs nothing here: a build that does not show it builds no page to list. */
+  reportDate?: Date,
 ): NonNullable<SitemapOptions> {
   const visible = new Set(visibleEntries(entries, target).map(addressOf))
   const known = new Set(entries.map(addressOf))
   // The pillar is the one entry of its own collection, not of a section: its date is passed in.
   const dated = new Map<string, Date>([
     ['/guide', pillarDate],
+    ...(reportDate ? ([['/data', reportDate]] as const) : []),
     ...entries.map(
       (entry) => [addressOf(entry), entry.data.updated ?? entry.data.published] as const,
     ),

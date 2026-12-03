@@ -1,6 +1,6 @@
 # Structured data and social images
 
-`base.astro` writes the social tags, Organization, WebSite and BreadcrumbList (indexed pages below `/`); a page adds its types in the `structured-data` slot (SoftwareApplication on `/`, Article on the pillar, every entry and `/analytics`, DefinedTerm in the glossary).
+`base.astro` writes the social tags, Organization, WebSite and BreadcrumbList (indexed pages below `/`); a page adds its types in the `structured-data` slot (SoftwareApplication on `/`, Article on the pillar, every entry and `/analytics`, DefinedTerm in the glossary, Dataset on `/data`).
 
 - `<type>.ts` builds a typed object, `<type>.astro` writes it as one `application/ld+json` script through `json-ld.ts`, which escapes every `<`. `identity.ts` holds the names. The author is the Person the imprint names (Johannes Krumm), with no url because the imprint publishes no address or e-mail; the publisher is the Organization.
 - FAQPage enters a page only through `questions.astro`, which prints the questions and writes the markup from the same array; `schema.test.ts` fails on another route. It sits in the body beside the text. Google shows no FAQ rich result since 2026-05-07; the owner's ruling keeps the markup.

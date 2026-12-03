@@ -1,0 +1,254 @@
+---
+import { DECKS, SPECIAL_CARDS, type BuiltInDeckId } from '@fpp/room-core/types'
+import { render } from 'astro:content'
+import type { GetStaticPaths } from 'astro'
+import Article from '../components/schema/article.astro'
+import Dataset from '../components/schema/dataset.astro'
+import { format, percent } from '../components/stats/model.ts'
+import Base from '../layouts/base.astro'
+import { cellOf, figureOf, figures, modifiedOn, totalOf, type Figure } from '../lib/data-figures.ts'
+import { reportEntry } from '../lib/entries.ts'
+import { dataStrings as words } from '../strings.data.en.ts'
+import { statsStrings } from '../strings.stats.en.ts'
+
+// The one route of the yearly figures, /data. While the entry is a draft, production builds no page here.
+export const getStaticPaths = (async () => {
+  const entry = await reportEntry()
+  return entry ? [{ params: { report: 'data' }, props: { entry } }] : []
+}) satisfies GetStaticPaths
+
+const { entry } = Astro.props
+const { Content } = await render(entry)
+const { title, description, published, updated, draft } = entry.data
+const modified = modifiedOn(updated ?? published, figures.generatedOn)
+
+const date = (day: string) => format.date(day as `${number}-${number}-${number}`)
+const count = (value: number | undefined) => (value === undefined ? words.tooFew : format.number(value))
+const share = (part: number | undefined, of: number | undefined) =>
+  part === undefined || of === undefined ? words.tooFew : percent(part / of)
+const seconds = (value: number | undefined) => {
+  if (value === undefined) return words.tooFew
+  const rest = `${value % 60} ${words.duration.seconds}`
+  return value < 60 ? rest : `${Math.floor(value / 60)} ${words.duration.minutes} ${rest}`
+}
+
+const consensus = figureOf('consensus')
+const byVoters = figureOf('consensus-by-voters')
+const cards = figureOf('cards')
+const duration = figureOf('duration')
+const bands = figureOf('duration-bands')
+const weekdays = figureOf('weekdays')
+const hours = figureOf('hours')
+const years = figureOf('years')
+
+const agreed = cellOf(consensus, 'all')
+const median = cellOf(duration, 'median')
+const revealed = totalOf(weekdays)
+
+const voterRows = ['2', '3-4', '5-6', '7-9', '10+'].map((size) => ({ size, cell: cellOf(byVoters, size) }))
+
+// Each built-in deck that was played, its cards in the deck's own order.
+const decks = (Object.keys(DECKS) as BuiltInDeckId[]).flatMap((deck) => {
+  const order = [...DECKS[deck].cards, ...SPECIAL_CARDS].map((card) => card.label)
+  const labels = cards.cells
+    .filter((cell) => cell.series === deck)
+    .map((cell) => cell.cell)
+    .toSorted((a, b) => order.indexOf(a) - order.indexOf(b))
+  return labels.length === 0
+    ? []
+    : [{ deck, labels, total: totalOf(cards, deck), text: statsStrings.decks[deck] ?? deck }]
+})
+
+const when = [
+  {
+    head: words.when.weekday,
+    figure: weekdays,
+    rows: statsStrings.weekdays.map((text, index) => ({ cell: String(index + 1), text })),
+  },
+  {
+    head: words.when.hour,
+    figure: hours,
+    rows: Array.from({ length: 24 }, (_, hour) => String(hour).padStart(2, '0')).map((cell) => ({
+      cell,
+      text: `${cell}:00`,
+    })),
+  },
+]
+
+const source = (figure: Figure) => ({
+  href: words.repository + figure.query,
+  name: figure.query.slice(figure.query.lastIndexOf('/') + 1),
+})
+---
+
+<Base title={title} description={description} draft={draft} type="article">
+  <Article slot="structured-data" headline={title} description={description} published={published} updated={modified} />
+  <Dataset
+    slot="structured-data"
+    name={title}
+    description={description}
+    file="/data.json"
+    coverage={{ from: years.span.from, to: figures.period.to }}
+    license={words.download.licenceUrl}
+  />
+  <article>
+    <h1>{title}</h1>
+    <p>
+      {words.period} <time datetime={figures.period.from}>{date(figures.period.from)}</time> {words.to}{' '}
+      <time datetime={figures.period.to}>{date(figures.period.to)}</time>. {words.computed}{' '}
+      <time datetime={figures.generatedOn}>{date(figures.generatedOn)}</time>.
+    </p>
+    <p>
+      {words.minimum.before} {figures.minimum.count} {words.minimum.between} {figures.minimum.rooms} {words.minimum.after}
+    </p>
+
+    <h2>{words.agreement.heading}</h2>
+    <p>
+      <strong>{words.agreement.before} {share(agreed?.value, agreed?.count)} {words.agreement.after}</strong>
+    </p>
+    <p>
+      {words.agreement.measured} {count(agreed?.count)} {words.agreement.of} {count(revealed)} {words.agreement.revealed}{' '}
+      {words.query}: <a href={source(consensus).href}>{source(consensus).name}</a>, <a href={source(byVoters).href}>{source(byVoters).name}</a>
+    </p>
+    <table>
+      <caption>{words.agreement.caption}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{words.agreement.voters}</th>
+          <th scope="col">{words.agreement.rounds}</th>
+          <th scope="col">{words.agreement.agreed}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {voterRows.map(({ size, cell }) => (
+          <tr>
+            <th scope="row">{size}</th>
+            <td>{count(cell?.count)}</td>
+            <td>{share(cell?.value, cell?.count)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+
+    <h2>{words.cards.heading}</h2>
+    <p>
+      {words.query}: <a href={source(cards).href}>{source(cards).name}</a>
+    </p>
+    {
+      decks.map(({ deck, labels, total, text }) => (
+        <>
+          <h3>{text}</h3>
+          {total !== undefined && <p>{words.cards.counted} {count(total)}</p>}
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{words.cards.card}</th>
+                <th scope="col">{words.cards.votes}</th>
+                <th scope="col">{words.cards.share}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {labels.map((label) => (
+                <tr>
+                  <th scope="row">{label}</th>
+                  <td>{count(cellOf(cards, label, deck)?.count)}</td>
+                  <td>{share(cellOf(cards, label, deck)?.count, total)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      ))
+    }
+
+    <h2>{words.duration.heading}</h2>
+    <p>
+      <strong>{words.duration.half} {seconds(median?.value)}.</strong> {words.duration.quarters}{' '}
+      {seconds(cellOf(duration, 'p25')?.value)}, {words.duration.longest} {seconds(cellOf(duration, 'p75')?.value)}.
+    </p>
+    <p>
+      {words.duration.measured} {count(median?.count)}. {words.duration.leftOut}{' '}
+      {count(median && median.total - median.count)}. {words.query}: <a href={source(duration).href}>{source(duration).name}</a>,{' '}
+      <a href={source(bands).href}>{source(bands).name}</a>
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{words.duration.length}</th>
+          <th scope="col">{words.duration.rounds}</th>
+          <th scope="col">{words.duration.share}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {Object.entries(words.duration.bands).map(([band, text]) => (
+          <tr>
+            <th scope="row">{text}</th>
+            <td>{count(cellOf(bands, band)?.count)}</td>
+            <td>{share(cellOf(bands, band)?.count, totalOf(bands))}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+
+    <h2>{words.when.heading}</h2>
+    <p>
+      {words.when.counted} {count(revealed)}. {words.query}: <a href={source(weekdays).href}>{source(weekdays).name}</a>,{' '}
+      <a href={source(hours).href}>{source(hours).name}</a>
+    </p>
+    {
+      when.map(({ head, figure, rows }) => (
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{head}</th>
+              <th scope="col">{words.when.rounds}</th>
+              <th scope="col">{words.when.share}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ cell, text }) => (
+              <tr>
+                <th scope="row">{text}</th>
+                <td>{count(cellOf(figure, cell)?.count)}</td>
+                <td>{share(cellOf(figure, cell)?.count, totalOf(figure))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ))
+    }
+
+    <h2>{words.years.heading}</h2>
+    <p>
+      {words.period} <time datetime={years.span.from}>{date(years.span.from)}</time> {words.to}{' '}
+      <time datetime={years.span.to}>{date(years.span.to)}</time>. {words.query}: <a href={source(years).href}>{source(years).name}</a>
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{words.years.year}</th>
+          <th scope="col">{words.years.rounds}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {years.cells.map(({ cell }) => (
+          <tr>
+            <th scope="row">{cell}</th>
+            <td>{count(cellOf(years, cell)?.count)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+
+    <p>
+      {words.method.dated} <time datetime={(updated ?? published).toISOString()}>{format.date(updated ?? published)}</time>.
+    </p>
+    <Content />
+
+    <h2>{words.download.heading}</h2>
+    <p>
+      <a href="/data.json">{words.download.file}</a>. {words.download.before}{' '}
+      <a href={words.download.licenceUrl} rel="license">{words.download.licence}</a> {words.download.after}
+    </p>
+  </article>
+</Base>
