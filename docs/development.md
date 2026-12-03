@@ -39,6 +39,30 @@ Each step prints `==> <step>`; a failure prints `==> FAILED: <step>` and stops t
 
 `make check` runs the server tier through `factory slot run` where the factory CLI exists; `project.yaml` declares it as the step `test-server` with `remote: true`, so the factory may run it on its Linux step host (PostgreSQL 16 there, 18 in CI).
 
+## Coverage
+
+The unit tier of `make check-fast` runs `bun test --coverage`, and `bunfig.toml` holds the floor: `coverageThreshold = { lines = 0.05, functions = 0 }`, per file, not as a total. It only rises: when a file's figure grows, raise the floor to the new lowest file of the tier, rounded down to two decimals. Never lower it to let a file through.
+
+**Unit tier only.** Bun reads one `bunfig.toml` for every `bun test` run and applies the threshold to each, so the floor is the lowest file of every run that has coverage on. The server tier covers the database layer that the unit tier only loads (`apps/api/src/db/topics.ts` has 5.38% of its lines in the unit run),. Coverage is therefore switched on by the unit step alone (`UNIT_COVERAGE` in the `Makefile`), not by `coverage = true` in `bunfig.toml`; the server, arena and site runs print no table and have no floor. The reporters stay `["text", "lcov"]`: Bun skips the threshold with `lcov` alone. Test support (`**/test/**`) and test files are not counted.
+
+| Column | Lowest file in the unit tier (2026-12-03, Bun 1.4.2) | Floor |
+|-|-|-|
+| lines | `apps/api/src/db/topics.ts` 5.38% | 0.05 |
+| functions | 0% in 12 files (nine of them `apps/api/src/db/*` and `app/history.ts`, which only the server tier runs) | 0 |
+
+A run under the floor exits 1. Bun prints no culprit, so the unit step runs `scripts/coverage-floor.ts` after a failure: it reads `coverage/lcov.info` and prints each file under the floor with its figures. `scripts/coverage-floor.test.ts` holds that script and the keys in `bunfig.toml` (Bun ignores a key it does not know, so a typo would drop the floor without a word).
+
+What the floor does not do: it holds the weakest file, not each file at its own level, and a file's tests removed does not turn the run red while other tests still execute it (`rate-limit.ts` stays at 100% without its own test). A file no test loads is not in the report. A file's own level is held only if the floor is raised toward it.
+
+**Time.** `make check-fast-steps`, mini on 2026-12-03, 12 cores under other leads' load, 729 tests in 66 files, two runs each, alternating (budget 60 s):
+
+| | Whole target | Unit tier |
+|-|-|-|
+| without coverage | 18.1 s, 19.1 s | 8.4 s, 8.9 s |
+| with coverage | 18.6 s, 24.3 s | 9.8 s, 11.9 s |
+
+Coverage adds about one second to the unit tier at best and four at worst under load; the budget holds with 35 s to spare.
+
 ## Tests
 
 - **A port** comes from `freePort()` (`@fpp/test-kit/port`): the OS hands one out on 127.0.0.1.

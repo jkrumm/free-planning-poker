@@ -28,6 +28,9 @@ slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --name "fre
 # The unit tier's files run in 4 worker processes, each file in a fresh global (docs/development.md, Check tiers): one
 # process after another took the whole budget of check-fast. Not one per core, because several leads share the mini.
 UNIT_WORKERS = 4
+# The unit tier alone runs with coverage, so bunfig.toml's per-file floor (coverageThreshold) binds it and no other run. Bun fails a
+# run under the floor without naming the file: scripts/coverage-floor.ts lists each one from coverage/lcov.info.
+UNIT_COVERAGE = --coverage
 # Many unit tests spawn a CLI (lingui, drizzle-kit, changie, oxlint): bun's 5 s default fails them on a loaded host.
 UNIT_TIMEOUT_MS = 30000
 
@@ -84,7 +87,7 @@ check-fast-steps:
 	@$(call step,public scan (scripts/public-scan.ts),bun scripts/public-scan.ts)
 	@$(call step,release notes (scripts/check-fragment.sh),bash scripts/check-fragment.sh)
 	@$(call step,changie fragments parse (changie batch --dry-run),bunx --no-install changie batch 999.0.0 --dry-run >/dev/null)
-	@$(call step,unit tests (bun test),bun test --parallel=$(UNIT_WORKERS) --timeout=$(UNIT_TIMEOUT_MS) $(call JUNIT,unit) --path-ignore-patterns='$(SERVER_TESTS)' --path-ignore-patterns='$(SITE_TESTS)')
+	@$(call step,unit tests (bun test with the coverage floor),bun test $(UNIT_COVERAGE) --parallel=$(UNIT_WORKERS) --timeout=$(UNIT_TIMEOUT_MS) $(call JUNIT,unit) --path-ignore-patterns='$(SERVER_TESTS)' --path-ignore-patterns='$(SITE_TESTS)' || { bun scripts/coverage-floor.ts; false; })
 	@$(MAKE) --no-print-directory factory-files
 	@echo "==> check-fast passed"
 
