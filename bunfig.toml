@@ -17,5 +17,6 @@ coverageReporter = ["text", "lcov"]
 coverageSkipTestFiles = true
 # Test support (fixtures, harnesses, contract suites) is no product code: it does not set the floor.
 coveragePathIgnorePatterns = ["**/test/**"]
-# The lowest per-file figure of the unit tier, rounded down to two decimals (measured 2026-12-03, Bun 1.4.2).
-coverageThreshold = { lines = 0.05, functions = 0 }
+# The lowest per-file figure of the unit tier, rounded down to two decimals, as the Bun that package.json pins measures it:
+# 1.4.4 counts fewer lines than 1.4.2 did (apps/api/src/db/topics.ts: 4.30% against 5.38%), so a floor taken on another Bun fails CI.
+coverageThreshold = { lines = 0.04, functions = 0 }
