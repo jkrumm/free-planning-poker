@@ -27,5 +27,12 @@
   "devDependencies": {
     "@fpp/test-kit": "workspace:*",
     "drizzle-kit": "0.31.11"
+  },
+  "basaltServer": {
+    "doctor": {
+      "allow": {
+        "pin": "Elysia 2.0.0-rc.3 moves to versions.json's rc.5 in step 10 of this change"
+      }
+    }
   }
 }
