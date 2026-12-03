@@ -62,7 +62,9 @@ const startImageStack = async (port: number, name: string): Promise<Stack> => {
   }
   return {
     baseURL,
-    replaceApi: async () => void (await make('v9-replace-api')),
+    replaceApi: async () => {
+      await make('v9-replace-api')
+    },
     logs: async () => (await make('v9-logs')).stdout,
     down: async () => {
       process.removeListener('exit', guard)
