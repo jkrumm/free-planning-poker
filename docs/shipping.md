@@ -37,7 +37,7 @@ Tested on 2026-11-21 with two throwaway branches, both deleted afterwards:
 | a commit without `apps/web` | `Canceled by Ignored Build Step`, no deployment | the Ignored Build Step runs even when the Root Directory is missing; no failed build |
 | `apps/web/vercel.json` with `git.deploymentEnabled` false for that branch | no status and no deployment at all | `git.deploymentEnabled` is read from the pushed commit's own `vercel.json` |
 
-So `git.deploymentEnabled` on `v1` cannot stop a `master` commit, which has no `apps/web/vercel.json`. The switch that keeps `master` off Vercel is the project's Ignored Build Step. Changing it to a command that names a branch, or to Automatic, would make Vercel try every `master` commit.
+`git.deploymentEnabled` on `v1` cannot stop a `master` commit, because each commit is read against its own tree. So `master` carries its own `apps/web/vercel.json` with `git.deploymentEnabled` set to false: Vercel creates no deployment for `master` or any branch cut from it. This matters because the Ignored Build Step runs only after Vercel accepts a deployment, and Vercel's deployment rate limit ("Deployment rate limited — retry in 24 hours", build-rate-limit) turned a master commit's status red on 2026-12-03. Never merge `apps/web/vercel.json` into `v1`; `v1` keeps the Ignored Build Step as its production gate. The Ignored Build Step stays as the second line: changing it to a command that names a branch, or to Automatic, would make Vercel try every commit on a branch without the file.
 
 ## Branch protection
 

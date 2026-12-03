@@ -168,6 +168,10 @@ describe('checkBoundaries', () => {
     ])
   })
 
+  test('a directory with no source file is no module', async () => {
+    expect(await rules({ ...CLEAN, 'apps/web/vercel.json': '{}\n' })).toEqual([])
+  })
+
   test('a module directory the table does not list fails', async () => {
     expect(
       await rules({ ...CLEAN, 'packages/stray/src/index.ts': 'export const x = 1\n' }),
