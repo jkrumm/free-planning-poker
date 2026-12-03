@@ -28,6 +28,10 @@ const RED: Array<[rule: string, line: string]> = [
   ['token:jwt', glue('ey', 'J', filler, '.', filler, '.sig')],
   ['token:assigned-secret', `API_TOKEN=${filler}`],
   ['token:assigned-secret', `"clientSecret": "${filler}"`],
+  ...[':=', '::=', ':::=', '?=', '+='].map((operator): [string, string] => [
+    'token:assigned-secret',
+    `export API_KEY ${operator} ${filler}`,
+  ]),
   ['op-reference', glue('op:', '//', 'vault/item/field')],
 ]
 
@@ -101,6 +105,15 @@ describe('the public scan', () => {
     const dir = await repo('green', { 'a.md': GREEN.join('\n'), blob: `\0${ipv4}` })
     await Bun.write(join(dir, 'untracked'), ipv4)
     expect((await run(dir)).code).toBe(0)
+  })
+
+  test('reads a file whose only NUL byte lies past its first 8000 bytes, and scans it', async () => {
+    const dir = await repo('late-nul', {
+      'notes.md': `${'x'.repeat(8000)}\0\n${glue('npm', '_', filler)}\n`,
+    })
+    const { code, output } = await run(dir)
+    expect(code).toBe(1)
+    expect(output).toContain('notes.md:2: token:npm (npm_…)')
   })
 
   test('passes over a tracked file that was deleted and not yet staged', async () => {
