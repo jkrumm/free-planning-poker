@@ -1,0 +1,64 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-03 09:44+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: ../../apps/room/src/features/plain-topics/topics.tsx
+msgid "Remove topic"
+msgstr "Remove topic"
+
+#: ../../apps/room/src/features/plain-topics/topics.tsx
+msgid "Rename"
+msgstr "Rename"
+
+#: ../../apps/room/src/features/plain-topics/topics.tsx
+msgid "Move down"
+msgstr "Move down"
+
+#: ../../apps/room/src/features/plain-topics/topics.tsx
+msgid "skipped"
+msgstr "skipped"
+
+#: ../../apps/room/src/features/plain-topics/topics.tsx
+msgid "being estimated"
+msgstr "being estimated"
+
+#: ../../apps/room/src/features/plain-topics/topics.tsx
+msgid "Paste topics, one per line"
+msgstr "Paste topics, one per line"
+
+#: ../../apps/room/src/features/plain-topics/topics.tsx
+msgid "Estimate this next"
+msgstr "Estimate this next"
+
+#: ../../apps/room/src/features/plain-topics/topics.tsx
+msgid "Add topics"
+msgstr "Add topics"
+
+#: ../../apps/room/src/features/plain-topics/topics.tsx
+msgid "Untitled topic"
+msgstr "Untitled topic"
+
+#: ../../apps/room/src/features/plain-topics/topics.tsx
+msgid "Title"
+msgstr "Title"
+
+#: ../../apps/room/src/features/plain-topics/topics.tsx
+msgid "done"
+msgstr "done"
+
+#: ../../apps/room/src/features/plain-topics/topics.tsx
+msgid "queued"
+msgstr "queued"
+
+#: ../../apps/room/src/features/plain-topics/topics.tsx
+msgid "Move up"
+msgstr "Move up"
+
+#: ../../apps/room/src/features/plain-topics/feature.tsx
+msgid "Topics"
+msgstr "Topics"

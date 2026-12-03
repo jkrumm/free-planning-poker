@@ -4,6 +4,10 @@ seam frame-body apps/site/src/components/stats/cards.tsx
 seam frame-body apps/site/src/components/stats/weeks.tsx
 seam frame-body apps/site/src/components/stats/when.tsx
 seam frame-region apps/site/src/components/stats/figures.tsx
+seam hand-frame apps/room/src/shell/join.tsx
+seam hand-frame apps/room/src/shell/people-rail.tsx
+seam hand-frame apps/room/src/shell/sheets.tsx
+seam hand-frame apps/room/src/shell/sheets.tsx
 waiver basalt/label-literal apps/site/src/data/next.ts -- English-only site words, no catalogue to take them from; basalt-ui issue_4457
 waiver basalt/label-literal apps/site/src/data/next.ts -- English-only site words, no catalogue to take them from; basalt-ui issue_4457
 waiver basalt/label-literal apps/site/src/data/next.ts -- English-only site words, no catalogue to take them from; basalt-ui issue_4457
@@ -23,56 +27,40 @@ waiver basalt/primitive-bypass apps/room/src/features/lobby/lobby-page.tsx -- pl
 waiver basalt/primitive-bypass apps/room/src/features/lobby/lobby-page.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
 waiver basalt/primitive-bypass apps/room/src/features/lobby/new-room-page.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
 waiver basalt/primitive-bypass apps/room/src/features/lobby/not-found.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/access.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/access.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/access.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/access.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/access.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/access.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/access.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/access.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/invite.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/invite.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/my-seat.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/my-seat.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/my-seat.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/my-seat.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/my-seat.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/room-page.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/room-page.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/room-page.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/room-page.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/room-page.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/room-page.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/room-page.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/room-page.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/room-page.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/round.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/round.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/round.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/round.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/round.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/round.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/round.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/round.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/seats.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/seats.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/settings.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/settings.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/settings.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/settings.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/settings.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/settings.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/settings.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/topics.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/topics.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/topics.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/topics.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/topics.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/topics.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/topics.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/topics.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
-waiver basalt/primitive-bypass apps/room/src/features/room/topics.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
+waiver basalt/primitive-bypass apps/room/src/features/plain-access/access.tsx -- plain control until v9-room-access or v9-room-address replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-access/access.tsx -- plain control until v9-room-access or v9-room-address replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-access/access.tsx -- plain control until v9-room-access or v9-room-address replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-access/access.tsx -- plain control until v9-room-access or v9-room-address replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-access/access.tsx -- plain control until v9-room-access or v9-room-address replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-access/access.tsx -- plain control until v9-room-access or v9-room-address replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-access/access.tsx -- plain control until v9-room-access or v9-room-address replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-access/invite.tsx -- plain control until v9-room-access replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-access/screens.tsx -- plain control until v9-room-access replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-access/screens.tsx -- plain control until v9-room-access replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-access/screens.tsx -- plain control until v9-room-address replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-round/round.tsx -- plain control until v9-room-round replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-round/round.tsx -- plain control until v9-room-round replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-round/round.tsx -- plain control until v9-room-round replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-round/round.tsx -- plain control until v9-room-round replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-round/round.tsx -- plain control until v9-room-round replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-round/round.tsx -- plain control until v9-room-round replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-round/round.tsx -- plain control until v9-room-round replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-settings/settings.tsx -- plain control until v9-room-settings replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-settings/settings.tsx -- plain control until v9-room-settings replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-settings/settings.tsx -- plain control until v9-room-settings replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-settings/settings.tsx -- plain control until v9-room-settings replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-settings/settings.tsx -- plain control until v9-room-settings replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-settings/settings.tsx -- plain control until v9-room-settings replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-topics/topics.tsx -- plain control until v9-room-topics replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-topics/topics.tsx -- plain control until v9-room-topics replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-topics/topics.tsx -- plain control until v9-room-topics replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-topics/topics.tsx -- plain control until v9-room-topics replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-topics/topics.tsx -- plain control until v9-room-topics replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-topics/topics.tsx -- plain control until v9-room-topics replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-topics/topics.tsx -- plain control until v9-room-topics replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/features/plain-topics/topics.tsx -- plain control until v9-room-topics replaces it; the end-to-end suite selects it by test id
+waiver basalt/primitive-bypass apps/room/src/shell/bar.tsx -- the room is a game screen under one bar of its own (owner's verdict on v9-room-review), with no Page or PageBar to name it; filed upstream as a standalone bar title
+waiver basalt/primitive-bypass apps/room/src/shell/status.tsx -- CardBand truncates its title, and a screen's title must wrap in every language (the harness's overflow check); filed upstream
 waiver color-no-hex apps/arena/src/game-tokens.css -- the table's own felt colour, the one authored colour of the arena
 waiver color-no-hex apps/arena/src/game-tokens.css -- the table's own felt colour, the one authored colour of the arena
 waiver declaration-property-value-allowed-list apps/arena/src/gallery.css -- a one-pixel frame; no basalt-ui shadow token is a frame

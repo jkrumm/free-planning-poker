@@ -6,12 +6,14 @@ import { createLocalStore, createRoomClient, httpLookup, type ClientPorts } from
 import { pickLanguage } from '@fpp/i18n'
 import { I18nProvider } from '@lingui/react'
 import { RouterProvider } from '@tanstack/react-router'
+import { setScheme } from 'basalt-ui'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AppEnvProvider, type AppEnv } from './app-env.tsx'
 import { BasaltRoot } from './basalt-root.tsx'
 import './index.css'
 import { activatorOf, i18n } from './i18n.ts'
+import { schemeOf } from './prefs.ts'
 import { createAppRouter } from './router.ts'
 
 const router = createAppRouter()
@@ -58,9 +60,14 @@ const env: AppEnv = {
       '../../../packages/i18n/locales/*/*.po',
     ),
   ),
+  prefersDark: () => window.matchMedia('(prefers-color-scheme: dark)').matches,
+  prefersReducedMotion: () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   newAvatar: () => crypto.randomUUID().slice(0, 8),
   reload: () => window.location.reload(),
 }
+
+// The stored scheme before the first paint, so a dark choice never flashes light; BasaltRoot keeps it after.
+setScheme(schemeOf(store.prefs.get().theme))
 
 // Nothing is shown before the language is: a message never flashes in the wrong one.
 await env.activate(

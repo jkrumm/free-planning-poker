@@ -1,0 +1,117 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-03 09:44+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: de\n"
+
+#: ../../apps/room/src/features/plain-access/screens.tsx
+msgid "That password is not right."
+msgstr "Das Passwort stimmt nicht."
+
+#: ../../apps/room/src/features/plain-access/access.tsx
+msgid "Address {slug}"
+msgstr "Adresse {slug}"
+
+#: ../../apps/room/src/features/plain-access/feature.tsx
+msgid "Invite, lock and address"
+msgstr "Einladen, sperren und Adresse"
+
+#: ../../apps/room/src/features/plain-access/access.tsx
+msgid "The room is locked."
+msgstr "Der Raum ist gesperrt."
+
+#: ../../apps/room/src/features/plain-access/access.tsx
+#: ../../apps/room/src/features/plain-access/invite.tsx
+msgid "Password"
+msgstr "Passwort"
+
+#: ../../apps/room/src/features/plain-access/access.tsx
+msgid "That name is taken. Try another."
+msgstr "Dieser Name ist vergeben. Versuche einen anderen."
+
+#: ../../apps/room/src/features/plain-access/access.tsx
+msgid "Remove everyone who is seated now"
+msgstr "Alle entfernen, die gerade am Tisch sitzen"
+
+#: ../../apps/room/src/features/plain-access/access.tsx
+msgid "Book name"
+msgstr "Namen buchen"
+
+#: ../../apps/room/src/features/plain-access/screens.tsx
+msgid "This address now leads to a different room than the one you remember."
+msgstr "Diese Adresse führt jetzt zu einem anderen Raum als dem, den du kennst."
+
+#: ../../apps/room/src/features/plain-access/access.tsx
+msgid "Everyone at the table sees the password. It keeps strangers out; it is no secret among colleagues, so do not reuse one you use elsewhere."
+msgstr "Alle am Tisch sehen das Passwort. Es hält Fremde fern, ist unter Kollegen aber kein Geheimnis. Nimm deshalb keines, das du anderswo benutzt."
+
+#: ../../apps/room/src/features/plain-access/screens.tsx
+msgid "This address leads to a different room now"
+msgstr "Diese Adresse führt jetzt zu einem anderen Raum"
+
+#: ../../apps/room/src/features/plain-access/access.tsx
+msgid "Unlock the room"
+msgstr "Raum entsperren"
+
+#: ../../apps/room/src/features/plain-access/access.tsx
+msgid "The room is open to anyone with the link."
+msgstr "Der Raum steht allen offen, die den Link haben."
+
+#: ../../apps/room/src/features/plain-access/access.tsx
+msgid "Book a name for this room"
+msgstr "Einen Namen für diesen Raum buchen"
+
+#: ../../apps/room/src/features/plain-access/access.tsx
+msgid "Lock with a generated password"
+msgstr "Mit erzeugtem Passwort sperren"
+
+#: ../../apps/room/src/features/plain-access/access.tsx
+msgid "That password is not allowed. Use 2 to 32 characters, no control characters."
+msgstr "Dieses Passwort ist nicht erlaubt. Nimm 2 bis 32 Zeichen, keine Steuerzeichen."
+
+#: ../../apps/room/src/features/plain-access/access.tsx
+msgid "Saved."
+msgstr "Gespeichert."
+
+#: ../../apps/room/src/features/plain-access/screens.tsx
+msgid "Ask someone at the table for the password, or for the link that carries it."
+msgstr "Frag jemanden am Tisch nach dem Passwort oder nach dem Link, der es enthält."
+
+#: ../../apps/room/src/features/plain-access/access.tsx
+msgid "The room could not be reached. Try again."
+msgstr "Der Raum war nicht erreichbar. Versuche es noch einmal."
+
+#: ../../apps/room/src/features/plain-access/access.tsx
+msgid "That name is not allowed. Use letters, digits and hyphens."
+msgstr "Dieser Name ist nicht erlaubt. Nutze Buchstaben, Ziffern und Bindestriche."
+
+#: ../../apps/room/src/features/plain-access/screens.tsx
+msgid "Join the room at this address"
+msgstr "Dem Raum unter dieser Adresse beitreten"
+
+#: ../../apps/room/src/features/plain-access/invite.tsx
+msgid "Invite link"
+msgstr "Einladungslink"
+
+#: ../../apps/room/src/features/plain-access/screens.tsx
+msgid "This room is locked"
+msgstr "Dieser Raum ist gesperrt"
+
+#: ../../apps/room/src/features/plain-access/access.tsx
+msgid "Only players seated in this room can change this."
+msgstr "Das können nur Spieler ändern, die in diesem Raum sitzen."
+
+#: ../../apps/room/src/features/plain-access/access.tsx
+msgid "Lock with this password"
+msgstr "Mit diesem Passwort sperren"
+
+#: ../../apps/room/src/features/plain-access/screens.tsx
+msgid "Enter room"
+msgstr "Raum betreten"
+
+#: ../../apps/room/src/features/plain-access/screens.tsx
+msgid "Room password"
+msgstr "Raumpasswort"

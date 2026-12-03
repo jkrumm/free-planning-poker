@@ -9,12 +9,10 @@ export function Invite(props: { readonly view: View }) {
   const { slug, code } = props.view.room
   const fragment = code === null ? '' : `#${encodeURIComponent(code)}`
   return (
-    <section aria-labelledby="invite-heading">
-      {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
-      <h2 id="invite-heading">{t`Invite`}</h2>
+    <div className="flex flex-col gap-2">
       <label>
         {t`Invite link`}
-        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
+        {/* oxlint-disable-next-line basalt/primitive-bypass -- plain control until v9-room-access replaces it; the end-to-end suite selects it by test id */}
         <input
           data-testid="invite-link"
           readOnly
@@ -27,6 +25,6 @@ export function Invite(props: { readonly view: View }) {
           {t`Password`} <output data-testid="access-code">{code}</output>
         </p>
       )}
-    </section>
+    </div>
   )
 }

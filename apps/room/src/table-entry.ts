@@ -1,0 +1,159 @@
+/**
+ * The one module that imports a table (docs/v9/TABLE-BRIEF.md, The contract): the arena's reference entry until
+ * packages/table holds the picked table, which this file then names instead (v9-table-pick). Everything the contract
+ * asks of a host is built here: the messages from the catalogue, the preferences, the view with the own vote as the
+ * person sees it, and the command each intent becomes.
+ *
+ * The table's `now` is the device clock (docs/v9/ARCHITECTURE.md, Client): the view's deadlines are the server's times,
+ * and the protocol carries no clock of its own yet. Effects are none until the client reads fx frames (v9-room-round or
+ * v9-table-feel).
+ */
+import { entry } from '@fpp/arena-entries/reference'
+import type { Prefs, RoomClientState } from '@fpp/room-client'
+import { findCard, type Card, type Command, type View } from '@fpp/room-core/types'
+import type {
+  Intent,
+  Preferences,
+  SeatStatus,
+  TableEffect,
+  TableMessages,
+  TableProps,
+  TableSize,
+} from '@fpp/table/contract'
+import { plural, t } from '@lingui/core/macro'
+
+export type { TableProps, TableSize }
+
+/** The table component of the entry this room mounts. */
+export const Table = entry.Table
+
+export const NO_EFFECTS: readonly TableEffect[] = []
+
+const REACTIONS = ['👍', '🎉', '🤔', '☕', '🔥']
+
+/** A seat's status in words. */
+const statusText = (seat: SeatStatus): string => {
+  switch (seat) {
+    case 'voted':
+      return t`voted`
+    case 'waiting':
+      return t`not voted yet`
+    case 'away':
+      return t`away`
+    case 'reconnecting':
+      return t`reconnecting`
+    case 'gone':
+      return t`left`
+    case 'spectator':
+      return t`watching`
+    case 'revealed':
+      return t`revealed`
+  }
+}
+/** A card's spoken name. */
+const cardName = (shown: Card): string =>
+  shown.label === '?' ? t`Abstain` : shown.label === '☕' ? t`Break` : shown.label
+
+/** Every word the table may show, in the active language: call it during a render that follows the language. */
+export function tableMessages(locale: string): TableMessages {
+  return {
+    locale,
+    table: t`Planning poker table`,
+    seat: ({ name, self, status: seat }) => {
+      const state = statusText(seat)
+      return self ? t`${name} (you), ${state}` : t`${name}, ${state}`
+    },
+    status: statusText,
+    card: cardName,
+    cardBack: t`Face-down card`,
+    hand: t`Your cards`,
+    voteFor: ({ card: chosen, selected }) => {
+      const label = cardName(chosen)
+      return selected ? t`Vote ${label}, selected` : t`Vote ${label}`
+    },
+    clear: t`Take back my vote`,
+    reveal: t`Reveal cards`,
+    cancel: t`Stop the countdown`,
+    revote: t`Vote again`,
+    next: t`Next topic`,
+    settle: (chosen) => {
+      const label = cardName(chosen)
+      return t`Settle on ${label}`
+    },
+    react: ({ emoji, name }) => (name === null ? t`Throw ${emoji}` : t`Throw ${emoji} at ${name}`),
+    reactions: REACTIONS,
+    progress: ({ voted, players }) =>
+      plural(players, { one: `${voted} of # player voted`, other: `${voted} of # players voted` }),
+    countdown: (seconds) =>
+      plural(seconds, { one: 'Revealing in # second', other: 'Revealing in # seconds' }),
+    outcome: ({ outcome, low, high }) =>
+      outcome === 'consensus'
+        ? t`Consensus on ${low}`
+        : outcome === 'near'
+          ? t`Near consensus: ${low} to ${high}`
+          : t`Split: ${low} to ${high}`,
+    median: (value) => t`Median ${value}`,
+    mostCommon: (value) => t`Most common ${value}`,
+    average: (value) => t`Average ${value}`,
+    decided: (label) => t`Decided: ${label}`,
+    untitledTopic: t`Untitled topic`,
+    round: (no) => t`Round ${no}`,
+    spectators: (count) => plural(count, { one: '# spectator', other: '# spectators' }),
+    tally: ({ label, count }) => t`${count} × ${label}`,
+  }
+}
+
+/** The contract's preferences: the device's choices, and the system's where the person left them to it. */
+export function tablePreferences(
+  prefs: Prefs,
+  system: { readonly dark: boolean; readonly reducedMotion: boolean },
+): Preferences {
+  return {
+    calm: prefs.calm,
+    reducedMotion: system.reducedMotion,
+    sound: prefs.sound,
+    theme: prefs.theme === 'system' ? (system.dark ? 'dark' : 'light') : prefs.theme,
+  }
+}
+
+/**
+ * The view as the person sees it: the own card at once, before the room has acknowledged it (`ownVote`, the one
+ * optimism of the client). Nothing else differs from the room's view.
+ */
+export function tableView(view: View, ownVote: RoomClientState['ownVote']): View {
+  if (ownVote === null) return view
+  const self = view.self
+  const rounds = view.activity.rounds.map((round) => {
+    if (round.id !== ownVote.round || round.state !== 'voting') return round
+    const card = findCard(round.deck, ownVote.card) ?? null
+    const votes = round.votes.filter((vote) => vote.seat !== self)
+    return { ...round, votes: [...votes, { seat: self, card }] }
+  })
+  return { ...view, activity: { ...view.activity, rounds } }
+}
+
+/**
+ * The command an intent becomes, for the round the view shows. `react` has none until the client sends fx frames, so
+ * it is dropped, as the contract allows for any intent the room would refuse.
+ */
+export function commandOf(intent: Intent, view: View): Command | null {
+  const round = view.activity.current
+  switch (intent.type) {
+    case 'vote':
+      return { type: 'poker.vote', payload: { round, card: intent.card.label } }
+    case 'clear':
+      return { type: 'poker.clearVote', payload: { round } }
+    case 'reveal':
+      return { type: 'poker.reveal', payload: { round } }
+    case 'cancel':
+      return { type: 'poker.cancelReveal', payload: { round } }
+    case 'settle':
+      return { type: 'poker.settle', payload: { round, card: intent.card.label } }
+    case 'revote':
+      return { type: 'poker.revote', payload: { round } }
+    case 'next':
+      return { type: 'topic.next', payload: { round } }
+    case 'react':
+      return null
+  }
+}

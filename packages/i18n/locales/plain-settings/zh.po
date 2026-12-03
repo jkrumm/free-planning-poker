@@ -1,0 +1,64 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-03 09:44+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh\n"
+
+#: ../../apps/room/src/features/plain-settings/settings.tsx
+msgid "Reveal automatically when everyone has voted"
+msgstr ""
+
+#: ../../apps/room/src/features/plain-settings/settings.tsx
+msgid "T-shirt sizes"
+msgstr ""
+
+#: ../../apps/room/src/features/plain-settings/settings.tsx
+msgid "Deck"
+msgstr ""
+
+#: ../../apps/room/src/features/plain-settings/settings.tsx
+msgid "Custom"
+msgstr ""
+
+#: ../../apps/room/src/features/plain-settings/settings.tsx
+msgid "Off"
+msgstr ""
+
+#: ../../apps/room/src/features/plain-settings/settings.tsx
+msgid "Powers of two"
+msgstr ""
+
+#: ../../apps/room/src/features/plain-settings/settings.tsx
+msgid "{seconds, plural, one {# second} other {# seconds}}"
+msgstr ""
+
+#: ../../apps/room/src/features/plain-settings/feature.tsx
+msgid "Room settings"
+msgstr ""
+
+#: ../../apps/room/src/features/plain-settings/settings.tsx
+msgid "Save title"
+msgstr ""
+
+#: ../../apps/room/src/features/plain-settings/settings.tsx
+msgid "Room title"
+msgstr ""
+
+#: ../../apps/room/src/features/plain-settings/settings.tsx
+msgid "Round timer"
+msgstr ""
+
+#: ../../apps/room/src/features/plain-settings/settings.tsx
+msgid "Fibonacci"
+msgstr ""
+
+#: ../../apps/room/src/features/plain-settings/settings.tsx
+msgid "Modified Fibonacci"
+msgstr ""
+
+#: ../../apps/room/src/features/plain-settings/settings.tsx
+msgid "Wait before an automatic reveal"
+msgstr ""

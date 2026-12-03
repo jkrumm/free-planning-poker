@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as RoomIndexRouteImport } from './routes/room.index'
 import { Route as RoomSlugRouteImport } from './routes/room.$slug'
 import { Route as RoomNewRouteImport } from './routes/room.new'
+import { Route as RoomSlugIndexRouteImport } from './routes/room.$slug.index'
+import { Route as RoomSlugPageRouteImport } from './routes/room.$slug.$page'
 
 const RoomIndexRoute = RoomIndexRouteImport.update({
   id: '/room/',
@@ -28,33 +30,59 @@ const RoomNewRoute = RoomNewRouteImport.update({
   path: '/room/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RoomSlugIndexRoute = RoomSlugIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => RoomSlugRoute,
+} as any)
+const RoomSlugPageRoute = RoomSlugPageRouteImport.update({
+  id: '/$page',
+  path: '/$page',
+  getParentRoute: () => RoomSlugRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
-  '/room/$slug': typeof RoomSlugRoute
+  '/room/$slug': typeof RoomSlugRouteWithChildren
   '/room/new': typeof RoomNewRoute
   '/room/': typeof RoomIndexRoute
+  '/room/$slug/$page': typeof RoomSlugPageRoute
+  '/room/$slug/': typeof RoomSlugIndexRoute
 }
 export interface FileRoutesByTo {
-  '/room/$slug': typeof RoomSlugRoute
   '/room/new': typeof RoomNewRoute
   '/room': typeof RoomIndexRoute
+  '/room/$slug/$page': typeof RoomSlugPageRoute
+  '/room/$slug': typeof RoomSlugIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/room/$slug': typeof RoomSlugRoute
+  '/room/$slug': typeof RoomSlugRouteWithChildren
   '/room/new': typeof RoomNewRoute
   '/room/': typeof RoomIndexRoute
+  '/room/$slug/$page': typeof RoomSlugPageRoute
+  '/room/$slug/': typeof RoomSlugIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/room/$slug' | '/room/new' | '/room/'
+  fullPaths:
+    | '/room/$slug'
+    | '/room/new'
+    | '/room/'
+    | '/room/$slug/$page'
+    | '/room/$slug/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/room/$slug' | '/room/new' | '/room'
-  id: '__root__' | '/room/$slug' | '/room/new' | '/room/'
+  to: '/room/new' | '/room' | '/room/$slug/$page' | '/room/$slug'
+  id:
+    | '__root__'
+    | '/room/$slug'
+    | '/room/new'
+    | '/room/'
+    | '/room/$slug/$page'
+    | '/room/$slug/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  RoomSlugRoute: typeof RoomSlugRoute
+  RoomSlugRoute: typeof RoomSlugRouteWithChildren
   RoomNewRoute: typeof RoomNewRoute
   RoomIndexRoute: typeof RoomIndexRoute
 }
@@ -82,11 +110,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RoomNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/room/$slug/': {
+      id: '/room/$slug/'
+      path: '/'
+      fullPath: '/room/$slug/'
+      preLoaderRoute: typeof RoomSlugIndexRouteImport
+      parentRoute: typeof RoomSlugRoute
+    }
+    '/room/$slug/$page': {
+      id: '/room/$slug/$page'
+      path: '/$page'
+      fullPath: '/room/$slug/$page'
+      preLoaderRoute: typeof RoomSlugPageRouteImport
+      parentRoute: typeof RoomSlugRoute
+    }
   }
 }
 
+interface RoomSlugRouteChildren {
+  RoomSlugPageRoute: typeof RoomSlugPageRoute
+  RoomSlugIndexRoute: typeof RoomSlugIndexRoute
+}
+
+const RoomSlugRouteChildren: RoomSlugRouteChildren = {
+  RoomSlugPageRoute: RoomSlugPageRoute,
+  RoomSlugIndexRoute: RoomSlugIndexRoute,
+}
+
+const RoomSlugRouteWithChildren = RoomSlugRoute._addFileChildren(
+  RoomSlugRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
-  RoomSlugRoute: RoomSlugRoute,
+  RoomSlugRoute: RoomSlugRouteWithChildren,
   RoomNewRoute: RoomNewRoute,
   RoomIndexRoute: RoomIndexRoute,
 }

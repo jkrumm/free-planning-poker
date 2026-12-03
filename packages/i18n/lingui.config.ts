@@ -18,7 +18,8 @@ export default defineConfig({
   // No line numbers: a catalogue file changes only when a message does, not when code above it moves.
   format: formatter({ lineNumbers: false }),
   catalogs: [
-    { path: '<rootDir>/locales/{name}/{locale}', include: [`${ROOM}/features/{name}`] },
+    // The trailing slash keeps the registry, `features/index.ts`, from becoming a catalogue of its own.
+    { path: '<rootDir>/locales/{name}/{locale}', include: [`${ROOM}/features/{name}/`] },
     { path: '<rootDir>/locales/app/{locale}', include: [ROOM], exclude: [`${ROOM}/features/`] },
   ],
 })

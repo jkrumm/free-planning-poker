@@ -9,9 +9,11 @@
     "check": "lingui extract --clean --config ../../packages/i18n/lingui.config.ts && lingui compile --strict --config ../../packages/i18n/lingui.config.ts && basalt-ui lint && bun run build"
   },
   "dependencies": {
+    "@fpp/arena-entries": "workspace:*",
     "@fpp/i18n": "workspace:*",
     "@fpp/room-client": "workspace:*",
     "@fpp/room-core": "workspace:*",
+    "@fpp/table": "workspace:*",
     "@fpp/telemetry": "workspace:*",
     "@lingui/core": "6.12.0",
     "@lingui/react": "6.12.0",
@@ -26,7 +28,6 @@
     "@babel/core": "7.29.13",
     "@babel/plugin-transform-runtime": "7.29.7",
     "@babel/runtime": "7.29.14",
-    "@fpp/table": "workspace:*",
     "@happy-dom/global-registrator": "21.0.4",
     "@lingui/babel-plugin-lingui-macro": "6.12.0",
     "@lingui/cli": "6.12.0",

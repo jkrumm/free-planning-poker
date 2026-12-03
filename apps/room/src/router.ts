@@ -17,6 +17,8 @@ export function createAppRouter(history?: RouterHistory) {
       'RouteError',
     ),
     defaultNotFoundComponent: NotFound,
+    // An unknown path under a room is the app's not-found page, never one inside the room's frame (which would connect).
+    notFoundMode: 'root',
     ...(history === undefined ? {} : { history }),
   })
   defaults.bind(router)

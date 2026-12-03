@@ -84,11 +84,16 @@ const shot = (id: string, width: Width, theme: Theme, locale: Locale): Case => (
   shot: true,
 })
 
+const THEMES: readonly Theme[] = ['light', 'dark']
+const STATUS_STATES = STATUSES.map((status) => `status-${status}`)
+
 const SHOTS: readonly Case[] = [
-  ...['name', ...STATUSES.map((status) => `status-${status}`)].flatMap((name) => [
-    shot(`room--${name}`, 360, 'light', 'en'),
-    shot(`room--${name}`, 360, 'light', 'pseudo'),
-  ]),
+  /** Every connection status of the room's shell, in both themes, at every width. */
+  ...STATUS_STATES.flatMap((name) =>
+    WIDTHS.flatMap((width) => THEMES.map((theme) => shot(`room--${name}`, width, theme, 'en'))),
+  ),
+  ...['name', ...STATUS_STATES].map((name) => shot(`room--${name}`, 360, 'light', 'pseudo')),
+  shot('room--name', 360, 'light', 'en'),
   shot('room--name', 1280, 'dark', 'en'),
   ...[2, 5, 16, 30].map((seats) => shot(`room--${seats}-voting`, 360, 'light', 'pseudo')),
   shot('room--9-split-reveal', 360, 'light', 'de'),

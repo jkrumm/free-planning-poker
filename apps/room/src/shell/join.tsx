@@ -1,0 +1,63 @@
+import { useLingui } from '@lingui/react/macro'
+import { useControl } from 'basalt-ui'
+import { FormField, useLocalControl } from 'basalt-ui/controls'
+import { Button } from 'basalt-ui/ui/button'
+import { Card, CardBand } from 'basalt-ui/ui/card'
+import { Input } from 'basalt-ui/ui/input'
+import { useState } from 'react'
+import { useAppEnv } from '../app-env.tsx'
+import { BarFrame } from './bar.tsx'
+
+/**
+ * A device without a name (docs/v9/UX.md, Joining by link): one field over the room's frame, focused and prefilled with
+ * a suggestion; Enter takes the seat. A name that matches a seat the room lost takes that seat back (the server's rule,
+ * docs/v9/ARCHITECTURE.md, Room model), so nothing here looks for one.
+ */
+export function JoinScreen(props: {
+  readonly slug: string
+  readonly onJoin: (name: string) => void
+}) {
+  const env = useAppEnv()
+  const { t } = useLingui()
+  const [number] = useState(() => 10 + Math.floor(env.ports.random() * 90))
+  const nameControl = useLocalControl(() => t`Guest ${number}`)
+  const [name] = useControl(nameControl)
+  return (
+    <div className="flex min-h-dvh flex-col bg-background">
+      <BarFrame title={props.slug} />
+      <main className="flex flex-1 justify-center p-4">
+        <div className="flex min-h-96 w-full items-center justify-center">
+          <Card className="w-full max-w-sm">
+            <CardBand title={t`Join the room`} />
+            <form
+              className="flex flex-col gap-4 px-4 pb-4"
+              onSubmit={(event) => {
+                event.preventDefault()
+                if (name.trim() !== '') props.onJoin(name.trim())
+              }}
+            >
+              <FormField label={t`Your name`} control={nameControl}>
+                {(bind) => (
+                  <Input
+                    {...bind}
+                    data-testid="name-input"
+                    maxLength={32}
+                    required
+                    // oxlint-disable-next-line jsx-a11y/autocomplete-valid -- `nickname` is a WHATWG autofill name the rule's token list lacks
+                    autoComplete="nickname"
+                    // oxlint-disable-next-line jsx-a11y/no-autofocus -- the name is the one thing this screen asks for
+                    autoFocus
+                    onFocus={(event) => event.currentTarget.select()}
+                  />
+                )}
+              </FormField>
+              <Button type="submit" variant="primary" data-testid="join-room">
+                {t`Take a seat`}
+              </Button>
+            </form>
+          </Card>
+        </div>
+      </main>
+    </div>
+  )
+}

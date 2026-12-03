@@ -1,7 +1,7 @@
 import type { CommandResult, RoomClient, RoomClientState } from '@fpp/room-client'
 import type { Command } from '@fpp/room-core/types'
 import { useMemo, useSyncExternalStore } from 'react'
-import { type AppEnv, useAppEnv } from '../../app-env.tsx'
+import { type AppEnv, useAppEnv } from '../app-env.tsx'
 import { createFunnel } from './funnel.ts'
 
 /** How long after a reveal its decision is sent to Umami, so the funnel sees them in order. */

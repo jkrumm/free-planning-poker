@@ -1,13 +1,13 @@
 /**
  * The entry's size budget (docs/v9/ARCHITECTURE.md, Client): the JavaScript the shell loads first, gzipped, is at most
- * 130 kB in the plain room and 180 kB in the finished one. Run after `vite build` by `make build`; a language's
+ * 180 kB. Run after `vite build` by `make build`; a language's
  * catalogue chunks load on demand and are not part of the entry.
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-/** The plain room's budget in bytes (kB are thousands, as Vite prints them). */
-export const ENTRY_BUDGET = 130_000
+/** The finished room's budget in bytes (kB are thousands, as Vite prints them). */
+export const ENTRY_BUDGET = 180_000
 
 const dist = join(import.meta.dirname, '../dist')
 

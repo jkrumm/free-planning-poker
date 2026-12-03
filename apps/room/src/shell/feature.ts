@@ -1,0 +1,77 @@
+/**
+ * What a feature of the room is (apps/room/AGENTS.md, Adding a feature): one directory under `src/features` whose
+ * `feature.tsx` exports `feature`, and one line in `src/features/index.ts`. Everything a feature shows in the room is
+ * declared here, so removing that line removes all of it. Every label is a message descriptor (`msg`), translated where
+ * it is drawn; a component takes what it needs from `useRoomContext()`.
+ */
+import type { ClientStatus } from '@fpp/room-client'
+import type { MessageDescriptor } from '@lingui/core'
+import type { ComponentType } from 'react'
+import type { RoomContextValue } from './room-context.tsx'
+
+/** Where a header item sits in the bar: `invite` and `switcher` before the bar's own buttons, `menu` inside its menu. */
+export type HeaderSlot = 'invite' | 'switcher' | 'menu'
+
+/** A part of the bar. A `menu` item renders menu entries (`MenuItem` from basalt-ui) and nothing else. */
+export type HeaderItem = {
+  readonly slot: HeaderSlot
+  /** Lower first, within its slot. */
+  readonly order: number
+  readonly Item: ComponentType
+}
+
+/** A panel: beside the table from 1100 px of room width, a sheet opened from the bar's menu below that. */
+export type FeaturePanel = {
+  readonly title: MessageDescriptor
+  readonly order: number
+  readonly Panel: ComponentType
+}
+
+/** A section of the one settings sheet, which opens over the table at every width. */
+export type SettingsSection = {
+  readonly title: MessageDescriptor
+  readonly order: number
+  readonly Section: ComponentType
+}
+
+/** A page of the room at `/room/<slug>/<path>`, drawn in place of the table inside the frame. */
+export type FeatureRoute = {
+  /** One path segment: lowercase letters, digits and dashes. */
+  readonly path: string
+  readonly Page: ComponentType
+}
+
+/**
+ * A command: an entry of basalt-ui's `defineCommands`, listed in the command palette (Mod+K) and bound to its chord. A
+ * key that is no command is `useHotkey` from `basalt-ui/shell` inside the feature's own component.
+ */
+export type FeatureCommand = {
+  /** Unique within the feature; the palette's id is `<feature>.<id>`. */
+  readonly id: string
+  readonly label: MessageDescriptor
+  readonly chord?: string
+  readonly enabled?: (room: RoomContextValue) => boolean
+  readonly run: (room: RoomContextValue) => void
+}
+
+export type RoomFeature = {
+  /** The directory's name: its message catalogue is `packages/i18n/locales/<id>/`. */
+  readonly id: string
+  readonly header?: readonly HeaderItem[]
+  readonly panel?: FeaturePanel
+  readonly settings?: SettingsSection
+  readonly route?: FeatureRoute
+  /**
+   * What the room shows in a connection status, in place of the shell's own screen. In `live`, `reconnecting` and
+   * `draining` it sits above the table, which stays usable; in every other status it covers the table.
+   */
+  readonly screens?: Partial<Readonly<Record<ClientStatus, ComponentType>>>
+  readonly commands?: readonly FeatureCommand[]
+  /** A strip under the table at every width: the round bar's place. */
+  readonly dock?: { readonly order: number; readonly Dock: ComponentType }
+  /** What the table draws at its centre, such as the invitation while a person sits alone; the first feature's wins. */
+  readonly center?: ComponentType
+}
+
+/** Identity, for the type: `export const feature = defineFeature({ id: 'topics', ... })`. */
+export const defineFeature = (feature: RoomFeature): RoomFeature => feature
