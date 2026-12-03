@@ -59,7 +59,7 @@ const TONE = {
 export function Booking(props: { readonly primary: string }) {
   const env = useAppEnv()
   const { t } = useLingui()
-  const { slug, self } = useRoomContext()
+  const { slug } = useRoomContext()
   const { value: typed, set: setTyped, field } = useField('')
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState<{
@@ -70,12 +70,11 @@ export function Booking(props: { readonly primary: string }) {
   // A phone's keyboard capitalises the first letter; an address has no case.
   const name = typed.trim().toLowerCase()
   const check = useNameCheck(name, primary)
-  const spectator = self?.role === 'spectator'
   const blocked =
     check === 'empty' || check === 'invalid' || check === 'current' || check === 'taken'
 
   const book = async () => {
-    if (blocked || sending || spectator) return
+    if (blocked || sending) return
     setSending(true)
     const outcome = await putName(env, { opened: slug, slug: primary }, name)
     setSending(false)
@@ -116,7 +115,6 @@ export function Booking(props: { readonly primary: string }) {
       <FormField
         label={isName(primary) ? t`Change the room's name` : t`Book a name for this room`}
         field={field}
-        disabled={spectator}
       >
         {(bind) => (
           <Input
@@ -136,15 +134,13 @@ export function Booking(props: { readonly primary: string }) {
         </output>
       )}
       <p className="text-sm text-muted-foreground">
-        {spectator
-          ? t`Only players can book a name.`
-          : t`After a change, ${primary} keeps leading here for 30 days.`}
+        {t`After a change, ${primary} keeps leading here for 30 days.`}
       </p>
       <Button
         type="submit"
         variant="primary"
         data-testid="book-name-submit"
-        disabled={blocked || sending || spectator}
+        disabled={blocked || sending}
       >
         {t`Book name`}
       </Button>
@@ -161,7 +157,7 @@ export function Booking(props: { readonly primary: string }) {
               : outcome === 'taken'
                 ? t`That name is taken. Try another.`
                 : outcome === 'refused'
-                  ? t`Only players seated in this room can change this.`
+                  ? t`Only people seated in this room can change this.`
                   : t`The room could not be reached. Try again.`}
         </Alert>
       )}

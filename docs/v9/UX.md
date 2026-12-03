@@ -293,7 +293,7 @@ Visibility is measured with what is free: Search Console, Bing's AI performance 
 | Fibonacci 1 to 21 only | default deck, plus three more and custom, with `?` to abstain |
 | A round ends at the reveal | the team settles a final value, kept per topic |
 | Anyone with the link gets in | unchanged by default; a room can be locked with a code that travels in the link |
-| No owner of a room | unchanged: every player runs the room, including its lock and its name |
+| No owner of a room | unchanged: every seat runs the room, a spectator's included, including its lock and its name |
 | A new room is a six-digit number | unchanged. A custom name is now a booking, and numbers and names nobody uses return to the pool |
 | A room keeps its number and its name for ever | a number is released three months after the last visit, a booked name after six. A released one still opens until it is handed to a new room |
 | "Show votes" only when everyone has voted | reveal any time after the first vote, with a confirmation when seats are still thinking |
