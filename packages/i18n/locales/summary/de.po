@@ -1,0 +1,98 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-03 21:40+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: de\n"
+
+#: ../../apps/room/src/features/summary/panel.tsx
+msgid "Loading the summary."
+msgstr "Die Zusammenfassung wird geladen."
+
+#: ../../apps/room/src/features/summary/panel.tsx
+msgid "No votes yet"
+msgstr "Noch keine Stimmen"
+
+#: ../../apps/room/src/features/summary/panel.tsx
+msgid "The summary could not be loaded. Refresh to try again."
+msgstr "Die Zusammenfassung konnte nicht geladen werden. Aktualisiere, um es erneut zu versuchen."
+
+#: ../../apps/room/src/features/summary/use-export.ts
+msgid "The summary could not be exported."
+msgstr "Die Zusammenfassung konnte nicht exportiert werden."
+
+#: ../../apps/room/src/features/summary/panel.tsx
+msgid "Copy as Markdown"
+msgstr "Als Markdown kopieren"
+
+#: ../../apps/room/src/features/summary/panel.tsx
+msgid "Nothing to sum up yet. Every topic is listed here with its final value."
+msgstr "Noch nichts zusammenzufassen. Hier steht jedes Thema mit seinem Endwert."
+
+#: ../../apps/room/src/features/summary/feature.tsx
+msgid "Summary"
+msgstr "Zusammenfassung"
+
+#: ../../apps/room/src/features/summary/panel.tsx
+msgid "Most common: {value}"
+msgstr "Häufigste Karte: {value}"
+
+#. placeholder {0}: format.number(spread.lowest)
+#. placeholder {1}: format.number(spread.highest)
+#: ../../apps/room/src/features/summary/panel.tsx
+msgid "Spread {0} to {1}"
+msgstr "Streuung {0} bis {1}"
+
+#: ../../apps/room/src/features/summary/offer.tsx
+msgid "No topic is waiting. The summary is in the room menu."
+msgstr "Kein Thema wartet mehr. Die Zusammenfassung ist im Raummenü."
+
+#: ../../apps/room/src/features/summary/panel.tsx
+msgid "Export as CSV"
+msgstr "Als CSV exportieren"
+
+#: ../../apps/room/src/features/summary/panel.tsx
+msgid "Untitled topic"
+msgstr "Thema ohne Titel"
+
+#: ../../apps/room/src/features/summary/panel.tsx
+msgid "open"
+msgstr "offen"
+
+#: ../../apps/room/src/features/summary/panel.tsx
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+#. placeholder {0}: format.number(spread.lowest)
+#: ../../apps/room/src/features/summary/panel.tsx
+msgid "Spread {0}"
+msgstr "Streuung {0}"
+
+#: ../../apps/room/src/features/summary/panel.tsx
+msgid "That did not work. Try again."
+msgstr "Das hat nicht geklappt. Versuche es erneut."
+
+#: ../../apps/room/src/features/summary/panel.tsx
+msgid "Final value {value}"
+msgstr "Endwert {value}"
+
+#: ../../apps/room/src/features/summary/use-export.ts
+msgid "The summary could not be copied."
+msgstr "Die Zusammenfassung konnte nicht kopiert werden."
+
+#: ../../apps/room/src/features/summary/panel.tsx
+#: ../../apps/room/src/features/summary/use-export.ts
+msgid "Summary copied as Markdown."
+msgstr "Zusammenfassung als Markdown kopiert."
+
+#: ../../apps/room/src/features/summary/panel.tsx
+#: ../../apps/room/src/features/summary/use-export.ts
+msgid "Summary exported as CSV."
+msgstr "Zusammenfassung als CSV exportiert."
+
+#. placeholder {0}: topic.rounds
+#: ../../apps/room/src/features/summary/panel.tsx
+msgid "{0, plural, one {# round} other {# rounds}}"
+msgstr "{0, plural, one {# Runde} other {# Runden}}"

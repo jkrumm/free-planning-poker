@@ -67,6 +67,14 @@ const env: AppEnv = {
   origin,
   fetch: (url, init) => window.fetch(url, init),
   hash: () => window.location.hash.slice(1),
+  download: ({ name, type, text }) => {
+    const url = URL.createObjectURL(new Blob([text], { type }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = name
+    link.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 0)
+  },
   copy: writeClipboard,
   share: typeof navigator.share === 'function' ? (data) => navigator.share(data) : null,
   activate: activatorOf(
