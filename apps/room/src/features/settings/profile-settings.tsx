@@ -1,3 +1,4 @@
+import { AvatarPicture } from '@fpp/table/avatar'
 import { useLingui } from '@lingui/react/macro'
 import { useControl } from 'basalt-ui'
 import { FormActionRow, FormField, FormSection, useLocalControl } from 'basalt-ui/controls'
@@ -8,7 +9,6 @@ import { useState } from 'react'
 import { useAppEnv } from '../../app-env.tsx'
 import { useRoomContext } from '../../shell/room-context.tsx'
 import { useRename } from '../../shell/use-rename.ts'
-import { AvatarPicture } from './avatar-picture.tsx'
 
 /**
  * The profile this device keeps: the name, which also renames the seat, and the seed of the avatar. A seat's avatar is
@@ -58,7 +58,12 @@ function Group(props: { readonly name: string; readonly avatar: string }) {
           description={t`A new avatar applies from your next join.`}
           action={
             <div className="flex items-center gap-3">
-              <AvatarPicture seed={seed} label={t`Your avatar`} />
+              <AvatarPicture
+                seed={seed}
+                label={t`Your avatar`}
+                data-testid="avatar-picture"
+                className="size-12 shrink-0"
+              />
               <Button
                 data-testid="avatar-reroll"
                 onClick={() => {

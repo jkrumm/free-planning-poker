@@ -1578,6 +1578,38 @@ describe('the settings', () => {
     await ben.unmount()
   })
 
+  test("two seats see each other's picture on the table and in the people list, the one the settings preview shows", async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: '203.0.113.28',
+      profile: 'Ann',
+      avatar: 'ann-seed',
+    })
+    const ben = await openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: '203.0.113.29',
+      profile: 'Ben',
+      avatar: 'ben-seed',
+    })
+    const pictures = (seat: typeof ann, selector: string) =>
+      [...seat.container.querySelectorAll(selector)].map((picture) => picture.innerHTML)
+    const inRail = (seat: typeof ann) => pictures(seat, '[data-testid="seat"] svg[data-shape]')
+    const onTable = (seat: typeof ann) =>
+      pictures(seat, '[data-testid="table"] li[data-seat] svg[data-shape]')
+
+    await ann.click(ann.byId('open-settings'))
+    const preview = shown('avatar-picture').innerHTML
+    const [anns, bens] = inRail(ben)
+    expect(anns).toBe(preview)
+    expect(bens).not.toBe(preview)
+    expect(inRail(ann)).toEqual([anns!, bens!])
+    expect(onTable(ann)).toEqual([anns!, bens!])
+    expect(onTable(ben)).toEqual([anns!, bens!])
+    await ann.unmount()
+    await ben.unmount()
+  })
+
   test('the profile renames the seat at once and keeps a new avatar for the next join', async () => {
     const world = createWorld()
     const ann = await openSeat(world, {

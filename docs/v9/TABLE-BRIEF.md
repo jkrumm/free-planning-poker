@@ -55,7 +55,7 @@ The types live in `@fpp/table/contract`. Read `packages/table/src/contract.ts`: 
 | `center` | Optional content the room puts at the table's centre, such as an invitation while someone sits alone. Draw it when given |
 | `effects` | Reactions and pokes in flight: `{ id, kind, from, to, emoji, at }`. Draw them or ignore them, but survive any number, including one aimed at a seat that has left |
 
-Two helpers you may import: `distribution(deck, votes)` from `@fpp/room-core/view` (votes per card in deck order) and `SPECIAL_CARDS` from `@fpp/room-core/types` (`?` and `☕`, offered after the deck's cards). Your imports are limited to React, `motion`, `@fpp/table/contract`, `@fpp/room-core/types`, `@fpp/room-core/view` and files in your directory.
+Two helpers you may import: `distribution(deck, votes)` from `@fpp/room-core/view` (votes per card in deck order) and `SPECIAL_CARDS` from `@fpp/room-core/types` (`?` and `☕`, offered after the deck's cards). A seat's picture is `AvatarPicture` from `@fpp/table/avatar` (`seed={seat.avatar}`, sized by your `className`), the one the room shows in its people list and settings: draw it rather than a picture of your own. Your imports are limited to React, `motion`, `@fpp/table/contract`, `@fpp/table/avatar`, `@fpp/room-core/types`, `@fpp/room-core/view` and files in your directory.
 
 A minimal entry:
 
