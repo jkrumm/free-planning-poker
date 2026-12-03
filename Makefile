@@ -50,7 +50,7 @@ V9_COMPOSE = docker compose -p $(V9_PROJECT) -f deploy/compose.yml -f deploy/com
 # (e2e/suite/run.ts) and a caller's environment override them.
 ifeq ($(wildcard deploy/.env),)
 export POSTGRES_PASSWORD ?= fpp-local
-export VISITOR_KEY ?= local-visitor-key-change-it-0000000
+export VISITOR_KEY ?= local.dev.only.visitor.key.placeholder.x
 endif
 export FPP_IMAGE ?= fpp-api:local
 # CI loads the built image and starts it with V9_UP_FLAGS=--no-build; locally the stack builds its own.
