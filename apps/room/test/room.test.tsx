@@ -293,11 +293,16 @@ test('topics are pasted, renamed, moved and removed; a seat becomes a spectator 
   await ann.type(ann.byId('topic-paste'), 'Login page\nSearch\nExport')
   await ann.submit(ann.byId('topic-add'))
   expect(names()).toEqual(['Untitled topic', 'Login page', 'Search', 'Export'])
-  await ann.click(ann.allById('topic-down')[1]!)
+  // One topic's editor is open at a time, by its place in the list.
+  const edit = (place: number) => ann.click(ann.allById('topic-edit')[place]!)
+  await edit(1)
+  await ann.click(ann.byId('topic-down'))
   expect(names()).toEqual(['Untitled topic', 'Search', 'Login page', 'Export'])
-  await ann.type(ann.allById('topic-title')[3]!, 'Export to CSV')
-  await ann.click(ann.allById('topic-rename')[3]!)
-  await ann.click(ann.allById('topic-remove')[1]!)
+  await edit(3)
+  await ann.type(ann.byId('topic-title'), 'Export to CSV')
+  await ann.submit(ann.byId('topic-rename'))
+  await edit(1)
+  await ann.click(ann.byId('topic-remove'))
   expect(names()).toEqual(['Untitled topic', 'Login page', 'Export to CSV'])
   expect(ben.allById('topic-name').map((name) => name.textContent)).toEqual(names())
 
@@ -882,8 +887,9 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
 
     // A field left untouched does not write its old title over a rename made meanwhile.
     await ann.click(ann.byId('round-topic'))
+    await ben.click(ben.byId('topic-edit'))
     await ben.type(ben.byId('topic-title'), 'Payment')
-    await ben.click(ben.byId('topic-rename'))
+    await ben.submit(ben.byId('topic-rename'))
     expect(ben.byId('round-topic').textContent).toBe('Payment')
     await ann.submit(ann.byId('round-topic-input'))
     expect(ben.byId('round-topic').textContent).toBe('Payment')
@@ -1521,6 +1527,10 @@ describe('the settings', () => {
       'System',
       'Details (optional)',
       'Connected.',
+      // basalt-ui's own words: the harness mounts no BasaltRoot, which loads the language's pack in the app.
+      'Drag, or press the up and down arrow keys to move',
+      'Drop a file here or',
+      'browse',
     ])
     expect(english.filter((word) => german.includes(word) && !SHARED.has(word))).toEqual([])
     expect(german).toContain('Dieser Raum')
@@ -1715,4 +1725,161 @@ test('a history jump to another room announces no rename: the other room says it
   expect(notices).toHaveLength(1)
   await flush(async () => root.unmount())
   container.remove()
+})
+
+const seatedPair = async (block: number) => {
+  const world = createWorld()
+  const open = (name: string, host: number) =>
+    openSeat(world, { path: `/room/${ADDRESS}`, ip: `198.18.${block}.${host}`, profile: name })
+  const ann = await open('Ann', 1)
+  const ben = await open('Ben', 2)
+  return { world, ann, ben, open }
+}
+
+type Pair = Awaited<ReturnType<typeof seatedPair>>['ann']
+const voteAs = (seat: Pair, label: string) =>
+  seat.click(seat.allById('card').find((card) => card.dataset['card'] === label)!)
+const finalsOf = (seat: Pair) => seat.allById('topic-final').map((value) => value.dataset['card'])
+
+describe('the topic queue (docs/v9/UX.md, Decks and facilitation: Topics)', () => {
+  type Tab = Awaited<ReturnType<typeof openSeat>>
+  const names = (seat: Tab) => seat.allById('topic-name').map((name) => name.textContent)
+  const add = async (seat: Tab, text: string) => {
+    await seat.type(seat.byId('topic-paste'), text)
+    await seat.submit(seat.byId('topic-paste'))
+  }
+  const key = async (seat: Tab, element: Element, name: string, init: KeyboardEventInit = {}) => {
+    await flush(async () => {
+      element.dispatchEvent(
+        new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...init }),
+      )
+    })
+    await seat.click(document.body)
+  }
+  /** Chooses a file in the panel's picker, as the system's dialog would. */
+  const choose = async (world: ReturnType<typeof createWorld>, seat: Tab, file: File) => {
+    const input = seat.byId('topic-csv').querySelector<HTMLInputElement>('input[type="file"]')!
+    await flush(async () => {
+      Object.defineProperty(input, 'files', { configurable: true, value: [file] })
+      input.dispatchEvent(new Event('change', { bubbles: true }))
+      await file.text()
+    })
+    await world.advance(500)
+  }
+
+  test('Enter adds what is in the field; Shift and Enter do not', async () => {
+    const { ann, ben } = await seatedPair(1)
+    await ann.type(ann.byId('topic-paste'), 'Checkout')
+    await key(ann, ann.byId('topic-paste'), 'Enter', { shiftKey: true })
+    expect(names(ben)).toEqual(['Untitled topic'])
+    await key(ann, ann.byId('topic-paste'), 'Enter')
+    expect(names(ben)).toEqual(['Untitled topic', 'Checkout'])
+    expect((ann.byId('topic-paste') as HTMLTextAreaElement).value).toBe('')
+    await ann.unmount()
+    await ben.unmount()
+  })
+
+  test('a reference is a link in a new tab where there is an address, and its key where there is none', async () => {
+    const { ann, ben } = await seatedPair(2)
+    await add(
+      ann,
+      'SHOP-123 Checkout redesign\nhttps://acme.atlassian.net/browse/SHOP-124 Vouchers\nPlain text',
+    )
+    expect(names(ben)).toEqual(['Untitled topic', 'Checkout redesign', 'Vouchers', 'Plain text'])
+    const refs = ben.allById('topic-ref')
+    expect(refs.map((ref) => [ref.tagName, ref.textContent])).toEqual([
+      ['SPAN', 'SHOP-123'],
+      ['A', 'SHOP-124'],
+    ])
+    expect(refs[1]!.getAttribute('href')).toBe('https://acme.atlassian.net/browse/SHOP-124')
+    expect(refs[1]!.getAttribute('target')).toBe('_blank')
+    expect(refs[1]!.getAttribute('rel')).toBe('noopener noreferrer')
+    await ann.unmount()
+    await ben.unmount()
+  })
+
+  test('a topic is moved by its handle with the arrow keys', async () => {
+    const { ann, ben } = await seatedPair(3)
+    await add(ann, 'One\nTwo')
+    const handle = ann.byId('topic-queue').querySelectorAll('li button')[0]!
+    const rows = [...ann.byId('topic-queue').querySelectorAll('li')]
+    const first = rows.find((row) => row.textContent?.includes('One'))!.querySelector('button')!
+    expect(handle).not.toBe(first)
+    await key(ann, first, 'ArrowDown')
+    expect(names(ben)).toEqual(['Untitled topic', 'Two', 'One'])
+    await ann.unmount()
+    await ben.unmount()
+  })
+
+  test('with 199 open topics a paste of three adds one and says that two did not fit', async () => {
+    const { ann, ben } = await seatedPair(4)
+    await add(ann, Array.from({ length: 198 }, (_, index) => `Topic ${index + 1}`).join('\n'))
+    expect(ann.byId('topic-places').dataset['count']).toBe('1')
+    expect(ann.maybeById('topic-overflow')).toBeNull()
+    await add(ann, 'Last one in\nToo late\nAlso too late')
+    expect(names(ben)).toHaveLength(200)
+    expect(names(ben).at(-1)).toBe('Last one in')
+    expect(ann.byId('topic-overflow').dataset['count']).toBe('2')
+    expect(ann.byId('topic-places').dataset['count']).toBe('0')
+    await ann.unmount()
+    await ben.unmount()
+  })
+
+  test('a list too long for one frame arrives whole and in order', async () => {
+    const { ann, ben } = await seatedPair(5)
+    const lines = Array.from({ length: 150 }, (_, index) => `${index} ${'long '.repeat(40)}`.trim())
+    await add(ann, lines.join('\n'))
+    expect(names(ben).slice(1)).toEqual(lines)
+    expect(ann.byId('status').dataset['status']).toBe('live')
+    await ann.unmount()
+    await ben.unmount()
+  })
+
+  test("a tracker's export is shown before it is added; a file that is none says why", async () => {
+    const { world, ann, ben } = await seatedPair(6)
+    await choose(world, ann, new File(['name,size\nlog.txt,3'], 'files.csv'))
+    expect(ann.byId('csv-error').dataset['reason']).toBe('no_title')
+    await choose(world, ann, new File(['Title'], 'notes.pdf'))
+    expect(ann.byId('csv-error').dataset['reason']).toBe('type')
+
+    const rows = Array.from(
+      { length: 7 },
+      (_, index) => `SHOP-${index + 1},${index},Item ${index + 1}`,
+    )
+    const csv = `Issue key,Issue id,Summary\n${rows.join('\n')}`
+    await choose(world, ann, new File([csv], 'jira.csv'))
+    expect(ann.byId('csv-preview').dataset['count']).toBe('7')
+    expect(ann.allById('csv-line')).toHaveLength(5)
+    expect(names(ben)).toEqual(['Untitled topic'])
+    await ann.click(ann.byId('csv-cancel'))
+    expect(ann.maybeById('csv-preview')).toBeNull()
+
+    await choose(world, ann, new File([csv], 'jira.csv'))
+    await ann.click(ann.byId('csv-add'))
+    expect(names(ben)).toHaveLength(8)
+    expect(ben.allById('topic-ref')[0]!.textContent).toBe('SHOP-1')
+    expect(ann.maybeById('csv-preview')).toBeNull()
+    await ann.unmount()
+    await ben.unmount()
+  })
+
+  test('the final value of a closed topic is corrected in the list, for every seat and after a reload', async () => {
+    const { ann, ben, open } = await seatedPair(7)
+    await voteAs(ann, '5')
+    await voteAs(ben, '5')
+    await ann.click(ann.byId('reveal'))
+    await ann.click(ann.byId('next-topic'))
+    expect(finalsOf(ben)).toEqual(['5'])
+
+    await ann.click(ann.allById('topic-edit')[0]!)
+    const card = ann.allById('topic-settle').find((button) => button.dataset['card'] === '8')!
+    await ann.click(card)
+    expect(finalsOf(ann)).toEqual(['8'])
+    expect(finalsOf(ben)).toEqual(['8'])
+    await ann.unmount()
+    const again = await open('Ann', 3)
+    expect(finalsOf(again)).toEqual(['8'])
+    await again.unmount()
+    await ben.unmount()
+  })
 })

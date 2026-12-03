@@ -80,17 +80,31 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `final-value-result` | the topic's final value; `data-card` |
 | `revote` | button: vote again on the same topic |
 | `next-topic` | button: close this topic and move on |
-| **Topics** | |
-| `topic-queue` | the section |
-| `topic-paste` | textarea: topics, one per line |
+| **Topics** (the panel) | |
+| `topic-queue` | the panel's content; a CSV file may be dropped anywhere on it |
+| `topic-paste` | field: new topics, one per line; Enter adds them |
 | `topic-add` | button: add them |
-| `topic` | one topic; `data-state` (`queued`, `active`, `done`, `skipped`), `data-topic` (id) |
-| `topic-name`, `topic-state`, `topic-final` | its title, its state, its final value (`data-card`) |
+| `topic-csv` | the drop zone and file button for a tracker's CSV export |
+| `csv-error` | alert: the file is no export; `data-reason` is `type`, `size`, `unreadable`, `no_title` or `no_topics` |
+| `csv-preview` | what a chosen file holds, before anything is added; `data-count` |
+| `csv-line` | one of its first topics |
+| `csv-beyond` | alert: how many of them do not fit; `data-count` |
+| `csv-add`, `csv-cancel` | buttons: add them, drop the preview |
+| `topic-overflow` | alert after an addition: not everything went; `data-count` is how many did not fit |
+| `topic-places` | how many places the queue still has; `data-count` |
+| `topic-empty` | hint: nothing is queued |
+| `topic` | one topic; `data-state` (`queued`, `active`, `done`, `skipped`), `data-topic` (id). Its handle, the button before it, moves it by drag or the arrow keys |
+| `topic-name`, `topic-state` | its title, its state |
+| `topic-ref` | its ticket reference: a link where the topic has an address, else the key as text |
+| `topic-final`, `topic-no-final` | its final value (`data-card`), or the words that it has none |
+| `topic-activate` | button: estimate this one next |
+| `topic-edit` | button: open or close its editor |
+| `topic-editor` | the open editor |
 | `topic-title` | field: rename |
 | `topic-rename` | button: save the title |
+| `topic-settle` | button per card: set or correct the final value; `data-card` |
 | `topic-up`, `topic-down` | buttons: move it |
-| `topic-activate` | button: estimate this one next |
-| `topic-remove` | button: remove it |
+| `topic-remove` | button: remove it, while it is queued |
 | **Your seat** | |
 | `rename-input`, `rename` | field and button: change your name |
 | `role-toggle` | button: become a spectator or a player |

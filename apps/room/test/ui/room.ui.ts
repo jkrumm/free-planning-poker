@@ -38,6 +38,40 @@ async function openFeedback(page: Page, item: Case) {
   await page.getByTestId('feedback-form').scrollIntoViewIfNeeded()
 }
 
+/** A Jira export of seven issues, as a person would choose it. */
+const EXPORT = [
+  'Issue key,Issue id,Summary',
+  ...Array.from(
+    { length: 7 },
+    (_, index) => `SHOP-${index + 101},${index},Checkout step ${index + 1}`,
+  ),
+].join('\r\n')
+
+/** The topics states: the panel (a sheet below 1100 px), a file chosen or the done topic's editor open. */
+async function openTopics(page: Page, item: Case) {
+  if (item.state.feature !== 'topics') return
+  if (item.width < 1100) {
+    await page.getByTestId('room-menu').click()
+    await page.locator('[data-testid="open-panel"][data-panel="topics"]').click()
+  }
+  const queue = page.getByTestId('topic-queue')
+  await queue.waitFor()
+  if (item.state.name === 'csv') {
+    await queue
+      .locator('input[type=file]')
+      .setInputFiles({ name: 'jira.csv', mimeType: 'text/csv', buffer: Buffer.from(EXPORT) })
+    await expect(page.getByTestId('csv-preview')).toBeVisible()
+  }
+  if (item.state.name === 'editor') {
+    await page.getByTestId('topic-edit').first().click()
+    await page.getByTestId('topic-editor').waitFor()
+  }
+  // The panel from its top, below the people where it stands beside the table; the list for the states that show rows.
+  const from =
+    item.state.name === 'five' || item.state.name === 'editor' ? 'topic-places' : 'topic-queue'
+  await page.getByTestId(from).evaluate((element) => element.scrollIntoView({ block: 'start' }))
+}
+
 /** The access states: the panel opened, or the lock section in the settings sheet. */
 async function openAccess(page: Page, item: Case) {
   if (item.state.feature !== 'access') return
@@ -91,6 +125,7 @@ for (const item of selected) {
     await openAccess(page, item)
     await openSettings(page, item)
     await openAddress(page, item)
+    await openTopics(page, item)
     if (item.shot) {
       const png = await page.screenshot({
         path: join(SHOTS_DIR, `${name}.png`),
@@ -99,6 +134,7 @@ for (const item of selected) {
         // The same holds for what opens over the room: the invite panel and the settings sheet are the viewport's.
         fullPage:
           !item.state.name.startsWith('feedback-') &&
+          item.state.feature !== 'topics' &&
           item.state.feature !== 'settings' &&
           !(item.state.feature === 'address' && item.state.name !== 'changed-hands') &&
           !/^(invite-panel|lock-section)/.test(item.state.name),

@@ -14,7 +14,13 @@ import {
 } from '@fpp/room-client'
 import { createBrowserTelemetry } from '@fpp/telemetry/browser'
 import { playScript } from '@fpp/room-core/sim'
-import { parseAccessCode, parseSlug, type View } from '@fpp/room-core/types'
+import {
+  parseAccessCode,
+  parseSlug,
+  type Topic,
+  type TopicState,
+  type View,
+} from '@fpp/room-core/types'
 import { scenarioById } from '@fpp/table/scenarios'
 import type { AppEnv } from '../../src/app-env.tsx'
 import { ROUND_STATES, STATUSES, type State } from './cases.ts'
@@ -161,7 +167,69 @@ const addressLookup: AppEnv['fetch'] = async (url) => ({
       : { state: 'free' },
 })
 
+/** A topic of the queue states; its id is its title, which the round of the done one names. */
+const topic = (
+  title: string | null,
+  state: TopicState,
+  more: Partial<Pick<Topic, 'url' | 'ref' | 'final'>> = {},
+): Topic =>
+  ({ id: title ?? 'untitled', title, url: null, ref: null, state, final: null, ...more }) as Topic
+
+const reference = (key: string) => ({ source: 'jira', id: null, key, site: null }) as Topic['ref']
+
+/** The room of a topics state: its queue, with the done topic's revealed round where one is. */
+function topicsView(name: string, view: View): View {
+  if (name === 'empty' || name === 'csv') return { ...view, topics: [topic(null, 'active')] }
+  const current = view.activity.rounds.find((round) => round.id === view.activity.current)!
+  if (name === 'many')
+    return {
+      ...view,
+      topics: Array.from({ length: 200 }, (_, index) =>
+        topic(`Topic ${index + 1}`, index === 0 ? 'active' : 'queued', {
+          ref: reference(`SHOP-${index + 101}`),
+        }),
+      ),
+    }
+  const done = 'Checkout redesign'
+  const settled = { label: '5', value: 5, decidedBy: 'settled', round: 'done' } as Topic['final']
+  return {
+    ...view,
+    topics: [
+      topic(done, 'done', {
+        url: 'https://example.com/browse/SHOP-123',
+        ref: reference('SHOP-123'),
+        final: settled,
+      }),
+      topic('Guest checkout', 'skipped'),
+      topic('Voucher codes in the cart, with the rounding the finance team asked for', 'active', {
+        ref: reference('SHOP-124'),
+      }),
+      topic('Search filters', 'queued', {
+        url: 'https://example.com/example/shop/issues/42',
+        ref: { source: 'github', id: null, key: 'example/shop#42', site: null } as Topic['ref'],
+      }),
+      topic('Offline mode', 'queued'),
+    ],
+    activity: {
+      ...view.activity,
+      rounds: [
+        {
+          ...current,
+          id: 'done' as typeof current.id,
+          topic: done as typeof current.topic,
+          state: 'revealed',
+          revealedAt: current.startedAt,
+          votes: [],
+        },
+        ...view.activity.rounds,
+      ],
+    },
+  }
+}
+
 function clientOf(state: State, view: View, now: number): RoomClient {
+  if (state.feature === 'topics')
+    return fixedClient(clientState('live', topicsView(state.name, view)))
   if (state.feature === 'address') return addressClient(state.name, view)
   if (state.feature !== 'access')
     return fixedClient(
@@ -190,6 +258,7 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
       : state.feature === 'access' ||
           state.feature === 'settings' ||
           state.feature === 'address' ||
+          state.feature === 'topics' ||
           status ||
           state.name === 'name' ||
           state.name.startsWith('feedback-')

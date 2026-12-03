@@ -1,0 +1,6 @@
+﻿Issue Type,Issue key,Issue id,Summary,Status,Priority,Labels,Labels,Description
+Story,SHOP-123,10042,Checkout redesign,To Do,High,web,checkout,"As a buyer, I want one page.
+With a second line, and ""quotes""."
+Bug,SHOP-124,10043,"Cart total ignores a voucher, sometimes",To Do,Medium,web,,
+Task,SHOP-130,10050,"Rename the ""express"" button
+and its tracking event",In Progress,Low,,,
