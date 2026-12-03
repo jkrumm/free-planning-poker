@@ -26,9 +26,26 @@ export const STATUSES = [
   'gone',
 ] as const
 
+/** The groups and sections of the settings sheet, each the state with the sheet open and scrolled to it. */
+export const SETTINGS_STATES = [
+  { name: 'room', ready: 'open-settings', at: '[data-testid=settings-room]' },
+  { name: 'profile', ready: 'open-settings', at: '[data-testid=settings-profile]' },
+  { name: 'device', ready: 'open-settings', at: '[data-testid=settings-device]' },
+  {
+    name: 'appearance',
+    ready: 'open-settings',
+    at: '[data-testid=settings-section][data-section=theme]',
+  },
+  {
+    name: 'language',
+    ready: 'open-settings',
+    at: '[data-testid=settings-section][data-section=language]',
+  },
+] as const
+
 export type State = {
   /** The directory under src/features the screen belongs to; `room` is the shell's frame. */
-  readonly feature: 'access' | 'lobby' | 'room' | 'round'
+  readonly feature: 'access' | 'lobby' | 'room' | 'round' | 'settings'
   readonly name: string
   /** The test id that says the screen is there. */
   readonly ready: string
@@ -98,6 +115,7 @@ export const STATES: readonly State[] = [
   lobby('new-failed', 'new-failed'),
   lobby('not-found', 'back-to-rooms'),
   ...ACCESS_STATES.map((name) => access(name)),
+  ...SETTINGS_STATES.map(({ name, ready }): State => ({ feature: 'settings', name, ready })),
 ]
 
 export type Case = {
@@ -169,6 +187,17 @@ const SHOTS: readonly Case[] = [
     shot(`lobby--${name}`, 360, 'light', 'pseudo'),
   ),
   shot('lobby--recent', 1280, 'dark', 'en'),
+  /** Every section of the settings sheet in German and the pseudo-locale, and Spanish's beta mark. */
+  ...SETTINGS_STATES.flatMap(({ name }) =>
+    ([360, 1280] as const).flatMap((width) =>
+      THEMES.flatMap((theme) =>
+        (['de', 'pseudo'] as const).map((locale) =>
+          shot(`settings--${name}`, width, theme, locale),
+        ),
+      ),
+    ),
+  ),
+  shot('settings--language', 360, 'light', 'es'),
 ]
 
 /** Every shot, then every state without one on the narrowest container with the longest strings. */

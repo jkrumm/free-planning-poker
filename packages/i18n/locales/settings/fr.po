@@ -1,0 +1,184 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-03 13:36+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: fr\n"
+
+#: ../../apps/room/src/features/settings/room-settings.tsx
+msgid "Reveal automatically when everyone has voted"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "T-shirt sizes"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "Deck"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "Table"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/profile-settings.tsx
+msgid "Name"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/room-settings.tsx
+msgid "For everyone at the table."
+msgstr ""
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "Custom"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/profile-settings.tsx
+msgid "Save name"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/room-settings.tsx
+msgid "Off"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/profile-settings.tsx
+msgid "A new avatar applies from your next join."
+msgstr ""
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "Only for you, on this device."
+msgstr ""
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "Calm mode"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/profile-settings.tsx
+msgid "Your avatar"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "Vibration"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "Powers of two"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "Grid"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "Automatic"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/room-settings.tsx
+msgid "{count, plural, one {# second} other {# seconds}}"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "Separate cards with spaces or commas. Every deck also offers “?” and the break card."
+msgstr ""
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "Silent while calm mode is on."
+msgstr ""
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "No reactions, no confetti, no sound, and no movement."
+msgstr ""
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "Sound"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "View"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/profile-settings.tsx
+msgid "Avatar"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "Type at least one card."
+msgstr ""
+
+#: ../../apps/room/src/features/settings/profile-settings.tsx
+msgid "Your profile"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/feature.tsx
+msgid "Room and profile"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/room-settings.tsx
+msgid "Seats may throw emoji at each other."
+msgstr ""
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "This device"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/room-settings.tsx
+msgid "Round timer"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "“{entry}” repeats a card or a number."
+msgstr ""
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "Fibonacci"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/room-settings.tsx
+msgid "Applies from the next round."
+msgstr ""
+
+#: ../../apps/room/src/features/settings/profile-settings.tsx
+msgid "What the others see of you."
+msgstr ""
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "Use these cards"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "A short tick when your card lands. Android only."
+msgstr ""
+
+#: ../../apps/room/src/features/settings/room-settings.tsx
+msgid "This room"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "Modified Fibonacci"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "“{entry}” is no card. Use a number, or a name of up to 8 characters with its number, such as S=2."
+msgstr ""
+
+#: ../../apps/room/src/features/settings/profile-settings.tsx
+msgid "New avatar"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "A deck holds at most {max} cards."
+msgstr ""
+
+#: ../../apps/room/src/features/settings/room-settings.tsx
+msgid "Wait before an automatic reveal"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "Card values"
+msgstr ""
+
+#: ../../apps/room/src/features/settings/room-settings.tsx
+msgid "Reactions"
+msgstr ""

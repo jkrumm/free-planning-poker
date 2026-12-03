@@ -8,57 +8,10 @@ msgstr ""
 "Language: en\n"
 
 #: ../../apps/room/src/features/plain-settings/settings.tsx
-msgid "Reveal automatically when everyone has voted"
-msgstr "Reveal automatically when everyone has voted"
-
-#: ../../apps/room/src/features/plain-settings/settings.tsx
-msgid "T-shirt sizes"
-msgstr "T-shirt sizes"
-
-#: ../../apps/room/src/features/plain-settings/settings.tsx
-msgid "Deck"
-msgstr "Deck"
-
-#: ../../apps/room/src/features/plain-settings/settings.tsx
-msgid "Custom"
-msgstr "Custom"
-
-#: ../../apps/room/src/features/plain-settings/settings.tsx
-msgid "Off"
-msgstr "Off"
-
-#: ../../apps/room/src/features/plain-settings/settings.tsx
-msgid "Powers of two"
-msgstr "Powers of two"
-
-#: ../../apps/room/src/features/plain-settings/settings.tsx
-msgid "{seconds, plural, one {# second} other {# seconds}}"
-msgstr "{seconds, plural, one {# second} other {# seconds}}"
-
-#: ../../apps/room/src/features/plain-settings/feature.tsx
-msgid "Room settings"
-msgstr "Room settings"
-
-#: ../../apps/room/src/features/plain-settings/settings.tsx
 msgid "Save title"
 msgstr "Save title"
 
+#: ../../apps/room/src/features/plain-settings/feature.tsx
 #: ../../apps/room/src/features/plain-settings/settings.tsx
 msgid "Room title"
 msgstr "Room title"
-
-#: ../../apps/room/src/features/plain-settings/settings.tsx
-msgid "Round timer"
-msgstr "Round timer"
-
-#: ../../apps/room/src/features/plain-settings/settings.tsx
-msgid "Fibonacci"
-msgstr "Fibonacci"
-
-#: ../../apps/room/src/features/plain-settings/settings.tsx
-msgid "Modified Fibonacci"
-msgstr "Modified Fibonacci"
-
-#: ../../apps/room/src/features/plain-settings/settings.tsx
-msgid "Wait before an automatic reveal"
-msgstr "Wait before an automatic reveal"

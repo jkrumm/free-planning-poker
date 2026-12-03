@@ -204,6 +204,10 @@ export type Seat = {
   readonly choose: (element: Element, value: string) => Promise<void>
   /** Submits the form an element is in, as pressing Enter does. */
   readonly submit: (element: Element) => Promise<void>
+  /** The address the app is on. */
+  readonly address: () => string
+  /** The app's root element in React's own tree, to find a component and read the props it was given. */
+  readonly root: () => unknown
   readonly navigate: (path: string) => Promise<void>
   readonly unmount: () => Promise<void>
 }
@@ -215,10 +219,14 @@ export async function openSeat(
     readonly path: string
     readonly ip: string
     readonly profile?: string
+    /** What the device's storage already holds when the app starts, such as v1's keys. */
+    readonly storage?: Readonly<Record<string, string>>
     readonly hash?: string
     readonly fetch?: AppEnv['fetch']
     /** The system's share sheet; a device without one is the default. */
     readonly share?: AppEnv['share']
+    /** Whether the system asks for reduced motion; it does by default, so nothing waits on an animation. */
+    readonly reducedMotion?: boolean
     /** The room's features, where a test hands in a registry of its own. */
     readonly features?: readonly RoomFeature[]
   },
@@ -226,6 +234,7 @@ export async function openSeat(
   const storage = memoryStorage()
   const sockets: Seat['sockets'] = []
   const copied: Seat['copied'] = []
+  for (const [key, value] of Object.entries(options.storage ?? {})) storage.setItem(key, value)
   const timers = {
     now: world.clock.now,
     setTimeout: (run: () => void, ms: number) => world.clock.schedule(world.clock.now() + ms, run),
@@ -281,7 +290,7 @@ export async function openSeat(
       return done
     },
     prefersDark: () => false,
-    prefersReducedMotion: () => true,
+    prefersReducedMotion: () => options.reducedMotion ?? true,
     watchSystem: () => () => {},
     newAvatar: () => 'seed',
     reload: () => {},
@@ -358,6 +367,14 @@ export async function openSeat(
         form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })),
       )
       await world.advance(500)
+    },
+    address: () => router.state.location.href,
+    root: () => {
+      const key = Object.keys(container).find((name) => name.startsWith('__reactContainer$'))
+      const fiber = (container as unknown as Record<string, { stateNode: { current: unknown } }>)[
+        key!
+      ]
+      return fiber?.stateNode.current
     },
     navigate: async (path) => {
       await act(async () => router.navigate({ to: path }))
