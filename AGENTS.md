@@ -1,6 +1,6 @@
 # Free Planning Poker
 
-Free Planning Poker is a free, open-source planning poker app for agile teams, live at https://free-planning-poker.com: open a room, share the link, estimate together, no account. `master` holds v9, a rewrite that factory leads build row by row from `docs/plan.yaml`, each starting cold from this file; v1 runs in production from the branch `v1` until the cutover. The contract for every row is `docs/v9/` (`ARCHITECTURE.md`, `ENGINEERING.md`, `UX.md`, `STRATEGY.md`, `PLAN.md`); `docs/README.md` indexes the rest. Read the sections your row names before the first edit.
+Free Planning Poker is a free, open-source planning poker app for agile teams, live at https://free-planning-poker.com: a room, a shared link, no account. `master` holds v9, a rewrite that factory leads build row by row from `docs/plan.yaml`, each starting cold from this file; v1 runs in production from the branch `v1` until the cutover. The contract for every row is `docs/v9/` (`ARCHITECTURE.md`, `ENGINEERING.md`, `UX.md`, `STRATEGY.md`, `PLAN.md`); `docs/README.md` indexes the rest. Read your row's sections first.
 
 ## Repo map
 
@@ -37,7 +37,7 @@ Full text: `docs/v9/ARCHITECTURE.md`, section Invariants. Changing one is a plan
 - **Elysia** only in `apps/api/src/http` and `src/ws` (a pinned release candidate), **Effect** only in `apps/api/src/app`, `src/db` and `src/jobs`, nothing from `effect/unstable/*`. oxlint and the boundaries check refuse the rest.
 - **Install by version, never by npm tag**, pinned exactly in the package that uses it (the isolated linker resolves nothing undeclared); check it with `agw web package npm <name>` on the day. `bunfig.toml` refuses versions younger than 3 days, except the owner's `basalt-config` and `basalt-ui`.
 - **Add no visible string outside the message catalogue** (invariant 18), English and German complete in the same change.
-- **basalt-ui is the owner's design system and v9 is its first consumer**: a gap or friction in it becomes a factory Issue in basalt-ui with a minimal reproduction (`factory issue list --repo basalt-ui`, then `factory issue new --repo basalt-ui`), never a local patch, copy or waiver without `-- <why>` (rule `upstream-first.md`). This replaces the managed block's advice to draft an issue for a person.
+- **basalt-ui is the owner's design system and v9 is its first consumer**: a gap or friction in it is filed upstream with a minimal reproduction (`factory signal file --repo basalt-ui`; a lead's token cannot `factory issue new`), never patched, copied or waived without `-- <why>` (`upstream-first.md`).
 - **Read v1 with `git show origin/v1:<path>`**; never merge `v1` and `master` or push to `v1` from a row (`docs/shipping.md`).
 - Files are kebab-case with a role suffix, named exports only, a test beside its code as `*.test.ts`; a package exposes only what its `exports` map lists. Each app parses its environment once in `env.ts`.
 
@@ -54,7 +54,7 @@ Component tests are `bun test` on happy-dom with `installDomShims` from `basalt-
 
 ## Deploy
 
-`make check-fast` before each push. Open a pull request into `master` from `.github/pull_request_template.md`: each acceptance line met or not met with its command and output, the decisions, the documents updated. CI's job `ci` is the only required check; merge is rebase-only through `factory land`. Commits: `<type>(<scope>): <subject>`, header at most 80 characters, no AI attribution; a change a user notices adds a changie fragment. Production is v1; a push touching lane `app` rolls the beta host (`docs/shipping.md`).
+`make check-fast` before each push. Open a pull request into `master` from `.github/pull_request_template.md`: each acceptance line met or not met with its command and output, decisions, documents updated. CI's job `ci` is the only required check; merge is rebase-only through `factory land`. Commits: `<type>(<scope>): <subject>`, header at most 80 characters, no AI attribution; a change a user notices adds a changie fragment. Production is v1; a push touching lane `app` rolls the beta host (`docs/shipping.md`).
 
 ## Gotchas
 

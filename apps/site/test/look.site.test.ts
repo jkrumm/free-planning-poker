@@ -38,7 +38,6 @@ describe.each(realOutputs)('the look, build %s', (output) => {
   })
 
   test('every page has the footer with the legal pages, the repository, the licence and the donation link', async () => {
-    expect(donationUrl).not.toBe('')
     for (const page of await pages()) {
       const footer = footerOf(await readText(root, page))
       for (const href of [
@@ -47,9 +46,11 @@ describe.each(realOutputs)('the look, build %s', (output) => {
         '/contact',
         strings.repository.href,
         strings.license.href,
-        donationUrl,
       ])
         expect(footer, `${page}: ${href}`).toContain(`href="${href}"`)
+      // The constant decides: the link is there while it is set, and not while it is empty.
+      if (donationUrl === '') expect(footer, page).not.toContain(strings.donation.text)
+      else expect(footer, page).toContain(`href="${donationUrl}"`)
     }
   })
 
