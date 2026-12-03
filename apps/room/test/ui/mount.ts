@@ -1,0 +1,42 @@
+/**
+ * Mounts a named state in the page: the container's size, the theme and reduced motion as the browser's, the clock
+ * fixed, then the harness page. Animation is off in every case unless one asks for `motion: 'full'`.
+ */
+import type { Page } from '@playwright/test'
+import { HEIGHTS, type Case } from './cases.ts'
+
+/** 2026-01-15T10:00:00Z: what `Date` reads in the page, whatever the day of the run. */
+const CLOCK = 1_768_471_200_000
+
+export async function mount(
+  page: Page,
+  item: Omit<Case, 'shot'> & { readonly motion?: 'full' | 'reduced' },
+): Promise<void> {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.setViewportSize({ width: item.width, height: HEIGHTS[item.width] })
+  await page.emulateMedia({
+    colorScheme: item.theme,
+    reducedMotion: item.motion === 'full' ? 'no-preference' : 'reduce',
+  })
+  await page.clock.setFixedTime(CLOCK)
+  const query = new URLSearchParams({
+    state: `${item.state.feature}--${item.state.name}`,
+    locale: item.locale,
+  })
+  await page.goto(`${process.env['UI_URL']}/test/ui/index.html?${query.toString()}`)
+  // The route and basalt-ui's language pack are lazy chunks.
+  await page.waitForLoadState('networkidle')
+  await page
+    .getByTestId(item.state.ready)
+    .first()
+    .waitFor({ timeout: 10_000 })
+    .catch((error: unknown) => {
+      throw new Error([`${item.state.name} did not mount`, ...errors, String(error)].join('\n'))
+    })
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+  })
+  if (errors.length > 0) throw new Error(`the page threw: ${errors.join('\n')}`)
+}

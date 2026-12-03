@@ -129,6 +129,9 @@
         "arena/css-modules.d.ts",
         "packages/i18n/lingui.config.ts",
         "apps/room/vite.config.ts",
+        "apps/room/test/ui/playwright.config.ts",
+        "apps/room/test/ui/setup.ts",
+        "apps/room/test/ui/vite.config.ts",
         "apps/room/src/basalt.tokens.ts",
         "apps/arena/src/basalt.tokens.ts"
       ],

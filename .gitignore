@@ -11,6 +11,9 @@ coverage/
 .env*.local
 .envrc
 .idea/
+# The interface harness: the screenshots of a run and the diffs of a failed one (make ui-test, ui-shots).
+ui-shots/
+ui-results/
 # Scorecards of the table arena: written by make arena-score, never committed.
 arena/scores/
 test-results/

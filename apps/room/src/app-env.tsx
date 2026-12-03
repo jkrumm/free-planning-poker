@@ -1,4 +1,4 @@
-import type { ClientPorts, LocalStore } from '@fpp/room-client'
+import type { ClientPorts, LocalStore, RoomClient, RoomClientOptions } from '@fpp/room-client'
 import type { Language } from '@fpp/i18n'
 import { createContext, useContext } from 'react'
 
@@ -13,6 +13,8 @@ export type AppEnv = {
   /** The room client's ports: WebSocket, storage, timers, window signals, random, the address lookup. */
   readonly ports: ClientPorts
   readonly store: LocalStore
+  /** `createRoomClient` in the page; the interface harness (test/ui) hands in one that holds a fixed state. */
+  readonly createClient: (options: RoomClientOptions) => RoomClient
   /** `scheme://host[:port]` of the page: the socket and the API are on it (invariant 1). */
   readonly origin: string
   readonly fetch: (

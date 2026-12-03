@@ -1,0 +1,107 @@
+/**
+ * Runs the interface tests in the pinned Playwright image: `bun apps/room/test/ui/run.ts <test|shots|update>`, from the
+ * Makefile, after the harness page is built. Nothing is mounted, because a host's Docker may not see the checkout (the
+ * mini's does not): the little the tests need is staged in a temporary directory, copied into a container with no
+ * network, and what the run wrote is copied back. `STATES` and `FACTORY_JUNIT_DIR` come from the environment.
+ */
+import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
+
+const mode = process.argv[2]
+if (mode !== 'test' && mode !== 'shots' && mode !== 'update')
+  throw new Error('usage: run.ts <test|shots|update>')
+const image = process.env['UI_IMAGE']
+if (!image)
+  throw new Error('UI_IMAGE is not set: run through make ui-test, ui-shots or ui-shots-update')
+
+const root = resolve(import.meta.dirname, '../../../..')
+const app = join(root, 'apps/room')
+const baselines = join(import.meta.dirname, 'baselines')
+const states = process.env['STATES'] ?? ''
+const junit = process.env['FACTORY_JUNIT_DIR'] ?? ''
+
+/** The directory of a package as `from` resolves it. */
+const packageDir = (name: string, from: string): string =>
+  dirname(createRequire(join(from, 'package.json')).resolve(`${name}/package.json`))
+
+function stage(into: string): void {
+  const copy = (from: string, to: string) =>
+    cpSync(from, join(into, to), { recursive: true, dereference: true })
+  const test = packageDir('@playwright/test', app)
+  const playwright = packageDir('playwright', test)
+  copy(test, 'apps/room/node_modules/@playwright/test')
+  copy(playwright, 'apps/room/node_modules/playwright')
+  copy(packageDir('playwright-core', playwright), 'apps/room/node_modules/playwright-core')
+  copy(packageDir('axe-core', app), 'apps/room/node_modules/axe-core')
+  // The catalogue imports the arena's scenarios; Playwright compiles TypeScript outside node_modules alone.
+  copy(join(root, 'packages/table/package.json'), 'packages/table/package.json')
+  copy(join(root, 'packages/table/src'), 'packages/table/src')
+  mkdirSync(join(into, 'apps/room/node_modules/@fpp'))
+  symlinkSync('../../../../packages/table', join(into, 'apps/room/node_modules/@fpp/table'))
+  copy(join(app, 'package.json'), 'apps/room/package.json')
+  cpSync(import.meta.dirname, join(into, 'apps/room/test/ui'), {
+    recursive: true,
+    filter: (path) => path !== baselines,
+  })
+  mkdirSync(join(into, 'apps/room/test/ui/baselines'))
+  // A whole update starts empty, so a baseline whose case is gone goes with it.
+  if (mode === 'test' || (mode === 'update' && states !== ''))
+    cpSync(baselines, join(into, 'apps/room/test/ui/baselines'), { recursive: true })
+  mkdirSync(join(into, 'apps/room/ui-shots'))
+  mkdirSync(join(into, 'apps/room/ui-results'))
+  mkdirSync(join(into, 'junit'))
+}
+
+const docker = (args: readonly string[], quiet = true) =>
+  Bun.spawnSync(['docker', ...args], { stdout: quiet ? 'pipe' : 'inherit', stderr: 'inherit' })
+
+function must(args: readonly string[]): string {
+  const done = docker(args)
+  if (done.exitCode !== 0) throw new Error(`docker ${args[0]} failed`)
+  return done.stdout?.toString().trim() ?? ''
+}
+
+const staged = mkdtempSync(join(tmpdir(), 'fpp-ui-'))
+let container: string | undefined
+let code = 1
+try {
+  stage(staged)
+  container = must([
+    'create',
+    '--init',
+    '--ipc=host',
+    '--network=none',
+    '--workdir=/work/apps/room',
+    '--env=CI',
+    '--env=STATES',
+    `--env=UI_MODE=${mode}`,
+    ...(junit === '' ? [] : ['--env=FACTORY_JUNIT_DIR=/work/junit']),
+    image,
+    'sh',
+    '-c',
+    'node node_modules/@playwright/test/cli.js test -c test/ui/playwright.config.ts; code=$?; ' +
+      'echo "peak memory of the container: $(( $(cat /sys/fs/cgroup/memory.peak) / 1048576 )) MiB"; exit $code',
+  ])
+  must(['cp', `${staged}/.`, `${container}:/work`])
+  code = docker(['start', '--attach', container], false).exitCode
+
+  const back = (from: string, to: string) => {
+    mkdirSync(to, { recursive: true })
+    must(['cp', `${container}:/work/${from}/.`, to])
+  }
+  for (const out of ['ui-shots', 'ui-results']) {
+    rmSync(join(app, out), { recursive: true, force: true })
+    back(`apps/room/${out}`, join(app, out))
+  }
+  if (mode === 'update') {
+    if (states === '' && code === 0) rmSync(baselines, { recursive: true, force: true })
+    back('apps/room/test/ui/baselines', baselines)
+  }
+  if (junit !== '') back('junit', junit)
+} finally {
+  if (container !== undefined) docker(['rm', '--force', container])
+  rmSync(staged, { recursive: true, force: true })
+}
+process.exit(code)

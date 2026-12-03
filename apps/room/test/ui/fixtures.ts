@@ -1,0 +1,162 @@
+/**
+ * A named state as what the app takes from its surroundings: an `AppEnv` whose room client holds one fixed state, the
+ * path to open, and the clock. The views are the arena's scenarios played by the simulator, so a screen is proven on
+ * the same rooms as the table. No socket, no request that answers by itself, no chance.
+ */
+import {
+  createLocalStore,
+  type ClientPorts,
+  type ClientStatus,
+  type LocalStore,
+  type RoomClient,
+  type RoomClientState,
+  type StorageLike,
+} from '@fpp/room-client'
+import { playScript } from '@fpp/room-core/sim'
+import { parseSlug, type View } from '@fpp/room-core/types'
+import { scenarioById } from '@fpp/table/scenarios'
+import type { AppEnv } from '../../src/app-env.tsx'
+import { STATUSES, type State } from './cases.ts'
+
+/** The room a status state shows where the status keeps a view. */
+const STATUS_SCENARIO = '9-voting'
+const ADDRESS = '482913'
+/** 2026-01-15T10:00:00Z, for the screens that have no scenario. */
+const NOW = 1_768_471_200_000
+const DAY_MS = 86_400_000
+
+function lastFrame(id: string): { readonly view: View; readonly now: number } {
+  const scenario = scenarioById(id)
+  const frame = scenario === undefined ? undefined : playScript(scenario.script).at(-1)
+  if (frame === undefined) throw new Error(`no scenario ${id}`)
+  return frame
+}
+
+/** What the client holds in a status: whether it kept the view, and what the status adds. */
+export function clientState(status: ClientStatus, view: View): RoomClientState {
+  const base: RoomClientState = {
+    status,
+    view,
+    seq: 1,
+    pending: [],
+    pendingVote: null,
+    ownVote: null,
+    closeCode: null,
+    codeRefused: false,
+    changedHands: null,
+  }
+  const none = { view: null, seq: 0 }
+  switch (status) {
+    case 'connecting':
+      return { ...base, ...none }
+    case 'locked':
+      return { ...base, ...none, codeRefused: true }
+    case 'changed-hands':
+      return { ...base, ...none, changedHands: { remembered: NOW - 90 * DAY_MS, found: NOW } }
+    case 'gone':
+      return { ...base, ...none }
+    case 'reconnecting':
+      return { ...base, closeCode: 1006 }
+    case 'reload-required':
+      return { ...base, closeCode: 4001 }
+    case 'kicked':
+      return { ...base, closeCode: 4003 }
+    case 'live':
+    case 'draining':
+      return base
+  }
+}
+
+/** A room client that never changes: what it was given, and every command accepted. */
+const fixedClient = (state: RoomClientState): RoomClient => ({
+  state: { subscribe: () => () => {}, getSnapshot: () => state },
+  send: async () => ({ ok: true }),
+  submitCode: () => {},
+  acceptNewRoom: () => {},
+  rejoin: () => {},
+  dispose: () => {},
+})
+
+const memoryStorage = (): StorageLike => {
+  const values = new Map<string, string>()
+  return {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => void values.set(key, value),
+    removeItem: (key) => void values.delete(key),
+  }
+}
+
+const recentRooms = (store: LocalStore): void => {
+  const rooms = [
+    { slug: ADDRESS, name: 'Team Alpha', days: 1 },
+    { slug: 'checkout-squad', name: null, days: 12 },
+    { slug: 'platform-and-infrastructure', name: 'Platform and infrastructure', days: 40 },
+  ]
+  for (const room of rooms)
+    store.recent.upsert({
+      slug: parseSlug(room.slug)!,
+      name: room.name,
+      createdAt: null,
+      code: null,
+      pinned: false,
+      visitedAt: NOW - room.days * DAY_MS,
+    })
+}
+
+export type Fixture = {
+  readonly path: string
+  readonly env: AppEnv
+}
+
+export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
+  const status = STATUSES.find((candidate) => state.name === `status-${candidate}`)
+  const scenario =
+    state.feature === 'room'
+      ? status || state.name === 'name'
+        ? STATUS_SCENARIO
+        : state.name
+      : null
+  const frame = scenario === null ? null : lastFrame(scenario)
+  const now = frame?.now ?? NOW
+  const storage = memoryStorage()
+  const ports: ClientPorts = {
+    WebSocket: (() => {
+      throw new Error('the harness opens no socket')
+    }) as unknown as ClientPorts['WebSocket'],
+    storage,
+    timers: { now: () => now, setTimeout: () => 0, clearTimeout: () => {} },
+    signals: { onOnline: () => () => {}, onVisible: () => () => {} },
+    random: () => 0.5,
+  }
+  const store = createLocalStore({ storage, now: () => now, random: ports.random })
+  if (state.name !== 'name') store.profile.set({ name: 'Mara', avatar: 'seed' })
+  if (state.name === 'recent') recentRooms(store)
+  const client = frame === null ? null : fixedClient(clientState(status ?? 'live', frame.view))
+  const env: AppEnv = {
+    ports,
+    store,
+    createClient: () => {
+      if (client === null) throw new Error(`the state ${state.name} opens no room`)
+      return client
+    },
+    origin: 'https://example.com',
+    // `new-failed` is answered with an error; every other request stays open.
+    fetch: () =>
+      state.name === 'new-failed'
+        ? Promise.resolve({ status: 500, json: async () => ({}) })
+        : new Promise(() => {}),
+    hash: () => '',
+    activate,
+    newAvatar: () => 'seed',
+    reload: () => {},
+  }
+  const path =
+    state.feature === 'room'
+      ? `/room/${ADDRESS}`
+      : state.name === 'not-found'
+        ? '/room/no/such/page'
+        : state.name.startsWith('new-')
+          ? '/room/new'
+          : '/room'
+  return { path, env }
+}

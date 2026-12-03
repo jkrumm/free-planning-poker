@@ -2,7 +2,7 @@
  * The app's entry file: reads the page's surroundings once, activates the person's language and mounts the router
  * (docs/v9/ARCHITECTURE.md, Client). Nothing else in the app touches `window`.
  */
-import { createLocalStore, httpLookup, type ClientPorts } from '@fpp/room-client'
+import { createLocalStore, createRoomClient, httpLookup, type ClientPorts } from '@fpp/room-client'
 import { pickLanguage } from '@fpp/i18n'
 import { I18nProvider } from '@lingui/react'
 import { RouterProvider } from '@tanstack/react-router'
@@ -49,6 +49,7 @@ const store = createLocalStore({ storage: ports.storage, now: Date.now, random: 
 const env: AppEnv = {
   ports,
   store,
+  createClient: createRoomClient,
   origin,
   fetch: (url, init) => window.fetch(url, init),
   hash: () => window.location.hash.slice(1),

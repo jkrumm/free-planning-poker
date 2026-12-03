@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help load check-fast check-fast-steps check fmt fmt-check lint types boundaries test test-server build site site-run site-browser arena arena-score e2e e2e-beta site-deploy indexnow factory-files bun-version lanes deploy verify verify-production verify-next logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size
+.PHONY: help load check-fast check-fast-steps check fmt fmt-check lint types boundaries test test-server build site site-run site-browser arena arena-score e2e e2e-beta site-deploy indexnow factory-files bun-version lanes deploy verify verify-production verify-next logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size ui-test ui-shots ui-shots-update ui-image ui-run
 
 # Public production hostnames of v1, which runs from the branch v1 until the
 # cutover, and the beta host, where every push that touches lane app rolls out (deploy-next.yml).
@@ -63,6 +63,13 @@ export OTEL_SERVICE_VERSION ?= $(shell git rev-parse --short=7 HEAD 2>/dev/null 
 # the claim (500 rooms, about 3.5 minutes); nightly is the CI guard (50 rooms). HANDOFF=1 replaces the API container halfway.
 LOAD_SCALE ?= full
 
+# The interface harness (apps/room/test/ui, docs/development.md "Interface tests"): component tests with axe, the overflow
+# check and screenshots, in Chromium inside Playwright's image pinned by version and digest, the same one on the mini and in
+# CI (both arm64). The page is built here; test/ui/run.ts copies what the tests need into a container with no network and
+# copies back what they wrote. STATES=<pattern> limits a run to the cases whose name holds it (or matches it, with *).
+export UI_IMAGE = mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+UI_MODE ?= test
+
 # Site tests read the built output, so they run in `make site` only.
 SITE_TESTS = **/*.site.test.ts
 
@@ -93,10 +100,12 @@ check-fast-steps:
 	@$(MAKE) --no-print-directory factory-files
 	@echo "==> check-fast passed"
 
-check: check-fast ## The full gate CI runs: check-fast, the server tests against Postgres, the build
+# CI runs the interface harness in its own job (ui, on arm64), so its check job sets SKIP_UI=1.
+check: check-fast ## The full gate: check-fast, the server tests against Postgres, the build, the interface harness (Docker)
 	@$(call step,release-notes gate test,bash scripts/check-fragment.test.sh)
 	@$(call step,server tests,$(call slot,test-server) $(MAKE) --no-print-directory test-server)
 	@$(call step,build,$(MAKE) --no-print-directory build)
+	$(if $(SKIP_UI),@echo "==> interface harness skipped (SKIP_UI)",@$(MAKE) --no-print-directory ui-test)
 	@echo "==> check passed"
 
 fmt: ## Format every file in place
@@ -109,6 +118,22 @@ build: ## Build the room app (apps/room/dist) and the API bundle
 	@bun run --filter '@fpp/room' build
 	@bun apps/room/scripts/budget.ts
 	@bun run --filter '@fpp/api' build
+
+ui-test: ## Component tests of the room in the pinned container: axe, overflow, screenshots against the baselines
+	@$(call step,interface tests,$(call slot,ui) $(MAKE) --no-print-directory ui-run UI_MODE=test)
+
+ui-shots: ## Write the room's screenshots to apps/room/ui-shots (STATES=<pattern> for the states you touched)
+	@$(call step,screenshots,$(call slot,ui) $(MAKE) --no-print-directory ui-run UI_MODE=shots)
+
+ui-shots-update: ## Rewrite the screenshot baselines, in the container only (STATES=<pattern> as above)
+	@$(call step,baselines,$(call slot,ui) $(MAKE) --no-print-directory ui-run UI_MODE=update)
+
+ui-image: ## Pull the pinned Playwright image the interface harness runs in
+	@docker image inspect $(UI_IMAGE) >/dev/null 2>&1 || docker pull --quiet $(UI_IMAGE)
+
+ui-run: ui-image
+	@cd apps/room && bun run vite build -c test/ui/vite.config.ts --logLevel warn
+	@bun apps/room/test/ui/run.ts $(UI_MODE)
 
 # The marketing site (lane site): both targets plus the fixture content, then the tests over the built output.
 site: ## Build apps/site for production and beta, then test the output (lane site)
