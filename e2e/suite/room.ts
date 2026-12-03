@@ -182,7 +182,8 @@ export function leakedIn(frames: readonly string[], values: readonly string[]): 
 }
 
 /**
- * The page's markup without its hand (the cards of the deck are in it by design), as text, for a search of values.
+ * The page's markup without its hand (the cards of the deck are in it by design) and without its icons (their path data
+ * holds numbers that are no text a person reads), as text, for a search of values.
  * Runs in the page.
  */
 export const markupWithoutHand = (page: Page): Promise<string> =>
@@ -190,6 +191,7 @@ export const markupWithoutHand = (page: Page): Promise<string> =>
     const copy = document.body.cloneNode(true) as HTMLElement
     for (const hand of copy.querySelectorAll('[data-testid=deck]')) hand.remove()
     for (const select of copy.querySelectorAll('select')) select.remove()
+    for (const icon of copy.querySelectorAll('svg')) icon.remove()
     return copy.outerHTML
   })
 
