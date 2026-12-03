@@ -3,7 +3,7 @@
  * computed from `round`, `round_vote`, `room` and `visitor_day`, and the rows the job owns for that day are replaced
  * in one transaction, so a day computed twice leaves the same rows. The open tables are in no table, so their daily
  * peak is raised from samples instead (`recordOpenTables`). `readStats` answers the public figures from the rollups
- * alone. The metric names are in `stat-metrics.ts`.
+ * and those peaks. The metric names are in `stat-metrics.ts`.
  */
 import { and, eq, inArray, sql, type SQL } from 'drizzle-orm'
 import type { Db, Executor } from './client.ts'
