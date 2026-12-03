@@ -96,7 +96,8 @@ export function decideKernel(
         same &&
         settings.autoReveal === state.room.settings.autoReveal &&
         settings.revealCountdown === state.room.settings.revealCountdown &&
-        settings.timer === state.room.settings.timer
+        settings.timer === state.room.settings.timer &&
+        (settings.reactions ?? true) === (state.room.settings.reactions ?? true)
       )
         return []
       return [{ type: 'room.settingsChanged', payload: { settings } }]

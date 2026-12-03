@@ -17,6 +17,8 @@ const KEY = {
 } as const
 
 const SCHEMA = 1
+/** `prefs` is at 2 since haptics joined it; version 1 reads with haptics on. */
+const PREFS_SCHEMA = 2
 const DAY_MS = 86_400_000
 /** An unpinned room nobody visited for this long drops off the list. */
 export const RECENT_KEEP_MS = 182 * DAY_MS
@@ -27,6 +29,8 @@ export type Profile = { readonly name: string; readonly avatar: string }
 export type Prefs = {
   readonly sound: boolean
   readonly calm: boolean
+  /** A short vibration when the person's card lands; only Android's browsers can. */
+  readonly haptics: boolean
   readonly view: 'auto' | 'table' | 'grid'
   readonly theme: 'system' | 'light' | 'dark'
   /** A tag such as `de`; `null` follows the browser. */
@@ -37,6 +41,7 @@ export type Prefs = {
 export const DEFAULT_PREFS: Prefs = {
   sound: false,
   calm: false,
+  haptics: true,
   view: 'auto',
   theme: 'system',
   language: null,
@@ -109,6 +114,7 @@ const parseProfile = (raw: Raw): Profile | undefined => {
 const parsePrefs = (raw: Raw): Prefs => ({
   sound: typeof raw['sound'] === 'boolean' ? raw['sound'] : DEFAULT_PREFS.sound,
   calm: typeof raw['calm'] === 'boolean' ? raw['calm'] : DEFAULT_PREFS.calm,
+  haptics: typeof raw['haptics'] === 'boolean' ? raw['haptics'] : DEFAULT_PREFS.haptics,
   view: raw['view'] === 'table' || raw['view'] === 'grid' ? raw['view'] : 'auto',
   theme: raw['theme'] === 'light' || raw['theme'] === 'dark' ? raw['theme'] : 'system',
   language: typeof raw['language'] === 'string' ? raw['language'] : null,
@@ -160,18 +166,26 @@ export function createLocalStore(options: LocalStoreOptions): LocalStore {
     },
   }
 
-  const read = <T>(key: string, parse: (raw: Raw) => T | undefined): T | undefined => {
+  /** `versions` are the schema versions `parse` understands, the current one included. */
+  const read = <T>(
+    key: string,
+    parse: (raw: Raw) => T | undefined,
+    versions: readonly number[] = [SCHEMA],
+  ): T | undefined => {
     const text = storage.get(key)
     if (text === null) return undefined
     try {
       const raw: unknown = JSON.parse(text)
-      return isRaw(raw) && raw['v'] === SCHEMA ? parse(raw) : undefined
+      return isRaw(raw) && versions.includes(raw['v'] as number) ? parse(raw) : undefined
     } catch {
       return undefined
     }
   }
-  const write = (key: string, value: Raw) =>
-    storage.set(key, JSON.stringify({ v: SCHEMA, ...value }))
+  const write = (key: string, value: Raw, version = SCHEMA) =>
+    storage.set(key, JSON.stringify({ v: version, ...value }))
+
+  const readPrefs = () => read(KEY.prefs, parsePrefs, [1, PREFS_SCHEMA])
+  const writePrefs = (prefs: Prefs) => write(KEY.prefs, { ...prefs }, PREFS_SCHEMA)
 
   const readRecentRaw = (): RecentRoom[] | undefined =>
     read(KEY.recent, (raw) => {
@@ -192,10 +206,10 @@ export function createLocalStore(options: LocalStoreOptions): LocalStore {
       const name = (storage.get('username') ?? '').trim().slice(0, NAME_MAX)
       if (name.length > 0) write(KEY.profile, { name, avatar: randomId(random, 12) })
     }
-    if (read(KEY.prefs, parsePrefs) === undefined) {
+    if (readPrefs() === undefined) {
       // v1's isNotificationsEnabled has no counterpart: v9 sends no push notifications. A key v1 never wrote keeps
       // the new default, because v1's own default (on) is not a choice the person made.
-      write(KEY.prefs, {
+      writePrefs({
         ...DEFAULT_PREFS,
         sound: storage.get('isPlaySound') === 'true',
         view: storage.get('preferCardView') === 'true' ? 'grid' : 'auto',
@@ -231,8 +245,8 @@ export function createLocalStore(options: LocalStoreOptions): LocalStore {
       set: (profile) => write(KEY.profile, { name: profile.name, avatar: profile.avatar }),
     },
     prefs: {
-      get: () => read(KEY.prefs, parsePrefs) ?? DEFAULT_PREFS,
-      set: (prefs) => write(KEY.prefs, { ...prefs }),
+      get: () => readPrefs() ?? DEFAULT_PREFS,
+      set: writePrefs,
     },
     deviceId: () => {
       const id = read(KEY.device, (raw) => (typeof raw['id'] === 'string' ? raw['id'] : undefined))

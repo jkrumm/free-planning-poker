@@ -179,6 +179,18 @@ describe('roles: every seat runs the room, a spectator holds no card', () => {
   })
 })
 
+describe('the reactions setting', () => {
+  test('is on while absent, so switching it on changes nothing; off and on again each publish', () => {
+    const { room, players } = table()
+    const by = players[0]!
+    expect(types(settings(room, by, { reactions: true }))).toEqual([])
+    expect(types(settings(room, by, { reactions: false }))).toEqual(['room.settingsChanged'])
+    expect(room.state.room.settings.reactions).toBe(false)
+    expect(types(settings(room, by, { reactions: false }))).toEqual([])
+    expect(types(settings(room, by, { reactions: true }))).toEqual(['room.settingsChanged'])
+  })
+})
+
 describe('votes and the reveal', () => {
   test('a vote counts for the round it names and is refused for any other', () => {
     const { room, players } = table(2)

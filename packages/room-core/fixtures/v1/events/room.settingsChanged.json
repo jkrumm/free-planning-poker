@@ -39,7 +39,8 @@
       },
       "autoReveal": true,
       "revealCountdown": 3,
-      "timer": 0
+      "timer": 0,
+      "reactions": false
     }
   }
 }

@@ -125,7 +125,7 @@ A seat sends these in a `cmd` frame. Each type starts with its owner: `poker` (t
 
 ### `room.setSettings`
 
-`{ deck?, autoReveal?, revealCountdown?, timer? }`: change some settings. `deck` is a built-in deck exactly as defined or `{ id: "custom", cards }` with 1 to 20 ascending numbered cards; it applies to the current round only while that round has no vote. `revealCountdown` is 0 to 10 seconds, `timer` 0, 30, 60 or 120 seconds and applies from the next round. Publishes `room.settingsChanged` with all settings. Example: [`commands/room.setSettings.json`](../../packages/room-core/fixtures/v1/commands/room.setSettings.json).
+`{ deck?, autoReveal?, revealCountdown?, timer?, reactions? }`: change some settings. `deck` is a built-in deck exactly as defined or `{ id: "custom", cards }` with 1 to 20 ascending numbered cards; it applies to the current round only while that round has no vote. `revealCountdown` is 0 to 10 seconds, `timer` 0, 30, 60 or 120 seconds and applies from the next round. `reactions: false` switches `seat.react` off for everyone: the server drops the frame without answer. Publishes `room.settingsChanged` with all settings. Example: [`commands/room.setSettings.json`](../../packages/room-core/fixtures/v1/commands/room.setSettings.json).
 
 ### `room.setTitle`
 
@@ -241,7 +241,7 @@ Published in an `evt` frame, the same for every seat.
 
 ### `room.settingsChanged`
 
-`{ settings: { deck, autoReveal, revealCountdown, timer } }`. Example: [`events/room.settingsChanged.json`](../../packages/room-core/fixtures/v1/events/room.settingsChanged.json).
+`{ settings: { deck, autoReveal, revealCountdown, timer, reactions? } }`. An absent `reactions` means they are on. Example: [`events/room.settingsChanged.json`](../../packages/room-core/fixtures/v1/events/room.settingsChanged.json).
 
 ### `room.titleChanged`
 
@@ -261,7 +261,7 @@ Any seat may send either, a spectator's included. The server names the sender an
 
 ### `seat.react`
 
-`{ emoji, to }`: an emoji thrown at a seat, or at the table when `to` is `null`. Example: [`fx/seat.react.json`](../../packages/room-core/fixtures/v1/fx/seat.react.json).
+`{ emoji, to }`: an emoji thrown at a seat, or at the table when `to` is `null`. Dropped while the room's `reactions` setting is `false`. Example: [`fx/seat.react.json`](../../packages/room-core/fixtures/v1/fx/seat.react.json).
 
 ### `seat.poke`
 
