@@ -274,7 +274,7 @@ describe('the lock', () => {
   test('ten wrong codes in a minute pause the room for every address', async () => {
     const room = harness({ code: 'Kröte' })
     for (let attempt = 0; attempt < RUNTIME_LIMITS.roomAttempts; attempt += 1)
-      await room.connect({ code: 'guess' }, `10.0.1.${attempt}`)
+      await room.connect({ code: 'guess' }, `198.51.100.${attempt}`)
     const right = await room.connect({ code: 'Kröte' }, '192.0.2.21')
     expect(room.closes.get(right)).toBe(4005)
   })
