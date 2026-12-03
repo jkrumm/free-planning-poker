@@ -40,6 +40,10 @@ const lobby = (name: string, ready: string): State => ({ feature: 'lobby', name,
 export const STATES: readonly State[] = [
   /** The name field a device without a name sees. */
   room('name', 'name-input'),
+  /** The feedback panel: empty, filled, and refused by the API (room.ui.ts fills it; fixtures.ts answers 429). */
+  room('feedback-empty'),
+  room('feedback-filled'),
+  room('feedback-refused'),
   /** The room in every connection status of `@fpp/room-client`, with the view of `9-voting` where the status keeps one. */
   ...STATUSES.map((status) => room(`status-${status}`)),
   /** The seat list of every scenario of the arena, live. */
@@ -95,6 +99,12 @@ const SHOTS: readonly Case[] = [
   ...['name', ...STATUS_STATES].map((name) => shot(`room--${name}`, 360, 'light', 'pseudo')),
   shot('room--name', 360, 'light', 'en'),
   shot('room--name', 1280, 'dark', 'en'),
+  /** The feedback panel empty, filled and refused, at both widths and in both themes. */
+  ...['feedback-empty', 'feedback-filled', 'feedback-refused'].flatMap((name) =>
+    ([360, 1280] as const).flatMap((width) =>
+      THEMES.map((theme) => shot(`room--${name}`, width, theme, 'en')),
+    ),
+  ),
   ...[2, 5, 16, 30].map((seats) => shot(`room--${seats}-voting`, 360, 'light', 'pseudo')),
   shot('room--9-split-reveal', 360, 'light', 'de'),
   shot('room--9-split-reveal', 1280, 'light', 'en'),

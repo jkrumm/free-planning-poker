@@ -112,7 +112,7 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
   const status = STATUSES.find((candidate) => state.name === `status-${candidate}`)
   const scenario =
     state.feature === 'room'
-      ? status || state.name === 'name'
+      ? status || state.name === 'name' || state.name.startsWith('feedback-')
         ? STATUS_SCENARIO
         : state.name
       : null
@@ -141,10 +141,13 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
     },
     origin: 'https://example.com',
     // `new-failed` is answered with an error; every other request stays open.
+    // `feedback-refused` is answered with a 429: the window of the feedback route, the refusal the panel shows.
     fetch: () =>
       state.name === 'new-failed'
         ? Promise.resolve({ status: 500, json: async () => ({}) })
-        : new Promise(() => {}),
+        : state.name === 'feedback-refused'
+          ? Promise.resolve({ status: 429, json: async () => ({}) })
+          : new Promise(() => {}),
     hash: () => '',
     activate,
     prefersDark: () => matchMedia('(prefers-color-scheme: dark)').matches,
