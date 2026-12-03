@@ -10,6 +10,7 @@ const rolled = {
   weeks: [],
   cards: [],
   heatmap: [],
+  tablesOpenByDay: [],
   weekOverWeek: {
     workingDays: 1,
     current: { from: '2026-06-08', to: '2026-06-08', rounds: 0, votes: 0, roomsCreated: 0 },

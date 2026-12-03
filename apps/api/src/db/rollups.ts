@@ -1,8 +1,9 @@
 /**
  * The daily rollup behind the public statistics (docs/v9/ARCHITECTURE.md, Data model: `stat_daily`): one UTC day is
  * computed from `round`, `round_vote`, `room` and `visitor_day`, and the rows the job owns for that day are replaced
- * in one transaction, so a day computed twice leaves the same rows. `readStats` answers the public figures from the
- * rollups alone. The metric names are in `stat-metrics.ts`.
+ * in one transaction, so a day computed twice leaves the same rows. The open tables are in no table, so their daily
+ * peak is raised from samples instead (`recordOpenTables`). `readStats` answers the public figures from the rollups
+ * alone. The metric names are in `stat-metrics.ts`.
  */
 import { and, eq, inArray, sql, type SQL } from 'drizzle-orm'
 import type { Db, Executor } from './client.ts'
@@ -128,6 +129,17 @@ export async function rollupDay(
   })
 }
 
+/** Raises `day`'s peak of open tables to `open` where it is higher; one statement, so two containers can both write. */
+export async function recordOpenTables(
+  db: Executor,
+  args: { readonly day: string; readonly open: number },
+): Promise<void> {
+  await db.execute(sql`
+    INSERT INTO fpp.stat_daily AS s (day, metric, dimension, value)
+    VALUES (${args.day}::date, ${METRIC.tablesOpenPeak}, '', ${args.open})
+    ON CONFLICT (day, metric, dimension) DO UPDATE SET value = greatest(s.value, excluded.value)`)
+}
+
 /**
  * The first day a tick rolls: the latest day that has a `rounds` row (rolled again, as it may be half done), else the
  * first day any source holds, else today. Days after it up to today are rolled one by one, so a stopped job catches up and
@@ -154,6 +166,8 @@ export async function firstDayToRoll(db: Executor, today: string): Promise<strin
 
 /** Weeks of the `weeks` list, and the days of the heatmap and the week-over-week figures. */
 const WEEKS_SHOWN = 52
+/** Days of the open tables' peaks, today included. */
+const PEAK_DAYS_SHOWN = 30
 
 export type WeekFigures = {
   readonly rounds: number
@@ -175,6 +189,7 @@ export type RolledStats = {
   readonly cards: { deck: string; label: string; votes: number }[]
   readonly heatmap: { weekday: number; hour: number; rounds: number }[]
   readonly weekOverWeek: WeekOverWeek
+  readonly tablesOpenByDay: { day: string; peak: number }[]
 }
 
 const figures = (
@@ -226,6 +241,12 @@ export async function readStats(
     WHERE dimension = '' AND metric IN (${METRIC.rounds}, ${METRIC.votes}, ${METRIC.roomsCreated})
       AND day >= ${spans.previous.from}::date AND day <= ${spans.current.to}::date`)
 
+  const peaks = await query(sql`
+    SELECT day::text AS day, value FROM fpp.stat_daily
+    WHERE metric = ${METRIC.tablesOpenPeak} AND dimension = ''
+      AND day >= ${addDays(args.today, 1 - PEAK_DAYS_SHOWN)}::date AND day <= ${args.today}::date
+    ORDER BY day`)
+
   const total = (metric: string) => num(totals.find((row) => row.metric === metric)?.value)
   const rounds = total(METRIC.rounds)
   const consensusRounds = total(METRIC.roundsConsensus)
@@ -270,6 +291,7 @@ export async function readStats(
           a.deck.localeCompare(b.deck) || b.votes - a.votes || a.label.localeCompare(b.label),
       ),
     heatmap,
+    tablesOpenByDay: peaks.map((row) => ({ day: String(row.day), peak: num(row.value) })),
     weekOverWeek: {
       workingDays: spans.workingDays,
       current,

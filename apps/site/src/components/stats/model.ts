@@ -36,6 +36,13 @@ export function consensusByWeek(weeks: Stats['weeks']) {
   }))
 }
 
+export function peaksByDay(days: Stats['tablesOpenByDay']) {
+  return days.map(({ day, peak }) => ({
+    value: peak,
+    label: format.date(day as `${number}-${number}-${number}`),
+  }))
+}
+
 export type CardVotes = { label: string; votes: number }
 export type DeckVotes = { deck: string; text: string; cards: CardVotes[] }
 

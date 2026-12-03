@@ -45,6 +45,8 @@ const StatsBody = t.Object({
   heatmap: t.Array(t.Object({ weekday: t.Integer(), hour: t.Integer(), rounds: t.Number() })),
   /** Rooms with a live runtime on the process that answered, as of `computedAt`. */
   tablesOpen: t.Integer(),
+  /** The peak of open tables per UTC day over the last 30 days, oldest first; a day nothing sampled is not listed. */
+  tablesOpenByDay: t.Array(t.Object({ day: t.String(), peak: t.Integer() })),
   weekOverWeek: t.Object({
     workingDays: t.Integer(),
     current: Span,

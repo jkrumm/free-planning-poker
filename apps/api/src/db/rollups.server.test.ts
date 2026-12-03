@@ -9,7 +9,7 @@ import { rollupTick } from '../jobs/rollup.ts'
 import { createDb, runMigrations } from './client.ts'
 import type { DbClient } from './client.ts'
 import { DbDefect, type Database } from './resilience.ts'
-import { computeDay, readStats, rollupDay } from './rollups.ts'
+import { computeDay, readStats, recordOpenTables, rollupDay } from './rollups.ts'
 import { rowsOf } from './sql.ts'
 import { METRIC } from './stat-metrics.ts'
 import { upsertDailyStat } from './visitors.ts'
@@ -120,6 +120,27 @@ describe('the daily rollup', () => {
     expect(rows.some((row) => row.dimension === 'fibonacci/99')).toBe(false)
     expect(figuresOf(rows, '2026-06-01')).toEqual(EXPECTED['2026-06-01']!)
     await client.db.execute(sql`DELETE FROM fpp.stat_daily WHERE metric = ${METRIC.pageViews}`)
+  })
+})
+
+describe('the open tables', () => {
+  test("a day keeps its highest sample, the rollup leaves it, and the answer lists the last 30 days' peaks", async () => {
+    const sample = (day: string, open: number) => recordOpenTables(client.db, { day, open })
+    await sample('2026-05-11', 9)
+    await sample('2026-05-12', 2)
+    await sample('2026-06-09', 3)
+    await sample('2026-06-09', 7)
+    await sample('2026-06-09', 5)
+    await sample('2026-06-10', 0)
+    await rollupDay(client.db, { day: '2026-06-09' })
+
+    const stats = await readStats(client.db, { today: '2026-06-10' })
+    expect(stats.tablesOpenByDay).toEqual([
+      { day: '2026-05-12', peak: 2 },
+      { day: '2026-06-09', peak: 7 },
+      { day: '2026-06-10', peak: 0 },
+    ])
+    await client.db.execute(sql`DELETE FROM fpp.stat_daily WHERE metric = ${METRIC.tablesOpenPeak}`)
   })
 })
 

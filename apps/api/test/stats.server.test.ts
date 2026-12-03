@@ -40,6 +40,17 @@ test('the job rolls the seeded days at start, and GET /api/stats answers from th
     'the rollup of the rounds',
     10_000,
   )
+  await until(
+    async () => {
+      const rows = await query(
+        db,
+        sql`SELECT 1 FROM fpp.stat_daily WHERE metric = 'tables_open_peak' AND day = '2026-06-10'`,
+      )
+      return rows.length === 1
+    },
+    'the first sample of the open tables',
+    10_000,
+  )
 
   const first = await api.http('/stats')
   expect(first.status).toBe(200)
@@ -51,6 +62,7 @@ test('the job rolls the seeded days at start, and GET /api/stats answers from th
   expect(stats.heatmap).toHaveLength(168)
   expect(stats.weeks).toHaveLength(52)
   expect(stats.tablesOpen).toBe(0)
+  expect(stats.tablesOpenByDay).toEqual([{ day: '2026-06-10', peak: 0 }])
   expect(stats.weekOverWeek.workingDays).toBe(3)
 
   // Within the age the answer is the same one, although the database has moved on.

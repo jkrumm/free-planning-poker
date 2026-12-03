@@ -12,7 +12,7 @@ import { dataStrings } from '../strings.data.en.ts'
 import { statsStrings as words } from '../strings.stats.en.ts'
 
 const { stats } = await buildSnapshot()
-const { computedAt, totals, consensusRate, weeks, cards, heatmap, tablesOpen, weekOverWeek } = stats
+const { computedAt, totals, consensusRate, weeks, cards, heatmap, tablesOpen, tablesOpenByDay, weekOverWeek } = stats
 
 // Linked only where this build shows the page, so production links no draft.
 const report = await reportEntry()
@@ -35,7 +35,7 @@ const updated = new Date(Math.max(published.getTime(), Date.parse(computedAt)))
   <p>{words.refresh}</p>
   {report && <p><a href="/data">{dataStrings.link}</a></p>}
   <h2>{words.sections.now}</h2>
-  <Figures client:visible snapshot={{ computedAt, totals, consensusRate, weeks, tablesOpen, weekOverWeek }} />
+  <Figures client:visible snapshot={{ computedAt, totals, consensusRate, weeks, tablesOpen, tablesOpenByDay, weekOverWeek }} />
   <h2>{words.sections.weeks}</h2>
   <Weeks client:visible snapshot={{ computedAt, weeks }} />
   <h2>{words.sections.cards}</h2>

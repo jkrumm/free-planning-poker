@@ -16,6 +16,7 @@ import { createSpa } from '../http/spa.ts'
 import { createBrowserLogs } from './browser-logs.ts'
 import { expiryJob } from '../jobs/expiry.ts'
 import { rollupJob } from '../jobs/rollup.ts'
+import { tablesOpenJob } from '../jobs/tables-open.ts'
 import type { ApiTelemetry } from '../telemetry.ts'
 import { timerClock } from '../ws/clock.ts'
 import type { RoomServerOptions } from '../ws/edge.ts'
@@ -83,10 +84,14 @@ const compose = (env: Env, deps: Deps, health: Health) =>
       exhausted: server.numbersExhausted,
       failed: failed('rooms', 'route'),
     })
+    const tablesOpen = () => runtime?.stats().rooms ?? 0
+    yield* Effect.forkScoped(
+      tablesOpenJob({ database, now, tablesOpen, failed: failed('tables-open', 'sample') }),
+    )
     const stats = postgresStats({
       database,
       now,
-      tablesOpen: () => runtime?.stats().rooms ?? 0,
+      tablesOpen,
       failed: failed('stats', 'read'),
     })
     const messages = createMessages({

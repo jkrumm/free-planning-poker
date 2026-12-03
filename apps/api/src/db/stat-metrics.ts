@@ -14,8 +14,11 @@ export type MetricSpec = {
   /** What the dimension holds; `null` for a metric without one. */
   readonly dimension: string | null
   readonly unit: string
-  /** `job` rows are replaced by the daily rollup; `importer` names are reserved for v9-importer's legacy rows. */
-  readonly owner: 'job' | 'importer'
+  /**
+   * `job` rows are replaced by the daily rollup; `sampler` rows hold what no table keeps, so the sampler raises them
+   * while the day runs and nothing rebuilds them; `importer` names are reserved for v9-importer's legacy rows.
+   */
+  readonly owner: 'job' | 'sampler' | 'importer'
   readonly means: string
 }
 
@@ -30,6 +33,7 @@ export const METRIC = {
   estimators: 'estimators',
   estimatorsNew: 'estimators_new',
   cardVotes: 'card_votes',
+  tablesOpenPeak: 'tables_open_peak',
   pageViews: 'page_views',
   events: 'events',
 } as const
@@ -104,6 +108,14 @@ const METRICS: readonly MetricSpec[] = [
     owner: 'job',
     means:
       'votes for a card in rounds revealed on the day, from the stored distribution. A custom deck names its cards freely, so its labels are never published',
+  },
+  {
+    name: METRIC.tablesOpenPeak,
+    dimension: null,
+    unit: 'rooms',
+    owner: 'sampler',
+    means:
+      'the most rooms one API process ran at once in any sample of the day (`jobs/tables-open.ts`, every five minutes); a day nothing sampled has no row',
   },
   {
     name: METRIC.pageViews,
