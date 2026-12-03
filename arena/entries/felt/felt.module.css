@@ -1,0 +1,906 @@
+/*
+ * The felt table. Colours are the arena's tokens: the felt, the card face and back and the glow, basalt's surfaces for
+ * the rail and the plates, and `--basalt-on-brand` as the chalk white that reads on the felt in both schemes. Every
+ * length that depends on the box arrives as a custom property from layout.ts; durations and delays from motion.ts.
+ */
+
+.table {
+  --flip: 1;
+  --chalk: var(--basalt-on-brand);
+  box-sizing: border-box;
+  block-size: 100%;
+  inline-size: 100%;
+  overflow: hidden;
+  padding: var(--pad);
+  display: grid;
+  grid-template-rows: var(--header-h) minmax(0, 1fr) var(--dock-h);
+  row-gap: var(--gap);
+  background: var(--basalt-canvas);
+  color: var(--basalt-ink);
+  font-family: var(--basalt-font-sans);
+  font-size: var(--basalt-text-md);
+}
+
+.table:dir(rtl) {
+  --flip: -1;
+}
+
+/* The header: the topic and the round, quiet above the table. */
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--basalt-space) * 4);
+  min-inline-size: 0;
+}
+
+.topic {
+  margin: 0;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-lg);
+  font-weight: var(--basalt-weight-strong);
+}
+
+.meta {
+  margin: 0;
+  display: flex;
+  flex-shrink: 0;
+  gap: calc(var(--basalt-space) * 3);
+  color: var(--basalt-ink-muted);
+  font-size: var(--basalt-text-sm);
+  white-space: nowrap;
+}
+
+/* The table: a padded rail around a felt lit from above. */
+
+.area {
+  position: relative;
+  min-block-size: 0;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  inline-size: var(--stage-w);
+  block-size: var(--stage-h);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: 9999px;
+  background: linear-gradient(var(--basalt-raised), var(--basalt-inset));
+  box-shadow: var(--basalt-shadow-overlay);
+  /* One layer for the whole table, always: its curved edges then rasterise the same whatever moved over them. */
+  will-change: transform;
+}
+
+.felt {
+  background-color: var(--fpp-felt);
+  background-image:
+    radial-gradient(
+      color-mix(in srgb, var(--basalt-on-brand) 5%, transparent) 1px,
+      transparent 1.5px
+    ),
+    radial-gradient(
+      ellipse at 50% 40%,
+      color-mix(in srgb, var(--basalt-on-brand) 11%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(ellipse at 50% 50%, transparent 58%, var(--basalt-scrim));
+  background-size:
+    5px 5px,
+    100% 100%,
+    100% 100%;
+  color: var(--chalk);
+}
+
+.ring .felt {
+  position: absolute;
+  inset: var(--rail);
+  border-radius: 9999px;
+}
+
+/* The printed line on the felt that marks the pot. */
+.ring .felt::after {
+  content: '';
+  position: absolute;
+  inset: var(--pot-line);
+  border: 1.5px solid color-mix(in srgb, var(--basalt-on-brand) 14%, transparent);
+  border-radius: 9999px;
+}
+
+.grid .felt {
+  box-sizing: border-box;
+  block-size: 100%;
+  overflow: hidden;
+  padding: var(--edge);
+  border: var(--edge) solid var(--basalt-raised);
+  border-radius: var(--basalt-radius-card);
+  box-shadow: var(--basalt-shadow-overlay);
+  display: flex;
+  flex-direction: column;
+  gap: var(--edge);
+}
+
+/* Seats: a plate on the rail and a spot on the felt in front of it. */
+
+.seats {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ring .seats {
+  position: absolute;
+  inset: 0;
+}
+
+.ring .seat {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ring .seat[data-status='spectator'] {
+  inline-size: auto;
+  block-size: auto;
+  justify-content: end;
+}
+
+.grid .seats {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: var(--tile-h);
+  gap: calc(var(--basalt-space) * 1.5);
+}
+
+.grid .seat {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: start;
+  gap: calc(var(--basalt-space) * 1.5);
+  min-inline-size: 0;
+}
+
+.compact .seat {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--basalt-space) * 1);
+  padding-inline: calc(var(--basalt-space) * 1);
+  border-radius: var(--basalt-radius-chip);
+  background: color-mix(in srgb, var(--basalt-scrim) 40%, transparent);
+}
+
+.grid .seat[data-status='spectator'] {
+  justify-content: center;
+}
+
+.plate {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  flex-shrink: 0;
+  max-inline-size: var(--plate-w);
+  min-block-size: var(--plate-h);
+  padding-inline: calc(var(--basalt-space) * 2.5);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-chip);
+  background: var(--basalt-raised);
+  box-shadow: var(--basalt-shadow-raised);
+  color: var(--basalt-ink);
+}
+
+.grid .plate {
+  max-inline-size: 100%;
+}
+
+.compact .plate {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--basalt-space) * 1);
+  flex-shrink: 1;
+  min-inline-size: 0;
+  min-block-size: 0;
+  justify-items: start;
+  padding-inline: calc(var(--basalt-space) * 1.5);
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--chalk);
+}
+
+.name {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--basalt-text-sm);
+  font-weight: var(--basalt-weight-medium);
+  line-height: var(--basalt-text-sm-lh);
+}
+
+.compact .name {
+  font-size: var(--basalt-text-xs);
+}
+
+.status {
+  font-size: var(--basalt-text-micro);
+  line-height: var(--basalt-text-micro-lh);
+  color: var(--basalt-ink-muted);
+  white-space: nowrap;
+}
+
+.compact .status {
+  color: color-mix(in srgb, var(--basalt-on-brand) 70%, transparent);
+}
+
+.self .plate {
+  border-color: var(--fpp-card-back);
+  background: var(--fpp-card-back);
+  color: var(--basalt-on-brand);
+}
+
+.compact .self .plate {
+  background: none;
+  font-weight: var(--basalt-weight-strong);
+}
+
+.seat[data-status='away'] .plate,
+.seat[data-status='gone'] .plate {
+  opacity: 0.62;
+}
+
+.seat[data-status='reconnecting'] .plate {
+  border-style: dashed;
+  border-color: var(--basalt-ink-faint);
+}
+
+.seat[data-status='spectator'] .plate {
+  min-block-size: 0;
+  padding-block: calc(var(--basalt-space) * 0.5);
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--basalt-ink-muted);
+}
+
+.grid .seat[data-status='spectator'] .plate {
+  color: color-mix(in srgb, var(--basalt-on-brand) 75%, transparent);
+}
+
+.seat[data-status='spectator'] .name {
+  font-size: var(--basalt-text-xs);
+  font-weight: var(--basalt-weight-body);
+}
+
+.spot {
+  display: grid;
+  flex-shrink: 0;
+  inline-size: var(--card-w);
+  block-size: var(--card-h);
+}
+
+.ring .spot {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  margin-inline-start: var(--spot-shift-x);
+  margin-block-start: var(--spot-shift-y);
+  transform: translate(calc(var(--dx) * var(--flip)), var(--dy));
+}
+
+/* A spot nobody has played on yet: a faint chalk outline on the felt. */
+.empty {
+  border: 1.5px dashed color-mix(in srgb, var(--basalt-on-brand) 32%, transparent);
+  border-radius: var(--basalt-radius-chip);
+}
+
+/* Cards. */
+
+.card {
+  position: relative;
+  display: block;
+  border-radius: var(--basalt-radius-chip);
+  box-shadow: var(--basalt-shadow-raised);
+}
+
+/*
+ * Whatever moves keeps a layer of its own after it stops: folded back into the table's layer, it would repaint the
+ * felt under it, and the felt's texture then rasterises differently from a table painted whole.
+ */
+.dealt,
+.turn,
+.gather,
+.pop,
+.fadeIn,
+.plate {
+  will-change: transform;
+}
+
+.face,
+.back {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.face {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--basalt-hairline);
+  background: var(--fpp-card-face);
+  color: var(--basalt-ink);
+  overflow: hidden;
+}
+
+.back {
+  border: 2px solid var(--fpp-card-back);
+  background-color: var(--fpp-card-back);
+  background-image: repeating-linear-gradient(
+    45deg,
+    color-mix(in srgb, var(--basalt-on-brand) 16%, transparent) 0 1.5px,
+    transparent 1.5px 5px
+  );
+  outline: 1px solid color-mix(in srgb, var(--basalt-on-brand) 55%, transparent);
+  outline-offset: -3px;
+}
+
+.up .back {
+  opacity: 0;
+}
+
+.value {
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-lg);
+  font-weight: var(--basalt-weight-strong);
+}
+
+.choice .value {
+  font-size: var(--basalt-text-display);
+}
+
+.compact .value {
+  font-size: var(--basalt-text-micro);
+}
+
+.mini .value {
+  font-size: var(--basalt-text-sm);
+}
+
+.stack .mini .value {
+  font-size: var(--basalt-text-lg);
+}
+
+.index {
+  position: absolute;
+  inset-block-start: calc(var(--basalt-space) * 0.5);
+  inset-inline-start: calc(var(--basalt-space) * 1);
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-micro);
+  font-weight: var(--basalt-weight-strong);
+  line-height: var(--basalt-text-micro-lh);
+}
+
+/* Drawn as generated content, so a card's visible text is its one value and matches its accessible name. */
+.index::before {
+  content: attr(data-index);
+}
+
+.indexEnd {
+  inset-block: auto calc(var(--basalt-space) * 0.5);
+  inset-inline: auto calc(var(--basalt-space) * 1);
+  transform: rotate(180deg);
+}
+
+.spot .index {
+  display: none;
+}
+
+.peekLabel {
+  position: absolute;
+  inset-block-start: calc(var(--basalt-space) * -1.5);
+  inset-inline-end: calc(var(--basalt-space) * -1.5);
+  min-inline-size: calc(var(--basalt-space) * 5);
+  padding-inline: calc(var(--basalt-space) * 1);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-chip);
+  background: var(--fpp-card-face);
+  box-shadow: var(--basalt-shadow-raised);
+  color: var(--basalt-ink);
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-xs);
+  font-weight: var(--basalt-weight-strong);
+  text-align: center;
+}
+
+.dealt {
+  animation-name: deal;
+  animation-fill-mode: backwards;
+}
+
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--dx, 0px) * var(--flip) * -0.7), calc(var(--dy, -12px) * -0.7))
+      rotate(-14deg) scale(1.08);
+  }
+}
+
+.turn {
+  animation-name: turn;
+  animation-fill-mode: backwards;
+}
+
+/* A turn in two dimensions: the card narrows to its edge showing the back, and widens again showing the face. */
+@keyframes turn {
+  from {
+    transform: translateY(calc(var(--basalt-space) * -1)) scale(1.1);
+  }
+  50% {
+    transform: translateY(calc(var(--basalt-space) * -2)) scale(0, 1.16);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.turn .back {
+  animation-name: back-up;
+  animation-duration: inherit;
+  animation-delay: inherit;
+  animation-timing-function: inherit;
+  animation-fill-mode: backwards;
+}
+
+@keyframes back-up {
+  from {
+    opacity: 1;
+  }
+  49.9% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* The pot: what the round is waiting for, the countdown, or the spread. */
+
+.pot {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-y);
+  color: var(--chalk);
+  text-align: center;
+}
+
+.ring .pot {
+  position: absolute;
+  z-index: 2;
+}
+
+.grid .pot {
+  position: relative;
+  flex-shrink: 0;
+  block-size: var(--pot-h);
+}
+
+.potRevealed .center {
+  position: absolute;
+  inset-block-start: 0;
+}
+
+.progress,
+.countdown,
+.outcome {
+  margin: 0;
+}
+
+.progress {
+  font-size: var(--basalt-text-base);
+  color: color-mix(in srgb, var(--basalt-on-brand) 85%, transparent);
+}
+
+.countdown {
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-display);
+  font-weight: var(--basalt-weight-strong);
+}
+
+.outcome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 4);
+  block-size: var(--line-h);
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-display);
+  font-weight: var(--basalt-weight-strong);
+  white-space: nowrap;
+}
+
+.grid .outcome {
+  font-size: var(--basalt-text-lg);
+}
+
+.decided {
+  font-size: var(--basalt-text-base);
+  color: color-mix(in srgb, var(--basalt-on-brand) 70%, var(--basalt-good));
+}
+
+.center {
+  color: var(--chalk);
+}
+
+/* The spread: one pile per card played, side by side, so the piles read as a histogram. */
+
+.piles {
+  display: flex;
+  justify-content: center;
+  align-items: end;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-y);
+  inline-size: var(--col-w);
+  padding: 0;
+  border: 0;
+  border-radius: var(--basalt-radius-ctrl);
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+button.column {
+  cursor: pointer;
+}
+
+button.column:hover .tallyLabel {
+  background: color-mix(in srgb, var(--basalt-on-brand) 22%, transparent);
+}
+
+.column[data-decided] .tallyLabel {
+  background: var(--fpp-card-face);
+  color: var(--basalt-ink);
+}
+
+.pile {
+  position: relative;
+  inline-size: var(--mini-w);
+  block-size: var(--pile-h);
+}
+
+.mini {
+  --card-w: var(--mini-w);
+  position: absolute;
+  inset-inline-start: 0;
+  inline-size: var(--mini-w);
+  block-size: var(--mini-h);
+  border-radius: var(--basalt-radius-chip);
+  box-shadow: var(--basalt-shadow-raised);
+  transform: rotate(var(--rest));
+}
+
+.gather {
+  animation-name: gather;
+  animation-fill-mode: backwards;
+}
+
+@keyframes gather {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--fx) * var(--flip)), var(--fy)) rotate(var(--fr))
+      scale(var(--fs));
+  }
+  12% {
+    opacity: 1;
+  }
+}
+
+.glow {
+  position: absolute;
+  inset: var(--glow-reach);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--fpp-glow), transparent);
+}
+
+.tally {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  block-size: var(--label-h);
+  gap: calc(var(--basalt-space) * 0.5);
+  white-space: nowrap;
+}
+
+.tallyLabel {
+  min-inline-size: calc(var(--basalt-space) * 7);
+  padding-inline: calc(var(--basalt-space) * 1.5);
+  border-radius: var(--basalt-radius-chip);
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-base);
+  font-weight: var(--basalt-weight-strong);
+  line-height: var(--basalt-text-base-lh);
+}
+
+.tallyCount {
+  font-size: var(--basalt-text-xs);
+  line-height: var(--basalt-text-xs-lh);
+  color: color-mix(in srgb, var(--basalt-on-brand) 78%, transparent);
+}
+
+.fadeIn {
+  animation-name: fade-in;
+  animation-fill-mode: backwards;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Reactions in flight: they land and stay while the room keeps them. */
+
+.effects {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: var(--effect-top);
+  inset-inline-start: calc(var(--basalt-space) * 2);
+  display: flex;
+  gap: calc(var(--basalt-space) * 0.5);
+  pointer-events: none;
+  font-size: var(--basalt-text-lg);
+}
+
+.grid .seat .effects,
+.pot .effects {
+  inset-block-start: 0;
+  inset-inline: auto 0;
+}
+
+.pop {
+  animation-name: pop;
+  animation-fill-mode: backwards;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--basalt-space) * 3)) scale(0.4);
+  }
+}
+
+/* The dock: reactions, the hand, and what the round lets the person do next. */
+
+.dock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) var(--bar-h);
+  align-items: end;
+  column-gap: var(--gap);
+  min-inline-size: 0;
+}
+
+.dock .hand {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  padding-block-end: var(--gap);
+}
+
+.dock .reactions {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.dock .actions {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.bars .dock {
+  grid-template-rows: var(--bar-h) var(--bar-h);
+  row-gap: var(--gap);
+}
+
+.bars .dock .reactions {
+  grid-row: 1;
+}
+
+.bars .dock .actions {
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+
+.ring .dock {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.ring .dock .reactions {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+}
+
+.ring .dock .hand {
+  grid-column: 2;
+  grid-row: 1;
+  padding-block-end: 0;
+}
+
+.ring .dock .actions {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+}
+
+.hand {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+}
+
+.handRow {
+  display: flex;
+}
+
+.handRow + .handRow {
+  margin-block-start: var(--hand-tuck);
+}
+
+.choice {
+  --card-w: var(--hand-w);
+  --lift: 0px;
+  position: relative;
+  flex-shrink: 0;
+  inline-size: var(--hand-w);
+  block-size: var(--hand-h);
+  padding: 0;
+  border: 0;
+  border-radius: var(--basalt-radius-chip);
+  background: none;
+  box-shadow: var(--basalt-shadow-raised);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transform: translateY(calc(var(--arc) - var(--lift))) rotate(var(--tilt));
+  transform-origin: 50% 140%;
+  transition: transform var(--basalt-dur-fast) var(--basalt-ease);
+}
+
+.choice + .choice {
+  margin-inline-start: var(--hand-overlap);
+}
+
+.choice:hover,
+.choice:focus-visible {
+  --lift: calc(var(--basalt-space) * 2.5);
+  z-index: 1;
+}
+
+.choice[aria-pressed='true'] {
+  --lift: calc(var(--basalt-space) * 3.5);
+  z-index: 2;
+}
+
+.choice[aria-pressed='true'] .face {
+  border: 2px solid var(--fpp-card-back);
+  outline: 3px solid var(--fpp-glow);
+}
+
+.reactions,
+.actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 1);
+  block-size: var(--bar-h);
+}
+
+.reaction,
+.quiet,
+.primary,
+.dealer {
+  min-block-size: calc(var(--basalt-space) * 9);
+  min-inline-size: calc(var(--basalt-space) * 9);
+  border-radius: var(--basalt-radius-ctrl);
+  font: inherit;
+  cursor: pointer;
+}
+
+.reaction {
+  padding: 0;
+  border: 1px solid transparent;
+  background: none;
+  font-size: var(--basalt-text-lg);
+}
+
+.grid .reaction {
+  min-inline-size: calc(var(--basalt-space) * 8);
+}
+
+.grid .reactions {
+  gap: 0;
+  overflow: hidden;
+}
+
+.reaction:hover {
+  background: var(--basalt-hover);
+}
+
+.quiet,
+.primary {
+  padding-inline: calc(var(--basalt-space) * 3.5);
+  border: 1px solid var(--basalt-input);
+  background: var(--basalt-raised);
+  color: var(--basalt-ink);
+  font-weight: var(--basalt-weight-medium);
+  white-space: nowrap;
+}
+
+.primary {
+  border-color: var(--fpp-card-back);
+  background: var(--fpp-card-back);
+  color: var(--basalt-on-brand);
+  font-weight: var(--basalt-weight-strong);
+}
+
+/* Reveal sits in the pot like the dealer's button: a white puck, ringed, raised off the felt. */
+.dealer {
+  min-block-size: calc(var(--basalt-space) * 12);
+  padding-inline: calc(var(--basalt-space) * 6);
+  border: 3px solid var(--fpp-card-back);
+  border-radius: 9999px;
+  background: var(--fpp-card-face);
+  box-shadow: var(--basalt-shadow-overlay);
+  color: var(--basalt-ink);
+  font-size: var(--basalt-text-base);
+  font-weight: var(--basalt-weight-strong);
+}
+
+.pot .quiet {
+  border-color: color-mix(in srgb, var(--basalt-on-brand) 50%, transparent);
+  background: var(--basalt-scrim);
+  color: var(--chalk);
+}
+
+.table button:focus-visible {
+  outline: 2px solid var(--basalt-ink);
+  outline-offset: 2px;
+}
+
+.pot button:focus-visible {
+  outline-color: var(--chalk);
+}
+
+.hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
