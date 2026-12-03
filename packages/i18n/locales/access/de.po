@@ -97,16 +97,16 @@ msgid "This room is locked"
 msgstr "Dieser Raum ist gesperrt"
 
 #: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Only people seated in this room can change this."
+msgstr "Nur wer an diesem Tisch sitzt, kann das ändern."
+
+#: ../../apps/room/src/features/access/lock-section.tsx
 msgid "Everyone else enters again with the new password"
 msgstr "Alle anderen treten mit dem neuen Passwort erneut ein"
 
 #: ../../apps/room/src/features/access/invite-button.tsx
 msgid "Copying did not work. Select the link and copy it."
 msgstr "Das Kopieren hat nicht geklappt. Markiere den Link und kopiere ihn."
-
-#: ../../apps/room/src/features/access/lock-section.tsx
-msgid "Only players seated in this room can change this."
-msgstr "Nur Spieler an diesem Tisch können das ändern."
 
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "Change to a generated password"

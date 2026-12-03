@@ -116,12 +116,12 @@ msgid "Yours"
 msgstr "Eurer"
 
 #: ../../apps/room/src/features/address/booking.tsx
-msgid "Only players can book a name."
-msgstr "Nur Spieler können einen Namen buchen."
-
-#: ../../apps/room/src/features/address/booking.tsx
 msgid "Taken"
 msgstr "Vergeben"
+
+#: ../../apps/room/src/features/address/booking.tsx
+msgid "Only people seated in this room can change this."
+msgstr "Nur wer an diesem Tisch sitzt, kann das ändern."
 
 #: ../../apps/room/src/features/address/changed-hands-screen.tsx
 msgid "Open the new room"
@@ -130,10 +130,6 @@ msgstr "Den neuen Raum öffnen"
 #: ../../apps/room/src/features/address/display-name.tsx
 msgid "Save display name"
 msgstr "Anzeigename speichern"
-
-#: ../../apps/room/src/features/address/booking.tsx
-msgid "Only players seated in this room can change this."
-msgstr "Nur Spieler, die in diesem Raum sitzen, können das ändern."
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "Use 3 to 30 characters: a to z, 0 to 9 and hyphens, with at least one letter."

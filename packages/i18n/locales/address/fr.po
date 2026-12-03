@@ -116,11 +116,11 @@ msgid "Yours"
 msgstr ""
 
 #: ../../apps/room/src/features/address/booking.tsx
-msgid "Only players can book a name."
+msgid "Taken"
 msgstr ""
 
 #: ../../apps/room/src/features/address/booking.tsx
-msgid "Taken"
+msgid "Only people seated in this room can change this."
 msgstr ""
 
 #: ../../apps/room/src/features/address/changed-hands-screen.tsx
@@ -129,10 +129,6 @@ msgstr ""
 
 #: ../../apps/room/src/features/address/display-name.tsx
 msgid "Save display name"
-msgstr ""
-
-#: ../../apps/room/src/features/address/booking.tsx
-msgid "Only players seated in this room can change this."
 msgstr ""
 
 #: ../../apps/room/src/features/address/booking.tsx

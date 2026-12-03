@@ -109,7 +109,7 @@ export function LockSection() {
             : outcome === 'invalid-code'
               ? t`That password is not allowed. Use 2 to 32 characters, no control characters.`
               : outcome === 'refused'
-                ? t`Only players seated in this room can change this.`
+                ? t`Only people seated in this room can change this.`
                 : t`The room could not be reached. Try again.`}
         </Alert>
       )}
