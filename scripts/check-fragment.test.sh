@@ -55,5 +55,8 @@ new_repo; commit $'fix: never shipped\n\nChangelog: none' apps/api/src/a.ts
 expect 'the Changelog: none trailer passes' pass
 new_repo; commit 'fix!: break x' apps/api/src/a.ts
 expect 'a breaking fix with no fragment fails' fail
+new_repo; git checkout -q master && printf 'kind: Fixed\nbody: the proxy timeout\n' > .changes/unreleased/Fixed-old.yaml && git add -A && git commit -qm 'docs: old note' && git checkout -q -B topic
+commit 'fix: handle x' apps/api/src/a.ts; git rm -q .changes/unreleased/Fixed-old.yaml && printf 'kind: Fixed\nbody: the proxy timeout\n' > .changes/unreleased/Fixed-new.yaml && git add -A && git commit -qm 'docs: prune and re-add'
+expect 'a fragment pruned and re-added as a rename still counts as added' pass
 
 exit $((failures > 0))
