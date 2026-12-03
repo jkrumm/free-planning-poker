@@ -8,6 +8,7 @@ import { createBrowserTelemetry } from '@fpp/telemetry/browser'
 import { I18nProvider } from '@lingui/react'
 import { RouterProvider } from '@tanstack/react-router'
 import { setScheme } from 'basalt-ui'
+import { writeClipboard } from 'basalt-ui/core/clipboard'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AppEnvProvider, type AppEnv } from './app-env.tsx'
@@ -66,6 +67,8 @@ const env: AppEnv = {
   origin,
   fetch: (url, init) => window.fetch(url, init),
   hash: () => window.location.hash.slice(1),
+  copy: writeClipboard,
+  share: typeof navigator.share === 'function' ? (data) => navigator.share(data) : null,
   activate: activatorOf(
     import.meta.glob<{ readonly messages: Record<string, unknown> }>(
       '../../../packages/i18n/locales/*/*.po',

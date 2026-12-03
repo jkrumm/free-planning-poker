@@ -38,6 +38,27 @@ async function openFeedback(page: Page, item: Case) {
   await page.getByTestId('feedback-form').scrollIntoViewIfNeeded()
 }
 
+/** The access states: the panel opened, the lock section in the settings sheet, or five wrong passwords tried. */
+async function openAccess(page: Page, item: Case) {
+  if (item.state.feature !== 'access') return
+  const name = item.state.name
+  if (name.startsWith('invite-panel')) {
+    await page.getByTestId('invite').click()
+    await expect(page.getByTestId('invite-panel')).toBeVisible()
+  }
+  if (name === 'lock-section') {
+    await page.getByTestId('open-settings').click()
+    await expect(page.getByTestId('access-state')).toBeVisible()
+  }
+  if (name !== 'locked-refused') return
+  // The screen's first refusal is the fixture's; four more make the five that pause an address.
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    await page.getByTestId('code-input').fill(`wrong ${attempt}`)
+    await page.getByTestId('code-submit').click()
+    await expect(page.getByTestId(attempt < 3 ? 'code-refused' : 'code-paused')).toBeVisible()
+  }
+}
+
 const selected = selectCases(CASES, process.env['STATES']).filter(
   (item) => MODE !== 'shots' || item.shot,
 )
@@ -48,12 +69,16 @@ for (const item of selected) {
   test(name, async ({ page }) => {
     await mount(page, item)
     await openFeedback(page, item)
+    await openAccess(page, item)
     if (item.shot) {
       const png = await page.screenshot({
         path: join(SHOTS_DIR, `${name}.png`),
         // A full-page capture re-lays the wide room out at the page's height and drops the panel's values (a viewport
         // capture of the same DOM keeps them), so the feedback states capture the viewport, with the form scrolled into view.
-        fullPage: !item.state.name.startsWith('feedback-'),
+        // The same holds for what opens over the room: the invite panel and the settings sheet are the viewport's.
+        fullPage:
+          !item.state.name.startsWith('feedback-') &&
+          !/^(invite-panel|lock-section)/.test(item.state.name),
         animations: 'disabled',
         caret: 'hide',
       })

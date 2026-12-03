@@ -28,6 +28,15 @@ const saved = async () => ({ status: 200, json: async () => ({}) })
 beforeAll(registerDom)
 afterAll(unregisterDom)
 
+/** An element of a sheet or a popover, which render outside the seat's container. */
+const anywhere = (id: string): HTMLElement => {
+  const element = document.querySelector<HTMLElement>(`[data-testid="${id}"]`)
+  if (element === null) throw new Error(`no element ${id} in the document`)
+  return element
+}
+const linkOf = (seat: { readonly byId: (id: string) => HTMLElement }) =>
+  (seat.byId('invite-link') as HTMLInputElement).value
+
 test('two seats join by link, vote, and see every value only after the reveal', async () => {
   const world = createWorld()
   const ann = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '192.0.2.1' })
@@ -89,21 +98,90 @@ test('an invite link carries the password in its fragment; without it the room a
     hash: encodeURIComponent('blue sky'),
   })
   expect(ann.byId('status').dataset['status']).toBe('live')
-  expect((ann.byId('invite-link') as HTMLInputElement).value).toBe(
-    `http://test.example/room/${ADDRESS}#blue%20sky`,
-  )
+  expect(linkOf(ann)).toBe(`http://test.example/room/${ADDRESS}#blue%20sky`)
   expect(ann.byId('access-code').textContent).toBe('blue sky')
 
   const ben = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '192.0.2.5', profile: 'Ben' })
   expect(ben.byId('status').dataset['status']).toBe('locked')
+  expect(ben.maybeById('code-refused')).toBeNull()
+  expect(ben.maybeById('invite')).toBeNull()
   await ben.type(ben.byId('code-input'), 'nope')
   await ben.submit(ben.byId('code-submit'))
-  expect(ben.byId('code-refused')).toBeDefined()
+  expect(ben.byId('code-refused').textContent).toBe('That password is not right.')
+  expect(ben.container.textContent).not.toContain('Test room')
+  expect(ben.container.textContent).not.toContain('Ann')
   await ben.type(ben.byId('code-input'), 'Blue Sky')
   await ben.submit(ben.byId('code-submit'))
   expect(ben.byId('status').dataset['status']).toBe('live')
   await ann.unmount()
   await ben.unmount()
+})
+
+test('a fragment with a broken escape is no password: the room shows the field', async () => {
+  const world = createWorld({ code: 'blue sky' })
+  const ann = await openSeat(world, {
+    path: `/room/${ADDRESS}`,
+    ip: '192.0.2.50',
+    profile: 'Ann',
+    hash: 'blue%E0%A4%A',
+  })
+  expect(ann.byId('status').dataset['status']).toBe('locked')
+  expect(ann.byId('code-input')).toBeDefined()
+  expect(ann.maybeById('code-refused')).toBeNull()
+  await ann.unmount()
+})
+
+test('after five wrong passwords the locked screen says when to try again', async () => {
+  const world = createWorld({ code: 'blue sky' })
+  const ann = await openSeat(world, {
+    path: `/room/${ADDRESS}`,
+    ip: '192.0.2.51',
+    profile: 'Ann',
+  })
+  for (let attempt = 1; attempt <= 5; attempt += 1) {
+    await ann.type(ann.byId('code-input'), `wrong ${attempt}`)
+    await ann.submit(ann.byId('code-submit'))
+  }
+  expect(ann.byId('code-paused').textContent).toMatch(/Try again in \d+ seconds/)
+  expect(ann.maybeById('code-refused')).toBeNull()
+  expect((ann.byId('code-submit') as HTMLButtonElement).disabled).toBe(true)
+  for (let second = 0; second < 61; second += 1) await world.advance(1_000)
+  expect(ann.maybeById('code-paused')).toBeNull()
+  await ann.type(ann.byId('code-input'), 'blue sky')
+  await ann.submit(ann.byId('code-submit'))
+  expect(ann.byId('status').dataset['status']).toBe('live')
+  await ann.unmount()
+})
+
+test('Invite copies the link at once and says so; alone, the invitation is at the centre of the table', async () => {
+  const world = createWorld()
+  const shared: string[] = []
+  const ann = await openSeat(world, {
+    path: `/room/${ADDRESS}`,
+    ip: '192.0.2.52',
+    profile: 'Ann',
+    share: async ({ url }) => void shared.push(url),
+  })
+  const link = `http://test.example/room/${ADDRESS}`
+  expect(ann.byId('invite-center')).toBeDefined()
+  expect(linkOf(ann)).toBe(link)
+
+  await ann.click(ann.byId('invite'))
+  expect(ann.copied).toEqual([link])
+  expect(anywhere('invite-outcome').dataset['outcome']).toBe('copied')
+  expect(anywhere('invite-panel').querySelector<HTMLInputElement>('input')?.value).toBe(link)
+  expect(anywhere('invite-panel').querySelector('[data-testid="access-code"]')).toBeNull()
+  await ann.click(anywhere('invite-share'))
+  expect(shared).toEqual([link])
+
+  const ben = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '192.0.2.53', profile: 'Ben' })
+  expect(ann.maybeById('invite-center')).toBeNull()
+  expect(ben.maybeById('invite-center')).toBeNull()
+  // Ben closes the tab: once the held seat is `gone`, Ann sits alone again.
+  await ben.unmount()
+  for (let step = 0; step < 14; step += 1) await world.advance(10_000)
+  expect(ann.maybeById('invite-center')).not.toBeNull()
+  await ann.unmount()
 })
 
 test('a new room is created through the API, and its address replaces /room/new', async () => {
@@ -130,19 +208,16 @@ test('locking and booking a name go to the API with the seat secret', async () =
     profile: 'Ann',
     fetch: saved,
   })
-  await ann.click(ann.byId('lock-generated'))
   await ann.type(ann.byId('book-name'), 'team-alpha')
   await ann.submit(ann.byId('book-name-submit'))
-  await ann.type(ann.byId('lock-code'), 'blue sky')
-  await ann.submit(ann.byId('lock-typed'))
+  await ann.click(ann.byId('open-settings'))
+  await ann.click(anywhere('lock-generated'))
+  await ann.click(anywhere('sign-out'))
+  await ann.type(anywhere('lock-code'), '  blue sky  ')
+  await ann.submit(anywhere('lock-typed'))
   const token = ann.env.store.seat.get(ADDRESS)
   expect(token).not.toBeNull()
   expect(ann.requests.map(({ url, method, body }) => ({ url, method, body }))).toEqual([
-    {
-      url: `http://test.example/api/rooms/${ADDRESS}/access`,
-      method: 'PUT',
-      body: { access: 'locked', signOut: false },
-    },
     {
       url: `http://test.example/api/rooms/${ADDRESS}/name`,
       method: 'PUT',
@@ -151,13 +226,18 @@ test('locking and booking a name go to the API with the seat secret', async () =
     {
       url: `http://test.example/api/rooms/${ADDRESS}/access`,
       method: 'PUT',
-      body: { access: 'locked', signOut: false, code: 'blue sky' },
+      body: { access: 'locked', signOut: false },
+    },
+    {
+      url: `http://test.example/api/rooms/${ADDRESS}/access`,
+      method: 'PUT',
+      body: { access: 'locked', signOut: true, code: 'blue sky' },
     },
   ])
   expect(
     ann.requests.every((request) => request.headers['authorization'] === `Bearer ${token}`),
   ).toBe(true)
-  expect(ann.byId('access-outcome').dataset['outcome']).toBe('saved')
+  expect(anywhere('access-outcome').dataset['outcome']).toBe('saved')
   await ann.unmount()
 })
 
@@ -198,12 +278,16 @@ test('a refused password and a refused name say different things; an unknown pag
     profile: 'Ann',
     fetch: refused,
   })
-  await ann.type(ann.byId('lock-code'), 'a')
-  await ann.submit(ann.byId('lock-typed'))
-  expect(ann.byId('access-outcome').dataset['outcome']).toBe('invalid-code')
   await ann.type(ann.byId('book-name'), 'x y')
   await ann.submit(ann.byId('book-name-submit'))
   expect(ann.byId('access-outcome').dataset['outcome']).toBe('invalid-name')
+  await ann.click(ann.byId('open-settings'))
+  await ann.type(anywhere('lock-code'), 'a')
+  await ann.submit(anywhere('lock-typed'))
+  const lockOutcome = anywhere('settings-sheet').querySelector<HTMLElement>(
+    '[data-testid="access-outcome"]',
+  )
+  expect(lockOutcome?.dataset['outcome']).toBe('invalid-code')
   await ann.navigate('/room/a/b/c')
   expect(ann.byId('back-to-rooms')).toBeDefined()
   expect(document.title).toBe('This page does not exist')
@@ -240,9 +324,10 @@ test('a value the route rejects for its length is the same answer as one the rul
     profile: 'Ann',
     fetch: tooLong,
   })
-  await ann.type(ann.byId('lock-code'), 'x'.repeat(300))
-  await ann.submit(ann.byId('lock-typed'))
-  expect(ann.byId('access-outcome').dataset['outcome']).toBe('invalid-code')
+  await ann.click(ann.byId('open-settings'))
+  await ann.type(anywhere('lock-code'), 'x'.repeat(300))
+  await ann.submit(anywhere('lock-typed'))
+  expect(anywhere('access-outcome').dataset['outcome']).toBe('invalid-code')
   await ann.unmount()
 })
 
@@ -735,6 +820,86 @@ describe('what the room tells Umami (docs/v9/ARCHITECTURE.md, Measurement; rule 
     for (const marker of MARKERS) expect(sent).not.toContain(marker)
     await ann.unmount()
     await ben.unmount()
+  })
+
+  test('a marker password is in no request address, no tracked event and nothing the browser logs', async () => {
+    const MARKER = 'MarkerPass #1 ü'
+    const forms = [MARKER, encodeURIComponent(MARKER), 'MarkerPass']
+    const logged: unknown[] = []
+    const spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((level) =>
+      spyOn(console, level).mockImplementation((...args: unknown[]) => void logged.push(args)),
+    )
+    const beacons = spyOn(navigator, 'sendBeacon').mockImplementation((url, data) => {
+      logged.push(url, data)
+      return true
+    })
+    try {
+      const world = createWorld({ slug: SLUG, code: MARKER })
+      const ann = await openSeat(world, {
+        path: `/room/${SLUG}`,
+        ip: '198.51.100.6',
+        profile: NAMES[0]!,
+        hash: encodeURIComponent(MARKER),
+        fetch: saved,
+      })
+      const ben = await openSeat(world, {
+        path: `/room/${SLUG}`,
+        ip: '198.51.100.7',
+        profile: NAMES[1]!,
+        fetch: saved,
+      })
+      await ben.type(ben.byId('code-input'), `${MARKER}x`)
+      await ben.submit(ben.byId('code-submit'))
+      await ben.type(ben.byId('code-input'), MARKER)
+      await ben.submit(ben.byId('code-submit'))
+      expect(ben.byId('status').dataset['status']).toBe('live')
+      await ann.click(ann.byId('invite'))
+      expect(ann.copied).toEqual([`http://test.example/room/${SLUG}#${encodeURIComponent(MARKER)}`])
+      await ann.click(ann.byId('open-settings'))
+      await ann.type(anywhere('lock-code'), MARKER)
+      await ann.submit(anywhere('lock-typed'))
+
+      // A copy is an event; a password changed on a locked room is not another locking.
+      expect(calls.map(([event]) => event)).toContain('invite_copied')
+      expect(calls.map(([event]) => event)).not.toContain('room_locked')
+      expectRegistered()
+      expect(ann.requests.map((request) => request.method)).toEqual(['PUT'])
+      for (const seat of [ann, ben]) {
+        seat.env.telemetry.flush()
+        const outside = JSON.stringify([
+          seat.requests.map((request) => [request.url, request.headers]),
+          seat.sockets,
+          seat.sent,
+          calls,
+          logged,
+        ])
+        expect(seat.sockets.length).toBeGreaterThan(0)
+        for (const form of forms) expect(outside).not.toContain(form)
+      }
+      await ann.unmount()
+      await ben.unmount()
+    } finally {
+      for (const spy of spies) spy.mockRestore()
+      beacons.mockRestore()
+    }
+  })
+
+  test('locking an open room sends room_locked with the activity alone', async () => {
+    const world = createWorld({ slug: SLUG })
+    const ann = await openSeat(world, {
+      path: `/room/${SLUG}`,
+      ip: '198.51.100.8',
+      profile: NAMES[0]!,
+      fetch: saved,
+    })
+    await ann.click(ann.byId('open-settings'))
+    await ann.type(anywhere('lock-code'), CODE)
+    await ann.submit(anywhere('lock-typed'))
+    expect(calls.filter(([event]) => event === 'room_locked')).toEqual([
+      ['room_locked', { activity: 'poker' }],
+    ])
+    expectRegistered()
+    await ann.unmount()
   })
 
   test('a unanimous reveal sends the reveal and, later, the decision', async () => {

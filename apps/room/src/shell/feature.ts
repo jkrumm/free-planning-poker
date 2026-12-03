@@ -71,8 +71,10 @@ export type RoomFeature = {
   readonly dock?: { readonly order: number; readonly Dock: ComponentType }
   /** A part that draws nothing and lives as long as the room's frame, in every connection status. */
   readonly observer?: ComponentType
-  /** What the table draws at its centre, such as the invitation while a person sits alone; the first feature's wins. */
+  /** What the table draws at its centre, such as the invitation while a person sits alone; the first one shown wins. */
   readonly center?: ComponentType
+  /** Whether that centre has something to show now; without it, always. A table frames whatever it is handed. */
+  readonly centerShown?: (room: RoomContextValue) => boolean
 }
 
 /** Identity, for the type: `export const feature = defineFeature({ id: 'topics', ... })`. */

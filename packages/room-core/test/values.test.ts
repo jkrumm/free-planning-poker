@@ -63,6 +63,12 @@ describe('AccessCode', () => {
     expect(sameAccessCode(parseAccessCode('ﬁne')!, parseAccessCode('FINE')!)).toBe(true)
     expect(sameAccessCode(parseAccessCode('abc')!, parseAccessCode('abd')!)).toBe(false)
   })
+  test('stored trimmed, refused below 2 and above 32 characters, opened in any case or width', () => {
+    expect(String(parseAccessCode('  ab  '))).toBe('ab')
+    for (const refused of ['a', 'a'.repeat(33)]) expect(parseAccessCode(refused)).toBeUndefined()
+    for (const typed of ['ABC', 'ＡＢＣ'])
+      expect(sameAccessCode(parseAccessCode('abc')!, parseAccessCode(typed)!)).toBe(true)
+  })
 })
 
 describe('TopicRef', () => {
@@ -102,6 +108,12 @@ describe('Card and Deck', () => {
 })
 
 describe('generated AccessCode', () => {
+  test('1,000 passwords have six characters of the alphabet each', () => {
+    const six = new RegExp(`^[${ACCESS_CODE_ALPHABET}]{6}$`)
+    for (let i = 0; i < 1000; i += 1)
+      expect(generateAccessCode((n) => crypto.getRandomValues(new Uint8Array(n)))).toMatch(six)
+  })
+
   test('the alphabet holds 31 characters, none of 0, 1, i, l, o', () => {
     expect(new Set(ACCESS_CODE_ALPHABET).size).toBe(31)
     for (const confusable of '01ilo') expect(ACCESS_CODE_ALPHABET).not.toContain(confusable)

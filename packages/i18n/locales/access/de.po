@@ -1,0 +1,129 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-03 14:10+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: de\n"
+
+#: ../../apps/room/src/features/access/locked-screen.tsx
+msgid "That password is not right."
+msgstr "Dieses Passwort stimmt nicht."
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "New password"
+msgstr "Neues Passwort"
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "The room is locked."
+msgstr "Der Raum ist gesperrt."
+
+#: ../../apps/room/src/features/access/locked-screen.tsx
+msgid "Type the password, or open the invite link from someone at the table."
+msgstr "Gib das Passwort ein oder öffne den Einladungslink von jemandem am Tisch."
+
+#: ../../apps/room/src/features/access/invite-button.tsx
+msgid "Invite link copied."
+msgstr "Einladungslink kopiert."
+
+#: ../../apps/room/src/features/access/locked-screen.tsx
+msgid "Too many wrong passwords. Try again in {seconds, plural, one {# second} other {# seconds}}."
+msgstr "Zu viele falsche Passwörter. Versuche es in {seconds, plural, one {# Sekunde} other {# Sekunden}} erneut."
+
+#: ../../apps/room/src/features/access/invitation.tsx
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Password"
+msgstr "Passwort"
+
+#: ../../apps/room/src/features/access/invitation.tsx
+msgid "invite link"
+msgstr "Einladungslink"
+
+#: ../../apps/room/src/features/access/invite-center.tsx
+msgid "Invite your team"
+msgstr "Lade dein Team ein"
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Unlock the room"
+msgstr "Raum entsperren"
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "The room is open to anyone with the link."
+msgstr "Der Raum ist für alle mit dem Link offen."
+
+#: ../../apps/room/src/features/access/feature.tsx
+msgid "Lock"
+msgstr "Sperre"
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Lock with a generated password"
+msgstr "Mit erzeugtem Passwort sperren"
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Everyone at the table can see the password, so do not type one you use elsewhere."
+msgstr "Alle am Tisch können das Passwort sehen. Gib also keines ein, das du anderswo verwendest."
+
+#: ../../apps/room/src/features/access/invite-center.tsx
+msgid "Whoever opens this link takes a seat at your table."
+msgstr "Wer diesen Link öffnet, setzt sich an deinen Tisch."
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "That password is not allowed. Use 2 to 32 characters, no control characters."
+msgstr "Dieses Passwort ist nicht erlaubt. Nimm 2 bis 32 Zeichen ohne Steuerzeichen."
+
+#: ../../apps/room/src/features/access/invite-button.tsx
+msgid "Invite"
+msgstr "Einladen"
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Saved."
+msgstr "Gespeichert."
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Change the password"
+msgstr "Passwort ändern"
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "The room could not be reached. Try again."
+msgstr "Der Raum war nicht erreichbar. Versuche es erneut."
+
+#: ../../apps/room/src/features/access/invitation.tsx
+msgid "Invite link"
+msgstr "Einladungslink"
+
+#: ../../apps/room/src/features/access/locked-screen.tsx
+msgid "This room is locked"
+msgstr "Dieser Raum ist gesperrt"
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Everyone else enters again with the new password"
+msgstr "Alle anderen treten mit dem neuen Passwort erneut ein"
+
+#: ../../apps/room/src/features/access/invite-button.tsx
+msgid "Copying did not work. Select the link and copy it."
+msgstr "Das Kopieren hat nicht geklappt. Markiere den Link und kopiere ihn."
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Only players seated in this room can change this."
+msgstr "Nur Spieler an diesem Tisch können das ändern."
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Change to a generated password"
+msgstr "Auf erzeugtes Passwort wechseln"
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Lock with this password"
+msgstr "Mit diesem Passwort sperren"
+
+#: ../../apps/room/src/features/access/locked-screen.tsx
+msgid "Enter room"
+msgstr "Raum betreten"
+
+#: ../../apps/room/src/features/access/invitation.tsx
+msgid "Share"
+msgstr "Teilen"
+
+#: ../../apps/room/src/features/access/locked-screen.tsx
+msgid "Room password"
+msgstr "Raumpasswort"

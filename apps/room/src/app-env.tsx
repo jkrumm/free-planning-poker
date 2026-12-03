@@ -28,6 +28,10 @@ export type AppEnv = {
   ) => Promise<HttpResponse>
   /** The address bar's fragment, without the `#`: where an invite link carries the password. */
   readonly hash: () => string
+  /** Writes the text to the clipboard; false where the browser refuses it. */
+  readonly copy: (text: string) => Promise<boolean>
+  /** The system's share sheet, `null` where the device has none; it rejects when the person closes it. */
+  readonly share: ((data: { readonly url: string }) => Promise<void>) | null
   /** Loads a language's catalogues and makes it the active one. */
   readonly activate: (language: Language) => Promise<void>
   /** Whether the system asks for the dark scheme now; read at render, so a theme of `system` resolves for the table. */

@@ -143,8 +143,9 @@ export function createWorld(
 export type World = ReturnType<typeof createWorld>
 
 /** A WebSocket whose other end is the world's network. */
-function socketsOf(world: World, ip: string): ClientPorts['WebSocket'] {
-  return function (this: unknown) {
+function socketsOf(world: World, ip: string, opened: string[]): ClientPorts['WebSocket'] {
+  return function (this: unknown, url: string) {
+    opened.push(url)
     let link: ReturnType<typeof world.net.connect> | undefined
     const socket = {
       onopen: null as ((event: unknown) => void) | null,
@@ -180,6 +181,10 @@ export type Seat = {
   readonly env: AppEnv
   /** The bodies the app's telemetry sent, in order; `env.telemetry.flush()` sends what waits. */
   readonly sent: string[]
+  /** The addresses of the sockets the app opened, in order. */
+  readonly sockets: string[]
+  /** What the app wrote to the clipboard through its port, in order. */
+  readonly copied: string[]
   /** Everything the app's storage holds, keys and values. */
   readonly stored: () => string
   /** The fetch calls the app made, in order. */
@@ -212,11 +217,15 @@ export async function openSeat(
     readonly profile?: string
     readonly hash?: string
     readonly fetch?: AppEnv['fetch']
+    /** The system's share sheet; a device without one is the default. */
+    readonly share?: AppEnv['share']
     /** The room's features, where a test hands in a registry of its own. */
     readonly features?: readonly RoomFeature[]
   },
 ): Promise<Seat> {
   const storage = memoryStorage()
+  const sockets: Seat['sockets'] = []
+  const copied: Seat['copied'] = []
   const timers = {
     now: world.clock.now,
     setTimeout: (run: () => void, ms: number) => world.clock.schedule(world.clock.now() + ms, run),
@@ -224,7 +233,7 @@ export async function openSeat(
   }
   const randomFloat = random(Math.floor(world.clock.now()) + options.ip.length).next
   const ports: ClientPorts = {
-    WebSocket: socketsOf(world, options.ip),
+    WebSocket: socketsOf(world, options.ip, sockets),
     storage,
     timers,
     signals: { onOnline: () => () => {}, onVisible: () => () => {} },
@@ -261,6 +270,11 @@ export async function openSeat(
             return options.fetch!(url, init)
           },
     hash: () => options.hash ?? '',
+    copy: async (text) => {
+      copied.push(text)
+      return true
+    },
+    share: options.share ?? null,
     activate: (language) => {
       const done = activator(language)
       activations.push(done)
@@ -305,6 +319,8 @@ export async function openSeat(
     container,
     env,
     sent,
+    sockets,
+    copied,
     stored: () => JSON.stringify([...storage.values]),
     requests,
     byId,
