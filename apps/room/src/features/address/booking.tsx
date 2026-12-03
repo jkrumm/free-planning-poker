@@ -55,7 +55,7 @@ const TONE = {
   unknown: 'warn',
 } as const
 
-/** The one field that books a name or changes it, checked as the person types. Players only: the route says the same. */
+/** The one field that books a name or changes it, checked as the person types. Any seat may book, a spectator's included: the route asks only for a seat in the room. */
 export function Booking(props: { readonly primary: string }) {
   const env = useAppEnv()
   const { t } = useLingui()

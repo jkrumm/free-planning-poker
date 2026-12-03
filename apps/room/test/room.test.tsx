@@ -263,6 +263,26 @@ test('locking and booking a name go to the API with the seat secret', async () =
   await ann.unmount()
 })
 
+test('a spectator may book a name: the form is open and the name route takes the seat', async () => {
+  const world = createWorld()
+  const ben = await openSeat(world, {
+    path: `/room/${ADDRESS}`,
+    ip: '192.0.2.11',
+    profile: 'Ben',
+    fetch: saved,
+  })
+  await ben.click(ben.byId('role-toggle'))
+  expect(ben.byId('seat-role').textContent).toBe('spectator')
+  await ben.click(ben.byId('open-settings'))
+  await ben.type(anywhere('book-name'), 'team-beta')
+  await ben.submit(anywhere('book-name-submit'))
+  expect(ben.requests.map(({ url, method }) => ({ url, method }))).toEqual([
+    { url: `http://test.example/api/rooms/${ADDRESS}/name`, method: 'PUT' },
+  ])
+  expect(anywhere('access-outcome').dataset['outcome']).toBe('saved')
+  await ben.unmount()
+})
+
 test('topics are pasted, renamed, moved and removed; a seat becomes a spectator and another is removed', async () => {
   const world = createWorld()
   const ann = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '192.0.2.8', profile: 'Ann' })
