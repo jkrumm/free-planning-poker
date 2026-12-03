@@ -1,7 +1,7 @@
 /**
  * What the room routes and the socket's directory do with Postgres and the live rooms (docs/v9/ARCHITECTURE.md,
  * Room model and HTTP API): numbers drawn and claimed, names booked, addresses resolved and held by visits, the lock
- * and the name changed for a player seated in the room. Business errors come back as values (`RoomsApi`).
+ * and the name changed for a seat in the room, a spectator's included. Business errors come back as values (`RoomsApi`).
  */
 import type { IdSource, RoomKey, RoomRuntime } from '@fpp/room-core/server'
 import {
@@ -113,27 +113,25 @@ export function postgresRooms(deps: RoomsDeps): {
     return key
   }
 
-  /** The seat a token proves in the live room, if it is a player's. */
-  function player(
+  /** The seat a token proves in the live room, whatever its role. */
+  function proven(
     key: RoomKey,
     token: string | undefined,
   ): { ok: true; seat: SeatIndex } | Failure<SeatError> {
     const runtime = deps.runtime()
     const seat =
       token === undefined || runtime === undefined ? undefined : runtime.seatOf(key, token)
-    if (seat === undefined) return { ok: false, error: 'not_seated' }
-    const role = runtime?.inspect(key)?.state.seats.find((entry) => entry.index === seat)?.role
-    return role === 'player' ? { ok: true, seat } : { ok: false, error: 'not_player' }
+    return seat === undefined ? { ok: false, error: 'not_seated' } : { ok: true, seat }
   }
 
-  async function seatedPlayer(slug: string, token: string | undefined) {
+  async function seatIn(slug: string, token: string | undefined) {
     const address = parseSlug(slug)
     if (address === undefined || address !== slug)
       return { ok: false as const, error: 'unknown_room' as const }
     const key = await keyOf(address)
     if (key === 'unavailable') return { ok: false as const, error: 'unavailable' as const }
     if (key === null) return { ok: false as const, error: 'unknown_room' as const }
-    const seat = player(key, token)
+    const seat = proven(key, token)
     return seat.ok ? { ok: true as const, key, seat: seat.seat } : seat
   }
 
@@ -253,7 +251,7 @@ export function postgresRooms(deps: RoomsDeps): {
     },
 
     async setAccess(input) {
-      const seated = await seatedPlayer(input.slug, input.token)
+      const seated = await seatIn(input.slug, input.token)
       if (!seated.ok) return seated
       let code: AccessCode | null = null
       if (input.access === 'locked') {
@@ -277,7 +275,7 @@ export function postgresRooms(deps: RoomsDeps): {
     async setName(input) {
       const name = parseRoomName(input.name)
       if (name === undefined) return { ok: false, error: 'invalid_name' }
-      const seated = await seatedPlayer(input.slug, input.token)
+      const seated = await seatIn(input.slug, input.token)
       if (!seated.ok) return seated
       const booked = await run((db) =>
         bookName(db, { roomId: Number(seated.key), name, now: now() }),
