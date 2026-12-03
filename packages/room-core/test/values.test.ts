@@ -4,6 +4,7 @@ import {
   ACCESS_CODE_ALPHABET,
   generateAccessCode,
   parseAccessCode,
+  parseRoomName,
   parseSeatIndex,
   parseSlug,
   parseTopicRef,
@@ -21,6 +22,23 @@ describe('Slug', () => {
       expect(parseSlug(input)).toBeUndefined()
     },
   )
+})
+
+test('a name follows the rule exactly as typed, and is never a number', () => {
+  for (const name of ['team-alpha', 'abc', 'a1b', 'x'.repeat(30), 'sprint-42'])
+    expect(parseRoomName(name)).toBe(name as never)
+  for (const name of [
+    'Team-Alpha',
+    ' abc',
+    'ab',
+    'x'.repeat(31),
+    '123456',
+    '1234',
+    'a b',
+    'café',
+    'new',
+  ])
+    expect(parseRoomName(name)).toBeUndefined()
 })
 
 describe('v1 address', () => {

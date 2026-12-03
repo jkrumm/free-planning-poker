@@ -1,6 +1,6 @@
 import type { CommandResult, RoomClient, RoomClientState } from '@fpp/room-client'
 import type { Command, Fx } from '@fpp/room-core/types'
-import { useMemo, useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { type AppEnv, useAppEnv } from '../app-env.tsx'
 import { createFunnel } from './funnel.ts'
 
@@ -63,12 +63,28 @@ function roomStore(env: AppEnv, slug: string) {
       ...(code === undefined ? {} : { code }),
     })
   }
+  /** The address this store opened, and every primary address its room has named since. */
+  const addresses = new Set([slug])
+  const note = () => {
+    const primary = client?.state.getSnapshot().view?.room.slug
+    if (primary !== undefined) addresses.add(primary)
+  }
   return {
+    env,
+    /**
+     * Whether this store is the one for that address. A former primary counts: the page still stands at it while the
+     * room has already named the next one.
+     */
+    serves: (address: string) => addresses.has(address),
     subscribe: (listener: () => void) => {
       if (client === null) {
         const opened = open()
         client = opened
-        unwatch = opened.state.subscribe(() => funnel.view(opened.state.getSnapshot().view))
+        unwatch = opened.state.subscribe(() => {
+          note()
+          funnel.view(opened.state.getSnapshot().view)
+        })
+        note()
         funnel.view(opened.state.getSnapshot().view)
       }
       listeners += 1
@@ -97,10 +113,15 @@ function roomStore(env: AppEnv, slug: string) {
   }
 }
 
-/** The one hook that binds `@fpp/room-client`: the seat's view, its connection, and the commands. */
+/**
+ * The one hook that binds `@fpp/room-client`: the seat's view, its connection, and the commands. A change of the
+ * page's address to the room's new primary one keeps the client, so nobody leaves the table when a name is booked.
+ */
 export function useRoom(slug: string): UseRoom {
   const env = useAppEnv()
-  const store = useMemo(() => roomStore(env, slug), [env, slug])
+  const [held, setHeld] = useState(() => roomStore(env, slug))
+  const store = held.env === env && held.serves(slug) ? held : roomStore(env, slug)
+  if (store !== held) setHeld(store)
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot)
   return {
     state,

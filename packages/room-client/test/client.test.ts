@@ -720,6 +720,44 @@ describe('events', () => {
     }
     expect(recent.rooms[0]!.name).toBe('Sprint 12')
   })
+
+  test('a room that changes its address twice stays one entry, under the new one, with its pin', () => {
+    const t = start()
+    t.join(1)
+    const rename = (seq: number, slug: string) =>
+      t.sockets.last.serve({
+        frame: 'evt',
+        seq,
+        type: 'room.slugChanged',
+        payload: { slug },
+      } as never)
+    const rooms = () =>
+      (
+        JSON.parse(t.storage.items.get('fpp:v9:recent')!) as {
+          rooms: { slug: string; pinned: boolean }[]
+        }
+      ).rooms
+    rename(2, 'team-alpha')
+    const first = rooms()
+    t.storage.items.set(
+      'fpp:v9:recent',
+      JSON.stringify({ v: 1, rooms: first.map((room) => ({ ...room, pinned: true })) }),
+    )
+    rename(3, 'team-beta')
+    expect(rooms()).toHaveLength(1)
+    expect(rooms()[0]).toMatchObject({ slug: 'team-beta', pinned: true })
+
+    // Renamed while the page was away: only the welcome after the reconnect says so.
+    t.sockets.last.end(1006)
+    t.clock.advance(30_000)
+    t.sockets.last.open()
+    const view = t.room.view(0)
+    t.sockets.last.serve(
+      welcomeFrame({ ...view, room: { ...view.room, slug: 'team-gamma' as never } }, 4),
+    )
+    expect(rooms()).toHaveLength(1)
+    expect(rooms()[0]).toMatchObject({ slug: 'team-gamma', pinned: true })
+  })
 })
 
 describe('the end', () => {

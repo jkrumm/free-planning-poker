@@ -1,0 +1,144 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-03 16:05+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: ../../apps/room/src/features/address/address-sync.tsx
+msgid "The room's address is now {primary}."
+msgstr "The room's address is now {primary}."
+
+#: ../../apps/room/src/features/address/display-name.tsx
+msgid "Shown above the table and in the browser tab."
+msgstr "Shown above the table and in the browser tab."
+
+#: ../../apps/room/src/features/address/booking.tsx
+msgid "Free"
+msgstr "Free"
+
+#: ../../apps/room/src/features/address/feature.tsx
+msgid "Room address"
+msgstr "Room address"
+
+#: ../../apps/room/src/features/address/address-section.tsx
+msgid "Name: {slug}"
+msgstr "Name: {slug}"
+
+#: ../../apps/room/src/features/address/booking.tsx
+msgid "That name is taken. Try another."
+msgstr "That name is taken. Try another."
+
+#: ../../apps/room/src/features/address/booking.tsx
+msgid "Book name"
+msgstr "Book name"
+
+#: ../../apps/room/src/features/address/changed-hands-screen.tsx
+msgid "This address now leads to a different room than the one you remember."
+msgstr "This address now leads to a different room than the one you remember."
+
+#: ../../apps/room/src/features/address/changed-hands-screen.tsx
+msgid "This address leads to a different room now"
+msgstr "This address leads to a different room now"
+
+#: ../../apps/room/src/features/address/booking.tsx
+msgid "This name already leads to this room."
+msgstr "This name already leads to this room."
+
+#: ../../apps/room/src/features/address/booking.tsx
+msgid "Unknown"
+msgstr "Unknown"
+
+#: ../../apps/room/src/features/address/address-section.tsx
+msgid "Number: {slug}"
+msgstr "Number: {slug}"
+
+#: ../../apps/room/src/features/address/booking.tsx
+msgid "After a change, {primary} keeps leading here for 30 days."
+msgstr "After a change, {primary} keeps leading here for 30 days."
+
+#: ../../apps/room/src/features/address/booking.tsx
+msgid "The name could not be checked. You can still try to book it."
+msgstr "The name could not be checked. You can still try to book it."
+
+#: ../../apps/room/src/features/address/booking.tsx
+msgid "Change the room's name"
+msgstr "Change the room's name"
+
+#: ../../apps/room/src/features/address/changed-hands-screen.tsx
+msgid "The room you remember here was created on {date}. This address now leads to a different one, which may belong to another team."
+msgstr "The room you remember here was created on {date}. This address now leads to a different one, which may belong to another team."
+
+#: ../../apps/room/src/features/address/booking.tsx
+msgid "Current"
+msgstr "Current"
+
+#: ../../apps/room/src/features/address/booking.tsx
+msgid "Checking"
+msgstr "Checking"
+
+#: ../../apps/room/src/features/address/booking.tsx
+msgid "This is the room's name already."
+msgstr "This is the room's name already."
+
+#: ../../apps/room/src/features/address/booking.tsx
+msgid "Book a name for this room"
+msgstr "Book a name for this room"
+
+#: ../../apps/room/src/features/address/changed-hands-screen.tsx
+msgid "Go to your rooms"
+msgstr "Go to your rooms"
+
+#: ../../apps/room/src/features/address/booking.tsx
+msgid "Not allowed"
+msgstr "Not allowed"
+
+#: ../../apps/room/src/features/address/booking.tsx
+msgid "The room could not be reached. Try again."
+msgstr "The room could not be reached. Try again."
+
+#: ../../apps/room/src/features/address/booking.tsx
+msgid "That name is not allowed. Use letters, digits and hyphens."
+msgstr "That name is not allowed. Use letters, digits and hyphens."
+
+#: ../../apps/room/src/features/address/display-name.tsx
+msgid "Display name"
+msgstr "Display name"
+
+#: ../../apps/room/src/features/address/booking.tsx
+msgid "Saved. {former} keeps leading here for 30 days."
+msgstr "Saved. {former} keeps leading here for 30 days."
+
+#: ../../apps/room/src/features/address/booking.tsx
+msgid "Yours"
+msgstr "Yours"
+
+#: ../../apps/room/src/features/address/booking.tsx
+msgid "Only players can book a name."
+msgstr "Only players can book a name."
+
+#: ../../apps/room/src/features/address/booking.tsx
+msgid "Taken"
+msgstr "Taken"
+
+#: ../../apps/room/src/features/address/changed-hands-screen.tsx
+msgid "Open the new room"
+msgstr "Open the new room"
+
+#: ../../apps/room/src/features/address/display-name.tsx
+msgid "Save display name"
+msgstr "Save display name"
+
+#: ../../apps/room/src/features/address/booking.tsx
+msgid "Only players seated in this room can change this."
+msgstr "Only players seated in this room can change this."
+
+#: ../../apps/room/src/features/address/booking.tsx
+msgid "Use 3 to 30 characters: a to z, 0 to 9 and hyphens, with at least one letter."
+msgstr "Use 3 to 30 characters: a to z, 0 to 9 and hyphens, with at least one letter."
+
+#: ../../apps/room/src/features/address/booking.tsx
+msgid "This name can be booked."
+msgstr "This name can be booked."

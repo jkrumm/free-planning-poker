@@ -70,6 +70,21 @@ async function openSettings(page: Page, item: Case) {
   await page.locator(found.at).evaluate((element) => element.scrollIntoView({ block: 'start' }))
 }
 
+/** The address states: the settings sheet opened at "Room address", with a name typed where the state says one. */
+async function openAddress(page: Page, item: Case) {
+  const name = item.state.name
+  if (item.state.feature !== 'address' || name === 'changed-hands') return
+  await page.getByTestId('open-settings').click()
+  if (name === 'free' || name === 'taken') {
+    await page.getByTestId('book-name').fill(name === 'free' ? 'team-alpha' : 'team-beta')
+    await expect(page.getByTestId('name-check')).toHaveAttribute('data-state', name)
+  }
+  // The section from its title down, whatever stands above it in the sheet.
+  await page
+    .locator('[data-testid="settings-section"][data-section="address"]')
+    .evaluate((section) => section.scrollIntoView({ block: 'start' }))
+}
+
 const selected = selectCases(CASES, process.env['STATES']).filter(
   (item) => MODE !== 'shots' || item.shot,
 )
@@ -82,6 +97,7 @@ for (const item of selected) {
     await openFeedback(page, item)
     await openAccess(page, item)
     await openSettings(page, item)
+    await openAddress(page, item)
     if (item.shot) {
       const png = await page.screenshot({
         path: join(SHOTS_DIR, `${name}.png`),
@@ -91,6 +107,7 @@ for (const item of selected) {
         fullPage:
           !item.state.name.startsWith('feedback-') &&
           item.state.feature !== 'settings' &&
+          !(item.state.feature === 'address' && item.state.name !== 'changed-hands') &&
           !/^(invite-panel|lock-section)/.test(item.state.name),
         animations: 'disabled',
         caret: 'hide',

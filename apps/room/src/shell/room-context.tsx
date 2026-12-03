@@ -14,7 +14,10 @@ export type CommandGate = (command: Command, send: () => Promise<void>) => boole
 
 /** What the shell gives every feature: the room, the own seat, the device's preferences and the live region. */
 export type RoomContextValue = {
-  /** The address the page was opened at. */
+  /**
+   * The address the page stands at: the one it was opened at, and the room's primary one once the address bar follows
+   * it. The room client keeps the address it opened.
+   */
   readonly slug: string
   readonly state: RoomClientState
   /** What this seat sees; `null` until the room has sent it. */

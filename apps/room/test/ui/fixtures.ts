@@ -168,7 +168,25 @@ function accessView(name: string, view: View): View {
   }
 }
 
+/** The room of an address state: live, booked under a name, or at an address another room has since been given. */
+function addressClient(name: string, view: View): RoomClient {
+  if (name === 'changed-hands') return fixedClient(clientState('changed-hands', view))
+  // The scenario's own address is a name; a room starts under a number.
+  const slug = parseSlug(name === 'booked' ? 'team-alpha' : ADDRESS)!
+  return fixedClient(clientState('live', { ...view, room: { ...view.room, slug } }))
+}
+
+/** `GET /api/rooms/:slug` for the names the address states type: one free, one another room holds. */
+const addressLookup: AppEnv['fetch'] = async (url) => ({
+  status: 200,
+  json: async () =>
+    url.endsWith('/team-beta')
+      ? { state: 'held', createdAt: '2026-01-01T00:00:00Z' }
+      : { state: 'free' },
+})
+
 function clientOf(state: State, view: View): RoomClient {
+  if (state.feature === 'address') return addressClient(state.name, view)
   if (state.feature !== 'access')
     return fixedClient(
       clientState(STATUSES.find((status) => state.name === `status-${status}`) ?? 'live', view),
@@ -190,6 +208,7 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
       ? null
       : state.feature === 'access' ||
           state.feature === 'settings' ||
+          state.feature === 'address' ||
           status ||
           state.name === 'name' ||
           state.name.startsWith('feedback-')
@@ -208,7 +227,15 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
       throw new Error('the harness opens no socket')
     }) as unknown as ClientPorts['WebSocket'],
     storage,
-    timers: { now: () => now, setTimeout: () => 0, clearTimeout: () => {} },
+    // No timer runs, so nothing moves under a screenshot; the address field's lookup waits on one, so there they do.
+    timers:
+      state.feature === 'address'
+        ? {
+            now: () => now,
+            setTimeout: (run, ms) => window.setTimeout(run, ms),
+            clearTimeout: (handle) => window.clearTimeout(handle as number),
+          }
+        : { now: () => now, setTimeout: () => 0, clearTimeout: () => {} },
     signals: { onOnline: () => () => {}, onVisible: () => () => {} },
     random: () => 0.5,
   }
@@ -226,12 +253,14 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
     origin: 'https://example.com',
     // `new-failed` is answered with an error; every other request stays open.
     // `feedback-refused` is answered with a 429: the window of the feedback route, the refusal the panel shows.
-    fetch: () =>
-      state.name === 'new-failed'
-        ? Promise.resolve({ status: 500, json: async () => ({}) })
-        : state.name === 'feedback-refused'
-          ? Promise.resolve({ status: 429, json: async () => ({}) })
-          : new Promise(() => {}),
+    fetch: (url) =>
+      state.feature === 'address'
+        ? addressLookup(url)
+        : state.name === 'new-failed'
+          ? Promise.resolve({ status: 500, json: async () => ({}) })
+          : state.name === 'feedback-refused'
+            ? Promise.resolve({ status: 429, json: async () => ({}) })
+            : new Promise(() => {}),
     hash: () => '',
     copy: () => Promise.resolve(true),
     share: () => Promise.resolve(),

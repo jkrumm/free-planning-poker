@@ -7,6 +7,7 @@ import type { IdSource, RoomKey, RoomRuntime } from '@fpp/room-core/server'
 import {
   generateAccessCode,
   parseAccessCode,
+  parseRoomName,
   parseSlug,
   type AccessCode,
   type SeatIndex,
@@ -32,17 +33,6 @@ import type { Health } from '../http/app.ts'
 import type { TopicsBody } from '../http/history.ts'
 import type { Failure, ReadError, RoomsApi, SeatError } from '../http/rooms.ts'
 import type { RoomDirectory } from '../ws/edge.ts'
-
-const NUMBER_ONLY = /^\d+$/
-
-/** Words the room app's own addresses take: `/room/new` creates a room, so a team may not book it. */
-const RESERVED_NAMES: ReadonlySet<string> = new Set(['new'])
-
-/** A name as the rule has it (3 to 30 of a-z, 0-9 and -, one letter at least), exactly as typed, or undefined. */
-export function parseName(input: string): Slug | undefined {
-  const slug = parseSlug(input)
-  return slug === input && !NUMBER_ONLY.test(slug) && !RESERVED_NAMES.has(slug) ? slug : undefined
-}
 
 /** `count` numbers of `NUMBER_DIGITS` digits, each uniformly drawn from `bytes`. */
 export function drawNumbers(bytes: IdSource['bytes'], count: number): string[] {
@@ -188,7 +178,7 @@ export function postgresRooms(deps: RoomsDeps): {
     },
 
     async create(input) {
-      const name = input.name === undefined ? undefined : parseName(input.name)
+      const name = input.name === undefined ? undefined : parseRoomName(input.name)
       if (input.name !== undefined && name === undefined)
         return { ok: false, error: 'invalid_name' }
       const created = await run((db) =>
@@ -285,7 +275,7 @@ export function postgresRooms(deps: RoomsDeps): {
     },
 
     async setName(input) {
-      const name = parseName(input.name)
+      const name = parseRoomName(input.name)
       if (name === undefined) return { ok: false, error: 'invalid_name' }
       const seated = await seatedPlayer(input.slug, input.token)
       if (!seated.ok) return seated

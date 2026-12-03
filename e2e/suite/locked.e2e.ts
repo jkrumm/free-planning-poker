@@ -68,8 +68,11 @@ test('a typed password travels in the fragment; the bare link shows one field an
   const { seats, slug, join, visit } = await room(1, { names: ['Ottilie'] })
   const [owner] = seats
   if (owner === undefined) throw new Error('one seat')
+  await owner.page.getByTestId('open-settings').click()
   await owner.page.getByTestId('room-title').fill('Quartz squad')
   await owner.page.getByTestId('room-title-save').click()
+  await owner.page.keyboard.press('Escape')
+  await expect(owner.page.getByTestId('settings-sheet')).toHaveCount(0)
   await expect(owner.page.getByRole('heading', { level: 1 })).toHaveText('Quartz squad')
 
   await lock(owner.page, { typed: PASSWORD })
