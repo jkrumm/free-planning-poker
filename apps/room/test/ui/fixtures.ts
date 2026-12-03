@@ -149,6 +149,7 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
     activate,
     prefersDark: () => matchMedia('(prefers-color-scheme: dark)').matches,
     prefersReducedMotion: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+    watchSystem: () => () => {},
     newAvatar: () => 'seed',
     reload: () => {},
   }

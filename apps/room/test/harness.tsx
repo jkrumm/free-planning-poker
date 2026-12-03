@@ -223,12 +223,13 @@ export async function openSeat(
     },
     prefersDark: () => false,
     prefersReducedMotion: () => true,
+    watchSystem: () => () => {},
     newAvatar: () => 'seed',
     reload: () => {},
   }
   await act(async () => env.activate('en'))
   const history = createMemoryHistory({ initialEntries: [options.path] })
-  const router = createAppRouter(history)
+  const router = createAppRouter(history, options.features)
   const container = document.createElement('div')
   document.body.append(container)
   const root: Root = createRoot(container)

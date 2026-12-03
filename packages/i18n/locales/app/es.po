@@ -107,10 +107,6 @@ msgstr ""
 msgid "Median {value}"
 msgstr ""
 
-#: ../../apps/room/src/shell/people-rail.tsx
-msgid "All 30 player seats are taken, so you watch as a spectator. Become a player when a seat is free."
-msgstr ""
-
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "The room did not accept that."
 msgstr ""
@@ -169,6 +165,10 @@ msgstr ""
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "spectator"
+msgstr ""
+
+#: ../../apps/room/src/shell/people-rail.tsx
+msgid "All {max} player seats are taken, so you watch as a spectator. Become a player when a seat is free."
 msgstr ""
 
 #: ../../apps/room/src/table-entry.ts

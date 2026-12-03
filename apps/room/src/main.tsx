@@ -62,6 +62,15 @@ const env: AppEnv = {
   ),
   prefersDark: () => window.matchMedia('(prefers-color-scheme: dark)').matches,
   prefersReducedMotion: () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  watchSystem: (listener) => {
+    const queries = ['(prefers-color-scheme: dark)', '(prefers-reduced-motion: reduce)'].map(
+      (query) => window.matchMedia(query),
+    )
+    for (const query of queries) query.addEventListener('change', listener)
+    return () => {
+      for (const query of queries) query.removeEventListener('change', listener)
+    }
+  },
   newAvatar: () => crypto.randomUUID().slice(0, 8),
   reload: () => window.location.reload(),
 }

@@ -5,9 +5,9 @@ const registry = () => import('../shell/registry.ts')
 
 /** `/room/<slug>/<page>`: the page a feature registered under that path, in the room's frame; any other is not found. */
 export const Route = createFileRoute('/room/$slug/$page')({
-  beforeLoad: async ({ params }) => {
-    const { FEATURES } = await registry()
-    const Page = FEATURES.find((feature) => feature.route?.path === params.page)?.route?.Page
+  beforeLoad: async ({ params, context }) => {
+    const features = context.features ?? (await registry()).FEATURES
+    const Page = features.find((feature) => feature.route?.path === params.page)?.route?.Page
     if (Page === undefined) throw notFound()
     return { Page }
   },

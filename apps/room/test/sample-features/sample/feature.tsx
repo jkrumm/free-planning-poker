@@ -23,6 +23,8 @@ export const feature = defineFeature({
   },
   screens: { kicked: () => <span data-testid="sample-screen" /> },
   dock: { order: 99, Dock: () => <span data-testid="sample-dock" /> },
+  center: () => <span data-testid="sample-center" />,
+  route: { path: 'sample', Page: () => <span data-testid="sample-page" /> },
   commands: [
     {
       id: 'ping',
