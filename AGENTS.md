@@ -77,8 +77,9 @@ Placed by `basalt-ui init`, refreshed by `basalt-ui sync` (`--check` gates drift
 
 - `basalt-charts` (`apps/room/src/**`): `.claude/rules/basalt-charts.md`
 - `basalt-page` (`apps/room/src/**`): `.claude/rules/basalt-page.md`
+- `basalt-site` (`apps/site/src/**`): `.claude/rules/basalt-site.md`
 - `basalt-state` (`apps/room/src/**`): `.claude/rules/basalt-state.md`
-- `basalt-tokens` (`apps/room/src/**`): `.claude/rules/basalt-tokens.md`
+- `basalt-tokens` (`apps/room/src/**`, `apps/site/src/**`): `.claude/rules/basalt-tokens.md`
 - `basalt-ui` (`apps/room/src/**`): `.claude/rules/basalt-ui.md`
 
 **Before guessing an import**, read `node_modules/basalt-ui/docs/<name>.md` (`basalt-ui doctor` prints where it is installed). Primitives are `node_modules/basalt-ui/src/ui/<name>.tsx`, or `src/components/ui` once ejected. A missing export is a recipe in `docs/recipes/`.
@@ -90,6 +91,7 @@ Placed by `basalt-ui init`, refreshed by `basalt-ui sync` (`--check` gates drift
 - `/basalt-design`: build or restyle a screen: question first, then the form, then the marks, then a look at 1800 and 390 wide. Reads `DESIGN.md`; its Direction is never yours to write.
 - `/basalt-charts`: any chart, sparkline, heat grid or data mark, and a list that follows a chart's focus; load it together with `/basalt-design`.
 - `/basalt-app`: set up, upgrade or migrate the app (`init`, `doctor`, `sync`), wire the shell, the router or a live query.
+- `/basalt-site`: set up the site, pick a page type (landing, guide or article, docs), add an island, verify a static page ships no script.
 - `basalt-design-reviewer` (subagent, `.claude/agents/basalt-design-reviewer.md`): scores a `basalt-ui shot` out dir per component; run it after every round, never on your own work. Without it, say "reviewer not run".
 
 **Run the local bin** (`./node_modules/.bin/basalt-ui` or a package script), never `bunx`, `init` included: install `basalt-ui` first, then run `init` once from the local bin. In a workspace: the app package's `node_modules/.bin/basalt-ui`. Run `bun run check` before reporting done.

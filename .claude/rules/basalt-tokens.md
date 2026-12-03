@@ -3,6 +3,7 @@ source: basalt-ui
 description: Color, scheme and spacing — every value is a token, never a literal.
 paths:
   - 'apps/room/src/**'
+  - 'apps/site/src/**'
 ---
 
 # Basalt Tokens

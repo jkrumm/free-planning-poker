@@ -14,6 +14,7 @@ export default {
     '.stylelintrc.basalt.json',
     'apps/*/src/tokens.css',
     'apps/*/src/basalt.tokens.css',
+    'apps/*/src/tokens.json',
     '**/routeTree.gen.ts',
     // The .po catalogues are written by Lingui only.
     'packages/i18n/locales/**',

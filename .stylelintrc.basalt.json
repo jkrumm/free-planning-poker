@@ -55,6 +55,48 @@
     },
     {
       "files": [
+        "apps/site/src/**"
+      ],
+      "rules": {
+        "declaration-property-value-disallowed-list": [
+          {
+            "/^(?:scroll-)?(?:padding|margin)(?:-[a-z]+)*$|^(?:grid-)?(?:row-|column-)?gap$|^inset(?:-[a-z]+)*$|^(?:top|right|bottom|left)$/": [
+              "/(?<![\\w])[+-]?(?:\\d*\\.)?\\d+(?:px|rem|em|ex|ch|lh|rlh|cap|ic|vw|vh|vmin|vmax|vi|vb|[sld]v[whib]|[sld]vmin|[sld]vmax|cq[whib]|cqmin|cqmax|pt|pc|cm|mm|q|in)\\b/i",
+              "/calc\\((?!\\s*var\\(--basalt-space\\)\\s*\\*\\s*-?(?:\\d+|(?:[0-3])?\\.5)\\s*\\))/i"
+            ],
+            "/^font(?:-size)?$/": [
+              "/(?<![\\w])[+-]?(?:\\d*\\.)?\\d+(?:px|rem|em|ex|ch|lh|rlh|cap|ic|vw|vh|vmin|vmax|vi|vb|[sld]v[whib]|[sld]vmin|[sld]vmax|cq[whib]|cqmin|cqmax|pt|pc|cm|mm|q|in)\\b/i",
+              "/\\bcalc\\(/i"
+            ],
+            "/^z-index$/": [
+              "/^\\s*[+-]?0*(?:[4-9]|[1-9]\\d+)\\s*$/"
+            ],
+            "/^(?:background(?:-[a-z]+)*|border(?:-[a-z]+)*|outline(?:-[a-z]+)*|box-shadow)$/": [
+              "/var\\(\\s*--(?:basalt|color)-(?:(?:good|warn|bad|info|brand|chart|seq|destructive)(?:-[a-z0-9-]+)?|[a-z0-9-]*-tint)\\s*[,)]/i"
+            ],
+            "/.*/": [
+              "/color-mix\\((?!\\s*in\\s+[a-z0-9-]+(?:\\s+(?:shorter|longer|increasing|decreasing)\\s+hue)?\\s*,\\s*(?:var\\(--basalt-[a-z0-9-]+\\)|transparent)(?:\\s+[\\d.]+%)?\\s*,\\s*(?:var\\(--basalt-[a-z0-9-]+\\)|transparent)(?:\\s+[\\d.]+%)?\\s*\\))/i"
+            ],
+            "/^color$/": [
+              "/var\\(\\s*--(?:basalt|color)-(?:brand-fill|dim-bar|chart-1|chart-2|chart-3|chart-4|chart-5|seq-1|seq-2|seq-3|seq-4|seq-5|[a-z0-9-]*-tint)\\s*[,)]/i"
+            ],
+            "/^grid-(?:template(?:-columns|-rows)?|auto-(?:columns|rows))$/": [
+              "/(?<![\\w])[+-]?(?:\\d*\\.)?\\d+(?:px|rem|em|ex|ch|lh|rlh|cap|ic|vw|vh|vmin|vmax|vi|vb|[sld]v[whib]|[sld]vmin|[sld]vmax|cq[whib]|cqmin|cqmax|pt|pc|cm|mm|q|in)\\b/i"
+            ],
+            "/^(?:transition|animation)(?:-(?:duration|delay|timing-function))?$/": [
+              "/(?<![\\w.])(?!-?0+(?:\\.0+)?m?s(?![\\w-]))-?(?:\\d+\\.\\d+|\\.\\d+|\\d+)m?s(?![\\w-])/i",
+              "/(?<![\\w-])(?:cubic-bezier|steps|linear)\\(/i",
+              "/(?<![\\w-])(?:ease|ease-in|ease-out|ease-in-out|linear)(?![\\w-])/i"
+            ]
+          },
+          {
+            "message": "Disallowed `%s: %s`. By property: padding, margin, gap and inset (top, right, bottom, left) take calc(var(--basalt-space) * n), n a ladder step (integers, and halves below 4: p-4 is calc(var(--basalt-space) * 4)), a --basalt-rhythm-* token in prose, 0, auto or %, never a raw length or another calc(); font size takes a --basalt-text-* token, never a raw length or calc(); z-index takes a layer, var() of one of --basalt-z-sticky, --basalt-z-bar, --basalt-z-panel, --basalt-z-chrome, --basalt-z-overlay, --basalt-z-toast, or 0 to 3 for the order inside one part, never a layer number; background, border, outline and shadow take the color role of their surface, never a status, chart or brand color: a status color or tint is Status, Badge, DeltaBadge or a Num tone, a chart color belongs to a chart kind, and only a brand tint is var(--basalt-selected) or a surface token; color-mix runs over --basalt tokens or transparent only; color takes a text role (Status or Num tone from parts; text-good or text-brand at bridge), never a fill-only role (chart, seq, the brand fill, a status tint); grid-template, grid-template-columns and -rows, grid-auto-columns and -rows size tracks by fr, auto or minmax(0,1fr), never a raw length; transition and animation take their time and easing from the motion scale: var(--basalt-dur-*) and var(--basalt-ease-*), never a literal time, a cubic-bezier, steps or linear timing function, or an easing keyword (0s and 0ms, the reduced-motion end state, stay legal)."
+          }
+        ]
+      }
+    },
+    {
+      "files": [
         "arena/entries/**"
       ],
       "rules": {
@@ -100,7 +142,10 @@
     "apps/arena/src/tokens.css",
     "apps/arena/src/basalt.tokens.css",
     "apps/room/src/tokens.css",
-    "apps/room/src/basalt.tokens.css"
+    "apps/room/src/basalt.tokens.css",
+    "apps/site/src/tokens.css",
+    "apps/site/src/basalt.tokens.css",
+    "apps/site/src/tokens.json"
   ],
   "rules": {
     "color-no-hex": [

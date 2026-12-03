@@ -11,15 +11,22 @@
   },
   "dependencies": {
     "@astrojs/mdx": "8.1.6",
+    "@astrojs/react": "7.1.9",
     "@astrojs/rss": "4.0.19",
     "@astrojs/sitemap": "3.7.6",
     "@fontsource/inter": "5.3.0",
     "@fpp/telemetry": "workspace:*",
     "@resvg/resvg-js": "2.6.2",
     "astro": "7.4.13",
-    "satori": "0.63.2"
+    "basalt-ui": "3.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "satori": "0.63.2",
+    "tailwindcss": "4.3.5"
   },
   "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@tailwindcss/vite": "4.3.5",
     "wrangler": "4.168.0"
   }
 }
