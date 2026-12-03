@@ -11,7 +11,7 @@ type Handler<E> = { bivarianceHack(event: E): void }['bivarianceHack']
 export type SocketLike = {
   onopen: Handler<unknown> | null
   onmessage: Handler<{ readonly data: unknown }> | null
-  onclose: Handler<{ readonly code: number }> | null
+  onclose: Handler<{ readonly code: number; readonly reason?: string }> | null
   onerror: Handler<unknown> | null
   send(data: string): void
   close(code?: number): void

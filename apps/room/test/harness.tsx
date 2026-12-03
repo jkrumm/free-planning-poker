@@ -160,7 +160,7 @@ function socketsOf(world: World, ip: string, opened: string[]): ClientPorts['Web
     const socket = {
       onopen: null as ((event: unknown) => void) | null,
       onmessage: null as ((event: { data: unknown }) => void) | null,
-      onclose: null as ((event: { code: number }) => void) | null,
+      onclose: null as ((event: { code: number; reason?: string }) => void) | null,
       onerror: null as ((event: unknown) => void) | null,
       send: (data: string) => world.net.send(link!, JSON.parse(data) as object),
       close: (code?: number) => {
@@ -170,7 +170,7 @@ function socketsOf(world: World, ip: string, opened: string[]): ClientPorts['Web
     }
     const client: Client = {
       frame: (frame) => socket.onmessage?.({ data: JSON.stringify(frame) }),
-      close: (code) => socket.onclose?.({ code }),
+      close: (code, reason) => socket.onclose?.({ code, reason: reason ?? '' }),
     }
     if (world.line.down) {
       queueMicrotask(() => socket.onclose?.({ code: 1006 }))

@@ -10,6 +10,7 @@ import {
   findCard,
   FX_TYPES,
   LIMITS,
+  parsePauseReason,
   parseSlug,
   PROTOCOL_VERSION,
   type Command,
@@ -86,6 +87,8 @@ export type RoomClientState = {
   readonly build: string | null
   /** In status `locked`: a code was sent and refused (as against none held). */
   readonly codeRefused: boolean
+  /** In status `locked`: until when, on the client's clock, the room takes no password after too many wrong ones. */
+  readonly pausedUntil: number | null
   /** In status `changed-hands`: when this device remembers the room as created, and when the address's room was. */
   readonly changedHands: { readonly remembered: number; readonly found: number } | null
   /** Reactions and pokes of the last `EFFECT_TTL_MS`, oldest first. */
@@ -149,6 +152,7 @@ const INITIAL: RoomClientState = {
   closeCode: null,
   build: null,
   codeRefused: false,
+  pausedUntil: null,
   changedHands: null,
   effects: [],
 }
@@ -371,7 +375,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     }
     ws.onclose = (closing) => {
       if (mine !== generation) return
-      closed(closing.code)
+      closed(closing.code, closing.reason)
     }
     ws.onerror = null
   }
@@ -422,7 +426,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     set({ status })
   }
 
-  function closed(closeCode: number) {
+  function closed(closeCode: number, reason = '') {
     const sawSeat = sentToken !== null || welcomed
     closeSocket()
     clear(stableTimer)
@@ -440,12 +444,19 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
         forgetSeat()
         set({ status: 'connecting', view: null })
         return openSocket()
-      case CLOSE_CODES.access_required:
-        if (codeSource === 'recent' && sentCode !== undefined && slug !== undefined)
+      case CLOSE_CODES.access_required: {
+        const pause = parsePauseReason(reason)
+        // During a pause nothing says the password was wrong: a remembered one is kept for after it.
+        const refused = pause === null && sentCode !== undefined
+        if (refused && codeSource === 'recent' && slug !== undefined)
           store.recent.update(slug, { code: null })
         code = undefined
-        set({ codeRefused: sentCode !== undefined })
+        set({
+          codeRefused: refused,
+          pausedUntil: pause === null ? null : timers.now() + pause * 1000,
+        })
         return stop('locked')
+      }
       case CLOSE_CODES.draining:
         startLossTimer()
         set({ status: state.status === 'live' ? 'draining' : state.status })
@@ -705,7 +716,12 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     halted = false
     started = true
     attempt = 0
-    set({ status: 'connecting', codeRefused: false, view: token === null ? null : state.view })
+    set({
+      status: 'connecting',
+      codeRefused: false,
+      pausedUntil: null,
+      view: token === null ? null : state.view,
+    })
     openSocket()
   }
 

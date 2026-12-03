@@ -8,7 +8,7 @@
  */
 import { seatOf as seatIn } from '../kernel/kernel.evolve.ts'
 import { project } from '../project.ts'
-import { CLOSE_CODES, PROTOCOL_VERSION } from '../protocol/names.ts'
+import { CLOSE_CODES, pauseReason, PROTOCOL_VERSION } from '../protocol/names.ts'
 import { CmdFrameSchema, FxFrameSchema, HelloFrameSchema } from '../protocol/schema.ts'
 import type {
   Access,
@@ -518,10 +518,10 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
     idle(room)
   }
 
-  function refuse(conn: Conn, code: number) {
+  function refuse(conn: Conn, code: number, reason?: string) {
     if (conns.get(conn.id) !== conn) return
     forget(conn)
-    transport.close(conn.id, code)
+    transport.close(conn.id, code, reason)
     telemetry.closed(code)
   }
 
@@ -601,8 +601,16 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
     return false
   }
 
+  /** What a 4005 says besides its code: how long the pause on this room or address still runs, if one does. */
+  function pauseOf(room: Live, ip: string): string | undefined {
+    const left =
+      Math.max(room.attempts.blockedUntil, addresses.get(ip)?.blockedUntil ?? 0) - clock.now()
+    return left > 0 ? pauseReason(Math.ceil(left / 1000)) : undefined
+  }
+
   function enter(room: Live, conn: Conn, hello: HelloFrame) {
-    if (!admitted(room, conn, hello.code)) return refuse(conn, CLOSE_CODES.access_required)
+    if (!admitted(room, conn, hello.code))
+      return refuse(conn, CLOSE_CODES.access_required, pauseOf(room, conn.ip))
 
     // A lost seat is taken back by name: its index and name, never its hidden vote or its old secret.
     const lost = room.state.seats.find(

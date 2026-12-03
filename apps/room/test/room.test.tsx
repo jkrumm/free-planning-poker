@@ -153,6 +153,28 @@ test('after five wrong passwords the locked screen says when to try again', asyn
   await ann.unmount()
 })
 
+test('a pause other people started says so, even for the right password', async () => {
+  const world = createWorld({ code: 'blue sky' })
+  const seats = []
+  for (const [index, ip] of ['192.0.2.60', '192.0.2.61'].entries()) {
+    const seat = await openSeat(world, { path: `/room/${ADDRESS}`, ip, profile: `P${index}` })
+    for (let attempt = 1; attempt <= 5; attempt += 1) {
+      await seat.type(seat.byId('code-input'), `wrong ${attempt}`)
+      await seat.submit(seat.byId('code-submit'))
+    }
+    seats.push(seat)
+  }
+  const ann = await openSeat(world, {
+    path: `/room/${ADDRESS}`,
+    ip: '192.0.2.62',
+    profile: 'Ann',
+    hash: encodeURIComponent('blue sky'),
+  })
+  expect(ann.byId('code-paused').textContent).toMatch(/Try again in \d+ seconds/)
+  expect(ann.maybeById('code-refused')).toBeNull()
+  for (const seat of [...seats, ann]) await seat.unmount()
+})
+
 test('Invite copies the link at once and says so; alone, the invitation is at the centre of the table', async () => {
   const world = createWorld()
   const shared: string[] = []

@@ -60,6 +60,7 @@ export function clientState(status: ClientStatus, view: View): RoomClientState {
     closeCode: null,
     build: null,
     codeRefused: false,
+    pausedUntil: null,
     changedHands: null,
     effects: [],
   }
@@ -122,31 +123,6 @@ const recentRooms = (store: LocalStore): void => {
     })
 }
 
-/** A client that answers a password as the room does a wrong one: connecting, then locked and refused again. */
-function refusingClient(view: View): RoomClient {
-  let state = clientState('locked', view)
-  const listeners = new Set<() => void>()
-  const move = (next: RoomClientState) => {
-    state = next
-    for (const listener of listeners) listener()
-  }
-  return {
-    ...fixedClient(state),
-    state: {
-      subscribe: (listener) => {
-        listeners.add(listener)
-        return () => void listeners.delete(listener)
-      },
-      getSnapshot: () => state,
-    },
-    submitCode: () => {
-      const refused = state
-      move(clientState('connecting', view))
-      setTimeout(() => move({ ...refused }), 20)
-    },
-  }
-}
-
 /** The password of the locked states: one a person typed, with a space and a letter of their language. */
 const PASSWORD = 'Grüne Wiese 7'
 
@@ -185,14 +161,19 @@ const addressLookup: AppEnv['fetch'] = async (url) => ({
       : { state: 'free' },
 })
 
-function clientOf(state: State, view: View): RoomClient {
+function clientOf(state: State, view: View, now: number): RoomClient {
   if (state.feature === 'address') return addressClient(state.name, view)
   if (state.feature !== 'access')
     return fixedClient(
       clientState(STATUSES.find((status) => state.name === `status-${status}`) ?? 'live', view),
     )
   if (state.name === 'locked-wrong') return fixedClient(clientState('locked', view))
-  if (state.name === 'locked-refused') return refusingClient(view)
+  if (state.name === 'locked-paused')
+    return fixedClient({
+      ...clientState('locked', view),
+      codeRefused: false,
+      pausedUntil: now + 60_000,
+    })
   return fixedClient(clientState('live', accessView(state.name, view)))
 }
 
@@ -242,7 +223,7 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
   const store = createLocalStore({ storage, now: () => now, random: ports.random })
   if (state.name !== 'name') store.profile.set({ name: 'Mara', avatar: 'seed' })
   if (state.name === 'recent') recentRooms(store)
-  const client = frame === null ? null : clientOf(state, frame.view)
+  const client = frame === null ? null : clientOf(state, frame.view, now)
   const env: AppEnv = {
     ports,
     store,

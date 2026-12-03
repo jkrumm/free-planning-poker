@@ -38,7 +38,7 @@ async function openFeedback(page: Page, item: Case) {
   await page.getByTestId('feedback-form').scrollIntoViewIfNeeded()
 }
 
-/** The access states: the panel opened, the lock section in the settings sheet, or five wrong passwords tried. */
+/** The access states: the panel opened, or the lock section in the settings sheet. */
 async function openAccess(page: Page, item: Case) {
   if (item.state.feature !== 'access') return
   const name = item.state.name
@@ -49,13 +49,6 @@ async function openAccess(page: Page, item: Case) {
   if (name === 'lock-section') {
     await page.getByTestId('open-settings').click()
     await expect(page.getByTestId('access-state')).toBeVisible()
-  }
-  if (name !== 'locked-refused') return
-  // The screen's first refusal is the fixture's; four more make the five that pause an address.
-  for (let attempt = 0; attempt < 4; attempt += 1) {
-    await page.getByTestId('code-input').fill(`wrong ${attempt}`)
-    await page.getByTestId('code-submit').click()
-    await expect(page.getByTestId(attempt < 3 ? 'code-refused' : 'code-paused')).toBeVisible()
   }
 }
 

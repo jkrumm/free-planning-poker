@@ -49,7 +49,7 @@ function simSockets(net: Network, ip: string): SocketConstructor {
     }
     const client: Client = {
       frame: (frame) => socket.onmessage?.({ data: JSON.stringify(frame) }),
-      close: (code) => socket.onclose?.({ code }),
+      close: (code, reason) => socket.onclose?.({ code, reason: reason ?? '' }),
     }
     const link = net.connect(client, { room: ROOM, ip })
     queueMicrotask(() => socket.onopen?.({}))
