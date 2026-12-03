@@ -7,7 +7,7 @@ import { describe, expect, test } from 'bun:test'
 import { PROFILES } from '@fpp/room-core/sim'
 import { project } from '@fpp/room-core/server'
 import { startBots } from '../src/bots.ts'
-import { createRoomClient } from '../src/index.ts'
+import { createRoomClient, EFFECT_TTL_MS } from '../src/index.ts'
 import { ADDRESS, playBots, world } from './sim-harness.ts'
 
 const SEEDS = 500
@@ -52,6 +52,43 @@ describe('the client on the simulator', () => {
     expect(JSON.stringify(first.w.inspect()!.state)).toBe(JSON.stringify(second.w.inspect()!.state))
     first.bots.stop()
     second.bots.stop()
+  })
+})
+
+describe('effects through the runtime', () => {
+  test('a poke reaches every seat with its sender, is dropped after a while, and one per 2 s leaves', async () => {
+    const w = world(12, PROFILES.calm)
+    const ask = (n: number, name: string) =>
+      createRoomClient({
+        slug: ADDRESS,
+        profile: { name, avatar: name },
+        origin: 'http://sim.test',
+        ports: w.portsFor(n),
+      })
+    const ada = ask(0, 'Ada')
+    await w.advance(500)
+    const bo = ask(1, 'Bo')
+    w.watched.push(ada, bo)
+    await w.advance(1000)
+    const to = bo.state.getSnapshot().view!.self
+    const from = ada.state.getSnapshot().view!.self
+
+    expect(ada.sendFx({ type: 'seat.poke', payload: { to } })).toBe(true)
+    expect(ada.sendFx({ type: 'seat.poke', payload: { to } })).toBe(false)
+    await w.advance(500)
+    for (const client of [ada, bo])
+      expect(client.state.getSnapshot().effects).toEqual([
+        expect.objectContaining({ type: 'seat.poke', payload: { to }, from }),
+      ])
+    await w.advance(EFFECT_TTL_MS)
+    expect(bo.state.getSnapshot().effects).toEqual([])
+    expect(ada.sendFx({ type: 'seat.react', payload: { emoji: '👍', to: null } })).toBe(true)
+    await w.advance(500)
+    expect(bo.state.getSnapshot().effects.map((effect) => effect.type)).toEqual(['seat.react'])
+    expect(w.check.violations).toEqual([])
+    ada.dispose()
+    bo.dispose()
+    expect(ada.sendFx({ type: 'seat.poke', payload: { to } })).toBe(false)
   })
 })
 

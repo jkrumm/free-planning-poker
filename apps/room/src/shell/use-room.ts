@@ -1,5 +1,5 @@
 import type { CommandResult, RoomClient, RoomClientState } from '@fpp/room-client'
-import type { Command } from '@fpp/room-core/types'
+import type { Command, Fx } from '@fpp/room-core/types'
 import { useMemo, useSyncExternalStore } from 'react'
 import { type AppEnv, useAppEnv } from '../app-env.tsx'
 import { createFunnel } from './funnel.ts'
@@ -18,11 +18,14 @@ const CONNECTING: RoomClientState = {
   build: null,
   codeRefused: false,
   changedHands: null,
+  effects: [],
 }
 
 export type UseRoom = {
   readonly state: RoomClientState
   readonly send: (command: Command) => Promise<CommandResult>
+  /** A reaction or a poke; `false` when it did not leave. */
+  readonly sendFx: (fx: Fx) => boolean
   readonly submitCode: (code: string) => void
   readonly acceptNewRoom: () => void
   readonly rejoin: () => void
@@ -87,6 +90,7 @@ function roomStore(env: AppEnv, slug: string) {
       funnel.command(command, result.ok)
       return result
     },
+    sendFx: (fx: Fx) => client?.sendFx(fx) ?? false,
     submitCode: (code: string) => client?.submitCode(code),
     acceptNewRoom: () => client?.acceptNewRoom(),
     rejoin: () => client?.rejoin(),
@@ -101,6 +105,7 @@ export function useRoom(slug: string): UseRoom {
   return {
     state,
     send: store.send,
+    sendFx: store.sendFx,
     submitCode: store.submitCode,
     acceptNewRoom: store.acceptNewRoom,
     rejoin: store.rejoin,
