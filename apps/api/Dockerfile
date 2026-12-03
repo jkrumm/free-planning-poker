@@ -64,11 +64,14 @@ COPY --from=build /app/apps/api/dist/main.js /app/main.js
 COPY --from=build /app/apps/api/drizzle /app/drizzle
 COPY --from=build /app/apps/room/dist /app/room
 
-# The commit the image was built from, as the estate's service.version (the short hash, or local). Last, so a new
-# commit rebuilds one metadata layer and not the copies above.
+# The commit the image was built from, as the build argument OTEL_SERVICE_VERSION carries it (a short hash from the
+# deploy builds, `local` without one): the estate's service.version, and the API's build version (welcome.build, the
+# fpp.build label, /api/version), read as APP_VERSION. Last, so a new commit rebuilds one metadata layer and not the
+# copies above.
 ARG OTEL_SERVICE_VERSION=local
 ENV OTEL_SERVICE_VERSION=${OTEL_SERVICE_VERSION} \
-    GIT_SHA=${OTEL_SERVICE_VERSION}
+    GIT_SHA=${OTEL_SERVICE_VERSION} \
+    APP_VERSION=${OTEL_SERVICE_VERSION}
 
 USER bun
 EXPOSE 7740
