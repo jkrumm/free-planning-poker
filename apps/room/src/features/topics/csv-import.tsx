@@ -48,7 +48,7 @@ export function CsvImport(props: { readonly file: CsvFile; readonly add: AddTopi
 function Preview(props: {
   readonly topics: readonly TopicInput[]
   readonly add: AddTopics
-  readonly onTaken: (count: number) => void
+  readonly onTaken: (sent: readonly TopicInput[], count: number) => void
   readonly onDone: () => void
 }) {
   const { t } = useLingui()
@@ -103,7 +103,7 @@ function Preview(props: {
           loading={sending}
           onClick={() =>
             void add(topics).then(({ added, failed }) =>
-              failed ? props.onTaken(added) : props.onDone(),
+              failed ? props.onTaken(topics, added) : props.onDone(),
             )
           }
         >
