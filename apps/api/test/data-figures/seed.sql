@@ -35,7 +35,7 @@ SELECT id, room_id, topic_id, no, 1, '{"id": "fibonacci"}'::jsonb, revealed_at -
   revealed_at, votes, 0,
   CASE WHEN v9 THEN jsonb_build_array(jsonb_build_object('label', '5', 'count', votes)) ELSE '[]'::jsonb END,
   consensus, false,
-  CASE WHEN v9 THEN NULL ELSE jsonb_build_object('average', 5, 'lowest', 5, 'highest', 5, 'count', votes) END
+  CASE WHEN v9 THEN NULL ELSE jsonb_build_object('average', 5, 'lowest', CASE WHEN consensus THEN 5 ELSE 3 END, 'highest', 5, 'count', votes) END
 FROM seeded;
 
 INSERT INTO fpp.stat_daily (day, metric, dimension, value) VALUES

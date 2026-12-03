@@ -85,7 +85,7 @@
     {
       "id": "cards",
       "query": "apps/api/src/jobs/data-figures/queries/cards.sql",
-      "sha256": "693c97a39b26a7eb4c0e8052a8bed162590acfe2b713c557c468b8799b7499aa",
+      "sha256": "58ee6018b2860a2de26053a5cbc1b240e88d8f3577d36a02f4ff261060d2257a",
       "measure": "share",
       "span": {
         "from": "2025-12-01",
@@ -97,49 +97,49 @@
           "cell": "3",
           "count": 26718,
           "total": 87129,
-          "rooms": 1295
+          "rooms": 916
         },
         {
           "series": "fibonacci",
           "cell": "2",
           "count": 21170,
           "total": 87129,
-          "rooms": 1295
+          "rooms": 741
         },
         {
           "series": "fibonacci",
           "cell": "5",
           "count": 18099,
           "total": 87129,
-          "rooms": 1295
+          "rooms": 872
         },
         {
           "series": "fibonacci",
           "cell": "1",
           "count": 10108,
           "total": 87129,
-          "rooms": 1295
+          "rooms": 481
         },
         {
           "series": "fibonacci",
           "cell": "8",
           "count": 7737,
           "total": 87129,
-          "rooms": 1295
+          "rooms": 570
         },
         {
           "series": "fibonacci",
           "cell": "13",
           "count": 2513,
           "total": 87129,
-          "rooms": 1295
+          "rooms": 308
         },
         {
           "series": "fibonacci",
           "cell": "21",
           "count": 784,
           "total": 87129,
-          "rooms": 1295
+          "rooms": 186
         }
       ]
     },
@@ -274,9 +274,7 @@
         {
           "series": "",
           "cell": "5",
-          "count": 1949,
-          "total": 16071,
-          "rooms": 205
+          "suppressed": true
         },
         {
           "series": "",
@@ -322,9 +320,7 @@
         {
           "series": "",
           "cell": "04",
-          "count": 140,
-          "total": 16071,
-          "rooms": 21
+          "suppressed": true
         },
         {
           "series": "",

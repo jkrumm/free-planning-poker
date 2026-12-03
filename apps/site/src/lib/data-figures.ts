@@ -62,8 +62,3 @@ export function totalOf(figure: Figure, series = ''): number | undefined {
   const published = figure.cells.filter((entry): entry is PublishedCell => 'count' in entry)
   return published.find((entry) => entry.series === series)?.total
 }
-
-/** When the page's content last changed: the entry's own date, or the day the figures were computed if later. */
-export function modifiedOn(entry: Date, generatedOn: string): Date {
-  return new Date(Math.max(entry.getTime(), Date.parse(`${generatedOn}T00:00:00Z`)))
-}
