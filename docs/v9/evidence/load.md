@@ -81,6 +81,18 @@ The new API's core was nearly full for the storm. The latency it caused is insid
 - **Two harness faults were found and fixed on the way**, both of the generator's side: a delivery was not counted for a seat whose welcome arrived before the first event of a command was seen (47 to 59 false errors in the handoff run), and the first proxy, Caddy, stopped after reaching 110 MiB of its 128 MiB limit as the sockets arrived, and the run went with it. HAProxy replaced it.
 - The handoff's latency is the client's waiting more than the server's work: a seat does not reconnect before its first wait, and the proxy does not route to the new container before two health checks fail. Both belong to the topology (`research/r10-deploy-topology.md`, section 6), not to this row to tune.
 
+## Rerun on basalt-server's lifecycle, 2026-12-03
+
+Row `v9-api-basalt-server` moved the drain into basalt-server's lifecycle steps and `/api/health` onto its report, so both runs were repeated at `6ad0170` (the API image `fpp-api:load-6ad0170`, the same API code), with master at `0a13b2c` run once with the handoff the same hour as the control. The host's load average was 43 to 78 from other work, against a quiet host on 2026-11-22.
+
+| Run | p99 outside the handoff | Votes missing | Errors | Old container exit | Upgrades ended before a welcome | Resume p50, p99 |
+|-|-|-|-|-|-|-|
+| steady, this row | 32 ms | 0 of 15,000 | 0 of 41,104 | none | none counted | 875, 2,000 ms (104 seats) |
+| handoff, this row | 8 ms | 0 of 15,000 | 0 of 46,128 | 0 after 554 ms | 586 | 4,636, 5,673 ms (5,128 seats) |
+| handoff, master | 55 ms | 0 of 15,000 | 0 of 46,117 | 0 after 1,201 ms | 1,076 | 5,622, 6,919 ms (5,117 seats) |
+
+Every threshold is met in all three. The upgrades that end before a welcome are retried by the seat, and their count follows the host's load (6 on the quiet host of run 2, 1,076 on master today), not the drain. After the handoff run all 500 rooms belong to one owner at epoch 2.
+
 ## Found, not fixed
 
 - The API answers 500 to a request with no `Host` header (HTTP/1.0 health checks), `issue_3056`. The proxy's check sends HTTP/1.1 with a `Host`.
