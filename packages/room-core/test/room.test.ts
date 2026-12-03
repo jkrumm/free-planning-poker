@@ -86,6 +86,19 @@ describe('seats', () => {
     )
   })
 
+  test('a gone seat that turned spectator cannot return through its presence to a full spectator table', () => {
+    const { room, players, watchers } = table(1, LIMITS.spectators)
+    const [seat] = players
+    expect(watchers).toHaveLength(LIMITS.spectators)
+    server(room, { type: 'seat.setConnection', payload: { seat: seat!, presence: 'gone' } })
+    send(room, seat!, { type: 'seat.setRole', payload: { seat: seat!, role: 'spectator' } })
+    expectRejected(
+      send(room, seat!, { type: 'seat.setPresence', payload: { presence: 'active' } }),
+      'spectators_full',
+    )
+    expect(check(room.state)).toEqual([])
+  })
+
   test('indices are never reused', () => {
     const { room, players } = table(2)
     send(room, players[1]!, { type: 'seat.leave', payload: {} })

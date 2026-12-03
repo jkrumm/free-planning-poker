@@ -35,6 +35,10 @@ const roomFor = (kernel: Kernel, role: Role): Rejection | undefined => {
   return reject(role === 'player' ? 'players_full' : 'spectators_full')
 }
 
+/** A gone seat counts for nothing, so a change of its presence that brings it back needs room in its role. */
+const comingBack = (kernel: Kernel, seat: Seat): Rejection | undefined =>
+  seat.presence === 'gone' ? roomFor(kernel, seat.role) : undefined
+
 const untitled = (ctx: Ctx): Topic => ({
   id: ctx.newId(),
   title: null,
@@ -66,6 +70,8 @@ export function decideKernel(
     }
     case 'seat.setPresence': {
       if (command.payload.presence === me.presence) return []
+      const full = comingBack(state, me)
+      if (full) return full
       return [
         { type: 'seat.presenceChanged', payload: { seat: by, presence: command.payload.presence } },
       ]
@@ -208,10 +214,8 @@ export function decideKernelServer(
       if (seat === undefined) return reject('seat_unknown')
       const presence: Presence = command.payload.presence
       if (seat.presence === presence) return []
-      if (seat.presence === 'gone') {
-        const full = roomFor(state, seat.role)
-        if (full) return full
-      }
+      const full = comingBack(state, seat)
+      if (full) return full
       return [{ type: 'seat.presenceChanged', payload: { seat: seat.index, presence } }]
     }
     case 'room.setAccess': {
