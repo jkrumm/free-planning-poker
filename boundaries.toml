@@ -1,6 +1,6 @@
 # The repo map of docs/v9/ARCHITECTURE.md (Repo map) and the module classes of docs/v9/ENGINEERING.md (What a script
-# enforces), as data. scripts/boundaries.ts reads it in `make check-fast`. A directory under apps/ or packages/, e2e/ or arena/
-# that is not listed here fails the check: a new module states its arrows when it is created.
+# enforces), as data. scripts/boundaries.ts reads it in `make check-fast`. A directory with a source file under apps/ or
+# packages/, e2e/ or arena/ that is not listed here fails the check: a new module states its arrows when it is created.
 #
 # imports: workspace packages the module may import. types: packages it may import types from, and nothing else.
 # tests_only: only test files may import the package.
