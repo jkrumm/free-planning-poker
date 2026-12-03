@@ -294,7 +294,7 @@ describe('the lock', () => {
     expect(room.reasons.get(await room.connect({}, '192.0.2.10'))).toBeUndefined()
   })
 
-  test('raising the access epoch closes the other seats with 4004 and keeps the one who locked', async () => {
+  test('raising the access epoch closes the other seats with 4005 and keeps the one who locked', async () => {
     const room = harness()
     const ada = await room.connect()
     const bo = await room.connect({ name: 'Bo' })
@@ -306,14 +306,50 @@ describe('the lock', () => {
       reseat: true,
     })
     expect(result).toEqual({ ok: true, accessEpoch: 1 })
-    expect(room.closes.get(bo)).toBe(4004)
+    expect(room.closes.get(bo)).toBe(4005)
     expect(room.closes.has(ada)).toBe(false)
     expect(room.state().seats[1]!.presence).toBe('gone')
-    expect(room.closes.get(await room.connect({ name: 'Bo', seatToken: boToken }))).toBe(4004)
+    expect(room.closes.get(await room.connect({ name: 'Bo', seatToken: boToken }))).toBe(4005)
     const back = await room.connect({ seatToken: room.welcome(ada).seatToken })
     expect(room.welcome(back).seat).toBe(0 as SeatIndex)
     // With the new code Bo takes the old place back by name.
     expect(room.welcome(await room.connect({ name: 'Bo', code: 'NEU' })).seat).toBe(1 as SeatIndex)
+  })
+
+  test('a removed seat is never sent the new code, and its resumes count as no attempt', async () => {
+    const room = harness({ code: 'alt' })
+    const ada = await room.connect({ code: 'alt' })
+    const bo = await room.connect({ name: 'Bo', code: 'alt' })
+    const { seatToken } = room.welcome(bo)
+    room.runtime.setAccess(ROOM, {
+      access: 'locked',
+      code: parseAccessCode('neu')!,
+      by: room.welcome(ada).seat,
+      reseat: true,
+    })
+    expect(JSON.stringify(room.of(bo))).not.toContain('neu')
+    expect(JSON.stringify(room.of(ada))).toContain('neu')
+    // The old password beside the old token is not compared: no pause, however often.
+    for (let attempt = 0; attempt < RUNTIME_LIMITS.roomAttempts; attempt += 1) {
+      const again = await room.connect({ name: 'Bo', seatToken, code: 'alt' })
+      expect(room.closes.get(again)).toBe(4005)
+    }
+    expect(room.welcome(await room.connect({ name: 'Cy', code: 'neu' })).seat).toBe(2 as SeatIndex)
+  })
+
+  test('a removed seat of a room that is open since sits down again', async () => {
+    const room = harness({ code: 'alt' })
+    const ada = await room.connect({ code: 'alt' })
+    const bo = await room.connect({ name: 'Bo', code: 'alt' })
+    const { seatToken } = room.welcome(bo)
+    room.runtime.setAccess(ROOM, {
+      access: 'open',
+      code: null,
+      by: room.welcome(ada).seat,
+      reseat: true,
+    })
+    expect(room.closes.get(bo)).toBe(4004)
+    expect(room.closes.get(await room.connect({ name: 'Bo', seatToken }))).toBe(4004)
   })
 })
 

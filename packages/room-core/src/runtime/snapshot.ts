@@ -14,7 +14,7 @@ export type SeatSecret = {
   readonly seat: SeatIndex
   /** SHA-256 of the seat token, hex. */
   readonly hash: string
-  /** The room's access epoch when the seat was minted; a lower one than the room's is closed with 4004. */
+  /** The room's access epoch when the seat was minted; a lower one than the room's is closed with 4005 in a locked room, 4004 in an open one. */
   readonly epoch: number
   /** The UTC day of the seat's last vote that reached history as an estimating day, or null. */
   readonly votedOn: string | null

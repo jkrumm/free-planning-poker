@@ -236,6 +236,8 @@ export function createBot(
         forget()
         return drop(rng.int(500, 5000))
       case 4005:
+        // After a seat: removed by a reseat. The old token goes, and the next hello brings the room's code.
+        forget()
         tries += 1
         if (tries > 6) {
           bot.phase = 'done'

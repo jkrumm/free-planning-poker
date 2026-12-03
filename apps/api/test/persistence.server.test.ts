@@ -182,11 +182,11 @@ describe('the lock', () => {
       auth(alice.welcome.seatToken),
     )
     expect(replaced.status).toBe(200)
-    expect((await bob.client.closed).code).toBe(CLOSE_CODES.expired)
+    expect((await bob.client.closed).code).toBe(CLOSE_CODES.access_required)
     const again = await TestClient.open(api.ws(slug))
     open.push(again)
     again.send(hello({ name: 'Bob', seatToken: bob.welcome.seatToken }))
-    expect((await again.closed).code).toBe(CLOSE_CODES.expired)
+    expect((await again.closed).code).toBe(CLOSE_CODES.access_required)
   })
 
   test('a generated code has six characters of the alphabet and opens the room in hello', async () => {

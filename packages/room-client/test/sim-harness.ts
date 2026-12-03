@@ -6,6 +6,7 @@ import {
   project,
   createRoomRuntime,
   DEFAULT_SETTINGS,
+  type AccessChange,
   type RoomRuntime,
 } from '@fpp/room-core/server'
 import {
@@ -169,6 +170,7 @@ export function world(
     violations,
     watched,
     inspect: () => runtime?.inspect(ROOM),
+    setAccess: (change: AccessChange) => runtime!.setAccess(ROOM, change),
     caughtUp: () => caughtUp,
     advance: async (ms: number) => {
       // Sockets opened outside the scheduler announce themselves in a microtask.
