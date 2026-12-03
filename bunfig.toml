@@ -10,3 +10,13 @@ linker = "isolated"
 [test]
 # Lingui macros and .po catalogues for the room app's component tests (apps/room/test/lingui-bun.ts); lazy, so other tests pay nothing.
 preload = ["./apps/room/test/lingui-bun.ts"]
+# The per-file coverage floor, which only rises (docs/development.md, Coverage). Bun 1.4 skips the threshold with "lcov" alone,
+# so "text" stays: it prints the table that names the file under the floor.
+coverage = true
+coverageReporter = ["text", "lcov"]
+coverageSkipTestFiles = true
+# Test support (fixtures, harnesses, contract suites) is no product code: it does not set the floor.
+coveragePathIgnorePatterns = ["**/test/**"]
+# The lowest per-file figure of each bun test run (unit, server, arena, site), rounded down to two decimals. One threshold
+# serves every run, since bunfig.toml is read by each of them.
+coverageThreshold = { lines = 0.02, functions = 0 }

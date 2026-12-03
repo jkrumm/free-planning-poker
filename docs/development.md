@@ -38,6 +38,21 @@ Each step prints `==> <step>`; a failure prints `==> FAILED: <step>` and stops t
 
 `make check` runs the server tier through `factory slot run` where the factory CLI exists; `project.yaml` declares it as the step `test-server` with `remote: true`, so the factory may run it on its Linux step host (PostgreSQL 16 there, 18 in CI).
 
+## Coverage
+
+`bunfig.toml`'s `[test]` section turns coverage on for every `bun test` run (unit, server, arena, site) and sets `coverageThreshold = { lines = 0.02, functions = 0 }`. Bun reads one `bunfig.toml`, so one threshold serves all four runs: it is the lowest per-file figure over them, rounded down to two decimals, measured on 2026-12-03. Test support (`**/test/**`) is not counted.
+
+| Run | Lowest file, lines | Lowest file, functions |
+|-|-|-|
+| unit (`check-fast`) | `apps/api/src/db/topics.ts` 5.38% | `apps/api/src/app/history.ts` 0% |
+| server (`make test-server`) | `packages/room-core/src/sim/invariants.ts` 2.25% | `packages/room-core/src/check.ts` 0% |
+| arena (`make arena`) | `packages/room-core/src/sim/invariants.ts` 2.25% | `packages/room-core/src/check.ts` 0% |
+| site (`make site`) | `packages/telemetry/src/umami-script.ts` 13.33% | `apps/site/src/lib/robots.ts` 0% |
+
+The functions floor is 0 because some files have no function run in a run; it cannot trip. A file loaded by no test is not in the report at all. Bun exits 1 when a floor fails, but its output does not name the file: raising the floor to 0.99 failed the run and printed the usual table with `0 fail`.
+
+Measured `make check-fast-steps` wall clock (budget 60 s, slot queue excluded): 18.8 s before, one run; 12.5 s and 11.5 s after, with the coverage on. The unit tier took 8.7 s without coverage and 7.2 to 8.8 s with it. Other leads' load on the mini moves these figures.
+
 ## Tests
 
 - **A port** comes from `freePort()` (`@fpp/test-kit/port`): the OS hands one out on 127.0.0.1.
