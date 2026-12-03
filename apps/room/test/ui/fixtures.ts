@@ -46,6 +46,7 @@ export function clientState(status: ClientStatus, view: View): RoomClientState {
     build: null,
     codeRefused: false,
     changedHands: null,
+    effects: [],
   }
   const none = { view: null, seq: 0 }
   switch (status) {
@@ -73,6 +74,7 @@ export function clientState(status: ClientStatus, view: View): RoomClientState {
 const fixedClient = (state: RoomClientState): RoomClient => ({
   state: { subscribe: () => () => {}, getSnapshot: () => state },
   send: async () => ({ ok: true }),
+  sendFx: () => true,
   submitCode: () => {},
   acceptNewRoom: () => {},
   rejoin: () => {},

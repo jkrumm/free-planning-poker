@@ -8,13 +8,17 @@ import { evolveView, withOwnVote } from '@fpp/room-core/view'
 import {
   CLOSE_CODES,
   findCard,
+  FX_TYPES,
+  LIMITS,
   parseSlug,
   PROTOCOL_VERSION,
   type Command,
   type Event,
+  type Fx,
   type HelloFrame,
   type NackReason,
   type RoundId,
+  type SeatIndex,
   type ServerFrame,
   type Slug,
   type View,
@@ -38,6 +42,21 @@ export type PendingCommand = {
   readonly id: string
   readonly command: Command
   readonly sentAt: number
+}
+
+/** How long a received effect stays in the state before it is dropped. */
+export const EFFECT_TTL_MS = 4_000
+/** The most effects held at once: a full table throwing in the same instant. */
+const EFFECTS_MAX = 50
+
+/** A short-lived effect as it arrived (`fx` frame): never part of the view, never stored. */
+export type RoomEffect = Fx & {
+  /** Unique for the life of the client. */
+  readonly id: string
+  /** The seat that sent it, this one included. */
+  readonly from: SeatIndex
+  /** When it arrived, on the client's clock. */
+  readonly at: number
 }
 
 /** A nack's reason, or why no answer will come: `offline` (not connected, not worth queueing) or `lost` (its seat or connection ended first). */
@@ -69,6 +88,8 @@ export type RoomClientState = {
   readonly codeRefused: boolean
   /** In status `changed-hands`: when this device remembers the room as created, and when the address's room was. */
   readonly changedHands: { readonly remembered: number; readonly found: number } | null
+  /** Reactions and pokes of the last `EFFECT_TTL_MS`, oldest first. */
+  readonly effects: readonly RoomEffect[]
 }
 
 export type RoomClientOptions = {
@@ -94,6 +115,11 @@ export type RoomClient = {
   }
   /** Sends a command. A vote or a clear waits for a lost connection and is sent again after the resume; anything else is refused with `offline`. */
   readonly send: (command: Command) => Promise<CommandResult>
+  /**
+   * Sends a reaction or a poke, which nobody answers. `false` when it did not leave: no connection, or the seat's last
+   * one is under 2 s old (the room would drop it).
+   */
+  readonly sendFx: (fx: Fx) => boolean
   /** In status `locked`: connects again with this code. */
   readonly submitCode: (code: string) => void
   /** In status `changed-hands`: takes the address's room as a new one, forgetting the old one's password, and joins it. */
@@ -124,6 +150,7 @@ const INITIAL: RoomClientState = {
   build: null,
   codeRefused: false,
   changedHands: null,
+  effects: [],
 }
 
 const isRecord = (input: unknown): input is Record<string, unknown> =>
@@ -163,6 +190,9 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
   let lastSeq = 0
   let attempt = 0
   let counter = 0
+  let effectCounter = 0
+  let lastFx: number | null = null
+  const effectTimers = new Set<unknown>()
   let latestVote: string | null = null
   /** The own vote the server last acknowledged and nobody cleared: re-asserted when a welcome of the same round lacks it. */
   let confirmed: { readonly round: RoundId; readonly card: string } | null = null
@@ -451,9 +481,27 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
         return answer(frame.id, { ok: false, reason: frame.reason })
       case 'ping':
         return transmit({ frame: 'pong' })
+      case 'fx':
+        return arrived(frame)
       default:
         return
     }
+  }
+
+  /** An effect of any seat. A type this build does not know, or a frame without its sender, is ignored. */
+  function arrived(frame: Extract<ServerFrame, { frame: 'fx' }>) {
+    const { seat: from, type, payload } = frame
+    if (typeof from !== 'number' || !isRecord(payload)) return
+    if (!(FX_TYPES as readonly string[]).includes(type)) return
+    effectCounter += 1
+    const id = `${session}-fx-${effectCounter}`
+    const effect = { type, payload, id, from, at: timers.now() } as RoomEffect
+    set({ effects: [...state.effects, effect].slice(-EFFECTS_MAX) })
+    const handle = timers.setTimeout(() => {
+      effectTimers.delete(handle)
+      set({ effects: state.effects.filter((held) => held.id !== id) })
+    }, EFFECT_TTL_MS)
+    effectTimers.add(handle)
   }
 
   function welcome(frame: Extract<ServerFrame, { frame: 'welcome' }>) {
@@ -607,6 +655,15 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     })
   }
 
+  function sendFx(fx: Fx): boolean {
+    if (disposed || halted || !welcomed || socket === null) return false
+    const now = timers.now()
+    if (lastFx !== null && now - lastFx < LIMITS.fxIntervalMs) return false
+    lastFx = now
+    transmit({ frame: 'fx', type: fx.type, payload: fx.payload })
+    return true
+  }
+
   function submitCode(typed: string) {
     if (state.status !== 'locked' || typed.length === 0) return
     code = typed
@@ -676,6 +733,8 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     clear(reconnectTimer)
     clear(lossTimer)
     clear(stableTimer)
+    for (const handle of effectTimers) clear(handle)
+    effectTimers.clear()
     failPending('offline')
     listeners.clear()
   }
@@ -719,6 +778,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
       getSnapshot: () => state,
     },
     send,
+    sendFx,
     submitCode,
     acceptNewRoom,
     rejoin,
