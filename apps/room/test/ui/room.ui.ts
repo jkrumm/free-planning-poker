@@ -3,10 +3,10 @@
  * `UI_MODE`: `test` compares each screenshot with its baseline, `update` rewrites the baselines, `shots` only writes
  * the PNGs. The PNG of a case is written before anything is asserted, so a failing case still shows its screen.
  */
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 import { join } from 'node:path'
 import { expectAccessible } from './axe.ts'
-import { CASES, nameOf, selectCases } from './cases.ts'
+import { CASES, nameOf, selectCases, type Case } from './cases.ts'
 import { mount } from './mount.ts'
 import { expectNoOverflow } from './overflow.ts'
 import { MODE, SHOTS_DIR } from './paths.ts'
@@ -18,6 +18,26 @@ import { MODE, SHOTS_DIR } from './paths.ts'
  */
 const COMPARISON = { threshold: 0.2, maxDiffPixels: 0 }
 
+/**
+ * The feedback states: the panel open (from the room menu below 1100 px, beside the table above it), then filled, and
+ * sent for the refused state, which the fixture answers with a 429.
+ */
+async function openFeedback(page: Page, item: Case) {
+  const name = item.state.name
+  if (!name.startsWith('feedback-')) return
+  if (item.width < 1100) {
+    await page.getByTestId('room-menu').click()
+    await page.locator('[data-testid="open-panel"][data-panel="feedback"]').click()
+  }
+  if (name === 'feedback-empty') return
+  await page.getByTestId('feedback-title').fill('Tiles overlap')
+  await page.getByTestId('feedback-text').fill('Below 360 px')
+  if (name !== 'feedback-refused') return
+  await page.getByTestId('feedback-send').click()
+  await expect(page.getByTestId('feedback-refused')).toBeVisible()
+  await page.getByTestId('feedback-form').scrollIntoViewIfNeeded()
+}
+
 const selected = selectCases(CASES, process.env['STATES']).filter(
   (item) => MODE !== 'shots' || item.shot,
 )
@@ -27,10 +47,13 @@ for (const item of selected) {
   const name = nameOf(item)
   test(name, async ({ page }) => {
     await mount(page, item)
+    await openFeedback(page, item)
     if (item.shot) {
       const png = await page.screenshot({
         path: join(SHOTS_DIR, `${name}.png`),
-        fullPage: true,
+        // A full-page capture re-lays the wide room out at the page's height and drops the panel's values (a viewport
+        // capture of the same DOM keeps them), so the feedback states capture the viewport, with the form scrolled into view.
+        fullPage: !item.state.name.startsWith('feedback-'),
         animations: 'disabled',
         caret: 'hide',
       })

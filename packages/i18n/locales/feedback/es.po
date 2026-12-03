@@ -1,0 +1,59 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-03 11:40+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: es\n"
+
+#: ../../apps/room/src/features/feedback/panel.tsx
+msgid "Send more feedback"
+msgstr ""
+
+#: ../../apps/room/src/features/feedback/panel.tsx
+msgid "One line summary"
+msgstr ""
+
+#: ../../apps/room/src/features/feedback/panel.tsx
+msgid "Title"
+msgstr ""
+
+#: ../../apps/room/src/features/feedback/panel.tsx
+msgid "The message could not be delivered. Your text is still here; send it again."
+msgstr ""
+
+#: ../../apps/room/src/features/feedback/panel.tsx
+msgid "Too many messages came from this device in a short time. Wait a few minutes and send again."
+msgstr ""
+
+#: ../../apps/room/src/features/feedback/panel.tsx
+msgid "Feedback cannot be sent from this server right now. Try again later."
+msgstr ""
+
+#: ../../apps/room/src/features/feedback/panel.tsx
+msgid "Add a title for your feedback."
+msgstr ""
+
+#: ../../apps/room/src/features/feedback/panel.tsx
+msgid "The title or the details are too long. Shorten them and send again."
+msgstr ""
+
+#: ../../apps/room/src/features/feedback/feature.tsx
+#: ../../apps/room/src/features/feedback/panel.tsx
+msgid "Send feedback"
+msgstr ""
+
+#. placeholder {0}: i18n.number(text.length)
+#. placeholder {1}: i18n.number(TEXT_MAX)
+#: ../../apps/room/src/features/feedback/panel.tsx
+msgid "{0} of {1} characters"
+msgstr ""
+
+#: ../../apps/room/src/features/feedback/panel.tsx
+msgid "Details (optional)"
+msgstr ""
+
+#: ../../apps/room/src/features/feedback/panel.tsx
+msgid "Thank you. Your feedback was sent."
+msgstr ""

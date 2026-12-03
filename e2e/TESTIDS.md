@@ -99,3 +99,12 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `book-name`, `book-name-submit` | field and button: book a name |
 | `room-address` | text: the room's primary address |
 | `access-outcome` | status of the last lock or name request; `data-outcome` |
+| **Feedback (the panel)** | |
+| `feedback-form` | the form: a title and optional details, sent to the factory's door |
+| `feedback-title` | field: the title, required, at most 200 characters |
+| `feedback-text` | field: the details, optional, at most 2,000 characters |
+| `feedback-count` | the count of the details, "n of 2,000 characters" |
+| `feedback-send` | button: send the feedback |
+| `feedback-refused` | alert: a send that did not go; `data-outcome` is `untitled`, `invalid`, `busy`, `unavailable` or `failed`; the text stays |
+| `feedback-sent` | the thank-you line that replaces the form once a message is sent |
+| `feedback-again` | button: send another message |

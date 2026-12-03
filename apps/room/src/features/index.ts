@@ -4,6 +4,7 @@
  * this line is all a feature changes outside its directory, and removing it removes the feature. How to add one:
  * apps/room/AGENTS.md.
  */
+export { feature as feedback } from './feedback/feature.tsx'
 export { feature as language } from './language/feature.tsx'
 export { feature as plainAccess } from './plain-access/feature.tsx'
 export { feature as plainRound } from './plain-round/feature.tsx'
