@@ -1,6 +1,6 @@
 import { currentRound } from '@fpp/room-core/view'
 import { useLingui } from '@lingui/react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useAppEnv } from '../app-env.tsx'
 import {
   commandOf,
@@ -33,7 +33,9 @@ function useRoomClock(counting: boolean): number {
     tick()
     return () => timers.clearTimeout(handle)
   }, [counting, timers])
-  return counting ? now : timers.now()
+  // The tick's state lags by up to one tick, and by the whole quiet time on the render that starts counting: never older
+  // than the clock.
+  return counting ? Math.max(now, timers.now()) : timers.now()
 }
 
 /** The table in the box the layout gives it, with the room's view, the person's preferences and the catalogue's words. */
@@ -48,6 +50,9 @@ export function TableStage() {
   const now = useRoomClock(
     round !== null && (round.countdown !== null || round.timerEndsAt !== null),
   )
+  // A theme of `system` follows the system while the room is open, as basalt-ui's provider does for the page.
+  const dark = useSyncExternalStore(env.watchSystem, env.prefersDark)
+  const reducedMotion = useSyncExternalStore(env.watchSystem, env.prefersReducedMotion)
   const Center = features.find((feature) => feature.center !== undefined)?.center
   return (
     <div ref={box} data-testid="table" className="flex min-h-96 flex-col">
@@ -56,10 +61,7 @@ export function TableStage() {
           view={tableView(view, state.ownVote)}
           now={now}
           size={size}
-          preferences={tablePreferences(prefs, {
-            dark: env.prefersDark(),
-            reducedMotion: env.prefersReducedMotion(),
-          })}
+          preferences={tablePreferences(prefs, { dark, reducedMotion })}
           messages={tableMessages(i18n.locale)}
           onIntent={(intent) => {
             const command = commandOf(intent, view)

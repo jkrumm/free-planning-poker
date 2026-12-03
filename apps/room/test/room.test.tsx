@@ -302,7 +302,7 @@ test('a basalt-ui part renders in the plain room: the error screen names itself 
 const inDocument = (id: string) => document.querySelectorAll(`[data-testid="${id}"]`).length
 
 describe('the room shell and its registry', () => {
-  test('a feature of one directory and one line shows its header item, panel, settings section, screen and command; without the line, none', async () => {
+  test('a feature of one directory and one line shows its header item, panel, settings section, dock, table center, page, screen and command; without the line, none', async () => {
     const [{ featuresOf }, app, sample] = await Promise.all([
       import('../src/shell/registry.ts'),
       import('../src/features/index.ts'),
@@ -318,9 +318,11 @@ describe('the room shell and its registry', () => {
         header: ann.maybeById('sample-header') !== null,
         panel: ann.maybeById('sample-panel') !== null,
         dock: ann.maybeById('sample-dock') !== null,
+        center: ann.maybeById('sample-center') !== null,
         section: false,
         command: false,
         screen: false,
+        page: false,
       }
       await ann.click(ann.byId('open-settings'))
       shown.section = inDocument('sample-section') > 0
@@ -337,6 +339,8 @@ describe('the room shell and its registry', () => {
         ben.allById('kick').find((button) => button.closest('[data-self="false"]') !== null)!,
       )
       shown.screen = ann.maybeById('sample-screen') !== null
+      await ben.navigate(`/room/${ADDRESS}/sample`)
+      shown.page = ben.maybeById('sample-page') !== null
       await ann.unmount()
       await ben.unmount()
       return shown
@@ -345,17 +349,21 @@ describe('the room shell and its registry', () => {
       header: true,
       panel: true,
       dock: true,
+      center: true,
       section: true,
       command: true,
       screen: true,
+      page: true,
     })
     expect(await seen(false)).toEqual({
       header: false,
       panel: false,
       dock: false,
+      center: false,
       section: false,
       command: false,
       screen: false,
+      page: false,
     })
   })
 

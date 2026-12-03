@@ -33,6 +33,8 @@ export type AppEnv = {
   readonly prefersDark: () => boolean
   /** Whether the system asks for reduced motion now. */
   readonly prefersReducedMotion: () => boolean
+  /** Calls the listener when the system's scheme or motion preference changes; returns the unsubscribe. */
+  readonly watchSystem: (listener: () => void) => () => void
   /** A seed for a new seat's avatar. */
   readonly newAvatar: () => string
   readonly reload: () => void

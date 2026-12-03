@@ -1,7 +1,14 @@
-import { createRootRoute, Outlet, useMatches } from '@tanstack/react-router'
+import { createRootRouteWithContext, Outlet, useMatches } from '@tanstack/react-router'
 import { AppHeader } from '../features/language/app-header.tsx'
 
-export const Route = createRootRoute({ component: Root })
+import type { RoomFeature } from '../shell/feature.ts'
+
+/** What every route's `beforeLoad` receives: a test's registry, else none (the app's own is loaded with the room). */
+export interface RouterContext {
+  readonly features: readonly RoomFeature[] | undefined
+}
+
+export const Route = createRootRouteWithContext<RouterContext>()({ component: Root })
 
 /** Every page but a room carries the app's header; a room draws its own bar. */
 function Root() {

@@ -1,5 +1,5 @@
 import { currentRound } from '@fpp/room-core/view'
-import type { Seat } from '@fpp/room-core/types'
+import { LIMITS, type Seat } from '@fpp/room-core/types'
 import { msg, plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { useControl } from 'basalt-ui'
@@ -21,9 +21,6 @@ const PRESENCE = {
   reconnecting: msg`reconnecting`,
   gone: msg`left`,
 } as const
-
-/** The room's limit of players (docs/v9/ARCHITECTURE.md, Room model): the next one is seated as a spectator. */
-const PLAYERS_MAX = 30
 
 /**
  * Everybody in the room, players first and spectators apart (docs/v9/UX.md, The room): presence, whether a seat has
@@ -167,13 +164,15 @@ function OwnSeat() {
   const [name] = useControl(nameControl)
   if (self === undefined || view === null) return null
   const players = view.seats.filter((seat) => seat.role === 'player').length
-  const seatedAsSpectator = self.role === 'spectator' && players >= PLAYERS_MAX
+  // The room's limit of players (docs/v9/ARCHITECTURE.md, Room model): the next one is seated as a spectator.
+  const max = LIMITS.players
+  const seatedAsSpectator = self.role === 'spectator' && players >= max
   const next = self.role === 'player' ? 'spectator' : 'player'
   return (
     <div className="flex flex-col gap-3 border-t border-border px-2 pt-3">
       {seatedAsSpectator ? (
         <Alert tone="info" title={t`The table is full`}>
-          {t`All 30 player seats are taken, so you watch as a spectator. Become a player when a seat is free.`}
+          {t`All ${max} player seats are taken, so you watch as a spectator. Become a player when a seat is free.`}
         </Alert>
       ) : null}
       <form

@@ -3,13 +3,18 @@ import { routerDefaults } from 'basalt-ui/router'
 import { RoutePending } from './components/route-pending.tsx'
 import { NotFound } from './features/lobby/not-found.tsx'
 import { routeTree } from './routeTree.gen.ts'
+import type { RoomFeature } from './shell/feature.ts'
 
-/** The app's router; a test passes a memory history, the page uses the browser's. */
-export function createAppRouter(history?: RouterHistory) {
+/**
+ * The app's router; a test passes a memory history, the page uses the browser's. `features` replaces the registry for a
+ * test, as the shell's `FeaturesProvider` does; unset, a feature page is looked up in `src/features/index.ts`.
+ */
+export function createAppRouter(history?: RouterHistory, features?: readonly RoomFeature[]) {
   const defaults = routerDefaults()
   const router = createRouter({
     routeTree,
     ...defaults.options,
+    context: { features },
     defaultPendingComponent: RoutePending,
     // Lazy: its basalt-ui page parts are not part of the entry, which the budget counts.
     defaultErrorComponent: lazyRouteComponent(
