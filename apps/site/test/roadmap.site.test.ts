@@ -16,8 +16,11 @@ describe.each(realOutputs)('roadmap, build %s', (output) => {
 
   test('ships no script element but its structured data', async () => {
     const html = await readText(outputRoot(output), 'roadmap.html')
+    // The two inline scripts of basalt-ui's head (theme boot, header and switch) are on every page: scripts.site.test.ts.
     expect(
-      html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, ''),
+      html
+        .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '')
+        .replace(/<script>\(function\(\)\{var d=document[\s\S]*?<\/script>/g, ''),
     ).not.toContain('<script')
   })
 

@@ -21,9 +21,12 @@ describe.each(realOutputs)('the /guide twin, build %s', (output) => {
   test('holds the Markdown of the pillar, and the page holds the same headings in the same order', async () => {
     const twin = await readText(outputRoot(output), 'guide.md')
     expect(twin).toContain(pillarBody.trim())
-    const html = await readText(outputRoot(output), 'guide.html')
-    const pageHeadings = [...html.matchAll(/<h([1-3])[^>]*>([^<]*)<\/h\1>/g)].map(
-      (match) => match[2] ?? '',
+    const page = await readText(outputRoot(output), 'guide.html')
+    // The footer has headings of its own (its columns), so only the main part is read.
+    const html = /<main[\s\S]*<\/main>/.exec(page)?.[0] ?? ''
+    // The headings of Markdown carry an anchor link (basalt-ui's Markdown option), so the tags inside are cut.
+    const pageHeadings = [...html.matchAll(/<h([1-3])[^>]*>(.*?)<\/h\1>/g)].map((match) =>
+      (match[2] ?? '').replace(/<[^>]*>/g, ''),
     )
     const twinHeadings = pillarBody
       .split('\n')

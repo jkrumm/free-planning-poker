@@ -27,10 +27,10 @@ function parse(file: string): Term {
     title: String(data.title),
     description: String(data.description),
     published: new Date(String(data.published)),
-    // oxlint-disable-next-line typescript/no-base-to-string -- front matter values are YAML scalars
-    updated: data.updated === undefined ? undefined : new Date(String(data.updated)),
-    // oxlint-disable-next-line typescript/no-base-to-string -- front matter values are YAML scalars
-    guide: data.guide === undefined ? undefined : String(data.guide),
+    // Front matter values are YAML scalars: a date or a string.
+    updated:
+      data.updated === undefined ? undefined : new Date(String(data.updated as string | Date)),
+    guide: data.guide === undefined ? undefined : (data.guide as string),
     related: (data.related as string[] | undefined) ?? [],
     body: match[2] ?? '',
   }

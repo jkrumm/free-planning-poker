@@ -1,5 +1,8 @@
 import mdx from '@astrojs/mdx'
+import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
+import { basaltAstro, basaltShiki } from 'basalt-ui/astro'
+import type { ShikiConfig } from 'astro'
 import { defineConfig } from 'astro/config'
 import { edgeHeaders } from './src/integrations/headers.ts'
 import { socialImages } from './src/integrations/social-images.ts'
@@ -7,6 +10,7 @@ import { readContentIndex, readPillarDate } from './src/lib/content-index.ts'
 import { siteOrigin } from './src/lib/site.ts'
 import { sitemapOptions } from './src/lib/sitemap.ts'
 import { resolveTarget } from './src/lib/target.ts'
+import { strings } from './src/strings.en.ts'
 
 // The same rule the content reader uses: beta builds drafts, anything else is production.
 const target = resolveTarget(process.env.FPP_SITE_TARGET)
@@ -21,8 +25,16 @@ export default defineConfig({
   build: { format: 'file' },
   // Astro 7 defaults to 'jsx', which removes the space in "a <em>b</em>". 'true' collapses white space to one space.
   compressHTML: true,
+  // Code colours follow the scheme with no script: basalt's two Shiki themes, picked by the prose sheet.
+  // The cast is a seam: basaltShiki's themes are typed string, Astro's ShikiConfig wants theme names (basalt-ui issue_4470).
+  markdown: { shikiConfig: basaltShiki as ShikiConfig },
   // @astrojs/sitemap (pinned in package.json): its filter and lastmod come from src/lib/sitemap.ts, read at build start.
   integrations: [
+    // basalt-ui's site profile: the parts render at build time, the tokens and the head scripts come from the integration.
+    // After react(), as doctor requires. The Markdown option puts the copy button, heading anchors and a scroller around
+    // tables on every collection page (they are .md, which has no component map).
+    react(),
+    basaltAstro({ markdown: { copyLabel: strings.code.copy, copiedLabel: strings.code.copied } }),
     mdx(),
     sitemap(sitemapOptions(target, readContentIndex(), readPillarDate())),
     socialImages(),
