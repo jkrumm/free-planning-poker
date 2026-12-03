@@ -26,7 +26,7 @@ Every row names the seat its lead starts on.
 | `lead` | 54 | everything else that is built |
 | `light` | 8 | small mechanical rows that a check proves: the development host, the crawl files, the blog and roadmap pages, the session summary, the personal record, the feedback form, the end of v1's hosting. Filed with `moveUp`: a lead that struggles there (a second stall, a second refused ship, a regression on its first watch, or its own word that the work is beyond the seat) is moved up to the lead row |
 
-Two lanes cap what runs at once on the development host: `browser` (2) for rows that run Playwright suites, `ui` (4, a first guess: `v9-plan-table` found nothing to measure it from, because the component tests are `bun test` inside `make check-fast` and the Chromium part comes with `v9-room-ui-tests`) for rows that run the room's component tests and screenshots.
+Two lanes cap what runs at once on the development host: `browser` (2) for rows that run Playwright suites, `ui` (2, measured by `v9-room-ui-tests`: one `make ui-test` peaks at 1.0 GiB in the Docker VM) for rows that run the room's component tests and screenshots.
 
 ## Stage 1: spine
 

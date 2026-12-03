@@ -67,7 +67,8 @@ LOAD_SCALE ?= full
 # check and screenshots, in Chromium inside Playwright's image pinned by version and digest, the same one on the mini and in
 # CI (both arm64). The page is built here; test/ui/run.ts copies what the tests need into a container with no network and
 # copies back what they wrote. STATES=<pattern> limits a run to the cases whose name holds it (or matches it, with *).
-export UI_IMAGE = mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+# The image's name lives under apps/room, so that a change to it runs CI's job ui (lane app).
+export UI_IMAGE = $(shell cat apps/room/test/ui/image)
 UI_MODE ?= test
 
 # Site tests read the built output, so they run in `make site` only.

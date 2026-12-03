@@ -20,7 +20,7 @@ Every version is pinned exactly and was checked with `agw web package` on 2026-1
 | Astro | 7.4.13 | `apps/site` | with `@astrojs/mdx` 8.1.6 and `@astrojs/sitemap` 3.7.6, checked with `agw web package` on 2026-11-22; Vite 8, Node 22.23.4 or newer, run on Bun in CI |
 | Vite, React, TanStack Router | 8.3.8, 19.3.1, 1.170.46 | `apps/room` | checked with `agw web package` on 2026-11-22. `@vitejs/plugin-react` 6.3.0 with `@rolldown/plugin-babel` 0.3.1 and `babel-plugin-react-compiler` 1.0.0 runs the React Compiler; `@tanstack/router-plugin` 1.169.0 writes the committed `routeTree.gen.ts`. Peers the isolated linker needs are declared beside them (`@babel/*`, `rolldown`). Versions inside the 3-day cooldown were stepped back (`@babel/runtime` 7.29.14) |
 | Lingui | 6.12.0 | `packages/i18n`, `apps/room` | `@lingui/core`, `react`, `cli`, `vite-plugin` (native macro transform: no Babel step for macros). Its Bun twin for tests is `apps/room/test/lingui-bun.ts` |
-| Playwright, axe-core | 1.65.1, 4.14.1 | `apps/room`, `e2e`; `UI_IMAGE` in the `Makefile` | axe-core checked with `agw web package` on 2026-12-03. The interface harness runs in the Playwright image of the same version, pinned by digest; move the three together (`test/ui/cases.test.ts` compares them) |
+| Playwright, axe-core | 1.65.1, 4.14.1 | `apps/room`, `e2e`; `apps/room/test/ui/image` | axe-core checked with `agw web package` on 2026-12-03. The interface harness runs in the Playwright image of the same version, pinned by digest; move the three together (`test/ui/cases.test.ts` compares them) |
 | happy-dom | 21.0.4 | `apps/room` | the DOM of the component tests, through `@happy-dom/global-registrator` |
 | Effect | 4.1.4 | `apps/api` | checked with `agw web package` on 2026-11-22; 4.1.5 was two days old and inside the cooldown. Only in `apps/api/src/app`, `src/db`, `src/jobs`; nothing from `effect/unstable`. Drizzle 0.45 has no Effect integration, so the adapters wrap each repository call in `Effect.tryPromise` (`src/db/resilience.ts`) |
 | Elysia | 2.0.0-rc.5 | `apps/api` | by the owner's ruling; never installed by tag, and moved only with basalt-server's `versions.json` (`basalt-server doctor` fails another). Its peers `typebox` 1.4.7, `exact-mirror` 1.2.8 and `openapi-types` 12.1.3 are pinned beside it |
@@ -73,7 +73,7 @@ Coverage adds about one second to the unit tier at best and four at worst under 
 
 ## Interface tests
 
-Two tiers prove a screen. Behaviour (what a click does, what the room says) is `bun test` on happy-dom (`apps/room/test/room.test.tsx`), in `make check-fast`. Everything that needs layout is `apps/room/test/ui`: Chromium inside Playwright's image, pinned by version and digest (`UI_IMAGE` in the `Makefile`), the same arm64 image on the mini and in CI's `ui` job.
+Two tiers prove a screen. Behaviour (what a click does, what the room says) is `bun test` on happy-dom (`apps/room/test/room.test.tsx`), in `make check-fast`. Everything that needs layout is `apps/room/test/ui`: Chromium inside Playwright's image, pinned by version and digest (`apps/room/test/ui/image`), the same arm64 image on the mini and in CI's `ui` job.
 
 | Target | Does |
 |-|-|
