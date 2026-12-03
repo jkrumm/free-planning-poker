@@ -15,7 +15,7 @@ export function AddressSync() {
   const primary = view?.room.slug
   const { session } = room
   // The address the room client showed last. A client of another room (a history jump) starts with none.
-  const seen = useRef<{ readonly session: object; readonly primary: string } | null>(null)
+  const seen = useRef<{ readonly session: number; readonly primary: string } | null>(null)
 
   useEffect(() => {
     if (primary === undefined) return

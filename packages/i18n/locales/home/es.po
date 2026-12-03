@@ -1,0 +1,144 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-03 17:14+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: es\n"
+
+#: ../../apps/room/src/features/home/copied-notice.tsx
+msgid "Invite link copied."
+msgstr ""
+
+#: ../../apps/room/src/features/home/home-page.tsx
+msgid "Free Planning Poker"
+msgstr ""
+
+#: ../../apps/room/src/features/home/your-rooms.tsx
+msgid "Undo"
+msgstr ""
+
+#: ../../apps/room/src/features/home/create-card.tsx
+#: ../../apps/room/src/features/home/join-card.tsx
+msgid "That name is taken. Try another."
+msgstr ""
+
+#: ../../apps/room/src/features/home/your-rooms.tsx
+msgid "Remove {name} from your rooms"
+msgstr ""
+
+#: ../../apps/room/src/features/home/join-card.tsx
+msgid "There is no room at /room/{free}."
+msgstr ""
+
+#: ../../apps/room/src/features/home/join-card.tsx
+msgid "Start a new room"
+msgstr ""
+
+#: ../../apps/room/src/features/home/join-card.tsx
+msgid "That is not a room link, number or name. Check it and try again."
+msgstr ""
+
+#: ../../apps/room/src/features/home/create-card.tsx
+msgid "Start planning"
+msgstr ""
+
+#: ../../apps/room/src/features/home/join-card.tsx
+msgid "Join a room"
+msgstr ""
+
+#: ../../apps/room/src/features/home/room-list.tsx
+msgid "Locked"
+msgstr ""
+
+#: ../../apps/room/src/features/home/home-page.tsx
+msgid "Estimate together"
+msgstr ""
+
+#: ../../apps/room/src/features/home/your-rooms.tsx
+msgid "Pin {name}"
+msgstr ""
+
+#: ../../apps/room/src/features/home/room-list.tsx
+msgid "No room here now"
+msgstr ""
+
+#: ../../apps/room/src/features/home/switcher.tsx
+#: ../../apps/room/src/features/home/your-rooms.tsx
+msgid "Rooms you open on this device show up here."
+msgstr ""
+
+#: ../../apps/room/src/features/home/room-list.tsx
+msgid "A different room now"
+msgstr ""
+
+#: ../../apps/room/src/features/home/home-page.tsx
+msgid "Open a room, share the link and estimate. No account needed."
+msgstr ""
+
+#: ../../apps/room/src/features/home/room-list.tsx
+msgid "Pinned"
+msgstr ""
+
+#: ../../apps/room/src/features/home/join-card.tsx
+msgid "Create the room {free}"
+msgstr ""
+
+#: ../../apps/room/src/features/home/create-card.tsx
+msgid "Name for the room (optional)"
+msgstr ""
+
+#: ../../apps/room/src/features/home/switcher.tsx
+#: ../../apps/room/src/features/home/your-rooms.tsx
+msgid "Your rooms"
+msgstr ""
+
+#: ../../apps/room/src/features/home/your-rooms.tsx
+msgid "Unpin {name}"
+msgstr ""
+
+#: ../../apps/room/src/features/home/create-card.tsx
+msgid "That name is free."
+msgstr ""
+
+#: ../../apps/room/src/features/home/your-rooms.tsx
+msgid "Removed {removedName} from your rooms."
+msgstr ""
+
+#: ../../apps/room/src/features/home/create-card.tsx
+msgid "Use 3 to 30 letters, digits or hyphens, with at least one letter."
+msgstr ""
+
+#: ../../apps/room/src/features/home/room-list.tsx
+msgid "{people, plural, one {# person here now} other {# people here now}}"
+msgstr ""
+
+#: ../../apps/room/src/features/home/join-card.tsx
+msgid "Join room"
+msgstr ""
+
+#: ../../apps/room/src/features/home/create-card.tsx
+msgid "New room"
+msgstr ""
+
+#: ../../apps/room/src/features/home/room-list.tsx
+msgid "This room"
+msgstr ""
+
+#: ../../apps/room/src/features/home/join-card.tsx
+msgid "Link, number or name"
+msgstr ""
+
+#: ../../apps/room/src/features/home/room-list.tsx
+msgid "Nobody here now"
+msgstr ""
+
+#: ../../apps/room/src/features/home/switcher.tsx
+msgid "Switch room"
+msgstr ""
+
+#: ../../apps/room/src/features/home/create-card.tsx
+#: ../../apps/room/src/features/home/join-card.tsx
+msgid "The room could not be created. Check your connection and try again."
+msgstr ""

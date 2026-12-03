@@ -61,6 +61,8 @@ export type RoomLookup =
       readonly primary?: string | null
       /** A released address still leads to its room, but nobody holds it: it is free to book. */
       readonly released?: boolean
+      /** Players and spectators in the room now; absent where the room does not say (a locked one). */
+      readonly people?: number
     }
 
 export type ClientPorts = {
