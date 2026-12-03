@@ -118,7 +118,7 @@ export function world(
     const signal = signalsOf()
     signals[n] = signal
     return {
-      WebSocket: simSockets(net, `10.0.0.${(n % 9) + 1}`),
+      WebSocket: simSockets(net, `192.0.2.${(n % 9) + 1}`),
       storage: memoryStorage(),
       timers: {
         now: clock.now,

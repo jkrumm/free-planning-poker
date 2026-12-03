@@ -150,7 +150,7 @@ export async function simulate(options: SimOptions): Promise<SimResult> {
   const count = rng.int(3, 8)
   const kinds: BotKind[] = ['quick']
   while (kinds.length < count) kinds.push(rng.pick(BOT_KINDS))
-  const addresses = [`10.0.0.${rng.int(1, 9)}`, `10.0.1.${rng.int(1, 9)}`]
+  const addresses = [`192.0.2.${rng.int(1, 9)}`, `198.51.100.${rng.int(1, 9)}`]
   kinds.forEach((kind, n) => {
     const bot = createBot(world, n, kind, { ip: rng.pick(addresses), stranger: false })
     bots.push(bot)
