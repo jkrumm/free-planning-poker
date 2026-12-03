@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help load check-fast check-fast-steps check fmt fmt-check lint types boundaries test test-server build site site-run site-browser arena arena-score e2e e2e-beta site-deploy indexnow factory-files bun-version lanes deploy verify verify-production verify-next logs import-v1 v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size
+.PHONY: help load check-fast check-fast-steps check fmt fmt-check lint types boundaries test test-server build site site-run site-browser arena arena-score e2e e2e-beta site-deploy indexnow factory-files bun-version lanes deploy verify verify-production verify-next logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size
 
 # Public production hostnames of v1, which runs from the branch v1 until the
 # cutover, and the beta host, where every push that touches lane app rolls out (deploy-next.yml).
@@ -221,6 +221,13 @@ REPORT ?= import-v1-report.json
 import-v1: ## Import a v1 dump: make import-v1 DUMP=<file.sql[.gz]> [APPLY=1] [REPORT=<file>] (DATABASE_URL, VISITOR_KEY)
 	@test -n "$(DUMP)" || { echo "usage: make import-v1 DUMP=<file.sql[.gz]> [APPLY=1]"; exit 2; }
 	@bun apps/api/scripts/import-v1.ts --dump "$(DUMP)" --report "$(REPORT)" $(if $(APPLY),--apply) $(if $(ALLOW_OTHER_ORIGINS),--allow-other-origins)
+
+# The figures behind /data (apps/api/src/jobs/data-figures): one query per figure against the database of DATABASE_URL,
+# read-only, into the file the page reads. DATE=YYYY-MM-DD sets the day of the run (the period is the 12 months before).
+DATA_OUT ?= apps/site/src/data/figures.json
+data-figures: ## Write the yearly figures of /data: make data-figures [DATE=YYYY-MM-DD] [DATA_OUT=<file>] (DATABASE_URL)
+	@test -n "$$DATABASE_URL" || { echo "usage: DATABASE_URL=<url> make data-figures"; exit 2; }
+	@bun apps/api/scripts/data-figures.ts --out "$(DATA_OUT)" $(if $(DATE),--date $(DATE))
 
 # A scratch MariaDB of v1's version, one shot (scripts/v1-mariadb.sh): started, given DUMP, asked SQL, dumped to OUT and
 # removed, all in one command. Never the shared development MariaDB. Run it in a test slot, as every container of a lead:
