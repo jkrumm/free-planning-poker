@@ -1,0 +1,1239 @@
+{
+  "room": {
+    "slug": "123456",
+    "name": "Test room"
+  },
+  "topics": [
+    {
+      "id": "0192a111-0000-7000-8000-000000000001",
+      "title": "Checkout redesign",
+      "url": null,
+      "source": null,
+      "externalId": null,
+      "externalKey": null,
+      "externalSite": null,
+      "position": 0,
+      "state": "done",
+      "decided": {
+        "type": "topic.decided",
+        "v": 1,
+        "id": "0192a000-0000-7000-8000-000000000002",
+        "at": "2026-11-24T09:02:22.000Z",
+        "room": {
+          "slug": "123456",
+          "name": "Test room"
+        },
+        "topic": {
+          "id": "0192a111-0000-7000-8000-000000000001",
+          "title": "Checkout redesign",
+          "url": null,
+          "source": null,
+          "externalId": null,
+          "externalKey": null,
+          "externalSite": null
+        },
+        "round": {
+          "id": "round-2",
+          "no": 2,
+          "attempt": 2,
+          "deck": "fibonacci",
+          "voters": 3,
+          "consensus": true,
+          "distribution": [
+            {
+              "label": "5",
+              "value": 5,
+              "count": 3
+            }
+          ]
+        },
+        "final": {
+          "label": "5",
+          "value": 5,
+          "decidedBy": "agreed"
+        }
+      },
+      "rounds": [
+        {
+          "result": {
+            "type": "poker.revealed",
+            "v": 1,
+            "id": "0192a000-0000-7000-8000-000000000001",
+            "at": "2026-11-24T09:00:38.000Z",
+            "room": {
+              "slug": "123456",
+              "name": "Test room"
+            },
+            "topic": {
+              "id": "0192a111-0000-7000-8000-000000000001",
+              "title": "Checkout redesign",
+              "url": null,
+              "source": null,
+              "externalId": null,
+              "externalKey": null,
+              "externalSite": null
+            },
+            "round": {
+              "id": "round-1",
+              "no": 1,
+              "attempt": 1,
+              "deck": "fibonacci",
+              "voters": 3,
+              "consensus": false,
+              "distribution": [
+                {
+                  "label": "5",
+                  "value": 5,
+                  "count": 2
+                },
+                {
+                  "label": "8",
+                  "value": 8,
+                  "count": 1
+                }
+              ]
+            }
+          },
+          "startedAt": "2026-11-24T09:00:00.000Z",
+          "spectators": 0,
+          "autoReveal": false,
+          "figures": {
+            "lowest": 5,
+            "highest": 8,
+            "average": 6.5
+          }
+        },
+        {
+          "result": {
+            "type": "poker.revealed",
+            "v": 1,
+            "id": "0192a000-0000-7000-8000-000000000002",
+            "at": "2026-11-24T09:02:22.000Z",
+            "room": {
+              "slug": "123456",
+              "name": "Test room"
+            },
+            "topic": {
+              "id": "0192a111-0000-7000-8000-000000000001",
+              "title": "Checkout redesign",
+              "url": null,
+              "source": null,
+              "externalId": null,
+              "externalKey": null,
+              "externalSite": null
+            },
+            "round": {
+              "id": "round-2",
+              "no": 2,
+              "attempt": 2,
+              "deck": "fibonacci",
+              "voters": 3,
+              "consensus": true,
+              "distribution": [
+                {
+                  "label": "5",
+                  "value": 5,
+                  "count": 3
+                }
+              ]
+            }
+          },
+          "startedAt": "2026-11-24T09:02:00.000Z",
+          "spectators": 1,
+          "autoReveal": false,
+          "figures": {
+            "lowest": 5,
+            "highest": 5,
+            "average": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "0192a111-0000-7000-8000-000000000002",
+      "title": "Guest checkout",
+      "url": null,
+      "source": null,
+      "externalId": null,
+      "externalKey": null,
+      "externalSite": null,
+      "position": 1,
+      "state": "done",
+      "decided": {
+        "type": "topic.decided",
+        "v": 1,
+        "id": "0192a000-0000-7000-8000-000000000003",
+        "at": "2026-11-24T09:06:41.000Z",
+        "room": {
+          "slug": "123456",
+          "name": "Test room"
+        },
+        "topic": {
+          "id": "0192a111-0000-7000-8000-000000000002",
+          "title": "Guest checkout",
+          "url": null,
+          "source": null,
+          "externalId": null,
+          "externalKey": null,
+          "externalSite": null
+        },
+        "round": {
+          "id": "round-3",
+          "no": 3,
+          "attempt": 1,
+          "deck": "fibonacci",
+          "voters": 3,
+          "consensus": true,
+          "distribution": [
+            {
+              "label": "3",
+              "value": 3,
+              "count": 3
+            }
+          ]
+        },
+        "final": {
+          "label": "3",
+          "value": 3,
+          "decidedBy": "agreed"
+        }
+      },
+      "rounds": [
+        {
+          "result": {
+            "type": "poker.revealed",
+            "v": 1,
+            "id": "0192a000-0000-7000-8000-000000000003",
+            "at": "2026-11-24T09:06:41.000Z",
+            "room": {
+              "slug": "123456",
+              "name": "Test room"
+            },
+            "topic": {
+              "id": "0192a111-0000-7000-8000-000000000002",
+              "title": "Guest checkout",
+              "url": null,
+              "source": null,
+              "externalId": null,
+              "externalKey": null,
+              "externalSite": null
+            },
+            "round": {
+              "id": "round-3",
+              "no": 3,
+              "attempt": 1,
+              "deck": "fibonacci",
+              "voters": 3,
+              "consensus": true,
+              "distribution": [
+                {
+                  "label": "3",
+                  "value": 3,
+                  "count": 3
+                }
+              ]
+            }
+          },
+          "startedAt": "2026-11-24T09:06:00.000Z",
+          "spectators": 0,
+          "autoReveal": false,
+          "figures": {
+            "lowest": 3,
+            "highest": 3,
+            "average": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "0192a111-0000-7000-8000-000000000003",
+      "title": "Voucher codes",
+      "url": null,
+      "source": null,
+      "externalId": null,
+      "externalKey": null,
+      "externalSite": null,
+      "position": 2,
+      "state": "done",
+      "decided": {
+        "type": "topic.decided",
+        "v": 1,
+        "id": "0192a000-0000-7000-8000-000000000006",
+        "at": "2026-11-24T09:16:19.000Z",
+        "room": {
+          "slug": "123456",
+          "name": "Test room"
+        },
+        "topic": {
+          "id": "0192a111-0000-7000-8000-000000000003",
+          "title": "Voucher codes",
+          "url": null,
+          "source": null,
+          "externalId": null,
+          "externalKey": null,
+          "externalSite": null
+        },
+        "round": {
+          "id": "round-6",
+          "no": 6,
+          "attempt": 3,
+          "deck": "fibonacci",
+          "voters": 3,
+          "consensus": true,
+          "distribution": [
+            {
+              "label": "5",
+              "value": 5,
+              "count": 3
+            }
+          ]
+        },
+        "final": {
+          "label": "5",
+          "value": 5,
+          "decidedBy": "agreed"
+        }
+      },
+      "rounds": [
+        {
+          "result": {
+            "type": "poker.revealed",
+            "v": 1,
+            "id": "0192a000-0000-7000-8000-000000000004",
+            "at": "2026-11-24T09:10:55.000Z",
+            "room": {
+              "slug": "123456",
+              "name": "Test room"
+            },
+            "topic": {
+              "id": "0192a111-0000-7000-8000-000000000003",
+              "title": "Voucher codes",
+              "url": null,
+              "source": null,
+              "externalId": null,
+              "externalKey": null,
+              "externalSite": null
+            },
+            "round": {
+              "id": "round-4",
+              "no": 4,
+              "attempt": 1,
+              "deck": "fibonacci",
+              "voters": 3,
+              "consensus": false,
+              "distribution": [
+                {
+                  "label": "2",
+                  "value": 2,
+                  "count": 1
+                },
+                {
+                  "label": "8",
+                  "value": 8,
+                  "count": 2
+                }
+              ]
+            }
+          },
+          "startedAt": "2026-11-24T09:10:00.000Z",
+          "spectators": 0,
+          "autoReveal": false,
+          "figures": {
+            "lowest": 2,
+            "highest": 8,
+            "average": 5
+          }
+        },
+        {
+          "result": {
+            "type": "poker.revealed",
+            "v": 1,
+            "id": "0192a000-0000-7000-8000-000000000005",
+            "at": "2026-11-24T09:13:31.000Z",
+            "room": {
+              "slug": "123456",
+              "name": "Test room"
+            },
+            "topic": {
+              "id": "0192a111-0000-7000-8000-000000000003",
+              "title": "Voucher codes",
+              "url": null,
+              "source": null,
+              "externalId": null,
+              "externalKey": null,
+              "externalSite": null
+            },
+            "round": {
+              "id": "round-5",
+              "no": 5,
+              "attempt": 2,
+              "deck": "fibonacci",
+              "voters": 3,
+              "consensus": false,
+              "distribution": [
+                {
+                  "label": "5",
+                  "value": 5,
+                  "count": 2
+                },
+                {
+                  "label": "8",
+                  "value": 8,
+                  "count": 1
+                }
+              ]
+            }
+          },
+          "startedAt": "2026-11-24T09:13:00.000Z",
+          "spectators": 0,
+          "autoReveal": false,
+          "figures": {
+            "lowest": 5,
+            "highest": 8,
+            "average": 6.5
+          }
+        },
+        {
+          "result": {
+            "type": "poker.revealed",
+            "v": 1,
+            "id": "0192a000-0000-7000-8000-000000000006",
+            "at": "2026-11-24T09:16:19.000Z",
+            "room": {
+              "slug": "123456",
+              "name": "Test room"
+            },
+            "topic": {
+              "id": "0192a111-0000-7000-8000-000000000003",
+              "title": "Voucher codes",
+              "url": null,
+              "source": null,
+              "externalId": null,
+              "externalKey": null,
+              "externalSite": null
+            },
+            "round": {
+              "id": "round-6",
+              "no": 6,
+              "attempt": 3,
+              "deck": "fibonacci",
+              "voters": 3,
+              "consensus": true,
+              "distribution": [
+                {
+                  "label": "5",
+                  "value": 5,
+                  "count": 3
+                }
+              ]
+            }
+          },
+          "startedAt": "2026-11-24T09:16:00.000Z",
+          "spectators": 0,
+          "autoReveal": false,
+          "figures": {
+            "lowest": 5,
+            "highest": 5,
+            "average": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "0192a111-0000-7000-8000-000000000004",
+      "title": "Search filters",
+      "url": null,
+      "source": null,
+      "externalId": null,
+      "externalKey": null,
+      "externalSite": null,
+      "position": 3,
+      "state": "done",
+      "decided": {
+        "type": "topic.decided",
+        "v": 1,
+        "id": "0192a000-0000-7000-8000-000000000007",
+        "at": "2026-11-26T09:00:27.000Z",
+        "room": {
+          "slug": "123456",
+          "name": "Test room"
+        },
+        "topic": {
+          "id": "0192a111-0000-7000-8000-000000000004",
+          "title": "Search filters",
+          "url": null,
+          "source": null,
+          "externalId": null,
+          "externalKey": null,
+          "externalSite": null
+        },
+        "round": {
+          "id": "round-7",
+          "no": 7,
+          "attempt": 1,
+          "deck": "fibonacci",
+          "voters": 3,
+          "consensus": true,
+          "distribution": [
+            {
+              "label": "8",
+              "value": 8,
+              "count": 3
+            }
+          ]
+        },
+        "final": {
+          "label": "8",
+          "value": 8,
+          "decidedBy": "agreed"
+        }
+      },
+      "rounds": [
+        {
+          "result": {
+            "type": "poker.revealed",
+            "v": 1,
+            "id": "0192a000-0000-7000-8000-000000000007",
+            "at": "2026-11-26T09:00:27.000Z",
+            "room": {
+              "slug": "123456",
+              "name": "Test room"
+            },
+            "topic": {
+              "id": "0192a111-0000-7000-8000-000000000004",
+              "title": "Search filters",
+              "url": null,
+              "source": null,
+              "externalId": null,
+              "externalKey": null,
+              "externalSite": null
+            },
+            "round": {
+              "id": "round-7",
+              "no": 7,
+              "attempt": 1,
+              "deck": "fibonacci",
+              "voters": 3,
+              "consensus": true,
+              "distribution": [
+                {
+                  "label": "8",
+                  "value": 8,
+                  "count": 3
+                }
+              ]
+            }
+          },
+          "startedAt": "2026-11-26T09:00:00.000Z",
+          "spectators": 1,
+          "autoReveal": false,
+          "figures": {
+            "lowest": 8,
+            "highest": 8,
+            "average": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "0192a111-0000-7000-8000-000000000005",
+      "title": "Offline mode",
+      "url": null,
+      "source": null,
+      "externalId": null,
+      "externalKey": null,
+      "externalSite": null,
+      "position": 4,
+      "state": "done",
+      "decided": {
+        "type": "topic.decided",
+        "v": 1,
+        "id": "0192a000-0000-7000-8000-000000000010",
+        "at": "2026-11-26T09:09:33.000Z",
+        "room": {
+          "slug": "123456",
+          "name": "Test room"
+        },
+        "topic": {
+          "id": "0192a111-0000-7000-8000-000000000005",
+          "title": "Offline mode",
+          "url": null,
+          "source": null,
+          "externalId": null,
+          "externalKey": null,
+          "externalSite": null
+        },
+        "round": {
+          "id": "round-10",
+          "no": 10,
+          "attempt": 3,
+          "deck": "fibonacci",
+          "voters": 3,
+          "consensus": true,
+          "distribution": [
+            {
+              "label": "8",
+              "value": 8,
+              "count": 3
+            }
+          ]
+        },
+        "final": {
+          "label": "8",
+          "value": 8,
+          "decidedBy": "agreed"
+        }
+      },
+      "rounds": [
+        {
+          "result": {
+            "type": "poker.revealed",
+            "v": 1,
+            "id": "0192a000-0000-7000-8000-000000000008",
+            "at": "2026-11-26T09:04:04.000Z",
+            "room": {
+              "slug": "123456",
+              "name": "Test room"
+            },
+            "topic": {
+              "id": "0192a111-0000-7000-8000-000000000005",
+              "title": "Offline mode",
+              "url": null,
+              "source": null,
+              "externalId": null,
+              "externalKey": null,
+              "externalSite": null
+            },
+            "round": {
+              "id": "round-8",
+              "no": 8,
+              "attempt": 1,
+              "deck": "fibonacci",
+              "voters": 3,
+              "consensus": false,
+              "distribution": [
+                {
+                  "label": "3",
+                  "value": 3,
+                  "count": 1
+                },
+                {
+                  "label": "13",
+                  "value": 13,
+                  "count": 2
+                }
+              ]
+            }
+          },
+          "startedAt": "2026-11-26T09:03:00.000Z",
+          "spectators": 1,
+          "autoReveal": false,
+          "figures": {
+            "lowest": 3,
+            "highest": 13,
+            "average": 8
+          }
+        },
+        {
+          "result": {
+            "type": "poker.revealed",
+            "v": 1,
+            "id": "0192a000-0000-7000-8000-000000000009",
+            "at": "2026-11-26T09:06:49.000Z",
+            "room": {
+              "slug": "123456",
+              "name": "Test room"
+            },
+            "topic": {
+              "id": "0192a111-0000-7000-8000-000000000005",
+              "title": "Offline mode",
+              "url": null,
+              "source": null,
+              "externalId": null,
+              "externalKey": null,
+              "externalSite": null
+            },
+            "round": {
+              "id": "round-9",
+              "no": 9,
+              "attempt": 2,
+              "deck": "fibonacci",
+              "voters": 3,
+              "consensus": false,
+              "distribution": [
+                {
+                  "label": "8",
+                  "value": 8,
+                  "count": 2
+                },
+                {
+                  "label": "13",
+                  "value": 13,
+                  "count": 1
+                }
+              ]
+            }
+          },
+          "startedAt": "2026-11-26T09:06:00.000Z",
+          "spectators": 1,
+          "autoReveal": false,
+          "figures": {
+            "lowest": 8,
+            "highest": 13,
+            "average": 10.5
+          }
+        },
+        {
+          "result": {
+            "type": "poker.revealed",
+            "v": 1,
+            "id": "0192a000-0000-7000-8000-000000000010",
+            "at": "2026-11-26T09:09:33.000Z",
+            "room": {
+              "slug": "123456",
+              "name": "Test room"
+            },
+            "topic": {
+              "id": "0192a111-0000-7000-8000-000000000005",
+              "title": "Offline mode",
+              "url": null,
+              "source": null,
+              "externalId": null,
+              "externalKey": null,
+              "externalSite": null
+            },
+            "round": {
+              "id": "round-10",
+              "no": 10,
+              "attempt": 3,
+              "deck": "fibonacci",
+              "voters": 3,
+              "consensus": true,
+              "distribution": [
+                {
+                  "label": "8",
+                  "value": 8,
+                  "count": 3
+                }
+              ]
+            }
+          },
+          "startedAt": "2026-11-26T09:09:00.000Z",
+          "spectators": 1,
+          "autoReveal": false,
+          "figures": {
+            "lowest": 8,
+            "highest": 8,
+            "average": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "0192a111-0000-7000-8000-000000000006",
+      "title": "Wishlist",
+      "url": null,
+      "source": null,
+      "externalId": null,
+      "externalKey": null,
+      "externalSite": null,
+      "position": 5,
+      "state": "done",
+      "decided": {
+        "type": "topic.decided",
+        "v": 1,
+        "id": "0192a000-0000-7000-8000-000000000011",
+        "at": "2026-11-26T09:13:29.000Z",
+        "room": {
+          "slug": "123456",
+          "name": "Test room"
+        },
+        "topic": {
+          "id": "0192a111-0000-7000-8000-000000000006",
+          "title": "Wishlist",
+          "url": null,
+          "source": null,
+          "externalId": null,
+          "externalKey": null,
+          "externalSite": null
+        },
+        "round": {
+          "id": "round-11",
+          "no": 11,
+          "attempt": 1,
+          "deck": "fibonacci",
+          "voters": 3,
+          "consensus": true,
+          "distribution": [
+            {
+              "label": "5",
+              "value": 5,
+              "count": 3
+            }
+          ]
+        },
+        "final": {
+          "label": "5",
+          "value": 5,
+          "decidedBy": "agreed"
+        }
+      },
+      "rounds": [
+        {
+          "result": {
+            "type": "poker.revealed",
+            "v": 1,
+            "id": "0192a000-0000-7000-8000-000000000011",
+            "at": "2026-11-26T09:13:29.000Z",
+            "room": {
+              "slug": "123456",
+              "name": "Test room"
+            },
+            "topic": {
+              "id": "0192a111-0000-7000-8000-000000000006",
+              "title": "Wishlist",
+              "url": null,
+              "source": null,
+              "externalId": null,
+              "externalKey": null,
+              "externalSite": null
+            },
+            "round": {
+              "id": "round-11",
+              "no": 11,
+              "attempt": 1,
+              "deck": "fibonacci",
+              "voters": 3,
+              "consensus": true,
+              "distribution": [
+                {
+                  "label": "5",
+                  "value": 5,
+                  "count": 3
+                }
+              ]
+            }
+          },
+          "startedAt": "2026-11-26T09:13:00.000Z",
+          "spectators": 0,
+          "autoReveal": false,
+          "figures": {
+            "lowest": 5,
+            "highest": 5,
+            "average": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "0192a111-0000-7000-8000-000000000007",
+      "title": "Order history",
+      "url": null,
+      "source": null,
+      "externalId": null,
+      "externalKey": null,
+      "externalSite": null,
+      "position": 6,
+      "state": "done",
+      "decided": {
+        "type": "topic.decided",
+        "v": 1,
+        "id": "0192a000-0000-7000-8000-000000000013",
+        "at": "2026-11-26T09:19:21.000Z",
+        "room": {
+          "slug": "123456",
+          "name": "Test room"
+        },
+        "topic": {
+          "id": "0192a111-0000-7000-8000-000000000007",
+          "title": "Order history",
+          "url": null,
+          "source": null,
+          "externalId": null,
+          "externalKey": null,
+          "externalSite": null
+        },
+        "round": {
+          "id": "round-13",
+          "no": 13,
+          "attempt": 2,
+          "deck": "fibonacci",
+          "voters": 3,
+          "consensus": true,
+          "distribution": [
+            {
+              "label": "3",
+              "value": 3,
+              "count": 3
+            }
+          ]
+        },
+        "final": {
+          "label": "3",
+          "value": 3,
+          "decidedBy": "agreed"
+        }
+      },
+      "rounds": [
+        {
+          "result": {
+            "type": "poker.revealed",
+            "v": 1,
+            "id": "0192a000-0000-7000-8000-000000000012",
+            "at": "2026-11-26T09:16:44.000Z",
+            "room": {
+              "slug": "123456",
+              "name": "Test room"
+            },
+            "topic": {
+              "id": "0192a111-0000-7000-8000-000000000007",
+              "title": "Order history",
+              "url": null,
+              "source": null,
+              "externalId": null,
+              "externalKey": null,
+              "externalSite": null
+            },
+            "round": {
+              "id": "round-12",
+              "no": 12,
+              "attempt": 1,
+              "deck": "fibonacci",
+              "voters": 3,
+              "consensus": false,
+              "distribution": [
+                {
+                  "label": "2",
+                  "value": 2,
+                  "count": 1
+                },
+                {
+                  "label": "3",
+                  "value": 3,
+                  "count": 2
+                }
+              ]
+            }
+          },
+          "startedAt": "2026-11-26T09:16:00.000Z",
+          "spectators": 0,
+          "autoReveal": false,
+          "figures": {
+            "lowest": 2,
+            "highest": 3,
+            "average": 2.5
+          }
+        },
+        {
+          "result": {
+            "type": "poker.revealed",
+            "v": 1,
+            "id": "0192a000-0000-7000-8000-000000000013",
+            "at": "2026-11-26T09:19:21.000Z",
+            "room": {
+              "slug": "123456",
+              "name": "Test room"
+            },
+            "topic": {
+              "id": "0192a111-0000-7000-8000-000000000007",
+              "title": "Order history",
+              "url": null,
+              "source": null,
+              "externalId": null,
+              "externalKey": null,
+              "externalSite": null
+            },
+            "round": {
+              "id": "round-13",
+              "no": 13,
+              "attempt": 2,
+              "deck": "fibonacci",
+              "voters": 3,
+              "consensus": true,
+              "distribution": [
+                {
+                  "label": "3",
+                  "value": 3,
+                  "count": 3
+                }
+              ]
+            }
+          },
+          "startedAt": "2026-11-26T09:19:00.000Z",
+          "spectators": 0,
+          "autoReveal": false,
+          "figures": {
+            "lowest": 3,
+            "highest": 3,
+            "average": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "0192a111-0000-7000-8000-000000000008",
+      "title": "Gift cards",
+      "url": null,
+      "source": null,
+      "externalId": null,
+      "externalKey": null,
+      "externalSite": null,
+      "position": 7,
+      "state": "done",
+      "decided": {
+        "type": "topic.decided",
+        "v": 1,
+        "id": "0192a000-0000-7000-8000-000000000014",
+        "at": "2026-11-30T09:00:36.000Z",
+        "room": {
+          "slug": "123456",
+          "name": "Test room"
+        },
+        "topic": {
+          "id": "0192a111-0000-7000-8000-000000000008",
+          "title": "Gift cards",
+          "url": null,
+          "source": null,
+          "externalId": null,
+          "externalKey": null,
+          "externalSite": null
+        },
+        "round": {
+          "id": "round-14",
+          "no": 14,
+          "attempt": 1,
+          "deck": "fibonacci",
+          "voters": 3,
+          "consensus": false,
+          "distribution": [
+            {
+              "label": "5",
+              "value": 5,
+              "count": 1
+            },
+            {
+              "label": "8",
+              "value": 8,
+              "count": 2
+            }
+          ]
+        },
+        "final": {
+          "label": "8",
+          "value": 8,
+          "decidedBy": "agreed"
+        }
+      },
+      "rounds": [
+        {
+          "result": {
+            "type": "poker.revealed",
+            "v": 1,
+            "id": "0192a000-0000-7000-8000-000000000014",
+            "at": "2026-11-30T09:00:36.000Z",
+            "room": {
+              "slug": "123456",
+              "name": "Test room"
+            },
+            "topic": {
+              "id": "0192a111-0000-7000-8000-000000000008",
+              "title": "Gift cards",
+              "url": null,
+              "source": null,
+              "externalId": null,
+              "externalKey": null,
+              "externalSite": null
+            },
+            "round": {
+              "id": "round-14",
+              "no": 14,
+              "attempt": 1,
+              "deck": "fibonacci",
+              "voters": 3,
+              "consensus": false,
+              "distribution": [
+                {
+                  "label": "5",
+                  "value": 5,
+                  "count": 1
+                },
+                {
+                  "label": "8",
+                  "value": 8,
+                  "count": 2
+                }
+              ]
+            }
+          },
+          "startedAt": "2026-11-30T09:00:00.000Z",
+          "spectators": 2,
+          "autoReveal": false,
+          "figures": {
+            "lowest": 5,
+            "highest": 8,
+            "average": 6.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "0192a111-0000-7000-8000-000000000009",
+      "title": "Saved carts",
+      "url": null,
+      "source": null,
+      "externalId": null,
+      "externalKey": null,
+      "externalSite": null,
+      "position": 8,
+      "state": "done",
+      "decided": {
+        "type": "topic.decided",
+        "v": 1,
+        "id": "0192a000-0000-7000-8000-000000000015",
+        "at": "2026-11-30T09:04:25.000Z",
+        "room": {
+          "slug": "123456",
+          "name": "Test room"
+        },
+        "topic": {
+          "id": "0192a111-0000-7000-8000-000000000009",
+          "title": "Saved carts",
+          "url": null,
+          "source": null,
+          "externalId": null,
+          "externalKey": null,
+          "externalSite": null
+        },
+        "round": {
+          "id": "round-15",
+          "no": 15,
+          "attempt": 1,
+          "deck": "fibonacci",
+          "voters": 3,
+          "consensus": true,
+          "distribution": [
+            {
+              "label": "2",
+              "value": 2,
+              "count": 3
+            }
+          ]
+        },
+        "final": {
+          "label": "2",
+          "value": 2,
+          "decidedBy": "agreed"
+        }
+      },
+      "rounds": [
+        {
+          "result": {
+            "type": "poker.revealed",
+            "v": 1,
+            "id": "0192a000-0000-7000-8000-000000000015",
+            "at": "2026-11-30T09:04:25.000Z",
+            "room": {
+              "slug": "123456",
+              "name": "Test room"
+            },
+            "topic": {
+              "id": "0192a111-0000-7000-8000-000000000009",
+              "title": "Saved carts",
+              "url": null,
+              "source": null,
+              "externalId": null,
+              "externalKey": null,
+              "externalSite": null
+            },
+            "round": {
+              "id": "round-15",
+              "no": 15,
+              "attempt": 1,
+              "deck": "fibonacci",
+              "voters": 3,
+              "consensus": true,
+              "distribution": [
+                {
+                  "label": "2",
+                  "value": 2,
+                  "count": 3
+                }
+              ]
+            }
+          },
+          "startedAt": "2026-11-30T09:04:00.000Z",
+          "spectators": 2,
+          "autoReveal": false,
+          "figures": {
+            "lowest": 2,
+            "highest": 2,
+            "average": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "0192a111-0000-7000-8000-000000000010",
+      "title": "Returns portal",
+      "url": null,
+      "source": null,
+      "externalId": null,
+      "externalKey": null,
+      "externalSite": null,
+      "position": 9,
+      "state": "active",
+      "decided": null,
+      "rounds": [
+        {
+          "result": {
+            "type": "poker.revealed",
+            "v": 1,
+            "id": "0192a000-0000-7000-8000-000000000016",
+            "at": "2026-11-30T09:07:58.000Z",
+            "room": {
+              "slug": "123456",
+              "name": "Test room"
+            },
+            "topic": {
+              "id": "0192a111-0000-7000-8000-000000000010",
+              "title": "Returns portal",
+              "url": null,
+              "source": null,
+              "externalId": null,
+              "externalKey": null,
+              "externalSite": null
+            },
+            "round": {
+              "id": "round-16",
+              "no": 16,
+              "attempt": 1,
+              "deck": "fibonacci",
+              "voters": 3,
+              "consensus": false,
+              "distribution": [
+                {
+                  "label": "3",
+                  "value": 3,
+                  "count": 1
+                },
+                {
+                  "label": "21",
+                  "value": 21,
+                  "count": 2
+                }
+              ]
+            }
+          },
+          "startedAt": "2026-11-30T09:07:00.000Z",
+          "spectators": 2,
+          "autoReveal": false,
+          "figures": {
+            "lowest": 3,
+            "highest": 21,
+            "average": 12
+          }
+        }
+      ]
+    }
+  ]
+}

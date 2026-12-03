@@ -49,6 +49,7 @@ export type State = {
     | 'access'
     | 'address'
     | 'home'
+    | 'insights'
     | 'lobby'
     | 'room'
     | 'round'
@@ -127,6 +128,12 @@ const TOPIC_STATES = ['empty', 'five', 'editor', 'many', 'csv'] as const
 /** The session summary: three topics (two decided, one open) and a room with none (room.ui.ts opens the panel). */
 const SUMMARY_STATES = ['decided', 'none'] as const
 
+/**
+ * The Insights panel: no round yet, the seeded history (test/insights-history.json), a read still on its way and a read
+ * the API refused (room.ui.ts opens the panel; fixtures.ts answers the route).
+ */
+const INSIGHTS_STATES = ['empty', 'seeded', 'seeded-bars', 'loading', 'error'] as const
+
 export const STATES: readonly State[] = [
   /** The name field a device without a name sees. */
   room('name', 'name-input'),
@@ -148,6 +155,7 @@ export const STATES: readonly State[] = [
   ...ADDRESS_STATES.map((name): State => ({ feature: 'address', name, ready: 'status' })),
   ...TOPIC_STATES.map((name): State => ({ feature: 'topics', name, ready: 'status' })),
   ...SUMMARY_STATES.map((name): State => ({ feature: 'summary', name, ready: 'status' })),
+  ...INSIGHTS_STATES.map((name): State => ({ feature: 'insights', name, ready: 'status' })),
 ]
 
 export type Case = {
@@ -218,6 +226,12 @@ const SHOTS: readonly Case[] = [
   ...SUMMARY_STATES.flatMap((name) =>
     ([360, 1280] as const).flatMap((width) =>
       THEMES.map((theme) => shot(`summary--${name}`, width, theme, 'en')),
+    ),
+  ),
+  /** The Insights panel with no round and with a seeded history (from its top, and scrolled to the bars), at both widths and in both themes. */
+  ...(['empty', 'seeded', 'seeded-bars'] as const).flatMap((name) =>
+    ([360, 1280] as const).flatMap((width) =>
+      THEMES.map((theme) => shot(`insights--${name}`, width, theme, 'en')),
     ),
   ),
   ...[2, 5, 16, 30].map((seats) => shot(`room--${seats}-voting`, 360, 'light', 'pseudo')),

@@ -180,3 +180,16 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `feedback-refused` | alert: a send that did not go; `data-outcome` is `untitled`, `invalid`, `busy`, `unavailable` or `failed`; the text stays |
 | `feedback-sent` | the thank-you line that replaces the form once a message is sent |
 | `feedback-again` | button: send another message |
+| **Insights (the panel)** | |
+| `insights` | the panel's content; `data-phase` is `loading`, `error`, `empty` or `ready` |
+| `insights-loading` | the cards while the room's history is being read |
+| `insights-empty` | the empty state: no round has been revealed in this room yet, and it says to reveal the first |
+| `insights-error` | alert: the history could not be read; `data-reason` is `refused` or `unavailable` |
+| `insights-retry` | button: read it again |
+| `insights-rounds` | the card with the line of rounds per session; `data-count` is every round of the room |
+| `insights-consensus` | the card with the share of rounds with consensus; `data-share` is 0 to 1 |
+| `insights-spread` | the card with the typical spread; `data-positions` is the median distance between the lowest and the highest card in deck positions |
+| `insights-reveal` | the card with the time to reveal; `data-seconds` is the median |
+| `insights-wins` | the card with the bars of how often each card was the final value; `data-cards` is how many cards won |
+| `insights-votes` | the card with the votes of every round; `data-votes` is the total |
+| `insights-spectators` | the card with the spectators of every round; `data-count` is the total |

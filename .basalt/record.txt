@@ -1,8 +1,13 @@
 # Every waived rule and every seam use in this app, one line each.
 # Written by `basalt-ui lint --stats`: commit it, never edit it by hand.
+seam frame-body apps/room/src/features/insights/cards.tsx
+seam frame-body apps/room/src/features/insights/cards.tsx
 seam frame-body apps/site/src/components/stats/cards.tsx
 seam frame-body apps/site/src/components/stats/weeks.tsx
 seam frame-body apps/site/src/components/stats/when.tsx
+seam frame-region apps/room/src/features/insights/cards.tsx
+seam frame-region apps/room/src/features/insights/cards.tsx
+seam frame-region apps/room/src/features/insights/cards.tsx
 seam frame-region apps/site/src/components/stats/figures.tsx
 seam frame-region apps/site/src/components/stats/figures.tsx
 seam hand-frame apps/room/src/features/home/create-card.tsx

@@ -1,2 +1,21 @@
 /* @generated basalt-ui — do not edit; regenerate with the command on the next line */
 /* basalt-ui 3.0.0 — `basalt-ui tokens:css --extra apps/room/src/basalt.tokens.ts --out apps/arena/src/basalt.tokens.css` */
+:root,
+:root[data-theme='light'] {
+  --basalt-insights-rounds: #2871c7;
+  --basalt-insights-wins: #1f7a63;
+}
+@media not print {
+  :root[data-theme='dark'] {
+    --basalt-insights-rounds: #5190f7;
+    --basalt-insights-wins: #4cc3a3;
+  }
+}
+@media not print {
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+      --basalt-insights-rounds: #5190f7;
+      --basalt-insights-wins: #4cc3a3;
+    }
+  }
+}
