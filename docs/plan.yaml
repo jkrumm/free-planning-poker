@@ -744,7 +744,7 @@ rows:
         1. Hero: a live table played by scripted participants, @fpp/table on @fpp/room-core/sim with a fixed seed and bots, one island that loads when visible, with its static frame in the HTML at the same size so nothing shifts. With reduced motion the play stops on a settled state.
         2. Three ways in beside it, all in the HTML. Start planning: a link to /room/new. Join a room: one field that takes a link (its fragment kept), a six-digit number or a name (3 to 30 of a-z, 0-9 and the hyphen with at least one letter, ARCHITECTURE.md section Room model) and opens /room/<slug>; a wrong input says what to type (UX.md section Copy). Back to ...: on a device that has been here, the top three of localStorage fpp:v9:recent (the value is {v: 1, rooms: [{slug, name, createdAt, code, pinned, visitedAt}]}, written by createLocalStore in packages/room-client/src/storage.ts), in the order its recent.list() uses (pinned first, then the latest visit), each link carrying a code percent-encoded with encodeURIComponent in its fragment. The site may not import @fpp/room-client, so a small parser here reads the value, shows nothing for an unknown version, and is tested against a value written by the room client's own code. Without JavaScript the block shows a link to /room.
         3. The five claims of UX.md section Position, each with its fact, as text.
-        4. The bento grid, every tile the product's own components on the simulator, each an island on visibility, none a video or a screenshot: the reveal turning into the spread; a hand of each deck; a table growing from 3 to 30 seats; the insights of a seeded room (basalt-ui's charts over figures computed from a seeded run, because apps/site cannot import apps/room); a locked room's invite; the room inside a ticket. Each tile has its sentence in the HTML.
+        4. The bento grid, every tile the product's own components on the simulator, each an island on visibility, none a video or a screenshot: the reveal turning into the spread; a hand of each deck; a table growing from 3 to 30 seats; the insights of a seeded room (basalt-ui's charts over figures computed from a seeded run, because apps/site cannot import apps/room); a locked room's invite. Each tile has its sentence in the HTML.
         5. How a round works in four steps (UX.md section Flows); open source and self-hosting (the licence, the repository, the one compose file, a link to /self-hosting); the questions through v9-site-schema's component.
         6. Blocks: basalt-ui's marketing blocks (Issue 2532: hero, bento grid, feature tile, call-to-action band, question list) if the installed release ships them; else build them in apps/site behind a named seam with the Issue number in a comment, as ENGINEERING.md section Working with basalt-ui allows.
         7. Every visible string of the page in one file, so v9-site-landing-i18n can translate it; the islands' own strings come from the room's message catalogue.
@@ -775,7 +775,7 @@ rows:
       what: |-
         apps/site/src/content/docs, the routes /docs and /docs/<slug> and the search page, the screenshots it uses, the search build step, tests.
       change: |-
-        1. One page per feature directory under apps/room/src/features (the stage 2 rows v9-room-round to v9-room-embed made them; list the directories on the day), plus a getting-started page (create, invite, vote, reveal, settle) and a page on the table. Record the list.
+        1. One page per feature directory under apps/room/src/features (the stage 2 rows v9-room-round to v9-room-feedback made them; list the directories on the day), plus a getting-started page (create, invite, vote, reveal, settle) and a page on the table. Record the list.
         2. Written from the product as built on the beta host (try each flow there) and from docs/v9/UX.md. Where the two differ the beta host is right: correct UX.md in the same pull request and list the differences.
         3. Screenshots from make ui-shots, light theme, in English, each with alt text that says what it shows; decide whether they are copied at build time or committed, and record it.
         4. A static search: decide the tool (it indexes the built HTML at build time and runs in the browser; no server), pinned exactly with its version checked through agw web package npm <name>, and record why. Its script loads on the search page or when the search field takes focus, and goes on the allowlist with its reason.
@@ -887,7 +887,7 @@ rows:
         No change to the site or the product. No badges beyond those that tell a visitor something (decide).
 
   - key: v9-site-landing-i18n
-    title: 'The landing page in German, Spanish, French and Simplified Chinese as drafts, with hreflang among published versions, the sitemap''s i18n entries and a visible language list'
+    title: 'The landing page in German, Spanish, French, Simplified Chinese and Brazilian Portuguese as drafts, with hreflang among published versions, the sitemap''s i18n entries and a visible language list'
     kind: feature
     prio: 1
     seat: {role: lead}
@@ -895,20 +895,20 @@ rows:
     after_needs: shipped
     facts:
       why: |-
-        The owner commented on 2026-11-21 that languages are first-class on the landing page and in the room: the landing page is built in the room's five languages, and a translation goes live when someone who speaks the language has read it, German when the owner has (docs/v9/STRATEGY.md section Your comments of 2026-11-21). Facts: docs/v9/research/r25-astro7-i18n.md (no i18n.fallback; each version lists itself and every other plus x-default; zh-Hans for Simplified Chinese; the sitemap's i18n option shows no x-default in its documented output) and r24-i18n.md section 4. All four pages are merged as drafts; production serves English only until the owner removes a flag.
+        The owner commented on 2026-11-21 that languages are first-class on the landing page and in the room: the landing page is built in the room's six languages, and a translation goes live when someone who speaks the language has read it, German when the owner has (docs/v9/STRATEGY.md section Your comments of 2026-11-21). Facts: docs/v9/research/r25-astro7-i18n.md (no i18n.fallback; each version lists itself and every other plus x-default; zh-Hans for Simplified Chinese; the sitemap's i18n option shows no x-default in its documented output) and r24-i18n.md section 4. All five pages are merged as drafts; production serves English only until the owner removes a flag.
       what: |-
-        apps/site/src/pages/de/index.astro, es/index.astro, fr/index.astro and zh/index.astro, the page's strings per language, the hreflang part of the base layout (apps/site/src/layouts/base.astro, which has none today), the sitemap settings (apps/site/src/lib/sitemap.ts, apps/site/astro.config.ts), tests.
+        apps/site/src/pages/{de,es,fr,zh,pt-br}/index.astro, the page's strings per language, the hreflang part of the base layout (apps/site/src/layouts/base.astro, which has none today), the sitemap settings (apps/site/src/lib/sitemap.ts, apps/site/astro.config.ts), tests.
       change: |-
-        1. Four whole pages, every word translated, the structured data and the questions included; the routing of v9-site-scaffold stays as it is (no fallback, English unprefixed). The draft flag works for these pages as it does for collection entries; decide how a page declares it and record. Today only a collection entry has a draft flag (visibleEntries in apps/site/src/lib/drafts.ts), and src/lib/sitemap.ts keeps any path it has no entry for, so a draft page is dropped from the production sitemap by hand.
+        1. Five whole pages, every word translated, the structured data and the questions included; the routing of v9-site-scaffold stays as it is (no fallback, English unprefixed). The Portuguese prefix is /pt-br/: the URL takes the catalogue's code as /zh/ does, and hreflang takes the BCP 47 tag pt-BR. The draft flag works for these pages as it does for collection entries; decide how a page declares it and record. Today only a collection entry has a draft flag (visibleEntries in apps/site/src/lib/drafts.ts), and src/lib/sitemap.ts keeps any path it has no entry for, so a draft page is dropped from the production sitemap by hand.
         2. Strings: decide where the page's strings live (the room's shared message catalogue, or one content file per language) and record why. The islands' own strings come from the room's catalogue.
-        3. Translation as in v9-room-translations: the glossary docs/v9/glossary-i18n.md if it exists, a back-translation check of every string, and the facts of the English page unchanged.
-        4. hreflang among the published versions only: every version lists itself and every other published one as rel alternate with absolute addresses (en, de, es, fr, zh-Hans), plus x-default pointing at the English page; English-only pages carry no alternates; no page links a draft.
+        3. Translation as in v9-room-translations: the glossary docs/v9/glossary-i18n.md (its pt-BR column included) if it exists, a back-translation check of every string, and the facts of the English page unchanged.
+        4. hreflang among the published versions only: every version lists itself and every other published one as rel alternate with absolute addresses (en, de, es, fr, zh-Hans, pt-BR), plus x-default pointing at the English page; English-only pages carry no alternates; no page links a draft.
         5. The sitemap integration's i18n option is configured, and the built sitemap is checked for exactly the published versions. How it treats a page that is missing in some languages is untested in the research: the test decides, and if it writes wrong entries, write them through serialize.
         6. A visible list of the published languages on the landing page; no redirect and no banner that blocks. Chinese text renders with the system's fonts (checked at 360 px; record).
       acceptance: |-
-        - With all four drafts, the production output contains no /de/, /es/, /fr/ or /zh/ path and no hreflang anywhere (a test).
+        - With all four drafts, the production output contains no /de/, /es/, /fr/, /zh/ or /pt-br/ path and no hreflang anywhere (a test).
         - In a test build with German published, / and /de/ list each other and x-default, the sitemap lists exactly those two with their alternates, and nothing else changes.
-        - The beta output holds all four pages, each with valid structured data and its questions.
+        - The beta output holds all five pages, each with valid structured data and its questions.
         - The back-translation table of each language is in the pull request.
         - make check passes.
       scope: |-
