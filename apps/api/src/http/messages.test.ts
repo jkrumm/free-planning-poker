@@ -294,7 +294,8 @@ describe('the origin', () => {
   test('a request from another origin, or with none, is refused before anything is sent', async () => {
     const gateway = await upstream()
     const app = appWith({ gateway: { url: gateway.url, secret: 's' } })
-    for (const headers of [{ origin: 'https://elsewhere.test' }, {}]) {
+    const cases: Record<string, string>[] = [{ origin: 'https://elsewhere.test' }, {}]
+    for (const headers of cases) {
       const response = await post(app, '/contact', contact, headers)
       expect(response.status).toBe(403)
       expect(await response.json()).toEqual({ error: 'forbidden_origin' })
