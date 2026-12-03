@@ -7,6 +7,8 @@ import { defineConfig } from '@playwright/test'
 import { MODE, RESULTS_DIR } from './paths.ts'
 
 const junit = process.env['FACTORY_JUNIT_DIR']
+// A step host caps the container (FACTORY_STEP_MEM_MIB); two Chromium workers peak at about 1.0 GiB, so a smaller ceiling gets one.
+const stepMemory = Number(process.env['FACTORY_STEP_MEM_MIB'] ?? Infinity)
 
 export default defineConfig({
   testDir: '.',
@@ -16,7 +18,7 @@ export default defineConfig({
   updateSnapshots: MODE === 'update' ? 'all' : 'none',
   // A pattern or the screenshot mode runs the cases alone; the helpers' own tests belong to the whole run.
   testIgnore: MODE === 'shots' || process.env['STATES'] ? 'checks.ui.ts' : [],
-  workers: 2,
+  workers: stepMemory < 1536 ? 1 : 2,
   fullyParallel: true,
   retries: 0,
   timeout: 30_000,

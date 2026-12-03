@@ -1,6 +1,7 @@
 /**
  * Runs the interface tests in the pinned Playwright image: `bun apps/room/test/ui/run.ts <test|shots|update>`, from the
- * Makefile, after the harness page is built. Nothing is mounted, because a host's Docker may not see the checkout (the
+ * Makefile, after the harness page is built. Inside that image already (UI_IN_IMAGE, set by step.Dockerfile: the factory's
+ * step host runs `ui-test` there) the tests run in place and need no Docker. Otherwise nothing is mounted, because a host's Docker may not see the checkout (the
  * mini's does not): the little the tests need is staged in a temporary directory, copied into a container with no
  * network, and what the run wrote is copied back. `STATES` and `FACTORY_JUNIT_DIR` come from the environment.
  */
@@ -12,8 +13,13 @@ import { dirname, join, resolve } from 'node:path'
 const mode = process.argv[2]
 if (mode !== 'test' && mode !== 'shots' && mode !== 'update')
   throw new Error('usage: run.ts <test|shots|update>')
+const inImage = process.env['UI_IN_IMAGE'] === '1'
+if (inImage && mode !== 'test')
+  throw new Error(
+    'only the test mode runs inside the image: ui-shots and ui-shots-update write files, on the mini',
+  )
 const image = process.env['UI_IMAGE']
-if (!image)
+if (!inImage && !image)
   throw new Error('UI_IMAGE is not set: run through make ui-test, ui-shots or ui-shots-update')
 
 const root = resolve(import.meta.dirname, '../../../..')
@@ -63,6 +69,14 @@ function must(args: readonly string[]): string {
   return done.stdout?.toString().trim() ?? ''
 }
 
+if (inImage) {
+  const run = Bun.spawnSync(
+    ['node', 'node_modules/@playwright/test/cli.js', 'test', '-c', 'test/ui/playwright.config.ts'],
+    { cwd: app, stdout: 'inherit', stderr: 'inherit' },
+  )
+  process.exit(run.exitCode)
+}
+
 const staged = mkdtempSync(join(tmpdir(), 'fpp-ui-'))
 let container: string | undefined
 let code = 1
@@ -78,7 +92,7 @@ try {
     '--env=STATES',
     `--env=UI_MODE=${mode}`,
     ...(junit === '' ? [] : ['--env=FACTORY_JUNIT_DIR=/work/junit']),
-    image,
+    image as string,
     'sh',
     '-c',
     'node node_modules/@playwright/test/cli.js test -c test/ui/playwright.config.ts; code=$?; ' +
