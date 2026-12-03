@@ -132,6 +132,10 @@ msgstr "reconnecting"
 msgid "{thinking, plural, one {# still thinking. Reveal anyway?} other {# still thinking. Reveal anyway?}}"
 msgstr "{thinking, plural, one {# still thinking. Reveal anyway?} other {# still thinking. Reveal anyway?}}"
 
+#: ../../apps/room/src/features/round/use-round-voice.ts
+msgid "Cards revealed. Every estimate is {low}."
+msgstr "Cards revealed. Every estimate is {low}."
+
 #: ../../apps/room/src/features/round/round-clocks.tsx
 msgid "Time in this round"
 msgstr "Time in this round"

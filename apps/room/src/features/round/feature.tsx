@@ -38,10 +38,14 @@ const voteKeys: readonly FeatureCommand[] = Array.from({ length: 10 }, (_, index
   }
 })
 
-/** A checkbox, a switch and a radio keep only Space for themselves; Enter must not reveal from one either. */
+/**
+ * A checkbox, a switch and a radio keep only Space for themselves; Enter must not reveal from one either. A text field
+ * is not listed: the key already ignores it, and the palette's search field still has the focus when its entry runs.
+ */
 const onToggle = () =>
-  document.activeElement?.matches('input, [role="checkbox"], [role="switch"], [role="radio"]') ===
-  true
+  document.activeElement?.matches(
+    'input[type="checkbox"], input[type="radio"], [role="checkbox"], [role="switch"], [role="radio"]',
+  ) === true
 
 /** The round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibility). */
 export const feature = defineFeature({

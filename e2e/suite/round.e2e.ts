@@ -151,7 +151,27 @@ test('the keys of a real browser: a digit votes, E edits the topic, Enter on a c
   await a.page.keyboard.press('Enter')
   await expect(a.page.getByTestId('round-topic')).toHaveText('Story 5')
 
-  await a.page.getByTestId('round-topic').blur()
+  // From the palette: its search field still holds the focus when an entry runs.
+  const pick = async (label: string) => {
+    await a.page.keyboard.press('ControlOrMeta+k')
+    const search = a.page.locator('[role=dialog][aria-labelledby]').getByRole('combobox')
+    await expect(search).toBeFocused()
+    await search.fill(label)
+    await a.page.getByRole('option', { name: label }).click()
+    // Gone before the next opening: a palette reopened while it fades out is not the one a person meets.
+    await expect(a.page.locator('[role=dialog][aria-labelledby]')).toHaveCount(0)
+  }
+  await pick('Edit the topic')
+  await expect(a.page.getByTestId('round-topic-input')).toBeFocused()
+  await a.page.keyboard.press('Escape')
+  await pick('Reveal cards')
+  await expectRevealed(a.page)
+  await a.page.keyboard.press('n')
+  await expectVoting(a.page)
+
+  await vote(a, '3')
+  await ownSeat(a.page).blur()
+  await card(a.page, '3').blur()
   await a.page.keyboard.press('Enter')
   await expectRevealed(a.page)
 })

@@ -1,4 +1,5 @@
 import type { RoundView } from '@fpp/room-core/types'
+import { distribution, isConsensus } from '@fpp/room-core/view'
 import { plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { useEffect, useRef } from 'react'
@@ -18,12 +19,16 @@ export function useRoundVoice(round: RoundView, voters: readonly Voter[]) {
   const spread = round.state === 'revealed' ? spreadOf(round) : null
   const low = spread?.low
   const high = spread?.high
+  // One estimate beside a `?` or a break is not everybody's: the room's own rule of consensus decides.
+  const agreed = spread !== null && isConsensus(distribution(round.deck, round.votes))
   const result =
     spread === null
       ? t`Cards revealed. No estimates.`
-      : low === high
+      : agreed
         ? t`Cards revealed. Everyone played ${low}.`
-        : t`Cards revealed. Spread from ${low} to ${high}.`
+        : low === high
+          ? t`Cards revealed. Every estimate is ${low}.`
+          : t`Cards revealed. Spread from ${low} to ${high}.`
   const line = round.state === 'voting' ? progress : result
   // What is on screen when the page opens is not news.
   const said = useRef(line)

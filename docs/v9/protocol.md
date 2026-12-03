@@ -181,7 +181,7 @@ Published in an `evt` frame, the same for every seat.
 
 ### `poker.countdownCancelled`
 
-`{ round, armed }`: `armed: false` when a player cancelled it, so auto reveal stays off for the round; `true` when its condition stopped holding. Example: [`events/poker.countdownCancelled.json`](../../packages/room-core/fixtures/v1/events/poker.countdownCancelled.json).
+`{ round, armed }`: `armed: false` when a seat cancelled it, so auto reveal stays off for the round; `true` when its condition stopped holding. Example: [`events/poker.countdownCancelled.json`](../../packages/room-core/fixtures/v1/events/poker.countdownCancelled.json).
 
 ### `poker.revealed`
 
