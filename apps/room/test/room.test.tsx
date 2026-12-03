@@ -1836,6 +1836,17 @@ describe('the topic queue (docs/v9/UX.md, Decks and facilitation: Topics)', () =
     await ben.unmount()
   })
 
+  test('a file chosen while an add is on its way stays to be added', async () => {
+    const { world, ann, ben } = await seatedPair(9)
+    await choose(world, ann, new File(['Title\nFirst'], 'a.csv'))
+    await flush(async () => ann.byId('csv-add').click())
+    await choose(world, ann, new File(['Title\nSecond\nThird'], 'b.csv'))
+    expect(names(ben)).toEqual(['Untitled topic', 'First'])
+    expect(ann.byId('csv-preview').dataset['count']).toBe('2')
+    await ann.unmount()
+    await ben.unmount()
+  })
+
   test('after a send that stopped halfway, adding again sends only the rest', async () => {
     const { world, ann, ben } = await seatedPair(8)
     // Long enough for three frames of ann's.
