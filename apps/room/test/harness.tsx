@@ -231,6 +231,8 @@ export async function openSeat(
     readonly path: string
     readonly ip: string
     readonly profile?: string
+    /** The avatar seed that profile holds; `seed` when the test does not care. */
+    readonly avatar?: string
     /** What the device's storage already holds when the app starts, such as v1's keys. */
     readonly storage?: Readonly<Record<string, string>>
     readonly hash?: string
@@ -266,7 +268,8 @@ export async function openSeat(
     ...(options.lookup === undefined ? {} : { lookup: options.lookup }),
   }
   const store = createLocalStore({ storage, now: world.clock.now, random: randomFloat })
-  if (options.profile !== undefined) store.profile.set({ name: options.profile, avatar: 'seed' })
+  if (options.profile !== undefined)
+    store.profile.set({ name: options.profile, avatar: options.avatar ?? 'seed' })
   options.remember?.(store)
   const requests: Seat['requests'] = []
   const sent: Seat['sent'] = []

@@ -16,18 +16,27 @@ const MARK_AT = [
   [20, 15],
 ] as const
 
-/** The picture of an avatar seed (docs/v9/UX.md, The room: generated, no uploads). */
-export function AvatarPicture(props: { readonly seed: string; readonly label: string }) {
+/**
+ * The picture of an avatar seed (docs/v9/UX.md, The room: generated, no uploads), on the basalt tokens of its host. The
+ * host sizes it with `className`. Without a `label` it is decoration: the seat's name beside it says who it is.
+ */
+export function AvatarPicture(props: {
+  readonly seed: string
+  readonly className: string
+  readonly label?: string
+  readonly 'data-testid'?: string
+}) {
   const { shape, tone, mark } = avatarOf(props.seed)
   const [x, y] = MARK_AT[mark]!
   return (
     <svg
       viewBox="0 0 40 40"
-      role="img"
-      aria-label={props.label}
-      data-testid="avatar-picture"
+      {...(props.label === undefined
+        ? { 'aria-hidden': true }
+        : { role: 'img', 'aria-label': props.label })}
+      data-testid={props['data-testid']}
       data-shape={shape}
-      className="size-12 shrink-0"
+      className={props.className}
     >
       {/* The chart colours: five token hues that stay apart in light and dark. */}
       <path d={SHAPE[shape]} fillRule="evenodd" fill={`var(--basalt-chart-${tone + 1})`} />

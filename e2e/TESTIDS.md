@@ -107,6 +107,7 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `setting-reactions` | switch: reactions for everyone |
 | `profile-name`, `profile-name-save` | field and button: your name, kept on this device and shown at your seat |
 | `avatar-picture`, `avatar-reroll` | the avatar drawn from this device's seed, and the button for a new one |
+| `seat-avatar` | in a `seat` of the people list: the picture of that seat's seed |
 | `pref-sound`, `pref-calm`, `pref-haptics` | switches: sound, calm mode, vibration |
 | `pref-view` | the view switch (automatic, table, grid) |
 | **Inviting** | |

@@ -193,6 +193,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@fpp/room-core": "workspace:*",
+        "react": "19.3.1",
       },
       "devDependencies": {
         "@types/react": "19.3.3",

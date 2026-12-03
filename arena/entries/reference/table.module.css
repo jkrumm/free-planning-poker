@@ -52,6 +52,8 @@
 .seat {
   position: relative;
   display: grid;
+  /* Pictures and names of one row stay on one line, whatever else a seat holds. */
+  align-content: start;
   gap: calc(var(--basalt-space) * 1);
   padding: calc(var(--basalt-space) * 2);
   border: 1px solid var(--basalt-hairline);
@@ -64,6 +66,11 @@
 .seat[data-status='reconnecting'],
 .seat[data-status='spectator'] {
   color: var(--basalt-ink-faint);
+}
+
+.avatar {
+  inline-size: calc(var(--basalt-space) * 8);
+  block-size: calc(var(--basalt-space) * 8);
 }
 
 /* A long name wraps rather than truncates (docs/v9/UX.md, Phone), in the arena and in the room. */
