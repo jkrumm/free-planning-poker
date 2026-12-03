@@ -1821,6 +1821,7 @@ describe('the topic queue (docs/v9/UX.md, Decks and facilitation: Topics)', () =
     expect(names(ben).at(-1)).toBe('Last one in')
     expect(ann.byId('topic-overflow').dataset['count']).toBe('2')
     expect(ann.byId('topic-places').dataset['count']).toBe('0')
+    expect((ann.byId('topic-paste') as HTMLTextAreaElement).value).toBe('Too late\nAlso too late')
     await ann.unmount()
     await ben.unmount()
   })
@@ -1831,6 +1832,28 @@ describe('the topic queue (docs/v9/UX.md, Decks and facilitation: Topics)', () =
     await add(ann, lines.join('\n'))
     expect(names(ben).slice(1)).toEqual(lines)
     expect(ann.byId('status').dataset['status']).toBe('live')
+    await ann.unmount()
+    await ben.unmount()
+  })
+
+  test('after a send that stopped halfway, adding again sends only the rest', async () => {
+    const { world, ann, ben } = await seatedPair(8)
+    // Long enough for three frames of ann's.
+    const titles = Array.from({ length: 150 }, (_, index) => `${index} ${'x'.repeat(200)}`)
+    await choose(world, ann, new File([`Title\n${titles.join('\n')}`], 'long.csv'))
+    // While ann's first frame is on its way, ben takes most of the places: ann's second one is refused.
+    await ben.type(ben.byId('topic-paste'), Array.from({ length: 100 }, () => 'Ben').join('\n'))
+    await flush(async () => ann.byId('csv-add').click())
+    await ben.submit(ben.byId('topic-paste'))
+    await world.advance(2_000)
+    const anns = () => names(ben).filter((name) => name !== 'Ben' && name !== 'Untitled topic')
+    const first = anns().length
+    expect(first).toBeGreaterThan(0)
+    expect(first).toBeLessThan(titles.length)
+    expect(ann.byId('csv-preview').dataset['count']).toBe(String(titles.length - first))
+    await ann.click(ann.byId('csv-add'))
+    expect(anns()).toEqual(titles.slice(0, anns().length))
+    expect(anns().length).toBeGreaterThan(first)
     await ann.unmount()
     await ben.unmount()
   })
