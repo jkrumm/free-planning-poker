@@ -6,7 +6,7 @@
  */
 
 /** A card is five wide by seven tall, like a playing card. */
-export const CARD_RATIO = 1.4
+const CARD_RATIO = 1.4
 /** The gap between two cards on the board, as a share of the card's width. */
 const GAP = 0.14
 

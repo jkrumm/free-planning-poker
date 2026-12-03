@@ -5,7 +5,7 @@
  */
 import { SCENARIOS } from '@fpp/table/scenarios'
 
-export const WIDTHS = [360, 1280, 1920] as const
+const WIDTHS = [360, 1280, 1920] as const
 export type Width = (typeof WIDTHS)[number]
 /** The containers of the arena's scenarios (`@fpp/table/scenarios`, CONTAINERS), by width. */
 export const HEIGHTS: Readonly<Record<Width, number>> = { 360: 640, 1280: 800, 1920: 1080 }

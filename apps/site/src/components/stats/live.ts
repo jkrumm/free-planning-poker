@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { parseStats, type Stats } from './contract.ts'
 
 /** Same origin as the page (invariant 1): the edge sends `/api/*` to the API. */
-export const STATS_PATH = '/api/stats'
+const STATS_PATH = '/api/stats'
 const TIMEOUT_MS = 10_000
 
 let asked: Promise<Stats | undefined> | undefined

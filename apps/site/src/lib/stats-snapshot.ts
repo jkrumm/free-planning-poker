@@ -10,8 +10,8 @@ import { parseStats, type Stats } from '../components/stats/contract.ts'
 import seed from '../data/stats.seed.json'
 
 /** The beta host until the cutover, for both targets: production is v1 and has no `/api/stats`. */
-export const defaultStatsUrl = 'https://next.free-planning-poker.com/api/stats'
-export const defaultSnapshotUrl = 'https://next.free-planning-poker.com/analytics.json'
+const defaultStatsUrl = 'https://next.free-planning-poker.com/api/stats'
+const defaultSnapshotUrl = 'https://next.free-planning-poker.com/analytics.json'
 const TIMEOUT_MS = 10_000
 
 export type SnapshotSource = 'api' | 'live-page' | 'seed'
