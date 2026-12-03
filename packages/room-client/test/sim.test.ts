@@ -6,9 +6,11 @@
 import { describe, expect, test } from 'bun:test'
 import { PROFILES } from '@fpp/room-core/sim'
 import { project } from '@fpp/room-core/server'
+import { parseAccessCode } from '@fpp/room-core/types'
 import { startBots } from '../src/bots.ts'
-import { createRoomClient, EFFECT_TTL_MS } from '../src/index.ts'
+import { createRoomClient, EFFECT_TTL_MS, type ClientPorts } from '../src/index.ts'
 import { ADDRESS, playBots, world } from './sim-harness.ts'
+import { memoryStorage } from './support.ts'
 
 const SEEDS = 500
 
@@ -168,6 +170,88 @@ describe('a round through the runtime', () => {
     expect(view.activity.rounds[0]!.votes[0]).toMatchObject({ seat, card: { label: '3' } })
     expect(w.violations).toEqual([])
     ada.dispose()
+  })
+})
+
+const withCode = (name: string, ports: ClientPorts, code: string) =>
+  createRoomClient({
+    slug: ADDRESS,
+    profile: { name, avatar: name },
+    origin: 'http://sim.test',
+    ports,
+    code,
+  })
+
+describe('everyone enters again', () => {
+  test('a removed seat never receives the new password and sends the old one no more', async () => {
+    const w = world(13, PROFILES.calm)
+    const row = w.store.rows.get('1')!
+    w.store.rows.set('1', { ...row, access: 'locked', code: parseAccessCode('old-word')! })
+    /** What Bo's page sends and receives, as text. */
+    const traffic = { sent: [] as string[], received: [] as string[] }
+    const storage = memoryStorage()
+    const bosPorts = { ...w.portsFor(1), storage }
+    const Socket = bosPorts.WebSocket
+    /* oxlint-disable unicorn/prefer-add-event-listener -- the tap stands in the socket's own handlers */
+    const tapped = function (url: string) {
+      const socket = new Socket(url)
+      let handle: typeof socket.onmessage = null
+      return {
+        send: (data: string) => {
+          traffic.sent.push(data)
+          socket.send(data)
+        },
+        close: (code?: number) => socket.close(code),
+        set onopen(run: typeof socket.onopen) {
+          socket.onopen = run
+        },
+        set onclose(run: typeof socket.onclose) {
+          socket.onclose = run
+        },
+        set onerror(run: typeof socket.onerror) {
+          socket.onerror = run
+        },
+        set onmessage(run: typeof socket.onmessage) {
+          handle = run
+          socket.onmessage = (message) => {
+            traffic.received.push(String(message.data))
+            handle?.(message)
+          }
+        },
+      }
+    } as unknown as typeof Socket
+    /* oxlint-enable unicorn/prefer-add-event-listener */
+    const ada = withCode('Ada', w.portsFor(0), 'old-word')
+    await w.advance(500)
+    const bo = withCode('Bo', { ...bosPorts, WebSocket: tapped }, 'old-word')
+    await w.advance(1000)
+    expect(bo.state.getSnapshot().status).toBe('live')
+    const sentBefore = traffic.sent.length
+
+    w.setAccess({
+      access: 'locked',
+      code: parseAccessCode('new-word')!,
+      by: ada.state.getSnapshot().view!.self,
+      reseat: true,
+    })
+    await w.advance(5000)
+
+    expect(bo.state.getSnapshot()).toMatchObject({
+      status: 'locked',
+      codeRefused: false,
+      view: null,
+    })
+    expect(traffic.received.join('')).toContain('old-word')
+    expect(traffic.received.join('')).not.toContain('new-word')
+    expect(traffic.sent.slice(sentBefore).join('')).not.toContain('old-word')
+    expect(storage.items.get('fpp:v9:recent')).not.toContain('-word')
+
+    bo.submitCode('new-word')
+    await w.advance(1000)
+    expect(bo.state.getSnapshot().status).toBe('live')
+    expect(w.check.violations).toEqual([])
+    ada.dispose()
+    bo.dispose()
   })
 })
 

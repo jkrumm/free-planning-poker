@@ -332,7 +332,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
       avatar,
       device,
       ...(token === null ? {} : { seatToken: token, ...(state.view === null ? {} : { lastSeq }) }),
-      ...(code === undefined ? {} : { code }),
+      ...(sentCode === undefined ? {} : { code: sentCode }),
     }
   }
 
@@ -351,7 +351,8 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     closeSocket()
     const mine = generation
     sentToken = token
-    sentCode = code
+    // A hello with a token resumes its seat and carries no code: one the room replaced is never sent again.
+    sentCode = token === null ? code : undefined
     let ws: SocketLike
     try {
       ws = new ports.WebSocket(socketUrl)
@@ -446,10 +447,31 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
         return openSocket()
       case CLOSE_CODES.access_required: {
         const pause = parsePauseReason(reason)
-        // During a pause nothing says the password was wrong: a remembered one is kept for after it.
-        const refused = pause === null && sentCode !== undefined
-        if (refused && codeSource === 'recent' && slug !== undefined)
+        // During a pause nothing says the password was wrong: a remembered one is kept for after it. After a seat,
+        // the server compared none.
+        const refused = !sawSeat && pause === null && sentCode !== undefined
+        // After a seat, this is a reseat: the password was replaced and what is held or stored is the old one.
+        const stale = sawSeat || (refused && codeSource === 'recent')
+        // A page just opened on a link whose password is known to differ from the remembered one: the link is newer
+        // than the seat. With nothing remembered under this address, it may as well be the replaced one.
+        const remembered = slug === undefined ? undefined : store.recent.get(slug)?.code
+        const newerLink =
+          sawSeat &&
+          state.view === null &&
+          codeSource === 'link' &&
+          code !== undefined &&
+          typeof remembered === 'string' &&
+          code !== remembered
+        if (stale && slug !== undefined) {
           store.recent.update(slug, { code: null })
+          const primary = state.view?.room.slug
+          if (primary !== undefined) store.recent.update(primary, { code: null })
+        }
+        if (sawSeat) {
+          forgetSeat()
+          set({ view: null })
+        }
+        if (newerLink) return openSocket()
         code = undefined
         set({
           codeRefused: refused,

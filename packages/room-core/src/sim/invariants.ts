@@ -11,10 +11,12 @@
  * - a reclaimed seat never yields a vote cast before the reclaim;
  * - the limits hold: the token bucket per socket, one fx per seat in 2 s, the table's size;
  * - no frame, snapshot or telemetry carries a device id, and no frame to an unseated socket carries an access code;
+ * - a socket a reseat removes was not sent the change of the lock;
  * - the runtime records no failure.
  */
 import { check } from '../check.ts'
 import { project } from '../project.ts'
+import { CLOSE_CODES } from '../protocol/names.ts'
 import type { ServerFrame, View } from '../protocol/types.ts'
 import { RUNTIME_LIMITS } from '../runtime/limits.ts'
 import type { ConnectionId, RoomKey } from '../runtime/ports.ts'
@@ -29,6 +31,8 @@ type Socket = {
   seat: SeatIndex | null
   seq: number
   answered: number[]
+  /** When it was last sent a change of the lock. */
+  toldAccess: number | null
 }
 
 type Tracked = { readonly label: string; readonly mark: number }
@@ -161,7 +165,7 @@ export function checker(world: {
   const socket = (conn: ConnectionId): Socket => {
     let found = sockets.get(conn)
     if (found === undefined) {
-      found = { resume: false, seat: null, seq: -1, answered: [] }
+      found = { resume: false, seat: null, seq: -1, answered: [], toldAccess: null }
       sockets.set(conn, found)
     }
     return found
@@ -329,6 +333,7 @@ export function checker(world: {
         case 'evt':
           if (frame.seq <= s.seq) fail(`${conn} got seq ${frame.seq} after ${s.seq}`)
           s.seq = frame.seq
+          if (frame.type === 'room.accessChanged') s.toldAccess = world.now()
           return
         case 'ack':
         case 'pong':
@@ -346,6 +351,9 @@ export function checker(world: {
     },
     closed(conn, code) {
       stats.closes[code] = (stats.closes[code] ?? 0) + 1
+      // A reseat closes in the instant it changes the lock.
+      if (code === CLOSE_CODES.access_required && sockets.get(conn)?.toldAccess === world.now())
+        fail(`${conn} was told the new lock and then removed by it`)
       sockets.delete(conn)
     },
     viewed(view, caughtUp) {

@@ -82,7 +82,10 @@ export type AccessChange = {
   readonly code: AccessCode | null
   /** The seat that changed it: it stays seated when the others must enter again. */
   readonly by: SeatIndex | null
-  /** Everyone else enters again: the access epoch goes up and their seats are closed with 4004. */
+  /**
+   * Everyone else enters again: the access epoch goes up and their sockets are closed before the change is published,
+   * with 4005 where the room is locked and 4004 where it is open.
+   */
   readonly reseat: boolean
 }
 
@@ -172,6 +175,10 @@ export const utcDay = (ms: number): string => new Date(ms).toISOString().slice(0
 
 const TOKEN_BYTES = 32
 
+/** The code a seat removed by a reseat is closed with: a locked room asks for its password, an open one for nothing. */
+const removedCode = (access: Access) =>
+  access === 'locked' ? CLOSE_CODES.access_required : CLOSE_CODES.expired
+
 const accepted = (result: StepResult | 'internal'): boolean => result !== 'internal' && result.ok
 
 /** An event that changes what the room's row or its queue hold. */
@@ -219,8 +226,16 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
     if (result.events.length > 0) dirty(room)
   }
 
-  /** One input through the reducer; a throw is a bug, recorded once, and the room stays as it was. */
-  function apply(room: Live, input: Input, action: RuntimeAction): StepResult | 'internal' {
+  /**
+   * One input through the reducer; a throw is a bug, recorded once, and the room stays as it was. `before` runs
+   * once the input is accepted and before any event of it is published.
+   */
+  function apply(
+    room: Live,
+    input: Input,
+    action: RuntimeAction,
+    before?: () => void,
+  ): StepResult | 'internal' {
     let result: StepResult
     try {
       result = step(room.state, input, ctx())
@@ -228,7 +243,10 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
       failed(error, action)
       return 'internal'
     }
-    if (result.ok && !result.duplicate) commit(room, result)
+    if (result.ok && !result.duplicate) {
+      before?.()
+      commit(room, result)
+    }
     return result
   }
 
@@ -571,14 +589,34 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
     return undefined
   }
 
+  /**
+   * Raises the access epoch: every seat but `keep` loses its sockets and, with its secret now old, its way back. It
+   * hears nothing the room publishes afterwards.
+   */
+  function reseat(room: Live, keep: SeatIndex | null, access: Access) {
+    room.accessEpoch += 1
+    const kept = keep === null ? undefined : room.secrets.get(keep)
+    if (kept) room.secrets.set(kept.seat, { ...kept, epoch: room.accessEpoch })
+    for (const [index, sockets] of Array.from(room.seated)) {
+      if (index === keep) continue
+      for (const id of Array.from(sockets)) {
+        const conn = conns.get(id)
+        if (conn === undefined) continue
+        // Not `seated` any more: its loss holds no seat.
+        conn.phase = 'joining'
+        transport.unsubscribe(id, room.key)
+        refuse(conn, removedCode(access))
+      }
+      room.seated.delete(index)
+    }
+  }
+
   function resume(room: Live, conn: Conn, token: string) {
     const secret = secretOf(room, token)
-    if (
-      secret === undefined ||
-      secret.epoch < room.accessEpoch ||
-      seatIn(room.state, secret.seat) === undefined
-    )
+    if (secret === undefined || seatIn(room.state, secret.seat) === undefined)
       return refuse(conn, CLOSE_CODES.expired)
+    // Removed by a reseat. The `code` of this hello is not compared, so it counts as no attempt.
+    if (secret.epoch < room.accessEpoch) return refuse(conn, removedCode(room.state.room.access))
     if (!back(room, secret.seat)) return refuse(conn, SOCKET_CLOSE.tryLater)
     welcomeSeat(room, conn, secret.seat, token)
     telemetry.resumed()
@@ -813,32 +851,25 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
     setAccess(key, change) {
       const room = rooms.get(key)
       if (room === undefined) return { ok: false, reason: 'not_loaded' }
-      const result = serverStep(room, {
-        type: 'room.setAccess',
-        payload: { access: change.access, code: change.code },
-      })
+      const result = apply(
+        room,
+        {
+          by: 'server',
+          command: {
+            type: 'room.setAccess',
+            payload: { access: change.access, code: change.code },
+          },
+        },
+        'timer',
+        change.reseat ? () => reseat(room, change.by, change.access) : undefined,
+      )
       if (result === 'internal') return { ok: false, reason: 'internal' }
       if (!result.ok) return { ok: false, reason: result.reason }
       if (change.reseat) {
-        room.accessEpoch += 1
-        for (const current of room.state.seats) {
-          const index = current.index
-          if (index === change.by) {
-            const secret = room.secrets.get(index)
-            if (secret) room.secrets.set(index, { ...secret, epoch: room.accessEpoch })
-            continue
-          }
-          for (const id of Array.from(room.seated.get(index) ?? [])) {
-            const conn = conns.get(id)
-            if (conn === undefined) continue
-            conn.phase = 'joining'
-            room.seated.get(index)?.delete(id)
-            transport.unsubscribe(id, room.key)
-            refuse(conn, CLOSE_CODES.expired)
-          }
-          room.seated.delete(index)
+        for (const { index, presence } of room.state.seats) {
+          if (index === change.by) continue
           cancelHold(room, index)
-          if (current.presence !== 'gone')
+          if (presence !== 'gone')
             serverStep(room, {
               type: 'seat.setConnection',
               payload: { seat: index, presence: 'gone' },

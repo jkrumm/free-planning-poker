@@ -55,6 +55,25 @@ function start(options: Start = {}) {
 
 const flush = () => Promise.resolve().then(() => Promise.resolve())
 
+/** A device whose seat a reseat removed while it was away. */
+const seatedBefore = () =>
+  memoryStorage({
+    [`fpp:v9:seat:${SLUG}`]: JSON.stringify({ v: 1, token: 'token-0' }),
+    'fpp:v9:recent': JSON.stringify({
+      v: 1,
+      rooms: [
+        {
+          slug: SLUG,
+          name: 'Team Alpha',
+          createdAt: null,
+          code: 'old-word',
+          pinned: false,
+          visitedAt: 1_700_000_000_000,
+        },
+      ],
+    }),
+  })
+
 describe('connecting', () => {
   test("hello carries the protocol version, the profile, the device id and the link's code", () => {
     const t = start({ code: 'k7m2qx' })
@@ -419,6 +438,65 @@ describe('close codes', () => {
     expect(recent.rooms[0]!.code).toBe('right')
     t.client.submitCode('right')
     expect(t.client.state.getSnapshot().pausedUntil).toBeNull()
+  })
+
+  test('4005 for a seat forgets its token and the old password, and says nothing was refused', () => {
+    const locked = table(['Ada'], { code: 'K7M2QX' })
+    const t = start({ room: locked, code: 'K7M2QX' })
+    t.join()
+    t.sockets.last.end(4005)
+    t.clock.advance(120_000)
+    expect(t.status()).toBe('locked')
+    expect(t.client.state.getSnapshot().codeRefused).toBe(false)
+    expect(t.sockets.sockets).toHaveLength(1)
+    expect(t.storage.items.has(`fpp:v9:seat:${SLUG}`)).toBe(false)
+    expect(t.storage.items.get('fpp:v9:recent')).not.toContain('K7M2QX')
+    t.client.submitCode('new-word')
+    t.sockets.last.open()
+    expect(t.sockets.last.hello).toMatchObject({ code: 'new-word' })
+    expect(t.sockets.last.hello).not.toHaveProperty('seatToken')
+  })
+
+  test('a removed seat that opens a link with the new password enters with it', () => {
+    const t = start({ storage: seatedBefore(), code: 'new-word' })
+    t.sockets.last.open()
+    expect(t.sockets.last.hello).not.toHaveProperty('code')
+    t.sockets.last.end(4005)
+    expect(t.status()).toBe('connecting')
+    t.sockets.last.open()
+    expect(t.sockets.last.hello).toMatchObject({ code: 'new-word' })
+    expect(t.sockets.last.hello).not.toHaveProperty('seatToken')
+  })
+
+  test('a removed seat that opens its old link again sends nothing of it', () => {
+    const t = start({ storage: seatedBefore(), code: 'old-word' })
+    t.sockets.last.open()
+    t.sockets.last.end(4005)
+    t.clock.advance(120_000)
+    expect(t.status()).toBe('locked')
+    expect(t.sockets.sockets).toHaveLength(1)
+  })
+
+  test('a removed seat under an address with no remembered password sends nothing of its link', () => {
+    const storage = memoryStorage({
+      [`fpp:v9:seat:${SLUG}`]: JSON.stringify({ v: 1, token: 'token-0' }),
+    })
+    const t = start({ storage, code: 'old-word' })
+    t.sockets.last.open()
+    t.sockets.last.end(4005)
+    t.clock.advance(120_000)
+    expect(t.status()).toBe('locked')
+    expect(t.sockets.sockets).toHaveLength(1)
+  })
+
+  test('a hello that resumes a seat carries no password', () => {
+    const t = start({ code: 'K7M2QX' })
+    t.join()
+    t.sockets.last.end(1006)
+    t.clock.advance(500)
+    t.sockets.last.open()
+    expect(t.sockets.last.hello).toHaveProperty('seatToken')
+    expect(t.sockets.last.hello).not.toHaveProperty('code')
   })
 
   test('a visit without the fragment sends the code the room is remembered with', () => {

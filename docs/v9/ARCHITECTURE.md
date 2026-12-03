@@ -273,7 +273,7 @@ Close codes (application range):
 | 4002 | server draining, room moves | reconnect after a uniform 0 to 2 s delay |
 | 4003 | kicked | show the notice, do not reconnect |
 | 4004 | live state expired or seat token unknown | rejoin as a new seat |
-| 4005 | access code required or wrong; reason `paused:<seconds>` while a pause runs | ask for the code, connect again with it |
+| 4005 | access code required or wrong, or the seat was removed by a new password; reason `paused:<seconds>` while a pause runs | forget a held seat and its code, ask for the code, connect again with it |
 | 4008 | rate limit exceeded | back off, reconnect |
 
 Limits from the first version: a token bucket per connection (burst 10, refill 5 per second), one `fx` per 2 s per seat, joins limited per IP at the proxy, ten wrong access codes per minute per room and five per address, then a pause of one minute. Room pages are served with `Referrer-Policy: no-referrer`. Reconnect backoff is full jitter, base 500 ms, cap 30 s. The client resends an unacknowledged `poker.vote` with the same `id` after resume, and re-asserts its own vote when the `welcome` view of the same round lacks it (a snapshot can trail an acknowledgement by the debounce window); the reducer treats a repeated `id` as a no-op.
