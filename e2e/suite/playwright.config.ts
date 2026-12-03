@@ -46,5 +46,11 @@ export default defineConfig({
     colorScheme: 'light',
     trace: 'on-first-retry',
   },
-  projects: [{ name: 'chromium' }],
+  // restart.e2e.ts replaces the API (in image mode: a second compose project and a replaced container), and Docker's
+  // network changes make Chrome fail an in-flight navigation of any other test with ERR_NETWORK_CHANGED. It runs alone,
+  // after the tests that share the suite's stack.
+  projects: [
+    { name: 'chromium', testIgnore: /restart\.e2e\.ts$/ },
+    { name: 'restart', testMatch: /restart\.e2e\.ts$/, dependencies: ['chromium'] },
+  ],
 })
