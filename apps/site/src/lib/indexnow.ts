@@ -1,7 +1,7 @@
 import { siteOrigin } from './site.ts'
 
 // The key is public by design: IndexNow reads it from the site root, so it is committed as public/<key>.txt.
-export const indexNowKey = '48f6f4777f9fc968c6aab529281e3f07'
+export const indexNowSiteId = '48f6f4777f9fc968c6aab529281e3f07'
 // The global endpoint of the FAQ at indexnow.org (read 2026-11-22): it forwards to every participating engine.
 export const indexNowEndpoint = 'https://api.indexnow.org/indexnow'
 // IndexNow takes at most 10,000 URLs in one request.
@@ -36,5 +36,5 @@ export function batches<T>(items: T[], size: number): T[][] {
 }
 
 export function indexNowBody(urls: string[]): string {
-  return JSON.stringify({ host: new URL(siteOrigin).host, key: indexNowKey, urlList: urls })
+  return JSON.stringify({ host: new URL(siteOrigin).host, key: indexNowSiteId, urlList: urls })
 }

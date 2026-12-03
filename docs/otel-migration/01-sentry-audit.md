@@ -114,7 +114,7 @@ Both client + server strip `user.email`, `user.ip_address`, `user.geo`, `request
 |-|-|-|
 | `NEXT_PUBLIC_SENTRY_DSN` | `.env.tpl`, dev dummy | client init |
 | `SENTRY_AUTH_TOKEN` | GitHub Actions only | source-map upload |
-| `SENTRY_API_KEY` | `op://vps/sentry/...` | `sentry.router.ts` |
+| `SENTRY_API_KEY` | `<1Password ref>` | `sentry.router.ts` |
 
 ---
 
@@ -160,7 +160,7 @@ Redis snapshot persistence (room.snapshot.ts) captures connect/flush/hydrate fai
 
 | Var | Source |
 |-|-|
-| `SENTRY_DSN` | docker-compose-injected from `op://vps/...` |
+| `SENTRY_DSN` | docker-compose-injected from `<1Password ref>` |
 
 ---
 

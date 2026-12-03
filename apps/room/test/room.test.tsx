@@ -20,13 +20,13 @@ afterAll(unregisterDom)
 
 test('two seats join by link, vote, and see every value only after the reveal', async () => {
   const world = createWorld()
-  const ann = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '10.0.0.1' })
+  const ann = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '192.0.2.1' })
   // A device without a name asks for one first.
   await ann.type(ann.byId('name-input'), 'Ann')
   await ann.submit(ann.byId('join-room'))
   expect(ann.byId('status').dataset['status']).toBe('live')
 
-  const ben = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '10.0.0.2', profile: 'Ben' })
+  const ben = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '192.0.2.2', profile: 'Ben' })
   expect(ben.byId('status').dataset['status']).toBe('live')
   expect(
     ann.allById('seat').map((seat) => seat.querySelector('[data-testid="seat-name"]')?.textContent),
@@ -53,7 +53,7 @@ test('two seats join by link, vote, and see every value only after the reveal', 
 
 test('the language switches in place, English to German and back, and is remembered', async () => {
   const world = createWorld()
-  const ann = await openSeat(world, { path: '/room', ip: '10.0.0.3' })
+  const ann = await openSeat(world, { path: '/room', ip: '192.0.2.3' })
   const button = ann.byId('start')
   expect(button.textContent).toBe('Start planning')
   expect(document.documentElement.lang).toBe('en')
@@ -74,17 +74,17 @@ test('an invite link carries the password in its fragment; without it the room a
   const world = createWorld({ code: 'blue sky' })
   const ann = await openSeat(world, {
     path: `/room/${ADDRESS}`,
-    ip: '10.0.0.4',
+    ip: '192.0.2.4',
     profile: 'Ann',
     hash: encodeURIComponent('blue sky'),
   })
   expect(ann.byId('status').dataset['status']).toBe('live')
   expect((ann.byId('invite-link') as HTMLInputElement).value).toBe(
-    `http://test.local/room/${ADDRESS}#blue%20sky`,
+    `http://test.example/room/${ADDRESS}#blue%20sky`,
   )
   expect(ann.byId('access-code').textContent).toBe('blue sky')
 
-  const ben = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '10.0.0.5', profile: 'Ben' })
+  const ben = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '192.0.2.5', profile: 'Ben' })
   expect(ben.byId('status').dataset['status']).toBe('locked')
   await ben.type(ben.byId('code-input'), 'nope')
   await ben.submit(ben.byId('code-submit'))
@@ -98,10 +98,10 @@ test('an invite link carries the password in its fragment; without it the room a
 
 test('a new room is created through the API, and its address replaces /room/new', async () => {
   const world = createWorld()
-  const ann = await openSeat(world, { path: '/room/new', ip: '10.0.0.6', fetch: created })
+  const ann = await openSeat(world, { path: '/room/new', ip: '192.0.2.6', fetch: created })
   expect(ann.requests).toEqual([
     {
-      url: 'http://test.local/api/rooms',
+      url: 'http://test.example/api/rooms',
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: {},
@@ -116,7 +116,7 @@ test('locking and booking a name go to the API with the seat secret', async () =
   const world = createWorld()
   const ann = await openSeat(world, {
     path: `/room/${ADDRESS}`,
-    ip: '10.0.0.7',
+    ip: '192.0.2.7',
     profile: 'Ann',
     fetch: saved,
   })
@@ -129,17 +129,17 @@ test('locking and booking a name go to the API with the seat secret', async () =
   expect(token).not.toBeNull()
   expect(ann.requests.map(({ url, method, body }) => ({ url, method, body }))).toEqual([
     {
-      url: `http://test.local/api/rooms/${ADDRESS}/access`,
+      url: `http://test.example/api/rooms/${ADDRESS}/access`,
       method: 'PUT',
       body: { access: 'locked', signOut: false },
     },
     {
-      url: `http://test.local/api/rooms/${ADDRESS}/name`,
+      url: `http://test.example/api/rooms/${ADDRESS}/name`,
       method: 'PUT',
       body: { name: 'team-alpha' },
     },
     {
-      url: `http://test.local/api/rooms/${ADDRESS}/access`,
+      url: `http://test.example/api/rooms/${ADDRESS}/access`,
       method: 'PUT',
       body: { access: 'locked', signOut: false, code: 'blue sky' },
     },
@@ -153,8 +153,8 @@ test('locking and booking a name go to the API with the seat secret', async () =
 
 test('topics are pasted, renamed, moved and removed; a seat becomes a spectator and another is removed', async () => {
   const world = createWorld()
-  const ann = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '10.0.0.8', profile: 'Ann' })
-  const ben = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '10.0.0.9', profile: 'Ben' })
+  const ann = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '192.0.2.8', profile: 'Ann' })
+  const ben = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '192.0.2.9', profile: 'Ben' })
   const names = () => ann.allById('topic-name').map((name) => name.textContent)
 
   await ann.type(ann.byId('topic-paste'), 'Login page\nSearch\nExport')
@@ -184,7 +184,7 @@ test('a refused password and a refused name say different things; an unknown pag
   const world = createWorld()
   const ann = await openSeat(world, {
     path: `/room/${ADDRESS}`,
-    ip: '10.0.0.10',
+    ip: '192.0.2.10',
     profile: 'Ann',
     fetch: refused,
   })
@@ -202,7 +202,7 @@ test('a refused password and a refused name say different things; an unknown pag
 
 test('every page sets its tab title from a message', async () => {
   const world = createWorld()
-  const ann = await openSeat(world, { path: '/room', ip: '10.0.0.11', profile: 'Ann' })
+  const ann = await openSeat(world, { path: '/room', ip: '192.0.2.11', profile: 'Ann' })
   expect(document.title).toBe('Free Planning Poker')
   await ann.choose(ann.byId('language'), 'de')
   await ann.navigate('/room')
@@ -211,12 +211,12 @@ test('every page sets its tab title from a message', async () => {
   const pending = new Promise<never>(() => {})
   const waiting = await openSeat(world, {
     path: '/room/new',
-    ip: '10.0.0.12',
+    ip: '192.0.2.12',
     fetch: () => pending,
   })
   expect(document.title).toBe('Creating your room…')
   await waiting.unmount()
-  const room = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '10.0.0.13', profile: 'Ben' })
+  const room = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '192.0.2.13', profile: 'Ben' })
   expect(document.title).toBe('Test room')
   await room.unmount()
   await ann.unmount()
@@ -226,7 +226,7 @@ test('a value the route rejects for its length is the same answer as one the rul
   const world = createWorld()
   const ann = await openSeat(world, {
     path: `/room/${ADDRESS}`,
-    ip: '10.0.0.14',
+    ip: '192.0.2.14',
     profile: 'Ann',
     fetch: tooLong,
   })
@@ -355,14 +355,14 @@ describe('what the room tells Umami (docs/v9/ARCHITECTURE.md, Measurement; rule 
     const options = { hash: encodeURIComponent(CODE) }
     const ann = await openSeat(world, {
       path: '/room/new',
-      ip: '10.1.0.1',
+      ip: '198.51.100.1',
       profile: NAMES[0]!,
       fetch: createdRoom,
       ...options,
     })
     const ben = await openSeat(world, {
       path: `/room/${SLUG}`,
-      ip: '10.1.0.2',
+      ip: '198.51.100.2',
       profile: NAMES[1]!,
       ...options,
     })
@@ -398,8 +398,16 @@ describe('what the room tells Umami (docs/v9/ARCHITECTURE.md, Measurement; rule 
   test('a unanimous reveal sends the reveal and, later, the decision', async () => {
     const world = createWorld({ slug: SLUG })
     now = world.clock.now
-    const ann = await openSeat(world, { path: `/room/${SLUG}`, ip: '10.1.0.3', profile: NAMES[0]! })
-    const ben = await openSeat(world, { path: `/room/${SLUG}`, ip: '10.1.0.4', profile: NAMES[1]! })
+    const ann = await openSeat(world, {
+      path: `/room/${SLUG}`,
+      ip: '198.51.100.3',
+      profile: NAMES[0]!,
+    })
+    const ben = await openSeat(world, {
+      path: `/room/${SLUG}`,
+      ip: '198.51.100.4',
+      profile: NAMES[1]!,
+    })
     const card = (seat: typeof ann) =>
       seat.allById('card').find((element) => element.dataset['card'] === '5')!
     await ann.click(card(ann))
@@ -424,7 +432,11 @@ describe('what the room tells Umami (docs/v9/ARCHITECTURE.md, Measurement; rule 
   test('without the Umami script nothing is sent and nothing breaks', async () => {
     delete host.umami
     const world = createWorld({ slug: SLUG })
-    const ann = await openSeat(world, { path: `/room/${SLUG}`, ip: '10.1.0.5', profile: NAMES[0]! })
+    const ann = await openSeat(world, {
+      path: `/room/${SLUG}`,
+      ip: '198.51.100.5',
+      profile: NAMES[0]!,
+    })
     await ann.click(ann.allById('card')[0]!)
     expect(ann.byId('status').dataset['status']).toBe('live')
     expect(calls).toEqual([])

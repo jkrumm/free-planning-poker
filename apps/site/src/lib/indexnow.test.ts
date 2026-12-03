@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { batches, changedUrls, indexNowBody, indexNowKey, sitemapEntries } from './indexnow.ts'
+import { batches, changedUrls, indexNowBody, indexNowSiteId, sitemapEntries } from './indexnow.ts'
 
 const origin = 'https://free-planning-poker.com'
 
@@ -39,7 +39,7 @@ describe('indexNowBody', () => {
     const body = JSON.parse(indexNowBody([`${origin}/guide`]))
     expect(body).toEqual({
       host: 'free-planning-poker.com',
-      key: indexNowKey,
+      key: indexNowSiteId,
       urlList: [`${origin}/guide`],
     })
   })

@@ -23,5 +23,5 @@ export const NO_MESSAGES: MessagesApi = {
 /** An environment `parseEnv` accepts; tests add what they test. */
 export const ENV = {
   DATABASE_URL: 'postgres://postgres@127.0.0.1:5432/fpp',
-  VISITOR_KEY: 'a-test-key-that-is-long-enough-000000',
+  VISITOR_KEY: 'a-test-key-that-is-long-enough-zzzzzz',
 } as const

@@ -128,10 +128,10 @@ fpp will add: `fpp-api` (apps/api), `fpp-room` (apps/room), `fpp-site` (apps/sit
 
 | Path | Purpose |
 |-|-|
-| `op://vps/clickstack/EXPRESS_SESSION_SECRET` | HyperDX session cookie encryption. |
-| `op://vps/argo/HYPERDX_API_KEY_PROD` | Public bearer for `otel.${DOMAIN}` ingest. Currently shared; new fpp PRD recommends per-service keys. |
-| `op://vps/argo/HYPERDX_API_KEY_LOCAL` | Local-dev bearer (only needed if pointing at authed `:4318` locally). |
-| `op://vps/hyperdx/service-key` *(create during Phase 6)* | Source-map upload, **distinct** from ingestion key. |
+| `<1Password ref: EXPRESS_SESSION_SECRET>` | HyperDX session cookie encryption. |
+| `<1Password ref: HYPERDX_API_KEY_PROD>` | Public bearer for `otel.${DOMAIN}` ingest. Currently shared; new fpp PRD recommends per-service keys. |
+| `<1Password ref: HYPERDX_API_KEY_LOCAL>` | Local-dev bearer (only needed if pointing at authed `:4318` locally). |
+| `<1Password ref: service-key>` *(create during Phase 6)* | Source-map upload, **distinct** from ingestion key. |
 
 Rotation: generate in HyperDX UI → Team Settings → API Keys → update 1Password → `cd dotfiles && make github-config` to fan out → redeploy consumers.
 
@@ -177,7 +177,7 @@ Rotation: generate in HyperDX UI → Team Settings → API Keys → update 1Pass
 - [ ] Confirm `clickstack` container is up: `ssh vps "docker ps --filter name=clickstack"`.
 - [ ] Confirm `fpp-api` + `fpp-room` are on `monitoring-net` (or add them in `vps/apps/fpp/compose.yml`).
 - [ ] Set 30-day TTL on `otel_traces` and `otel_logs` to bound disk growth.
-- [ ] Generate new HyperDX ingestion key dedicated to fpp web (`op://vps/fpp/HYPERDX_INGESTION_KEY`). Reusing argo's key is acceptable for v1 but separate keys make rotation surgical.
+- [ ] Generate new HyperDX ingestion key dedicated to fpp web (`<1Password ref: HYPERDX_INGESTION_KEY>`). Reusing argo's key is acceptable for v1 but separate keys make rotation surgical.
 - [ ] Add `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4319` to `.env.tpl` files (server, analytics).
 - [ ] Decide browser-side strategy: cross-origin bearer vs. Vercel rewrite. PRD picks cross-origin.
 

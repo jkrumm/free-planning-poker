@@ -197,7 +197,7 @@ export async function openSeat(
   const env: AppEnv = {
     ports,
     store,
-    origin: 'http://test.local',
+    origin: 'http://test.example',
     fetch:
       options.fetch === undefined
         ? async () => ({ status: 500, json: async () => ({}) })

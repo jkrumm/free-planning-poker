@@ -8,7 +8,7 @@ import { GlobalRegistrator } from '@happy-dom/global-registrator'
 import { installDomShims } from 'basalt-ui/testing'
 
 export function registerDom(): void {
-  if (!GlobalRegistrator.isRegistered) GlobalRegistrator.register({ url: 'http://test.local/' })
+  if (!GlobalRegistrator.isRegistered) GlobalRegistrator.register({ url: 'http://test.example/' })
   // What a basalt-ui part needs of a DOM that happy-dom lacks (ResizeObserver, matchMedia, PointerEvent); idempotent.
   installDomShims()
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
