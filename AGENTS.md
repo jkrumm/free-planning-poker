@@ -1,6 +1,6 @@
 # Free Planning Poker
 
-Free Planning Poker is a free, open-source planning poker app for agile teams, live at https://free-planning-poker.com: a room, a shared link, no account. `master` holds v9, a rewrite that factory leads build row by row from `docs/plan.yaml`, each starting cold from this file; v1 runs in production from the branch `v1` until the cutover. The contract for every row is `docs/v9/` (`ARCHITECTURE.md`, `ENGINEERING.md`, `UX.md`, `STRATEGY.md`, `PLAN.md`); `docs/README.md` indexes the rest. Read your row's sections first.
+Free Planning Poker is a free, open-source planning poker app for agile teams, live at https://free-planning-poker.com: a room, a shared link, no account. `master` holds v9, a rewrite that factory leads build row by row from `docs/plan.yaml`, v1 runs in production from the branch `v1` until the cutover. The contract for every row is `docs/v9/` (`ARCHITECTURE.md`, `ENGINEERING.md`, `UX.md`, `STRATEGY.md`, `PLAN.md`); `docs/README.md` indexes the rest. Read your row's sections first.
 
 ## Repo map
 
@@ -60,7 +60,6 @@ Component tests are `bun test` on happy-dom with `installDomShims` from `basalt-
 
 - oxfmt skips Markdown; write tables with the minimal `|-|-|` separator.
 - `factory plan check` and `factory project check` run inside `check-fast` only where the factory CLI exists; run `make check-fast` locally after editing `docs/plan.yaml` or `project.yaml`.
-- A fact in `docs/v9` that your row proves wrong is corrected in the same pull request.
 - Time lost to something these files did not say: add the line to the nearest `AGENTS.md` or rule (this file: 12,000 bytes, basalt's block included).
 
 <!-- basalt:begin 3.0.0 -->
