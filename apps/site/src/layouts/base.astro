@@ -38,7 +38,7 @@ const year = new Date().getFullYear()
 // /blog, /docs and /vs exist only while this build shows an entry of them (src/pages/blog, the generic [section] route), so the
 // header and the footer link them on the same condition.
 const visible = await shownSections()
-const links = headerLinks(visible, Astro.url.pathname)
+const links = headerLinks(visible, canonicalPath(Astro.url.pathname))
 const groups = footerGroups(visible, donationUrl)
 ---
 
@@ -80,7 +80,7 @@ const groups = footerGroups(visible, donationUrl)
       </Fragment>
     </SiteHeader>
     {draft && <p>{strings.draftLine}</p>}
-    <main class="mx-auto w-full max-w-[80rem] flex-1 px-4 py-8 @regular:px-6">
+    <main class="mx-auto w-full max-w-[80rem] flex-1 px-4 py-8 @regular:px-6 [&_h1]:font-head [&_h1]:text-display [&_h1]:font-semibold [&_h1]:text-balance [&_h1]:text-foreground">
       <Prose><slot /></Prose>
     </main>
     <SiteFooter label={strings.footerLabel} groups={groups}>

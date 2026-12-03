@@ -20,6 +20,14 @@ describe.each(realOutputs)('the look, build %s', (output) => {
     }
   })
 
+  test('the header marks the page the reader is on', async () => {
+    const header = headerOf(await readText(root, 'guide.html'))
+    expect(header).toMatch(
+      /href="\/guide"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/guide"/,
+    )
+    expect(headerOf(await readText(root, 'index.html'))).not.toContain('aria-current')
+  })
+
   test('every page has the theme switch with its three named options', async () => {
     for (const page of await pages()) {
       const html = await readText(root, page)
