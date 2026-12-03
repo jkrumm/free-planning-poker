@@ -8,7 +8,7 @@ import type { CSSProperties } from 'react'
 /** The token values in ms: used for scheduling only, never written to the CSS. */
 const MS = { away: 90, turn: 250, pop: 400 } as const
 
-export const MOTION_VARS = {
+const MOTION_VARS = {
   /** A vote lands: the card back pops onto the seat with an overshoot. */
   '--m-pop': 'var(--basalt-dur-slow) var(--basalt-ease-enter)',
   /** The back of a card turns edge-on, then the face turns in. */

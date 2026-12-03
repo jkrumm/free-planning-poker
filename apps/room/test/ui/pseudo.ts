@@ -19,7 +19,7 @@ const ACCENTS: Readonly<Record<string, string>> = Object.fromEntries(
   ]),
 )
 
-export const GROWTH = 1.4
+const GROWTH = 1.4
 const WORD = 10
 
 /** Rich-text tags (`<0>`) are markup, not text. */
