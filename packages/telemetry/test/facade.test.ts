@@ -1,29 +1,27 @@
 import { describe, expect, test } from 'bun:test'
 import { createServerTelemetry, type ServerTelemetryConfig } from '../src/facade.server.ts'
-import { leaksIn, memoryExporters } from '../src/facade.memory.ts'
+import { leaksIn, memoryTelemetry } from '../src/facade.memory.ts'
 import { ATTR, EVENT, SERVICE } from '../src/names.ts'
 
 const base: ServerTelemetryConfig = {
   service: SERVICE.api,
-  version: 'local',
-  environment: 'dev',
   build: 'test',
-  endpoint: undefined,
+  exporting: false,
 }
 const info = { type: 'poker.vote', room: '1', seat: 0, traceparent: undefined }
 
 const start = () => {
-  const memory = memoryExporters()
+  const memory = memoryTelemetry(SERVICE.api)
   const telemetry = createServerTelemetry({
     ...base,
     lines: memory.line,
-    exporters: memory.exporters,
+    providers: memory.providers,
   })
   return { memory, telemetry }
 }
 
 describe('with no endpoint', () => {
-  test('nothing is built: commands run as they are, and nothing is exported or written', async () => {
+  test('nothing is recorded: commands run as they are, and nothing is exported or written', async () => {
     const lines: string[] = []
     const telemetry = createServerTelemetry({ ...base, lines: (line) => lines.push(line) })
     let ran = 0
@@ -37,7 +35,6 @@ describe('with no endpoint', () => {
     telemetry.recordEvent(EVENT.ROOM_LOADED)
     telemetry.roomEnded(3)
     await telemetry.flush()
-    await telemetry.shutdown()
     expect(telemetry.exporting).toBe(false)
     expect(ran).toBe(2)
     expect(lines).toEqual([])
@@ -66,7 +63,7 @@ describe('an exported command and error', () => {
       { component: 'room-runtime', action: 'store' },
       'high',
     )
-    const exported = await memory.exported(telemetry)
+    const exported = await memory.exported()
     expect(leaksIn(exported, ['zq7-secret-slug', 'duplicate key'])).toEqual([])
     const record = exported.logs[0]!
     expect(record['attributes']).toMatchObject({ [ATTR.EXCEPTION_TYPE]: 'Error' })
@@ -84,7 +81,7 @@ describe('an exported command and error', () => {
         throw new Error('bug')
       }),
     ).toThrow('bug')
-    const exported = await memory.exported(telemetry)
+    const exported = await memory.exported()
     const status = exported.spans.map((span) => (span['status'] as { code: number }).code)
     // 0 unset, 2 error.
     expect(status).toEqual([0, 2, 2])
@@ -101,7 +98,7 @@ describe('an exported command and error', () => {
       telemetry.recordError(new Error('x'), { component: 'room-runtime', action: 'cmd' }, 'high')
       return { ok: true }
     })
-    const exported = await memory.exported(telemetry)
+    const exported = await memory.exported()
     expect(exported.logs[0]?.['traceId']).toBe(exported.spans[0]?.['traceId'])
     expect(JSON.parse(exported.lines[0]!).trace_id).toBe(exported.spans[0]?.['traceId'])
   })
