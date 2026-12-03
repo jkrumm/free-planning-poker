@@ -689,6 +689,38 @@ describe('numbers and names (docs/v9/ARCHITECTURE.md, Room model; invariant 17)'
     await ann.unmount()
   })
 
+  test('a notice of the room is kept through a rename of it', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: '203.0.113.24',
+      profile: 'Ann',
+    })
+    await world.rename('team-alpha')
+    await world.advance(500)
+    expect(ann.byId('room-notice').textContent).toContain('team-alpha')
+    await world.rename('team-beta')
+    await world.advance(500)
+    expect(ann.location()).toBe('/room/team-beta')
+    expect(ann.byId('room-notice').textContent).toContain('team-beta')
+    await ann.unmount()
+  })
+
+  test('a notice of one room is gone once the page moves to another', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: '203.0.113.25',
+      profile: 'Ann',
+    })
+    await world.rename('team-alpha')
+    await world.advance(500)
+    expect(ann.byId('room-notice').textContent).toContain('team-alpha')
+    await ann.navigate('/room/elsewhere')
+    expect(ann.maybeById('room-notice')).toBeNull()
+    await ann.unmount()
+  })
+
   test('an address that now leads to a newer room says so before anyone is seated, and no socket opens', async () => {
     const world = createWorld()
     const createdAt = Date.parse('2026-03-05T12:00:00Z')
