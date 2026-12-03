@@ -1,0 +1,93 @@
+/**
+ * The answer of `GET /api/stats`, version 1 (docs/v9/ARCHITECTURE.md, HTTP API), as the statistics page reads it: at
+ * build time for its snapshot and in the browser for the live figures. A field the API adds is dropped; an answer that
+ * misses one, or is of another version, is no answer.
+ */
+export type StatsSpan = { rounds: number; votes: number; roomsCreated: number }
+
+export type Stats = {
+  version: 1
+  computedAt: string
+  totals: StatsSpan & { consensusRounds: number }
+  consensusRate: number | null
+  weeks: { week: string; rounds: number; consensus: number }[]
+  cards: { deck: string; label: string; votes: number }[]
+  heatmap: { weekday: number; hour: number; rounds: number }[]
+  tablesOpen: number
+  weekOverWeek: {
+    workingDays: number
+    current: StatsSpan
+    previous: StatsSpan
+    change: { [key in keyof StatsSpan]: number | null }
+  }
+}
+
+type Reader<T> = (value: unknown) => T
+
+const invalid = (): never => {
+  throw new Error('not a stats answer')
+}
+
+const count: Reader<number> = (value) =>
+  typeof value === 'number' && Number.isFinite(value) ? value : invalid()
+const nullable: Reader<number | null> = (value) => (value === null ? null : count(value))
+const text: Reader<string> = (value) => (typeof value === 'string' ? value : invalid())
+const day: Reader<string> = (value) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(text(value)) ? text(value) : invalid()
+const instant: Reader<string> = (value) =>
+  Number.isNaN(Date.parse(text(value))) ? invalid() : text(value)
+
+const list =
+  <T>(item: Reader<T>): Reader<T[]> =>
+  (value) =>
+    Array.isArray(value) ? value.map(item) : invalid()
+
+const object =
+  <T>(shape: { [key in keyof T]: Reader<T[key]> }): Reader<T> =>
+  (value) => {
+    if (typeof value !== 'object' || value === null) return invalid()
+    const source = value as Record<string, unknown>
+    return Object.fromEntries(
+      Object.entries(shape as Record<string, Reader<unknown>>).map(([key, read]) => [
+        key,
+        read(source[key]),
+      ]),
+    ) as T
+  }
+
+const span = object<StatsSpan>({ rounds: count, votes: count, roomsCreated: count })
+
+const stats = object<Stats>({
+  version: (value) => (value === 1 ? value : invalid()),
+  computedAt: instant,
+  totals: object<Stats['totals']>({
+    rounds: count,
+    votes: count,
+    roomsCreated: count,
+    consensusRounds: count,
+  }),
+  consensusRate: nullable,
+  weeks: list(object<Stats['weeks'][number]>({ week: day, rounds: count, consensus: count })),
+  cards: list(object<Stats['cards'][number]>({ deck: text, label: text, votes: count })),
+  heatmap: list(object<Stats['heatmap'][number]>({ weekday: count, hour: count, rounds: count })),
+  tablesOpen: count,
+  weekOverWeek: object<Stats['weekOverWeek']>({
+    workingDays: count,
+    current: span,
+    previous: span,
+    change: object<Stats['weekOverWeek']['change']>({
+      rounds: nullable,
+      votes: nullable,
+      roomsCreated: nullable,
+    }),
+  }),
+})
+
+/** The answer as `Stats`, or undefined when it is not one. */
+export function parseStats(value: unknown): Stats | undefined {
+  try {
+    return stats(value)
+  } catch {
+    return undefined
+  }
+}

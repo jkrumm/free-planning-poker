@@ -4,7 +4,38 @@ import type { AllowedScript } from './scripts.ts'
 // The site ships no JavaScript of its own beyond what is listed here. An entry names a script or an emitted file and says
 // why it must exist: the landing demo island (v9-site-landing) is added by its row. An inline script is matched by its
 // text, a script with a src by its tag.
+// The statistics page's islands (v9-site-stats). Astro inlines the loader of `client:visible` and the island element;
+// every emitted file below is fetched by that loader only once its island is in view (e2e/site checks it).
+const islandChunks = [
+  'figures',
+  'weeks',
+  'cards',
+  'when',
+  'read-at',
+  'series',
+  'bars',
+  'canvas',
+  'client',
+  'react',
+  'react-dom',
+].map((name) => ({
+  match: `_astro/${name}.`,
+  reason: `v9-site-stats: a file of the statistics islands (${name}), imported when an island scrolls into view.`,
+}))
+
 export const allowlist: readonly AllowedScript[] = [
+  ...islandChunks,
+  {
+    match:
+      'analytics.html: <script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()}',
+    reason:
+      "v9-site-stats: Astro's client:visible directive: an IntersectionObserver that imports an island's files when it is first in view.",
+  },
+  {
+    match: 'analytics.html: <script>(function(){function e(t){"@babel/helpers - typeof"',
+    reason:
+      "v9-site-stats: Astro's astro-island element, which hydrates one island from the props written beside it.",
+  },
   {
     match: '.html: <script>(function(){var d=document.documentElement,a="data-theme",c=null,v;',
     reason:

@@ -1,6 +1,10 @@
 # e2e
 
-Playwright, two suites. `arena/` is the table arena's scorecard; `suite/` is the end-to-end suite.
+Playwright, three suites. `arena/` is the table arena's scorecard; `suite/` is the end-to-end suite; `site/` is the statistics page of `apps/site`.
+
+## site
+
+`make site && make site-browser` (CI's `site` job). It serves `apps/site/dist/fixture-production` through `page.route` (`site/serve.ts`), so there is no server, port or stack, and the test answers `/api/stats`.
 
 ## suite
 

@@ -1,0 +1,46 @@
+/**
+ * The built site (apps/site/dist/fixture-production, from the fixture snapshot) served to a page without a server or a
+ * port: every request is answered from disk, and `/api/stats` by the test.
+ */
+import { readFile } from 'node:fs/promises'
+import { extname, join } from 'node:path'
+import type { Page, Route } from '@playwright/test'
+
+export const origin = 'http://site.test'
+const dist = join(process.cwd(), 'apps/site/dist/fixture-production')
+
+const types: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.woff2': 'font/woff2',
+  '.json': 'application/json',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+}
+
+async function file(route: Route, path: string): Promise<void> {
+  const name = extname(path) === '' ? `${path}.html` : path
+  try {
+    await route.fulfill({
+      body: await readFile(join(dist, name)),
+      contentType: types[extname(name)] ?? 'application/octet-stream',
+    })
+  } catch {
+    await route.fulfill({ status: 404, body: 'not found' })
+  }
+}
+
+/** Serves the site and answers `/api/stats` with `stats`; returns the paths the page asked for, in order. */
+export async function serve(page: Page, stats: (route: Route) => Promise<void>): Promise<string[]> {
+  const asked: string[] = []
+  await page.route(`${origin}/**`, async (route) => {
+    const path = new URL(route.request().url()).pathname
+    asked.push(path)
+    if (path === '/api/stats') return stats(route)
+    // Umami's script and its collect endpoint are the API's; the fixture builds name them.
+    if (path.startsWith('/api/')) return route.fulfill({ body: '', contentType: 'text/javascript' })
+    return file(route, path)
+  })
+  return asked
+}

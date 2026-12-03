@@ -18,6 +18,7 @@
     "e2e",
     "apps/room",
     "packages/i18n",
-    "load/k6"
+    "load/k6",
+    "apps/site/src/components/stats/*.tsx"
   ]
 }

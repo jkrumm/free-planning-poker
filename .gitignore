@@ -14,6 +14,8 @@ coverage/
 # Scorecards of the table arena: written by make arena-score, never committed.
 arena/scores/
 test-results/
+# What Playwright writes for the statistics page's tests (make site-browser).
+e2e/site/.playwright/
 # Playwright reports of the end-to-end suite (CI merges the blobs into one report).
 blob-report/
 playwright-report/

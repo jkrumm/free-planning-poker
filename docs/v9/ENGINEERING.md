@@ -145,7 +145,7 @@ One workflow, `ci.yml`, on pull requests and on pushes to `master`. Hosted runne
 | `image` | lane `app` | builds the API image with the GitHub cache backend, one scope per image; hands it on as an artifact | 3 min warm, up to 10 cold |
 | `e2e` (2 shards) | lane `app` | loads the image, starts `deploy/compose.yml` (`E2E_MODE=image`), runs Playwright in Chromium with blob reports and a trace on first retry | 4 min |
 | `e2e-report` | after `e2e` | merges the blobs into one HTML report and writes annotations | 1 min |
-| `site` | lane `site`, from stage 3 | builds the Astro site, checks links and the page budgets | 2 min |
+| `site` | lane `site`, from stage 3 | builds the Astro site, checks links and the page budgets, and runs the statistics page in Chromium | 2 min |
 | `ci` | always | fails if any needed job failed or was cancelled. The only required check | 10 s |
 
 Decisions in that table, each with its reason:
