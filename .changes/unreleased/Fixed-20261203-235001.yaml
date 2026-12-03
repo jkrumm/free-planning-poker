@@ -1,0 +1,3 @@
+kind: Fixed
+body: A switch to another room no longer keeps the last room's notices, open panel, settings sheet or palette.
+time: 2026-12-03T23:50:01.646776+01:00
