@@ -6,7 +6,7 @@
 import { expect, type Page, test } from '@playwright/test'
 import { join } from 'node:path'
 import { expectAccessible } from './axe.ts'
-import { CASES, nameOf, selectCases, type Case } from './cases.ts'
+import { CASES, nameOf, selectCases, SETTINGS_STATES, type Case } from './cases.ts'
 import { mount } from './mount.ts'
 import { expectNoOverflow } from './overflow.ts'
 import { MODE, SHOTS_DIR } from './paths.ts'
@@ -59,6 +59,17 @@ async function openAccess(page: Page, item: Case) {
   }
 }
 
+/** The settings states: the sheet open and scrolled to the group the state names. */
+async function openSettings(page: Page, item: Case) {
+  const found = SETTINGS_STATES.find(
+    (state) => item.state.feature === 'settings' && state.name === item.state.name,
+  )
+  if (found === undefined) return
+  await page.getByTestId('open-settings').click()
+  await page.getByTestId('settings-sheet').waitFor()
+  await page.locator(found.at).evaluate((element) => element.scrollIntoView({ block: 'start' }))
+}
+
 const selected = selectCases(CASES, process.env['STATES']).filter(
   (item) => MODE !== 'shots' || item.shot,
 )
@@ -70,6 +81,7 @@ for (const item of selected) {
     await mount(page, item)
     await openFeedback(page, item)
     await openAccess(page, item)
+    await openSettings(page, item)
     if (item.shot) {
       const png = await page.screenshot({
         path: join(SHOTS_DIR, `${name}.png`),
@@ -78,6 +90,7 @@ for (const item of selected) {
         // The same holds for what opens over the room: the invite panel and the settings sheet are the viewport's.
         fullPage:
           !item.state.name.startsWith('feedback-') &&
+          item.state.feature !== 'settings' &&
           !/^(invite-panel|lock-section)/.test(item.state.name),
         animations: 'disabled',
         caret: 'hide',

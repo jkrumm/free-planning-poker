@@ -11,11 +11,28 @@ msgstr ""
 msgid "Free Planning Poker"
 msgstr "Free Planning Poker"
 
+#: ../../apps/room/src/features/language/language-section.tsx
+msgid "beta"
+msgstr "beta"
+
 #: ../../apps/room/src/features/language/app-header.tsx
 msgid "Main"
 msgstr "Main"
 
+#: ../../apps/room/src/features/language/language-options.ts
+msgid "{name} (beta)"
+msgstr "{name} (beta)"
+
+#: ../../apps/room/src/features/language/language-section.tsx
+msgid "Suggest a correction in its catalogue file"
+msgstr "Suggest a correction in its catalogue file"
+
 #: ../../apps/room/src/features/language/feature.tsx
+#: ../../apps/room/src/features/language/language-section.tsx
 #: ../../apps/room/src/features/language/language-switch.tsx
 msgid "Language"
 msgstr "Language"
+
+#: ../../apps/room/src/features/language/language-section.tsx
+msgid "Nobody who speaks this language has read it through yet."
+msgstr "Nobody who speaks this language has read it through yet."

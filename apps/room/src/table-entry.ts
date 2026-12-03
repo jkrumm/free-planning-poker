@@ -120,8 +120,10 @@ export function tablePreferences(
 ): Preferences {
   return {
     calm: prefs.calm,
-    reducedMotion: system.reducedMotion,
+    reducedMotion: system.reducedMotion || prefs.calm,
     sound: prefs.sound,
+    haptics: prefs.haptics,
+    view: prefs.view,
     theme: prefs.theme === 'system' ? (system.dark ? 'dark' : 'light') : prefs.theme,
   }
 }

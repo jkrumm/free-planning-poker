@@ -556,6 +556,16 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
       .filter((element) => element.getAttribute('aria-pressed') === 'true')
       .map((element) => element.dataset['card'])
   const stateOf = (seat: Tab) => seat.byId('round').dataset['state']
+  /** The room's settings sit in the sheet: opened, changed and closed again, so the keys reach the table. */
+  const inSettings = async (
+    world: ReturnType<typeof createWorld>,
+    seat: Tab,
+    change: () => Promise<void>,
+  ) => {
+    await seat.click(seat.byId('open-settings'))
+    await change()
+    await press(world, 'Escape')
+  }
   test('after 20 s the bar names who is still thinking, and a poke reaches that seat as a notice, one per 2 s', async () => {
     const { world, seats, close } = await table(['Ann', 'Ben', 'Cleo'], 1)
     const [ann, ben, cleo] = seats as [Tab, Tab, Tab]
@@ -627,14 +637,15 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
     await press(world, 'x')
     expect(pressed(ann)).toEqual([])
 
-    await ann.choose(ann.byId('setting-deck'), 't-shirt')
+    await inSettings(world, ann, () => ann.choose(found('setting-deck')!, 't-shirt'))
+    expect(found('settings-sheet')).toBeNull()
     await press(world, '3')
     expect(pressed(ann)).toEqual(['M'])
     await press(world, '9')
     expect(pressed(ann)).toEqual(['M'])
     await press(world, 'x')
 
-    await ann.choose(ann.byId('setting-deck'), 'modified-fibonacci')
+    await inSettings(world, ann, () => ann.choose(found('setting-deck')!, 'modified-fibonacci'))
     await press(world, '0')
     expect(pressed(ann)).toEqual(['40'])
     const field = ann.byId('rename-input') as HTMLInputElement
@@ -644,9 +655,11 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
     expect(pressed(ann)).toEqual(['40'])
     expect(stateOf(ann)).toBe('voting')
 
-    // A checkbox keeps only Space for itself: Enter on it must still not reveal.
-    ann.byId('auto-reveal').focus()
-    await press(world, 'Enter')
+    // A switch keeps only Space for itself: Enter on it must still not reveal.
+    await inSettings(world, ann, async () => {
+      found('auto-reveal')!.focus()
+      await press(world, 'Enter')
+    })
     expect(stateOf(ann)).toBe('voting')
     cardOf(ann, '40').focus()
     await press(world, 'Enter')
@@ -694,8 +707,7 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
   test('the timer at zero changes nothing with auto reveal off, and starts the countdown with it on', async () => {
     const { world, seats, close } = await table(['Ann', 'Ben'], 5)
     const [ann, ben] = seats as [Tab, Tab]
-    await ann.choose(ann.byId('setting-timer'), '30')
-    await ann.choose(ann.byId('setting-countdown'), '10')
+    await inSettings(world, ann, () => ann.choose(found('setting-timer')!, '30'))
     // The timer runs from the next round on.
     const nextRound = async () => {
       await ann.click(cardOf(ann, '5'))
@@ -711,7 +723,11 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
     expect(ben.maybeById('countdown')).toBeNull()
     expect(stateOf(ben)).toBe('voting')
 
-    await ann.click(ann.byId('auto-reveal'))
+    // The wait before an automatic reveal is set once auto reveal is on.
+    await inSettings(world, ann, async () => {
+      await ann.click(found('auto-reveal')!)
+      await ann.choose(found('setting-countdown')!, '10')
+    })
     expect(ben.maybeById('countdown')).toBeNull()
     await nextRound()
     await world.advance(31_000)
@@ -1195,5 +1211,227 @@ describe('what the browser reports (docs/v9/ARCHITECTURE.md, Measurement; invari
       await ann.unmount()
       await ben.unmount()
     })
+  })
+})
+
+/** The element with this id in the document: the settings sheet renders outside the seat's container. */
+const shown = (id: string): HTMLElement => {
+  const found = document.querySelector<HTMLElement>(`[data-testid="${id}"]`)
+  if (found === null) throw new Error(`no element ${id} in the document`)
+  return found
+}
+const on = (id: string): boolean => shown(id).getAttribute('aria-checked') === 'true'
+
+/** Every piece of visible text of the page, the sheet included, without what no catalogue holds. */
+const words = (): string[] => {
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  const found = new Set<string>()
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    const text = node.textContent?.trim() ?? ''
+    const parent = node.parentElement
+    if (text !== '' && parent?.closest('style, script, option') === null && /\p{L}{2}/u.test(text))
+      found.add(text)
+  }
+  return [...found].toSorted()
+}
+
+describe('the settings', () => {
+  test('sound is off on a new device and on where v1 had it on', async () => {
+    const world = createWorld()
+    const fresh = await openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: '203.0.113.20',
+      profile: 'Ann',
+    })
+    await fresh.click(fresh.byId('open-settings'))
+    expect(on('pref-sound')).toBe(false)
+    expect(on('pref-calm')).toBe(false)
+    expect(on('pref-haptics')).toBe(true)
+    await fresh.unmount()
+
+    const returning = await openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: '203.0.113.21',
+      storage: { username: 'Ben', isPlaySound: 'true' },
+    })
+    await returning.click(returning.byId('open-settings'))
+    expect(on('pref-sound')).toBe(true)
+    expect(returning.env.store.prefs.get().sound).toBe(true)
+    await returning.unmount()
+  })
+
+  test('the table receives sound, calm mode, haptics, view and reduced motion as set', async () => {
+    const { Table } = await import('../src/table-entry.ts')
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: '203.0.113.22',
+      profile: 'Ann',
+      reducedMotion: false,
+    })
+    type Fiber = {
+      readonly type: unknown
+      readonly memoizedProps: { readonly preferences?: unknown }
+      readonly child: Fiber | null
+      readonly sibling: Fiber | null
+    }
+    const find = (fiber: Fiber | null): Fiber | null =>
+      fiber === null || fiber.type === Table ? fiber : (find(fiber.child) ?? find(fiber.sibling))
+    const received = () => find(ann.root() as Fiber)?.memoizedProps.preferences
+    expect(received()).toEqual({
+      calm: false,
+      reducedMotion: false,
+      sound: false,
+      haptics: true,
+      view: 'auto',
+      theme: 'light',
+    })
+    await ann.click(ann.byId('open-settings'))
+    await ann.click(shown('pref-sound'))
+    await ann.click(shown('pref-haptics'))
+    const grid = [...shown('pref-view').querySelectorAll('button')].find(
+      (button) => button.textContent === 'Grid',
+    )!
+    await ann.click(grid)
+    expect(received()).toEqual({
+      calm: false,
+      reducedMotion: false,
+      sound: true,
+      haptics: false,
+      view: 'grid',
+      theme: 'light',
+    })
+    await ann.click(shown('pref-calm'))
+    expect(received()).toMatchObject({ calm: true, reducedMotion: true, sound: true })
+    expect(ann.env.store.prefs.get()).toMatchObject({
+      calm: true,
+      sound: true,
+      haptics: false,
+      view: 'grid',
+    })
+    await ann.unmount()
+  })
+
+  test('Deutsch changes every string in place; Español is marked beta and falls back to English', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: '203.0.113.23',
+      profile: 'Ann',
+    })
+    await ann.click(ann.byId('open-settings'))
+    const address = ann.address()
+    const english = words()
+    await ann.choose(shown('language'), 'de')
+    const german = words()
+    // What reads the same in both: names, words German shares, and the live region, which keeps what it said.
+    const SHARED = new Set([
+      'Ann',
+      'Test room',
+      'Vibration',
+      'Avatar',
+      'Fibonacci',
+      'Name',
+      'System',
+      'Details (optional)',
+      'Connected.',
+    ])
+    expect(english.filter((word) => german.includes(word) && !SHARED.has(word))).toEqual([])
+    expect(german).toContain('Dieser Raum')
+    expect(ann.address()).toBe(address)
+    expect(document.querySelector('[data-testid="language-beta"]')).toBeNull()
+
+    await ann.choose(shown('language'), 'es')
+    expect(shown('language-beta').textContent).toContain('beta')
+    expect(shown('language-catalogue').getAttribute('href')).toBe(
+      'https://github.com/jkrumm/free-planning-poker/blob/master/packages/i18n/locales/app/es.po',
+    )
+    // The Spanish catalogue holds no translation yet: the key shows its English text, never an id or nothing.
+    expect(words()).toContain('This room')
+    expect(ann.address()).toBe(address)
+    await ann.choose(shown('language'), 'en')
+    await ann.unmount()
+  })
+
+  test("a seat sets the room's deck, reveal, timer and reactions, and every seat has them", async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: '203.0.113.24',
+      profile: 'Ann',
+    })
+    const ben = await openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: '203.0.113.25',
+      profile: 'Ben',
+    })
+    const hand = (seat: typeof ann) => seat.allById('card').map((card) => card.dataset['card'])
+    await ann.click(ann.byId('open-settings'))
+
+    await ann.choose(shown('setting-deck'), 't-shirt')
+    expect(hand(ben)).toEqual(['XS', 'S', 'M', 'L', 'XL', 'XXL', '?', '☕'])
+
+    // Picking `custom` changes nothing until its cards are saved.
+    await ann.choose(shown('setting-deck'), 'custom')
+    expect(hand(ben)).toContain('XS')
+    await ann.type(shown('custom-deck'), '1 one')
+    await ann.submit(shown('custom-deck'))
+    expect(shown('custom-deck-error').textContent).toContain('one')
+    await ann.type(shown('custom-deck'), '4, 1, 2, 8, ?')
+    await ann.submit(shown('custom-deck'))
+    expect(document.querySelector('[data-testid="custom-deck-error"]')).toBeNull()
+    expect(shown('deck-cards').textContent).toBe('1 2 4 8')
+    expect(hand(ben)).toEqual(['1', '2', '4', '8', '?', '☕'])
+
+    await ann.click(shown('auto-reveal'))
+    await ann.choose(shown('setting-countdown'), '5')
+    await ann.choose(shown('setting-timer'), '60')
+    await ann.click(shown('setting-reactions'))
+    await ben.click(ben.byId('open-settings'))
+    const bens = [...document.querySelectorAll<HTMLElement>('[data-testid="settings-room"]')].at(
+      -1,
+    )!
+    const value = (id: string) =>
+      bens.querySelector<HTMLSelectElement>(`[data-testid="${id}"]`)!.value
+    expect(value('setting-deck')).toBe('custom')
+    expect(value('setting-countdown')).toBe('5')
+    expect(value('setting-timer')).toBe('60')
+    expect(bens.querySelector('[data-testid="auto-reveal"]')?.getAttribute('aria-checked')).toBe(
+      'true',
+    )
+    expect(
+      bens.querySelector('[data-testid="setting-reactions"]')?.getAttribute('aria-checked'),
+    ).toBe('false')
+    await ann.unmount()
+    await ben.unmount()
+  })
+
+  test('the profile renames the seat at once and keeps a new avatar for the next join', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: '203.0.113.26',
+      profile: 'Ann',
+    })
+    const ben = await openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: '203.0.113.27',
+      profile: 'Ben',
+    })
+    await ann.click(ann.byId('open-settings'))
+    await ann.type(shown('profile-name'), '  Anna  ')
+    await ann.submit(shown('profile-name'))
+    expect(ben.allById('seat-name').map((name) => name.textContent)).toContain('Anna')
+    expect(ann.env.store.profile.get()?.name).toBe('Anna')
+
+    const before = shown('avatar-picture').innerHTML
+    expect(ann.env.store.profile.get()?.avatar).toBe('seed')
+    // The harness's next seed is the same one; a fresh one shows another picture.
+    Object.assign(ann.env, { newAvatar: () => 'another' })
+    await ann.click(shown('avatar-reroll'))
+    expect(ann.env.store.profile.get()).toEqual({ name: 'Anna', avatar: 'another' })
+    expect(shown('avatar-picture').innerHTML).not.toBe(before)
+    await ann.unmount()
+    await ben.unmount()
   })
 })

@@ -189,6 +189,7 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
     state.feature === 'lobby'
       ? null
       : state.feature === 'access' ||
+          state.feature === 'settings' ||
           status ||
           state.name === 'name' ||
           state.name.startsWith('feedback-')

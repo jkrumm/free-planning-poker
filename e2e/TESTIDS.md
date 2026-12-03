@@ -9,6 +9,8 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | **Page** | |
 | `home` | link to /room, in the header of every page and in the room's bar |
 | `language` | the language select in the header, and in the room's settings sheet; its value is a language code |
+| `language-beta` | in the settings sheet, while the language is one nobody who speaks it has read: the beta mark and what it means |
+| `language-catalogue` | its link to that language's catalogue file in the public repository |
 | `status` | the connection status in the room's bar; `data-status` is the client status (`connecting`, `locked`, `live`, `reconnecting`, ...) |
 | `room` | the room's frame; `data-layout` is `wide` (1100 px and more), `regular` (700 to 1099 px) or `narrow` |
 | `table` | the box the table is drawn in |
@@ -92,11 +94,21 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `rename-input`, `rename` | field and button: change your name |
 | `role-toggle` | button: become a spectator or a player |
 | `leave` | button: leave the room |
-| **Settings** | |
-| `setting-deck` | select: the deck |
-| `auto-reveal` | checkbox: reveal when everyone has voted |
+| **Settings** (in the settings sheet) | |
+| `settings-room`, `settings-profile`, `settings-device` | the groups of the room, the profile and this device |
+| `setting-deck` | select: the deck; `custom` shows the field for its cards |
+| `deck-cards` | text: the cards of the room's deck |
+| `custom-deck`, `custom-deck-save` | field and button: the cards of a custom deck |
+| `custom-deck-error` | alert: what is wrong with the typed cards |
+| `auto-reveal` | switch: reveal when everyone has voted |
 | `setting-countdown` | select: the wait before it |
 | `setting-timer` | select: the round timer |
+| `setting-reactions` | switch: reactions for everyone |
+| `profile-name`, `profile-name-save` | field and button: your name, kept on this device and shown at your seat |
+| `avatar-picture`, `avatar-reroll` | the avatar drawn from this device's seed, and the button for a new one |
+| `pref-sound`, `pref-calm`, `pref-haptics` | switches: sound, calm mode, vibration |
+| `pref-view` | the view switch (automatic, table, grid) |
+| **Room title** (a panel until v9-room-address) | |
 | `room-title`, `room-title-save` | field and button: the room's title |
 | **Inviting** | |
 | `invite` | button in the bar: copies the invite link and opens the panel |

@@ -4,12 +4,14 @@
  */
 import {
   card,
+  closeSettings,
   expect,
   expectRevealed,
   expectVoting,
   everyone,
   leakedIn,
   markupWithoutHand,
+  openSettings,
   ownSeat,
   round,
   seatOf,
@@ -99,11 +101,14 @@ test('a spectator does not hold up the automatic reveal', async ({ room }) => {
   if (a === undefined || b === undefined || watcher === undefined) throw new Error('three seats')
   await watcher.page.getByTestId('role-toggle').click()
   await expect(ownSeat(watcher.page)).toHaveAttribute('data-role', 'spectator')
-  await a.page.getByTestId('setting-countdown').selectOption('1')
+  await openSettings(a.page)
   await a.page.getByTestId('auto-reveal').click()
+  await a.page.getByTestId('setting-countdown').selectOption('1')
   await everyone(seats, async ({ page }) => {
+    if (page !== a.page) await openSettings(page)
     await expect(page.getByTestId('auto-reveal')).toBeChecked()
     await expect(page.getByTestId('setting-countdown')).toHaveValue('1')
+    await closeSettings(page)
   })
 
   await vote(a, '5')
@@ -115,10 +120,14 @@ test('the countdown of the automatic reveal can be cancelled', async ({ room }) 
   const { seats } = await room(2)
   const [a, b] = seats
   if (a === undefined || b === undefined) throw new Error('two seats')
-  await a.page.getByTestId('setting-countdown').selectOption('10')
+  await openSettings(a.page)
   await a.page.getByTestId('auto-reveal').click()
+  await a.page.getByTestId('setting-countdown').selectOption('10')
+  await openSettings(b.page)
   await expect(b.page.getByTestId('auto-reveal')).toBeChecked()
   await expect(b.page.getByTestId('setting-countdown')).toHaveValue('10')
+  await closeSettings(a.page)
+  await closeSettings(b.page)
 
   await vote(a, '5')
   await vote(b, '8')
