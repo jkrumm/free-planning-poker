@@ -721,12 +721,7 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
     const last = room.lastFx.get(index)
     if (last !== undefined && now - last < RUNTIME_LIMITS.fxIntervalMs) return strike(conn)
     room.lastFx.set(index, now)
-    transport.publish(room.key, {
-      frame: 'fx',
-      seat: index,
-      type: parsed.data.type,
-      payload: parsed.data.payload,
-    })
+    transport.publish(room.key, { ...parsed.data, seat: index })
   }
 
   function seated(conn: Conn, raw: Record<string, unknown>) {

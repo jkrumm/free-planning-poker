@@ -17,7 +17,7 @@ import { playScript } from '@fpp/room-core/sim'
 import { parseSlug, type View } from '@fpp/room-core/types'
 import { scenarioById } from '@fpp/table/scenarios'
 import type { AppEnv } from '../../src/app-env.tsx'
-import { STATUSES, type State } from './cases.ts'
+import { ROUND_STATES, STATUSES, type State } from './cases.ts'
 
 /** The room a status state shows where the status keeps a view. */
 const STATUS_SCENARIO = '9-voting'
@@ -31,6 +31,21 @@ function lastFrame(id: string): { readonly view: View; readonly now: number } {
   const frame = scenario === undefined ? undefined : playScript(scenario.script).at(-1)
   if (frame === undefined) throw new Error(`no scenario ${id}`)
   return frame
+}
+
+/** A round state's frame: its scenario, moved on in time or given a timer as the state says. */
+function roundFrame(name: string): { readonly view: View; readonly now: number } {
+  const state = ROUND_STATES[name]
+  if (state === undefined) throw new Error(`no round state ${name}`)
+  const { view, now } = lastFrame(state.scenario)
+  const current = view.activity.rounds.find((round) => round.id === view.activity.current)!
+  const at = state.after === undefined ? now : current.startedAt + state.after
+  if (state.timer === undefined) return { view, now: at }
+  const timerEndsAt = at + state.timer * 1000
+  const rounds = view.activity.rounds.map((round) =>
+    round.id === current.id ? { ...round, timerEndsAt } : round,
+  )
+  return { view: { ...view, activity: { ...view.activity, rounds } }, now: at }
 }
 
 /** What the client holds in a status: whether it kept the view, and what the status adds. */
@@ -120,7 +135,12 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
         ? STATUS_SCENARIO
         : state.name
       : null
-  const frame = scenario === null ? null : lastFrame(scenario)
+  const frame =
+    state.feature === 'round'
+      ? roundFrame(state.name)
+      : scenario === null
+        ? null
+        : lastFrame(scenario)
   const now = frame?.now ?? NOW
   const storage = memoryStorage()
   const ports: ClientPorts = {
@@ -168,7 +188,7 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
     }),
   }
   const path =
-    state.feature === 'room'
+    state.feature !== 'lobby'
       ? `/room/${ADDRESS}`
       : state.name === 'not-found'
         ? '/room/no/such/page'

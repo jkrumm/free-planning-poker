@@ -395,7 +395,10 @@ describe('the poke', () => {
     const room = harness()
     const ada = await room.connect()
     const bo = await room.connect({ name: 'Bo' })
-    await room.send(ada, { type: 'seat.setRole', payload: { seat: 0, role: 'spectator' } })
+    await room.send(ada, {
+      type: 'seat.setRole',
+      payload: { seat: 0 as SeatIndex, role: 'spectator' },
+    })
     await room.runtime.receive(
       ada,
       JSON.stringify({ frame: 'fx', type: 'seat.poke', payload: { to: 1 } }),

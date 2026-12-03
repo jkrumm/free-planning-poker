@@ -1,0 +1,137 @@
+import type { View } from '@fpp/room-core/types'
+import { activeTopicOf, currentRound } from '@fpp/room-core/view'
+import { useLingui } from '@lingui/react/macro'
+import { Button } from 'basalt-ui/ui/button'
+import { Card } from 'basalt-ui/ui/card'
+import { Meter } from 'basalt-ui/ui/meter'
+import { ArrowRight, Eye, Undo2 } from 'lucide-react'
+import { useRoomContext } from '../../shell/room-context.tsx'
+import { MissingSeats } from './missing-seats.tsx'
+import { RevealConfirm } from './reveal-confirm.tsx'
+import { Elapsed, RevealCountdown, RoundTimer } from './round-clocks.tsx'
+import { namesMissing, thinkingOf, votersOf, type Voter } from './round.rules.ts'
+import { TableResult } from './table-result.tsx'
+import { TopicTitle } from './topic-title.tsx'
+import { useRoomNow } from './use-room-now.ts'
+import { usePoked, useRoundVoice } from './use-round-voice.ts'
+
+/**
+ * The round bar under the table (docs/v9/UX.md, Flows, A round): the topic, the meter, who is missing, the reveal and
+ * what follows it. Every seat runs it, a spectator's included.
+ */
+export function RoundBar() {
+  const { view } = useRoomContext()
+  return view === null ? null : <Bar view={view} />
+}
+
+function Bar(props: { readonly view: View }) {
+  const { t } = useLingui()
+  const { state, run } = useRoomContext()
+  const { view } = props
+  const round = currentRound(view)
+  const topic = activeTopicOf(view)
+  const voting = round.state === 'voting'
+  const counting = round.countdown !== null || round.timerEndsAt !== null
+  const now = useRoomNow(voting ? (counting ? 250 : 1_000) : null)
+  const voters = votersOf(view, round, state.ownVote)
+  const voted = voters.filter((voter) => voter.voted).length
+  const own = voters.find((voter) => voter.seat.index === view.self)
+  const progress = useRoundVoice(round, voters)
+  usePoked(voters)
+  const roundNo = round.no
+  const id = round.id
+  // A decision on this round wins over voting again: the room refuses it.
+  const revotable = !voting && topic?.final?.round !== id
+  return (
+    <Card>
+      <section
+        aria-label={t`Round ${roundNo}`}
+        data-testid="round"
+        data-state={round.state}
+        className="flex flex-col gap-3 p-4"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="flex min-w-0 flex-1 basis-60 flex-col items-start">
+            <p className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+              <span>{t`Round ${roundNo}`}</span>
+              <Elapsed round={round} now={now} />
+            </p>
+            {topic === undefined ? null : <TopicTitle topic={topic} />}
+          </div>
+          {voting && round.countdown === null ? <RoundTimer round={round} now={now} /> : null}
+        </div>
+        {voting ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <VoteMeter voters={voters} progress={progress} />
+            <RevealCountdown round={round} now={now} />
+            {own?.voted === true ? (
+              <Button
+                variant="ghost"
+                data-testid="clear-vote"
+                onClick={() => void run({ type: 'poker.clearVote', payload: { round: id } })}
+              >
+                {t`Take back my vote`}
+              </Button>
+            ) : null}
+            <Button
+              variant="primary"
+              data-testid="reveal"
+              disabled={voted === 0}
+              onClick={() => void run({ type: 'poker.reveal', payload: { round: id } })}
+            >
+              <Eye aria-hidden className="size-icon" />
+              {t`Reveal cards`}
+            </Button>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {revotable ? (
+              <Button
+                data-testid="revote"
+                onClick={() => void run({ type: 'poker.revote', payload: { round: id } })}
+              >
+                <Undo2 aria-hidden className="size-icon" />
+                {t`Vote again`}
+              </Button>
+            ) : null}
+            <Button
+              variant="primary"
+              data-testid="next-topic"
+              onClick={() => void run({ type: 'topic.next', payload: { round: id } })}
+            >
+              {t`Next topic`}
+              <ArrowRight aria-hidden className="size-icon" />
+            </Button>
+          </div>
+        )}
+        {namesMissing(round, voters, now) ? <MissingSeats voters={voters} /> : null}
+        {voting ? null : <TableResult round={round} topic={topic} />}
+      </section>
+      <RevealConfirm round={round} thinking={thinkingOf(voters)} />
+    </Card>
+  )
+}
+
+/** One segment per player: filled once their card is in. */
+function VoteMeter(props: { readonly voters: readonly Voter[]; readonly progress: string }) {
+  const { t } = useLingui()
+  return (
+    <div className="min-w-48 flex-1 basis-60">
+      {props.voters.length === 0 ? (
+        <p data-testid="vote-meter" className="text-sm text-muted-foreground">
+          {t`No players at the table`}
+        </p>
+      ) : (
+        <Meter
+          data-testid="vote-meter"
+          sentence={props.progress}
+          caption={props.progress}
+          segments={props.voters.map(({ seat, voted }) => ({
+            label: seat.name,
+            tone: voted ? 'accent' : 'neutral',
+          }))}
+        />
+      )}
+    </div>
+  )
+}

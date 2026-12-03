@@ -24,6 +24,7 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `settings-section` | one section of it; `data-section` is the feature |
 | `theme` | the colour scheme switch in the settings sheet (system, light, dark) |
 | `notice` | a command the room refused or that went nowhere offline |
+| `room-notice` | a passing line a feature shows above the table, such as a poke aimed at you |
 | **Lobby (/room)** | |
 | `start` | link: start a room |
 | `join-address` | field: room number or name |
@@ -52,14 +53,22 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `seat-name`, `seat-role`, `seat-presence`, `seat-vote` | the parts of a seat; `seat-vote` shows a card only after the reveal (and your own card to you) |
 | `kick` | button on every seat but your own: remove that seat |
 | **Round** | |
-| `round` | the round; `data-state` is `voting` or `revealed` |
-| `round-topic` | the topic being estimated |
-| `vote-meter` | "n of m players voted" |
+| `round` | the round bar; `data-state` is `voting` or `revealed` |
+| `round-topic` | button: the topic being estimated, edited in place |
+| `round-topic-input` | field: its title, while it is edited |
+| `elapsed` | how long the round has run |
+| `timer` | the round timer's ring; `data-seconds` is what is left |
+| `vote-meter` | "n of m voted", one segment per player |
 | `deck` | the hand of cards, drawn by the table while the round is open and the seat is a player |
 | `card` | one card of the hand; `data-card` is its label; `aria-pressed` for your vote |
 | `clear-vote` | button: take your vote back |
 | `reveal` | button: reveal the cards |
-| `countdown` | text: the automatic reveal is coming |
+| `confirm-reveal` | dialog: players are still thinking |
+| `reveal-confirm`, `reveal-cancel` | buttons: reveal anyway, keep voting |
+| `missing` | who is still thinking, 20 s into a round |
+| `missing-seat` | one of them; `data-seat` |
+| `poke` | button: poke that seat |
+| `countdown` | the ring: the automatic reveal is coming |
 | `cancel-reveal` | button: stop it |
 | `result`, `result-card` | the votes after the reveal, one per card; `data-card` |
 | `final-values` | the row of cards that can be the final value |

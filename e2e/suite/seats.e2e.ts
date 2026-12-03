@@ -1,4 +1,4 @@
-/** The seats of a table: rename, kick, leave, and what a spectator cannot do. */
+/** The seats of a table: rename, kick, leave, and what a spectator has and has not. */
 import { expect, expectRevealed, everyone, ownSeat, seatOf, test, vote } from './room.ts'
 
 test('a seat is renamed, removed and left, and the others see each change', async ({ room }) => {
@@ -22,7 +22,7 @@ test('a seat is renamed, removed and left, and the others see each change', asyn
   await expect(a.page.getByTestId('seat')).toHaveCount(1)
 })
 
-test('a spectator watches and cannot reveal', async ({ room }) => {
+test('a spectator holds no card and runs the reveal', async ({ room }) => {
   const { seats } = await room(2)
   const [a, watcher] = seats
   if (a === undefined || watcher === undefined) throw new Error('two seats')
@@ -30,12 +30,11 @@ test('a spectator watches and cannot reveal', async ({ room }) => {
   await expect(ownSeat(watcher.page)).toHaveAttribute('data-role', 'spectator')
   await expect(seatOf(a.page, watcher.name)).toHaveAttribute('data-role', 'spectator')
 
-  // The spectator's page offers no hand and no reveal; the player's does.
+  // The spectator's page offers no hand, and the reveal like any seat's once a card is in.
   await expect(watcher.page.getByTestId('deck')).toHaveCount(0)
-  await expect(watcher.page.getByTestId('reveal')).toHaveCount(0)
-  await expect(a.page.getByTestId('reveal')).toBeVisible()
+  await expect(watcher.page.getByTestId('reveal')).toBeDisabled()
 
   await vote(a, '8')
-  await a.page.getByTestId('reveal').click()
+  await watcher.page.getByTestId('reveal').click()
   await everyone(seats, ({ page }) => expectRevealed(page))
 })

@@ -1,0 +1,91 @@
+import type { Topic } from '@fpp/room-core/types'
+import { useLingui } from '@lingui/react/macro'
+import { Pressable } from 'basalt-ui/ui/button'
+import { Input } from 'basalt-ui/ui/input'
+import { Pencil } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { useRoomContext } from '../../shell/room-context.tsx'
+import { onEditTopic } from './topic-editor.ts'
+
+/**
+ * The active topic's title, edited in place: a click (or its key) opens the field, Enter or leaving it saves, Escape
+ * gives up. An empty field makes the topic untitled again.
+ */
+export function TopicTitle(props: { readonly topic: Topic }) {
+  const { t } = useLingui()
+  const { room } = useRoomContext()
+  const [editing, setEditing] = useState<Topic['id'] | null>(null)
+  const { topic } = props
+  useEffect(() => onEditTopic(room.send, () => setEditing(topic.id)), [room.send, topic.id])
+  const title = topic.title ?? t`Untitled topic`
+  if (editing === topic.id)
+    return <TitleField key={topic.id} topic={topic} onDone={() => setEditing(null)} />
+  return (
+    <Pressable
+      data-testid="round-topic"
+      aria-label={t`Edit topic: ${title}`}
+      className="max-w-full"
+      onClick={() => setEditing(topic.id)}
+    >
+      <span className="flex items-center gap-2 text-start">
+        <span
+          className={
+            topic.title === null
+              ? 'min-w-0 text-lg font-semibold break-words text-muted-foreground'
+              : 'min-w-0 text-lg font-semibold break-words'
+          }
+        >
+          {title}
+        </span>
+        <Pencil aria-hidden className="size-icon shrink-0 text-muted-foreground" />
+      </span>
+    </Pressable>
+  )
+}
+
+function TitleField(props: { readonly topic: Topic; readonly onDone: () => void }) {
+  const { t } = useLingui()
+  const { run } = useRoomContext()
+  const { topic } = props
+  // Enter, Escape and leaving the field can all follow each other: the first one decides.
+  const done = useRef(false)
+  const close = (value: string | null) => {
+    if (done.current) return
+    done.current = true
+    const title = value === null ? topic.title : value.trim() === '' ? null : value.trim()
+    if (title !== topic.title)
+      void run({
+        type: 'topic.update',
+        payload: { topic: topic.id, title, url: topic.url, ref: topic.ref },
+      })
+    props.onDone()
+  }
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        const field = event.currentTarget.elements.namedItem('title')
+        close(field instanceof HTMLInputElement ? field.value : null)
+      }}
+    >
+      <Input
+        name="title"
+        data-testid="round-topic-input"
+        aria-label={t`Topic title`}
+        placeholder={t`Untitled topic`}
+        defaultValue={topic.title ?? ''}
+        maxLength={300}
+        autoComplete="off"
+        enterKeyHint="done"
+        // oxlint-disable-next-line jsx-a11y/no-autofocus -- the person asked to edit this field
+        autoFocus
+        onBlur={(event) => close(event.currentTarget.value)}
+        onKeyDown={(event) => {
+          if (event.key !== 'Escape') return
+          event.stopPropagation()
+          close(null)
+        }}
+      />
+    </form>
+  )
+}
