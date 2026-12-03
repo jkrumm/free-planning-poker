@@ -1,0 +1,393 @@
+/* A thread on the arena's tokens; no colour is written here as a value. */
+
+.table {
+  --cell: calc(var(--basalt-space) * 5);
+  --row: calc(var(--cell) * 1.6);
+  box-sizing: border-box;
+  block-size: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 2);
+  padding: calc(var(--basalt-space) * 3);
+  background: var(--basalt-canvas);
+  color: var(--basalt-ink);
+  font-family: var(--basalt-font-sans);
+  font-size: var(--basalt-text-md);
+  overflow: hidden;
+}
+
+.table[data-dense='true'] {
+  --cell: calc(var(--basalt-space) * 4.5);
+  --row: calc(var(--cell) * 1.4);
+}
+
+.head {
+  display: grid;
+  gap: calc(var(--basalt-space) * 0.5);
+  flex: none;
+}
+
+.topic {
+  margin: 0;
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-lg);
+  font-weight: var(--basalt-weight-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.state {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--basalt-space) * 0.5) calc(var(--basalt-space) * 3);
+  color: var(--basalt-ink-muted);
+  font-size: var(--basalt-text-sm);
+}
+
+.center {
+  flex: none;
+  padding: calc(var(--basalt-space) * 2);
+  border: 1px dashed var(--basalt-input);
+  border-radius: var(--basalt-radius-ctrl);
+}
+
+/* The pinned summary: the outcome first, then the spread as bars. */
+.summary {
+  flex: none;
+  display: grid;
+  gap: calc(var(--basalt-space) * 1.5);
+  padding: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 3);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-card);
+  box-shadow: var(--basalt-shadow-raised);
+}
+
+.verdict {
+  margin: 0;
+  color: var(--basalt-warn);
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-lg);
+  font-weight: var(--basalt-weight-strong);
+}
+
+.summary[data-outcome='consensus'] .verdict {
+  color: var(--basalt-good);
+}
+
+.summary[data-outcome='split'] .verdict {
+  color: var(--basalt-bad);
+}
+
+.spread {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--basalt-space) * 38), 1fr));
+  gap: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 4);
+}
+
+.tally {
+  display: grid;
+  grid-template-columns: calc(var(--basalt-space) * 6) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 2);
+  font-size: var(--basalt-text-sm);
+}
+
+.tag {
+  font-family: var(--basalt-font-mono);
+  font-weight: var(--basalt-weight-strong);
+  text-align: end;
+}
+
+.track {
+  display: block;
+  block-size: calc(var(--basalt-space) * 2);
+  border-radius: var(--basalt-radius-chip);
+  background: var(--basalt-inset);
+  overflow: hidden;
+}
+
+.bar {
+  display: block;
+  block-size: 100%;
+  inline-size: calc(var(--share) * 100%);
+  border-radius: inherit;
+  background: var(--basalt-ink-muted);
+  transform-origin: 0 50%;
+}
+
+.track:dir(rtl) .bar {
+  transform-origin: 100% 50%;
+}
+
+.growing {
+  animation-name: grow;
+  animation-fill-mode: backwards;
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.count {
+  color: var(--basalt-ink-muted);
+  white-space: nowrap;
+}
+
+/* The thread: people in seat order, as many columns as the box has room for. */
+.thread {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--basalt-space) * 60), 1fr));
+  grid-auto-rows: var(--row);
+  align-content: start;
+  gap: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 3);
+  border-block: 1px solid var(--basalt-hairline);
+  padding-block: calc(var(--basalt-space) * 1.5);
+}
+
+.thread:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--basalt-ink);
+  outline-offset: 2px;
+}
+
+.person {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 2);
+  min-inline-size: 0;
+  padding-inline: calc(var(--basalt-space) * 1.5);
+  border-radius: var(--basalt-radius-ctrl);
+}
+
+.person[data-self='true'] {
+  background: var(--basalt-selected);
+}
+
+.person[data-status='away'],
+.person[data-status='reconnecting'],
+.person[data-status='gone'],
+.person[data-status='spectator'] {
+  color: var(--basalt-ink-faint);
+}
+
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: calc(var(--cell) * 1.2);
+  block-size: calc(var(--cell) * 1.2);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--basalt-ink) 14%, var(--basalt-card));
+  color: var(--basalt-ink);
+  font-size: var(--basalt-text-sm);
+  font-weight: var(--basalt-weight-strong);
+  text-transform: uppercase;
+}
+
+.who {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: grid;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--basalt-weight-medium);
+}
+
+.status {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--basalt-ink-muted);
+  font-size: var(--basalt-text-xs);
+}
+
+/* A crowded thread keeps one line per person: the status sits beside the name. */
+.table[data-dense='true'] .who {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--basalt-space) * 1.5);
+}
+
+.table[data-dense='true'] .name {
+  flex: 0 1 auto;
+}
+
+.table[data-dense='true'] .status {
+  flex: 0 100 auto;
+}
+
+.table[data-dense='true'] .person[data-status='voted'] .status,
+.table[data-dense='true'] .person[data-status='waiting'] .status,
+.table[data-dense='true'] .person[data-status='revealed'] .status {
+  display: none;
+}
+
+/* A message: a bubble at the end of the row, tailed towards its author. */
+.pending,
+.back,
+.card {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-inline-size: calc(var(--cell) * 1.8);
+  block-size: var(--cell);
+  padding-inline: calc(var(--basalt-space) * 2);
+  border-radius: var(--basalt-radius-card);
+  border-end-start-radius: var(--basalt-radius-chip);
+}
+
+.pending {
+  display: inline-flex;
+  gap: calc(var(--basalt-space) * 1);
+  border: 1px dashed var(--basalt-input);
+}
+
+.pending i {
+  inline-size: calc(var(--basalt-space) * 1);
+  block-size: calc(var(--basalt-space) * 1);
+  border-radius: 50%;
+  background: var(--basalt-ink-faint);
+}
+
+.back {
+  background: var(--fpp-card-back);
+}
+
+.card {
+  border: 1px solid var(--basalt-input);
+  background: var(--fpp-card-face);
+  box-shadow: var(--basalt-shadow-raised);
+  font-family: var(--basalt-font-mono);
+  font-weight: var(--basalt-weight-strong);
+}
+
+.person[data-self='true'] .card {
+  border-color: var(--basalt-ink);
+}
+
+.sent {
+  animation-name: arrive;
+  animation-timing-function: var(--basalt-ease-enter);
+  animation-fill-mode: backwards;
+}
+
+.arriving {
+  animation-name: arrive;
+  animation-fill-mode: backwards;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--basalt-space) * 2)) scale(0.85);
+  }
+}
+
+.effect,
+.floor {
+  flex: none;
+}
+
+.dock {
+  flex: none;
+  display: grid;
+  gap: calc(var(--basalt-space) * 2);
+}
+
+.actions,
+.hand,
+.reactions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 1.5);
+}
+
+.actions:empty {
+  display: none;
+}
+
+.actions button,
+.hand button,
+.reactions button {
+  min-block-size: var(--basalt-hit);
+  min-inline-size: var(--basalt-hit);
+  padding-inline: calc(var(--basalt-space) * 2.5);
+  border: 1px solid var(--basalt-input);
+  border-radius: var(--basalt-radius-ctrl);
+  background: var(--basalt-raised);
+  color: var(--basalt-ink);
+  font: inherit;
+}
+
+.actions button[data-primary='true'] {
+  background: var(--basalt-ink);
+  border-color: var(--basalt-ink);
+  color: var(--basalt-canvas);
+}
+
+/* The hand is the composer's quick replies: cards in one row, the chosen one inverted. */
+.hand button {
+  font-family: var(--basalt-font-mono);
+  font-weight: var(--basalt-weight-strong);
+  border-radius: var(--basalt-radius-card);
+  background: var(--fpp-card-face);
+}
+
+.choice[aria-pressed='true'] {
+  background: var(--basalt-ink);
+  border-color: var(--basalt-ink);
+  color: var(--basalt-canvas);
+}
+
+@container (min-inline-size: 1500px) {
+  .table {
+    --cell: calc(var(--basalt-space) * 7);
+    padding: calc(var(--basalt-space) * 5);
+    font-size: var(--basalt-text-lg);
+  }
+
+  .table[data-dense='true'] {
+    --cell: calc(var(--basalt-space) * 5);
+  }
+}
+
+@container (max-inline-size: 480px) {
+  .table {
+    padding: calc(var(--basalt-space) * 2);
+    gap: calc(var(--basalt-space) * 1.5);
+  }
+
+  .thread {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hand button {
+    padding-inline: calc(var(--basalt-space) * 1);
+  }
+
+  .reactions {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+}
