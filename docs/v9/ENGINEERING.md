@@ -114,7 +114,7 @@ A rule that can be checked is a check, not a sentence. All of these run in `make
 | `basalt-server doctor` over `apps/api` | no signal handling, OpenTelemetry setup or test helper of its own, `startTelemetry` and the lifecycle in the entry file, Elysia at the version of basalt-server's `versions.json`; an exception is named with its reason in `apps/api/package.json` |
 | Effect lint (`effect-tsgo oxlint`) | Effect's type-aware rules (`effecttsgo/*`: floating effects, missing context, v3 APIs in a v4 program) over `apps/api/src/app`, `src/db` and `src/jobs` |
 | Type check | strict mode; the protocol types shared by server and client |
-| Core tests and 200 simulator seeds | the invariants of `ARCHITECTURE.md`; with the server tier, the per-file coverage floor of `bunfig.toml` |
+| Core tests and 200 simulator seeds | the invariants of `ARCHITECTURE.md`; the per-file coverage floor of `bunfig.toml` (unit tier) |
 | Telemetry content test | no display name, slug or vote value in any exported span, log or metric |
 | Protocol drift test | schemas, fixtures and `protocol.md` name the same frames |
 | Transport contract suite | frames, close codes, the drain and a slow consumer against the transport adapter; it decided the bake-off and runs on every version bump (server tier, in `make check`) |
