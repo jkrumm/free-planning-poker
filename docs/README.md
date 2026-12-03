@@ -8,6 +8,7 @@ One line per file under `docs/`. v9 is the contract for `master`; the files mark
 |-|-|
 | `plan.yaml` | the rows factory leads build v9 from; wins over `v9/PLAN.md` |
 | `development.md` | toolchain and versions, check tiers, the test kit, boundaries, ports, CI and why it keeps no cache |
+| `error-handling-patterns.md` | `recordError` examples for the v9 facade |
 | `site-look.md` | how the site takes basalt-ui's site profile: layout, header and footer, tokens, theme, scripts, read on reach from `apps/site/AGENTS.md` |
 | `site-content.md` | the rules for the site's comparisons, glossary and guides, read on reach from `apps/site/AGENTS.md` |
 | `site-stats.md` | the statistics page: its build-time snapshot, islands and browser test, read on reach from `apps/site/AGENTS.md` |
@@ -61,7 +62,6 @@ One line per file under `docs/`. v9 is the contract for `master`; the files mark
 | File | Holds |
 |-|-|
 | `observability.md` | v1's OpenTelemetry setup, service names, `recordError` and its severity tree; what v9 carries over is in `v9/ENGINEERING.md`, Code patterns |
-| `error-handling-patterns.md` | v1's `recordError` examples |
 | `server-reference.md` | v1's WebSocket server in `apps/server` |
 | `analytics-reference.md` | v1's Python analytics service, which v9 replaces with Postgres rollups |
 | `otel-migration/README.md` | v1's move from Sentry to OpenTelemetry and ClickStack: the index of the files below |

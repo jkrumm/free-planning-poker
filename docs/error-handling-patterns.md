@@ -1,26 +1,17 @@
 # Error handling patterns
 
-Extended examples moved verbatim out of `AGENTS.md` (size budget). The rules live in `docs/observability.md` §Error Handling Standards and §Error Handling Implementation Guide.
+Examples for the v9 `recordError` facade in `packages/telemetry`. The signature is in `packages/telemetry/src/facade.server.ts`: `recordError(error, at, severity)`, with `at` as `{ component, action }`. The rules (severity tree, what is never captured) are in `docs/v9/ENGINEERING.md`, Code patterns.
 
-## recordError Usage
+## recordError usage
 
 ```typescript
-// Good: Provides context
-recordError(error, {
-  component: 'UserProfile',
-  action: 'updateSettings',
-  extra: { userId, settingKey }
-}, 'high');
+// Good: names where the error happened
+recordError(error, { component: 'UserProfile', action: 'updateSettings' }, 'high');
 
-// Bad: No context
+// Bad: no `at`; the signature does not compile without it
 recordError(error);
 
-// Good: Capturing user input error to fix frontend validations
-if (email.length > 100) {
-  recordError('Email too long', { component: 'Form' }, 'medium');
-}
-
-// Good: Capturing validation logic bug
+// Good: a validation logic bug, not a user mistake
 try {
   return value.trim().length > 50;
 } catch (error) {
@@ -28,63 +19,6 @@ try {
 }
 ```
 
-## tRPC: External API Fetch
+A user mistake (a value too long, a wrong format) or a business conflict is no error: fix the form, do not record it.
 
-```typescript
-const response = await fetch(url, {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify(data),
-}).catch((error) => {
-  throw toCustomTRPCError(error, 'Failed to fetch external API', {
-    component: 'exampleRouter',
-    action: 'getData',
-    extra: { url },
-    severity: 'high',
-  });
-});
-
-if (!response.ok) {
-  throw toCustomTRPCError(
-    new Error(`API error: ${response.status} ${response.statusText}`),
-    'External API returned error status',
-    {
-      component: 'exampleRouter',
-      action: 'getData',
-      extra: { url, status: response.status },
-      severity: 'high',
-    },
-  );
-}
-
-return response.json();
-```
-
-## tRPC: Promise.allSettled
-
-```typescript
-const promises = [
-  db.insert(table1).values(data1),
-  db.insert(table2).values(data2),
-  db.update(table3).set(data3).where(eq(table3.id, id)),
-];
-
-const results = await Promise.allSettled(promises);
-const failedResults = results.filter(r => r.status === 'rejected');
-
-if (failedResults.length > 0) {
-  throw toCustomTRPCError(
-    failedResults[0].reason,
-    'Failed to persist data',
-    {
-      component: 'exampleRouter',
-      action: 'procedureName',
-      extra: {
-        failedCount: failedResults.length,
-        totalCount: promises.length,
-      },
-      severity: 'high',
-    },
-  );
-}
-```
+There is no `extra` bag. Put the context into the message, or into a `recordEvent` attribute; event and attribute names come from the registry in `packages/telemetry`.
