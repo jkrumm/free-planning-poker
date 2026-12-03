@@ -10,7 +10,8 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parseEnv } from '../../src/env.ts'
-import { createApiTelemetry } from '../../src/telemetry.ts'
+import { startTelemetry } from 'basalt-server/telemetry'
+import { createApiTelemetry, telemetryOptions } from '../../src/telemetry.ts'
 import { join as joinRoom } from '../contract/client.ts'
 import { SETTINGS, startServer } from '../contract/harness.ts'
 import { ENV } from '../support.ts'
@@ -31,8 +32,10 @@ async function stubCollector() {
 
 type Collector = Awaited<ReturnType<typeof stubCollector>>
 
-/** One round played to its reveal against the API's telemetry, then flushed and shut down. */
+/** One round played to its reveal against the API's telemetry, started as `main.ts` starts it, then shut down. */
 async function playAndFlush(env: ReturnType<typeof parseEnv>) {
+  const options = telemetryOptions(env)
+  const started = options === undefined ? undefined : startTelemetry(options)
   const lines: string[] = []
   const telemetry = createApiTelemetry(env, { lines: (line) => lines.push(line) })
   const room = await startServer('bun', await freePort(), { telemetry: telemetry.port })
@@ -48,8 +51,7 @@ async function playAndFlush(env: ReturnType<typeof parseEnv>) {
   alice.client.close()
   bob.client.close()
   await room.stop()
-  await telemetry.server.flush()
-  await telemetry.server.shutdown()
+  await started?.shutdown()
   return { exporting: telemetry.server.exporting, lines }
 }
 

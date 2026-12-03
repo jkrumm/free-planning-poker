@@ -7,21 +7,12 @@
 import { describe, expect, test } from 'bun:test'
 import { DEFAULT_SETTINGS } from '@fpp/room-core/server'
 import { parseAccessCode, parseDeck, parseSlug } from '@fpp/room-core/types'
-import {
-  ATTR,
-  EVENT,
-  METRIC,
-  METRIC_LABELS,
-  NAMESPACE,
-  RESOURCE,
-  SERVICE,
-  SPAN,
-} from '@fpp/telemetry/names'
+import { ATTR, EVENT, METRIC, METRIC_LABELS, NAMESPACE, SERVICE, SPAN } from '@fpp/telemetry/names'
 import { createServerTelemetry } from '@fpp/telemetry/server'
-import { leaksIn, memoryExporters, type Exported } from '@fpp/telemetry/memory'
+import { leaksIn, memoryTelemetry, type Exported } from '@fpp/telemetry/memory'
 import { freePort } from '@fpp/test-kit/port'
 import { parseEnv } from '../../src/env.ts'
-import { createApiTelemetry } from '../../src/telemetry.ts'
+import { createApiTelemetry, telemetryOptions } from '../../src/telemetry.ts'
 import { hello, join, TestClient } from '../contract/client.ts'
 import { startServer, type Started } from '../contract/harness.ts'
 import { ENV } from '../support.ts'
@@ -74,8 +65,8 @@ const attr = (record: Record<string, unknown>, key: string) =>
 
 /** A round played to its reveal, a refused command, a resume, a wrong code, then a drain. */
 async function playRound(): Promise<Exported> {
-  const memory = memoryExporters()
-  const telemetry = createApiTelemetry(env, { exporters: memory.exporters, lines: memory.line })
+  const memory = memoryTelemetry(SERVICE.api)
+  const telemetry = createApiTelemetry(env, { providers: memory.providers, lines: memory.line })
   const room: Started = await startServer('bun', await freePort(), { telemetry: telemetry.port })
   telemetry.server.observeLoad(room.server.runtime.stats)
   // No room is created over HTTP here; the count POST /api/rooms keeps when its draws run out is taken as it would be.
@@ -155,7 +146,7 @@ async function playRound(): Promise<Exported> {
     for (const client of open) client.close()
     await room.stop()
   }
-  return memory.exported(telemetry.server)
+  return memory.exported()
 }
 
 describe('the content of what the API exports', () => {
@@ -166,23 +157,21 @@ describe('the content of what the API exports', () => {
     expect(leaksIn(exported, MARKERS)).toEqual([])
   })
 
-  test('what it exports carries the estate contract on every span, log record and metric', async () => {
+  test('what it exports is named by the registry, and startTelemetry gets the estate contract', async () => {
     exported = await playRound()
-    const contract = {
-      [RESOURCE.SERVICE_NAME]: SERVICE.api,
-      [RESOURCE.SERVICE_NAMESPACE]: NAMESPACE,
-      [RESOURCE.SERVICE_VERSION]: 'abcdef1',
-      [RESOURCE.ENVIRONMENT]: 'prod',
-    }
     expect(exported.spans.length).toBeGreaterThanOrEqual(5)
-    for (const span of exported.spans) {
-      expect(span['name']).toBe(SPAN.COMMAND)
-      expect(span['resource']).toMatchObject(contract)
-    }
+    for (const span of exported.spans) expect(span['name']).toBe(SPAN.COMMAND)
     expect(exported.logs.length).toBeGreaterThan(0)
-    for (const log of exported.logs) expect(log['resource']).toMatchObject(contract)
-    for (const batch of exported.metrics as { resource: object }[])
-      expect(batch.resource).toMatchObject(contract)
+    // basalt-server's startTelemetry turns these into the resource of every span, log record and metric.
+    expect(telemetryOptions({ ...env, otlpEndpoint: 'http://127.0.0.1:4318' })).toEqual({
+      serviceName: SERVICE.api,
+      namespace: NAMESPACE,
+      appEnv: 'prod',
+      gitSha: 'abcdef1234567890',
+      hostName: '',
+      endpoint: 'http://127.0.0.1:4318',
+    })
+    expect(telemetryOptions(env)).toBeUndefined()
   })
 
   test("a command's span continues the trace of the frame's traceparent", async () => {
@@ -230,15 +219,13 @@ describe('the content of what the API exports', () => {
   })
 
   test('the guard fires: a slug given to a span attribute, a log attribute or a room id is found', async () => {
-    const memory = memoryExporters()
+    const memory = memoryTelemetry(SERVICE.api)
     const telemetry = createServerTelemetry({
       service: SERVICE.api,
-      version: 'abcdef1',
-      environment: 'prod',
       build: 'contract',
-      endpoint: undefined,
+      exporting: true,
       lines: memory.line,
-      exporters: memory.exporters,
+      providers: memory.providers,
     })
     telemetry.command(
       { type: 'poker.vote', room: MARK.slug, seat: 0, traceparent: undefined },
@@ -247,7 +234,7 @@ describe('the content of what the API exports', () => {
       }),
     )
     telemetry.recordEvent(EVENT.ROOM_LOADED, { [ATTR.ROOM_ID]: MARK.slug })
-    const planted = await memory.exported(telemetry)
+    const planted = await memory.exported()
     expect(leaksIn(planted, MARKERS)).toEqual([MARK.slug])
     expect(planted.spans.length).toBe(1)
   })

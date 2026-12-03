@@ -4,7 +4,8 @@
  * The failure itself must be there: a content test over an empty export would pass for the wrong reason.
  */
 import { expect, test } from 'bun:test'
-import { leaksIn, memoryExporters } from '@fpp/telemetry/memory'
+import { leaksIn, memoryTelemetry } from '@fpp/telemetry/memory'
+import { SERVICE } from '@fpp/telemetry/names'
 import { freePort } from '@fpp/test-kit/port'
 import { createMessages } from '../../src/app/messages.ts'
 import { parseEnv } from '../../src/env.ts'
@@ -27,9 +28,9 @@ const MARK = {
 const ORIGIN = 'https://room.test'
 
 test('a failed contact and a failed feedback export no message text, address, subject or route', async () => {
-  const memory = memoryExporters()
+  const memory = memoryTelemetry(SERVICE.api)
   const env = parseEnv({ ...ENV, NODE_ENV: 'production', GIT_SHA: 'abcdef1234567890' })
-  const telemetry = createApiTelemetry(env, { exporters: memory.exporters, lines: memory.line })
+  const telemetry = createApiTelemetry(env, { providers: memory.providers, lines: memory.line })
   const gateway = await startUpstream(await freePort(), 500)
   try {
     const app = createApp({
@@ -72,7 +73,7 @@ test('a failed contact and a failed feedback export no message text, address, su
     await gateway.stop()
   }
 
-  const exported = await memory.exported(telemetry.server)
+  const exported = await memory.exported()
   const failures = exported.logs.map((log) => JSON.stringify(log))
   expect(failures.some((line) => line.includes('contact send failed'))).toBe(true)
   expect(failures.some((line) => line.includes('feedback send failed'))).toBe(true)
