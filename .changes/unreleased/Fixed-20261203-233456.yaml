@@ -1,0 +1,3 @@
+kind: Fixed
+body: The room's pages outside a room (the room list, a new room and the not-found page) draw their header in the room's bar style, with a basalt-ui language switch.
+time: 2026-12-03T23:34:56.284672+01:00

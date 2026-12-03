@@ -1,6 +1,7 @@
 import type { Language } from '@fpp/i18n'
 import { useLingui } from '@lingui/react/macro'
 import { Link } from '@tanstack/react-router'
+import { Button } from 'basalt-ui/ui/button'
 import { useAppEnv } from '../../app-env.tsx'
 import { writePrefs } from '../../prefs.ts'
 import { LanguageSwitch } from './language-switch.tsx'
@@ -14,11 +15,15 @@ export function AppHeader() {
     void env.activate(language)
   }
   return (
-    <header>
+    <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border bg-background px-4 py-2">
       <nav aria-label={t`Main`}>
-        <Link to="/room" data-testid="home">
+        <Button
+          variant="ghost"
+          nativeButton={false}
+          render={<Link to="/room" data-testid="home" />}
+        >
           {t`Free Planning Poker`}
-        </Link>
+        </Button>
       </nav>
       <LanguageSwitch language={i18n.locale as Language} onChange={change} />
     </header>
