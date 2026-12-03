@@ -16,9 +16,9 @@ The room app: a Vite SPA, client only, served by the API under `/room` and `/_ro
 
 ## Adding a feature
 
-1. A directory `src/features/<name>/` with `feature.tsx`: `export const feature = defineFeature({ id: '<name>', ... })`. It may contribute header items (`invite`, `switcher`, `menu`), a panel, a settings section, a page under `/room/<slug>/<path>`, screens by connection status, commands, a `dock` (a strip under the table) and the table's `center`; each type is documented in `src/shell/feature.ts`.
+1. A directory `src/features/<name>/` with `feature.tsx`: `export const feature = defineFeature({ id: '<name>', ... })`. It may contribute header items (`invite`, `switcher`, `menu`), a panel, a settings section, a page under `/room/<slug>/<path>`, screens by connection status, commands, a `dock` (a strip under the table), the table's `center` and an `observer` (a part that draws nothing); each type is documented in `src/shell/feature.ts`.
 2. One line in `src/features/index.ts`, in the order of the directories. Nothing else outside the directory changes; two features that claim one id, status screen, page or command fail at load.
-3. `bun run i18n`: the directory gets its own catalogue, `packages/i18n/locales/<name>/`; fill `de.po`.
+3. `bun run i18n`: the directory gets its own catalogue, `packages/i18n/locales/<name>/`; fill `de.po`. A feature with no message is listed in `WITHOUT_STRINGS` of `packages/i18n/lingui.config.ts` instead.
 4. Components read the room with `useRoomContext()` (view, own seat, `run`, prefs, `announce`, layout) and never open a client of their own.
 
 Conventions every room row keeps:
@@ -34,6 +34,7 @@ Conventions every room row keeps:
 ## Rules
 
 - The entry JavaScript is at most 180 kB gzip (`scripts/budget.ts`, run by `make build`); report the number in the pull request. The room's route is a chunk of its own: a module the entry imports (a route's `beforeLoad`, `main.tsx`, `basalt-root.tsx`) must not import the shell or the registry statically.
+- Errors are captured once, at `main.tsx`'s global handlers and the router's `defaultOnCatch` (`src/features/errors`): nothing else catches to log, and `AppEnv.telemetry` never takes user input.
 - Umami's two tags reach the shell at build time from `FPP_UMAMI_WEBSITE_ID` and `FPP_UMAMI_DOMAINS` (`vite.config.ts`); unset, there is no tag. The last block of `test/room.test.tsx` holds every `track` call to the registry; extend its markers when a new kind of user input reaches an event.
 - The error and pending screens are the entry's: `route-pending.tsx` imports nothing from basalt-ui and `route-error.tsx` loads lazily. No dev server (`bun run dev` is the owner's).
 

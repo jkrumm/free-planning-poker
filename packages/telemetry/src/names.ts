@@ -43,6 +43,11 @@ export const ATTR = {
   ACTION: 'fpp.action',
   SEVERITY: 'fpp.severity',
   EVENT_NAME: 'event.name',
+  /** A browser's session: random, held in memory for one page load, never stored. */
+  SESSION_ID: 'session.id',
+  /** The connection state a browser left and the one it entered. */
+  CONNECTION_FROM: 'fpp.connection.from',
+  CONNECTION_TO: 'fpp.connection.to',
   EXCEPTION_TYPE: 'exception.type',
   EXCEPTION_STACKTRACE: 'exception.stacktrace',
 } as const
@@ -61,6 +66,8 @@ export const EVENT = {
   ROOM_RELEASED: 'fpp.room.released',
   ROOM_LOST: 'fpp.room.lost',
   ROUND_REVEALED: 'fpp.round.revealed',
+  /** The browser's room connection changed state. */
+  CONNECTION_CHANGED: 'fpp.connection.changed',
 } as const
 export type EventName = (typeof EVENT)[keyof typeof EVENT]
 

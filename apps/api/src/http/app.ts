@@ -2,6 +2,7 @@ import type { HealthReport } from 'basalt-server/lifecycle'
 import { Elysia, t } from 'elysia'
 import { historyRoutes } from './history.ts'
 import { type MessagesApi, messageRoutes } from './messages.ts'
+import { type BrowserLogsApi, otelRoutes } from './otel.ts'
 import { type RoomsApi, roomRoutes } from './rooms.ts'
 import { type StatsApi, statsRoutes } from './stats.ts'
 
@@ -21,9 +22,10 @@ export function createApp(deps: {
   readonly rooms: RoomsApi
   readonly stats: StatsApi
   readonly messages: MessagesApi
-  /** `ALLOWED_ORIGINS`: the origins whose pages may post a message. */
+  readonly browserLogs: BrowserLogsApi
+  /** `ALLOWED_ORIGINS`: the origins whose pages may post a message or their telemetry. */
   readonly origins: ReadonlySet<string>
-  /** The client a request comes from, for the limits on messages. */
+  /** The client a request comes from, for the limits on messages and telemetry. */
   readonly client: (request: Request) => string
   /**
    * basalt-server's health report: `draining` once the process got SIGTERM and hands its rooms on, answered 503 so the
@@ -55,6 +57,7 @@ export function createApp(deps: {
     .use(historyRoutes(deps.rooms))
     .use(statsRoutes(deps.stats))
     .use(messageRoutes({ api: deps.messages, origins: deps.origins, client: deps.client }))
+    .use(otelRoutes({ api: deps.browserLogs, origins: deps.origins, client: deps.client }))
 }
 
 /** The API's type for Eden (`treaty<App>`): what a client imports from `@fpp/api/app`, types only. */

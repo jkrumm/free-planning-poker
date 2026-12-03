@@ -3,7 +3,7 @@ import { sql } from 'drizzle-orm'
 import { Effect } from 'effect'
 import { startTestDatabase, type TestDatabase } from 'basalt-server/test'
 import { createApp } from '../http/app.ts'
-import { HEALTHY, NO_MESSAGES, NO_ROOMS } from '../../test/support.ts'
+import { HEALTHY, NO_BROWSER_LOGS, NO_MESSAGES, NO_ROOMS } from '../../test/support.ts'
 import { postgresStats } from '../app/stats.ts'
 import { rollupTick } from '../jobs/rollup.ts'
 import { createDb, runMigrations } from './client.ts'
@@ -293,6 +293,7 @@ describe('the public figures', () => {
       origins: new Set(),
       client: () => 'test',
       stats,
+      browserLogs: NO_BROWSER_LOGS,
       health: HEALTHY,
     })
     const get = () => app.handle(new Request('http://localhost/api/stats'))

@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./names": "./src/names.ts",
+    "./otlp": "./src/otlp.ts",
     "./umami": "./src/umami.ts",
     "./umami-script": "./src/umami-script.ts",
     "./browser": "./src/facade.browser.ts",

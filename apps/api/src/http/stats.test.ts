@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { NO_MESSAGES, NO_ROOMS, HEALTHY } from '../../test/support.ts'
+import { NO_MESSAGES, NO_ROOMS, HEALTHY, NO_BROWSER_LOGS } from '../../test/support.ts'
 import { createApp } from './app.ts'
 import { STATS_CACHE_CONTROL, STATS_VERSION, type StatsApi, type StatsBody } from './stats.ts'
 
@@ -29,6 +29,7 @@ const appOf = (stats: StatsApi) =>
     origins: new Set(),
     client: () => 'test',
     stats,
+    browserLogs: NO_BROWSER_LOGS,
     health: HEALTHY,
   })
 

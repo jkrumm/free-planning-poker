@@ -150,6 +150,9 @@ export function RoomShell(props: { readonly slug: string; readonly children: Rea
         <SettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)} layout={layout} />
         <RoomPalette room={context} open={paletteOpen} onOpenChange={setPaletteOpen} />
         {region}
+        {features.map(({ id, observer: Observer }) =>
+          Observer === undefined ? null : <Observer key={id} />,
+        )}
       </div>
     </RoomContextProvider>
   )

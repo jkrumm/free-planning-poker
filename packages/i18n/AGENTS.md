@@ -18,7 +18,7 @@ The languages and the message catalogues, in a package of their own so the site 
 2. `bun run i18n` (extract, with `--clean`): it writes the new message into every language's file of that feature.
 3. Fill `msgstr` in `de.po`. The message check fails on an empty German or English translation and on a catalogue that extraction would change.
 
-A feature directory a row creates gets its own catalogue files at the next extraction; no configuration changes. Numbers, dates and durations go through `Intl` (`i18n.date`, `i18n.number`) with the active language.
+A feature directory a row creates gets its own catalogue files at the next extraction; no configuration changes. A feature with no message at all is listed in `WITHOUT_STRINGS` of `lingui.config.ts`. Numbers, dates and durations go through `Intl` (`i18n.date`, `i18n.number`) with the active language.
 
 ## Rules
 

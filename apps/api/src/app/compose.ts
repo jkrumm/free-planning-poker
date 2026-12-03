@@ -13,6 +13,7 @@ import type { Env } from '../env.ts'
 import { createApp } from '../http/app.ts'
 import { clientOf } from '../ws/edge.ts'
 import { createSpa } from '../http/spa.ts'
+import { createBrowserLogs } from './browser-logs.ts'
 import { expiryJob } from '../jobs/expiry.ts'
 import { rollupJob } from '../jobs/rollup.ts'
 import type { ApiTelemetry } from '../telemetry.ts'
@@ -94,6 +95,14 @@ const compose = (env: Env, deps: Deps, health: Health) =>
       now: deps.now,
       failed: (error, at) => server.recordError(error, at, 'high'),
     })
+    const browserLogs = createBrowserLogs({
+      collector: env.otlpEndpoint,
+      environment: env.environment,
+      version: env.commit === 'unknown' ? undefined : env.commit,
+      now: deps.now,
+      failed: (error) =>
+        server.recordError(error, { component: 'browser-logs', action: 'forward' }, 'medium'),
+    })
     const origins = new Set(env.origins)
     const spa = createSpa(env.roomAppDir)
     const options: RoomServerOptions = {
@@ -108,6 +117,7 @@ const compose = (env: Env, deps: Deps, health: Health) =>
           rooms: rooms.api,
           stats,
           messages,
+          browserLogs,
           origins,
           client: clientOf(env.clientIpHeader),
           health: async () => {
