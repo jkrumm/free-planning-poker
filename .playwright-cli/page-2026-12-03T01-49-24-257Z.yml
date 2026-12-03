@@ -1,0 +1,137 @@
+- generic [active] [ref=f1e1]:
+    - banner [ref=f1e2]:
+        - generic [ref=f1e3]:
+            - link "Free-Planning-Poker.com" [ref=f1e5] [cursor=pointer]:
+                - /url: /
+            - navigation "Main" [ref=f1e6]:
+                - list [ref=f1e7]:
+                    - listitem [ref=f1e8]:
+                        - link "Guide" [ref=f1e9] [cursor=pointer]:
+                            - /url: /guide
+                    - listitem [ref=f1e10]:
+                        - link "Statistics" [ref=f1e11] [cursor=pointer]:
+                            - /url: /analytics
+                    - listitem [ref=f1e12]:
+                        - link "Roadmap" [ref=f1e13] [cursor=pointer]:
+                            - /url: /roadmap
+            - generic [ref=f1e14]:
+                - link "Start planning" [ref=f1e15] [cursor=pointer]:
+                    - /url: /room/new
+                - group "Color scheme" [ref=f1e16]:
+                    - button "Light" [ref=f1e18] [cursor=pointer]
+                    - button "Dark" [ref=f1e21] [cursor=pointer]
+                    - button "System" [pressed] [ref=f1e24] [cursor=pointer]
+    - main [ref=f1e27]:
+        - generic [ref=f1e28]:
+            - heading "Free-Planning-Poker.com" [level=1] [ref=f1e29]
+            - generic [ref=f1e30]:
+                - heading "Powerful Yet Simple" [level=2] [ref=f1e31]
+                - heading "Essential Features for Effective Sprint Planning" [level=3] [ref=f1e32]
+                - generic [ref=f1e33]:
+                    - paragraph [ref=f1e34]:
+                        - strong [ref=f1e35]: Share Room URL
+                        - text: '- Click the room name to copy the URL.'
+                    - paragraph [ref=f1e36]:
+                        - strong [ref=f1e37]: Room Reset
+                        - text: '- Reset all votes with a single tap.'
+                    - paragraph [ref=f1e38]:
+                        - strong [ref=f1e39]: Spectator Mode
+                        - text: '- For those who are not involved in estimations.'
+                    - paragraph [ref=f1e40]:
+                        - strong [ref=f1e41]: Auto Show
+                        - text: '- Automatically reveal estimations once everyone has voted.'
+                - paragraph [ref=f1e43]:
+                    - strong [ref=f1e44]: Voting analytics
+                    - text: '- Gain insights into participation, efficiency, and trends in your voting sessions. To improve your sprint planning in the future.'
+                - paragraph [ref=f1e46]:
+                    - strong [ref=f1e47]: User Settings
+                    - text: Change your username and toggle sounds and popup notifications.
+                - generic [ref=f1e48]:
+                    - paragraph [ref=f1e49]:
+                        - strong [ref=f1e50]: Roadmap
+                        - text: '- There is much more to come!'
+                    - paragraph [ref=f1e51]:
+                        - link "Go to Roadmap" [ref=f1e52] [cursor=pointer]:
+                            - /url: /roadmap
+            - generic [ref=f1e53]:
+                - heading "Protecting Your Privacy" [level=2] [ref=f1e54]
+                - 'heading "Our approach is clear: no cookies, no third-party tracking, your IP is never stored — built around GDPR principles." [level=3] [ref=f1e55]'
+                - paragraph [ref=f1e56]:
+                    - link "Full Privacy Policy" [ref=f1e57] [cursor=pointer]:
+                        - /url: /privacy
+                    - link "GitHub" [ref=f1e58] [cursor=pointer]:
+                        - /url: https://github.com/jkrumm/free-planning-poker
+                - list [ref=f1e59]:
+                    - listitem [ref=f1e60]: No cookies
+                    - listitem [ref=f1e61]: GDPR Compliant
+                    - listitem [ref=f1e62]: No IP Stored
+                    - listitem [ref=f1e63]: Anonymized Analytics
+                    - listitem [ref=f1e64]: Open Source
+            - generic [ref=f1e65]:
+                - heading "Planning Poker Guide" [level=2] [ref=f1e66]
+                - paragraph [ref=f1e67]: Discover how Planning Poker helps Agile teams efficiently plan sprints using story points. Understand the benefits of anonymity and gamification in achieving accurate task estimations.
+                - paragraph [ref=f1e68]:
+                    - link "Planning Poker Guide" [ref=f1e69] [cursor=pointer]:
+                        - /url: /guide
+            - generic [ref=f1e70]:
+                - heading "Reach Out to Us" [level=2] [ref=f1e71]
+                - paragraph [ref=f1e72]: Your input is valuable to us!Feedback, questions, feature suggestions, or if you want to contribute, we’re here to listen and assist.
+                - paragraph [ref=f1e73]:
+                    - link "Contact Form" [ref=f1e74] [cursor=pointer]:
+                        - /url: /contact
+    - contentinfo "Footer" [ref=f1e75]:
+        - generic [ref=f1e76]:
+            - generic [ref=f1e77]:
+                - link "Free-Planning-Poker.com" [ref=f1e79] [cursor=pointer]:
+                    - /url: /
+                - generic [ref=f1e80]:
+                    - heading "Product" [level=2] [ref=f1e81]
+                    - list [ref=f1e82]:
+                        - listitem [ref=f1e83]:
+                            - link "Guide" [ref=f1e84] [cursor=pointer]:
+                                - /url: /guide
+                        - listitem [ref=f1e85]:
+                            - link "Statistics" [ref=f1e86] [cursor=pointer]:
+                                - /url: /analytics
+                        - listitem [ref=f1e87]:
+                            - link "Roadmap" [ref=f1e88] [cursor=pointer]:
+                                - /url: /roadmap
+                - generic [ref=f1e89]:
+                    - heading "Project" [level=2] [ref=f1e90]
+                    - list [ref=f1e91]:
+                        - listitem [ref=f1e92]:
+                            - link "Self-hosting" [ref=f1e93] [cursor=pointer]:
+                                - /url: /self-hosting
+                        - listitem [ref=f1e94]:
+                            - link "GitHub" [ref=f1e95] [cursor=pointer]:
+                                - /url: https://github.com/jkrumm/free-planning-poker
+                        - listitem [ref=f1e96]:
+                            - link "Contact" [ref=f1e97] [cursor=pointer]:
+                                - /url: /contact
+                        - listitem [ref=f1e98]:
+                            - link "Donate" [ref=f1e99] [cursor=pointer]:
+                                - /url: https://paypal.me/johanneskrum
+                - generic [ref=f1e100]:
+                    - heading "Legal" [level=2] [ref=f1e101]
+                    - list [ref=f1e102]:
+                        - listitem [ref=f1e103]:
+                            - link "Privacy" [ref=f1e104] [cursor=pointer]:
+                                - /url: /privacy
+                        - listitem [ref=f1e105]:
+                            - link "Imprint" [ref=f1e106] [cursor=pointer]:
+                                - /url: /imprint
+                        - listitem [ref=f1e107]:
+                            - link "AGPLv3" [ref=f1e108] [cursor=pointer]:
+                                - /url: /imprint#license
+            - generic [ref=f1e109]:
+                - paragraph [ref=f1e110]:
+                    - text: © 2026 •
+                    - link "Releases" [ref=f1e111] [cursor=pointer]:
+                        - /url: https://github.com/jkrumm/free-planning-poker/releases
+                    - text: •
+                    - link "AGPLv3" [ref=f1e112] [cursor=pointer]:
+                        - /url: /imprint#license
+                - paragraph [ref=f1e113]: Created by Johannes Krumm
+                - paragraph [ref=f1e114]:
+                    - link "Back to Top" [ref=f1e115] [cursor=pointer]:
+                        - /url: '#top'

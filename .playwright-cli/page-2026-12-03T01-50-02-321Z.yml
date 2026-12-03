@@ -1,0 +1,166 @@
+- generic [active] [ref=e1]:
+    - banner [ref=e2]:
+        - generic [ref=e3]:
+            - link "Free-Planning-Poker.com" [ref=e5] [cursor=pointer]:
+                - /url: /
+            - button "Menu" [ref=e6] [cursor=pointer]
+    - main [ref=e9]:
+        - article [ref=e11]:
+            - 'heading "Master the Art of Planning Poker: An Agile Approach to Estimation" [level=1] [ref=e12]'
+            - heading [level=2] [ref=e13]:
+                - link "TL;DR" [ref=e14] [cursor=pointer]:
+                    - /url: '#tldr'
+            - paragraph [ref=e15]: Discover how Planning Poker, an Agile estimation technique, helps teams efficiently plan sprints using story points. Learn about its process, the role of the Fibonacci sequence, and the benefits of anonymity and gamification in achieving accurate task estimations.
+            - heading [level=2] [ref=e16]:
+                - link "The Essence of Planning Poker" [ref=e17] [cursor=pointer]:
+                    - /url: '#the-essence-of-planning-poker'
+            - paragraph [ref=e18]:
+                - text: Agile methodologies like
+                - strong [ref=e19]: Scrum, Kanban, and Jira
+                - text: emphasize iterative development and effective task estimation. Planning Poker is a widely used technique that combines
+                - strong [ref=e20]: team collaboration, game mechanics
+                - text: ', and the Fibonacci sequence to achieve precise workload estimates.'
+            - heading [level=3] [ref=e21]:
+                - link "Why Sprint Planning Matters" [ref=e22] [cursor=pointer]:
+                    - /url: '#why-sprint-planning-matters'
+            - paragraph [ref=e23]:
+                - text: Effective sprint planning ensures productive use of team resources over time. Story points are crucial as they provide a way to measure
+                - strong [ref=e24]: team capacity, plan upcoming sprints, and track progress
+                - text: . They enable tools like Velocity and Burndown charts, helping in comparing team performance and enhancing overall productivity.
+            - heading [level=3] [ref=e25]:
+                - link "How Planning Poker Works" [ref=e26] [cursor=pointer]:
+                    - /url: '#how-planning-poker-works'
+            - paragraph [ref=e27]:
+                - text: In Planning Poker, tasks are assigned numbers from a deck of cards to estimate their complexity and time requirements. The default deck is the
+                - strong [ref=e28]: Fibonacci numbers
+                - text: (1, 2, 3, 5, 8, 13, 21). This sequence mirrors the uncertainty and risk associated with task estimation. Transforming abstract complexity into numerical values is useful for prioritizing backlog items and rationalizing efforts.
+            - paragraph [ref=e29]:
+                - text: Fibonacci is the default, not the only deck. The room also offers a modified Fibonacci deck, T-shirt sizes, powers of two and custom values, and each deck has a
+                - code [ref=e30]: '?'
+                - text: card to abstain and a break card.
+            - heading [level=2] [ref=e31]:
+                - link "The Power of Anonymity and Gamification" [ref=e32] [cursor=pointer]:
+                    - /url: '#the-power-of-anonymity-and-gamification'
+            - paragraph [ref=e33]:
+                - text: In Planning Poker, team members vote anonymously, which enhances objectivity and promotes a
+                - strong [ref=e34]: diversity of viewpoints
+                - text: . The integration of gamification increases engagement and ensures that task estimates are
+                - strong [ref=e35]: unbiased
+                - text: and accurate.
+            - heading [level=2] [ref=e36]:
+                - link "Interpreting Estimations and Splitting Tasks" [ref=e37] [cursor=pointer]:
+                    - /url: '#interpreting-estimations-and-splitting-tasks'
+            - paragraph [ref=e38]:
+                - text: 'Once votes are revealed, the room leads with the spread: the lowest and the highest card, and the names of the two people who played them. Those two explain their reasoning, which gives the team valuable insight into the complexity of the task. Tasks estimated at 13 points or more are typically split into smaller,'
+                - strong [ref=e39]: more manageable tasks to prevent sprint overload and improve visibility
+                - text: .
+            - heading [level=2] [ref=e40]:
+                - link "Insights from Voting Metrics" [ref=e41] [cursor=pointer]:
+                    - /url: '#insights-from-voting-metrics'
+            - paragraph [ref=e42]: After the spread, the result shows the median and the most common value. The average appears only for numeric decks, and smaller than the other figures, because one number hides how far apart the votes were. Read the spread first, then the median.
+            - heading [level=2] [ref=e43]:
+                - 'link "Fibonacci Sequence for Task Estimation: A Quick Guide" [ref=e44] [cursor=pointer]':
+                    - /url: '#fibonacci-sequence-for-task-estimation-a-quick-guide'
+            - table [ref=e46]:
+                - rowgroup [ref=e47]:
+                    - row [ref=e48]:
+                        - columnheader "Story Points" [ref=e49]
+                        - columnheader "Description" [ref=e50]
+                        - columnheader "Completion Time" [ref=e51]
+                - rowgroup [ref=e52]:
+                    - row [ref=e53]:
+                        - cell "1" [ref=e54]
+                        - cell "Straightforward task, requiring adjustments at few places" [ref=e55]
+                        - cell "Max. 1h" [ref=e56]
+                    - row [ref=e57]:
+                        - cell "2" [ref=e58]
+                        - cell "Straightforward task, requires more work in implementation, increased documentation or information requirement" [ref=e59]
+                        - cell "2-4h" [ref=e60]
+                    - row [ref=e61]:
+                        - cell "3" [ref=e62]
+                        - cell "Simple task with high effort or a complex task with clear steps" [ref=e63]
+                        - cell "4-8h" [ref=e64]
+                    - row [ref=e65]:
+                        - cell "5" [ref=e66]
+                        - cell "Complex task with unclear implementation" [ref=e67]
+                        - cell "8-16h" [ref=e68]
+                    - row [ref=e69]:
+                        - cell "8" [ref=e70]
+                        - cell "Very complex task with significant uncertainty" [ref=e71]
+                        - cell "16-32h" [ref=e72]
+                    - row [ref=e73]:
+                        - cell "13" [ref=e74]
+                        - cell "Extremely complex task with very high effort" [ref=e75]
+                        - cell "At least one week" [ref=e76]
+            - paragraph [ref=e77]: Embrace collective intelligence, gamification, and the Fibonacci sequence with Planning Poker to set your Agile projects on the path to success.
+            - paragraph [ref=e78]:
+                - time [ref=e79]: 2026-11-22
+            - generic [ref=e80]:
+                - heading "Questions" [level=2] [ref=e81]
+                - generic [ref=e82]:
+                    - term [ref=e83]: What is planning poker?
+                    - definition [ref=e84]: Planning poker is a way for a team to estimate work together. Everyone picks a card in private, the cards are revealed at the same moment, and the team talks about the gap between the lowest and the highest card before it settles on one value.
+                    - term [ref=e85]: Why do the cards follow the Fibonacci sequence?
+                    - definition [ref=e86]: 'The gaps between the numbers grow with the size of the work, as the uncertainty does. Nobody has to argue whether a story is a 6 or a 7: the choice is 5 or 8. Free Planning Poker also has a modified Fibonacci deck, T-shirt sizes, powers of two and custom values.'
+                    - term [ref=e87]: What should we do when the votes are far apart?
+                    - definition [ref=e88]: Ask the people who played the lowest and the highest card to explain their reasoning, then vote again. The room names both of them in the result.
+                    - term [ref=e89]: When is a story too big to estimate?
+                    - definition [ref=e90]: A common rule of thumb is a story of 13 points or more. Such a story is split into smaller ones before it enters a sprint.
+                    - term [ref=e91]: Does everyone need an account to estimate?
+                    - definition [ref=e92]: No. Open a room, share the link and estimate. There is no account, no sign-up and no cookie banner.
+    - contentinfo "Footer" [ref=e93]:
+        - generic [ref=e94]:
+            - generic [ref=e95]:
+                - link "Free-Planning-Poker.com" [ref=e97] [cursor=pointer]:
+                    - /url: /
+                - generic [ref=e98]:
+                    - heading "Product" [level=2] [ref=e99]
+                    - list [ref=e100]:
+                        - listitem [ref=e101]:
+                            - link "Guide" [ref=e102] [cursor=pointer]:
+                                - /url: /guide
+                        - listitem [ref=e103]:
+                            - link "Statistics" [ref=e104] [cursor=pointer]:
+                                - /url: /analytics
+                        - listitem [ref=e105]:
+                            - link "Roadmap" [ref=e106] [cursor=pointer]:
+                                - /url: /roadmap
+                - generic [ref=e107]:
+                    - heading "Project" [level=2] [ref=e108]
+                    - list [ref=e109]:
+                        - listitem [ref=e110]:
+                            - link "Self-hosting" [ref=e111] [cursor=pointer]:
+                                - /url: /self-hosting
+                        - listitem [ref=e112]:
+                            - link "GitHub" [ref=e113] [cursor=pointer]:
+                                - /url: https://github.com/jkrumm/free-planning-poker
+                        - listitem [ref=e114]:
+                            - link "Contact" [ref=e115] [cursor=pointer]:
+                                - /url: /contact
+                        - listitem [ref=e116]:
+                            - link "Donate" [ref=e117] [cursor=pointer]:
+                                - /url: https://paypal.me/johanneskrum
+                - generic [ref=e118]:
+                    - heading "Legal" [level=2] [ref=e119]
+                    - list [ref=e120]:
+                        - listitem [ref=e121]:
+                            - link "Privacy" [ref=e122] [cursor=pointer]:
+                                - /url: /privacy
+                        - listitem [ref=e123]:
+                            - link "Imprint" [ref=e124] [cursor=pointer]:
+                                - /url: /imprint
+                        - listitem [ref=e125]:
+                            - link "AGPLv3" [ref=e126] [cursor=pointer]:
+                                - /url: /imprint#license
+            - generic [ref=e127]:
+                - paragraph [ref=e128]:
+                    - text: © 2026 •
+                    - link "Releases" [ref=e129] [cursor=pointer]:
+                        - /url: https://github.com/jkrumm/free-planning-poker/releases
+                    - text: •
+                    - link "AGPLv3" [ref=e130] [cursor=pointer]:
+                        - /url: /imprint#license
+                - paragraph [ref=e131]: Created by Johannes Krumm
+                - paragraph [ref=e132]:
+                    - link "Back to Top" [ref=e133] [cursor=pointer]:
+                        - /url: '#top'
