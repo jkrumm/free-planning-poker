@@ -427,7 +427,9 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
               text: async () => '',
             })
           : new Promise(() => {})
-        : new URL(url).pathname.endsWith('/topics')
+        : // The Insights panel's read: the Insights states answer by name; elsewhere it stays open, so the panel shows its
+          // loading card and no screenshot depends on when an answer lands.
+          new URL(url).pathname.endsWith('/topics')
           ? insightsRoute(state.feature === 'insights' ? state.name : 'loading')
           : state.feature === 'address'
             ? addressLookup(url)
