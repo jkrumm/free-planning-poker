@@ -58,6 +58,8 @@ export function LockedScreen() {
               {...bind}
               data-testid="code-input"
               autoComplete="off"
+              // 32 characters are at most 64 units; a longer `code` would fail the `hello` frame's schema.
+              maxLength={64}
               // oxlint-disable-next-line jsx-a11y/no-autofocus -- the password is the one thing this screen asks for
               autoFocus
             />
