@@ -6,6 +6,8 @@ import { visibleText } from './output.ts'
  *   dateModified and author recommended), BreadcrumbList (itemListElement; each ListItem position, name and item, at
  *   least two items), Site names (WebSite: name and url required, alternateName recommended), Software app
  *   (name and offers.price required, applicationCategory and operatingSystem recommended).
+ * - Google Search Central, Dataset (read 2026-12-03): name and description required; creator, license, temporalCoverage
+ *   and distribution recommended. Google no longer shows a Dataset result in Search, so it is the cheap baseline.
  * - schema.org: FAQPage (mainEntity of Question with name and acceptedAnswer of type Answer with text), DefinedTerm,
  *   DefinedTermSet.
  * Where Google asks for more than we emit, the table lists what we always emit: Google's SoftwareApplication also wants
@@ -20,6 +22,7 @@ const requiredProperties: Record<string, string[]> = {
   FAQPage: ['mainEntity'],
   DefinedTerm: ['name', 'description', 'url', 'inDefinedTermSet'],
   DefinedTermSet: ['name', 'description', 'url', 'hasDefinedTerm'],
+  Dataset: ['name', 'description', 'temporalCoverage', 'creator.name', 'license', 'distribution'],
 }
 
 type Json = { [key: string]: unknown }

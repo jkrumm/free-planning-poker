@@ -24,8 +24,8 @@ export function readContentIndex(root: string = contentRoot): IndexedEntry[] {
   })
 }
 
-/** The date the pillar guide's sitemap entry carries: its updated date, else its published date. */
-export function readPillarDate(file: string = join(pillarRoot, 'guide.md')): Date {
+/** The date the sitemap entry of a one-entry collection (the pillar, /data) carries: updated, else published. */
+export function readEntryDate(file: string = join(pillarRoot, 'guide.md')): Date {
   const { fields } = parseFrontmatter(readFileSync(file, 'utf8'))
   const date = fields.updated ?? fields.published
   if (date === undefined) throw new Error(`${file}: no published date`)

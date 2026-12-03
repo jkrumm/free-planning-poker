@@ -6,7 +6,10 @@ import type { ShikiConfig } from 'astro'
 import { defineConfig } from 'astro/config'
 import { edgeHeaders } from './src/integrations/headers.ts'
 import { socialImages } from './src/integrations/social-images.ts'
-import { readContentIndex, readPillarDate } from './src/lib/content-index.ts'
+import { join } from 'node:path'
+import figures from './src/data/figures.json'
+import { readContentIndex, readEntryDate } from './src/lib/content-index.ts'
+import { reportRoot } from './src/lib/content-root.ts'
 import { siteOrigin } from './src/lib/site.ts'
 import { sitemapOptions } from './src/lib/sitemap.ts'
 import { resolveTarget } from './src/lib/target.ts'
@@ -14,6 +17,10 @@ import { strings } from './src/strings.en.ts'
 
 // The same rule the content reader uses: beta builds drafts, anything else is production.
 const target = resolveTarget(process.env.FPP_SITE_TARGET)
+// /data changed when its entry did, or when its figures were computed again.
+const reportDate = new Date(
+  Math.max(readEntryDate(join(reportRoot, 'data.md')).getTime(), Date.parse(figures.generatedOn)),
+)
 
 export default defineConfig({
   // Every build names production, so canonical links never point at the beta host (its noindex header is _headers').
@@ -36,7 +43,7 @@ export default defineConfig({
     react(),
     basaltAstro({ markdown: { copyLabel: strings.code.copy, copiedLabel: strings.code.copied } }),
     mdx(),
-    sitemap(sitemapOptions(target, readContentIndex(), readPillarDate())),
+    sitemap(sitemapOptions(target, readContentIndex(), readEntryDate(), reportDate)),
     socialImages(),
     // _headers for Workers static assets: noindex on every path of the beta build only (docs/shipping.md, Site).
     edgeHeaders(target),
