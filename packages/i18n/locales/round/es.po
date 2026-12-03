@@ -132,6 +132,10 @@ msgstr ""
 msgid "{thinking, plural, one {# still thinking. Reveal anyway?} other {# still thinking. Reveal anyway?}}"
 msgstr ""
 
+#: ../../apps/room/src/features/round/use-round-voice.ts
+msgid "Cards revealed. Every estimate is {low}."
+msgstr ""
+
 #: ../../apps/room/src/features/round/round-clocks.tsx
 msgid "Time in this round"
 msgstr ""

@@ -244,7 +244,7 @@ export type PokerEvent =
       'poker.countdownStarted',
       { readonly round: RoundId; readonly endsAt: number; readonly cause: CountdownCause }
     >
-  /** `armed: false` when a player cancelled it: auto reveal stays off for the round. */
+  /** `armed: false` when a seat cancelled it: auto reveal stays off for the round. */
   | Def<'poker.countdownCancelled', { readonly round: RoundId; readonly armed: boolean }>
   | Def<
       'poker.revealed',

@@ -6,13 +6,13 @@ import { Card } from 'basalt-ui/ui/card'
 import { Meter } from 'basalt-ui/ui/meter'
 import { ArrowRight, Eye, Undo2 } from 'lucide-react'
 import { useRoomContext } from '../../shell/room-context.tsx'
+import { useRoomClock } from '../../shell/use-room-clock.ts'
 import { MissingSeats } from './missing-seats.tsx'
 import { RevealConfirm } from './reveal-confirm.tsx'
 import { Elapsed, RevealCountdown, RoundTimer } from './round-clocks.tsx'
 import { namesMissing, thinkingOf, votersOf, type Voter } from './round.rules.ts'
 import { TableResult } from './table-result.tsx'
 import { TopicTitle } from './topic-title.tsx'
-import { useRoomNow } from './use-room-now.ts'
 import { usePoked, useRoundVoice } from './use-round-voice.ts'
 
 /**
@@ -32,7 +32,7 @@ function Bar(props: { readonly view: View }) {
   const topic = activeTopicOf(view)
   const voting = round.state === 'voting'
   const counting = round.countdown !== null || round.timerEndsAt !== null
-  const now = useRoomNow(voting ? (counting ? 250 : 1_000) : null)
+  const now = useRoomClock(voting ? (counting ? 250 : 1_000) : null)
   const voters = votersOf(view, round, state.ownVote)
   const voted = voters.filter((voter) => voter.voted).length
   const own = voters.find((voter) => voter.seat.index === view.self)

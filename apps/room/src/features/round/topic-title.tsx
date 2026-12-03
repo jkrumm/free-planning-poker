@@ -49,11 +49,13 @@ function TitleField(props: { readonly topic: Topic; readonly onDone: () => void 
   const { topic } = props
   // Enter, Escape and leaving the field can all follow each other: the first one decides.
   const done = useRef(false)
+  // An untouched field sends nothing: another seat may have renamed the topic while it was open.
+  const [opened] = useState(() => topic.title)
   const close = (value: string | null) => {
     if (done.current) return
     done.current = true
-    const title = value === null ? topic.title : value.trim() === '' ? null : value.trim()
-    if (title !== topic.title)
+    const title = value === null ? opened : value.trim() === '' ? null : value.trim()
+    if (title !== opened)
       void run({
         type: 'topic.update',
         payload: { topic: topic.id, title, url: topic.url, ref: topic.ref },

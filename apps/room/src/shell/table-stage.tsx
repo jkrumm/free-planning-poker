@@ -1,6 +1,6 @@
 import { currentRound } from '@fpp/room-core/view'
 import { useLingui } from '@lingui/react'
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useRef, useSyncExternalStore } from 'react'
 import { useAppEnv } from '../app-env.tsx'
 import {
   commandOf,
@@ -13,30 +13,10 @@ import {
 import { useBoxSize } from './layout.ts'
 import { useRoomContext } from './room-context.tsx'
 import { useFeatures } from './registry.ts'
+import { useRoomClock } from './use-room-clock.ts'
 
+/** The table's clock moves only while the round counts down to something: the reveal countdown or the round timer. */
 const TICK_MS = 250
-
-/**
- * The room's clock for the table: the device's, read again every 250 ms while the round counts down to something (the
- * reveal countdown or the round timer) and left alone otherwise, so a quiet table renders nothing.
- */
-function useRoomClock(counting: boolean): number {
-  const { timers } = useAppEnv().ports
-  const [now, setNow] = useState(() => timers.now())
-  useEffect(() => {
-    if (!counting) return
-    let handle: unknown
-    const tick = () => {
-      setNow(timers.now())
-      handle = timers.setTimeout(tick, TICK_MS)
-    }
-    tick()
-    return () => timers.clearTimeout(handle)
-  }, [counting, timers])
-  // The tick's state lags by up to one tick, and by the whole quiet time on the render that starts counting: never older
-  // than the clock.
-  return counting ? Math.max(now, timers.now()) : timers.now()
-}
 
 /** The table in the box the layout gives it, with the room's view, the person's preferences and the catalogue's words. */
 export function TableStage() {
@@ -47,9 +27,8 @@ export function TableStage() {
   const box = useRef<HTMLDivElement>(null)
   const size = useBoxSize(box)
   const round = view === null ? null : currentRound(view)
-  const now = useRoomClock(
-    round !== null && (round.countdown !== null || round.timerEndsAt !== null),
-  )
+  const counting = round !== null && (round.countdown !== null || round.timerEndsAt !== null)
+  const now = useRoomClock(counting ? TICK_MS : null)
   // A theme of `system` follows the system while the room is open, as basalt-ui's provider does for the page.
   const dark = useSyncExternalStore(env.watchSystem, env.prefersDark)
   const reducedMotion = useSyncExternalStore(env.watchSystem, env.prefersReducedMotion)

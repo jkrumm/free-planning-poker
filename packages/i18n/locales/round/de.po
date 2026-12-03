@@ -132,6 +132,10 @@ msgstr "verbindet neu"
 msgid "{thinking, plural, one {# still thinking. Reveal anyway?} other {# still thinking. Reveal anyway?}}"
 msgstr "{thinking, plural, one {# überlegt noch. Trotzdem aufdecken?} other {# überlegen noch. Trotzdem aufdecken?}}"
 
+#: ../../apps/room/src/features/round/use-round-voice.ts
+msgid "Cards revealed. Every estimate is {low}."
+msgstr "Karten aufgedeckt. Alle Schätzungen sind {low}."
+
 #: ../../apps/room/src/features/round/round-clocks.tsx
 msgid "Time in this round"
 msgstr "Zeit in dieser Runde"

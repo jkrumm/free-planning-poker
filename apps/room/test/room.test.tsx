@@ -526,6 +526,11 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
     expect(found('confirm-reveal')).toBeNull()
     expect(stateOf(ben)).toBe('revealed')
     expect(ann.byId('announcer').textContent?.trim()).toBe('Cards revealed. Spread from 3 to 8.')
+    await ann.click(ann.byId('next-topic'))
+    await ann.click(cardOf(ann, '5'))
+    await ben.click(cardOf(ben, '?'))
+    await ben.click(ben.byId('reveal'))
+    expect(ann.byId('announcer').textContent?.trim()).toBe('Cards revealed. Every estimate is 5.')
     await close()
   })
 
@@ -590,6 +595,14 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
     await world.advance(500)
     expect(ann.maybeById('round-topic-input')).toBeNull()
     expect(ben.byId('round-topic').textContent).toBe('Checkout')
+
+    // A field left untouched does not write its old title over a rename made meanwhile.
+    await ann.click(ann.byId('round-topic'))
+    await ben.type(ben.byId('topic-title'), 'Payment')
+    await ben.click(ben.byId('topic-rename'))
+    expect(ben.byId('round-topic').textContent).toBe('Payment')
+    await ann.submit(ann.byId('round-topic-input'))
+    expect(ben.byId('round-topic').textContent).toBe('Payment')
     await close()
   })
 
