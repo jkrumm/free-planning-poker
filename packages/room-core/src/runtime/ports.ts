@@ -31,8 +31,8 @@ export type Transport = {
   readonly unsubscribe: (conn: ConnectionId, room: RoomKey) => void
   /** One frame to every socket subscribed to the room. */
   readonly publish: (room: RoomKey, frame: ServerFrame) => void
-  /** Closes a socket with a code. The adapter may still report it through `closed`; the runtime ignores that. */
-  readonly close: (conn: ConnectionId, code: number) => void
+  /** Closes a socket with a code and, where one is given, a reason. The adapter may still report it through `closed`; the runtime ignores that. */
+  readonly close: (conn: ConnectionId, code: number, reason?: string) => void
 }
 
 /** An opaque handle of a scheduled call. */

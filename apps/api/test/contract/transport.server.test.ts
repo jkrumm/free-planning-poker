@@ -207,7 +207,7 @@ describe.each(Object.keys(ADAPTERS) as AdapterName[])('transport contract: %s', 
     const paused = await TestClient.open(room.url('team-alpha'), from('203.0.113.7'))
     open.push(paused)
     paused.send(hello({ name: 'Mallory', code: 'k7m2qx' }))
-    expect((await paused.closed).code).toBe(CLOSE_CODES.access_required)
+    expect(await paused.closed).toEqual({ code: CLOSE_CODES.access_required, reason: 'paused:60' })
     const other = track(
       await join(room.url('team-alpha'), { name: 'Alice', code: 'k7m2qx' }, from('198.51.100.4')),
     )

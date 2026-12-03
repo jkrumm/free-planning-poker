@@ -78,8 +78,8 @@ class FakeSocket implements SocketLike {
     this.onmessage?.({ data: JSON.stringify(frame) })
   }
   /** The server (or the network) ends the connection. */
-  end(code: number) {
-    this.onclose?.({ code })
+  end(code: number, reason = '') {
+    this.onclose?.({ code, reason })
   }
   get hello(): Record<string, unknown> | undefined {
     return this.sent.find((frame) => frame['frame'] === 'hello')

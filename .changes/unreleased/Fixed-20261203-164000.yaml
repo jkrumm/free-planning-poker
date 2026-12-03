@@ -1,0 +1,3 @@
+kind: Fixed
+body: A locked room says that it is pausing new passwords, and for how long, also when other people's attempts started the pause or the page was reloaded, instead of calling a right password wrong.
+time: 2026-12-03T16:40:00+01:00

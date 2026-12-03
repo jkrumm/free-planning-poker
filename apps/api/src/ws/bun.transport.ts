@@ -49,8 +49,8 @@ export async function serveBun(options: RoomServerOptions): Promise<RoomServer> 
     publish(room, frame) {
       server.publish(topicOf(room), encode(frame), false)
     },
-    close(conn, code) {
-      sockets.get(conn)?.close(code)
+    close(conn, code, reason) {
+      sockets.get(conn)?.close(code, reason)
     },
   }
   const runtime = createRoomRuntime({ ...options.ports, transport }, options.runtime)

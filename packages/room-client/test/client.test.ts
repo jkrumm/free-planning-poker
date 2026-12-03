@@ -389,6 +389,38 @@ describe('close codes', () => {
     expect(recent.rooms[0]!.code).toBeNull()
   })
 
+  test('4005 during a pause says until when, refuses nothing and keeps the stored code', () => {
+    const storage = memoryStorage({
+      'fpp:v9:recent': JSON.stringify({
+        v: 1,
+        rooms: [
+          {
+            slug: SLUG,
+            name: 'Team Alpha',
+            createdAt: null,
+            code: 'right',
+            pinned: false,
+            visitedAt: 1_700_000_000_000,
+          },
+        ],
+      }),
+    })
+    const t = start({ storage })
+    t.sockets.last.open()
+    t.sockets.last.end(4005, 'paused:42')
+    expect(t.client.state.getSnapshot()).toMatchObject({
+      status: 'locked',
+      codeRefused: false,
+      pausedUntil: t.clock.now() + 42_000,
+    })
+    const recent = JSON.parse(storage.items.get('fpp:v9:recent')!) as {
+      rooms: { code: string | null }[]
+    }
+    expect(recent.rooms[0]!.code).toBe('right')
+    t.client.submitCode('right')
+    expect(t.client.state.getSnapshot().pausedUntil).toBeNull()
+  })
+
   test('a visit without the fragment sends the code the room is remembered with', () => {
     const storage = memoryStorage({
       'fpp:v9:recent': JSON.stringify({

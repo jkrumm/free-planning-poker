@@ -59,7 +59,7 @@ export const PROFILES = {
 /** What a simulated client hears. */
 export type Client = {
   readonly frame: (frame: ServerFrame) => void
-  readonly close: (code: number) => void
+  readonly close: (code: number, reason?: string) => void
 }
 
 export type Link = {
@@ -217,9 +217,9 @@ export function network(world: {
       const copy = JSON.parse(text) as ServerFrame
       for (const conn of Array.from(topics.get(room) ?? [])) deliver(conn, frame, text, copy)
     },
-    close(conn, code) {
+    close(conn, code, reason) {
       observer.closed(conn, code)
-      trace(`${clock.now()} ${conn} x ${code}`)
+      trace(`${clock.now()} ${conn} x ${code}${reason === undefined ? '' : ` ${reason}`}`)
       for (const topic of topics.values()) topic.delete(conn)
       const link = links.get(conn)
       if (link === undefined || !link.serverOpen) return
@@ -229,7 +229,7 @@ export function network(world: {
       clock.at(at, () => {
         if (!link.clientOpen || link.asleep) return
         link.clientOpen = false
-        link.client.close(code)
+        link.client.close(code, reason)
       })
     },
   }

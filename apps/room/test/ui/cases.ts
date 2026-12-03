@@ -87,14 +87,14 @@ const room = (name: string, ready = 'status'): State => ({ feature: 'room', name
 const lobby = (name: string, ready: string): State => ({ feature: 'lobby', name, ready })
 const access = (name: string): State => ({ feature: 'access', name, ready: 'status' })
 
-/** Inviting and the lock (room.ui.ts opens the panel or the sheet; the refused screen is reached by trying). */
+/** Inviting and the lock (room.ui.ts opens the panel or the sheet). */
 const ACCESS_STATES = [
   'invite-panel',
   'invite-panel-locked',
   'empty-table',
   'lock-section',
   'locked-wrong',
-  'locked-refused',
+  'locked-paused',
 ] as const
 
 /**

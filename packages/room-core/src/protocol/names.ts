@@ -117,6 +117,20 @@ export const CLOSE_CODES = {
   rate_limited: 4008,
 } as const
 
+/**
+ * The reason on a 4005 while a pause after wrong passwords runs, with the whole seconds that are left. It is relative,
+ * so a device whose clock is off waits just as long. Without it, the password was missing or wrong.
+ */
+const PAUSE_REASON = /^paused:(\d{1,5})$/
+
+export const pauseReason = (seconds: number): string => `paused:${seconds}`
+
+/** The seconds a close reason says are left of the pause, or `null` when it names none. */
+export function parsePauseReason(reason: string): number | null {
+  const seconds = PAUSE_REASON.exec(reason)?.[1]
+  return seconds === undefined ? null : Number(seconds)
+}
+
 export const LIMITS = {
   players: 30,
   spectators: 20,

@@ -17,6 +17,7 @@ const CONNECTING: RoomClientState = {
   closeCode: null,
   build: null,
   codeRefused: false,
+  pausedUntil: null,
   changedHands: null,
   effects: [],
 }

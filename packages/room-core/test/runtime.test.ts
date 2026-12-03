@@ -34,6 +34,7 @@ function harness(
   const rng = random(7)
   const frames = new Map<string, ServerFrame[]>()
   const closes = new Map<string, number>()
+  const reasons = new Map<string, string | undefined>()
   const topics = new Map<string, Set<string>>()
   const push = (conn: string, frame: ServerFrame) =>
     frames.set(conn, [
@@ -47,8 +48,9 @@ function harness(
     publish: (room, frame) => {
       for (const conn of topics.get(room) ?? []) push(conn, frame)
     },
-    close: (conn, code) => {
+    close: (conn, code, reason) => {
       closes.set(conn, code)
+      reasons.set(conn, reason)
       for (const topic of topics.values()) topic.delete(conn)
     },
   }
@@ -117,6 +119,7 @@ function harness(
     telemetry,
     frames,
     closes,
+    reasons,
     connect,
     of,
     welcome,
@@ -264,6 +267,7 @@ describe('the lock', () => {
       )
     const sixth = await room.connect({ code: 'Kröte' }, '192.0.2.9')
     expect(room.closes.get(sixth)).toBe(4005)
+    expect(room.reasons.get(sixth)).toBe('paused:60')
     const elsewhere = await room.connect({ code: 'Kröte' }, '192.0.2.10')
     expect(room.welcome(elsewhere).seat).toBe(0 as SeatIndex)
     await room.advance(RUNTIME_LIMITS.attemptBlockMs)
@@ -275,8 +279,19 @@ describe('the lock', () => {
     const room = harness({ code: 'Kröte' })
     for (let attempt = 0; attempt < RUNTIME_LIMITS.roomAttempts; attempt += 1)
       await room.connect({ code: 'guess' }, `198.51.100.${attempt}`)
+    await room.advance(RUNTIME_LIMITS.attemptBlockMs - 41_500)
     const right = await room.connect({ code: 'Kröte' }, '192.0.2.21')
     expect(room.closes.get(right)).toBe(4005)
+    expect(room.reasons.get(right)).toBe('paused:42')
+  })
+
+  test('only a 4005 during a pause names one, from the refusal that starts it', async () => {
+    const room = harness({ code: 'Kröte' })
+    const refused: (string | undefined)[] = []
+    for (let attempt = 0; attempt < RUNTIME_LIMITS.addressAttempts; attempt += 1)
+      refused.push(room.reasons.get(await room.connect({ code: 'guess' }, '192.0.2.9')))
+    expect(refused).toEqual([undefined, undefined, undefined, undefined, 'paused:60'])
+    expect(room.reasons.get(await room.connect({}, '192.0.2.10'))).toBeUndefined()
   })
 
   test('raising the access epoch closes the other seats with 4004 and keeps the one who locked', async () => {

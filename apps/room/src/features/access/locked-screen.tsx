@@ -5,13 +5,10 @@ import { FormField, useLocalControl } from 'basalt-ui/controls'
 import { Alert } from 'basalt-ui/ui/alert'
 import { Button } from 'basalt-ui/ui/button'
 import { Input } from 'basalt-ui/ui/input'
-import { useEffect, useSyncExternalStore } from 'react'
 import { useAppEnv } from '../../app-env.tsx'
 import { useRoomContext } from '../../shell/room-context.tsx'
 import { StatusCard } from '../../shell/status.tsx'
 import { useRoomClock } from '../../shell/use-room-clock.ts'
-import { refused, sending } from './attempts.ts'
-import { refusalsOf } from './refusals.ts'
 
 /** The whole seconds until `until`, counted down once a second while there are any. */
 function useSecondsUntil(until: number): number {
@@ -22,22 +19,14 @@ function useSecondsUntil(until: number): number {
 
 /**
  * A locked room, to whoever has not entered it (docs/v9/UX.md, A locked room): one field, and nothing of the room. A
- * wrong password says so and nothing else; after too many the screen says when to try again.
+ * wrong password says so and nothing else; while the room pauses new passwords the screen says when to try again.
  */
 export function LockedScreen() {
-  const env = useAppEnv()
   const { t } = useLingui()
-  const { slug, state, room } = useRoomContext()
+  const { state, room } = useRoomContext()
   const passwordControl = useLocalControl(() => '')
   const [password] = useControl(passwordControl)
-  const refusals = refusalsOf(env, slug)
-  const pausedUntil = useSyncExternalStore(refusals.subscribe, () => refusals.read().pausedUntil)
-  const seconds = useSecondsUntil(pausedUntil)
-
-  useEffect(() => {
-    if (!state.codeRefused) return
-    refusals.write(refused(refusals.read(), env.ports.timers.now()))
-  }, [state, env, refusals])
+  const seconds = useSecondsUntil(state.pausedUntil ?? 0)
 
   return (
     <StatusCard title={t`This room is locked`}>
@@ -48,7 +37,6 @@ export function LockedScreen() {
         onSubmit={(event) => {
           event.preventDefault()
           if (password.trim() === '' || seconds > 0) return
-          refusals.write(sending(refusals.read()))
           room.submitCode(password.trim())
         }}
       >
