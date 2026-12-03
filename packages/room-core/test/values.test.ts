@@ -55,9 +55,12 @@ describe('v1 address', () => {
   ])('%s leads to %s', (input, slug) => {
     expect(parseV1Address(input)).toBe(slug as never)
   })
-  test.each(['ab', '!!!', '12 34', '42', '1234567'])('%p leads nowhere', (input) => {
-    expect(parseV1Address(input)).toBeUndefined()
-  })
+  test.each(['ab', '!!!', '12 34', '42', '1234567', 'new', 'NEW', 'New!'])(
+    '%p leads nowhere',
+    (input) => {
+      expect(parseV1Address(input)).toBeUndefined()
+    },
+  )
 })
 
 describe('SeatIndex', () => {
