@@ -29,6 +29,8 @@ RUN --mount=type=cache,target=/root/.bun/install/cache \
 
 COPY tsconfig.base.json ./
 COPY packages packages
+# The arena's reference entry is the room's table (apps/room/src/table-entry.ts) until v9-table-pick.
+COPY arena arena
 COPY apps/api apps/api
 COPY apps/room apps/room
 
