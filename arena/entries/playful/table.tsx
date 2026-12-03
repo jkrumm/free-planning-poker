@@ -136,19 +136,14 @@ export function PlayfulTable({
     >
       <header className={styles.head}>
         <h2 className={styles.topic}>{topic?.title ?? messages.untitledTopic}</h2>
-        <p className={styles.state}>
+        <p className={styles.state} aria-live="polite">
           <span className={styles.chip}>{messages.round(round.no)}</span>
           {revealed ? null : seconds !== null ? (
-            <span
-              key={seconds}
-              className={styles.chip}
-              data-tick={animate ? '' : undefined}
-              aria-live="polite"
-            >
+            <span key={seconds} className={styles.chip} data-tick={animate ? '' : undefined}>
               {messages.countdown(seconds)}
             </span>
           ) : (
-            <span className={styles.chip} aria-live="polite">
+            <span className={styles.chip}>
               {messages.progress({ voted, players: players.length })}
             </span>
           )}

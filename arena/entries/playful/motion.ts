@@ -5,12 +5,6 @@
  */
 import type { CSSProperties } from 'react'
 
-declare module 'react' {
-  interface CSSProperties {
-    [property: `--${string}`]: string | number | undefined
-  }
-}
-
 /** The token values in ms: used for scheduling only, never written to the CSS. */
 const MS = { away: 90, turn: 250, pop: 400 } as const
 
@@ -28,7 +22,7 @@ export const MOTION_VARS = {
   /** A reaction floats up and fades. */
   '--m-float': 'calc(var(--basalt-dur-slow) * 3) var(--basalt-ease-exit)',
   /** The countdown number ticks. */
-  '--m-tick': 'var(--basalt-dur-base) var(--basalt-spring)',
+  '--m-tick': 'var(--basalt-spring)',
   /** A card in the hand lifts, and settles with a bounce. */
   '--m-lift': 'var(--basalt-spring-bouncy)',
 } as const satisfies Record<string, string>
@@ -56,8 +50,11 @@ export function schedule(input: { players: number; columns: number }): Schedule 
 }
 
 /** The vars for the person's setting: with reduced motion even the hand's hover lift is an instant change. */
-export const motionVars = (animate: boolean): CSSProperties =>
+/** A style object that may also carry custom properties, typed here and nowhere else. */
+export type StyleVars = CSSProperties & Record<`--${string}`, string | number>
+
+export const motionVars = (animate: boolean): StyleVars =>
   animate ? MOTION_VARS : { ...MOTION_VARS, '--m-lift': '0ms linear', '--m-tick': '0ms linear' }
 
 /** The one place a length enters the CSS: as a custom property set from here. */
-export const vars = (record: Record<`--${string}`, string | number>): CSSProperties => record
+export const vars = (record: Record<`--${string}`, string | number>): StyleVars => record
