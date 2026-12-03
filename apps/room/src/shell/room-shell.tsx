@@ -47,7 +47,11 @@ export function RoomShell(props: { readonly slug: string; readonly children: Rea
   const [prefs, setPrefs] = usePrefs()
   const frame = useRef<HTMLDivElement>(null)
   const layout = layoutOf(useBoxSize(frame).width)
-  const [notice, setNotice] = useState<'offline' | 'refused' | null>(null)
+  // The session the refusal answers: a result that lands after a switch is not the new room's.
+  const [notice, setNotice] = useState<{
+    readonly kind: 'offline' | 'refused'
+    readonly session: number
+  } | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [panel, setPanel] = useState<string | null>(null)
   const [paletteOpen, setPaletteOpen] = useState(false)
@@ -88,8 +92,11 @@ export function RoomShell(props: { readonly slug: string; readonly children: Rea
   }, [status, announce, i18n])
 
   const send = async (command: Parameters<RoomContextValue['run']>[0]) => {
+    const { session } = room
     const result = await room.send(command)
-    setNotice(result.ok ? null : result.reason === 'offline' ? 'offline' : 'refused')
+    setNotice(
+      result.ok ? null : { kind: result.reason === 'offline' ? 'offline' : 'refused', session },
+    )
   }
   const run: RoomContextValue['run'] = async (command) => {
     for (const gate of gates.current) if (gate(command, () => send(command))) return
@@ -148,9 +155,9 @@ export function RoomShell(props: { readonly slug: string; readonly children: Rea
           />
           <div className="flex flex-1 items-start gap-4 p-4">
             <main className="flex min-w-0 flex-1 flex-col gap-4">
-              {notice === null ? null : (
+              {notice === null || notice.session !== room.session ? null : (
                 <Alert tone="warn" data-testid="notice">
-                  {notice === 'offline'
+                  {notice.kind === 'offline'
                     ? t`You are offline. Try again when the connection is back.`
                     : t`The room did not accept that.`}
                 </Alert>

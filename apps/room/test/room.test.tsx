@@ -721,6 +721,20 @@ describe('numbers and names (docs/v9/ARCHITECTURE.md, Room model; invariant 17)'
     await ann.unmount()
   })
 
+  test('an open settings sheet is closed by a switch to another room', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: '203.0.113.26',
+      profile: 'Ann',
+    })
+    await ann.click(ann.byId('open-settings'))
+    expect(anywhere('settings-sheet')).toBeTruthy()
+    await ann.navigate('/room/elsewhere')
+    expect(document.querySelector('[data-testid="settings-sheet"]')).toBeNull()
+    await ann.unmount()
+  })
+
   test('an address that now leads to a newer room says so before anyone is seated, and no socket opens', async () => {
     const world = createWorld()
     const createdAt = Date.parse('2026-03-05T12:00:00Z')
