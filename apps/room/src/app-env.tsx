@@ -4,7 +4,11 @@ import type { BrowserTelemetry } from '@fpp/telemetry/browser'
 import { createContext, useContext } from 'react'
 
 /** What `fetch` returns of a response, as far as this app reads one. */
-export type HttpResponse = { readonly status: number; json(): Promise<unknown> }
+export type HttpResponse = {
+  readonly status: number
+  json(): Promise<unknown>
+  text(): Promise<string>
+}
 
 /**
  * Everything the app takes from its surroundings, parsed once where the page starts (`main.tsx`) and passed down
@@ -28,6 +32,12 @@ export type AppEnv = {
   ) => Promise<HttpResponse>
   /** The address bar's fragment, without the `#`: where an invite link carries the password. */
   readonly hash: () => string
+  /** Hands the browser a text as a file to save; the person's browser decides where it goes. */
+  readonly download: (file: {
+    readonly name: string
+    readonly type: string
+    readonly text: string
+  }) => void
   /** Writes the text to the clipboard; false where the browser refuses it. */
   readonly copy: (text: string) => Promise<boolean>
   /** The system's share sheet, `null` where the device has none; it rejects when the person closes it. */

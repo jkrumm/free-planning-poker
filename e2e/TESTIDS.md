@@ -119,6 +119,18 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `topic-settle` | button per card: set or correct the final value; `data-card` |
 | `topic-up`, `topic-down` | buttons: move it |
 | `topic-remove` | button: remove it, while it is queued |
+| **Summary** (the panel) | |
+| `summary` | the panel's content; `data-phase` is `loading`, `failed` or `ready` |
+| `summary-copy`, `summary-download` | buttons: copy the route's Markdown, save its CSV as a file |
+| `summary-refresh` | button: read the summary again |
+| `summary-outcome` | what the last copy or export did; `data-outcome` is `copied`, `downloaded` or `failed` |
+| `summary-loading`, `summary-failed`, `summary-empty` | the words while it loads, an alert when it did not, the hint when the room has no topic |
+| `summary-list` | the list of topics |
+| `summary-topic` | one topic; `data-topic` (id), `data-open` (`true` while it has no final value) |
+| `summary-title` | its title, a link where the topic has an address |
+| `summary-open` | the mark on a topic without a final value |
+| `summary-value` | its final value, or its most common card while open (`data-card`) |
+| `summary-spread`, `summary-rounds`, `summary-duration` | its lowest to highest card, its rounds (`data-count`), its time |
 | **Your seat** | |
 | `rename-input`, `rename` | field and button: change your name |
 | `role-toggle` | button: become a spectator or a player |

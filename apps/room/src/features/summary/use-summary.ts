@@ -1,0 +1,44 @@
+import { useEffect, useState } from 'react'
+import { useAppEnv } from '../../app-env.tsx'
+import { useRoomContext } from '../../shell/room-context.tsx'
+import { getSummary, type Summary } from './summary-api.ts'
+
+export type SummaryState =
+  | { readonly phase: 'loading' }
+  | { readonly phase: 'failed' }
+  /** `read` names the read that answered, so a late answer to an earlier one is never taken for the latest. */
+  | { readonly phase: 'ready'; readonly summary: Summary; readonly read: string }
+
+/**
+ * The room's summary from the API. It is read again whenever a topic's state or final value, or the number of revealed
+ * rounds, changes in the room's view, and on `reload` (the panel's Refresh): the route answers from what is stored,
+ * which trails the event by a moment.
+ */
+export function useSummary(): { readonly state: SummaryState; readonly reload: () => void } {
+  const env = useAppEnv()
+  const { slug, view } = useRoomContext()
+  const [state, setState] = useState<SummaryState>({ phase: 'loading' })
+  const [again, setAgain] = useState(0)
+  const room = view?.room.slug ?? null
+  const read =
+    view === null
+      ? ''
+      : [
+          ...view.topics.map((topic) => `${topic.id}:${topic.state}:${topic.final?.label ?? ''}`),
+          view.activity.rounds.filter((round) => round.state === 'revealed').length,
+        ].join('|') + `#${again}`
+  useEffect(() => {
+    if (room === null) return
+    let current = true
+    const load = async () => {
+      const outcome = await getSummary(env, { opened: slug, slug: room })
+      if (current)
+        setState(outcome.ok ? { phase: 'ready', summary: outcome.body, read } : { phase: 'failed' })
+    }
+    void load()
+    return () => {
+      current = false
+    }
+  }, [env, slug, room, read])
+  return { state, reload: () => setAgain((count) => count + 1) }
+}

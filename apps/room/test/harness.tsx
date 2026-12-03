@@ -195,11 +195,15 @@ export type Seat = {
   readonly sockets: string[]
   /** What the app wrote to the clipboard through its port, in order. */
   readonly copied: string[]
+  /** The reads of `GET /api/rooms/:slug/summary`: the panel makes one at every join, which no other test counts. */
+  readonly summaryReads: Seat['requests']
+  /** The files the app handed the browser to save, in order. */
+  readonly downloads: { readonly name: string; readonly type: string; readonly text: string }[]
   /** Everything the app's storage holds, keys and values. */
   readonly stored: () => string
   /** The address bar: path, query and fragment. */
   readonly location: () => string
-  /** The fetch calls the app made, in order. */
+  /** The fetch calls the app made, in order, apart from the summary panel's own reads (`summaryReads`). */
   readonly requests: {
     readonly url: string
     readonly method: string
@@ -236,7 +240,15 @@ export async function openSeat(
     /** What the device's storage already holds when the app starts, such as v1's keys. */
     readonly storage?: Readonly<Record<string, string>>
     readonly hash?: string
-    readonly fetch?: AppEnv['fetch']
+    readonly fetch?: (
+      url: string,
+      init?: Parameters<AppEnv['fetch']>[1],
+    ) => Promise<{
+      readonly status: number
+      json(): Promise<unknown>
+      /** The body as text; empty where a test does not read one. */
+      text?(): Promise<string>
+    }>
     /** The system's share sheet; a device without one is the default. */
     readonly share?: AppEnv['share']
     /** Whether the system asks for reduced motion; it does by default, so nothing waits on an animation. */
@@ -252,6 +264,8 @@ export async function openSeat(
   const storage = memoryStorage()
   const sockets: Seat['sockets'] = []
   const copied: Seat['copied'] = []
+  const downloads: Seat['downloads'] = []
+  const summaryReads: Seat['requests'] = []
   for (const [key, value] of Object.entries(options.storage ?? {})) storage.setItem(key, value)
   const timers = {
     now: world.clock.now,
@@ -289,21 +303,28 @@ export async function openSeat(
     origin: 'http://test.example',
     fetch:
       options.fetch === undefined
-        ? async () => ({ status: 500, json: async () => ({}) })
+        ? async () => ({ status: 500, json: async () => ({}), text: async () => '' })
         : async (url, init) => {
-            requests.push({
+            const log = new URL(url).pathname.endsWith('/summary') ? summaryReads : requests
+            log.push({
               url,
               method: init?.method ?? 'GET',
               headers: init?.headers ?? {},
               body: init?.body === undefined ? undefined : JSON.parse(init.body),
             })
-            return options.fetch!(url, init)
+            const response = await options.fetch!(url, init)
+            return {
+              status: response.status,
+              json: () => response.json(),
+              text: () => response.text?.() ?? Promise.resolve(''),
+            }
           },
     hash: () => options.hash ?? '',
     copy: async (text) => {
       copied.push(text)
       return true
     },
+    download: (file) => void downloads.push(file),
     share: options.share ?? null,
     activate: (language) => {
       const done = activator(language)
@@ -351,6 +372,8 @@ export async function openSeat(
     sent,
     sockets,
     copied,
+    downloads,
+    summaryReads,
     stored: () => JSON.stringify([...storage.values]),
     requests,
     location: () => history.location.href,

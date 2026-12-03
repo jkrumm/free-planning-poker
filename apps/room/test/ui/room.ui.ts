@@ -72,6 +72,19 @@ async function openTopics(page: Page, item: Case) {
   await page.getByTestId(from).evaluate((element) => element.scrollIntoView({ block: 'start' }))
 }
 
+/** The summary states: the panel (a sheet below 1100 px), read from the route's answer. */
+async function openSummary(page: Page, item: Case) {
+  if (item.state.feature !== 'summary') return
+  if (item.width < 1100) {
+    await page.getByTestId('room-menu').click()
+    await page.locator('[data-testid="open-panel"][data-panel="summary"]').click()
+  }
+  await expect(page.getByTestId('summary')).toHaveAttribute('data-phase', 'ready')
+  await page
+    .getByTestId('summary')
+    .evaluate((element) => element.scrollIntoView({ block: 'start' }))
+}
+
 /** The access states: the panel opened, or the lock section in the settings sheet. */
 async function openAccess(page: Page, item: Case) {
   if (item.state.feature !== 'access') return
@@ -126,6 +139,7 @@ for (const item of selected) {
     await openSettings(page, item)
     await openAddress(page, item)
     await openTopics(page, item)
+    await openSummary(page, item)
     if (item.shot) {
       const png = await page.screenshot({
         path: join(SHOTS_DIR, `${name}.png`),
@@ -135,6 +149,7 @@ for (const item of selected) {
         fullPage:
           !item.state.name.startsWith('feedback-') &&
           item.state.feature !== 'topics' &&
+          item.state.feature !== 'summary' &&
           item.state.feature !== 'settings' &&
           !(item.state.feature === 'address' && item.state.name !== 'changed-hands') &&
           !/^(invite-panel|lock-section)/.test(item.state.name),

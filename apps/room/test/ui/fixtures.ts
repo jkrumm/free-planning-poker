@@ -162,7 +162,7 @@ const lookup = (url: string) => {
   const found = RECENT.find((room) => url.endsWith(`/api/rooms/${room.slug}`))
   if (found === undefined) return new Promise<never>(() => {})
   const body = { createdAt: CREATED, ...found.answer }
-  return Promise.resolve({ status: 200, json: async () => body })
+  return Promise.resolve({ status: 200, json: async () => body, text: async () => '' })
 }
 
 /** The password of the locked states: one a person typed, with a space and a letter of their language. */
@@ -194,9 +194,51 @@ function addressClient(name: string, view: View): RoomClient {
   return fixedClient(clientState('live', { ...view, room: { ...view.room, slug } }))
 }
 
+/** The room's summary, as `GET /api/rooms/:slug/summary` answers it: two decided topics and one without a final value. */
+const summaryTopic = (id: string, over: Record<string, unknown>) => ({
+  id,
+  position: 0,
+  title: id,
+  url: null,
+  state: 'done',
+  final: { label: '5', value: 5, decidedBy: 'settled' },
+  open: false,
+  leading: { label: '5', value: 5, count: 3 },
+  spread: { lowest: 3, highest: 8 },
+  rounds: 2,
+  durationSeconds: 285,
+  ...over,
+})
+const summaryBody = (name: string) => ({
+  room: { slug: ADDRESS, name: 'Team Alpha' },
+  topics:
+    name === 'none'
+      ? []
+      : [
+          summaryTopic('Checkout redesign', { url: 'https://example.com/browse/SHOP-123' }),
+          summaryTopic('Guest checkout', {
+            final: { label: '3', value: 3, decidedBy: 'agreed' },
+            spread: null,
+            rounds: 1,
+            durationSeconds: 40,
+          }),
+          summaryTopic('Voucher codes in the cart, with the rounding the finance team asked for', {
+            state: 'active',
+            final: null,
+            open: true,
+            leading: { label: '13', value: 13, count: 2 },
+            spread: { lowest: 5, highest: 20 },
+            rounds: 3,
+            durationSeconds: 1260,
+          }),
+        ],
+  totals: { topics: 3, decided: 2, rounds: 6, durationSeconds: 1585, points: 8 },
+})
+
 /** `GET /api/rooms/:slug` for the names the address states type: one free, one another room holds. */
 const addressLookup: AppEnv['fetch'] = async (url) => ({
   status: 200,
+  text: async () => '',
   json: async () =>
     url.endsWith('/team-beta')
       ? { state: 'held', createdAt: '2026-01-01T00:00:00Z' }
@@ -267,6 +309,11 @@ function clientOf(state: State, view: View, now: number): RoomClient {
   if (state.feature === 'topics')
     return fixedClient(clientState('live', topicsView(state.name, view)))
   if (state.feature === 'address') return addressClient(state.name, view)
+  // The room stands at its number, the address the seat's secret is kept under.
+  if (state.feature === 'summary')
+    return fixedClient(
+      clientState('live', { ...view, room: { ...view.room, slug: parseSlug(ADDRESS)! } }),
+    )
   if (state.feature !== 'access' && state.feature !== 'home')
     return fixedClient(
       clientState(STATUSES.find((status) => state.name === `status-${status}`) ?? 'live', view),
@@ -308,6 +355,7 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
           state.feature === 'settings' ||
           state.feature === 'address' ||
           state.feature === 'topics' ||
+          state.feature === 'summary' ||
           status ||
           state.name === 'name' ||
           state.name.startsWith('feedback-')
@@ -340,6 +388,8 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
   }
   const store = createLocalStore({ storage, now: () => now, random: ports.random })
   if (state.name !== 'name') store.profile.set({ name: 'Mara', avatar: 'seed' })
+  // The summary route answers a seat of the room: the page opens the room at ADDRESS with this secret.
+  if (state.feature === 'summary') store.seat.set(parseSlug(ADDRESS)!, 'seat-secret')
   if (state.feature === 'home' && state.name !== 'empty') recentRooms(store)
   const client = frame === null ? null : clientOf(state, frame.view, now)
   const env: AppEnv = {
@@ -353,17 +403,24 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
     // `new-failed` is answered with an error; every other request stays open.
     // `feedback-refused` is answered with a 429: the window of the feedback route, the refusal the panel shows.
     fetch: (url) =>
-      state.feature === 'address'
-        ? addressLookup(url)
-        : state.feature === 'home'
-          ? lookup(url)
-          : state.name === 'new-failed'
-            ? Promise.resolve({ status: 500, json: async () => ({}) })
-            : state.name === 'feedback-refused'
-              ? Promise.resolve({ status: 429, json: async () => ({}) })
-              : new Promise(() => {}),
+      state.feature === 'summary'
+        ? Promise.resolve({
+            status: 200,
+            json: async () => summaryBody(state.name),
+            text: async () => '',
+          })
+        : state.feature === 'address'
+          ? addressLookup(url)
+          : state.feature === 'home'
+            ? lookup(url)
+            : state.name === 'new-failed'
+              ? Promise.resolve({ status: 500, json: async () => ({}), text: async () => '' })
+              : state.name === 'feedback-refused'
+                ? Promise.resolve({ status: 429, json: async () => ({}), text: async () => '' })
+                : new Promise(() => {}),
     hash: () => '',
     copy: () => Promise.resolve(true),
+    download: () => {},
     share: () => Promise.resolve(),
     activate,
     prefersDark: () => matchMedia('(prefers-color-scheme: dark)').matches,

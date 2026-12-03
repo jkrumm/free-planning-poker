@@ -53,6 +53,7 @@ export type State = {
     | 'room'
     | 'round'
     | 'settings'
+    | 'summary'
     | 'topics'
   readonly name: string
   /** The test id that says the screen is there. */
@@ -123,6 +124,9 @@ const ADDRESS_STATES = ['free', 'taken', 'booked', 'changed-hands'] as const
  */
 const TOPIC_STATES = ['empty', 'five', 'editor', 'many', 'csv'] as const
 
+/** The session summary: three topics (two decided, one open) and a room with none (room.ui.ts opens the panel). */
+const SUMMARY_STATES = ['decided', 'none'] as const
+
 export const STATES: readonly State[] = [
   /** The name field a device without a name sees. */
   room('name', 'name-input'),
@@ -143,6 +147,7 @@ export const STATES: readonly State[] = [
   ...SETTINGS_STATES.map(({ name, ready }): State => ({ feature: 'settings', name, ready })),
   ...ADDRESS_STATES.map((name): State => ({ feature: 'address', name, ready: 'status' })),
   ...TOPIC_STATES.map((name): State => ({ feature: 'topics', name, ready: 'status' })),
+  ...SUMMARY_STATES.map((name): State => ({ feature: 'summary', name, ready: 'status' })),
 ]
 
 export type Case = {
@@ -208,6 +213,11 @@ const SHOTS: readonly Case[] = [
   ...TOPIC_STATES.flatMap((name) =>
     ([360, 1280] as const).flatMap((width) =>
       THEMES.map((theme) => shot(`topics--${name}`, width, theme, 'en')),
+    ),
+  ),
+  ...SUMMARY_STATES.flatMap((name) =>
+    ([360, 1280] as const).flatMap((width) =>
+      THEMES.map((theme) => shot(`summary--${name}`, width, theme, 'en')),
     ),
   ),
   ...[2, 5, 16, 30].map((seats) => shot(`room--${seats}-voting`, 360, 'light', 'pseudo')),
