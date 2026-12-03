@@ -116,7 +116,7 @@ Rules the reducer enforces:
 
 - A vote counts for the round id it names and is rejected for any other. It can change until the reveal and never after.
 - A reveal needs one vote. Auto reveal fires when every `active` player has voted and waits out the countdown, which any player can cancel.
-- Every player may reveal, settle, move on, edit the queue, kick, change settings, lock or unlock the room and book or change its name (v1's behaviour, extended to what is new). A spectator watches and may leave, rename themselves and become a player.
+- Every seat may reveal, settle, move on, edit the queue, kick, change a role and change settings (v1's behaviour, extended to what is new), a spectator's included: the person running the meeting usually sits out. A spectator holds no card, so it may not vote, and it counts neither for the voted meter nor for auto reveal. Locking and naming go over HTTP, which still asks for a player's seat.
 - `poker.settle` is accepted for a topic whose latest round is revealed and produces `topic.decided`. A unanimous reveal carries the decision in the same step.
 - Moving on marks an undecided topic `done` without a value, or `skipped` if it never had a reveal. The queue holds at most 200 topics.
 
@@ -251,7 +251,7 @@ JSON text frames over one WebSocket at `/api/ws/<slug>`. Every frame is a JSON o
 | client → server | `cmd` | `id` (client message id), `type`, `payload`, `traceparent?` |
 | server → client | `ack` / `nack` | `id`, and for `nack` a reason from a fixed enum |
 | server → client | `evt` | `seq`, `type`, `payload` |
-| both | `fx` | ephemeral: reactions and the like; no `seq`, never stored, dropped for slow consumers |
+| both | `fx` | ephemeral: reactions (`seat.react`) and pokes (`seat.poke`); no `seq`, never stored, dropped for slow consumers |
 | both | `ping` / `pong` | application heartbeat every 25 s, under the edge's idle timeout |
 
 Commands carry their owner's name:

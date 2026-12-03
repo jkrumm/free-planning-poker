@@ -1,0 +1,8 @@
+{
+  "frame": "fx",
+  "seat": 0,
+  "type": "seat.poke",
+  "payload": {
+    "to": 1
+  }
+}

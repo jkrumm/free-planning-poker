@@ -1,6 +1,7 @@
 /**
- * The room kernel's rules: who may join, change a seat, run the room and edit the topic queue. What it needs from the
- * activity comes in as `KernelActivity`, so the kernel imports no activity.
+ * The room kernel's rules: who may join, change a seat, run the room and edit the topic queue. Every seat runs the room,
+ * a spectator's included (docs/v9/ARCHITECTURE.md, Room model). What it needs from the activity comes in as
+ * `KernelActivity`, so the kernel imports no activity.
  */
 import { activeTopic, fits, type Kernel, openTopics, seatOf, topicOf } from './kernel.evolve.ts'
 import { LIMITS } from '../protocol/names.ts'
@@ -57,7 +58,6 @@ export function decideKernel(
 ): DomainEvent[] | Rejection {
   const me = seatOf(state, by)
   if (me === undefined) return reject('not_seated')
-  const player = me.role === 'player'
 
   switch (command.type) {
     case 'seat.rename': {
@@ -74,7 +74,6 @@ export function decideKernel(
       return [{ type: 'seat.left', payload: { seat: by } }]
     case 'seat.setRole': {
       const { seat, role } = command.payload
-      if (seat !== by && !player) return reject('forbidden')
       const target = seatOf(state, seat)
       if (target === undefined) return reject('seat_unknown')
       if (target.role === role) return []
@@ -85,16 +84,9 @@ export function decideKernel(
       return [{ type: 'seat.roleChanged', payload: { seat, role } }]
     }
     case 'seat.kick': {
-      if (!player) return reject('forbidden')
       if (seatOf(state, command.payload.seat) === undefined) return reject('seat_unknown')
       return [{ type: 'seat.kicked', payload: { seat: command.payload.seat, by } }]
     }
-  }
-
-  // Everything below runs the room: players only (docs/v9/ARCHITECTURE.md, Room model).
-  if (!player) return reject('forbidden')
-
-  switch (command.type) {
     case 'room.setSettings': {
       const settings = { ...state.room.settings, ...command.payload }
       const same =

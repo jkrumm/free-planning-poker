@@ -1,6 +1,6 @@
 /**
  * The protocol's three sources agree: the schemas, the fixtures under fixtures/v1 and docs/v9/protocol.md name the
- * same frames, commands, events and fx, and every fixture parses. Every command and event type carries its owner.
+ * same frames, commands, events and fx, and every fixture parses. Every command, event and fx type carries its owner.
  */
 import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
@@ -12,6 +12,7 @@ import {
   EventSchema,
   EvtFrameSchema,
   FRAME_SCHEMAS,
+  FxFrameSchema,
   FxSchema,
   ServerCommandSchema,
   ServerFrameSchema,
@@ -95,10 +96,11 @@ describe('protocol drift', () => {
     expect(sorted(fixtures('events'))).toEqual(fromSchema)
   })
 
-  test('fx: schemas and protocol.md name the same', () => {
+  test('fx: schemas, protocol.md and fixtures name the same', () => {
     const fromSchema = sorted(typesOf(FxSchema))
     expect(fromSchema).toEqual(sorted(FX_TYPES))
     expect(sorted(documented('Fx'))).toEqual(fromSchema)
+    expect(sorted(fixtures('fx'))).toEqual(fromSchema)
   })
 
   test('rejection reasons and close codes: names and protocol.md agree', () => {
@@ -164,6 +166,14 @@ describe('fixtures of protocol version 1', () => {
     const raw = fixture('events', name) as { type: string }
     expect(raw.type).toBe(name)
     expect(EvtFrameSchema.parse(raw)).toEqual(raw as never)
+    expect(ServerFrameSchema.safeParse(raw).success).toBe(true)
+  })
+
+  test.each(fixtures('fx'))('fx %s parses as an fx frame, unchanged, both ways', (name) => {
+    const raw = fixture('fx', name) as { type: string }
+    expect(raw.type).toBe(name)
+    expect(FxFrameSchema.parse(raw)).toEqual(raw as never)
+    expect(ClientFrameSchema.safeParse(raw).success).toBe(true)
     expect(ServerFrameSchema.safeParse(raw).success).toBe(true)
   })
 

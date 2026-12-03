@@ -57,7 +57,7 @@ Both ways, no fields. Example: [`frames/pong.json`](../../packages/room-core/fix
 
 ## Commands
 
-A seat sends these in a `cmd` frame. Each type starts with its owner: `poker` (the activity), `topic`, `seat`, `room` (the room kernel). Every player may run the room; a spectator may only rename itself, change its own role and presence, and leave (`forbidden` otherwise). A command that names a round is refused when that round has moved on. A command that would change nothing is acknowledged and publishes nothing.
+A seat sends these in a `cmd` frame. Each type starts with its owner: `poker` (the activity), `topic`, `seat`, `room` (the room kernel). Every seat runs the room, a spectator's included; a spectator holds no card, so its `poker.vote` and `poker.clearVote` are refused (`forbidden`), and it counts neither for the voted meter nor for auto reveal. A command that names a round is refused when that round has moved on. A command that would change nothing is acknowledged and publishes nothing.
 
 ### `poker.vote`
 
@@ -257,9 +257,15 @@ Published in an `evt` frame, the same for every seat.
 
 ## Fx
 
+Any seat may send either, a spectator's included. The server names the sender and relays the frame to every seat, the sender's included; one fx per seat in 2 s, whatever its type.
+
 ### `seat.react`
 
-`{ emoji, to }`: an emoji thrown at a seat, or at the table when `to` is `null`. Example: [`frames/fx.json`](../../packages/room-core/fixtures/v1/frames/fx.json).
+`{ emoji, to }`: an emoji thrown at a seat, or at the table when `to` is `null`. Example: [`fx/seat.react.json`](../../packages/room-core/fixtures/v1/fx/seat.react.json).
+
+### `seat.poke`
+
+`{ to }`: a nudge to the seat that has not voted yet. Only the poked seat's interface answers it; the room's state knows nothing of it. Additive in version 1: a server that does not know the type drops the frame, a client ignores it. Example: [`fx/seat.poke.json`](../../packages/room-core/fixtures/v1/fx/seat.poke.json).
 
 ## Rejection reasons
 
@@ -267,7 +273,7 @@ Published in an `evt` frame, the same for every seat.
 |-|-|
 | `invalid` | the frame or its payload does not match its schema |
 | `not_seated` | the sender holds no seat in this room |
-| `forbidden` | a spectator tried what only a player may do |
+| `forbidden` | a spectator tried to vote or to take back a vote |
 | `seat_unknown` | the named seat is not in the room |
 | `players_full` | 30 players are seated |
 | `spectators_full` | 20 spectators are seated |

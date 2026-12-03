@@ -113,7 +113,7 @@ function startCountdown(
   ]
 }
 
-/** Decides a `poker.*` command from a seat: players only. */
+/** Decides a `poker.*` command from a seat. Only a player holds a card; every seat runs the round. */
 export function decidePoker(
   state: RoomState,
   { by, command }: { readonly by: SeatIndex; readonly command: PokerCommand },
@@ -121,7 +121,8 @@ export function decidePoker(
 ): DomainEvent[] | Rejection {
   const me = seatOf(state, by)
   if (me === undefined) return reject('not_seated')
-  if (me.role !== 'player') return reject('forbidden')
+  const holdsCard = command.type === 'poker.vote' || command.type === 'poker.clearVote'
+  if (holdsCard && me.role !== 'player') return reject('forbidden')
   const round = roundOf(state, command.payload.round)
   if (round === undefined) return reject('round_unknown')
   const open = round.id === state.activity.current && round.state === 'voting'
