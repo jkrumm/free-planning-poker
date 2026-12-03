@@ -68,24 +68,23 @@ Exit: the owner's verdict on the finished room on the beta host.
 | `v9-plan-table` | corrects the rows of this stage from what the spine measured; sets the `ui` lane's cap | lead | ui-foundation, table-arena, api-ws |
 | `v9-room-ui-tests` | component tests with screenshots in a pinned container, axe, the pseudo-locale, `make ui-shots` | lead | ui-foundation |
 | `v9-room-review` (gate) | the owner back in the loop: the room concept challenged, basalt-ui 3 seen in the room, stage 2 corrected by his verdict | opus | plan-table |
-| `v9-room-shell` | the room on basalt-ui: frame, header, people rail, connection states, themes, the registry every feature plugs into; mounts the table through the arena's contract | opus | room-ui-tests, room-review |
-| `v9-room-round` | the round bar and the keys: topic in place, the voted meter, who is missing, reveal, auto reveal, timer, shortcuts | lead | room-shell |
+| `v9-room-shell` | the room on basalt-ui: one bar over the table (no app shell), people rail, connection states, themes, settings in one sheet, the registry every feature plugs into; mounts the table through the arena's contract | opus | room-ui-tests, room-review |
+| `v9-room-round` | the round bar and the keys: topic in place, the voted meter, who is missing, reveal, auto reveal, timer, shortcuts; a spectator runs the round | lead | room-shell |
 | `v9-room-settings` | profile and avatar, decks, auto reveal, timer, sound and calm mode, view, theme, the language switch | lead | room-shell |
 | `v9-room-access` | the Invite panel (link and share sheet), the lock with a typed or generated password, the screen for a locked room | lead | room-shell |
-| `v9-room-address` | booking and changing a name, the notice before a hold ends, the notice for an address that changed hands | lead | room-shell |
+| `v9-room-address` | booking and changing a name, the notice for an address that changed hands | lead | room-shell |
 | `v9-room-home` | `/room` with the recent rooms, head counts, pin and remove; the switcher in the header | lead | room-shell |
 | `v9-room-topics` | the topic queue: type, paste, CSV, tracker references, reorder, the final value per topic | lead | room-shell |
-| `v9-room-summary` | the session summary with Markdown and CSV, and the round badges | light | room-topics, api-read |
-| `v9-room-insights` | the Insights panel with basalt-ui's charts | lead | room-shell, api-read |
-| `v9-room-record` | the personal record, computed and kept on the device only | light | room-shell |
+| `v9-room-summary` | the session summary with Markdown and CSV | light | room-topics, api-read |
+| `v9-room-insights` | the Insights panel with basalt-ui's charts: v1's figures, the cards that win, the room's history | lead | room-shell, api-read |
 | `v9-room-feedback` | the feedback form in the room, as v1 has it | light | room-shell, api-contact |
-| `v9-table-feel` | what the picked table still lacks: sounds, haptics, reactions, the streak, calm mode | lead | table-pick |
-| `v9-room-pwa` | manifest, service worker scoped to `/room`, the update between rounds, the install hint, offline shell | lead | room-home |
-| `v9-room-embed` | `?embed=1` that any https page may frame, the message protocol with its host, the snippet, a test host page | lead | room-shell |
+| `v9-table-feel` | what the picked table still lacks: sounds, haptics, reactions, the celebration, calm mode | lead | table-pick |
 | `v9-room-errors` | browser errors and connection states as OTLP logs, with the content policy | lead | room-shell, api-telemetry |
-| `v9-room-translations` | the glossary, then Spanish, French and Simplified Chinese complete, checked by back-translation; the "beta" mark | lead | every feature row above |
-| `v9-room-polish` | the measured pass on a phone and with thirty seats, in five languages | lead | room-translations, room-errors |
+| `v9-room-translations` | the glossary, then Spanish, French, Simplified Chinese and Brazilian Portuguese complete, checked by back-translation; the "beta" mark | lead | every feature row above |
+| `v9-room-polish` | the measured pass, polished for 3 to 9 players at 1280 px, holding the floor on a phone and with thirty seats, in six languages | lead | room-translations, room-errors |
 | `v9-room-verdict` (gate) | the finished room on the beta host, with its numbers and the list of what only the owner can try | lead | room-polish, e2e, next-deploy, load |
+
+The owner's verdict of 2026-12-03 on `v9-room-review` (`evidence/room-review.md`) cut the PWA, the embedded room, the personal record, the round badges, the streak and the notice before a hold ends from this stage, added Brazilian Portuguese, and set the frame: one bar, settings in a sheet, basalt-ui's look in parts of the room's own. The PWA and the embedded room wait under After launch.
 
 The entries of the arena are made outside the factory. When `v9-ui-foundation` has shipped, the owner starts sessions with `docs/v9/TABLE-BRIEF.md` as `docs/v9/ARENA.md` describes. Only the table's look waits for his pick: the shell mounts the reference entry until `packages/table` holds the picked one.
 
@@ -144,13 +143,13 @@ Not planned as rows yet, in the order they are likely to come. None changes an e
 
 1. Webhooks with results: generic, Slack and Teams, with recipes for Zapier, Make and n8n.
 2. A route that fills a room's queue with a token any player mints.
-3. A Jira Forge app around the embedded room, with write-back of story points.
+3. The embedded room (`?embed=1`, its message protocol, the snippet), then a Jira Forge app around it, with write-back of story points.
 4. A Teams tab; Zoom and Meet when asked for.
 5. A confidence vote, then dot voting, then the wheel, each with its page on the site.
 6. A scheduled two-seat smoke round against production, replacing the old idea of an external monitor.
 7. An Azure DevOps extension.
 8. Search Console and Bing figures on the statistics page.
-9. Asynchronous rounds; further languages, chosen by what visitors speak; translated guides; the silent observer seat; an AI seat.
+9. The room as an installable app (PWA). Asynchronous rounds; further languages, Japanese and Korean first, chosen by the browser languages visitors bring; translated guides; the silent observer seat; an AI seat.
 10. Tracker connections held in the browser, for Linear, GitHub, GitLab and others, only on demand.
 11. Elysia 2 stable and Drizzle 1.0 when they ship.
 

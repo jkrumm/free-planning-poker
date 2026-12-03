@@ -21,7 +21,7 @@ Beyond the five claims, the result view is where v9 differs in use. Estimation p
 - **A team of 3 to 9 in a refinement or planning meeting**, on a video call, each on a laptop. The main case; the table is designed for it.
 - **A large group of 10 to 30**, a department or a workshop. The room must stay readable and nobody may wait on an absent seat.
 - **Someone joining from a phone**, on the couch or in a meeting room without a laptop. Everything works; the layout is different.
-- **The person who runs the meeting.** Shares the link, sets the topic, reveals, decides on a re-vote, wants a record at the end.
+- **The person who runs the meeting.** Shares the link, sets the topic, reveals, decides on a re-vote, wants a record at the end. Most often sits out as a spectator: in v1, 57 % of the last year's rounds had a spectator, 36 % exactly one.
 
 ## Principles
 
@@ -34,11 +34,11 @@ Beyond the five claims, the result view is where v9 differs in use. Estimation p
 
 ## The room
 
-A room is a URL. Opening `/room/<slug>` seats you after you give a name; the same link is the invitation. A room has no owner. Every player may reveal, settle, move on, change settings, remove someone, lock the room and name it, as in v1, because small teams trust each other. Spectators watch and never block a reveal.
+A room is a URL. Opening `/room/<slug>` seats you after you give a name; the same link is the invitation. A room has no owner. Every seat may reveal, settle, move on, change settings, remove someone, lock the room and name it, as in v1, because small teams trust each other. A spectator does all of that without a card, because the person who runs the meeting usually sits out. Spectators never block a reveal.
 
 One thing is new and optional. A room can be **locked** with a password that someone types or lets the room generate. From then on the invite link carries it, so whoever has the link is in. Whoever has only the room's number is asked for the password once; everyone at the table can see it and read it out, and the device remembers it. It keeps strangers out and is no secret among colleagues, which the field says before anyone types a password they use elsewhere.
 
-A room is reached by its **number**, and by a **name** if the team books one. "Start planning" draws a six-digit number, as in v1: it reads the same in every language and is quick to type on a phone. A team that comes back books a name, `team-alpha`, at any time; the number then forwards for 30 days. A number stays with its room for three months after the last visit, a booked name for six. After that the room still opens for whoever comes back, until the address is handed to a new room, and the room says in good time when a hold is about to end and offers to book a name.
+A room is reached by its **number**, and by a **name** if the team books one. "Start planning" draws a six-digit number, as in v1: it reads the same in every language and is quick to type on a phone. A team that comes back books a name, `team-alpha`, at any time; the number then forwards for 30 days. A number stays with its room for three months after the last visit, a booked name for six. After that the room still opens for whoever comes back, until the address is handed to a new room. With 900,000 numbers and fewer than 5,000 rooms in v1's three years, that almost never happens, so the room shows no notice before a hold ends.
 
 What a team estimates is a **topic**: typed, pasted as a list, or left unnamed. A round is one attempt at it and has two states. **Voting:** players pick a card, can change it, and see only who has voted. **Revealed:** values are fixed and the result view is shown. From there the team settles the **final value**, votes again on the same topic, or moves on.
 
@@ -48,7 +48,7 @@ What a team estimates is a **topic**: typed, pasted as a list, or left unnamed. 
 | voted | a face-down card slides into the slot |
 | away (tab hidden 30 s) | dimmed; does not block auto reveal |
 | reconnecting | outline pulse, after 3 s of lost connection |
-| spectator | sits in the rail beside the table, no card slot |
+| spectator | sits in the rail beside the table, no card slot, every control of the round |
 | you | accent ring, always at the bottom centre |
 
 Presence, vote and role combine: an away seat that has voted keeps its face-down card and is dimmed.
@@ -65,13 +65,13 @@ Avatars are generated from a random seed in a few shapes and token colours, re-r
 
 **Inviting.** One button, always in the header. It copies the link at once and opens a small panel with the link and, where the device has one, the system's share sheet. In a locked room the link includes the password, and the panel shows it for reading aloud. While you are alone, the invitation is the centre of the table.
 
-**A round.** The topic sits in the round bar and is editable in place. Players choose a card with a click, with the keys `1` to `9` and `0` for the first ten cards, or with the arrow keys and Enter for any card. The bar shows "7 of 9 voted" as a segmented meter. After 20 seconds it names who is missing, and any player can poke them. Reveal with the button or Enter; with auto reveal on, a three-second ring starts when the last active player votes, and any player can cancel it.
+**A round.** The topic sits in the round bar and is editable in place. Players choose a card with a click, with the keys `1` to `9` and `0` for the first ten cards, or with the arrow keys and Enter for any card. The bar shows "7 of 9 voted" as a segmented meter. After 20 seconds it names who is missing, and anyone at the table, a spectator included, can poke them. Reveal with the button or Enter; with auto reveal on, a three-second ring starts when the last active player votes, and anyone at the table can cancel it.
 
 **Agreement.** When every card is the same, that value is the topic's final value at once, and the room celebrates. Nobody clicks anything.
 
 **Disagreement.** The result says "Spread 3 to 13. Anna voted lowest, Ben highest." The distribution bar is also the decision: the card closest to the middle is marked as the suggestion, and a click on any bar settles the final value. The other action is a re-vote, which keeps the topic and clears the cards. The final value shows in the topic list and can be corrected there.
 
-**A locked room.** With the full link there is nothing to do: the password is in it. With only the room's number or name, the table sits behind one field. A wrong password says so and nothing else; the room's display name and who is in it stay hidden until it is right. Any player locks, unlocks or changes the password in the room's settings and decides whether the people already seated stay. The device remembers the password with the room, so a bookmark without it opens the room without a question.
+**A locked room.** With the full link there is nothing to do: the password is in it. With only the room's number or name, the table sits behind one field. A wrong password says so and nothing else; the room's display name and who is in it stay hidden until it is right. Anyone at the table locks, unlocks or changes the password in the room's settings and decides whether the people already seated stay. The device remembers the password with the room, so a bookmark without it opens the room without a question.
 
 **A large room.** The table steps down to smaller seats and finally to a grid (rules under "Layout by size"). Spectators stay in the rail. Auto reveal ignores away seats, so one absent person never stalls 29.
 
@@ -81,19 +81,25 @@ Avatars are generated from a random seed in a few shapes and token colours, re-r
 
 ## Layout by size
 
-The layout follows the width of the room container, by container queries, so the embedded variant gets the right layout too.
+The layout follows the width of the room container, by container queries, so a narrow window, and later an embedded frame, gets the right layout too.
 
 | Width | Table | Hand | Panels |
 |-|-|-|-|
-| 1100 px and more | ring of seats around a superellipse table | docked along the bottom, a shallow arc | one side panel: people, insights, settings |
+| 1100 px and more | ring of seats around a superellipse table | docked along the bottom, a shallow arc | one side panel: people, insights; settings as a sheet |
 | 700 to 1099 px | ring, smaller seats | docked | panels open as sheets |
 | under 700 px | no ring: a status strip, then a seat grid of four or five columns | bottom sheet with two rows of large cards | full-screen sheets; the result is one |
 
 ![Room layout at three container widths](img/layouts.svg)
 
-Seat size steps down at 9 and at 17 players. The grid replaces the ring when the container is under 700 px wide or the room has 25 or more players. A Table/Grid switch overrides the automatic choice and replaces v1's "prefer card view".
+The room is designed and polished for 3 to 9 players at a laptop's width: in v1, 92 % of the last year's rounds had 2 to 9 voters, 4.7 % had 10 to 16, and 36 rounds had more (28 at most). From 10 players the room may step down to smaller seats and to the grid, where the picked table draws the line; 10 to 30 must work, not shine. The grid also replaces the ring when the container is under 700 px wide. A Table/Grid switch overrides the automatic choice and replaces v1's "prefer card view".
 
 Seats are spaced by arc length around the table edge, with the viewer always at the bottom centre. The geometry is therefore a pure function of seat count and container size, and it is tested without a browser.
+
+## The frame and its look
+
+The room is one screen and draws itself as a game, so its frame is one bar above the table: the room's name, Invite, the room switcher and the menu. There is no app shell with a sidebar or a tab bar. Panels open beside the table or as sheets by the rules above, and settings always open as one sheet over the table, so they change mid-round without leaving it.
+
+The look is basalt-ui's, held to a high bar: the room should be beautiful, not merely tidy. Its tokens, type, motion and primitives are used everywhere, and its shipped parts where they fit. Where the game needs something no shipped part does, the room builds its own part from those primitives, or draws it as a bespoke surface the way the table is drawn. A gap that another app would want too goes back into basalt-ui.
 
 ## The reveal
 
@@ -104,7 +110,7 @@ The reveal is the only choreographed sequence. It takes at most 1.6 seconds:
 1. Cards flip in seat order, 320 ms each, the stagger scaled so that 30 seats finish as fast as 6.
 2. The cards leave their seats and sort into columns by value in the centre of the table. The histogram is made of the cards themselves; each seat keeps a small chip with its value.
 3. The summary line appears: consensus, near consensus (only neighbouring cards), or split with the lowest and highest seat named. Median and most common value are shown; the average only for numeric decks, and smaller.
-4. On consensus the cards gather into one stack, confetti fires once, the room's streak counts up.
+4. On consensus the cards gather into one stack and confetti fires once.
 
 Enter, Space or a click on the table skips to the end state. With reduced motion the cards swap faces without movement and the histogram simply appears. Distance between cards is measured in deck positions, so the rules work for T-shirt sizes as well as numbers.
 
@@ -120,11 +126,8 @@ Enter, Space or a click on the table skips to the end state. With reduced motion
 A tool opened every day must not perform every day. The rules:
 
 - Celebration happens only on consensus, once per round.
-- Streaks ("4 in a row") are a small counter, never a popup.
-- Round badges ("fastest round", "widest spread") appear in the session summary, not during play.
-- **Calm mode**, per person, turns off reactions, confetti, sound and streaks. A room setting can disable reactions for everyone.
-
-A personal record lives only on the device: rounds played, how often you matched the most common card, whether you tend to vote higher or lower than your teams. It is computed in the browser from what your own seat saw and is never sent anywhere.
+- No streaks, no badges and no personal record: a typical session is three rounds or fewer, too short for a score to mean anything.
+- **Calm mode**, per person, turns off reactions, confetti and sound. A room setting can disable reactions for everyone.
 
 ## The table arena
 
@@ -174,7 +177,9 @@ Not at launch, in the order they are likely to come:
 - a Teams tab; Zoom and Meet when asked for
 - further activities in the room, under "More than poker"
 - asynchronous rounds
-- languages beyond the five of 9.0.0, chosen by what Umami shows visitors speak
+- the room as an installable app (a PWA): 6.7 % of v1's voters are on a phone
+- the embedded room: `?embed=1` with its message protocol, built with the first host app that frames it (Jira, Teams)
+- languages beyond the six of 9.0.0, Japanese and Korean first in line, chosen by the browser languages Umami records
 - an AI seat
 - the owner's silent observer seat for support, which needs a line in the privacy page before it exists
 
@@ -197,14 +202,14 @@ Retrospective boards are not on the list. They need anonymous free text, groupin
 
 ## Insights
 
-- **In the room:** rounds per session, share of rounds with consensus, typical spread, time to reveal, how often each card wins. Built from basalt-ui's chart kinds: bars, lines, a weekday-by-hour heatmap, sparklines in stat cards.
+- **In the room:** v1's figures (rounds, time, votes and spectators per round), the share of rounds with consensus, the typical spread, the time to reveal, how often each card wins, and the room's rounds over its history. Built from basalt-ui's chart kinds: bars, a line, sparklines in stat cards. One panel, not a dashboard: half of v1's sessions play three rounds or fewer, while rooms used on five or more days carry 60 % of its rounds.
 - **Public statistics page** at `/analytics`, as today but honest: totals, rounds per week, card popularity, consensus rate, when the world estimates, tables open right now. v1 shows invented fallback numbers when its database is down; v9 shows the last known figures with their date.
 
-## Phone, install, embed
+## Phone
 
-- **Phone.** The layout is the under-700 px row above. Every card is reachable with one thumb, and names in the seat grid wrap rather than truncate. The socket drops when the browser is backgrounded; coming back restores the seat without a prompt.
-- **Install.** The room app is a PWA. The offer to install sits in the room's menu and appears once as a quiet hint on the second visit. From the home screen it opens `/room` with the recent rooms, in its own window. Offline it shows the shell and the recent rooms and says so; it never queues a vote. A new version is offered between rounds, never during one.
-- **Embed.** Any page can frame a room. `?embed=1` drops the site chrome and the layout follows the frame's size, down to a narrow side panel. Room settings show the snippet to copy. The embedding page can do more than show the room: it can set the person's name and theme, hand over the topics and receive each result, so a host writes the estimate into its own ticket. That is how the room gets into Jira, Teams, Zoom, Meet or Trello after launch: a small app around the same frame. Inside a frame the browser keeps storage apart, and Safari forgets it between launches, so a returning person may be asked for the name again and gets the old seat back by giving it.
+- **Phone.** The layout is the under-700 px row above. Every card is reachable with one thumb, and names in the seat grid wrap rather than truncate. The socket drops when the browser is backgrounded; coming back restores the seat without a prompt. 6.7 % of v1's voters are on a phone: the room is complete there, and polished where the teams are, on a laptop.
+
+Installing the room as an app and embedding it in another page come after launch (see "Not at launch").
 
 ## Accessibility
 
@@ -221,14 +226,14 @@ Product copy follows the `broad` register of the voice guide:
 
 ## Languages
 
-The room speaks its visitor's language from the first release: English, German, Spanish, French and Simplified Chinese in 9.0.0. The landing page is built in the same five.
+The room speaks its visitor's language from the first release: English, German, Spanish, French, Simplified Chinese and Brazilian Portuguese in 9.0.0. The landing page is built in the same six. Portuguese joined because v1's voters from Brazil and Portugal outnumber its French- and Chinese-speaking ones; Chinese stays, because a product that speaks no Chinese cannot learn how many Chinese teams would use it. Japanese and Korean are the next candidates for the same reason, chosen by the browser languages Umami records.
 
 - The language is each person's own. It follows the browser on the first visit and a switch in the settings afterwards, and a room link never carries it, so a mixed team shares one link.
 - Nothing a person reads is written into a component. Counts, dates and numbers follow the language's rules, and the layout holds German's longer labels and a right-to-left script.
 - Room numbers and generated passwords use digits and Latin letters only, so they can be read out in any language.
-- Translations are files in the repository. English and German are complete in every change and are the two the checks insist on. Spanish, French and Chinese are filled in one pass when the room is whole, against a glossary of the fixed terms, and each is checked by translating it back.
+- Translations are files in the repository. English and German are complete in every change and are the two the checks insist on. Spanish, French, Chinese and Portuguese are filled in one pass when the room is whole, against a glossary of the fixed terms, and each is checked by translating it back.
 - A language nobody who speaks it has read yet is marked "beta" in the switch, with a link to its file, so a native speaker who spots a wrong word can correct it in the repository. The mark goes when one has read it through.
-- The landing page exists in all five languages, each a whole page at its own address (`/de/`, `/es/`, `/fr/`, `/zh/`), each listing the others for search engines. A translated landing page goes live when someone who speaks the language has read it; until then it is a draft that only the beta host shows. Nothing redirects by browser language: the page offers the other languages as links.
+- The landing page exists in all six languages, each a whole page at its own address under a language prefix (`/de/`, `/es/`, `/fr/`, `/zh/` and one for Portuguese), each listing the others for search engines. A translated landing page goes live when someone who speaks the language has read it; until then it is a draft that only the beta host shows. Nothing redirects by browser language: the page offers the other languages as links.
 - Guides, documentation and the blog launch in English. An article is translated whole or not at all, and a missing translation is a missing page, never an English page under a translated address (`research/r25`).
 
 ## The marketing site
@@ -239,7 +244,7 @@ Static pages whose only JavaScript is the 4 kB analytics script, plus islands th
 
 1. **The hero is the product.** A live table played by scripted participants, with three ways in beside it: "Start planning" (one click, you are seated and the invite link is copied), "Join a room" (paste a link or type its number or name) and, on a device that has been here, "Back to …" with its last rooms.
 2. **The five claims**, each with the one fact that backs it.
-3. **A bento grid of features, every tile the real thing.** The reveal turning cards into the spread, a hand of each deck, a table growing from 3 to 30 seats, the insights of a seeded room, a locked room's invite, the room inside a ticket. The tiles run the product's own components on the simulator. No video and no screenshot that goes stale.
+3. **A bento grid of features, every tile the real thing.** The reveal turning cards into the spread, a hand of each deck, a table growing from 3 to 30 seats, the insights of a seeded room, a locked room's invite. The tiles run the product's own components on the simulator. No video and no screenshot that goes stale.
 4. **How a round works**, in four steps.
 5. **Open source and self-hosting:** the licence, the repository, one compose file.
 6. **Questions**, answered on the page in full sentences.
@@ -297,7 +302,7 @@ Visibility is measured with what is free: Search Console, Bing's AI performance 
 | Table or card view | Table or Grid, chosen automatically by size, switchable |
 | Elapsed-time counter | kept, plus the optional countdown |
 | Four sounds, on by default | five sounds, off for new users |
-| Confetti on a unanimous vote | kept, joined by the streak counter |
+| Confetti on a unanimous vote | kept |
 | Room statistics in the sidebar | the Insights panel |
 | Home page jumps into the last room | recent rooms at `/room`, on the landing page and as a switcher in the room |
 | Name and settings in localStorage | read once and kept |
