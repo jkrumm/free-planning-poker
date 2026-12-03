@@ -86,7 +86,12 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
     for (const page of (await listFiles(root)).filter((file) => file.endsWith('.html'))) {
       // Umami's two tags are on every page of a build that has a website id (umami.site.test.ts), and no page's own script.
       const own = executableIn(page, await readText(root, page)).filter(
-        (found) => !found.includes(BEFORE_SEND_GLOBAL) && !found.includes(UMAMI_SCRIPT_SRC),
+        (found) =>
+          !found.includes(BEFORE_SEND_GLOBAL) &&
+          !found.includes(UMAMI_SCRIPT_SRC) &&
+          // basalt-ui's theme boot and head script are on every page (look.site.test.ts).
+          !found.includes('data-theme') &&
+          !found.includes('basalt:scheme'),
       )
       if (own.length > 0) withScript.push(page)
     }

@@ -3,7 +3,12 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { Resvg } from '@resvg/resvg-js'
 import satori from 'satori'
+import tokens from '../tokens.json' with { type: 'json' }
 import { socialImageSize } from './social.ts'
+
+// The colours of the light scheme in the token sheet (basalt-ui tokens:css --format json), so a palette change redraws the picture.
+const { canvas, ink, brand } = tokens.schemes.light
+const inkMuted = tokens.schemes.light['ink-muted']
 
 // Inter (OFL), the Latin subset of @fontsource/inter in two weights. satori reads TrueType, OpenType and WOFF, not WOFF2.
 // Resolved through require: import.meta.resolve is not available while Vite loads astro.config.ts, which imports this.
@@ -44,8 +49,7 @@ function clamp(text: string, max: number): string {
 }
 
 /**
- * The one template of every social image: the site name, the page's title, its description. Plain on purpose:
- * v9-site-look restyles it. Built from a tree of plain objects, so no JSX runtime is involved.
+ * The one template of every social image: the site name, the page's title, its description. Plain on purpose, with the colours of basalt-ui's tokens. Built from a tree of plain objects, so no JSX runtime is involved.
  */
 function template(input: { siteName: string; title: string; description: string }): Node {
   const box = (style: Record<string, string | number>, children: Node[] | string): Node => ({
@@ -61,8 +65,9 @@ function template(input: { siteName: string; title: string; description: string 
       justifyContent: 'space-between',
       padding,
       boxSizing: 'border-box',
-      backgroundColor: '#ffffff',
-      color: '#111111',
+      backgroundColor: canvas,
+      color: ink,
+      borderBottom: `16px solid ${brand}`,
       fontFamily: 'Inter',
     },
     [
@@ -79,7 +84,7 @@ function template(input: { siteName: string; title: string; description: string 
             fontSize: 32,
             fontWeight: 400,
             lineHeight: 1.3,
-            color: '#444444',
+            color: inkMuted,
           },
           clamp(input.description, 170),
         ),

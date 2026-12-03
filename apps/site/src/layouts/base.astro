@@ -1,10 +1,15 @@
 ---
+import { buttonVariants } from 'basalt-ui/ui/button'
+import { Prose, SiteFooter, SiteHeader, ThemeSwitch } from 'basalt-ui/static'
+import BasaltFonts from 'basalt-ui/astro/BasaltFonts.astro'
 import BreadcrumbList from '../components/schema/breadcrumb-list.astro'
 import Organization from '../components/schema/organization.astro'
 import WebSite from '../components/schema/web-site.astro'
 import { breadcrumbs } from '../lib/breadcrumbs.ts'
 import { canonicalPath } from '../lib/canonical.ts'
-import { sectionEntries } from '../lib/entries.ts'
+import { footerGroups, headerLinks } from '../lib/chrome.ts'
+import { shownSections } from '../lib/entries.ts'
+import { donationUrl } from '../lib/site.ts'
 import { socialImagePath, socialImageSize } from '../lib/social.ts'
 import { umamiTags } from '../lib/umami.ts'
 import { strings } from '../strings.en.ts'
@@ -30,10 +35,11 @@ const socialImage = new URL(socialImagePath(Astro.url.pathname), Astro.site).hre
 // A page that is kept out of every index has no trail to show.
 const crumbs = noindex || draft ? [] : breadcrumbs(Astro.url.pathname, title ?? pageTitle)
 const year = new Date().getFullYear()
-// /blog exists only while this build shows a post (src/pages/blog), so the footer links it on the same condition.
-const blogVisible = (await sectionEntries('blog')).length > 0
-// /vs is the same: no index page, so no link, while the build shows no comparison.
-const vsVisible = (await sectionEntries('vs')).length > 0
+// /blog, /docs and /vs exist only while this build shows an entry of them (src/pages/blog, the generic [section] route), so the
+// header and the footer link them on the same condition.
+const visible = await shownSections()
+const links = headerLinks(visible, Astro.url.pathname)
+const groups = footerGroups(visible, donationUrl)
 ---
 
 <!doctype html>
@@ -41,6 +47,7 @@ const vsVisible = (await sectionEntries('vs')).length > 0
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -57,42 +64,33 @@ const vsVisible = (await sectionEntries('vs')).length > 0
     <meta property="og:image:height" content={String(socialImageSize.height)} />
     <meta property="og:image:alt" content={pageTitle} />
     <meta name="twitter:card" content="summary_large_image" />
+    <BasaltFonts />
     <Fragment set:html={umamiTags} />
     <Organization />
     <WebSite />
     <slot name="structured-data" />
     {crumbs.length > 0 && <BreadcrumbList crumbs={crumbs} />}
   </head>
-  <body id="top">
-    <header>
-      <a href="/">{strings.siteName}</a>
-      <nav aria-label={strings.navLabel}>
-        <ul>
-          {strings.nav.map((item) => <li><a href={item.href}>{item.title}</a></li>)}
-        </ul>
-      </nav>
-    </header>
+  <body id="top" class="flex min-h-svh flex-col">
+    <SiteHeader links={links} navLabel={strings.navLabel} menuLabel={strings.menuLabel}>
+      <a slot="brand" href="/">{strings.siteName}</a>
+      <Fragment slot="actions">
+        <a href={strings.start.href} class={buttonVariants({ variant: 'primary', size: 'sm' })}>{strings.start.text}</a>
+        <ThemeSwitch label={strings.theme.group} labels={strings.theme.options} />
+      </Fragment>
+    </SiteHeader>
     {draft && <p>{strings.draftLine}</p>}
-    <main>
-      <slot />
+    <main class="mx-auto w-full max-w-[80rem] flex-1 px-4 py-8 @regular:px-6">
+      <Prose><slot /></Prose>
     </main>
-    <footer>
+    <SiteFooter label={strings.footerLabel} groups={groups}>
+      <a slot="brand" href="/">{strings.siteName}</a>
       <p>
-        © {year} • <a href={strings.releases.href}>{strings.releases.title}</a> •
-        <a href={strings.license.href}>{strings.license.title}</a>
+        © {year} • <a href={strings.releases.href}>{strings.releases.text}</a> •
+        <a href={strings.license.href}>{strings.license.text}</a>
       </p>
       <p>{strings.credit}</p>
-      <nav aria-label={strings.footerLabel}>
-        <ul>
-          {strings.footerPages.map((item) => <li><a href={item.href}>{item.title}</a></li>)}
-          {blogVisible && <li><a href={strings.blog.href}>{strings.blog.title}</a></li>}
-          {vsVisible && <li><a href={strings.vs.href}>{strings.vs.indexTitle}</a></li>}
-        </ul>
-        <ul>
-          {strings.footerLegal.map((item) => <li><a href={item.href}>{item.title}</a></li>)}
-        </ul>
-      </nav>
       <p><a href="#top">{strings.backToTop}</a></p>
-    </footer>
+    </SiteFooter>
   </body>
 </html>

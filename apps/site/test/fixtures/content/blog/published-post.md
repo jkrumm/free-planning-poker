@@ -5,3 +5,7 @@ published: 2026-11-03
 ---
 
 A post with a *published* body.
+
+```sh
+bun add example
+```

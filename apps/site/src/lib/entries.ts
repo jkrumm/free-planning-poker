@@ -26,6 +26,25 @@ export async function sectionEntries<S extends Section>(section: S): Promise<Sec
   )
 }
 
+let shown: Promise<{ blog: boolean; docs: boolean; vs: boolean }> | undefined
+
+/**
+ * Which of the sections that have a page of their own this build shows: the header and the footer link a page only while
+ * it exists. Read once per build, not once per page (an empty collection warns on every read).
+ */
+export function shownSections(): Promise<{ blog: boolean; docs: boolean; vs: boolean }> {
+  shown ??= Promise.all([
+    sectionEntries('blog'),
+    sectionEntries('docs'),
+    sectionEntries('vs'),
+  ]).then(([blog, docs, vs]) => ({
+    blog: blog.length > 0,
+    docs: docs.length > 0,
+    vs: vs.length > 0,
+  }))
+  return shown
+}
+
 /** The pillar guide at /guide: published, and the same in every build. */
 export async function pillarEntry(): Promise<SectionEntry<'guides'>> {
   const entry = await getEntry('pillar', 'guide')

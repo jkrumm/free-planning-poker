@@ -1,0 +1,60 @@
+import { describe, expect, test } from 'bun:test'
+import { donationUrl } from '../src/lib/site.ts'
+import { strings } from '../src/strings.en.ts'
+import { listFiles, outputRoot, readText, realOutputs } from './output.ts'
+
+const footerOf = (html: string) => /<footer[\s\S]*<\/footer>/.exec(html)?.[0] ?? ''
+const headerOf = (html: string) => /<header[\s\S]*?<\/header>/.exec(html)?.[0] ?? ''
+
+describe.each(realOutputs)('the look, build %s', (output) => {
+  const root = outputRoot(output)
+  const pages = async () => (await listFiles(root)).filter((file) => file.endsWith('.html'))
+
+  test('every page has the header with its navigation and the way into a room', async () => {
+    for (const page of await pages()) {
+      const header = headerOf(await readText(root, page))
+      expect(header).toContain('data-slot="site-header"')
+      for (const href of ['/guide', '/analytics', '/roadmap', strings.start.href])
+        expect(header, `${page}: ${href}`).toContain(`href="${href}"`)
+      expect(header, page).toContain(`aria-label="${strings.menuLabel}"`)
+    }
+  })
+
+  test('every page has the theme switch with its three named options', async () => {
+    for (const page of await pages()) {
+      const html = await readText(root, page)
+      expect(html, page).toContain('data-slot="theme-switch"')
+      for (const name of Object.values(strings.theme.options))
+        expect(html, page).toContain(`aria-label="${name}"`)
+    }
+  })
+
+  test('every page has the footer with the legal pages, the repository, the licence and the donation link', async () => {
+    expect(donationUrl).not.toBe('')
+    for (const page of await pages()) {
+      const footer = footerOf(await readText(root, page))
+      for (const href of [
+        '/privacy',
+        '/imprint',
+        '/contact',
+        strings.repository.href,
+        strings.license.href,
+        donationUrl,
+      ])
+        expect(footer, `${page}: ${href}`).toContain(`href="${href}"`)
+    }
+  })
+
+  test('every page sets its words in the prose sheet', async () => {
+    for (const page of await pages())
+      expect(await readText(root, page), page).toContain('data-slot="prose"')
+  })
+})
+
+describe('the prose part on a collection page', () => {
+  test('a code block of a Markdown entry has the copy button, with its words from the strings', async () => {
+    const html = await readText(outputRoot('fixture-production'), 'blog/published-post.html')
+    expect(html).toContain('data-slot="code-block"')
+    expect(html).toContain(`aria-label="${strings.code.copy}"`)
+  })
+})
