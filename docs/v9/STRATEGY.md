@@ -183,7 +183,7 @@ That is narrower than you proposed. What you want from it, stability and testabi
 | The table | Decided in the arena. The floor for every entry: seats and cards are real elements, every action has a key | high below that floor: accessibility would need a parallel structure |
 | Design system | basalt-ui 3 for the chrome and charts; the table is a bespoke package on basalt's tokens. Gaps are fixed in basalt-ui | medium |
 | Marketing | Astro static on Cloudflare, with no Worker code in front; the hero and the feature tiles run the real components | low |
-| Measurement | OpenTelemetry for health, Umami's cookieless script for behaviour, Postgres for product numbers; browser telemetry is errors only | removing the script is one line |
+| Measurement | OpenTelemetry for health, Umami's cookieless script for behaviour, Postgres for product numbers; browser telemetry is errors and connection state only | removing the script is one line |
 
 **How it is built**
 

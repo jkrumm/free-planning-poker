@@ -5,6 +5,7 @@
  */
 import { LOG_LIMITS, readLogs, type BrowserRecord } from '@fpp/telemetry/otlp'
 import { Elysia } from 'elysia'
+import { foreignTo } from './messages.ts'
 
 export type BrowserLogsApi = {
   /** Seconds until the client may send again, or undefined and the request is counted. */
@@ -21,10 +22,9 @@ type Deps = {
 }
 
 export function otelRoutes({ api, origins, client }: Deps) {
+  const foreign = foreignTo(origins)
   return new Elysia().post('/otel', { parse: 'none' }, async ({ request, set, status }) => {
-    const origin = request.headers.get('origin')
-    if (origin === null || !origins.has(origin))
-      return status(403, { error: 'forbidden_origin' as const })
+    if (foreign(request)) return status(403, { error: 'forbidden_origin' as const })
     const retryAfter = api.take(client(request))
     if (retryAfter !== undefined) {
       set.headers['retry-after'] = String(retryAfter)
