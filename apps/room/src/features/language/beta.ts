@@ -8,8 +8,9 @@ const READ: readonly Language[] = ['en', 'de']
 
 export const isBeta = (language: Language): boolean => !READ.includes(language)
 
-/** The public repository's catalogue files, one per language, where a wrong word is corrected. */
-const CATALOGUES =
-  'https://github.com/jkrumm/free-planning-poker/blob/master/packages/i18n/locales/app'
-
-export const catalogueOf = (language: Language): string => `${CATALOGUES}/${language}.po`
+/**
+ * Where a wrong word is corrected: the public repository's catalogues, one directory per part of the app, each with
+ * one file per language.
+ */
+export const CATALOGUES =
+  'https://github.com/jkrumm/free-planning-poker/tree/master/packages/i18n/locales'

@@ -1,4 +1,4 @@
-import { parseDeck, SPECIAL_CARDS, type Deck } from '@fpp/room-core/types'
+import { MAX_CARDS, parseDeck, SPECIAL_CARDS, type Deck } from '@fpp/room-core/types'
 
 /** Why a typed deck is none; `entry` is the part that is wrong, where one is. */
 export type DeckProblem =
@@ -11,8 +11,6 @@ export type DeckParse =
 
 const NUMBER = /^\d+(\.\d+)?$/
 const HALF = '½'
-/** The deck schema's limit (docs/v9/protocol.md, `room.setSettings`). */
-export const MAX_CARDS = 20
 
 const numberOf = (text: string): number | undefined => {
   if (text === HALF) return 0.5

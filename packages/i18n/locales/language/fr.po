@@ -19,12 +19,12 @@ msgstr ""
 msgid "Main"
 msgstr ""
 
-#: ../../apps/room/src/features/language/language-options.ts
-msgid "{name} (beta)"
+#: ../../apps/room/src/features/language/language-section.tsx
+msgid "Suggest a correction in the {file} catalogues"
 msgstr ""
 
-#: ../../apps/room/src/features/language/language-section.tsx
-msgid "Suggest a correction in its catalogue file"
+#: ../../apps/room/src/features/language/language-options.ts
+msgid "{name} (beta)"
 msgstr ""
 
 #: ../../apps/room/src/features/language/feature.tsx

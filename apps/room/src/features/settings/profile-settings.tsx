@@ -7,6 +7,7 @@ import { Input } from 'basalt-ui/ui/input'
 import { useState } from 'react'
 import { useAppEnv } from '../../app-env.tsx'
 import { useRoomContext } from '../../shell/room-context.tsx'
+import { useRename } from '../../shell/use-rename.ts'
 import { AvatarPicture } from './avatar-picture.tsx'
 
 /**
@@ -21,25 +22,17 @@ export function ProfileSettings() {
 function Group(props: { readonly name: string; readonly avatar: string }) {
   const env = useAppEnv()
   const { t } = useLingui()
-  const { run } = useRoomContext()
+  const rename = useRename()
   const control = useLocalControl(props.name)
   const [name] = useControl(control)
   const [seed, setSeed] = useState(() => env.store.profile.get()?.avatar ?? props.avatar)
-  const remember = (change: { readonly name?: string; readonly avatar?: string }) =>
-    env.store.profile.set({
-      ...(env.store.profile.get() ?? { name: props.name, avatar: props.avatar }),
-      ...change,
-    })
   return (
     <div data-testid="settings-profile">
       <FormSection title={t`Your profile`} description={t`What the others see of you.`}>
         <form
           onSubmit={(event) => {
             event.preventDefault()
-            const trimmed = name.trim()
-            if (trimmed === '') return
-            remember({ name: trimmed })
-            void run({ type: 'seat.rename', payload: { name: trimmed } })
+            rename(name)
           }}
         >
           <FormField layout="stack" label={t`Name`} control={control}>
@@ -70,7 +63,11 @@ function Group(props: { readonly name: string; readonly avatar: string }) {
                 data-testid="avatar-reroll"
                 onClick={() => {
                   const next = env.newAvatar()
-                  remember({ avatar: next })
+                  const profile = env.store.profile.get() ?? {
+                    name: props.name,
+                    avatar: props.avatar,
+                  }
+                  env.store.profile.set({ ...profile, avatar: next })
                   setSeed(next)
                 }}
               >

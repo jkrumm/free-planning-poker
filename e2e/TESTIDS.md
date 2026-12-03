@@ -10,7 +10,7 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `home` | link to /room, in the header of every page and in the room's bar |
 | `language` | the language select in the header, and in the room's settings sheet; its value is a language code |
 | `language-beta` | in the settings sheet, while the language is one nobody who speaks it has read: the beta mark and what it means |
-| `language-catalogue` | its link to that language's catalogue file in the public repository |
+| `language-catalogue` | its link to the catalogues in the public repository |
 | `status` | the connection status in the room's bar; `data-status` is the client status (`connecting`, `locked`, `live`, `reconnecting`, ...) |
 | `room` | the room's frame; `data-layout` is `wide` (1100 px and more), `regular` (700 to 1099 px) or `narrow` |
 | `table` | the box the table is drawn in |
