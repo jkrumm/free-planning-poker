@@ -42,11 +42,8 @@ test('STATES selects by a part of the name or by a glob', () => {
 })
 
 test('the pinned image holds the Playwright version the room and e2e use', () => {
-  const makefile = readFileSync(join(root, 'Makefile'), 'utf8')
-  const image =
-    /^export UI_IMAGE = mcr\.microsoft\.com\/playwright:v([\d.]+)-noble@sha256:[0-9a-f]{64}$/m.exec(
-      makefile,
-    )
+  const pinned = readFileSync(join(import.meta.dirname, 'image'), 'utf8').trim()
+  const image = /^mcr\.microsoft\.com\/playwright:v([\d.]+)-noble@sha256:[0-9a-f]{64}$/.exec(pinned)
   expect(image?.[1]).toBe(json('apps/room/package.json').devDependencies['@playwright/test']!)
   expect(image?.[1]).toBe(json('e2e/package.json').devDependencies['@playwright/test']!)
 })
