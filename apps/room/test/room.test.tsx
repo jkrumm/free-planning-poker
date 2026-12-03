@@ -1216,23 +1216,23 @@ describe('what the browser reports (docs/v9/ARCHITECTURE.md, Measurement; invari
 
 /** The element with this id in the document: the settings sheet renders outside the seat's container. */
 const shown = (id: string): HTMLElement => {
-  const found = document.querySelector<HTMLElement>(`[data-testid="${id}"]`)
-  if (found === null) throw new Error(`no element ${id} in the document`)
-  return found
+  const element = found(id)
+  if (element === null) throw new Error(`no element ${id} in the document`)
+  return element
 }
 const on = (id: string): boolean => shown(id).getAttribute('aria-checked') === 'true'
 
 /** Every piece of visible text of the page, the sheet included, without what no catalogue holds. */
 const words = (): string[] => {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
-  const found = new Set<string>()
+  const texts = new Set<string>()
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
     const text = node.textContent?.trim() ?? ''
     const parent = node.parentElement
     if (text !== '' && parent?.closest('style, script, option') === null && /\p{L}{2}/u.test(text))
-      found.add(text)
+      texts.add(text)
   }
-  return [...found].toSorted()
+  return [...texts].toSorted()
 }
 
 describe('the settings', () => {
