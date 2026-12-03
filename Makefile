@@ -120,19 +120,21 @@ build: ## Build the room app (apps/room/dist) and the API bundle
 	@bun apps/room/scripts/budget.ts
 	@bun run --filter '@fpp/api' build
 
+# Three slot names, not one: `ui-test` is a step of project.yaml that may run on a step host, inside the image of
+# apps/room/test/ui/step.Dockerfile (UI_IN_IMAGE, no Docker); the shots modes write files and so stay on the mini.
 ui-test: ## Component tests of the room in the pinned container: axe, overflow, screenshots against the baselines
-	@$(call step,interface tests,$(call slot,ui) $(MAKE) --no-print-directory ui-run UI_MODE=test)
+	@$(call step,interface tests,$(call slot,ui-test) $(MAKE) --no-print-directory ui-run UI_MODE=test)
 
 ui-shots: ## Write the room's screenshots to apps/room/ui-shots (STATES=<pattern> for the states you touched)
-	@$(call step,screenshots,$(call slot,ui) $(MAKE) --no-print-directory ui-run UI_MODE=shots)
+	@$(call step,screenshots,$(call slot,ui-shots) $(MAKE) --no-print-directory ui-run UI_MODE=shots)
 
 ui-shots-update: ## Rewrite the screenshot baselines, in the container only (STATES=<pattern> as above)
-	@$(call step,baselines,$(call slot,ui) $(MAKE) --no-print-directory ui-run UI_MODE=update)
+	@$(call step,baselines,$(call slot,ui-shots-update) $(MAKE) --no-print-directory ui-run UI_MODE=update)
 
 ui-image: ## Pull the pinned Playwright image the interface harness runs in
 	@docker image inspect $(UI_IMAGE) >/dev/null 2>&1 || docker pull --quiet $(UI_IMAGE)
 
-ui-run: ui-image
+ui-run: $(if $(UI_IN_IMAGE),,ui-image)
 	@cd apps/room && bun run vite build -c test/ui/vite.config.ts --logLevel warn
 	@bun apps/room/test/ui/run.ts $(UI_MODE)
 

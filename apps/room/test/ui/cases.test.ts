@@ -49,6 +49,12 @@ test('STATES selects by a part of the name or by a glob', () => {
   expect(selectCases(CASES, '')).toBe(CASES)
 })
 
+test('the step image builds on the pinned image', () => {
+  const pinned = readFileSync(join(import.meta.dirname, 'image'), 'utf8').trim()
+  const dockerfile = readFileSync(join(import.meta.dirname, 'step.Dockerfile'), 'utf8')
+  expect(dockerfile).toContain(`\nFROM ${pinned}\n`)
+})
+
 test('the pinned image holds the Playwright version the room and e2e use', () => {
   const pinned = readFileSync(join(import.meta.dirname, 'image'), 'utf8').trim()
   const image = /^mcr\.microsoft\.com\/playwright:v([\d.]+)-noble@sha256:[0-9a-f]{64}$/.exec(pinned)
