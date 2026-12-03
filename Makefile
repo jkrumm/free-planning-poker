@@ -67,7 +67,7 @@ help: ## List available targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*## .*$$' $(MAKEFILE_LIST) \
 		| awk 'BEGIN {FS = ":.*## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
 
-check-fast: ## Before every push: format, lint, basalt-ui, messages, Effect lint, types, boundaries, release notes, unit tests, factory files (budget 60 s)
+check-fast: ## Before every push: format, lint, basalt-ui, messages, Effect lint, types, boundaries, public scan, release notes, unit tests, factory files (budget 60 s)
 	@$(call slot,check-fast) $(MAKE) --no-print-directory check-fast-steps
 
 # The steps of check-fast, run inside one slot named `free-planning-poker check-fast`: the throughput record measures the budget on that name.
@@ -81,6 +81,7 @@ check-fast-steps:
 	@$(call step,effect lint (effect-tsgo oxlint),bunx --no-install effect-tsgo oxlint --type-aware -c .oxlintrc.effect.json --deny-warnings $(EFFECT_DIRS))
 	@$(call step,types (tsc),bunx --no-install tsc --noEmit -p tsconfig.json && bunx --no-install tsc --noEmit -p tsconfig.dom.json && bunx --no-install tsc --noEmit -p e2e/tsconfig.json && bunx --no-install tsc --noEmit -p load/k6/tsconfig.json)
 	@$(call step,boundaries (scripts/boundaries.ts),bun scripts/boundaries.ts)
+	@$(call step,public scan (scripts/public-scan.ts),bun scripts/public-scan.ts)
 	@$(call step,release notes (scripts/check-fragment.sh),bash scripts/check-fragment.sh)
 	@$(call step,changie fragments parse (changie batch --dry-run),bunx --no-install changie batch 999.0.0 --dry-run >/dev/null)
 	@$(call step,unit tests (bun test),bun test --parallel=$(UNIT_WORKERS) --timeout=$(UNIT_TIMEOUT_MS) $(call JUNIT,unit) --path-ignore-patterns='$(SERVER_TESTS)' --path-ignore-patterns='$(SITE_TESTS)')
