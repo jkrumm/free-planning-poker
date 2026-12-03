@@ -5,6 +5,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, spyOn, test } from 'bun:test'
 import { PROTOCOL_VERSION } from '@fpp/room-core/types'
 import type { View } from '@fpp/room-core/types'
+import type { RoomContextValue } from '../src/shell/room-context.tsx'
 import { act as flush } from 'react'
 import { registerDom, unregisterDom } from './dom.ts'
 
@@ -648,6 +649,7 @@ describe('numbers and names (docs/v9/ARCHITECTURE.md, Room model; invariant 17)'
     await answer('free-name')
     await ann.submit(anywhere('book-name-submit'))
     expect(anywhere('access-outcome').dataset['outcome']).toBe('taken')
+    expect(anywhere('name-check').dataset['state']).toBe('taken')
     await ann.unmount()
   })
 
@@ -1660,4 +1662,57 @@ describe('the settings', () => {
     await ann.unmount()
     await ben.unmount()
   })
+})
+
+test('a history jump to another room announces no rename: the other room says its own address first', async () => {
+  const { AddressSync } = await import('../src/features/address/address-sync.tsx')
+  const { RoomContextProvider } = await import('../src/shell/room-context.tsx')
+  const { i18n } = await import('../src/i18n.ts')
+  const { I18nProvider } = await import('@lingui/react')
+  const { createMemoryHistory, createRootRoute, createRouter, RouterProvider } =
+    await import('@tanstack/react-router')
+  const { createRoot } = await import('react-dom/client')
+  i18n.load('en', {})
+  i18n.activate('en')
+  const notices: string[] = []
+  const router = createRouter({
+    routeTree: createRootRoute({ component: AddressSync }),
+    history: createMemoryHistory({ initialEntries: ['/room/team-alpha'] }),
+  })
+  const container = document.createElement('div')
+  document.body.append(container)
+  const root = createRoot(container)
+  // What the shell hands the address sync: the room's primary address and the room client it came from.
+  const show = async (primary: string | null, room: object) =>
+    flush(async () => {
+      root.render(
+        <I18nProvider i18n={i18n}>
+          <RoomContextProvider
+            value={
+              {
+                slug: primary ?? 'none',
+                view: primary === null ? null : { room: { slug: primary, name: '' } },
+                room: { session: room },
+                showNotice: (text: string) => void notices.push(text),
+              } as unknown as RoomContextValue
+            }
+          >
+            <RouterProvider router={router} />
+          </RoomContextProvider>
+        </I18nProvider>,
+      )
+    })
+  await router.load()
+  const first = {}
+  const second = {}
+  await show('team-alpha', first)
+  await show('team-beta', first)
+  expect(notices).toHaveLength(1)
+  expect(notices[0]).toContain('team-beta')
+  // A history jump: the other room is still connecting, then it names its own address.
+  await show(null, second)
+  await show('team-gamma', second)
+  expect(notices).toHaveLength(1)
+  await flush(async () => root.unmount())
+  container.remove()
 })

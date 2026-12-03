@@ -23,6 +23,8 @@ const CONNECTING: RoomClientState = {
 }
 
 export type UseRoom = {
+  /** The room client this hook reads: a new one when the page moves to another room, the same through a rename. */
+  readonly session: object
   readonly state: RoomClientState
   readonly send: (command: Command) => Promise<CommandResult>
   /** A reaction or a poke; `false` when it did not leave. */
@@ -47,6 +49,7 @@ function codeOf(fragment: string): string | undefined {
  * mounts, unmounts and mounts again in development; each round is one client, so no socket outlives its page.
  */
 function roomStore(env: AppEnv, slug: string) {
+  const session: object = {}
   let client: RoomClient | null = null
   let listeners = 0
   let unwatch: (() => void) | null = null
@@ -72,6 +75,7 @@ function roomStore(env: AppEnv, slug: string) {
   }
   return {
     env,
+    session,
     /**
      * Whether this store is the one for that address. A former primary counts: the page still stands at it while the
      * room has already named the next one.
@@ -125,6 +129,7 @@ export function useRoom(slug: string): UseRoom {
   if (store !== held) setHeld(store)
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot)
   return {
+    session: store.session,
     state,
     send: store.send,
     sendFx: store.sendFx,

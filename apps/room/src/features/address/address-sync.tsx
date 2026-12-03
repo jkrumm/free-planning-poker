@@ -11,17 +11,19 @@ import { useRoomContext } from '../../shell/room-context.tsx'
 export function AddressSync() {
   const { t } = useLingui()
   const router = useRouter()
-  const { slug, view, showNotice } = useRoomContext()
+  const { slug, view, room, showNotice } = useRoomContext()
   const primary = view?.room.slug
-  const seen = useRef<string | undefined>(undefined)
+  const { session } = room
+  // The address the room client showed last. A client of another room (a history jump) starts with none.
+  const seen = useRef<{ readonly session: object; readonly primary: string } | null>(null)
 
   useEffect(() => {
     if (primary === undefined) return
     const former = seen.current
-    seen.current = primary
-    if (former !== undefined && former !== primary)
+    seen.current = { session, primary }
+    if (former?.session === session && former.primary !== primary)
       showNotice(t`The room's address is now ${primary}.`)
-  }, [primary, showNotice, t])
+  }, [primary, session, showNotice, t])
 
   useEffect(() => {
     if (primary === undefined || primary === slug) return

@@ -4,7 +4,7 @@ import { Alert } from 'basalt-ui/ui/alert'
 import { Button } from 'basalt-ui/ui/button'
 import { Input } from 'basalt-ui/ui/input'
 import { Status } from 'basalt-ui/ui/status'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAppEnv } from '../../app-env.tsx'
 import { useRoomContext } from '../../shell/room-context.tsx'
 import { type Availability, type BookingOutcome, isName, lookupName, putName } from './name.ts'
@@ -16,8 +16,19 @@ export const LOOKUP_AFTER_MS = 300
 /** What the field says about its value: `current` is the name the room has, `mine` a former one still leading here. */
 export type NameCheck = Availability | 'empty' | 'invalid' | 'checking' | 'current'
 
-function useNameCheck(name: string, primary: string): NameCheck {
+/** The check of the typed name, and `refuse` to settle its answer as taken when the route says so (a 409). */
+function useNameCheck(
+  name: string,
+  primary: string,
+): { readonly check: NameCheck; readonly refuse: () => void } {
   const env = useAppEnv()
+  // Orders the lookups and the refusal: a lookup begun before the refusal of its own name may not overwrite it.
+  const clock = useRef(0)
+  const refusal = useRef<{
+    readonly name: string
+    readonly primary: string
+    readonly at: number
+  } | null>(null)
   const [answer, setAnswer] = useState<{
     readonly name: string
     readonly primary: string
@@ -30,8 +41,12 @@ function useNameCheck(name: string, primary: string): NameCheck {
     let stale = false
     const { timers } = env.ports
     const handle = timers.setTimeout(async () => {
+      clock.current += 1
+      const begun = clock.current
       const availability = await lookupName(env, { name, primary })
-      if (!stale) setAnswer({ name, primary, availability })
+      const refused = refusal.current
+      const overruled = refused?.name === name && refused.primary === primary && begun < refused.at
+      if (!stale && !overruled) setAnswer({ name, primary, availability })
     }, LOOKUP_AFTER_MS)
     return () => {
       stale = true
@@ -39,10 +54,17 @@ function useNameCheck(name: string, primary: string): NameCheck {
     }
   }, [env, ask, name, primary])
 
-  if (name === '') return 'empty'
-  if (name === primary) return 'current'
-  if (!ask) return 'invalid'
-  return answer?.name === name && answer.primary === primary ? answer.availability : 'checking'
+  const refuse = () => {
+    clock.current += 1
+    refusal.current = { name, primary, at: clock.current }
+    setAnswer({ name, primary, availability: 'taken' })
+  }
+  if (name === '') return { check: 'empty', refuse }
+  if (name === primary) return { check: 'current', refuse }
+  if (!ask) return { check: 'invalid', refuse }
+  const check =
+    answer?.name === name && answer.primary === primary ? answer.availability : 'checking'
+  return { check, refuse }
 }
 
 const TONE = {
@@ -69,7 +91,7 @@ export function Booking(props: { readonly primary: string }) {
   const { primary } = props
   // A phone's keyboard capitalises the first letter; an address has no case.
   const name = typed.trim().toLowerCase()
-  const check = useNameCheck(name, primary)
+  const { check, refuse } = useNameCheck(name, primary)
   const blocked =
     check === 'empty' || check === 'invalid' || check === 'current' || check === 'taken'
 
@@ -77,6 +99,7 @@ export function Booking(props: { readonly primary: string }) {
     if (blocked || sending) return
     setSending(true)
     const outcome = await putName(env, { opened: slug, slug: primary }, name)
+    if (outcome === 'taken') refuse()
     setSending(false)
     setSent({ outcome, former: primary })
     if (outcome === 'saved') setTyped('')
