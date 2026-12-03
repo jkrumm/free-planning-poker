@@ -11,7 +11,7 @@ import { createMessages } from '../../src/app/messages.ts'
 import { parseEnv } from '../../src/env.ts'
 import { createApp } from '../../src/http/app.ts'
 import { createApiTelemetry } from '../../src/telemetry.ts'
-import { NO_ROOMS, NO_STATS, ENV } from '../support.ts'
+import { NO_ROOMS, NO_STATS, ENV, HEALTHY } from '../support.ts'
 import { deadUrl, startUpstream } from '../upstream.ts'
 
 const MARK = {
@@ -45,7 +45,7 @@ test('a failed contact and a failed feedback export no message text, address, su
       }),
       origins: new Set([ORIGIN]),
       client: () => 'zq7-client',
-      health: async () => 'ok',
+      health: HEALTHY,
     })
     const post = (path: string, body: unknown) =>
       app.handle(

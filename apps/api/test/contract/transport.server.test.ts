@@ -93,7 +93,7 @@ describe.each(Object.keys(ADAPTERS) as AdapterName[])('transport contract: %s', 
   test('the HTTP routes answer beside the socket', async () => {
     const response = await fetch(`http://127.0.0.1:${room.server.port}/api/health`)
     expect(response.status).toBe(200)
-    expect(await response.json()).toEqual({ status: 'ok' })
+    expect(await response.json()).toEqual({ status: 'ok', version: 'test', reasons: [] })
   })
 
   test('an HTTP/1.0 request with no Host header is answered, not refused with a 500', async () => {

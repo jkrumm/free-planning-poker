@@ -100,20 +100,30 @@ export async function serveBun(options: RoomServerOptions): Promise<RoomServer> 
     },
   })
 
-  return {
+  const room: RoomServer = {
     port: server.port ?? options.port,
     runtime,
     transport,
-    async stop(timeoutMs = STOP_TIMEOUT_MS) {
+    async drain(timeoutMs = STOP_TIMEOUT_MS) {
       const { clock } = options.ports
       const deadline = clock.now() + timeoutMs
       const left = () => Math.max(0, deadline - clock.now())
       await within(runtime.drain(), left(), clock)
-      // The clients answer the 4002 with their own close; a socket that never does is cut below.
+      // The clients answer the 4002 with their own close; a socket that never does is cut by `close`.
       await within(empty(), left(), clock)
+    },
+    async close(timeoutMs = STOP_TIMEOUT_MS) {
       // Bun 1.4.4 resolves a stop after server-side closes (issue 36223, docs/v9/evidence/transport.md); the race stays.
-      await within(server.stop(), left(), clock)
+      // basalt-server's drainListener takes this step once a release exports it (1.0.0 does not).
+      await within(server.stop(), timeoutMs, options.ports.clock)
       void server.stop(true)
     },
+    async stop(timeoutMs = STOP_TIMEOUT_MS) {
+      const { clock } = options.ports
+      const deadline = clock.now() + timeoutMs
+      await room.drain(timeoutMs)
+      await room.close(Math.max(0, deadline - clock.now()))
+    },
   }
+  return room
 }

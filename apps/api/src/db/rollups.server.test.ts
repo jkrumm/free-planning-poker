@@ -4,7 +4,7 @@ import type { PostgresCluster } from '@fpp/test-kit/postgres'
 import { sql } from 'drizzle-orm'
 import { Effect } from 'effect'
 import { createApp } from '../http/app.ts'
-import { NO_MESSAGES, NO_ROOMS } from '../../test/support.ts'
+import { HEALTHY, NO_MESSAGES, NO_ROOMS } from '../../test/support.ts'
 import { postgresStats } from '../app/stats.ts'
 import { rollupTick } from '../jobs/rollup.ts'
 import { createDb, runMigrations } from './client.ts'
@@ -294,7 +294,7 @@ describe('the public figures', () => {
       origins: new Set(),
       client: () => 'test',
       stats,
-      health: async () => 'ok',
+      health: HEALTHY,
     })
     const get = () => app.handle(new Request('http://localhost/api/stats'))
     const started = performance.now()

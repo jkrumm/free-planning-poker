@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { NO_MESSAGES, NO_ROOMS, NO_STATS } from '../../test/support.ts'
+import { NO_MESSAGES, NO_ROOMS, NO_STATS, HEALTHY } from '../../test/support.ts'
 import { createApp } from './app.ts'
 
 test('GET /api/version names the running build', async () => {
@@ -10,7 +10,7 @@ test('GET /api/version names the running build', async () => {
     messages: NO_MESSAGES,
     origins: new Set(),
     client: () => 'test',
-    health: async () => 'ok',
+    health: HEALTHY,
   })
   const response = await app.handle(new Request('http://localhost/api/version'))
   expect(response.status).toBe(200)

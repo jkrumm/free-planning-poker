@@ -20,6 +20,9 @@ export const NO_MESSAGES: MessagesApi = {
   feedback: async () => ({ ok: false, error: 'unavailable' }),
 }
 
+/** The health report of a process that serves and drains nothing, for servers that test other routes. */
+export const HEALTHY = async () => ({ status: 'ok' as const, version: 'test', reasons: [] })
+
 /** An environment `parseEnv` accepts; tests add what they test. */
 export const ENV = {
   DATABASE_URL: 'postgres://postgres@127.0.0.1:5432/fpp',

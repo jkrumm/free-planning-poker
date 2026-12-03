@@ -74,9 +74,13 @@ export type RoomServer = {
   /** The adapter's transport port, for the contract suite and the bake-off. */
   readonly transport: RuntimePorts['transport']
   /**
-   * Drains the runtime (every socket closed with 4002, every room written and given up), waits until no socket is
-   * left, then stops the server: all of it within `timeoutMs`, after which what is left is cut.
+   * Drains the runtime (every socket closed with 4002, every room written and given up) and waits until no socket is
+   * left, within `timeoutMs`. The listener still answers, so the proxy reads the 503 of `/api/health`.
    */
+  readonly drain: (timeoutMs?: number) => Promise<void>
+  /** Lets the requests in flight end, then stops the listener and cuts what is left, within `timeoutMs`. */
+  readonly close: (timeoutMs?: number) => Promise<void>
+  /** `drain`, then `close`, within `timeoutMs` together. */
   readonly stop: (timeoutMs?: number) => Promise<void>
 }
 
@@ -165,7 +169,13 @@ export function within(work: Promise<unknown>, ms: number, clock: Clock): Promis
 export const STOP_TIMEOUT_MS = 5_000
 
 /**
- * How long the drain on SIGTERM may take before the process exits anyway: inside the 30 s grace the compose file
- * gives, with room left for the last writes (`FLUSH_WAIT`).
+ * How long the drain on SIGTERM may take before basalt-server's lifecycle exits anyway (its `deadlineMs`): inside the
+ * 30 s grace the compose file gives.
  */
 export const DRAIN_DEADLINE_MS = 20_000
+
+/**
+ * How long the rooms and the listener may take on SIGTERM, together: the drain's deadline less the last writes'
+ * `FLUSH_WAIT` (5 s) and telemetry's shutdown bound (1.5 s), with half a second to spare.
+ */
+export const STOP_BUDGET_MS = 13_000
