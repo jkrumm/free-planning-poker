@@ -40,10 +40,6 @@ msgstr "Thema bearbeiten"
 msgid "Keep voting"
 msgstr "Weiter abstimmen"
 
-#: ../../apps/room/src/features/round/missing-seats.tsx
-msgid "Still thinking"
-msgstr "Überlegen noch"
-
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "Someone is waiting for your card"
 msgstr "Jemand wartet auf deine Karte"
@@ -51,6 +47,10 @@ msgstr "Jemand wartet auf deine Karte"
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "Cards revealed. Spread from {low} to {high}."
 msgstr "Karten aufgedeckt. Spanne von {low} bis {high}."
+
+#: ../../apps/room/src/features/round/missing-seats.tsx
+msgid "Not voted yet"
+msgstr "Noch nicht abgestimmt"
 
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "Cards revealed. No estimates."

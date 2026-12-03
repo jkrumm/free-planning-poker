@@ -8,7 +8,7 @@ import { useRoomContext } from '../../shell/room-context.tsx'
 import type { Voter } from './round.rules.ts'
 
 /**
- * Who is still thinking, each with a poke any seat may send. The room takes one effect per seat in 2 s, so after one
+ * Who has not voted, away and reconnecting players named as such, each with a poke any seat may send. The room takes one effect per seat in 2 s, so after one
  * poke every button rests that long.
  */
 export function MissingSeats(props: { readonly voters: readonly Voter[] }) {
@@ -23,8 +23,8 @@ export function MissingSeats(props: { readonly voters: readonly Voter[] }) {
   }, [resting, timers])
   const missing = props.voters.filter((voter) => !voter.voted)
   return (
-    <div data-testid="missing" className="flex flex-wrap items-center gap-2">
-      <p className="text-sm text-muted-foreground">{t`Still thinking`}</p>
+    <div data-testid="missing" className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <p className="text-sm text-muted-foreground">{t`Not voted yet`}</p>
       <ul className="contents">
         {missing.map(({ seat }) => {
           const name = seat.name
