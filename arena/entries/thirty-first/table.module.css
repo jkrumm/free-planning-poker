@@ -1,0 +1,591 @@
+/*
+ * thirty-first: one card board on the arena's tokens. Positions and sizes come from layout.ts as custom properties
+ * (--x, --y, --s) and inline boxes; durations and easings from motion.ts (--t31-*). No colour is written here as a value.
+ */
+
+.table {
+  --dir: 1;
+
+  position: relative;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+  background: var(--basalt-canvas);
+  color: var(--basalt-ink);
+  font-family: var(--basalt-font-sans);
+  font-size: var(--basalt-text-md);
+}
+
+.table:dir(rtl) {
+  --dir: -1;
+}
+
+/* The header: topic, round, and the one line that says where the round stands. */
+
+.head {
+  position: absolute;
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  gap: calc(var(--basalt-space) * 1);
+  min-inline-size: 0;
+}
+
+.topic {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-lg);
+  font-weight: var(--basalt-weight-strong);
+}
+
+.state {
+  margin: 0;
+  display: flex;
+  gap: calc(var(--basalt-space) * 3);
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--basalt-ink-muted);
+  font-size: var(--basalt-text-sm);
+}
+
+.table[data-compact='true'] .topic {
+  font-size: var(--basalt-text-md);
+}
+
+.table[data-compact='true'] .state {
+  gap: calc(var(--basalt-space) * 2);
+  font-size: var(--basalt-text-xs);
+}
+
+.outcome {
+  color: var(--basalt-ink);
+  font-weight: var(--basalt-weight-strong);
+}
+
+.rail {
+  position: absolute;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--basalt-ink-muted);
+  font-size: var(--basalt-text-xs);
+}
+
+/* The felt: one board, sized by the room. */
+
+.felt {
+  position: absolute;
+  box-sizing: border-box;
+  border: 6px solid color-mix(in srgb, var(--basalt-ink) 16%, transparent);
+  border-radius: var(--basalt-radius-card);
+  background:
+    radial-gradient(
+      ellipse at 50% 35%,
+      color-mix(in srgb, var(--basalt-canvas) 12%, transparent),
+      transparent 70%
+    ),
+    var(--fpp-felt);
+  box-shadow: var(--basalt-shadow-overlay);
+}
+
+/* Seats: every one is absolutely placed by layout.ts, in the DOM order of the view's seats. */
+
+.seats {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.seat {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  transform: translate(calc(var(--x) * var(--dir)), var(--y)) scale(var(--s));
+  transform-origin: top left;
+  perspective: 900px;
+}
+
+.table:dir(rtl) .seat {
+  transform-origin: top right;
+}
+
+.dealing {
+  animation-name: deal;
+  animation-duration: var(--t31-deal-duration);
+  animation-timing-function: var(--t31-deal-easing);
+  animation-fill-mode: backwards;
+}
+
+@keyframes deal {
+  from {
+    transform: translate(calc(var(--fx) * var(--dir)), var(--fy)) scale(1);
+  }
+}
+
+.seat[data-self] {
+  border-radius: var(--basalt-radius-ctrl);
+  outline: 3px solid var(--fpp-glow);
+  outline-offset: 3px;
+}
+
+/* A card: two faces that turn about the vertical axis. */
+
+.card {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  transform-style: preserve-3d;
+}
+
+.card[data-up='true'] {
+  transform: none;
+}
+
+.flipping {
+  animation-name: flip;
+  animation-duration: var(--t31-flip-duration);
+  animation-timing-function: var(--t31-flip-easing);
+  animation-fill-mode: backwards;
+}
+
+@keyframes flip {
+  from {
+    transform: rotateY(180deg);
+  }
+}
+
+.back,
+.face,
+.slot {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: var(--basalt-radius-ctrl);
+}
+
+.back,
+.face {
+  backface-visibility: hidden;
+}
+
+.back {
+  transform: rotateY(180deg);
+  background:
+    repeating-linear-gradient(
+      45deg,
+      color-mix(in srgb, var(--basalt-on-brand) 14%, transparent) 0 1px,
+      transparent 1px 7px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--basalt-on-brand) 14%, transparent) 0 1px,
+      transparent 1px 7px
+    ),
+    var(--fpp-card-back);
+  border: 3px solid color-mix(in srgb, var(--basalt-on-brand) 30%, transparent);
+  box-shadow: var(--basalt-shadow-raised);
+  color: var(--basalt-on-brand);
+}
+
+.face {
+  background: var(--fpp-card-face);
+  border: 1px solid var(--basalt-hairline);
+  box-shadow: var(--basalt-shadow-raised);
+  color: var(--basalt-ink);
+}
+
+.slot {
+  border: 1px dashed color-mix(in srgb, var(--basalt-canvas) 55%, transparent);
+  background: color-mix(in srgb, var(--basalt-canvas) 8%, transparent);
+}
+
+.seat[data-status='away'] .slot,
+.seat[data-status='gone'] .slot,
+.seat[data-status='reconnecting'] .slot {
+  border-style: dotted;
+  background: color-mix(in srgb, var(--basalt-ink) 14%, transparent);
+}
+
+.table[data-revealed='true'] .seat .slot {
+  border-style: dashed;
+  background: var(--basalt-inset);
+}
+
+/* The strip: a card's name, and on the face its value in the corner. */
+
+.strip {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 1);
+  block-size: var(--strip);
+  padding-inline: calc(var(--basalt-space) * 1.5);
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: var(--basalt-text-sm);
+  font-weight: var(--basalt-weight-medium);
+}
+
+.table[data-type='micro'] .strip {
+  padding-inline: calc(var(--basalt-space) * 1);
+  font-size: var(--basalt-text-micro);
+}
+
+.table[data-type='xs'] .strip {
+  font-size: var(--basalt-text-xs);
+}
+
+.table[data-type='md'] .strip {
+  font-size: var(--basalt-text-md);
+}
+
+.face .strip {
+  border-block-end: 1px solid var(--basalt-hairline);
+  background: var(--basalt-inset);
+}
+
+.slot .strip {
+  background: var(--basalt-card);
+  color: var(--basalt-ink);
+}
+
+.name {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.index {
+  font-family: var(--basalt-font-head);
+  font-weight: var(--basalt-weight-strong);
+}
+
+.value {
+  display: grid;
+  place-items: center;
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-display);
+  font-weight: var(--basalt-weight-strong);
+  line-height: var(--basalt-text-display-lh);
+}
+
+.value span {
+  transform: scale(var(--vs));
+}
+
+.note {
+  display: grid;
+  place-items: center;
+  padding: calc(var(--basalt-space) * 0.5);
+  min-inline-size: 0;
+}
+
+.chip {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-inline: calc(var(--basalt-space) * 1);
+  border-radius: var(--basalt-radius-chip);
+  background: var(--basalt-card);
+  color: var(--basalt-ink);
+  font-size: var(--basalt-text-micro);
+}
+
+.seat[data-chosen] .face {
+  border: 2px solid var(--basalt-ink);
+  outline: 4px solid var(--fpp-glow);
+}
+
+/* A spectator: a pill on the rail. */
+
+.pill {
+  display: flex;
+  align-items: center;
+  padding-inline: calc(var(--basalt-space) * 2.5);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-chip);
+  background: var(--basalt-inset);
+  color: var(--basalt-ink);
+  font-size: var(--basalt-text-xs);
+}
+
+/* Reactions: a bubble at the seat or the table, popping in once. */
+
+.bubble {
+  position: absolute;
+  inset-block-start: calc(var(--basalt-space) * -2.5);
+  inset-inline-end: calc(var(--basalt-space) * -2);
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-raised);
+  box-shadow: var(--basalt-shadow-overlay);
+  font-size: var(--basalt-text-md);
+  translate: calc(var(--i) * -70% * var(--dir)) 0;
+}
+
+.pop {
+  animation-name: pop;
+  animation-duration: var(--t31-pop-duration);
+  animation-timing-function: var(--t31-pop-easing);
+  animation-fill-mode: backwards;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+.tableFx {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* The piles' labels: each one settles the round on its value. */
+
+.label {
+  position: absolute;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-chip);
+  background: var(--basalt-card);
+  box-shadow: var(--basalt-shadow-raised);
+  color: var(--basalt-ink);
+  font: inherit;
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-lg);
+  font-weight: var(--basalt-weight-strong);
+  cursor: pointer;
+}
+
+.table[data-compact='true'] .label {
+  font-size: var(--basalt-text-sm);
+}
+
+.foot {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  border-radius: var(--basalt-radius-chip);
+  background: var(--basalt-card);
+  color: var(--basalt-ink);
+  font-size: var(--basalt-text-xs);
+  font-weight: var(--basalt-weight-medium);
+}
+
+.quiet {
+  cursor: default;
+  box-shadow: none;
+  color: var(--basalt-ink-muted);
+}
+
+.decided {
+  border-color: var(--basalt-ink);
+  background: var(--basalt-ink);
+  color: var(--basalt-canvas);
+}
+
+.rise {
+  animation-name: rise;
+  animation-duration: var(--t31-label-duration);
+  animation-timing-function: var(--t31-label-easing);
+  animation-fill-mode: backwards;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--basalt-space) * 2));
+  }
+}
+
+/* The countdown sits on the felt's rim. */
+
+.count {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.count span {
+  display: grid;
+  place-items: center;
+  min-inline-size: 36px;
+  padding-inline: calc(var(--basalt-space) * 3);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-ink);
+  box-shadow: var(--basalt-shadow-overlay);
+  color: var(--basalt-canvas);
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-lg);
+  font-weight: var(--basalt-weight-strong);
+}
+
+.center {
+  position: absolute;
+  display: grid;
+  place-items: center;
+}
+
+.center > div {
+  max-inline-size: 80%;
+  padding: calc(var(--basalt-space) * 4);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-raised);
+  box-shadow: var(--basalt-shadow-overlay);
+}
+
+/* The dock: the hand, the actions, the reactions. */
+
+.dock {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(var(--basalt-space) * 4);
+}
+
+.table[data-compact='true'] .dock {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: calc(var(--basalt-space) * 2);
+}
+
+.hand {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--basalt-space) * 1.5);
+  padding-block-start: calc(var(--basalt-space) * 2.5);
+}
+
+.handCard {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--basalt-input);
+  border-radius: var(--basalt-radius-ctrl);
+  background: var(--fpp-card-face);
+  box-shadow: var(--basalt-shadow-raised);
+  color: var(--basalt-ink);
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-lg);
+  font-weight: var(--basalt-weight-strong);
+  cursor: pointer;
+  transition-property: transform, box-shadow;
+  transition-duration: var(--t31-lift-duration);
+  transition-timing-function: var(--t31-lift-easing);
+}
+
+.table[data-compact='true'] .handCard {
+  font-size: var(--basalt-text-md);
+}
+
+.handCard:hover {
+  transform: translateY(calc(var(--basalt-space) * -1));
+}
+
+.handCard[aria-pressed='true'] {
+  border-color: var(--basalt-ink);
+  outline: 3px solid var(--fpp-glow);
+  box-shadow: var(--basalt-shadow-overlay);
+  transform: translateY(calc(var(--basalt-space) * -2.5));
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--basalt-space) * 3);
+  min-inline-size: 0;
+}
+
+.actions,
+.reactions {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 2);
+}
+
+.reactions {
+  gap: calc(var(--basalt-space) * 1);
+}
+
+.action {
+  block-size: 44px;
+  padding-inline: calc(var(--basalt-space) * 4);
+  border: 1px solid var(--basalt-input);
+  border-radius: var(--basalt-radius-ctrl);
+  background: var(--basalt-raised);
+  color: var(--basalt-ink);
+  font: inherit;
+  font-weight: var(--basalt-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.primary {
+  border-color: var(--basalt-ink);
+  background: var(--basalt-ink);
+  color: var(--basalt-canvas);
+}
+
+.react {
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  padding: 0;
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-raised);
+  font-size: var(--basalt-text-md);
+  cursor: pointer;
+}
+
+.table[data-compact='true'] .action {
+  block-size: 40px;
+  padding-inline: calc(var(--basalt-space) * 3);
+  font-size: var(--basalt-text-sm);
+}
+
+.table[data-compact='true'] .react {
+  inline-size: 32px;
+  block-size: 32px;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--basalt-ink);
+  outline-offset: 2px;
+}
