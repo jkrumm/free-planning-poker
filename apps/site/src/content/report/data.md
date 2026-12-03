@@ -24,4 +24,6 @@ Version 1 did not record which cards a round held. It did record single estimati
 
 ### What is left out
 
+A figure under the minimum shows no number, and neither does the smallest other figure of the same table, so that subtracting from the total reveals neither. For a card, the rooms counted are those the record shows playing it: version 1 kept only the lowest and highest card of a round, so for its rounds the count is lower than the truth.
+
 Custom decks are not counted among the cards, because their labels are the team's own words. Votes with a value that is no card of the deck are not counted as a card. On the day of the switch from version 1 to version 9, the cards version 1 recorded that morning are missing from the card totals.

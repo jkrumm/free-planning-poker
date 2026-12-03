@@ -9,7 +9,7 @@ import {
   type FiguresFile,
   MINIMUM,
   periodBefore,
-  publish,
+  publishSeries,
   type QueryRow,
 } from './figures.ts'
 
@@ -58,7 +58,7 @@ export async function dataFigures(args: {
             from: spec.span === 'period' ? period.from : (since ?? period.from),
             to: period.to,
           },
-          cells: rows.map((row) => publish(toRow(row))),
+          cells: publishSeries(rows.map(toRow), spec.partition),
         })
       }
       return answered

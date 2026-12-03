@@ -26,9 +26,8 @@ The marketing site: Astro 7.4, static output, on basalt-ui's `site` profile (`.b
 - **Strings.** Navigation and footer text is in `src/strings.en.ts`; page bodies are content in the `.astro` files. The words are `text`, never `title` or `label`: basalt's `label-literal` rule reads the room's catalogue and cannot see this module (basalt-ui issue_4457; `src/data/next.ts` waives line by line until it ships).
 - **The look.** Before changing `src/layouts/base.astro`, `src/lib/chrome.ts`, `donationUrl`, the token files, `basaltAstro()` in `astro.config.ts` or the theme, Read `docs/site-look.md`: the layout, the header and footer links, the donation switch, the stored theme choice shared with the room.
 - **Legal pages.** Every figure `/privacy` prints is a fact in `src/lib/privacy-facts.ts`, backed by a constant in `apps/api/src/db/holds.ts` or a quoted sentence of `docs/v9/ARCHITECTURE.md`; `privacy-facts.test.ts` fails when either moves, so change the page's number there, not in the page. `/imprint` is v1's text (`test/fixtures/v1-imprint.ts`) and publishes no address or e-mail on purpose. The contact form's limits are v1's (`src/lib/contact.ts`); it posts to `POST /api/contact`, whose answers (`v9-api-contact`: 400, 429, 503, 502) `answerFor` maps to four messages.
-- **`/analytics`.** Before changing `src/components/stats` or `src/lib/stats-snapshot.ts`, Read `docs/site-stats.md`.
+- **`/analytics`, `/data`.** Before changing `src/components/stats` or `src/lib/stats-snapshot.ts`, Read `docs/site-stats.md`; before `src/content/report`, `src/data/figures.json` or `src/pages/[report]*`, Read `apps/api/src/jobs/data-figures/AGENTS.md`.
 - **`/self-hosting`.** Its `<pre data-commands>` blocks are what `selfhost.yml` runs; no braces or `<` inside one.
-- **`/data`.** The yearly figures: the one entry `src/content/report/data.md` (title, method text, the draft flag the owner removes) and `src/data/figures.json`, written by `make data-figures` and never by hand (`apps/api/src/jobs/data-figures/AGENTS.md`). The page and `/data.json` (`src/pages/[report]*`) exist only where `reportEntry` shows the entry, so production links neither while it is a draft.
 - **Blog.** `src/pages/blog/` builds `/blog` and `/blog/rss.xml` only while `sectionEntries('blog')` is non-empty; the footer links `/blog` on the same condition. The generic `[section]` route skips blog. `updated` is set by hand, when the body changes.
 
 ## The edge
@@ -50,7 +49,3 @@ Before changing `src/components/schema`, `src/layouts/base.astro` or `src/integr
 ## Content collections
 
 Before changing `src/content/vs`, `src/content/glossary`, `src/content/guides` or `src/content/pillar`, Read `docs/site-content.md`: the rules for the comparisons, glossary entries, guides and the pillar page.
-
-## Left out of v1's pages on purpose
-
-The room form and screenshots of `/`, the Todoist board of `/roadmap`, the footer's release tag, the icon and manifest links.

@@ -18,18 +18,20 @@ export type FigureSpec = {
   readonly measure: Measure
   /** `period`: the query takes the period's two bounds. `record`: everything up to the period's end. */
   readonly span: 'period' | 'record'
+  /** The cells of a series add up to a total, so a hidden cell must not be the only one (`publishSeries`). */
+  readonly partition: boolean
 }
 
 /** Each figure is the query `queries/<id>.sql`. */
 export const FIGURES: readonly FigureSpec[] = [
-  { id: 'consensus', measure: 'rate', span: 'period' },
-  { id: 'consensus-by-voters', measure: 'rate', span: 'period' },
-  { id: 'cards', measure: 'share', span: 'period' },
-  { id: 'duration', measure: 'value', span: 'period' },
-  { id: 'duration-bands', measure: 'share', span: 'period' },
-  { id: 'weekdays', measure: 'share', span: 'period' },
-  { id: 'hours', measure: 'share', span: 'period' },
-  { id: 'years', measure: 'count', span: 'record' },
+  { id: 'consensus', measure: 'rate', span: 'period', partition: false },
+  { id: 'consensus-by-voters', measure: 'rate', span: 'period', partition: true },
+  { id: 'cards', measure: 'share', span: 'period', partition: true },
+  { id: 'duration', measure: 'value', span: 'period', partition: false },
+  { id: 'duration-bands', measure: 'share', span: 'period', partition: true },
+  { id: 'weekdays', measure: 'share', span: 'period', partition: true },
+  { id: 'hours', measure: 'share', span: 'period', partition: true },
+  { id: 'years', measure: 'count', span: 'record', partition: true },
 ]
 
 export type QueryRow = {
@@ -76,6 +78,28 @@ export function publish(row: QueryRow): Cell {
   const { series, cell, count, total, rooms, value } = row
   if (count < MINIMUM.count || rooms < MINIMUM.rooms) return { series, cell, suppressed: true }
   return { series, cell, count, total, rooms, ...(value === null ? {} : { value }) }
+}
+
+/**
+ * The cells of one figure as published. In a partition, a hidden cell could be had back by subtracting the shown ones
+ * from the total, so wherever a series hides one, its smallest showable cell is hidden with it: subtraction then gives
+ * only the sum of a group that holds a cell above both minimums.
+ */
+export function publishSeries(rows: readonly QueryRow[], partition: boolean): Cell[] {
+  const cells = rows.map(publish)
+  if (!partition) return cells
+  const companions = new Set<Cell>()
+  for (const series of new Set(cells.map((cell) => cell.series))) {
+    const own = cells.filter((cell) => cell.series === series)
+    if (!own.some((cell) => 'suppressed' in cell)) continue
+    const [smallest] = own
+      .flatMap((cell) => ('suppressed' in cell ? [] : [cell]))
+      .toSorted((a, b) => a.count - b.count)
+    if (smallest !== undefined) companions.add(smallest)
+  }
+  return cells.map((cell) =>
+    companions.has(cell) ? { series: cell.series, cell: cell.cell, suppressed: true } : cell,
+  )
 }
 
 const percent = (part: number, of: number) => `${((100 * part) / of).toFixed(1)} %`

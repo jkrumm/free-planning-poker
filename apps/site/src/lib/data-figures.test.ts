@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { cellOf, figureOf, type FiguresFile, figures, modifiedOn, totalOf } from './data-figures.ts'
+import { cellOf, figureOf, type FiguresFile, figures, totalOf } from './data-figures.ts'
+import { modifiedOn } from './modified-on.ts'
 
 const root = join(import.meta.dir, '..', '..', '..', '..')
 const sha256 = (path: string) =>
@@ -48,11 +49,32 @@ describe('the figures of /data', () => {
     expect(leaking).toEqual([])
   })
 
+  test.each([
+    ['the page', figures],
+    ['the fixture', fixture],
+  ])('no hidden cell of %s can be had back by subtraction', (_name, file) => {
+    // Every figure but the two single-cell ones splits a total into cells.
+    const partitions = file.figures.filter((one) => !['consensus', 'duration'].includes(one.id))
+    const recoverable = partitions.flatMap((figure) => {
+      return [...new Set(figure.cells.map((cell) => cell.series))].flatMap((series) => {
+        const own = figure.cells.filter((cell) => cell.series === series)
+        const shown = own.flatMap((cell) => ('count' in cell ? [cell] : []))
+        const total = shown[0]?.total
+        if (total === undefined || shown.length === own.length) return []
+        const rest = total - shown.reduce((sum, cell) => sum + cell.count, 0)
+        return own.length - shown.length >= 2 && rest >= file.minimum.count
+          ? []
+          : [`${figure.id} ${series}: ${rest} left over`]
+      })
+    })
+    expect(recoverable).toEqual([])
+  })
+
   test('a cell under the minimum reads as absent, and a series keeps its total', () => {
     const file = fixture
     const byVoters = figureOf('consensus-by-voters', file)
     expect(cellOf(byVoters, '10+')).toBeUndefined()
-    expect(cellOf(byVoters, '2')?.value).toBe(120)
+    expect(cellOf(byVoters, '3-4')?.value).toBe(0)
     expect(totalOf(byVoters)).toBe(745)
     expect(() => figureOf('nothing', file)).toThrow()
   })

@@ -62,8 +62,10 @@ describe('make data-figures', () => {
   test('a cell under the minimum is written without a number, and a rerun names what changed', async () => {
     const written = (await Bun.file(fixture('figures.json')).json()) as FiguresFile
     const cellsOf = (id: string) => written.figures.find((figure) => figure.id === id)?.cells ?? []
-    // Ten voters: 40 rounds. Seven voters: 150 rounds, but of 3 rooms.
+    // Ten voters: 40 rounds. Seven voters: 150 rounds, but of 3 rooms. Two voters is the smallest showable, hidden
+    // with them so that subtraction from the total gives no single cell.
     expect(cellsOf('consensus-by-voters').filter((cell) => 'suppressed' in cell)).toEqual([
+      { series: '', cell: '2', suppressed: true },
       { series: '', cell: '7-9', suppressed: true },
       { series: '', cell: '10+', suppressed: true },
     ])

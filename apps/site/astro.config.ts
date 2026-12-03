@@ -10,6 +10,7 @@ import { join } from 'node:path'
 import figures from './src/data/figures.json'
 import { readContentIndex, readEntryDate } from './src/lib/content-index.ts'
 import { reportRoot } from './src/lib/content-root.ts'
+import { modifiedOn } from './src/lib/modified-on.ts'
 import { siteOrigin } from './src/lib/site.ts'
 import { sitemapOptions } from './src/lib/sitemap.ts'
 import { resolveTarget } from './src/lib/target.ts'
@@ -18,9 +19,7 @@ import { strings } from './src/strings.en.ts'
 // The same rule the content reader uses: beta builds drafts, anything else is production.
 const target = resolveTarget(process.env.FPP_SITE_TARGET)
 // /data changed when its entry did, or when its figures were computed again.
-const reportDate = new Date(
-  Math.max(readEntryDate(join(reportRoot, 'data.md')).getTime(), Date.parse(figures.generatedOn)),
-)
+const reportDate = modifiedOn(readEntryDate(join(reportRoot, 'data.md')), figures.generatedOn)
 
 export default defineConfig({
   // Every build names production, so canonical links never point at the beta host (its noindex header is _headers').

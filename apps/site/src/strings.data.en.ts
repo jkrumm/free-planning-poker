@@ -6,11 +6,12 @@ export const dataStrings = {
   to: 'to',
   computed: 'Figures computed on',
   query: 'Query',
-  tooFew: 'too few to show',
+  tooFew: 'not shown',
   minimum: {
     before: 'A figure is shown only where it counts at least',
     between: 'rounds (or votes, for a card) from at least',
-    after: 'rooms.',
+    after:
+      'rooms. Where one is not, a second one is held back with it, so it cannot be worked out from the rest.',
   },
   agreement: {
     heading: 'How often teams agree',

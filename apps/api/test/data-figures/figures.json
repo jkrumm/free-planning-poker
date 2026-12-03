@@ -43,10 +43,7 @@
         {
           "series": "",
           "cell": "2",
-          "count": 120,
-          "total": 745,
-          "rooms": 12,
-          "value": 120
+          "suppressed": true
         },
         {
           "series": "",
@@ -79,7 +76,7 @@
     {
       "id": "cards",
       "query": "apps/api/src/jobs/data-figures/queries/cards.sql",
-      "sha256": "693c97a39b26a7eb4c0e8052a8bed162590acfe2b713c557c468b8799b7499aa",
+      "sha256": "58ee6018b2860a2de26053a5cbc1b240e88d8f3577d36a02f4ff261060d2257a",
       "measure": "share",
       "span": {
         "from": "2025-06-01",
@@ -96,9 +93,7 @@
         {
           "series": "fibonacci",
           "cell": "3",
-          "count": 600,
-          "total": 1840,
-          "rooms": 38
+          "suppressed": true
         },
         {
           "series": "fibonacci",
@@ -161,9 +156,7 @@
         {
           "series": "",
           "cell": "under-30s",
-          "count": 120,
-          "total": 640,
-          "rooms": 12
+          "suppressed": true
         },
         {
           "series": "",
@@ -218,9 +211,7 @@
         {
           "series": "",
           "cell": "3",
-          "count": 130,
-          "total": 855,
-          "rooms": 15
+          "suppressed": true
         },
         {
           "series": "",
@@ -254,9 +245,7 @@
         {
           "series": "",
           "cell": "10",
-          "count": 130,
-          "total": 855,
-          "rooms": 15
+          "suppressed": true
         },
         {
           "series": "",

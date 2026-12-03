@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'bun:test'
-import { changes, type FiguresFile, MINIMUM, periodBefore, publish } from './figures.ts'
+import {
+  changes,
+  type FiguresFile,
+  MINIMUM,
+  periodBefore,
+  publish,
+  publishSeries,
+} from './figures.ts'
 
 const row = { series: '', cell: 'all', count: 100, total: 100, rooms: 10, value: 40 }
 
@@ -18,6 +25,14 @@ const file = (value: number): FiguresFile => ({
       cells: [publish({ ...row, value })],
     },
   ],
+})
+
+const cellRow = (series: string, name: string, count: number) => ({
+  ...row,
+  series,
+  cell: name,
+  count,
+  value: null,
 })
 
 describe('the yearly figures', () => {
@@ -40,6 +55,19 @@ describe('the yearly figures', () => {
     const hidden = { series: '', cell: 'all', suppressed: true as const }
     expect(publish({ ...row, count: MINIMUM.count - 1 })).toEqual(hidden)
     expect(publish({ ...row, rooms: MINIMUM.rooms - 1 })).toEqual(hidden)
+  })
+
+  test('a hidden cell of a partition takes the smallest showable one with it, per series', () => {
+    const rows = [
+      cellRow('a', 'small', 25),
+      cellRow('a', 'big', 900),
+      cellRow('a', 'mid', 300),
+      cellRow('b', 'all-shown', 120),
+    ]
+    const shown = (partition: boolean) =>
+      publishSeries(rows, partition).flatMap((one) => ('suppressed' in one ? [] : [one.cell]))
+    expect(shown(true)).toEqual(['big', 'all-shown'])
+    expect(shown(false)).toEqual(['big', 'mid', 'all-shown'])
   })
 
   test('a rerun names each cell whose number moved', () => {
