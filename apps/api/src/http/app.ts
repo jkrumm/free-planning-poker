@@ -1,3 +1,4 @@
+import type { HealthReport } from 'basalt-server/lifecycle'
 import { Elysia, t } from 'elysia'
 import { historyRoutes } from './history.ts'
 import { type MessagesApi, messageRoutes } from './messages.ts'
@@ -9,11 +10,10 @@ export type BuildInfo = {
   readonly commit: string
 }
 
-/**
- * `degraded`: Postgres is away; rooms play on from memory and their writes wait. `draining`: the process got SIGTERM and
- * hands its rooms on, answered 503 so the proxy stops routing here (docs/v9/ARCHITECTURE.md, Server).
- */
-export type Health = 'ok' | 'degraded' | 'draining'
+/** What the probe of Postgres finds. `degraded`: Postgres is away; rooms play on from memory and their writes wait. */
+export type Health = 'ok' | 'degraded'
+
+const REPORT = { version: t.String(), reasons: t.Array(t.String()) }
 
 /** The HTTP API under `/api`. Everything it needs arrives as an argument; it reads no environment. */
 export function createApp(deps: {
@@ -25,21 +25,26 @@ export function createApp(deps: {
   readonly origins: ReadonlySet<string>
   /** The client a request comes from, for the limits on messages. */
   readonly client: (request: Request) => string
-  readonly health: () => Promise<Health>
+  /**
+   * basalt-server's health report: `draining` once the process got SIGTERM and hands its rooms on, answered 503 so the
+   * proxy stops routing here (docs/v9/ARCHITECTURE.md, Server).
+   */
+  readonly health: () => Promise<HealthReport>
 }) {
   return new Elysia({ prefix: '/api' })
     .get(
       '/health',
       {
         response: {
-          200: t.Object({ status: t.Union([t.Literal('ok'), t.Literal('degraded')]) }),
-          503: t.Object({ status: t.Literal('draining') }),
+          200: t.Object({ status: t.Union([t.Literal('ok'), t.Literal('degraded')]), ...REPORT }),
+          503: t.Object({ status: t.Literal('draining'), ...REPORT }),
         },
       },
       async ({ status }) => {
-        const health = await deps.health()
-        if (health === 'draining') return status(503, { status: health })
-        return status(200, { status: health })
+        const { status: state, version, reasons } = await deps.health()
+        if (state === 'draining')
+          return status(503, { status: state, version, reasons: [...reasons] })
+        return status(200, { status: state, version, reasons: [...reasons] })
       },
     )
     .get('/version', { response: t.Object({ version: t.String(), commit: t.String() }) }, () => ({

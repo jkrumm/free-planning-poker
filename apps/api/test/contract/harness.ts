@@ -13,7 +13,7 @@ import type { Spa } from '../../src/http/spa.ts'
 import { timerClock } from '../../src/ws/clock.ts'
 import { clientOf, type RoomServer, type RoomServerOptions } from '../../src/ws/edge.ts'
 import { serveBun } from '../../src/ws/bun.transport.ts'
-import { NO_MESSAGES, NO_ROOMS, NO_STATS } from '../support.ts'
+import { NO_MESSAGES, NO_ROOMS, NO_STATS, HEALTHY } from '../support.ts'
 import { ORIGIN } from './client.ts'
 
 /**
@@ -60,7 +60,7 @@ export async function startServer(
         messages: options.messages ?? NO_MESSAGES,
         origins: new Set([ORIGIN]),
         client: clientOf(options.clientIpHeader),
-        health: async () => 'ok',
+        health: HEALTHY,
       }),
     rooms: rooms.directory,
     ports: {
