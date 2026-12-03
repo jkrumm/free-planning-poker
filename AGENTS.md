@@ -10,7 +10,7 @@ Arrows point down this table only. `boundaries.toml` holds it as data; `make che
 |-|-|-|-|
 | `apps/site` | shell at its entry | Astro marketing site | table, room-core, telemetry |
 | `apps/room` | shell at `src/main.tsx` | Vite SPA: the room | table, room-client, room-core, telemetry, i18n |
-| `apps/api` | shell at `src/main.ts`; `src/ws`, `db`, `app`, `jobs` adapter | Elysia API, WebSocket server, Postgres, jobs | room-core, telemetry |
+| `apps/api` | shell at `src/main.ts`; `src/ws`, `db`, `app`, `jobs` adapter | Elysia API on basalt-server, WebSocket server, Postgres, jobs | room-core, telemetry |
 | `apps/arena`, `arena` | | table arena gallery and entries | table, room-core |
 | `packages/table` | `src/layout.ts` pure | the game surface as React components | room-core (types only) |
 | `packages/room-client` | adapter | headless client | room-core |
