@@ -314,7 +314,10 @@ export type NackReason =
 
 // Fx: ephemeral, no seq, never stored (invariant 8).
 
-export type Fx = Def<'seat.react', { readonly emoji: string; readonly to: SeatIndex | null }>
+export type Fx =
+  | Def<'seat.react', { readonly emoji: string; readonly to: SeatIndex | null }>
+  /** A nudge to a seat that has not voted yet. */
+  | Def<'seat.poke', { readonly to: SeatIndex }>
 export type FxType = Fx['type']
 
 // Frames. Every frame is a JSON object named by `frame`.

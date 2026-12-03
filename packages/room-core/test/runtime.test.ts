@@ -390,6 +390,26 @@ describe('limits', () => {
   })
 })
 
+describe('the poke', () => {
+  test("reaches the room from a spectator's seat, with its sender, and shares the fx limit", async () => {
+    const room = harness()
+    const ada = await room.connect()
+    const bo = await room.connect({ name: 'Bo' })
+    await room.send(ada, { type: 'seat.setRole', payload: { seat: 0, role: 'spectator' } })
+    await room.runtime.receive(
+      ada,
+      JSON.stringify({ frame: 'fx', type: 'seat.poke', payload: { to: 1 } }),
+    )
+    await room.runtime.receive(
+      ada,
+      JSON.stringify({ frame: 'fx', type: 'seat.react', payload: { emoji: '👍', to: null } }),
+    )
+    expect(room.of(bo).filter((frame) => frame.frame === 'fx')).toEqual([
+      { frame: 'fx', seat: 0 as SeatIndex, type: 'seat.poke', payload: { to: 1 as SeatIndex } },
+    ])
+  })
+})
+
 describe('rounds and timers', () => {
   test('auto reveal counts down on the clock port and a player can cancel it', async () => {
     const room = harness()

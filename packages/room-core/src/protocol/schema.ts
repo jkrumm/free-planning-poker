@@ -259,6 +259,7 @@ export const EventSchema = z.discriminatedUnion('type', [
 
 export const FxSchema = z.discriminatedUnion('type', [
   def('seat.react', z.object({ emoji: z.string().min(1).max(16), to: SeatIndexSchema.nullable() })),
+  def('seat.poke', z.object({ to: SeatIndexSchema })),
 ])
 
 // Frames.

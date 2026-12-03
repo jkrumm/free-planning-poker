@@ -85,7 +85,7 @@ export const EVENT_TYPES = [
   'room.slugChanged',
 ] as const satisfies readonly EventType[]
 
-export const FX_TYPES = ['seat.react'] as const satisfies readonly FxType[]
+export const FX_TYPES = ['seat.react', 'seat.poke'] as const satisfies readonly FxType[]
 
 export const NACK_REASONS = [
   'invalid',
@@ -125,6 +125,8 @@ export const LIMITS = {
   /** Applied command ids a room remembers to answer a repeat without applying it again. */
   appliedLog: 256,
   revealCountdownMax: 10,
+  /** One `fx` per seat in this many milliseconds, whatever its type. */
+  fxIntervalMs: 2_000,
 } as const
 
 // Every member of each union is listed: these fail to compile when a type gains a name its list lacks.

@@ -2,13 +2,14 @@
  * The runtime's limits as plain data and pure functions, so the simulator can check them from the outside
  * (docs/v9/ARCHITECTURE.md, Protocol: limits from the first version). Every time is the clock port's.
  */
+import { LIMITS } from '../protocol/names.ts'
 
 export const RUNTIME_LIMITS = {
   /** Frames a connection may send at once, and how many it earns back per second. */
   burst: 10,
   refillPerSecond: 5,
   /** One `fx` per seat in this many milliseconds, counted by the process that owns the room (fx are never stored). */
-  fxIntervalMs: 2_000,
+  fxIntervalMs: LIMITS.fxIntervalMs,
   /** Refused frames within `strikeWindowMs` that close a socket with 4008. */
   strikes: 10,
   strikeWindowMs: 10_000,

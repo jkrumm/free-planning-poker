@@ -98,27 +98,64 @@ describe('seats', () => {
   })
 })
 
-describe('roles: every player runs the room, a spectator watches', () => {
-  test('a spectator may not vote, reveal, settle, move on, edit the queue, kick or change settings', () => {
+describe('roles: every seat runs the room, a spectator holds no card', () => {
+  test('a spectator may not vote or take a vote back', () => {
     const { room, players, watchers } = table(1, 1)
     const s = watchers[0]!
     vote(room, players[0]!, '5')
     expectRejected(vote(room, s, '5'), 'forbidden')
-    expectRejected(reveal(room, s), 'forbidden')
-    expectRejected(next(room, s), 'forbidden')
-    expectRejected(add(room, s, 'A'), 'forbidden')
     expectRejected(
-      send(room, s, { type: 'seat.kick', payload: { seat: players[0]! } }),
+      send(room, s, { type: 'poker.clearVote', payload: { round: current(room).id } }),
       'forbidden',
     )
-    expectRejected(settings(room, s, { autoReveal: true }), 'forbidden')
-    expectRejected(send(room, s, { type: 'room.setTitle', payload: { name: 'Mine' } }), 'forbidden')
-    expectRejected(
-      send(room, s, { type: 'seat.setRole', payload: { seat: players[0]!, role: 'spectator' } }),
-      'forbidden',
+    expect(current(room).votes.map((cast) => cast.seat)).toEqual([players[0]!])
+  })
+
+  test('a spectator runs the round: topics, reveal, re-vote, settle and the next topic', () => {
+    const { room, players, watchers } = table(2, 1)
+    const s = watchers[0]!
+    const topic = room.state.topics[0]!.id
+    expect(
+      types(
+        send(room, s, {
+          type: 'topic.update',
+          payload: { topic, title: 'Checkout', url: null, ref: null },
+        }),
+      ),
+    ).toEqual(['topic.updated'])
+    expect(types(add(room, s, 'Search'))).toEqual(['topic.added'])
+    vote(room, players[0]!, '3')
+    vote(room, players[1]!, '8')
+    expect(types(reveal(room, s))).toEqual(['poker.revealed'])
+    expect(types(revote(room, s))).toEqual(['poker.roundStarted'])
+    vote(room, players[0]!, '5')
+    vote(room, players[1]!, '8')
+    reveal(room, s)
+    expect(types(settle(room, s, '5'))).toEqual(['topic.decided'])
+    expect(types(next(room, s))).toEqual(['topic.closed', 'topic.activated', 'poker.roundStarted'])
+    expect(check(room.state)).toEqual([])
+  })
+
+  test('a spectator runs the seats and the settings, and stops a countdown', () => {
+    const { room, players, watchers } = table(2, 1)
+    const s = watchers[0]!
+    expect(types(settings(room, s, { autoReveal: true }))).toEqual(['room.settingsChanged'])
+    vote(room, players[0]!, '3')
+    expect(types(vote(room, players[1]!, '8'))).toEqual(['poker.voted', 'poker.countdownStarted'])
+    expect(
+      types(send(room, s, { type: 'poker.cancelReveal', payload: { round: current(room).id } })),
+    ).toEqual(['poker.countdownCancelled'])
+    expect(types(send(room, s, { type: 'room.setTitle', payload: { name: 'Mine' } }))).toEqual([
+      'room.titleChanged',
+    ])
+    expect(
+      types(
+        send(room, s, { type: 'seat.setRole', payload: { seat: players[0]!, role: 'spectator' } }),
+      ),
+    ).toContain('seat.roleChanged')
+    expect(types(send(room, s, { type: 'seat.kick', payload: { seat: players[1]! } }))).toContain(
+      'seat.kicked',
     )
-    reveal(room, players[0]!)
-    expectRejected(settle(room, s, '5'), 'forbidden')
   })
 
   test('a spectator may rename itself, become a player and leave', () => {
