@@ -56,6 +56,17 @@ export function RoomShell(props: { readonly slug: string; readonly children: Rea
   const gates = useRef(new Set<CommandGate>())
   // A new notice is a new object, so the same words said twice stay another full while.
   const [passing, setPassing] = useState<{ readonly text: string } | null>(null)
+  // A switch to another room starts with none of the last room's notices, panels or sheets. The state above is not
+  // drawn anew with the room, so it is reset here, as the render happens, before anything of the old room paints.
+  const [sessionSeen, setSessionSeen] = useState(room.session)
+  if (sessionSeen !== room.session) {
+    setSessionSeen(room.session)
+    setPassing(null)
+    setNotice(null)
+    setPanel(null)
+    setSettingsOpen(false)
+    setPaletteOpen(false)
+  }
   useEffect(() => {
     if (passing === null) return
     const handle = timers.setTimeout(() => setPassing(null), NOTICE_MS)
