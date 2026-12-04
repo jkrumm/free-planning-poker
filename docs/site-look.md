@@ -16,7 +16,7 @@ basalt-ui puts two inline scripts in the head of every page: the theme boot (`th
 
 ## Upstream
 
-What the profile lacked is filed in basalt-ui: `label-literal` on a site's per-language strings module (issue_4457, waived line by line in `src/data/next.ts`), `basaltShiki`'s type (issue_4470, a cast in `astro.config.ts`), the manifest profile and typescript that `init` replaced (issue_4413).
+What the profile lacked is filed in basalt-ui: `basaltShiki`'s type (issue_4470, a cast in `astro.config.ts`), the manifest profile and typescript that `init` replaced (issue_4413).
 
 ## Left out of v1's pages on purpose
 

@@ -62,7 +62,7 @@ Component tests are `bun test` on happy-dom; layout, axe and screenshots are `ma
 - `factory plan check` and `factory project check` run inside `check-fast` only where the factory CLI exists; run `make check-fast` locally after editing `docs/plan.yaml` or `project.yaml`.
 - Time lost to something these files did not say: add the line to the nearest `AGENTS.md` or rule (this file: 12,000 bytes, basalt's block included).
 
-<!-- basalt:begin 3.2.0 -->
+<!-- basalt:begin 3.3.0 -->
 
 ## basalt-ui (managed — do not hand-edit)
 

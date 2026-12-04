@@ -27,6 +27,7 @@ export const dataStrings = {
   },
   cards: {
     heading: 'Which cards are played',
+    caption: 'Votes by card, {deck}',
     card: 'Card',
     votes: 'Votes',
     share: 'Share of the deck',
@@ -39,6 +40,7 @@ export const dataStrings = {
     longest: 'and a quarter take longer than',
     measured: 'Rounds measured:',
     leftOut: 'Left out as under a second or over an hour:',
+    caption: 'Rounds by how long they took',
     length: 'Length of the round',
     rounds: 'Rounds',
     share: 'Share',
@@ -55,6 +57,8 @@ export const dataStrings = {
   },
   when: {
     heading: 'When rounds happen',
+    weekdayCaption: 'Rounds by weekday',
+    hourCaption: 'Rounds by hour of the day',
     weekday: 'Weekday (UTC)',
     hour: 'Hour of the day (UTC)',
     rounds: 'Rounds',
@@ -63,6 +67,7 @@ export const dataStrings = {
   },
   years: {
     heading: 'Rounds over the years',
+    caption: 'Rounds by year',
     year: 'Year',
     rounds: 'Rounds',
   },

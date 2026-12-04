@@ -3,7 +3,7 @@ import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { Alert } from 'basalt-ui/ui/alert'
 import { Button } from 'basalt-ui/ui/button'
-import { Card } from 'basalt-ui/ui/card'
+import { Card, CardBand } from 'basalt-ui/ui/card'
 import { Status } from 'basalt-ui/ui/status'
 import type { ComponentType, ReactNode } from 'react'
 import { useAppEnv } from '../app-env.tsx'
@@ -61,9 +61,8 @@ export function StatusCard(props: {
 }) {
   return (
     <Card className="w-full max-w-md" data-testid="status-screen">
-      <div className="flex flex-col gap-4 p-4">
-        {/* oxlint-disable-next-line basalt/primitive-bypass -- CardBand truncates its title, and a screen's title must wrap in every language (the harness's overflow check); filed upstream */}
-        <h2 className="text-lg font-semibold text-foreground">{props.title}</h2>
+      <CardBand title={props.title} headingLevel={2} wrap />
+      <div className="flex flex-col gap-4 px-(--basalt-card-edge) pt-2 pb-4">
         <div className="flex flex-col gap-3 text-muted-foreground">{props.children}</div>
         {props.action === undefined ? null : (
           <div className="flex flex-wrap gap-2">{props.action}</div>

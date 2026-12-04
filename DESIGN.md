@@ -21,12 +21,13 @@ _A person writes this: what the app is for, who reads it, the tone it keeps. Age
 ## Series
 
 The color of a metric is authored once, as a `{ light, dark }` pair under `series.<group>.<key>` in
-apps/room/basalt.tokens.ts; a chart takes the pair, an HTML mark `groupTokens('<group>', …)`'s variable. A
+apps/room/src/basalt.tokens.ts; a chart takes the pair, an HTML mark `groupTokens('<group>', …)`'s variable. A
 series earns a hue for a trend, a status or a split a reader must tell apart; the rest stay neutral.
 
-| Series     | Key | Why it earned a hue |
-| ---------- | --- | ------------------- |
-| _none yet_ |     |                     |
+| Series | Key | Why it earned a hue |
+|-|-|-|
+| `insights` | `rounds` | the Insights panel's line of rounds per session, the trend a reader follows |
+| `insights` | `wins` | the bars of the cards that won, a count of another kind than the line above |
 
 ## Deviations
 
