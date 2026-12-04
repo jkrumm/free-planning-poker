@@ -91,12 +91,12 @@ export function Bookings({ rows }: { rows: readonly Booking[] }) {
 
 ## Phone and the 390 px check
 
-- Below 480 px each row is a list row (`phone: 'cards'`, the default): title, up to two muted values, the answering value at the right edge, the rest behind a tap. Slots fill in this order: a slot a column names, then a meter, a delta or a status column, then text and numbers in declaration order; `card: 'value'` names the answer. `phone: 'fields'` is the label-and-value grid for a table of facts.
+- Below 480 px each row is a list row (`phone: 'cards'`, the default): title, up to two muted values (and one `card: 'meta'` column left out, on a second line), the answering value at the right edge, the rest behind a tap. A category that is no state: `c.status`, `dot: false`. Slots fill in this order: a slot a column names, then a meter, a delta or a status column, then text and numbers in declaration order; `card: 'value'` names the answer. `phone: 'fields'` is the label-and-value grid for a table of facts.
 - `phone: 'scroll'` keeps a numeric matrix a table, and only where the first column answers the question: it pins the first column and pushes every other off screen. Otherwise `priority` keeps the answer column and drops the rest.
-- A table whose phone rows run past one screen at 390 is `phone: 'columns'` (the name, the card's `value` and the first `meta` that draws a meter, a delta or a status, else the first `meta`, as a table, the rest in the row's details). Decide from the 390 shot, not a row count. `columns` keeps three columns, so the answering column is among them: set its `priority` or a `card` slot.
+- A table whose phone rows run past one screen at 390 is `phone: 'columns'` (the name, the card's `value` and the first `meta` that draws a meter, a delta or a status, else the first `meta`, as a table, the rest in the row's details). Decide from the 390 shot. Keep the answering column among the three: set its `priority` or a `card` slot.
 - Every column that answers the question sets its `card` slot (`c.meter(key, { max, card })` too), since a column without one takes the kit's order and can drop at 390.
-- The default row prints no header, so a header need not read beside its value (the sheet and `fields` still print it). A unit travels in the cell, never only in the header.
-- Every column's data must be reachable, and the row draws four. With `detail`, a tap opens it, so it writes the columns the row leaves out; with `onRowActivate`, the row navigates and a Details door opens the sheet; with neither, a tap opens the auto sheet of every column. Render at 390 and count: a column that appears nowhere is a defect.
+- The default row prints no header (the sheet and `fields` do). A unit travels in the cell, never only in the header.
+- Every column's data must be reachable, and the row draws only some. With `detail`, a tap opens it, so it writes the columns the row leaves out; with `onRowActivate`, the row navigates and a Details door opens the sheet; with neither, a tap opens the auto sheet of every column. A column that appears nowhere at 390 is a defect.
 - A phone row's primary name takes one line and may be cut with an ellipsis ([phone](phone.md) § A long name in a row); the full name stays one press away and in the accessible name.
 
 ## Selection
