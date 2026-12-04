@@ -74,7 +74,7 @@ function route() {
     const owner = roots
       .map((root, i) => [root, profiles[i]])
       .filter(([root]) => root === '.' || rel.startsWith(`${root}/`))
-      .sort((a, b) => b[0].length - a[0].length)[0]
+      .toSorted((a, b) => b[0].length - a[0].length)[0]
     return owner === undefined || owner[1] === 'tokens' ? [] : [{ abs, profile: owner[1] }]
   })
   if (ui.length === 0) return
