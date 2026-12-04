@@ -95,13 +95,20 @@ jobs:
           cp deploy/compose.yml "$dir/compose.yml"
           cp deploy/.env.example "$dir/.env"
           cd "$dir"
-          if out=$(docker compose up -d 2>&1); then echo "$out"; echo "::error::compose started without secrets"; exit 1; fi
-          echo "$out"
-          grep -q 'POSTGRES_PASSWORD is not set' <<<"$out"
-          sed -i 's|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=abc|' .env
-          if out=$(docker compose up -d 2>&1); then echo "$out"; echo "::error::compose started without VISITOR_KEY"; exit 1; fi
-          echo "$out"
-          grep -q 'VISITOR_KEY is not set' <<<"$out"
+          # Compose names one missing secret per start, and which one first is its own choice: each start must stop and
+          # name one not yet set, then that one is set, until both are.
+          unset_secrets="POSTGRES_PASSWORD VISITOR_KEY"
+          for round in 1 2; do
+            if out=$(docker compose up -d 2>&1); then echo "$out"; echo "::error::compose started without all secrets"; exit 1; fi
+            echo "$out"
+            named=""
+            for name in $unset_secrets; do
+              if grep -q "$name is not set" <<<"$out"; then named=$name; break; fi
+            done
+            if [ -z "$named" ]; then echo "::error::the stop names none of: $unset_secrets"; exit 1; fi
+            sed -i "s|^$named=.*|$named=abc|" .env
+            unset_secrets=${unset_secrets/$named/}
+          done
 
       - name: Start, as the page says
         working-directory: ${{ runner.temp }}
