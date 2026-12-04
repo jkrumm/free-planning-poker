@@ -147,6 +147,61 @@ async function openAddress(page: Page, item: Case) {
     .evaluate((section) => section.scrollIntoView({ block: 'start' }))
 }
 
+/** The room's panels sit beside the table from this width of the frame (shell/layout.ts, WIDE_PX). */
+const WIDE_PX = 1100
+/** The features whose states are a panel; at the wide layout their screenshot is that panel's card alone. */
+const PANEL_OF = (item: Case): string | undefined => {
+  if (item.width < WIDE_PX) return undefined
+  const { feature, name } = item.state
+  if (feature === 'topics' || feature === 'summary' || feature === 'insights') return feature
+  if (name.startsWith('feedback-')) return 'feedback'
+  return undefined
+}
+/** Beside the table the panels are a column of cards; a screenshot of any other state shows none of them. */
+const HIDE_PANELS = '[data-testid="panel"] { display: none !important; }'
+
+/**
+ * What the screenshot shows. A state shows what it is about: a panel state at the wide layout is its panel's card, every
+ * other state at that layout is the room without the panel cards, so a panel added to the registry changes the PNGs of
+ * the states that capture panels and no other. Below the wide layout the panels are sheets, which only their own states open.
+ */
+async function capture(page: Page, item: Case, path: string) {
+  const options = { path, animations: 'disabled', caret: 'hide' } as const
+  const panel = PANEL_OF(item)
+  if (panel !== undefined) {
+    // The card's own box, as far as it is in the viewport (the 200-topic queue is taller than any screen).
+    const card = page.locator(`[data-testid="panel"][data-panel="${panel}"]`)
+    const view = page.viewportSize()
+    let box = await card.boundingBox()
+    if (view !== null && box !== null && (box.y + box.height <= 0 || box.y >= view.height)) {
+      await card.evaluate((element) => element.scrollIntoView({ block: 'start' }))
+      box = await card.boundingBox()
+    }
+    if (box === null || view === null) throw new Error(`the ${panel} panel is not on the page`)
+    const top = Math.max(box.y, 0)
+    const bottom = Math.min(box.y + box.height, view.height)
+    return page.screenshot({
+      ...options,
+      clip: { x: box.x, y: top, width: box.width, height: bottom - top },
+    })
+  }
+  return page.screenshot({
+    ...options,
+    ...(item.width < WIDE_PX ? {} : { style: HIDE_PANELS }),
+    // A full-page capture re-lays the wide room out at the page's height and drops the panel's values (a viewport
+    // capture of the same DOM keeps them), so the feedback states capture the viewport, with the form scrolled into view.
+    // The same holds for what opens over the room: the invite panel and the settings sheet are the viewport's.
+    fullPage:
+      !item.state.name.startsWith('feedback-') &&
+      item.state.feature !== 'topics' &&
+      item.state.feature !== 'summary' &&
+      item.state.feature !== 'insights' &&
+      item.state.feature !== 'settings' &&
+      !(item.state.feature === 'address' && item.state.name !== 'changed-hands') &&
+      !/^(invite-panel|lock-section)/.test(item.state.name),
+  })
+}
+
 const selected = selectCases(CASES, process.env['STATES']).filter(
   (item) => MODE !== 'shots' || item.shot,
 )
@@ -164,22 +219,7 @@ for (const item of selected) {
     await openSummary(page, item)
     await openInsights(page, item)
     if (item.shot) {
-      const png = await page.screenshot({
-        path: join(SHOTS_DIR, `${name}.png`),
-        // A full-page capture re-lays the wide room out at the page's height and drops the panel's values (a viewport
-        // capture of the same DOM keeps them), so the feedback states capture the viewport, with the form scrolled into view.
-        // The same holds for what opens over the room: the invite panel and the settings sheet are the viewport's.
-        fullPage:
-          !item.state.name.startsWith('feedback-') &&
-          item.state.feature !== 'topics' &&
-          item.state.feature !== 'summary' &&
-          item.state.feature !== 'insights' &&
-          item.state.feature !== 'settings' &&
-          !(item.state.feature === 'address' && item.state.name !== 'changed-hands') &&
-          !/^(invite-panel|lock-section)/.test(item.state.name),
-        animations: 'disabled',
-        caret: 'hide',
-      })
+      const png = await capture(page, item, join(SHOTS_DIR, `${name}.png`))
       if (MODE !== 'shots') expect.soft(png).toMatchSnapshot(`${name}.png`, COMPARISON)
     }
     await expectAccessible(page, name)
