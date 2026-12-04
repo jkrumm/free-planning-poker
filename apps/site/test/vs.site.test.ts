@@ -75,7 +75,10 @@ describe('beta build', () => {
   test('every table sits in a region that scrolls sideways, and the built CSS gives that region its scroll', async () => {
     for (const page of pages) {
       const html = await readText(root, `vs/${page.id}.html`)
-      expect(html, page.id).toMatch(/<div class="overflow-x-auto">\s*<table>/)
+      const tables = html.match(/<table[\s>]/g) ?? []
+      const wrapped = html.match(/<div class="overflow-x-auto">\s*<table[\s>]/g) ?? []
+      expect(wrapped.length, page.id).toBeGreaterThan(0)
+      expect(wrapped.length, page.id).toBe(tables.length)
     }
     const files = (await listFiles(root)).filter((file) => file.endsWith('.css'))
     const styles = (await Promise.all(files.map((file) => readText(root, file)))).join('')
