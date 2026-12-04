@@ -1,6 +1,6 @@
-# FPP Analytics Reference
+# FPP Analytics Reference (historical)
 
-Moved verbatim from `fpp-analytics/AGENTS.md` to keep that file under its 8,000-byte budget (dotfiles `rules/writing-for-agents.md`). The pointers in that file say when to read each section.
+> **Historical record.** This describes v1's Python `fpp-analytics` service, which is no longer in this repo. The analytics code that remains is `apps/api/src/jobs/data-figures/`. Read it for what the service did, not to run or deploy anything.
 
 ### Polars Best Practices
 

@@ -2,7 +2,7 @@
 
 Migration plan + supporting research for replacing Sentry with self-hosted OpenTelemetry (ClickStack/HyperDX on the VPS).
 
-**Status:** PRD draft, pre-implementation. Awaiting review before Phase 0 of [PRD](PRD.md#5-phased-execution).
+**Status:** Implemented. Producers are `apps/api` (`fpp-api`) and the room and site browsers via `@fpp/telemetry`; see the [PRD §4.1 note](PRD.md#41-producers).
 
 **Audited / researched:** 2026-05-19.
 
@@ -12,7 +12,7 @@ Migration plan + supporting research for replacing Sentry with self-hosted OpenT
 
 | File | Role |
 |-|-|
-| [PRD.md](PRD.md) | The plan. Phases, scope, success criteria, risks, rollback. **Read first.** |
+| [PRD.md](PRD.md) | The plan. Phases, scope, success criteria, risks, rollback. §4.1 (producers) is historical; its note names the current ones. **Read first.** |
 | [01-sentry-audit.md](01-sentry-audit.md) | Inventory of every Sentry touchpoint across web/server/analytics. Parity checklist. |
 | [02-target-stack.md](02-target-stack.md) | VPS ClickStack/HyperDX specifics: endpoints, ports, auth, 1Password paths. |
 | [03-argo-reference.md](03-argo-reference.md) | Argo's pure-OTEL implementation. Template for fpp-server (same stack). |
@@ -23,9 +23,9 @@ Migration plan + supporting research for replacing Sentry with self-hosted OpenT
 
 ## Reading order
 
-**To approve the plan:** PRD only.
+**To read the design and what shipped:** PRD first. Its §4.1 is the pre-migration plan; the note under it names the current producers.
 
-**To implement:** PRD → 01 (parity checklist) → 03 (fpp-server template) → 04 (gotchas, mappings) → 02 (deployment knobs).
+**Deployment knobs:** 02. **Sentry-to-OTEL mappings and gotchas:** 04.
 
 **To extend later:** 04 first (state of the ecosystem), then PRD §11 (future work).
 
