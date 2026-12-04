@@ -66,6 +66,8 @@ Under `prefers-reduced-motion: reduce` every preset lands on its end state at on
 - the `basalt-enter-*` keyframes exist only while motion is allowed, so an `animate-enter-*` class, or your own `animation` naming one, attaches nothing;
 - `useMotionPreset` reads `useReducedMotionConfig()`, so the OS setting and `<MotionConfig reducedMotion="always">` both collapse it.
 
+A subtree can ask for the same collapse without the system setting: `data-motion="reduced"` on any element (an app's own per-person setting) zeroes the motion tokens there, and they inherit to every child, so `duration-*` and `var(--basalt-dur-*)` under it end at once. The attribute drives tokens only: a preset or a `motion` transition inside it still needs `<MotionConfig reducedMotion="always">` on that subtree.
+
 A transition built from the constants does not collapse on its own: use `motionPreset(name, { reduced })`, or `useReducedMotion()` from `motion/react` with `{ duration: 0 }`. Never flash anything more than three times a second, whatever the setting.
 
 ## Out of scope

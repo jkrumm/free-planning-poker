@@ -25,11 +25,5 @@ waiver color-no-hex apps/arena/src/game-tokens.css -- the table's own felt colou
 waiver declaration-property-value-disallowed-list arena/entries/reference/table.module.css -- a fixed card track of the reference table, its own geometry and no spacing step
 waiver declaration-property-value-disallowed-list arena/entries/reference/table.module.css -- a game table's own accents are brand-coloured (selected card, focus ring)
 waiver declaration-property-value-disallowed-list arena/entries/reference/table.module.css -- a game table's own accents are brand-coloured (selected card, focus ring)
-waiver property-disallowed-list apps/arena/src/game-tokens.css -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry (upstream:4835)
-waiver property-disallowed-list apps/arena/src/game-tokens.css -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry (upstream:4835)
-waiver property-disallowed-list apps/arena/src/game-tokens.css -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry (upstream:4835)
-waiver property-disallowed-list apps/arena/src/game-tokens.css -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry (upstream:4835)
-waiver property-disallowed-list apps/arena/src/game-tokens.css -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry (upstream:4835)
-waiver property-disallowed-list apps/arena/src/game-tokens.css -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry (upstream:4835)
 waiver selector-disallowed-list apps/arena/src/game-tokens.css -- the arena sets the scheme per page from its selection, and the table tokens follow it
 waiver selector-disallowed-list apps/arena/src/game-tokens.css -- the arena sets the scheme per page from its selection, and the table tokens follow it
