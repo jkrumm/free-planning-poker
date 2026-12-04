@@ -21,6 +21,8 @@ Compose the shipped surface; each bullet names the lint id or type that holds it
 - A static table is the table primitive; data is `DataTable`; hand-drawn chart marks are a chart kind. [lint:primitive-bypass]
 - A surface the app draws itself (a game table, a seating plan) lives in one directory listed under `bespoke` in `.basalt/manifest.json`, then `basalt-ui sync`; there a mark is placed from state through a custom property a class reads (`style={{ '--x': … }}` with `left-(--x)`) or drawn as SVG, a stylesheet may paint a background, border, outline or shadow with a status, chart or brand token and size a grid track by a length, and every other rule still runs, so an inline `left`, a raw control or a hex still fails. [lint:primitive-bypass]
 - A scroll region is the scroll primitive, or the page owns the scroll; never a raw overflow box. [lint:raw-scroll]
+- A button, heading, nav item or tab is words, with its icon in the `icon` prop; never an emoji or pictograph as its text. [lint:emoji-chrome]
+- A control does what it says: give a link its target and a handler its action, or leave the control out; never `href="#"` or an empty `onClick`/`onSelect`. [lint:inert-control]
 - An icon prop takes any component with the `IconComponent` shape; the recommended set is `lucide-react`, passed as its component (`icon={Users}`). [type:IconComponent]
 - A figure, date or list a reader sees goes through `useFormat()` (`createFormat` outside React); never `Intl`, `toFixed`, `toLocaleString` or a date library's format call. [lint:format-home]
 - With two or more manifest `locales`, every visible word comes from the app's catalogue, in a declaration's label too; never a literal. A `site` root has no catalogue: its words sit in the `.ts` modules named in manifest `wordModules`. [lint:label-literal]
@@ -35,6 +37,7 @@ Compose the shipped surface; each bullet names the lint id or type that holds it
 ## Waivers and gates
 
 - A waiver is `// oxlint-disable-next-line basalt/<id> -- <why>` on the line; a file-level waiver exists only for the deep-render paths the manifest declares. Every waiver and seam use (own cell, custom marks or series, own frame content, a hand-built card frame, custom field, filter slot, shell entry, declared control kind, form control, a tree row's own icon, badge or trailing) is a line of `.basalt/record.txt` that review reads, with no ceiling: use one only where no shipped part fits, then run `basalt-ui lint --stats` and commit the file (`sync --check` fails while it is stale). `.basalt/baseline.json` holds what an app had when it adopted the guards and only goes down: never write one to pass your own code, and after fixing a held finding run `lint --stats` and commit it. [lint:waiver-needs-reason]
+- A workaround for a gap in basalt-ui names the Issue that reports it, `upstream:<id>`: in a waiver's reason (blaming basalt-ui with no id is a finding), else in a comment or DESIGN.md deviation. `doctor` check 15 matches it against the installed release notes: fixed in that release it passes with a line, from the next release on it fails (drop it, or report the rest anew and cite that id); a waiver that suppresses nothing fails at once. [lint:waiver-needs-reason]
 
 not guarded:
 

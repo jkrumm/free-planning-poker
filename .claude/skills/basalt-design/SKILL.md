@@ -1,19 +1,19 @@
 ---
 name: basalt-design
 description: Design and build a page in a basalt-ui app: a dashboard, list, detail, settings or analysis page, or any card, table or chart on one. Gives the order of work, which reference to read before each kind of part, and the checks that decide when the page is done.
-when_to_use: Before writing or restyling any page, card, table or chart in a basalt-ui app, and when a UI looks generic, crowded or inconsistent. Load basalt-charts as well before the first chart.
+when_to_use: Any edit to a .tsx, .astro or .css file under this app's basalt root, fixes and migrations too, or a generic UI. Charts take basalt-charts. Not for other apps or reports (/dataviz).
 ---
 
-This file is the order of work and a map. The law is the `basalt-*` rules and `./DESIGN.md`; props live in `node_modules/basalt-ui/docs/<name>.md` and the shipped `.d.ts`. Each reference below holds the rules of one kind of part: read it before you write that part, because the reviewer scores against it. A whole page starts from the block of its archetype, built from shipped parts with no waiver and no `c.cell`: `basalt-ui add list-page`, `notes-list` (documents that open as a panel, a window or a page), `record-page`, `settings-page`, `create-flow` (a wizard dialog), `assistant` (a model thread) or `mailbox` (`basalt-ui add --list` names every block). The block lands in `src/blocks/<name>/` as your code: wire the ports `add` prints, edit freely, and `sync` merges its upstream changes. Every other shipped part (a record panel, a dock, a schedule, a workflow canvas, a wizard) is one line in [parts](references/parts.md), grouped by the question it answers.
+This file is the order of work and a map. The law is the `basalt-*` rules and `./DESIGN.md`; props live in `node_modules/basalt-ui/docs/<name>.md` and the shipped `.d.ts`. Each reference below holds the rules of one kind of part: read it before you write that part, as the reviewer scores against it. A whole page starts from the block of its archetype, built from shipped parts with no waiver and no `c.cell`: `basalt-ui add list-page`, `notes-list` (documents that open as a panel, a window or a page), `record-page`, `settings-page`, `create-flow` (a wizard dialog), `assistant` (a model thread) or `mailbox` (`basalt-ui add --list` names every block). The block lands in `src/blocks/<name>/` as your code: wire the ports `add` prints, edit freely; `sync` merges upstream changes. Every other shipped part (a record panel, a dock, a schedule, a workflow canvas, a wizard) is one line in [parts](references/parts.md), grouped by the question it answers.
 
 ## Order of work
 
 1. **Question.** Before code, write three lines in the page plan `docs/design/<screen>.md`: who opens this page, the one question it answers, the figures that answer it. The answer at rest is one hero figure that is the answer, not a count of things ([concept](references/concept.md)).
-2. **Surface.** List the parts the answer needs (the mark, the figure, the detail list or table), where each sits and what they share. Parts that show the same items share one focus, and parts that answer one question sit beside each other ([concept](references/concept.md) § Plan the surface).
+2. **Surface.** List the parts the answer needs, where each sits and what they share. Parts that show the same items share one focus, and parts that answer one question sit beside each other ([concept](references/concept.md) § Plan the surface).
 3. **Form.** First write the six data lines ([encoding](references/encoding.md) § Name the data first: row, measures and whether they add, dimensions, time step, reference, relationship), then take the form from [the form table](references/encoding.md#the-form-table) and any other part from [parts](references/parts.md). Where no part fits, climb [the ladder](references/ladder.md): a shipped part, a typed seam, a frame built from the card parts, then a report that names what you built in its place. A gap the package already knows has its fallback in [gaps](references/gaps.md). Run `basalt-ui docs <Name>` for every part before you write its props.
 4. **Parts.** Write each part from its reference in the next section. Compose the shipped parts with theme tokens; the rules guard color, spacing and imports.
 5. **States and copy.** Every part takes its phase from the query and keeps every slot in every phase ([states](references/states.md)). Then cut the words until each fact sits in one slot ([copy](references/copy.md)).
-6. **Look.** Build, run `basalt-ui shot <route>` (needs `playwright` installed), open every frame, fix at the source and shoot again, until the Done list holds.
+6. **Look.** Build, run `basalt-ui shot <route>` (needs `playwright`), open every frame, fix at the source and shoot again, within the rounds Done allows.
 
 ## Read before you write
 
@@ -43,9 +43,9 @@ This file is the order of work and a map. The law is the `basalt-*` rules and `.
 
 ## Done
 
-A page is done when each of these holds, run and not recalled. A small change (one part, no new data) runs the gates and the frames it touches; a new or restyled page runs all of it.
+A page is done when each of these holds, run and not recalled. A small change runs the gates and the frames it touches; a new or restyled page runs all.
 
 - **Gates.** The typecheck, `basalt-ui lint` and `bun run check` pass, every figure the ask names is on the page, and every control has a name.
 - **Words.** `basalt-ui shot detect --facts <page dir>` reports no `communication-5` finding, and reading the 1800 rest shot aloud finds no fact in two slots ([copy](references/copy.md) § The fact count).
-- **Every frame opened.** Rest, loading, empty and error, in light and dark, at 1800 and 390, plus one keyboard frame (`basalt-ui shot <route> --states keys`). Run the self-check and the device checklist of [anti-defaults](references/anti-defaults.md) against them, and `basalt-ui shot detect` on the out dir.
-- **Review.** The `basalt-design-reviewer` subagent, given the out dir and the plan's path, scores them; fix every P1 it reports and shoot again. Without it, hand `node_modules/basalt-ui/agent/reviewer/basalt-design-reviewer.md` to a general agent that did not write the page, or say "reviewer not run".
+- **Every frame opened.** Rest, loading, empty and error, in light and dark, at 1800 and 390, plus one keyboard frame (`basalt-ui shot <route> --states keys`). Run the self-check and device checklist of [anti-defaults](references/anti-defaults.md) on them, and `basalt-ui shot detect` on the out dir.
+- **Review.** The `basalt-design-reviewer` subagent, given the out dir and the plan's path, scores them; fix every P1 it reports and shoot again, at most three shot-and-review rounds. After the third, ship the best round and name what is left. Without it, hand `node_modules/basalt-ui/agent/reviewer/basalt-design-reviewer.md` to a general agent that did not write the page, or say "reviewer not run".

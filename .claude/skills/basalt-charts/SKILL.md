@@ -1,7 +1,7 @@
 ---
 name: basalt-charts
 description: Draw a chart in a basalt-ui app: pick the shipped kind or compose CartesianChart marks, give a series its color, wire focus between the chart and its lists, label the answer on the mark, then verify the frames. Covers Lines, Bars, Sparkline, MiniBars, Heatmap, BandStrip, IntervalTrack, Waterfall, RangeNavigator and hand-drawn marks.
-when_to_use: Whenever a page draws a chart, a sparkline, a heat grid or any data mark; when a chart is restyled, a metric gets a color, or a table or list should follow a chart's hover. Use it together with basalt-design.
+when_to_use: Any edit to a .tsx or .astro file under this app's basalt root that imports basalt-ui/charts or draws a chart, sparkline or heat grid, migrations and fixes included; also when a table should follow a chart's hover. Use with basalt-design. Not for non-basalt apps or HTML reports (/dataviz).
 ---
 
 Procedure only. The contract is the `basalt-charts` rule; the design rules are [basalt-design charts](../basalt-design/references/charts.md); props are in `node_modules/basalt-ui/docs/<kebab-name>.md`. Read [cartesian-chart-guide](node_modules/basalt-ui/docs/cartesian-chart-guide.md) before a custom mark and [use-chart-focus](node_modules/basalt-ui/docs/use-chart-focus.md) before any focus wiring: both carry code that compiles.
