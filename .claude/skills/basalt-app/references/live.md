@@ -8,12 +8,12 @@ Define every query under `src/queries/`, one file per domain: `runsQuery`, or `r
 
 ## The ladder
 
-Pick the least live class that is true for the data; each rung costs more than the one above.
+Pick the least live class true for the data; each rung costs more than the one above.
 
 - `liveQuery(options, 'static')` for data that changes only when the user changes it: staleTime is `Infinity`, so a global refresh or an explicit invalidate still reaches it; a push reaches only `pushed` queries. [lint:data-primitive]
 - `liveQuery(options, 'standard')` for cross-device data: refetch on focus when older than 30 s.
 - `{ class: 'ticker', every }` when the server cannot push: `every` counts from the previous result (a number or `(query) => number | false`), the tick pauses while hidden, offline, mutating (`pauseWhileMutating`) or after a 401/403. `external: true` for a third-party source; `background: true` only for a wall display.
-- `{ class: 'pushed', fallback, safety }` when a channel carries the change: `fallback` polls while the stream is not live, `safety` polls while it is, and it is the only bound on a silent server-side lag.
+- `{ class: 'pushed', fallback, safety }` when a channel carries changes: `fallback` polls while the stream is down, `safety` polls while it is (`false`: never), and it is the only bound on a silent lag.
 - Never write `refetchInterval` or `refetchIntervalInBackground`, on a query or as a spread at the call site; the cadence belongs to the class in the query factory. [lint:data-primitive]
 - Never write a timer that invalidates or refetches; a plain `setInterval` for a clock is fine. [lint:data-primitive]
 - Never write `staleTime: 'static'` inside a `liveQuery` argument: a `'static'` observer makes the query immune to `invalidateQueries`, so a pushed invalidation, a global refresh and a deploy all skip it. [lint:data-primitive]
@@ -81,8 +81,8 @@ export function useLive(): void {
 ## Cursorless mode
 
 - No `resume` and no ids: every reconnect after the stream was live is a `reset: 'gap'`, and `onGap` decides what that invalidates (default `'all'`; pass a predicate to spare an expensive root).
-- `pushed.safety` is mandatory here and the only bound on silent loss; set it to the longest age the page may show.
-- Two optional server changes turn that bound into a detected gap: an `id:` per event and a `lagged` signal.
+- `pushed.safety` is mandatory here and the only bound on silent loss; set it to the longest age the page may show, never `false`.
+- Two optional server changes make that bound a detected gap: an `id:` per event and a `lagged` signal.
 
 ## Offline semantics
 

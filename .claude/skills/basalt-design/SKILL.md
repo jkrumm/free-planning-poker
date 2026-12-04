@@ -25,6 +25,7 @@ This file is the order of work and a map. The law is the `basalt-*` rules and `.
 - **Loading, empty, error and stale:** [states](references/states.md).
 - **Any string a viewer reads:** [copy](references/copy.md).
 - **A filter, a tab or a range:** [controls](references/controls.md); where its value lives is [state](references/state.md).
+- **A button that runs work, or the result of one:** a command's result is `notify` ([parts](references/parts.md) `ToastHost`, `Toast`) unless it must stay, then inline; and an action button takes an icon ([parts](references/parts.md) `Tooltip` names an icon-only one).
 - **A form, a wizard or a settings page:** [forms](references/forms.md).
 - **Anything that enters, leaves or moves:** [motion](references/motion.md), never a number; **model output** (chat parts, generated text): [ai](references/ai.md).
 
@@ -47,4 +48,4 @@ A page is done when each of these holds, run and not recalled. A small change (o
 - **Gates.** The typecheck, `basalt-ui lint` and `bun run check` pass, every figure the ask names is on the page, and every control has a name.
 - **Words.** `basalt-ui shot detect --facts <page dir>` reports no `communication-5` finding, and reading the 1800 rest shot aloud finds no fact in two slots ([copy](references/copy.md) § The fact count).
 - **Every frame opened.** Rest, loading, empty and error, in light and dark, at 1800 and 390, plus one keyboard frame (`basalt-ui shot <route> --states keys`). Run the self-check and the device checklist of [anti-defaults](references/anti-defaults.md) against them, and `basalt-ui shot detect` on the out dir.
-- **Review.** The `basalt-design-reviewer` subagent, given the out dir and the plan's path, scores them; fix every P1 it reports and shoot again. Without it, hand its file (the AGENTS.md block names it) to a general agent that did not write the page, or say "reviewer not run".
+- **Review.** The `basalt-design-reviewer` subagent, given the out dir and the plan's path, scores them; fix every P1 it reports and shoot again. Without it, hand `node_modules/basalt-ui/agent/reviewer/basalt-design-reviewer.md` to a general agent that did not write the page, or say "reviewer not run".

@@ -32,7 +32,7 @@ In a sibling app, import nothing from the old app into the new one; the new app'
 
 1. Choose the shape, then put the app on the last 2.x release with its gate green.
 2. Set up the 3.x install: a sibling app by [setup](setup.md), a branch by [From a 2.x install](#from-a-2x-install-to-a-3x-one).
-3. List the rows: `./node_modules/.bin/basalt-ui migrate --from <version> --profile <profile>`. It reads the tree and never writes. `--json` gives the same report as data (`schema: 1`: `rows`, `tokens`, `storage`, `urls`, `attrs`, `rules`, `unmapped`, `unknownKeys`, `failures`). Each row carries `at`, the `file:line` sites the census found.
+3. List the rows: `./node_modules/.bin/basalt-ui migrate --from <version> --profile <profile>`. It reads the tree and never writes. `--json` gives the same report as data (`schema: 1`: `rows`, `tokens`, `storage`, `urls`, `attrs`, `rules`, `unmapped`, `unknownKeys`, `failures`, `lostClasses`, `movedBreakpoints`). Each row carries `at`, the `file:line` sites the census found.
 4. Keep a ledger in the app, `MIGRATION.md` at its root. It has one line per row id: `<id>  done`, `<id>  waived: <why>` or `<id>  n/a: <why>`. Commit it with each area and delete it in the cutover PR; a port that a basalt-ui verdict will judge keeps it until the verdict has read it.
 5. Work the areas in this order, because an earlier area's errors cascade into every later one: specifier moves and renames, tokens, wiring (vite, router, shell), removed exports, then components, controls and forms, charts, tables, content and state.
 6. After each area, run `tsc`, `basalt-ui lint`, `basalt-ui doctor` and `./node_modules/.bin/basalt-ui migrate --from <version> --profile <profile> --check`, then commit the area. Run that check before every push: it exits 1 while a removed symbol is still imported, a legacy scheme selector remains, or a legacy storage or URL key has no row.
@@ -99,7 +99,7 @@ A row that does not fit a site is never forced. Write the site by hand against `
 
 - `valueShifts`: a token whose value moved on purpose (line heights close to the scale: 12, 13, 15, 16 and 18 px keep their size and lose the 1.55 ratio). It is a density change, not a defect; the baseline commit names each image and its row.
 - Size names collide: 2.x `md` is 15 px and `lg` is 16 px, while 3.x `base` is 16 px and `md` is 15 px. Map by pixels, not by name.
-- Breakpoint names: `sm:` and `lg:` emit no class under the 3.x reset. Key layout on the container (`@narrow:`, `@regular:`, `@wide:`).
+- Classes that emit nothing: the theme clears Tailwind's names, so `sm:`, `rounded-lg` or `bg-blue-500` build green and draw nothing. `migrate` counts them; each ends rewritten (`@narrow:`, a theme name) or restored by `@import 'basalt-ui/bridge.css';` (colors are not). `md:` and `xl:` emit at 840px and 1200px.
 - Storage and URL rows: a `storage` row names the legacy key and what reads it (`read-legacy` keeps an old value alive); a key with no row fails `--check`. Migrate the key in the cutover PR itself.
 - Margin and padding in app code become `Inset`, `Section` and `Card` slots, because the app-spacing rule denies a margin outside a primitive.
 

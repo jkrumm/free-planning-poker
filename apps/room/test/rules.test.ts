@@ -3,7 +3,16 @@
  * languages), and every test id of the source is listed in e2e/TESTIDS.md.
  */
 import { expect, test } from 'bun:test'
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -18,14 +27,23 @@ test('literal text in JSX fails basalt-ui lint in the room app', () => {
   expect(manifest.roots['apps/room/src']).toBe('app')
   expect(manifest.locales?.length).toBeGreaterThanOrEqual(2)
 
+  // The preset's rules apply to files under the room root only (overrides in .oxlintrc.basalt.json), so the planted file
+  // sits at that path inside a private copy of the configuration: nothing is written into the checkout.
   const dir = mkdtempSync(join(tmpdir(), 'fpp-lint-'))
   try {
+    for (const name of ['.oxlintrc.json', '.oxlintrc.base.json', '.oxlintrc.basalt.json']) {
+      copyFileSync(join(root, name), join(dir, name))
+    }
+    symlinkSync(join(root, 'node_modules'), join(dir, 'node_modules'))
+    mkdirSync(join(dir, 'apps/room/src'), { recursive: true })
     const run = (name: string, source: string) => {
-      writeFileSync(join(dir, name), source)
-      return Bun.spawnSync(
-        ['bunx', '--no-install', 'oxlint', '-c', join(root, '.oxlintrc.json'), join(dir, name)],
-        { cwd: root, stdout: 'pipe', stderr: 'pipe' },
-      )
+      const path = join('apps/room/src', name)
+      writeFileSync(join(dir, path), source)
+      return Bun.spawnSync(['bunx', '--no-install', 'oxlint', '-c', '.oxlintrc.json', path], {
+        cwd: dir,
+        stdout: 'pipe',
+        stderr: 'pipe',
+      })
     }
     const planted = run('planted.tsx', 'export const A = () => <p>Reveal cards</p>\n')
     expect(planted.exitCode).toBe(1)
