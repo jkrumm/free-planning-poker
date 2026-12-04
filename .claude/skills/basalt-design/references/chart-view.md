@@ -36,5 +36,5 @@ The parts that answer one question read as one working surface at 1800 and at 39
 - The type scale holds on a phone: Apple's body default (17 pt) is larger than ours and the research argues against smaller text. Save room by cutting words and parts.
 - The answer comes first: order the parts so the rows that answer, and each clause of a two-clause question, sit in the first screen, and keep the answering column in view, in front of any `phone: 'scroll'` columns.
 - Each item keeps one line of detail (its title, its time); the rest folds into the item's detail. A table that repeats the chart's rows is dropped.
-- The kit cuts a mark label, a card `sub`, a status and a subtitle to one line and drops lower-priority labels. Keep each to a name or a number that fits, put a sentence in a wrapping line (the context line, a table row, a legend entry), and read every 390 frame for an ellipsis.
+- The kit cuts a mark label, a card `sub` and a subtitle to one line and drops lower-priority labels; a Status wraps. Keep each to a name or number that fits, put a sentence in a wrapping line (context, a table row, a legend entry), and read every 390 frame for an ellipsis.
 - A strip cell fits one line with its verdict word.

@@ -1,5 +1,5 @@
 /* @generated basalt-ui — do not edit; regenerate with the command on the next line */
-/* basalt-ui 3.0.0 — `basalt-ui tokens:css --out apps/room/src/tokens.css` */
+/* basalt-ui 3.2.0 — `basalt-ui tokens:css` */
 :root,
 :root[data-theme='light'] {
   color-scheme: light;
@@ -18,7 +18,7 @@
   --basalt-ink: #262629;
   --basalt-ink-muted: #525255;
   --basalt-ink-faint: #656569;
-  --basalt-brand: #3d6fa1;
+  --basalt-brand: #326698;
   --basalt-brand-fill: #4374a6;
   --basalt-on-brand: #ffffff;
   --basalt-good: #266f43;

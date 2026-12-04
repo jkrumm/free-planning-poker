@@ -26,6 +26,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 ## Lay out a page, a panel or a record view
 
 - `ArticleLayout` (`basalt-ui/page`): a docs or note page needs a title header, a table of contents and prev/next links around its body
+- `BarTitle` (`basalt-ui/page`): a game, kiosk or other single-screen app draws its own top bar and needs to name the screen with a heading
 - `Callout` (`basalt-ui/page`): an article or reply carries a note, tip, warning or error beside its prose
 - `CardGrid` (`basalt-ui/page`): cards of one kind sit side by side and the column count should follow the space they get
 - `ConnectionIndicator` (`basalt-ui/page`): a live surface shows whether its data is streaming, polling or cut off, in the end slot of the page bar
@@ -44,6 +45,8 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `Prose` (`basalt-ui/page`): long-form or chat text is rendered as HTML or Markdown and needs the article typography
 - `QueryState` (`basalt-ui/page`): a page or region renders the result of one query and must tell loading, failure, offline and empty apart
 - `RefreshButton` (`basalt-ui/page`): a page or the shell header offers a refresh of live data, with how old it is
+- `RunButton` (`basalt-ui/page`): a press sends a command that takes seconds
+- `RunList` (`basalt-ui/page`): commands started with `RunButton` or a queue need their outcome on the page
 - `Section` (`basalt-ui/page`): a page has several parts that each need a heading, their own controls or an anchor
 - `SettingsLayout` (`basalt-ui/page`): a page is settings: sections of rows under one title, with rows a link can point at
 - `SplitPage` (`basalt-ui/page`): a page is a list of things plus the pane for the chosen one (settings sections, a record browser)
@@ -176,13 +179,14 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `basalt-ui/ui/progress` (`Progress`, `Ring`): a task has a measure (an upload, an import) or is running with an unknown end (`value={null}`)
 - `basalt-ui/ui/quick-picks` (`QuickPicks`): a field has a few common values worth one click: dates, durations, amounts
 - `basalt-ui/ui/radio-group` (`Radio`): one value of a few (up to about five) that the user should see all at once
+- `basalt-ui/ui/remote-pad` (`RemotePad`): the page drives a device or a cursor key by key: a TV, a player, a camera mount
 - `basalt-ui/ui/resizable` (`ResizableHandle`, `ResizablePanel`): two or more regions share one box and the reader should choose how much room each gets (a list and its detail, an editor and its output)
 - `basalt-ui/ui/scroll-area` (`ScrollArea`): a bounded region (a log, a list in a panel) scrolls on its own and must stay keyboard-reachable
 - `basalt-ui/ui/segmented` (`Segmented`): a view or a range is one of two to five short options switched in place
 - `basalt-ui/ui/select` (`NativeSelect`, `Select`): a person picks one of fewer than 10 known values
 - `basalt-ui/ui/separator` (`Separator`): a hairline divides two groups that are not already apart by a gap or a surface
 - `basalt-ui/ui/sheet` (`Sheet`): a record is edited or inspected beside the page and the page behind stays in view (modal decision: `Dialog`)
-- `basalt-ui/ui/skeleton` (`Skeleton`, `Spinner`): a one-line placeholder holds the place of loading text in a hand-built layout
+- `basalt-ui/ui/skeleton` (`Skeleton`, `Spinner`): a placeholder holds the place of loading text or a block in a hand-built layout
 - `basalt-ui/ui/slider` (`Slider`): a number or a low-high range is picked on a bounded scale and approximate is fine
 - `basalt-ui/ui/sortable-list` (`SortableList`): the user sets an order by hand: a settings list, the order of tabs or columns
 - `basalt-ui/ui/status` (`Status`, `Swatch`): one entity has a verdict word with a dot (Healthy, Degraded) in a row or a header
