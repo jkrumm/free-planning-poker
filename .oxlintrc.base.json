@@ -41,7 +41,14 @@
       }
     ]
   },
-  "ignorePatterns": ["node_modules", "dist", ".claude/**", "docs/**", "**/routeTree.gen.ts"],
+  "ignorePatterns": [
+    "node_modules",
+    "dist",
+    ".basalt/**",
+    ".claude/**",
+    "docs/**",
+    "**/routeTree.gen.ts"
+  ],
   "overrides": [
     {
       "files": ["apps/api/src/http/**", "apps/api/src/ws/**"],

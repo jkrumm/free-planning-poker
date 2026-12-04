@@ -44,7 +44,7 @@
   padding: 0;
   list-style: none;
   display: grid;
-  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- a fixed card track of the reference table; no basalt-ui token for a track length */
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- a fixed card track of the reference table, its own geometry and no spacing step */
   grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
   gap: calc(var(--basalt-space) * 2);
 }
@@ -154,13 +154,13 @@
 }
 
 .choice[aria-pressed='true'] {
-  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- a game table's own accents are brand-coloured (selected card, focus ring); basalt-ui has no seam for a bespoke surface */
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- a game table's own accents are brand-coloured (selected card, focus ring) */
   background: var(--basalt-brand-fill);
   color: var(--basalt-on-brand);
 }
 
 button:focus-visible {
-  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- a game table's own accents are brand-coloured (selected card, focus ring); basalt-ui has no seam for a bespoke surface */
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- a game table's own accents are brand-coloured (selected card, focus ring) */
   outline: 2px solid var(--basalt-brand);
   outline-offset: 2px;
 }

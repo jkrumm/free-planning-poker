@@ -89,8 +89,7 @@ body {
 .arena-frame {
   overflow: hidden;
   border-radius: var(--basalt-radius-inset);
-  /* stylelint-disable-next-line declaration-property-value-allowed-list -- a one-pixel frame; no basalt-ui shadow token is a frame */
-  box-shadow: 0 0 0 1px var(--basalt-hairline);
+  box-shadow: var(--basalt-shadow-card);
 }
 
 /* The box an entry renders in: exactly the container's size, nothing leaks out, its own container for queries. */

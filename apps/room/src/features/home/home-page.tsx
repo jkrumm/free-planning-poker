@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro'
+import { BarTitle } from 'basalt-ui/page'
 import { useEffect } from 'react'
 import { CreateCard } from './create-card.tsx'
 import { JoinCard } from './join-card.tsx'
@@ -18,8 +19,7 @@ export function HomePage() {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4">
       <div className="flex flex-col gap-1">
-        {/* oxlint-disable-next-line basalt/primitive-bypass -- a page outside any shell with a title that wraps; basalt-ui's PageBar title ends in an ellipsis */}
-        <h1 className="text-lg font-semibold break-words">{t`Estimate together`}</h1>
+        <BarTitle title={t`Estimate together`} />
         <p className="text-muted-foreground">
           {t`Open a room, share the link and estimate. No account needed.`}
         </p>

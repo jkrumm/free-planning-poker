@@ -18,20 +18,18 @@ seam hand-frame apps/room/src/shell/people-rail.tsx
 seam hand-frame apps/room/src/shell/sheets.tsx
 seam hand-frame apps/room/src/shell/sheets.tsx
 seam hand-frame apps/room/src/shell/status.tsx
-waiver basalt/primitive-bypass apps/room/src/features/home/home-page.tsx -- a page outside any shell with a title that wraps; basalt-ui's PageBar title ends in an ellipsis
 waiver basalt/primitive-bypass apps/room/src/features/lobby/new-room-page.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
 waiver basalt/primitive-bypass apps/room/src/features/lobby/not-found.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
 waiver color-no-hex apps/arena/src/game-tokens.css -- the table's own felt colour, the one authored colour of the arena
 waiver color-no-hex apps/arena/src/game-tokens.css -- the table's own felt colour, the one authored colour of the arena
-waiver declaration-property-value-allowed-list apps/arena/src/gallery.css -- a one-pixel frame; no basalt-ui shadow token is a frame
-waiver declaration-property-value-disallowed-list arena/entries/reference/table.module.css -- a fixed card track of the reference table; no basalt-ui token for a track length
-waiver declaration-property-value-disallowed-list arena/entries/reference/table.module.css -- a game table's own accents are brand-coloured (selected card, focus ring); basalt-ui has no seam for a bespoke surface
-waiver declaration-property-value-disallowed-list arena/entries/reference/table.module.css -- a game table's own accents are brand-coloured (selected card, focus ring); basalt-ui has no seam for a bespoke surface
-waiver property-disallowed-list apps/arena/src/game-tokens.css -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry
-waiver property-disallowed-list apps/arena/src/game-tokens.css -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry
-waiver property-disallowed-list apps/arena/src/game-tokens.css -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry
-waiver property-disallowed-list apps/arena/src/game-tokens.css -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry
-waiver property-disallowed-list apps/arena/src/game-tokens.css -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry
-waiver property-disallowed-list apps/arena/src/game-tokens.css -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry
+waiver declaration-property-value-disallowed-list arena/entries/reference/table.module.css -- a fixed card track of the reference table, its own geometry and no spacing step
+waiver declaration-property-value-disallowed-list arena/entries/reference/table.module.css -- a game table's own accents are brand-coloured (selected card, focus ring)
+waiver declaration-property-value-disallowed-list arena/entries/reference/table.module.css -- a game table's own accents are brand-coloured (selected card, focus ring)
+waiver property-disallowed-list apps/arena/src/game-tokens.css -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry (upstream:4835)
+waiver property-disallowed-list apps/arena/src/game-tokens.css -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry (upstream:4835)
+waiver property-disallowed-list apps/arena/src/game-tokens.css -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry (upstream:4835)
+waiver property-disallowed-list apps/arena/src/game-tokens.css -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry (upstream:4835)
+waiver property-disallowed-list apps/arena/src/game-tokens.css -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry (upstream:4835)
+waiver property-disallowed-list apps/arena/src/game-tokens.css -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry (upstream:4835)
 waiver selector-disallowed-list apps/arena/src/game-tokens.css -- the arena sets the scheme per page from its selection, and the table tokens follow it
 waiver selector-disallowed-list apps/arena/src/game-tokens.css -- the arena sets the scheme per page from its selection, and the table tokens follow it

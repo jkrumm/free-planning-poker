@@ -23,16 +23,16 @@
 
 /* Reduced motion, by the person's setting in the room or by the system: every duration is zero, as in basalt-ui. */
 .arena-stage[data-motion='reduced'] {
-  /* stylelint-disable-next-line property-disallowed-list -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry */
+  /* stylelint-disable-next-line property-disallowed-list -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry (upstream:4835) */
   --basalt-dur-fast: 0ms;
-  /* stylelint-disable-next-line property-disallowed-list -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry */
+  /* stylelint-disable-next-line property-disallowed-list -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry (upstream:4835) */
   --basalt-dur-base: 0ms;
-  /* stylelint-disable-next-line property-disallowed-list -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry */
+  /* stylelint-disable-next-line property-disallowed-list -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry (upstream:4835) */
   --basalt-dur-slow: 0ms;
-  /* stylelint-disable-next-line property-disallowed-list -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry */
+  /* stylelint-disable-next-line property-disallowed-list -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry (upstream:4835) */
   --basalt-spring: 0ms linear;
-  /* stylelint-disable-next-line property-disallowed-list -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry */
+  /* stylelint-disable-next-line property-disallowed-list -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry (upstream:4835) */
   --basalt-spring-bouncy: 0ms linear;
-  /* stylelint-disable-next-line property-disallowed-list -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry */
+  /* stylelint-disable-next-line property-disallowed-list -- the gallery selects reduced motion by attribute (data-motion), which basalt-ui's tokens do not carry (upstream:4835) */
   --basalt-stagger: 0ms;
 }
