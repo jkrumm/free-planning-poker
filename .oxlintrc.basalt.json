@@ -2230,6 +2230,16 @@
       "rules": {
         "react/jsx-no-literals": "off"
       }
+    },
+    {
+      "files": [
+        "apps/site/src/strings.*.ts",
+        "apps/site/src/data/**/*.ts"
+      ],
+      "rules": {
+        "react/jsx-no-literals": "off",
+        "basalt/label-literal": "off"
+      }
     }
   ]
 }

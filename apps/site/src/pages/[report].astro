@@ -1,6 +1,7 @@
 ---
 import { DECKS, SPECIAL_CARDS, type BuiltInDeckId } from '@fpp/room-core/types'
 import { render } from 'astro:content'
+import { SiteDataTable } from 'basalt-ui/static'
 import type { GetStaticPaths } from 'astro'
 import Article from '../components/schema/article.astro'
 import Dataset from '../components/schema/dataset.astro'
@@ -63,11 +64,13 @@ const decks = (Object.keys(DECKS) as BuiltInDeckId[]).flatMap((deck) => {
 const when = [
   {
     head: words.when.weekday,
+    caption: words.when.weekdayCaption,
     figure: weekdays,
     rows: statsStrings.weekdays.map((text, index) => ({ cell: String(index + 1), text })),
   },
   {
     head: words.when.hour,
+    caption: words.when.hourCaption,
     figure: hours,
     rows: Array.from({ length: 24 }, (_, hour) => String(hour).padStart(2, '0')).map((cell) => ({
       cell,
@@ -111,25 +114,15 @@ const source = (figure: Figure) => ({
       {words.agreement.measured} {count(agreed?.count)} {words.agreement.of} {count(revealed)} {words.agreement.revealed}{' '}
       {words.query}: <a href={source(consensus).href}>{source(consensus).name}</a>, <a href={source(byVoters).href}>{source(byVoters).name}</a>
     </p>
-    <table>
-      <caption>{words.agreement.caption}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{words.agreement.voters}</th>
-          <th scope="col">{words.agreement.rounds}</th>
-          <th scope="col">{words.agreement.agreed}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {voterRows.map(({ size, cell }) => (
-          <tr>
-            <th scope="row">{size}</th>
-            <td>{count(cell?.count)}</td>
-            <td>{share(cell?.value, cell?.count)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <SiteDataTable
+      label={words.agreement.caption}
+      columns={[
+        { key: 'voters', label: words.agreement.voters },
+        { key: 'rounds', label: words.agreement.rounds, kind: 'number' },
+        { key: 'agreed', label: words.agreement.agreed, kind: 'number' },
+      ]}
+      rows={voterRows.map(({ size, cell }) => ({ voters: size, rounds: count(cell?.count), agreed: share(cell?.value, cell?.count) }))}
+    />
 
     <h2>{words.cards.heading}</h2>
     <p>
@@ -140,24 +133,19 @@ const source = (figure: Figure) => ({
         <>
           <h3>{text}</h3>
           {total !== undefined && <p>{words.cards.counted} {count(total)}</p>}
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">{words.cards.card}</th>
-                <th scope="col">{words.cards.votes}</th>
-                <th scope="col">{words.cards.share}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {labels.map((label) => (
-                <tr>
-                  <th scope="row">{label}</th>
-                  <td>{count(cellOf(cards, label, deck)?.count)}</td>
-                  <td>{share(cellOf(cards, label, deck)?.count, total)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <SiteDataTable
+            label={words.cards.caption.replace('{deck}', text)}
+            columns={[
+              { key: 'card', label: words.cards.card },
+              { key: 'votes', label: words.cards.votes, kind: 'number' },
+              { key: 'share', label: words.cards.share, kind: 'number' },
+            ]}
+            rows={labels.map((label) => ({
+              card: label,
+              votes: count(cellOf(cards, label, deck)?.count),
+              share: share(cellOf(cards, label, deck)?.count, total),
+            }))}
+          />
         </>
       ))
     }
@@ -172,24 +160,19 @@ const source = (figure: Figure) => ({
       {count(median && median.total - median.count)}. {words.query}: <a href={source(duration).href}>{source(duration).name}</a>,{' '}
       <a href={source(bands).href}>{source(bands).name}</a>
     </p>
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">{words.duration.length}</th>
-          <th scope="col">{words.duration.rounds}</th>
-          <th scope="col">{words.duration.share}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {Object.entries(words.duration.bands).map(([band, text]) => (
-          <tr>
-            <th scope="row">{text}</th>
-            <td>{count(cellOf(bands, band)?.count)}</td>
-            <td>{share(cellOf(bands, band)?.count, totalOf(bands))}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <SiteDataTable
+      label={words.duration.caption}
+      columns={[
+        { key: 'length', label: words.duration.length },
+        { key: 'rounds', label: words.duration.rounds, kind: 'number' },
+        { key: 'share', label: words.duration.share, kind: 'number' },
+      ]}
+      rows={Object.entries(words.duration.bands).map(([band, text]) => ({
+        length: text,
+        rounds: count(cellOf(bands, band)?.count),
+        share: share(cellOf(bands, band)?.count, totalOf(bands)),
+      }))}
+    />
 
     <h2>{words.when.heading}</h2>
     <p>
@@ -197,25 +180,20 @@ const source = (figure: Figure) => ({
       <a href={source(hours).href}>{source(hours).name}</a>
     </p>
     {
-      when.map(({ head, figure, rows }) => (
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">{head}</th>
-              <th scope="col">{words.when.rounds}</th>
-              <th scope="col">{words.when.share}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ cell, text }) => (
-              <tr>
-                <th scope="row">{text}</th>
-                <td>{count(cellOf(figure, cell)?.count)}</td>
-                <td>{share(cellOf(figure, cell)?.count, totalOf(figure))}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      when.map(({ head, caption, figure, rows }) => (
+        <SiteDataTable
+          label={caption}
+          columns={[
+            { key: 'when', label: head },
+            { key: 'rounds', label: words.when.rounds, kind: 'number' },
+            { key: 'share', label: words.when.share, kind: 'number' },
+          ]}
+          rows={rows.map(({ cell, text }) => ({
+            when: text,
+            rounds: count(cellOf(figure, cell)?.count),
+            share: share(cellOf(figure, cell)?.count, totalOf(figure)),
+          }))}
+        />
       ))
     }
 
@@ -224,22 +202,14 @@ const source = (figure: Figure) => ({
       {words.period} <time datetime={years.span.from}>{date(years.span.from)}</time> {words.to}{' '}
       <time datetime={years.span.to}>{date(years.span.to)}</time>. {words.query}: <a href={source(years).href}>{source(years).name}</a>
     </p>
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">{words.years.year}</th>
-          <th scope="col">{words.years.rounds}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {years.cells.map(({ cell }) => (
-          <tr>
-            <th scope="row">{cell}</th>
-            <td>{count(cellOf(years, cell)?.count)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <SiteDataTable
+      label={words.years.caption}
+      columns={[
+        { key: 'year', label: words.years.year },
+        { key: 'rounds', label: words.years.rounds, kind: 'number' },
+      ]}
+      rows={years.cells.map(({ cell }) => ({ year: cell, rounds: count(cellOf(years, cell)?.count) }))}
+    />
 
     <p>
       {words.method.dated} <time datetime={(updated ?? published).toISOString()}>{format.date(updated ?? published)}</time>.

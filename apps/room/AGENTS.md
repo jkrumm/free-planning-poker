@@ -29,7 +29,7 @@ Conventions every room row keeps:
 - **No number that could be a card outside the hand.** The suite's privacy check searches the page for 8, 13 and 21 as tokens of their own, SVG path data included: a lucide icon whose path holds one (`UserX`, `House`) fails it. Check a new icon before using it.
 - **Nothing reads `window` or storage but `main.tsx`**; a component takes `useAppEnv()`. That lets the tests run the app on the simulator's network and clock.
 - **A new element a person can use gets a `data-testid`** and a row in `e2e/TESTIDS.md`; `test/rules.test.ts` reads the source and the mounted table's directory.
-- Lint is basalt-ui's preset (`basalt-ui lint`); a waiver ends in `-- <why>` and `.basalt/record.txt` is regenerated with `basalt-ui lint --stats`. Raw headings are waived where basalt-ui has no title that wraps (the bar, a status card).
+- Lint is basalt-ui's preset (`basalt-ui lint`); a waiver ends in `-- <why>` and `.basalt/record.txt` is regenerated with `basalt-ui lint --stats`. The room draws its own bar, so its `h1` is `BarTitle` (`basalt-ui/page`); a card whose title is a sentence is `CardBand wrap`.
 
 ## Rules
 

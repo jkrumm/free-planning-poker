@@ -176,10 +176,7 @@ test('the keys of a real browser: a digit votes, E edits the topic, Enter on a c
   await expectRevealed(a.page)
 })
 
-/** basalt-ui 3.0.0 draws the palette's list as a dialog without a name; filed upstream (basalt-ui issue_4625). */
-const UPSTREAM = { id: 'aria-dialog-name', node: 'data-slot="autocomplete-content"' }
-
-/** The serious and critical axe findings of the page, the upstream one aside, once the dialog has finished fading in. */
+/** The serious and critical axe findings of the page, once the dialog has finished fading in. */
 const accessible = async (page: Page) => {
   await page
     .locator('[role=dialog][aria-labelledby]')
@@ -189,11 +186,7 @@ const accessible = async (page: Page) => {
   const { violations } = await new AxeBuilder({ page }).analyze()
   return violations
     .filter((finding) => finding.impact === 'serious' || finding.impact === 'critical')
-    .flatMap((finding) =>
-      finding.nodes
-        .filter((node) => finding.id !== UPSTREAM.id || !node.html.includes(UPSTREAM.node))
-        .map((node) => `${finding.id}: ${node.target.join(' ')}`),
-    )
+    .flatMap((finding) => finding.nodes.map((node) => `${finding.id}: ${node.target.join(' ')}`))
 }
 
 for (const { locale, listed } of [
@@ -204,7 +197,6 @@ for (const { locale, listed } of [
     const { seats } = await room(1, { contextOptions: { locale } })
     const [a] = seats
     if (a === undefined) throw new Error('a seat')
-    // The dialogs name themselves; the palette's list inside is a second, unnamed dialog.
     const dialog = a.page.locator('[role=dialog][aria-labelledby]')
 
     await a.page.keyboard.press('ControlOrMeta+k')

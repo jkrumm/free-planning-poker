@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro'
 import { Link } from '@tanstack/react-router'
+import { BarTitle } from 'basalt-ui/page'
 import { Button } from 'basalt-ui/ui/button'
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from 'basalt-ui/ui/menu'
 import { Command, Ellipsis, LayoutGrid, PanelRight, Settings2 } from 'lucide-react'
@@ -23,8 +24,7 @@ export function BarFrame(props: { readonly title: string; readonly children?: Re
       >
         <LayoutGrid aria-hidden />
       </Button>
-      {/* oxlint-disable-next-line basalt/primitive-bypass -- the room is a game screen under one bar of its own (owner's verdict on v9-room-review), with no Page or PageBar to name it; filed upstream as a standalone bar title */}
-      <h1 className="min-w-12 flex-1 text-lg font-semibold break-words">{props.title}</h1>
+      <BarTitle title={props.title} className="min-w-12 flex-1" />
       {props.children}
     </header>
   )

@@ -1,7 +1,7 @@
 {
   "format": 1,
   "profile": "app",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "roots": {
     "apps/arena": "tokens",
     "apps/room/src": "app",
@@ -70,6 +70,10 @@
   ],
   "catalogs": [
     "packages/i18n/locales/*/{locale}.po"
+  ],
+  "wordModules": [
+    "apps/site/src/strings.*.ts",
+    "apps/site/src/data/**/*.ts"
   ],
   "tokens": [
     {
