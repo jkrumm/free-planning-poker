@@ -9,6 +9,7 @@ import { MODE, RESULTS_DIR } from './paths.ts'
 const junit = process.env['FACTORY_JUNIT_DIR']
 // A step host caps the container (FACTORY_STEP_MEM_MIB); two Chromium workers peak at about 1.0 GiB, so a smaller ceiling gets one.
 const stepMemory = Number(process.env['FACTORY_STEP_MEM_MIB'] ?? Infinity)
+const MAX_FAILURES = 10
 
 export default defineConfig({
   testDir: '.',
@@ -20,6 +21,11 @@ export default defineConfig({
   testIgnore: MODE === 'shots' || process.env['STATES'] ? 'checks.ui.ts' : [],
   workers: stepMemory < 1536 ? 1 : 2,
   fullyParallel: true,
+  // A whole run takes minutes on a loaded host, and a red one is the same minutes: a broken mount fails every case after its
+  // 30 s timeout, and a changed header turns every baseline red. After this many failures the rest cannot tell the lead more
+  // (ui-shots-update rewrites the baselines, and the first failures name the cause), so the run stops and reports the cases it did not reach.
+  // Only the comparison run: the update and screenshot modes pass their cases or fail on the first real fault.
+  maxFailures: MODE === 'test' ? MAX_FAILURES : 0,
   retries: 0,
   timeout: 30_000,
   forbidOnly: true,
