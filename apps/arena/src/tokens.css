@@ -1,5 +1,5 @@
 /* @generated basalt-ui — do not edit; regenerate with the command on the next line */
-/* basalt-ui 3.4.0 — `basalt-ui tokens:css` */
+/* basalt-ui 3.5.0 — `basalt-ui tokens:css` */
 :root,
 :root[data-theme='light'] {
   color-scheme: light;
@@ -230,4 +230,12 @@
     --basalt-spring-bouncy: 0ms linear;
     --basalt-stagger: 0ms;
   }
+}
+[data-motion='reduced'] {
+  --basalt-dur-fast: 0ms;
+  --basalt-dur-base: 0ms;
+  --basalt-dur-slow: 0ms;
+  --basalt-spring: 0ms linear;
+  --basalt-spring-bouncy: 0ms linear;
+  --basalt-stagger: 0ms;
 }
