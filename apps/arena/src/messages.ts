@@ -115,6 +115,30 @@ const en: TableMessages = {
   spectators: (count) =>
     plural('en').select(count) === 'one' ? `${count} spectator` : `${count} spectators`,
   tally: ({ label, count }) => `${count} × ${label}`,
+  result: {
+    title: 'Result',
+    waiting: 'The result builds here when the cards are turned.',
+    card: 'Card',
+    votes: 'Votes',
+    names: 'Voted by',
+    median: 'Median',
+    average: 'Average',
+    spread: 'Spread',
+    agreement: 'Agreement',
+    suggested: 'Suggested',
+    lowest: 'Lowest',
+    highest: 'Highest',
+    distribution: 'Distribution',
+    whoVotedWhat: 'Who voted what',
+    range: ({ low, high }) => `${low} to ${high}`,
+    agreementOn: ({ count, total, label }) => `${count} of ${total} on ${label}`,
+    extremes: ({ lowest, highest }) => `${lowest} voted lowest, ${highest} highest`,
+    apart: (cards) =>
+      plural('en').select(cards) === 'one' ? `${cards} card apart` : `${cards} cards apart`,
+    votesPerCard: 'Votes per card',
+    perRound: (figure) => `${figure} per round`,
+    reads: ({ figure, value }) => `${figure}: ${value}`,
+  },
 }
 
 const de: TableMessages = {
@@ -152,6 +176,32 @@ const de: TableMessages = {
   spectators: (count) =>
     plural('de').select(count) === 'one' ? `${count} schaut zu` : `${count} schauen zu`,
   tally: ({ label, count }) => `${count} × ${label}`,
+  result: {
+    title: 'Ergebnis',
+    waiting: 'Das Ergebnis entsteht hier, sobald die Karten aufgedeckt sind.',
+    card: 'Karte',
+    votes: 'Stimmen',
+    names: 'Gewählt von',
+    median: 'Median',
+    average: 'Durchschnitt',
+    spread: 'Spanne',
+    agreement: 'Einigkeit',
+    suggested: 'Vorschlag',
+    lowest: 'Niedrigste',
+    highest: 'Höchste',
+    distribution: 'Verteilung',
+    whoVotedWhat: 'Wer hat was gewählt',
+    range: ({ low, high }) => `${low} bis ${high}`,
+    agreementOn: ({ count, total, label }) => `${count} von ${total} für ${label}`,
+    extremes: ({ lowest, highest }) => `${lowest} am niedrigsten, ${highest} am höchsten`,
+    apart: (cards) =>
+      plural('de').select(cards) === 'one'
+        ? `${cards} Karte auseinander`
+        : `${cards} Karten auseinander`,
+    votesPerCard: 'Stimmen pro Karte',
+    perRound: (figure) => `${figure} pro Runde`,
+    reads: ({ figure, value }) => `${figure}: ${value}`,
+  },
 }
 
 export const TABLE_MESSAGES: Readonly<Record<Language, TableMessages>> = { en, de }

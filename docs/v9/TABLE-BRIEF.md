@@ -71,7 +71,7 @@ The types live in `@fpp/table/contract`. Read `packages/table/src/contract.ts`: 
 | `center` | Optional content the room puts at the table's centre, such as an invitation while someone sits alone. Draw it when given |
 | `effects` | Reactions and pokes in flight: `{ id, kind, from, to, emoji, at }`. Draw them or ignore them, but survive any number, including one aimed at a seat that has left |
 
-Two helpers you may import: `distribution(deck, votes)` from `@fpp/room-core/view` (votes per card in deck order) and `SPECIAL_CARDS` from `@fpp/room-core/types` (`?` and `☕`, offered after the deck's cards). A seat's picture is `AvatarPicture` from `@fpp/table/avatar` (`seed={seat.avatar}`, sized by your `className`), the one the room shows in its people list and settings. The table shows names, not pictures (the owner's verdict of 2026-12-05); never draw a picture of your own. Your imports are limited to React, `motion`, `@fpp/table/contract`, `@fpp/table/avatar`, `@fpp/room-core/types`, `@fpp/room-core/view` and files in your directory.
+Two helpers you may import: `distribution(deck, votes)` from `@fpp/room-core/view` (votes per card in deck order) and `SPECIAL_CARDS` from `@fpp/room-core/types` (`?` and `☕`, offered after the deck's cards). A seat's picture is `AvatarPicture` from `@fpp/table/avatar` (`seed={seat.avatar}`, sized by your `className`), the one the room shows in its people list and settings. The table shows names, not pictures (the owner's verdict of 2026-12-05); never draw a picture of your own. Your imports are limited to React, `motion`, `@fpp/table/contract`, `@fpp/table/avatar`, `@fpp/room-core/types`, `@fpp/room-core/view` and files in your directory. An entry that builds its result panel from basalt-ui's own parts also imports `basalt-ui`, `basalt-ui/charts`, `basalt-ui/table` and `basalt-ui/cards` (the owner's verdict of round 4; `basalt-ui` is pinned in `arena/package.json`), and reads the panel's words from `messages.result`, which a host may leave out.
 
 A minimal entry:
 
@@ -137,7 +137,7 @@ The arena defines these for light and dark on your box.
 | Lines and states | `--basalt-hairline`, `--basalt-input`, `--basalt-hover`, `--basalt-selected`, `--basalt-scrim` |
 | Accent | `--basalt-brand` (as text), `--basalt-brand-fill` (as fill), `--basalt-on-brand` (text on that fill) |
 | Status | `--basalt-good`, `--basalt-warn`, `--basalt-bad`, `--basalt-info` |
-| The game | `--fpp-felt`, `--fpp-card-face`, `--fpp-card-back`, `--fpp-glow` |
+| The game | `--fpp-felt`, `--fpp-rail` (the table's wooden rail), `--fpp-card-face`, `--fpp-card-back`, `--fpp-glow` |
 | Depth and shape | `--basalt-shadow-raised`, `--basalt-shadow-overlay`, `--basalt-radius-card`, `--basalt-radius-ctrl`, `--basalt-radius-chip`, `--basalt-hit` (44 px touch target) |
 | Type | `--basalt-font-sans`, `--basalt-font-head`, `--basalt-font-mono`, `--basalt-text-xs` to `--basalt-text-display`, `--basalt-weight-body`, `-medium`, `-strong` |
 | Motion | `--basalt-dur-fast` (150 ms), `--basalt-dur-base` (250 ms), `--basalt-dur-slow` (400 ms), `--basalt-ease`, `--basalt-ease-enter`, `--basalt-ease-exit`, `--basalt-spring`, `--basalt-spring-bouncy`, `--basalt-stagger` |
