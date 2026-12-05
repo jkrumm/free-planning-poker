@@ -19,6 +19,10 @@ Before any form is picked, write the surface as a few lines: the parts it needs,
 - The parts read as one working surface: a shared edge and a shared gap.
 - Pick the page's layout. The shell is two planes: the rail on the frame, the page on one work surface in the card color. A list, a split page and a canvas are `Page fill`: the one main part meets the surface's edges. A dashboard, a form and a settings page stay padded and set their cards on the surface, where a card reads by its hairline ring alone. A card inside a card is the defect; the [Inset](node_modules/basalt-ui/docs/card.md) is the shipped second level and holds a frame's regions.
 
+## Fixed content
+
+When the page rebuilds content another source owns, add a `## Fixed content` section naming what is fixed: section names, their order, and each fact the source repeats. The reviewer holds those (rubric Input).
+
 ## Which surface
 
 Pick where a detail, a decision or an edit opens by what happens to the page behind it. A page's own inspector, docked beside its content, is a [PageAside](node_modules/basalt-ui/docs/page-aside.md).

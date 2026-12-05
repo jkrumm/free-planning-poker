@@ -11,7 +11,7 @@
         "AccordionItem": "div",
         "AccordionTrigger": "AccordionTrigger",
         "Alert": "div",
-        "AlertDialogContent": "div",
+        "AlertDialogContent": "dialog",
         "AlertDialogTrigger": "AlertDialogTrigger",
         "Autocomplete": "div",
         "AutocompleteContent": "div",
@@ -48,7 +48,7 @@
         "DateRangePicker": "div",
         "DeltaBadge": "div",
         "DialogClose": "DialogClose",
-        "DialogContent": "div",
+        "DialogContent": "dialog",
         "DialogDescription": "div",
         "DialogTitle": "div",
         "DialogTrigger": "DialogTrigger",
@@ -106,7 +106,7 @@
         "SelectValue": "div",
         "Separator": "div",
         "SheetClose": "SheetClose",
-        "SheetContent": "div",
+        "SheetContent": "dialog",
         "SheetTitle": "div",
         "SheetTrigger": "SheetTrigger",
         "Skeleton": "div",
@@ -143,7 +143,8 @@
         "Tree": "div",
         "VirtualList": "div",
         "CardLink": "div",
-        "RemotePad": "div"
+        "RemotePad": "div",
+        "Lightbox": "div"
       }
     }
   },

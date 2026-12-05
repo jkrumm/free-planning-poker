@@ -25,7 +25,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 
 ## Lay out a page, a panel or a record view
 
-- `ArticleLayout` (`basalt-ui/page`): a docs or note page needs a title header, a table of contents and prev/next links around its body
+- `ArticleLayout` (`basalt-ui/page`): a docs, note or article page needs a title header, a table of contents and prev/next links around text or sections
 - `BarTitle` (`basalt-ui/page`): a game, kiosk or other single-screen app draws its own top bar and needs to name the screen with a heading
 - `Callout` (`basalt-ui/page`): an article or reply carries a note, tip, warning or error beside its prose
 - `CardGrid` (`basalt-ui/page`): cards of one kind sit side by side and the column count should follow the space they get
@@ -169,6 +169,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `basalt-ui/ui/info-hint` (`InfoHint`): one word or number in a header, a sentence, a toolbar or a label needs its definition one press away
 - `basalt-ui/ui/input` (`Input`): one line of free text, a number as text, a search or an email
 - `basalt-ui/ui/kbd` (`Kbd`): a shortcut is named in running text or a menu: one `Kbd` per key
+- `basalt-ui/ui/lightbox` (`Lightbox`): a picture, a step photo or a gallery opens full size and pages by key, button, swipe or thumbnail
 - `basalt-ui/ui/menu` (`Menu`): a trigger or a point on the page opens a list of actions, toggles or one-of-many choices
 - `basalt-ui/ui/meter` (`Meter`): a value sits on a scale with named zones or a target (a training load, a quota), or a few states or parts are the message
 - `basalt-ui/ui/num` (`Num`): a figure is printed in the page locale with tabular digits and a muted dash when it is missing

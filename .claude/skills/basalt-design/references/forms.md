@@ -50,7 +50,7 @@ basalt binds TanStack Form; the app owns its schema and its save. Props are in t
 
 ## Validation
 
-- Put the schema on `onDynamic`: `useAppForm` runs it when a field is left, on every field at submit, and after a submit on every change, so a fix clears its error at once. A schema on `onSubmit` only keeps a stale error until the next submit.
+- Put the schema on `onDynamic`: `useAppForm` runs it when a field is left, on every field at submit, and after a submit on every change, so a fix clears its error at once. A form schema's error waits for its field's blur or a submit.
 - A server verdict is `onSubmitAsync` through [toSubmitErrors](node_modules/basalt-ui/docs/to-submit-errors.md): the `fieldErrors` envelope lands on the fields, the first error takes focus.
 - A rule the server alone decides (a name already taken) adds `onDynamicAsync` and `onDynamicAsyncDebounceMs` to the same field; the sync schema runs first. A rule that depends on another field adds `onChangeListenTo`.
 - A multi-step form validates the mounted step on Continue: `form.Form meta={{ step }}` submits with the step as meta (`onSubmitMeta` types it) and `onSubmit` moves on.
