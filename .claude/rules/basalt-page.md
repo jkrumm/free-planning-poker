@@ -54,7 +54,7 @@ not guarded:
 
 - A section, card or table title is its frame's `title`; never an in-body heading. A page of rows leads with a card whose figure and base answer; every headline names its base as a signed delta, and a text slot with no new fact stays empty.
 - Date range navigation sits in the `controls` slot, not in `actions`; count and reset active filters with the store.
-- `CardGrid` takes a `min` tier (`narrow`, `regular`, `wide`), never a column count or a width.
-- One `PageBar` per `Page`, one lit attention badge: the dev build asserts both. A shortcut that runs an action is a `defineCommands` entry, one chord per command in an area (`defineCommands` throws on a second; `listed: false` keeps it out of the palette); a key that is no command is `useHotkey` from `basalt-ui/shell` (`target` a ref; a root without the shell adds `@tanstack/react-hotkeys` itself); never a hand-written `window` `keydown`.
+- `CardGrid` takes a `min` tier (`narrow`, `regular`, `wide`; `tile` for image cards), never a column count or a width.
+- One `PageBar` per `Page`, one lit attention badge: the dev build asserts both. A shortcut that runs an action is a `defineCommands` entry, one chord per command in an area (`defineCommands` throws on a second; `listed: false` keeps it out of the palette); a key that is no command is `useHotkey` from `basalt-ui/shell` (`target` a ref, plus `capture: true` inside a dialog or popup, which stops arrow keys; a root without the shell adds `@tanstack/react-hotkeys` itself); never a hand-written `window` `keydown`.
 - App CSS never targets `data-slot` or a shell class; stylelint `selector-disallowed-list` holds it where configured.
 - Build the router from `routerDefaults` and the template's `_app` layout, never a router factory of your own.

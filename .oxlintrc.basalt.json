@@ -30,7 +30,7 @@
         "AccordionItem": "div",
         "AccordionTrigger": "AccordionTrigger",
         "Alert": "div",
-        "AlertDialogContent": "div",
+        "AlertDialogContent": "dialog",
         "AlertDialogTrigger": "AlertDialogTrigger",
         "Autocomplete": "div",
         "AutocompleteContent": "div",
@@ -68,7 +68,7 @@
         "DateRangePicker": "div",
         "DeltaBadge": "div",
         "DialogClose": "DialogClose",
-        "DialogContent": "div",
+        "DialogContent": "dialog",
         "DialogDescription": "div",
         "DialogTitle": "div",
         "DialogTrigger": "DialogTrigger",
@@ -89,6 +89,7 @@
         "InputGroup": "div",
         "Inset": "div",
         "Kbd": "kbd",
+        "Lightbox": "div",
         "MenuCheckboxItem": "MenuCheckboxItem",
         "MenuContent": "div",
         "MenuGroup": "div",
@@ -127,7 +128,7 @@
         "SelectValue": "div",
         "Separator": "div",
         "SheetClose": "SheetClose",
-        "SheetContent": "div",
+        "SheetContent": "dialog",
         "SheetTitle": "div",
         "SheetTrigger": "SheetTrigger",
         "Skeleton": "div",
@@ -1022,6 +1023,23 @@
                   "inline-flex"
                 ],
                 "message": "Kbd owns its height and display: eject it (basalt-ui eject kbd) to change them."
+              },
+              {
+                "pattern": "^Lightbox$",
+                "allow": [
+                  "layout"
+                ],
+                "deny": [
+                  "h-*",
+                  "min-h-*",
+                  "size-*",
+                  "hidden",
+                  "flex",
+                  "block",
+                  "grid",
+                  "inline-flex"
+                ],
+                "message": "Lightbox owns its height and display: eject it (basalt-ui eject lightbox) to change them."
               },
               {
                 "pattern": "^MenuContent$",

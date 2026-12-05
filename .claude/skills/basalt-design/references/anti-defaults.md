@@ -22,7 +22,7 @@ Marks a default page wears; each has a plainer form. The reviewer scores each P2
 - **Section numbers (01, 02, 03).** The layout gives the order.
 - **Emoji or unicode glyphs as icons.** A `lucide-react` icon.
 - **A sparkle icon.** The icon of the action it names.
-- **Monospace for "technical".** `mono` is for an id or a timestamp only.
+- **Monospace for "technical".** `mono` is for an id or a timestamp only. A shipped part's own label (the Toc heading) is its style.
 - **A hard offset shadow.** A hairline ring or a tone step.
 - **Nested cards.** The `Inset`, one step down, with no ring ([ladder](ladder.md) § Defects on the ladder).
 

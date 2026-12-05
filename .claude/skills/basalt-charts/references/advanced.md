@@ -30,13 +30,13 @@ const SPANS = { '6m': 182, '1y': 365, all: 'all' } as const
 const [range] = useControl(store.field.window)
 const view = RangeNavigator.window(rows, (d) => d.t, range, SPANS)
 <ChartCard panes={[
-  { weight: 3, chart: () => <CartesianChart data={view.data} x={{ value: (d) => d.t, domain: view.domain }} height="fill" … /> },
+  { chart: () => <CartesianChart data={view.data} x={{ value: (d) => d.t, domain: view.domain }} height="fill" … /> },
   { chart: () => <RangeNavigator label="History" data={rows} x={(d) => d.t} y={(d) => d.price}
       color={series.price} window={store.field.window} spans={SPANS} height="fill" /> },
 ]} … />
 ```
 
-The navigator draws the presets row (labelled by the field's `.labels()`) and the brush; a brush commit writes `custom` with two ISO days, so the URL, the presets and the brush are one state. Pass `presets={false}` when the presets already sit in a control home.
+A navigator pane is a slim strip: pass no `weight`. It draws presets (`.labels()`) and the brush; a brush commit writes `custom` with two ISO days, so the URL, the presets and the brush are one state. Pass `presets={false}` when the presets already sit in a control home.
 
 ## Dense data
 
