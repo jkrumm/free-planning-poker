@@ -19,7 +19,7 @@
     "@fpp/telemetry": "workspace:*",
     "@resvg/resvg-js": "2.6.2",
     "astro": "7.4.13",
-    "basalt-ui": "3.9.0",
+    "basalt-ui": "3.10.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "satori": "0.63.2",
