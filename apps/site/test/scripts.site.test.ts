@@ -27,6 +27,7 @@ test('every allowlist entry names its page and gives a reason', () => {
     '_astro/client.',
     '_astro/react.',
     '_astro/react-dom.',
+    '_astro/motion.',
     'analytics.html: <script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()}',
     'analytics.html: <script>(function(){function e(t){"@babel/helpers - typeof"',
     '.html: <script>(function(){var d=document.documentElement,a="data-theme",c=null,v;',
