@@ -3,12 +3,11 @@
  * no time of its own: it reads the roles below as custom properties, which the table sets on its root. Under reduced
  * motion every role is zero and the table renders each end state directly.
  *
- * The reveal, from the moment the round turns (ms): the table gives way to the result (0 to 500), the cards turn in
- * one wave around the table (the first at 80, the last at 440 at the latest, 500 each), each person's picture leaves
- * its seat for its group as its card shows its face (180 after its turn began, 500 each, the last home by 1120), the
- * outcome line lands at 700 and the marks of the lowest and the highest group at 1000. A consensus gathers the cards
- * into one stack (420 after each turn, home by 1360) and plays its one celebration from 900 to 1500. Nothing moves
- * after 1.5 s.
+ * The reveal, from the moment the round turns (ms): the cards turn in one wave around the table (the first at 80, the
+ * last at 440 at the latest, 500 each); each value's line of the summary appears as the first card that played it
+ * shows its face (260 after that turn began); the outcome and the next steps land at 700. A consensus gathers the
+ * cards into one stack (420 after each turn, home by 1360) and plays its one celebration from 900 to 1500. The table,
+ * the names and the card spots never move. Nothing moves after 1.5 s.
  */
 import type { CSSProperties } from 'react'
 
@@ -38,7 +37,7 @@ export function motionVars(still: boolean): Vars {
       '--m-burst': '0ms',
     }
   return {
-    /** A seat, a card or a part of the table gliding to its new place. */
+    /** A card gliding to the stack of a consensus. */
     '--m-move': 'var(--basalt-spring)',
     /** A played card landing, a reaction landing, the hand dealt back: things a person caused. */
     '--m-land': 'var(--basalt-spring-bouncy)',
@@ -46,7 +45,7 @@ export function motionVars(still: boolean): Vars {
     '--m-flip': 'var(--basalt-spring)',
     /** A card rising off the felt and settling while it turns. */
     '--m-lift': 'var(--basalt-dur-slow) var(--basalt-ease)',
-    /** Something that only appears: a line of text, a mark, the glow. */
+    /** Something that only appears: a line of text, the glow. */
     '--m-enter': 'var(--basalt-dur-base) var(--basalt-ease-enter)',
     /** A hover, a press. */
     '--m-fast': 'var(--basalt-dur-fast) var(--basalt-ease)',
@@ -57,22 +56,14 @@ export function motionVars(still: boolean): Vars {
 
 export const DELAY = {
   none: beat(0),
-  /** The result's sheet, once the table has begun to make room for it. */
-  sheet: beat(120),
   /** A seat's card turning, in table order. */
   turn: (order: number, seats: number) => beat(turnAt(order, seats)),
-  /** A person's picture leaving for its group, once its card shows its face. */
-  chip: (order: number, seats: number) => beat(turnAt(order, seats) + 180),
-  /** A group's card appearing, just before its first person arrives. */
-  group: (order: number, seats: number) => beat(turnAt(order, seats) + 60),
+  /** A value's line of the summary, once the first card that played it shows its face. */
+  line: (order: number, seats: number) => beat(turnAt(order, seats) + 260),
   /** A card leaving its seat for the stack of a consensus, once it has turned. */
   gather: (order: number, seats: number) => beat(turnAt(order, seats) + 420),
-  /** A group's count, once its last person is seated. */
-  count: (order: number, seats: number) => beat(turnAt(order, seats) + 520),
-  /** The outcome line. */
+  /** The outcome line and the next steps. */
   outcome: beat(700),
-  /** The marks of the lowest and the highest group, last. */
-  marks: beat(1000),
   /** The glow under the stack of a consensus, and its one celebration. */
   glow: beat(900),
   burst: beat(1000),

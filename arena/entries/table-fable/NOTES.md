@@ -103,3 +103,144 @@ Nothing changed on the named shots since round 3; this round added the lift of y
 a grapheme count for a card's label. Known limits: on the phone at 30 seats the cards on the felt carry the value
 only (16 px wide, no corners), and a name longer than its plate is cut with an ellipsis on the rail while the result
 shows it whole.
+
+## The owner's review, and round 5
+
+The owner looked at the entry beside table-astra and round 1's felt and asked for six changes, in this order:
+(1) a modern, clean, professional look, with felt's restraint as the benchmark; (2) cards with the value once, large
+and centred, no corners, no pips; (3) people as names only, on plates that never move; (4) the result as a calm
+summary, per value the value, the count and the names, no cards in cards, no badges; (5) the worst frame of the
+30-seat reveal under 50 ms on laptop and phone; (6) a tall portrait oval on the phone. Where the brief's points 2
+and 5 say corner values or pictures, his words win; the tables below judge those two points by his words.
+
+What was rebuilt before this run:
+
+- **Nothing depends on the phase any more.** The table, the plates and the card spots are laid out from the box and
+  the number of players alone. The table no longer gives way to a result panel; the result is written in the middle
+  of the felt on a wide box, and in the strip under the table on a phone, where the hand was. That strip is reserved
+  from the start, so the phone's table is a standing oval before and after the reveal.
+- **A seat is a name plate on the rail.** On a wide box a plate hangs from the rail outwards, so no name covers the
+  felt. On a phone it lies across the rail and its card moves further in; round the ends of a large room the plates
+  are packed from the middle outwards so each keeps the most letters the line has.
+- **A card's face is its value, once.** The back, the flip, the deal from the hand and the gathering of a consensus
+  are as they were.
+- **The summary** is one line per value, low to high: the count, the value, the names. The lowest is the first line
+  and the highest the last; cards without a number follow, quieter. The value is the button that settles on it; the
+  value the room decided on is filled. A name too long for its column takes two.
+- **The look:** flat felt with a short shade at the rail, a matte rail with one soft highlight, no printed line, no
+  piping, no lamp pool to speak of, no tilted cards, a straight hand, rays only while a consensus celebrates.
+
+Scorecard: floor passed (8 of 8), 15.3 kB, no axe finding, two runs identical. Frames: 9 seats 16.8 ms worst, 30 seats
+on the laptop 33.3 ms, **30 seats on the phone 50.0 ms with one long task of 53 ms**.
+
+| Shot | 1 table | 2 cards | 3 thirty | 4 phone | 5 who voted what | 6 motion | 7 finish |
+|-|-|-|-|-|-|-|-|
+| laptop-light/9-split-reveal | holds | holds | - | - | holds; the summary stands left of the middle | holds | summary off centre |
+| laptop-dark/9-voting | holds | holds | - | - | - | - | holds |
+| phone-light/9-split-reveal | holds | holds | - | holds | holds | holds | holds |
+| phone-dark/9-voting | holds | holds | - | holds: two rows of large cards to press | - | - | holds |
+| laptop-light/30-split-reveal | holds | holds | holds: every name whole but one | - | holds | holds | summary off centre |
+| phone-light/30-split-reveal | holds | holds | holds | holds | holds | one frame of 50 ms | names at the sides cut |
+| wall-light/16-unanimous-reveal | holds | holds | holds | - | holds | - | holds |
+
+| Shot | 1 look | 2 cards | 3 names, plates still | 4 summary | 5 frames | 6 phone oval |
+|-|-|-|-|-|-|-|
+| laptop-light/9-split-reveal | holds | holds | holds | holds, off centre | 16.8 ms | - |
+| laptop-dark/9-voting | holds | holds | holds | - | - | - |
+| phone-light/9-split-reveal | holds | holds | holds | holds | - | holds: 292 x 376 |
+| phone-dark/9-voting | holds | holds | holds | - | - | holds |
+| laptop-light/30-split-reveal | holds | holds | holds | holds, off centre | 33.3 ms | - |
+| phone-light/30-split-reveal | holds | holds | names cut at the ends and sides | holds | **50.0 ms: fails** | holds: 304 x 336 |
+| wall-light/16-unanimous-reveal | holds | holds | holds | holds | - | - |
+
+**Weakest: change 5 on the phone.** Then the summary's place, then the names of a large room on a phone.
+
+Changed: the table's memory moved into a thin shell, so a change renders the shell twice and the table once (it
+rendered twice); the card's shadow lost its blur filter; the summary is as wide as its longest line is written, so
+it stands in the middle by what a person sees.
+
+## Round 6
+
+Scorecard: floor passed, 15.4 kB, no axe finding. Frames: 16.8, 33.3 and 33.3 ms worst, no long task. Twelve more
+timed runs of each 30-seat reveal gave 33.4 ms at the most.
+
+| Shot | 1 table | 2 cards | 3 thirty | 4 phone | 5 who voted what | 6 motion | 7 finish |
+|-|-|-|-|-|-|-|-|
+| laptop-light/9-split-reveal | holds | holds | - | - | holds | holds | holds |
+| laptop-dark/9-voting | holds | holds | - | - | - | - | holds |
+| phone-light/9-split-reveal | holds | holds | - | holds | holds | holds | holds |
+| phone-dark/9-voting | holds | holds | - | holds | - | - | holds |
+| laptop-light/30-split-reveal | holds | holds | holds | - | holds | holds | holds |
+| phone-light/30-split-reveal | holds | holds | holds | holds | holds | holds | names at the sides cut ("Mate...", "Rudi...") |
+| wall-light/16-unanimous-reveal | holds | holds | holds | - | holds | - | holds |
+
+| Shot | 1 look | 2 cards | 3 names, plates still | 4 summary | 5 frames | 6 phone oval |
+|-|-|-|-|-|-|-|
+| laptop-light/9-split-reveal | holds | holds | holds | holds | 16.8 ms | - |
+| laptop-dark/9-voting | holds | holds | holds | - | - | - |
+| phone-light/9-split-reveal | holds | holds | holds | holds | - | holds |
+| phone-dark/9-voting | holds | holds | holds | - | - | holds |
+| laptop-light/30-split-reveal | holds | holds | holds | holds | 33.3 ms | - |
+| phone-light/30-split-reveal | holds | holds | weak: side names cut though the sides have room | holds | 33.3 ms | holds |
+| wall-light/16-unanimous-reveal | holds | holds | holds | holds | - | - |
+
+**Weakest: change 3 on the phone at 30 seats.** Changed: the plates of the two smallest phone steps are wider (56 and
+58 px), which the straight sides can carry; the direction line says what the entry is now.
+
+## Round 7
+
+Scorecard: floor passed, 15.4 kB, no axe finding. Frames: 16.8, 33.3 and 33.3 ms worst, no long task.
+
+Every point and every change holds on the seven shots; on phone-light/30-split-reveal the names along the sides are
+whole now and six of 27 at the two ends are still cut (see the limits below). Found beside the named shots: on
+wall-light/5-unanimous-reveal the word "away" cut the name of the person it stood beside. Changed: a status word
+stands on a plate only beside a short name; a long name keeps its plate, dimmed.
+
+## Round 8
+
+Scorecard on the final code: floor passed (8 of 8), 16 tests, 15.4 kB, no axe finding in any of the 13 states, two
+runs identical, compare mode in step. Frames: 9 seats 16.8 ms worst; 30 seats 33.3 ms worst on the laptop and on the
+phone; no long task anywhere.
+
+| Shot | 1 table | 2 cards | 3 thirty | 4 phone | 5 who voted what | 6 motion | 7 finish |
+|-|-|-|-|-|-|-|-|
+| laptop-light/9-split-reveal | holds | holds | - | - | holds | holds | holds |
+| laptop-dark/9-voting | holds | holds | - | - | - | - | holds |
+| phone-light/9-split-reveal | holds | holds | - | holds | holds | holds | holds |
+| phone-dark/9-voting | holds | holds | - | holds | - | - | holds |
+| laptop-light/30-split-reveal | holds | holds | holds | - | holds | holds | holds |
+| phone-light/30-split-reveal | holds | holds | holds | holds | holds | holds | holds |
+| wall-light/16-unanimous-reveal | holds | holds | holds | - | holds | - | holds |
+
+| Shot | 1 look | 2 cards | 3 names, plates still | 4 summary | 5 frames | 6 phone oval |
+|-|-|-|-|-|-|-|
+| laptop-light/9-split-reveal | holds | holds | holds | holds | 16.8 ms | - |
+| laptop-dark/9-voting | holds | holds | holds | - | - | - |
+| phone-light/9-split-reveal | holds | holds | holds | holds | - | holds: 292 x 376 |
+| phone-dark/9-voting | holds | holds | holds | - | - | holds |
+| laptop-light/30-split-reveal | holds | holds | holds | holds | 33.3 ms | - |
+| phone-light/30-split-reveal | holds | holds | holds | holds | 33.3 ms | holds: 300 x 336 |
+| wall-light/16-unanimous-reveal | holds | holds | holds | holds | - | - |
+
+## Round 9
+
+`make check-fast` named one loop in the geometry; its condition was rewritten, nothing else. Scorecard again on that
+code: floor passed (8 of 8), 16 tests, 15.4 kB, no axe finding, frames 16.8, 33.4 and 33.4 ms worst, no long task.
+The seven shots are the same pixels as round 8's, so round 8's two tables stand for this round too: every point and
+every one of the six changes holds on every shot.
+
+Motion, in frames (220, 480 and 300 ms into the split reveals, 900 and 1250 ms into a consensus): the wave turns the
+cards while every plate stands still, each line of the summary rises as the first card that played it shows its
+face, a consensus gathers into one stack and bursts once. Checked beyond the named shots: 2, 5, 16 and 30 seats
+voting, the countdown, the second vote, the settled round, both consensus sizes, the dark reveal on laptop and wall,
+and German on four states.
+
+Limits that remain:
+
+- On a phone with 27 players the two round ends give a plate about 40 px, so six names there are cut ("Kris...",
+  "Priy..."). The summary under the table writes every name whole.
+- A reaction thrown at the table now stays with the person who threw it, by their card spot; on a phone it can stand
+  close to the outcome line.
+- The lowest and the highest value are marked by position alone (first and last line) and by the outcome line; the
+  contract has no word for either.
+- The worst frame is one dropped frame (33.3 ms) on the reveal's first frame at 30 seats, under the 4x slowdown.

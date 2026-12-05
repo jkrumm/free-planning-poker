@@ -1,6 +1,6 @@
 /**
- * table-fable: a card table under one lamp. An oval of felt in a padded rail, real cards dealt face down and turned in
- * a wave, and a result that seats every person at the value they played.
+ * table-fable: a quiet card table. An oval of flat felt in a padded rail, name plates on the rail, plain cards dealt
+ * face down and turned in one wave, and the result written out value by value with the names that played it.
  */
 import type { Entry } from '@fpp/table/contract'
 import { PokerTable } from './table.tsx'
@@ -9,7 +9,7 @@ export const entry: Entry = {
   manifest: {
     name: 'table-fable',
     direction:
-      'A card table under one lamp: real cards dealt onto calm felt, turned in a wave, and every person seated at the value they played',
+      'A quiet card table: plain cards dealt onto flat felt, turned in one wave, and the result written out value by value with the names that played it',
     author: 'fable',
     dependencies: [],
   },
