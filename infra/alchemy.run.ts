@@ -7,11 +7,11 @@ import { adopt } from 'alchemy/AdoptPolicy'
 import * as Output from 'alchemy/Output'
 import * as RemovalPolicy from 'alchemy/RemovalPolicy'
 import * as Effect from 'effect/Effect'
-import { bypassPatterns } from '../apps/site/src/lib/edge-routes.ts'
-import { siteOrigin } from '../apps/site/src/lib/site.ts'
+import { bypassPatterns } from './edge-routes.ts'
 
+const ZONE = 'free-planning-poker.com'
 // The beta host until the cutover, which adds the production Worker on the apex.
-const HOST = 'next.free-planning-poker.com'
+const HOST = `next.${ZONE}`
 
 export default Alchemy.Stack(
   'fpp-site',
@@ -39,13 +39,9 @@ export default Alchemy.Stack(
 
     if (!prod) return { url: site.url }
 
-    const zoneName = new URL(siteOrigin).hostname
     const { accountId } = yield* yield* Cloudflare.CloudflareEnvironment
-    const zone = yield* Cloudflare.Zone.findZoneByName({ accountId, name: zoneName }).pipe(
-      Effect.orDie,
-    )
-    if (zone === undefined)
-      return yield* Effect.die(new Error(`no zone ${zoneName} for this token`))
+    const zone = yield* Cloudflare.Zone.findZoneByName({ accountId, name: ZONE }).pipe(Effect.orDie)
+    if (zone === undefined) return yield* Effect.die(new Error(`no zone ${ZONE} for this token`))
 
     // Routes with no Worker: the most specific route wins, so these paths reach the tunnel and the API. A deploy
     // with --force also detaches a Worker somebody set on one.

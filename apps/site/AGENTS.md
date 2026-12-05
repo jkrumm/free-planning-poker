@@ -34,7 +34,7 @@ The marketing site: Astro 7.4, static output, on basalt-ui's `site` profile (`.b
 
 - `infra/alchemy.run.ts` deploys `dist/beta` as `fpp-site-beta` with no Worker code; `make site-deploy` runs only in CI. Adding Worker code (`main`, `assets.runWorkerFirst`) makes every request it serves count against the free plan's 100,000 a day and drops `_headers` from its responses: set the headers in code then.
 - `_headers` is written per build by `src/integrations/headers.ts` from `src/lib/headers.ts`, not kept in `public`: beta sets `X-Robots-Tag: noindex` on every path, production none (`test/headers.site.test.ts`). The security headers copy the API route's; change both together.
-- `/room*`, `/_room/*` and `/api/*` never reach the Worker: the stack keeps routes with no Worker for the patterns of `src/lib/edge-routes.ts`.
+- `/room*`, `/_room/*` and `/api/*` never reach the Worker: the stack keeps routes with no Worker for the patterns of `infra/edge-routes.ts`.
 
 ## Crawl files
 

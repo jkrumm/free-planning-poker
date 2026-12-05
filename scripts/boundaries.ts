@@ -26,8 +26,8 @@ type Table = { modules: Module[]; classes: Record<ClassName, string[]> }
 
 type Import = { specifier: string; typeOnly: boolean }
 
-/** Where Effect may be imported (docs/v9/ARCHITECTURE.md, Repo map). */
-const EFFECT_ALLOWED = ['apps/api/src/app/', 'apps/api/src/db/', 'apps/api/src/jobs/']
+/** Where Effect may be imported (docs/v9/ARCHITECTURE.md, Repo map); infra/ because an Alchemy stack is an Effect program. */
+const EFFECT_ALLOWED = ['apps/api/src/app/', 'apps/api/src/db/', 'apps/api/src/jobs/', 'infra/']
 const EFFECT = /^(effect|@effect\/[^/]+)(\/|$)/
 const EFFECT_UNSTABLE = /^effect\/unstable(\/|$)/
 
@@ -165,7 +165,8 @@ async function sourceFiles(dir: string): Promise<string[]> {
 }
 
 /**
- * The module directories that exist: every directory with a source file under apps/ and packages/, and e2e/ and arena/.
+ * The module directories that exist: every directory with a source file under apps/ and packages/, and e2e/, arena/ and
+ * infra/.
  * A directory with none is no module: apps/web holds only the vercel.json that keeps master off Vercel.
  */
 async function moduleDirs(root: string): Promise<string[]> {
@@ -178,7 +179,7 @@ async function moduleDirs(root: string): Promise<string[]> {
       if ((await sourceFiles(join(root, path))).length > 0) dirs.push(path)
     }
   }
-  for (const single of ['e2e', 'arena']) {
+  for (const single of ['e2e', 'arena', 'infra']) {
     const entries = await readdir(join(root, single)).catch(() => undefined)
     if (entries) dirs.push(single)
   }
@@ -240,7 +241,7 @@ export async function checkBoundaries(root: string): Promise<Violation[]> {
         EFFECT.test(specifier) &&
         !EFFECT_ALLOWED.some((prefix) => rel.startsWith(prefix))
       ) {
-        flag('effect is imported in apps/api/src/app, src/db and src/jobs only', specifier)
+        flag('effect is imported in apps/api/src/app, src/db, src/jobs and infra only', specifier)
       }
       if (ELYSIA.test(specifier) && !ELYSIA_ALLOWED.some((prefix) => rel.startsWith(prefix))) {
         flag('elysia is imported in apps/api/src/http and src/ws only', specifier)

@@ -18,7 +18,7 @@ Arrows point down this table only. `boundaries.toml` holds it as data; `make che
 | `packages/i18n` | `src/languages.ts` pure | languages and message catalogues (Lingui) | nothing |
 | `packages/telemetry` | names pure, facades adapter | event and metric names; `recordError`, `recordEvent` | nothing |
 | `packages/test-kit`, `e2e`, `load` | | `startPostgres` (halt, resume); Playwright; k6 | nothing |
-| `infra` | | the site's Alchemy stack (`docs/shipping.md`, Site) | `apps/site`'s `src/lib` by relative path |
+| `infra` | | the Alchemy stack that deploys `apps/site` | nothing |
 
 A pure module does no I/O. An adapter does I/O but reads no environment. A shell is an app's entry file: it reads the environment and the clock and wires the rest. A module that does not exist yet is created by its row, with its `boundaries.toml` entry and its own `AGENTS.md` in the same pull request. Before changing anything under a module that has an `AGENTS.md`, Read it.
 
