@@ -1,0 +1,1128 @@
+/*
+ * The card table. Colours are the arena's tokens only: the felt, the wooden rail, the card face and back and the glow,
+ * basalt's surfaces for the name plates and the controls, the scrim for every shade and --basalt-on-brand as the chalk white
+ * that reads on felt in both schemes. Every length that depends on the box arrives as a custom property from
+ * layout.ts, every time and easing as a role from motion.ts (--m-*), every delay as --d.
+ */
+
+.root {
+  --dir: 1;
+  --chalk: var(--basalt-on-brand);
+  --chalk-soft: color-mix(in srgb, var(--basalt-on-brand) 74%, transparent);
+  --chalk-line: color-mix(in srgb, var(--basalt-on-brand) 34%, transparent);
+  --edge: color-mix(in srgb, var(--basalt-ink) 14%, transparent);
+
+  position: relative;
+  overflow: hidden;
+  inline-size: var(--bw);
+  block-size: var(--bh);
+  zoom: var(--zoom);
+  background: var(--basalt-canvas);
+  color: var(--basalt-ink);
+  font-family: var(--basalt-font-sans);
+  font-size: var(--basalt-text-md);
+  font-weight: var(--basalt-weight-body);
+  line-height: var(--basalt-text-md-lh);
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.root:dir(rtl) {
+  --dir: -1;
+}
+
+.root :where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+
+.root :where(ul, li, p, h2) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.root :where(button) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.root :where(button):focus-visible {
+  outline: 2px solid var(--basalt-ink);
+  outline-offset: 2px;
+}
+
+/* Placement: a piece stands where layout.ts put it, by its start corner, its middle or its end corner. */
+
+.at,
+.atMid,
+.atEnd {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+
+.at {
+  transform: translate(calc(var(--x) * var(--dir)), var(--y));
+}
+
+.atMid {
+  transform: translate(calc((var(--x) - 50%) * var(--dir)), calc(var(--y) - 50%));
+}
+
+.atEnd {
+  transform: translate(calc((var(--x) - 100%) * var(--dir)), var(--y));
+}
+
+/* Present for a reader, not drawn: the people the header only counts. */
+.unseen {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.textMd {
+  font-size: var(--basalt-text-md);
+  line-height: var(--basalt-text-md-lh);
+}
+
+.textSm {
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+}
+
+.textXs {
+  font-size: var(--basalt-text-xs);
+  line-height: var(--basalt-text-xs-lh);
+}
+
+.textMicro {
+  font-size: var(--basalt-text-micro);
+  line-height: var(--basalt-text-micro-lh);
+}
+
+/* The header: the topic and the round, quiet above the table. */
+
+.head {
+  inline-size: var(--w);
+  block-size: var(--h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--basalt-space) * 4);
+}
+
+.topic {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-lg);
+  font-weight: var(--basalt-weight-strong);
+  line-height: var(--basalt-text-lg-lh);
+  letter-spacing: var(--basalt-tracking-head);
+}
+
+.meta {
+  flex-shrink: 0;
+  color: var(--basalt-ink-muted);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  white-space: nowrap;
+}
+
+.wide .head {
+  justify-content: flex-start;
+}
+
+.tall .topic {
+  font-size: var(--basalt-text-base);
+  line-height: var(--basalt-text-base-lh);
+}
+
+.tall .meta {
+  font-size: var(--basalt-text-xs);
+  line-height: var(--basalt-text-xs-lh);
+}
+
+/*
+ * The table: one cross-section drawn by nine pieces, four round corners, four straight sides and the felt between
+ * them, and once more under it as its shadow on the floor. Every piece derives its place and its length from the
+ * table's box and corner radius, so the round ends keep their shape in any box.
+ */
+
+.stage {
+  --R: calc(var(--tf-r) * 1px);
+  --RS: calc((var(--tf-r) + var(--tf-s)) * 1px);
+  --D: min(calc(var(--R) - var(--rail)), var(--fall));
+
+  /* Where the pieces stand: the shadow's start, the first corner's end, the far corner's start; and the sides' lengths in hundredths. */
+  --x1: calc(var(--tf-x) - var(--tf-s));
+  --x2: calc(var(--tf-x) + var(--tf-r));
+  --x3: calc(var(--tf-x) + var(--tf-w) - var(--tf-r));
+  --y1: calc(var(--tf-y) - var(--tf-s));
+  --y2: calc(var(--tf-y) + var(--tf-r));
+  --y3: calc(var(--tf-y) + var(--tf-h) - var(--tf-r));
+  --lx: calc((var(--tf-w) - 2 * var(--tf-r)) / 100);
+  --ly: calc((var(--tf-h) - 2 * var(--tf-r)) / 100);
+
+  /*
+   * The table's cross-section, from its middle outwards, as colour stops: flat felt, a short soft shade where it
+   * meets the rail, the rail in matte wood, a little darker towards both of its edges, with one soft highlight along
+   * its crest, and the shadow the table throws on the floor. The round ends draw the stops as rings, the straight sides as bands, so the two always meet.
+   */
+  --k-felt: var(--fpp-felt) calc(var(--R) - 0.5px), transparent calc(var(--R) + 0.5px);
+  --k-fall:
+    transparent calc(var(--R) - var(--rail) - var(--D)),
+    color-mix(in srgb, var(--basalt-scrim) 30%, transparent) calc(var(--R) - var(--rail)),
+    transparent calc(var(--R) - var(--rail) + 0.5px);
+  --k-lip:
+    transparent calc(var(--R) - var(--rail) - 5px),
+    color-mix(in srgb, var(--basalt-scrim) 50%, transparent) calc(var(--R) - var(--rail)),
+    transparent calc(var(--R) - var(--rail) + 0.5px);
+  --k-rail:
+    transparent calc(var(--R) - var(--rail) - 0.5px),
+    var(--fpp-rail) calc(var(--R) - var(--rail) + 0.5px), var(--fpp-rail) calc(var(--R) - 0.5px),
+    transparent calc(var(--R) + 0.5px);
+  --k-pad:
+    transparent calc(var(--R) - var(--rail) - 0.5px),
+    color-mix(in srgb, var(--basalt-scrim) 30%, transparent) calc(var(--R) - var(--rail) + 0.5px),
+    transparent calc(var(--R) - var(--rail) * 0.66), transparent calc(var(--R) - var(--rail) * 0.3),
+    color-mix(in srgb, var(--basalt-scrim) 34%, transparent) calc(var(--R) - 0.5px),
+    transparent calc(var(--R) + 0.5px);
+  --k-crest:
+    transparent calc(var(--R) - var(--rail) * 0.84),
+    color-mix(in srgb, var(--basalt-on-brand) 20%, transparent) calc(var(--R) - var(--rail) * 0.54),
+    transparent calc(var(--R) - var(--rail) * 0.22);
+  --k-ground:
+    transparent calc(var(--R) - 2px),
+    color-mix(in srgb, var(--basalt-scrim) 30%, transparent) var(--R),
+    color-mix(in srgb, var(--basalt-scrim) 8%, transparent) calc(var(--R) + var(--S) * 0.45),
+    transparent calc(var(--R) + var(--S));
+
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.part {
+  --kx: 1;
+  --ky: 1;
+
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  transform-origin: 0 0;
+  transform: translate(calc(var(--px) * 1px * var(--dir)), calc(var(--py) * 1px))
+    scale(var(--kx), var(--ky));
+  background-repeat: no-repeat;
+}
+
+.root:dir(rtl) .part {
+  transform-origin: 100% 0;
+}
+
+/* Felt under the seams of the felt, so no hairline of floor shows between two pieces. */
+.fill {
+  inline-size: 100px;
+  block-size: 100px;
+  background: var(--fpp-felt);
+}
+
+.fillX {
+  --px: calc(var(--x2) - 1);
+  --py: calc(var(--tf-y) + var(--tf-rail));
+  --kx: calc(var(--lx) + 0.02);
+  --ky: calc((var(--tf-h) - 2 * var(--tf-rail)) / 100);
+}
+
+.fillY {
+  --px: calc(var(--tf-x) + var(--tf-rail));
+  --py: calc(var(--y2) - 1);
+  --kx: calc((var(--tf-w) - 2 * var(--tf-rail)) / 100);
+  --ky: calc(var(--ly) + 0.02);
+}
+
+.bend {
+  inline-size: var(--RS);
+  block-size: var(--RS);
+  background-image:
+    radial-gradient(circle at var(--c), var(--k-crest)),
+    radial-gradient(circle at var(--c), var(--k-pad)),
+    radial-gradient(circle at var(--c), var(--k-rail)),
+    radial-gradient(circle at var(--c), var(--k-lip)),
+    radial-gradient(circle at var(--c), var(--k-fall)),
+    radial-gradient(circle at var(--c), var(--k-felt));
+}
+
+.edgeX,
+.edgeY {
+  background-image:
+    linear-gradient(var(--out), var(--k-crest)), linear-gradient(var(--out), var(--k-pad)),
+    linear-gradient(var(--out), var(--k-rail)), linear-gradient(var(--out), var(--k-lip)),
+    linear-gradient(var(--out), var(--k-fall)), linear-gradient(var(--out), var(--k-felt));
+}
+
+/*
+ * The shadow the table throws on the floor: the same pieces once more, under the table. The table's own sides reach
+ * a pixel under its corners so no seam opens; a shadow that overlapped would show the overlap as a dark line, so the
+ * shadow's pieces meet edge to edge.
+ */
+.bend.shade {
+  background-image: radial-gradient(circle at var(--c), var(--k-ground));
+}
+
+.edgeX.shade,
+.edgeY.shade {
+  background-image: linear-gradient(var(--out), var(--k-ground));
+}
+
+.edgeX {
+  inline-size: 100px;
+  block-size: var(--RS);
+}
+
+.edgeY {
+  inline-size: var(--RS);
+  block-size: 100px;
+}
+
+.eTop {
+  --out: to top;
+  --px: calc(var(--x2) - 1);
+  --py: var(--y1);
+  --kx: calc(var(--lx) + 0.02);
+}
+
+.eBottom {
+  --out: to bottom;
+  --px: calc(var(--x2) - 1);
+  --py: var(--y3);
+  --kx: calc(var(--lx) + 0.02);
+}
+
+.eStart {
+  --out: to left;
+  --px: var(--x1);
+  --py: calc(var(--y2) - 1);
+  --ky: calc(var(--ly) + 0.02);
+}
+
+.eEnd {
+  --out: to right;
+  --px: var(--x3);
+  --py: calc(var(--y2) - 1);
+  --ky: calc(var(--ly) + 0.02);
+}
+
+.eTop.shade,
+.eBottom.shade {
+  --px: var(--x2);
+  --kx: var(--lx);
+}
+
+.eStart.shade,
+.eEnd.shade {
+  --py: var(--y2);
+  --ky: var(--ly);
+}
+
+.cTopStart {
+  --c: 100% 100%;
+  --px: var(--x1);
+  --py: var(--y1);
+}
+
+.cTopEnd {
+  --c: 0% 100%;
+  --px: var(--x3);
+  --py: var(--y1);
+}
+
+.cBottomStart {
+  --c: 100% 0%;
+  --px: var(--x1);
+  --py: var(--y3);
+}
+
+.cBottomEnd {
+  --c: 0% 0%;
+  --px: var(--x3);
+  --py: var(--y3);
+}
+
+.root:dir(rtl) .eStart {
+  --out: to right;
+}
+
+.root:dir(rtl) .eEnd {
+  --out: to left;
+}
+
+.root:dir(rtl) .cTopStart {
+  --c: 0% 100%;
+}
+
+.root:dir(rtl) .cTopEnd {
+  --c: 100% 100%;
+}
+
+.root:dir(rtl) .cBottomStart {
+  --c: 0% 0%;
+}
+
+.root:dir(rtl) .cBottomEnd {
+  --c: 100% 0%;
+}
+
+/* The lamp: the felt a little lighter towards its middle, barely. */
+.light {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 100px;
+  block-size: 100px;
+  transform-origin: 0 0;
+  transform: translate(calc(var(--x) * var(--dir)), var(--y)) scale(var(--kx), var(--ky));
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--basalt-on-brand) 7%, transparent),
+    transparent
+  );
+}
+
+.root:dir(rtl) .light {
+  transform-origin: 100% 0;
+}
+
+/* The middle of the felt: what the round waits for, the countdown, or how it came out. */
+
+.pot {
+  inline-size: var(--w);
+  block-size: var(--h);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--basalt-space) * 3);
+  color: var(--chalk);
+  text-align: center;
+}
+
+/* After the reveal every line has the height layout gave it, so the lines stand where they were counted. */
+.shownPot {
+  gap: 0;
+}
+
+.pot :where(button):focus-visible {
+  outline-color: var(--chalk);
+}
+
+.center {
+  color: var(--chalk);
+}
+
+.progress {
+  color: var(--chalk-soft);
+  text-wrap: balance;
+}
+
+.countdown {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--basalt-space) * 1);
+  color: var(--chalk-soft);
+  text-wrap: balance;
+}
+
+.seconds {
+  color: var(--chalk);
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-display);
+  font-weight: var(--basalt-weight-strong);
+  line-height: var(--basalt-text-display-lh);
+  font-variant-numeric: tabular-nums;
+}
+
+.potActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--basalt-space) * 2);
+}
+
+.reveal,
+.ghost {
+  min-block-size: calc(var(--basalt-space) * 10);
+  padding-inline: calc(var(--basalt-space) * 5);
+  border-radius: var(--basalt-radius-ctrl);
+  font-weight: var(--basalt-weight-strong);
+  transition: background-color var(--m-fast);
+}
+
+.reveal {
+  background: var(--fpp-card-face);
+  box-shadow: var(--basalt-shadow-raised);
+  color: var(--basalt-ink);
+}
+
+.reveal:hover {
+  background: var(--basalt-canvas);
+}
+
+.ghost {
+  border: 1px solid var(--chalk-line);
+  color: var(--chalk);
+  font-weight: var(--basalt-weight-medium);
+}
+
+.ghost:hover {
+  background: color-mix(in srgb, var(--basalt-on-brand) 10%, transparent);
+}
+
+.tall .reveal,
+.tall .ghost {
+  min-block-size: calc(var(--basalt-space) * 9);
+  padding-inline: calc(var(--basalt-space) * 3);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-xs-lh);
+  text-wrap: balance;
+}
+
+.verdict {
+  flex-shrink: 0;
+  block-size: var(--lines);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--basalt-space) * 1.5);
+}
+
+.outcome {
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-lg);
+  font-weight: var(--basalt-weight-strong);
+  line-height: var(--basalt-text-lg-lh);
+  letter-spacing: var(--basalt-tracking-head);
+  white-space: nowrap;
+}
+
+.wide.agreed .outcome {
+  font-size: var(--basalt-text-display);
+  line-height: var(--basalt-text-display-lh);
+}
+
+.tall .outcome {
+  font-size: var(--basalt-text-base);
+  line-height: var(--basalt-text-base-lh);
+}
+
+.decided {
+  color: var(--chalk-soft);
+  font-size: var(--basalt-text-sm);
+  font-weight: var(--basalt-weight-medium);
+  line-height: var(--basalt-text-sm-lh);
+  white-space: nowrap;
+}
+
+/* A consensus: the one stack's room in the middle, a glow under the cards and, once, the rays of its celebration. */
+
+.stackRoom {
+  position: relative;
+  flex-shrink: 0;
+  inline-size: var(--cw);
+  block-size: calc(var(--ch) + 28px);
+}
+
+.glow,
+.rays {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  aspect-ratio: 1;
+  transform: translate(calc(-50% * var(--dir)), -50%);
+}
+
+.glow {
+  inline-size: calc(var(--cw) * 3.6);
+  background: radial-gradient(closest-side, var(--fpp-glow), transparent);
+}
+
+.rays {
+  inline-size: calc(var(--cw) * 6.4);
+  opacity: 0;
+  background: repeating-conic-gradient(
+    from 4deg,
+    color-mix(in srgb, var(--basalt-on-brand) 15%, transparent) 0deg 6deg,
+    transparent 6deg 20deg
+  );
+  mask-image: radial-gradient(closest-side, transparent 24%, var(--basalt-ink) 40%, transparent);
+  animation: rays var(--m-burst) backwards;
+  animation-delay: var(--d);
+}
+
+@keyframes rays {
+  from {
+    opacity: 0;
+    transform: translate(calc(-50% * var(--dir)), -50%) scale(0.3) rotate(-24deg);
+  }
+
+  40% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(calc(-50% * var(--dir)), -50%) scale(1) rotate(0deg);
+  }
+}
+
+/* Seats: a name plate on the rail, a card spot on the felt in front of it. */
+
+.seat {
+  inline-size: 0;
+  block-size: 0;
+}
+
+.plate {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  max-inline-size: var(--pw);
+  block-size: var(--ph);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 1.5);
+  padding-inline: var(--pp);
+  border: 1px solid transparent;
+  border-radius: var(--basalt-radius-chip);
+  background: var(--basalt-card);
+  box-shadow: var(--basalt-shadow-raised);
+  color: var(--basalt-ink);
+  font-weight: var(--basalt-weight-medium);
+  white-space: nowrap;
+  transform: translate(calc((var(--x) - var(--a) * 100%) * var(--dir)), calc(var(--y) - 50%));
+}
+
+.name {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.word {
+  flex-shrink: 0;
+  color: var(--basalt-ink-muted);
+  font-size: var(--basalt-text-micro);
+  font-weight: var(--basalt-weight-body);
+}
+
+.self .plate {
+  background: var(--fpp-card-back);
+  color: var(--basalt-on-brand);
+  font-weight: var(--basalt-weight-strong);
+}
+
+.seat[data-status='away'] .plate,
+.seat[data-status='gone'] .plate {
+  opacity: 0.6;
+}
+
+.seat[data-status='reconnecting'] .plate {
+  border-color: var(--basalt-input);
+  border-style: dashed;
+  color: var(--basalt-ink-muted);
+}
+
+/*
+ * The people who only watch sit on a bench beside the table: a short bar of the rail's wood with a plate for each
+ * of them, under a quiet label that counts them.
+ */
+.bench {
+  inline-size: var(--w);
+  block-size: var(--h);
+  border-radius: var(--basalt-radius-ctrl);
+  background-color: var(--fpp-rail);
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--basalt-on-brand) 16%, transparent),
+    transparent 46%,
+    color-mix(in srgb, var(--basalt-scrim) 26%, transparent)
+  );
+}
+
+.benchLabel {
+  color: var(--basalt-ink-muted);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  white-space: nowrap;
+}
+
+.watcher {
+  inline-size: var(--w);
+  block-size: var(--h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: calc(var(--basalt-space) * 1.5);
+  border-radius: var(--basalt-radius-chip);
+  background: var(--basalt-card);
+  box-shadow: var(--basalt-shadow-raised);
+  color: var(--basalt-ink-muted);
+  font-size: var(--basalt-text-xs);
+  font-weight: var(--basalt-weight-medium);
+  line-height: var(--basalt-text-xs-lh);
+}
+
+.tall .watcher {
+  font-size: var(--basalt-text-micro);
+  line-height: var(--basalt-text-micro-lh);
+}
+
+.watcher.unseen {
+  padding: 0;
+}
+
+/* The result's panel: a box of its own beside the table, or under it. */
+.panel {
+  --fade: calc(var(--basalt-space) * 7);
+
+  inline-size: var(--w);
+  block-size: var(--h);
+  user-select: text;
+
+  /* What runs past the box fades out at its foot: there is more, and it scrolls. */
+  mask-image: linear-gradient(to bottom, var(--basalt-ink) calc(100% - var(--fade)), transparent);
+}
+
+.unlit {
+  visibility: hidden;
+}
+
+/* An unseen mark whose animation starts when the reveal's wave reaches a group: the result's clock. */
+.tick {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+  pointer-events: none;
+  animation: tick var(--m-fast) backwards;
+  animation-delay: var(--d);
+}
+
+@keyframes tick {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A spot nobody has played on yet: a quiet outline on the felt. */
+.slot {
+  inline-size: var(--cw);
+  block-size: var(--ch);
+  border: 1px dashed var(--chalk-line);
+  border-radius: var(--basalt-radius-chip);
+}
+
+/* Cards. */
+
+.card {
+  inline-size: var(--cw);
+  block-size: var(--ch);
+  border-radius: var(--basalt-radius-chip);
+  transform: translate(calc((var(--x) - 50%) * var(--dir)), calc(var(--y) - 50%))
+    rotate(var(--tilt));
+  transition: transform var(--m-move);
+  transition-delay: var(--gd, 0s);
+}
+
+.mine:focus-visible {
+  outline-color: var(--chalk);
+}
+
+/* Your own card can be picked up again: it rises a little under the pointer. */
+.mine .lift {
+  transition: transform var(--m-fast);
+}
+
+.mine:hover .lift {
+  transform: translateY(calc(var(--ch) * -0.06));
+}
+
+/* The shadow is a piece of its own, so it can fall away from a card that lifts without repainting anything. */
+.cardShadow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--basalt-scrim);
+  opacity: 0.3;
+  transform: translateY(calc(var(--cw) * 0.045));
+}
+
+.lift,
+.flipper {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: inherit;
+}
+
+.face,
+.back {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--edge);
+  border-radius: inherit;
+  background: var(--fpp-card-face);
+  color: var(--basalt-ink);
+}
+
+.label::before {
+  content: attr(data-label);
+}
+
+.value {
+  font-family: var(--basalt-font-head);
+  font-size: var(--fv);
+  font-weight: var(--basalt-weight-strong);
+  line-height: var(--basalt-text-display-lh);
+  letter-spacing: var(--basalt-tracking-head);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The back: a white border, a lattice of diamonds in the back's colour and one diamond in the middle. */
+.back::before {
+  content: '';
+  position: absolute;
+  inset: var(--ci);
+  border-radius: inherit;
+  background-color: var(--fpp-card-back);
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      color-mix(in srgb, var(--basalt-on-brand) 26%, transparent) 0 1px,
+      transparent 1px var(--lat)
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--basalt-on-brand) 26%, transparent) 0 1px,
+      transparent 1px var(--lat)
+    );
+}
+
+.medal {
+  position: relative;
+  inline-size: 38%;
+  aspect-ratio: 1;
+  border: 1.5px solid color-mix(in srgb, var(--basalt-on-brand) 85%, transparent);
+  background: var(--fpp-card-back);
+  transform: rotate(45deg);
+}
+
+.medal::after {
+  content: '';
+  position: absolute;
+  inset: 30%;
+  background: color-mix(in srgb, var(--basalt-on-brand) 85%, transparent);
+}
+
+/* A card that landed while the table watched: from the hand or from its plate, its shadow closing in under it. */
+
+.dealt {
+  animation: deal var(--m-land) backwards;
+}
+
+@keyframes deal {
+  from {
+    opacity: var(--fo);
+    transform: translate(calc((var(--fx) - 50%) * var(--dir)), calc(var(--fy) - 50%))
+      scale(var(--fs));
+  }
+}
+
+.dealt .cardShadow {
+  animation: shadow-fall var(--m-land) backwards;
+}
+
+@keyframes shadow-fall {
+  from {
+    opacity: 0.1;
+    transform: translateY(calc(var(--cw) * 0.5)) scale(1.15);
+  }
+}
+
+/* The reveal: the card rises off the felt, turns over in three dimensions and settles; its shadow falls away and back. */
+
+.turning .flipper {
+  transform-style: preserve-3d;
+  animation: flip var(--m-flip) backwards;
+  animation-delay: var(--d);
+}
+
+@keyframes flip {
+  from {
+    transform: perspective(calc(var(--cw) * 8)) rotateY(calc(180deg * var(--dir)));
+  }
+
+  to {
+    transform: perspective(calc(var(--cw) * 8)) rotateY(0deg);
+  }
+}
+
+.turning .face,
+.turning .back {
+  backface-visibility: hidden;
+}
+
+.turning .back {
+  transform: rotateY(180deg);
+}
+
+.turning .lift {
+  animation: lift var(--m-lift) backwards;
+  animation-delay: var(--d);
+}
+
+@keyframes lift {
+  45% {
+    transform: translateY(calc(var(--ch) * -0.16)) scale(1.14);
+  }
+}
+
+.turning .cardShadow {
+  animation: shadow-lift var(--m-lift) backwards;
+  animation-delay: var(--d);
+}
+
+@keyframes shadow-lift {
+  45% {
+    opacity: 0.16;
+    transform: translateY(calc(var(--cw) * 0.34)) scale(1.1);
+  }
+}
+
+/* The next steps. */
+
+.quiet,
+.primary {
+  min-block-size: calc(var(--basalt-space) * 9);
+  padding-inline: calc(var(--basalt-space) * 4);
+  border: 1px solid var(--basalt-input);
+  border-radius: var(--basalt-radius-ctrl);
+  background: var(--basalt-card);
+  color: var(--basalt-ink);
+  font-weight: var(--basalt-weight-medium);
+  white-space: nowrap;
+  transition: background-color var(--m-fast);
+}
+
+.primary {
+  border-color: transparent;
+  background: var(--fpp-card-back);
+  color: var(--basalt-on-brand);
+  font-weight: var(--basalt-weight-strong);
+}
+
+.quiet:hover {
+  background: var(--basalt-raised);
+}
+
+.actions {
+  display: flex;
+  gap: calc(var(--basalt-space) * 2.5);
+}
+
+.wide .actions > * {
+  min-block-size: calc(var(--basalt-space) * 10);
+  padding-inline: calc(var(--basalt-space) * 6);
+}
+
+.actionsFill {
+  inline-size: var(--w);
+  block-size: var(--h);
+}
+
+.actionsFill > * {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  padding-inline: calc(var(--basalt-space) * 2);
+  line-height: var(--basalt-text-xs-lh);
+  white-space: normal;
+  text-wrap: balance;
+}
+
+/* The hand: the deck in a straight row along the near edge. The card you played has left it; its place stays, outlined. */
+
+.handCard {
+  --lift: 0px;
+
+  inline-size: var(--cw);
+  block-size: var(--ch);
+  border-radius: var(--basalt-radius-ctrl);
+  transform: translate(calc((var(--x) - 50%) * var(--dir)), calc(var(--y) - 50% - var(--lift)));
+  transition: transform var(--m-fast);
+}
+
+.handCard .face {
+  box-shadow: var(--basalt-shadow-raised);
+}
+
+.handCard:hover,
+.handCard:focus-visible {
+  --lift: 6px;
+}
+
+.played .face {
+  border: 1px dashed var(--basalt-input);
+  background: none;
+  box-shadow: none;
+  color: var(--basalt-ink-faint);
+}
+
+.handIn {
+  animation: hand-in var(--m-land) backwards;
+  animation-delay: var(--d);
+}
+
+@keyframes hand-in {
+  from {
+    opacity: 0;
+    transform: translate(calc((var(--x) - 50%) * var(--dir)), calc(var(--y) + 40%));
+  }
+}
+
+.reactions {
+  display: flex;
+  gap: calc(var(--basalt-space) * 0.5);
+}
+
+.reaction {
+  inline-size: calc(var(--basalt-space) * 9);
+  block-size: calc(var(--basalt-space) * 9);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: var(--basalt-text-lg);
+  line-height: var(--basalt-text-lg-lh);
+  transition: background-color var(--m-fast);
+}
+
+.tall .reaction {
+  inline-size: calc(var(--basalt-space) * 7);
+  block-size: calc(var(--basalt-space) * 7);
+  font-size: var(--basalt-text-base);
+}
+
+.reaction:hover {
+  background-color: var(--basalt-hover);
+}
+
+/* What only appears. */
+
+.fadeIn {
+  animation: fade-in var(--m-enter) backwards;
+  animation-delay: var(--d);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A line of the summary rises into its place as it appears. */
+.riseIn {
+  animation: rise-in var(--m-enter) backwards;
+  animation-delay: var(--d);
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Reactions in flight, and the pieces of the one celebration. */
+
+.fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sticker {
+  font-size: var(--basalt-text-lg);
+  line-height: var(--basalt-text-lg-lh);
+}
+
+.thrown {
+  animation: throw var(--m-land) backwards;
+}
+
+@keyframes throw {
+  from {
+    opacity: 0;
+    transform: translate(
+        calc((var(--x) + var(--sx) - 50%) * var(--dir)),
+        calc(var(--y) + var(--sy) - 50%)
+      )
+      scale(0.5);
+  }
+
+  16% {
+    opacity: 1;
+  }
+}
+
+.bit {
+  inline-size: calc(var(--basalt-space) * 2);
+  block-size: calc(var(--basalt-space) * 2);
+  opacity: 0;
+  background: var(--fpp-card-face);
+  animation: burst var(--m-burst) backwards;
+  animation-delay: var(--d);
+}
+
+.bit[data-kind='1'] {
+  background: var(--fpp-card-back);
+}
+
+.bit[data-kind='2'] {
+  border-radius: 50%;
+  background: var(--chalk);
+}
+
+@keyframes burst {
+  from {
+    opacity: 0;
+    transform: translate(calc((var(--x) - 50%) * var(--dir)), calc(var(--y) - 50%))
+      rotate(var(--turn)) translateY(-14px) scale(0.5);
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  70% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(calc((var(--x) - 50%) * var(--dir)), calc(var(--y) - 50%))
+      rotate(var(--turn)) translateY(var(--reach)) scale(1.1);
+  }
+}

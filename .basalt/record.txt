@@ -1,15 +1,26 @@
 # Every waived rule and every seam use in this app, one line each.
 # Written by `basalt-ui lint --stats`: commit it, never edit it by hand.
+seam cell arena/entries/table-fable-chart/voters.tsx
+seam cell arena/entries/table-fable-dash/voters.tsx
+seam cell arena/entries/table-fable/voters.tsx
 seam frame-body apps/room/src/features/insights/cards.tsx
 seam frame-body apps/room/src/features/insights/cards.tsx
 seam frame-body apps/site/src/components/stats/cards.tsx
 seam frame-body apps/site/src/components/stats/weeks.tsx
 seam frame-body apps/site/src/components/stats/when.tsx
+seam frame-body arena/entries/table-fable-chart/panel.tsx
+seam frame-body arena/entries/table-fable-chart/panel.tsx
+seam frame-body arena/entries/table-fable-dash/panel.tsx
+seam frame-body arena/entries/table-fable-dash/panel.tsx
+seam frame-body arena/entries/table-fable/panel.tsx
 seam frame-region apps/room/src/features/insights/cards.tsx
 seam frame-region apps/room/src/features/insights/cards.tsx
 seam frame-region apps/room/src/features/insights/cards.tsx
 seam frame-region apps/site/src/components/stats/figures.tsx
 seam frame-region apps/site/src/components/stats/figures.tsx
+seam frame-region arena/entries/table-fable-dash/panel.tsx
+seam frame-region arena/entries/table-fable-dash/panel.tsx
+seam frame-region arena/entries/table-fable-dash/panel.tsx
 seam hand-frame apps/room/src/features/home/create-card.tsx
 seam hand-frame apps/room/src/features/home/join-card.tsx
 seam hand-frame apps/room/src/features/home/your-rooms.tsx
@@ -22,6 +33,8 @@ waiver basalt/primitive-bypass apps/room/src/features/lobby/new-room-page.tsx --
 waiver basalt/primitive-bypass apps/room/src/features/lobby/not-found.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
 waiver color-no-hex apps/arena/src/game-tokens.css -- the table's own felt colour, the one authored colour of the arena
 waiver color-no-hex apps/arena/src/game-tokens.css -- the table's own felt colour, the one authored colour of the arena
+waiver color-no-hex apps/arena/src/game-tokens.css -- the table's own rail colour, a warm matte wood beside the felt
+waiver color-no-hex apps/arena/src/game-tokens.css -- the table's own rail colour, a warm matte wood beside the felt
 waiver declaration-property-value-disallowed-list arena/entries/reference/table.module.css -- a fixed card track of the reference table, its own geometry and no spacing step
 waiver declaration-property-value-disallowed-list arena/entries/reference/table.module.css -- a game table's own accents are brand-coloured (selected card, focus ring)
 waiver declaration-property-value-disallowed-list arena/entries/reference/table.module.css -- a game table's own accents are brand-coloured (selected card, focus ring)

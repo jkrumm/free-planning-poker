@@ -8,8 +8,8 @@
  * others clockwise; each card lies on the felt in front of its plate.
  *
  * Nothing here depends on the phase of the round. The table, the plates and the card spots stand where they stand
- * before and after the reveal; what the round shows changes inside fixed places: the middle of the felt, and the strip
- * under the table that holds the hand while people vote and the next steps afterwards.
+ * before and after the reveal; what the round shows changes inside fixed places: the middle of the felt, the strip
+ * under the table that holds the hand while people vote and the next steps afterwards, and the result's panel.
  */
 import type { TableSize } from '@fpp/table/contract'
 
@@ -52,17 +52,26 @@ export type Layout = {
   readonly step: SeatStep
   /** By ring order: the viewer first, then clockwise. */
   readonly seats: readonly SeatSpot[]
-  /** The names of the people who only watch: the end corner of their list, and how many of them it has room for. */
-  readonly watchers: { readonly at: Point; readonly pitch: number; readonly shown: number }
+  /**
+   * The bench of the people who only watch, beside the table: its bar, the plate of each of them it has room for,
+   * and where its label stands (a wide box only).
+   */
+  readonly bench: {
+    readonly bar: Rect
+    readonly slots: readonly Rect[]
+    readonly label: Point | null
+  } | null
   /** The free middle of the felt. */
   readonly pot: Rect
   readonly hand: { readonly w: number; readonly h: number; readonly cards: readonly Point[] }
-  /** The strip under the table. */
+  /** The strip under the table: the hand while people vote, the next steps afterwards. */
   readonly dock: Rect
-  /** Where the result's summary stands: the middle of the felt on a wide box, the strip under the table on a narrow one. */
-  readonly summary: Rect
-  /** Where the next steps stand, inside the strip. */
+  /** The result's panel: a column beside the table on a wide box, the strip under the table on a narrow one. */
+  readonly panel: Rect
+  /** Where the next steps stand. */
   readonly actions: Rect
+  /** The end corner of the row of reactions. */
+  readonly reactions: Point
 }
 
 export type LayoutInput = {
@@ -70,28 +79,6 @@ export type LayoutInput = {
   readonly players: number
   readonly watchers: number
   readonly handCount: number
-}
-
-/** One size of the summary: the type of a name, the height of a line, the value's button and the gap between values. */
-export type SummaryStep = {
-  readonly text: TextStep
-  readonly line: number
-  readonly chip: number
-  readonly gap: number
-  readonly col: number
-}
-
-export type Summary = SummaryStep & {
-  /** Names per line, and the width each gets. */
-  readonly cols: number
-  readonly colW: number
-  /** The width of the count and the value before the names, and of a whole line as it is written. */
-  readonly lead: number
-  readonly width: number
-  readonly height: number
-  readonly fits: boolean
-  /** Per value and name, how many columns the name takes. */
-  readonly spans: readonly (readonly number[])[]
 }
 
 const clamp = (low: number, value: number, high: number) => Math.min(high, Math.max(low, value))
@@ -113,20 +100,6 @@ const TALL_STEPS: readonly SeatStep[] = [
   { plateW: 58, plateH: 16, cardW: 24, cardH: 34, text: 'micro' },
   { plateW: 58, plateH: 15, cardW: 20, cardH: 28, text: 'micro' },
   { plateW: 56, plateH: 14, cardW: 17, cardH: 24, text: 'micro' },
-]
-
-const WIDE_SUMMARY: readonly SummaryStep[] = [
-  { text: 'md', line: 24, chip: 32, gap: 8, col: 128 },
-  { text: 'sm', line: 21, chip: 28, gap: 6, col: 112 },
-  { text: 'xs', line: 18, chip: 24, gap: 4, col: 96 },
-  { text: 'micro', line: 16, chip: 20, gap: 3, col: 84 },
-]
-
-const TALL_SUMMARY: readonly SummaryStep[] = [
-  { text: 'sm', line: 21, chip: 26, gap: 5, col: 86 },
-  { text: 'xs', line: 18, chip: 22, gap: 4, col: 78 },
-  { text: 'micro', line: 16, chip: 20, gap: 3, col: 68 },
-  { text: 'micro', line: 16, chip: 16, gap: 2, col: 58 },
 ]
 
 /** The rail's centre line: a rounded rectangle whose ends are half circles, walked from the bottom centre clockwise. */
@@ -419,26 +392,56 @@ function place(input: {
 
 export function layoutOf(input: LayoutInput): Layout {
   const { size, players, watchers, handCount } = input
-  const wide = size.width >= 600 && size.height >= 420
   const zoom =
-    wide && size.width >= 1600
-      ? Math.round(Math.min(size.width / 1280, size.height / 720) * 100) / 100
-      : 1
+    size.width >= 1600 ? Math.round(Math.min(size.width / 1280, size.height / 720) * 100) / 100 : 1
   const box = { w: size.width / zoom, h: size.height / zoom }
+  // From 1100 px the result has a column of its own beside the table; under that it stands under the table.
+  const wide = box.w >= 1100 && box.h >= 520
   const mode = wide ? 'wide' : 'tall'
-  const pad = wide ? 16 : 10
+  const pad = wide ? 16 : 8
   const rail = wide ? 30 : 18
-  const header: Rect = { x: pad, y: pad, w: box.w - 2 * pad, h: wide ? 36 : 52 }
-  const top = header.y + header.h + (wide ? 8 : 4)
-
-  // The strip under the table. On a narrow box it is as tall as the summary of a room this size is likely to need,
-  // so the table never has to give way when the cards turn.
+  const sideW = wide ? round(clamp(340, box.w * 0.3, 400)) : 0
+  const mainW = wide ? box.w - 2 * pad - sideW - 20 : box.w - 2 * pad
+  const reactionsW = wide ? 196 : 150
+  // A narrow box has two lines above the table: the topic, then the bench and the reactions.
+  const header: Rect = { x: pad, y: pad, w: wide ? mainW - reactionsW : mainW, h: wide ? 36 : 22 }
+  const top = wide ? header.y + header.h + 8 : header.y + header.h + 30
   const stepsH = 44
-  const reserve = round(clamp(124, 30 + players * 5, 162))
-  const tallDock = reserve + 8 + stepsH
+
+  // The bench: a short bar with one plate per person who watches, as many as it has room for.
+  const benchRoom = wide ? sideW : mainW - reactionsW
+  const benchH = wide ? 30 : 22
+  const fitting = Math.max(1, Math.floor((benchRoom - 12 + 6) / (56 + 6)))
+  const benched = Math.min(watchers, fitting)
+  const slotW =
+    benched === 0
+      ? 0
+      : Math.min(wide ? 112 : 84, Math.floor((benchRoom - 12 - (benched - 1) * 6) / benched))
+  const barW = benched * slotW + (benched - 1) * 6 + 12
+  const barX = wide ? box.w - pad - sideW : pad
+  const barY = wide ? pad + 26 : header.y + header.h + 4
+  const bench: Layout['bench'] =
+    benched === 0
+      ? null
+      : {
+          bar: { x: barX, y: barY, w: barW, h: benchH },
+          slots: Array.from({ length: benched }, (_, nth) => ({
+            x: barX + 6 + nth * (slotW + 6),
+            y: barY + (benchH - (wide ? 20 : 16)) / 2,
+            w: slotW,
+            h: wide ? 20 : 16,
+          })),
+          label: wide ? { x: barX, y: pad } : null,
+        }
+
+  // The strip under the table. On a narrow box it holds the hand and then the result, so it gets what the table
+  // can spare: the table stands as a tall oval and never gives way when the cards turn.
+  const free = box.h - pad - top - 8
+  const tallTable = round(clamp(free * 0.5, free - 208, mainW * 1.25))
+  const tallDock = free - tallTable
 
   // The hand: one straight row; rows of large cards where a row would crowd (a phone, a long deck).
-  const handRoom = wide ? Math.min(box.w - 2 * pad - 2 * 236, 760) : box.w - 2 * pad
+  const handRoom = wide ? Math.min(mainW, 760) : mainW
   const handGap = wide ? 8 : 6
   const bestW = wide ? 56 : 58
   const leastW = wide ? 40 : 46
@@ -456,37 +459,38 @@ export function layoutOf(input: LayoutInput): Layout {
   )
   const handBlock = rows * handH + (rows - 1) * handGap
   const dockH = wide ? handBlock + 22 : tallDock
-  const dock: Rect = { x: pad, y: box.h - pad - dockH, w: box.w - 2 * pad, h: dockH }
+  const dock: Rect = { x: pad, y: box.h - pad - dockH, w: mainW, h: dockH }
   const handTop = wide ? dock.y + dockH - handBlock - 2 : dock.y + (dockH - handBlock) / 2
+  const centre = dock.x + dock.w / 2
   const handCards: Point[] = Array.from({ length: handCount }, (_, nth) => {
     const row = Math.floor(nth / perRow)
     const inRow = Math.min(perRow, handCount - row * perRow)
     const offset = (nth % perRow) - (inRow - 1) / 2
     return {
-      x: round(box.w / 2 + offset * (handW + handGap)),
+      x: round(centre + offset * (handW + handGap)),
       y: round(handTop + handH / 2 + row * (handH + handGap)),
     }
   })
 
-  const area: Rect = { x: pad, y: top, w: box.w - 2 * pad, h: dock.y - (wide ? 10 : 8) - top }
+  const area: Rect = { x: pad, y: top, w: mainW, h: dock.y - (wide ? 10 : 8) - top }
   const steps = wide ? WIDE_STEPS : TALL_STEPS
-  // The middle holds the summary on a wide box; on a narrow one what the round waits for and how it came out.
-  const minPot = wide ? { w: 380, h: 150 } : { w: 118, h: 96 }
-  const tableIn = (step: SeatStep): Rect => {
+  // The middle holds only the round's state: who has voted and the reveal, then how it came out.
+  const minPot = wide ? { w: 250, h: 110 } : { w: 118, h: 96 }
+  const tableIn = (step: SeatStep, shape: number): Rect => {
     // Beside the table a plate needs its room: its whole hang on a wide box (a long name is cut a little sooner
     // at the very ends), half of itself on a narrow one.
     const reach = wide
       ? Math.max(0, Math.min(step.plateW, 104) - rail + 2)
       : step.plateW / 2 - rail / 2 + 1
     const inner = { x: area.x + reach, y: area.y + 2, w: area.w - 2 * reach, h: area.h - 4 }
-    // A table on a wide box never grows longer than a card table is: 2.3 times its width.
-    // Whole multiples of four, so the table's nine pieces meet on whole pixels, on a wall screen's zoom too.
-    const h = Math.floor(inner.h / 4) * 4
-    const w = Math.floor((wide ? Math.min(inner.w, h * 2.3) : inner.w) / 4) * 4
+    // A card table is longer than it is wide: on a wide box it is at least `shape` times as long as wide, where the
+    // height allows. Whole multiples of four, so its pieces meet on whole pixels.
+    const w = Math.floor(inner.w / 4) * 4
+    const h = Math.floor(Math.min(inner.h, wide ? w / shape : inner.h) / 4) * 4
     return { x: even(inner.x + (inner.w - w) / 2), y: even(inner.y + (inner.h - h) / 2), w, h }
   }
-  const seatsAt = (candidate: SeatStep) => {
-    const stands = tableIn(candidate)
+  const seatsAt = (candidate: SeatStep, shape: number) => {
+    const stands = tableIn(candidate, shape)
     return {
       table: stands,
       placed: place({
@@ -501,39 +505,25 @@ export function layoutOf(input: LayoutInput): Layout {
     }
   }
   let step = steps.at(-1)!
-  let chosen = seatsAt(step)
-  for (const candidate of steps) {
-    const built = seatsAt(candidate)
-    if (!built.placed.fits) continue
-    step = candidate
-    chosen = built
-    break
-  }
+  // The shape comes before the size of a seat: a longer table with smaller seats, then a rounder one.
+  let chosen = seatsAt(step, 1)
+  search: for (const shape of wide ? [1.4, 1.22, 1] : [1])
+    for (const candidate of steps) {
+      const built = seatsAt(candidate, shape)
+      if (!built.placed.fits) continue
+      step = candidate
+      chosen = built
+      break search
+    }
   const { table, placed } = chosen
 
-  // The people who watch are named in the table's far corner, outside the rail, while the names clear every plate.
-  // A narrow box has no free corner; there the header counts them.
-  const corner = { x: round(area.x + area.w), y: round(area.y + 2) }
-  const pitch = 18
-  const zoneOf = (count: number): Rect => ({
-    x: corner.x - 132,
-    y: corner.y,
-    w: 132,
-    h: count * pitch,
-  })
-  let shown = wide ? Math.min(watchers, 4) : 0
-  while (
-    shown > 0 &&
-    placed.seats.some((seat) => overlaps(plateRect(seat.plate), zoneOf(shown), 6))
-  )
-    shown -= 1
-
+  const benchBlock = wide && bench !== null ? 26 + benchH + 14 : 0
+  const panel: Rect = wide
+    ? { x: box.w - pad - sideW, y: pad + benchBlock, w: sideW, h: box.h - 2 * pad - benchBlock }
+    : { x: dock.x, y: dock.y, w: dock.w, h: dock.h - stepsH - 8 }
   const actions: Rect = wide
     ? { x: dock.x, y: dock.y + dock.h - 46, w: dock.w, h: 44 }
     : { x: dock.x, y: dock.y + dock.h - stepsH, w: dock.w, h: stepsH }
-  const summary: Rect = wide
-    ? placed.pot
-    : { x: dock.x, y: dock.y, w: dock.w, h: dock.h - stepsH - 8 }
 
   return {
     mode,
@@ -545,71 +535,14 @@ export function layoutOf(input: LayoutInput): Layout {
     rail,
     step,
     seats: placed.seats,
-    watchers: {
-      at: wide ? corner : { x: round(box.w - pad), y: round(header.y + 2) },
-      pitch,
-      shown,
-    },
+    bench,
     pot: placed.pot,
     hand: { w: handW, h: handH, cards: handCards },
     dock,
-    summary,
+    panel,
     actions,
+    reactions: wide
+      ? { x: pad + mainW, y: header.y }
+      : { x: box.w - pad, y: header.y + header.h + 1 },
   }
-}
-
-/** About how wide one letter of a name is at each size of type. */
-const LETTER: Record<TextStep, number> = { md: 7.9, sm: 6.9, xs: 6.4, micro: 5.9 }
-
-/**
- * The summary's size for the values that were played: the largest type whose lines fit the room it has. A value
- * takes one line per so many names; a name too long for its column takes two; the count and the value stand before
- * them.
- */
-export function summaryOf(input: {
-  readonly mode: 'wide' | 'tall'
-  readonly room: { readonly w: number; readonly h: number }
-  /** Per value, low to high, the length of each name that played it, in letters. */
-  readonly groups: readonly (readonly number[])[]
-}): Summary {
-  const { mode, room, groups } = input
-  const steps = mode === 'wide' ? WIDE_SUMMARY : TALL_SUMMARY
-  const maxW = mode === 'wide' ? Math.min(room.w - 32, 700) : room.w
-  const build = (step: SummaryStep): Summary => {
-    const lead = step.chip * 2 + 22
-    const fit = Math.max(1, Math.floor((maxW - lead) / step.col))
-    const colW = Math.min(Math.floor((maxW - lead) / fit), step.col)
-    const spans = groups.map((names) =>
-      names.map((letters) => (fit > 1 && letters * LETTER[step.text] + 10 > colW ? 2 : 1)),
-    )
-    const widest = Math.max(1, ...spans.map((row) => row.reduce((sum, span) => sum + span, 0)))
-    const cols = clamp(1, widest, fit)
-    let height = Math.max(0, groups.length - 1) * step.gap
-    // The block is as wide as its longest line is written, so it stands in the middle by what a person sees.
-    let reach = 0
-    spans.forEach((row, nth) => {
-      let lines = 1
-      let used = 0
-      row.forEach((span, place) => {
-        if (used + span > cols) {
-          lines += 1
-          used = 0
-        }
-        const written = Math.min(span * colW, (groups[nth]?.[place] ?? 0) * LETTER[step.text] + 4)
-        reach = Math.max(reach, used * colW + written)
-        used += span
-      })
-      height += Math.max(step.chip, lines * step.line)
-    })
-    const width = lead + Math.min(cols * colW, Math.ceil(reach))
-    return { ...step, cols, colW, lead, width, height, fits: height <= room.h, spans }
-  }
-  let chosen = build(steps.at(-1)!)
-  for (const step of steps) {
-    const candidate = build(step)
-    if (!candidate.fits) continue
-    chosen = candidate
-    break
-  }
-  return chosen
 }

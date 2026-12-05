@@ -1,0 +1,45 @@
+/*
+ * The result panel: basalt-ui's own cards, table and charts in a column. This sheet only stacks them in the panel's
+ * box; every surface, type size and colour in it is the part's own.
+ */
+
+.column {
+  inline-size: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 3);
+  min-block-size: 0;
+
+  /* Room under the last part, so it scrolls clear of the fade at the box's foot. */
+  padding-block-end: calc(var(--basalt-space) * 7);
+}
+
+/* The names of a group in their cell of the table: they wrap, so a large group stays one row. */
+.wrap {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* The plain result of a host that sends no words for a panel: each value's tally and the names. */
+.plain {
+  display: grid;
+  gap: calc(var(--basalt-space) * 1.5);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+}
+
+.plainRow {
+  display: flex;
+  gap: calc(var(--basalt-space) * 3);
+}
+
+.plainTally {
+  flex-shrink: 0;
+  font-weight: var(--basalt-weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.plainNames {
+  color: var(--basalt-ink-muted);
+}

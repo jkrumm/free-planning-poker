@@ -1,6 +1,6 @@
 /*
- * The card table. Colours are the arena's tokens only: the felt, the card face and back and the glow, basalt's
- * surfaces for the name plates and the controls, the scrim for every shade and --basalt-on-brand as the chalk white
+ * The card table. Colours are the arena's tokens only: the felt, the wooden rail, the card face and back and the glow,
+ * basalt's surfaces for the name plates and the controls, the scrim for every shade and --basalt-on-brand as the chalk white
  * that reads on felt in both schemes. Every length that depends on the box arrives as a custom property from
  * layout.ts, every time and easing as a role from motion.ts (--m-*), every delay as --d.
  */
@@ -131,21 +131,15 @@
 }
 
 .meta {
-  display: flex;
   flex-shrink: 0;
-  align-items: center;
-  gap: calc(var(--basalt-space) * 3);
   color: var(--basalt-ink-muted);
   font-size: var(--basalt-text-sm);
   line-height: var(--basalt-text-sm-lh);
   white-space: nowrap;
 }
 
-.tall .head {
-  flex-direction: column;
-  align-items: stretch;
+.wide .head {
   justify-content: flex-start;
-  gap: calc(var(--basalt-space) * 1.5);
 }
 
 .tall .topic {
@@ -154,7 +148,6 @@
 }
 
 .tall .meta {
-  gap: calc(var(--basalt-space) * 2);
   font-size: var(--basalt-text-xs);
   line-height: var(--basalt-text-xs-lh);
 }
@@ -182,8 +175,8 @@
 
   /*
    * The table's cross-section, from its middle outwards, as colour stops: flat felt, a short soft shade where it
-   * meets the rail, the matte rail with one quiet highlight along its crest, and the shadow the table throws on the
-   * floor. The round ends draw the stops as rings, the straight sides as bands, so the two always meet.
+   * meets the rail, the rail in matte wood, a little darker towards both of its edges, with one soft highlight along
+   * its crest, and the shadow the table throws on the floor. The round ends draw the stops as rings, the straight sides as bands, so the two always meet.
    */
   --k-felt: var(--fpp-felt) calc(var(--R) - 0.5px), transparent calc(var(--R) + 0.5px);
   --k-fall:
@@ -196,17 +189,18 @@
     transparent calc(var(--R) - var(--rail) + 0.5px);
   --k-rail:
     transparent calc(var(--R) - var(--rail) - 0.5px),
-    var(--basalt-scrim) calc(var(--R) - var(--rail) + 0.5px),
-    var(--basalt-scrim) calc(var(--R) - 0.5px), transparent calc(var(--R) + 0.5px);
+    var(--fpp-rail) calc(var(--R) - var(--rail) + 0.5px), var(--fpp-rail) calc(var(--R) - 0.5px),
+    transparent calc(var(--R) + 0.5px);
   --k-pad:
     transparent calc(var(--R) - var(--rail) - 0.5px),
-    color-mix(in srgb, var(--basalt-scrim) 62%, transparent) calc(var(--R) - var(--rail) + 0.5px),
-    color-mix(in srgb, var(--basalt-scrim) 62%, transparent) calc(var(--R) - 0.5px),
+    color-mix(in srgb, var(--basalt-scrim) 30%, transparent) calc(var(--R) - var(--rail) + 0.5px),
+    transparent calc(var(--R) - var(--rail) * 0.66), transparent calc(var(--R) - var(--rail) * 0.3),
+    color-mix(in srgb, var(--basalt-scrim) 34%, transparent) calc(var(--R) - 0.5px),
     transparent calc(var(--R) + 0.5px);
   --k-crest:
-    transparent calc(var(--R) - var(--rail) * 0.92),
-    color-mix(in srgb, var(--basalt-on-brand) 11%, transparent) calc(var(--R) - var(--rail) * 0.58),
-    transparent calc(var(--R) - var(--rail) * 0.14);
+    transparent calc(var(--R) - var(--rail) * 0.84),
+    color-mix(in srgb, var(--basalt-on-brand) 20%, transparent) calc(var(--R) - var(--rail) * 0.54),
+    transparent calc(var(--R) - var(--rail) * 0.22);
   --k-ground:
     transparent calc(var(--R) - 2px),
     color-mix(in srgb, var(--basalt-scrim) 30%, transparent) var(--R),
@@ -539,18 +533,6 @@
   white-space: nowrap;
 }
 
-.stats {
-  flex-shrink: 0;
-  block-size: calc(var(--basalt-space) * 6.5);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: calc(var(--basalt-space) * 5);
-  color: var(--chalk-soft);
-  font-size: var(--basalt-text-sm);
-  line-height: var(--basalt-text-sm-lh);
-}
-
 /* A consensus: the one stack's room in the middle, a glow under the cards and, once, the rays of its celebration. */
 
 .stackRoom {
@@ -622,7 +604,7 @@
   padding-inline: var(--pp);
   border: 1px solid transparent;
   border-radius: var(--basalt-radius-chip);
-  background: var(--basalt-raised);
+  background: var(--basalt-card);
   box-shadow: var(--basalt-shadow-raised);
   color: var(--basalt-ink);
   font-weight: var(--basalt-weight-medium);
@@ -661,13 +643,86 @@
   color: var(--basalt-ink-muted);
 }
 
-/* The people who only watch: their names in the corner behind the rail. */
+/*
+ * The people who only watch sit on a bench beside the table: a short bar of the rail's wood with a plate for each
+ * of them, under a quiet label that counts them.
+ */
+.bench {
+  inline-size: var(--w);
+  block-size: var(--h);
+  border-radius: var(--basalt-radius-ctrl);
+  background-color: var(--fpp-rail);
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--basalt-on-brand) 16%, transparent),
+    transparent 46%,
+    color-mix(in srgb, var(--basalt-scrim) 26%, transparent)
+  );
+}
+
+.benchLabel {
+  color: var(--basalt-ink-muted);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  white-space: nowrap;
+}
+
 .watcher {
-  max-inline-size: calc(var(--basalt-space) * 33);
+  inline-size: var(--w);
+  block-size: var(--h);
   display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: calc(var(--basalt-space) * 1.5);
+  border-radius: var(--basalt-radius-chip);
+  background: var(--basalt-card);
+  box-shadow: var(--basalt-shadow-raised);
   color: var(--basalt-ink-muted);
   font-size: var(--basalt-text-xs);
+  font-weight: var(--basalt-weight-medium);
   line-height: var(--basalt-text-xs-lh);
+}
+
+.tall .watcher {
+  font-size: var(--basalt-text-micro);
+  line-height: var(--basalt-text-micro-lh);
+}
+
+.watcher.unseen {
+  padding: 0;
+}
+
+/* The result's panel: a box of its own beside the table, or under it. */
+.panel {
+  --fade: calc(var(--basalt-space) * 7);
+
+  inline-size: var(--w);
+  block-size: var(--h);
+  user-select: text;
+
+  /* What runs past the box fades out at its foot: there is more, and it scrolls. */
+  mask-image: linear-gradient(to bottom, var(--basalt-ink) calc(100% - var(--fade)), transparent);
+}
+
+.unlit {
+  visibility: hidden;
+}
+
+/* An unseen mark whose animation starts when the reveal's wave reaches a group: the result's clock. */
+.tick {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+  pointer-events: none;
+  animation: tick var(--m-fast) backwards;
+  animation-delay: var(--d);
+}
+
+@keyframes tick {
+  from {
+    opacity: 0;
+  }
 }
 
 /* A spot nobody has played on yet: a quiet outline on the felt. */
@@ -731,7 +786,7 @@
   border: 1px solid var(--edge);
   border-radius: inherit;
   background: var(--fpp-card-face);
-  color: var(--basalt-brand);
+  color: var(--basalt-ink);
 }
 
 .label::before {
@@ -858,130 +913,6 @@
   }
 }
 
-/*
- * The summary: one line per played value, low to high, so the lowest stands first and the highest last. Each line
- * is the count, the value and the names of the people who played it. The value is a button: it settles on that value.
- */
-
-.summary {
-  flex-shrink: 0;
-  inline-size: var(--w);
-  block-size: var(--h);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--gap);
-}
-
-.row {
-  flex-shrink: 0;
-  inline-size: var(--rw);
-  display: flex;
-  align-items: center;
-  text-align: start;
-}
-
-.count {
-  flex-shrink: 0;
-  inline-size: calc(var(--chip) + var(--basalt-space));
-  margin-inline-end: calc(var(--basalt-space) * 1.5);
-  color: var(--chalk-soft);
-  text-align: end;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.chip {
-  flex-shrink: 0;
-  inline-size: var(--chip);
-  block-size: var(--chip);
-  margin-inline-end: calc(var(--basalt-space) * 3);
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--chalk-line);
-  border-radius: var(--basalt-radius-chip);
-  font-family: var(--basalt-font-head);
-  font-size: var(--cv);
-  font-weight: var(--basalt-weight-strong);
-  line-height: var(--basalt-text-display-lh);
-  font-variant-numeric: tabular-nums;
-  transition: background-color var(--m-fast);
-}
-
-.root :where(button).chip:hover {
-  background: color-mix(in srgb, var(--basalt-on-brand) 14%, transparent);
-}
-
-/* The value the room decided on: filled. */
-.row[data-decided] .chip {
-  border-color: transparent;
-  background: var(--fpp-card-face);
-  color: var(--basalt-ink);
-}
-
-/* A card that carries no number: after the values, quieter. */
-.row[data-plain] {
-  color: var(--chalk-soft);
-}
-
-.row[data-plain] .chip {
-  border-style: dashed;
-}
-
-.names {
-  flex-shrink: 0;
-  display: grid;
-  grid-template-columns: repeat(var(--cols), var(--colW));
-}
-
-.who {
-  block-size: var(--line);
-  display: block;
-  padding-block-start: var(--wp);
-  padding-inline-end: calc(var(--basalt-space) * 2);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* A name too long for one column takes two. */
-.long {
-  grid-column: span 2;
-}
-
-/* Under the table on a narrow box the summary stands on the floor, in ink. */
-
-.tall .summary {
-  color: var(--basalt-ink);
-}
-
-.tall .count {
-  color: var(--basalt-ink-muted);
-}
-
-.tall .chip {
-  border-color: var(--basalt-input);
-}
-
-.tall :where(button).chip:hover {
-  background: var(--basalt-hover);
-}
-
-.tall .row[data-decided] .chip {
-  border-color: transparent;
-  background: var(--fpp-card-back);
-  color: var(--basalt-on-brand);
-}
-
-.tall .row[data-plain] {
-  color: var(--basalt-ink-muted);
-}
-
-.tall .summary :where(button):focus-visible {
-  outline-color: var(--basalt-ink);
-}
-
 /* The next steps. */
 
 .quiet,
@@ -990,7 +921,7 @@
   padding-inline: calc(var(--basalt-space) * 4);
   border: 1px solid var(--basalt-input);
   border-radius: var(--basalt-radius-ctrl);
-  background: var(--basalt-raised);
+  background: var(--basalt-card);
   color: var(--basalt-ink);
   font-weight: var(--basalt-weight-medium);
   white-space: nowrap;
@@ -1005,7 +936,7 @@
 }
 
 .quiet:hover {
-  background: var(--basalt-card);
+  background: var(--basalt-raised);
 }
 
 .actions {

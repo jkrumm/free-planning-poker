@@ -1,14 +1,13 @@
 /**
- * The card table. One oval of felt in a padded rail, seen from above: every player is a name plate on the rail with
- * a card spot on the felt in front of it; the people who only watch are named behind the rail. A vote lands a card
- * face down on its spot; the reveal turns the cards in one wave and writes the summary: per value the count, the
- * value and the names, low to high, in the middle of the felt on a wide box and under the table on a narrow one. A
- * consensus gathers the cards into one stack. The table, the plates and the card spots never move.
+ * The card table. One oval of felt in a wooden rail, seen from above: every player is a name plate on the rail with
+ * a card spot on the felt in front of it; the people who only watch sit on a bench beside the table. A vote lands a
+ * card face down on its spot; the reveal turns the cards in one wave while the result's panel builds beside the table
+ * (under it on a narrow box). The middle of the felt holds only the round's state: who has voted and the reveal, then
+ * how it came out. A consensus gathers the cards into one stack. The table, the plates and the card spots never move.
  *
  * Everything is placed by layout.ts and timed by motion.ts; this file only maps the view onto them.
  */
-import type { ReactNode } from 'react'
-import { distribution } from '@fpp/room-core/view'
+import { memo, useCallback, useDeferredValue, useMemo, useState, type ReactNode } from 'react'
 import {
   SPECIAL_CARDS,
   type Card,
@@ -17,11 +16,14 @@ import {
   type SeatIndex,
   type VoteView,
 } from '@fpp/room-core/types'
-import type { Outcome, SeatStatus, TableProps } from '@fpp/table/contract'
+import type { SeatStatus, TableProps } from '@fpp/table/contract'
 import { Back, Face, cardVars } from './card.tsx'
-import { layoutOf, summaryOf, type Point, type TextStep } from './layout.ts'
+import { layoutOf, type Point, type TextStep } from './layout.ts'
 import { useMarks, type Marks } from './memory.ts'
 import { DELAY, motionVars, type Vars } from './motion.ts'
+import { ScrollArea } from 'basalt-ui/ui/scroll-area'
+import { ResultPanel } from './panel.tsx'
+import { resultOf, type PanelProps } from './result.ts'
 import styles from './table.module.css'
 
 /** A name is measured in what a person sees as one letter. */
@@ -41,53 +43,12 @@ const statusOf = (seat: Seat, vote: VoteView | undefined, round: RoundView): Sea
   return vote === undefined ? 'waiting' : 'voted'
 }
 
-/** Consensus: one card. Near: only neighbouring cards of the deck. Split: anything wider. */
-function outcomeOf(round: RoundView): { outcome: Outcome; low: string; high: string } | null {
-  const order = round.deck.cards.map((card) => card.label)
-  const positions = round.votes
-    .map((vote) => (vote.card === null ? -1 : order.indexOf(vote.card.label)))
-    .filter((position) => position >= 0)
-  if (positions.length === 0) return null
-  const low = Math.min(...positions)
-  const high = Math.max(...positions)
-  const outcome: Outcome = low === high ? 'consensus' : high - low === 1 ? 'near' : 'split'
-  return { outcome, low: order[low]!, high: order[high]! }
-}
-
-/** The median and the average of the cards that carry a number, formatted for the person's language. */
-function figuresOf(round: RoundView, locale: string) {
-  const values = round.votes
-    .map((vote) => vote.card?.value ?? null)
-    .filter((value) => value !== null)
-    .toSorted((a, b) => a - b)
-  if (values.length === 0) return null
-  const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
-  const middle = values.length / 2
-  const median =
-    values.length % 2 === 1
-      ? values[Math.floor(middle)]!
-      : (values[middle - 1]! + values[middle]!) / 2
-  const average = values.reduce((sum, value) => sum + value, 0) / values.length
-  return { median: format.format(median), average: format.format(average) }
-}
-
-type Group = {
-  readonly label: string
-  readonly count: number
-  readonly card: Card | undefined
-  /** The seats that played this card, in table order. */
-  readonly seats: readonly SeatIndex[]
-}
-
 const TEXT: Record<TextStep, string | undefined> = {
   md: styles.textMd,
   sm: styles.textSm,
   xs: styles.textXs,
   micro: styles.textMicro,
 }
-
-/** The line height of each type size, in pixels: a name is centred in the line the summary gives it. */
-const LINE: Record<TextStep, number> = { md: 20, sm: 20, xs: 16, micro: 16 }
 
 /** The table's pieces, sides before corners: a side reaches a pixel under the corners it joins. */
 const PIECES = [
@@ -107,6 +68,83 @@ const BITS = Array.from({ length: 16 }, (_, nth) => ({
   reach: 74 + ((nth * 37) % 5) * 13,
   kind: nth % 3,
 }))
+
+type PanelHostProps = Omit<PanelProps, 'shown' | 'settled'> & {
+  /** Nothing moves: the result stands at once. */
+  readonly still: boolean
+  /** The reveal is playing, and so many seats the wave runs through. */
+  readonly turning: boolean
+  readonly ring: number
+}
+
+/**
+ * The panel's host. The panel renders a beat after the cards begin to turn: its model is deferred, so the first frame
+ * of a reveal belongs to the cards (with reduced motion the end state must stand at once, so nothing is deferred).
+ * It renders again only when the round says something new: the model is compared by its key.
+ */
+const Panel = memo(
+  function Panel({ still, turning, ring, ...props }: PanelHostProps) {
+    const later = useDeferredValue(props.result)
+    const result = still ? props.result : later
+    // The wave: each group appears as the first card that played it shows its face.
+    const wave = useMemo(
+      () =>
+        turning
+          ? new Map(result.groups.map((group) => [group.label, DELAY.line(group.first, ring)]))
+          : null,
+      [turning, result, ring],
+    )
+    // basalt-ui's parts take no delay per row, so the rows themselves arrive in time: one unseen mark per group
+    // starts its animation when the wave reaches the group, and says so.
+    const [seen, setSeen] = useState<{ wave: typeof wave; labels: ReadonlySet<string> }>({
+      wave,
+      labels: NO_LABELS,
+    })
+    const labels = seen.wave === wave ? seen.labels : NO_LABELS
+    const reach = (label: string) =>
+      setSeen((before) => ({
+        wave,
+        labels: new Set([...(before.wave === wave ? before.labels : NO_LABELS), label]),
+      }))
+    return (
+      <>
+        <ResultPanel
+          {...props}
+          result={result}
+          shown={wave === null ? null : labels}
+          settled={wave === null || labels.has(REST)}
+        />
+        {wave === null ? null : (
+          <span aria-hidden="true">
+            {[...wave, [REST, DELAY.outcome] as const].map(([label, delay]) => (
+              <span
+                key={label}
+                className={styles.tick}
+                style={vars({ '--d': delay })}
+                onAnimationStart={() => reach(label)}
+              />
+            ))}
+          </span>
+        )}
+      </>
+    )
+  },
+  (before, after) =>
+    before.result.key === after.result.key &&
+    before.messages === after.messages &&
+    before.place === after.place &&
+    before.size.w === after.size.w &&
+    before.size.h === after.size.h &&
+    before.decided === after.decided &&
+    before.onSettle === after.onSettle &&
+    before.still === after.still &&
+    before.turning === after.turning &&
+    before.ring === after.ring,
+)
+
+const NO_LABELS: ReadonlySet<string> = new Set()
+/** The mark for what follows the wave: the figures of the whole round. No card carries this label. */
+const REST = '\u0000rest'
 
 /**
  * The table's memory lives in this thin shell: what it watched change is derived from the previous view in state, so
@@ -162,29 +200,15 @@ function Felt({
   const ring = [...players.slice(anchor), ...players.slice(0, anchor)]
   const orderOf = new Map(ring.map((seat, order) => [seat.index, order]))
   const standing = new Map(watchers.map((seat, nth) => [seat.index, nth]))
-  const nameOf = new Map(view.seats.map((seat) => [seat.index, seat]))
   const hand: readonly Card[] = [...round.deck.cards, ...SPECIAL_CARDS]
   const handShown = !revealed && me?.role === 'player'
   const seconds =
     round.countdown === null ? null : Math.max(0, Math.ceil((round.countdown.endsAt - now) / 1000))
-  const result = revealed ? outcomeOf(round) : null
-  const figures = revealed ? figuresOf(round, messages.locale) : null
   const count = new Intl.NumberFormat(messages.locale)
 
-  // The spread: one group per card played, low to high, each with the seats that played it.
-  const groups: Group[] = revealed
-    ? distribution(round.deck, round.votes).map((tally) => ({
-        label: tally.label,
-        count: tally.count,
-        card: hand.find((card) => card.label === tally.label),
-        seats: round.votes
-          .filter((vote) => vote.card?.label === tally.label)
-          .map((vote) => vote.seat)
-          .toSorted((a, b) => (orderOf.get(a) ?? a) - (orderOf.get(b) ?? b)),
-      }))
-    : []
-  const numbered = groups.filter((group) => group.card !== undefined && group.card.value !== null)
-  const consensus = revealed && groups.length === 1 && numbered.length === 1
+  // The result as data: the panel's model, and what the middle of the felt says of it.
+  const result = resultOf({ round, rounds: view.activity.rounds, seats: view.seats, orderOf })
+  const consensus = revealed && result.groups.length === 1 && result.groups[0]!.numbered
 
   const layout = layoutOf({
     size,
@@ -200,29 +224,13 @@ function Felt({
   const lightW = (table.w - 2 * rail) * 0.92
   const lightH = (table.h - 2 * rail) * 0.92
 
-  // What the middle of the felt holds once the cards are up, top to bottom, each with a height known here, so the
-  // stack of a consensus has its place before a card leaves for it.
+  // What the middle of the felt holds once the cards are up: the stack of a consensus over how the round came out.
+  // Each has a height known here, so the stack has its place before a card leaves for it.
   const stackH = consensus ? step.cardH + 28 : 0
   const verdictH = !revealed
     ? 0
     : (wide ? (consensus ? 44 : 34) : 26) + (decided === null ? 0 : wide ? 30 : 24)
-  const statsH = wide && figures !== null ? 26 : 0
-  const sized =
-    groups.length === 0
-      ? null
-      : summaryOf({
-          mode: layout.mode,
-          room: wide
-            ? { w: pot.w, h: pot.h - stackH - verdictH - statsH - 16 }
-            : { w: layout.summary.w, h: layout.summary.h },
-          groups: groups.map((group) =>
-            group.seats.map((seat) => [...letters.segment(nameOf.get(seat)?.name ?? '')].length),
-          ),
-        })
-  // On a wide box a consensus keeps its one line of names only where the middle has the room.
-  const sum = sized !== null && (sized.fits || !(wide && consensus)) ? sized : null
-  const sumH = wide && sum !== null ? sum.height + 16 : 0
-  const potTop = pot.y + (pot.h - (stackH + verdictH + sumH + statsH)) / 2
+  const potTop = pot.y + (pot.h - (stackH + verdictH)) / 2
   const stack = { x: middle.x, y: potTop + stackH / 2 }
   const lastVoter = round.votes.reduce((last, vote) => Math.max(last, vote.seat), -1)
 
@@ -245,9 +253,9 @@ function Felt({
     const order = orderOf.get(seat)
     if (order !== undefined) return layout.seats[order] ?? null
     const nth = standing.get(seat)
-    if (nth === undefined) return null
-    const { at: corner, pitch, shown } = layout.watchers
-    return { x: corner.x - 24, y: corner.y + 9 + Math.min(nth, Math.max(0, shown - 1)) * pitch }
+    if (nth === undefined || layout.bench === null) return null
+    const slot = layout.bench.slots[Math.min(nth, layout.bench.slots.length - 1)]
+    return slot === undefined ? null : { x: slot.x + slot.w / 2, y: slot.y + slot.h / 2 }
   }
 
   const seatCard = (seat: Seat, vote: VoteView | undefined, order: number): ReactNode => {
@@ -349,27 +357,26 @@ function Felt({
         const order = orderOf.get(seat.index)
         const spot = order === undefined ? undefined : layout.seats[order]
         if (order === undefined || spot === undefined) {
-          // Someone who watches: named in the far corner while there is room, counted in the header otherwise.
-          const nth = standing.get(seat.index) ?? 0
-          const visible = nth < layout.watchers.shown
+          // Someone who watches: a plate on the bench while it has room, counted by its label otherwise.
+          const slot = layout.bench?.slots[standing.get(seat.index) ?? 0]
           return (
             <li
               key={seat.index}
-              className={cx(visible ? styles.atEnd : styles.unseen, styles.watcher)}
+              className={cx(slot === undefined ? styles.unseen : styles.at, styles.watcher)}
               style={
-                visible
-                  ? at(layout.watchers.at.x, layout.watchers.at.y + nth * layout.watchers.pitch)
-                  : undefined
+                slot === undefined
+                  ? undefined
+                  : vars({ ...at(slot.x, slot.y), '--w': px(slot.w), '--h': px(slot.h) })
               }
               data-seat={seat.index}
               data-status={status}
               aria-label={label}
             >
-              {visible ? (
+              {slot === undefined ? null : (
                 <span className={styles.name} aria-hidden="true">
                   {seat.name}
                 </span>
-              ) : null}
+              )}
             </li>
           )
         }
@@ -405,79 +412,6 @@ function Felt({
     </ul>
   )
 
-  // The summary: per value the count, the value and the names, low to high. The value is the way to settle on it.
-  const settleable = decided === null
-  const summary =
-    sum === null ? null : (
-      <ul
-        className={cx(styles.summary, !wide && styles.at, TEXT[sum.text])}
-        style={vars({
-          ...(wide ? {} : at(layout.summary.x, layout.summary.y)),
-          '--w': px(wide ? pot.w : layout.summary.w),
-          '--h': px(wide ? sumH : layout.summary.h),
-          '--rw': px(sum.width),
-          '--line': px(sum.line),
-          '--wp': px((sum.line - LINE[sum.text]) / 2),
-          '--chip': px(sum.chip),
-          '--cv': px(Math.round(sum.chip * 0.58)),
-          '--gap': px(sum.gap),
-          '--cols': sum.cols,
-          '--colW': px(sum.colW),
-        })}
-      >
-        {groups.map((group, nth) => {
-          const card = group.card
-          const lead = group.seats[0]
-          const first = lead === undefined ? 0 : (orderOf.get(lead) ?? 0)
-          const said = card === undefined ? group.label : messages.card(card)
-          const isDecided = decided !== null && decided.label === group.label
-          return (
-            <li
-              key={group.label}
-              className={cx(styles.row, turning && styles.riseIn)}
-              style={vars({ '--d': turning ? DELAY.line(first, ring.length) : DELAY.none })}
-              aria-label={messages.tally({ label: said, count: group.count })}
-              data-decided={isDecided ? '' : undefined}
-              data-plain={card === undefined || card.value === null ? '' : undefined}
-            >
-              <span className={styles.count} aria-hidden="true">
-                {count.format(group.count)} ×
-              </span>
-              {settleable && card !== undefined && card.value !== null ? (
-                <button
-                  type="button"
-                  className={cx(styles.chip, styles.label)}
-                  data-label={group.label}
-                  aria-label={messages.settle(card)}
-                  title={messages.settle(card)}
-                  onClick={() => onIntent({ type: 'settle', card })}
-                />
-              ) : (
-                <span
-                  className={cx(styles.chip, styles.label)}
-                  data-label={group.label}
-                  aria-hidden="true"
-                />
-              )}
-              <ul className={styles.names} aria-hidden="true">
-                {group.seats.map((seatIndex, place) => {
-                  const seat = nameOf.get(seatIndex)
-                  return seat === undefined ? null : (
-                    <li
-                      key={seatIndex}
-                      className={cx(styles.who, sum.spans[nth]?.[place] === 2 && styles.long)}
-                    >
-                      {seat.name}
-                    </li>
-                  )
-                })}
-              </ul>
-            </li>
-          )
-        })}
-      </ul>
-    )
-
   // The middle of the felt: what the round waits for, the countdown, or how it came out.
   let potBody: ReactNode
   if (revealed) {
@@ -499,23 +433,13 @@ function Felt({
           style={vars({ '--lines': px(verdictH), '--d': turning ? DELAY.outcome : DELAY.none })}
           aria-live="polite"
         >
-          {result === null ? null : (
-            <span className={styles.outcome}>{messages.outcome(result)}</span>
+          {result.outcome === null ? null : (
+            <span className={styles.outcome}>{messages.outcome(result.outcome)}</span>
           )}
           {decided === null ? null : (
             <span className={styles.decided}>{messages.decided(decided.label)}</span>
           )}
         </p>
-        {wide ? summary : null}
-        {statsH === 0 || figures === null ? null : (
-          <p
-            className={cx(styles.stats, turning && styles.fadeIn)}
-            style={vars({ '--d': turning ? DELAY.outcome : DELAY.none })}
-          >
-            <span>{messages.median(figures.median)}</span>
-            <span>{messages.average(figures.average)}</span>
-          </p>
-        )}
       </>
     )
   } else {
@@ -557,6 +481,7 @@ function Felt({
     )
   }
 
+  const suggested = result.suggested
   const actions = revealed ? (
     <div
       className={cx(
@@ -579,12 +504,22 @@ function Felt({
           {messages.revote}
         </button>
       ) : null}
+      {decided === null && suggested !== null ? (
+        <button
+          type="button"
+          className={styles.quiet}
+          onClick={() => onIntent({ type: 'settle', card: suggested })}
+        >
+          {messages.settle(suggested)}
+        </button>
+      ) : null}
       <button type="button" className={styles.primary} onClick={() => onIntent({ type: 'next' })}>
         {messages.next}
       </button>
     </div>
   ) : null
 
+  const settle = useCallback((card: Card) => onIntent({ type: 'settle', card }), [onIntent])
   const dealing = play && marks.turn === 'fresh'
   const handView = handShown ? (
     // The room's end-to-end suite finds the hand and its cards by these ids (e2e/TESTIDS.md): every table carries them.
@@ -629,12 +564,8 @@ function Felt({
 
   const reactions = preferences.calm ? null : (
     <div
-      className={cx(wide ? styles.at : styles.atEnd, styles.reactions)}
-      style={
-        wide
-          ? at(layout.pad - 4, layout.dock.y + layout.dock.h - 38)
-          : at(box.w - layout.pad + 4, layout.header.y + 24)
-      }
+      className={cx(styles.atEnd, styles.reactions)}
+      style={at(layout.reactions.x, layout.reactions.y)}
     >
       {messages.reactions.map((emoji) => (
         <button
@@ -718,11 +649,31 @@ function Felt({
         })}
       >
         <h2 className={styles.topic}>{topic?.title ?? messages.untitledTopic}</h2>
-        <p className={styles.meta}>
-          <span>{messages.round(round.no)}</span>
-          {watchers.length > 0 ? <span>{messages.spectators(watchers.length)}</span> : null}
-        </p>
+        <p className={styles.meta}>{messages.round(round.no)}</p>
       </header>
+
+      {layout.bench === null ? null : (
+        <>
+          {layout.bench.label === null ? null : (
+            <p
+              className={cx(styles.at, styles.benchLabel)}
+              style={at(layout.bench.label.x, layout.bench.label.y)}
+              aria-hidden="true"
+            >
+              {messages.spectators(watchers.length)}
+            </p>
+          )}
+          <span
+            className={cx(styles.at, styles.bench)}
+            style={vars({
+              ...at(layout.bench.bar.x, layout.bench.bar.y),
+              '--w': px(layout.bench.bar.w),
+              '--h': px(layout.bench.bar.h),
+            })}
+            aria-hidden="true"
+          />
+        </>
+      )}
 
       <div
         className={styles.stage}
@@ -767,20 +718,41 @@ function Felt({
       </div>
 
       {seats}
-      {wide ? null : summary}
       {reactions}
       {handView}
-      {!revealed && wide && mine !== null ? (
-        <button
-          type="button"
-          className={cx(styles.atEnd, styles.quiet)}
-          style={at(box.w - layout.pad, layout.dock.y + layout.dock.h - 38)}
-          onClick={() => onIntent({ type: 'clear' })}
+      {wide ? actions : null}
+      {
+        // On a narrow box the panel stands where the hand is, so it is there but unseen until the cards turn: the
+        // reveal then only fills it, which keeps the reveal's first frames short.
+        <div
+          className={cx(styles.at, styles.panel, !wide && !revealed && styles.unlit)}
+          inert={!wide && !revealed}
+          style={vars({
+            ...at(layout.panel.x, layout.panel.y),
+            '--w': px(layout.panel.w),
+            '--h': px(layout.panel.h),
+          })}
         >
-          {messages.clear}
-        </button>
-      ) : null}
-      {actions}
+          <ScrollArea
+            className="h-full"
+            fit="wrap"
+            aria-label={messages.result?.title ?? messages.table}
+          >
+            <Panel
+              result={result}
+              messages={messages}
+              place={wide ? 'side' : 'under'}
+              size={layout.panel}
+              decided={decided?.label ?? null}
+              onSettle={settle}
+              still={!play}
+              turning={turning}
+              ring={ring.length}
+            />
+          </ScrollArea>
+        </div>
+      }
+      {wide ? null : actions}
       <div className={styles.fx} aria-hidden="true">
         {stickers}
         {burst}
