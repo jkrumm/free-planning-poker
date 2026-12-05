@@ -15,9 +15,9 @@ Before any form is picked, write the surface as a few lines: the parts it needs,
 - Name the parts the question needs: the mark, the figure, and the detail (a list, a table or a timeline of the same items). A part that does nothing for the question is cut.
 - Say where each sits. A chart with a detail list sits side by side at a wide container, the list in its own [ScrollArea](node_modules/basalt-ui/docs/scroll-area.md) at the chart's height; at a narrow container the two stack, the chart first. Key it on the container. [lint:viewport-keyed]
 - Say what they share. Parts that show the same items share one focus: pointing at or stepping to an item in one focuses it in the other, both ways ([linked-parts](../../basalt-charts/references/linked-parts.md)). A shared filter or scale is stated once, on the part that owns it.
-- Size the footprint to the question: a comparison of two numbers is one small card that hugs its content, and the page leaves the rest empty.
+- Size the footprint to the question: a comparison of two numbers is one small card that hugs its content, the page leaves the rest empty.
 - The parts read as one working surface: a shared edge and a shared gap.
-- Pick the page's layout. The shell is two planes: the rail on the frame, the page on one work surface in the card color. A list, a split page and a canvas are `Page fill`: the one main part meets the surface's edges. A dashboard, a form and a settings page stay padded and set their cards on the surface, where a card reads by its hairline ring alone. A card inside a card is the defect; the [Inset](node_modules/basalt-ui/docs/card.md) is the shipped second level and holds a frame's regions.
+- Pick the page's layout. The shell is two planes (one on a phone): the rail on the frame, the page on one work surface in the card color. A list, a split page and a canvas are `Page fill`: the main part meets the surface's edges. A dashboard, a form and a settings page stay padded and set their cards on the surface, where a card reads by its ring alone. A card inside a card is the defect; the [Inset](node_modules/basalt-ui/docs/card.md) is the shipped second level and holds a frame's regions.
 
 ## Fixed content
 
