@@ -81,6 +81,12 @@ path = "load"
 package = "@fpp/load"
 imports = []
 
+# The Alchemy stack that deploys apps/site (infra/AGENTS.md). It uploads a built directory by path and imports no app.
+[[module]]
+path = "infra"
+package = "@fpp/infra"
+imports = []
+
 # A file takes the class of the first list whose glob matches it; a file no glob matches has no class rule.
 # pure: no I/O. Its imports may not reach node:*, bun or bun:*, a relative import may reach only another pure file,
 #   and its source may not use fetch, WebSocket, the timer functions, the clock, a random source, process or Bun.
