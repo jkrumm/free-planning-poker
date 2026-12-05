@@ -40,6 +40,7 @@ What basalt-ui does not ship, and what to build in its place. Take the fallback 
 | Emoji picker                                      | A [Combobox](node_modules/basalt-ui/docs/combobox.md) over the emoji the app allows                          |
 | Signature pad                                     | A typed name and a checkbox, or a drawn surface in a `bespoke` directory                                     |
 | Carousel                                          | A [CardGrid](node_modules/basalt-ui/docs/card-grid.md), or a list with previous and next buttons             |
+| Media card, a sideways rail of them               | [media-rail](node_modules/basalt-ui/docs/recipes/media-rail.md) and its card recipe                          |
 | Menubar, navigation menu                          | The shell's top layout (`layout="top"`) and [Menu](node_modules/basalt-ui/docs/menu.md)                      |
 | Icon stack, file-type icons, aspect ratio, marker | A composition of shipped parts and `lucide-react` icons; an app-local part through `basalt-ui eject --adopt` |
 
