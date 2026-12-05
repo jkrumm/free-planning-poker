@@ -1,12 +1,28 @@
 # The table brief
 
-You are building one entry in the table arena of Free Planning Poker, an open-source planning poker app: a team opens a room, everyone picks a card in secret, the cards are revealed together. Your entry is the table: the surface where the seats sit, the cards are played and the reveal happens. Several entries are built against this same brief, each in its own direction, and the owner picks the pieces he keeps. This file is everything you need; you do not have to read anything else in the repository.
+You are building one entry in the table arena of Free Planning Poker, an open-source planning poker app: a team opens a room, everyone picks a card in secret, the cards are revealed together. Your entry is the table: the surface where the seats sit, the cards are played and the reveal happens. Entries are built against this same brief and the owner picks the pieces he keeps. This file is everything you need; you do not have to read anything else in the repository.
 
-**Before you write code, state your direction in one line** (for example "a felt table under a lamp", "paper and ink", "arcade cabinet") and put it in your manifest. Commit to it. An entry that hedges between directions loses to one that commits.
+**This is round 2.** Round 1 built eight directions (grid, list, board game, paper and more) and the owner kept none: most were not a poker table at all, the cards were blank boxes, and nothing showed at a glance who voted what. Round 2 builds one thing, as well as it can be built: **a poker table that feels like a real card game.** The table is Free Planning Poker's signature. An entry that is not recognisably a poker table is out, however good it is otherwise. Name your take on it in one line in the manifest's `direction`.
 
 ## The goal
 
-A round should feel like a real game of cards, not like a form: cards that are dealt, placed and turned, a reveal that is an event, a look that is professional enough for a work meeting. It has to hold for 2 people and for 30, on a wall screen and on a 360 px phone, in light and dark, and for a person who has turned motion off.
+The owner judges each point on the screenshots and the recordings. Every point must hold.
+
+1. **A real poker table.** An oval table with a padded rail around a felt surface, seen from above. The felt is calm: a soft light falling off towards the rail, no repeating dot, grain or noise pattern. On a laptop with 2 to 9 people the table fills the box and every seat sits at the rail.
+2. **Cards that are playing cards.** Portrait, rounded corners, a light face with the value in two opposite corners and large in the centre, and a designed back (a pattern built from the game tokens, the same on every card). A face-down card shows that back, never a blank box.
+3. **Thirty people, still a table.** 10 to 30 seats stay around the rail on the laptop and the wall screen: the table grows, seats shrink in steps, long names truncate with the full name in the accessible name. Never a fallback to a plain grid there.
+4. **Phone first.** At 360 × 640 the table turns portrait (a tall oval) with your seat and your hand at the bottom, inside thumb reach, and everyone else on the rail. 9 seats read without zooming; at 16 and 30 the rail holds compact seats (picture and card) and the names live in the result.
+5. **Who voted what, at a glance.** After the reveal the result groups people by value: one group per played value, low to high, each showing the value as a card, the count, and the pictures and names of who played it, with the lowest and the highest group marked. On the laptop and the wall screen the groups sit beside the table; on the phone they slide up under it. The groups build while the cards turn, so the motion explains the result.
+6. **Motion that means something.** A vote: your card leaves the hand and lands face down at your seat; the others' cards land face down at their seats as they vote. The reveal: the cards turn in one quick wave around the table (a 3D flip), then the groups assemble. Consensus: the cards gather into one stack in the centre and one celebration plays. Springs over linear tweens; nothing loops; the reveal ends within 1.6 s; with reduced motion every end state appears at once.
+7. **Finished like a game, not a form.** Depth from light and shadow (a highlight on the rail, card shadows that lift while a card moves), crisp type, and nothing clipped or overlapping in any scenario, container or theme.
+
+Not wanted: a grid, list, chat or board-game look; a busy felt texture; blank rectangles as cards; motion that only decorates.
+
+### Work like this
+
+- Build the 9-seat split reveal on the laptop to its final look first, then the phone, then 30 seats, then every other scenario.
+- After every `make arena-score`, Read these screenshots under `arena/scores/<name>/shots/` and judge each of the seven points on each: `laptop-light/9-split-reveal.png`, `laptop-dark/9-voting.png`, `phone-light/9-split-reveal.png`, `phone-dark/9-voting.png`, `laptop-light/30-split-reveal.png`, `phone-light/30-split-reveal.png`, `wall-light/16-unanimous-reveal.png`. Write the verdict per point and shot in `arena/entries/<name>/NOTES.md`, then fix the weakest point first.
+- A green scorecard is the floor, not the goal. Stop when every point holds on every one of those shots, after three rounds at the least.
 
 ## What is fixed
 
@@ -38,7 +54,7 @@ Beside the floor, the scorecard fails when the entry throws in any scenario, con
 
 ## What is free
 
-Everything else. The shape of the table, the cards, how a card travels, what the reveal does with the cards, light, depth, sound, a canvas layer under the elements. A starting point you may replace: seats in a ring around a table with the viewer at the bottom centre on wide containers, a grid of seats on a phone or at 25 people and more; the hand docked at the bottom. The reveal: cards flip in seat order (staggered so 30 seats finish as fast as 6), sort into columns by value so the cards themselves form a histogram, then a summary line (consensus, near consensus, or split from the lowest to the highest value); on consensus the cards gather into one stack. Whatever you do, the result must lead with the spread, the reveal must end within 1.6 seconds, and nothing may animate in a loop.
+Everything the goal does not fix: the rail's material, the cards' back, the lighting, how a card travels, the layout steps between 9 and 30 seats, sound, a canvas layer under the elements. Whatever you do, the result must lead with the spread, the reveal must end within 1.6 seconds, and nothing may animate in a loop.
 
 ## The contract
 
@@ -105,7 +121,7 @@ The reference entry, `arena/entries/reference`, is the same idea complete: every
 
 - **Styles.** Use CSS modules (`*.module.css`), so your class names cannot collide with another entry shown beside yours. Use logical properties (`margin-inline-start`, `inset-inline`), never left and right: the room will be translated into right-to-left languages.
 - **Colours and type** come from the tokens below, as CSS variables, never as values.
-- **Motion.** Animate `transform` and `opacity`. Keep every duration and easing of your entry in one file (`motion.ts`), built on the motion tokens. basalt-ui's motion guideline (basalt-ui Issue 2529) and its seam for a bespoke surface (Issue 2530) are not in the installed release yet; until they are, the tokens and that one file are the rule. The motion tokens are `0ms` under reduced motion, but also read `preferences.reducedMotion` and render the end state directly: the scorecard fails a reveal that still moves. The `motion` library (14.14.0) is installed for you; CSS alone is equally welcome. The React Compiler is not on in the arena.
+- **Motion.** Animate `transform` and `opacity`. Keep every duration and easing of your entry in one file (`motion.ts`), built on the motion tokens. Read basalt-ui's motion guideline, `node_modules/basalt-ui/docs/motion.md`, before the first animation; the tokens and that one file are the rule. The motion tokens are `0ms` under reduced motion, but also read `preferences.reducedMotion` and render the end state directly: the scorecard fails a reveal that still moves. The `motion` library (14.14.0) is installed for you; CSS alone is equally welcome. The React Compiler is not on in the arena.
 - **Sound** plays only when `preferences.sound` is on and `calm` is off. Assets count towards your 60 kB.
 - **Text** only from `messages`. Card labels, seat names and topic titles come from the view and are shown as they are.
 - **Large rooms.** 30 seats is a real case: names of 20 characters, a Chinese name, three spectators, two people away. Test it first, not last.
