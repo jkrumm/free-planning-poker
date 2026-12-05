@@ -1,12 +1,13 @@
 /* @generated basalt-ui — do not edit; regenerate with the command on the next line */
-/* basalt-ui 3.10.0 — `basalt-ui tokens:css` */
+/* basalt-ui 3.11.0 — `basalt-ui tokens:css` */
 :root,
 :root[data-theme='light'] {
   color-scheme: light;
   --basalt-canvas: #efeff3;
-  --basalt-inset: #efeff3;
+  --basalt-inset: #ececf0;
   --basalt-field: #fcfcff;
   --basalt-card: #f6f6fa;
+  --basalt-card-face: #f3f3f7;
   --basalt-raised: #f8f8fc;
   --basalt-segment: #f8f8fc;
   --basalt-hover: color-mix(in srgb, var(--basalt-ink) 5%, transparent);
@@ -18,12 +19,12 @@
   --basalt-ink: #262629;
   --basalt-ink-muted: #525255;
   --basalt-ink-faint: #656569;
-  --basalt-brand: #326698;
+  --basalt-brand: #306495;
   --basalt-brand-fill: #4374a6;
   --basalt-on-brand: #ffffff;
-  --basalt-good: #266f43;
-  --basalt-warn: #895700;
-  --basalt-bad: #ac3837;
+  --basalt-good: #246d42;
+  --basalt-warn: #875600;
+  --basalt-bad: #aa3636;
   --basalt-info: #2c6192;
   --basalt-tint-pct: 12%;
   --basalt-line: #77777a;
@@ -48,9 +49,10 @@
   :root[data-theme='dark'] {
     color-scheme: dark;
     --basalt-canvas: #27272a;
-    --basalt-inset: #27272a;
+    --basalt-inset: #252528;
     --basalt-field: #363639;
     --basalt-card: #323235;
+    --basalt-card-face: #2d2d30;
     --basalt-raised: #38383b;
     --basalt-segment: #454548;
     --basalt-hover: color-mix(in srgb, var(--basalt-ink) 7%, transparent);
@@ -94,9 +96,10 @@
     :root:not([data-theme]) {
       color-scheme: dark;
       --basalt-canvas: #27272a;
-      --basalt-inset: #27272a;
+      --basalt-inset: #252528;
       --basalt-field: #363639;
       --basalt-card: #323235;
+      --basalt-card-face: #2d2d30;
       --basalt-raised: #38383b;
       --basalt-segment: #454548;
       --basalt-hover: color-mix(in srgb, var(--basalt-ink) 7%, transparent);
