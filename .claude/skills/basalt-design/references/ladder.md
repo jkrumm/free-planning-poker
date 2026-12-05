@@ -50,7 +50,7 @@ Only where none of the three draws it. Build the closest honest form: a table of
 - Counted: its seams, if any, as above.
 - Budget: no cap.
 
-A defect in basalt-ui is a documented export that is missing, or a rule that refuses a legitimate shape. Draft an issue for it with the smallest reproduction, for the package's tracker (`bugs.url` in `node_modules/basalt-ui/package.json`). The person decides whether to file it. Never patch it locally: no edit under `node_modules`, no local copy of a part, no waiver standing in for the fix.
+A defect in basalt-ui is a documented export that is missing, or a rule that refuses a legitimate shape. Draft an issue with the smallest reproduction, for the package's tracker (`bugs.url` in `node_modules/basalt-ui/package.json`). The person decides whether to file it. Never patch it locally: no edit under `node_modules`, no local copy of a part; a waiver only as `basalt-*ui` says.
 
 ## Defects on the ladder
 

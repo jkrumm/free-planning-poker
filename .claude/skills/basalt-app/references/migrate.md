@@ -78,7 +78,37 @@ A new app may run a worker of its own: its navigation fallback follows `base`. P
 
 **A ported route's old copy is deleted in the step that ports it.** That step builds the route in the new app, removes it from the old one, and points the old nav, links and URL at the new path with a full document load (an anchor or a redirect: the two routers share nothing). No route lives twice, so a fix has one home. Logic with no framework import that both apps need moves to a workspace package in a step of its own.
 
-**Cutover** is the last step: the new app takes the old one's directory and `/`; delete the old app, the `basalt-v3-*` files and the root line, remove both keys, and run `init --profile app` at the repo root so the canonical names return. Keep a redirect from `/v3/`.
+**Cutover** is the last step, one commit: the new app takes the old one's directory and `/`. [Cut over](#cut-over) holds its commands.
+
+## Cut over
+
+From the repo root, on a clean tree. `<app>` is the old app's directory, `<app>-v3` the new one. Step 1 deletes the sibling's copy of this file; it stays at `node_modules/basalt-ui/agent/skills/basalt-app/references/migrate.md`. First, for each ejected primitive: keep a copy of its file, run `basalt-ui eject <name> --undo` in the new app, delete the file if it stays (an adopted or local eject), and commit before the next one (`--undo` refuses uncommitted changes). Step 6 ejects it again. A block that `add` installed becomes plain app code, which `sync` no longer merges.
+
+1. Delete the old app and what the sibling placed, then move the new app:
+
+   ```sh
+   jq -r '.managed | keys[] | select(startswith("repo:")) | ltrimstr("repo:")' <app>-v3/.basalt/manifest.json | xargs rm -f
+   git rm -rq <app> && rm -rf <app>
+   git mv <app>-v3 <app>
+   rm -rf <app>/node_modules <app>/.basalt <app>/.oxlintrc.json <app>/.oxlintrc.basalt.json <app>/.stylelintrc.basalt.json <app>/.oxfmtrc.json
+   ```
+
+   A setting of your own in one of those config files goes into the root file of the same name after step 3.
+
+2. Edit what names the two apps. Remove the `basalt` key from the root `package.json` and from `<app>/package.json`. In the root `AGENTS.md` delete the scope line, the links to `<app>-v3` and the old block, `<!-- basalt:begin` through `<!-- basalt:end -->`. Drop `--ignore-pattern '<app>-v3/**'` from the root lint, rename every other `<app>-v3` (Makefile, CI, deploy), and take `base` and the router's `basepath` back to `/`.
+3. Install and declare the one install. `--tokens-out` and `--extra` are the sibling manifest's first `tokens[].out` and its `extra` with `<app>/` in front (below, the defaults of a sibling's `init`), so no import moves. `--profile` is the sibling manifest's:
+
+   ```sh
+   bun install
+   <app>/node_modules/.bin/basalt-ui init --profile app --root <app>/src --agents <app>/AGENTS.md --design <app>/DESIGN.md --tokens-out <app>/tokens.css --extra <app>/src/basalt.tokens.ts
+   ```
+
+4. Run the `to do:` line `init` prints: the root loads the lint config, so it needs those devDependencies (and `playwright`, for `basalt-ui shot`). Then run `./node_modules/.bin/basalt-ui sync`: the presets now resolve from the root.
+5. Carry over what you had set in the sibling's manifest (`git show HEAD:<app>-v3/.basalt/manifest.json`): a further entry of `roots` or one with another profile, `viewports`, `locales`, `partialLocales`, `catalogs`, `wordModules`, `bespoke`, `deepRender`, `authoredContent`, `classPrefixes`, `harnesses`, `hook`, `report` and any further `tokens` row. Set them in `.basalt/manifest.json` with `<app>/` before each path, then run `sync` again. A sibling with a `.basalt/baseline.json` runs `basalt-ui lint --baseline` once.
+6. Eject each primitive of the first step again. A name basalt ships: `basalt-ui eject <name> --reason "<why>"`, your edits below its header line. One of your own: put the file at `<app>/src/components/ui/<name>.tsx`, then `eject --adopt` that path with `--reason`. Your own, and any eject past the ceiling, adds `--raise` with the consumer the sibling's raise named (`git show HEAD:<app>-v3/.basalt/budget.json`); two roots or more add `--app <root>`.
+7. Run the [doctor loop](setup.md#2-the-doctor-loop). It names the root links and each line of the old app's gate (scripts, lefthook, CI) still to change.
+
+Keep a redirect from `/v3/`. From here run `basalt-ui` at the repo root, `shot` included (`--dist <app>/dist`).
 
 ## Applying a row
 
