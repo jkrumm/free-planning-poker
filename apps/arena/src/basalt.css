@@ -1,0 +1,14 @@
+/*
+ * basalt-ui's parts in the arena: an entry may build its result from basalt-ui's cards, table and charts, which are
+ * styled by Tailwind classes, so the gallery carries the same sheet the room app does (apps/room/src/index.css).
+ * Tailwind scans the parts an entry may import and the entries themselves.
+ */
+@import 'basalt-ui/tailwind.css';
+@import 'basalt-ui/table.css';
+@source '../node_modules/basalt-ui/dist/cards';
+@source '../node_modules/basalt-ui/dist/charts';
+@source '../node_modules/basalt-ui/dist/core';
+@source '../node_modules/basalt-ui/dist/table';
+@source '../node_modules/basalt-ui/dist/ui';
+@source '../node_modules/basalt-ui/dist/common';
+@source '../../../arena/entries';
