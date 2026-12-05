@@ -22,7 +22,8 @@ Every version is pinned exactly and was checked with `agw web package` on 2026-1
 | Lingui | 6.12.0 | `packages/i18n`, `apps/room` | `@lingui/core`, `react`, `cli`, `vite-plugin` (native macro transform: no Babel step for macros). Its Bun twin for tests is `apps/room/test/lingui-bun.ts` |
 | Playwright, axe-core | 1.65.1, 4.14.1 | `apps/room`, `e2e`; `apps/room/test/ui/image` | axe-core checked with `agw web package` on 2026-12-03. The interface harness runs in the Playwright image of the same version, pinned by digest; move the three together (`test/ui/cases.test.ts` compares them) |
 | happy-dom | 21.0.4 | `apps/room` | the DOM of the component tests, through `@happy-dom/global-registrator` |
-| Effect | 4.1.4 | `apps/api` | checked with `agw web package` on 2026-11-22; 4.1.5 was two days old and inside the cooldown. Only in `apps/api/src/app`, `src/db`, `src/jobs`; nothing from `effect/unstable`. Drizzle 0.45 has no Effect integration, so the adapters wrap each repository call in `Effect.tryPromise` (`src/db/resilience.ts`) |
+| Effect | 4.1.4 | `apps/api` | checked with `agw web package` on 2026-11-22; 4.1.5 was two days old and inside the cooldown. Only in `apps/api/src/app`, `src/db`, `src/jobs` (and `infra`, with its own pin); nothing from `effect/unstable`. Drizzle 0.45 has no Effect integration, so the adapters wrap each repository call in `Effect.tryPromise` (`src/db/resilience.ts`) |
+| Alchemy, Effect | `alchemy` and `@alchemy.run/cloudflare` 2.0.0-beta.87, `effect` and its platforms 4.1.7 | `infra` | deploys `apps/site` (`docs/shipping.md`, Site); beta.88 was inside the cooldown on 2026-12-05. The root `overrides` holds `@effect/sql-d1` to 4.1.7 |
 | Elysia | 2.0.0-rc.5 | `apps/api` | by the owner's ruling; never installed by tag, and moved only with basalt-server's `versions.json` (`basalt-server doctor` fails another). Its peers `typebox` 1.4.7, `exact-mirror` 1.2.8 and `openapi-types` 12.1.3 are pinned beside it |
 | basalt-server | 1.0.0 | `apps/api`, `packages/test-kit` | the lifecycle, `startTelemetry`, the test kit, the lint preset and `doctor`; the owner's package, exempt from the cooldown |
 
@@ -112,7 +113,7 @@ This repository is public, so `scripts/public-scan.ts` (a step of `make check-fa
 - an import of `@fpp/<x>` only where the table draws the arrow, type-only where it says `types`, and only through `<x>`'s `exports` map; no relative path into another module; no module directory the table does not list
 - a pure file: no `node:*`, `bun` or `bun:*` import, relative imports only to pure files, and no `fetch`, `WebSocket`, timers, `Date.now`, `new Date()`, `performance.now`, `Math.random`, crypto randomness, `process` or `Bun`
 - an adapter: no `process.env`, `Bun.env` or `import.meta.env`
-- `elysia` and `@elysia/*` only in `apps/api/src/http` and `src/ws`; `effect` and `@effect/*` only in `apps/api/src/app`, `src/db` and `src/jobs`; `effect/unstable` nowhere
+- `elysia` and `@elysia/*` only in `apps/api/src/http` and `src/ws`; `effect` and `@effect/*` only in `apps/api/src/app`, `src/db`, `src/jobs` and `infra`; `effect/unstable` nowhere
 
 Test files are exempt from the class rules, not from the arrows. `scripts/boundaries.test.ts` plants one violation of each kind. oxlint repeats the Elysia and Effect restrictions so an editor shows them as you type.
 
