@@ -529,7 +529,7 @@
                   "grid",
                   "inline-flex"
                 ],
-                "message": "Card owns its height and display: eject it (basalt-ui eject card) to change them."
+                "message": "Card owns its height and display: pass fill={false} to keep its content height, or eject it (basalt-ui eject card)."
               },
               {
                 "pattern": "^CheckboxMatrix$",
