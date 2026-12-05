@@ -27,6 +27,8 @@ const app = join(root, 'apps/room')
 const baselines = join(import.meta.dirname, 'baselines')
 const states = process.env['STATES'] ?? ''
 const junit = process.env['FACTORY_JUNIT_DIR'] ?? ''
+/** The container's memory ceiling: a cgroup OOM ends this container alone, where a host-wide OOM would take the VM's other tenants. Playwright reads the same figure (FACTORY_STEP_MEM_MIB) and picks its workers from it. */
+const MEMORY_MIB = 1280
 
 /** The directory of a package as `from` resolves it. */
 const packageDir = (name: string, from: string): string =>
@@ -87,6 +89,9 @@ try {
     '--init',
     '--ipc=host',
     '--network=none',
+    `--memory=${MEMORY_MIB}m`,
+    `--memory-swap=${MEMORY_MIB}m`,
+    `--env=FACTORY_STEP_MEM_MIB=${MEMORY_MIB}`,
     '--workdir=/work/apps/room',
     '--env=CI',
     '--env=STATES',

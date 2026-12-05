@@ -36,4 +36,4 @@ steps:
   ui-shots-update: { make: ui-shots-update, remote: false }
 lanes:
   browser: 2 # v9 rows that run Playwright (docs/plan.yaml: end-to-end suite, table arena); two Chromium suites beside other leads is what the mini's memory carries
-  ui: 2 # v9 rows of the room's interface (make ui-test and ui-shots: one Playwright container, two workers). Measured by v9-room-ui-tests on the mini on 2026-12-03: the whole run, 64 cases, 37 s of tests (about 60 s with the build) at a peak of 1.0 GiB in the Docker VM, which has 3.3 GiB and other containers in it, so two fit
+  ui: 2 # v9 rows of the room's interface (make ui-test and ui-shots: one Playwright container, one worker). Measured on the mini on 2026-12-05 through make ui-run: one worker in a 1280 MiB container (run.ts), the whole suite of 319 cases green in 6.8 min, printed peak 990 MiB. Two workers reached 2.15 GiB (incident 2026-12-04), so the ceiling holds one; two containers at 1280 MiB beside the VM's guest (about 400 MiB) fit its 3.5 GiB
