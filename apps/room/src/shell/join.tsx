@@ -27,35 +27,38 @@ export function JoinScreen(props: {
       <BarFrame title={props.slug} />
       <main className="flex flex-1 justify-center p-4">
         <div className="flex min-h-96 w-full items-center justify-center">
-          <Card className="w-full max-w-sm">
-            <CardBand title={t`Join the room`} />
-            <form
-              className="flex flex-col gap-4 px-4 pb-4"
-              onSubmit={(event) => {
-                event.preventDefault()
-                if (name.trim() !== '') props.onJoin(name.trim())
-              }}
-            >
-              <FormField label={t`Your name`} control={nameControl}>
-                {(bind) => (
-                  <Input
-                    {...bind}
-                    data-testid="name-input"
-                    maxLength={32}
-                    required
-                    // oxlint-disable-next-line jsx-a11y/autocomplete-valid -- `nickname` is a WHATWG autofill name the rule's token list lacks
-                    autoComplete="nickname"
-                    // oxlint-disable-next-line jsx-a11y/no-autofocus -- the name is the one thing this screen asks for
-                    autoFocus
-                    onFocus={(event) => event.currentTarget.select()}
-                  />
-                )}
-              </FormField>
-              <Button type="submit" variant="primary" data-testid="join-room">
-                {t`Take a seat`}
-              </Button>
-            </form>
-          </Card>
+          {/* The wrapper has no height of its own: a card alone in the centred box would fill it (basalt-ui's Card). */}
+          <div className="w-full max-w-sm">
+            <Card>
+              <CardBand title={t`Join the room`} />
+              <form
+                className="flex flex-col gap-4 px-4 pb-4"
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  if (name.trim() !== '') props.onJoin(name.trim())
+                }}
+              >
+                <FormField label={t`Your name`} control={nameControl}>
+                  {(bind) => (
+                    <Input
+                      {...bind}
+                      data-testid="name-input"
+                      maxLength={32}
+                      required
+                      // oxlint-disable-next-line jsx-a11y/autocomplete-valid -- `nickname` is a WHATWG autofill name the rule's token list lacks
+                      autoComplete="nickname"
+                      // oxlint-disable-next-line jsx-a11y/no-autofocus -- the name is the one thing this screen asks for
+                      autoFocus
+                      onFocus={(event) => event.currentTarget.select()}
+                    />
+                  )}
+                </FormField>
+                <Button type="submit" variant="primary" data-testid="join-room">
+                  {t`Take a seat`}
+                </Button>
+              </form>
+            </Card>
+          </div>
         </div>
       </main>
     </div>
