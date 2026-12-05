@@ -29,7 +29,6 @@
     "@astrojs/check": "0.9.12",
     "@tailwindcss/vite": "4.3.5",
     "@types/react": "19.3.3",
-    "typescript": "6.0.3",
-    "wrangler": "4.168.0"
+    "typescript": "6.0.3"
   }
 }

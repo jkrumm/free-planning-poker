@@ -36,7 +36,7 @@ These cannot be retrofitted. A change to one is a plan change with the owner's v
 | `/api/*` | `apps/api` | HTTP API, and the WebSocket at `/api/ws/<slug>`. |
 | `/api/u/*` | Umami on the VPS, through Traefik | The tracker script and its collect endpoint on our own origin (`TRACKER_SCRIPT_NAME`, `COLLECT_API_ENDPOINT`), so the browser contacts no second host. |
 
-The split is made at the Cloudflare edge: a Worker route on `/*`, and narrower routes with no Worker for `/room*`, `/_room/*` and `/api/*` that fall through to the tunnel and Traefik. Proven on the beta host on 2026-11-23 (row `v9-edge-routing`, `evidence/edge-routing.md`): the routes with no Worker carry `/room*`, `/_room/*`, `/api/*` and the WebSocket, so the fallback (the Worker proxying those paths with `fetch`) is not built. `apps/site/scripts/edge-routes.ts` keeps those routes. Until cutover the whole of v9 runs on `https://next.free-planning-poker.com` with `X-Robots-Tag: noindex`.
+The split is made at the Cloudflare edge: a Worker route on `/*`, and narrower routes with no Worker for `/room*`, `/_room/*` and `/api/*` that fall through to the tunnel and Traefik. Proven on the beta host on 2026-11-23 (row `v9-edge-routing`, `evidence/edge-routing.md`): the routes with no Worker carry `/room*`, `/_room/*`, `/api/*` and the WebSocket, so the fallback (the Worker proxying those paths with `fetch`) is not built. The Alchemy stack (`infra/alchemy.run.ts`) keeps those routes. Until cutover the whole of v9 runs on `https://next.free-planning-poker.com` with `X-Robots-Tag: noindex`.
 
 The API container serves the SPA it was built with, so client and server ship as one image and one version. The same image with a Postgres container is the self-hosting story and the system under test in E2E.
 
@@ -546,7 +546,7 @@ The simulator is also the engine of the landing page's demo table and of the are
 - `make check`: everything a pull request must pass. CI runs it on the pull request head on hosted runners (the repo is public); `project.yaml` declares `checks: { fast: make check-fast, full: make check, ci: true }`.
 - CI is one workflow with lanes chosen by changed paths and one required gate job. The pipeline, its timings and the local loop are in `ENGINEERING.md`.
 - **v1 is not on `master`.** It deploys from the branch `v1`, by that branch's own workflow and by Vercel. Nothing merged to `master` reaches production before the cutover (`ENGINEERING.md`, "Where v1 lives").
-- Every push to `master` that touches the app (lane `app`) builds the API image and rolls it out to the beta host through RollHook; one that touches the site deploys `apps/site` with wrangler. `make verify` probes the beta host and, until the cutover, v1 in production.
+- Every push to `master` that touches the app (lane `app`) builds the API image and rolls it out to the beta host through RollHook; one that touches the site deploys `apps/site` to Cloudflare Workers through Alchemy, and a pull request that touches it gets a preview. `make verify` probes the beta host and, until the cutover, v1 in production.
 - Local development: `bun run dev` starts site, room app and API against the mini's Postgres (database `fpp`, declared in dotfiles `config/postgres/cluster.yaml`). One host, `https://fpp-next.test`, splits paths the way production does: `/room*` and `/_room/*` to the Vite dev server on 7739, `/api/*` to the API on 7740, everything else to Astro on 7738. Agents never start dev servers.
 
 ## Cutover

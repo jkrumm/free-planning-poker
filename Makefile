@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help load check-fast check-fast-steps check fmt fmt-check lint types boundaries test test-server build site site-run site-browser arena arena-score e2e e2e-beta site-deploy indexnow factory-files bun-version lanes deploy verify verify-production verify-next logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size ui-test ui-shots ui-shots-update ui-image ui-run
+.PHONY: help load check-fast check-fast-steps check fmt fmt-check lint types boundaries test test-server build site site-run site-browser arena arena-score e2e e2e-beta site-deploy site-destroy indexnow factory-files bun-version lanes deploy verify verify-production verify-next logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size ui-test ui-shots ui-shots-update ui-image ui-run
 
 # Public production hostnames of v1, which runs from the branch v1 until the
 # cutover, and the beta host, where every push that touches lane app rolls out (deploy-next.yml).
@@ -91,7 +91,7 @@ check-fast-steps:
 	@$(call step,basalt-ui (lint, sync --check, doctor),bunx --no-install basalt-ui lint && bunx --no-install basalt-ui sync --check >/dev/null && bunx --no-install basalt-ui doctor >/dev/null)
 	@$(call step,messages (packages/i18n/scripts/messages.ts),bun packages/i18n/scripts/messages.ts)
 	@$(call step,effect lint (effect-tsgo oxlint),bunx --no-install effect-tsgo oxlint --type-aware -c .oxlintrc.effect.json --deny-warnings $(EFFECT_DIRS))
-	@$(call step,types (tsc),bunx --no-install tsc --noEmit -p tsconfig.json && bunx --no-install tsc --noEmit -p tsconfig.dom.json && bunx --no-install tsc --noEmit -p e2e/tsconfig.json && bunx --no-install tsc --noEmit -p load/k6/tsconfig.json)
+	@$(call step,types (tsc),bunx --no-install tsc --noEmit -p tsconfig.json && bunx --no-install tsc --noEmit -p tsconfig.dom.json && bunx --no-install tsc --noEmit -p e2e/tsconfig.json && bunx --no-install tsc --noEmit -p load/k6/tsconfig.json && bunx --no-install tsc --noEmit -p infra/tsconfig.json)
 	@$(call step,boundaries (scripts/boundaries.ts),bun scripts/boundaries.ts)
 	@$(call step,public scan (scripts/public-scan.ts),bun scripts/public-scan.ts)
 	@$(call step,basalt-server doctor (apps/api),apps/api/node_modules/.bin/basalt-server doctor apps/api --entry src/main.ts)
@@ -287,15 +287,22 @@ verify-next: ## Probe the beta host (v9): /api/health answers 200; / and /guide 
 	done
 	@echo "beta host healthy: $(NEXT_URL), site $(NEXT_SITE_PATHS) noindex"
 
-# The site's deploy to the beta host (docs/shipping.md, Site): first the routes with no Worker for /room*, /_room/* and
-# /api/*, so those paths never reach the Worker, then the beta build as the Worker's static assets (apps/site/wrangler.jsonc).
-# CI runs it (deploy-site.yml) after make site, with CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID; a checkout has neither.
-SITE_HOST ?= next.free-planning-poker.com
-site-deploy: ## Deploy apps/site's beta build to the beta host (CI only: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID; after make site)
-	@test -n "$$CLOUDFLARE_API_TOKEN" && test -n "$$CLOUDFLARE_ACCOUNT_ID" || { echo "==> CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID unset: the site deploys from CI (deploy-site.yml)"; exit 2; }
+# The site's deploy (docs/shipping.md, Site): Alchemy (infra/alchemy.run.ts) puts make site's beta build on a Worker.
+# Stage prod is the beta host with its routes, any pr-<n> stage a preview on workers.dev. CI runs both targets
+# (deploy-site.yml) with CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID; a checkout has neither. --force: an unchanged
+# tree would otherwise be skipped, and a deploy also repairs what somebody changed by hand.
+SITE_STAGE ?= prod
+SITE_CREDENTIALS = test -n "$$CLOUDFLARE_API_TOKEN" && test -n "$$CLOUDFLARE_ACCOUNT_ID" || { echo "==> CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID unset: the site deploys from CI (deploy-site.yml)"; exit 2; }
+
+site-deploy: ## Deploy apps/site's beta build: SITE_STAGE=prod (the beta host) or pr-<n> (CI only; after make site)
+	@$(SITE_CREDENTIALS)
 	@test -f apps/site/dist/beta/_headers || { echo "==> no beta build at apps/site/dist/beta: run make site first"; exit 2; }
-	@$(call step,routes with no Worker ($(SITE_HOST)),bun apps/site/scripts/edge-routes.ts --host $(SITE_HOST))
-	@$(call step,wrangler deploy (fpp-site-beta),cd apps/site && WRANGLER_SEND_METRICS=false node_modules/.bin/wrangler deploy)
+	@$(call step,alchemy deploy ($(SITE_STAGE)),bun run alchemy deploy infra/alchemy.run.ts --stage "$(SITE_STAGE)" --yes --force)
+
+site-destroy: ## Remove a preview: make site-destroy SITE_STAGE=pr-<n> (CI only; any other stage is refused)
+	@printf '%s\n' "$(SITE_STAGE)" | grep -qE '^pr-[0-9]+$$' || { echo "==> refusing to destroy stage '$(SITE_STAGE)'"; exit 2; }
+	@$(SITE_CREDENTIALS)
+	@$(call step,alchemy destroy ($(SITE_STAGE)),bun run alchemy destroy infra/alchemy.run.ts --stage "$(SITE_STAGE)" --yes)
 
 # The production URLs new or changed since the last deploy go to IndexNow (apps/site/scripts/indexnow.ts). The beta
 # target skips; DRY_RUN=1 prints the list and sends nothing.

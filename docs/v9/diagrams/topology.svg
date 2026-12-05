@@ -770,7 +770,7 @@ svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-fram
         </g>
         <g data-graph-role="automatic-crossover" style="--step:13">
           <path data-graph-role="automatic-crossover-underlay" d="M 605 124 L 605 200" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="github" data-edge-to="siteworker" data-edge-label="wrangler deploy" data-edge-key="13" data-composition-points="605,124;605,200" data-composition-crossover="halo" data-composition-independent="true" d="M 605 124 L 605 200" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-edge-from="github" data-edge-to="siteworker" data-edge-label="alchemy deploy" data-edge-key="13" data-composition-points="605,124;605,200" data-composition-crossover="halo" data-composition-independent="true" d="M 605 124 L 605 200" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
 
         <!-- Components -->
@@ -988,9 +988,9 @@ svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-fram
           <rect x="1216" y="228.5" width="168.4" height="14" rx="3" class="c-mask"/>
           <text x="1300.2" y="238.5" class="t-edge-emphasis" font-size="8" text-anchor="middle">start new, wait healthy, stop old</text>
         </g>
-        <g data-edge-from="github" data-edge-to="siteworker" data-edge-label="wrangler deploy" data-edge-key="13">
+        <g data-edge-from="github" data-edge-to="siteworker" data-edge-label="alchemy deploy" data-edge-key="13">
           <rect x="517" y="155" width="82" height="14" rx="3" class="c-mask"/>
-          <text x="558" y="165" class="t-edge-default" font-size="8" text-anchor="middle">wrangler deploy</text>
+          <text x="558" y="165" class="t-edge-default" font-size="8" text-anchor="middle">alchemy deploy</text>
         </g>
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->

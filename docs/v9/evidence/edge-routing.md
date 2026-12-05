@@ -2,6 +2,8 @@
 
 Row `v9-edge-routing` (docs/v9/ARCHITECTURE.md, Topology) put the site on `https://next.free-planning-poker.com` as a Cloudflare Worker with static assets and no Worker code. It answers three questions by measurement. Measured on 2026-11-23 from the Mac mini, against deploy `1beecee` (deploy-site.yml run 45131474267, Worker version `61707eb4`). No token, account id or zone id appears below.
 
+Since 2026-12-05 the site deploys through Alchemy: `infra/alchemy.run.ts` declares what `wrangler.jsonc` and `apps/site/scripts/edge-routes.ts` held, with the same Worker name and the same four routes. The measurements below are of the wrangler deploy.
+
 | Question | Answer |
 |-|-|
 | (a) Does the split work without Worker code? | **Yes.** The Worker route `next.free-planning-poker.com/*` and three routes with no Worker (`/room*`, `/_room/*`, `/api/*`) send each path to its server; the WebSocket smoke round passes. The fallback (Worker code that proxies with `fetch`) is not needed and not built. |
@@ -203,7 +205,7 @@ The bot settings belong to the zone, not to a hostname, so they already hold for
 ## What the production hostname needs at the cutover
 
 1. **Proxy the apex.** It is a DNS-only A record to Vercel today; a Workers route needs a proxied record. Decide `www` too: it is a DNS-only CNAME, and the canonical host is the apex, so `www` redirects to it.
-2. **Routes.** `bun apps/site/scripts/edge-routes.ts --host free-planning-poker.com` with the deploy token, before the Worker route, then a production Worker with `dist/production` on `free-planning-poker.com/*`. Its `_headers` carries no noindex (`test/headers.site.test.ts`).
+2. **Routes.** In `infra/alchemy.run.ts`: the three routes with no Worker for `free-planning-poker.com`, then a production Worker with `dist/production` on `free-planning-poker.com/*` that depends on them. Its `_headers` carries no noindex (`test/headers.site.test.ts`).
 3. **Bot settings.** Re-read `GET /zones/<zone>/bot_management`: training, search and user policies on "do not block", `is_robots_txt_managed` false, `fight_mode` false (Bot Fight Mode cannot be skipped by a WAF rule). Then repeat the user-agent table above against the apex, and compare `/robots.txt` with `dist/production/robots.txt`.
 4. **Markdown for Agents.** It stays off. If it is ever turned on, send our own `Content-Signal` header so Cloudflare adds none.
 5. **Billing.** No change: the production Worker has no code either. Re-read the pricing page on the day and repeat the burst once.

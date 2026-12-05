@@ -110,23 +110,28 @@ The tag `v1-freeze` is not a version: `.release-it.json` sets `git.tagMatch` to 
 
 ## Site
 
-`apps/site` runs on the beta host as the Worker `fpp-site-beta`: Workers static assets with the beta build and no Worker code (`apps/site/wrangler.jsonc`). The split by path and the three measured answers are `docs/v9/evidence/edge-routing.md`.
+`apps/site` runs on Cloudflare Workers, deployed by Alchemy from `infra/alchemy.run.ts` (its own workspace, `@fpp/infra`, so Alchemy's Effect version never meets the API's): Workers static assets with no Worker code. Alchemy builds nothing; it uploads the beta build `make site` built and tested. The split by path and the three measured answers are `docs/v9/evidence/edge-routing.md`.
 
-| Route on the zone | Worker | Served by |
+| Stage | Worker | Reached at |
+|-|-|-|
+| `prod` | `fpp-site-beta` | the routes below; no `workers.dev` address and no public version URLs |
+| `pr-<n>` | `fpp-site-pr-<n>` | a `workers.dev` preview with no routes and no API; `noindex` like every beta build |
+
+| Route on the zone (stage `prod`) | Worker | Served by |
 |-|-|-|
 | `next.free-planning-poker.com/*` | `fpp-site-beta` | the site's static assets |
 | `next.free-planning-poker.com/room*`, `/_room/*`, `/api/*` | none | the tunnel, Traefik and `fpp-api` |
 
-The most specific route wins, so the three routes with no Worker take their paths away from `/*`. `apps/site/scripts/edge-routes.ts` keeps them: it creates a missing one and detaches a Worker set on one, and leaves every other route alone.
+The most specific route wins, so the three routes with no Worker take their paths away from `/*`. The stack declares all four (`Cloudflare.Workers.WorkerRoute`, the three without a script); the `/*` route's script depends on the other three's ids, so it is never made before them. Stage `prod` adopts the Worker and routes that already exist, and retains them: a `destroy` of it deletes nothing. It does not touch other routes.
 
-- **When:** a push to `master` that touches lane `site` of `.github/lanes` (plus the root manifests), the workflow itself, or a dispatch (`gh workflow run deploy-site.yml`). The path list copies the lane: change both together.
-- **What runs:** `.github/workflows/deploy-site.yml`: `make site` (both targets built and tested), `make site-deploy` (`edge-routes.ts` first, so `/*` never exists without the routes beside it, then `wrangler deploy`), `make indexnow` (skips on the beta target), `make verify-next`.
-- **Queue:** concurrency group `deploy-site` with `cancel-in-progress: false`.
-- **Auth:** two repository secrets. `CLOUDFLARE_API_TOKEN` is `cf-deploy`, the owner's one CI deploy token for Cloudflare across repos (Workers Scripts edit and Zone: Workers Routes edit, Zone read among its scopes; no DNS); `CLOUDFLARE_ACCOUNT_ID` is the account. Both live in 1Password item `common/cloudflare` (`DEPLOY_API_TOKEN`, `ACCOUNT_ID`) and are seeded without printing them: `ssh vps "op read '<1Password ref of DEPLOY_API_TOKEN>'" | { IFS= read -r t && [ -n "$t" ] && printf %s "$t" | gh secret set CLOUDFLARE_API_TOKEN --repo jkrumm/free-planning-poker; }`, the same for the account id. A bare `op read | gh secret set` stores an empty secret and exits 0 when the field is missing. The token table is the `cloudflare` skill's.
+- **When:** a push to `master` or a pull request that touches lane `site` of `.github/lanes` (plus the root manifests and the `Makefile`), the workflow itself, or a dispatch on `master` (`gh workflow run deploy-site.yml`). The path list copies the lane: change both together.
+- **What runs:** `.github/workflows/deploy-site.yml`: `make site` (both targets built and tested), `make site-deploy` (`alchemy deploy --force`, so a Worker somebody set on an API route is detached again). On `master`: `make indexnow` (skips on the beta target) and `make verify-next`. On a pull request: the preview is probed for `noindex` and its URL posted as a comment; closing the pull request runs `make site-destroy`, which refuses any stage that is not `pr-<n>`.
+- **Queue:** one concurrency group per stage with `cancel-in-progress: false`.
+- **State:** `Cloudflare.state()`, in the account's Secrets Store, shared with the owner's other stacks and already bootstrapped.
+- **Auth:** two repository secrets. `CLOUDFLARE_API_TOKEN` is `cf-deploy`, the owner's one CI deploy token for Cloudflare across repos (Workers Scripts edit, Secrets Store edit for the state, Zone: Workers Routes edit and Zone read, Account Settings read; no DNS); `CLOUDFLARE_ACCOUNT_ID` is the account. Both live in 1Password item `common/cloudflare` (`DEPLOY_API_TOKEN`, `ACCOUNT_ID`) and are seeded without printing them: `ssh vps "op read '<1Password ref of DEPLOY_API_TOKEN>'" | { IFS= read -r t && [ -n "$t" ] && printf %s "$t" | gh secret set CLOUDFLARE_API_TOKEN --repo jkrumm/free-planning-poker; }`, the same for the account id. A bare `op read | gh secret set` stores an empty secret and exits 0 when the field is missing. The token table is the `cloudflare` skill's. A fork's pull request gets no secrets and no preview.
 - **Headers:** each build writes its own `_headers` (`apps/site/src/lib/headers.ts`): the security headers Traefik's `security-headers` middleware sets on the API's route, and on the beta build `X-Robots-Tag: noindex` on every path. `_headers` never reaches a response of Worker code; if Worker code is ever added, it sets these headers itself.
-- **No other way in:** `workers_dev` and `preview_urls` are false, so the Worker has no `workers.dev` address and no public version URLs.
-- **Rollback:** a revert on `master` deploys the previous build; `wrangler rollback` from a machine with the token is quicker. Removing the `/*` route hands the whole host back to `fpp-api`.
-- **Cutover:** the apex needs the same three routes with no Worker (`edge-routes.ts --host free-planning-poker.com`), a production Worker with the production build, and the zone settings `docs/v9/evidence/edge-routing.md` lists.
+- **Rollback:** a revert on `master` deploys the previous build; rolling back the Worker's version in the Cloudflare dashboard is quicker. Removing the `/*` route hands the whole host back to `fpp-api`.
+- **Cutover:** the stack gets a production Worker with `dist/production` on the apex, with the same three routes with no Worker (`bypassPatterns('free-planning-poker.com')`) and the `/*` route depending on them, and the zone needs the settings `docs/v9/evidence/edge-routing.md` lists.
 
 ## Verify and monitor
 

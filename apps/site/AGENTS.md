@@ -1,6 +1,6 @@
 # apps/site
 
-The marketing site: Astro 7.4, static output, on basalt-ui's `site` profile (`.basalt/manifest.json` root `apps/site/src`). Contract: `docs/v9/ARCHITECTURE.md` (Topology, Stack), `docs/v9/UX.md` (The marketing site, Languages), `docs/v9/research/r25-astro7-i18n.md`. It runs on the beta host as a Worker with static assets and no Worker code, deployed by `deploy-site.yml` (`docs/shipping.md`, Site).
+The marketing site: Astro 7.4, static output, on basalt-ui's `site` profile (`.basalt/manifest.json` root `apps/site/src`). Contract: `docs/v9/ARCHITECTURE.md` (Topology, Stack), `docs/v9/UX.md` (The marketing site, Languages), `docs/v9/research/r25-astro7-i18n.md`. It runs on the beta host as a Worker with static assets and no Worker code, deployed through Alchemy (`infra/alchemy.run.ts`) by `deploy-site.yml`, with a preview per pull request (`docs/shipping.md`, Site).
 
 ## Commands
 
@@ -32,9 +32,9 @@ The marketing site: Astro 7.4, static output, on basalt-ui's `site` profile (`.b
 
 ## The edge
 
-- `wrangler.jsonc` deploys `dist/beta` as `fpp-site-beta` with no Worker code; `make site-deploy` runs only in CI. Adding Worker code (`main`, `run_worker_first`) makes every request it serves count against the free plan's 100,000 a day and drops `_headers` from its responses: set the headers in code then.
+- `infra/alchemy.run.ts` deploys `dist/beta` as `fpp-site-beta` with no Worker code; `make site-deploy` runs only in CI. Adding Worker code (`main`, `assets.runWorkerFirst`) makes every request it serves count against the free plan's 100,000 a day and drops `_headers` from its responses: set the headers in code then.
 - `_headers` is written per build by `src/integrations/headers.ts` from `src/lib/headers.ts`, not kept in `public`: beta sets `X-Robots-Tag: noindex` on every path, production none (`test/headers.site.test.ts`). The security headers copy the API route's; change both together.
-- `/room*`, `/_room/*` and `/api/*` never reach the Worker: `scripts/edge-routes.ts` keeps routes with no Worker for them.
+- `/room*`, `/_room/*` and `/api/*` never reach the Worker: the stack keeps routes with no Worker for the patterns of `src/lib/edge-routes.ts`.
 
 ## Crawl files
 
