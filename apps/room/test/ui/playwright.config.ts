@@ -7,7 +7,8 @@ import { defineConfig } from '@playwright/test'
 import { MODE, RESULTS_DIR } from './paths.ts'
 
 const junit = process.env['FACTORY_JUNIT_DIR']
-// A step host caps the container (FACTORY_STEP_MEM_MIB); two Chromium workers peak at about 1.0 GiB, so a smaller ceiling gets one.
+// run.ts sets the container's memory ceiling here (FACTORY_STEP_MEM_MIB; a step host sets it too). Two Chromium workers reached 2.15 GiB
+// in the incident of 2026-12-04; one worker peaked at 990 MiB over the whole suite (2026-12-05), so a ceiling below 1536 MiB gets one.
 const stepMemory = Number(process.env['FACTORY_STEP_MEM_MIB'] ?? Infinity)
 const MAX_FAILURES = 10
 
