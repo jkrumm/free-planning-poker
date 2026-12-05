@@ -42,7 +42,7 @@ The profile is declared in `.basalt/manifest.json` and never inferred. Choose th
 
 - A page, a nav entry, a board, a timeline, persisted state, a transport or a markdown view: one line per recipe in [recipes](references/recipes.md), each a compiled example with its imports. When an export is missing, look for its recipe first.
 - Live data, freshness, streams and the connection: [live](references/live.md).
-- Tests, DOM shims and what only a browser can assert: [testing](references/testing.md).
+- Tests, DOM shims and what only a browser can assert: [testing](references/testing.md). A sign-in redirect or an in-place lock, its e2e spec and its frames: [gate](references/gate.md).
 - Route bars, the compiler check and DevTools: [performance](references/performance.md).
 - A new screen or a chart: `/basalt-design`, `/basalt-charts`.
 - App shortcuts: `defineCommands`; any other key is `useHotkey` from `basalt-ui/shell` (a root without the shell adds `@tanstack/react-hotkeys` itself).
@@ -54,7 +54,7 @@ The profile is declared in `.basalt/manifest.json` and never inferred. Choose th
 1. `./node_modules/.bin/basalt-ui sync`, then read its output: an edited file is skipped, a retired one deleted, AGENTS block rewritten. A session note: a running session may lack the new files; tell the user, finish in-flight work, start a new session.
 2. `./node_modules/.bin/basalt-ui doctor`, read to its end.
 3. CI: `sync --check`, `doctor` and `tokens:css --out <file> --check`: a stale file fails the build.
-4. An app with a board baseline builds the old version first (`vite build --outDir /tmp/before-dist`), bumps, then `shot /a /b --dist /tmp/before-dist --out <app-dir>/.shots/before` and the same with `--dist dist --out <app-dir>/.shots/after`. Each route is its own argument. A locked or API app shoots its lock screen: serve fixtures on `127.0.0.1`, pass `--api /api=http://127.0.0.1:<port>` plus `--local-storage key=@env:NAME`.
+4. An app with a board baseline builds the old version first (`vite build --outDir /tmp/before-dist`), bumps, then `shot /a /b --dist /tmp/before-dist --out <app-dir>/.shots/before` and the same with `--dist dist --out <app-dir>/.shots/after`. Each route is its own argument. A locked or API app serves fixtures on `127.0.0.1` and passes `--api /api=http://127.0.0.1:<port>` plus `--local-storage key=@env:NAME` or `--cookie name=@env:NAME`; its lock screen is shot with `--expect-status 401` ([gate](references/gate.md#frames-of-a-gated-app)).
 
 ## Upgrade within 3.x
 

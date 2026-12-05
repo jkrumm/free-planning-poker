@@ -27,6 +27,8 @@ A recipe is the shipped answer to a pattern basalt composes but does not export:
 - [seam-bar](node_modules/basalt-ui/docs/recipes/seam-bar.md): a part-of-whole bar you draw yourself (HTML parts in a row), with focus, dimming and a readout
 - [seam-linked](node_modules/basalt-ui/docs/recipes/seam-linked.md): a chart and a scrolling list of groups (versions, releases) beside it that share one focus
 - [seam-track](node_modules/basalt-ui/docs/recipes/seam-track.md): marks on a time or value track you draw yourself (a waterfall of spans, a lane), with an axis, row labels and focus
+- [media-card](node_modules/basalt-ui/docs/recipes/media-card.md): content is an image with a title and a meta line (a cover, a poster) and the whole card is one link
+- [media-rail](node_modules/basalt-ui/docs/recipes/media-rail.md): a library home page shows rails of image cards that scroll sideways and must not jump between loading, empty, error and ready
 - [timeline](node_modules/basalt-ui/docs/recipes/timeline.md): dated bars on a shared time axis, read-only, in a card frame
 - [window-key](node_modules/basalt-ui/docs/recipes/window-key.md): a query key holds a time window ending now
 - [two-pane](node_modules/basalt-ui/docs/recipes/two-pane.md): charts stacked on one x (a price over a momentum line) that share one crosshair, one x chip and one plot box

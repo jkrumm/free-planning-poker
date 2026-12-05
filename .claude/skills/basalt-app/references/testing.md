@@ -12,6 +12,7 @@
 - Named-state screenshots, cut labels, pseudo-locale: "Interface tests" in `node_modules/basalt-ui/docs/testing.md`.
 
 - Parts lane setup: a preload named in `bunfig.toml` (`[test] preload`) that registers the DOM (`GlobalRegistrator.register()` from `@happy-dom/global-registrator` for happy-dom), then calls `installDomShims()`, before any test imports a component.
+- A gated app's `/` is a lock or sign-in screen with no shell: its pages lane answers the session call with `page.route` ([gate](gate.md#the-pages-lane)).
 - Pages lane setup: `init --profile app` seeds it and prints the install line. It is `vite build`, `vite preview` as Playwright's `webServer`, and one spec over your route list: [quality](node_modules/basalt-ui/docs/quality.md) per route and scheme, [expectShellInvariants](node_modules/basalt-ui/docs/expect-shell-invariants.md) once per rail state.
 - The default parts lane cannot transform Lingui macros (`@lingui/react/macro`) in localised components. Test them in the pages lane against the Vite-built app, mocking API responses as needed; parts tests still work without macros or with an app's own Bun macro and catalogue transforms.
 

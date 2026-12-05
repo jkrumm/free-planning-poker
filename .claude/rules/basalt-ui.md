@@ -17,7 +17,7 @@ Compose the shipped surface; each bullet names the lint id or type that holds it
 
 ## Primitives
 
-- Use the primitive for a control, a checkable input, a heading and a table; never the raw element. [lint:primitive-bypass]
+- Use the primitive for a control, a checkable input, a heading and a table; never the raw element. An `h2` to `h4` of long-form text may be raw among the children of `Prose`, `ArticleLayout` or `SiteArticle`. [lint:primitive-bypass]
 - A static table is the table primitive; data is `DataTable`; hand-drawn chart marks are a chart kind. [lint:primitive-bypass]
 - A surface the app draws itself (a game table, a seating plan) lives in one directory listed under `bespoke` in `.basalt/manifest.json`, then `basalt-ui sync`; there a mark is placed from state through a custom property a class reads (`style={{ '--x': … }}` with `left-(--x)`) or drawn as SVG, a stylesheet may paint a background, border, outline or shadow with a status, chart or brand token and size a grid track by a length, and every other rule still runs, so an inline `left`, a raw control or a hex still fails. [lint:primitive-bypass]
 - A scroll region is the scroll primitive, or the page owns the scroll; never a raw overflow box. [lint:raw-scroll]
@@ -37,7 +37,7 @@ Compose the shipped surface; each bullet names the lint id or type that holds it
 ## Waivers and gates
 
 - A waiver is `// oxlint-disable-next-line basalt/<id> -- <why>` on the line; a file-level waiver exists only for the deep-render paths the manifest declares. Every waiver and seam use (own cell, custom marks or series, own frame content, a hand-built card frame, custom field, filter slot, shell entry, declared control kind, form control, a tree row's own icon, badge or trailing) is a line of `.basalt/record.txt` that review reads, with no ceiling: use one only where no shipped part fits, then run `basalt-ui lint --stats` and commit the file (`sync --check` fails while it is stale). `.basalt/baseline.json` holds what an app had when it adopted the guards and only goes down: never write one to pass your own code, and after fixing a held finding run `lint --stats` and commit it; after a `git mv` of a file that holds findings run `lint --stats --rename <old>=<new>`. [lint:waiver-needs-reason]
-- A workaround for a gap in basalt-ui names the Issue that reports it, `upstream:<id>`: in a waiver's reason (blaming basalt-ui with no id is a finding), else in a comment or DESIGN.md deviation. `doctor` check 15 matches it against the installed release notes: fixed in that release it passes with a line, from the next release on it fails (drop it, or report the rest anew and cite that id); a waiver that suppresses nothing fails at once. [lint:waiver-needs-reason]
+- A defect in basalt-ui (a documented export missing, or a rule refusing a legitimate shape) goes to its tracker, never a local patch. Until it is fixed, a waiver is the only workaround, and only where no shipped part or seam fits: its reason names the Issue that reports the gap, `upstream:<id>` (blaming basalt-ui with no id is a finding); a comment or DESIGN.md deviation takes the same mark. `doctor` check 15 matches it against the installed release notes: fixed in that release it passes with a line, from the next release on it fails (drop it, or report the rest anew and cite that id); a waiver that suppresses nothing fails at once. [lint:waiver-needs-reason]
 
 not guarded:
 
