@@ -42,7 +42,7 @@ Each differs in kind from the others. Use each once before you repeat one with a
 
 ## How many
 
-At least four entries from at least two labs before you compare: fewer, and the pick is between a model's habits, not between tables. Eight, one per direction above, covers the space.
+Round 1 (2026-12-03) ran the eight directions above on the opus, lead and open seats; the owner kept none (2026-12-05): breadth bought directions that were not a poker table, and cheap seats stopped at a green scorecard. Round 2 is one direction, the poker table of the brief's goal, built by few entries on the strongest seats, each showing the owner its first look before it finishes. The directions table stays as round 1's record.
 
 ## Score an entry
 
