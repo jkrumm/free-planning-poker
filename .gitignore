@@ -1,8 +1,8 @@
 node_modules/
 dist/
 .astro/
-# wrangler's local state (apps/site).
-.wrangler/
+# Alchemy's local state and build cache (infra).
+.alchemy/
 coverage/
 *.tsbuildinfo
 .DS_Store

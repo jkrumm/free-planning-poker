@@ -44,6 +44,30 @@
   "ignorePatterns": ["node_modules", "dist", ".claude/**", "docs/**", "**/routeTree.gen.ts"],
   "overrides": [
     {
+      "files": ["infra/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["effect/unstable", "effect/unstable/*"],
+                "message": "Nothing from effect/unstable: it changes without a major (docs/v9/ARCHITECTURE.md, Stack)."
+              },
+              {
+                "group": ["elysia", "elysia/*", "@elysia/*"],
+                "message": "Elysia is imported in apps/api/src/http and apps/api/src/ws only (docs/v9/ARCHITECTURE.md, Server)."
+              },
+              {
+                "group": ["@opentelemetry/*"],
+                "message": "OpenTelemetry is imported in packages/telemetry only; use its facade (rule telemetry.md)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["apps/api/src/http/**", "apps/api/src/ws/**"],
       "rules": {
         "no-restricted-imports": [
@@ -119,6 +143,7 @@
       "files": [
         "commitlint.config.ts",
         "oxfmt.config.ts",
+        "infra/alchemy.run.ts",
         "apps/site/astro.config.ts",
         "apps/arena/vite.config.ts",
         "e2e/arena/playwright.config.ts",
