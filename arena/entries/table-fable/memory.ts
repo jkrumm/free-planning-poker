@@ -1,0 +1,64 @@
+/**
+ * What changed while the table was on screen. The table is drawn from the view alone, so a table that appears in the
+ * middle of a round shows that round at rest; only a change it has watched is played: a card that landed, the round
+ * that turned, a reaction that arrived. The marks are derived from the previous view in state, never from a clock.
+ */
+import { useState } from 'react'
+
+export type Marks = {
+  /** Seats whose card landed while the table watched. */
+  readonly dealt: ReadonlySet<number>
+  /** The round turned while the table watched: it was revealed, or a fresh one began. */
+  readonly turn: 'reveal' | 'fresh' | null
+  /** Reactions that arrived while the table watched. */
+  readonly thrown: ReadonlySet<string>
+}
+
+export type Snapshot = {
+  readonly round: string
+  readonly revealed: boolean
+  readonly voted: readonly number[]
+  readonly effects: readonly string[]
+}
+
+type Memory = Snapshot & { readonly key: string; readonly marks: Marks }
+
+const NONE: Marks = { dealt: new Set(), turn: null, thrown: new Set() }
+
+const keyOf = (snapshot: Snapshot) =>
+  [
+    snapshot.round,
+    snapshot.revealed ? 1 : 0,
+    snapshot.voted.join(','),
+    snapshot.effects.join(','),
+  ].join('|')
+
+function advance(before: Memory, now: Snapshot, key: string): Memory {
+  const sameRound = before.round === now.round
+  let turn: Marks['turn'] = null
+  if (sameRound && now.revealed === before.revealed) turn = before.marks.turn
+  else if (sameRound && now.revealed) turn = 'reveal'
+  else if (!now.revealed) turn = 'fresh'
+
+  const dealt = new Set<number>()
+  if (sameRound && !now.revealed && !before.revealed) {
+    const had = new Set(before.voted)
+    for (const seat of now.voted)
+      if (!had.has(seat) || before.marks.dealt.has(seat)) dealt.add(seat)
+  }
+
+  const known = new Set(before.effects)
+  const thrown = new Set<string>()
+  for (const id of now.effects) if (!known.has(id) || before.marks.thrown.has(id)) thrown.add(id)
+
+  return { ...now, key, marks: { dealt, turn, thrown } }
+}
+
+export function useMarks(now: Snapshot): Marks {
+  const key = keyOf(now)
+  const [memory, setMemory] = useState<Memory>(() => ({ ...now, key, marks: NONE }))
+  if (memory.key === key) return memory.marks
+  const next = advance(memory, now, key)
+  setMemory(next)
+  return next.marks
+}
