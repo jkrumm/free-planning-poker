@@ -35,7 +35,7 @@
     "@lingui/conf": "6.12.0",
     "@lingui/vite-plugin": "6.12.0",
     "@playwright/test": "1.65.1",
-    "@rolldown/plugin-babel": "0.3.1",
+    "@rolldown/plugin-babel": "0.3.2",
     "@tailwindcss/vite": "4.3.5",
     "@tanstack/router-plugin": "1.169.0",
     "@types/babel__core": "7.20.5",
