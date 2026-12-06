@@ -115,6 +115,14 @@ export type ResultMessages = {
   readonly whoVotedWhat: string
   /** "3 to 13". */
   readonly range: (input: { readonly low: string; readonly high: string }) => string
+  /** The mark on the card the room decided on: "Decided". */
+  readonly decided: string
+  /** The title of the card that lists who watches: "Spectators". */
+  readonly spectators: string
+  /** "Mara and Ngozi should talk": who voted lowest and who highest; each side is a list of names, or `those`. */
+  readonly talk: (input: { readonly lowest: string; readonly highest: string }) => string
+  /** "the 3 on 2": a side of `talk` that is too many people to name. */
+  readonly those: (input: { readonly count: number; readonly label: string }) => string
   /** "3 of 8 on 5": how many played the most common card. */
   readonly agreementOn: (input: {
     readonly count: number
@@ -158,8 +166,18 @@ export type TableMessages = {
   readonly cancel: string
   readonly revote: string
   readonly next: string
-  /** "Settle on 5". */
+  /** "Decide on 5": the name of the button that decides the round on a card. */
   readonly settle: (card: Card) => string
+  /**
+   * "Decide": the label before the cards a round may be decided on, each then a button that shows its card alone.
+   * Optional: without it every such button says `settle(card)`.
+   */
+  readonly decide?: string
+  /**
+   * The round's timer: its label ("Voting time") and how it reads with the time, "Voting time 00:42". The time runs
+   * from the round's `startedAt` to `now`, and stops at `revealedAt`. Optional: without it a table shows no timer.
+   */
+  readonly timer?: { readonly label: string; readonly reads: (clock: string) => string }
   /** "Throw 👍 at Anna", or at the table when `name` is `null`. */
   readonly react: (input: { readonly emoji: string; readonly name: string | null }) => string
   /** The reactions a person may throw. */

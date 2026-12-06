@@ -94,7 +94,9 @@ const en: TableMessages = {
   cancel: 'Stop the countdown',
   revote: 'Vote again',
   next: 'Next topic',
-  settle: (card) => `Settle on ${enCard(card)}`,
+  settle: (card) => `Decide on ${enCard(card)}`,
+  decide: 'Decide',
+  timer: { label: 'Voting time', reads: (clock) => `Voting time ${clock}` },
   react: ({ emoji, name }) => (name === null ? `Throw ${emoji}` : `Throw ${emoji} at ${name}`),
   reactions: REACTIONS,
   progress: ({ voted, players }) =>
@@ -117,7 +119,7 @@ const en: TableMessages = {
   tally: ({ label, count }) => `${count} × ${label}`,
   result: {
     title: 'Result',
-    waiting: 'The result builds here when the cards are turned.',
+    waiting: 'Reveal the cards to see who voted what.',
     card: 'Card',
     votes: 'Votes',
     names: 'Voted by',
@@ -133,6 +135,10 @@ const en: TableMessages = {
     range: ({ low, high }) => `${low} to ${high}`,
     agreementOn: ({ count, total, label }) => `${count} of ${total} on ${label}`,
     extremes: ({ lowest, highest }) => `${lowest} voted lowest, ${highest} highest`,
+    decided: 'Decided',
+    spectators: 'Spectators',
+    talk: ({ lowest, highest }) => `${lowest} and ${highest} should talk`,
+    those: ({ count, label }) => `the ${count} on ${label}`,
     apart: (cards) =>
       plural('en').select(cards) === 'one' ? `${cards} card apart` : `${cards} cards apart`,
     votesPerCard: 'Votes per card',
@@ -155,7 +161,9 @@ const de: TableMessages = {
   cancel: 'Countdown anhalten',
   revote: 'Noch einmal schätzen',
   next: 'Nächstes Thema',
-  settle: (card) => `Auf ${deCard(card)} festlegen`,
+  settle: (card) => `Für ${deCard(card)} entscheiden`,
+  decide: 'Entscheiden',
+  timer: { label: 'Abstimmzeit', reads: (clock) => `Abstimmzeit ${clock}` },
   react: ({ emoji, name }) => (name === null ? `${emoji} werfen` : `${emoji} auf ${name} werfen`),
   reactions: REACTIONS,
   progress: ({ voted, players }) =>
@@ -178,7 +186,7 @@ const de: TableMessages = {
   tally: ({ label, count }) => `${count} × ${label}`,
   result: {
     title: 'Ergebnis',
-    waiting: 'Das Ergebnis entsteht hier, sobald die Karten aufgedeckt sind.',
+    waiting: 'Deckt die Karten auf, um zu sehen, wer was gewählt hat.',
     card: 'Karte',
     votes: 'Stimmen',
     names: 'Gewählt von',
@@ -194,6 +202,10 @@ const de: TableMessages = {
     range: ({ low, high }) => `${low} bis ${high}`,
     agreementOn: ({ count, total, label }) => `${count} von ${total} für ${label}`,
     extremes: ({ lowest, highest }) => `${lowest} am niedrigsten, ${highest} am höchsten`,
+    decided: 'Entschieden',
+    spectators: 'Zuschauer',
+    talk: ({ lowest, highest }) => `${lowest} und ${highest} sollten reden`,
+    those: ({ count, label }) => `die ${count} bei ${label}`,
     apart: (cards) =>
       plural('de').select(cards) === 'one'
         ? `${cards} Karte auseinander`
@@ -212,7 +224,7 @@ const EN_PHASES: Readonly<Record<string, string>> = {
   'unanimous-reveal': 'Unanimous reveal',
   'split-reveal': 'Split reveal',
   'second-vote': 'Second vote',
-  settled: 'Settled',
+  settled: 'Decided',
 }
 
 const DE_PHASES: Readonly<Record<string, string>> = {
@@ -221,7 +233,7 @@ const DE_PHASES: Readonly<Record<string, string>> = {
   'unanimous-reveal': 'Einig aufgedeckt',
   'split-reveal': 'Uneinig aufgedeckt',
   'second-vote': 'Zweite Runde',
-  settled: 'Festgelegt',
+  settled: 'Entschieden',
 }
 
 const EN_CONTAINERS: Readonly<Record<string, string>> = {
@@ -241,7 +253,7 @@ const EN_INTENTS: Readonly<Record<IntentType, string>> = {
   clear: 'clear',
   reveal: 'reveal',
   cancel: 'cancel',
-  settle: 'settle',
+  settle: 'decide',
   revote: 'vote again',
   next: 'next topic',
   react: 'react',
@@ -252,7 +264,7 @@ const DE_INTENTS: Readonly<Record<IntentType, string>> = {
   clear: 'zurücknehmen',
   reveal: 'aufdecken',
   cancel: 'anhalten',
-  settle: 'festlegen',
+  settle: 'entscheiden',
   revote: 'noch einmal',
   next: 'nächstes Thema',
   react: 'reagieren',
