@@ -93,6 +93,54 @@ export type Outcome = 'consensus' | 'near' | 'split'
  * visible string and no accessible name of its own. Counts and numbers arrive already formatted for the person's
  * language; `locale` is there for what the entry formats itself with `Intl`.
  */
+export type ResultMessages = {
+  /** The panel's title while nothing is revealed: "Result". */
+  readonly title: string
+  /** What the panel says while the cards are face down. */
+  readonly waiting: string
+  /** Column and figure names: "Card", "Votes", "Voted by", "Median", "Average", "Spread", "Agreement". */
+  readonly card: string
+  readonly votes: string
+  readonly names: string
+  readonly median: string
+  readonly average: string
+  readonly spread: string
+  readonly agreement: string
+  /** Marks on a value: "Suggested", "Lowest", "Highest". */
+  readonly suggested: string
+  readonly lowest: string
+  readonly highest: string
+  /** Section names: "Distribution", "Who voted what". */
+  readonly distribution: string
+  readonly whoVotedWhat: string
+  /** "3 to 13". */
+  readonly range: (input: { readonly low: string; readonly high: string }) => string
+  /** The mark on the card the room decided on: "Decided". */
+  readonly decided: string
+  /** The title of the card that lists who watches: "Spectators". */
+  readonly spectators: string
+  /** "Mara and Ngozi should talk": who voted lowest and who highest; each side is a list of names, or `those`. */
+  readonly talk: (input: { readonly lowest: string; readonly highest: string }) => string
+  /** "the 3 on 2": a side of `talk` that is too many people to name. */
+  readonly those: (input: { readonly count: number; readonly label: string }) => string
+  /** "3 of 8 on 5": how many played the most common card. */
+  readonly agreementOn: (input: {
+    readonly count: number
+    readonly total: number
+    readonly label: string
+  }) => string
+  /** "Anna voted lowest, Ben highest"; each side arrives as a list of names in the person's language. */
+  readonly extremes: (input: { readonly lowest: string; readonly highest: string }) => string
+  /** "4 cards apart": the spread in deck positions. */
+  readonly apart: (cards: number) => string
+  /** A chart's accessible name: "Votes per card". */
+  readonly votesPerCard: string
+  /** A trend's accessible name: "Agreement per round". */
+  readonly perRound: (figure: string) => string
+  /** A figure read out with its value: "Agreement: 38 %". */
+  readonly reads: (input: { readonly figure: string; readonly value: string }) => string
+}
+
 export type TableMessages = {
   readonly locale: string
   /** The label of the table as a whole, e.g. "Planning poker table". */
@@ -118,8 +166,18 @@ export type TableMessages = {
   readonly cancel: string
   readonly revote: string
   readonly next: string
-  /** "Settle on 5". */
+  /** "Decide on 5": the name of the button that decides the round on a card. */
   readonly settle: (card: Card) => string
+  /**
+   * "Decide": the label before the cards a round may be decided on, each then a button that shows its card alone.
+   * Optional: without it every such button says `settle(card)`.
+   */
+  readonly decide?: string
+  /**
+   * The round's timer: its label ("Voting time") and how it reads with the time, "Voting time 00:42". The time runs
+   * from the round's `startedAt` to `now`, and stops at `revealedAt`. Optional: without it a table shows no timer.
+   */
+  readonly timer?: { readonly label: string; readonly reads: (clock: string) => string }
   /** "Throw 👍 at Anna", or at the table when `name` is `null`. */
   readonly react: (input: { readonly emoji: string; readonly name: string | null }) => string
   /** The reactions a person may throw. */
@@ -145,6 +203,11 @@ export type TableMessages = {
   readonly spectators: (count: number) => string
   /** One column of the spread: "3 × 5" (three people played 5). */
   readonly tally: (input: { readonly label: string; readonly count: number }) => string
+  /**
+   * The words of a result panel (what a table shows beside itself after the reveal). Optional: a host that has none
+   * gets the result as plain tallies.
+   */
+  readonly result?: ResultMessages
 }
 
 export type TableProps = {

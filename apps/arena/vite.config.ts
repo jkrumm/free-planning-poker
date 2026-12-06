@@ -4,6 +4,7 @@
  */
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { extname, join, normalize, resolve, sep } from 'node:path'
+import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Connect, type Plugin } from 'vite'
 
@@ -47,7 +48,7 @@ function serveScores(): Plugin {
 
 export default defineConfig({
   base: './',
-  plugins: [react(), serveScores()],
+  plugins: [react(), tailwindcss(), serveScores()],
   resolve: { dedupe: ['react', 'react-dom'] },
   server: { fs: { allow: [root] } },
   build: { outDir: 'dist', emptyOutDir: true },
