@@ -585,6 +585,13 @@ and in round 5 the manifest's roots and a change to the contract "the way `messa
   it, a custom-property style needs a cast and may not be spread, and `DataPanel`'s body has a floor that a card of
   one line cannot be (the card of the people who watch is `Card`, `CardBand` and `Inset`). No part was copied.
 
+- Issue 5213 (round 6): `DataPanel` has no place for a short chart over its table, so the body is a hand-stacked chart
+  and table whose height the entry counts to the pixel (`votersHeight`), and its footer cannot arrive with the
+  reveal, so the entry withholds it until the chart has risen.
+- Issue 5214 (round 6): a `Bars` chart mounted during the reveal is one task of 65 to 90 ms under the 4x slowdown
+  (the entry mounts it before the reveal and only fills it), and `height="fill"` kept its first measure when its
+  box shrank (the entry gives a number).
+
 ## Limits
 
 - On a 360 x 640 phone the panel under the table is 162 px high: the head and four rows of one line. A result of more
