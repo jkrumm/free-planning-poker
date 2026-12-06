@@ -12,7 +12,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `basalt-ui add mailbox`: A mailbox: folders as counted tabs, a list of mail under day groups beside a reader the user can widen, a thread, and a composer that opens under the thread, as a panel, a window or the page.
 - `basalt-ui add notes-list`: The notes list: type-icon titles, quiet previews, linked records and a detail panel with previous and next.
 - `basalt-ui add record-page`: A supplier record: identity band, tabs with counts, editable properties, related tables and an activity feed.
-- `basalt-ui add settings-page`: Inventory settings: an inner nav of panes, each a column of bordered sections with forms and a danger zone.
+- `basalt-ui add settings-page`: Inventory settings: an inner nav of panes, each a column of card sections with forms and a danger zone.
 
 ## Wire the app root: the provider and its defaults
 

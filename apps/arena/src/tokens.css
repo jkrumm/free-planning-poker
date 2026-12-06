@@ -1,5 +1,5 @@
 /* @generated basalt-ui — do not edit; regenerate with the command on the next line */
-/* basalt-ui 3.12.0 — `basalt-ui tokens:css` */
+/* basalt-ui 3.13.0 — `basalt-ui tokens:css` */
 :root,
 :root[data-theme='light'] {
   color-scheme: light;
@@ -41,7 +41,8 @@
   --basalt-seq-3: #87a3c8;
   --basalt-seq-4: #5f84b0;
   --basalt-seq-5: #326697;
-  --basalt-shadow-card: 0 0 0 1px var(--basalt-hairline);
+  --basalt-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --basalt-card-lit: linear-gradient(to bottom, #ffffff, color-mix(in srgb, #ffffff 70%, transparent) min(14px, 20%), transparent min(33%, 6rem));
   --basalt-shadow-raised: 0 1px 2px rgba(28, 25, 23, 0.1);
   --basalt-shadow-overlay: 0 8px 24px rgba(28, 25, 23, 0.1);
 }
@@ -86,7 +87,8 @@
     --basalt-seq-3: #5d799d;
     --basalt-seq-4: #7a9ecb;
     --basalt-seq-5: #98c4fc;
-    --basalt-shadow-card: 0 0 0 1px var(--basalt-hairline);
+    --basalt-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --basalt-card-lit: linear-gradient(to bottom, color-mix(in srgb, #ffffff 6%, transparent), color-mix(in srgb, #ffffff 3.5%, transparent) min(14px, 20%), transparent min(33%, 6rem));
     --basalt-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 0 0 1px color-mix(in srgb, #ffffff 8%, transparent);
     --basalt-shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.5);
   }
@@ -133,7 +135,8 @@
       --basalt-seq-3: #5d799d;
       --basalt-seq-4: #7a9ecb;
       --basalt-seq-5: #98c4fc;
-      --basalt-shadow-card: 0 0 0 1px var(--basalt-hairline);
+      --basalt-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --basalt-card-lit: linear-gradient(to bottom, color-mix(in srgb, #ffffff 6%, transparent), color-mix(in srgb, #ffffff 3.5%, transparent) min(14px, 20%), transparent min(33%, 6rem));
       --basalt-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 0 0 1px color-mix(in srgb, #ffffff 8%, transparent);
       --basalt-shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.5);
     }
