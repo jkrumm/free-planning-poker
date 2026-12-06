@@ -329,7 +329,51 @@
               "min-[*]:*",
               "*:min-[*]:*",
               "max-[*]:*",
-              "*:max-[*]:*"
+              "*:max-[*]:*",
+              "animate-enter-card",
+              "animate-enter-item",
+              "animate-enter-overlay",
+              "duration-base",
+              "duration-fast",
+              "duration-slow",
+              "ease-enter",
+              "ease-exit",
+              "ease-standard",
+              "focus-ring",
+              "h-ctl",
+              "link",
+              "max-w-narrow",
+              "max-w-regular",
+              "max-w-wide",
+              "min-h-ctl",
+              "min-h-row",
+              "min-w-narrow",
+              "min-w-regular",
+              "min-w-wide",
+              "rounded-*-card",
+              "rounded-*-chip",
+              "rounded-*-ctrl",
+              "rounded-*-inset",
+              "rounded-card",
+              "rounded-chip",
+              "rounded-ctrl",
+              "rounded-inset",
+              "shadow-card",
+              "size-ctl",
+              "size-icon",
+              "stagger",
+              "tracking-head",
+              "tracking-label",
+              "w-narrow",
+              "w-regular",
+              "w-wide",
+              "word-head",
+              "z-bar",
+              "z-chrome",
+              "z-overlay",
+              "z-panel",
+              "z-sticky",
+              "z-toast"
             ],
             "message": "\"{{className}}\" is no class or variant this project's Tailwind knows. Token names are not classes: canvas is bg-background, raised is bg-popover, hover is bg-accent, hairline is border-border, ink is text-foreground, ink-muted is text-muted-foreground, ink-faint is text-faint. Nearest spelling: {{suggestions|none}}. A radius is rounded-ctrl or rounded-chip; a card surface is owned by Card and Inset; no class or variant is declared per app."
           }
@@ -337,7 +381,7 @@
         "shadcn/no-inline-styles": [
           "error",
           {
-            "message": "An inline style sets a value outside the design system. A bar, column or mark sized from data is BarList from basalt-ui/cards, ui/progress, ui/meter or a chart kind; any other value is a class, or a theme token in CSS."
+            "message": "An inline style sets a value outside the design system. A bar, column or mark sized from data is BarList from basalt-ui/cards, ui/progress, ui/meter or a chart kind; a mark placed from state is a custom property a class reads (style={vars({ \"--x\": v })}, vars from basalt-ui/core/cn); any other value is a class, or a theme token in CSS."
           }
         ],
         "shadcn/require-static-classes": [
@@ -370,11 +414,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Alert owns its height and display: eject it (basalt-ui eject alert) to change them."
               },
@@ -387,11 +427,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Avatar owns its height and display: use size (xs, sm, md, lg) and shape (person, object), or eject it (basalt-ui eject avatar)."
               },
@@ -404,11 +440,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "AvatarStack owns its height and display: use size (xs, sm, md, lg), or eject it (basalt-ui eject avatar)."
               },
@@ -421,11 +453,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Badge owns its height and display: eject it (basalt-ui eject badge) to change them."
               },
@@ -438,11 +466,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "CountBadge owns its height and display: eject it (basalt-ui eject badge) to change them."
               },
@@ -455,11 +479,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "DeltaBadge owns its height and display: eject it (basalt-ui eject badge) to change them."
               },
@@ -472,30 +492,24 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Button owns its height and display: use size (md, sm, key, pad) and shape (default, icon, round), or eject it (basalt-ui eject button)."
               },
               {
                 "pattern": "^Pressable$",
                 "allow": [
-                  "layout"
+                  "layout",
+                  "rounded-ctrl",
+                  "rounded-chip"
                 ],
                 "deny": [
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
-                "message": "Pressable owns its height and display: use size (none, row, chip), or eject it (basalt-ui eject button)."
+                "message": "Pressable owns its height and display: use size (none, row, chip, fill), or eject it (basalt-ui eject button)."
               },
               {
                 "pattern": "^Calendar$",
@@ -506,11 +520,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Calendar owns its height and display: use size (md, sm), or eject it (basalt-ui eject calendar)."
               },
@@ -523,11 +533,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Card owns its height and display: pass fill={false} to keep its content height, or eject it (basalt-ui eject card)."
               },
@@ -540,11 +546,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "CheckboxMatrix owns its height and display: eject it (basalt-ui eject checkbox-matrix) to change them."
               },
@@ -557,11 +559,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "CheckboxGroup owns its height and display: eject it (basalt-ui eject checkbox) to change them."
               },
@@ -574,11 +572,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Checkbox owns its height and display: eject it (basalt-ui eject checkbox) to change them."
               },
@@ -591,11 +585,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "ChoiceCard owns its height and display: eject it (basalt-ui eject choice-card) to change them."
               },
@@ -608,11 +598,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Combobox owns its height and display: eject it (basalt-ui eject combobox) to change them."
               },
@@ -625,11 +611,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "ComboboxInput owns its height and display: use size (md, sm), or eject it (basalt-ui eject combobox)."
               },
@@ -642,11 +624,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "ComboboxContent owns its height and display: eject it (basalt-ui eject combobox) to change them."
               },
@@ -659,11 +637,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "ComboboxItem owns its height and display: use size (sm, md, lg), or eject it (basalt-ui eject combobox)."
               },
@@ -676,11 +650,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "ComboboxChips owns its height and display: use size (md, sm), or eject it (basalt-ui eject combobox)."
               },
@@ -693,11 +663,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "ComboboxChip owns its height and display: eject it (basalt-ui eject combobox) to change them."
               },
@@ -710,11 +676,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Autocomplete owns its height and display: eject it (basalt-ui eject combobox) to change them."
               },
@@ -727,11 +689,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "AutocompleteInput owns its height and display: use size (md, sm), or eject it (basalt-ui eject combobox)."
               },
@@ -744,11 +702,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "AutocompleteContent owns its height and display: eject it (basalt-ui eject combobox) to change them."
               },
@@ -761,11 +715,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "AutocompleteItem owns its height and display: eject it (basalt-ui eject combobox) to change them."
               },
@@ -778,11 +728,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "ButtonGroup owns its height and display: eject it (basalt-ui eject control-group) to change them."
               },
@@ -795,11 +741,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "ControlGroup owns its height and display: eject it (basalt-ui eject control-group) to change them."
               },
@@ -812,11 +754,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "InputGroup owns its height and display: eject it (basalt-ui eject control-group) to change them."
               },
@@ -829,11 +767,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "InputAddon owns its height and display: use size (md, sm), or eject it (basalt-ui eject control-group)."
               },
@@ -846,11 +780,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "DatePicker owns its height and display: use size (md, sm), or eject it (basalt-ui eject date-picker)."
               },
@@ -863,11 +793,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "DialogContent owns its height and display: use size (sm, md, lg, wide), or eject it (basalt-ui eject dialog)."
               },
@@ -880,11 +806,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "AlertDialogContent owns its height and display: eject it (basalt-ui eject dialog) to change them."
               },
@@ -897,11 +819,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "EntityTitle owns its height and display: use size (sm, md, lg), or eject it (basalt-ui eject entity)."
               },
@@ -914,11 +832,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "EntityChip owns its height and display: eject it (basalt-ui eject entity) to change them."
               },
@@ -931,11 +845,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Field owns its height and display: eject it (basalt-ui eject field) to change them."
               },
@@ -948,11 +858,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Fieldset owns its height and display: eject it (basalt-ui eject field) to change them."
               },
@@ -965,11 +871,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Form owns its height and display: eject it (basalt-ui eject field) to change them."
               },
@@ -982,11 +884,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "FileUpload owns its height and display: eject it (basalt-ui eject file-upload) to change them."
               },
@@ -999,11 +897,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Input owns its height and display: use size (md, sm), or eject it (basalt-ui eject input)."
               },
@@ -1016,11 +910,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Kbd owns its height and display: eject it (basalt-ui eject kbd) to change them."
               },
@@ -1033,11 +923,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Lightbox owns its height and display: eject it (basalt-ui eject lightbox) to change them."
               },
@@ -1050,11 +936,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "MenuContent owns its height and display: eject it (basalt-ui eject menu) to change them."
               },
@@ -1067,11 +949,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "MenuItem owns its height and display: eject it (basalt-ui eject menu) to change them."
               },
@@ -1084,11 +962,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Meter owns its height and display: eject it (basalt-ui eject meter) to change them."
               },
@@ -1101,11 +975,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Num owns its height and display: eject it (basalt-ui eject num) to change them."
               },
@@ -1118,11 +988,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "NumberField owns its height and display: use size (md, sm), or eject it (basalt-ui eject number-field)."
               },
@@ -1135,11 +1001,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "OneTimeCode owns its height and display: eject it (basalt-ui eject one-time-code) to change them."
               },
@@ -1152,11 +1014,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "PopoverContent owns its height and display: eject it (basalt-ui eject popover) to change them."
               },
@@ -1169,11 +1027,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Progress owns its height and display: eject it (basalt-ui eject progress) to change them."
               },
@@ -1186,11 +1040,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Ring owns its height and display: eject it (basalt-ui eject progress) to change them."
               },
@@ -1203,11 +1053,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "QuickPicks owns its height and display: eject it (basalt-ui eject quick-picks) to change them."
               },
@@ -1220,11 +1066,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "RadioGroup owns its height and display: eject it (basalt-ui eject radio-group) to change them."
               },
@@ -1237,11 +1079,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Radio owns its height and display: eject it (basalt-ui eject radio-group) to change them."
               },
@@ -1254,11 +1092,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "RemotePad owns its height and display: eject it (basalt-ui eject remote-pad) to change them."
               },
@@ -1271,11 +1105,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "ScrollArea owns its height and display: bound it with max-h-*, or eject it (basalt-ui eject scroll-area)."
               },
@@ -1288,11 +1118,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Segmented owns its height and display: use size (md, sm), or eject it (basalt-ui eject segmented)."
               },
@@ -1305,11 +1131,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "SegmentedItem owns its height and display: use size (md, sm), or eject it (basalt-ui eject segmented)."
               },
@@ -1322,11 +1144,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Select owns its height and display: eject it (basalt-ui eject select) to change them."
               },
@@ -1339,11 +1157,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "SelectTrigger owns its height and display: use size (md, sm), or eject it (basalt-ui eject select)."
               },
@@ -1356,11 +1170,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "SelectContent owns its height and display: eject it (basalt-ui eject select) to change them."
               },
@@ -1373,11 +1183,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "SelectItem owns its height and display: use size (sm, md), or eject it (basalt-ui eject select)."
               },
@@ -1390,11 +1196,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "NativeSelect owns its height and display: use size (md, sm), or eject it (basalt-ui eject select)."
               },
@@ -1407,11 +1209,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Separator owns its height and display: eject it (basalt-ui eject separator) to change them."
               },
@@ -1424,11 +1222,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "SheetContent owns its height and display: eject it (basalt-ui eject sheet) to change them."
               },
@@ -1441,11 +1235,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Skeleton owns its height and display: match the text style it stands in for (text-sm, text-lg) on it or its parent, or eject it (basalt-ui eject skeleton)."
               },
@@ -1458,11 +1248,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Spinner owns its height and display: eject it (basalt-ui eject skeleton) to change them."
               },
@@ -1475,11 +1261,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Slider owns its height and display: eject it (basalt-ui eject slider) to change them."
               },
@@ -1492,11 +1274,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "SortableList owns its height and display: eject it (basalt-ui eject sortable-list) to change them."
               },
@@ -1509,11 +1287,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Status owns its height and display: eject it (basalt-ui eject status) to change them."
               },
@@ -1526,11 +1300,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Swatch owns its height and display: eject it (basalt-ui eject status) to change them."
               },
@@ -1543,11 +1313,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "SwatchPicker owns its height and display: eject it (basalt-ui eject swatch-picker) to change them."
               },
@@ -1560,11 +1326,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Switch owns its height and display: eject it (basalt-ui eject switch) to change them."
               },
@@ -1577,11 +1339,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Table owns its height and display: use size (md, sm), or eject it (basalt-ui eject table)."
               },
@@ -1594,11 +1352,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Tabs owns its height and display: use size (md, sm), or eject it (basalt-ui eject tabs)."
               },
@@ -1611,11 +1365,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "TagInput owns its height and display: eject it (basalt-ui eject tag-input) to change them."
               },
@@ -1628,11 +1378,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Textarea owns its height and display: use size (md, sm), or eject it (basalt-ui eject textarea)."
               },
@@ -1645,11 +1391,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "ToastViewport owns its height and display: eject it (basalt-ui eject toast) to change them."
               },
@@ -1662,11 +1404,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Toast owns its height and display: eject it (basalt-ui eject toast) to change them."
               },
@@ -1679,11 +1417,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Toolbar owns its height and display: eject it (basalt-ui eject toolbar) to change them."
               },
@@ -1696,11 +1430,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "ToolbarGroup owns its height and display: eject it (basalt-ui eject toolbar) to change them."
               },
@@ -1713,11 +1443,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "ToolbarSeparator owns its height and display: eject it (basalt-ui eject toolbar) to change them."
               },
@@ -1730,11 +1456,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Tooltip owns its height and display: eject it (basalt-ui eject tooltip) to change them."
               },
@@ -1747,11 +1469,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "Tree owns its height and display: eject it (basalt-ui eject tree) to change them."
               },
@@ -1764,11 +1482,7 @@
                   "h-*",
                   "min-h-*",
                   "size-*",
-                  "hidden",
-                  "flex",
-                  "block",
-                  "grid",
-                  "inline-flex"
+                  "display"
                 ],
                 "message": "VirtualList owns its height and display: eject it (basalt-ui eject virtual-list) to change them."
               }
