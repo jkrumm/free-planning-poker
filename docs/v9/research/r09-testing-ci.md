@@ -2,6 +2,8 @@
 
 Research run of 2026-11-18 (`agw research`, depth deep). Run status: partial. Citations grounded against fetched pages: 38/54. A citation ties a claim to a page; it is not proof. Treat everything under "Not verified" as a lead, and re-check a version number before pinning it.
 
+Version statements below are the 2026-11-18 research snapshot, not current pins. The current pins are oxfmt `0.80.0` in the [root package.json](../../../package.json) and fast-check `4.11.0` in [room-core's package.json](../../../packages/room-core/package.json); consult those files for future changes.
+
 ## Bottom line
 
 - **Premise correction.** The current major is Vitest 5, not 4: Vitest 5.0 shipped on 3 Sep 2026 and 5.1.1 is the latest release (17 Nov 2026). TypeScript 7.0 (the Go-native compiler, tsgo's successor) went GA on 8 Jul 2026. oxfmt is still pre-1.0. Lost Pixel is archived, so it should not be used.
