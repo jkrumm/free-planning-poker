@@ -3,6 +3,9 @@ source: basalt-ui
 description: Imports, primitives and layout — the laws every basalt-ui file obeys.
 paths:
   - 'apps/room/src/**'
+  - 'arena/entries/table-fable/**'
+  - 'arena/entries/table-fable-chart/**'
+  - 'arena/entries/table-fable-dash/**'
 ---
 
 # Basalt UI

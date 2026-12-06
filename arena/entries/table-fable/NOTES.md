@@ -305,46 +305,151 @@ dropped: each child row draws a dash in every cell it has no value for, the chev
 the card, and the reviewer scored them as the weakest part. The names nest as wrapped lines inside the card's own
 row instead. That is a departure from his words, named here and in the pull request.
 
+## Round 11
+
+Round 5 of the owner's verdicts (2026-12-06, on 416bab50): "we are really getting there". Kept: the reveal, how the
+cards gather on a consensus, the voting cards, the phone layout. His ten points, as built:
+
+1. **Flat.** No gradient is left in the sheet but the lattice of the card's back (hard lines, the back's design).
+   The table is two pills: the rail in one flat walnut (`--fpp-rail`, `#7d6352` light, `#57463a` dark), the felt
+   in one flat green, one hairline between them and one soft shadow under the table. The lamp on the felt, the
+   rail's highlight and shade, the glow and the rays of a consensus and the fade at the panel's foot are gone. The
+   spectator chips on a wooden bench are gone too.
+2. **The panel.** The card's column is about a quarter of the table, the names take the rest. Each row starts with
+   a bar: orange (`--basalt-warn`) for the lowest and the highest group of a split, blue (`--basalt-brand`) for the
+   cards on offer, neutral for the rest; the row also says it in a word after the names (Lowest, Highest, Suggested,
+   Decided), so the colour is never the only sign. The rows arrive with the wave through basalt-ui's `enterDelay`.
+   A split offers the cards around the middle: from the card at or under the lower of median and average to the
+   card at or over the higher, three at the most (3, 5, 5, 5, 8, 8, 13 gives 5 or 8). The card's foot names who
+   should talk ("Friederike-Charlotte and Pål should talk"; a side of more than two people is "the 3 on 2"). The
+   title line holds the round and the voting time. The people who watch have a card of their own under the result.
+   Once the room decides, the strip says "Decided 8", that row carries the blue bar and the word, and nobody is
+   asked to talk any more.
+3. **Decide.** Every word a person reads says "Decide" (English) and "Entscheiden" (German). Under the table stands
+   the label "Decide" and one button per card on offer in one group; one button where the room agrees and the host
+   has not decided. The intent's type stays `settle`, as the room's command `poker.settle`; the room app's own
+   catalogue ("Settle on {label}", `packages/i18n`) is not part of an arena entry and is unchanged.
+4. **The felt's middle after a split:** "Average 6.7" and "Median 5", quiet, on one line (two on a phone). The
+   outcome's headline stays for a consensus only.
+5. **The card you played** stands out of the hand's row (14 % of its height) and is filled: ink for its face, the
+   canvas for its value. No dashed line is left; an empty card spot on the felt is a thin solid outline.
+6. **The timer** stands at the end of the bar above the table: "Voting time 00:04". It counts from the round's
+   `startedAt` to the host's `now` and stops at `revealedAt`, so a scripted frame shows the same time on every run.
+7. **The phone's bar** holds only information on two lines: the topic and the time, then the round, who watches (a
+   count) and the timer's label. The reactions are a row at the head of the strip under the table, above the hand
+   and above the result; the next steps stand at the very bottom.
+8. **The countdown.** "Reveal cards" is basalt-ui's primary button at all times while people vote (disabled until a
+   card lies on the table). While the room counts down it carries a ring that shows what is left, the line above it
+   says "Revealing in 2 seconds", and "Stop the countdown" stands beside it.
+9. **A round that ends** (vote again, next topic): each card turns face down where it lay and goes back to its
+   seat's plate, one wave around the table in table order (240 ms of starts, about half a second in all), while the
+   hand is dealt back. From a consensus the cards leave the stack. With reduced motion nothing of it is drawn.
+10. **Seat actions.** The contract has no intent to remove a seat: `Intent` is vote, clear, reveal, cancel, settle,
+    revote, next and react. The room has the command `seat.kick` (`packages/room-core/src/protocol/types.ts`), so
+    what is missing is an intent such as `{ type: 'kick', seat }` in `packages/table/src/contract.ts`, its message
+    ("Remove Anna"), a state of the scorecard's keyboard walk that expects it and the host's mapping to
+    `seat.kick`. Nothing was added to the table.
+
+Housekeeping: `origin/master` is merged (basalt-ui 3.13.0). The three entries are `parts` roots of their own and
+`bespoke` directories, so the parts lint runs on the table code: the controls are basalt-ui's `Button`,
+`ButtonGroup` and `Pressable`, the figures go through `createFormat`, a card is a `figure`, the hand a
+`fieldset`, and every inline style is a literal of custom properties. `enterDelay` replaced the tick staging.
+`make check-fast` passes.
+
+`make arena-score ENTRY=table-fable` exits 0: 16 of 16 tests, floor passed (8 of 8), no axe finding in 13 states, two runs
+identical, compare mode in step. Own code 17.5 kB gzip; basalt-ui and what it brings add 337 kB gzip. Frames under
+the 4x slowdown, median 16.7 ms everywhere; worst in the last run: 9 seats laptop 16.8 ms, 30 seats laptop 50 ms, 30 seats
+phone 50 ms (one long task).
+
+Each point on each shot: **holds**, the limit, or a dash where the shot cannot show it. Points 9 and 10 are not in a
+still: 9 was read on three frames taken 140, 300 and 480 ms after the round changed (9 seats, laptop: the cards are
+half turned, then two are left at their plates, then none), 10 is the note above.
+
+| Shot | 1 flat | 2 panel | 3 decide | 4 middle | 5 played card | 6 timer | 7 phone bar | 8 reveal |
+|-|-|-|-|-|-|-|-|-|
+| laptop-light/9-split-reveal | holds | holds: four rows, two orange, two blue, "5 or 8", who should talk, the round and the time, one spectator in a card | holds: "Decide", 5, 8 | holds: "Average 6.7", "Median 5" | - | holds: 00:04, stopped | - | - |
+| laptop-dark/9-voting | holds | holds: dashes for the four figures, one sentence in the body | - | holds: "4 of 8 players voted" | holds: the 5 stands out, light on dark | holds: 00:02 | - | holds: one primary button |
+| phone-light/9-split-reveal | holds | holds, limited: the table alone, three of four rows in the first view, the fourth and the card of who watches scroll | holds: the group in the bottom row | holds: two lines | - | holds: over its label | holds: two lines, no control | - |
+| phone-dark/9-voting | holds | - (not shown before the reveal) | - | holds | holds | holds | holds: the reactions above the hand | holds |
+| laptop-light/30-split-reveal | holds | holds, limited: seven rows whole, names on two lines where a group is eight; the card of the three who watch starts at the box's foot and scrolls | holds | holds | - | holds | - | - |
+| phone-light/30-split-reveal | holds | holds, limited: three rows, the third on two lines (eight names), the rest scrolls | holds | holds | - | holds | holds: "3 spectators" | - |
+| wall-light/16-unanimous-reveal | holds | holds: one row with the blue bar and "Decided", "0 cards apart", twelve names on three lines, two spectators | holds: no button, the round is decided | holds: the stack, "Consensus on 8", "Decided: 8" | - | holds | - | - |
+| laptop-light/9-second-vote | holds | holds: "Round 2", empty figures | - | holds: "5 of 8 players voted" | holds | holds: 00:03 of the new round | - | holds |
+| laptop-light/30-second-vote | holds | holds | - | holds: "16 of 27 players voted" | holds | holds | - | holds |
+| laptop-light/9-unanimous-reveal | holds | holds: one row, "Decided" | holds: "Next topic" alone | holds: the stack | - | holds | - | - |
+| phone-dark/9-split-reveal | holds | holds, limited as on the light phone; the bars are lighter orange and blue on dark | holds | holds | - | holds | holds | - |
+| laptop-light/9-countdown, phone-light/9-countdown | holds | holds | - | holds: "Revealing in 2 seconds" | holds | holds: 00:05 | holds | holds: the ring on "Reveal cards", "Stop the countdown" beside it (under it on the phone) |
+| laptop-light/9-settled | holds | holds: "Decided 8" in the strip, the 8's row blue with "Decided", the 5's row neutral, no line on who should talk | holds: "Next topic" alone | holds: the figures and "Decided: 8" | - | holds | - | - |
+
+The basalt-design-reviewer read eleven shots of the panel and the top bar once the panel stood (it could give no
+rubric verdict: the arena's shots are no `basalt-ui shot` run, so its grades are an eye reading; Craft, Expression,
+Communication, 1 to 5). Top bar: 4/3/3 on every laptop and wall shot, 4/4/3 on every phone shot. Panel: 3/3/3 on the
+9-seat laptop shots, 2/3/3 at 30 seats, 3/3/2 settled, 3/2/2 on the wall, 2/2/2 on the phone. Its findings, and
+what was done; the panel after these changes was read by its author only:
+
+| Finding | Now |
+|-|-|
+| On the phone the next steps cut the table through a row, with no edge | A row is one line high there, so three rows stand whole at 9 seats, and a hairline closes the result above the steps |
+| A row's role was told by the bar's colour alone, with a legend outside the table | The word stands in the row after the names; the legend is gone |
+| A decided round still said "Suggested 5 or 8" and asked two people to talk | The strip says "Decided 8", the row carries it, the line is gone |
+| On a consensus the one row had a grey bar under "Suggested 8" | Blue, with "Decided" |
+| The card of who watches stood 134 px lower after the reveal | It moves less: the empty body is as tall as four rows, and the legend's line is gone |
+| "2 x Abstain" named the card by another word than its face | "2 x ?" |
+| "Median: 5" in the panel, "Median 5" on the felt | "Median 5" in both |
+| The phone's time had no label | "Voting time" under it |
+| "The result builds here when the cards are turned." narrated the surface | "Reveal the cards to see who voted what." |
+| The spectators' text stood 24 px in, the strip's 8 | 8 px |
+| The round and the voting time stand in the bar and in the panel | Unchanged: the owner asked for both places |
+| The header "Card" stands over the bar, not over the card's text; the bar is 16 px in from the row's edge | Unchanged: the bar is drawn in the cell (Issue 5133) |
+| The spectators' title stands 4 px further in than the result's | Unchanged: `CardBand` in a hand-built `Card` against `DataPanel`'s own head (Issue 5134) |
+| At 30 seats the card of who watches is cut by the box | Unchanged: the result fills the box there and the side scrolls |
+| The strip compares nothing; the emoji have no button edge; the buttons carry no icon | Unchanged |
+
 ## What stands outside the directory
 
-The owner allowed two files outside the entry: `apps/arena/src/game-tokens.css` and `arena/package.json`. The panel
-needed more, and each is a commit of its own on the branch:
+The owner allowed two files outside the entry in round 4 (`apps/arena/src/game-tokens.css`, `arena/package.json`),
+and in round 5 the manifest's roots and a change to the contract "the way `messages.result` was added". On the branch:
 
 - `apps/arena` runs Tailwind 4 with basalt-ui's sheet (`package.json`, `vite.config.ts`, `src/basalt.css`,
-  `src/main.tsx`): basalt-ui's parts are styled by Tailwind classes and drew unstyled without it.
-- `packages/table/src/contract.ts` has an optional `messages.result` and `apps/arena/src/messages.ts` its English and
-  German: the panel's column names, figures and sentences had no word in the contract. Without it an entry draws
-  plain tallies.
-- `e2e/arena/compare.e2e.ts` ignores React's generated ids when it compares two copies: basalt-ui's parts take ids
-  from `useId`, which differ between two copies on one page.
-- `.basalt/record.txt` is regenerated (`basalt-ui lint --stats`), `bun.lock` gained four lines.
-- One import beyond the owner's list: `basalt-ui/ui/scroll-area`, for the panel's own scroll (a raw `overflow` is
-  refused by basalt-ui's stylelint).
+  `src/main.tsx`): basalt-ui's parts are styled by Tailwind classes and drew unstyled without it (round 4).
+- `packages/table/src/contract.ts`: optional words only, no new prop and no new intent. `messages.result` (round 4)
+  gained `decided`, `spectators`, `talk` and `those`; `messages.decide` and `messages.timer` are new and optional.
+  The timer needed no time in the contract: the round carries `startedAt` and `revealedAt`, the host passes `now`.
+  `apps/arena/src/messages.ts` has the English and German, and says "Decide" where it said "Settle".
+- `.basalt/manifest.json`: the three entries are `parts` roots of their own beside `"arena/entries": "tokens"`, and
+  are listed under `bespoke`; `basalt-ui sync` rewrote the two lint presets and five rule files from it.
+- `apps/arena/src/game-tokens.css`: `--fpp-rail` is one flat walnut, light and dark.
+- `e2e/arena/compare.e2e.ts` ignores React's generated ids when it compares two copies (round 4).
+- `.basalt/record.txt` is regenerated (`basalt-ui lint --stats`); `arena/package.json` and `apps/arena/package.json`
+  pin basalt-ui 3.13.0.
+- Imports beyond the owner's list of round 4, allowed by the `parts` root: `basalt-ui/ui/button`,
+  `basalt-ui/ui/control-group`, `basalt-ui/ui/card`, `basalt-ui/ui/scroll-area`.
 
 ## Filed upstream (basalt-ui)
 
-- Issue 5086: `basalt-ui doctor` check 1 refuses cards, charts and table under the `tokens` root `arena/entries`
-  ("declares tokens but imports basalt-ui/ui/scroll-area ..., which needs parts"). Raising the root puts every other
-  entry under the parts lint (30 findings in six directories), and a nested root is still scanned by its parent. The
-  manifest is unchanged, so **`make check-fast` fails at this one check**; every other step passes when run alone
-  (format, both oxlint runs, basalt-ui lint and sync, messages, Effect lint, `tsc`, boundaries, public scan,
-  basalt-server doctor, release notes, changie, 981 unit tests, the factory files). No part was copied.
-- Issue 5087: no seam to bring a part's rows or bars in on the app's timing (`data-slot` selectors are refused, the
-  parts take no delay). The panel stages its data instead: an unseen mark per value starts its animation at the
-  wave's delay and tells React the value has arrived (`table.tsx`, `Panel`).
-- Issue 5088: in a 350 px column `RowList` cannot wrap a line of names, the table's identity column does not go under
-  about 164 px so a meter column falls out of the card, and a nested row draws a dash in every empty cell.
+- Issues 5086, 5087 and 5088 of round 4 are answered by 3.13.0 and used: the nested `parts` roots pass `doctor`,
+  `enterDelay` times the rows (and the bars of the two sister entries) in place of the tick staging, and the card's
+  column takes its width in letters.
+- Issue 5133: `DataTable` has no seam for a row tone drawn as a bar at the row's start. The bar is drawn in the
+  first cell (`voters.tsx`), so it is as tall as the cell's two lines and stands inside the cell's padding.
+- Issue 5134: `Pressable` takes none of the classes its doc names on a bespoke surface (a wrapper carries the
+  card's place and the button fills it, with a square focus ring), `rounded-chip` is refused by a message that names
+  it, a custom-property style needs a cast and may not be spread, and `DataPanel`'s body has a floor that a card of
+  one line cannot be (the card of the people who watch is `Card`, `CardBand` and `Inset`). No part was copied.
 
 ## Limits
 
-- `make check-fast` is red at `basalt-ui doctor` check 1 (Issue 5086, above).
-- On a 360 x 640 phone the panel under the table is 156 px high and scrolls inside, with a fade at its foot.
-- The basalt-design-reviewer scored the first state of the panel, before the changes named above; the changed panel
-  was read by its author only.
-- Trends against earlier rounds need two revealed rounds in the view; no arena scenario has them, so no shot shows
-  them.
+- On a 360 x 640 phone the panel under the table is 137 px high: the head and three rows of one line, then it scrolls;
+  the figures, the line on who should talk and the names of the people who watch are not in its first view there.
+- The bar of a row is as tall as its cell's two lines, not as the row, and stands inside the cell (Issue 5133).
+- A side of a split that is itself on offer names nobody to talk: "should talk" is written only when both ends are
+  off the cards on offer.
+- No arena scenario ends a consensus by "vote again" or "next topic", so the cards leaving the stack were not seen;
+  the same code moves them as moves the cards of a split, from another start.
+- No arena scenario has a round the host did not decide on a consensus, so the single "Decide" button was not seen.
+- The reactions stand in the bar on a wide box; only the phone has them at the bottom.
+- The controls carry no icon: `lucide-react` is no dependency of the arena.
 - On a phone with 27 players the two round ends give a name plate about 40 px, so six names there are cut; the panel
   writes every name whole.
-- A row does not settle on its card; "Settle on 5" under the table does.
-- The worst frame at 30 seats is over the 50 ms the owner asked for in round 3 in some runs (33 to 67 ms across the
-  three entries); the median holds at 16.7 ms.
+- Trends against earlier rounds need two revealed rounds in the view; no arena scenario has them.
+- The worst frame at 30 seats was 50 ms in the last run, with one long task on the phone; the median holds at 16.7 ms.

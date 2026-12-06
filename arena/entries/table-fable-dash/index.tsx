@@ -9,9 +9,9 @@ export const entry: Entry = {
   manifest: {
     name: 'table-fable-dash',
     direction:
-      'A quiet card table in a wooden rail, and beside it an insight panel: stat cards with small charts over a list of who voted what',
+      'A quiet card table in a flat rail, and beside it an insight panel: stat cards with small charts over a list of who voted what',
     author: 'fable',
-    dependencies: ['basalt-ui@3.12.0'],
+    dependencies: ['basalt-ui@3.13.0'],
   },
   Table: PokerTable,
 }

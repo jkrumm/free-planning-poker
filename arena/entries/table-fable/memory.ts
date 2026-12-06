@@ -12,6 +12,17 @@ export type Marks = {
   readonly turn: 'reveal' | 'fresh' | null
   /** Reactions that arrived while the table watched. */
   readonly thrown: ReadonlySet<string>
+  /**
+   * The cards of the revealed round the table watched end, while the fresh one stands: they turn face down and go
+   * back to their seats instead of vanishing.
+   */
+  readonly swept: Swept | null
+}
+
+export type Swept = {
+  readonly cards: readonly { readonly seat: number; readonly label: string }[]
+  /** The room had decided the round: with one card played, that is the stack of a consensus. */
+  readonly decided: boolean
 }
 
 export type Snapshot = {
@@ -19,16 +30,19 @@ export type Snapshot = {
   readonly revealed: boolean
   readonly voted: readonly number[]
   readonly effects: readonly string[]
+  /** The cards that lie face up, and whether the room decided the round. */
+  readonly faces: Swept
 }
 
 type Memory = Snapshot & { readonly key: string; readonly marks: Marks }
 
-const NONE: Marks = { dealt: new Set(), turn: null, thrown: new Set() }
+const NONE: Marks = { dealt: new Set(), turn: null, thrown: new Set(), swept: null }
 
 const keyOf = (snapshot: Snapshot) =>
   [
     snapshot.round,
     snapshot.revealed ? 1 : 0,
+    snapshot.faces.decided ? 1 : 0,
     snapshot.voted.join(','),
     snapshot.effects.join(','),
   ].join('|')
@@ -39,6 +53,9 @@ function advance(before: Memory, now: Snapshot, key: string): Memory {
   if (sameRound && now.revealed === before.revealed) turn = before.marks.turn
   else if (sameRound && now.revealed) turn = 'reveal'
   else if (!now.revealed) turn = 'fresh'
+  let swept: Swept | null = null
+  if (sameRound && now.revealed === before.revealed) swept = before.marks.swept
+  else if (!sameRound && !now.revealed && before.revealed) swept = before.faces
 
   const dealt = new Set<number>()
   if (sameRound && !now.revealed && !before.revealed) {
@@ -51,7 +68,7 @@ function advance(before: Memory, now: Snapshot, key: string): Memory {
   const thrown = new Set<string>()
   for (const id of now.effects) if (!known.has(id) || before.marks.thrown.has(id)) thrown.add(id)
 
-  return { ...now, key, marks: { dealt, turn, thrown } }
+  return { ...now, key, marks: { dealt, turn, thrown, swept } }
 }
 
 export function useMarks(now: Snapshot): Marks {

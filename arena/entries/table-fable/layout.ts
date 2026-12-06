@@ -10,6 +10,8 @@
  * Nothing here depends on the phase of the round. The table, the plates and the card spots stand where they stand
  * before and after the reveal; what the round shows changes inside fixed places: the middle of the felt, the strip
  * under the table that holds the hand while people vote and the next steps afterwards, and the result's panel.
+ * Above it all runs one bar that only informs: the topic, the round, the timer. What a person presses stands at the
+ * bottom of a narrow box, in reach of a thumb: the reactions, the hand, the next steps.
  */
 import type { TableSize } from '@fpp/table/contract'
 
@@ -46,21 +48,13 @@ export type Layout = {
   /** The box in the table's own pixels: the host's box divided by the zoom. */
   readonly box: { readonly w: number; readonly h: number }
   readonly pad: number
-  readonly header: Rect
+  /** The bar above the table: the topic and the round at its start, the timer at its end. */
+  readonly bar: Rect
   readonly table: Rect
   readonly rail: number
   readonly step: SeatStep
   /** By ring order: the viewer first, then clockwise. */
   readonly seats: readonly SeatSpot[]
-  /**
-   * The bench of the people who only watch, beside the table: its bar, the plate of each of them it has room for,
-   * and where its label stands (a wide box only).
-   */
-  readonly bench: {
-    readonly bar: Rect
-    readonly slots: readonly Rect[]
-    readonly label: Point | null
-  } | null
   /** The free middle of the felt. */
   readonly pot: Rect
   readonly hand: { readonly w: number; readonly h: number; readonly cards: readonly Point[] }
@@ -70,14 +64,13 @@ export type Layout = {
   readonly panel: Rect
   /** Where the next steps stand. */
   readonly actions: Rect
-  /** The end corner of the row of reactions. */
-  readonly reactions: Point
+  /** The row of reactions above the hand on a narrow box; on a wide one they stand in the bar. */
+  readonly reactions: Rect | null
 }
 
 export type LayoutInput = {
   readonly size: TableSize
   readonly players: number
-  readonly watchers: number
   readonly handCount: number
 }
 
@@ -391,7 +384,7 @@ function place(input: {
 }
 
 export function layoutOf(input: LayoutInput): Layout {
-  const { size, players, watchers, handCount } = input
+  const { size, players, handCount } = input
   const zoom =
     size.width >= 1600 ? Math.round(Math.min(size.width / 1280, size.height / 720) * 100) / 100 : 1
   const box = { w: size.width / zoom, h: size.height / zoom }
@@ -402,42 +395,18 @@ export function layoutOf(input: LayoutInput): Layout {
   const rail = wide ? 30 : 18
   const sideW = wide ? round(clamp(340, box.w * 0.3, 400)) : 0
   const mainW = wide ? box.w - 2 * pad - sideW - 20 : box.w - 2 * pad
-  const reactionsW = wide ? 196 : 150
-  // A narrow box has two lines above the table: the topic, then the bench and the reactions.
-  const header: Rect = { x: pad, y: pad, w: wide ? mainW - reactionsW : mainW, h: wide ? 36 : 22 }
-  const top = wide ? header.y + header.h + 8 : header.y + header.h + 30
+  // The bar runs across the whole box: one line on a wide box, two on a narrow one (the topic and the timer, then
+  // the round and who watches).
+  const bar: Rect = { x: pad, y: pad, w: box.w - 2 * pad, h: wide ? 40 : 38 }
+  const top = bar.y + bar.h + (wide ? 12 : 6)
   const stepsH = 44
+  // On a narrow box the reactions are a row of their own at the head of the strip under the table.
+  const reactRow = wide ? 0 : 36
 
-  // The bench: a short bar with one plate per person who watches, as many as it has room for.
-  const benchRoom = wide ? sideW : mainW - reactionsW
-  const benchH = wide ? 30 : 22
-  const fitting = Math.max(1, Math.floor((benchRoom - 12 + 6) / (56 + 6)))
-  const benched = Math.min(watchers, fitting)
-  const slotW =
-    benched === 0
-      ? 0
-      : Math.min(wide ? 112 : 84, Math.floor((benchRoom - 12 - (benched - 1) * 6) / benched))
-  const barW = benched * slotW + (benched - 1) * 6 + 12
-  const barX = wide ? box.w - pad - sideW : pad
-  const barY = wide ? pad + 26 : header.y + header.h + 4
-  const bench: Layout['bench'] =
-    benched === 0
-      ? null
-      : {
-          bar: { x: barX, y: barY, w: barW, h: benchH },
-          slots: Array.from({ length: benched }, (_, nth) => ({
-            x: barX + 6 + nth * (slotW + 6),
-            y: barY + (benchH - (wide ? 20 : 16)) / 2,
-            w: slotW,
-            h: wide ? 20 : 16,
-          })),
-          label: wide ? { x: barX, y: pad } : null,
-        }
-
-  // The strip under the table. On a narrow box it holds the hand and then the result, so it gets what the table
-  // can spare: the table stands as a tall oval and never gives way when the cards turn.
+  // The strip under the table. On a narrow box it holds the reactions, the hand and then the result, so it gets
+  // what the table can spare: the table stands as a tall oval and never gives way when the cards turn.
   const free = box.h - pad - top - 8
-  const tallTable = round(clamp(free * 0.5, free - 208, mainW * 1.25))
+  const tallTable = round(clamp(free * 0.5, free - 223, mainW * 1.25))
   const tallDock = free - tallTable
 
   // The hand: one straight row; rows of large cards where a row would crowd (a phone, a long deck).
@@ -451,7 +420,7 @@ export function layoutOf(input: LayoutInput): Layout {
     Math.floor((handRoom - (perRowOf(count) - 1) * handGap) / perRowOf(count))
   while (rows < 4 && widthOf(rows) < leastW) rows += 1
   const perRow = perRowOf(rows)
-  const dockInner = wide ? Infinity : tallDock - 8
+  const dockInner = wide ? Infinity : tallDock - 8 - reactRow
   const handW = Math.max(18, Math.min(bestW, widthOf(rows)))
   const handH = Math.max(
     24,
@@ -460,7 +429,9 @@ export function layoutOf(input: LayoutInput): Layout {
   const handBlock = rows * handH + (rows - 1) * handGap
   const dockH = wide ? handBlock + 22 : tallDock
   const dock: Rect = { x: pad, y: box.h - pad - dockH, w: mainW, h: dockH }
-  const handTop = wide ? dock.y + dockH - handBlock - 2 : dock.y + (dockH - handBlock) / 2
+  const handTop = wide
+    ? dock.y + dockH - handBlock - 2
+    : dock.y + reactRow + (dockH - reactRow - handBlock) / 2
   const centre = dock.x + dock.w / 2
   const handCards: Point[] = Array.from({ length: handCount }, (_, nth) => {
     const row = Math.floor(nth / perRow)
@@ -517,10 +488,9 @@ export function layoutOf(input: LayoutInput): Layout {
     }
   const { table, placed } = chosen
 
-  const benchBlock = wide && bench !== null ? 26 + benchH + 14 : 0
   const panel: Rect = wide
-    ? { x: box.w - pad - sideW, y: pad + benchBlock, w: sideW, h: box.h - 2 * pad - benchBlock }
-    : { x: dock.x, y: dock.y, w: dock.w, h: dock.h - stepsH - 8 }
+    ? { x: box.w - pad - sideW, y: top, w: sideW, h: box.h - pad - top }
+    : { x: dock.x, y: dock.y + reactRow, w: dock.w, h: dock.h - reactRow - stepsH - 6 }
   const actions: Rect = wide
     ? { x: dock.x, y: dock.y + dock.h - 46, w: dock.w, h: 44 }
     : { x: dock.x, y: dock.y + dock.h - stepsH, w: dock.w, h: stepsH }
@@ -530,19 +500,16 @@ export function layoutOf(input: LayoutInput): Layout {
     zoom,
     box,
     pad,
-    header,
+    bar,
     table,
     rail,
     step,
     seats: placed.seats,
-    bench,
     pot: placed.pot,
     hand: { w: handW, h: handH, cards: handCards },
     dock,
     panel,
     actions,
-    reactions: wide
-      ? { x: pad + mainW, y: header.y }
-      : { x: box.w - pad, y: header.y + header.h + 1 },
+    reactions: wide ? null : { x: dock.x, y: dock.y, w: dock.w, h: reactRow - 6 },
   }
 }

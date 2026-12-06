@@ -8,13 +8,16 @@
  * shows its face (260 after that turn began); the outcome and the next steps land at 700. A consensus gathers the
  * cards into one stack (420 after each turn, home by 1360) and plays its one celebration from 900 to 1500. The table,
  * the names and the card spots never move. Nothing moves after 1.5 s.
+ *
+ * A round that ends (vote again, next topic): its cards turn face down and go back to their seats in one short wave
+ * (240 ms of starts, each card done 500 ms after its own), while the hand is dealt back.
  */
 import type { CSSProperties } from 'react'
 
 export type Vars = CSSProperties & Record<`--${string}`, string | number>
 
 /** A delay counted in the stagger token (30 ms), so it is zero wherever the tokens are. */
-const beat = (ms: number) => `calc(var(--basalt-stagger) * ${(ms / 30).toFixed(2)})`
+const beat = (ms: number) => `calc(var(--basalt-stagger) * ${Math.round((ms / 30) * 100) / 100})`
 
 /** The wave of turning cards starts within this span, so 30 seats finish as fast as 6. */
 const WAVE = 360
@@ -24,33 +27,39 @@ const WAVE_START = 80
 const turnAt = (order: number, seats: number) =>
   WAVE_START + (seats <= 1 ? 0 : order * Math.min(40, WAVE / (seats - 1)))
 
+/**
+ * When a value's row or bar of the result arrives, in ms after the round turned: as the first card that played it
+ * shows its face. A number, for basalt-ui's `enterDelay`.
+ */
+export const lineAt = (order: number, seats: number) => Math.round(turnAt(order, seats) + 260)
+
 /** The roles the stylesheet reads. Springs for everything that travels; plain eases for what only appears. */
-export function motionVars(still: boolean): Vars {
+export function motionVars(still: boolean) {
   if (still)
     return {
-      '--m-move': '0ms',
-      '--m-land': '0ms',
-      '--m-flip': '0ms',
-      '--m-lift': '0ms',
-      '--m-enter': '0ms',
-      '--m-fast': '0ms',
-      '--m-burst': '0ms',
+      move: '0ms',
+      land: '0ms',
+      flip: '0ms',
+      lift: '0ms',
+      enter: '0ms',
+      fast: '0ms',
+      burst: '0ms',
     }
   return {
-    /** A card gliding to the stack of a consensus. */
-    '--m-move': 'var(--basalt-spring)',
+    /** A card gliding to the stack of a consensus, or back to its seat when the round ends. */
+    move: 'var(--basalt-spring)',
     /** A played card landing, a reaction landing, the hand dealt back: things a person caused. */
-    '--m-land': 'var(--basalt-spring-bouncy)',
+    land: 'var(--basalt-spring-bouncy)',
     /** A card turning over. */
-    '--m-flip': 'var(--basalt-spring)',
+    flip: 'var(--basalt-spring)',
     /** A card rising off the felt and settling while it turns. */
-    '--m-lift': 'var(--basalt-dur-slow) var(--basalt-ease)',
-    /** Something that only appears: a line of text, the glow. */
-    '--m-enter': 'var(--basalt-dur-base) var(--basalt-ease-enter)',
+    lift: 'var(--basalt-dur-slow) var(--basalt-ease)',
+    /** Something that only appears: a line of text. */
+    enter: 'var(--basalt-dur-base) var(--basalt-ease-enter)',
     /** A hover, a press. */
-    '--m-fast': 'var(--basalt-dur-fast) var(--basalt-ease)',
+    fast: 'var(--basalt-dur-fast) var(--basalt-ease)',
     /** The celebration's pieces flying out. */
-    '--m-burst': 'var(--basalt-dur-slow) var(--basalt-ease-enter)',
+    burst: 'var(--basalt-dur-slow) var(--basalt-ease-enter)',
   }
 }
 
@@ -64,9 +73,11 @@ export const DELAY = {
   gather: (order: number, seats: number) => beat(turnAt(order, seats) + 420),
   /** The outcome line and the next steps. */
   outcome: beat(700),
-  /** The glow under the stack of a consensus, and its one celebration. */
-  glow: beat(900),
+  /** The one celebration of a consensus. */
   burst: beat(1000),
+  /** A card of the round that ended turning face down and going back to its seat, in table order, within 240 ms. */
+  sweep: (order: number, seats: number) =>
+    beat(seats <= 1 ? 0 : order * Math.min(24, 240 / (seats - 1))),
   /** The hand dealt back for a new round, card by card. */
   hand: (nth: number) => beat(nth * 30),
 } as const

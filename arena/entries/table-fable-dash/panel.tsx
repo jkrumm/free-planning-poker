@@ -15,9 +15,21 @@ type Points = readonly { readonly value: number; readonly label: string }[]
 
 /** The cards' chart slots, made outside the panel so no component is declared while it renders. */
 const barsOf =
-  (points: Points, highlight: number, sentence: string): BoxSlot =>
+  (
+    points: Points,
+    highlight: number,
+    sentence: string,
+    /** While the reveal plays: when each bar grows, in ms after it mounts. */
+    delays: readonly (number | undefined)[] | null,
+  ): BoxSlot =>
   (box) => (
-    <MiniBars height={box.height} points={points} highlight={highlight} sentence={sentence} />
+    <MiniBars
+      height={box.height}
+      points={points}
+      highlight={highlight}
+      sentence={sentence}
+      enterDelay={delays === null ? undefined : (_, nth) => delays[nth]}
+    />
   )
 
 const trendOf =
@@ -25,14 +37,20 @@ const trendOf =
   (box) => <Sparkline height={box.height} points={points} sentence={sentence} />
 
 export function ResultPanel(props: PanelProps) {
-  const { result, messages, place, shown, settled } = props
+  const { result, messages, place, delayOf } = props
   const words = messages.result
-  const { list, percent, number } = useFormats(messages.locale)
-  const table = useVoters({ result, messages, shown })
+  const { list, either, percent, number } = useFormats(messages.locale)
+  const table = useVoters({
+    result,
+    messages,
+    decided: props.decided,
+    compact: place === 'under',
+    delayOf,
+  })
   if (words === undefined) return <Plain result={result} messages={messages} />
 
-  const { top, figures, history, suggested } = result
-  const full = result.revealed && settled
+  const { top, figures, history, suggested, candidates } = result
+  const full = result.revealed
   const spread = spreadOf(result, words)
   const agreement = percent.format(figures.agreement)
   // A trend needs two rounds: the earlier ones, then this one as the last point.
@@ -43,7 +61,6 @@ export function ResultPanel(props: PanelProps) {
   const median = result.median === null ? null : number.format(result.median)
   const average =
     result.average === null ? undefined : messages.average(number.format(result.average))
-  const here = (label: string) => shown === null || shown.has(label)
 
   if (place === 'under')
     return (
@@ -135,7 +152,7 @@ export function ResultPanel(props: PanelProps) {
         ) : (
           <StatCell
             title={words.suggested}
-            value={full ? suggested.label : null}
+            value={full ? either.format(candidates.map((card) => card.label)) : null}
             sub={full && median !== null ? messages.median(median) : undefined}
           />
         )}
@@ -146,15 +163,13 @@ export function ResultPanel(props: PanelProps) {
           chart={
             result.groups.length > 1
               ? barsOf(
-                  result.groups.map((group) => ({
-                    value: here(group.label) ? group.count : 0,
-                    label: group.label,
-                  })),
+                  result.groups.map((group) => ({ value: group.count, label: group.label })),
                   Math.max(
                     0,
                     result.groups.findIndex((group) => group === top),
                   ),
                   words.votesPerCard,
+                  delayOf === null ? null : result.groups.map((group) => delayOf(group.label)),
                 )
               : undefined
           }

@@ -1,24 +1,33 @@
 /**
  * What every result panel says the same way: the formats of its figures, the marks of a card, the sentence on who
- * voted lowest and highest, and the table of who voted what, one row per played card with the names wrapped beside it.
+ * should talk, the table of who voted what (one row per played card with a bar at its start and the names wrapped
+ * beside it), and the card of the people who watch.
  */
-import { useMemo } from 'react'
-import type { BoxSlot } from 'basalt-ui'
+import { memo, useMemo } from 'react'
+import { createFormat, type BoxSlot } from 'basalt-ui'
+import { Card, CardBand, Inset } from 'basalt-ui/ui/card'
 import { DataTable, col, useDataTable, type DataTableInstance } from 'basalt-ui/table'
 import type { ResultMessages, TableMessages } from '@fpp/table/contract'
 import { nameLines, type Group, type Result } from './result.ts'
 import styles from './panel.module.css'
 
-/** The formats a panel writes its figures and its lists of names with, in the person's language. */
+/** A list of names or cards, joined the way the person's language joins them. */
+type Joiner = { readonly format: (items: Iterable<string>) => string }
+
+/** The formats a panel writes its figures and its lists with, in the person's language. */
 export function useFormats(locale: string) {
-  return useMemo(
-    () => ({
-      list: new Intl.ListFormat(locale, { style: 'short', type: 'unit' }),
-      percent: new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }),
-      number: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }),
-    }),
-    [locale],
-  )
+  return useMemo(() => {
+    const format = createFormat({ locale })
+    const list: Joiner = { format: (items) => format.list(items, { style: 'short', type: 'unit' }) }
+    const either: Joiner = { format: (items) => format.list(items, { type: 'disjunction' }) }
+    return {
+      list,
+      /** "5 or 8". */
+      either,
+      percent: { format: (share: number) => format.percent(share, { maximumFractionDigits: 0 }) },
+      number: { format: (value: number) => format.number(value, { maximumFractionDigits: 1 }) },
+    }
+  }, [locale])
 }
 
 /** The plain result of a host that sends no words for a panel: each value's tally and the names. */
@@ -63,7 +72,7 @@ export function leadOf({
   readonly result: Result
   readonly messages: TableMessages
   readonly decided: string | null
-  readonly list: Intl.ListFormat
+  readonly list: Joiner
 }) {
   if (decided !== null && result.groups.length > 1) return messages.decided(decided)
   const { low, high } = result
@@ -75,32 +84,69 @@ export function leadOf({
       })
 }
 
+/**
+ * Who should talk: the people at the two ends of a split, by name while a side is one or two people, by their number
+ * and card where it is more. Nothing where the ends are among the cards the room is offered.
+ */
+export function talkOf({
+  result,
+  words,
+  list,
+}: {
+  readonly result: Result
+  readonly words: ResultMessages
+  readonly list: Joiner
+}) {
+  const side = (group: Group) =>
+    group.names.length <= 2
+      ? list.format(group.names)
+      : words.those({ count: group.count, label: group.label })
+  const lowest = result.groups.find((group) => group.talk && group.lowest)
+  const highest = result.groups.find((group) => group.talk && group.highest)
+  return lowest === undefined || highest === undefined
+    ? undefined
+    : words.talk({ lowest: side(lowest), highest: side(highest) })
+}
+
 type Row = {
   readonly id: string
   readonly card: string
-  /** The share, and the card's mark after it. */
-  readonly note: string
+  /** The share of the cards played. */
+  readonly share: string
+  /** The card's mark in words (lowest, highest, suggested, decided): the bar's colour is never the only sign. */
+  readonly mark: string | undefined
   readonly names: string
+  /** The bar at the row's start: the people who should talk, a card the room is offered, or neither. */
+  readonly tone: 'talk' | 'offer' | 'none'
 }
 
 const c = col<Row>()
 
-/** The width of the names' column in letters, and as many letters of a name as such a line holds on average. */
-const NAMES = 21
-const LINE = { first: 25, more: 25 }
+/** The two columns in letters: the card takes about a quarter of the table, the names the rest. */
+const CARD = 8
+const NAMES = 31
+/** As many letters of a name as a line of the names' column holds on average. */
+const LINE = { first: 32, more: 32 }
 
 /**
- * Who voted what: one row per played card the wave has reached, low to high. The card stands with its count, under
- * it its share and its mark (lowest, highest, suggested); the names stand beside it and wrap where a group is large.
+ * Who voted what: one row per played card, low to high. The row starts with a bar (the people who should talk, a
+ * card the room is offered or has decided on, or a quiet one), then the card with its count and under it its share;
+ * the names stand beside it, wrap where a group is large, and end with the card's mark in words. While the reveal
+ * plays each row arrives with its first card. On a narrow box a row is one line high and leaves the share out.
  */
 export function useVoters({
   result,
   messages,
-  shown,
+  decided,
+  compact,
+  delayOf,
 }: {
   readonly result: Result
   readonly messages: TableMessages
-  readonly shown: ReadonlySet<string> | null
+  /** The label the room decided on, once it has: that row is marked, and no card is on offer any more. */
+  readonly decided: string | null
+  readonly compact: boolean
+  readonly delayOf: ((label: string) => number | undefined) | null
 }) {
   const words = messages.result
   const { list, percent } = useFormats(messages.locale)
@@ -108,46 +154,66 @@ export function useVoters({
     () =>
       words === undefined
         ? []
-        : result.groups
-            .filter((group) => shown === null || shown.has(group.label))
-            .map((group) => {
-              const mark = markOf(group, words)
-              const share = percent.format(group.share)
-              return {
-                id: group.label,
-                card: messages.tally({
-                  label: group.card === undefined ? group.label : messages.card(group.card),
-                  count: group.count,
-                }),
-                note: mark === undefined ? share : list.format([share, mark]),
-                names: list.format(group.names),
-              }
-            }),
-    [result, shown, words, messages, list, percent],
+        : result.groups.map((group) => {
+            const chosen = decided !== null && group.label === decided
+            const open = decided === null && group.suggested
+            return {
+              id: group.label,
+              // The card as its face prints it: "?" stays "?".
+              card: messages.tally({ label: group.label, count: group.count }),
+              share: percent.format(group.share),
+              mark: chosen
+                ? words.decided
+                : markOf(decided === null ? group : { ...group, suggested: false }, words),
+              names: list.format(group.names),
+              tone: chosen || open ? 'offer' : group.talk ? 'talk' : 'none',
+            }
+          }),
+    [result, decided, words, messages, list, percent],
   )
   const columns = useMemo(
     () =>
       words === undefined
         ? []
         : [
-            c.entity('card', {
+            c.cell('card', {
               header: words.card,
-              sortable: false,
               priority: 1,
-              stacked: true,
-              sub: (row) => row.note,
+              sort: false,
+              width: CARD,
+              value: (row) => row,
+              text: (row) =>
+                list.format(
+                  row.mark === undefined ? [row.card, row.share] : [row.card, row.share, row.mark],
+                ),
+              render: (row) => (
+                <span className={compact ? styles.cardLine : styles.cardCell}>
+                  <span className={styles.mark} data-tone={row.tone} />
+                  <span className={styles.cardText}>
+                    <span className={styles.cardTally}>{row.card}</span>
+                    {compact ? null : <span className={styles.cardNote}>{row.share}</span>}
+                  </span>
+                </span>
+              ),
             }),
             c.cell('names', {
               header: words.names,
               priority: 1,
               sort: false,
               width: NAMES,
-              value: (row) => row.names,
-              text: (names) => names,
-              render: (names) => <span className={styles.wrap}>{names}</span>,
+              value: (row) => row,
+              text: (row) => row.names,
+              render: (row) => (
+                <span className={styles.wrap}>
+                  {row.names}
+                  {row.mark === undefined ? null : (
+                    <span className={styles.markWord}>{row.mark}</span>
+                  )}
+                </span>
+              ),
             }),
           ],
-    [words],
+    [words, list, compact],
   )
   return useDataTable({
     id: 'result',
@@ -157,8 +223,9 @@ export function useVoters({
     getRowId: (row) => row.id,
     mode: { kind: 'client' },
     phone: 'scroll',
-    rowHeight: 'normal',
+    rowHeight: compact ? 'dense' : 'normal',
     contextMenu: false,
+    enterDelay: delayOf === null ? undefined : (row) => delayOf(row.id),
     empty:
       rows.length > 0 || words === undefined ? null : { cause: words.waiting, when: () => true },
     bodyRows: 4,
@@ -180,10 +247,32 @@ export const votersIn =
 export const votersHeight = (result: Result) =>
   40 +
   Math.max(
-    // Before the reveal the body holds the sentence that says what will stand here.
-    result.groups.length === 0 ? 3 * 40 : 40,
+    // Before the reveal the body holds the sentence that says what will stand here, as tall as four rows.
+    result.groups.length === 0 ? 4 * 40 : 40,
     result.groups.reduce(
-      (sum, group) => sum + Math.max(40, 2 + nameLines(group.names, LINE).length * 20),
+      (sum, group) => sum + Math.max(40, nameLines(group.names, LINE).length * 20),
       0,
     ),
   )
+
+/** The people who watch, in a card of their own beside the result: how many they are, and their names. */
+export const Spectators = memo(function Spectators({
+  title,
+  count,
+  names,
+}: {
+  readonly title: string
+  /** How many they are, as the chip beside the title. */
+  readonly count: string
+  /** Their names, joined the way the person's language joins a list. */
+  readonly names: string
+}) {
+  return (
+    <Card flush fill={false}>
+      <CardBand title={title} badge={{ label: count }} />
+      <Inset>
+        <p className={styles.watching}>{names}</p>
+      </Inset>
+    </Card>
+  )
+})

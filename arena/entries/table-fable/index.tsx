@@ -1,5 +1,5 @@
 /**
- * table-fable: a quiet card table. An oval of flat felt in a wooden rail, name plates on the rail, plain cards dealt face down
+ * table-fable: a quiet card table. An oval of flat felt in a flat rail, name plates on the rail, plain cards dealt face down
  * and turned in one wave, and beside the table the result as a data table that builds with the wave.
  */
 import type { Entry } from '@fpp/table/contract'
@@ -9,9 +9,9 @@ export const entry: Entry = {
   manifest: {
     name: 'table-fable',
     direction:
-      'A quiet card table in a wooden rail, and beside it the result as a data table: per card the votes, the share and the names',
+      'A quiet card table in a flat rail, and beside it the result as a data table: per card the votes, the share and the names',
     author: 'fable',
-    dependencies: ['basalt-ui@3.12.0'],
+    dependencies: ['basalt-ui@3.13.0'],
   },
   Table: PokerTable,
 }

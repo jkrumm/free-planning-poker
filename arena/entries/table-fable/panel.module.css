@@ -9,15 +9,86 @@
   flex-direction: column;
   gap: calc(var(--basalt-space) * 3);
   min-block-size: 0;
+}
 
-  /* Room under the last part, so it scrolls clear of the fade at the box's foot. */
-  padding-block-end: calc(var(--basalt-space) * 7);
+/*
+ * The card's cell of the table: a bar at the row's start, then the card with its count over its share and mark. The
+ * bar says what the row is to the room: the people who should talk (the two ends of a split), a card the room is
+ * offered, or neither.
+ */
+.cardCell {
+  display: flex;
+  align-items: stretch;
+  gap: calc(var(--basalt-space) * 2.5);
+  min-block-size: calc(var(--basalt-space) * 9);
+}
+
+/* On a narrow box the cell is one line: the bar and the card with its count. */
+.cardLine {
+  display: flex;
+  align-items: stretch;
+  gap: calc(var(--basalt-space) * 2.5);
+  min-block-size: calc(var(--basalt-space) * 5);
+}
+
+.mark {
+  flex-shrink: 0;
+  inline-size: 3px;
+  margin-block: calc(var(--basalt-space) * 0.5);
+  border-radius: 9999px;
+  background: var(--basalt-input);
+}
+
+.mark[data-tone='talk'] {
+  background: var(--basalt-warn);
+}
+
+.mark[data-tone='offer'] {
+  background: var(--basalt-brand);
+}
+
+.cardText {
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.cardTally {
+  font-weight: var(--basalt-weight-strong);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cardNote {
+  color: var(--basalt-ink-muted);
+  font-size: var(--basalt-text-xs);
+  line-height: var(--basalt-text-xs-lh);
+  white-space: nowrap;
 }
 
 /* The names of a group in their cell of the table: they wrap, so a large group stays one row. */
 .wrap {
   display: block;
   white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* The card's mark in words after the names of its row: lowest, highest, suggested, decided. */
+.markWord {
+  margin-inline-start: calc(var(--basalt-space) * 2);
+  color: var(--basalt-ink-muted);
+  font-size: var(--basalt-text-xs);
+  line-height: var(--basalt-text-xs-lh);
+  white-space: nowrap;
+}
+
+/* The names of the people who watch, in their card: one wrapped line of text. */
+.watching {
+  margin: 0;
+  padding: calc(var(--basalt-space) * 2.5) calc(var(--basalt-space) * 2);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
   overflow-wrap: anywhere;
 }
 

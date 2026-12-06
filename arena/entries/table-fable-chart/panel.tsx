@@ -1,6 +1,6 @@
 /**
  * The result as a distribution. The bar chart is the centre: one bar per card of the deck, low to high, so a card
- * nobody played is a gap; the suggested card is lit, and a press on a bar settles on its card. Its figure is the card
+ * nobody played is a gap; the cards the room is offered are lit, and a press on a bar decides on its card. Its figure is the card
  * the room is offered, its strip the spread and the agreement; under it a table says per played card who voted it.
  * On a narrow box the chart stands first, the table under it.
  */
@@ -37,9 +37,11 @@ type Drawn = {
   readonly most: number
   readonly focus: ChartFocus<Bar>
   readonly words: ResultMessages
-  readonly number: Intl.NumberFormat
-  /** A press on a bar settles on its card, while the room has not decided. */
-  readonly onSettle: ((bar: Bar) => void) | null
+  readonly number: { readonly format: (value: number) => string }
+  /** A press on a bar decides on its card, while the room has not decided. */
+  readonly onDecide: ((bar: Bar) => void) | null
+  /** While the reveal plays: when a card's bar grows, in ms after it mounts. */
+  readonly delayOf: ((label: string) => number | undefined) | null
   /** One group only: its bar is the answer. */
   readonly single: boolean
 }
@@ -50,7 +52,8 @@ function Distribution({
   focus,
   words,
   number,
-  onSettle,
+  onDecide,
+  delayOf,
   single,
   height,
 }: Drawn & { readonly height: number | 'fill' }) {
@@ -71,14 +74,18 @@ function Distribution({
           y: (bar) => bar.votes,
           values: (votes) => (votes > 0 ? number.format(votes) : ''),
           highlight: (bar) => bar.group !== null && (bar.group.suggested || single),
+          enterDelay:
+            delayOf === null
+              ? undefined
+              : (bar) => (bar.group === null ? undefined : delayOf(bar.label)),
         },
       ]}
       focus={focus}
       tooltip={false}
       selection={
-        onSettle === null
+        onDecide === null
           ? undefined
-          : { selected: null, onSelect: (bar) => bar !== null && onSettle(bar) }
+          : { selected: null, onSelect: (bar) => bar !== null && onDecide(bar) }
       }
     />
   )
@@ -90,11 +97,11 @@ const distributionIn =
   (box) => <Distribution {...drawn} height={box.height} />
 
 export function ResultPanel(props: PanelProps) {
-  const { result, messages, place, size, decided, shown, settled, onSettle } = props
+  const { result, messages, place, size, decided, delayOf, onDecide } = props
   const words = messages.result
-  const { list, percent, number } = useFormats(messages.locale)
+  const { list, either, percent, number } = useFormats(messages.locale)
   // The scale is the deck, so a card nobody played is a gap a person sees; a card without a number is drawn only
-  // when someone played it. The bars stand from the start and grow as the wave reaches their group.
+  // when someone played it. While the reveal plays each bar grows as the wave reaches its group.
   const bars: readonly Bar[] = useMemo(() => {
     const played = new Map(result.groups.map((group) => [group.label, group]))
     const labels = [
@@ -103,22 +110,21 @@ export function ResultPanel(props: PanelProps) {
     ]
     return labels.map((label) => {
       const group = played.get(label) ?? null
-      const here = group !== null && (shown === null || shown.has(label))
-      return { label, votes: here ? group.count : 0, group }
+      return { label, votes: group?.count ?? 0, group }
     })
-  }, [result, shown])
+  }, [result])
   const focus = useChartFocus(bars, {
     announce: (bar) => messages.tally({ label: bar.label, count: bar.votes }),
   })
-  const table = useVoters({ result, messages, shown })
+  const table = useVoters({ result, messages, decided, compact: place === 'under', delayOf })
   if (words === undefined) return <Plain result={result} messages={messages} />
 
-  const { top, figures, suggested } = result
-  const full = result.revealed && settled
+  const { top, figures, suggested, candidates } = result
+  const full = result.revealed
   const spread = spreadOf(result, words)
-  const settleOn = (bar: Bar) => {
+  const decideOn = (bar: Bar) => {
     const card = result.deck.find((candidate) => candidate.label === bar.label)
-    if (card !== undefined) onSettle(card)
+    if (card !== undefined) onDecide(card)
   }
   const drawn: Drawn = {
     bars,
@@ -126,7 +132,8 @@ export function ResultPanel(props: PanelProps) {
     focus,
     words,
     number,
-    onSettle: decided === null ? settleOn : null,
+    onDecide: decided === null ? decideOn : null,
+    delayOf,
     single: result.groups.length === 1,
   }
   if (place === 'under')
@@ -151,7 +158,7 @@ export function ResultPanel(props: PanelProps) {
             suggested !== null
               ? {
                   label: words.suggested,
-                  value: full ? suggested.label : null,
+                  value: full ? either.format(candidates.map((card) => card.label)) : null,
                   facts:
                     full && median !== null && average !== null
                       ? [messages.median(median), messages.average(average)]

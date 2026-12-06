@@ -26,6 +26,8 @@ export type Group = {
   readonly lowest: boolean
   readonly highest: boolean
   readonly suggested: boolean
+  /** An end of a split that is no candidate: the people who should say why. */
+  readonly talk: boolean
   /** The place in the ring of the first seat that played it: when its card turns, the group appears. */
   readonly first: number
 }
@@ -61,7 +63,13 @@ export type Result = {
   readonly median: number | null
   readonly average: number | null
   readonly figures: RoundFigures
-  /** The card closest to the middle: what the room is offered to settle on. */
+  /**
+   * The cards the room is offered to decide on, low to high: the deck's cards from the one at or under the lower of
+   * median and average to the one at or over the higher, three at the most. A split has seldom one answer: 3, 5, 5, 5,
+   * 8, 8, 13 is a choice between 5 and 8. One card where the room agrees, none where no card has a number.
+   */
+  readonly candidates: readonly Card[]
+  /** The highest candidate of a split: when in doubt a team takes the higher one. */
   readonly suggested: Card | null
   /** Every revealed round the view holds, oldest first, this one included. */
   readonly history: readonly RoundFigures[]
@@ -133,19 +141,15 @@ export function resultOf(input: {
         : (values[middle - 1]! + values[middle]!) / 2
   const average =
     values.length === 0 ? null : values.reduce((sum, value) => sum + value, 0) / values.length
-  let suggested: Card | null = null
-  if (median !== null)
-    for (const card of round.deck.cards) {
-      if (card.value === null) continue
-      if (suggested === null || Math.abs(card.value - median) < Math.abs(suggested.value! - median))
-        suggested = card
-    }
+  const candidates = candidatesOf(round.deck.cards, median, average)
 
   const numbered = tallies.filter((tally) => {
     const card = hand.find((candidate) => candidate.label === tally.label)
     return card !== undefined && card.value !== null
   })
   const split = numbered.length > 1
+  const offered = new Set(candidates.map((card) => card.label))
+  const apart = outcomeOf(round)?.outcome === 'split'
   const lowLabel = split ? numbered[0]!.label : null
   const highLabel = split ? numbered.at(-1)!.label : null
   const groups: Group[] = tallies.map((tally) => {
@@ -164,7 +168,11 @@ export function resultOf(input: {
       numbered: card !== undefined && card.value !== null,
       lowest: tally.label === lowLabel,
       highest: tally.label === highLabel,
-      suggested: split && suggested !== null && suggested.label === tally.label,
+      suggested: offered.has(tally.label),
+      talk:
+        apart &&
+        !offered.has(tally.label) &&
+        (tally.label === lowLabel || tally.label === highLabel),
       first: Math.min(...played.map((seat) => orderOf.get(seat) ?? 0)),
     }
   })
@@ -191,12 +199,39 @@ export function resultOf(input: {
     median,
     average,
     figures: figuresOf(round),
-    suggested: split ? suggested : null,
+    candidates: revealed ? candidates : [],
+    suggested: split ? (candidates.at(-1) ?? null) : null,
     history: rounds
       .filter((candidate) => candidate.state === 'revealed')
       .toSorted((a, b) => a.no - b.no)
       .map(figuresOf),
   }
+}
+
+/** The cards a room may decide on: see `Result.candidates`. */
+function candidatesOf(
+  deck: readonly Card[],
+  median: number | null,
+  average: number | null,
+): readonly Card[] {
+  if (median === null || average === null) return []
+  const cards = deck.filter((card) => card.value !== null)
+  if (cards.length === 0) return []
+  const low = Math.min(median, average)
+  const high = Math.max(median, average)
+  const from = Math.max(
+    0,
+    cards.findLastIndex((card) => card.value! <= low),
+  )
+  const over = cards.findIndex((card) => card.value! >= high)
+  const to = Math.max(from, over === -1 ? cards.length - 1 : over)
+  const span = cards.slice(from, to + 1)
+  if (span.length <= 3) return span
+  // A wide span keeps its two ends and the card closest to the average between them.
+  let nearest = span[1]!
+  for (const card of span.slice(1, -1))
+    if (Math.abs(card.value! - average) < Math.abs(nearest.value! - average)) nearest = card
+  return [span[0]!, nearest, span.at(-1)!]
 }
 
 const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
@@ -247,12 +282,14 @@ export type PanelProps = {
   readonly size: { readonly w: number; readonly h: number }
   /** The label the room decided on, once it has. */
   readonly decided: string | null
+  /** The round's number in the room. */
+  readonly roundNo: number
+  /** How long the round has been open, read out ("Voting time 00:42"); `null` where the host has no timer. */
+  readonly elapsed: string | null
   /**
-   * While the reveal plays, the labels of the groups the wave has reached so far, so the result builds with the
-   * cards; `null` once nothing is held back.
+   * While the reveal plays: when a value's row or bar arrives, in ms after it mounts, so the result builds with the
+   * cards (basalt-ui's `enterDelay`); `null` once nothing is held back.
    */
-  readonly shown: ReadonlySet<string> | null
-  /** The wave is through: the figures of the whole round may stand. */
-  readonly settled: boolean
-  readonly onSettle: (card: Card) => void
+  readonly delayOf: ((label: string) => number | undefined) | null
+  readonly onDecide: (card: Card) => void
 }
