@@ -4,7 +4,7 @@ Research run of 2026-11-18 (`agw research`, depth deep). Run status: partial. Ci
 
 ## Bottom line
 
-- **Elysia:** 1.4.32 is the npm `latest` stable line. The 2.0 line is still pre-release: `rc` tag 2.0.0-rc.3, `next` 2.0.0-beta.32, `experimental` 2.0.0-exp.64. For a production launch in November 2026, pin 1.4.x and plan the move to 2.0 after a stable 2.0 ships.
+- **Elysia:** The original recommendation to pin 1.4.x is superseded by the owner's 2026-11-19 ruling: use Elysia 2, pinned exactly to `2.0.0-rc.5` in [`apps/api/package.json`](../../../apps/api/package.json). Contain framework imports to the HTTP and WebSocket adapters and rerun the transport contract suite on a version bump; see [Architecture](../ARCHITECTURE.md#stack).
 - **Eden Treaty:** end-to-end typed REST and typed WebSocket `subscribe()` from the server's exported app type. This is the strongest reason to pick Elysia for a TypeScript monorepo.
 - **Validation:** Elysia accepts Standard Schema validators (Zod, Valibot, ArkType, Effect, Yup, Joi) next to its own TypeBox-based `t`. OpenAPI generation for Zod and Valibot needs an explicit mapper.
 - **OpenTelemetry:** traces and HTTP request metrics work through `@elysia/opentelemetry`; the older `@elysiajs/opentelemetry` package is superseded. Logs on Bun are not documented in the sources I could verify and remain open.
@@ -146,7 +146,7 @@ Bun SQL with Drizzle: the official Drizzle page installs `drizzle-orm@rc` and `d
 
 ## 12. Recommendation
 
-1. **Elysia:** start on 1.4.32 with an exact pin; do not start on 2.0 rc. Keep the handler code thin so the 2.0 move is a codemod plus fixes.
+1. **Elysia:** use the exact `2.0.0-rc.5` pin in [`apps/api/package.json`](../../../apps/api/package.json), contain imports to the HTTP and WebSocket adapters, and rerun the transport contract suite on a version bump. The owner's ruling supersedes the original 1.4 recommendation; see [Architecture](../ARCHITECTURE.md#stack).
 2. **Bun:** pin one exact 1.4.x release, add the drain test (section 8) to CI, and upgrade only after it passes.
 3. **Validation:** Standard Schema through a shared schema package. Valibot if bundle size matters for the SPA; Zod if familiarity matters more. Configure `mapJsonSchema` for OpenAPI.
 4. **Typed client:** Eden, with the server's app type exported from a shared package.
