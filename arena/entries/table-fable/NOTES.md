@@ -358,8 +358,8 @@ Housekeeping: `origin/master` is merged (basalt-ui 3.13.0). The three entries ar
 
 `make arena-score ENTRY=table-fable` exits 0: 16 of 16 tests, floor passed (8 of 8), no axe finding in 13 states, two runs
 identical, compare mode in step. Own code 17.5 kB gzip; basalt-ui and what it brings add 337 kB gzip. Frames under
-the 4x slowdown, median 16.7 ms everywhere; worst in the last run: 9 seats laptop 16.8 ms, 30 seats laptop 50 ms, 30 seats
-phone 50 ms (one long task).
+the 4x slowdown, median 16.7 ms everywhere; worst frame over this round's last two runs: 17 to 33 ms at 9 seats on the laptop, 33 to 50 ms at 30 seats on
+the laptop and on the phone, no long task or one on the phone.
 
 Each point on each shot: **holds**, the limit, or a dash where the shot cannot show it. Points 9 and 10 are not in a
 still: 9 was read on three frames taken 140, 300 and 480 ms after the round changed (9 seats, laptop: the cards are
@@ -452,4 +452,5 @@ and in round 5 the manifest's roots and a change to the contract "the way `messa
 - On a phone with 27 players the two round ends give a name plate about 40 px, so six names there are cut; the panel
   writes every name whole.
 - Trends against earlier rounds need two revealed rounds in the view; no arena scenario has them.
-- The worst frame at 30 seats was 50 ms in the last run, with one long task on the phone; the median holds at 16.7 ms.
+- The worst frame at 30 seats moves between 33 and 50 ms from run to run on a shared host (83 ms once on the phone
+  in `table-fable-chart`); the median holds at 16.7 ms.

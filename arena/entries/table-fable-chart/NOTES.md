@@ -59,8 +59,8 @@ changed was changed here: the bars grow with the wave through basalt-ui's `enter
 
 `make arena-score ENTRY=table-fable-chart` exits 0: 16 of 16 tests, floor passed (8 of 8), no axe finding in 13 states, two runs
 identical, compare mode in step. Own code 18.0 kB gzip; basalt-ui and what it brings add 525 kB gzip. Frames under
-the 4x slowdown, median 16.7 ms everywhere; worst in the last run: 9 seats laptop 33.3 ms, 30 seats laptop 33.4 ms, 30 seats
-phone 33.4 ms.
+the 4x slowdown, median 16.7 ms everywhere; worst frame over this round's last two runs: 33 ms at 9 and at 30 seats on the laptop, 33 to 83 ms at 30 seats on
+the phone (one long task in the slower run).
 
 Read after the change: `laptop-light/9-split-reveal` (the chart with 5 and 8 lit, the table under it whole) and `phone-light/9-split-reveal` (the bars fill the first view, the table is under the fold). The table's points hold here as on `table-fable`, since the code is the same.
 

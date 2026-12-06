@@ -60,8 +60,8 @@ changed was changed here: the small bars of the votes grow with the wave through
 
 `make arena-score ENTRY=table-fable-dash` exits 0: 16 of 16 tests, floor passed (8 of 8), no axe finding in 13 states, two runs
 identical, compare mode in step. Own code 17.8 kB gzip; basalt-ui and what it brings add 342 kB gzip. Frames under
-the 4x slowdown, median 16.7 ms everywhere; worst in the last run: 9 seats laptop 33.3 ms, 30 seats laptop 33.4 ms, 30 seats
-phone 50 ms.
+the 4x slowdown, median 16.7 ms everywhere; worst frame over this round's last two runs: 33 ms at 9 and at 30 seats on the laptop, 50 ms at 30 seats on the
+phone (no long task or one).
 
 Read after the change: `laptop-light/9-split-reveal` (four cards, four rows, the card of who watches) and `laptop-light/30-split-reveal` (seven rows whole, the card of who watches at the box's foot). The table's points hold here as on `table-fable`, since the code is the same.
 
