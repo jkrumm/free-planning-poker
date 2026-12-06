@@ -18,7 +18,7 @@ const islandChunks = [
   'client',
   'react',
   'react-dom',
-  // basalt-ui 3.13.0: the chart's enter animation (core/enter.ts) imports motion; only the series chunk imports it, 15.8 kB gzip.
+  // basalt-ui's motion chunk, pulled in by its chart islands.
   'motion',
 ].map((name) => ({
   match: `_astro/${name}.`,
