@@ -51,6 +51,8 @@ export type Result = {
   readonly voters: number
   /** The cards on the table so far, face down or up. */
   readonly cast: number
+  /** Who has a card on the table, in table order: all a panel may say of a round before the reveal. */
+  readonly voted: readonly string[]
   readonly outcome: {
     readonly outcome: Outcome
     readonly low: string
@@ -192,6 +194,10 @@ export function resultOf(input: {
     deck: round.deck.cards.filter((card) => card.value !== null),
     voters,
     cast: round.votes.length,
+    voted: round.votes
+      .map((vote) => vote.seat)
+      .toSorted((a, b) => (orderOf.get(a) ?? a) - (orderOf.get(b) ?? b))
+      .map((seat) => nameOf.get(seat) ?? ''),
     outcome: revealed ? outcomeOf(round) : null,
     low: groups.find((group) => group.lowest) ?? null,
     high: groups.find((group) => group.highest) ?? null,

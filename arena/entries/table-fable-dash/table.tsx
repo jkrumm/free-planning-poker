@@ -3,8 +3,9 @@
  * with a card spot on the felt in front of it. Above the table one bar informs: the topic, the round, the timer.
  * A vote lands a card face down on its spot; the reveal turns the cards in one wave while the result's panel builds
  * beside the table (under it on a narrow box), with who watches in a card of their own. The middle of the felt holds
- * only the round's state: who has voted and the reveal, then the average and the median, or the stack of a consensus.
- * A round that ends takes its cards back face down. The table, the plates and the card spots never move.
+ * only the round's state: who has voted and the reveal, then the average, or the stack of a consensus. What a person
+ * presses stands under the table: the hand, the reactions beside it, the next steps. A round that ends takes its
+ * cards back face down. The table, the plates and the card spots never move.
  *
  * Everything is placed by layout.ts and timed by motion.ts; this file only maps the view onto them. Controls are
  * basalt-ui's buttons; a card you can press is its `Pressable`.
@@ -103,6 +104,28 @@ const Panel = memo(
     before.ring === after.ring,
 )
 
+/**
+ * The rail's grain: fine, quiet lines of wood along the table, drawn by one turbulence filter stretched along the
+ * rail. The filter only cuts the lines out of a rectangle in a token's ink; the sheet sets how faint they are.
+ */
+function Grain({ id, along }: { readonly id: string; readonly along: 'x' | 'y' }) {
+  return (
+    <svg className={styles.grain} aria-hidden="true">
+      <filter id={id} x="0" y="0" width="100%" height="100%">
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency={along === 'x' ? '0.006 0.34' : '0.34 0.006'}
+          numOctaves="3"
+          seed="11"
+        />
+        <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.9 0 0 0 -0.62" result="lines" />
+        <feComposite in="SourceGraphic" in2="lines" operator="in" />
+      </filter>
+      <rect className={styles.grainInk} width="100%" height="100%" filter={`url(#${id})`} />
+    </svg>
+  )
+}
+
 /** The countdown to an automatic reveal as a ring on the reveal button: how much of it is left, 0 to 1. */
 function CountdownRing({ left }: { readonly left: number }) {
   return (
@@ -185,6 +208,7 @@ function Felt({
   const handShown = !revealed && me?.role === 'player'
   const format = useMemo(() => createFormat({ locale: messages.locale }), [messages.locale])
   const decideId = useId()
+  const grainId = useId()
   const words = messages.result
 
   // The countdown to an automatic reveal: the seconds left, and how much of the whole is left for its ring.
@@ -201,7 +225,12 @@ function Felt({
   const result = resultOf({ round, rounds: view.activity.rounds, seats: view.seats, orderOf })
   const consensus = revealed && result.groups.length === 1 && result.groups[0]!.numbered
 
-  const layout = layoutOf({ size, players: ring.length, handCount: hand.length })
+  const layout = layoutOf({
+    size,
+    players: ring.length,
+    handCount: hand.length,
+    reactionCount: preferences.calm ? 0 : messages.reactions.length,
+  })
   const wide = layout.mode === 'wide'
   const { table, rail, step, pot, box } = layout
   const middle = { x: table.x + table.w / 2, y: table.y + table.h / 2 }
@@ -455,11 +484,8 @@ function Felt({
         >
           {consensus && result.outcome !== null ? (
             <span className={styles.outcome}>{messages.outcome(result.outcome)}</span>
-          ) : result.average === null || result.median === null ? null : (
-            <span className={styles.figures}>
-              <span>{messages.average(figure(result.average))}</span>
-              <span>{messages.median(figure(result.median))}</span>
-            </span>
+          ) : result.average === null ? null : (
+            <span className={styles.figures}>{messages.average(figure(result.average))}</span>
           )}
           {decided === null ? null : (
             <span className={styles.decided}>{messages.decided(decided.label)}</span>
@@ -501,19 +527,22 @@ function Felt({
 
   // The next steps: vote again, decide on one of the cards the round offers, or go on.
   const candidates = decided === null ? result.candidates : []
+  // On a wide box they stand under the middle of the table, and give way where the reactions at the strip's end
+  // need the room (a narrow box, long words).
   const actionsAt: Vars = {
-    '--x': px(wide ? middle.x : layout.actions.x),
-    '--y': px(wide ? layout.actions.y + layout.actions.h / 2 : layout.actions.y),
+    '--x': px(layout.actions.x),
+    '--y': px(layout.actions.y),
     '--w': px(layout.actions.w),
     '--h': px(layout.actions.h),
+    '--rw': px(wide && layout.reactions !== null ? layout.reactions.w + 12 : 0),
     '--d': turning ? DELAY.outcome : DELAY.none,
   }
   const actions = revealed ? (
     <div
       className={cx(
-        wide ? styles.atMid : styles.at,
+        styles.at,
         styles.actions,
-        !wide && styles.actionsFill,
+        wide ? styles.actionsRow : styles.actionsFill,
         turning && styles.fadeIn,
       )}
       style={actionsAt}
@@ -703,7 +732,6 @@ function Felt({
           <span>{messages.round(round.no)}</span>
           {watching === null || (wide && words !== undefined) ? null : <span>{watching}</span>}
         </p>
-        {wide ? reactions : null}
         {clock === null || messages.timer === undefined ? null : (
           <p className={styles.timer}>
             <span className={styles.timerLabel}>{messages.timer.label}</span>
@@ -724,6 +752,7 @@ function Felt({
         }
         aria-hidden="true"
       >
+        <Grain id={grainId} along={wide ? 'x' : 'y'} />
         <span className={styles.felt} />
       </div>
 

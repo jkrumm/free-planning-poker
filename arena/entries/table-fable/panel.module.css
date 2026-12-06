@@ -4,6 +4,9 @@
  */
 
 .column {
+  /* The one quiet grey of a card that is neither an end of the split nor on offer: its bar in the chart and its row's. */
+  --quiet: color-mix(in srgb, var(--basalt-ink) 26%, transparent);
+
   inline-size: 100%;
   display: flex;
   flex-direction: column;
@@ -11,32 +14,78 @@
   min-block-size: 0;
 }
 
-/*
- * The card's cell of the table: a bar at the row's start, then the card with its count over its share and mark. The
- * bar says what the row is to the room: the people who should talk (the two ends of a split), a card the room is
- * offered, or neither.
- */
-.cardCell {
+/* A chart over the table in one card: the distribution, then who voted what. */
+.stack {
+  position: relative;
   display: flex;
-  align-items: stretch;
-  gap: calc(var(--basalt-space) * 2.5);
+  flex-direction: column;
+}
+
+/* The chart runs from rule to rule of the table under it, and keeps a little room over the table's head. */
+.chart,
+.chartIn,
+.chartIdle {
+  flex-shrink: 0;
+  block-size: calc(var(--basalt-space) * 20);
+  margin-block-end: calc(var(--basalt-space) * 2);
+  padding-block-start: calc(var(--basalt-space) * 2);
+}
+
+/* Before the reveal the chart is drawn but takes no room and is not seen. */
+.chartIdle {
+  position: absolute;
+  inset-inline: 0;
+  visibility: hidden;
+}
+
+/* With the reveal it rises into its place while the cards turn, and stands when the outcome lands on the felt. */
+.chartIn {
+  animation: chart-in var(--m-enter) backwards;
+  animation-delay: var(--d);
+}
+
+@keyframes chart-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/*
+ * The card's cell of the table: a bar at the row's start, then the card as a small card and how many played it. The
+ * bar says what the row is to the room: the people who should talk (the two ends of a split), a card the room is
+ * offered or has decided on, or neither.
+ */
+.cardCell,
+.cardLine {
+  --chip-w: calc(var(--basalt-space) * 5.5);
+  --chip-h: calc(var(--basalt-space) * 7.5);
+
+  display: flex;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 1.5);
   min-block-size: calc(var(--basalt-space) * 9);
 }
 
-/* On a narrow box the cell is one line: the bar and the card with its count. */
+/* On a narrow box a row is one line high, and its card smaller. */
 .cardLine {
-  display: flex;
-  align-items: stretch;
-  gap: calc(var(--basalt-space) * 2.5);
-  min-block-size: calc(var(--basalt-space) * 5);
+  --chip-w: calc(var(--basalt-space) * 5);
+  --chip-h: calc(var(--basalt-space) * 6.5);
+
+  min-block-size: calc(var(--basalt-space) * 7);
 }
 
 .mark {
   flex-shrink: 0;
+  align-self: stretch;
   inline-size: 3px;
   margin-block: calc(var(--basalt-space) * 0.5);
   border-radius: 9999px;
-  background: var(--basalt-input);
+  background: var(--quiet);
+}
+
+.mark[data-tone='blank'] {
+  background: transparent;
 }
 
 .mark[data-tone='talk'] {
@@ -47,40 +96,96 @@
   background: var(--basalt-brand);
 }
 
-.cardText {
-  min-inline-size: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+/* The card: the face of a playing card, small, its value once in the middle; the back for cards still face down. */
+.chip,
+.chipBack {
+  flex-shrink: 0;
+  min-inline-size: var(--chip-w);
+  block-size: var(--chip-h);
+  display: grid;
+  place-items: center;
+  padding-inline: calc(var(--basalt-space) * 0.5);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-chip);
+  background: var(--fpp-card-face);
+  box-shadow: var(--basalt-shadow-raised);
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-sm);
+  font-weight: var(--basalt-weight-strong);
+  line-height: var(--basalt-text-sm-lh);
+  font-variant-numeric: tabular-nums;
 }
 
-.cardTally {
-  font-weight: var(--basalt-weight-strong);
+.chip::before {
+  content: attr(data-face);
+}
+
+.chipBack {
+  border-color: var(--fpp-card-face);
+  background: var(--fpp-card-back);
+}
+
+/* The back's one diamond. */
+.chipBack::before {
+  content: '';
+  inline-size: calc(var(--basalt-space) * 1.5);
+  block-size: calc(var(--basalt-space) * 1.5);
+  background: var(--fpp-card-face);
+  transform: rotate(45deg);
+}
+
+.count {
+  min-inline-size: calc(var(--basalt-space) * 5);
+  color: var(--basalt-ink-muted);
+  font-size: var(--basalt-text-xs);
+  line-height: var(--basalt-text-xs-lh);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.cardNote {
-  color: var(--basalt-ink-muted);
-  font-size: var(--basalt-text-xs);
-  line-height: var(--basalt-text-xs-lh);
+.count::before {
+  content: '\00d7' attr(data-count);
+}
+
+/* For a reader only: the tally and the card's mark in words. */
+.reads {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
 }
 
-/* The names of a group in their cell of the table: they wrap, so a large group stays one row. */
-.wrap {
+/*
+ * The names of a group in their cell of the table: they wrap, so a large group stays one row, and every line keeps
+ * the room over and under it that a row of one line has.
+ */
+.wrap,
+.wrapTight {
   display: block;
+  padding-block: calc(var(--basalt-space) * 2);
   white-space: normal;
   overflow-wrap: anywhere;
 }
 
-/* The card's mark in words after the names of its row: lowest, highest, suggested, decided. */
-.markWord {
-  margin-inline-start: calc(var(--basalt-space) * 2);
+.wrapTight {
+  padding-block: var(--basalt-space);
+}
+
+/* Under the table on a narrow box: who should talk, or what the room decided, in words. */
+.foot,
+.footIn {
+  margin: 0;
+  padding-inline: calc(var(--basalt-space) * 2);
   color: var(--basalt-ink-muted);
   font-size: var(--basalt-text-xs);
   line-height: var(--basalt-text-xs-lh);
-  white-space: nowrap;
+}
+
+.footIn {
+  animation: chart-in var(--m-enter) backwards;
+  animation-delay: var(--d);
 }
 
 /* The names of the people who watch, in their card: one wrapped line of text. */

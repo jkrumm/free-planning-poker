@@ -1,7 +1,7 @@
 /**
  * What every result panel says the same way: the formats of its figures, the marks of a card, the sentence on who
- * should talk, the table of who voted what (one row per played card with a bar at its start and the names wrapped
- * beside it), and the card of the people who watch.
+ * should talk, the table of who voted what (one row per played card: a bar at its start, the card as a small card
+ * with its count, the names wrapped beside it), and the card of the people who watch.
  */
 import { memo, useMemo } from 'react'
 import { createFormat, type BoxSlot } from 'basalt-ui'
@@ -53,14 +53,17 @@ export function Plain({
   )
 }
 
-const markOf = (group: Group, words: ResultMessages) =>
-  group.suggested
-    ? words.suggested
-    : group.lowest
-      ? words.lowest
-      : group.highest
-        ? words.highest
-        : undefined
+/** A played card's mark in words: decided, suggested (while the room has not decided), lowest or highest. */
+export const markOf = (group: Group, decided: string | null, words: ResultMessages) =>
+  decided !== null && group.label === decided
+    ? words.decided
+    : decided === null && group.suggested
+      ? words.suggested
+      : group.lowest
+        ? words.lowest
+        : group.highest
+          ? words.highest
+          : undefined
 
 /** Who voted lowest and highest, as the sentence under a panel's title; what the room decided once it chose. */
 export function leadOf({
@@ -108,31 +111,45 @@ export function talkOf({
     : words.talk({ lowest: side(lowest), highest: side(highest) })
 }
 
+/** What a played card is to the room: an end of a split whose people should talk, a card on offer or decided on, or neither. */
+export type Tone = 'talk' | 'offer' | 'none'
+
+/** Once the room has decided, only its card keeps a tone: nobody is asked to talk any more. */
+export const toneOf = (group: Group, decided: string | null): Tone => {
+  if (decided !== null) return group.label === decided ? 'offer' : 'none'
+  return group.suggested ? 'offer' : group.talk ? 'talk' : 'none'
+}
+
 type Row = {
   readonly id: string
-  readonly card: string
-  /** The share of the cards played. */
-  readonly share: string
-  /** The card's mark in words (lowest, highest, suggested, decided): the bar's colour is never the only sign. */
-  readonly mark: string | undefined
+  /** The card's face as it prints it ("?" stays "?"); `null` for the cards that still lie face down. */
+  readonly face: string | null
+  /** How many played it, as the small count beside the card. */
+  readonly count: string
+  /**
+   * The cell for a reader: the tally and the card's mark in words (lowest, highest, suggested, decided), which a
+   * person who sees the table reads off the bar's colour.
+   */
+  readonly reads: string
   readonly names: string
-  /** The bar at the row's start: the people who should talk, a card the room is offered, or neither. */
-  readonly tone: 'talk' | 'offer' | 'none'
+  /** The bar at the row's start; none before the reveal, when no row has a role yet. */
+  readonly tone: Tone | 'blank'
 }
 
 const c = col<Row>()
 
-/** The two columns in letters: the card takes about a quarter of the table, the names the rest. */
-const CARD = 8
-const NAMES = 31
+/** The two columns in letters: the card is a small card and a count, the names take the rest. */
+const CARD = 7
+const NAMES = 30
 /** As many letters of a name as a line of the names' column holds on average. */
-const LINE = { first: 32, more: 32 }
+const LINE = { first: 42, more: 42 }
 
 /**
  * Who voted what: one row per played card, low to high. The row starts with a bar (the people who should talk, a
- * card the room is offered or has decided on, or a quiet one), then the card with its count and under it its share;
- * the names stand beside it, wrap where a group is large, and end with the card's mark in words. While the reveal
- * plays each row arrives with its first card. On a narrow box a row is one line high and leaves the share out.
+ * card the room is offered or has decided on, or a quiet one), then the card as a small card with its count; the
+ * names stand beside it and wrap where a group is large. While the reveal plays each row arrives with its first
+ * card. Before the reveal the table is one row: a card's back, how many lie on the table, and who played them. On a
+ * narrow box a row is one line high.
  */
 export function useVoters({
   result,
@@ -149,28 +166,35 @@ export function useVoters({
   readonly delayOf: ((label: string) => number | undefined) | null
 }) {
   const words = messages.result
-  const { list, percent } = useFormats(messages.locale)
-  const rows: Row[] = useMemo(
-    () =>
-      words === undefined
+  const { list, number } = useFormats(messages.locale)
+  const rows: Row[] = useMemo(() => {
+    if (words === undefined) return []
+    if (!result.revealed)
+      return result.cast === 0
         ? []
-        : result.groups.map((group) => {
-            const chosen = decided !== null && group.label === decided
-            const open = decided === null && group.suggested
-            return {
-              id: group.label,
-              // The card as its face prints it: "?" stays "?".
-              card: messages.tally({ label: group.label, count: group.count }),
-              share: percent.format(group.share),
-              mark: chosen
-                ? words.decided
-                : markOf(decided === null ? group : { ...group, suggested: false }, words),
-              names: list.format(group.names),
-              tone: chosen || open ? 'offer' : group.talk ? 'talk' : 'none',
-            }
-          }),
-    [result, decided, words, messages, list, percent],
-  )
+        : [
+            {
+              id: 'cast',
+              face: null,
+              count: number.format(result.cast),
+              reads: messages.tally({ label: messages.cardBack, count: result.cast }),
+              names: list.format(result.voted),
+              tone: 'blank',
+            },
+          ]
+    return result.groups.map((group) => {
+      const tally = messages.tally({ label: group.label, count: group.count })
+      const mark = markOf(group, decided, words)
+      return {
+        id: group.label,
+        face: group.label,
+        count: number.format(group.count),
+        reads: mark === undefined ? tally : list.format([tally, mark]),
+        names: list.format(group.names),
+        tone: toneOf(group, decided),
+      }
+    })
+  }, [result, decided, words, messages, list, number])
   const columns = useMemo(
     () =>
       words === undefined
@@ -182,17 +206,17 @@ export function useVoters({
               sort: false,
               width: CARD,
               value: (row) => row,
-              text: (row) =>
-                list.format(
-                  row.mark === undefined ? [row.card, row.share] : [row.card, row.share, row.mark],
-                ),
+              text: (row) => row.reads,
               render: (row) => (
                 <span className={compact ? styles.cardLine : styles.cardCell}>
                   <span className={styles.mark} data-tone={row.tone} />
-                  <span className={styles.cardText}>
-                    <span className={styles.cardTally}>{row.card}</span>
-                    {compact ? null : <span className={styles.cardNote}>{row.share}</span>}
-                  </span>
+                  {row.face === null ? (
+                    <span className={styles.chipBack} aria-hidden="true" />
+                  ) : (
+                    <span className={styles.chip} data-face={row.face} aria-hidden="true" />
+                  )}
+                  <span className={styles.count} data-count={row.count} aria-hidden="true" />
+                  <span className={styles.reads}>{row.reads}</span>
                 </span>
               ),
             }),
@@ -204,16 +228,11 @@ export function useVoters({
               value: (row) => row,
               text: (row) => row.names,
               render: (row) => (
-                <span className={styles.wrap}>
-                  {row.names}
-                  {row.mark === undefined ? null : (
-                    <span className={styles.markWord}>{row.mark}</span>
-                  )}
-                </span>
+                <span className={compact ? styles.wrapTight : styles.wrap}>{row.names}</span>
               ),
             }),
           ],
-    [words, list, compact],
+    [words, compact],
   )
   return useDataTable({
     id: 'result',
@@ -228,7 +247,7 @@ export function useVoters({
     enterDelay: delayOf === null ? undefined : (row) => delayOf(row.id),
     empty:
       rows.length > 0 || words === undefined ? null : { cause: words.waiting, when: () => true },
-    bodyRows: 4,
+    bodyRows: 1,
   })
 }
 
@@ -244,16 +263,20 @@ export const votersIn =
   () => <DataTable table={table} />
 
 /** The height the whole table will take, so a card does not grow while its rows arrive. */
-export const votersHeight = (result: Result) =>
-  40 +
-  Math.max(
-    // Before the reveal the body holds the sentence that says what will stand here, as tall as four rows.
-    result.groups.length === 0 ? 4 * 40 : 40,
-    result.groups.reduce(
-      (sum, group) => sum + Math.max(40, nameLines(group.names, LINE).length * 20),
-      0,
-    ),
+export const votersHeight = (result: Result) => {
+  const head = 32
+  // A line of names is 20 px high; a row of several keeps 8 px over and under them, and its rule.
+  const row = (names: readonly string[]) => Math.max(40, nameLines(names, LINE).length * 20 + 17)
+  // Before the reveal the body is one row: who has a card on the table, or the sentence that says what will stand here.
+  if (!result.revealed) return head + row(result.voted)
+  return (
+    head +
+    Math.max(
+      40,
+      result.groups.reduce((sum, group) => sum + row(group.names), 0),
+    )
   )
+}
 
 /** The people who watch, in a card of their own beside the result: how many they are, and their names. */
 export const Spectators = memo(function Spectators({

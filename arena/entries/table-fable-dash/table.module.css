@@ -1,7 +1,8 @@
 /*
- * The card table. Every surface is one flat colour: the felt, the rail, the card face and back are the arena's
- * tokens, the name plates and the bar basalt's surfaces, and --basalt-on-brand is the chalk white that reads on felt
- * in both schemes. Depth is a hairline or one soft shadow, never a gradient. Every length that depends on the box
+ * The card table. The felt, the rail, the card face and back are the arena's tokens, the name plates and the bar
+ * basalt's surfaces, and --basalt-on-brand is the chalk white that reads on felt in both schemes. The felt carries
+ * one soft light that falls off towards the rail; every other surface is one flat colour (the card's back draws its
+ * lattice in hard lines), and depth is a hairline or one soft shadow. Every length that depends on the box
  * arrives as a custom property from layout.ts, every time and easing as a role from motion.ts (--m-*), every delay
  * as --d. The controls are basalt-ui's own buttons; this sheet only places them.
  */
@@ -102,8 +103,8 @@
 }
 
 /*
- * The bar above the table only informs: the topic and the round at its start, the timer at its end. On a wide box it
- * also holds the reactions; on a narrow one it has two lines, and everything a person presses stands at the bottom.
+ * The bar above the table only informs: the topic and the round at its start, the timer at its end. On a narrow box
+ * it has two lines. Everything a person presses stands under the table.
  */
 
 .bar {
@@ -204,17 +205,34 @@
 }
 
 /*
- * The table: a pill of the rail's colour with a pill of felt inside it, both flat. One hairline where the felt meets
- * the rail and one soft shadow under the table are all its depth.
+ * The table: a thin pill of wood with a pill of felt inside it. The rail is one flat tone under a fine grain; the
+ * felt is lit softly from above its middle, the light gone before it reaches the rail. One hairline where the felt
+ * meets the rail and one soft shadow under the table are the rest of its depth.
  */
 
 .table {
   inline-size: var(--w);
   block-size: var(--h);
+  overflow: hidden;
   border-radius: 9999px;
   background: var(--fpp-rail);
   box-shadow: var(--basalt-shadow-raised);
   pointer-events: none;
+  /* A layer of its own: the grain's filter is drawn once, whatever is painted around the table afterwards. */
+  will-change: transform;
+}
+
+/* The grain of the rail: lines of the scrim's ink cut out by the filter in table.tsx, faint. */
+.grain {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0.4;
+}
+
+.grainInk {
+  fill: var(--basalt-scrim);
 }
 
 .felt {
@@ -222,7 +240,13 @@
   inset: var(--rail);
   border: 1px solid color-mix(in srgb, var(--basalt-scrim) 36%, transparent);
   border-radius: 9999px;
-  background: var(--fpp-felt);
+  background:
+    radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--basalt-on-brand) 9%, transparent),
+      transparent
+    ),
+    var(--fpp-felt);
 }
 
 /* The middle of the felt: what the round waits for, the countdown, or how it came out. */
@@ -312,10 +336,8 @@
   line-height: var(--basalt-text-base-lh);
 }
 
-/* A round that did not agree: its average and its median, quietly. */
+/* A round that did not agree: its average, quietly. */
 .figures {
-  display: flex;
-  gap: calc(var(--basalt-space) * 4);
   color: var(--chalk-soft);
   font-size: var(--basalt-text-base);
   line-height: var(--basalt-text-base-lh);
@@ -324,8 +346,6 @@
 }
 
 .tall .figures {
-  flex-direction: column;
-  gap: 0;
   font-size: var(--basalt-text-sm);
   line-height: var(--basalt-text-sm-lh);
 }
@@ -423,6 +443,15 @@
   display: flex;
   flex-direction: column;
   gap: calc(var(--basalt-space) * 3);
+}
+
+/*
+ * Beside the table the column is as tall as its box: the result at its head, the people who watch at its foot, so
+ * their card stands still while the result grows with the reveal.
+ */
+.wide .side {
+  min-block-size: var(--h);
+  justify-content: space-between;
   padding-block-end: calc(var(--basalt-space) * 2);
 }
 
@@ -669,6 +698,31 @@
   gap: calc(var(--basalt-space) * 3);
 }
 
+/*
+ * On a wide box the steps fill the strip under the table and stand in its middle, between two equal spaces; the one
+ * at the end never gets smaller than the reactions that stand there, so long steps move towards the start instead
+ * of under them. The row itself takes no press, so the reactions stay in reach.
+ */
+.actionsRow {
+  inline-size: var(--w);
+  block-size: var(--h);
+  pointer-events: none;
+}
+
+.actionsRow > * {
+  pointer-events: auto;
+}
+
+.actionsRow::before,
+.actionsRow::after {
+  content: '';
+  flex: 1 1 0;
+}
+
+.actionsRow::after {
+  min-inline-size: var(--rw);
+}
+
 /* On a narrow box the steps stand under the result, behind one hairline: the result ends there and scrolls. */
 .actionsFill {
   inline-size: var(--w);
@@ -751,7 +805,7 @@
   }
 }
 
-/* The reactions: in the bar on a wide box, a row of their own above the hand on a narrow one. */
+/* The reactions: beside the hand at the end of the strip on a wide box, a row of their own above it on a narrow one. */
 
 .reactions {
   display: flex;
@@ -766,13 +820,13 @@
   justify-content: center;
 }
 
-.reactRow .reactions {
+.tall .reactRow .reactions {
   gap: calc(var(--basalt-space) * 3);
 }
 
 .reaction {
-  inline-size: calc(var(--basalt-space) * 8);
-  block-size: calc(var(--basalt-space) * 8);
+  inline-size: calc(var(--basalt-space) * 7);
+  block-size: calc(var(--basalt-space) * 7);
   border-radius: 50%;
   font-size: var(--basalt-text-lg);
   line-height: var(--basalt-text-lg-lh);

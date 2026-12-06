@@ -65,6 +65,19 @@ phone (no long task or one).
 
 Read after the change: `laptop-light/9-split-reveal` (four cards, four rows, the card of who watches) and `laptop-light/30-split-reveal` (seven rows whole, the card of who watches at the box's foot). The table's points hold here as on `table-fable`, since the code is the same.
 
+## Round 12
+
+Round 6 of the owner's verdicts (2026-12-06) was worked on `table-fable`; its NOTES.md, rounds 12 to 14, has the
+points and the shots. This entry takes the same table code: the thin rail with its grain, the felt's soft light, the
+reactions under the table, the tighter phone, the felt's middle without a median, and the shared table of who voted
+what (the card as a small card with its count, no share, no word in a row, one row for the cards face down while
+people vote). Its own panel is as it was: the four stat cards still hold spread, agreement and the
+median. It was not polished and not read by the reviewer.
+
+`make arena-score ENTRY=table-fable-dash` exits 0: 16 of 16 tests, floor passed (8 of 8), no axe finding in 13 states, two
+runs identical, compare mode in step. Own code 18.4 kB gzip, 336 kB added. Worst frame 50 ms at 9 and at 30 seats on the laptop,
+67 ms on the phone, one long task at 30 seats; median 16.7 ms. Two runs earlier the same code gave 17, 33 and 50 ms.
+
 ## What stands outside the directory
 
 The owner allowed two files outside the entry in round 4 (`apps/arena/src/game-tokens.css`, `arena/package.json`),
@@ -78,7 +91,7 @@ and in round 5 the manifest's roots and a change to the contract "the way `messa
   `apps/arena/src/messages.ts` has the English and German, and says "Decide" where it said "Settle".
 - `.basalt/manifest.json`: the three entries are `parts` roots of their own beside `"arena/entries": "tokens"`, and
   are listed under `bespoke`; `basalt-ui sync` rewrote the two lint presets and five rule files from it.
-- `apps/arena/src/game-tokens.css`: `--fpp-rail` is one flat walnut, light and dark.
+- `apps/arena/src/game-tokens.css`: `--fpp-rail` is a walnut between round 4's and round 5's, light and dark (round 6).
 - `e2e/arena/compare.e2e.ts` ignores React's generated ids when it compares two copies (round 4).
 - `.basalt/record.txt` is regenerated (`basalt-ui lint --stats`); `arena/package.json` and `apps/arena/package.json`
   pin basalt-ui 3.13.0.
@@ -100,7 +113,8 @@ and in round 5 the manifest's roots and a change to the contract "the way `messa
 ## Limits
 
 - The panel was not worked on in round 5 beyond the lines above; the basalt-design-reviewer did not read it again.
-- On a 360 x 640 phone the panel under the table is 137 px high and scrolls inside.
+- On a 360 x 640 phone the panel under the table is 162 px high (144 px in a room of more than twelve) and scrolls
+  inside.
 - The bar of a row is as tall as its cell's two lines and stands inside the cell (Issue 5133).
 - Trends against earlier rounds need two revealed rounds in the view; no arena scenario has them.
 - On a phone with 27 players six name plates at the round ends are cut; the panel writes every name whole.

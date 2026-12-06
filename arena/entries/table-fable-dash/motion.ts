@@ -5,9 +5,10 @@
  *
  * The reveal, from the moment the round turns (ms): the cards turn in one wave around the table (the first at 80, the
  * last at 440 at the latest, 500 each); each value's line of the summary appears as the first card that played it
- * shows its face (260 after that turn began); the outcome and the next steps land at 700. A consensus gathers the
- * cards into one stack (420 after each turn, home by 1360) and plays its one celebration from 900 to 1500. The table,
- * the names and the card spots never move. Nothing moves after 1.5 s.
+ * shows its face (260 after that turn began); the result's chart rises from 450 and stands at 700, when the outcome
+ * and the next steps land and the result's foot is written. A consensus gathers the cards into one stack (420 after
+ * each turn, home by 1360) and plays its one celebration from 900 to 1500. The table, the names and the card spots
+ * never move. Nothing moves after 1.5 s.
  *
  * A round that ends (vote again, next topic): its cards turn face down and go back to their seats in one short wave
  * (240 ms of starts, each card done 500 ms after its own), while the hand is dealt back.
@@ -71,6 +72,8 @@ export const DELAY = {
   line: (order: number, seats: number) => beat(turnAt(order, seats) + 260),
   /** A card leaving its seat for the stack of a consensus, once it has turned. */
   gather: (order: number, seats: number) => beat(turnAt(order, seats) + 420),
+  /** The result's chart rising into its place: it stands when the outcome lands. */
+  chart: beat(450),
   /** The outcome line and the next steps. */
   outcome: beat(700),
   /** The one celebration of a consensus. */

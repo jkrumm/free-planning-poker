@@ -39,8 +39,8 @@ waiver basalt/primitive-bypass apps/room/src/features/lobby/new-room-page.tsx --
 waiver basalt/primitive-bypass apps/room/src/features/lobby/not-found.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
 waiver color-no-hex apps/arena/src/game-tokens.css -- the table's own felt colour, the one authored colour of the arena
 waiver color-no-hex apps/arena/src/game-tokens.css -- the table's own felt colour, the one authored colour of the arena
-waiver color-no-hex apps/arena/src/game-tokens.css -- the table's own rail colour, one flat, quiet walnut beside the felt
-waiver color-no-hex apps/arena/src/game-tokens.css -- the table's own rail colour, one flat, quiet walnut beside the felt
+waiver color-no-hex apps/arena/src/game-tokens.css -- the table's own rail colour, a quiet walnut beside the felt
+waiver color-no-hex apps/arena/src/game-tokens.css -- the table's own rail colour, a quiet walnut beside the felt
 waiver declaration-property-value-disallowed-list arena/entries/reference/table.module.css -- a fixed card track of the reference table, its own geometry and no spacing step
 waiver declaration-property-value-disallowed-list arena/entries/reference/table.module.css -- a game table's own accents are brand-coloured (selected card, focus ring)
 waiver declaration-property-value-disallowed-list arena/entries/reference/table.module.css -- a game table's own accents are brand-coloured (selected card, focus ring)

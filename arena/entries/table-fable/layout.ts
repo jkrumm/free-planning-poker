@@ -10,8 +10,8 @@
  * Nothing here depends on the phase of the round. The table, the plates and the card spots stand where they stand
  * before and after the reveal; what the round shows changes inside fixed places: the middle of the felt, the strip
  * under the table that holds the hand while people vote and the next steps afterwards, and the result's panel.
- * Above it all runs one bar that only informs: the topic, the round, the timer. What a person presses stands at the
- * bottom of a narrow box, in reach of a thumb: the reactions, the hand, the next steps.
+ * Above it all runs one bar that only informs: the topic, the round, the timer. What a person presses stands under
+ * the table, on a narrow box in reach of a thumb: the reactions, the hand, the next steps.
  */
 import type { TableSize } from '@fpp/table/contract'
 
@@ -64,7 +64,10 @@ export type Layout = {
   readonly panel: Rect
   /** Where the next steps stand. */
   readonly actions: Rect
-  /** The row of reactions above the hand on a narrow box; on a wide one they stand in the bar. */
+  /**
+   * The reactions, where a hand reaches them: a row above the hand on a narrow box, a row at the end of the strip under
+   * the table on a wide one. `null` where the person has none.
+   */
   readonly reactions: Rect | null
 }
 
@@ -72,6 +75,8 @@ export type LayoutInput = {
   readonly size: TableSize
   readonly players: number
   readonly handCount: number
+  /** How many reactions the person may throw; none in a calm room. */
+  readonly reactionCount: number
 }
 
 const clamp = (low: number, value: number, high: number) => Math.min(high, Math.max(low, value))
@@ -384,33 +389,39 @@ function place(input: {
 }
 
 export function layoutOf(input: LayoutInput): Layout {
-  const { size, players, handCount } = input
+  const { size, players, handCount, reactionCount } = input
   const zoom =
     size.width >= 1600 ? Math.round(Math.min(size.width / 1280, size.height / 720) * 100) / 100 : 1
   const box = { w: size.width / zoom, h: size.height / zoom }
   // From 1100 px the result has a column of its own beside the table; under that it stands under the table.
   const wide = box.w >= 1100 && box.h >= 520
   const mode = wide ? 'wide' : 'tall'
-  const pad = wide ? 16 : 8
-  const rail = wide ? 30 : 18
+  const pad = wide ? 16 : 6
+  // A thin rail: a rim of wood around the felt, not a band.
+  const rail = wide ? 20 : 12
   const sideW = wide ? round(clamp(340, box.w * 0.3, 400)) : 0
   const mainW = wide ? box.w - 2 * pad - sideW - 20 : box.w - 2 * pad
   // The bar runs across the whole box: one line on a wide box, two on a narrow one (the topic and the timer, then
   // the round and who watches).
   const bar: Rect = { x: pad, y: pad, w: box.w - 2 * pad, h: wide ? 40 : 38 }
-  const top = bar.y + bar.h + (wide ? 12 : 6)
-  const stepsH = 44
-  // On a narrow box the reactions are a row of their own at the head of the strip under the table.
-  const reactRow = wide ? 0 : 36
+  const top = bar.y + bar.h + (wide ? 12 : 4)
+  const stepsH = wide ? 44 : 40
+  // On a narrow box the reactions are a row of their own at the head of the strip under the table; on a wide one
+  // they stand at the end of that strip, beside the hand, which leaves them their room on both sides so it stays
+  // under the middle of the table.
+  const reactRow = wide || reactionCount === 0 ? 0 : 34
+  const reactW = reactionCount === 0 ? 0 : reactionCount * 28 + (reactionCount - 1) * 2
 
   // The strip under the table. On a narrow box it holds the reactions, the hand and then the result, so it gets
   // what the table can spare: the table stands as a tall oval and never gives way when the cards turn.
-  const free = box.h - pad - top - 8
-  const tallTable = round(clamp(free * 0.5, free - 223, mainW * 1.25))
+  // The result of a room of nine is a head and four rows there, so the strip keeps that much under the reactions
+  // and over the next steps; a large room needs the height for its seats and scrolls its result.
+  const free = box.h - pad - top - 6
+  const tallTable = round(clamp(free * 0.5, free - (players > 12 ? 226 : 240), mainW * 1.25))
   const tallDock = free - tallTable
 
   // The hand: one straight row; rows of large cards where a row would crowd (a phone, a long deck).
-  const handRoom = wide ? Math.min(mainW, 760) : mainW
+  const handRoom = wide ? Math.min(mainW - (reactW === 0 ? 0 : 2 * (reactW + 12)), 760) : mainW
   const handGap = wide ? 8 : 6
   const bestW = wide ? 56 : 58
   const leastW = wide ? 40 : 46
@@ -443,7 +454,7 @@ export function layoutOf(input: LayoutInput): Layout {
     }
   })
 
-  const area: Rect = { x: pad, y: top, w: mainW, h: dock.y - (wide ? 10 : 8) - top }
+  const area: Rect = { x: pad, y: top, w: mainW, h: dock.y - (wide ? 10 : 6) - top }
   const steps = wide ? WIDE_STEPS : TALL_STEPS
   // The middle holds only the round's state: who has voted and the reveal, then how it came out.
   const minPot = wide ? { w: 250, h: 110 } : { w: 118, h: 96 }
@@ -454,9 +465,9 @@ export function layoutOf(input: LayoutInput): Layout {
       ? Math.max(0, Math.min(step.plateW, 104) - rail + 2)
       : step.plateW / 2 - rail / 2 + 1
     const inner = { x: area.x + reach, y: area.y + 2, w: area.w - 2 * reach, h: area.h - 4 }
-    // A card table is longer than it is wide: on a wide box it is at least `shape` times as long as wide, where the
-    // height allows. Whole multiples of four, so its pieces meet on whole pixels.
-    const w = Math.floor(inner.w / 4) * 4
+    // A card table is longer than it is wide: at least `shape` times, lying on a wide box and standing on a narrow
+    // one, where the room allows. Whole multiples of four, so its pieces meet on whole pixels.
+    const w = Math.floor(Math.min(inner.w, wide ? inner.w : inner.h / shape) / 4) * 4
     const h = Math.floor(Math.min(inner.h, wide ? w / shape : inner.h) / 4) * 4
     return { x: even(inner.x + (inner.w - w) / 2), y: even(inner.y + (inner.h - h) / 2), w, h }
   }
@@ -476,21 +487,24 @@ export function layoutOf(input: LayoutInput): Layout {
     }
   }
   let step = steps.at(-1)!
-  // The shape comes before the size of a seat: a longer table with smaller seats, then a rounder one.
+  // On a wide box the shape comes before the size of a seat: a longer table with smaller seats, then a rounder one.
   let chosen = seatsAt(step, 1)
-  search: for (const shape of wide ? [1.4, 1.22, 1] : [1])
-    for (const candidate of steps) {
-      const built = seatsAt(candidate, shape)
-      if (!built.placed.fits) continue
-      step = candidate
-      chosen = built
-      break search
-    }
+  // On a narrow box the size of a seat comes first: the tallest oval that holds the larger cards.
+  const tries = wide
+    ? [1.4, 1.22, 1].flatMap((shape) => steps.map((candidate) => ({ candidate, shape })))
+    : steps.flatMap((candidate) => [1.2, 1.1, 1].map((shape) => ({ candidate, shape })))
+  for (const { candidate, shape } of tries) {
+    const built = seatsAt(candidate, shape)
+    if (!built.placed.fits) continue
+    step = candidate
+    chosen = built
+    break
+  }
   const { table, placed } = chosen
 
   const panel: Rect = wide
     ? { x: box.w - pad - sideW, y: top, w: sideW, h: box.h - pad - top }
-    : { x: dock.x, y: dock.y + reactRow, w: dock.w, h: dock.h - reactRow - stepsH - 6 }
+    : { x: dock.x, y: dock.y + reactRow, w: dock.w, h: dock.h - reactRow - stepsH - 4 }
   const actions: Rect = wide
     ? { x: dock.x, y: dock.y + dock.h - 46, w: dock.w, h: 44 }
     : { x: dock.x, y: dock.y + dock.h - stepsH, w: dock.w, h: stepsH }
@@ -510,6 +524,11 @@ export function layoutOf(input: LayoutInput): Layout {
     dock,
     panel,
     actions,
-    reactions: wide ? null : { x: dock.x, y: dock.y, w: dock.w, h: reactRow - 6 },
+    reactions:
+      reactionCount === 0
+        ? null
+        : wide
+          ? { x: dock.x + dock.w - reactW, y: actions.y + (actions.h - 28) / 2, w: reactW, h: 28 }
+          : { x: dock.x, y: dock.y, w: dock.w, h: reactRow - 4 },
   }
 }

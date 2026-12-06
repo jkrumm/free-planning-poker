@@ -405,6 +405,152 @@ what was done; the panel after these changes was read by its author only:
 | At 30 seats the card of who watches is cut by the box | Unchanged: the result fills the box there and the side scrolls |
 | The strip compares nothing; the emoji have no button edge; the buttons carry no icon | Unchanged |
 
+## Round 12
+
+Round 6 of the owner's verdicts (2026-12-06, on ae5b4ef2): "a really good UI ... we are really getting there". Kept
+as they were: the card faces, the flip, the cards going back when a round ends, the average with one decimal, the
+"Decide 5 | 8" group. His four points, as built:
+
+1. **The rail and the felt.** The felt has its soft light again: one radial light from its middle, gone before it
+   reaches the rail (9 % of the chalk white, as round 4's lamp). The rail is thin, 20 px on a wide box and 12 px on
+   a phone (30 and 18 before), in a walnut between the two he rejected (`--fpp-rail`, `#8a6950` light, `#5f4838`
+   dark; round 4 had `#a17550`, round 5 `#7d6352`). Thin and flat was judged against thin with a grain on the same
+   shots, light and dark, at 1x and 2x: flat reads as a brown outline around the felt, a band of colour; with the
+   grain the same band reads as wood and stays as quiet. The grain is kept. It is one SVG turbulence filter
+   stretched along the table (`baseFrequency` 0.006 along, 0.34 across, three octaves, a fixed seed), cut out of a
+   rectangle in the scrim's ink and drawn at 40 %; no picture, no colour of its own. The table is a layer of its
+   own, so the filter is drawn once.
+2. **The result.**
+   - The card's column is 80 px (it was a quarter of the table): a bar, the card as a small card with its value, and
+     a small count ("x3"). No share. The names have the rest.
+   - No word Lowest, Suggested or Highest in a row. The bar carries it: orange for the two ends of a split, blue
+     for the cards on offer. The words still stand in the cell for a screen reader.
+   - No median: not in the panel, not on the felt, not on the phone. The felt's middle says "Average 6.7".
+   - No strip of figures and no agreement. The card's foot is one line: "Average 6.7", then who should talk or
+     what the room decided. The cards on offer are not repeated there: the buttons under the table say them.
+   - The freed room holds a picture of the votes: a small bar chart in the card's head, on the deck's scale, each
+     bar in the colour of its row. Two forms were built and shot at 9 and 30 seats. A switch in the head between the
+     names and the chart of `table-fable-chart` costs a row of its own and shows one half at a time: the chart
+     view hides the names, which are the point, and the larger chart says nothing the small one does not (seven or
+     eight bars of small whole numbers). The small chart over the names shows both at once at 9 seats and at 30,
+     where the whole card still ends at 580 of 800 px. The chart in the head is kept, the switch is gone.
+   - While people vote the card is small and says who has a card on the table: one row with a card's back, how many,
+     and the names. No dashes.
+3. **The reactions** stand under the table on a wide box too: one row at the end of the strip that holds the hand
+   and then the next steps. The hand keeps that room free on both sides, so it stays under the middle of the table
+   (its cards are 51 px wide at 1280, 56 before). The bar above the table only informs.
+4. **The phone.** The margins are 6 px (8 before), the bar and the table 4 px apart, the next steps 40 px high.
+   The oval is 292 x 336 at nine seats (296 x 356 before) and keeps its 30 px cards; a room of more than twelve
+   keeps the taller table it needs. The panel under it is 162 px: the head and four rows, which is the whole result
+   of the nine-seat split, nothing behind the next steps.
+
+`make arena-score ENTRY=table-fable` exits 0: 16 of 16 tests, floor passed (8 of 8), no axe finding in 13 states,
+two runs identical with the grain, compare mode in step. Own code 18.0 kB gzip; basalt-ui and what it brings add
+504 kB (337 before: the chart brings `basalt-ui/charts`). Frames under the 4x slowdown, median 16.7 ms everywhere;
+worst 67 ms at 9 and at 30 seats on the laptop and 50 ms on the phone, one long task each.
+
+| Shot | 1 rail and felt | 2 result | 3 reactions | 4 phone |
+|-|-|-|-|-|
+| laptop-light/9-split-reveal | holds: a thin rail with a grain, the felt lit from its middle | holds: seven bars, four rows, two orange and two blue, "Average 6.7", who should talk | holds: a row at the end of the strip, beside the next steps | - |
+| laptop-dark/9-voting | holds: the grain is darker lines on the dark walnut | holds: one row, a card's back, "x4", four names | holds: beside the hand | - |
+| phone-light/9-split-reveal | holds: the grain runs along the standing table | holds: four rows whole | - | holds: 292 x 336, the fourth row stands over the next steps |
+| phone-dark/9-voting | holds | - (not shown before the reveal) | - | holds: the hand in two rows of 58 px cards |
+| laptop-light/30-split-reveal | holds | holds: eight bars ("?" last), seven rows, two of them on two lines | holds | - |
+| phone-light/30-split-reveal | holds | holds, limited: three rows and a half, the rest scrolls | - | holds, limited: 300 x 348, the result scrolls |
+| wall-light/16-unanimous-reveal | holds | holds: no chart, one row "x12", twelve names on three lines | holds | - |
+| laptop-light/9-second-vote | holds | holds: "Round 2", one row "x5" | holds | - |
+| laptop-light/9-unanimous-reveal | holds | holds: one blue row, "Decided: 8" | holds | - |
+| phone-dark/9-split-reveal | holds | holds: lighter orange and blue on dark | - | holds |
+
+The weakest point of this round was not in a still: the reveal's worst frame doubled (67 ms at 9 seats, 17 to 33
+before). Round 13 is about that.
+
+## Round 13
+
+Three runs of the frame test each, on one build per change, to find what the 67 ms were:
+
+| Build | 9 seats, laptop | 30 seats, laptop | 30 seats, phone |
+|-|-|-|-|
+| round 12 | 67 to 83 ms, a long task of about 75 ms | 50 to 83 | 67 to 83 |
+| without the grain | 50 to 83, the long task stays | 33 | 33 to 50 |
+| without the grain and without the chart | 17 | 33 to 50 | 50 to 67 |
+| the table in a layer of its own, with grain and chart | 50 to 67, the long task stays | 50 to 67 | 50 to 67 |
+| the chart there before the reveal | 33, no long task | 50 to 67 | 33 to 83 |
+
+Two causes. The grain's filter was drawn again whenever anything around the table was painted; in a layer of its own
+(`will-change: transform` on the table) it is drawn once. And a chart drawn anew costs one task of about 70 ms
+under the slowdown, in the middle of the reveal. So the chart is in the card from the start, on the deck's scale
+with no bar, out of sight and taking no room; the reveal only gives it its bars. basalt-ui's lighter `MiniBars`
+was tried in its place: 33 ms too, but its three labels stand at the ends and the middle of the card while the bars
+stand together in its middle, so "1" is nowhere near its bar; `Bars` with a tick under every bar is kept.
+
+The reveal on ten frames of the recording, 100 ms apart: the card takes its size at once, empty; the rows arrive
+with the cards that played them; the chart rises from 450 ms and stands at 700 ms; the foot is written then, with
+the outcome on the felt and the next steps. Before this round the foot named who should talk 400 ms before the
+first card had turned.
+
+`make arena-score ENTRY=table-fable` exits 0: 16 of 16, floor passed, no axe finding, two runs identical, compare
+mode in step. Worst frame 33 ms at 9 seats and at 30 on the laptop with no long task, 50 ms on the phone with one.
+Every point of round 12's table holds as it did; the stills did not change but for the back of the small card,
+which has its diamond.
+
+## Round 14
+
+The basalt-design-reviewer read eleven shots of the panel once (by eye: the arena's shots are no `basalt-ui shot`
+run, so its rubric verdict is fail-closed on the missing metrics; Craft, Expression, Communication, 1 to 5). Laptop
+9 seats 4/4/4 light and dark, laptop 30 seats 3/4/4, voting 3/3/3, decided 4/3/3, consensus 3/4/3 (laptop and
+wall), phone 9 seats 4/3/3, phone 30 seats 3/3/2. Its findings, and what was done; the panel after these changes
+was read by its author only:
+
+| Finding | Now |
+|-|-|
+| A row whose names wrap kept 4 px over and under its lines, a row of one line 12 px | The names keep 8 px over and under them at any number of lines; the card's height is counted from that, to the pixel at 9 and at 30 seats |
+| After the room decided, the bars of the two ends stayed orange with no line left that says why | Once decided only the decided card keeps a colour |
+| A consensus said "Decided: 8" in the foot, on the felt and in the row | A round that agreed has no foot and no chart: one blue row |
+| The card was titled "Result" while people vote | "Votes" until the reveal |
+| A grey bar before the row of the cards face down, which has no role yet | No bar there |
+| The grey of a quiet bar in the chart was not the grey of its row's bar | One grey for both |
+| The chart's baseline, the table's rules and the rows' bars started on three lines; the ticks stood 22 px over the table's head like a second head | The chart runs from rule to rule, with 8 px under its ticks |
+| A card nobody played was a 2 px stub, at 30 seats a third of one vote | A gap: its tick and no mark |
+| On the phone nothing says in words what orange and blue mean | The line (who should talk, or what was decided) stands under the rows; at nine seats that is below the first view, which is the head and four rows |
+| A blank band of about 24 px under the one row while people vote | Unchanged: `DataPanel`'s body has a floor of 96 px (Issue 5134) |
+| "Average 6.7" stands on the felt and in the foot | Unchanged: the owner asked for both places |
+| "?" is the last step of a scale of numbers | Unchanged: a card without a number is drawn only when someone played it, after the numbers |
+| "Average 6.7" has no colon, "Decided: 8" has one | Unchanged: both are the host's words (`messages.average`, `messages.decided`) |
+| A Chinese name is drawn heavier than the Latin ones | Unchanged: the fallback face |
+
+The code review of the round (`/review`, tier deep) found nothing important and two small things. On a wide box
+only just wide enough for the panel, long next steps (German, three cards on offer) could reach the reactions at the
+strip's end: the steps now stand between two equal spaces, and the one at the end never gets smaller than the
+reactions, so long steps move towards the start. The "x" before a count is a sign the sheet writes, not a word of
+the host's: kept, and named under Limits.
+
+`make arena-score` exits 0 for the three entries: 16 of 16 each, floor passed, no axe finding in 13 states, two
+runs identical, compare mode in step. `make check-fast` passes.
+
+| Entry | Own code | Adds | 9 seats laptop | 30 seats laptop | 30 seats phone |
+|-|-|-|-|-|-|
+| table-fable | 18.4 kB | 505 kB | 33 ms, no long task | 50 ms, none | 50 ms, none |
+| table-fable-chart | 18.6 kB | 514 kB | 33 ms, none | 50 ms, one | 50 ms, one |
+| table-fable-dash | 18.4 kB | 336 kB | 50 ms, none | 50 ms, one | 67 ms, one |
+
+Worst frames of the last run, median 16.7 ms everywhere. Over this entry's last four runs the worst frame was 33 ms
+at 9 seats every time, 33 to 50 ms at 30 seats on the laptop and 33 to 67 ms on the phone, on a shared host; the
+phone draws no chart.
+
+| Shot | 1 rail and felt | 2 result | 3 reactions | 4 phone |
+|-|-|-|-|-|
+| laptop-light/9-split-reveal | holds | holds: bars for 3, 5, 8 and 13, gaps at 1, 2 and 21; four rows; "Average 6.7", "Friederike-Charlotte and Pål should talk" | holds | - |
+| laptop-dark/9-voting | holds | holds: "Votes", one row, no bar before it | holds | - |
+| phone-light/9-split-reveal | holds | holds: four rows whole; the line in words is under them, out of the first view | - | holds |
+| phone-dark/9-voting | holds | - | - | holds |
+| laptop-light/30-split-reveal | holds | holds: the rows of eight and of six names stand on two lines with room around them; the card ends at 622 of 800 px | holds | - |
+| phone-light/30-split-reveal | holds | holds, limited: two rows and the first of two lines of the third, the rest scrolls | - | holds, limited |
+| wall-light/16-unanimous-reveal | holds | holds: one blue row, twelve names on three lines, no foot | holds | - |
+| laptop-light/9-second-vote | holds | holds: "Votes", "Round 2", "x5" | holds | - |
+| laptop-light/9-unanimous-reveal | holds | holds: one blue row, no foot | holds | - |
+| phone-dark/9-split-reveal | holds | holds | - | holds |
+
 ## What stands outside the directory
 
 The owner allowed two files outside the entry in round 4 (`apps/arena/src/game-tokens.css`, `arena/package.json`),
@@ -418,12 +564,14 @@ and in round 5 the manifest's roots and a change to the contract "the way `messa
   `apps/arena/src/messages.ts` has the English and German, and says "Decide" where it said "Settle".
 - `.basalt/manifest.json`: the three entries are `parts` roots of their own beside `"arena/entries": "tokens"`, and
   are listed under `bespoke`; `basalt-ui sync` rewrote the two lint presets and five rule files from it.
-- `apps/arena/src/game-tokens.css`: `--fpp-rail` is one flat walnut, light and dark.
+- `apps/arena/src/game-tokens.css`: `--fpp-rail` is a walnut between round 4's and round 5's, light and dark
+  (round 6).
 - `e2e/arena/compare.e2e.ts` ignores React's generated ids when it compares two copies (round 4).
 - `.basalt/record.txt` is regenerated (`basalt-ui lint --stats`); `arena/package.json` and `apps/arena/package.json`
   pin basalt-ui 3.13.0.
 - Imports beyond the owner's list of round 4, allowed by the `parts` root: `basalt-ui/ui/button`,
-  `basalt-ui/ui/control-group`, `basalt-ui/ui/card`, `basalt-ui/ui/scroll-area`.
+  `basalt-ui/ui/control-group`, `basalt-ui/ui/card`, `basalt-ui/ui/scroll-area`. Since round 6 this entry imports
+  `basalt-ui/charts` (`Bars`), which is on that list.
 
 ## Filed upstream (basalt-ui)
 
@@ -439,18 +587,25 @@ and in round 5 the manifest's roots and a change to the contract "the way `messa
 
 ## Limits
 
-- On a 360 x 640 phone the panel under the table is 137 px high: the head and three rows of one line, then it scrolls;
-  the figures, the line on who should talk and the names of the people who watch are not in its first view there.
-- The bar of a row is as tall as its cell's two lines, not as the row, and stands inside the cell (Issue 5133).
+- On a 360 x 640 phone the panel under the table is 162 px high: the head and four rows of one line. A result of more
+  rows, or of rows on two lines, scrolls, and so do the line in words and the card of the people who watch.
+- The bar of a row is as tall as its cell, not as the row, and stands inside the cell (Issue 5133).
 - A side of a split that is itself on offer names nobody to talk: "should talk" is written only when both ends are
-  off the cards on offer.
+  off the cards on offer. Where only one end is, its bar is orange and no line says why.
+- While people vote the card has a blank band of about 24 px under its one row: `DataPanel`'s body floor (Issue 5134).
+- The grain runs along the table, so it crosses the rail at the two round ends instead of following it.
+- The "x" before a row's count is drawn by the sheet (generated content), like a card's label: a sign, not a word,
+  but not the host's. `messages.tally` writes the whole tally and has no form for a count alone; a reader gets that
+  tally.
+- The chart costs this entry `basalt-ui/charts`: what it adds to the room's bundle went from 337 to 505 kB gzip.
+- The card's height after the reveal is counted from the names (42 letters a line), not measured: a row that wraps
+  where the count did not expect it leaves 20 px blank under the last row or cuts 20 px of it.
 - No arena scenario ends a consensus by "vote again" or "next topic", so the cards leaving the stack were not seen;
   the same code moves them as moves the cards of a split, from another start.
 - No arena scenario has a round the host did not decide on a consensus, so the single "Decide" button was not seen.
-- The reactions stand in the bar on a wide box; only the phone has them at the bottom.
 - The controls carry no icon: `lucide-react` is no dependency of the arena.
 - On a phone with 27 players the two round ends give a name plate about 40 px, so six names there are cut; the panel
   writes every name whole.
 - Trends against earlier rounds need two revealed rounds in the view; no arena scenario has them.
-- The worst frame at 30 seats moves between 33 and 50 ms from run to run on a shared host (83 ms once on the phone
-  in `table-fable-chart`); the median holds at 16.7 ms.
+- The worst frame at 30 seats moves between 33 and 67 ms from run to run on a shared host; the median holds at
+  16.7 ms.
