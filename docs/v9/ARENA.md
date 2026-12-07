@@ -60,7 +60,7 @@ Round 1 (2026-12-03) ran the eight directions above on the opus, lead and open s
 
 ## See it in the gallery
 
-`make arena`, then `bun run --filter @fpp/arena preview` and open the address it prints (on the beta host once the arena is deployed there). Choose the entry, the scenario and the container; play, step or scrub; pick a second entry under "Compare with" to run both in step. The address bar holds the whole selection, so a link shows anyone the same frame. Each entry links its scorecard.
+At https://next.free-planning-poker.com/arena/, or locally: `make arena`, then `bun run --filter @fpp/arena preview` and open the address it prints. The beta host gets the gallery with every deploy of the site (`make site-deploy` copies it into the beta build), so an entry is there once it is merged; scorecards are not deployed, so its scorecard link works only locally. Choose the entry, the scenario and the container; play, step or scrub; pick a second entry under "Compare with" to run both in step. The address bar holds the whole selection, so a link shows anyone the same frame. Each entry links its scorecard.
 
 ## Merge an entry
 

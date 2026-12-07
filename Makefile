@@ -10,7 +10,7 @@ ANALYTICS_URL ?= https://analytics.free-planning-poker.com/health
 NEXT_ORIGIN ?= https://next.free-planning-poker.com
 NEXT_URL ?= $(NEXT_ORIGIN)/api/health
 # The site's pages verify-next probes on the beta host: each answers 200 from the Worker with the noindex header.
-NEXT_SITE_PATHS ?= / /guide
+NEXT_SITE_PATHS ?= / /guide /arena/
 
 # Compose service whose logs `make logs` tails. v1's server by default; override for
 # another container, e.g. `make logs SERVICE=fpp-analytics`, or the beta host's: `make logs SERVICE=fpp-api`.
@@ -277,7 +277,7 @@ verify-production: ## Probe production health (v1: web + server + analytics)
 	@curl -fsS $(WEB_URL) >/dev/null
 	@echo "production healthy"
 
-verify-next: ## Probe the beta host (v9): /api/health answers 200; / and /guide answer 200 with X-Robots-Tag noindex
+verify-next: ## Probe the beta host (v9): /api/health answers 200; /, /guide and /arena/ answer 200 with X-Robots-Tag noindex
 	@curl -fsS $(NEXT_URL) >/dev/null
 	@for path in $(NEXT_SITE_PATHS); do \
 		headers=$$(curl -sS -o /dev/null -D - "$(NEXT_ORIGIN)$$path") || exit 1; \
@@ -297,6 +297,7 @@ SITE_CREDENTIALS = test -n "$$CLOUDFLARE_API_TOKEN" && test -n "$$CLOUDFLARE_ACC
 site-deploy: ## Deploy apps/site's beta build: SITE_STAGE=prod (the beta host) or pr-<n> (CI only; after make site)
 	@$(SITE_CREDENTIALS)
 	@test -f apps/site/dist/beta/_headers || { echo "==> no beta build at apps/site/dist/beta: run make site first"; exit 2; }
+	@$(call step,arena gallery into the beta build (/arena/),bun run --filter '@fpp/arena' build && rm -rf apps/site/dist/beta/arena && cp -R apps/arena/dist apps/site/dist/beta/arena)
 	@$(call step,alchemy deploy ($(SITE_STAGE)),bun run alchemy deploy infra/alchemy.run.ts --stage "$(SITE_STAGE)" --yes --force)
 
 site-destroy: ## Remove a preview: make site-destroy SITE_STAGE=pr-<n> (CI only; any other stage is refused)

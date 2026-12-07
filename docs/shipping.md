@@ -119,7 +119,7 @@ The tag `v1-freeze` is not a version: `.release-it.json` sets `git.tagMatch` to 
 
 | Route on the zone (stage `prod`) | Worker | Served by |
 |-|-|-|
-| `next.free-planning-poker.com/*` | `fpp-site-beta` | the site's static assets |
+| `next.free-planning-poker.com/*` | `fpp-site-beta` | the site's static assets; `/arena/` is the table arena's gallery, which `make site-deploy` copies into the beta build |
 | `next.free-planning-poker.com/room*`, `/_room/*`, `/api/*` | none | the tunnel, Traefik and `fpp-api` |
 
 The most specific route wins, so the three routes with no Worker take their paths away from `/*`. The stack declares all four (`Cloudflare.Workers.WorkerRoute`, the three without a script); the `/*` route's script depends on the other three's ids, so it is never made before them. Stage `prod` adopts the Worker and routes that already exist, and retains them: a `destroy` of it deletes nothing. It does not touch other routes.
