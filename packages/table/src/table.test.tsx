@@ -92,6 +92,26 @@ function render(view: View, now: number, size: TableSize) {
   return new page.DOMParser().parseFromString(html, 'text/html')
 }
 
+/** What the room's privacy check leaves out: the hand, a select's options and icons. */
+const OUTSIDE = '[data-testid="deck"], select, svg'
+
+type Walked = {
+  readonly nodeType: number
+  readonly textContent: string | null
+  readonly childNodes: ArrayLike<Walked>
+  readonly matches?: (selector: string) => boolean
+}
+
+/** Every text node outside OUTSIDE on its own, so two neighbours ("Round 2", "1 spectator") never read as one number. */
+const textsOf = (node: Walked): string[] =>
+  Array.from(node.childNodes).flatMap((child) =>
+    child.nodeType === 3
+      ? [child.textContent ?? '']
+      : child.matches?.(OUTSIDE) === true
+        ? []
+        : textsOf(child),
+  )
+
 const buttons = (document: ReturnType<typeof render>, name: string) =>
   [...document.querySelectorAll('button')].filter(
     (button) => button.getAttribute('aria-label') === name || button.textContent?.trim() === name,
@@ -125,6 +145,26 @@ describe('the table at the end of every scenario', () => {
           if (revealed && vote.card !== null)
             expect(face?.getAttribute('data-card')).toBe(vote.card.label)
           if (!revealed && vote.seat !== view.self) expect(face).toBeNull()
+        }
+
+        // Before the reveal no value of the deck stands anywhere but in the hand, as the room's privacy check reads it.
+        if (!revealed) {
+          // Text and accessible names: a seat's number in an attribute (data-seat) is no vote.
+          const markup = [
+            ...textsOf(document.body),
+            ...[...document.body.querySelectorAll('[aria-label]')]
+              .filter((element) => element.closest(OUTSIDE) === null)
+              .map((element) => element.getAttribute('aria-label')),
+          ].join(' ')
+          const shown = round.deck.cards
+            .map(label)
+            .filter((value) => new RegExp(`(?<![\\w.-])${value}(?![\\w.-])`).test(markup))
+          // The counters on the felt ("4 of 8 voted", "Round 2") are numbers too: only a value that no counter shows is a leak.
+          const players = view.seats.filter((seat) => seat.role === 'player').length
+          const counters = new Set([players, round.votes.length, round.no].map(String))
+          expect(
+            shown.filter((value) => ['8', '13', '21'].includes(value) && !counters.has(value)),
+          ).toEqual([])
         }
 
         // The hand while the viewer votes, with every card of the deck.
