@@ -7,6 +7,7 @@ import { Gallery } from './gallery.tsx'
 import { installHarness } from './harness.ts'
 import './basalt.css'
 import './tokens.css'
+import './basalt.tokens.css'
 import './game-tokens.css'
 import './gallery.css'
 
