@@ -1,9 +1,10 @@
 import { currentRound } from '@fpp/room-core/view'
 import { useLingui } from '@lingui/react'
-import { useRef, useSyncExternalStore } from 'react'
+import { Suspense, useRef, useSyncExternalStore } from 'react'
 import { useAppEnv } from '../app-env.tsx'
 import {
   commandOf,
+  fxOf,
   Table,
   tableEffects,
   tableMessages,
@@ -18,7 +19,10 @@ import { useRoomClock } from './use-room-clock.ts'
 /** The table's clock moves only while the round counts down to something: the reveal countdown or the round timer. */
 const TICK_MS = 250
 
-/** The table in the box the layout gives it, with the room's view, the person's preferences and the catalogue's words. */
+/**
+ * The table in the box the layout gives it, with the room's view, the person's preferences and the catalogue's words. It
+ * is docked: the round dock under it shows the topic, the timer, the reveal and what follows it (features/round).
+ */
 export function TableStage() {
   const env = useAppEnv()
   const { i18n } = useLingui()
@@ -38,21 +42,31 @@ export function TableStage() {
     (feature) => feature.center !== undefined && (feature.centerShown?.(room) ?? true),
   )?.center
   return (
-    <div ref={box} data-testid="table" className="flex min-h-96 flex-col">
+    // The table fills exactly this box. 640 px high is the least its layout holds 30 seats in (packages/table, layout.ts),
+    // and the box never changes with the round, so no plate moves when the docks below it grow.
+    <div ref={box} data-testid="table" className="h-160">
       {view === null ? null : (
-        <Table
-          view={tableView(view, state.ownVote)}
-          now={now}
-          size={size}
-          preferences={tablePreferences(prefs, { dark, reducedMotion })}
-          messages={tableMessages(i18n.locale)}
-          onIntent={(intent) => {
-            const command = commandOf(intent, view)
-            if (command !== null) void run(command)
-          }}
-          effects={tableEffects(state.effects)}
-          {...(Center === undefined ? {} : { center: <Center /> })}
-        />
+        // The table is a chunk of its own; until it has loaded the box stays empty.
+        <Suspense fallback={null}>
+          <Table
+            view={tableView(view, state.ownVote)}
+            now={now}
+            size={size}
+            preferences={tablePreferences(prefs, { dark, reducedMotion })}
+            messages={tableMessages(i18n.locale)}
+            onIntent={(intent) => {
+              // A reaction is an effect, sent as it is thrown; one the client drops (faster than its rate limit, or offline) is
+              // simply not drawn, as a missed throw. Every other intent is a command.
+              const fx = fxOf(intent)
+              if (fx !== null) return void room.room.sendFx(fx)
+              const command = commandOf(intent, view)
+              if (command !== null) void run(command)
+            }}
+            effects={tableEffects(state.effects)}
+            docked
+            {...(Center === undefined ? {} : { center: <Center /> })}
+          />
+        </Suspense>
       )}
     </div>
   )

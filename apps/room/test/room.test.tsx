@@ -822,6 +822,10 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
     await ann.click(pokes()[0]!)
     expect(ben.byId('room-notice').textContent).toBe('Ann is waiting for your card')
     expect(cleo.maybeById('room-notice')).toBeNull()
+    // The poke lands on the poked person's table alone.
+    expect(ben.byId('table').textContent).toContain('👉')
+    expect(ann.byId('table').textContent).not.toContain('👉')
+    expect(cleo.byId('table').textContent).not.toContain('👉')
     expect(resting()).toEqual([true, true])
     await world.advance(2_000)
     expect(resting()).toEqual([false, false])
@@ -830,7 +834,26 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
     await close()
   })
 
-  test('a reveal with a seat still thinking asks first, from the button and from the table; with every card in it reveals at once', async () => {
+  test("a reaction thrown from the table lands on every seat's table, and none is offered once the room turns them off", async () => {
+    const { world, seats, close } = await table(['Ann', 'Ben'], 2)
+    const [ann, ben] = seats as [Tab, Tab]
+    const thrower = (seat: Tab) =>
+      [...seat.byId('table').querySelectorAll('button')].find(
+        (button) => button.getAttribute('aria-label') === 'Throw 🎉',
+      )
+    const party = (seat: Tab) => (seat.byId('table').textContent ?? '').split('🎉').length - 1
+    const before = party(ben)
+    await ann.click(thrower(ann)!)
+    expect(party(ben)).toBe(before + 1)
+    expect(party(ann)).toBe(before + 1)
+
+    await inSettings(world, ann, () => ann.click(found('setting-reactions')!))
+    expect(thrower(ann)).toBeUndefined()
+    expect(thrower(ben)).toBeUndefined()
+    await close()
+  })
+
+  test('a reveal with a seat still thinking asks first, again after a refusal; with every card in it reveals at once', async () => {
     const { seats, close } = await table(['Ann', 'Ben'], 2)
     const [ann, ben] = seats as [Tab, Tab]
     expect((ann.byId('reveal') as HTMLButtonElement).disabled).toBe(true)
@@ -841,10 +864,13 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
     await ann.click(found('reveal-cancel')!)
     expect(stateOf(ann)).toBe('voting')
 
-    const onTable = [...ann.byId('table').querySelectorAll('button')].find(
-      (button) => button.textContent === 'Reveal cards',
-    )!
-    await ann.click(onTable)
+    // The docked table draws no reveal of its own: the round bar's is the one button (TableProps.docked).
+    expect(
+      [...ann.byId('table').querySelectorAll('button')].some(
+        (button) => button.textContent === 'Reveal cards',
+      ),
+    ).toBe(false)
+    await ann.click(ann.byId('reveal'))
     expect(stateOf(ann)).toBe('voting')
     await ann.click(found('reveal-confirm')!)
     expect(stateOf(ann)).toBe('revealed')
@@ -1511,12 +1537,16 @@ describe('the settings', () => {
     })
     type Fiber = {
       readonly type: unknown
+      /** The lazy wrapper for a component loaded on demand, as the table is. */
+      readonly elementType: unknown
       readonly memoizedProps: { readonly preferences?: unknown }
       readonly child: Fiber | null
       readonly sibling: Fiber | null
     }
     const find = (fiber: Fiber | null): Fiber | null =>
-      fiber === null || fiber.type === Table ? fiber : (find(fiber.child) ?? find(fiber.sibling))
+      fiber === null || fiber.elementType === Table
+        ? fiber
+        : (find(fiber.child) ?? find(fiber.sibling))
     const received = () => find(ann.root() as Fiber)?.memoizedProps.preferences
     expect(received()).toEqual({
       calm: false,
@@ -1658,7 +1688,7 @@ describe('the settings', () => {
     await ben.unmount()
   })
 
-  test("two seats see each other's picture on the table and in the people list, the one the settings preview shows", async () => {
+  test("two seats see each other's picture in the people list, the one the settings preview shows, and none on the table", async () => {
     const world = createWorld()
     const ann = await openSeat(world, {
       path: `/room/${ADDRESS}`,
@@ -1684,8 +1714,9 @@ describe('the settings', () => {
     expect(anns).toBe(preview)
     expect(bens).not.toBe(preview)
     expect(inRail(ann)).toEqual([anns!, bens!])
-    expect(onTable(ann)).toEqual([anns!, bens!])
-    expect(onTable(ben)).toEqual([anns!, bens!])
+    // The picked table names people without pictures (docs/v9/evidence/table-pick.md).
+    expect(onTable(ann)).toEqual([])
+    expect(onTable(ben)).toEqual([])
     await ann.unmount()
     await ben.unmount()
   })

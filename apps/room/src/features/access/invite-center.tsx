@@ -14,7 +14,8 @@ export function InviteCenter() {
   return (
     <div data-testid="invite-center" className="mx-auto flex w-full max-w-md flex-col gap-3 p-2">
       <p className="font-semibold">{t`Invite your team`}</p>
-      <p className="text-muted-foreground">{t`Whoever opens this link takes a seat at your table.`}</p>
+      {/* On the felt the words take the table's chalk: a muted ink is lost on the green. */}
+      <p>{t`Whoever opens this link takes a seat at your table.`}</p>
       <Invitation link={inviteLink(env.origin, slug, code)} code={code} />
     </div>
   )

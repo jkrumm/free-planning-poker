@@ -24,7 +24,8 @@ The room app: a Vite SPA, client only, served by the API under `/room` and `/_ro
 Conventions every room row keeps:
 
 - **The topic queue is a panel, never a settings section** (`features/topics`): the end-to-end suite uses it without opening anything. One `topic.add` stays under the runtime's 16 KiB frame (`topics.rules.ts`); a longer frame closes the socket.
-- **Layout follows the room's container** (`src/shell/layout.ts`: 1100 and 700 px), never the viewport. Panels sit beside the table from 1100 px and open as sheets below; the people rail is on the page at every width; settings are one sheet at every width.
+- **Layout follows the room's container** (`src/shell/layout.ts`: 1100 and 700 px), never the viewport. The table spans the room's width in a box 640 px high that no round state changes (`src/shell/table-stage.tsx`), so it reaches its own wide layout, result column included, from 1132 px; the docks stand under it. From 1100 px the people rail and the panels stand beside the docks, under the table, and open as sheets below; settings are one sheet at every width.
+- **The table is docked** (`TableProps.docked`): the round dock (`features/round`) owns the topic, timer, reveal, voting again and the next topic with the suite's ids, the table the cards, hand, reactions, result card and Decide.
 - **Every visible string is a message**, English and German in the same change (rule `strings.md`). Name a value before a message uses it (`const name = seat.name`, then `t\`Remove ${name}\``).
 - **No number that could be a card outside the hand.** The suite's privacy check searches the page for 8, 13 and 21 as tokens of their own, SVG path data included: a lucide icon whose path holds one (`UserX`, `House`) fails it. Check a new icon before using it.
 - **Nothing reads `window` or storage but `main.tsx`**; a component takes `useAppEnv()`. That lets the tests run the app on the simulator's network and clock.
@@ -40,7 +41,7 @@ Conventions every room row keeps:
 
 ## Proving a screen
 
-A row that touches the interface adds each screen's state to `test/ui/cases.ts` (a fixture in `fixtures.ts` where it needs one) and its screenshot cases to `SHOTS`, runs `make ui-shots STATES=<pattern>` and looks at the PNGs in `ui-shots/`, then `make ui-shots-update STATES=<pattern>` and commits the baselines. `make ui-test` must pass: axe, the overflow check in the pseudo-locale (no ellipsis anywhere: text wraps) and the comparison. Baselines are written in the pinned container only. Details: `docs/development.md`, Interface tests.
+A row that touches the interface adds each screen's state to `test/ui/cases.ts` (a fixture in `fixtures.ts` where it needs one) and its screenshot cases to `SHOTS`, runs `make ui-shots STATES=<pattern>` and looks at the PNGs in `ui-shots/`, then `make ui-shots-update STATES=<pattern>` and commits the baselines. `make ui-test` must pass: axe, the overflow check in the pseudo-locale (no ellipsis anywhere: text wraps) and the comparison. One cut is allowed: a name the table's plate ellipsises, because a plate keeps its size while cards land and turn; the check accepts it only where the whole name is the seat's accessible name and stands whole in the people rail (`test/ui/overflow.ts`). Baselines are written in the pinned container only. Details: `docs/development.md`, Interface tests.
 
 ## Tests
 

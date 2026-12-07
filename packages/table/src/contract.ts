@@ -118,10 +118,13 @@ export type ResultMessages = {
   readonly decided: string
   /** The title of the card that lists who watches: "Spectators". */
   readonly spectators: string
-  /** "Mara and Ngozi should talk": who voted lowest and who highest; each side is a list of names, or `those`. */
-  readonly talk: (input: { readonly lowest: string; readonly highest: string }) => string
-  /** "the 3 on 2": a side of `talk` that is too many people to name. */
-  readonly those: (input: { readonly count: number; readonly label: string }) => string
+  /**
+   * "Mara and Ngozi should talk": who voted lowest and who highest; each side is a list of names, or `those`.
+   * Optional: the picked table shows no such line (docs/v9/evidence/table-pick.md), only the arena's entries do.
+   */
+  readonly talk?: (input: { readonly lowest: string; readonly highest: string }) => string
+  /** "the 3 on 2": a side of `talk` that is too many people to name. Optional with `talk`. */
+  readonly those?: (input: { readonly count: number; readonly label: string }) => string
   /** "3 of 8 on 5": how many played the most common card. */
   readonly agreementOn: (input: {
     readonly count: number
@@ -233,6 +236,13 @@ export type TableProps = {
   readonly center?: ReactNode
   /** Reactions and pokes in flight, oldest first. */
   readonly effects: readonly TableEffect[]
+  /**
+   * The host draws the round's own strip beside the table (the room's round dock): the topic, the round and the timer,
+   * the reveal and the countdown's cancel, voting again and the next topic. The table then leaves those out and gives
+   * the top strip's room to the felt; it keeps the cards, the hand, the reactions, the result and Decide. Absent: the
+   * table draws them all.
+   */
+  readonly docked?: boolean
 }
 
 /** What an entry says about itself. */

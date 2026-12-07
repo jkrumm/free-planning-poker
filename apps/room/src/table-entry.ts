@@ -1,16 +1,15 @@
 /**
- * The one module that imports a table (docs/v9/TABLE-BRIEF.md, The contract): the arena's reference entry until
- * row v9-table-mount names the picked table from packages/table instead. Everything the contract
+ * The one module that imports a table (docs/v9/TABLE-BRIEF.md, The contract): the picked table of packages/table
+ * (v9-table-pick, docs/v9/evidence/table-pick.md). Everything the contract
  * asks of a host is built here: the messages from the catalogue, the preferences, the view with the own vote as the
  * person sees it, and the command each intent becomes.
  *
  * The table's `now` is the device clock (docs/v9/ARCHITECTURE.md, Client): the view's deadlines are the server's times,
- * and the protocol carries no clock of its own yet. The client's effects reach the table as they arrive; throwing a
- * reaction from the table is wired by row v9-table-mount.
+ * and the protocol carries no clock of its own yet. The client's effects reach the table as they arrive, and a reaction
+ * the table throws goes out as an effect (`fxOf`).
  */
-import { entry } from '@fpp/arena-entries/reference'
 import type { Prefs, RoomClientState, RoomEffect } from '@fpp/room-client'
-import { findCard, type Card, type Command, type View } from '@fpp/room-core/types'
+import { findCard, type Card, type Command, type Fx, type View } from '@fpp/room-core/types'
 import type {
   Intent,
   Preferences,
@@ -21,16 +20,23 @@ import type {
   TableSize,
 } from '@fpp/table/contract'
 import { plural, t } from '@lingui/core/macro'
+import { lazy } from 'react'
 
 export type { TableProps, TableSize }
 
-/** The table component of the entry this room mounts. */
-export const Table = entry.Table
+/**
+ * The table component, loaded as a chunk of its own when the room first draws it: its chart, data table and menu
+ * stay out of the room's entry (scripts/budget.ts).
+ */
+export const Table = lazy(() => import('@fpp/table').then((module) => ({ default: module.Table })))
 
 /** What a poke looks like on a table that draws effects as emoji. */
 const POKE = '👉'
 
-/** The client's effects as the contract's. */
+/**
+ * The client's effects as the contract's. The table draws a poke for the person poked alone, and none of them in a
+ * calm room or one that switched reactions off.
+ */
 export const tableEffects = (effects: readonly RoomEffect[]): readonly TableEffect[] =>
   effects.map((effect) => {
     const base = { id: effect.id, from: effect.from, at: effect.at }
@@ -90,6 +96,8 @@ export function tableMessages(locale: string): TableMessages {
       const label = cardName(chosen)
       return t`Settle on ${label}`
     },
+    decide: t`Decide`,
+    remove: (name) => t`Remove ${name}`,
     react: ({ emoji, name }) => (name === null ? t`Throw ${emoji}` : t`Throw ${emoji} at ${name}`),
     reactions: REACTIONS,
     progress: ({ voted, players }) =>
@@ -110,6 +118,31 @@ export function tableMessages(locale: string): TableMessages {
     round: (no) => t`Round ${no}`,
     spectators: (count) => plural(count, { one: '# spectator', other: '# spectators' }),
     tally: ({ label, count }) => t`${count} × ${label}`,
+    result: {
+      title: t`Result`,
+      waiting: t`Reveal the cards to see who voted what.`,
+      card: t`Card`,
+      votes: t`Votes`,
+      names: t`Voted by`,
+      median: t`Median`,
+      average: t`Average`,
+      spread: t`Spread`,
+      agreement: t`Agreement`,
+      suggested: t`Suggested`,
+      lowest: t`Lowest`,
+      highest: t`Highest`,
+      distribution: t`Distribution`,
+      whoVotedWhat: t`Who voted what`,
+      range: ({ low, high }) => t`${low} to ${high}`,
+      agreementOn: ({ count, total, label }) => t`${count} of ${total} on ${label}`,
+      extremes: ({ lowest, highest }) => t`${lowest} voted lowest, ${highest} highest`,
+      decided: t`Decided`,
+      spectators: t`Spectators`,
+      apart: (cards) => plural(cards, { one: '# card apart', other: '# cards apart' }),
+      votesPerCard: t`Votes per card`,
+      perRound: (figure) => t`${figure} per round`,
+      reads: ({ figure, value }) => t`${figure}: ${value}`,
+    },
   }
 }
 
@@ -145,8 +178,8 @@ export function tableView(view: View, ownVote: RoomClientState['ownVote']): View
 }
 
 /**
- * The command an intent becomes, for the round the view shows. `react` is no command and nothing throws it yet, so it
- * is dropped, as the contract allows for any intent the room would refuse.
+ * The command an intent becomes, for the round the view shows. `react` is no command but an effect (`fxOf`), so it
+ * has none.
  */
 export function commandOf(intent: Intent, view: View): Command | null {
   const round = view.activity.current
@@ -170,4 +203,11 @@ export function commandOf(intent: Intent, view: View): Command | null {
     case 'react':
       return null
   }
+}
+
+/** The effect an intent becomes: a thrown reaction, at a seat or at the table. Every other intent is a command. */
+export function fxOf(intent: Intent): Fx | null {
+  return intent.type === 'react'
+    ? { type: 'seat.react', payload: { emoji: intent.emoji, to: intent.to } }
+    : null
 }

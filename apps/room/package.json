@@ -9,7 +9,6 @@
     "check": "lingui extract --clean --config ../../packages/i18n/lingui.config.ts && lingui compile --strict --config ../../packages/i18n/lingui.config.ts && basalt-ui lint && bun run build"
   },
   "dependencies": {
-    "@fpp/arena-entries": "workspace:*",
     "@fpp/i18n": "workspace:*",
     "@fpp/room-client": "workspace:*",
     "@fpp/room-core": "workspace:*",

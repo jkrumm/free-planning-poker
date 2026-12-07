@@ -2,7 +2,9 @@
  * The overflow check of every case: no element's text is clipped, ellipsised or wider than its box, and the document
  * does not scroll sideways. A finding names the element's test id (the nearest one around it) and the locale. It needs
  * layout, so it runs in the browser. A box that scrolls on purpose (`overflow: auto` or `scroll`) and text hidden for
- * the eye alone (a box of one pixel) are not findings.
+ * the eye alone (a box of one pixel) are not findings. Neither is a name the table's plate cuts with an ellipsis where
+ * the whole name is the seat's accessible name and stands whole in the people rail: a plate keeps its size while cards
+ * land and turn, so it cannot wrap (apps/room/AGENTS.md, Proving a screen).
  */
 import { expect, type Page } from '@playwright/test'
 
@@ -27,6 +29,25 @@ export function overflowFindings(page: Page): Promise<readonly string[]> {
       return canvas.measureText(text).width
     }
 
+    // A cut name that is said and shown whole elsewhere: hidden from a reader, inside the accessible name of what
+    // holds it, and a name of the people rail.
+    const railNames = new Set(
+      [...document.querySelectorAll('[data-testid=seats] [data-testid=seat-name]')].map((name) =>
+        name.textContent!.trim(),
+      ),
+    )
+    const standsWhole = (element: HTMLElement, style: CSSStyleDeclaration) => {
+      const name = element.textContent!.trim()
+      const label = element.parentElement?.closest('[aria-label]')?.getAttribute('aria-label') ?? ''
+      return (
+        style.textOverflow === 'ellipsis' &&
+        element.getAttribute('aria-hidden') === 'true' &&
+        name !== '' &&
+        label.includes(name) &&
+        railNames.has(name)
+      )
+    }
+
     const root = document.documentElement
     if (root.scrollWidth > root.clientWidth + SLACK)
       findings.add(
@@ -38,6 +59,7 @@ export function overflowFindings(page: Page): Promise<readonly string[]> {
       const style = getComputedStyle(element)
       const box = element.getBoundingClientRect()
       if (style.visibility === 'hidden' || box.width <= 1 || box.height <= 1) continue
+      if (standsWhole(element, style)) continue
 
       const control =
         element instanceof HTMLInputElement ||

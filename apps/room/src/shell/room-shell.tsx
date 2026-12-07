@@ -33,8 +33,9 @@ const SAID = {
 } as const
 
 /**
- * The room's frame (docs/v9/UX.md, The room; Layout by size): one bar, the table with the docked strips under it, the
- * people rail, the panels beside the table from 1100 px of the room's own width and as sheets below, the settings
+ * The room's frame (docs/v9/UX.md, The room; Layout by size): one bar, the table across the whole width with the docked
+ * strips under it, the people rail, the panels beside the docks from 1100 px of the room's own width (the table keeps
+ * the width for its own result column) and as sheets below, the settings
  * sheet, the command palette and the live region. What is in it comes from the features (`src/features/index.ts`);
  * `children` is the route's content, the table or a feature's page.
  */
@@ -153,49 +154,52 @@ export function RoomShell(props: { readonly slug: string; readonly children: Rea
             onOpenPanel={setPanel}
             onOpenPalette={() => setPaletteOpen(true)}
           />
-          <div className="flex flex-1 items-start gap-4 p-4">
-            <main className="flex min-w-0 flex-1 flex-col gap-4">
-              {notice === null || notice.session !== room.session ? null : (
-                <Alert tone="warn" data-testid="notice">
-                  {notice.kind === 'offline'
-                    ? t`You are offline. Try again when the connection is back.`
-                    : t`The room did not accept that.`}
-                </Alert>
-              )}
-              {passing === null ? null : (
-                <Alert tone="info" data-testid="room-notice">
-                  {passing.text}
-                </Alert>
-              )}
-              {open ? (
-                <>
-                  {Screen === undefined ? null : <Screen />}
-                  {props.children}
-                  {docks.map(({ feature, Dock }) => (
-                    <Dock key={feature} />
-                  ))}
-                  {wide ? null : <PeopleRail />}
-                </>
-              ) : (
-                <div className="flex min-h-96 flex-1 items-center justify-center">
-                  {Screen === undefined ? null : <Screen />}
+          <main className="flex min-w-0 flex-1 flex-col gap-4 p-4">
+            {notice === null || notice.session !== room.session ? null : (
+              <Alert tone="warn" data-testid="notice">
+                {notice.kind === 'offline'
+                  ? t`You are offline. Try again when the connection is back.`
+                  : t`The room did not accept that.`}
+              </Alert>
+            )}
+            {passing === null ? null : (
+              <Alert tone="info" data-testid="room-notice">
+                {passing.text}
+              </Alert>
+            )}
+            {open ? (
+              <>
+                {Screen === undefined ? null : <Screen />}
+                {props.children}
+                <div className="flex items-start gap-4">
+                  <div className="flex min-w-0 flex-1 flex-col gap-4">
+                    {docks.map(({ feature, Dock }) => (
+                      <Dock key={feature} />
+                    ))}
+                    {wide ? null : <PeopleRail />}
+                  </div>
+                  {wide ? (
+                    // A region, not an aside: it stands inside the main content, beside the docks under the table.
+                    <section
+                      aria-label={t`People and panels`}
+                      className="flex w-96 shrink-0 flex-col gap-4"
+                    >
+                      <PeopleRail />
+                      {panels.map(({ feature, title: panelTitle, Panel }) => (
+                        <PanelCard key={feature} feature={feature} title={i18n._(panelTitle)}>
+                          <Panel />
+                        </PanelCard>
+                      ))}
+                    </section>
+                  ) : null}
                 </div>
-              )}
-            </main>
-            {open && wide ? (
-              <aside
-                aria-label={t`People and panels`}
-                className="flex w-96 shrink-0 flex-col gap-4"
-              >
-                <PeopleRail />
-                {panels.map(({ feature, title: panelTitle, Panel }) => (
-                  <PanelCard key={feature} feature={feature} title={i18n._(panelTitle)}>
-                    <Panel />
-                  </PanelCard>
-                ))}
-              </aside>
-            ) : null}
-          </div>
+              </>
+            ) : (
+              <div className="flex min-h-96 flex-1 items-center justify-center">
+                {Screen === undefined ? null : <Screen />}
+              </div>
+            )}
+          </main>
           <PanelSheet
             feature={open && !wide ? panel : null}
             onClose={() => setPanel(null)}

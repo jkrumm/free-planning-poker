@@ -78,6 +78,8 @@ export type LayoutInput = {
   readonly handCount: number
   /** How many reactions the person may throw; none in a calm room. */
   readonly reactionCount: number
+  /** The host draws the round's strip (`TableProps.docked`): no bar above the table. */
+  readonly docked?: boolean
 }
 
 const clamp = (low: number, value: number, high: number) => Math.min(high, Math.max(low, value))
@@ -394,7 +396,7 @@ function place(input: {
 }
 
 export function layoutOf(input: LayoutInput): Layout {
-  const { size, players, handCount, reactionCount } = input
+  const { size, players, handCount, reactionCount, docked = false } = input
   const zoom =
     size.width >= 1600 ? Math.round(Math.min(size.width / 1280, size.height / 720) * 100) / 100 : 1
   const box = { w: size.width / zoom, h: size.height / zoom }
@@ -408,8 +410,9 @@ export function layoutOf(input: LayoutInput): Layout {
   const mainW = wide ? box.w - 2 * pad - sideW - 20 : box.w - 2 * pad
   // The bar runs across the whole box: one line on a wide box, two on a narrow one (the topic and the timer, then
   // the round and who watches).
-  const bar: Rect = { x: pad, y: pad, w: box.w - 2 * pad, h: wide ? 40 : 38 }
-  const top = bar.y + bar.h + (wide ? 12 : 4)
+  // A docked table has no bar: the host shows the round beside it.
+  const bar: Rect = { x: pad, y: pad, w: box.w - 2 * pad, h: docked ? 0 : wide ? 40 : 38 }
+  const top = docked ? pad : bar.y + bar.h + (wide ? 12 : 4)
   const stepsH = wide ? 44 : 40
   // On a narrow box the reactions are a row of their own at the head of the strip under the table; on a wide one
   // they stand at the end of that strip, beside the hand, which leaves them their room on both sides so it stays

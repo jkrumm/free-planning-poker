@@ -31,10 +31,14 @@
   padding-block-start: calc(var(--basalt-space) * 2);
 }
 
-/* Before the reveal the chart is drawn but takes no room and is not seen. */
+/* Before the reveal the chart is drawn but takes no room and is not seen: it clips itself, so it never reaches past a
+ * small card's body (a room nobody has voted in). */
 .chartIdle {
   position: absolute;
   inset-inline: 0;
+  block-size: 0;
+  padding-block-start: 0;
+  overflow: clip;
   visibility: hidden;
 }
 
