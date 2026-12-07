@@ -8,6 +8,7 @@ The owner's verdict on this Spec is `looks_good`, and his Decision on the rail i
 |-|-|
 | The table as a whole: the oval with the lit felt, the plain portrait cards and their back, names without pictures, the flip wave, the gathering on consensus, the animated reset, the result card (distribution chart, rows of value, count and names, orange outliers, blue suggestions, the average in the foot), Decide with the neighbouring candidates, the voting timer in the top strip, the reactions beside the hand | table-fable |
 | Nothing | the round-1 entries, table-fable-chart, table-fable-dash |
+| The room keeps the reference entry until row `v9-table-mount`: in the shell's box (about 840 x 430 px at 1280) the table fell back to its phone layout and failed the room's overflow check | this row's measurement |
 | A flat brown rail; no "should talk" line; spectators under the result; on the phone a framed result, a three-part control row and a smaller hand; one smaller seat step for 26 to 30 players in a low box; the `kick` intent from a plate's menu | the owner's open points and this row |
 
 
