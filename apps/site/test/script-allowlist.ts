@@ -54,16 +54,19 @@ const landingChunks = [
   'sparkline',
   'stat-card-parts',
   'stat-row',
-  // The ways in (ways.client.ts), emitted as a file because it shares the room's value parsers with the islands.
-  'index.astro_astro_type_script_index_0_lang',
 ].map((name) => ({
   match: `_astro/${name}.`,
-  reason: `v9-site-landing: a file of the landing page's islands or its ways in (${name}), imported when its island is in view.`,
+  reason: `v9-site-landing: a file of the landing page's islands (${name}), imported when its island is in view.`,
 }))
 
 export const allowlist: readonly AllowedScript[] = [
   ...islandChunks,
   ...landingChunks,
+  {
+    match: '_astro/index.astro_astro_type_script_index_0_lang.',
+    reason:
+      "v9-site-landing: the landing page's ways-in script (src/components/landing/ways.client.ts), emitted as a file because it shares the room's value parsers with the islands. Loaded at first paint, not when an island is in view.",
+  },
   {
     match:
       'analytics.html: <script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()}',
