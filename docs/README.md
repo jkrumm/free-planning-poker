@@ -11,7 +11,7 @@ One line per file under `docs/`. v9 is the contract for `master`; the files mark
 | `error-handling-patterns.md` | `recordError` examples for the v9 facade |
 | `site-look.md` | how the site takes basalt-ui's site profile: layout, header and footer, tokens, theme, scripts, read on reach from `apps/site/AGENTS.md` |
 | `site-content.md` | the rules for the site's comparisons, glossary and guides, read on reach from `apps/site/AGENTS.md` |
-| `img/round.webp` | the recording in the root `README.md`, at most 500 kB (`apps/site/scripts/readme.test.ts`). To record again: `make arena-score ENTRY=table`, take `arena/scores/table/reveal-9-split-reveal.webm` at 12.5 fps and 960 px wide with ffmpeg, join the frames with `img2webp -loop 0 -lossy -q 80 -m 6 -d 80`, the last held 3 s |
+| `img/round.webp` | the recording in the root `README.md`, at most 500 kB (`apps/site/scripts/readme.test.ts`). To record again: `make arena-score ENTRY=table`, take `arena/scores/table/reveal-9-split-reveal.webm` at 12.5 fps and 960 px wide with ffmpeg, drop the blank and fading frames at the start, join the frames with `img2webp -loop 0 -lossy -q 80 -m 6 -d 80`, the last held 3 s |
 | `site-stats.md` | the statistics page: its build-time snapshot, islands and browser test, read on reach from `apps/site/AGENTS.md` |
 | `shipping.md` | the two branches, fixing and redeploying v1, Vercel, branch protection, releases, verify and monitor |
 | `v9/ARCHITECTURE.md` | what the system is: invariants, topology, repo map, stack, room model, protocol, server, data model, HTTP API, client, measurement, testing, cutover |
