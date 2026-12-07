@@ -42,6 +42,10 @@ The marketing site: Astro 7.4, static output, on basalt-ui's `site` profile (`.b
 - `/llms.txt` (`src/pages/llms.txt.ts`) and the `.md` twins: `src/pages/[section]/[...slug].md.ts` for entries, `src/pages/guide.md.ts` for the pillar.
 - IndexNow: `make indexnow` (`scripts/indexnow.ts`) sends the URLs whose sitemap entry is new or whose lastmod moved, skips on beta, and `DRY_RUN=1` lists them; the key file `public/<key>.txt` is committed because the protocol serves it publicly. `deploy-site.yml` calls it after the deploy.
 
+## The landing page
+
+Before changing `src/pages/index.astro` or `src/components/landing`, Read `src/components/landing/AGENTS.md`.
+
 ## Structured data and social images
 
 Before changing `src/components/schema`, `src/layouts/base.astro` or `src/integrations`, Read `src/components/schema/AGENTS.md`.

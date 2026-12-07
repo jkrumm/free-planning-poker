@@ -20,7 +20,8 @@ const types: Record<string, string> = {
 }
 
 async function file(route: Route, path: string): Promise<void> {
-  const name = extname(path) === '' ? `${path}.html` : path
+  // `/` is index.html, as Workers static assets serve it.
+  const name = path === '/' ? '/index.html' : extname(path) === '' ? `${path}.html` : path
   try {
     await route.fulfill({
       body: await readFile(join(dist, name)),

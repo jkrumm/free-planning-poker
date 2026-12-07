@@ -54,9 +54,11 @@ describe.each(realOutputs)('the look, build %s', (output) => {
     }
   })
 
-  test('every page sets its words in the prose sheet', async () => {
+  // The landing page is built from basalt-ui's landing blocks, which set their own type and measure.
+  test('every page but the landing page sets its words in the prose sheet', async () => {
     for (const page of await pages())
-      expect(await readText(root, page), page).toContain('data-slot="prose"')
+      if (page !== 'index.html')
+        expect(await readText(root, page), page).toContain('data-slot="prose"')
   })
 })
 

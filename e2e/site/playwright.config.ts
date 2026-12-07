@@ -1,6 +1,6 @@
 /**
- * The statistics page in a browser (`make site-browser`, after `make site`): which scripts load when, and what its
- * islands show when the API answers and when it does not. The bundled headless shell, never an installed Chrome.
+ * The statistics page and the landing page in a browser (`make site-browser`, after `make site`): which scripts load
+ * when, what the islands show, and the landing page's ways in. The bundled headless shell, never an installed Chrome.
  */
 import { defineConfig } from '@playwright/test'
 

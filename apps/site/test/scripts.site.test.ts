@@ -13,7 +13,7 @@ test('every allowlist entry names its page and gives a reason', () => {
   for (const entry of allowlist) {
     expect(entry.reason.length).toBeGreaterThan(40)
     // A script of a named page, or one emitted file named by its chunk.
-    expect(entry.match).toMatch(/^[\w./-]*\.html: <script|^_astro\/[\w-]+\.$/)
+    expect(entry.match).toMatch(/^[\w./-]*\.html: <script|^_astro\/[\w.-]+\.$/)
   }
   expect(allowlist.map((entry) => entry.match)).toEqual([
     '_astro/figures.',
@@ -28,8 +28,40 @@ test('every allowlist entry names its page and gives a reason', () => {
     '_astro/react.',
     '_astro/react-dom.',
     '_astro/motion.',
+    ...[
+      'hero-island',
+      'reveal-tile',
+      'grow-tile',
+      'decks-tile',
+      'insights-tile',
+      'invite-tile',
+      'table-messages',
+      'icu',
+      'types.entry',
+      'mark',
+      'card',
+      'card-tick',
+      'sheet',
+      'focus',
+      'focus-handle',
+      'action-menu-items',
+      'board-layout',
+      'gallery-layout',
+      'list-link',
+      'object-menu',
+      'object-menu-popup',
+      'overlay-sheet',
+      'size-classes',
+      'sparkline',
+      'stat-card-parts',
+      'stat-row',
+      'index.astro_astro_type_script_index_0_lang',
+    ].map((name) => `_astro/${name}.`),
     'analytics.html: <script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()}',
     'analytics.html: <script>(function(){function e(t){"@babel/helpers - typeof"',
+    'index.html: <script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()}',
+    'index.html: <script>(function(){function e(t){"@babel/helpers - typeof"',
+    'index.html: <script type="module" src="/_astro/index.astro_astro_type_script_index_0_lang.',
     '.html: <script>(function(){var d=document.documentElement,a="data-theme",c=null,v;',
     '.html: <script>(function(){var d=document,r=d.documentElement,k="basalt:scheme"',
     'contact.html: <script type="module">',

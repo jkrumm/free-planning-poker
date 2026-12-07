@@ -1,17 +1,30 @@
 ---
+import { SiteQuestionList } from 'basalt-ui/static'
 import { strings } from '../../strings.en.ts'
 import { faqPage, type QuestionInput } from './faq-page.ts'
 import { jsonLd } from './json-ld.ts'
 
 interface Props {
   questions: readonly QuestionInput[]
+  /** The landing page shows them as basalt-ui's question list, each answer opening on its own; other pages as a list. */
+  list?: 'definitions' | 'details'
+  /** The section's heading; "Questions" by default. */
+  title?: string
 }
 
-const { questions } = Astro.props
+const { questions, list = 'definitions', title = strings.questionsHeading } = Astro.props
 ---
 
 {
-  questions.length > 0 && (
+  questions.length > 0 && list === 'details' && (
+    <section id="questions">
+      <SiteQuestionList title={title} questions={questions} />
+      <script type="application/ld+json" is:inline set:html={jsonLd(faqPage(questions))} />
+    </section>
+  )
+}
+{
+  questions.length > 0 && list === 'definitions' && (
     <section>
       <h2>{strings.questionsHeading}</h2>
       <dl>
