@@ -1,7 +1,8 @@
 /**
  * The table's geometry, in CSS pixels, from the box the host gives it. Everything the stylesheet places arrives from
- * here as a custom property, so the browser lays out exactly what was checked here: no card or name overlaps another,
- * in any box.
+ * here as a custom property, so the browser lays out exactly what was checked here: no card or name overlaps another
+ * in a box 360 to 1920 px wide and at least 640 px high (layout.test.ts). In a lower box no step may fit, and the last,
+ * smallest step stands regardless: the host gives the table a box that tall (row v9-table-mount).
  *
  * The table is a stadium (two straight sides, two round ends) seen from above: lying on a laptop and a wall screen,
  * standing on a phone. A seat is a name plate on the rail, evenly spaced, the viewer at the bottom centre and the

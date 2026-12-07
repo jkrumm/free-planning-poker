@@ -47,7 +47,7 @@ Eleven modules. The dependency arrows only point down this table.
 | Path | Package | Holds | May import |
 |-|-|-|-|
 | `apps/site` | `@fpp/site` | Astro marketing site, content collections, the landing demo island | `@fpp/table`, `@fpp/room-core`, `@fpp/telemetry` |
-| `apps/room` | `@fpp/room` | Vite SPA: routes, room shell, settings, insights, PWA, embed mode | `@fpp/table` (the picked table, in `src/table-entry.ts` alone), `@fpp/room-client`, `@fpp/room-core`, `@fpp/telemetry`, `@fpp/i18n` |
+| `apps/room` | `@fpp/room` | Vite SPA: routes, room shell, settings, insights, PWA, embed mode | `@fpp/table`, `@fpp/arena-entries` (the reference entry, in `src/table-entry.ts` alone, until row `v9-table-mount` mounts the picked table from `packages/table`), `@fpp/room-client`, `@fpp/room-core`, `@fpp/telemetry`, `@fpp/i18n` |
 | `apps/api` | `@fpp/api` | Elysia HTTP API, WebSocket room server, Postgres access, jobs, static serving of the SPA, on basalt-server (lifecycle, telemetry bootstrap, test kit, lint preset, doctor). Effect is allowed in `src/app`, `src/db` and `src/jobs` only (outside the modules of this table, `infra`'s Alchemy stack uses it too) | `@fpp/room-core`, `@fpp/telemetry` |
 | `apps/arena` | `@fpp/arena` | The table arena, later the playground: every table entry side by side, driven by the simulator, with the scenario matrix and the scorecard (`UX.md`, "The table arena"; `TABLE-BRIEF.md`, `ARENA.md`) | `@fpp/table`, `@fpp/room-core` |
 | `arena` | `@fpp/arena-entries` | The arena's entries, one directory each under `arena/entries`, in one workspace package so a new entry needs no install | `@fpp/table`, `@fpp/room-core` |

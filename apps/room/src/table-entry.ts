@@ -1,6 +1,6 @@
 /**
  * The one module that imports a table (docs/v9/TABLE-BRIEF.md, The contract): the arena's reference entry until
- * packages/table holds the picked table, which this file then names instead (v9-table-pick). Everything the contract
+ * row v9-table-mount names the picked table from packages/table instead. Everything the contract
  * asks of a host is built here: the messages from the catalogue, the preferences, the view with the own vote as the
  * person sees it, and the command each intent becomes.
  *
