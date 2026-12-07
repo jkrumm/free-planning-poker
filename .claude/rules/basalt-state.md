@@ -3,6 +3,9 @@ source: basalt-ui
 description: Where state lives — search and local fields, queries, streams, storage and routes.
 paths:
   - 'apps/room/src/**'
+  - 'arena/entries/table-fable/**'
+  - 'arena/entries/table-fable-chart/**'
+  - 'arena/entries/table-fable-dash/**'
 ---
 
 # Basalt State

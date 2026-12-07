@@ -4,6 +4,9 @@ description: Color, scheme and spacing — every value is a token, never a liter
 paths:
   - 'apps/room/src/**'
   - 'apps/site/src/**'
+  - 'arena/entries/table-fable/**'
+  - 'arena/entries/table-fable-chart/**'
+  - 'arena/entries/table-fable-dash/**'
 ---
 
 # Basalt Tokens

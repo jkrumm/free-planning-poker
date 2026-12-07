@@ -6,6 +6,12 @@
 import { expect, test } from '@playwright/test'
 import { ENTRY, nextPaint, scenarios, settle, writePart } from './support.ts'
 
+/**
+ * React's generated ids (`useId`, which basalt-ui's parts use for their labels and menus) differ between two copies of
+ * one tree by design and name nothing a person sees: they are taken out before the two copies are compared.
+ */
+const GENERATED_ID = /_r_[0-9a-z]+_/g
+
 const hash = (frame: number) =>
   `#entry=${ENTRY}&vs=${ENTRY}&scenario=30-split-reveal&container=laptop&theme=light&motion=full&lang=en&frame=${frame}&bare=1`
 
@@ -26,9 +32,9 @@ test('compare mode holds two copies of the entry in step through the split revea
     await settle(page)
     await nextPaint(page)
     expect(await stages.count()).toBe(2)
-    const [left, right] = await stages.evaluateAll((elements) =>
-      elements.map((element) => element.innerHTML),
-    )
+    const [left, right] = (
+      await stages.evaluateAll((elements) => elements.map((element) => element.innerHTML))
+    ).map((html) => html.replace(GENERATED_ID, '_r_'))
     frames.push({ frame, same: left !== undefined && left === right })
   }
   writePart('compare', { scenario: '30-split-reveal', frames })
