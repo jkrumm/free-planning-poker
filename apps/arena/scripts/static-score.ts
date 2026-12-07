@@ -17,12 +17,26 @@ if (name === undefined || !/^[a-z0-9][a-z0-9-]*$/.test(name)) {
   console.error('usage: bun apps/arena/scripts/static-score.ts <entry>')
   process.exit(2)
 }
-const dir = join(root, 'arena/entries', name)
-const index = join(dir, 'index.tsx')
+/**
+ * An entry that only re-exports a package is measured where its code is: the package's source directory and entry
+ * module, and only the files its own bundle ships (a sibling export such as the arena's scenario script is not the
+ * entry's). Any other entry is measured in its own directory.
+ */
+const REEXPORTS: Record<string, { dir: string; index: string }> = {
+  table: { dir: 'packages/table/src', index: 'entry.tsx' },
+}
+const measured = REEXPORTS[name] ?? { dir: `arena/entries/${name}`, index: 'index.tsx' }
+const dir = join(root, measured.dir)
+const index = join(dir, measured.index)
 if (!(await Bun.file(index).exists())) {
   console.error(`no entry at ${relative(root, index)}`)
   process.exit(2)
 }
+
+/** A sound is inlined as a data URL in a library build; it is not code, so the size leaves its bytes out. */
+const SOUND_DATA = /data:audio\/[\w.+-]+;base64,[A-Za-z0-9+/=]+/g
+/** Test files are not part of any entry's bundle, so the scan leaves them out. */
+const TEST = /\.test\.[tj]sx?$/
 
 /** What the room already ships, so an entry's use of it costs nothing extra. */
 const ROOM_PROVIDES = /^(react|react-dom)(\/|$)/
@@ -31,7 +45,7 @@ const isBare = (id: string) => !id.startsWith('.') && !id.startsWith('/') && !id
 /** Builds the entry as a library, with `external` deciding what is left out, and returns the gzip bytes of the rest. */
 async function gzipBytes(
   external: (id: string) => boolean,
-): Promise<{ bytes: number; files: string[] }> {
+): Promise<{ bytes: number; files: string[]; modules: string[] }> {
   const output = (await build({
     configFile: false,
     logLevel: 'silent',
@@ -49,15 +63,20 @@ async function gzipBytes(
   const chunks = (Array.isArray(output) ? output : [output]).flatMap((result) => result.output)
   let bytes = 0
   const files: string[] = []
+  const modules: string[] = []
   for (const chunk of chunks) {
-    const source = chunk.type === 'chunk' ? chunk.code : chunk.source
+    if (chunk.type === 'chunk') modules.push(...Object.keys(chunk.modules))
+    const source = chunk.type === 'chunk' ? chunk.code.replace(SOUND_DATA, '') : chunk.source
     bytes += gzipSync(typeof source === 'string' ? Buffer.from(source) : Buffer.from(source)).length
     files.push(chunk.fileName)
   }
-  return { bytes, files }
+  return { bytes, files, modules }
 }
 
-const own = await gzipBytes((id) => isBare(id))
+/** A package resolved from node_modules is a library, whichever specifier reached it: never the entry's own code. */
+const isInstalled = (id: string) => /[\\/]node_modules[\\/]/.test(id)
+
+const own = await gzipBytes((id) => isBare(id) || isInstalled(id))
 const adds = await gzipBytes((id) => ROOM_PROVIDES.test(id))
 
 // Colour literals: hex, the colour functions and the named colours, outside comments.
@@ -85,9 +104,19 @@ const stripComments = (source: string) =>
 const lineAt = (source: string, offset: number) => source.slice(0, offset).split('\n').length
 
 const SOURCE = /\.(tsx?|css|svg|html)$/
-const files = [...new Bun.Glob('**/*').scanSync({ cwd: dir })]
-  .filter((file) => SOURCE.test(file))
-  .toSorted()
+const scanned =
+  REEXPORTS[name] === undefined
+    ? [...new Bun.Glob('**/*').scanSync({ cwd: dir })]
+    : own.modules
+        .filter((module) => module.startsWith(`${dir}${sep}`))
+        .map((module) => relative(dir, module))
+const files = scanned
+  .filter((file) => SOURCE.test(file) && !TEST.test(file))
+  .toSorted((a, b) => a.localeCompare(b))
+if (files.length === 0) {
+  console.error(`no source files to score in ${relative(root, dir)}`)
+  process.exit(2)
+}
 const colours: { file: string; line: number; text: string; kind: string }[] = []
 const leaks: { file: string; line: number; specifier: string; why: string }[] = []
 
