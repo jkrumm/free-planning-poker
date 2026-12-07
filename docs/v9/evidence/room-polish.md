@@ -12,8 +12,8 @@ Every screen is held to: no sideways scroll, no clipped text (the overflow check
 
 At 360 by 640, with the page as it opens:
 
-1. Every target's tap area is at least 44 by 44 CSS px, found by hit testing: basalt-ui's invisible hit area counts, a neighbour that covers it does not.
-2. Every card of the hand is wholly on the screen without a scroll, its centre in the lower two thirds.
+1. The tap area of each card, of Invite, Reveal and its two answers, Vote again and Next topic is at least 44 by 44 CSS px, found by hit testing: basalt-ui's invisible hit area counts, a neighbour that covers it does not.
+2. Every card of the hand is wholly on the screen without a scroll, its centre in the lower two thirds, for a room name that takes one or two lines of the bar (a longer one is point 8 of the verdict list).
 3. Reveal and its confirmation, Vote again and Next topic come to rest in the lower two thirds with a scroll of at most one screen.
 4. Invite stands in the header, as `UX.md` asks, and is held to rule 1 alone.
 
@@ -21,7 +21,7 @@ At 360 by 640, with the page as it opens:
 
 | When | Runs | Time |
 |-|-|-|
-| Every pull request in lane `app` (job `polish`) | 5 and 30 seats in all six phases at the three sizes, the other five languages on the phone while voting and at the split reveal; overlays and thumb in English and French; the keyboard round; frame times | 2.4 min on one worker on the mini |
+| Every pull request in lane `app` (job `polish`) | 5 and 30 seats in all six phases at the three sizes, the other five languages on the phone while voting and at the split reveal; overlays in English and French, thumb in English, German and French; the keyboard round; frame times | 2.4 min on one worker on the mini |
 | Nightly (job `polish` of `nightly.yml`) | 2, 5, 9, 16 and 30 seats in all phases, 3 sizes, light and dark, motion and reduced motion, the phone in all six languages; overlays and thumb in six | about 28 min on one worker |
 
 The job runs beside the end-to-end shards, so their 6 minute budget is untouched. Locally: `make e2e-polish`, `POLISH=full` for the nightly matrix.
@@ -30,13 +30,13 @@ The job runs beside the end-to-end shards, so their 6 minute budget is untouched
 
 | # | Finding | Before | After | Fixed in |
 |-|-|-|-|-|
-| 1 | The hand's second row was below the phone's screen | 4 of 9 cards ended at 661 to 688 px on a 640 px screen, at 5 and 30 seats in all six languages | all 9 on the screen in all six | `packages/table/src/layout.ts`, `apps/room/src/shell/room-shell.tsx` |
+| 1 | The hand's second row was below the phone's screen | 4 of 9 cards ended at 661 to 688 px on a 640 px screen, at 5 and 30 seats in all six languages | all 9 on the screen in all six, in a room named "Team Alpha" | `packages/table/src/layout.ts`, `apps/room/src/shell/room-shell.tsx` |
 | 2 | The room switcher's hit area covered the end of Invite's | a tap area 36 px wide, in all six languages | 44 px | `apps/room/src/shell/bar.tsx` |
 | 3 | In German, Spanish and Portuguese Next topic wraps under Vote again and covered its lower edge | a tap area 36 px high | 44 px | `apps/room/src/features/round/round-bar.tsx` |
 
 Finding 1, English and French, before and after:
 
-![before, English](https://img.jkrumm.com/misc/hnlq7f3agxopagyu.png) ![after, English](https://img.jkrumm.com/misc/oxioemb294qij1ji.png) ![before, French](https://img.jkrumm.com/misc/n55jbvumdedc2v5z.png) ![after, French](https://img.jkrumm.com/misc/731hvqdtzpsgibzo.png)
+![before, English](https://img.jkrumm.com/misc/hnlq7f3agxopagyu.png) ![after, English](https://img.jkrumm.com/misc/ub7zyfgntab2mzxj.png) ![before, French](https://img.jkrumm.com/misc/n55jbvumdedc2v5z.png) ![after, French](https://img.jkrumm.com/misc/xuicz5atu9ru5dm4.png)
 
 Finding 2 is the bar in the same pictures (8 px more between Invite and the switcher, a tighter bar under a finger). Finding 3, before and after:
 
@@ -84,3 +84,7 @@ All taken from 5 and 9 seats at 1280 by 800, except where the phone is named.
    ![the View switch in settings](https://img.jkrumm.com/misc/fko1s6jwu2i9yz24.png)
 
 7. **On the phone the round's actions are one swipe below the hand** (the "after" pictures above). Pinning them to the foot of the screen would keep the fast path without a scroll and cover part of the table.
+
+8. **A long room name pushes the hand off the phone.** The name wraps in the bar, which has 62 to 102 px for it beside five controls. Up to two lines the whole hand stays on the screen; "Platform and infrastructure" takes four in French and ends the second row at 691 px, a name of 60 characters up to 848 px. Variants: cut the name in the bar and show it whole in settings, or move the room switcher and the connection word off the phone's bar.
+
+   ![a long name, French](https://img.jkrumm.com/misc/k6mouo8c80ypdrh1.png)
