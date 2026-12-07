@@ -97,6 +97,8 @@ All services use structured JSON logging (Pino format):
 
 The cookieless Umami script is loaded by `apps/web/src/components/umami-script.tsx` only when `NEXT_PUBLIC_UMAMI_SCRIPT_URL` and `NEXT_PUBLIC_UMAMI_WEBSITE_ID` are both set (Vercel production). It sends page views only, rewrites room paths to `/room/:slug` (`apps/web/src/utils/umami.ts`), and runs beside, not instead of, the `/api/track-page-view` tracking above. A failed load of the script (a content blocker or a filtering network) is not recorded as a browser error: `ignoreUmamiScriptLoadFailure` in `instrumentation-client.ts` stops it before the SDK's resource-error listener, which would otherwise raise `fpp browser errors` once per page load of that visitor.
 
+An uncaught error or rejection whose stack holds only browser-extension frames (`chrome-extension:`, `moz-extension:`, Safari's equivalents) is not recorded either: `ignoreExtensionErrors` (`apps/web/src/utils/extension-errors.ts`) stops it before the SDK's window listeners. An extension's `console.error` is still captured.
+
 ### Production Logging
 
 All services emit production-ready Pino JSON to stdout (captured by Docker/Vercel),
