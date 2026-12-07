@@ -66,7 +66,6 @@
       "name": "@fpp/room",
       "version": "0.0.0",
       "dependencies": {
-        "@fpp/arena-entries": "workspace:*",
         "@fpp/i18n": "workspace:*",
         "@fpp/room-client": "workspace:*",
         "@fpp/room-core": "workspace:*",

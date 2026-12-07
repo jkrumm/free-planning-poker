@@ -13,14 +13,7 @@ imports = ["@fpp/table", "@fpp/room-core", "@fpp/telemetry"]
 [[module]]
 path = "apps/room"
 package = "@fpp/room"
-imports = [
-  "@fpp/table",
-  "@fpp/arena-entries",
-  "@fpp/room-client",
-  "@fpp/room-core",
-  "@fpp/telemetry",
-  "@fpp/i18n",
-]
+imports = ["@fpp/table", "@fpp/room-client", "@fpp/room-core", "@fpp/telemetry", "@fpp/i18n"]
 
 [[module]]
 path = "apps/api"

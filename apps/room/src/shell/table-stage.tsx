@@ -1,6 +1,6 @@
 import { currentRound } from '@fpp/room-core/view'
 import { useLingui } from '@lingui/react'
-import { useRef, useSyncExternalStore } from 'react'
+import { Suspense, useRef, useSyncExternalStore } from 'react'
 import { useAppEnv } from '../app-env.tsx'
 import {
   commandOf,
@@ -40,19 +40,22 @@ export function TableStage() {
   return (
     <div ref={box} data-testid="table" className="flex min-h-96 flex-col">
       {view === null ? null : (
-        <Table
-          view={tableView(view, state.ownVote)}
-          now={now}
-          size={size}
-          preferences={tablePreferences(prefs, { dark, reducedMotion })}
-          messages={tableMessages(i18n.locale)}
-          onIntent={(intent) => {
-            const command = commandOf(intent, view)
-            if (command !== null) void run(command)
-          }}
-          effects={tableEffects(state.effects)}
-          {...(Center === undefined ? {} : { center: <Center /> })}
-        />
+        // The table is a chunk of its own; until it has loaded the box stays empty.
+        <Suspense fallback={null}>
+          <Table
+            view={tableView(view, state.ownVote)}
+            now={now}
+            size={size}
+            preferences={tablePreferences(prefs, { dark, reducedMotion })}
+            messages={tableMessages(i18n.locale)}
+            onIntent={(intent) => {
+              const command = commandOf(intent, view)
+              if (command !== null) void run(command)
+            }}
+            effects={tableEffects(state.effects)}
+            {...(Center === undefined ? {} : { center: <Center /> })}
+          />
+        </Suspense>
       )}
     </div>
   )

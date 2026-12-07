@@ -1,6 +1,6 @@
 /**
- * The one module that imports a table (docs/v9/TABLE-BRIEF.md, The contract): the arena's reference entry until
- * packages/table holds the picked table, which this file then names instead (v9-table-pick). Everything the contract
+ * The one module that imports a table (docs/v9/TABLE-BRIEF.md, The contract): the picked table of packages/table
+ * (v9-table-pick, docs/v9/evidence/table-pick.md). Everything the contract
  * asks of a host is built here: the messages from the catalogue, the preferences, the view with the own vote as the
  * person sees it, and the command each intent becomes.
  *
@@ -8,7 +8,6 @@
  * and the protocol carries no clock of its own yet. The client's effects reach the table as they arrive; throwing a
  * reaction from the table waits for v9-table-feel.
  */
-import { entry } from '@fpp/arena-entries/reference'
 import type { Prefs, RoomClientState, RoomEffect } from '@fpp/room-client'
 import { findCard, type Card, type Command, type View } from '@fpp/room-core/types'
 import type {
@@ -21,11 +20,15 @@ import type {
   TableSize,
 } from '@fpp/table/contract'
 import { plural, t } from '@lingui/core/macro'
+import { lazy } from 'react'
 
 export type { TableProps, TableSize }
 
-/** The table component of the entry this room mounts. */
-export const Table = entry.Table
+/**
+ * The table component, loaded as a chunk of its own when the room first draws it: its chart, data table and menu
+ * stay out of the room's entry (scripts/budget.ts).
+ */
+export const Table = lazy(() => import('@fpp/table').then((module) => ({ default: module.Table })))
 
 /** What a poke looks like on a table that draws effects as emoji. */
 const POKE = '👉'
@@ -90,6 +93,11 @@ export function tableMessages(locale: string): TableMessages {
       const label = cardName(chosen)
       return t`Settle on ${label}`
     },
+    decide: t`Decide`,
+    timer: {
+      label: t`Voting time`,
+      reads: (clock) => t`Voting time ${clock}`,
+    },
     remove: (name) => t`Remove ${name}`,
     react: ({ emoji, name }) => (name === null ? t`Throw ${emoji}` : t`Throw ${emoji} at ${name}`),
     reactions: REACTIONS,
@@ -111,6 +119,33 @@ export function tableMessages(locale: string): TableMessages {
     round: (no) => t`Round ${no}`,
     spectators: (count) => plural(count, { one: '# spectator', other: '# spectators' }),
     tally: ({ label, count }) => t`${count} × ${label}`,
+    result: {
+      title: t`Result`,
+      waiting: t`Reveal the cards to see who voted what.`,
+      card: t`Card`,
+      votes: t`Votes`,
+      names: t`Voted by`,
+      median: t`Median`,
+      average: t`Average`,
+      spread: t`Spread`,
+      agreement: t`Agreement`,
+      suggested: t`Suggested`,
+      lowest: t`Lowest`,
+      highest: t`Highest`,
+      distribution: t`Distribution`,
+      whoVotedWhat: t`Who voted what`,
+      range: ({ low, high }) => t`${low} to ${high}`,
+      agreementOn: ({ count, total, label }) => t`${count} of ${total} on ${label}`,
+      extremes: ({ lowest, highest }) => t`${lowest} voted lowest, ${highest} highest`,
+      decided: t`Decided`,
+      spectators: t`Spectators`,
+      talk: ({ lowest, highest }) => t`${lowest} and ${highest} should talk`,
+      those: ({ count, label }) => t`the ${count} on ${label}`,
+      apart: (cards) => plural(cards, { one: '# card apart', other: '# cards apart' }),
+      votesPerCard: t`Votes per card`,
+      perRound: (figure) => t`${figure} per round`,
+      reads: ({ figure, value }) => t`${figure}: ${value}`,
+    },
   }
 }
 
