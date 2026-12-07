@@ -131,6 +131,6 @@ describe('the browser facade', () => {
     }
     expect(() => track('pwa_installed', {})).not.toThrow()
     host.umami = {}
-    expect(() => track('landing_cta', { location: 'hero' })).not.toThrow()
+    expect(() => track('landing_cta', { location: 'hero', way: 'start' })).not.toThrow()
   })
 })

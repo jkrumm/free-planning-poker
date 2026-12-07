@@ -17,7 +17,8 @@ export type Property = 'boolean' | readonly string[]
 const ACTIVITY = ACTIVITIES
 
 export const UMAMI = {
-  landing_cta: { location: ['hero', 'header', 'footer'] },
+  // Where the click was, and which way in it took: start a room, join one by its address, or go back to a recent one.
+  landing_cta: { location: ['hero', 'header', 'footer'], way: ['start', 'join', 'back'] },
   room_created: { activity: ACTIVITY },
   room_joined: { activity: ACTIVITY, seats: COUNT_BUCKETS },
   invite_copied: { activity: ACTIVITY },
