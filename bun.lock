@@ -242,9 +242,6 @@
     "packages/test-kit": {
       "name": "@fpp/test-kit",
       "version": "0.0.0",
-      "dependencies": {
-        "basalt-config": "1.1.1",
-      },
       "devDependencies": {
         "@playwright/test": "1.65.1",
       },
