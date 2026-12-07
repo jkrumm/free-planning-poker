@@ -8,6 +8,7 @@ import { createBrowserTelemetry } from '@fpp/telemetry/browser'
 import { I18nProvider } from '@lingui/react'
 import { RouterProvider } from '@tanstack/react-router'
 import { setScheme } from 'basalt-ui'
+import * as planted from 'basalt-ui/charts'
 import { writeClipboard } from 'basalt-ui/core/clipboard'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -20,6 +21,7 @@ import { schemeOf } from './prefs.ts'
 import { createAppRouter } from './router.ts'
 
 const origin = window.location.origin
+document.documentElement.dataset.planted = Object.keys(planted).join()
 
 // First, so that what fails while the page starts is reported too.
 const telemetry = createBrowserTelemetry({
