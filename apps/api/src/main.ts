@@ -56,8 +56,8 @@ telemetry.server.observeLoad(server.runtime.stats)
 /**
  * The drain on SIGTERM, in the order the handoff needs (docs/v9/ARCHITECTURE.md, Server: Ownership and handoff): the
  * lifecycle turns `/api/health` to 503 first; every room is written and given up for the next process; the sockets
- * close with 4002 and are waited for; the listener lets its requests end and stops; the pool closes; telemetry is
- * sent last of all, as it was registered first of the `last` steps.
+ * close with 4002 and are waited for; the listener lets its requests end and stops; then telemetry shuts down and the
+ * pool closes (both `last`, telemetry registered first).
  */
 let stopBy = 0
 const left = () => Math.max(0, stopBy - Date.now())
