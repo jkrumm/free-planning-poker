@@ -70,6 +70,7 @@ export async function startApi(
   }
 }
 
+// Spawned by hand: basalt-server's startServerProcess waits for /health, and this API answers /api/health (upstream: issue_5521).
 export async function spawnApi(url: string, port: number) {
   // The Bun that runs the test runs the API too, so a test proves the pinned release where the runner is pinned.
   const child = Bun.spawn([process.execPath, MAIN], {

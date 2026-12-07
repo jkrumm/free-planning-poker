@@ -74,13 +74,15 @@ export type RoomServer = {
   /** The adapter's transport port, for the contract suite and the bake-off. */
   readonly transport: RuntimePorts['transport']
   /**
-   * Drains the runtime (every socket closed with 4002, every room written and given up) and waits until no socket is
-   * left, within `timeoutMs`. The listener still answers, so the proxy reads the 503 of `/api/health`.
+   * Drains the runtime: every room written and given up, every socket closed with 4002, within `timeoutMs`. The
+   * listener still answers, so the proxy reads the 503 of `/api/health`.
    */
   readonly drain: (timeoutMs?: number) => Promise<void>
+  /** Waits for the sockets `drain` closed to report closed, within `timeoutMs`; resolves with the number still open. */
+  readonly drainSockets: (timeoutMs?: number) => Promise<number>
   /** Lets the requests in flight end, then stops the listener and cuts what is left, within `timeoutMs`. */
   readonly close: (timeoutMs?: number) => Promise<void>
-  /** `drain`, then `close`, within `timeoutMs` together. */
+  /** `drain`, `drainSockets`, then `close`, within `timeoutMs` together. */
   readonly stop: (timeoutMs?: number) => Promise<void>
 }
 
