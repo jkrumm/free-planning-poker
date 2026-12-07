@@ -54,10 +54,6 @@ msgid "{0, plural, one {in # session} other {in # sessions}}"
 msgstr "{0, plural, one {in # session} other {in # sessions}}"
 
 #: ../../apps/room/src/features/insights/cards.tsx
-msgid "No topic has a final value yet. Settle one and its card appears here."
-msgstr "No topic has a final value yet. Settle one and its card appears here."
-
-#: ../../apps/room/src/features/insights/cards.tsx
 msgid "Typical spread of the cards in each session, in deck positions, from {from} to {to}"
 msgstr "Typical spread of the cards in each session, in deck positions, from {from} to {to}"
 
@@ -76,6 +72,10 @@ msgstr "Reveal a round to see its figures."
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "positions"
 msgstr "positions"
+
+#: ../../apps/room/src/features/insights/cards.tsx
+msgid "No topic has a final value yet. Set one and its card appears here."
+msgstr "No topic has a final value yet. Set one and its card appears here."
 
 #: ../../apps/room/src/features/insights/panel.tsx
 msgid "Try again"

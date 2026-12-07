@@ -37,7 +37,7 @@ Full text: `docs/v9/ARCHITECTURE.md`, section Invariants. Changing one is a plan
 - **`packages/room-core` is pure.** No `node:*`, `bun` or `bun:*` import, no `fetch`, `WebSocket`, timers, `Date.now`, `Math.random`, `process` or `Bun`: time, chance and I/O arrive as arguments or ports.
 - **Elysia** only in `apps/api/src/http` and `src/ws` (a pinned release candidate), **Effect** only in `apps/api/src/app`, `src/db` and `src/jobs` (and `infra`, where Alchemy needs it), nothing from `effect/unstable/*`. oxlint and the boundaries check refuse the rest.
 - **Install by version, never by npm tag**, pinned exactly in the package that uses it (the isolated linker resolves nothing undeclared); check it with `agw web package npm <name>` on the day. `bunfig.toml` refuses versions younger than 3 days, except the owner's `basalt-config` and `basalt-ui`.
-- **Add no visible string outside the message catalogue** (invariant 18), English and German complete in the same change.
+- **Add no visible string outside the message catalogue** (invariant 18), all six languages complete in the same change.
 - **basalt-ui is the owner's design system and v9 is its first consumer**: a gap or friction in it is filed upstream with a minimal reproduction (`factory signal file --repo basalt-ui`; a lead's token cannot `factory issue new`), never patched, copied or waived without `-- <why>` (`upstream-first.md`).
 - **Read v1 with `git show origin/v1:<path>`**; never merge `v1` and `master` or push to `v1` from a row (`docs/shipping.md`).
 - Files are kebab-case with a role suffix, named exports only, a test beside its code as `*.test.ts`; a package exposes only what its `exports` map lists. Each app parses its environment once in `env.ts`.

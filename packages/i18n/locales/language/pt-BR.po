@@ -1,0 +1,38 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-07 13:57+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: pt-BR\n"
+
+#: ../../apps/room/src/features/language/app-header.tsx
+msgid "Free Planning Poker"
+msgstr "Free Planning Poker"
+
+#: ../../apps/room/src/features/language/language-section.tsx
+msgid "beta"
+msgstr "beta"
+
+#: ../../apps/room/src/features/language/app-header.tsx
+msgid "Main"
+msgstr "Principal"
+
+#: ../../apps/room/src/features/language/language-section.tsx
+msgid "Suggest a correction in the {file} catalogues"
+msgstr "Sugerir uma correção nos catálogos {file}"
+
+#: ../../apps/room/src/features/language/language-options.ts
+msgid "{name} (beta)"
+msgstr "{name} (beta)"
+
+#: ../../apps/room/src/features/language/feature.tsx
+#: ../../apps/room/src/features/language/language-section.tsx
+#: ../../apps/room/src/features/language/language-switch.tsx
+msgid "Language"
+msgstr "Idioma"
+
+#: ../../apps/room/src/features/language/language-section.tsx
+msgid "Nobody who speaks this language has read it through yet."
+msgstr "Ninguém que fale este idioma o revisou por inteiro ainda."

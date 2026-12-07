@@ -89,7 +89,7 @@ export function tableMessages(locale: string): TableMessages {
     },
     clear: t`Take back my vote`,
     reveal: t`Reveal cards`,
-    cancel: t`Stop the countdown`,
+    cancel: t`Cancel the reveal`,
     revote: t`Vote again`,
     next: t`Next topic`,
     settle: (chosen) => {

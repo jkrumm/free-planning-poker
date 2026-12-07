@@ -9,20 +9,20 @@ msgstr ""
 
 #: ../../apps/room/src/features/theme/theme-section.tsx
 msgid "Light"
-msgstr ""
+msgstr "Claro"
 
 #: ../../apps/room/src/features/theme/feature.tsx
 msgid "Appearance"
-msgstr ""
+msgstr "Apariencia"
 
 #: ../../apps/room/src/features/theme/theme-section.tsx
 msgid "System"
-msgstr ""
+msgstr "Sistema"
 
 #: ../../apps/room/src/features/theme/theme-section.tsx
 msgid "Dark"
-msgstr ""
+msgstr "Oscuro"
 
 #: ../../apps/room/src/features/theme/theme-section.tsx
 msgid "Colour scheme"
-msgstr ""
+msgstr "Esquema de color"

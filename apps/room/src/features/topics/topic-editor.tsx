@@ -88,7 +88,7 @@ function Rename(props: { readonly topic: Topic; readonly onDone: () => void }) {
         </FormField>
       </div>
       <Button type="submit" data-testid="topic-rename">
-        {t`Rename`}
+        {t`Rename topic`}
       </Button>
     </form>
   )

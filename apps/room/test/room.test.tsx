@@ -110,7 +110,9 @@ test('an invite link carries the password in its fragment; without it the room a
   expect(ben.maybeById('invite')).toBeNull()
   await ben.type(ben.byId('code-input'), 'nope')
   await ben.submit(ben.byId('code-submit'))
-  expect(ben.byId('code-refused').textContent).toBe('That password is not right.')
+  expect(ben.byId('code-refused').textContent).toBe(
+    'That password is not right. Check it and try again.',
+  )
   expect(ben.container.textContent).not.toContain('Test room')
   expect(ben.container.textContent).not.toContain('Ann')
   await ben.type(ben.byId('code-input'), 'Blue Sky')
@@ -1582,7 +1584,7 @@ describe('the settings', () => {
     await ann.unmount()
   })
 
-  test('Deutsch changes every string in place; Español is marked beta and falls back to English', async () => {
+  test('Deutsch changes every string in place; Español is translated and marked beta', async () => {
     const world = createWorld()
     const ann = await openSeat(world, {
       path: `/room/${ADDRESS}`,
@@ -1621,8 +1623,7 @@ describe('the settings', () => {
       'https://github.com/jkrumm/free-planning-poker/tree/master/packages/i18n/locales',
     )
     expect(shown('language-catalogue').textContent).toContain('es.po')
-    // The Spanish catalogue holds no translation yet: the key shows its English text, never an id or nothing.
-    expect(words()).toContain('This room')
+    expect(words()).toContain('Esta sala')
     expect(ann.address()).toBe(address)
     await ann.choose(shown('language'), 'en')
     await ann.unmount()

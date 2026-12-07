@@ -42,7 +42,7 @@ function Summary() {
           {t`Export as CSV`}
         </Button>
         <Button variant="ghost" size="sm" data-testid="summary-refresh" onClick={reload}>
-          {t`Refresh`}
+          {t`Refresh summary`}
         </Button>
       </div>
       {out.outcome === null ? null : (
@@ -61,12 +61,12 @@ function Summary() {
       ) : null}
       {state.phase === 'failed' ? (
         <Alert tone="warn" data-testid="summary-failed">
-          {t`The summary could not be loaded. Refresh to try again.`}
+          {t`The summary could not be loaded. Refresh it to try again.`}
         </Alert>
       ) : null}
       {state.phase === 'ready' && topics.length === 0 ? (
         <p data-testid="summary-empty" className="text-sm text-muted-foreground">
-          {t`Nothing to sum up yet. Every topic is listed here with its final value.`}
+          {t`Nothing to sum up yet. Add a topic to see it here with its final value.`}
         </p>
       ) : null}
       {topics.length === 0 ? null : (

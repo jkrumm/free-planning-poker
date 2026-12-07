@@ -9,20 +9,20 @@ msgstr ""
 
 #: ../../apps/room/src/features/lobby/not-found.tsx
 msgid "This page does not exist"
-msgstr ""
+msgstr "此页面不存在"
 
 #: ../../apps/room/src/features/lobby/new-room-page.tsx
 msgid "Try again"
-msgstr ""
+msgstr "重试"
 
 #: ../../apps/room/src/features/lobby/not-found.tsx
 msgid "Back to your rooms"
-msgstr ""
+msgstr "返回你的房间"
 
 #: ../../apps/room/src/features/lobby/new-room-page.tsx
 msgid "Creating your room…"
-msgstr ""
+msgstr "正在创建房间…"
 
 #: ../../apps/room/src/features/lobby/new-room-page.tsx
 msgid "The room could not be created. Check your connection and try again."
-msgstr ""
+msgstr "无法创建房间。请检查网络连接后重试。"

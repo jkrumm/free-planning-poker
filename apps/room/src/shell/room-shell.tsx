@@ -159,7 +159,7 @@ export function RoomShell(props: { readonly slug: string; readonly children: Rea
               <Alert tone="warn" data-testid="notice">
                 {notice.kind === 'offline'
                   ? t`You are offline. Try again when the connection is back.`
-                  : t`The room did not accept that.`}
+                  : t`The room did not accept that. Try again.`}
               </Alert>
             )}
             {passing === null ? null : (

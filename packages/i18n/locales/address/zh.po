@@ -9,132 +9,132 @@ msgstr ""
 
 #: ../../apps/room/src/features/address/address-sync.tsx
 msgid "The room's address is now {primary}."
-msgstr ""
+msgstr "房间地址现在是 {primary}。"
 
 #: ../../apps/room/src/features/address/display-name.tsx
 msgid "Shown above the table and in the browser tab."
-msgstr ""
+msgstr "显示在牌桌上方和浏览器标签页中。"
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "Free"
-msgstr ""
+msgstr "可用"
 
 #: ../../apps/room/src/features/address/feature.tsx
 msgid "Room address"
-msgstr ""
+msgstr "房间地址"
 
 #: ../../apps/room/src/features/address/address-section.tsx
 msgid "Name: {slug}"
-msgstr ""
+msgstr "名称：{slug}"
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "That name is taken. Try another."
-msgstr ""
+msgstr "该名称已被占用。请换一个。"
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "Book name"
-msgstr ""
+msgstr "预订名称"
 
 #: ../../apps/room/src/features/address/changed-hands-screen.tsx
 msgid "This address now leads to a different room than the one you remember."
-msgstr ""
+msgstr "此地址现在指向的房间与你记得的不同。"
 
 #: ../../apps/room/src/features/address/changed-hands-screen.tsx
 msgid "This address leads to a different room now"
-msgstr ""
+msgstr "此地址现在指向另一个房间"
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "This name already leads to this room."
-msgstr ""
+msgstr "该名称已经指向此房间。"
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "Unknown"
-msgstr ""
+msgstr "未知"
 
 #: ../../apps/room/src/features/address/address-section.tsx
 msgid "Number: {slug}"
-msgstr ""
+msgstr "编号：{slug}"
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "After a change, {primary} keeps leading here for 30 days."
-msgstr ""
+msgstr "更改后，{primary} 在 30 天内仍会指向这里。"
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "The name could not be checked. You can still try to book it."
-msgstr ""
+msgstr "无法检查该名称。你仍可以尝试预订。"
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "Change the room's name"
-msgstr ""
+msgstr "更改房间名称"
 
 #: ../../apps/room/src/features/address/changed-hands-screen.tsx
 msgid "The room you remember here was created on {date}. This address now leads to a different one, which may belong to another team."
-msgstr ""
+msgstr "你记得的这个房间创建于 {date}。此地址现在指向另一个房间，它可能属于其他团队。"
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "Current"
-msgstr ""
+msgstr "当前"
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "Checking"
-msgstr ""
+msgstr "检查中"
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "This is the room's name already."
-msgstr ""
+msgstr "房间已经叫这个名称了。"
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "Book a name for this room"
-msgstr ""
+msgstr "为此房间预订名称"
 
 #: ../../apps/room/src/features/address/changed-hands-screen.tsx
 msgid "Go to your rooms"
-msgstr ""
+msgstr "前往你的房间"
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "Not allowed"
-msgstr ""
+msgstr "不允许"
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "The room could not be reached. Try again."
-msgstr ""
+msgstr "无法连接到房间。请重试。"
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "That name is not allowed. Use letters, digits and hyphens."
-msgstr ""
+msgstr "不允许使用该名称。请使用字母、数字和连字符。"
 
 #: ../../apps/room/src/features/address/display-name.tsx
 msgid "Display name"
-msgstr ""
+msgstr "显示名称"
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "Saved. {former} keeps leading here for 30 days."
-msgstr ""
+msgstr "已保存。{former} 在 30 天内仍会指向这里。"
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "Yours"
-msgstr ""
+msgstr "本房间"
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "Taken"
-msgstr ""
+msgstr "已占用"
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "Only people seated in this room can change this."
-msgstr ""
+msgstr "只有在此房间入座的人才能更改。"
 
 #: ../../apps/room/src/features/address/changed-hands-screen.tsx
 msgid "Open the new room"
-msgstr ""
+msgstr "打开新房间"
 
 #: ../../apps/room/src/features/address/display-name.tsx
 msgid "Save display name"
-msgstr ""
+msgstr "保存显示名称"
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "Use 3 to 30 characters: a to z, 0 to 9 and hyphens, with at least one letter."
-msgstr ""
+msgstr "请使用 3 到 30 个字符：a 到 z、0 到 9 和连字符，且至少包含一个字母。"
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "This name can be booked."
-msgstr ""
+msgstr "该名称可以预订。"

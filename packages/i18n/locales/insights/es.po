@@ -9,127 +9,127 @@ msgstr ""
 
 #: ../../apps/room/src/features/insights/panel.tsx
 msgid "The room's history could not be read. Check your connection and try again."
-msgstr ""
+msgstr "No se pudo leer el historial de la sala. Comprueba tu conexión e inténtalo de nuevo."
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "{count, plural, one {{label}: # topic} other {{label}: # topics}}"
-msgstr ""
+msgstr "{count, plural, one {{label}: # tema} many {{label}: # temas} other {{label}: # temas}}"
 
 #: ../../apps/room/src/features/insights/feature.tsx
 msgid "Insights"
-msgstr ""
+msgstr "Estadísticas"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Rounds with consensus"
-msgstr ""
+msgstr "Rondas con consenso"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Total"
-msgstr ""
+msgstr "Total"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Rounds"
-msgstr ""
+msgstr "Rondas"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "The final value of each decided topic"
-msgstr ""
+msgstr "El valor final de cada tema decidido"
 
 #. placeholder {0}: figures.rounds
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "{0, plural, one {in # round} other {in # rounds}}"
-msgstr ""
+msgstr "{0, plural, one {en # ronda} many {en # rondas} other {en # rondas}}"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Time to reveal in all"
-msgstr ""
+msgstr "Tiempo total hasta revelar"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Rounds per session"
-msgstr ""
+msgstr "Rondas por sesión"
 
 #. placeholder {0}: sessions.length
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "{0, plural, one {in # session} other {in # sessions}}"
-msgstr ""
-
-#: ../../apps/room/src/features/insights/cards.tsx
-msgid "No topic has a final value yet. Settle one and its card appears here."
-msgstr ""
+msgstr "{0, plural, one {en # sesión} many {en # sesiones} other {en # sesiones}}"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Typical spread of the cards in each session, in deck positions, from {from} to {to}"
-msgstr ""
+msgstr "Dispersión típica de las cartas en cada sesión, en posiciones de la baraja, del {from} al {to}"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Start of a round to reveal"
-msgstr ""
+msgstr "Del inicio de la ronda a la revelación"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Typical time from the start of a round to its reveal in each session, from {from} to {to}"
-msgstr ""
+msgstr "Tiempo típico desde el inicio de una ronda hasta su revelación en cada sesión, del {from} al {to}"
 
 #: ../../apps/room/src/features/insights/panel.tsx
 msgid "Reveal a round to see its figures."
-msgstr ""
+msgstr "Revela una ronda para ver sus cifras."
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "positions"
-msgstr ""
+msgstr "posiciones"
+
+#: ../../apps/room/src/features/insights/cards.tsx
+msgid "No topic has a final value yet. Set one and its card appears here."
+msgstr "Ningún tema tiene aún valor final. Fija uno y su carta aparecerá aquí."
 
 #: ../../apps/room/src/features/insights/panel.tsx
 msgid "Try again"
-msgstr ""
+msgstr "Intentar de nuevo"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Spectators"
-msgstr ""
+msgstr "Espectadores"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Per round"
-msgstr ""
+msgstr "Por ronda"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Share of rounds with consensus in each session, from {from} to {to}"
-msgstr ""
+msgstr "Porcentaje de rondas con consenso en cada sesión, del {from} al {to}"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Typical spread"
-msgstr ""
+msgstr "Dispersión típica"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Votes"
-msgstr ""
+msgstr "Votos"
 
 #: ../../apps/room/src/features/insights/panel.tsx
 msgid "The room did not accept your seat, so its history could not be read. Reload the page and try again."
-msgstr ""
+msgstr "La sala no ha aceptado tu asiento, así que no se pudo leer su historial. Recarga la página e inténtalo de nuevo."
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Topics"
-msgstr ""
+msgstr "Temas"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "How often each card wins"
-msgstr ""
+msgstr "Cuántas veces gana cada carta"
 
 #. placeholder {0}: figures.rounds
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "{0, plural, one {# round} other {# rounds}}"
-msgstr ""
+msgstr "{0, plural, one {# ronda} many {# rondas} other {# rondas}}"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Lowest to highest card"
-msgstr ""
+msgstr "De la carta más baja a la más alta"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Everyone played the same card"
-msgstr ""
+msgstr "Todos jugaron la misma carta"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Time to reveal"
-msgstr ""
+msgstr "Tiempo hasta revelar"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "One session is one day."
-msgstr ""
+msgstr "Una sesión es un día."

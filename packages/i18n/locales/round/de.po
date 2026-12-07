@@ -15,10 +15,6 @@ msgstr "Thema bearbeiten: {title}"
 msgid "{left, plural, one {Revealing in # second} other {Revealing in # seconds}}"
 msgstr "{left, plural, one {Aufdecken in # Sekunde} other {Aufdecken in # Sekunden}}"
 
-#: ../../apps/room/src/features/round/round-clocks.tsx
-msgid "left"
-msgstr "übrig"
-
 #: ../../apps/room/src/features/round/reveal-confirm.tsx
 msgid "Reveal anyway"
 msgstr "Trotzdem aufdecken"
@@ -46,7 +42,7 @@ msgstr "Jemand wartet auf deine Karte"
 
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "Cards revealed. Spread from {low} to {high}."
-msgstr "Karten aufgedeckt. Spanne von {low} bis {high}."
+msgstr "Karten aufgedeckt. Streuung von {low} bis {high}."
 
 #: ../../apps/room/src/features/round/missing-seats.tsx
 msgid "Not voted yet"
@@ -76,7 +72,7 @@ msgstr "Noch einmal abstimmen"
 
 #: ../../apps/room/src/features/round/topic-title.tsx
 msgid "Untitled topic"
-msgstr "Unbenanntes Thema"
+msgstr "Thema ohne Titel"
 
 #: ../../apps/room/src/features/round/table-result.tsx
 msgid "{votes, plural, one {{label}: # vote} other {{label}: # votes}}"
@@ -135,6 +131,11 @@ msgstr "{thinking, plural, one {# überlegt noch. Trotzdem aufdecken?} other {# 
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "Cards revealed. Every estimate is {low}."
 msgstr "Karten aufgedeckt. Alle Schätzungen sind {low}."
+
+#: ../../apps/room/src/features/round/round-clocks.tsx
+msgctxt "time remaining"
+msgid "left"
+msgstr "übrig"
 
 #: ../../apps/room/src/features/round/round-clocks.tsx
 msgid "Time in this round"

@@ -9,176 +9,176 @@ msgstr ""
 
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Reveal automatically when everyone has voted"
-msgstr ""
+msgstr "所有人投票后自动亮牌"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "T-shirt sizes"
-msgstr ""
+msgstr "T 恤尺码"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Deck"
-msgstr ""
+msgstr "牌组"
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Table"
-msgstr ""
+msgstr "牌桌"
 
 #: ../../apps/room/src/features/settings/profile-settings.tsx
 msgid "Name"
-msgstr ""
+msgstr "名称"
 
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "For everyone at the table."
-msgstr ""
+msgstr "对牌桌上所有人生效。"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Custom"
-msgstr ""
+msgstr "自定义"
 
 #: ../../apps/room/src/features/settings/profile-settings.tsx
 msgid "Save name"
-msgstr ""
+msgstr "保存名称"
 
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Off"
-msgstr ""
+msgstr "关闭"
 
 #: ../../apps/room/src/features/settings/profile-settings.tsx
 msgid "A new avatar applies from your next join."
-msgstr ""
+msgstr "新头像从你下次加入时生效。"
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Only for you, on this device."
-msgstr ""
+msgstr "仅对你生效，且仅限此设备。"
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Calm mode"
-msgstr ""
+msgstr "安静模式"
 
 #: ../../apps/room/src/features/settings/profile-settings.tsx
 msgid "Your avatar"
-msgstr ""
+msgstr "你的头像"
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Vibration"
-msgstr ""
+msgstr "振动"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Powers of two"
-msgstr ""
+msgstr "2 的幂"
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Grid"
-msgstr ""
+msgstr "网格"
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Automatic"
-msgstr ""
+msgstr "自动"
 
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "{count, plural, one {# second} other {# seconds}}"
-msgstr ""
+msgstr "{count, plural, other {# 秒}}"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Separate cards with spaces or commas. Every deck also offers “?” and the break card."
-msgstr ""
+msgstr "用空格或逗号分隔各张牌。每个牌组还包含“?”和休息牌。"
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Silent while calm mode is on."
-msgstr ""
+msgstr "安静模式开启时静音。"
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "No reactions, no confetti, no sound, and no movement."
-msgstr ""
+msgstr "没有表情回应、彩纸、声音和动画。"
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Sound"
-msgstr ""
+msgstr "声音"
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "View"
-msgstr ""
+msgstr "视图"
 
 #: ../../apps/room/src/features/settings/profile-settings.tsx
 msgid "Avatar"
-msgstr ""
+msgstr "头像"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Type at least one card."
-msgstr ""
+msgstr "请至少输入一张牌。"
 
 #: ../../apps/room/src/features/settings/profile-settings.tsx
 msgid "Your profile"
-msgstr ""
+msgstr "你的个人资料"
 
 #: ../../apps/room/src/features/settings/feature.tsx
 msgid "Room and profile"
-msgstr ""
+msgstr "房间与个人资料"
 
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Seats may throw emoji at each other."
-msgstr ""
+msgstr "牌桌上的人可以互相扔表情。"
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "This device"
-msgstr ""
+msgstr "此设备"
 
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Round timer"
-msgstr ""
-
-#: ../../apps/room/src/features/settings/deck-field.tsx
-msgid "“{entry}” repeats a card or a number."
-msgstr ""
+msgstr "轮次计时器"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Fibonacci"
-msgstr ""
+msgstr "斐波那契"
 
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Applies from the next round."
-msgstr ""
+msgstr "从下一轮开始生效。"
 
 #: ../../apps/room/src/features/settings/profile-settings.tsx
 msgid "What the others see of you."
-msgstr ""
+msgstr "别人看到的你。"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Use these cards"
-msgstr ""
+msgstr "使用这些牌"
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "“{entry}” repeats a card or a number. Remove it."
+msgstr "“{entry}”与已有的牌或数字重复。请删除它。"
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "A short tick when your card lands. Android only."
-msgstr ""
+msgstr "出牌时短振一下。仅限 Android。"
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "A deck holds at most {max} cards. Remove some."
+msgstr "一个牌组最多 {max} 张牌。请删掉一些。"
 
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "This room"
-msgstr ""
+msgstr "当前房间"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Modified Fibonacci"
-msgstr ""
+msgstr "修正斐波那契"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "“{entry}” is no card. Use a number, or a name of up to 8 characters with its number, such as S=2."
-msgstr ""
+msgstr "“{entry}”不是有效的牌。请使用数字，或最多 8 个字符的名称加数值，例如 S=2。"
 
 #: ../../apps/room/src/features/settings/profile-settings.tsx
 msgid "New avatar"
-msgstr ""
-
-#: ../../apps/room/src/features/settings/deck-field.tsx
-msgid "A deck holds at most {max} cards."
-msgstr ""
+msgstr "换个头像"
 
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Wait before an automatic reveal"
-msgstr ""
+msgstr "自动亮牌前的等待时间"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Card values"
-msgstr ""
+msgstr "牌面值"
 
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Reactions"
-msgstr ""
+msgstr "表情回应"

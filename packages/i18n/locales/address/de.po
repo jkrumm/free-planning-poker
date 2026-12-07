@@ -29,7 +29,7 @@ msgstr "Name: {slug}"
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "That name is taken. Try another."
-msgstr "Dieser Name ist vergeben. Wähle einen anderen."
+msgstr "Dieser Name ist vergeben. Versuche einen anderen."
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "Book name"
@@ -37,7 +37,7 @@ msgstr "Name buchen"
 
 #: ../../apps/room/src/features/address/changed-hands-screen.tsx
 msgid "This address now leads to a different room than the one you remember."
-msgstr "Diese Adresse führt jetzt zu einem anderen Raum als dem, den du in Erinnerung hast."
+msgstr "Diese Adresse führt jetzt zu einem anderen Raum als dem, den du kennst."
 
 #: ../../apps/room/src/features/address/changed-hands-screen.tsx
 msgid "This address leads to a different room now"
@@ -121,7 +121,7 @@ msgstr "Vergeben"
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "Only people seated in this room can change this."
-msgstr "Nur wer an diesem Tisch sitzt, kann das ändern."
+msgstr "Nur wer in diesem Raum sitzt, kann das ändern."
 
 #: ../../apps/room/src/features/address/changed-hands-screen.tsx
 msgid "Open the new room"

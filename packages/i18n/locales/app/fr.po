@@ -10,525 +10,525 @@ msgstr ""
 #: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/table-entry.ts
 msgid "voted"
-msgstr ""
+msgstr "a voté"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Highest"
-msgstr ""
+msgstr "Plus haute"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Vote {label}, selected"
-msgstr ""
+msgstr "Voter {label}, sélectionnée"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "{spectatorCount, plural, one {# spectator} other {# spectators}}"
-msgstr ""
+msgstr "{spectatorCount, plural, one {# spectateur} many {# spectateurs} other {# spectateurs}}"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Lowest"
-msgstr ""
+msgstr "Plus basse"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Restarting"
-msgstr ""
+msgstr "Redémarrage"
 
 #: ../../apps/room/src/shell/join.tsx
 msgid "Take a seat"
-msgstr ""
+msgstr "Prendre place"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "The room you remember is no longer at this address."
-msgstr ""
+msgstr "La salle que vous connaissez n’est plus à cette adresse."
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Average {value}"
-msgstr ""
+msgstr "Moyenne {value}"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "revealed"
-msgstr ""
+msgstr "révélée"
 
 #: ../../apps/room/src/shell/bar.tsx
 msgid "Room menu"
-msgstr ""
+msgstr "Menu de la salle"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "People"
-msgstr ""
+msgstr "Personnes"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/table-entry.ts
 msgid "left"
-msgstr ""
+msgstr "parti"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{cards, plural, one {# card apart} other {# cards apart}}"
-msgstr ""
+msgstr "{cards, plural, one {# carte d’écart} many {# cartes d’écart} other {# cartes d’écart}}"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Average"
-msgstr ""
+msgstr "Moyenne"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Who voted what"
-msgstr ""
+msgstr "Qui a voté quoi"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "(you)"
-msgstr ""
+msgstr "(vous)"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Votes per card"
-msgstr ""
+msgstr "Votes par carte"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Take back my vote"
-msgstr ""
+msgstr "Retirer mon vote"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/table-entry.ts
 msgid "away"
-msgstr ""
+msgstr "absent"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "A newer version of the room is running. Reload the page to continue."
-msgstr ""
+msgstr "Une version plus récente de la salle est en service. Rechargez la page pour continuer."
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "You were removed from the room"
-msgstr ""
+msgstr "Vous avez été retiré de la salle"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/table-entry.ts
 msgid "watching"
-msgstr ""
+msgstr "observe"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Connecting"
-msgstr ""
+msgstr "Connexion"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Settle on {label}"
-msgstr ""
+msgstr "Fixer {label}"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{count} × {label}"
-msgstr ""
+msgstr "{count} × {label}"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "Become a spectator"
-msgstr ""
+msgstr "Devenir spectateur"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Reconnecting"
-msgstr ""
+msgstr "Reconnexion"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Reveal the cards to see who voted what."
-msgstr ""
+msgstr "Révélez les cartes pour voir qui a voté quoi."
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Vote {label}"
-msgstr ""
+msgstr "Voter {label}"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Median {value}"
-msgstr ""
-
-#: ../../apps/room/src/shell/room-shell.tsx
-msgid "The room did not accept that."
-msgstr ""
+msgstr "Médiane {value}"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "Change name"
-msgstr ""
+msgstr "Changer de nom"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "This address now leads to a different room than the one you remember."
-msgstr ""
-
-#: ../../apps/room/src/table-entry.ts
-msgid "Stop the countdown"
-msgstr ""
+msgstr "Cette adresse mène maintenant à une autre salle que celle dont vous vous souvenez."
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Break"
-msgstr ""
+msgstr "Pause"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "The table appears in a moment."
-msgstr ""
+msgstr "La table apparaît dans un instant."
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Live"
-msgstr ""
+msgstr "En direct"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Decide"
-msgstr ""
+msgstr "Décider"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "thinking"
-msgstr ""
+msgstr "réfléchit"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "This address leads to a different room now"
-msgstr ""
+msgstr "Cette adresse mène maintenant à une autre salle"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{count, plural, one {# spectator} other {# spectators}}"
-msgstr ""
+msgstr "{count, plural, one {# spectateur} many {# spectateurs} other {# spectateurs}}"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "Leave the room"
-msgstr ""
+msgstr "Quitter la salle"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Removed"
-msgstr ""
+msgstr "Retiré"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "The server is restarting. Reconnecting…"
-msgstr ""
+msgstr "Le serveur redémarre. Reconnexion…"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "Connected."
-msgstr ""
+msgstr "Connecté."
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "spectator"
-msgstr ""
+msgstr "spectateur"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "All {max} player seats are taken, so you watch as a spectator. Become a player when a seat is free."
-msgstr ""
+msgstr "Les {max} places de joueur sont prises : vous observez en spectateur. Devenez joueur quand une place se libère."
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Reveal cards"
-msgstr ""
+msgstr "Révéler les cartes"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Locked"
-msgstr ""
+msgstr "Verrouillée"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Voted by"
-msgstr ""
+msgstr "Votée par"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Near consensus: {low} to {high}"
-msgstr ""
+msgstr "Quasi-consensus : de {low} à {high}"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{figure}: {value}"
-msgstr ""
+msgstr "{figure} : {value}"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "People and panels"
-msgstr ""
+msgstr "Personnes et panneaux"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "You are offline. Try again when the connection is back."
-msgstr ""
+msgstr "Vous êtes hors ligne. Réessayez quand la connexion sera revenue."
 
 #: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/table-entry.ts
 msgid "Remove {name}"
-msgstr ""
+msgstr "Retirer {name}"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{count} of {total} on {label}"
-msgstr ""
-
-#: ../../apps/room/src/shell/status.tsx
-msgid "Reload"
-msgstr ""
+msgstr "{label} : {count} sur {total}"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "Players"
-msgstr ""
+msgstr "Joueurs"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Vote again"
-msgstr ""
+msgstr "Revoter"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Throw {emoji}"
-msgstr ""
+msgstr "Lancer {emoji}"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "You are back at the table in a moment. Your seat and your vote are kept."
-msgstr ""
+msgstr "Vous revenez à la table dans un instant. Votre place et votre vote sont conservés."
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{players, plural, one {{voted} of # player voted} other {{voted} of # players voted}}"
-msgstr ""
+msgstr "{players, plural, one {{voted} sur # joueur a voté} many {{voted} sur # joueurs ont voté} other {{voted} sur # joueurs ont voté}}"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Median"
-msgstr ""
+msgstr "Médiane"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "This room is locked."
-msgstr ""
+msgstr "Cette salle est verrouillée."
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Untitled topic"
-msgstr ""
+msgstr "Sujet sans titre"
 
 #: ../../apps/room/src/components/route-error.tsx
 msgid "Try again"
-msgstr ""
+msgstr "Réessayer"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Card"
-msgstr ""
+msgstr "Carte"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Planning poker table"
-msgstr ""
+msgstr "Table de planning poker"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Agreement"
-msgstr ""
+msgstr "Accord"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "player"
-msgstr ""
+msgstr "joueur"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Next topic"
-msgstr ""
+msgstr "Sujet suivant"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "The table is full"
-msgstr ""
+msgstr "La table est complète"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{name} (you), {state}"
-msgstr ""
+msgstr "{name} (vous), {state}"
 
 #: ../../apps/room/src/shell/join.tsx
 msgid "Guest {number}"
-msgstr ""
+msgstr "Invité {number}"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/table-entry.ts
 msgid "Spectators"
-msgstr ""
+msgstr "Spectateurs"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "Connection lost. Reconnecting…"
-msgstr ""
+msgstr "Connexion perdue. Reconnexion…"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Split: {low} to {high}"
-msgstr ""
+msgstr "Désaccord : de {low} à {high}"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "The server is restarting"
-msgstr ""
+msgstr "Le serveur redémarre"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Decided"
-msgstr ""
+msgstr "Décidé"
 
 #: ../../apps/room/src/components/route-error.tsx
 msgid "Something went wrong"
-msgstr ""
+msgstr "Un problème est survenu"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Suggested"
-msgstr ""
+msgstr "Suggéré"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{low} to {high}"
-msgstr ""
+msgstr "{low} à {high}"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "here"
-msgstr ""
+msgstr "ici"
 
 #: ../../apps/room/src/shell/bar.tsx
 msgid "Your rooms"
-msgstr ""
+msgstr "Vos salles"
 
 #: ../../apps/room/src/components/route-error.tsx
 msgid "Something went wrong loading this page. Try again."
-msgstr ""
+msgstr "Un problème est survenu au chargement de la page. Réessayez."
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "This page is out of date"
-msgstr ""
+msgstr "Cette page n’est plus à jour"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Votes"
-msgstr ""
+msgstr "Votes"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Someone at the table removed your seat."
-msgstr ""
+msgstr "Une personne à la table a retiré votre place."
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{figure} per round"
-msgstr ""
+msgstr "{figure} par tour"
 
 #: ../../apps/room/src/shell/join.tsx
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "Your name"
-msgstr ""
+msgstr "Votre nom"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Decided: {label}"
-msgstr ""
+msgstr "Décidé : {label}"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Most common {value}"
-msgstr ""
+msgstr "La plus jouée {value}"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Cancel the reveal"
+msgstr "Annuler la révélation"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Throw {emoji} at {name}"
-msgstr ""
+msgstr "Lancer {emoji} à {name}"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/table-entry.ts
 msgid "reconnecting"
-msgstr ""
+msgstr "reconnexion"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Result"
-msgstr ""
+msgstr "Résultat"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Abstain"
-msgstr ""
+msgstr "Abstention"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "no vote"
-msgstr ""
+msgstr "pas de vote"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "This room is locked"
-msgstr ""
+msgstr "Cette salle est verrouillée"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "not voted yet"
-msgstr ""
+msgstr "pas encore voté"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "No seat"
-msgstr ""
+msgstr "Pas de place"
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "Reload page"
+msgstr "Recharger la page"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Face-down card"
-msgstr ""
+msgstr "Carte face cachée"
 
 #: ../../apps/room/src/shell/bar.tsx
 #: ../../apps/room/src/shell/sheets.tsx
 msgid "Settings"
-msgstr ""
+msgstr "Réglages"
 
 #: ../../apps/room/src/shell/bar.tsx
 msgid "All commands"
-msgstr ""
+msgstr "Toutes les commandes"
 
 #: ../../apps/room/src/shell/join.tsx
 msgid "Join the room"
-msgstr ""
+msgstr "Rejoindre la salle"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Your cards"
-msgstr ""
+msgstr "Vos cartes"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{lowest} voted lowest, {highest} highest"
-msgstr ""
+msgstr "Vote le plus bas : {lowest} ; le plus haut : {highest}"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Take a seat again"
-msgstr ""
+msgstr "Reprendre place"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 #: ../../apps/room/src/shell/status.tsx
 msgid "Connecting to the room…"
-msgstr ""
+msgstr "Connexion à la salle…"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{seconds, plural, one {Revealing in # second} other {Revealing in # seconds}}"
-msgstr ""
+msgstr "{seconds, plural, one {Révélation dans # seconde} many {Révélation dans # secondes} other {Révélation dans # secondes}}"
+
+#: ../../apps/room/src/shell/room-shell.tsx
+msgid "The room did not accept that. Try again."
+msgstr "La salle ne l’a pas accepté. Réessayez."
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Out of date"
-msgstr ""
+msgstr "Pas à jour"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Your seat and your vote are kept."
-msgstr ""
+msgstr "Votre place et votre vote sont conservés."
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Distribution"
-msgstr ""
+msgstr "Répartition"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Your seat was given up while you were away. Take a seat again to join the table."
-msgstr ""
+msgstr "Votre place a été libérée pendant votre absence. Reprenez place pour rejoindre la table."
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "You have no seat in this room."
-msgstr ""
+msgstr "Vous n’avez pas de place dans cette salle."
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Ask someone at the table for the link."
-msgstr ""
+msgstr "Demandez le lien à une personne de la table."
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "New room here"
-msgstr ""
+msgstr "Nouvelle salle ici"
 
 #: ../../apps/room/src/components/route-pending.tsx
 msgid "Loading this page."
-msgstr ""
+msgstr "Chargement de la page."
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Connection lost"
-msgstr ""
+msgstr "Connexion perdue"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "Become a player"
-msgstr ""
+msgstr "Devenir joueur"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "{playerCount, plural, one {# player} other {# players}}"
-msgstr ""
+msgstr "{playerCount, plural, one {# joueur} many {# joueurs} other {# joueurs}}"
 
 #: ../../apps/room/src/shell/palette.tsx
 msgid "Open settings"
-msgstr ""
+msgstr "Ouvrir les réglages"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Spread"
-msgstr ""
+msgstr "Écart"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Round {no}"
-msgstr ""
+msgstr "Tour {no}"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "This page is out of date. Reload it to continue."
-msgstr ""
+msgstr "Cette page n’est plus à jour. Rechargez-la pour continuer."
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Consensus on {low}"
-msgstr ""
+msgstr "Consensus sur {low}"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "You have no seat in this room"
-msgstr ""
+msgstr "Vous n’avez pas de place dans cette salle"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{name}, {state}"
-msgstr ""
+msgstr "{name}, {state}"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "You were removed from the room."
-msgstr ""
+msgstr "Vous avez été retiré de la salle."

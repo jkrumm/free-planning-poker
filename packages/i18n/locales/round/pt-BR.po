@@ -1,0 +1,158 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-07 13:57+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: pt-BR\n"
+
+#: ../../apps/room/src/features/round/topic-title.tsx
+msgid "Edit topic: {title}"
+msgstr "Editar tópico: {title}"
+
+#: ../../apps/room/src/features/round/round-clocks.tsx
+msgid "{left, plural, one {Revealing in # second} other {Revealing in # seconds}}"
+msgstr "{left, plural, one {Revelando em # segundo} many {Revelando em # segundos} other {Revelando em # segundos}}"
+
+#: ../../apps/room/src/features/round/reveal-confirm.tsx
+msgid "Reveal anyway"
+msgstr "Revelar mesmo assim"
+
+#: ../../apps/room/src/features/round/feature.tsx
+#: ../../apps/room/src/features/round/round-bar.tsx
+msgid "Take back my vote"
+msgstr "Retirar meu voto"
+
+#: ../../apps/room/src/features/round/missing-seats.tsx
+msgid "away"
+msgstr "ausente"
+
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Edit the topic"
+msgstr "Editar o tópico"
+
+#: ../../apps/room/src/features/round/reveal-confirm.tsx
+msgid "Keep voting"
+msgstr "Continuar votando"
+
+#: ../../apps/room/src/features/round/use-round-voice.ts
+msgid "Someone is waiting for your card"
+msgstr "Alguém está esperando sua carta"
+
+#: ../../apps/room/src/features/round/use-round-voice.ts
+msgid "Cards revealed. Spread from {low} to {high}."
+msgstr "Cartas reveladas. Dispersão de {low} a {high}."
+
+#: ../../apps/room/src/features/round/missing-seats.tsx
+msgid "Not voted yet"
+msgstr "Ainda sem voto"
+
+#: ../../apps/room/src/features/round/use-round-voice.ts
+msgid "Cards revealed. No estimates."
+msgstr "Cartas reveladas. Sem estimativas."
+
+#: ../../apps/room/src/features/round/feature.tsx
+#: ../../apps/room/src/features/round/round-bar.tsx
+msgid "Reveal cards"
+msgstr "Revelar cartas"
+
+#: ../../apps/room/src/features/round/round-bar.tsx
+msgid "No players at the table"
+msgstr "Nenhum jogador na mesa"
+
+#: ../../apps/room/src/features/round/round-clocks.tsx
+msgid "Round timer, {time} left"
+msgstr "Cronômetro da rodada, restam {time}"
+
+#: ../../apps/room/src/features/round/feature.tsx
+#: ../../apps/room/src/features/round/round-bar.tsx
+msgid "Vote again"
+msgstr "Votar de novo"
+
+#: ../../apps/room/src/features/round/topic-title.tsx
+msgid "Untitled topic"
+msgstr "Tópico sem título"
+
+#: ../../apps/room/src/features/round/table-result.tsx
+msgid "{votes, plural, one {{label}: # vote} other {{label}: # votes}}"
+msgstr "{votes, plural, one {{label}: # voto} many {{label}: # votos} other {{label}: # votos}}"
+
+#: ../../apps/room/src/features/round/table-result.tsx
+msgid "Set the final value"
+msgstr "Definir o valor final"
+
+#: ../../apps/room/src/features/round/missing-seats.tsx
+msgid "You"
+msgstr "Você"
+
+#: ../../apps/room/src/features/round/feature.tsx
+#: ../../apps/room/src/features/round/round-bar.tsx
+msgid "Next topic"
+msgstr "Próximo tópico"
+
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Vote card number {position}"
+msgstr "Votar na carta número {position}"
+
+#: ../../apps/room/src/features/round/table-result.tsx
+msgid "Final value {finalLabel}"
+msgstr "Valor final {finalLabel}"
+
+#: ../../apps/room/src/features/round/round-clocks.tsx
+msgid "Time is up"
+msgstr "O tempo acabou"
+
+#: ../../apps/room/src/features/round/use-round-voice.ts
+msgid "{players, plural, one {{voted} of # voted} other {{voted} of # voted}}"
+msgstr "{players, plural, one {{voted} de # votou} many {{voted} de # votaram} other {{voted} de # votaram}}"
+
+#: ../../apps/room/src/features/round/missing-seats.tsx
+msgid "Poke {name}"
+msgstr "Cutucar {name}"
+
+#: ../../apps/room/src/features/round/round-bar.tsx
+msgid "Round {roundNo}"
+msgstr "Rodada {roundNo}"
+
+#: ../../apps/room/src/features/round/feature.tsx
+#: ../../apps/room/src/features/round/round-clocks.tsx
+msgid "Cancel the reveal"
+msgstr "Cancelar a revelação"
+
+#: ../../apps/room/src/features/round/missing-seats.tsx
+msgid "reconnecting"
+msgstr "reconectando"
+
+#: ../../apps/room/src/features/round/reveal-confirm.tsx
+msgid "{thinking, plural, one {# still thinking. Reveal anyway?} other {# still thinking. Reveal anyway?}}"
+msgstr "{thinking, plural, one {# ainda está pensando. Revelar mesmo assim?} many {# ainda estão pensando. Revelar mesmo assim?} other {# ainda estão pensando. Revelar mesmo assim?}}"
+
+#: ../../apps/room/src/features/round/use-round-voice.ts
+msgid "Cards revealed. Every estimate is {low}."
+msgstr "Cartas reveladas. Todas as estimativas são {low}."
+
+#: ../../apps/room/src/features/round/round-clocks.tsx
+msgctxt "time remaining"
+msgid "left"
+msgstr "restante"
+
+#: ../../apps/room/src/features/round/round-clocks.tsx
+msgid "Time in this round"
+msgstr "Tempo nesta rodada"
+
+#: ../../apps/room/src/features/round/reveal-confirm.tsx
+msgid "Everyone has voted. Reveal the cards?"
+msgstr "Todos votaram. Revelar as cartas?"
+
+#: ../../apps/room/src/features/round/topic-title.tsx
+msgid "Topic title"
+msgstr "Título do tópico"
+
+#: ../../apps/room/src/features/round/use-round-voice.ts
+msgid "Cards revealed. Everyone played {low}."
+msgstr "Cartas reveladas. Todos jogaram {low}."
+
+#: ../../apps/room/src/features/round/use-round-voice.ts
+msgid "{name} is waiting for your card"
+msgstr "{name} está esperando sua carta"

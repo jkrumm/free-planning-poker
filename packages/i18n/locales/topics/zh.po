@@ -9,166 +9,166 @@ msgstr ""
 
 #: ../../apps/room/src/features/topics/topic-editor.tsx
 msgid "Remove topic"
-msgstr ""
+msgstr "移除议题"
 
 #: ../../apps/room/src/features/topics/add-form.tsx
 msgid "SHOP-123 Checkout redesign"
-msgstr ""
-
-#: ../../apps/room/src/features/topics/topic-editor.tsx
-msgid "Rename"
-msgstr ""
+msgstr "SHOP-123 结账页改版"
 
 #: ../../apps/room/src/features/topics/csv-import.tsx
 msgid "The CSV export of Jira, Linear, GitHub or Azure DevOps"
-msgstr ""
+msgstr "Jira、Linear、GitHub 或 Azure DevOps 导出的 CSV"
 
 #: ../../apps/room/src/features/topics/topic-editor.tsx
 msgid "Move down"
-msgstr ""
+msgstr "下移"
+
+#: ../../apps/room/src/features/topics/topic-editor.tsx
+msgid "Rename topic"
+msgstr "重命名议题"
 
 #: ../../apps/room/src/features/topics/panel.tsx
 msgid "{places, plural, one {# of {max} places left in the queue} other {# of {max} places left in the queue}}"
-msgstr ""
+msgstr "{places, plural, other {队列还剩 # 个空位（共 {max} 个）}}"
 
 #: ../../apps/room/src/features/topics/use-add-topics.ts
 msgid "The topics could not all be added. Try again."
-msgstr ""
+msgstr "部分议题未能添加。请重试。"
 
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "No final value"
-msgstr ""
+msgstr "无最终值"
 
 #. placeholder {0}: outcome.overflow
 #: ../../apps/room/src/features/topics/use-add-topics.ts
 msgid "{0, plural, one {# topic did not fit: the queue is full.} other {# topics did not fit: the queue is full.}}"
-msgstr ""
+msgstr "{0, plural, other {# 个议题放不下：队列已满。}}"
 
 #: ../../apps/room/src/features/topics/add-form.tsx
 msgid "One per line. Enter adds them, Shift and Enter start a new line."
-msgstr ""
+msgstr "每行一个。按回车添加，按 Shift 加回车换行。"
 
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "skipped"
-msgstr ""
+msgstr "已跳过"
 
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "being estimated"
-msgstr ""
+msgstr "估算中"
 
 #: ../../apps/room/src/features/topics/csv-import.tsx
 msgid "{found, plural, one {# topic in the file} other {# topics in the file}}"
-msgstr ""
+msgstr "{found, plural, other {文件中有 # 个议题}}"
 
 #: ../../apps/room/src/features/topics/csv-import.tsx
 msgid "Cancel"
-msgstr ""
+msgstr "取消"
+
+#: ../../apps/room/src/features/topics/csv-import.tsx
+msgid "That file is larger than 5 MB. Choose a smaller one."
+msgstr "该文件超过 5 MB。请选择更小的文件。"
 
 #: ../../apps/room/src/features/topics/panel.tsx
 msgid "No topic is waiting. Type one, paste a list or drop a CSV export."
-msgstr ""
+msgstr "没有待估算的议题。输入一个、粘贴列表或拖入 CSV 导出文件。"
 
 #: ../../apps/room/src/features/topics/add-form.tsx
 msgid "New topics"
-msgstr ""
-
-#: ../../apps/room/src/features/topics/csv-import.tsx
-msgid "That file could not be read."
-msgstr ""
+msgstr "新议题"
 
 #: ../../apps/room/src/features/topics/csv-import.tsx
 msgid "{more, plural, one {and # more} other {and # more}}"
-msgstr ""
-
-#: ../../apps/room/src/features/topics/csv-import.tsx
-msgid "This file has no Title or Summary column."
-msgstr ""
+msgstr "{more, plural, other {以及另外 # 个}}"
 
 #: ../../apps/room/src/features/topics/add-form.tsx
 msgid "Add topics"
-msgstr ""
+msgstr "添加议题"
 
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "Estimate next: {name}"
-msgstr ""
+msgstr "下一个估算：{name}"
 
 #: ../../apps/room/src/features/topics/csv-import.tsx
 msgid "{beyond, plural, one {# topic does not fit into the queue and is left out.} other {# topics do not fit into the queue and are left out.}}"
-msgstr ""
+msgstr "{beyond, plural, other {# 个议题超出队列容量，未包含在内。}}"
 
 #: ../../apps/room/src/features/topics/csv-import.tsx
 msgid "That is no CSV file. Choose a file ending in .csv or .tsv."
-msgstr ""
+msgstr "这不是 CSV 文件。请选择 .csv 或 .tsv 文件。"
 
 #: ../../apps/room/src/features/topics/csv-import.tsx
 msgid "Import a CSV export"
-msgstr ""
+msgstr "导入 CSV 导出文件"
+
+#: ../../apps/room/src/features/topics/csv-import.tsx
+msgid "This file has no Title or Summary column. Add one and choose the file again."
+msgstr "该文件没有 Title 或 Summary 列。请添加后重新选择文件。"
 
 #: ../../apps/room/src/features/topics/panel.tsx
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "Untitled topic"
-msgstr ""
+msgstr "无标题议题"
 
 #: ../../apps/room/src/features/topics/panel.tsx
 msgid "The queue is full. Remove a queued topic to make room."
-msgstr ""
+msgstr "队列已满。请移除一个排队中的议题以腾出位置。"
 
 #: ../../apps/room/src/features/topics/topic-editor.tsx
 msgid "Title"
-msgstr ""
-
-#: ../../apps/room/src/features/topics/csv-import.tsx
-msgid "That file is larger than 5 MB."
-msgstr ""
+msgstr "标题"
 
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "Final value {finalLabel}"
-msgstr ""
+msgstr "最终值 {finalLabel}"
 
 #: ../../apps/room/src/features/topics/use-add-topics.ts
 msgid "{added, plural, one {# topic added} other {# topics added}}"
-msgstr ""
+msgstr "{added, plural, other {已添加 # 个议题}}"
 
 #: ../../apps/room/src/features/topics/csv-import.tsx
 msgid "What the file holds"
-msgstr ""
+msgstr "文件内容"
 
 #: ../../apps/room/src/features/topics/csv-import.tsx
 msgid "{fitting, plural, one {Add # topic} other {Add # topics}}"
-msgstr ""
+msgstr "{fitting, plural, other {添加 # 个议题}}"
 
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "done"
-msgstr ""
+msgstr "已完成"
 
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "queued"
-msgstr ""
+msgstr "排队中"
 
 #: ../../apps/room/src/features/topics/topic-editor.tsx
 msgid "Move up"
-msgstr ""
+msgstr "上移"
+
+#: ../../apps/room/src/features/topics/csv-import.tsx
+msgid "That file could not be read. Choose another one."
+msgstr "无法读取该文件。请另选一个。"
 
 #: ../../apps/room/src/features/topics/feature.tsx
 msgid "Topics"
-msgstr ""
+msgstr "议题"
 
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "Edit: {name}"
-msgstr ""
+msgstr "编辑：{name}"
 
 #: ../../apps/room/src/features/topics/topic-editor.tsx
 msgid "Final value"
-msgstr ""
+msgstr "最终值"
 
 #: ../../apps/room/src/features/topics/panel.tsx
 msgid "Topic queue"
-msgstr ""
+msgstr "议题队列"
+
+#: ../../apps/room/src/features/topics/csv-import.tsx
+msgid "This file holds no topics. Choose another one."
+msgstr "该文件没有任何议题。请另选一个。"
 
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "Link"
-msgstr ""
-
-#: ../../apps/room/src/features/topics/csv-import.tsx
-msgid "This file holds no topics."
-msgstr ""
+msgstr "链接"

@@ -9,166 +9,166 @@ msgstr ""
 
 #: ../../apps/room/src/features/topics/topic-editor.tsx
 msgid "Remove topic"
-msgstr ""
+msgstr "Quitar tema"
 
 #: ../../apps/room/src/features/topics/add-form.tsx
 msgid "SHOP-123 Checkout redesign"
-msgstr ""
-
-#: ../../apps/room/src/features/topics/topic-editor.tsx
-msgid "Rename"
-msgstr ""
+msgstr "SHOP-123 Rediseño del pago"
 
 #: ../../apps/room/src/features/topics/csv-import.tsx
 msgid "The CSV export of Jira, Linear, GitHub or Azure DevOps"
-msgstr ""
+msgstr "La exportación CSV de Jira, Linear, GitHub o Azure DevOps"
 
 #: ../../apps/room/src/features/topics/topic-editor.tsx
 msgid "Move down"
-msgstr ""
+msgstr "Bajar"
+
+#: ../../apps/room/src/features/topics/topic-editor.tsx
+msgid "Rename topic"
+msgstr "Renombrar tema"
 
 #: ../../apps/room/src/features/topics/panel.tsx
 msgid "{places, plural, one {# of {max} places left in the queue} other {# of {max} places left in the queue}}"
-msgstr ""
+msgstr "{places, plural, one {Queda # de {max} huecos en la cola} many {Quedan # de {max} huecos en la cola} other {Quedan # de {max} huecos en la cola}}"
 
 #: ../../apps/room/src/features/topics/use-add-topics.ts
 msgid "The topics could not all be added. Try again."
-msgstr ""
+msgstr "No se pudieron añadir todos los temas. Inténtalo de nuevo."
 
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "No final value"
-msgstr ""
+msgstr "Sin valor final"
 
 #. placeholder {0}: outcome.overflow
 #: ../../apps/room/src/features/topics/use-add-topics.ts
 msgid "{0, plural, one {# topic did not fit: the queue is full.} other {# topics did not fit: the queue is full.}}"
-msgstr ""
+msgstr "{0, plural, one {# tema no cabía: la cola está llena.} many {# temas no cabían: la cola está llena.} other {# temas no cabían: la cola está llena.}}"
 
 #: ../../apps/room/src/features/topics/add-form.tsx
 msgid "One per line. Enter adds them, Shift and Enter start a new line."
-msgstr ""
+msgstr "Uno por línea. Intro los añade; Mayús e Intro empiezan una línea nueva."
 
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "skipped"
-msgstr ""
+msgstr "omitido"
 
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "being estimated"
-msgstr ""
+msgstr "en estimación"
 
 #: ../../apps/room/src/features/topics/csv-import.tsx
 msgid "{found, plural, one {# topic in the file} other {# topics in the file}}"
-msgstr ""
+msgstr "{found, plural, one {# tema en el archivo} many {# temas en el archivo} other {# temas en el archivo}}"
 
 #: ../../apps/room/src/features/topics/csv-import.tsx
 msgid "Cancel"
-msgstr ""
+msgstr "Cancelar"
+
+#: ../../apps/room/src/features/topics/csv-import.tsx
+msgid "That file is larger than 5 MB. Choose a smaller one."
+msgstr "El archivo ocupa más de 5 MB. Elige uno más pequeño."
 
 #: ../../apps/room/src/features/topics/panel.tsx
 msgid "No topic is waiting. Type one, paste a list or drop a CSV export."
-msgstr ""
+msgstr "No hay temas en espera. Escribe uno, pega una lista o arrastra una exportación CSV."
 
 #: ../../apps/room/src/features/topics/add-form.tsx
 msgid "New topics"
-msgstr ""
-
-#: ../../apps/room/src/features/topics/csv-import.tsx
-msgid "That file could not be read."
-msgstr ""
+msgstr "Nuevos temas"
 
 #: ../../apps/room/src/features/topics/csv-import.tsx
 msgid "{more, plural, one {and # more} other {and # more}}"
-msgstr ""
-
-#: ../../apps/room/src/features/topics/csv-import.tsx
-msgid "This file has no Title or Summary column."
-msgstr ""
+msgstr "{more, plural, one {y # más} many {y # más} other {y # más}}"
 
 #: ../../apps/room/src/features/topics/add-form.tsx
 msgid "Add topics"
-msgstr ""
+msgstr "Añadir temas"
 
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "Estimate next: {name}"
-msgstr ""
+msgstr "Estimar a continuación: {name}"
 
 #: ../../apps/room/src/features/topics/csv-import.tsx
 msgid "{beyond, plural, one {# topic does not fit into the queue and is left out.} other {# topics do not fit into the queue and are left out.}}"
-msgstr ""
+msgstr "{beyond, plural, one {# tema no cabe en la cola y se queda fuera.} many {# temas no caben en la cola y se quedan fuera.} other {# temas no caben en la cola y se quedan fuera.}}"
 
 #: ../../apps/room/src/features/topics/csv-import.tsx
 msgid "That is no CSV file. Choose a file ending in .csv or .tsv."
-msgstr ""
+msgstr "Eso no es un archivo CSV. Elige un archivo terminado en .csv o .tsv."
 
 #: ../../apps/room/src/features/topics/csv-import.tsx
 msgid "Import a CSV export"
-msgstr ""
+msgstr "Importar una exportación CSV"
+
+#: ../../apps/room/src/features/topics/csv-import.tsx
+msgid "This file has no Title or Summary column. Add one and choose the file again."
+msgstr "Este archivo no tiene columna Title ni Summary. Añade una y vuelve a elegir el archivo."
 
 #: ../../apps/room/src/features/topics/panel.tsx
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "Untitled topic"
-msgstr ""
+msgstr "Tema sin título"
 
 #: ../../apps/room/src/features/topics/panel.tsx
 msgid "The queue is full. Remove a queued topic to make room."
-msgstr ""
+msgstr "La cola está llena. Quita un tema en espera para hacer sitio."
 
 #: ../../apps/room/src/features/topics/topic-editor.tsx
 msgid "Title"
-msgstr ""
-
-#: ../../apps/room/src/features/topics/csv-import.tsx
-msgid "That file is larger than 5 MB."
-msgstr ""
+msgstr "Título"
 
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "Final value {finalLabel}"
-msgstr ""
+msgstr "Valor final {finalLabel}"
 
 #: ../../apps/room/src/features/topics/use-add-topics.ts
 msgid "{added, plural, one {# topic added} other {# topics added}}"
-msgstr ""
+msgstr "{added, plural, one {# tema añadido} many {# temas añadidos} other {# temas añadidos}}"
 
 #: ../../apps/room/src/features/topics/csv-import.tsx
 msgid "What the file holds"
-msgstr ""
+msgstr "Qué contiene el archivo"
 
 #: ../../apps/room/src/features/topics/csv-import.tsx
 msgid "{fitting, plural, one {Add # topic} other {Add # topics}}"
-msgstr ""
+msgstr "{fitting, plural, one {Añadir # tema} many {Añadir # temas} other {Añadir # temas}}"
 
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "done"
-msgstr ""
+msgstr "hecho"
 
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "queued"
-msgstr ""
+msgstr "en cola"
 
 #: ../../apps/room/src/features/topics/topic-editor.tsx
 msgid "Move up"
-msgstr ""
+msgstr "Subir"
+
+#: ../../apps/room/src/features/topics/csv-import.tsx
+msgid "That file could not be read. Choose another one."
+msgstr "No se pudo leer el archivo. Elige otro."
 
 #: ../../apps/room/src/features/topics/feature.tsx
 msgid "Topics"
-msgstr ""
+msgstr "Temas"
 
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "Edit: {name}"
-msgstr ""
+msgstr "Editar: {name}"
 
 #: ../../apps/room/src/features/topics/topic-editor.tsx
 msgid "Final value"
-msgstr ""
+msgstr "Valor final"
 
 #: ../../apps/room/src/features/topics/panel.tsx
 msgid "Topic queue"
-msgstr ""
+msgstr "Cola de temas"
+
+#: ../../apps/room/src/features/topics/csv-import.tsx
+msgid "This file holds no topics. Choose another one."
+msgstr "Este archivo no contiene temas. Elige otro."
 
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "Link"
-msgstr ""
-
-#: ../../apps/room/src/features/topics/csv-import.tsx
-msgid "This file holds no topics."
-msgstr ""
+msgstr "Enlace"

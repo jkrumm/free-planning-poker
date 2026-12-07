@@ -77,7 +77,11 @@
   ],
   "locales": [
     "en",
-    "de"
+    "de",
+    "es",
+    "fr",
+    "zh",
+    "pt-BR"
   ],
   "catalogs": [
     "packages/i18n/locales/*/{locale}.po"

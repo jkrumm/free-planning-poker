@@ -1,0 +1,28 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-07 13:57+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: pt-BR\n"
+
+#: ../../apps/room/src/features/lobby/not-found.tsx
+msgid "This page does not exist"
+msgstr "Esta página não existe"
+
+#: ../../apps/room/src/features/lobby/new-room-page.tsx
+msgid "Try again"
+msgstr "Tentar de novo"
+
+#: ../../apps/room/src/features/lobby/not-found.tsx
+msgid "Back to your rooms"
+msgstr "Voltar para suas salas"
+
+#: ../../apps/room/src/features/lobby/new-room-page.tsx
+msgid "Creating your room…"
+msgstr "Criando sua sala…"
+
+#: ../../apps/room/src/features/lobby/new-room-page.tsx
+msgid "The room could not be created. Check your connection and try again."
+msgstr "Não foi possível criar a sala. Confira sua conexão e tente de novo."

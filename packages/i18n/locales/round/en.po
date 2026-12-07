@@ -15,10 +15,6 @@ msgstr "Edit topic: {title}"
 msgid "{left, plural, one {Revealing in # second} other {Revealing in # seconds}}"
 msgstr "{left, plural, one {Revealing in # second} other {Revealing in # seconds}}"
 
-#: ../../apps/room/src/features/round/round-clocks.tsx
-msgid "left"
-msgstr "left"
-
 #: ../../apps/room/src/features/round/reveal-confirm.tsx
 msgid "Reveal anyway"
 msgstr "Reveal anyway"
@@ -135,6 +131,11 @@ msgstr "{thinking, plural, one {# still thinking. Reveal anyway?} other {# still
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "Cards revealed. Every estimate is {low}."
 msgstr "Cards revealed. Every estimate is {low}."
+
+#: ../../apps/room/src/features/round/round-clocks.tsx
+msgctxt "time remaining"
+msgid "left"
+msgstr "left"
 
 #: ../../apps/room/src/features/round/round-clocks.tsx
 msgid "Time in this round"

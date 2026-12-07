@@ -35,7 +35,7 @@ export function useExport() {
     setBusy(true)
     const result = await getSummaryText(env, { opened: slug, slug: room }, 'markdown')
     if (!result.ok || !(await env.copy(result.body)))
-      return finish('failed', t`The summary could not be copied.`)
+      return finish('failed', t`The summary could not be copied. Try again.`)
     track(UMAMI_EVENT.summaryExported, { activity: 'poker', format: 'copy' })
     finish('copied', t`Summary copied as Markdown.`)
   }
@@ -44,7 +44,7 @@ export function useExport() {
     if (room === null || busy) return
     setBusy(true)
     const result = await getSummaryText(env, { opened: slug, slug: room }, 'csv')
-    if (!result.ok) return finish('failed', t`The summary could not be exported.`)
+    if (!result.ok) return finish('failed', t`The summary could not be exported. Try again.`)
     env.download({
       name: `${room}-${dayOf(env.ports.timers.now())}.csv`,
       type: 'text/csv;charset=utf-8',

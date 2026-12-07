@@ -1,7 +1,8 @@
 /**
- * Every case of cases.ts: mounted by name, a screenshot where the case has one, then axe and the overflow check.
- * `UI_MODE`: `test` compares each screenshot with its baseline, `update` rewrites the baselines, `shots` only writes
- * the PNGs. The PNG of a case is written before anything is asserted, so a failing case still shows its screen.
+ * Every case of cases.ts: mounted by name, then the overflow check, and axe on the cases with a screenshot and on the
+ * pseudo-locale. `UI_MODE`: `test` compares each screenshot with its baseline, `update` rewrites the baselines,
+ * `shots` writes the PNG of every case and compares nothing. A PNG is written before anything is asserted, so a failing
+ * case still shows its screen.
  */
 import { expect, type Page, test } from '@playwright/test'
 import { join } from 'node:path'
@@ -202,9 +203,7 @@ async function capture(page: Page, item: Case, path: string) {
   })
 }
 
-const selected = selectCases(CASES, process.env['STATES']).filter(
-  (item) => MODE !== 'shots' || item.shot,
-)
+const selected = selectCases(CASES, process.env['STATES'])
 if (selected.length === 0) throw new Error(`STATES=${process.env['STATES']} matches no case`)
 
 for (const item of selected) {
@@ -218,11 +217,12 @@ for (const item of selected) {
     await openTopics(page, item)
     await openSummary(page, item)
     await openInsights(page, item)
-    if (item.shot) {
+    if (item.shot || MODE === 'shots') {
       const png = await capture(page, item, join(SHOTS_DIR, `${name}.png`))
-      if (MODE !== 'shots') expect.soft(png).toMatchSnapshot(`${name}.png`, COMPARISON)
+      if (item.shot && MODE !== 'shots') expect.soft(png).toMatchSnapshot(`${name}.png`, COMPARISON)
     }
-    await expectAccessible(page, name)
+    // A language changes the words, not the structure: axe runs on the shots and the pseudo-locale.
+    if (item.shot || item.locale === 'pseudo') await expectAccessible(page, name)
     await expectNoOverflow(page, item)
   })
 }

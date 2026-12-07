@@ -9,30 +9,30 @@ msgstr ""
 
 #: ../../apps/room/src/features/language/app-header.tsx
 msgid "Free Planning Poker"
-msgstr ""
+msgstr "Free Planning Poker"
 
 #: ../../apps/room/src/features/language/language-section.tsx
 msgid "beta"
-msgstr ""
+msgstr "测试版"
 
 #: ../../apps/room/src/features/language/app-header.tsx
 msgid "Main"
-msgstr ""
+msgstr "主导航"
 
 #: ../../apps/room/src/features/language/language-section.tsx
 msgid "Suggest a correction in the {file} catalogues"
-msgstr ""
+msgstr "在 {file} 目录文件中提出更正"
 
 #: ../../apps/room/src/features/language/language-options.ts
 msgid "{name} (beta)"
-msgstr ""
+msgstr "{name}（测试版）"
 
 #: ../../apps/room/src/features/language/feature.tsx
 #: ../../apps/room/src/features/language/language-section.tsx
 #: ../../apps/room/src/features/language/language-switch.tsx
 msgid "Language"
-msgstr ""
+msgstr "语言"
 
 #: ../../apps/room/src/features/language/language-section.tsx
 msgid "Nobody who speaks this language has read it through yet."
-msgstr ""
+msgstr "还没有说这种语言的人完整审阅过。"

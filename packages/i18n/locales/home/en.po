@@ -48,6 +48,11 @@ msgstr "Start planning"
 msgid "Join a room"
 msgstr "Join a room"
 
+#: ../../apps/room/src/features/home/switcher.tsx
+#: ../../apps/room/src/features/home/your-rooms.tsx
+msgid "Start or join a room and it shows up here."
+msgstr "Start or join a room and it shows up here."
+
 #: ../../apps/room/src/features/home/room-list.tsx
 msgid "Locked"
 msgstr "Locked"
@@ -63,11 +68,6 @@ msgstr "Pin {name}"
 #: ../../apps/room/src/features/home/room-list.tsx
 msgid "No room here now"
 msgstr "No room here now"
-
-#: ../../apps/room/src/features/home/switcher.tsx
-#: ../../apps/room/src/features/home/your-rooms.tsx
-msgid "Rooms you open on this device show up here."
-msgstr "Rooms you open on this device show up here."
 
 #: ../../apps/room/src/features/home/room-list.tsx
 msgid "A different room now"

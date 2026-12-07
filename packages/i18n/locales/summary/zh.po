@@ -9,90 +9,90 @@ msgstr ""
 
 #: ../../apps/room/src/features/summary/panel.tsx
 msgid "Loading the summary."
-msgstr ""
+msgstr "正在加载总结。"
 
 #: ../../apps/room/src/features/summary/panel.tsx
 msgid "No votes yet"
-msgstr ""
+msgstr "还没有投票"
 
 #: ../../apps/room/src/features/summary/panel.tsx
-msgid "The summary could not be loaded. Refresh to try again."
-msgstr ""
-
-#: ../../apps/room/src/features/summary/use-export.ts
-msgid "The summary could not be exported."
-msgstr ""
+msgid "Refresh summary"
+msgstr "刷新总结"
 
 #: ../../apps/room/src/features/summary/panel.tsx
 msgid "Copy as Markdown"
-msgstr ""
-
-#: ../../apps/room/src/features/summary/panel.tsx
-msgid "Nothing to sum up yet. Every topic is listed here with its final value."
-msgstr ""
+msgstr "复制为 Markdown"
 
 #: ../../apps/room/src/features/summary/feature.tsx
 msgid "Summary"
-msgstr ""
+msgstr "总结"
 
 #: ../../apps/room/src/features/summary/panel.tsx
 msgid "Most common: {value}"
-msgstr ""
+msgstr "最多人选：{value}"
 
 #. placeholder {0}: format.number(spread.lowest)
 #. placeholder {1}: format.number(spread.highest)
 #: ../../apps/room/src/features/summary/panel.tsx
 msgid "Spread {0} to {1}"
-msgstr ""
+msgstr "跨度 {0} 到 {1}"
+
+#: ../../apps/room/src/features/summary/panel.tsx
+msgid "The summary could not be loaded. Refresh it to try again."
+msgstr "无法加载总结。请刷新后重试。"
 
 #: ../../apps/room/src/features/summary/offer.tsx
 msgid "No topic is waiting. The summary is in the room menu."
-msgstr ""
+msgstr "没有待估算的议题。总结在房间菜单中。"
 
 #: ../../apps/room/src/features/summary/panel.tsx
 msgid "Export as CSV"
-msgstr ""
+msgstr "导出为 CSV"
+
+#: ../../apps/room/src/features/summary/use-export.ts
+msgid "The summary could not be exported. Try again."
+msgstr "无法导出总结。请重试。"
 
 #: ../../apps/room/src/features/summary/panel.tsx
 msgid "Untitled topic"
-msgstr ""
+msgstr "无标题议题"
 
 #: ../../apps/room/src/features/summary/panel.tsx
 msgid "open"
-msgstr ""
-
-#: ../../apps/room/src/features/summary/panel.tsx
-msgid "Refresh"
-msgstr ""
+msgstr "未定"
 
 #. placeholder {0}: format.number(spread.lowest)
 #: ../../apps/room/src/features/summary/panel.tsx
 msgid "Spread {0}"
-msgstr ""
+msgstr "跨度 {0}"
 
 #: ../../apps/room/src/features/summary/panel.tsx
 msgid "That did not work. Try again."
-msgstr ""
+msgstr "操作未成功。请重试。"
 
 #: ../../apps/room/src/features/summary/panel.tsx
 msgid "Final value {value}"
-msgstr ""
-
-#: ../../apps/room/src/features/summary/use-export.ts
-msgid "The summary could not be copied."
-msgstr ""
+msgstr "最终值 {value}"
 
 #: ../../apps/room/src/features/summary/panel.tsx
 #: ../../apps/room/src/features/summary/use-export.ts
 msgid "Summary copied as Markdown."
-msgstr ""
+msgstr "总结已复制为 Markdown。"
 
 #: ../../apps/room/src/features/summary/panel.tsx
 #: ../../apps/room/src/features/summary/use-export.ts
 msgid "Summary exported as CSV."
-msgstr ""
+msgstr "总结已导出为 CSV。"
 
 #. placeholder {0}: topic.rounds
 #: ../../apps/room/src/features/summary/panel.tsx
 msgid "{0, plural, one {# round} other {# rounds}}"
-msgstr ""
+msgstr "{0, plural, other {# 轮}}"
+
+#: ../../apps/room/src/features/summary/use-export.ts
+msgid "The summary could not be copied. Try again."
+msgstr "无法复制总结。请重试。"
+
+#: ../../apps/room/src/features/summary/panel.tsx
+msgid "Nothing to sum up yet. Add a topic to see it here with its final value."
+msgstr "还没有可总结的内容。添加一个议题，即可在此看到它的最终值。"

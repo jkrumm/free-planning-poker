@@ -40,7 +40,11 @@ export function RoundTimer(props: { readonly round: RoundView; readonly now: num
         max={total}
         tone={left <= TIMER_WARNS_AT_S ? 'warn' : 'accent'}
         sentence={over ? t`Time is up` : t`Round timer, ${time} left`}
-        beside={over ? { value: t`Time is up` } : { value: time, label: t`left` }}
+        beside={
+          over
+            ? { value: t`Time is up` }
+            : { value: time, label: t({ message: 'left', context: 'time remaining' }) }
+        }
       />
     </div>
   )

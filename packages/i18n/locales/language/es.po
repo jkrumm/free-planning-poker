@@ -9,30 +9,30 @@ msgstr ""
 
 #: ../../apps/room/src/features/language/app-header.tsx
 msgid "Free Planning Poker"
-msgstr ""
+msgstr "Free Planning Poker"
 
 #: ../../apps/room/src/features/language/language-section.tsx
 msgid "beta"
-msgstr ""
+msgstr "beta"
 
 #: ../../apps/room/src/features/language/app-header.tsx
 msgid "Main"
-msgstr ""
+msgstr "Principal"
 
 #: ../../apps/room/src/features/language/language-section.tsx
 msgid "Suggest a correction in the {file} catalogues"
-msgstr ""
+msgstr "Proponer una corrección en los catálogos {file}"
 
 #: ../../apps/room/src/features/language/language-options.ts
 msgid "{name} (beta)"
-msgstr ""
+msgstr "{name} (beta)"
 
 #: ../../apps/room/src/features/language/feature.tsx
 #: ../../apps/room/src/features/language/language-section.tsx
 #: ../../apps/room/src/features/language/language-switch.tsx
 msgid "Language"
-msgstr ""
+msgstr "Idioma"
 
 #: ../../apps/room/src/features/language/language-section.tsx
 msgid "Nobody who speaks this language has read it through yet."
-msgstr ""
+msgstr "Nadie que hable este idioma lo ha revisado entero todavía."
