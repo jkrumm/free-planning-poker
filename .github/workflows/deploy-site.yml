@@ -75,6 +75,15 @@ jobs:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
       - run: make site
+      # The deployed build carries Umami's tag, as deploy-next.yml builds it into the room (docs/v9/ARCHITECTURE.md,
+      # Measurement). It is built again after the tests, which hold a build without the variable to no tracker. Both values
+      # are public; data-domains keeps a preview on workers.dev from sending.
+      - name: Build the beta site with Umami's tag
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+          FPP_UMAMI_WEBSITE_ID: 2c456a08-9a68-41e9-aece-b59250f9b6e6
+          FPP_UMAMI_DOMAINS: next.free-planning-poker.com
+        run: bun run --filter '@fpp/site' build:beta
       - name: Deploy
         shell: bash
         env:
