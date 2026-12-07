@@ -107,7 +107,8 @@ describe('the layout', () => {
       }
   })
 
-  // The room on a 360 by 640 phone: a 45 px bar and 8 px of air stand above a docked table 328 px wide.
+  // The room on a 360 by 640 phone: a bar of 65 px (a room name on two lines) and 4 px of air stand above a docked table
+  // 328 px wide.
   test('a docked hand on a phone ends on the screen, for 2 to 30 players', () => {
     const feet = Array.from({ length: 29 }, (_, index) => {
       const layout = layoutOf({
@@ -119,7 +120,7 @@ describe('the layout', () => {
       })
       return Math.max(...layout.hand.cards.map((card) => card.y + layout.hand.h / 2))
     })
-    expect(Math.max(...feet)).toBeLessThanOrEqual(640 - 53)
+    expect(Math.max(...feet)).toBeLessThanOrEqual(640 - 69)
   })
 
   test('a seat at the edge of the box counts as outside it', () => {
