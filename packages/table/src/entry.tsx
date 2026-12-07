@@ -13,7 +13,7 @@ export const entry: Entry = {
   manifest: {
     name: 'table',
     direction:
-      'The picked table: table-fable from the arena, in a flat brown rail, with the result card beside it',
+      'The picked table: table-fable from the arena, in a flat wooden rail, with the result card beside it',
     author: 'v9-table-pick',
     dependencies: ['basalt-ui@3.16.0', 'canvas-confetti@1.9.4'],
   },
