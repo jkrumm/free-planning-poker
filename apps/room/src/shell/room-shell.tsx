@@ -154,7 +154,10 @@ export function RoomShell(props: { readonly slug: string; readonly children: Rea
             onOpenPanel={setPanel}
             onOpenPalette={() => setPaletteOpen(true)}
           />
-          <main className="flex min-w-0 flex-1 flex-col gap-4 p-4">
+          {/* A phone gives the table's hand the height: less air above the table (e2e/polish, one thumb). */}
+          <main
+            className={`flex min-w-0 flex-1 flex-col gap-4 ${layout === 'narrow' && open ? 'px-4 pt-2 pb-4' : 'p-4'}`}
+          >
             {notice === null || notice.session !== room.session ? null : (
               <Alert tone="warn" data-testid="notice">
                 {notice.kind === 'offline'
