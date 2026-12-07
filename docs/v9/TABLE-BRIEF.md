@@ -43,7 +43,7 @@ Not wanted: a grid, list, chat or board-game look; a busy felt texture; blank re
 | Rule | How the scorecard checks it |
 |-|-|
 | Seats and cards are real elements in reading order with accessible names | one element with `data-seat="<index>"` per seat, in the DOM order of `view.seats`, each with a non-empty accessible name; after a reveal, every played card is an element with `data-card="<label>"` and `data-card-of="<seat index>"` and an accessible name |
-| Everything can be done from the keyboard | it tabs through your table and presses Enter (then Space) on every stop; every intent type must be reported at least once (vote, clear, reveal in voting; cancel in the countdown; settle, revote, next after a reveal; react anywhere) |
+| Everything can be done from the keyboard | it tabs through your table and presses Enter (then Space) on every stop; every intent type must be reported at least once (vote, clear, reveal in voting; cancel in the countdown; settle (the button reads "Decide"), revote, next after a reveal; react anywhere) |
 | With reduced motion the reveal shows its end state at once | a screenshot two frames after the reveal equals one taken 1.6 s later |
 | At 30 seats the reveal keeps a median frame of at most 20 ms | Chrome's CPU slowed four times, every frame of the 2 s after the reveal measured, on the laptop and the phone container |
 | At most 60 kB gzip of your own code | your directory built with every package left out |
@@ -67,11 +67,11 @@ The types live in `@fpp/table/contract`. Read `packages/table/src/contract.ts`: 
 | `size` | Your box in CSS pixels. The host renders you into exactly this box with `overflow: hidden` and `container-type: size`, so container queries work; scroll inside yourself if you must |
 | `preferences` | `calm` (no reactions, no confetti, no sound), `reducedMotion` (no movement at all), `sound` (you may play sounds), `theme`; optionally `haptics` (a 10 ms vibration when your own card lands) and `view` (`auto`, `table` or `grid`: the person's switch over your layout) |
 | `messages` | Every word you show or announce, already in the person's language: labels, accessible names, counts, the outcome line. You write no visible string yourself |
-| `onIntent` | Report what the person does: `vote` (with a card), `clear`, `reveal`, `cancel` (the countdown), `settle` (with a card that has a number), `revote`, `next`, `react` (an emoji at a seat or at the table). Intents name no round: the host fills it in |
+| `onIntent` | Report what the person does: `vote` (with a card), `clear`, `reveal`, `cancel` (the countdown), `settle` (decide the round on a card that has a number; the person reads "Decide"), `revote`, `next`, `react` (an emoji at a seat or at the table). Intents name no round: the host fills it in |
 | `center` | Optional content the room puts at the table's centre, such as an invitation while someone sits alone. Draw it when given |
 | `effects` | Reactions and pokes in flight: `{ id, kind, from, to, emoji, at }`. Draw them or ignore them, but survive any number, including one aimed at a seat that has left |
 
-Two helpers you may import: `distribution(deck, votes)` from `@fpp/room-core/view` (votes per card in deck order) and `SPECIAL_CARDS` from `@fpp/room-core/types` (`?` and `☕`, offered after the deck's cards). A seat's picture is `AvatarPicture` from `@fpp/table/avatar` (`seed={seat.avatar}`, sized by your `className`), the one the room shows in its people list and settings. The table shows names, not pictures (the owner's verdict of 2026-12-05); never draw a picture of your own. Your imports are limited to React, `motion`, `@fpp/table/contract`, `@fpp/table/avatar`, `@fpp/room-core/types`, `@fpp/room-core/view`, `basalt-ui`, `basalt-ui/charts`, `basalt-ui/table`, `basalt-ui/cards` (for the result panel) and files in your directory.
+Two helpers you may import: `distribution(deck, votes)` from `@fpp/room-core/view` (votes per card in deck order) and `SPECIAL_CARDS` from `@fpp/room-core/types` (`?` and `☕`, offered after the deck's cards). A seat's picture is `AvatarPicture` from `@fpp/table/avatar` (`seed={seat.avatar}`, sized by your `className`), the one the room shows in its people list and settings. The table shows names, not pictures (the owner's verdict of 2026-12-05); never draw a picture of your own. Your imports are limited to React, `motion`, `@fpp/table/contract`, `@fpp/table/avatar`, `@fpp/room-core/types`, `@fpp/room-core/view`, `basalt-ui`, `basalt-ui/charts`, `basalt-ui/table`, `basalt-ui/cards` (for the result panel) and files in your directory. An entry that builds on basalt-ui's parts is declared as a `parts` root of its own and as `bespoke` in `.basalt/manifest.json` (then `basalt-ui sync`), and may then import `basalt-ui/ui/*` too: its controls are basalt-ui's `Button` and `Pressable`, not raw buttons. Three groups of words are optional, so a host may leave them out: `messages.result` (the panel), `messages.decide` (the label before the cards a round may be decided on) and `messages.timer` (the voting time, counted from the round's `startedAt` to `now` and stopped at `revealedAt`).
 
 A minimal entry:
 
@@ -137,7 +137,7 @@ The arena defines these for light and dark on your box.
 | Lines and states | `--basalt-hairline`, `--basalt-input`, `--basalt-hover`, `--basalt-selected`, `--basalt-scrim` |
 | Accent | `--basalt-brand` (as text), `--basalt-brand-fill` (as fill), `--basalt-on-brand` (text on that fill) |
 | Status | `--basalt-good`, `--basalt-warn`, `--basalt-bad`, `--basalt-info` |
-| The game | `--fpp-felt`, `--fpp-card-face`, `--fpp-card-back`, `--fpp-glow` |
+| The game | `--fpp-felt`, `--fpp-rail` (the table's wooden rail), `--fpp-card-face`, `--fpp-card-back`, `--fpp-glow` |
 | Depth and shape | `--basalt-shadow-raised`, `--basalt-shadow-overlay`, `--basalt-radius-card`, `--basalt-radius-ctrl`, `--basalt-radius-chip`, `--basalt-hit` (44 px touch target) |
 | Type | `--basalt-font-sans`, `--basalt-font-head`, `--basalt-font-mono`, `--basalt-text-xs` to `--basalt-text-display`, `--basalt-weight-body`, `-medium`, `-strong` |
 | Motion | `--basalt-dur-fast` (150 ms), `--basalt-dur-base` (250 ms), `--basalt-dur-slow` (400 ms), `--basalt-ease`, `--basalt-ease-enter`, `--basalt-ease-exit`, `--basalt-spring`, `--basalt-spring-bouncy`, `--basalt-stagger` |

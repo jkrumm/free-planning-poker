@@ -6,18 +6,21 @@
     "apps/arena": "tokens",
     "apps/room/src": "app",
     "apps/site/src": "site",
-    "arena/entries": "tokens"
+    "arena/entries": "tokens",
+    "arena/entries/table-fable": "parts",
+    "arena/entries/table-fable-chart": "parts",
+    "arena/entries/table-fable-dash": "parts"
   },
   "ejected": {},
   "managed": {
     ".claude/agents/basalt-design-reviewer.md": "f0a2ef22f8db067e6ac9a854d6715e130228787d8f260015ec847703b158ac3d",
     ".claude/agents/basalt-site-reviewer.md": "97cb066ba945f148ebc18e13f3be7a42924dfb10e866e37bd503bc40469d6389",
-    ".claude/rules/basalt-charts.md": "5cdd5a0b35bd39b0a37128daab50b7032fb0902ea7b87c02c517af876ed84309",
-    ".claude/rules/basalt-page.md": "ace68425a30ad301f7658be2320704c5a3a1a3851ee295182b51e282d9671396",
+    ".claude/rules/basalt-charts.md": "bd67544d7b69eb6d4f4408a5eb5492a6c8fab2642d4aa071f06eb5d844098622",
+    ".claude/rules/basalt-page.md": "55b100b423b782ba18089a524a1bca92091219d0ddc1eb37d6c93d5ebcdc4652",
     ".claude/rules/basalt-site.md": "3d646d67d7eab173b8440ba81a59f6d49f3c95c609b790809a79cb10027c88eb",
-    ".claude/rules/basalt-state.md": "29c49ab4ae69a46fcbb6c4121e19bcfd51b6ce8274e75e749baec36a3997b864",
-    ".claude/rules/basalt-tokens.md": "9ee16f57fc61b159cf84c454e2473911228a670ea902115948b5f873fc01c11d",
-    ".claude/rules/basalt-ui.md": "8ff60edc83e1e57a184f3fe346cd3a7eefe7b7e6357ad8ff266cb59bba246f0f",
+    ".claude/rules/basalt-state.md": "acf29079af727a460efbf51d681c7889a10bfc34c96be02a8ceca30faab99eb2",
+    ".claude/rules/basalt-tokens.md": "cd0833c28e27e7127d559dcfd7975d75f031a606dad68f0b92d4cb0c6f477347",
+    ".claude/rules/basalt-ui.md": "5324af148baf609bfa31b594a7ae529572a297c447584fbe10d66dd600e51048",
     ".claude/skills/basalt-app/references/gate.md": "fe35d7dae40f6a86d7e558cf838388f98f95d1ffcd450a2dfbc2dfc8b8336269",
     ".claude/skills/basalt-app/references/live.md": "7aa4d7aba9434332c83e54fb383263e4772814a89941f7e19e9838249e1cb84d",
     ".claude/skills/basalt-app/references/migrate.md": "a9b55895c6527ad0a53b019639bed102015a0869323d4a628d4f935563612700",
@@ -61,6 +64,11 @@
   "viewports": [
     "1800x1200",
     "390x844"
+  ],
+  "bespoke": [
+    "arena/entries/table-fable",
+    "arena/entries/table-fable-chart",
+    "arena/entries/table-fable-dash"
   ],
   "harnesses": [
     "claude-code"

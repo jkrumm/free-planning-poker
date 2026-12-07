@@ -3,6 +3,9 @@ source: basalt-ui
 description: Shell, pages, controls, cards, tables, forms and content — compose the shipped frame.
 paths:
   - 'apps/room/src/**'
+  - 'arena/entries/table-fable/**'
+  - 'arena/entries/table-fable-chart/**'
+  - 'arena/entries/table-fable-dash/**'
 ---
 
 # Basalt Page

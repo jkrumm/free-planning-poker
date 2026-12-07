@@ -3,6 +3,9 @@ source: basalt-ui
 description: Charts on the shipped host — a chart kind or CartesianChart, inside a ChartCard.
 paths:
   - 'apps/room/src/**'
+  - 'arena/entries/table-fable/**'
+  - 'arena/entries/table-fable-chart/**'
+  - 'arena/entries/table-fable-dash/**'
 ---
 
 # Basalt Charts
