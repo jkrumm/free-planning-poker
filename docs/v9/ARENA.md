@@ -74,4 +74,4 @@ When the entries you want are merged, write a note on the Issue of row `v9-table
 factory issue note <issue of v9-table-pick> "The arena is closed: <n> entries under arena/entries." --wake
 ```
 
-That gate then asks you for the pick: it puts every entry's scorecard side by side, and you say which entry's table, which entry's reveal and which details you keep. It builds `packages/table` from those pieces and asks for your verdict on the result. An entry merged after the note is not considered.
+The arena closed on 2026-12-07 with 11 entries; the pick is table-fable, built into `packages/table` and listed as the entry `table` (`docs/v9/evidence/table-pick.md`). That gate then asks you for the pick: it puts every entry's scorecard side by side, and you say which entry's table, which entry's reveal and which details you keep. It builds `packages/table` from those pieces and asks for your verdict on the result. An entry merged after the note is not considered.

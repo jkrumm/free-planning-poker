@@ -6,6 +6,8 @@ seam cell arena/entries/table-fable-dash/voters.tsx
 seam cell arena/entries/table-fable-dash/voters.tsx
 seam cell arena/entries/table-fable/voters.tsx
 seam cell arena/entries/table-fable/voters.tsx
+seam cell packages/table/src/voters.tsx
+seam cell packages/table/src/voters.tsx
 seam frame-body apps/room/src/features/insights/cards.tsx
 seam frame-body apps/room/src/features/insights/cards.tsx
 seam frame-body apps/site/src/components/stats/cards.tsx
@@ -16,6 +18,7 @@ seam frame-body arena/entries/table-fable-chart/panel.tsx
 seam frame-body arena/entries/table-fable-dash/panel.tsx
 seam frame-body arena/entries/table-fable-dash/panel.tsx
 seam frame-body arena/entries/table-fable/panel.tsx
+seam frame-body packages/table/src/panel.tsx
 seam frame-region apps/room/src/features/insights/cards.tsx
 seam frame-region apps/room/src/features/insights/cards.tsx
 seam frame-region apps/room/src/features/insights/cards.tsx
@@ -35,8 +38,10 @@ seam hand-frame apps/room/src/shell/status.tsx
 seam hand-frame arena/entries/table-fable-chart/voters.tsx
 seam hand-frame arena/entries/table-fable-dash/voters.tsx
 seam hand-frame arena/entries/table-fable/voters.tsx
+seam hand-frame packages/table/src/voters.tsx
 waiver basalt/primitive-bypass apps/room/src/features/lobby/new-room-page.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
 waiver basalt/primitive-bypass apps/room/src/features/lobby/not-found.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
+waiver basalt/untrusted-markdown packages/table/src/table.test.tsx -- parses this test's own server render of the table, no outside text
 waiver color-no-hex apps/arena/src/game-tokens.css -- the table's own felt colour, the one authored colour of the arena
 waiver color-no-hex apps/arena/src/game-tokens.css -- the table's own felt colour, the one authored colour of the arena
 waiver color-no-hex apps/arena/src/game-tokens.css -- the table's own rail colour, a quiet walnut beside the felt
