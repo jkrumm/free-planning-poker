@@ -46,7 +46,7 @@ Round 1 (2026-12-03) ran the eight directions above on the opus, lead and open s
 
 ## Score an entry
 
-`make arena-score ENTRY=<name>` from the repository root, about two minutes; CI also scores every entry a pull request changes and keeps the result as the artifact `arena-scores`. It writes `arena/scores/<name>/index.html`. Read it top down:
+`make arena-score ENTRY=<name>` from the repository root, about two minutes; CI also scores every open entry a pull request changes (the closed ones are listed in `.github/arena.sh`) and keeps the result as the artifact `arena-scores`. It writes `arena/scores/<name>/index.html`. Read it top down:
 
 | Section | Read it as |
 |-|-|

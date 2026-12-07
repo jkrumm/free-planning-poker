@@ -120,7 +120,7 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-  # The table arena: scores the reference entry and every entry the change touches (.github/arena.sh), in Playwright's
+  # The table arena: scores the reference entry and every open entry the change touches (.github/arena.sh), in Playwright's
   # bundled headless shell; the scorecards are an artifact. Playwright runs on the runner's Node (20, which it needs at least).
   arena:
     needs: lanes
