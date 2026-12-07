@@ -17,6 +17,7 @@ const types: Record<string, string> = {
   '.json': 'application/json',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.webp': 'image/webp',
 }
 
 async function file(route: Route, dist: string, path: string): Promise<void> {

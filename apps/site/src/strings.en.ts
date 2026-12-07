@@ -56,6 +56,26 @@ export const strings = {
     startHeading: 'Start here',
     sections: sectionNames,
   },
+  docs: {
+    indexTitle: 'Documentation',
+    indexDescription:
+      'How Free Planning Poker works, one page per feature: rooms, rounds, topics, settings and more.',
+    contributors: 'Working on the code? The contributor documents are in the repository.',
+    contributorsHref: 'https://github.com/jkrumm/free-planning-poker/blob/master/docs/README.md',
+    neighboursLabel: 'More pages',
+    previous: 'Previous',
+    next: 'Next',
+    all: 'All pages',
+    searchTitle: 'Search the documentation',
+    searchDescription: 'Search every page of the Free Planning Poker documentation.',
+    searchLabel: 'Search the documentation',
+    searchButton: 'Search',
+    searchNone: 'No page matches.',
+    searchFound: 'Pages found: {count}',
+    searchFailed: 'The search could not be loaded. Try again, or browse all pages.',
+    searchNoScript:
+      'The search needs JavaScript. Every page is listed on the documentation overview.',
+  },
   vs: {
     ourName: 'Free Planning Poker',
     href: '/vs',

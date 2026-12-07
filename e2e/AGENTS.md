@@ -1,6 +1,6 @@
 # e2e
 
-Playwright, four suites. `arena/` is the table arena's scorecard; `suite/` is the end-to-end suite; `polish/` measures the finished room; `site/` is the statistics page and the landing page of `apps/site`.
+Playwright, four suites. `arena/` is the table arena's scorecard; `suite/` is the end-to-end suite; `polish/` measures the finished room; `site/` is the statistics page, the landing page and the documentation search of `apps/site`.
 
 ## site
 

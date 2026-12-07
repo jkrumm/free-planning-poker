@@ -12,8 +12,10 @@ describe.each(allOutputs)('zero JavaScript by default, build %s', (output) => {
 test('every allowlist entry names its page and gives a reason', () => {
   for (const entry of allowlist) {
     expect(entry.reason.length).toBeGreaterThan(40)
-    // A script of a named page, or one emitted file named by its chunk.
-    expect(entry.match).toMatch(/^[\w./-]*\.html: <script|^_astro\/[\w.-]+\.$/)
+    // A script of a named page, one emitted file named by its chunk, or a file of the search runtime.
+    expect(entry.match).toMatch(
+      /^[\w./-]*\.html: <script|^_astro\/[\w.-]+\.$|^pagefind\/[\w-]+\.js: emitted JavaScript file$/,
+    )
   }
   expect(allowlist.map((entry) => entry.match)).toEqual([
     '_astro/figures.',
@@ -80,6 +82,9 @@ test('every allowlist entry names its page and gives a reason', () => {
     '.html: <script>(function(){var d=document.documentElement,a="data-theme",c=null,v;',
     '.html: <script>(function(){var d=document,r=d.documentElement,k="basalt:scheme"',
     'contact.html: <script type="module">',
+    'docs/search.html: <script type="module">',
+    'pagefind/pagefind.js: emitted JavaScript file',
+    'pagefind/pagefind-worker.js: emitted JavaScript file',
     '.html: <script>window.fppBeforeSend=function',
     '.html: <script defer src="/api/u/p.js" data-website-id=',
   ])

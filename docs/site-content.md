@@ -13,3 +13,12 @@ Read on reach from `apps/site/AGENTS.md`: the rules for the site's comparisons, 
 ## The guides
 
 `src/content/pillar/guide.md` is the one entry of the `pillar` collection, read through `pillarEntry`; `guide.astro` keeps v1's anchor `master-the-art-of-planning-poker`. Cluster pages are drafts, `src/content/guides/<slug>.md` at `/guides/<slug>`; the slugs are `guideClusters`, and renaming one loses links. Pages link each other through `visibleEntry`, never in a Markdown body; `guide.astro` lists the glossary terms under the text. A cluster page asks its question in the title, follows `docs/v9/UX.md` and dates its sources.
+
+## Documentation (`src/content/docs`)
+
+The user documentation at `/docs`, published without a draft step. English only; the contributor's documents stay in this folder of the repository.
+
+- **One page per directory of `apps/room/src/features`**, named by its `feature` field, plus `getting-started` and `table`. A new room feature adds its page in the same pull request (`src/lib/docs.test.ts`). `order` places a page in the index and between its neighbours.
+- **Written from the product on the beta host.** Where it differs from `docs/v9/UX.md`, correct `UX.md`.
+- **Screenshots are committed copies** of `make ui-shots` output (light, English) as WebP in `public/docs/img`: the site's build and deploy have no Docker, and the pictures need the pinned container. Refresh one with `cwebp -q 82 apps/room/ui-shots/<case>.png -o apps/site/public/docs/img/<name>.webp`. Write it as `<figure><img … alt width height loading="lazy" /></figure>`.
+- **Search** is Pagefind (pinned in `apps/site/package.json`): chosen because it indexes the built HTML, splits its index into files the browser fetches on demand and needs no server. `src/integrations/search-index.ts` writes `/pagefind` at the end of a build; only `/docs/search` loads it, and the search field elsewhere is a plain form.

@@ -134,6 +134,16 @@ export const allowlist: readonly AllowedScript[] = [
       'v9-site-legal: sends the contact form as JSON to POST /api/contact and shows the typed answer in place. Without it the form is a plain HTML form post. Astro inlines the bundle into the page (src/scripts/contact-form.ts); nothing else in the site may carry one.',
   },
   {
+    match: 'docs/search.html: <script type="module">',
+    reason:
+      'v9-site-docs: the documentation search (src/scripts/docs-search.ts), on the search page only: it loads Pagefind and lists what matches. The search field of every other documentation page is a plain form that opens this page.',
+  },
+  ...['pagefind/pagefind.js', 'pagefind/pagefind-worker.js'].map((file) => ({
+    match: `${file}: emitted JavaScript file`,
+    reason:
+      "v9-site-docs: Pagefind's search runtime, written beside its index at the end of the build and imported by the search page's script only. It runs in the browser; no server takes part.",
+  })),
+  {
     match: `.html: <script>window.${BEFORE_SEND_GLOBAL}=function`,
     reason:
       'v9-umami-events: defines the hook Umami calls before every send. It rewrites a room path to /room/:slug and drops query strings, fragments and a room title, so no room name or access code reaches analytics (ARCHITECTURE.md, Measurement). Defined inline because the tracker reads it from window when it loads; the text is beforeSend in packages/telemetry. On every page, and only in a build that has a website id.',

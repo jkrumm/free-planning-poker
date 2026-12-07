@@ -1,6 +1,6 @@
 import { getCollection, getEntry } from 'astro:content'
 import { visibleEntries } from './drafts.ts'
-import type { EntryData, GlossaryData, VsData } from './entry-schema.ts'
+import type { DocsData, EntryData, GlossaryData, VsData } from './entry-schema.ts'
 import type { Section } from './sections.ts'
 import { target } from './target.ts'
 
@@ -12,7 +12,7 @@ type SectionData = {
   glossary: GlossaryData
   vs: VsData
   blog: EntryData
-  docs: EntryData
+  docs: DocsData
 }
 
 export type SectionEntry<S extends Section> = { id: string; body?: string; data: SectionData[S] }

@@ -1,0 +1,17 @@
+---
+import { Button } from 'basalt-ui/ui/button'
+import { Input } from 'basalt-ui/ui/input'
+import { searchPath } from '../../lib/docs.ts'
+import { strings } from '../../strings.en.ts'
+
+// A plain GET form, rendered at build time: a documentation page needs no script, the search page reads `q` from its
+// address.
+const words = strings.docs
+---
+
+<form action={searchPath} method="get" role="search" class="not-prose flex flex-wrap items-center gap-2 py-3">
+  <div class="min-w-0 flex-1">
+    <Input name="q" type="search" required aria-label={words.searchLabel} placeholder={words.searchLabel} />
+  </div>
+  <Button type="submit" variant="primary">{words.searchButton}</Button>
+</form>

@@ -1,0 +1,60 @@
+import { describe, expect, test } from 'bun:test'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { inReadingOrder, neighbours, searchId } from './docs.ts'
+import { parseFrontmatter } from './frontmatter.ts'
+
+const docsDir = join(import.meta.dir, '../content/docs')
+const featuresDir = join(import.meta.dir, '../../../room/src/features')
+
+const pages = readdirSync(docsDir)
+  .filter((name) => name.endsWith('.md'))
+  .map((name) => ({
+    id: name.slice(0, -'.md'.length),
+    fields: parseFrontmatter(readFileSync(join(docsDir, name), 'utf8')).fields,
+  }))
+
+describe('the documentation covers the room', () => {
+  const features = readdirSync(featuresDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .toSorted()
+
+  test('every feature directory of the room has exactly one page, and no page names another', () => {
+    const covered = pages.flatMap((page) => page.fields.feature ?? []).toSorted()
+    expect(covered).toEqual(features)
+  })
+
+  test('the two pages that are no feature are there', () => {
+    const ids = pages.map((page) => page.id)
+    expect(ids).toContain('getting-started')
+    expect(ids).toContain('table')
+  })
+
+  test('no page takes the search page’s address', () => {
+    expect(pages.map((page) => page.id)).not.toContain(searchId)
+  })
+
+  test('every page has a place of its own in the reading order', () => {
+    const orders = pages.map((page) => page.fields.order)
+    expect(orders).not.toContain(undefined)
+    expect(new Set(orders).size).toBe(pages.length)
+  })
+})
+
+describe('reading order', () => {
+  const entry = (id: string, order: number) => ({ id, data: { order, title: id } })
+  const ordered = inReadingOrder([entry('c', 3), entry('a', 1), entry('b', 2)])
+
+  test('sorts by order', () => {
+    expect(ordered.map((item) => item.id)).toEqual(['a', 'b', 'c'])
+  })
+
+  test('names the pages on both sides, and none beyond the ends', () => {
+    expect(neighbours(ordered, 'b').previous?.id).toBe('a')
+    expect(neighbours(ordered, 'b').next?.id).toBe('c')
+    expect(neighbours(ordered, 'a').previous).toBeUndefined()
+    expect(neighbours(ordered, 'c').next).toBeUndefined()
+    expect(neighbours(ordered, 'x')).toEqual({ previous: undefined, next: undefined })
+  })
+})

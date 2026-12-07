@@ -59,9 +59,9 @@ Avatars are generated from a random seed in a few shapes and token colours, re-r
 
 ## Flows
 
-**First visit.** Landing page → "Start planning" → the table appears with your seat already there and its name field focused, prefilled with a suggestion → Enter. That first click also copies the invite link where the browser allows it, and the centre of the empty table says so and shows the link. No modal stands between the click and the table.
+**First visit.** Landing page → "Start planning" → one name field, focused and prefilled with a suggestion, under the room's number → Enter → the table with your seat. A device that already has a name skips the field. That first click also copies the invite link where the browser allows it, and the centre of the empty table says so and shows the link. No modal opens over the table.
 
-**Joining by link.** The table is visible behind a single name field. A returning visitor is seated at once with the stored name. Someone who joins mid-round sees who has voted and votes in that round.
+**Joining by link.** A single name field; the table follows. A returning visitor is seated at once with the stored name. Someone who joins mid-round sees who has voted and votes in that round.
 
 **Inviting.** One button, always in the header. It copies the link at once and opens a small panel with the link and, where the device has one, the system's share sheet. In a locked room the link includes the password, and the panel shows it for reading aloud. While you are alone, the invitation is the centre of the table.
 
@@ -69,9 +69,9 @@ Avatars are generated from a random seed in a few shapes and token colours, re-r
 
 **Agreement.** When every card is the same, that value is the topic's final value at once, and the room celebrates. Nobody clicks anything.
 
-**Disagreement.** The result says "Spread 3 to 13. Anna voted lowest, Ben highest." The distribution bar is also the decision: the card closest to the middle is marked as the suggestion, and a click on any bar settles the final value. The other action is a re-vote, which keeps the topic and clears the cards. The final value shows in the topic list and can be corrected there.
+**Disagreement.** The result card counts the votes per card, marks the lowest and the highest and names who played what. "Decide" under the table offers up to three cards between the median and the average, the highest of them marked as the suggestion, and the round bar holds every card of the deck; one click settles the final value. Until then the other action is a re-vote, which keeps the topic and clears the cards. The final value shows in the topic list and can be corrected there.
 
-**A locked room.** With the full link there is nothing to do: the password is in it. With only the room's number or name, the table sits behind one field. A wrong password says so and nothing else; the room's display name and who is in it stay hidden until it is right. Anyone at the table locks, unlocks or changes the password in the room's settings and decides whether the people already seated stay. The device remembers the password with the room, so a bookmark without it opens the room without a question.
+**A locked room.** With the full link there is nothing to do: the password is in it. With only the room's number or name, a visitor gives a name and then meets one password field. A wrong password says so and nothing else; the room's display name and who is in it stay hidden until it is right. Anyone at the table locks, unlocks or changes the password in the room's settings and decides whether the people already seated stay. The device remembers the password with the room, so a bookmark without it opens the room without a question.
 
 **A large room.** The table steps down to smaller seats and finally to a grid (rules under "Layout by size"). Spectators stay in the rail. Auto reveal ignores away seats, so one absent person never stalls 29.
 
@@ -105,11 +105,11 @@ The look is basalt-ui's, held to a high bar: the room should be beautiful, not m
 
 The reveal is the only choreographed sequence. It takes at most 1.6 seconds:
 
-![The reveal in four frames: voting, flip, sort, result](img/reveal.svg)
+![The reveal as first drawn, in four frames: voting, flip, sort, result. The built table does not sort the cards.](img/reveal.svg)
 
 1. Cards flip in seat order, 320 ms each, the stagger scaled so that 30 seats finish as fast as 6.
-2. The cards leave their seats and sort into columns by value in the centre of the table. The histogram is made of the cards themselves; each seat keeps a small chip with its value.
-3. The summary line appears: consensus, near consensus (only neighbouring cards), or split with the lowest and highest seat named. Median and most common value are shown; the average only for numeric decks, and smaller.
+2. The cards stay at their seats, face up. The distribution is a bar per card in the result card beside the table, with who played what.
+3. The middle of the table shows the average for numeric decks. The spread is announced to screen readers.
 4. On consensus the cards gather into one stack and confetti fires once.
 
 Enter, Space or a click on the table skips to the end state. With reduced motion the cards swap faces without movement and the histogram simply appears. Distance between cards is measured in deck positions, so the rules work for T-shirt sizes as well as numbers.

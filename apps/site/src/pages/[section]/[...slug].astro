@@ -20,13 +20,13 @@ const glossaryIndex = {
 
 type Link = { title: string; href: string }
 
-// One route file for the collections: /guides/x, /glossary/x, /vs/x, /docs/x. The blog has its own routes in
-// src/pages/blog. A section with nothing to show in this build gets no index page either (an empty list is a thin
+// One route file for the collections: /guides/x, /glossary/x, /vs/x. The blog and the docs have their own routes in
+// src/pages/blog and src/pages/docs. A section with nothing to show in this build gets no index page either (an empty list is a thin
 // page), and a draft has a route on beta only.
 export const getStaticPaths = (async () => {
   const paths = []
   for (const section of sections) {
-    if (section === 'blog') continue
+    if (section === 'blog' || section === 'docs') continue
     // The glossary lists alphabetically, every other section newest first.
     const found = await sectionEntries(section)
     const entries =

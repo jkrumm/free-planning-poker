@@ -5,6 +5,7 @@ import { basaltAstro, basaltShiki } from 'basalt-ui/astro'
 import type { ShikiConfig } from 'astro'
 import { defineConfig } from 'astro/config'
 import { edgeHeaders } from './src/integrations/headers.ts'
+import { searchIndex } from './src/integrations/search-index.ts'
 import { socialImages } from './src/integrations/social-images.ts'
 import { join } from 'node:path'
 import figures from './src/data/figures.json'
@@ -44,6 +45,8 @@ export default defineConfig({
     mdx(),
     sitemap(sitemapOptions(target, readContentIndex(), readEntryDate(), reportDate)),
     socialImages(),
+    // /pagefind, the documentation's search index, over the built /docs pages.
+    searchIndex(),
     // _headers for Workers static assets: noindex on every path of the beta build only (docs/shipping.md, Site).
     edgeHeaders(target),
   ],
