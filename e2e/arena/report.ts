@@ -82,6 +82,7 @@ export default function report(): void {
     compare: read('compare') ?? null,
     axe: read('axe') ?? null,
     videos: read<string[]>('videos') ?? [],
+    celebration: read<string[]>('celebration') ?? [],
     shots: shots.map(({ container, theme, shots: files }) => ({ container, theme, files })),
   }
   writeFileSync(join(OUT, 'score.json'), `${JSON.stringify(score, null, 2)}\n`)
@@ -156,6 +157,7 @@ ${axe.map((state) => `<tr><td>${escape(state.state)}</td><td>${state.violations.
 </table>
 <h2>The split reveal</h2>
 ${score.videos.map((file) => `<figure><video src="${escape(file)}" controls muted playsinline></video><figcaption>${escape(file)}</figcaption></figure>`).join('\n')}
+${score.celebration.length === 0 ? '' : `<h2>The celebration</h2><div class="grid">${score.celebration.map((file) => `<figure><a href="${escape(file)}"><img src="${escape(file)}" alt=""></a><figcaption>${escape(file)}</figcaption></figure>`).join('')}</div>`}
 <h2>End states</h2>
 ${score.shots.map((group) => `<h3>${escape(group.container)}, ${escape(group.theme)}</h3><div class="grid">${group.files.map((file) => `<figure><a href="${escape(file)}"><img loading="lazy" src="${escape(file)}" alt=""></a><figcaption>${escape(file.split('/').at(-1) ?? file)}</figcaption></figure>`).join('')}</div>`).join('\n')}
 </body>

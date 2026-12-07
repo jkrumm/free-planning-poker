@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# CI's arena job: scores the reference entry and every entry under arena/entries this run changed, each with
+# CI's arena job: scores the reference entry, every entry under arena/entries this run changed and `table` when
+# packages/table (the picked table that entry re-exports) changed, each with
 # `make arena-score`, and fails when any scorecard fails. The change is read as .github/lanes.sh reads it.
 set -euo pipefail
 
@@ -13,7 +14,9 @@ esac
 if [ -n "$base" ] && [ -n "${base//0/}" ] &&
     { git cat-file -e "$base^{commit}" 2>/dev/null || git fetch --quiet --no-tags --depth=1 origin "$base"; }; then
     changed=$(git diff --name-only "$base" HEAD -- arena/entries | cut -d/ -f3 | sort -u)
-    entries=$(printf '%s\n%s\n' reference "$changed" | grep . | sort -u)
+    picked=
+    git diff --quiet "$base" HEAD -- packages/table || picked=table
+    entries=$(printf '%s\n%s\n%s\n' reference "$picked" "$changed" | grep . | sort -u)
 else
     echo "arena: no readable base, scoring every entry"
     entries=$(find arena/entries -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | sort)
