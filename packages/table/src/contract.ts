@@ -13,7 +13,7 @@ export type Theme = 'light' | 'dark'
 
 /** The person's preferences. Each is a promise the entry keeps, not a hint. */
 export type Preferences = {
-  /** No reactions drawn, no confetti, no sound, no streaks. */
+  /** No reactions drawn, no confetti, no sound, no haptics. */
   readonly calm: boolean
   /** No movement: the reveal shows its end state at once. */
   readonly reducedMotion: boolean

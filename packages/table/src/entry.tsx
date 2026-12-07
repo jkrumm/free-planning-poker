@@ -15,7 +15,7 @@ export const entry: Entry = {
     direction:
       'The picked table: table-fable from the arena, in a flat brown rail, with the result card beside it',
     author: 'v9-table-pick',
-    dependencies: ['basalt-ui@3.15.0'],
+    dependencies: ['basalt-ui@3.15.0', 'canvas-confetti@1.9.4'],
   },
   Table: PokerTable,
 }

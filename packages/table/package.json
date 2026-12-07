@@ -12,9 +12,12 @@
   "dependencies": {
     "@fpp/room-core": "workspace:*",
     "basalt-ui": "3.15.0",
+    "canvas-confetti": "1.9.4",
     "react": "19.3.1"
   },
   "devDependencies": {
+    "@happy-dom/global-registrator": "21.0.4",
+    "@types/canvas-confetti": "1.9.0",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "happy-dom": "21.0.4",

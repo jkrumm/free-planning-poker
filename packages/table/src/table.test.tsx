@@ -9,71 +9,11 @@ import { join } from 'node:path'
 import { Window } from 'happy-dom'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { playScript } from '@fpp/room-core/sim'
-import { SPECIAL_CARDS, type Card, type View } from '@fpp/room-core/types'
-import type { TableMessages, TableSize } from './contract.ts'
+import { SPECIAL_CARDS, type View } from '@fpp/room-core/types'
+import { label, MESSAGES } from '../test/messages.ts'
+import type { TableSize } from './contract.ts'
 import { CONTAINERS, SCENARIOS } from './scenarios.ts'
 import { PokerTable } from './table.tsx'
-
-const label = (card: Card) => card.label
-const MESSAGES: TableMessages = {
-  locale: 'en',
-  table: 'Planning poker table',
-  seat: ({ name, self, status }) => `${name}${self ? ' (you)' : ''}, ${status}`,
-  status: (status) => status,
-  card: label,
-  cardBack: 'Face-down card',
-  hand: 'Your cards',
-  voteFor: ({ card, selected }) => `Vote ${card.label}${selected ? ', selected' : ''}`,
-  clear: 'Take back my vote',
-  reveal: 'Reveal cards',
-  cancel: 'Stop the countdown',
-  revote: 'Vote again',
-  next: 'Next topic',
-  settle: (card) => `Decide on ${card.label}`,
-  decide: 'Decide',
-  timer: { label: 'Voting time', reads: (clock) => `Voting time ${clock}` },
-  remove: (name) => `Remove ${name}`,
-  react: ({ emoji, name }) => (name === null ? `Throw ${emoji}` : `Throw ${emoji} at ${name}`),
-  reactions: ['👍', '🎉'],
-  progress: ({ voted, players }) => `${voted} of ${players} voted`,
-  countdown: (seconds) => `Revealing in ${seconds}`,
-  outcome: ({ outcome, low, high }) => `${outcome}: ${low} to ${high}`,
-  median: (value) => `Median ${value}`,
-  mostCommon: (value) => `Most common ${value}`,
-  average: (value) => `Average ${value}`,
-  decided: (card) => `Decided: ${card}`,
-  untitledTopic: 'Untitled topic',
-  round: (no) => `Round ${no}`,
-  spectators: (count) => `${count} spectators`,
-  tally: ({ label: card, count }) => `${count} × ${card}`,
-  result: {
-    title: 'Result',
-    waiting: 'Reveal the cards to see who voted what.',
-    card: 'Card',
-    votes: 'Votes',
-    names: 'Voted by',
-    median: 'Median',
-    average: 'Average',
-    spread: 'Spread',
-    agreement: 'Agreement',
-    suggested: 'Suggested',
-    lowest: 'Lowest',
-    highest: 'Highest',
-    distribution: 'Distribution',
-    whoVotedWhat: 'Who voted what',
-    range: ({ low, high }) => `${low} to ${high}`,
-    agreementOn: ({ count, total, label: card }) => `${count} of ${total} on ${card}`,
-    extremes: ({ lowest, highest }) => `${lowest} voted lowest, ${highest} highest`,
-    decided: 'Decided',
-    spectators: 'Spectators',
-    talk: ({ lowest, highest }) => `${lowest} and ${highest} should talk`,
-    those: ({ count, label: card }) => `the ${count} on ${card}`,
-    apart: (cards) => `${cards} cards apart`,
-    votesPerCard: 'Votes per card',
-    perRound: (figure) => `${figure} per round`,
-    reads: ({ figure, value }) => `${figure}: ${value}`,
-  },
-}
 
 function render(view: View, now: number, size: TableSize) {
   const html = renderToStaticMarkup(

@@ -22,7 +22,7 @@ import {
 import { createFormat } from 'basalt-ui'
 import { Button, Pressable } from 'basalt-ui/ui/button'
 import { ButtonGroup } from 'basalt-ui/ui/control-group'
-import { Menu, MenuContent, MenuItem } from 'basalt-ui/ui/menu'
+import { Menu, MenuContent, MenuItem, MenuSeparator } from 'basalt-ui/ui/menu'
 import { ScrollArea } from 'basalt-ui/ui/scroll-area'
 import {
   SPECIAL_CARDS,
@@ -34,6 +34,8 @@ import {
 } from '@fpp/room-core/types'
 import type { SeatStatus, TableProps } from './contract.ts'
 import { Back, Face, cardVars } from './card.tsx'
+import { Celebration } from './celebration.tsx'
+import { useFeel, type Moment } from './feel.ts'
 import { layoutOf, type Point, type TextStep } from './layout.ts'
 import { useMarks, type Marks } from './memory.ts'
 import { DELAY, lineAt, motionVars, type Vars } from './motion.ts'
@@ -65,13 +67,6 @@ const TEXT: Record<TextStep, string | undefined> = {
   xs: styles.textXs,
   micro: styles.textMicro,
 }
-
-/** The pieces of the celebration: where each flies, fixed, so two tables show the same burst. */
-const BITS = Array.from({ length: 16 }, (_, nth) => ({
-  turn: nth * 22.5 + (nth % 2) * 9,
-  reach: 74 + ((nth * 37) % 5) * 13,
-  kind: nth % 3,
-}))
 
 type PanelHostProps = Omit<PanelProps, 'delayOf'> & {
   /** Nothing moves: the result stands at once. */
@@ -137,7 +132,11 @@ function CountdownRing({ left }: { readonly left: number }) {
 export function PokerTable(props: TableProps) {
   const { view, preferences, effects } = props
   const round = view.activity.rounds.find((candidate) => candidate.id === view.activity.current)
-  const thrown = preferences.calm ? NO_EFFECTS : effects.slice(-8)
+  // Calm mode and a room without reactions draw none; a poke is drawn for the person it is meant for.
+  const playful = !preferences.calm && view.room.settings.reactions !== false
+  const thrown = playful
+    ? effects.filter((effect) => effect.kind === 'reaction' || effect.to === view.self).slice(-8)
+    : NO_EFFECTS
   const revealed = round?.state === 'revealed'
   const topic = view.topics.find((candidate) => candidate.id === round?.topic)
   const marks = useMarks({
@@ -154,8 +153,37 @@ export function PokerTable(props: TableProps) {
       decided: topic?.final?.round === round?.id,
     },
   })
+  const cards = round?.votes ?? []
+  const first = cards[0]?.card
+  const own = cards.find((vote) => vote.seat === view.self)?.card?.label ?? null
+  const consensus =
+    revealed &&
+    first !== undefined &&
+    first !== null &&
+    first.value !== null &&
+    cards.every((vote) => vote.card?.label === first.label)
+  const moment: Moment = {
+    round: round?.id ?? '',
+    revealed,
+    consensus,
+    self: view.self,
+    seats: view.seats.map((seat) => seat.index),
+    own,
+    pokes: thrown.flatMap((effect) => (effect.kind === 'poke' ? [effect.id] : [])),
+  }
+  const cheer = useFeel(moment, preferences)
   if (round === undefined) return null
-  return <Felt {...props} round={round} thrown={thrown} marks={marks} />
+  return (
+    <Felt
+      {...props}
+      round={round}
+      playful={playful}
+      consensus={consensus}
+      cheer={cheer}
+      thrown={thrown}
+      marks={marks}
+    />
+  )
 }
 
 function Felt({
@@ -167,10 +195,18 @@ function Felt({
   onIntent,
   center,
   round,
+  playful,
+  consensus,
+  cheer,
   thrown,
   marks,
 }: TableProps & {
   readonly round: RoundView
+  /** Reactions are offered and drawn. */
+  readonly playful: boolean
+  readonly consensus: boolean
+  /** The round to celebrate. */
+  readonly cheer: string | null
   readonly thrown: TableProps['effects']
   readonly marks: Marks
 }) {
@@ -215,13 +251,11 @@ function Felt({
 
   // The result as data: the panel's model, and what the middle of the felt says of it.
   const result = resultOf({ round, rounds: view.activity.rounds, seats: view.seats, orderOf })
-  const consensus = revealed && result.groups.length === 1 && result.groups[0]!.numbered
-
   const layout = layoutOf({
     size,
     players: ring.length,
     handCount: hand.length,
-    reactionCount: preferences.calm ? 0 : messages.reactions.length,
+    reactionCount: playful ? messages.reactions.length : 0,
   })
   const wide = layout.mode === 'wide'
   const { table, rail, step, pot, box } = layout
@@ -258,7 +292,6 @@ function Felt({
     '--m-lift': roles.lift,
     '--m-enter': roles.enter,
     '--m-fast': roles.fast,
-    '--m-burst': roles.burst,
     '--bw': px(box.w),
     '--bh': px(box.h),
     '--zoom': layout.zoom,
@@ -457,8 +490,8 @@ function Felt({
                   {messages.status(status)}
                 </span>
               ) : null}
-              {self || messages.remove === undefined ? null : (
-                // The plate of another person opens their menu: one action, removing them from the room.
+              {self || (messages.remove === undefined && !playful) ? null : (
+                // The plate of another person opens their menu: throw something at them, or remove them from the room.
                 <span className={styles.plateHit}>
                   <Pressable
                     className="w-full"
@@ -632,11 +665,7 @@ function Felt({
               data-card={card.label}
               aria-pressed={selected}
               aria-label={messages.voteFor({ card, selected })}
-              onClick={() => {
-                if (!selected && preferences.haptics === true && typeof navigator !== 'undefined')
-                  navigator.vibrate?.(10)
-                onIntent(selected ? { type: 'clear' } : { type: 'vote', card })
-              }}
+              onClick={() => onIntent(selected ? { type: 'clear' } : { type: 'vote', card })}
             >
               <Face label={card.label} />
             </Pressable>
@@ -646,7 +675,7 @@ function Felt({
     </fieldset>
   ) : null
 
-  const reactions = preferences.calm ? null : (
+  const reactions = !playful ? null : (
     <div className={styles.reactions}>
       {messages.reactions.map((emoji) => (
         <span key={emoji} className={styles.reaction}>
@@ -693,35 +722,20 @@ function Felt({
         className={cx(styles.atMid, styles.sticker, flying && styles.thrown)}
         style={style}
       >
-        {effect.emoji}
+        <span className={styles.arc}>{effect.emoji}</span>
       </span>
     )
   })
 
-  const burst =
-    consensus && turning && !preferences.calm
-      ? BITS.map((bit, nth) => (
-          <span
-            key={nth}
-            className={cx(styles.atMid, styles.bit)}
-            style={
-              {
-                '--x': px(stack.x),
-                '--y': px(stack.y),
-                '--turn': String(bit.turn) + 'deg',
-                '--reach': px(-bit.reach),
-                '--d': DELAY.burst,
-              } as Vars
-            }
-            data-kind={bit.kind}
-          />
-        ))
-      : null
-
   const watching = watchers.length === 0 ? null : messages.spectators(watchers.length)
   return (
     <section
-      className={cx(styles.root, wide ? styles.wide : styles.tall, consensus && styles.agreed)}
+      className={cx(
+        styles.root,
+        wide ? styles.wide : styles.tall,
+        consensus && styles.agreed,
+        !play && styles.still,
+      )}
       style={rootVars}
       aria-label={messages.table}
     >
@@ -837,14 +851,31 @@ function Felt({
       {wide ? null : actions}
       <div className={styles.fx} aria-hidden="true">
         {stickers}
-        {burst}
+        {cheer === null ? null : (
+          <Celebration key={cheer} x={stack.x / box.w} y={stack.y / box.h} />
+        )}
       </div>
-      {menu === null || messages.remove === undefined ? null : (
+      {menu === null || (messages.remove === undefined && !playful) ? null : (
         <Menu open onOpenChange={(open) => (open ? undefined : setMenu(null))}>
           <MenuContent anchor={menu.anchor}>
-            <MenuItem destructive onClick={() => onIntent({ type: 'kick', seat: menu.seat })}>
-              {messages.remove(menu.name)}
-            </MenuItem>
+            {playful
+              ? messages.reactions.map((emoji) => (
+                  <MenuItem
+                    key={emoji}
+                    onClick={() => onIntent({ type: 'react', emoji, to: menu.seat })}
+                  >
+                    {messages.react({ emoji, name: menu.name })}
+                  </MenuItem>
+                ))
+              : null}
+            {messages.remove === undefined ? null : (
+              <>
+                {playful ? <MenuSeparator /> : null}
+                <MenuItem destructive onClick={() => onIntent({ type: 'kick', seat: menu.seat })}>
+                  {messages.remove(menu.name)}
+                </MenuItem>
+              </>
+            )}
           </MenuContent>
         </Menu>
       )}

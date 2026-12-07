@@ -1,0 +1,61 @@
+/**
+ * The table's five samples through Web Audio. Nothing is created or fetched until a person who has sound on touches
+ * the page: the context is made (or resumed) inside that gesture, a sample is fetched and decoded on its first use.
+ * Nothing loops, and a sound that cannot play is dropped, never queued for later.
+ */
+const SOURCES = {
+  placed: new URL('./sounds/placed.wav', import.meta.url).href,
+  reveal: new URL('./sounds/reveal.wav', import.meta.url).href,
+  consensus: new URL('./sounds/consensus.wav', import.meta.url).href,
+  poke: new URL('./sounds/poke.wav', import.meta.url).href,
+  joined: new URL('./sounds/joined.wav', import.meta.url).href,
+}
+
+export type Sound = keyof typeof SOURCES
+
+let context: AudioContext | null = null
+const buffers = new Map<Sound, Promise<AudioBuffer>>()
+
+/** Call inside a user gesture. A browser without Web Audio stays silent. */
+export function unlockSound(): void {
+  if (typeof AudioContext === 'undefined') return
+  try {
+    context ??= new AudioContext()
+    if (context.state !== 'running') void context.resume().catch(() => undefined)
+  } catch {
+    context = null
+  }
+}
+
+function load(audio: AudioContext, sound: Sound): Promise<AudioBuffer> {
+  const known = buffers.get(sound)
+  if (known !== undefined) return known
+  const buffer = fetch(SOURCES[sound])
+    .then((response) => response.arrayBuffer())
+    .then((bytes) => audio.decodeAudioData(bytes))
+  buffers.set(sound, buffer)
+  return buffer
+}
+
+/** Plays a sample `after` seconds from now, if the page has been unlocked. */
+export function playSound(sound: Sound, after = 0): void {
+  const audio = context
+  if (audio === null || audio.state !== 'running') return
+  const at = audio.currentTime + after
+  load(audio, sound)
+    .then((buffer) => {
+      const source = audio.createBufferSource()
+      source.buffer = buffer
+      source.connect(audio.destination)
+      source.start(Math.max(at, audio.currentTime))
+      return true
+    })
+    // The sample did not arrive: the next time asks again.
+    .catch(() => buffers.delete(sound))
+}
+
+/** Forgets the context and the samples: for a test, which brings its own `AudioContext`. */
+export function resetSound(): void {
+  context = null
+  buffers.clear()
+}

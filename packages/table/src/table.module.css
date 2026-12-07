@@ -887,7 +887,13 @@
   }
 }
 
-/* Reactions in flight, and the pieces of the one celebration. */
+/* Calm mode asks for no movement where the system does not, so basalt-ui's own parts move no more than ours. */
+.still * {
+  animation: none;
+  transition: none;
+}
+
+/* Reactions and pokes in flight, and the canvas of the one celebration. */
 
 .fx {
   position: absolute;
@@ -919,42 +925,22 @@
   }
 }
 
-.bit {
-  inline-size: calc(var(--basalt-space) * 2);
-  block-size: calc(var(--basalt-space) * 2);
-  opacity: 0;
-  background: var(--fpp-card-face);
-  animation: burst var(--m-burst) backwards;
-  animation-delay: var(--d);
+/* Over the straight way from the thrower, the emoji rides an arc. */
+.thrown .arc {
+  display: block;
+  animation: arc var(--m-lift) backwards;
 }
 
-.bit[data-kind='1'] {
-  background: var(--fpp-card-back);
+@keyframes arc {
+  50% {
+    transform: translateY(calc(var(--basalt-space) * -10));
+  }
 }
 
-.bit[data-kind='2'] {
-  border-radius: 50%;
-  background: var(--chalk);
-}
-
-@keyframes burst {
-  from {
-    opacity: 0;
-    transform: translate(calc((var(--x) - 50%) * var(--dir)), calc(var(--y) - 50%))
-      rotate(var(--turn)) translateY(-14px) scale(0.5);
-  }
-
-  12% {
-    opacity: 1;
-  }
-
-  70% {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
-    transform: translate(calc((var(--x) - 50%) * var(--dir)), calc(var(--y) - 50%))
-      rotate(var(--turn)) translateY(var(--reach)) scale(1.1);
-  }
+.confetti {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
 }
