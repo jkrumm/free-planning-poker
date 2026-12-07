@@ -7,8 +7,7 @@
     "./overflow": "./src/overflow.ts"
   },
   "dependencies": {
-    "basalt-config": "1.1.1",
-    "basalt-server": "1.7.0"
+    "basalt-config": "1.1.1"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1"
