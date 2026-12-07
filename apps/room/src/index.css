@@ -2,6 +2,8 @@
 @import './tokens.css';
 @import './basalt.tokens.css';
 @import '../.basalt/sources.css';
+/* The table the room mounts (packages/table) is styled by Tailwind classes too. */
+@source '../../../packages/table/src';
 
 /* The pages beside the room have no frame of their own that paints the canvas. */
 body {

@@ -58,22 +58,25 @@ function problemsOf(layout: Layout, players: number): string[] {
 }
 
 describe('the layout', () => {
-  for (const width of WIDTHS)
-    for (const height of HEIGHTS)
-      test(`${width} x ${height}: 2 to 30 players, no seat overlaps another or leaves the box`, () => {
-        const problems: string[] = []
-        for (let players = 2; players <= 30; players += 1) {
-          const layout = layoutOf({
-            size: { width, height },
-            players,
-            handCount: HAND,
-            reactionCount: REACTIONS,
-          })
-          for (const problem of problemsOf(layout, players))
-            problems.push(`${players} players: ${problem}`)
-        }
-        expect(problems).toEqual([])
-      })
+  // Docked: the room shows the round beside the table, which then draws no bar (TableProps.docked).
+  for (const docked of [false, true])
+    for (const width of WIDTHS)
+      for (const height of HEIGHTS)
+        test(`${width} x ${height}${docked ? ', docked' : ''}: 2 to 30 players, no seat overlaps another or leaves the box`, () => {
+          const problems: string[] = []
+          for (let players = 2; players <= 30; players += 1) {
+            const layout = layoutOf({
+              size: { width, height },
+              players,
+              handCount: HAND,
+              reactionCount: REACTIONS,
+              docked,
+            })
+            for (const problem of problemsOf(layout, players))
+              problems.push(`${players} players: ${problem}`)
+          }
+          expect(problems).toEqual([])
+        })
 
   test('a seat at the edge of the box counts as outside it', () => {
     const layout = layoutOf({

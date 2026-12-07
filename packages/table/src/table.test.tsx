@@ -15,7 +15,7 @@ import type { TableSize } from './contract.ts'
 import { CONTAINERS, SCENARIOS } from './scenarios.ts'
 import { PokerTable } from './table.tsx'
 
-function render(view: View, now: number, size: TableSize) {
+function render(view: View, now: number, size: TableSize, docked = false) {
   const html = renderToStaticMarkup(
     <PokerTable
       view={view}
@@ -25,6 +25,7 @@ function render(view: View, now: number, size: TableSize) {
       messages={MESSAGES}
       onIntent={() => undefined}
       effects={[]}
+      docked={docked}
     />,
   )
   const page = new Window()
@@ -153,6 +154,28 @@ describe('a spectator at the table', () => {
     const document = render({ ...view, self: spectatorOf(view) }, now, CONTAINERS[1])
     expect(buttons(document, MESSAGES.revote)).toHaveLength(1)
     expect(buttons(document, MESSAGES.next)).toHaveLength(1)
+    expect(
+      [...document.querySelectorAll('button')].some((button) =>
+        button.getAttribute('aria-label')?.startsWith('Decide on '),
+      ),
+    ).toBe(true)
+  })
+})
+
+describe('a docked table, whose host shows the round', () => {
+  test('draws no bar, no reveal, no vote again and no next topic, and keeps the hand', () => {
+    const { view, now } = lastFrames.get('9-voting')!
+    const document = render(view, now, CONTAINERS[1], true)
+    expect(document.querySelector('header')).toBeNull()
+    expect(buttons(document, MESSAGES.reveal)).toHaveLength(0)
+    expect(document.querySelector('[data-testid="deck"]')).not.toBeNull()
+  })
+
+  test('keeps Decide after the reveal and leaves voting again and going on to the host', () => {
+    const { view, now } = lastFrames.get('9-split-reveal')!
+    const document = render(view, now, CONTAINERS[1], true)
+    expect(buttons(document, MESSAGES.revote)).toHaveLength(0)
+    expect(buttons(document, MESSAGES.next)).toHaveLength(0)
     expect(
       [...document.querySelectorAll('button')].some((button) =>
         button.getAttribute('aria-label')?.startsWith('Decide on '),

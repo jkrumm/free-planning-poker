@@ -114,8 +114,8 @@ type Row = {
 
 const c = col<Row>()
 
-/** The two columns in letters: the card is a small card and a count, the names take the rest. */
-const CARD = 7
+/** The two columns in letters: the card is a small card and a count (57 px with "×4"), the names take the rest. */
+const CARD = 8
 const NAMES = 30
 /** As many letters of a name as a line of the names' column holds on average. */
 const LINE = { first: 42, more: 42 }
@@ -243,8 +243,9 @@ export const votersHeight = (result: Result) => {
   const head = 32
   // A line of names is 20 px high; a row of several keeps 8 px over and under them, and its rule.
   const row = (names: readonly string[]) => Math.max(40, nameLines(names, LINE).length * 20 + 17)
-  // Before the reveal the body is one row: who has a card on the table, or the sentence that says what will stand here.
-  if (!result.revealed) return head + row(result.voted)
+  // Before the reveal the body is one row: who has a card on the table, or, while nobody has, the table's empty state
+  // (basalt-ui's, 96 px high) with the sentence that says what will stand here.
+  if (!result.revealed) return head + (result.voted.length === 0 ? 96 : row(result.voted))
   return (
     head +
     Math.max(

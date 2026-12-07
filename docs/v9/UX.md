@@ -85,7 +85,7 @@ The layout follows the width of the room container, by container queries, so a n
 
 | Width | Table | Hand | Panels |
 |-|-|-|-|
-| 1100 px and more | ring of seats around a superellipse table | docked along the bottom, a shallow arc | one side panel: people, insights; settings as a sheet |
+| 1100 px and more | ring of seats around a superellipse table, across the whole width, its result in a column beside it | docked along the bottom, a shallow arc | one column beside the round bar, under the table: people, insights; settings as a sheet |
 | 700 to 1099 px | ring, smaller seats | docked | panels open as sheets |
 | under 700 px | no ring: a status strip, then a seat grid of four or five columns | bottom sheet with two rows of large cards | full-screen sheets; the result is one |
 

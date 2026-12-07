@@ -47,13 +47,17 @@ type Drawn = {
   readonly votes: string
 }
 
-function Distribution({ bars, most, label, votes }: Drawn) {
+/**
+ * The distribution on the deck's scale. While it waits for the reveal (`idle`) its ticks are blank: no value of the
+ * deck stands in the page outside the hand before the reveal (the room's privacy check).
+ */
+function Distribution({ bars, most, label, votes, idle }: Drawn & { readonly idle: boolean }) {
   return (
     <Bars
       label={label}
       height={CHART.plot}
       data={bars}
-      x={{ value: (bar) => bar.label }}
+      x={{ value: (bar) => bar.label, tickFormat: (tick) => (idle ? '' : String(tick)) }}
       y={{ domain: [0, most] }}
       axes="x"
       series={[
@@ -100,7 +104,7 @@ const bodyOf =
         inert={state === 'idle'}
         onAnimationEnd={onArrived}
       >
-        <Distribution {...drawn} />
+        <Distribution {...drawn} idle={state === 'idle'} />
       </div>
       <VotersTable table={table} />
     </div>

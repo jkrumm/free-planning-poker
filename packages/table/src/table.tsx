@@ -194,6 +194,7 @@ function Felt({
   messages,
   onIntent,
   center,
+  docked = false,
   round,
   playful,
   consensus,
@@ -256,6 +257,7 @@ function Felt({
     players: ring.length,
     handCount: hand.length,
     reactionCount: playful ? messages.reactions.length : 0,
+    docked,
   })
   const wide = layout.mode === 'wide'
   const { table, rail, step, pot, box } = layout
@@ -543,31 +545,34 @@ function Felt({
             ? messages.progress({ voted: round.votes.length, players: players.length })
             : messages.countdown(seconds)}
         </p>
-        <span className={styles.potActions}>
-          <Button
-            variant="primary"
-            size={wide ? 'md' : 'sm'}
-            disabled={round.votes.length === 0}
-            onClick={() => onIntent({ type: 'reveal' })}
-          >
-            {left === null ? null : <CountdownRing left={Math.min(1, left / whole)} />}
-            {messages.reveal}
-          </Button>
-          {seconds === null ? null : (
+        {docked ? null : (
+          <span className={styles.potActions}>
             <Button
-              variant="secondary"
+              variant="primary"
               size={wide ? 'md' : 'sm'}
-              onClick={() => onIntent({ type: 'cancel' })}
+              disabled={round.votes.length === 0}
+              onClick={() => onIntent({ type: 'reveal' })}
             >
-              {messages.cancel}
+              {left === null ? null : <CountdownRing left={Math.min(1, left / whole)} />}
+              {messages.reveal}
             </Button>
-          )}
-        </span>
+            {seconds === null ? null : (
+              <Button
+                variant="secondary"
+                size={wide ? 'md' : 'sm'}
+                onClick={() => onIntent({ type: 'cancel' })}
+              >
+                {messages.cancel}
+              </Button>
+            )}
+          </span>
+        )}
       </>
     )
   }
 
-  // The next steps: vote again, decide on one of the cards the round offers, or go on.
+  // The next steps: vote again, decide on one of the cards the round offers, or go on. A docked table leaves voting
+  // again and going on to the host's strip and keeps Decide.
   const candidates = decided === null ? result.candidates : []
   // On a wide box they stand under the middle of the table, and give way where the reactions at the strip's end
   // need the room (a narrow box, long words).
@@ -579,54 +584,57 @@ function Felt({
     '--rw': px(wide && layout.reactions !== null ? layout.reactions.w + 12 : 0),
     '--d': turning ? DELAY.outcome : DELAY.none,
   }
-  const actions = revealed ? (
-    <div
-      className={cx(
-        styles.at,
-        styles.actions,
-        wide ? styles.actionsRow : styles.actionsFill,
-        turning && styles.fadeIn,
-      )}
-      style={actionsAt}
-    >
-      {decided === null ? (
-        <Button variant="secondary" onClick={() => onIntent({ type: 'revote' })}>
-          {messages.revote}
-        </Button>
-      ) : null}
-      {candidates.length === 0 ? null : messages.decide === undefined ? (
-        candidates.map((card) => (
-          <Button
-            key={card.label}
-            variant="secondary"
-            onClick={() => onIntent({ type: 'settle', card })}
-          >
-            {messages.settle(card)}
+  const actions =
+    revealed && !(docked && candidates.length === 0) ? (
+      <div
+        className={cx(
+          styles.at,
+          styles.actions,
+          wide ? styles.actionsRow : styles.actionsFill,
+          turning && styles.fadeIn,
+        )}
+        style={actionsAt}
+      >
+        {decided === null && !docked ? (
+          <Button variant="secondary" onClick={() => onIntent({ type: 'revote' })}>
+            {messages.revote}
           </Button>
-        ))
-      ) : (
-        <span className={styles.decide}>
-          <span className={styles.decideLabel} id={decideId}>
-            {messages.decide}
+        ) : null}
+        {candidates.length === 0 ? null : messages.decide === undefined ? (
+          candidates.map((card) => (
+            <Button
+              key={card.label}
+              variant="secondary"
+              onClick={() => onIntent({ type: 'settle', card })}
+            >
+              {messages.settle(card)}
+            </Button>
+          ))
+        ) : (
+          <span className={styles.decide}>
+            <span className={styles.decideLabel} id={decideId}>
+              {messages.decide}
+            </span>
+            <ButtonGroup aria-labelledby={decideId} variant="secondary">
+              {candidates.map((card) => (
+                <Button
+                  key={card.label}
+                  aria-label={messages.settle(card)}
+                  onClick={() => onIntent({ type: 'settle', card })}
+                >
+                  {card.label}
+                </Button>
+              ))}
+            </ButtonGroup>
           </span>
-          <ButtonGroup aria-labelledby={decideId} variant="secondary">
-            {candidates.map((card) => (
-              <Button
-                key={card.label}
-                aria-label={messages.settle(card)}
-                onClick={() => onIntent({ type: 'settle', card })}
-              >
-                {card.label}
-              </Button>
-            ))}
-          </ButtonGroup>
-        </span>
-      )}
-      <Button variant="primary" onClick={() => onIntent({ type: 'next' })}>
-        {messages.next}
-      </Button>
-    </div>
-  ) : null
+        )}
+        {docked ? null : (
+          <Button variant="primary" onClick={() => onIntent({ type: 'next' })}>
+            {messages.next}
+          </Button>
+        )}
+      </div>
+    ) : null
 
   const decide = useCallback((card: Card) => onIntent({ type: 'settle', card }), [onIntent])
   const dealing = play && marks.turn === 'fresh'
@@ -739,29 +747,31 @@ function Felt({
       style={rootVars}
       aria-label={messages.table}
     >
-      <header
-        className={cx(styles.at, styles.bar)}
-        style={
-          {
-            '--x': px(layout.bar.x),
-            '--y': px(layout.bar.y),
-            '--w': px(layout.bar.w),
-            '--h': px(layout.bar.h),
-          } as Vars
-        }
-      >
-        <p className={styles.topic}>{topic?.title ?? messages.untitledTopic}</p>
-        <p className={styles.meta}>
-          <span>{messages.round(round.no)}</span>
-          {watching === null || (wide && words !== undefined) ? null : <span>{watching}</span>}
-        </p>
-        {clock === null || messages.timer === undefined ? null : (
-          <p className={styles.timer}>
-            <span className={styles.timerLabel}>{messages.timer.label}</span>
-            <span className={styles.clock}>{clock}</span>
+      {docked ? null : (
+        <header
+          className={cx(styles.at, styles.bar)}
+          style={
+            {
+              '--x': px(layout.bar.x),
+              '--y': px(layout.bar.y),
+              '--w': px(layout.bar.w),
+              '--h': px(layout.bar.h),
+            } as Vars
+          }
+        >
+          <p className={styles.topic}>{topic?.title ?? messages.untitledTopic}</p>
+          <p className={styles.meta}>
+            <span>{messages.round(round.no)}</span>
+            {watching === null || (wide && words !== undefined) ? null : <span>{watching}</span>}
           </p>
-        )}
-      </header>
+          {clock === null || messages.timer === undefined ? null : (
+            <p className={styles.timer}>
+              <span className={styles.timerLabel}>{messages.timer.label}</span>
+              <span className={styles.clock}>{clock}</span>
+            </p>
+          )}
+        </header>
+      )}
 
       <div
         className={cx(styles.at, styles.table)}

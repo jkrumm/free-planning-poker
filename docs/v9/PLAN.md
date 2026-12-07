@@ -86,7 +86,7 @@ Exit: the owner's verdict on the finished room on the beta host.
 
 The owner's verdict of 2026-12-03 on `v9-room-review` (`evidence/room-review.md`) cut the PWA, the embedded room, the personal record, the round badges, the streak and the notice before a hold ends from this stage, added Brazilian Portuguese, and set the frame: one bar, settings in a sheet, basalt-ui's look in parts of the room's own. The PWA and the embedded room wait under After launch.
 
-The entries of the arena are made outside the factory. When `v9-ui-foundation` has shipped, the owner starts sessions with `docs/v9/TABLE-BRIEF.md` as `docs/v9/ARENA.md` describes. Only the table's look waits for his pick: the shell mounts the reference entry until `packages/table` holds the picked one.
+The entries of the arena are made outside the factory. When `v9-ui-foundation` has shipped, the owner starts sessions with `docs/v9/TABLE-BRIEF.md` as `docs/v9/ARENA.md` describes. Only the table's look waited for his pick: the shell mounted the reference entry until row `v9-table-mount` mounted the picked one from `packages/table`.
 
 ## Stage 3: site and numbers
 

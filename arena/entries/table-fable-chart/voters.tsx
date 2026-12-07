@@ -100,15 +100,18 @@ export function talkOf({
   readonly words: ResultMessages
   readonly list: Joiner
 }) {
+  // Both words are optional in the contract: a host without them gets no line.
+  const { talk, those } = words
+  if (talk === undefined || those === undefined) return undefined
   const side = (group: Group) =>
     group.names.length <= 2
       ? list.format(group.names)
-      : words.those({ count: group.count, label: group.label })
+      : those({ count: group.count, label: group.label })
   const lowest = result.groups.find((group) => group.talk && group.lowest)
   const highest = result.groups.find((group) => group.talk && group.highest)
   return lowest === undefined || highest === undefined
     ? undefined
-    : words.talk({ lowest: side(lowest), highest: side(highest) })
+    : talk({ lowest: side(lowest), highest: side(highest) })
 }
 
 /** What a played card is to the room: an end of a split whose people should talk, a card on offer or decided on, or neither. */

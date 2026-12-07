@@ -63,11 +63,16 @@ test('e2e/TESTIDS.md lists every test id of the source, and only those', () => {
   )
   const used = new Set<string>()
   // The room's own source and the table it mounts: the table draws the hand, whose ids the suite selects too.
-  const mounted = /@fpp\/arena-entries\/([a-z0-9-]+)'/.exec(
-    readFileSync(join(root, 'apps/room/src/table-entry.ts'), 'utf8'),
-  )?.[1]
+  // packages/table (the picked table) or an arena entry, by the import of table-entry.ts.
+  const source = readFileSync(join(root, 'apps/room/src/table-entry.ts'), 'utf8')
+  const entryName = /@fpp\/arena-entries\/([a-z0-9-]+)'/.exec(source)?.[1]
+  const mounted = /'@fpp\/table'/.test(source)
+    ? 'packages/table/src'
+    : entryName === undefined
+      ? undefined
+      : `arena/entries/${entryName}`
   expect(mounted).toBeDefined()
-  for (const dir of ['apps/room/src', `arena/entries/${mounted}`]) {
+  for (const dir of ['apps/room/src', mounted as string]) {
     const sources = readdirSync(join(root, dir), { recursive: true, withFileTypes: true })
     for (const entry of sources.filter((file) => file.isFile() && file.name.endsWith('.tsx'))) {
       const text = readFileSync(join(entry.parentPath, entry.name), 'utf8')

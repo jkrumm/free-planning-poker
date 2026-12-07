@@ -298,9 +298,13 @@
   stroke-dasharray: var(--left) 100;
 }
 
+/* Its lines wrap inside the middle where a language's words run longer than layout counted (the room's overflow check
+ * in the pseudo-locale on a phone). */
 .verdict {
   flex-shrink: 0;
+  max-inline-size: 100%;
   block-size: var(--lines);
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -314,7 +318,6 @@
   font-weight: var(--basalt-weight-strong);
   line-height: var(--basalt-text-lg-lh);
   letter-spacing: var(--basalt-tracking-head);
-  white-space: nowrap;
 }
 
 .wide.agreed .outcome {
@@ -333,7 +336,6 @@
   font-size: var(--basalt-text-base);
   line-height: var(--basalt-text-base-lh);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .tall .figures {
@@ -346,7 +348,6 @@
   font-size: var(--basalt-text-sm);
   font-weight: var(--basalt-weight-medium);
   line-height: var(--basalt-text-sm-lh);
-  white-space: nowrap;
 }
 
 /* A consensus: the room of the one stack in the middle of the felt. */

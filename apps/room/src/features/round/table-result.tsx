@@ -6,8 +6,9 @@ import { Button } from 'basalt-ui/ui/button'
 import { useRoomContext } from '../../shell/room-context.tsx'
 
 /**
- * The revealed votes and the final value as plain controls under the bar. Both belong to the table (docs/v9/UX.md,
- * Flows: the distribution is the decision); v9-table-mount deletes this file when the room mounts the picked table, which carries them.
+ * The revealed votes and the final value as plain controls under the bar. The picked table shows both in its result
+ * card and its Decide group, but the end-to-end suite reads the round's result and sets the final value by these ids
+ * (e2e/TESTIDS.md), so they stay until a row moves them onto the table with the suite.
  */
 export function TableResult(props: {
   readonly round: RoundView
