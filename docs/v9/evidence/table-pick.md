@@ -18,7 +18,7 @@ The owner's verdict on this Spec is `looks_good`, and his Decision on the rail i
 2. His open points: a flat brown rail (no grain); no "should talk" line; on the phone, a framed scrolling result, a structured control row and a smaller hand; the spectator card right under the result; the 30-seat phone reveal's worst frame at 50 ms or less.
 3. The contract gets the intent `{ type: 'kick', seat }` ("Remove Anna", from a seat plate's menu), plus the keyboard-walk state and the brief line it needs. A spectator gets every control except the hand.
 4. The layout is a pure function with a property test (n = 2..30 seats, widths 360..1920 px: no seat overlaps another or leaves the box). Every scenario's end state has a component test, and the scorecard floor is a test.
-5. `arena/entries/table` re-exports it (`make arena-score ENTRY=table`). `apps/room/src/table-entry.ts` switches to it, and the hand keeps `data-testid` deck and card and `data-card`, so `make e2e` passes unchanged.
+5. `arena/entries/table` re-exports it (`make arena-score ENTRY=table`). `apps/room/src/table-entry.ts` switches to it, and the hand keeps `data-testid` deck and card and `data-card`, so `make e2e` passes unchanged. (Built, then reverted in this row: the room's interface tests failed in the shell's box, so row `v9-table-mount` does the switch.)
 
 ## Decided
 

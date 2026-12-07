@@ -7,7 +7,7 @@ import { useRoomContext } from '../../shell/room-context.tsx'
 
 /**
  * The revealed votes and the final value as plain controls under the bar. Both belong to the table (docs/v9/UX.md,
- * Flows: the distribution is the decision); v9-table-pick deletes this file when its table carries their test ids.
+ * Flows: the distribution is the decision); v9-table-mount deletes this file when the room mounts the picked table, which carries them.
  */
 export function TableResult(props: {
   readonly round: RoundView
