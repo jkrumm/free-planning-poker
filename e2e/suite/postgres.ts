@@ -21,8 +21,8 @@ const START_ATTEMPTS = 5
 /**
  * A private PostgreSQL cluster in a temporary directory, for the native mode of the suite (`E2E_MODE=native`): own data
  * directory, own port, no Unix socket, durability off. The same pattern as `startPostgres` of @fpp/test-kit, copied
- * because this package may import no workspace package, and written on Node's APIs because a Playwright worker runs on
- * Node, not Bun. Binaries come from `PG_BIN_DIR` or the directory of the `initdb` on PATH.
+ * and written on Node's APIs, because that helper needs Bun and a Playwright worker runs on Node. Binaries come from
+ * `PG_BIN_DIR` or the directory of the `initdb` on PATH.
  */
 export async function startPostgres(): Promise<PostgresCluster> {
   const binDir = await resolveBinDir()

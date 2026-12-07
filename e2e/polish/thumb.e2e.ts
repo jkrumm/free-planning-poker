@@ -79,7 +79,8 @@ async function hand(page: Page) {
   }
 }
 
-const spoken = FULL ? LANGUAGES : (['en', 'fr'] as const)
+// German wraps the round's two buttons under each other, French has the longest word for the connection.
+const spoken = FULL ? LANGUAGES : (['en', 'de', 'fr'] as const)
 
 for (const seats of [5, 30]) {
   test(`thumb: voting at ${seats} seats`, async ({ room }) => {

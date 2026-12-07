@@ -67,6 +67,8 @@ export async function stage(
         await joined.send('seat.setRole', { seat: joined.index, role: 'spectator' })
     }
     const operator = seat(1)
+    // A room with a name, as the arena's scripts give it: it stands in the bar, where it wraps rather than cuts.
+    await operator.send('room.setTitle', { name: played.script.room })
     const steps = rest.slice(0, options.until === undefined ? rest.length : options.until - 1)
     // The vote that starts the countdown is held back, so each screen can start it.
     const held =
