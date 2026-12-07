@@ -20,7 +20,7 @@ const START_ATTEMPTS = 5
 
 /**
  * A private PostgreSQL cluster in a temporary directory, for the native mode of the suite (`E2E_MODE=native`): own data
- * directory, own port, no Unix socket, durability off. The same pattern as `startPostgres` of @fpp/test-kit, copied
+ * directory, own port, no Unix socket, durability off. The same pattern as `startTestCluster` of basalt-server/test, copied
  * and written on Node's APIs, because that helper needs Bun and a Playwright worker runs on Node. Binaries come from
  * `PG_BIN_DIR` or the directory of the `initdb` on PATH.
  */

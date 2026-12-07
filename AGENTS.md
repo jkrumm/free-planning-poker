@@ -17,7 +17,7 @@ Arrows point down this table only. `boundaries.toml` holds it as data; `make che
 | `packages/room-core` | pure | protocol, kernel, `poker` activity, runtime behind ports, simulator | nothing |
 | `packages/i18n` | `src/languages.ts` pure | languages and message catalogues (Lingui) | nothing |
 | `packages/telemetry` | names pure, facades adapter | event and metric names; `recordError`, `recordEvent` | nothing |
-| `packages/test-kit`, `load` | | `startPostgres` (halt, resume) and the overflow check; k6 | nothing |
+| `packages/test-kit`, `load` | | the overflow check; k6 | nothing |
 | `e2e` | | Playwright | table (the scenarios) |
 | `infra` | | the Alchemy stack that deploys `apps/site` | nothing |
 

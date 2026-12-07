@@ -4,8 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./overflow": "./src/overflow.ts",
-    "./postgres": "./src/postgres.ts"
+    "./overflow": "./src/overflow.ts"
   },
   "dependencies": {
     "basalt-config": "1.1.1",

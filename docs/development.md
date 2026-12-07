@@ -69,7 +69,7 @@ Coverage adds about one second to the unit tier at best and four at worst under 
 ## Tests
 
 - **A port** comes from `freePort()` (`basalt-server/test`): the OS hands one out on 127.0.0.1.
-- **A database** comes from `startTestDatabase()` (`basalt-server/test`): one private cluster under `/tmp` per `bun test` run, shared by its workers, TCP on 127.0.0.1 only, durability off, and a database with its own role per call; `stop()` drops it, and the cluster goes when the run ends. Binaries come from `PG_BIN_DIR`, else the `initdb` on PATH, else Homebrew's. The outage test alone starts a cluster of its own with `startPostgres()` (`@fpp/test-kit/postgres`), because it stops and restarts the server (`halt`, `resume`).
+- **A database** comes from `startTestDatabase()` (`basalt-server/test`): one private cluster under `/tmp` per `bun test` run, shared by its workers, TCP on 127.0.0.1 only, durability off, and a database with its own role per call; `stop()` drops it, and the cluster goes when the run ends. Binaries come from `PG_BIN_DIR`, else the `initdb` on PATH, else Homebrew's. The outage test alone starts a cluster of its own with `startTestCluster()` (`basalt-server/test`), because it stops and restarts the server (`halt`, `resume`).
 - A file that starts Postgres is named `*.server.test.ts`. `@fpp/test-kit` may be imported by test files only.
 
 ## Interface tests
