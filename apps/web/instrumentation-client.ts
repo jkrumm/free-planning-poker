@@ -7,6 +7,7 @@ import { env } from 'fpp/env';
 
 import HyperDX from '@hyperdx/browser';
 
+import { ignoreExtensionErrors } from 'fpp/utils/extension-errors';
 import { keepCookieInMemory } from 'fpp/utils/memory-cookie';
 import { ignoreUmamiScriptLoadFailure } from 'fpp/utils/umami';
 
@@ -29,6 +30,10 @@ ignoreUmamiScriptLoadFailure(
   document.documentElement,
   env.NEXT_PUBLIC_UMAMI_SCRIPT_URL,
 );
+
+// A visitor's browser extension that throws on a timer is not an app fault
+// either. Same ordering rule: these window listeners go before the SDK's.
+ignoreExtensionErrors(window);
 
 HyperDX.init({
   apiKey: env.NEXT_PUBLIC_HYPERDX_API_KEY,
