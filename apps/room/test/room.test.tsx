@@ -1511,12 +1511,16 @@ describe('the settings', () => {
     })
     type Fiber = {
       readonly type: unknown
+      /** The lazy wrapper for a component loaded on demand, as the table is. */
+      readonly elementType: unknown
       readonly memoizedProps: { readonly preferences?: unknown }
       readonly child: Fiber | null
       readonly sibling: Fiber | null
     }
     const find = (fiber: Fiber | null): Fiber | null =>
-      fiber === null || fiber.type === Table ? fiber : (find(fiber.child) ?? find(fiber.sibling))
+      fiber === null || fiber.elementType === Table
+        ? fiber
+        : (find(fiber.child) ?? find(fiber.sibling))
     const received = () => find(ann.root() as Fiber)?.memoizedProps.preferences
     expect(received()).toEqual({
       calm: false,
@@ -1658,7 +1662,7 @@ describe('the settings', () => {
     await ben.unmount()
   })
 
-  test("two seats see each other's picture on the table and in the people list, the one the settings preview shows", async () => {
+  test("two seats see each other's picture in the people list, the one the settings preview shows, and none on the table", async () => {
     const world = createWorld()
     const ann = await openSeat(world, {
       path: `/room/${ADDRESS}`,
@@ -1684,8 +1688,9 @@ describe('the settings', () => {
     expect(anns).toBe(preview)
     expect(bens).not.toBe(preview)
     expect(inRail(ann)).toEqual([anns!, bens!])
-    expect(onTable(ann)).toEqual([anns!, bens!])
-    expect(onTable(ben)).toEqual([anns!, bens!])
+    // The picked table names people without pictures (docs/v9/evidence/table-pick.md).
+    expect(onTable(ann)).toEqual([])
+    expect(onTable(ben)).toEqual([])
     await ann.unmount()
     await ben.unmount()
   })

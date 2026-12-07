@@ -13,11 +13,19 @@ msgid "voted"
 msgstr ""
 
 #: ../../apps/room/src/table-entry.ts
+msgid "Highest"
+msgstr ""
+
+#: ../../apps/room/src/table-entry.ts
 msgid "Vote {label}, selected"
 msgstr ""
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "{spectatorCount, plural, one {# spectator} other {# spectators}}"
+msgstr ""
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Lowest"
 msgstr ""
 
 #: ../../apps/room/src/shell/status.tsx
@@ -53,8 +61,24 @@ msgstr ""
 msgid "left"
 msgstr ""
 
+#: ../../apps/room/src/table-entry.ts
+msgid "{cards, plural, one {# card apart} other {# cards apart}}"
+msgstr ""
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Average"
+msgstr ""
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Who voted what"
+msgstr ""
+
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "(you)"
+msgstr ""
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Votes per card"
 msgstr ""
 
 #: ../../apps/room/src/table-entry.ts
@@ -100,6 +124,10 @@ msgid "Reconnecting"
 msgstr ""
 
 #: ../../apps/room/src/table-entry.ts
+msgid "Reveal the cards to see who voted what."
+msgstr ""
+
+#: ../../apps/room/src/table-entry.ts
 msgid "Vote {label}"
 msgstr ""
 
@@ -127,12 +155,20 @@ msgstr ""
 msgid "Break"
 msgstr ""
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Voting time"
+msgstr ""
+
 #: ../../apps/room/src/shell/status.tsx
 msgid "The table appears in a moment."
 msgstr ""
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Live"
+msgstr ""
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Decide"
 msgstr ""
 
 #: ../../apps/room/src/shell/people-rail.tsx
@@ -180,7 +216,15 @@ msgid "Locked"
 msgstr ""
 
 #: ../../apps/room/src/table-entry.ts
+msgid "Voted by"
+msgstr ""
+
+#: ../../apps/room/src/table-entry.ts
 msgid "Near consensus: {low} to {high}"
+msgstr ""
+
+#: ../../apps/room/src/table-entry.ts
+msgid "{figure}: {value}"
 msgstr ""
 
 #: ../../apps/room/src/shell/room-shell.tsx
@@ -192,11 +236,20 @@ msgid "You are offline. Try again when the connection is back."
 msgstr ""
 
 #: ../../apps/room/src/shell/people-rail.tsx
+#: ../../apps/room/src/table-entry.ts
 msgid "Remove {name}"
+msgstr ""
+
+#: ../../apps/room/src/table-entry.ts
+msgid "{count} of {total} on {label}"
 msgstr ""
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Reload"
+msgstr ""
+
+#: ../../apps/room/src/table-entry.ts
+msgid "{lowest} and {highest} should talk"
 msgstr ""
 
 #: ../../apps/room/src/shell/people-rail.tsx
@@ -219,6 +272,10 @@ msgstr ""
 msgid "{players, plural, one {{voted} of # player voted} other {{voted} of # players voted}}"
 msgstr ""
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Median"
+msgstr ""
+
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "This room is locked."
 msgstr ""
@@ -232,7 +289,15 @@ msgid "Try again"
 msgstr ""
 
 #: ../../apps/room/src/table-entry.ts
+msgid "Card"
+msgstr ""
+
+#: ../../apps/room/src/table-entry.ts
 msgid "Planning poker table"
+msgstr ""
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Agreement"
 msgstr ""
 
 #: ../../apps/room/src/shell/people-rail.tsx
@@ -256,6 +321,7 @@ msgid "Guest {number}"
 msgstr ""
 
 #: ../../apps/room/src/shell/people-rail.tsx
+#: ../../apps/room/src/table-entry.ts
 msgid "Spectators"
 msgstr ""
 
@@ -271,8 +337,20 @@ msgstr ""
 msgid "The server is restarting"
 msgstr ""
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Decided"
+msgstr ""
+
 #: ../../apps/room/src/components/route-error.tsx
 msgid "Something went wrong"
+msgstr ""
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Suggested"
+msgstr ""
+
+#: ../../apps/room/src/table-entry.ts
+msgid "{low} to {high}"
 msgstr ""
 
 #: ../../apps/room/src/shell/people-rail.tsx
@@ -291,8 +369,16 @@ msgstr ""
 msgid "This page is out of date"
 msgstr ""
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Votes"
+msgstr ""
+
 #: ../../apps/room/src/shell/status.tsx
 msgid "Someone at the table removed your seat."
+msgstr ""
+
+#: ../../apps/room/src/table-entry.ts
+msgid "{figure} per round"
 msgstr ""
 
 #: ../../apps/room/src/shell/join.tsx
@@ -315,6 +401,10 @@ msgstr ""
 #: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/table-entry.ts
 msgid "reconnecting"
+msgstr ""
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Result"
 msgstr ""
 
 #: ../../apps/room/src/table-entry.ts
@@ -358,6 +448,10 @@ msgstr ""
 msgid "Your cards"
 msgstr ""
 
+#: ../../apps/room/src/table-entry.ts
+msgid "{lowest} voted lowest, {highest} highest"
+msgstr ""
+
 #: ../../apps/room/src/shell/status.tsx
 msgid "Take a seat again"
 msgstr ""
@@ -379,8 +473,16 @@ msgstr ""
 msgid "Your seat and your vote are kept."
 msgstr ""
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Distribution"
+msgstr ""
+
 #: ../../apps/room/src/shell/status.tsx
 msgid "Your seat was given up while you were away. Take a seat again to join the table."
+msgstr ""
+
+#: ../../apps/room/src/table-entry.ts
+msgid "the {count} on {label}"
 msgstr ""
 
 #: ../../apps/room/src/shell/room-shell.tsx
@@ -413,6 +515,14 @@ msgstr ""
 
 #: ../../apps/room/src/shell/palette.tsx
 msgid "Open settings"
+msgstr ""
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Spread"
+msgstr ""
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Voting time {clock}"
 msgstr ""
 
 #: ../../apps/room/src/table-entry.ts

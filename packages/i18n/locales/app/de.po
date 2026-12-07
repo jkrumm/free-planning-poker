@@ -13,12 +13,20 @@ msgid "voted"
 msgstr "hat abgestimmt"
 
 #: ../../apps/room/src/table-entry.ts
+msgid "Highest"
+msgstr "Höchste"
+
+#: ../../apps/room/src/table-entry.ts
 msgid "Vote {label}, selected"
 msgstr "{label} wählen, gewählt"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "{spectatorCount, plural, one {# spectator} other {# spectators}}"
 msgstr "{spectatorCount, plural, one {# schaut zu} other {# schauen zu}}"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Lowest"
+msgstr "Niedrigste"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Restarting"
@@ -53,9 +61,25 @@ msgstr "Personen"
 msgid "left"
 msgstr "gegangen"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "{cards, plural, one {# card apart} other {# cards apart}}"
+msgstr "{cards, plural, one {# Karte auseinander} other {# Karten auseinander}}"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Average"
+msgstr "Durchschnitt"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Who voted what"
+msgstr "Wer hat was gewählt"
+
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "(you)"
 msgstr "(du)"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Votes per card"
+msgstr "Stimmen pro Karte"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Take back my vote"
@@ -100,6 +124,10 @@ msgid "Reconnecting"
 msgstr "Verbinde neu"
 
 #: ../../apps/room/src/table-entry.ts
+msgid "Reveal the cards to see who voted what."
+msgstr "Deckt die Karten auf, um zu sehen, wer was gewählt hat."
+
+#: ../../apps/room/src/table-entry.ts
 msgid "Vote {label}"
 msgstr "{label} wählen"
 
@@ -127,6 +155,10 @@ msgstr "Countdown anhalten"
 msgid "Break"
 msgstr "Pause"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Voting time"
+msgstr "Abstimmzeit"
+
 #: ../../apps/room/src/shell/status.tsx
 msgid "The table appears in a moment."
 msgstr "Der Tisch erscheint gleich."
@@ -134,6 +166,10 @@ msgstr "Der Tisch erscheint gleich."
 #: ../../apps/room/src/shell/status.tsx
 msgid "Live"
 msgstr "Verbunden"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Decide"
+msgstr "Entscheiden"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "thinking"
@@ -180,8 +216,16 @@ msgid "Locked"
 msgstr "Gesperrt"
 
 #: ../../apps/room/src/table-entry.ts
+msgid "Voted by"
+msgstr "Gewählt von"
+
+#: ../../apps/room/src/table-entry.ts
 msgid "Near consensus: {low} to {high}"
 msgstr "Fast einig: {low} bis {high}"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "{figure}: {value}"
+msgstr "{figure}: {value}"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "People and panels"
@@ -192,12 +236,21 @@ msgid "You are offline. Try again when the connection is back."
 msgstr "Du bist offline. Versuche es noch einmal, wenn die Verbindung zurück ist."
 
 #: ../../apps/room/src/shell/people-rail.tsx
+#: ../../apps/room/src/table-entry.ts
 msgid "Remove {name}"
 msgstr "{name} entfernen"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "{count} of {total} on {label}"
+msgstr "{count} von {total} für {label}"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Reload"
 msgstr "Neu laden"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "{lowest} and {highest} should talk"
+msgstr "{lowest} und {highest} sollten reden"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "Players"
@@ -219,6 +272,10 @@ msgstr "Du bist gleich wieder am Tisch. Dein Platz und deine Stimme bleiben erha
 msgid "{players, plural, one {{voted} of # player voted} other {{voted} of # players voted}}"
 msgstr "{players, plural, one {{voted} von # Spieler hat abgestimmt} other {{voted} von # Spielern haben abgestimmt}}"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Median"
+msgstr "Median"
+
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "This room is locked."
 msgstr "Dieser Raum ist gesperrt."
@@ -232,8 +289,16 @@ msgid "Try again"
 msgstr "Noch einmal versuchen"
 
 #: ../../apps/room/src/table-entry.ts
+msgid "Card"
+msgstr "Karte"
+
+#: ../../apps/room/src/table-entry.ts
 msgid "Planning poker table"
 msgstr "Planning-Poker-Tisch"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Agreement"
+msgstr "Einigkeit"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "player"
@@ -256,6 +321,7 @@ msgid "Guest {number}"
 msgstr "Gast {number}"
 
 #: ../../apps/room/src/shell/people-rail.tsx
+#: ../../apps/room/src/table-entry.ts
 msgid "Spectators"
 msgstr "Zuschauende"
 
@@ -271,9 +337,21 @@ msgstr "Uneinig: {low} bis {high}"
 msgid "The server is restarting"
 msgstr "Der Server startet neu"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Decided"
+msgstr "Entschieden"
+
 #: ../../apps/room/src/components/route-error.tsx
 msgid "Something went wrong"
 msgstr "Etwas ist schiefgegangen"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Suggested"
+msgstr "Vorschlag"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "{low} to {high}"
+msgstr "{low} bis {high}"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "here"
@@ -291,9 +369,17 @@ msgstr "Beim Laden dieser Seite ist etwas schiefgegangen. Versuche es noch einma
 msgid "This page is out of date"
 msgstr "Diese Seite ist veraltet"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Votes"
+msgstr "Stimmen"
+
 #: ../../apps/room/src/shell/status.tsx
 msgid "Someone at the table removed your seat."
 msgstr "Jemand am Tisch hat deinen Platz entfernt."
+
+#: ../../apps/room/src/table-entry.ts
+msgid "{figure} per round"
+msgstr "{figure} pro Runde"
 
 #: ../../apps/room/src/shell/join.tsx
 #: ../../apps/room/src/shell/people-rail.tsx
@@ -316,6 +402,10 @@ msgstr "{emoji} auf {name} werfen"
 #: ../../apps/room/src/table-entry.ts
 msgid "reconnecting"
 msgstr "verbindet neu"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Result"
+msgstr "Ergebnis"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Abstain"
@@ -358,6 +448,10 @@ msgstr "Dem Raum beitreten"
 msgid "Your cards"
 msgstr "Deine Karten"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "{lowest} voted lowest, {highest} highest"
+msgstr "{lowest} am niedrigsten, {highest} am höchsten"
+
 #: ../../apps/room/src/shell/status.tsx
 msgid "Take a seat again"
 msgstr "Wieder Platz nehmen"
@@ -379,9 +473,17 @@ msgstr "Veraltet"
 msgid "Your seat and your vote are kept."
 msgstr "Dein Platz und deine Stimme bleiben erhalten."
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Distribution"
+msgstr "Verteilung"
+
 #: ../../apps/room/src/shell/status.tsx
 msgid "Your seat was given up while you were away. Take a seat again to join the table."
 msgstr "Dein Platz wurde frei gegeben, während du weg warst. Nimm wieder Platz, um mitzumachen."
+
+#: ../../apps/room/src/table-entry.ts
+msgid "the {count} on {label}"
+msgstr "die {count} bei {label}"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "You have no seat in this room."
@@ -414,6 +516,14 @@ msgstr "{playerCount, plural, one {# spielt} other {# spielen}}"
 #: ../../apps/room/src/shell/palette.tsx
 msgid "Open settings"
 msgstr "Einstellungen öffnen"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Spread"
+msgstr "Spanne"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Voting time {clock}"
+msgstr "Abstimmzeit {clock}"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Round {no}"
