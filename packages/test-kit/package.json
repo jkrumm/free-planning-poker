@@ -6,9 +6,6 @@
   "exports": {
     "./overflow": "./src/overflow.ts"
   },
-  "dependencies": {
-    "basalt-config": "1.1.1"
-  },
   "devDependencies": {
     "@playwright/test": "1.65.1"
   }
