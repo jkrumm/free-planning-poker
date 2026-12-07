@@ -43,7 +43,7 @@ export type Room = {
   visit(url: string): Promise<Seat>
 }
 
-type Fixtures = {
+export type Fixtures = {
   room: (count: number, options?: RoomOptions) => Promise<Room>
 }
 

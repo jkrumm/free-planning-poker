@@ -57,7 +57,8 @@ const playwright = () =>
   exec('e2e/node_modules/.bin/playwright', [
     'test',
     '-c',
-    'e2e/suite/playwright.config.ts',
+    // `E2E_CONFIG` names another suite over the same stack: the polish suite (e2e/polish).
+    process.env['E2E_CONFIG'] ?? 'e2e/suite/playwright.config.ts',
     ...process.argv.slice(2),
   ])
 

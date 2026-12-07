@@ -9,6 +9,13 @@ export type RevealedVote = { readonly seat: number; readonly card: { readonly la
 
 export type SocketSeat = {
   readonly name: string
+  /** The seat's index, as the room numbered it. */
+  readonly index: number
+  /** The current round's id, and the active topic's. */
+  readonly round: () => string
+  readonly topic: () => string
+  /** Sends a command and resolves once it is acknowledged; one the rate limit refused is sent again. */
+  readonly send: (type: string, payload: unknown) => Promise<void>
   /** Votes `label` in the current round and resolves once the server acknowledges the command. */
   readonly vote: (label: string) => Promise<void>
   /** Resolves with the votes of the revealed round when this seat receives the `poker.revealed` event. */
@@ -21,9 +28,20 @@ type Frame = {
   readonly id?: string
   readonly reason?: string
   readonly type?: string
-  readonly payload?: { readonly votes?: readonly RevealedVote[] }
-  readonly view?: { readonly activity: { readonly current: string } }
+  readonly seat?: number
+  readonly payload?: {
+    readonly votes?: readonly RevealedVote[]
+    readonly round?: { readonly id: string }
+    readonly topic?: string
+  }
+  readonly view?: {
+    readonly activity: { readonly current: string }
+    readonly topics: readonly { readonly id: string; readonly state: string }[]
+  }
 }
+
+/** The room's token bucket refills 5 frames a second: a refused command is sent again after one has. */
+const REFILL_MS = 400
 
 const PROTOCOL_VERSION = 1
 
@@ -39,6 +57,7 @@ export function joinBySocket(options: {
     headers: { origin: baseURL },
   } as never)
   let round = ''
+  let topic = ''
   let counter = 0
   const waiting = new Map<string, { ok: () => void; fail: (error: Error) => void }>()
   const lost = (message: string) => new Error(`seat "${name}": ${message}`)
@@ -75,29 +94,41 @@ export function joinBySocket(options: {
       if (frame.frame === 'ping') socket.send(JSON.stringify({ frame: 'pong' }))
       else if (frame.frame === 'welcome' && frame.view !== undefined) {
         round = frame.view.activity.current
+        topic = frame.view.topics.find((candidate) => candidate.state === 'active')?.id ?? ''
+        const command = (type: string, payload: unknown) =>
+          new Promise<void>((ok, fail) => {
+            const id = `${name}-${counter++}`
+            waiting.set(id, { ok, fail })
+            socket.send(JSON.stringify({ frame: 'cmd', id, type, payload }))
+          })
+        const send = async (type: string, payload: unknown): Promise<void> => {
+          try {
+            await command(type, payload)
+          } catch (error) {
+            if (!(error instanceof Error) || !error.message.endsWith('rate_limited')) throw error
+            await new Promise((done) => setTimeout(done, REFILL_MS))
+            await send(type, payload)
+          }
+        }
         resolveSeat({
           name,
+          index: frame.seat ?? 0,
+          round: () => round,
+          topic: () => topic,
+          send,
           revealed,
           close: () => socket.close(),
-          vote: (label) =>
-            new Promise<void>((ok, fail) => {
-              const id = `${name}-${counter++}`
-              waiting.set(id, { ok, fail })
-              socket.send(
-                JSON.stringify({
-                  frame: 'cmd',
-                  id,
-                  type: 'poker.vote',
-                  payload: { round, card: label },
-                }),
-              )
-            }),
+          vote: (label) => send('poker.vote', { round, card: label }),
         })
       } else if (frame.frame === 'ack' && frame.id !== undefined) waiting.get(frame.id)?.ok()
       else if (frame.frame === 'nack' && frame.id !== undefined)
-        waiting.get(frame.id)?.fail(lost(`the server refused the vote: ${frame.reason}`))
+        waiting.get(frame.id)?.fail(lost(`the server refused the command: ${frame.reason}`))
       else if (frame.frame === 'evt' && frame.type === 'poker.revealed')
         reveal(frame.payload?.votes ?? [])
+      else if (frame.frame === 'evt' && frame.type === 'poker.roundStarted')
+        round = frame.payload?.round?.id ?? round
+      else if (frame.frame === 'evt' && frame.type === 'topic.activated')
+        topic = frame.payload?.topic ?? topic
     })
   })
 }

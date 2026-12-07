@@ -17,7 +17,8 @@ Arrows point down this table only. `boundaries.toml` holds it as data; `make che
 | `packages/room-core` | pure | protocol, kernel, `poker` activity, runtime behind ports, simulator | nothing |
 | `packages/i18n` | `src/languages.ts` pure | languages and message catalogues (Lingui) | nothing |
 | `packages/telemetry` | names pure, facades adapter | event and metric names; `recordError`, `recordEvent` | nothing |
-| `packages/test-kit`, `e2e`, `load` | | `startPostgres` (halt, resume); Playwright; k6 | nothing |
+| `packages/test-kit`, `load` | | `startPostgres` (halt, resume) and the overflow check; k6 | nothing |
+| `e2e` | | Playwright | table (the scenarios) |
 | `infra` | | the Alchemy stack that deploys `apps/site` | nothing |
 
 A pure module does no I/O. An adapter does I/O but reads no environment. A shell is an app's entry file: it reads the environment and the clock and wires the rest. A module that does not exist yet is created by its row, with its `boundaries.toml` entry and its own `AGENTS.md` in the same pull request. Before changing anything under a module that has an `AGENTS.md`, Read it.
@@ -49,7 +50,7 @@ Full text: `docs/v9/ARCHITECTURE.md`, section Invariants. Changing one is a plan
 | `bun install --frozen-lockfile` | the workspace; Bun pinned in `package.json` | after a pull |
 | `make check-fast` | tool pins, format, type-aware oxlint, basalt-ui (lint, doctor, sync), messages, Effect lint, `tsc`, boundaries, public scan, release notes, unit tests (200 simulator seeds) under a per-file coverage floor (`bunfig.toml`; `docs/development.md`), the factory files | 60 s (`budgets.fast`); before every push and after every change you author |
 | `make check` | `check-fast`, the server tier, the build | CI on every pull request; locally only to reproduce a CI failure, as `factory slot run -- make test-server` |
-| `make site`, `make arena-score ENTRY=<name>`, `make e2e` | the site builds; one arena scorecard; the end-to-end suite in a slot | lanes `site`, `arena`; CI job `e2e` |
+| `make site`, `make arena-score ENTRY=<name>`, `make e2e`, `make e2e-polish` | the site builds; one arena scorecard; the end-to-end and polish suites in a slot | lanes `site`, `arena`; CI jobs `e2e`, `polish` |
 
 Component tests are `bun test` on happy-dom; layout, axe and screenshots are `make ui-test` (Docker). A room screen is proven as `apps/room/AGENTS.md` says. A missed budget is reported with its number, never met by removing a check. Toolchain and CI: `docs/development.md`.
 

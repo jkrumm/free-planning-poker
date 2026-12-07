@@ -19,6 +19,8 @@ arena/scores/
 test-results/
 # What Playwright writes for the statistics page's tests (make site-browser).
 e2e/site/.playwright/
+# What the polish suite measured and photographed (make e2e-polish); docs/v9/evidence/room-polish.md holds what counts.
+e2e/polish/results/
 # Playwright reports of the end-to-end suite (CI merges the blobs into one report).
 blob-report/
 playwright-report/

@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help load check-fast check-fast-steps check fmt fmt-check lint types boundaries test test-server build site site-run site-browser site-lighthouse arena arena-score e2e e2e-beta site-deploy site-destroy indexnow factory-files bun-version lanes deploy verify verify-production verify-next logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size ui-test ui-shots ui-shots-update ui-image ui-run
+.PHONY: help load check-fast check-fast-steps check fmt fmt-check lint types boundaries test test-server build site site-run site-browser site-lighthouse arena arena-score e2e e2e-polish e2e-beta site-deploy site-destroy indexnow factory-files bun-version lanes deploy verify verify-production verify-next logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size ui-test ui-shots ui-shots-update ui-image ui-run
 
 # Public production hostnames of v1, which runs from the branch v1 until the
 # cutover, and the beta host, where every push that touches lane app rolls out (deploy-next.yml).
@@ -227,6 +227,13 @@ E2E_ARGS ?=
 e2e: ## End-to-end suite against a stack of its own, in a slot (native, no Docker; E2E_MODE=image for the image; E2E_ARGS to Playwright)
 	@$(call step,e2e browser (headless shell),e2e/node_modules/.bin/playwright install --only-shell chromium >/dev/null)
 	@$(call step,e2e suite (stack + playwright),$(call slot,e2e) bun e2e/suite/run.ts $(E2E_ARGS))
+
+# The polish suite (e2e/polish, docs/v9/evidence/room-polish.md): the arena's scenarios in the real room over the same
+# kind of stack. POLISH=full is the whole matrix the nightly runs; without it, the pull request's subset.
+POLISH ?=
+e2e-polish: ## The polish suite against a stack of its own, in a slot (POLISH=full for the nightly matrix; E2E_ARGS to Playwright)
+	@$(call step,e2e browser (headless shell),e2e/node_modules/.bin/playwright install --only-shell chromium >/dev/null)
+	@$(call step,polish suite (stack + playwright),$(call slot,e2e-polish) env E2E_CONFIG=e2e/polish/playwright.config.ts POLISH=$(POLISH) bun e2e/suite/run.ts $(E2E_ARGS))
 
 # The tests tagged @smoke against a running host (the beta host), never production: they need no Docker.
 e2e-beta: ## Smoke tests against a running host: make e2e-beta E2E_BASE_URL=<origin of the beta host>

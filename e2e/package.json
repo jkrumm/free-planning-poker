@@ -5,6 +5,8 @@
   "type": "module",
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@fpp/table": "workspace:*",
+    "@fpp/test-kit": "workspace:*",
     "@playwright/test": "1.65.1"
   }
 }

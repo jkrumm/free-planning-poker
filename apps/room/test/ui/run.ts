@@ -48,6 +48,10 @@ function stage(into: string): void {
   copy(join(root, 'packages/table/src'), 'packages/table/src')
   mkdirSync(join(into, 'apps/room/node_modules/@fpp'))
   symlinkSync('../../../../packages/table', join(into, 'apps/room/node_modules/@fpp/table'))
+  // The overflow check the end-to-end polish suite shares; it imports Playwright's types alone.
+  copy(join(root, 'packages/test-kit/package.json'), 'packages/test-kit/package.json')
+  copy(join(root, 'packages/test-kit/src/overflow.ts'), 'packages/test-kit/src/overflow.ts')
+  symlinkSync('../../../../packages/test-kit', join(into, 'apps/room/node_modules/@fpp/test-kit'))
   copy(join(app, 'package.json'), 'apps/room/package.json')
   cpSync(import.meta.dirname, join(into, 'apps/room/test/ui'), {
     recursive: true,
