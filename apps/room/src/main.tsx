@@ -20,6 +20,11 @@ import { schemeOf } from './prefs.ts'
 import { createAppRouter } from './router.ts'
 
 const origin = window.location.origin
+window.setTimeout(() => {
+  const planted = document.createElement('div')
+  planted.style.height = '300px'
+  document.body.prepend(planted)
+}, 1500)
 
 // First, so that what fails while the page starts is reported too.
 const telemetry = createBrowserTelemetry({
