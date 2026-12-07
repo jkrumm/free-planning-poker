@@ -3,10 +3,12 @@
  * says what to type, "Back to" lists this device's last rooms, and every way in counts one `landing_cta` through the
  * telemetry facade with where it was clicked and which way it took (no slug, no password). Without JavaScript the join
  * form goes to `/room`, where the room's own join field is, and the block shows only its link to `/room`.
- * Inlined into the landing page by Astro; it is no island and loads nothing.
+ * Astro emits it as a module file the page loads at first paint, sharing the room's value parsers with the islands;
+ * it is no island (test/script-allowlist.ts lists it).
  */
 import { track } from '@fpp/telemetry/browser'
 import { UMAMI_EVENT } from '@fpp/telemetry/umami'
+import { strings } from '../../strings.en.ts'
 import { joinHref, parseJoin, RECENT_KEY, recentRooms } from './ways.ts'
 
 type Where = 'hero' | 'header' | 'footer'
@@ -28,7 +30,7 @@ function stored(): string | null {
 }
 
 function wireStart(page: Document) {
-  for (const link of page.querySelectorAll<HTMLAnchorElement>('a[href="/room/new"]'))
+  for (const link of page.querySelectorAll<HTMLAnchorElement>(`a[href="${strings.start.href}"]`))
     link.addEventListener('click', () =>
       track(UMAMI_EVENT.landingCta, { location: whereOf(link), way: 'start' }),
     )

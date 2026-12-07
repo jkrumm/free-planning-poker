@@ -6,7 +6,7 @@
  * room's catalogue (components/landing/catalogue.ts).
  *
  * Loading order: the hero's static frame (the island's server render, at the size the island keeps), the ways in and
- * the claims are HTML and CSS. The one inline script wires the ways in. The hero's island loads when it is visible,
+ * the claims are HTML and CSS. One module script, loaded at first paint, wires the ways in. The hero's island loads when it is visible,
  * which is at once; each tile's island loads only when the tile scrolls into view (client:visible).
  */
 import { SiteBento, SiteCallToAction, SiteFeature, SiteField, SiteForm, SiteHero, SiteSubmit } from 'basalt-ui/static'

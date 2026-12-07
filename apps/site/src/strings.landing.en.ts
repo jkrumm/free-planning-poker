@@ -1,6 +1,7 @@
 // Every visible string of the landing page (src/pages/index.astro), in one module, so v9-site-landing-i18n translates
 // one file (invariant 18). The islands' tables speak the room's own messages (components/landing/catalogue.ts); what
 // is here is the page's text and the few words an island shows that the room's catalogue does not hold.
+import { strings } from './strings.en.ts'
 
 export const landing = {
   description:
@@ -13,7 +14,8 @@ export const landing = {
     figure:
       'A room at work: six people vote, the cards turn on a spread from 3 to 13, and the second round agrees on 5.',
   },
-  start: { text: 'Start planning', href: '/room/new' },
+  // The header's call to action, so the page and the header name and link it alike.
+  start: strings.start,
   join: {
     heading: 'Join a room',
     label: 'Link, number or name',
