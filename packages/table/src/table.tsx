@@ -852,7 +852,7 @@ function Felt({
         >
           <ScrollArea className="max-h-full" fit="wrap" aria-label={words?.title ?? messages.table}>
             <div className={styles.side}>
-              {/* Its own boundary: the table never gives way to a host's while the result card loads. */}
+              {/* The boundaries are here, so the table never gives way to a host's while the result card loads. */}
               <Suspense fallback={null}>
                 <Panel
                   result={result}
@@ -867,7 +867,10 @@ function Felt({
                   turning={turning}
                   ring={ring.length}
                 />
-                {words === undefined || watchers.length === 0 ? null : (
+              </Suspense>
+              {words === undefined || watchers.length === 0 ? null : (
+                // A boundary of its own: the first person who comes to watch never blanks the result over them.
+                <Suspense fallback={null}>
                   <Spectators
                     title={words.spectators}
                     count={format.number(watchers.length)}
@@ -876,8 +879,8 @@ function Felt({
                       watchers.map((seat) => seat.name),
                     )}
                   />
-                )}
-              </Suspense>
+                </Suspense>
+              )}
             </div>
           </ScrollArea>
         </div>

@@ -63,6 +63,12 @@ const lastFrames = new Map(
   SCENARIOS.map((scenario) => [scenario.id, playScript(scenario.script).at(-1)!] as const),
 )
 
+// The result card is lazy, and a server render shows nothing for a part that has not loaded: one render asks for its
+// parts, so every render below holds them, whichever test runs first.
+const watched = lastFrames.get('9-voting')!
+render(watched.view, watched.now, CONTAINERS[1])
+await Promise.all([import('./panel.tsx'), import('./voters.tsx')])
+
 test('names are joined with a separator in every language of the room', () => {
   const joined = ['en', 'de', 'es', 'fr', 'zh', 'pt-BR'].map((locale) =>
     joinNames(locale, ['Jonas', 'Luis']),
@@ -116,6 +122,9 @@ describe('the table at the end of every scenario', () => {
             shown.filter((value) => ['8', '13', '21'].includes(value) && !counters.has(value)),
           ).toEqual([])
         }
+
+        // The result card is in the page, so the check above read it too.
+        expect(document.body.textContent).toContain(MESSAGES.result!.names)
 
         // The hand while the viewer votes, with every card of the deck.
         const hand = document.querySelector('[data-testid="deck"]')
