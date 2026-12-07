@@ -6,7 +6,7 @@
  *
  * The table's `now` is the device clock (docs/v9/ARCHITECTURE.md, Client): the view's deadlines are the server's times,
  * and the protocol carries no clock of its own yet. The client's effects reach the table as they arrive; throwing a
- * reaction from the table waits for v9-table-feel.
+ * reaction from the table is wired by row v9-table-mount.
  */
 import { entry } from '@fpp/arena-entries/reference'
 import type { Prefs, RoomClientState, RoomEffect } from '@fpp/room-client'

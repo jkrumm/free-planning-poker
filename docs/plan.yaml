@@ -103,6 +103,7 @@ rows:
         3. The overflow check and the name plates: plates that wrap, or a check that accepts a cut name whose whole name is the seat's accessible name and stands in the people rail. Decide and record it in apps/room/AGENTS.md.
         3a. The room's privacy check (e2e/suite/room.ts, markupWithoutHand) reads the page in a browser, where the result card's chart has measured its box and drawn; packages/table/src/table.test.tsx proves only the server render, which draws no chart. Run make e2e before the reveal with the chart idle and keep its labels free of the deck's values.
         4. The entry budget: with the table in the room, basalt-ui's Select (pulled in by DataTable's pager) shares a chunk with the header's NativeSelect and the entry measured 207 kB gzip against 180. basalt-ui Issue 5415 asks for NativeSelect in a module of its own; until it ships, the header loads NativeSelect lazily (145 kB measured).
+        5. Wire the table's react intent: apps/room/src/table-entry.ts commandOf returns null for 'react', so send it as the fx seat.react through useRoom's sendFx. The picked table throws reactions from its strip and from a plate's menu, plays its sounds and haptics from the preferences the room already passes, and draws a poke only for the person poked.
       acceptance: |-
         - make e2e passes with no test file changed (the hand keeps deck, card and data-card).
         - make ui-test passes, its baselines updated in the container.
