@@ -9,6 +9,7 @@ import {
   type Transport,
 } from '@fpp/room-core/server'
 import type { ServerWebSocket } from 'bun'
+import { drainListener, drainSockets } from 'basalt-server/lifecycle'
 import {
   admit,
   encode,
@@ -27,14 +28,9 @@ type Data = { readonly id: ConnectionId; readonly room: RoomKey; readonly ip: st
 
 export async function serveBun(options: RoomServerOptions): Promise<RoomServer> {
   const sockets = new Map<ConnectionId, ServerWebSocket<Data>>()
+  // The set the drain closes and waits on: `open` adds, `close` deletes (basalt-server's WEBSOCKETS.md).
+  const live = new Set<ServerWebSocket<Data>>()
   const origins = new Set(options.origins)
-  const emptied: (() => void)[] = []
-  const empty = () =>
-    sockets.size === 0
-      ? Promise.resolve()
-      : new Promise<void>((resolve) => {
-          emptied.push(resolve)
-        })
 
   const transport: Transport = {
     send(conn, frame) {
@@ -86,6 +82,7 @@ export async function serveBun(options: RoomServerOptions): Promise<RoomServer> 
       ...SOCKET_OPTIONS,
       open(ws) {
         sockets.set(ws.data.id, ws)
+        live.add(ws)
         runtime.open(ws.data.id, { room: ws.data.room, ip: ws.data.ip })
       },
       message(ws, message) {
@@ -94,8 +91,8 @@ export async function serveBun(options: RoomServerOptions): Promise<RoomServer> 
       },
       close(ws) {
         sockets.delete(ws.data.id)
+        live.delete(ws)
         runtime.closed(ws.data.id)
-        if (sockets.size === 0) for (const resolve of emptied.splice(0)) resolve()
       },
     },
   })
@@ -105,23 +102,22 @@ export async function serveBun(options: RoomServerOptions): Promise<RoomServer> 
     runtime,
     transport,
     async drain(timeoutMs = STOP_TIMEOUT_MS) {
-      const { clock } = options.ports
-      const deadline = clock.now() + timeoutMs
-      const left = () => Math.max(0, deadline - clock.now())
-      await within(runtime.drain(), left(), clock)
-      // The clients answer the 4002 with their own close; a socket that never does is cut by `close`.
-      await within(empty(), left(), clock)
+      await within(runtime.drain(), timeoutMs, options.ports.clock)
+    },
+    // The clients answer the 4002 with their own close; a socket that never does is cut by `close`.
+    drainSockets(timeoutMs = STOP_TIMEOUT_MS) {
+      return drainSockets(live, { boundMs: timeoutMs })
     },
     async close(timeoutMs = STOP_TIMEOUT_MS) {
-      // Bun 1.4.4 resolves a stop after server-side closes (issue 36223, docs/v9/evidence/transport.md); the race stays.
-      // basalt-server's drainListener takes this step once a release exports it (1.0.0 does not).
-      await within(server.stop(), timeoutMs, options.ports.clock)
+      // Bun 1.4.4 resolves a stop after server-side closes (issue 36223, docs/v9/evidence/transport.md): drainListener bounds it.
+      await drainListener(server, 0, timeoutMs)
       void server.stop(true)
     },
     async stop(timeoutMs = STOP_TIMEOUT_MS) {
       const { clock } = options.ports
       const deadline = clock.now() + timeoutMs
       await room.drain(timeoutMs)
+      await room.drainSockets(Math.max(0, deadline - clock.now()))
       await room.close(Math.max(0, deadline - clock.now()))
     },
   }
