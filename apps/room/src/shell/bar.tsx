@@ -14,7 +14,9 @@ import { StatusChip } from './status.tsx'
 export function BarFrame(props: { readonly title: string; readonly children?: ReactNode }) {
   const { t } = useLingui()
   return (
-    <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-background px-4 py-2">
+    // Under a finger the bar is tighter: Invite takes 8 px more to itself (below), and a room's number stays on one line
+    // at 360 px beside the longest word for the connection.
+    <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-background px-4 py-2 pointer-coarse:gap-x-2 pointer-coarse:px-3">
       <Button
         shape="icon"
         variant="ghost"
@@ -54,7 +56,10 @@ export function RoomBar(props: {
   return (
     <BarFrame title={props.title}>
       <div className="flex flex-wrap items-center gap-2">
-        <Slot slot="invite" />
+        {/* A finger needs 44 px of its own: the neighbour's hit area would reach into Invite's across the usual gap. */}
+        <div className="flex empty:hidden pointer-coarse:pe-2">
+          <Slot slot="invite" />
+        </div>
         <Slot slot="switcher" />
         <StatusChip />
         <Button

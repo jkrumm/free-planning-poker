@@ -467,9 +467,11 @@ export function layoutOf(input: LayoutInput): Layout {
   const handBlock = rows * handH + (rows - 1) * handGap
   const dockH = wide ? handBlock + 22 : tallDock
   const dock: Rect = { x: pad, y: box.h - pad - dockH, w: mainW, h: dockH }
+  // A docked table on a narrow box keeps its hand at the head of the strip: the host's bar stands above the table, and
+  // the second row of cards has to be on a 360 by 640 phone's screen without a scroll. 4 px clear the chosen card's lift.
   const handTop = wide
     ? dock.y + dockH - handBlock - 2
-    : dock.y + reactRow + (dockH - reactRow - handBlock) / 2
+    : dock.y + reactRow + (docked ? 4 : (dockH - reactRow - handBlock) / 2)
   const centre = dock.x + dock.w / 2
   const handCards: Point[] = Array.from({ length: handCount }, (_, nth) => {
     const row = Math.floor(nth / perRow)

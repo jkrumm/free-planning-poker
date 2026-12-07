@@ -64,7 +64,8 @@ function Bar(props: { readonly view: View }) {
           <div className="flex flex-wrap items-center gap-3">
             <VoteMeter voters={voters} progress={progress} />
             <RevealCountdown round={round} now={now} />
-            <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
+            {/* Buttons that wrap under each other stand 16 px apart under a finger, so their 44 px hit areas do not overlap. */}
+            <div className="ms-auto flex flex-wrap items-center justify-end gap-2 pointer-coarse:gap-y-4">
               {own?.voted === true ? (
                 <Button
                   variant="ghost"
@@ -86,7 +87,7 @@ function Bar(props: { readonly view: View }) {
             </div>
           </div>
         ) : (
-          <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2 pointer-coarse:gap-y-4">
             {revotable ? (
               <Button
                 data-testid="revote"
