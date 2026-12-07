@@ -119,3 +119,9 @@ createRoot(root).render(
     </AppEnvProvider>
   </StrictMode>,
 )
+window.requestAnimationFrame(() =>
+  window.setTimeout(() => {
+    const until = performance.now() + 300
+    while (performance.now() < until);
+  }),
+)
