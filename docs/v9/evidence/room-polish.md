@@ -4,7 +4,7 @@ The whole room was measured at once: every scenario of the table arena in the re
 
 ## How it is measured
 
-Seat 0 is a browser page, every other seat a WebSocket (`e2e/suite/socket.ts`) that replays the arena's own script (`@fpp/table/scenarios`) as protocol commands against the built image, so each phase is exact. `bun run bots` plays at random and cannot hold a phase; the simulator runs no server. Two differences from the arena: reactions are not thrown, and the countdown is set to 10 s and started anew for every screen.
+Seat 0 is a browser page, every other seat a WebSocket (`e2e/suite/socket.ts`) that replays the arena's own script (`@fpp/table/scenarios`) as protocol commands against the built image, so each phase is exact. The room carries the script's name, "Team Alpha", which wraps to two lines beside the longer words for the connection. `bun run bots` plays at random and cannot hold a phase; the simulator runs no server. Two differences from the arena: reactions are not thrown, and the countdown is set to 10 s and started anew for every screen.
 
 Every screen is held to: no sideways scroll, no clipped text (the overflow check of the interface tests, now `@fpp/test-kit/overflow`), every name of the people list wraps, and axe finds nothing serious or critical. The overflow check allows one cut: a name on a table plate whose whole name is the seat's accessible name and stands in the people list. The picked table draws a ring on a phone and no seat grid (`table-pick.md`), so the grid of names that must wrap is the people list; the plate cuts are counted below.
 
@@ -53,10 +53,10 @@ Run of record: `make e2e-polish POLISH=full`, native mode on the Mac mini, 2026-
 | Of those, with the allowed cut of a plate's name | 576 of 720 and 54 of 54 | allowed |
 | Keyboard round (join, vote by digit, reveal and confirm, decide on the table, next topic, copy the invite link, settings) | passes, focus visible at each step | passes |
 | Room entry JavaScript (`make build`, `scripts/budget.ts`) | 145,694 bytes gzip | 180,000 |
-| Reveal at 30 seats, CPU slowed four times, phone | median frame 16.7 ms (worst 83.3, 117 frames in 2 s) | median 20 ms |
-| The same at 1280 by 800 | median frame 16.7 ms (worst 116.6, 91 frames, 4 long tasks of 265 ms together) | median 20 ms |
+| Reveal at 30 seats, CPU slowed four times, phone | median frame 16.7 ms (worst 83.4, 117 frames in 2 s) | median 20 ms |
+| The same at 1280 by 800 | median frame 16.7 ms (worst 116.7, 91 frames, 5 long tasks of 323 ms together) | median 20 ms |
 
-38 tests passed in 24.7 min.
+38 tests passed in 20.6 min.
 
 ## For the verdict
 
