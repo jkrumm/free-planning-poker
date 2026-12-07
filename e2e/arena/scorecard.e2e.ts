@@ -8,6 +8,7 @@ import { readFileSync, renameSync } from 'node:fs'
 import { join } from 'node:path'
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { type FrameTimes, measureFrames } from './frames.ts'
 import {
   CONTAINERS,
   type ContainerId,
@@ -379,67 +380,15 @@ test('the picked table: the consensus and its celebration, light and dark', asyn
   writePart('celebration', shots)
 })
 
-type Timing = {
-  scenario: string
-  container: ContainerId
-  median: number
-  worst: number
-  frames: number
-  longTasks: number
-  longTaskMs: number
-}
+type Timing = FrameTimes & { scenario: string; container: ContainerId }
 
 /** Plays the reveal with the CPU slowed four times and records every frame's duration for 2 s. */
 async function timeReveal(page: Page, scenario: string, container: ContainerId): Promise<Timing> {
   await open(page, { scenario, container, frame: 0 })
   const reveal = (await scenarios(page)).find((candidate) => candidate.id === scenario)?.reveal ?? 0
   await show(page, { scenario, container, frame: reveal - 1 })
-  const cdp = await page.context().newCDPSession(page)
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
   const hash = `#entry=${ENTRY}&scenario=${scenario}&container=${container}&theme=light&motion=full&lang=en&frame=${reveal}&bare=1`
-  const measured = await page.evaluate(
-    (target) =>
-      new Promise<{ deltas: number[]; long: number[] }>((done) => {
-        const long: number[] = []
-        const observer = new PerformanceObserver((list) =>
-          list.getEntries().forEach((entry) => long.push(entry.duration)),
-        )
-        observer.observe({ type: 'longtask', buffered: false })
-        const deltas: number[] = []
-        let start = 0
-        let last = 0
-        const tick = (time: number) => {
-          if (start === 0) {
-            start = time
-            last = time
-            window.location.hash = target
-          } else {
-            deltas.push(time - last)
-            last = time
-          }
-          if (time - start < 2000) requestAnimationFrame(tick)
-          else {
-            observer.disconnect()
-            done({ deltas, long })
-          }
-        }
-        requestAnimationFrame(tick)
-      }),
-    hash,
-  )
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
-  await cdp.detach()
-  const sorted = measured.deltas.toSorted((a, b) => a - b)
-  const median = sorted.length === 0 ? 0 : sorted[Math.floor((sorted.length - 1) / 2)]!
-  return {
-    scenario,
-    container,
-    median: Math.round(median * 10) / 10,
-    worst: Math.round((sorted.at(-1) ?? 0) * 10) / 10,
-    frames: sorted.length,
-    longTasks: measured.long.length,
-    longTaskMs: Math.round(measured.long.reduce((sum, duration) => sum + duration, 0)),
-  }
+  return { scenario, container, ...(await measureFrames(page, { hash })) }
 }
 
 test('floor: the throttled reveal at 30 seats keeps a median frame of at most 20 ms', async ({

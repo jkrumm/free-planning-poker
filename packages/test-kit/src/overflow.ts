@@ -6,11 +6,14 @@
  * the whole name is the seat's accessible name and stands whole in the people rail: a plate keeps its size while cards
  * land and turn, so it cannot wrap (apps/room/AGENTS.md, Proving a screen).
  */
-import { expect, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
 /* oxlint-disable unicorn/consistent-function-scoping -- the function runs in the page: all it uses lives inside it */
-export function overflowFindings(page: Page): Promise<readonly string[]> {
-  return page.evaluate(() => {
+export function overflowFindings(
+  page: Page,
+  options: { readonly cutPlates?: 'allowed' | 'findings' } = {},
+): Promise<readonly string[]> {
+  return page.evaluate((cutPlates) => {
     const SLACK = 1
     const findings = new Set<string>()
     const canvas = document.createElement('canvas').getContext('2d')!
@@ -59,7 +62,7 @@ export function overflowFindings(page: Page): Promise<readonly string[]> {
       const style = getComputedStyle(element)
       const box = element.getBoundingClientRect()
       if (style.visibility === 'hidden' || box.width <= 1 || box.height <= 1) continue
-      if (standsWhole(element, style)) continue
+      if (cutPlates === 'allowed' && standsWhole(element, style)) continue
 
       const control =
         element instanceof HTMLInputElement ||
@@ -143,18 +146,5 @@ export function overflowFindings(page: Page): Promise<readonly string[]> {
       }
     }
     return [...findings]
-  })
-}
-
-export async function expectNoOverflow(
-  page: Page,
-  at: { readonly locale: string; readonly width: number },
-): Promise<void> {
-  const findings = await overflowFindings(page)
-  expect
-    .soft(
-      findings.map((finding) => `${finding} [locale ${at.locale}, ${at.width} px]`),
-      'overflow',
-    )
-    .toEqual([])
+  }, options.cutPlates ?? 'allowed')
 }

@@ -145,6 +145,7 @@ One workflow, `ci.yml`, on pull requests and on pushes to `master`. Hosted runne
 | `image` | lane `app` | builds the API image with the GitHub cache backend, one scope per image; hands it on as an artifact | 3 min warm, up to 10 cold |
 | `e2e` (2 shards) | lane `app` | loads the image, starts `deploy/compose.yml` (`E2E_MODE=image`), runs Playwright in Chromium with blob reports and a trace on first retry | 4 min |
 | `e2e-report` | after `e2e` | merges the blobs into one HTML report and writes annotations | 1 min |
+| `polish` | lane `app` | loads the image and runs the pull request's part of the polish suite (`e2e/polish`): the arena's scenarios at 5 and 30 seats in the real room, one thumb at 360 px, the overlays, the keyboard round, the reveal's frame times | 4 min |
 | `ui` | lane `app`, from stage 2 | `make ui-test` on an arm64 runner: the room's screens in the pinned Playwright image, with axe, the overflow check and screenshot baselines | 2 min |
 | `site` | lane `site`, from stage 3 | builds the Astro site, checks links and the page budgets, and runs the statistics page in Chromium | 2 min |
 | `ci` | always | fails if any needed job failed or was cancelled. The only required check | 10 s |
@@ -162,6 +163,7 @@ Decisions in that table, each with its reason:
 
 - 10,000 simulator seeds
 - the reduced load profile
+- the whole matrix of the polish suite: about a thousand screens
 - Firefox, WebKit and a phone profile, in the official Playwright image
 - an arm64 build
 

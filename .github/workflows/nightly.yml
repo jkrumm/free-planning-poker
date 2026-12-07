@@ -60,3 +60,36 @@ jobs:
           path: load/results
           retention-days: 14
           if-no-files-found: ignore
+
+  # The whole matrix of the polish suite (e2e/polish): every arena scenario in the real room at three sizes, both themes,
+  # with and without motion, and on the phone in all six languages, about a thousand screens, each with axe. It builds the
+  # image itself.
+  polish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: bun install --frozen-lockfile
+      - run: e2e/node_modules/.bin/playwright install --only-shell chromium
+      - run: bun e2e/suite/run.ts
+        env:
+          E2E_CONFIG: e2e/polish/playwright.config.ts
+          E2E_MODE: image
+          POLISH: full
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: polish-results
+          path: |
+            e2e/polish/results
+            e2e/polish/blob-report
+          retention-days: 14
+          if-no-files-found: ignore

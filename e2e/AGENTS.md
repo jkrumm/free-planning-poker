@@ -1,6 +1,6 @@
 # e2e
 
-Playwright, three suites. `arena/` is the table arena's scorecard; `suite/` is the end-to-end suite; `site/` is the statistics page and the landing page of `apps/site`.
+Playwright, four suites. `arena/` is the table arena's scorecard; `suite/` is the end-to-end suite; `polish/` measures the finished room; `site/` is the statistics page and the landing page of `apps/site`.
 
 ## site
 
@@ -20,7 +20,14 @@ Two modes, `E2E_MODE`. **native** is the default and needs no Docker engine: `ru
 - In image mode `run.ts` gives the compose file the two secrets it has no default for (random per run), as a self-hoster's `.env` does, and starts with `make v9-sweep`, which removes `fpp-e2e-*` stacks older than two hours (a killed run never cleans up). Docker is driven through Makefile targets only.
 - CI (`e2e`, two shards, then `e2e-report`) runs `bun e2e/suite/run.ts --shard=n/2` in image mode with the image of the `image` job (`E2E_MODE=image`, `E2E_NO_BUILD`, `E2E_IMAGE`). One retry records a trace, and `failOnFlakyTests` keeps a test that needed it red. Chromium only, in the bundled headless shell (`playwright install --only-shell chromium`).
 - Workers are a memory figure (rules/browser.md): a context is about 140 MiB of renderer, so raise `E2E_WORKERS` with that sum in mind. A crowd is never thirty pages: `suite/socket.ts` seats a participant over the WebSocket with no browser (the thirty-player test has one page and twenty-nine sockets), and a new test that needs many seats looks at one page and seats the rest the same way.
-- `suite/port.ts` and `suite/postgres.ts` are copies of `freePort` (`basalt-server/test`) and `startPostgres` (`@fpp/test-kit`): `e2e` may import no workspace package. `postgres.ts` uses Node's APIs, because a Playwright worker runs on Node, not Bun; keep both copies in step.
+- `suite/port.ts` and `suite/postgres.ts` are copies of `freePort` (`basalt-server/test`) and `startPostgres` (`@fpp/test-kit`): a Playwright worker runs on Node, and both helpers need Bun. `e2e` imports only `@fpp/table` (the scenarios, data) and `@fpp/test-kit`. `postgres.ts` uses Node's APIs, because a Playwright worker runs on Node, not Bun; keep both copies in step.
+
+## polish
+
+`make e2e-polish` (CI's job `polish`; `POLISH=full` nightly, about 25 min on one worker) runs `polish/` over a stack of `suite/run.ts` (`E2E_CONFIG`). It replays the arena's scenarios (`@fpp/table/scenarios`) with one page for seat 0 and sockets for the rest, and holds every screen to: no sideways scroll, no clipped text (`@fpp/test-kit/overflow`), names of the people list wrap, axe nothing serious or critical. `thumb`, `overlays`, `keyboard` and `frames` are one file each. What it measured is in `polish/results/` (`POLISH_SHOTS=<pattern>` also keeps pictures); the numbers and the rule of one thumb are in `docs/v9/evidence/room-polish.md`.
+
+- Measure after `settle()`: a dialog still growing in is smaller than it will be. A tap target is found by hit testing, because basalt's 44 px hit area is an invisible `::after`.
+- A test that waits on a locator that never comes hangs until the test's timeout; the config sets `actionTimeout`.
 
 ## arena
 

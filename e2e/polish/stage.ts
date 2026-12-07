@@ -1,0 +1,153 @@
+/**
+ * One scenario of the arena (@fpp/table/scenarios) in the real room: seat 0 is a page, every other seat a socket
+ * (suite/socket.ts), and the script's actions are sent as the protocol's commands, so the server and the shell do the
+ * rest. Nothing waits on the script's pauses; the end state is what is looked at. Two differences from the arena:
+ * reactions are not thrown (they are gone in a moment), and the countdown is held at its longest and started anew for
+ * every screen, because the server runs it.
+ */
+import { type Scenario, SCENARIOS } from '@fpp/table/scenarios'
+import { expect, type Fixtures, type RoomOptions, type Seat, vote } from '../suite/room.ts'
+import { joinBySocket, type SocketSeat } from '../suite/socket.ts'
+
+export const scenario = (id: string): Scenario => {
+  const found = SCENARIOS.find((candidate) => candidate.id === id)
+  if (found === undefined) throw new Error(`no scenario ${id}`)
+  return found
+}
+
+export type Stage = {
+  readonly viewer: Seat
+  readonly slug: string
+  /** The socket seats, by seat index (index 0 is the page and has none). */
+  readonly seat: (index: number) => SocketSeat
+  /** The seat that runs the room's commands in the viewer's place. */
+  readonly operator: SocketSeat
+  /** Brings the screen to the state a measurement needs: for the countdown, starts it anew. */
+  readonly arm: () => Promise<void>
+  readonly disarm: () => Promise<void>
+  readonly close: () => void
+}
+
+const BASE = process.env['E2E_BASE_URL'] ?? ''
+/** The room's longest wait before an automatic reveal, in seconds: a screen is measured inside it. */
+const HELD_COUNTDOWN = 10
+
+export async function stage(
+  room: Fixtures['room'],
+  played: Scenario,
+  options: {
+    /** Stop before this step of the script (the reveal, for the frame times). */
+    readonly until?: number
+    readonly contextOptions?: RoomOptions['contextOptions']
+  } = {},
+): Promise<Stage> {
+  const [setup, ...rest] = played.script.steps
+  if (setup === undefined) throw new Error('a script has a first step')
+  const joins = setup.actions.flatMap((action) => (action.do === 'join' ? [action] : []))
+  const { seats, slug } = await room(1, {
+    names: [joins[0]!.name],
+    ...(options.contextOptions === undefined ? {} : { contextOptions: options.contextOptions }),
+  })
+  const viewer = seats[0]!
+  const crowd: SocketSeat[] = []
+  const seat = (index: number): SocketSeat => {
+    const found = crowd[index - 1]
+    if (found === undefined) throw new Error(`no socket seat ${index}`)
+    return found
+  }
+  const close = () => {
+    for (const joined of crowd) joined.close()
+  }
+  try {
+    // One after the other: the index is the order of the joins.
+    for (const join of joins.slice(1)) {
+      const joined = await joinBySocket({ baseURL: BASE, slug, name: join.name })
+      crowd.push(joined)
+      if (join.role === 'spectator')
+        await joined.send('seat.setRole', { seat: joined.index, role: 'spectator' })
+    }
+    const operator = seat(1)
+    const steps = rest.slice(0, options.until === undefined ? rest.length : options.until - 1)
+    // The vote that starts the countdown is held back, so each screen can start it.
+    const held =
+      played.phase === 'countdown'
+        ? steps
+            .flatMap((step) => step.actions)
+            .flatMap((action) => (action.do === 'vote' ? [action] : []))
+            .at(-1)
+        : undefined
+    for (const action of [setup, ...steps].flatMap((step) => step.actions)) {
+      switch (action.do) {
+        case 'join':
+        case 'react':
+          break
+        case 'title':
+          await operator.send('topic.update', {
+            topic: operator.topic(),
+            title: action.title,
+            url: null,
+            ref: null,
+          })
+          break
+        case 'topics':
+          await operator.send('topic.add', {
+            topics: action.titles.map((title) => ({ title, url: null, ref: null })),
+          })
+          break
+        case 'settings':
+          await operator.send('room.setSettings', {
+            autoReveal: action.autoReveal,
+            revealCountdown: HELD_COUNTDOWN,
+          })
+          break
+        case 'away':
+          await seat(action.seat).send('seat.setPresence', { presence: 'away' })
+          break
+        case 'connection':
+          seat(action.seat).close()
+          break
+        case 'vote':
+          if (action === held) break
+          if (action.seat === 0) await vote(viewer, action.card)
+          else await seat(action.seat).vote(action.card)
+          break
+        case 'reveal':
+          await operator.send('poker.reveal', { round: operator.round() })
+          break
+        case 'revote':
+          await operator.send('poker.revote', { round: operator.round() })
+          break
+        case 'settle':
+          await operator.send('poker.settle', { round: operator.round(), card: action.card })
+          break
+        default:
+          throw new Error(`the polish suite plays no "${action.do}"`)
+      }
+    }
+    await expect(viewer.page.getByTestId('seat')).toHaveCount(joins.length)
+    await expect(viewer.page.locator('[data-testid=seat][data-presence=reconnecting]')).toHaveCount(
+      played.people.reconnecting.length,
+    )
+    const countdown = viewer.page.getByTestId('countdown')
+    return {
+      viewer,
+      slug,
+      seat,
+      operator,
+      arm: async () => {
+        if (held === undefined) return
+        await seat(held.seat).vote(held.card)
+        await expect(countdown).toBeVisible()
+      },
+      disarm: async () => {
+        if (held === undefined) return
+        await seat(held.seat).send('poker.clearVote', { round: operator.round() })
+        await expect(countdown).toHaveCount(0)
+      },
+      close,
+    }
+  } catch (error) {
+    close()
+    throw error
+  }
+}

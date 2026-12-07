@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test'
 import { accessibilityFindings } from './axe.ts'
 import { STATES } from './cases.ts'
 import { mount } from './mount.ts'
-import { overflowFindings } from './overflow.ts'
+import { overflowFindings } from '@fpp/test-kit/overflow'
 
 const SCREEN = {
   state: STATES.find((state) => state.name === 'name')!,

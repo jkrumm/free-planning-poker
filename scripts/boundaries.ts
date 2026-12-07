@@ -62,7 +62,7 @@ const PURE_FORBIDDEN_GLOBALS: readonly [RegExp, string][] = [
 const ENV_READ = /\b(process\.env|Bun\.env|import\.meta\.env)\b/
 
 const SOURCE = /\.(ts|tsx|mts|cts)$/
-const TEST = /\.(test|spec|e2e)\.(ts|tsx)$/
+const TEST = /\.(test|spec|e2e|ui)\.(ts|tsx)$/
 
 const posix = (path: string) => path.split(sep).join('/')
 
@@ -214,7 +214,8 @@ export async function checkBoundaries(root: string): Promise<Violation[]> {
     const rel = posix(relative(root, file))
     const here = moduleOf(table.modules, rel)
     if (!here) continue
-    const isTest = TEST.test(rel)
+    // Everything under e2e/ is test code: its helpers carry no test suffix.
+    const isTest = TEST.test(rel) || rel.startsWith('e2e/')
     const cls = isTest ? undefined : classOf(table, rel)
     const source = await readFile(file, 'utf8')
     const flag = (rule: string, detail: string) => violations.push({ file: rel, rule, detail })

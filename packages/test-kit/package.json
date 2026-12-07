@@ -4,10 +4,14 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./overflow": "./src/overflow.ts",
     "./postgres": "./src/postgres.ts"
   },
   "dependencies": {
     "basalt-config": "1.1.1",
     "basalt-server": "1.7.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
   }
 }

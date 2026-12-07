@@ -65,7 +65,8 @@ tests_only = true
 [[module]]
 path = "e2e"
 package = "@fpp/e2e"
-imports = []
+# The polish suite replays the arena's scenarios (data) in the real room.
+imports = ["@fpp/table"]
 
 # The load test: a k6 scenario and its Bun orchestrator, which speak the protocol as plain JSON and import nothing of ours.
 [[module]]

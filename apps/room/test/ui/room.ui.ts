@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { expectAccessible } from './axe.ts'
 import { CASES, nameOf, selectCases, SETTINGS_STATES, type Case } from './cases.ts'
 import { mount } from './mount.ts'
-import { expectNoOverflow } from './overflow.ts'
+import { overflowFindings } from '@fpp/test-kit/overflow'
 import { MODE, SHOTS_DIR } from './paths.ts'
 
 /**
@@ -223,6 +223,12 @@ for (const item of selected) {
     }
     // A language changes the words, not the structure: axe runs on the shots and the pseudo-locale.
     if (item.shot || item.locale === 'pseudo') await expectAccessible(page, name)
-    await expectNoOverflow(page, item)
+    const overflow = await overflowFindings(page)
+    expect
+      .soft(
+        overflow.map((finding) => `${finding} [locale ${item.locale}, ${item.width} px]`),
+        'overflow',
+      )
+      .toEqual([])
   })
 }
