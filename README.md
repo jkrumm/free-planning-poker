@@ -6,7 +6,7 @@ Free Planning Poker is a free, open-source planning poker app for agile teams: o
 
 **Play it at [free-planning-poker.com](https://free-planning-poker.com).** Today that address still runs version 1; try the rewrite described here on the beta host, [next.free-planning-poker.com](https://next.free-planning-poker.com).
 
-Planning poker is for the disagreement. Everyone picks a card, nobody sees the others, then all turn at once. A 3 next to a 13 means two people picture the work differently, and that is the conversation to have. New to it? Read [the guide](https://next.free-planning-poker.com/guide).
+Planning poker is for the disagreement. Everyone picks a card, nobody sees the others, then all turn at once. A 3 next to a 13 means two people picture the work differently, and that is the conversation to have. New to it? Read [the guide](https://next.free-planning-poker.com/guide). Every feature of the room is explained in [the documentation](https://next.free-planning-poker.com/docs).
 
 ## Five promises you can check
 

@@ -1,0 +1,74 @@
+---
+import { render } from 'astro:content'
+import type { GetStaticPaths } from 'astro'
+import SearchForm from '../../components/docs/search-form.astro'
+import Base from '../../layouts/base.astro'
+import Post from '../../layouts/post.astro'
+import { inReadingOrder, neighbours } from '../../lib/docs.ts'
+import { sectionEntries } from '../../lib/entries.ts'
+import { strings } from '../../strings.en.ts'
+
+// /docs and /docs/<slug>. The Markdown twins stay with the other sections' (pages/[section]/[...slug].md.ts).
+export const getStaticPaths = (async () => {
+  const entries = inReadingOrder(await sectionEntries('docs'))
+  if (entries.length === 0) return []
+  return [
+    { params: { slug: undefined }, props: { entry: undefined, entries } },
+    ...entries.map((entry) => ({ params: { slug: entry.id }, props: { entry, entries } })),
+  ]
+}) satisfies GetStaticPaths
+
+const { entry, entries } = Astro.props
+const Content = entry ? (await render(entry)).Content : undefined
+const around = entry ? neighbours(entries, entry.id) : undefined
+const words = strings.docs
+---
+
+{
+  entry && Content ? (
+    <Post data={entry.data} searchable>
+      <div data-pagefind-ignore>
+        <SearchForm />
+      </div>
+      <Content />
+      <nav
+        slot="after"
+        aria-label={words.neighboursLabel}
+        class="flex flex-wrap justify-between gap-4 border-t border-border pt-4"
+        data-pagefind-ignore
+      >
+        {around?.previous && (
+          <span>
+            {words.previous}: <a href={`/docs/${around.previous.id}`}>{around.previous.data.title}</a>
+          </span>
+        )}
+        <a href="/docs">{words.all}</a>
+        {around?.next && (
+          <span>
+            {words.next}: <a href={`/docs/${around.next.id}`}>{around.next.data.title}</a>
+          </span>
+        )}
+      </nav>
+    </Post>
+  ) : (
+    <Base title={words.indexTitle} description={words.indexDescription}>
+      <h1>{words.indexTitle}</h1>
+      <p>{words.indexDescription}</p>
+      <SearchForm />
+      <dl>
+        {entries.map((item) => (
+          <>
+            <dt>
+              <a href={`/docs/${item.id}`}>{item.data.title}</a>
+              {item.data.draft && ` (${strings.draftLine})`}
+            </dt>
+            <dd>{item.data.description}</dd>
+          </>
+        ))}
+      </dl>
+      <p>
+        <a href={words.contributorsHref}>{words.contributors}</a>
+      </p>
+    </Base>
+  )
+}

@@ -32,8 +32,9 @@ describe.each(allOutputs)('structured data of every page, build %s', (output) =>
       const expected = ['Organization', 'WebSite']
       const landing = landingFile.test(rel)
       if (landing) expected.push('SoftwareApplication')
-      if (rel === 'guide.html' || rel === 'analytics.html' || entryPage.test(rel))
-        expected.push('Article')
+      // The documentation's search page sits beside the entries and is none.
+      const entry = entryPage.test(rel) && rel !== 'docs/search.html'
+      if (rel === 'guide.html' || rel === 'analytics.html' || entry) expected.push('Article')
       // A page kept out of every index has no trail; the home page is the top of every trail.
       if (!noindex && !landing) expected.push('BreadcrumbList')
       for (const type of expected)

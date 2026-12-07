@@ -12,6 +12,17 @@ export const entrySchema = z.object({
 
 export type EntryData = z.infer<typeof entrySchema>
 
+/**
+ * A documentation page under /docs: `order` places it in the index and between its neighbours, `feature` names the
+ * directory of apps/room/src/features it explains (lib/docs.test.ts wants a page for each).
+ */
+export const docsSchema = entrySchema.extend({
+  order: z.number().int().default(0),
+  feature: z.string().optional(),
+})
+
+export type DocsData = z.infer<typeof docsSchema>
+
 /** Who is ahead on one row of a comparison: the other tool, Free Planning Poker, or neither. */
 export const vsAhead = ['them', 'us', 'even'] as const
 

@@ -82,7 +82,7 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
   })
 
   // JSON-LD blocks are data, not scripts (scripts.ts), so a page with structured data still has none.
-  test('only the contact page, the statistics page and the landing page carry a script of their own', async () => {
+  test('only the contact, statistics, landing and documentation search pages carry a script of their own', async () => {
     const withScript: string[] = []
     for (const page of (await listFiles(root)).filter((file) => file.endsWith('.html'))) {
       // Umami's two tags are on every page of a build that has a website id (umami.site.test.ts), and no page's own script.
@@ -100,6 +100,6 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
     // (script-allowlist.ts). Its translations are the same page.
     expect(
       withScript.filter((page) => page === 'index.html' || !landingFile.test(page)).toSorted(),
-    ).toEqual(['analytics.html', 'contact.html', 'index.html'])
+    ).toEqual(['analytics.html', 'contact.html', 'docs/search.html', 'index.html'])
   })
 })

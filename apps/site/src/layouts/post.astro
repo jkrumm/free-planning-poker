@@ -7,9 +7,11 @@ import Base from './base.astro'
 
 interface Props {
   data: EntryData
+  /** A page the documentation search indexes (src/integrations/search-index.ts reads only these). */
+  searchable?: boolean
 }
 
-const { data } = Astro.props
+const { data, searchable = false } = Astro.props
 const day = (value: Date) => value.toISOString().slice(0, 10)
 ---
 
@@ -21,7 +23,7 @@ const day = (value: Date) => value.toISOString().slice(0, 10)
     published={data.published}
     updated={data.updated}
   />
-  <article>
+  <article data-pagefind-body={searchable ? '' : undefined}>
     <h1>{data.title}</h1>
     <p>
       <time datetime={data.published.toISOString()}>{day(data.published)}</time>
@@ -36,5 +38,6 @@ const day = (value: Date) => value.toISOString().slice(0, 10)
     </p>
     <slot />
     <Questions questions={data.questions} />
+    <slot name="after" />
   </article>
 </Base>

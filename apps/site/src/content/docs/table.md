@@ -1,0 +1,43 @@
+---
+title: "The table"
+description: "What the table shows: seats, cards, spectators, reactions and the result of a round."
+published: 2026-12-07
+order: 2
+questions:
+  - question: "Can somebody see my card before the reveal?"
+    answer: "No. The server sends no card to any other browser before the reveal."
+  - question: "Can I turn the reactions off?"
+    answer: "Yes. Calm mode hides them for you. The Reactions switch turns them off for the whole room."
+---
+
+The table is the room's middle. Your seat is at the bottom, the others sit around it with their names.
+
+## Seats
+
+| You see | It means |
+|-|-|
+| An empty card slot | The player is still thinking |
+| A face-down card | The player has voted |
+| A face-up card | The cards are revealed |
+| A dimmed seat | The player is away |
+| **reconnecting** on a name | The player lost the connection; the seat is kept |
+
+Spectators sit beside the table without a card. They never hold up a reveal. Switch with **Become a spectator** or **Become a player** under **People**.
+
+## Your hand
+
+Click a card to vote. The keys `1` to `9` and `0` play the first ten cards of the deck. With the keyboard, move through the hand with the arrow keys and press Enter.
+
+## After the reveal
+
+The cards turn over where they lie. With a number deck the middle of the table shows the average. The **Result** card counts the votes per card, marks the lowest and the highest, and lists who played what. When everyone agrees, the cards gather into one stack and confetti fires once.
+
+<figure><img src="/docs/img/table-split.webp" alt="A revealed round with eight players: cards face up around the table, the average in the middle, and a Result card listing who played 3, 5, 8 and 13" width="1260" height="648" loading="lazy" /></figure>
+
+## Reactions and removing a seat
+
+The emoji beside your hand throw a reaction. Click another player's name to throw one at them, or to remove their seat. One reaction every two seconds.
+
+## Big teams and small screens
+
+On a narrow screen, and when the ring gets too full, the table turns into a grid of seats. You can force **Table** or **Grid** in the settings, under **View**.

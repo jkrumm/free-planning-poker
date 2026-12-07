@@ -8,6 +8,7 @@ import {
   type LandingLanguage,
 } from './landing.ts'
 import { canonicalPath } from './canonical.ts'
+import { searchPath } from './docs.ts'
 import { siteOrigin } from './site.ts'
 import type { Target } from './target.ts'
 
@@ -50,7 +51,8 @@ export function sitemapOptions(
     }),
     filter: (url) => {
       const path = new URL(url).pathname
-      if (notTheSite.test(path)) return false
+      // The search page is noindex.
+      if (notTheSite.test(path) || path === searchPath) return false
       return !known.has(path) || visible.has(path)
     },
     serialize: (item) => {

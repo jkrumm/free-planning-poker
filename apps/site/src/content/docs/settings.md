@@ -1,0 +1,40 @@
+---
+title: "Settings"
+description: "Decks, automatic reveal, timer and reactions for the room; name, avatar, sound and view for you."
+published: 2026-12-07
+order: 11
+feature: settings
+questions:
+  - question: "Does a setting change only my screen?"
+    answer: "Room settings change for everyone. Profile and device settings are yours."
+  - question: "Where do I leave the room?"
+    answer: "Under People, with Leave the room."
+---
+
+The sliders button in the top bar opens the settings. They open over the table, so you can change them mid-round.
+
+<figure><img src="/docs/img/lock-settings.webp" alt="The settings sheet beside the table, with the Lock section above the room settings and the deck select set to Fibonacci" width="1280" height="800" loading="lazy" /></figure>
+
+## This room, for everyone
+
+| Setting | Choices |
+|-|-|
+| Deck | Fibonacci (default), modified Fibonacci, T-shirt sizes, powers of two, or your own |
+| Reveal automatically | Off by default; waits 0, 1, 3, 5 or 10 seconds |
+| Round timer | Off, 30, 60 or 120 seconds, from the next round on |
+| Reactions | Whether seats may throw emoji |
+
+Every deck also offers `?` (I cannot estimate this) and the break card.
+
+A custom deck has up to 20 cards, separated by spaces or commas. Each card is a number, or a name of up to 8 characters with its number, such as `S=2`. The number is what the statistics compare.
+
+## Your profile
+
+Your **name** is kept on this device and shown at your seat. Your **avatar** is drawn for you; a new one applies from your next join.
+
+## This device
+
+- **Calm mode:** no reactions, no confetti, no sound and no movement.
+- **Sound:** short sounds for a card, the reveal, consensus, a poke and a new arrival.
+- **Vibration:** a short tick when your card lands. Android only.
+- **View:** automatic, table or grid.

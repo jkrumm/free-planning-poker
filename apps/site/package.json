@@ -32,6 +32,7 @@
     "@tailwindcss/vite": "4.3.5",
     "@types/react": "19.3.3",
     "lighthouse": "13.7.0",
+    "pagefind": "1.6.0",
     "typescript": "6.0.3"
   }
 }

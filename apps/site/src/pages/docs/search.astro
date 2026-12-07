@@ -1,0 +1,23 @@
+---
+import SearchForm from '../../components/docs/search-form.astro'
+import Base from '../../layouts/base.astro'
+import { strings } from '../../strings.en.ts'
+
+// The one page of the documentation with a script of its own: it loads Pagefind's index, built over the /docs pages at
+// the end of the build (src/integrations/search-index.ts). noindex: a results page is no content.
+const words = strings.docs
+---
+
+<Base title={words.searchTitle} description={words.searchDescription} noindex>
+  <h1>{words.searchTitle}</h1>
+  <SearchForm />
+  <noscript>
+    <p>{words.searchNoScript}</p>
+  </noscript>
+  <p role="status" data-search-status data-none={words.searchNone} data-found={words.searchFound} data-failed={words.searchFailed}></p>
+  <ol data-search-results></ol>
+  <p>
+    <a href="/docs">{words.all}</a>
+  </p>
+  <script src="../../scripts/docs-search.ts"></script>
+</Base>

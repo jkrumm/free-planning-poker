@@ -1,7 +1,7 @@
 import { defineCollection } from 'astro:content'
 import { glob } from 'astro/loaders'
 import { contentRoot, pillarRoot, reportRoot } from './lib/content-root.ts'
-import { entrySchema, glossarySchema, vsSchema } from './lib/entry-schema.ts'
+import { docsSchema, entrySchema, glossarySchema, vsSchema } from './lib/entry-schema.ts'
 
 // The tests build against test/fixtures/content; a real build reads src/content.
 const root = contentRoot
@@ -27,5 +27,5 @@ export const collections = {
   glossary: section('glossary', glossarySchema),
   vs: section('vs', vsSchema),
   blog: section('blog'),
-  docs: section('docs'),
+  docs: section('docs', docsSchema),
 }
