@@ -90,6 +90,7 @@ export function tableMessages(locale: string): TableMessages {
       const label = cardName(chosen)
       return t`Settle on ${label}`
     },
+    remove: (name) => t`Remove ${name}`,
     react: ({ emoji, name }) => (name === null ? t`Throw ${emoji}` : t`Throw ${emoji} at ${name}`),
     reactions: REACTIONS,
     progress: ({ voted, players }) =>
@@ -165,6 +166,8 @@ export function commandOf(intent: Intent, view: View): Command | null {
       return { type: 'poker.revote', payload: { round } }
     case 'next':
       return { type: 'topic.next', payload: { round } }
+    case 'kick':
+      return { type: 'seat.kick', payload: { seat: intent.seat } }
     case 'react':
       return null
   }

@@ -97,6 +97,7 @@ const en: TableMessages = {
   settle: (card) => `Decide on ${enCard(card)}`,
   decide: 'Decide',
   timer: { label: 'Voting time', reads: (clock) => `Voting time ${clock}` },
+  remove: (name) => `Remove ${name}`,
   react: ({ emoji, name }) => (name === null ? `Throw ${emoji}` : `Throw ${emoji} at ${name}`),
   reactions: REACTIONS,
   progress: ({ voted, players }) =>
@@ -164,6 +165,7 @@ const de: TableMessages = {
   settle: (card) => `Für ${deCard(card)} entscheiden`,
   decide: 'Entscheiden',
   timer: { label: 'Abstimmzeit', reads: (clock) => `Abstimmzeit ${clock}` },
+  remove: (name) => `${name} entfernen`,
   react: ({ emoji, name }) => (name === null ? `${emoji} werfen` : `${emoji} auf ${name} werfen`),
   reactions: REACTIONS,
   progress: ({ voted, players }) =>
@@ -257,6 +259,7 @@ const EN_INTENTS: Readonly<Record<IntentType, string>> = {
   revote: 'vote again',
   next: 'next topic',
   react: 'react',
+  kick: 'remove',
 }
 
 const DE_INTENTS: Readonly<Record<IntentType, string>> = {
@@ -268,6 +271,7 @@ const DE_INTENTS: Readonly<Record<IntentType, string>> = {
   revote: 'noch einmal',
   next: 'nächstes Thema',
   react: 'reagieren',
+  kick: 'entfernen',
 }
 
 export const GALLERY_MESSAGES: Readonly<Record<Language, GalleryMessages>> = {

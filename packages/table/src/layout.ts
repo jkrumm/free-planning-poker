@@ -1,0 +1,534 @@
+/**
+ * The table's geometry, in CSS pixels, from the box the host gives it. Everything the stylesheet places arrives from
+ * here as a custom property, so the browser lays out exactly what was checked here: no card or name overlaps another,
+ * in any box.
+ *
+ * The table is a stadium (two straight sides, two round ends) seen from above: lying on a laptop and a wall screen,
+ * standing on a phone. A seat is a name plate on the rail, evenly spaced, the viewer at the bottom centre and the
+ * others clockwise; each card lies on the felt in front of its plate.
+ *
+ * Nothing here depends on the phase of the round. The table, the plates and the card spots stand where they stand
+ * before and after the reveal; what the round shows changes inside fixed places: the middle of the felt, the strip
+ * under the table that holds the hand while people vote and the next steps afterwards, and the result's panel.
+ * Above it all runs one bar that only informs: the topic, the round, the timer. What a person presses stands under
+ * the table, on a narrow box in reach of a thumb: the reactions, the hand, the next steps.
+ */
+import type { TableSize } from './contract.ts'
+
+export type Point = { readonly x: number; readonly y: number }
+export type Rect = Point & { readonly w: number; readonly h: number }
+
+export type TextStep = 'md' | 'sm' | 'xs' | 'micro'
+
+/** One size of seat: the plate with the name and the card in front of it. */
+export type SeatStep = {
+  readonly plateW: number
+  readonly plateH: number
+  readonly cardW: number
+  readonly cardH: number
+  readonly text: TextStep
+}
+
+/**
+ * A name plate: the point it hangs from, its height, the most it may grow to, and how much of it lies before that
+ * point (0.5 centres it, 1 lets it grow away from the table on the starting side).
+ */
+export type Plate = Point & { readonly w: number; readonly h: number; readonly a: number }
+
+export type SeatSpot = Point & {
+  readonly plate: Plate
+  /** The card's centre on the felt. */
+  readonly card: Point
+}
+
+export type Layout = {
+  readonly mode: 'wide' | 'tall'
+  /** The whole table is drawn this much larger, on a wall screen. */
+  readonly zoom: number
+  /** The box in the table's own pixels: the host's box divided by the zoom. */
+  readonly box: { readonly w: number; readonly h: number }
+  readonly pad: number
+  /** The bar above the table: the topic and the round at its start, the timer at its end. */
+  readonly bar: Rect
+  readonly table: Rect
+  readonly rail: number
+  readonly step: SeatStep
+  /** By ring order: the viewer first, then clockwise. */
+  readonly seats: readonly SeatSpot[]
+  /** The free middle of the felt. */
+  readonly pot: Rect
+  readonly hand: { readonly w: number; readonly h: number; readonly cards: readonly Point[] }
+  /** The strip under the table: the hand while people vote, the next steps afterwards. */
+  readonly dock: Rect
+  /** The result's panel: a column beside the table on a wide box, the strip under the table on a narrow one. */
+  readonly panel: Rect
+  /** Where the next steps stand. */
+  readonly actions: Rect
+  /**
+   * The reactions, where a hand reaches them: a row above the hand on a narrow box, a row at the end of the strip under
+   * the table on a wide one. `null` where the person has none.
+   */
+  readonly reactions: Rect | null
+}
+
+export type LayoutInput = {
+  readonly size: TableSize
+  readonly players: number
+  readonly handCount: number
+  /** How many reactions the person may throw; none in a calm room. */
+  readonly reactionCount: number
+}
+
+const clamp = (low: number, value: number, high: number) => Math.min(high, Math.max(low, value))
+const round = (value: number) => Math.round(value)
+const even = (value: number) => Math.round(value / 2) * 2
+
+const WIDE_STEPS: readonly SeatStep[] = [
+  { plateW: 136, plateH: 24, cardW: 50, cardH: 70, text: 'sm' },
+  { plateW: 118, plateH: 22, cardW: 44, cardH: 62, text: 'sm' },
+  { plateW: 102, plateH: 20, cardW: 38, cardH: 54, text: 'xs' },
+  { plateW: 88, plateH: 19, cardW: 34, cardH: 48, text: 'xs' },
+  { plateW: 76, plateH: 17, cardW: 30, cardH: 42, text: 'micro' },
+  { plateW: 64, plateH: 16, cardW: 26, cardH: 36, text: 'micro' },
+]
+
+const TALL_STEPS: readonly SeatStep[] = [
+  { plateW: 70, plateH: 18, cardW: 34, cardH: 48, text: 'xs' },
+  { plateW: 64, plateH: 17, cardW: 30, cardH: 42, text: 'micro' },
+  { plateW: 58, plateH: 16, cardW: 24, cardH: 34, text: 'micro' },
+  { plateW: 58, plateH: 15, cardW: 20, cardH: 28, text: 'micro' },
+  { plateW: 56, plateH: 14, cardW: 17, cardH: 24, text: 'micro' },
+]
+
+/** The rail's centre line: a rounded rectangle whose ends are half circles, walked from the bottom centre clockwise. */
+function ringOf(rect: Rect, inset: number) {
+  const w = rect.w - 2 * inset
+  const h = rect.h - 2 * inset
+  const r = Math.max(1, Math.min(w, h) / 2)
+  const sx = Math.max(0, w - 2 * r)
+  const sy = Math.max(0, h - 2 * r)
+  const quarter = (Math.PI * r) / 2
+  const length = 2 * sx + 2 * sy + 4 * quarter
+  const x0 = rect.x + inset
+  const y0 = rect.y + inset
+  const at = (distance: number) => {
+    let s = ((distance % length) + length) % length
+    if (s <= sx / 2) return { x: x0 + w / 2 - s, y: y0 + h, nx: 0, ny: -1 }
+    s -= sx / 2
+    if (s <= quarter) {
+      const a = s / r
+      return {
+        x: x0 + r - r * Math.sin(a),
+        y: y0 + h - r + r * Math.cos(a),
+        nx: Math.sin(a),
+        ny: -Math.cos(a),
+      }
+    }
+    s -= quarter
+    if (s <= sy) return { x: x0, y: y0 + h - r - s, nx: 1, ny: 0 }
+    s -= sy
+    if (s <= quarter) {
+      const a = s / r
+      return {
+        x: x0 + r - r * Math.cos(a),
+        y: y0 + r - r * Math.sin(a),
+        nx: Math.cos(a),
+        ny: Math.sin(a),
+      }
+    }
+    s -= quarter
+    if (s <= sx) return { x: x0 + r + s, y: y0, nx: 0, ny: 1 }
+    s -= sx
+    if (s <= quarter) {
+      const a = s / r
+      return {
+        x: x0 + w - r + r * Math.sin(a),
+        y: y0 + r - r * Math.cos(a),
+        nx: -Math.sin(a),
+        ny: Math.cos(a),
+      }
+    }
+    s -= quarter
+    if (s <= sy) return { x: x0 + w, y: y0 + r + s, nx: -1, ny: 0 }
+    s -= sy
+    if (s <= quarter) {
+      const a = s / r
+      return {
+        x: x0 + w - r + r * Math.cos(a),
+        y: y0 + h - r + r * Math.sin(a),
+        nx: -Math.cos(a),
+        ny: -Math.sin(a),
+      }
+    }
+    s -= quarter
+    return { x: x0 + w - r - s, y: y0 + h, nx: 0, ny: -1 }
+  }
+  return { length, at }
+}
+
+const centred = (centre: Point, w: number, h: number): Rect => ({
+  x: centre.x - w / 2,
+  y: centre.y - h / 2,
+  w,
+  h,
+})
+
+/** The box a plate fills when its name is as long as it may be. */
+const plateRect = (plate: Plate): Rect => ({
+  x: plate.x - plate.a * plate.w,
+  y: plate.y - plate.h / 2,
+  w: plate.w,
+  h: plate.h,
+})
+
+const overlaps = (a: Rect, b: Rect, margin: number) =>
+  a.x < b.x + b.w + margin &&
+  b.x < a.x + a.w + margin &&
+  a.y < b.y + b.h + margin &&
+  b.y < a.y + a.h + margin
+
+type Placed = {
+  readonly seats: readonly SeatSpot[]
+  readonly pot: Rect
+  readonly fits: boolean
+}
+
+/**
+ * The seats of one step around one table, the free middle they leave, and whether nothing touches. On a wide box a
+ * plate hangs from the rail outwards, so no name covers the felt; a narrow box has no room beside the table, so
+ * there a plate lies across the rail and its card moves further in.
+ */
+function place(input: {
+  readonly table: Rect
+  readonly rail: number
+  readonly step: SeatStep
+  readonly players: number
+  readonly bounds: Rect
+  readonly minPot: { readonly w: number; readonly h: number }
+  readonly hang: boolean
+}): Placed {
+  const { table, rail, step, players, bounds, minPot, hang } = input
+  const ring = ringOf(table, rail / 2)
+  const middle = { x: table.x + table.w / 2, y: table.y + table.h / 2 }
+  const count = Math.max(1, players)
+  const hold = rail / 2 - 2
+  const points = Array.from({ length: players }, (_, order) =>
+    ring.at((order * ring.length) / count),
+  )
+
+  // Plates first: each hangs from its point, as wide as the box lets it.
+  const plates = points.map((p): Plate => {
+    const ax = Math.abs(p.nx)
+    const ay = Math.abs(p.ny)
+    if (!hang) {
+      const half = Math.min(p.x - bounds.x, bounds.x + bounds.w - p.x)
+      return { x: p.x, y: p.y, w: Math.min(step.plateW, 2 * half), h: step.plateH, a: 0.5 }
+    }
+    const a = (1 + p.nx) / 2
+    const x = p.x + p.nx * hold
+    // Off the rail's line on a round end, far enough that its inner corner stays off the felt.
+    const lift = clamp(
+      0,
+      (ax * (1 - ax) * step.plateW) / (2 * Math.max(ay, 0.35)) + (ay * step.plateH) / 2 - hold * ay,
+      step.plateH + 8,
+    )
+    const before = a <= 0 ? Infinity : (x - bounds.x) / a
+    const after = a >= 1 ? Infinity : (bounds.x + bounds.w - x) / (1 - a)
+    return {
+      x,
+      y: p.y - Math.sign(p.ny) * lift,
+      w: Math.min(step.plateW, before, after),
+      h: step.plateH,
+      a,
+    }
+  })
+  const sameLine = (one: Plate, two: Plate) => Math.abs(one.y - two.y) < step.plateH + 1
+  const widths = plates.map((plate) => plate.w)
+  if (hang) {
+    // Two neighbours on one line share the room between them.
+    for (let i = 0; i < players; i += 1) {
+      if (players < 2) break
+      const j = (i + 1) % players
+      const one = plates[i]!
+      const two = plates[j]!
+      if (i === j || !sameLine(one, two)) continue
+      const [first, second, f, s] = one.x <= two.x ? [one, two, i, j] : [two, one, j, i]
+      const room = second.x - first.x - 3
+      if (widths[f]! * (1 - first.a) + widths[s]! * second.a <= room) continue
+      const share = room / (1 - first.a + second.a)
+      widths[f] = Math.min(widths[f]!, share)
+      widths[s] = Math.min(widths[s]!, share)
+    }
+  } else if (players > 1) {
+    // Around a round end of a standing table the plates of a large room stand on one line. There they are packed
+    // from the table's middle outwards: each keeps its seat under it and leans away from the middle as far as its
+    // neighbour lets it, so every name gets the most letters the line has.
+    const near = (i: number, j: number) =>
+      sameLine(plates[i]!, plates[j]!) && Math.abs(plates[i]!.x - plates[j]!.x) < step.plateW + 3
+    const walk = (first: number, direction: 1 | -1, side: 1 | -1) => {
+      // The seats of one line on one side of the middle, walking away from it along the ring.
+      const line: number[] = []
+      for (let k = 0, i = first; k < players; k += 1, i = (i + direction + players) % players) {
+        if ((plates[i]!.x - middle.x) * side < 1.5) break
+        if (line.length > 0 && !near(line.at(-1)!, i)) break
+        line.push(i)
+      }
+      return line
+    }
+    for (const end of [0, Math.floor(players / 2)]) {
+      // The seats about this end's middle: the one that sits on it, if any, and the first to either side. Clockwise
+      // from the bottom the ring runs to the start side; across the top it runs to the end side.
+      const top = points[end]!.ny > 0
+      const about = [-2, -1, 0, 1, 2]
+        .map((offset) => (end + offset + 2 * players) % players)
+        .filter((seat, nth, all) => all.indexOf(seat) === nth && points[seat]!.ny > 0 === top)
+        .toSorted((a, b) => plates[a]!.x - plates[b]!.x)
+      const centre = about.find((seat) => Math.abs(plates[seat]!.x - middle.x) < 1.5) ?? null
+      const after = about.find((seat) => plates[seat]!.x - middle.x >= 1.5)
+      const before = about.findLast((seat) => middle.x - plates[seat]!.x >= 1.5)
+      const lines = [
+        { seats: after === undefined ? [] : walk(after, top ? 1 : -1, 1), side: 1 },
+        { seats: before === undefined ? [] : walk(before, top ? -1 : 1, -1), side: -1 },
+      ]
+      const joined = (line: { seats: number[] }) =>
+        centre !== null && line.seats.length > 0 && near(centre, line.seats[0]!)
+      const meet =
+        centre === null &&
+        lines.every((line) => line.seats.length > 0) &&
+        near(lines[0]!.seats[0]!, lines[1]!.seats[0]!)
+      if (!meet && !lines.some((line) => line.seats.length > 1 || joined(line))) continue
+      for (let width = step.plateW; width >= 24; width -= 2) {
+        const set: { seat: number; from: number }[] = []
+        let fine = true
+        for (const line of lines) {
+          let edge =
+            centre === null ? (meet ? -1.5 : -Infinity) : joined(line) ? width / 2 : -Infinity
+          for (const seat of line.seats) {
+            // Distances from the middle, growing outwards on this side.
+            const reach = (plates[seat]!.x - middle.x) * line.side
+            const from = Math.max(edge + 3, reach - width / 2)
+            if (from > reach - 4) fine = false
+            set.push({ seat, from: from * line.side })
+            edge = from + width
+          }
+        }
+        if (!fine && width > 24) continue
+        if (centre !== null) widths[centre] = Math.min(widths[centre]!, width)
+        for (const { seat, from } of set) {
+          const plate = plates[seat]!
+          const start = from >= 0 ? middle.x + from : middle.x + from - width
+          const low = Math.max(bounds.x, start)
+          const high = Math.min(bounds.x + bounds.w, start + width)
+          widths[seat] = high - low
+          plates[seat] = {
+            ...plate,
+            w: high - low,
+            a: clamp(0, (plate.x - low) / Math.max(1, high - low), 1),
+          }
+        }
+        break
+      }
+    }
+  }
+  const least = hang ? step.plateW * 0.6 : Math.min(34, step.plateW * 0.6)
+  let fits = widths.every((width) => width >= least)
+
+  const seats: SeatSpot[] = points.map((p, order) => {
+    const plate: Plate = {
+      ...plates[order]!,
+      x: round(plates[order]!.x),
+      y: round(plates[order]!.y),
+      w: Math.floor(Math.max(24, widths[order]!)),
+    }
+    const own = plateRect(plate)
+    const support = (Math.abs(p.nx) * step.cardW + Math.abs(p.ny) * step.cardH) / 2
+    let reach = rail / 2 + 8 + support
+    let card: Point = { x: p.x + p.nx * reach, y: p.y + p.ny * reach }
+    // The card clears its own name: further onto the felt, never sideways, so it stays in front of its plate.
+    for (let tries = 0; tries < 40; tries += 1) {
+      if (!overlaps(centred(card, step.cardW, step.cardH), own, 3)) break
+      reach += 2
+      card = { x: p.x + p.nx * reach, y: p.y + p.ny * reach }
+    }
+    return { x: round(p.x), y: round(p.y), plate, card: { x: round(card.x), y: round(card.y) } }
+  })
+
+  const pieces = seats.map((seat) => ({
+    plate: plateRect(seat.plate),
+    card: centred(seat.card, step.cardW, step.cardH),
+  }))
+  for (let a = 0; a < pieces.length && fits; a += 1)
+    for (let b = a + 1; b < pieces.length && fits; b += 1) {
+      const one = pieces[a]!
+      const two = pieces[b]!
+      fits =
+        !overlaps(one.plate, two.plate, 1) &&
+        !overlaps(one.card, two.card, 3) &&
+        !overlaps(one.card, two.plate, 2) &&
+        !overlaps(one.plate, two.card, 2)
+    }
+
+  // The free middle: the largest box around the table's centre that no card reaches.
+  let hx = table.w / 2 - rail - 10
+  let hy = table.h / 2 - rail - 10
+  for (const piece of pieces) {
+    const dx = Math.abs(piece.card.x + piece.card.w / 2 - middle.x) - piece.card.w / 2 - 10
+    const dy = Math.abs(piece.card.y + piece.card.h / 2 - middle.y) - piece.card.h / 2 - 10
+    if (dx >= hx || dy >= hy) continue
+    if (Math.max(0, dx) * hy >= hx * Math.max(0, dy)) hx = Math.max(0, dx)
+    else hy = Math.max(0, dy)
+  }
+  const pot = {
+    x: round(middle.x - hx),
+    y: round(middle.y - hy),
+    w: round(2 * hx),
+    h: round(2 * hy),
+  }
+  if (pot.w < minPot.w || pot.h < minPot.h) fits = false
+  return { seats, pot, fits }
+}
+
+export function layoutOf(input: LayoutInput): Layout {
+  const { size, players, handCount, reactionCount } = input
+  const zoom =
+    size.width >= 1600 ? Math.round(Math.min(size.width / 1280, size.height / 720) * 100) / 100 : 1
+  const box = { w: size.width / zoom, h: size.height / zoom }
+  // From 1100 px the result has a column of its own beside the table; under that it stands under the table.
+  const wide = box.w >= 1100 && box.h >= 520
+  const mode = wide ? 'wide' : 'tall'
+  const pad = wide ? 16 : 6
+  // A thin rail: a rim of wood around the felt, not a band.
+  const rail = wide ? 20 : 12
+  const sideW = wide ? round(clamp(340, box.w * 0.3, 400)) : 0
+  const mainW = wide ? box.w - 2 * pad - sideW - 20 : box.w - 2 * pad
+  // The bar runs across the whole box: one line on a wide box, two on a narrow one (the topic and the timer, then
+  // the round and who watches).
+  const bar: Rect = { x: pad, y: pad, w: box.w - 2 * pad, h: wide ? 40 : 38 }
+  const top = bar.y + bar.h + (wide ? 12 : 4)
+  const stepsH = wide ? 44 : 40
+  // On a narrow box the reactions are a row of their own at the head of the strip under the table; on a wide one
+  // they stand at the end of that strip, beside the hand, which leaves them their room on both sides so it stays
+  // under the middle of the table.
+  const reactRow = wide || reactionCount === 0 ? 0 : 34
+  const reactW = reactionCount === 0 ? 0 : reactionCount * 28 + (reactionCount - 1) * 2
+
+  // The strip under the table. On a narrow box it holds the reactions, the hand and then the result, so it gets
+  // what the table can spare: the table stands as a tall oval and never gives way when the cards turn.
+  // The result of a room of nine is a head and four rows there, so the strip keeps that much under the reactions
+  // and over the next steps; a large room needs the height for its seats and scrolls its result.
+  const free = box.h - pad - top - 6
+  const tallTable = round(clamp(free * 0.5, free - (players > 12 ? 226 : 240), mainW * 1.25))
+  const tallDock = free - tallTable
+
+  // The hand: one straight row; rows of large cards where a row would crowd (a phone, a long deck).
+  const handRoom = wide ? Math.min(mainW - (reactW === 0 ? 0 : 2 * (reactW + 12)), 760) : mainW
+  const handGap = wide ? 8 : 6
+  const bestW = wide ? 56 : 48
+  const leastW = wide ? 40 : 42
+  let rows = 1
+  const perRowOf = (count: number) => Math.max(1, Math.ceil(handCount / count))
+  const widthOf = (count: number) =>
+    Math.floor((handRoom - (perRowOf(count) - 1) * handGap) / perRowOf(count))
+  while (rows < 4 && widthOf(rows) < leastW) rows += 1
+  const perRow = perRowOf(rows)
+  const dockInner = wide ? Infinity : tallDock - 8 - reactRow
+  const handW = Math.max(18, Math.min(bestW, widthOf(rows)))
+  const handH = Math.max(
+    24,
+    Math.min(round(handW * 1.38), Math.floor((dockInner - (rows - 1) * handGap) / rows)),
+  )
+  const handBlock = rows * handH + (rows - 1) * handGap
+  const dockH = wide ? handBlock + 22 : tallDock
+  const dock: Rect = { x: pad, y: box.h - pad - dockH, w: mainW, h: dockH }
+  const handTop = wide
+    ? dock.y + dockH - handBlock - 2
+    : dock.y + reactRow + (dockH - reactRow - handBlock) / 2
+  const centre = dock.x + dock.w / 2
+  const handCards: Point[] = Array.from({ length: handCount }, (_, nth) => {
+    const row = Math.floor(nth / perRow)
+    const inRow = Math.min(perRow, handCount - row * perRow)
+    const offset = (nth % perRow) - (inRow - 1) / 2
+    return {
+      x: round(centre + offset * (handW + handGap)),
+      y: round(handTop + handH / 2 + row * (handH + handGap)),
+    }
+  })
+
+  const area: Rect = { x: pad, y: top, w: mainW, h: dock.y - (wide ? 10 : 6) - top }
+  const steps = wide ? WIDE_STEPS : TALL_STEPS
+  // The middle holds only the round's state: who has voted and the reveal, then how it came out.
+  const minPot = wide ? { w: 250, h: 110 } : { w: 118, h: 96 }
+  const tableIn = (step: SeatStep, shape: number): Rect => {
+    // Beside the table a plate needs its room: its whole hang on a wide box (a long name is cut a little sooner
+    // at the very ends), half of itself on a narrow one.
+    const reach = wide
+      ? Math.max(0, Math.min(step.plateW, 104) - rail + 2)
+      : step.plateW / 2 - rail / 2 + 1
+    const inner = { x: area.x + reach, y: area.y + 2, w: area.w - 2 * reach, h: area.h - 4 }
+    // A card table is longer than it is wide: at least `shape` times, lying on a wide box and standing on a narrow
+    // one, where the room allows. Whole multiples of four, so its pieces meet on whole pixels.
+    const w = Math.floor(Math.min(inner.w, wide ? inner.w : inner.h / shape) / 4) * 4
+    const h = Math.floor(Math.min(inner.h, wide ? w / shape : inner.h) / 4) * 4
+    return { x: even(inner.x + (inner.w - w) / 2), y: even(inner.y + (inner.h - h) / 2), w, h }
+  }
+  const seatsAt = (candidate: SeatStep, shape: number) => {
+    const stands = tableIn(candidate, shape)
+    return {
+      table: stands,
+      placed: place({
+        table: stands,
+        rail,
+        step: candidate,
+        players,
+        bounds: area,
+        minPot,
+        hang: wide,
+      }),
+    }
+  }
+  let step = steps.at(-1)!
+  // On a wide box the shape comes before the size of a seat: a longer table with smaller seats, then a rounder one.
+  let chosen = seatsAt(step, 1)
+  // On a narrow box the size of a seat comes first: the tallest oval that holds the larger cards.
+  const tries = wide
+    ? [1.4, 1.22, 1].flatMap((shape) => steps.map((candidate) => ({ candidate, shape })))
+    : steps.flatMap((candidate) => [1.2, 1.1, 1].map((shape) => ({ candidate, shape })))
+  for (const { candidate, shape } of tries) {
+    const built = seatsAt(candidate, shape)
+    if (!built.placed.fits) continue
+    step = candidate
+    chosen = built
+    break
+  }
+  const { table, placed } = chosen
+
+  const panel: Rect = wide
+    ? { x: box.w - pad - sideW, y: top, w: sideW, h: box.h - pad - top }
+    : { x: dock.x, y: dock.y + reactRow, w: dock.w, h: dock.h - reactRow - stepsH - 4 }
+  const actions: Rect = wide
+    ? { x: dock.x, y: dock.y + dock.h - 46, w: dock.w, h: 44 }
+    : { x: dock.x, y: dock.y + dock.h - stepsH, w: dock.w, h: stepsH }
+
+  return {
+    mode,
+    zoom,
+    box,
+    pad,
+    bar,
+    table,
+    rail,
+    step,
+    seats: placed.seats,
+    pot: placed.pot,
+    hand: { w: handW, h: handH, cards: handCards },
+    dock,
+    panel,
+    actions,
+    reactions:
+      reactionCount === 0
+        ? null
+        : wide
+          ? { x: dock.x + dock.w - reactW, y: actions.y + (actions.h - 28) / 2, w: reactW, h: 28 }
+          : { x: dock.x, y: dock.y, w: dock.w, h: reactRow - 4 },
+  }
+}

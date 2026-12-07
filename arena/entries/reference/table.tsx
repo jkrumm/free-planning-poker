@@ -115,6 +115,11 @@ export function ReferenceTable({
               <span className={styles.status} aria-hidden="true">
                 {messages.status(status)}
               </span>
+              {seat.index === view.self || messages.remove === undefined ? null : (
+                <button type="button" onClick={() => onIntent({ type: 'kick', seat: seat.index })}>
+                  {messages.remove(seat.name)}
+                </button>
+              )}
               {vote === undefined ? null : vote.card === null ? (
                 <span className={styles.back} role="img" aria-label={messages.cardBack} />
               ) : (
