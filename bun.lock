@@ -208,7 +208,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@fpp/room-core": "workspace:*",
-        "basalt-ui": "3.14.0",
+        "basalt-ui": "3.15.0",
         "react": "19.3.1",
       },
       "devDependencies": {
