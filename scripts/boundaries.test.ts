@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { mkdir, mkdtemp, rm, writeFile, copyFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile, copyFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { checkBoundaries, importsOf } from './boundaries.ts'
@@ -118,9 +118,16 @@ describe('checkBoundaries', () => {
   })
 
   test('an arrow the table does not draw fails, and so does a value import where only types are allowed', async () => {
+    // No module is types-only today (packages/table imports room-core's result builders): this copy makes it one.
+    const typesOnly = (await readFile(TABLE, 'utf8')).replace(
+      'path = "packages/table"\npackage = "@fpp/table"\nimports = ["@fpp/room-core"]',
+      'path = "packages/table"\npackage = "@fpp/table"\nimports = []\ntypes = ["@fpp/room-core"]',
+    )
+    expect(typesOnly).toContain('types = ["@fpp/room-core"]')
     expect(
       await rules({
         ...CLEAN,
+        'boundaries.toml': typesOnly,
         'packages/room-core/src/up.ts': "import { Seat } from '@fpp/table/seat'\n",
         'packages/table/src/value.ts': "import { DECKS } from '@fpp/room-core/decks'\n",
         'apps/room/src/main.tsx': "import { x } from '@fpp/api'\n",
