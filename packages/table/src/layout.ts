@@ -90,6 +90,8 @@ const WIDE_STEPS: readonly SeatStep[] = [
   { plateW: 88, plateH: 19, cardW: 34, cardH: 48, text: 'xs' },
   { plateW: 76, plateH: 17, cardW: 30, cardH: 42, text: 'micro' },
   { plateW: 64, plateH: 16, cardW: 26, cardH: 36, text: 'micro' },
+  // The last resort of a crowded, low box (26 to 30 players at 640 px high): nothing touches, the names stay.
+  { plateW: 56, plateH: 15, cardW: 22, cardH: 30, text: 'micro' },
 ]
 
 const TALL_STEPS: readonly SeatStep[] = [
@@ -98,6 +100,8 @@ const TALL_STEPS: readonly SeatStep[] = [
   { plateW: 58, plateH: 16, cardW: 24, cardH: 34, text: 'micro' },
   { plateW: 58, plateH: 15, cardW: 20, cardH: 28, text: 'micro' },
   { plateW: 56, plateH: 14, cardW: 17, cardH: 24, text: 'micro' },
+  // The last resort of a phone with 26 to 30 players: the cards carry their value only, and nothing touches.
+  { plateW: 52, plateH: 13, cardW: 15, cardH: 21, text: 'micro' },
 ]
 
 /** The rail's centre line: a rounded rectangle whose ends are half circles, walked from the bottom centre clockwise. */

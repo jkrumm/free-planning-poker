@@ -12,7 +12,7 @@ Arrows point down this table only. `boundaries.toml` holds it as data; `make che
 | `apps/room` | shell at `src/main.tsx` | Vite SPA: the room | table, room-client, room-core, telemetry, i18n |
 | `apps/api` | shell at `src/main.ts`; `src/ws`, `db`, `app`, `jobs` adapter | Elysia API on basalt-server, WebSocket server, Postgres, jobs | room-core, telemetry |
 | `apps/arena`, `arena` | | table arena gallery and entries | table, room-core |
-| `packages/table` | `src/avatar.ts`, `src/layout.ts` pure | the game surface as React components | room-core (types only) |
+| `packages/table` | `src/avatar.ts`, `src/contract.ts`, `src/layout.ts` pure | the picked table as React components | room-core |
 | `packages/room-client` | adapter | headless client | room-core |
 | `packages/room-core` | pure | protocol, kernel, `poker` activity, runtime behind ports, simulator | nothing |
 | `packages/i18n` | `src/languages.ts` pure | languages and message catalogues (Lingui) | nothing |
