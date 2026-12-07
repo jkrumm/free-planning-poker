@@ -209,6 +209,8 @@ async function walk(page: Page): Promise<{ intents: string[]; stops: number }> {
     await page.keyboard.press('Enter')
     await nextPaint(page)
     if ((await count()) === before) {
+      // Enter opened a menu: what removes something stands last in it, after what is harmless.
+      if ((await page.getByRole('menu').count()) > 0) await page.keyboard.press('End')
       await page.keyboard.press(' ')
       await nextPaint(page)
     }
@@ -274,6 +276,107 @@ test('floor: with reduced motion the reveal reaches its end state without moveme
   expect(moving, 'reveals that still change after their first paint under reduced motion').toEqual(
     [],
   )
+})
+
+/**
+ * The picked table's own promises (docs/v9/UX.md, Motion, sound, touch), which the other entries never made, so
+ * they are asked of the entry `table` alone.
+ */
+const PICKED = ENTRY === 'table'
+
+/**
+ * Shows the next frame and watches it for 1.6 s: every animation or transition the page holds, and every element
+ * whose transform is not what it was a frame before.
+ */
+async function movementAt(page: Page, hash: string) {
+  return page.evaluate(
+    (target) =>
+      new Promise<{ animations: number; moved: string[] }>((done) => {
+        let animations = 0
+        const moved = new Set<string>()
+        const seen = new Map<Element, string>()
+        let start = 0
+        const tick = (time: number) => {
+          if (start === 0) {
+            start = time
+            window.location.hash = target
+          } else {
+            animations = Math.max(animations, document.getAnimations().length)
+            for (const element of document.querySelectorAll('.arena-stage *')) {
+              const transform = getComputedStyle(element).transform
+              const before = seen.get(element)
+              if (before !== undefined && before !== transform)
+                moved.add(`${element.tagName} ${element.getAttribute('class') ?? ''}`)
+              seen.set(element, transform)
+            }
+          }
+          if (time - start < 1600) requestAnimationFrame(tick)
+          else done({ animations, moved: [...moved] })
+        }
+        requestAnimationFrame(tick)
+      }),
+    hash,
+  )
+}
+
+const hashAt = (scenario: string, frame: number, motion: 'full' | 'reduced', theme = 'light') =>
+  `#entry=${ENTRY}&scenario=${scenario}&container=laptop&theme=${theme}&motion=${motion}&lang=en&frame=${frame}&bare=1`
+
+test('the picked table: under reduced motion nothing moves through a reveal, a consensus and a reaction', async ({
+  page,
+}) => {
+  test.skip(!PICKED, 'a promise of the picked table')
+  // The system setting is left alone: the person's preference (calm mode) has to be enough on its own.
+  const results = []
+  for (const scenario of ['9-split-reveal', '9-unanimous-reveal', '9-voting']) {
+    await open(page, { scenario, container: 'laptop', motion: 'reduced', frame: 0 })
+    const info = (await scenarios(page)).find((candidate) => candidate.id === scenario)!
+    // The reveal, or for the voting round its last step, where the reactions are thrown.
+    const frame = info.reveal ?? info.frames - 1
+    await show(page, { scenario, container: 'laptop', motion: 'reduced', frame: frame - 1 })
+    results.push({
+      scenario,
+      ...(await movementAt(page, hashAt(scenario, frame, 'reduced'))),
+    })
+  }
+  writePart('still', results)
+  expect(results.map(({ animations, moved }) => ({ animations, moved }))).toEqual(
+    results.map(() => ({ animations: 0, moved: [] })),
+  )
+})
+
+test('the picked table: the consensus and its celebration, light and dark', async ({ page }) => {
+  test.skip(!PICKED, 'a promise of the picked table')
+  const shots: string[] = []
+  for (const theme of THEMES) {
+    const scenario = '9-unanimous-reveal'
+    await open(page, { scenario, container: 'laptop', theme, frame: 0 })
+    const reveal = (await scenarios(page)).find((candidate) => candidate.id === scenario)!.reveal!
+    await show(page, { scenario, container: 'laptop', theme, frame: reveal - 1 })
+    await page.evaluate(
+      (hash) => {
+        window.location.hash = hash
+      },
+      hashAt(scenario, reveal, 'full', theme),
+    )
+    // Pieces on the canvas: the burst starts 0.9 s after the reveal and lasts well under a second.
+    await page.waitForFunction(() => {
+      const canvas = document.querySelector<HTMLCanvasElement>('canvas[data-confetti]')
+      if (canvas === null || canvas.width === 0) return false
+      const pixels = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data
+      let painted = 0
+      for (let at = 3; at < pixels.length; at += 4) if (pixels[at]! > 0) painted += 1
+      return painted > 500
+    })
+    // Recorded on the wall clock on purpose: a moment into the burst, where the pieces have spread.
+    await page.waitForTimeout(180)
+    const file = `shots/celebration/${theme}.png`
+    await page
+      .locator('.arena-stage')
+      .screenshot({ path: join(OUT, file), animations: 'allow', caret: 'hide' })
+    shots.push(file)
+  }
+  writePart('celebration', shots)
 })
 
 type Timing = {

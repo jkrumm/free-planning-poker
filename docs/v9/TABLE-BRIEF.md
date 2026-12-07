@@ -43,7 +43,7 @@ Not wanted: a grid, list, chat or board-game look; a busy felt texture; blank re
 | Rule | How the scorecard checks it |
 |-|-|
 | Seats and cards are real elements in reading order with accessible names | one element with `data-seat="<index>"` per seat, in the DOM order of `view.seats`, each with a non-empty accessible name; after a reveal, every played card is an element with `data-card="<label>"` and `data-card-of="<seat index>"` and an accessible name |
-| Everything can be done from the keyboard | it tabs through your table and presses Enter (then Space) on every stop; every intent type must be reported at least once (vote, clear, reveal in voting; cancel in the countdown; settle (the button reads "Decide"), revote, next after a reveal; react and kick anywhere) |
+| Everything can be done from the keyboard | it tabs through your table and presses Enter (then Space; where Enter opened a menu, End and then Space) on every stop; every intent type must be reported at least once (vote, clear, reveal in voting; cancel in the countdown; settle (the button reads "Decide"), revote, next after a reveal; react and kick anywhere) |
 | With reduced motion the reveal shows its end state at once | a screenshot two frames after the reveal equals one taken 1.6 s later |
 | At 30 seats the reveal keeps a median frame of at most 20 ms | Chrome's CPU slowed four times, every frame of the 2 s after the reveal measured, on the laptop and the phone container |
 | At most 60 kB gzip of your own code | your directory built with every package left out |
