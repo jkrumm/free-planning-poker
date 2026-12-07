@@ -40,7 +40,7 @@ import { layoutOf, type Point, type TextStep } from './layout.ts'
 import { useMarks, type Marks } from './memory.ts'
 import { DELAY, lineAt, motionVars, type Vars } from './motion.ts'
 import { ResultPanel } from './panel.tsx'
-import { resultOf, type PanelProps } from './result.ts'
+import { joinNames, resultOf, type PanelProps } from './result.ts'
 import { Spectators } from './voters.tsx'
 import styles from './table.module.css'
 
@@ -848,9 +848,9 @@ function Felt({
                 <Spectators
                   title={words.spectators}
                   count={format.number(watchers.length)}
-                  names={format.list(
+                  names={joinNames(
+                    messages.locale,
                     watchers.map((seat) => seat.name),
-                    { style: 'short', type: 'unit' },
                   )}
                 />
               )}

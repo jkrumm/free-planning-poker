@@ -13,6 +13,7 @@ import { SPECIAL_CARDS, type View } from '@fpp/room-core/types'
 import { label, MESSAGES } from '../test/messages.ts'
 import type { TableSize } from './contract.ts'
 import { CONTAINERS, SCENARIOS } from './scenarios.ts'
+import { joinNames } from './result.ts'
 import { PokerTable } from './table.tsx'
 
 function render(view: View, now: number, size: TableSize, docked = false) {
@@ -61,6 +62,14 @@ const buttons = (document: ReturnType<typeof render>, name: string) =>
 const lastFrames = new Map(
   SCENARIOS.map((scenario) => [scenario.id, playScript(scenario.script).at(-1)!] as const),
 )
+
+test('names are joined with a separator in every language of the room', () => {
+  const joined = ['en', 'de', 'es', 'fr', 'zh', 'pt-BR'].map((locale) =>
+    joinNames(locale, ['Jonas', 'Luis']),
+  )
+  expect(joined.filter((names) => names.includes('JonasLuis'))).toEqual([])
+  expect(joined[4]).toBe('Jonas、Luis')
+})
 
 describe('the table at the end of every scenario', () => {
   for (const scenario of SCENARIOS)
