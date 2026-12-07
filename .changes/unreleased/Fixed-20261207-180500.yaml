@@ -1,0 +1,3 @@
+kind: Fixed
+body: On a narrow screen the buttons after a split reveal stay inside the table, in two lines, and the landing page's demo tables load without the result card's table and charts.
+time: 2026-12-07T18:05:00+01:00

@@ -15,4 +15,4 @@
 - `test/landing.site.test.ts` (`make site`): every heading, claim, tile sentence, step and answer is text in the HTML.
 - `e2e/site/landing.e2e.ts` (`make site-browser`): scripts at first paint and on scroll, JavaScript off, reduced motion, the join field, Back to, `landing_cta`.
 - `make site-lighthouse` (CI's `site` job): Lighthouse mobile and desktop over the beta build, LCP at most 2.0 s and CLS at most 0.1; it prints the figures and the largest paint's element.
-- The table's weight is `packages/table`'s (basalt-ui's cards, menus and chart engine): the hero's island fetches about 450 kB gzip. Lighter is that package's work, not a copy here.
+- The table's weight is `packages/table`'s: a page that passes no `messages.result` fetches no basalt-ui table or chart code, about 180 kB gzip for all islands. Lighter is that package's work, not a copy here.

@@ -731,28 +731,46 @@
 }
 
 /*
- * On a narrow box the steps stand under the framed result in three places: vote again at the start, the cards to
- * decide on in the middle, the next topic at the end, where the thumb is.
+ * On a narrow box the steps stand under the framed result, in the lines layout.ts counted: the cards to decide on in
+ * the middle of a line of their own, then vote again at the start and the next topic at the end, where the thumb is.
  */
 .actionsFill {
   inline-size: var(--w);
   block-size: var(--h);
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: space-between;
   gap: calc(var(--basalt-space) * 2);
 }
 
-.actionsFill > :first-child {
-  justify-self: start;
+.actionsFill > .decide,
+.actionsFill > .settles {
+  flex-basis: 100%;
+  justify-content: center;
 }
 
-.actionsFill > :last-child {
-  justify-self: end;
+/* One step at the end of its line: the next topic, also when it stands alone (the round is decided). */
+.actionsFill > button:last-child {
+  margin-inline-start: auto;
 }
 
-/* One step alone (the round is decided) stands at the end. */
-.actionsFill > :only-child {
-  grid-column: 3;
+/* A docked table's only step is the cards to decide on: at the end too. */
+.actionsFill > .decide:only-child,
+.actionsFill > .settles:only-child {
+  justify-content: flex-end;
+}
+
+/* A host with no word for Decide: each card keeps its whole sentence, two to a line on a narrow box. */
+.settles {
+  display: flex;
+  gap: calc(var(--basalt-space) * 3);
+}
+
+.actionsFill > .settles {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: calc(var(--basalt-space) * 2);
 }
 
 .decide {

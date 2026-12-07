@@ -11,6 +11,8 @@
  * basalt-ui's buttons; a card you can press is its `Pressable`.
  */
 import {
+  Suspense,
+  lazy,
   memo,
   useCallback,
   useDeferredValue,
@@ -39,9 +41,8 @@ import { useFeel, type Moment } from './feel.ts'
 import { layoutOf, type Point, type TextStep } from './layout.ts'
 import { useMarks, type Marks } from './memory.ts'
 import { DELAY, lineAt, motionVars, type Vars } from './motion.ts'
-import { ResultPanel } from './panel.tsx'
+import { Plain } from './plain.tsx'
 import { joinNames, resultOf, type PanelProps } from './result.ts'
-import { Spectators } from './voters.tsx'
 import styles from './table.module.css'
 
 /** A name is measured in what a person sees as one letter. */
@@ -51,6 +52,15 @@ const thousandth = (value: number) => Math.round(value * 1000) / 1000
 const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(' ')
 
 const NO_EFFECTS: TableProps['effects'] = []
+
+// The result card brings basalt-ui's table and charts: a host that sends no words for it never loads them. One that
+// does loads them as the table mounts, long before the reveal.
+const ResultPanel = lazy(() =>
+  import('./panel.tsx').then((module) => ({ default: module.ResultPanel })),
+)
+const Spectators = lazy(() =>
+  import('./voters.tsx').then((module) => ({ default: module.Spectators })),
+)
 
 const statusOf = (seat: Seat, vote: VoteView | undefined, round: RoundView): SeatStatus => {
   if (seat.role === 'spectator') return 'spectator'
@@ -91,6 +101,8 @@ const Panel = memo(
       const wave = new Map(result.groups.map((group) => [group.label, lineAt(group.first, ring)]))
       return (label: string) => wave.get(label)
     }, [turning, result, ring])
+    if (props.messages.result === undefined)
+      return <Plain result={result} messages={props.messages} />
     return <ResultPanel {...props} result={result} delayOf={delayOf} />
   },
   (before, after) =>
@@ -252,12 +264,15 @@ function Felt({
 
   // The result as data: the panel's model, and what the middle of the felt says of it.
   const result = resultOf({ round, rounds: view.activity.rounds, seats: view.seats, orderOf })
+  // The cards the room is offered to decide on.
+  const candidates = decided === null ? result.candidates : []
   const layout = layoutOf({
     size,
     players: ring.length,
     handCount: hand.length,
     reactionCount: playful ? messages.reactions.length : 0,
     docked,
+    settles: { count: candidates.length, grouped: messages.decide !== undefined },
   })
   const wide = layout.mode === 'wide'
   const { table, rail, step, pot, box } = layout
@@ -573,7 +588,6 @@ function Felt({
 
   // The next steps: vote again, decide on one of the cards the round offers, or go on. A docked table leaves voting
   // again and going on to the host's strip and keeps Decide.
-  const candidates = decided === null ? result.candidates : []
   // On a wide box they stand under the middle of the table, and give way where the reactions at the strip's end
   // need the room (a narrow box, long words).
   const actionsAt: Vars = {
@@ -584,6 +598,43 @@ function Felt({
     '--rw': px(wide && layout.reactions !== null ? layout.reactions.w + 12 : 0),
     '--d': turning ? DELAY.outcome : DELAY.none,
   }
+  const again =
+    decided === null && !docked ? (
+      <Button variant="secondary" onClick={() => onIntent({ type: 'revote' })}>
+        {messages.revote}
+      </Button>
+    ) : null
+  const settles =
+    candidates.length === 0 ? null : messages.decide === undefined ? (
+      <span className={styles.settles}>
+        {candidates.map((card) => (
+          <Button
+            key={card.label}
+            variant="secondary"
+            onClick={() => onIntent({ type: 'settle', card })}
+          >
+            {messages.settle(card)}
+          </Button>
+        ))}
+      </span>
+    ) : (
+      <span className={styles.decide}>
+        <span className={styles.decideLabel} id={decideId}>
+          {messages.decide}
+        </span>
+        <ButtonGroup aria-labelledby={decideId} variant="secondary">
+          {candidates.map((card) => (
+            <Button
+              key={card.label}
+              aria-label={messages.settle(card)}
+              onClick={() => onIntent({ type: 'settle', card })}
+            >
+              {card.label}
+            </Button>
+          ))}
+        </ButtonGroup>
+      </span>
+    )
   const actions =
     revealed && !(docked && candidates.length === 0) ? (
       <div
@@ -595,39 +646,9 @@ function Felt({
         )}
         style={actionsAt}
       >
-        {decided === null && !docked ? (
-          <Button variant="secondary" onClick={() => onIntent({ type: 'revote' })}>
-            {messages.revote}
-          </Button>
-        ) : null}
-        {candidates.length === 0 ? null : messages.decide === undefined ? (
-          candidates.map((card) => (
-            <Button
-              key={card.label}
-              variant="secondary"
-              onClick={() => onIntent({ type: 'settle', card })}
-            >
-              {messages.settle(card)}
-            </Button>
-          ))
-        ) : (
-          <span className={styles.decide}>
-            <span className={styles.decideLabel} id={decideId}>
-              {messages.decide}
-            </span>
-            <ButtonGroup aria-labelledby={decideId} variant="secondary">
-              {candidates.map((card) => (
-                <Button
-                  key={card.label}
-                  aria-label={messages.settle(card)}
-                  onClick={() => onIntent({ type: 'settle', card })}
-                >
-                  {card.label}
-                </Button>
-              ))}
-            </ButtonGroup>
-          </span>
-        )}
+        {/* A narrow box has the cards to decide on in a line of their own, over the other two, and reads so. */}
+        {wide ? again : settles}
+        {wide ? settles : again}
         {docked ? null : (
           <Button variant="primary" onClick={() => onIntent({ type: 'next' })}>
             {messages.next}
@@ -831,29 +852,32 @@ function Felt({
         >
           <ScrollArea className="max-h-full" fit="wrap" aria-label={words?.title ?? messages.table}>
             <div className={styles.side}>
-              <Panel
-                result={result}
-                messages={messages}
-                place={wide ? 'side' : 'under'}
-                size={layout.panel}
-                decided={decided?.label ?? null}
-                roundNo={round.no}
-                elapsed={clock === null ? null : (messages.timer?.reads(clock) ?? null)}
-                onDecide={decide}
-                still={!play}
-                turning={turning}
-                ring={ring.length}
-              />
-              {words === undefined || watchers.length === 0 ? null : (
-                <Spectators
-                  title={words.spectators}
-                  count={format.number(watchers.length)}
-                  names={joinNames(
-                    messages.locale,
-                    watchers.map((seat) => seat.name),
-                  )}
+              {/* Its own boundary: the table never gives way to a host's while the result card loads. */}
+              <Suspense fallback={null}>
+                <Panel
+                  result={result}
+                  messages={messages}
+                  place={wide ? 'side' : 'under'}
+                  size={layout.panel}
+                  decided={decided?.label ?? null}
+                  roundNo={round.no}
+                  elapsed={clock === null ? null : (messages.timer?.reads(clock) ?? null)}
+                  onDecide={decide}
+                  still={!play}
+                  turning={turning}
+                  ring={ring.length}
                 />
-              )}
+                {words === undefined || watchers.length === 0 ? null : (
+                  <Spectators
+                    title={words.spectators}
+                    count={format.number(watchers.length)}
+                    names={joinNames(
+                      messages.locale,
+                      watchers.map((seat) => seat.name),
+                    )}
+                  />
+                )}
+              </Suspense>
             </div>
           </ScrollArea>
         </div>

@@ -30,29 +30,6 @@ export function useFormats(locale: string) {
   }, [locale])
 }
 
-/** The plain result of a host that sends no words for a panel: each value's tally and the names. */
-export function Plain({
-  result,
-  messages,
-}: {
-  readonly result: Result
-  readonly messages: TableMessages
-}) {
-  const { list } = useFormats(messages.locale)
-  return (
-    <ul className={styles.plain}>
-      {result.groups.map((group) => (
-        <li key={group.label} className={styles.plainRow}>
-          <span className={styles.plainTally}>
-            {messages.tally({ label: group.label, count: group.count })}
-          </span>
-          <span className={styles.plainNames}>{list.format(group.names)}</span>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
 /** A played card's mark in words: decided, suggested (while the room has not decided), lowest or highest. */
 export const markOf = (group: Group, decided: string | null, words: ResultMessages) =>
   decided !== null && group.label === decided

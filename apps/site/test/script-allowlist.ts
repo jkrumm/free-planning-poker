@@ -27,7 +27,9 @@ const islandChunks = [
 
 // The landing page's islands (v9-site-landing): the hero's table, loaded when it is visible (at once), and each bento
 // tile's, loaded when the tile scrolls into view (e2e/site/landing.e2e.ts checks both). The table is packages/table, so
-// its chunks carry basalt-ui's parts it is built from (cards, menus, sheets, the result panel's chart).
+// its chunks carry basalt-ui's parts it is built from (buttons, menus, cards). The result panel (`panel`, `voters`)
+// is a chunk the table imports only for a host that passes words for it; the landing page passes none and never
+// fetches it (it is listed because the build emits it).
 const landingChunks = [
   'hero-island',
   'reveal-tile',
@@ -57,6 +59,18 @@ const landingChunks = [
   'stat-row',
   // packages/table's celebration on a consensus (canvas-confetti), loaded with the table.
   'confetti.module',
+  // The chunks the build cuts since the table loads its result panel lazily.
+  'voters',
+  'panel',
+  'use-messages',
+  'isomorphic-layout-effect',
+  'format',
+  'useRenderElement',
+  'preload-helper',
+  'menu',
+  'frame-regions',
+  'segmented',
+  'button',
 ].map((name) => ({
   match: `_astro/${name}.`,
   reason: `v9-site-landing: a file of the landing page's islands (${name}), imported when its island is in view.`,
