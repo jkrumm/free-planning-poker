@@ -54,6 +54,8 @@ const landingChunks = [
   'sparkline',
   'stat-card-parts',
   'stat-row',
+  // packages/table's celebration on a consensus (canvas-confetti), loaded with the table.
+  'confetti.module',
 ].map((name) => ({
   match: `_astro/${name}.`,
   reason: `v9-site-landing: a file of the landing page's islands (${name}), imported when its island is in view.`,
