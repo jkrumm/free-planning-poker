@@ -1,6 +1,7 @@
 /**
- * Removes the Compose projects of earlier image-mode runs that outlived them (`fpp-e2e-*`, a killed process never reached
- * its cleanup), once their oldest container is older than two hours: a run takes minutes, so nothing that old is alive.
+ * Removes the Compose projects of earlier image-mode runs that outlived them (`fpp-e2e-*` and the lab budgets'
+ * `fpp-budgets-*`: a killed process never reached its cleanup), once their oldest container is older than two hours: a
+ * run takes minutes, so nothing that old is alive.
  * Run by `make v9-sweep`, and by run.ts before it starts a stack. Never fatal: with no Docker engine there is nothing to
  * sweep, and a failure here must not fail a run.
  */
@@ -9,7 +10,7 @@ import { promisify } from 'node:util'
 
 const exec = promisify(execFile)
 const MAX_AGE_MS = 2 * 60 * 60 * 1000
-const PROJECT = /^fpp-e2e-/
+const PROJECT = /^fpp-(?:e2e|budgets)-/
 
 try {
   const { stdout } = await exec('docker', [

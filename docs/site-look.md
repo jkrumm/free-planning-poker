@@ -12,7 +12,7 @@ The site and the room share one origin, so one stored choice: basalt's key `basa
 
 ## Scripts
 
-basalt-ui puts two inline scripts in the head of every page: the theme boot (`themeScript()`, about 0.5 kB gzip) and `siteScript()` (the theme switch, the copy button of a code block, the header menu's keys and hover; about 1 kB gzip). Both are on `test/script-allowlist.ts` with their reason. `test/script-budget.ts` sums the executable scripts of each built page outside islands, and `test/budget.site.test.ts` holds the sum to 12 kB gzip; `test/script-budget.test.ts` proves a planted 13 kB script fails it.
+basalt-ui puts two inline scripts in the head of every page: the theme boot (`themeScript()`, about 0.5 kB gzip) and `siteScript()` (the theme switch, the copy button of a code block, the header menu's keys and hover; about 1 kB gzip). Both are on `test/script-allowlist.ts` with their reason. `make size-site` (size-limit) holds the JavaScript of each built page outside islands to 12 kB gzip; what counts is `scripts/page-scripts.ts` (`docs/v9/evidence/budgets.md`).
 
 ## Upstream
 

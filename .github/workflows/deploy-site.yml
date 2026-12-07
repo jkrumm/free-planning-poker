@@ -13,8 +13,9 @@ name: Deploy site
 # seeded from 1Password (docs/shipping.md, Site). A fork's pull request gets no secrets and no preview.
 #
 # The paths are lanes site and arena of .github/lanes plus the root manifests the build installs from: a path filter
-# cannot read that file, so a change to either lane goes here too. Lane arena is here because make site-deploy copies
-# the arena's gallery into the beta build at /arena/ (docs/v9/ARENA.md). No required check lives in this workflow, so a filter is safe.
+# cannot read that file, so a change to either lane goes here too (but scripts/budgets, which no deployed artefact holds).
+# Lane arena is here because make site-deploy copies the arena's gallery into the beta build at /arena/
+# (docs/v9/ARENA.md). No required check lives in this workflow, so a filter is safe.
 on:
   push:
     branches: [master]
@@ -22,8 +23,9 @@ on:
       - apps/site/**
       - infra/**
       - e2e/site/**
-      - packages/room-core/src/decks.ts
-      - packages/room-core/src/sim/**
+      - packages/room-core/**
+      - packages/telemetry/**
+      - packages/i18n/locales/**
       - packages/table/**
       - apps/arena/**
       - arena/**

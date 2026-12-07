@@ -28,6 +28,7 @@ One line per file under `docs/`. v9 is the contract for `master`; the files mark
 | `v9/evidence/edge-routing.md` | the beta host split by path at Cloudflare's edge: who serves each path, asset requests on the free plan, the zone's AI crawler settings and what the cutover needs |
 | `v9/evidence/transport.md` | the transport bake-off: three WebSocket adapters measured, `Bun.serve`'s native handler kept |
 | `v9/evidence/load.md` | 500 rooms and 5,000 sockets under k6, a handoff under load, the nightly guard: the numbers and how to read them |
+| `v9/evidence/budgets.md` | the speed budgets CI holds: what each counts, today's numbers and headroom, the blocking-time bound |
 | `v9/evidence/room-polish.md` | the finished room measured as a whole: the suite, the rule of one thumb, the findings fixed and the list for the verdict |
 | `v9/evidence/import-rehearsal.md` | the v1 import: how names, rounds and daily counts come over, and its timed run on a production dump against v1's own counts |
 | `v9/research/README.md` | the index of the 27 research runs with their status; `STRATEGY.md` and `ARCHITECTURE.md` win where a report disagrees |

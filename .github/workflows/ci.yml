@@ -5,7 +5,7 @@ name: CI
 #
 # Lanes by a file and a script, not by `paths:` here: a workflow a path filter skips leaves its required check pending
 # forever, while a job skipped by a condition counts as passed. `lanes` reads .github/lanes and the diff; a lane job
-# (image, e2e, polish, site, arena, ui: added by their rows) runs with `if: needs.lanes.outputs.<lane> == 'true'` and goes into the
+# (image, e2e, polish, lab-room, site, arena, ui: added by their rows) runs with `if: needs.lanes.outputs.<lane> == 'true'` and goes into the
 # `needs` of `ci`, whose script (.github/gate.sh) reads every needed job without a change.
 on:
   pull_request:
@@ -41,7 +41,8 @@ jobs:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
 
-  # make check: check-fast, the server tests against a private PostgreSQL 18 cluster per test, the build.
+  # make check: check-fast, the server tests against a private PostgreSQL 18 cluster per test, the build with the room's
+  # entry-size budget (make size-room).
   # No dependency cache: a restored cache did not make bun install --frozen-lockfile faster (docs/development.md, CI).
   check:
     runs-on: ubuntu-24.04
@@ -64,8 +65,9 @@ jobs:
           # The interface harness has its own job (ui), on the architecture its baselines are rendered on.
           SKIP_UI: '1'
 
-  # make site: builds apps/site for production and beta, then tests the output (scripts, links, page budgets, the draft rule).
-  # Astro runs on Bun (bunx --bun), so no Node setup. Runs only when lane site changed; the gate counts a skip as passed.
+  # make site: builds apps/site for production and beta, holds each page's JavaScript to its size budget (make size-site),
+  # then tests the output (scripts, links, page budgets, the draft rule). Astro runs on Bun (bunx --bun); Node is set up
+  # only for Lighthouse. Runs only when lane site changed; the gate counts a skip as passed.
   site:
     needs: lanes
     if: needs.lanes.outputs.site == 'true'
@@ -89,8 +91,12 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ms-playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-headless-shell
       - run: make site-browser
-      # The landing page's lab budget: Lighthouse over the beta build in the same headless shell; it prints LCP and CLS.
-      - run: make site-lighthouse
+      # The site's lab budgets: Lighthouse CI over the beta build in the same headless shell; it prints LCP, CLS and TBT.
+      # Lighthouse needs Node 22.19 or newer.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: make lab-site
 
   # The interface harness (apps/room/test/ui): the room's screens in Chromium inside the pinned Playwright image, with axe,
   # the overflow check and the screenshot comparison (docs/development.md, Interface tests). On arm64, as the mini renders
@@ -300,6 +306,37 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  # The room shell's lab budgets (docs/v9/evidence/budgets.md): Lighthouse CI against the image of the `image` job, started
+  # from deploy/compose.yml. A job of its own, so it waits for nothing but the image. Runs only when lane app changed.
+  lab-room:
+    needs: [lanes, image]
+    if: needs.lanes.outputs.app == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: bun install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: fpp-api-image
+          path: ${{ runner.temp }}
+      - run: docker load --input "${{ runner.temp }}/fpp-api.tar"
+      - id: playwright
+        run: echo "version=$(jq -r '.devDependencies["@playwright/test"]' e2e/package.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-headless-shell
+      - run: make lab-room NO_BUILD=1
+
   # The shards' blob reports merged into one HTML report, with the failures as annotations on the run.
   e2e-report:
     needs: e2e
@@ -335,7 +372,7 @@ jobs:
 
   # The required check. It runs whatever happened before it and is red when a needed job failed or was cancelled.
   ci:
-    needs: [lanes, check, site, arena, ui, image, e2e, e2e-report, polish]
+    needs: [lanes, check, site, arena, ui, image, e2e, e2e-report, polish, lab-room]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5

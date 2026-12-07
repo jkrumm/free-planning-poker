@@ -8,7 +8,8 @@ name: Deploy next
 # (vps apps/fpp/compose.yml), which allows this repository's master only. No secrets in CI.
 #
 # The paths are lane app of .github/lanes plus the files the image is built from outside it: a path filter cannot read
-# that file, so a change to the lane goes here too. No required check lives in this workflow, so a filter is safe.
+# that file, so a change to the lane goes here too (but scripts/budgets, which no deployed artefact holds). No required
+# check lives in this workflow, so a filter is safe.
 on:
   push:
     branches: [master]
