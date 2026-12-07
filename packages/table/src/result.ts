@@ -3,6 +3,7 @@
  * spread and the same figures for the room's earlier rounds. Pure: the table and every result panel read this one model.
  */
 import { distribution } from '@fpp/room-core/view'
+import { createFormat } from 'basalt-ui'
 import {
   SPECIAL_CARDS,
   type Card,
@@ -11,6 +12,15 @@ import {
   type SeatIndex,
 } from '@fpp/room-core/types'
 import type { Outcome, ResultMessages, TableMessages } from './contract.ts'
+
+/**
+ * A list of names as the language writes it. Chinese is joined by hand with its enumeration comma: `Intl.ListFormat`
+ * writes a Chinese unit list with nothing between the names, and its other styles differ between runtimes.
+ */
+export const joinNames = (locale: string, names: Iterable<string>): string =>
+  locale.startsWith('zh')
+    ? [...names].join('、')
+    : createFormat({ locale }).list(names, { style: 'short', type: 'unit' })
 
 export type Group = {
   readonly label: string

@@ -8,7 +8,7 @@ import { createFormat, type BoxSlot } from 'basalt-ui'
 import { Card, CardBand, Inset } from 'basalt-ui/ui/card'
 import { DataTable, col, useDataTable, type DataTableInstance } from 'basalt-ui/table'
 import type { ResultMessages, TableMessages } from './contract.ts'
-import { nameLines, type Group, type Result } from './result.ts'
+import { joinNames, nameLines, type Group, type Result } from './result.ts'
 import styles from './panel.module.css'
 
 /** A list of names or cards, joined the way the person's language joins them. */
@@ -18,7 +18,7 @@ type Joiner = { readonly format: (items: Iterable<string>) => string }
 export function useFormats(locale: string) {
   return useMemo(() => {
     const format = createFormat({ locale })
-    const list: Joiner = { format: (items) => format.list(items, { style: 'short', type: 'unit' }) }
+    const list: Joiner = { format: (items) => joinNames(locale, items) }
     const either: Joiner = { format: (items) => format.list(items, { type: 'disjunction' }) }
     return {
       list,

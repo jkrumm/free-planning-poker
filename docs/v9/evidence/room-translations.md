@@ -187,6 +187,10 @@ Spanish, French, Simplified Chinese and Brazilian Portuguese were drafted from t
 
 German of the same card: "Spanne" became "Streuung" (one word for spread) and "Deckt die Karten auf" became "Decke die Karten auf" (du, as everywhere).
 
+## Found on the Chinese screenshots
+
+The table's result card joined names with `Intl.ListFormat`'s unit style, which writes a Chinese list with nothing between the names. `packages/table` now joins them with the enumeration comma (`joinNames`).
+
 ## English and German copy corrected
 
 Read against `docs/v9/UX.md`, section Copy: labels are verb plus object, an error says what happened and what to do, an empty state points at the first action, one word per thing. A changed English text is a changed message id. Where two catalogue files held different German for one id, they now hold the one the app showed (the later file wins when the catalogues are merged).

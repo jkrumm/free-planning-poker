@@ -42,7 +42,7 @@ export const MESSAGE_IDS = {
     voteForSelected: 'Vote {label}, selected',
     clear: 'Take back my vote',
     reveal: 'Reveal cards',
-    cancel: 'Stop the countdown',
+    cancel: 'Cancel the reveal',
     revote: 'Vote again',
     next: 'Next topic',
     settle: 'Settle on {label}',
