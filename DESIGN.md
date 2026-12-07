@@ -28,6 +28,11 @@ series earns a hue for a trend, a status or a split a reader must tell apart; th
 |-|-|-|
 | `insights` | `rounds` | the Insights panel's line of rounds per session, the trend a reader follows |
 | `insights` | `wins` | the bars of the cards that won, a count of another kind than the line above |
+| `table` | `felt` | the table's felt (packages/table), the game's one authored colour |
+| `table` | `rail` | the table's flat brown rail, the owner's pick (docs/v9/evidence/table-pick.md) |
+| `table` | `cardFace` | a card's face, basalt's inset (light) and raised (dark) resolved for the table |
+| `table` | `cardBack` | a card's back and the viewer's own plate, basalt's brand fill mixed into ink or canvas |
+| `table` | `glow` | the light on the felt and the celebration of a consensus |
 
 ## Deviations
 
