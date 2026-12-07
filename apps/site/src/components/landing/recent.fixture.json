@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "rooms": [
+    {
+      "slug": "771204",
+      "name": null,
+      "createdAt": null,
+      "code": null,
+      "pinned": true,
+      "visitedAt": 1799222400000
+    },
+    {
+      "slug": "design-crit",
+      "name": "Design crit",
+      "createdAt": null,
+      "code": "p&ss w#rd/ü",
+      "pinned": false,
+      "visitedAt": 1799827200000
+    },
+    {
+      "slug": "old-retro",
+      "name": "Old retro",
+      "createdAt": null,
+      "code": null,
+      "pinned": false,
+      "visitedAt": 1799568000000
+    },
+    {
+      "slug": "482913",
+      "name": "Team Alpha",
+      "createdAt": 1797408000000,
+      "code": null,
+      "pinned": false,
+      "visitedAt": 1799913600000
+    }
+  ]
+}

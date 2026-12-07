@@ -89,6 +89,8 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ms-playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-headless-shell
       - run: make site-browser
+      # The landing page's lab budget: Lighthouse over the beta build in the same headless shell; it prints LCP and CLS.
+      - run: make site-lighthouse
 
   # The interface harness (apps/room/test/ui): the room's screens in Chromium inside the pinned Playwright image, with axe,
   # the overflow check and the screenshot comparison (docs/development.md, Interface tests). On arm64, as the mini renders

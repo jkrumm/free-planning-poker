@@ -16,6 +16,7 @@
     "@astrojs/sitemap": "3.7.6",
     "@fontsource/inter": "5.3.0",
     "@fpp/room-core": "workspace:*",
+    "@fpp/table": "workspace:*",
     "@fpp/telemetry": "workspace:*",
     "@resvg/resvg-js": "2.6.2",
     "astro": "7.4.13",
@@ -29,6 +30,7 @@
     "@astrojs/check": "0.9.12",
     "@tailwindcss/vite": "4.3.5",
     "@types/react": "19.3.3",
+    "lighthouse": "13.7.0",
     "typescript": "6.0.3"
   }
 }

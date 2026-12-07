@@ -1,0 +1,92 @@
+/**
+ * The ways in, wired in the browser (docs/v9/UX.md, The marketing site): the join field opens the room it names or
+ * says what to type, "Back to" lists this device's last rooms, and every way in counts one `landing_cta` through the
+ * telemetry facade with where it was clicked and which way it took (no slug, no password). Without JavaScript the join
+ * form goes to `/room`, where the room's own join field is, and the block shows only its link to `/room`.
+ * Inlined into the landing page by Astro; it is no island and loads nothing.
+ */
+import { track } from '@fpp/telemetry/browser'
+import { UMAMI_EVENT } from '@fpp/telemetry/umami'
+import { joinHref, parseJoin, RECENT_KEY, recentRooms } from './ways.ts'
+
+type Where = 'hero' | 'header' | 'footer'
+
+const whereOf = (element: Element): Where =>
+  element.closest('header') !== null
+    ? 'header'
+    : element.closest('[data-cta="footer"]') !== null
+      ? 'footer'
+      : 'hero'
+
+/** A browser in private mode may refuse storage: then this device has no rooms to show. */
+function stored(): string | null {
+  try {
+    return window.localStorage.getItem(RECENT_KEY)
+  } catch {
+    return null
+  }
+}
+
+function wireStart(page: Document) {
+  for (const link of page.querySelectorAll<HTMLAnchorElement>('a[href="/room/new"]'))
+    link.addEventListener('click', () =>
+      track(UMAMI_EVENT.landingCta, { location: whereOf(link), way: 'start' }),
+    )
+}
+
+function wireJoin(page: Document) {
+  const form = page.querySelector<HTMLFormElement>('[data-join] form')
+  const input = form?.querySelector<HTMLInputElement>('input[name="join"]')
+  const error = page.querySelector<HTMLElement>('[data-join-error]')
+  if (!form || !input || !error) return
+  const clear = () => {
+    error.hidden = true
+    input.removeAttribute('aria-invalid')
+    input.setAttribute('aria-describedby', input.dataset['describedby'] ?? '')
+  }
+  input.dataset['describedby'] = input.getAttribute('aria-describedby') ?? ''
+  input.addEventListener('input', clear)
+  form.addEventListener('submit', (event) => {
+    event.preventDefault()
+    const target = parseJoin(input.value)
+    if (target === undefined) {
+      error.hidden = false
+      input.setAttribute('aria-invalid', 'true')
+      input.setAttribute(
+        'aria-describedby',
+        `${error.id} ${input.dataset['describedby'] ?? ''}`.trim(),
+      )
+      input.focus()
+      return
+    }
+    track(UMAMI_EVENT.landingCta, { location: 'hero', way: 'join' })
+    window.location.assign(joinHref(target))
+  })
+}
+
+/**
+ * "Back to …" and its rooms show only on a device that has been here; the link to all rooms stands either way, so a
+ * first visit (and a page without JavaScript) shows the same block and nothing moves when this runs.
+ */
+function wireBack(page: Document) {
+  const list = page.querySelector<HTMLElement>('[data-back-list]')
+  if (!list) return
+  const rooms = recentRooms(stored(), Date.now())
+  if (rooms.length === 0) return
+  for (const room of rooms) {
+    const item = page.createElement('li')
+    const link = page.createElement('a')
+    link.href = room.href
+    link.textContent = room.name
+    link.addEventListener('click', () =>
+      track(UMAMI_EVENT.landingCta, { location: 'hero', way: 'back' }),
+    )
+    item.append(link)
+    list.append(item)
+  }
+  for (const shown of page.querySelectorAll<HTMLElement>('[data-back-rooms]')) shown.hidden = false
+}
+
+wireStart(document)
+wireJoin(document)
+wireBack(document)

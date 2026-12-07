@@ -1,0 +1,66 @@
+/*
+ * A demo table is drawn at its design size (stage.tsx, SIZES) and zoomed to its box in steps of the box's width, so
+ * the frame in the HTML and the island have one size before and after hydration. A step is the largest zoom whose
+ * width still fits: the hero is 420 px wide, a tile 360 px.
+ */
+.fit {
+  container-type: inline-size;
+  display: flex;
+  justify-content: center;
+}
+
+.hero,
+.tile {
+  overflow: hidden;
+  flex: none;
+}
+
+.hero {
+  inline-size: 420px;
+  block-size: 640px;
+  zoom: 1;
+}
+
+.tile {
+  inline-size: 360px;
+  block-size: 640px;
+  zoom: 0.85;
+}
+
+/*
+ * The table and its bar without what stands under it (the hand, the result strip): the tall layout's felt ends above
+ * this line at both design widths. After .hero and .tile, so it wins.
+ */
+.tile.crop {
+  block-size: 420px;
+}
+
+.hero.crop {
+  block-size: 396px;
+}
+
+@container (width < 420px) {
+  .hero {
+    zoom: 0.85;
+  }
+}
+
+@container (width < 357px) {
+  .hero {
+    zoom: 0.72;
+  }
+}
+
+@container (width < 306px) {
+  .hero,
+  .tile {
+    zoom: 0.7;
+  }
+}
+
+@container (width < 252px) {
+  .hero,
+  .tile {
+    zoom: 0.6;
+  }
+}

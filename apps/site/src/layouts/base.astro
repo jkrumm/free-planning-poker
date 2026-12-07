@@ -24,9 +24,11 @@ interface Props {
   noindex?: boolean
   /** The Open Graph type: an article for a page with a published date, a website for the rest. */
   type?: 'website' | 'article'
+  /** The landing page: basalt-ui's landing blocks bring their own width, gutters and measure, so the body is neither boxed nor wrapped in `Prose`. */
+  landing?: boolean
 }
 
-const { title, description, draft = false, noindex = false, type = 'website' } = Astro.props
+const { title, description, draft = false, noindex = false, type = 'website', landing = false } = Astro.props
 const pageTitle = title ? strings.titlePrefix + title : strings.homeTitle
 const canonical = new URL(canonicalPath(Astro.url.pathname), Astro.site).href
 const robots = draft || noindex ? 'noindex, nofollow' : 'index, follow'
@@ -80,9 +82,19 @@ const groups = footerGroups(visible, donationUrl)
       </Fragment>
     </SiteHeader>
     {draft && <p>{strings.draftLine}</p>}
-    <main class="mx-auto w-full max-w-[80rem] flex-1 px-4 py-8 @regular:px-6 [&_h1]:font-head [&_h1]:text-display [&_h1]:font-semibold [&_h1]:text-balance [&_h1]:text-foreground">
-      <Prose><slot /></Prose>
-    </main>
+    {
+      landing ? (
+        <main class="@container flex-1">
+          <slot />
+        </main>
+      ) : (
+        <main class="mx-auto w-full max-w-[80rem] flex-1 px-4 py-8 @regular:px-6 [&_h1]:font-head [&_h1]:text-display [&_h1]:font-semibold [&_h1]:text-balance [&_h1]:text-foreground">
+          <Prose>
+            <slot />
+          </Prose>
+        </main>
+      )
+    }
     <SiteFooter label={strings.footerLabel} groups={groups}>
       <a slot="brand" href="/">{strings.siteName}</a>
       <p>

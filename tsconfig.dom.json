@@ -16,6 +16,7 @@
     "apps/room/vite.config.ts",
     "packages/i18n",
     "apps/room/scripts",
-    "apps/site/src/components/stats"
+    "apps/site/src/components/stats",
+    "apps/site/src/components/landing"
   ]
 }

@@ -2,8 +2,7 @@ import { BEFORE_SEND_GLOBAL, UMAMI_SCRIPT_SRC } from '@fpp/telemetry/umami-scrip
 import type { AllowedScript } from './scripts.ts'
 
 // The site ships no JavaScript of its own beyond what is listed here. An entry names a script or an emitted file and says
-// why it must exist: the landing demo island (v9-site-landing) is added by its row. An inline script is matched by its
-// text, a script with a src by its tag.
+// why it must exist. An inline script is matched by its text, a script with a src by its tag.
 // The statistics page's islands (v9-site-stats). Astro inlines the loader of `client:visible` and the island element;
 // every emitted file below is fetched by that loader only once its island is in view (e2e/site checks it).
 const islandChunks = [
@@ -25,8 +24,46 @@ const islandChunks = [
   reason: `v9-site-stats: a file of the statistics islands (${name}), imported when an island scrolls into view.`,
 }))
 
+// The landing page's islands (v9-site-landing): the hero's table, loaded when it is visible (at once), and each bento
+// tile's, loaded when the tile scrolls into view (e2e/site/landing.e2e.ts checks both). The table is packages/table, so
+// its chunks carry basalt-ui's parts it is built from (cards, menus, sheets, the result panel's chart).
+const landingChunks = [
+  'hero-island',
+  'reveal-tile',
+  'grow-tile',
+  'decks-tile',
+  'insights-tile',
+  'invite-tile',
+  'table-messages',
+  'icu',
+  'types.entry',
+  'mark',
+  'card',
+  'card-tick',
+  'sheet',
+  'focus',
+  'focus-handle',
+  'action-menu-items',
+  'board-layout',
+  'gallery-layout',
+  'list-link',
+  'object-menu',
+  'object-menu-popup',
+  'overlay-sheet',
+  'size-classes',
+  'sparkline',
+  'stat-card-parts',
+  'stat-row',
+  // The ways in (ways.client.ts), emitted as a file because it shares the room's value parsers with the islands.
+  'index.astro_astro_type_script_index_0_lang',
+].map((name) => ({
+  match: `_astro/${name}.`,
+  reason: `v9-site-landing: a file of the landing page's islands or its ways in (${name}), imported when its island is in view.`,
+}))
+
 export const allowlist: readonly AllowedScript[] = [
   ...islandChunks,
+  ...landingChunks,
   {
     match:
       'analytics.html: <script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()}',
@@ -37,6 +74,22 @@ export const allowlist: readonly AllowedScript[] = [
     match: 'analytics.html: <script>(function(){function e(t){"@babel/helpers - typeof"',
     reason:
       "v9-site-stats: Astro's astro-island element, which hydrates one island from the props written beside it.",
+  },
+  {
+    match: 'index.html: <script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()}',
+    reason:
+      "v9-site-landing: Astro's client:visible directive on the landing page: an IntersectionObserver that imports an island's files when it is first in view, the hero's at once and each tile's when it scrolls in.",
+  },
+  {
+    match: 'index.html: <script>(function(){function e(t){"@babel/helpers - typeof"',
+    reason:
+      "v9-site-landing: Astro's astro-island element on the landing page, which hydrates one island from the props written beside it.",
+  },
+  {
+    match:
+      'index.html: <script type="module" src="/_astro/index.astro_astro_type_script_index_0_lang.',
+    reason:
+      'v9-site-landing: the ways in (src/components/landing/ways.client.ts): the join field opens the room it names or says what to type, Back to lists the last rooms of this device, and each way counts one landing_cta. Without it the join form goes to /room and Back to is a link to /room.',
   },
   {
     match: '.html: <script>(function(){var d=document.documentElement,a="data-theme",c=null,v;',

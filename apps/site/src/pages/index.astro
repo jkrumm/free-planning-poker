@@ -1,70 +1,162 @@
 ---
+/**
+ * The landing page (docs/v9/UX.md, The marketing site), top to bottom: the hero, a live table with the three ways in
+ * beside it; the five claims; the bento grid of live tiles; how a round works; open source; the questions; and a
+ * closing call to action. Every word is in the HTML, from src/strings.landing.en.ts; the islands' tables speak the
+ * room's catalogue (components/landing/catalogue.ts).
+ *
+ * Loading order: the hero's static frame (the island's server render, at the size the island keeps), the ways in and
+ * the claims are HTML and CSS. The one inline script wires the ways in. The hero's island loads when it is visible,
+ * which is at once; each tile's island loads only when the tile scrolls into view (client:visible).
+ */
+import { SiteBento, SiteCallToAction, SiteFeature, SiteField, SiteForm, SiteHero, SiteSubmit } from 'basalt-ui/static'
+import { landingMessages } from '../components/landing/catalogue.ts'
+import { DecksTile } from '../components/landing/decks-tile.tsx'
+import { demoFrames } from '../components/landing/frames.ts'
+import { GrowTile } from '../components/landing/grow-tile.tsx'
+import { HeroTable } from '../components/landing/hero-island.tsx'
+import { formatMessage } from '../components/landing/icu.ts'
+import { insightFigures } from '../components/landing/insights.ts'
+import { InsightsTile } from '../components/landing/insights-tile.tsx'
+import { InviteTile } from '../components/landing/invite-tile.tsx'
+import { RevealTile } from '../components/landing/reveal-tile.tsx'
+import Questions from '../components/schema/questions.astro'
 import SoftwareApplication from '../components/schema/software-application.astro'
 import Base from '../layouts/base.astro'
+import { siteOrigin } from '../lib/site.ts'
+import { landing as words } from '../strings.landing.en.ts'
+
+const locale = 'en'
+const messages = landingMessages(locale)
+const figures = insightFigures()
+const frames = demoFrames()
+const agreed = `${messages.insights.consensus}: ${formatMessage(words.features.insights.agreed, { agreed: figures.agreed, rounds: figures.rounds }, locale)}`
+const inviteLink = `${new URL(siteOrigin).host}/room/${words.demo.slug}#${encodeURIComponent(words.demo.password)}`
+const tile = words.features
+const stepTitle = (no: number, title: string) => formatMessage(words.round.step, { no, title }, locale)
 ---
 
-<Base description="The best free planning poker app for agile teams and story point estimation. Incredibly user-friendly planning tool. Open source and privacy focused.">
+<Base description={words.description} landing>
   <SoftwareApplication slot="structured-data" />
-  <h1>Free-Planning-Poker.com</h1>
-
-  <section id="features">
-    <h2>Powerful Yet Simple</h2>
-    <h3>Essential Features for Effective Sprint Planning</h3>
-    <div>
-      <p><strong>Share Room URL</strong> - Click the room name to copy the URL.</p>
-      <p><strong>Room Reset</strong> - Reset all votes with a single tap.</p>
-      <p><strong>Spectator Mode</strong> - For those who are not involved in estimations.</p>
-      <p><strong>Auto Show</strong> - Automatically reveal estimations once everyone has voted.</p>
+  <SiteHero
+    eyebrow={words.hero.eyebrow}
+    title={words.hero.title}
+    description={words.hero.description}
+    actions={[{ href: words.start.href, label: words.start.text, primary: true }]}
+  >
+    <div class="flex flex-col gap-6" data-ways>
+      <section class="flex flex-col gap-2" data-join aria-labelledby="join-heading">
+        <h2 id="join-heading" class="font-head text-md font-semibold">{words.join.heading}</h2>
+        <SiteForm action={words.back.href} method="get">
+          <SiteField label={words.join.label} name="join" type="text" autoComplete="off" description={words.join.hint} />
+          <p id="join-error" class="text-sm" role="alert" data-join-error hidden>{words.join.invalid}</p>
+          <SiteSubmit>{words.join.submit}</SiteSubmit>
+        </SiteForm>
+      </section>
+      <nav class="flex flex-col gap-2" data-back aria-label={words.back.heading}>
+        <h2 class="font-head text-md font-semibold" data-back-rooms hidden>{words.back.heading}</h2>
+        <ul class="flex flex-col gap-1" data-back-list data-back-rooms hidden></ul>
+        <a href={words.back.href}>{words.back.all}</a>
+      </nav>
     </div>
-    <div>
-      <p>
-        <strong>Voting analytics</strong> - Gain insights into participation, efficiency, and trends in your voting
-        sessions. To improve your sprint planning in the future.
-      </p>
-    </div>
-    <div>
-      <p><strong>User Settings</strong> Change your username and toggle sounds and popup notifications.</p>
-    </div>
-    <div>
-      <p><strong>Roadmap</strong> - There is much more to come!</p>
-      <p><a href="/roadmap">Go to Roadmap</a></p>
-    </div>
-  </section>
+    <figure slot="media" class="flex flex-col gap-2" data-hero>
+      <HeroTable client:visible frames={frames.hero} words={messages.app} locale={locale} />
+      <figcaption class="text-sm text-muted-foreground">{words.hero.figure}</figcaption>
+    </figure>
+  </SiteHero>
 
-  <section id="privacy">
-    <h2>Protecting Your Privacy</h2>
-    <h3>
-      Our approach is clear: no cookies, no third-party tracking, your IP is never stored — built around GDPR
-      principles.
-    </h3>
-    <p>
-      <a href="/privacy">Full Privacy Policy</a>
-      <a href="https://github.com/jkrumm/free-planning-poker" target="_blank" rel="noopener noreferrer">GitHub</a>
-    </p>
-    <ul>
-      <li>No cookies</li>
-      <li>GDPR Compliant</li>
-      <li>No IP Stored</li>
-      <li>Anonymized Analytics</li>
-      <li>Open Source</li>
-    </ul>
-  </section>
+  <div id="privacy">
+    <SiteBento title={words.claims.heading} description={words.claims.description}>
+      {
+        words.claims.items.map((item, nth) => (
+          <SiteFeature title={item.claim} description={item.fact} span={nth === 3 ? 'wide' : undefined} />
+        ))
+      }
+    </SiteBento>
+  </div>
 
-  <section id="guide">
-    <h2>Planning Poker Guide</h2>
-    <p>
-      Discover how Planning Poker helps Agile teams efficiently plan sprints using story points. Understand the benefits
-      of anonymity and gamification in achieving accurate task estimations.
-    </p>
-    <p><a href="/guide">Planning Poker Guide</a></p>
-  </section>
+  <div id="features">
+    <SiteBento title={tile.heading} description={tile.description}>
+      <SiteFeature title={tile.reveal.title} description={tile.reveal.text} span="tall">
+        <div data-tile="reveal"><RevealTile client:visible frames={frames.reveal} words={messages.app} locale={locale} /></div>
+      </SiteFeature>
+      <SiteFeature title={tile.grow.title} description={tile.grow.text} span="tall">
+        <div data-tile="grow"><GrowTile client:visible frames={frames.grow} words={messages.app} locale={locale} /></div>
+      </SiteFeature>
+      <SiteFeature title={tile.decks.title} description={tile.decks.text} span="tall">
+        <div data-tile="decks">
+          <DecksTile
+            client:visible
+            frame={frames.decks}
+            words={messages.app}
+            locale={locale}
+            label={tile.decks.switch}
+            names={tile.decks.names}
+          />
+        </div>
+      </SiteFeature>
+      <SiteFeature title={tile.insights.title} description={tile.insights.text} span="wide">
+        <div data-tile="insights" class="w-full">
+          <InsightsTile
+            client:visible
+            words={messages.insights}
+            figures={figures}
+            agreed={agreed}
+            topics={tile.insights.topics}
+            locale={locale}
+          />
+        </div>
+      </SiteFeature>
+      <SiteFeature title={tile.invite.title} description={tile.invite.text}>
+        <div data-tile="invite">
+          <InviteTile
+            client:visible
+            frame={frames.invite}
+            words={messages.app}
+            invite={messages.access}
+            locale={locale}
+            link={inviteLink}
+            password={words.demo.password}
+          />
+        </div>
+      </SiteFeature>
+    </SiteBento>
+  </div>
 
-  <section id="contact">
-    <h2>Reach Out to Us</h2>
-    <p>
-      Your input is valuable to us!<br />Feedback, questions, feature suggestions, or if you want to contribute, we’re
-      here to listen and assist.
-    </p>
-    <p><a href="/contact">Contact Form</a></p>
-  </section>
+  <div id="how-it-works">
+    <SiteBento title={words.round.heading} description={words.round.description}>
+      {
+        words.round.steps.map((step, nth) => (
+          <SiteFeature
+            title={stepTitle(nth + 1, step.title)}
+            description={step.text}
+            span={nth === 1 || nth === 2 ? 'wide' : undefined}
+          />
+        ))
+      }
+    </SiteBento>
+  </div>
+
+  <div id="open-source">
+    <SiteCallToAction
+      title={words.open.heading}
+      description={words.open.text}
+      actions={[
+        { href: words.open.repository.href, label: words.open.repository.text },
+        { href: words.open.selfHosting.href, label: words.open.selfHosting.text },
+        { href: words.open.licence.href, label: words.open.licence.text },
+      ]}
+    />
+  </div>
+
+  <Questions questions={words.questions} list="details" title={words.questionsTitle} />
+
+  <div data-cta="footer">
+    <SiteCallToAction
+      title={words.band.title}
+      description={words.band.text}
+      actions={[{ href: words.start.href, label: words.start.text, primary: true }]}
+    />
+  </div>
+  <script src="../components/landing/ways.client.ts"></script>
 </Base>
