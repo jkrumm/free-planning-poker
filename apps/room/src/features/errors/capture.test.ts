@@ -43,3 +43,39 @@ test('an uncaught error produces one record, an event with no error none', () =>
   dispatch('pagehide')
   expect(records().map((record) => record.attributes[ATTR.ACTION])).toEqual(['error'])
 })
+
+const EXTENSION_FRAME = '    at h (chrome-extension://abcdefgh/executors/200.js:1:761)'
+const APP_FRAME = '    at send (https://example.com/assets/index.js:2:10)'
+const stackOf = (...lines: string[]) => ({ stack: lines.join('\n') })
+
+test("an extension's rejection or error is not recorded, in any engine's stack format", () => {
+  const { dispatch, records } = page()
+  const stacks = [
+    // V8 repeats the message, which may name a URL of ours, and adds frames with no script.
+    stackOf('TypeError: https://example.com/', EXTENSION_FRAME, '    at Array.map (<anonymous>)'),
+    stackOf('f@moz-extension://id/a.js:1:2', ''),
+    stackOf('@safari-extension://id/a.js:1:2'),
+    stackOf('safari-web-extension://id/a.js:1:2'),
+    stackOf('@webkit-masked-url://hidden/:1:2', '[native code]'),
+  ]
+  for (const reason of stacks) dispatch('unhandledrejection', { reason })
+  dispatch('error', { error: stacks[0] })
+  dispatch('error', { error: 'thrown text', filename: 'chrome-extension://id/a.js' })
+  dispatch('pagehide')
+  expect(records()).toEqual([])
+})
+
+test('a failure with a frame of the app, or with no location, is recorded', () => {
+  const { dispatch, records } = page()
+  const reasons = [
+    stackOf('TypeError: boom', EXTENSION_FRAME, APP_FRAME),
+    stackOf('f@moz-extension://id/a.js:1:2', 'https://example.com/assets/index(1).js:3:4'),
+    stackOf('Error: chrome-extension://id/a.js did not answer'),
+    'rejected with a string',
+    undefined,
+  ]
+  for (const reason of reasons) dispatch('unhandledrejection', { reason })
+  dispatch('error', { error: 'thrown text', filename: 'https://example.com/assets/index.js' })
+  dispatch('pagehide')
+  expect(records()).toHaveLength(reasons.length + 1)
+})
