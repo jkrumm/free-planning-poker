@@ -10,27 +10,26 @@ import { socialImageSize } from './social.ts'
 const { canvas, ink, brand } = tokens.schemes.light
 const inkMuted = tokens.schemes.light['ink-muted']
 
-// Inter (OFL), the Latin subset of @fontsource/inter in two weights. satori reads TrueType, OpenType and WOFF, not WOFF2.
+// Inter (OFL), the Latin subset of @fontsource/inter in two weights, and behind it Noto Sans SC (OFL) for the glyphs of
+// the Chinese page, which Inter lacks. satori reads TrueType, OpenType and WOFF, not WOFF2.
 // Resolved through require: import.meta.resolve is not available while Vite loads astro.config.ts, which imports this.
-const fontDir = join(
-  dirname(createRequire(import.meta.url).resolve('@fontsource/inter/package.json')),
-  'files',
-)
-const font = (file: string) => readFileSync(join(fontDir, file))
-const fonts = [
+const require = createRequire(import.meta.url)
+const font = (family: string, file: string) =>
+  readFileSync(join(dirname(require.resolve(`@fontsource/${family}/package.json`)), 'files', file))
+const fonts = ([400, 700] as const).flatMap((weight) => [
   {
     name: 'Inter',
-    data: font('inter-latin-400-normal.woff'),
-    weight: 400 as const,
+    data: font('inter', `inter-latin-${weight}-normal.woff`),
+    weight,
     style: 'normal' as const,
   },
   {
-    name: 'Inter',
-    data: font('inter-latin-700-normal.woff'),
-    weight: 700 as const,
+    name: 'Noto Sans SC',
+    data: font('noto-sans-sc', `noto-sans-sc-chinese-simplified-${weight}-normal.woff`),
+    weight,
     style: 'normal' as const,
   },
-]
+])
 
 const padding = 72
 const contentWidth = socialImageSize.width - 2 * padding
@@ -68,7 +67,7 @@ function template(input: { siteName: string; title: string; description: string 
       backgroundColor: canvas,
       color: ink,
       borderBottom: `16px solid ${brand}`,
-      fontFamily: 'Inter',
+      fontFamily: 'Inter, Noto Sans SC',
     },
     [
       box({ fontSize: 32, fontWeight: 700 }, input.siteName),

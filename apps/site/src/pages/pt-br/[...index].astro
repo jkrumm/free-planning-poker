@@ -1,0 +1,10 @@
+---
+// A translated landing page: no page in a production build while its language is a draft (data/landing-languages.ts).
+import Page from '../../components/landing/page.astro'
+import { translatedPaths } from '../../lib/landing.ts'
+import { target } from '../../lib/target.ts'
+
+export const getStaticPaths = () => translatedPaths('pt-br', target)
+---
+
+<Page locale="pt-br" />

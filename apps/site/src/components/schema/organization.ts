@@ -19,29 +19,37 @@ export type WebSiteData = {
   alternateName: string
   url: string
   description: string
-  inLanguage: 'en'
+  inLanguage: string
 }
 
-export function organization(): OrganizationData {
+/** What a translated page says of the site in its own language. */
+export type Translated = { description?: string; language?: string }
+
+export function organization({
+  description = identity.description,
+}: Translated = {}): OrganizationData {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: identity.name,
     alternateName: identity.alternateName,
     url: identity.origin,
-    description: identity.description,
+    description,
     sameAs: identity.sameAs,
   }
 }
 
-export function webSite(): WebSiteData {
+export function webSite({
+  description = identity.description,
+  language = 'en',
+}: Translated = {}): WebSiteData {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: identity.name,
     alternateName: identity.alternateName,
     url: identity.origin,
-    description: identity.description,
-    inLanguage: 'en',
+    description,
+    inLanguage: language,
   }
 }

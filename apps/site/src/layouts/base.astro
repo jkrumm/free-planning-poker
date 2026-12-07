@@ -8,11 +8,13 @@ import WebSite from '../components/schema/web-site.astro'
 import { breadcrumbs } from '../lib/breadcrumbs.ts'
 import { canonicalPath } from '../lib/canonical.ts'
 import { footerGroups, headerLinks } from '../lib/chrome.ts'
+import type { LandingLocale } from '../data/landing-languages.ts'
+import { alternatesOf, landingLanguage } from '../lib/landing.ts'
 import { shownSections } from '../lib/entries.ts'
 import { donationUrl } from '../lib/site.ts'
 import { socialImagePath, socialImageSize } from '../lib/social.ts'
 import { umamiTags } from '../lib/umami.ts'
-import { strings } from '../strings.en.ts'
+import { strings, type ChromeStrings } from '../strings.en.ts'
 
 interface Props {
   /** The page's own title; the home page passes none and gets the site title. */
@@ -26,26 +28,35 @@ interface Props {
   type?: 'website' | 'article'
   /** The landing page: basalt-ui's landing blocks bring their own width, gutters and measure, so the body is neither boxed nor wrapped in `Prose`. */
   landing?: boolean
+  /** The language of a landing page version; every other page is English. */
+  locale?: LandingLocale
+  /** The words of the header, the footer and the head, in that language. */
+  chrome?: ChromeStrings
 }
 
-const { title, description, draft = false, noindex = false, type = 'website', landing = false } = Astro.props
-const pageTitle = title ? strings.titlePrefix + title : strings.homeTitle
+const { title, description, draft = false, noindex = false, type = 'website', landing = false, locale = 'en', chrome = strings } = Astro.props
+const language = landingLanguage(locale)
+const pageTitle = title ? strings.titlePrefix + title : chrome.homeTitle
+// Only the landing page's published versions name one another (lib/landing.ts); every other page has none.
+const alternates = noindex || draft ? [] : alternatesOf(canonicalPath(Astro.url.pathname))
 const canonical = new URL(canonicalPath(Astro.url.pathname), Astro.site).href
 const robots = draft || noindex ? 'noindex, nofollow' : 'index, follow'
 // social-images.ts writes the file at the end of the build, from this page's og:title and og:description.
 const socialImage = new URL(socialImagePath(Astro.url.pathname), Astro.site).href
 // A page that is kept out of every index has no trail to show.
-const crumbs = noindex || draft ? [] : breadcrumbs(Astro.url.pathname, title ?? pageTitle)
+const crumbs = noindex || draft || landing ? [] : breadcrumbs(Astro.url.pathname, title ?? pageTitle)
 const year = new Date().getFullYear()
 // /blog, /docs and /vs exist only while this build shows an entry of them (src/pages/blog, the generic [section] route), so the
 // header and the footer link them on the same condition.
 const visible = await shownSections()
-const links = headerLinks(visible, canonicalPath(Astro.url.pathname))
-const groups = footerGroups(visible, donationUrl)
+const links = headerLinks(visible, canonicalPath(Astro.url.pathname), chrome)
+const groups = footerGroups(visible, donationUrl, chrome)
+// The site's description in the structured data: a translated page says it in its own language.
+const translated = locale === 'en' ? {} : { description, language: language.tag }
 ---
 
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang={language.tag} dir="ltr">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -53,9 +64,10 @@ const groups = footerGroups(visible, donationUrl)
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {alternates.map(({ hreflang, href }) => <link rel="alternate" hreflang={hreflang} href={href} />)}
     <meta name="robots" content={robots} />
     <meta property="og:site_name" content={strings.siteName} />
-    <meta property="og:locale" content="en" />
+    <meta property="og:locale" content={language.ogLocale} />
     <meta property="og:type" content={type} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
@@ -68,20 +80,20 @@ const groups = footerGroups(visible, donationUrl)
     <meta name="twitter:card" content="summary_large_image" />
     <BasaltFonts />
     <Fragment set:html={umamiTags} />
-    <Organization />
-    <WebSite />
+    <Organization {...translated} />
+    <WebSite {...translated} />
     <slot name="structured-data" />
     {crumbs.length > 0 && <BreadcrumbList crumbs={crumbs} />}
   </head>
   <body id="top" class="flex min-h-svh flex-col">
-    <SiteHeader links={links} navLabel={strings.navLabel} menuLabel={strings.menuLabel}>
-      <a slot="brand" href="/">{strings.siteName}</a>
+    <SiteHeader links={links} navLabel={chrome.navLabel} menuLabel={chrome.menuLabel}>
+      <a slot="brand" href={language.path}>{strings.siteName}</a>
       <Fragment slot="actions">
-        <a href={strings.start.href} class={buttonVariants({ variant: 'primary', size: 'sm' })}>{strings.start.text}</a>
-        <ThemeSwitch label={strings.theme.group} labels={strings.theme.options} />
+        <a href={chrome.start.href} class={buttonVariants({ variant: 'primary', size: 'sm' })}>{chrome.start.text}</a>
+        <ThemeSwitch label={chrome.theme.group} labels={chrome.theme.options} />
       </Fragment>
     </SiteHeader>
-    {draft && <p>{strings.draftLine}</p>}
+    {draft && <p>{chrome.draftLine}</p>}
     {
       landing ? (
         <main class="@container flex-1">
@@ -95,14 +107,14 @@ const groups = footerGroups(visible, donationUrl)
         </main>
       )
     }
-    <SiteFooter label={strings.footerLabel} groups={groups}>
-      <a slot="brand" href="/">{strings.siteName}</a>
+    <SiteFooter label={chrome.footerLabel} groups={groups}>
+      <a slot="brand" href={language.path}>{strings.siteName}</a>
       <p>
-        © {year} • <a href={strings.releases.href}>{strings.releases.text}</a> •
-        <a href={strings.license.href}>{strings.license.text}</a>
+        © {year} • <a href={chrome.releases.href}>{chrome.releases.text}</a> •
+        <a href={chrome.license.href}>{chrome.license.text}</a>
       </p>
-      <p>{strings.credit}</p>
-      <p><a href="#top">{strings.backToTop}</a></p>
+      <p>{chrome.credit}</p>
+      <p><a href="#top">{chrome.backToTop}</a></p>
     </SiteFooter>
   </body>
 </html>

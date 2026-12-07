@@ -1,6 +1,10 @@
 ---
-import { webSite } from './organization.ts'
+import { webSite, type Translated } from './organization.ts'
 import { jsonLd } from './json-ld.ts'
+
+type Props = Translated
+
+const said: Props = Astro.props
 ---
 
-<script type="application/ld+json" is:inline set:html={jsonLd(webSite())} />
+<script type="application/ld+json" is:inline set:html={jsonLd(webSite(said))} />

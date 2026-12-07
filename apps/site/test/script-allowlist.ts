@@ -1,4 +1,5 @@
 import { BEFORE_SEND_GLOBAL, UMAMI_SCRIPT_SRC } from '@fpp/telemetry/umami-script'
+import { LANDING_LANGUAGES } from '../src/data/landing-languages.ts'
 import type { AllowedScript } from './scripts.ts'
 
 // The site ships no JavaScript of its own beyond what is listed here. An entry names a script or an emitted file and says
@@ -61,11 +62,17 @@ const landingChunks = [
   reason: `v9-site-landing: a file of the landing page's islands (${name}), imported when its island is in view.`,
 }))
 
+// The landing page and its translations, which are the same page.
+const landingPages = [
+  'index.html',
+  ...LANDING_LANGUAGES.slice(1).map((language) => `${language.locale}.html`),
+]
+
 export const allowlist: readonly AllowedScript[] = [
   ...islandChunks,
   ...landingChunks,
   {
-    match: '_astro/index.astro_astro_type_script_index_0_lang.',
+    match: '_astro/page.astro_astro_type_script_index_0_lang.',
     reason:
       "v9-site-landing: the landing page's ways-in script (src/components/landing/ways.client.ts), emitted as a file because it shares the room's value parsers with the islands. Loaded at first paint, not when an island is in view.",
   },
@@ -80,22 +87,23 @@ export const allowlist: readonly AllowedScript[] = [
     reason:
       "v9-site-stats: Astro's astro-island element, which hydrates one island from the props written beside it.",
   },
-  {
-    match: 'index.html: <script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()}',
-    reason:
-      "v9-site-landing: Astro's client:visible directive on the landing page: an IntersectionObserver that imports an island's files when it is first in view, the hero's at once and each tile's when it scrolls in.",
-  },
-  {
-    match: 'index.html: <script>(function(){function e(t){"@babel/helpers - typeof"',
-    reason:
-      "v9-site-landing: Astro's astro-island element on the landing page, which hydrates one island from the props written beside it.",
-  },
-  {
-    match:
-      'index.html: <script type="module" src="/_astro/index.astro_astro_type_script_index_0_lang.',
-    reason:
-      'v9-site-landing: the ways in (src/components/landing/ways.client.ts): the join field opens the room it names or says what to type, Back to lists the last rooms of this device, and each way counts one landing_cta. Without it the join form goes to /room and Back to is a link to /room.',
-  },
+  ...landingPages.flatMap((page) => [
+    {
+      match: `${page}: <script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()}`,
+      reason:
+        "v9-site-landing: Astro's client:visible directive on the landing page: an IntersectionObserver that imports an island's files when it is first in view, the hero's at once and each tile's when it scrolls in.",
+    },
+    {
+      match: `${page}: <script>(function(){function e(t){"@babel/helpers - typeof"`,
+      reason:
+        "v9-site-landing: Astro's astro-island element on the landing page, which hydrates one island from the props written beside it.",
+    },
+    {
+      match: `${page}: <script type="module" src="/_astro/page.astro_astro_type_script_index_0_lang.`,
+      reason:
+        'v9-site-landing: the ways in (src/components/landing/ways.client.ts): the join field opens the room it names or says what to type, Back to lists the last rooms of this device, and each way counts one landing_cta. Without it the join form goes to /room and Back to is a link to /room.',
+    },
+  ]),
   {
     match: '.html: <script>(function(){var d=document.documentElement,a="data-theme",c=null,v;',
     reason:

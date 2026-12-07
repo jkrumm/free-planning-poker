@@ -11,6 +11,7 @@ import {
   sectionsOf,
   textOf,
   visibleText,
+  landingFile,
 } from './output.ts'
 import { executableIn } from './scripts.ts'
 
@@ -95,7 +96,10 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
       )
       if (own.length > 0) withScript.push(page)
     }
-    // analytics.html and index.html: the loaders of their islands; index.html: the ways in (script-allowlist.ts).
-    expect(withScript.toSorted()).toEqual(['analytics.html', 'contact.html', 'index.html'])
+    // analytics.html and the landing page: the loaders of their islands; the landing page also the ways in
+    // (script-allowlist.ts). Its translations are the same page.
+    expect(
+      withScript.filter((page) => page === 'index.html' || !landingFile.test(page)).toSorted(),
+    ).toEqual(['analytics.html', 'contact.html', 'index.html'])
   })
 })
