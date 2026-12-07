@@ -55,6 +55,7 @@ test('every allowlist entry names its page and gives a reason', () => {
       'sparkline',
       'stat-card-parts',
       'stat-row',
+      'confetti.module',
       'index.astro_astro_type_script_index_0_lang',
     ].map((name) => `_astro/${name}.`),
     'analytics.html: <script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()}',
