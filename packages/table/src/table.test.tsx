@@ -16,14 +16,14 @@ import { CONTAINERS, SCENARIOS } from './scenarios.ts'
 import { joinNames } from './result.ts'
 import { PokerTable } from './table.tsx'
 
-function render(view: View, now: number, size: TableSize, docked = false) {
+function render(view: View, now: number, size: TableSize, docked = false, messages = MESSAGES) {
   const html = renderToStaticMarkup(
     <PokerTable
       view={view}
       now={now}
       size={size}
       preferences={{ calm: false, reducedMotion: true, sound: false, theme: 'light' }}
-      messages={MESSAGES}
+      messages={messages}
       onIntent={() => undefined}
       effects={[]}
       docked={docked}
@@ -191,6 +191,36 @@ describe('a docked table, whose host shows the round', () => {
       ),
     ).toBe(true)
   })
+})
+
+test('a host with no words for the result and Decide gets plain tallies and each card as a sentence', () => {
+  const { view, now } = lastFrames.get('5-split-reveal')!
+  const light = { ...MESSAGES, result: undefined, decide: undefined }
+  const document = render(view, now, CONTAINERS[0], false, light)
+  expect(document.body.textContent).toContain('2 × 5')
+  expect(buttons(document, MESSAGES.settle(view.activity.rounds[0]!.deck.cards[4]!))).toHaveLength(
+    1,
+  )
+})
+
+test('the table’s static imports reach no basalt-ui table, chart or card panel', () => {
+  const seen = new Set<string>()
+  const heavy: string[] = []
+  const walk = (file: string) => {
+    if (seen.has(file)) return
+    seen.add(file)
+    const source = readFileSync(join(import.meta.dir, file), 'utf8')
+    // Static imports only: a type is erased, and `import()` loads when it runs.
+    for (const [, from] of source.matchAll(
+      /^(?:import|export)(?! type\b)(?:[^'";]*?\bfrom)?\s*'([^']+)'/gm,
+    )) {
+      if (/^basalt-ui\/(table|charts|cards)\b/.test(from!)) heavy.push(`${file}: ${from}`)
+      else if (/^\.\/.*\.tsx?$/.test(from!)) walk(from!)
+    }
+  }
+  walk('./entry.tsx')
+  expect(seen).toContain('./plain.tsx')
+  expect(heavy).toEqual([])
 })
 
 describe('the floor of the scorecard, where no browser is needed', () => {

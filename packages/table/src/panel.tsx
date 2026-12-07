@@ -13,7 +13,6 @@ import { Bars } from 'basalt-ui/charts'
 import { DELAY, type Vars } from './motion.ts'
 import type { PanelProps } from './result.ts'
 import {
-  Plain,
   VotersTable,
   markOf,
   toneOf,
@@ -143,7 +142,8 @@ export function ResultPanel({
       }
     })
   }, [result, decided, words])
-  if (words === undefined) return <Plain result={result} messages={messages} />
+  // A host that sends no words for a panel gets table.tsx's plain tallies, and never loads this module.
+  if (words === undefined) return null
 
   const full = result.revealed
   // A round that agreed has one bar and one row, and the felt says the rest: no chart, no foot.

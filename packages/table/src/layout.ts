@@ -80,6 +80,23 @@ export type LayoutInput = {
   readonly reactionCount: number
   /** The host draws the round's strip (`TableProps.docked`): no bar above the table. */
   readonly docked?: boolean
+  /** The cards the next steps offer to decide on; `grouped` where one word labels them all (`messages.decide`). */
+  readonly settles?: { readonly count: number; readonly grouped: boolean }
+}
+
+/**
+ * The lines of the next steps on a narrow box, counted rather than left to the browser, so they stand inside the box
+ * in every language: the cards to decide on (one group on one line, whole sentences two to a line), then vote again
+ * and the next topic, which a docked table leaves to its host.
+ */
+export function stepLines({ docked = false, settles }: LayoutInput): number {
+  const offered =
+    settles === undefined || settles.count === 0
+      ? 0
+      : settles.grouped
+        ? 1
+        : Math.ceil(settles.count / 2)
+  return Math.max(1, offered + (docked ? 0 : 1))
 }
 
 const clamp = (low: number, value: number, high: number) => Math.min(high, Math.max(low, value))
@@ -414,6 +431,8 @@ export function layoutOf(input: LayoutInput): Layout {
   const bar: Rect = { x: pad, y: pad, w: box.w - 2 * pad, h: docked ? 0 : wide ? 40 : 38 }
   const top = docked ? pad : bar.y + bar.h + (wide ? 12 : 4)
   const stepsH = wide ? 44 : 40
+  // Every line of the next steps on a narrow box takes its height from the result over them, never from the table.
+  const actionsH = stepsH * stepLines(input)
   // On a narrow box the reactions are a row of their own at the head of the strip under the table; on a wide one
   // they stand at the end of that strip, beside the hand, which leaves them their room on both sides so it stays
   // under the middle of the table.
@@ -512,10 +531,10 @@ export function layoutOf(input: LayoutInput): Layout {
 
   const panel: Rect = wide
     ? { x: box.w - pad - sideW, y: top, w: sideW, h: box.h - pad - top }
-    : { x: dock.x, y: dock.y + reactRow, w: dock.w, h: dock.h - reactRow - stepsH - 4 }
+    : { x: dock.x, y: dock.y + reactRow, w: dock.w, h: dock.h - reactRow - actionsH - 4 }
   const actions: Rect = wide
     ? { x: dock.x, y: dock.y + dock.h - 46, w: dock.w, h: 44 }
-    : { x: dock.x, y: dock.y + dock.h - stepsH, w: dock.w, h: stepsH }
+    : { x: dock.x, y: dock.y + dock.h - actionsH, w: dock.w, h: actionsH }
 
   return {
     mode,

@@ -4,7 +4,7 @@
  * card in front of it.
  */
 import { describe, expect, test } from 'bun:test'
-import { layoutOf, type Layout, type Rect } from './layout.ts'
+import { layoutOf, stepLines, type Layout, type LayoutInput, type Rect } from './layout.ts'
 
 const WIDTHS = [
   360, 375, 390, 412, 480, 600, 700, 768, 900, 1024, 1099, 1100, 1280, 1440, 1600, 1920,
@@ -77,6 +77,35 @@ describe('the layout', () => {
           }
           expect(problems).toEqual([])
         })
+
+  // A button is 32 px high and two lines keep 8 px between them.
+  test('360 x 640, a split reveal: every line of the next steps and the result over them lie inside the box', () => {
+    const split: [LayoutInput['settles'], boolean, number][] = [
+      [{ count: 2, grouped: true }, false, 2],
+      [{ count: 3, grouped: false }, false, 3],
+      [{ count: 2, grouped: true }, true, 1],
+      [undefined, false, 1],
+    ]
+    for (const [settles, docked, lines] of split)
+      for (const players of [2, 5, 9, 15, 30]) {
+        const input: LayoutInput = {
+          size: { width: 360, height: 640 },
+          players,
+          handCount: HAND,
+          reactionCount: REACTIONS,
+          docked,
+          settles,
+        }
+        const { actions, panel, box, table } = layoutOf(input)
+        expect(stepLines(input)).toBe(lines)
+        expect(inside(actions, box)).toBe(true)
+        expect(actions.h).toBeGreaterThanOrEqual(lines * 32 + (lines - 1) * 8)
+        expect(overlap(panel, actions)).toBe(false)
+        // A head and a row of the result stay over the steps, and the table does not move for them.
+        expect(panel.h).toBeGreaterThanOrEqual(60)
+        expect(table).toEqual(layoutOf({ ...input, settles: undefined }).table)
+      }
+  })
 
   test('a seat at the edge of the box counts as outside it', () => {
     const layout = layoutOf({

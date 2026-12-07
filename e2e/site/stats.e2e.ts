@@ -56,8 +56,14 @@ test('no script of an island is requested before the island is visible', async (
   await page.locator('[data-stats="figures"]').scrollIntoViewIfNeeded()
   await expect.poll(() => asked.some(chunk('figures'))).toBe(true)
   await page.waitForLoadState('networkidle')
-  for (const name of ['weeks', 'cards', 'when', 'bars'])
-    expect(asked.filter(chunk(name)), name).toEqual([])
+  // Each island by the file its element names: the build cuts other chunks of the same name (basalt-ui's card words).
+  for (const name of ['weeks', 'cards', 'when']) {
+    const island = page.locator(`astro-island:has([data-stats="${name}"])`)
+    const file = await island.getAttribute('component-url')
+    expect(file, name).toContain(`/_astro/${name}.`)
+    expect(asked, name).not.toContain(file)
+  }
+  expect(asked.filter(chunk('bars')), 'bars').toEqual([])
 
   await page.locator('[data-stats="when"]').scrollIntoViewIfNeeded()
   await expect.poll(() => asked.some(chunk('when'))).toBe(true)
