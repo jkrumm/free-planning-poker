@@ -444,7 +444,10 @@ export function layoutOf(input: LayoutInput): Layout {
   // The result of a room of nine is a head and four rows there, so the strip keeps that much under the reactions
   // and over the next steps; a large room needs the height for its seats and scrolls its result.
   const free = box.h - pad - top - 6
-  const tallTable = round(clamp(free * 0.5, free - (players > 12 ? 226 : 240), mainW * 1.25))
+  // A docked table keeps the same strip for a large room: its hand must not move down (below, handTop).
+  const tallTable = round(
+    clamp(free * 0.5, free - (players > 12 && !docked ? 226 : 240), mainW * 1.25),
+  )
   const tallDock = free - tallTable
 
   // The hand: one straight row; rows of large cards where a row would crowd (a phone, a long deck).
