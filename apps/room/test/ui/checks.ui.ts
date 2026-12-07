@@ -50,6 +50,34 @@ test('axe finds a planted contrast violation as color-contrast', async ({ page }
   expect((await accessibilityFindings(page)).failing.join('\n')).toContain('serious color-contrast')
 })
 
+/** The fonts of the pinned image that hold Han glyphs; basalt-ui's own stack names the platforms' ones. */
+const HAN_FONTS = /Noto Sans (CJK|SC)|Source Han|WenQuanYi|PingFang|Microsoft YaHei/
+
+test('Chinese text renders with glyphs of an installed font, not as fallback boxes', async ({
+  page,
+}) => {
+  await mount(page, { ...SCREEN, locale: 'zh' })
+  const label = page.getByTestId('join-room')
+  const text = (await label.innerText()).trim()
+  expect(text).toMatch(/^\p{Script=Han}+$/u)
+  const session = await page.context().newCDPSession(page)
+  await session.send('DOM.enable')
+  await session.send('CSS.enable')
+  const { root } = await session.send('DOM.getDocument', { depth: -1 })
+  const { nodeId } = await session.send('DOM.querySelector', {
+    nodeId: root.nodeId,
+    selector: '[data-testid=join-room]',
+  })
+  const { fonts } = await session.send('CSS.getPlatformFontsForNode', { nodeId })
+  const han = fonts.filter((font) => HAN_FONTS.test(font.familyName))
+  expect({ fonts: fonts.map((font) => font.familyName), glyphs: sum(han) }).toMatchObject({
+    glyphs: Array.from(text).length,
+  })
+})
+
+const sum = (fonts: readonly { readonly glyphCount: number }[]) =>
+  fonts.reduce((total, font) => total + font.glyphCount, 0)
+
 test('the pseudo-locale brackets and lengthens every message, and motion follows the case', async ({
   page,
 }) => {

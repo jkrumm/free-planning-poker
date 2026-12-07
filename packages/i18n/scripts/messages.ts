@@ -1,5 +1,5 @@
 /**
- * The message check (rule strings.md): the catalogues match the code, English and German are complete, and no visible
+ * The message check (rule strings.md): the catalogues match the code, every language marked complete is complete, and no visible
  * attribute carries a literal. Literal text between JSX tags is oxlint's `react/jsx-no-literals`.
  *
  * - Extraction runs into the working tree, its result is compared with what was there, and the files are put back:

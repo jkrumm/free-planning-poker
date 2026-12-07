@@ -39,7 +39,11 @@ test('STATES selects by a part of the name or by a glob', () => {
     'room--status-gone--1920--light',
     'room--status-gone--360--dark',
     'room--status-gone--360--light',
+    'room--status-gone--360--light--es',
+    'room--status-gone--360--light--fr',
     'room--status-gone--360--light--pseudo',
+    'room--status-gone--360--light--pt-BR',
+    'room--status-gone--360--light--zh',
   ])
   expect(names('home--list--1280--*').toSorted()).toEqual([
     'home--list--1280--dark',

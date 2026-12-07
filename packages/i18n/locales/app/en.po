@@ -135,10 +135,6 @@ msgstr "Vote {label}"
 msgid "Median {value}"
 msgstr "Median {value}"
 
-#: ../../apps/room/src/shell/room-shell.tsx
-msgid "The room did not accept that."
-msgstr "The room did not accept that."
-
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "Change name"
 msgstr "Change name"
@@ -146,10 +142,6 @@ msgstr "Change name"
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "This address now leads to a different room than the one you remember."
 msgstr "This address now leads to a different room than the one you remember."
-
-#: ../../apps/room/src/table-entry.ts
-msgid "Stop the countdown"
-msgstr "Stop the countdown"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Break"
@@ -239,10 +231,6 @@ msgstr "Remove {name}"
 #: ../../apps/room/src/table-entry.ts
 msgid "{count} of {total} on {label}"
 msgstr "{count} of {total} on {label}"
-
-#: ../../apps/room/src/shell/status.tsx
-msgid "Reload"
-msgstr "Reload"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "Players"
@@ -387,6 +375,10 @@ msgid "Most common {value}"
 msgstr "Most common {value}"
 
 #: ../../apps/room/src/table-entry.ts
+msgid "Cancel the reveal"
+msgstr "Cancel the reveal"
+
+#: ../../apps/room/src/table-entry.ts
 msgid "Throw {emoji} at {name}"
 msgstr "Throw {emoji} at {name}"
 
@@ -418,6 +410,10 @@ msgstr "not voted yet"
 #: ../../apps/room/src/shell/status.tsx
 msgid "No seat"
 msgstr "No seat"
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "Reload page"
+msgstr "Reload page"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Face-down card"
@@ -456,6 +452,10 @@ msgstr "Connecting to the room…"
 #: ../../apps/room/src/table-entry.ts
 msgid "{seconds, plural, one {Revealing in # second} other {Revealing in # seconds}}"
 msgstr "{seconds, plural, one {Revealing in # second} other {Revealing in # seconds}}"
+
+#: ../../apps/room/src/shell/room-shell.tsx
+msgid "The room did not accept that. Try again."
+msgstr "The room did not accept that. Try again."
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Out of date"

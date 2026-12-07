@@ -83,7 +83,7 @@ msgstr "Stimmen pro Karte"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Take back my vote"
-msgstr "Meine Stimme zurücknehmen"
+msgstr "Stimme zurücknehmen"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/table-entry.ts
@@ -125,7 +125,7 @@ msgstr "Verbinde neu"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Reveal the cards to see who voted what."
-msgstr "Deckt die Karten auf, um zu sehen, wer was gewählt hat."
+msgstr "Decke die Karten auf, um zu sehen, wer was gewählt hat."
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Vote {label}"
@@ -135,10 +135,6 @@ msgstr "{label} wählen"
 msgid "Median {value}"
 msgstr "Median {value}"
 
-#: ../../apps/room/src/shell/room-shell.tsx
-msgid "The room did not accept that."
-msgstr "Der Raum hat das nicht angenommen."
-
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "Change name"
 msgstr "Namen ändern"
@@ -146,10 +142,6 @@ msgstr "Namen ändern"
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "This address now leads to a different room than the one you remember."
 msgstr "Diese Adresse führt jetzt zu einem anderen Raum als dem, den du kennst."
-
-#: ../../apps/room/src/table-entry.ts
-msgid "Stop the countdown"
-msgstr "Countdown anhalten"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Break"
@@ -240,13 +232,9 @@ msgstr "{name} entfernen"
 msgid "{count} of {total} on {label}"
 msgstr "{count} von {total} für {label}"
 
-#: ../../apps/room/src/shell/status.tsx
-msgid "Reload"
-msgstr "Neu laden"
-
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "Players"
-msgstr "Spielende"
+msgstr "Spieler"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Vote again"
@@ -315,7 +303,7 @@ msgstr "Gast {number}"
 #: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/table-entry.ts
 msgid "Spectators"
-msgstr "Zuschauende"
+msgstr "Zuschauer"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "Connection lost. Reconnecting…"
@@ -387,6 +375,10 @@ msgid "Most common {value}"
 msgstr "Am häufigsten {value}"
 
 #: ../../apps/room/src/table-entry.ts
+msgid "Cancel the reveal"
+msgstr "Aufdecken abbrechen"
+
+#: ../../apps/room/src/table-entry.ts
 msgid "Throw {emoji} at {name}"
 msgstr "{emoji} auf {name} werfen"
 
@@ -418,6 +410,10 @@ msgstr "wählt noch"
 #: ../../apps/room/src/shell/status.tsx
 msgid "No seat"
 msgstr "Kein Platz"
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "Reload page"
+msgstr "Seite neu laden"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Face-down card"
@@ -456,6 +452,10 @@ msgstr "Verbindung zum Raum wird aufgebaut …"
 #: ../../apps/room/src/table-entry.ts
 msgid "{seconds, plural, one {Revealing in # second} other {Revealing in # seconds}}"
 msgstr "{seconds, plural, one {Aufdecken in # Sekunde} other {Aufdecken in # Sekunden}}"
+
+#: ../../apps/room/src/shell/room-shell.tsx
+msgid "The room did not accept that. Try again."
+msgstr "Der Raum hat das nicht angenommen. Versuche es erneut."
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Out of date"
@@ -507,7 +507,7 @@ msgstr "Einstellungen öffnen"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Spread"
-msgstr "Spanne"
+msgstr "Streuung"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Round {no}"

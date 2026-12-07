@@ -268,7 +268,7 @@ function WinsCard(props: { readonly figures: Figures }) {
       phase="ready"
       empty={
         wins.length === 0
-          ? { cause: t`No topic has a final value yet. Settle one and its card appears here.` }
+          ? { cause: t`No topic has a final value yet. Set one and its card appears here.` }
           : null
       }
       chart={barsOf({

@@ -9,136 +9,136 @@ msgstr ""
 
 #: ../../apps/room/src/features/home/copied-notice.tsx
 msgid "Invite link copied."
-msgstr ""
+msgstr "邀请链接已复制。"
 
 #: ../../apps/room/src/features/home/home-page.tsx
 msgid "Free Planning Poker"
-msgstr ""
+msgstr "Free Planning Poker"
 
 #: ../../apps/room/src/features/home/your-rooms.tsx
 msgid "Undo"
-msgstr ""
+msgstr "撤销"
 
 #: ../../apps/room/src/features/home/create-card.tsx
 #: ../../apps/room/src/features/home/join-card.tsx
 msgid "That name is taken. Try another."
-msgstr ""
+msgstr "该名称已被占用。请换一个。"
 
 #: ../../apps/room/src/features/home/your-rooms.tsx
 msgid "Remove {name} from your rooms"
-msgstr ""
+msgstr "从你的房间中移除 {name}"
 
 #: ../../apps/room/src/features/home/join-card.tsx
 msgid "There is no room at /room/{free}."
-msgstr ""
+msgstr "/room/{free} 没有房间。"
 
 #: ../../apps/room/src/features/home/join-card.tsx
 msgid "Start a new room"
-msgstr ""
+msgstr "开一个新房间"
 
 #: ../../apps/room/src/features/home/join-card.tsx
 msgid "That is not a room link, number or name. Check it and try again."
-msgstr ""
+msgstr "这不是房间链接、编号或名称。请检查后重试。"
 
 #: ../../apps/room/src/features/home/create-card.tsx
 msgid "Start planning"
-msgstr ""
+msgstr "开始估算"
 
 #: ../../apps/room/src/features/home/join-card.tsx
 msgid "Join a room"
-msgstr ""
-
-#: ../../apps/room/src/features/home/room-list.tsx
-msgid "Locked"
-msgstr ""
-
-#: ../../apps/room/src/features/home/home-page.tsx
-msgid "Estimate together"
-msgstr ""
-
-#: ../../apps/room/src/features/home/your-rooms.tsx
-msgid "Pin {name}"
-msgstr ""
-
-#: ../../apps/room/src/features/home/room-list.tsx
-msgid "No room here now"
-msgstr ""
+msgstr "加入房间"
 
 #: ../../apps/room/src/features/home/switcher.tsx
 #: ../../apps/room/src/features/home/your-rooms.tsx
-msgid "Rooms you open on this device show up here."
-msgstr ""
+msgid "Start or join a room and it shows up here."
+msgstr "创建或加入一个房间，它就会显示在这里。"
+
+#: ../../apps/room/src/features/home/room-list.tsx
+msgid "Locked"
+msgstr "已锁定"
+
+#: ../../apps/room/src/features/home/home-page.tsx
+msgid "Estimate together"
+msgstr "一起估算"
+
+#: ../../apps/room/src/features/home/your-rooms.tsx
+msgid "Pin {name}"
+msgstr "置顶 {name}"
+
+#: ../../apps/room/src/features/home/room-list.tsx
+msgid "No room here now"
+msgstr "这里现在没有房间"
 
 #: ../../apps/room/src/features/home/room-list.tsx
 msgid "A different room now"
-msgstr ""
+msgstr "现在是另一个房间"
 
 #: ../../apps/room/src/features/home/home-page.tsx
 msgid "Open a room, share the link and estimate. No account needed."
-msgstr ""
+msgstr "打开房间，分享链接，开始估算。无需账号。"
 
 #: ../../apps/room/src/features/home/room-list.tsx
 msgid "Pinned"
-msgstr ""
+msgstr "已置顶"
 
 #: ../../apps/room/src/features/home/join-card.tsx
 msgid "Create the room {free}"
-msgstr ""
+msgstr "创建房间 {free}"
 
 #: ../../apps/room/src/features/home/create-card.tsx
 msgid "Name for the room (optional)"
-msgstr ""
+msgstr "房间名称（选填）"
 
 #: ../../apps/room/src/features/home/switcher.tsx
 #: ../../apps/room/src/features/home/your-rooms.tsx
 msgid "Your rooms"
-msgstr ""
+msgstr "你的房间"
 
 #: ../../apps/room/src/features/home/your-rooms.tsx
 msgid "Unpin {name}"
-msgstr ""
+msgstr "取消置顶 {name}"
 
 #: ../../apps/room/src/features/home/create-card.tsx
 msgid "That name is free."
-msgstr ""
+msgstr "该名称可用。"
 
 #: ../../apps/room/src/features/home/your-rooms.tsx
 msgid "Removed {removedName} from your rooms."
-msgstr ""
+msgstr "已从你的房间中移除 {removedName}。"
 
 #: ../../apps/room/src/features/home/create-card.tsx
 msgid "Use 3 to 30 letters, digits or hyphens, with at least one letter."
-msgstr ""
+msgstr "请使用 3 到 30 个字母、数字或连字符，且至少包含一个字母。"
 
 #: ../../apps/room/src/features/home/room-list.tsx
 msgid "{people, plural, one {# person here now} other {# people here now}}"
-msgstr ""
+msgstr "{people, plural, other {现在有 # 人在场}}"
 
 #: ../../apps/room/src/features/home/join-card.tsx
 msgid "Join room"
-msgstr ""
+msgstr "加入房间"
 
 #: ../../apps/room/src/features/home/create-card.tsx
 msgid "New room"
-msgstr ""
+msgstr "新房间"
 
 #: ../../apps/room/src/features/home/room-list.tsx
 msgid "This room"
-msgstr ""
+msgstr "当前房间"
 
 #: ../../apps/room/src/features/home/join-card.tsx
 msgid "Link, number or name"
-msgstr ""
+msgstr "链接、编号或名称"
 
 #: ../../apps/room/src/features/home/room-list.tsx
 msgid "Nobody here now"
-msgstr ""
+msgstr "现在没有人"
 
 #: ../../apps/room/src/features/home/switcher.tsx
 msgid "Switch room"
-msgstr ""
+msgstr "切换房间"
 
 #: ../../apps/room/src/features/home/create-card.tsx
 #: ../../apps/room/src/features/home/join-card.tsx
 msgid "The room could not be created. Check your connection and try again."
-msgstr ""
+msgstr "无法创建房间。请检查网络连接后重试。"

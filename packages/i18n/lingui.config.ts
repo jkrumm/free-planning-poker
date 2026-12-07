@@ -14,7 +14,7 @@ const WITHOUT_STRINGS = ['errors']
 export default defineConfig({
   sourceLocale: SOURCE_LANGUAGE,
   locales: [...LANGUAGE_CODES],
-  // A language whose catalogue is still empty shows English (the row v9-room-translations fills them).
+  // The safety net: every catalogue is complete (the message check), and a message that slips through shows English.
   fallbackLocales: { default: SOURCE_LANGUAGE },
   orderBy: 'messageId',
   // No line numbers: a catalogue file changes only when a message does, not when code above it moves.

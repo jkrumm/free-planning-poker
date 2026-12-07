@@ -61,7 +61,7 @@ export function Invitation(props: { readonly link: string; readonly code: string
           onClick={() => void share({ url: props.link }).catch(() => {})}
         >
           <Share2 aria-hidden className="size-icon" />
-          {t`Share`}
+          {t`Share link`}
         </Button>
       )}
       {props.code === null ? null : <Password code={props.code} />}

@@ -9,149 +9,150 @@ msgstr ""
 
 #: ../../apps/room/src/features/round/topic-title.tsx
 msgid "Edit topic: {title}"
-msgstr ""
+msgstr "编辑议题：{title}"
 
 #: ../../apps/room/src/features/round/round-clocks.tsx
 msgid "{left, plural, one {Revealing in # second} other {Revealing in # seconds}}"
-msgstr ""
-
-#: ../../apps/room/src/features/round/round-clocks.tsx
-msgid "left"
-msgstr ""
+msgstr "{left, plural, other {# 秒后亮牌}}"
 
 #: ../../apps/room/src/features/round/reveal-confirm.tsx
 msgid "Reveal anyway"
-msgstr ""
+msgstr "仍然亮牌"
 
 #: ../../apps/room/src/features/round/feature.tsx
 #: ../../apps/room/src/features/round/round-bar.tsx
 msgid "Take back my vote"
-msgstr ""
+msgstr "撤回我的投票"
 
 #: ../../apps/room/src/features/round/missing-seats.tsx
 msgid "away"
-msgstr ""
+msgstr "暂离"
 
 #: ../../apps/room/src/features/round/feature.tsx
 msgid "Edit the topic"
-msgstr ""
+msgstr "编辑议题"
 
 #: ../../apps/room/src/features/round/reveal-confirm.tsx
 msgid "Keep voting"
-msgstr ""
+msgstr "继续投票"
 
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "Someone is waiting for your card"
-msgstr ""
+msgstr "有人在等你出牌"
 
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "Cards revealed. Spread from {low} to {high}."
-msgstr ""
+msgstr "已亮牌。跨度从 {low} 到 {high}。"
 
 #: ../../apps/room/src/features/round/missing-seats.tsx
 msgid "Not voted yet"
-msgstr ""
+msgstr "尚未投票"
 
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "Cards revealed. No estimates."
-msgstr ""
+msgstr "已亮牌。没有估算值。"
 
 #: ../../apps/room/src/features/round/feature.tsx
 #: ../../apps/room/src/features/round/round-bar.tsx
 msgid "Reveal cards"
-msgstr ""
+msgstr "亮牌"
 
 #: ../../apps/room/src/features/round/round-bar.tsx
 msgid "No players at the table"
-msgstr ""
+msgstr "牌桌上没有玩家"
 
 #: ../../apps/room/src/features/round/round-clocks.tsx
 msgid "Round timer, {time} left"
-msgstr ""
+msgstr "本轮计时器，剩余 {time}"
 
 #: ../../apps/room/src/features/round/feature.tsx
 #: ../../apps/room/src/features/round/round-bar.tsx
 msgid "Vote again"
-msgstr ""
+msgstr "重新投票"
 
 #: ../../apps/room/src/features/round/topic-title.tsx
 msgid "Untitled topic"
-msgstr ""
+msgstr "无标题议题"
 
 #: ../../apps/room/src/features/round/table-result.tsx
 msgid "{votes, plural, one {{label}: # vote} other {{label}: # votes}}"
-msgstr ""
+msgstr "{votes, plural, other {{label}：# 票}}"
 
 #: ../../apps/room/src/features/round/table-result.tsx
 msgid "Set the final value"
-msgstr ""
+msgstr "设定最终值"
 
 #: ../../apps/room/src/features/round/missing-seats.tsx
 msgid "You"
-msgstr ""
+msgstr "你"
 
 #: ../../apps/room/src/features/round/feature.tsx
 #: ../../apps/room/src/features/round/round-bar.tsx
 msgid "Next topic"
-msgstr ""
+msgstr "下一个议题"
 
 #: ../../apps/room/src/features/round/feature.tsx
 msgid "Vote card number {position}"
-msgstr ""
+msgstr "投第 {position} 张牌"
 
 #: ../../apps/room/src/features/round/table-result.tsx
 msgid "Final value {finalLabel}"
-msgstr ""
+msgstr "最终值 {finalLabel}"
 
 #: ../../apps/room/src/features/round/round-clocks.tsx
 msgid "Time is up"
-msgstr ""
+msgstr "时间到"
 
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "{players, plural, one {{voted} of # voted} other {{voted} of # voted}}"
-msgstr ""
+msgstr "{players, plural, other {已投票 {voted}/#}}"
 
 #: ../../apps/room/src/features/round/missing-seats.tsx
 msgid "Poke {name}"
-msgstr ""
+msgstr "戳一下 {name}"
 
 #: ../../apps/room/src/features/round/round-bar.tsx
 msgid "Round {roundNo}"
-msgstr ""
+msgstr "第 {roundNo} 轮"
 
 #: ../../apps/room/src/features/round/feature.tsx
 #: ../../apps/room/src/features/round/round-clocks.tsx
 msgid "Cancel the reveal"
-msgstr ""
+msgstr "取消亮牌"
 
 #: ../../apps/room/src/features/round/missing-seats.tsx
 msgid "reconnecting"
-msgstr ""
+msgstr "重新连接中"
 
 #: ../../apps/room/src/features/round/reveal-confirm.tsx
 msgid "{thinking, plural, one {# still thinking. Reveal anyway?} other {# still thinking. Reveal anyway?}}"
-msgstr ""
+msgstr "{thinking, plural, other {还有 # 人在思考。仍然亮牌？}}"
 
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "Cards revealed. Every estimate is {low}."
-msgstr ""
+msgstr "已亮牌。所有估算都是 {low}。"
+
+#: ../../apps/room/src/features/round/round-clocks.tsx
+msgctxt "time remaining"
+msgid "left"
+msgstr "剩余"
 
 #: ../../apps/room/src/features/round/round-clocks.tsx
 msgid "Time in this round"
-msgstr ""
+msgstr "本轮用时"
 
 #: ../../apps/room/src/features/round/reveal-confirm.tsx
 msgid "Everyone has voted. Reveal the cards?"
-msgstr ""
+msgstr "所有人都已投票。现在亮牌吗？"
 
 #: ../../apps/room/src/features/round/topic-title.tsx
 msgid "Topic title"
-msgstr ""
+msgstr "议题标题"
 
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "Cards revealed. Everyone played {low}."
-msgstr ""
+msgstr "已亮牌。所有人都出了 {low}。"
 
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "{name} is waiting for your card"
-msgstr ""
+msgstr "{name} 在等你出牌"

@@ -1,0 +1,52 @@
+# Glossary of the room's fixed terms
+
+One word per thing, in six languages (`docs/v9/UX.md`, sections Copy and Languages). A catalogue file under `packages/i18n/locales/` uses these words; the site's landing page (`v9-site-landing-i18n`) reuses them. `zh-Hans` is the catalogue code `zh`; `pt-BR` is Brazilian usage, not European.
+
+Address: German `du`, Spanish `tú` (neutral, no `vosotros`), French `vous`, Chinese `你`, Brazilian Portuguese `você`. French puts a no-break space before `: ? !` and inside `« »`, and uses the apostrophe `’` (a straight `'` quotes in an ICU message). Spanish, French and Portuguese plurals carry `one`, `many` and `other`; Chinese carries `other` only.
+
+|en|de|es|fr|zh-Hans|pt-BR|note|
+|-|-|-|-|-|-|-|
+|planning poker|Planning Poker|planning poker|planning poker|规划扑克|planning poker|es, fr, pt-BR keep the English name; "Free Planning Poker" is a product name and stays|
+|story points|Storypoints|puntos de historia|story points|故事点|story points|French and Brazilian teams say it in English|
+|room|Raum|sala|salle|房间|sala||
+|table|Tisch|mesa|table|牌桌|mesa|the people seated, and the drawing of them|
+|seat|Platz|asiento|place|座位|lugar||
+|player|Spieler|jugador|joueur|玩家|jogador|a seat that votes|
+|spectator|Zuschauer|espectador|spectateur|观众|espectador||
+|card|Karte|carta|carte|牌|carta||
+|deck|Kartensatz|baraja|jeu de cartes|牌组|baralho|German never says "Deck" in a sentence|
+|round|Runde|ronda|tour|轮|rodada||
+|topic|Thema|tema|sujet|议题|tópico|what is estimated; never "ticket" or "issue"|
+|queue|Warteschlange|cola|file|队列|fila|the topics waiting|
+|vote|Stimme, abstimmen|voto, votar|vote, voter|投票|voto, votar||
+|reveal|aufdecken|revelar|révéler, révélation|亮牌|revelar, revelação||
+|re-vote|noch einmal abstimmen|votar de nuevo|revoter|重新投票|votar de novo||
+|final value|Endwert|valor final|valeur finale|最终值|valor final||
+|settle (set the final value)|festlegen|fijar|fixer|定为, 设定|definir|the table's button says "Decide": entscheiden, decidir, décider, 决定, decidir|
+|spread|Streuung|dispersión|écart|跨度|dispersão|the distance between the lowest and the highest card|
+|consensus|Einigkeit|consenso|consensus|共识, 一致|consenso||
+|split (no consensus)|uneinig|sin acuerdo|désaccord|分歧|divididos||
+|median, average, most common|Median, Durchschnitt, am häufigsten|mediana, media, más repetida|médiane, moyenne, la plus jouée|中位数, 平均值, 最多人选|mediana, média, mais votada||
+|abstain|Enthaltung|abstención|abstention|弃权|abstenção|the "?" card|
+|break|Pause|descanso|pause|休息|pausa|the coffee card|
+|invite, invite link|einladen, Einladungslink|invitar, enlace de invitación|inviter, lien d’invitation|邀请, 邀请链接|convidar, link de convite||
+|link|Link|enlace|lien|链接|link||
+|password|Passwort|contraseña|mot de passe|密码|senha||
+|lock, unlock|sperren, entsperren|bloquear, desbloquear|verrouiller, déverrouiller|锁定, 解锁|bloquear, desbloquear||
+|room address, room name|Raumadresse, Name|dirección, nombre de la sala|adresse, nom de la salle|房间地址, 房间名称|endereço, nome da sala||
+|book (a name)|buchen|reservar|réserver|预订|reservar||
+|pin|anheften|fijar arriba|épingler|置顶|fixar|a room in your list|
+|countdown, timer|Countdown, Timer|cuenta atrás, temporizador|compte à rebours, minuteur|倒计时, 计时器|contagem, cronômetro||
+|session|Sitzung|sesión|séance|场|sessão|the rounds revealed on one day|
+|summary|Zusammenfassung|resumen|récapitulatif|总结|resumo||
+|insights|Auswertung|estadísticas|statistiques|统计分析|análises||
+|settings|Einstellungen|ajustes|réglages|设置|configurações||
+|reaction, poke|Reaktion, anstupsen|reacción, dar un toque|réaction, faire signe|表情回应, 戳一下|reação, cutucar||
+|calm mode|Ruhemodus|modo tranquilo|mode calme|安静模式|modo calmo||
+|feedback|Feedback|comentarios|avis|反馈|feedback|German and Brazilian Portuguese keep the English word|
+|beta|Beta|beta|bêta|测试版|beta|a language no native speaker has read|
+|CSV export, Markdown|CSV-Export, Markdown|exportación CSV, Markdown|export CSV, Markdown|CSV 导出文件, Markdown|exportação CSV, Markdown|"Title" and "Summary" are the column names a tracker writes and stay in English|
+
+## Correcting a translation
+
+Spanish, French, Chinese and Portuguese were drafted by machine and checked by translating them back, and no native speaker has read them: the language switch marks them "beta". To report a wrong or odd word, open a pull request on the catalogue file, `packages/i18n/locales/<part of the app>/<language>.po`, and change the `msgstr` line only (the `msgid` above it is the English source). If the word is one of the table above, change it here too, and wherever else the catalogues use it. Once a native speaker has read a whole language, its beta mark goes (`apps/room/src/features/language/beta.ts`).

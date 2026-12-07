@@ -55,7 +55,7 @@ export function YourRooms() {
         )}
         {rooms.length === 0 ? (
           <p data-testid="recent-empty" className="text-sm text-muted-foreground">
-            {t`Rooms you open on this device show up here.`}
+            {t`Start or join a room and it shows up here.`}
           </p>
         ) : (
           <RoomList

@@ -7,123 +7,123 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: zh\n"
 
-#: ../../apps/room/src/features/access/locked-screen.tsx
-msgid "That password is not right."
-msgstr ""
-
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "New password"
-msgstr ""
+msgstr "新密码"
+
+#: ../../apps/room/src/features/access/locked-screen.tsx
+msgid "That password is not right. Check it and try again."
+msgstr "密码不正确。请检查后重试。"
 
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "The room is locked."
-msgstr ""
+msgstr "房间已锁定。"
 
 #: ../../apps/room/src/features/access/locked-screen.tsx
 msgid "Type the password, or open the invite link from someone at the table."
-msgstr ""
+msgstr "请输入密码，或打开牌桌上某人的邀请链接。"
 
 #: ../../apps/room/src/features/access/invite-button.tsx
 msgid "Invite link copied."
-msgstr ""
+msgstr "邀请链接已复制。"
 
 #: ../../apps/room/src/features/access/locked-screen.tsx
 msgid "Too many wrong passwords. Try again in {seconds, plural, one {# second} other {# seconds}}."
-msgstr ""
+msgstr "密码错误次数过多。请在 {seconds, plural, other {# 秒}}后重试。"
 
 #: ../../apps/room/src/features/access/invitation.tsx
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "Password"
-msgstr ""
+msgstr "密码"
 
 #: ../../apps/room/src/features/access/invitation.tsx
 msgid "invite link"
-msgstr ""
+msgstr "邀请链接"
 
 #: ../../apps/room/src/features/access/invite-center.tsx
 msgid "Invite your team"
-msgstr ""
+msgstr "邀请你的团队"
 
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "Unlock the room"
-msgstr ""
+msgstr "解锁房间"
 
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "The room is open to anyone with the link."
-msgstr ""
+msgstr "任何拥有链接的人都可以进入房间。"
 
 #: ../../apps/room/src/features/access/feature.tsx
 msgid "Lock"
-msgstr ""
+msgstr "锁定"
 
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "Lock with a generated password"
-msgstr ""
+msgstr "用生成的密码锁定"
 
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "Everyone at the table can see the password, so do not type one you use elsewhere."
-msgstr ""
+msgstr "牌桌上的所有人都能看到密码，请不要使用你在别处用过的密码。"
 
 #: ../../apps/room/src/features/access/invite-center.tsx
 msgid "Whoever opens this link takes a seat at your table."
-msgstr ""
+msgstr "打开此链接的人会在你的牌桌上入座。"
 
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "That password is not allowed. Use 2 to 32 characters, no control characters."
-msgstr ""
+msgstr "不允许使用该密码。请使用 2 到 32 个字符，且不含控制字符。"
 
 #: ../../apps/room/src/features/access/invite-button.tsx
 msgid "Invite"
-msgstr ""
+msgstr "邀请"
 
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "Saved."
-msgstr ""
+msgstr "已保存。"
 
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "Change the password"
-msgstr ""
+msgstr "修改密码"
 
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "The room could not be reached. Try again."
-msgstr ""
+msgstr "无法连接到房间。请重试。"
 
 #: ../../apps/room/src/features/access/invitation.tsx
 msgid "Invite link"
-msgstr ""
+msgstr "邀请链接"
 
 #: ../../apps/room/src/features/access/locked-screen.tsx
 msgid "This room is locked"
-msgstr ""
+msgstr "此房间已锁定"
 
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "Only people seated in this room can change this."
-msgstr ""
+msgstr "只有在此房间入座的人才能更改。"
 
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "Everyone else enters again with the new password"
-msgstr ""
+msgstr "其他人需用新密码重新进入"
 
 #: ../../apps/room/src/features/access/invite-button.tsx
 msgid "Copying did not work. Select the link and copy it."
-msgstr ""
+msgstr "复制失败。请选中链接后复制。"
+
+#: ../../apps/room/src/features/access/invitation.tsx
+msgid "Share link"
+msgstr "分享链接"
 
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "Change to a generated password"
-msgstr ""
+msgstr "改用生成的密码"
 
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "Lock with this password"
-msgstr ""
+msgstr "用此密码锁定"
 
 #: ../../apps/room/src/features/access/locked-screen.tsx
 msgid "Enter room"
-msgstr ""
-
-#: ../../apps/room/src/features/access/invitation.tsx
-msgid "Share"
-msgstr ""
+msgstr "进入房间"
 
 #: ../../apps/room/src/features/access/locked-screen.tsx
 msgid "Room password"
-msgstr ""
+msgstr "房间密码"

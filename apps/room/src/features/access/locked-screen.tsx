@@ -59,7 +59,7 @@ export function LockedScreen() {
           </Alert>
         ) : state.codeRefused ? (
           <Alert tone="warn" data-testid="code-refused">
-            {t`That password is not right.`}
+            {t`That password is not right. Check it and try again.`}
           </Alert>
         ) : null}
         <Button type="submit" variant="primary" data-testid="code-submit" disabled={seconds > 0}>

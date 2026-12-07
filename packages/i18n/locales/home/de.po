@@ -48,6 +48,11 @@ msgstr "Planung starten"
 msgid "Join a room"
 msgstr "Einem Raum beitreten"
 
+#: ../../apps/room/src/features/home/switcher.tsx
+#: ../../apps/room/src/features/home/your-rooms.tsx
+msgid "Start or join a room and it shows up here."
+msgstr "Starte einen Raum oder tritt einem bei, dann erscheint er hier."
+
 #: ../../apps/room/src/features/home/room-list.tsx
 msgid "Locked"
 msgstr "Gesperrt"
@@ -63,11 +68,6 @@ msgstr "{name} anheften"
 #: ../../apps/room/src/features/home/room-list.tsx
 msgid "No room here now"
 msgstr "Hier ist jetzt kein Raum"
-
-#: ../../apps/room/src/features/home/switcher.tsx
-#: ../../apps/room/src/features/home/your-rooms.tsx
-msgid "Rooms you open on this device show up here."
-msgstr "Räume, die du auf diesem Gerät öffnest, erscheinen hier."
 
 #: ../../apps/room/src/features/home/room-list.tsx
 msgid "A different room now"
@@ -141,4 +141,4 @@ msgstr "Raum wechseln"
 #: ../../apps/room/src/features/home/create-card.tsx
 #: ../../apps/room/src/features/home/join-card.tsx
 msgid "The room could not be created. Check your connection and try again."
-msgstr "Der Raum konnte nicht erstellt werden. Prüfe deine Verbindung und versuche es erneut."
+msgstr "Der Raum konnte nicht erstellt werden. Prüfe deine Verbindung und versuche es noch einmal."

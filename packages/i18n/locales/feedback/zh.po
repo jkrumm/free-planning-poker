@@ -9,51 +9,51 @@ msgstr ""
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "Send more feedback"
-msgstr ""
+msgstr "再发送一条反馈"
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "One line summary"
-msgstr ""
+msgstr "一句话概括"
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "Title"
-msgstr ""
+msgstr "标题"
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "The message could not be delivered. Your text is still here; send it again."
-msgstr ""
+msgstr "消息未能送达。你的文字还在；请重新发送。"
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "Too many messages came from this device in a short time. Wait a few minutes and send again."
-msgstr ""
+msgstr "此设备短时间内发送的消息过多。请等几分钟后再发送。"
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "Feedback cannot be sent from this server right now. Try again later."
-msgstr ""
+msgstr "此服务器目前无法发送反馈。请稍后重试。"
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "Add a title for your feedback."
-msgstr ""
+msgstr "请为反馈添加标题。"
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "The title or the details are too long. Shorten them and send again."
-msgstr ""
+msgstr "标题或详情过长。请缩短后重新发送。"
 
 #: ../../apps/room/src/features/feedback/feature.tsx
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "Send feedback"
-msgstr ""
+msgstr "发送反馈"
 
 #. placeholder {0}: i18n.number(text.length)
 #. placeholder {1}: i18n.number(TEXT_MAX)
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "{0} of {1} characters"
-msgstr ""
+msgstr "{0}/{1} 个字符"
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "Details (optional)"
-msgstr ""
+msgstr "详情（选填）"
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "Thank you. Your feedback was sent."
-msgstr ""
+msgstr "谢谢。你的反馈已发送。"

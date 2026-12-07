@@ -1,0 +1,59 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-07 13:57+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: pt-BR\n"
+
+#: ../../apps/room/src/features/feedback/panel.tsx
+msgid "Send more feedback"
+msgstr "Enviar mais feedback"
+
+#: ../../apps/room/src/features/feedback/panel.tsx
+msgid "One line summary"
+msgstr "Resumo em uma linha"
+
+#: ../../apps/room/src/features/feedback/panel.tsx
+msgid "Title"
+msgstr "Título"
+
+#: ../../apps/room/src/features/feedback/panel.tsx
+msgid "The message could not be delivered. Your text is still here; send it again."
+msgstr "Não foi possível entregar a mensagem. Seu texto continua aqui; envie de novo."
+
+#: ../../apps/room/src/features/feedback/panel.tsx
+msgid "Too many messages came from this device in a short time. Wait a few minutes and send again."
+msgstr "Muitas mensagens deste aparelho em pouco tempo. Espere alguns minutos e envie de novo."
+
+#: ../../apps/room/src/features/feedback/panel.tsx
+msgid "Feedback cannot be sent from this server right now. Try again later."
+msgstr "Este servidor não consegue enviar feedback agora. Tente mais tarde."
+
+#: ../../apps/room/src/features/feedback/panel.tsx
+msgid "Add a title for your feedback."
+msgstr "Dê um título ao seu feedback."
+
+#: ../../apps/room/src/features/feedback/panel.tsx
+msgid "The title or the details are too long. Shorten them and send again."
+msgstr "O título ou os detalhes estão longos demais. Encurte e envie de novo."
+
+#: ../../apps/room/src/features/feedback/feature.tsx
+#: ../../apps/room/src/features/feedback/panel.tsx
+msgid "Send feedback"
+msgstr "Enviar feedback"
+
+#. placeholder {0}: i18n.number(text.length)
+#. placeholder {1}: i18n.number(TEXT_MAX)
+#: ../../apps/room/src/features/feedback/panel.tsx
+msgid "{0} of {1} characters"
+msgstr "{0} de {1} caracteres"
+
+#: ../../apps/room/src/features/feedback/panel.tsx
+msgid "Details (optional)"
+msgstr "Detalhes (opcional)"
+
+#: ../../apps/room/src/features/feedback/panel.tsx
+msgid "Thank you. Your feedback was sent."
+msgstr "Obrigado. Seu feedback foi enviado."

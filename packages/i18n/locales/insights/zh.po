@@ -9,127 +9,127 @@ msgstr ""
 
 #: ../../apps/room/src/features/insights/panel.tsx
 msgid "The room's history could not be read. Check your connection and try again."
-msgstr ""
+msgstr "无法读取房间历史。请检查网络连接后重试。"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "{count, plural, one {{label}: # topic} other {{label}: # topics}}"
-msgstr ""
+msgstr "{count, plural, other {{label}：# 个议题}}"
 
 #: ../../apps/room/src/features/insights/feature.tsx
 msgid "Insights"
-msgstr ""
+msgstr "统计分析"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Rounds with consensus"
-msgstr ""
+msgstr "达成共识的轮次"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Total"
-msgstr ""
+msgstr "总计"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Rounds"
-msgstr ""
+msgstr "轮次"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "The final value of each decided topic"
-msgstr ""
+msgstr "每个已决定议题的最终值"
 
 #. placeholder {0}: figures.rounds
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "{0, plural, one {in # round} other {in # rounds}}"
-msgstr ""
+msgstr "{0, plural, other {共 # 轮}}"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Time to reveal in all"
-msgstr ""
+msgstr "亮牌前总用时"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Rounds per session"
-msgstr ""
+msgstr "每场轮数"
 
 #. placeholder {0}: sessions.length
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "{0, plural, one {in # session} other {in # sessions}}"
-msgstr ""
-
-#: ../../apps/room/src/features/insights/cards.tsx
-msgid "No topic has a final value yet. Settle one and its card appears here."
-msgstr ""
+msgstr "{0, plural, other {共 # 场}}"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Typical spread of the cards in each session, in deck positions, from {from} to {to}"
-msgstr ""
+msgstr "每场牌面的典型跨度（按牌组中的位置计），{from} 至 {to}"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Start of a round to reveal"
-msgstr ""
+msgstr "从开始一轮到亮牌"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Typical time from the start of a round to its reveal in each session, from {from} to {to}"
-msgstr ""
+msgstr "每场中从一轮开始到亮牌的典型用时，{from} 至 {to}"
 
 #: ../../apps/room/src/features/insights/panel.tsx
 msgid "Reveal a round to see its figures."
-msgstr ""
+msgstr "亮牌一轮后即可看到数据。"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "positions"
-msgstr ""
+msgstr "个位置"
+
+#: ../../apps/room/src/features/insights/cards.tsx
+msgid "No topic has a final value yet. Set one and its card appears here."
+msgstr "还没有议题有最终值。设定一个，它的牌就会显示在这里。"
 
 #: ../../apps/room/src/features/insights/panel.tsx
 msgid "Try again"
-msgstr ""
+msgstr "重试"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Spectators"
-msgstr ""
+msgstr "观众"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Per round"
-msgstr ""
+msgstr "每轮"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Share of rounds with consensus in each session, from {from} to {to}"
-msgstr ""
+msgstr "每场达成共识的轮次占比，{from} 至 {to}"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Typical spread"
-msgstr ""
+msgstr "典型跨度"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Votes"
-msgstr ""
+msgstr "投票"
 
 #: ../../apps/room/src/features/insights/panel.tsx
 msgid "The room did not accept your seat, so its history could not be read. Reload the page and try again."
-msgstr ""
+msgstr "房间未接受你的座位，因此无法读取历史。请重新加载页面后重试。"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Topics"
-msgstr ""
+msgstr "议题"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "How often each card wins"
-msgstr ""
+msgstr "每张牌胜出的次数"
 
 #. placeholder {0}: figures.rounds
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "{0, plural, one {# round} other {# rounds}}"
-msgstr ""
+msgstr "{0, plural, other {# 轮}}"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Lowest to highest card"
-msgstr ""
+msgstr "从最低牌到最高牌"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Everyone played the same card"
-msgstr ""
+msgstr "所有人出了同一张牌"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Time to reveal"
-msgstr ""
+msgstr "亮牌用时"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "One session is one day."
-msgstr ""
+msgstr "一天算一场。"

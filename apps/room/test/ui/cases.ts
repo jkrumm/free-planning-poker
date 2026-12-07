@@ -12,7 +12,9 @@ export const HEIGHTS: Readonly<Record<Width, number>> = { 360: 640, 1280: 800, 1
 
 export type Theme = 'light' | 'dark'
 /** `pseudo` is English lengthened, accented and bracketed (pseudo.ts). */
-export type Locale = 'en' | 'de' | 'es' | 'fr' | 'zh' | 'pseudo'
+export type Locale = 'en' | 'de' | 'es' | 'fr' | 'zh' | 'pt-BR' | 'pseudo'
+/** What every state runs in at 360 px: the translated languages and the longest strings. */
+export const SWEPT: readonly Locale[] = ['es', 'fr', 'zh', 'pt-BR', 'pseudo']
 
 export const STATUSES = [
   'connecting',
@@ -163,7 +165,7 @@ export type Case = {
   readonly width: Width
   readonly theme: Theme
   readonly locale: Locale
-  /** A screenshot with a committed baseline; without it the case is axe and the overflow check alone. */
+  /** A screenshot with a committed baseline; without it the PNG is written by `ui-shots` and compared with nothing. */
   readonly shot: boolean
 }
 
@@ -267,16 +269,14 @@ const SHOTS: readonly Case[] = [
   shot('settings--language', 360, 'light', 'es'),
 ]
 
-/** Every shot, then every state without one on the narrowest container with the longest strings. */
+const taken = new Set(SHOTS.map(nameOf))
+
+/** Every shot, then every state in every swept language on the narrowest container, for the overflow check. */
 export const CASES: readonly Case[] = [
   ...SHOTS,
-  ...STATES.map((state): Case => ({
-    state,
-    width: 360,
-    theme: 'light',
-    locale: 'pseudo',
-    shot: false,
-  })).filter((item) => !SHOTS.some((taken) => nameOf(taken) === nameOf(item))),
+  ...STATES.flatMap((state) =>
+    SWEPT.map((locale): Case => ({ state, width: 360, theme: 'light', locale, shot: false })),
+  ).filter((item) => !taken.has(nameOf(item))),
 ]
 
 /** `STATES=<pattern>`: a part of a case's name, or a glob with `*` over the whole name. */

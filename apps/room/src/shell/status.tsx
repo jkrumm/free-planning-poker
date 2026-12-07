@@ -105,7 +105,7 @@ function ReloadRequired() {
       title={t`This page is out of date`}
       action={
         <Button variant="primary" data-testid="reload" onClick={env.reload}>
-          {t`Reload`}
+          {t`Reload page`}
         </Button>
       }
     >

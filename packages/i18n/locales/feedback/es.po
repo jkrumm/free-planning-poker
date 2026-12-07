@@ -9,51 +9,51 @@ msgstr ""
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "Send more feedback"
-msgstr ""
+msgstr "Enviar más comentarios"
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "One line summary"
-msgstr ""
+msgstr "Resumen en una línea"
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "Title"
-msgstr ""
+msgstr "Título"
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "The message could not be delivered. Your text is still here; send it again."
-msgstr ""
+msgstr "No se pudo entregar el mensaje. Tu texto sigue aquí; envíalo de nuevo."
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "Too many messages came from this device in a short time. Wait a few minutes and send again."
-msgstr ""
+msgstr "Han llegado demasiados mensajes desde este dispositivo en poco tiempo. Espera unos minutos y vuelve a enviarlo."
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "Feedback cannot be sent from this server right now. Try again later."
-msgstr ""
+msgstr "Ahora mismo este servidor no puede enviar comentarios. Inténtalo más tarde."
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "Add a title for your feedback."
-msgstr ""
+msgstr "Añade un título a tu comentario."
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "The title or the details are too long. Shorten them and send again."
-msgstr ""
+msgstr "El título o los detalles son demasiado largos. Acórtalos y vuelve a enviar."
 
 #: ../../apps/room/src/features/feedback/feature.tsx
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "Send feedback"
-msgstr ""
+msgstr "Enviar comentarios"
 
 #. placeholder {0}: i18n.number(text.length)
 #. placeholder {1}: i18n.number(TEXT_MAX)
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "{0} of {1} characters"
-msgstr ""
+msgstr "{0} de {1} caracteres"
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "Details (optional)"
-msgstr ""
+msgstr "Detalles (opcional)"
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "Thank you. Your feedback was sent."
-msgstr ""
+msgstr "Gracias. Tus comentarios se han enviado."

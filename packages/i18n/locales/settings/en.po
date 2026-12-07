@@ -128,10 +128,6 @@ msgid "Round timer"
 msgstr "Round timer"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
-msgid "“{entry}” repeats a card or a number."
-msgstr "“{entry}” repeats a card or a number."
-
-#: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Fibonacci"
 msgstr "Fibonacci"
 
@@ -147,9 +143,17 @@ msgstr "What the others see of you."
 msgid "Use these cards"
 msgstr "Use these cards"
 
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "“{entry}” repeats a card or a number. Remove it."
+msgstr "“{entry}” repeats a card or a number. Remove it."
+
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "A short tick when your card lands. Android only."
 msgstr "A short tick when your card lands. Android only."
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "A deck holds at most {max} cards. Remove some."
+msgstr "A deck holds at most {max} cards. Remove some."
 
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "This room"
@@ -166,10 +170,6 @@ msgstr "“{entry}” is no card. Use a number, or a name of up to 8 characters 
 #: ../../apps/room/src/features/settings/profile-settings.tsx
 msgid "New avatar"
 msgstr "New avatar"
-
-#: ../../apps/room/src/features/settings/deck-field.tsx
-msgid "A deck holds at most {max} cards."
-msgstr "A deck holds at most {max} cards."
 
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Wait before an automatic reveal"

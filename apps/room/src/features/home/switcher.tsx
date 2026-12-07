@@ -16,7 +16,7 @@ function SwitcherList(props: { readonly current: string; readonly onOpen: () => 
     <ScrollArea className="max-h-96" aria-label={t`Your rooms`}>
       {rooms.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          {t`Rooms you open on this device show up here.`}
+          {t`Start or join a room and it shows up here.`}
         </p>
       ) : (
         <RoomList rooms={rooms} live={live} current={props.current} onOpen={props.onOpen} />

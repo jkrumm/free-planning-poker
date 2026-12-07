@@ -9,20 +9,20 @@ msgstr ""
 
 #: ../../apps/room/src/features/theme/theme-section.tsx
 msgid "Light"
-msgstr ""
+msgstr "浅色"
 
 #: ../../apps/room/src/features/theme/feature.tsx
 msgid "Appearance"
-msgstr ""
+msgstr "外观"
 
 #: ../../apps/room/src/features/theme/theme-section.tsx
 msgid "System"
-msgstr ""
+msgstr "跟随系统"
 
 #: ../../apps/room/src/features/theme/theme-section.tsx
 msgid "Dark"
-msgstr ""
+msgstr "深色"
 
 #: ../../apps/room/src/features/theme/theme-section.tsx
 msgid "Colour scheme"
-msgstr ""
+msgstr "配色方案"

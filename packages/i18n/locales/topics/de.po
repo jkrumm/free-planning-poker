@@ -15,10 +15,6 @@ msgstr "Thema entfernen"
 msgid "SHOP-123 Checkout redesign"
 msgstr "SHOP-123 Checkout neu gestalten"
 
-#: ../../apps/room/src/features/topics/topic-editor.tsx
-msgid "Rename"
-msgstr "Umbenennen"
-
 #: ../../apps/room/src/features/topics/csv-import.tsx
 msgid "The CSV export of Jira, Linear, GitHub or Azure DevOps"
 msgstr "Der CSV-Export aus Jira, Linear, GitHub oder Azure DevOps"
@@ -26,6 +22,10 @@ msgstr "Der CSV-Export aus Jira, Linear, GitHub oder Azure DevOps"
 #: ../../apps/room/src/features/topics/topic-editor.tsx
 msgid "Move down"
 msgstr "Nach unten"
+
+#: ../../apps/room/src/features/topics/topic-editor.tsx
+msgid "Rename topic"
+msgstr "Thema umbenennen"
 
 #: ../../apps/room/src/features/topics/panel.tsx
 msgid "{places, plural, one {# of {max} places left in the queue} other {# of {max} places left in the queue}}"
@@ -64,6 +64,10 @@ msgstr "{found, plural, one {# Thema in der Datei} other {# Themen in der Datei}
 msgid "Cancel"
 msgstr "Abbrechen"
 
+#: ../../apps/room/src/features/topics/csv-import.tsx
+msgid "That file is larger than 5 MB. Choose a smaller one."
+msgstr "Die Datei ist größer als 5 MB. Wähle eine kleinere."
+
 #: ../../apps/room/src/features/topics/panel.tsx
 msgid "No topic is waiting. Type one, paste a list or drop a CSV export."
 msgstr "Kein Thema wartet. Tippe eines ein, füge eine Liste ein oder ziehe einen CSV-Export hierher."
@@ -73,16 +77,8 @@ msgid "New topics"
 msgstr "Neue Themen"
 
 #: ../../apps/room/src/features/topics/csv-import.tsx
-msgid "That file could not be read."
-msgstr "Die Datei konnte nicht gelesen werden."
-
-#: ../../apps/room/src/features/topics/csv-import.tsx
 msgid "{more, plural, one {and # more} other {and # more}}"
 msgstr "{more, plural, one {und # weiteres} other {und # weitere}}"
-
-#: ../../apps/room/src/features/topics/csv-import.tsx
-msgid "This file has no Title or Summary column."
-msgstr "Diese Datei hat keine Spalte „Title“ oder „Summary“."
 
 #: ../../apps/room/src/features/topics/add-form.tsx
 msgid "Add topics"
@@ -104,6 +100,10 @@ msgstr "Das ist keine CSV-Datei. Wähle eine Datei mit der Endung .csv oder .tsv
 msgid "Import a CSV export"
 msgstr "CSV-Export importieren"
 
+#: ../../apps/room/src/features/topics/csv-import.tsx
+msgid "This file has no Title or Summary column. Add one and choose the file again."
+msgstr "Diese Datei hat keine Spalte „Title“ oder „Summary“. Füge eine hinzu und wähle die Datei erneut."
+
 #: ../../apps/room/src/features/topics/panel.tsx
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "Untitled topic"
@@ -116,10 +116,6 @@ msgstr "Die Warteschlange ist voll. Entferne ein wartendes Thema, um Platz zu sc
 #: ../../apps/room/src/features/topics/topic-editor.tsx
 msgid "Title"
 msgstr "Titel"
-
-#: ../../apps/room/src/features/topics/csv-import.tsx
-msgid "That file is larger than 5 MB."
-msgstr "Die Datei ist größer als 5 MB."
 
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "Final value {finalLabel}"
@@ -149,6 +145,10 @@ msgstr "wartet"
 msgid "Move up"
 msgstr "Nach oben"
 
+#: ../../apps/room/src/features/topics/csv-import.tsx
+msgid "That file could not be read. Choose another one."
+msgstr "Die Datei konnte nicht gelesen werden. Wähle eine andere."
+
 #: ../../apps/room/src/features/topics/feature.tsx
 msgid "Topics"
 msgstr "Themen"
@@ -165,10 +165,10 @@ msgstr "Endwert"
 msgid "Topic queue"
 msgstr "Themen-Warteschlange"
 
+#: ../../apps/room/src/features/topics/csv-import.tsx
+msgid "This file holds no topics. Choose another one."
+msgstr "Diese Datei enthält keine Themen. Wähle eine andere."
+
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "Link"
 msgstr "Link"
-
-#: ../../apps/room/src/features/topics/csv-import.tsx
-msgid "This file holds no topics."
-msgstr "Diese Datei enthält keine Themen."

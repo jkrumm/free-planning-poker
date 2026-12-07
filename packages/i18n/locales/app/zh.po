@@ -10,525 +10,525 @@ msgstr ""
 #: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/table-entry.ts
 msgid "voted"
-msgstr ""
+msgstr "已投票"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Highest"
-msgstr ""
+msgstr "最高"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Vote {label}, selected"
-msgstr ""
+msgstr "投 {label}，已选中"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "{spectatorCount, plural, one {# spectator} other {# spectators}}"
-msgstr ""
+msgstr "{spectatorCount, plural, other {# 位观众}}"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Lowest"
-msgstr ""
+msgstr "最低"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Restarting"
-msgstr ""
+msgstr "重启中"
 
 #: ../../apps/room/src/shell/join.tsx
 msgid "Take a seat"
-msgstr ""
+msgstr "入座"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "The room you remember is no longer at this address."
-msgstr ""
+msgstr "你记得的房间已不在此地址。"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Average {value}"
-msgstr ""
+msgstr "平均值 {value}"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "revealed"
-msgstr ""
+msgstr "已亮牌"
 
 #: ../../apps/room/src/shell/bar.tsx
 msgid "Room menu"
-msgstr ""
+msgstr "房间菜单"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "People"
-msgstr ""
+msgstr "成员"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/table-entry.ts
 msgid "left"
-msgstr ""
+msgstr "已离开"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{cards, plural, one {# card apart} other {# cards apart}}"
-msgstr ""
+msgstr "{cards, plural, other {相差 # 张牌}}"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Average"
-msgstr ""
+msgstr "平均值"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Who voted what"
-msgstr ""
+msgstr "谁投了什么"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "(you)"
-msgstr ""
+msgstr "(你)"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Votes per card"
-msgstr ""
+msgstr "每张牌的票数"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Take back my vote"
-msgstr ""
+msgstr "撤回我的投票"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/table-entry.ts
 msgid "away"
-msgstr ""
+msgstr "暂离"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "A newer version of the room is running. Reload the page to continue."
-msgstr ""
+msgstr "房间已有新版本。请重新加载页面以继续。"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "You were removed from the room"
-msgstr ""
+msgstr "你已被移出房间"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/table-entry.ts
 msgid "watching"
-msgstr ""
+msgstr "观看中"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Connecting"
-msgstr ""
+msgstr "连接中"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Settle on {label}"
-msgstr ""
+msgstr "定为 {label}"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{count} × {label}"
-msgstr ""
+msgstr "{count} × {label}"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "Become a spectator"
-msgstr ""
+msgstr "改为观众"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Reconnecting"
-msgstr ""
+msgstr "重新连接中"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Reveal the cards to see who voted what."
-msgstr ""
+msgstr "亮牌后即可看到谁投了什么。"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Vote {label}"
-msgstr ""
+msgstr "投 {label}"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Median {value}"
-msgstr ""
-
-#: ../../apps/room/src/shell/room-shell.tsx
-msgid "The room did not accept that."
-msgstr ""
+msgstr "中位数 {value}"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "Change name"
-msgstr ""
+msgstr "修改名字"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "This address now leads to a different room than the one you remember."
-msgstr ""
-
-#: ../../apps/room/src/table-entry.ts
-msgid "Stop the countdown"
-msgstr ""
+msgstr "此地址现在指向的房间与你记得的不同。"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Break"
-msgstr ""
+msgstr "休息"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "The table appears in a moment."
-msgstr ""
+msgstr "牌桌马上出现。"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Live"
-msgstr ""
+msgstr "已连接"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Decide"
-msgstr ""
+msgstr "决定"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "thinking"
-msgstr ""
+msgstr "思考中"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "This address leads to a different room now"
-msgstr ""
+msgstr "此地址现在指向另一个房间"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{count, plural, one {# spectator} other {# spectators}}"
-msgstr ""
+msgstr "{count, plural, other {# 位观众}}"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "Leave the room"
-msgstr ""
+msgstr "离开房间"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Removed"
-msgstr ""
+msgstr "已移出"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "The server is restarting. Reconnecting…"
-msgstr ""
+msgstr "服务器正在重启。正在重新连接…"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "Connected."
-msgstr ""
+msgstr "已连接。"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "spectator"
-msgstr ""
+msgstr "观众"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "All {max} player seats are taken, so you watch as a spectator. Become a player when a seat is free."
-msgstr ""
+msgstr "{max} 个玩家座位已满，因此你以观众身份观看。有空座位时可改为玩家。"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Reveal cards"
-msgstr ""
+msgstr "亮牌"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Locked"
-msgstr ""
+msgstr "已锁定"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Voted by"
-msgstr ""
+msgstr "投票人"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Near consensus: {low} to {high}"
-msgstr ""
+msgstr "接近共识：{low} 到 {high}"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{figure}: {value}"
-msgstr ""
+msgstr "{figure}：{value}"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "People and panels"
-msgstr ""
+msgstr "成员和面板"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "You are offline. Try again when the connection is back."
-msgstr ""
+msgstr "你已离线。请在恢复连接后重试。"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/table-entry.ts
 msgid "Remove {name}"
-msgstr ""
+msgstr "移出 {name}"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{count} of {total} on {label}"
-msgstr ""
-
-#: ../../apps/room/src/shell/status.tsx
-msgid "Reload"
-msgstr ""
+msgstr "{total} 人中 {count} 人选 {label}"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "Players"
-msgstr ""
+msgstr "玩家"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Vote again"
-msgstr ""
+msgstr "重新投票"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Throw {emoji}"
-msgstr ""
+msgstr "扔 {emoji}"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "You are back at the table in a moment. Your seat and your vote are kept."
-msgstr ""
+msgstr "你马上就会回到牌桌。你的座位和投票会保留。"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{players, plural, one {{voted} of # player voted} other {{voted} of # players voted}}"
-msgstr ""
+msgstr "{players, plural, other {# 位玩家中 {voted} 位已投票}}"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Median"
-msgstr ""
+msgstr "中位数"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "This room is locked."
-msgstr ""
+msgstr "此房间已锁定。"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Untitled topic"
-msgstr ""
+msgstr "无标题议题"
 
 #: ../../apps/room/src/components/route-error.tsx
 msgid "Try again"
-msgstr ""
+msgstr "重试"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Card"
-msgstr ""
+msgstr "牌"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Planning poker table"
-msgstr ""
+msgstr "规划扑克牌桌"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Agreement"
-msgstr ""
+msgstr "一致度"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "player"
-msgstr ""
+msgstr "玩家"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Next topic"
-msgstr ""
+msgstr "下一个议题"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "The table is full"
-msgstr ""
+msgstr "牌桌已满"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{name} (you), {state}"
-msgstr ""
+msgstr "{name}（你），{state}"
 
 #: ../../apps/room/src/shell/join.tsx
 msgid "Guest {number}"
-msgstr ""
+msgstr "访客 {number}"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/table-entry.ts
 msgid "Spectators"
-msgstr ""
+msgstr "观众"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "Connection lost. Reconnecting…"
-msgstr ""
+msgstr "连接已断开。正在重新连接…"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Split: {low} to {high}"
-msgstr ""
+msgstr "分歧：{low} 到 {high}"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "The server is restarting"
-msgstr ""
+msgstr "服务器正在重启"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Decided"
-msgstr ""
+msgstr "已决定"
 
 #: ../../apps/room/src/components/route-error.tsx
 msgid "Something went wrong"
-msgstr ""
+msgstr "出错了"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Suggested"
-msgstr ""
+msgstr "建议值"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{low} to {high}"
-msgstr ""
+msgstr "{low} 到 {high}"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "here"
-msgstr ""
+msgstr "在场"
 
 #: ../../apps/room/src/shell/bar.tsx
 msgid "Your rooms"
-msgstr ""
+msgstr "你的房间"
 
 #: ../../apps/room/src/components/route-error.tsx
 msgid "Something went wrong loading this page. Try again."
-msgstr ""
+msgstr "加载此页面时出错。请重试。"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "This page is out of date"
-msgstr ""
+msgstr "此页面已过期"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Votes"
-msgstr ""
+msgstr "投票"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Someone at the table removed your seat."
-msgstr ""
+msgstr "牌桌上有人移除了你的座位。"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{figure} per round"
-msgstr ""
+msgstr "每轮{figure}"
 
 #: ../../apps/room/src/shell/join.tsx
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "Your name"
-msgstr ""
+msgstr "你的名字"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Decided: {label}"
-msgstr ""
+msgstr "已决定：{label}"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Most common {value}"
-msgstr ""
+msgstr "最多人选 {value}"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Cancel the reveal"
+msgstr "取消亮牌"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Throw {emoji} at {name}"
-msgstr ""
+msgstr "向 {name} 扔 {emoji}"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/table-entry.ts
 msgid "reconnecting"
-msgstr ""
+msgstr "重新连接中"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Result"
-msgstr ""
+msgstr "结果"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Abstain"
-msgstr ""
+msgstr "弃权"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "no vote"
-msgstr ""
+msgstr "未投票"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "This room is locked"
-msgstr ""
+msgstr "此房间已锁定"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "not voted yet"
-msgstr ""
+msgstr "尚未投票"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "No seat"
-msgstr ""
+msgstr "无座位"
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "Reload page"
+msgstr "重新加载页面"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Face-down card"
-msgstr ""
+msgstr "背面朝上的牌"
 
 #: ../../apps/room/src/shell/bar.tsx
 #: ../../apps/room/src/shell/sheets.tsx
 msgid "Settings"
-msgstr ""
+msgstr "设置"
 
 #: ../../apps/room/src/shell/bar.tsx
 msgid "All commands"
-msgstr ""
+msgstr "所有命令"
 
 #: ../../apps/room/src/shell/join.tsx
 msgid "Join the room"
-msgstr ""
+msgstr "加入房间"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Your cards"
-msgstr ""
+msgstr "你的牌"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{lowest} voted lowest, {highest} highest"
-msgstr ""
+msgstr "{lowest} 投得最低，{highest} 投得最高"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Take a seat again"
-msgstr ""
+msgstr "重新入座"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 #: ../../apps/room/src/shell/status.tsx
 msgid "Connecting to the room…"
-msgstr ""
+msgstr "正在连接房间…"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{seconds, plural, one {Revealing in # second} other {Revealing in # seconds}}"
-msgstr ""
+msgstr "{seconds, plural, other {# 秒后亮牌}}"
+
+#: ../../apps/room/src/shell/room-shell.tsx
+msgid "The room did not accept that. Try again."
+msgstr "房间未接受该操作。请重试。"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Out of date"
-msgstr ""
+msgstr "已过期"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Your seat and your vote are kept."
-msgstr ""
+msgstr "你的座位和投票会保留。"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Distribution"
-msgstr ""
+msgstr "票数分布"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Your seat was given up while you were away. Take a seat again to join the table."
-msgstr ""
+msgstr "你离开时座位已被释放。请重新入座以加入牌桌。"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "You have no seat in this room."
-msgstr ""
+msgstr "你在此房间没有座位。"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Ask someone at the table for the link."
-msgstr ""
+msgstr "请向牌桌上的人索取链接。"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "New room here"
-msgstr ""
+msgstr "在此新建房间"
 
 #: ../../apps/room/src/components/route-pending.tsx
 msgid "Loading this page."
-msgstr ""
+msgstr "正在加载页面。"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Connection lost"
-msgstr ""
+msgstr "连接已断开"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "Become a player"
-msgstr ""
+msgstr "改为玩家"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "{playerCount, plural, one {# player} other {# players}}"
-msgstr ""
+msgstr "{playerCount, plural, other {# 位玩家}}"
 
 #: ../../apps/room/src/shell/palette.tsx
 msgid "Open settings"
-msgstr ""
+msgstr "打开设置"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Spread"
-msgstr ""
+msgstr "跨度"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Round {no}"
-msgstr ""
+msgstr "第 {no} 轮"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "This page is out of date. Reload it to continue."
-msgstr ""
+msgstr "此页面已过期。请重新加载以继续。"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Consensus on {low}"
-msgstr ""
+msgstr "一致认为 {low}"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "You have no seat in this room"
-msgstr ""
+msgstr "你在此房间没有座位"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{name}, {state}"
-msgstr ""
+msgstr "{name}，{state}"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "You were removed from the room."
-msgstr ""
+msgstr "你已被移出房间。"

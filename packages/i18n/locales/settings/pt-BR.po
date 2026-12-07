@@ -1,0 +1,184 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-07 13:57+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: pt-BR\n"
+
+#: ../../apps/room/src/features/settings/room-settings.tsx
+msgid "Reveal automatically when everyone has voted"
+msgstr "Revelar automaticamente quando todos votarem"
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "T-shirt sizes"
+msgstr "Tamanhos de camiseta"
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "Deck"
+msgstr "Baralho"
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "Table"
+msgstr "Mesa"
+
+#: ../../apps/room/src/features/settings/profile-settings.tsx
+msgid "Name"
+msgstr "Nome"
+
+#: ../../apps/room/src/features/settings/room-settings.tsx
+msgid "For everyone at the table."
+msgstr "Para todos na mesa."
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "Custom"
+msgstr "Personalizado"
+
+#: ../../apps/room/src/features/settings/profile-settings.tsx
+msgid "Save name"
+msgstr "Salvar nome"
+
+#: ../../apps/room/src/features/settings/room-settings.tsx
+msgid "Off"
+msgstr "Desligado"
+
+#: ../../apps/room/src/features/settings/profile-settings.tsx
+msgid "A new avatar applies from your next join."
+msgstr "O novo avatar vale a partir da sua próxima entrada."
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "Only for you, on this device."
+msgstr "Só para você, neste aparelho."
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "Calm mode"
+msgstr "Modo calmo"
+
+#: ../../apps/room/src/features/settings/profile-settings.tsx
+msgid "Your avatar"
+msgstr "Seu avatar"
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "Vibration"
+msgstr "Vibração"
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "Powers of two"
+msgstr "Potências de dois"
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "Grid"
+msgstr "Grade"
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "Automatic"
+msgstr "Automática"
+
+#: ../../apps/room/src/features/settings/room-settings.tsx
+msgid "{count, plural, one {# second} other {# seconds}}"
+msgstr "{count, plural, one {# segundo} many {# segundos} other {# segundos}}"
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "Separate cards with spaces or commas. Every deck also offers “?” and the break card."
+msgstr "Separe as cartas com espaços ou vírgulas. Todo baralho também tem “?” e a carta de pausa."
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "Silent while calm mode is on."
+msgstr "Em silêncio enquanto o modo calmo está ligado."
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "No reactions, no confetti, no sound, and no movement."
+msgstr "Sem reações, sem confete, sem som e sem movimento."
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "Sound"
+msgstr "Som"
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "View"
+msgstr "Visualização"
+
+#: ../../apps/room/src/features/settings/profile-settings.tsx
+msgid "Avatar"
+msgstr "Avatar"
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "Type at least one card."
+msgstr "Digite pelo menos uma carta."
+
+#: ../../apps/room/src/features/settings/profile-settings.tsx
+msgid "Your profile"
+msgstr "Seu perfil"
+
+#: ../../apps/room/src/features/settings/feature.tsx
+msgid "Room and profile"
+msgstr "Sala e perfil"
+
+#: ../../apps/room/src/features/settings/room-settings.tsx
+msgid "Seats may throw emoji at each other."
+msgstr "Quem está na mesa pode jogar emojis um no outro."
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "This device"
+msgstr "Este aparelho"
+
+#: ../../apps/room/src/features/settings/room-settings.tsx
+msgid "Round timer"
+msgstr "Cronômetro da rodada"
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "Fibonacci"
+msgstr "Fibonacci"
+
+#: ../../apps/room/src/features/settings/room-settings.tsx
+msgid "Applies from the next round."
+msgstr "Vale a partir da próxima rodada."
+
+#: ../../apps/room/src/features/settings/profile-settings.tsx
+msgid "What the others see of you."
+msgstr "O que os outros veem de você."
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "Use these cards"
+msgstr "Usar estas cartas"
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "“{entry}” repeats a card or a number. Remove it."
+msgstr "“{entry}” repete uma carta ou um número. Remova."
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "A short tick when your card lands. Android only."
+msgstr "Uma vibração curta quando sua carta chega à mesa. Só Android."
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "A deck holds at most {max} cards. Remove some."
+msgstr "Um baralho tem no máximo {max} cartas. Remova algumas."
+
+#: ../../apps/room/src/features/settings/room-settings.tsx
+msgid "This room"
+msgstr "Esta sala"
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "Modified Fibonacci"
+msgstr "Fibonacci modificada"
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "“{entry}” is no card. Use a number, or a name of up to 8 characters with its number, such as S=2."
+msgstr "“{entry}” não é uma carta. Use um número ou um nome de até 8 caracteres com o número, como S=2."
+
+#: ../../apps/room/src/features/settings/profile-settings.tsx
+msgid "New avatar"
+msgstr "Novo avatar"
+
+#: ../../apps/room/src/features/settings/room-settings.tsx
+msgid "Wait before an automatic reveal"
+msgstr "Espera antes da revelação automática"
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "Card values"
+msgstr "Valores das cartas"
+
+#: ../../apps/room/src/features/settings/room-settings.tsx
+msgid "Reactions"
+msgstr "Reações"

@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test'
 import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { LANGUAGE_CODES, SOURCE_LANGUAGE } from '../src/languages.ts'
 import {
   checkMessages,
   literalAttributes,
@@ -97,19 +98,20 @@ test('a message used in code and missing in the catalogue fails', () => {
   expect(problems.some((problem) => problem.includes('out of date'))).toBe(true)
 })
 
-test('a key missing in German fails, a key missing in Spanish does not', () => {
-  const missingDe = plant(({ de }) => {
-    const po = readFileSync(de, 'utf8')
-    writeFileSync(de, po.replace(/(msgid "Start planning"\n)msgstr "[^"]*"/, '$1msgstr ""'))
-  })
-  expect(missingDe).toContain('home/de.po: no de translation for "Start planning"')
-  const missingEs = plant(({ de }) => {
-    const es = de.replace('de.po', 'es.po')
-    const po = readFileSync(es, 'utf8')
-    writeFileSync(es, po.replace(/(msgid "Start planning"\n)msgstr "[^"]*"/, '$1msgstr ""'))
-  })
-  expect(missingEs).toEqual([])
-})
+test.each(LANGUAGE_CODES.filter((code) => code !== SOURCE_LANGUAGE))(
+  'a key missing in %s fails',
+  (code) => {
+    const problems = plant(({ de }) => {
+      const catalogue = de.replace('de.po', `${code}.po`)
+      const po = readFileSync(catalogue, 'utf8')
+      writeFileSync(
+        catalogue,
+        po.replace(/(msgid "Start planning"\n)msgstr "[^"]*"/, '$1msgstr ""'),
+      )
+    })
+    expect(problems).toEqual([`home/${code}.po: no ${code} translation for "Start planning"`])
+  },
+)
 
 test('a literal text in a visible attribute fails', () => {
   const problems = plant(({ source }) => {

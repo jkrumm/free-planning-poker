@@ -5,6 +5,16 @@
 /* The table the room mounts (packages/table) is styled by Tailwind classes too. */
 @source '../../../packages/table/src';
 
+/* A long token (a link, a name, a compound word) breaks instead of leaving its box. Chinese breaks between characters
+ * as the browser does by default, and `strict` keeps closing punctuation off the start of a line. */
+body {
+  overflow-wrap: break-word;
+}
+
+:lang(zh) {
+  line-break: strict;
+}
+
 /* The pages beside the room have no frame of their own that paints the canvas. */
 body {
   background-color: var(--basalt-canvas);

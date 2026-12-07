@@ -21,23 +21,23 @@ msgstr "Titel"
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "The message could not be delivered. Your text is still here; send it again."
-msgstr "Die Nachricht konnte nicht zugestellt werden. Der Text bleibt erhalten; erneut senden."
+msgstr "Die Nachricht konnte nicht zugestellt werden. Dein Text ist noch da, sende ihn erneut."
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "Too many messages came from this device in a short time. Wait a few minutes and send again."
-msgstr "Zu viele Nachrichten von diesem Gerät in kurzer Zeit. Ein paar Minuten warten, dann erneut senden."
+msgstr "Zu viele Nachrichten von diesem Gerät in kurzer Zeit. Warte ein paar Minuten und sende erneut."
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "Feedback cannot be sent from this server right now. Try again later."
-msgstr "Feedback ist über diesen Server gerade nicht möglich. Später erneut versuchen."
+msgstr "Feedback ist über diesen Server gerade nicht möglich. Versuche es später erneut."
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "Add a title for your feedback."
-msgstr "Einen Titel für das Feedback angeben."
+msgstr "Gib deinem Feedback einen Titel."
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "The title or the details are too long. Shorten them and send again."
-msgstr "Titel oder Details sind zu lang. Kürzen und erneut senden."
+msgstr "Titel oder Details sind zu lang. Kürze sie und sende erneut."
 
 #: ../../apps/room/src/features/feedback/feature.tsx
 #: ../../apps/room/src/features/feedback/panel.tsx
@@ -56,4 +56,4 @@ msgstr "Details (optional)"
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "Thank you. Your feedback was sent."
-msgstr "Danke. Das Feedback wurde gesendet."
+msgstr "Danke. Dein Feedback wurde gesendet."

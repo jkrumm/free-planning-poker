@@ -7,13 +7,13 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: de\n"
 
-#: ../../apps/room/src/features/access/locked-screen.tsx
-msgid "That password is not right."
-msgstr "Dieses Passwort stimmt nicht."
-
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "New password"
 msgstr "Neues Passwort"
+
+#: ../../apps/room/src/features/access/locked-screen.tsx
+msgid "That password is not right. Check it and try again."
+msgstr "Dieses Passwort stimmt nicht. Prüfe es und versuche es erneut."
 
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "The room is locked."
@@ -98,7 +98,7 @@ msgstr "Dieser Raum ist gesperrt"
 
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "Only people seated in this room can change this."
-msgstr "Nur wer an diesem Tisch sitzt, kann das ändern."
+msgstr "Nur wer in diesem Raum sitzt, kann das ändern."
 
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "Everyone else enters again with the new password"
@@ -107,6 +107,10 @@ msgstr "Alle anderen treten mit dem neuen Passwort erneut ein"
 #: ../../apps/room/src/features/access/invite-button.tsx
 msgid "Copying did not work. Select the link and copy it."
 msgstr "Das Kopieren hat nicht geklappt. Markiere den Link und kopiere ihn."
+
+#: ../../apps/room/src/features/access/invitation.tsx
+msgid "Share link"
+msgstr "Link teilen"
 
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "Change to a generated password"
@@ -119,10 +123,6 @@ msgstr "Mit diesem Passwort sperren"
 #: ../../apps/room/src/features/access/locked-screen.tsx
 msgid "Enter room"
 msgstr "Raum betreten"
-
-#: ../../apps/room/src/features/access/invitation.tsx
-msgid "Share"
-msgstr "Teilen"
 
 #: ../../apps/room/src/features/access/locked-screen.tsx
 msgid "Room password"

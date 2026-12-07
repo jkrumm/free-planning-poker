@@ -13,6 +13,7 @@ const PACKS: Readonly<Record<string, () => Promise<BasaltMessages>>> = {
   es: () => import('basalt-ui/messages/es').then((pack) => pack.es),
   fr: () => import('basalt-ui/messages/fr').then((pack) => pack.fr),
   zh: () => import('basalt-ui/messages/zh-hans').then((pack) => pack.zhHans),
+  // No 'pt-BR' line: basalt-ui ships no Portuguese pack, so its own words show English there (upstream issue_5447).
 }
 
 const { link } = routerDefaults()
