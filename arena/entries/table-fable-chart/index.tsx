@@ -11,7 +11,7 @@ export const entry: Entry = {
     direction:
       'A quiet card table in a flat rail, and beside it the result as a distribution: the bar chart is the decision, with the names per bar',
     author: 'fable',
-    dependencies: ['basalt-ui@3.15.0'],
+    dependencies: ['basalt-ui@3.16.0'],
   },
   Table: PokerTable,
 }
