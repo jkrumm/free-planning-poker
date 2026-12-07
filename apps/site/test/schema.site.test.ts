@@ -1,5 +1,13 @@
 import { describe, expect, test } from 'bun:test'
-import { allOutputs, canonicalOf, listFiles, metaOf, outputRoot, readText } from './output.ts'
+import {
+  allOutputs,
+  canonicalOf,
+  landingFile,
+  listFiles,
+  metaOf,
+  outputRoot,
+  readText,
+} from './output.ts'
 import { jsonLdBlocks, schemaProblems, typesOf } from './schema.ts'
 
 const entryPage = /^(?:guides|glossary|vs|blog|docs)\/[^/]+\.html$/
@@ -22,15 +30,16 @@ describe.each(allOutputs)('structured data of every page, build %s', (output) =>
       const types = typesOf(jsonLdBlocks(html))
       const noindex = metaOf(html, 'robots')?.includes('noindex') === true
       const expected = ['Organization', 'WebSite']
-      if (rel === 'index.html') expected.push('SoftwareApplication')
+      const landing = landingFile.test(rel)
+      if (landing) expected.push('SoftwareApplication')
       if (rel === 'guide.html' || rel === 'analytics.html' || entryPage.test(rel))
         expected.push('Article')
       // A page kept out of every index has no trail; the home page is the top of every trail.
-      if (!noindex && rel !== 'index.html') expected.push('BreadcrumbList')
+      if (!noindex && !landing) expected.push('BreadcrumbList')
       for (const type of expected)
         if (types.filter((found) => found === type).length !== 1)
           failed.push(`${rel}: not exactly one ${type}`)
-      if (rel !== 'index.html' && types.includes('SoftwareApplication'))
+      if (!landing && types.includes('SoftwareApplication'))
         failed.push(`${rel}: SoftwareApplication`)
       if (noindex && types.includes('BreadcrumbList'))
         failed.push(`${rel}: BreadcrumbList on a noindex page`)

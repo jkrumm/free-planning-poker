@@ -1,4 +1,6 @@
 // Every string of the navigation and the footer, in one place (invariant 18). The page bodies are content.
+import type { Words } from './strings.words.ts'
+
 // The names of the collections, shared by llms.txt and the breadcrumbs.
 const sectionNames = {
   guides: 'Guides',
@@ -71,3 +73,26 @@ export const strings = {
   },
   backToTop: 'Back to Top',
 } as const
+
+/** What the layout, the header and the footer read: a translated landing page brings its own (strings.landing.<locale>.ts). */
+export type ChromeStrings = Words<
+  Pick<
+    typeof strings,
+    | 'homeTitle'
+    | 'navLabel'
+    | 'footerLabel'
+    | 'draftLine'
+    | 'menuLabel'
+    | 'theme'
+    | 'start'
+    | 'pages'
+    | 'repository'
+    | 'donation'
+    | 'footerColumns'
+    | 'blog'
+    | 'releases'
+    | 'license'
+    | 'credit'
+    | 'backToTop'
+  > & { vs: Pick<(typeof strings)['vs'], 'indexTitle' | 'href'> }
+>

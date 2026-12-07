@@ -48,7 +48,8 @@ export default defineConfig({
     edgeHeaders(target),
   ],
   i18n: {
-    locales: ['en', 'de', 'es', 'fr', 'zh'],
+    // The landing page's addresses (src/data/landing-languages.ts).
+    locales: ['en', 'de', 'es', 'fr', 'zh', 'pt-br'],
     defaultLocale: 'en',
     // Both set explicitly: Astro 6 changed their defaults.
     routing: { prefixDefaultLocale: false, redirectToDefaultLocale: false },

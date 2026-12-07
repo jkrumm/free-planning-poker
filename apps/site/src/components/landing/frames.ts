@@ -4,7 +4,8 @@
  * and no reducer, no protocol schemas and no simulator.
  */
 import { playScript, type ScriptFrame } from '@fpp/room-core/sim'
-import { DECKS_SCRIPT, GROW_SCRIPT, HERO_SCRIPT, INVITE_SCRIPT, REVEAL_SCRIPT } from './scripts.ts'
+import type { LandingWords } from '../../strings.landing.en.ts'
+import { decksScript, growScript, heroScript, inviteScript, revealScript } from './scripts.ts'
 
 export type DemoFrames = {
   readonly hero: readonly ScriptFrame[]
@@ -14,12 +15,12 @@ export type DemoFrames = {
   readonly invite: ScriptFrame
 }
 
-export function demoFrames(): DemoFrames {
+export function demoFrames(demo: LandingWords['demo']): DemoFrames {
   return {
-    hero: playScript(HERO_SCRIPT),
-    reveal: playScript(REVEAL_SCRIPT),
-    grow: playScript(GROW_SCRIPT),
-    decks: playScript(DECKS_SCRIPT).at(-1)!,
-    invite: playScript(INVITE_SCRIPT).at(-1)!,
+    hero: playScript(heroScript(demo)),
+    reveal: playScript(revealScript(demo)),
+    grow: playScript(growScript(demo)),
+    decks: playScript(decksScript(demo)).at(-1)!,
+    invite: playScript(inviteScript(demo)).at(-1)!,
   }
 }

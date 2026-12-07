@@ -7,7 +7,7 @@ import { extname, join } from 'node:path'
 import type { Page, Route } from '@playwright/test'
 
 export const origin = 'http://site.test'
-const dist = join(process.cwd(), 'apps/site/dist/fixture-production')
+const output = (build: string) => join(process.cwd(), 'apps/site/dist', build)
 
 const types: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -19,7 +19,7 @@ const types: Record<string, string> = {
   '.png': 'image/png',
 }
 
-async function file(route: Route, path: string): Promise<void> {
+async function file(route: Route, dist: string, path: string): Promise<void> {
   // `/` is index.html, as Workers static assets serve it.
   const name = path === '/' ? '/index.html' : extname(path) === '' ? `${path}.html` : path
   try {
@@ -33,7 +33,12 @@ async function file(route: Route, path: string): Promise<void> {
 }
 
 /** Serves the site and answers `/api/stats` with `stats`; returns the paths the page asked for, in order. */
-export async function serve(page: Page, stats: (route: Route) => Promise<void>): Promise<string[]> {
+export async function serve(
+  page: Page,
+  stats: (route: Route) => Promise<void>,
+  /** Which of `make site`'s outputs: beta is the one that holds the draft translations. */
+  build: 'fixture-production' | 'beta' = 'fixture-production',
+): Promise<string[]> {
   const asked: string[] = []
   await page.route(`${origin}/**`, async (route) => {
     const path = new URL(route.request().url()).pathname
@@ -41,7 +46,7 @@ export async function serve(page: Page, stats: (route: Route) => Promise<void>):
     if (path === '/api/stats') return stats(route)
     // Umami's script and its collect endpoint are the API's; the fixture builds name them.
     if (path.startsWith('/api/')) return route.fulfill({ body: '', contentType: 'text/javascript' })
-    return file(route, path)
+    return file(route, output(build), path)
   })
   return asked
 }

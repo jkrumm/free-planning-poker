@@ -14,6 +14,9 @@ export function outputRoot(output: Output): string {
   return root
 }
 
+/** The landing page and its translations, as built files. */
+export const landingFile = /^(?:index|de|es|fr|zh|pt-br)\.html$/
+
 /** Every file under a directory, as paths relative to it with forward slashes. */
 export async function listFiles(root: string): Promise<string[]> {
   const entries = await readdir(root, { recursive: true, withFileTypes: true })
@@ -73,10 +76,13 @@ export function idsOf(html: string): Set<string> {
 
 /** The visible text of an HTML fragment: tags become a space, entities are decoded, white space is one space. */
 export function textOf(html: string): string {
-  return decode(html.replace(/<[^>]*>/g, ' '))
-    .replace(/\s+/g, ' ')
-    .replace(/\s+([.,;:])/g, '$1')
-    .trim()
+  return (
+    decode(html.replace(/<[^>]*>/g, ' '))
+      // A no-break space is written on purpose (French sets one before : ; ? !), so it stays; the others collapse.
+      .replace(/[^\S\u00a0]+/g, ' ')
+      .replace(/ ([.,;:])/g, '$1')
+      .trim()
+  )
 }
 
 /** The text a visitor reads: the page without its scripts (JSON-LD included) and styles, tags removed. */

@@ -13,6 +13,7 @@ export type SoftwareApplicationData = {
   name: string
   description: string
   url: string
+  inLanguage: string
   applicationCategory: 'BusinessApplication'
   operatingSystem: 'Any'
   browserRequirements: string
@@ -21,13 +22,19 @@ export type SoftwareApplicationData = {
   offers: { '@type': 'Offer'; price: '0'; priceCurrency: 'EUR' }
 }
 
-export function softwareApplication(): SoftwareApplicationData {
+/** A translated landing page names itself: its description, its language and its address. */
+export function softwareApplication({
+  description = identity.description,
+  language = 'en',
+  path = '/',
+}: { description?: string; language?: string; path?: string } = {}): SoftwareApplicationData {
   return {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
     name: identity.name,
-    description: identity.description,
-    url: identity.origin,
+    description,
+    url: path === '/' ? identity.origin : new URL(path, identity.origin).href,
+    inLanguage: language,
     applicationCategory: 'BusinessApplication',
     // A web app: any system with a browser.
     operatingSystem: 'Any',

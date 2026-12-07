@@ -1,8 +1,13 @@
 import { describe, expect, test } from 'bun:test'
 import { donationUrl } from '../src/lib/site.ts'
 import { strings } from '../src/strings.en.ts'
+import { landingStrings } from '../src/strings.landing.ts'
 import { listFiles, outputRoot, readText, realOutputs } from './output.ts'
 
+// A translated landing page has its header and footer in its own language; every other page is English.
+const localeOf = (page: string) => /^(de|es|fr|zh|pt-br)\.html$/.exec(page)?.[1]
+const chromeOf = (page: string) =>
+  landingStrings[(localeOf(page) ?? 'en') as keyof typeof landingStrings].chrome
 const footerOf = (html: string) => /<footer[\s\S]*<\/footer>/.exec(html)?.[0] ?? ''
 const headerOf = (html: string) => /<header[\s\S]*?<\/header>/.exec(html)?.[0] ?? ''
 
@@ -16,7 +21,7 @@ describe.each(realOutputs)('the look, build %s', (output) => {
       expect(header).toContain('data-slot="site-header"')
       for (const href of ['/guide', '/analytics', '/roadmap', strings.start.href])
         expect(header, `${page}: ${href}`).toContain(`href="${href}"`)
-      expect(header, page).toContain(`aria-label="${strings.menuLabel}"`)
+      expect(header, page).toContain(`aria-label="${chromeOf(page).menuLabel}"`)
     }
   })
 
@@ -32,7 +37,7 @@ describe.each(realOutputs)('the look, build %s', (output) => {
     for (const page of await pages()) {
       const html = await readText(root, page)
       expect(html, page).toContain('data-slot="theme-switch"')
-      for (const name of Object.values(strings.theme.options))
+      for (const name of Object.values(chromeOf(page).theme.options))
         expect(html, page).toContain(`aria-label="${name}"`)
     }
   })
@@ -49,7 +54,7 @@ describe.each(realOutputs)('the look, build %s', (output) => {
       ])
         expect(footer, `${page}: ${href}`).toContain(`href="${href}"`)
       // The constant decides: the link is there while it is set, and not while it is empty.
-      if (donationUrl === '') expect(footer, page).not.toContain(strings.donation.text)
+      if (donationUrl === '') expect(footer, page).not.toContain(chromeOf(page).donation.text)
       else expect(footer, page).toContain(`href="${donationUrl}"`)
     }
   })
@@ -57,7 +62,7 @@ describe.each(realOutputs)('the look, build %s', (output) => {
   // The landing page is built from basalt-ui's landing blocks, which set their own type and measure.
   test('every page but the landing page sets its words in the prose sheet', async () => {
     for (const page of await pages())
-      if (page !== 'index.html')
+      if (page !== 'index.html' && localeOf(page) === undefined)
         expect(await readText(root, page), page).toContain('data-slot="prose"')
   })
 })

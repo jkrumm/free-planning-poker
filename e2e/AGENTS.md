@@ -4,7 +4,7 @@ Playwright, three suites. `arena/` is the table arena's scorecard; `suite/` is t
 
 ## site
 
-`make site && make site-browser` (CI's `site` job). It serves `apps/site/dist/fixture-production` through `page.route` (`site/serve.ts`), so there is no server, port or stack, and the test answers `/api/stats`. A landing test stubs `window.umami` and the clock (`page.clock`) instead of waiting.
+`make site && make site-browser` (CI's `site` job). It serves `apps/site/dist/fixture-production`, or `beta` for the draft translations, through `page.route` (`site/serve.ts`), so there is no server, port or stack, and the test answers `/api/stats`. A landing test stubs `window.umami` and the clock (`page.clock`) instead of waiting.
 
 ## suite
 
