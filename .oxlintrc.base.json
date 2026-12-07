@@ -152,6 +152,7 @@
         "e2e/suite/playwright.config.ts",
         "e2e/polish/playwright.config.ts",
         "e2e/site/playwright.config.ts",
+        "e2e/parity/playwright.config.ts",
         "arena/css-modules.d.ts",
         "packages/i18n/lingui.config.ts",
         "apps/room/vite.config.ts",

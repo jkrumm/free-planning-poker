@@ -1,10 +1,14 @@
 # e2e
 
-Playwright, four suites. `arena/` is the table arena's scorecard; `suite/` is the end-to-end suite; `polish/` measures the finished room; `site/` is the statistics page, the landing page and the documentation search of `apps/site`.
+Playwright, four suites and the parity check. `arena/` is the table arena's scorecard; `suite/` is the end-to-end suite; `polish/` measures the finished room; `site/` is the statistics page, the landing page and the documentation search of `apps/site`.
 
 ## site
 
 `make site && make site-browser` (CI's `site` job). It serves `apps/site/dist/fixture-production`, or `beta` for the draft translations, through `page.route` (`site/serve.ts`), so there is no server, port or stack, and the test answers `/api/stats`. A landing test stubs `window.umami` and the clock (`page.clock`) instead of waiting.
+
+## parity
+
+`make parity` (`PARITY_BASE`, default the beta host) is stage 3's exit and the cutover's check: `parity/probe.ts` asks the host for every path of `parity/urls.json`, a room address and the crawl files; `parity/funnel.e2e.ts` then plays one funnel session and reads it from Umami with `UMAMI_URL` and `UMAMI_API_KEY` (the command: `docs/v9/evidence/site-parity.md`). `FUNNEL=0` leaves it out. It creates a real room and a real Umami session on that host, so it runs against production only after the cutover. `urls.json` is rebuilt with `bun e2e/parity/urls.ts` from `origin/v1`; never edit it by hand. No CI job runs the target.
 
 ## suite
 

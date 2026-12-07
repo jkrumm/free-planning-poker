@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help load check-fast check-fast-steps check fmt fmt-check lint types boundaries test test-server build site site-run site-browser size-room size-site budget-browser lab-site lab-room budgets budgets-run arena arena-score e2e e2e-polish e2e-beta site-deploy site-destroy indexnow factory-files bun-version lanes deploy verify verify-production verify-next logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size ui-test ui-shots ui-shots-update ui-image ui-run
+.PHONY: help load check-fast check-fast-steps check fmt fmt-check lint types boundaries test test-server build site site-run site-browser size-room size-site budget-browser lab-site lab-room budgets budgets-run arena arena-score e2e e2e-polish e2e-beta parity site-deploy site-destroy indexnow factory-files bun-version lanes deploy verify verify-production verify-next logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size ui-test ui-shots ui-shots-update ui-image ui-run
 
 # Public production hostnames of v1, which runs from the branch v1 until the
 # cutover, and the beta host, where every push that touches lane app rolls out (deploy-next.yml).
@@ -267,6 +267,15 @@ e2e-beta: ## Smoke tests against a running host: make e2e-beta E2E_BASE_URL=<ori
 	@test -n "$(E2E_BASE_URL)" || { echo "usage: make e2e-beta E2E_BASE_URL=<origin of the beta host>"; exit 2; }
 	@$(call step,e2e browser (headless shell),e2e/node_modules/.bin/playwright install --only-shell chromium >/dev/null)
 	@$(call step,e2e smoke (playwright),E2E_BASE_URL=$(E2E_BASE_URL) e2e/node_modules/.bin/playwright test -c e2e/suite/playwright.config.ts --grep @smoke $(E2E_ARGS))
+
+# Stage 3's exit and the cutover's check (e2e/parity, docs/v9/evidence/site-parity.md): the v1 paths, the room paths and
+# the crawl files over HTTP, then one scripted funnel session read back from Umami (UMAMI_URL and UMAMI_API_KEY from the
+# environment, given by secrets-run; FUNNEL=0 leaves it out).
+PARITY_BASE ?= $(NEXT_ORIGIN)
+FUNNEL ?= 1
+parity: ## v1 URLs, room paths, noindex, crawl files and the funnel on PARITY_BASE (default the beta host; FUNNEL=0)
+	@$(call step,e2e browser (headless shell),e2e/node_modules/.bin/playwright install --only-shell chromium >/dev/null)
+	@$(call step,parity (probe + funnel),PARITY_BASE=$(PARITY_BASE) PARITY_FUNNEL=$(FUNNEL) $(call slot,parity) bun e2e/parity/run.ts)
 
 # The plan and the project file must parse; skipped where the factory CLI is not installed (CI).
 factory-files:

@@ -1,0 +1,90 @@
+/**
+ * The activation funnel, played once on the probed host (docs/v9/ARCHITECTURE.md, Measurement): landing page, "Start
+ * planning", copy the invite, vote, reveal. First what the browser sent to /api/u is held to the steps, then Umami's
+ * API is asked what it stored for this session. It creates one room and one Umami session on the host.
+ */
+import { expect, test } from '@playwright/test'
+import { countSteps, sessionActivity, STEPS, type Step } from './umami.ts'
+
+const between = (low: number, high: number) => low + Math.floor(Math.random() * (high - low))
+
+type Sent = { readonly type?: string; readonly payload?: { name?: string; url?: string } }
+
+/** The step a request of the tracker stands for. */
+const stepOf = ({ payload }: Sent): string =>
+  payload?.name ?? `page view ${new URL(payload?.url ?? '', 'http://x').pathname}`
+
+test('the funnel of one session is in Umami', async ({ browser }) => {
+  // Umami drops a "HeadlessChrome" visitor and merges visitors with one address and user agent, so the session has a
+  // user agent and a screen of its own, and is found again by the screen.
+  const screen = { width: between(1300, 1500), height: between(850, 1000) }
+  const major = browser.version().split('.')[0]
+  const context = await browser.newContext({
+    userAgent: `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${major}.0.${between(1000, 9999)}.${between(1, 999)} Safari/537.36`,
+    screen,
+    viewport: { width: 1280, height: 800 },
+    permissions: ['clipboard-read', 'clipboard-write'],
+  })
+  const page = await context.newPage()
+  const sent: string[] = []
+  const dropped: string[] = []
+  // The request, not its answer: the click's event leaves a page that is navigating away, and its answer never shows.
+  page.on('request', (request) => {
+    if (request.url().includes('/api/u/api/')) sent.push(stepOf(request.postDataJSON() as Sent))
+  })
+  page.on('response', (response) => {
+    if (!response.url().includes('/api/u/api/')) return
+    // A page that has left cannot be read: Umami's own record below is the proof.
+    void response.text().then(
+      (body) =>
+        response.ok() && !body.includes('beep') ? 0 : dropped.push(`${response.status()}`),
+      () => 0,
+    )
+  })
+  const arrived = (step: Step) =>
+    expect.poll(() => sent, { message: `sent ${step}` }).toContain(step)
+  const startAt = Date.now() - 60_000
+
+  await page.goto('/')
+  const websiteId = await page.locator('script[data-website-id]').getAttribute('data-website-id')
+  await arrived('page view /')
+  await page.locator('a[href="/room/new"]').first().click()
+  await arrived('landing_cta')
+  await arrived('room_created')
+  await page.getByTestId('name-input').fill('Parity')
+  await page.getByTestId('join-room').click()
+  await expect(page.getByTestId('status')).toHaveAttribute('data-status', 'live')
+  await arrived('room_joined')
+  await page.getByTestId('invite').click()
+  await arrived('invite_copied')
+  await page.keyboard.press('Escape')
+  await page.locator('[data-testid=card][data-card="5"]').click()
+  await arrived('vote_cast')
+  await page.getByTestId('reveal').click()
+  await expect(page.getByTestId('round')).toHaveAttribute('data-state', 'revealed')
+  await arrived('round_revealed')
+  expect(dropped, 'requests Umami refused or dropped as a bot').toEqual([])
+  console.log(`funnel: the browser sent every step (${STEPS.join(', ')})`)
+  await context.close()
+
+  const url = process.env['UMAMI_URL'] ?? ''
+  const apiKey = process.env['UMAMI_API_KEY'] ?? ''
+  expect(
+    url !== '' && apiKey !== '',
+    'Umami was not read: UMAMI_URL and UMAMI_API_KEY are unset (docs/v9/evidence/site-parity.md)',
+  ).toBe(true)
+  const umami = { url, apiKey, websiteId: websiteId ?? '' }
+  const size = `${screen.width}x${screen.height}`
+  let counts = countSteps([])
+  await expect
+    .poll(
+      async () => {
+        counts = countSteps(await sessionActivity(umami, size, startAt))
+        return STEPS.filter((step) => counts[step] === 0)
+      },
+      { message: 'steps Umami has not stored for the session', timeout: 45_000, intervals: [3000] },
+    )
+    .toEqual([])
+  console.log('funnel: what Umami stored for this session')
+  for (const step of STEPS) console.log(`  ${step}: ${counts[step]}`)
+})
