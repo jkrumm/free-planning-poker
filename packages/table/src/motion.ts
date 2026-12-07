@@ -20,6 +20,9 @@ export type Vars = CSSProperties & Record<`--${string}`, string | number>
 /** A delay counted in the stagger token (30 ms), so it is zero wherever the tokens are. */
 const beat = (ms: number) => `calc(var(--basalt-stagger) * ${Math.round((ms / 30) * 100) / 100})`
 
+/** When the confetti and the chime of a consensus start, in ms after the round turned. */
+export const CELEBRATE_AT = 900
+
 /** The wave of turning cards starts within this span, so 30 seats finish as fast as 6. */
 const WAVE = 360
 const WAVE_START = 80
@@ -44,7 +47,6 @@ export function motionVars(still: boolean) {
       lift: '0ms',
       enter: '0ms',
       fast: '0ms',
-      burst: '0ms',
     }
   return {
     /** A card gliding to the stack of a consensus, or back to its seat when the round ends. */
@@ -59,8 +61,6 @@ export function motionVars(still: boolean) {
     enter: 'var(--basalt-dur-base) var(--basalt-ease-enter)',
     /** A hover, a press. */
     fast: 'var(--basalt-dur-fast) var(--basalt-ease)',
-    /** The celebration's pieces flying out. */
-    burst: 'var(--basalt-dur-slow) var(--basalt-ease-enter)',
   }
 }
 
@@ -76,8 +76,6 @@ export const DELAY = {
   chart: beat(450),
   /** The outcome line and the next steps. */
   outcome: beat(700),
-  /** The one celebration of a consensus. */
-  burst: beat(1000),
   /** A card of the round that ended turning face down and going back to its seat, in table order, within 240 ms. */
   sweep: (order: number, seats: number) =>
     beat(seats <= 1 ? 0 : order * Math.min(24, 240 / (seats - 1))),

@@ -1,0 +1,247 @@
+/**
+ * The table's game feel on a DOM: which sample plays, when the phone ticks, what calm mode suppresses and that a
+ * remount repeats nothing. Web Audio, vibration and the confetti library are stand-ins; what moves in a browser is
+ * held by the arena's scorecard (e2e/arena).
+ */
+import { unregisterDom } from '../test/dom.ts'
+import { afterAll, afterEach, beforeEach, describe, expect, jest, test } from 'bun:test'
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { playScript } from '@fpp/room-core/sim'
+import type { View } from '@fpp/room-core/types'
+import { MESSAGES } from '../test/messages.ts'
+import { confettiSource } from './celebration.tsx'
+import type { Preferences, TableEffect } from './contract.ts'
+import { CELEBRATE_AT } from './motion.ts'
+import { SCENARIOS } from './scenarios.ts'
+import { resetSound } from './sounds.ts'
+import { PokerTable } from './table.tsx'
+
+const bursts: unknown[] = []
+const library = confettiSource.load
+confettiSource.load = (() =>
+  Promise.resolve({
+    default: {
+      create: () => Object.assign((options: unknown) => bursts.push(options), { reset: () => {} }),
+    },
+  })) as unknown as typeof library
+
+afterAll(async () => {
+  confettiSource.load = library
+  await unregisterDom()
+})
+
+/** Every sample started, by name, and how many contexts were made. */
+const played: string[] = []
+let contexts = 0
+class FakeAudio {
+  state = 'running'
+  currentTime = 0
+  destination = {}
+  constructor() {
+    contexts += 1
+  }
+  resume = () => Promise.resolve()
+  decodeAudioData = (bytes: ArrayBuffer) =>
+    Promise.resolve({ name: new TextDecoder().decode(bytes) })
+  createBufferSource() {
+    const source = {
+      buffer: null as { name: string } | null,
+      connect: () => {},
+      start: () => played.push(source.buffer!.name),
+    }
+    return source
+  }
+}
+
+const buzzes: unknown[] = []
+const confettiShown = () => document.querySelectorAll('[data-confetti]').length
+const frames = (id: string) => playScript(SCENARIOS.find((one) => one.id === id)!.script)
+const unanimous = frames('5-unanimous-reveal')
+const revealAt = SCENARIOS.find((one) => one.id === '5-unanimous-reveal')!.reveal!
+const voting = unanimous[revealAt - 1]!.view
+const agreed = unanimous[revealAt]!.view
+
+const DEFAULTS: Preferences = { calm: false, reducedMotion: false, sound: false, theme: 'light' }
+const SOUND: Preferences = { ...DEFAULTS, sound: true }
+
+let root: Root
+let host: HTMLElement
+
+function show(view: View, preferences: Preferences, effects: readonly TableEffect[] = []) {
+  return act(async () => {
+    root.render(
+      <PokerTable
+        view={view}
+        now={0}
+        size={{ width: 1280, height: 800 }}
+        preferences={preferences}
+        messages={MESSAGES}
+        onIntent={() => undefined}
+        effects={effects}
+      />,
+    )
+  })
+}
+
+const touch = () => act(async () => void window.dispatchEvent(new Event('click')))
+/** Every promise a cue started has settled: a sample is fetched, read, decoded and started. */
+const settle = () =>
+  act(async () => {
+    for (let turn = 0; turn < 20; turn += 1) await Promise.resolve()
+    await new Promise<void>((done) => setImmediate(done))
+  })
+/** Past the moment the confetti starts, on the test's clock. */
+const burstTime = () =>
+  act(async () => {
+    jest.advanceTimersByTime(CELEBRATE_AT + 100)
+    for (let turn = 0; turn < 5; turn += 1) await Promise.resolve()
+  })
+const mount = () => {
+  host = document.body.appendChild(document.createElement('div'))
+  root = createRoot(host)
+}
+const unmount = () => {
+  act(() => root.unmount())
+  host.remove()
+}
+
+/** The view with the viewer's own card taken out of the round. */
+const without = (view: View): View => ({
+  ...view,
+  activity: {
+    ...view.activity,
+    rounds: view.activity.rounds.map((round) => ({
+      ...round,
+      votes: round.votes.filter((vote) => vote.seat !== view.self),
+    })),
+  },
+})
+
+beforeEach(() => {
+  played.length = 0
+  buzzes.length = 0
+  bursts.length = 0
+  contexts = 0
+  resetSound()
+  // The sample's bytes are its name, so a started source says which file it holds.
+  globalThis.fetch = ((url: string) =>
+    Promise.resolve(new Response(url.split('/').at(-1)!.replace('.wav', '')))) as typeof fetch
+  Object.assign(globalThis, { AudioContext: FakeAudio })
+  Object.assign(navigator, { vibrate: (ms: unknown) => buzzes.push(ms) > 0 })
+  mount()
+})
+afterEach(unmount)
+
+describe('sound', () => {
+  test('default preferences make no AudioContext', async () => {
+    await show(voting, DEFAULTS)
+    await touch()
+    await show(agreed, DEFAULTS)
+    await settle()
+    expect(contexts).toBe(0)
+    expect(played).toEqual([])
+  })
+
+  test('with sound on, a consensus plays the consensus sample once', async () => {
+    await show(voting, SOUND)
+    await touch()
+    await show(agreed, SOUND)
+    await show(agreed, SOUND)
+    await settle()
+    expect(played.toSorted()).toEqual(['consensus', 'reveal'])
+  })
+
+  test('the own card landing, a newcomer and a poke each have their sample', async () => {
+    const others = { ...voting, seats: voting.seats.slice(0, -1) }
+    await show(without(others), SOUND)
+    await touch()
+    await show(voting, SOUND, [
+      { id: 'p1', kind: 'poke', from: voting.seats[1]!.index, to: voting.self, emoji: '👉', at: 0 },
+    ])
+    await settle()
+    expect(played.toSorted()).toEqual(['joined', 'placed', 'poke'])
+  })
+
+  test("another seat's poke is neither drawn nor heard", async () => {
+    await show(voting, SOUND)
+    await touch()
+    const other = voting.seats[1]!.index
+    await show(voting, SOUND, [
+      { id: 'p1', kind: 'poke', from: other, to: other, emoji: '👉', at: 0 },
+    ])
+    await settle()
+    expect(played).toEqual([])
+    expect(host.textContent).not.toContain('👉')
+  })
+})
+
+describe('haptics', () => {
+  test('the own card landing ticks once, 10 ms', async () => {
+    const on = { ...DEFAULTS, haptics: true }
+    await show(without(voting), on)
+    await show(voting, on)
+    await show(voting, on)
+    expect(buzzes).toEqual([10])
+  })
+
+  test('no tick with haptics off, or in calm mode', async () => {
+    await show(without(voting), DEFAULTS)
+    await show(voting, DEFAULTS)
+    const calm = { ...DEFAULTS, haptics: true, calm: true }
+    await show(without(voting), calm)
+    await show(voting, calm)
+    expect(buzzes).toEqual([])
+  })
+})
+
+describe('the celebration, reactions and calm mode', () => {
+  const thrown = (view: View): TableEffect[] => [
+    { id: 'r1', kind: 'reaction', from: view.seats[1]!.index, to: view.self, emoji: '🔥', at: 0 },
+  ]
+  const stickers = () => host.querySelector('[class*="fx"]')?.textContent ?? ''
+
+  beforeEach(() => void jest.useFakeTimers())
+  afterEach(() => void jest.useRealTimers())
+
+  test('a watched consensus fires confetti once, and a remount does not', async () => {
+    await show(voting, DEFAULTS)
+    await show(agreed, DEFAULTS)
+    expect(confettiShown()).toBe(1)
+    await burstTime()
+    expect(bursts).toHaveLength(1)
+    unmount()
+    mount()
+    await show(agreed, DEFAULTS)
+    await burstTime()
+    expect(confettiShown()).toBe(0)
+    expect(bursts).toHaveLength(1)
+  })
+
+  test('calm mode suppresses confetti, sound and reactions', async () => {
+    const calm = { ...SOUND, calm: true }
+    await show(voting, calm)
+    await touch()
+    await show(agreed, calm, thrown(voting))
+    await burstTime()
+    expect(contexts).toBe(0)
+    expect(bursts).toEqual([])
+    expect(confettiShown()).toBe(0)
+    expect(host.textContent).not.toContain('🔥')
+    // Switching calm off afterwards brings no late celebration.
+    await show(agreed, DEFAULTS)
+    expect(confettiShown()).toBe(0)
+  })
+
+  test('a room with reactions switched off offers and draws none', async () => {
+    const off: View = {
+      ...voting,
+      room: { ...voting.room, settings: { ...voting.room.settings, reactions: false } },
+    }
+    await show(off, DEFAULTS, thrown(off))
+    expect(host.textContent).not.toContain('🔥')
+    expect(host.textContent).not.toContain('👍')
+    await show(voting, DEFAULTS, thrown(voting))
+    expect(stickers() + host.textContent).toContain('🔥')
+  })
+})
