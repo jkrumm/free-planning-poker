@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help load check-fast check-fast-steps check fmt fmt-check lint types boundaries test test-server build site site-run site-browser site-lighthouse arena arena-score e2e e2e-polish e2e-beta site-deploy site-destroy indexnow factory-files bun-version lanes deploy verify verify-production verify-next logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size ui-test ui-shots ui-shots-update ui-image ui-run
+.PHONY: help load check-fast check-fast-steps check fmt fmt-check lint types boundaries test test-server build site site-run site-browser size-room size-site budget-browser lab-site lab-room budgets budgets-run arena arena-score e2e e2e-polish e2e-beta site-deploy site-destroy indexnow factory-files bun-version lanes deploy verify verify-production verify-next logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size ui-test ui-shots ui-shots-update ui-image ui-run
 
 # Public production hostnames of v1, which runs from the branch v1 until the
 # cutover, and the beta host, where every push that touches lane app rolls out (deploy-next.yml).
@@ -115,10 +115,39 @@ fmt: ## Format every file in place
 test-server: ## Server-tier tests: each starts its own Postgres from PG_BIN_DIR
 	@bun test $(call JUNIT,server) server.test
 
-build: ## Build the room app (apps/room/dist) and the API bundle
+build: ## Build the room app (apps/room/dist) with its entry-size budget, and the API bundle
 	@bun run --filter '@fpp/room' build
-	@bun apps/room/scripts/budget.ts
+	@$(MAKE) --no-print-directory size-room
 	@bun run --filter '@fpp/api' build
+
+# The budgets (docs/v9/evidence/budgets.md). The two size gates run inside `build` (CI's job check) and `site-run` (job
+# site); the two lab gates are CI steps of their own. `budgets` runs all four here, in one slot.
+size-room: ## The room's static entry against its 180 kB gzip budget, after the room's build (size-limit)
+	@$(call step,room entry size (size-limit),bun scripts/budgets/size.ts apps/room)
+
+size-site: ## Every site page's JavaScript outside islands against 12 kB gzip, after the site's build (size-limit)
+	@$(call step,site page JavaScript (size-limit),bun scripts/budgets/size.ts apps/site)
+
+budget-browser:
+	@$(call step,budget browser (headless shell),e2e/node_modules/.bin/playwright install --only-shell chromium >/dev/null)
+
+lab-site: budget-browser ## Lighthouse CI over the built site (LCP, CLS, TBT), after make site
+	@$(call step,site lab budgets (Lighthouse CI),bun scripts/budgets/lighthouse.ts site)
+
+lab-room: budget-browser ## Lighthouse CI over the room shell of the API image (Docker; NO_BUILD=1 takes FPP_IMAGE)
+	@$(call step,room lab budgets (Lighthouse CI),bun scripts/budgets/lighthouse.ts room)
+
+budgets: ## Every budget with its number and its limit: builds, size-limit, Lighthouse CI (Docker), in a slot
+	@$(call slot,budgets) $(MAKE) --no-print-directory budgets-run
+
+budgets-run:
+	@$(call step,room build,bun run --filter '@fpp/room' build)
+	@$(MAKE) --no-print-directory size-room
+	@$(call step,site build,ASTRO_TELEMETRY_DISABLED=1 bun run --filter '@fpp/site' build)
+	@$(MAKE) --no-print-directory size-site
+	@$(MAKE) --no-print-directory lab-site
+	@$(MAKE) --no-print-directory lab-room
+	@echo "==> budgets passed"
 
 # Three slot names, not one: `ui-test` is a step of project.yaml that may run on a step host, inside the image of
 # apps/room/test/ui/step.Dockerfile (UI_IN_IMAGE, no Docker); the shots modes write files and so stay on the mini.
@@ -145,6 +174,7 @@ site: ## Build apps/site for production and beta, then test the output (lane sit
 
 site-run:
 	@$(call step,site build (production, beta, fixtures),ASTRO_TELEMETRY_DISABLED=1 bun run --filter '@fpp/site' build)
+	@$(MAKE) --no-print-directory size-site
 	@$(call step,site tests,bun test apps/site $(call JUNIT,site))
 
 # The statistics page and the landing page in a browser (e2e/site), over make site's fixture-production build: which
@@ -153,12 +183,6 @@ site-browser: ## The statistics and landing pages in the headless shell, after m
 	@test -f apps/site/dist/fixture-production/analytics.html || { echo "==> no fixture build: run make site first"; exit 2; }
 	@$(call step,site browser (headless shell),e2e/node_modules/.bin/playwright install --only-shell chromium >/dev/null)
 	@$(call step,site browser tests (playwright),$(call slot,site-browser) e2e/node_modules/.bin/playwright test -c e2e/site/playwright.config.ts)
-
-# The landing page's lab budget (docs/v9/ARCHITECTURE.md, Testing, Budgets): Lighthouse, mobile and desktop, over make
-# site's beta build in the headless shell site-browser installs; LCP at most 2.0 s, CLS at most 0.1. About 25 s.
-site-lighthouse: ## Lighthouse over the landing page of the beta build, after make site-browser (lane site; CI's site job)
-	@test -f apps/site/dist/beta/index.html || { echo "==> no beta build: run make site first"; exit 2; }
-	@$(call step,site lighthouse (LCP, CLS),$(call slot,site-lighthouse) bun apps/site/scripts/lighthouse.ts)
 
 load: ## Load test with k6: make load [LOAD_SCALE=full|nightly] [LOAD_ROOMS=n] [HANDOFF=1] [NO_BUILD=1]; exits non-zero when a threshold fails
 	@$(call step,load (k6, $(LOAD_SCALE)$(if $(HANDOFF), + handoff)),$(call slot,load) bun load/run.ts --scale $(LOAD_SCALE) $(if $(HANDOFF),--handoff) $(if $(NO_BUILD),--no-build) $(if $(LOAD_ROOMS),--rooms $(LOAD_ROOMS)))

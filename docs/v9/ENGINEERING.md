@@ -105,7 +105,7 @@ Effect is pinned at one 4.1.x version, and lint refuses imports from `effect/uns
 
 ## What a script enforces
 
-A rule that can be checked is a check, not a sentence. All of these run in `make check-fast`, with two exceptions: size-limit needs a build and runs in CI's `check` job, and the transport contract suite needs sockets and runs in `make check`.
+A rule that can be checked is a check, not a sentence. All of these run in `make check-fast`, with two exceptions: size-limit needs a build and runs in CI's `check` and `site` jobs, and the transport contract suite needs sockets and runs in `make check`.
 
 | Check | Enforces |
 |-|-|
@@ -141,13 +141,14 @@ One workflow, `ci.yml`, on pull requests and on pushes to `master`. Hosted runne
 | Job | Runs when | Does | Expected |
 |-|-|-|-|
 | `lanes` | always | reads `.github/lanes` and the diff, outputs one boolean per lane | 20 s |
-| `check` | always | `make check`, whose server tests each start a private PostgreSQL 18 cluster from the PGDG binaries (`.github/postgres.sh`), then size-limit | 3 min |
+| `check` | always | `make check`, whose server tests each start a private PostgreSQL 18 cluster from the PGDG binaries (`.github/postgres.sh`) and whose build holds the room entry to its budget (size-limit) | 3 min |
 | `image` | lane `app` | builds the API image with the GitHub cache backend, one scope per image; hands it on as an artifact | 3 min warm, up to 10 cold |
 | `e2e` (2 shards) | lane `app` | loads the image, starts `deploy/compose.yml` (`E2E_MODE=image`), runs Playwright in Chromium with blob reports and a trace on first retry | 4 min |
 | `e2e-report` | after `e2e` | merges the blobs into one HTML report and writes annotations | 1 min |
 | `polish` | lane `app` | loads the image and runs the pull request's part of the polish suite (`e2e/polish`): the arena's scenarios at 5 and 30 seats in the real room in rooms with a name, one thumb at 360 px, the overlays, the keyboard round, the reveal's frame times | 4 min |
 | `ui` | lane `app`, from stage 2 | `make ui-test` on an arm64 runner: the room's screens in the pinned Playwright image, with axe, the overflow check and screenshot baselines | 2 min |
-| `site` | lane `site`, from stage 3 | builds the Astro site, checks links and the page budgets, and runs the statistics page in Chromium | 2 min |
+| `lab-room` | lane `app`, after `image` | Lighthouse CI against the room shell of the image (LCP, CLS, TBT) | 1 min |
+| `site` | lane `site`, from stage 3 | builds the Astro site, checks links, the page budgets and each page's JavaScript (size-limit), runs the statistics page in Chromium and Lighthouse CI | 3 min |
 | `ci` | always | fails if any needed job failed or was cancelled. The only required check | 10 s |
 
 Decisions in that table, each with its reason:
