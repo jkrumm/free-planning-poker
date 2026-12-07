@@ -4,9 +4,8 @@
  * outage `POST /api/rooms` answers 503 and the health route reports degraded.
  */
 import { afterAll, beforeAll, expect, test } from 'bun:test'
-import { startPostgres, type PostgresCluster } from '@fpp/test-kit/postgres'
 import { sql } from 'drizzle-orm'
-import { freePort, until } from 'basalt-server/test'
+import { freePort, startTestCluster, type TestCluster, until } from 'basalt-server/test'
 import type { DbClient } from '../src/db/client.ts'
 import { createRoom, eventOf, prepare, query, roomIdOf, startApi, storedSeq } from './api.ts'
 import { join, ORIGIN, type TestClient, upgradeStatus } from './contract/client.ts'
@@ -14,13 +13,13 @@ import { join, ORIGIN, type TestClient, upgradeStatus } from './contract/client.
 /** The length of the outage is what this test is about, so it is waited out on the wall clock. */
 const OUTAGE_MS = 60_000
 
-let cluster: PostgresCluster
+let cluster: TestCluster
 let db: DbClient
 let api: Awaited<ReturnType<typeof startApi>>
 const open: TestClient[] = []
 
 beforeAll(async () => {
-  cluster = await startPostgres()
+  cluster = await startTestCluster()
   db = await prepare(cluster.url)
   api = await startApi(cluster.url, await freePort())
 }, 60_000)
