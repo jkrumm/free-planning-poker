@@ -7,6 +7,7 @@ paths:
   - 'arena/entries/table-fable/**'
   - 'arena/entries/table-fable-chart/**'
   - 'arena/entries/table-fable-dash/**'
+  - 'packages/table/src/**'
 ---
 
 # Basalt Tokens

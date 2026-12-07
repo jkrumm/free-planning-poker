@@ -43,6 +43,8 @@ export type Intent =
   | { readonly type: 'next' }
   /** Throw an emoji at a seat, or at the table (`null`). */
   | { readonly type: 'react'; readonly emoji: string; readonly to: SeatIndex | null }
+  /** Remove another person from the room (the room's command `seat.kick`). */
+  | { readonly type: 'kick'; readonly seat: SeatIndex }
 
 export type IntentType = Intent['type']
 
@@ -56,6 +58,7 @@ export const INTENT_TYPES: readonly IntentType[] = [
   'revote',
   'next',
   'react',
+  'kick',
 ]
 
 /**
@@ -179,6 +182,11 @@ export type TableMessages = {
    * from the round's `startedAt` to `now`, and stops at `revealedAt`. Optional: without it a table shows no timer.
    */
   readonly timer?: { readonly label: string; readonly reads: (clock: string) => string }
+  /**
+   * "Remove Anna": the action that removes another person from the room. Optional: without it a table offers no
+   * removal.
+   */
+  readonly remove?: (name: string) => string
   /** "Throw 👍 at Anna", or at the table when `name` is `null`. */
   readonly react: (input: { readonly emoji: string; readonly name: string | null }) => string
   /** The reactions a person may throw. */

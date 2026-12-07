@@ -4,11 +4,21 @@
 :root[data-theme='light'] {
   --basalt-insights-rounds: #2871c7;
   --basalt-insights-wins: #1f7a63;
+  --basalt-table-felt: #2f6b4f;
+  --basalt-table-rail: #8a6950;
+  --basalt-table-cardFace: #ececf0;
+  --basalt-table-cardBack: #334860;
+  --basalt-table-glow: #ffffff57;
 }
 @media not print {
   :root[data-theme='dark'] {
     --basalt-insights-rounds: #5190f7;
     --basalt-insights-wins: #4cc3a3;
+    --basalt-table-felt: #1f4a37;
+    --basalt-table-rail: #5f4838;
+    --basalt-table-cardFace: #38383b;
+    --basalt-table-cardBack: #364f6a;
+    --basalt-table-glow: #ffffff38;
   }
 }
 @media not print {
@@ -16,6 +26,11 @@
     :root:not([data-theme]) {
       --basalt-insights-rounds: #5190f7;
       --basalt-insights-wins: #4cc3a3;
+      --basalt-table-felt: #1f4a37;
+      --basalt-table-rail: #5f4838;
+      --basalt-table-cardFace: #38383b;
+      --basalt-table-cardBack: #364f6a;
+      --basalt-table-glow: #ffffff38;
     }
   }
 }

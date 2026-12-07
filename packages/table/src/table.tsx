@@ -1,0 +1,853 @@
+/**
+ * The card table. One flat oval of felt in a plain rail, seen from above: every player is a name plate on the rail
+ * with a card spot on the felt in front of it. Above the table one bar informs: the topic, the round, the timer.
+ * A vote lands a card face down on its spot; the reveal turns the cards in one wave while the result's panel builds
+ * beside the table (under it on a narrow box), with who watches in a card of their own. The middle of the felt holds
+ * only the round's state: who has voted and the reveal, then the average, or the stack of a consensus. What a person
+ * presses stands under the table: the hand, the reactions beside it, the next steps. A round that ends takes its
+ * cards back face down. The table, the plates and the card spots never move.
+ *
+ * Everything is placed by layout.ts and timed by motion.ts; this file only maps the view onto them. Controls are
+ * basalt-ui's buttons; a card you can press is its `Pressable`.
+ */
+import {
+  memo,
+  useCallback,
+  useDeferredValue,
+  useId,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react'
+import { createFormat } from 'basalt-ui'
+import { Button, Pressable } from 'basalt-ui/ui/button'
+import { ButtonGroup } from 'basalt-ui/ui/control-group'
+import { Menu, MenuContent, MenuItem } from 'basalt-ui/ui/menu'
+import { ScrollArea } from 'basalt-ui/ui/scroll-area'
+import {
+  SPECIAL_CARDS,
+  type Card,
+  type RoundView,
+  type Seat,
+  type SeatIndex,
+  type VoteView,
+} from '@fpp/room-core/types'
+import type { SeatStatus, TableProps } from './contract.ts'
+import { Back, Face, cardVars } from './card.tsx'
+import { layoutOf, type Point, type TextStep } from './layout.ts'
+import { useMarks, type Marks } from './memory.ts'
+import { DELAY, lineAt, motionVars, type Vars } from './motion.ts'
+import { ResultPanel } from './panel.tsx'
+import { resultOf, type PanelProps } from './result.ts'
+import { Spectators } from './voters.tsx'
+import styles from './table.module.css'
+
+/** A name is measured in what a person sees as one letter. */
+const letters = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+const px = (value: number) => String(Math.round(value * 10) / 10) + 'px'
+const thousandth = (value: number) => Math.round(value * 1000) / 1000
+const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(' ')
+
+const NO_EFFECTS: TableProps['effects'] = []
+
+const statusOf = (seat: Seat, vote: VoteView | undefined, round: RoundView): SeatStatus => {
+  if (seat.role === 'spectator') return 'spectator'
+  if (seat.presence === 'away') return 'away'
+  if (seat.presence === 'reconnecting') return 'reconnecting'
+  if (seat.presence === 'gone') return 'gone'
+  if (round.state === 'revealed') return vote === undefined ? 'waiting' : 'revealed'
+  return vote === undefined ? 'waiting' : 'voted'
+}
+
+const TEXT: Record<TextStep, string | undefined> = {
+  md: styles.textMd,
+  sm: styles.textSm,
+  xs: styles.textXs,
+  micro: styles.textMicro,
+}
+
+/** The pieces of the celebration: where each flies, fixed, so two tables show the same burst. */
+const BITS = Array.from({ length: 16 }, (_, nth) => ({
+  turn: nth * 22.5 + (nth % 2) * 9,
+  reach: 74 + ((nth * 37) % 5) * 13,
+  kind: nth % 3,
+}))
+
+type PanelHostProps = Omit<PanelProps, 'delayOf'> & {
+  /** Nothing moves: the result stands at once. */
+  readonly still: boolean
+  /** The reveal is playing, and so many seats the wave runs through. */
+  readonly turning: boolean
+  readonly ring: number
+}
+
+/**
+ * The panel's host. The panel renders a beat after the cards begin to turn: its model is deferred, so the first frame
+ * of a reveal belongs to the cards (with reduced motion the end state must stand at once, so nothing is deferred).
+ * While the reveal plays it hands the panel the wave: each value's row or bar arrives as the first card that played
+ * it shows its face. It renders again only when the round says something new: the model is compared by its key.
+ */
+const Panel = memo(
+  function Panel({ still, turning, ring, ...props }: PanelHostProps) {
+    const later = useDeferredValue(props.result)
+    const result = still ? props.result : later
+    const delayOf = useMemo(() => {
+      if (!turning) return null
+      const wave = new Map(result.groups.map((group) => [group.label, lineAt(group.first, ring)]))
+      return (label: string) => wave.get(label)
+    }, [turning, result, ring])
+    return <ResultPanel {...props} result={result} delayOf={delayOf} />
+  },
+  (before, after) =>
+    before.result.key === after.result.key &&
+    before.messages === after.messages &&
+    before.place === after.place &&
+    before.size.w === after.size.w &&
+    before.size.h === after.size.h &&
+    before.decided === after.decided &&
+    before.roundNo === after.roundNo &&
+    before.elapsed === after.elapsed &&
+    before.onDecide === after.onDecide &&
+    before.still === after.still &&
+    before.turning === after.turning &&
+    before.ring === after.ring,
+)
+
+/** The countdown to an automatic reveal as a ring on the reveal button: how much of it is left, 0 to 1. */
+function CountdownRing({ left }: { readonly left: number }) {
+  return (
+    <svg className={styles.ring} viewBox="0 0 16 16" aria-hidden="true">
+      <circle className={styles.ringTrack} cx="8" cy="8" r="6" />
+      <circle
+        className={styles.ringArc}
+        cx="8"
+        cy="8"
+        r="6"
+        pathLength="100"
+        style={{ '--left': Math.round(left * 100) } as Vars}
+      />
+    </svg>
+  )
+}
+
+/**
+ * The table's memory lives in this thin shell: what it watched change is derived from the previous view in state, so
+ * a change renders the shell twice and the table itself once.
+ */
+export function PokerTable(props: TableProps) {
+  const { view, preferences, effects } = props
+  const round = view.activity.rounds.find((candidate) => candidate.id === view.activity.current)
+  const thrown = preferences.calm ? NO_EFFECTS : effects.slice(-8)
+  const revealed = round?.state === 'revealed'
+  const topic = view.topics.find((candidate) => candidate.id === round?.topic)
+  const marks = useMarks({
+    round: round?.id ?? '',
+    revealed,
+    voted: round?.votes.map((vote) => vote.seat) ?? [],
+    effects: thrown.map((effect) => effect.id),
+    faces: {
+      cards: revealed
+        ? (round?.votes ?? []).flatMap((vote) =>
+            vote.card === null ? [] : [{ seat: vote.seat, label: vote.card.label }],
+          )
+        : [],
+      decided: topic?.final?.round === round?.id,
+    },
+  })
+  if (round === undefined) return null
+  return <Felt {...props} round={round} thrown={thrown} marks={marks} />
+}
+
+function Felt({
+  view,
+  now,
+  size,
+  preferences,
+  messages,
+  onIntent,
+  center,
+  round,
+  thrown,
+  marks,
+}: TableProps & {
+  readonly round: RoundView
+  readonly thrown: TableProps['effects']
+  readonly marks: Marks
+}) {
+  const revealed = round.state === 'revealed'
+  const play = !preferences.reducedMotion
+  const turning = play && marks.turn === 'reveal'
+  const topic = view.topics.find((candidate) => candidate.id === round.topic)
+  const decided = topic?.final?.round === round.id ? topic.final : null
+  const me = view.seats.find((seat) => seat.index === view.self)
+  const votes = new Map(round.votes.map((vote) => [vote.seat, vote]))
+  const mine = votes.get(view.self)?.card ?? null
+  const players = view.seats.filter((seat) => seat.role === 'player')
+  const watchers = view.seats.filter((seat) => seat.role !== 'player')
+  // The ring starts at the viewer and runs clockwise: the order cards are turned in.
+  const anchor = Math.max(
+    0,
+    players.findIndex((seat) => seat.index === view.self),
+  )
+  const ring = [...players.slice(anchor), ...players.slice(0, anchor)]
+  const orderOf = new Map(ring.map((seat, order) => [seat.index, order]))
+  const hand: readonly Card[] = [...round.deck.cards, ...SPECIAL_CARDS]
+  const handShown = !revealed && me?.role === 'player'
+  const format = useMemo(() => createFormat({ locale: messages.locale }), [messages.locale])
+  const decideId = useId()
+  const words = messages.result
+  // The plate whose menu is open, and the element it opens from.
+  const [menu, setMenu] = useState<{
+    readonly seat: SeatIndex
+    readonly name: string
+    readonly anchor: HTMLElement
+  } | null>(null)
+
+  // The countdown to an automatic reveal: the seconds left, and how much of the whole is left for its ring.
+  const left = round.countdown === null ? null : Math.max(0, round.countdown.endsAt - now)
+  const seconds = left === null ? null : Math.ceil(left / 1000)
+  const whole = Math.max(1, view.room.settings.revealCountdown) * 1000
+  // The timer: how long the round has been open, stopped by the reveal.
+  const clock =
+    messages.timer === undefined
+      ? null
+      : format.duration(Math.max(0, (round.revealedAt ?? now) - round.startedAt))
+
+  // The result as data: the panel's model, and what the middle of the felt says of it.
+  const result = resultOf({ round, rounds: view.activity.rounds, seats: view.seats, orderOf })
+  const consensus = revealed && result.groups.length === 1 && result.groups[0]!.numbered
+
+  const layout = layoutOf({
+    size,
+    players: ring.length,
+    handCount: hand.length,
+    reactionCount: preferences.calm ? 0 : messages.reactions.length,
+  })
+  const wide = layout.mode === 'wide'
+  const { table, rail, step, pot, box } = layout
+  const middle = { x: table.x + table.w / 2, y: table.y + table.h / 2 }
+
+  // What the middle of the felt holds once the cards are up: the stack of a consensus over how the round came out.
+  // Each has a height known here, so the stack has its place before a card leaves for it.
+  const potOf = (agreed: boolean, settled: boolean) => {
+    const stackH = agreed ? step.cardH + 28 : 0
+    const verdictH = (wide ? (agreed ? 44 : 30) : 24) + (settled ? (wide ? 30 : 22) : 0)
+    return {
+      verdictH,
+      stack: { x: middle.x, y: pot.y + (pot.h - (stackH + verdictH)) / 2 + stackH / 2 },
+    }
+  }
+  const { verdictH, stack } = potOf(consensus, decided !== null)
+  const lastVoter = round.votes.reduce((last, vote) => Math.max(last, vote.seat), -1)
+
+  // The cards of the round that just ended, on their way back to their seats.
+  const swept = play && !revealed && marks.turn === 'fresh' ? marks.swept : null
+  const sweptLabel = swept?.cards[0]?.label
+  const sweptStacked =
+    swept !== null &&
+    swept.cards.every((card) => card.label === sweptLabel) &&
+    round.deck.cards.some((card) => card.label === sweptLabel && card.value !== null)
+  const sweptStack = potOf(true, swept?.decided ?? false).stack
+  const sweptLast = swept === null ? -1 : Math.max(-1, ...swept.cards.map((card) => card.seat))
+
+  const roles = motionVars(!play)
+  const rootVars: Vars = {
+    '--m-move': roles.move,
+    '--m-land': roles.land,
+    '--m-flip': roles.flip,
+    '--m-lift': roles.lift,
+    '--m-enter': roles.enter,
+    '--m-fast': roles.fast,
+    '--m-burst': roles.burst,
+    '--bw': px(box.w),
+    '--bh': px(box.h),
+    '--zoom': layout.zoom,
+    '--rail': px(rail),
+    '--cw': px(step.cardW),
+    '--ch': px(step.cardH),
+    '--ph': px(step.plateH),
+    '--pp': px(step.plateH >= 20 ? 8 : step.plateH >= 17 ? 6 : step.plateH >= 16 ? 4 : 3),
+  }
+
+  /** Where a player is, for what is thrown at them or by them. */
+  const spotOf = (seat: SeatIndex): Point | null => {
+    const order = orderOf.get(seat)
+    return order === undefined ? null : (layout.seats[order] ?? null)
+  }
+
+  /** Where a card lies in the stack of a consensus, seen from its seat: a little off the one before it. */
+  const stacked = (to: Point, from: Point, nth: number, top: boolean) => ({
+    x: px(to.x - from.x + (top ? 0 : ((nth * 37) % 7) - 3)),
+    y: px(to.y - from.y - nth * 0.8),
+    tilt: String(top ? 0 : (((nth * 53) % 9) - 4) * 2) + 'deg',
+  })
+
+  const seatCard = (seat: Seat, vote: VoteView | undefined, order: number): ReactNode => {
+    const spot = layout.seats[order]
+    if (spot === undefined) return null
+    const rest = { x: px(spot.card.x - spot.x), y: px(spot.card.y - spot.y), tilt: '0deg' }
+    const print = cardVars(step.cardW, revealed ? (vote?.card?.label ?? null) : null)
+    if (vote === undefined) {
+      const style: Vars = { '--x': rest.x, '--y': rest.y }
+      return !revealed && seat.presence === 'active' ? (
+        <span className={cx(styles.atMid, styles.slot)} style={style} aria-hidden="true" />
+      ) : null
+    }
+    const self = seat.index === view.self
+    const shown = revealed ? vote.card : null
+    if (shown === null) {
+      // Face down. A card that landed while the table watched travels from the hand (the viewer's own) or from its
+      // plate; the viewer's card is also the way to take the vote back.
+      const landed = play && marks.dealt.has(seat.index)
+      const nth = self && mine !== null ? hand.findIndex((card) => card.label === mine.label) : -1
+      const from = layout.hand.cards[nth]
+      const style: Vars = {
+        '--x': rest.x,
+        '--y': rest.y,
+        '--tilt': rest.tilt,
+        '--fv': print.fv,
+        '--lat': print.lat,
+        '--ci': print.ci,
+        '--fx': px(from === undefined ? 0 : from.x - spot.x),
+        '--fy': px(from === undefined ? 0 : from.y - spot.y),
+        '--fs': from === undefined ? 0.4 : thousandth(layout.hand.w / step.cardW),
+        '--fo': from === undefined ? 0 : 1,
+      }
+      const body = (
+        <>
+          <span className={styles.cardShadow} />
+          <span className={styles.lift}>
+            <span className={styles.flipper}>
+              <Back key="back" />
+            </span>
+          </span>
+        </>
+      )
+      const className = cx(styles.atMid, styles.card, landed && styles.dealt)
+      return self ? (
+        <span className={cx(className, styles.mine)} style={style}>
+          <Pressable
+            className="w-full"
+            aria-label={messages.clear}
+            onClick={() => onIntent({ type: 'clear' })}
+          >
+            {body}
+          </Pressable>
+        </span>
+      ) : (
+        <figure className={className} style={style} aria-label={messages.cardBack}>
+          {body}
+        </figure>
+      )
+    }
+    // Face up. On a consensus the card leaves its spot for the one stack in the middle.
+    const nth = round.votes.findIndex((candidate) => candidate.seat === seat.index)
+    const home = consensus ? stacked(stack, spot, nth, seat.index === lastVoter) : rest
+    const style: Vars = {
+      '--x': home.x,
+      '--y': home.y,
+      '--tilt': home.tilt,
+      '--gd': consensus && turning ? DELAY.gather(order, ring.length) : DELAY.none,
+      '--fv': print.fv,
+      '--lat': print.lat,
+      '--ci': print.ci,
+      '--d': turning ? DELAY.turn(order, ring.length) : DELAY.none,
+    }
+    return (
+      <figure
+        className={cx(styles.atMid, styles.card, styles.up, turning && styles.turning)}
+        style={style}
+        aria-label={messages.card(shown)}
+        data-card={shown.label}
+        data-card-of={seat.index}
+      >
+        <span className={styles.cardShadow} />
+        <span className={styles.lift}>
+          <span className={styles.flipper}>
+            <Face key="face" label={shown.label} />
+            {turning ? <Back key="back" /> : null}
+          </span>
+        </span>
+      </figure>
+    )
+  }
+
+  /** A card of the round that ended: it turns face down where it lay and goes back to its seat's plate. */
+  const sweptCard = (seat: Seat, order: number): ReactNode => {
+    const spot = layout.seats[order]
+    const nth = swept === null ? -1 : swept.cards.findIndex((card) => card.seat === seat.index)
+    const card = swept?.cards[nth]
+    if (spot === undefined || card === undefined) return null
+    const home = sweptStacked
+      ? stacked(sweptStack, spot, nth, seat.index === sweptLast)
+      : { x: px(spot.card.x - spot.x), y: px(spot.card.y - spot.y), tilt: '0deg' }
+    const print = cardVars(step.cardW, card.label)
+    const style: Vars = {
+      '--x': home.x,
+      '--y': home.y,
+      '--tilt': home.tilt,
+      '--fv': print.fv,
+      '--lat': print.lat,
+      '--ci': print.ci,
+      '--wx': px(spot.plate.x - spot.x),
+      '--wy': px(spot.plate.y - spot.y),
+      '--d': DELAY.sweep(order, ring.length),
+    }
+    return (
+      <span
+        className={cx(styles.atMid, styles.card, styles.swept)}
+        style={style}
+        aria-hidden="true"
+      >
+        <span className={styles.lift}>
+          <span className={styles.flipper}>
+            <Face key="face" label={card.label} />
+            <Back key="back" />
+          </span>
+        </span>
+      </span>
+    )
+  }
+
+  const seats = (
+    <ul className={styles.seats}>
+      {view.seats.map((seat) => {
+        const vote = votes.get(seat.index)
+        const status = statusOf(seat, vote, round)
+        const self = seat.index === view.self
+        const label = messages.seat({ name: seat.name, self, status })
+        const order = orderOf.get(seat.index)
+        const spot = order === undefined ? undefined : layout.seats[order]
+        if (order === undefined || spot === undefined) {
+          // Someone who watches: named for a reader here, shown in the card of the people who watch.
+          return (
+            <li
+              key={seat.index}
+              className={styles.unseen}
+              data-seat={seat.index}
+              data-status={status}
+              aria-label={label}
+            />
+          )
+        }
+        const plate = spot.plate
+        const absent = status === 'away' || status === 'reconnecting' || status === 'gone'
+        const seatAt: Vars = { '--x': px(spot.x), '--y': px(spot.y) }
+        const plateAt: Vars = {
+          '--x': px(plate.x - spot.x),
+          '--y': px(plate.y - spot.y),
+          '--a': thousandth(plate.a),
+          '--pw': px(plate.w),
+        }
+        return (
+          <li
+            key={seat.index}
+            className={cx(styles.at, styles.seat, self && styles.self)}
+            style={seatAt}
+            data-seat={seat.index}
+            data-status={status}
+            aria-label={label}
+          >
+            <span className={cx(styles.plate, TEXT[step.text])} style={plateAt}>
+              <span className={styles.name} aria-hidden="true">
+                {seat.name}
+              </span>
+              {absent && plate.w >= 124 && [...letters.segment(seat.name)].length <= 10 ? (
+                <span className={styles.word} aria-hidden="true">
+                  {messages.status(status)}
+                </span>
+              ) : null}
+              {self || messages.remove === undefined ? null : (
+                // The plate of another person opens their menu: one action, removing them from the room.
+                <span className={styles.plateHit}>
+                  <Pressable
+                    className="w-full"
+                    aria-haspopup="menu"
+                    aria-label={seat.name}
+                    onClick={(event) =>
+                      setMenu({ seat: seat.index, name: seat.name, anchor: event.currentTarget })
+                    }
+                  />
+                </span>
+              )}
+            </span>
+            {seatCard(seat, vote, order)}
+            {sweptCard(seat, order)}
+          </li>
+        )
+      })}
+    </ul>
+  )
+
+  // The middle of the felt: what the round waits for and the reveal, or how it came out.
+  const figure = (value: number) => format.number(value, { maximumFractionDigits: 1 })
+  let potBody: ReactNode
+  if (revealed) {
+    potBody = (
+      <>
+        {consensus ? <span className={styles.stackRoom} aria-hidden="true" /> : null}
+        <p
+          className={cx(styles.verdict, turning && styles.fadeIn)}
+          style={{ '--lines': px(verdictH), '--d': turning ? DELAY.outcome : DELAY.none } as Vars}
+          aria-live="polite"
+        >
+          {consensus && result.outcome !== null ? (
+            <span className={styles.outcome}>{messages.outcome(result.outcome)}</span>
+          ) : result.average === null ? null : (
+            <span className={styles.figures}>{messages.average(figure(result.average))}</span>
+          )}
+          {decided === null ? null : (
+            <span className={styles.decided}>{messages.decided(decided.label)}</span>
+          )}
+        </p>
+      </>
+    )
+  } else {
+    potBody = (
+      <>
+        <p className={styles.progress} aria-live="polite">
+          {seconds === null
+            ? messages.progress({ voted: round.votes.length, players: players.length })
+            : messages.countdown(seconds)}
+        </p>
+        <span className={styles.potActions}>
+          <Button
+            variant="primary"
+            size={wide ? 'md' : 'sm'}
+            disabled={round.votes.length === 0}
+            onClick={() => onIntent({ type: 'reveal' })}
+          >
+            {left === null ? null : <CountdownRing left={Math.min(1, left / whole)} />}
+            {messages.reveal}
+          </Button>
+          {seconds === null ? null : (
+            <Button
+              variant="secondary"
+              size={wide ? 'md' : 'sm'}
+              onClick={() => onIntent({ type: 'cancel' })}
+            >
+              {messages.cancel}
+            </Button>
+          )}
+        </span>
+      </>
+    )
+  }
+
+  // The next steps: vote again, decide on one of the cards the round offers, or go on.
+  const candidates = decided === null ? result.candidates : []
+  // On a wide box they stand under the middle of the table, and give way where the reactions at the strip's end
+  // need the room (a narrow box, long words).
+  const actionsAt: Vars = {
+    '--x': px(layout.actions.x),
+    '--y': px(layout.actions.y),
+    '--w': px(layout.actions.w),
+    '--h': px(layout.actions.h),
+    '--rw': px(wide && layout.reactions !== null ? layout.reactions.w + 12 : 0),
+    '--d': turning ? DELAY.outcome : DELAY.none,
+  }
+  const actions = revealed ? (
+    <div
+      className={cx(
+        styles.at,
+        styles.actions,
+        wide ? styles.actionsRow : styles.actionsFill,
+        turning && styles.fadeIn,
+      )}
+      style={actionsAt}
+    >
+      {decided === null ? (
+        <Button variant="secondary" onClick={() => onIntent({ type: 'revote' })}>
+          {messages.revote}
+        </Button>
+      ) : null}
+      {candidates.length === 0 ? null : messages.decide === undefined ? (
+        candidates.map((card) => (
+          <Button
+            key={card.label}
+            variant="secondary"
+            onClick={() => onIntent({ type: 'settle', card })}
+          >
+            {messages.settle(card)}
+          </Button>
+        ))
+      ) : (
+        <span className={styles.decide}>
+          <span className={styles.decideLabel} id={decideId}>
+            {messages.decide}
+          </span>
+          <ButtonGroup aria-labelledby={decideId} variant="secondary">
+            {candidates.map((card) => (
+              <Button
+                key={card.label}
+                aria-label={messages.settle(card)}
+                onClick={() => onIntent({ type: 'settle', card })}
+              >
+                {card.label}
+              </Button>
+            ))}
+          </ButtonGroup>
+        </span>
+      )}
+      <Button variant="primary" onClick={() => onIntent({ type: 'next' })}>
+        {messages.next}
+      </Button>
+    </div>
+  ) : null
+
+  const decide = useCallback((card: Card) => onIntent({ type: 'settle', card }), [onIntent])
+  const dealing = play && marks.turn === 'fresh'
+  const handView = handShown ? (
+    // The room's end-to-end suite finds the hand and its cards by these ids (e2e/TESTIDS.md): every table carries them.
+    <fieldset className={styles.hand} aria-label={messages.hand} data-testid="deck">
+      {hand.map((card, nth) => {
+        const place = layout.hand.cards[nth]
+        if (place === undefined) return null
+        const selected = mine?.label === card.label
+        const print = cardVars(layout.hand.w, card.label)
+        const style: Vars = {
+          '--x': px(place.x),
+          '--y': px(place.y),
+          '--fv': print.fv,
+          '--lat': print.lat,
+          '--ci': print.ci,
+          '--cw': px(layout.hand.w),
+          '--ch': px(layout.hand.h),
+          '--d': dealing ? DELAY.hand(nth) : DELAY.none,
+        }
+        return (
+          <span
+            key={card.label}
+            className={cx(
+              styles.atMid,
+              styles.handCard,
+              selected && styles.played,
+              dealing && styles.handIn,
+            )}
+            style={style}
+          >
+            <Pressable
+              className="w-full"
+              data-testid="card"
+              data-card={card.label}
+              aria-pressed={selected}
+              aria-label={messages.voteFor({ card, selected })}
+              onClick={() => {
+                if (!selected && preferences.haptics === true && typeof navigator !== 'undefined')
+                  navigator.vibrate?.(10)
+                onIntent(selected ? { type: 'clear' } : { type: 'vote', card })
+              }}
+            >
+              <Face label={card.label} />
+            </Pressable>
+          </span>
+        )
+      })}
+    </fieldset>
+  ) : null
+
+  const reactions = preferences.calm ? null : (
+    <div className={styles.reactions}>
+      {messages.reactions.map((emoji) => (
+        <span key={emoji} className={styles.reaction}>
+          <Pressable
+            className="w-full"
+            aria-label={messages.react({ emoji, name: null })}
+            onClick={() => onIntent({ type: 'react', emoji, to: null })}
+          >
+            {emoji}
+          </Pressable>
+        </span>
+      ))}
+    </div>
+  )
+
+  // Reactions in flight. One thrown at a player lands by the foot of that player's card spot; one thrown at the
+  // table stays with the player who threw it, by the head of theirs. Each stays while the room keeps it.
+  const perSpot = new Map<string, number>()
+  const stickers = thrown.map((effect) => {
+    const where = effect.to ?? effect.from
+    const key = String(where) + (effect.to === null ? ':from' : ':to')
+    const nth = perSpot.get(key) ?? 0
+    perSpot.set(key, nth + 1)
+    const seat = spotOf(where)
+    if (seat === null) return null
+    const order = orderOf.get(where)
+    const spot = order === undefined ? undefined : layout.seats[order]
+    if (spot === undefined) return null
+    const land = {
+      x: spot.card.x + step.cardW / 2 + 4 + nth * 12,
+      y: spot.card.y + (effect.to === null ? 6 - step.cardH / 2 : step.cardH / 2 - 6),
+    }
+    const from = spotOf(effect.from) ?? middle
+    const flying = play && marks.thrown.has(effect.id)
+    const style: Vars = {
+      '--x': px(land.x),
+      '--y': px(land.y),
+      '--sx': px(from.x - land.x),
+      '--sy': px(from.y - land.y),
+    }
+    return (
+      <span
+        key={effect.id}
+        className={cx(styles.atMid, styles.sticker, flying && styles.thrown)}
+        style={style}
+      >
+        {effect.emoji}
+      </span>
+    )
+  })
+
+  const burst =
+    consensus && turning && !preferences.calm
+      ? BITS.map((bit, nth) => (
+          <span
+            key={nth}
+            className={cx(styles.atMid, styles.bit)}
+            style={
+              {
+                '--x': px(stack.x),
+                '--y': px(stack.y),
+                '--turn': String(bit.turn) + 'deg',
+                '--reach': px(-bit.reach),
+                '--d': DELAY.burst,
+              } as Vars
+            }
+            data-kind={bit.kind}
+          />
+        ))
+      : null
+
+  const watching = watchers.length === 0 ? null : messages.spectators(watchers.length)
+  return (
+    <section
+      className={cx(styles.root, wide ? styles.wide : styles.tall, consensus && styles.agreed)}
+      style={rootVars}
+      aria-label={messages.table}
+    >
+      <header
+        className={cx(styles.at, styles.bar)}
+        style={
+          {
+            '--x': px(layout.bar.x),
+            '--y': px(layout.bar.y),
+            '--w': px(layout.bar.w),
+            '--h': px(layout.bar.h),
+          } as Vars
+        }
+      >
+        <p className={styles.topic}>{topic?.title ?? messages.untitledTopic}</p>
+        <p className={styles.meta}>
+          <span>{messages.round(round.no)}</span>
+          {watching === null || (wide && words !== undefined) ? null : <span>{watching}</span>}
+        </p>
+        {clock === null || messages.timer === undefined ? null : (
+          <p className={styles.timer}>
+            <span className={styles.timerLabel}>{messages.timer.label}</span>
+            <span className={styles.clock}>{clock}</span>
+          </p>
+        )}
+      </header>
+
+      <div
+        className={cx(styles.at, styles.table)}
+        style={
+          {
+            '--x': px(table.x),
+            '--y': px(table.y),
+            '--w': px(table.w),
+            '--h': px(table.h),
+          } as Vars
+        }
+        aria-hidden="true"
+      >
+        <span className={styles.felt} />
+      </div>
+
+      <div
+        className={cx(styles.at, styles.pot, revealed && styles.shownPot)}
+        style={{ '--x': px(pot.x), '--y': px(pot.y), '--w': px(pot.w), '--h': px(pot.h) } as Vars}
+      >
+        {center === undefined ? null : <div className={styles.center}>{center}</div>}
+        {potBody}
+      </div>
+
+      {seats}
+      {layout.reactions === null || reactions === null ? null : (
+        <div
+          className={cx(styles.at, styles.reactRow)}
+          style={
+            {
+              '--x': px(layout.reactions.x),
+              '--y': px(layout.reactions.y),
+              '--w': px(layout.reactions.w),
+              '--h': px(layout.reactions.h),
+            } as Vars
+          }
+        >
+          {reactions}
+        </div>
+      )}
+      {handView}
+      {wide ? actions : null}
+      {
+        // On a narrow box the panel stands where the hand is, so it is there but unseen until the cards turn: the
+        // reveal then only fills it, which keeps the reveal's first frames short.
+        <div
+          className={cx(styles.at, styles.panel, !wide && !revealed && styles.unlit)}
+          inert={!wide && !revealed}
+          style={
+            {
+              '--x': px(layout.panel.x),
+              '--y': px(layout.panel.y),
+              '--w': px(layout.panel.w),
+              '--h': px(layout.panel.h),
+            } as Vars
+          }
+        >
+          <ScrollArea className="max-h-full" fit="wrap" aria-label={words?.title ?? messages.table}>
+            <div className={styles.side}>
+              <Panel
+                result={result}
+                messages={messages}
+                place={wide ? 'side' : 'under'}
+                size={layout.panel}
+                decided={decided?.label ?? null}
+                roundNo={round.no}
+                elapsed={clock === null ? null : (messages.timer?.reads(clock) ?? null)}
+                onDecide={decide}
+                still={!play}
+                turning={turning}
+                ring={ring.length}
+              />
+              {words === undefined || watchers.length === 0 ? null : (
+                <Spectators
+                  title={words.spectators}
+                  count={format.number(watchers.length)}
+                  names={format.list(
+                    watchers.map((seat) => seat.name),
+                    { style: 'short', type: 'unit' },
+                  )}
+                />
+              )}
+            </div>
+          </ScrollArea>
+        </div>
+      }
+      {wide ? null : actions}
+      <div className={styles.fx} aria-hidden="true">
+        {stickers}
+        {burst}
+      </div>
+      {menu === null || messages.remove === undefined ? null : (
+        <Menu open onOpenChange={(open) => (open ? undefined : setMenu(null))}>
+          <MenuContent anchor={menu.anchor}>
+            <MenuItem destructive onClick={() => onIntent({ type: 'kick', seat: menu.seat })}>
+              {messages.remove(menu.name)}
+            </MenuItem>
+          </MenuContent>
+        </Menu>
+      )}
+    </section>
+  )
+}

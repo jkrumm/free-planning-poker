@@ -41,8 +41,7 @@ imports = ["@fpp/table", "@fpp/room-core"]
 [[module]]
 path = "packages/table"
 package = "@fpp/table"
-imports = []
-types = ["@fpp/room-core"]
+imports = ["@fpp/room-core"]
 
 [[module]]
 path = "packages/room-client"
@@ -102,6 +101,7 @@ pure = [
   "packages/telemetry/src/umami.ts",
   "packages/telemetry/src/umami-script.ts",
   "packages/table/src/avatar.ts",
+  "packages/table/src/contract.ts",
   "packages/table/src/layout.ts",
   "packages/i18n/src/languages.ts",
 ]

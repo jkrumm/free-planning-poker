@@ -9,7 +9,8 @@
     "arena/entries": "tokens",
     "arena/entries/table-fable": "parts",
     "arena/entries/table-fable-chart": "parts",
-    "arena/entries/table-fable-dash": "parts"
+    "arena/entries/table-fable-dash": "parts",
+    "packages/table/src": "parts"
   },
   "ejected": {},
   "managed": {
@@ -68,7 +69,8 @@
   "bespoke": [
     "arena/entries/table-fable",
     "arena/entries/table-fable-chart",
-    "arena/entries/table-fable-dash"
+    "arena/entries/table-fable-dash",
+    "packages/table/src"
   ],
   "harnesses": [
     "claude-code"
