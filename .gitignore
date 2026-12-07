@@ -4,6 +4,8 @@ dist/
 # Alchemy's local state and build cache (infra).
 .alchemy/
 coverage/
+# What Lighthouse CI writes into the directory it runs in (make lab-site, lab-room).
+.lighthouseci/
 *.tsbuildinfo
 .DS_Store
 *.pem

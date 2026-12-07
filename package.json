@@ -35,6 +35,7 @@
     "@commitlint/cli": "21.2.4",
     "@commitlint/config-conventional": "21.2.4",
     "@effect/tsgo": "0.74.1",
+    "@lhci/cli": "0.16.1",
     "@release-it/conventional-changelog": "12.0.2",
     "@shadcn/lint": "0.2.5",
     "@types/bun": "1.4.5",
