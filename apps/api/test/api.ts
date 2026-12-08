@@ -3,6 +3,7 @@
  * `src/main.ts` (`spawnApi`), which a test can kill. The test passes the port in, from `freePort()`.
  */
 import { sql } from 'drizzle-orm'
+import { startServerProcess } from 'basalt-server/test'
 import { composeApi } from '../src/app/compose.ts'
 import { createDb, type DbClient, runMigrations } from '../src/db/client.ts'
 import { rowsOf } from '../src/db/sql.ts'
@@ -70,30 +71,22 @@ export async function startApi(
   }
 }
 
-// Spawned by hand: basalt-server's startServerProcess waits for /health, and this API answers /api/health (upstream: issue_5521).
+/** The API as its own process, started by basalt-server, which waits for `/api/health`; a test ends it by signal. */
 export async function spawnApi(url: string, port: number) {
   // The Bun that runs the test runs the API too, so a test proves the pinned release where the runner is pinned.
-  const child = Bun.spawn([process.execPath, MAIN], {
+  const server = await startServerProcess({
+    entry: MAIN,
     env: { ...process.env, ...envFor(url, port) },
-    stdout: 'pipe',
-    stderr: 'inherit',
+    port,
+    healthPath: '/api/health',
   })
-  // The process says it listens once it does; nothing else is printed before that line.
-  const reader = child.stdout.getReader()
-  let text = ''
-  while (!text.includes(' on port ')) {
-    const { value, done } = await reader.read()
-    if (done) throw new Error(`the API exited before it listened: ${text}`)
-    text += new TextDecoder().decode(value)
-  }
-  reader.releaseLock()
   return {
     ...endpoint(port),
-    child,
-    /** Sends the signal; resolves with the exit code once the process has exited. */
-    kill: (signal: 'SIGKILL' | 'SIGTERM' = 'SIGKILL') => {
-      child.kill(signal)
-      return child.exited
+    /** Sends the signal and resolves with the exit code once the process has exited. */
+    kill: async (signal: 'SIGKILL' | 'SIGTERM' = 'SIGKILL') => {
+      if (signal === 'SIGKILL') server.kill()
+      // stop() waits for the exit; after kill() its SIGTERM finds nothing left to end.
+      return (await server.stop()).code
     },
   }
 }
