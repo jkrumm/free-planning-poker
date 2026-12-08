@@ -421,6 +421,7 @@ describe('reclaim by name', () => {
     await room.connect({ name: 'Dana' })
     await room.send(first, vote(room.current(), '3'))
     room.runtime.closed(first)
+    await room.advance(RUNTIME_LIMITS.graceMs)
     const again = await room.connect({ name: 'Cem' })
     const welcome = room.welcome(again)
     expect(welcome.seat).toBe(seat)
