@@ -121,6 +121,9 @@ export type ResultMessages = {
   readonly decided: string
   /** The title of the card that lists who watches: "Spectators". */
   readonly spectators: string
+  /** The button that widens the result card beside the table, and the one that takes the width back. */
+  readonly expand?: string
+  readonly collapse?: string
   /**
    * "Mara and Ngozi should talk": who voted lowest and who highest; each side is a list of names, or `those`.
    * Optional: the picked table shows no such line (docs/v9/evidence/table-pick.md), only the arena's entries do.

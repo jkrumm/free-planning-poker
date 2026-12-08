@@ -55,6 +55,8 @@ export const MESSAGES: TableMessages = {
     extremes: ({ lowest, highest }) => `${lowest} voted lowest, ${highest} highest`,
     decided: 'Decided',
     spectators: 'Spectators',
+    expand: 'Expand the result',
+    collapse: 'Collapse the result',
     talk: ({ lowest, highest }) => `${lowest} and ${highest} should talk`,
     those: ({ count, label: card }) => `the ${count} on ${card}`,
     apart: (cards) => `${cards} cards apart`,
