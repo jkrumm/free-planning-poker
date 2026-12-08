@@ -8,7 +8,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, jest, test } from 'b
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { playScript } from '@fpp/room-core/sim'
-import type { View } from '@fpp/room-core/types'
+import { SPECIAL_CARDS, type Card, type View } from '@fpp/room-core/types'
 import { MESSAGES } from '../test/messages.ts'
 import { confettiSource } from './celebration.tsx'
 import type { Preferences, TableEffect } from './contract.ts'
@@ -132,6 +132,56 @@ beforeEach(() => {
   mount()
 })
 afterEach(unmount)
+
+describe('the sweep after a reveal', () => {
+  const nextFrames = frames('5-second-vote')
+  const nextReveal = SCENARIOS.find((one) => one.id === '5-second-vote')!.reveal!
+  const next = nextFrames[nextReveal + 1]!.view
+
+  for (const [name, cardFor] of [
+    ['consensus', (card: Card, _index: number) => card],
+    [
+      'split',
+      (card: Card, index: number) =>
+        index === 0 ? agreed.activity.rounds[0]!.deck.cards[0]! : card,
+    ],
+    ['special', (_card: Card, _index: number) => SPECIAL_CARDS[0]!],
+    ['mixed', (card: Card, index: number) => (index === 0 ? SPECIAL_CARDS[0]! : card)],
+  ] as const) {
+    test(`${name} cards return from where they were revealed`, async () => {
+      const view: View = {
+        ...agreed,
+        activity: {
+          ...agreed.activity,
+          rounds: agreed.activity.rounds.map((round) => ({
+            ...round,
+            votes: round.votes.map((vote, index) => ({
+              ...vote,
+              card: vote.card === null ? null : cardFor(vote.card, index),
+            })),
+          })),
+        },
+      }
+      await show(view, DEFAULTS)
+      const positions = new Map(
+        [...host.querySelectorAll<HTMLElement>('[data-card-of]')].map((card) => [
+          card.getAttribute('data-card-of'),
+          [card.style.getPropertyValue('--x'), card.style.getPropertyValue('--y')],
+        ]),
+      )
+      expect(positions.size).toBeGreaterThan(1)
+      await show(next, DEFAULTS)
+      const swept = [...host.querySelectorAll<HTMLElement>('li[data-seat] > span[style*="--wx"]')]
+      expect(swept).toHaveLength(positions.size)
+      for (const card of swept) {
+        const seat = card.closest('[data-seat]')?.getAttribute('data-seat') ?? null
+        expect([card.style.getPropertyValue('--x'), card.style.getPropertyValue('--y')]).toEqual(
+          positions.get(seat)!,
+        )
+      }
+    })
+  }
+})
 
 describe('sound', () => {
   test('default preferences make no AudioContext', async () => {
