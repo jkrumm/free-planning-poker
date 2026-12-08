@@ -223,4 +223,7 @@ export type PanelProps = {
    */
   readonly delayOf: ((label: string) => number | undefined) | null
   readonly onDecide: (card: Card) => void
+  /** Beside the table the card may be widened: whether it is, and the way to say so. */
+  readonly expanded: boolean
+  readonly onExpand: (expanded: boolean) => void
 }

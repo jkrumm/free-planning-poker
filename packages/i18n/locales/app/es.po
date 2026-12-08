@@ -431,6 +431,14 @@ msgstr "Esta sala está bloqueada"
 msgid "not voted yet"
 msgstr "aún no ha votado"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Expand the result"
+msgstr "Ampliar el resultado"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Collapse the result"
+msgstr "Reducir el resultado"
+
 #: ../../apps/room/src/shell/kick-dialog.tsx
 msgid "Remove"
 msgstr "Quitar"

@@ -140,6 +140,8 @@ export function tableMessages(locale: string): TableMessages {
       extremes: ({ lowest, highest }) => t`${lowest} voted lowest, ${highest} highest`,
       decided: t`Decided`,
       spectators: t`Spectators`,
+      expand: t`Expand the result`,
+      collapse: t`Collapse the result`,
       apart: (cards) => plural(cards, { one: '# card apart', other: '# cards apart' }),
       votesPerCard: t`Votes per card`,
       perRound: (figure) => t`${figure} per round`,

@@ -80,6 +80,8 @@ export type LayoutInput = {
   readonly reactionCount: number
   /** The host draws the round's strip (`TableProps.docked`): no bar above the table. */
   readonly docked?: boolean
+  /** The result beside the table is widened over the felt; a narrow box has nothing to widen. */
+  readonly expanded?: boolean
   /** The cards the next steps offer to decide on; `grouped` where one word labels them all (`messages.decide`). */
   readonly settles?: { readonly count: number; readonly grouped: boolean }
 }
@@ -413,7 +415,7 @@ function place(input: {
 }
 
 export function layoutOf(input: LayoutInput): Layout {
-  const { size, players, handCount, reactionCount, docked = false } = input
+  const { size, players, handCount, reactionCount, docked = false, expanded = false } = input
   const zoom =
     size.width >= 1600 ? Math.round(Math.min(size.width / 1280, size.height / 720) * 100) / 100 : 1
   const box = { w: size.width / zoom, h: size.height / zoom }
@@ -534,8 +536,10 @@ export function layoutOf(input: LayoutInput): Layout {
   }
   const { table, placed } = chosen
 
+  // Expanded, the result grows to the left over the felt; nothing else of the layout reads it, so nothing moves.
+  const panelW = expanded ? round(Math.min(640, box.w / 2)) : sideW
   const panel: Rect = wide
-    ? { x: box.w - pad - sideW, y: top, w: sideW, h: box.h - pad - top }
+    ? { x: box.w - pad - panelW, y: top, w: panelW, h: box.h - pad - top }
     : { x: dock.x, y: dock.y + reactRow, w: dock.w, h: dock.h - reactRow - actionsH - 4 }
   const actions: Rect = wide
     ? { x: dock.x, y: dock.y + dock.h - 46, w: dock.w, h: 44 }

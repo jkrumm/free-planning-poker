@@ -110,6 +110,8 @@ const Panel = memo(
     before.roundNo === after.roundNo &&
     before.elapsed === after.elapsed &&
     before.onDecide === after.onDecide &&
+    before.expanded === after.expanded &&
+    before.onExpand === after.onExpand &&
     before.still === after.still &&
     before.turning === after.turning &&
     before.ring === after.ring,
@@ -230,6 +232,14 @@ function Felt({
     readonly anchor: HTMLElement
   } | null>(null)
 
+  // The result beside the table, widened over the felt until the next round.
+  const [expanded, setExpanded] = useState(false)
+  const [expandedIn, setExpandedIn] = useState(round.id)
+  if (expandedIn !== round.id) {
+    setExpandedIn(round.id)
+    setExpanded(false)
+  }
+
   // The countdown to an automatic reveal: the seconds left, and how much of the whole is left for its ring.
   const left = round.countdown === null ? null : Math.max(0, round.countdown.endsAt - now)
   const seconds = left === null ? null : Math.ceil(left / 1000)
@@ -250,6 +260,7 @@ function Felt({
     handCount: hand.length,
     reactionCount: playful ? messages.reactions.length : 0,
     docked,
+    expanded,
     settles: { count: candidates.length, grouped: messages.decide !== undefined },
   })
   const wide = layout.mode === 'wide'
@@ -842,7 +853,12 @@ function Felt({
         // On a narrow box the panel stands where the hand is, so it is there but unseen until the cards turn: the
         // reveal then only fills it, which keeps the reveal's first frames short.
         <div
-          className={cx(styles.at, styles.panel, !wide && !revealed && styles.unlit)}
+          className={cx(
+            styles.at,
+            styles.panel,
+            !wide && !revealed && styles.unlit,
+            wide && expanded && styles.over,
+          )}
           inert={!wide && !revealed}
           style={
             {
@@ -866,6 +882,8 @@ function Felt({
                   roundNo={round.no}
                   elapsed={clock === null ? null : (messages.timer?.reads(clock) ?? null)}
                   onDecide={decide}
+                  expanded={expanded}
+                  onExpand={setExpanded}
                   still={!play}
                   turning={turning}
                   ring={ring.length}

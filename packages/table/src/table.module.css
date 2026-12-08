@@ -479,6 +479,22 @@
   visibility: hidden;
 }
 
+/* Beside the table the result glides between its two widths (motion.ts sets no time under reduced motion). */
+.wide .panel {
+  transition:
+    inline-size var(--m-move),
+    transform var(--m-move);
+}
+
+/* Expanded, its box lies over the felt: only what is drawn in it takes the pointer, the seats under the rest keep it. */
+.over {
+  pointer-events: none;
+}
+
+.over > * {
+  pointer-events: auto;
+}
+
 /* On a narrow box the result is a framed area under the table that scrolls inside its frame. */
 .tall .panel {
   overflow: hidden;

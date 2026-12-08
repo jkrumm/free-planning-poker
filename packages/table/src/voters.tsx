@@ -94,6 +94,9 @@ type Row = {
 
 const c = col<Row>()
 
+/** A table with a row handler opens no sheet of its own: beside the table a click on a row does nothing. */
+const noRowSheet = () => undefined
+
 /** The two columns in letters: the card is a small card and a count (57 px with "×4"), the names take the rest. */
 const CARD = 8
 const NAMES = 30
@@ -195,6 +198,8 @@ export function useVoters({
     columns,
     data: rows,
     getRowId: (row) => row.id,
+    // Under the table (a phone) the row keeps the sheet the table derives from its columns.
+    ...(compact ? {} : { onRowActivate: noRowSheet }),
     rowTone: (row) => (row.tone === null ? undefined : BAR[row.tone]),
     mode: { kind: 'client' },
     phone: 'scroll',

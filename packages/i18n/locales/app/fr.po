@@ -431,6 +431,14 @@ msgstr "Cette salle est verrouillée"
 msgid "not voted yet"
 msgstr "pas encore voté"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Expand the result"
+msgstr "Agrandir le résultat"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Collapse the result"
+msgstr "Réduire le résultat"
+
 #: ../../apps/room/src/shell/kick-dialog.tsx
 msgid "Remove"
 msgstr "Retirer"

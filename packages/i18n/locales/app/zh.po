@@ -431,6 +431,14 @@ msgstr "此房间已锁定"
 msgid "not voted yet"
 msgstr "尚未投票"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Expand the result"
+msgstr "展开结果"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Collapse the result"
+msgstr "收起结果"
+
 #: ../../apps/room/src/shell/kick-dialog.tsx
 msgid "Remove"
 msgstr "移除"
