@@ -19,9 +19,6 @@ const TIMEOUT_MS = 30000
  * down, and an entry goes when its file is under the limit.
  */
 export const EXEMPT: Readonly<Record<string, number>> = {
-  // One render test file for the whole room, and the tier's critical path; row v9-tests-room-split splits it by feature
-  // and deletes this entry.
-  'apps/room/test/room.test.tsx': 25,
   // Renders every scenario of the table. The row that brings it under 3 s is not drafted yet.
   'packages/table/src/table.test.tsx': 5,
 }

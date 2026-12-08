@@ -5,6 +5,7 @@ import { oneSessionHistory } from '../../../test/one-session.ts'
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
 const { ADDRESS, createWorld, openSeat } = await import('../../../test/harness.tsx')
+const { voteAs, reply } = await import('../../../test/helpers.ts')
 
 const seededHistory = (
   await import('../../../test/insights-history.json', { with: { type: 'json' } })
@@ -12,22 +13,6 @@ const seededHistory = (
 
 beforeAll(registerDom)
 afterAll(unregisterDom)
-
-const seatedPair = async (block: number) => {
-  const world = createWorld()
-  const open = (name: string, host: number) =>
-    openSeat(world, { path: `/room/${ADDRESS}`, ip: `198.18.${block}.${host}`, profile: name })
-  const ann = await open('Ann', 1)
-  const ben = await open('Ben', 2)
-  return { world, ann, ben, open }
-}
-
-type Pair = Awaited<ReturnType<typeof seatedPair>>['ann']
-
-const voteAs = (seat: Pair, label: string) =>
-  seat.click(seat.allById('card').find((card) => card.dataset['card'] === label)!)
-
-const reply = (status: number, body: unknown) => ({ status, json: async () => body })
 
 describe('the Insights panel (docs/v9/UX.md, Insights)', () => {
   const topicsUrl = `http://test.example/api/rooms/${ADDRESS}/topics`

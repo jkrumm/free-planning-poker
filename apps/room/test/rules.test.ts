@@ -74,7 +74,10 @@ test('e2e/TESTIDS.md lists every test id of the source, and only those', () => {
   expect(mounted).toBeDefined()
   for (const dir of ['apps/room/src', mounted as string]) {
     const sources = readdirSync(join(root, dir), { recursive: true, withFileTypes: true })
-    for (const entry of sources.filter((file) => file.isFile() && file.name.endsWith('.tsx'))) {
+    // A render test sits beside its code and names ids it expects to be absent: it is no source.
+    for (const entry of sources.filter(
+      (file) => file.isFile() && file.name.endsWith('.tsx') && !file.name.endsWith('.test.tsx'),
+    )) {
       const text = readFileSync(join(entry.parentPath, entry.name), 'utf8')
       for (const match of text.matchAll(/data-testid="([a-z-]+)"/g)) used.add(match[1] as string)
     }
