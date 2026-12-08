@@ -272,9 +272,9 @@ export function network(world: {
         link.up = Math.max(link.up, at)
         clock.at(at, async () => {
           if (!link.serverOpen || link.asleep || target !== runtime || target === undefined) return
-          const parsed: unknown = JSON.parse(text)
-          trace(`${clock.now()} ${link.conn} > ${summary(parsed as Record<string, unknown>)}`)
-          observer.received(link.conn, parsed)
+          // The checks read the frame as sent: the runtime's own parse of the text is the copy through JSON.
+          trace(`${clock.now()} ${link.conn} > ${summary(frame as Record<string, unknown>)}`)
+          observer.received(link.conn, frame)
           await target.receive(link.conn, text)
         })
       }

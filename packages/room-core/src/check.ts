@@ -9,14 +9,26 @@ import type { RoomState } from './state.ts'
 
 const TIMERS = new Set([0, 30, 60, 120])
 
+/** Whether two items share a key. A plain loop: it runs on every list of the room after every step. */
+function repeats<T>(items: readonly T[], key: (item: T) => unknown): boolean {
+  if (items.length < 2) return false
+  const seen = new Set<unknown>()
+  for (const item of items) {
+    const own = key(item)
+    if (seen.has(own)) return true
+    seen.add(own)
+  }
+  return false
+}
+
 export function check(state: RoomState): string[] {
   const problems: string[] = []
   const fail = (problem: string) => problems.push(problem)
 
   // Seats and limits.
-  const indices = state.seats.map((seat) => seat.index)
-  if (new Set(indices).size !== indices.length) fail('two seats share an index')
-  if (indices.some((index) => index >= state.nextSeat)) fail('a seat index is not below nextSeat')
+  if (repeats(state.seats, (seat) => seat.index)) fail('two seats share an index')
+  if (state.seats.some((seat) => seat.index >= state.nextSeat))
+    fail('a seat index is not below nextSeat')
   if (seatedIn(state, 'player') > LIMITS.players) fail('more than 30 players')
   if (seatedIn(state, 'spectator') > LIMITS.spectators) fail('more than 20 spectators')
 
@@ -34,27 +46,34 @@ export function check(state: RoomState): string[] {
   if (state.applied.length > LIMITS.appliedLog) fail('the applied log is over its bound')
 
   // Topics.
-  const topicIds = state.topics.map((topic) => topic.id)
-  if (new Set(topicIds).size !== topicIds.length) fail('two topics share an id')
-  const active = state.topics.filter((topic) => topic.state === 'active')
-  if (active.length !== 1) fail(`${active.length} active topics, not one`)
+  const topics = new Set<string>()
+  let active = 0
+  for (const topic of state.topics) {
+    topics.add(topic.id)
+    if (topic.state === 'active') active += 1
+  }
+  if (topics.size !== state.topics.length) fail('two topics share an id')
+  if (active !== 1) fail(`${active} active topics, not one`)
   if (openTopics(state) > LIMITS.openTopics) fail('more than 200 open topics')
 
   // Rounds.
   const { rounds, current } = state.activity
-  const topics = new Set(topicIds)
   const now = rounds.find((round) => round.id === current)
   if (now === undefined) fail('the current round is missing')
   else if (now.topic !== activeTopic(state)?.id)
     fail('the current round is not on the active topic')
-  if (new Set(rounds.map((round) => round.id)).size !== rounds.length)
-    fail('two rounds share an id')
+  if (repeats(rounds, (round) => round.id)) fail('two rounds share an id')
+  /** Per topic with a round: how many of its rounds are revealed. */
+  const revealedOn = new Map<string, number>()
   for (const round of rounds) {
+    revealedOn.set(
+      round.topic,
+      (revealedOn.get(round.topic) ?? 0) + (round.state === 'revealed' ? 1 : 0),
+    )
     const at = `round ${round.id}`
     if (!topics.has(round.topic)) fail(`${at} belongs to no topic`)
     if (round.no > state.activity.no) fail(`${at} has a number above the room's count`)
-    const seats = round.votes.map((vote) => vote.seat)
-    if (new Set(seats).size !== seats.length) fail(`${at} holds two votes of one seat`)
+    if (repeats(round.votes, (vote) => vote.seat)) fail(`${at} holds two votes of one seat`)
     for (const vote of round.votes) {
       const card = findCard(round.deck, vote.card.label)
       if (card?.value !== vote.card.value) fail(`${at} holds a card its deck lacks`)
@@ -75,15 +94,14 @@ export function check(state: RoomState): string[] {
 
   // Topics against rounds.
   for (const topic of state.topics) {
-    const own = rounds.filter((round) => round.topic === topic.id)
-    const revealed = own.filter((round) => round.state === 'revealed')
-    if (revealed.length > 1) fail(`topic ${topic.id} keeps two revealed rounds`)
-    if (topic.state === 'queued' && own.length > 0) fail(`queued topic ${topic.id} has a round`)
-    if (topic.state === 'skipped' && revealed.length > 0)
-      fail(`skipped topic ${topic.id} had a reveal`)
-    if (topic.state === 'done' && revealed.length === 0)
+    const revealed = revealedOn.get(topic.id) ?? 0
+    if (revealed > 1) fail(`topic ${topic.id} keeps two revealed rounds`)
+    if (topic.state === 'queued' && revealedOn.has(topic.id))
+      fail(`queued topic ${topic.id} has a round`)
+    if (topic.state === 'skipped' && revealed > 0) fail(`skipped topic ${topic.id} had a reveal`)
+    if (topic.state === 'done' && revealed === 0)
       fail(`done topic ${topic.id} has no revealed round`)
-    if (topic.final !== null && revealed.length === 0)
+    if (topic.final !== null && revealed === 0)
       fail(`topic ${topic.id} is decided without a revealed round`)
   }
 
