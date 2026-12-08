@@ -1,0 +1,121 @@
+import { afterAll, beforeAll, expect, test } from 'bun:test'
+import { registerDom, unregisterDom } from '../../../test/dom.ts'
+
+// React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
+registerDom()
+const { ADDRESS, createWorld, openSeat } = await import('../../../test/harness.tsx')
+const { refused, tooLong, saved, anywhere, linkOf } = await import('../../../test/helpers.ts')
+
+beforeAll(registerDom)
+afterAll(unregisterDom)
+
+test('Invite copies the link at once and says so; alone, the invitation is at the centre of the table', async () => {
+  const world = createWorld()
+  const shared: string[] = []
+  const ann = await openSeat(world, {
+    path: `/room/${ADDRESS}`,
+    ip: '192.0.2.52',
+    profile: 'Ann',
+    share: async ({ url }) => void shared.push(url),
+  })
+  const link = `http://test.example/room/${ADDRESS}`
+  expect(ann.byId('invite-center')).toBeDefined()
+  expect(linkOf(ann)).toBe(link)
+
+  await ann.click(ann.byId('invite'))
+  expect(ann.copied).toEqual([link])
+  expect(anywhere('invite-outcome').dataset['outcome']).toBe('copied')
+  expect(anywhere('invite-panel').querySelector<HTMLInputElement>('input')?.value).toBe(link)
+  expect(anywhere('invite-panel').querySelector('[data-testid="access-code"]')).toBeNull()
+  await ann.click(anywhere('invite-share'))
+  expect(shared).toEqual([link])
+
+  const ben = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '192.0.2.53', profile: 'Ben' })
+  expect(ann.maybeById('invite-center')).toBeNull()
+  expect(ben.maybeById('invite-center')).toBeNull()
+  // Ben closes the tab: once the held seat is `gone`, Ann sits alone again.
+  await ben.unmount()
+  for (let step = 0; step < 14; step += 1) await world.advance(10_000)
+  expect(ann.maybeById('invite-center')).not.toBeNull()
+  await ann.unmount()
+})
+
+test('locking and booking a name go to the API with the seat secret', async () => {
+  const world = createWorld()
+  const ann = await openSeat(world, {
+    path: `/room/${ADDRESS}`,
+    ip: '192.0.2.7',
+    profile: 'Ann',
+    fetch: saved,
+  })
+  await ann.click(ann.byId('open-settings'))
+  await ann.type(anywhere('book-name'), 'team-alpha')
+  await ann.submit(anywhere('book-name-submit'))
+  await ann.click(anywhere('lock-generated'))
+  await ann.click(anywhere('sign-out'))
+  await ann.type(anywhere('lock-code'), '  blue sky  ')
+  await ann.submit(anywhere('lock-typed'))
+  const token = ann.env.store.seat.get(ADDRESS)
+  expect(token).not.toBeNull()
+  expect(ann.requests.map(({ url, method, body }) => ({ url, method, body }))).toEqual([
+    {
+      url: `http://test.example/api/rooms/${ADDRESS}/name`,
+      method: 'PUT',
+      body: { name: 'team-alpha' },
+    },
+    {
+      url: `http://test.example/api/rooms/${ADDRESS}/access`,
+      method: 'PUT',
+      body: { access: 'locked', signOut: false },
+    },
+    {
+      url: `http://test.example/api/rooms/${ADDRESS}/access`,
+      method: 'PUT',
+      body: { access: 'locked', signOut: true, code: 'blue sky' },
+    },
+  ])
+  expect(
+    ann.requests.every((request) => request.headers['authorization'] === `Bearer ${token}`),
+  ).toBe(true)
+  expect(anywhere('access-outcome').dataset['outcome']).toBe('saved')
+  await ann.unmount()
+})
+
+test('a refused password and a refused name say different things; an unknown page offers the way back', async () => {
+  const world = createWorld()
+  const ann = await openSeat(world, {
+    path: `/room/${ADDRESS}`,
+    ip: '192.0.2.10',
+    profile: 'Ann',
+    fetch: refused,
+  })
+  await ann.click(ann.byId('open-settings'))
+  await ann.type(anywhere('book-name'), 'team-alpha')
+  await ann.submit(anywhere('book-name-submit'))
+  expect(anywhere('access-outcome').dataset['outcome']).toBe('invalid-name')
+  await ann.type(anywhere('lock-code'), 'a')
+  await ann.submit(anywhere('lock-typed'))
+  const lockOutcome = anywhere('settings-sheet').querySelector<HTMLElement>(
+    '[data-testid="access-outcome"]',
+  )
+  expect(lockOutcome?.dataset['outcome']).toBe('invalid-code')
+  await ann.navigate('/room/a/b/c')
+  expect(ann.byId('back-to-rooms')).toBeDefined()
+  expect(document.title).toBe('This page does not exist')
+  await ann.unmount()
+})
+
+test('a value the route rejects for its length is the same answer as one the rule rejects', async () => {
+  const world = createWorld()
+  const ann = await openSeat(world, {
+    path: `/room/${ADDRESS}`,
+    ip: '192.0.2.14',
+    profile: 'Ann',
+    fetch: tooLong,
+  })
+  await ann.click(ann.byId('open-settings'))
+  await ann.type(anywhere('lock-code'), 'x'.repeat(300))
+  await ann.submit(anywhere('lock-typed'))
+  expect(anywhere('access-outcome').dataset['outcome']).toBe('invalid-code')
+  await ann.unmount()
+})

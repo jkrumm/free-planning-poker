@@ -1,0 +1,122 @@
+/** What more than one render test file of the room uses. A test file loads it after its DOM, like the harness. */
+import { act as flush } from 'react'
+import { ADDRESS, createWorld, openSeat } from './harness.tsx'
+
+export const created = async () => ({ status: 201, json: async () => ({ slug: ADDRESS }) })
+
+export const refused = async () => ({ status: 400, json: async () => ({}) })
+
+export const tooLong = async () => ({ status: 422, json: async () => ({}) })
+
+export const saved = async () => ({ status: 200, json: async () => ({}) })
+
+/** An element of a sheet or a popover, which render outside the seat's container. */
+export const anywhere = (id: string): HTMLElement => {
+  const element = document.querySelector<HTMLElement>(`[data-testid="${id}"]`)
+  if (element === null) throw new Error(`no element ${id} in the document`)
+  return element
+}
+
+export const linkOf = (seat: { readonly byId: (id: string) => HTMLElement }) =>
+  (seat.byId('invite-link') as HTMLInputElement).value
+
+export const found = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`)
+
+/** A key where the focus is, as a browser sends it. Every app of the page hears it: key tests open one seat. */
+export const press = async (world: ReturnType<typeof createWorld>, key: string) => {
+  const code = /^\d$/.test(key) ? `Digit${key}` : key.length === 1 ? `Key${key.toUpperCase()}` : key
+  await flush(async () => {
+    const target = document.activeElement ?? document.body
+    target.dispatchEvent(new KeyboardEvent('keydown', { key, code, bubbles: true }))
+    target.dispatchEvent(new KeyboardEvent('keyup', { key, code, bubbles: true }))
+  })
+  await world.advance(500)
+}
+
+export type Tab = Awaited<ReturnType<typeof openSeat>>
+
+export const table = async (names: readonly string[], block: number) => {
+  const world = createWorld()
+  const seats: Tab[] = []
+  for (const [index, name] of names.entries())
+    seats.push(
+      await openSeat(world, {
+        path: `/room/${ADDRESS}`,
+        ip: `198.18.${block}.${index + 1}`,
+        profile: name,
+      }),
+    )
+  const close = async () => {
+    for (const seat of seats) await seat.unmount()
+  }
+  return { world, seats, close }
+}
+
+export const cardOf = (seat: Tab, label: string) =>
+  seat.allById('card').find((element) => element.dataset['card'] === label)!
+
+export const pressed = (seat: Tab) =>
+  seat
+    .allById('card')
+    .filter((element) => element.getAttribute('aria-pressed') === 'true')
+    .map((element) => element.dataset['card'])
+
+export const stateOf = (seat: Tab) => seat.byId('round').dataset['state']
+
+/** The room's settings sit in the sheet: opened, changed and closed again, so the keys reach the table. */
+export const inSettings = async (
+  world: ReturnType<typeof createWorld>,
+  seat: Tab,
+  change: () => Promise<void>,
+) => {
+  await seat.click(seat.byId('open-settings'))
+  await change()
+  await press(world, 'Escape')
+}
+
+/** The element with this id in the document: the settings sheet renders outside the seat's container. */
+export const shown = (id: string): HTMLElement => {
+  const element = found(id)
+  if (element === null) throw new Error(`no element ${id} in the document`)
+  return element
+}
+
+export const seatedPair = async (block: number) => {
+  const world = createWorld()
+  const open = (name: string, host: number) =>
+    openSeat(world, { path: `/room/${ADDRESS}`, ip: `198.18.${block}.${host}`, profile: name })
+  const ann = await open('Ann', 1)
+  const ben = await open('Ben', 2)
+  return { world, ann, ben, open }
+}
+
+export type Pair = Awaited<ReturnType<typeof seatedPair>>['ann']
+
+export const voteAs = (seat: Pair, label: string) =>
+  seat.click(seat.allById('card').find((card) => card.dataset['card'] === label)!)
+
+export const names = (seat: Tab) => seat.allById('topic-name').map((name) => name.textContent)
+
+export const add = async (seat: Tab, text: string) => {
+  await seat.type(seat.byId('topic-paste'), text)
+  await seat.submit(seat.byId('topic-paste'))
+}
+
+export const key = async (
+  seat: Tab,
+  element: Element,
+  name: string,
+  init: KeyboardEventInit = {},
+) => {
+  await flush(async () => {
+    element.dispatchEvent(
+      new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...init }),
+    )
+  })
+  await seat.click(document.body)
+}
+
+export const reply = (status: number, body: unknown) => ({ status, json: async () => body })
+
+export const within = (element: HTMLElement, id: string) =>
+  element.querySelector<HTMLElement>(`[data-testid="${id}"]`)!

@@ -38,7 +38,7 @@ Conventions every room row keeps:
 - The entry JavaScript is at most 180 kB gzip (`make size-room`, size-limit, run by `make build`; what counts: `scripts/budget.ts`, `docs/v9/evidence/budgets.md`); report the number in the pull request. The room's route is a chunk of its own: a module the entry imports (a route's `beforeLoad`, `main.tsx`, `basalt-root.tsx`) must not import the shell or the registry statically.
 - At most 300 kB gzip loads before the first seat (same gate): declare what the first seat does not draw (panels, settings, screens, dialogs) with `deferred` (`src/shell/deferred.tsx`).
 - Errors are captured once, at `main.tsx`'s global handlers and the router's `defaultOnCatch` (`src/features/errors`): nothing else catches to log, a failure whose frames are all a browser extension's is dropped, and `AppEnv.telemetry` never takes user input.
-- Umami's two tags reach the shell at build time from `FPP_UMAMI_WEBSITE_ID` and `FPP_UMAMI_DOMAINS` (`vite.config.ts`); unset, there is no tag. The last block of `test/room.test.tsx` holds every `track` call to the registry; extend its markers when a new kind of user input reaches an event.
+- Umami's two tags reach the shell at build time from `FPP_UMAMI_WEBSITE_ID` and `FPP_UMAMI_DOMAINS` (`vite.config.ts`); unset, there is no tag. `src/shell/funnel.test.tsx` holds every `track` call to the registry; extend its markers when a new kind of user input reaches an event.
 - The error and pending screens are the entry's: `route-pending.tsx` imports nothing from basalt-ui and `route-error.tsx` loads lazily. No dev server (`bun run dev` is the owner's).
 
 ## Proving a screen
@@ -48,6 +48,6 @@ A row that touches the interface adds each screen's state to `test/ui/cases.ts` 
 ## Tests
 
 - A test file that renders imports `./dom.ts` first and loads `./harness.tsx` with a dynamic `import()` after it: React decides at load time whether the page supports `input` events.
-- **One file renders**: new render tests join a `describe` of `room.test.tsx`; a second rendering file hung CI after the first unregistered the DOM.
+- **One render test file per feature, beside its code**: `src/features/<name>/<name>.test.tsx`, the shell's in `src/shell`. A file over the unit tier's 3 s (`scripts/unit-times.ts`) splits by part (`<name>-<part>.test.tsx`) and gets no `EXEMPT` entry. What two files share is `test/helpers.ts`, loaded like the harness. Each file calls `registerDom` in `beforeAll` and `unregisterDom` in `afterAll`, which leaves the window open (`test/dom.ts`), so a plain `bun test apps/room` runs them all in one process.
 - `openSeat(world, { features })` hands the shell another registry; `test/sample-features` is a feature as a row adds one.
 - Time moves with `world.advance(ms)`; no test sleeps. Type with `seat.type`, submit with `seat.submit`: happy-dom does not submit a form on a button's click. A sheet or the palette renders outside the seat's container: query `document`.
