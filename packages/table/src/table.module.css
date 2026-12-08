@@ -878,6 +878,26 @@
   color: var(--basalt-canvas);
 }
 
+/* The key that votes a card, on its lower edge under the value: it takes no room and no press, so nothing moves. */
+.keyHint {
+  position: absolute;
+  inset-block-end: calc(var(--basalt-space) * -1.5);
+  inset-inline: 0;
+  z-index: 1;
+  inline-size: fit-content;
+  min-inline-size: calc(var(--basalt-space) * 4);
+  margin-inline: auto;
+  padding-inline: var(--basalt-space);
+  border: 1px solid var(--edge);
+  border-radius: var(--basalt-radius-chip);
+  background: var(--basalt-canvas);
+  color: var(--basalt-ink-muted);
+  font-size: var(--basalt-text-xs);
+  line-height: var(--basalt-text-xs-lh);
+  text-align: center;
+  pointer-events: none;
+}
+
 .handIn {
   animation: hand-in var(--m-land) backwards;
   animation-delay: var(--d);

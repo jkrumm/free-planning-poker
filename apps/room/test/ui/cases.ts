@@ -69,6 +69,8 @@ export type State = {
    * box's alone, so no sweep at 360 px runs it.
    */
   readonly press?: string
+  /** A keyboard key the harness presses once the hand is drawn, for what only the keyboard in use shows. */
+  readonly key?: string
 }
 
 /**
@@ -81,6 +83,7 @@ export const ROUND_STATES: Readonly<
   'voting-2': { scenario: '2-voting' },
   'voting-9': { scenario: '9-voting' },
   'voting-30': { scenario: '30-voting' },
+  keys: { scenario: '9-voting' },
   missing: { scenario: '9-voting', after: 25_000 },
   confirm: { scenario: '9-voting' },
   'auto-reveal': { scenario: '9-countdown' },
@@ -89,7 +92,8 @@ export const ROUND_STATES: Readonly<
   'revealed-expanded': { scenario: '9-split-reveal' },
 }
 
-const ROUND_READY: Readonly<Record<string, Pick<State, 'ready' | 'click' | 'press'>>> = {
+const ROUND_READY: Readonly<Record<string, Pick<State, 'ready' | 'click' | 'press' | 'key'>>> = {
+  keys: { ready: 'key-hint', key: 'ArrowRight' },
   missing: { ready: 'missing' },
   confirm: { ready: 'confirm-reveal', click: 'reveal' },
   'auto-reveal': { ready: 'countdown' },
@@ -281,8 +285,10 @@ const SHOTS: readonly Case[] = [
   shot('room--9-settled', 360, 'dark', 'en'),
   /** The result card widened over the felt: a wide box only. */
   shot('round--revealed-expanded', 1280, 'light', 'en'),
+  /** The hand with its key badges: a keyboard is a wide box's, and one shot says where they stand. */
+  shot('round--keys', 1280, 'light', 'en'),
   ...Object.keys(ROUND_STATES)
-    .filter((name) => ROUND_READY[name]?.press === undefined)
+    .filter((name) => ROUND_READY[name]?.press === undefined && name !== 'keys')
     .flatMap((name) =>
       ([360, 1280] as const).flatMap((width) =>
         THEMES.map((theme) => shot(`round--${name}`, width, theme, 'en')),

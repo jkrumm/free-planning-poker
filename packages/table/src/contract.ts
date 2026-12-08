@@ -264,6 +264,12 @@ export type TableProps = {
    * Absent or `all`: the whole table.
    */
   readonly part?: TablePart
+  /**
+   * The key that votes each card of the hand, by the card's label: draw it as a badge on that card, as decoration (the
+   * card's accessible name is unchanged) that moves nothing. A host passes it while the keyboard is in use. Absent: no
+   * badge.
+   */
+  readonly keyHints?: ReadonlyMap<string, string>
   /** No sound, tick or confetti before this, on the clock of `now`: the host sets it after its own reconnect. */
   readonly quietUntil?: number
 }

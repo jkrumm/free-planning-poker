@@ -30,6 +30,10 @@ export async function mount(
   if (item.state.click !== undefined) await page.getByTestId(item.state.click).click()
   if (item.state.press !== undefined)
     await page.getByRole('button', { name: item.state.press }).click()
+  if (item.state.key !== undefined) {
+    await page.getByTestId('card').first().waitFor()
+    await page.keyboard.press(item.state.key)
+  }
   await page
     .getByTestId(item.state.ready)
     .first()
