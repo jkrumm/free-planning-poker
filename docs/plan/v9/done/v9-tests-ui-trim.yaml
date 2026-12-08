@@ -1,6 +1,8 @@
 title: "Run the language sweep nightly, so the pull request's interface job is about 280 cases in 150 s"
 kind: chore
 lane: ui
+issue: 5824
+outcome: done
 facts:
   why: |-
     The interface job is the critical path of a pull request: 282 to 402 s over eight runs, 371 s in run 48007685312, (apps/room/AGENTS.md:45 says "11 to 16 minutes on one worker" for the whole suite). It runs 660 cases (a count of CASES in apps/room/test/ui/cases.ts on 2026-12-08): 261 screenshot cases and 399 sweep cases, which are every state in es, fr, zh, pt-BR and the pseudo-locale at 360 px (cases.ts:281-287). A language changes the words, not the structure (room.ui.ts: axe runs on the shots and the pseudo-locale), and the pseudo-locale shots already carry the longest strings. The slowest cases take 5.7 to 6.3 s (topics--many). Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): tests: the language sweep to the nightly; the pull request interface job about 280 cases, at most 150 s.
