@@ -37,7 +37,7 @@ function Bar(props: { readonly view: View }) {
   const { voters } = status
   const own = voters.find((voter) => voter.seat.index === view.self)
   const progress = useRoundVoice(round, voters)
-  usePoked(voters)
+  usePoked()
   const roundNo = round.no
   const id = round.id
   return (

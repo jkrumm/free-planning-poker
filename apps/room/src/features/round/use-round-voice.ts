@@ -1,9 +1,11 @@
 import type { RoundView } from '@fpp/room-core/types'
-import { distribution, isConsensus, type Voter } from '@fpp/room-core/view'
+import { distribution, isConsensus, noticesBetween, type Voter } from '@fpp/room-core/view'
 import { plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { useEffect, useRef } from 'react'
+import { tableView } from '../../own-view.ts'
 import { useRoomContext } from '../../shell/room-context.tsx'
+import { tableEffects } from '../../table-entry.ts'
 import { spreadOf } from './round.rules.ts'
 
 /**
@@ -41,23 +43,27 @@ export function useRoundVoice(round: RoundView, voters: readonly Voter[]) {
 }
 
 /** A poke aimed at this seat becomes a notice, once; a seat whose card is in needs none. */
-export function usePoked(voters: readonly Voter[]) {
+export function usePoked() {
   const { t } = useLingui()
   const { state, view, showNotice } = useRoomContext()
   const seen = useRef(new Set<string>())
   useEffect(() => {
     if (view === null) return
-    for (const effect of state.effects) {
-      if (effect.type !== 'seat.poke' || seen.current.has(effect.id)) continue
-      seen.current.add(effect.id)
-      if (effect.payload.to !== view.self || effect.from === view.self) continue
-      if (voters.some((voter) => voter.seat.index === view.self && voter.voted)) continue
-      const name = view.seats.find((seat) => seat.index === effect.from)?.name
+    const effects = tableEffects(state.effects)
+    const shown = tableView(view, state.ownVote)
+    // The same view twice: only the pokes are news here. No quiet time, so the clock is not read.
+    const notices = noticesBetween(shown, shown, effects, {
+      now: 0,
+      quietUntil: null,
+      seen: seen.current,
+    })
+    for (const effect of effects) seen.current.add(effect.id)
+    for (const notice of notices) {
+      if (notice.kind !== 'poked') continue
+      const name = notice.from
       showNotice(
-        name === undefined
-          ? t`Someone is waiting for your card`
-          : t`${name} is waiting for your card`,
+        name === null ? t`Someone is waiting for your card` : t`${name} is waiting for your card`,
       )
     }
-  }, [state.effects, view, voters, showNotice, t])
+  }, [state.effects, state.ownVote, view, showNotice, t])
 }

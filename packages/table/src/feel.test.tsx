@@ -68,7 +68,12 @@ const SOUND: Preferences = { ...DEFAULTS, sound: true }
 let root: Root
 let host: HTMLElement
 
-function show(view: View, preferences: Preferences, effects: readonly TableEffect[] = []) {
+function show(
+  view: View,
+  preferences: Preferences,
+  effects: readonly TableEffect[] = [],
+  quietUntil?: number,
+) {
   return act(async () => {
     root.render(
       <PokerTable
@@ -79,6 +84,7 @@ function show(view: View, preferences: Preferences, effects: readonly TableEffec
         messages={MESSAGES}
         onIntent={() => undefined}
         effects={effects}
+        {...(quietUntil === undefined ? {} : { quietUntil })}
       />,
     )
   })
@@ -266,6 +272,21 @@ describe('the celebration, reactions and calm mode', () => {
     await burstTime()
     expect(confettiShown()).toBe(0)
     expect(bursts).toHaveLength(1)
+  })
+
+  test('a view swapped in before quietUntil plays no sample and no confetti', async () => {
+    await show(voting, SOUND)
+    await touch()
+    await show(agreed, SOUND, [], 5_000)
+    await burstTime()
+    await settle()
+    expect(played).toEqual([])
+    expect(confettiShown()).toBe(0)
+    expect(bursts).toEqual([])
+    // Nothing is made up for once the quiet is over.
+    await show(agreed, SOUND)
+    await settle()
+    expect(played).toEqual([])
   })
 
   test('calm mode suppresses confetti, sound and reactions', async () => {
