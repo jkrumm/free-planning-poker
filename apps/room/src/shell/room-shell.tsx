@@ -13,6 +13,7 @@ import { RoomBar } from './bar.tsx'
 import { deferred, prefetchDeferred, usePartFailure } from './deferred.tsx'
 import { layoutOf, useBoxSize } from './layout.ts'
 import { PanelCard } from './panel-card.tsx'
+import { KickConfirm } from './kick-confirm.tsx'
 import { PeopleRail } from './people-rail.tsx'
 import { contributions, useFeatures } from './registry.ts'
 import { type CommandGate, RoomContextProvider, type RoomContextValue } from './room-context.tsx'
@@ -280,6 +281,7 @@ export function RoomShell(props: { readonly slug: string; readonly children: Rea
               onBound={() => setKeys(true)}
             />
           ) : null}
+          <KickConfirm />
           {region}
           {features.map(({ id, observer: Observer }) =>
             Observer === undefined ? null : <Observer key={id} />,
