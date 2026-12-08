@@ -45,7 +45,7 @@ Server to every seat. `seq`, `type`, `payload` (see Events). Example: [`frames/e
 
 ### `own`
 
-Server to the other sockets of a seat, never to the sender or to another seat, after the sender's `ack`: the seat's `poker.vote` was applied. `round`, `card` (the card's label). No `seq`, never stored; it follows the vote's `poker.voted` event. A repeated or refused vote sends none, and a cleared vote needs none (`poker.voteCleared`). A client that does not know the frame ignores it. Example: [`frames/own.json`](../../packages/room-core/fixtures/v1/frames/own.json).
+Server to one socket of a seat, never to another seat: what the room holds as the seat's vote. `round`, `card` (the card's label, `null` where the seat holds none). No `seq`, never stored. After an applied `poker.vote` it goes to the seat's other sockets, never to the sender, and follows the `poker.voted` event. After a repeated `poker.vote` of the current voting round it goes to the sender alone, after the `ack`, because a newer vote may have replaced it. A refused or unchanged vote sends none, and a cleared vote needs none (`poker.voteCleared`). A client that does not know the frame ignores it. Example: [`frames/own.json`](../../packages/room-core/fixtures/v1/frames/own.json).
 
 ### `fx`
 

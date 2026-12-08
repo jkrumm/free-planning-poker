@@ -16,6 +16,7 @@ import type {
   Event,
   HelloFrame,
   NackReason,
+  RoundId,
   ServerCommand,
   ServerFrame,
 } from '../protocol/types.ts'
@@ -769,14 +770,30 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
       }
       // Only a vote that was applied: a repeat of an older one must not put its card back in the seat's other sockets.
       const voted =
-        order.type === 'poker.vote' && result.events.some((event) => event.type === 'poker.voted')
+        !result.duplicate &&
+        order.type === 'poker.vote' &&
+        result.events.some((event) => event.type === 'poker.voted')
           ? order.payload
           : null
       if (voted !== null) estimating(room, conn, index)
       send(conn, { frame: 'ack', id })
       if (voted !== null) tellOthers(room, conn, index, { frame: 'own', ...voted })
+      if (result.duplicate && order.type === 'poker.vote')
+        tellHeld(room, conn, index, order.payload.round as RoundId)
       return { ok: true }
     })
+  }
+
+  /**
+   * A repeat was applied once, long ago perhaps: its sender, who is about to take the ack for the room's answer, is
+   * told what the room holds for the seat now.
+   */
+  function tellHeld(room: Live, conn: Conn, index: SeatIndex, round: RoundId) {
+    const { activity } = room.state
+    const current = activity.rounds.find((candidate) => candidate.id === activity.current)
+    if (current === undefined || current.id !== round || current.state !== 'voting') return
+    const card = current.votes.find((vote) => vote.seat === index)?.card.label ?? null
+    send(conn, { frame: 'own', round, card })
   }
 
   function onFx(room: Live, conn: Conn, index: SeatIndex, raw: Record<string, unknown>) {

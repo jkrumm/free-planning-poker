@@ -243,9 +243,13 @@ describe('one seat, several sockets', () => {
     expect(own(room.of(first))).toEqual([])
     await room.send(second, vote(round, '8'))
     expect(own(room.of(first))).toEqual([{ frame: 'own', round, card: '8' }])
-    // A repeat is answered and applied once: telling its old card would undo the newer one.
+    // A repeat is applied once: its old card reaches nobody, and its sender learns the card the room holds now.
     await room.send(first, vote(round, '5'), 'v1')
     expect(own(room.of(second))).toHaveLength(1)
+    expect(own(room.of(first)).at(-1)).toEqual({ frame: 'own', round, card: '8' })
+    await room.send(second, { type: 'poker.clearVote', payload: { round } })
+    await room.send(first, vote(round, '5'), 'v1')
+    expect(own(room.of(first)).at(-1)).toEqual({ frame: 'own', round, card: null })
     expect(own(room.of(watcher))).toEqual([])
   })
 

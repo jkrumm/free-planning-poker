@@ -207,7 +207,8 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
   let latestVote: string | null = null
   /**
    * The own vote the server holds, as far as this tab knows, and nobody cleared. `sent` marks one this tab sent: it
-   * alone asserts it again when a welcome of the same round lacks it, so a second tab never undoes what the first did.
+   * alone asserts it again when a welcome of the same round lacks it. A tab that only learnt a card never sends it; a
+   * sender that was away while another tab cleared its vote still does.
    */
   let confirmed: {
     readonly round: RoundId
@@ -578,8 +579,9 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
           ? applyEvent(frame)
           : undefined
       case 'own':
-        return typeof frame.round === 'string' && typeof frame.card === 'string'
-          ? otherTabVoted(frame.round, frame.card)
+        return typeof frame.round === 'string' &&
+          (typeof frame.card === 'string' || frame.card === null)
+          ? held(frame.round, frame.card)
           : undefined
       case 'ack':
         return answer(frame.id, { ok: true })
@@ -655,9 +657,15 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     const round = view.activity.rounds.find((candidate) => candidate.id === view.activity.current)
     if (round?.state !== 'voting') return
     const card = round.votes.find((vote) => vote.seat === view.self)?.card?.label
-    if (card === undefined) return
-    const sent = confirmed?.round === round.id && confirmed.card === card && confirmed.sent
-    confirmed = { round: round.id, card, sent }
+    if (card !== undefined) return learn(round.id, card)
+    // A card only learnt, and gone from the room: nothing will send it, so it is not shown.
+    if (confirmed?.round === round.id && !confirmed.sent) confirmed = null
+  }
+
+  /** The room's card for the seat; it stays this tab's to assert only where this tab sent that very card. */
+  function learn(round: RoundId, card: string) {
+    const sent = confirmed?.round === round && confirmed.card === card && confirmed.sent
+    confirmed = { round, card, sent }
   }
 
   /** After a welcome: what was not acknowledged goes again with its id; the own vote is asserted if the view lacks it. */
@@ -761,11 +769,15 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     set({ view: ownCard(view, command.payload.round) })
   }
 
-  /** Another tab of this seat voted: its card, which no event carries. It waits here for its event like an ack does. */
-  function otherTabVoted(round: RoundId, card: string) {
+  /**
+   * An `own` frame: another tab of this seat voted, or the room answers a repeat of this one's. The card waits here
+   * for its event like an ack does.
+   */
+  function held(round: RoundId, card: string | null) {
     const view = state.view
     if (!welcomed || view === null) return
-    confirmed = { round, card, sent: false }
+    if (card !== null) learn(round, card)
+    else if (confirmed?.round === round) confirmed = null
     set({ view: ownCard(view, round) })
   }
 

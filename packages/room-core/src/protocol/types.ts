@@ -361,10 +361,14 @@ export type NackFrame = { readonly frame: 'nack'; readonly id: string; readonly 
 export type EvtFrame = { readonly frame: 'evt'; readonly seq: number } & Event
 
 /**
- * To a seat's other sockets after its vote was applied: the card, which no event carries (invariant 4). `card` is
- * the card's label.
+ * What the room holds as the seat's vote, which no event carries (invariant 4): to its other sockets after a vote was
+ * applied, and to the sender of a repeated one. `card` is the card's label, `null` where the seat holds none.
  */
-export type OwnFrame = { readonly frame: 'own'; readonly round: RoundId; readonly card: string }
+export type OwnFrame = {
+  readonly frame: 'own'
+  readonly round: RoundId
+  readonly card: string | null
+}
 
 /** From a client, `seat` is absent; from the server, it names the sender. */
 export type FxFrame = { readonly frame: 'fx'; readonly seat?: SeatIndex } & Fx
