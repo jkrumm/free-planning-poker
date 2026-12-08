@@ -3,9 +3,10 @@
  * than `JOURNEY_CAP`. The cap only goes down: a new journey removes or merges one (.claude/rules/tests.md).
  *
  * Counted from the sources, not by Playwright: every line that opens a test (`test(`, `test.fail` or `test.only` with a
- * title). A title that is not a plain string (a template, a variable) counts as two, because a loop makes at least two.
+ * title). A title that is not a plain string (a template, a variable) fails: a loop makes such tests, and one line of
+ * a loop is more than one journey.
  */
-export const JOURNEY_CAP = 39
+export const JOURNEY_CAP = 12
 
 // `test.fail()` without an argument annotates a running test and opens none.
 const OPENS_A_TEST = /^[ \t]*test(?:\.(?:fail|only))?\(\s*(?<title>[^\s)])/gm
@@ -18,27 +19,31 @@ export const checkCap = (sources: Readonly<Record<string, string>>, cap: number)
         const quote = match.groups?.['title']
         return {
           at: `${file}:${source.slice(0, match.index).split('\n').length}`,
-          journeys: quote === "'" || quote === '"' ? 1 : 2,
+          plain: quote === "'" || quote === '"',
         }
       }),
     )
-  const total = counted.reduce((sum, { journeys }) => sum + journeys, 0)
-  const summary = `${total} journeys, cap ${cap}`
-  if (total <= cap) return { exitCode: 0, lines: [summary] }
-  const files = counted.map(({ at, journeys }) =>
-    journeys === 1 ? at : `${at} (counts as ${journeys})`,
-  )
-  return { exitCode: 1, lines: [...files, summary] }
+  const summary = `${counted.length} journeys, cap ${cap}`
+  const looped = counted
+    .filter(({ plain }) => !plain)
+    .map(({ at }) => `${at}: a title is a plain string, so no loop makes journeys`)
+  const over = counted.length > cap ? counted.map(({ at }) => at) : []
+  const found = [...over, ...looped]
+  return { exitCode: found.length === 0 ? 0 : 1, lines: [...found, summary] }
 }
 
-if (import.meta.main) {
+/** The suite's own files, by name. */
+export const suiteSources = async (): Promise<Record<string, string>> => {
   const names = await Array.fromAsync(new Bun.Glob('*.e2e.ts').scan(import.meta.dirname))
-  const sources = Object.fromEntries(
+  return Object.fromEntries(
     await Promise.all(
       names.map(async (name) => [name, await Bun.file(`${import.meta.dirname}/${name}`).text()]),
     ),
   )
-  const { exitCode, lines } = checkCap(sources, JOURNEY_CAP)
+}
+
+if (import.meta.main) {
+  const { exitCode, lines } = checkCap(await suiteSources(), JOURNEY_CAP)
   console.log(lines.join('\n'))
   process.exit(exitCode)
 }
