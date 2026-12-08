@@ -15,5 +15,7 @@ export {
 export type { RoundStatus, SeatState, SeatStatus, Voter } from './view.ts'
 export { buildDecidedResult, buildRevealedResult, distribution, isConsensus } from './result.ts'
 export type { ResultInput } from './result.ts'
+export { summarize } from './summarize.ts'
+export type { RoundFigures, RoundSummary } from './summarize.ts'
 export { parseTopicLine, parseTopicLines, refFromUrl } from './paste.ts'
 export { topicsFromCsv, type CsvTopics } from './csv.ts'

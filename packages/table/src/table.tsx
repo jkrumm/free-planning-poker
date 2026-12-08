@@ -34,7 +34,7 @@ import {
   type SeatIndex,
   type VoteView,
 } from '@fpp/room-core/types'
-import { seatStatus } from '@fpp/room-core/view'
+import { seatStatus, summarize } from '@fpp/room-core/view'
 import type { TableProps } from './contract.ts'
 import { Back, Face, cardVars } from './card.tsx'
 import { Celebration } from './celebration.tsx'
@@ -161,14 +161,8 @@ export function PokerTable(props: TableProps) {
     },
   })
   const cards = round?.votes ?? []
-  const first = cards[0]?.card
   const own = cards.find((vote) => vote.seat === view.self)?.card?.label ?? null
-  const consensus =
-    revealed &&
-    first !== undefined &&
-    first !== null &&
-    first.value !== null &&
-    cards.every((vote) => vote.card?.label === first.label)
+  const consensus = round !== undefined && revealed && summarize(round).consensus
   const moment: Moment = {
     round: round?.id ?? '',
     revealed,
