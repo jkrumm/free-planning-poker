@@ -23,14 +23,14 @@ export const linkOf = (seat: { readonly byId: (id: string) => HTMLElement }) =>
 export const found = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`)
 
 /** A key where the focus is, as a browser sends it. Every app of the page hears it: key tests open one seat. */
-export const press = async (world: ReturnType<typeof createWorld>, key: string) => {
+export const press = async (world: ReturnType<typeof createWorld>, key: string, ms = 500) => {
   const code = /^\d$/.test(key) ? `Digit${key}` : key.length === 1 ? `Key${key.toUpperCase()}` : key
   await flush(async () => {
     const target = document.activeElement ?? document.body
     target.dispatchEvent(new KeyboardEvent('keydown', { key, code, bubbles: true }))
     target.dispatchEvent(new KeyboardEvent('keyup', { key, code, bubbles: true }))
   })
-  await world.advance(500)
+  await world.advance(ms)
 }
 
 export type Tab = Awaited<ReturnType<typeof openSeat>>
