@@ -7,6 +7,8 @@ needs:
   - v9-core-notices
   - v9-room-rail
   - v9-client-keepalive
+issue: 5840
+outcome: done
 facts:
   why: |-
     The room says nothing when somebody joins or leaves. The only notice is a line in the page flow (apps/room/src/shell/room-shell.tsx:214-218, the Alert room-notice, fed by showNotice at :146-149), which shifts the table, and the basalt-ui block of the root AGENTS.md says a result is a notify toast, never a line in the page flow. No part of the room calls notify or mounts a ToastHost today (a search of apps/room/src finds none). The rules of when a notice is due are pure functions in packages/room-core (row v9-core-notices); this row draws them. It waits for row v9-room-rail because both edit room-shell.tsx, and for row v9-client-keepalive, which settles what a reconnect looks like to the client. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): join and leave notices as toasts, merged in a burst, kicked until dismissed, on by default with a setting to turn them off.
