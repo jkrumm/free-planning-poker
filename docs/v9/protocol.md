@@ -121,7 +121,7 @@ A seat sends these in a `cmd` frame. Each type starts with its owner: `poker` (t
 
 ### `seat.setPresence`
 
-`{ presence }`: `active` or `away` (tab hidden for 30 s) for the own seat. Away seats never block auto reveal. A `gone` seat that is brought back this way needs room in its role, as with `seat.setConnection`: refused with `players_full` or `spectators_full`. Publishes `seat.presenceChanged`. Example: [`commands/seat.setPresence.json`](../../packages/room-core/fixtures/v1/commands/seat.setPresence.json).
+`{ presence }`: `active` or `away` for the own seat; a socket says `away` once its tab has been hidden for 30 s and `active` when it returns, and the seat is away only while every one of its sockets says so (a newly connected one does not). Away seats never block auto reveal. A `gone` seat that is brought back this way needs room in its role, as with `seat.setConnection`: refused with `players_full` or `spectators_full`. Publishes `seat.presenceChanged`. Example: [`commands/seat.setPresence.json`](../../packages/room-core/fixtures/v1/commands/seat.setPresence.json).
 
 ### `seat.kick`
 

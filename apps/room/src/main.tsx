@@ -53,6 +53,15 @@ const ports: ClientPorts = {
       document.addEventListener('visibilitychange', onChange)
       return () => document.removeEventListener('visibilitychange', onChange)
     },
+    onHidden: (listener) => {
+      const onChange = () => {
+        if (document.visibilityState === 'hidden') listener()
+      }
+      // A tab opened in the background is hidden already and fires no change.
+      onChange()
+      document.addEventListener('visibilitychange', onChange)
+      return () => document.removeEventListener('visibilitychange', onChange)
+    },
   },
   random: randomFloat,
   lookup: httpLookup({ origin, fetch: (url) => window.fetch(url) }),

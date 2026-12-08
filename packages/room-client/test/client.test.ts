@@ -1218,13 +1218,21 @@ describe('away', () => {
     t.join()
     t.signal.hide()
     sit(t, 10_000)
-    t.sockets.last.end(1006)
-    t.clock.advance(30_000)
+    /** The socket is lost and the next one, not yet welcomed, is open. */
+    const lose = () => {
+      const opened = t.sockets.sockets.length
+      t.sockets.last.end(1006)
+      while (t.sockets.sockets.length === opened) t.clock.advance(100)
+    }
+    lose()
+    // The wait ends while no welcome has come.
+    sit(t, 20_000 - 100)
+    t.clock.advance(100)
     expect(presences(t)).toEqual([])
+    lose()
     t.join()
     expect(presences(t)).toEqual(['away'])
-    t.sockets.last.end(1006)
-    t.clock.advance(1_000)
+    lose()
     t.join()
     expect(presences(t)).toEqual(['away', 'away'])
   })

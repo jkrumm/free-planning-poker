@@ -1,0 +1,3 @@
+kind: Changed
+body: A person whose tab has been hidden for 30 seconds shows as away, and is back the moment they return. Seats that are away or reconnecting are dimmed on the table and in the people list.
+time: 2026-12-08T14:43:00+01:00
