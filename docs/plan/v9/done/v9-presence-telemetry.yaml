@@ -5,6 +5,8 @@ seat:
   moveUp: true
 needs:
   - v9-presence-away
+issue: 5834
+outcome: done
 facts:
   why: |-
     The server records sockets, not seats: fpp.ws.closed by close code (4003 is a kick of a connected seat, 1000 a leave) and fpp.ws.resumed for a socket that came back with its token (packages/telemetry/src/names.ts:108-117, apps/api/src/telemetry.ts:59-70). It records no seat that joined, none that left because its 120 s hold ended, no kick of a seat with no socket, and no seat that came back after it showed reconnecting. After the presence grace the last is the figure that says how often a drop is really seen by the table. Invariant 11 (docs/v9/ARCHITECTURE.md): telemetry carries no name, room or vote value; the port's event takes the name only (packages/room-core/src/runtime/ports.ts:174). Owner 2026-12-08: presence flicker on a reload must be measurable (zero). Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): self-healing presence is measured.
