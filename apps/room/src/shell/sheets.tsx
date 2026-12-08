@@ -42,7 +42,7 @@ function RoomSheet(props: {
   )
 }
 
-/** The panel a person opened from the menu, below 1100 px of room width. */
+/** The panel a person opened from the menu, below 700 px of room width. */
 export function PanelSheet(props: {
   readonly feature: string | null
   readonly onClose: () => void
@@ -80,15 +80,26 @@ function Section(props: {
   )
 }
 
-/** The one settings sheet (docs/v9/UX.md, The frame and its look): every registered section, over the table. */
+/** Every registered settings section, in order: the sheet's body below 700 px and the rail's Settings panel from there. */
+export function SettingsSections() {
+  const features = useFeatures()
+  return contributions(features, (feature) => feature.settings).map((section) => (
+    <Section
+      key={section.feature}
+      title={section.title}
+      Section={section.Section}
+      feature={section.feature}
+    />
+  ))
+}
+
+/** The settings sheet below 700 px of room width (docs/v9/UX.md, The frame and its look): every section, over the table. */
 export function SettingsSheet(props: {
   readonly open: boolean
   readonly onClose: () => void
   readonly layout: RoomLayout
 }) {
   const { t } = useLingui()
-  const features = useFeatures()
-  const sections = contributions(features, (feature) => feature.settings)
   return (
     <RoomSheet
       open={props.open}
@@ -97,14 +108,7 @@ export function SettingsSheet(props: {
       title={t`Settings`}
       kind="settings"
     >
-      {sections.map((section) => (
-        <Section
-          key={section.feature}
-          title={section.title}
-          Section={section.Section}
-          feature={section.feature}
-        />
-      ))}
+      <SettingsSections />
     </RoomSheet>
   )
 }

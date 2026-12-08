@@ -154,10 +154,12 @@ describe('numbers and names (docs/v9/ARCHITECTURE.md, Room model; invariant 17)'
 
   test('an open settings sheet is closed by a switch to another room', async () => {
     const world = createWorld()
+    // The sheet is the settings below 700 px; from there they are a rail panel, which the device remembers.
     const ann = await openSeat(world, {
       path: `/room/${ADDRESS}`,
       ip: '203.0.113.26',
       profile: 'Ann',
+      width: 360,
     })
     await ann.click(ann.byId('open-settings'))
     expect(anywhere('settings-sheet')).toBeTruthy()

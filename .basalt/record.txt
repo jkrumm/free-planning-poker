@@ -30,8 +30,8 @@ seam frame-region arena/entries/table-fable-dash/panel.tsx
 seam hand-frame apps/room/src/features/home/create-card.tsx
 seam hand-frame apps/room/src/features/home/join-card.tsx
 seam hand-frame apps/room/src/features/home/your-rooms.tsx
+seam hand-frame apps/room/src/features/topics/panel.tsx
 seam hand-frame apps/room/src/shell/join.tsx
-seam hand-frame apps/room/src/shell/panel-card.tsx
 seam hand-frame apps/room/src/shell/people-rail.tsx
 seam hand-frame apps/room/src/shell/sheets.tsx
 seam hand-frame apps/room/src/shell/status.tsx

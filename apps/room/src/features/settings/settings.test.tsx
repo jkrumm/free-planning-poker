@@ -151,10 +151,12 @@ describe('the settings', () => {
 
   test('the profile renames the seat at once', async () => {
     const world = createWorld()
+    // Below 700 px the people list stays in the page while the settings sheet is open.
     const ann = await openSeat(world, {
       path: `/room/${ADDRESS}`,
       ip: '203.0.113.26',
       profile: 'Ann',
+      width: 360,
     })
     const ben = await openSeat(world, {
       path: `/room/${ADDRESS}`,

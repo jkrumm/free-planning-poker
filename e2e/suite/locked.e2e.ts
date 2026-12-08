@@ -1,6 +1,6 @@
 /** A locked room: the invite link carries the password in its fragment. */
 import type { Page } from '@playwright/test'
-import { expect, test } from './room.ts'
+import { closeSettings, expect, test } from './room.ts'
 
 /** Locks the room with a generated password in the settings sheet, closes the sheet and returns the password. */
 async function lock(page: Page) {
@@ -9,8 +9,7 @@ async function lock(page: Page) {
   await sheet.getByTestId('lock-generated').click()
   await expect(sheet.getByTestId('access-state')).toHaveAttribute('data-access', 'locked')
   const code = (await sheet.getByTestId('access-code').textContent()) ?? ''
-  await page.keyboard.press('Escape')
-  await expect(sheet).toHaveCount(0)
+  await closeSettings(page)
   return code
 }
 

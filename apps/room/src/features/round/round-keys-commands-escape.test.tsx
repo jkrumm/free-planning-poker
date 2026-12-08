@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { act as flush } from 'react'
 import { registerDom, unregisterDom } from '../../../test/dom.ts'
 import type { Tab } from '../../../test/helpers.ts'
 
@@ -20,9 +21,11 @@ describe('the keys that are commands (docs/v9/UX.md, Flows, A round)', () => {
     await press(world, '5')
     expect(ann.maybeById('countdown') === null).toBe(false)
 
+    // Escape in the rail's Settings panel gives the table the focus and leaves the countdown alone.
     await ann.click(ann.byId('open-settings'))
+    await flush(async () => found('auto-reveal')!.focus())
     await press(world, 'Escape', 100)
-    expect(found('settings-sheet')).toBeNull()
+    expect(document.activeElement).toBe(ann.byId('table'))
     expect(ann.maybeById('countdown') === null).toBe(false)
 
     await ann.click(ann.byId('room-menu'))

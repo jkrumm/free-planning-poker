@@ -22,6 +22,7 @@ describe('the Insights panel (docs/v9/UX.md, Insights)', () => {
   test('reads the room history with the seat secret, and draws every figure and chart of a seeded history', async () => {
     const world = createWorld()
     const ann = await openSeat(world, {
+      panel: 'insights',
       path: `/room/${ADDRESS}`,
       ip: '192.0.2.90',
       profile: 'Ann',
@@ -62,6 +63,7 @@ describe('the Insights panel (docs/v9/UX.md, Insights)', () => {
   test('one session with a spread of one reads one position', async () => {
     const world = createWorld()
     const ann = await openSeat(world, {
+      panel: 'insights',
       path: `/room/${ADDRESS}`,
       ip: '192.0.2.93',
       profile: 'Ann',
@@ -77,6 +79,7 @@ describe('the Insights panel (docs/v9/UX.md, Insights)', () => {
   test('a room with no round shows the first round as the way forward', async () => {
     const world = createWorld()
     const ann = await openSeat(world, {
+      panel: 'insights',
       path: `/room/${ADDRESS}`,
       ip: '192.0.2.91',
       profile: 'Ann',
@@ -92,6 +95,7 @@ describe('the Insights panel (docs/v9/UX.md, Insights)', () => {
     let status = 500
     const world = createWorld()
     const ann = await openSeat(world, {
+      panel: 'insights',
       path: `/room/${ADDRESS}`,
       ip: '192.0.2.92',
       profile: 'Ann',
@@ -113,6 +117,7 @@ describe('the Insights panel (docs/v9/UX.md, Insights)', () => {
     const world = createWorld()
     const open = (name: string, host: number) =>
       openSeat(world, {
+        panel: 'insights',
         path: `/room/${ADDRESS}`,
         ip: `198.18.90.${host}`,
         profile: name,

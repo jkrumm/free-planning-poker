@@ -1,5 +1,5 @@
 /** The final value of a topic, as the room and its summary route hold it. */
-import { expect, expectRevealed, everyone, test, vote, type Seat } from './room.ts'
+import { expect, expectRevealed, everyone, openPanel, test, vote, type Seat } from './room.ts'
 
 const finalOn = (seat: Seat) => seat.page.getByTestId('final-value-result')
 
@@ -9,6 +9,7 @@ test('after a split reveal one seat sets the final value, every seat sees it and
   const { seats, slug } = await room(2)
   const [a, b] = seats
   if (a === undefined || b === undefined) throw new Error('two seats')
+  await everyone(seats, (seat) => openPanel(seat.page, 'topics'))
   await vote(a, '3')
   await vote(b, '8')
   await a.page.getByTestId('reveal').click()

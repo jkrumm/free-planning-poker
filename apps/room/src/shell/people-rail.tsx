@@ -24,39 +24,58 @@ const PRESENCE = {
   gone: msg`left`,
 } as const
 
-/**
- * Everybody in the room, players first and spectators apart (docs/v9/UX.md, The room): presence, whether a seat has
- * voted (a value only after the reveal, and the own one to its owner), and removing a seat. It stays on the page at
- * every width, because the spectator is usually the person who runs the round.
- */
-export function PeopleRail() {
-  const { t } = useLingui()
-  const { view } = useRoomContext()
-  if (view === null) return null
-  const players = view.seats.filter((seat) => seat.role === 'player')
-  const spectators = view.seats.filter((seat) => seat.role === 'spectator')
-  const playerCount = players.length
-  const spectatorCount = spectators.length
-  const facts: [string, ...string[]] = [
+/** How many players and spectators the room has, as the facts under the title. */
+function factsOf(seats: readonly Seat[]): [string, ...string[]] {
+  const playerCount = seats.filter((seat) => seat.role === 'player').length
+  const spectatorCount = seats.filter((seat) => seat.role === 'spectator').length
+  return [
     plural(playerCount, { one: '# player', other: '# players' }),
     ...(spectatorCount === 0
       ? []
       : [plural(spectatorCount, { one: '# spectator', other: '# spectators' })]),
   ]
+}
+
+/**
+ * Everybody in the room, players first and spectators apart (docs/v9/UX.md, The room): presence, whether a seat has
+ * voted (a value only after the reveal, and the own one to its owner), and removing a seat. Below 700 px of room width
+ * it is a card in the page; from there it is the rail's People panel (`PeopleList`).
+ */
+export function PeopleRail() {
+  const { t } = useLingui()
+  const { view } = useRoomContext()
+  if (view === null) return null
   return (
-    <Card data-testid="seats">
-      <CardBand title={t`People`} subtitle={facts} />
-      <div className="flex flex-col gap-4 px-2 pb-3">
-        <SeatList seats={players} label={t`Players`} />
-        {spectatorCount === 0 ? null : (
-          <div className="flex flex-col gap-1">
-            <p className="px-2 text-sm text-muted-foreground">{t`Spectators`}</p>
-            <SeatList seats={spectators} label={t`Spectators`} />
-          </div>
-        )}
-        <OwnSeat />
+    <Card>
+      <CardBand title={t`People`} subtitle={factsOf(view.seats)} />
+      <div className="px-2 pb-3">
+        <PeopleList />
       </div>
     </Card>
+  )
+}
+
+/** The seats and the own seat's controls; the rail's People panel draws it under its title, with the facts first. */
+export function PeopleList(props: { readonly facts?: boolean }) {
+  const { t } = useLingui()
+  const { view } = useRoomContext()
+  if (view === null) return null
+  const players = view.seats.filter((seat) => seat.role === 'player')
+  const spectators = view.seats.filter((seat) => seat.role === 'spectator')
+  return (
+    <div data-testid="seats" className="flex flex-col gap-4">
+      {props.facts === true ? (
+        <p className="px-2 text-sm text-muted-foreground">{factsOf(view.seats).join(' · ')}</p>
+      ) : null}
+      <SeatList seats={players} label={t`Players`} />
+      {spectators.length === 0 ? null : (
+        <div className="flex flex-col gap-1">
+          <p className="px-2 text-sm text-muted-foreground">{t`Spectators`}</p>
+          <SeatList seats={spectators} label={t`Spectators`} />
+        </div>
+      )}
+      <OwnSeat />
+    </div>
   )
 }
 

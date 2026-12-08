@@ -5,7 +5,7 @@ import { registerDom, unregisterDom } from '../../test/dom.ts'
 registerDom()
 const { createWorld, openSeat } = await import('../../test/harness.tsx')
 const { UMAMI } = await import('@fpp/telemetry/umami')
-const { saved, anywhere } = await import('../../test/helpers.ts')
+const { saved, anywhere, railTo } = await import('../../test/helpers.ts')
 
 beforeAll(registerDom)
 afterAll(unregisterDom)
@@ -79,6 +79,7 @@ describe('what the room tells Umami (docs/v9/ARCHITECTURE.md, Measurement; rule 
       profile: NAMES[1]!,
       ...options,
     })
+    await railTo(ann, 'topics')
     await ann.type(ann.byId('topic-paste'), TOPIC)
     await ann.submit(ann.byId('topic-add'))
 

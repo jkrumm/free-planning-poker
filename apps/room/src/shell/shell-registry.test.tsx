@@ -23,12 +23,13 @@ describe('the room shell and its registry', () => {
     const seen = async (registered: boolean) => {
       const world = createWorld()
       const features = featuresOf(registered ? { ...app, ...sample } : { ...app })
-      const options = { path: `/room/${ADDRESS}`, features }
+      // Below 700 px a panel no rail icon opens is a sheet from the bar's menu; the rail opens only its own ids.
+      const options = { path: `/room/${ADDRESS}`, features, width: 360 }
       const ann = await openSeat(world, { ...options, ip: '203.0.113.1', profile: 'Ann' })
       const ben = await openSeat(world, { ...options, ip: '203.0.113.2', profile: 'Ben' })
       const shown = {
         header: ann.maybeById('sample-header') !== null,
-        panel: ann.maybeById('sample-panel') !== null,
+        panel: false,
         dock: ann.maybeById('sample-dock') !== null,
         center: ann.maybeById('sample-center') !== null,
         section: false,
@@ -36,6 +37,19 @@ describe('the room shell and its registry', () => {
         screen: false,
         page: false,
       }
+      const escape = () =>
+        flush(async () => {
+          document.body.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }),
+          )
+        })
+      await ann.click(ann.byId('room-menu'))
+      const item = document.querySelector<HTMLElement>(
+        '[data-testid="open-panel"][data-panel="sample"]',
+      )
+      if (item !== null) await ann.click(item)
+      shown.panel = inDocument('sample-panel') > 0
+      await escape()
       await ann.click(ann.byId('open-settings'))
       shown.section = inDocument('sample-section') > 0
       await flush(async () => {

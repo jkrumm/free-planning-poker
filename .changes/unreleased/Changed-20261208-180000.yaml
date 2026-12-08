@@ -1,0 +1,3 @@
+kind: Changed
+body: 'From 700 px of room width the room has an icon rail on the right: People, Topics, Insights and Settings, one panel at a time, closed on a new device and remembered on it. An open panel pushes the table from 1280 px and lies over it below; drag its edge to resize it. P, T, I and S open a panel, backslash closes it, and ?panel= opens one from a link. The session summary and its export moved into the Topics panel.'
+time: 2026-12-08T17:00:00+01:00

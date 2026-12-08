@@ -14,16 +14,19 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `status` | the connection status in the room's bar; `data-status` is the client status (`connecting`, `locked`, `live`, `reconnecting`, ...) |
 | `part-failed`, `part-reload` | the line that a part of the room did not load, and its button that reloads the page |
 | `room` | the room's frame; `data-layout` is `wide` (1100 px and more), `regular` (700 to 1099 px) or `narrow`; `data-keys` is `ready` once the keys and the command palette answer, which follows the table |
-| `table` | the box the table is drawn in |
+| `table` | the box the table is drawn in; Escape in the rail's panel gives it the focus |
 | `status-screen` | the card a status that covers the table shows (`connecting`, `reload-required`, `kicked`, `gone`, `locked`, `changed-hands`) |
 | `announcer` | the live region |
-| `open-settings` | button in the bar: open the settings sheet |
+| `open-settings` | the rail's Settings button from 700 px of room width (`data-panel` is `settings`, `aria-pressed` while open), the bar's settings button below |
 | `room-menu` | button in the bar: open the room's menu |
-| `open-panel` | menu item: open a panel as a sheet, below 1100 px; `data-panel` is the feature |
+| `rail` | the icon rail on the right, from 700 px of room width; its buttons carry `data-panel` |
+| `open-panel` | a rail button that opens a panel (`aria-pressed` while it is open), or, in the room's menu, an item that opens a panel no rail button opens (every panel below 700 px, as a sheet); `data-panel` is the panel |
+| `rail-badge` | the count on a rail button: spectators on People, topics without a final value on Topics; `data-count` is the number, absent at zero |
 | `open-palette` | menu item: open the command palette |
-| `panel` | a panel beside the table, from 1100 px; `data-panel` is the feature |
-| `panel-sheet` | the sheet a panel opens in, below 1100 px |
-| `settings-sheet` | the settings sheet |
+| `panel` | the open rail panel, from 700 px; `data-panel` is the panel (`people`, `topics`, `insights`, `settings`, `feedback`), `data-docking` is `push` (beside the table, from 1280 px) or `float` (over it) |
+| `panel-title`, `panel-close` | the open rail panel's title and its close button |
+| `panel-sheet` | the sheet a panel opens in, below 700 px |
+| `settings-sheet` | the settings: the sheet below 700 px, the body of the rail's Settings panel from there |
 | `settings-section` | one section of it; `data-section` is the feature |
 | `theme` | the colour scheme switch in the settings sheet (system, light, dark) |
 | `connection-slot` | the notice of a lost connection or a restarting server, over the top of the table |

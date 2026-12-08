@@ -69,9 +69,11 @@ test('a whole round with the keyboard alone', async ({ page, context }) => {
   const ben = await joinBySocket({ baseURL: BASE, slug, name: 'Ben' })
   const cleo = await joinBySocket({ baseURL: BASE, slug, name: 'Cleo' })
   try {
+    await expectKeys(page)
+    // P opens the rail's People panel, where the seats are listed.
+    await page.keyboard.press('p')
     await expect(page.getByTestId('seat')).toHaveCount(3)
     await ben.vote('8')
-    await expectKeys(page)
     await page.keyboard.press('5')
     await expect(card(page, '5')).toHaveAttribute('aria-pressed', 'true')
 
@@ -113,16 +115,21 @@ test('a whole round with the keyboard alone', async ({ page, context }) => {
     await page.keyboard.press('Escape')
     await expect(panel).toHaveCount(0)
 
+    // The rail is one stop: Tab reaches its first icon, the arrows move down to Settings.
     const settings = page.getByTestId('open-settings')
-    await tabTo(page, settings, 'Settings')
+    await tabTo(page, page.locator('[data-testid=rail] [data-panel=people]'), 'the rail')
+    for (let press = 0; press < 3; press += 1) await page.keyboard.press('ArrowDown')
+    await expect(settings, 'the arrows reach Settings').toBeFocused()
     await expectFocusSeen(page, 'Settings')
     await page.keyboard.press('Enter')
     await expect(page.getByTestId('settings-sheet')).toBeVisible()
     await page.keyboard.press('Tab')
     await expectFocusSeen(page, 'the first control of the settings')
+    // Escape in the panel goes back to the table; backslash closes the panel.
     await page.keyboard.press('Escape')
+    await expect(page.getByTestId('table'), 'the focus goes to the table').toBeFocused()
+    await page.keyboard.press('Backslash')
     await expect(page.getByTestId('settings-sheet')).toHaveCount(0)
-    await expect(settings, 'the focus comes back').toBeFocused()
   } finally {
     ben.close()
     cleo.close()

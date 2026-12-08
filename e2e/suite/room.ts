@@ -72,6 +72,19 @@ const take = async (seat: Seat) => {
   await seat.page.getByTestId('name-input').fill(seat.name)
   await seat.page.getByTestId('join-room').click()
   await expect(seat.page.getByTestId('status')).toHaveAttribute('data-status', 'live')
+  // The people list is the rail's People panel from 700 px: every seat opens it, and the device remembers it. Below
+  // that it stands in the page.
+  if ((seat.page.viewportSize()?.width ?? RAIL_PX) >= RAIL_PX) await openPanel(seat.page, 'people')
+}
+
+/** The room width from which the rail stands (apps/room/src/shell/panel-rail/panel-store.ts). */
+const RAIL_PX = 700
+
+/** Opens a panel with its rail icon (from 700 px of room width), unless it is open already. */
+export const openPanel = async (page: Page, panel: string) => {
+  const icon = page.locator(`[data-testid=rail] [data-panel=${panel}]`)
+  if ((await icon.getAttribute('aria-pressed')) !== 'true') await icon.click()
+  await expect(page.locator(`[data-testid=panel][data-panel=${panel}]`)).toBeVisible()
 }
 
 export const test = base.extend<Fixtures>({
@@ -126,6 +139,19 @@ export const ownSeat = (page: Page): Locator => page.locator('[data-testid=seat]
 /** The keys and the command palette are bound: their code follows the table, so a test presses none before this. */
 export const expectKeys = (page: Page) =>
   expect(page.getByTestId('room')).toHaveAttribute('data-keys', 'ready')
+
+/** Opens the settings: the rail's Settings panel from 700 px, a sheet over the table below. */
+export const openSettings = async (page: Page) => {
+  await page.getByTestId('open-settings').click()
+  await expect(page.getByTestId('settings-sheet')).toBeVisible()
+}
+
+/** Closes the settings: the rail goes back to the People panel, a sheet closes with Escape. */
+export const closeSettings = async (page: Page) => {
+  if ((await page.getByTestId('rail').count()) > 0) await openPanel(page, 'people')
+  else await page.keyboard.press('Escape')
+  await expect(page.getByTestId('settings-sheet')).toHaveCount(0)
+}
 
 /** A card of the hand, by its label. */
 export const card = (page: Page, label: string): Locator =>

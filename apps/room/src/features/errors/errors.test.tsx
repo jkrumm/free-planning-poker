@@ -5,6 +5,7 @@ import { registerDom, unregisterDom } from '../../../test/dom.ts'
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
 const { ADDRESS, createWorld, openSeat } = await import('../../../test/harness.tsx')
+const { railTo } = await import('../../../test/helpers.ts')
 const { ATTR } = await import('@fpp/telemetry/names')
 const { readLogs } = await import('@fpp/telemetry/otlp')
 const { parseDeck } = await import('@fpp/room-core/types')
@@ -20,10 +21,9 @@ afterAll(unregisterDom)
 const failing = (when: (view: View) => string | undefined) =>
   defineFeature({
     id: 'failing',
-    panel: {
-      title: { id: 'failing.panel', message: 'Failing' },
+    dock: {
       order: 99,
-      Panel: () => {
+      Dock: () => {
         const { view } = useRoomContext()
         const message = view === null ? undefined : when(view)
         if (message !== undefined) throw new Error(message)
@@ -220,6 +220,7 @@ describe('what the browser reports (docs/v9/ARCHITECTURE.md, Measurement; invari
       const options = { path: `/room/${MARK.slug}`, hash: MARK.code, features }
       const ann = await openSeat(world, { ...options, ip: '198.51.100.22', profile: MARK.ann })
       const ben = await openSeat(world, { ...options, ip: '198.51.100.23', profile: MARK.ben })
+      await railTo(ann, 'topics')
       await ann.type(ann.byId('topic-paste'), MARK.topic)
       await ann.submit(ann.byId('topic-add'))
       await world.cut()

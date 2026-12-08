@@ -9,7 +9,7 @@ questions:
     answer: "It has no final value yet. Set one in the topic queue."
 ---
 
-The summary lists every topic of the room. Open it beside the table, or from the room menu on a narrower screen.
+The summary lists every topic of the room. It sits in the **Topics** panel, under the queue: open it with the Topics icon on the right of the room, or press T. On a phone, open **Topics** from the room menu.
 
 <figure><img src="/docs/img/summary.webp" alt="A summary of three topics: two with a final value, spread, rounds and duration, one marked open with its most common card" width="384" height="336" loading="lazy" /></figure>
 

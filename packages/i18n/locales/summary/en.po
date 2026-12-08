@@ -19,13 +19,13 @@ msgstr "No votes yet"
 msgid "Refresh summary"
 msgstr "Refresh summary"
 
+#: ../../apps/room/src/features/summary/offer.tsx
+msgid "No topic is waiting. The summary is in the Topics panel."
+msgstr "No topic is waiting. The summary is in the Topics panel."
+
 #: ../../apps/room/src/features/summary/panel.tsx
 msgid "Copy as Markdown"
 msgstr "Copy as Markdown"
-
-#: ../../apps/room/src/features/summary/feature.tsx
-msgid "Summary"
-msgstr "Summary"
 
 #: ../../apps/room/src/features/summary/panel.tsx
 msgid "Most common: {value}"
@@ -40,10 +40,6 @@ msgstr "Spread {0} to {1}"
 #: ../../apps/room/src/features/summary/panel.tsx
 msgid "The summary could not be loaded. Refresh it to try again."
 msgstr "The summary could not be loaded. Refresh it to try again."
-
-#: ../../apps/room/src/features/summary/offer.tsx
-msgid "No topic is waiting. The summary is in the room menu."
-msgstr "No topic is waiting. The summary is in the room menu."
 
 #: ../../apps/room/src/features/summary/panel.tsx
 msgid "Export as CSV"

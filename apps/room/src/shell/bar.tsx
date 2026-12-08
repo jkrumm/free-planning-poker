@@ -46,8 +46,10 @@ export type PanelLink = { readonly feature: string; readonly title: string }
 /** The bar of a room: its name, the invite and switcher slots, the connection, settings and the menu. */
 export function RoomBar(props: {
   readonly title: string
-  /** Panels that open as sheets at this width; none where they sit beside the table. */
+  /** Panels the menu opens: every one below 700 px of room width, from there those no rail icon opens. */
   readonly panels: readonly PanelLink[]
+  /** The settings button: below 700 px only, where the rail with its Settings icon does not stand. */
+  readonly settings: boolean
   readonly onOpenPanel: (feature: string) => void
   readonly onOpenPalette: () => void
 }) {
@@ -62,15 +64,17 @@ export function RoomBar(props: {
         </div>
         <Slot slot="switcher" />
         <StatusChip />
-        <Button
-          shape="icon"
-          variant="ghost"
-          aria-label={t`Settings`}
-          data-testid="open-settings"
-          onClick={openSettings}
-        >
-          <Settings2 aria-hidden />
-        </Button>
+        {props.settings ? (
+          <Button
+            shape="icon"
+            variant="ghost"
+            aria-label={t`Settings`}
+            data-testid="open-settings"
+            onClick={openSettings}
+          >
+            <Settings2 aria-hidden />
+          </Button>
+        ) : null}
         <Menu>
           <MenuTrigger
             render={

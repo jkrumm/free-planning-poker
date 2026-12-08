@@ -53,6 +53,7 @@ export type State = {
     | 'home'
     | 'insights'
     | 'lobby'
+    | 'rail'
     | 'room'
     | 'round'
     | 'settings'
@@ -150,6 +151,12 @@ const INSIGHTS_STATES = [
   'error',
 ] as const
 
+/**
+ * The panel rail (shell/panel-rail): closed, as on a new device, and each of its panels open as the device remembers it
+ * (fixtures.ts stores the panel). From 1280 px an open panel pushes the table; under 700 px no rail is drawn.
+ */
+export const RAIL_STATES = ['closed', 'people', 'topics', 'insights', 'settings'] as const
+
 /** One object for the state, in the shots and the sweep alike: a case's state is compared by identity. */
 const KICK = room('kick', 'kick')
 
@@ -177,6 +184,7 @@ export const STATES: readonly State[] = [
   ...TOPIC_STATES.map((name): State => ({ feature: 'topics', name, ready: 'status' })),
   ...SUMMARY_STATES.map((name): State => ({ feature: 'summary', name, ready: 'status' })),
   ...INSIGHTS_STATES.map((name): State => ({ feature: 'insights', name, ready: 'status' })),
+  ...RAIL_STATES.map((name): State => ({ feature: 'rail', name, ready: 'status' })),
 ]
 
 export type Case = {
@@ -298,6 +306,13 @@ const SHOTS: readonly Case[] = [
     ),
   ),
   shot('settings--language', 360, 'light', 'es'),
+  /** The rail closed and each panel open, at both wide widths; at 360 px the room as it was, with no rail. */
+  ...RAIL_STATES.flatMap((name) => [
+    shot(`rail--${name}`, 1280, 'light', 'en'),
+    shot(`rail--${name}`, 1280, 'dark', 'en'),
+    shot(`rail--${name}`, 1920, 'light', 'en'),
+  ]),
+  shot('rail--people', 360, 'light', 'en'),
 ]
 
 const taken = new Set(SHOTS.map(nameOf))
