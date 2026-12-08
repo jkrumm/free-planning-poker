@@ -120,6 +120,38 @@ test(
   },
 )
 
+test('Start planning holds its place while the name check is out', async ({ room }) => {
+  const { seats, slug } = await room(1)
+  const [owner] = seats
+  if (owner === undefined) throw new Error('one seat')
+  const page = owner.page
+  const name = `hold-${slug}`
+  // The name check asks GET /api/rooms/<name>; the test holds that answer until it has measured the button.
+  let asked = (): void => {}
+  const reached = new Promise<void>((resolve) => {
+    asked = resolve
+  })
+  let answer = (): void => {}
+  const released = new Promise<void>((resolve) => {
+    answer = resolve
+  })
+  await page.route(`**/api/rooms/${name}`, async (route) => {
+    asked()
+    await released
+    await route.continue()
+  })
+
+  await page.goto('/room')
+  await page.getByTestId('create-name').fill(name)
+  await reached
+  const start = page.getByTestId('start')
+  const held = await start.boundingBox()
+  if (held === null) throw new Error('Start planning has no box')
+  answer()
+  await expect(page.getByTestId('create-name-state')).toHaveAttribute('data-state', 'free')
+  expect(await start.boundingBox()).toEqual(held)
+})
+
 test('the switcher reaches the other room in two clicks', async ({ room }) => {
   const { seats, slug } = await room(1)
   const [owner] = seats
