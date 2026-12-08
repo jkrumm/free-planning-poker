@@ -2,6 +2,8 @@ title: "Take the arena entries and the i18n planted-failure tests out of the uni
 kind: chore
 needs:
   - v9-tests-sim-speed
+issue: 5831
+outcome: done
 facts:
   why: |-
     The unit tier is the gate every lead runs before every push (Makefile:100). A run on the mini on 2026-12-08 (bun test --parallel=4 with the JUnit reporter, load average 33 to 38, 1255 tests) took 70 s and showed where the time goes per file: apps/arena/src/entries.test.tsx 24.6 s (table-fable-chart alone 15.4 s), packages/i18n/scripts/messages.test.ts 32.8 s (its planted-failure tests each spawn lingui through checkMessages, packages/i18n/scripts/messages.ts:17-24, about 3 to 5 s each), the simulator files (v9-tests-sim-speed) and apps/room/test/room.test.tsx 62.7 s. The message check already runs once as its own step (Makefile:92) and the arena entries already run in their own lane (make arena, Makefile:235-237, CI job arena), so the unit tier pays for both twice. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): tests: the unit tier at most 15 s with no file over 3 s; arena entries and the i18n checker leave it for their own lanes.
