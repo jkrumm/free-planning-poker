@@ -23,13 +23,17 @@ kB are thousands of bytes.
 
 ## Lab profile
 
-Lighthouse's default mobile profile: a mid-range phone (412 x 823 px at 1.75 device pixels) on simulated slow 4G (150 ms round trip, 1.6 Mbit/s) with the CPU slowed four times, in Playwright's headless shell. The landing page also runs with Lighthouse's desktop preset. Each URL runs three times and the median of each figure is held to its limit. The site is served from `apps/site/dist/beta`, text gzipped; the room from the API image and `deploy/compose.yml`, which compresses nothing (the beta host's edge does, so the lab is the harder case).
+Lighthouse's default mobile profile: a mid-range phone (412 x 823 px at 1.75 device pixels) on simulated slow 4G (150 ms round trip, 1.6 Mbit/s) with the CPU slowed four times on a host of benchmark index 3500 and in proportion on any other (below), in Playwright's headless shell. The landing page also runs with Lighthouse's desktop preset. Each URL runs three times and the median of each figure is held to its limit. The site is served from `apps/site/dist/beta`, text gzipped; the room from the API image and `deploy/compose.yml`, which compresses nothing (the beta host's edge does, so the lab is the harder case).
+
+## The CPU slowdown
+
+Total blocking time is simulated: each task's time on the host, times the slowdown. At a fixed four times, the same build measured 62 to 79 ms on `/room/<fresh slug>` on hosted runners of benchmark index about 3500 and 157 to 204 ms on those of about 2500 (2026-12-07 and 08), and run 47968671977 failed at 204 ms. So each mobile run first loads one page three times, takes the median benchmark index and slows the CPU `4 x index / 3500` times, held between 2.5 and 10 (`scripts/budgets/calibration.ts`). Every runner then simulates the phone that the faster class simulated before, and the limits did not move. On a runner of the slower class that is less slowdown than before. Each line prints the benchmark index and the slowdown applied.
 
 ## The blocking-time bound
 
 A lab run has no interaction, so it measures no INP, the figure real visits are held to (200 ms, `../UX.md`, Being found). Total blocking time is the lab's stand-in: what each main-thread task takes beyond 50 ms, added up. The bound is 200 ms, the "good" threshold web.dev gives for TBT on mid-range mobile hardware; it means no single task of the load is longer than 250 ms. It is a ceiling, not a promise about an interaction.
 
-A tighter bound would fail on the runner rather than on the code. In seven hosted runs of the unchanged room shell on 2026-12-07, the median TBT of `/room/<fresh slug>` was 56 to 93 ms six times and 186 ms once; `/room` was 34 to 58 ms and 116 ms in the same run. Each line prints Lighthouse's benchmark index, the host's speed as it measured it.
+Run 47983422626 (2026-12-08) measured one image in ten `lab-room` jobs with the calibrated slowdown. All passed, with the two URLs' median TBT between 40 and 87 ms, 113 ms or more under the limit: on benchmark 2493 (2.85x) 50 and 65 ms, on 2920 (3.34x) 42 and 43 ms, on six runners of 3454 to 3568 (3.95x to 4.08x) 40 to 74 ms, on 4004 and 4319 (4.58x, 4.94x) 54 to 87 ms.
 
 ## Numbers
 
@@ -54,7 +58,7 @@ Measured on 2026-12-07 on the development host.
 
 On hosted CI runners (`ubuntu-24.04`) the same day, the unchanged build gave the same LCP within 10 ms and CLS exactly, and TBT as in the section above.
 
-The thinnest margins are the room shell's: LCP 195 ms, CLS 0.014 on `/room`, and TBT 14 ms on the one slow runner.
+The thinnest margins are the room shell's: LCP 195 ms, CLS 0.014 on `/room`, and for TBT the 113 ms of run 47983422626.
 
 ## Proof that each gate fails
 

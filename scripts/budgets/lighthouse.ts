@@ -4,11 +4,13 @@
  * build, or over the room shell, served by the API image from deploy/compose.yml. Prints each URL's median beside its
  * limit and exits 1 when Lighthouse CI's assertions (lighthouserc.cjs) fail. `bun scripts/budgets/lighthouse.ts
  * site|room`; `make lab-site`, `make lab-room`. NO_BUILD=1 starts the image that is already there (FPP_IMAGE).
+ * A mobile run's CPU slowdown is calibrated to the host first (calibration.ts).
  */
 import { existsSync, readdirSync } from 'node:fs'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
 import { extname, join, resolve } from 'node:path'
+import { cpuSlowdown, FASTEST, SLOWEST } from './calibration'
 import config from './lighthouserc.cjs'
 
 const root = resolve(import.meta.dir, '../..')
@@ -149,6 +151,7 @@ type Item = { readonly type?: string; readonly node?: Node; readonly score?: num
 type Report = {
   requestedUrl: string
   environment?: { benchmarkIndex?: number }
+  configSettings?: { throttling?: { cpuSlowdownMultiplier?: number } }
   audits: Record<string, { numericValue?: number; details?: { items?: Item[] } }>
 }
 
@@ -158,31 +161,52 @@ const METRICS = [
   ['total-blocking-time', 'TBT', (value: number) => `${Math.round(value)} ms`],
 ] as const
 
-/** Each URL's medians beside their limits, with the element behind a figure that is over. */
-async function report(directory: string, profile: string): Promise<void> {
+async function reportsIn(directory: string): Promise<Report[]> {
   const results = join(directory, '.lighthouseci')
-  const reports = await Promise.all(
+  return Promise.all(
     readdirSync(results)
       .filter((name) => name.startsWith('lhr-') && name.endsWith('.json'))
       .map(async (name) => JSON.parse(await readFile(join(results, name), 'utf8')) as Report),
   )
+}
+
+const median = (values: number[]) =>
+  values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)] ?? Number.NaN
+
+/** The flag that slows this host's CPU to the lab's phone, from the benchmark index of three runs of one page. */
+async function calibrate(url: string): Promise<string> {
+  const directory = await mkdtemp(join(work, 'calibration-'))
+  const collected = await lighthouse(['collect', `--url=${url}`], directory)
+  if (collected !== 0) throw new Error(`lhci collect (calibration) exited ${collected}`)
+  const speed = median(
+    (await reportsIn(directory)).map((each) => each.environment?.benchmarkIndex ?? Number.NaN),
+  )
+  const slowdown = cpuSlowdown(speed)
+  const bound = slowdown === SLOWEST || slowdown === FASTEST ? ' (held at the bound)' : ''
+  console.log(
+    `lighthouse calibration: benchmark ${Math.round(speed)}, CPU slowed ${slowdown} times${bound}`,
+  )
+  return `--settings.throttling.cpuSlowdownMultiplier=${slowdown}`
+}
+
+/** Each URL's medians beside their limits, with the element behind a figure that is over. */
+async function report(directory: string, profile: string): Promise<void> {
+  const reports = await reportsIn(directory)
   for (const url of new Set(reports.map((each) => each.requestedUrl))) {
     const runs = reports.filter((each) => each.requestedUrl === url)
     const path = new URL(url).pathname
     const over: string[] = []
     const figures = METRICS.map(([audit, label, format]) => {
-      const values = runs
-        .map((each) => each.audits[audit]?.numericValue ?? Number.NaN)
-        .toSorted((a, b) => a - b)
-      const value = values[Math.floor(values.length / 2)] ?? Number.NaN
+      const value = median(runs.map((each) => each.audits[audit]?.numericValue ?? Number.NaN))
       const limit = config.ci.assert.assertions[audit][1].maxNumericValue
       if (!(value <= limit)) over.push(label)
       return `${label} ${format(value)} / limit ${format(limit)}${value <= limit ? '' : ' OVER'}`
     })
-    // The host's speed as Lighthouse measured it: blocking time moves with it, so a high figure is read beside it.
+    // The host's speed as Lighthouse measured it and the slowdown the run applied, as the report itself records it.
     const speed = Math.round(runs[0]?.environment?.benchmarkIndex ?? Number.NaN)
+    const slowdown = runs[0]?.configSettings?.throttling?.cpuSlowdownMultiplier
     console.log(
-      `lighthouse ${profile} ${path} (median of ${runs.length}, benchmark ${speed}): ${figures.join(', ')}`,
+      `lighthouse ${profile} ${path} (median of ${runs.length}, benchmark ${speed}, CPU ${slowdown}x): ${figures.join(', ')}`,
     )
     if (over.includes('LCP')) {
       const node = runs[0]?.audits['lcp-breakdown-insight']?.details?.items?.find(
@@ -204,13 +228,16 @@ const target = which === 'site' ? site() : await room()
 const work = await mkdtemp(join(tmpdir(), 'fpp-lighthouse-'))
 let failed = false
 try {
+  const first = `${target.origin}${target.profiles[0]?.paths[0] ?? '/'}`
+  const calibrated = await calibrate(first)
   for (const profile of target.profiles) {
     const directory = await mkdtemp(join(work, `${profile.name}-`))
     const collected = await lighthouse(
       [
         'collect',
         ...profile.paths.map((path) => `--url=${target.origin}${path}`),
-        ...(profile.name === 'desktop' ? ['--settings.preset=desktop'] : []),
+        // The desktop preset slows no CPU, so there is nothing to calibrate.
+        profile.name === 'desktop' ? '--settings.preset=desktop' : calibrated,
       ],
       directory,
     )
