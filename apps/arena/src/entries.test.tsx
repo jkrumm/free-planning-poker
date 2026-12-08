@@ -1,7 +1,7 @@
 /**
  * Every entry under arena/entries renders every frame of every scenario without throwing, through the same
- * `checkEntry` the gallery uses. A server render: no browser, so it runs in `make check-fast`; the scorecard
- * (`make arena-score`) judges the rest in Chromium.
+ * `checkEntry` the gallery uses. A server render: no browser; it runs in `make arena` (CI job `arena`) and
+ * the scorecard (`make arena-score`) judges the rest in Chromium.
  */
 import { describe, expect, test } from 'bun:test'
 import { dirname, join, resolve } from 'node:path'
@@ -12,7 +12,9 @@ import { effectsAt, framesOf } from './frames.ts'
 import { TABLE_MESSAGES } from './messages.ts'
 
 const root = resolve(import.meta.dir, '../../..')
-const paths = [...new Bun.Glob('arena/entries/*/index.tsx').scanSync({ cwd: root })].toSorted()
+const paths = [...new Bun.Glob('arena/entries/*/index.tsx').scanSync({ cwd: root })].toSorted(
+  (a, b) => a.localeCompare(b),
+)
 
 describe('arena entries', () => {
   test('the reference entry is there', () => {

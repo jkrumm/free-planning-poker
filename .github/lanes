@@ -7,5 +7,6 @@ app: scripts/budgets packages/room-core packages/room-client packages/table pack
 # site: the marketing site, its content, the changelog that /roadmap reads at build time, and the packages its pages are
 # built from (the landing page's tables and their words), because the site's budgets are measured on them.
 site: scripts/budgets apps/site infra e2e/site CHANGELOG.md packages/table packages/room-core packages/telemetry packages/i18n/locales
-# arena: the table's contract and scenarios, the gallery, the entries, the scorecard, and the scenario helper they play through.
-arena: packages/table apps/arena arena e2e/arena packages/room-core/src/sim
+# arena: the table's contract and scenarios, the gallery, the entries, the scorecard, and the room's rules, which play the
+# scenarios every entry renders (its job is the one place those renders run).
+arena: packages/table apps/arena arena e2e/arena packages/room-core/src
