@@ -1,5 +1,7 @@
 title: "Make the simulator at most 50 ms a seed, run 50 room seeds and 100 client seeds in check-fast, keep 10,000 nightly"
 kind: chore
+issue: 5823
+outcome: done
 facts:
   why: |-
     The unit tier's two simulator files cost 34.7 s of CPU in CI (room seeds 21.7 s, client seeds 13.0 s). packages/room-core/AGENTS.md:33 already asks for "a seed under 50 ms"; CI measures 108 ms (200 seeds in 21.7 s) and a local run on the mini on 2026-12-08, load average 33 to 38, took 16.5 s for 200 seeds (82 ms) and 2.5 s for 50 (50 ms). A cpu profile of 30 seeds names the cost: JSON.parse and JSON.stringify of every frame (packages/room-core/src/sim/network.ts:203-204, 216-217, 264-272; adapters.ts:79), the full-state `check` after every step (packages/room-core/src/check.ts:12) and structural `same` and view comparisons (packages/room-core/src/sim/invariants.ts:20-34, 214, 371, 384). Fewer seeds in the push gate and a faster seed together bring both files under 3 s. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): tests: the simulator at most 50 ms per seed, 50 room seeds and 100 client seeds in check-fast, 10,000 nightly.
