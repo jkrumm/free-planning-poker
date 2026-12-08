@@ -74,8 +74,11 @@ describe('the topic queue (docs/v9/UX.md, Decks and facilitation: Topics)', () =
     const rows = [...ann.byId('topic-queue').querySelectorAll('li')]
     const first = rows.find((row) => row.textContent?.includes('One'))!.querySelector('button')!
     expect(handle).not.toBe(first)
+    first.focus()
     await key(ann, first, 'ArrowDown')
     expect(names(ben)).toEqual(['Untitled topic', 'Two', 'One'])
+    // The handle keeps the focus, so the arrow can be pressed again.
+    expect(document.activeElement).toBe(first)
     await ann.unmount()
     await ben.unmount()
   })
