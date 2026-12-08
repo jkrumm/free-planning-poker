@@ -52,7 +52,7 @@ Full text: `docs/v9/ARCHITECTURE.md`, section Invariants. Changing one is a plan
 | `make check` | `check-fast`, the server tier, the build | CI on every pull request; locally only to reproduce a CI failure, as `factory slot run -- make test-server` |
 | `make site`, `make arena-score ENTRY=<name>`, `make e2e`, `make e2e-polish` | the site builds; one arena scorecard; the end-to-end and polish suites in a slot | lanes `site`, `arena`; CI jobs `e2e`, `polish` |
 
-Component tests are `bun test` on happy-dom; layout, axe and screenshots are `make ui-test` (Docker). A room screen is proven as `apps/room/AGENTS.md` says. A change starts with its failing test at the lowest tier (`.claude/rules/tests.md`, "Red first"), the end-to-end suite holds at most 12 tests, and the tier budgets are in `docs/development.md` (Budgets). A missed budget is reported with its number, never met by removing a check. Toolchain and CI: `docs/development.md`.
+Component tests are `bun test` on happy-dom; layout, axe and screenshots are `make ui-test` (Docker). A room screen is proven as `apps/room/AGENTS.md` says. A change starts with its failing test at the lowest tier (`.claude/rules/tests.md`, "Red first"), the end-to-end suite holds at most 12 tests as a target (v9-tests-e2e-trim), and the tier budgets are in `docs/development.md` (Budgets). A missed budget is reported with its number, never met by removing a check. Toolchain and CI: `docs/development.md`.
 
 ## Deploy
 
