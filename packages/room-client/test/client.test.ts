@@ -898,6 +898,29 @@ describe('commands', () => {
     expect(t.sockets.last.commands()).toHaveLength(0)
   })
 
+  test('a vote another tab cleared while this one was away is not asserted again', async () => {
+    const t = start()
+    t.join(1)
+    const round = t.room.round().id
+    const result = t.client.send(vote(round, '3'))
+    t.sockets.last.serve({ frame: 'ack', id: t.sockets.last.commands()[0]!['id'] })
+    await result
+    t.room.run(0, vote(round, '3'))
+    t.sockets.last.end(1006)
+    // The other tab takes the card back.
+    t.room.run(0, { type: 'poker.clearVote', payload: { round } })
+    t.clock.advance(500)
+    t.sockets.last.open()
+    t.sockets.last.serve({ ...welcomeFrame(t.room.view(0), 3), cleared: true })
+    expect(t.sockets.last.commands()).toHaveLength(0)
+    expect(t.client.state.getSnapshot().ownVote).toBeNull()
+    // A later welcome without the word, say from a snapshot older than the clear, brings it back no more.
+    t.sockets.last.end(1006)
+    t.clock.advance(30_000)
+    t.join(1)
+    expect(t.sockets.last.commands()).toHaveLength(0)
+  })
+
   test('a new seat owns nothing of the old one: what it waited for is lost', async () => {
     const t = start()
     t.join()
