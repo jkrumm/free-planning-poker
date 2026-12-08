@@ -77,7 +77,7 @@ export const MESSAGE_IDS = {
     topics: 'Topics',
     wins: 'How often each card wins',
     spread: 'Typical spread',
-    positions: 'positions',
+    positions: '{0, plural, one {position} other {positions}}',
   },
 } as const
 

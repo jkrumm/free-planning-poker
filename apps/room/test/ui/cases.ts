@@ -134,7 +134,14 @@ const SUMMARY_STATES = ['decided', 'none'] as const
  * The Insights panel: no round yet, the seeded history (test/insights-history.json), a read still on its way and a read
  * the API refused (room.ui.ts opens the panel; fixtures.ts answers the route).
  */
-const INSIGHTS_STATES = ['empty', 'seeded', 'seeded-bars', 'loading', 'error'] as const
+const INSIGHTS_STATES = [
+  'empty',
+  'seeded',
+  'seeded-bars',
+  'one-session',
+  'loading',
+  'error',
+] as const
 
 export const STATES: readonly State[] = [
   /** The name field a device without a name sees. */

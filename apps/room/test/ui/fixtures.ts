@@ -24,6 +24,7 @@ import {
 import { scenarioById } from '@fpp/table/scenarios'
 import type { AppEnv } from '../../src/app-env.tsx'
 import history from '../insights-history.json' with { type: 'json' }
+import { oneSessionHistory } from '../one-session.ts'
 import { ROUND_STATES, STATUSES, type State } from './cases.ts'
 
 /** The room a status state shows where the status keeps a view. */
@@ -251,7 +252,12 @@ function insightsRoute(name: string): ReturnType<AppEnv['fetch']> {
   if (name === 'loading') return new Promise(() => {})
   if (name === 'error')
     return Promise.resolve({ status: 500, json: async () => ({}), text: async () => '' })
-  const body = name.startsWith('seeded') ? history : { room: history.room, topics: [] }
+  const body =
+    name === 'one-session'
+      ? oneSessionHistory
+      : name.startsWith('seeded')
+        ? history
+        : { room: history.room, topics: [] }
   return Promise.resolve({ status: 200, json: async () => body, text: async () => '' })
 }
 

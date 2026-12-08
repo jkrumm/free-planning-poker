@@ -3,7 +3,7 @@ import { useLingui } from '@lingui/react/macro'
 import { useFormat } from 'basalt-ui'
 import type { BoxSlot } from 'basalt-ui'
 import { StatCard } from 'basalt-ui/cards'
-import { Bars, ChartCard, Lines, MiniBars } from 'basalt-ui/charts'
+import { Bars, ChartCard, Lines, Sparkline } from 'basalt-ui/charts'
 import tokens from '../../basalt.tokens.ts'
 import type { Figures, Session, Win } from './insights.rules.ts'
 
@@ -59,25 +59,22 @@ function pointsOf(
  * The chart of a card, as the box slot basalt-ui calls in a fixed box. Built at module scope: the slot is a render
  * function of the card, not a component of ours.
  */
-const barsOfSessions =
+const trendOfSessions =
   (spark: {
     readonly points: readonly { readonly value: number; readonly label: string }[]
     readonly sentence: string
     readonly format: (value: number) => string
   }): BoxSlot =>
-  (box) =>
-    (
-      // MiniBars, not Sparkline: basalt-ui draws the Sparkline's "now" dot half outside a fluid plot and the card reports the
-      // 3 px as overflow (filed upstream as "Sparkline now dot overflows its box by 3 px in a StatCard"). A session is a
-      // discrete step, so bars read as well as a line; the row that deletes this seam may go back to Sparkline.
-      <MiniBars
-        points={spark.points}
-        height={box.height}
-        sentence={spark.sentence}
-        format={spark.format}
-      />
-    )
+  (box) => (
+    <Sparkline
+      points={spark.points}
+      height={box.height}
+      sentence={spark.sentence}
+      format={spark.format}
+    />
+  )
 
+// pad keeps the top point off the plot's edge: at a floor-0 domain a single session's dot is cut in half there.
 const linesOf =
   (chart: {
     readonly label: string
@@ -93,7 +90,7 @@ const linesOf =
       summary={chart.summary}
       data={chart.sessions}
       x={{ value: (session) => session.date }}
-      y={{ format: chart.format, domain: { floor: 0 } }}
+      y={{ format: chart.format, domain: { floor: 0, pad: 0.1 } }}
       series={[
         {
           mark: 'line',
@@ -190,7 +187,7 @@ function ConsensusCard(props: { readonly figures: Figures }) {
       title={t`Rounds with consensus`}
       value={value}
       sub={t`Everyone played the same card`}
-      chart={barsOfSessions({ points, sentence, format: (v) => f.percent(v / 100) })}
+      chart={trendOfSessions({ points, sentence, format: (v) => f.percent(v / 100) })}
     />
   )
 }
@@ -212,9 +209,9 @@ function SpreadCard(props: { readonly figures: Figures }) {
       value={
         figures.spread === null ? null : f.number(figures.spread, { maximumFractionDigits: 1 })
       }
-      unit={t`positions`}
+      unit={plural(figures.spread ?? 0, { one: 'position', other: 'positions' })}
       sub={t`Lowest to highest card`}
-      chart={barsOfSessions({
+      chart={trendOfSessions({
         points,
         sentence,
         format: (v) => f.number(v, { maximumFractionDigits: 1 }),
@@ -243,7 +240,7 @@ function RevealCard(props: { readonly figures: Figures }) {
           : f.duration(figures.secondsToReveal * 1000, 'compact')
       }
       sub={t`Start of a round to reveal`}
-      chart={barsOfSessions({ points, sentence, format: (v) => f.duration(v * 1000, 'compact') })}
+      chart={trendOfSessions({ points, sentence, format: (v) => f.duration(v * 1000, 'compact') })}
       footer={[
         { label: t`Time to reveal in all`, value: f.duration(figures.seconds * 1000, 'compact') },
       ]}

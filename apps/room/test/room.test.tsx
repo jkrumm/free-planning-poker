@@ -22,6 +22,7 @@ const { useRoomContext } = await import('../src/shell/room-context.tsx')
 const { captureGlobalErrors } = await import('../src/features/errors/capture.ts')
 
 const seededHistory = (await import('./insights-history.json', { with: { type: 'json' } })).default
+import { oneSessionHistory } from './one-session.ts'
 
 const created = async () => ({ status: 201, json: async () => ({ slug: ADDRESS }) })
 const refused = async () => ({ status: 400, json: async () => ({}) })
@@ -2538,6 +2539,21 @@ describe('the Insights panel (docs/v9/UX.md, Insights)', () => {
       )
       expect(named.length, `a chart in ${id}`).toBeGreaterThan(0)
     }
+    await ann.unmount()
+  })
+
+  test('one session with a spread of one reads one position', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: '192.0.2.93',
+      profile: 'Ann',
+      fetch: async (url: string) =>
+        url === topicsUrl ? reply(200, oneSessionHistory) : reply(500, {}),
+    })
+    expect(ann.byId('insights-rounds').dataset['count']).toBe('7')
+    expect(ann.byId('insights-spread').dataset['positions']).toBe('1')
+    expect(ann.byId('insights-spread').textContent).toMatch(/1\s*position(?!s)/)
     await ann.unmount()
   })
 
