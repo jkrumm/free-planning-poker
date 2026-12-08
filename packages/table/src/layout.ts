@@ -113,7 +113,8 @@ export function stepLines({ settles }: LayoutInput): number {
 
 /**
  * The height of the next steps: a line is `lineH`, except the group of cards to decide on, which is 44 px tall (a
- * thumb's target, the buttons of the group in table.module.css).
+ * thumb's target). Both are fixed px here; the buttons of the group take basalt-space times 11 in table.module.css,
+ * which is the same 44 px at the default root size and moves apart from it only if the root font size changes.
  */
 export function stepsHeight(input: LayoutInput, lineH: number): number {
   const grouped = input.settles !== undefined && input.settles.count > 0 && input.settles.grouped
@@ -488,6 +489,8 @@ function seatTable(area: Rect, wide: boolean, players: number) {
 /**
  * The dock part, from its top: a row of reactions, then the hand in two rows, where the cards to decide on and the
  * outcome stand once revealed. A card is pressed in a box at least 44 px each way and drawn smaller inside it.
+ * Fixed px. `keyHint` is the key badge's hang below its card: table.module.css offsets it by 1.5 basalt-space, which
+ * is 6 px at the default root size.
  */
 const DOCK = {
   pad: 4,
