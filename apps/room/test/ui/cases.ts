@@ -143,6 +143,9 @@ const INSIGHTS_STATES = [
   'error',
 ] as const
 
+/** One object for the state, in the shots and the sweep alike: a case's state is compared by identity. */
+const KICK = room('kick', 'kick')
+
 export const STATES: readonly State[] = [
   /** The name field a device without a name sees. */
   room('name', 'name-input'),
@@ -150,6 +153,8 @@ export const STATES: readonly State[] = [
   room('feedback-empty'),
   room('feedback-filled'),
   room('feedback-refused'),
+  /** The removal question, opened from the people list's first remove button (room.ui.ts openKick). */
+  KICK,
   /** The room in every connection status of `@fpp/room-client`, with the view of `9-voting` where the status keeps one. */
   ...STATUSES.map((status) => room(`status-${status}`)),
   /** The seat list of every scenario of the arena, live. */
@@ -211,6 +216,14 @@ const SHOTS: readonly Case[] = [
   ...['name', ...STATUS_STATES].map((name) => shot(`room--${name}`, 360, 'light', 'pseudo')),
   shot('room--name', 360, 'light', 'en'),
   shot('room--name', 1280, 'dark', 'en'),
+  /** The removal question, asked of the seat that removes, beside the people list (kick-confirm.tsx). */
+  ...THEMES.map((theme): Case => ({
+    state: KICK,
+    width: 1280,
+    theme,
+    locale: 'en',
+    shot: true,
+  })),
   /** The feedback panel empty, filled and refused, at both widths and in both themes. */
   ...['feedback-empty', 'feedback-filled', 'feedback-refused'].flatMap((name) =>
     ([360, 1280] as const).flatMap((width) =>

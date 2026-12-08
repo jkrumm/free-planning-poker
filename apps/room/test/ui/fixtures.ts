@@ -378,7 +378,10 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
           state.name === 'name' ||
           state.name.startsWith('feedback-')
         ? STATUS_SCENARIO
-        : state.name
+        : // The removal question needs seats to remove: the nine-seat voting table.
+          state.name === 'kick'
+          ? '9-voting'
+          : state.name
   const frame =
     state.feature === 'round'
       ? roundFrame(state.name)
