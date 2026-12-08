@@ -605,8 +605,8 @@ function feltLayout({ size, players, handCount, docked = false }: LayoutInput): 
 }
 
 /**
- * The least height of a felt part that holds this many players, in a box this wide (a phone's, unless said), docked
- * unless said. A host with less scrolls the felt.
+ * The least height of a felt part that holds this many players, in a box this wide (a phone's, unless said; under
+ * 1100 px, where the seats stand in the narrow layout), docked unless said. A host with less scrolls the felt.
  */
 export function feltFloor(
   players: number,
