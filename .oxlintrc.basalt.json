@@ -168,7 +168,7 @@
     },
     "basalt": {
       "pins": {
-        "oxlint": "1.95.0",
+        "oxlint": "1.96.0",
         "@shadcn/lint": "0.2.5"
       }
     }
@@ -7667,6 +7667,15 @@
         "arena/entries/table-fable/**"
       ],
       "rules": {
+        "basalt/import-boundary": [
+          "error",
+          {
+            "formsOff": [
+              "hotkeys",
+              "rival-chart"
+            ]
+          }
+        ],
         "basalt/primitive-bypass": [
           "error",
           {
@@ -7683,6 +7692,15 @@
         "arena/entries/table-fable-chart/**"
       ],
       "rules": {
+        "basalt/import-boundary": [
+          "error",
+          {
+            "formsOff": [
+              "hotkeys",
+              "rival-chart"
+            ]
+          }
+        ],
         "basalt/primitive-bypass": [
           "error",
           {
@@ -7699,6 +7717,15 @@
         "arena/entries/table-fable-dash/**"
       ],
       "rules": {
+        "basalt/import-boundary": [
+          "error",
+          {
+            "formsOff": [
+              "hotkeys",
+              "rival-chart"
+            ]
+          }
+        ],
         "basalt/primitive-bypass": [
           "error",
           {
@@ -7715,6 +7742,15 @@
         "packages/table/src/**"
       ],
       "rules": {
+        "basalt/import-boundary": [
+          "error",
+          {
+            "formsOff": [
+              "hotkeys",
+              "rival-chart"
+            ]
+          }
+        ],
         "basalt/primitive-bypass": [
           "error",
           {

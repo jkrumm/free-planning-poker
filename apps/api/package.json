@@ -16,7 +16,7 @@
   "dependencies": {
     "@fpp/room-core": "workspace:*",
     "@fpp/telemetry": "workspace:*",
-    "basalt-config": "1.1.1",
+    "basalt-config": "1.1.2",
     "basalt-server": "1.9.0",
     "drizzle-orm": "0.45.4",
     "effect": "4.1.4",
