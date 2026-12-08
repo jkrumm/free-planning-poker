@@ -16,7 +16,7 @@ import { randomBytes } from 'node:crypto'
 import { resolve } from 'node:path'
 import { buildNative, startNative } from './native.ts'
 import { type Door, startDoor } from './door.ts'
-import { freePort } from './port.ts'
+import { freePort } from 'basalt-server/test/node'
 
 const root = resolve(import.meta.dirname, '../..')
 const mode = process.env['E2E_MODE'] ?? 'native'

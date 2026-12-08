@@ -10,7 +10,7 @@ import { execFile, spawnSync } from 'node:child_process'
 import { resolve } from 'node:path'
 import { promisify } from 'node:util'
 import { startNative } from './native.ts'
-import { freePort } from './port.ts'
+import { freePort } from 'basalt-server/test/node'
 import { expect, expectRevealed, everyone, ownSeat, seatOf, test, vote } from './room.ts'
 
 const run = promisify(execFile)
