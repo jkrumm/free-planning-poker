@@ -198,6 +198,9 @@ function dockProblems(layout: Layout): string[] {
   cells.forEach((cell, nth) => {
     if (cell.w < 44 || cell.h < 44) problems.push(`card ${nth}: a hit area under 44 px`)
     if (!inside(cell, layout.box)) problems.push(`card ${nth} leaves the dock`)
+    // The key badge of a card hangs 6 px below it (table.module.css, .keyHint), and the box must hold it too.
+    if (cell.y + cell.h + 6 > layout.box.h)
+      problems.push(`card ${nth}: its key badge leaves the dock`)
     if (layout.reactions !== null && overlap(cell, layout.reactions))
       problems.push(`card ${nth} overlaps the reactions`)
     if (cells.slice(nth + 1).some((other) => overlap(cell, other)))
