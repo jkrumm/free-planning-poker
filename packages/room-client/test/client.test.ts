@@ -21,6 +21,7 @@ type Start = {
   readonly code?: string
   readonly lookup?: ClientPorts['lookup']
   readonly room?: ReturnType<typeof table>
+  readonly lock?: ClientPorts['lock']
 }
 
 function start(options: Start = {}) {
@@ -36,6 +37,7 @@ function start(options: Start = {}) {
     ports: portsOf(sockets, clock, storage, {
       signals: signal.signals,
       ...(options.lookup === undefined ? {} : { lookup: options.lookup }),
+      ...(options.lock === undefined ? {} : { lock: options.lock }),
     }),
     ...(options.code === undefined ? {} : { code: options.code }),
   })
@@ -908,6 +910,172 @@ describe('the own vote after events', () => {
     t.sockets.last.serve({ frame: 'ack', id: t.sockets.last.commands()[1]!['id'] })
     await second
     expect(t.client.state.getSnapshot().ownVote).toEqual({ round, card: '8', pending: false })
+  })
+})
+
+describe('two tabs, one seat', () => {
+  const own = (round: string, card: string) => ({ frame: 'own', round, card })
+  const cardOf = (t: ReturnType<typeof start>) => {
+    const state = t.client.state.getSnapshot()
+    return state.view!.activity.rounds[0]!.votes[0]?.card?.label ?? null
+  }
+
+  test('a vote of another tab shows as the own card, after its event or before it', () => {
+    const t = start()
+    t.join(1)
+    const round = t.room.round().id
+    t.sockets.last.serve({ frame: 'evt', seq: 2, ...t.room.run(0, vote(round, '5'))[0]! })
+    expect(cardOf(t)).toBeNull()
+    t.sockets.last.serve(own(round, '5'))
+    expect(cardOf(t)).toBe('5')
+    expect(t.client.state.getSnapshot().ownVote).toEqual({ round, card: '5', pending: false })
+    // The other tab changes it.
+    t.sockets.last.serve({ frame: 'evt', seq: 3, ...t.room.run(0, vote(round, '8'))[0]! })
+    t.sockets.last.serve(own(round, '8'))
+    expect(cardOf(t)).toBe('8')
+
+    const early = start()
+    early.join(1)
+    const id = early.room.round().id
+    early.sockets.last.serve(own(id, '3'))
+    expect(cardOf(early)).toBeNull()
+    early.sockets.last.serve({ frame: 'evt', seq: 2, ...early.room.run(0, vote(id, '3'))[0]! })
+    expect(cardOf(early)).toBe('3')
+  })
+
+  test('a vote of this tab that waits for its answer wins over an own frame', async () => {
+    const t = start()
+    t.join(1)
+    const round = t.room.round().id
+    const result = t.client.send(vote(round, '8'))
+    t.sockets.last.serve({ frame: 'evt', seq: 2, ...t.room.run(0, vote(round, '5'))[0]! })
+    t.sockets.last.serve(own(round, '5'))
+    expect(cardOf(t)).toBe('8')
+    expect(t.client.state.getSnapshot().ownVote).toEqual({ round, card: '8', pending: true })
+    t.sockets.last.serve({ frame: 'ack', id: t.sockets.last.commands()[0]!['id'] })
+    await result
+    expect(t.client.state.getSnapshot().ownVote).toEqual({ round, card: '8', pending: false })
+  })
+
+  test("a welcome's card replaces what this tab last knew", async () => {
+    const t = start()
+    t.join(1)
+    const round = t.room.round().id
+    const result = t.client.send(vote(round, '3'))
+    t.sockets.last.serve({ frame: 'ack', id: t.sockets.last.commands()[0]!['id'] })
+    await result
+    // While this tab was away another one voted 8.
+    t.room.run(0, vote(round, '8'))
+    t.sockets.last.end(1006)
+    t.clock.advance(500)
+    t.join(2)
+    expect(t.client.state.getSnapshot().ownVote).toEqual({ round, card: '8', pending: false })
+  })
+
+  test('a card another tab voted is never asserted by this one', () => {
+    const t = start()
+    t.join(1)
+    const round = t.room.round().id
+    t.sockets.last.serve(own(round, '5'))
+    t.sockets.last.end(1006)
+    t.clock.advance(500)
+    t.join(1)
+    expect(t.sockets.last.commands()).toHaveLength(0)
+  })
+})
+
+describe('a first visit in two tabs', () => {
+  /** `navigator.locks` in memory: one holder per name, the rest wait in order, an abort leaves the queue. */
+  function fakeLocks() {
+    const tails = new Map<string, Promise<unknown>>()
+    const names: string[] = []
+    const lock: NonNullable<ClientPorts['lock']> = (name, { signal }, task) => {
+      names.push(name)
+      const before = tails.get(name) ?? Promise.resolve()
+      const run = new Promise<unknown>((resolve, reject) => {
+        signal.addEventListener('abort', () => reject(new Error('AbortError')))
+        void before.then(() => (signal.aborted ? undefined : resolve(task())))
+      })
+      tails.set(name, Promise.allSettled([before, run]))
+      return run
+    }
+    return { lock, names }
+  }
+  const settle = async () => {
+    for (let turn = 0; turn < 20; turn += 1) await Promise.resolve()
+  }
+
+  test('the second waits, then resumes the seat the first was given: one seat', async () => {
+    const { lock, names } = fakeLocks()
+    const storage = memoryStorage()
+    const a = start({ storage, lock })
+    const b = start({ storage, lock, room: a.room })
+    await settle()
+    expect(a.sockets.sockets).toHaveLength(1)
+    expect(b.sockets.sockets).toHaveLength(0)
+    expect(names).toEqual([`fpp:v9:seat:${SLUG}`, `fpp:v9:seat:${SLUG}`])
+    a.join(1, 'token-a')
+    await settle()
+    b.sockets.last.open()
+    expect(b.sockets.last.hello).toMatchObject({ seatToken: 'token-a' })
+  })
+
+  test('a first hello that is closed gives the lock to the next', async () => {
+    const { lock } = fakeLocks()
+    const storage = memoryStorage()
+    const a = start({ storage, lock })
+    const b = start({ storage, lock })
+    await settle()
+    a.sockets.last.open()
+    a.sockets.last.end(1006)
+    await settle()
+    b.sockets.last.open()
+    expect(b.sockets.last.hello).not.toHaveProperty('seatToken')
+  })
+
+  test('after 10 s of waiting the client goes ahead unguarded', async () => {
+    const { lock } = fakeLocks()
+    const storage = memoryStorage()
+    // Somebody else holds the lock and never gives it back.
+    void lock(
+      `fpp:v9:seat:${SLUG}`,
+      { signal: new AbortController().signal },
+      () => new Promise(() => {}),
+    )
+    const t = start({ storage, lock })
+    await settle()
+    t.clock.advance(9_999)
+    await settle()
+    expect(t.sockets.sockets).toHaveLength(0)
+    t.clock.advance(1)
+    await settle()
+    expect(t.sockets.sockets).toHaveLength(1)
+  })
+
+  test('a page that is disposed or shown while it waits opens no second socket', async () => {
+    const { lock } = fakeLocks()
+    const storage = memoryStorage()
+    const a = start({ storage, lock })
+    const b = start({ storage, lock })
+    const c = start({ storage, lock })
+    await settle()
+    b.signal.show()
+    c.client.dispose()
+    a.join(1, 'token-a')
+    await settle()
+    expect(b.sockets.sockets).toHaveLength(1)
+    expect(c.sockets.sockets).toHaveLength(0)
+  })
+
+  test('a stored token needs no lock, and without a lock port nothing waits', async () => {
+    const { lock, names } = fakeLocks()
+    const storage = memoryStorage({
+      [`fpp:v9:seat:${SLUG}`]: JSON.stringify({ v: 1, token: 'token-0' }),
+    })
+    const t = start({ storage, lock })
+    expect(t.sockets.sockets).toHaveLength(1)
+    expect(names).toEqual([])
+    expect(start().sockets.sockets).toHaveLength(1)
   })
 })
 
