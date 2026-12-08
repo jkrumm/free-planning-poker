@@ -161,12 +161,15 @@ export function RoomShell(props: {
   // The rail's panels are a room's: while a status covers the table the settings are the sheet, and the other panels
   // wait for the room.
   const openSettings = () => (railed && open ? rail.openPanel('settings') : setSettingsOpen(true))
-  // A sheet opened while a status covered the table ends when the rail takes over, so it never comes back on its own.
+  // A sheet (the settings, or a panel's below 700 px) ends when the rail takes over, so it never comes back on its own.
   const railOwns = railed && open
   const [owned, setOwned] = useState(railOwns)
   if (owned !== railOwns) {
     setOwned(railOwns)
-    if (railOwns) setSettingsOpen(false)
+    if (railOwns) {
+      setSettingsOpen(false)
+      setPanel(null)
+    }
   }
   const context: RoomContextValue = {
     slug: props.slug,
