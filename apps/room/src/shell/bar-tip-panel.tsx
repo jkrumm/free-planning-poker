@@ -55,8 +55,11 @@ export function BarTipPanel(
       if (box.querySelector('[aria-expanded="true"]') === null) setOpen(true)
     }
     // After a press the focus that comes back from the control's panel or menu is no visit: it shows no tip until the
-    // pointer comes again or Tab has left the control.
+    // pointer moves onto the control again or Tab has left it.
     let used = false
+    // A pointer that moves is a visit. One that merely finds itself over the control, as when a sheet over it closes,
+    // is not, so this follows the movement and not `pointerenter`.
+    let away = true
     const press = () => {
       used = true
       shut()
@@ -66,12 +69,17 @@ export function BarTipPanel(
       type: K,
       listen: (event: HTMLElementEventMap[K]) => void,
     ) => box.addEventListener(type, listen, { signal: listeners.signal })
-    on('pointerenter', (event) => {
-      used = false
+    on('pointermove', (event) => {
       // A finger has no hover: its press is the action.
-      if (event.pointerType !== 'touch') wait(show, OPEN_MS)
+      if (!away || event.pointerType === 'touch') return
+      away = false
+      used = false
+      wait(show, OPEN_MS)
     })
-    on('pointerleave', () => wait(shut, CLOSE_MS))
+    on('pointerleave', () => {
+      away = true
+      wait(shut, CLOSE_MS)
+    })
     on('pointerdown', press)
     on('keydown', (event) => {
       // Tab: the tip is gone before the browser looks for the next control, or its focus guards take the focus.
