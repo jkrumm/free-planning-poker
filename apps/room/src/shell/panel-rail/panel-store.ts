@@ -68,8 +68,18 @@ export function togglePanel(state: PanelState, id: string, known: readonly strin
   return state.open === id ? closePanel(state) : openPanel(state, id, known)
 }
 
-export function resizePanel(state: PanelState, width: number, container: number): PanelState {
-  return { ...state, width: clampWidth(width, container) }
+/** Stores a dragged width within 320 to 560; the fit to a container is applied where the panel is drawn. */
+export function resizePanel(state: PanelState, width: number): PanelState {
+  return { ...state, width: clamp(width, MIN_WIDTH, MAX_WIDTH) }
+}
+
+/** The panel a visit shows: the link's, until the person first picks one in this visit; else the stored one. */
+export function visitPanel(
+  input: { readonly link: string | null; readonly picked: boolean; readonly stored: string | null },
+  known: readonly string[],
+): string | null {
+  const linked = input.picked ? null : panelFromSearch({ panel: input.link }, known)
+  return linked ?? panelFromSearch({ panel: input.stored }, known)
 }
 
 /** The panel a `?panel=` link names, when it names a registered one; anything else is no link. */
