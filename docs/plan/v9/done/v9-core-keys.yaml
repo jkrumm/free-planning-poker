@@ -4,6 +4,8 @@ seat:
   role: lead
 needs:
   - v9-room-centre
+issue: 5832
+outcome: done
 facts:
   why: |-
     The keys 1 to 9 and 0 vote the card at that place of the deck (apps/room/src/features/round/feature.tsx:26-39 over `cardAt` in round.rules.ts:47), so on the Fibonacci deck 4 votes the 5 and no key can vote 13; C cancels the countdown (:67-74), R is Vote again (:87-95), and nothing votes the ? or the Break card. The rule of which card a typed key names is the room's, so it lives in room-core as a pure function and the round feature only binds it. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): a key votes by value (5 votes 5; two digits within 600 ms, 1 then 3 votes 13; q votes ?; c votes the break card, labelled Break), Esc cancels the countdown, Enter reveals, R resets, N goes to the next topic.
