@@ -39,6 +39,8 @@ describe('adopting v1', () => {
       view: 'grid',
       theme: 'system',
       language: null,
+      panel: null,
+      panelWidth: null,
     })
     expect(store.deviceId()).toBe(V1.userId)
     expect(store.recent.list()).toEqual([
@@ -54,7 +56,7 @@ describe('adopting v1', () => {
     for (const [key, value] of Object.entries(V1)) expect(storage.getItem(key)).toBe(value)
     for (const key of ['profile', 'device', 'recent'])
       expect(json(storage, `fpp:v9:${key}`)['v']).toBe(1)
-    expect(json(storage, 'fpp:v9:prefs')['v']).toBe(2)
+    expect(json(storage, 'fpp:v9:prefs')['v']).toBe(3)
   })
 
   test('it happens once: a later change is not overwritten by what v1 still holds', () => {
@@ -67,6 +69,8 @@ describe('adopting v1', () => {
       view: 'table',
       theme: 'dark',
       language: 'de',
+      panel: null,
+      panelWidth: null,
     })
     open(storage).recent.remove('team-alpha')
     const again = open(storage)
@@ -95,9 +99,11 @@ describe('adopting v1', () => {
       view: 'table',
       theme: 'dark',
       language: 'fr',
+      panel: null,
+      panelWidth: null,
     })
     store.prefs.set({ ...store.prefs.get(), haptics: false })
-    expect(json(storage, 'fpp:v9:prefs')).toMatchObject({ v: 2, haptics: false, calm: true })
+    expect(json(storage, 'fpp:v9:prefs')).toMatchObject({ v: 3, haptics: false, calm: true })
     expect(open(storage).prefs.get().haptics).toBe(false)
   })
 
