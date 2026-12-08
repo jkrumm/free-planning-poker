@@ -4,7 +4,7 @@
  * the CPU slowed four times, and recordings of the split reveal. Each test writes its part under
  * arena/scores/<entry>/parts; report.ts turns the parts into index.html and score.json.
  */
-import { readFileSync, renameSync } from 'node:fs'
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
@@ -100,6 +100,13 @@ test('the same scenario and seed give the same end state', async ({ browser }) =
     await context.close()
   }
   const same = takes[0]!.equals(takes[1]!)
+  // Both takes of a run that differs go into the scorecard's directory, which CI uploads: they show what moved.
+  if (!same) {
+    mkdirSync(join(OUT, 'determinism'), { recursive: true })
+    takes.forEach((take, run) =>
+      writeFileSync(join(OUT, 'determinism', `take-${run + 1}.png`), take),
+    )
+  }
   writePart('determinism', { scenario: '9-split-reveal', container: 'laptop', same })
   expect(same, 'two runs of 9-split-reveal differ').toBe(true)
 })

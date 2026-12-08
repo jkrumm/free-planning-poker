@@ -53,6 +53,9 @@ const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boo
 
 const NO_EFFECTS: TableProps['effects'] = []
 
+/** Stands where a part still loads and draws nothing: the arena's scorecard waits for it to go before it looks. */
+const pending = <span hidden data-pending />
+
 // The result card brings basalt-ui's table and charts: a host that sends no words for it never loads them. One that
 // does loads them as the table mounts, long before the reveal.
 const ResultPanel = lazy(() =>
@@ -853,7 +856,7 @@ function Felt({
           <ScrollArea className="max-h-full" fit="wrap" aria-label={words?.title ?? messages.table}>
             <div className={styles.side}>
               {/* The boundaries are here, so the table never gives way to a host's while the result card loads. */}
-              <Suspense fallback={null}>
+              <Suspense fallback={pending}>
                 <Panel
                   result={result}
                   messages={messages}
@@ -870,7 +873,7 @@ function Felt({
               </Suspense>
               {words === undefined || watchers.length === 0 ? null : (
                 // A boundary of its own: the first person who comes to watch never blanks the result over them.
-                <Suspense fallback={null}>
+                <Suspense fallback={pending}>
                   <Spectators
                     title={words.spectators}
                     count={format.number(watchers.length)}
