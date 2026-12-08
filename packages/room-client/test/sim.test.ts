@@ -12,41 +12,48 @@ import { createRoomClient, EFFECT_TTL_MS, type ClientPorts } from '../src/index.
 import { ADDRESS, playBots, world } from './sim-harness.ts'
 import { memoryStorage } from './support.ts'
 
-const SEEDS = 500
+// 100 in every push; the nightly workflow runs 2000 through CLIENT_SIM_SEEDS.
+const SEEDS = Number(Bun.env['CLIENT_SIM_SEEDS'] || 100)
+// A hang guard, not a budget: the nightly's seeds on a loaded runner take minutes.
+const HANG_GUARD_MS = 600_000
 
 describe('the client on the simulator', () => {
-  test(`${SEEDS} seeds of connect, vote, drop and resume end with the view equal to the projection`, async () => {
-    let compared = 0
-    let reveals = 0
-    let resumes = 0
-    for (let seed = 1; seed <= SEEDS; seed += 1) {
-      const { w, bots } = await playBots({ seed })
-      const room = w.inspect()!
-      const problems = [...w.check.violations, ...w.violations]
-      for (const client of bots.clients) {
-        const state = client.state.getSnapshot()
-        if (state.status !== 'live') problems.push(`a client ends ${state.status}`)
-        else if (state.seq !== room.seq || state.pending.length > 0)
-          problems.push(
-            `a client ends at seq ${state.seq} of ${room.seq} with ${state.pending.length} pending`,
-          )
-        else if (!Bun.deepEquals(state.view, project(room.state, state.view!.self), true))
-          problems.push('a client ends with a view that is not the projection')
+  test(
+    `${SEEDS} seeds of connect, vote, drop and resume end with the view equal to the projection`,
+    async () => {
+      let compared = 0
+      let reveals = 0
+      let resumes = 0
+      for (let seed = 1; seed <= SEEDS; seed += 1) {
+        const { w, bots } = await playBots({ seed })
+        const room = w.inspect()!
+        const problems = [...w.check.violations, ...w.violations]
+        for (const client of bots.clients) {
+          const state = client.state.getSnapshot()
+          if (state.status !== 'live') problems.push(`a client ends ${state.status}`)
+          else if (state.seq !== room.seq || state.pending.length > 0)
+            problems.push(
+              `a client ends at seq ${state.seq} of ${room.seq} with ${state.pending.length} pending`,
+            )
+          else if (!Bun.deepEquals(state.view, project(room.state, state.view!.self), true))
+            problems.push('a client ends with a view that is not the projection')
+        }
+        if (problems.length > 0) throw new Error(`seed ${seed}:\n  ${problems.join('\n  ')}`)
+        compared += w.caughtUp()
+        reveals += w.check.stats.reveals
+        resumes += w.check.stats.resumes
+        bots.stop()
       }
-      if (problems.length > 0) throw new Error(`seed ${seed}:\n  ${problems.join('\n  ')}`)
-      compared += w.caughtUp()
-      reveals += w.check.stats.reveals
-      resumes += w.check.stats.resumes
-      bots.stop()
-    }
-    // The comparison ran a great many times, over rounds that were revealed.
-    expect(compared).toBeGreaterThan(SEEDS * 20)
-    expect(reveals).toBeGreaterThan(SEEDS * 2)
-    expect(resumes).toBeGreaterThan(SEEDS * 3)
-    console.log(
-      `${SEEDS} seeds: ${compared} caught-up views equal the projection, ${reveals} reveals`,
-    )
-  }, 120_000)
+      // The comparison ran a great many times, over rounds that were revealed.
+      expect(compared).toBeGreaterThan(SEEDS * 20)
+      expect(reveals).toBeGreaterThan(SEEDS * 2)
+      expect(resumes).toBeGreaterThan(SEEDS * 3)
+      console.log(
+        `${SEEDS} seeds: ${compared} caught-up views equal the projection, ${reveals} reveals`,
+      )
+    },
+    HANG_GUARD_MS,
+  )
 
   test('seed 1 is a pure function of its seed', async () => {
     const first = await playBots({ seed: 1 })

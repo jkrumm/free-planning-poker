@@ -28,5 +28,5 @@ The headless client of a room: one object per room that owns the connection, the
 ## Tests
 
 - `test/client.test.ts`: the machine on a fake clock; add a close code or a status here first.
-- `test/sim.test.ts`: 500 seeds of bots built on the client at the real runtime under the lossy network, then a calm one. Any caught-up view must equal `project(state, seat)`; keep the seeds at 500 and a seed near 10 ms (the file is about 5 s of `make check-fast`). A failing seed: `playBots({ seed })` in `test/sim-harness.ts` replays it, pass `trace` to read the network.
+- `test/sim.test.ts`: 100 seeds of bots (`CLIENT_SIM_SEEDS`; the nightly runs 2000) built on the client at the real runtime under the lossy network, then a calm one. Any caught-up view must equal `project(state, seat)`; keep the default at 100 and a seed near 10 ms. A failing seed: `playBots({ seed })` in `test/sim-harness.ts` replays it, pass `trace` to read the network.
 - `test/storage.test.ts` holds the v1 fixture. `test/bundle.test.ts` prints the size.

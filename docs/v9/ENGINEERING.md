@@ -119,7 +119,7 @@ A rule that can be checked is a check, not a sentence. All of these run in `make
 | `basalt-server doctor` over `apps/api` | no signal handling, OpenTelemetry setup or test helper of its own, `startTelemetry` and the lifecycle in the entry file, Elysia at the version of basalt-server's `versions.json`; an exception is named with its reason in `apps/api/package.json` |
 | Effect lint (`effect-tsgo oxlint`) | Effect's type-aware rules (`effecttsgo/*`: floating effects, missing context, v3 APIs in a v4 program) over `apps/api/src/app`, `src/db` and `src/jobs` |
 | Type check | strict mode; the protocol types shared by server and client |
-| Core tests and 200 simulator seeds | the invariants of `ARCHITECTURE.md`; the per-file coverage floor of `bunfig.toml` (unit tier) |
+| Core tests, 50 simulator seeds and 100 client seeds | the invariants of `ARCHITECTURE.md`; the per-file coverage floor of `bunfig.toml` (unit tier) |
 | Telemetry content test | no display name, slug or vote value in any exported span, log or metric |
 | Protocol drift test | schemas, fixtures and `protocol.md` name the same frames |
 | Transport contract suite | frames, close codes, the drain and a slow consumer against the transport adapter; it decided the bake-off and runs on every version bump (server tier, in `make check`) |
@@ -134,7 +134,7 @@ A rule that can be checked is a check, not a sentence. All of these run in `make
 | When | Runs | Budget |
 |-|-|-|
 | On commit (lefthook) | oxfmt check and oxlint on staged files | 2 s |
-| Before every push | `make check-fast`: format check, lint, types, boundaries, core tests, 200 simulator seeds, the unit tests of every package | 60 s |
+| Before every push | `make check-fast`: format check, lint, types, boundaries, core tests, 50 simulator seeds and 100 client seeds, the unit tests of every package | 60 s |
 | On demand | `make check`: `check-fast` plus the server and fault tests against Postgres, the build and the interface tests (`make ui-test`, Docker). `make e2e` (native processes on a private Postgres, no Docker) and `make load` (Docker) are separate targets that run through `factory slot run` | CI runs `make check` and the end-to-end suite on every pull request; a lead reruns a heavy suite locally only to reproduce a CI failure. The load test is nightly and on demand, never part of the gate |
 
 Every test target writes a JUnit file to `$FACTORY_JUNIT_DIR` when that variable is set, and no JUnit file when it is not. The factory sets it inside a slot, so it measures duration and flake rate per step; CI and a bare local run skip the report.
@@ -167,7 +167,7 @@ Decisions in that table, each with its reason:
 
 `nightly.yml` starts at a minute that is not on the hour and runs:
 
-- 10,000 simulator seeds
+- 10,000 simulator seeds and 2000 seeds of the client on the simulator
 - the reduced load profile
 - the whole matrix of the polish suite: about a thousand screens
 - Firefox, WebKit and a phone profile, in the official Playwright image

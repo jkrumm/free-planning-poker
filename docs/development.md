@@ -49,8 +49,8 @@ Each figure is a target, not a measurement (measured: v9-room-maturity-read); no
 | Target | Figure | Row |
 |-|-|-|
 | `make check-fast` | 30 s on the mini, 60 s in CI; the unit tier 15 s, no test file over 3 s | v9-tests-room-split |
-| Unit tier | 50 simulator seeds, 100 client seeds, 1000 property runs (the nightly keeps 10,000 simulator seeds) | v9-tests-unit-lanes |
-| Simulator seed | 50 ms at most | v9-tests-sim-speed |
+| Unit tier | 50 simulator seeds, 100 client seeds, 1000 property runs (the nightly runs 10,000 simulator seeds and 2000 client seeds) | v9-tests-unit-lanes |
+| Simulator seed | 50 ms of CPU at most (`bun run sim --seeds 200 --max-ms-per-seed 50`) | v9-tests-sim-speed |
 | Server tier | 20 s, outage length injectable | v9-tests-outage |
 | Interface job | about 280 cases in 150 s; the language sweep nightly | v9-tests-ui-trim |
 | End-to-end suite | one CI job, at most 12 tests, 90 s | v9-tests-e2e-job, v9-tests-e2e-trim |
