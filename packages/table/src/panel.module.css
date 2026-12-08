@@ -4,7 +4,7 @@
  */
 
 .column {
-  /* The one quiet grey of a card that is neither an end of the split nor on offer: its bar in the chart and its row's. */
+  /* The one quiet grey of a card that is neither an end of the split nor on offer: its bar in the chart. */
   --quiet: color-mix(in srgb, var(--basalt-ink) 26%, transparent);
 
   inline-size: 100%;
@@ -12,13 +12,6 @@
   flex-direction: column;
   gap: calc(var(--basalt-space) * 3);
   min-block-size: 0;
-}
-
-/* A chart over the table in one card: the distribution, then who voted what. */
-.stack {
-  position: relative;
-  display: flex;
-  flex-direction: column;
 }
 
 /* The chart runs from rule to rule of the table under it, and keeps a little room over the table's head. */
@@ -32,11 +25,10 @@
 }
 
 /* Before the reveal the chart is drawn but takes no room and is not seen: it clips itself, so it never reaches past a
- * small card's body (a room nobody has voted in). */
+ * small card (a room nobody has voted in). */
 .chartIdle {
-  position: absolute;
-  inset-inline: 0;
   block-size: 0;
+  margin-block-end: 0;
   padding-block-start: 0;
   overflow: clip;
   visibility: hidden;
@@ -55,11 +47,7 @@
   }
 }
 
-/*
- * The card's cell of the table: a bar at the row's start, then the card as a small card and how many played it. The
- * bar says what the row is to the room: the people who should talk (the two ends of a split), a card the room is
- * offered or has decided on, or neither.
- */
+/* The card's cell of the table: the card as a small card and how many played it. */
 .cardCell,
 .cardLine {
   --chip-w: calc(var(--basalt-space) * 5.5);
@@ -77,27 +65,6 @@
   --chip-h: calc(var(--basalt-space) * 6.5);
 
   min-block-size: calc(var(--basalt-space) * 7);
-}
-
-.mark {
-  flex-shrink: 0;
-  align-self: stretch;
-  inline-size: 3px;
-  margin-block: calc(var(--basalt-space) * 0.5);
-  border-radius: 9999px;
-  background: var(--quiet);
-}
-
-.mark[data-tone='blank'] {
-  background: transparent;
-}
-
-.mark[data-tone='talk'] {
-  background: var(--basalt-warn);
-}
-
-.mark[data-tone='offer'] {
-  background: var(--basalt-brand);
 }
 
 /* The card: the face of a playing card, small, its value once in the middle; the back for cards still face down. */

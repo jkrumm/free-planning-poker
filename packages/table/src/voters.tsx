@@ -73,6 +73,9 @@ export const toneOf = (group: Group, decided: string | null): Tone => {
   return group.suggested ? 'offer' : group.talk ? 'talk' : 'none'
 }
 
+/** The colour of a tone, for the bar at a row's start and the chart's bar of the same card. */
+export const BAR = { talk: 'warn', offer: 'accent', none: 'neutral' } as const
+
 type Row = {
   readonly id: string
   /** The card's face as it prints it ("?" stays "?"); `null` for the cards that still lie face down. */
@@ -86,7 +89,7 @@ type Row = {
   readonly reads: string
   readonly names: string
   /** The bar at the row's start; none before the reveal, when no row has a role yet. */
-  readonly tone: Tone | 'blank'
+  readonly tone: Tone | null
 }
 
 const c = col<Row>()
@@ -132,7 +135,7 @@ export function useVoters({
               count: number.format(result.cast),
               reads: messages.tally({ label: messages.cardBack, count: result.cast }),
               names: list.format(result.voted),
-              tone: 'blank',
+              tone: null,
             },
           ]
     return result.groups.map((group) => {
@@ -162,7 +165,6 @@ export function useVoters({
               text: (row) => row.reads,
               render: (row) => (
                 <span className={compact ? styles.cardLine : styles.cardCell}>
-                  <span className={styles.mark} data-tone={row.tone} />
                   {row.face === null ? (
                     <span className={styles.chipBack} aria-hidden="true" />
                   ) : (
@@ -193,6 +195,7 @@ export function useVoters({
     columns,
     data: rows,
     getRowId: (row) => row.id,
+    rowTone: (row) => (row.tone === null ? undefined : BAR[row.tone]),
     mode: { kind: 'client' },
     phone: 'scroll',
     rowHeight: compact ? 'dense' : 'normal',
@@ -232,7 +235,10 @@ export const votersHeight = (result: Result) => {
   )
 }
 
-/** The people who watch, in a card of their own beside the result: how many they are, and their names. */
+/**
+ * The people who watch, in a card of their own beside the result: how many they are, and their names. Built from the
+ * card parts, as basalt-ui's DataPanel docs say for a body of one line of names (its body is never under 96 px).
+ */
 export const Spectators = memo(function Spectators({
   title,
   count,
