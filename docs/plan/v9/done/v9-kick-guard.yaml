@@ -6,6 +6,8 @@ seat:
 lane: browser
 needs:
   - v9-client-keepalive
+issue: 5826
+outcome: done
 facts:
   why: |-
     seat.kick accepts any seat index that exists, the sender's own included (packages/room-core/src/kernel/kernel.decide.ts:92-95); only the screens hide the button (apps/room/src/shell/people-rail.tsx:140-143, packages/table/src/table.tsx:513). The kick itself is one click with no question (people-rail.tsx:144-153; the table plate's menu reaches the same command through apps/room/src/table-entry.ts:201-202). Owner 2026-12-08: the kicker confirms, the kicked may rejoin as in v1, a seat cannot kick itself. Rejoining already works (packages/room-client/test/client.test.ts:298-309 and the Take a seat again button, apps/room/src/shell/status.tsx:127-134); this row proves it stays. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): kick: the kicker confirms, no self-kick, rejoin allowed.
