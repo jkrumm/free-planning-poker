@@ -24,6 +24,7 @@ function render(
   messages = MESSAGES,
   center?: string,
   part?: 'all' | 'felt' | 'dock',
+  keyHints?: ReadonlyMap<string, string>,
 ) {
   const html = renderToStaticMarkup(
     <PokerTable
@@ -37,6 +38,7 @@ function render(
       docked={docked}
       center={center}
       part={part}
+      {...(keyHints === undefined ? {} : { keyHints })}
     />,
   )
   const page = new Window()
@@ -321,6 +323,31 @@ describe('a table split into parts', () => {
     )
     expect(part('9-voting', 'all').querySelector('[data-testid="deck"]')).not.toBeNull()
   })
+})
+
+test('keyHints draws one hidden badge per hand card that has a key, in no accessible name, and none without', () => {
+  const { view, now } = lastFrames.get('9-voting')!
+  const hints = new Map([
+    ['5', '5'],
+    ['?', 'Q'],
+  ])
+  const draw = (keyHints?: ReadonlyMap<string, string>) =>
+    render(view, now, CONTAINERS[1], true, MESSAGES, undefined, 'all', keyHints)
+  const badges = (document: ReturnType<typeof render>) => [
+    ...document.querySelectorAll('[data-testid="key-hint"]'),
+  ]
+  const names = (document: ReturnType<typeof render>) =>
+    [...document.querySelectorAll('[data-testid="card"]')].map((card) =>
+      card.getAttribute('aria-label'),
+    )
+  const hinted = draw(hints)
+  expect(badges(hinted).map((badge) => badge.textContent)).toEqual(['5', 'Q'])
+  for (const badge of badges(hinted)) {
+    expect(badge.getAttribute('aria-hidden')).toBe('true')
+    expect(badge.closest('[data-testid="deck"]')).not.toBeNull()
+  }
+  expect(names(hinted)).toEqual(names(draw()))
+  expect(badges(draw())).toEqual([])
 })
 
 test('a host with no words for the result and Decide gets plain tallies and each card as a sentence', () => {
