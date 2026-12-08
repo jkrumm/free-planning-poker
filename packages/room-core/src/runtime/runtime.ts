@@ -7,7 +7,7 @@
  * that is not loaded waits, on the store's claim.
  */
 import { seatOf as seatIn } from '../kernel/kernel.evolve.ts'
-import { project } from '../project.ts'
+import { project, tookBack } from '../project.ts'
 import { CLOSE_CODES, pauseReason, PROTOCOL_VERSION } from '../protocol/names.ts'
 import { CmdFrameSchema, FxFrameSchema, HelloFrameSchema } from '../protocol/schema.ts'
 import type {
@@ -613,6 +613,7 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
       seq: room.seq,
       view: project(room.state, index),
       serverNow: clock.now(),
+      ...(tookBack(room.state, index) ? { cleared: true as const } : {}),
     })
   }
 

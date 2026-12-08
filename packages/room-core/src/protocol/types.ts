@@ -349,6 +349,8 @@ export type WelcomeFrame = {
   readonly view: View
   /** The server's clock as it sent this welcome. Absent from a server older than this field. */
   readonly serverNow?: number
+  /** This seat took its card of the current round back and has not voted since; absent otherwise. */
+  readonly cleared?: true
 }
 
 export type CmdFrame = {

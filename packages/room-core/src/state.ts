@@ -33,6 +33,8 @@ export type PokerState = {
   readonly current: RoundId
   /** The latest revealed round of each topic still in the room, and the current round. */
   readonly rounds: readonly Round[]
+  /** The seats whose card of the current round was taken back and that have not voted since; absent for none. */
+  readonly cleared?: readonly SeatIndex[]
 }
 
 export type RoomState = {
