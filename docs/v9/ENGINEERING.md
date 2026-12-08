@@ -37,7 +37,12 @@ Leads read v1 with `git show origin/v1:<path>`: the behaviour behind the table "
 |-|-|-|
 | `make check-fast`, warm, on the mini | 60 s at most | `budgets.fast` in `project.yaml`; the factory signals a breach |
 | CI on a pull request, wall clock | 8 min median, 12 min at the 90th percentile | the elapsed time of the whole `ci.yml` run, read weekly from `gh run list` |
-| End-to-end suite in CI | 6 min at most, no retry used in a green run | Playwright report |
+| End-to-end suite in CI, one job, at most 12 tests | 90 s at most, no retry used in a green run (v9-tests-e2e-job, v9-tests-e2e-trim); measured: v9-room-maturity-read | Playwright report |
+| `make check-fast`, room-maturity target | 30 s on the mini, 60 s in CI (v9-tests-room-split); measured: v9-room-maturity-read | JUnit history through `factory read throughput` |
+| Unit tier of `make check-fast` | 15 s at most, no test file over 3 s, with 50 simulator seeds, 100 client seeds and 1000 property runs (v9-tests-unit-lanes); measured: v9-room-maturity-read | the unit step's JUnit file |
+| Simulator seed | 50 ms at most (v9-tests-sim-speed); measured: v9-room-maturity-read | the unit step's JUnit file |
+| Server tier | 20 s at most, outage length injectable (v9-tests-outage); measured: v9-room-maturity-read | the server step's JUnit file |
+| Interface job | about 280 cases in 150 s, language sweep nightly (v9-tests-ui-trim); measured: v9-room-maturity-read | the `ui` job's time |
 | Format and lint of staged files on commit | 2 s at most | lefthook's summary |
 | Room entry JavaScript | 180 kB gzip at most | size-limit in CI |
 | Flaky tests | none tolerated: a test that fails once without a code change is fixed or deleted in the next row that touches its area | JUnit history through `factory read throughput` |
