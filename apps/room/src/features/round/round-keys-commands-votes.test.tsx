@@ -1,0 +1,46 @@
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { registerDom, unregisterDom } from '../../../test/dom.ts'
+import type { Tab } from '../../../test/helpers.ts'
+
+// React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
+registerDom()
+const { press, table, pressed, stateOf } = await import('../../../test/helpers.ts')
+
+beforeAll(registerDom)
+afterAll(unregisterDom)
+
+describe('the keys that are commands (docs/v9/UX.md, Flows, A round)', () => {
+  test("a spectator's keys vote nothing", async () => {
+    const { world, seats, close } = await table(['Ann'], 7)
+    const [ann] = seats as [Tab]
+    await ann.click(ann.byId('role-toggle'))
+    for (const key of ['5', '1', 'q', 'c']) await press(world, key, 1_000)
+    expect(ann.maybeById('notice')).toBeNull()
+    await ann.click(ann.byId('role-toggle'))
+    expect(pressed(ann)).toEqual([])
+    await close()
+  })
+
+  test('R resets the round while voting and starts a vote again after the reveal', async () => {
+    const { world, seats, close } = await table(['Ann'], 8)
+    const [ann] = seats as [Tab]
+    await press(world, 'q')
+    await press(world, 'r')
+    expect(pressed(ann)).toEqual([])
+    expect(stateOf(ann)).toBe('voting')
+    // An abstention decides nothing, so the topic is open for another vote.
+    await press(world, 'q')
+    await press(world, 'Enter')
+    expect(stateOf(ann)).toBe('revealed')
+    await press(world, 'r')
+    expect(stateOf(ann)).toBe('voting')
+    expect(pressed(ann)).toEqual([])
+    // A unanimous estimate decides the topic: there is nothing to reset.
+    await press(world, '5')
+    await press(world, 'Enter')
+    await press(world, 'r')
+    expect(stateOf(ann)).toBe('revealed')
+    expect(ann.maybeById('notice')).toBeNull()
+    await close()
+  })
+})
