@@ -3,8 +3,8 @@
  * remount repeats nothing. Web Audio, vibration and the confetti library are stand-ins; what moves in a browser is
  * held by the arena's scorecard (e2e/arena).
  */
-import { unregisterDom } from '../test/dom.ts'
-import { afterAll, afterEach, beforeEach, describe, expect, jest, test } from 'bun:test'
+import { registerDom, unregisterDom } from '../test/dom.ts'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, jest, test } from 'bun:test'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { playScript } from '@fpp/room-core/sim'
@@ -25,6 +25,8 @@ confettiSource.load = (() =>
       create: () => Object.assign((options: unknown) => bursts.push(options), { reset: () => {} }),
     },
   })) as unknown as typeof library
+
+beforeAll(registerDom)
 
 afterAll(async () => {
   confettiSource.load = library
