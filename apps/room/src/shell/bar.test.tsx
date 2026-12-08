@@ -112,13 +112,24 @@ describe("the room's bar (docs/v9/UX.md, The frame and its look)", () => {
     expect(tips().map(([name]) => name)).toEqual(['Switch room'])
     await press(world, 'Escape')
     expect(tips()).toEqual([])
+
+    // Tab takes the tip with it at once, so the focus goes to the next control.
+    await point(world, ann.byId('home'), 'pointerover')
+    await flush(async () => {
+      ann.byId('home').dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))
+    })
+    expect(tips()).toEqual([])
     await ann.unmount()
   })
 
-  test('below 700 px the bar keeps its menu beside the help button', async () => {
+  test('below 700 px the bar keeps its menu, which holds the shortcuts and the feedback form, and no help button', async () => {
     const { ann } = await open('192.0.2.203', 360)
-    expect(ann.byId('room-menu')).toBeDefined()
-    expect(ann.byId('help')).toBeDefined()
+    expect(ann.maybeById('help')).toBeNull()
+    await ann.click(ann.byId('room-menu'))
+    expect(found('open-palette') === null).toBe(false)
+    expect(
+      document.querySelector('[data-testid="open-panel"][data-panel="feedback"]'),
+    ).not.toBeNull()
     await ann.unmount()
   })
 })

@@ -39,15 +39,24 @@ async function openPanel(page: Page, item: Case, panel: string) {
   await page.locator(`[data-testid="open-panel"][data-panel="${panel}"]`).click()
 }
 
+/** The tip of the bar's help button, where the button stands. */
+async function openBarTip(page: Page, item: Case) {
+  if (item.state.name !== 'bar-tip' || item.width < RAIL_PX) return
+  await page.getByTestId('help').hover()
+  await expect(page.getByTestId('bar-tip')).toBeVisible()
+}
+
 /**
- * The feedback states: the panel open from the help button (a sheet below 700 px, the rail's panel above, with no icon of
+ * The feedback states: the panel open from the help button (the menu's sheet below 700 px, the rail's panel above, with no icon of
  * its own), then filled, and sent for the refused state, which the fixture answers with a 429.
  */
 async function openFeedback(page: Page, item: Case) {
   const name = item.state.name
   if (!name.startsWith('feedback-')) return
-  await page.getByTestId('help').click()
-  await page.getByTestId('help-feedback').click()
+  if (item.width >= RAIL_PX) {
+    await page.getByTestId('help').click()
+    await page.getByTestId('help-feedback').click()
+  } else await openPanel(page, item, 'feedback')
   if (name === 'feedback-empty') return
   await page.getByTestId('feedback-title').fill('Tiles overlap')
   await page.getByTestId('feedback-text').fill('Below 360 px')
@@ -241,6 +250,7 @@ for (const item of selected) {
   test(name, { tag: item.shot ? [] : '@sweep' }, async ({ page }) => {
     await mount(page, item)
     await openFeedback(page, item)
+    await openBarTip(page, item)
     await openAccess(page, item)
     await openSettings(page, item)
     await openAddress(page, item)
