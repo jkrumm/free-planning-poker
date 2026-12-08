@@ -237,7 +237,10 @@ export type TableProps = {
   readonly messages: TableMessages
   /** The one way out: every action the person takes on the table. */
   readonly onIntent: (intent: Intent) => void
-  /** Content the room puts at the table's centre, such as the invitation while a person sits alone. Draw it if given. */
+  /**
+   * Content the room puts at the table's centre, such as the invitation while a person sits alone. Draw it if given. A
+   * docked table draws no Reveal or Reset beside it: the host's strip still reveals.
+   */
   readonly center?: ReactNode
   /** Reactions and pokes in flight, oldest first. */
   readonly effects: readonly TableEffect[]

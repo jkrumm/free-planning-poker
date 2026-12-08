@@ -277,8 +277,9 @@
 }
 
 @media (pointer: coarse) {
-  .nextStep {
-    gap: calc(var(--basalt-space) * 4);
+  .nextStep,
+  .potActions {
+    row-gap: calc(var(--basalt-space) * 4);
   }
 }
 
@@ -287,6 +288,29 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: calc(var(--basalt-space) * 2);
+}
+
+/* A phone's middle is narrower than the longest words (the countdown in French): a button there wraps them. */
+.tall .nextStep,
+.tall .potActions {
+  max-inline-size: 100%;
+}
+
+.tall .nextStep button {
+  max-inline-size: 100%;
+  block-size: auto;
+  min-block-size: calc(var(--basalt-space) * 7);
+  white-space: normal;
+}
+
+/* Quiet, but read on the felt: chalk, not the page's ink. */
+.reset > button {
+  color: var(--chalk-soft);
+}
+
+.reset > button:hover {
+  background: color-mix(in srgb, var(--chalk) 12%, transparent);
+  color: var(--chalk);
 }
 
 /* The countdown to an automatic reveal, as a ring on the reveal button: its track, and the part that is left. */

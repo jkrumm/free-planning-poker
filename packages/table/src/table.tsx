@@ -540,40 +540,46 @@ function Felt({
             ? messages.progress({ voted: round.votes.length, players: players.length })
             : messages.countdown(seconds)}
         </p>
-        <span className={styles.nextStep}>
-          <span className={styles.potActions}>
-            {/* Emphasised once nobody is left to wait for: an earlier reveal is the exception. */}
-            <Button
-              variant={roundStatus(view, now).everyoneVoted ? 'primary' : 'secondary'}
-              size={wide ? 'md' : 'sm'}
-              data-testid="centre-reveal"
-              disabled={round.votes.length === 0}
-              onClick={() => onIntent({ type: 'reveal' })}
-            >
-              {left === null ? null : <CountdownRing left={Math.min(1, left / whole)} />}
-              {messages.reveal}
-            </Button>
-            {seconds === null ? null : (
+        {/* A docked host's own content in the middle (the invitation) is the next step there: the host's strip still
+            reveals, and a phone's felt holds only one of the two. */}
+        {docked && center !== undefined ? null : (
+          <span className={styles.nextStep}>
+            <span className={styles.potActions}>
+              {/* Emphasised once nobody is left to wait for: an earlier reveal is the exception. */}
               <Button
-                variant="secondary"
+                variant={roundStatus(view, now).everyoneVoted ? 'primary' : 'secondary'}
                 size={wide ? 'md' : 'sm'}
-                onClick={() => onIntent({ type: 'cancel' })}
+                data-testid="centre-reveal"
+                disabled={round.votes.length === 0}
+                onClick={() => onIntent({ type: 'reveal' })}
               >
-                {messages.cancel}
+                {left === null ? null : <CountdownRing left={Math.min(1, left / whole)} />}
+                {messages.reveal}
               </Button>
+              {seconds === null ? null : (
+                <Button
+                  variant="secondary"
+                  size={wide ? 'md' : 'sm'}
+                  onClick={() => onIntent({ type: 'cancel' })}
+                >
+                  {messages.cancel}
+                </Button>
+              )}
+            </span>
+            {messages.reset === undefined ? null : (
+              <span className={styles.reset}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  data-testid="centre-reset"
+                  onClick={() => onIntent({ type: 'reset' })}
+                >
+                  {messages.reset}
+                </Button>
+              </span>
             )}
           </span>
-          {messages.reset === undefined ? null : (
-            <Button
-              variant="ghost"
-              size="sm"
-              data-testid="centre-reset"
-              onClick={() => onIntent({ type: 'reset' })}
-            >
-              {messages.reset}
-            </Button>
-          )}
-        </span>
+        )}
       </>
     )
   }
