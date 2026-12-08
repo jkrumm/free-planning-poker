@@ -36,6 +36,10 @@ UNIT_TIMEOUT_MS = 30000
 
 # Server-tier tests start Postgres and run in `make check` only.
 SERVER_TESTS = **/*.server.test.ts
+# Their files run in 4 worker processes too, which share one test cluster and take a database each: one after another the
+# tier missed its 20 s budget on a loaded host. A test then competes for the CPU, so bun's 5 s default is too short.
+SERVER_WORKERS = 4
+SERVER_TIMEOUT_MS = 30000
 
 # Effect's type-aware lint rules (effecttsgo/*) run only through effect-tsgo's patched oxlint, over the three folders where Effect lives.
 EFFECT_DIRS = apps/api/src/app apps/api/src/db apps/api/src/jobs
@@ -113,7 +117,7 @@ fmt: ## Format every file in place
 	@bunx --no-install oxfmt
 
 test-server: ## Server-tier tests: each starts its own Postgres from PG_BIN_DIR
-	@bun test $(call JUNIT,server) server.test
+	@bun test --parallel=$(SERVER_WORKERS) --timeout=$(SERVER_TIMEOUT_MS) $(call JUNIT,server) server.test
 
 build: ## Build the room app (apps/room/dist) with its entry-size budget, and the API bundle
 	@bun run --filter '@fpp/room' build

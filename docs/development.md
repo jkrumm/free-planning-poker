@@ -40,7 +40,7 @@ The API needs `DATABASE_URL` and `VISITOR_KEY` (the device hash's key, 32 charac
 
 Each step prints `==> <step>`; a failure prints `==> FAILED: <step>` and stops the target. `bun test` runs the unit tier's files in 4 worker processes (`--parallel`, which gives each file a fresh global; `UNIT_WORKERS` in the `Makefile`), so test files share nothing but the checkout, which they only read; a unit test times out after 30 s (`UNIT_TIMEOUT_MS`). Measured on the mini on 2026-11-30 (12 cores, load average 38 to 58 from other work, 722 tests in 65 files): `make check-fast` 18 to 33 s wall clock in four runs, 13 to 25 s of it the unit tier; the tier alone took 53 s as one process and 24 s with 4 workers, run back to back. The budget is 60 s. On 2026-12-01 (load average about 60, 722 tests) the tier took 11 to 18 s in three runs while property (f) serialised both views after every step, and 8 to 11 s in the alternating three that compare them with `Bun.deepEquals`. Every second here counts once per `check-fast` run in the factory's slot minutes. A test step writes JUnit to `$FACTORY_JUNIT_DIR/<step>.xml` only when that variable is set.
 
-`make check` runs the server tier through `factory slot run` where the factory CLI exists; `project.yaml` declares it as the step `test-server` with `remote: true`, so the factory may run it on its Linux step host (PostgreSQL 16 there, 18 in CI).
+`make check` runs the server tier through `factory slot run` where the factory CLI exists; `project.yaml` declares it as the step `test-server` with `remote: true`, so the factory may run it on its Linux step host (PostgreSQL 16 there, 18 in CI). The tier's files run in 4 worker processes (`SERVER_WORKERS`) with a 30 s test timeout (`SERVER_TIMEOUT_MS`). The outage test stops Postgres for 5 s in the tier and 60 s nightly via `FPP_OUTAGE_MS`. Measured on the mini on 2026-12-08 (load average 17 to 27, 95 tests in 14 files): 17 to 27 s one file after another, 13 to 14 s with 4 workers.
 
 ### Budgets
 
@@ -82,7 +82,7 @@ Coverage adds about one second to the unit tier at best and four at worst under 
 ## Tests
 
 - **A port** comes from `freePort()` (`basalt-server/test`): the OS hands one out on 127.0.0.1.
-- **A database** comes from `startTestDatabase()` (`basalt-server/test`): one private cluster under `/tmp` per `bun test` run, shared by its workers, TCP on 127.0.0.1 only, durability off, and a database with its own role per call; `stop()` drops it, and the cluster goes when the run ends. Binaries come from `PG_BIN_DIR`, else the `initdb` on PATH, else Homebrew's. The outage test alone starts a cluster of its own with `startTestCluster()` (`basalt-server/test`), because it stops and restarts the server (`halt`, `resume`).
+- **A database** comes from `startTestDatabase()` (`basalt-server/test`): one private cluster under `/tmp` per `bun test` run, shared by its workers, TCP on 127.0.0.1 only, durability off, and a database with its own role per call; `stop()` drops it, and the cluster goes when the run ends. Binaries come from `PG_BIN_DIR`, else the `initdb` on PATH, else Homebrew's. The outage test alone starts a cluster of its own with `startTestCluster()` (`basalt-server/test`), because it stops and restarts the server (`halt`, `resume`): 5 s in the tier, 60 s nightly via `FPP_OUTAGE_MS`.
 - A file that starts Postgres is named `*.server.test.ts`. `@fpp/test-kit` may be imported by test files only.
 
 ## Interface tests

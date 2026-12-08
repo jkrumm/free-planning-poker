@@ -61,6 +61,24 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  # The longer outage exercises pool replacement without adding a minute to every server-tier run.
+  outage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: .github/postgres.sh 18
+      - run: bun install --frozen-lockfile
+      - run: bun test apps/api/test/outage.server.test.ts
+        env:
+          FPP_OUTAGE_MS: '60000'
+          PG_BIN_DIR: /usr/lib/postgresql/18/bin
+
   # The whole matrix of the polish suite (e2e/polish): every arena scenario in the real room at three sizes, both themes,
   # with and without motion, and on the phone in all six languages, about a thousand screens, each with axe. It builds the
   # image itself.
