@@ -41,72 +41,68 @@ const lastSeq = (client: TestClient) =>
   Math.max(...client.frames.map((frame) => ('seq' in frame ? frame.seq : 0)))
 const health = async () => ((await (await api.http('/health')).json()) as { status: string }).status
 
-test(
-  'a round survives 60 s without Postgres: acknowledged, revealed, and stored once it is back',
-  async () => {
-    const slug = await createRoom(api)
-    const roomId = await roomIdOf(db, slug)
-    const alice = await join(api.ws(slug), { name: 'Alice' })
-    const bob = await join(api.ws(slug), { name: 'Bob' })
-    open.push(alice.client, bob.client)
-    const round = alice.welcome.view.activity.current
-    await cmd(alice.client, 'poker.vote', { round, card: '3' })
-    await until(
-      async () => (await storedSeq(db, roomId)) >= lastSeq(alice.client),
-      'the snapshot of the last event',
-      10_000,
-    )
+test('a round survives 60 s without Postgres: acknowledged, revealed, and stored once it is back', async () => {
+  const slug = await createRoom(api)
+  const roomId = await roomIdOf(db, slug)
+  const alice = await join(api.ws(slug), { name: 'Alice' })
+  const bob = await join(api.ws(slug), { name: 'Bob' })
+  open.push(alice.client, bob.client)
+  const round = alice.welcome.view.activity.current
+  await cmd(alice.client, 'poker.vote', { round, card: '3' })
+  await until(
+    async () => (await storedSeq(db, roomId)) >= lastSeq(alice.client),
+    'the snapshot of the last event',
+    10_000,
+  )
 
-    await cluster.halt()
-    const halted = Date.now()
-    await cmd(bob.client, 'poker.vote', { round, card: '8' })
-    await cmd(alice.client, 'poker.vote', { round, card: '5' })
-    await cmd(alice.client, 'topic.add', { topics: [{ title: 'Later', url: null, ref: null }] })
-    await cmd(alice.client, 'poker.reveal', { round })
-    await eventOf(bob.client, 'poker.revealed')
+  await cluster.halt()
+  const halted = Date.now()
+  await cmd(bob.client, 'poker.vote', { round, card: '8' })
+  await cmd(alice.client, 'poker.vote', { round, card: '5' })
+  await cmd(alice.client, 'topic.add', { topics: [{ title: 'Later', url: null, ref: null }] })
+  await cmd(alice.client, 'poker.reveal', { round })
+  await eventOf(bob.client, 'poker.revealed')
 
-    const created = await api.http('/rooms', { method: 'POST', body: '{}' })
-    expect([created.status, await created.json()]).toEqual([503, { error: 'unavailable' }])
-    expect(await health()).toBe('degraded')
-    // An address this process never resolved cannot be looked up now: the upgrade says try again.
-    expect(await upgradeStatus(api.port, '/api/ws/900002', ORIGIN)).toBe(503)
+  const created = await api.http('/rooms', { method: 'POST', body: '{}' })
+  expect([created.status, await created.json()]).toEqual([503, { error: 'unavailable' }])
+  expect(await health()).toBe('degraded')
+  // An address this process never resolved cannot be looked up now: the upgrade says try again.
+  expect(await upgradeStatus(api.port, '/api/ws/900002', ORIGIN)).toBe(503)
 
-    await Bun.sleep(Math.max(0, OUTAGE_MS - (Date.now() - halted)))
-    await cluster.resume()
+  await Bun.sleep(Math.max(0, OUTAGE_MS - (Date.now() - halted)))
+  await cluster.resume()
 
-    const latest = lastSeq(alice.client)
-    await until(
-      async () => (await storedSeq(db, roomId)) >= latest,
-      'the writes held during the outage',
-      30_000,
-    )
-    await until(
-      async () =>
-        (
-          await query<{ n: string }>(
-            db,
-            sql`SELECT count(*) AS n FROM fpp.round WHERE room_id = ${roomId}`,
-          )
-        )[0]?.n === '1',
-      'the rounds held during the outage',
-      30_000,
-    )
-    const votes = await query<{ seat: number; label: string }>(
-      db,
-      sql`SELECT v.seat, v.label FROM fpp.round_vote v JOIN fpp.round r ON r.id = v.round_id
+  const latest = lastSeq(alice.client)
+  await until(
+    async () => (await storedSeq(db, roomId)) >= latest,
+    'the writes held during the outage',
+    30_000,
+  )
+  await until(
+    async () =>
+      (
+        await query<{ n: string }>(
+          db,
+          sql`SELECT count(*) AS n FROM fpp.round WHERE room_id = ${roomId}`,
+        )
+      )[0]?.n === '1',
+    'the rounds held during the outage',
+    30_000,
+  )
+  const votes = await query<{ seat: number; label: string }>(
+    db,
+    sql`SELECT v.seat, v.label FROM fpp.round_vote v JOIN fpp.round r ON r.id = v.round_id
           WHERE r.room_id = ${roomId} ORDER BY v.seat`,
-    )
-    expect(votes).toEqual([
-      { seat: 0, label: '5' },
-      { seat: 1, label: '8' },
-    ])
-    const titles = await query<{ title: string }>(
-      db,
-      sql`SELECT title FROM fpp.topic WHERE room_id = ${roomId} AND state = 'queued'`,
-    )
-    expect(titles).toEqual([{ title: 'Later' }])
-    expect(await health()).toBe('ok')
-    expect((await api.http('/rooms', { method: 'POST', body: '{}' })).status).toBe(201)
-  },
-  OUTAGE_MS + 90_000,
-)
+  )
+  expect(votes).toEqual([
+    { seat: 0, label: '5' },
+    { seat: 1, label: '8' },
+  ])
+  const titles = await query<{ title: string }>(
+    db,
+    sql`SELECT title FROM fpp.topic WHERE room_id = ${roomId} AND state = 'queued'`,
+  )
+  expect(titles).toEqual([{ title: 'Later' }])
+  expect(await health()).toBe('ok')
+  expect((await api.http('/rooms', { method: 'POST', body: '{}' })).status).toBe(201)
+}, 20_000)
