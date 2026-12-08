@@ -1,10 +1,11 @@
 import type { View } from '@fpp/room-core/types'
-import { currentRound } from '@fpp/room-core/view'
+import { currentRound, ownSeat, roundStatus, seatStatus } from '@fpp/room-core/view'
 import { msg } from '@lingui/core/macro'
 import { defineFeature, type FeatureCommand } from '../../shell/feature.ts'
+import { tableView } from '../../own-view.ts'
 import type { RoomContextValue } from '../../shell/room-context.tsx'
 import { RoundBar } from './round-bar.tsx'
-import { cardAt, votersOf } from './round.rules.ts'
+import { cardAt } from './round.rules.ts'
 import { editTopic } from './topic-editor.ts'
 
 /**
@@ -58,7 +59,10 @@ export const feature = defineFeature({
       label: msg`Reveal cards`,
       chord: 'Enter',
       run: inRound('voting', (room, view, round) => {
-        if (onToggle() || !votersOf(view, round, room.state.ownVote).some((voter) => voter.voted))
+        if (
+          onToggle() ||
+          !roundStatus(tableView(view, room.state.ownVote), round.startedAt).canReveal
+        )
           return
         void room.run({ type: 'poker.reveal', payload: { round: round.id } })
       }),
@@ -77,10 +81,9 @@ export const feature = defineFeature({
       label: msg`Take back my vote`,
       chord: 'X',
       run: inRound('voting', (room, view, round) => {
-        const own = votersOf(view, round, room.state.ownVote).find(
-          (voter) => voter.seat.index === view.self,
-        )
-        if (own?.voted === true)
+        const shown = tableView(view, room.state.ownVote)
+        const me = ownSeat(shown)
+        if (me !== undefined && seatStatus(shown, me).voted)
           void room.run({ type: 'poker.clearVote', payload: { round: round.id } })
       }),
     },

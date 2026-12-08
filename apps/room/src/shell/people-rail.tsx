@@ -1,4 +1,4 @@
-import { currentRound } from '@fpp/room-core/view'
+import { currentRound, seatStatus } from '@fpp/room-core/view'
 import { LIMITS, type Seat } from '@fpp/room-core/types'
 import { AvatarPicture } from '@fpp/table/avatar'
 import { msg, plural } from '@lingui/core/macro'
@@ -13,6 +13,7 @@ import { Input } from 'basalt-ui/ui/input'
 import { Status } from 'basalt-ui/ui/status'
 import { Check, LogOut, UserMinus } from 'lucide-react'
 import { useState } from 'react'
+import { tableView } from '../own-view.ts'
 import { useRoomContext } from './room-context.tsx'
 import { useRename } from './use-rename.ts'
 
@@ -79,13 +80,13 @@ function SeatRow(props: { readonly seat: Seat }) {
   const name = seat.name
   const cast = round.votes.find((vote) => vote.seat === seat.index)
   const card = mine ? (state.ownVote?.card ?? cast?.card?.label) : cast?.card?.label
-  const hasVoted = cast !== undefined || (mine && state.ownVote !== null)
+  const { voted } = seatStatus(tableView(view, state.ownVote), seat)
   const voteState =
     seat.role === 'spectator'
       ? 'spectator'
       : round.state === 'revealed'
         ? 'revealed'
-        : hasVoted
+        : voted
           ? 'voted'
           : 'thinking'
   return (

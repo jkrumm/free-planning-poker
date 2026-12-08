@@ -8,8 +8,8 @@
  * and the protocol carries no clock of its own yet. The client's effects reach the table as they arrive, and a reaction
  * the table throws goes out as an effect (`fxOf`).
  */
-import type { Prefs, RoomClientState, RoomEffect } from '@fpp/room-client'
-import { findCard, type Card, type Command, type Fx, type View } from '@fpp/room-core/types'
+import type { Prefs, RoomEffect } from '@fpp/room-client'
+import { type Card, type Command, type Fx, type View } from '@fpp/room-core/types'
 import type {
   Intent,
   Preferences,
@@ -23,6 +23,7 @@ import { plural, t } from '@lingui/core/macro'
 import { lazy } from 'react'
 
 export type { TableProps, TableSize }
+export { tableView } from './own-view.ts'
 
 /**
  * The table component, loaded as a chunk of its own when the room first draws it: its chart, data table and menu
@@ -159,22 +160,6 @@ export function tablePreferences(
     view: prefs.view,
     theme: prefs.theme === 'system' ? (system.dark ? 'dark' : 'light') : prefs.theme,
   }
-}
-
-/**
- * The view as the person sees it: the own card at once, before the room has acknowledged it (`ownVote`, the one
- * optimism of the client). Nothing else differs from the room's view.
- */
-export function tableView(view: View, ownVote: RoomClientState['ownVote']): View {
-  if (ownVote === null) return view
-  const self = view.self
-  const rounds = view.activity.rounds.map((round) => {
-    if (round.id !== ownVote.round || round.state !== 'voting') return round
-    const card = findCard(round.deck, ownVote.card) ?? null
-    const votes = round.votes.filter((vote) => vote.seat !== self)
-    return { ...round, votes: [...votes, { seat: self, card }] }
-  })
-  return { ...view, activity: { ...view.activity, rounds } }
 }
 
 /**
