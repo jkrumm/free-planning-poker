@@ -529,6 +529,47 @@ describe('the room shell and its registry', () => {
     })
   })
 
+  test('a part that does not load leaves the table, says so once and offers a reload', async () => {
+    const [{ deferred, loadDeferred }, { featuresOf }, app] = await Promise.all([
+      import('../src/shell/deferred.tsx'),
+      import('../src/shell/registry.ts'),
+      import('../src/features/index.ts'),
+    ])
+    let broken = true
+    const Section = deferred(
+      () =>
+        broken
+          ? Promise.reject(new Error('the chunk is gone'))
+          : Promise.resolve({ Late: () => <p data-testid="late">{null}</p> }),
+      'Late',
+    )
+    const late = {
+      id: 'late',
+      settings: { title: { id: 'late.title', message: 'Late' }, order: 99, Section },
+    }
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: '203.0.113.1',
+      profile: 'Ann',
+      features: featuresOf({ ...app, late }),
+    })
+    expect(ann.allById('part-failed').length).toBe(1)
+    expect(ann.byId('table')).toBeTruthy()
+    expect(ann.byId('part-reload')).toBeTruthy()
+    // The section's place, mounted while its part is missing.
+    await ann.click(ann.byId('open-settings'))
+    expect(inDocument('late')).toBe(0)
+    // Whoever asks again gets it, and the line goes: this also leaves no failure behind for the tests after.
+    broken = false
+    await flush(async () => {
+      await loadDeferred()
+    })
+    expect(ann.maybeById('part-failed')).toBeNull()
+    expect(inDocument('late')).toBe(1)
+    await ann.unmount()
+  })
+
   test('two features that claim one status screen do not load', async () => {
     const [{ featuresOf }, sample] = await Promise.all([
       import('../src/shell/registry.ts'),

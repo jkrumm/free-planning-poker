@@ -90,6 +90,10 @@ msgstr "Retirar meu voto"
 msgid "away"
 msgstr "ausente"
 
+#: ../../apps/room/src/shell/room-shell.tsx
+msgid "Check your connection and reload the page."
+msgstr "Confira sua conexão e recarregue a página."
+
 #: ../../apps/room/src/shell/status.tsx
 msgid "A newer version of the room is running. Reload the page to continue."
 msgstr "Há uma versão mais nova da sala. Recarregue a página para continuar."
@@ -239,6 +243,10 @@ msgstr "Jogadores"
 #: ../../apps/room/src/table-entry.ts
 msgid "Vote again"
 msgstr "Votar de novo"
+
+#: ../../apps/room/src/shell/room-shell.tsx
+msgid "Part of the room did not load"
+msgstr "Uma parte da sala não foi carregada"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Throw {emoji}"
@@ -411,6 +419,7 @@ msgstr "ainda não votou"
 msgid "No seat"
 msgstr "Sem lugar"
 
+#: ../../apps/room/src/shell/room-shell.tsx
 #: ../../apps/room/src/shell/status.tsx
 msgid "Reload page"
 msgstr "Recarregar página"

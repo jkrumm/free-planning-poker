@@ -7,6 +7,7 @@ import type { Page } from '@playwright/test'
 import {
   card,
   expect,
+  expectKeys,
   expectRevealed,
   expectVoting,
   everyone,
@@ -136,6 +137,7 @@ test('the keys of a real browser: a digit votes, E edits the topic, Enter on a c
   const { seats } = await room(1)
   const [a] = seats
   if (a === undefined) throw new Error('a seat')
+  await expectKeys(a.page)
   await a.page.keyboard.press('3')
   await expect(card(a.page, '3')).toHaveAttribute('aria-pressed', 'true')
 
@@ -199,6 +201,7 @@ for (const { locale, listed } of [
     if (a === undefined) throw new Error('a seat')
     const dialog = a.page.locator('[role=dialog][aria-labelledby]')
 
+    await expectKeys(a.page)
     await a.page.keyboard.press('ControlOrMeta+k')
     await expect(dialog).toBeVisible()
     for (const label of listed) await expect(dialog).toContainText(label)

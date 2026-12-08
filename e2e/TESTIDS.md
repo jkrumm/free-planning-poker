@@ -12,7 +12,8 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `language-beta` | in the settings sheet, while the language is one nobody who speaks it has read: the beta mark and what it means |
 | `language-catalogue` | its link to the catalogues in the public repository |
 | `status` | the connection status in the room's bar; `data-status` is the client status (`connecting`, `locked`, `live`, `reconnecting`, ...) |
-| `room` | the room's frame; `data-layout` is `wide` (1100 px and more), `regular` (700 to 1099 px) or `narrow` |
+| `part-failed`, `part-reload` | the line that a part of the room did not load, and its button that reloads the page |
+| `room` | the room's frame; `data-layout` is `wide` (1100 px and more), `regular` (700 to 1099 px) or `narrow`; `data-keys` is `ready` once the keys and the command palette answer, which follows the table |
 | `table` | the box the table is drawn in |
 | `status-screen` | the card a status that covers the table shows (`connecting`, `reload-required`, `kicked`, `gone`, `locked`, `changed-hands`) |
 | `announcer` | the live region |

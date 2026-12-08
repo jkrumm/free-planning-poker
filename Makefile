@@ -122,8 +122,8 @@ build: ## Build the room app (apps/room/dist) with its entry-size budget, and th
 
 # The budgets (docs/v9/evidence/budgets.md). The two size gates run inside `build` (CI's job check) and `site-run` (job
 # site); the two lab gates are CI steps of their own. `budgets` runs all four here, in one slot.
-size-room: ## The room's static entry against its 180 kB gzip budget, after the room's build (size-limit)
-	@$(call step,room entry size (size-limit),bun scripts/budgets/size.ts apps/room)
+size-room: ## The room's static entry (180 kB gzip) and what loads before the first seat (300 kB), after its build (size-limit)
+	@$(call step,room JavaScript sizes (size-limit),bun scripts/budgets/size.ts apps/room)
 
 size-site: ## Every site page's JavaScript outside islands against 12 kB gzip, after the site's build (size-limit)
 	@$(call step,site page JavaScript (size-limit),bun scripts/budgets/size.ts apps/site)

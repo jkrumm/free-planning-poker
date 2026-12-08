@@ -40,6 +40,9 @@ export type RoomContextValue = {
   readonly announce: (text: string) => void
   readonly layout: RoomLayout
   readonly openSettings: () => void
+  /** Whether the table, or a feature's page in its place, has been on screen: what lies over it is mounted from then. */
+  readonly drawn: boolean
+  readonly contentDrawn: () => void
 }
 
 const RoomContext = createContext<RoomContextValue | null>(null)

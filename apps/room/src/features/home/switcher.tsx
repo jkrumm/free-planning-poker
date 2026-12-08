@@ -4,9 +4,12 @@ import { Popover, PopoverContent, PopoverTrigger } from 'basalt-ui/ui/popover'
 import { ScrollArea } from 'basalt-ui/ui/scroll-area'
 import { ChevronsUpDown } from 'lucide-react'
 import { useState } from 'react'
+import { deferred } from '../../shell/deferred.tsx'
 import { useRoomContext } from '../../shell/room-context.tsx'
 import { useRecentRooms } from './recent-rooms.ts'
-import { RoomList } from './room-list.tsx'
+
+// The list is inside the popover, which the first seat does not draw.
+const RoomList = deferred(() => import('./room-list.tsx'), 'RoomList')
 
 /** The list while the switcher is open: it asks the addresses only then. */
 function SwitcherList(props: { readonly current: string; readonly onOpen: () => void }) {

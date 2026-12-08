@@ -11,6 +11,7 @@ import {
   tablePreferences,
   tableView,
 } from '../table-entry.ts'
+import { Drawn } from './drawn.tsx'
 import { useBoxSize } from './layout.ts'
 import { useRoomContext } from './room-context.tsx'
 import { useFeatures } from './registry.ts'
@@ -66,6 +67,7 @@ export function TableStage() {
             docked
             {...(Center === undefined ? {} : { center: <Center /> })}
           />
+          <Drawn />
         </Suspense>
       )}
     </div>

@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react'
 import { msg } from '@lingui/core/macro'
 import { CommandPalette, defineCommands } from 'basalt-ui/shell'
+import { useEffect, useRef } from 'react'
 import { useFeatures } from './registry.ts'
 import type { RoomContextValue } from './room-context.tsx'
 
@@ -14,10 +15,19 @@ export function RoomPalette(props: {
   readonly room: RoomContextValue
   readonly open: boolean
   readonly onOpenChange: (open: boolean) => void
+  /** The keys are bound: this component's chunk follows the table (room-shell.tsx). */
+  readonly onBound: () => void
 }) {
   const { i18n } = useLingui()
   const features = useFeatures()
-  const { room } = props
+  const { room, onBound } = props
+  // After the palette's own effects, which bind the chords.
+  const told = useRef(false)
+  useEffect(() => {
+    if (told.current) return
+    told.current = true
+    onBound()
+  }, [onBound])
   const commands = defineCommands(
     Object.fromEntries([
       ['room.settings', { label: i18n._(OPEN_SETTINGS), run: () => room.openSettings() }],

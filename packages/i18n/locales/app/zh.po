@@ -90,6 +90,10 @@ msgstr "撤回我的投票"
 msgid "away"
 msgstr "暂离"
 
+#: ../../apps/room/src/shell/room-shell.tsx
+msgid "Check your connection and reload the page."
+msgstr "请检查网络连接后重新加载页面。"
+
 #: ../../apps/room/src/shell/status.tsx
 msgid "A newer version of the room is running. Reload the page to continue."
 msgstr "房间已有新版本。请重新加载页面以继续。"
@@ -239,6 +243,10 @@ msgstr "玩家"
 #: ../../apps/room/src/table-entry.ts
 msgid "Vote again"
 msgstr "重新投票"
+
+#: ../../apps/room/src/shell/room-shell.tsx
+msgid "Part of the room did not load"
+msgstr "房间的部分内容未能加载"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Throw {emoji}"
@@ -411,6 +419,7 @@ msgstr "尚未投票"
 msgid "No seat"
 msgstr "无座位"
 
+#: ../../apps/room/src/shell/room-shell.tsx
 #: ../../apps/room/src/shell/status.tsx
 msgid "Reload page"
 msgstr "重新加载页面"

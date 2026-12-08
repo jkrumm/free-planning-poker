@@ -1,7 +1,8 @@
 import { msg } from '@lingui/core/macro'
+import { deferred } from '../../shell/deferred.tsx'
 import { defineFeature } from '../../shell/feature.ts'
-import { FeedbackPanel } from './panel.tsx'
 
+const FeedbackPanel = deferred(() => import('./panel.tsx'), 'FeedbackPanel')
 /**
  * The feedback form: a panel beside the table from 1100 px, a menu item below that, sent through the API's feedback
  * route (docs/v9/ARCHITECTURE.md, HTTP API). The route and its limits are the API's; the form sends no address of the room.

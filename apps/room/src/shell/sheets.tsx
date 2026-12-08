@@ -6,20 +6,6 @@ import type { ComponentType, ReactNode } from 'react'
 import { contributions, useFeatures } from './registry.ts'
 import type { RoomLayout } from './room-context.tsx'
 
-/** A panel beside the table: a card titled by the feature. */
-export function PanelCard(props: {
-  readonly title: string
-  readonly feature: string
-  readonly children: ReactNode
-}) {
-  return (
-    <Card data-testid="panel" data-panel={props.feature}>
-      <CardBand title={props.title} />
-      <div className="flex flex-col gap-3 px-4 pb-4">{props.children}</div>
-    </Card>
-  )
-}
-
 /** Under 700 px of room width a sheet takes the whole screen; from there it opens at the side. */
 const presentOf = (layout: RoomLayout) => (layout === 'narrow' ? 'bottom' : 'right')
 
