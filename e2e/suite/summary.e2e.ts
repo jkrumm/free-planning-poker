@@ -1,6 +1,6 @@
 /** The session summary: the panel's lines, the Markdown it copies and the CSV it exports, both as the API route writes them. */
 import { readFile } from 'node:fs/promises'
-import { everyone, expect, expectRevealed, test, vote, type Seat } from './room.ts'
+import { everyone, expect, expectRevealed, expectVoting, test, vote, type Seat } from './room.ts'
 
 /** The seat's secret, which a page keeps under its room's address (the Authorization header is how it is shown). */
 const secretOf = (seat: Seat, slug: string) =>
@@ -28,8 +28,9 @@ test("two decided topics and one without a final value are listed, the Markdown 
   await a.page.getByTestId('topic-add').click()
   await expect(a.page.locator('[data-testid=topic][data-state=queued]')).toHaveCount(2)
 
-  /** Everyone votes, then the first seat reveals. */
+  /** Everyone votes, then the first seat reveals. Each seat waits for the round to open before its card: a click on the last round's card lands nowhere. */
   const play = async (cards: readonly [string, string, string]) => {
+    await everyone(seats, (seat) => expectVoting(seat.page))
     await vote(a, cards[0])
     await vote(b, cards[1])
     await vote(c, cards[2])
