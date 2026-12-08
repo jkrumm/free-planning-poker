@@ -9,6 +9,8 @@ needs:
   - "#3040"
   - "#3053"
   - "#3042"
+issue: 5578
+outcome: done
 facts:
   why: "The third of the plan's five gates (docs/v9/PLAN.md section Rules): the owner judges the finished room on the beta host, next.free-planning-poker.com, before the cutover is planned on it. A gate with no default: only his verdict ends the wait. Some things no test can show: whether a locked room's link survives being pasted into Teams and Outlook (docs/v9/research/r22-invite-links-room-names.md found no documentation of fragment handling there), and how a round with real colleagues feels."
   what: The Spec at docs/v9/evidence/room-verdict.md; after the verdict, the notes applied in the feature directories that own them or written as rows in docs/plan.yaml, and the verdict recorded in the evidence file and on the Issue.
