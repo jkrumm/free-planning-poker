@@ -2,7 +2,7 @@
  * What a revealed round says, as data: one group per played card, low to high, with who played it, the figures of the
  * spread and the same figures for the room's earlier rounds. Pure: the table and every result panel read this one model.
  */
-import { distribution } from '@fpp/room-core/view'
+import { type RoundFigures, type RoundSummary, summarize } from '@fpp/room-core/view'
 import { createFormat } from 'basalt-ui'
 import {
   SPECIAL_CARDS,
@@ -42,16 +42,6 @@ export type Group = {
   readonly first: number
 }
 
-/** One revealed round in numbers: how many voted, how many of them agreed, how far apart the ends were. */
-export type RoundFigures = {
-  readonly no: number
-  readonly voters: number
-  /** The share of the most common card, 0 to 1. */
-  readonly agreement: number
-  /** Deck positions between the lowest and the highest card. */
-  readonly apart: number
-}
-
 export type Result = {
   readonly key: string
   readonly revealed: boolean
@@ -87,43 +77,7 @@ export type Result = {
   readonly history: readonly RoundFigures[]
 }
 
-const positionsOf = (round: RoundView) => {
-  const order = round.deck.cards.map((card) => card.label)
-  return round.votes
-    .map((vote) => (vote.card === null ? -1 : order.indexOf(vote.card.label)))
-    .filter((position) => position >= 0)
-}
-
-function figuresOf(round: RoundView): RoundFigures {
-  const counts = new Map<string, number>()
-  for (const vote of round.votes)
-    if (vote.card !== null) counts.set(vote.card.label, (counts.get(vote.card.label) ?? 0) + 1)
-  let voters = 0
-  let most = 0
-  for (const count of counts.values()) {
-    voters += count
-    most = Math.max(most, count)
-  }
-  const positions = positionsOf(round)
-  return {
-    no: round.no,
-    voters,
-    agreement: voters === 0 ? 0 : most / voters,
-    apart: positions.length === 0 ? 0 : Math.max(...positions) - Math.min(...positions),
-  }
-}
-
-/** Consensus: one card. Near: only neighbouring cards of the deck. Split: anything wider. */
-function outcomeOf(round: RoundView): Result['outcome'] {
-  const order = round.deck.cards.map((card) => card.label)
-  const positions = positionsOf(round)
-  if (positions.length === 0) return null
-  const low = Math.min(...positions)
-  const high = Math.max(...positions)
-  const outcome: Outcome = low === high ? 'consensus' : high - low === 1 ? 'near' : 'split'
-  return { outcome, low: order[low]!, high: order[high]! }
-}
-
+/** The table's model of a round: groups and names from the votes, the figures from `summarize` once revealed. */
 export function resultOf(input: {
   readonly round: RoundView
   readonly rounds: readonly RoundView[]
@@ -133,35 +87,16 @@ export function resultOf(input: {
 }): Result {
   const { round, rounds, seats, orderOf } = input
   const revealed = round.state === 'revealed'
+  // Before the reveal the result stays empty: only a revealed round is summarized.
+  const summary = revealed ? summarize(round) : null
   const hand: readonly Card[] = [...round.deck.cards, ...SPECIAL_CARDS]
   const nameOf = new Map(seats.map((seat) => [seat.index, seat.name]))
-  const tallies = revealed
-    ? distribution(round.deck, round.votes).filter((tally) => tally.count > 0)
-    : []
-  const voters = tallies.reduce((sum, tally) => sum + tally.count, 0)
-
-  const values = round.votes
-    .map((vote) => (revealed ? (vote.card?.value ?? null) : null))
-    .filter((value) => value !== null)
-    .toSorted((a, b) => a - b)
-  const middle = values.length / 2
-  const median =
-    values.length === 0
-      ? null
-      : values.length % 2 === 1
-        ? values[Math.floor(middle)]!
-        : (values[middle - 1]! + values[middle]!) / 2
-  const average =
-    values.length === 0 ? null : values.reduce((sum, value) => sum + value, 0) / values.length
-  const candidates = candidatesOf(round.deck.cards, median, average)
-
-  const numbered = tallies.filter((tally) => {
-    const card = hand.find((candidate) => candidate.label === tally.label)
-    return card !== undefined && card.value !== null
-  })
+  const tallies = summary?.counts ?? []
+  const voters = summary?.voters ?? 0
+  const numbered = tallies.filter((tally) => tally.value !== null)
   const split = numbered.length > 1
-  const offered = new Set(candidates.map((card) => card.label))
-  const apart = outcomeOf(round)?.outcome === 'split'
+  const offered = new Set((summary?.candidates ?? []).map((card) => card.label))
+  const apart = summary?.outcome === 'split'
   const lowLabel = split ? numbered[0]!.label : null
   const highLabel = split ? numbered.at(-1)!.label : null
   const groups: Group[] = tallies.map((tally) => {
@@ -208,46 +143,26 @@ export function resultOf(input: {
       .map((vote) => vote.seat)
       .toSorted((a, b) => (orderOf.get(a) ?? a) - (orderOf.get(b) ?? b))
       .map((seat) => nameOf.get(seat) ?? ''),
-    outcome: revealed ? outcomeOf(round) : null,
+    outcome: outcomeFrom(summary),
     low: groups.find((group) => group.lowest) ?? null,
     high: groups.find((group) => group.highest) ?? null,
     top,
-    median,
-    average,
-    figures: figuresOf(round),
-    candidates: revealed ? candidates : [],
-    suggested: split ? (candidates.at(-1) ?? null) : null,
+    median: summary?.median ?? null,
+    average: summary?.average ?? null,
+    figures: summary?.figures ?? { no: round.no, voters: 0, agreement: 0, apart: 0 },
+    candidates: summary?.candidates ?? [],
+    suggested: summary?.suggested ?? null,
     history: rounds
       .filter((candidate) => candidate.state === 'revealed')
       .toSorted((a, b) => a.no - b.no)
-      .map(figuresOf),
+      .map((candidate) => summarize(candidate).figures),
   }
 }
 
-/** The cards a room may decide on: see `Result.candidates`. */
-function candidatesOf(
-  deck: readonly Card[],
-  median: number | null,
-  average: number | null,
-): readonly Card[] {
-  if (median === null || average === null) return []
-  const cards = deck.filter((card) => card.value !== null)
-  if (cards.length === 0) return []
-  const low = Math.min(median, average)
-  const high = Math.max(median, average)
-  const from = Math.max(
-    0,
-    cards.findLastIndex((card) => card.value! <= low),
-  )
-  const over = cards.findIndex((card) => card.value! >= high)
-  const to = Math.max(from, over === -1 ? cards.length - 1 : over)
-  const span = cards.slice(from, to + 1)
-  if (span.length <= 3) return span
-  // A wide span keeps its two ends and the card closest to the average between them.
-  let nearest = span[1]!
-  for (const card of span.slice(1, -1))
-    if (Math.abs(card.value! - average) < Math.abs(nearest.value! - average)) nearest = card
-  return [span[0]!, nearest, span.at(-1)!]
+/** The outcome with the labels of its ends, which the words of a range read. */
+function outcomeFrom(summary: RoundSummary | null): Result['outcome'] {
+  if (summary === null || summary.outcome === null || summary.ends === null) return null
+  return { outcome: summary.outcome, low: summary.ends.low, high: summary.ends.high }
 }
 
 const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
