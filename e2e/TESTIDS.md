@@ -89,6 +89,7 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `timer` | the round timer's ring; `data-seconds` is what is left |
 | `vote-meter` | "n of m voted", one segment per player |
 | `deck` | the hand of cards, drawn by the table while the round is open and the seat is a player |
+| `key-hint` | the badge with a card's key on a card of the hand, only while the keyboard is in use (decoration, `aria-hidden`) |
 | `card` | one card of the hand; `data-card` is its label; `aria-pressed` for your vote |
 | `clear-vote` | button: take your vote back |
 | `reveal` | button: reveal the cards |

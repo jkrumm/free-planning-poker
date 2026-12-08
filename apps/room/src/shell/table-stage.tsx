@@ -7,6 +7,7 @@ import {
   fxOf,
   Table,
   tableEffects,
+  tableKeyHints,
   tableMessages,
   tablePreferences,
   tableView,
@@ -15,6 +16,7 @@ import { Drawn } from './drawn.tsx'
 import { useBoxSize } from './layout.ts'
 import { useRoomContext } from './room-context.tsx'
 import { useFeatures } from './registry.ts'
+import { useKeyboardInUse } from './use-keyboard-in-use.ts'
 import { useRoomClock } from './use-room-clock.ts'
 
 /** The table's clock moves only while the round counts down to something: the reveal countdown or the round timer. */
@@ -36,6 +38,8 @@ export function TableStage() {
   const round = view === null ? null : currentRound(view)
   const counting = round !== null && (round.countdown !== null || round.timerEndsAt !== null)
   const now = useRoomClock(counting ? TICK_MS : null)
+  // The hand's cards show their keys only to a person who is using the keyboard.
+  const keyboard = useKeyboardInUse()
   // Nothing sounds right after the person's own welcome: what the view brings then is not news. On the room's clock.
   const quietUntil =
     state.welcomedAt === null ? null : state.welcomedAt + NOTICE_QUIET_MS + state.clockOffset
@@ -70,6 +74,7 @@ export function TableStage() {
             }}
             effects={tableEffects(state.effects)}
             docked
+            {...(keyboard && round !== null ? { keyHints: tableKeyHints(round.deck) } : {})}
             {...(quietUntil === null ? {} : { quietUntil })}
             {...(Center === undefined ? {} : { center: <Center /> })}
           />

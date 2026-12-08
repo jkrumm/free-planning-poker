@@ -9,7 +9,15 @@
  * reaction the table throws goes out as an effect (`fxOf`).
  */
 import type { Prefs, RoomEffect } from '@fpp/room-client'
-import { type Card, type Command, type Fx, type View } from '@fpp/room-core/types'
+import {
+  type Card,
+  type Command,
+  type Deck,
+  type Fx,
+  SPECIAL_CARDS,
+  type View,
+} from '@fpp/room-core/types'
+import { keyOf } from '@fpp/room-core/view'
 import type {
   Intent,
   Preferences,
@@ -67,6 +75,15 @@ const statusText = (seat: SeatStatus): string => {
       return t`revealed`
   }
 }
+/** The key of every card the hand can hold, by label: what the table's badges show (room-core `keyOf`). */
+export const tableKeyHints = (deck: Deck): ReadonlyMap<string, string> =>
+  new Map(
+    [...deck.cards, ...SPECIAL_CARDS].flatMap((card) => {
+      const key = keyOf(card)
+      return key === undefined ? [] : [[card.label, key] as const]
+    }),
+  )
+
 /** A card's spoken name. */
 const cardName = (shown: Card): string =>
   shown.label === '?' ? t`Abstain` : shown.label === '☕' ? t`Break` : shown.label

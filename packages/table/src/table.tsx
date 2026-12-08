@@ -190,6 +190,7 @@ function Felt({
   center,
   docked = false,
   part = 'all',
+  keyHints,
   round,
   playful,
   consensus,
@@ -696,6 +697,7 @@ function Felt({
             '--ch': px(layout.hand.h),
             '--d': dealing ? DELAY.hand(nth) : DELAY.none,
           }
+          const typed = keyHints?.get(card.label)
           return (
             <span
               key={card.label}
@@ -717,6 +719,11 @@ function Felt({
               >
                 <Face label={card.label} />
               </Pressable>
+              {typed === undefined ? null : (
+                <span className={styles.keyHint} data-testid="key-hint" aria-hidden="true">
+                  {typed}
+                </span>
+              )}
             </span>
           )
         })}

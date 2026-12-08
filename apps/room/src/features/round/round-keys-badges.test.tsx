@@ -46,9 +46,10 @@ describe('the key badges of the hand', () => {
     const { world, close } = await table(['Ann'], 72)
     await flush(async () => {
       const target = document.activeElement ?? document.body
-      target.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'k', code: 'KeyK', ctrlKey: true, bubbles: true }),
-      )
+      for (const type of ['keydown', 'keyup'])
+        target.dispatchEvent(
+          new KeyboardEvent(type, { key: 'k', code: 'KeyK', ctrlKey: true, bubbles: true }),
+        )
     })
     await world.advance(500)
     const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!
