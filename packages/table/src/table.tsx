@@ -232,15 +232,13 @@ function Felt({
     readonly anchor: HTMLElement
   } | null>(null)
 
-  // The result beside the table, widened over the felt until the next round.
-  const [widened, setExpanded] = useState(false)
+  // The result beside the table, widened over the felt until the next round (a reset starts one too, with a new id).
+  const [expanded, setExpanded] = useState(false)
   const [expandedIn, setExpandedIn] = useState(round.id)
   if (expandedIn !== round.id) {
     setExpandedIn(round.id)
     setExpanded(false)
   }
-  // Only a revealed result carries the button, so a round that is voting again (a reset keeps its id) is not wide.
-  const expanded = widened && revealed
 
   // The countdown to an automatic reveal: the seconds left, and how much of the whole is left for its ring.
   const left = round.countdown === null ? null : Math.max(0, round.countdown.endsAt - now)
