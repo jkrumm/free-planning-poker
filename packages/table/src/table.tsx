@@ -34,7 +34,8 @@ import {
   type SeatIndex,
   type VoteView,
 } from '@fpp/room-core/types'
-import type { SeatStatus, TableProps } from './contract.ts'
+import { seatStatus } from '@fpp/room-core/view'
+import type { TableProps } from './contract.ts'
 import { Back, Face, cardVars } from './card.tsx'
 import { Celebration } from './celebration.tsx'
 import { useFeel, type Moment } from './feel.ts'
@@ -64,15 +65,6 @@ const ResultPanel = lazy(() =>
 const Spectators = lazy(() =>
   import('./voters.tsx').then((module) => ({ default: module.Spectators })),
 )
-
-const statusOf = (seat: Seat, vote: VoteView | undefined, round: RoundView): SeatStatus => {
-  if (seat.role === 'spectator') return 'spectator'
-  if (seat.presence === 'away') return 'away'
-  if (seat.presence === 'reconnecting') return 'reconnecting'
-  if (seat.presence === 'gone') return 'gone'
-  if (round.state === 'revealed') return vote === undefined ? 'waiting' : 'revealed'
-  return vote === undefined ? 'waiting' : 'voted'
-}
 
 const TEXT: Record<TextStep, string | undefined> = {
   md: styles.textMd,
@@ -466,7 +458,7 @@ function Felt({
     <ul className={styles.seats}>
       {view.seats.map((seat) => {
         const vote = votes.get(seat.index)
-        const status = statusOf(seat, vote, round)
+        const status = seatStatus(view, seat).status
         const self = seat.index === view.self
         const label = messages.seat({ name: seat.name, self, status })
         const order = orderOf.get(seat.index)

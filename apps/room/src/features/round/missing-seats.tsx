@@ -1,11 +1,11 @@
 import { LIMITS } from '@fpp/room-core/types'
+import { seatStatus, type Voter } from '@fpp/room-core/view'
 import { useLingui } from '@lingui/react/macro'
 import { Button } from 'basalt-ui/ui/button'
 import { Bell } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useAppEnv } from '../../app-env.tsx'
 import { useRoomContext } from '../../shell/room-context.tsx'
-import type { Voter } from './round.rules.ts'
 
 /**
  * Who has not voted, away and reconnecting players named as such, each with a poke any seat may send. The room takes one effect per seat in 2 s, so after one
@@ -21,6 +21,7 @@ export function MissingSeats(props: { readonly voters: readonly Voter[] }) {
     const handle = timers.setTimeout(() => setResting(null), LIMITS.fxIntervalMs)
     return () => timers.clearTimeout(handle)
   }, [resting, timers])
+  if (view === null) return null
   const missing = props.voters.filter((voter) => !voter.voted)
   return (
     <div data-testid="missing" className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -28,13 +29,10 @@ export function MissingSeats(props: { readonly voters: readonly Voter[] }) {
       <ul className="contents">
         {missing.map(({ seat }) => {
           const name = seat.name
-          const own = seat.index === view?.self
-          const absent =
-            seat.presence === 'away'
-              ? t`away`
-              : seat.presence === 'reconnecting'
-                ? t`reconnecting`
-                : null
+          const own = seat.index === view.self
+          const { absent } = seatStatus(view, seat)
+          const label =
+            absent === 'away' ? t`away` : absent === 'reconnecting' ? t`reconnecting` : null
           return (
             <li
               key={seat.index}
@@ -50,7 +48,7 @@ export function MissingSeats(props: { readonly voters: readonly Voter[] }) {
                   data-testid="poke"
                   aria-label={t`Poke ${name}`}
                   disabled={
-                    resting !== null || seat.presence === 'reconnecting' || state.status !== 'live'
+                    resting !== null || absent === 'reconnecting' || state.status !== 'live'
                   }
                   focusableWhenDisabled
                   onClick={() => {
@@ -62,8 +60,8 @@ export function MissingSeats(props: { readonly voters: readonly Voter[] }) {
                   {name}
                 </Button>
               )}
-              {absent === null ? null : (
-                <span className="text-xs text-muted-foreground">{absent}</span>
+              {label === null ? null : (
+                <span className="text-xs text-muted-foreground">{label}</span>
               )}
             </li>
           )

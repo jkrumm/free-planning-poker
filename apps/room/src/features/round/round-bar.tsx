@@ -1,16 +1,16 @@
 import type { View } from '@fpp/room-core/types'
-import { activeTopicOf, currentRound } from '@fpp/room-core/view'
+import { activeTopicOf, currentRound, roundStatus, type Voter } from '@fpp/room-core/view'
 import { useLingui } from '@lingui/react/macro'
 import { Button } from 'basalt-ui/ui/button'
 import { Card } from 'basalt-ui/ui/card'
 import { Meter } from 'basalt-ui/ui/meter'
 import { ArrowRight, Eye, Undo2 } from 'lucide-react'
 import { useRoomContext } from '../../shell/room-context.tsx'
+import { tableView } from '../../own-view.ts'
 import { useRoomClock } from '../../shell/use-room-clock.ts'
 import { MissingSeats } from './missing-seats.tsx'
 import { RevealConfirm } from './reveal-confirm.tsx'
 import { Elapsed, RevealCountdown, RoundTimer } from './round-clocks.tsx'
-import { namesMissing, thinkingOf, votersOf, type Voter } from './round.rules.ts'
 import { TableResult } from './table-result.tsx'
 import { TopicTitle } from './topic-title.tsx'
 import { usePoked, useRoundVoice } from './use-round-voice.ts'
@@ -33,15 +33,13 @@ function Bar(props: { readonly view: View }) {
   const voting = round.state === 'voting'
   const counting = round.countdown !== null || round.timerEndsAt !== null
   const now = useRoomClock(voting ? (counting ? 250 : 1_000) : null)
-  const voters = votersOf(view, round, state.ownVote)
-  const voted = voters.filter((voter) => voter.voted).length
+  const status = roundStatus(tableView(view, state.ownVote), now)
+  const { voters } = status
   const own = voters.find((voter) => voter.seat.index === view.self)
   const progress = useRoundVoice(round, voters)
   usePoked(voters)
   const roundNo = round.no
   const id = round.id
-  // A decision on this round wins over voting again: the room refuses it.
-  const revotable = !voting && topic?.final?.round !== id
   return (
     <Card>
       <section
@@ -78,7 +76,7 @@ function Bar(props: { readonly view: View }) {
               <Button
                 variant="primary"
                 data-testid="reveal"
-                disabled={voted === 0}
+                disabled={!status.canReveal}
                 onClick={() => void run({ type: 'poker.reveal', payload: { round: id } })}
               >
                 <Eye aria-hidden className="size-icon" />
@@ -88,7 +86,7 @@ function Bar(props: { readonly view: View }) {
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-end gap-2 pointer-coarse:gap-y-4">
-            {revotable ? (
+            {status.canRevote ? (
               <Button
                 data-testid="revote"
                 onClick={() => void run({ type: 'poker.revote', payload: { round: id } })}
@@ -107,10 +105,10 @@ function Bar(props: { readonly view: View }) {
             </Button>
           </div>
         )}
-        {namesMissing(round, voters, now) ? <MissingSeats voters={voters} /> : null}
+        {status.missing ? <MissingSeats voters={voters} /> : null}
         {voting ? null : <TableResult round={round} topic={topic} />}
       </section>
-      <RevealConfirm round={round} thinking={thinkingOf(voters)} />
+      <RevealConfirm round={round} thinking={status.thinking} />
     </Card>
   )
 }

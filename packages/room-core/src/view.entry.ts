@@ -6,9 +6,13 @@ export {
   currentRound,
   evolveView,
   latestRound,
+  MISSING_AFTER_MS,
   ownSeat,
+  roundStatus,
+  seatStatus,
   withOwnVote,
 } from './view.ts'
+export type { RoundStatus, SeatState, SeatStatus, Voter } from './view.ts'
 export { buildDecidedResult, buildRevealedResult, distribution, isConsensus } from './result.ts'
 export type { ResultInput } from './result.ts'
 export { parseTopicLine, parseTopicLines, refFromUrl } from './paste.ts'

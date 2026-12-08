@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { DECKS } from '../src/decks.ts'
-import type { Presence, Role, RoundView, Seat, SeatIndex, View } from '../src/protocol/types.ts'
+import type { Presence, Role, RoundView, Seat, View } from '../src/protocol/types.ts'
+import type { SeatIndex } from '../src/values.ts'
 import { MISSING_AFTER_MS, roundStatus, seatStatus } from '../src/view.ts'
 
 const seat = (index: number, role: Role = 'player', presence: Presence = 'active'): Seat =>

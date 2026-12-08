@@ -1,10 +1,10 @@
 import type { RoundView } from '@fpp/room-core/types'
-import { distribution, isConsensus } from '@fpp/room-core/view'
+import { distribution, isConsensus, type Voter } from '@fpp/room-core/view'
 import { plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { useEffect, useRef } from 'react'
 import { useRoomContext } from '../../shell/room-context.tsx'
-import { spreadOf, type Voter } from './round.rules.ts'
+import { spreadOf } from './round.rules.ts'
 
 /**
  * The live region's two lines of a round: how many have voted, and after the reveal the result. Nothing before the
