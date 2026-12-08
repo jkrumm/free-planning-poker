@@ -15,7 +15,7 @@ msgstr "编辑议题：{title}"
 msgid "{left, plural, one {Revealing in # second} other {Revealing in # seconds}}"
 msgstr "{left, plural, other {# 秒后亮牌}}"
 
-#: ../../apps/room/src/features/round/reveal-confirm.tsx
+#: ../../apps/room/src/features/round/reveal-dialog.tsx
 msgid "Reveal anyway"
 msgstr "仍然亮牌"
 
@@ -32,7 +32,7 @@ msgstr "暂离"
 msgid "Edit the topic"
 msgstr "编辑议题"
 
-#: ../../apps/room/src/features/round/reveal-confirm.tsx
+#: ../../apps/room/src/features/round/reveal-dialog.tsx
 msgid "Keep voting"
 msgstr "继续投票"
 
@@ -124,7 +124,7 @@ msgstr "取消亮牌"
 msgid "reconnecting"
 msgstr "重新连接中"
 
-#: ../../apps/room/src/features/round/reveal-confirm.tsx
+#: ../../apps/room/src/features/round/reveal-dialog.tsx
 msgid "{thinking, plural, one {# still thinking. Reveal anyway?} other {# still thinking. Reveal anyway?}}"
 msgstr "{thinking, plural, other {还有 # 人在思考。仍然亮牌？}}"
 
@@ -141,7 +141,7 @@ msgstr "剩余"
 msgid "Time in this round"
 msgstr "本轮用时"
 
-#: ../../apps/room/src/features/round/reveal-confirm.tsx
+#: ../../apps/room/src/features/round/reveal-dialog.tsx
 msgid "Everyone has voted. Reveal the cards?"
 msgstr "所有人都已投票。现在亮牌吗？"
 

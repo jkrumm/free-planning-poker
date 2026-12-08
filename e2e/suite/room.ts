@@ -130,6 +130,10 @@ export const seatOf = (page: Page, name: string): Locator =>
 /** The row of the seat this page belongs to. */
 export const ownSeat = (page: Page): Locator => page.locator('[data-testid=seat][data-self=true]')
 
+/** The keys and the command palette are bound: their code follows the table, so a test presses none before this. */
+export const expectKeys = (page: Page) =>
+  expect(page.getByTestId('room')).toHaveAttribute('data-keys', 'ready')
+
 /** Opens the settings sheet. It covers the table: close it before playing. */
 export const openSettings = async (page: Page) => {
   await page.getByTestId('open-settings').click()

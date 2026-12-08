@@ -1,10 +1,11 @@
 import { msg } from '@lingui/core/macro'
+import { deferred } from '../../shell/deferred.tsx'
 import { defineFeature } from '../../shell/feature.ts'
 import { InviteButton } from './invite-button.tsx'
 import { InviteCenter } from './invite-center.tsx'
-import { LockSection } from './lock-section.tsx'
-import { LockedScreen } from './locked-screen.tsx'
 
+const LockSection = deferred(() => import('./lock-section.tsx'), 'LockSection')
+const LockedScreen = deferred(() => import('./locked-screen.tsx'), 'LockedScreen')
 /**
  * Inviting and the lock: the bar's Invite, the invitation at the centre of an empty table, locking in the settings
  * sheet and the locked room's screen.

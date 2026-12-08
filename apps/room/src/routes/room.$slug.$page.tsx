@@ -1,4 +1,5 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
+import { useDrawn } from '../shell/drawn.tsx'
 
 /** The registry, loaded with the room and never with the entry (scripts/budget.ts). */
 const registry = () => import('../shell/registry.ts')
@@ -16,5 +17,6 @@ export const Route = createFileRoute('/room/$slug/$page')({
 
 function FeaturePage() {
   const { Page } = Route.useRouteContext()
+  useDrawn()
   return <Page />
 }

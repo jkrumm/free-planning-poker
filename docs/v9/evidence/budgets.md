@@ -7,6 +7,7 @@ The speed targets that fail a pull request. `make budgets` runs all of them and 
 | Budget | Limit | Tool and config | Runs in CI |
 |-|-|-|-|
 | Room entry JavaScript | 180 kB gzip | size-limit, `apps/room/.size-limit.js` (`make size-room`) | job `check`, inside `make check`'s build |
+| Room JavaScript before the first seat | 300 kB gzip | the same | the same |
 | A site page's JavaScript outside islands | 12 kB gzip | size-limit, `apps/site/.size-limit.js` (`make size-site`) | job `site`, inside `make site` |
 | Site lab run: `/`, `/guide`, `/self-hosting` (mobile), `/` (desktop) | LCP 2000 ms, CLS 0.1, TBT 200 ms | Lighthouse CI, `scripts/budgets/lighthouserc.cjs` (`make lab-site`) | job `site` |
 | Room shell lab run: `/room`, `/room/<fresh slug>` (mobile) | the same | the same (`make lab-room`) | job `lab-room` |
@@ -15,7 +16,8 @@ kB are thousands of bytes.
 
 ## What counts
 
-- **Room entry.** The shell's module script and every chunk it preloads (`apps/room/scripts/budget.ts`), 30 files today. A route, a language's catalogue, the feature registry and the table load on demand and are not counted. The gate therefore does not see a heavy import into the room's own chunks: see "Not covered".
+- **Room entry.** The shell's module script and every chunk it preloads (`apps/room/scripts/budget.ts`), 41 files today. A route, a language's catalogue, the feature registry and the table load on demand and are not counted. A heavy import into the room's own chunks is the next gate's.
+- **To the first seat.** The entry, then the room's route, the table's route, the feature registry, the table and the English catalogues, each with its static imports (`firstSeatFiles` in `apps/room/scripts/budget.ts`, from Vite's manifest), 109 files today. What a feature does not draw with the first seat (panels, settings, sheets, the command palette, dialogs) is a chunk behind `deferred` (`apps/room/src/shell/deferred.tsx`): fetched after the table is drawn. The figure is of the static graph at a phone's width, so a `deferred` part drawn with the first seat loads unseen: from 1100 px the panels are, and neither gate counts them.
 - **Site pages.** Every inline script that is not data, and every script file of the build that the page names, with its static imports, outside `<astro-island>`. All four outputs of the build are measured; the fixture builds carry Umami's inline hook, as a production deploy with analytics does.
 - **Umami's tracker** is not counted: Umami serves it under `/api/u`, so no pull request changes it. At about 4 kB the largest page would still be under the limit with it.
 
@@ -35,7 +37,8 @@ Measured on 2026-12-07 on the development host.
 
 | Budget | Now | Limit | Headroom |
 |-|-|-|-|
-| Room entry JavaScript | 146.06 kB | 180 kB | 33.94 kB |
+| Room entry JavaScript | 148.56 kB | 180 kB | 31.44 kB |
+| Room JavaScript before the first seat (2026-12-08; 546.96 kB before) | 293.72 kB | 300 kB | 6.28 kB |
 | Site JavaScript, largest page (landing, with analytics) | 7.42 kB | 12 kB | 4.58 kB |
 | Site JavaScript, every other page | 3.56 kB at most | 12 kB | 8.44 kB |
 
@@ -64,9 +67,11 @@ Each regression was planted on a scratch branch, ran in CI on 2026-12-07 and was
 | A 300 px block inserted above the room after load | 47925024332 | `lab-room` | `/room`: CLS 0.365 / limit 0.100 OVER |
 | A 300 ms task after the room shell's first frame | 47925049545 | `lab-room` | `/room`: LCP 7563 ms OVER, TBT 1000 ms OVER |
 
+The first-seat gate came later and was proven on the development host on 2026-12-08: with the Insights panel imported statically, `make size-room` printed room to the first seat, 120 files: 446.61 kB / limit 300.00 kB OVER and failed.
+
 ## Not covered
 
-About 545 kB gzip of JavaScript is requested before the first seat of a joined room renders (2026-12-07, Chromium at 360 px against a local stack): the entry's 146 kB, then the room's route, the feature registry with its charts (121 kB) and the sheets, menus and selects. No gate holds that figure; reducing it is its own work.
+The room's two figures are of the build. In a browser (Chromium against a local stack, 2026-12-08, a returning player) the first seat was preceded by 110 script files and 293 kB gzip at 360 px, and by 129 files and 467 kB at 1440 px, where the panels and their charts stand beside the table; on 2026-12-07 it was 97 files and 545 kB at 360 px. Whether 180 kB should cap the wider set is the owner's open decision.
 
 ## Time in CI
 

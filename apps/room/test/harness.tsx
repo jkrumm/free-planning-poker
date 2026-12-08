@@ -37,6 +37,7 @@ import { AppEnvProvider, type AppEnv } from '../src/app-env.tsx'
 import { activatorOf, i18n, type Catalogues } from '../src/i18n.ts'
 import { routeErrorRecorder } from '../src/features/errors/capture.ts'
 import { createAppRouter } from '../src/router.ts'
+import { loadDeferred } from '../src/shell/deferred.tsx'
 import type { RoomFeature } from '../src/shell/feature.ts'
 import { FEATURES, FeaturesProvider } from '../src/shell/registry.ts'
 
@@ -266,6 +267,8 @@ export async function openSeat(
     readonly features?: readonly RoomFeature[]
   },
 ): Promise<Seat> {
+  // What the room fetches on its own after the first seat is here already: no test waits for a file.
+  await loadDeferred()
   const storage = memoryStorage()
   const sockets: Seat['sockets'] = []
   const copied: Seat['copied'] = []

@@ -3,19 +3,26 @@ import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { useNavigate } from '@tanstack/react-router'
 import { Alert } from 'basalt-ui/ui/alert'
+import { Button } from 'basalt-ui/ui/button'
 import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react'
 import { useAppEnv } from '../app-env.tsx'
+import { routeErrorRecorder } from '../features/errors/capture.ts'
 import { usePrefs } from '../prefs.ts'
 import { useAnnouncer } from './announcer.tsx'
 import { RoomBar } from './bar.tsx'
+import { deferred, prefetchDeferred, usePartFailure } from './deferred.tsx'
 import { layoutOf, useBoxSize } from './layout.ts'
-import { RoomPalette } from './palette.tsx'
+import { PanelCard } from './panel-card.tsx'
 import { PeopleRail } from './people-rail.tsx'
 import { contributions, useFeatures } from './registry.ts'
 import { type CommandGate, RoomContextProvider, type RoomContextValue } from './room-context.tsx'
-import { PanelCard, PanelSheet, SettingsSheet } from './sheets.tsx'
 import { OPEN_STATUSES, SHELL_SCREENS } from './status.tsx'
 import { useRoom } from './use-room.ts'
+
+// What lies over the table follows it: the sheets, and the command palette with its keys.
+const RoomPalette = deferred(() => import('./palette.tsx'), 'RoomPalette')
+const PanelSheet = deferred(() => import('./sheets.tsx'), 'PanelSheet')
+const SettingsSheet = deferred(() => import('./sheets.tsx'), 'SettingsSheet')
 
 /** How long a passing notice stays above the table. */
 const NOTICE_MS = 6_000
@@ -61,8 +68,16 @@ export function RoomShell(props: { readonly slug: string; readonly children: Rea
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [panel, setPanel] = useState<string | null>(null)
   const [paletteOpen, setPaletteOpen] = useState(false)
+  // What is not part of the first seat is mounted and fetched once the content is on screen (deferred.tsx).
+  const [drawn, setDrawn] = useState(false)
+  const [keys, setKeys] = useState(false)
   const { announce, region } = useAnnouncer()
-  const { timers } = useAppEnv().ports
+  const env = useAppEnv()
+  const { timers } = env.ports
+  const failure = usePartFailure()
+  useEffect(() => {
+    if (failure !== undefined) routeErrorRecorder(env.telemetry)(failure)
+  }, [failure, env.telemetry])
   const gates = useRef(new Set<CommandGate>())
   // A new notice is a new object, so the same words said twice stay another full while.
   const [passing, setPassing] = useState<{ readonly text: string } | null>(null)
@@ -137,6 +152,11 @@ export function RoomShell(props: { readonly slug: string; readonly children: Rea
     announce,
     layout,
     openSettings: () => setSettingsOpen(true),
+    drawn,
+    contentDrawn: () => {
+      setDrawn(true)
+      prefetchDeferred()
+    },
   }
 
   const Screen = left
@@ -154,6 +174,7 @@ export function RoomShell(props: { readonly slug: string; readonly children: Rea
         ref={frame}
         data-testid="room"
         data-layout={layout}
+        data-keys={keys ? 'ready' : undefined}
         className="flex min-h-dvh flex-col bg-background"
       >
         {/* A switch to another room draws everything anew, so nothing a feature holds of the last room stays. The
@@ -178,6 +199,16 @@ export function RoomShell(props: { readonly slug: string; readonly children: Rea
                 {notice.kind === 'offline'
                   ? t`You are offline. Try again when the connection is back.`
                   : t`The room did not accept that. Try again.`}
+              </Alert>
+            )}
+            {failure === undefined ? null : (
+              <Alert tone="warn" title={t`Part of the room did not load`} data-testid="part-failed">
+                <div className="flex flex-col items-start gap-3">
+                  <p>{t`Check your connection and reload the page.`}</p>
+                  <Button variant="secondary" data-testid="part-reload" onClick={env.reload}>
+                    {t`Reload page`}
+                  </Button>
+                </div>
               </Alert>
             )}
             {passing === null ? null : (
@@ -218,17 +249,28 @@ export function RoomShell(props: { readonly slug: string; readonly children: Rea
               </div>
             )}
           </main>
-          <PanelSheet
-            feature={open && !wide ? panel : null}
-            onClose={() => setPanel(null)}
-            layout={layout}
-          />
-          <SettingsSheet
-            open={settingsOpen}
-            onClose={() => setSettingsOpen(false)}
-            layout={layout}
-          />
-          <RoomPalette room={context} open={paletteOpen} onOpenChange={setPaletteOpen} />
+          {drawn || panel !== null ? (
+            <PanelSheet
+              feature={open && !wide ? panel : null}
+              onClose={() => setPanel(null)}
+              layout={layout}
+            />
+          ) : null}
+          {drawn || settingsOpen ? (
+            <SettingsSheet
+              open={settingsOpen}
+              onClose={() => setSettingsOpen(false)}
+              layout={layout}
+            />
+          ) : null}
+          {drawn || paletteOpen ? (
+            <RoomPalette
+              room={context}
+              open={paletteOpen}
+              onOpenChange={setPaletteOpen}
+              onBound={() => setKeys(true)}
+            />
+          ) : null}
           {region}
           {features.map(({ id, observer: Observer }) =>
             Observer === undefined ? null : <Observer key={id} />,

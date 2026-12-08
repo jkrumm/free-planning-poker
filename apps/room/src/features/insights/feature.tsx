@@ -1,7 +1,8 @@
 import { msg } from '@lingui/core/macro'
+import { deferred } from '../../shell/deferred.tsx'
 import { defineFeature } from '../../shell/feature.ts'
-import { InsightsPanel } from './panel.tsx'
 
+const InsightsPanel = deferred(() => import('./panel.tsx'), 'InsightsPanel')
 /**
  * The room's history as figures: rounds per session, the share of rounds with consensus, the typical spread, the time to
  * reveal and how often each card wins (docs/v9/UX.md, Insights). One panel; it reads `GET /api/rooms/:slug/topics` and

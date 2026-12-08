@@ -15,7 +15,7 @@ msgstr "Edit topic: {title}"
 msgid "{left, plural, one {Revealing in # second} other {Revealing in # seconds}}"
 msgstr "{left, plural, one {Revealing in # second} other {Revealing in # seconds}}"
 
-#: ../../apps/room/src/features/round/reveal-confirm.tsx
+#: ../../apps/room/src/features/round/reveal-dialog.tsx
 msgid "Reveal anyway"
 msgstr "Reveal anyway"
 
@@ -32,7 +32,7 @@ msgstr "away"
 msgid "Edit the topic"
 msgstr "Edit the topic"
 
-#: ../../apps/room/src/features/round/reveal-confirm.tsx
+#: ../../apps/room/src/features/round/reveal-dialog.tsx
 msgid "Keep voting"
 msgstr "Keep voting"
 
@@ -124,7 +124,7 @@ msgstr "Cancel the reveal"
 msgid "reconnecting"
 msgstr "reconnecting"
 
-#: ../../apps/room/src/features/round/reveal-confirm.tsx
+#: ../../apps/room/src/features/round/reveal-dialog.tsx
 msgid "{thinking, plural, one {# still thinking. Reveal anyway?} other {# still thinking. Reveal anyway?}}"
 msgstr "{thinking, plural, one {# still thinking. Reveal anyway?} other {# still thinking. Reveal anyway?}}"
 
@@ -141,7 +141,7 @@ msgstr "left"
 msgid "Time in this round"
 msgstr "Time in this round"
 
-#: ../../apps/room/src/features/round/reveal-confirm.tsx
+#: ../../apps/room/src/features/round/reveal-dialog.tsx
 msgid "Everyone has voted. Reveal the cards?"
 msgstr "Everyone has voted. Reveal the cards?"
 

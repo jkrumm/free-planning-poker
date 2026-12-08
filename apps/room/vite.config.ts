@@ -58,5 +58,5 @@ export default defineConfig({
   ],
   resolve: { dedupe: ['react', 'react-dom'] },
   server: { port: 7739, proxy: { '/api': { target: 'http://localhost:7740', ws: true } } },
-  build: { outDir: 'dist', emptyOutDir: true },
+  build: { outDir: 'dist', emptyOutDir: true, manifest: true },
 })

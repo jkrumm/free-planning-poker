@@ -15,7 +15,7 @@ msgstr "Modifier le sujet : {title}"
 msgid "{left, plural, one {Revealing in # second} other {Revealing in # seconds}}"
 msgstr "{left, plural, one {Révélation dans # seconde} many {Révélation dans # secondes} other {Révélation dans # secondes}}"
 
-#: ../../apps/room/src/features/round/reveal-confirm.tsx
+#: ../../apps/room/src/features/round/reveal-dialog.tsx
 msgid "Reveal anyway"
 msgstr "Révéler quand même"
 
@@ -32,7 +32,7 @@ msgstr "absent"
 msgid "Edit the topic"
 msgstr "Modifier le sujet"
 
-#: ../../apps/room/src/features/round/reveal-confirm.tsx
+#: ../../apps/room/src/features/round/reveal-dialog.tsx
 msgid "Keep voting"
 msgstr "Continuer à voter"
 
@@ -124,7 +124,7 @@ msgstr "Annuler la révélation"
 msgid "reconnecting"
 msgstr "reconnexion"
 
-#: ../../apps/room/src/features/round/reveal-confirm.tsx
+#: ../../apps/room/src/features/round/reveal-dialog.tsx
 msgid "{thinking, plural, one {# still thinking. Reveal anyway?} other {# still thinking. Reveal anyway?}}"
 msgstr "{thinking, plural, one {# réfléchit encore. Révéler quand même ?} many {# réfléchissent encore. Révéler quand même ?} other {# réfléchissent encore. Révéler quand même ?}}"
 
@@ -141,7 +141,7 @@ msgstr "restant"
 msgid "Time in this round"
 msgstr "Durée de ce tour"
 
-#: ../../apps/room/src/features/round/reveal-confirm.tsx
+#: ../../apps/room/src/features/round/reveal-dialog.tsx
 msgid "Everyone has voted. Reveal the cards?"
 msgstr "Tout le monde a voté. Révéler les cartes ?"
 
