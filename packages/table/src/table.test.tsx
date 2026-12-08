@@ -16,7 +16,14 @@ import { CONTAINERS, SCENARIOS } from './scenarios.ts'
 import { joinNames } from './result.ts'
 import { PokerTable } from './table.tsx'
 
-function render(view: View, now: number, size: TableSize, docked = false, messages = MESSAGES) {
+function render(
+  view: View,
+  now: number,
+  size: TableSize,
+  docked = false,
+  messages = MESSAGES,
+  center?: string,
+) {
   const html = renderToStaticMarkup(
     <PokerTable
       view={view}
@@ -27,6 +34,7 @@ function render(view: View, now: number, size: TableSize, docked = false, messag
       onIntent={() => undefined}
       effects={[]}
       docked={docked}
+      center={center}
     />,
   )
   const page = new Window()
@@ -195,6 +203,14 @@ describe('a docked table, whose host draws the round’s top strip', () => {
     expect(resetsOf(document)[0]?.getAttribute('data-testid')).toBe('centre-reset')
     expect(buttons(document, MESSAGES.revote)).toHaveLength(0)
     expect(buttons(document, MESSAGES.next)).toHaveLength(0)
+  })
+
+  test('leaves the middle to the host’s content where it has some, such as the invitation', () => {
+    const { view, now } = lastFrames.get('9-voting')!
+    const document = render(view, now, CONTAINERS[0], true, MESSAGES, 'Invite your team')
+    expect(document.body.textContent).toContain('Invite your team')
+    expect(buttons(document, MESSAGES.reveal)).toHaveLength(0)
+    expect(resetsOf(document)).toHaveLength(0)
   })
 
   test('Reveal cards is secondary until every player voted, then primary', () => {
