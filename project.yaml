@@ -8,6 +8,9 @@ deploy:
     - { name: prod, host: vps, verify: make verify } # v1 (web, server, analytics) and the beta host
     - { name: next, host: vps, verify: make verify-next } # the beta host, next.free-planning-poker.com: /api/health
   hold: 10m # a master push changes nothing in production today; the beta host is rolled by CI
+# Every open row of docs/plan/ is filed on the first planning pass after it lands, its waits written as the Issue's edges and gates.
+# Back to the old way: `filing: ready` (software-factory docs/plan.md §Filing at merge).
+plan: { filing: merge }
 ship:
   - { via: pr } # master branch protection requires a PR and the check `ci`, see AGENTS.md §Deploy
 # A lead runs check-fast before each push; CI's `check` job runs `make check` on the pull request head (hosted runners: the repo is public).
