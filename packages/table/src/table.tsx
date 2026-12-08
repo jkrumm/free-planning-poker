@@ -163,7 +163,9 @@ export function PokerTable(props: TableProps) {
     },
   })
   const consensus = round !== undefined && revealed && summarize(round).consensus
-  const cheer = useFeel(view, thrown, preferences, props.quietUntil ?? null, props.now)
+  // A table in two parts is one table: the felt alone sounds, ticks and celebrates.
+  const felt = props.part === 'dock' ? { ...preferences, calm: true } : preferences
+  const cheer = useFeel(view, thrown, felt, props.quietUntil ?? null, props.now)
   if (round === undefined) return null
   return (
     <Felt
@@ -187,6 +189,7 @@ function Felt({
   onIntent,
   center,
   docked = false,
+  part = 'all',
   round,
   playful,
   consensus,
@@ -261,6 +264,7 @@ function Felt({
     reactionCount: playful ? messages.reactions.length : 0,
     docked,
     expanded,
+    part,
     settles: { count: candidates.length, grouped: messages.decide !== undefined },
   })
   const wide = layout.mode === 'wide'
@@ -351,7 +355,7 @@ function Felt({
         '--ci': print.ci,
         '--fx': px(from === undefined ? 0 : from.x - spot.x),
         '--fy': px(from === undefined ? 0 : from.y - spot.y),
-        '--fs': from === undefined ? 0.4 : thousandth(layout.hand.w / step.cardW),
+        '--fs': from === undefined ? 0.4 : thousandth(layout.hand.face.w / step.cardW),
         '--fo': from === undefined ? 0 : 1,
       }
       const body = (
@@ -673,50 +677,51 @@ function Felt({
 
   const decide = useCallback((card: Card) => onIntent({ type: 'settle', card }), [onIntent])
   const dealing = play && marks.turn === 'fresh'
-  const handView = handShown ? (
-    // The room's end-to-end suite finds the hand and its cards by these ids (e2e/TESTIDS.md): every table carries them.
-    <fieldset className={styles.hand} aria-label={messages.hand} data-testid="deck">
-      {hand.map((card, nth) => {
-        const place = layout.hand.cards[nth]
-        if (place === undefined) return null
-        const selected = mine?.label === card.label
-        const print = cardVars(layout.hand.w, card.label)
-        const style: Vars = {
-          '--x': px(place.x),
-          '--y': px(place.y),
-          '--fv': print.fv,
-          '--lat': print.lat,
-          '--ci': print.ci,
-          '--cw': px(layout.hand.w),
-          '--ch': px(layout.hand.h),
-          '--d': dealing ? DELAY.hand(nth) : DELAY.none,
-        }
-        return (
-          <span
-            key={card.label}
-            className={cx(
-              styles.atMid,
-              styles.handCard,
-              selected && styles.played,
-              dealing && styles.handIn,
-            )}
-            style={style}
-          >
-            <Pressable
-              className="w-full"
-              data-testid="card"
-              data-card={card.label}
-              aria-pressed={selected}
-              aria-label={messages.voteFor({ card, selected })}
-              onClick={() => onIntent(selected ? { type: 'clear' } : { type: 'vote', card })}
+  const handView =
+    handShown && part !== 'felt' ? (
+      // The room's end-to-end suite finds the hand and its cards by these ids (e2e/TESTIDS.md): every table carries them.
+      <fieldset className={styles.hand} aria-label={messages.hand} data-testid="deck">
+        {hand.map((card, nth) => {
+          const place = layout.hand.cards[nth]
+          if (place === undefined) return null
+          const selected = mine?.label === card.label
+          const print = cardVars(layout.hand.face.w, card.label)
+          const style: Vars = {
+            '--x': px(place.x),
+            '--y': px(place.y),
+            '--fv': print.fv,
+            '--lat': print.lat,
+            '--ci': print.ci,
+            '--cw': px(layout.hand.w),
+            '--ch': px(layout.hand.h),
+            '--d': dealing ? DELAY.hand(nth) : DELAY.none,
+          }
+          return (
+            <span
+              key={card.label}
+              className={cx(
+                styles.atMid,
+                styles.handCard,
+                selected && styles.played,
+                dealing && styles.handIn,
+              )}
+              style={style}
             >
-              <Face label={card.label} />
-            </Pressable>
-          </span>
-        )
-      })}
-    </fieldset>
-  ) : null
+              <Pressable
+                className="w-full"
+                data-testid="card"
+                data-card={card.label}
+                aria-pressed={selected}
+                aria-label={messages.voteFor({ card, selected })}
+                onClick={() => onIntent(selected ? { type: 'clear' } : { type: 'vote', card })}
+              >
+                <Face label={card.label} />
+              </Pressable>
+            </span>
+          )
+        })}
+      </fieldset>
+    ) : null
 
   const reactions = !playful ? null : (
     <div className={styles.reactions}>
@@ -770,19 +775,39 @@ function Felt({
     )
   })
 
+  // The dock part once revealed: where the hand was stand the cards to decide on, or how the round came out.
+  const verdict =
+    decided !== null
+      ? messages.decided(decided.label)
+      : result.outcome === null
+        ? null
+        : messages.outcome(result.outcome)
+  const dockStrip =
+    part !== 'dock' || !revealed ? null : (
+      <div
+        className={cx(styles.at, styles.actions, styles.actionsFill, turning && styles.fadeIn)}
+        style={actionsAt}
+      >
+        {settles ?? <p className={styles.dockLine}>{verdict}</p>}
+      </div>
+    )
+
   const watching = watchers.length === 0 ? null : messages.spectators(watchers.length)
+  // The dock is no landmark of its own: the felt beside it is the table's.
+  const Root = part === 'dock' ? 'div' : 'section'
   return (
-    <section
+    <Root
       className={cx(
         styles.root,
         wide ? styles.wide : styles.tall,
+        part === 'dock' && styles.dock,
         consensus && styles.agreed,
         !play && styles.still,
       )}
       style={rootVars}
-      aria-label={messages.table}
+      aria-label={part === 'dock' ? undefined : messages.table}
     >
-      {docked ? null : (
+      {docked || part === 'dock' ? null : (
         <header
           className={cx(styles.at, styles.bar)}
           style={
@@ -808,30 +833,36 @@ function Felt({
         </header>
       )}
 
-      <div
-        className={cx(styles.at, styles.table)}
-        style={
-          {
-            '--x': px(table.x),
-            '--y': px(table.y),
-            '--w': px(table.w),
-            '--h': px(table.h),
-          } as Vars
-        }
-        aria-hidden="true"
-      >
-        <span className={styles.felt} />
-      </div>
+      {part === 'dock' ? null : (
+        <>
+          <div
+            className={cx(styles.at, styles.table)}
+            style={
+              {
+                '--x': px(table.x),
+                '--y': px(table.y),
+                '--w': px(table.w),
+                '--h': px(table.h),
+              } as Vars
+            }
+            aria-hidden="true"
+          >
+            <span className={styles.felt} />
+          </div>
 
-      <div
-        className={cx(styles.at, styles.pot, revealed && styles.shownPot)}
-        style={{ '--x': px(pot.x), '--y': px(pot.y), '--w': px(pot.w), '--h': px(pot.h) } as Vars}
-      >
-        {center === undefined ? null : <div className={styles.center}>{center}</div>}
-        {potBody}
-      </div>
+          <div
+            className={cx(styles.at, styles.pot, revealed && styles.shownPot)}
+            style={
+              { '--x': px(pot.x), '--y': px(pot.y), '--w': px(pot.w), '--h': px(pot.h) } as Vars
+            }
+          >
+            {center === undefined ? null : <div className={styles.center}>{center}</div>}
+            {potBody}
+          </div>
 
-      {seats}
+          {seats}
+        </>
+      )}
       {layout.reactions === null || reactions === null ? null : (
         <div
           className={cx(styles.at, styles.reactRow)}
@@ -848,8 +879,10 @@ function Felt({
         </div>
       )}
       {handView}
-      {wide ? actions : null}
-      {
+      {dockStrip}
+      {part === 'all' && wide ? actions : null}
+      {part !== 'all' ? null : (
+        // A part draws no result and no next steps: the host offers them.
         // On a narrow box the panel stands where the hand is, so it is there but unseen until the cards turn: the
         // reveal then only fills it, which keeps the reveal's first frames short.
         <div
@@ -905,14 +938,16 @@ function Felt({
             </div>
           </ScrollArea>
         </div>
-      }
-      {wide ? null : actions}
-      <div className={styles.fx} aria-hidden="true">
-        {stickers}
-        {cheer === null ? null : (
-          <Celebration key={cheer} x={stack.x / box.w} y={stack.y / box.h} />
-        )}
-      </div>
+      )}
+      {part === 'all' && !wide ? actions : null}
+      {part === 'dock' ? null : (
+        <div className={styles.fx} aria-hidden="true">
+          {stickers}
+          {cheer === null ? null : (
+            <Celebration key={cheer} x={stack.x / box.w} y={stack.y / box.h} />
+          )}
+        </div>
+      )}
       {menu === null || (messages.remove === undefined && !playful) ? null : (
         <Menu open onOpenChange={(open) => (open ? undefined : setMenu(null))}>
           <MenuContent anchor={menu.anchor}>
@@ -937,6 +972,6 @@ function Felt({
           </MenuContent>
         </Menu>
       )}
-    </section>
+    </Root>
   )
 }

@@ -75,6 +75,7 @@ function show(
   preferences: Preferences,
   effects: readonly TableEffect[] = [],
   quietUntil?: number,
+  part?: 'felt' | 'dock',
 ) {
   return act(async () => {
     root.render(
@@ -87,6 +88,7 @@ function show(
         onIntent={() => undefined}
         effects={effects}
         {...(quietUntil === undefined ? {} : { quietUntil })}
+        {...(part === undefined ? {} : { part })}
       />,
     )
   })
@@ -316,5 +318,15 @@ describe('the celebration, reactions and calm mode', () => {
     expect(host.textContent).not.toContain('👍')
     await show(voting, DEFAULTS, thrown(voting))
     expect(stickers() + host.textContent).toContain('🔥')
+  })
+
+  test('the dock part of a split table plays and celebrates nothing: the felt does', async () => {
+    await show(voting, SOUND, [], undefined, 'dock')
+    await touch()
+    await show(agreed, SOUND, [], undefined, 'dock')
+    await settle()
+    await burstTime()
+    expect(played).toEqual([])
+    expect(confettiShown()).toBe(0)
   })
 })

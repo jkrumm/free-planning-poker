@@ -2,7 +2,9 @@
  * The table's geometry, in CSS pixels, from the box the host gives it. Everything the stylesheet places arrives from
  * here as a custom property, so the browser lays out exactly what was checked here: no card or name overlaps another
  * in a box 360 to 1920 px wide and at least 640 px high (layout.test.ts). In a lower box no step may fit, and the last,
- * smallest step stands regardless: the host gives the table a box that tall (row v9-table-mount).
+ * smallest step stands regardless: the host gives the table a box that tall (row v9-table-mount). A host that needs
+ * less mounts the table in two parts (`TableProps.part`): the felt, whose floor follows the seats (`feltFloor`), and
+ * the dock with the hand under it (`dockHeight`).
  *
  * The table is a stadium (two straight sides, two round ends) seen from above: lying on a laptop and a wall screen,
  * standing on a phone. A seat is a name plate on the rail, evenly spaced, the viewer at the bottom centre and the
@@ -14,7 +16,7 @@
  * Above it all runs one bar that only informs: the topic, the round, the timer. What a person presses stands under
  * the table, on a narrow box in reach of a thumb: the reactions, the hand, the next steps.
  */
-import type { TableSize } from './contract.ts'
+import type { TablePart, TableSize } from './contract.ts'
 
 export type Point = { readonly x: number; readonly y: number }
 export type Rect = Point & { readonly w: number; readonly h: number }
@@ -58,7 +60,13 @@ export type Layout = {
   readonly seats: readonly SeatSpot[]
   /** The free middle of the felt. */
   readonly pot: Rect
-  readonly hand: { readonly w: number; readonly h: number; readonly cards: readonly Point[] }
+  /** The box a card of the hand is pressed in, and the card drawn in it (smaller than the box in the dock part). */
+  readonly hand: {
+    readonly w: number
+    readonly h: number
+    readonly face: { readonly w: number; readonly h: number }
+    readonly cards: readonly Point[]
+  }
   /** The strip under the table: the hand while people vote, the next steps afterwards. */
   readonly dock: Rect
   /** The result's panel: a column beside the table on a wide box, the strip under the table on a narrow one. */
@@ -78,6 +86,8 @@ export type LayoutInput = {
   readonly handCount: number
   /** How many reactions the person may throw; none in a calm room. */
   readonly reactionCount: number
+  /** `TableProps.part`: a part is laid out in a box of its own. */
+  readonly part?: TablePart
   /** The host draws the round's strip (`TableProps.docked`): no bar above the table. */
   readonly docked?: boolean
   /** The result beside the table is widened over the felt; a narrow box has nothing to widen. */
@@ -414,7 +424,200 @@ function place(input: {
   return { seats, pot, fits }
 }
 
+/** The bar above the table: one line on a wide box, two on a narrow one. A docked table has none. */
+const barOf = (box: Layout['box'], wide: boolean, docked: boolean) => {
+  const pad = wide ? 16 : 6
+  const bar: Rect = { x: pad, y: pad, w: box.w - 2 * pad, h: docked ? 0 : wide ? 40 : 38 }
+  return { pad, bar, top: docked ? pad : bar.y + bar.h + (wide ? 12 : 4) }
+}
+
+/** The table in the room it has: the largest seats that hold everyone, and whether anything touches. */
+function seatTable(area: Rect, wide: boolean, players: number) {
+  // A thin rail: a rim of wood around the felt, not a band.
+  const rail = wide ? 20 : 12
+  const steps = wide ? WIDE_STEPS : TALL_STEPS
+  // The middle holds only the round's state: who has voted and the reveal, then how it came out.
+  const minPot = wide ? { w: 250, h: 110 } : { w: 118, h: 96 }
+  const tableIn = (step: SeatStep, shape: number): Rect => {
+    // Beside the table a plate needs its room: its whole hang on a wide box (a long name is cut a little sooner
+    // at the very ends), half of itself on a narrow one.
+    const reach = wide
+      ? Math.max(0, Math.min(step.plateW, 104) - rail + 2)
+      : step.plateW / 2 - rail / 2 + 1
+    const inner = { x: area.x + reach, y: area.y + 2, w: area.w - 2 * reach, h: area.h - 4 }
+    // A card table is longer than it is wide: at least `shape` times, lying on a wide box and standing on a narrow
+    // one, where the room allows. Whole multiples of four, so its pieces meet on whole pixels.
+    const w = Math.floor(Math.min(inner.w, wide ? inner.w : inner.h / shape) / 4) * 4
+    const h = Math.floor(Math.min(inner.h, wide ? w / shape : inner.h) / 4) * 4
+    return { x: even(inner.x + (inner.w - w) / 2), y: even(inner.y + (inner.h - h) / 2), w, h }
+  }
+  const seatsAt = (step: SeatStep, shape: number) => {
+    const table = tableIn(step, shape)
+    const placed = place({
+      table,
+      rail,
+      step,
+      players,
+      bounds: area,
+      minPot,
+      hang: wide,
+    })
+    return { table, step, rail, placed }
+  }
+  // On a wide box the shape comes before the size of a seat: a longer table with smaller seats, then a rounder one.
+  // On a narrow box the size of a seat comes first: the tallest oval that holds the larger cards.
+  const tries = wide
+    ? [1.4, 1.22, 1].flatMap((shape) => steps.map((step) => ({ step, shape })))
+    : steps.flatMap((step) => [1.2, 1.1, 1].map((shape) => ({ step, shape })))
+  for (const { step, shape } of tries) {
+    const built = seatsAt(step, shape)
+    if (built.placed.fits) return built
+  }
+  return seatsAt(steps.at(-1)!, 1)
+}
+
+/**
+ * The dock part, from its top: a row of reactions, then the hand in two rows, where the cards to decide on and the
+ * outcome stand once revealed. A card is pressed in a box at least 44 px each way and drawn smaller inside it.
+ */
+const DOCK = { pad: 4, react: 44, gap: 8, hit: 44, cellW: 52, cellH: 52, insetX: 4, insetY: 2 }
+
+/** The hand of the dock part in a box this wide: its cards in a row, and rows enough for them. */
+function dockHand(width: number, handCount: number) {
+  const room = width - 2 * DOCK.pad
+  const most = Math.max(1, Math.floor(room / DOCK.hit))
+  const rows = Math.max(1, Math.ceil(handCount / most))
+  const perRow = Math.max(1, Math.ceil(handCount / rows))
+  const w = Math.min(DOCK.cellW, Math.floor(room / perRow))
+  const face = { w: w - 2 * DOCK.insetX, h: DOCK.cellH - 2 * DOCK.insetY }
+  return { rows, perRow, w, h: DOCK.cellH, face }
+}
+
+/**
+ * The height of the dock part, from its width and the deck alone: never from the phase, the role, the number of seats
+ * or whether reactions are offered. Two rows of cards; a deck too long for two (more than 16 cards at 360 px) takes a
+ * third rather than give a card less than 44 px.
+ */
+export function dockHeight(width: number, handCount: number): number {
+  const rows = Math.max(2, dockHand(width, handCount).rows)
+  return 2 * DOCK.pad + DOCK.react + DOCK.gap + rows * DOCK.cellH
+}
+
+/** The cards of a hand, row by row, each row centred on `centre`. */
+const handPoints = (input: {
+  readonly count: number
+  readonly perRow: number
+  readonly centre: number
+  readonly top: number
+  readonly w: number
+  readonly h: number
+  readonly gap: number
+}): Point[] =>
+  Array.from({ length: input.count }, (_, nth) => {
+    const { count, perRow, centre, top, w, h, gap } = input
+    const row = Math.floor(nth / perRow)
+    const inRow = Math.min(perRow, count - row * perRow)
+    const offset = (nth % perRow) - (inRow - 1) / 2
+    return {
+      x: round(centre + offset * (w + gap)),
+      y: round(top + h / 2 + row * (h + gap)),
+    }
+  })
+
+const NOWHERE: Rect = { x: 0, y: 0, w: 0, h: 0 }
+
+function dockLayout({ size, handCount, reactionCount }: LayoutInput): Layout {
+  const box = { w: size.width, h: size.height }
+  const { pad } = DOCK
+  const { rows, perRow, w, h, face } = dockHand(box.w, handCount)
+  const room = box.w - 2 * pad
+  const strip: Rect = {
+    x: pad,
+    y: pad + DOCK.react + DOCK.gap,
+    w: room,
+    h: Math.max(2, rows) * h,
+  }
+  const cards = handPoints({
+    count: handCount,
+    perRow,
+    centre: box.w / 2,
+    top: strip.y + (strip.h - rows * h) / 2,
+    w,
+    h,
+    gap: 0,
+  })
+  return {
+    mode: 'tall',
+    zoom: 1,
+    box,
+    pad,
+    bar: NOWHERE,
+    table: NOWHERE,
+    rail: 0,
+    step: TALL_STEPS[0]!,
+    seats: [],
+    pot: NOWHERE,
+    hand: { w, h, face, cards },
+    dock: { x: pad, y: pad, w: room, h: box.h - 2 * pad },
+    panel: NOWHERE,
+    actions: strip,
+    reactions: reactionCount === 0 ? null : { x: pad, y: pad, w: room, h: DOCK.react },
+  }
+}
+
+/** The felt part: the table in the whole box. The hand is the dock's, below, so a card is dealt from the bottom edge. */
+function feltLayout({ size, players, handCount, docked = false }: LayoutInput): Layout {
+  // A wall screen draws it larger; a low box on a wide screen is never drawn smaller than it is.
+  const zoom =
+    size.width >= 1600
+      ? Math.max(1, Math.round(Math.min(size.width / 1280, size.height / 720) * 100) / 100)
+      : 1
+  const box = { w: size.width / zoom, h: size.height / zoom }
+  const wide = box.w >= 1100 && box.h >= 520
+  const { pad, bar, top } = barOf(box, wide, docked)
+  const area: Rect = { x: pad, y: top, w: box.w - 2 * pad, h: box.h - pad - top }
+  const { table, rail, step, placed } = seatTable(area, wide, players)
+  const { w, h, face } = dockHand(Math.min(box.w, 430), handCount)
+  const edge = { x: round(box.w / 2), y: round(box.h) }
+  return {
+    mode: wide ? 'wide' : 'tall',
+    zoom,
+    box,
+    pad,
+    bar,
+    table,
+    rail,
+    step,
+    seats: placed.seats,
+    pot: placed.pot,
+    hand: { w, h, face, cards: Array.from({ length: handCount }, () => edge) },
+    dock: NOWHERE,
+    panel: NOWHERE,
+    actions: NOWHERE,
+    reactions: null,
+  }
+}
+
+/**
+ * The least height of a felt part that holds this many players, in a box this wide (a phone's, unless said), docked
+ * unless said. A host with less scrolls the felt.
+ */
+export function feltFloor(
+  players: number,
+  { width = 360, docked = true }: { readonly width?: number; readonly docked?: boolean } = {},
+): number {
+  for (let height = 200; height < 1600; height += 8) {
+    const box = { w: width, h: height }
+    const { pad, top } = barOf(box, false, docked)
+    const area: Rect = { x: pad, y: top, w: width - 2 * pad, h: height - pad - top }
+    if (seatTable(area, false, players).placed.fits) return height
+  }
+  return 1600
+}
+
 export function layoutOf(input: LayoutInput): Layout {
+  if (input.part === 'dock') return dockLayout(input)
+  if (input.part === 'felt') return feltLayout(input)
   const { size, players, handCount, reactionCount, docked = false, expanded = false } = input
   const zoom =
     size.width >= 1600 ? Math.round(Math.min(size.width / 1280, size.height / 720) * 100) / 100 : 1
@@ -422,16 +625,9 @@ export function layoutOf(input: LayoutInput): Layout {
   // From 1100 px the result has a column of its own beside the table; under that it stands under the table.
   const wide = box.w >= 1100 && box.h >= 520
   const mode = wide ? 'wide' : 'tall'
-  const pad = wide ? 16 : 6
-  // A thin rail: a rim of wood around the felt, not a band.
-  const rail = wide ? 20 : 12
+  const { pad, bar, top } = barOf(box, wide, docked)
   const sideW = wide ? round(clamp(340, box.w * 0.3, 400)) : 0
   const mainW = wide ? box.w - 2 * pad - sideW - 20 : box.w - 2 * pad
-  // The bar runs across the whole box: one line on a wide box, two on a narrow one (the topic and the timer, then
-  // the round and who watches).
-  // A docked table has no bar: the host shows the round beside it.
-  const bar: Rect = { x: pad, y: pad, w: box.w - 2 * pad, h: docked ? 0 : wide ? 40 : 38 }
-  const top = docked ? pad : bar.y + bar.h + (wide ? 12 : 4)
   const stepsH = wide ? 44 : 40
   // Every line of the next steps on a narrow box takes its height from the result over them, never from the table.
   const actionsH = stepsH * stepLines(input)
@@ -478,63 +674,18 @@ export function layoutOf(input: LayoutInput): Layout {
     ? dock.y + dockH - handBlock - 2
     : dock.y + reactRow + (docked ? 4 : (dockH - reactRow - handBlock) / 2)
   const centre = dock.x + dock.w / 2
-  const handCards: Point[] = Array.from({ length: handCount }, (_, nth) => {
-    const row = Math.floor(nth / perRow)
-    const inRow = Math.min(perRow, handCount - row * perRow)
-    const offset = (nth % perRow) - (inRow - 1) / 2
-    return {
-      x: round(centre + offset * (handW + handGap)),
-      y: round(handTop + handH / 2 + row * (handH + handGap)),
-    }
+  const handCards = handPoints({
+    count: handCount,
+    perRow,
+    centre,
+    top: handTop,
+    w: handW,
+    h: handH,
+    gap: handGap,
   })
 
   const area: Rect = { x: pad, y: top, w: mainW, h: dock.y - (wide ? 10 : 6) - top }
-  const steps = wide ? WIDE_STEPS : TALL_STEPS
-  // The middle holds only the round's state: who has voted and the reveal, then how it came out.
-  const minPot = wide ? { w: 250, h: 110 } : { w: 118, h: 96 }
-  const tableIn = (step: SeatStep, shape: number): Rect => {
-    // Beside the table a plate needs its room: its whole hang on a wide box (a long name is cut a little sooner
-    // at the very ends), half of itself on a narrow one.
-    const reach = wide
-      ? Math.max(0, Math.min(step.plateW, 104) - rail + 2)
-      : step.plateW / 2 - rail / 2 + 1
-    const inner = { x: area.x + reach, y: area.y + 2, w: area.w - 2 * reach, h: area.h - 4 }
-    // A card table is longer than it is wide: at least `shape` times, lying on a wide box and standing on a narrow
-    // one, where the room allows. Whole multiples of four, so its pieces meet on whole pixels.
-    const w = Math.floor(Math.min(inner.w, wide ? inner.w : inner.h / shape) / 4) * 4
-    const h = Math.floor(Math.min(inner.h, wide ? w / shape : inner.h) / 4) * 4
-    return { x: even(inner.x + (inner.w - w) / 2), y: even(inner.y + (inner.h - h) / 2), w, h }
-  }
-  const seatsAt = (candidate: SeatStep, shape: number) => {
-    const stands = tableIn(candidate, shape)
-    return {
-      table: stands,
-      placed: place({
-        table: stands,
-        rail,
-        step: candidate,
-        players,
-        bounds: area,
-        minPot,
-        hang: wide,
-      }),
-    }
-  }
-  let step = steps.at(-1)!
-  // On a wide box the shape comes before the size of a seat: a longer table with smaller seats, then a rounder one.
-  let chosen = seatsAt(step, 1)
-  // On a narrow box the size of a seat comes first: the tallest oval that holds the larger cards.
-  const tries = wide
-    ? [1.4, 1.22, 1].flatMap((shape) => steps.map((candidate) => ({ candidate, shape })))
-    : steps.flatMap((candidate) => [1.2, 1.1, 1].map((shape) => ({ candidate, shape })))
-  for (const { candidate, shape } of tries) {
-    const built = seatsAt(candidate, shape)
-    if (!built.placed.fits) continue
-    step = candidate
-    chosen = built
-    break
-  }
-  const { table, placed } = chosen
+  const { table, rail, step, placed } = seatTable(area, wide, players)
 
   // Expanded, the result grows to the left over the felt; nothing else of the layout reads it, so nothing moves.
   const panelW = expanded ? round(Math.min(640, box.w / 2)) : sideW
@@ -562,7 +713,7 @@ export function layoutOf(input: LayoutInput): Layout {
     step,
     seats: placed.seats,
     pot: placed.pot,
-    hand: { w: handW, h: handH, cards: handCards },
+    hand: { w: handW, h: handH, face: { w: handW, h: handH }, cards: handCards },
     dock,
     panel,
     actions,

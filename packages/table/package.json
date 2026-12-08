@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/entry.tsx",
     "./contract": "./src/contract.ts",
+    "./layout": "./src/layout.ts",
     "./scenarios": "./src/scenarios.ts"
   },
   "dependencies": {
