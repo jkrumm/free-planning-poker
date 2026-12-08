@@ -29,6 +29,8 @@ const settle = (room: Room, by: SeatIndex, card: string, round = current(room).i
   send(room, by, { type: 'poker.settle', payload: { round, card } })
 const revote = (room: Room, by: SeatIndex, round = current(room).id) =>
   send(room, by, { type: 'poker.revote', payload: { round } })
+const reset = (room: Room, by: SeatIndex, round = current(room).id) =>
+  send(room, by, { type: 'poker.reset', payload: { round } })
 const next = (room: Room, by: SeatIndex, to?: string) =>
   send(room, by, {
     type: 'topic.next',
@@ -201,6 +203,62 @@ describe('the reactions setting', () => {
     expect(room.state.room.settings.reactions).toBe(false)
     expect(types(settings(room, by, { reactions: false }))).toEqual([])
     expect(types(settings(room, by, { reactions: true }))).toEqual(['room.settingsChanged'])
+  })
+})
+
+describe('poker.reset', () => {
+  test('on a voting round it clears the votes and starts the next attempt of the topic', () => {
+    const { room, players } = table(2)
+    const topic = room.state.topics[0]!.id
+    vote(room, players[0]!, '3')
+    vote(room, players[1]!, '8')
+    expect(types(reset(room, players[0]!))).toEqual(['poker.roundStarted'])
+    expect(current(room)).toMatchObject({ attempt: 2, state: 'voting', votes: [], topic })
+    expect(check(room.state)).toEqual([])
+  })
+
+  test('on a revealed round it starts the next attempt, as poker.revote does', () => {
+    const { room, players } = table(2)
+    vote(room, players[0]!, '3')
+    vote(room, players[1]!, '8')
+    reveal(room, players[0]!)
+    expect(types(reset(room, players[1]!))).toEqual(['poker.roundStarted'])
+    expect(current(room)).toMatchObject({ attempt: 2, state: 'voting', votes: [] })
+  })
+
+  test('a spectator may reset the round', () => {
+    const { room, players, watchers } = table(2, 1)
+    vote(room, players[0]!, '3')
+    expect(types(reset(room, watchers[0]!))).toEqual(['poker.roundStarted'])
+    expect(current(room).votes).toEqual([])
+  })
+
+  test('an agreed decision on the round refuses the reset', () => {
+    const { room, players } = table(2)
+    vote(room, players[0]!, '5')
+    vote(room, players[1]!, '5')
+    reveal(room, players[0]!)
+    expectRejected(reset(room, players[0]!), 'topic_decided')
+  })
+
+  test('a settled decision on the round refuses the reset', () => {
+    const { room, players } = table(2)
+    vote(room, players[0]!, '3')
+    vote(room, players[1]!, '8')
+    reveal(room, players[0]!)
+    settle(room, players[0]!, '5')
+    expectRejected(reset(room, players[1]!), 'topic_decided')
+  })
+
+  test('a round that is not the current one is closed; an unknown round is unknown', () => {
+    const { room, players } = table(2)
+    vote(room, players[0]!, '3')
+    vote(room, players[1]!, '8')
+    reveal(room, players[0]!)
+    const old = current(room).id
+    revote(room, players[0]!)
+    expectRejected(reset(room, players[1]!, old), 'round_closed')
+    expectRejected(reset(room, players[1]!, room.clock.newId()), 'round_unknown')
   })
 })
 
