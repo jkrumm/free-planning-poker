@@ -1,6 +1,7 @@
 import type { ClientStatus } from '@fpp/room-client'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
+import { useNavigate } from '@tanstack/react-router'
 import { Alert } from 'basalt-ui/ui/alert'
 import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react'
 import { useAppEnv } from '../app-env.tsx'
@@ -42,9 +43,13 @@ const SAID = {
 export function RoomShell(props: { readonly slug: string; readonly children: ReactNode }) {
   const { t, i18n } = useLingui()
   const features = useFeatures()
+  const navigate = useNavigate()
   const room = useRoom(props.slug)
   const { state } = room
   const { status, view } = state
+  // A leave the person sent and the room has not refused: its gone status is theirs, so no screen or announcement of it.
+  const [leaving, setLeaving] = useState(false)
+  const left = leaving && status === 'gone'
   const [prefs, setPrefs] = usePrefs()
   const frame = useRef<HTMLDivElement>(null)
   const layout = layoutOf(useBoxSize(frame).width)
@@ -89,12 +94,21 @@ export function RoomShell(props: { readonly slug: string; readonly children: Rea
   useEffect(() => {
     if (said.current === status) return
     said.current = status
-    announce(i18n._(SAID[status]))
-  }, [status, announce, i18n])
+    if (!left) announce(i18n._(SAID[status]))
+  }, [status, left, announce, i18n])
 
   const send = async (command: Parameters<RoomContextValue['run']>[0]) => {
     const { session } = room
+    const leave = command.type === 'seat.leave'
+    if (leave) setLeaving(true)
     const result = await room.send(command)
+    // A leave is the person's own choice: the room closes the socket without an ack, so `lost` is its answer. The page
+    // goes to the room list at once, with neither a refusal nor the screen of a seat given up.
+    if (leave && (result.ok || result.reason === 'lost')) {
+      void navigate({ to: '/room', replace: true })
+      return
+    }
+    setLeaving(false)
     setNotice(
       result.ok ? null : { kind: result.reason === 'offline' ? 'offline' : 'refused', session },
     )
@@ -125,9 +139,10 @@ export function RoomShell(props: { readonly slug: string; readonly children: Rea
     openSettings: () => setSettingsOpen(true),
   }
 
-  const Screen =
-    features.find((feature) => feature.screens?.[status] !== undefined)?.screens?.[status] ??
-    SHELL_SCREENS[status]
+  const Screen = left
+    ? undefined
+    : (features.find((feature) => feature.screens?.[status] !== undefined)?.screens?.[status] ??
+      SHELL_SCREENS[status])
   const open = OPEN_STATUSES.has(status) && view !== null
   const wide = layout === 'wide'
   const panels = contributions(features, (feature) => feature.panel)
