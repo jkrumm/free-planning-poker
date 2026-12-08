@@ -5,6 +5,8 @@ seat:
 lane: ui
 needs:
   - v9-room-rail
+issue: 5842
+outcome: done
 facts:
   why: |-
     The bar's icons carry only an aria-label (apps/room/src/shell/bar.tsx:20-31 the way home, :65-73 settings), its ... menu holds the panels as sheets and All commands (:74-106), and nobody can tell from the bar what an icon does or which key it has. basalt-ui's Tooltip is one string and refuses richer content (node_modules/basalt-ui/docs/tooltip.md:4,13-17 sends rich content to Popover or InfoHint); Popover opens on hover with openOnHover (node_modules/basalt-ui/docs/popover.md:29) and keeps its open state with the caller (:15). Invite and the room switcher already are Popover triggers of their own (apps/room/src/features/access/invite-button.tsx:34-58, apps/room/src/features/home/switcher.tsx:37-45). The row waits for row v9-room-rail, which removes the bar's settings button and the menu's panel entries at 700 px and wider. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): each top-bar icon gets a rich tooltip (name, one line, key), the "..." menu goes, and a "?" button holds Shortcuts and Feedback.
