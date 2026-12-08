@@ -5,6 +5,8 @@ seat:
   moveUp: true
 needs:
   - v9-client-keepalive
+issue: 5827
+outcome: done
 facts:
   why: |-
     A seat is one token per room in localStorage (packages/room-client/src/storage.ts:16,266-271), so every tab of a device resumes the same seat and the seat holds several sockets (packages/room-core/src/runtime/runtime.ts:142,556-562). Two faults follow. The own card is per tab: poker.voted carries no card, and evolveView keeps `previous ?? null` for the own seat (packages/room-core/src/view.ts:13-16), so tab B shows voted with no card selected, and when tab B votes 8 after tab A voted 5 tab A keeps showing 5 until the reveal (client.ts:653-660). And two tabs that open before the first welcome has written the token (client.ts:296-299; the token is read once at construction, :193) each send a hello without a token and mint two seats. Owner 2026-12-08: multi-tab must be solid. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): multi-tab solid, own card in every tab.
