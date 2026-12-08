@@ -95,15 +95,9 @@ async function whole(page: Page, name: string) {
   expect.soft(await overflowFindings(page), `${name}: clipped or sideways`).toEqual([])
 }
 
-/**
- * Every button of the dock, the cards and reactions among them, and the bar's. The cards to decide on are the table's
- * button group, narrower than a thumb: its own row's to widen.
- */
+/** Every button of the dock, the cards, reactions and the values to decide on among them, the bar's and the strip's. */
 async function targets(page: Page, name: string) {
-  const dock = await page
-    .getByTestId('phone-dock')
-    .locator('button:not([aria-labelledby] button)')
-    .all()
+  const dock = await page.getByTestId('phone-dock').locator('button').all()
   expect(dock.length, `${name}: buttons in the dock`).toBeGreaterThan(2)
   for (const button of dock)
     await tappable(
@@ -262,6 +256,8 @@ for (const seats of [5, 9, 30]) {
           expect.soft(shift, `${name}: layout shift of the reveal`).toBe(0)
 
           await whole(page, name)
+          // The votes are apart, so the values to decide on stand in the dock, each a tap target like the rest.
+          await expect(page.getByTestId('decide')).toBeVisible()
           await targets(page, name)
           const next = page.getByTestId('next-topic')
           await underThumb(page, next, `${name} next-topic`)
@@ -280,13 +276,6 @@ for (const seats of [5, 9, 30]) {
           // Cards apart, so the round is not decided at once and can be voted again.
           await set.seat(1).vote('5')
           await set.seat(2).vote('13')
-        }
-        // The cards to decide on are a group of buttons, each a tap target like the rest.
-        const group = page.getByTestId('decide')
-        await expect(group).toBeVisible()
-        await swipeTo(page, group, `${language} decide`)
-        for (const card of await group.getByRole('button').all()) {
-          await size(card, `${language} decide ${(await card.textContent())?.trim()}`)
         }
       }
       for (const size of LANDSCAPE) {
