@@ -43,6 +43,11 @@ describe('the simulator', () => {
     expect(result.violations).toEqual([])
   })
 
+  test('seed 2035: a repeated vote the room cleared since leaves no card in the view of its sender', async () => {
+    const result = await simulate({ seed: 2035 })
+    expect(result.violations).toEqual([])
+  })
+
   test('one seed gives one trace: hashed twice, the hashes match', async () => {
     const first = await traceOf42()
     expect(await traceOf42()).toEqual(first)
