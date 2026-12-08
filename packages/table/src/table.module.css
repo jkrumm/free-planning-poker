@@ -929,6 +929,35 @@
   background-color: var(--basalt-hover);
 }
 
+/*
+ * The dock part: a card is pressed in the whole box layout.ts gave it and drawn smaller inside, so the played card
+ * lifts its face and keeps its box; a reaction is 44 px each way. Once revealed the outcome stands where the hand was.
+ */
+.dock .handCard {
+  --lift: 0px;
+}
+
+.dock .handCard .face {
+  inset: calc(var(--basalt-space) * 0.5) var(--basalt-space);
+}
+
+.dock .played .face {
+  transform: translateY(calc(var(--basalt-space) * -1));
+}
+
+.dock .reaction {
+  inline-size: calc(var(--basalt-space) * 11);
+  block-size: calc(var(--basalt-space) * 11);
+}
+
+.dockLine {
+  flex-basis: 100%;
+  margin: 0;
+  text-align: center;
+  font-size: var(--basalt-text-base);
+  line-height: var(--basalt-text-base-lh);
+}
+
 /* What only appears. */
 
 .fadeIn {
