@@ -222,6 +222,44 @@ describe('seat tokens and resume', () => {
   })
 })
 
+describe('one seat, several sockets', () => {
+  const own = (frames: ServerFrame[]) => frames.filter((frame) => frame.frame === 'own')
+
+  test("a vote is told to the seat's other sockets, never to the sender or another seat", async () => {
+    const room = harness()
+    const first = await room.connect()
+    const second = await room.connect({ seatToken: room.welcome(first).seatToken })
+    const watcher = await room.connect({ name: 'Bo' })
+    const round = room.current()
+    await room.send(first, vote(round, '5'), 'v1')
+    expect(own(room.of(second))).toEqual([{ frame: 'own', round, card: '5' }])
+    // After the event, so a tab holds the seat's vote when the card arrives.
+    expect(
+      room
+        .of(second)
+        .map((frame) => frame.frame)
+        .slice(-2),
+    ).toEqual(['evt', 'own'])
+    expect(own(room.of(first))).toEqual([])
+    await room.send(second, vote(round, '8'))
+    expect(own(room.of(first))).toEqual([{ frame: 'own', round, card: '8' }])
+    // A repeat is answered and applied once: telling its old card would undo the newer one.
+    await room.send(first, vote(round, '5'), 'v1')
+    expect(own(room.of(second))).toHaveLength(1)
+    expect(own(room.of(watcher))).toEqual([])
+  })
+
+  test('a seat with one socket, and a refused vote, send no own frame', async () => {
+    const room = harness()
+    const first = await room.connect()
+    await room.send(first, vote(room.current()))
+    expect(own(room.of(first))).toEqual([])
+    const second = await room.connect({ seatToken: room.welcome(first).seatToken })
+    await room.send(first, vote(room.current(), 'nope'))
+    expect(own(room.of(second))).toEqual([])
+  })
+})
+
 describe('presence and the heartbeat', () => {
   test('a lost seat stays active for the 3 s grace: at 2_999 ms it is active and nothing is published', async () => {
     const room = harness()
