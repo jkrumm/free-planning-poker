@@ -172,6 +172,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `basalt-ui/ui/lightbox` (`Lightbox`): a picture, a step photo or a gallery opens full size and pages by key, button, swipe or thumbnail
 - `basalt-ui/ui/menu` (`Menu`): a trigger or a point on the page opens a list of actions, toggles or one-of-many choices
 - `basalt-ui/ui/meter` (`Meter`): a value sits on a scale with named zones or a target (a training load, a quota), or a few states or parts are the message
+- `basalt-ui/ui/native-select` (`NativeSelect`): a row-level choice, or the OS picker beats a popup on a phone
 - `basalt-ui/ui/num` (`Num`): a figure is printed in the page locale with tabular digits and a muted dash when it is missing
 - `basalt-ui/ui/number-field` (`NumberField`): a number the user types or steps (a quantity, a price) with a min, a max and locale formatting
 - `basalt-ui/ui/one-time-code` (`OneTimeCode`): a short code the user receives and types: a sign-in or verification code, a PIN
