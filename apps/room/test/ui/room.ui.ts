@@ -192,21 +192,32 @@ async function capture(page: Page, item: Case, path: string) {
       clip: { x: box.x, y: top, width: box.width, height: bottom - top },
     })
   }
-  return page.screenshot({
-    ...options,
-    // A full-page capture re-lays the wide room out at the page's height and drops the panel's values (a viewport
-    // capture of the same DOM keeps them), so the feedback states capture the viewport, with the form scrolled into view.
-    // The same holds for what opens over the room: the invite panel and the settings sheet are the viewport's.
-    fullPage:
-      !item.state.name.startsWith('feedback-') &&
-      item.state.feature !== 'topics' &&
-      item.state.feature !== 'summary' &&
-      item.state.feature !== 'insights' &&
-      item.state.feature !== 'settings' &&
-      item.state.feature !== 'rail' &&
-      !(item.state.feature === 'address' && item.state.name !== 'changed-hands') &&
-      !/^(invite-panel|lock-section)/.test(item.state.name),
-  })
+  const whole =
+    !item.state.name.startsWith('feedback-') &&
+    item.state.feature !== 'topics' &&
+    item.state.feature !== 'summary' &&
+    item.state.feature !== 'insights' &&
+    item.state.feature !== 'settings' &&
+    item.state.feature !== 'rail' &&
+    !(item.state.feature === 'address' && item.state.name !== 'changed-hands') &&
+    !/^(invite-panel|lock-section)/.test(item.state.name)
+  // A full-page capture re-lays the wide room out at the page's height and drops the panel's values (a viewport
+  // capture of the same DOM keeps them), so the feedback states capture the viewport, with the form scrolled into view.
+  // The same holds for what opens over the room: the invite panel and the settings sheet are the viewport's.
+  if (!whole) return page.screenshot(options)
+  // Playwright's own full-page capture first lays the page out 1 px wide: the room drops its rail, the table measures the
+  // rail's width as its own, and the shot can land before it measures back. The viewport grows to the page instead and
+  // the room settles at its own width before the shot.
+  const view = page.viewportSize()
+  if (view === null) throw new Error('no viewport')
+  const height = await page.evaluate(() => document.documentElement.scrollHeight)
+  await page.setViewportSize({ width: view.width, height: Math.max(height, view.height) })
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  )
+  const png = await page.screenshot(options)
+  await page.setViewportSize(view)
+  return png
 }
 
 /** The removal question: the first remove button of the people list opens it (kick-confirm.tsx). */
