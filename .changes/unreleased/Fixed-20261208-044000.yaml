@@ -1,0 +1,3 @@
+kind: Fixed
+body: On the room list, the Join button and the rows stay where they are while the rooms' states arrive, so a press is no longer lost.
+time: 2026-12-08T04:40:00+01:00

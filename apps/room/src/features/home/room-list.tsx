@@ -101,7 +101,14 @@ export function RoomList(props: {
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 {current ? <Line icon={Check}>{t`This room`}</Line> : null}
                 {room.pinned ? <Line icon={Pin}>{t`Pinned`}</Line> : null}
-                <RoomState live={live} />
+                {/*
+                  The state's line is held before its answer is there: the join form stands below this list, and an
+                  answer that grew a row would move it out from under a press. A basis of its own, so whether it
+                  wraps does not depend on the words.
+                */}
+                <span className="flex min-h-5 min-w-0 grow basis-40">
+                  <RoomState live={live} />
+                </span>
               </span>
             </Link>
             {props.renderActions?.(room, name)}
