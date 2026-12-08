@@ -49,7 +49,7 @@ export function CreateCard() {
   const { create, creating, failure } = useCreateRoom()
   // Typing over a name that was refused takes the refusal back.
   const refused = failure !== null && (failure.name ?? '') === name ? failure.reason : null
-  // A refused name shows no answer, but the line stays: Start planning keeps its place from the first letter on.
+  // A name refused as taken shows no answer, but the line stays: Start planning keeps its place from the first letter on.
   const answer = refused === 'taken' ? null : state
   const rule = t`Use 3 to 30 letters, digits or hyphens, with at least one letter.`
   const taken = t`That name is taken. Try another.`
@@ -82,7 +82,7 @@ export function CreateCard() {
           <output
             data-testid="create-name-state"
             data-state={answer}
-            className="min-h-5 text-sm text-muted-foreground"
+            className="min-h-10 text-sm text-muted-foreground"
           >
             {answer === null
               ? null
