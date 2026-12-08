@@ -192,8 +192,8 @@ const accessible = async (page: Page) => {
 }
 
 for (const { locale, listed } of [
-  { locale: 'en-US', listed: ['Vote card number 1', 'Reveal cards', 'Edit the topic'] },
-  { locale: 'de-DE', listed: ['Karte Nummer 1 wählen', 'Karten aufdecken', 'Thema bearbeiten'] },
+  { locale: 'en-US', listed: ['Reset the round', 'Reveal cards', 'Edit the topic'] },
+  { locale: 'de-DE', listed: ['Runde zurücksetzen', 'Karten aufdecken', 'Thema bearbeiten'] },
 ]) {
   test(`Cmd+K opens the palette and ? the key list, accessible, in ${locale}`, async ({ room }) => {
     const { seats } = await room(1, { contextOptions: { locale } })

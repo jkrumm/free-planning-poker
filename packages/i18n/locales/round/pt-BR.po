@@ -32,6 +32,14 @@ msgstr "ausente"
 msgid "Edit the topic"
 msgstr "Editar o tópico"
 
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Reset the round"
+msgstr "Reiniciar a rodada"
+
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Break"
+msgstr "Pausa"
+
 #: ../../apps/room/src/features/round/reveal-dialog.tsx
 msgid "Keep voting"
 msgstr "Continuar votando"
@@ -65,7 +73,6 @@ msgstr "Nenhum jogador na mesa"
 msgid "Round timer, {time} left"
 msgstr "Cronômetro da rodada, restam {time}"
 
-#: ../../apps/room/src/features/round/feature.tsx
 #: ../../apps/room/src/features/round/round-bar.tsx
 msgid "Vote again"
 msgstr "Votar de novo"
@@ -73,6 +80,10 @@ msgstr "Votar de novo"
 #: ../../apps/room/src/features/round/topic-title.tsx
 msgid "Untitled topic"
 msgstr "Tópico sem título"
+
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Vote a card by its value (type 5, or 1 then 3 for 13)"
+msgstr "Votar em uma carta pelo valor (digite 5, ou 1 e depois 3 para 13)"
 
 #: ../../apps/room/src/features/round/table-result.tsx
 msgid "{votes, plural, one {{label}: # vote} other {{label}: # votes}}"
@@ -90,10 +101,6 @@ msgstr "Você"
 #: ../../apps/room/src/features/round/round-bar.tsx
 msgid "Next topic"
 msgstr "Próximo tópico"
-
-#: ../../apps/room/src/features/round/feature.tsx
-msgid "Vote card number {position}"
-msgstr "Votar na carta número {position}"
 
 #: ../../apps/room/src/features/round/table-result.tsx
 msgid "Final value {finalLabel}"
@@ -127,6 +134,10 @@ msgstr "reconectando"
 #: ../../apps/room/src/features/round/reveal-dialog.tsx
 msgid "{thinking, plural, one {# still thinking. Reveal anyway?} other {# still thinking. Reveal anyway?}}"
 msgstr "{thinking, plural, one {# ainda está pensando. Revelar mesmo assim?} many {# ainda estão pensando. Revelar mesmo assim?} other {# ainda estão pensando. Revelar mesmo assim?}}"
+
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Abstain"
+msgstr "Abstenção"
 
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "Cards revealed. Every estimate is {low}."

@@ -1,12 +1,12 @@
-import type { View } from '@fpp/room-core/types'
+import { ABSTAIN, BREAK, type Card, type View } from '@fpp/room-core/types'
 import { currentRound, ownSeat, roundStatus, seatStatus } from '@fpp/room-core/view'
 import { msg } from '@lingui/core/macro'
-import { defineFeature, type FeatureCommand } from '../../shell/feature.ts'
+import { defineFeature, type KeysProps } from '../../shell/feature.ts'
 import { tableView } from '../../own-view.ts'
 import type { RoomContextValue } from '../../shell/room-context.tsx'
 import { RoundBar } from './round-bar.tsx'
-import { cardAt } from './round.rules.ts'
 import { editTopic } from './topic-editor.ts'
+import { useKeyedVote, vote, votingRound } from './use-keyed-vote.ts'
 
 /**
  * Runs with the room's current round where there is one in this state. A command is always listed (the shortcut list
@@ -24,20 +24,19 @@ const inRound =
     if (round.state === state) act(room, view, round)
   }
 
-/** The keys 1 to 9 and 0 vote the first ten cards of the deck, by their place. */
-const voteKeys: readonly FeatureCommand[] = Array.from({ length: 10 }, (_, index) => {
-  const position = index + 1
-  return {
-    id: `vote-${position}`,
-    label: msg`Vote card number ${position}`,
-    chord: String(position % 10),
-    run: inRound('voting', (room, _view, round) => {
-      const card = cardAt(round.deck, position)
-      if (card === undefined || room.self?.role !== 'player') return
-      void room.run({ type: 'poker.vote', payload: { round: round.id, card: card.label } })
-    }),
-  }
-})
+const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] as const
+
+/** The digits type a card's value (use-keyed-vote.ts); the palette lists them as one entry. */
+function VoteKeys({ Key }: KeysProps) {
+  const type = useKeyedVote()
+  return DIGITS.map((digit) => <Key key={digit} chord={digit} onPress={() => type(digit)} />)
+}
+
+/** Q and C vote the two special cards every deck offers. */
+const voteSpecial = (card: Card) => (room: RoomContextValue) => {
+  const round = votingRound(room)
+  if (round !== undefined) vote(room, round.id, card.label)
+}
 
 /**
  * A checkbox, a switch and a radio keep only Space for themselves; Enter must not reveal from one either. A text field
@@ -52,8 +51,15 @@ const onToggle = () =>
 export const feature = defineFeature({
   id: 'round',
   dock: { order: 10, Dock: RoundBar },
+  keys: VoteKeys,
   commands: [
-    ...voteKeys,
+    {
+      id: 'vote',
+      label: msg`Vote a card by its value (type 5, or 1 then 3 for 13)`,
+      run: () => {},
+    },
+    { id: 'abstain', label: msg`Abstain`, chord: 'Q', run: voteSpecial(ABSTAIN) },
+    { id: 'break', label: msg`Break`, chord: 'C', run: voteSpecial(BREAK) },
     {
       id: 'reveal',
       label: msg`Reveal cards`,
@@ -70,7 +76,8 @@ export const feature = defineFeature({
     {
       id: 'cancel',
       label: msg`Cancel the reveal`,
-      chord: 'C',
+      // The key library leaves Escape to a dialog, a menu or a text field that has the focus.
+      chord: 'Escape',
       run: inRound('voting', (room, _view, round) => {
         if (round.countdown !== null)
           void room.run({ type: 'poker.cancelReveal', payload: { round: round.id } })
@@ -88,13 +95,19 @@ export const feature = defineFeature({
       }),
     },
     {
-      id: 'revote',
-      label: msg`Vote again`,
+      id: 'reset',
+      label: msg`Reset the round`,
       chord: 'R',
-      run: inRound('revealed', (room, view, round) => {
-        if (view.topics.some((topic) => topic.final?.round === round.id)) return
-        void room.run({ type: 'poker.revote', payload: { round: round.id } })
-      }),
+      // While voting it throws the votes away; after the reveal it is Vote again, unless the topic is decided.
+      run: (room) => {
+        const { view } = room
+        if (view === null) return
+        const round = currentRound(view)
+        if (round.state === 'voting')
+          void room.run({ type: 'poker.reset', payload: { round: round.id } })
+        else if (!view.topics.some((topic) => topic.final?.round === round.id))
+          void room.run({ type: 'poker.revote', payload: { round: round.id } })
+      },
     },
     {
       id: 'next',

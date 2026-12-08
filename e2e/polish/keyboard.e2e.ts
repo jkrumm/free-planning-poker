@@ -72,7 +72,7 @@ test('a whole round with the keyboard alone', async ({ page, context }) => {
     await expect(page.getByTestId('seat')).toHaveCount(3)
     await ben.vote('8')
     await expectKeys(page)
-    await page.keyboard.press('4')
+    await page.keyboard.press('5')
     await expect(card(page, '5')).toHaveAttribute('aria-pressed', 'true')
 
     const reveal = page.getByTestId('reveal')

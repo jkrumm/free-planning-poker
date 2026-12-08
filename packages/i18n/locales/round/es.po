@@ -32,6 +32,14 @@ msgstr "ausente"
 msgid "Edit the topic"
 msgstr "Editar el tema"
 
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Reset the round"
+msgstr "Reiniciar la ronda"
+
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Break"
+msgstr "Descanso"
+
 #: ../../apps/room/src/features/round/reveal-dialog.tsx
 msgid "Keep voting"
 msgstr "Seguir votando"
@@ -65,7 +73,6 @@ msgstr "No hay jugadores en la mesa"
 msgid "Round timer, {time} left"
 msgstr "Temporizador de ronda, quedan {time}"
 
-#: ../../apps/room/src/features/round/feature.tsx
 #: ../../apps/room/src/features/round/round-bar.tsx
 msgid "Vote again"
 msgstr "Votar de nuevo"
@@ -73,6 +80,10 @@ msgstr "Votar de nuevo"
 #: ../../apps/room/src/features/round/topic-title.tsx
 msgid "Untitled topic"
 msgstr "Tema sin título"
+
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Vote a card by its value (type 5, or 1 then 3 for 13)"
+msgstr "Votar una carta por su valor (escribe 5, o 1 y luego 3 para 13)"
 
 #: ../../apps/room/src/features/round/table-result.tsx
 msgid "{votes, plural, one {{label}: # vote} other {{label}: # votes}}"
@@ -90,10 +101,6 @@ msgstr "Tú"
 #: ../../apps/room/src/features/round/round-bar.tsx
 msgid "Next topic"
 msgstr "Siguiente tema"
-
-#: ../../apps/room/src/features/round/feature.tsx
-msgid "Vote card number {position}"
-msgstr "Votar la carta número {position}"
 
 #: ../../apps/room/src/features/round/table-result.tsx
 msgid "Final value {finalLabel}"
@@ -127,6 +134,10 @@ msgstr "reconectando"
 #: ../../apps/room/src/features/round/reveal-dialog.tsx
 msgid "{thinking, plural, one {# still thinking. Reveal anyway?} other {# still thinking. Reveal anyway?}}"
 msgstr "{thinking, plural, one {# sigue pensando. ¿Revelar igualmente?} many {# siguen pensando. ¿Revelar igualmente?} other {# siguen pensando. ¿Revelar igualmente?}}"
+
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Abstain"
+msgstr "Abstención"
 
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "Cards revealed. Every estimate is {low}."
