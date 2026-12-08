@@ -14,8 +14,7 @@ import { RoomBar } from './bar.tsx'
 import { deferred, prefetchDeferred, usePartFailure } from './deferred.tsx'
 import { layoutOf, useBoxSize } from './layout.ts'
 import { KickConfirm } from './kick-confirm.tsx'
-import { clampWidth, DEFAULT_WIDTH, RAIL_PANEL_IDS } from './panel-rail/panel-store.ts'
-import { RAIL_ICON_IDS } from './panel-rail/rail-icons.ts'
+import { clampWidth, DEFAULT_WIDTH } from './panel-rail/panel-store.ts'
 import { usePanelState } from './panel-rail/use-panel-state.ts'
 import { contributions, useFeatures } from './registry.ts'
 import { type CommandGate, RoomContextProvider, type RoomContextValue } from './room-context.tsx'
@@ -33,9 +32,6 @@ const PeopleRail = deferred(() => import('./people-rail.tsx'), 'PeopleRail')
 const PanelRail = deferred(() => import('./panel-rail/rail.tsx'), 'PanelRail')
 const RailPanel = deferred(() => import('./panel-rail/rail-panel.tsx'), 'RailPanel')
 const TableSlide = deferred(() => import('./panel-rail/rail-panel.tsx'), 'TableSlide')
-
-/** The panels with an icon on the rail; another panel (feedback) opens from the bar's menu, as a rail panel. */
-const RAIL_ICONS = new Set<string>(RAIL_ICON_IDS)
 
 /** How long a passing notice stays above the table. */
 const NOTICE_MS = 6_000
@@ -217,12 +213,10 @@ export function RoomShell(props: {
       SHELL_SCREENS[status])
   const panels = contributions(features, (feature) => feature.panel)
   const docks = contributions(features, (feature) => feature.dock)
-  // The bar's menu lists the panels no rail icon opens: every one below 700 px, the feedback form from there.
-  const menuPanels = open
-    ? panels.filter(
-        (item) =>
-          !railed || (RAIL_PANEL_IDS.includes(item.feature) && !RAIL_ICONS.has(item.feature)),
-      )
+  // Below 700 px every panel opens as a sheet from the bar's menu. The feedback form, which no rail icon opens, is also
+  // behind the help button at every width.
+  const links = open
+    ? panels.map((item) => ({ feature: item.feature, title: i18n._(item.title) }))
     : []
   const shownPanel = railed && open ? rail.open : null
   const { docks: pushes } = rail.docking
@@ -252,11 +246,10 @@ export function RoomShell(props: {
         <Fragment key={room.session}>
           <RoomBar
             title={title}
-            panels={menuPanels.map((item) => ({
-              feature: item.feature,
-              title: i18n._(item.title),
-            }))}
+            narrow={!railed}
+            panels={links}
             settings={!railed || !open}
+            feedback={links.find((link) => link.feature === 'feedback') ?? null}
             onOpenPanel={context.openPanel}
             onOpenPalette={() => setPaletteOpen(true)}
           />

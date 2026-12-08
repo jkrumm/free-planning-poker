@@ -84,6 +84,10 @@ msgstr "Enregistré."
 msgid "Change the password"
 msgstr "Changer le mot de passe"
 
+#: ../../apps/room/src/features/access/invite-button.tsx
+msgid "Copy the link to this room"
+msgstr "Copier le lien de cette salle"
+
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "The room could not be reached. Try again."
 msgstr "Impossible de joindre la salle. Réessayez."
