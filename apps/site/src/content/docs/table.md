@@ -26,7 +26,7 @@ Spectators sit beside the table without a card. They never hold up a reveal. Swi
 
 ## Your hand
 
-Click a card to vote. The keys `1` to `9` and `0` play the first ten cards of the deck. With the keyboard, move through the hand with the arrow keys and press Enter.
+Click a card to vote. Or type its number: `5` plays the 5, `1` then `3` plays the 13, `Q` plays `?` and `C` the break card. A deck of letters has no number keys. With the keyboard, move through the hand with the arrow keys and press Enter.
 
 ## After the reveal
 

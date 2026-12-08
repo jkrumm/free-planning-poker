@@ -45,11 +45,13 @@ The room can run a timer of 30, 60 or 120 seconds. It applies from the next roun
 
 | Key | Does |
 |-|-|
-| `1` to `9`, `0` | Play one of the first ten cards |
+| A card's number, such as `5` | Play that card; type `1` then `3` for the 13 |
+| `Q` | Play `?` |
+| `C` | Play the break card |
 | Enter | Reveal the cards |
-| `C` | Cancel the reveal |
+| Esc | Cancel the reveal |
 | `X` | Take back your vote |
-| `R` | Vote again |
+| `R` | Reset the round; after the reveal, vote again |
 | `N` | Next topic |
 | `E` | Edit the topic |
 | `Cmd K` or `Ctrl K` | List every command |
