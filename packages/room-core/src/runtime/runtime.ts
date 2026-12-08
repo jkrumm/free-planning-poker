@@ -141,7 +141,8 @@ type Live = {
   /** The seated sockets of each seat; one seat may hold several (two tabs share a token). */
   readonly seated: Map<SeatIndex, Set<ConnectionId>>
   readonly timers: Map<Timer, { readonly round: string; readonly handle: TimerHandle }>
-  readonly holds: Map<SeatIndex, TimerHandle>
+  /** A lost seat's two timers: `reconnecting` after the grace, `gone` after the hold. */
+  readonly holds: Map<SeatIndex, { readonly grace: TimerHandle; readonly gone: TimerHandle }>
   readonly lastFx: Map<SeatIndex, number>
   attempts: Attempts
   // oxlint-disable-next-line typescript/no-redundant-type-constituents -- TimerHandle is opaque: null marks no timer
@@ -337,21 +338,26 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
   function cancelHold(room: Live, seat: SeatIndex) {
     const hold = room.holds.get(seat)
     if (hold === undefined) return
-    clock.cancel(hold)
+    clock.cancel(hold.grace)
+    clock.cancel(hold.gone)
     room.holds.delete(seat)
   }
 
+  /** A seat that loses its last socket stays active for the grace, then turns reconnecting; `holdMs` counts from the loss. */
   function holdSeat(room: Live, seat: SeatIndex) {
     const current = seatIn(room.state, seat)
     if (current === undefined || current.presence === 'gone') return
-    serverStep(room, { type: 'seat.setConnection', payload: { seat, presence: 'reconnecting' } })
     cancelHold(room, seat)
-    const handle = clock.schedule(clock.now() + RUNTIME_LIMITS.holdMs, () => {
+    const grace = clock.schedule(clock.now() + RUNTIME_LIMITS.graceMs, () => {
+      if (rooms.get(room.key) !== room) return
+      serverStep(room, { type: 'seat.setConnection', payload: { seat, presence: 'reconnecting' } })
+    })
+    const gone = clock.schedule(clock.now() + RUNTIME_LIMITS.holdMs, () => {
       if (rooms.get(room.key) !== room) return
       room.holds.delete(seat)
       serverStep(room, { type: 'seat.setConnection', payload: { seat, presence: 'gone' } })
     })
-    room.holds.set(seat, handle)
+    room.holds.set(seat, { grace, gone })
   }
 
   /** A seat comes back to the table. A gone player who finds it full comes back as a spectator. */
@@ -380,7 +386,7 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
       conns: new Set<ConnectionId>(),
       seated: new Map<SeatIndex, Set<ConnectionId>>(),
       timers: new Map<Timer, { round: string; handle: TimerHandle }>(),
-      holds: new Map<SeatIndex, TimerHandle>(),
+      holds: new Map<SeatIndex, { readonly grace: TimerHandle; readonly gone: TimerHandle }>(),
       lastFx: new Map<SeatIndex, number>(),
       attempts: NO_ATTEMPTS,
       save: null,
@@ -459,7 +465,10 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
 
   function stopTimers(room: Live) {
     for (const { handle } of room.timers.values()) clock.cancel(handle)
-    for (const handle of room.holds.values()) clock.cancel(handle)
+    for (const hold of room.holds.values()) {
+      clock.cancel(hold.grace)
+      clock.cancel(hold.gone)
+    }
     if (room.save !== null) clock.cancel(room.save)
     if (room.unload !== null) clock.cancel(room.unload)
     room.timers.clear()
@@ -651,10 +660,13 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
       return refuse(conn, CLOSE_CODES.access_required, pauseOf(room, conn.ip))
 
     // A lost seat is taken back by name: its index and name, never its hidden vote or its old secret.
+    // A seat still in its grace has no socket either: it is taken back the same way.
     const lost = room.state.seats.find(
       (candidate) =>
         candidate.name === hello.name &&
-        (candidate.presence === 'reconnecting' || candidate.presence === 'gone'),
+        (candidate.presence === 'reconnecting' ||
+          candidate.presence === 'gone' ||
+          !room.seated.has(candidate.index)),
     )
     if (lost !== undefined) {
       if (!back(room, lost.index)) return refuse(conn, SOCKET_CLOSE.tryLater)
