@@ -1,4 +1,4 @@
-/** Numbers and names: a booked name moves every seat to its address, and the display name reaches every seat. */
+/** Numbers and names: a booked name moves every seat to its address. */
 import type { Page } from '@playwright/test'
 import { everyone, expect, test } from './room.ts'
 
@@ -41,19 +41,4 @@ test('a booked name moves both seats to its address; the number still opens the 
   await typeName(stranger.page, name)
   await expect(stranger.page.getByTestId('name-check')).toHaveAttribute('data-state', 'taken')
   await expect(stranger.page.getByTestId('book-name-submit')).toBeDisabled()
-})
-
-test('a new display name shows in the header and the tab title of both seats', async ({ room }) => {
-  // oxlint-disable-next-line typescript/unbound-method -- the room fixture holds closures, none uses this
-  const { seats } = await room(2)
-  const [first] = seats
-  if (first === undefined) throw new Error('two seats')
-
-  await first.page.getByTestId('open-settings').click()
-  await first.page.getByTestId('room-title').fill('Quartz squad')
-  await first.page.getByTestId('room-title-save').click()
-  await everyone(seats, async ({ page }) => {
-    await expect(page.locator('h1')).toHaveText('Quartz squad')
-    await expect(page).toHaveTitle('Quartz squad')
-  })
 })

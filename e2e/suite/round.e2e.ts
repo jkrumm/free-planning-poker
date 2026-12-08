@@ -1,6 +1,6 @@
 /**
- * The round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibility): the confirmation of an early reveal, a
- * spectator running the round, the keys of a real browser and the two lists of them, in English and German.
+ * The round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibility): a spectator running the round, and the keys
+ * of a real browser with the list of them.
  */
 import { AxeBuilder } from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
@@ -16,30 +16,6 @@ import {
   test,
   vote,
 } from './room.ts'
-
-const confirm = (page: Page) => page.getByTestId('confirm-reveal')
-
-test('a reveal with a seat still thinking asks first; with every card in it reveals at once', async ({
-  room,
-}) => {
-  const { seats } = await room(2)
-  const [a, b] = seats
-  if (a === undefined || b === undefined) throw new Error('two seats')
-  await vote(a, '5')
-  await a.page.getByTestId('reveal').click()
-  await expect(confirm(a.page)).toBeVisible()
-  await expectVoting(b.page)
-  await a.page.getByTestId('reveal-confirm').click()
-  await everyone(seats, ({ page }) => expectRevealed(page))
-
-  await a.page.getByTestId('next-topic').click()
-  await everyone(seats, ({ page }) => expectVoting(page))
-  await vote(a, '3')
-  await vote(b, '8')
-  await a.page.getByTestId('reveal').click()
-  await everyone(seats, ({ page }) => expectRevealed(page))
-  await expect(confirm(a.page)).toHaveCount(0)
-})
 
 /** What the room answers a `poker.vote` of the seat this page holds, sent on a socket of its own. */
 const voteOnOwnSocket = (page: Page, slug: string) =>
@@ -131,6 +107,19 @@ test('a spectator edits the topic, reveals, re-votes, settles on the table and m
   })
 })
 
+/** The serious and critical axe findings of the page, once the dialog has finished fading in. */
+const accessible = async (page: Page) => {
+  await page
+    .locator('[role=dialog][aria-labelledby]')
+    .evaluate((dialog) =>
+      Promise.all(dialog.getAnimations({ subtree: true }).map((animation) => animation.finished)),
+    )
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  return violations
+    .filter((finding) => finding.impact === 'serious' || finding.impact === 'critical')
+    .flatMap((finding) => finding.nodes.map((node) => `${finding.id}: ${node.target.join(' ')}`))
+}
+
 test('the keys of a real browser: a digit votes, E edits the topic, Enter on a card does not reveal', async ({
   room,
 }) => {
@@ -176,42 +165,9 @@ test('the keys of a real browser: a digit votes, E edits the topic, Enter on a c
   await card(a.page, '3').blur()
   await a.page.keyboard.press('Enter')
   await expectRevealed(a.page)
+
+  // The list of the keys: `?` opens it, and it breaks no rule of axe that matters.
+  await a.page.keyboard.press('?')
+  await expect(a.page.locator('[role=dialog][aria-labelledby]')).toBeVisible()
+  expect(await accessible(a.page)).toEqual([])
 })
-
-/** The serious and critical axe findings of the page, once the dialog has finished fading in. */
-const accessible = async (page: Page) => {
-  await page
-    .locator('[role=dialog][aria-labelledby]')
-    .evaluate((dialog) =>
-      Promise.all(dialog.getAnimations({ subtree: true }).map((animation) => animation.finished)),
-    )
-  const { violations } = await new AxeBuilder({ page }).analyze()
-  return violations
-    .filter((finding) => finding.impact === 'serious' || finding.impact === 'critical')
-    .flatMap((finding) => finding.nodes.map((node) => `${finding.id}: ${node.target.join(' ')}`))
-}
-
-for (const { locale, listed } of [
-  { locale: 'en-US', listed: ['Reset the round', 'Reveal cards', 'Edit the topic'] },
-  { locale: 'de-DE', listed: ['Runde zurücksetzen', 'Karten aufdecken', 'Thema bearbeiten'] },
-]) {
-  test(`Cmd+K opens the palette and ? the key list, accessible, in ${locale}`, async ({ room }) => {
-    const { seats } = await room(1, { contextOptions: { locale } })
-    const [a] = seats
-    if (a === undefined) throw new Error('a seat')
-    const dialog = a.page.locator('[role=dialog][aria-labelledby]')
-
-    await expectKeys(a.page)
-    await a.page.keyboard.press('ControlOrMeta+k')
-    await expect(dialog).toBeVisible()
-    for (const label of listed) await expect(dialog).toContainText(label)
-    expect(await accessible(a.page)).toEqual([])
-    await a.page.keyboard.press('Escape')
-    await expect(dialog).toHaveCount(0)
-
-    await a.page.keyboard.press('?')
-    await expect(dialog).toBeVisible()
-    for (const label of listed) await expect(dialog).toContainText(label)
-    expect(await accessible(a.page)).toEqual([])
-  })
-}

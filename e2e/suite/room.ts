@@ -39,8 +39,6 @@ export type Room = {
     name: string,
     options?: { readonly url?: string; readonly contextOptions?: BrowserContextOptions },
   ): Promise<Seat>
-  /** A context that has opened the room's address and been asked for its name, but has not taken a seat. */
-  visit(url: string): Promise<Seat>
 }
 
 export type Fixtures = {
@@ -103,18 +101,13 @@ export const test = base.extend<Fixtures>({
         await take(seat)
         return seat
       }
-      const visit: Room['visit'] = async (url) => {
-        const seat = await newSeat(browser, opened, 'Visitor', baseURL, contextOptions)
-        await seat.page.goto(url)
-        return seat
-      }
       const rest = await Promise.all(
         Array.from({ length: count - 1 }, (_, index) => join(nameOf(index + 1))),
       )
       seats.push(...rest)
       // Everybody sees everybody before the test starts.
       for (const seat of seats) await expect(seatRows(seat.page)).toHaveCount(count)
-      return { slug, seats, join, visit }
+      return { slug, seats, join }
     })
     await Promise.all(opened.map((context) => context.close()))
   },
@@ -133,17 +126,6 @@ export const ownSeat = (page: Page): Locator => page.locator('[data-testid=seat]
 /** The keys and the command palette are bound: their code follows the table, so a test presses none before this. */
 export const expectKeys = (page: Page) =>
   expect(page.getByTestId('room')).toHaveAttribute('data-keys', 'ready')
-
-/** Opens the settings sheet. It covers the table: close it before playing. */
-export const openSettings = async (page: Page) => {
-  await page.getByTestId('open-settings').click()
-  await expect(page.getByTestId('settings-sheet')).toBeVisible()
-}
-
-export const closeSettings = async (page: Page) => {
-  await page.keyboard.press('Escape')
-  await expect(page.getByTestId('settings-sheet')).toHaveCount(0)
-}
 
 /** A card of the hand, by its label. */
 export const card = (page: Page, label: string): Locator =>
