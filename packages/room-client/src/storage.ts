@@ -17,8 +17,8 @@ const KEY = {
 } as const
 
 const SCHEMA = 1
-/** `prefs` is at 2 since haptics joined it; version 1 reads with haptics on. */
-const PREFS_SCHEMA = 2
+/** `prefs` is at 3 since the panel joined it; versions 1 and 2 read with the panel keys absent. */
+const PREFS_SCHEMA = 3
 const DAY_MS = 86_400_000
 /** An unpinned room nobody visited for this long drops off the list. */
 export const RECENT_KEEP_MS = 182 * DAY_MS
@@ -35,6 +35,10 @@ export type Prefs = {
   readonly theme: 'system' | 'light' | 'dark'
   /** A tag such as `de`; `null` follows the browser. */
   readonly language: string | null
+  /** The side panel open on this device, its id, or `null`; a link's own panel is not written here. */
+  readonly panel: string | null
+  /** The width the side panel was dragged to, in px; `null` is the default width. */
+  readonly panelWidth: number | null
 }
 
 /** What a new device starts with: sound is off until somebody turns it on. */
@@ -45,6 +49,8 @@ export const DEFAULT_PREFS: Prefs = {
   view: 'auto',
   theme: 'system',
   language: null,
+  panel: null,
+  panelWidth: null,
 }
 
 export type RecentRoom = {
@@ -111,6 +117,9 @@ const parseProfile = (raw: Raw): Profile | undefined => {
     : undefined
 }
 
+const positive = (value: unknown): number | null =>
+  typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null
+
 const parsePrefs = (raw: Raw): Prefs => ({
   sound: typeof raw['sound'] === 'boolean' ? raw['sound'] : DEFAULT_PREFS.sound,
   calm: typeof raw['calm'] === 'boolean' ? raw['calm'] : DEFAULT_PREFS.calm,
@@ -118,6 +127,8 @@ const parsePrefs = (raw: Raw): Prefs => ({
   view: raw['view'] === 'table' || raw['view'] === 'grid' ? raw['view'] : 'auto',
   theme: raw['theme'] === 'light' || raw['theme'] === 'dark' ? raw['theme'] : 'system',
   language: typeof raw['language'] === 'string' ? raw['language'] : null,
+  panel: typeof raw['panel'] === 'string' ? raw['panel'] : null,
+  panelWidth: positive(raw['panelWidth']),
 })
 
 const parseRecentRoom = (raw: unknown): RecentRoom | undefined => {
@@ -184,7 +195,7 @@ export function createLocalStore(options: LocalStoreOptions): LocalStore {
   const write = (key: string, value: Raw, version = SCHEMA) =>
     storage.set(key, JSON.stringify({ v: version, ...value }))
 
-  const readPrefs = () => read(KEY.prefs, parsePrefs, [1, PREFS_SCHEMA])
+  const readPrefs = () => read(KEY.prefs, parsePrefs, [1, 2, PREFS_SCHEMA])
   const writePrefs = (prefs: Prefs) => write(KEY.prefs, { ...prefs }, PREFS_SCHEMA)
 
   const readRecentRaw = (): RecentRoom[] | undefined =>

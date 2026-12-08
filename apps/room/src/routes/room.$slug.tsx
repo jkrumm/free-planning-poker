@@ -4,7 +4,12 @@ import { useAppEnv } from '../app-env.tsx'
 import { JoinScreen } from '../shell/join.tsx'
 import { RoomShell } from '../shell/room-shell.tsx'
 
-export const Route = createFileRoute('/room/$slug')({ component: RoomRoute })
+export const Route = createFileRoute('/room/$slug')({
+  component: RoomRoute,
+  // `?panel=<id>`, the one search key a room reads; the id is checked against the registered panels where it is used.
+  validateSearch: (search: Record<string, unknown>): { panel?: string } =>
+    typeof search['panel'] === 'string' ? { panel: search['panel'] } : {},
+})
 
 /** `/room/<slug>`: a name first, on a device without one, then the room's frame around the table or a feature's page. */
 function RoomRoute() {
