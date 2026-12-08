@@ -1,0 +1,118 @@
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { act as flush } from 'react'
+import { registerDom, unregisterDom } from '../../test/dom.ts'
+
+// React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
+registerDom()
+const { ADDRESS, createWorld, openSeat } = await import('../../test/harness.tsx')
+const { anywhere, found, press } = await import('../../test/helpers.ts')
+
+beforeAll(registerDom)
+afterAll(unregisterDom)
+
+describe("the room's bar (docs/v9/UX.md, The frame and its look)", () => {
+  type Tab = Awaited<ReturnType<typeof openSeat>>
+  type World = ReturnType<typeof createWorld>
+  const path = `/room/${ADDRESS}`
+  const open = async (ip: string, width?: number) => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path,
+      ip,
+      profile: 'Ann',
+      panel: null,
+      ...(width === undefined ? {} : { width }),
+    })
+    return { world, ann }
+  }
+  /** The tips on screen: each as its name, its line and the keys it names. */
+  const tips = () =>
+    [...document.querySelectorAll<HTMLElement>('[data-testid="bar-tip"]')].map((tip) => [
+      tip.querySelector('p')?.textContent,
+      tip.querySelector('p + p')?.textContent,
+      [...tip.querySelectorAll('kbd')].map((key) => key.textContent).join(' '),
+    ])
+  const point = async (world: World, element: Element, type: 'pointerover' | 'pointerout') => {
+    await flush(async () => {
+      element.dispatchEvent(
+        new PointerEvent(type, { bubbles: true, pointerType: 'mouse', relatedTarget: null }),
+      )
+    })
+    await world.advance(700)
+  }
+  const tap = async (ann: Tab, world: World, element: Element) => {
+    await flush(async () => {
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }),
+      )
+    })
+    await ann.click(element)
+    await world.advance(700)
+  }
+
+  test('from 700 px a help button holds Shortcuts and Send feedback, and the room menu is gone', async () => {
+    const { world, ann } = await open('192.0.2.200')
+    expect(ann.maybeById('room-menu')).toBeNull()
+    await ann.click(ann.byId('help'))
+    expect(found('help-shortcuts')?.textContent).toBe('Shortcuts')
+    expect(found('help-feedback')?.textContent).toBe('Send feedback')
+    await ann.click(anywhere('help-feedback'))
+    expect(ann.byId('panel').dataset['panel']).toBe('feedback')
+
+    await ann.click(ann.byId('help'))
+    await ann.click(anywhere('help-shortcuts'))
+    await world.advance(500)
+    // The command palette, which lists every chord.
+    expect(document.querySelector('[role="dialog"]')?.textContent).toContain('Open topics')
+    await ann.unmount()
+  })
+
+  test('hovering an icon shows its name, a line and its key; leaving ends it', async () => {
+    const { world, ann } = await open('192.0.2.201')
+    for (const [id, tip] of [
+      ['home', ['Your rooms', 'All the rooms on this device', '']],
+      ['invite', ['Invite', 'Copy the link to this room', '']],
+      ['switcher', ['Switch room', 'Jump to another room of this device', '']],
+      ['help', ['Help', 'Shortcuts and feedback', '?']],
+    ] as const) {
+      await point(world, ann.byId(id), 'pointerover')
+      expect(tips()).toEqual([[...tip]])
+      await point(world, ann.byId(id), 'pointerout')
+      expect(tips()).toEqual([])
+    }
+    await ann.unmount()
+  })
+
+  test('a press runs the action and leaves no tip; focus shows the tip and Escape ends it', async () => {
+    const { world, ann } = await open('192.0.2.202')
+    await point(world, ann.byId('invite'), 'pointerover')
+    await tap(ann, world, ann.byId('invite'))
+    expect(found('invite-panel') === null).toBe(false)
+    expect(tips()).toEqual([])
+    // With the button's own panel open, the pointer coming back shows no tip over it.
+    await point(world, ann.byId('invite'), 'pointerout')
+    await point(world, ann.byId('invite'), 'pointerover')
+    expect(tips()).toEqual([])
+    await press(world, 'Escape')
+
+    await point(world, ann.byId('help'), 'pointerover')
+    await tap(ann, world, ann.byId('help'))
+    expect(found('help-shortcuts') === null).toBe(false)
+    expect(tips()).toEqual([])
+    await press(world, 'Escape')
+
+    await flush(async () => ann.byId('switcher').focus())
+    await world.advance(700)
+    expect(tips().map(([name]) => name)).toEqual(['Switch room'])
+    await press(world, 'Escape')
+    expect(tips()).toEqual([])
+    await ann.unmount()
+  })
+
+  test('below 700 px the bar keeps its menu beside the help button', async () => {
+    const { ann } = await open('192.0.2.203', 360)
+    expect(ann.byId('room-menu')).toBeDefined()
+    expect(ann.byId('help')).toBeDefined()
+    await ann.unmount()
+  })
+})

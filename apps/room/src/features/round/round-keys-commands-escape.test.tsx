@@ -28,8 +28,8 @@ describe('the keys that are commands (docs/v9/UX.md, Flows, A round)', () => {
     expect(document.activeElement).toBe(ann.byId('table'))
     expect(ann.maybeById('countdown') === null).toBe(false)
 
-    await ann.click(ann.byId('room-menu'))
-    await ann.click(found('open-palette')!)
+    await ann.click(ann.byId('help'))
+    await ann.click(found('help-shortcuts')!)
     await press(world, 'Escape', 100)
     expect(ann.maybeById('countdown') === null).toBe(false)
 

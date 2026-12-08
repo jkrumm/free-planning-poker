@@ -66,9 +66,9 @@ describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
     expect(ann.env.store.prefs.get().panel).toBeNull()
     await ann.click(icon(ann, 'insights'))
     expect(ann.stored()).toContain('insights')
-    // The bar keeps no settings button and its menu no panel but the feedback form.
+    // The bar keeps no settings button and no menu: the feedback form is behind its help button.
     expect(ann.allById('open-settings')).toEqual([icon(ann, 'settings')])
-    expect(await inMenu(world, ann)).toEqual(['feedback'])
+    expect(ann.maybeById('room-menu')).toBeNull()
     await ann.unmount()
   })
 
