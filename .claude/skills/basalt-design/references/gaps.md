@@ -13,7 +13,7 @@ What basalt-ui does not ship, and what to build in its place. Take the fallback 
 | Slope chart                   | A [DataTable](node_modules/basalt-ui/docs/data-table.md) with the two figures and a `c.delta` column                                  |
 | A map                         | A table by region; a drawn surface of your own lives in a `bespoke` directory as SVG                                                  |
 | PNG export                    | The CSV export of the [ChartCard](node_modules/basalt-ui/docs/chart-card.md)                                                          |
-| Zoom or brush inside a plot   | A [RangeNavigator](node_modules/basalt-ui/docs/range-navigator.md) under the plot                                                     |
+| Zoom or brush inside a plot   | A [RangeNavigator](node_modules/basalt-ui/docs/range-navigator.md) under the plot; a trading chart: its package in `bespoke`          |
 
 ## Tables and planning
 

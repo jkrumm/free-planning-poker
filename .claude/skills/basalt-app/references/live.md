@@ -101,8 +101,8 @@ export function useLive(): void {
 
 - Settle: a synced value adopts the server's copy only after its own write window (2 s) has passed; `createSyncedState` owns the gate, `pauseWhileMutating` covers just the PUT in flight.
 - Reload: `channel.frames()` throws on a `reset` (`name` `'ChannelReset'`); a loop catches it and reloads the list once. A page that cannot trust its list reloads on `reset: 'gap'` too.
-- Persist: a preference that follows the person is `createSyncedState`; `persisted.setStorage` is a device backend (no rev). Cache snapshots are an app concern, and a persister needs `shouldDehydrateQuery`.
-- Multi-tab: each tab owns its channel (the hub closes 1 s after the last subscriber, so StrictMode and route swaps do not churn the socket). There is no leader election; cross-tab preference changes ride the storage event.
+- Persist: a user preference is `createSyncedState`; `persisted.setStorage` is per device (no rev). Snapshot: `PersistQueryClientProvider`, build-id `buster`, `gcTime >= maxAge`, `shouldDehydrateQuery` allowlist, `onSuccess` invalidates all.
+- Multi-tab: each tab owns its channel (the hub closes 1 s after the last subscriber). No leader election; cross-tab preference changes ride the storage event.
 
 not guarded:
 
