@@ -8,8 +8,9 @@
  */
 import { useMemo } from 'react'
 import type { BoxSlot } from 'basalt-ui'
-import { DataPanel, type FrameFooter } from 'basalt-ui/cards'
+import { DataPanel, type FrameFooter, type HeadActions } from 'basalt-ui/cards'
 import { Bars } from 'basalt-ui/charts'
+import { Maximize2, Minimize2 } from 'lucide-react'
 import { DELAY, OUTCOME_AT, type Vars } from './motion.ts'
 import type { PanelProps } from './result.ts'
 import {
@@ -106,6 +107,8 @@ export function ResultPanel({
   roundNo,
   elapsed,
   delayOf,
+  expanded,
+  onExpand,
 }: PanelProps) {
   const words = messages.result
   const { number } = useFormats(messages.locale)
@@ -167,11 +170,28 @@ export function ResultPanel({
     split && result.average !== null ? messages.average(number.format(result.average)) : undefined
   const footer: FrameFooter | undefined =
     average === undefined ? undefined : { line: line === undefined ? average : [average, line] }
+  // Only a revealed result is worth widening, and the icon's path holds a 21, which no page may hold before the reveal
+  // (the room's privacy check).
+  const { expand, collapse } = words
+  const actions: HeadActions | undefined =
+    !full || expand === undefined || collapse === undefined
+      ? undefined
+      : [
+          {
+            kind: 'toggle',
+            id: 'expand',
+            label: expanded ? collapse : expand,
+            icon: expanded ? Minimize2 : Maximize2,
+            // The table keeps this state, not a store: it ends with the round.
+            handle: { key: 'result-expanded', useValue: () => [expanded, onExpand] },
+          },
+        ]
   return (
     <div className={styles.column}>
       <div>
         <DataPanel
           title={full ? words.title : words.votes}
+          actions={actions}
           subtitle={elapsed === null ? messages.round(roundNo) : [messages.round(roundNo), elapsed]}
           footer={footer}
           footerEnterDelay={delayOf === null ? undefined : OUTCOME_AT}

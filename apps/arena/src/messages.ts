@@ -139,6 +139,8 @@ const en: TableMessages = {
     extremes: ({ lowest, highest }) => `${lowest} voted lowest, ${highest} highest`,
     decided: 'Decided',
     spectators: 'Spectators',
+    expand: 'Expand the result',
+    collapse: 'Collapse the result',
     talk: ({ lowest, highest }) => `${lowest} and ${highest} should talk`,
     those: ({ count, label }) => `the ${count} on ${label}`,
     apart: (cards) =>
@@ -208,6 +210,8 @@ const de: TableMessages = {
     extremes: ({ lowest, highest }) => `${lowest} am niedrigsten, ${highest} am höchsten`,
     decided: 'Entschieden',
     spectators: 'Zuschauer',
+    expand: 'Ergebnis vergrößern',
+    collapse: 'Ergebnis verkleinern',
     talk: ({ lowest, highest }) => `${lowest} und ${highest} sollten reden`,
     those: ({ count, label }) => `die ${count} bei ${label}`,
     apart: (cards) =>

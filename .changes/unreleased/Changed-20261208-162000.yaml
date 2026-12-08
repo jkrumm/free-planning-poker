@@ -1,0 +1,3 @@
+kind: Changed
+body: On a wide screen the result beside the table can be widened with a button at its top right, and clicking one of its rows no longer opens a sheet over the table. On a phone the result is as before.
+time: 2026-12-08T16:20:00+01:00

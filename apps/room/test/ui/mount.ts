@@ -28,6 +28,8 @@ export async function mount(
   // The route and basalt-ui's language pack are lazy chunks.
   await page.waitForLoadState('networkidle')
   if (item.state.click !== undefined) await page.getByTestId(item.state.click).click()
+  if (item.state.press !== undefined)
+    await page.getByRole('button', { name: item.state.press }).click()
   await page
     .getByTestId(item.state.ready)
     .first()

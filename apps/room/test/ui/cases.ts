@@ -63,6 +63,11 @@ export type State = {
   readonly ready: string
   /** A test id the harness clicks after mounting, for a screen one click away. */
   readonly click?: string
+  /**
+   * The English name of a button the harness presses, for a part that carries no test id. Such a state is a wide
+   * box's alone, so no sweep at 360 px runs it.
+   */
+  readonly press?: string
 }
 
 /**
@@ -80,14 +85,16 @@ export const ROUND_STATES: Readonly<
   'auto-reveal': { scenario: '9-countdown' },
   timer: { scenario: '9-voting', timer: 42 },
   revealed: { scenario: '9-split-reveal' },
+  'revealed-expanded': { scenario: '9-split-reveal' },
 }
 
-const ROUND_READY: Readonly<Record<string, Pick<State, 'ready' | 'click'>>> = {
+const ROUND_READY: Readonly<Record<string, Pick<State, 'ready' | 'click' | 'press'>>> = {
   missing: { ready: 'missing' },
   confirm: { ready: 'confirm-reveal', click: 'reveal' },
   'auto-reveal': { ready: 'countdown' },
   timer: { ready: 'timer' },
   revealed: { ready: 'result' },
+  'revealed-expanded': { ready: 'result', press: 'Expand the result' },
 }
 
 const round = (name: string): State => ({
@@ -261,11 +268,15 @@ const SHOTS: readonly Case[] = [
   shot('room--9-split-reveal', 1280, 'light', 'en'),
   shot('room--9-split-reveal', 1920, 'dark', 'en'),
   shot('room--9-settled', 360, 'dark', 'en'),
-  ...Object.keys(ROUND_STATES).flatMap((name) =>
-    ([360, 1280] as const).flatMap((width) =>
-      THEMES.map((theme) => shot(`round--${name}`, width, theme, 'en')),
+  /** The result card widened over the felt: a wide box only. */
+  shot('round--revealed-expanded', 1280, 'light', 'en'),
+  ...Object.keys(ROUND_STATES)
+    .filter((name) => ROUND_READY[name]?.press === undefined)
+    .flatMap((name) =>
+      ([360, 1280] as const).flatMap((width) =>
+        THEMES.map((theme) => shot(`round--${name}`, width, theme, 'en')),
+      ),
     ),
-  ),
   ...['new-creating', 'new-failed', 'not-found'].map((name) =>
     shot(`lobby--${name}`, 360, 'light', 'pseudo'),
   ),
@@ -294,9 +305,11 @@ const taken = new Set(SHOTS.map(nameOf))
 /** Every shot, then every state in every swept language on the narrowest container, for the overflow check. */
 export const ALL_CASES: readonly Case[] = [
   ...SHOTS,
-  ...STATES.flatMap((state) =>
-    SWEPT.map((locale): Case => ({ state, width: 360, theme: 'light', locale, shot: false })),
-  ).filter((item) => !taken.has(nameOf(item))),
+  ...STATES.filter((state) => state.press === undefined)
+    .flatMap((state) =>
+      SWEPT.map((locale): Case => ({ state, width: 360, theme: 'light', locale, shot: false })),
+    )
+    .filter((item) => !taken.has(nameOf(item))),
 ]
 
 /**

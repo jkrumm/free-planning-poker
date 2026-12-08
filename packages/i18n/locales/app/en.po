@@ -431,6 +431,14 @@ msgstr "This room is locked"
 msgid "not voted yet"
 msgstr "not voted yet"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Expand the result"
+msgstr "Expand the result"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Collapse the result"
+msgstr "Collapse the result"
+
 #: ../../apps/room/src/shell/kick-dialog.tsx
 msgid "Remove"
 msgstr "Remove"

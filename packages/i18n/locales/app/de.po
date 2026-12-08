@@ -431,6 +431,14 @@ msgstr "Dieser Raum ist gesperrt"
 msgid "not voted yet"
 msgstr "wählt noch"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Expand the result"
+msgstr "Ergebnis vergrößern"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Collapse the result"
+msgstr "Ergebnis verkleinern"
+
 #: ../../apps/room/src/shell/kick-dialog.tsx
 msgid "Remove"
 msgstr "Entfernen"
