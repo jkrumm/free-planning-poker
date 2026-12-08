@@ -6,6 +6,8 @@ lane: ui
 needs:
   - v9-core-keys
   - v9-room-topbar
+issue: 5844
+outcome: done
 facts:
   why: |-
     Nothing on screen tells a keyboard user which key a card has, and the owner wants badges that appear only while the keyboard is in use: after a key press, hidden again on pointer use, so a mouse user never sees them. The shortcut list is the command palette, which the top bar's ? button opens (row v9-room-topbar) and which prints each command's chord; the keys come from row v9-core-keys. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): key badges show in the shortcut list, and on the hand's cards only while the keyboard is in use.
