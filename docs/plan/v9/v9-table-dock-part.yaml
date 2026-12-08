@@ -1,0 +1,34 @@
+title: "Split the table into a felt and a dock: an additive TableProps.part ('felt' or 'dock') so a host can pin the hand and the reactions while the felt scrolls"
+kind: feature
+seat:
+  role: lead
+needs:
+  - v9-room-centre
+facts:
+  why: |-
+    The table draws seats, felt, pot, hand, reactions and result in one box whose height is a fixed 640 px (apps/room/src/shell/table-stage.tsx:48 over the layout floor at packages/table/src/layout.ts:4), and the hand sits inside that box (packages/table/src/table.tsx:665-708) and moves with the strip under the felt when the box is lower (layout.ts:439-477). On a phone, where bar, strip and dock leave less than 640 px, a host cannot pin the hand to the thumb and let the felt scroll: the two are one component. The phone rows need one dock of the same height in every phase and a felt that may scroll at 30 seats (owner 2026-12-08, mobile memo acceptance 2 and 3). Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): the phone needs a pinned bottom dock with a smaller hand in the thumb zone, and a boxed table that scrolls.
+  what: |-
+    Files read for this row, under the repo root:
+    - packages/table/src/contract.ts:222-246 (`TableProps`, with `docked` at :239-245), packages/table/src/table.tsx:212 (the props), :247 (`handShown`), :641-661 (`actions`), :665-708 (`handView`), :710 (`reactions`), :824-838 (the reactions row), :841-890 (the result panel, which stands where the hand is on a narrow box), packages/table/AGENTS.md:3 (the room mounts the table docked; a new prop is optional) and docs/v9/TABLE-BRIEF.md:70 (the props table).
+    - packages/table/src/layout.ts:4 (the 640 px floor), :415-477 (`layoutOf`: the strip under the table, the hand block, the dock rect and `handTop`), :439 (`reactRow`), :539-564 (the panel, the actions and the reactions rects); packages/table/src/layout.test.ts:60-126 (the property over 2 to 30 players and the docked phone hand).
+    - packages/table/src/table.test.tsx (the rendering floor).
+  change: |-
+    1. Write the failing tests first (owner 2026-12-08: red-green), at the lowest tier, in packages/table/src/layout.test.ts, and commit them red: for 5, 9 and 30 players, at widths 360 and 430 px, with and without Decide candidates and as a spectator, the dock part's rect has the same y and the same height in voting and in revealed, and the hand's cards stay in two rows at most with every card a hit area of at least 44 by 44 px; the felt part for 9 players, in the box that 360 by 640 leaves after that dock, has no seat overlapping another or leaving the box (the existing problem finder at layout.test.ts:33-58); 30 players need a taller felt than that box (the host scrolls it). In table.test.tsx: part 'felt' draws the seats, the pot, the centre and the cards on the felt and no hand and no reactions; part 'dock' draws the reactions, the hand and, once revealed, the Decide buttons or the outcome line and no seats; no part, or 'all', draws what the table draws today. Then make them green.
+    2. contract.ts: `TableProps.part?: 'all' | 'felt' | 'dock'`, default 'all', so an arena entry may ignore it (packages/table/AGENTS.md); document it beside `docked`, which keeps its meaning (the host draws the round's top strip).
+    3. layout.ts: layoutOf takes the part. For 'felt' it lays the seats, felt, pot and centre out in the whole box it gets and exports `feltFloor(players)`, the least height that holds that many seats (the 640 px floor becomes a function of the seat count: 9 seats fit what 360 by 640 leaves, 30 seats need more and the host scrolls). For 'dock' it computes the reactions row, the hand (two rows at most, cards visually smaller than today, each a 44 by 44 px hit area) and the Decide or outcome strip in one region whose height does not depend on the phase, the role or the seat count. The result panel and the next-step buttons stay where `docked` and the viewport already put them.
+    4. table.tsx draws each part from the layout of its own box; a card thrown from the hand starts at the dock's top edge in the felt part (the felt's bottom edge), so the toss still reads as coming from the hand.
+    5. Update packages/table/AGENTS.md:3 and the TABLE-BRIEF.md props table; run `bun test apps/arena/src/entries.test.tsx` to prove no arena entry changed.
+    6. If no layout holds 9 seats in what 360 by 640 leaves after the dock, stop, post the smallest box measured as a number in the Issue and ship nothing of steps 3 and 4 (the owner decides); nothing in this row trades away a numbered line of the mobile memo.
+  acceptance: |-
+    - `bun test packages/table/src/layout.test.ts packages/table/src/table.test.tsx` exits 0, the new property and part tests among them, which fail on the red commit.
+    - `bun test apps/arena/src/entries.test.tsx` exits 0 (no arena entry changed).
+    - `bunx --no-install tsc --noEmit -p tsconfig.dom.json` exits 0.
+    - `make check-fast` exits 0.
+  decided: |-
+    - The phone's bottom dock holds reactions, a smaller hand and the action bar, of the same height in every phase, and the table sits in a boxed scroll area: owner 2026-12-08 (mobile memo acceptance 1 to 6 are binding).
+    - The table is split into two parts of one component rather than two components, because the hand, the reactions and the Decide strip share the table's state, messages and intents: filer 2026-12-08.
+    - The prop is additive and optional, default 'all': filer 2026-12-08 (an entry may ignore it).
+    - The dock's height does not depend on the phase, the role or the seat count: owner 2026-12-08 (the mobile memo's third line: 0 px difference between voting and revealed).
+    - Split from row v9-room-phone-dock: this row is the table's part, the phone's frame is that row: filer 2026-12-08 (the planning sitting).
+  not: |-
+    The phone's frame, bar, strip, action bar, landscape layout and its e2e measurements (row v9-room-phone-dock). The Room sheet and its Result part (row v9-room-phone-sheet). The centre's buttons (row v9-room-centre). Key badges on cards (row v9-room-key-badges).

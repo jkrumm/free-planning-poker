@@ -1,0 +1,37 @@
+title: "Cut the end-to-end suite to 12 journeys: keep what only a real browser on the image can say, prove the rest at a lower tier first, and lower the cap to 12"
+kind: chore
+seat:
+  role: lead
+  moveUp: true
+lane: browser
+needs:
+  - v9-tests-e2e-job
+  - v9-tests-room-split
+facts:
+  why: |-
+    The suite is 39 tests in 15 files (`playwright test --list`, 2026-12-08) and the audit found the same behaviour proven at several tiers: vote secrecy in seven places, resume in six, palette and keys in four, and almost every home, topics, settings, seats and summary test has a happy-dom twin in apps/room/test/room.test.tsx (as of 13c67a20: home 2401, 2425, 2446, 2504; topics 307, 1938, 2009; settings 1689; summary 2109, 2153; insights 2546, 2601; feedback 1300; confirm reveal 915; keys 956). After row v9-tests-room-split those tests live in the feature's own file under apps/room/src, found by the title at that line. e2e reds repeat one test, home.e2e.ts "a room that answers late" (4 of the newest 50 reds). What only a real browser on the image can say is a few journeys. Row v9-tests-e2e-job made the suite one job with a cap that a unit test enforces at today's 39; this row cuts the journeys. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): tests: e2e in one job, at most 12 journeys, 90 s; a new journey removes or merges one.
+  what: |-
+    e2e/suite (the 15 *.e2e.ts files: 12 tests stay in 9 files, 27 go, 6 files go whole: feedback, insights, markup, seats, settings and topics; see change 2 and 3), e2e/suite/cap.ts (the cap, 39 to 12) and cap.test.ts, e2e/suite/run.ts:27-28,37,82,116 (the factory door that only the feedback test reads), e2e/suite/door.ts, the helpers of e2e/suite/room.ts and socket.ts that only the removed tests used, e2e/AGENTS.md (the suite's description, lines 15 and 25), and the few lower-tier tests the removals need (packages/room-core/test or the feature's test file beside its code; as few as possible). Roughly 20 files are touched, 6 of them whole-file deletions.
+  change: |-
+    1. Red first (owner 2026-12-08: red-green): in e2e/suite/cap.test.ts make a loop-made test (a template-literal title) an error and assert the real tree holds at most 12 journeys with no loop; lower `JOURNEY_CAP` in cap.ts to 12. Commit it red: `bun e2e/suite/cap.ts` counts 39 today and the palette loop at round.e2e.ts:198 is a template.
+    2. Keep these 12 (the audit's list and what the owner named: join-vote-reveal, locked link, reload, API replaced, 30 seats, phone), by file and line of the `test(` as listed on 2026-12-08: votes.e2e.ts:26 (three seats vote, no card before the reveal; absorbs both markup.e2e.ts tests as two assertions on the `page` fixture before the room is made; @smoke), locked.e2e.ts:44 (the invite link seats a second context; @smoke), votes.e2e.ts:147 (a reload mid-round), restart.e2e.ts:84 (the API replaced mid-round; its own project), crowd.e2e.ts:12 (thirty players), crowd.e2e.ts:59 (the 390 by 844 phone), round.e2e.ts:134 (the keys of a real browser), round.e2e.ts:89 (the spectator's whole round), final.e2e.ts:29 (a split reveal, the final value, the summary), home.e2e.ts:91 (Start planning and the ways in; @smoke), summary.e2e.ts:13 (the routes' Markdown and CSV), address.e2e.ts:13 (a booked name moves both seats). A tag @smoke stays on three tests: selfhost.yml:131 and `make e2e-beta` run them.
+    3. Remove the other 27: address:46, final:15, final:71, home:26, 48, 69, 123, 155, insights:4, locked:64, locked:113, markup:9 and 14 (merged into votes:26), round:22, round:198 (two locales), seats:4 and 25, settings:24 and 56, topics:16, 40 and 65, votes:70, 98 and 119, feedback.e2e.ts:26. For each, the pull request's table names the test that already holds its assertion, read before the e2e test is deleted: the candidates are the render tests listed under why (titles at those lines of room.test.tsx on 13c67a20, now in the feature files), the room-core tests in packages/room-core/test/room.test.ts and runtime.test.ts, and the server tests in apps/api/test. A behaviour no lower test holds gets one test at the lowest tier that can say it, in packages/room-core/test where the rule is the room's (a vote, a reveal, a countdown, a spectator), and in the feature's render test only for what a DOM must show. home:69 ("a room that answers late moves nothing under the finger") is a layout assertion no lower tier can make and is the suite's repeating red: it is deleted, its guard belongs to the polish suite's reserved-slot measurement (v9-client-keepalive), and the pull request says so.
+    4. Delete the helpers only the removed tests used (the exports of e2e/suite/room.ts, socket.ts, door.ts and the E2E_FEEDBACK_DOOR start in run.ts lines 27-28 and 37 if nothing keeps them) and run `/analyze` on e2e for the rest. e2e/TESTIDS.md loses nothing the room's tests still select.
+    5. Documents say it: e2e/AGENTS.md:15 and :25 (12 journeys, the cap and its test), `JOURNEY_CAP` lowered in the one place.
+  acceptance: |-
+    - `bun test e2e/suite/cap.test.ts` passes, and `bun e2e/suite/cap.ts` prints "12 journeys, cap 12".
+    - `E2E_BASE_URL=http://127.0.0.1:1 e2e/node_modules/.bin/playwright test -c e2e/suite/playwright.config.ts --list` ends with "Total: 12 tests" (39 before), and the same with `--grep @smoke` ends with "Total: 3 tests".
+    - `make e2e` (it takes its own slot; `E2E_MODE=image` as CI) passes.
+    - The pull request's CI job `e2e`, step "Run bun e2e/suite/run.ts": `gh run view <run-id> --json jobs --jq '.jobs[] | select(.name=="e2e") | .steps[] | select(.name | startswith("Run bun e2e/suite/run.ts")) | [.startedAt, .completedAt]'` shows 90 s or less (131 s and 49 s as two shards before), with no retry used.
+    - The pull request's table lists each of the 27 removed tests with the file:line of the test that holds its assertion now.
+    - `make check-fast` passes.
+  decided: |-
+    - The suite is one job, at most 12 journeys, at most 90 s; what is not a journey goes to happy-dom or room-core scenarios; a new e2e test removes or merges one: owner 2026-12-08.
+    - The twelve kept tests, the merge of the two markup tests into the vote journey, the deletion of home:69, and the cap enforced by a unit test over the test files (not by a Playwright run): filer 2026-12-08.
+    - The three @smoke tests stay (selfhost.yml:131 and make e2e-beta depend on them): filer 2026-12-08.
+    - A removed test's assertion is found at a lower tier before the test is deleted, and added there only where missing: filer 2026-12-08.
+    - The row waits for v9-tests-room-split so the twin tests are read in their final files and any test it adds lands there once: filer 2026-12-08 (the planning sitting).
+    - Split from the former row v9-tests-e2e-one: this row is the cut, row v9-tests-e2e-job the job and the cap: filer 2026-12-08.
+    - No visible string changes.
+  not: |-
+    The one job, the report and the cap's check in check-fast (row v9-tests-e2e-job). The polish suite (e2e/polish, job polish) and its 7-test pull request subset: row v9-room-phone-dock extends thumb.e2e.ts, the polish job's own time is not this row's. The ui job: row v9-tests-ui-trim. New journeys for the room-maturity rows: each of those rows removes or merges one under the cap.

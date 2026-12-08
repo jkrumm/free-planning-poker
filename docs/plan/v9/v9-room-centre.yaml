@@ -1,0 +1,36 @@
+title: "Put the next step in the table centre: Reveal cards while voting (emphasised once everyone voted), Vote again and Next topic after the reveal, and a quiet Reset below while voting"
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+lane: ui
+needs:
+  - v9-core-round-status
+  - v9-core-reset
+facts:
+  why: |-
+    Today the room mounts the table docked and the docked table suppresses its own centre: apps/room/src/shell/table-stage.tsx:67 passes docked, and packages/table/src/table.tsx:566 (Reveal and the countdown's Cancel in the pot), :605 (Vote again) and :655 (Next topic) draw nothing when docked, so the middle of the felt shows progress and the buttons live under the table in the round bar (apps/room/src/features/round/round-bar.tsx:78-107). The owner wants the next step where the eyes are. No command resets a voting round (packages/room-core/src/poker/poker.decide.ts:156-163 knows only poker.revote); row v9-core-reset adds poker.reset and this row draws its button. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): the table centre shows the next step in the middle, with a quiet Reset below while voting.
+  what: |-
+    Files read for this row, under the repo root:
+    - Reset command: row v9-core-reset's poker.reset (read its schema, type and fixture on master first: packages/room-core/src/protocol/types.ts, fixtures/v1/commands/poker.reset.json); not edited here.
+    - Table: packages/table/src/contract.ts:33-62 (Intent, INTENT_TYPES), :171-175 and :192 (TableMessages, optional words as remove?), :239-245 (the docked doc), packages/table/src/table.tsx:566-587 (pot actions), :596-661 (again, settles, actions), packages/table/src/layout.ts:87-100 (stepLines counts Next topic only when not docked) and :431 (the bar), packages/table/src/table.module.css:271 (.potActions) and :702 (.actions), tests at packages/table/src/table.test.tsx:183-203 and packages/table/src/layout.test.ts:61-96.
+    - Room: apps/room/src/table-entry.ts:90-94 (words) and :184-206 (commandOf), apps/room/src/shell/table-stage.tsx:40-69, apps/room/AGENTS.md:28 and packages/table/AGENTS.md:3 (both say the table is docked and the dock owns the steps), e2e/TESTIDS.md, packages/table/test/messages.ts and apps/arena/src/messages.ts (the word Reset), the catalogue packages/i18n/locales/app.
+  change: |-
+    1. Write the failing tests first (owner 2026-12-08: red-green), lowest tier first, and commit them red: packages/table/src/table.test.tsx: replace the docked test at :183-203 with: a docked table draws no bar, and while voting draws Reveal cards in the pot (disabled at 0 votes) and a Reset button, and after the reveal draws Vote again (not when the topic is decided) and Next topic and no Reset; and in packages/table/src/layout.test.ts the step lines count Next topic for a docked table. Then make them green.
+    2. Contract: add the intent {type: 'reset'} to Intent and INTENT_TYPES and an optional word reset? to TableMessages, so no arena entry has to change. Rewrite the docked doc (:239-245): docked now means only that the host draws the round's top strip, the table keeps every action in its centre.
+    3. Table: remove the three docked guards (:566, :605, :655 and the actions guard at :642); stepLines counts Next topic always; add a ghost, small Reset button under the pot's actions, inside the pot, while voting only, with the intent reset. The pot's Reveal cards button is secondary while a player has not voted and primary once roundStatus (v9-core-round-status) says every active player voted; the countdown ring and Cancel stay as they are.
+    4. Room: commandOf maps reset to poker.reset (the command of row v9-core-reset); table-entry.ts words get Reset; table-stage.tsx keeps docked. Give the centre buttons data-testid centre-reveal, centre-revote, centre-next and centre-reset and add rows to e2e/TESTIDS.md; the round bar keeps its buttons and ids untouched (owner: the round bar keeps its buttons for an early reveal).
+    5. Update the two AGENTS.md lines, run `bun run i18n` and fill all six languages (Reset), then rewrite the baselines of the round states you touched (`make ui-shots-update STATES=round`) and look at the PNGs; the privacy check must still find no card value in the centre.
+  acceptance: |-
+    - `bun test packages/table/src/table.test.tsx packages/table/src/layout.test.ts apps/room/test/room.test.tsx` exits 0 (or the render test file of the round feature, once row v9-tests-room-split has moved it).
+    - `rg -n "poker.reset" apps/room/src/table-entry.ts` prints the commandOf line.
+    - `make ui-test STATES=round` exits 0 against the rewritten baselines; round--voting-9 shows Reveal cards and Reset in the table centre, and round--revealed shows Vote again and Next topic there, and no Reset.
+    - `make check-fast` exits 0.
+  decided: |-
+    - Voting: progress plus Reveal cards, emphasised once everyone voted; revealed: Vote again and Next topic; a quiet Reset below; the round bar keeps its buttons: owner 2026-12-08.
+    - After the reveal the centre shows Vote again and Next topic only; the quiet Reset shows while voting; key R = Reset while voting and Vote again after the reveal: filer 2026-12-08 (the planning sitting; after the reveal Reset and Vote again would do the same, so only Vote again stays; this narrows the owner's "a quiet Reset always below").
+    - Emphasis is the primary variant of the pot's Reveal button, nothing animated: filer 2026-12-08.
+    - The new contract words are optional, so the arena entries and the contract's other users stay untouched: filer 2026-12-08.
+    - The reset command is row v9-core-reset's and this row waits for it: filer 2026-12-08 (the planning sitting split it out so the command lands first).
+  not: |-
+    The reset command (row v9-core-reset). The phone's action bar, where the next step is the primary (row v9-room-phone-dock). The keys R, Enter and N (row v9-core-keys). A simulator draw of poker.reset (no row; poker.revote covers the transition), and an away seat not blocking auto reveal (row v9-presence-away). The result card's width (row v9-room-result-expand).

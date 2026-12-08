@@ -1,0 +1,31 @@
+title: "The server tells the time: serverNow in the welcome, a clock offset in the client, and every countdown and timer of the room read against it"
+kind: feature
+seat:
+  role: lead
+needs:
+  - v9-multitab
+facts:
+  why: |-
+    The view's deadlines (countdown.endsAt, timerEndsAt, startedAt) are the server's clock, and the room counts them against the device clock: apps/room/src/table-entry.ts:7-9 says the protocol carries no clock yet, and apps/room/src/shell/use-room-clock.ts:7,20 returns timers.now(). A device a minute off shows a reveal countdown at zero or at 60 s, and an elapsed time that is wrong. Owner 2026-12-08: thin frontend, self-healing; the server's time is the room's time. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): server clock, thin frontend.
+  what: |-
+    packages/room-core/src/protocol/types.ts:341-349, packages/room-core/src/protocol/schema.ts:282-290, packages/room-core/src/runtime/runtime.ts:563-571, packages/room-core/fixtures/v1/frames/welcome.json, docs/v9/protocol.md:26-28, packages/room-client/src/client.ts:68-96,267-276,347-375,544-575, apps/room/src/shell/use-room-clock.ts:4-21, apps/room/src/table-entry.ts:7-9, packages/room-core/test/runtime.test.ts, packages/room-client/test/client.test.ts.
+  change: |-
+    1. Write the failing tests first, at the lowest tier that can express the acceptance, commit them red locally, then make them green. runtime.test.ts: the welcome carries serverNow equal to the runtime clock. client.test.ts: with the device clock 40 s ahead of the server's, after the welcome state.clockOffset is -40 000 within the fake round trip (the offset is serverNow minus the midpoint of the time hello was sent and the time the welcome arrived); a welcome without serverNow (an older server during a deploy) gives offset 0; a later welcome replaces the offset; forgetSeat resets it to 0.
+    2. Protocol, additive and per .claude/rules/protocol.md (no version change): WelcomeFrame gains an optional serverNow (ms since the epoch); schema (optional, same-type proof), welcome.json fixture, protocol.md section welcome, the sentence about times at protocol.md:16.
+    3. runtime.ts:563-571 puts clock.now() in the welcome.
+    4. client.ts: RoomClientState gets clockOffset (ms, 0 before any welcome); the time hello is sent is kept; welcome() computes the offset; forgetSeat resets it.
+    5. use-room-clock.ts returns timers.now() plus the offset, so the round bar, the table stage and the countdown read the server's time (round-bar.tsx:35, table-stage.tsx:37 and the locked screen call it already). Update the comment at table-entry.ts:7-9.
+    6. make check-fast.
+  acceptance: |-
+    - `bun test packages/room-core/test/runtime.test.ts packages/room-core/test/protocol.test.ts` passes: the welcome carries serverNow, fixture and docs agree.
+    - `bun test packages/room-client/test/client.test.ts` passes: a device 40 s ahead gets offset -40 000; no serverNow gives 0.
+    - `bun test apps/room/test/room.test.tsx` passes unchanged.
+    - `bun run sim --seeds 50` prints 50 seeds ok from 1.
+    - `make check-fast` exits 0.
+  decided: |-
+    - The server's time is the room's time: owner 2026-12-08 (the room's timers and countdowns use it).
+    - Offset = serverNow minus the midpoint of hello sent and welcome received: filer. serverNow is optional so a tab on a newer build works against an older server during a deploy (protocol.md:16, additive).
+    - The offset is one number in the client state, read by the one hook useRoomClock; no other file reads Date.now for a deadline: filer.
+    - A locked screen counts a pause from the client's own clock (pausedUntil, client.ts:478); the offset is 0 there because forgetSeat resets it before the locked status after a seat, and a first hello was never welcomed: filer.
+  not: |-
+    The two-tab frame and lock: v9-multitab. The elapsed counter's wording and its 5 s steps (apps/room/src/features/round/round.rules.ts:49-52) stay. The phone status strip's timer: v9-room-phone-dock.

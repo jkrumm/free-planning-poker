@@ -1,0 +1,26 @@
+title: "Hold a dropped seat as active for 3 s before it shows reconnecting, so a reload flickers nobody else"
+kind: feature
+seat:
+  role: light
+  moveUp: true
+facts:
+  why: |-
+    A reload or a network blip turns the seat reconnecting at once (packages/room-core/src/runtime/runtime.ts:344-347, called from forget at :531-533) and active again a moment later: a flicker every other seat sees on the table and in the people list, and a join or leave candidate for the notices. Owner 2026-12-08: reload and replay must be clean, self-healing and not confusing or jumping in the UI; the grace is 3 s. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): self-healing presence, no flicker on reload.
+  what: |-
+    packages/room-core/src/runtime/limits.ts:24-25, packages/room-core/src/runtime/runtime.ts:144,337-355,358-373,420,521-537, packages/room-core/test/runtime.test.ts:186-239, packages/room-core/src/sim/invariants.ts:126-140 (the checker), docs/v9/protocol.md:10,144.
+  change: |-
+    1. Write the failing test first, at the lowest tier that can express the acceptance (runtime test, then a simulator invariant), commit it red locally, then make it green. runtime.test.ts: a lost socket, 2_999 ms later the seat is still active and no seat.presenceChanged was published; a socket with the token at 2 s gives a welcome, an active seat and no seat.presenceChanged frame at all; at 3_000 ms the seat is reconnecting; 120_000 ms after the loss it is gone (the hold still counts from the loss). The four expectations at :192,211,221,238 that read reconnecting right after the close move by the grace. Then a checker rule in invariants.ts: a seat.presenceChanged to reconnecting is never published for a seat that lost its last socket less than graceMs ago; prove it fails with graceMs set to 0, then restore.
+    2. limits.ts: graceMs: 3_000 beside holdMs, with its doc line.
+    3. runtime.ts: holdSeat schedules a grace timer that steps seat.setConnection reconnecting if the seat still has no socket, and the existing timer that steps gone at the loss plus holdMs; cancelHold (and back, and a resume) cancels both. The holds map keeps both handles per seat. The claim path at :420 calls the same function.
+    4. protocol.md:10 and :144: reconnecting is published 3 s after the last socket is lost, gone 120 s after the loss.
+    5. make check-fast.
+  acceptance: |-
+    - `bun test packages/room-core/test/runtime.test.ts` passes, including a socket replaced within 3 s that publishes no seat.presenceChanged.
+    - `bun run sim --seeds 50` prints 50 seeds ok from 1.
+    - `make check-fast` exits 0.
+  decided: |-
+    - Grace 3 s: owner 2026-12-08. The 120 s hold counts from the loss, unchanged: owner 2026-12-08 (Anna left when the 120 s hold ends).
+    - A room claimed from a snapshot gives its seats the same grace (runtime.ts:419-420): filer, one rule.
+    - The client's own reconnectingAfterMs of 3_000 (packages/room-client/src/backoff.ts:11) is the same figure for the same reason and is not touched here: filer.
+  not: |-
+    The client's ping and pong deadline: v9-client-keepalive. Presence telemetry (reconnected counts after the grace): v9-presence-telemetry. Notices: v9-core-notices. Away: v9-presence-away.

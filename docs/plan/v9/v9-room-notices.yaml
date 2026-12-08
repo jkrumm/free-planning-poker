@@ -1,0 +1,40 @@
+title: "Join and leave notices as basalt toasts, merged in a burst, kicked until dismissed, with a setting to turn them off and none on a reload or a reconnect"
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-core-notices
+  - v9-room-rail
+  - v9-client-keepalive
+facts:
+  why: |-
+    The room says nothing when somebody joins or leaves. The only notice is a line in the page flow (apps/room/src/shell/room-shell.tsx:214-218, the Alert room-notice, fed by showNotice at :146-149), which shifts the table, and the basalt-ui block of the root AGENTS.md says a result is a notify toast, never a line in the page flow. No part of the room calls notify or mounts a ToastHost today (a search of apps/room/src finds none). The rules of when a notice is due are pure functions in packages/room-core (row v9-core-notices); this row draws them. It waits for row v9-room-rail because both edit room-shell.tsx, and for row v9-client-keepalive, which settles what a reconnect looks like to the client. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): join and leave notices as toasts, merged in a burst, kicked until dismissed, on by default with a setting to turn them off.
+  what: |-
+    Files read for this row, under the repo root:
+    - apps/room/src/shell/room-shell.tsx:274 (where {region} mounts: the ToastHost goes beside it; basalt-ui/page, node_modules/basalt-ui/docs/toast-host.md) and :146-149 (showNotice, which stays).
+    - node_modules/basalt-ui/docs/notify.md:11-16 (an error stays until dismissed, every other kind closes after 5 s, a key replaces a toast of that key).
+    - A new feature, apps/room/src/features/presence/feature.tsx with an observer component (the pattern of apps/room/src/features/summary/feature.tsx:12-16), one line in apps/room/src/features/index.ts, and its catalogue packages/i18n/locales/presence (apps/room/AGENTS.md, Adding a feature).
+    - The setting: packages/room-client/src/storage.ts:21 (PREFS_SCHEMA), :29-48 (Prefs, DEFAULT_PREFS), :115-117 (reading), packages/room-client/test/storage.test.ts; apps/room/src/features/settings/prefs-fields.ts:5 (the Key union) and apps/room/src/features/settings/device-settings.tsx.
+    - Tests: apps/room/test/room.test.tsx; e2e/TESTIDS.md; the catalogues of presence and settings.
+    - The function it calls, noticesBetween(prev, next, effects, ctx), exists on master once row v9-core-notices has shipped: read its module and its types there before the first line (ctx is {now, quietUntil, seen}; NOTICE_QUIET_MS is its 5 s). The client's `welcomedAt` (RoomClientState, the client's clock at the last welcome) exists once row v9-client-keepalive has shipped: read packages/room-client/src/client.ts there. apps/room/src/shell/table-stage.tsx:52-69 passes the table its props, where `quietUntil` (TableProps, from row v9-core-notices) goes.
+  change: |-
+    1. Write the failing tests first (owner 2026-12-08: red-green), lowest tier first, and commit them red: packages/room-client/test/storage.test.ts (a new device has notices on, a stored prefs of the older schema reads as on, a written off survives a reload); then in apps/room/test/room.test.tsx with two seats: Ben joins a new seat and Ann sees one toast in the document (a toast renders outside the seat's container, query document) naming Ben; Ann opening the room (welcome) shows no toast; Ben's resume or reconnect inside the hold shows none; Ben leaving shows one; three joins in one burst show one toast that names one person and the count of the others; a kick stays after world.advance of 60 s and a join does not; with the setting off no toast of any kind is shown. Then make them green.
+    2. Prefs: add notices: boolean (default true) to Prefs and DEFAULT_PREFS, read as true when absent, bump PREFS_SCHEMA; add it to the Key union of prefs-fields.ts and a switch in the device settings ("Join and leave notices").
+    3. Mount one ToastHost in room-shell.tsx beside the live region. The observer keeps the previous view, calls noticesBetween with the view, the client's effects and its context on every change of the client state, and for each notice it returns calls notify: join and leave as info, a kick as error (the one kind that stays until dismissed), each with a key so a merged notice replaces the toast it grew from. Nothing is called when the setting is off. The observer builds ctx as {now: the device clock (the timers port of room-shell.tsx:76, the clock `welcomedAt` was taken on), quietUntil: `welcomedAt` + NOTICE_QUIET_MS (none before the first welcome, when there is nothing to tell), seen}; table-stage.tsx passes the same quietUntil to the table (TableProps.quietUntil), added to the room clock's offset where row v9-server-clock has shipped one, so a welcome or resume plays no sound and no notice for 5 s.
+    4. Words: one message per notice shape, as ICU messages with plurals ("Anna joined", "Anna and 2 others joined", "Anna left", "Anna was removed"), all six languages (bun run i18n); numbers and names are named values before the message uses them (apps/room/AGENTS.md:29).
+    5. Keep the entry at 180 kB gzip: make build then make size-room; if the toast part pushes it over, load the observer's notify path after the first seat as deferred.tsx does.
+    6. Rewrite the baselines for the device settings state (make ui-shots-update STATES=settings--device) and, where a toast is on screen in one, add a case at 360 and 1280 so the toast's place is proven not to move the table.
+  acceptance: |-
+    - `bun test packages/room-client/test/storage.test.ts apps/room/test/room.test.tsx` exits 0, the new tests among them.
+    - `make ui-test STATES=settings--device` exits 0 against the rewritten baseline.
+    - `make build` then `make size-room` exits 0: the room entry stays at most 180 kB gzip.
+    - `make check-fast` exits 0.
+  decided: |-
+    - Joined only for a new seat, left on purpose or when the 120 s hold ends, nothing for a reconnect inside the grace and nothing in the 5 s after the person's own reconnect, one notice for several joins in a burst, kicked stays until dismissed, on by default, a setting turns them off: owner 2026-12-08. These rules live in noticesBetween; this row renders what it returns and adds none.
+    - A kick is a notify of kind error, because that is the only kind that stays until dismissed: filer 2026-12-08.
+    - The setting turns off every presence toast, a kick included: filer 2026-12-08.
+    - The toasts are the host's overlay and move nothing; the old showNotice line stays as it is: filer 2026-12-08.
+    - The quiet window is read from the client's welcomedAt and the pure rule's quietUntil as those rows define them (row v9-client-keepalive, row v9-core-notices): this row adds no timer and no rule of its own: filer 2026-12-08.
+  not: |-
+    The rules of noticesBetween and cuesBetween, and the end of a notice or a sound on a reload (row v9-core-notices). The presence dimming of away and reconnecting seats (row v9-presence-away). The reconnecting alert's reserved slot (row v9-client-keepalive). Turning showNotice's flow line into a toast, which the phone rows (v9-room-phone-dock) own where the phone's layout needs it.

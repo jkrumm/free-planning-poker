@@ -1,0 +1,30 @@
+title: "Put the round rules in room-core: roundStatus(view, now) and seatStatus(view, seat), and delete the four copies in the room and the table"
+kind: feature
+seat:
+  role: light
+  moveUp: true
+facts:
+  why: |-
+    The room decides who has voted, who is still thinking and how a seat reads in four places that drift: apps/room/src/features/round/round.rules.ts:15-44 (hasVoted, votersOf, thinkingOf, namesMissing), apps/room/src/shell/people-rail.tsx:83-90 (voteState), packages/table/src/table.tsx:68-75 (statusOf) and apps/room/src/features/round/missing-seats.tsx:32-37,52-54 (the presence words and the poke guard). The next rows (the table centre's next step, the rail's people panel, the phone dock, away dimming) would each need a fifth copy. Owner 2026-12-08: thin frontend, game rules move to @fpp/room-core as pure functions, room-core stays plain TypeScript (invariant 9, docs/v9/ARCHITECTURE.md:17). Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): thin frontend, rules in room-core.
+  what: |-
+    Core: packages/room-core/src/view.ts (the selectors go after :56), packages/room-core/src/view.entry.ts:5-12 (exports), packages/room-core/test/status.test.ts (new).
+    Callers: apps/room/src/features/round/round.rules.ts:7-44 (the copies) with round.rules.test.ts:46-73, apps/room/src/features/round/round-bar.tsx:36-44,81, apps/room/src/features/round/missing-seats.tsx:24,32-54, apps/room/src/features/round/use-round-voice.ts:7,16-17, apps/room/src/features/round/feature.tsx:7,61,80, apps/room/src/shell/people-rail.tsx:77-90, packages/table/src/table.tsx:68-75,469.
+  change: |-
+    1. Write the failing test first, at the lowest tier that can express the acceptance (a room-core pure test), commit it red locally, then make it green. packages/room-core/test/status.test.ts holds the cases of round.rules.test.ts:46-73 moved over (the meter counts every player at the table, a gone player only while a card of theirs is in, never a spectator; thinking counts active players only; the names of the missing appear 20 s into a round in which somebody has voted) and new ones: seatStatus for spectator, away, reconnecting, gone, waiting, voted and revealed; roundStatus canReveal, canRevote, canNext and everyoneVoted.
+    2. In view.ts add roundStatus(view, now) returning { phase: 'voting' | 'countdown' | 'revealed', voters, voted, thinking, everyoneVoted, missing, canReveal, canRevote, canNext } and seatStatus(view, seat) returning { status, voted, absent }: status is the union of packages/table/src/contract.ts:82-89 (room-core defines the same union, the table keeps its own), absent is away, reconnecting or gone. Export both, the types Voter and RoundStatus, and MISSING_AFTER_MS from view.entry.ts.
+    3. Both take a view that already holds the own card: apps/room/src/table-entry.ts:168 (tableView) is the one overlay, so callers pass tableView(view, state.ownVote). No second overlay in room-core.
+    4. Delete hasVoted, votersOf, thinkingOf, namesMissing, Voter and MISSING_AFTER_MS from round.rules.ts and statusOf from table.tsx, and point round-bar.tsx, missing-seats.tsx, use-round-voice.ts, feature.tsx, people-rail.tsx (SeatRow's voteState and hasVoted) and table.tsx at the two selectors. Behaviour does not change.
+    5. make check-fast.
+  acceptance: |-
+    - `bun test packages/room-core/test/status.test.ts` passes with the cases of step 1.
+    - `rg -n "namesMissing|thinkingOf|hasVoted|const statusOf = \(seat" apps packages --glob '!node_modules'` prints nothing: the four copies are gone.
+    - `bun test apps/room/test/room.test.tsx packages/table/src/table.test.tsx` passes with no assertion changed.
+    - `make check-fast` exits 0.
+  decided: |-
+    - The own card stays the client's overlay (tableView); room-core takes a view that holds it: owner 2026-12-08 (thin frontend), shape: filer.
+    - everyoneVoted is the server's auto-reveal rule (packages/room-core/src/poker/poker.decide.ts:41-46): at least one active player and every active player has a card: filer.
+    - Away and reconnecting players stay in voters and in missing (round.rules.ts:21-23, they may still vote); only thinking and everyoneVoted skip them: filer, no behaviour change.
+    - elapsedOf, secondsUntil, spreadOf and cardAt stay in round.rules.ts (round.rules.ts:46-66): no other copy of them exists; filer.
+    - The key guards of feature.tsx call roundStatus with the round's startedAt as now, because they read canReveal and the own seat and never `missing`: filer.
+  not: |-
+    The table centre's next-step buttons built on canReveal, canRevote, canNext and everyoneVoted: v9-room-centre. One consensus rule and the result figures: v9-core-summarize. Cues and notices: v9-core-notices. Dimming of away and reconnecting seats: v9-presence-away. The arena entries under arena/entries keep their own copies (a closed round). No visible string is added.

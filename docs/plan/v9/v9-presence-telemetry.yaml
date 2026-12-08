@@ -1,0 +1,29 @@
+title: "Count presence in telemetry: seat joined, left, reconnected and kicked as log events with no name, room or id"
+kind: feature
+seat:
+  role: light
+  moveUp: true
+needs:
+  - v9-presence-away
+facts:
+  why: |-
+    The server records sockets, not seats: fpp.ws.closed by close code (4003 is a kick of a connected seat, 1000 a leave) and fpp.ws.resumed for a socket that came back with its token (packages/telemetry/src/names.ts:108-117, apps/api/src/telemetry.ts:59-70). It records no seat that joined, none that left because its 120 s hold ended, no kick of a seat with no socket, and no seat that came back after it showed reconnecting. After the presence grace the last is the figure that says how often a drop is really seen by the table. Invariant 11 (docs/v9/ARCHITECTURE.md): telemetry carries no name, room or vote value; the port's event takes the name only (packages/room-core/src/runtime/ports.ts:174). Owner 2026-12-08: presence flicker on a reload must be measurable (zero). Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): self-healing presence is measured.
+  what: |-
+    packages/room-core/src/runtime/ports.ts:154, packages/telemetry/src/names.ts:63-71, apps/api/src/telemetry.ts:13-19, packages/room-core/src/runtime/runtime.ts:270-282,344-373 (after, holdSeat, back), packages/room-core/test/runtime.test.ts:624-640, apps/api/test/telemetry/content.test.ts:200-218, docs/v9/ARCHITECTURE.md:438.
+  change: |-
+    1. Write the failing tests first, at the lowest tier that can express the acceptance (a runtime test with the memory telemetry), commit them red locally, then make them green. runtime.test.ts: a first hello records seat_joined once; a resume with the token records none; a seat.leave records seat_left; a hold that ends records seat_left once (not twice with a leave); a seat.kick of a seat with no socket records seat_kicked; a seat that came back after it showed reconnecting (a resume, or a reclaim by name) records seat_reconnected, and one that came back inside the 3 s grace records nothing. Update the expected event list at :634.
+    2. ports.ts adds seat_joined, seat_left, seat_kicked and seat_reconnected to RuntimeEvent; names.ts adds EVENT.SEAT_JOINED, SEAT_LEFT, SEAT_KICKED and SEAT_RECONNECTED (fpp.seat.joined, fpp.seat.left, fpp.seat.kicked, fpp.seat.reconnected); apps/api/src/telemetry.ts maps them.
+    3. runtime.ts emits them from after() for seat.joined, seat.left and seat.kicked, from the hold timer for the gone step, and from back() when the presence was reconnecting or gone. No attribute is passed: no seat index and no room id either.
+    4. content.test.ts: the exported logs of a played session hold the four events and still carry no name or slug. ARCHITECTURE.md:438 names them beside the metrics.
+    5. make check-fast.
+  acceptance: |-
+    - `bun test packages/room-core/test/runtime.test.ts` passes with the cases of step 1: joined once, left once, kicked once, reconnected only after the grace.
+    - `bun test packages/telemetry apps/api/test/telemetry/content.test.ts` passes: the registry has the four names once, and no exported log carries a name or a slug.
+    - `make check-fast` exits 0.
+  decided: |-
+    - Events without attributes: invariant 11 (a room is its numeric id, but the port passes none): owner rule, docs/v9/ARCHITECTURE.md invariant 11.
+    - A hold that ends counts as left, as the notices read it (v9-core-notices): owner 2026-12-08. Kicked is its own event because the owner's list names it: owner 2026-12-08.
+    - No new metric and no new attribute: filer. fpp.ws.closed and fpp.ws.resumed stay as they are.
+    - Waits for v9-presence-away (which already waits for v9-presence-grace): both edit packages/room-core/src/runtime/runtime.ts and its test runtime.test.ts (:344-373 and :724-760): filer 2026-12-08.
+  not: |-
+    The grace itself: v9-presence-grace. Browser-side connection telemetry (apps/room/src/features/errors/capture.ts) is unchanged. Umami events: none here.

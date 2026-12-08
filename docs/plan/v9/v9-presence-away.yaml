@@ -1,0 +1,35 @@
+title: "Send away after 30 s hidden and active on return, dim away and reconnecting seats on the table and in the people list"
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-core-round-status
+  - v9-presence-grace
+  - v9-client-keepalive
+facts:
+  why: |-
+    Nothing in the product sends seat.setPresence (docs/v9/protocol.md:116 says away after the tab is hidden for 30 s; only the simulator's bots send it, packages/room-core/src/sim/bots.ts:316,356), so away never shows and a hidden phone is a seat the table thinks is thinking. The server already lets auto reveal pass an away seat (packages/room-core/src/poker/poker.decide.ts:40-46, held by packages/room-core/test/room.test.ts:528-533), and the client's thinkingOf skips it (apps/room/src/features/round/round.rules.ts:35-37). With two tabs of one seat a tab that says away would hide a seat whose other tab is in front. The table dims away and gone plates (packages/table/src/table.module.css:417-420) but not reconnecting ones, and the people list dims nothing. Owner 2026-12-08: subtle presence, away and reconnecting seats dimmed on the table and in the people panel; multi-tab solid. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): subtle presence, away and reconnecting dimmed.
+  what: |-
+    packages/room-client/src/ports.ts:37-46, packages/room-client/src/backoff.ts:2-18, packages/room-client/src/client.ts:758-769 (onVisible), packages/room-client/test/support.ts:122-139, packages/room-client/test/client.test.ts, apps/room/src/main.tsx:44-56, packages/room-core/src/runtime/runtime.ts:120-131 (Conn),:521-537 (forget),:556-572 (welcomeSeat),:724-760 (onCommand), packages/room-core/test/runtime.test.ts, packages/table/src/table.module.css:417-425, apps/room/src/shell/people-rail.tsx:92-100, docs/v9/protocol.md:116.
+  change: |-
+    1. Write the failing tests first, at the lowest tier that can express the acceptance, commit them red locally, then make them green. (a) runtime.test.ts: a seat with two sockets: one says away and the seat stays active with no event; both say away and one seat.presenceChanged away is published; one says active and the seat is active; the visible socket closes while the other is away and the seat turns away; a socket welcomed while the seat is away turns it active. (b) client.test.ts on the fake clock and signals: hidden 29 s sends nothing; hidden 30 s sends exactly one seat.setPresence away; visible again sends active; visible before 30 s sends nothing; hidden past 30 s across a reconnect sends away again after the welcome.
+    2. ports.ts: Signals gets onHidden (NO_SIGNALS too); main.tsx wires it from visibilitychange; support.ts signalsOf gets hide(). backoff.ts: awayAfterMs 30_000. client.ts: a timer started on hidden and cleared on visible; when it fires and the connection is live it sends seat.setPresence away, and on visible it sends active if it sent away; after every welcome it re-sends away if the page is still hidden past the time. The commands go through send(); a refused one (offline) is ignored.
+    3. runtime.ts: each Conn remembers whether it said away; a seat.setPresence from a socket sets that flag and the command that goes to the reducer says away only when every seated socket of the seat is away, else active; closing a socket re-evaluates the seat; a newly seated socket starts as not away.
+    4. Dimming: table.module.css:417-425 gives a reconnecting plate the 0.6 opacity of away and gone; people-rail.tsx:92-100 gives a row of an absent seat (seatStatus(...).absent, from v9-core-round-status) the same 0.6. No new colour, no new string.
+    5. protocol.md:116: the seat is away when every tab of it has been hidden for 30 s.
+    6. Run make ui-test, rewrite only the baselines that fail because a reconnecting or away seat is now dimmed (make ui-shots-update STATES=<each failing case name>), and commit only those.
+  acceptance: |-
+    - `bun test packages/room-core/test/runtime.test.ts packages/room-core/test/room.test.ts` passes with the cases of step 1(a); the auto-reveal test at room.test.ts:528 stays green (away seats never block).
+    - `bun test packages/room-client/test/client.test.ts` passes with the cases of step 1(b): away at 30 s hidden, active on return.
+    - `make ui-test` exits 0 after step 6.
+    - `bun run sim --seeds 50` prints 50 seeds ok from 1.
+    - `make check-fast` exits 0.
+  decided: |-
+    - Away after 30 s hidden, active at once on return: owner 2026-12-08 (docs/v9/protocol.md:116).
+    - A seat is away only when every one of its sockets said away, so a visible second tab keeps it active: filer.
+    - Dimming is the table's existing 0.6 opacity for away and gone plates, extended to reconnecting and to the people row: filer; the existing words (away, reconnecting) stay.
+    - Auto reveal needs no change: it already skips away seats: filer.
+    - Waits for v9-client-keepalive: both edit packages/room-client/src/client.ts and its test client.test.ts (:430-493 and :758-769): filer 2026-12-08.
+  not: |-
+    The people panel's new look (the rail): v9-room-rail carries the dimming on its rows by seatStatus(...).absent. The server grace: v9-presence-grace. The client's ping: v9-client-keepalive. Notices on presence: v9-core-notices.

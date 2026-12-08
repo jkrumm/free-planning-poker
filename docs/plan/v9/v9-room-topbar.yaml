@@ -1,0 +1,36 @@
+title: "Top bar: a rich tip on every icon (name, one line, key), the ... menu gone and a ? button that holds Shortcuts and Feedback"
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-room-rail
+facts:
+  why: |-
+    The bar's icons carry only an aria-label (apps/room/src/shell/bar.tsx:20-31 the way home, :65-73 settings), its ... menu holds the panels as sheets and All commands (:74-106), and nobody can tell from the bar what an icon does or which key it has. basalt-ui's Tooltip is one string and refuses richer content (node_modules/basalt-ui/docs/tooltip.md:4,13-17 sends rich content to Popover or InfoHint); Popover opens on hover with openOnHover (node_modules/basalt-ui/docs/popover.md:29) and keeps its open state with the caller (:15). Invite and the room switcher already are Popover triggers of their own (apps/room/src/features/access/invite-button.tsx:34-58, apps/room/src/features/home/switcher.tsx:37-45). The row waits for row v9-room-rail, which removes the bar's settings button and the menu's panel entries at 700 px and wider. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): each top-bar icon gets a rich tooltip (name, one line, key), the "..." menu goes, and a "?" button holds Shortcuts and Feedback.
+  what: |-
+    Files read for this row, under the repo root:
+    - apps/room/src/shell/bar.tsx:14-110 (BarFrame and RoomBar), apps/room/src/shell/room-shell.tsx:183-192 (the bar's props) and :266-272 (the palette), apps/room/src/shell/palette.tsx:8-50 (the command set; the palette lists every chord, Mod+K opens it).
+    - apps/room/src/features/access/invite-button.tsx, apps/room/src/features/home/switcher.tsx, apps/room/src/shell/status.tsx:45-54 (the connection chip is no button and gets no tip), apps/room/src/features/feedback/feature.tsx:12 (the feedback panel the ? button opens).
+    - New: apps/room/src/shell/bar-tip.tsx (the tip around one icon).
+    - Tests: apps/room/test/room.test.tsx:496-497 (opens the palette through room-menu and open-palette), apps/room/test/ui/room.ui.ts:30-31 (opens feedback through room-menu), e2e/TESTIDS.md:21-23; the catalogue packages/i18n/locales/app (and feedback).
+  change: |-
+    1. Write the failing tests first (owner 2026-12-08: red-green) in apps/room/test/room.test.tsx and commit them red: at 700 px and wider there is no room-menu; a help button opens a menu with Shortcuts and Send feedback; Shortcuts opens the command palette; Send feedback opens the feedback panel (the panel id feedback of the rail's model, which has no rail icon); hovering the way-home, Invite, switcher and help buttons shows a tip with the name, a line and, where the icon has a key, the key in a Kbd; pressing an icon runs its action and leaves no tip open; below 700 px the menu is still there. Then make them green.
+    2. bar-tip.tsx: the tip is a Popover whose trigger is a wrapper around the icon's button (so Invite and the switcher keep the Popover they already own), opened on hover after a short delay and on keyboard focus, closed by a press, Escape or leaving; its content has the name in the medium weight, one line of what the icon does and the key as a basalt Kbd; the content is a message each (six languages). The icon's aria-label stays the plain name.
+    3. Tips: Your rooms ("All the rooms on this device"), Invite ("Copy the link to this room"), Switch room ("Jump to another room of this device"), help ("Shortcuts and feedback", key ?). Only icons that have a key show one.
+    4. The help button (CircleQuestionMark icon, test id help, items help-shortcuts and help-feedback) replaces the menu at 700 px and wider; Shortcuts calls the same open as the palette's Mod+K; Send feedback opens the feedback panel. Below 700 px the bar keeps its menu (the panels as sheets and All commands) beside the help button, until rows v9-room-phone-dock and v9-room-phone-sheet replace the phone bar.
+    5. Update room.ui.ts:30-31 (feedback through the help menu), e2e/TESTIDS.md (room-menu stays for narrow, add help, help-shortcuts, help-feedback), run bun run i18n and fill all six languages, rewrite the baselines (make ui-shots-update STATES=room--feedback and STATES=room--9-voting) and look at the PNGs.
+    6. If the first red test shows that Popover cannot open on hover or focus and close on a press while its child keeps a Popover of its own, do not patch basalt-ui: file the gap with `factory signal file --from <your session> --repo basalt-ui --title <gap> --text @repro.md` and a minimal reproduction, and ship the tips as the string Tooltip with the label "<name>: <line> (<key>)" meanwhile.
+  acceptance: |-
+    - `bun test apps/room/test/room.test.tsx` exits 0, the new bar tests among them.
+    - `make ui-test STATES=room--feedback` and `make ui-test STATES=room--9-voting` exit 0 against the rewritten baselines.
+    - `rg -n "room-menu" apps/room/src` prints only the narrow bar's menu in apps/room/src/shell/bar.tsx.
+    - `make check-fast` exits 0.
+  decided: |-
+    - Each icon of the top bar gets a rich tooltip with its name, one line of what it does and its key; the ... menu goes; a ? button holds Shortcuts and Feedback; the part is the documented Popover, a missing capability is filed upstream, never patched: owner 2026-12-08.
+    - The ... menu goes at 700 px and wider; the phone bar keeps it until the phone rows replace that bar: filer 2026-12-08.
+    - Shortcuts opens the command palette, which already lists every chord: filer 2026-12-08.
+    - The connection chip is not an icon button and gets no tip: filer 2026-12-08.
+    - Feedback opens from the ? button and the Summary panel moved into the Topics panel; neither has a rail icon: filer 2026-12-08 (the planning sitting; the owner named four rail panels).
+  not: |-
+    The rail and its icons' own labels (row v9-room-rail, which gives them string tooltips). The keys themselves and their badges (rows v9-core-keys and v9-room-key-badges). The phone's 48 px bar (row v9-room-phone-dock).

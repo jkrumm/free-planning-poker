@@ -1,0 +1,40 @@
+title: "Remove avatars from the room: the picture in the people list, the Avatar row with New avatar in the profile settings, and the picture component with its export"
+kind: feature
+seat:
+  role: light
+  moveUp: true
+lane: ui
+facts:
+  why: |-
+    The owner decided on 2026-12-08 that avatars go everywhere, New avatar included. The table already shows names only (packages/table/AGENTS.md:9, the owner's verdict of 2026-12-05), so the picture is left in the people list (apps/room/src/shell/people-rail.tsx:101), the profile settings (apps/room/src/features/settings/profile-settings.tsx:56-83), and the arena's reference entry (arena/entries/reference/table.tsx:14,111), which imports the room's picture component. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): avatars removed everywhere, including "New avatar".
+  what: |-
+    Files read for this row, all under the repo root:
+    - apps/room/src/shell/people-rail.tsx:3 (import) and :101 (the picture in a seat row).
+    - apps/room/src/features/settings/profile-settings.tsx:1 (import), :28 (the seed state), :56-83 (the Avatar row with its preview and the New avatar button).
+    - packages/table/src/avatar-picture.tsx:23 (AvatarPicture), packages/table/src/avatar.ts:27 (avatarOf) and packages/table/src/avatar.test.ts: deleted. packages/table/package.json:8 (the "./avatar" export), boundaries.toml:97 (avatar.ts in the pure list), packages/table/AGENTS.md:9.
+    - arena/entries/reference/table.tsx:14 and :111, arena/entries/reference/table.module.css:71-74 (the .avatar rule).
+    - docs/v9/TABLE-BRIEF.md:75 (names AvatarPicture and the ./avatar import), e2e/TESTIDS.md:150-151, apps/site/src/content/docs/settings.md:3 and :33.
+    - apps/room/test/room.test.tsx:1661 ("Avatar" in the words that read the same) and :1755-1808 (the preview and re-roll tests).
+    - The catalogue: packages/i18n/locales/settings and packages/i18n/locales/app (six languages each; bun run i18n removes the dead keys).
+  change: |-
+    1. Write the failing test first (owner 2026-12-08: red-green) at the lowest tier that can express it: in apps/room/test/room.test.tsx replace the preview and re-roll tests (:1755-1808) with one that opens the settings sheet and finds no avatar-picture and no avatar-reroll, and one that finds no seat-avatar in a seat row of the people list. Commit it red, then make it green.
+    2. profile-settings.tsx: delete the Avatar FormActionRow (:56-83), the seed state (:28), the AvatarPicture import and the doc comment's avatar sentence; the Name form stays untouched.
+    3. people-rail.tsx: delete the AvatarPicture import and the element at :101; the seat row keeps its name, presence and vote badge.
+    4. Delete packages/table/src/avatar-picture.tsx, avatar.ts and avatar.test.ts; remove the "./avatar" export (package.json:8) and the avatar.ts line of the pure list (boundaries.toml:97); correct packages/table/AGENTS.md:9 (the table shows names, and no picture component is exported).
+    5. arena/entries/reference: remove the AvatarPicture import (:14), the element (:111) and the .avatar rule (table.module.css:71-74); the entry draws the name and status as before. Run the arena scorecard for this entry; its floor must still pass.
+    6. docs/v9/TABLE-BRIEF.md:75: delete the sentence that names AvatarPicture and the @fpp/table/avatar import. apps/site/src/content/docs/settings.md: delete the avatar sentence (:33) and the word avatar in the description (:3). e2e/TESTIDS.md: delete the two rows (:150-151).
+    7. Run bun run i18n, so the dead messages leave all six catalogues; add nothing.
+    8. Rewrite the baselines of the states this touches (make ui-shots-update STATES=settings--profile and STATES=room--9-voting) and look at the PNGs before committing them.
+  acceptance: |-
+    - `bun test apps/room/test/room.test.tsx` exits 0 and holds the two new tests, the old avatar tests gone.
+    - `rg -n -i avatar apps/room/src packages/table arena/entries/reference e2e/TESTIDS.md apps/site/src/content docs/v9/TABLE-BRIEF.md` prints no line outside apps/room/src/app-env.tsx, apps/room/src/main.tsx, apps/room/src/routes/room.$slug.tsx, apps/room/src/shell/use-room.ts and the seat fixture of apps/room/src/features/round/round.rules.test.ts:18, which keep the invisible seed (see decided).
+    - `make arena-score ENTRY=reference` exits 0.
+    - `make ui-test STATES=settings--profile` and `make ui-test STATES=room--9-voting` exit 0 against the rewritten baselines.
+    - `make check-fast` exits 0.
+  decided: |-
+    - Avatars are removed everywhere, the New avatar button included: owner 2026-12-08.
+    - The seed stays on the wire (seat.join and the view carry avatar, packages/room-core/src/protocol/schema.ts:44,70,200) and in the device profile (packages/room-client/src/storage.ts:27), unseen and unused: a removed field raises the protocol version (.claude/rules/protocol.md, The rule 4), and that is a plan change with the owner's verdict, not a side effect of this row: filer 2026-12-08.
+    - The arena's reference entry loses its picture instead of keeping a copy of the component: filer 2026-12-08.
+    - apps/site/src/pages/privacy.astro:130 ("profile: your name and avatar") stays: the device still stores the invisible seed, so the sentence is true: filer 2026-12-08.
+  not: |-
+    Removing the avatar field from the protocol, the profile and the simulator (a protocol version, no row filed; named to the owner in the plan's hand-over). The people list's new look (row v9-room-rail), the presence dimming (row v9-presence-away).

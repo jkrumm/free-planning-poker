@@ -1,0 +1,36 @@
+title: "Result card: no sheet when a vote row is clicked on a desktop, and an expand button at its top right that animates the card to min(640px, 50vw); the phone keeps its sheet"
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-core-summarize
+  - "#5767"
+facts:
+  why: |-
+    Clicking a row of the result's who-voted-what table opens a sheet that no code of ours draws: it is basalt-ui's derived row sheet, which a DataTable opens when it is given neither detail nor onRowActivate (node_modules/basalt-ui/dist/table/use-data-table.d.ts:30), and packages/table/src/voters.tsx:190-204 gives it neither. On a desktop that sheet hides the table the person is reading. The card is also fixed at one narrow column: packages/table/src/layout.ts:426 sets its width to clamp(340, 30 % of the box, 400). Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): no drawer when a vote row is clicked, and an expand button top right that animates the card to min(640px, 50vw) on desktop; the phone keeps its drawer.
+  what: |-
+    Files read for this row, under the repo root. Issue 5767 is open and edits packages/table/src/panel.tsx and voters.tsx: this row starts after it has shipped.
+    - packages/table/src/voters.tsx:190-204 (useDataTable options) and packages/table/src/panel.tsx:112-206 (ResultPanel; DataPanel at :192-203 takes an actions slot of one to three header buttons, node_modules/basalt-ui/docs/data-panel.md:65).
+    - packages/table/src/layout.ts:426 (sideW), :537-538 (the panel rect), :272-279 of table.tsx (the layoutOf call) and :844-872 (the panel's box and Panel props), packages/table/src/table.module.css:431-449 (.panel, its --w and the transform placement at :70-72).
+    - packages/table/src/result.ts:293-311 (PanelProps; the model summarize of row v9-core-summarize lands in this file) and packages/table/src/contract.ts:95-144 (ResultMessages).
+    - apps/room/src/table-entry.ts:121-145 (the result words), packages/table/test/messages.ts, apps/arena/src/messages.ts, tests packages/table/src/table.test.tsx and packages/table/src/layout.test.ts, the catalogue packages/i18n/locales/app.
+  change: |-
+    1. Write the failing tests first (owner 2026-12-08: red-green) and commit them red: packages/table/src/layout.test.ts: with expanded set, the wide layout's panel is min(640, half the box) wide, ends at the same right edge and no seat, plate or card spot moves; packages/table/src/table.test.tsx: at the wide box a click on a result row opens no dialog (no element with role dialog appears), the result card has an expand button that sets aria-expanded, and the phone's under-the-table result still opens the derived sheet. Then make them green.
+    2. voters.tsx: on place side pass onRowActivate as a no-op, which turns the derived sheet off; on place under pass nothing, the phone keeps its sheet.
+    3. Expand: Table keeps a boolean for it (false after each new round), layoutOf gets expanded, and the panel rect widens to the left by the difference; the felt does not re-lay out, the card overlays the right edge of the ring. panel.tsx gives DataPanel an actions button (Maximize2 / Minimize2 icons, aria-pressed state, label from two new optional ResultMessages words: expand and collapse). The width is the --w custom property already used at table.module.css:432: add a transition of inline-size and transform with the table's motion tokens (packages/table/src/motion.ts) and none when preferences.reducedMotion is set.
+    4. Add the two words to the room's result words, the test and arena message fixtures, and all six catalogues (bun run i18n).
+    5. Rewrite the baselines of the round states with a revealed result (make ui-shots-update STATES=round--revealed) and look at the PNGs: expanded is one extra case at 1280.
+  acceptance: |-
+    - `bun test packages/table/src/layout.test.ts packages/table/src/table.test.tsx` exits 0 with the new tests.
+    - `bun test apps/room/test/room.test.tsx` exits 0.
+    - `make ui-test STATES=round--revealed` exits 0 against the rewritten baselines; at 1280 the expanded case shows the card 640 px wide and at 360 the result keeps its place under the table.
+    - `make check-fast` exits 0.
+  decided: |-
+    - A desktop row click opens no sheet; the expand button animates the card to min(640px, 50vw); the phone keeps its drawer: owner 2026-12-08.
+    - The sheet is basalt-ui's derived row sheet, so it is switched off by a no-op onRowActivate on the wide place and left alone on the narrow one; nothing in the repo is called a drawer: filer 2026-12-08.
+    - 50vw is read as half of the table's box (the box is the room's width, the viewport less its padding), because the layout is a pure function of its box: filer 2026-12-08.
+    - Expanded overlays the felt's right edge and moves nothing (no jump, owner 2026-12-08: no UI jumps); it collapses by itself on the next round: filer 2026-12-08.
+    - The button lives in DataPanel's actions slot, the documented place for a header button: filer 2026-12-08.
+  not: |-
+    The consensus rule and the summarize function (row v9-core-summarize). The table centre's buttons (row v9-room-centre). The phone's Room sheet and its Result segment (row v9-room-phone-sheet). The people rail beside the table (row v9-room-rail).

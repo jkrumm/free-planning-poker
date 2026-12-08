@@ -1,0 +1,39 @@
+title: "basalt-ui PanelRail: the room's icon rail with one panel at a time as a presentation on the shared docking core, with a playground page, docs and a named consumer"
+kind: feature
+repo: basalt-ui
+seat:
+  role: lead
+  moveUp: true
+lane: browser
+needs:
+  - v9-room-verdict-2
+  - "#5809"
+facts:
+  why: |-
+    The owner decided on 2026-12-08 that the room's right icon rail is built and iterated in free-planning-poker first, then extracted into basalt-ui as PanelRail on basalt-ui's docking core once the room's second verdict accepts it, and replaced in fpp afterwards (row v9-rail-adopt). basalt-ui ships no rail: its panels are PageAside (one inspector per page, default 360 px, minimum 280, packages/basalt-ui/src/page/page-aside.tsx:24-27, docked only while main keeps 720 px, src/page/core/docking.ts:33), Dock (416 px, docking.ts:39; slides in CSS with motion-reduce:transition-none, src/page/dock.tsx:227) and Peek; all three read src/page/core/docking.ts and src/page/core/panel-store.ts, which are internal until Issue 5809 exports them. A public part needs a named consumer (docs/ROADMAP.md:3-4): the room is it. Shutterflow keeps PageAside on the same core (its one-owner 320 px slot is a PageAside plus Accordion consumer, not a rail), so the core must not change behaviour for PageAside. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): the sidebar is deep design with amazing motion, built in fpp first and extracted to basalt-ui after the second verdict.
+  what: |-
+    Paths are in the basalt-ui repository (~/SourceRoot/basalt-ui), package packages/basalt-ui. The fpp source is read from its master: `git -C ~/SourceRoot/free-planning-poker show origin/master:apps/room/src/shell/panel-rail/<file>` (that directory is built by rows v9-room-rail-model and v9-room-rail; it has no file:line here because it did not exist when this row was written, read every file of it).
+    - packages/basalt-ui/src/page/panel-rail.tsx and panel-rail.test.tsx (new); packages/basalt-ui/src/page/index.ts:45-46 (the `Dock` export lines it follows).
+    - Reads, reuses, does not fork: src/page/core/docking.ts (`resolveAsideDocking` :81, `MAIN_MIN_WIDTH` :33, `canDock` :76), src/page/core/panel-store.ts (`widthStore` :45, a new kind `rail`), src/core/panel (`PanelHandle`, `usePanelWidth` as src/page/dock.tsx:182 calls it), src/page/record-panel.tsx (`usePanelLabels` :40, the header anatomy), src/motion/index.ts:21-37 (`useMotionPreset`) and src/tokens/motion.ts (`MOTION_SPRING.standard`).
+    - Registration the repo demands for a public part, as the Dock commit did (git show --stat cc1588d27): docs/panel-rail.md (frontmatter and sections as docs/dock.md:1-22), scripts/export-surface/page.json, scripts/consumers.json (the named consumer, as the `Dock` line :66), scripts/check-budgets/areas/page.ts (`page-symbols` ceiling 33 and the barrel's byte row), a changie fragment in packages/basalt-ui/.changes/unreleased.
+    - Proof: tests/layout/panel-rail.layout.test.ts (new, as tests/layout/dock.layout.test.ts) and a playground page apps/playground/src/routes/kit/panel-rail.tsx with its five locale files under apps/playground/src/locales/kit/ (apps/playground/src/AGENTS.md: kit pages, every word translated).
+  change: |-
+    1. Red first (owner 2026-12-08: red-green), at the lowest tier: packages/basalt-ui/src/page/panel-rail.test.tsx on the room's behaviour, committed red: closed by default and the open panel remembered per device; one panel at a time (opening one swaps, never stacks); badges that count (a number or `{dot, label}` with an accessible label); `?panel=<id>` as a string field state; Escape inside a panel closes it and returns focus to the rail; pushes main at a room width of 1280 px and above and floats over it below (assert the docking decision through `resolveAsideDocking` at 1279 and 1280); width 400 px, resizable from 320 to 560 by keyboard and pointer, Enter or a double click resets, remembered. Then the layout test: a 56 px rail, the push with a spring and no motion under reduced motion (fade only), the active marker sliding between buttons (`layoutId`), content cross-fading.
+    2. Build `PanelRail` from the room's panel-rail files, behaviour unchanged: same state shape as the room's (it was written to match panel-store.ts), the props sketch `PanelRail<K>({ panels: {id, label, icon, badge?, shortcut?, render}[], state, pinned?, resize?: {id, min, max}, present?, 'aria-label' })` adjusted to what the room's code needs, nothing the room does not use. Motion from basalt's tokens only (`MOTION_SPRING.standard`, `useMotionPreset`), never a literal duration. Each rail button has a Tooltip with the label and its `Kbd` shortcut. Below the `medium` size class it draws no rail: it hands the open panel to a bottom `Sheet` (`snapPoints` half and full) and the consumer supplies the phone's own controls.
+    3. Do not change `docking.ts`, `panel-store.ts` or `PageAside` behaviour: `make layout-fast` keeps tests/layout/shell-page-aside.layout.test.ts and stale-aside.layout.test.ts green (Shutterflow's PageAside rides the same core). If Issue 5809 already exports the core, import it from the public entry it made; if it renamed anything, follow it.
+    4. Export `PanelRail` and its types from src/page/index.ts; write docs/panel-rail.md, the consumers.json line naming free-planning-poker's room, the export-surface entry, the budget rows with their reason, the playground page (a live room-like demo with three panels, badges and the deep link), and the changie fragment (`bunx changie new --kind Added --body "..." --interactive=false --custom Issues="<ids>"` from the repo root). packages/basalt-ui is its own commit (lefthook isolated-basalt-ui).
+    5. Do not release: `make release` is the owner's and never queued unasked. v9-rail-adopt starts from the published version.
+  acceptance: |-
+    - `bun test packages/basalt-ui/src/page/panel-rail.test.tsx` passes, failing on the commit before the build.
+    - `make layout-fast` passes tests/layout/panel-rail.layout.test.ts (56 px rail; push at 1280 px, float below; a 400 px panel that resizes from 320 to 560; reduced motion fades only) and keeps the dock, peek and PageAside layout files green.
+    - `make check-fast` in basalt-ui exits 0 (export surface, consumers, budgets, literals, lint).
+    - The playground page renders the rail with panels, badges and `?panel=<id>`; its screenshot is in the pull request.
+    - docs/panel-rail.md names the room as its consumer and the pull request says that Shutterflow's PageAside is untouched.
+  decided: |-
+    - PanelRail is a presentation on the shared docking core, beside PageAside, Dock and Peek, not a fork of them: owner 2026-12-08.
+    - Extracted only after the room's rail is accepted at the second verdict: owner 2026-12-08 (v9-room-verdict-2).
+    - The room is the named consumer: owner 2026-12-08; Shutterflow stays on PageAside (it declines a rail).
+    - Below the medium size class there is no rail, the open panel is a bottom Sheet and the app brings its own phone controls: filer.
+    - The row waits for Issue 5809 because both edit src/page/core and the export surface: filer.
+  not: |-
+    The room's switch to PanelRail and the deletion of its own copy (v9-rail-adopt). The release of basalt-ui. Exporting the docking core (Issue 5809). Any change to PageAside, Dock or Peek behaviour.

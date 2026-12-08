@@ -1,0 +1,35 @@
+title: "Key badges: the hand's cards and the shortcut list show their keys, the cards only while the keyboard is in use"
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-core-keys
+  - v9-room-topbar
+facts:
+  why: |-
+    Nothing on screen tells a keyboard user which key a card has, and the owner wants badges that appear only while the keyboard is in use: after a key press, hidden again on pointer use, so a mouse user never sees them. The shortcut list is the command palette, which the top bar's ? button opens (row v9-room-topbar) and which prints each command's chord; the keys come from row v9-core-keys. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): key badges show in the shortcut list, and on the hand's cards only while the keyboard is in use.
+  what: |-
+    Files read for this row, under the repo root:
+    - packages/table/src/table.tsx:665-707 (the hand's cards and their Pressable), packages/table/src/contract.ts:222-246 (TableProps, whose new props are optional), packages/table/src/table.module.css:795-825 (`.handCard`), packages/table/src/table.test.tsx, docs/v9/TABLE-BRIEF.md:70 (the props table).
+    - apps/room/src/shell/table-stage.tsx:52-69 (the props the room hands the table) and apps/room/src/table-entry.ts:70-71 (card names), packages/room-core/src/keys.ts (`keyOf`, from row v9-core-keys; read it on master first).
+    - apps/room/src/shell/palette.tsx:31-49 (the shortcut list: a command's label and chord) and the commands of apps/room/src/features/round/feature.tsx.
+    - New apps/room/src/shell/use-keyboard-in-use.ts; apps/room/test/ui/cases.ts and room.ui.ts (the round states), e2e/TESTIDS.md; the catalogue packages/i18n/locales/round.
+  change: |-
+    1. Write the failing tests first (owner 2026-12-08: red-green), at the lowest tier, and commit them red: packages/table/src/table.test.tsx (a table given keyHints draws one badge per hand card that has a key, aria-hidden, and none without keyHints); in the room's render tests: no badge before a key is pressed, a badge on every card with a key after a key press (Tab, an arrow or any bound key), none again after a pointer press, and the palette lists the new commands with their chords (Escape, Q, C, R). Then make them green.
+    2. TableProps gets an optional keyHints (card label to key text); the table draws it as a small badge on the hand's card (.handCard), never in the accessible name; layout and plate sizes do not change.
+    3. use-keyboard-in-use.ts: a hook that is true after a key press in the room (a modifier alone does not count) and false after the next pointer press; table-stage.tsx passes keyHints, built with keyOf from room-core, only while it is true.
+    4. The shortcut list: the palette already prints every chord, so the commands of row v9-core-keys are listed with theirs; check that the list shows Escape for cancelling the countdown, Q, C, R, N and the value-vote entry's wording, and change nothing else there.
+    5. Add the ui state round--keys (a ROUND_STATES entry on 9-voting; room.ui.ts presses Tab before the shot), run `make ui-shots-update STATES=round--keys` and look at the PNG; add the TABLE-BRIEF.md line; run `bun run i18n` for any new string.
+  acceptance: |-
+    - `bun test packages/table/src/table.test.tsx apps/room/test/room.test.tsx` exits 0 with the new tests.
+    - `make ui-test STATES=round--keys` exits 0; the hand shows key badges there, and `make ui-test STATES=round--voting-9` shows none.
+    - `make check-fast` exits 0.
+  decided: |-
+    - Key badges show in the shortcut list, and on the hand's cards only while the keyboard is in use, hidden again on pointer use: owner 2026-12-08.
+    - A key press means any key but a modifier alone, and a pointer press is any pointer down: filer 2026-12-08.
+    - The badge is decoration (aria-hidden): the card's accessible name is unchanged: filer 2026-12-08.
+    - The new prop is optional, so no arena entry changes: filer 2026-12-08.
+    - Split from the former row v9-room-keys: filer 2026-12-08 (the planning sitting).
+  not: |-
+    The rule, the binding and the new commands (row v9-core-keys). The ? button and the palette's opening (row v9-room-topbar). Key hints on the phone's dock (a touch device has no keyboard in use; row v9-room-phone-dock).

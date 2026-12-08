@@ -1,0 +1,29 @@
+title: "Run the language sweep nightly, so the pull request's interface job is about 280 cases in 150 s"
+kind: chore
+lane: ui
+facts:
+  why: |-
+    The interface job is the critical path of a pull request: 282 to 402 s over eight runs, 371 s in run 48007685312, (apps/room/AGENTS.md:45 says "11 to 16 minutes on one worker" for the whole suite). It runs 660 cases (a count of CASES in apps/room/test/ui/cases.ts on 2026-12-08): 261 screenshot cases and 399 sweep cases, which are every state in es, fr, zh, pt-BR and the pseudo-locale at 360 px (cases.ts:281-287). A language changes the words, not the structure (room.ui.ts: axe runs on the shots and the pseudo-locale), and the pseudo-locale shots already carry the longest strings. The slowest cases take 5.7 to 6.3 s (topics--many). Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): tests: the language sweep to the nightly; the pull request interface job about 280 cases, at most 150 s.
+  what: |-
+    apps/room/test/ui/cases.ts (CASES and the sweep at lines 281-287, selectCases at 289-301), apps/room/test/ui/room.ui.ts (line 206 reads CASES), apps/room/test/ui/cases.test.ts (lines 14-30 compare CASES with the baselines and the states), apps/room/test/ui/run.ts (the container's environment at lines 100-103), .github/workflows/nightly.yml (a new job `ui` after `polish`, which ends at line 95), .github/workflows/ci.yml (job `ui` at lines 104-130, its timeout at line 108), docs/development.md (Interface tests, lines 77-99 and the `ui` row of the CI table), apps/room/AGENTS.md (line 45).
+  change: |-
+    1. Red first (owner 2026-12-08: red-green): in cases.test.ts add the test "the pull request's set is the screenshot cases and four translated languages on five states: 270 to 290 cases, every baseline kept", written against a new pure function `pullRequestCases(all)` exported by cases.ts, and one that says `pullRequestCases` of the full list keeps every case with a screenshot and drops every other case that is not in the list PR_LANGUAGE_STATES x the four translated languages. Commit it red (the function does not exist).
+    2. Make it green. cases.ts: export ALL_CASES (today's CASES, unchanged; the baselines test and "every state has a case" read it) and PR_LANGUAGE_STATES = room--9-voting, round--revealed, topics--five, access--invite-panel, summary--decided; pullRequestCases keeps the 261 screenshot cases and those five states in es, fr, zh and pt-BR at 360 px light (281 cases, counted on 2026-12-08). The pseudo-locale sweep (60 cases) and the other 4 languages' 84, 85, 85, 85 sweep cases leave the pull request's run.
+    3. room.ui.ts line 206: the cases are ALL_CASES when UI_SWEEP is "full" or STATES is set (a lead who names a state wants its overflow sweep), else pullRequestCases(ALL_CASES). run.ts passes UI_SWEEP into the container (--env=UI_SWEEP beside --env=STATES) and `make ui-test UI_SWEEP=full` reaches it as an environment variable.
+    4. nightly.yml: a job `ui` on ubuntu-24.04-arm (the baselines' architecture, as ci.yml:107), timeout-minutes 30, steps as ci.yml:109-130 with `make ui-test UI_SWEEP=full` and UI_WORKERS 4, uploading the same artifact.
+    5. ci.yml: job `ui` timeout-minutes 30 becomes 10, so a run past budget is red and not slow. Measure the job's `make ui-test` step on the pull request's own run. If it is over 150 s, move the 18 status shots at 1920 px (room--status-*--1920--*) from the pull request's set to the full set in the same pull request, and say so in it.
+    6. Documents: development.md (the interface section and the CI table's ui row), apps/room/AGENTS.md:45 (the sweep line, "11 to 16 minutes") and the `pullRequestCases` rule: a new state adds its cases to ALL_CASES and its screenshots to SHOTS as before; it joins the pull request's language sweep only by an entry in PR_LANGUAGE_STATES.
+  acceptance: |-
+    - `bun test apps/room/test/ui/cases.test.ts` passes, including the new tests, and its count of the pull request's set is between 270 and 290.
+    - `make ui-test` on the mini (inside `factory slot run --name "fpp ui-test" --`) runs between 270 and 290 cases and passes; `make ui-test UI_SWEEP=full` runs 660 and passes.
+    - The pull request's CI job `ui`, step "make ui-test": `gh run view <run-id> --json jobs --jq '.jobs[] | select(.name=="ui") | .steps[] | select(.name=="Run make ui-test") | [.startedAt, .completedAt]'` shows 150 s or less (371 s for the whole job before).
+    - `rg -n "UI_SWEEP" .github/workflows/nightly.yml apps/room/test/ui/run.ts apps/room/test/ui/room.ui.ts` matches in all three.
+    - `make check-fast` passes.
+  decided: |-
+    The language sweep of 399 cases goes to the nightly; the pull request's interface job is about 280 cases and at most 150 s: owner 2026-12-08.
+    The pull request keeps all 261 screenshot cases (every pixel baseline) plus four translated languages on five named states, 281 cases: filer's, from the audit's target shape ("pseudo-locale plus 4 languages on 5 states"); the pseudo-locale stays in the pull request through its 30 screenshot cases.
+    A named STATES pattern runs the full set: filer's.
+    If 150 s is missed, the 18 status shots at 1920 px move out: filer's, decided now so the lead has no choice to make.
+    No visible string changes; the catalogue is untouched.
+  not: |-
+    The room rows' own new states and baselines: they add them as before. The end-to-end suite and the polish job: v9-tests-e2e-job and v9-tests-e2e-trim. The nightly polish matrix: unchanged.
