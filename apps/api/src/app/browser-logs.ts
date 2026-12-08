@@ -5,6 +5,7 @@
  */
 import { NAMESPACE, RESOURCE, SERVICE, type Environment } from '@fpp/telemetry/names'
 import { logsPayload, type BrowserRecord } from '@fpp/telemetry/otlp'
+import { createOtlpSender } from 'basalt-server/telemetry'
 import type { BrowserLogsApi } from '../http/otel.ts'
 import { createRateLimit } from './rate-limit.ts'
 
@@ -25,8 +26,11 @@ export function createBrowserLogs(options: {
   readonly failed: (error: unknown) => void
 }): BrowserLogsApi {
   const limit = createRateLimit({ now: options.now, perClient: PER_CLIENT, overall: OVERALL })
-  const url =
-    options.collector === undefined ? undefined : `${options.collector.replace(/\/+$/, '')}/v1/logs`
+  const sender = createOtlpSender({
+    endpoint: options.collector,
+    timeoutMs: SEND_TIMEOUT_MS,
+    maxInFlight: 16,
+  })
   const resource = {
     [RESOURCE.SERVICE_NAME]: SERVICE.room,
     [RESOURCE.SERVICE_NAMESPACE]: NAMESPACE,
@@ -37,17 +41,18 @@ export function createBrowserLogs(options: {
     take: limit.take,
     now: options.now,
     forward: async (records: readonly BrowserRecord[]) => {
-      if (url === undefined) return
-      try {
-        const answer = await fetch(url, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: logsPayload(records, resource, SERVICE.room),
-          signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
-        })
-        if (!answer.ok) options.failed(new Error(`the collector answered ${answer.status}`))
-      } catch (error) {
-        options.failed(error)
+      const result = await sender.send({
+        signal: 'logs',
+        encoding: 'json',
+        body: logsPayload(records, resource, SERVICE.room),
+      })
+      if (result.outcome === 'accepted' || result.outcome === 'disabled') return
+      if (result.outcome === 'refused') {
+        options.failed(new Error(`the collector answered ${result.status}`))
+      } else if (result.outcome === 'timeout' || result.outcome === 'unreachable') {
+        options.failed(new Error(`the collector was ${result.outcome}: ${result.error}`))
+      } else {
+        options.failed(new Error(`the collector send was ${result.outcome}`))
       }
     },
   }

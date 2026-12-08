@@ -3,7 +3,7 @@ import { ATTR, SERVICE } from '@fpp/telemetry/names'
 import { LOG_LIMITS, logsPayload, readLogs } from '@fpp/telemetry/otlp'
 import { freePort } from 'basalt-server/test'
 import { HEALTHY, NO_MESSAGES, NO_ROOMS, NO_STATS } from '../../test/support.ts'
-import { startUpstream } from '../../test/upstream.ts'
+import { deadUrl, startUpstream } from '../../test/upstream.ts'
 import { createBrowserLogs } from '../app/browser-logs.ts'
 import { createApp } from './app.ts'
 
@@ -111,6 +111,12 @@ describe('POST /api/otel', () => {
   test('a collector that refuses is recorded, and the browser still gets 204', async () => {
     const upstream = await collector(500)
     expect((await post(appWith(upstream.url), BODY)).status).toBe(204)
+    expect(failures).toEqual([new Error('the collector answered 500')])
+  })
+
+  test('an unreachable collector is recorded, and the browser still gets 204', async () => {
+    expect((await post(appWith(deadUrl(await freePort())), BODY)).status).toBe(204)
     expect(failures).toHaveLength(1)
+    expect(String(failures[0])).toContain('the collector was unreachable:')
   })
 })
