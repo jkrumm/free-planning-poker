@@ -5,6 +5,8 @@ seat:
 lane: browser
 needs:
   - v9-tests-ui-trim
+issue: 5830
+outcome: done
 facts:
   why: |-
     The suite is 39 tests in 15 files (`playwright test --list`, 2026-12-08), run as two unbalanced shards of 131 s and 49 s that each repeat the install and the image load (20 to 30 s), plus a report job that merges their blobs (.github/workflows/ci.yml:208-260, 343-374). One job costs the load and the install once. The owner also wants a cap on the number of journeys so that the suite stays a few real-browser journeys: nothing today stops a new test from being added, and the audit found the same behaviour proven at several tiers. A cap that only a convention keeps is not kept, so a unit test counts the tests and check-fast fails above the cap. The journeys themselves are cut in row v9-tests-e2e-trim. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): tests: e2e in one job, at most 12 journeys, 90 s; a new journey removes or merges one.
