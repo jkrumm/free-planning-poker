@@ -1,10 +1,10 @@
 /** The room's time is the server's (docs/v9/ARCHITECTURE.md, Client): a device whose clock is off counts as the others do. */
 import { afterAll, beforeAll, expect, test } from 'bun:test'
-import { registerDom, unregisterDom } from './dom.ts'
+import { registerDom, unregisterDom } from '../../test/dom.ts'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
-const { ADDRESS, createWorld, openSeat } = await import('./harness.tsx')
+const { ADDRESS, createWorld, openSeat } = await import('../../test/harness.tsx')
 
 beforeAll(registerDom)
 afterAll(unregisterDom)
