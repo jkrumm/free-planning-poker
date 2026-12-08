@@ -7,6 +7,8 @@ lane: ui
 needs:
   - v9-core-round-status
   - v9-core-reset
+issue: 5829
+outcome: done
 facts:
   why: |-
     Today the room mounts the table docked and the docked table suppresses its own centre: apps/room/src/shell/table-stage.tsx:67 passes docked, and packages/table/src/table.tsx:566 (Reveal and the countdown's Cancel in the pot), :605 (Vote again) and :655 (Next topic) draw nothing when docked, so the middle of the felt shows progress and the buttons live under the table in the round bar (apps/room/src/features/round/round-bar.tsx:78-107). The owner wants the next step where the eyes are. No command resets a voting round (packages/room-core/src/poker/poker.decide.ts:156-163 knows only poker.revote); row v9-core-reset adds poker.reset and this row draws its button. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): the table centre shows the next step in the middle, with a quiet Reset below while voting.
