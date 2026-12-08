@@ -123,7 +123,7 @@ describe('the layout', () => {
     expect(Math.max(...feet)).toBeLessThanOrEqual(640 - 69)
   })
 
-  test('an expanded result is min(640, half the box) wide, keeps its right edge and moves nothing else', () => {
+  test('an expanded result is min(640, half the box) wide, above the next steps, moves nothing else', () => {
     for (const width of [1100, 1216, 1280, 1440, 1920]) {
       const input: LayoutInput = {
         size: { width, height: 800 },
@@ -135,9 +135,12 @@ describe('the layout', () => {
       const open = layoutOf({ ...input, expanded: true })
       expect(open.panel.w).toBe(Math.min(640, folded.box.w / 2))
       expect(open.panel.x + open.panel.w).toBe(folded.panel.x + folded.panel.w)
+      // It lies in the next steps' column, so however tall the result is it ends over them and the reactions.
+      expect(open.panel.y + open.panel.h).toBeLessThanOrEqual(open.actions.y)
+      expect(open.panel.y + open.panel.h).toBeLessThanOrEqual(open.reactions!.y)
       expect(open).toEqual({
         ...folded,
-        panel: { ...folded.panel, x: open.panel.x, w: open.panel.w },
+        panel: { ...folded.panel, x: open.panel.x, w: open.panel.w, h: open.panel.h },
       })
     }
     const phone: LayoutInput = {
