@@ -258,7 +258,7 @@ Commands carry their owner's name:
 
 | Owner | Commands |
 |-|-|
-| `poker` | `poker.vote`, `poker.clearVote`, `poker.reveal`, `poker.cancelReveal`, `poker.revote`, `poker.settle` |
+| `poker` | `poker.vote`, `poker.clearVote`, `poker.reveal`, `poker.cancelReveal`, `poker.revote`, `poker.reset`, `poker.settle` |
 | `topic` | `topic.add`, `topic.update`, `topic.move`, `topic.remove`, `topic.next` |
 | `seat` | `seat.rename`, `seat.setRole`, `seat.setPresence`, `seat.kick`, `seat.leave` |
 | `room` | `room.setSettings`, `room.setTitle` |

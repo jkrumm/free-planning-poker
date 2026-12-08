@@ -35,6 +35,7 @@ export const COMMAND_TYPES = [
   'poker.reveal',
   'poker.cancelReveal',
   'poker.revote',
+  'poker.reset',
   'poker.settle',
   'topic.add',
   'topic.update',
