@@ -972,6 +972,37 @@ describe('two tabs, one seat', () => {
     expect(t.client.state.getSnapshot().ownVote).toEqual({ round, card: '8', pending: false })
   })
 
+  test('a card only learnt is dropped when the welcome of its round lacks it', () => {
+    const t = start()
+    t.join(1)
+    t.sockets.last.serve(own(t.room.round().id, '5'))
+    t.sockets.last.end(1006)
+    t.clock.advance(500)
+    t.join(1)
+    expect(t.client.state.getSnapshot().ownVote).toBeNull()
+  })
+
+  test('a resent vote the room had applied shows what the room holds now', async () => {
+    const t = start()
+    t.join(1)
+    const round = t.room.round().id
+    const result = t.client.send(vote(round, '3'))
+    // Applied, the answer lost; another tab votes 8 before this one is back.
+    t.room.run(0, vote(round, '3'))
+    t.sockets.last.end(1006)
+    t.room.run(0, vote(round, '8'))
+    t.clock.advance(500)
+    t.join(3)
+    t.sockets.last.serve({ frame: 'ack', id: t.sockets.last.commands()[0]!['id'] })
+    t.sockets.last.serve(own(round, '8'))
+    await result
+    expect(t.client.state.getSnapshot().ownVote).toEqual({ round, card: '8', pending: false })
+    expect(cardOf(t)).toBe('8')
+    // Or none at all: the other tab cleared it.
+    t.sockets.last.serve({ frame: 'own', round, card: null })
+    expect(t.client.state.getSnapshot().ownVote).toBeNull()
+  })
+
   test('a card another tab voted is never asserted by this one', () => {
     const t = start()
     t.join(1)

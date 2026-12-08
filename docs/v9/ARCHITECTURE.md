@@ -251,7 +251,7 @@ JSON text frames over one WebSocket at `/api/ws/<slug>`. Every frame is a JSON o
 | client → server | `cmd` | `id` (client message id), `type`, `payload`, `traceparent?` |
 | server → client | `ack` / `nack` | `id`, and for `nack` a reason from a fixed enum |
 | server → client | `evt` | `seq`, `type`, `payload` |
-| server → client | `own` | `round`, `card`: to a seat's other sockets after its vote (two tabs share one seat) |
+| server → client | `own` | `round`, `card` (or `null`): to a seat's other sockets after its vote, and to the sender of a repeated one |
 | both | `fx` | ephemeral: reactions (`seat.react`) and pokes (`seat.poke`); no `seq`, never stored, dropped for slow consumers |
 | both | `ping` / `pong` | application heartbeat: the server every 25 s, under the edge's idle timeout; the client every 15 s with an 8 s deadline for any frame |
 
