@@ -6,6 +6,8 @@ lane: ui
 needs:
   - v9-core-summarize
   - "#5767"
+issue: 5836
+outcome: done
 facts:
   why: |-
     Clicking a row of the result's who-voted-what table opens a sheet that no code of ours draws: it is basalt-ui's derived row sheet, which a DataTable opens when it is given neither detail nor onRowActivate (node_modules/basalt-ui/dist/table/use-data-table.d.ts:30), and packages/table/src/voters.tsx:190-204 gives it neither. On a desktop that sheet hides the table the person is reading. The card is also fixed at one narrow column: packages/table/src/layout.ts:426 sets its width to clamp(340, 30 % of the box, 400). Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): no drawer when a vote row is clicked, and an expand button top right that animates the card to min(640px, 50vw) on desktop; the phone keeps its drawer.
