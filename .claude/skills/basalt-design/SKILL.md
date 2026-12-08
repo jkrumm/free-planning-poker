@@ -13,7 +13,7 @@ This file is the order of work and a map. The law is the `basalt-*` rules and `.
 3. **Form.** First write the six data lines ([encoding](references/encoding.md) § Name the data first: row, measures and whether they add, dimensions, time step, reference, relationship), then take the form from [the form table](references/encoding.md#the-form-table) and any other part from [parts](references/parts.md). Where no part fits, climb [the ladder](references/ladder.md). A gap the package already knows has its fallback in [gaps](references/gaps.md). Run `basalt-ui docs <Name>` for every part before you write its props.
 4. **Parts.** Write each part from its reference in the next section. Compose the shipped parts with theme tokens; the rules guard color, spacing and imports.
 5. **States and copy.** Every part takes its phase from the query and keeps every slot in every phase ([states](references/states.md)). Then cut the words until each fact sits in one slot ([copy](references/copy.md)).
-6. **Look.** Build, run `basalt-ui shot <route>` (needs `playwright`), open every frame, fix at the source and shoot again, within the rounds Done allows. A grid crops six plain cards; `data-shot="<name>"` on a wrapper crops a block as one.
+6. **Look.** Build, run `basalt-ui shot <route>` (needs Playwright), open every frame, fix at the source and shoot again, within the rounds Done allows. A grid crops six plain cards; `data-shot="<name>"` on a wrapper crops a block as one.
 
 ## Read before you write
 
