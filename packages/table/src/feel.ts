@@ -1,52 +1,36 @@
 /**
- * What a change at the table sounds and feels like. Only a change the table has watched counts: the first view it is
- * given is where it starts, so a table that mounts into a revealed round, or comes back after a reconnect to the round
- * it already showed, plays nothing again. Sound and haptics follow the person's preferences here; what moves is the
- * table's own business, except the one celebration, whose round this names.
+ * What a change at the table sounds and feels like (`cuesBetween` of `@fpp/room-core/view`). Only a change the table has
+ * watched counts: the first view it is given is where it starts, so a table that mounts into a revealed round plays
+ * nothing, and the host's `quietUntil` swallows what a reconnect brings. Sound and haptics follow the person's
+ * preferences here; what moves is the table's own business, except the one celebration, whose round this names.
  */
+import type { View } from '@fpp/room-core/types'
+import { cuesBetween, distribution, isConsensus } from '@fpp/room-core/view'
 import { useEffect, useRef, useState } from 'react'
-import type { Preferences } from './contract.ts'
+import type { Preferences, TableEffect } from './contract.ts'
 import { hapticTick } from './haptics.ts'
 import { CELEBRATE_AT } from './motion.ts'
 import { playSound, unlockSound } from './sounds.ts'
 
-export type Moment = {
-  readonly round: string
-  readonly revealed: boolean
-  /** Every card played is the same estimate. */
-  readonly consensus: boolean
-  readonly self: number
-  readonly seats: readonly number[]
-  /** The label of the viewer's own card in this round. */
-  readonly own: string | null
-  /** The ids of the pokes aimed at the viewer. */
-  readonly pokes: readonly string[]
-}
-
-type Cue = 'placed' | 'reveal' | 'consensus' | 'poke' | 'joined'
-
-function cuesOf(before: Moment, now: Moment): Cue[] {
-  const cues: Cue[] = []
-  const sameSeat = before.self === now.self
-  if (sameSeat && now.seats.some((seat) => !before.seats.includes(seat))) cues.push('joined')
-  if (now.pokes.some((id) => !before.pokes.includes(id))) cues.push('poke')
-  if (before.round !== now.round) return cues
-  if (!now.revealed && now.own !== null && now.own !== before.own) cues.push('placed')
-  if (now.revealed && !before.revealed) {
-    cues.push('reveal')
-    if (now.consensus) cues.push('consensus')
-  }
-  return cues
-}
-
 const GESTURES = ['pointerup', 'click', 'keydown'] as const
 
 /** Returns the round whose consensus is to be celebrated, once, or `null`. */
-export function useFeel(moment: Moment, preferences: Preferences): string | null {
+export function useFeel(
+  view: View,
+  effects: readonly TableEffect[],
+  preferences: Preferences,
+  /** No cue before this, on the clock of `now`. */
+  quietUntil: number | null,
+  now: number,
+): string | null {
   const sounding = preferences.sound && !preferences.calm
   const vibrating = preferences.haptics === true && !preferences.calm
   const quiet = preferences.calm || preferences.reducedMotion
-  const before = useRef(moment)
+  const watched = useRef<{ view: View | null; seen: ReadonlySet<string> }>({
+    view: null,
+    seen: new Set(),
+  })
+  const round = view.activity.rounds.find((candidate) => candidate.id === view.activity.current)
   const [cheer, setCheer] = useState<string | null>(null)
   // Calm or reduced motion ends a celebration, and switching back does not bring it back.
   if (cheer !== null && quiet) setCheer(null)
@@ -62,15 +46,17 @@ export function useFeel(moment: Moment, preferences: Preferences): string | null
   }, [sounding])
 
   useEffect(() => {
-    const cues = cuesOf(before.current, moment)
-    before.current = moment
+    const { view: before, seen } = watched.current
+    const cues = cuesBetween(before, view, effects, { now, quietUntil, seen })
+    watched.current = { view, seen: new Set(effects.map((effect) => effect.id)) }
     for (const cue of cues) {
       if (cue === 'placed' && vibrating) hapticTick()
       // The chime comes with the confetti, once the cards are gathered.
       if (sounding) playSound(cue, cue === 'consensus' && !quiet ? CELEBRATE_AT / 1000 : 0)
-      if (cue === 'consensus' && !quiet) setCheer(moment.round)
+      if (cue === 'consensus' && !quiet) setCheer(view.activity.current)
     }
-  }, [moment, sounding, vibrating, quiet])
+  }, [view, effects, sounding, vibrating, quiet, quietUntil, now])
 
-  return cheer === moment.round && moment.consensus && !quiet ? cheer : null
+  const agreed = round?.state === 'revealed' && isConsensus(distribution(round.deck, round.votes))
+  return cheer === round?.id && agreed && !quiet ? cheer : null
 }

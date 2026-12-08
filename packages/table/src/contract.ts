@@ -243,6 +243,8 @@ export type TableProps = {
    * table draws them all.
    */
   readonly docked?: boolean
+  /** No sound, tick or confetti before this, on the clock of `now`: the host sets it after its own reconnect. */
+  readonly quietUntil?: number
 }
 
 /** What an entry says about itself. */

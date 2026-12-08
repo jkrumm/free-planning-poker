@@ -38,7 +38,7 @@ import { seatStatus, summarize } from '@fpp/room-core/view'
 import type { TableProps } from './contract.ts'
 import { Back, Face, cardVars } from './card.tsx'
 import { Celebration } from './celebration.tsx'
-import { useFeel, type Moment } from './feel.ts'
+import { useFeel } from './feel.ts'
 import { layoutOf, type Point, type TextStep } from './layout.ts'
 import { useMarks, type Marks } from './memory.ts'
 import { DELAY, lineAt, motionVars, type Vars } from './motion.ts'
@@ -160,19 +160,8 @@ export function PokerTable(props: TableProps) {
       decided: topic?.final?.round === round?.id,
     },
   })
-  const cards = round?.votes ?? []
-  const own = cards.find((vote) => vote.seat === view.self)?.card?.label ?? null
   const consensus = round !== undefined && revealed && summarize(round).consensus
-  const moment: Moment = {
-    round: round?.id ?? '',
-    revealed,
-    consensus,
-    self: view.self,
-    seats: view.seats.map((seat) => seat.index),
-    own,
-    pokes: thrown.flatMap((effect) => (effect.kind === 'poke' ? [effect.id] : [])),
-  }
-  const cheer = useFeel(moment, preferences)
+  const cheer = useFeel(view, thrown, preferences, props.quietUntil ?? null, props.now)
   if (round === undefined) return null
   return (
     <Felt
