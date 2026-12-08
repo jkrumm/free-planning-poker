@@ -24,7 +24,13 @@ export const found = (id: string) => document.querySelector<HTMLElement>(`[data-
 
 /** A key where the focus is, as a browser sends it. Every app of the page hears it: key tests open one seat. */
 export const press = async (world: ReturnType<typeof createWorld>, key: string, ms = 500) => {
-  const code = /^\d$/.test(key) ? `Digit${key}` : key.length === 1 ? `Key${key.toUpperCase()}` : key
+  const code = /^\d$/.test(key)
+    ? `Digit${key}`
+    : key === '\\'
+      ? 'Backslash'
+      : key.length === 1
+        ? `Key${key.toUpperCase()}`
+        : key
   await flush(async () => {
     const target = document.activeElement ?? document.body
     target.dispatchEvent(new KeyboardEvent('keydown', { key, code, bubbles: true }))
@@ -34,6 +40,10 @@ export const press = async (world: ReturnType<typeof createWorld>, key: string, 
 }
 
 export type Tab = Awaited<ReturnType<typeof openSeat>>
+
+/** Opens a panel with its icon on the rail, which stands from 700 px of room width. */
+export const railTo = (seat: Tab, panel: string) =>
+  seat.click(seat.byId('rail').querySelector(`[data-panel="${panel}"]`)!)
 
 export const table = async (names: readonly string[], block: number) => {
   const world = createWorld()

@@ -188,6 +188,27 @@ describe('the session summary (docs/v9/UX.md, Flows: Ending a session)', () => {
     await ann.unmount()
   })
 
+  test('the summary stands in the Topics panel with its copy and export; it has no panel or menu entry of its own', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path,
+      ip: '192.0.2.59',
+      profile: 'Ann',
+      fetch: route(),
+      panel: 'topics',
+    })
+    const topics = ann.byId('panel')
+    expect(topics.dataset['panel']).toBe('topics')
+    for (const id of ['topic-queue', 'summary', 'summary-copy', 'summary-download'])
+      expect(topics.querySelector(`[data-testid="${id}"]`)).not.toBeNull()
+    expect(
+      [...document.querySelectorAll<HTMLElement>('[data-testid="open-panel"]')].map(
+        (item) => item.dataset['panel'],
+      ),
+    ).not.toContain('summary')
+    await ann.unmount()
+  })
+
   test('the summary is offered when the last queued topic is taken, and not before', async () => {
     const world = createWorld()
     const ann = await openSeat(world, { path, ip: '192.0.2.56', profile: 'Ann', fetch: route() })
@@ -201,7 +222,7 @@ describe('the session summary (docs/v9/UX.md, Flows: Ending a session)', () => {
     expect(ann.maybeById('room-notice')).toBeNull()
     await ann.click(ann.byId('next-topic'))
     expect(ann.byId('room-notice').textContent).toBe(
-      'No topic is waiting. The summary is in the room menu.',
+      'No topic is waiting. The summary is in the Topics panel.',
     )
     await ann.unmount()
     await ben.unmount()
