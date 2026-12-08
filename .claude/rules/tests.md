@@ -20,7 +20,7 @@ Many leads run their suites on one host at once, each in its own worktree, with 
 - **No module mocks.** Replace an adapter with its in-memory twin from room-core or `/sim`.
 - **Red first, lowest tier first.** The first commit of a change is a failing test at the lowest tier that can say the acceptance, in this order: a room-core pure test or a simulator seed, a client simulator seed, a happy-dom component test (`apps/room/test/room.test.tsx`), a server test (`*.server.test.ts`), an interface case (`apps/room/test/ui`), an end-to-end journey (`e2e/suite`). The commit says it is red and the next commit makes it green. A tier above the lowest needs one line in the pull request saying why the lower tier cannot express it.
 - **A failing simulator seed is replayed before it is fixed**: `bun run sim --seed <n>` prints the same trace. A bug found at any tier becomes a seed or counterexample in room-core first, where the room's rules can reproduce it; it is committed red, then fixed.
-- **One end-to-end journey in, one out.** `e2e/suite` holds at most 12 tests as a target (`v9-tests-e2e-trim`; it holds 38 today); a new journey removes or merges one.
+- **One end-to-end journey in, one out.** `e2e/suite` holds at most 12 tests as a target (`v9-tests-e2e-trim`; it lists 39 tests today); a new journey removes or merges one.
 - **No flake is tolerated.** A test that fails once without a code change is fixed or deleted in the next row that touches its area; never retried into green.
 - `@fpp/test-kit` is imported by test files only. A test sits beside its code as `*.test.ts`; Playwright files end in `*.e2e.ts` so `bun test` never runs them.
 - A new test target writes JUnit to `$FACTORY_JUNIT_DIR` only when it is set (the `JUNIT` macro in the `Makefile`).
