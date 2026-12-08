@@ -10,6 +10,8 @@ needs:
   - v9-room-avatars-out
   - v9-kick-guard
   - v9-core-round-status
+issue: 5835
+outcome: done
 facts:
   why: |-
     Today the people list is a card in the page flow (apps/room/src/shell/room-shell.tsx:228 below 1100 px, :236 beside the docks above) and the other panels sit in a column from 1100 px (:230-243) or open as sheets from the bar's menu (apps/room/src/shell/bar.tsx:74-106, apps/room/src/shell/sheets.tsx:13-65); settings are a sheet at every width (sheets.tsx:84-109). basalt-ui has no rail: it has a PageAside, a Dock and a Sheet, none with an icon rail and one panel at a time (docs of basalt-ui 3.18.0, node_modules/basalt-ui/docs/page-aside.md, dock.md, sheet.md). The owner wants the best design and motion here, built in this repo first on basalt-ui's parts and shaped like its panel store (~/SourceRoot/basalt-ui/packages/basalt-ui/src/page/core/panel-store.ts:45-66, docking.ts:33-86), so it can move into basalt-ui later (rows v9-rail-upstream and v9-rail-adopt). The pure model, the device preferences and the deep link's parsing are row v9-room-rail-model's; this row draws them. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): a right icon rail with one panel at a time (People, Topics, Insights, Settings), closed by default and remembered, pushing the table at 1280 px and wider, with deep link and keys.
