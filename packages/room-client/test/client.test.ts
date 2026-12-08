@@ -1173,6 +1173,63 @@ describe('events', () => {
   })
 })
 
+describe('away', () => {
+  const presences = (t: ReturnType<typeof start>) =>
+    t.sockets.sockets.flatMap((socket) =>
+      socket
+        .commands()
+        .filter((command) => command['type'] === 'seat.setPresence')
+        .map((command) => (command['payload'] as { presence: string }).presence),
+    )
+  /** Time on a live socket: every ping is answered, so the silence never drops it. */
+  const sit = (t: ReturnType<typeof start>, ms: number) => {
+    for (let left = ms; left > 0; left -= 1_000) {
+      t.clock.advance(Math.min(left, 1_000))
+      t.sockets.last.serve({ frame: 'pong' })
+    }
+  }
+
+  test('a page hidden 30 s says away once, and active when it returns', () => {
+    const t = start()
+    t.join()
+    t.signal.hide()
+    sit(t, 29_000)
+    expect(presences(t)).toEqual([])
+    sit(t, 1_000)
+    expect(presences(t)).toEqual(['away'])
+    sit(t, 60_000)
+    expect(presences(t)).toEqual(['away'])
+    t.signal.show()
+    expect(presences(t)).toEqual(['away', 'active'])
+  })
+
+  test('a page back before 30 s says nothing', () => {
+    const t = start()
+    t.join()
+    t.signal.hide()
+    sit(t, 29_000)
+    t.signal.show()
+    sit(t, 60_000)
+    expect(presences(t)).toEqual([])
+  })
+
+  test('a page still hidden says away again after the welcome of a new socket', () => {
+    const t = start()
+    t.join()
+    t.signal.hide()
+    sit(t, 10_000)
+    t.sockets.last.end(1006)
+    t.clock.advance(30_000)
+    expect(presences(t)).toEqual([])
+    t.join()
+    expect(presences(t)).toEqual(['away'])
+    t.sockets.last.end(1006)
+    t.clock.advance(1_000)
+    t.join()
+    expect(presences(t)).toEqual(['away', 'away'])
+  })
+})
+
 describe('the end', () => {
   test('dispose closes the socket and stops everything', () => {
     const t = start()
