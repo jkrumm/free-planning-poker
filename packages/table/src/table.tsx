@@ -560,6 +560,7 @@ function Felt({
                 <Button
                   variant="secondary"
                   size={wide ? 'md' : 'sm'}
+                  data-testid="centre-cancel"
                   onClick={() => onIntent({ type: 'cancel' })}
                 >
                   {messages.cancel}

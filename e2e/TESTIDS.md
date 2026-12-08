@@ -99,6 +99,7 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `revote` | button: vote again on the same topic |
 | `next-topic` | button: close this topic and move on |
 | `centre-reveal` | button in the table's centre while people vote: reveal the cards; disabled with no vote in |
+| `centre-cancel` | button in the table's centre during the countdown: stop the automatic reveal |
 | `centre-reset` | the quiet button under it: start the round again |
 | `centre-revote` | button of the table after the reveal: vote again on the same topic |
 | `centre-next` | button of the table after the reveal: close this topic and move on |
