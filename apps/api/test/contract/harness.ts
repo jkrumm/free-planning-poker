@@ -37,6 +37,8 @@ export async function startServer(
     readonly telemetry?: RuntimeTelemetry
     readonly messages?: MessagesApi
     readonly spa?: Spa
+    /** A shorter presence grace, for a test that waits for a lost seat to turn `reconnecting`. */
+    readonly graceMs?: number
   } = {},
 ) {
   const rooms = memoryRooms()
@@ -72,7 +74,10 @@ export async function startServer(
       history: rooms.history,
       telemetry,
     },
-    runtime: { build: 'contract' },
+    runtime: {
+      build: 'contract',
+      ...(options.graceMs === undefined ? {} : { graceMs: options.graceMs }),
+    },
   })
   return {
     server,

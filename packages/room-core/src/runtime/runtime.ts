@@ -71,6 +71,8 @@ export const SOCKET_CLOSE = {
 export type RuntimeOptions = {
   /** The server's build, sent in `welcome`. */
   readonly build: string
+  /** `RUNTIME_LIMITS.graceMs` unless given: a test on real sockets does not wait out the production grace. */
+  readonly graceMs?: number
   /**
    * Faults the simulator plants to prove it finds them. `voteAnyRound` moves every vote to the current round, as if
    * the reducer's round id check were switched off. Never set outside a test.
@@ -353,7 +355,7 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
     const current = seatIn(room.state, seat)
     if (current === undefined || current.presence === 'gone') return
     cancelHold(room, seat)
-    const grace = clock.schedule(clock.now() + RUNTIME_LIMITS.graceMs, () => {
+    const grace = clock.schedule(clock.now() + (options.graceMs ?? RUNTIME_LIMITS.graceMs), () => {
       if (rooms.get(room.key) !== room) return
       serverStep(room, { type: 'seat.setConnection', payload: { seat, presence: 'reconnecting' } })
     })

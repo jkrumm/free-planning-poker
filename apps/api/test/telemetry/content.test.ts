@@ -18,6 +18,8 @@ import { startServer, type Started } from '../contract/harness.ts'
 import { ENV } from '../support.ts'
 
 const PLAY_TIMEOUT_MS = 30_000
+/** The production grace is 3 s of real time; the session only needs a lost seat to pass it. */
+const GRACE_MS = 50
 
 const MARK = {
   alice: 'Zq7AliceMark',
@@ -71,7 +73,10 @@ const attr = (record: Record<string, unknown>, key: string) =>
 async function playRound(): Promise<Exported> {
   const memory = memoryTelemetry(SERVICE.api)
   const telemetry = createApiTelemetry(env, { providers: memory.providers, lines: memory.line })
-  const room: Started = await startServer('bun', await freePort(), { telemetry: telemetry.port })
+  const room: Started = await startServer('bun', await freePort(), {
+    telemetry: telemetry.port,
+    graceMs: GRACE_MS,
+  })
   telemetry.server.observeLoad(room.server.runtime.stats)
   // No room is created over HTTP here; the count POST /api/rooms keeps when its draws run out is taken as it would be.
   telemetry.server.numbersExhausted()
@@ -154,7 +159,10 @@ async function playRound(): Promise<Exported> {
     await carol.client.closed
     await alice.next(
       'evt',
-      (frame) => frame.type === 'seat.presenceChanged' && frame.payload.presence === 'reconnecting',
+      (frame) =>
+        frame.type === 'seat.presenceChanged' &&
+        frame.payload.seat === carol.welcome.seat &&
+        frame.payload.presence === 'reconnecting',
     )
     const carolBack = await join(room.url(MARK.slug), {
       name: MARK.carol,
@@ -178,7 +186,7 @@ async function playRound(): Promise<Exported> {
 
 describe('the content of what the API exports', () => {
   let exported: Exported
-  // One played session serves the tests here: a seat's grace passes in real time, so the session takes seconds.
+  // One played session serves the tests here.
   beforeAll(async () => {
     exported = await playRound()
   }, PLAY_TIMEOUT_MS)
