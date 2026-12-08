@@ -42,6 +42,19 @@ Each step prints `==> <step>`; a failure prints `==> FAILED: <step>` and stops t
 
 `make check` runs the server tier through `factory slot run` where the factory CLI exists; `project.yaml` declares it as the step `test-server` with `remote: true`, so the factory may run it on its Linux step host (PostgreSQL 16 there, 18 in CI).
 
+### Budgets
+
+Each figure is a target, not a measurement (measured: v9-room-maturity-read); none is met yet. `project.yaml` keeps `budgets.fast` at 60 s until a row proves 30 s. A change starts red at the lowest tier (`.claude/rules/tests.md`, "Red first"). The row key beside each figure is the plan row that meets it.
+
+| Target | Figure | Row |
+|-|-|-|
+| `make check-fast` | 30 s on the mini, 60 s in CI; the unit tier 15 s, no test file over 3 s | v9-tests-room-split |
+| Unit tier | 50 simulator seeds, 100 client seeds, 1000 property runs (the nightly keeps 10,000 simulator seeds) | v9-tests-unit-lanes |
+| Simulator seed | 50 ms at most | v9-tests-sim-speed |
+| Server tier | 20 s, outage length injectable | v9-tests-outage |
+| Interface job | about 280 cases in 150 s; the language sweep nightly | v9-tests-ui-trim |
+| End-to-end suite | one CI job, at most 12 tests, 90 s | v9-tests-e2e-job, v9-tests-e2e-trim |
+
 ## Coverage
 
 The unit tier of `make check-fast` runs `bun test --coverage`, and `bunfig.toml` holds the floor: `coverageThreshold = { lines = 0.04, functions = 0 }`, per file, not as a total. It only rises: when a file's figure grows, raise the floor to the new lowest file of the tier, rounded down to two decimals. Never lower it to let a file through.
