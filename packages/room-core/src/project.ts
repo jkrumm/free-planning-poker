@@ -34,6 +34,14 @@ export function project(state: RoomState, self: SeatIndex): View {
   }
 }
 
+/**
+ * Whether the seat's card of the current round was taken back (a clear, or a turn to spectator) and it has not voted
+ * since. Only that seat's `welcome` says it: a vote missing without this was lost, and its sender may send it again.
+ */
+export function tookBack(state: RoomState, self: SeatIndex): boolean {
+  return state.activity.cleared?.includes(self) ?? false
+}
+
 /** The event as every seat receives it: `poker.voted` names the seat and never the card. */
 export function publish(event: DomainEvent): Event {
   if (event.type === 'poker.voted')

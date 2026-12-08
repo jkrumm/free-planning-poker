@@ -289,6 +289,7 @@ export const WelcomeFrameSchema = z.object({
   seq: z.int().nonnegative(),
   view: ViewSchema,
   serverNow: z.int().nonnegative().exactOptional(),
+  cleared: z.literal(true).exactOptional(),
 })
 
 export const CmdFrameSchema = z.intersection(

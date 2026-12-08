@@ -25,7 +25,7 @@ Client to server, first frame. `v` (protocol version, 1), `build`, `name` (1 to 
 
 ### `welcome`
 
-Server to client. `v`, `build`, `seat` (this seat's index), `seatToken`, `seq` (the room's current), `view` (the full view for this seat, see The view), and optionally `serverNow` (the server's clock as it sends the frame; a server older than the field omits it). A client counts every deadline of the view on that clock: its offset is `serverNow` minus the middle of the time it sent `hello` and the time the `welcome` arrived, and `0` without the field. Example: [`frames/welcome.json`](../../packages/room-core/fixtures/v1/frames/welcome.json).
+Server to client. `v`, `build`, `seat` (this seat's index), `seatToken`, `seq` (the room's current), `view` (the full view for this seat, see The view), and optionally `serverNow` (the server's clock as it sends the frame; a server older than the field omits it) and `cleared` (`true` where this seat's card of the current round was taken back, by a clear or a turn to spectator, and it has not voted since; absent otherwise, and from a server older than the field). A client that sent a vote the view lacks sends it again only without `cleared`: the vote was then lost, not taken back. A client counts every deadline of the view on that clock: its offset is `serverNow` minus the middle of the time it sent `hello` and the time the `welcome` arrived, and `0` without the field. Example: [`frames/welcome.json`](../../packages/room-core/fixtures/v1/frames/welcome.json).
 
 ### `cmd`
 

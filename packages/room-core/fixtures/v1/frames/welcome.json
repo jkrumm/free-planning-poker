@@ -6,6 +6,7 @@
   "seatToken": "st_9c1e4b7a2f0d4e8b",
   "seq": 41,
   "serverNow": 1795082450000,
+  "cleared": true,
   "view": {
     "self": 0,
     "room": {
@@ -209,15 +210,7 @@
             "cause": "timer"
           },
           "armed": true,
-          "votes": [
-            {
-              "seat": 0,
-              "card": {
-                "label": "2",
-                "value": 2
-              }
-            }
-          ]
+          "votes": []
         }
       ]
     }

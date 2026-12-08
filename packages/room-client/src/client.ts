@@ -212,8 +212,8 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
   let latestVote: string | null = null
   /**
    * The own vote the server holds, as far as this tab knows, and nobody cleared. `sent` marks one this tab sent: it
-   * alone asserts it again when a welcome of the same round lacks it. A tab that only learnt a card never sends it; a
-   * sender that was away while another tab cleared its vote still does.
+   * alone asserts it again when a welcome of the same round lacks it without saying it was taken back. A tab that only
+   * learnt a card never sends it.
    */
   let confirmed: {
     readonly round: RoundId
@@ -647,7 +647,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
       confirmed = null
       failPending('lost')
     }
-    adoptOwn(frame.view)
+    adoptOwn(frame.view, frame.cleared === true)
     // A rename the page missed while it was away leaves the address it last saw behind.
     const former = state.view?.room.slug
     const arrivedAt = timers.now()
@@ -672,14 +672,14 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     if (hiddenLong) sayAway()
   }
 
-  /** The card a welcome shows as the seat's own is the room's: another tab may have changed it since. */
-  function adoptOwn(view: View) {
+  /** The card a welcome shows as the seat's own is the room's: another tab may have changed or cleared it since. */
+  function adoptOwn(view: View, cleared: boolean) {
     const round = view.activity.rounds.find((candidate) => candidate.id === view.activity.current)
     if (round?.state !== 'voting') return
     const card = round.votes.find((vote) => vote.seat === view.self)?.card?.label
     if (card !== undefined) return learn(round.id, card)
-    // A card only learnt, and gone from the room: nothing will send it, so it is not shown.
-    if (confirmed?.round === round.id && !confirmed.sent) confirmed = null
+    // Gone from the room: forgotten if it was taken back, or if this tab only learnt it and so would never send it.
+    if (confirmed?.round === round.id && (cleared || !confirmed.sent)) confirmed = null
   }
 
   /** The room's card for the seat; it stays this tab's to assert only where this tab sent that very card. */

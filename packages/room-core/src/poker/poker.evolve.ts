@@ -118,6 +118,28 @@ export function evolveRounds<C extends Card | null>(
   }
 }
 
+/** `PokerState.cleared` after an event: only a card the seat held counts as taken back. */
+function clearedAfter(poker: PokerState, event: DomainEvent): readonly SeatIndex[] {
+  const cleared = poker.cleared ?? []
+  const takenFrom = (seat: SeatIndex): readonly SeatIndex[] => {
+    const round = poker.rounds.find((candidate) => candidate.id === poker.current)
+    const held = round?.state === 'voting' && round.votes.some((vote) => vote.seat === seat)
+    return held ? [...cleared, seat] : cleared
+  }
+  switch (event.type) {
+    case 'poker.roundStarted':
+      return []
+    case 'poker.voted':
+      return cleared.filter((seat) => seat !== event.payload.seat)
+    case 'poker.voteCleared':
+      return takenFrom(event.payload.seat)
+    case 'seat.roleChanged':
+      return event.payload.role === 'spectator' ? takenFrom(event.payload.seat) : cleared
+    default:
+      return cleared
+  }
+}
+
 /** The server's copy: a `poker.voted` carries its card. */
 export function evolvePoker(poker: PokerState, event: DomainEvent): PokerState {
   const next = evolveRounds<Card>(poker, event, (_previous, applied) => {
@@ -126,5 +148,12 @@ export function evolvePoker(poker: PokerState, event: DomainEvent): PokerState {
   })
   if (next === poker) return poker
   const no = event.type === 'poker.roundStarted' ? event.payload.round.no : poker.no
-  return { kind: 'poker', no, current: next.current, rounds: next.rounds as readonly Round[] }
+  const cleared = clearedAfter(poker, event)
+  return {
+    kind: 'poker',
+    no,
+    current: next.current,
+    rounds: next.rounds as readonly Round[],
+    ...(cleared.length === 0 ? {} : { cleared }),
+  }
 }
