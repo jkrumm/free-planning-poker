@@ -279,12 +279,34 @@ const SHOTS: readonly Case[] = [
 const taken = new Set(SHOTS.map(nameOf))
 
 /** Every shot, then every state in every swept language on the narrowest container, for the overflow check. */
-export const CASES: readonly Case[] = [
+export const ALL_CASES: readonly Case[] = [
   ...SHOTS,
   ...STATES.flatMap((state) =>
     SWEPT.map((locale): Case => ({ state, width: 360, theme: 'light', locale, shot: false })),
   ).filter((item) => !taken.has(nameOf(item))),
 ]
+
+/**
+ * The states whose translated sweep a pull request runs. Every other state's sweep, and the pseudo-locale's, is the
+ * nightly's (`UI_SWEEP=full`).
+ */
+export const PR_LANGUAGE_STATES: readonly string[] = [
+  'room--9-voting',
+  'round--revealed',
+  'topics--five',
+  'access--invite-panel',
+  'summary--decided',
+]
+
+/** Every screenshot case, and `PR_LANGUAGE_STATES` in the translated languages. */
+export function pullRequestCases(all: readonly Case[]): readonly Case[] {
+  return all.filter(
+    (item) =>
+      item.shot ||
+      (item.locale !== 'pseudo' &&
+        PR_LANGUAGE_STATES.includes(`${item.state.feature}--${item.state.name}`)),
+  )
+}
 
 /** `STATES=<pattern>`: a part of a case's name, or a glob with `*` over the whole name. */
 export function selectCases(cases: readonly Case[], pattern: string | undefined): readonly Case[] {

@@ -115,3 +115,31 @@ jobs:
             e2e/polish/blob-report
           retention-days: 14
           if-no-files-found: ignore
+
+  # The interface harness with its whole language sweep (apps/room/test/ui/cases.ts, ALL_CASES): every state in es, fr, zh,
+  # pt-BR and the pseudo-locale, of which a pull request runs five states. On arm64, as the baselines.
+  ui:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: make ui-image
+      # One worker per core of the 4-core runner, as ci.yml's job ui.
+      - run: make ui-test UI_SWEEP=full
+        env:
+          UI_WORKERS: '4'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: ui-shots
+          path: |
+            apps/room/ui-shots
+            apps/room/ui-results
+          retention-days: 14
+          if-no-files-found: ignore
