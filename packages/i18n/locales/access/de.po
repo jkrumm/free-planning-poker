@@ -84,6 +84,10 @@ msgstr "Gespeichert."
 msgid "Change the password"
 msgstr "Passwort ändern"
 
+#: ../../apps/room/src/features/access/invite-button.tsx
+msgid "Copy the link to this room"
+msgstr "Den Link zu diesem Raum kopieren"
+
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "The room could not be reached. Try again."
 msgstr "Der Raum war nicht erreichbar. Versuche es erneut."

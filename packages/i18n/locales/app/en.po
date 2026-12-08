@@ -134,6 +134,10 @@ msgstr "{count} × {label}"
 msgid "Become a spectator"
 msgstr "Become a spectator"
 
+#: ../../apps/room/src/shell/bar.tsx
+msgid "All the rooms on this device"
+msgstr "All the rooms on this device"
+
 #: ../../apps/room/src/shell/status.tsx
 msgid "Reconnecting"
 msgstr "Reconnecting"
@@ -150,9 +154,17 @@ msgstr "Vote {label}"
 msgid "Median {value}"
 msgstr "Median {value}"
 
+#: ../../apps/room/src/shell/bar.tsx
+msgid "Help"
+msgstr "Help"
+
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "Change name"
 msgstr "Change name"
+
+#: ../../apps/room/src/shell/bar.tsx
+msgid "Shortcuts"
+msgstr "Shortcuts"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "This address now leads to a different room than the one you remember."
@@ -247,6 +259,10 @@ msgstr "Panels"
 #: ../../apps/room/src/shell/panel-rail/rail.tsx
 msgid "{openTopics, plural, one {# open topic} other {# open topics}}"
 msgstr "{openTopics, plural, one {# open topic} other {# open topics}}"
+
+#: ../../apps/room/src/shell/bar.tsx
+msgid "Shortcuts and feedback"
+msgstr "Shortcuts and feedback"
 
 #: ../../apps/room/src/shell/kick-dialog.tsx
 msgid "Remove {name} from the room?"

@@ -18,9 +18,13 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `status-screen` | the card a status that covers the table shows (`connecting`, `reload-required`, `kicked`, `gone`, `locked`, `changed-hands`) |
 | `announcer` | the live region |
 | `open-settings` | the rail's Settings button from 700 px of room width (`data-panel` is `settings`, `aria-pressed` while open), the bar's settings button below |
-| `room-menu` | button in the bar: open the room's menu |
+| `room-menu` | button in the bar below 700 px of room width: open the room's menu |
+| `help` | button in the bar: open Shortcuts and Send feedback |
+| `help-shortcuts` | its item: open the command palette |
+| `help-feedback` | its item: open the feedback panel (a sheet below 700 px) |
+| `bar-tip` | the tip of an icon in the bar, on hover and keyboard focus: its name, a line and its key |
 | `rail` | the icon rail on the right, from 700 px of room width; its buttons carry `data-panel` |
-| `open-panel` | a rail button that opens a panel (`aria-pressed` while it is open), or, in the room's menu, an item that opens a panel no rail button opens (every panel below 700 px, as a sheet); `data-panel` is the panel |
+| `open-panel` | a rail button that opens a panel (`aria-pressed` while it is open), or, in the room's menu below 700 px, an item that opens a panel as a sheet; `data-panel` is the panel |
 | `rail-badge` | the count on a rail button: spectators on People, topics without a final value on Topics; `data-count` is the number, absent at zero |
 | `open-palette` | menu item: open the command palette |
 | `panel` | the open rail panel, from 700 px; `data-panel` is the panel (`people`, `topics`, `insights`, `settings`, `feedback`), `data-docking` is `push` (beside the table, from 1280 px) or `float` (over it) |

@@ -134,6 +134,10 @@ msgstr "{count} × {label}"
 msgid "Become a spectator"
 msgstr "改为观众"
 
+#: ../../apps/room/src/shell/bar.tsx
+msgid "All the rooms on this device"
+msgstr "此设备上的所有房间"
+
 #: ../../apps/room/src/shell/status.tsx
 msgid "Reconnecting"
 msgstr "重新连接中"
@@ -150,9 +154,17 @@ msgstr "投 {label}"
 msgid "Median {value}"
 msgstr "中位数 {value}"
 
+#: ../../apps/room/src/shell/bar.tsx
+msgid "Help"
+msgstr "帮助"
+
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "Change name"
 msgstr "修改名字"
+
+#: ../../apps/room/src/shell/bar.tsx
+msgid "Shortcuts"
+msgstr "快捷键"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "This address now leads to a different room than the one you remember."
@@ -247,6 +259,10 @@ msgstr "面板"
 #: ../../apps/room/src/shell/panel-rail/rail.tsx
 msgid "{openTopics, plural, one {# open topic} other {# open topics}}"
 msgstr "{openTopics, plural, other {# 个未定议题}}"
+
+#: ../../apps/room/src/shell/bar.tsx
+msgid "Shortcuts and feedback"
+msgstr "快捷键与反馈"
 
 #: ../../apps/room/src/shell/kick-dialog.tsx
 msgid "Remove {name} from the room?"

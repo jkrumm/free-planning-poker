@@ -84,6 +84,10 @@ msgstr "已保存。"
 msgid "Change the password"
 msgstr "修改密码"
 
+#: ../../apps/room/src/features/access/invite-button.tsx
+msgid "Copy the link to this room"
+msgstr "复制此房间的链接"
+
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "The room could not be reached. Try again."
 msgstr "无法连接到房间。请重试。"

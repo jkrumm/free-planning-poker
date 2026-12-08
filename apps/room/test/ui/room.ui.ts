@@ -40,14 +40,14 @@ async function openPanel(page: Page, item: Case, panel: string) {
 }
 
 /**
- * The feedback states: the panel open from the room menu (a sheet below 700 px, the rail's panel above, with no icon of
+ * The feedback states: the panel open from the help button (a sheet below 700 px, the rail's panel above, with no icon of
  * its own), then filled, and sent for the refused state, which the fixture answers with a 429.
  */
 async function openFeedback(page: Page, item: Case) {
   const name = item.state.name
   if (!name.startsWith('feedback-')) return
-  await page.getByTestId('room-menu').click()
-  await page.locator('[data-testid="open-panel"][data-panel="feedback"]').click()
+  await page.getByTestId('help').click()
+  await page.getByTestId('help-feedback').click()
   if (name === 'feedback-empty') return
   await page.getByTestId('feedback-title').fill('Tiles overlap')
   await page.getByTestId('feedback-text').fill('Below 360 px')

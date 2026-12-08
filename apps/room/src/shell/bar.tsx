@@ -3,8 +3,17 @@ import { Link } from '@tanstack/react-router'
 import { BarTitle } from 'basalt-ui/page'
 import { Button } from 'basalt-ui/ui/button'
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from 'basalt-ui/ui/menu'
-import { Command, Ellipsis, LayoutGrid, PanelRight, Settings2 } from 'lucide-react'
+import {
+  CircleQuestionMark,
+  Command,
+  Ellipsis,
+  LayoutGrid,
+  MessageSquare,
+  PanelRight,
+  Settings2,
+} from 'lucide-react'
 import type { ReactNode } from 'react'
+import { BarTip } from './bar-tip.tsx'
 import type { HeaderSlot } from './feature.ts'
 import { contributions, useFeatures } from './registry.ts'
 import { useRoomContext } from './room-context.tsx'
@@ -17,15 +26,17 @@ export function BarFrame(props: { readonly title: string; readonly children?: Re
     // Under a finger the bar is tighter: Invite takes 8 px more to itself (below), and a room's number stays on one line
     // at 360 px beside the longest word for the connection.
     <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-background px-4 py-2 pointer-coarse:gap-x-2 pointer-coarse:px-3">
-      <Button
-        shape="icon"
-        variant="ghost"
-        aria-label={t`Your rooms`}
-        nativeButton={false}
-        render={<Link to="/room" data-testid="home" />}
-      >
-        <LayoutGrid aria-hidden />
-      </Button>
+      <BarTip name={t`Your rooms`} line={t`All the rooms on this device`}>
+        <Button
+          shape="icon"
+          variant="ghost"
+          aria-label={t`Your rooms`}
+          nativeButton={false}
+          render={<Link to="/room" data-testid="home" />}
+        >
+          <LayoutGrid aria-hidden />
+        </Button>
+      </BarTip>
       <BarTitle title={props.title} className="min-w-12 flex-1" />
       {props.children}
     </header>
@@ -43,13 +54,53 @@ function Slot(props: { readonly slot: HeaderSlot }) {
 
 export type PanelLink = { readonly feature: string; readonly title: string }
 
-/** The bar of a room: its name, the invite and switcher slots, the connection, settings and the menu. */
+/** The help button: the keys (the command palette lists every chord) and the feedback form, which no rail icon opens. */
+function Help(props: {
+  /** The feedback panel, while the room can open it. */
+  readonly feedback: PanelLink | null
+  readonly onOpenPanel: (feature: string) => void
+  readonly onOpenPalette: () => void
+}) {
+  const { t } = useLingui()
+  const { feedback } = props
+  return (
+    <BarTip name={t`Help`} line={t`Shortcuts and feedback`} shortcut="?">
+      <Menu>
+        <MenuTrigger
+          render={<Button shape="icon" variant="ghost" aria-label={t`Help`} data-testid="help" />}
+        >
+          <CircleQuestionMark aria-hidden />
+        </MenuTrigger>
+        <MenuContent>
+          <MenuItem data-testid="help-shortcuts" onClick={props.onOpenPalette}>
+            <Command aria-hidden />
+            {t`Shortcuts`}
+          </MenuItem>
+          {feedback === null ? null : (
+            <MenuItem
+              data-testid="help-feedback"
+              onClick={() => props.onOpenPanel(feedback.feature)}
+            >
+              <MessageSquare aria-hidden />
+              {feedback.title}
+            </MenuItem>
+          )}
+        </MenuContent>
+      </Menu>
+    </BarTip>
+  )
+}
+
+/** The bar of a room: its name, the invite and switcher slots, the connection, settings, the menu and the help button. */
 export function RoomBar(props: {
   readonly title: string
-  /** Panels the menu opens: every one below 700 px of room width, from there those no rail icon opens. */
+  /** Below 700 px of room width, where the rail does not stand: the bar's menu, and its settings button. */
+  readonly narrow: boolean
+  /** The panels that menu opens, each as a sheet. */
   readonly panels: readonly PanelLink[]
-  /** The settings button: below 700 px only, where the rail with its Settings icon does not stand. */
+  /** The settings button: wherever the rail's Settings icon does not stand. */
   readonly settings: boolean
+  readonly feedback: PanelLink | null
   readonly onOpenPanel: (feature: string) => void
   readonly onOpenPalette: () => void
 }) {
@@ -75,39 +126,46 @@ export function RoomBar(props: {
             <Settings2 aria-hidden />
           </Button>
         ) : null}
-        <Menu>
-          <MenuTrigger
-            render={
-              <Button
-                shape="icon"
-                variant="ghost"
-                aria-label={t`Room menu`}
-                data-testid="room-menu"
-              />
-            }
-          >
-            <Ellipsis aria-hidden />
-          </MenuTrigger>
-          <MenuContent>
-            {props.panels.map((panel) => (
-              <MenuItem
-                key={panel.feature}
-                data-testid="open-panel"
-                data-panel={panel.feature}
-                onClick={() => props.onOpenPanel(panel.feature)}
-              >
-                <PanelRight aria-hidden />
-                {panel.title}
+        {props.narrow ? (
+          <Menu>
+            <MenuTrigger
+              render={
+                <Button
+                  shape="icon"
+                  variant="ghost"
+                  aria-label={t`Room menu`}
+                  data-testid="room-menu"
+                />
+              }
+            >
+              <Ellipsis aria-hidden />
+            </MenuTrigger>
+            <MenuContent>
+              {props.panels.map((panel) => (
+                <MenuItem
+                  key={panel.feature}
+                  data-testid="open-panel"
+                  data-panel={panel.feature}
+                  onClick={() => props.onOpenPanel(panel.feature)}
+                >
+                  <PanelRight aria-hidden />
+                  {panel.title}
+                </MenuItem>
+              ))}
+              {props.panels.length === 0 ? null : <MenuSeparator />}
+              <Slot slot="menu" />
+              <MenuItem data-testid="open-palette" onClick={props.onOpenPalette}>
+                <Command aria-hidden />
+                {t`All commands`}
               </MenuItem>
-            ))}
-            {props.panels.length === 0 ? null : <MenuSeparator />}
-            <Slot slot="menu" />
-            <MenuItem data-testid="open-palette" onClick={props.onOpenPalette}>
-              <Command aria-hidden />
-              {t`All commands`}
-            </MenuItem>
-          </MenuContent>
-        </Menu>
+            </MenuContent>
+          </Menu>
+        ) : null}
+        <Help
+          feedback={props.feedback}
+          onOpenPanel={props.onOpenPanel}
+          onOpenPalette={props.onOpenPalette}
+        />
       </div>
     </BarFrame>
   )

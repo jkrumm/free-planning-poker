@@ -3,6 +3,7 @@ import { Button } from 'basalt-ui/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from 'basalt-ui/ui/popover'
 import { ChevronsUpDown } from 'lucide-react'
 import { useState } from 'react'
+import { BarTip } from '../../shell/bar-tip.tsx'
 import { deferred } from '../../shell/deferred.tsx'
 import { useRoomContext } from '../../shell/room-context.tsx'
 
@@ -15,19 +16,26 @@ export function Switcher() {
   const { slug, view } = useRoomContext()
   const [open, setOpen] = useState(false)
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        render={
-          <Button shape="icon" variant="ghost" aria-label={t`Switch room`} data-testid="switcher" />
-        }
-      >
-        <ChevronsUpDown aria-hidden />
-      </PopoverTrigger>
-      <PopoverContent aria-label={t`Your rooms`} align="end" className="w-80">
-        <div data-testid="switcher-panel">
-          <SwitcherList current={view?.room.slug ?? slug} onOpen={() => setOpen(false)} />
-        </div>
-      </PopoverContent>
-    </Popover>
+    <BarTip name={t`Switch room`} line={t`Jump to another room of this device`}>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger
+          render={
+            <Button
+              shape="icon"
+              variant="ghost"
+              aria-label={t`Switch room`}
+              data-testid="switcher"
+            />
+          }
+        >
+          <ChevronsUpDown aria-hidden />
+        </PopoverTrigger>
+        <PopoverContent aria-label={t`Your rooms`} align="end" className="w-80">
+          <div data-testid="switcher-panel">
+            <SwitcherList current={view?.room.slug ?? slug} onOpen={() => setOpen(false)} />
+          </div>
+        </PopoverContent>
+      </Popover>
+    </BarTip>
   )
 }

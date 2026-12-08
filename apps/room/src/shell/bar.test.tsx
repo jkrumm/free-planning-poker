@@ -40,11 +40,17 @@ describe("the room's bar (docs/v9/UX.md, The frame and its look)", () => {
     })
     await world.advance(700)
   }
+  /** As a mouse does it: down, up, click. */
   const tap = async (ann: Tab, world: World, element: Element) => {
     await flush(async () => {
       element.dispatchEvent(
         new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }),
       )
+      element.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    })
+    await world.advance(20)
+    await flush(async () => {
+      element.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }))
     })
     await ann.click(element)
     await world.advance(700)

@@ -19,6 +19,10 @@ msgstr "Free Planning Poker"
 msgid "Undo"
 msgstr "撤销"
 
+#: ../../apps/room/src/features/home/switcher.tsx
+msgid "Jump to another room of this device"
+msgstr "跳转到此设备上的另一个房间"
+
 #: ../../apps/room/src/features/home/create-card.tsx
 #: ../../apps/room/src/features/home/join-card.tsx
 msgid "That name is taken. Try another."
