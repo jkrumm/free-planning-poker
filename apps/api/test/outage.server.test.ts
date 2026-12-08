@@ -108,5 +108,5 @@ test(
     expect(await health()).toBe('ok')
     expect((await api.http('/rooms', { method: 'POST', body: '{}' })).status).toBe(201)
   },
-  OUTAGE_MS + 90_000,
+  OUTAGE_MS - 40_000,
 )
