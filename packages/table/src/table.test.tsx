@@ -4,8 +4,8 @@
  * that a browser alone can measure (frame times, focus by Tab) stays with `make arena-score ENTRY=table`. The
  * clicks on the result card run on a registered DOM.
  */
-import { unregisterDom } from '../test/dom.ts'
-import { afterAll, describe, expect, test } from 'bun:test'
+import { registerDom, unregisterDom } from '../test/dom.ts'
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Window } from 'happy-dom'
@@ -88,8 +88,6 @@ test('names are joined with a separator in every language of the room', () => {
   expect(joined.filter((names) => names.includes('JonasLuis'))).toEqual([])
   expect(joined[4]).toBe('Jonas、Luis')
 })
-
-afterAll(unregisterDom)
 
 describe('the table at the end of every scenario', () => {
   for (const scenario of SCENARIOS)
@@ -287,6 +285,9 @@ test('a host with no words for the result and Decide gets plain tallies and each
 })
 
 describe('the result card on a DOM', () => {
+  beforeAll(registerDom)
+  afterAll(unregisterDom)
+
   async function mount(size: TableSize) {
     const { view, now } = lastFrames.get('9-split-reveal')!
     const host = document.body.appendChild(document.createElement('div'))

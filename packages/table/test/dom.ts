@@ -5,12 +5,15 @@
 import { GlobalRegistrator } from '@happy-dom/global-registrator'
 import { installDomShims } from 'basalt-ui/testing'
 
-function registerDom(): void {
+/** A file registers again before its tests: in one `bun test` process this module loads once, for the first file. */
+export function registerDom(): void {
   if (!GlobalRegistrator.isRegistered) GlobalRegistrator.register({ url: 'http://test.example/' })
   installDomShims()
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 }
 
-export const unregisterDom = (): Promise<void> => GlobalRegistrator.unregister()
+export const unregisterDom = async (): Promise<void> => {
+  if (GlobalRegistrator.isRegistered) await GlobalRegistrator.unregister()
+}
 
 registerDom()
