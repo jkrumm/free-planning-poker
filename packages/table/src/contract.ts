@@ -259,8 +259,8 @@ export type TableProps = {
   /**
    * Draw only a part, so a host can pin the hand while the felt scrolls: it mounts the table twice with one view and
    * one `onIntent`. `felt` is the seats, the pot, the centre and the cards on the felt; `dock` is the reactions, the
-   * hand and, once revealed, the cards to decide on or the outcome. Neither draws the result or the next steps: the
-   * host offers them. The picked table sizes the boxes with `feltFloor` and `dockHeight` of `@fpp/table/layout`.
+   * hand and, once revealed, the cards to decide on or the outcome. Neither draws the result, Vote again or Next topic:
+   * the host offers them. The picked table sizes the boxes with `feltFloor` and `dockHeight` of `@fpp/table/layout`.
    * Absent or `all`: the whole table.
    */
   readonly part?: TablePart
