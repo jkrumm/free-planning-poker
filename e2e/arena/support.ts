@@ -55,11 +55,14 @@ export const nextPaint = (page: Page) =>
   )
 
 /**
- * Waits until no animation runs (at most 4 s: an entry whose animation never ends is shot as it stands), then for a
- * paint. Animations are the entry's own; nothing here waits on the wall clock otherwise.
+ * Waits until no part of the entry still loads (`data-pending` in a lazy part's fallback: React mounts it a while
+ * after the first paint, so a shot taken earlier lacks it), then until no animation runs (at most 4 s: an entry whose
+ * animation never ends is shot as it stands), then for a paint. Animations are the entry's own; nothing here waits on
+ * the wall clock otherwise.
  */
 export async function settle(page: Page): Promise<void> {
   await nextPaint(page)
+  await page.waitForFunction(() => document.querySelector('.arena-stage [data-pending]') === null)
   await page
     .waitForFunction(
       () => document.getAnimations().every((animation) => animation.playState !== 'running'),

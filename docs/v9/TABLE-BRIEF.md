@@ -50,7 +50,7 @@ Not wanted: a grid, list, chat or board-game look; a busy felt texture; blank re
 | No colour literal outside the tokens | your source is scanned for hex colours, colour functions (`rgb(`, `oklch(`, …) and named colours; `color-mix()` of two tokens is fine |
 | Imports only the contract and stays inside its directory | no relative import leaves your directory; no import of the room client, the server code or the simulator |
 
-Beside the floor, the scorecard fails when the entry throws in any scenario, container or theme, when two runs of one scenario differ (read no clock but `now` and no chance), and when two copies of the entry side by side in the gallery's compare mode do not show the same frame.
+Beside the floor, the scorecard fails when the entry throws in any scenario, container or theme, when two runs of one scenario differ (read no clock but `now` and no chance), and when two copies of the entry side by side in the gallery's compare mode do not show the same frame. A part you load lazily puts an element with `data-pending` in its fallback, so the scorecard waits for it before it looks.
 
 ## What is free
 

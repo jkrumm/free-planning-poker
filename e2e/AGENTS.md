@@ -38,6 +38,7 @@ Two modes, `E2E_MODE`. **native** is the default and needs no Docker engine: `ru
 - `arena/` is the scorecard: `make arena-score ENTRY=<name>`, never `playwright test` by hand (the Makefile builds the gallery and the static checks first, and runs it in a test slot). One worker, so the frame timing has the CPU to itself; the bundled headless shell (`playwright install --only-shell chromium ffmpeg`).
 - Each test writes a part under `arena/scores/<entry>/parts` before it asserts, and `arena/report.ts` (global teardown) turns the parts into `index.html` and `score.json`, failed tests included. A floor rule is recorded with `floor()` from `arena/support.ts`, and named in `RULES` of `report.ts` and in `docs/v9/TABLE-BRIEF.md`.
 - The page is served from `apps/arena/dist` on a port the system picks (`arena/setup.ts`); nothing listens on a fixed port.
+- `settle()` waits for every `[data-pending]` under the stage: a lazy part of an entry puts that mark in its Suspense fallback, or the shot is taken before React mounts it and two takes of one state differ.
 - Two waits on the wall clock are deliberate and say so: the reduced-motion check and the recordings measure real animation. Add no other.
 
 ## both
