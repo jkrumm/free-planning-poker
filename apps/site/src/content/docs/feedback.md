@@ -9,7 +9,7 @@ questions:
     answer: "The form asks for no address, so there is no reply. Open a GitHub issue if you want to follow it."
 ---
 
-**Send feedback** is under the **?** button at the top right of the room; on a phone it is in the room menu (the three dots). Give it a title and, if you like, details.
+**Send feedback** is under the **?** button at the top right of the room, on a phone too. Give it a title and, if you like, details.
 
 <figure><img src="/docs/img/feedback.webp" alt="The Send feedback form with the title Tiles overlap, two lines of detail, a character count and the send button" width="384" height="350" loading="lazy" /></figure>
 

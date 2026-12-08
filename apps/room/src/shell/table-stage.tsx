@@ -38,6 +38,8 @@ function useTable(): Shared | null {
   const now = useRoomClock(counting ? TICK_MS : null)
   // The hand's cards show their keys only to a person who is using the keyboard.
   const keyboard = useKeyboardInUse()
+  // Not in the phone frame: its hand is exactly as tall as its cards, and a badge would hang past it.
+  const phone = useDockSlot() !== undefined
   // Nothing sounds right after the person's own welcome: what the view brings then is not news. On the room's clock.
   const quietUntil =
     state.welcomedAt === null ? null : state.welcomedAt + NOTICE_QUIET_MS + state.clockOffset
@@ -64,7 +66,7 @@ function useTable(): Shared | null {
     },
     effects: tableEffects(state.effects),
     docked: true,
-    ...(keyboard && round !== null ? { keyHints: tableKeyHints(round.deck) } : {}),
+    ...(keyboard && !phone && round !== null ? { keyHints: tableKeyHints(round.deck) } : {}),
     ...(quietUntil === null ? {} : { quietUntil }),
     ...(Center === undefined ? {} : { center: <Center /> }),
   }

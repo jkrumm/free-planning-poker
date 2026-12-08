@@ -323,6 +323,11 @@ export async function openSeat(
     readonly remember?: (store: LocalStore) => void
     /** The width of the room's container in px; 1280 by default, where the panel rail stands and pushes the table. */
     readonly width?: number
+    /** A window the test turns: its shape and width, which the shell reads beside its box. None bounds nothing. */
+    readonly screen?: {
+      readonly read: () => { readonly short: boolean; readonly width: number }
+      readonly watch: AppEnv['watchSystem']
+    }
     /**
      * The rail's panel the device remembers (`null`: closed, as on a new device). People by default, so a test reads the
      * people list without opening it first.
@@ -418,8 +423,9 @@ export async function openSeat(
     },
     prefersDark: () => false,
     prefersReducedMotion: () => options.reducedMotion ?? true,
-    shortLandscape: () => false,
-    watchSystem: () => () => {},
+    shortLandscape: () => options.screen?.read().short ?? false,
+    windowWidth: () => options.screen?.read().width ?? Number.POSITIVE_INFINITY,
+    watchSystem: options.screen?.watch ?? (() => () => {}),
     newAvatar: () => 'seed',
     reload: () => {},
     telemetry,

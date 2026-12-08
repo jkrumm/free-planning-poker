@@ -56,7 +56,8 @@ function Strip(props: { readonly view: View }) {
       aria-label={t`Round ${roundNo}`}
       data-testid="round"
       data-state={round.state}
-      className="flex h-10 shrink-0 items-center gap-3 border-b border-border px-3"
+      // Its two ways in keep a 44 px hit area in a 40 px strip, so it stands above the bar and the felt.
+      className="relative z-1 flex h-10 shrink-0 items-center gap-3 border-b border-border px-3"
     >
       <div className="flex min-w-0 flex-1">
         {topic === undefined ? null : <TopicTitle topic={topic} compact />}
