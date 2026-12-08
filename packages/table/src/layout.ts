@@ -538,12 +538,18 @@ export function layoutOf(input: LayoutInput): Layout {
 
   // Expanded, the result grows to the left over the felt; nothing else of the layout reads it, so nothing moves.
   const panelW = expanded ? round(Math.min(640, box.w / 2)) : sideW
-  const panel: Rect = wide
-    ? { x: box.w - pad - panelW, y: top, w: panelW, h: box.h - pad - top }
-    : { x: dock.x, y: dock.y + reactRow, w: dock.w, h: dock.h - reactRow - actionsH - 4 }
   const actions: Rect = wide
     ? { x: dock.x, y: dock.y + dock.h - 46, w: dock.w, h: 44 }
     : { x: dock.x, y: dock.y + dock.h - actionsH, w: dock.w, h: actionsH }
+  // Expanded it reaches into the column of the next steps and the reactions, so it ends above them.
+  const panel: Rect = wide
+    ? {
+        x: box.w - pad - panelW,
+        y: top,
+        w: panelW,
+        h: (expanded ? actions.y - 8 : box.h - pad) - top,
+      }
+    : { x: dock.x, y: dock.y + reactRow, w: dock.w, h: dock.h - reactRow - actionsH - 4 }
 
   return {
     mode,
