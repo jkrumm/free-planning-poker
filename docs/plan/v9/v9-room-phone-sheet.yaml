@@ -1,0 +1,33 @@
+title: "The Room sheet on the phone: segments People, Result, Topics, Insights and a settings gear, opened at a rest by what opened it, built from the rail's panel registry"
+kind: feature
+lane: browser
+needs:
+  - v9-room-phone-dock
+facts:
+  why: |-
+    On a phone the panels open one by one from the ⋯ menu into a full-height sheet (apps/room/src/shell/bar.tsx:88-98, apps/room/src/shell/sheets.tsx:10,30 passes `['full']` only), and the result is a card under the table. The owner decided on 2026-12-08 for the phone: one Room sheet with the segments People, Result, Topics and Insights (the rail's panels) at rests peek (the result), half (the people) and full, over the dock built by v9-room-phone-dock. Two facts of basalt-ui 3.18.0 shape it, read in node_modules/basalt-ui/dist/ui/sheet.d.ts: a rest is `'third' | 'half' | 'full'` (:10, there is no peek: peek is `'third'`), and the current rest cannot be chosen or read, because `snapPoint`, `defaultSnapPoint` and `onSnapPointChange` are omitted from the props (:31); a sheet opens at the first point of `snapPoints` (:35-38). `modeless` keeps the page live behind it (:42-46). Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): the Room sheet with segments and snap points, after the dock.
+  what: |-
+    - apps/room/src/shell/sheets.tsx:10-43 (`RoomSheet`: `present` by layout, `snapPoints: ['full']` when narrow), :46-65 (`PanelSheet` takes one feature id); apps/room/src/shell/room-shell.tsx:69 (`panel` state), :190 (`onOpenPanel`), :252-258 (the sheet is mounted `deferred`).
+    - apps/room/src/shell/phone-frame.tsx (created by v9-room-phone-dock: [People n/m], [⋯], the strip) and apps/room/src/shell/panel-rail/ (created by v9-room-rail-model and v9-room-rail: the panel registry and its state shaped like basalt-ui's panel-store, with the `?panel=<id>` deep link); read both first.
+    - packages/table/src/table.tsx:841-890 (the result panel: `Panel`, `Spectators` inside a `ScrollArea`) and packages/table/src/contract.ts:239-245 (`TableProps.part` from v9-room-phone-dock): a third part `'result'` draws that panel alone in the box it gets, so the Result segment shows the picked table's result card and not the plain list of features/round/table-result.tsx:13-62.
+    - e2e/polish/overlays.e2e.ts:13-66 (the phone's overlays today: invite, `room-menu`, `open-panel` per panel, `open-settings`), apps/room/test/room.test.tsx (the one rendering file), e2e/TESTIDS.md rows `open-panel` and `panel-sheet`, packages/i18n/locales/app/ (six .po files).
+  change: |-
+    1. Red first (owner 2026-12-08: red-green), at the lowest tier: in apps/room/test/room.test.tsx at a 360 px container, a case per entry that asserts which segment is selected and which points the sheet was given (`['third','half','full']` from the strip's outcome, `['half','full']` from [People n/m], `['full']` from a `?panel=topics` or `?panel=insights` link), and that switching segment keeps the rest and the page behind live; commit it red; then green.
+    2. One sheet replaces `PanelSheet` below 700 px: `basalt-ui/ui/sheet` (`present="bottom"`, `modeless`) whose header is the room's name (whole) and whose body is `basalt-ui/ui/tabs` in the segment look (docs/tabs.md): People, Result, Topics, Insights, then a gear that opens the settings sheet. Segments and their bodies come from the rail's panel registry, plus Result from the table's `'result'` part; no second list of panels. Add `part: 'result'` in table.tsx and contract.ts (additive, optional).
+    3. The rest is chosen by what opened the sheet, held until it closes: the strip's outcome (after the reveal) opens at Result with `['third','half','full']`; [People n/m] opens People with `['half','full']`; a `?panel=<id>` deep link or the gear opens that segment with `['full']` (People `['half','full']`). Switching segment inside the open sheet changes the body only, never the points (no remount, no jump). The reveal never opens the sheet by itself.
+    4. The sheet covers the dock, so its footer repeats the dock's primary (`data-testid="sheet-primary"`, the same next step) and the page behind stays live. A swipe down from the lowest rest, the close button and Escape close it, and focus returns to the control that opened it. The ⋯ menu of the old bar and `open-panel` items go on the phone; `panel-sheet` stays the id of the sheet.
+    5. File what basalt-ui lacks, once, with a reproduction from this repo (apps/room/src/shell/sheets.tsx): `factory signal file --from agent:free-planning-poker --repo basalt-ui --title "Sheet: a controlled rest and a rest above a pinned bar" --text @facts.md` (a rest chosen at open and readable, `peek` below `third`, and a sheet that leaves a pinned bottom bar visible). Cite the Issue number in a comment at the per-entry points of step 3 so the workaround is deleted when it ships; report it in one line of the pull request.
+    6. Update e2e/polish/overlays.e2e.ts to open each segment from the new controls, and extend the phone state cases of apps/room/test/ui/cases.ts; add the new ids to e2e/TESTIDS.md; new strings in all six catalogues.
+  acceptance: |-
+    - `bun test apps/room/test/room.test.tsx` passes, the new cases failing on the commit before the change.
+    - `make e2e-polish E2E_ARGS='--grep overlays'` passes: at 360 by 640 each of the four segments and the gear opens, at 0 sideways scroll and 0 clipped text, no serious or critical axe finding; the sheet's rests are measured: Result opens near a third of the viewport, People near half, a deep link to Topics or Insights at full.
+    - Opening the sheet, switching segment and closing it change the felt box and the dock by 0 px.
+    - `make ui-test STATES=<pattern>` passes for the sheet's states in es, fr, zh, pt-BR and the pseudo-locale.
+    - The signal is filed and its number is in the pull request and in the code comment; `make check-fast` exits 0.
+  decided: |-
+    - Segments People, Result, Topics, Insights plus a gear; rests peek (result), half (people), full: owner 2026-12-08.
+    - Peek is basalt's `'third'`, the rest is chosen by the entry and held while the sheet is open, because the Sheet gives no control of it: filer, until the signal of step 5 ships.
+    - Segments are `basalt-ui/ui/tabs` in its segment look; the sheet is modeless; its footer repeats the dock's primary: filer, for the owner's second verdict.
+    - The reveal does not open the sheet (no UI jump): owner 2026-12-08 (self-healing, no jumps).
+  not: |-
+    The dock, bar, strip and the boxed table (v9-room-phone-dock). The desktop rail and its panels (v9-room-rail). The result card's expand button (v9-room-result-expand). A bottom tab bar (docs/v9/UX.md:100).

@@ -1,0 +1,30 @@
+title: "Notices and cues as pure room-core functions: noticesBetween and cuesBetween, with no sound or notice replayed on a welcome"
+kind: feature
+seat:
+  role: lead
+needs:
+  - v9-core-summarize
+facts:
+  why: |-
+    Today the table's cues come from a Moment compared in the hook (packages/table/src/feel.ts:28-40), where a seat that arrived while the page was away plays the joined sound after a resume (feel.ts:31), and a poke becomes a notice in a hook of the round bar (apps/room/src/features/round/use-round-voice.ts:43-63). The owner's rules for notices need one tested place: Anna joined only for a new seat, never for a resume or a reclaim; Anna left when someone leaves on purpose or the 120 s hold ends; nothing for a reconnect inside the grace; nothing in the 5 s after one's own reconnect; several joins in one burst become one notice (Anna and 2 others joined). Owner 2026-12-08: thin frontend, no sound or notice replays on welcome or resume. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): join and leave notices, no replay on resume.
+  what: |-
+    packages/room-core/src/notices.ts (new), packages/room-core/src/view.entry.ts:5-12 (exports), packages/room-core/test/notices.test.ts (new), packages/table/src/feel.ts:13-40,45-76, packages/table/src/feel.test.tsx, packages/table/src/table.tsx:147-189 (the Moment and useFeel call), packages/table/src/contract.ts:225-246 (one optional prop), docs/v9/TABLE-BRIEF.md:72-73 (its row), apps/room/src/features/round/use-round-voice.ts:43-63.
+  change: |-
+    1. Write the failing test first, at the lowest tier that can express the acceptance (a room-core pure test), commit it red locally, then make it green. packages/room-core/test/notices.test.ts: a seat index that is new gives one joined notice, a resume or a reclaim (the index is already in the previous view) none; a seat missing from the next view, or one whose presence goes from anything to gone, gives left; active to reconnecting to active gives nothing; three seats joining in one step give one notice with first name and others 2; mergeNotice joins two notices of one kind that arrive within NOTICE_BURST_MS; nothing while now is before ctx.quietUntil, and nothing when the previous view is null or has another self; a poke aimed at this seat while it holds no card gives one poked notice per effect id, none for an id in ctx.seen or a poke from itself. cuesBetween gives the cues of feel.ts:28-40 for the same inputs (placed, reveal, consensus, poke, joined) and none while quiet.
+    2. packages/room-core/src/notices.ts: noticesBetween(prev, next, effects, ctx) returns notices { kind: 'joined' | 'left', first, others, at } and { kind: 'poked', id, from, at }; mergeNotice(open, incoming, now); cuesBetween(prev, next, effects, ctx); ctx is { now, quietUntil, seen }; constants NOTICE_QUIET_MS = 5_000 and NOTICE_BURST_MS = 2_000. Notices carry names and counts, never a sentence. The consensus cue uses isConsensus(distribution(...)) of packages/room-core/src/result.ts:72-74. The file imports no Zod and no decide (packages/room-core/test/bundle.test.ts holds /view).
+    3. feel.ts: delete Moment and cuesOf; useFeel(view, effects, preferences, quietUntil) keeps the previous view in a ref and plays what cuesBetween names. table.tsx builds no Moment. TableProps gets an optional quietUntil (the room's clock, ms): no cue before it; TABLE-BRIEF.md names it in its props table.
+    4. use-round-voice.ts usePoked asks noticesBetween for poked notices and keeps the seen set; the sentence stays where it is.
+    5. make check-fast.
+  acceptance: |-
+    - `bun test packages/room-core/test/notices.test.ts` passes; the burst case yields one notice with first Anna and others 2 (the owner's example, Anna and 2 others joined).
+    - `bun test packages/table/src/feel.test.tsx` passes with a new case: a view swapped in while quietUntil is in the future plays no sample and no confetti.
+    - `rg -n "cuesOf|type Moment" packages/table/src` prints nothing.
+    - `make check-fast` exits 0.
+  decided: |-
+    - Seat changes are read as view diffs, because a welcome swaps the whole view and no event list exists for it: filer.
+    - A seat missing from the next view reads left whether it left or was removed; the kicked person's own notice is the kicked screen (apps/room/src/shell/status.tsx:127-134), which stays until they take a seat again: owner 2026-12-08 (kicked stays until dismissed).
+    - 5 s quiet after one's own reconnect: owner 2026-12-08. Burst window 2 s: filer.
+    - The consensus cue uses the room's one rule, isConsensus: filer (v9-core-summarize makes the table's other consensus the same).
+    - Waits for v9-core-summarize: both edit packages/table/src/table.tsx (:147-189 and :174-179) and the consensus rule the cue reads: filer 2026-12-08.
+  not: |-
+    The toasts, the setting that turns them off and the clock signal that feeds quietUntil (the client's welcomedAt, added by v9-client-keepalive): v9-room-notices. The visible sentences of the notices (catalogue, six languages): v9-room-notices. The consensus rule of the result and of the confetti flag at table.tsx:174-179: v9-core-summarize. Presence grace: v9-presence-grace.

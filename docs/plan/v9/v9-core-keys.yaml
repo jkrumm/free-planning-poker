@@ -1,0 +1,38 @@
+title: "Keys by value: cardForKeys(deck, keys) in room-core (5 votes 5, 1 then 3 within 600 ms votes 13, q votes ?, c votes Break), bound by the round feature, Esc cancels the countdown, R resets"
+kind: feature
+seat:
+  role: lead
+needs:
+  - v9-room-centre
+facts:
+  why: |-
+    The keys 1 to 9 and 0 vote the card at that place of the deck (apps/room/src/features/round/feature.tsx:26-39 over `cardAt` in round.rules.ts:47), so on the Fibonacci deck 4 votes the 5 and no key can vote 13; C cancels the countdown (:67-74), R is Vote again (:87-95), and nothing votes the ? or the Break card. The rule of which card a typed key names is the room's, so it lives in room-core as a pure function and the round feature only binds it. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): a key votes by value (5 votes 5; two digits within 600 ms, 1 then 3 votes 13; q votes ?; c votes the break card, labelled Break), Esc cancels the countdown, Enter reveals, R resets, N goes to the next topic.
+  what: |-
+    Files read for this row, under the repo root:
+    - packages/room-core/src/decks.ts:59-65 (`ABSTAIN` is ?, `BREAK` is the cup, `SPECIAL_CARDS` are offered in every deck after its cards), :73-74 (the Fibonacci and the modified Fibonacci decks, whose labels include 13, 20, 40 and 100); the new packages/room-core/src/keys.ts with keys.test.ts beside it, exported from packages/room-core/src/view.entry.ts:5-12.
+    - apps/room/src/features/round/feature.tsx:14-39 (`inRound` and the ten position commands), :51-109 (every command and its chord), apps/room/src/features/round/round.rules.ts:47 (`cardAt`, deleted) with round.rules.test.ts:85-88; a new apps/room/src/features/round/use-keyed-vote.ts.
+    - The command the R key sends while voting: row v9-core-reset's poker.reset, through the room's `run`; after the reveal R is poker.revote as today (feature.tsx:88-95).
+    - apps/room/src/shell/palette.tsx:31-49 (where commands and their chords become the shortcut list); apps/room/src/shell/room-shell.tsx:76 (`env.ports.timers`, the timer port).
+    - Tests and docs: the one rendering test file, apps/room/test/room.test.tsx:956-998 (the test that votes by position), or the round feature's test file once row v9-tests-room-split has moved it; e2e/polish/keyboard.e2e.ts:75 (presses 4 to vote the 5); docs/v9/UX.md:68 (names the keys 1 to 9 and 0); the catalogue packages/i18n/locales/round.
+  change: |-
+    1. Write the failing tests first (owner 2026-12-08: red-green), at the lowest tier, and commit them red: packages/room-core/src/keys.test.ts for cardForKeys(deck, keys): on the Fibonacci deck 5 names the 5 and nothing can follow; 1 names the 1 but 13 may follow, so a longer label is still possible; 1 then 3 names the 13; 2 then 1 names the 21; q names ?; c names Break; a key that is no card's label and no label's start names nothing; on the modified Fibonacci deck 1, 0, 0 names the 100 and 0 names the 0; a deck of letters (T-shirt sizes) is never keyed by a digit, and a letter other than q and c names no card. Then in the room's render tests, with world.advance(ms): 5 votes the 5; 1 then 3 within 600 ms votes 13; 1 alone votes 1 once 600 ms pass; 1, 700 ms, 3 votes 1 then 3; q votes ?; c votes Break; a spectator's keys vote nothing; a key typed in a text field votes nothing; Escape cancels a running countdown and does nothing where a dialog, the palette or a panel handles it; Enter reveals; R while voting sends poker.reset and after the reveal poker.revote; N goes to the next topic after the reveal. Then make them green.
+    2. packages/room-core/src/keys.ts, pure (invariant 9: no timers, no DOM): cardForKeys(deck, keys) returns the card the typed keys name, or none, and whether a longer label could still follow; keyOf(card) returns the key a card has (its own digits, Q for ?, C for Break, none for a letter label); KEY_CHAIN_MS = 600. Export them from view.entry.ts.
+    3. use-keyed-vote.ts: a small hook in features/round buffers the typed digits with env.ports.timers (room-shell.tsx:76) and votes when the buffer names a card that no longer label can extend, or when 600 ms pass after a key with the buffer naming a card; each next digit must come within 600 ms of the last, else it starts a new buffer.
+    4. feature.tsx: delete the ten position commands and `cardAt` (with its test); one palette entry "Vote a card by its value (type 5, or 1 then 3 for 13)" with no chord; commands for q (Abstain) and c (Break); the cancel command's chord becomes Escape (:67-74); Enter (:57-66) and N (:97-103) stay; R becomes one command, Reset ("Reset the round"), which sends poker.reset while voting and poker.revote after the reveal (not when the topic is decided, as :90-92); X and E stay. Every key votes only where voting does: for a player (:35).
+    5. e2e/polish/keyboard.e2e.ts:75: press 5 where it pressed 4. docs/v9/UX.md:68: the new keys. All strings through the catalogue in six languages (`bun run i18n`).
+  acceptance: |-
+    - `bun test packages/room-core/src/keys.test.ts apps/room/test/room.test.tsx` exits 0 with the new tests (`bun test packages/room-core/src/keys.test.ts` alone fails on the red commit).
+    - `bun test apps/room/src/features/round/round.rules.test.ts` exits 0 without `cardAt`.
+    - `bunx --no-install tsc --noEmit -p e2e/tsconfig.json` exits 0 (the polish test's changed key; the browser suite itself runs in CI's polish job).
+    - `rg -n "cardAt" apps packages` prints nothing.
+    - `make check-fast` exits 0.
+  decided: |-
+    - A key votes by value (5 votes 5); two-digit values by typing both digits within 600 ms (1 then 3 is 13); q votes ?, c votes the break card (labelled Break); Esc cancels the countdown (today C), Enter reveals, R resets, N goes to the next topic: owner 2026-12-08.
+    - R is Reset while voting and Vote again after the reveal: filer 2026-12-08 (the planning sitting; it follows the centre, whose Reset shows while voting only).
+    - A single digit that no longer label can extend votes at once; one that can (1 on the Fibonacci deck) waits up to 600 ms; each further digit must follow within 600 ms of the last, which also types the 100 of the modified Fibonacci deck: filer 2026-12-08.
+    - Escape yields to whatever has focus or is open (a dialog, the palette, a panel of row v9-room-rail, whose Escape returns focus to the table); it cancels the countdown only when nothing else takes it: filer 2026-12-08.
+    - Letters name no deck card: S, T, I and P belong to the rail and a deck of letters is not keyed: filer 2026-12-08.
+    - The rule is a pure function in room-core and the 600 ms is the app's timer: filer 2026-12-08 (thin frontend, owner 2026-12-08).
+    - Split from the former row v9-room-keys: this row is the rule and the binding, row v9-room-key-badges the badges: filer 2026-12-08 (the planning sitting).
+  not: |-
+    The Reset command (row v9-core-reset) and the centre buttons (row v9-room-centre). The rail's keys P, T, I, S and backslash (row v9-room-rail). The key badges on the hand's cards and in the shortcut list (row v9-room-key-badges). Key hints for the phone's dock (a touch device has no keyboard in use).

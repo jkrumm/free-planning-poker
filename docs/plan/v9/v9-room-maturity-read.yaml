@@ -1,0 +1,36 @@
+title: "Measure the matured room against the owner's targets: test tiers, simulator, CI minutes, presence flicker, resume jumps and the own card across tabs, written to docs/v9/evidence/room-maturity.md"
+kind: chore
+needs:
+  - v9-presence-telemetry
+  - v9-room-key-badges
+  - v9-room-notices
+  - v9-room-phone-sheet
+  - v9-room-result-expand
+  - v9-server-clock
+  - v9-tests-e2e-trim
+  - v9-tests-outage
+  - v9-tests-rule
+facts:
+  why: |-
+    The owner asked for a mature room: a lean, very fast test suite that simulates and validates what matters, and a room that is self-healing with no jumping UI ("reload/replay doesn't matter as long as it is clean and self-healing and not confusing and jumping in the UI"). The rows of this plan change the targets one by one; this row measures them all once, on the finished state, so the owner's second verdict (v9-room-verdict-2) rests on numbers with their commands and not on each row's own claim. Today's baselines: the server tier runs 71.7 s of which one outage test takes 62 s (apps/api/test/outage.server.test.ts:45), the simulator about 108 ms per seed against the 50 ms a seed should take (packages/room-core/AGENTS.md:33), check-fast has a 60 s budget (project.yaml:18-19), a pull request touching every lane bills 27 min of runner time. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): the whole matured state is measured before the second verdict.
+  what: |-
+    - docs/v9/evidence/room-maturity.md (new): one table, per line the target, the measured number, the command that produced it and met or not met.
+    - e2e/polish/maturity.e2e.ts (new, runs only with `POLISH=full`, as the nightly matrix does, see FULL in e2e/polish/inspect.ts and the projects in e2e/polish/playwright.config.ts:17-26): presence flicker on a reload, layout shift on a reconnect, the own card across tabs. It reuses `stage()` and the socket seats (e2e/polish/stage.ts:36-60, e2e/suite/socket.ts) and the `seat` ids `data-presence` and `card` of e2e/TESTIDS.md (rows `seat`, `seat-presence`, `card` with `aria-pressed`).
+    - Read, do not edit: the Makefile targets `check-fast`, `test-server`, `ui-test`, `e2e`, the `sim` script (packages/room-core/scripts/sim.ts, which ends by printing `N seeds ok from 1 in X s`).
+  change: |-
+    1. Write `e2e/polish/maturity.e2e.ts` first (`test.skip(!FULL)` with `FULL` from ./inspect.ts:17, so the pull request subset never runs it), with its three assertions, before any number is taken (red-green): (a) flicker: seat B reloads while seat A's page watches `[data-testid=seat]` with a MutationObserver on `data-presence`; the count of changes of any seat's `data-presence` in A's page, and of B's own seat on B's page, from the reload to B's seat being live again, is 0; (b) resume jump: the viewer's socket is closed from the route (`page.routeWebSocket`) and reopens; the sum of `layout-shift` entries (`PerformanceObserver`, no recent input) is 0 and the bounding boxes of `table` and `deck` differ by 0 px before and after; (c) two pages of one seat on one device: a vote cast in one shows as the same `aria-pressed` card in the other. A miss stays in the file as a red assertion with its number written in the evidence: it is the nightly's signal until a row fixes it; never relax an assertion.
+    2. Take every number on the mini, warm, on master's head after every row above has shipped (`git rev-parse HEAD` in the evidence): `make check-fast` wall time and its unit step; the slowest test file from the unit step's JUnit (`FACTORY_JUNIT_DIR` as v9-tests-unit-lanes left it, read its pull request for the exact command); `bun run sim --seeds 1000` divided by 1000 (milliseconds per seed) and the client simulator's figure by the command v9-tests-sim-speed left; `make test-server`; `make ui-test` with its case count; the end-to-end suite (`make e2e`, `E2E_MODE=image` as CI) with its journey count from `e2e/node_modules/.bin/playwright test -c e2e/suite/playwright.config.ts --list`; `make e2e-polish` (the pull request subset); `make e2e-polish POLISH=full E2E_ARGS='--grep maturity'`.
+    3. CI runner minutes per pull request: take the newest merged pull request of lane app and read its `ci` run with `gh run view <run id> --json jobs`: the sum of the jobs' durations, the longest job (wall) and the job count, beside the baseline of run 48007685312 (27 min of runner time for a pull request touching every lane, 20 min without site and arena, 6.7 min wall; ui was the critical path at 282 to 402 s).
+    4. Write docs/v9/evidence/room-maturity.md: the table, the commit, the date, and a line per miss with its number. A miss is reported, never met by removing a check or a case (AGENTS.md, Validate). Do not fix a miss here.
+  acceptance: |-
+    - docs/v9/evidence/room-maturity.md has a line, with a measured number and its command, for each of: check-fast (target 30 s on the mini), the unit step (15 s), the slowest test file (3 s), simulator ms per seed (50), client seeds per run (100) and room seeds (50) in check-fast, property runs (1000), the server tier (20 s), ui cases (about 280) and time (150 s), e2e journeys (12) and time (90 s), CI runner minutes per pull request, presence flicker on a reload (0), layout shift on a reconnect (0 px), the own card across two tabs (the same card).
+    - `make e2e-polish POLISH=full E2E_ARGS='--grep maturity'` runs the three assertions and its output is quoted in the evidence file; each is met or the miss is named with its number.
+    - `make check-fast` exits 0 with the new test file in the tree.
+  decided: |-
+    - One measurement, taken on the finished state, with a commit hash: filer.
+    - Targets are the owner's of 2026-12-08: check-fast 30 s on the mini (unit 15 s, no file over 3 s) with 50 simulator seeds, 100 client seeds and 1000 property runs; server tier 20 s; ui 150 s with about 280 cases; e2e one job, at most 12 journeys, 90 s; simulator at most 50 ms per seed; presence flicker 0; resume layout shift 0.
+    - A missed target is a number in the evidence file and a line for the verdict, not a reason to change a target or remove a check: owner 2026-12-08 (red-green, a lean suite that validates what matters), AGENTS.md Validate.
+    - CI minutes have no target of their own; the baseline is the comparison: filer.
+    - Needs are the transitive reduction of every row of this plan except v9-room-verdict-2, v9-rail-upstream and v9-rail-adopt (nine entries; every other row is reached through them): filer 2026-12-08.
+  not: |-
+    Fixing any miss: the owner's verdict on the numbers (v9-room-verdict-2) decides what becomes a row. The second verdict itself (v9-room-verdict-2). The load test and the arena scorecards (unchanged).

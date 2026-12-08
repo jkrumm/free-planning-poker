@@ -1,0 +1,29 @@
+title: "One consensus rule: summarize(round) in room-core, used by the table result and the table confetti"
+kind: feature
+seat:
+  role: light
+  moveUp: true
+needs:
+  - v9-core-round-status
+facts:
+  why: |-
+    Three definitions of consensus exist today. The table's confetti and chime need every card equal (packages/table/src/table.tsx:174-179). Its result label ignores a ? or a break, so 5, 5, ? reads Consensus on 5 (packages/table/src/result.ts:90-95,117-124). Room-core and the stored history use isConsensus (packages/room-core/src/result.ts:72-74,103). The median, average, candidates and suggestion are computed inside the table (result.ts:127-251), out of reach of history, exports and the result card of the next rows. Owner 2026-12-08: thin frontend, rules in room-core, one rule. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): thin frontend, one consensus rule.
+  what: |-
+    packages/room-core/src/summarize.ts (new), packages/room-core/src/view.entry.ts:12 (export), packages/room-core/test/summarize.test.ts (new), packages/table/src/result.ts:90-125,143-156,219,227-251 (the figures move out; groups, names and the ring order stay), packages/table/src/table.tsx:174-179,269. packages/room-core/src/result.ts:72-74 is read, not changed: isConsensus stays the one definition.
+  change: |-
+    1. Write the failing test first, at the lowest tier that can express the acceptance (a room-core pure test), commit it red locally, then make it green. packages/room-core/test/summarize.test.ts: 5, 5, 5 is consensus; 5, 5, ? and 5, 5 plus a break are no consensus and read near; two neighbouring cards are near; two cards apart are split; no estimate gives outcome null and median null; the candidates and the suggested card of a split are what packages/table/src/result.ts:78-85 describe (3, 5, 5, 5, 8, 8, 13 offers 5 and 8, suggested 8).
+    2. packages/room-core/src/summarize.ts: summarize(round) takes the round's deck, votes and no, and returns { counts, voters, consensus, outcome, median, average, candidates, suggested, figures }. consensus is isConsensus(counts). outcome is null without an estimate, 'consensus' exactly when consensus is true, else 'near' when the played estimates lie at most one deck place apart, else 'split'. The code of result.ts:90-125, 143-156, 219 and 227-251 moves over; only the outcome rule changes. Hidden cards (null) are skipped as distribution skips them.
+    3. packages/table/src/result.ts keeps what is presentation (groups with names, share, the ring order, name lines, the history list) and calls summarize; table.tsx:174-179 takes consensus from summarize(round).consensus: no cards.every left.
+    4. make check-fast.
+  acceptance: |-
+    - `bun test packages/room-core/test/summarize.test.ts` passes, including 5, 5, ? giving consensus false and outcome near.
+    - `rg -n "outcomeOf|candidatesOf|figuresOf|positionsOf|cards.every" packages/table/src` prints nothing.
+    - `bun test packages/table/src/table.test.tsx packages/table/src/feel.test.tsx packages/room-core/test/result.test.ts` passes with no assertion changed (the confetti case and the stored history keep their meaning).
+    - `make check-fast` exits 0.
+  decided: |-
+    - The one rule is room-core's isConsensus (every played card is one estimate; a ? or a break among them is none): it is what history stores (packages/room-core/src/result.ts:103), so no stored round changes meaning: filer.
+    - 5, 5, ? reads Near consensus, a label the table already has: no new string: filer.
+    - The table calls summarize for a revealed round only; before the reveal its result stays empty as today: filer.
+    - Waits for v9-core-round-status: both edit packages/table/src/table.tsx (:68-75 and :174-179) and packages/table/src/result.ts: filer 2026-12-08.
+  not: |-
+    The result card's expand button and drawer: v9-room-result-expand. Round status and seat status: v9-core-round-status. Cues: v9-core-notices (its consensus cue uses isConsensus(distribution(...)), the same rule). The arena entries' own result.ts copies stay (a closed round).

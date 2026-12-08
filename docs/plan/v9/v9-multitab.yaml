@@ -1,0 +1,31 @@
+title: "Two tabs, one seat: an own frame so every tab shows the seat's own card, and a Web Locks guard so a first visit in two tabs mints one seat"
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+needs:
+  - v9-client-keepalive
+facts:
+  why: |-
+    A seat is one token per room in localStorage (packages/room-client/src/storage.ts:16,266-271), so every tab of a device resumes the same seat and the seat holds several sockets (packages/room-core/src/runtime/runtime.ts:142,556-562). Two faults follow. The own card is per tab: poker.voted carries no card, and evolveView keeps `previous ?? null` for the own seat (packages/room-core/src/view.ts:13-16), so tab B shows voted with no card selected, and when tab B votes 8 after tab A voted 5 tab A keeps showing 5 until the reveal (client.ts:653-660). And two tabs that open before the first welcome has written the token (client.ts:296-299; the token is read once at construction, :193) each send a hello without a token and mint two seats. Owner 2026-12-08: multi-tab must be solid. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): multi-tab solid, own card in every tab.
+  what: |-
+    packages/room-core/src/protocol/types.ts:326-376 (frames), packages/room-core/src/protocol/schema.ts:282-347, packages/room-core/src/protocol/names.ts:20-30, packages/room-core/fixtures/v1/frames/own.json (new), docs/v9/protocol.md:20-56,305-307, packages/room-core/src/runtime/runtime.ts:743-760 (where an accepted vote is acknowledged), packages/room-core/test/runtime.test.ts, packages/room-client/src/client.ts:193,296-299,347-375,497-526,653-673, packages/room-client/src/ports.ts:68-80, packages/room-client/test/client.test.ts, apps/room/src/main.tsx:36-59.
+  change: |-
+    1. Write the failing tests first, at the lowest tier that can express the acceptance, commit them red locally, then make them green. (a) runtime.test.ts: a seat with two sockets: tab A votes 5, tab B (not the sender) receives one own frame { round, card: '5' } after the evt, the sender receives none; B then votes 8 and A receives own 8; a seat with one socket receives none. (b) client.test.ts: an own frame sets the own card of the round when the view holds the seat's vote, and when the frame comes before the poker.voted event the card shows once the event arrives (the order logic of client.ts:595-611 and :653-660, the same as for an ack that beats its event); a pending vote of this tab wins over an own frame; the own card of tab B equals A's after A's vote. (c) client.test.ts with a fake lock port: two clients on one storage and one slug, no token stored: the second waits, then re-reads the token that the first stored at its welcome and sends a hello with seatToken, so one seat exists; without a lock port, or after 10 s of waiting, the client goes ahead unguarded as today.
+    2. Protocol, additive and per .claude/rules/protocol.md (no version change): a server frame own { frame: 'own', round, card } where card is the label of the card of the seat's accepted poker.vote. types.ts adds OwnFrame to ServerFrame, schema.ts adds OwnFrameSchema to ServerFrameSchema and FRAME_SCHEMAS, names.ts adds own to FRAME_NAMES, the fixture frames/own.json, a section in protocol.md. Clients and servers that do not know the frame ignore it (protocol.md:16).
+    3. runtime.ts: after the ack of an accepted poker.vote (:758) send the own frame to every other seated socket of the seat, never to the sender and never to another seat; evt frames stay identical for all seats (invariant 4).
+    4. client.ts: a received own frame sets confirmed to { round, card } and shows it through ownCard (the same path as settleVote, :663-673).
+    5. Web Locks: ClientPorts gets an optional lock port (a function that runs a task while holding a named lock, with an abort signal). openSocket, when it has no token, runs the first hello inside the lock named for the slug, re-reads store.seat.get(slug) once it holds it, and releases the lock at the welcome, at the close or after connectTimeoutMs (10 s); main.tsx gives it navigator.locks.request (widely available since March 2022, MDN Web Locks API; the request takes an AbortSignal option for the timeout). No port, or an API the browser lacks: no guard.
+    6. make check-fast.
+  acceptance: |-
+    - `bun test packages/room-core/test/runtime.test.ts packages/room-core/test/protocol.test.ts` passes: the own frame is in the schemas, names, fixtures and protocol.md, and the sender of a vote gets none.
+    - `bun test packages/room-client/test/client.test.ts packages/room-client/test/bundle.test.ts` passes: tab B shows tab A's card; two clients on a first visit end with one seat; the client entry stays under 12 kB gzip.
+    - `bun run sim --seeds 50` prints 50 seeds ok from 1, and `bun test packages/room-client/test/sim.test.ts` passes.
+    - `make check-fast` exits 0.
+  decided: |-
+    - An additive own frame, not a changed poker.voted: invariant 4 (the event is identical for all seats) and the protocol rule: owner 2026-12-08 (additive frame); name and fields: filer.
+    - Only a vote needs it: a cleared vote reaches every tab through poker.voteCleared, which evolveView already applies (client.ts:603-608): filer.
+    - The lock is a port, because room-client reads no environment (packages/room-client/AGENTS.md, Rules): filer. Lock name from the slug, wait at most connectTimeoutMs: filer.
+    - Tabs share one seat, nobody is evicted (v1 replaced the earlier connection, origin/v1:apps/server/src/room.state.ts:158-160): owner 2026-12-08, multi-tab solid, not v1's eviction.
+  not: |-
+    The welcome's serverNow: v9-server-clock (it waits for this row, both edit the frame list and protocol.md). Away across tabs: v9-presence-away. Ping and the 1000 and 4004 handling: v9-client-keepalive.

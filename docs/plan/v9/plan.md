@@ -10,7 +10,7 @@ One row per file, the key is the file name; done rows are under done/. Where a r
 Every row waits for v9-gate-1, the owner's verdict on the concept (an Issue filed by hand with checkpoint gate: no default verdict).
 All four stages are written out (2026-11-21): stage 1 the spine, stage 2 the room around the table, stage 3 the site and the numbers, stage 4 the launch.
 The arena's entries are not rows: the owner runs them in sessions of his own (ruling of 2026-11-20) or as factory Issues on several labs' seats (2026-12-03).
-No row carries checkpoint: spec. The gates are v9-gate-1, v9-table-pick, v9-room-review (owner, 2026-12-02), v9-room-verdict, v9-cutover-runbook and v9-v1-remove.
+No row carries checkpoint: spec. The gates are v9-gate-1, v9-table-pick, v9-room-review (owner, 2026-12-02), v9-room-verdict, v9-room-verdict-2 (owner, 2026-12-08), v9-cutover-runbook and v9-v1-remove.
 v9-plan-table, v9-plan-site and v9-plan-launch are correction rows: each fixes the facts of rows not yet started from what was measured.
 Priority: no row carries prio; the order among plans is the slate's (`factory plan rank`). The owner's ruling of 2026-11-21 stands:
 the rewrite ranks above the other projects, basalt-ui's Issues above it.
@@ -18,3 +18,5 @@ Seats, filed on every row: opus high where the logic is new and hard, other rows
 (reason in why); the light seat with moveUp on eight small mechanical rows that a check proves (owner, 2026-11-21: file it, so the light rule's
 keep-off words do not keep half of them off the seat; owner, 2026-11-22: moveUp, so a light lead that meets work bigger than
 filed is moved up to the lead row, not stalled; it starts light and moves up on a second stall or refused ship, a regression on its first watch, or its own word); {role: lead} for the rest.
+
+The room's maturity (owner's verdict on v9-room-verdict, 2026-12-08: changes): rows v9-core-*, v9-presence-*, v9-client-keepalive, v9-multitab, v9-server-clock, v9-kick-guard, v9-tests-*, v9-room-* (centre, avatars-out, result-expand, rail-model, rail, notices, topbar, key-badges, phone-dock, phone-sheet), v9-table-dock-part, a read row (v9-room-maturity-read) and the gate v9-room-verdict-2; v9-plan-launch waits for that gate. Rules move into room-core as pure functions; room-core stays free of Effect (invariant 9), Effect stays in the API (brain row be-effect-fpp). Every row is test-first: the failing test at the lowest tier comes first (owner, 2026-12-08). After the second verdict the orchestrator runs a maturation cycle over the room's core; its rows go before v9-cutover-runbook. The rail is built here and then moves into basalt-ui (v9-rail-upstream, v9-rail-adopt).

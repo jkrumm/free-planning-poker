@@ -1,0 +1,36 @@
+title: "Split apps/room/test/room.test.tsx (2659 lines, 81 tests) into one render test file per feature beside its code, each under the unit tier's per-file ceiling"
+kind: chore
+seat:
+  role: lead
+needs:
+  - v9-tests-unit-lanes
+facts:
+  why: |-
+    apps/room/test/room.test.tsx holds 81 tests in 2659 lines and took 62.7 s in a run on the mini on 2026-12-08 (bun test --parallel=4 with the JUnit reporter, load average 33 to 38): the longest file of the unit tier and its critical path, because with four workers the tier's wall time cannot go below the longest file. Row v9-tests-unit-lanes fails check-fast on a file over 3 s and exempts room.test.tsx with a ceiling that only goes down; this row removes that exemption. The rule that kept one file (apps/room/AGENTS.md:50, "a second rendering file hung CI after the first unregistered the DOM") dates from before the unit tier ran each file in a fresh global (Makefile:28-30, docs/development.md:41), so it is checked again and replaced. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): tests: the unit tier at most 15 s with no test file over 3 s, a lean suite that validates what matters.
+  what: |-
+    Files read for this row, under the repo root:
+    - apps/room/test/room.test.tsx:1-43 (the imports, `registerDom` at :27, `beforeAll`/`afterAll` at :39-40, the shared helpers `created`, `refused`, `tooLong`, `saved`, `anywhere`, `linkOf`), and its tests by describe: :44-465 (sixteen tests of the shell, access, language, address, home, topics, errors), :466-642 (the shell and its registry), :643-830 (numbers and names, the address), :831-1067 (the round bar and the keys), :1068-1296 (Umami), :1297-1397 (feedback), :1398-1562 (what the browser reports), :1563-1813 (the settings, a history jump), :1881-2072 (the topic queue), :2073-2297 (the summary), :2298-2540 (/room, the way back), :2541-2659 (Insights).
+    - apps/room/test/dom.ts:1-19 (`registerDom`, `unregisterDom`), apps/room/test/harness.tsx:44-238 (`ADDRESS`, `createWorld`, `openSeat`), bunfig.toml (the Lingui preload).
+    - apps/room/AGENTS.md:50 (the one-file rule) and :49-52 (how a render test is written); docs/development.md:41 (the unit tier's workers).
+    - scripts/unit-times.ts (from row v9-tests-unit-lanes: the 3 s ceiling and its EXEMPT table, which names apps/room/test/room.test.tsx).
+    - Where the new files go, beside their code: apps/room/src/shell/shell.test.tsx (join, vote, leave, tab titles, the registry) and apps/room/src/shell/funnel.test.tsx (Umami), and apps/room/src/features/<feature>/<feature>.test.tsx for access, address, errors, feedback, home, insights, language, round, settings, summary and topics.
+  change: |-
+    1. Prove the DOM first (owner 2026-12-08: red-green). Move two features out, insights (:2541-2659) and feedback (:1297-1397), into their files, and run `bun test --parallel=4 apps/room` (the unit tier's mode) and a plain `bun test apps/room` in one process. If the plain run hangs or fails for want of a DOM, fix apps/room/test/dom.ts so that registration and unregistration are safe across files in one process, and replace the AGENTS.md:50 sentence in this row; the parallel run decides nothing about that rule. Commit the two moves.
+    2. Measure before moving the rest: `bun test --parallel=4 --reporter=junit --reporter-outfile=/tmp/room-junit.xml apps/room` on the mini in a quiet moment (the lowest of three runs) and take each test's time from the JUnit file; each file pays the app's import once, so measure that too (a file with one test). Put the tests of one feature in one file; where a feature's file would run over 3 s, split it by its describe blocks (`<feature>-<part>.test.tsx`) until every file is under 3 s.
+    3. Move the remaining tests with their helpers: the shared helpers (`created`, `refused`, `tooLong`, `saved`, `anywhere`, `linkOf`) go to one apps/room/test/helpers.ts, a helper used by one describe goes with it. Cut and paste only: no test is rewritten, merged, dropped or added, and each keeps its title. A test another row added to room.test.tsx before this row runs goes to its feature's file the same way (read `git log -- apps/room/test/room.test.tsx` first).
+    4. Delete apps/room/test/room.test.tsx and its entry in the EXEMPT table of scripts/unit-times.ts. Each new file imports ./dom.ts first as the rule says (React decides what the page supports when it loads), now by its relative path.
+    5. Rewrite the sentence of apps/room/AGENTS.md:50: one render test file per feature beside its code; every file under the unit tier's ceiling; the helpers' place; and what the DOM rule is after step 1. Update the references to room.test.tsx in AGENTS.md files and docs (`rg -n "room.test.tsx" . --glob '!node_modules'`).
+  acceptance: |-
+    - `bun test --parallel=4 apps/room` and `bun test apps/room` both exit 0 and report the same number of tests as on the commit before this row (81 on master of 2026-12-08, plus any another row added).
+    - `make check-fast` exits 0, and `rg -n "apps/room" scripts/unit-times.ts` prints nothing (no EXEMPT entry for an app/room file).
+    - `bun scripts/unit-times.ts coverage/unit-junit.xml` after that run exits 0: no file of apps/room is over 3 s (the slowest apps/room file and its time are in the pull request, with the file that sets them).
+    - `rg -n "room.test.tsx" apps docs e2e AGENTS.md scripts .claude --glob '!docs/v9/evidence/**' --glob '!docs/plan/**'` prints nothing.
+    - The pull request lists each test's old line and its new file.
+  decided: |-
+    - One render test file per feature, beside the feature's code, under the unit tier's ceiling of 3 s per file set by row v9-tests-unit-lanes (owner 2026-12-08); a feature whose file would exceed it splits again by describe: filer 2026-12-08.
+    - Tests are moved, never changed: this row's diff for each moved test is its place alone: filer 2026-12-08.
+    - The AGENTS.md:50 rule is replaced in this row, not worked around: filer 2026-12-08.
+    - No EXEMPT entry is added for a new file: the ceiling only goes down: filer 2026-12-08.
+    - The row touches many files because it moves tests (13 new files, one deleted, a helper file, AGENTS.md, scripts/unit-times.ts and, only if step 1 needs it, dom.ts): filer 2026-12-08 (the planning sitting; none of them is edited beyond its place).
+  not: |-
+    Making a test faster, rewriting one, or adding one (rows that change behaviour add their own tests where they belong). The simulator, table.test.tsx and properties.test.ts times (rows v9-tests-sim-speed and v9-tests-unit-lanes). The unit-times script itself (row v9-tests-unit-lanes). The e2e twins of these tests (row v9-tests-e2e-trim reads them in their new files).

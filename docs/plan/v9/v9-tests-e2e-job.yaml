@@ -1,0 +1,38 @@
+title: "Run the end-to-end suite as one CI job, and hold its journey count under a cap that a unit test enforces"
+kind: chore
+seat:
+  role: lead
+lane: browser
+needs:
+  - v9-tests-ui-trim
+facts:
+  why: |-
+    The suite is 39 tests in 15 files (`playwright test --list`, 2026-12-08), run as two unbalanced shards of 131 s and 49 s that each repeat the install and the image load (20 to 30 s), plus a report job that merges their blobs (.github/workflows/ci.yml:208-260, 343-374). One job costs the load and the install once. The owner also wants a cap on the number of journeys so that the suite stays a few real-browser journeys: nothing today stops a new test from being added, and the audit found the same behaviour proven at several tiers. A cap that only a convention keeps is not kept, so a unit test counts the tests and check-fast fails above the cap. The journeys themselves are cut in row v9-tests-e2e-trim. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): tests: e2e in one job, at most 12 journeys, 90 s; a new journey removes or merges one.
+  what: |-
+    Files read for this row, under the repo root:
+    - .github/workflows/ci.yml:208-260 (job `e2e`: the matrix at :218-221, the shard at :249, the blob upload at :251-259), :343-374 (job `e2e-report`), :378 (the needs of `ci`).
+    - e2e/suite/playwright.config.ts:36-40 (the reporters: blob in CI, list, junit), :52-55 (the two projects stay); e2e/suite/run.ts:35 (two workers in image mode).
+    - New e2e/suite/cap.ts and cap.test.ts; the Makefile's check-fast steps (Makefile:94-100, where a step named "e2e journey cap" goes).
+    - e2e/AGENTS.md:15 and :25 (the suite's description and its CI line), docs/development.md:176 (the CI table row `e2e`, `e2e-report`), docs/v9/ENGINEERING.md:146-147 (the same two rows).
+  change: |-
+    1. Write the failing test first (owner 2026-12-08: red-green) and commit it red: e2e/suite/cap.test.ts, a unit test (it runs in check-fast and takes milliseconds) over fixture sources: it counts the lines that open a test (`test(`, and the children of `test.describe`; `test.skip`, `test.setTimeout` and the hooks are no tests), counts a title written as a template literal as two (a loop makes at least two tests), exits 1 above the cap and 0 at it, and names the file of each test counted. Commit it red: e2e/suite/cap.ts does not exist.
+    2. e2e/suite/cap.ts: reads the *.e2e.ts files of e2e/suite with Bun.Glob, prints "<n> journeys, cap <m>" and exits 1 above the cap. `JOURNEY_CAP` is the count of today, 39 (the number Playwright's own list prints), and only goes down: row v9-tests-e2e-trim lowers it to 12.
+    3. Makefile: a check-fast step "e2e journey cap (e2e/suite/cap.ts)" running `bun e2e/suite/cap.ts`, so a journey added above the cap fails before the push.
+    4. ci.yml: job `e2e` loses its matrix and the `--shard` (`bun e2e/suite/run.ts` runs every journey), keeps `needs: [lanes, image]`, and its timeout becomes 10 minutes; its last step uploads the Playwright report and the traces as the artifact `playwright-report` when the job did not pass; job `e2e-report` and its entry in the needs of `ci` (:378) go. playwright.config.ts reports `list`, `junit` where the factory asks for it and `html` into e2e/suite/playwright-report (never opened); `blob` goes. Workers stay 2 in image mode.
+    5. Documents say it: e2e/AGENTS.md:15 and :25 (one job, the cap and the test that enforces it), development.md:176 and ENGINEERING.md:146-147 (one row `e2e`, no `e2e-report`).
+  acceptance: |-
+    - `bun test e2e/suite/cap.test.ts` passes, and fails on the red commit.
+    - `bun e2e/suite/cap.ts` prints "39 journeys, cap 39" and exits 0.
+    - `E2E_BASE_URL=http://127.0.0.1:1 e2e/node_modules/.bin/playwright test -c e2e/suite/playwright.config.ts --list` ends with "Total: 39 tests".
+    - `rg -n "shard|e2e-report" .github/workflows/ci.yml` prints nothing.
+    - `make e2e` exits 0.
+    - The pull request's CI run has one job `e2e` with no retry used; its step time is quoted from `gh run view <run-id> --json jobs --jq '.jobs[] | select(.name=="e2e") | .steps[] | select(.name | startswith("Run bun e2e/suite/run.ts")) | [.startedAt, .completedAt]'` (the 90 s target is row v9-tests-e2e-trim's, after the cut).
+    - `make check-fast` exits 0 with the cap step in its output.
+  decided: |-
+    - The suite is one job: owner 2026-12-08.
+    - The cap is counted by a unit test over the test files, not by a Playwright run, so it fails in check-fast and not only in CI; the ceiling is today's 39 and only goes down, and row v9-tests-e2e-trim sets it to 12: filer 2026-12-08.
+    - A title written as a template literal counts as two, so a loop cannot hide journeys: filer 2026-12-08.
+    - The report is the HTML report as an artifact on failure; the blob merge and its job go: filer 2026-12-08. The artifact is named `playwright-report`, so `e2e-report` is gone from the workflow.
+    - Split from the former row v9-tests-e2e-one: this row is the job and the cap, row v9-tests-e2e-trim the cut: filer 2026-12-08 (the planning sitting). The row waits for v9-tests-ui-trim because both edit ci.yml.
+  not: |-
+    Moving or deleting tests, the 12 journeys and the 90 s (row v9-tests-e2e-trim). The polish suite (e2e/polish, job polish): row v9-room-phone-dock extends thumb.e2e.ts. The ui job (row v9-tests-ui-trim).

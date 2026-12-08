@@ -1,0 +1,29 @@
+title: "Switch the room to basalt-ui's PanelRail: bump basalt-ui by exact version, delete apps/room/src/shell/panel-rail and keep every behaviour and test of the room's rail"
+kind: feature
+needs:
+  - v9-rail-upstream
+facts:
+  why: |-
+    The room's rail was built in the room (apps/room/src/shell/panel-rail, rows v9-room-rail-model and v9-room-rail), proven by the owner's second verdict, and extracted into basalt-ui as PanelRail (row v9-rail-upstream). A copy of a basalt part in an app is the thing the owner's rule forbids once the part exists (.claude/rules/upstream-first.md: never copy a basalt part into this repo), and the next bump of basalt-ui would otherwise leave two rails to keep equal. This row deletes the room's copy and uses the part. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): the sidebar was built in fpp first and replaced by basalt-ui's PanelRail after extraction.
+  what: |-
+    - The basalt-ui pin, exact, in every package that declares it: package.json:43, apps/room/package.json:21, apps/site/package.json:24, apps/arena/package.json:13, arena/package.json:12 and packages/table/package.json:14 (the bump commit 7b26ecb1 touched these and bun.lock); then `./node_modules/.bin/basalt-ui sync` rewrites .basalt/manifest.json, .claude/rules/basalt-ui.md, .oxlintrc.basalt.json, .stylelintrc.basalt.json, the tokens CSS and the managed block of AGENTS.md (generated; commit them as the bump does). bunfig.toml exempts basalt-ui from the 3-day cooldown.
+    - apps/room/src/shell/panel-rail/ (deleted; built by v9-room-rail-model and v9-room-rail, read it first) and its callers in apps/room/src/shell/room-shell.tsx and apps/room/src/shell/phone-frame.tsx (the panel registry still comes from the features).
+    - apps/room/test/room.test.tsx and the rail's cases of apps/room/test/ui/cases.ts with their baselines; docs/development.md (the basalt-ui row of the toolchain table); the apps/room/AGENTS.md line that names the rail.
+  change: |-
+    1. Find the version: `agw web package npm basalt-ui` must name a version that exports `PanelRail` (check with `rg PanelRail node_modules/basalt-ui/dist/page/index.d.ts` after the install). If npm's latest does not carry it yet, the release has not been made (it is the owner's): do nothing else, post the version npm shows and `factory issue defer <id> --attempt <n> --reason "basalt-ui release carrying PanelRail not published" --until <24 h>` so the Issue returns, and stop.
+    2. Red first (owner 2026-12-08: red-green): keep the room's own rail tests, which already hold the behaviour (closed by default and remembered, one panel at a time, 400 px resizable 320 to 560, push at 1280 px and float below, `?panel=<id>`, keys P, T, I, S, \ and Esc, badges, reduced motion fade only), and change only what they import: they fail on the new import until the room uses PanelRail; commit that red. A behaviour the part lacks is not recreated here: file it (`factory signal file --repo basalt-ui` with a minimal reproduction) and keep the test, red, naming the Issue; do not patch the part or copy it.
+    3. Bump by exact version in every package.json that pins basalt-ui, `bun install` (a clean install if an override changed, see the lockfile notes), run `./node_modules/.bin/basalt-ui sync` and commit the generated files with the bump as its own commit (`chore: bump basalt-ui to <version>`).
+    4. Replace the room's rail with `PanelRail` from `basalt-ui/page` (the panels, badges, keys, deep link and widths exactly as the room had them), delete apps/room/src/shell/panel-rail/, the panel list the phone's Room sheet reads (v9-room-phone-sheet) is not the rail's: if it lives under panel-rail/, it moves to apps/room/src/shell/ first, unchanged. Drop what only the rail used (its message keys through `bun run i18n` in all six languages).
+    5. `make ui-shots-update` whole (a frame change can move any screen) and compare against master's baselines: only the rail's own pixels may differ, and each difference is named in the pull request; update the AGENTS.md lines that named the room's rail.
+  acceptance: |-
+    - `make check-fast` exits 0 (basalt-ui lint, sync --check and doctor included) with the new pin, and `rg -n "shell/panel-rail" apps packages e2e docs` finds nothing.
+    - `make ui-test` passes; the pull request lists the screenshot baselines that changed and why (the rail's own pixels only).
+    - `make e2e-polish E2E_ARGS='--grep overlays'` and the keyboard round (`--grep keyboard`) pass: the rail opens by P, T, I, S, closes by \ and Escape returns focus to the table.
+    - `make size-room`: the room's entry stays at most 180 kB gzip; the number is in the pull request.
+    - Every pin of basalt-ui in the workspace is the same exact version.
+  decided: |-
+    - The room uses the part as published, with no local patch and no copy: owner 2026-12-08 (upstream-first rule).
+    - Bump by exact version, never a tag: AGENTS.md (install by version) and the owner's rule.
+    - A gap in the part is a signal to basalt-ui and a red test naming it, not a workaround: filer, as upstream-first.md says.
+  not: |-
+    Building or changing PanelRail (v9-rail-upstream). The release of basalt-ui. Any change of the rail's looks or keys.

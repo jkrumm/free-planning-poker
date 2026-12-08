@@ -1,0 +1,30 @@
+title: "The owner's second verdict on the matured room on the beta host: one walk through the changed points, the numbers of the maturity read with their sources, and the choices only he can make (gate)"
+kind: feature
+seat:
+  role: lead
+lane: browser
+checkpoint: gate
+needs:
+  - v9-room-maturity-read
+facts:
+  why: |-
+    The owner's first verdict on the finished room (Issue 5578, row v9-room-verdict) produced the changes of this plan: centre actions, no avatars, an expanding result card, join and leave notices with subtle presence, keys by value, the icon rail, rich tooltips, the phone dock and Room sheet, self-healing presence, keep-alive, multi-tab and a lean test suite. He asked for a second verdict on the beta host after them, and decided that the launch plan (docs/plan/v9/v9-plan-launch.yaml) follows it. This is a gate with no default: only his verdict ends the wait. It also decides whether the room's rail is extracted into basalt-ui (v9-rail-upstream waits for this row): the owner decided on 2026-12-08 that the presentation stays per app until the rail is accepted. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): a second room verdict after these rows, on the beta host.
+  what: |-
+    The Spec at docs/v9/evidence/room-verdict-2.md; after the verdict, the notes applied in the feature directories that own them or written as rows in docs/plan/v9/ (one file per row, docs/plan/v9/plan.md), and the verdict recorded in that file and on the Issue. Shape: docs/plan/v9/v9-room-verdict.yaml (its change steps 1 to 4 and its acceptance), and the first Spec, the artifact of Issue 5578 (`factory issue show 5578`).
+  change: |-
+    1. Confirm the beta host runs the head of master (`GET /api/version` against `git rev-parse origin/master`), that `make verify` and `make e2e-beta E2E_BASE_URL=<origin of the beta host>` pass, and prepare a room there with history and with 5, 9 and 30 seats (the polish suite's stage in e2e/polish/stage.ts seats a crowd by socket; decide how and record it).
+    2. The Spec: a link to the beta host and to the prepared room; a walk through the changed points, each with its ui-shot at 1280 by 800 and on the phone: (1) the table centre's next step in voting and after the reveal, and its quiet Reset while voting; (2) avatars gone, including New avatar in settings; (3) the result card's expand button to min(640px, 50vw) and the phone's drawer; (4) join, leave, burst and kicked notices, the setting that turns them off, and away and reconnecting seats dimmed; (5) keys: a value, two digits within 600 ms, q, c, Esc, Enter, R, N and the key badges; (6) the icon rail: P, T, I, S, \, Esc, ?panel=, push at 1280 px and float below, its motion and reduced motion; (7) the top bar's rich tooltips and the ? button; (8) kick with confirmation and rejoin; (9) the phone: bar, strip, boxed table, dock, Room sheet with its rests; (10) a reload, a lost connection and two tabs of one seat. Then the numbers of docs/v9/evidence/room-maturity.md, each with its command and its met or not met, copied with their source. What only the owner can try: the room with real colleagues, on his phone, a reload mid-round. At most three open choices, each with two options and your recommendation, and one line that asks whether the rail is accepted for extraction into basalt-ui (yes, yes after named notes, no).
+    3. Submit the Spec and wait for the verdict.
+    4. After the verdict: apply each note that is one small change in the feature that owns it, and write every other note as a row in docs/plan/v9/ (`factory plan check docs/plan/v9` passes). If the owner holds the rail back, add the rows his notes need to `needs` of v9-rail-upstream's file. Record the verdict and what became of each note in docs/v9/evidence/room-verdict-2.md and on the Issue.
+  acceptance: |-
+    - docs/v9/evidence/room-verdict-2.md holds every part of step 2, and every number in it names its command and its source (the run, the file).
+    - `curl -s https://next.free-planning-poker.com/api/version` names the head of master; `make verify` and `make e2e-beta E2E_BASE_URL=https://next.free-planning-poker.com` exit 0.
+    - The owner's verdict, including his answer on the rail, is recorded on the Issue and in the evidence file.
+    - Every note is either applied, with the pull request named, or a row in docs/plan/v9/; `factory plan check docs/plan/v9` exits 0.
+    - `make check` passes.
+  decided: |-
+    - A second verdict on the beta host after the matured room, before the launch is planned: owner 2026-12-08 (decision 12 of the room verdict).
+    - The rail stays per app until the owner accepts it: owner 2026-12-08; v9-rail-upstream and v9-rail-adopt wait for this row.
+    - The spec carries the maturity numbers as measured, misses included: filer.
+  not: |-
+    Any new feature beyond the owner's notes. Fixing a missed target (a row, if the owner asks). Extracting the rail (v9-rail-upstream) and adopting it (v9-rail-adopt). The launch and the cutover (v9-plan-launch).

@@ -1,0 +1,26 @@
+title: "Make the simulator at most 50 ms a seed, run 50 room seeds and 100 client seeds in check-fast, keep 10,000 nightly"
+kind: chore
+facts:
+  why: |-
+    The unit tier's two simulator files cost 34.7 s of CPU in CI (room seeds 21.7 s, client seeds 13.0 s). packages/room-core/AGENTS.md:33 already asks for "a seed under 50 ms"; CI measures 108 ms (200 seeds in 21.7 s) and a local run on the mini on 2026-12-08, load average 33 to 38, took 16.5 s for 200 seeds (82 ms) and 2.5 s for 50 (50 ms). A cpu profile of 30 seeds names the cost: JSON.parse and JSON.stringify of every frame (packages/room-core/src/sim/network.ts:203-204, 216-217, 264-272; adapters.ts:79), the full-state `check` after every step (packages/room-core/src/check.ts:12) and structural `same` and view comparisons (packages/room-core/src/sim/invariants.ts:20-34, 214, 371, 384). Fewer seeds in the push gate and a faster seed together bring both files under 3 s. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): tests: the simulator at most 50 ms per seed, 50 room seeds and 100 client seeds in check-fast, 10,000 nightly.
+  what: |-
+    packages/room-core/test/sim.test.ts (SEEDS = 200 at line 9; the fault test loops to SEEDS at line 52), packages/room-client/test/sim.test.ts (SEEDS = 500 at line 15; the asserts at 43-45 scale with it), packages/room-core/scripts/sim.ts (the run loop and the summary line, lines 40-55), the hot paths above (at most three files of packages/room-core/src/sim and src/check.ts, the ones a profile names), .github/workflows/nightly.yml (`simulator` job, line 35). Documents: packages/room-core/AGENTS.md:33, AGENTS.md:51 (the cell "200 simulator seeds"), docs/v9/ENGINEERING.md:117 and 132.
+  change: |-
+    1. Red first (owner 2026-12-08: red-green), in the simulator CLI: packages/room-core/scripts/sim.ts gains `--max-ms-per-seed <n>`, the mean CPU time per seed over the run (process.cpuUsage, user plus system, so host load does not fail it), exiting 1 with the figure when the mean is over n, and its summary line prints "<n> ms per seed". Commit it with the command below failing on the unchanged simulator (82 ms measured at 200 seeds on 2026-12-08).
+    2. Make it green by changing only what the profile shows: parse and stringify only where a test reads the text (a frame goes through the network as an object where the sim does not need the copy; keep the one copy that proves a frame survives JSON), `check` cheaper without dropping a violation it can raise, the comparisons as plain loops. Re-profile with `bun --cpu-prof --cpu-prof-dir /tmp/prof packages/room-core/scripts/sim.ts --seeds 30` after each change. Every trace changes with a change to the network or the checker (packages/room-core/AGENTS.md:34): run `bun run sim --seeds 1000` and `bun run sim --seed 42` twice and compare the trace hash before pushing; seed 2044's test (sim.test.ts:38) and the determinism test (line 44) stay green.
+    3. packages/room-core/test/sim.test.ts: SEEDS = 50. The fault test keeps its own constant FAULT_SEEDS = 200 (it stops at the first catch). packages/room-client/test/sim.test.ts: SEEDS read from Bun.env CLIENT_SIM_SEEDS, default 100.
+    4. nightly.yml: after the 10,000-seed step add `bun test packages/room-client/test/sim.test.ts` with CLIENT_SIM_SEEDS 2000 and a timeout-minutes that holds it.
+    5. Documents say 50 room seeds, 100 client seeds, a seed at most 50 ms, nightly 10,000 and 2000 client seeds; the 50 ms is measured as `--max-ms-per-seed` says.
+  acceptance: |-
+    - `bun run sim --seeds 200 --max-ms-per-seed 50` exits 0 and prints "ms per seed" with a figure of 50 or less (82 before).
+    - `bun test packages/room-core/test/sim.test.ts packages/room-client/test/sim.test.ts` passes with the tests titled "50 seeds hold every invariant" and "100 seeds of connect, vote, drop and resume ...", and `CLIENT_SIM_SEEDS=300 bun test packages/room-client/test/sim.test.ts` passes.
+    - `bun run sim --seeds 10000` exits 0 (what the nightly runs; about 8 minutes at 50 ms).
+    - `rg -n "200 simulator seeds" AGENTS.md docs packages .claude` prints nothing.
+    - `make check-fast` passes.
+  decided: |-
+    50 room seeds, 100 client seeds, 1000 property runs and 10,000 nightly seeds: owner 2026-12-08. A seed at most 50 ms: owner 2026-12-08 (packages/room-core/AGENTS.md:33 already says so).
+    The speed is measured as CPU time per seed by a flag of the simulator's own command, so a loaded host does not fail it: filer's.
+    The client simulator keeps its coverage by running 2000 seeds nightly (CLIENT_SIM_SEEDS), because cutting 500 to 100 in every push would otherwise lose it: filer's.
+    properties.test.ts stays at 1000 runs ("Grow its generator, not its run count", packages/room-core/AGENTS.md:30).
+  not: |-
+    The per-file 3 s gate and its exemption list, where sim.test.ts may need an entry for its other tests: v9-tests-unit-lanes. No change to a rule, a bot's behaviour or an invariant: only how fast the same checks run. Property tests: not touched.
