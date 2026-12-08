@@ -1,15 +1,15 @@
 /**
  * What opens over the room on a phone (docs/v9/UX.md, Principles 5: no action is missing at 360 px): the invite panel,
- * the room menu, every panel's sheet, the settings sheet, the reveal's confirmation and the command palette, held to the
- * same rules as the screens. Six languages nightly, two on a pull request.
+ * the dock's menu, the help menu, the people and every panel's sheet, the settings sheet, the reveal's confirmation and
+ * the command palette, held to the same rules as the screens. Six languages nightly, two on a pull request.
  */
-import { expect, test } from '../suite/room.ts'
+import { expect, openSettings, test } from '../suite/room.ts'
 import { dress, FULL, LANGUAGES, screens, speak, type Variant } from './inspect.ts'
 import { scenario, stage } from './stage.ts'
 
 const spoken = FULL ? LANGUAGES : (['en', 'fr'] as const)
 // The summary stands in the Topics panel.
-const PANELS = ['topics', 'insights', 'feedback']
+const PANELS = ['topics', 'insights']
 
 test('overlays on a phone', async ({ room }) => {
   const set = await stage(room, scenario('9-voting'))
@@ -28,13 +28,22 @@ test('overlays on a phone', async ({ room }) => {
       await page.keyboard.press('Escape')
       await gone()
 
-      await page.getByTestId('room-menu').click()
-      await expect(page.getByRole('menu')).toBeVisible()
-      await seen.look('menu', variant)
+      for (const menu of ['phone-more', 'help']) {
+        await page.getByTestId(menu).click()
+        await expect(page.getByRole('menu')).toBeVisible()
+        await seen.look(menu, variant)
+        await page.keyboard.press('Escape')
+        await gone()
+      }
+
+      await page.getByTestId('phone-people').click()
+      await expect(page.getByTestId('panel-sheet')).toBeVisible()
+      await seen.look('people', variant)
       await page.keyboard.press('Escape')
+      await gone()
 
       for (const panel of PANELS) {
-        await page.getByTestId('room-menu').click()
+        await page.getByTestId('phone-more').click()
         await page.locator(`[data-testid=open-panel][data-panel=${panel}]`).click()
         await expect(page.locator(`[role=dialog]`)).toBeVisible()
         await seen.look(panel, variant)
@@ -42,7 +51,14 @@ test('overlays on a phone', async ({ room }) => {
         await gone()
       }
 
-      await page.getByTestId('open-settings').click()
+      await page.getByTestId('help').click()
+      await page.getByTestId('help-feedback').click()
+      await expect(page.locator('[role=dialog]')).toBeVisible()
+      await seen.look('feedback', variant)
+      await page.keyboard.press('Escape')
+      await gone()
+
+      await openSettings(page)
       await expect(page.getByTestId('settings-sheet')).toBeVisible()
       await seen.look('settings', variant)
       await page.keyboard.press('Escape')

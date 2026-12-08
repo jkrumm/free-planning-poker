@@ -75,6 +75,8 @@ test('a 390 by 844 phone completes a round', async ({ room }) => {
   await a.page.getByTestId('reveal').tap()
   await everyone(seats, async ({ page }) => {
     await expectRevealed(page)
+    // A phone's votes open from the strip's outcome.
+    await page.getByTestId('phone-outcome').tap()
     await expect(page.locator('[data-testid=result-card][data-card="5"]')).toBeVisible()
     await expect(page.locator('[data-testid=result-card][data-card="8"]')).toBeVisible()
   })

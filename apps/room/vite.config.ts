@@ -58,5 +58,19 @@ export default defineConfig({
   ],
   resolve: { dedupe: ['react', 'react-dom'] },
   server: { port: 7739, proxy: { '/api': { target: 'http://localhost:7740', ws: true } } },
-  build: { outDir: 'dist', emptyOutDir: true, manifest: true },
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true,
+    manifest: true,
+    rolldownOptions: {
+      // A small module that many parts share is one file, not one each: dozens of files under 1 kB compress badly and
+      // cost a request apiece on the way to the first seat (scripts/budget.ts). The two thresholds trade the entry's
+      // size against the first seat's: lower ones pull more into the entry.
+      output: {
+        codeSplitting: {
+          groups: [{ name: 'common', minShareCount: 16, maxModuleSize: 8_000 }],
+        },
+      },
+    },
+  },
 })

@@ -59,6 +59,23 @@ export type FeatureCommand = {
   readonly run: (room: RoomContextValue) => void
 }
 
+/**
+ * What a dock is below 700 px of room width, where the phone frame (shell/phone-frame.tsx) stands in place of the strip
+ * under the table: its parts of the 40 px strip, of the bottom dock and of the people sheet.
+ */
+export type PhoneDock = {
+  /** The strip under the bar. It is always mounted there, so what the dock listens for lives in it. */
+  readonly Strip: ComponentType
+  /** The next step: the primary button of the dock's action bar. */
+  readonly Primary: ComponentType
+  /** Entries of the dock's menu: `MenuItem`s from basalt-ui and nothing else. */
+  readonly More: ComponentType
+  /** What stands above the people in their sheet. */
+  readonly People: ComponentType
+  /** The sheet that `openPanel('result')` opens: what the strip's outcome leads to. */
+  readonly result: { readonly title: MessageDescriptor; readonly Result: ComponentType }
+}
+
 /** One key bound to a handler, listed nowhere. */
 export type KeyProps = {
   readonly chord: '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9'
@@ -86,8 +103,12 @@ export type RoomFeature = {
    * the commands' chords. An open palette suspends them, and a text field keeps them.
    */
   readonly keys?: ComponentType<KeysProps>
-  /** A strip under the table at every width: the round bar's place. */
-  readonly dock?: { readonly order: number; readonly Dock: ComponentType }
+  /** A strip under the table from 700 px: the round bar's place. Below that its `phone` parts stand instead. */
+  readonly dock?: {
+    readonly order: number
+    readonly Dock: ComponentType
+    readonly phone?: PhoneDock
+  }
   /** A part that draws nothing and lives as long as the room's frame, in every connection status. */
   readonly observer?: ComponentType
   /** What the table draws at its centre, such as the invitation while a person sits alone; the first one shown wins. */

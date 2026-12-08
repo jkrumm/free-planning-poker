@@ -2,9 +2,11 @@
  * The overflow check of every case: no element's text is clipped, ellipsised or wider than its box, and the document
  * does not scroll sideways. A finding names the element's test id (the nearest one around it) and the locale. It needs
  * layout, so it runs in the browser. A box that scrolls on purpose (`overflow: auto` or `scroll`) and text hidden for
- * the eye alone (a box of one pixel) are not findings. Neither is a name the table's plate cuts with an ellipsis where
- * the whole name is the seat's accessible name and stands whole in the people list, or where the room's rail is drawn,
- * whose People panel holds it one key away: a plate keeps its size while cards land and turn, so it cannot wrap
+ * the eye alone (a box of one pixel) are not findings, nor is an icon button's invisible 44 px hit area: it holds no
+ * text. Neither is a name the table's plate cuts with an ellipsis where the whole name is the seat's accessible name and
+ * stands whole in the people list, or where the room's rail or the phone's People button is drawn, whose list holds it
+ * one key or tap away: a plate keeps its size while cards land and turn, so it cannot wrap. Nor are the phone frame's
+ * one-line room name and topic, which stand whole over the people in their sheet and in the Topics panel
  * (apps/room/AGENTS.md, Proving a screen).
  */
 import type { Page } from '@playwright/test'
@@ -40,7 +42,12 @@ export function overflowFindings(
         name.textContent!.trim(),
       ),
     )
-    const railed = document.querySelector('[data-testid=rail]') !== null
+    const railed = document.querySelector('[data-testid=rail], [data-testid=phone-people]') !== null
+    // The phone's bar and strip hold one line each: the name stands whole in the people's sheet, the topic in Topics.
+    const oneLine = (element: HTMLElement, style: CSSStyleDeclaration) =>
+      style.textOverflow === 'ellipsis' &&
+      element.matches('[data-testid=phone-bar] h1, [data-testid=round] [data-cut]') &&
+      document.querySelector('[data-testid=phone-people]') !== null
     const standsWhole = (element: HTMLElement, style: CSSStyleDeclaration) => {
       const name = element.textContent!.trim()
       const label = element.parentElement?.closest('[aria-label]')?.getAttribute('aria-label') ?? ''
@@ -64,7 +71,15 @@ export function overflowFindings(
       const style = getComputedStyle(element)
       const box = element.getBoundingClientRect()
       if (style.visibility === 'hidden' || box.width <= 1 || box.height <= 1) continue
-      if (cutPlates === 'allowed' && standsWhole(element, style)) continue
+      if (cutPlates === 'allowed' && (standsWhole(element, style) || oneLine(element, style)))
+        continue
+      // An icon button, and the box its tip stands on, has nothing to clip: what reaches past it is the button's enlarged
+      // hit area.
+      if (
+        element.textContent!.trim() === '' &&
+        element.matches('button, a, span:has(> button), span:has(> a)')
+      )
+        continue
 
       const control =
         element instanceof HTMLInputElement ||
@@ -101,7 +116,11 @@ export function overflowFindings(
           `${nameOf(element)}: ${kind} (${element.scrollWidth} px in ${element.clientWidth} px)`,
         )
       }
-      if (clips(style.overflowY) && element.scrollHeight > element.clientHeight + SLACK)
+      // The lowest plates of a phone's felt keep a 44 px hit area, which reaches past the box by less than half of it.
+      const hitArea =
+        element.matches('[data-testid=phone-felt] section') &&
+        element.scrollHeight - element.clientHeight < 22
+      if (!hitArea && clips(style.overflowY) && element.scrollHeight > element.clientHeight + SLACK)
         if (element.textContent!.trim() !== '' && element.clientHeight > 1)
           findings.add(
             `${nameOf(element)}: clipped (${element.scrollHeight} px in ${element.clientHeight} px of height)`,

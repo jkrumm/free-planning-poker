@@ -47,6 +47,12 @@ export const FeaturesProvider = FeaturesContext.Provider
 export const useFeatures = (): readonly RoomFeature[] => useContext(FeaturesContext)
 
 /** One kind of contribution of every feature, in its declared order. */
+/** The docks' parts of the phone frame, in the docks' order. */
+export const phoneDocks = (features: readonly RoomFeature[]) =>
+  contributions(features, (feature) => feature.dock).flatMap(({ feature, phone }) =>
+    phone === undefined ? [] : [{ ...phone, feature }],
+  )
+
 export function contributions<T extends { readonly order: number }>(
   features: readonly RoomFeature[],
   pick: (feature: RoomFeature) => T | readonly T[] | undefined,

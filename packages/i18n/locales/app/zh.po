@@ -58,10 +58,13 @@ msgid "Room menu"
 msgstr "房间菜单"
 
 #: ../../apps/room/src/shell/panel-rail/rail.tsx
-#: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "People"
 msgstr "成员"
+
+#: ../../apps/room/src/shell/phone-frame.tsx
+msgid "More"
+msgstr "更多"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/table-entry.ts
@@ -382,6 +385,10 @@ msgstr "服务器正在重启"
 msgid "Decided"
 msgstr "已决定"
 
+#: ../../apps/room/src/shell/phone-frame.tsx
+msgid "People: {present}/{seated}"
+msgstr "成员：{present}/{seated}"
+
 #: ../../apps/room/src/components/route-error.tsx
 msgid "Something went wrong"
 msgstr "出错了"
@@ -507,6 +514,7 @@ msgstr "背面朝上的牌"
 
 #: ../../apps/room/src/shell/bar.tsx
 #: ../../apps/room/src/shell/panel-rail/rail.tsx
+#: ../../apps/room/src/shell/phone-frame.tsx
 #: ../../apps/room/src/shell/room-shell.tsx
 #: ../../apps/room/src/shell/sheets.tsx
 msgid "Settings"
@@ -544,6 +552,10 @@ msgstr "{seconds, plural, other {# 秒后亮牌}}"
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "The room did not accept that. Try again."
 msgstr "房间未接受该操作。请重试。"
+
+#: ../../apps/room/src/shell/phone-frame.tsx
+msgid "{present}/{seated}"
+msgstr "{present}/{seated}"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Out of date"

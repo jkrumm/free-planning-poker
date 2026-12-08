@@ -53,6 +53,7 @@ export type State = {
     | 'home'
     | 'insights'
     | 'lobby'
+    | 'phone'
     | 'rail'
     | 'room'
     | 'round'
@@ -71,6 +72,11 @@ export type State = {
   readonly press?: string
   /** A keyboard key the harness presses once the hand is drawn, for what only the keyboard in use shows. */
   readonly key?: string
+  /**
+   * Below 700 px, where the room is the phone frame: what says the screen is there and what is clicked to it, where it
+   * differs. `null`: the screen is a wide box's alone, as the room switcher is.
+   */
+  readonly phone?: Pick<State, 'ready' | 'click'> | null
 }
 
 /**
@@ -92,13 +98,17 @@ export const ROUND_STATES: Readonly<
   'revealed-expanded': { scenario: '9-split-reveal' },
 }
 
-const ROUND_READY: Readonly<Record<string, Pick<State, 'ready' | 'click' | 'press' | 'key'>>> = {
-  keys: { ready: 'key-hint', key: 'ArrowRight' },
-  missing: { ready: 'missing' },
+const ROUND_READY: Readonly<
+  Record<string, Pick<State, 'ready' | 'click' | 'press' | 'key' | 'phone'>>
+> = {
+  // The key badges are a keyboard's, so a wide box's.
+  keys: { ready: 'key-hint', key: 'ArrowRight', phone: null },
+  // On a phone who is missing stands above the people, and the votes open from the strip's outcome.
+  missing: { ready: 'missing', phone: { click: 'phone-people', ready: 'missing' } },
   confirm: { ready: 'confirm-reveal', click: 'reveal' },
   'auto-reveal': { ready: 'countdown' },
   timer: { ready: 'timer' },
-  revealed: { ready: 'result' },
+  revealed: { ready: 'result', phone: { ready: 'phone-outcome' } },
   'revealed-expanded': { ready: 'result', press: 'Expand the result' },
 }
 
@@ -114,7 +124,14 @@ const access = (name: string): State => ({ feature: 'access', name, ready: 'stat
 const HOME_STATES: readonly State[] = [
   { feature: 'home', name: 'empty', ready: 'recent-empty' },
   { feature: 'home', name: 'list', ready: 'recent-count' },
-  { feature: 'home', name: 'switcher', ready: 'status', click: 'switcher' },
+  { feature: 'home', name: 'switcher', ready: 'status', click: 'switcher', phone: null },
+]
+
+/** The phone frame's menu and sheets: the dock's menu, the people and the revealed votes. */
+const PHONE_STATES: readonly State[] = [
+  { feature: 'phone', name: 'more', ready: 'phone-reset', click: 'phone-more' },
+  { feature: 'phone', name: 'people', ready: 'seats', click: 'phone-people' },
+  { feature: 'phone', name: 'result', ready: 'result', click: 'phone-outcome' },
 ]
 
 /** Inviting and the lock (room.ui.ts opens the panel or the sheet). */
@@ -162,7 +179,7 @@ const INSIGHTS_STATES = [
 export const RAIL_STATES = ['closed', 'people', 'topics', 'insights', 'settings'] as const
 
 /** One object for the state, in the shots and the sweep alike: a case's state is compared by identity. */
-const KICK = room('kick', 'kick')
+const KICK: State = { ...room('kick', 'kick'), phone: { click: 'phone-people', ready: 'kick' } }
 
 export const STATES: readonly State[] = [
   /** The name field a device without a name sees. */
@@ -185,12 +202,19 @@ export const STATES: readonly State[] = [
   lobby('new-failed', 'new-failed'),
   lobby('not-found', 'back-to-rooms'),
   ...ACCESS_STATES.map((name) => access(name)),
-  ...SETTINGS_STATES.map(({ name, ready }): State => ({ feature: 'settings', name, ready })),
+  // A phone's settings button is an item of the dock's menu.
+  ...SETTINGS_STATES.map(({ name, ready }): State => ({
+    feature: 'settings',
+    name,
+    ready,
+    phone: { ready: 'phone-more' },
+  })),
   ...ADDRESS_STATES.map((name): State => ({ feature: 'address', name, ready: 'status' })),
   ...TOPIC_STATES.map((name): State => ({ feature: 'topics', name, ready: 'status' })),
   ...SUMMARY_STATES.map((name): State => ({ feature: 'summary', name, ready: 'status' })),
   ...INSIGHTS_STATES.map((name): State => ({ feature: 'insights', name, ready: 'status' })),
   ...RAIL_STATES.map((name): State => ({ feature: 'rail', name, ready: 'status' })),
+  ...PHONE_STATES,
 ]
 
 export type Case = {
@@ -322,14 +346,16 @@ const SHOTS: readonly Case[] = [
     shot(`rail--${name}`, 1920, 'light', 'en'),
   ]),
   shot('rail--people', 360, 'light', 'en'),
-]
+  /** The phone frame's menu and sheets; its dark colours are the status and settled shots'. */
+  ...PHONE_STATES.map(({ name }) => shot(`phone--${name}`, 360, 'light', 'en')),
+].filter((item) => item.width !== 360 || item.state.phone !== null)
 
 const taken = new Set(SHOTS.map(nameOf))
 
 /** Every shot, then every state in every swept language on the narrowest container, for the overflow check. */
 export const ALL_CASES: readonly Case[] = [
   ...SHOTS,
-  ...STATES.filter((state) => state.press === undefined)
+  ...STATES.filter((state) => state.press === undefined && state.phone !== null)
     .flatMap((state) =>
       SWEPT.map((locale): Case => ({ state, width: 360, theme: 'light', locale, shot: false })),
     )

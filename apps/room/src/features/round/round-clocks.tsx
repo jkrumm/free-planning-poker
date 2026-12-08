@@ -50,6 +50,28 @@ export function RoundTimer(props: { readonly round: RoundView; readonly now: num
   )
 }
 
+/** The strip's clock on a phone: what is left of the round timer, or without one how long the round has run. */
+export function StripClock(props: { readonly round: RoundView; readonly now: number }) {
+  const { t } = useLingui()
+  const format = useFormat()
+  const { timerEndsAt, state } = props.round
+  if (timerEndsAt === null || state !== 'voting') return <Elapsed {...props} />
+  const left = secondsUntil(timerEndsAt, props.now)
+  const time = format.duration(left * 1000, 'clock')
+  const sentence = left === 0 ? t`Time is up` : t`Round timer, ${time} left`
+  return (
+    <span
+      role="timer"
+      aria-label={sentence}
+      data-testid="timer"
+      data-seconds={left}
+      className={left <= TIMER_WARNS_AT_S ? 'font-semibold tabular-nums' : 'tabular-nums'}
+    >
+      {time}
+    </span>
+  )
+}
+
 /** The countdown to an automatic reveal, which any seat may stop. */
 export function RevealCountdown(props: { readonly round: RoundView; readonly now: number }) {
   const { t } = useLingui()

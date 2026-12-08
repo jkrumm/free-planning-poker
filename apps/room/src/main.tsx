@@ -20,6 +20,8 @@ import { schemeOf } from './prefs.ts'
 import { createAppRouter } from './router.ts'
 
 const origin = window.location.origin
+/** The highest a phone is on its side, where the room's dock is a column at the right (shell/phone-frame.tsx). */
+const SIDE_HEIGHT = 430
 
 // First, so that what fails while the page starts is reported too.
 const telemetry = createBrowserTelemetry({
@@ -100,12 +102,15 @@ const env: AppEnv = {
   ),
   prefersDark: () => window.matchMedia('(prefers-color-scheme: dark)').matches,
   prefersReducedMotion: () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  shortLandscape: () => window.innerHeight <= SIDE_HEIGHT && window.innerWidth > window.innerHeight,
   watchSystem: (listener) => {
     const queries = ['(prefers-color-scheme: dark)', '(prefers-reduced-motion: reduce)'].map(
       (query) => window.matchMedia(query),
     )
     for (const query of queries) query.addEventListener('change', listener)
+    window.addEventListener('resize', listener)
     return () => {
+      window.removeEventListener('resize', listener)
       for (const query of queries) query.removeEventListener('change', listener)
     }
   },

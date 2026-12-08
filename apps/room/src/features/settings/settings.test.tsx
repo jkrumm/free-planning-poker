@@ -4,7 +4,7 @@ import { registerDom, unregisterDom } from '../../../test/dom.ts'
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
 const { ADDRESS, createWorld, openSeat } = await import('../../../test/harness.tsx')
-const { shown } = await import('../../../test/helpers.ts')
+const { press, shown } = await import('../../../test/helpers.ts')
 
 beforeAll(registerDom)
 afterAll(unregisterDom)
@@ -151,7 +151,7 @@ describe('the settings', () => {
 
   test('the profile renames the seat at once', async () => {
     const world = createWorld()
-    // Below 700 px the people list stays in the page while the settings sheet is open.
+    // Below 700 px the settings and the people are each a sheet.
     const ann = await openSeat(world, {
       path: `/room/${ADDRESS}`,
       ip: '203.0.113.26',
@@ -163,17 +163,31 @@ describe('the settings', () => {
       ip: '203.0.113.27',
       profile: 'Ben',
     })
-    await ann.click(ann.byId('open-settings'))
+    await ann.click(ann.byId('phone-more'))
+    // In the menu: ben's rail has a button of the same id.
+    await ann.click(document.querySelector('[role="menu"] [data-testid="open-settings"]')!)
     await ann.type(shown('profile-name'), '  Anna  ')
     await ann.submit(shown('profile-name'))
     expect(ben.allById('seat-name').map((name) => name.textContent)).toContain('Anna')
     expect(ann.env.store.profile.get()?.name).toBe('Anna')
-    // The people rail's own field holds the new name, so it cannot send the old one back.
-    expect((ann.byId('rename-input') as HTMLInputElement).value).toBe('Anna')
+    await press(world, 'Escape')
+    await ann.click(ann.byId('phone-people'))
+    // The people's own field holds the new name, so it cannot send the old one back.
+    expect(
+      document.querySelector<HTMLInputElement>(
+        '[data-testid="panel-sheet"] [data-testid="rename-input"]',
+      )?.value,
+    ).toBe('Anna')
+    await press(world, 'Escape')
 
     await ben.type(ben.byId('rename-input'), 'Benno')
     await ben.submit(ben.byId('rename'))
-    expect(ann.allById('seat-name').map((name) => name.textContent)).toContain('Benno')
+    await ann.click(ann.byId('phone-people'))
+    expect(
+      [...document.querySelectorAll('[data-testid="panel-sheet"] [data-testid="seat-name"]')].map(
+        (name) => name.textContent,
+      ),
+    ).toContain('Benno')
     await ann.unmount()
     await ben.unmount()
   })

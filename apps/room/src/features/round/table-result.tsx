@@ -13,6 +13,8 @@ import { useRoomContext } from '../../shell/room-context.tsx'
 export function TableResult(props: {
   readonly round: RoundView
   readonly topic: Topic | undefined
+  /** In a phone's sheet, where every card to settle on is a thumb's target. */
+  readonly touch?: boolean
 }) {
   const { t } = useLingui()
   const { run } = useRoomContext()
@@ -41,12 +43,13 @@ export function TableResult(props: {
       <fieldset
         aria-label={t`Set the final value`}
         data-testid="final-values"
-        className="flex flex-wrap gap-1"
+        className={props.touch === true ? 'flex flex-wrap gap-x-3 gap-y-4' : 'flex flex-wrap gap-1'}
       >
         {round.deck.cards.map((card) => (
           <Button
             key={card.label}
-            size="sm"
+            size={props.touch === true ? 'md' : 'sm'}
+            className={props.touch === true ? 'min-w-11' : undefined}
             data-testid="final-value"
             data-card={card.label}
             onClick={() =>

@@ -87,11 +87,11 @@ The layout follows the width of the room container, by container queries, so a n
 |-|-|-|-|
 | 1280 px and more | ring of seats around a superellipse table, across the whole width, its result in a column beside it | docked along the bottom, a shallow arc | an icon rail on the right (People, Topics, Insights, Settings), one panel at a time, 400 px (320 to 560 by its handle), pushing the table, which slides to its new place |
 | 700 to 1279 px | ring, smaller seats from under 1100 px | docked | the same rail; an open panel lies over the table |
-| under 700 px | no ring: a status strip, then a seat grid of four or five columns | bottom sheet with two rows of large cards | full-screen sheets; the result is one |
+| under 700 px, and a phone on its side | the ring in a box of its own between a pinned bar with a status strip and the bottom dock; it scrolls from about 10 players | pinned in the bottom dock over the action bar (people, the next step, a menu); a right column on its side | full-screen sheets; the result is one |
 
 ![Room layout at three container widths](img/layouts.svg)
 
-The room is designed and polished for 3 to 9 players at a laptop's width: in v1, 92 % of the last year's rounds had 2 to 9 voters, 4.7 % had 10 to 16, and 36 rounds had more (28 at most). From 10 players the room may step down to smaller seats and to the grid, where the picked table draws the line; 10 to 30 must work, not shine. The grid also replaces the ring when the container is under 700 px wide. A Table/Grid switch overrides the automatic choice and replaces v1's "prefer card view".
+The room is designed and polished for 3 to 9 players at a laptop's width: in v1, 92 % of the last year's rounds had 2 to 9 voters, 4.7 % had 10 to 16, and 36 rounds had more (28 at most). From 10 players the room may step down to smaller seats and to the grid, where the picked table draws the line; 10 to 30 must work, not shine. A Table/Grid switch overrides the automatic choice and replaces v1's "prefer card view".
 
 Seats are spaced by arc length around the table edge, with the viewer always at the bottom centre. The geometry is therefore a pure function of seat count and container size, and it is tested without a browser.
 

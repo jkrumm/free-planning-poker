@@ -50,6 +50,16 @@ export type RoomContextValue = {
   readonly contentDrawn: () => void
 }
 
+/**
+ * The place in the phone frame's bottom dock that the table's hand goes to (table-stage.tsx): `undefined` where there is
+ * no phone frame, `null` until the dock is on the page.
+ */
+const DockSlot = createContext<HTMLElement | null | undefined>(undefined)
+
+export const DockSlotProvider = DockSlot.Provider
+
+export const useDockSlot = (): HTMLElement | null | undefined => useContext(DockSlot)
+
 const RoomContext = createContext<RoomContextValue | null>(null)
 
 export const RoomContextProvider = RoomContext.Provider

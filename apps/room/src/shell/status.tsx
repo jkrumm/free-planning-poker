@@ -10,7 +10,7 @@ import { useAppEnv } from '../app-env.tsx'
 import { useRoomContext } from './room-context.tsx'
 
 /** The status in one word or two, for the chip in the bar. */
-const WORD = {
+export const WORD = {
   connecting: msg`Connecting`,
   locked: msg`Locked`,
   'changed-hands': msg`New room here`,
@@ -22,7 +22,7 @@ const WORD = {
   gone: msg`No seat`,
 } as const
 
-const TONE = {
+export const TONE = {
   connecting: 'neutral',
   locked: 'neutral',
   'changed-hands': 'neutral',

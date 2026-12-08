@@ -3,7 +3,8 @@ import { useLingui } from '@lingui/react/macro'
 import { Card, CardBand } from 'basalt-ui/ui/card'
 import { Sheet, SheetContent } from 'basalt-ui/ui/sheet'
 import type { ComponentType, ReactNode } from 'react'
-import { contributions, useFeatures } from './registry.ts'
+import { PeopleList } from './people-rail.tsx'
+import { contributions, phoneDocks, useFeatures } from './registry.ts'
 import type { RoomLayout } from './room-context.tsx'
 
 /** Under 700 px of room width a sheet takes the whole screen; from there it opens at the side. */
@@ -42,25 +43,56 @@ function RoomSheet(props: {
   )
 }
 
-/** The panel a person opened from the menu, below 700 px of room width. */
+/**
+ * The panel a person opened from the dock, below 700 px of room width: a feature's, the people under the room's whole
+ * name with what a dock says of them above, or a dock's result.
+ */
 export function PanelSheet(props: {
   readonly feature: string | null
   readonly onClose: () => void
   readonly layout: RoomLayout
+  /** The room's name, which the phone's bar may cut. */
+  readonly room: string
 }) {
   const { i18n } = useLingui()
   const features = useFeatures()
+  const people = props.feature === 'people'
+  const result =
+    props.feature === 'result' ? phoneDocks(features).map((dock) => dock.result)[0] : undefined
   const found = features.find((feature) => feature.id === props.feature)?.panel
+  const shown = result ?? found
   return (
     <RoomSheet
-      open={found !== undefined}
+      open={people || shown !== undefined}
       onClose={props.onClose}
       layout={props.layout}
-      title={found === undefined ? '' : i18n._(found.title)}
+      title={people ? props.room : shown === undefined ? '' : i18n._(shown.title)}
       kind="panel"
     >
-      {found === undefined ? null : <found.Panel />}
+      {people ? (
+        <People />
+      ) : result !== undefined ? (
+        <result.Result />
+      ) : found === undefined ? null : (
+        <found.Panel />
+      )}
     </RoomSheet>
+  )
+}
+
+function People() {
+  const features = useFeatures()
+  return (
+    <>
+      {phoneDocks(features).map(({ feature, People }) => (
+        <People key={feature} />
+      ))}
+      <Card>
+        <div className="px-2 py-3">
+          <PeopleList facts />
+        </div>
+      </Card>
+    </>
   )
 }
 

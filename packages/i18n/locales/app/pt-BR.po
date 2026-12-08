@@ -58,10 +58,13 @@ msgid "Room menu"
 msgstr "Menu da sala"
 
 #: ../../apps/room/src/shell/panel-rail/rail.tsx
-#: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "People"
 msgstr "Pessoas"
+
+#: ../../apps/room/src/shell/phone-frame.tsx
+msgid "More"
+msgstr "Mais"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/table-entry.ts
@@ -382,6 +385,10 @@ msgstr "O servidor está reiniciando"
 msgid "Decided"
 msgstr "Decidido"
 
+#: ../../apps/room/src/shell/phone-frame.tsx
+msgid "People: {present}/{seated}"
+msgstr "Pessoas: {present}/{seated}"
+
 #: ../../apps/room/src/components/route-error.tsx
 msgid "Something went wrong"
 msgstr "Algo deu errado"
@@ -507,6 +514,7 @@ msgstr "Carta virada para baixo"
 
 #: ../../apps/room/src/shell/bar.tsx
 #: ../../apps/room/src/shell/panel-rail/rail.tsx
+#: ../../apps/room/src/shell/phone-frame.tsx
 #: ../../apps/room/src/shell/room-shell.tsx
 #: ../../apps/room/src/shell/sheets.tsx
 msgid "Settings"
@@ -544,6 +552,10 @@ msgstr "{seconds, plural, one {Revelando em # segundo} many {Revelando em # segu
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "The room did not accept that. Try again."
 msgstr "A sala não aceitou isso. Tente de novo."
+
+#: ../../apps/room/src/shell/phone-frame.tsx
+msgid "{present}/{seated}"
+msgstr "{present}/{seated}"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Out of date"
