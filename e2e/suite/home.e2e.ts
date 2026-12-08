@@ -66,6 +66,28 @@ test('pin moves a room to the top; remove takes it off and undo brings it back',
   await expect(rows(owner.page).first()).toHaveAttribute('data-pinned', 'true')
 })
 
+test('a room that answers late moves nothing under the finger', async ({ room }) => {
+  const { seats } = await room(1)
+  const [owner] = seats
+  if (owner === undefined) throw new Error('one seat')
+  const page = owner.page
+  await visit(page, await create(page))
+  // The two rows are drawn from the device at once; what their addresses answer arrives when the network does.
+  const { promise: answered, resolve: answer } = Promise.withResolvers<void>()
+  await page.route('**/api/rooms/*', async (route) => {
+    await answered
+    await route.continue()
+  })
+  await page.goto('/room')
+  await expect(rows(page)).toHaveCount(2)
+  await page.evaluate(() => document.fonts.ready)
+  const join = page.getByTestId('join')
+  const before = await join.boundingBox()
+  answer()
+  await expect(rows(page).getByTestId('recent-count')).toHaveCount(2)
+  expect(await join.boundingBox()).toEqual(before)
+})
+
 test(
   'Start planning books a name; a full link, a spaced number and that name each open their room',
   { tag: '@smoke' },
