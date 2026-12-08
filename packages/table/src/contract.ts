@@ -77,7 +77,7 @@ export type TableEffect = {
   /** `null`: at the table, not at a seat. */
   readonly to: SeatIndex | null
   readonly emoji: string
-  /** When it arrived, on the clock of `now`. */
+  /** When it arrived, as the host stamped it: not on the clock of `now`, so no table compares the two. */
   readonly at: number
 }
 
