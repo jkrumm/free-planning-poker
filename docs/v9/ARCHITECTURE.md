@@ -442,6 +442,8 @@ Three channels, each with one job.
 
 Server metrics: `fpp.ws.connections.active`, `fpp.room.active`, `fpp.room.seats` (histogram), `fpp.command.duration`, `fpp.fanout.duration`, `fpp.ws.closed` by code, `fpp.ws.resumed`, `fpp.deploy.handoff.duration`, `fpp.command.rejected` by reason, `fpp.room.numbers_exhausted` (a new room refused because no drawn number could be taken). Labels are `build` and fixed enums only.
 
+Seat events are log records, not metrics: `fpp.seat.joined`, `fpp.seat.left`, `fpp.seat.kicked` and `fpp.seat.reconnected`, with no attribute but the event name, so a table's presence is counted with no name, room or seat index (invariant 11).
+
 Browser telemetry is errors and connection state only: uncaught exceptions, rejected promises and the connection state changes of `@fpp/room-client`, sent as OTLP logs to `/api/otel` with a session id that lives in memory for one page load. No replay, no field web vitals; performance is held by lab budgets in CI.
 
 **Umami.** Events are named in `@fpp/telemetry` and nowhere else, and sent with `umami.track` by the client that caused them: `landing_cta`, `room_created`, `room_joined` (seat bucket), `invite_copied`, `vote_cast` (first in room), `round_revealed` (votes bucket, consensus), `topic_decided` (how), `room_locked`, `summary_exported`, `pwa_installed`, `embed_loaded`. For the person who creates a room, page views and events come from one browser session, so Umami's own funnel shows landing → room created → invite copied → first vote → first reveal without a join of ours. A person who joins by link enters at `room_joined`. Three rules keep it clean:

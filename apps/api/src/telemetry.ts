@@ -16,6 +16,10 @@ const EVENTS: Record<RuntimeEvent, EventName> = {
   room_released: EVENT.ROOM_RELEASED,
   room_lost: EVENT.ROOM_LOST,
   round_revealed: EVENT.ROUND_REVEALED,
+  seat_joined: EVENT.SEAT_JOINED,
+  seat_left: EVENT.SEAT_LEFT,
+  seat_kicked: EVENT.SEAT_KICKED,
+  seat_reconnected: EVENT.SEAT_RECONNECTED,
 }
 
 export type ApiTelemetry = {

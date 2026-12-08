@@ -151,7 +151,15 @@ export type CommandOutcome =
   | { readonly ok: false; readonly reason: NackReason | 'internal' }
 
 /** What happened to a room that an operator may want to count. */
-export type RuntimeEvent = 'room_loaded' | 'room_released' | 'room_lost' | 'round_revealed'
+export type RuntimeEvent =
+  | 'room_loaded'
+  | 'room_released'
+  | 'room_lost'
+  | 'round_revealed'
+  | 'seat_joined'
+  | 'seat_left'
+  | 'seat_kicked'
+  | 'seat_reconnected'
 
 /**
  * The runtime's telemetry. The adapter maps these onto the names of `@fpp/telemetry`; nothing passed here carries a

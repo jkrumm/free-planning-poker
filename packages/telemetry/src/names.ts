@@ -66,6 +66,13 @@ export const EVENT = {
   ROOM_RELEASED: 'fpp.room.released',
   ROOM_LOST: 'fpp.room.lost',
   ROUND_REVEALED: 'fpp.round.revealed',
+  /** A seat taken at a table by its first hello. No name, no index: a seat is counted, never named. */
+  SEAT_JOINED: 'fpp.seat.joined',
+  /** A seat that left, by its own command or when its hold ended. */
+  SEAT_LEFT: 'fpp.seat.left',
+  SEAT_KICKED: 'fpp.seat.kicked',
+  /** A seat that came back after it showed reconnecting. Inside the grace it records nothing. */
+  SEAT_RECONNECTED: 'fpp.seat.reconnected',
   /** The browser's room connection changed state. */
   CONNECTION_CHANGED: 'fpp.connection.changed',
 } as const
