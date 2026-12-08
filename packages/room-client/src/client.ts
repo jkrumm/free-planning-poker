@@ -89,6 +89,8 @@ export type RoomClientState = {
   readonly codeRefused: boolean
   /** In status `locked`: until when, on the client's clock, the room takes no password after too many wrong ones. */
   readonly pausedUntil: number | null
+  /** When the last `welcome` arrived, on the client's clock, `null` before any. */
+  readonly welcomedAt: number | null
   /** In status `changed-hands`: when this device remembers the room as created, and when the address's room was. */
   readonly changedHands: { readonly remembered: number; readonly found: number } | null
   /** Reactions and pokes of the last `EFFECT_TTL_MS`, oldest first. */
@@ -151,6 +153,7 @@ const INITIAL: RoomClientState = {
   ownVote: null,
   closeCode: null,
   build: null,
+  welcomedAt: null,
   codeRefused: false,
   pausedUntil: null,
   changedHands: null,
@@ -187,6 +190,8 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
   let generation = 0
   let welcomed = false
   let heard = 0
+  /** The seat is leaving of its own accord, here or in another tab: the 1000 that follows is no loss. */
+  let leaving = false
   let sentToken: string | null = null
   let sentCode: string | undefined
 
@@ -215,7 +220,8 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
   let lossTimer: unknown = null
   let stableTimer: unknown = null
   let connectTimer: unknown = null
-  let watchdogTimer: unknown = null
+  let pingTimer: unknown = null
+  let pongTimer: unknown = null
 
   const clear = (handle: unknown) => {
     if (handle !== null) timers.clearTimeout(handle)
@@ -307,9 +313,11 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     generation += 1
     welcomed = false
     clear(connectTimer)
-    clear(watchdogTimer)
+    clear(pingTimer)
+    clear(pongTimer)
     connectTimer = null
-    watchdogTimer = null
+    pingTimer = null
+    pongTimer = null
     if (old === null) return
     old.onopen = null
     old.onmessage = null
@@ -367,11 +375,12 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
       if (mine !== generation) return
       heard = timers.now()
       transmit(hello())
-      armWatchdog(mine)
     }
     ws.onmessage = (message) => {
       if (mine !== generation) return
       heard = timers.now()
+      clear(pongTimer)
+      pongTimer = null
       if (typeof message.data === 'string') receive(message.data)
     }
     ws.onclose = (closing) => {
@@ -381,14 +390,16 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     ws.onerror = null
   }
 
-  function armWatchdog(mine: number, wait: number = WAITS.silenceMs) {
-    clear(watchdogTimer)
-    watchdogTimer = timers.setTimeout(() => {
+  /** Pings the welcomed socket and gives it up when nothing at all comes back in time. */
+  function schedulePing(mine: number) {
+    pingTimer = timers.setTimeout(() => {
       if (mine !== generation) return
-      const silent = timers.now() - heard
-      if (silent >= WAITS.silenceMs) dropped()
-      else armWatchdog(mine, WAITS.silenceMs - silent)
-    }, wait)
+      transmit({ frame: 'ping' })
+      pongTimer = timers.setTimeout(() => {
+        if (mine === generation) dropped()
+      }, WAITS.pongWithinMs)
+      schedulePing(mine)
+    }, WAITS.pingEveryMs)
   }
 
   /** The socket is given up without a close frame: no welcome, no sign of life, a gap in `seq`. */
@@ -433,6 +444,11 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     clear(stableTimer)
     stableTimer = null
     set({ closeCode })
+    // A proxy or a deploy closes with 1000 too: only the seat's own leave makes it final, else it is a lost connection.
+    if (closeCode === 1000 && leaving) {
+      forgetSeat()
+      return stop('gone')
+    }
     switch (closeCode) {
       case CLOSE_CODES.version_unsupported:
         return stop('reload-required')
@@ -440,10 +456,11 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
         forgetSeat()
         return stop('kicked')
       case CLOSE_CODES.expired:
-        // A token the room does not know: sit down again. A first hello refused the same way means no live room.
+        // A token the room does not know: sit down again, with the table still shown until the new welcome. A first
+        // hello refused the same way means no live room.
         if (!sawSeat) return stop('gone')
         forgetSeat()
-        set({ status: 'connecting', view: null })
+        startLossTimer()
         return openSocket()
       case CLOSE_CODES.access_required: {
         const pause = parsePauseReason(reason)
@@ -467,10 +484,9 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
           const primary = state.view?.room.slug
           if (primary !== undefined) store.recent.update(primary, { code: null })
         }
-        if (sawSeat) {
-          forgetSeat()
-          set({ view: null })
-        }
+        if (sawSeat) forgetSeat()
+        // No table behind a locked door, one kept over a 4004 included.
+        set({ view: null })
         if (newerLink) return openSocket()
         code = undefined
         set({
@@ -483,9 +499,6 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
         startLossTimer()
         set({ status: state.status === 'live' ? 'draining' : state.status })
         return scheduleReconnect(drainDelay(ports.random))
-      case 1000:
-        forgetSeat()
-        return stop('gone')
       default:
         startLossTimer()
         return scheduleReconnect(backoffDelay(attempt++, ports.random))
@@ -544,8 +557,11 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
   function welcome(frame: Extract<ServerFrame, { frame: 'welcome' }>) {
     if (state.status === 'locked' || halted) return
     welcomed = true
+    // The seat is here: whatever leave was under way did not happen.
+    leaving = false
     clear(connectTimer)
     connectTimer = null
+    if (pingTimer === null) schedulePing(generation)
     clear(lossTimer)
     lossTimer = null
     clear(stableTimer)
@@ -567,6 +583,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
       status: 'live',
       view: frame.view,
       seq: frame.seq,
+      welcomedAt: timers.now(),
       codeRefused: false,
       build: typeof frame.build === 'string' ? frame.build : null,
     })
@@ -594,7 +611,8 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
 
   function applyEvent(frame: Extract<ServerFrame, { frame: 'evt' }>) {
     const view = state.view
-    if (view === null || frame.seq <= lastSeq) return
+    // After a 4004 the old view is still shown: nothing applies to it before the new welcome.
+    if (!welcomed || view === null || frame.seq <= lastSeq) return
     if (frame.seq !== lastSeq + 1) return dropped()
     const { frame: _frame, seq: _seq, ...rest } = frame
     let next = evolveView(view, rest as Event)
@@ -606,6 +624,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
         rest.payload.role === 'spectator')
     )
       confirmed = null
+    if (rest.type === 'seat.left' && rest.payload.seat === view.self) leaving = true
     // The seat's own card comes from its command: an ack that beat its event waited here, so the order of votes stays the server's.
     if (rest.type === 'poker.voted' && rest.payload.seat === next.self)
       next = ownCard(next, rest.payload.round)
@@ -626,6 +645,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     const entry = pending.get(id)
     if (entry === undefined) return
     pending.delete(id)
+    if (entry.command.type === 'seat.leave' && !result.ok) leaving = false
     if (id === latestVote) {
       latestVote = null
       if (result.ok) settleVote(entry.command)
@@ -689,6 +709,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
       const entry: Entry = { id, command, sentAt: timers.now(), resolve }
       pending.set(id, entry)
       if (queued) latestVote = id
+      if (command.type === 'seat.leave') leaving = true
       if (live) transmitEntry(entry)
       publishPending()
     })

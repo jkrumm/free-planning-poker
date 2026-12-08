@@ -11,8 +11,10 @@ export const WAITS = {
   reconnectingAfterMs: 3_000,
   /** A socket with no `welcome` after this long is given up. */
   connectTimeoutMs: 10_000,
-  /** A socket that heard nothing, pings included, for this long is dead (the server pings every 25 s). */
-  silenceMs: 60_000,
+  /** A welcomed socket is pinged this often (the server pings every 25 s on its own). */
+  pingEveryMs: 15_000,
+  /** A ping that no frame follows within this long means the socket is dead. */
+  pongWithinMs: 8_000,
   /** A page that becomes visible after this much silence replaces its socket without waiting. */
   staleMs: 30_000,
 } as const

@@ -1,0 +1,3 @@
+kind: Fixed
+body: A dead connection to a room is noticed within about 25 seconds and restored by itself, and the "Connection lost" notice no longer pushes the room down.
+time: 2026-12-08T10:10:00+01:00
