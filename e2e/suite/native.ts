@@ -54,7 +54,6 @@ function startApi(options: {
   readonly port: number
   readonly databaseUrl: string
   readonly visitorKey: string
-  readonly feedbackDoor?: { readonly url: string; readonly token: string } | undefined
 }): Promise<Api> {
   const baseURL = `http://127.0.0.1:${options.port}`
   // Only what the process is given: nothing of the caller's environment (OTLP, a client-IP header) leaks in.
@@ -66,12 +65,6 @@ function startApi(options: {
     DATABASE_URL: options.databaseUrl,
     VISITOR_KEY: options.visitorKey,
     ALLOWED_ORIGINS: baseURL,
-    ...(options.feedbackDoor === undefined
-      ? {}
-      : {
-          FACTORY_FEEDBACK_URL: options.feedbackDoor.url,
-          FACTORY_FEEDBACK_TOKEN: options.feedbackDoor.token,
-        }),
     ROOM_APP_DIR: ROOM_APP,
     MIGRATE_ON_START: 'true',
     MIGRATIONS_DIR: MIGRATIONS,
@@ -129,11 +122,7 @@ export type NativeStack = {
 }
 
 /** A private Postgres and an API process on `port`, with the exit guard that leaves nothing behind. */
-export async function startNative(options: {
-  readonly port: number
-  /** The factory's door the API's feedback route posts to (`door.ts`); unset, the route answers 503 as a self-hoster's does. */
-  readonly feedbackDoor?: { readonly url: string; readonly token: string } | undefined
-}): Promise<NativeStack> {
+export async function startNative(options: { readonly port: number }): Promise<NativeStack> {
   const postgres = await startTestCluster()
   const visitorKey = randomBytes(32).toString('hex')
   const launch = () =>
@@ -141,7 +130,6 @@ export async function startNative(options: {
       port: options.port,
       databaseUrl: postgres.url,
       visitorKey,
-      feedbackDoor: options.feedbackDoor,
     })
   let api: Api
   try {

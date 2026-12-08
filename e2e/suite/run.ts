@@ -15,7 +15,6 @@ import { spawn, spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { resolve } from 'node:path'
 import { buildNative, startNative } from './native.ts'
-import { type Door, startDoor } from './door.ts'
 import { freePort } from 'basalt-server/test/node'
 
 const root = resolve(import.meta.dirname, '../..')
@@ -24,8 +23,6 @@ if (mode !== 'native' && mode !== 'image')
   throw new Error(`E2E_MODE is "native" or "image", got "${mode}"`)
 const port = await freePort()
 const baseURL = `http://127.0.0.1:${port}`
-// The native run's factory door: the feedback test reads what the API sent it. The image run has none yet (its compose file reaches the host through no name).
-const door: Door | undefined = mode === 'native' ? startDoor(await freePort()) : undefined
 const build = process.env['E2E_NO_BUILD'] === undefined
 const image = build ? `fpp-api:e2e-${process.pid}` : (process.env['E2E_IMAGE'] ?? 'fpp-api:local')
 const env = {
@@ -34,7 +31,6 @@ const env = {
   // A local run is measured against the slot's memory budget (2 GiB): two workers peak at 2.1 GiB, one at 1.3 GiB. CI's hosted runners keep two.
   E2E_WORKERS: process.env['E2E_WORKERS'] ?? (mode === 'native' ? '1' : '2'),
   E2E_BASE_URL: baseURL,
-  ...(door === undefined ? {} : { E2E_FEEDBACK_DOOR: door.origin }),
   V9_PROJECT: `fpp-e2e-${process.pid}`,
   FPP_PORT: String(port),
   FPP_IMAGE: image,
@@ -79,7 +75,7 @@ process.on('exit', () => {
 
 const runNative = async (): Promise<number> => {
   if ((await buildNative()) !== 0) throw new Error('the room app or the API did not build')
-  const native = await startNative({ port, feedbackDoor: door })
+  const native = await startNative({ port })
   stack = { down: () => native.stop(), downSync: () => undefined }
   const code = await playwright()
   if (code !== 0) console.log(`==> API output\n${native.current().output()}`)
@@ -113,6 +109,5 @@ try {
   code = await (mode === 'native' ? runNative() : runImage())
 } finally {
   await cleanup()
-  door?.stop()
 }
 process.exit(code)
