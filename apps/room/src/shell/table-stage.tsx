@@ -22,7 +22,8 @@ const TICK_MS = 250
 
 /**
  * The table in the box the layout gives it, with the room's view, the person's preferences and the catalogue's words. It
- * is docked: the round dock under it shows the topic, the timer, the reveal and what follows it (features/round).
+ * is docked: the round dock under it shows the topic and the timer (features/round), and the table's centre offers the
+ * next step, as the dock does.
  */
 export function TableStage() {
   const env = useAppEnv()

@@ -268,6 +268,20 @@
   text-wrap: balance;
 }
 
+/* The reveal and the quiet Reset under it; a finger gets 16 px between them, so their 44 px hit areas stay apart. */
+.nextStep {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 1.5);
+}
+
+@media (pointer: coarse) {
+  .nextStep {
+    gap: calc(var(--basalt-space) * 4);
+  }
+}
+
 .potActions {
   display: flex;
   flex-wrap: wrap;
@@ -754,12 +768,6 @@
 /* One step at the end of its line: the next topic, also when it stands alone (the round is decided). */
 .actionsFill > button:last-child {
   margin-inline-start: auto;
-}
-
-/* A docked table's only step is the cards to decide on: at the end too. */
-.actionsFill > .decide:only-child,
-.actionsFill > .settles:only-child {
-  justify-content: flex-end;
 }
 
 /* A host with no word for Decide: each card keeps its whole sentence, two to a line on a narrow box. */

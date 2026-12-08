@@ -87,16 +87,16 @@ export type LayoutInput = {
 /**
  * The lines of the next steps on a narrow box, counted rather than left to the browser, so they stand inside the box
  * in every language: the cards to decide on (one group on one line, whole sentences two to a line), then vote again
- * and the next topic, which a docked table leaves to its host.
+ * and the next topic.
  */
-export function stepLines({ docked = false, settles }: LayoutInput): number {
+export function stepLines({ settles }: LayoutInput): number {
   const offered =
     settles === undefined || settles.count === 0
       ? 0
       : settles.grouped
         ? 1
         : Math.ceil(settles.count / 2)
-  return Math.max(1, offered + (docked ? 0 : 1))
+  return offered + 1
 }
 
 const clamp = (low: number, value: number, high: number) => Math.min(high, Math.max(low, value))

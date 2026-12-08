@@ -231,7 +231,7 @@ async function walk(page: Page): Promise<{ intents: string[]; stops: number }> {
 
 test('floor: every intent is reachable by keyboard', async ({ page }) => {
   const states = [
-    { scenario: '9-voting', wants: ['vote', 'clear', 'reveal', 'react', 'kick'] },
+    { scenario: '9-voting', wants: ['vote', 'clear', 'reveal', 'reset', 'react', 'kick'] },
     { scenario: '9-countdown', wants: ['cancel'] },
     { scenario: '9-split-reveal', wants: ['settle', 'revote', 'next'] },
   ]
