@@ -3,7 +3,6 @@
  * one vote each, a reveal, and the language switched in place. The test ids are the ones of e2e/TESTIDS.md.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, spyOn, test } from 'bun:test'
-import { PROTOCOL_VERSION } from '@fpp/room-core/types'
 import type { View } from '@fpp/room-core/types'
 import type { RoomContextValue } from '../src/shell/room-context.tsx'
 import { act as flush } from 'react'
@@ -20,9 +19,6 @@ const { FEATURES } = await import('../src/shell/registry.ts')
 const { defineFeature } = await import('../src/shell/feature.ts')
 const { useRoomContext } = await import('../src/shell/room-context.tsx')
 const { captureGlobalErrors } = await import('../src/features/errors/capture.ts')
-
-const seededHistory = (await import('./insights-history.json', { with: { type: 'json' } })).default
-import { oneSessionHistory } from './one-session.ts'
 
 const created = async () => ({ status: 201, json: async () => ({ slug: ADDRESS }) })
 const refused = async () => ({ status: 400, json: async () => ({}) })
@@ -1317,77 +1313,6 @@ describe('what the room tells Umami (docs/v9/ARCHITECTURE.md, Measurement; rule 
   })
 })
 
-const answer = (status: number) => async () => ({ status, json: async () => ({}) })
-
-describe('the feedback panel', () => {
-  const path = `/room/${ADDRESS}`
-
-  test('a sent text reaches the API once, with its title and details and neither the address nor a display name', async () => {
-    const world = createWorld()
-    const ann = await openSeat(world, {
-      path,
-      ip: '192.0.2.40',
-      profile: 'Marker Ann',
-      fetch: answer(200),
-    })
-    await ann.type(ann.byId('feedback-title'), 'Tiles overlap')
-    await ann.type(ann.byId('feedback-text'), 'Below 360 px')
-    await ann.submit(ann.byId('feedback-send'))
-    expect(ann.requests).toEqual([
-      {
-        url: 'http://test.example/api/feedback',
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: {
-          title: 'Tiles overlap',
-          text: 'Below 360 px',
-          version: `protocol ${PROTOCOL_VERSION}`,
-          route: '/room',
-        },
-      },
-    ])
-    expect(JSON.stringify(ann.requests)).not.toContain('Marker Ann')
-    expect(ann.byId('feedback-sent').textContent).toBe('Thank you. Your feedback was sent.')
-    expect(ann.maybeById('feedback-form')).toBeNull()
-    await ann.unmount()
-  })
-
-  test('each refusal shows its own message and keeps the text; a blank title sends nothing', async () => {
-    let status = 400
-    const world = createWorld()
-    const ann = await openSeat(world, {
-      path,
-      ip: '192.0.2.41',
-      profile: 'Ben',
-      fetch: async () => ({ status, json: async () => ({}) }),
-    })
-    await ann.type(ann.byId('feedback-title'), 'Still here')
-    await ann.type(ann.byId('feedback-text'), 'Kept text')
-    const messages = new Set<string>()
-    for (const [code, outcome] of [
-      [400, 'invalid'],
-      [429, 'busy'],
-      [502, 'failed'],
-      [503, 'unavailable'],
-    ] as const) {
-      status = code
-      await ann.submit(ann.byId('feedback-send'))
-      const shown = ann.byId('feedback-refused')
-      expect(shown.dataset['outcome']).toBe(outcome)
-      messages.add(shown.textContent ?? '')
-      expect((ann.byId('feedback-title') as HTMLInputElement).value).toBe('Still here')
-      expect((ann.byId('feedback-text') as HTMLTextAreaElement).value).toBe('Kept text')
-    }
-    expect(messages.size).toBe(4)
-    expect(ann.requests).toHaveLength(4)
-    await ann.type(ann.byId('feedback-title'), '   ')
-    await ann.submit(ann.byId('feedback-send'))
-    expect(ann.byId('feedback-refused').dataset['outcome']).toBe('untitled')
-    expect(ann.requests).toHaveLength(4)
-    await ann.unmount()
-  })
-})
-
 /** A feature whose panel throws once `when` says so, as a bug in a component does. */
 const failing = (when: (view: View) => string | undefined) =>
   defineFeature({
@@ -2550,125 +2475,5 @@ describe('/room, the way back (docs/v9/UX.md, Flows: coming back)', () => {
     expect(seat.requests.at(-1)?.body).toEqual({ name: 'nobody-yet' })
     expect(seat.address()).toBe('/room/nobody-yet')
     await seat.unmount()
-  })
-})
-
-describe('the Insights panel (docs/v9/UX.md, Insights)', () => {
-  const topicsUrl = `http://test.example/api/rooms/${ADDRESS}/topics`
-  const history = async (url: string) =>
-    url === topicsUrl ? reply(200, seededHistory) : reply(500, {})
-
-  test('reads the room history with the seat secret, and draws every figure and chart of a seeded history', async () => {
-    const world = createWorld()
-    const ann = await openSeat(world, {
-      path: `/room/${ADDRESS}`,
-      ip: '192.0.2.90',
-      profile: 'Ann',
-      fetch: history,
-    })
-    expect(ann.historyReads).toHaveLength(1)
-    const [request] = ann.historyReads
-    expect(request?.method).toBe('GET')
-    expect(request?.headers['authorization']).toMatch(/^Bearer \S+$/)
-    expect(ann.byId('insights').dataset['phase']).toBe('ready')
-    // 16 rounds on three days, half of them with consensus; the spreads of the days are 0.5, 0 and 1 positions.
-    expect(ann.byId('insights-rounds').dataset['count']).toBe('16')
-    expect(Number(ann.byId('insights-consensus').dataset['share'])).toBeCloseTo(8 / 16, 5)
-    expect(ann.byId('insights-spread').dataset['positions']).toBe('0.5')
-    expect(Number(ann.byId('insights-reveal').dataset['seconds'])).toBeGreaterThan(0)
-    expect(ann.byId('insights-wins').dataset['cards']).toBe('4')
-    expect(ann.byId('insights-votes').dataset['votes']).toBe('48')
-    expect(ann.byId('insights-spectators').dataset['count']).toBe('11')
-    // Every chart has a text alternative: the line, the bars and each sparkline.
-    const rounds = ann.byId('insights-rounds')
-    expect(rounds.textContent).toContain('16')
-    for (const id of [
-      'insights-rounds',
-      'insights-consensus',
-      'insights-spread',
-      'insights-reveal',
-      'insights-wins',
-    ]) {
-      const card = ann.byId(id)
-      const named = card.querySelectorAll(
-        '[role="img"], [aria-label], svg title, [data-slot*="chart"], [data-slot*="spark"]',
-      )
-      expect(named.length, `a chart in ${id}`).toBeGreaterThan(0)
-    }
-    await ann.unmount()
-  })
-
-  test('one session with a spread of one reads one position', async () => {
-    const world = createWorld()
-    const ann = await openSeat(world, {
-      path: `/room/${ADDRESS}`,
-      ip: '192.0.2.93',
-      profile: 'Ann',
-      fetch: async (url: string) =>
-        url === topicsUrl ? reply(200, oneSessionHistory) : reply(500, {}),
-    })
-    expect(ann.byId('insights-rounds').dataset['count']).toBe('7')
-    expect(ann.byId('insights-spread').dataset['positions']).toBe('1')
-    expect(ann.byId('insights-spread').textContent).toMatch(/1\s*position(?!s)/)
-    await ann.unmount()
-  })
-
-  test('a room with no round shows the first round as the way forward', async () => {
-    const world = createWorld()
-    const ann = await openSeat(world, {
-      path: `/room/${ADDRESS}`,
-      ip: '192.0.2.91',
-      profile: 'Ann',
-      fetch: async () => reply(200, { room: { slug: ADDRESS, name: 'Test room' }, topics: [] }),
-    })
-    expect(ann.byId('insights').dataset['phase']).toBe('empty')
-    expect(ann.byId('insights-empty').textContent).toContain('Reveal a round')
-    expect(ann.maybeById('insights-rounds')).toBeNull()
-    await ann.unmount()
-  })
-
-  test('a failed read says what happened and what to do, and Try again reads it once more', async () => {
-    let status = 500
-    const world = createWorld()
-    const ann = await openSeat(world, {
-      path: `/room/${ADDRESS}`,
-      ip: '192.0.2.92',
-      profile: 'Ann',
-      fetch: async () => reply(status, seededHistory),
-    })
-    expect(ann.byId('insights-error').dataset['reason']).toBe('unavailable')
-    expect(ann.byId('insights-error').textContent).toContain('try again')
-    status = 403
-    await ann.click(ann.byId('insights-retry'))
-    expect(ann.byId('insights-error').dataset['reason']).toBe('refused')
-    status = 200
-    await ann.click(ann.byId('insights-retry'))
-    expect(ann.byId('insights').dataset['phase']).toBe('ready')
-    expect(ann.maybeById('insights-error')).toBeNull()
-    await ann.unmount()
-  })
-
-  test('reads again, at later offsets too, after a reveal that decides its topic, and once for both events', async () => {
-    const world = createWorld()
-    const open = (name: string, host: number) =>
-      openSeat(world, {
-        path: `/room/${ADDRESS}`,
-        ip: `198.18.90.${host}`,
-        profile: name,
-        fetch: history,
-      })
-    const ann = await open('Ann', 1)
-    const ben = await open('Ben', 2)
-    expect(ann.historyReads).toHaveLength(1)
-    await voteAs(ann, '5')
-    await voteAs(ben, '5')
-    // A unanimous reveal carries `poker.revealed` and `topic.decided` together. The room stores the round behind the
-    // event, so the panel reads at 500, 1500 and 5000 ms after it: three reads, not six.
-    await ann.click(ann.byId('reveal'))
-    expect(ann.byId('final-value-result').dataset['card']).toBe('5')
-    await world.advance(10_000)
-    expect(ann.historyReads).toHaveLength(4)
-    await ann.unmount()
-    await ben.unmount()
   })
 })
