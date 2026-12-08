@@ -143,6 +143,7 @@ describe('roles: every seat runs the room, a spectator holds no card', () => {
     vote(room, players[1]!, '8')
     expect(types(reveal(room, s))).toEqual(['poker.revealed'])
     expect(types(revote(room, s))).toEqual(['poker.roundStarted'])
+    expect(current(room)).toMatchObject({ attempt: 2, votes: [], topic })
     vote(room, players[0]!, '5')
     vote(room, players[1]!, '8')
     reveal(room, s)
@@ -624,6 +625,13 @@ describe('auto reveal', () => {
         ],
       },
     })
+  })
+
+  test('a spectator never blocks it', () => {
+    const { room, players } = auto(2)
+    join(room, 'S0', 'spectator')
+    vote(room, players[0]!, '5')
+    expect(types(vote(room, players[1]!, '8'))).toEqual(['poker.voted', 'poker.countdownStarted'])
   })
 
   test('a countdown that has not run out changes nothing', () => {

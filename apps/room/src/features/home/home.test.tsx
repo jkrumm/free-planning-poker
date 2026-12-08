@@ -206,14 +206,17 @@ describe('/room, the way back (docs/v9/UX.md, Flows: coming back)', () => {
       storage: remembered([{ slug: 'other-team', daysAgo: 1 }], world.clock.now()),
       fetch: async () => held(),
     })
+    // The room measures its own box once (shell/layout.ts), so a switch must keep that element.
+    const frame = seat.byId('room')
     await seat.click(seat.byId('switcher'))
     const links = [...document.querySelectorAll<HTMLElement>('[data-testid="recent-open"]')]
     const current = links.filter((link) => link.getAttribute('aria-current') === 'page')
     expect(current.map((link) => link.getAttribute('href'))).toEqual([`/room/${ADDRESS}`])
     await seat.click(links.find((link) => link.getAttribute('href') === '/room/other-team')!)
     // The harness has one room, so every address leads to it and its address bar goes back to that room's own: the
-    // switch shows in the socket the other address opened. The end-to-end suite switches between two real rooms.
+    // switch shows in the socket the other address opened.
     expect(seat.sockets.at(-1)).toContain('other-team')
+    expect(seat.byId('room')).toBe(frame)
     expect(document.querySelector('[data-testid="switcher-panel"]')).toBeNull()
     await seat.unmount()
   })
@@ -255,6 +258,21 @@ describe('/room, the way back (docs/v9/UX.md, Flows: coming back)', () => {
     expect(seat.address()).toBe('/room/team-alpha')
     expect(seat.copied).toEqual(['http://test.example/room/team-alpha'])
     expect(seat.byId('room-notice').textContent).toContain('Invite link copied.')
+    await seat.unmount()
+  })
+
+  test('while the name check is out its line is already there, so Start planning keeps its place', async () => {
+    const world = createWorld()
+    const seat = await openSeat(world, {
+      path: '/room',
+      ip: '192.0.2.71',
+      fetch: () => new Promise(() => {}),
+    })
+    expect(seat.maybeById('create-name-state')).toBeNull()
+    await seat.type(seat.byId('create-name'), 'team-alpha')
+    await world.advance(500)
+    expect(seat.requests.at(-1)?.url).toContain('/api/rooms/team-alpha')
+    expect(seat.byId('create-name-state').dataset['state']).toBeUndefined()
     await seat.unmount()
   })
 
