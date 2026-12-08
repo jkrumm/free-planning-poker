@@ -51,4 +51,9 @@ describe('the cap on end-to-end journeys', () => {
     const source = "test.fail('known', run)\ntest.only('alone', run)\n  test.fail()"
     expect(checkCap({ 'd.e2e.ts': source }, 2).lines).toEqual(['2 journeys, cap 2'])
   })
+
+  test('a variable title of test.fail and test.only counts as two', () => {
+    const source = 'test.fail(name, run)\ntest.only(name, run)'
+    expect(checkCap({ 'e.e2e.ts': source }, 4).lines).toEqual(['4 journeys, cap 4'])
+  })
 })
