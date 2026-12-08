@@ -5,6 +5,8 @@ seat:
   moveUp: true
 needs:
   - v9-core-round-status
+issue: 5825
+outcome: done
 facts:
   why: |-
     Three definitions of consensus exist today. The table's confetti and chime need every card equal (packages/table/src/table.tsx:174-179). Its result label ignores a ? or a break, so 5, 5, ? reads Consensus on 5 (packages/table/src/result.ts:90-95,117-124). Room-core and the stored history use isConsensus (packages/room-core/src/result.ts:72-74,103). The median, average, candidates and suggestion are computed inside the table (result.ts:127-251), out of reach of history, exports and the result card of the next rows. Owner 2026-12-08: thin frontend, rules in room-core, one rule. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): thin frontend, one consensus rule.
