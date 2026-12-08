@@ -73,6 +73,21 @@ test('two seats join by link, vote, and see every value only after the reveal', 
   await ben.unmount()
 })
 
+test('a deliberate leave shows no notice and no seat given up: the room goes to /room', async () => {
+  const world = createWorld()
+  const ann = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '192.0.2.4', profile: 'Ann' })
+  const ben = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '192.0.2.5', profile: 'Ben' })
+  expect(ben.byId('status').dataset['status']).toBe('live')
+  await flush(async () => ben.byId('leave').click())
+  await world.advance(500)
+  expect(ben.address()).toBe('/room')
+  expect(ben.maybeById('notice')).toBeNull()
+  expect(ben.text()).not.toContain('The room did not accept that')
+  expect(ben.text()).not.toContain('while you were away')
+  await ann.unmount()
+  await ben.unmount()
+})
+
 test('the language switches in place, English to German and back, and is remembered', async () => {
   const world = createWorld()
   const ann = await openSeat(world, { path: '/room', ip: '192.0.2.3' })

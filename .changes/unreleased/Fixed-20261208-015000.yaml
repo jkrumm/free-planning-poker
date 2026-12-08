@@ -1,0 +1,3 @@
+kind: Fixed
+body: Leaving the room no longer shows "The room did not accept that" or "Your seat was given up while you were away"; the page goes to the room list.
+time: 2026-12-08T01:50:00.000000+01:00
