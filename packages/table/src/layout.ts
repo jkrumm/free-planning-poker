@@ -565,6 +565,13 @@ function dockLayout({ size, handCount, reactionCount }: LayoutInput): Layout {
   }
 }
 
+/** The room a felt part's table has: the whole box under the bar, if it draws one. */
+function feltArea(box: Layout['box'], wide: boolean, docked: boolean) {
+  const { pad, bar, top } = barOf(box, wide, docked)
+  const area: Rect = { x: pad, y: top, w: box.w - 2 * pad, h: box.h - pad - top }
+  return { pad, bar, area }
+}
+
 /** The felt part: the table in the whole box. The hand is the dock's, below, so a card is dealt from the bottom edge. */
 function feltLayout({ size, players, handCount, docked = false }: LayoutInput): Layout {
   // A wall screen draws it larger; a low box on a wide screen is never drawn smaller than it is.
@@ -574,8 +581,7 @@ function feltLayout({ size, players, handCount, docked = false }: LayoutInput): 
       : 1
   const box = { w: size.width / zoom, h: size.height / zoom }
   const wide = box.w >= 1100 && box.h >= 520
-  const { pad, bar, top } = barOf(box, wide, docked)
-  const area: Rect = { x: pad, y: top, w: box.w - 2 * pad, h: box.h - pad - top }
+  const { pad, bar, area } = feltArea(box, wide, docked)
   const { table, rail, step, placed } = seatTable(area, wide, players)
   const { w, h, face } = dockHand(Math.min(box.w, 430), handCount)
   const edge = { x: round(box.w / 2), y: round(box.h) }
@@ -607,9 +613,7 @@ export function feltFloor(
   { width = 360, docked = true }: { readonly width?: number; readonly docked?: boolean } = {},
 ): number {
   for (let height = 200; height < 1600; height += 8) {
-    const box = { w: width, h: height }
-    const { pad, top } = barOf(box, false, docked)
-    const area: Rect = { x: pad, y: top, w: width - 2 * pad, h: height - pad - top }
+    const { area } = feltArea({ w: width, h: height }, false, docked)
     if (seatTable(area, false, players).placed.fits) return height
   }
   return 1600
