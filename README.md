@@ -36,7 +36,7 @@ Then open `http://localhost:7740/room`. Your own domain, updates and backups are
 
 ## Contributing
 
-Bug reports and ideas are welcome as [issues](https://github.com/jkrumm/free-planning-poker/issues). Open one before a larger change: the rewrite follows a plan ([docs/plan.yaml](docs/plan.yaml)), mostly built by coding agents.
+Bug reports and ideas are welcome as [issues](https://github.com/jkrumm/free-planning-poker/issues). Open one before a larger change: the rewrite follows a plan ([docs/plan/v9](docs/plan/v9/plan.md)), mostly built by coding agents.
 
 [AGENTS.md](AGENTS.md) holds the repo map and the rules, for people as much as for agents. [docs/README.md](docs/README.md) lists every other document.
 

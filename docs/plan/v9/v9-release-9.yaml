@@ -1,0 +1,27 @@
+title: "This repository after the switch: production as the deploy target, the canonical host, noindex only on the beta host, the documents without beta, and release 9.0.0 through release.yml"
+kind: chore
+seat:
+  role: lead
+needs:
+  - v9-cutover
+facts:
+  why: "After v9-cutover production runs v9, but this repository still treats the beta host as v9's only place and the release is still 8.5.0 (package.json, CHANGELOG.md). Release notes come from changie fragments (docs/shipping.md section Releases). 9.0.0, a major, opens with a paragraph written for it (the repo-standards skill, release.md, A major or a first release): what the version is and how to move to it. The rewrite's past commits have no fragments, so that paragraph is what 9.0.0 says about the rebuild. Contract: docs/v9/ARCHITECTURE.md sections Checks, CI and deploy, Topology and Cutover; docs/v9/UX.md section Being found (canonical links, sitemap, IndexNow); docs/shipping.md section Releases; AGENTS.md section Deploy."
+  what: project.yaml, the Makefile (verify and every target that names a host), the site's canonical host and every absolute URL (apps/site configuration, structured data, llms.txt as generated, README.md's live link), the switch between beta and production that v9-site-crawl and v9-edge-routing built for the noindex header and make indexnow, deploy workflows only where they name a host, AGENTS.md, README.md, docs/shipping.md, docs/development.md, and docs/v9/ARCHITECTURE.md and docs/v9/ENGINEERING.md where they say until the cutover.
+  change: |-
+    1. project.yaml: the target prod verifies v9 in production with make verify. There is one instance (docs/v9/ARCHITECTURE.md section Cutover): a push to master now deploys to production, as v1's did, and the beta hostname is a second name of the same service that keeps its noindex header. The beta target of project.yaml is retired; say so in the file's comment and in docs/shipping.md. factory project check passes.
+    2. make verify probes production (the site at https://free-planning-poker.com/, /api/health and /api/version on the apex) and that the beta hostname still answers with its noindex header. v1 keeps running until v9-v1-hosting-end: decide whether its probes stay until then, and record.
+    3. The canonical host is https://free-planning-poker.com in every canonical link, the sitemap, robots.txt's sitemap line, structured data, Open Graph URLs, llms.txt and the README. Afterwards rg for next.free-planning-poker.com finds it only where the beta host is meant.
+    4. No noindex header on any site page in production; the beta host keeps it on every response; /room stays out of every index as v9-site-parity proved.
+    5. make indexnow runs on production deploys, and once for the whole sitemap after this row's deploy; the response codes go into the pull request. The sitemap answers on the apex and lists no draft and no room path.
+    6. If the owner has removed the draft flag of the first blog post (v9-site-blog), it is in the production build and the sitemap; otherwise nothing changes for it.
+    7. AGENTS.md, README.md and docs no longer say beta or describe v9 as unreleased; v1 is described as retired from production and kept on the branch v1.
+    8. After merge and deploy, release 9.0.0 through release.yml, never by hand and never by editing CHANGELOG.md (docs/shipping.md section Releases; the skill release-fpp has the steps). This row's pull request writes 9.0.0's opening paragraph into .changes/unreleased/lead.md, prose paragraphs only, written for a person who used v1 and promising nothing beyond docs/v9/UX.md section What changes for a v1 user. Then gh workflow run release.yml -f dry_run=true -f allow_major=true and read the version it resolves: it is 9.0.0 only if a commit since 8.5.0 carries a breaking change. If it resolves anything else, this row's own commit carries the breaking change (a ! after the type, or a BREAKING CHANGE footer naming the switch to v9; check that commitlint.config.ts accepts it; a feat or fix without its own fragment carries the trailer Changelog: none) and the dry run is repeated after the merge. The dry run's step Release notes must print the opening paragraph. Then gh workflow run release.yml -f allow_major=true.
+  acceptance: |-
+    - gh release view 9.0.0 shows the notes of .changes/9.0.0.md, which open with the paragraph written for it, and CHANGELOG.md starts with 9.0.0 as changie merge wrote it.
+    - make verify exits 0 and names production in its output; factory project check passes.
+    - curl -sI https://free-planning-poker.com/ shows no noindex header; curl -sI https://next.free-planning-poker.com/ shows it.
+    - The sitemap named in robots.txt answers 200 on the apex and lists no draft and no /room path.
+    - The IndexNow responses are quoted in the pull request.
+    - rg -n 'next\.free-planning-poker\.com' outside docs/v9 lists only lines that mean the beta host.
+    - make check passes.
+  scope: No feature change. The branch v1, its workflows and the Vercel project are v9-v1-hosting-end's; v1's containers and MariaDB are v9-v1-remove's. Search Console and Bing Webmaster Tools are the owner's.

@@ -1,0 +1,36 @@
+title: The cutover runbook docs/v9/CUTOVER.md, one timed rehearsal on the beta host with a real production dump, and the owner's go for the weekend switch (gate)
+kind: feature
+seat:
+  tier: opus
+  effort: high
+  why: The runbook is the one plan for switching production and its rollback; an error in it costs production data.
+checkpoint: gate
+needs:
+  - v9-plan-launch
+  - "#3030"
+  - v9-budgets
+  - "#3052"
+  - v9-readme
+  - v9-site-data
+  - v9-site-landing-i18n
+  - "#3054"
+facts:
+  why: "The switch of production from v1 to v9, written so that a lead in the vps repo can execute it step by step, rehearsed and timed, and started by the owner: the fourth of the five gates, whose verdict is the start signal. Contract: docs/v9/ARCHITECTURE.md sections Cutover, Topology, Data model (What comes over from v1) and Checks, CI and deploy; docs/v9/STRATEGY.md sections Numbers and history, What can go wrong and Only you can; docs/v9/research/r12-rewrite-cutover.md. An opus seat because this is the one step of the whole plan that touches production data and cannot be half done."
+  what: "docs/v9/CUTOVER.md, docs/v9/evidence/cutover-rehearsal.md, the Spec at docs/v9/evidence/cutover-go.md, Makefile targets only for a step longer than one command. No production change: v9-cutover executes the runbook."
+  change: |-
+    1. Write for a lead in the vps repo who knows nothing else: every forward step has its command, the check that proves it with its expected output, and its rollback step, grouped as before the window, the window, and the 14 days after. No credential; no host name beyond free-planning-poker.com, next.free-planning-poker.com and those already in this repository.
+    2. Before the window: the DNS lifetimes of the apex and www and the edge cache lifetime of the site's HTML lowered at least one old lifetime ahead. Stage inert what can be staged: the Traefik router for the apex on fpp-api's paths, the tunnel ingress, the allowed WebSocket origin https://free-planning-poker.com. For each change in this repository (the Worker's routes, make verify's targets, Umami's data-domains) say whether it merges inert before the window or is a ready pull request merged at its step.
+    3. Where production runs is decided (docs/v9/ARCHITECTURE.md section Cutover): the service fpp-api and the schema fpp that served the beta host become production; there is one instance. In the window, before the import, the beta's rooms and everything that hangs on them are removed from the schema, with the counts recorded, because v1's numbers and names would collide with them; the runbook has that step with its check (the tables are empty) and no rollback (the beta's rooms are test data). After the switch the beta hostname keeps answering from the same service with the noindex header.
+    4. The window, in the order of ARCHITECTURE.md section Cutover. (a) Announce a short maintenance window on v1 and stop its writes: decide how, with the smallest possible change on the branch v1 or in the proxy, and record why. v1's web app writes to MariaDB from Vercel and v1's server holds the live rooms (read both with git show origin/v1); agents are denied pushes to v1 by .claude/settings.json, so a way that needs one is the owner's step. (b) A fresh production dump with its checksum. (c) The importer of v9-importer: dry run, counts against the rehearsal's, the run, its report, with the production API's secret so visitor_day holds the hash a returning browser produces. (d) The apex pointed at the Worker and the tunnel exactly as docs/v9/evidence/edge-routing.md proved it. (e) The noindex header removed from the site's pages on the apex; the beta host keeps it; /room stays out of every index as v9-site-parity proved. (f) Verify: make verify, the parity and smoke targets against the apex, an imported v1 room under its old address, a page view on the apex in Umami, one real round with two browser contexts.
+    5. Rollback: the route change in reverse and v1's writes restored; Postgres stays for a second attempt. v1's server and its Vercel deployment keep running for 14 days, so rollback stays a route change for that period. State what a rollback loses: rooms and rounds created in v9 meanwhile, and v1's storage keys if v9's adoption removed them. No live room is carried over: none is running, because by the owner's ruling of 2026-11-19 the switch happens on a weekend.
+    6. The rehearsal, once, on the beta host with a real production dump: dump, transfer, import, verify, then the import's rollback, each timed, in docs/v9/evidence/cutover-rehearsal.md. The dump never enters a repository, a log or the Issue, and is deleted afterwards. The route switch's proof is v9-edge-routing's.
+    7. The Spec at docs/v9/evidence/cutover-go.md: the steps in one table with their measured durations; the maintenance window's length; what the owner must do himself and when (STRATEGY.md section Only you can: Vercel's settings, the donation link, Search Console and Bing after the switch, anything a lead cannot reach); the pages still marked draft: true that he may want to publish first; the link to /privacy on the beta host for him to read; and the sentence that his verdict is the start signal: he gives it at the beginning of the weekend window he chooses, and the factory files the cutover with its next planning pass, usually within minutes. At most three open choices. A verdict with notes is not the start signal: fold them in and ask again.
+    8. After the go, ship the Issue at once, so that v9-cutover is filed.
+  acceptance: |-
+    - Every forward step of docs/v9/CUTOVER.md has a check with its expected output and a rollback step.
+    - docs/v9/evidence/cutover-rehearsal.md holds the date, the commit, the dump's size, every step's duration, the importer's counts per table, and the import's rollback run once.
+    - On the beta host after the rehearsal, an imported room opened under its v1 address and a two-seat round completed.
+    - The Spec holds every part of step 7 with at most three open choices; the owner's verdict is recorded on the Issue.
+    - rg over the row's files finds no credential, no dump content and no host name other than the allowed ones.
+    - make check passes.
+  scope: "No production change: the window is v9-cutover's. No commit on the branch v1. The repository after the switch (project.yaml, URLs, documents, release 9.0.0) is v9-release-9's; v1's removal is v9-v1-remove's."

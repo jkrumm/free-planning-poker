@@ -1,0 +1,26 @@
+title: "Install basalt-ui 3 in the room app and the arena: profile app, its lint, format and tsconfig presets for the whole repo, component test setup"
+kind: chore
+seat:
+  role: lead
+needs:
+  - "#3020"
+facts:
+  why: "v9's chrome and charts are built on basalt-ui 3 (docs/v9/ARCHITECTURE.md section basalt-ui). npm serves basalt-ui 3.0.0 since 2026-12-02, and everything v9 asked of it shipped before the release (docs/v9/ENGINEERING.md section Working with basalt-ui: Issues 2525 and 2529 to 2532, all closed done). basalt-ui is the owner's own system, still young, and v9 is its first consumer built from nothing (owner, 2026-12-02): what this row finds awkward in its install, init, sync, doctor, presets, rules, skills, design reviewer, editor hook or docs is fixed in basalt-ui, so the next consumer does not meet it."
+  what: apps/room (dependency, provider, Vite plugin, tokens, the files basalt-ui init writes), apps/arena (basalt-ui's tokens replace the arena's own token file), .basalt/manifest.json with its roots, the lint, format and stylelint configuration of the interface roots, bunfig.toml (the test preload), lefthook.yml, AGENTS.md (basalt-ui's managed block), .claude/rules and .claude/skills as init writes them, the component test setup.
+  change: |-
+    1. Install basalt-ui exactly, the latest 3.x that agw web package npm basalt-ui names on the day; bunfig.toml exempts it from the release-age cooldown, as the estate's global bunfig does for the owner's own packages. Never install from a path, a git URL or basalt-ui's master.
+    2. Run init from the local bin (never bunx) with --profile app for apps/room. The room already keeps its catalogue in packages/i18n with Lingui 6, as basalt-ui's --locales scaffold does: wire basalt-ui's built-in messages into that catalogue for the five languages, and record what init's --locales did or would have done to it. Declare apps/arena (and arena, the entries) as roots in the manifest with the profile basalt-ui's docs give for each; apps/site is v9-site-look's and packages/table is v9-table-pick's. Wrap the room in the provider; the plain room keeps working, unstyled apart from what the provider sets.
+    3. Lint and format: the repo already extends the basalt-config base (commit aee94ab). The interface roots take the oxlint and stylelint presets init places; apps/api and the other packages stay on the basalt-config base, because basalt-server's preset is v9-api-basalt-server's. Fix what the presets flag; a waiver names its reason and the upstream Issue on its line.
+    4. Component tests take basalt-ui's own path (basalt-ui docs testing): bun test under happy-dom, which apps/room already runs, with installDomShims from basalt-ui/testing in the existing test preload, and one real component test of a basalt part inside the plain room. Geometry, overflow, axe and screenshots belong to the browser lane (Playwright, @axe-core/playwright, basalt-ui shot), which v9-room-ui-tests builds. This row adds no Vitest.
+    5. Keep basalt-ui's default accent: the arena's pick sets the look. In apps/arena basalt-ui's tokens replace the arena's own token file; the reference entry and make arena-score ENTRY=reference stay green.
+    6. Install the agent layer as init writes it (rules, skills, design reviewer, the editor hook for Claude Code) with its managed block in AGENTS.md. Keep AGENTS.md at most 12,000 bytes by removing what basalt's block now says, and cut .claude/rules/basalt-ui.md to what basalt's own rules do not cover.
+    7. Upstream, never around, after reading what basalt-ui means to be (docs/v9/ENGINEERING.md section Working with basalt-ui). Keep a list while you work of every friction with basalt-ui: a step that failed, a default wrong for a Bun monorepo with several roots, a doc or rule that sent you the wrong way, a manual step a script could do, a doctor finding with no fix named. Each becomes a factory Issue in basalt-ui (factory issue new --repo basalt-ui) with a minimal reproduction from this repository; check factory issue list --repo basalt-ui first. Never patch basalt-ui's files here.
+  acceptance: |-
+    - basalt-ui's doctor command exits 0 for every declared root.
+    - rg finds no vitest in any package.json.
+    - make check-fast exits 0 and its time is in the pull request; if it exceeds 60 s the budget in project.yaml changes with the reason in its comment.
+    - The end-to-end suite and make arena-score ENTRY=reference pass unchanged.
+    - AGENTS.md holds basalt-ui's block and is at most 12,000 bytes.
+    - The room entry size after the install is in the pull request.
+    - The pull request lists every basalt-ui Issue it filed, or says none.
+  scope: "No redesign of any screen. No change in basalt-ui's repository from here: a gap or a friction there is a factory Issue in basalt-ui with a minimal reproduction."

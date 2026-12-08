@@ -1,0 +1,27 @@
+title: "End of v1's hosting on this repository's side: v1's deploy workflow disabled, the branch v1 kept and tagged v1-final, the documents corrected"
+kind: chore
+seat:
+  role: light
+  moveUp: true
+needs:
+  - row: v9-release-9
+    days: 14
+facts:
+  why: v1 kept running for 14 days after the release so that rollback stayed a route change (docs/v9/ARCHITECTURE.md section Cutover; docs/v9/ENGINEERING.md section Where v1 lives). This row ends what this repository does for v1's hosting. Small and mechanical.
+  what: The state of v1's deploy workflow in GitHub Actions, the tag v1-final, .claude/settings.json (the deny rule for the branch v1), the Makefile (v1's probes, if still there), AGENTS.md, README.md, docs/shipping.md, docs/v9/ENGINEERING.md section Where v1 lives, docs/v9/ARCHITECTURE.md section Checks, CI and deploy.
+  change: |-
+    1. First confirm that production is still v9 (curl -fsS https://free-planning-poker.com/api/version answers a commit of master) and that the Issue of v9-cutover has no note of a rollback. If a rollback happened, close this Issue as dropped with that reason.
+    2. Disable the workflow on the branch v1 that deploys (deploy.yml, which rolls out v1's server and analytics service) with gh workflow disable. It needs no push, and a push to v1 is denied by .claude/settings.json. Check first with gh workflow list --all that the workflow is listed and that no workflow on master has the same path. If it cannot be disabled that way, raise one errand for the owner with factory errand raise to remove the triggers on v1, and go on with the rest.
+    3. Tag v1-final at the head of v1 (git tag v1-final origin/v1, push the tag only); v1-freeze stays. docs/v9/ENGINEERING.md section Where v1 lives names no final tag: write the name there. The branch v1 stays, protected against force pushes and deletion.
+    4. .claude/settings.json: the deny on pushes to v1 stays; add denies on deleting or moving the tags v1-freeze and v1-final. No ask rule.
+    5. make verify no longer probes v1's server and analytics hostnames, if v9-release-9 left them in.
+    6. The documents: v1 no longer runs; how it is read (git show origin/v1:<path>) stays; docs/shipping.md loses how v1 is fixed and redeployed; the row Production of the table in ENGINEERING.md section Where v1 lives says retired, with the date.
+    7. The Vercel project is the owner's to remove (docs/v9/STRATEGY.md section Only you can): say so in the pull request and ask him once with factory errand raise; do not wait for the answer.
+  acceptance: |-
+    - gh workflow list --all shows v1's deploy workflow as disabled, or the pull request names the errand for it.
+    - git ls-remote --tags origin shows v1-final at the commit of origin/v1.
+    - gh api of the branch protection of v1 shows force pushes and deletion refused.
+    - make verify exits 0 and probes no v1 hostname.
+    - rg over AGENTS.md, README.md and docs/shipping.md finds no sentence that says v1 runs or deploys.
+    - make check passes.
+  scope: No commit on the branch v1. v1's containers and MariaDB are v9-v1-remove's; the Vercel project is the owner's.

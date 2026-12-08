@@ -1,0 +1,23 @@
+title: "The yearly data page /data as a draft: what a year of anonymous rounds shows, every figure from a query in the repository, a dated methods paragraph, Dataset data"
+kind: feature
+seat:
+  role: lead
+needs:
+  - v9-site-stats
+  - "#3030"
+facts:
+  why: "docs/v9/UX.md section The marketing site, row /data: once a year, what a year of anonymous rounds shows (how often teams agree, which cards win, how long a round takes), figures from the product's own rounds; section Being found, row Something worth citing (original figures). docs/v9/research/r20-ai-search-visibility.md sections 4 and 6: original data draws links; Google no longer shows Dataset markup in Search, so it is a cheap baseline only. It waits for the importer so the figures span v1's years; it makes claims, so it is a draft the owner publishes."
+  what: The query files and the script that runs them (one SQL file per figure, in a directory under apps/api such as apps/api/src/jobs/data-figures), the figures file the page reads, the page /data in apps/site, a Dataset component, the Makefile target data-figures, tests.
+  change: |-
+    1. The questions: how often teams agree (consensus rate, overall and by room size), which cards win (per deck), how long a round takes (start to reveal; v1's recorded duration for its years), when rounds happen. Add a figure only where the data carries it; each states its period and its count.
+    2. One SQL file per figure, with a comment that says what it measures. make data-figures runs them all against a database given by URL and writes the figures file with the date, the period and a hash of each query. The first run uses the scratch database of v9-importer's rehearsal (recreate it the same way if it is gone); after the cutover it runs read-only against production.
+    3. Anonymity: aggregates only; decide a minimum count per cell below which a figure is not shown, and record it.
+    4. A dated methods paragraph: the sources (v1's years imported as summaries, v9's rounds with distributions), what v1 could not record (the cards of its rounds), what is left out and why.
+    5. Dataset data (name, description, temporal coverage, creator, licence, the figures file as its distribution) and Article; draft: true. Today only a collection entry has a draft flag (visibleEntries in apps/site/src/lib/drafts.ts, read through sectionEntries in src/lib/entries.ts), and src/lib/sitemap.ts keeps any path it has no entry for, so a page file under src/pages has no draft: make /data an entry of a collection (src/lib/sections.ts, src/content.config.ts) or gate the page on target (src/lib/target.ts) and keep it out of the sitemap; decide and record. Each year a rerun prints the change against the previous figures.
+  acceptance: |-
+    - make data-figures against a fixture database reproduces the committed fixture figures exactly.
+    - A test: every figure on the page names a query file that exists.
+    - A test: no figure rests on a cell below the minimum count.
+    - The production output holds no /data path; the beta output holds the page with valid Dataset data.
+    - make check passes.
+  scope: No new rollup (v9-stats-rollups). No figure from Umami. No figure about one room.

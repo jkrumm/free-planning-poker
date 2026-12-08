@@ -1,0 +1,36 @@
+title: Spanish, French, Simplified Chinese and Brazilian Portuguese for the room from a glossary, checked by back-translation, with plurals, CJK in the screenshots and the missing-key check on all six
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-room-round
+  - v9-room-settings
+  - v9-room-access
+  - v9-room-address
+  - v9-room-home
+  - v9-room-topics
+  - v9-room-summary
+  - v9-room-insights
+  - v9-room-feedback
+  - v9-table-feel
+facts:
+  why: "Spanish, French, Simplified Chinese and Brazilian Portuguese ship in 9.0.0 beside English and German (owner comment of 2026-11-21; Portuguese added by the owner's verdict of 2026-12-03 on v9-room-review, docs/v9/evidence/room-review.md, since v1's voters from Brazil and Portugal outnumber its French- and Chinese-speaking ones; docs/v9/UX.md section Languages), filled by this one row once every room feature exists; until then a missing key falls back to English. They stay marked 'beta' in the language switch, with a link to the catalogue file in the public repository, until a native speaker has read them. The site's landing page is translated by v9-site-landing-i18n, which reuses this row's glossary; guides and documentation stay English. Contract: docs/v9/ARCHITECTURE.md invariant 18 and section Client (paragraph Languages: ICU plurals, Intl for numbers and dates, logical properties); correct both, and the module table's row for packages/i18n, from five languages to six. Research: docs/v9/research/r24-i18n.md sections 3 and 5 (drafts are made by machine and reviewed by a native speaker; CJK line breaking and font fallback were not researched)."
+  what: "docs/v9/glossary-i18n.md (new), the es, fr, zh and pt-BR catalogue files (zh is the catalogue's code for Simplified Chinese) of every feature, of the shell and of packages/table (packages/i18n/locales/<feature>/<language>.po), the English and German files where step 6 corrects copy, the message check configuration (complete: true for es, fr, zh and pt-BR in packages/i18n/src/languages.ts; es, fr, zh and pt-BR in the locales of .basalt/manifest.json, which lists only en and de so that basalt-ui's doctor counts missing messages), the screenshot test configuration and the pinned container's fonts, docs/v9/ARCHITECTURE.md (step contract above)."
+  change: |-
+    0. Register Brazilian Portuguese: pt-BR in LANGUAGES of packages/i18n/src/languages.ts (languageOf maps pt and pt-BR to it), in the Lingui locales and fallbacks of packages/i18n/lingui.config.ts, and a line in apps/room/src/basalt-root.tsx for basalt-ui's own words. basalt-ui 3.0.0 ships no Portuguese pack: file that upstream as the rule upstream-first says and let basalt-ui's words fall back to English until it ships.
+    1. The glossary first: docs/v9/glossary-i18n.md, one table with a row per fixed term and a column per language (en, de, es, fr, zh-Hans, pt-BR) plus a note: planning poker, story points, reveal, spectator, deck, topic, round, final value, seat, card, room, invite, password, lock, spread, consensus, re-vote, break, abstain, and every other term the catalogue repeats (search the English files). Where a language's agile practice keeps an English term, say so in the note.
+    2. Translate every key of the English catalogue into es, fr, zh-Hans and pt-BR (Brazilian usage, not European) using the glossary. Plural messages carry every category Intl.PluralRules reports for the locale (zh-Hans has only other). No string is concatenated from parts.
+    3. Back-translation: translate each new catalogue back into English in a separate pass that sees only the translation, compare with the English source key by key, and resolve every difference of meaning in the translation. The pull request holds the table: key, source, back-translation, fix.
+    4. Chinese on screen: no web font is added. Name system fonts that carry the glyphs in the font stack (PingFang SC, Microsoft YaHei, Noto Sans CJK SC, then sans-serif); if basalt-ui's font token lacks them, file that in basalt-ui and record it. Set line breaking for CJK text and long tokens (decide the CSS and record it). The pinned screenshot container must have a CJK font installed, or the screenshots show empty boxes: add it to the image through the Makefile target if missing.
+    5. The screenshot tests run the pseudo-locale and es, fr, zh-Hans and pt-BR at 360 px for every state make ui-shots knows; the overflow check fails on clipped text in any of them. The message check now enforces all six languages; the runtime fallback to English stays as a safety net.
+    6. English and German read once against UX.md section Copy (labels are verb plus object; an error says what happened and what to do; an empty state points at the first action; one word per thing: room, seat, round, card, reveal, topic) and corrected; the pull request lists every changed key.
+    7. The language switch keeps the 'beta' mark and the link for es, fr, zh-Hans and pt-BR. Add one paragraph to the glossary file on how a native speaker reports a correction (a pull request on the catalogue file).
+  acceptance: |-
+    - The message check passes with six languages; a planted missing Spanish key fails make check-fast.
+    - make ui-shots writes every state in es, fr, zh-Hans, pt-BR and the pseudo-locale at 360 px, and the overflow check finds no clipped text in any of them.
+    - A screenshot test asserts that Chinese text renders with glyphs from an installed font (no fallback boxes), in the pinned container.
+    - A test formats every plural message with 0, 1, 2, 5 and 21 in all six languages without a missing category.
+    - docs/v9/glossary-i18n.md lists every term in six languages, and the back-translation table in the pull request has a fix or a reason for every difference.
+    - make check passes.
+  scope: "Not the site: its landing page is v9-site-landing-i18n's. No native speaker's review (the owner's, after launch). No right-to-left language. No Japanese or Korean: they are the next candidates after launch, chosen by the browser languages Umami records. No new feature or screen."

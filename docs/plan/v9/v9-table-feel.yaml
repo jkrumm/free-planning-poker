@@ -1,0 +1,28 @@
+title: "Game feel in packages/table: five sounds off by default, the haptic tick, reactions and the poke, the celebration on a unanimous vote, calm mode and reduced motion everywhere"
+kind: feature
+seat:
+  role: lead
+lane: browser
+needs:
+  - v9-table-pick
+facts:
+  why: "The picked table brings the look and the reveal; what makes a round feel like cards without tiring a team that meets every day is added here, inside packages/table, and only what the pick did not already deliver. Behaviour: docs/v9/UX.md sections The reveal (step 4: on consensus the cards gather into one stack, confetti fires once), Motion, sound, touch, Game feel without fatigue, Accessibility (reduced motion honoured by the system setting and by calm mode), and the table What changes for a v1 user (five sounds, off for new users; confetti kept). No streak counter: cut by the owner's verdict of 2026-12-03 on v9-room-review, docs/v9/evidence/room-review.md. Research: docs/v9/research/r06-rendering-motion.md sections 6 to 8."
+  what: packages/table (sounds, the haptics helper, the reactions layer, the celebration) and its sound assets; the arena's entry table; docs/v9/TABLE-BRIEF.md only if the contract grows; packages/room-client for the fx stream (step 4).
+  change: |-
+    1. Read docs/v9/evidence/table-pick.md and packages/table. List in the pull request, for each item of this row, whether the pick delivered it; build only the missing ones.
+    2. Sounds: five short samples, card placed, reveal, consensus, poke, someone joined. v1 has join.wav, leave.wav, success.wav and tick.wav (git show origin/v1:apps/web/public/sounds/<file>): reuse what fits; a new sample needs a licence that allows it in a public repository, recorded per file. Web Audio: the AudioContext is created or resumed inside a user gesture, samples fetched and decoded on first use, so they cost the entry nothing. Silent unless the preference sound is on (off for new users) and calm mode is off. Nothing loops.
+    3. Haptics: a 10 ms navigator.vibrate when the own card lands, feature-detected and wrapped so it returns false instead of throwing; never the only feedback; nothing on iOS, which offers none to pages. Off when the preference is off or calm mode is on. The contract's Preferences have no haptics field yet: v9-room-settings adds it (optional); if this row lands first it adds it, with a line in docs/v9/TABLE-BRIEF.md.
+    4. Reactions: an emoji thrown at a seat, an arc, a small bounce, gone; the react intent of the contract sends it. They arrive as fx frames, never stored: the contract already hands fx to the entry (TableProps.effects, a TableEffect of kind reaction or poke, and the react intent) and protocol.md has the fx seat.react, so neither grows; @fpp/room-client drops fx frames today, so it gets the fx stream here (an effects list in its state and a send), unless v9-room-round, which needs it for the poke, landed first. One per 2 s per person, as the server limits it. The poke uses the same layer and the poke sound. Off in calm mode and when the room has reactions switched off.
+    5. The celebration, on consensus only and once per round: the cards gather into one stack and confetti fires once, on a lazily loaded canvas with pointer-events none (r06 names canvas-confetti; pinned exactly, version checked with agw web package npm canvas-confetti, size recorded). A reconnect or a remount never replays it.
+    6. Calm mode turns off reactions, confetti and sound. With reduced motion (the system setting or calm mode) nothing moves: faces swap, the histogram appears, reactions are not thrown.
+    7. Every string the table shows comes from the message catalogue, English and German complete.
+  acceptance: |-
+    - make arena-score ENTRY=table exits 0.
+    - The entry's own code is at most 60 kB gzip; the sounds and the confetti module load lazily and their sizes are listed apart in the pull request.
+    - With reduced motion, a test finds no running animation or transition (document.getAnimations() empty, no transform changing between frames) through a reveal, a consensus and a reaction.
+    - A component test: with default preferences no AudioContext is created; with sound on, a consensus plays the consensus sample once.
+    - A component test: calm mode suppresses confetti, sound and reactions; a remount after a consensus fires no confetti.
+    - A component test: navigator.vibrate is called once with 10 when the own card lands and haptics are on, never when they are off.
+    - The arena's screenshots show the consensus and its celebration in light and dark.
+    - make check passes.
+  scope: Not the switches (v9-room-settings) and not the poke button (v9-room-round). No room shell code. No streak and no round badges (cut by the owner's verdict of 2026-12-03).

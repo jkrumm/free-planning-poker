@@ -1,0 +1,26 @@
+title: "The README rewritten as the repository's landing page: the product in one sentence, a recording of a round, the live link, the five claims, self-hosting in one command, licence and contributing"
+kind: docs
+seat:
+  role: lead
+needs:
+  - v9-site-landing
+  - "#3052"
+facts:
+  why: "docs/v9/UX.md section Being found, the paragraph after the table: the repository's README is a landing page too, rewritten for 9.0.0. docs/v9/research/r20-ai-search-visibility.md section 7 (a one-sentence purpose, a live link, a recording, self-hosting in one command, the licence). An explicit lead seat because it is prose a visitor reads first."
+  what: README.md, the recording it shows (under docs/img or .github), CONTRIBUTING.md if the contributing part needs more than a paragraph (decide).
+  change: |-
+    1. What the product is, in one sentence.
+    2. A recording of a round from the arena's recordings (make arena-score ENTRY=<name> writes the split reveal at 9 and at 30 seats under arena/scores/<name>/, not committed; arena/entries holds only reference until the owner's entries arrive, docs/v9/ARENA.md), turned into a file GitHub shows inline and kept small (decide the format and the size limit, record), with alt text.
+    3. The live link https://free-planning-poker.com; until the cutover, the beta host as well, said in one line.
+    4. The five claims of docs/v9/UX.md section Position, each with its fact.
+    5. Self-hosting in one command, the same command as on the page /self-hosting of v9-selfhost, and a link to that page.
+    6. The licence (from LICENSE), how to contribute (the checks, AGENTS.md, how a change ships), and that v1 lives on the branch v1.
+    7. Load the owner's voice guide if the session has one and run agw prose over the README where the tool exists; record what changed.
+    8. Brand naming as on the site and the landing page, the same everywhere (research r20, Decide now, item 4: mentions count most, and a name spelt two ways splits them). The README states nothing the product does not do on the day, and links /docs for the rest.
+  acceptance: |-
+    - The README holds each part of steps 1 to 6, and the recording file is within the recorded size limit.
+    - Every link in the README answered 200 on the day (link check output in the pull request).
+    - The self-hosting command equals the one on the page (a test, or a diff in the pull request).
+    - The recording plays inline on the repository's page on GitHub (checked once in a browser, noted in the pull request).
+    - make check passes.
+  scope: No change to the site or the product. No badges beyond those that tell a visitor something (decide).

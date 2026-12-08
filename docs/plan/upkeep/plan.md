@@ -27,7 +27,7 @@ No-gos: a member files no Issue that touches these. Default, this plan's, 2026-1
 - payments
 - data migrations
 - a public API
-- any file an open row of the product's other plans names: today the v9 rewrite's rows in free-planning-poker's `docs/plan.yaml`, which own their paths
+- any file an open row of the product's other plans names: today the v9 rewrite's rows in free-planning-poker's `docs/plan/v9/`, which own their paths
 
 ## Members
 
