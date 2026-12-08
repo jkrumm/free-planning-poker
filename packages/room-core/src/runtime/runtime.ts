@@ -273,7 +273,9 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
   /** What an event means beyond the state: a seat that left loses its secret and its sockets. */
   function after(room: Live, event: Event) {
     if (event.type === 'poker.revealed') telemetry.event('round_revealed')
+    if (event.type === 'seat.joined') telemetry.event('seat_joined')
     if (event.type !== 'seat.left' && event.type !== 'seat.kicked') return
+    telemetry.event(event.type === 'seat.kicked' ? 'seat_kicked' : 'seat_left')
     const seat = event.payload.seat
     room.secrets.delete(seat)
     room.lastFx.delete(seat)
@@ -358,7 +360,12 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
     const gone = clock.schedule(clock.now() + RUNTIME_LIMITS.holdMs, () => {
       if (rooms.get(room.key) !== room) return
       room.holds.delete(seat)
-      serverStep(room, { type: 'seat.setConnection', payload: { seat, presence: 'gone' } })
+      const result = serverStep(room, {
+        type: 'seat.setConnection',
+        payload: { seat, presence: 'gone' },
+      })
+      if (result !== 'internal' && result.ok && result.events.length > 0)
+        telemetry.event('seat_left')
     })
     room.holds.set(seat, { grace, gone })
   }
@@ -369,16 +376,21 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
     const current = seatIn(room.state, seat)
     if (current === undefined) return false
     if (current.presence !== 'reconnecting' && current.presence !== 'gone') return true
+    if (!reactivate(room, seat, current.role)) return false
+    telemetry.event('seat_reconnected')
+    return true
+  }
+
+  /** Makes a lost seat active again; a gone player whose table is full comes back as a spectator. */
+  function reactivate(room: Live, seat: SeatIndex, role: string): boolean {
     const active = { type: 'seat.setConnection', payload: { seat, presence: 'active' } } as const
     if (accepted(serverStep(room, active))) return true
-    if (current.role !== 'player') return false
-    if (
-      !accepted(
-        seatStep(room, seat, { type: 'seat.setRole', payload: { seat, role: 'spectator' } }),
-      )
-    )
-      return false
-    return accepted(serverStep(room, active))
+    if (role !== 'player') return false
+    const demoted = seatStep(room, seat, {
+      type: 'seat.setRole',
+      payload: { seat, role: 'spectator' },
+    })
+    return accepted(demoted) && accepted(serverStep(room, active))
   }
 
   // Rooms: claimed on the first hello, written after each change, released when idle.

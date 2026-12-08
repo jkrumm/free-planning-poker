@@ -804,6 +804,14 @@ describe('seat presence in telemetry', () => {
   const presenceOf = (room: ReturnType<typeof harness>, seat: number) =>
     room.state().seats.find((candidate) => candidate.index === seat)?.presence
 
+  /** Advances the clock, answering each ping for `conn` so that its socket stays heard and only other holds run out. */
+  async function keepAlive(room: ReturnType<typeof harness>, conn: string, ms: number) {
+    for (let elapsed = 0; elapsed < ms; elapsed += RUNTIME_LIMITS.pingIntervalMs) {
+      await room.advance(RUNTIME_LIMITS.pingIntervalMs)
+      await room.runtime.receive(conn, JSON.stringify({ frame: 'pong' }))
+    }
+  }
+
   test('a first hello records seat_joined once, and a resume with its token records none', async () => {
     const room = harness()
     const ada = await room.connect()
@@ -824,26 +832,26 @@ describe('seat presence in telemetry', () => {
 
   test('a hold that ends records seat_left once', async () => {
     const room = harness()
-    await room.connect()
+    const ada = await room.connect()
     const bo = await room.connect({ name: 'Bo' })
     room.runtime.closed(bo)
-    await room.advance(RUNTIME_LIMITS.holdMs)
+    await keepAlive(room, ada, RUNTIME_LIMITS.holdMs)
     expect(presenceOf(room, 1)).toBe('gone')
     expect(seatEvents(room)).toEqual(['seat_joined', 'seat_joined', 'seat_left'])
-    await room.advance(RUNTIME_LIMITS.holdMs)
+    await keepAlive(room, ada, RUNTIME_LIMITS.holdMs)
     expect(seatEvents(room)).toEqual(['seat_joined', 'seat_joined', 'seat_left'])
   })
 
   test('a seat that leaves inside its hold records seat_left once, and the ended hold adds none', async () => {
     const room = harness()
-    await room.connect()
+    const ada = await room.connect()
     const bo = await room.connect({ name: 'Bo' })
     const { seatToken } = room.welcome(bo)
     room.runtime.closed(bo)
     await room.advance(RUNTIME_LIMITS.graceMs)
     const again = await room.connect({ seatToken })
     await room.send(again, { type: 'seat.leave', payload: {} })
-    await room.advance(RUNTIME_LIMITS.holdMs)
+    await keepAlive(room, ada, RUNTIME_LIMITS.holdMs)
     expect(seatEvents(room).filter((event) => event === 'seat_left')).toHaveLength(1)
   })
 
