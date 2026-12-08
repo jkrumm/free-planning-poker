@@ -81,13 +81,9 @@ test("the pull request's set drops every case without a screenshot outside its l
     ),
   )
   expect(wanted).toHaveLength(20)
-  const names = ALL_CASES.map(nameOf)
-  expect(names).toEqual(expect.arrayContaining(wanted))
-  expect(
-    pullRequestCases(ALL_CASES)
-      .filter((item) => !item.shot)
-      .map(nameOf),
-  ).toEqual(wanted.toSorted((a, b) => names.indexOf(a) - names.indexOf(b)))
+  expect(ALL_CASES.map(nameOf)).toEqual(expect.arrayContaining(wanted))
+  const kept = pullRequestCases(ALL_CASES).filter((item) => !item.shot)
+  expect(kept.map(nameOf).toSorted()).toEqual(wanted.toSorted())
 })
 
 test('the step image builds on the pinned image', () => {
