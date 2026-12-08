@@ -4,6 +4,8 @@ seat:
   role: lead
 needs:
   - v9-multitab
+issue: 5837
+outcome: done
 facts:
   why: |-
     The view's deadlines (countdown.endsAt, timerEndsAt, startedAt) are the server's clock, and the room counts them against the device clock: apps/room/src/table-entry.ts:7-9 says the protocol carries no clock yet, and apps/room/src/shell/use-room-clock.ts:7,20 returns timers.now(). A device a minute off shows a reveal countdown at zero or at 60 s, and an elapsed time that is wrong. Owner 2026-12-08: thin frontend, self-healing; the server's time is the room's time. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): server clock, thin frontend.
