@@ -311,13 +311,17 @@ export const PR_LANGUAGE_STATES: readonly string[] = [
   'summary--decided',
 ]
 
-/** Every screenshot case, and `PR_LANGUAGE_STATES` in the translated languages. */
+/** The connection statuses at 1920 px: 18 shots the nightly compares, so that the pull request's job keeps its time. */
+const nightlyShot = (item: Case): boolean =>
+  item.width === 1920 && item.state.name.startsWith('status-')
+
+/** Every other screenshot case, and `PR_LANGUAGE_STATES` in the translated languages. */
 export function pullRequestCases(all: readonly Case[]): readonly Case[] {
-  return all.filter(
-    (item) =>
-      item.shot ||
-      (item.locale !== 'pseudo' &&
-        PR_LANGUAGE_STATES.includes(`${item.state.feature}--${item.state.name}`)),
+  return all.filter((item) =>
+    item.shot
+      ? !nightlyShot(item)
+      : item.locale !== 'pseudo' &&
+        PR_LANGUAGE_STATES.includes(`${item.state.feature}--${item.state.name}`),
   )
 }
 
