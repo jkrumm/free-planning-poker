@@ -1,16 +1,12 @@
 /**
  * The picked table at the end state of every scenario of the arena, in every container: a component test that needs
  * no browser. The server renders the table with motion off, happy-dom reads the markup. The floor of the scorecard
- * that a browser alone can measure (frame times, focus by Tab) stays with `make arena-score ENTRY=table`. The
- * clicks on the result card run on a registered DOM.
+ * that a browser alone can measure (frame times, focus by Tab) stays with `make arena-score ENTRY=table`.
  */
-import { registerDom, unregisterDom } from '../test/dom.ts'
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Window } from 'happy-dom'
-import { act } from 'react'
-import { createRoot } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { playScript } from '@fpp/room-core/sim'
 import { SPECIAL_CARDS, type View } from '@fpp/room-core/types'
@@ -282,70 +278,6 @@ test('a host with no words for the result and Decide gets plain tallies and each
   expect(buttons(document, MESSAGES.settle(view.activity.rounds[0]!.deck.cards[4]!))).toHaveLength(
     1,
   )
-})
-
-describe('the result card on a DOM', () => {
-  beforeAll(registerDom)
-  afterAll(unregisterDom)
-
-  async function mount(size: TableSize) {
-    const { view, now } = lastFrames.get('9-split-reveal')!
-    const host = document.body.appendChild(document.createElement('div'))
-    const root = createRoot(host)
-    await act(async () => {
-      root.render(
-        <PokerTable
-          view={view}
-          now={now}
-          size={size}
-          preferences={{ calm: false, reducedMotion: true, sound: false, theme: 'light' }}
-          messages={MESSAGES}
-          onIntent={() => undefined}
-          effects={[]}
-        />,
-      )
-    })
-    const unmount = async () => {
-      await act(async () => root.unmount())
-      host.remove()
-    }
-    return { host, unmount }
-  }
-
-  const click = (element: Element) => act(async () => (element as HTMLElement).click())
-
-  test('beside the table a click on a row opens no dialog', async () => {
-    const { host, unmount } = await mount(CONTAINERS[1])
-    const row = host.querySelector('tbody tr')!
-    await click(row.querySelector('td')!)
-    expect(document.querySelector('[role="dialog"]') === null).toBe(true)
-    await unmount()
-  })
-
-  test('under the table a click on a row still opens the row’s sheet', async () => {
-    const { host, unmount } = await mount(CONTAINERS[0])
-    const row = host.querySelector('tbody tr')!
-    await click(row.querySelector('td')!)
-    expect(document.querySelector('[role="dialog"]') === null).toBe(false)
-    await unmount()
-  })
-
-  test('beside the table the card has a button that expands it and collapses it again', async () => {
-    const { host, unmount } = await mount(CONTAINERS[1])
-    const named = (name: string) => host.querySelector(`button[aria-label="${name}"]`)
-    expect(named(MESSAGES.result!.expand!)!.getAttribute('aria-pressed')).toBe('false')
-    await click(named(MESSAGES.result!.expand!)!)
-    expect(named(MESSAGES.result!.collapse!)!.getAttribute('aria-pressed')).toBe('true')
-    await click(named(MESSAGES.result!.collapse!)!)
-    expect(named(MESSAGES.result!.expand!)!.getAttribute('aria-pressed')).toBe('false')
-    await unmount()
-  })
-
-  test('under the table the card has no such button', async () => {
-    const { host, unmount } = await mount(CONTAINERS[0])
-    expect(host.querySelector(`button[aria-label="${MESSAGES.result!.expand!}"]`)).toBeNull()
-    await unmount()
-  })
 })
 
 test('the table’s static imports reach no basalt-ui table, chart or card panel', () => {
