@@ -27,6 +27,14 @@ import { parseAccessCode, parseSlug, type SeatIndex } from '../src/values.ts'
 
 const ROOM = '1'
 
+/** The presence a seat's frames announced, in order. */
+const presenceChanges = (frames: ServerFrame[]) =>
+  frames.flatMap((frame) =>
+    frame.frame === 'evt' && frame.type === 'seat.presenceChanged' ? [frame.payload.presence] : [],
+  )
+const presenceOf = (room: ReturnType<typeof harness>, name: string) =>
+  room.state().seats.find((seat) => seat.name === name)!.presence
+
 function harness(
   options: { code?: string; store?: MemoryStore; runtime?: Partial<RuntimeOptions> } = {},
 ) {
@@ -189,6 +197,7 @@ describe('seat tokens and resume', () => {
     const { seatToken, seat } = room.welcome(first)
     await room.send(first, vote(room.current(), '8'))
     room.runtime.closed(first)
+    await room.advance(RUNTIME_LIMITS.graceMs)
     expect(room.state().seats[0]!.presence).toBe('reconnecting')
     const again = await room.connect({ seatToken, lastSeq: 1 })
     const welcome = room.welcome(again)
@@ -208,11 +217,62 @@ describe('seat tokens and resume', () => {
     room.runtime.closed(first)
     expect(room.state().seats[0]!.presence).toBe('active')
     room.runtime.closed(second)
+    await room.advance(RUNTIME_LIMITS.graceMs)
     expect(room.state().seats[0]!.presence).toBe('reconnecting')
   })
 })
 
 describe('presence and the heartbeat', () => {
+  test('a lost seat stays active for the 3 s grace: at 2_999 ms it is active and nothing is published', async () => {
+    const room = harness()
+    const first = await room.connect()
+    const watcher = await room.connect({ name: 'Bo' })
+    const mark = room.of(watcher).length
+    room.runtime.closed(first)
+    await room.advance(RUNTIME_LIMITS.graceMs - 1)
+    expect(presenceOf(room, 'Ada')).toBe('active')
+    expect(presenceChanges(room.of(watcher).slice(mark))).toEqual([])
+  })
+
+  test('a socket back with its token within the grace gets a welcome; its seat stays active and no presence changes', async () => {
+    const room = harness()
+    const first = await room.connect()
+    const watcher = await room.connect({ name: 'Bo' })
+    const { seatToken } = room.welcome(first)
+    const mark = room.of(watcher).length
+    room.runtime.closed(first)
+    await room.advance(2_000)
+    const again = await room.connect({ seatToken })
+    expect(room.welcome(again).seatToken).toBe(seatToken)
+    expect(presenceOf(room, 'Ada')).toBe('active')
+    expect(presenceChanges(room.of(watcher).slice(mark))).toEqual([])
+  })
+
+  test('at 3 s the lost seat turns reconnecting, and it is gone 120 s after the loss', async () => {
+    const room = harness()
+    const first = await room.connect()
+    const watcher = await room.connect({ name: 'Bo' })
+    const mark = room.of(watcher).length
+    room.runtime.closed(first)
+    await room.advance(RUNTIME_LIMITS.graceMs)
+    expect(presenceOf(room, 'Ada')).toBe('reconnecting')
+    expect(presenceChanges(room.of(watcher).slice(mark))).toEqual(['reconnecting'])
+    await room.advance(RUNTIME_LIMITS.holdMs - RUNTIME_LIMITS.graceMs)
+    expect(presenceOf(room, 'Ada')).toBe('gone')
+  })
+
+  test('a hello by the name of a seat still within its grace takes that seat back, not a new one', async () => {
+    const room = harness()
+    const first = await room.connect()
+    const seat = room.welcome(first).seat
+    room.runtime.closed(first)
+    await room.advance(1_000)
+    const again = await room.connect()
+    expect(room.welcome(again).seat).toBe(seat)
+    expect(room.state().seats).toHaveLength(1)
+    expect(presenceOf(room, 'Ada')).toBe('active')
+  })
+
   test('a lost socket holds its seat 120 s, then the seat is gone', async () => {
     const room = harness()
     const conn = await room.connect()
@@ -543,7 +603,8 @@ describe('snapshots', () => {
     const back = await after.connect({ seatToken })
     const welcome = after.welcome(back)
     expect(welcome.seat).toBe(seat)
-    expect(welcome.seq).toBeGreaterThan(seq)
+    // Back within the grace of the claim: the seat never turned reconnecting, so no event moved the seq.
+    expect(welcome.seq).toBe(seq)
     expect(labels(welcome.view)).toEqual([[seat, '13']])
   })
 
