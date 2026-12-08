@@ -5,7 +5,6 @@
   "type": "module",
   "exports": {
     ".": "./src/entry.tsx",
-    "./avatar": "./src/avatar-picture.tsx",
     "./contract": "./src/contract.ts",
     "./scenarios": "./src/scenarios.ts"
   },

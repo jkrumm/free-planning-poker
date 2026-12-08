@@ -1,6 +1,5 @@
 import { currentRound, seatStatus } from '@fpp/room-core/view'
 import { LIMITS, type Seat } from '@fpp/room-core/types'
-import { AvatarPicture } from '@fpp/table/avatar'
 import { msg, plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { useControl } from 'basalt-ui'
@@ -99,7 +98,6 @@ function SeatRow(props: { readonly seat: Seat }) {
       data-self={mine}
       className="flex items-center gap-2 rounded-ctrl px-2 py-1"
     >
-      <AvatarPicture seed={seat.avatar} data-testid="seat-avatar" className="size-5 shrink-0" />
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex flex-wrap items-baseline gap-1">
           <span data-testid="seat-name" className="font-medium break-words">

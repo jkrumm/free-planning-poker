@@ -11,7 +11,6 @@ import {
   type Seat,
   type VoteView,
 } from '@fpp/room-core/types'
-import { AvatarPicture } from '@fpp/table/avatar'
 import type { Outcome, SeatStatus, TableProps } from '@fpp/table/contract'
 import { MOTION } from './motion.ts'
 import styles from './table.module.css'
@@ -108,7 +107,6 @@ export function ReferenceTable({
                 status,
               })}
             >
-              <AvatarPicture seed={seat.avatar} className={styles.avatar!} />
               <span className={styles.name} aria-hidden="true">
                 {seat.name}
               </span>
