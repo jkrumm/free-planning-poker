@@ -23,6 +23,7 @@ function render(
   docked = false,
   messages = MESSAGES,
   center?: string,
+  part?: 'all' | 'felt' | 'dock',
 ) {
   const html = renderToStaticMarkup(
     <PokerTable
@@ -35,6 +36,7 @@ function render(
       effects={[]}
       docked={docked}
       center={center}
+      part={part}
     />,
   )
   const page = new Window()
@@ -267,6 +269,57 @@ describe('a docked table, whose host draws the round’s top strip', () => {
     const document = render(view, now, CONTAINERS[1], true, { ...MESSAGES, reset: undefined })
     expect(buttons(document, 'Reset')).toHaveLength(0)
     expect(buttons(document, MESSAGES.reveal)).toHaveLength(1)
+  })
+})
+
+describe('a table split into parts', () => {
+  const part = (scenario: string, name: 'all' | 'felt' | 'dock' | undefined) => {
+    const { view, now } = lastFrames.get(scenario)!
+    return render(view, now, CONTAINERS[0], true, MESSAGES, undefined, name)
+  }
+  const reactions = (document: ReturnType<typeof render>) =>
+    buttons(document, MESSAGES.react({ emoji: MESSAGES.reactions[0]!, name: null }))
+  const decides = (document: ReturnType<typeof render>) =>
+    document.querySelectorAll('button[aria-label^="Decide on "]')
+
+  test('the felt draws the seats, the pot, the centre and its cards, and nothing of the hand', () => {
+    const voting = part('9-voting', 'felt')
+    expect(voting.querySelectorAll('li[data-seat]').length).toBeGreaterThan(8)
+    expect(voting.querySelector('[aria-label="Face-down card"]')).not.toBeNull()
+    expect(buttons(voting, MESSAGES.reveal)).toHaveLength(1)
+    expect(voting.querySelector('[data-testid="deck"]')).toBeNull()
+    expect(reactions(voting)).toHaveLength(0)
+
+    const revealed = part('9-split-reveal', 'felt')
+    expect(revealed.querySelector('[data-card-of][data-card]')).not.toBeNull()
+    expect(decides(revealed)).toHaveLength(0)
+    expect(buttons(revealed, MESSAGES.next)).toHaveLength(0)
+  })
+
+  test('the dock draws the reactions and the hand, then Decide or the outcome, and no seat', () => {
+    const voting = part('9-voting', 'dock')
+    expect(voting.querySelector('[data-testid="deck"]')).not.toBeNull()
+    expect(reactions(voting)).toHaveLength(1)
+    expect(voting.querySelector('li[data-seat]')).toBeNull()
+    expect(buttons(voting, MESSAGES.reveal)).toHaveLength(0)
+
+    const split = part('9-split-reveal', 'dock')
+    expect(decides(split).length).toBeGreaterThan(1)
+    expect(reactions(split)).toHaveLength(1)
+    expect(split.querySelector('li[data-seat]')).toBeNull()
+    expect(split.querySelector('[data-testid="deck"]')).toBeNull()
+    expect(buttons(split, MESSAGES.next)).toHaveLength(0)
+
+    const settled = part('9-settled', 'dock')
+    expect(decides(settled)).toHaveLength(0)
+    expect(settled.body.textContent).toContain('Decided: ')
+  })
+
+  test('no part and all are the whole table', () => {
+    expect(part('9-split-reveal', 'all').body.innerHTML).toBe(
+      part('9-split-reveal', undefined).body.innerHTML,
+    )
+    expect(part('9-voting', 'all').querySelector('[data-testid="deck"]')).not.toBeNull()
   })
 })
 

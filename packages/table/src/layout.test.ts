@@ -4,7 +4,15 @@
  * card in front of it.
  */
 import { describe, expect, test } from 'bun:test'
-import { layoutOf, stepLines, type Layout, type LayoutInput, type Rect } from './layout.ts'
+import {
+  dockHeight,
+  feltFloor,
+  layoutOf,
+  stepLines,
+  type Layout,
+  type LayoutInput,
+  type Rect,
+} from './layout.ts'
 
 const WIDTHS = [
   360, 375, 390, 412, 480, 600, 700, 768, 900, 1024, 1099, 1100, 1280, 1440, 1600, 1920,
@@ -163,5 +171,109 @@ describe('the layout', () => {
     expect(
       problemsOf(squeezed, 2).some((problem) => problem.includes('leaves the container')),
     ).toBe(true)
+  })
+})
+
+/** A card's whole hit area in the dock part. */
+const cellOf = (layout: Layout, nth: number): Rect => {
+  const card = layout.hand.cards[nth]!
+  const { w, h } = layout.hand
+  return { x: card.x - w / 2, y: card.y - h / 2, w, h }
+}
+
+const dockOf = (
+  input: { width: number; players: number; handCount: number } & Partial<LayoutInput>,
+) =>
+  layoutOf({
+    size: { width: input.width, height: dockHeight(input.width, input.handCount) },
+    reactionCount: REACTIONS,
+    docked: true,
+    part: 'dock',
+    ...input,
+  })
+
+function dockProblems(layout: Layout): string[] {
+  const problems: string[] = []
+  const cells = layout.hand.cards.map((_, nth) => cellOf(layout, nth))
+  cells.forEach((cell, nth) => {
+    if (cell.w < 44 || cell.h < 44) problems.push(`card ${nth}: a hit area under 44 px`)
+    if (!inside(cell, layout.box)) problems.push(`card ${nth} leaves the dock`)
+    if (layout.reactions !== null && overlap(cell, layout.reactions))
+      problems.push(`card ${nth} overlaps the reactions`)
+    if (cells.slice(nth + 1).some((other) => overlap(cell, other)))
+      problems.push(`card ${nth} overlaps another`)
+  })
+  return problems
+}
+
+describe('the dock part', () => {
+  for (const width of [360, 430])
+    test(`${width} px: one height and place in every phase, two rows of 44 px cards at the most`, () => {
+      for (const players of [5, 9, 30])
+        for (const settles of [
+          { count: 3, grouped: true },
+          { count: 3, grouped: false },
+          undefined,
+        ])
+          for (const reactionCount of [REACTIONS, 0]) {
+            const voting = dockOf({ width, players, handCount: HAND, reactionCount })
+            const revealed = dockOf({ width, players, handCount: HAND, reactionCount, settles })
+            expect([revealed.dock.y, revealed.dock.h]).toEqual([voting.dock.y, voting.dock.h])
+            expect(voting.box.h).toBe(dockHeight(width, HAND))
+            expect(new Set(voting.hand.cards.map((card) => card.y)).size).toBeLessThanOrEqual(2)
+            expect(dockProblems(voting)).toEqual([])
+            expect(inside(revealed.actions, revealed.box)).toBe(true)
+            // Whole sentences stand two to a line: two lines of 32 px buttons and 8 px between them.
+            expect(revealed.actions.h).toBeGreaterThanOrEqual(72)
+          }
+    })
+
+  test('a short deck keeps the height, a deck too long for two rows takes a third', () => {
+    expect(dockHeight(360, 8)).toBe(dockHeight(360, HAND))
+    const long = dockOf({ width: 360, players: 9, handCount: 22 })
+    expect(new Set(long.hand.cards.map((card) => card.y)).size).toBe(3)
+    expect(dockProblems(long)).toEqual([])
+  })
+})
+
+describe('the felt part', () => {
+  // A 360 by 640 phone in the room: a 48 px bar, a 40 px strip, a 52 px action bar and the table's dock.
+  const left = 640 - 48 - 40 - 52 - dockHeight(360, HAND)
+  const feltOf = (width: number, height: number, players: number) =>
+    layoutOf({
+      size: { width, height },
+      players,
+      handCount: HAND,
+      reactionCount: REACTIONS,
+      docked: true,
+      part: 'felt',
+    })
+
+  test('holds 9 seats in what a 360 by 640 phone leaves, and asks for more at 30', () => {
+    expect(feltFloor(9)).toBeLessThanOrEqual(left)
+    expect(problemsOf(feltOf(360, left, 9), 9)).toEqual([])
+    expect(feltFloor(30)).toBeGreaterThan(left)
+  })
+
+  test('holds 2 to 30 players in every box from its floor up', () => {
+    const problems: string[] = []
+    for (const width of [360, 430])
+      for (let players = 2; players <= 30; players += 1) {
+        const floor = feltFloor(players, { width })
+        for (const height of [floor, floor + 24, floor + 100, 640])
+          for (const problem of problemsOf(
+            feltOf(width, Math.max(floor, height), players),
+            players,
+          ))
+            problems.push(`${width} x ${height}, ${players} players: ${problem}`)
+      }
+    expect(problems).toEqual([])
+  })
+
+  test('deals from its bottom edge and keeps no strip under the table', () => {
+    const layout = feltOf(360, 400, 9)
+    expect(new Set(layout.hand.cards.map((card) => card.y))).toEqual(new Set([400]))
+    expect(layout.reactions).toBeNull()
+    expect(layout.table.y + layout.table.h).toBeGreaterThan(340)
   })
 })
