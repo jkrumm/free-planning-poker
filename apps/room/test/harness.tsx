@@ -285,7 +285,7 @@ export async function openSeat(
     WebSocket: socketsOf(world, options.ip, sockets),
     storage,
     timers,
-    signals: { onOnline: () => () => {}, onVisible: () => () => {} },
+    signals: { onOnline: () => () => {}, onVisible: () => () => {}, onHidden: () => () => {} },
     random: randomFloat,
     ...(options.lookup === undefined ? {} : { lookup: options.lookup }),
   }

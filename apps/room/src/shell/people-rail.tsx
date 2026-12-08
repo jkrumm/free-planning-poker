@@ -4,6 +4,7 @@ import { msg, plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { useControl } from 'basalt-ui'
 import { FormField, useLocalControl } from 'basalt-ui/controls'
+import { cn } from 'basalt-ui/core/cn'
 import { Alert } from 'basalt-ui/ui/alert'
 import { Badge } from 'basalt-ui/ui/badge'
 import { Button } from 'basalt-ui/ui/button'
@@ -79,7 +80,7 @@ function SeatRow(props: { readonly seat: Seat }) {
   const name = seat.name
   const cast = round.votes.find((vote) => vote.seat === seat.index)
   const card = mine ? (state.ownVote?.card ?? cast?.card?.label) : cast?.card?.label
-  const { voted } = seatStatus(tableView(view, state.ownVote), seat)
+  const { voted, absent } = seatStatus(tableView(view, state.ownVote), seat)
   const voteState =
     seat.role === 'spectator'
       ? 'spectator'
@@ -96,7 +97,7 @@ function SeatRow(props: { readonly seat: Seat }) {
       data-presence={seat.presence}
       data-state={voteState}
       data-self={mine}
-      className="flex items-center gap-2 rounded-ctrl px-2 py-1"
+      className={cn('flex items-center gap-2 rounded-ctrl px-2 py-1', absent && 'opacity-60')}
     >
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex flex-wrap items-baseline gap-1">

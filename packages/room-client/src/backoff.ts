@@ -17,6 +17,8 @@ export const WAITS = {
   pongWithinMs: 8_000,
   /** A page that becomes visible after this much silence replaces its socket without waiting. */
   staleMs: 30_000,
+  /** A page hidden this long says its seat is away. */
+  awayAfterMs: 30_000,
 } as const
 
 export function backoffDelay(attempt: number, random: () => number): number {

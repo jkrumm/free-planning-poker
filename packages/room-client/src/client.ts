@@ -226,6 +226,12 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
   }
 
   const pending = new Map<string, Entry>()
+  /** Runs while the page is hidden and has not yet been so for the whole wait. */
+  let awayTimer: unknown = null
+  /** The page has been hidden for the whole wait, and still is. */
+  let hiddenLong = false
+  /** This socket said away: a new one starts as not away. */
+  let saidAway = false
   let reconnectTimer: unknown = null
   let lossTimer: unknown = null
   let stableTimer: unknown = null
@@ -650,6 +656,8 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     // The token is stored: a tab waiting for the lock finds it.
     releaseLock()
     resume(frame.view)
+    saidAway = false
+    if (hiddenLong) sayAway()
   }
 
   /** The card a welcome shows as the seat's own is the room's: another tab may have changed it since. */
@@ -865,7 +873,34 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     openSocket()
   }
 
+  // Presence: the room is told only by a live socket; a refusal changes nothing here.
+
+  function sayAway() {
+    if (!welcomed || socket === null) return
+    saidAway = true
+    void send({ type: 'seat.setPresence', payload: { presence: 'away' } })
+  }
+
+  function onHidden() {
+    if (awayTimer !== null || hiddenLong) return
+    awayTimer = timers.setTimeout(() => {
+      awayTimer = null
+      hiddenLong = true
+      sayAway()
+    }, WAITS.awayAfterMs)
+  }
+
+  function returned() {
+    clear(awayTimer)
+    awayTimer = null
+    hiddenLong = false
+    if (!saidAway) return
+    saidAway = false
+    void send({ type: 'seat.setPresence', payload: { presence: 'active' } })
+  }
+
   function onVisible() {
+    returned()
     if (halted || !started) return
     // A tab already waiting for the lock keeps its place.
     if (socket === null) return unlock === null ? openSocket() : undefined
@@ -878,12 +913,15 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
 
   const offOnline = ports.signals.onOnline(onOnline)
   const offVisible = ports.signals.onVisible(onVisible)
+  const offHidden = ports.signals.onHidden(onHidden)
 
   function dispose() {
     if (disposed) return
     disposed = true
     offOnline()
     offVisible()
+    offHidden()
+    clear(awayTimer)
     closeSocket()
     clear(reconnectTimer)
     clear(lossTimer)

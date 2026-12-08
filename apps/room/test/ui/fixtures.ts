@@ -404,7 +404,7 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
             clearTimeout: (handle) => window.clearTimeout(handle as number),
           }
         : { now: () => now, setTimeout: () => 0, clearTimeout: () => {} },
-    signals: { onOnline: () => () => {}, onVisible: () => () => {} },
+    signals: { onOnline: () => () => {}, onVisible: () => () => {}, onHidden: () => () => {} },
     random: () => 0.5,
   }
   const store = createLocalStore({ storage, now: () => now, random: ports.random })

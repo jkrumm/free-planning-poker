@@ -126,6 +126,8 @@ type Conn = {
   seat: SeatIndex | null
   /** The device id of `hello`: handed to history with a seat's first vote of a day, and nowhere else. */
   device: string | null
+  /** This socket last said its page is hidden (`seat.setPresence`). */
+  away: boolean
   bucket: Bucket
   strikes: number[]
   heard: number
@@ -541,7 +543,7 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
       if (sockets !== undefined && sockets.size === 0) {
         room.seated.delete(conn.seat)
         if (!draining) holdSeat(room, conn.seat)
-      }
+      } else if (!draining) settlePresence(room, conn.seat)
     }
     idle(room)
   }
@@ -563,12 +565,30 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
     if (conn.strikes.length >= RUNTIME_LIMITS.strikes) refuse(conn, CLOSE_CODES.rate_limited)
   }
 
+  /** A seat is away only while every one of its sockets says so: one visible tab keeps it at the table. */
+  function presenceBySockets(room: Live, index: SeatIndex): 'active' | 'away' {
+    const sockets = Array.from(room.seated.get(index) ?? [])
+    return sockets.every((id) => conns.get(id)?.away === true) ? 'away' : 'active'
+  }
+
+  /** Brings a connected seat's presence up to date after one of its sockets came or went. */
+  function settlePresence(room: Live, index: SeatIndex) {
+    const current = seatIn(room.state, index)?.presence
+    // A seat that is reconnecting or gone is the connection's to change, not a tab's.
+    if (current !== 'active' && current !== 'away') return
+    const presence = presenceBySockets(room, index)
+    if (presence !== current)
+      seatStep(room, index, { type: 'seat.setPresence', payload: { presence } })
+  }
+
   function welcomeSeat(room: Live, conn: Conn, index: SeatIndex, token: string) {
     conn.phase = 'seated'
     conn.seat = index
     const sockets = room.seated.get(index) ?? new Set<ConnectionId>()
     sockets.add(conn.id)
     room.seated.set(index, sockets)
+    // Before it subscribes: the welcome's view already says what its arrival changed.
+    settlePresence(room, index)
     transport.subscribe(conn.id, room.key)
     send(conn, {
       frame: 'welcome',
@@ -752,6 +772,10 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
     let order = { type: parsed.data.type, payload: parsed.data.payload } as Command
     if (options.faults?.voteAnyRound === true && order.type === 'poker.vote')
       order = { ...order, payload: { ...order.payload, round: room.state.activity.current } }
+    if (order.type === 'seat.setPresence') {
+      conn.away = order.payload.presence === 'away'
+      order = { ...order, payload: { presence: presenceBySockets(room, index) } }
+    }
     const info = {
       type: order.type,
       room: room.key,
@@ -871,6 +895,7 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
         phase: 'hello',
         seat: null,
         device: null,
+        away: false,
         bucket: fullBucket(now),
         strikes: [],
         heard: now,
