@@ -237,8 +237,8 @@ const SHOTS: readonly Case[] = [
       THEMES.map((theme) => shot(`summary--${name}`, width, theme, 'en')),
     ),
   ),
-  /** The Insights panel with no round and with a seeded history (from its top, and scrolled to the bars), at both widths and in both themes. */
-  ...(['empty', 'seeded', 'seeded-bars'] as const).flatMap((name) =>
+  /** The Insights panel with no round, with a seeded history (from its top, and scrolled to the bars) and with one session, at both widths and in both themes. */
+  ...(['empty', 'seeded', 'seeded-bars', 'one-session'] as const).flatMap((name) =>
     ([360, 1280] as const).flatMap((width) =>
       THEMES.map((theme) => shot(`insights--${name}`, width, theme, 'en')),
     ),
