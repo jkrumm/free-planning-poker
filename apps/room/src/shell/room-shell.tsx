@@ -72,8 +72,11 @@ export function RoomShell(props: {
   const left = leaving && status === 'gone'
   const [prefs, setPrefs] = usePrefs()
   const frame = useRef<HTMLDivElement>(null)
-  const width = useBoxSize(frame).width
+  const measured = useBoxSize(frame).width
   const env = useAppEnv()
+  // The window answers before the box is measured again, as a phone turns: the box is never wider than the window.
+  const windowWidth = useSyncExternalStore(env.watchSystem, env.windowWidth)
+  const width = Math.min(measured, windowWidth)
   // A phone on its side is wider than 700 px and still a phone: the room's box has no height to ask, so the window does.
   const short = useSyncExternalStore(env.watchSystem, env.shortLandscape)
   const side = short && width > 0 && width <= SIDE_PX

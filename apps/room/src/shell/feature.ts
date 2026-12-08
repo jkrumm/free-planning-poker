@@ -22,7 +22,8 @@ export type HeaderItem = {
 
 /**
  * A panel: from 700 px of room width one of the rail's panels (shell/panel-rail), opened by its icon or, as the feedback
- * form is, from the bar's help button; below that a sheet opened from the bar's menu. The rail opens only the ids of
+ * form is, from the help button; below that a sheet opened from the dock's menu (the feedback form from the help
+ * button there too). The rail opens only the ids of
  * `RAIL_PANEL_IDS`.
  */
 export type FeaturePanel = {

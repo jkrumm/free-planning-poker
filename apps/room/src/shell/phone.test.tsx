@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { act } from 'react'
 import { registerDom, unregisterDom } from '../../test/dom.ts'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
@@ -80,6 +81,35 @@ describe('below 700 px the room is a bar, a strip, the table and a dock', () => 
     await phone.click(phone.byId('next-topic'))
     expect(stateOf(phone)).toBe('voting')
     await close()
+  })
+
+  test('a phone turned upright keeps its open sheet, though the window answers before the box is measured', async () => {
+    const world = createWorld()
+    const listeners = new Set<() => void>()
+    let window = { short: true, width: 844 }
+    const phone = await openSeat(world, {
+      path,
+      ip: '198.51.100.31',
+      profile: 'Ann',
+      width: 844,
+      screen: {
+        read: () => window,
+        watch: (listener) => {
+          listeners.add(listener)
+          return () => void listeners.delete(listener)
+        },
+      },
+    })
+    await phone.click(phone.byId('phone-people'))
+    expect(found('panel-sheet')).not.toBeNull()
+    await act(async () => {
+      window = { short: false, width: 390 }
+      for (const listener of listeners) listener()
+    })
+    await world.advance(500)
+    expect(phone.byId('room').dataset['layout']).toBe('narrow')
+    expect(found('panel-sheet')).not.toBeNull()
+    await phone.unmount()
   })
 
   test('people open as a sheet under the whole room name, and help holds shortcuts and feedback', async () => {

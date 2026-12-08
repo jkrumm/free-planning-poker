@@ -110,7 +110,12 @@ async function targets(page: Page, name: string) {
       button,
       `${name} ${(await button.getAttribute('aria-label')) ?? (await button.textContent())}`,
     )
-  for (const id of ['home', 'invite', 'help']) await tappable(page.getByTestId(id), `${name} ${id}`)
+  // The strip's two ways in: the topic, and after the reveal the outcome, which leads to the votes.
+  const strip = (await page.getByTestId('phone-outcome').isVisible())
+    ? ['round-topic', 'phone-outcome']
+    : ['round-topic']
+  for (const id of ['home', 'invite', 'help', ...strip])
+    await tappable(page.getByTestId(id), `${name} ${id}`)
 }
 
 /** Where the dock, the table's box and every plate stand. */

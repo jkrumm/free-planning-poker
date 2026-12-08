@@ -207,7 +207,7 @@ Retrospective boards are not on the list. They need anonymous free text, groupin
 
 ## Phone
 
-- **Phone.** The layout is the under-700 px row above. Every card is reachable with one thumb, and names in the seat grid wrap rather than truncate. The socket drops when the browser is backgrounded; coming back restores the seat without a prompt. 6.7 % of v1's voters are on a phone: the room is complete there, and polished where the teams are, on a laptop.
+- **Phone.** The layout is the under-700 px row above. Every card is reachable with one thumb, and names in the people's list wrap rather than truncate. The socket drops when the browser is backgrounded; coming back restores the seat without a prompt. 6.7 % of v1's voters are on a phone: the room is complete there, and polished where the teams are, on a laptop.
 
 Installing the room as an app and embedding it in another page come after launch (see "Not at launch").
 
