@@ -48,7 +48,7 @@ msgstr "开始估算"
 msgid "Join a room"
 msgstr "加入房间"
 
-#: ../../apps/room/src/features/home/switcher.tsx
+#: ../../apps/room/src/features/home/switcher-list.tsx
 #: ../../apps/room/src/features/home/your-rooms.tsx
 msgid "Start or join a room and it shows up here."
 msgstr "创建或加入一个房间，它就会显示在这里。"
@@ -89,6 +89,7 @@ msgstr "创建房间 {free}"
 msgid "Name for the room (optional)"
 msgstr "房间名称（选填）"
 
+#: ../../apps/room/src/features/home/switcher-list.tsx
 #: ../../apps/room/src/features/home/switcher.tsx
 #: ../../apps/room/src/features/home/your-rooms.tsx
 msgid "Your rooms"

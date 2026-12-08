@@ -1,5 +1,13 @@
+import { deferred } from '../../shell/deferred.tsx'
 import { defineFeature } from '../../shell/feature.ts'
-import { PresenceNotices } from './presence-notices.tsx'
+import { useRoomContext } from '../../shell/room-context.tsx'
+
+// Nothing is news before the first seat, so what tells it is a chunk of its own (scripts/budget.ts).
+const PresenceNotices = deferred(() => import('./presence-notices.tsx'), 'PresenceNotices')
+
+function Presence() {
+  return useRoomContext().drawn ? <PresenceNotices /> : null
+}
 
 /**
  * Who comes and goes (docs/v9/UX.md): a toast when somebody joins, leaves or is removed. When one is due is
@@ -7,5 +15,5 @@ import { PresenceNotices } from './presence-notices.tsx'
  */
 export const feature = defineFeature({
   id: 'presence',
-  observer: PresenceNotices,
+  observer: Presence,
 })
