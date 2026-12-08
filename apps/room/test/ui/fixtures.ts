@@ -326,6 +326,9 @@ function topicsView(name: string, view: View): View {
 function clientOf(state: State, view: View, now: number): RoomClient {
   if (state.feature === 'topics')
     return fixedClient(clientState('live', topicsView(state.name, view)))
+  // The Topics panel of the rail lists the five topics of every state.
+  if (state.feature === 'rail' && state.name === 'topics')
+    return fixedClient(clientState('live', topicsView('five', view)))
   if (state.feature === 'address') return addressClient(state.name, view)
   // The room stands at its number, the address the seat's secret is kept under.
   if (state.feature === 'summary')
@@ -375,6 +378,7 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
           state.feature === 'topics' ||
           state.feature === 'summary' ||
           state.feature === 'insights' ||
+          state.feature === 'rail' ||
           status ||
           state.name === 'name' ||
           state.name.startsWith('feedback-')
@@ -410,6 +414,9 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
   }
   const store = createLocalStore({ storage, now: () => now, random: ports.random })
   if (state.name !== 'name') store.profile.set({ name: 'Mara', avatar: 'seed' })
+  // The rail's panel the device remembers: the rail states name it, the removal question needs the people list.
+  const panel = state.feature === 'rail' ? state.name : state.name === 'kick' ? 'people' : null
+  if (panel !== null && panel !== 'closed') store.prefs.set({ ...store.prefs.get(), panel })
   // Every room is read by a seat that holds its secret, under the address the page opens it at and the room's own: the
   // summary panel beside the table reads with it, and a read that is refused would draw an alert in a screenshot.
   if (frame !== null)
@@ -427,21 +434,28 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
     origin: 'https://example.com',
     // `new-failed` is answered with an error; every other request stays open.
     // `feedback-refused` is answered with a 429: the window of the feedback route, the refusal the panel shows.
-    // The panel's summary read is answered only in the summary states; elsewhere it stays open, so the panel is the same
-    // in every screenshot and no state waits on it.
+    // The panel's summary read is answered only in the summary states and the rail's Topics panel, which holds the
+    // summary; elsewhere it stays open, so the panel is the same in every screenshot and no state waits on it.
     fetch: (url) =>
       new URL(url).pathname.endsWith('/summary')
-        ? state.feature === 'summary'
+        ? state.feature === 'summary' || (state.feature === 'rail' && state.name === 'topics')
           ? Promise.resolve({
               status: 200,
-              json: async () => summaryBody(state.name),
+              json: async () => summaryBody(state.feature === 'summary' ? state.name : 'decided'),
               text: async () => '',
             })
           : new Promise(() => {})
-        : // The Insights panel's read: the Insights states answer by name; elsewhere it stays open, so the panel shows its
-          // loading card and no screenshot depends on when an answer lands.
+        : // The Insights panel's read: the Insights states answer by name, the rail's Insights panel with the seeded
+          // history; elsewhere it stays open, so the panel shows its loading card and no screenshot depends on when an
+          // answer lands.
           new URL(url).pathname.endsWith('/topics')
-          ? insightsRoute(state.feature === 'insights' ? state.name : 'loading')
+          ? insightsRoute(
+              state.feature === 'insights'
+                ? state.name
+                : state.feature === 'rail' && state.name === 'insights'
+                  ? 'seeded'
+                  : 'loading',
+            )
           : state.feature === 'address'
             ? addressLookup(url)
             : state.feature === 'home'

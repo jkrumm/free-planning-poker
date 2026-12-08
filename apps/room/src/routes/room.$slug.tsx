@@ -15,6 +15,7 @@ export const Route = createFileRoute('/room/$slug')({
 function RoomRoute() {
   const env = useAppEnv()
   const { slug } = Route.useParams()
+  const { panel } = Route.useSearch()
   const [named, setNamed] = useState(() => env.store.profile.get() !== null)
   if (!named)
     return (
@@ -27,7 +28,7 @@ function RoomRoute() {
       />
     )
   return (
-    <RoomShell slug={slug}>
+    <RoomShell slug={slug} panel={panel ?? null}>
       <Outlet />
     </RoomShell>
   )

@@ -20,6 +20,7 @@
     "@tanstack/react-router": "1.170.46",
     "basalt-ui": "3.19.0",
     "lucide-react": "1.84.0",
+    "motion": "14.14.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tailwindcss": "4.3.5"

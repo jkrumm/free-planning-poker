@@ -73,15 +73,15 @@ export const pressed = (seat: Tab) =>
 
 export const stateOf = (seat: Tab) => seat.byId('round').dataset['state']
 
-/** The room's settings sit in the sheet: opened, changed and closed again, so the keys reach the table. */
+/** The room's settings sit in the rail's Settings panel: opened, changed, and the People panel back. */
 export const inSettings = async (
-  world: ReturnType<typeof createWorld>,
+  _world: ReturnType<typeof createWorld>,
   seat: Tab,
   change: () => Promise<void>,
 ) => {
   await seat.click(seat.byId('open-settings'))
   await change()
-  await press(world, 'Escape')
+  await railTo(seat, 'people')
 }
 
 /** The element with this id in the document: the settings sheet renders outside the seat's container. */
@@ -94,7 +94,12 @@ export const shown = (id: string): HTMLElement => {
 export const seatedPair = async (block: number) => {
   const world = createWorld()
   const open = (name: string, host: number) =>
-    openSeat(world, { path: `/room/${ADDRESS}`, ip: `198.18.${block}.${host}`, profile: name })
+    openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: `198.18.${block}.${host}`,
+      profile: name,
+      panel: 'topics',
+    })
   const ann = await open('Ann', 1)
   const ben = await open('Ben', 2)
   return { world, ann, ben, open }

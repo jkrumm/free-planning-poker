@@ -62,10 +62,10 @@ test('STATES selects by a part of the name or by a glob', () => {
   expect(selectCases(ALL_CASES, '')).toBe(ALL_CASES)
 })
 
-test("the pull request's set leaves the 18 status shots at 1920 px to the nightly: 260 to 270 cases, every other baseline kept", () => {
+test("the pull request's set leaves the 18 status shots at 1920 px to the nightly: 275 to 285 cases, every other baseline kept", () => {
   const names = new Set(pullRequestCases(ALL_CASES).map(nameOf))
-  expect(names.size).toBeGreaterThanOrEqual(260)
-  expect(names.size).toBeLessThanOrEqual(270)
+  expect(names.size).toBeGreaterThanOrEqual(275)
+  expect(names.size).toBeLessThanOrEqual(285)
   const left = ALL_CASES.filter((item) => item.shot && !names.has(nameOf(item))).map(nameOf)
   expect(left.toSorted()).toEqual(
     STATUSES.flatMap((status) =>

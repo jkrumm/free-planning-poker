@@ -24,6 +24,7 @@ msgstr "Votar {label}, seleccionada"
 msgid "They can take a seat again with the link."
 msgstr "Con el enlace pueden volver a sentarse."
 
+#: ../../apps/room/src/shell/panel-rail/rail.tsx
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "{spectatorCount, plural, one {# spectator} other {# spectators}}"
 msgstr "{spectatorCount, plural, one {# espectador} many {# espectadores} other {# espectadores}}"
@@ -56,7 +57,9 @@ msgstr "revelada"
 msgid "Room menu"
 msgstr "Menú de la sala"
 
+#: ../../apps/room/src/shell/panel-rail/rail.tsx
 #: ../../apps/room/src/shell/people-rail.tsx
+#: ../../apps/room/src/shell/room-shell.tsx
 msgid "People"
 msgstr "Personas"
 
@@ -64,6 +67,10 @@ msgstr "Personas"
 #: ../../apps/room/src/table-entry.ts
 msgid "left"
 msgstr "se fue"
+
+#: ../../apps/room/src/shell/panel-rail/rail.tsx
+msgid "Insights"
+msgstr "Estadísticas"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{cards, plural, one {# card apart} other {# cards apart}}"
@@ -183,9 +190,18 @@ msgstr "Esta dirección ahora lleva a otra sala"
 msgid "{count, plural, one {# spectator} other {# spectators}}"
 msgstr "{count, plural, one {# espectador} many {# espectadores} other {# espectadores}}"
 
+#: ../../apps/room/src/shell/palette.tsx
+#: ../../apps/room/src/shell/panel-rail/rail-panel.tsx
+msgid "Close the panel"
+msgstr "Cerrar el panel"
+
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "Leave the room"
 msgstr "Salir de la sala"
+
+#: ../../apps/room/src/shell/panel-rail/rail-panel.tsx
+msgid "Resize the panel"
+msgstr "Cambiar el ancho del panel"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Removed"
@@ -223,6 +239,15 @@ msgstr "Votada por"
 msgid "Near consensus: {low} to {high}"
 msgstr "Casi consenso: de {low} a {high}"
 
+#: ../../apps/room/src/shell/panel-rail/rail.tsx
+#: ../../apps/room/src/shell/room-shell.tsx
+msgid "Panels"
+msgstr "Paneles"
+
+#: ../../apps/room/src/shell/panel-rail/rail.tsx
+msgid "{openTopics, plural, one {# open topic} other {# open topics}}"
+msgstr "{openTopics, plural, one {# tema abierto} many {# temas abiertos} other {# temas abiertos}}"
+
 #: ../../apps/room/src/shell/kick-dialog.tsx
 msgid "Remove {name} from the room?"
 msgstr "¿Quitar a {name} de la sala?"
@@ -230,10 +255,6 @@ msgstr "¿Quitar a {name} de la sala?"
 #: ../../apps/room/src/table-entry.ts
 msgid "{figure}: {value}"
 msgstr "{figure}: {value}"
-
-#: ../../apps/room/src/shell/room-shell.tsx
-msgid "People and panels"
-msgstr "Personas y paneles"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "You are offline. Try again when the connection is back."
@@ -377,6 +398,10 @@ msgstr "Esta página está desactualizada"
 msgid "Votes"
 msgstr "Votos"
 
+#: ../../apps/room/src/shell/palette.tsx
+msgid "Open people"
+msgstr "Abrir personas"
+
 #: ../../apps/room/src/shell/status.tsx
 msgid "Someone at the table removed your seat."
 msgstr "Alguien de la mesa ha retirado tu asiento."
@@ -431,6 +456,10 @@ msgstr "Esta sala está bloqueada"
 msgid "not voted yet"
 msgstr "aún no ha votado"
 
+#: ../../apps/room/src/shell/panel-rail/rail.tsx
+msgid "Topics"
+msgstr "Temas"
+
 #: ../../apps/room/src/table-entry.ts
 msgid "Expand the result"
 msgstr "Ampliar el resultado"
@@ -457,6 +486,8 @@ msgid "Face-down card"
 msgstr "Carta boca abajo"
 
 #: ../../apps/room/src/shell/bar.tsx
+#: ../../apps/room/src/shell/panel-rail/rail.tsx
+#: ../../apps/room/src/shell/room-shell.tsx
 #: ../../apps/room/src/shell/sheets.tsx
 msgid "Settings"
 msgstr "Ajustes"
@@ -518,9 +549,17 @@ msgstr "No tienes asiento en esta sala."
 msgid "Ask someone at the table for the link."
 msgstr "Pide el enlace a alguien de la mesa."
 
+#: ../../apps/room/src/shell/palette.tsx
+msgid "Open topics"
+msgstr "Abrir temas"
+
 #: ../../apps/room/src/shell/status.tsx
 msgid "New room here"
 msgstr "Nueva sala aquí"
+
+#: ../../apps/room/src/shell/panel-rail/rail.tsx
+msgid "{name} ({shortcut})"
+msgstr "{name} ({shortcut})"
 
 #: ../../apps/room/src/components/route-pending.tsx
 msgid "Loading this page."
@@ -529,6 +568,10 @@ msgstr "Cargando la página."
 #: ../../apps/room/src/shell/status.tsx
 msgid "Connection lost"
 msgstr "Conexión perdida"
+
+#: ../../apps/room/src/shell/palette.tsx
+msgid "Open insights"
+msgstr "Abrir estadísticas"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "Become a player"

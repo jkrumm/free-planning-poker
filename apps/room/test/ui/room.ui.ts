@@ -26,17 +26,28 @@ import { MODE, SHOTS_DIR } from './paths.ts'
  */
 const COMPARISON = { threshold: 0.2, maxDiffPixels: 0 }
 
+/** The rail stands from this width of the room's frame (shell/panel-rail/panel-store.ts); below it panels are sheets. */
+const RAIL_PX = 700
+
+/** Opens a panel: its rail icon from 700 px, the room menu's item (a sheet) below. */
+async function openPanel(page: Page, item: Case, panel: string) {
+  if (item.width >= RAIL_PX) {
+    await page.locator(`[data-testid="rail"] [data-panel="${panel}"]`).click()
+    return
+  }
+  await page.getByTestId('room-menu').click()
+  await page.locator(`[data-testid="open-panel"][data-panel="${panel}"]`).click()
+}
+
 /**
- * The feedback states: the panel open (from the room menu below 1100 px, beside the table above it), then filled, and
- * sent for the refused state, which the fixture answers with a 429.
+ * The feedback states: the panel open from the room menu (a sheet below 700 px, the rail's panel above, with no icon of
+ * its own), then filled, and sent for the refused state, which the fixture answers with a 429.
  */
 async function openFeedback(page: Page, item: Case) {
   const name = item.state.name
   if (!name.startsWith('feedback-')) return
-  if (item.width < 1100) {
-    await page.getByTestId('room-menu').click()
-    await page.locator('[data-testid="open-panel"][data-panel="feedback"]').click()
-  }
+  await page.getByTestId('room-menu').click()
+  await page.locator('[data-testid="open-panel"][data-panel="feedback"]').click()
   if (name === 'feedback-empty') return
   await page.getByTestId('feedback-title').fill('Tiles overlap')
   await page.getByTestId('feedback-text').fill('Below 360 px')
@@ -55,13 +66,10 @@ const EXPORT = [
   ),
 ].join('\r\n')
 
-/** The topics states: the panel (a sheet below 1100 px), a file chosen or the done topic's editor open. */
+/** The topics states: the panel (a sheet below 700 px), a file chosen or the done topic's editor open. */
 async function openTopics(page: Page, item: Case) {
   if (item.state.feature !== 'topics') return
-  if (item.width < 1100) {
-    await page.getByTestId('room-menu').click()
-    await page.locator('[data-testid="open-panel"][data-panel="topics"]').click()
-  }
+  await openPanel(page, item, 'topics')
   const queue = page.getByTestId('topic-queue')
   await queue.waitFor()
   if (item.state.name === 'csv') {
@@ -74,32 +82,26 @@ async function openTopics(page: Page, item: Case) {
     await page.getByTestId('topic-edit').first().click()
     await page.getByTestId('topic-editor').waitFor()
   }
-  // The panel from its top, below the people where it stands beside the table; the list for the states that show rows.
+  // The panel from its top; the list for the states that show rows.
   const from =
     item.state.name === 'five' || item.state.name === 'editor' ? 'topic-places' : 'topic-queue'
   await page.getByTestId(from).evaluate((element) => element.scrollIntoView({ block: 'start' }))
 }
 
-/** The summary states: the panel (a sheet below 1100 px), read from the route's answer. */
+/** The summary states: the Topics panel (a sheet below 700 px) scrolled to the summary, read from the route's answer. */
 async function openSummary(page: Page, item: Case) {
   if (item.state.feature !== 'summary') return
-  if (item.width < 1100) {
-    await page.getByTestId('room-menu').click()
-    await page.locator('[data-testid="open-panel"][data-panel="summary"]').click()
-  }
+  await openPanel(page, item, 'topics')
   await expect(page.getByTestId('summary')).toHaveAttribute('data-phase', 'ready')
   await page
     .getByTestId('summary')
     .evaluate((element) => element.scrollIntoView({ block: 'start' }))
 }
 
-/** The Insights states: the panel (a sheet below 1100 px) once its read has settled, from its top. */
+/** The Insights states: the panel (a sheet below 700 px) once its read has settled, from its top. */
 async function openInsights(page: Page, item: Case) {
   if (item.state.feature !== 'insights') return
-  if (item.width < 1100) {
-    await page.getByTestId('room-menu').click()
-    await page.locator('[data-testid="open-panel"][data-panel="insights"]').click()
-  }
+  await openPanel(page, item, 'insights')
   const panel = page.getByTestId('insights')
   await panel.waitFor()
   const phase = {
@@ -155,29 +157,26 @@ async function openAddress(page: Page, item: Case) {
     .evaluate((section) => section.scrollIntoView({ block: 'start' }))
 }
 
-/** The room's panels sit beside the table from this width of the frame (shell/layout.ts, WIDE_PX). */
-const WIDE_PX = 1100
-/** The features whose states are a panel; at the wide layout their screenshot is that panel's card alone. */
+/** The features whose states are a panel; where the rail stands their screenshot is that panel alone. */
 const PANEL_OF = (item: Case): string | undefined => {
-  if (item.width < WIDE_PX) return undefined
+  if (item.width < RAIL_PX) return undefined
   const { feature, name } = item.state
-  if (feature === 'topics' || feature === 'summary' || feature === 'insights') return feature
+  if (feature === 'topics' || feature === 'insights') return feature
+  if (feature === 'summary') return 'topics'
   if (name.startsWith('feedback-')) return 'feedback'
   return undefined
 }
-/** Beside the table the panels are a column of cards; a screenshot of any other state shows none of them. */
-const HIDE_PANELS = '[data-testid="panel"] { display: none !important; }'
 
 /**
- * What the screenshot shows. A state shows what it is about: a panel state at the wide layout is its panel's card, every
- * other state at that layout is the room without the panel cards, so a panel added to the registry changes the PNGs of
- * the states that capture panels and no other. Below the wide layout the panels are sheets, which only their own states open.
+ * What the screenshot shows. A state shows what it is about: a panel state where the rail stands is its panel alone, every
+ * other state is the room with the rail as the state left it (closed on a new device). Below 700 px the panels are
+ * sheets, which only their own states open.
  */
 async function capture(page: Page, item: Case, path: string) {
   const options = { path, animations: 'disabled', caret: 'hide' } as const
   const panel = PANEL_OF(item)
   if (panel !== undefined) {
-    // The card's own box, as far as it is in the viewport (the 200-topic queue is taller than any screen).
+    // The panel's own box, as far as it is in the viewport (the 200-topic queue is taller than any screen).
     const card = page.locator(`[data-testid="panel"][data-panel="${panel}"]`)
     const view = page.viewportSize()
     let box = await card.boundingBox()
@@ -195,7 +194,6 @@ async function capture(page: Page, item: Case, path: string) {
   }
   return page.screenshot({
     ...options,
-    ...(item.width < WIDE_PX ? {} : { style: HIDE_PANELS }),
     // A full-page capture re-lays the wide room out at the page's height and drops the panel's values (a viewport
     // capture of the same DOM keeps them), so the feedback states capture the viewport, with the form scrolled into view.
     // The same holds for what opens over the room: the invite panel and the settings sheet are the viewport's.
@@ -205,6 +203,7 @@ async function capture(page: Page, item: Case, path: string) {
       item.state.feature !== 'summary' &&
       item.state.feature !== 'insights' &&
       item.state.feature !== 'settings' &&
+      item.state.feature !== 'rail' &&
       !(item.state.feature === 'address' && item.state.name !== 'changed-hands') &&
       !/^(invite-panel|lock-section)/.test(item.state.name),
   })
@@ -213,6 +212,7 @@ async function capture(page: Page, item: Case, path: string) {
 /** The removal question: the first remove button of the people list opens it (kick-confirm.tsx). */
 async function openKick(page: Page, item: Case) {
   if (item.state.name !== 'kick') return
+  // The people list is the rail's People panel from 700 px, which the fixture opens.
   await page.getByTestId('kick').first().click()
   await page.getByTestId('kick-dialog').waitFor()
 }

@@ -85,8 +85,8 @@ The layout follows the width of the room container, by container queries, so a n
 
 | Width | Table | Hand | Panels |
 |-|-|-|-|
-| 1100 px and more | ring of seats around a superellipse table, across the whole width, its result in a column beside it | docked along the bottom, a shallow arc | one column beside the round bar, under the table: people, insights; settings as a sheet |
-| 700 to 1099 px | ring, smaller seats | docked | panels open as sheets |
+| 1280 px and more | ring of seats around a superellipse table, across the whole width, its result in a column beside it | docked along the bottom, a shallow arc | an icon rail on the right (People, Topics, Insights, Settings), one panel at a time, 400 px (320 to 560 by its handle), pushing the table, which slides to its new place |
+| 700 to 1279 px | ring, smaller seats from under 1100 px | docked | the same rail; an open panel lies over the table |
 | under 700 px | no ring: a status strip, then a seat grid of four or five columns | bottom sheet with two rows of large cards | full-screen sheets; the result is one |
 
 ![Room layout at three container widths](img/layouts.svg)
@@ -97,7 +97,7 @@ Seats are spaced by arc length around the table edge, with the viewer always at 
 
 ## The frame and its look
 
-The room is one screen and draws itself as a game, so its frame is one bar above the table: the room's name, Invite, the room switcher and the menu. There is no app shell with a sidebar or a tab bar. Panels open beside the table or as sheets by the rules above, and settings always open as one sheet over the table, so they change mid-round without leaving it.
+The room is one screen and draws itself as a game, so its frame is one bar above the table: the room's name, Invite, the room switcher and the menu. There is no app shell with a sidebar or a tab bar. Panels open from the rail or as sheets by the rules above; settings are the rail's Settings panel (a sheet under 700 px), so they change mid-round without leaving the table.
 
 The look is basalt-ui's, held to a high bar: the room should be beautiful, not merely tidy. Its tokens, type, motion and primitives are used everywhere, and its shipped parts where they fit. Where the game needs something no shipped part does, the room builds its own part from those primitives, or draws it as a bespoke surface the way the table is drawn. A gap that another app would want too goes back into basalt-ui.
 

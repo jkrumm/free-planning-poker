@@ -1,6 +1,6 @@
 /** Numbers and names: a booked name moves every seat to its address. */
 import type { Page } from '@playwright/test'
-import { everyone, expect, test } from './room.ts'
+import { everyone, expect, openPanel, test } from './room.ts'
 
 /** Types a name into "Room address" and leaves the sheet open. */
 async function typeName(page: Page, name: string) {
@@ -27,6 +27,8 @@ test('a booked name moves both seats to its address; the number still opens the 
   await everyone(seats, async ({ page }) => {
     await expect.poll(() => pathOf(page)).toBe(`/room/${name}`)
     await expect(page.getByTestId('status')).toHaveAttribute('data-status', 'live')
+    // The first seat booked the name in the Settings panel; the seats are in the People panel.
+    await openPanel(page, 'people')
     await expect(page.getByTestId('seat')).toHaveCount(2)
   })
 

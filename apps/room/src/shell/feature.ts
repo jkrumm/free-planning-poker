@@ -20,7 +20,10 @@ export type HeaderItem = {
   readonly Item: ComponentType
 }
 
-/** A panel: beside the table from 1100 px of room width, a sheet opened from the bar's menu below that. */
+/**
+ * A panel: from 700 px of room width one of the rail's panels (shell/panel-rail), opened by its icon or, without one,
+ * from the bar's menu; below that a sheet opened from the bar's menu. The rail opens only the ids of `RAIL_PANEL_IDS`.
+ */
 export type FeaturePanel = {
   readonly title: MessageDescriptor
   readonly order: number

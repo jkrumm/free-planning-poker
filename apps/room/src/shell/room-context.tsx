@@ -39,7 +39,12 @@ export type RoomContextValue = {
    */
   readonly announce: (text: string) => void
   readonly layout: RoomLayout
+  /** Opens the settings: the rail's Settings panel from 700 px of room width, the settings sheet below. */
   readonly openSettings: () => void
+  /** Opens a panel by its id (panel-rail/panel-store.ts): in the rail from 700 px, as a sheet below. */
+  readonly openPanel: (id: string) => void
+  /** Closes the open panel, or the panel's or the settings' sheet. */
+  readonly closePanel: () => void
   /** Whether the table, or a feature's page in its place, has been on screen: what lies over it is mounted from then. */
   readonly drawn: boolean
   readonly contentDrawn: () => void

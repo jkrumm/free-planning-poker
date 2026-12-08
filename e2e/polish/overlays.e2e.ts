@@ -8,7 +8,8 @@ import { dress, FULL, LANGUAGES, screens, speak, type Variant } from './inspect.
 import { scenario, stage } from './stage.ts'
 
 const spoken = FULL ? LANGUAGES : (['en', 'fr'] as const)
-const PANELS = ['topics', 'summary', 'insights', 'feedback']
+// The summary stands in the Topics panel.
+const PANELS = ['topics', 'insights', 'feedback']
 
 test('overlays on a phone', async ({ room }) => {
   const set = await stage(room, scenario('9-voting'))

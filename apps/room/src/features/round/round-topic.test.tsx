@@ -5,7 +5,7 @@ import type { Tab } from '../../../test/helpers.ts'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
-const { table } = await import('../../../test/helpers.ts')
+const { table, railTo } = await import('../../../test/helpers.ts')
 
 beforeAll(registerDom)
 afterAll(unregisterDom)
@@ -35,6 +35,7 @@ describe('the round topic (docs/v9/UX.md, Flows, A round)', () => {
 
     // A field left untouched does not write its old title over a rename made meanwhile.
     await ann.click(ann.byId('round-topic'))
+    await railTo(ben, 'topics')
     await ben.click(ben.byId('topic-edit'))
     await ben.type(ben.byId('topic-title'), 'Payment')
     await ben.submit(ben.byId('topic-rename'))

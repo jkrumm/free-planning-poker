@@ -45,8 +45,9 @@ export function TableStage() {
   )?.center
   return (
     // The table fills exactly this box. 640 px high is the least its layout holds 30 seats in (packages/table, layout.ts),
-    // and the box never changes with the round, so no plate moves when the docks below it grow.
-    <div ref={box} data-testid="table" className="h-160">
+    // and the box never changes with the round, so no plate moves when the docks below it grow. Escape in the rail's
+    // panel gives focus back here (panel-rail/rail-panel.tsx).
+    <div ref={box} data-testid="table" tabIndex={-1} className="h-160 rounded-inset focus-ring">
       {view === null ? null : (
         // The table is a chunk of its own; until it has loaded the box stays empty.
         <Suspense fallback={null}>

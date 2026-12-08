@@ -137,6 +137,10 @@ msgstr "{fitting, plural, other {添加 # 个议题}}"
 msgid "done"
 msgstr "已完成"
 
+#: ../../apps/room/src/features/topics/panel.tsx
+msgid "Session summary"
+msgstr "本次会议总结"
+
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "queued"
 msgstr "排队中"

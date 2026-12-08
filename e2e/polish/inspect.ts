@@ -12,6 +12,7 @@ import { expect, type Page } from '@playwright/test'
 import { overflowFindings } from '@fpp/test-kit/overflow'
 import { CONTAINERS } from '@fpp/table/scenarios'
 import { settle } from '../arena/support.ts'
+import { closeSettings } from '../suite/room.ts'
 
 export const OUT = resolve(import.meta.dirname, 'results')
 export const FULL = process.env['POLISH'] === 'full'
@@ -42,8 +43,7 @@ export async function speak(page: Page, language: Language): Promise<void> {
   await page.getByTestId('open-settings').click()
   await page.getByTestId('language').selectOption(language)
   await expect(page.locator('html')).toHaveAttribute('lang', language)
-  await page.keyboard.press('Escape')
-  await expect(page.getByTestId('settings-sheet')).toHaveCount(0)
+  await closeSettings(page)
 }
 
 export async function dress(page: Page, variant: Variant): Promise<void> {

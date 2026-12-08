@@ -4,7 +4,7 @@ import { defineFeature } from '../../shell/feature.ts'
 
 const FeedbackPanel = deferred(() => import('./panel.tsx'), 'FeedbackPanel')
 /**
- * The feedback form: a panel beside the table from 1100 px, a menu item below that, sent through the API's feedback
+ * The feedback form: a rail panel from 700 px that no rail icon opens (the bar's menu, `?panel=feedback`), a sheet below, sent through the API's feedback
  * route (docs/v9/ARCHITECTURE.md, HTTP API). The route and its limits are the API's; the form sends no address of the room.
  */
 export const feature = defineFeature({

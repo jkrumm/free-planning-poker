@@ -17,6 +17,7 @@ describe('the feedback panel', () => {
   test('a sent text reaches the API once, with its title and details and neither the address nor a display name', async () => {
     const world = createWorld()
     const ann = await openSeat(world, {
+      panel: 'feedback',
       path,
       ip: '192.0.2.40',
       profile: 'Marker Ann',
@@ -48,6 +49,7 @@ describe('the feedback panel', () => {
     let status = 400
     const world = createWorld()
     const ann = await openSeat(world, {
+      panel: 'feedback',
       path,
       ip: '192.0.2.41',
       profile: 'Ben',

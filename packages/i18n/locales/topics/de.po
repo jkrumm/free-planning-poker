@@ -137,6 +137,10 @@ msgstr "{fitting, plural, one {# Thema hinzufügen} other {# Themen hinzufügen}
 msgid "done"
 msgstr "erledigt"
 
+#: ../../apps/room/src/features/topics/panel.tsx
+msgid "Session summary"
+msgstr "Zusammenfassung der Sitzung"
+
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "queued"
 msgstr "wartet"

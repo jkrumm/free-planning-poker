@@ -7,6 +7,10 @@ import { useFeatures } from './registry.ts'
 import type { RoomContextValue } from './room-context.tsx'
 
 const OPEN_SETTINGS = msg`Open settings`
+const OPEN_PEOPLE = msg`Open people`
+const OPEN_TOPICS = msg`Open topics`
+const OPEN_INSIGHTS = msg`Open insights`
+const CLOSE_PANEL = msg`Close the panel`
 
 /** A feature's key that is no command (`RoomFeature.keys`); a held key does not repeat. */
 function Key({ chord, onPress }: KeyProps) {
@@ -37,7 +41,33 @@ export function RoomPalette(props: {
   }, [onBound])
   const commands = defineCommands(
     Object.fromEntries([
-      ['room.settings', { label: i18n._(OPEN_SETTINGS), run: () => room.openSettings() }],
+      // The rail's keys (panel-rail/rail.tsx): P, T, I and S open a panel, backslash closes it. Below 700 px the people
+      // list stands in the page, so P has nothing to open there.
+      [
+        'room.people',
+        {
+          label: i18n._(OPEN_PEOPLE),
+          chord: 'P',
+          enabled: () => room.layout !== 'narrow',
+          run: () => room.openPanel('people'),
+        },
+      ],
+      [
+        'room.topics',
+        { label: i18n._(OPEN_TOPICS), chord: 'T', run: () => room.openPanel('topics') },
+      ],
+      [
+        'room.insights',
+        { label: i18n._(OPEN_INSIGHTS), chord: 'I', run: () => room.openPanel('insights') },
+      ],
+      [
+        'room.settings',
+        { label: i18n._(OPEN_SETTINGS), chord: 'S', run: () => room.openSettings() },
+      ],
+      [
+        'room.close-panel',
+        { label: i18n._(CLOSE_PANEL), chord: '\\', run: () => room.closePanel() },
+      ],
       ...features.flatMap((feature) =>
         (feature.commands ?? []).map((command) => {
           const { enabled, chord } = command

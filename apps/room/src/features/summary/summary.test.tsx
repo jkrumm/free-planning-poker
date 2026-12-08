@@ -63,7 +63,13 @@ describe('the session summary (docs/v9/UX.md, Flows: Ending a session)', () => {
 
   test('after two decided topics and one without a final value the panel lists three, the last marked open with its most common card', async () => {
     const world = createWorld()
-    const ann = await openSeat(world, { path, ip: '192.0.2.50', profile: 'Ann', fetch: route() })
+    const ann = await openSeat(world, {
+      panel: 'topics',
+      path,
+      ip: '192.0.2.50',
+      profile: 'Ann',
+      fetch: route(),
+    })
     const rows = ann.allById('summary-topic')
     expect(rows.map((row) => row.dataset['open'])).toEqual(['false', 'false', 'true'])
     expect(ann.byId('summary').dataset['phase']).toBe('ready')
@@ -86,6 +92,7 @@ describe('the session summary (docs/v9/UX.md, Flows: Ending a session)', () => {
   test('a room with no topic says so, and a refusal says the summary did not load', async () => {
     const world = createWorld()
     const none = await openSeat(world, {
+      panel: 'topics',
       path,
       ip: '192.0.2.51',
       profile: 'Ann',
@@ -95,6 +102,7 @@ describe('the session summary (docs/v9/UX.md, Flows: Ending a session)', () => {
     expect((none.byId('summary-copy') as HTMLButtonElement).disabled).toBe(true)
     await none.unmount()
     const denied = await openSeat(world, {
+      panel: 'topics',
       path,
       ip: '192.0.2.52',
       profile: 'Ben',
@@ -107,7 +115,13 @@ describe('the session summary (docs/v9/UX.md, Flows: Ending a session)', () => {
 
   test("the Markdown copied is the route's, the CSV downloaded is the route's, and each is one event with the format alone", async () => {
     const world = createWorld()
-    const ann = await openSeat(world, { path, ip: '192.0.2.53', profile: 'Ann', fetch: route() })
+    const ann = await openSeat(world, {
+      panel: 'topics',
+      path,
+      ip: '192.0.2.53',
+      profile: 'Ann',
+      fetch: route(),
+    })
     await ann.click(ann.byId('summary-copy'))
     expect(ann.copied).toEqual([MARKDOWN])
     expect(ann.byId('summary-outcome').dataset['outcome']).toBe('copied')
@@ -128,7 +142,13 @@ describe('the session summary (docs/v9/UX.md, Flows: Ending a session)', () => {
 
   test('the seat secret travels in the Authorization header and in no address', async () => {
     const world = createWorld()
-    const ann = await openSeat(world, { path, ip: '192.0.2.54', profile: 'Ann', fetch: route() })
+    const ann = await openSeat(world, {
+      panel: 'topics',
+      path,
+      ip: '192.0.2.54',
+      profile: 'Ann',
+      fetch: route(),
+    })
     await ann.click(ann.byId('summary-copy'))
     await ann.click(ann.byId('summary-download'))
     const token = ann.env.store.seat.get(ADDRESS)
@@ -150,6 +170,7 @@ describe('the session summary (docs/v9/UX.md, Flows: Ending a session)', () => {
   test('a copy or an export the route refuses says so and sends no event', async () => {
     const world = createWorld()
     const ann = await openSeat(world, {
+      panel: 'topics',
       path,
       ip: '192.0.2.55',
       profile: 'Ann',
@@ -172,6 +193,7 @@ describe('the session summary (docs/v9/UX.md, Flows: Ending a session)', () => {
     const world = createWorld()
     let reads = 0
     const ann = await openSeat(world, {
+      panel: 'topics',
       path,
       ip: '192.0.2.58',
       profile: 'Ann',
@@ -211,8 +233,20 @@ describe('the session summary (docs/v9/UX.md, Flows: Ending a session)', () => {
 
   test('the summary is offered when the last queued topic is taken, and not before', async () => {
     const world = createWorld()
-    const ann = await openSeat(world, { path, ip: '192.0.2.56', profile: 'Ann', fetch: route() })
-    const ben = await openSeat(world, { path, ip: '192.0.2.57', profile: 'Ben', fetch: route() })
+    const ann = await openSeat(world, {
+      panel: 'topics',
+      path,
+      ip: '192.0.2.56',
+      profile: 'Ann',
+      fetch: route(),
+    })
+    const ben = await openSeat(world, {
+      panel: 'topics',
+      path,
+      ip: '192.0.2.57',
+      profile: 'Ben',
+      fetch: route(),
+    })
     await ann.type(ann.byId('topic-paste'), 'Second')
     await ann.submit(ann.byId('topic-paste'))
     expect(ann.maybeById('room-notice')).toBeNull()

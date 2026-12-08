@@ -2,18 +2,33 @@ import { LIMITS, type View } from '@fpp/room-core/types'
 import { plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { Alert } from 'basalt-ui/ui/alert'
+import { Card, CardBand } from 'basalt-ui/ui/card'
 import { SortableList } from 'basalt-ui/ui/sortable-list'
 import { useState, type DragEvent } from 'react'
 import { useRoomContext } from '../../shell/room-context.tsx'
+import { SummaryPanel } from '../summary/panel.tsx'
 import { AddForm } from './add-form.tsx'
 import { CsvImport } from './csv-import.tsx'
 import { TopicRow } from './topic-row.tsx'
 import { useAddTopics } from './use-add-topics.ts'
 import { useCsvFile } from './use-csv-file.ts'
 
+/** The topic queue and, under it, the session summary with its copy and export (features/summary). */
 export function TopicsPanel() {
+  const { t } = useLingui()
   const { view } = useRoomContext()
-  return view === null ? null : <Queue view={view} />
+  if (view === null) return null
+  return (
+    <div className="flex flex-col gap-4">
+      <Queue view={view} />
+      <Card>
+        <CardBand title={t`Session summary`} />
+        <div className="px-4 pb-4">
+          <SummaryPanel />
+        </div>
+      </Card>
+    </div>
+  )
 }
 
 /** Whether a drag carries files: a topic dragged to a new place does not. */

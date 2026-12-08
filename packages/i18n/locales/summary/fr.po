@@ -19,13 +19,13 @@ msgstr "Pas encore de votes"
 msgid "Refresh summary"
 msgstr "Actualiser le récapitulatif"
 
+#: ../../apps/room/src/features/summary/offer.tsx
+msgid "No topic is waiting. The summary is in the Topics panel."
+msgstr "Aucun sujet en attente. Le récapitulatif est dans le panneau Sujets."
+
 #: ../../apps/room/src/features/summary/panel.tsx
 msgid "Copy as Markdown"
 msgstr "Copier en Markdown"
-
-#: ../../apps/room/src/features/summary/feature.tsx
-msgid "Summary"
-msgstr "Récapitulatif"
 
 #: ../../apps/room/src/features/summary/panel.tsx
 msgid "Most common: {value}"
@@ -40,10 +40,6 @@ msgstr "Écart de {0} à {1}"
 #: ../../apps/room/src/features/summary/panel.tsx
 msgid "The summary could not be loaded. Refresh it to try again."
 msgstr "Le récapitulatif n’a pas pu être chargé. Actualisez-le pour réessayer."
-
-#: ../../apps/room/src/features/summary/offer.tsx
-msgid "No topic is waiting. The summary is in the room menu."
-msgstr "Aucun sujet en attente. Le récapitulatif est dans le menu de la salle."
 
 #: ../../apps/room/src/features/summary/panel.tsx
 msgid "Export as CSV"

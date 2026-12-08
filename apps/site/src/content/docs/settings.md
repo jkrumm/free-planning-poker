@@ -11,7 +11,7 @@ questions:
     answer: "Under People, with Leave the room."
 ---
 
-The sliders button in the top bar opens the settings. They open over the table, so you can change them mid-round.
+The sliders button opens the settings: the last icon on the right of the room, or press S. On a phone, and while the room is connecting or locked, it sits in the top bar. You can change them mid-round.
 
 <figure><img src="/docs/img/lock-settings.webp" alt="The settings sheet beside the table, with the Lock section above the room settings and the deck select set to Fibonacci" width="1280" height="800" loading="lazy" /></figure>
 
