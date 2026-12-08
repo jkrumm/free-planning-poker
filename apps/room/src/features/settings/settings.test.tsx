@@ -168,6 +168,10 @@ describe('the settings', () => {
     expect(ann.env.store.profile.get()?.name).toBe('Anna')
     // The people rail's own field holds the new name, so it cannot send the old one back.
     expect((ann.byId('rename-input') as HTMLInputElement).value).toBe('Anna')
+
+    await ben.type(ben.byId('rename-input'), 'Benno')
+    await ben.submit(ben.byId('rename'))
+    expect(ann.allById('seat-name').map((name) => name.textContent)).toContain('Benno')
     await ann.unmount()
     await ben.unmount()
   })
