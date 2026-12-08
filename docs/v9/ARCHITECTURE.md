@@ -102,7 +102,7 @@ A room has an id (bigint), one or two addresses that lead to it (a six-digit num
 |-|-|
 | Seat | One participant in one room: index, display name, avatar seed, role, presence, and in the current round either no vote, a hidden vote or a revealed value |
 | Role | `player` or `spectator`. There is no other rank |
-| Presence | `active`, `away` (tab hidden for 30 s), `reconnecting` (socket lost, seat held), `gone` (120 s after the socket was lost; the seat leaves the table but its token stays valid until the room's live state expires) |
+| Presence | `active`, `away` (tab hidden for 30 s), `reconnecting` (socket lost 3 s or more ago, seat held), `gone` (120 s after the socket was lost; the seat leaves the table but its token stays valid until the room's live state expires) |
 | Topic | What is being estimated: a title, an optional link, an optional reference into a tracker (source, id, key, site), a place in the room's queue, a state (`queued`, `active`, `done`, `skipped`) and, once decided, the final value |
 | Round | One attempt at the active topic: `voting` → `revealed`. A re-vote starts the topic's next round; the next topic starts its own first round. A room that never names a topic still has one, untitled, per estimate |
 | Final value | The card the team settles on for a topic: a label and its number. A unanimous reveal sets it by itself; otherwise a player picks it from the result. It can be corrected for as long as the room is live |
@@ -122,7 +122,7 @@ Rules the reducer enforces:
 
 **Nobody owns a room.** The owner ruled on 2026-11-20 that a room has no owner: whoever sits at the table runs it, a spectator included, and its lock and its name take any seat of the room. So there is no owner's key, no admin and no facilitator flag, and nothing to recover when the person who opened the room is on holiday. The price is that any seat can lock a room or rename it; both are visible to everyone at once, announced in the room, and undone by any other seat. What needs a credential that outlives a meeting (an automation that fills the queue, a webhook) gets a token that any player mints and any player revokes, when those features are built.
 
-**A lost seat is taken back by name.** A cleared browser loses the seat secret, and Safari empties an embedded frame's storage between launches. Joining with the name of a seat that is `reconnecting` or `gone` gets that seat's place back: its index and its name. It does not get the seat's hidden vote of the running round, and it receives a new secret. The seat secret stays the only proof of who someone is (invariant 5); a name returns a place at the table and nothing that was private.
+**A lost seat is taken back by name.** A cleared browser loses the seat secret, and Safari empties an embedded frame's storage between launches. Joining with the name of a seat that is `reconnecting` or `gone`, or `active` within its 3 s grace with no socket, gets that seat's place back: its index and its name. It does not get the seat's hidden vote of the running round, and it receives a new secret. The seat secret stays the only proof of who someone is (invariant 5); a name returns a place at the table and nothing that was private.
 
 **The lock keeps strangers out; it is not a vault.** The owner ruled on 2026-11-20 that a protected room must be effortless to share and need not withstand an attacker. Hence:
 
