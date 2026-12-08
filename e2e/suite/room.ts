@@ -119,7 +119,7 @@ export const test = base.extend<Fixtures>({
       )
       seats.push(...rest)
       // Everybody sees everybody before the test starts.
-      for (const seat of seats) await expect(seatRows(seat.page)).toHaveCount(count)
+      for (const seat of seats) await expectSeated(seat.page, count)
       return { slug, seats, join }
     })
     await Promise.all(opened.map((context) => context.close()))
@@ -128,6 +128,16 @@ export const test = base.extend<Fixtures>({
 
 /** The seats of the table, as one page shows them. */
 const seatRows = (page: Page): Locator => page.getByTestId('seat')
+
+/**
+ * The room counts this many seats on this page: the people list's rows, or below 700 px of room width, where the list is
+ * a sheet, the dock's People button.
+ */
+export const expectSeated = async (page: Page, count: number) => {
+  const people = page.getByTestId('phone-people')
+  if ((await people.count()) > 0) await expect(people).toHaveAttribute('data-seated', String(count))
+  else await expect(seatRows(page)).toHaveCount(count)
+}
 
 /** The row of the seat named `name` on this page. */
 export const seatOf = (page: Page, name: string): Locator =>
@@ -140,9 +150,11 @@ export const ownSeat = (page: Page): Locator => page.locator('[data-testid=seat]
 export const expectKeys = (page: Page) =>
   expect(page.getByTestId('room')).toHaveAttribute('data-keys', 'ready')
 
-/** Opens the settings: the rail's Settings panel from 700 px, a sheet over the table below. */
+/** Opens the settings: the rail's Settings panel from 700 px, below that a sheet from the dock's menu. */
 export const openSettings = async (page: Page) => {
-  await page.getByTestId('open-settings').click()
+  const settings = page.getByTestId('open-settings')
+  if (!(await settings.isVisible())) await page.getByTestId('phone-more').click()
+  await settings.click()
   await expect(page.getByTestId('settings-sheet')).toBeVisible()
 }
 

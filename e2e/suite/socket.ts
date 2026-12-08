@@ -20,6 +20,8 @@ export type SocketSeat = {
   readonly vote: (label: string) => Promise<void>
   /** Resolves with the votes of the revealed round when this seat receives the `poker.revealed` event. */
   readonly revealed: Promise<readonly RevealedVote[]>
+  /** Pokes a seat: an effect, which the server does not answer. */
+  readonly poke: (to: number) => void
   readonly close: () => void
 }
 
@@ -118,6 +120,8 @@ export function joinBySocket(options: {
           send,
           revealed,
           close: () => socket.close(),
+          poke: (to) =>
+            socket.send(JSON.stringify({ frame: 'fx', type: 'seat.poke', payload: { to } })),
           vote: (label) => send('poker.vote', { round, card: label }),
         })
       } else if (frame.frame === 'ack' && frame.id !== undefined) waiting.get(frame.id)?.ok()
