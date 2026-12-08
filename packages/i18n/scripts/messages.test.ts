@@ -1,15 +1,5 @@
 import { expect, test } from 'bun:test'
-import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { LANGUAGE_CODES, SOURCE_LANGUAGE } from '../src/languages.ts'
-import {
-  checkMessages,
-  literalAttributes,
-  parsePo,
-  untranslated,
-  withoutStamp,
-} from './messages.ts'
+import { literalAttributes, parsePo, untranslated, withoutStamp } from './messages.ts'
 
 const PO = `msgid ""
 msgstr ""
@@ -44,79 +34,4 @@ test('a literal in a visible attribute is found, an id or a message is not', () 
     literalAttributes('<input aria-label={t`Your name`} data-testid="name" type="text" />'),
   ).toEqual([])
   expect(literalAttributes('<div title="" aria-label="123" />')).toEqual([])
-})
-
-type Tree = { readonly source: string; readonly de: string }
-
-/**
- * Checks a copy of the package and the room app's sources, with the real node_modules linked in: a tree to plant faults
- * in. Never the checkout, because extraction rewrites the catalogues while other test files load them.
- */
-function plant(edit: (tree: Tree) => void, checked: (tree: Tree) => void = () => {}) {
-  const root = mkdtempSync(join(tmpdir(), 'fpp-messages-'))
-  const here = join(import.meta.dirname, '..')
-  const packageDir = join(root, 'packages/i18n')
-  cpSync(here, packageDir, {
-    recursive: true,
-    filter: (path) => !path.includes('node_modules'),
-  })
-  symlinkSync(join(here, 'node_modules'), join(packageDir, 'node_modules'))
-  const sourceDir = join(root, 'apps/room/src')
-  const real = join(here, '../../apps/room/src')
-  cpSync(real, sourceDir, { recursive: true })
-  const tree = {
-    source: join(sourceDir, 'features/home/create-card.tsx'),
-    de: join(packageDir, 'locales/home/de.po'),
-  }
-  edit(tree)
-  try {
-    const problems = checkMessages({ packageDir, sourceDir })
-    checked(tree)
-    return problems
-  } finally {
-    rmSync(root, { recursive: true, force: true })
-  }
-}
-
-test('the catalogue of the repository is true', () => {
-  let before = ''
-  const problems = plant(
-    ({ de }) => {
-      before = readFileSync(de, 'utf8')
-    },
-    // The check reads: it leaves the files as they were.
-    ({ de }) => expect(readFileSync(de, 'utf8')).toBe(before),
-  )
-  expect(problems).toEqual([])
-})
-
-test('a message used in code and missing in the catalogue fails', () => {
-  const problems = plant(({ source }) => {
-    const code = readFileSync(source, 'utf8')
-    writeFileSync(source, code.replace('{t`Start planning`}', '{t`Start planning now`}'))
-  })
-  expect(problems.some((problem) => problem.includes('out of date'))).toBe(true)
-})
-
-test.each(LANGUAGE_CODES.filter((code) => code !== SOURCE_LANGUAGE))(
-  'a key missing in %s fails',
-  (code) => {
-    const problems = plant(({ de }) => {
-      const catalogue = de.replace('de.po', `${code}.po`)
-      const po = readFileSync(catalogue, 'utf8')
-      writeFileSync(
-        catalogue,
-        po.replace(/(msgid "Start planning"\n)msgstr "[^"]*"/, '$1msgstr ""'),
-      )
-    })
-    expect(problems).toEqual([`home/${code}.po: no ${code} translation for "Start planning"`])
-  },
-)
-
-test('a literal text in a visible attribute fails', () => {
-  const problems = plant(({ source }) => {
-    const code = readFileSync(source, 'utf8')
-    writeFileSync(source, code.replace('<Card>', '<Card aria-label="Lobby">'))
-  })
-  expect(problems.some((problem) => problem.includes('aria-label="Lobby"'))).toBe(true)
 })

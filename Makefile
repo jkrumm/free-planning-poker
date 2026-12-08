@@ -34,6 +34,14 @@ UNIT_COVERAGE = --coverage
 # Many unit tests spawn a CLI (lingui, drizzle-kit, changie, oxlint): bun's 5 s default fails them on a loaded host.
 UNIT_TIMEOUT_MS = 30000
 
+# The unit tier always writes JUnit: scripts/unit-times.ts reads each file's time from it. The factory's directory where it
+# asks for the file, else coverage/ (git-ignored).
+UNIT_JUNIT = $(if $(FACTORY_JUNIT_DIR),$(FACTORY_JUNIT_DIR)/unit.xml,coverage/unit-junit.xml)
+# Not in the unit tier: the arena's entries run in `make arena` (CI's job arena), the planted-fault tests, each of which
+# spawns lingui, in `make check`.
+ARENA_TESTS = apps/arena/**
+PLANTED_TESTS = **/*.planted.test.ts
+
 # Server-tier tests start Postgres and run in `make check` only.
 SERVER_TESTS = **/*.server.test.ts
 # Their files run in 4 worker processes too, which share one test cluster and take a database each: one after another the
@@ -102,13 +110,15 @@ check-fast-steps:
 	@$(call step,basalt-server doctor (apps/api),apps/api/node_modules/.bin/basalt-server doctor apps/api --entry src/main.ts)
 	@$(call step,release notes (scripts/check-fragment.sh),bash scripts/check-fragment.sh)
 	@$(call step,changie fragments parse (changie batch --dry-run),bunx --no-install changie batch 999.0.0 --dry-run >/dev/null)
-	@$(call step,unit tests (bun test with the coverage floor),bun test $(UNIT_COVERAGE) --parallel=$(UNIT_WORKERS) --timeout=$(UNIT_TIMEOUT_MS) $(call JUNIT,unit) --path-ignore-patterns='$(SERVER_TESTS)' --path-ignore-patterns='$(SITE_TESTS)' || { bun scripts/coverage-floor.ts; false; })
+	@$(call step,unit tests (bun test with the coverage floor),bun test $(UNIT_COVERAGE) --parallel=$(UNIT_WORKERS) --timeout=$(UNIT_TIMEOUT_MS) --reporter=junit --reporter-outfile=$(UNIT_JUNIT) --path-ignore-patterns='$(SERVER_TESTS)' --path-ignore-patterns='$(SITE_TESTS)' --path-ignore-patterns='$(ARENA_TESTS)' --path-ignore-patterns='$(PLANTED_TESTS)' || { bun scripts/coverage-floor.ts; false; })
+	@$(call step,unit test times (scripts/unit-times.ts),bun scripts/unit-times.ts $(UNIT_JUNIT))
 	@$(MAKE) --no-print-directory factory-files
 	@echo "==> check-fast passed"
 
 # CI runs the interface harness in its own job (ui, on arm64), so its check job sets SKIP_UI=1.
 check: check-fast ## The full gate: check-fast, the server tests against Postgres, the build, the interface harness (Docker)
 	@$(call step,release-notes gate test,bash scripts/check-fragment.test.sh)
+	@$(call step,i18n planted tests,bun test packages/i18n/scripts/messages.planted.test.ts --timeout=$(UNIT_TIMEOUT_MS) $(call JUNIT,i18n-planted))
 	@$(call step,server tests,$(call slot,test-server) $(MAKE) --no-print-directory test-server)
 	@$(call step,build,$(MAKE) --no-print-directory build)
 	$(if $(SKIP_UI),@echo "==> interface harness skipped (SKIP_UI)",@$(MAKE) --no-print-directory ui-test)
@@ -240,7 +250,7 @@ v9-smoke: ## Probe the running stack: /api/health answers 200 and /room/x return
 # The table arena (docs/v9/ARENA.md): the gallery with every entry under arena/entries, and one entry's scorecard.
 arena: ## Build the table arena's gallery (apps/arena/dist) and render every entry through every scenario
 	@$(call step,arena build (vite),bun run --filter '@fpp/arena' build)
-	@$(call step,arena entries render every scenario,bun test apps/arena $(call JUNIT,arena))
+	@$(call step,arena entries render every scenario,bun test apps/arena --timeout=$(UNIT_TIMEOUT_MS) $(call JUNIT,arena))
 
 # The scorecard: static checks, then Playwright in the bundled headless shell, in a factory slot where there is one.
 # Writes arena/scores/$(ENTRY)/index.html and score.json; exits non-zero when a rule of the floor fails. About 3 min.
