@@ -1,0 +1,26 @@
+title: "The table, picked: every arena entry scored side by side, the owner's pick, then packages/table built from the picked pieces (gate)"
+kind: feature
+seat:
+  tier: opus
+  effort: high
+  why: It turns the owner's pick into packages/table, the game surface the landing page and every room row mount.
+lane: browser
+checkpoint: gate
+after:
+  - "#2990"
+  - v9-ui-foundation
+facts:
+  why: "The owner picks the table (docs/v9/UX.md section The table arena). This is the second of the five stops of the whole plan and the one that sets the look of everything after it, so it is a gate with no default. The entries are made outside the factory: the owner starts them in sessions of his own, with as many directions and models as he likes, each as one directory and one pull request. Whatever is merged under arena/entries when he opens this gate takes part."
+  what: arena/scores (every entry scored), the arena on the beta host, the Spec at docs/v9/evidence/table-pick.md, then packages/table (the picked table behind the arena's contract) with its tests.
+  change: |-
+    1. First: count the entries under arena/entries besides reference. With fewer than two, or while the Issue carries no note from the owner that the arena is closed, defer this Issue by seven days with factory issue defer and end the turn; repeat on each wake. The owner runs the arena when he chooses.
+    1a. Score every entry under arena/entries with make arena-score and make sure the arena on the beta host shows them all.
+    2. The Spec for the owner: per entry its direction, three screenshots, a link into the compare mode on the beta host, and its numbers in one table; then your recommendation: whose table, whose reveal, whose cards and whose phone layout to take and what must change. He may answer with pieces from several entries. At most three open choices.
+    3. After his verdict: build packages/table from the picked pieces behind the same contract. Each seat draws its avatar with @fpp/table/avatar (seed seat.avatar). The layout is a pure function tested without a browser; every scenario's end state has a component test; the floor of the scorecard is a test. The entries stay in the arena, and the arena lists packages/table as the entry "table".
+    4. basalt-ui's lint passes on packages/table with no rule switched off globally; a seam it needs is an Issue in basalt-ui.
+  acceptance: |-
+    - The owner's verdict is recorded on the Issue, and docs/v9/evidence/table-pick.md names what was taken from which entry.
+    - make arena-score ENTRY=table exits 0.
+    - A property test places n seats for n from 2 to 30 at container widths from 360 to 1920 px and finds no two seats overlapping and none outside the container.
+    - make check passes.
+  scope: "No room shell, settings, sound, reactions or insights: those are rows of stage 2 (v9-room-shell and the rows after it; v9-table-feel adds sound, haptics and reactions to the picked table). This row does not change apps/room: v9-room-shell mounts the table through apps/room/src/table-entry.ts, and this row's pull request switches that one module to packages/table if the shell has shipped."

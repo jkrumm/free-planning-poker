@@ -1,0 +1,24 @@
+title: "Removal of Free Planning Poker v1 in the vps repo after the owner's verdict: its server, analytics service, updater, MariaDB and every route, monitor and dashboard of theirs (gate)"
+kind: chore
+seat:
+  role: lead
+repo: vps
+checkpoint: gate
+needs:
+  - v9-v1-archive
+  - v9-v1-hosting-end
+facts:
+  why: "The last of the five gates and the plan's last row: removing MariaDB deletes data, so only the owner's verdict starts it (free-planning-poker docs/v9/ARCHITECTURE.md section Cutover; docs/v9/STRATEGY.md sections Only you can and What it costs: MariaDB, v1's server, the analytics service and its updater go). It runs after the archive is proven (v9-v1-archive) and after v1's hosting ended on the code side (v9-v1-hosting-end)."
+  what: "Everything in this repository that exists only for v1, listed by the lead from the repository itself: the services fpp-server, fpp-analytics and fpp-analytics-updater and the MariaDB service with their volumes (fpp-api stays in the same compose file); the scripts, make targets, backup job and restore script only they used; v1's hostnames in the proxy, the tunnel ingress and DNS; their telemetry registry entries, monitors, dashboards and alerts (the ones v9-vps-observability marked); their lines in the secrets template; the documents that list them."
+  change: |-
+    1. The Spec for the owner: what will be deleted, one line each with where it lives (the list above, with the volumes by name and anything that exposes MariaDB to the outside); what stays (fpp-api, the schema fpp, Umami, and every shared service's other users); the proof of v9-v1-archive (the archive's place, its checksums, the restore counts); and that the 14 days passed without a rollback (the cutover's date, today's date, the Issue of v9-cutover without a rollback note). At most three open choices.
+    2. After his verdict, through this repository's targets: stop and remove the four services, then their volumes; then v1's routes, tunnel ingress and DNS records; then the registry entries, monitors, dashboards and alerts; then MariaDB's backup job, its restore script, whatever guarded or exposed its port, and the secrets template lines. Remove what v1's server left in a shared service if the repository's notes say something is there. Decide whether v1's images leave the registry and record it.
+    3. Prove the result: free-planning-poker's make verify exits 0 against production; each removed hostname resolves to no record and answers nothing; no container, volume or route of v1 remains; the archive still exists with its checksums.
+  acceptance: |-
+    - The owner's verdict is recorded on the Issue.
+    - free-planning-poker's make verify exits 0 against production after the removal; the output is quoted.
+    - dig returns no record for each removed hostname, and curl to each fails.
+    - The repository's container and volume listing shows none of the removed services or volumes; make telemetry-lint passes without the two removed registry entries.
+    - The archive's objects are read back after the removal and their checksums match.
+    - make check passes.
+  scope: fpp-api, the schema fpp, Umami and every shared service stay. Nothing in free-planning-poker. The development host's entries for v1 (its local hostnames and database) are removed by an Issue this row's lead files in that repository with factory issue new; it does not wait for it.

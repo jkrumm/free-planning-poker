@@ -6,7 +6,7 @@ One line per file under `docs/`. v9 is the contract for `master`; the files mark
 
 | File | Holds |
 |-|-|
-| `plan.yaml` | the rows factory leads build v9 from; wins over `v9/PLAN.md` |
+| `plan/v9/` | the rows factory leads build v9 from, one file per row, done rows under `done/`; wins over `v9/PLAN.md` |
 | `development.md` | toolchain and versions, check tiers, the test kit, boundaries, ports, CI and why it keeps no cache |
 | `error-handling-patterns.md` | `recordError` examples for the v9 facade |
 | `site-look.md` | how the site takes basalt-ui's site profile: layout, header and footer, tokens, theme, scripts, read on reach from `apps/site/AGENTS.md` |

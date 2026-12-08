@@ -1,0 +1,25 @@
+title: "Correct the launch rows from what stages 2 and 3 built: the verdict on the room, site parity, the edge routing, the importer's rehearsal and the load evidence"
+kind: docs
+seat:
+  role: lead
+needs:
+  - v9-room-verdict
+  - v9-site-parity
+facts:
+  why: "Stages 2 to 4 were written as rows on 2026-11-21, before any v9 code existed (docs/v9/PLAN.md section Rules, the rule Planned ahead, corrected later). This is a correction row, not a planning row: it runs when the owner has given his verdict on the finished room (v9-room-verdict) and every v1 URL answers on the beta host (v9-site-parity), and it corrects the rows of stage 4 from what was built before the cutover runbook is written on top of them. kind docs with an explicit lead seat because a wrong correction misleads the cutover."
+  what: docs/plan.yaml (the rows v9-budgets, v9-cutover-runbook, v9-cutover, v9-release-9, v9-v1-hosting-end, v9-v1-archive and v9-v1-remove), docs/v9/PLAN.md section Stage 4, docs/v9/evidence/plan-launch.md. Nothing else.
+  change: |-
+    1. Read, from merged pull requests and evidence files only: the verdict of v9-room-verdict and its notes; docs/v9/evidence/site-parity.md; docs/v9/evidence/edge-routing.md (whether the split works without Worker code or the Worker proxies the app paths, how www is handled, the bot settings); the importer's pull request and report (the command and its flags as built, the dry run, the run time against a production dump, whether it refuses a target that already holds rows); docs/v9/evidence/load.md; docs/v9/evidence/budgets.md if v9-budgets has shipped; the pull requests of v9-site-crawl (how the noindex header and make indexnow switch between the beta host and production), v9-selfhost, v9-vps-observability (which of v1's dashboards and monitors it marked for removal) and the stage 2 row that adopts v1's storage keys (whether v1's keys stay readable after a v9 visit, which decides what a rollback costs returning users).
+    2. List the rows of stage 4 with their state: factory project plan free-planning-poker --format plain.
+    3. For every stage 4 row without an Issue, compare each fact with what was built and edit only what no longer holds: a path, a make target, a command, a number, a step that has become unnecessary or impossible. For a row whose Issue is open, send the correction with factory issue note <id> <text> instead of editing the row.
+    4. Change no seat, no checkpoint and no lane, and no after edge unless a row names a row or a thing that does not exist. Add or drop a row only with its reason in the evidence file.
+    5. Rewrite docs/v9/PLAN.md section Stage 4 only where a correction makes it wrong.
+    6. docs/v9/evidence/plan-launch.md: one table line per change (row, fact before, fact after, source as a pull request number or a file path), then the numbers read in step 1 with their sources. If nothing needs changing, the file says so with the list of what was checked, and the row ships that.
+  acceptance: |-
+    - factory plan check docs/plan.yaml exits 0.
+    - The pull request's diff touches only docs/plan.yaml, docs/v9/PLAN.md and docs/v9/evidence/plan-launch.md.
+    - Every change and every number in the evidence file names its source.
+    - No row carries checkpoint: spec; v9-cutover-runbook and v9-v1-remove still carry checkpoint: gate; no seat or lane changed.
+    - Every open stage 4 Issue that a correction concerns has a note, listed by id in the evidence file.
+    - make check passes.
+  scope: "Facts only: no code, no new feature, no new gate. The runbook is v9-cutover-runbook's. No row for work listed under After launch in docs/v9/PLAN.md."

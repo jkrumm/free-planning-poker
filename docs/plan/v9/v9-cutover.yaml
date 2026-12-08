@@ -1,0 +1,29 @@
+title: "Cutover of Free Planning Poker in the vps repo: execute docs/v9/CUTOVER.md step by step in the window the owner chose, a check per step, rollback at the first failure"
+kind: chore
+seat:
+  tier: opus
+  effort: high
+  why: It switches production and its data, the one step of the plan that cannot be half done.
+repo: vps
+needs:
+  - v9-cutover-runbook
+facts:
+  why: The owner's verdict on v9-cutover-runbook is the start signal. This row switches production from v1 to v9 (free-planning-poker docs/v9/ARCHITECTURE.md section Cutover) exactly as that repository's docs/v9/CUTOVER.md says on its master. An opus seat because it changes production routing and imports production data.
+  what: What free-planning-poker's docs/v9/CUTOVER.md names in this repository (the fpp-api service's routes and environment, the tunnel ingress, DNS through the cloudflare skill) and nothing else; the evidence file docs/v9/evidence/cutover.md of free-planning-poker.
+  change: |-
+    1. Read the runbook from a fresh checkout of free-planning-poker (git show origin/master:docs/v9/CUTOVER.md) and the Issue of v9-cutover-runbook for the owner's verdict and the window he named. Start only inside that window; before it, defer to its start with factory issue defer.
+    2. Execute every step as written, in order. Before each step note its start time; after it, the check's output as the runbook states it, and met or not met.
+    3. At the first check that fails, stop. Execute the rollback step of every step already done, in reverse, as written; prove that v1 serves production again with v1's own make verify (its probes: git show origin/v1:Makefile); record what failed with its output. Then close the Issue as dropped with that reason: v9-release-9 waits for this row shipped, so the factory files a Replan and the next attempt is planned there.
+    4. Change no step on your own judgement. A step that cannot be executed as written (a command that does not exist, a check that cannot be read) ends the attempt with the rollback of step 3; its fix is a correction of the runbook in free-planning-poker.
+    5. After the last step: free-planning-poker's make verify exits 0 against production, and one real two-seat round is played on https://free-planning-poker.com/room/ with a fresh slug in two browser contexts (the verifier or the browse skill).
+    6. Ship this repository's changes as its rules say (by push, then make deploy and make verify for the apps they touch). Write free-planning-poker's docs/v9/evidence/cutover.md: per step the time, the duration beside the rehearsal's, the output and the result; the importer's report; the window's real length. Add it there through a pull request if that repository's rules allow it from this session, else attach it to the Issue and say so.
+    7. v1's server, MariaDB and Vercel deployment keep running: they are the rollback for 14 days.
+  acceptance: |-
+    - Every step of the runbook has a line in docs/v9/evidence/cutover.md with its check's output and the result met.
+    - free-planning-poker's make verify exits 0 against production; the output is quoted.
+    - A two-seat round on production completed; the evidence is linked.
+    - curl -sI https://free-planning-poker.com/ shows no X-Robots-Tag noindex; curl -sI https://next.free-planning-poker.com/ still shows it.
+    - An imported v1 room opens under its old address on production.
+    - Or, after a failure: the rollback is recorded step by step, v1's make verify exits 0, and the Issue is closed dropped naming the failing step.
+    - make check passes.
+  scope: Nothing beyond the runbook, no fix in free-planning-poker's code. v1's services, MariaDB and their routes stay (v9-v1-remove); the archive is v9-v1-archive's; production targets and release 9.0.0 in free-planning-poker are v9-release-9's.

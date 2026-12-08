@@ -1,0 +1,25 @@
+title: "Archive of Free Planning Poker v1 in the vps repo: the final MariaDB dump and the analytics Parquet export in the backup storage, checksummed, with a restore proven in a scratch container"
+kind: chore
+seat:
+  role: lead
+repo: vps
+needs:
+  - row: v9-cutover
+    days: 14
+facts:
+  why: "v1's MariaDB is deleted only after its final dump is archived and its restore proven (free-planning-poker docs/v9/ARCHITECTURE.md sections Data model and Cutover; docs/v9/STRATEGY.md section Numbers and history: the final dump is archived together with its Parquet export). It runs 14 days after the cutover. Nothing is removed in this row."
+  what: A one-off archive procedure placed as this repository's conventions place one, the backup storage this repository already uses, the documents that say where the archive is and how long it is kept, and the evidence in free-planning-poker's docs/v9/evidence/v1-archive.md or on the Issue.
+  change: |-
+    1. First confirm that production is still v9 (the apex answers /api/version) and that the Issue of v9-cutover records no rollback; else close this Issue as dropped with that reason.
+    2. Dump v1's MariaDB as one consistent snapshot of every table of its schema (one transaction, schema and routines included), compressed, with its SHA-256. Take the Parquet files the analytics service keeps on its data volume as they are. Neither is written into a repository or a log.
+    3. Write both to the backup storage this repository already uses, apart from the rolling backups so that no lifecycle rule of theirs can delete them; read the stored objects' checksums back and compare.
+    4. Restore proof: through a make target (this repository runs every container through its Makefile), start a scratch MariaDB container with the image v1's MariaDB service pins, on no network production uses; load the dump downloaded back from the storage; compare SELECT COUNT(*) per table with the source database. Then remove the scratch container and its volume. This repository's own restore procedure for production is not used: it overwrites production.
+    5. Compare the counts with those free-planning-poker's docs/v9/evidence/cutover.md recorded. A table that grew after the cutover means v1 took writes after the switch: list each such table with its difference, because those rows are not in v9.
+    6. This repository's documents state where the archive is, its checksums and how long it is kept. No document names the period: decide it and record why, and make sure no lifecycle rule deletes it earlier.
+  acceptance: |-
+    - Both archive objects exist in the backup storage and their checksums match the recorded ones.
+    - The comparison shows every table of the source with an equal count in the scratch container; the table is in the evidence.
+    - No scratch container or volume remains, shown by the repository's listing target.
+    - The documents name the archive's place, its checksums and its retention.
+    - make check passes.
+  scope: "Nothing is stopped or removed: v1's services and MariaDB are v9-v1-remove's. No change to the rolling backups or to the production restore procedure."

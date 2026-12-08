@@ -178,7 +178,7 @@ Rows are built by leads that run side by side, each in its own worktree, with no
 
 | Need | How the repo meets it |
 |-|-|
-| Rows that do not collide | The repo map gives each row one module. A dependency is declared in the package that uses it. The lockfile and `docs/plan.yaml` are the only shared files, and the plan has a merge driver |
+| Rows that do not collide | The repo map gives each row one module. A dependency is declared in the package that uses it. The lockfile is the only shared file: the plan is one file per row under `docs/plan/v9/` |
 | Many leads on one host | No test listens on a fixed port: ports come from the operating system. Each test run starts its own Postgres cluster from the binaries in `PG_BIN_DIR`, in a temporary directory. No test touches the shared database |
 | Heavy steps off the mini | `project.yaml` declares the server and fault tests as steps with `remote: true`, so the factory may run them on its Linux step host. That host's image has PostgreSQL 16 and production runs 18: the schema uses nothing newer than 16, and CI proves it on 18 |
 | Checks while a lead works | The fast and the full gate are declared in `project.yaml`, so the factory runs a lead's own format, lint, type and test steps before a pull request exists, on the mini or on its Linux step host. CI repeats the gate on GitHub's runners for the pull request (owner ruling of 2026-11-20) |

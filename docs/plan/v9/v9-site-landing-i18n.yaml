@@ -1,0 +1,23 @@
+title: The landing page in German, Spanish, French, Simplified Chinese and Brazilian Portuguese as drafts, with hreflang among published versions, the sitemap's i18n entries and a visible language list
+kind: feature
+seat:
+  role: lead
+needs:
+  - v9-site-landing
+facts:
+  why: "The owner commented on 2026-11-21 that languages are first-class on the landing page and in the room: the landing page is built in the room's six languages, and a translation goes live when someone who speaks the language has read it, German when the owner has (docs/v9/STRATEGY.md section Your comments of 2026-11-21). Facts: docs/v9/research/r25-astro7-i18n.md (no i18n.fallback; each version lists itself and every other plus x-default; zh-Hans for Simplified Chinese; the sitemap's i18n option shows no x-default in its documented output) and r24-i18n.md section 4. All five pages are merged as drafts; production serves English only until the owner removes a flag."
+  what: apps/site/src/pages/{de,es,fr,zh,pt-br}/index.astro, the page's strings per language, the hreflang part of the base layout (apps/site/src/layouts/base.astro, which has none today), the sitemap settings (apps/site/src/lib/sitemap.ts, apps/site/astro.config.ts), tests.
+  change: |-
+    1. Five whole pages, every word translated, the structured data and the questions included; the routing of v9-site-scaffold stays as it is (no fallback, English unprefixed). The Portuguese prefix is /pt-br/: the URL takes the catalogue's code as /zh/ does, and hreflang takes the BCP 47 tag pt-BR. The draft flag works for these pages as it does for collection entries; decide how a page declares it and record. Today only a collection entry has a draft flag (visibleEntries in apps/site/src/lib/drafts.ts), and src/lib/sitemap.ts keeps any path it has no entry for, so a draft page is dropped from the production sitemap by hand.
+    2. Strings: decide where the page's strings live (the room's shared message catalogue, or one content file per language) and record why. The islands' own strings come from the room's catalogue.
+    3. Translation as in v9-room-translations: the glossary docs/v9/glossary-i18n.md (its pt-BR column included) if it exists, a back-translation check of every string, and the facts of the English page unchanged.
+    4. hreflang among the published versions only: every version lists itself and every other published one as rel alternate with absolute addresses (en, de, es, fr, zh-Hans, pt-BR), plus x-default pointing at the English page; English-only pages carry no alternates; no page links a draft.
+    5. The sitemap integration's i18n option is configured, and the built sitemap is checked for exactly the published versions. How it treats a page that is missing in some languages is untested in the research: the test decides, and if it writes wrong entries, write them through serialize.
+    6. A visible list of the published languages on the landing page; no redirect and no banner that blocks. Chinese text renders with the system's fonts (checked at 360 px; record).
+  acceptance: |-
+    - With all four drafts, the production output contains no /de/, /es/, /fr/, /zh/ or /pt-br/ path and no hreflang anywhere (a test).
+    - In a test build with German published, / and /de/ list each other and x-default, the sitemap lists exactly those two with their alternates, and nothing else changes.
+    - The beta output holds all five pages, each with valid structured data and its questions.
+    - The back-translation table of each language is in the pull request.
+    - make check passes.
+  scope: "No other page translated: guides and documentation stay English at launch. No automatic language detection. No change to the room's catalogue beyond the landing's strings, if that is where they go."

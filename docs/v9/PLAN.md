@@ -1,6 +1,6 @@
 # v9 plan
 
-How the rewrite is staged and what each row builds. The rows the factory runs are in `docs/plan.yaml`; that file wins over this page. All four stages are written out: 80 rows.
+How the rewrite is staged and what each row builds. The rows the factory runs are in `docs/plan/v9/`; that folder wins over this page. All four stages are written out: 80 rows.
 
 ![The first stages as parallel lanes with the two owner stops](diagrams/lanes.svg)
 
@@ -8,7 +8,7 @@ How the rewrite is staged and what each row builds. The rows the factory runs ar
 
 - A row is one change that ships alone and fits one lead session. Its facts carry what the lead needs; the contract is `ARCHITECTURE.md`, the behaviour `UX.md`.
 - **Six gates, no Spec.** The owner is asked for the concept (`v9-gate-1`), the table (`v9-table-pick`), the room's concept before its interface is built (`v9-room-review`, added at his request on 2026-12-02), the finished room (`v9-room-verdict`), the cutover (`v9-cutover-runbook`) and the deletion of v1's database (`v9-v1-remove`). No other row waits for him: a lead decides and records it in its pull request.
-- **Priority 1.** Every row is filed at queue priority 1, above the default 0 of the owner's other projects (his ruling of 2026-11-21: the rewrite ranks above WeatherOrb and below basalt-ui, whose Issues are raised by hand).
+- **Rank.** The rewrite ranks above WeatherOrb and below basalt-ui, whose Issues are raised by hand (his ruling of 2026-11-21). The order is the factory's slate (`factory plan rank`), not a field of a row.
 - **Planned ahead, corrected later.** Stages 2 to 4 were written as rows on 2026-11-21, before any code of the rewrite existed. Each has one correction row (`v9-plan-table`, `v9-plan-site`, `v9-plan-launch`): it reads what was measured, fixes the facts of the rows not yet started, notes the ones already running, and changes nothing that still holds.
 - **Width before depth.** A row waits only for what it reads. After `v9-room-runtime` the server, the client and the arena's harness run side by side; the site starts after the setup for agents; after the room's shell the rows of the interface each own one directory.
 - **The setup for agents comes before features.** `v9-agent-setup` builds on the foundation's output (on master) and does not wait for the foundation's Issue to close, and every row that builds v9's features follows it. Each later row keeps the setup current in its own pull request.
