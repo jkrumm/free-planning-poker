@@ -2,13 +2,12 @@
 paths:
   - "packages/room-core/**"
   - "packages/telemetry/src/names.ts"
-  - "packages/table/src/avatar.ts"
   - "packages/table/src/layout.ts"
 ---
 
 # The pure core
 
-`packages/room-core` decides; adapters do. Every rule of the room is a pure function, so it is tested with plain data and no socket, and a simulator seed replays it exactly. The same holds for every file `boundaries.toml` lists as `pure`: the telemetry names, the table's avatar and layout functions.
+`packages/room-core` decides; adapters do. Every rule of the room is a pure function, so it is tested with plain data and no socket, and a simulator seed replays it exactly. The same holds for every file `boundaries.toml` lists as `pure`: the telemetry names, the table's layout functions.
 
 ## The rule
 
