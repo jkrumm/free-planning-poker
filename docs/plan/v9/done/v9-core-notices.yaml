@@ -4,6 +4,8 @@ seat:
   role: lead
 needs:
   - v9-core-summarize
+issue: 5833
+outcome: done
 facts:
   why: |-
     Today the table's cues come from a Moment compared in the hook (packages/table/src/feel.ts:28-40), where a seat that arrived while the page was away plays the joined sound after a resume (feel.ts:31), and a poke becomes a notice in a hook of the round bar (apps/room/src/features/round/use-round-voice.ts:43-63). The owner's rules for notices need one tested place: Anna joined only for a new seat, never for a resume or a reclaim; Anna left when someone leaves on purpose or the 120 s hold ends; nothing for a reconnect inside the grace; nothing in the 5 s after one's own reconnect; several joins in one burst become one notice (Anna and 2 others joined). Owner 2026-12-08: thin frontend, no sound or notice replays on welcome or resume. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): join and leave notices, no replay on resume.
