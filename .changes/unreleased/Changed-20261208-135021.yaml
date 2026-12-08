@@ -1,0 +1,3 @@
+kind: Changed
+body: Removing someone from the room asks first, and a seat cannot remove itself.
+time: 2026-12-08T13:50:21.964439+01:00

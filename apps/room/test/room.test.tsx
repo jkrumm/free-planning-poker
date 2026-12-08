@@ -333,7 +333,27 @@ test('topics are pasted, renamed, moved and removed; a seat becomes a spectator 
   expect(ann.allById('seat-role').map((role) => role.textContent)).toEqual(['player', 'spectator'])
   expect(ben.maybeById('card')).toBeNull()
   await ann.click(ann.byId('kick'))
+  await ann.click(found('kick-confirm')!)
   expect(ben.byId('status').dataset['status']).toBe('kicked')
+  await ann.unmount()
+  await ben.unmount()
+})
+
+test('a kick waits for the kicker to confirm; cancel sends nothing, and the removed may take a seat again', async () => {
+  const world = createWorld()
+  const ann = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '192.0.2.10', profile: 'Ann' })
+  const ben = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '192.0.2.11', profile: 'Ben' })
+  await ann.click(ann.byId('kick'))
+  expect(found('kick-dialog')?.textContent).toContain('Remove Ben from the room?')
+  await ann.click(found('kick-cancel')!)
+  expect(found('kick-dialog')).toBeNull()
+  expect(ben.byId('status').dataset['status']).toBe('live')
+  await ann.click(ann.byId('kick'))
+  await ann.click(found('kick-confirm')!)
+  expect(ben.byId('status').dataset['status']).toBe('kicked')
+  await ben.click(ben.byId('rejoin'))
+  expect(ben.byId('status').dataset['status']).toBe('live')
+  expect(ann.allById('seat')).toHaveLength(2)
   await ann.unmount()
   await ben.unmount()
 })
@@ -500,6 +520,7 @@ describe('the room shell and its registry', () => {
       await ben.click(
         ben.allById('kick').find((button) => button.closest('[data-self="false"]') !== null)!,
       )
+      await ben.click(found('kick-confirm')!)
       shown.screen = ann.maybeById('sample-screen') !== null
       await ben.navigate(`/room/${ADDRESS}/sample`)
       shown.page = ben.maybeById('sample-page') !== null

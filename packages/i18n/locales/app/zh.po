@@ -20,6 +20,10 @@ msgstr "最高"
 msgid "Vote {label}, selected"
 msgstr "投 {label}，已选中"
 
+#: ../../apps/room/src/shell/kick-dialog.tsx
+msgid "They can take a seat again with the link."
+msgstr "凭链接可以重新入座。"
+
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "{spectatorCount, plural, one {# spectator} other {# spectators}}"
 msgstr "{spectatorCount, plural, other {# 位观众}}"
@@ -155,6 +159,10 @@ msgstr "休息"
 msgid "The table appears in a moment."
 msgstr "牌桌马上出现。"
 
+#: ../../apps/room/src/shell/kick-dialog.tsx
+msgid "Cancel"
+msgstr "取消"
+
 #: ../../apps/room/src/shell/status.tsx
 msgid "Live"
 msgstr "已连接"
@@ -214,6 +222,10 @@ msgstr "投票人"
 #: ../../apps/room/src/table-entry.ts
 msgid "Near consensus: {low} to {high}"
 msgstr "接近共识：{low} 到 {high}"
+
+#: ../../apps/room/src/shell/kick-dialog.tsx
+msgid "Remove {name} from the room?"
+msgstr "将{name}移出房间？"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{figure}: {value}"
@@ -414,6 +426,10 @@ msgstr "此房间已锁定"
 #: ../../apps/room/src/table-entry.ts
 msgid "not voted yet"
 msgstr "尚未投票"
+
+#: ../../apps/room/src/shell/kick-dialog.tsx
+msgid "Remove"
+msgstr "移除"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "No seat"

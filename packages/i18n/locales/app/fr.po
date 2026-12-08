@@ -20,6 +20,10 @@ msgstr "Plus haute"
 msgid "Vote {label}, selected"
 msgstr "Voter {label}, sélectionnée"
 
+#: ../../apps/room/src/shell/kick-dialog.tsx
+msgid "They can take a seat again with the link."
+msgstr "Avec le lien, cette personne peut reprendre une place."
+
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "{spectatorCount, plural, one {# spectator} other {# spectators}}"
 msgstr "{spectatorCount, plural, one {# spectateur} many {# spectateurs} other {# spectateurs}}"
@@ -155,6 +159,10 @@ msgstr "Pause"
 msgid "The table appears in a moment."
 msgstr "La table apparaît dans un instant."
 
+#: ../../apps/room/src/shell/kick-dialog.tsx
+msgid "Cancel"
+msgstr "Annuler"
+
 #: ../../apps/room/src/shell/status.tsx
 msgid "Live"
 msgstr "En direct"
@@ -214,6 +222,10 @@ msgstr "Votée par"
 #: ../../apps/room/src/table-entry.ts
 msgid "Near consensus: {low} to {high}"
 msgstr "Quasi-consensus : de {low} à {high}"
+
+#: ../../apps/room/src/shell/kick-dialog.tsx
+msgid "Remove {name} from the room?"
+msgstr "Retirer {name} de la salle ?"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{figure}: {value}"
@@ -414,6 +426,10 @@ msgstr "Cette salle est verrouillée"
 #: ../../apps/room/src/table-entry.ts
 msgid "not voted yet"
 msgstr "pas encore voté"
+
+#: ../../apps/room/src/shell/kick-dialog.tsx
+msgid "Remove"
+msgstr "Retirer"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "No seat"

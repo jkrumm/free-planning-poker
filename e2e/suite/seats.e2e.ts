@@ -13,13 +13,18 @@ test('a seat is renamed, removed and left, and the others see each change', asyn
   await expect(seatOf(a.page, c.name)).toHaveCount(0)
 
   await seatOf(a.page, b.name).getByTestId('kick').click()
+  await a.page.getByTestId('kick-confirm').click()
   await expect(b.page.getByTestId('status')).toHaveAttribute('data-status', 'kicked')
   await expect(b.page.getByTestId('rejoin')).toBeVisible()
   await expect(a.page.getByTestId('seat')).toHaveCount(2)
   await expect(c.page.getByTestId('seat')).toHaveCount(2)
 
+  await b.page.getByTestId('rejoin').click()
+  await expect(b.page.getByTestId('status')).toHaveAttribute('data-status', 'live')
+  await expect(a.page.getByTestId('seat')).toHaveCount(3)
+
   await c.page.getByTestId('leave').click()
-  await expect(a.page.getByTestId('seat')).toHaveCount(1)
+  await expect(a.page.getByTestId('seat')).toHaveCount(2)
 })
 
 test('a spectator holds no card and runs the reveal', async ({ room }) => {

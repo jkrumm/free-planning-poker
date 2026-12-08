@@ -71,7 +71,9 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `seats` | the list |
 | `seat` | one seat; `data-seat` (index), `data-role`, `data-presence`, `data-state` (`thinking`, `voted`, `revealed`, `spectator`), `data-self` |
 | `seat-name`, `seat-role`, `seat-presence`, `seat-vote` | the parts of a seat; `seat-vote` shows a card only after the reveal (and your own card to you) |
-| `kick` | button on every seat but your own: remove that seat |
+| `kick` | button on every seat but your own: remove that seat, after `kick-confirm` |
+| `kick-dialog` | dialog: remove that seat from the room? (asked of the one who removes) |
+| `kick-confirm`, `kick-cancel` | buttons: remove, keep the seat |
 | **Round** | |
 | `round` | the round bar; `data-state` is `voting` or `revealed` |
 | `round-topic` | button: the topic being estimated, edited in place |
