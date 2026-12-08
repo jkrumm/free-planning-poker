@@ -210,3 +210,31 @@ describe('what is kept', () => {
     expect(() => store.seat.clear(SLUG)).not.toThrow()
   })
 })
+
+describe('the panel a device remembers', () => {
+  test('a new device has the rail closed and no width', () => {
+    expect(open().prefs.get()).toMatchObject({ panel: null, panelWidth: null })
+  })
+
+  test('prefs of schema 1 or 2 read with both absent', () => {
+    for (const v of [1, 2]) {
+      const storage = memoryStorage({
+        'fpp:v9:prefs': JSON.stringify({ v, sound: true, view: 'grid' }),
+      })
+      expect(open(storage).prefs.get()).toMatchObject({
+        sound: true,
+        view: 'grid',
+        panel: null,
+        panelWidth: null,
+      })
+    }
+  })
+
+  test('a written panel and width survive a reload', () => {
+    const storage = memoryStorage()
+    const store = open(storage)
+    store.prefs.set({ ...store.prefs.get(), panel: 'topics', panelWidth: 480 })
+    expect(json(storage, 'fpp:v9:prefs')).toMatchObject({ v: 3, panel: 'topics', panelWidth: 480 })
+    expect(open(storage).prefs.get()).toMatchObject({ panel: 'topics', panelWidth: 480 })
+  })
+})
