@@ -7,6 +7,8 @@ lane: browser
 needs:
   - v9-tests-e2e-job
   - v9-tests-room-split
+issue: 5843
+outcome: done
 facts:
   why: |-
     The suite is 39 tests in 15 files (`playwright test --list`, 2026-12-08) and the audit found the same behaviour proven at several tiers: vote secrecy in seven places, resume in six, palette and keys in four, and almost every home, topics, settings, seats and summary test has a happy-dom twin in apps/room/test/room.test.tsx (as of 13c67a20: home 2401, 2425, 2446, 2504; topics 307, 1938, 2009; settings 1689; summary 2109, 2153; insights 2546, 2601; feedback 1300; confirm reveal 915; keys 956). After row v9-tests-room-split those tests live in the feature's own file under apps/room/src, found by the title at that line. e2e reds repeat one test, home.e2e.ts "a room that answers late" (4 of the newest 50 reds). What only a real browser on the image can say is a few journeys. Row v9-tests-e2e-job made the suite one job with a cap that a unit test enforces at today's 39; this row cuts the journeys. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): tests: e2e in one job, at most 12 journeys, 90 s; a new journey removes or merges one.
