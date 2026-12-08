@@ -1658,7 +1658,6 @@ describe('the settings', () => {
       'Ann',
       'Test room',
       'Vibration',
-      'Avatar',
       'Fibonacci',
       'Name',
       'System',
@@ -1746,40 +1745,39 @@ describe('the settings', () => {
     await ben.unmount()
   })
 
-  test("two seats see each other's picture in the people list, the one the settings preview shows, and none on the table", async () => {
+  test('the settings have no avatar: no picture and no new-avatar button', async () => {
     const world = createWorld()
     const ann = await openSeat(world, {
       path: `/room/${ADDRESS}`,
-      ip: '203.0.113.28',
+      ip: '203.0.113.31',
       profile: 'Ann',
-      avatar: 'ann-seed',
+    })
+    await ann.click(ann.byId('open-settings'))
+    expect(shown('profile-name')).toBeTruthy()
+    expect(document.querySelector('[data-testid="avatar-picture"]')).toBeNull()
+    expect(document.querySelector('[data-testid="avatar-reroll"]')).toBeNull()
+    await ann.unmount()
+  })
+
+  test('the people list draws names alone: no seat has a picture', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: '203.0.113.32',
+      profile: 'Ann',
     })
     const ben = await openSeat(world, {
       path: `/room/${ADDRESS}`,
-      ip: '203.0.113.29',
+      ip: '203.0.113.33',
       profile: 'Ben',
-      avatar: 'ben-seed',
     })
-    const pictures = (seat: typeof ann, selector: string) =>
-      [...seat.container.querySelectorAll(selector)].map((picture) => picture.innerHTML)
-    const inRail = (seat: typeof ann) => pictures(seat, '[data-testid="seat"] svg[data-shape]')
-    const onTable = (seat: typeof ann) =>
-      pictures(seat, '[data-testid="table"] li[data-seat] svg[data-shape]')
-
-    await ann.click(ann.byId('open-settings'))
-    const preview = shown('avatar-picture').innerHTML
-    const [anns, bens] = inRail(ben)
-    expect(anns).toBe(preview)
-    expect(bens).not.toBe(preview)
-    expect(inRail(ann)).toEqual([anns!, bens!])
-    // The picked table names people without pictures (docs/v9/evidence/table-pick.md).
-    expect(onTable(ann)).toEqual([])
-    expect(onTable(ben)).toEqual([])
+    expect(ann.allById('seat-name').map((name) => name.textContent)).toContain('Ben')
+    expect(document.querySelectorAll('[data-testid="seat-avatar"]')).toHaveLength(0)
     await ann.unmount()
     await ben.unmount()
   })
 
-  test('the profile renames the seat at once and keeps a new avatar for the next join', async () => {
+  test('the profile renames the seat at once', async () => {
     const world = createWorld()
     const ann = await openSeat(world, {
       path: `/room/${ADDRESS}`,
@@ -1798,14 +1796,6 @@ describe('the settings', () => {
     expect(ann.env.store.profile.get()?.name).toBe('Anna')
     // The people rail's own field holds the new name, so it cannot send the old one back.
     expect((ann.byId('rename-input') as HTMLInputElement).value).toBe('Anna')
-
-    const before = shown('avatar-picture').innerHTML
-    expect(ann.env.store.profile.get()?.avatar).toBe('seed')
-    // The harness's next seed is the same one; a fresh one shows another picture.
-    Object.assign(ann.env, { newAvatar: () => 'another' })
-    await ann.click(shown('avatar-reroll'))
-    expect(ann.env.store.profile.get()).toEqual({ name: 'Anna', avatar: 'another' })
-    expect(shown('avatar-picture').innerHTML).not.toBe(before)
     await ann.unmount()
     await ben.unmount()
   })
