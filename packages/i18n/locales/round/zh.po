@@ -83,7 +83,7 @@ msgstr "无标题议题"
 
 #: ../../apps/room/src/features/round/feature.tsx
 msgid "Vote a card by its value (type 5, or 1 then 3 for 13)"
-msgstr "按数值投牌（输入 5，或先按 1 再按 3 投 13）"
+msgstr "按数值投牌（按 5，或 1 再 3 投 13）"
 
 #: ../../apps/room/src/features/round/table-result.tsx
 msgid "{votes, plural, one {{label}: # vote} other {{label}: # votes}}"

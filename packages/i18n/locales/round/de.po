@@ -83,7 +83,7 @@ msgstr "Thema ohne Titel"
 
 #: ../../apps/room/src/features/round/feature.tsx
 msgid "Vote a card by its value (type 5, or 1 then 3 for 13)"
-msgstr "Karte nach ihrem Wert wählen (5 tippen, oder 1 dann 3 für 13)"
+msgstr "Karte nach Wert wählen (5, 1 dann 3 für 13)"
 
 #: ../../apps/room/src/features/round/table-result.tsx
 msgid "{votes, plural, one {{label}: # vote} other {{label}: # votes}}"
