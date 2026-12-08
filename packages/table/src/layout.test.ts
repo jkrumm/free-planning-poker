@@ -123,6 +123,32 @@ describe('the layout', () => {
     expect(Math.max(...feet)).toBeLessThanOrEqual(640 - 69)
   })
 
+  test('an expanded result is min(640, half the box) wide, keeps its right edge and moves nothing else', () => {
+    for (const width of [1100, 1216, 1280, 1440, 1920]) {
+      const input: LayoutInput = {
+        size: { width, height: 800 },
+        players: 9,
+        handCount: HAND,
+        reactionCount: REACTIONS,
+      }
+      const folded = layoutOf(input)
+      const open = layoutOf({ ...input, expanded: true })
+      expect(open.panel.w).toBe(Math.min(640, folded.box.w / 2))
+      expect(open.panel.x + open.panel.w).toBe(folded.panel.x + folded.panel.w)
+      expect(open).toEqual({
+        ...folded,
+        panel: { ...folded.panel, x: open.panel.x, w: open.panel.w },
+      })
+    }
+    const phone: LayoutInput = {
+      size: { width: 360, height: 640 },
+      players: 9,
+      handCount: HAND,
+      reactionCount: REACTIONS,
+    }
+    expect(layoutOf({ ...phone, expanded: true })).toEqual(layoutOf(phone))
+  })
+
   test('a seat at the edge of the box counts as outside it', () => {
     const layout = layoutOf({
       size: { width: 1280, height: 800 },
