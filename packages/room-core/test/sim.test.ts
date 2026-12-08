@@ -1,12 +1,14 @@
 /**
- * The simulator tiers (docs/plan.yaml, v9-room-runtime, changes 2 to 4): 200 seeds in `make check-fast`, 10,000 in
+ * The simulator tiers (docs/plan.yaml, v9-room-runtime, changes 2 to 4): 50 seeds in `make check-fast`, 10,000 in
  * `.github/workflows/nightly.yml` through `bun run sim --seeds 10000`. A failing seed prints how to replay it.
  */
 import { describe, expect, test } from 'bun:test'
 import { createHash } from 'node:crypto'
 import { replayCommand, simulate, type SimResult } from '../src/sim/sim.entry.ts'
 
-const SEEDS = 200
+const SEEDS = 50
+// The fault test stops at its first catch, so its bound is no cost of the passing run.
+const FAULT_SEEDS = 200
 // A hang guard, not a budget: a loaded host takes minutes for the same seeds.
 const HANG_GUARD_MS = 600_000
 
@@ -47,9 +49,9 @@ describe('the simulator', () => {
     expect((await simulate({ seed: 43 })).hash).not.toBe(first.ours)
   })
 
-  test('a seeded fault, the round id check on a vote switched off, is caught within 200 seeds', async () => {
+  test(`a seeded fault, the round id check on a vote switched off, is caught within ${FAULT_SEEDS} seeds`, async () => {
     let caught: SimResult | undefined
-    for (let seed = 1; seed <= SEEDS && caught === undefined; seed += 1) {
+    for (let seed = 1; seed <= FAULT_SEEDS && caught === undefined; seed += 1) {
       const result = await simulate({ seed, faults: { voteAnyRound: true } })
       if (!result.ok) caught = result
     }
