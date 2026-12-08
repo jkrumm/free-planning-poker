@@ -6,7 +6,7 @@
 import { spawn, type ChildProcess } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { resolve } from 'node:path'
-import { startPostgres } from './postgres.ts'
+import { startTestCluster } from 'basalt-server/test/node'
 
 const root = resolve(import.meta.dirname, '../..')
 const BUN = process.env['BUN'] ?? 'bun'
@@ -134,7 +134,7 @@ export async function startNative(options: {
   /** The factory's door the API's feedback route posts to (`door.ts`); unset, the route answers 503 as a self-hoster's does. */
   readonly feedbackDoor?: { readonly url: string; readonly token: string } | undefined
 }): Promise<NativeStack> {
-  const postgres = await startPostgres()
+  const postgres = await startTestCluster()
   const visitorKey = randomBytes(32).toString('hex')
   const launch = () =>
     startApi({
