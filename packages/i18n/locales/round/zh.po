@@ -32,6 +32,14 @@ msgstr "暂离"
 msgid "Edit the topic"
 msgstr "编辑议题"
 
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Reset the round"
+msgstr "重置本轮"
+
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Break"
+msgstr "休息"
+
 #: ../../apps/room/src/features/round/reveal-dialog.tsx
 msgid "Keep voting"
 msgstr "继续投票"
@@ -65,7 +73,6 @@ msgstr "牌桌上没有玩家"
 msgid "Round timer, {time} left"
 msgstr "本轮计时器，剩余 {time}"
 
-#: ../../apps/room/src/features/round/feature.tsx
 #: ../../apps/room/src/features/round/round-bar.tsx
 msgid "Vote again"
 msgstr "重新投票"
@@ -73,6 +80,10 @@ msgstr "重新投票"
 #: ../../apps/room/src/features/round/topic-title.tsx
 msgid "Untitled topic"
 msgstr "无标题议题"
+
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Vote a card by its value (type 5, or 1 then 3 for 13)"
+msgstr "按数值投牌（输入 5，或先按 1 再按 3 投 13）"
 
 #: ../../apps/room/src/features/round/table-result.tsx
 msgid "{votes, plural, one {{label}: # vote} other {{label}: # votes}}"
@@ -90,10 +101,6 @@ msgstr "你"
 #: ../../apps/room/src/features/round/round-bar.tsx
 msgid "Next topic"
 msgstr "下一个议题"
-
-#: ../../apps/room/src/features/round/feature.tsx
-msgid "Vote card number {position}"
-msgstr "投第 {position} 张牌"
 
 #: ../../apps/room/src/features/round/table-result.tsx
 msgid "Final value {finalLabel}"
@@ -127,6 +134,10 @@ msgstr "重新连接中"
 #: ../../apps/room/src/features/round/reveal-dialog.tsx
 msgid "{thinking, plural, one {# still thinking. Reveal anyway?} other {# still thinking. Reveal anyway?}}"
 msgstr "{thinking, plural, other {还有 # 人在思考。仍然亮牌？}}"
+
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Abstain"
+msgstr "弃权"
 
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "Cards revealed. Every estimate is {low}."

@@ -43,7 +43,8 @@ export type FeatureRoute = {
 
 /**
  * A command: an entry of basalt-ui's `defineCommands`, listed in the command palette (Mod+K) and bound to its chord. A
- * key that is no command is `useHotkey` from `basalt-ui/shell` inside the feature's own component.
+ * key that is no command is the feature's `keys`, or `useHotkey` from `basalt-ui/shell` in a component that loads
+ * after the first seat (the library is in the palette's chunk).
  */
 export type FeatureCommand = {
   /** Unique within the feature; the palette's id is `<feature>.<id>`. */
@@ -53,6 +54,15 @@ export type FeatureCommand = {
   readonly enabled?: (room: RoomContextValue) => boolean
   readonly run: (room: RoomContextValue) => void
 }
+
+/** One key bound to a handler, listed nowhere. */
+export type KeyProps = {
+  readonly chord: '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9'
+  readonly onPress: () => void
+}
+
+/** What a feature's `keys` part is handed: the binder, which only the shell's palette may import. */
+export type KeysProps = { readonly Key: ComponentType<KeyProps> }
 
 export type RoomFeature = {
   /** The directory's name: its message catalogue is `packages/i18n/locales/<id>/`. */
@@ -67,6 +77,11 @@ export type RoomFeature = {
    */
   readonly screens?: Partial<Readonly<Record<ClientStatus, ComponentType>>>
   readonly commands?: readonly FeatureCommand[]
+  /**
+   * Keys that are no command, such as the digits of a typed value: a part that draws one `Key` per key, mounted with
+   * the commands' chords. An open palette suspends them, and a text field keeps them.
+   */
+  readonly keys?: ComponentType<KeysProps>
   /** A strip under the table at every width: the round bar's place. */
   readonly dock?: { readonly order: number; readonly Dock: ComponentType }
   /** A part that draws nothing and lives as long as the room's frame, in every connection status. */

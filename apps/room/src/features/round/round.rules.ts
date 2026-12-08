@@ -1,14 +1,11 @@
 /**
- * The round bar's clock and key rules as pure functions: what a key votes and what the clocks read. Who has voted, who
- * is thinking and how a seat reads are room-core's (`roundStatus`, `seatStatus`).
+ * The round bar's clock rules as pure functions: what the clocks read and where the estimates lie. Who has voted, who
+ * is thinking, how a seat reads and what a key votes are room-core's (`roundStatus`, `seatStatus`, `cardForKeys`).
  */
-import type { Card, Deck, RoundView } from '@fpp/room-core/types'
+import type { RoundView } from '@fpp/room-core/types'
 
 /** The elapsed time steps like v1's counter. */
 const ELAPSED_STEP_MS = 5_000
-
-/** The card the key of a position votes, counted from 1 along the room's deck; none beyond the deck. */
-export const cardAt = (deck: Deck, position: number): Card | undefined => deck.cards[position - 1]
 
 /** How long the round has run, or ran until its reveal. */
 export const elapsedOf = (round: RoundView, now: number): number =>

@@ -1,11 +1,18 @@
 import { useLingui } from '@lingui/react'
 import { msg } from '@lingui/core/macro'
-import { CommandPalette, defineCommands } from 'basalt-ui/shell'
+import { CommandPalette, defineCommands, useHotkey } from 'basalt-ui/shell'
 import { useEffect, useRef } from 'react'
+import type { KeyProps } from './feature.ts'
 import { useFeatures } from './registry.ts'
 import type { RoomContextValue } from './room-context.tsx'
 
 const OPEN_SETTINGS = msg`Open settings`
+
+/** A feature's key that is no command (`RoomFeature.keys`); a held key does not repeat. */
+function Key({ chord, onPress }: KeyProps) {
+  useHotkey(chord, onPress, { ignoreInputs: true, requireReset: true })
+  return null
+}
 
 /**
  * Every feature's commands as one basalt-ui command set: listed in the palette (Mod+K, and `?` for the keys), each bound
@@ -47,5 +54,12 @@ export function RoomPalette(props: {
       ),
     ]),
   )
-  return <CommandPalette commands={commands} open={props.open} onOpenChange={props.onOpenChange} />
+  return (
+    <>
+      <CommandPalette commands={commands} open={props.open} onOpenChange={props.onOpenChange} />
+      {features.map(({ id, keys: Keys }) =>
+        Keys === undefined ? null : <Keys key={id} Key={Key} />,
+      )}
+    </>
+  )
 }

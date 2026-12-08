@@ -1,0 +1,3 @@
+kind: Changed
+body: In the room a number key now votes the card of that value (type 1 then 3 for 13), Q votes "?", C votes Break, Esc cancels the countdown and R resets the round.
+time: 2026-12-08T17:00:00.000000+01:00

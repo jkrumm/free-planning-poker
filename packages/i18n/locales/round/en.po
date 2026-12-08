@@ -32,6 +32,14 @@ msgstr "away"
 msgid "Edit the topic"
 msgstr "Edit the topic"
 
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Reset the round"
+msgstr "Reset the round"
+
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Break"
+msgstr "Break"
+
 #: ../../apps/room/src/features/round/reveal-dialog.tsx
 msgid "Keep voting"
 msgstr "Keep voting"
@@ -65,7 +73,6 @@ msgstr "No players at the table"
 msgid "Round timer, {time} left"
 msgstr "Round timer, {time} left"
 
-#: ../../apps/room/src/features/round/feature.tsx
 #: ../../apps/room/src/features/round/round-bar.tsx
 msgid "Vote again"
 msgstr "Vote again"
@@ -73,6 +80,10 @@ msgstr "Vote again"
 #: ../../apps/room/src/features/round/topic-title.tsx
 msgid "Untitled topic"
 msgstr "Untitled topic"
+
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Vote a card by its value (type 5, or 1 then 3 for 13)"
+msgstr "Vote a card by its value (type 5, or 1 then 3 for 13)"
 
 #: ../../apps/room/src/features/round/table-result.tsx
 msgid "{votes, plural, one {{label}: # vote} other {{label}: # votes}}"
@@ -90,10 +101,6 @@ msgstr "You"
 #: ../../apps/room/src/features/round/round-bar.tsx
 msgid "Next topic"
 msgstr "Next topic"
-
-#: ../../apps/room/src/features/round/feature.tsx
-msgid "Vote card number {position}"
-msgstr "Vote card number {position}"
 
 #: ../../apps/room/src/features/round/table-result.tsx
 msgid "Final value {finalLabel}"
@@ -127,6 +134,10 @@ msgstr "reconnecting"
 #: ../../apps/room/src/features/round/reveal-dialog.tsx
 msgid "{thinking, plural, one {# still thinking. Reveal anyway?} other {# still thinking. Reveal anyway?}}"
 msgstr "{thinking, plural, one {# still thinking. Reveal anyway?} other {# still thinking. Reveal anyway?}}"
+
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Abstain"
+msgstr "Abstain"
 
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "Cards revealed. Every estimate is {low}."

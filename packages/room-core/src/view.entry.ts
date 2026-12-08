@@ -13,6 +13,7 @@ export {
   withOwnVote,
 } from './view.ts'
 export type { RoundStatus, SeatState, SeatStatus, Voter } from './view.ts'
+export { cardForKeys, KEY_CHAIN_MS, keyOf } from './keys.ts'
 export { buildDecidedResult, buildRevealedResult, distribution, isConsensus } from './result.ts'
 export type { ResultInput } from './result.ts'
 export {
