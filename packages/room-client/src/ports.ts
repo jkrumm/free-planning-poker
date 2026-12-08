@@ -65,6 +65,16 @@ export type RoomLookup =
       readonly people?: number
     }
 
+/**
+ * Runs `task` while holding the lock `name` across the tabs of this origin, and keeps it until the task's promise
+ * settles: the signature of `navigator.locks.request`. Aborting `signal` gives up a lock not yet granted.
+ */
+export type LockPort = (
+  name: string,
+  options: { readonly signal: AbortSignal },
+  task: () => Promise<void>,
+) => Promise<unknown>
+
 export type ClientPorts = {
   readonly WebSocket: SocketConstructor
   readonly storage: StorageLike
@@ -77,4 +87,6 @@ export type ClientPorts = {
    * route never keeps anyone out of a room.
    */
   readonly lookup?: (slug: string) => Promise<RoomLookup>
+  /** Keeps two tabs on a first visit from taking two seats. Without it the client connects unguarded. */
+  readonly lock?: LockPort
 }

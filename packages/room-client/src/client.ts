@@ -25,7 +25,7 @@ import {
   type View,
 } from '@fpp/room-core/types'
 import { backoffDelay, drainDelay, WAITS } from './backoff.ts'
-import type { ClientPorts, RoomLookup, SocketLike } from './ports.ts'
+import type { ClientPorts, LockPort, RoomLookup, SocketLike } from './ports.ts'
 import { createLocalStore, randomId, type Profile } from './storage.ts'
 
 export type ClientStatus =
@@ -194,6 +194,8 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
   let leaving = false
   let sentToken: string | null = null
   let sentCode: string | undefined
+  /** Gives back the lock of a first `hello`, or ends the wait for it. */
+  let unlock: (() => void) | null = null
 
   let token: string | null = slug === undefined ? null : store.seat.get(slug)
   let lastSeq = 0
@@ -203,8 +205,15 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
   let lastFx: number | null = null
   const effectTimers = new Set<unknown>()
   let latestVote: string | null = null
-  /** The own vote the server last acknowledged and nobody cleared: re-asserted when a welcome of the same round lacks it. */
-  let confirmed: { readonly round: RoundId; readonly card: string } | null = null
+  /**
+   * The own vote the server holds, as far as this tab knows, and nobody cleared. `sent` marks one this tab sent: it
+   * alone asserts it again when a welcome of the same round lacks it, so a second tab never undoes what the first did.
+   */
+  let confirmed: {
+    readonly round: RoundId
+    readonly card: string
+    readonly sent: boolean
+  } | null = null
   let knownCreatedAt: number | null = null
   let found: Extract<RoomLookup, { kind: 'room' }> | null = null
 
@@ -307,6 +316,12 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
 
   // The socket.
 
+  function releaseLock() {
+    const release = unlock
+    unlock = null
+    release?.()
+  }
+
   function closeSocket() {
     const old = socket
     socket = null
@@ -318,6 +333,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     connectTimer = null
     pingTimer = null
     pongTimer = null
+    releaseLock()
     if (old === null) return
     old.onopen = null
     old.onmessage = null
@@ -357,6 +373,41 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     clear(reconnectTimer)
     reconnectTimer = null
     closeSocket()
+    if (token === null && ports.lock !== undefined) return connectLocked(ports.lock, slug)
+    connect()
+  }
+
+  /**
+   * The first `hello` of a device that has no seat yet, one tab at a time: the next one finds the token the first was
+   * given and resumes that seat instead of taking a second. A wait that lasts ends unguarded.
+   */
+  function connectLocked(lock: LockPort, address: Slug) {
+    const mine = generation
+    const abort = new AbortController()
+    const held = Promise.withResolvers<void>()
+    let granted = false
+    const giveUp = timers.setTimeout(() => abort.abort(), WAITS.connectTimeoutMs)
+    unlock = () => {
+      timers.clearTimeout(giveUp)
+      if (granted) held.resolve()
+      else abort.abort()
+    }
+    lock(`fpp:v9:seat:${address}`, { signal: abort.signal }, () => {
+      if (mine !== generation) return Promise.resolve()
+      granted = true
+      timers.clearTimeout(giveUp)
+      token = store.seat.get(address)
+      connect()
+      return held.promise
+    }).catch(() => {
+      // The wait was given up, or the browser refused the lock.
+      if (granted || mine !== generation) return
+      unlock = null
+      connect()
+    })
+  }
+
+  function connect() {
     const mine = generation
     sentToken = token
     // A hello with a token resumes its seat and carries no code: one the room replaced is never sent again.
@@ -365,6 +416,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     try {
       ws = new ports.WebSocket(socketUrl)
     } catch {
+      releaseLock()
       return scheduleReconnect(backoffDelay(attempt++, ports.random))
     }
     socket = ws
@@ -525,6 +577,10 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
         return typeof frame.seq === 'number' && typeof frame.type === 'string'
           ? applyEvent(frame)
           : undefined
+      case 'own':
+        return typeof frame.round === 'string' && typeof frame.card === 'string'
+          ? otherTabVoted(frame.round, frame.card)
+          : undefined
       case 'ack':
         return answer(frame.id, { ok: true })
       case 'nack':
@@ -577,6 +633,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
       confirmed = null
       failPending('lost')
     }
+    adoptOwn(frame.view)
     // A rename the page missed while it was away leaves the address it last saw behind.
     const former = state.view?.room.slug
     set({
@@ -588,7 +645,19 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
       build: typeof frame.build === 'string' ? frame.build : null,
     })
     remember(frame.view, former)
+    // The token is stored: a tab waiting for the lock finds it.
+    releaseLock()
     resume(frame.view)
+  }
+
+  /** The card a welcome shows as the seat's own is the room's: another tab may have changed it since. */
+  function adoptOwn(view: View) {
+    const round = view.activity.rounds.find((candidate) => candidate.id === view.activity.current)
+    if (round?.state !== 'voting') return
+    const card = round.votes.find((vote) => vote.seat === view.self)?.card?.label
+    if (card === undefined) return
+    const sent = confirmed?.round === round.id && confirmed.card === card && confirmed.sent
+    confirmed = { round: round.id, card, sent }
   }
 
   /** After a welcome: what was not acknowledged goes again with its id; the own vote is asserted if the view lacks it. */
@@ -602,7 +671,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     }
     publishPending()
     const mine = confirmed
-    if (mine === null || latestVote !== null) return
+    if (mine === null || !mine.sent || latestVote !== null) return
     const round = view.activity.rounds.find((candidate) => candidate.id === view.activity.current)
     if (round?.id !== mine.round || round.state !== 'voting') return
     if (round.votes.some((vote) => vote.seat === view.self)) return
@@ -688,8 +757,16 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
       return set({})
     }
     if (command.type !== 'poker.vote') return
-    confirmed = { round: command.payload.round, card: command.payload.card }
+    confirmed = { round: command.payload.round, card: command.payload.card, sent: true }
     set({ view: ownCard(view, command.payload.round) })
+  }
+
+  /** Another tab of this seat voted: its card, which no event carries. It waits here for its event like an ack does. */
+  function otherTabVoted(round: RoundId, card: string) {
+    const view = state.view
+    if (!welcomed || view === null) return
+    confirmed = { round, card, sent: false }
+    set({ view: ownCard(view, round) })
   }
 
   function transmitEntry(entry: Entry) {
@@ -778,7 +855,8 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
 
   function onVisible() {
     if (halted || !started) return
-    if (socket === null) return openSocket()
+    // A tab already waiting for the lock keeps its place.
+    if (socket === null) return unlock === null ? openSocket() : undefined
     if (welcomed && timers.now() - heard > WAITS.staleMs) {
       closeSocket()
       startLossTimer()

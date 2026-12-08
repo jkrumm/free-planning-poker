@@ -309,6 +309,7 @@ export const EvtFrameSchema = z.intersection(
   z.object({ frame: z.literal('evt'), seq: z.int().nonnegative() }),
   EventSchema,
 )
+export const OwnFrameSchema = z.object({ frame: z.literal('own'), round: id, card: label })
 export const FxFrameSchema = z.intersection(
   z.object({ frame: z.literal('fx'), seat: SeatIndexSchema.exactOptional() }),
   FxSchema,
@@ -329,6 +330,7 @@ export const ServerFrameSchema = z.union([
   AckFrameSchema,
   NackFrameSchema,
   EvtFrameSchema,
+  OwnFrameSchema,
   FxFrameSchema,
   PingFrameSchema,
   PongFrameSchema,
@@ -342,6 +344,7 @@ export const FRAME_SCHEMAS = {
   ack: AckFrameSchema,
   nack: NackFrameSchema,
   evt: EvtFrameSchema,
+  own: OwnFrameSchema,
   fx: FxFrameSchema,
   ping: PingFrameSchema,
   pong: PongFrameSchema,

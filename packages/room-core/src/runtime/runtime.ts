@@ -733,6 +733,11 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
     if (device !== null) detach('history', () => history.estimatingDay({ day, device }))
   }
 
+  /** The seat's other sockets (its other tabs), never the sender and never another seat. */
+  function tellOthers(room: Live, sender: Conn, index: SeatIndex, frame: ServerFrame) {
+    for (const id of room.seated.get(index) ?? []) if (id !== sender.id) transport.send(id, frame)
+  }
+
   function onCommand(room: Live, conn: Conn, index: SeatIndex, raw: Record<string, unknown>) {
     const parsed = CmdFrameSchema.safeParse(raw)
     if (!parsed.success) {
@@ -762,12 +767,14 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
         send(conn, { frame: 'nack', id, reason: result.reason })
         return { ok: false, reason: result.reason }
       }
-      if (
-        order.type === 'poker.vote' &&
-        result.events.some((event) => event.type === 'poker.voted')
-      )
-        estimating(room, conn, index)
+      // Only a vote that was applied: a repeat of an older one must not put its card back in the seat's other sockets.
+      const voted =
+        order.type === 'poker.vote' && result.events.some((event) => event.type === 'poker.voted')
+          ? order.payload
+          : null
+      if (voted !== null) estimating(room, conn, index)
       send(conn, { frame: 'ack', id })
+      if (voted !== null) tellOthers(room, conn, index, { frame: 'own', ...voted })
       return { ok: true }
     })
   }
