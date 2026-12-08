@@ -282,11 +282,13 @@ function Felt({
 
   // The cards of the round that just ended, on their way back to their seats.
   const swept = play && !revealed && marks.turn === 'fresh' ? marks.swept : null
-  const sweptLabel = swept?.cards[0]?.label
+  const sweptVotes = swept?.cards.map(({ label }) => ({
+    card: hand.find((card) => card.label === label) ?? null,
+  }))
   const sweptStacked =
-    swept !== null &&
-    swept.cards.every((card) => card.label === sweptLabel) &&
-    round.deck.cards.some((card) => card.label === sweptLabel && card.value !== null)
+    sweptVotes !== undefined &&
+    !sweptVotes.some(({ card }) => card === null) &&
+    summarize({ no: round.no, deck: round.deck, votes: sweptVotes }).consensus
   const sweptStack = potOf(true, swept?.decided ?? false).stack
   const sweptLast = swept === null ? -1 : Math.max(-1, ...swept.cards.map((card) => card.seat))
 

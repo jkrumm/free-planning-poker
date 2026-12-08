@@ -232,9 +232,14 @@ test('the table’s static imports reach no basalt-ui table, chart or card panel
   expect(heavy).toEqual([])
 })
 
-test('the table uses the shared consensus rule for swept cards', () => {
-  const source = readFileSync(join(import.meta.dir, 'table.tsx'), 'utf8')
-  expect(/cards[.]every/.test(source)).toBe(false)
+test('table production sources have no repeated card predicate', () => {
+  const sources = readdirSync(import.meta.dir).filter(
+    (file) => /\.tsx?$/.test(file) && !file.includes('.test.'),
+  )
+  const repeated = sources.filter((file) =>
+    /cards[.]every/.test(readFileSync(join(import.meta.dir, file), 'utf8')),
+  )
+  expect(repeated).toEqual([])
 })
 
 describe('the floor of the scorecard, where no browser is needed', () => {
