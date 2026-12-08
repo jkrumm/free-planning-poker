@@ -1,0 +1,3 @@
+kind: Changed
+body: A seat that loses its connection stays active for 3 seconds before it shows as reconnecting, so a reload no longer flickers the table for everyone else.
+time: 2026-12-08T11:00:00+01:00

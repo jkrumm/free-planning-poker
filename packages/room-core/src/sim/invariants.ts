@@ -9,6 +9,7 @@
  *   seat's latest accepted vote of that round;
  * - every acknowledged vote is in the view after a resume in the same round;
  * - a reclaimed seat never yields a vote cast before the reclaim;
+ * - a seat turns reconnecting only 3 s or more after its last socket was lost (the grace);
  * - the limits hold: the token bucket per socket, one fx per seat in 2 s, the table's size;
  * - no frame, snapshot or telemetry carries a device id, and no frame to an unseated socket carries an access code;
  * - a socket a reseat removes was not sent the change of the lock;
@@ -33,6 +34,8 @@ type Socket = {
   answered: number[]
   /** When it was last sent a change of the lock. */
   toldAccess: number | null
+  /** Seated, and not yet lost. */
+  live: boolean
 }
 
 type Tracked = { readonly label: string; readonly mark: number }
@@ -113,6 +116,9 @@ const withoutOwnCard = (view: View): View => ({
   },
 })
 
+/** The protocol's grace: a seat turns reconnecting this long after its last socket is lost (docs/v9/protocol.md). Its own figure, not the runtime's, so a change to the runtime's grace is seen here. */
+const PRESENCE_GRACE_MS = 3_000
+
 /** Where two JSON texts first part, with a little context: enough to read a failure without the trace. */
 const differ = (a: string, b: string): string => {
   let at = 0
@@ -165,7 +171,7 @@ export function checker(world: {
   const socket = (conn: ConnectionId): Socket => {
     let found = sockets.get(conn)
     if (found === undefined) {
-      found = { resume: false, seat: null, seq: -1, answered: [], toldAccess: null }
+      found = { resume: false, seat: null, seq: -1, answered: [], toldAccess: null, live: false }
       sockets.set(conn, found)
     }
     return found
@@ -178,6 +184,19 @@ export function checker(world: {
       tracked.set(round, votes)
     }
     return votes
+  }
+
+  /** When each seat last lost its last seated socket; a seat no socket has held since the claim has none. */
+  const lostAt = new Map<SeatIndex, number>()
+
+  /** A seated socket is gone: if its seat has no other, the seat's loss is noted. */
+  function dropped(conn: ConnectionId) {
+    const s = sockets.get(conn)
+    if (s === undefined || !s.live || s.seat === null) return
+    s.live = false
+    const seat = s.seat
+    const held = [...sockets.values()].some((other) => other.live && other.seat === seat)
+    if (!held) lostAt.set(seat, world.now())
   }
 
   const forgetSeat = (seat: SeatIndex) => {
@@ -216,6 +235,7 @@ export function checker(world: {
     else stats.projected += 1
     if (frame.seq !== room.seq) fail(`welcome seq ${frame.seq}, room seq ${room.seq}`)
     s.seat = frame.seat
+    s.live = true
     s.seq = frame.seq
     const round = frame.view.activity.rounds.find((r) => r.id === frame.view.activity.current)
     const own = round?.votes.find((vote) => vote.seat === frame.seat)
@@ -300,6 +320,15 @@ export function checker(world: {
         tracked.delete(frame.payload.round)
         return
       }
+      case 'seat.presenceChanged': {
+        if (frame.payload.presence !== 'reconnecting') return
+        const at = lostAt.get(frame.payload.seat)
+        if (at !== undefined && world.now() - at < PRESENCE_GRACE_MS)
+          fail(
+            `seat ${frame.payload.seat} turned reconnecting ${world.now() - at} ms after its last socket was lost`,
+          )
+        return
+      }
       default:
         return
     }
@@ -309,6 +338,10 @@ export function checker(world: {
     violations,
     stats,
     published,
+    lost(conn) {
+      mark += 1
+      dropped(conn)
+    },
     received(conn, frame) {
       mark += 1
       const record =
@@ -351,6 +384,7 @@ export function checker(world: {
     },
     closed(conn, code) {
       stats.closes[code] = (stats.closes[code] ?? 0) + 1
+      dropped(conn)
       // A reseat closes in the instant it changes the lock.
       if (code === CLOSE_CODES.access_required && sockets.get(conn)?.toldAccess === world.now())
         fail(`${conn} was told the new lock and then removed by it`)

@@ -84,6 +84,8 @@ export type Observer = {
   readonly sent: (conn: ConnectionId, frame: ServerFrame, text: string) => void
   readonly published: (room: RoomKey, frame: ServerFrame) => void
   readonly closed: (conn: ConnectionId, code: number) => void
+  /** The socket was lost on the wire: the runtime is told next. */
+  readonly lost: (conn: ConnectionId) => void
 }
 
 export type Network = {
@@ -170,6 +172,7 @@ export function network(world: {
   function serverLost(link: Link) {
     if (!link.serverOpen) return
     link.serverOpen = false
+    observer.lost(link.conn)
     runtime?.closed(link.conn)
   }
 
