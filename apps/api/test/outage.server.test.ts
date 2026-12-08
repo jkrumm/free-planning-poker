@@ -1,5 +1,5 @@
 /**
- * The fault test (rule `effect.md`): Postgres stops for 60 s in the middle of a round. The room plays on from memory,
+ * The fault test (rule `effect.md`): Postgres stops in the middle of a round. The room plays on from memory,
  * every command is acknowledged, what must be stored waits, and it is all there once Postgres is back. During the
  * outage `POST /api/rooms` answers 503 and the health route reports degraded.
  */
@@ -10,8 +10,12 @@ import type { DbClient } from '../src/db/client.ts'
 import { createRoom, eventOf, prepare, query, roomIdOf, startApi, storedSeq } from './api.ts'
 import { join, ORIGIN, type TestClient, upgradeStatus } from './contract/client.ts'
 
-/** The length of the outage is what this test is about, so it is waited out on the wall clock. */
-const OUTAGE_MS = 60_000
+/** The tier uses a short outage; the nightly waits longer to exercise pool replacement. */
+const outageInput = Bun.env.FPP_OUTAGE_MS ?? '5000'
+const OUTAGE_MS = Number(outageInput)
+if (!/^\d+$/.test(outageInput) || !Number.isSafeInteger(OUTAGE_MS) || OUTAGE_MS <= 0) {
+  throw new Error('FPP_OUTAGE_MS must be a positive integer in milliseconds')
+}
 
 let cluster: TestCluster
 let db: DbClient
@@ -42,7 +46,7 @@ const lastSeq = (client: TestClient) =>
 const health = async () => ((await (await api.http('/health')).json()) as { status: string }).status
 
 test(
-  'a round survives 60 s without Postgres: acknowledged, revealed, and stored once it is back',
+  `a round survives an outage of ${OUTAGE_MS / 1000} s without Postgres: acknowledged, revealed, and stored once it is back`,
   async () => {
     const slug = await createRoom(api)
     const roomId = await roomIdOf(db, slug)
@@ -108,5 +112,5 @@ test(
     expect(await health()).toBe('ok')
     expect((await api.http('/rooms', { method: 'POST', body: '{}' })).status).toBe(201)
   },
-  OUTAGE_MS - 40_000,
+  OUTAGE_MS + 15_000,
 )
