@@ -34,8 +34,8 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 10_000 },
   reporter: [
-    ci ? ['blob', { outputDir: './blob-report' }] : ['list'],
-    ...(ci ? [['list'] as const] : []),
+    ['list'],
+    ['html', { outputFolder: './playwright-report', open: 'never' }],
     ...(junit === undefined ? [] : [['junit', { outputFile: `${junit}/e2e.xml` }] as const]),
   ],
   use: {

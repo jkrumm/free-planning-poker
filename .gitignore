@@ -23,7 +23,7 @@ test-results/
 e2e/site/.playwright/
 # What the polish suite measured and photographed (make e2e-polish); docs/v9/evidence/room-polish.md holds what counts.
 e2e/polish/results/
-# Playwright reports of the end-to-end suite (CI merges the blobs into one report).
+# Playwright reports: the end-to-end suite's HTML report, the polish suite's blobs.
 blob-report/
 playwright-report/
 # Page snapshots playwright-cli writes into the working directory.

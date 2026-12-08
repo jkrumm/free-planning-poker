@@ -24,7 +24,7 @@ At 360 by 640, with the page as it opens:
 | Every pull request in lane `app` (job `polish`) | 5 and 30 seats in all six phases at the three sizes, the other five languages on the phone while voting and at the split reveal; overlays in English and French, thumb in English, German and French; the keyboard round; frame times | 2.4 min on one worker on the mini |
 | Nightly (job `polish` of `nightly.yml`) | 2, 5, 9, 16 and 30 seats in all phases, 3 sizes, light and dark, motion and reduced motion, the phone in all six languages; overlays and thumb in six | about 28 min on one worker |
 
-The job runs beside the end-to-end shards, so their 6 minute budget is untouched. Locally: `make e2e-polish`, `POLISH=full` for the nightly matrix.
+The job runs beside the end-to-end job, so that job keeps its time. Locally: `make e2e-polish`, `POLISH=full` for the nightly matrix.
 
 ## Findings
 

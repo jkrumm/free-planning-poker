@@ -1,5 +1,5 @@
 /**
- * Runs the suite against a stack of its own, on a port the system picks, with the arguments given here (`--shard=1/2`, a
+ * Runs the suite against a stack of its own, on a port the system picks, with the arguments given here (a
  * file, `--grep`), and removes the stack whatever the outcome. Started by `make e2e` (in a factory slot) and by CI.
  *
  * Two modes, `E2E_MODE`:
