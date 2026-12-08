@@ -27,7 +27,9 @@ export async function mount(
   await page.goto(`${process.env['UI_URL']}/test/ui/index.html?${query.toString()}`)
   // The route and basalt-ui's language pack are lazy chunks.
   await page.waitForLoadState('networkidle')
-  if (item.state.click !== undefined) await page.getByTestId(item.state.click).click()
+  // Below 700 px a state may be one tap away that is on the page at a wider box.
+  const to = item.width < 700 ? (item.state.phone ?? item.state) : item.state
+  if (to.click !== undefined) await page.getByTestId(to.click).click()
   if (item.state.press !== undefined)
     await page.getByRole('button', { name: item.state.press }).click()
   if (item.state.key !== undefined) {
@@ -35,7 +37,7 @@ export async function mount(
     await page.keyboard.press(item.state.key)
   }
   await page
-    .getByTestId(item.state.ready)
+    .getByTestId(to.ready)
     .first()
     .waitFor({ timeout: 10_000 })
     .catch((error: unknown) => {

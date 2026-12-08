@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro'
 import { Link } from '@tanstack/react-router'
 import { BarTitle } from 'basalt-ui/page'
 import { Button } from 'basalt-ui/ui/button'
-import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from 'basalt-ui/ui/menu'
+import { Menu, MenuContent, MenuItem, MenuTrigger } from 'basalt-ui/ui/menu'
 import {
   CircleQuestionMark,
   Command,
@@ -18,24 +18,31 @@ import { contributions, useFeatures } from './registry.ts'
 import { useRoomContext } from './room-context.tsx'
 import { StatusChip } from './status.tsx'
 
+/** The way back to your rooms. */
+export function HomeButton() {
+  const { t } = useLingui()
+  return (
+    <BarTip name={t`Your rooms`} line={t`All the rooms on this device`}>
+      <Button
+        shape="icon"
+        variant="ghost"
+        aria-label={t`Your rooms`}
+        nativeButton={false}
+        render={<Link to="/room" data-testid="home" />}
+      >
+        <LayoutGrid aria-hidden />
+      </Button>
+    </BarTip>
+  )
+}
+
 /** The one bar over the table (docs/v9/UX.md, The frame and its look): the way home, the room's name, then the rest. */
 export function BarFrame(props: { readonly title: string; readonly children?: ReactNode }) {
-  const { t } = useLingui()
   return (
     // Under a finger the bar is tighter: Invite takes 8 px more to itself (below), and a room's number stays on one line
     // at 360 px beside the longest word for the connection.
     <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-background px-4 py-2 pointer-coarse:gap-x-2 pointer-coarse:px-3">
-      <BarTip name={t`Your rooms`} line={t`All the rooms on this device`}>
-        <Button
-          shape="icon"
-          variant="ghost"
-          aria-label={t`Your rooms`}
-          nativeButton={false}
-          render={<Link to="/room" data-testid="home" />}
-        >
-          <LayoutGrid aria-hidden />
-        </Button>
-      </BarTip>
+      <HomeButton />
       <BarTitle title={props.title} className="min-w-12 flex-1" />
       {props.children}
     </header>
@@ -43,7 +50,7 @@ export function BarFrame(props: { readonly title: string; readonly children?: Re
 }
 
 /** What a feature puts in one slot of the bar. */
-function Slot(props: { readonly slot: HeaderSlot }) {
+export function Slot(props: { readonly slot: HeaderSlot }) {
   const features = useFeatures()
   const items = contributions(features, (feature) =>
     feature.header?.filter((item) => item.slot === props.slot),
@@ -53,8 +60,8 @@ function Slot(props: { readonly slot: HeaderSlot }) {
 
 export type PanelLink = { readonly feature: string; readonly title: string }
 
-/** The help button, from 700 px (on a phone the menu holds both, and one more button wraps the bar): the keys (the command palette lists every chord) and the feedback form, which no rail icon opens. */
-function Help(props: {
+/** The help button, from 700 px and in the phone frame: the keys (the command palette lists every chord) and the feedback form, which no rail icon opens. */
+export function Help(props: {
   /** The feedback panel, while the room can open it. */
   readonly feedback: PanelLink | null
   readonly onOpenPanel: (feature: string) => void
@@ -93,10 +100,11 @@ function Help(props: {
 /** The bar of a room: its name, the invite and switcher slots, the connection, then settings and the menu, or help. */
 export function RoomBar(props: {
   readonly title: string
-  /** Below 700 px of room width, where the rail does not stand: the bar's menu in place of the help button. */
+  /**
+   * Below 700 px of room width, where the rail does not stand: the bar's menu in place of the help button. An open room
+   * is the phone frame there (phone-frame.tsx), so this bar then stands over a status screen, with no panel to open.
+   */
   readonly narrow: boolean
-  /** The panels that menu opens, each as a sheet. */
-  readonly panels: readonly PanelLink[]
   /** The settings button: wherever the rail's Settings icon does not stand. */
   readonly settings: boolean
   readonly feedback: PanelLink | null
@@ -142,18 +150,6 @@ export function RoomBar(props: {
               <Ellipsis aria-hidden />
             </MenuTrigger>
             <MenuContent>
-              {props.panels.map((panel) => (
-                <MenuItem
-                  key={panel.feature}
-                  data-testid="open-panel"
-                  data-panel={panel.feature}
-                  onClick={() => props.onOpenPanel(panel.feature)}
-                >
-                  <PanelRight aria-hidden />
-                  {panel.title}
-                </MenuItem>
-              ))}
-              {props.panels.length === 0 ? null : <MenuSeparator />}
               <Slot slot="menu" />
               <MenuItem data-testid="open-palette" onClick={props.onOpenPalette}>
                 <Command aria-hidden />

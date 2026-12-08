@@ -24,15 +24,6 @@ describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
   /** The count stands beside its button, which it describes. */
   const badge = (seat: Tab, panel: string) =>
     icon(seat, panel).parentElement!.querySelector<HTMLElement>('[data-testid="rail-badge"]')
-  /** The panels the room menu lists, opened and closed again. */
-  const inMenu = async (world: ReturnType<typeof createWorld>, seat: Tab) => {
-    await seat.click(seat.byId('room-menu'))
-    const listed = [
-      ...document.querySelectorAll<HTMLElement>('[role="menu"] [data-testid="open-panel"]'),
-    ].map((item) => item.dataset['panel'])
-    await press(world, 'Escape')
-    return listed
-  }
 
   test('from 700 px four icons open one panel at a time, closed on a new device and remembered on it', async () => {
     const world = createWorld()
@@ -161,7 +152,7 @@ describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
     await regular.unmount()
   })
 
-  test('below 700 px nothing moves: no rail, the people list in the page, settings and panels as sheets', async () => {
+  test('below 700 px nothing moves: no rail, and people, settings and panels are sheets from the dock', async () => {
     const world = createWorld()
     const ann = await openSeat(world, {
       path,
@@ -172,11 +163,17 @@ describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
     })
     expect(ann.maybeById('rail')).toBeNull()
     expect(shown(ann)).toEqual([])
-    expect(ann.byId('seats')).toBeDefined()
-    await ann.click(ann.byId('open-settings'))
-    expect(anywhere('settings-sheet').closest('[role="dialog"]')).not.toBeNull()
+    await press(world, 'p')
+    expect(anywhere('seats').closest('[role="dialog"]')).not.toBeNull()
     await press(world, 'Escape')
-    expect(await inMenu(world, ann)).toEqual(['topics', 'insights', 'feedback'])
+    await ann.click(ann.byId('phone-more'))
+    expect(
+      [...document.querySelectorAll<HTMLElement>('[role="menu"] [data-testid="open-panel"]')].map(
+        (item) => item.dataset['panel'],
+      ),
+    ).toEqual(['topics', 'insights'])
+    await ann.click(anywhere('open-settings'))
+    expect(anywhere('settings-sheet').closest('[role="dialog"]')).not.toBeNull()
     await ann.unmount()
   })
 })

@@ -29,13 +29,13 @@ const COMPARISON = { threshold: 0.2, maxDiffPixels: 0 }
 /** The rail stands from this width of the room's frame (shell/panel-rail/panel-store.ts); below it panels are sheets. */
 const RAIL_PX = 700
 
-/** Opens a panel: its rail icon from 700 px, the room menu's item (a sheet) below. */
+/** Opens a panel: its rail icon from 700 px, the dock menu's item (a sheet) below. */
 async function openPanel(page: Page, item: Case, panel: string) {
   if (item.width >= RAIL_PX) {
     await page.locator(`[data-testid="rail"] [data-panel="${panel}"]`).click()
     return
   }
-  await page.getByTestId('room-menu').click()
+  await page.getByTestId('phone-more').click()
   await page.locator(`[data-testid="open-panel"][data-panel="${panel}"]`).click()
 }
 
@@ -46,17 +46,22 @@ async function openBarTip(page: Page, item: Case) {
   await expect(page.getByTestId('bar-tip')).toBeVisible()
 }
 
+/** The settings button: the rail's or the bar's, and in the phone frame an item of the dock's menu. */
+async function openRoomSettings(page: Page) {
+  const button = page.getByTestId('open-settings')
+  if (!(await button.isVisible())) await page.getByTestId('phone-more').click()
+  await button.click()
+}
+
 /**
- * The feedback states: the panel open from the help button (the menu's sheet below 700 px, the rail's panel above, with no icon of
+ * The feedback states: the panel open from the help button (a sheet below 700 px, the rail's panel above, with no icon of
  * its own), then filled, and sent for the refused state, which the fixture answers with a 429.
  */
 async function openFeedback(page: Page, item: Case) {
   const name = item.state.name
   if (!name.startsWith('feedback-')) return
-  if (item.width >= RAIL_PX) {
-    await page.getByTestId('help').click()
-    await page.getByTestId('help-feedback').click()
-  } else await openPanel(page, item, 'feedback')
+  await page.getByTestId('help').click()
+  await page.getByTestId('help-feedback').click()
   if (name === 'feedback-empty') return
   await page.getByTestId('feedback-title').fill('Tiles overlap')
   await page.getByTestId('feedback-text').fill('Below 360 px')
@@ -135,7 +140,7 @@ async function openAccess(page: Page, item: Case) {
     await expect(page.getByTestId('invite-panel')).toBeVisible()
   }
   if (name === 'lock-section') {
-    await page.getByTestId('open-settings').click()
+    await openRoomSettings(page)
     await expect(page.getByTestId('access-state')).toBeVisible()
   }
 }
@@ -146,7 +151,7 @@ async function openSettings(page: Page, item: Case) {
     (state) => item.state.feature === 'settings' && state.name === item.state.name,
   )
   if (found === undefined) return
-  await page.getByTestId('open-settings').click()
+  await openRoomSettings(page)
   await page.getByTestId('settings-sheet').waitFor()
   await page.locator(found.at).evaluate((element) => element.scrollIntoView({ block: 'start' }))
 }
@@ -155,7 +160,7 @@ async function openSettings(page: Page, item: Case) {
 async function openAddress(page: Page, item: Case) {
   const name = item.state.name
   if (item.state.feature !== 'address' || name === 'changed-hands') return
-  await page.getByTestId('open-settings').click()
+  await openRoomSettings(page)
   if (name === 'free' || name === 'taken') {
     await page.getByTestId('book-name').fill(name === 'free' ? 'team-alpha' : 'team-beta')
     await expect(page.getByTestId('name-check')).toHaveAttribute('data-state', name)
@@ -232,7 +237,7 @@ async function capture(page: Page, item: Case, path: string) {
 /** The removal question: the first remove button of the people list opens it (kick-confirm.tsx). */
 async function openKick(page: Page, item: Case) {
   if (item.state.name !== 'kick') return
-  // The people list is the rail's People panel from 700 px, which the fixture opens.
+  // The people list is the rail's People panel from 700 px, which the fixture opens, and on a phone a sheet.
   await page.getByTestId('kick').first().click()
   await page.getByTestId('kick-dialog').waitFor()
 }

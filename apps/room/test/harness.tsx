@@ -418,6 +418,7 @@ export async function openSeat(
     },
     prefersDark: () => false,
     prefersReducedMotion: () => options.reducedMotion ?? true,
+    shortLandscape: () => false,
     watchSystem: () => () => {},
     newAvatar: () => 'seed',
     reload: () => {},

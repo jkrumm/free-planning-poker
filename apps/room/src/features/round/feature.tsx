@@ -5,6 +5,7 @@ import { defineFeature, type KeysProps } from '../../shell/feature.ts'
 import { tableView } from '../../own-view.ts'
 import type { RoomContextValue } from '../../shell/room-context.tsx'
 import { RoundBar } from './round-bar.tsx'
+import { RoundMissing, RoundMore, RoundPrimary, RoundResult, RoundStrip } from './round-phone.tsx'
 import { editTopic } from './topic-editor.ts'
 import { useKeyedVote, vote, votingRound } from './use-keyed-vote.ts'
 
@@ -50,7 +51,17 @@ const onToggle = () =>
 /** The round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibility). */
 export const feature = defineFeature({
   id: 'round',
-  dock: { order: 10, Dock: RoundBar },
+  dock: {
+    order: 10,
+    Dock: RoundBar,
+    phone: {
+      Strip: RoundStrip,
+      Primary: RoundPrimary,
+      More: RoundMore,
+      People: RoundMissing,
+      result: { title: msg`Result`, Result: RoundResult },
+    },
+  },
   keys: VoteKeys,
   commands: [
     {

@@ -8,6 +8,8 @@ needs:
   - v9-table-dock-part
   - v9-room-centre
   - v9-room-rail
+issue: 5841
+outcome: done
 facts:
   why: |-
     On a phone the room breaks the rule that every action is one thumb away. Today the bar wraps and a long name pushes the hand off the screen (docs/v9/evidence/room-polish.md:88), notices and the round card are flow items that shift the table (apps/room/src/shell/room-shell.tsx:197-218), the table box is a fixed 640 px (apps/room/src/shell/table-stage.tsx:48) so bar plus table exceed a 640 px screen, and Reveal, Vote again and Next topic sit one swipe below the hand (room-polish.md:86). Nothing in apps/room/src reads `env(safe-area-inset-*)` although apps/room/index.html:5 sets `viewport-fit=cover`. The table's felt and dock parts are row v9-table-dock-part's; this row builds the room's frame around them. The owner decided on 2026-12-08: a pinned 48 px bar and a 40 px status strip (topic, timer, "3 of 5"); the table in a boxed scroll area; a bottom dock in the thumb zone (reactions, a smaller hand, an action bar [People n/m] [next step] [⋯]) of the same height in every phase; on the phone the next step is the primary of the dock's action bar. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): the phone needs deep UX thought, desktop first (this row), then the Room sheet (v9-room-phone-sheet).

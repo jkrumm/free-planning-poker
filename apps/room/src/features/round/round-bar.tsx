@@ -6,17 +6,13 @@ import { Card } from 'basalt-ui/ui/card'
 import { Meter } from 'basalt-ui/ui/meter'
 import { ArrowRight, Eye, Undo2 } from 'lucide-react'
 import { useRoomContext } from '../../shell/room-context.tsx'
-import { deferred } from '../../shell/deferred.tsx'
 import { tableView } from '../../own-view.ts'
 import { useRoomClock } from '../../shell/use-room-clock.ts'
+import { MissingSeats, TableResult } from './after-the-first-seat.ts'
 import { RevealConfirm } from './reveal-confirm.tsx'
 import { Elapsed, RevealCountdown, RoundTimer } from './round-clocks.tsx'
 import { TopicTitle } from './topic-title.tsx'
 import { usePoked, useRoundVoice } from './use-round-voice.ts'
-
-// Neither stands in a round as it opens, so each is a chunk of its own (scripts/budget.ts).
-const MissingSeats = deferred(() => import('./missing-seats.tsx'), 'MissingSeats')
-const TableResult = deferred(() => import('./table-result.tsx'), 'TableResult')
 
 /**
  * The round bar under the table (docs/v9/UX.md, Flows, A round): the topic, the meter, who is missing, the reveal and

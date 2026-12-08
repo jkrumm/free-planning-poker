@@ -8,7 +8,6 @@ import { cn } from 'basalt-ui/core/cn'
 import { Alert } from 'basalt-ui/ui/alert'
 import { Badge } from 'basalt-ui/ui/badge'
 import { Button } from 'basalt-ui/ui/button'
-import { Card, CardBand } from 'basalt-ui/ui/card'
 import { Input } from 'basalt-ui/ui/input'
 import { Status } from 'basalt-ui/ui/status'
 import { Check, LogOut, UserMinus } from 'lucide-react'
@@ -38,24 +37,9 @@ function factsOf(seats: readonly Seat[]): [string, ...string[]] {
 
 /**
  * Everybody in the room, players first and spectators apart (docs/v9/UX.md, The room): presence, whether a seat has
- * voted (a value only after the reveal, and the own one to its owner), and removing a seat. Below 700 px of room width
- * it is a card in the page; from there it is the rail's People panel (`PeopleList`).
+ * voted (a value only after the reveal, and the own one to its owner), removing a seat and the own seat's controls. It
+ * is the rail's People panel, and below 700 px of room width the people's sheet; both draw it with the facts first.
  */
-export function PeopleRail() {
-  const { t } = useLingui()
-  const { view } = useRoomContext()
-  if (view === null) return null
-  return (
-    <Card>
-      <CardBand title={t`People`} subtitle={factsOf(view.seats)} />
-      <div className="px-2 pb-3">
-        <PeopleList />
-      </div>
-    </Card>
-  )
-}
-
-/** The seats and the own seat's controls; the rail's People panel draws it under its title, with the facts first. */
 export function PeopleList(props: { readonly facts?: boolean }) {
   const { t } = useLingui()
   const { view } = useRoomContext()
@@ -116,7 +100,11 @@ function SeatRow(props: { readonly seat: Seat }) {
       data-presence={seat.presence}
       data-state={voteState}
       data-self={mine}
-      className={cn('flex items-center gap-2 rounded-ctrl px-2 py-1', absent && 'opacity-60')}
+      className={cn(
+        // Under a finger a row is 44 px, so one row's remove button does not take the next one's tap.
+        'flex items-center gap-2 rounded-ctrl px-2 py-1 pointer-coarse:min-h-11',
+        absent && 'opacity-60',
+      )}
     >
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex flex-wrap items-baseline gap-1">

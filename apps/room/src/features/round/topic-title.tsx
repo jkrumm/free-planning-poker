@@ -1,5 +1,6 @@
 import type { Topic } from '@fpp/room-core/types'
 import { useLingui } from '@lingui/react/macro'
+import { cn } from 'basalt-ui/core/cn'
 import { Pressable } from 'basalt-ui/ui/button'
 import { Input } from 'basalt-ui/ui/input'
 import { Pencil } from 'lucide-react'
@@ -11,7 +12,11 @@ import { onEditTopic } from './topic-editor.ts'
  * The active topic's title, edited in place: a click (or its key) opens the field, Enter or leaving it saves, Escape
  * gives up. An empty field makes the topic untitled again.
  */
-export function TopicTitle(props: { readonly topic: Topic }) {
+export function TopicTitle(props: {
+  readonly topic: Topic
+  /** The phone's strip: one line, cut where it is longer. The Topics panel holds it whole. */
+  readonly compact?: boolean
+}) {
   const { t } = useLingui()
   const { room } = useRoomContext()
   const [editing, setEditing] = useState<Topic['id'] | null>(null)
@@ -24,16 +29,17 @@ export function TopicTitle(props: { readonly topic: Topic }) {
     <Pressable
       data-testid="round-topic"
       aria-label={t`Edit topic: ${title}`}
-      className="max-w-full"
+      className="max-w-full min-w-0"
       onClick={() => setEditing(topic.id)}
     >
-      <span className="flex items-center gap-2 text-start">
+      <span className="flex min-w-0 items-center gap-2 text-start">
         <span
-          className={
-            topic.title === null
-              ? 'min-w-0 text-lg font-semibold break-words text-muted-foreground'
-              : 'min-w-0 text-lg font-semibold break-words'
-          }
+          data-cut={props.compact === true ? '' : undefined}
+          className={cn(
+            'min-w-0 font-semibold',
+            props.compact === true ? 'truncate text-sm' : 'text-lg break-words',
+            topic.title === null && 'text-muted-foreground',
+          )}
         >
           {title}
         </span>

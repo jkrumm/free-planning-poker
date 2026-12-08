@@ -370,25 +370,30 @@ function pathOf(state: State): string {
 export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
   const status = STATUSES.find((candidate) => state.name === `status-${candidate}`)
   const scenario =
-    state.feature === 'lobby' || (state.feature === 'home' && state.name !== 'switcher')
-      ? null
-      : state.feature === 'access' ||
-          state.feature === 'home' ||
-          state.feature === 'settings' ||
-          state.feature === 'address' ||
-          state.feature === 'topics' ||
-          state.feature === 'summary' ||
-          state.feature === 'insights' ||
-          state.feature === 'rail' ||
-          status ||
-          state.name === 'name' ||
-          state.name === 'bar-tip' ||
-          state.name.startsWith('feedback-')
-        ? STATUS_SCENARIO
-        : // The removal question needs seats to remove: the nine-seat voting table.
-          state.name === 'kick'
-          ? '9-voting'
-          : state.name
+    // The phone frame's menu and sheets, over the nine-seat table, before and after its reveal.
+    state.feature === 'phone'
+      ? state.name === 'result'
+        ? '9-split-reveal'
+        : '9-voting'
+      : state.feature === 'lobby' || (state.feature === 'home' && state.name !== 'switcher')
+        ? null
+        : state.feature === 'access' ||
+            state.feature === 'home' ||
+            state.feature === 'settings' ||
+            state.feature === 'address' ||
+            state.feature === 'topics' ||
+            state.feature === 'summary' ||
+            state.feature === 'insights' ||
+            state.feature === 'rail' ||
+            status ||
+            state.name === 'name' ||
+            state.name === 'bar-tip' ||
+            state.name.startsWith('feedback-')
+          ? STATUS_SCENARIO
+          : // The removal question needs seats to remove: the nine-seat voting table.
+            state.name === 'kick'
+            ? '9-voting'
+            : state.name
   const frame =
     state.feature === 'round'
       ? roundFrame(state.name)
@@ -475,7 +480,11 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
     activate,
     prefersDark: () => matchMedia('(prefers-color-scheme: dark)').matches,
     prefersReducedMotion: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
-    watchSystem: () => () => {},
+    shortLandscape: () => innerHeight <= 430 && innerWidth > innerHeight,
+    watchSystem: (listener) => {
+      addEventListener('resize', listener)
+      return () => removeEventListener('resize', listener)
+    },
     newAvatar: () => 'seed',
     reload: () => {},
     // No endpoint: the harness records and sends nothing.

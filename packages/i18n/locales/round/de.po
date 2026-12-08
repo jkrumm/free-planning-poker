@@ -12,6 +12,7 @@ msgid "Edit topic: {title}"
 msgstr "Thema bearbeiten: {title}"
 
 #: ../../apps/room/src/features/round/round-clocks.tsx
+#: ../../apps/room/src/features/round/round-phone.tsx
 msgid "{left, plural, one {Revealing in # second} other {Revealing in # seconds}}"
 msgstr "{left, plural, one {Aufdecken in # Sekunde} other {Aufdecken in # Sekunden}}"
 
@@ -21,6 +22,7 @@ msgstr "Trotzdem aufdecken"
 
 #: ../../apps/room/src/features/round/feature.tsx
 #: ../../apps/room/src/features/round/round-bar.tsx
+#: ../../apps/room/src/features/round/round-phone.tsx
 msgid "Take back my vote"
 msgstr "Stimme zurücknehmen"
 
@@ -33,6 +35,7 @@ msgid "Edit the topic"
 msgstr "Thema bearbeiten"
 
 #: ../../apps/room/src/features/round/feature.tsx
+#: ../../apps/room/src/features/round/round-phone.tsx
 msgid "Reset the round"
 msgstr "Runde zurücksetzen"
 
@@ -62,6 +65,7 @@ msgstr "Karten aufgedeckt. Keine Schätzung."
 
 #: ../../apps/room/src/features/round/feature.tsx
 #: ../../apps/room/src/features/round/round-bar.tsx
+#: ../../apps/room/src/features/round/round-phone.tsx
 msgid "Reveal cards"
 msgstr "Karten aufdecken"
 
@@ -74,6 +78,7 @@ msgid "Round timer, {time} left"
 msgstr "Rundentimer, noch {time}"
 
 #: ../../apps/room/src/features/round/round-bar.tsx
+#: ../../apps/room/src/features/round/round-phone.tsx
 msgid "Vote again"
 msgstr "Noch einmal abstimmen"
 
@@ -99,6 +104,7 @@ msgstr "Du"
 
 #: ../../apps/room/src/features/round/feature.tsx
 #: ../../apps/room/src/features/round/round-bar.tsx
+#: ../../apps/room/src/features/round/round-phone.tsx
 msgid "Next topic"
 msgstr "Nächstes Thema"
 
@@ -119,17 +125,23 @@ msgid "Poke {name}"
 msgstr "{name} anstupsen"
 
 #: ../../apps/room/src/features/round/round-bar.tsx
+#: ../../apps/room/src/features/round/round-phone.tsx
 msgid "Round {roundNo}"
 msgstr "Runde {roundNo}"
 
 #: ../../apps/room/src/features/round/feature.tsx
 #: ../../apps/room/src/features/round/round-clocks.tsx
+#: ../../apps/room/src/features/round/round-phone.tsx
 msgid "Cancel the reveal"
 msgstr "Aufdecken abbrechen"
 
 #: ../../apps/room/src/features/round/missing-seats.tsx
 msgid "reconnecting"
 msgstr "verbindet neu"
+
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Result"
+msgstr "Ergebnis"
 
 #: ../../apps/room/src/features/round/reveal-dialog.tsx
 msgid "{thinking, plural, one {# still thinking. Reveal anyway?} other {# still thinking. Reveal anyway?}}"
@@ -147,6 +159,10 @@ msgstr "Karten aufgedeckt. Alle Schätzungen sind {low}."
 msgctxt "time remaining"
 msgid "left"
 msgstr "übrig"
+
+#: ../../apps/room/src/features/round/round-phone.tsx
+msgid "{voted} of {players}"
+msgstr "{voted} von {players}"
 
 #: ../../apps/room/src/features/round/round-clocks.tsx
 msgid "Time in this round"

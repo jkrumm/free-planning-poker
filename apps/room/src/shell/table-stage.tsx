@@ -10,11 +10,13 @@ import {
   tableKeyHints,
   tableMessages,
   tablePreferences,
+  type TableProps,
   tableView,
 } from '../table-entry.ts'
 import { Drawn } from './drawn.tsx'
+import { PhoneTable } from './phone-table.tsx'
 import { useBoxSize } from './layout.ts'
-import { useRoomContext } from './room-context.tsx'
+import { useDockSlot, useRoomContext } from './room-context.tsx'
 import { useFeatures } from './registry.ts'
 import { useKeyboardInUse } from './use-keyboard-in-use.ts'
 import { useRoomClock } from './use-room-clock.ts'
@@ -22,19 +24,15 @@ import { useRoomClock } from './use-room-clock.ts'
 /** The table's clock moves only while the round counts down to something: the reveal countdown or the round timer. */
 const TICK_MS = 250
 
-/**
- * The table in the box the layout gives it, with the room's view, the person's preferences and the catalogue's words. It
- * is docked: the round dock under it shows the topic and the timer (features/round), and the table's centre offers the
- * next step, as the dock does.
- */
-export function TableStage() {
+/** Everything a table is given but its box and its part: one view and one way out, however often it is mounted. */
+export type Shared = Omit<TableProps, 'size' | 'part'>
+
+function useTable(): Shared | null {
   const env = useAppEnv()
   const { i18n } = useLingui()
   const room = useRoomContext()
   const { view, state, prefs, run } = room
   const features = useFeatures()
-  const box = useRef<HTMLDivElement>(null)
-  const size = useBoxSize(box)
   const round = view === null ? null : currentRound(view)
   const counting = round !== null && (round.countdown !== null || round.timerEndsAt !== null)
   const now = useRoomClock(counting ? TICK_MS : null)
@@ -50,34 +48,51 @@ export function TableStage() {
   const Center = features.find(
     (feature) => feature.center !== undefined && (feature.centerShown?.(room) ?? true),
   )?.center
+  if (view === null) return null
+  return {
+    view: tableView(view, state.ownVote),
+    now,
+    preferences: tablePreferences(prefs, { dark, reducedMotion }),
+    messages: tableMessages(i18n.locale),
+    onIntent: (intent) => {
+      // A reaction is an effect, sent as it is thrown; one the client drops (faster than its rate limit, or offline) is
+      // simply not drawn, as a missed throw. Every other intent is a command.
+      const fx = fxOf(intent)
+      if (fx !== null) return void room.room.sendFx(fx)
+      const command = commandOf(intent, view)
+      if (command !== null) void run(command)
+    },
+    effects: tableEffects(state.effects),
+    docked: true,
+    ...(keyboard && round !== null ? { keyHints: tableKeyHints(round.deck) } : {}),
+    ...(quietUntil === null ? {} : { quietUntil }),
+    ...(Center === undefined ? {} : { center: <Center /> }),
+  }
+}
+
+/**
+ * The table in the box the layout gives it, with the room's view, the person's preferences and the catalogue's words. It
+ * is docked: the round's strip beside it shows the topic and the timer (features/round), and the table's centre offers
+ * the next step, as the strip does. In the phone frame it is two parts: the felt here and the hand in the bottom dock.
+ */
+export function TableStage() {
+  const table = useTable()
+  const slot = useDockSlot()
+  return slot === undefined ? <Whole table={table} /> : <PhoneTable table={table} slot={slot} />
+}
+
+function Whole(props: { readonly table: Shared | null }) {
+  const box = useRef<HTMLDivElement>(null)
+  const size = useBoxSize(box)
   return (
     // The table fills exactly this box. 640 px high is the least its layout holds 30 seats in (packages/table, layout.ts),
     // and the box never changes with the round, so no plate moves when the docks below it grow. Escape in the rail's
     // panel gives focus back here (panel-rail/rail-panel.tsx).
     <div ref={box} data-testid="table" tabIndex={-1} className="h-160 rounded-inset focus-ring">
-      {view === null ? null : (
+      {props.table === null ? null : (
         // The table is a chunk of its own; until it has loaded the box stays empty.
         <Suspense fallback={null}>
-          <Table
-            view={tableView(view, state.ownVote)}
-            now={now}
-            size={size}
-            preferences={tablePreferences(prefs, { dark, reducedMotion })}
-            messages={tableMessages(i18n.locale)}
-            onIntent={(intent) => {
-              // A reaction is an effect, sent as it is thrown; one the client drops (faster than its rate limit, or offline) is
-              // simply not drawn, as a missed throw. Every other intent is a command.
-              const fx = fxOf(intent)
-              if (fx !== null) return void room.room.sendFx(fx)
-              const command = commandOf(intent, view)
-              if (command !== null) void run(command)
-            }}
-            effects={tableEffects(state.effects)}
-            docked
-            {...(keyboard && round !== null ? { keyHints: tableKeyHints(round.deck) } : {})}
-            {...(quietUntil === null ? {} : { quietUntil })}
-            {...(Center === undefined ? {} : { center: <Center /> })}
-          />
+          <Table {...props.table} size={size} />
           <Drawn />
         </Suspense>
       )}

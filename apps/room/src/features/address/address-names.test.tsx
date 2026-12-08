@@ -161,7 +161,8 @@ describe('numbers and names (docs/v9/ARCHITECTURE.md, Room model; invariant 17)'
       profile: 'Ann',
       width: 360,
     })
-    await ann.click(ann.byId('open-settings'))
+    await ann.click(ann.byId('phone-more'))
+    await ann.click(anywhere('open-settings'))
     expect(anywhere('settings-sheet')).toBeTruthy()
     await ann.navigate('/room/elsewhere')
     expect(document.querySelector('[data-testid="settings-sheet"]')).toBeNull()

@@ -12,6 +12,7 @@ msgid "Edit topic: {title}"
 msgstr "编辑议题：{title}"
 
 #: ../../apps/room/src/features/round/round-clocks.tsx
+#: ../../apps/room/src/features/round/round-phone.tsx
 msgid "{left, plural, one {Revealing in # second} other {Revealing in # seconds}}"
 msgstr "{left, plural, other {# 秒后亮牌}}"
 
@@ -21,6 +22,7 @@ msgstr "仍然亮牌"
 
 #: ../../apps/room/src/features/round/feature.tsx
 #: ../../apps/room/src/features/round/round-bar.tsx
+#: ../../apps/room/src/features/round/round-phone.tsx
 msgid "Take back my vote"
 msgstr "撤回我的投票"
 
@@ -33,6 +35,7 @@ msgid "Edit the topic"
 msgstr "编辑议题"
 
 #: ../../apps/room/src/features/round/feature.tsx
+#: ../../apps/room/src/features/round/round-phone.tsx
 msgid "Reset the round"
 msgstr "重置本轮"
 
@@ -62,6 +65,7 @@ msgstr "已亮牌。没有估算值。"
 
 #: ../../apps/room/src/features/round/feature.tsx
 #: ../../apps/room/src/features/round/round-bar.tsx
+#: ../../apps/room/src/features/round/round-phone.tsx
 msgid "Reveal cards"
 msgstr "亮牌"
 
@@ -74,6 +78,7 @@ msgid "Round timer, {time} left"
 msgstr "本轮计时器，剩余 {time}"
 
 #: ../../apps/room/src/features/round/round-bar.tsx
+#: ../../apps/room/src/features/round/round-phone.tsx
 msgid "Vote again"
 msgstr "重新投票"
 
@@ -99,6 +104,7 @@ msgstr "你"
 
 #: ../../apps/room/src/features/round/feature.tsx
 #: ../../apps/room/src/features/round/round-bar.tsx
+#: ../../apps/room/src/features/round/round-phone.tsx
 msgid "Next topic"
 msgstr "下一个议题"
 
@@ -119,17 +125,23 @@ msgid "Poke {name}"
 msgstr "戳一下 {name}"
 
 #: ../../apps/room/src/features/round/round-bar.tsx
+#: ../../apps/room/src/features/round/round-phone.tsx
 msgid "Round {roundNo}"
 msgstr "第 {roundNo} 轮"
 
 #: ../../apps/room/src/features/round/feature.tsx
 #: ../../apps/room/src/features/round/round-clocks.tsx
+#: ../../apps/room/src/features/round/round-phone.tsx
 msgid "Cancel the reveal"
 msgstr "取消亮牌"
 
 #: ../../apps/room/src/features/round/missing-seats.tsx
 msgid "reconnecting"
 msgstr "重新连接中"
+
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Result"
+msgstr "结果"
 
 #: ../../apps/room/src/features/round/reveal-dialog.tsx
 msgid "{thinking, plural, one {# still thinking. Reveal anyway?} other {# still thinking. Reveal anyway?}}"
@@ -147,6 +159,10 @@ msgstr "已亮牌。所有估算都是 {low}。"
 msgctxt "time remaining"
 msgid "left"
 msgstr "剩余"
+
+#: ../../apps/room/src/features/round/round-phone.tsx
+msgid "{voted} of {players}"
+msgstr "{voted}/{players}"
 
 #: ../../apps/room/src/features/round/round-clocks.tsx
 msgid "Time in this round"

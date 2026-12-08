@@ -1,0 +1,8 @@
+/* The phone's dock keeps clear of the home indicator and the rounded corner (index.html sets `viewport-fit=cover`). */
+.dock {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.side {
+  padding-inline-end: env(safe-area-inset-right);
+}

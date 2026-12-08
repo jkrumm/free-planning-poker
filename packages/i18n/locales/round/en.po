@@ -12,6 +12,7 @@ msgid "Edit topic: {title}"
 msgstr "Edit topic: {title}"
 
 #: ../../apps/room/src/features/round/round-clocks.tsx
+#: ../../apps/room/src/features/round/round-phone.tsx
 msgid "{left, plural, one {Revealing in # second} other {Revealing in # seconds}}"
 msgstr "{left, plural, one {Revealing in # second} other {Revealing in # seconds}}"
 
@@ -21,6 +22,7 @@ msgstr "Reveal anyway"
 
 #: ../../apps/room/src/features/round/feature.tsx
 #: ../../apps/room/src/features/round/round-bar.tsx
+#: ../../apps/room/src/features/round/round-phone.tsx
 msgid "Take back my vote"
 msgstr "Take back my vote"
 
@@ -33,6 +35,7 @@ msgid "Edit the topic"
 msgstr "Edit the topic"
 
 #: ../../apps/room/src/features/round/feature.tsx
+#: ../../apps/room/src/features/round/round-phone.tsx
 msgid "Reset the round"
 msgstr "Reset the round"
 
@@ -62,6 +65,7 @@ msgstr "Cards revealed. No estimates."
 
 #: ../../apps/room/src/features/round/feature.tsx
 #: ../../apps/room/src/features/round/round-bar.tsx
+#: ../../apps/room/src/features/round/round-phone.tsx
 msgid "Reveal cards"
 msgstr "Reveal cards"
 
@@ -74,6 +78,7 @@ msgid "Round timer, {time} left"
 msgstr "Round timer, {time} left"
 
 #: ../../apps/room/src/features/round/round-bar.tsx
+#: ../../apps/room/src/features/round/round-phone.tsx
 msgid "Vote again"
 msgstr "Vote again"
 
@@ -99,6 +104,7 @@ msgstr "You"
 
 #: ../../apps/room/src/features/round/feature.tsx
 #: ../../apps/room/src/features/round/round-bar.tsx
+#: ../../apps/room/src/features/round/round-phone.tsx
 msgid "Next topic"
 msgstr "Next topic"
 
@@ -119,17 +125,23 @@ msgid "Poke {name}"
 msgstr "Poke {name}"
 
 #: ../../apps/room/src/features/round/round-bar.tsx
+#: ../../apps/room/src/features/round/round-phone.tsx
 msgid "Round {roundNo}"
 msgstr "Round {roundNo}"
 
 #: ../../apps/room/src/features/round/feature.tsx
 #: ../../apps/room/src/features/round/round-clocks.tsx
+#: ../../apps/room/src/features/round/round-phone.tsx
 msgid "Cancel the reveal"
 msgstr "Cancel the reveal"
 
 #: ../../apps/room/src/features/round/missing-seats.tsx
 msgid "reconnecting"
 msgstr "reconnecting"
+
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Result"
+msgstr "Result"
 
 #: ../../apps/room/src/features/round/reveal-dialog.tsx
 msgid "{thinking, plural, one {# still thinking. Reveal anyway?} other {# still thinking. Reveal anyway?}}"
@@ -147,6 +159,10 @@ msgstr "Cards revealed. Every estimate is {low}."
 msgctxt "time remaining"
 msgid "left"
 msgstr "left"
+
+#: ../../apps/room/src/features/round/round-phone.tsx
+msgid "{voted} of {players}"
+msgstr "{voted} of {players}"
 
 #: ../../apps/room/src/features/round/round-clocks.tsx
 msgid "Time in this round"

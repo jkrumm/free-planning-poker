@@ -135,18 +135,16 @@ describe("the room's bar (docs/v9/UX.md, The frame and its look)", () => {
     await ann.unmount()
   })
 
-  test('below 700 px the bar keeps its menu, which holds the shortcuts and the feedback form, and no help button', async () => {
+  test('below 700 px the phone frame keeps the help button; settings and panels are in the dock’s menu', async () => {
     const { world, ann } = await open('192.0.2.203', 360)
-    expect(ann.maybeById('help')).toBeNull()
-    // The settings button that stands wherever the rail does not has its tip too, with its key.
-    await point(world, ann.byId('open-settings'), 'pointermove')
-    expect(tips()).toEqual([['Settings', 'The room and this device', 'S']])
-    await point(world, ann.byId('open-settings'), 'pointerleave')
-    await ann.click(ann.byId('room-menu'))
-    expect(found('open-palette') === null).toBe(false)
-    expect(
-      document.querySelector('[data-testid="open-panel"][data-panel="feedback"]'),
-    ).not.toBeNull()
+    expect(ann.maybeById('room-menu')).toBeNull()
+    await ann.click(ann.byId('help'))
+    expect(found('help-shortcuts')?.textContent).toBe('Shortcuts')
+    expect(found('help-feedback')?.textContent).toBe('Send feedback')
+    await press(world, 'Escape')
+    await ann.click(ann.byId('phone-more'))
+    expect(found('open-settings') === null).toBe(false)
+    expect(found('open-palette')).toBeNull()
     await ann.unmount()
   })
 })

@@ -23,14 +23,20 @@ describe('the room shell and its registry', () => {
     const seen = async (registered: boolean) => {
       const world = createWorld()
       const features = featuresOf(registered ? { ...app, ...sample } : { ...app })
-      // Below 700 px a panel no rail icon opens is a sheet from the bar's menu; the rail opens only its own ids.
-      const options = { path: `/room/${ADDRESS}`, features, width: 360 }
-      const ann = await openSeat(world, { ...options, ip: '203.0.113.1', profile: 'Ann' })
+      const options = { path: `/room/${ADDRESS}`, features }
+      // Below 700 px a panel no rail icon opens is a sheet from the dock's menu; the rail opens only its own ids.
+      const ann = await openSeat(world, {
+        ...options,
+        width: 360,
+        ip: '203.0.113.1',
+        profile: 'Ann',
+      })
       const ben = await openSeat(world, { ...options, ip: '203.0.113.2', profile: 'Ben' })
+      // The bar's items and the strip under the table stand from 700 px; the table's centre at every width.
       const shown = {
-        header: ann.maybeById('sample-header') !== null,
+        header: ben.maybeById('sample-header') !== null,
         panel: false,
-        dock: ann.maybeById('sample-dock') !== null,
+        dock: ben.maybeById('sample-dock') !== null,
         center: ann.maybeById('sample-center') !== null,
         section: false,
         command: false,
@@ -43,22 +49,24 @@ describe('the room shell and its registry', () => {
             new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }),
           )
         })
-      await ann.click(ann.byId('room-menu'))
+      await ann.click(ann.byId('phone-more'))
       const item = document.querySelector<HTMLElement>(
         '[data-testid="open-panel"][data-panel="sample"]',
       )
       if (item !== null) await ann.click(item)
       shown.panel = inDocument('sample-panel') > 0
       await escape()
-      await ann.click(ann.byId('open-settings'))
+      await ann.click(ann.byId('phone-more'))
+      // In the menu: ben's rail has a button of the same id.
+      await ann.click(document.querySelector('[role="menu"] [data-testid="open-settings"]')!)
       shown.section = inDocument('sample-section') > 0
       await flush(async () => {
         document.body.dispatchEvent(
           new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }),
         )
       })
-      await ann.click(ann.byId('room-menu'))
-      const palette = document.querySelector<HTMLElement>('[data-testid="open-palette"]')
+      await ann.click(ann.byId('help'))
+      const palette = document.querySelector<HTMLElement>('[data-testid="help-shortcuts"]')
       if (palette !== null) await ann.click(palette)
       shown.command = document.body.textContent?.includes('Ping the sample') ?? false
       await ben.click(

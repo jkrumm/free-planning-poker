@@ -15,6 +15,7 @@ import { overflowFindings } from '@fpp/test-kit/overflow'
 import { settle } from '../arena/support.ts'
 import { expect, expectRevealed, expectVoting, test } from '../suite/room.ts'
 import { FULL, LANGUAGES, speak } from './inspect.ts'
+import { joinBySocket } from '../suite/socket.ts'
 import { scenario, stage } from './stage.ts'
 
 const PORTRAIT = [
@@ -94,9 +95,15 @@ async function whole(page: Page, name: string) {
   expect.soft(await overflowFindings(page), `${name}: clipped or sideways`).toEqual([])
 }
 
-/** Every button of the dock, the cards and reactions among them, and the bar's. */
+/**
+ * Every button of the dock, the cards and reactions among them, and the bar's. The cards to decide on are the table's
+ * button group, narrower than a thumb: its own row's to widen.
+ */
 async function targets(page: Page, name: string) {
-  const dock = await page.getByTestId('phone-dock').locator('button').all()
+  const dock = await page
+    .getByTestId('phone-dock')
+    .locator('button:not([aria-labelledby] button)')
+    .all()
   expect(dock.length, `${name}: buttons in the dock`).toBeGreaterThan(2)
   for (const button of dock)
     await tappable(
@@ -203,6 +210,7 @@ for (const seats of [5, 9, 30]) {
       for (const size of LANDSCAPE) {
         await page.setViewportSize(size)
         const name = `${size.width} by ${size.height}`
+        await expect(page.getByTestId('phone-bar')).toBeVisible()
         await whole(page, name)
         for (const id of ['phone-bar', 'round', 'deck', 'reveal'])
           await onScreen(page, page.getByTestId(id), `${name} ${id}`)
@@ -226,7 +234,8 @@ for (const seats of [5, 9, 30]) {
           const name = `${size.width} ${language}`
           await expectVoting(page)
           const voting = await places(page)
-          expect(voting.plates.length, `${name}: plates`).toBeGreaterThanOrEqual(seats - 1)
+          // The thirty of the largest scenario hold spectators, who have no plate.
+          expect(voting.plates.length, `${name}: plates`).toBeGreaterThan(seats * 0.8)
           // The layout shift of the reveal itself: it arrives from the server, with nobody's tap to excuse a jump.
           await page.evaluate(() => {
             const shifts: number[] = []
@@ -258,11 +267,14 @@ for (const seats of [5, 9, 30]) {
           await page.getByTestId('phone-outcome').tap()
           await expect(page.getByTestId('result')).toBeVisible()
           await whole(page, `${name}: the result`)
+          for (const value of (await page.getByTestId('final-value').all()).slice(0, 3))
+            await tappable(value, `${name} final value`)
           await dismiss(page)
           await next.tap()
           await expectVoting(page)
-          for (const index of Array.from({ length: 3 }, (_, nth) => nth + 1))
-            await set.seat(index).vote('5')
+          // Cards apart, so the round is not decided at once and can be voted again.
+          await set.seat(1).vote('5')
+          await set.seat(2).vote('13')
         }
         // The cards to decide on are a group of buttons, each a tap target like the rest.
         const group = page.getByTestId('decide')
@@ -303,6 +315,26 @@ test('thumb: a notice lies over the room, and a seat survives the background', a
     set.operator.poke(0)
     await expect(page.getByTestId('room-notice')).toBeVisible()
     expect(await places(page), 'places under a notice').toEqual(before)
+    // A join's toast rises over the dock: the next step and the hand stay a tap away under it. The room tells nothing
+    // for a few seconds after the page's own welcome, so a join is repeated until one is told.
+    const late: Awaited<ReturnType<typeof joinBySocket>>[] = []
+    try {
+      await expect(async () => {
+        late.push(
+          await joinBySocket({
+            baseURL: process.env['E2E_BASE_URL'] ?? '',
+            slug: set.slug,
+            name: `Late ${late.length + 1}`,
+          }),
+        )
+        await expect(page.locator('[data-slot=toast]').first()).toBeVisible({ timeout: 2_000 })
+      }).toPass()
+      await settle(page)
+      await tappable(page.getByTestId('phone-people'), 'people under a toast')
+      await tappable(page.getByTestId('card').first(), 'a card under a toast')
+    } finally {
+      for (const joined of late) joined.close()
+    }
 
     await page.locator('[data-testid=card][data-card="5"]').tap()
     // Thirty seconds hidden, with the page's clock moved on: its keepalive runs as a phone's does on return.
