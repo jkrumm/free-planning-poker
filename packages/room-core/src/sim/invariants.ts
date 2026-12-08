@@ -90,9 +90,9 @@ function same(a: unknown, b: unknown): boolean {
   if (Array.isArray(b)) return false
   const left = a as Record<string, unknown>
   const right = b as Record<string, unknown>
-  const keys = Object.keys(left)
-  if (keys.length !== Object.keys(right).length) return false
-  return keys.every((key) => key in right && same(left[key], right[key]))
+  for (const key in left) if (!(key in right) || !same(left[key], right[key])) return false
+  for (const key in right) if (!(key in left)) return false
+  return true
 }
 
 /**
