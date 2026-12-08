@@ -1,0 +1,27 @@
+title: "Make the outage test's length injectable so the server tier runs in 20 s, and keep the 60 s outage in the nightly"
+kind: chore
+issue: 5821
+outcome: done
+closed: 2026-12-08T10:52:15.999Z
+facts:
+  why: |-
+    The server tier takes 71.7 s in CI and one test is 62 s of it: it halts Postgres and waits out a fixed 60 s on the wall clock (apps/api/test/outage.server.test.ts:13-14 "OUTAGE_MS = 60_000", the wait at line 74, the test's timeout at line 111). Every pull request pays that minute, and the leads' red runs repeat it. What a long outage proves beyond a short one is the pool replacement of apps/api/src/db/resilience.ts (backoff at most 5 s apart, line 45-48; a broken pool replaced), which a nightly run can keep. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): tests: the server tier at most 20 s, outage length injectable.
+  what: |-
+    apps/api/test/outage.server.test.ts (header comment lines 1-5, OUTAGE_MS at 14, the test name at 45, the wait at 74, the timeout at 111), .github/workflows/nightly.yml (a new job after `load`, which ends at line 62), apps/api/src/db/AGENTS.md (line 7: "outage (Postgres stopped for 60 s; about 70 s of wall time)").
+  change: |-
+    1. Red first (owner 2026-12-08: red-green): change only the test's timeout argument at line 111 from `OUTAGE_MS + 90_000` to `OUTAGE_MS + 15_000`, the tier's budget as an assertion, and commit it red: with OUTAGE_MS still 60 s the test is cut off, which `bun test apps/api/test/outage.server.test.ts` shows. Message of the commit: "test: the outage test holds its length to a budget (red)".
+    2. Make it green: OUTAGE_MS is read from the environment variable FPP_OUTAGE_MS through Bun.env, default 5_000, parsed as a positive integer (anything else throws at load, naming the variable). The test's name carries the length it ran with ("a round survives an outage of 5 s without Postgres: ..."). The comment at line 13 says why the length is a parameter. Keep every assertion of the test unchanged: acknowledged commands, 503 on POST /rooms, degraded health, 503 on an unresolved upgrade, the rows stored after resume, health ok.
+    3. nightly.yml: a job `outage` (runs-on ubuntu-24.04, timeout-minutes 15): checkout, setup-bun with the same pins as the `simulator` job, `.github/postgres.sh 18`, `bun install --frozen-lockfile`, then `bun test apps/api/test/outage.server.test.ts` with FPP_OUTAGE_MS 60000 and PG_BIN_DIR /usr/lib/postgresql/18/bin (as ci.yml:60-64 does for `check`).
+    4. apps/api/src/db/AGENTS.md line 7 and docs/development.md's server-tier sentence (line 43 and the Tests bullet at line 72) say: outage 5 s in the tier, 60 s in the nightly (FPP_OUTAGE_MS).
+  acceptance: |-
+    - `factory slot run --name "fpp test-server" -- make test-server` passes and its bun summary line ends with a time of 20 s or less on the mini (today 71.7 s in CI).
+    - `FPP_OUTAGE_MS=60000 bun test apps/api/test/outage.server.test.ts` passes (the nightly's run, about 70 s).
+    - `FPP_OUTAGE_MS=abc bun test apps/api/test/outage.server.test.ts` fails at load with a message that names FPP_OUTAGE_MS.
+    - `rg -n "FPP_OUTAGE_MS" .github/workflows/nightly.yml apps/api/test/outage.server.test.ts` matches in both.
+    - `make check-fast` passes.
+  decided: |-
+    The server tier's outage is 5 s: owner 2026-12-08 (the tests memo's target shape, "outage with an injectable outage length (5 s)"; tier at most 20 s).
+    The length is an environment variable read in the test file, not a change to apps/api/src: filer's. The retry code, its backoff and the 10 s statement timeout stay as they are.
+    The 60 s outage keeps running nightly, in a job of its own with PostgreSQL 18: filer's, so the pool replacement after a long outage stays proven.
+  not: |-
+    Moving the outage onto the simulator's network (a clock injected into the API): not planned. Other server tests' speed: none is over 3 s today. The measured server-tier time in the evidence file: v9-room-maturity-read.

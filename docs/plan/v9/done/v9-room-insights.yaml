@@ -1,0 +1,27 @@
+title: "The Insights panel: rounds per session, share of consensus, typical spread, time to reveal and how often each card wins, from the room's history with basalt-ui's charts"
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-room-shell
+  - "#3023"
+issue: 4603
+outcome: done
+closed: 2026-12-04T00:07:54.774Z
+facts:
+  why: "v9 keeps every round, and the room shows what its history says (owner comment of 2026-11-20: estimation data and insights are kept). It replaces v1's sidebar statistics (UX.md table What changes for a v1 user). Behaviour: docs/v9/UX.md section Insights (In the room: v1's figures, the share of rounds with consensus, typical spread, time to reveal, how often each card wins and the room's rounds over its history; built from basalt-ui's chart kinds: bars, a line, sparklines in stat cards). Kept small by the owner's verdict of 2026-12-03 on v9-room-review, docs/v9/evidence/room-review.md: half of v1's room-days play three rounds or fewer, while rooms used on five or more days carry 60 % of its rounds, so the history is worth one panel, not a dashboard. Contract: docs/v9/ARCHITECTURE.md sections Data model (round: started_at, revealed_at, distribution, consensus; topic: final value) and HTTP API (GET /rooms/:slug/topics). v1 for comparison: git show origin/v1:apps/web/src/components/sidebar/sidebar-room-analytics.tsx."
+  what: apps/room/src/features/insights/ (a panel; the figures in a pure module with unit tests) with its registration line and message file; component tests.
+  change: |-
+    1. Read GET /api/rooms/:slug/topics as v9-api-read merged it (each topic with position, state, decided and rounds; each round with result, the contract's poker.revealed, and startedAt, spectators, autoReveal and figures; a round imported from v1 has summary and an empty distribution), fetched with the seat secret in the Authorization header (?format=json is the default).
+    2. The figures, in a pure module: v1's sidebar figures (git show origin/v1:apps/web/src/components/sidebar/sidebar-room-analytics.tsx: rounds, duration, votes and votes per round, spectators and spectators per round); rounds per session (the documents do not define a session: decide, for example the rounds of one calendar day in the viewer's time zone, and record it); the share of rounds with consensus; the typical spread (the median distance between the lowest and the highest card, in deck positions as UX.md section The reveal measures it, so T-shirt decks compare); the time to reveal (median of revealed_at minus started_at); how often each card was the final value.
+    3. The panel in basalt-ui/charts only: stat cards with sparklines, bars for the winning cards, a line of rounds per session over the room's history. No heatmap. Every chart has a text alternative. No other chart library.
+    4. An empty state that points at the first round, a loading state, and an error that says what happened and what to do. The panel refreshes, debounced, after poker.revealed and topic.decided.
+    5. In the pull request, list what v1's sidebar showed and say for each whether it is covered or dropped, and why.
+    6. Conventions of every room row: the code lives in one feature directory, apps/room/src/features/insights/, plus its one registration line in apps/room/src/features/index.ts and its message file; nothing else in a shared file changes. Every visible string, accessible names and placeholders included, comes from the message catalogue, with English and German complete in this pull request (Spanish, French, Simplified Chinese and Brazilian Portuguese fall back to English until v9-room-translations). The test ids of e2e/TESTIDS.md stay; new ones are added to that file. The pull request extends the end-to-end suite and the component tests for what it adds and attaches the screenshots make ui-shots writes for the states it touched. The look is basalt-ui's and the parts may be the room's own (the owner's verdict of 2026-12-03 on v9-room-review): basalt-ui's tokens, primitives and motion always, its shipped parts where they fit, and where the game needs a part no shipped one fits, a part of the room's own composed from those primitives, or drawn in a directory basalt-ui's manifest lists as bespoke; never a copied basalt part. A gap another app would want too is filed upstream as the rule upstream-first says and named in the pull request; basalt-ui's design reviewer runs before review is asked for. The table is @fpp/table, mounted through apps/room/src/table-entry.ts; this row never reaches into it.
+  acceptance: |-
+    - Unit tests of every figure on fixtures, among them a T-shirt deck's spread in positions and a day with no consensus.
+    - A component test mounts the panel on a seeded history (a JSON fixture of the route; the repo has no db:seed script) and renders every chart; axe reports no serious or critical finding, the charts included.
+    - make ui-shots STATES='insights*' writes the empty panel and the seeded one at 360 and 1280 px, light and dark.
+    - make check passes.
+  scope: Not the public statistics page /analytics (stage 3). No personal record (cut by the owner's verdict of 2026-12-03). No new API route.

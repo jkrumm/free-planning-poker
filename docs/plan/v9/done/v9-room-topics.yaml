@@ -1,0 +1,30 @@
+title: "The topic queue: type, paste a list or drop a tracker's CSV export, ticket references as links, reorder, rename and remove up to 200 topics, final values shown and corrected in the list"
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-room-shell
+issue: 4602
+outcome: done
+closed: 2026-12-03T19:52:09.898Z
+facts:
+  why: "The topic is the unit of estimation (invariant 13), and a pasted ticket keeps its tracker reference so a result can find its way back later, which every integration after launch relies on. Behaviour: docs/v9/UX.md sections Decks and facilitation (Topics) and Flows (Disagreement: the final value shows in the topic list and can be corrected there). Contract: docs/v9/ARCHITECTURE.md sections Room model (Topic, Final value; the queue holds at most 200; moving on marks an undecided topic done, or skipped if it never had a reveal), Data model (the tracker reference: source, stable id, key, site) and Protocol (the topic commands); the paste parser in packages/room-core (v9-room-core)."
+  what: apps/room/src/features/topics/ (a panel) with its registration line and message file; a CSV reader in packages/room-core beside the paste parser, with fixtures; end-to-end and component tests.
+  change: |-
+    1. The panel lists every topic with its state (queued, active, done, skipped), its title, its reference as a link labelled with its key, and its final value, or the words that it has none.
+    2. Adding: one field, Enter adds a topic. A pasted block of several lines goes through the paste parser of packages/room-core, one topic per line (a leading ticket key such as 'SHOP-123 Checkout redesign', a tracker link, or plain text), all sent in one topic.add (its topics array holds 1 to 200 { title, url, ref }; beyond 200 open topics it is refused with queue_full); parseTopicLines and parseTopicLine in packages/room-core/src/paste.ts already give each line's input, and refFromUrl a link's reference. The panel says how many of the 200 places are left and refuses what goes beyond, saying so.
+    3. A tracker's CSV export, dropped on the panel or chosen with a file button for keyboard users: read in the browser by a CSV reader written as pure code in packages/room-core next to the paste parser, so the embedded room and the later topics route reuse it. The documents name no columns: take real exports of Jira, Linear, GitHub and Azure DevOps (their documentation or a sample), decide the header mapping to title, key, stable id and link, put a fixture of each beside the tests, and record the mapping. No CSV library unless you record its size and why. A preview shows the count and the first lines before anything is added.
+    4. Reorder by drag and by keyboard (topic.move), rename in place (topic.update), remove (topic.remove), each as the reducer allows for the topic's state.
+    5. Correcting a final value: for a topic with a revealed round, choose one of the deck's cards and send poker.settle { round, card }, naming the topic's latest revealed round (protocol.md: it works on a topic that is already done and is refused with not_revealed or round_closed otherwise). Every seat sees the change at once.
+    6. A reference opens in a new tab with rel noopener noreferrer.
+    7. Conventions of every room row: the code lives in one feature directory, apps/room/src/features/topics/, plus its one registration line in apps/room/src/features/index.ts and its message file; nothing else in a shared file changes, except the CSV reader in packages/room-core (step 3). Every visible string, accessible names and placeholders included, comes from the message catalogue, with English and German complete in this pull request (Spanish, French, Simplified Chinese and Brazilian Portuguese fall back to English until v9-room-translations). The test ids of e2e/TESTIDS.md stay; new ones are added to that file. The pull request extends the end-to-end suite and the component tests for what it adds and attaches the screenshots make ui-shots writes for the states it touched. The look is basalt-ui's and the parts may be the room's own (the owner's verdict of 2026-12-03 on v9-room-review): basalt-ui's tokens, primitives and motion always, its shipped parts where they fit, and where the game needs a part no shipped one fits, a part of the room's own composed from those primitives, or drawn in a directory basalt-ui's manifest lists as bespoke; never a copied basalt part. A gap another app would want too is filed upstream as the rule upstream-first says and named in the pull request; basalt-ui's design reviewer runs before review is asked for. The table is @fpp/table, mounted through apps/room/src/table-entry.ts; this row never reaches into it.
+  acceptance: |-
+    - An end-to-end test: pasting three lines (a ticket key line, a Jira issue link, plain text) adds three topics in order; the first two show their key as a link.
+    - Tests of the CSV reader: each fixture (Jira, Linear, GitHub, Azure DevOps) yields the expected titles, keys, ids and links; quoted fields with commas and line breaks are read correctly.
+    - A test: with 199 topics, a paste of three lines adds one and says that two did not fit.
+    - An end-to-end test: a topic is moved by keyboard and the order changes for every seat; a rename and a removal reach every seat.
+    - An end-to-end test: a done topic's final value corrected in the list shows the new value on every seat and after a reload.
+    - make ui-shots STATES='topics*' writes the empty queue, five topics in every state, 200 topics, and the CSV preview, at 360 and 1280 px, light and dark.
+    - make check passes.
+  scope: Not the session summary or its export (v9-room-summary). The route that lets an automation fill a queue comes after launch. The active topic in the round bar is v9-room-round's.

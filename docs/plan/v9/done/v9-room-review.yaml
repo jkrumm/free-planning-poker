@@ -1,0 +1,24 @@
+title: "The owner back in the loop before the room takes its look: the room concept challenged, basalt-ui 3 seen in the room, stage 2 corrected by his verdict (gate)"
+kind: docs
+seat:
+  tier: opus
+  effort: high
+  why: It frames the owner's challenge of the room concept that fourteen interface rows build on, so its questions must be the right ones.
+checkpoint: gate
+needs:
+  - v9-plan-table
+issue: 4467
+outcome: done
+closed: 2026-12-03T08:24:35.219Z
+facts:
+  why: "The owner asked on 2026-12-02 to come back into the loop for a review of the interface and a challenge of the room concept before the room's interface is built. v9-room-shell and the fourteen rows after it build the room of docs/v9/UX.md as written on 2026-11-21, before basalt-ui 3 existed and before the plain room could be played. A gate with no default: only his verdict ends the wait."
+  what: The Spec docs/v9/evidence/room-review.md; after the verdict docs/v9/UX.md, the stage 2 rows of docs/plan.yaml that have no Issue yet, and docs/v9/PLAN.md section Stage 2 to match.
+  change: |-
+    1. The Spec, readable in fifteen minutes: (a) the room as UX.md describes it on one page: the screens, the flows, layout by size, what a seat can do; (b) the plain room on basalt-ui as v9-ui-foundation left it, and the basalt-ui 3 parts the shell would take (app shell, sheets, panels, settings page, command palette, charts), each as screenshots at 360 and 1280 px wide in light and dark, taken with basalt-ui shot or the browse skill; (c) the challenge: at most seven points where the concept is weakest, each with what v1's users do today (v1's code, the analytics), what it costs to build and your recommendation, cuts included; (d) the stage 2 rows as one table with what each delivers. At most three open choices beside the challenges.
+    2. Submit the Spec and wait for the owner's verdict on the Issue. Then change UX.md and the rows without an Issue as the verdict says; a row already filed gets a factory issue note instead.
+  acceptance: |-
+    - The owner's verdict is recorded on the Issue.
+    - docs/v9/evidence/room-review.md lists every change made after the verdict with the line of the verdict it follows.
+    - factory plan check docs/plan.yaml exits 0.
+    - make check-fast passes.
+  scope: No code. Not the table's look (v9-table-pick) and no row of stages 3 and 4.

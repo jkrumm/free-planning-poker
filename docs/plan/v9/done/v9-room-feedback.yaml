@@ -1,0 +1,26 @@
+title: "The feedback form in the room: a short text sent through the API's feedback route, as v1 has it"
+kind: feature
+seat:
+  role: light
+  moveUp: true
+lane: ui
+needs:
+  - v9-room-shell
+  - "#3024"
+issue: 4605
+outcome: done
+closed: 2026-12-03T12:29:37.503Z
+facts:
+  why: "v1 has a feedback form in the room's sidebar, and docs/v9/UX.md table What changes for a v1 user says it stays unchanged. Contract: docs/v9/ARCHITECTURE.md section HTTP API (POST /feedback, with v1's limits). v1 for comparison: git show origin/v1:apps/web/src/components/sidebar/sidebar-feedback.tsx. Small and mechanical: one form over a route that exists."
+  what: apps/room/src/features/feedback/ (a menu item and a panel) with its registration line and message file; end-to-end and component tests.
+  change: |-
+    1. Read POST /api/feedback as v9-api-contact merged it: its fields, its limits and its answers. Use it as it is.
+    2. A menu item 'Send feedback' opens a panel with a title field (required, at most 200 characters), a text field (optional, at most 2,000, shown as a counter) and a send button; the route takes no field for a way to answer. Sending says thank you and closes; a refusal (too long, too many in a short time, the upstream down) says what happened and what to do, and keeps the text.
+    3. The form sends title and text, the app's build as version (required, at most 64) and the fixed path /room as route (required, at most 256), never the address of the room: no slug, no display name, no seat.
+    4. Conventions of every room row: the code lives in one feature directory, apps/room/src/features/feedback/, plus its one registration line in apps/room/src/features/index.ts and its message file; nothing else in a shared file changes. Every visible string, accessible names and placeholders included, comes from the message catalogue, with English and German complete in this pull request (Spanish, French, Simplified Chinese and Brazilian Portuguese fall back to English until v9-room-translations). The test ids of e2e/TESTIDS.md stay; new ones are added to that file. The pull request extends the end-to-end suite and the component tests for what it adds and attaches the screenshots make ui-shots writes for the states it touched. The look is basalt-ui's and the parts may be the room's own (the owner's verdict of 2026-12-03 on v9-room-review): basalt-ui's tokens, primitives and motion always, its shipped parts where they fit, and where the game needs a part no shipped one fits, a part of the room's own composed from those primitives, or drawn in a directory basalt-ui's manifest lists as bespoke; never a copied basalt part. A gap another app would want too is filed upstream as the rule upstream-first says and named in the pull request. The table is @fpp/table, mounted through apps/room/src/table-entry.ts; this row never reaches into it.
+  acceptance: |-
+    - An end-to-end test with the feedback upstream replaced by a port: a sent text arrives once, and the request body holds no slug and no display name (marker strings).
+    - A component test with a fake route: each refusal shows its own message and keeps the text.
+    - make ui-shots STATES='feedback*' writes the panel empty, filled and refused at 360 and 1280 px, light and dark.
+    - make check passes.
+  scope: "The route, its limits and where a message goes are v9-api-contact's. No contact form: that is the site's /contact."

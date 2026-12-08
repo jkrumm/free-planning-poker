@@ -1,0 +1,27 @@
+title: "User documentation at /docs: one page per feature of the room, written from the product on the beta host, with screenshots and a static search"
+kind: feature
+seat:
+  role: lead
+needs:
+  - v9-site-look
+  - v9-room-polish
+issue: 5579
+outcome: done
+closed: 2026-12-07T22:46:50.716Z
+facts:
+  why: "docs/v9/UX.md section The marketing site, row /docs: every feature explained for users, with a static search; the contributor's overview stays in the repository. docs/v9/PLAN.md section The old backlog, mapped, row Update the README, user documentation with search. Product documentation is published directly, not as a draft. It waits for v9-room-polish so it describes the finished room."
+  what: apps/site/src/content/docs, the routes /docs and /docs/<slug> and the search page, the screenshots it uses, the search build step, tests.
+  change: |-
+    1. One page per feature directory under apps/room/src/features (the stage 2 rows v9-room-round to v9-room-feedback made them; list the directories on the day), plus a getting-started page (create, invite, vote, reveal, settle) and a page on the table. Record the list.
+    2. Written from the product as built on the beta host (try each flow there) and from docs/v9/UX.md. Where the two differ the beta host is right: correct UX.md in the same pull request and list the differences.
+    3. Screenshots from make ui-shots, light theme, in English, each with alt text that says what it shows; decide whether they are copied at build time or committed, and record it.
+    4. A static search: decide the tool (it indexes the built HTML at build time and runs in the browser; no server), pinned exactly with its version checked through agw web package npm <name>, and record why. Its script loads on the search page or when the search field takes focus, and goes on the allowlist with its reason.
+    5. Each page: title, description, the questions users ask, Article and BreadcrumbList data, links to its neighbours. The contributor's overview stays in docs/ of the repository.
+    6. Link /docs on the beta host from the root README.md, which left the link out while the page did not exist.
+  acceptance: |-
+    - A test compares the feature directories of apps/room/src/features with the docs collection and finds a page for each.
+    - A test: the search returns a page for a word that appears only in that page's body.
+    - A test: every image of the collection exists and has alt text.
+    - The page budget of v9-site-look holds on every docs page apart from the search script.
+    - make check passes.
+  scope: No new feature in the room, no translation, no contributor documentation on the site.

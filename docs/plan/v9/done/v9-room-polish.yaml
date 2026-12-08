@@ -1,0 +1,32 @@
+title: "Polish the finished room by measurement: every arena scenario in the real shell, one-thumb reach and six languages at 360 px, axe, the keyboard path, the entry budget and reveal frame times"
+kind: feature
+seat:
+  role: lead
+lane: browser
+needs:
+  - v9-room-translations
+  - v9-room-errors
+issue: 5517
+outcome: done
+closed: 2026-12-07T21:12:18.456Z
+facts:
+  why: "Each row proved its own screens; this row proves the whole room together, on a phone and with thirty seats, by numbers and not by taste. Polish goes where v1's teams are (the owner's verdict of 2026-12-03 on v9-room-review, docs/v9/evidence/room-review.md): 3 to 9 players at 1280 px is where the room must shine; 16 and 30 seats and the 360 px phone (6.7 % of v1's voters) must hold the floor below without breaking, so the owner's verdict is on a room that already meets its floor. Behaviour: docs/v9/UX.md sections Principles (3, the fast path is never slower than v1; 5, no action missing on a 360 px screen), Layout by size, Phone (every card reachable with one thumb, names in the seat grid wrap rather than truncate), Accessibility. Contract: docs/v9/ARCHITECTURE.md section Testing (the budget: room entry JavaScript at most 180 kB gzip) and docs/v9/UX.md section The table arena (the floor: at 30 seats the reveal keeps a median frame under 20 ms in Chrome with the CPU slowed four times). A finding that needs a decision of taste is listed for the gate, not decided."
+  what: e2e/polish (a Playwright suite over the scenarios in the real shell, kept as a regression suite), fixes inside the feature directory or package that owns each finding, docs/v9/evidence/room-polish.md (the findings table and the list for the verdict).
+  change: |-
+    1. Mount every arena scenario in the real shell against the built image: 2, 5, 9, 16 and 30 seats (seated by bun run bots or the simulator through @fpp/room-client; decide which and record it); the phases voting, countdown, unanimous reveal, split reveal, second vote, settled; 360 by 640, 1280 by 800 and 1920 by 1080; light and dark; reduced motion on and off. At 360 px every screen also runs in all six languages.
+    2. On every screen: no horizontal scroll (the document's scroll width at most the viewport width); no clipped text (the overflow check of v9-room-ui-tests); no serious or critical axe finding; names in the seat grid wrap.
+    3. One thumb at 360 by 640: decide a measurable rule (a reach zone of the screen and a minimum target size; WCAG 2.5.8 asks 24 px, 44 px is the common touch guideline) and record it; every card, vote, reveal, re-vote, next topic and invite must meet it.
+    4. The keyboard path: one test plays a whole round with the keyboard only (join, vote by digit, reveal with its confirmation, settle through the table's keyboard path, next topic, open the Invite panel and copy, open and close settings), with focus visible at each step.
+    5. Budgets: the entry at most 180 kB gzip (apps/room/scripts/budget.ts in make build; size-limit is v9-budgets', which follows this row); the frame times of the reveal at 30 seats in the real shell with the CPU slowed four times, measured with the scorecard's code from the arena, median at most 20 ms.
+    6. Fix each finding in the feature or package that owns it. List each in docs/v9/evidence/room-polish.md and in the pull request: the finding, the number before and after, the screenshots before and after.
+    7. List every finding of taste under 'For the verdict' in the evidence file with a screenshot, and decide none of them; take them from the 5- and 9-seat scenarios at 1280 px, where the room is meant to shine.
+    8. Decide which part of the suite runs on every pull request in lane app and which runs nightly, inside the end-to-end budget of 6 minutes (docs/v9/ENGINEERING.md section Targets); record it.
+  acceptance: |-
+    - The suite passes; its pull request subset and its nightly part are wired in ci.yml and nightly.yml.
+    - At 360 px in six languages: zero screens with horizontal scroll or clipped text (the count is in the pull request).
+    - axe: zero serious or critical findings on every screen.
+    - The keyboard test passes.
+    - The entry's gzip size (at most 180 kB) and the median frame of the reveal at 30 seats (at most 20 ms) are in the pull request with the run that measured them.
+    - docs/v9/evidence/room-polish.md lists every finding with before and after, and the findings for the verdict apart.
+    - make check passes.
+  scope: No new feature, no copy rewrite (v9-room-translations), no decision of taste (v9-room-verdict).

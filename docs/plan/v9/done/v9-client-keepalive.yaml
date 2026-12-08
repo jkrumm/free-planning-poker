@@ -1,0 +1,34 @@
+title: "Keep the connection honest: a client ping every 15 s with an 8 s pong deadline, a 1000 that is no leave reconnects, a 4004 keeps the table, and the connection notice stops pushing the room down"
+kind: feature
+seat:
+  role: lead
+lane: ui
+issue: 5815
+outcome: done
+closed: 2026-12-08T10:31:55.741Z
+facts:
+  why: |-
+    A dead link is found after up to 60 s today: the client never pings and its watchdog waits silenceMs 60 s (packages/room-client/src/backoff.ts:15; client.ts:384-392) while the server pings every 25 s (packages/room-core/src/runtime/limits.ts:22-23) and already answers a client ping (runtime.ts:793-794). Any close 1000 is read as the seat having left and drops the token (client.ts:486-488), though a proxy or a deploy can close with 1000. A 4004 sets view null and unmounts the table (client.ts:442-447). The Connection lost alert is inserted into the page flow above the table (apps/room/src/shell/status.tsx:82-89, drawn at room-shell.tsx:221), so everything below it jumps. Owner 2026-12-08: self-healing, no UI jumps, keep-alive must be solid. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): keep-alive and self-healing, no UI jumps.
+  what: |-
+    packages/room-client/src/backoff.ts:11-17, packages/room-client/src/client.ts:68-96 (state),:384-398 (watchdog),:430-493 (closed),:544-575 (welcome),:595-598 (applyEvent),:681-695 (send), packages/room-client/test/client.test.ts:219-232,277-360, apps/room/src/shell/status.tsx:82-98, apps/room/src/shell/room-shell.tsx:194-222, e2e/TESTIDS.md (one id), docs/v9/protocol.md:17,303, and the baselines apps/room/test/ui/baselines/room--status-reconnecting-* and room--status-draining-* (14 PNG files).
+  change: |-
+    1. Write the failing tests first, at the lowest tier that can express the acceptance (packages/room-client/test/client.test.ts on its fake clock), commit them red locally, then make them green. (a) A welcomed connection sends a ping frame every 15 s; any frame heard within 8 s keeps it; none within 8 s closes that socket and opens another, and status says reconnecting only after 3 s (as the test at :146 does). (b) A close 1000 without a leave reconnects with backoff, keeps the token and never reaches gone; a 1000 after the client sent seat.leave, or after its own seat.left event arrived, ends in gone and drops the token (this replaces the test at :354-360). (c) A 4004 after a seat keeps the view and the status, opens a new socket at once with no seatToken, and the new welcome replaces the view (replaces :311-325). (d) welcomedAt in the state is the client's clock at each welcome.
+    2. backoff.ts: pingEveryMs 15_000 and pongWithinMs 8_000; remove silenceMs and the 60 s watchdog (armWatchdog), which the pong deadline replaces; staleMs stays.
+    3. client.ts: a leaving flag set when seat.leave is sent or the seat's own seat.left arrives; closed() case 1000 stops only with the flag, else falls to the backoff branch; case 4004 after a seat calls forgetSeat(), startLossTimer() and openSocket() and no longer sets status connecting and view null; RoomClientState gains welcomedAt (number or null), the client clock at the last welcome, which v9-room-notices reads.
+    4. status.tsx and room-shell.tsx: the Reconnecting and Draining alerts are drawn in an element data-testid connection-slot, absolutely positioned at the top of main (main becomes relative; the slot sits at inset-x-4, top-2, over the table's top margin), so nothing in the flow moves when the connection is lost or comes back. The words are unchanged. e2e/TESTIDS.md lists connection-slot.
+    5. protocol.md:17 adds the client's ping every 15 s and the 8 s pong deadline; :303 says the client stops on a 1000 only after its own leave.
+    6. make ui-shots-update STATES=room--status-reconnecting, then STATES=room--status-draining, and commit only those 14 baselines (restore any other baseline the run rewrote).
+  acceptance: |-
+    - `bun test packages/room-client/test/client.test.ts` passes with the cases of step 1: ping at 15 s, a dead socket replaced after the 8 s pong deadline, 1000 reconnecting, 4004 keeping the view.
+    - `bun test packages/room-client/test/bundle.test.ts` passes (the client entry stays under 12 kB gzip).
+    - `make ui-test STATES=room--status-` exits 0 (the status states match their rewritten baselines).
+    - `bun test packages/room-client/test/sim.test.ts` passes (the client's simulator seeds under the lossy network).
+    - `make check-fast` exits 0.
+  decided: |-
+    - Ping every 15 s, pong deadline 8 s: owner 2026-12-08. Any frame heard counts as the answer, not only a pong: filer.
+    - The pong deadline replaces the 60 s watchdog (no second timer): filer.
+    - A 1000 is a leave only after the client's own seat.leave or its own seat.left event (which also covers a leave from another tab of the seat, runtime.ts:272-281 publishes the event before the close): filer.
+    - After a 4004 the old view stays until the new welcome, and the alert's words appear only if the wait passes 3 s: filer; no new string.
+    - The connection notice is an overlay that takes no room, not a reserved empty strip: filer.
+  not: |-
+    The new frame and the Web Locks guard for two tabs: v9-multitab. The server clock: v9-server-clock. The away presence: v9-presence-away. The toasts that read welcomedAt: v9-room-notices. The phone's own bar and status strip: v9-room-phone-dock.

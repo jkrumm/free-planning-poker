@@ -1,0 +1,29 @@
+title: "Numbers and names in the room: booking and changing a name with a live answer, the display name, and the screen for an address that changed hands"
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-room-shell
+issue: 4600
+outcome: done
+closed: 2026-12-03T16:40:39.445Z
+facts:
+  why: "A team that comes back books a name; numbers and names nobody uses return to the pool, and a device must never seat its owner at a stranger's table without saying so (owner rulings of 2026-11-20). Behaviour: docs/v9/UX.md section The room (third paragraph) and Flows (Coming back: the changed-hands notice, the tab title). Contract: docs/v9/ARCHITECTURE.md invariant 17, section Room model (the paragraphs and table on numbers and names), section HTTP API (GET /rooms/:slug, PUT /rooms/:slug/name), section Client (the figure diagrams/entry.svg)."
+  what: apps/room/src/features/address/ with its registration line and message file; end-to-end and component tests.
+  change: |-
+    1. Read GET /api/rooms/:slug (free, held or released; the access mode; the creation time) and PUT /api/rooms/:slug/name as v9-api-persistence built them, and the Slug parser in packages/room-core.
+    2. A settings section 'Room address': the number, and the name if one is booked. Booking: one field checked as the person types against the rule (3 to 30 characters of a to z, 0 to 9 and the hyphen, with at least one letter) and, debounced, against GET: free or released means it can be booked, held by another room means taken, held by this room means it is already this room's. Booking sends PUT with the seat secret in the Authorization header; a 409 says taken. On success the URL becomes /room/<name> with its fragment kept, recent is updated, and every seat hears of it. Changing a name works the same, with the notice that the old address keeps leading here for 30 days.
+    3. An address that is not the room's primary one answers with the primary one: replace the URL with history.replaceState, keep the fragment, update recent (the plain room does not: nothing under apps/room/src calls history.replaceState, and @fpp/room-client takes the primary address from view.room.slug).
+    4. The display name (room.setTitle): shown in the header and the browser tab, editable by any player, with the length limit of protocol.md.
+    5. No notice before a hold ends (the owner's verdict of 2026-12-03 on v9-room-review, docs/v9/evidence/room-review.md: 4,711 rooms since 2024 among 900,000 numbers, so a released number is almost never handed on). The server's holds stay as they are.
+    6. The status changed-hands (@fpp/room-client already detects it, opens no socket and offers acceptNewRoom for the first choice below; this row builds the screen) replaces the shell's placeholder, before anyone is seated: the address now leads to a different room than the one this device visited (with the date it remembers). Two choices: open the new room (the recent entry is replaced and its stored password dropped) or go to /room.
+    7. Conventions of every room row: the code lives in one feature directory, apps/room/src/features/address/, plus its one registration line in apps/room/src/features/index.ts and its message file; nothing else in a shared file changes. Every visible string, accessible names and placeholders included, comes from the message catalogue, with English and German complete in this pull request (Spanish, French, Simplified Chinese and Brazilian Portuguese fall back to English until v9-room-translations). The test ids of e2e/TESTIDS.md stay; new ones are added to that file. The pull request extends the end-to-end suite and the component tests for what it adds and attaches the screenshots make ui-shots writes for the states it touched. The look is basalt-ui's and the parts may be the room's own (the owner's verdict of 2026-12-03 on v9-room-review): basalt-ui's tokens, primitives and motion always, its shipped parts where they fit, and where the game needs a part no shipped one fits, a part of the room's own composed from those primitives, or drawn in a directory basalt-ui's manifest lists as bespoke; never a copied basalt part. A gap another app would want too is filed upstream as the rule upstream-first says and named in the pull request; basalt-ui's design reviewer runs before review is asked for. The table is @fpp/table, mounted through apps/room/src/table-entry.ts; this row never reaches into it.
+  acceptance: |-
+    - An end-to-end test: seat A books team-alpha; both seats' URLs become /room/team-alpha; the old number still opens the room; a second room's attempt at team-alpha shows it as taken.
+    - A component test with a fake API: ab, 123456 and Team_Alpha are refused by the rule; free, released, held by another room and held by this room each give their answer.
+    - A test: a device that remembers a room created at one time opens the address now leading to a room created at another and sees the changed-hands screen with no WebSocket opened.
+    - An end-to-end test: a new display name appears in the header and the tab title of both seats.
+    - make ui-shots STATES='address*' writes the section free, taken and booked and the changed-hands screen, at 360 and 1280 px, light and dark.
+    - make check passes.
+  scope: Not the lock (v9-room-access) and not the list of recent rooms or the switcher (v9-room-home). The server's rules for names and holds are v9-api-persistence's and do not change here.

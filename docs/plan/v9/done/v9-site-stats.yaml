@@ -1,0 +1,25 @@
+title: "The public statistics page at /analytics: figures in the HTML from a build-time snapshot, live islands with basalt-ui's charts over GET /api/stats, the last known figures when the API is away"
+kind: feature
+seat:
+  role: lead
+needs:
+  - v9-site-look
+  - "#3025"
+issue: 4478
+outcome: done
+closed: 2026-12-03T03:58:52.796Z
+facts:
+  why: "docs/v9/UX.md section Insights, paragraph Public statistics page: totals, rounds per week, card popularity, consensus rate, when the world estimates, tables open right now; v1 shows invented fallback numbers when its database is down, v9 shows the last known figures with their date. Section Being found: the live statistics are something worth citing, and the text must be in the HTML. Charts come from basalt-ui/charts (docs/v9/ARCHITECTURE.md section basalt-ui)."
+  what: apps/site/src/pages/analytics.astro (replacing the scaffold's placeholder; the site builds one file per page, not a directory), apps/site/src/components/stats (the islands), the build step that fetches the snapshot, tests.
+  change: |-
+    1. At build time fetch GET /api/stats from the API of the build's target (the beta host until the cutover; the address is a build variable) and write the answer into the build. The page's text and headline figures are rendered from it, with the time it was computed. If the fetch fails, the build uses the snapshot the live page already serves, else a committed seed snapshot with its date, and never invents a figure: decide and record.
+    2. Islands that load when visible: rounds per week as bars, card popularity per deck as bars, when the world estimates as a weekday-by-hour heatmap, the consensus rate and tables open right now as stat cards with sparklines, the week-over-week figures with one sentence on how working days are compared. Each fetches /api/stats when visible; when that fails it keeps the snapshot's figures and shows their date. No number appears that came from neither.
+    3. Numbers and dates through Intl; strings from the site's content file or the catalogue.
+    4. The path /analytics keeps its title and description; the page carries v9-site-schema's Article and BreadcrumbList data.
+  acceptance: |-
+    - With JavaScript off, a test over the output built from a fixture snapshot finds every headline figure and its date.
+    - With the API stubbed to fail, the islands show the snapshot's figures and date, and no element shows a number that is in neither the API's answer nor the snapshot (a test).
+    - A test counts requests: no chart script before its element is visible.
+    - The page budget of v9-site-look holds outside the islands.
+    - make check passes.
+  scope: No new metric (v9-stats-rollups owns them). No yearly figures (v9-site-data). No Umami figures.
