@@ -334,6 +334,15 @@ describe('presence and the heartbeat', () => {
     expect(presenceChanges(room.of(watcher).slice(mark))).toEqual([])
   })
 
+  test('a runtime given its own grace turns a lost seat reconnecting after it', async () => {
+    const room = harness({ runtime: { graceMs: 50 } })
+    const first = await room.connect()
+    await room.connect({ name: 'Bo' })
+    room.runtime.closed(first)
+    await room.advance(50)
+    expect(presenceOf(room, 'Ada')).toBe('reconnecting')
+  })
+
   test('a socket back with its token within the grace gets a welcome; its seat stays active and no presence changes', async () => {
     const room = harness()
     const first = await room.connect()
