@@ -2,7 +2,7 @@ import { DEFAULT_PREFS, type LocalStore, type Prefs } from '@fpp/room-client'
 import { externalField, type ControlHandle } from 'basalt-ui'
 import { readPrefs, subscribePrefs, writePrefs } from '../../prefs.ts'
 
-type Key = 'sound' | 'calm' | 'haptics' | 'view' | 'panel' | 'panelWidth'
+type Key = 'sound' | 'calm' | 'haptics' | 'view' | 'panel' | 'panelWidth' | 'notices'
 
 const KIND: Record<Key, ControlHandle<unknown>['kind']> = {
   sound: 'boolean',
@@ -11,6 +11,7 @@ const KIND: Record<Key, ControlHandle<unknown>['kind']> = {
   view: 'enum',
   panel: 'enum',
   panelWidth: 'number',
+  notices: 'boolean',
 }
 
 const fields = new WeakMap<LocalStore, Partial<Record<Key, unknown>>>()

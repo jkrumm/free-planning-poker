@@ -26,6 +26,7 @@ import { useRoom } from './use-room.ts'
 const RoomPalette = deferred(() => import('./palette.tsx'), 'RoomPalette')
 const PanelSheet = deferred(() => import('./sheets.tsx'), 'PanelSheet')
 const SettingsSheet = deferred(() => import('./sheets.tsx'), 'SettingsSheet')
+const ToastHost = deferred(() => import('./toasts.ts'), 'ToastHost')
 // The rail's icons, its panel and the table's slide (motion) follow the table too; the shell keeps their boxes.
 // Under 700 px the people list stands under the table, from 700 px in the rail's People panel: never with the first seat.
 const PeopleRail = deferred(() => import('./people-rail.tsx'), 'PeopleRail')
@@ -389,6 +390,7 @@ export function RoomShell(props: {
           ) : null}
           <KickConfirm />
           {region}
+          {drawn ? <ToastHost /> : null}
           {features.map(({ id, observer: Observer }) =>
             Observer === undefined ? null : <Observer key={id} />,
           )}

@@ -6,7 +6,7 @@ import { Switch } from 'basalt-ui/ui/switch'
 import { useAppEnv } from '../../app-env.tsx'
 import { prefField } from './prefs-fields.ts'
 
-/** What stays on this device: sound, calm mode, haptics and how the table is laid out. */
+/** What stays on this device: sound, calm mode, haptics, the join and leave notices and how the table is laid out. */
 export function DeviceSettings() {
   const { store } = useAppEnv()
   const { t } = useLingui()
@@ -35,6 +35,9 @@ export function DeviceSettings() {
           control={prefField(store, 'haptics')}
         >
           {(bind) => <Switch {...bind} data-testid="pref-haptics" />}
+        </FormField>
+        <FormField label={t`Join and leave notices`} control={prefField(store, 'notices')}>
+          {(bind) => <Switch {...bind} data-testid="pref-notices" />}
         </FormField>
         <FormField layout="stack" label={t`View`} control={prefField(store, 'view')}>
           {(bind) => (

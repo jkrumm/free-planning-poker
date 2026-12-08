@@ -158,7 +158,7 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `setting-timer` | select: the round timer |
 | `setting-reactions` | switch: reactions for everyone |
 | `profile-name`, `profile-name-save` | field and button: your name, kept on this device and shown at your seat |
-| `pref-sound`, `pref-calm`, `pref-haptics` | switches: sound, calm mode, vibration |
+| `pref-sound`, `pref-calm`, `pref-haptics`, `pref-notices` | switches: sound, calm mode, vibration, join and leave notices |
 | `pref-view` | the view switch (automatic, table, grid) |
 | **Inviting** | |
 | `invite` | button in the bar: copies the invite link and opens the panel |

@@ -67,6 +67,7 @@ export function clientState(status: ClientStatus, view: View): RoomClientState {
     ownVote: null,
     closeCode: null,
     welcomedAt: null,
+    kickedSeats: [],
     clockOffset: 0,
     build: null,
     codeRefused: false,

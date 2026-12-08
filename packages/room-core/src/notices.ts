@@ -27,10 +27,12 @@ export type NoticeContext = {
   readonly quietUntil: number | null
   /** The ids of the effects already handled. */
   readonly seen: ReadonlySet<string>
+  /** The seats the room removed: a view shows that a seat is gone, never why. */
+  readonly kicked?: ReadonlySet<SeatIndex>
 }
 
 export type SeatNotice = {
-  readonly kind: 'joined' | 'left'
+  readonly kind: 'joined' | 'left' | 'removed'
   readonly first: string
   /** How many more than `first`. */
   readonly others: number
@@ -61,10 +63,13 @@ const ownVote = (view: View) => roundOf(view)?.votes.find((vote) => vote.seat ==
 const arrived = (prev: View, next: View): readonly Seat[] =>
   next.seats.filter((seat) => !prev.seats.some((before) => before.index === seat.index))
 
-/** Left on purpose, was removed, or the hold on the seat ended. A seat already gone has been said. */
+/**
+ * Left on purpose, was removed, or the hold on the seat ended. A seat already gone has been said, and one's own seat is
+ * no news to oneself.
+ */
 const departed = (prev: View, next: View): readonly Seat[] =>
   prev.seats.filter((before) => {
-    if (before.presence === 'gone') return false
+    if (before.index === prev.self || before.presence === 'gone') return false
     const seat = next.seats.find((candidate) => candidate.index === before.index)
     return seat === undefined || seat.presence === 'gone'
   })
@@ -97,9 +102,16 @@ export function noticesBetween(
 ): Notice[] {
   if (prev === null || prev.self !== next.self || quiet(ctx)) return []
   const pokes = ownVote(next) === undefined ? pokesAt(next, effects, ctx.seen) : []
+  const gone = departed(prev, next)
+  const removed = (seat: Seat) => ctx.kicked?.has(seat.index) === true
   return [
     ...seatNotice('joined', arrived(prev, next), ctx.now),
-    ...seatNotice('left', departed(prev, next), ctx.now),
+    ...seatNotice(
+      'left',
+      gone.filter((seat) => !removed(seat)),
+      ctx.now,
+    ),
+    ...seatNotice('removed', gone.filter(removed), ctx.now),
     ...pokes.map((effect): PokeNotice => ({
       kind: 'poked',
       id: effect.id,

@@ -17,8 +17,8 @@ const KEY = {
 } as const
 
 const SCHEMA = 1
-/** `prefs` is at 3 since the panel joined it; versions 1 and 2 read with the panel keys absent. */
-const PREFS_SCHEMA = 3
+/** `prefs` is at 4 since the notices joined it; older versions read with what they lack at its default. */
+const PREFS_SCHEMA = 4
 const DAY_MS = 86_400_000
 /** An unpinned room nobody visited for this long drops off the list. */
 export const RECENT_KEEP_MS = 182 * DAY_MS
@@ -39,6 +39,8 @@ export type Prefs = {
   readonly panel: string | null
   /** The width the side panel was dragged to, in px; `null` is the default width. */
   readonly panelWidth: number | null
+  /** A toast when somebody joins, leaves or is removed. */
+  readonly notices: boolean
 }
 
 /** What a new device starts with: sound is off until somebody turns it on. */
@@ -51,6 +53,7 @@ export const DEFAULT_PREFS: Prefs = {
   language: null,
   panel: null,
   panelWidth: null,
+  notices: true,
 }
 
 export type RecentRoom = {
@@ -129,6 +132,7 @@ const parsePrefs = (raw: Raw): Prefs => ({
   language: typeof raw['language'] === 'string' ? raw['language'] : null,
   panel: typeof raw['panel'] === 'string' ? raw['panel'] : null,
   panelWidth: positive(raw['panelWidth']),
+  notices: typeof raw['notices'] === 'boolean' ? raw['notices'] : DEFAULT_PREFS.notices,
 })
 
 const parseRecentRoom = (raw: unknown): RecentRoom | undefined => {
@@ -195,7 +199,7 @@ export function createLocalStore(options: LocalStoreOptions): LocalStore {
   const write = (key: string, value: Raw, version = SCHEMA) =>
     storage.set(key, JSON.stringify({ v: version, ...value }))
 
-  const readPrefs = () => read(KEY.prefs, parsePrefs, [1, 2, PREFS_SCHEMA])
+  const readPrefs = () => read(KEY.prefs, parsePrefs, [1, 2, 3, PREFS_SCHEMA])
   const writePrefs = (prefs: Prefs) => write(KEY.prefs, { ...prefs }, PREFS_SCHEMA)
 
   const readRecentRaw = (): RecentRoom[] | undefined =>

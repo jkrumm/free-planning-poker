@@ -1,0 +1,20 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-08 20:55+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: es\n"
+
+#: ../../apps/room/src/features/presence/presence-notices.tsx
+msgid "{others, plural, =0 {{name} was removed} one {{name} and # other were removed} other {{name} and # others were removed}}"
+msgstr "{others, plural, =0 {Han sacado a {name}} one {Han sacado a {name} y a # persona más} many {Han sacado a {name} y a # de personas más} other {Han sacado a {name} y a # personas más}}"
+
+#: ../../apps/room/src/features/presence/presence-notices.tsx
+msgid "{others, plural, =0 {{name} left} one {{name} and # other left} other {{name} and # others left}}"
+msgstr "{others, plural, =0 {{name} se ha ido} one {{name} y # persona más se han ido} many {{name} y # de personas más se han ido} other {{name} y # personas más se han ido}}"
+
+#: ../../apps/room/src/features/presence/presence-notices.tsx
+msgid "{others, plural, =0 {{name} joined} one {{name} and # other joined} other {{name} and # others joined}}"
+msgstr "{others, plural, =0 {{name} se ha unido} one {{name} y # persona más se han unido} many {{name} y # de personas más se han unido} other {{name} y # personas más se han unido}}"
