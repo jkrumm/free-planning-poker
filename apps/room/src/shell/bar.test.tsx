@@ -94,6 +94,9 @@ describe("the room's bar (docs/v9/UX.md, The frame and its look)", () => {
     await tap(ann, world, ann.byId('invite'))
     expect(found('invite-panel') === null).toBe(false)
     expect(tips()).toEqual([])
+    // The pointer stirring over the pressed button, without having left it, is no new visit.
+    await point(world, ann.byId('invite'), 'pointermove')
+    expect(tips()).toEqual([])
     // Escape closes the panel and gives the button its focus back: that is no new visit, so no tip.
     await press(world, 'Escape')
     await flush(async () => {
@@ -113,6 +116,9 @@ describe("the room's bar (docs/v9/UX.md, The frame and its look)", () => {
     expect(found('help-shortcuts') === null).toBe(false)
     expect(tips()).toEqual([])
     await press(world, 'Escape')
+    // The menu is closed again: still the same visit of the same pointer.
+    await point(world, ann.byId('help'), 'pointermove')
+    expect(tips()).toEqual([])
 
     await flush(async () => ann.byId('switcher').focus())
     await world.advance(700)

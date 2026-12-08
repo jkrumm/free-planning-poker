@@ -42,7 +42,7 @@ Measured on 2026-12-07 on the development host.
 | Budget | Now | Limit | Headroom |
 |-|-|-|-|
 | Room entry JavaScript | 148.56 kB | 180 kB | 31.44 kB |
-| Room JavaScript before the first seat (2026-12-08, the bar's tips and help button; 299.74 kB before, the tip's panel, who is missing and the revealed result deferred) | 299.68 kB | 300 kB | 0.32 kB |
+| Room JavaScript before the first seat (2026-12-08, the bar's tips and help button; 299.74 kB before, the tip's panel, who is missing and the revealed result deferred) | 299.71 kB | 300 kB | 0.29 kB |
 | Site JavaScript, largest page (landing, with analytics) | 7.42 kB | 12 kB | 4.58 kB |
 | Site JavaScript, every other page | 3.56 kB at most | 12 kB | 8.44 kB |
 
