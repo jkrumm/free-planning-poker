@@ -123,6 +123,13 @@ for (const seats of [5, 30]) {
           await swipeTo(page, button, `${language} ${id}`)
           await size(button, `${language} ${id}`)
         }
+        // The cards to decide on are a group of buttons, each a tap target like the rest.
+        const group = page.getByTestId('decide')
+        await expect(group).toBeVisible()
+        await swipeTo(page, group, `${language} decide`)
+        for (const card of await group.getByRole('button').all()) {
+          await size(card, `${language} decide ${(await card.textContent())?.trim()}`)
+        }
       }
     } finally {
       set.close()

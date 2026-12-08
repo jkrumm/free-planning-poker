@@ -640,7 +640,7 @@ function Felt({
         <span className={styles.decideLabel} id={decideId}>
           {messages.decide}
         </span>
-        <ButtonGroup aria-labelledby={decideId} variant="secondary">
+        <ButtonGroup aria-labelledby={decideId} data-testid="decide" variant="secondary">
           {candidates.map((card) => (
             <Button
               key={card.label}

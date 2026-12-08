@@ -111,6 +111,7 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `centre-reset` | the quiet button under it: start the round again |
 | `centre-revote` | button of the table after the reveal: vote again on the same topic |
 | `centre-next` | button of the table after the reveal: close this topic and move on |
+| `decide` | group of buttons of the table after the reveal: the cards to decide on, one button each |
 | **Topics** (the panel) | |
 | `topic-queue` | the panel's content; a CSV file may be dropped anywhere on it |
 | `topic-paste` | field: new topics, one per line; Enter adds them |
