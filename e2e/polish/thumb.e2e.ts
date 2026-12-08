@@ -1,22 +1,35 @@
 /**
- * One thumb on a 360 by 640 phone (docs/v9/evidence/room-polish.md, The rule of one thumb), with the page as it opens:
+ * One thumb on a phone (docs/v9/evidence/room-polish.md, The rule of one thumb), at 360 by 640 and 430 by 932: a pinned
+ * bar and strip, the table in a box of its own and a dock under the thumb. It holds that
  * - every target's tap area is at least 44 by 44 CSS px, found by hit testing, so an invisible hit area counts and a
  *   neighbour that covers it does not;
- * - every card of the hand is wholly on the screen without scrolling, in its lower two thirds;
- * - reveal (and its confirmation), vote again and next topic come to rest in the lower two thirds with a scroll of at
- *   most one screen;
- * - Invite stands in the header, as docs/v9/UX.md asks, and is held to the size alone.
+ * - the page never scrolls: the bar, the strip, the whole hand and the next step are on the first screen, and every
+ *   feature is at most two taps away;
+ * - the dock, the table's box and every plate keep their place between voting and the reveal, and a notice moves none;
+ * - the next step stands in the lower third, 16 px clear of the edge, and a long room name moves nothing;
+ * - no text is cut and nothing scrolls sideways, upright or on its side;
+ * - a seat survives the browser in the background.
  */
 import type { Locator, Page } from '@playwright/test'
+import { overflowFindings } from '@fpp/test-kit/overflow'
 import { settle } from '../arena/support.ts'
-import { expect, test } from '../suite/room.ts'
+import { expect, expectRevealed, expectVoting, test } from '../suite/room.ts'
 import { FULL, LANGUAGES, speak } from './inspect.ts'
 import { scenario, stage } from './stage.ts'
 
-const PHONE = { width: 360, height: 640 }
-const TOUCH = { viewport: PHONE, isMobile: true, hasTouch: true }
+const PORTRAIT = [
+  { width: 360, height: 640 },
+  { width: 430, height: 932 },
+] as const
+const LANDSCAPE = [
+  { width: 844, height: 390 },
+  { width: 932, height: 430 },
+] as const
+const TOUCH = { viewport: PORTRAIT[0], isMobile: true, hasTouch: true }
 const TARGET = 44
-const ZONE_TOP = PHONE.height / 3
+/** The next step stands this far above the screen's edge, at least. */
+const CLEAR = 16
+const LONG_NAME = 'Platform and infrastructure planning for the autumn releases'
 
 /** The sides of a 44 px square about the element's centre that a tap would not give to the element. */
 const missedSides = async (target: Locator) => {
@@ -45,67 +58,157 @@ const missedSides = async (target: Locator) => {
   }, TARGET)
 }
 
-async function size(target: Locator, name: string) {
-  await target.evaluate((element) => element.scrollIntoView({ block: 'center' }))
+const tappable = async (target: Locator, name: string) =>
   expect.soft(await missedSides(target), `${name}: a 44 px tap misses`).toEqual([])
-}
 
-/** The scroll, from the top of the page, that brings the element's centre into the lower two thirds. */
-async function swipeTo(page: Page, target: Locator, name: string) {
-  await page.evaluate(() => window.scrollTo(0, 0))
+const boxOf = async (target: Locator, name: string) => {
   const box = await target.boundingBox()
   if (box === null) throw new Error(`${name} is not on the page`)
+  return box
+}
+
+/** The element is wholly on the screen, with the page where it opened: nothing is a scroll away. */
+async function onScreen(page: Page, target: Locator, name: string) {
+  const box = await boxOf(target, name)
+  const view = page.viewportSize()!
+  expect.soft(box.y, `${name}: its head, px`).toBeGreaterThanOrEqual(0)
+  expect.soft(box.y + box.height, `${name}: its foot, px`).toBeLessThanOrEqual(view.height)
+  expect.soft(box.x, `${name}: its start, px`).toBeGreaterThanOrEqual(0)
+  expect.soft(box.x + box.width, `${name}: its end, px`).toBeLessThanOrEqual(view.width)
+}
+
+/** The next step: in the lower third of the screen, clear of its edge (a headless browser has no safe-area inset). */
+async function underThumb(page: Page, target: Locator, name: string) {
+  const box = await boxOf(target, name)
+  const { height } = page.viewportSize()!
   const centre = box.y + box.height / 2
-  const room = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)
-  const needed = Math.max(0, centre - PHONE.height + box.height / 2)
-  expect.soft(needed, `${name}: scroll needed, px`).toBeLessThanOrEqual(PHONE.height)
-  const scroll = Math.min(room, needed)
-  expect.soft(centre - scroll, `${name}: where it rests`).toBeGreaterThanOrEqual(ZONE_TOP)
+  expect.soft(centre, `${name}: its centre, px`).toBeGreaterThanOrEqual((height * 2) / 3)
+  expect.soft(height - centre, `${name}: from the edge, px`).toBeGreaterThanOrEqual(CLEAR)
 }
 
-async function hand(page: Page) {
-  await page.evaluate(() => window.scrollTo(0, 0))
-  const cards = page.getByTestId('card')
-  await expect(cards.first()).toBeVisible()
-  for (const card of await cards.all()) {
-    const label = await card.getAttribute('data-card')
-    const box = await card.boundingBox()
-    if (box === null) throw new Error(`card ${label} is not on the page`)
-    expect.soft(box.y + box.height, `card ${label}: its foot, px`).toBeLessThanOrEqual(PHONE.height)
-    expect
-      .soft(box.y + box.height / 2, `card ${label}: its centre, px`)
-      .toBeGreaterThanOrEqual(ZONE_TOP)
-    expect.soft(await missedSides(card), `card ${label}: a 44 px tap misses`).toEqual([])
-  }
+/** Nothing scrolls the page, and no text is cut or leaves its box. */
+async function whole(page: Page, name: string) {
+  await settle(page)
+  const scroll = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)
+  expect.soft(scroll, `${name}: the page scrolls, px`).toBeLessThanOrEqual(0)
+  expect.soft(await overflowFindings(page), `${name}: clipped or sideways`).toEqual([])
 }
 
-// German wraps the round's two buttons under each other, French has the longest word for the connection.
+/** Every button of the dock, the cards and reactions among them, and the bar's. */
+async function targets(page: Page, name: string) {
+  const dock = await page.getByTestId('phone-dock').locator('button').all()
+  expect(dock.length, `${name}: buttons in the dock`).toBeGreaterThan(2)
+  for (const button of dock)
+    await tappable(
+      button,
+      `${name} ${(await button.getAttribute('aria-label')) ?? (await button.textContent())}`,
+    )
+  for (const id of ['home', 'invite', 'help']) await tappable(page.getByTestId(id), `${name} ${id}`)
+}
+
+/** Where the dock, the table's box and every plate stand. */
+const places = async (page: Page) => {
+  await settle(page)
+  return page.evaluate(() => {
+    const box = (element: Element) => {
+      const { x, y, width, height } = element.getBoundingClientRect()
+      return [x, y, width, height].map(Math.round).join(' ')
+    }
+    return {
+      dock: box(document.querySelector('[data-testid=phone-dock]')!),
+      felt: box(document.querySelector('[data-testid=phone-felt]')!),
+      plates: [
+        ...document.querySelectorAll('[data-testid=phone-felt] li[data-seat] > span:first-child'),
+      ].map(box),
+    }
+  })
+}
+
+/** Closes whatever lies over the room. */
+const dismiss = async (page: Page) => {
+  await page.keyboard.press('Escape')
+  await expect(page.locator('[role=dialog], [role=menu]')).toHaveCount(0)
+}
+
 const spoken = FULL ? LANGUAGES : (['en', 'de', 'fr'] as const)
 
-for (const seats of [5, 30]) {
+for (const seats of [5, 9, 30]) {
   test(`thumb: voting at ${seats} seats`, async ({ room }) => {
     const set = await stage(room, scenario(`${seats}-voting`), { contextOptions: TOUCH })
     try {
       const { page } = set.viewer
-      for (const language of spoken) {
-        await speak(page, language)
-        await hand(page)
-        await size(page.getByTestId('invite'), `${language} invite`)
-        await swipeTo(page, page.getByTestId('reveal'), `${language} reveal`)
-        await size(page.getByTestId('reveal'), `${language} reveal`)
-        // Players are still thinking, so the reveal asks first.
-        await page.getByTestId('reveal').tap()
-        for (const answer of ['reveal-confirm', 'reveal-cancel']) {
-          const button = page.getByTestId(answer)
-          await expect(button).toBeVisible()
-          const box = await button.boundingBox()
-          expect.soft(box!.y, `${language} ${answer}`).toBeGreaterThanOrEqual(ZONE_TOP)
-          expect
-            .soft(await missedSides(button), `${language} ${answer}: a 44 px tap misses`)
-            .toEqual([])
+      const reveal = page.getByTestId('reveal')
+      for (const size of PORTRAIT) {
+        await page.setViewportSize(size)
+        for (const language of spoken) {
+          await speak(page, language)
+          const name = `${size.width} ${language}`
+          await whole(page, name)
+          for (const id of ['phone-bar', 'round', 'deck', 'reveal'])
+            await onScreen(page, page.getByTestId(id), `${name} ${id}`)
+          await targets(page, name)
+          await underThumb(page, reveal, `${name} reveal`)
+
+          await page.getByTestId('phone-people').tap()
+          const kicks = page.getByTestId('panel-sheet').getByTestId('kick')
+          await expect(kicks.first()).toBeVisible()
+          for (const kick of (await kicks.all()).slice(0, 4)) {
+            await kick.evaluate((element) => element.scrollIntoView({ block: 'center' }))
+            await tappable(kick, `${name} kick`)
+          }
+          await dismiss(page)
+
+          // Players are still thinking, so the reveal asks first.
+          await reveal.tap()
+          for (const answer of ['reveal-confirm', 'reveal-cancel']) {
+            const button = page.getByTestId(answer)
+            await expect(button).toBeVisible()
+            await tappable(button, `${name} ${answer}`)
+            const box = await boxOf(button, answer)
+            expect.soft(box.y, `${name} ${answer}`).toBeGreaterThanOrEqual(size.height / 3)
+          }
+          await page.getByTestId('reveal-cancel').tap()
+          await expect(page.getByTestId('confirm-reveal')).toHaveCount(0)
         }
-        await page.getByTestId('reveal-cancel').tap()
-        await expect(page.getByTestId('confirm-reveal')).toHaveCount(0)
+      }
+
+      // Two taps reach everything: the dock's menu, the bar's help, the people.
+      await page.getByTestId('phone-more').tap()
+      for (const item of [
+        '[data-testid=phone-reset]',
+        '[data-testid=open-panel][data-panel=topics]',
+        '[data-testid=open-panel][data-panel=insights]',
+        '[data-testid=open-settings]',
+      ])
+        await expect(page.locator(item), item).toBeVisible()
+      await dismiss(page)
+      await page.getByTestId('help').tap()
+      for (const id of ['help-shortcuts', 'help-feedback'])
+        await expect(page.getByTestId(id)).toBeVisible()
+      await dismiss(page)
+
+      // A long name stays on one line: the hand does not move, and the name stands whole over the people.
+      const card = page.getByTestId('card').first()
+      const before = await boxOf(card, 'the first card')
+      await set.operator.send('room.setTitle', { name: LONG_NAME })
+      await expect(page.getByTestId('phone-bar')).toContainText(LONG_NAME)
+      await whole(page, 'a long name')
+      expect((await boxOf(card, 'the first card')).y, 'the hand, px').toBe(before.y)
+      await page.getByTestId('phone-people').tap()
+      await expect(page.getByTestId('panel-sheet').getByText(LONG_NAME)).toBeVisible()
+      await whole(page, 'the people under a long name')
+      await dismiss(page)
+
+      // A phone on its side: the dock is a column at the right.
+      for (const size of LANDSCAPE) {
+        await page.setViewportSize(size)
+        const name = `${size.width} by ${size.height}`
+        await whole(page, name)
+        for (const id of ['phone-bar', 'round', 'deck', 'reveal'])
+          await onScreen(page, page.getByTestId(id), `${name} ${id}`)
+        await targets(page, name)
+        await underThumb(page, reveal, `${name} reveal`)
+        expect((await boxOf(page.getByTestId('phone-dock'), 'dock')).width).toBe(288)
       }
     } finally {
       set.close()
@@ -113,15 +216,53 @@ for (const seats of [5, 30]) {
   })
 
   test(`thumb: after the reveal at ${seats} seats`, async ({ room }) => {
-    const set = await stage(room, scenario(`${seats}-split-reveal`), { contextOptions: TOUCH })
+    const set = await stage(room, scenario(`${seats}-voting`), { contextOptions: TOUCH })
     try {
       const { page } = set.viewer
-      for (const language of spoken) {
-        await speak(page, language)
-        for (const id of ['revote', 'next-topic']) {
-          const button = page.getByTestId(id)
-          await swipeTo(page, button, `${language} ${id}`)
-          await size(button, `${language} ${id}`)
+      for (const size of PORTRAIT) {
+        await page.setViewportSize(size)
+        for (const language of spoken) {
+          await speak(page, language)
+          const name = `${size.width} ${language}`
+          await expectVoting(page)
+          const voting = await places(page)
+          expect(voting.plates.length, `${name}: plates`).toBeGreaterThanOrEqual(seats - 1)
+          // The layout shift of the reveal itself: it arrives from the server, with nobody's tap to excuse a jump.
+          await page.evaluate(() => {
+            const shifts: number[] = []
+            Object.assign(window, { shifts })
+            new PerformanceObserver((list) => {
+              for (const entry of list.getEntries())
+                shifts.push((entry as unknown as { value: number }).value)
+            }).observe({ type: 'layout-shift' })
+          })
+          await set.operator.send('poker.reveal', { round: set.operator.round() })
+          await expectRevealed(page)
+          expect.soft(await places(page), `${name}: places after the reveal`).toEqual(voting)
+          const shift = await page.evaluate(() =>
+            (window as unknown as { shifts: number[] }).shifts.reduce(
+              (sum, value) => sum + value,
+              0,
+            ),
+          )
+          expect.soft(shift, `${name}: layout shift of the reveal`).toBe(0)
+
+          await whole(page, name)
+          await targets(page, name)
+          const next = page.getByTestId('next-topic')
+          await underThumb(page, next, `${name} next-topic`)
+          await page.getByTestId('phone-more').tap()
+          await expect(page.getByTestId('revote')).toBeVisible()
+          await tappable(page.getByTestId('revote'), `${name} revote`)
+          await dismiss(page)
+          await page.getByTestId('phone-outcome').tap()
+          await expect(page.getByTestId('result')).toBeVisible()
+          await whole(page, `${name}: the result`)
+          await dismiss(page)
+          await next.tap()
+          await expectVoting(page)
+          for (const index of Array.from({ length: 3 }, (_, nth) => nth + 1))
+            await set.seat(index).vote('5')
         }
         // The cards to decide on are a group of buttons, each a tap target like the rest.
         const group = page.getByTestId('decide')
@@ -131,8 +272,62 @@ for (const seats of [5, 30]) {
           await size(card, `${language} decide ${(await card.textContent())?.trim()}`)
         }
       }
+      for (const size of LANDSCAPE) {
+        await page.setViewportSize(size)
+        const voting = await places(page)
+        await set.operator.send('poker.reveal', { round: set.operator.round() })
+        await expectRevealed(page)
+        const name = `${size.width} by ${size.height}`
+        expect.soft(await places(page), `${name}: places after the reveal`).toEqual(voting)
+        await whole(page, name)
+        await underThumb(page, page.getByTestId('next-topic'), `${name} next-topic`)
+        await page.getByTestId('next-topic').tap()
+        await expectVoting(page)
+        await set.seat(1).vote('5')
+      }
     } finally {
       set.close()
     }
   })
 }
+
+test('thumb: a notice lies over the room, and a seat survives the background', async ({ room }) => {
+  const set = await stage(room, scenario('9-voting'), { contextOptions: TOUCH })
+  try {
+    const { page } = set.viewer
+    const before = await places(page)
+    // A poke reaches only a seat that has not voted.
+    const mine = page.locator('[data-testid=card][aria-pressed=true]')
+    if ((await mine.count()) > 0) await mine.tap()
+    await expect(mine).toHaveCount(0)
+    set.operator.poke(0)
+    await expect(page.getByTestId('room-notice')).toBeVisible()
+    expect(await places(page), 'places under a notice').toEqual(before)
+
+    await page.locator('[data-testid=card][data-card="5"]').tap()
+    // Thirty seconds hidden, with the page's clock moved on: its keepalive runs as a phone's does on return.
+    await page.clock.install()
+    const hide = (hidden: boolean) =>
+      page.evaluate((value) => {
+        Object.defineProperty(document, 'visibilityState', {
+          configurable: true,
+          get: () => (value ? 'hidden' : 'visible'),
+        })
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => value })
+        document.dispatchEvent(new Event('visibilitychange'))
+      }, hidden)
+    await hide(true)
+    await page.clock.fastForward(30_000)
+    await hide(false)
+    await page.clock.resume()
+    await expect(page.getByTestId('status')).toHaveAttribute('data-status', 'live')
+    await expect(page.locator('[data-testid=card][data-card="5"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    for (const prompt of ['name-input', 'rejoin', 'status-screen'])
+      await expect(page.getByTestId(prompt)).toHaveCount(0)
+  } finally {
+    set.close()
+  }
+})

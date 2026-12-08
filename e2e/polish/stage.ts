@@ -6,7 +6,14 @@
  * every screen, because the server runs it.
  */
 import { type Scenario, SCENARIOS } from '@fpp/table/scenarios'
-import { expect, type Fixtures, type RoomOptions, type Seat, vote } from '../suite/room.ts'
+import {
+  expect,
+  expectSeated,
+  type Fixtures,
+  type RoomOptions,
+  type Seat,
+  vote,
+} from '../suite/room.ts'
 import { joinBySocket, type SocketSeat } from '../suite/socket.ts'
 
 export const scenario = (id: string): Scenario => {
@@ -126,10 +133,13 @@ export async function stage(
           throw new Error(`the polish suite plays no "${action.do}"`)
       }
     }
-    await expect(viewer.page.getByTestId('seat')).toHaveCount(joins.length)
-    await expect(viewer.page.locator('[data-testid=seat][data-presence=reconnecting]')).toHaveCount(
-      played.people.reconnecting.length,
-    )
+    await expectSeated(viewer.page, joins.length)
+    // The people list's rows from 700 px, the table's seats below: both say who is reconnecting.
+    await expect(
+      viewer.page.locator(
+        '[data-testid=seat][data-presence=reconnecting], [data-testid=phone-felt] li[data-status=reconnecting]',
+      ),
+    ).toHaveCount(played.people.reconnecting.length)
     const countdown = viewer.page.getByTestId('countdown')
     return {
       viewer,

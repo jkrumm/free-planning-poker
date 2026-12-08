@@ -13,15 +13,28 @@ import { OUT } from './inspect.ts'
 import { scenario, stage } from './stage.ts'
 
 for (const container of CONTAINERS.filter((candidate) => candidate.id !== 'wall')) {
-  test(`the reveal at 30 seats on the ${container.id}`, async ({ room }) => {
+  const phone = container.id === 'phone'
+  // The phone's run is part of `--grep thumb` (thumb.e2e.ts), which holds the phone's room to its numbers.
+  test(`${phone ? 'thumb: ' : ''}the reveal at 30 seats on the ${container.id}`, async ({
+    room,
+  }) => {
     const played = scenario('30-split-reveal')
     const set = await stage(room, played, {
       until: played.reveal!,
-      contextOptions: { viewport: { width: container.width, height: container.height } },
+      contextOptions: {
+        viewport: { width: container.width, height: container.height },
+        ...(phone ? { isMobile: true, hasTouch: true } : {}),
+      },
     })
     try {
       const { page } = set.viewer
-      await expect(page.locator('[data-testid=seat][data-state=voted]').first()).toBeVisible()
+      await expect(
+        page
+          .locator(
+            '[data-testid=seat][data-state=voted], [data-testid=phone-felt] li[data-status=voted]',
+          )
+          .first(),
+      ).toBeAttached()
       await settle(page)
       await page.exposeFunction('polishReveal', () =>
         set.operator.send('poker.reveal', { round: set.operator.round() }),
