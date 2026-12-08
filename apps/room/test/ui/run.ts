@@ -3,7 +3,7 @@
  * Makefile, after the harness page is built. Inside that image already (UI_IN_IMAGE, set by step.Dockerfile: the factory's
  * step host runs `ui-test` there) the tests run in place and need no Docker. Otherwise nothing is mounted, because a host's Docker may not see the checkout (the
  * mini's does not): the little the tests need is staged in a temporary directory, copied into a container with no
- * network, and what the run wrote is copied back. `STATES` and `FACTORY_JUNIT_DIR` come from the environment.
+ * network, and what the run wrote is copied back. `STATES`, `UI_SWEEP` and `FACTORY_JUNIT_DIR` come from the environment.
  */
 import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -99,6 +99,7 @@ try {
     '--workdir=/work/apps/room',
     '--env=CI',
     '--env=STATES',
+    '--env=UI_SWEEP',
     '--env=UI_WORKERS',
     `--env=UI_MODE=${mode}`,
     ...(junit === '' ? [] : ['--env=FACTORY_JUNIT_DIR=/work/junit']),

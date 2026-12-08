@@ -37,7 +37,7 @@ steps:
   # The end-to-end suite: the mini alone. The factory's step image has no browser, and `make e2e` installs the headless shell
   # before the slot, so only `bun e2e/suite/run.ts` would travel. CI's job e2e runs the suite on every change of lane app.
   e2e: { make: e2e, remote: false }
-  # `make ui-test STATES=<pattern>`: STATES does not reach a step host, which would run every case instead. The mini alone.
+  # `make ui-test STATES=<pattern>` or `UI_SWEEP=full`: neither variable reaches a step host, which would run the pull request's set instead. The mini alone.
   ui-states: { make: ui-test, remote: false }
   # The screenshot modes write files a step host does not return, and run Docker: the mini alone.
   ui-shots: { make: ui-shots, remote: false }

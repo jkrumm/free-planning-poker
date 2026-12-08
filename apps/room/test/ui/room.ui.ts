@@ -7,7 +7,14 @@
 import { expect, type Page, test } from '@playwright/test'
 import { join } from 'node:path'
 import { expectAccessible } from './axe.ts'
-import { CASES, nameOf, selectCases, SETTINGS_STATES, type Case } from './cases.ts'
+import {
+  ALL_CASES,
+  nameOf,
+  pullRequestCases,
+  selectCases,
+  SETTINGS_STATES,
+  type Case,
+} from './cases.ts'
 import { mount } from './mount.ts'
 import { overflowFindings } from '@fpp/test-kit/overflow'
 import { MODE, SHOTS_DIR } from './paths.ts'
@@ -203,7 +210,9 @@ async function capture(page: Page, item: Case, path: string) {
   })
 }
 
-const selected = selectCases(CASES, process.env['STATES'])
+// A named state wants its whole overflow sweep; the nightly asks for all of it (UI_SWEEP=full).
+const full = process.env['UI_SWEEP'] === 'full' || Boolean(process.env['STATES'])
+const selected = selectCases(full ? ALL_CASES : pullRequestCases(ALL_CASES), process.env['STATES'])
 if (selected.length === 0) throw new Error(`STATES=${process.env['STATES']} matches no case`)
 
 for (const item of selected) {
