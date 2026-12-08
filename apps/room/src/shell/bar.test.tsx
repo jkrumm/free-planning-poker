@@ -32,11 +32,10 @@ describe("the room's bar (docs/v9/UX.md, The frame and its look)", () => {
       tip.querySelector('p + p')?.textContent,
       [...tip.querySelectorAll('kbd')].map((key) => key.textContent).join(' '),
     ])
-  const point = async (world: World, element: Element, type: 'pointerover' | 'pointerout') => {
+  /** The pointer enters or leaves the box around a control, as a browser tells it. */
+  const point = async (world: World, element: Element, type: 'pointerenter' | 'pointerleave') => {
     await flush(async () => {
-      element.dispatchEvent(
-        new PointerEvent(type, { bubbles: true, pointerType: 'mouse', relatedTarget: null }),
-      )
+      element.parentElement!.dispatchEvent(new PointerEvent(type, { pointerType: 'mouse' }))
     })
     await world.advance(700)
   }
@@ -81,9 +80,9 @@ describe("the room's bar (docs/v9/UX.md, The frame and its look)", () => {
       ['switcher', ['Switch room', 'Jump to another room of this device', '']],
       ['help', ['Help', 'Shortcuts and feedback', '?']],
     ] as const) {
-      await point(world, ann.byId(id), 'pointerover')
+      await point(world, ann.byId(id), 'pointerenter')
       expect(tips()).toEqual([[...tip]])
-      await point(world, ann.byId(id), 'pointerout')
+      await point(world, ann.byId(id), 'pointerleave')
       expect(tips()).toEqual([])
     }
     await ann.unmount()
@@ -91,17 +90,25 @@ describe("the room's bar (docs/v9/UX.md, The frame and its look)", () => {
 
   test('a press runs the action and leaves no tip; focus shows the tip and Escape ends it', async () => {
     const { world, ann } = await open('192.0.2.202')
-    await point(world, ann.byId('invite'), 'pointerover')
+    await point(world, ann.byId('invite'), 'pointerenter')
     await tap(ann, world, ann.byId('invite'))
     expect(found('invite-panel') === null).toBe(false)
     expect(tips()).toEqual([])
+    // Escape closes the panel and gives the button its focus back: that is no new visit, so no tip.
+    await press(world, 'Escape')
+    await flush(async () => {
+      ann.byId('invite').blur()
+      ann.byId('invite').focus()
+    })
+    expect(tips()).toEqual([])
     // With the button's own panel open, the pointer coming back shows no tip over it.
-    await point(world, ann.byId('invite'), 'pointerout')
-    await point(world, ann.byId('invite'), 'pointerover')
+    await tap(ann, world, ann.byId('invite'))
+    await point(world, ann.byId('invite'), 'pointerleave')
+    await point(world, ann.byId('invite'), 'pointerenter')
     expect(tips()).toEqual([])
     await press(world, 'Escape')
 
-    await point(world, ann.byId('help'), 'pointerover')
+    await point(world, ann.byId('help'), 'pointerenter')
     await tap(ann, world, ann.byId('help'))
     expect(found('help-shortcuts') === null).toBe(false)
     expect(tips()).toEqual([])
@@ -114,7 +121,7 @@ describe("the room's bar (docs/v9/UX.md, The frame and its look)", () => {
     expect(tips()).toEqual([])
 
     // Tab takes the tip with it at once, so the focus goes to the next control.
-    await point(world, ann.byId('home'), 'pointerover')
+    await point(world, ann.byId('home'), 'pointerenter')
     await flush(async () => {
       ann.byId('home').dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))
     })
