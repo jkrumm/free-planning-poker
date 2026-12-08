@@ -317,6 +317,10 @@ msgstr "Mediana"
 msgid "This room is locked."
 msgstr "Esta sala está bloqueada."
 
+#: ../../apps/room/src/shell/bar.tsx
+msgid "The room and this device"
+msgstr "A sala e este dispositivo"
+
 #: ../../apps/room/src/table-entry.ts
 msgid "Untitled topic"
 msgstr "Tópico sem título"

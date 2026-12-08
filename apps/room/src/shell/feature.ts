@@ -9,7 +9,7 @@ import type { MessageDescriptor } from '@lingui/core'
 import type { ComponentType } from 'react'
 import type { RoomContextValue } from './room-context.tsx'
 
-/** Where a header item sits in the bar: `invite` and `switcher` before the bar's own buttons, `menu` inside its menu. */
+/** Where a header item sits in the bar: `invite` and `switcher` before the bar's own buttons, `menu` inside its menu, which stands below 700 px of room width only. */
 export type HeaderSlot = 'invite' | 'switcher' | 'menu'
 
 /** A part of the bar. A `menu` item renders menu entries (`MenuItem` from basalt-ui) and nothing else. */
@@ -21,8 +21,9 @@ export type HeaderItem = {
 }
 
 /**
- * A panel: from 700 px of room width one of the rail's panels (shell/panel-rail), opened by its icon or, without one,
- * from the bar's menu; below that a sheet opened from the bar's menu. The rail opens only the ids of `RAIL_PANEL_IDS`.
+ * A panel: from 700 px of room width one of the rail's panels (shell/panel-rail), opened by its icon or, as the feedback
+ * form is, from the bar's help button; below that a sheet opened from the bar's menu. The rail opens only the ids of
+ * `RAIL_PANEL_IDS`.
  */
 export type FeaturePanel = {
   readonly title: MessageDescriptor

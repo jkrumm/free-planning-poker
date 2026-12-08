@@ -317,6 +317,10 @@ msgstr "中位数"
 msgid "This room is locked."
 msgstr "此房间已锁定。"
 
+#: ../../apps/room/src/shell/bar.tsx
+msgid "The room and this device"
+msgstr "房间和此设备"
+
 #: ../../apps/room/src/table-entry.ts
 msgid "Untitled topic"
 msgstr "无标题议题"
