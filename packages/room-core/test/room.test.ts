@@ -810,4 +810,40 @@ describe('check', () => {
     }
     expect(check(broken).length).toBeGreaterThan(0)
   })
+
+  test('names a repeated seat, topic, round and vote, and a topic that disagrees with its rounds', () => {
+    const { room, players } = table(1)
+    vote(room, players[0]!, '5')
+    const state = room.state
+    const topic = state.topics[0]!
+    const round = current(room)
+    const twice = <T>(items: readonly T[]) => [...items, ...items]
+    const revealed = { ...round, state: 'revealed' as const, revealedAt: 1 }
+    const withRounds = (rounds: RoomState['activity']['rounds'], of = topic): RoomState => ({
+      ...state,
+      topics: [of],
+      activity: { ...state.activity, rounds },
+    })
+
+    expect(check({ ...state, seats: twice(state.seats) })).toContain('two seats share an index')
+    expect(check({ ...state, topics: twice(state.topics) })).toEqual(
+      expect.arrayContaining(['two topics share an id', '2 active topics, not one']),
+    )
+    expect(check(withRounds(twice([round])))).toContain('two rounds share an id')
+    expect(check(withRounds([{ ...round, votes: twice(round.votes) }]))).toContain(
+      `round ${round.id} holds two votes of one seat`,
+    )
+    expect(check(withRounds(twice([revealed])))).toContain(
+      `topic ${topic.id} keeps two revealed rounds`,
+    )
+    expect(check(withRounds([round], { ...topic, state: 'queued' }))).toContain(
+      `queued topic ${topic.id} has a round`,
+    )
+    expect(check(withRounds([revealed], { ...topic, state: 'skipped' }))).toContain(
+      `skipped topic ${topic.id} had a reveal`,
+    )
+    expect(check(withRounds([round], { ...topic, state: 'done' }))).toContain(
+      `done topic ${topic.id} has no revealed round`,
+    )
+  })
 })
