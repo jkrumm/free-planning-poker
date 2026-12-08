@@ -43,10 +43,6 @@ msgstr "Name speichern"
 msgid "Off"
 msgstr "Aus"
 
-#: ../../apps/room/src/features/settings/profile-settings.tsx
-msgid "A new avatar applies from your next join."
-msgstr "Ein neuer Avatar gilt ab deinem nächsten Beitritt."
-
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Only for you, on this device."
 msgstr "Nur für dich, auf diesem Gerät."
@@ -54,10 +50,6 @@ msgstr "Nur für dich, auf diesem Gerät."
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Calm mode"
 msgstr "Ruhemodus"
-
-#: ../../apps/room/src/features/settings/profile-settings.tsx
-msgid "Your avatar"
-msgstr "Dein Avatar"
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Vibration"
@@ -98,10 +90,6 @@ msgstr "Töne"
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "View"
 msgstr "Ansicht"
-
-#: ../../apps/room/src/features/settings/profile-settings.tsx
-msgid "Avatar"
-msgstr "Avatar"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Type at least one card."
@@ -166,10 +154,6 @@ msgstr "Modifizierte Fibonacci"
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "“{entry}” is no card. Use a number, or a name of up to 8 characters with its number, such as S=2."
 msgstr "„{entry}“ ist keine Karte. Nimm eine Zahl oder einen Namen mit bis zu 8 Zeichen und seiner Zahl, etwa S=2."
-
-#: ../../apps/room/src/features/settings/profile-settings.tsx
-msgid "New avatar"
-msgstr "Neuer Avatar"
 
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Wait before an automatic reveal"

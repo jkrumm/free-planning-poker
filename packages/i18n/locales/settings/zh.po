@@ -43,10 +43,6 @@ msgstr "保存名称"
 msgid "Off"
 msgstr "关闭"
 
-#: ../../apps/room/src/features/settings/profile-settings.tsx
-msgid "A new avatar applies from your next join."
-msgstr "新头像从你下次加入时生效。"
-
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Only for you, on this device."
 msgstr "仅对你生效，且仅限此设备。"
@@ -54,10 +50,6 @@ msgstr "仅对你生效，且仅限此设备。"
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Calm mode"
 msgstr "安静模式"
-
-#: ../../apps/room/src/features/settings/profile-settings.tsx
-msgid "Your avatar"
-msgstr "你的头像"
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Vibration"
@@ -98,10 +90,6 @@ msgstr "声音"
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "View"
 msgstr "视图"
-
-#: ../../apps/room/src/features/settings/profile-settings.tsx
-msgid "Avatar"
-msgstr "头像"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Type at least one card."
@@ -166,10 +154,6 @@ msgstr "修正斐波那契"
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "“{entry}” is no card. Use a number, or a name of up to 8 characters with its number, such as S=2."
 msgstr "“{entry}”不是有效的牌。请使用数字，或最多 8 个字符的名称加数值，例如 S=2。"
-
-#: ../../apps/room/src/features/settings/profile-settings.tsx
-msgid "New avatar"
-msgstr "换个头像"
 
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Wait before an automatic reveal"

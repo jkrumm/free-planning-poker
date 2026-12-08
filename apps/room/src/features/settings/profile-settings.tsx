@@ -1,31 +1,25 @@
-import { AvatarPicture } from '@fpp/table/avatar'
 import { useLingui } from '@lingui/react/macro'
 import { useControl } from 'basalt-ui'
-import { FormActionRow, FormField, FormSection, useLocalControl } from 'basalt-ui/controls'
+import { FormField, FormSection, useLocalControl } from 'basalt-ui/controls'
 import { Button } from 'basalt-ui/ui/button'
 import { ControlGroup } from 'basalt-ui/ui/control-group'
 import { Input } from 'basalt-ui/ui/input'
-import { useState } from 'react'
-import { useAppEnv } from '../../app-env.tsx'
 import { useRoomContext } from '../../shell/room-context.tsx'
 import { useRename } from '../../shell/use-rename.ts'
 
 /**
- * The profile this device keeps: the name, which also renames the seat, and the seed of the avatar. A seat's avatar is
- * set when it is minted (`hello`, `seat.join`) and no command changes it, so a new one applies from the next join.
+ * The profile this device keeps: the name, which also renames the seat.
  */
 export function ProfileSettings() {
   const { self } = useRoomContext()
-  return self === undefined ? null : <Group name={self.name} avatar={self.avatar} />
+  return self === undefined ? null : <Group name={self.name} />
 }
 
-function Group(props: { readonly name: string; readonly avatar: string }) {
-  const env = useAppEnv()
+function Group(props: { readonly name: string }) {
   const { t } = useLingui()
   const rename = useRename()
   const control = useLocalControl(props.name)
   const [name] = useControl(control)
-  const [seed, setSeed] = useState(() => env.store.profile.get()?.avatar ?? props.avatar)
   return (
     <div data-testid="settings-profile">
       <FormSection title={t`Your profile`} description={t`What the others see of you.`}>
@@ -53,34 +47,6 @@ function Group(props: { readonly name: string; readonly avatar: string }) {
             )}
           </FormField>
         </form>
-        <FormActionRow
-          label={t`Avatar`}
-          description={t`A new avatar applies from your next join.`}
-          action={
-            <div className="flex items-center gap-3">
-              <AvatarPicture
-                seed={seed}
-                label={t`Your avatar`}
-                data-testid="avatar-picture"
-                className="size-12 shrink-0"
-              />
-              <Button
-                data-testid="avatar-reroll"
-                onClick={() => {
-                  const next = env.newAvatar()
-                  const profile = env.store.profile.get() ?? {
-                    name: props.name,
-                    avatar: props.avatar,
-                  }
-                  env.store.profile.set({ ...profile, avatar: next })
-                  setSeed(next)
-                }}
-              >
-                {t`New avatar`}
-              </Button>
-            </div>
-          }
-        />
       </FormSection>
     </div>
   )

@@ -1,6 +1,6 @@
 ---
 title: "Settings"
-description: "Decks, automatic reveal, timer and reactions for the room; name, avatar, sound and view for you."
+description: "Decks, automatic reveal, timer and reactions for the room; name, sound and view for you."
 published: 2026-12-07
 order: 11
 feature: settings
@@ -30,7 +30,7 @@ A custom deck has up to 20 cards, separated by spaces or commas. Each card is a 
 
 ## Your profile
 
-Your **name** is kept on this device and shown at your seat. Your **avatar** is drawn for you; a new one applies from your next join.
+Your **name** is kept on this device and shown at your seat.
 
 ## This device
 
