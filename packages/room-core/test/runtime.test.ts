@@ -842,7 +842,7 @@ describe('seat presence in telemetry', () => {
     expect(seatEvents(room)).toEqual(['seat_joined', 'seat_joined', 'seat_left'])
   })
 
-  test('a seat that leaves inside its hold records seat_left once, and the ended hold adds none', async () => {
+  test('a seat that resumes and then leaves records seat_left once, and no hold adds another', async () => {
     const room = harness()
     const ada = await room.connect()
     const bo = await room.connect({ name: 'Bo' })
