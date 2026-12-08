@@ -68,6 +68,25 @@ describe('seat notices', () => {
     ])
   })
 
+  test('a seat the room removed is removed, not left', () => {
+    const kicked = new Set([seat(withAnna, 'Anna')])
+    expect(noticesBetween(withAnna, alone, [], ctx({ kicked }))).toEqual([
+      { kind: 'removed', first: 'Anna', others: 0, at: NOW },
+    ])
+    expect(noticesBetween(only(four, 3), alone, [], ctx({ kicked }))).toEqual([
+      { kind: 'left', first: 'Ben', others: 0, at: NOW },
+      { kind: 'removed', first: 'Anna', others: 0, at: NOW },
+    ])
+  })
+
+  test("one's own seat going is never news to oneself", () => {
+    const without: View = { ...withAnna, seats: withAnna.seats.slice(1) }
+    expect(noticesBetween(withAnna, without, [], ctx())).toEqual([])
+    expect(
+      noticesBetween(withAnna, without, [], ctx({ kicked: new Set([withAnna.self]) })),
+    ).toEqual([])
+  })
+
   test('a resume or a reclaim of a known index is none', () => {
     const resumed = presence(withAnna, 'Anna', 'active')
     expect(noticesBetween(presence(withAnna, 'Anna', 'gone'), resumed, [], ctx())).toEqual([])

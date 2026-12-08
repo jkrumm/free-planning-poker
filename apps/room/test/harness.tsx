@@ -191,6 +191,44 @@ function socketsOf(world: World, ip: string, opened: string[]): ClientPorts['Web
   } as unknown as ClientPorts['WebSocket']
 }
 
+/**
+ * Somebody else at the table with no screen: a room client alone. A page holds one toast host and one queue behind it,
+ * so a test that reads what one person is told gives only that person an app. `storage` brings the same seat back.
+ */
+export function joinGuest(
+  world: World,
+  options: { readonly name: string; readonly ip: string; readonly storage?: StorageLike },
+) {
+  const storage = options.storage ?? memoryStorage()
+  const client = createRoomClient({
+    slug: ADDRESS,
+    profile: { name: options.name, avatar: 'seed' },
+    origin: 'http://test.example',
+    ports: {
+      WebSocket: socketsOf(world, options.ip, []),
+      storage,
+      timers: {
+        now: world.clock.now,
+        setTimeout: (run, ms) => world.clock.schedule(world.clock.now() + ms, run),
+        clearTimeout: world.clock.cancel,
+      },
+      signals: { onOnline: () => () => {}, onVisible: () => () => {}, onHidden: () => () => {} },
+      random: random(options.ip.length + options.name.length).next,
+    },
+  })
+  const off = client.state.subscribe(() => {})
+  return {
+    storage,
+    client,
+    index: () => client.state.getSnapshot().view!.self,
+    /** Leaves the network without leaving the room, as a closed tab does. */
+    drop: () => {
+      off()
+      client.dispose()
+    },
+  }
+}
+
 export type Seat = {
   readonly container: HTMLElement
   readonly env: AppEnv

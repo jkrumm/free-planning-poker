@@ -257,6 +257,22 @@ describe('losing the connection', () => {
     expect(t.status()).toBe('reconnecting')
   })
 
+  test('kickedSeats names the seats the room removed since the last welcome', () => {
+    const t = start()
+    t.join()
+    const kicked = () => t.client.state.getSnapshot().kickedSeats
+    expect(kicked()).toEqual([])
+    const target = t.room.indexes[1]!
+    const [event] = t.room.run(0, { type: 'seat.kick', payload: { seat: target } })
+    t.sockets.last.serve({ frame: 'evt', seq: 2, ...event })
+    expect(kicked()).toEqual([target])
+    expect(t.client.state.getSnapshot().view?.seats.map((seat) => seat.index)).not.toContain(target)
+    t.sockets.last.end(1006)
+    t.clock.advance(2000)
+    t.join(3)
+    expect(kicked()).toEqual([])
+  })
+
   test('welcomedAt is the clock of the latest welcome', () => {
     const t = start()
     expect(t.client.state.getSnapshot().welcomedAt).toBeNull()
