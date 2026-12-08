@@ -14,6 +14,7 @@ export const MESSAGES: TableMessages = {
   voteFor: ({ card, selected }) => `Vote ${card.label}${selected ? ', selected' : ''}`,
   clear: 'Take back my vote',
   reveal: 'Reveal cards',
+  reset: 'Reset',
   cancel: 'Stop the countdown',
   revote: 'Vote again',
   next: 'Next topic',

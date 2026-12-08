@@ -180,25 +180,77 @@ describe('a spectator at the table', () => {
   })
 })
 
-describe('a docked table, whose host shows the round', () => {
-  test('draws no bar, no reveal, no vote again and no next topic, and keeps the hand', () => {
+describe('a docked table, whose host draws the round’s top strip', () => {
+  const resetsOf = (document: ReturnType<typeof render>) => buttons(document, MESSAGES.reset!)
+
+  test('draws no bar; while people vote the centre holds Reveal cards and a quiet Reset, and the hand stays', () => {
     const { view, now } = lastFrames.get('9-voting')!
     const document = render(view, now, CONTAINERS[1], true)
     expect(document.querySelector('header')).toBeNull()
-    expect(buttons(document, MESSAGES.reveal)).toHaveLength(0)
     expect(document.querySelector('[data-testid="deck"]')).not.toBeNull()
-  })
-
-  test('keeps Decide after the reveal and leaves voting again and going on to the host', () => {
-    const { view, now } = lastFrames.get('9-split-reveal')!
-    const document = render(view, now, CONTAINERS[1], true)
+    const [reveal] = buttons(document, MESSAGES.reveal)
+    expect(reveal?.getAttribute('data-testid')).toBe('centre-reveal')
+    expect(reveal?.hasAttribute('disabled')).toBe(false)
+    expect(resetsOf(document)).toHaveLength(1)
+    expect(resetsOf(document)[0]?.getAttribute('data-testid')).toBe('centre-reset')
     expect(buttons(document, MESSAGES.revote)).toHaveLength(0)
     expect(buttons(document, MESSAGES.next)).toHaveLength(0)
+  })
+
+  test('Reveal cards is secondary until every player voted, then primary', () => {
+    const open = lastFrames.get('9-voting')!
+    const before = buttons(render(open.view, open.now, CONTAINERS[1], true), MESSAGES.reveal)[0]!
+    const everyone = lastFrames.get('9-countdown')!
+    const after = buttons(
+      render(everyone.view, everyone.now, CONTAINERS[1], true),
+      MESSAGES.reveal,
+    )[0]!
+    expect(before.getAttribute('data-variant') ?? before.className).not.toBe(
+      after.getAttribute('data-variant') ?? after.className,
+    )
+  })
+
+  test('Reveal cards is disabled with no vote in', () => {
+    const { view, now } = lastFrames.get('9-voting')!
+    const round = view.activity.rounds.find((one) => one.id === view.activity.current)!
+    const none = {
+      ...view,
+      activity: {
+        ...view.activity,
+        rounds: view.activity.rounds.map((one) =>
+          one.id === round.id ? { ...one, votes: [] } : one,
+        ),
+      },
+    }
+    const [reveal] = buttons(render(none, now, CONTAINERS[1], true), MESSAGES.reveal)
+    expect(reveal?.hasAttribute('disabled')).toBe(true)
+  })
+
+  test('after the reveal the next steps are Vote again and Next topic, with Decide, and no Reset', () => {
+    const { view, now } = lastFrames.get('9-split-reveal')!
+    const document = render(view, now, CONTAINERS[1], true)
+    expect(buttons(document, MESSAGES.revote)[0]?.getAttribute('data-testid')).toBe('centre-revote')
+    expect(buttons(document, MESSAGES.next)[0]?.getAttribute('data-testid')).toBe('centre-next')
+    expect(resetsOf(document)).toHaveLength(0)
     expect(
       [...document.querySelectorAll('button')].some((button) =>
         button.getAttribute('aria-label')?.startsWith('Decide on '),
       ),
     ).toBe(true)
+  })
+
+  test('a decided topic offers no Vote again, only Next topic', () => {
+    const { view, now } = lastFrames.get('9-settled')!
+    const document = render(view, now, CONTAINERS[1], true)
+    expect(buttons(document, MESSAGES.revote)).toHaveLength(0)
+    expect(buttons(document, MESSAGES.next)).toHaveLength(1)
+  })
+
+  test('a table whose host gave no word for Reset draws no Reset', () => {
+    const { view, now } = lastFrames.get('9-voting')!
+    const document = render(view, now, CONTAINERS[1], true, { ...MESSAGES, reset: undefined })
+    expect(buttons(document, 'Reset')).toHaveLength(0)
+    expect(buttons(document, MESSAGES.reveal)).toHaveLength(1)
   })
 })
 
