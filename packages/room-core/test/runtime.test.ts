@@ -264,6 +264,58 @@ describe('one seat, several sockets', () => {
   })
 })
 
+describe('away is a seat whose every socket is hidden', () => {
+  const say = (presence: 'active' | 'away'): Command => ({
+    type: 'seat.setPresence',
+    payload: { presence },
+  })
+  async function twoTabs() {
+    const room = harness()
+    const first = await room.connect()
+    const { seatToken } = room.welcome(first)
+    const second = await room.connect({ seatToken })
+    const watcher = await room.connect({ name: 'Bo' })
+    const mark = room.of(watcher).length
+    const changes = () => presenceChanges(room.of(watcher).slice(mark))
+    return { room, first, second, seatToken, changes }
+  }
+
+  test('one hidden tab of two leaves the seat active and publishes nothing', async () => {
+    const { room, first, changes } = await twoTabs()
+    expect(await room.send(first, say('away'))).toMatchObject({ frame: 'ack' })
+    expect(presenceOf(room, 'Ada')).toBe('active')
+    expect(changes()).toEqual([])
+  })
+
+  test('both tabs hidden turn the seat away once, one back turns it active', async () => {
+    const { room, first, second, changes } = await twoTabs()
+    await room.send(first, say('away'))
+    await room.send(second, say('away'))
+    expect(presenceOf(room, 'Ada')).toBe('away')
+    expect(changes()).toEqual(['away'])
+    await room.send(first, say('active'))
+    expect(changes()).toEqual(['away', 'active'])
+  })
+
+  test('closing the visible tab leaves the hidden one: the seat turns away', async () => {
+    const { room, first, second, changes } = await twoTabs()
+    await room.send(first, say('away'))
+    room.runtime.closed(second)
+    expect(presenceOf(room, 'Ada')).toBe('away')
+    expect(changes()).toEqual(['away'])
+  })
+
+  test('a socket welcomed while the seat is away turns it active, its welcome saying so', async () => {
+    const { room, first, second, seatToken, changes } = await twoTabs()
+    await room.send(first, say('away'))
+    await room.send(second, say('away'))
+    const third = await room.connect({ seatToken })
+    expect(presenceOf(room, 'Ada')).toBe('active')
+    expect(changes()).toEqual(['away', 'active'])
+    expect(room.welcome(third).view).toEqual(project(room.state(), room.welcome(third).seat))
+  })
+})
+
 describe('presence and the heartbeat', () => {
   test('a lost seat stays active for the 3 s grace: at 2_999 ms it is active and nothing is published', async () => {
     const room = harness()

@@ -122,6 +122,7 @@ export function memoryStorage(initial: Record<string, string> = {}): MemoryStora
 export function signalsOf() {
   const online = new Set<() => void>()
   const visible = new Set<() => void>()
+  const hidden = new Set<() => void>()
   return {
     signals: {
       onOnline: (listener: () => void) => {
@@ -132,9 +133,14 @@ export function signalsOf() {
         visible.add(listener)
         return () => void visible.delete(listener)
       },
+      onHidden: (listener: () => void) => {
+        hidden.add(listener)
+        return () => void hidden.delete(listener)
+      },
     },
     goOnline: () => online.forEach((listener) => listener()),
     show: () => visible.forEach((listener) => listener()),
+    hide: () => hidden.forEach((listener) => listener()),
   }
 }
 
