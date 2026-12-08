@@ -8,7 +8,6 @@ import {
   Command,
   Ellipsis,
   LayoutGrid,
-  MessageSquare,
   PanelRight,
   Settings2,
 } from 'lucide-react'
@@ -81,7 +80,7 @@ function Help(props: {
               data-testid="help-feedback"
               onClick={() => props.onOpenPanel(feedback.feature)}
             >
-              <MessageSquare aria-hidden />
+              <PanelRight aria-hidden />
               {feedback.title}
             </MenuItem>
           )}
