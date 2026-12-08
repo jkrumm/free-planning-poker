@@ -86,7 +86,7 @@ describe('the layout', () => {
           expect(problems).toEqual([])
         })
 
-  // A button is 32 px high and two lines keep 8 px between them.
+  // A button is 32 px high and two lines keep 8 px between them; the grouped Decide line is 44 px tall (stepsHeight).
   test('360 x 640, a split reveal: every line of the next steps and the result over them lie inside the box', () => {
     const split: [LayoutInput['settles'], boolean, number][] = [
       [{ count: 2, grouped: true }, false, 2],
@@ -108,6 +108,7 @@ describe('the layout', () => {
         expect(stepLines(input)).toBe(lines)
         expect(inside(actions, box)).toBe(true)
         expect(actions.h).toBeGreaterThanOrEqual(lines * 32 + (lines - 1) * 8)
+        if (settles?.grouped) expect(actions.h).toBeGreaterThanOrEqual(44 + 40)
         expect(overlap(panel, actions)).toBe(false)
         // A head and a row of the result stay over the steps, and the table does not move for them.
         expect(panel.h).toBeGreaterThanOrEqual(60)
