@@ -134,10 +134,10 @@ A rule that can be checked is a check, not a sentence. All of these run in `make
 | When | Runs | Budget |
 |-|-|-|
 | On commit (lefthook) | oxfmt check and oxlint on staged files | 2 s |
-| Before every push | `make check-fast`: format check, lint, types, boundaries, core tests, 50 simulator seeds and 100 client seeds, the unit tests of every package | 60 s |
+| Before every push | `make check-fast`: format check, lint, types, boundaries, core tests, 50 simulator seeds and 100 client seeds, the unit tests of every package (the arena's run in `make arena`), no test file over 3 s | 60 s |
 | On demand | `make check`: `check-fast` plus the server and fault tests against Postgres, the build and the interface tests (`make ui-test`, Docker). `make e2e` (native processes on a private Postgres, no Docker) and `make load` (Docker) are separate targets that run through `factory slot run` | CI runs `make check` and the end-to-end suite on every pull request; a lead reruns a heavy suite locally only to reproduce a CI failure. The load test is nightly and on demand, never part of the gate |
 
-Every test target writes a JUnit file to `$FACTORY_JUNIT_DIR` when that variable is set, and no JUnit file when it is not. The factory sets it inside a slot, so it measures duration and flake rate per step; CI and a bare local run skip the report.
+Every test target writes a JUnit file to `$FACTORY_JUNIT_DIR` when that variable is set, and no JUnit file when it is not, except the unit tier, which always writes one for its per-file time gate (`coverage/unit-junit.xml` otherwise). The factory sets it inside a slot, so it measures duration and flake rate per step.
 
 ## CI
 
