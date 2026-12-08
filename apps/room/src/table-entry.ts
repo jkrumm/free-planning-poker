@@ -90,6 +90,7 @@ export function tableMessages(locale: string): TableMessages {
     },
     clear: t`Take back my vote`,
     reveal: t`Reveal cards`,
+    reset: t`Reset`,
     cancel: t`Cancel the reveal`,
     revote: t`Vote again`,
     next: t`Next topic`,
@@ -175,6 +176,8 @@ export function commandOf(intent: Intent, view: View): Command | null {
       return { type: 'poker.clearVote', payload: { round } }
     case 'reveal':
       return { type: 'poker.reveal', payload: { round } }
+    case 'reset':
+      return { type: 'poker.reset', payload: { round } }
     case 'cancel':
       return { type: 'poker.cancelReveal', payload: { round } }
     case 'settle':

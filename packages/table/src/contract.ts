@@ -34,6 +34,8 @@ export type Intent =
   | { readonly type: 'vote'; readonly card: Card }
   | { readonly type: 'clear' }
   | { readonly type: 'reveal' }
+  /** Start the round again while people vote: every card goes back. */
+  | { readonly type: 'reset' }
   /** Stop the countdown to an automatic reveal. */
   | { readonly type: 'cancel' }
   /** Decide the revealed round on a card that has a number. */
@@ -53,6 +55,7 @@ export const INTENT_TYPES: readonly IntentType[] = [
   'vote',
   'clear',
   'reveal',
+  'reset',
   'cancel',
   'settle',
   'revote',
@@ -170,6 +173,8 @@ export type TableMessages = {
   readonly voteFor: (input: { readonly card: Card; readonly selected: boolean }) => string
   readonly clear: string
   readonly reveal: string
+  /** "Reset": the quiet button under the reveal. Optional: without it a table offers no reset. */
+  readonly reset?: string
   readonly cancel: string
   readonly revote: string
   readonly next: string
@@ -237,10 +242,9 @@ export type TableProps = {
   /** Reactions and pokes in flight, oldest first. */
   readonly effects: readonly TableEffect[]
   /**
-   * The host draws the round's own strip beside the table (the room's round dock): the topic, the round and the timer,
-   * the reveal and the countdown's cancel, voting again and the next topic. The table then leaves those out and gives
-   * the top strip's room to the felt; it keeps the cards, the hand, the reactions, the result and Decide. Absent: the
-   * table draws them all.
+   * The host draws the round's top strip beside the table (the room's round dock): the topic, the round and the timer.
+   * The table then leaves that strip out and gives its room to the felt; it keeps every action in its centre. Absent:
+   * the table draws the strip itself.
    */
   readonly docked?: boolean
   /** No sound, tick or confetti before this, on the clock of `now`: the host sets it after its own reconnect. */

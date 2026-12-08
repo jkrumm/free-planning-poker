@@ -357,6 +357,10 @@ msgstr "{low} to {high}"
 msgid "here"
 msgstr "here"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Reset"
+msgstr "Reset"
+
 #: ../../apps/room/src/shell/bar.tsx
 msgid "Your rooms"
 msgstr "Your rooms"

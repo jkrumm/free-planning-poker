@@ -34,7 +34,7 @@ import {
   type SeatIndex,
   type VoteView,
 } from '@fpp/room-core/types'
-import { seatStatus, summarize } from '@fpp/room-core/view'
+import { roundStatus, seatStatus, summarize } from '@fpp/room-core/view'
 import type { TableProps } from './contract.ts'
 import { Back, Face, cardVars } from './card.tsx'
 import { Celebration } from './celebration.tsx'
@@ -540,11 +540,13 @@ function Felt({
             ? messages.progress({ voted: round.votes.length, players: players.length })
             : messages.countdown(seconds)}
         </p>
-        {docked ? null : (
+        <span className={styles.nextStep}>
           <span className={styles.potActions}>
+            {/* Emphasised once nobody is left to wait for: an earlier reveal is the exception. */}
             <Button
-              variant="primary"
+              variant={roundStatus(view, now).everyoneVoted ? 'primary' : 'secondary'}
               size={wide ? 'md' : 'sm'}
+              data-testid="centre-reveal"
               disabled={round.votes.length === 0}
               onClick={() => onIntent({ type: 'reveal' })}
             >
@@ -561,13 +563,22 @@ function Felt({
               </Button>
             )}
           </span>
-        )}
+          {messages.reset === undefined ? null : (
+            <Button
+              variant="ghost"
+              size="sm"
+              data-testid="centre-reset"
+              onClick={() => onIntent({ type: 'reset' })}
+            >
+              {messages.reset}
+            </Button>
+          )}
+        </span>
       </>
     )
   }
 
-  // The next steps: vote again, decide on one of the cards the round offers, or go on. A docked table leaves voting
-  // again and going on to the host's strip and keeps Decide.
+  // The next steps: vote again, decide on one of the cards the round offers, or go on.
   // On a wide box they stand under the middle of the table, and give way where the reactions at the strip's end
   // need the room (a narrow box, long words).
   const actionsAt: Vars = {
@@ -579,8 +590,12 @@ function Felt({
     '--d': turning ? DELAY.outcome : DELAY.none,
   }
   const again =
-    decided === null && !docked ? (
-      <Button variant="secondary" onClick={() => onIntent({ type: 'revote' })}>
+    decided === null ? (
+      <Button
+        variant="secondary"
+        data-testid="centre-revote"
+        onClick={() => onIntent({ type: 'revote' })}
+      >
         {messages.revote}
       </Button>
     ) : null
@@ -615,27 +630,28 @@ function Felt({
         </ButtonGroup>
       </span>
     )
-  const actions =
-    revealed && !(docked && candidates.length === 0) ? (
-      <div
-        className={cx(
-          styles.at,
-          styles.actions,
-          wide ? styles.actionsRow : styles.actionsFill,
-          turning && styles.fadeIn,
-        )}
-        style={actionsAt}
+  const actions = revealed ? (
+    <div
+      className={cx(
+        styles.at,
+        styles.actions,
+        wide ? styles.actionsRow : styles.actionsFill,
+        turning && styles.fadeIn,
+      )}
+      style={actionsAt}
+    >
+      {/* A narrow box has the cards to decide on in a line of their own, over the other two, and reads so. */}
+      {wide ? again : settles}
+      {wide ? settles : again}
+      <Button
+        variant="primary"
+        data-testid="centre-next"
+        onClick={() => onIntent({ type: 'next' })}
       >
-        {/* A narrow box has the cards to decide on in a line of their own, over the other two, and reads so. */}
-        {wide ? again : settles}
-        {wide ? settles : again}
-        {docked ? null : (
-          <Button variant="primary" onClick={() => onIntent({ type: 'next' })}>
-            {messages.next}
-          </Button>
-        )}
-      </div>
-    ) : null
+        {messages.next}
+      </Button>
+    </div>
+  ) : null
 
   const decide = useCallback((card: Card) => onIntent({ type: 'settle', card }), [onIntent])
   const dealing = play && marks.turn === 'fresh'
