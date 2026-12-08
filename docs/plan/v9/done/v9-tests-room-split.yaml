@@ -4,6 +4,8 @@ seat:
   role: lead
 needs:
   - v9-tests-unit-lanes
+issue: 5839
+outcome: done
 facts:
   why: |-
     apps/room/test/room.test.tsx holds 81 tests in 2659 lines and took 62.7 s in a run on the mini on 2026-12-08 (bun test --parallel=4 with the JUnit reporter, load average 33 to 38): the longest file of the unit tier and its critical path, because with four workers the tier's wall time cannot go below the longest file. Row v9-tests-unit-lanes fails check-fast on a file over 3 s and exempts room.test.tsx with a ceiling that only goes down; this row removes that exemption. The rule that kept one file (apps/room/AGENTS.md:50, "a second rendering file hung CI after the first unregistered the DOM") dates from before the unit tier ran each file in a fresh global (Makefile:28-30, docs/development.md:41), so it is checked again and replaced. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): tests: the unit tier at most 15 s with no test file over 3 s, a lean suite that validates what matters.
