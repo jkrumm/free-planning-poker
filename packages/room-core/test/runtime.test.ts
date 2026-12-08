@@ -787,9 +787,106 @@ describe('what the runtime reports to telemetry', () => {
     expect(room.telemetry.resumes.count).toBe(1)
     expect(room.runtime.stats()).toEqual({ connections: 1, rooms: 1 })
     await room.runtime.drain()
-    expect(room.telemetry.events).toEqual(['room_loaded', 'round_revealed', 'room_released'])
+    expect(room.telemetry.events).toEqual([
+      'room_loaded',
+      'seat_joined',
+      'round_revealed',
+      'room_released',
+    ])
     expect(room.telemetry.ended).toEqual([1])
     expect(room.telemetry.handoffs.length).toBe(1)
+  })
+})
+
+describe('seat presence in telemetry', () => {
+  const seatEvents = (room: ReturnType<typeof harness>) =>
+    room.telemetry.events.filter((event) => event.startsWith('seat_'))
+  const presenceOf = (room: ReturnType<typeof harness>, seat: number) =>
+    room.state().seats.find((candidate) => candidate.index === seat)?.presence
+
+  test('a first hello records seat_joined once, and a resume with its token records none', async () => {
+    const room = harness()
+    const ada = await room.connect()
+    const { seatToken } = room.welcome(ada)
+    expect(seatEvents(room)).toEqual(['seat_joined'])
+    room.runtime.closed(ada)
+    await room.connect({ seatToken })
+    expect(seatEvents(room)).toEqual(['seat_joined'])
+  })
+
+  test('a seat that leaves records seat_left', async () => {
+    const room = harness()
+    await room.connect()
+    const bo = await room.connect({ name: 'Bo' })
+    await room.send(bo, { type: 'seat.leave', payload: {} })
+    expect(seatEvents(room)).toEqual(['seat_joined', 'seat_joined', 'seat_left'])
+  })
+
+  test('a hold that ends records seat_left once', async () => {
+    const room = harness()
+    await room.connect()
+    const bo = await room.connect({ name: 'Bo' })
+    room.runtime.closed(bo)
+    await room.advance(RUNTIME_LIMITS.holdMs)
+    expect(presenceOf(room, 1)).toBe('gone')
+    expect(seatEvents(room)).toEqual(['seat_joined', 'seat_joined', 'seat_left'])
+    await room.advance(RUNTIME_LIMITS.holdMs)
+    expect(seatEvents(room)).toEqual(['seat_joined', 'seat_joined', 'seat_left'])
+  })
+
+  test('a seat that leaves inside its hold records seat_left once, and the ended hold adds none', async () => {
+    const room = harness()
+    await room.connect()
+    const bo = await room.connect({ name: 'Bo' })
+    const { seatToken } = room.welcome(bo)
+    room.runtime.closed(bo)
+    await room.advance(RUNTIME_LIMITS.graceMs)
+    const again = await room.connect({ seatToken })
+    await room.send(again, { type: 'seat.leave', payload: {} })
+    await room.advance(RUNTIME_LIMITS.holdMs)
+    expect(seatEvents(room).filter((event) => event === 'seat_left')).toHaveLength(1)
+  })
+
+  test('a seat kicked with no socket records seat_kicked', async () => {
+    const room = harness()
+    const ada = await room.connect()
+    const bo = await room.connect({ name: 'Bo' })
+    room.runtime.closed(bo)
+    await room.send(ada, { type: 'seat.kick', payload: { seat: 1 as SeatIndex } })
+    expect(seatEvents(room)).toEqual(['seat_joined', 'seat_joined', 'seat_kicked'])
+  })
+
+  test('a seat that came back after it showed reconnecting records seat_reconnected, by its token', async () => {
+    const room = harness()
+    await room.connect()
+    const bo = await room.connect({ name: 'Bo' })
+    const { seatToken } = room.welcome(bo)
+    room.runtime.closed(bo)
+    await room.advance(RUNTIME_LIMITS.graceMs)
+    expect(presenceOf(room, 1)).toBe('reconnecting')
+    await room.connect({ seatToken })
+    expect(seatEvents(room)).toEqual(['seat_joined', 'seat_joined', 'seat_reconnected'])
+  })
+
+  test('a seat that came back after it showed reconnecting records seat_reconnected, by its name', async () => {
+    const room = harness()
+    await room.connect()
+    const bo = await room.connect({ name: 'Bo' })
+    room.runtime.closed(bo)
+    await room.advance(RUNTIME_LIMITS.graceMs)
+    await room.connect({ name: 'Bo' })
+    expect(seatEvents(room)).toEqual(['seat_joined', 'seat_joined', 'seat_reconnected'])
+  })
+
+  test('a seat back inside the grace records nothing', async () => {
+    const room = harness()
+    await room.connect()
+    const bo = await room.connect({ name: 'Bo' })
+    const { seatToken } = room.welcome(bo)
+    room.runtime.closed(bo)
+    await room.advance(RUNTIME_LIMITS.graceMs - 1)
+    await room.connect({ seatToken })
+    expect(seatEvents(room)).toEqual(['seat_joined', 'seat_joined'])
   })
 })
 
