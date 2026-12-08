@@ -4,9 +4,9 @@
  * asks of a host is built here: the messages from the catalogue, the preferences, the view with the own vote as the
  * person sees it, and the command each intent becomes.
  *
- * The table's `now` is the device clock (docs/v9/ARCHITECTURE.md, Client): the view's deadlines are the server's times,
- * and the protocol carries no clock of its own yet. The client's effects reach the table as they arrive, and a reaction
- * the table throws goes out as an effect (`fxOf`).
+ * The table's `now` is the server's clock (docs/v9/ARCHITECTURE.md, Client; `useRoomClock`), as the view's deadlines
+ * are. The client's effects reach the table as they arrive, stamped on the device's clock, which no table reads, and a
+ * reaction the table throws goes out as an effect (`fxOf`).
  */
 import type { Prefs, RoomEffect } from '@fpp/room-client'
 import { type Card, type Command, type Fx, type View } from '@fpp/room-core/types'

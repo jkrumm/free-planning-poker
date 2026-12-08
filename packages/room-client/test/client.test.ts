@@ -285,8 +285,10 @@ describe('losing the connection', () => {
       })
     }
     const again = () => {
-      t.sockets.last.end(1006)
-      t.clock.advance(30_000)
+      const lost = t.sockets.last
+      lost.end(1006)
+      // To the next socket and no further: one left unopened is given up too.
+      while (t.sockets.last === lost) t.clock.advance(100)
     }
     expect(offset()).toBe(0)
     welcomeAfterRoundTrip(40_000)

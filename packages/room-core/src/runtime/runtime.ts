@@ -610,6 +610,7 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
       seatToken: token,
       seq: room.seq,
       view: project(room.state, index),
+      serverNow: clock.now(),
     })
   }
 
