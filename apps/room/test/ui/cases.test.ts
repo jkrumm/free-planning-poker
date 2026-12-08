@@ -62,24 +62,32 @@ test('STATES selects by a part of the name or by a glob', () => {
   expect(selectCases(ALL_CASES, '')).toBe(ALL_CASES)
 })
 
-test("the pull request's set is the screenshot cases and four translated languages on five states: 270 to 290 cases, every baseline kept", () => {
-  const names = pullRequestCases(ALL_CASES).map(nameOf)
-  expect(names.length).toBeGreaterThanOrEqual(270)
-  expect(names.length).toBeLessThanOrEqual(290)
-  for (const item of ALL_CASES.filter((each) => each.shot)) expect(names).toContain(nameOf(item))
+test("the pull request's set leaves the 18 status shots at 1920 px to the nightly: 260 to 270 cases, every other baseline kept", () => {
+  const names = new Set(pullRequestCases(ALL_CASES).map(nameOf))
+  expect(names.size).toBeGreaterThanOrEqual(260)
+  expect(names.size).toBeLessThanOrEqual(270)
+  const left = ALL_CASES.filter((item) => item.shot && !names.has(nameOf(item))).map(nameOf)
+  expect(left.toSorted()).toEqual(
+    STATUSES.flatMap((status) =>
+      ['dark', 'light'].map((theme) => `room--status-${status}--1920--${theme}`),
+    ).toSorted(),
+  )
 })
 
-test("the pull request's set keeps every screenshot case and drops every other case outside its language states", () => {
+test("the pull request's set drops every case without a screenshot outside its language states", () => {
   const wanted = PR_LANGUAGE_STATES.flatMap((state) =>
     SWEPT.filter((locale) => locale !== 'pseudo').map(
       (locale) => `${state}--360--light--${locale}`,
     ),
   )
   expect(wanted).toHaveLength(20)
-  expect(ALL_CASES.map(nameOf)).toEqual(expect.arrayContaining(wanted))
-  expect(pullRequestCases(ALL_CASES).map(nameOf)).toEqual(
-    ALL_CASES.filter((item) => item.shot || wanted.includes(nameOf(item))).map(nameOf),
-  )
+  const names = ALL_CASES.map(nameOf)
+  expect(names).toEqual(expect.arrayContaining(wanted))
+  expect(
+    pullRequestCases(ALL_CASES)
+      .filter((item) => !item.shot)
+      .map(nameOf),
+  ).toEqual(wanted.toSorted((a, b) => names.indexOf(a) - names.indexOf(b)))
 })
 
 test('the step image builds on the pinned image', () => {
