@@ -111,6 +111,15 @@ export function stepLines({ settles }: LayoutInput): number {
   return offered + 1
 }
 
+/**
+ * The height of the next steps: a line is `lineH`, except the group of cards to decide on, which is 44 px tall (a
+ * thumb's target, the buttons of the group in table.module.css).
+ */
+export function stepsHeight(input: LayoutInput, lineH: number): number {
+  const grouped = input.settles !== undefined && input.settles.count > 0 && input.settles.grouped
+  return grouped ? 44 + lineH : stepLines(input) * lineH
+}
+
 const clamp = (low: number, value: number, high: number) => Math.min(high, Math.max(low, value))
 const round = (value: number) => Math.round(value)
 const even = (value: number) => Math.round(value / 2) * 2
@@ -480,7 +489,17 @@ function seatTable(area: Rect, wide: boolean, players: number) {
  * The dock part, from its top: a row of reactions, then the hand in two rows, where the cards to decide on and the
  * outcome stand once revealed. A card is pressed in a box at least 44 px each way and drawn smaller inside it.
  */
-const DOCK = { pad: 4, react: 44, gap: 8, hit: 44, cellW: 52, cellH: 52, insetX: 4, insetY: 2 }
+const DOCK = {
+  pad: 4,
+  react: 44,
+  gap: 8,
+  hit: 44,
+  cellW: 52,
+  cellH: 52,
+  insetX: 4,
+  insetY: 2,
+  keyHint: 6,
+}
 
 /** The hand of the dock part in a box this wide: its cards in a row, and rows enough for them. */
 function dockHand(width: number, handCount: number) {
@@ -500,7 +519,7 @@ function dockHand(width: number, handCount: number) {
  */
 export function dockHeight(width: number, handCount: number): number {
   const rows = Math.max(2, dockHand(width, handCount).rows)
-  return 2 * DOCK.pad + DOCK.react + DOCK.gap + rows * DOCK.cellH
+  return DOCK.pad + DOCK.react + DOCK.gap + rows * DOCK.cellH + DOCK.keyHint
 }
 
 /** The cards of a hand, row by row, each row centred on `centre`. */
@@ -634,7 +653,7 @@ export function layoutOf(input: LayoutInput): Layout {
   const mainW = wide ? box.w - 2 * pad - sideW - 20 : box.w - 2 * pad
   const stepsH = wide ? 44 : 40
   // Every line of the next steps on a narrow box takes its height from the result over them, never from the table.
-  const actionsH = stepsH * stepLines(input)
+  const actionsH = stepsHeight(input, stepsH)
   // On a narrow box the reactions are a row of their own at the head of the strip under the table; on a wide one
   // they stand at the end of that strip, beside the hand, which leaves them their room on both sides so it stays
   // under the middle of the table.

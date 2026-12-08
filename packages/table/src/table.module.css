@@ -830,7 +830,7 @@
 
 /*
  * A card's number is a narrow label, and the group's buttons overlap by a pixel: 48 px wide keeps a thumb's centre
- * on its own button, and 44 px tall is the thumb's target.
+ * on its own button. 44 px tall is the thumb's target, the row beneath it is next, and layout.ts reserves exactly it.
  */
 .decide button {
   min-inline-size: calc(var(--basalt-space) * 12);
