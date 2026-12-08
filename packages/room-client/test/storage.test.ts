@@ -41,6 +41,7 @@ describe('adopting v1', () => {
       language: null,
       panel: null,
       panelWidth: null,
+      notices: true,
     })
     expect(store.deviceId()).toBe(V1.userId)
     expect(store.recent.list()).toEqual([
@@ -56,7 +57,7 @@ describe('adopting v1', () => {
     for (const [key, value] of Object.entries(V1)) expect(storage.getItem(key)).toBe(value)
     for (const key of ['profile', 'device', 'recent'])
       expect(json(storage, `fpp:v9:${key}`)['v']).toBe(1)
-    expect(json(storage, 'fpp:v9:prefs')['v']).toBe(3)
+    expect(json(storage, 'fpp:v9:prefs')['v']).toBe(4)
   })
 
   test('it happens once: a later change is not overwritten by what v1 still holds', () => {
@@ -71,6 +72,7 @@ describe('adopting v1', () => {
       language: 'de',
       panel: null,
       panelWidth: null,
+      notices: true,
     })
     open(storage).recent.remove('team-alpha')
     const again = open(storage)
@@ -101,9 +103,10 @@ describe('adopting v1', () => {
       language: 'fr',
       panel: null,
       panelWidth: null,
+      notices: true,
     })
     store.prefs.set({ ...store.prefs.get(), haptics: false })
-    expect(json(storage, 'fpp:v9:prefs')).toMatchObject({ v: 3, haptics: false, calm: true })
+    expect(json(storage, 'fpp:v9:prefs')).toMatchObject({ v: 4, haptics: false, calm: true })
     expect(open(storage).prefs.get().haptics).toBe(false)
   })
 
@@ -240,7 +243,28 @@ describe('the panel a device remembers', () => {
     const storage = memoryStorage()
     const store = open(storage)
     store.prefs.set({ ...store.prefs.get(), panel: 'topics', panelWidth: 480 })
-    expect(json(storage, 'fpp:v9:prefs')).toMatchObject({ v: 3, panel: 'topics', panelWidth: 480 })
+    expect(json(storage, 'fpp:v9:prefs')).toMatchObject({ v: 4, panel: 'topics', panelWidth: 480 })
     expect(open(storage).prefs.get()).toMatchObject({ panel: 'topics', panelWidth: 480 })
+  })
+})
+
+describe('join and leave notices', () => {
+  test('a new device has them on', () => {
+    expect(open().prefs.get().notices).toBe(true)
+  })
+
+  test('prefs of an older schema read with them on', () => {
+    for (const v of [1, 2, 3]) {
+      const storage = memoryStorage({ 'fpp:v9:prefs': JSON.stringify({ v, sound: true }) })
+      expect(open(storage).prefs.get()).toMatchObject({ sound: true, notices: true })
+    }
+  })
+
+  test('a written off survives a reload', () => {
+    const storage = memoryStorage()
+    const store = open(storage)
+    store.prefs.set({ ...store.prefs.get(), notices: false })
+    expect(json(storage, 'fpp:v9:prefs')).toMatchObject({ v: 4, notices: false })
+    expect(open(storage).prefs.get().notices).toBe(false)
   })
 })
