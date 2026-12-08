@@ -95,6 +95,8 @@ export type RoomClientState = {
   readonly clockOffset: number
   /** In status `changed-hands`: when this device remembers the room as created, and when the address's room was. */
   readonly changedHands: { readonly remembered: number; readonly found: number } | null
+  /** The seats the room removed since the last `welcome`: the view alone does not say why a seat is gone. */
+  readonly kickedSeats: readonly SeatIndex[]
   /** Reactions and pokes of the last `EFFECT_TTL_MS`, oldest first. */
   readonly effects: readonly RoomEffect[]
 }
@@ -156,6 +158,7 @@ const INITIAL: RoomClientState = {
   closeCode: null,
   build: null,
   welcomedAt: null,
+  kickedSeats: [],
   clockOffset: 0,
   codeRefused: false,
   pausedUntil: null,
@@ -656,6 +659,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
       view: frame.view,
       seq: frame.seq,
       welcomedAt: arrivedAt,
+      kickedSeats: [],
       // The server read its clock about halfway through the round trip. One without `serverNow` leaves the device's.
       clockOffset:
         typeof frame.serverNow === 'number'
@@ -727,7 +731,13 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
       next = ownCard(next, rest.payload.round)
     lastSeq = frame.seq
     if (next === view) return set({ seq: lastSeq })
-    set({ view: next, seq: lastSeq })
+    set({
+      view: next,
+      seq: lastSeq,
+      ...(rest.type === 'seat.kicked'
+        ? { kickedSeats: [...state.kickedSeats, rest.payload.seat] }
+        : {}),
+    })
     const room = next.room
     if (
       room.name !== view.room.name ||

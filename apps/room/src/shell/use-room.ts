@@ -17,6 +17,7 @@ const CONNECTING: RoomClientState = {
   closeCode: null,
   build: null,
   welcomedAt: null,
+  kickedSeats: [],
   clockOffset: 0,
   codeRefused: false,
   pausedUntil: null,

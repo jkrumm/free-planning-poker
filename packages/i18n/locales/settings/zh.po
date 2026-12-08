@@ -67,6 +67,10 @@ msgstr "网格"
 msgid "Automatic"
 msgstr "自动"
 
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "Join and leave notices"
+msgstr "加入和离开提示"
+
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "{count, plural, one {# second} other {# seconds}}"
 msgstr "{count, plural, other {# 秒}}"

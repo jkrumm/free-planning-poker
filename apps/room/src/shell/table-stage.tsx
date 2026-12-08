@@ -1,4 +1,4 @@
-import { currentRound } from '@fpp/room-core/view'
+import { currentRound, NOTICE_QUIET_MS } from '@fpp/room-core/view'
 import { useLingui } from '@lingui/react'
 import { Suspense, useRef, useSyncExternalStore } from 'react'
 import { useAppEnv } from '../app-env.tsx'
@@ -36,6 +36,9 @@ export function TableStage() {
   const round = view === null ? null : currentRound(view)
   const counting = round !== null && (round.countdown !== null || round.timerEndsAt !== null)
   const now = useRoomClock(counting ? TICK_MS : null)
+  // Nothing sounds right after the person's own welcome: what the view brings then is not news. On the room's clock.
+  const quietUntil =
+    state.welcomedAt === null ? null : state.welcomedAt + NOTICE_QUIET_MS + state.clockOffset
   // A theme of `system` follows the system while the room is open, as basalt-ui's provider does for the page.
   const dark = useSyncExternalStore(env.watchSystem, env.prefersDark)
   const reducedMotion = useSyncExternalStore(env.watchSystem, env.prefersReducedMotion)
@@ -67,6 +70,7 @@ export function TableStage() {
             }}
             effects={tableEffects(state.effects)}
             docked
+            {...(quietUntil === null ? {} : { quietUntil })}
             {...(Center === undefined ? {} : { center: <Center /> })}
           />
           <Drawn />

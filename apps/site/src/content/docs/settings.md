@@ -37,4 +37,5 @@ Your **name** is kept on this device and shown at your seat.
 - **Calm mode:** no reactions, no confetti, no sound and no movement.
 - **Sound:** short sounds for a card, the reveal, consensus, a poke and a new arrival.
 - **Vibration:** a short tick when your card lands. Android only.
+- **Join and leave notices:** on by default; a [message when somebody joins, leaves or is removed](/docs/join-and-leave).
 - **View:** automatic, table or grid.

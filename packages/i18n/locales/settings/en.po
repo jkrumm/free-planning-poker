@@ -67,6 +67,10 @@ msgstr "Grid"
 msgid "Automatic"
 msgstr "Automatic"
 
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "Join and leave notices"
+msgstr "Join and leave notices"
+
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "{count, plural, one {# second} other {# seconds}}"
 msgstr "{count, plural, one {# second} other {# seconds}}"

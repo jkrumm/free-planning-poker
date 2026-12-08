@@ -67,6 +67,10 @@ msgstr "Grille"
 msgid "Automatic"
 msgstr "Automatique"
 
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "Join and leave notices"
+msgstr "Avis d’arrivée et de départ"
+
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "{count, plural, one {# second} other {# seconds}}"
 msgstr "{count, plural, one {# seconde} many {# secondes} other {# secondes}}"
