@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { checkTimes, parseJunit } from './unit-times.ts'
+import { checkTimes, hostSlack, parseJunit } from './unit-times.ts'
 
 // A file's suite as bun writes it with --parallel: name and file are the path, a describe block's suite nests inside.
 const suite = (file: string, time: string) =>
@@ -42,6 +42,7 @@ describe('the unit tier times', () => {
     const failures = checkTimes({
       xml: XML,
       exempt: EXEMPT,
+      slack: 1,
       rerun: (file) => {
         rerun.push(file)
         return 3.2
@@ -52,24 +53,34 @@ describe('the unit tier times', () => {
   })
 
   test('passes a file that is under its limit alone: the host was loaded', () => {
-    expect(checkTimes({ xml: XML, exempt: EXEMPT, rerun: () => 1.2 })).toEqual([])
+    expect(checkTimes({ xml: XML, exempt: EXEMPT, slack: 1, rerun: () => 1.2 })).toEqual([])
   })
 
   test('holds an exempt file to its ceiling', () => {
     const xml = report(suite('src/exempt.test.ts', '8.5'))
-    expect(checkTimes({ xml, exempt: EXEMPT, rerun: () => 8.4 })).toEqual([
+    expect(checkTimes({ xml, exempt: EXEMPT, slack: 1, rerun: () => 8.4 })).toEqual([
       'src/exempt.test.ts: 8.4 s (limit 8 s)',
     ])
   })
 
+  test('multiplies the limit on a host with more processes than cores, and in CI', () => {
+    expect(hostSlack({ ci: false, load: 4, cores: 12 })).toBe(1)
+    expect(hostSlack({ ci: false, load: 30, cores: 12 })).toBe(2.5)
+    expect(hostSlack({ ci: true, load: 1, cores: 4 })).toBe(3)
+    expect(checkTimes({ xml: XML, exempt: EXEMPT, slack: 2.5, rerun: () => 7 })).toEqual([])
+    expect(checkTimes({ xml: XML, exempt: EXEMPT, slack: 1.1, rerun: () => 3.4 })).toEqual([
+      'src/slow.test.ts: 3.4 s (limit 3 s, × 1.1 on this host)',
+    ])
+  })
+
   test('fails a file whose second run fails, with the time of the first', () => {
-    expect(checkTimes({ xml: XML, exempt: EXEMPT, rerun: () => undefined })).toEqual([
+    expect(checkTimes({ xml: XML, exempt: EXEMPT, slack: 1, rerun: () => undefined })).toEqual([
       'src/slow.test.ts: 3.4 s (limit 3 s), and its run alone failed',
     ])
   })
 
   test('fails a report that names no file, so a changed format cannot pass', () => {
-    expect(checkTimes({ xml: report(), exempt: EXEMPT, rerun: () => 0 })).toEqual([
+    expect(checkTimes({ xml: report(), exempt: EXEMPT, slack: 1, rerun: () => 0 })).toEqual([
       'the report names no test file',
     ])
   })
@@ -87,9 +98,9 @@ describe('the unit tier times', () => {
 
   test('the script exits 1 and names the slow file and its time', () => {
     // No such file, so its run alone fails at once.
-    const run = script(report(suite('scripts/no-such-file.test.ts', '3.4')))
+    const run = script(report(suite('scripts/no-such-file.test.ts', '340')))
     expect(run.exitCode).toBe(1)
-    expect(run.stderr.toString()).toContain('scripts/no-such-file.test.ts: 3.4 s (limit 3 s)')
+    expect(run.stderr.toString()).toContain('scripts/no-such-file.test.ts: 340.0 s (limit 3 s')
   })
 
   test('the script exits 0 when every file is within the limit', () => {

@@ -10,7 +10,7 @@ The languages and the message catalogues, in a package of their own so the site 
 | `src/activate.ts` | loads a language's catalogue files and activates it on an `i18n` instance |
 | `lingui.config.ts` | the catalogues: `locales/<feature>/<language>.po` for each `apps/room/src/features/<feature>`, `locales/app` for the rest |
 | `locales/` | the catalogue files, committed; English is the source and all six are complete; the fixed terms are in `docs/v9/glossary-i18n.md` |
-| `scripts/messages.ts` | the message check, run by `make check-fast` |
+| `scripts/messages.ts` | the message check, run by `make check-fast`; its planted-fault tests (`messages.planted.test.ts`) run in `make check` |
 
 ## Adding a message
 
