@@ -234,6 +234,20 @@ export type Seat = {
   readonly unmount: () => Promise<void>
 }
 
+/**
+ * happy-dom lays nothing out, so every box measures 0 px. A seat opened with a width has its room's frame measure that
+ * width (`data-width` on the seat's container), so the shell takes the layout of that container (src/shell/layout.ts).
+ */
+const measure = Object.getOwnPropertyDescriptor(Element.prototype, 'getBoundingClientRect')
+  ?.value as (this: Element) => DOMRect
+HTMLElement.prototype.getBoundingClientRect = function getBoundingClientRect(this: HTMLElement) {
+  const width =
+    this.dataset['testid'] === 'room'
+      ? this.closest<HTMLElement>('[data-width]')?.dataset['width']
+      : undefined
+  return width === undefined ? measure.call(this) : new DOMRect(0, 0, Number(width), 800)
+}
+
 /** One browser tab: an app of its own at `path`, with its own storage, on the world's network. */
 export async function openSeat(
   world: World,
@@ -265,6 +279,13 @@ export async function openSeat(
     readonly ahead?: number
     /** What the device remembers before the page opens. */
     readonly remember?: (store: LocalStore) => void
+    /** The width of the room's container in px; 1280 by default, where the panel rail stands and pushes the table. */
+    readonly width?: number
+    /**
+     * The rail's panel the device remembers (`null`: closed, as on a new device). People by default, so a test reads the
+     * people list without opening it first.
+     */
+    readonly panel?: string | null
     /** The room's features, where a test hands in a registry of its own. */
     readonly features?: readonly RoomFeature[]
   },
@@ -294,6 +315,10 @@ export async function openSeat(
   const store = createLocalStore({ storage, now: world.clock.now, random: randomFloat })
   if (options.profile !== undefined)
     store.profile.set({ name: options.profile, avatar: options.avatar ?? 'seed' })
+  store.prefs.set({
+    ...store.prefs.get(),
+    panel: options.panel === undefined ? 'people' : options.panel,
+  })
   options.remember?.(store)
   const requests: Seat['requests'] = []
   const historyReads: Seat['requests'] = []
@@ -364,6 +389,7 @@ export async function openSeat(
     caught: routeErrorRecorder(telemetry),
   })
   const container = document.createElement('div')
+  container.dataset['width'] = String(options.width ?? 1280)
   document.body.append(container)
   const root: Root = createRoot(container)
   await act(async () => {

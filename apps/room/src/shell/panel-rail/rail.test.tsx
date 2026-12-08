@@ -1,0 +1,182 @@
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { act as flush } from 'react'
+import { registerDom, unregisterDom } from '../../../test/dom.ts'
+
+// React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
+registerDom()
+const { ADDRESS, createWorld, openSeat } = await import('../../../test/harness.tsx')
+const { anywhere, press } = await import('../../../test/helpers.ts')
+
+beforeAll(registerDom)
+afterAll(unregisterDom)
+
+describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
+  type Tab = Awaited<ReturnType<typeof openSeat>>
+  const path = `/room/${ADDRESS}`
+  /** The rail's button of a panel: Settings keeps the bar's old id, the others are `open-panel`. */
+  const icon = (seat: Tab, panel: string) =>
+    seat.byId('rail').querySelector<HTMLElement>(`button[data-panel="${panel}"]`)!
+  const shown = (seat: Tab) => seat.allById('panel').map((panel) => panel.dataset['panel'])
+  const marked = (seat: Tab) =>
+    [...seat.byId('rail').querySelectorAll<HTMLElement>('button[aria-pressed="true"]')].map(
+      (button) => button.dataset['panel'],
+    )
+  /** The count stands beside its button, which it describes. */
+  const badge = (seat: Tab, panel: string) =>
+    icon(seat, panel).parentElement!.querySelector<HTMLElement>('[data-testid="rail-badge"]')
+  /** The panels the room menu lists, opened and closed again. */
+  const inMenu = async (world: ReturnType<typeof createWorld>, seat: Tab) => {
+    await seat.click(seat.byId('room-menu'))
+    const listed = [
+      ...document.querySelectorAll<HTMLElement>('[role="menu"] [data-testid="open-panel"]'),
+    ].map((item) => item.dataset['panel'])
+    await press(world, 'Escape')
+    return listed
+  }
+
+  test('from 700 px four icons open one panel at a time, closed on a new device and remembered on it', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, { path, ip: '192.0.2.120', profile: 'Ann', panel: null })
+    expect(
+      [...ann.byId('rail').querySelectorAll<HTMLElement>('button')].map(
+        (button) => button.dataset['panel'],
+      ),
+    ).toEqual(['people', 'topics', 'insights', 'settings'])
+    expect(shown(ann)).toEqual([])
+    // The people list is a panel now: nothing of it stands beside or under the table.
+    expect(ann.maybeById('seats')).toBeNull()
+    expect(marked(ann)).toEqual([])
+
+    await ann.click(icon(ann, 'people'))
+    expect(shown(ann)).toEqual(['people'])
+    expect(ann.byId('seats')).toBeDefined()
+    expect(marked(ann)).toEqual(['people'])
+    await ann.click(icon(ann, 'topics'))
+    expect(shown(ann)).toEqual(['topics'])
+    expect(ann.byId('topic-queue')).toBeDefined()
+    expect(ann.maybeById('seats')).toBeNull()
+    await ann.click(icon(ann, 'settings'))
+    expect(shown(ann)).toEqual(['settings'])
+    expect(marked(ann)).toEqual(['settings'])
+    expect(ann.byId('panel').contains(ann.byId('settings-sheet'))).toBe(true)
+    expect(ann.env.store.prefs.get().panel).toBe('settings')
+    // The marked icon closes its panel.
+    await ann.click(icon(ann, 'settings'))
+    expect(shown(ann)).toEqual([])
+    expect(ann.env.store.prefs.get().panel).toBeNull()
+    await ann.click(icon(ann, 'insights'))
+    expect(ann.stored()).toContain('insights')
+    // The bar keeps no settings button and its menu no panel but the feedback form.
+    expect(ann.allById('open-settings')).toEqual([icon(ann, 'settings')])
+    expect(await inMenu(world, ann)).toEqual(['feedback'])
+    await ann.unmount()
+  })
+
+  test('P, T, I and S open their panel, backslash closes it, and Escape in a panel goes back to the table', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, { path, ip: '192.0.2.121', profile: 'Ann', panel: null })
+    expect(ann.byId('room').dataset['keys']).toBe('ready')
+    await press(world, 'p')
+    expect(shown(ann)).toEqual(['people'])
+    await press(world, 't')
+    expect(shown(ann)).toEqual(['topics'])
+    await press(world, 'i')
+    expect(shown(ann)).toEqual(['insights'])
+    await press(world, 's')
+    expect(shown(ann)).toEqual(['settings'])
+    await press(world, '\\')
+    expect(shown(ann)).toEqual([])
+    expect(ann.env.store.prefs.get().panel).toBeNull()
+
+    await press(world, 't')
+    await flush(async () => ann.byId('topic-paste').focus())
+    await press(world, 'Escape')
+    expect(document.activeElement).toBe(ann.byId('table'))
+    expect(shown(ann)).toEqual(['topics'])
+    await ann.unmount()
+  })
+
+  test('People counts the spectators and Topics the topics without a final value; a zero shows no badge', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, { path, ip: '192.0.2.122', profile: 'Ann', panel: 'topics' })
+    const ben = await openSeat(world, { path, ip: '192.0.2.123', profile: 'Ben' })
+    expect(badge(ann, 'people')).toBeNull()
+    await ben.click(ben.byId('role-toggle'))
+    expect(badge(ann, 'people')?.dataset['count']).toBe('1')
+    expect(badge(ann, 'people')?.textContent).toContain('1 spectator')
+
+    const open = () => Number(badge(ann, 'topics')?.dataset['count'] ?? 0)
+    const before = open()
+    await ann.type(ann.byId('topic-paste'), 'Checkout\nSearch')
+    await ann.submit(ann.byId('topic-paste'))
+    expect(open()).toBe(before + 2)
+    expect(badge(ann, 'topics')?.textContent).toContain(`${before + 2} open topics`)
+    await ann.click(ann.allById('card').find((card) => card.dataset['card'] === '5')!)
+    await ann.click(ann.byId('reveal'))
+    await ann.click(ann.allById('final-value').find((card) => card.dataset['card'] === '5')!)
+    expect(open()).toBe(before + 1)
+    await ann.unmount()
+    await ben.unmount()
+  })
+
+  test('?panel= opens its panel for the visit and stores nothing; summary is none, feedback marks no icon', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path: `${path}?panel=insights`,
+      ip: '192.0.2.124',
+      profile: 'Ann',
+      panel: null,
+    })
+    expect(shown(ann)).toEqual(['insights'])
+    expect(marked(ann)).toEqual(['insights'])
+    expect(ann.env.store.prefs.get().panel).toBeNull()
+    const ben = await openSeat(world, {
+      path: `${path}?panel=summary`,
+      ip: '192.0.2.125',
+      profile: 'Ben',
+      panel: null,
+    })
+    expect(shown(ben)).toEqual([])
+    const cleo = await openSeat(world, {
+      path: `${path}?panel=feedback`,
+      ip: '192.0.2.126',
+      profile: 'Cleo',
+      panel: null,
+    })
+    expect(shown(cleo)).toEqual(['feedback'])
+    expect(cleo.byId('feedback-form')).toBeDefined()
+    expect(marked(cleo)).toEqual([])
+    for (const seat of [ann, ben, cleo]) await seat.unmount()
+  })
+
+  test('from 1280 px an open panel pushes the table, below it floats over the table at a width the table leaves', async () => {
+    const world = createWorld()
+    const wide = await openSeat(world, { path, ip: '192.0.2.127', profile: 'Ann', width: 1280 })
+    expect(wide.byId('panel').dataset['docking']).toBe('push')
+    expect(wide.byId('panel').style.getPropertyValue('--rail-panel-w')).toBe('400px')
+    const regular = await openSeat(world, { path, ip: '192.0.2.128', profile: 'Ben', width: 1000 })
+    expect(regular.byId('panel').dataset['docking']).toBe('float')
+    expect(regular.byId('panel').style.getPropertyValue('--rail-panel-w')).toBe('320px')
+    await wide.unmount()
+    await regular.unmount()
+  })
+
+  test('below 700 px nothing moves: no rail, the people list in the page, settings and panels as sheets', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path,
+      ip: '192.0.2.129',
+      profile: 'Ann',
+      width: 360,
+      panel: 'topics',
+    })
+    expect(ann.maybeById('rail')).toBeNull()
+    expect(shown(ann)).toEqual([])
+    expect(ann.byId('seats')).toBeDefined()
+    await ann.click(ann.byId('open-settings'))
+    expect(anywhere('settings-sheet').closest('[role="dialog"]')).not.toBeNull()
+    await press(world, 'Escape')
+    expect(await inMenu(world, ann)).toEqual(['topics', 'insights', 'feedback'])
+    await ann.unmount()
+  })
+})
