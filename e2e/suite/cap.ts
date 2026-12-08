@@ -7,14 +7,15 @@
  */
 export const JOURNEY_CAP = 39
 
-const OPENS_A_TEST = /^[ \t]*test(?:\(\s*(?<title>\S)|\.(?:fail|only)\(\s*(?<modified>['"`]))/gm
+// `test.fail()` without an argument annotates a running test and opens none.
+const OPENS_A_TEST = /^[ \t]*test(?:\.(?:fail|only))?\(\s*(?<title>[^\s)])/gm
 
 export const checkCap = (sources: Readonly<Record<string, string>>, cap: number) => {
   const counted = Object.entries(sources)
     .toSorted(([a], [b]) => a.localeCompare(b))
     .flatMap(([file, source]) =>
       [...source.matchAll(OPENS_A_TEST)].map((match) => {
-        const quote = match.groups?.['title'] ?? match.groups?.['modified']
+        const quote = match.groups?.['title']
         return {
           at: `${file}:${source.slice(0, match.index).split('\n').length}`,
           journeys: quote === "'" || quote === '"' ? 1 : 2,

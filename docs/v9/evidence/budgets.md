@@ -79,7 +79,7 @@ The room's two figures are of the build. In a browser (Chromium against a local 
 
 ## Time in CI
 
-The size gates take under a second each. Job `site` grew from 67 to 81 s to 183 to 187 s with the twelve lab runs, and job `lab-room` takes 104 to 128 s beside the end-to-end shards. Neither is on the longest path of a run, which is job `ui` (705 to 963 s on 2026-12-07), so a pull request's wall clock does not move. That clock was already 15 to 20 minutes, over the 8 minutes of `../ENGINEERING.md`, Targets.
+The size gates take under a second each. Job `site` grew from 67 to 81 s to 183 to 187 s with the twelve lab runs, and job `lab-room` takes 104 to 128 s beside the two end-to-end shards of that time. Neither is on the longest path of a run, which is job `ui` (705 to 963 s on 2026-12-07), so a pull request's wall clock does not move. That clock was already 15 to 20 minutes, over the 8 minutes of `../ENGINEERING.md`, Targets.
 
 ## What it replaced
 
