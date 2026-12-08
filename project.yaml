@@ -24,6 +24,9 @@ steps:
   # The server tier: each test starts a private PostgreSQL cluster from PG_BIN_DIR (the step image has PostgreSQL 16; CI proves 18).
   # remote: true because it needs nothing the step image lacks: bun of packageManager and the PostgreSQL 16 binaries.
   test-server: { make: test-server, remote: true }
+  # The gate before every push: the mini alone. On a step host type-aware oxlint over apps/api could not start tsgolint
+  # (Cannot allocate memory) on a tree that is green on the mini, and `factory-files` is skipped there (no factory CLI).
+  check-fast: { make: check-fast, remote: false }
   # The room's interface tests (make ui-test): Playwright's pinned image with bun on top (apps/room/test/ui/step.Dockerfile), the
   # tests run in it directly, so the step needs no Docker daemon. remote: true because nothing later reads what it writes
   # (ui-shots, ui-results); a red there reruns on the mini, which keeps them. Both platforms are named: the arm64 baselines also match on amd64 (checked under emulation, 301 of 302 cases; the one miss was a renderer crash).
