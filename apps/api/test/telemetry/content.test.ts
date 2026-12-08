@@ -4,7 +4,7 @@
  * Everything the API exports (spans, metrics, log records, structured lines) is searched for a marker, and the contract
  * attributes of the estate are asserted on what it does export.
  */
-import { describe, expect, test } from 'bun:test'
+import { beforeAll, describe, expect, test } from 'bun:test'
 import { DEFAULT_SETTINGS } from '@fpp/room-core/server'
 import { parseAccessCode, parseDeck, parseSlug } from '@fpp/room-core/types'
 import { ATTR, EVENT, METRIC, METRIC_LABELS, NAMESPACE, SERVICE, SPAN } from '@fpp/telemetry/names'
@@ -17,9 +17,13 @@ import { hello, join, TestClient } from '../contract/client.ts'
 import { startServer, type Started } from '../contract/harness.ts'
 import { ENV } from '../support.ts'
 
+const PLAY_TIMEOUT_MS = 30_000
+
 const MARK = {
   alice: 'Zq7AliceMark',
   bob: 'Zq7BobMark',
+  carol: 'Zq7CarolMark',
+  dana: 'Zq7DanaMark',
   slug: 'zq7-slugmark',
   voteA: 'zq7va',
   voteB: 'zq7vb',
@@ -142,6 +146,29 @@ async function playRound(): Promise<Exported> {
       seatToken: bob.welcome.seatToken,
     })
     open.push(back.client)
+
+    // Carol's socket is lost: alice hears her seat turn reconnecting once the grace has passed, then carol comes back.
+    const carol = await join(room.url(MARK.slug), { name: MARK.carol, code: MARK.code })
+    open.push(carol.client)
+    carol.client.close()
+    await carol.client.closed
+    await alice.next(
+      'evt',
+      (frame) => frame.type === 'seat.presenceChanged' && frame.payload.presence === 'reconnecting',
+    )
+    const carolBack = await join(room.url(MARK.slug), {
+      name: MARK.carol,
+      seatToken: carol.welcome.seatToken,
+    })
+    open.push(carolBack.client)
+    carolBack.client.send({ frame: 'cmd', id: 'l1', type: 'seat.leave', payload: {} })
+    // A seat that leaves is closed with 1000 at once, so its ack is never read: the close is the answer.
+    await carolBack.client.closed
+
+    const dana = await join(room.url(MARK.slug), { name: MARK.dana, code: MARK.code })
+    open.push(dana.client)
+    alice.send({ frame: 'cmd', id: 'k1', type: 'seat.kick', payload: { seat: dana.welcome.seat } })
+    await alice.next('ack', (frame) => frame.id === 'k1')
   } finally {
     for (const client of open) client.close()
     await room.stop()
@@ -151,14 +178,16 @@ async function playRound(): Promise<Exported> {
 
 describe('the content of what the API exports', () => {
   let exported: Exported
+  // One played session serves the tests here: a seat's grace passes in real time, so the session takes seconds.
+  beforeAll(async () => {
+    exported = await playRound()
+  }, PLAY_TIMEOUT_MS)
 
   test('a full round exports no display name, slug, vote value, topic, key, code or device id', async () => {
-    exported = await playRound()
     expect(leaksIn(exported, MARKERS)).toEqual([])
   })
 
   test('what it exports is named by the registry, and startTelemetry gets the estate contract', async () => {
-    exported = await playRound()
     expect(exported.spans.length).toBeGreaterThanOrEqual(5)
     for (const span of exported.spans) expect(span['name']).toBe(SPAN.COMMAND)
     expect(exported.logs.length).toBeGreaterThan(0)
@@ -175,7 +204,6 @@ describe('the content of what the API exports', () => {
   })
 
   test("a command's span continues the trace of the frame's traceparent", async () => {
-    exported = await playRound()
     const continued = exported.spans.filter((span) => span['traceId'] === TRACE)
     expect(continued.length).toBe(1)
     expect(continued[0]?.['parentSpanId']).toBe(PARENT)
@@ -187,7 +215,6 @@ describe('the content of what the API exports', () => {
   })
 
   test('every metric of Measurement is exported, with build and fixed enums as its only labels', async () => {
-    exported = await playRound()
     const rows = metricRows(exported)
     const names = new Set(rows.map((row) => row.descriptor.name))
     for (const metric of Object.values(METRIC)) expect(names).toContain(metric.name)
@@ -206,7 +233,6 @@ describe('the content of what the API exports', () => {
   })
 
   test('the room lifecycle and the reveal are log events with trace ids where a command caused them', async () => {
-    exported = await playRound()
     const events = exported.logs.map((log) => attr(log, ATTR.EVENT_NAME))
     expect(events).toContain(EVENT.ROOM_LOADED)
     expect(events).toContain(EVENT.ROUND_REVEALED)
@@ -216,6 +242,17 @@ describe('the content of what the API exports', () => {
     )
     expect(revealed?.['traceId']).toMatch(/^[0-9a-f]{32}$/)
     expect(revealed?.['body']).toBe(EVENT.ROUND_REVEALED)
+  })
+
+  test('the four seat events are log events of the session, named by the registry', async () => {
+    const events = exported.logs.map((log) => attr(log, ATTR.EVENT_NAME))
+    for (const name of [
+      EVENT.SEAT_JOINED,
+      EVENT.SEAT_LEFT,
+      EVENT.SEAT_KICKED,
+      EVENT.SEAT_RECONNECTED,
+    ])
+      expect(events).toContain(name)
   })
 
   test('the guard fires: a slug given to a span attribute, a log attribute or a room id is found', async () => {
