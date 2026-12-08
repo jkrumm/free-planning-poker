@@ -347,6 +347,8 @@ export type WelcomeFrame = {
   readonly seatToken: string
   readonly seq: number
   readonly view: View
+  /** The server's clock as it sent this welcome. Absent from a server older than this field. */
+  readonly serverNow?: number
 }
 
 export type CmdFrame = {

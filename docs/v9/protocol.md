@@ -13,7 +13,7 @@ The exact reference of the room protocol, version 1. `docs/v9/ARCHITECTURE.md`, 
 - Every `cmd` carries a client message id. A repeated id of an accepted command, one that changed nothing included, is answered with `ack` again and applied once; the room remembers the latest 256.
 - Every event is identical for all seats and never carries a hidden vote. A seat reads its own hidden card only from its own `welcome` view, its own command, or an `own` frame to its other sockets.
 - `fx` frames carry no `seq`, are never stored and are dropped for slow consumers.
-- Unknown fields and unknown types are ignored by both sides. Times are milliseconds since the epoch, except `at` in a result, which is ISO 8601. Ids of topics, rounds and results are UUID v7, minted by the server.
+- Unknown fields and unknown types are ignored by both sides. Times are milliseconds since the epoch on the server's clock, except `at` in a result, which is ISO 8601; `welcome` says what that clock reads (`serverNow`). Ids of topics, rounds and results are UUID v7, minted by the server.
 - Maximum payload 16 KB, per-message deflate off, `Origin` checked before the upgrade, application heartbeat every 25 s: the server pings every seated socket and closes any socket that sent nothing for 60 s. The client pings its welcomed socket every 15 s and replaces it when no frame at all arrives within 8 s of a ping.
 - Each seated socket has a token bucket of 10 frames refilled at 5 per second, every frame counted. A `cmd` over it is answered `nack rate_limited`, an `fx` within 2 s of the seat's last one is dropped, and the tenth refused frame within 10 s closes the socket with 4008.
 
@@ -25,7 +25,7 @@ Client to server, first frame. `v` (protocol version, 1), `build`, `name` (1 to 
 
 ### `welcome`
 
-Server to client. `v`, `build`, `seat` (this seat's index), `seatToken`, `seq` (the room's current), `view` (the full view for this seat, see The view). Example: [`frames/welcome.json`](../../packages/room-core/fixtures/v1/frames/welcome.json).
+Server to client. `v`, `build`, `seat` (this seat's index), `seatToken`, `seq` (the room's current), `view` (the full view for this seat, see The view), and optionally `serverNow` (the server's clock as it sends the frame; a server older than the field omits it). A client counts every deadline of the view on that clock: its offset is `serverNow` minus the middle of the time it sent `hello` and the time the `welcome` arrived, and `0` without the field. Example: [`frames/welcome.json`](../../packages/room-core/fixtures/v1/frames/welcome.json).
 
 ### `cmd`
 

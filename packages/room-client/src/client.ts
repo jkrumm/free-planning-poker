@@ -91,6 +91,8 @@ export type RoomClientState = {
   readonly pausedUntil: number | null
   /** When the last `welcome` arrived, on the client's clock, `null` before any. */
   readonly welcomedAt: number | null
+  /** Milliseconds to add to the client's clock to read the server's: from the last `welcome`, `0` before any. */
+  readonly clockOffset: number
   /** In status `changed-hands`: when this device remembers the room as created, and when the address's room was. */
   readonly changedHands: { readonly remembered: number; readonly found: number } | null
   /** Reactions and pokes of the last `EFFECT_TTL_MS`, oldest first. */
@@ -154,6 +156,7 @@ const INITIAL: RoomClientState = {
   closeCode: null,
   build: null,
   welcomedAt: null,
+  clockOffset: 0,
   codeRefused: false,
   pausedUntil: null,
   changedHands: null,
@@ -190,6 +193,8 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
   let generation = 0
   let welcomed = false
   let heard = 0
+  /** When the socket's `hello` went out: one end of the round trip its `welcome` closes. */
+  let helloAt = 0
   /** The seat is leaving of its own accord, here or in another tab: the 1000 that follows is no loss. */
   let leaving = false
   let sentToken: string | null = null
@@ -291,7 +296,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     confirmed = null
     lastSeq = 0
     if (slug !== undefined) store.seat.clear(slug)
-    set({})
+    set({ clockOffset: 0 })
     const primary = state.view?.room.slug
     if (primary !== undefined) store.seat.clear(primary)
     failPending('lost')
@@ -433,6 +438,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     ws.onopen = () => {
       if (mine !== generation) return
       heard = timers.now()
+      helloAt = heard
       transmit(hello())
     }
     ws.onmessage = (message) => {
@@ -644,11 +650,17 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     adoptOwn(frame.view)
     // A rename the page missed while it was away leaves the address it last saw behind.
     const former = state.view?.room.slug
+    const arrivedAt = timers.now()
     set({
       status: 'live',
       view: frame.view,
       seq: frame.seq,
-      welcomedAt: timers.now(),
+      welcomedAt: arrivedAt,
+      // The server read its clock about halfway through the round trip. One without `serverNow` leaves the device's.
+      clockOffset:
+        typeof frame.serverNow === 'number'
+          ? Math.round(frame.serverNow - (helloAt + arrivedAt) / 2)
+          : 0,
       codeRefused: false,
       build: typeof frame.build === 'string' ? frame.build : null,
     })

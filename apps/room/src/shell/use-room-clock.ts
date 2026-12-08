@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useAppEnv } from '../app-env.tsx'
+import { useRoomContext } from './room-context.tsx'
 
-/** The room's clock: the device's, read again every `everyMs` and left alone while that is `null`, so a quiet part renders nothing. */
+/** The room's clock, which is the server's: the device's plus the offset the last welcome gave, read again every `everyMs` and left alone while that is `null`, so a quiet part renders nothing. */
 export function useRoomClock(everyMs: number | null): number {
   const { timers } = useAppEnv().ports
+  const { clockOffset } = useRoomContext().state
   const [now, setNow] = useState(() => timers.now())
   useEffect(() => {
     if (everyMs === null) return
@@ -17,5 +19,5 @@ export function useRoomClock(everyMs: number | null): number {
   }, [everyMs, timers])
   // The tick's state lags by up to one tick, and by the whole quiet time on the render that starts counting: never older
   // than the clock.
-  return everyMs === null ? timers.now() : Math.max(now, timers.now())
+  return (everyMs === null ? timers.now() : Math.max(now, timers.now())) + clockOffset
 }

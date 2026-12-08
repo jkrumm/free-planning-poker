@@ -261,6 +261,8 @@ export async function openSeat(
     readonly reducedMotion?: boolean
     /** The client's lookup before `hello`; a seat without one connects at once. */
     readonly lookup?: ClientPorts['lookup']
+    /** How far the device's clock is ahead of the server's, in ms. */
+    readonly ahead?: number
     /** What the device remembers before the page opens. */
     readonly remember?: (store: LocalStore) => void
     /** The room's features, where a test hands in a registry of its own. */
@@ -276,7 +278,7 @@ export async function openSeat(
   const summaryReads: Seat['requests'] = []
   for (const [key, value] of Object.entries(options.storage ?? {})) storage.setItem(key, value)
   const timers = {
-    now: world.clock.now,
+    now: () => world.clock.now() + (options.ahead ?? 0),
     setTimeout: (run: () => void, ms: number) => world.clock.schedule(world.clock.now() + ms, run),
     clearTimeout: world.clock.cancel,
   }
