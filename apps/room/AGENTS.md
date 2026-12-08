@@ -13,7 +13,7 @@ The room app: a Vite SPA, client only, served by the API under `/room` and `/_ro
 | `src/table-entry.ts` | the one module that imports a table: messages, preferences, the view and the command of each intent |
 | `src/own-view.ts` | `tableView`: the view with the own card as the person sees it; the table and the round features read it |
 | `src/features/<name>/` | one feature each, with `feature.tsx` exporting `feature`; `home` also holds the `/room` page (`home-page.tsx`, mounted by its route); `lobby` holds `/room/new` and not-found and is no room feature |
-| `test/`, `test/ui/` | component tests on happy-dom with the real runtime (`harness.tsx`); the interface harness in Chromium (`make ui-test`) |
+| `test/`, `test/ui/` | what the component tests on happy-dom share (`harness.tsx`, the real runtime; `helpers.ts`); the interface harness in Chromium (`make ui-test`) |
 
 ## Adding a feature
 
@@ -47,7 +47,7 @@ A row that touches the interface adds each screen's state to `test/ui/cases.ts` 
 
 ## Tests
 
-- A test file that renders imports `./dom.ts` first and loads `./harness.tsx` with a dynamic `import()` after it: React decides at load time whether the page supports `input` events.
+- A test file that renders imports `registerDom` from `test/dom.ts` (by its relative path), calls it at the top and only then loads `test/harness.tsx` with a dynamic `import()`: React decides at load time whether the page supports `input` events.
 - **One render test file per feature, beside its code**: `src/features/<name>/<name>.test.tsx`, the shell's in `src/shell`. A file over the unit tier's 3 s (`scripts/unit-times.ts`) splits by part (`<name>-<part>.test.tsx`) and gets no `EXEMPT` entry. What two files share is `test/helpers.ts`, loaded like the harness. Each file calls `registerDom` in `beforeAll` and `unregisterDom` in `afterAll`, which leaves the window open (`test/dom.ts`), so a plain `bun test apps/room` runs them all in one process.
 - `openSeat(world, { features })` hands the shell another registry; `test/sample-features` is a feature as a row adds one.
 - Time moves with `world.advance(ms)`; no test sleeps. Type with `seat.type`, submit with `seat.submit`: happy-dom does not submit a form on a button's click. A sheet or the palette renders outside the seat's container: query `document`.
