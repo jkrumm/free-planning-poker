@@ -4,6 +4,8 @@ seat:
   role: lead
 needs:
   - v9-room-centre
+issue: 5838
+outcome: done
 facts:
   why: |-
     The table draws seats, felt, pot, hand, reactions and result in one box whose height is a fixed 640 px (apps/room/src/shell/table-stage.tsx:48 over the layout floor at packages/table/src/layout.ts:4), and the hand sits inside that box (packages/table/src/table.tsx:665-708) and moves with the strip under the felt when the box is lower (layout.ts:439-477). On a phone, where bar, strip and dock leave less than 640 px, a host cannot pin the hand to the thumb and let the felt scroll: the two are one component. The phone rows need one dock of the same height in every phase and a felt that may scroll at 30 seats (owner 2026-12-08, mobile memo acceptance 2 and 3). Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): the phone needs a pinned bottom dock with a smaller hand in the thumb zone, and a boxed table that scrolls.
