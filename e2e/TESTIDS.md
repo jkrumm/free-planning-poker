@@ -26,6 +26,7 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `settings-sheet` | the settings sheet |
 | `settings-section` | one section of it; `data-section` is the feature |
 | `theme` | the colour scheme switch in the settings sheet (system, light, dark) |
+| `connection-slot` | the notice of a lost connection or a restarting server, over the top of the table |
 | `notice` | a command the room refused or that went nowhere offline |
 | `room-notice` | a passing line a feature shows above the table, such as a poke aimed at you |
 | **Home (/room)** | |

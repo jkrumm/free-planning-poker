@@ -192,7 +192,7 @@ export function RoomShell(props: { readonly slug: string; readonly children: Rea
           />
           {/* A phone gives the table's hand the height: less air above the table (e2e/polish, one thumb). */}
           <main
-            className={`flex min-w-0 flex-1 flex-col gap-4 ${layout === 'narrow' && open ? 'px-4 pt-1 pb-4' : 'p-4'}`}
+            className={`relative flex min-w-0 flex-1 flex-col gap-4 ${layout === 'narrow' && open ? 'px-4 pt-1 pb-4' : 'p-4'}`}
           >
             {notice === null || notice.session !== room.session ? null : (
               <Alert tone="warn" data-testid="notice">
@@ -218,7 +218,16 @@ export function RoomShell(props: { readonly slug: string; readonly children: Rea
             )}
             {open ? (
               <>
-                {Screen === undefined ? null : <Screen />}
+                {/* The connection's notice lies over the table's top margin: nothing moves when it comes or goes. The alert's
+                    tint is see-through, so the slot paints the page behind it. */}
+                {Screen === undefined ? null : (
+                  <div
+                    data-testid="connection-slot"
+                    className="absolute inset-x-4 top-2 z-sticky rounded-inset bg-background"
+                  >
+                    <Screen />
+                  </div>
+                )}
                 {props.children}
                 <div className="flex items-start gap-4">
                   <div className="flex min-w-0 flex-1 flex-col gap-4">

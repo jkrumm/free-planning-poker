@@ -192,9 +192,11 @@ describe('losing the connection', () => {
     // A connection that stays 60 s counts the next loss as a first one.
     sockets.last.open()
     sockets.last.serve(welcomeFrame(table1.view(0), 1))
-    clock.advance(30_000)
-    sockets.last.serve({ frame: 'ping' })
-    clock.advance(30_000)
+    // A frame every 8 s answers each of the client's pings.
+    for (let beat = 0; beat < 8; beat += 1) {
+      clock.advance(8000)
+      sockets.last.serve({ frame: 'ping' })
+    }
     const before = sockets.sockets.length
     sockets.last.end(1006)
     clock.advance(500)
@@ -216,17 +218,54 @@ describe('losing the connection', () => {
     expect(t.sockets.sockets.length).toBe(sockets + 1)
   })
 
-  test('60 s of silence ends a connection; a ping keeps it', () => {
+  test('a welcomed connection pings every 15 s, and any frame within 8 s keeps it', () => {
     const t = start()
     t.join()
-    const sockets = t.sockets.sockets.length
-    t.clock.advance(40_000)
-    t.sockets.last.serve({ frame: 'ping' })
-    expect(t.sockets.last.sent.at(-1)).toEqual({ frame: 'pong' })
-    t.clock.advance(40_000)
-    expect(t.sockets.sockets.length).toBe(sockets)
-    t.clock.advance(20_000 + 500)
-    expect(t.sockets.sockets.length).toBe(sockets + 1)
+    const socket = t.sockets.last
+    const pings = () => socket.sent.filter((frame) => frame['frame'] === 'ping').length
+    t.clock.advance(14_999)
+    expect(pings()).toBe(0)
+    t.clock.advance(1)
+    expect(pings()).toBe(1)
+    t.clock.advance(7999)
+    socket.serve({ frame: 'pong' })
+    t.clock.advance(7001)
+    expect(pings()).toBe(2)
+    // Not a pong: the server's own ping is a sign of life too, and is answered.
+    socket.serve({ frame: 'ping' })
+    expect(socket.sent.at(-1)).toEqual({ frame: 'pong' })
+    t.clock.advance(14_999)
+    expect(t.sockets.sockets).toHaveLength(1)
+    expect(t.status()).toBe('live')
+  })
+
+  test('no frame within 8 s of a ping replaces the socket; reconnecting is said 3 s later', () => {
+    const t = start()
+    t.join()
+    const dead = t.sockets.last
+    t.clock.advance(15_000 + 7999)
+    expect(dead.closedWith).toBeNull()
+    t.clock.advance(1)
+    expect(dead.closedWith).toBe(1000)
+    t.clock.advance(500)
+    expect(t.sockets.sockets).toHaveLength(2)
+    t.clock.advance(2499)
+    expect(t.status()).toBe('live')
+    t.clock.advance(1)
+    expect(t.status()).toBe('reconnecting')
+  })
+
+  test('welcomedAt is the clock of the latest welcome', () => {
+    const t = start()
+    expect(t.client.state.getSnapshot().welcomedAt).toBeNull()
+    t.join()
+    const first = t.clock.now()
+    expect(t.client.state.getSnapshot().welcomedAt).toBe(first)
+    t.sockets.last.end(1006)
+    t.clock.advance(2000)
+    expect(t.client.state.getSnapshot().welcomedAt).toBe(first)
+    t.join()
+    expect(t.client.state.getSnapshot().welcomedAt).toBe(first + 2000)
   })
 
   test('a socket that never welcomes is given up after 10 s', () => {
@@ -308,20 +347,43 @@ describe('close codes', () => {
     expect(t.status()).toBe('live')
   })
 
-  test('4004 forgets the token and joins as a new seat at once', () => {
+  test('4004 after a seat keeps the table while it joins as a new seat at once', () => {
     const t = start()
     t.join()
+    const before = t.client.state.getSnapshot().view
     t.sockets.last.end(4004)
     expect(t.sockets.sockets).toHaveLength(2)
-    expect(t.status()).toBe('connecting')
+    expect(t.status()).toBe('live')
+    expect(t.client.state.getSnapshot().view).toBe(before)
     t.sockets.last.open()
     expect(t.sockets.last.hello).not.toHaveProperty('seatToken')
+    expect(t.sockets.last.hello).not.toHaveProperty('lastSeq')
     t.sockets.last.serve(welcomeFrame(t.room.view(1), 2, 'token-2'))
-    expect(t.status()).toBe('live')
+    expect(t.statuses).toEqual(['live'])
+    expect(t.client.state.getSnapshot().view?.self).toBe(t.room.view(1).self)
     expect(JSON.parse(t.storage.items.get(`fpp:v9:seat:${SLUG}`)!)).toEqual({
       v: 1,
       token: 'token-2',
     })
+  })
+
+  test('a 4004 whose new seat takes over 3 s says reconnecting, the table still there', () => {
+    const t = start()
+    t.join()
+    t.sockets.last.end(4004)
+    t.clock.advance(3000)
+    expect(t.status()).toBe('reconnecting')
+    expect(t.client.state.getSnapshot().view).not.toBeNull()
+  })
+
+  test('a locked room that refuses the new seat after a 4004 shows no old table', () => {
+    const t = start()
+    t.join()
+    t.sockets.last.end(4004)
+    t.sockets.last.open()
+    t.sockets.last.end(4005)
+    expect(t.status()).toBe('locked')
+    expect(t.client.state.getSnapshot().view).toBeNull()
   })
 
   test('4004 for a first hello means the room is not there', () => {
@@ -351,12 +413,54 @@ describe('close codes', () => {
     expect(t.sockets.sockets).toHaveLength(2)
   })
 
-  test('1000, which the server sends after seat.leave, ends in gone', () => {
+  test('1000 without a leave is a lost connection: the token stays and it reconnects', () => {
     const t = start()
     t.join()
     t.sockets.last.end(1000)
+    t.clock.advance(500)
+    expect(t.sockets.sockets).toHaveLength(2)
+    t.sockets.last.open()
+    expect(t.sockets.last.hello).toMatchObject({ seatToken: 'token-1' })
+    t.sockets.last.serve(welcomeFrame(t.room.view(0), 1))
+    expect(t.statuses).toEqual(['live'])
+  })
+
+  test("1000 after the client's own seat.leave ends in gone", async () => {
+    const t = start()
+    t.join()
+    const sent = t.client.send({ type: 'seat.leave', payload: {} })
+    t.sockets.last.end(1000)
+    expect(await sent).toEqual({ ok: false, reason: 'lost' })
     expect(t.status()).toBe('gone')
     expect(t.storage.items.has(`fpp:v9:seat:${SLUG}`)).toBe(false)
+  })
+
+  test("1000 after the seat's own seat.left, a leave from another tab, ends in gone", () => {
+    const t = start()
+    t.join(1)
+    const seat = t.room.view(0).self
+    t.sockets.last.serve({ frame: 'evt', seq: 2, type: 'seat.left', payload: { seat } })
+    t.sockets.last.end(1000)
+    expect(t.status()).toBe('gone')
+    expect(t.storage.items.has(`fpp:v9:seat:${SLUG}`)).toBe(false)
+  })
+
+  test('a leave the room refused, or that a new welcome outlived, does not make a later 1000 one', () => {
+    const t = start()
+    t.join()
+    void t.client.send({ type: 'seat.leave', payload: {} })
+    const id = t.sockets.last.sent.at(-1)!['id']
+    t.sockets.last.serve({ frame: 'nack', id, reason: 'rate_limited' })
+    t.sockets.last.end(1000)
+    expect(t.status()).toBe('live')
+    t.clock.advance(500)
+    t.join()
+    void t.client.send({ type: 'seat.leave', payload: {} })
+    t.sockets.last.end(1006)
+    t.clock.advance(1000)
+    t.join()
+    t.sockets.last.end(1000)
+    expect(t.status()).toBe('live')
   })
 
   test('4005 ends in locked until a code comes, then in live, and the code is kept', () => {

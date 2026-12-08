@@ -252,7 +252,7 @@ JSON text frames over one WebSocket at `/api/ws/<slug>`. Every frame is a JSON o
 | server → client | `ack` / `nack` | `id`, and for `nack` a reason from a fixed enum |
 | server → client | `evt` | `seq`, `type`, `payload` |
 | both | `fx` | ephemeral: reactions (`seat.react`) and pokes (`seat.poke`); no `seq`, never stored, dropped for slow consumers |
-| both | `ping` / `pong` | application heartbeat every 25 s, under the edge's idle timeout |
+| both | `ping` / `pong` | application heartbeat: the server every 25 s, under the edge's idle timeout; the client every 15 s with an 8 s deadline for any frame |
 
 Commands carry their owner's name:
 
@@ -399,9 +399,11 @@ Seat secrets travel in the `Authorization` header (`Bearer <seat token>`), prove
 
 `@fpp/room-client` exposes one object per room: `state` (a store with the seat's view, connection status and pending commands), `send(command)`, `dispose()`. Status is one of `connecting`, `locked` (the room wants its access code), `changed-hands` (the address now leads to a different room than this device remembers), `live`, `reconnecting`, `draining`, `reload-required`, `kicked`, `gone`. It reconnects on `online` and on `visibilitychange`, shows `reconnecting` only after 3 s, and marks the own vote as pending until acknowledged; no other optimism exists.
 
-The object also has `submitCode(code)` (from `locked`), `acceptNewRoom()` (from `changed-hands`) and `rejoin()` (from `kicked` or `gone`); `send` returns the answer of the server (an `ack`, a `nack` reason, or `offline` and `lost`). The state holds `seq`, `pending`, `pendingVote`, `ownVote` (the own card as shown, before the view holds it) the last close code and, in `locked`, `pausedUntil` (the pause after wrong passwords, from the reason on the 4005). Its ports are a WebSocket constructor, storage, timers, window signals, a random source and an optional lookup (`GET /api/rooms/:slug`), so a test runs it under Bun with no DOM. Only a vote or a clear waits for a lost connection and is sent again with its id after the resume; any other command is refused while offline. The table's `now` (`packages/table`, the contract) is the device's clock: the client keeps no server offset and no frame carries the server's time, so the deadlines in the view (the reveal countdown, the round timer) are read against `ports.timers.now`, and a device whose clock is off sees them off by as much until a protocol version sends the time.
+The object also has `submitCode(code)` (from `locked`), `acceptNewRoom()` (from `changed-hands`) and `rejoin()` (from `kicked` or `gone`); `send` returns the answer of the server (an `ack`, a `nack` reason, or `offline` and `lost`). The state holds `seq`, `pending`, `pendingVote`, `ownVote` (the own card as shown, before the view holds it), the last close code, `welcomedAt` (the client's clock at the last welcome) and, in `locked`, `pausedUntil` (the pause after wrong passwords, from the reason on the 4005). Its ports are a WebSocket constructor, storage, timers, window signals, a random source and an optional lookup (`GET /api/rooms/:slug`), so a test runs it under Bun with no DOM. Only a vote or a clear waits for a lost connection and is sent again with its id after the resume; any other command is refused while offline. The table's `now` (`packages/table`, the contract) is the device's clock: the client keeps no server offset and no frame carries the server's time, so the deadlines in the view (the reveal countdown, the round timer) are read against `ports.timers.now`, and a device whose clock is off sees them off by as much until a protocol version sends the time.
 
 ![A seat's connection states and the close codes that move between them](diagrams/connection.svg)
+
+The figure's 4004 edge is the socket's: for a seat already at the table, the status and the table stay until the new welcome. A close 1000 is a leave only after the seat's own leave; any other is a lost socket.
 
 What happens before a seat is live has its own figure:
 

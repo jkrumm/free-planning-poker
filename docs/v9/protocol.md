@@ -14,7 +14,7 @@ The exact reference of the room protocol, version 1. `docs/v9/ARCHITECTURE.md`, 
 - Every event is identical for all seats and never carries a hidden vote. A seat reads its own hidden card only from its own `welcome` view or its own command.
 - `fx` frames carry no `seq`, are never stored and are dropped for slow consumers.
 - Unknown fields and unknown types are ignored by both sides. Times are milliseconds since the epoch, except `at` in a result, which is ISO 8601. Ids of topics, rounds and results are UUID v7, minted by the server.
-- Maximum payload 16 KB, per-message deflate off, `Origin` checked before the upgrade, application heartbeat every 25 s: the server pings every seated socket and closes any socket that sent nothing for 60 s.
+- Maximum payload 16 KB, per-message deflate off, `Origin` checked before the upgrade, application heartbeat every 25 s: the server pings every seated socket and closes any socket that sent nothing for 60 s. The client pings its welcomed socket every 15 s and replaces it when no frame at all arrives within 8 s of a ping.
 - Each seated socket has a token bucket of 10 frames refilled at 5 per second, every frame counted. A `cmd` over it is answered `nack rate_limited`, an `fx` within 2 s of the seat's last one is dropped, and the tenth refused frame within 10 s closes the socket with 4008.
 
 ## Frames
@@ -304,7 +304,7 @@ Any seat may send either, a spectator's included. The server names the sender an
 | 4005 | `access_required` | access code required or wrong, or the seat was removed by a new password; with the reason `paused:<seconds>`, a pause after wrong codes is running | forget a held seat and its code, ask for the code, connect again with it, after the pause where the reason names one |
 | 4008 | `rate_limited` | rate limit exceeded | back off, reconnect |
 
-The runtime (`packages/room-core/src/runtime`) also closes with codes of the socket protocol itself (RFC 6455): 1000 after a `seat.leave`, 1001 for a socket silent for 60 s, 1008 when the first frame is not a valid `hello`, 1009 for a frame above 16 KB (up to 64 KB: Bun ends a larger one without a close frame, which the client reads as 1006, as it does for a socket closed at the 256 KB backpressure limit), 1011 for a bug while handling a frame, and 1013 when the table is full in both roles or the store did not answer. The client treats each as a lost connection and reconnects with backoff.
+The runtime (`packages/room-core/src/runtime`) also closes with codes of the socket protocol itself (RFC 6455): 1000 after a `seat.leave`, 1001 for a socket silent for 60 s, 1008 when the first frame is not a valid `hello`, 1009 for a frame above 16 KB (up to 64 KB: Bun ends a larger one without a close frame, which the client reads as 1006, as it does for a socket closed at the 256 KB backpressure limit), 1011 for a bug while handling a frame, and 1013 when the table is full in both roles or the store did not answer. The client treats each as a lost connection and reconnects with backoff; it stops on a 1000 only after its own leave (its `seat.leave`, or its seat's `seat.left` event from another tab).
 
 ## The view
 
