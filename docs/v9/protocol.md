@@ -79,6 +79,10 @@ A seat sends these in a `cmd` frame. Each type starts with its owner: `poker` (t
 
 `{ round }`: vote again on the same topic; the round must be the current one and revealed (`not_revealed`). Refused with `topic_decided` when the topic was decided on this round, by a unanimous reveal or by `poker.settle`: the decision wins, and a player corrects it with `poker.settle`. Publishes `poker.roundStarted` with the next attempt. Example: [`commands/poker.revote.json`](../../packages/room-core/fixtures/v1/commands/poker.revote.json).
 
+### `poker.reset`
+
+`{ round }`: start the round again on the same topic with every vote of the round cleared. Any seat may send it, a spectator included, while the round is voting or revealed. The round must be the current one (`round_closed`). Refused with `topic_decided` when the topic was decided on this round, as `poker.revote` is. Publishes `poker.roundStarted` with the next attempt. Example: [`commands/poker.reset.json`](../../packages/room-core/fixtures/v1/commands/poker.reset.json).
+
 ### `poker.settle`
 
 `{ round, card }`: set the topic's final value to an estimate card of the round's deck. The round must be its topic's latest and revealed (`not_revealed`, `round_closed`); the topic may already be done. A later settle corrects the value. Publishes `topic.decided` (decided by `settled`). Example: [`commands/poker.settle.json`](../../packages/room-core/fixtures/v1/commands/poker.settle.json).

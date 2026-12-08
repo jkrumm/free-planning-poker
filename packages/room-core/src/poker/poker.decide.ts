@@ -97,6 +97,13 @@ function roundStarted(state: RoomState, topic: TopicId, attempt: number, ctx: Ct
   }
 }
 
+/** The next attempt of the round's topic. A decision on this round wins over voting again (ARCHITECTURE.md, Races). */
+function nextAttempt(state: RoomState, round: Round, ctx: Ctx): DomainEvent[] | Rejection {
+  const final = topicOf(state, round.topic).final
+  if (final?.round === round.id) return reject('topic_decided')
+  return [roundStarted(state, round.topic, round.attempt + 1, ctx)]
+}
+
 function startCountdown(
   state: RoomState,
   round: Round,
@@ -156,10 +163,11 @@ export function decidePoker(
     case 'poker.revote': {
       if (round.id !== state.activity.current) return reject('round_closed')
       if (round.state !== 'revealed') return reject('not_revealed')
-      const final = topicOf(state, round.topic).final
-      // A decision on this round wins over voting again, agreed or settled (ARCHITECTURE.md, Races).
-      if (final?.round === round.id) return reject('topic_decided')
-      return [roundStarted(state, round.topic, round.attempt + 1, ctx)]
+      return nextAttempt(state, round, ctx)
+    }
+    case 'poker.reset': {
+      if (round.id !== state.activity.current) return reject('round_closed')
+      return nextAttempt(state, round, ctx)
     }
     case 'poker.settle': {
       if (round.state !== 'revealed') return reject('not_revealed')

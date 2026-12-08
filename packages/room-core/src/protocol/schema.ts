@@ -171,6 +171,7 @@ export const CommandSchema = z.discriminatedUnion('type', [
   def('poker.reveal', round),
   def('poker.cancelReveal', round),
   def('poker.revote', round),
+  def('poker.reset', round),
   def('poker.settle', z.object({ round: id, card: label })),
   def('topic.add', z.object({ topics: z.array(TopicInputSchema).min(1).max(LIMITS.openTopics) })),
   def('topic.update', z.object({ topic: id, title, url, ref: TopicRefSchema.nullable() })),

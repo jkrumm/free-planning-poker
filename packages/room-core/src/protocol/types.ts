@@ -166,6 +166,7 @@ export type PokerCommand =
   | Def<'poker.reveal', { readonly round: RoundId }>
   | Def<'poker.cancelReveal', { readonly round: RoundId }>
   | Def<'poker.revote', { readonly round: RoundId }>
+  | Def<'poker.reset', { readonly round: RoundId }>
   | Def<'poker.settle', { readonly round: RoundId; readonly card: string }>
 
 export type TopicCommand =
