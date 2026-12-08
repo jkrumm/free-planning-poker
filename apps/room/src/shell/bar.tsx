@@ -54,7 +54,7 @@ function Slot(props: { readonly slot: HeaderSlot }) {
 
 export type PanelLink = { readonly feature: string; readonly title: string }
 
-/** The help button: the keys (the command palette lists every chord) and the feedback form, which no rail icon opens. */
+/** The help button, from 700 px (on a phone the menu holds both, and one more button wraps the bar): the keys (the command palette lists every chord) and the feedback form, which no rail icon opens. */
 function Help(props: {
   /** The feedback panel, while the room can open it. */
   readonly feedback: PanelLink | null
@@ -91,10 +91,10 @@ function Help(props: {
   )
 }
 
-/** The bar of a room: its name, the invite and switcher slots, the connection, settings, the menu and the help button. */
+/** The bar of a room: its name, the invite and switcher slots, the connection, then settings and the menu, or help. */
 export function RoomBar(props: {
   readonly title: string
-  /** Below 700 px of room width, where the rail does not stand: the bar's menu, and its settings button. */
+  /** Below 700 px of room width, where the rail does not stand: the bar's menu in place of the help button. */
   readonly narrow: boolean
   /** The panels that menu opens, each as a sheet. */
   readonly panels: readonly PanelLink[]
@@ -160,12 +160,13 @@ export function RoomBar(props: {
               </MenuItem>
             </MenuContent>
           </Menu>
-        ) : null}
-        <Help
-          feedback={props.feedback}
-          onOpenPanel={props.onOpenPanel}
-          onOpenPalette={props.onOpenPalette}
-        />
+        ) : (
+          <Help
+            feedback={props.feedback}
+            onOpenPanel={props.onOpenPanel}
+            onOpenPalette={props.onOpenPalette}
+          />
+        )}
       </div>
     </BarFrame>
   )

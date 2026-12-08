@@ -382,6 +382,7 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
           state.feature === 'rail' ||
           status ||
           state.name === 'name' ||
+          state.name === 'bar-tip' ||
           state.name.startsWith('feedback-')
         ? STATUS_SCENARIO
         : // The removal question needs seats to remove: the nine-seat voting table.
@@ -402,8 +403,9 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
     }) as unknown as ClientPorts['WebSocket'],
     storage,
     // No timer runs, so nothing moves under a screenshot; the address field's lookup waits on one, so there they do.
+    // A tip comes after its delay, and an address's answer likewise: those states run on the page's timers.
     timers:
-      state.feature === 'address'
+      state.feature === 'address' || state.name === 'bar-tip'
         ? {
             now: () => now,
             setTimeout: (run, ms) => window.setTimeout(run, ms),

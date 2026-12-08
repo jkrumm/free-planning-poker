@@ -97,7 +97,7 @@ Seats are spaced by arc length around the table edge, with the viewer always at 
 
 ## The frame and its look
 
-The room is one screen and draws itself as a game, so its frame is one bar above the table: the room's name, Invite, the room switcher and the menu. There is no app shell with a sidebar or a tab bar. Panels open from the rail or as sheets by the rules above; settings are the rail's Settings panel (a sheet under 700 px), so they change mid-round without leaving the table.
+The room is one screen and draws itself as a game, so its frame is one bar above the table: the room's name, Invite, the room switcher and a `?` button holding Shortcuts and Send feedback (a menu with the panels in its place under 700 px). Resting on one of them, or reaching it by keyboard, shows a tip with its name, a line of what it does and its key. There is no app shell with a sidebar or a tab bar. Panels open from the rail or as sheets by the rules above; settings are the rail's Settings panel (a sheet under 700 px), so they change mid-round without leaving the table.
 
 The look is basalt-ui's, held to a high bar: the room should be beautiful, not merely tidy. Its tokens, type, motion and primitives are used everywhere, and its shipped parts where they fit. Where the game needs something no shipped part does, the room builds its own part from those primitives, or draws it as a bespoke surface the way the table is drawn. A gap that another app would want too goes back into basalt-ui.
 

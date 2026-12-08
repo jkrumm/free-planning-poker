@@ -169,6 +169,8 @@ export const STATES: readonly State[] = [
   room('feedback-refused'),
   /** The removal question, opened from the people list's first remove button (room.ui.ts openKick). */
   KICK,
+  /** The help button's tip under a resting pointer (room.ui.ts openBarTip); below 700 px there is no help button. */
+  room('bar-tip'),
   /** The room in every connection status of `@fpp/room-client`, with the view of `9-voting` where the status keeps one. */
   ...STATUSES.map((status) => room(`status-${status}`)),
   /** The seat list of every scenario of the arena, live. */
@@ -239,6 +241,7 @@ const SHOTS: readonly Case[] = [
     locale: 'en',
     shot: true,
   })),
+  ...THEMES.map((theme) => shot('room--bar-tip', 1280, theme, 'en')),
   /** The feedback panel empty, filled and refused, at both widths and in both themes. */
   ...['feedback-empty', 'feedback-filled', 'feedback-refused'].flatMap((name) =>
     ([360, 1280] as const).flatMap((width) =>

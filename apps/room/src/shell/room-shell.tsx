@@ -213,8 +213,8 @@ export function RoomShell(props: {
       SHELL_SCREENS[status])
   const panels = contributions(features, (feature) => feature.panel)
   const docks = contributions(features, (feature) => feature.dock)
-  // Below 700 px every panel opens as a sheet from the bar's menu. The feedback form, which no rail icon opens, is also
-  // behind the help button at every width.
+  // Below 700 px every panel opens as a sheet from the bar's menu; from there the feedback form, which no rail icon
+  // opens, is behind the help button.
   const links = open
     ? panels.map((item) => ({ feature: item.feature, title: i18n._(item.title) }))
     : []

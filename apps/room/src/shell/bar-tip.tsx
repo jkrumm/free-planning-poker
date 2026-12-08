@@ -2,6 +2,7 @@ import { Kbd } from 'basalt-ui/ui/kbd'
 import { Popover, PopoverContent } from 'basalt-ui/ui/popover'
 import type { FocusEvent, KeyboardEvent, PointerEvent, ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useAppEnv } from '../app-env.tsx'
 
 /** How long the pointer rests on a control before its tip shows. */
@@ -63,7 +64,9 @@ export function BarTip(props: {
       onPointerLeave={() => later(close, CLOSE_MS)}
       onPointerDown={close}
       onKeyDown={(event: KeyboardEvent) => {
-        if (event.key === 'Enter' || event.key === ' ') close()
+        // Tab: the tip is gone before the browser looks for the next control, or its focus guards take the focus.
+        if (event.key === 'Tab') flushSync(close)
+        else if (event.key === 'Enter' || event.key === ' ') close()
       }}
       onFocus={(event: FocusEvent) => {
         if (own(event) && event.target.matches(':focus-visible')) show()
@@ -71,23 +74,25 @@ export function BarTip(props: {
       onBlur={close}
     >
       {props.children}
-      <Popover open={open} onOpenChange={(next) => (next ? undefined : close())} present="popup">
-        <PopoverContent
-          anchor={anchor}
-          role="tooltip"
-          aria-label={props.name}
-          data-testid="bar-tip"
-          initialFocus={false}
-          finalFocus={false}
-          className="w-auto max-w-64"
-        >
-          <div className="flex flex-col items-start gap-1">
-            <p className="font-medium">{props.name}</p>
-            <p className="text-muted-foreground">{props.line}</p>
-            {props.shortcut === undefined ? null : <Kbd>{props.shortcut}</Kbd>}
-          </div>
-        </PopoverContent>
-      </Popover>
+      {/* Mounted only while it shows: a closed Popover keeps its focus guards until its exit has run. */}
+      {open ? (
+        <Popover open={open} onOpenChange={(next) => (next ? undefined : close())} present="popup">
+          <PopoverContent
+            anchor={anchor}
+            aria-label={props.name}
+            data-testid="bar-tip"
+            initialFocus={false}
+            finalFocus={false}
+            className="w-auto max-w-64"
+          >
+            <div className="flex flex-col items-start gap-1">
+              <p className="font-medium">{props.name}</p>
+              <p className="text-muted-foreground">{props.line}</p>
+              {props.shortcut === undefined ? null : <Kbd>{props.shortcut}</Kbd>}
+            </div>
+          </PopoverContent>
+        </Popover>
+      ) : null}
     </span>
   )
 }

@@ -19,9 +19,9 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `announcer` | the live region |
 | `open-settings` | the rail's Settings button from 700 px of room width (`data-panel` is `settings`, `aria-pressed` while open), the bar's settings button below |
 | `room-menu` | button in the bar below 700 px of room width: open the room's menu |
-| `help` | button in the bar: open Shortcuts and Send feedback |
+| `help` | button in the bar from 700 px of room width: open Shortcuts and Send feedback |
 | `help-shortcuts` | its item: open the command palette |
-| `help-feedback` | its item: open the feedback panel (a sheet below 700 px) |
+| `help-feedback` | its item: open the feedback panel |
 | `bar-tip` | the tip of an icon in the bar, on hover and keyboard focus: its name, a line and its key |
 | `rail` | the icon rail on the right, from 700 px of room width; its buttons carry `data-panel` |
 | `open-panel` | a rail button that opens a panel (`aria-pressed` while it is open), or, in the room's menu below 700 px, an item that opens a panel as a sheet; `data-panel` is the panel |
