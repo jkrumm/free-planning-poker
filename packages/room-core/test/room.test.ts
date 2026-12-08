@@ -192,6 +192,15 @@ describe('roles: every seat runs the room, a spectator holds no card', () => {
     ).toEqual(['seat.kicked'])
     expect(room.state.seats.map((s) => s.index)).toEqual([players[1]!, players[2]!])
   })
+
+  test('a seat may not kick itself, and nothing is published', () => {
+    const { room, players } = table(3)
+    expectRejected(
+      send(room, players[0]!, { type: 'seat.kick', payload: { seat: players[0]! } }),
+      'forbidden',
+    )
+    expect(room.state.seats.map((s) => s.index)).toEqual(players)
+  })
 })
 
 describe('the reactions setting', () => {
