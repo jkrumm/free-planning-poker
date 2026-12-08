@@ -208,7 +208,7 @@ if (selected.length === 0) throw new Error(`STATES=${process.env['STATES']} matc
 
 for (const item of selected) {
   const name = nameOf(item)
-  test(name, async ({ page }) => {
+  test(name, { tag: item.shot ? [] : '@sweep' }, async ({ page }) => {
     await mount(page, item)
     await openFeedback(page, item)
     await openAccess(page, item)

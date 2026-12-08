@@ -152,10 +152,11 @@ budgets-run:
 	@$(MAKE) --no-print-directory lab-room SLOTTED=1
 	@echo "==> budgets passed"
 
-# Three slot names, not one: `ui-test` is a step of project.yaml that may run on a step host, inside the image of
+# A comparison of some states has a slot name of its own, `ui-states`: a step host is handed the step's target without STATES and
+# would run every case. Slot names, not one: `ui-test` is a step of project.yaml that may run on a step host, inside the image of
 # apps/room/test/ui/step.Dockerfile (UI_IN_IMAGE, no Docker); the shots modes write files and so stay on the mini.
-ui-test: ## Component tests of the room in the pinned container: axe, overflow, screenshots against the baselines
-	@$(call step,interface tests,$(call slot,ui-test) $(MAKE) --no-print-directory ui-run UI_MODE=test)
+ui-test: ## Component tests of the room in the pinned container: axe, overflow, screenshots against the baselines (STATES=<pattern> as below)
+	@$(call step,interface tests,$(call slot,$(if $(STATES),ui-states,ui-test)) $(MAKE) --no-print-directory ui-run UI_MODE=test)
 
 ui-shots: ## Write the room's screenshots to apps/room/ui-shots (STATES=<pattern> for the states you touched)
 	@$(call step,screenshots,$(call slot,ui-shots) $(MAKE) --no-print-directory ui-run UI_MODE=shots)
