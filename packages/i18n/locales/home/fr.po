@@ -48,7 +48,7 @@ msgstr "Commencer à estimer"
 msgid "Join a room"
 msgstr "Rejoindre une salle"
 
-#: ../../apps/room/src/features/home/switcher.tsx
+#: ../../apps/room/src/features/home/switcher-list.tsx
 #: ../../apps/room/src/features/home/your-rooms.tsx
 msgid "Start or join a room and it shows up here."
 msgstr "Créez ou rejoignez une salle et elle apparaît ici."
@@ -89,6 +89,7 @@ msgstr "Créer la salle {free}"
 msgid "Name for the room (optional)"
 msgstr "Nom de la salle (facultatif)"
 
+#: ../../apps/room/src/features/home/switcher-list.tsx
 #: ../../apps/room/src/features/home/switcher.tsx
 #: ../../apps/room/src/features/home/your-rooms.tsx
 msgid "Your rooms"

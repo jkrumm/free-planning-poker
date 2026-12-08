@@ -1,32 +1,13 @@
 import { useLingui } from '@lingui/react/macro'
 import { Button } from 'basalt-ui/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from 'basalt-ui/ui/popover'
-import { ScrollArea } from 'basalt-ui/ui/scroll-area'
 import { ChevronsUpDown } from 'lucide-react'
 import { useState } from 'react'
 import { deferred } from '../../shell/deferred.tsx'
 import { useRoomContext } from '../../shell/room-context.tsx'
-import { useRecentRooms } from './recent-rooms.ts'
 
 // The list is inside the popover, which the first seat does not draw.
-const RoomList = deferred(() => import('./room-list.tsx'), 'RoomList')
-
-/** The list while the switcher is open: it asks the addresses only then. */
-function SwitcherList(props: { readonly current: string; readonly onOpen: () => void }) {
-  const { t } = useLingui()
-  const { rooms, live } = useRecentRooms()
-  return (
-    <ScrollArea className="max-h-96" aria-label={t`Your rooms`}>
-      {rooms.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {t`Start or join a room and it shows up here.`}
-        </p>
-      ) : (
-        <RoomList rooms={rooms} live={live} current={props.current} onOpen={props.onOpen} />
-      )}
-    </ScrollArea>
-  )
-}
+const SwitcherList = deferred(() => import('./switcher-list.tsx'), 'SwitcherList')
 
 /** The rooms of `/room` in the room's bar: open it, press the other room. */
 export function Switcher() {

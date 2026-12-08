@@ -48,7 +48,7 @@ msgstr "Start planning"
 msgid "Join a room"
 msgstr "Join a room"
 
-#: ../../apps/room/src/features/home/switcher.tsx
+#: ../../apps/room/src/features/home/switcher-list.tsx
 #: ../../apps/room/src/features/home/your-rooms.tsx
 msgid "Start or join a room and it shows up here."
 msgstr "Start or join a room and it shows up here."
@@ -89,6 +89,7 @@ msgstr "Create the room {free}"
 msgid "Name for the room (optional)"
 msgstr "Name for the room (optional)"
 
+#: ../../apps/room/src/features/home/switcher-list.tsx
 #: ../../apps/room/src/features/home/switcher.tsx
 #: ../../apps/room/src/features/home/your-rooms.tsx
 msgid "Your rooms"
