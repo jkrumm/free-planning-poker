@@ -270,6 +270,58 @@ describe('one seat, several sockets', () => {
   })
 })
 
+describe('a welcome says that the seat took its card back', () => {
+  const clearVote = (round: string): Command => ({ type: 'poker.clearVote', payload: { round } })
+  const role = (seat: SeatIndex, to: 'player' | 'spectator'): Command => ({
+    type: 'seat.setRole',
+    payload: { seat, role: to },
+  })
+  async function seat() {
+    const store = memoryStore()
+    const room = harness({ store })
+    const first = await room.connect()
+    const { seatToken, seat } = room.welcome(first)
+    const again = async (on = room) => on.welcome(await on.connect({ seatToken })).cleared
+    return { store, room, first, seatToken, seat, again }
+  }
+
+  test('from the clear until the next vote or round, to that seat alone', async () => {
+    const { room, first, again } = await seat()
+    const other = await room.connect({ name: 'Bo' })
+    expect(await again()).toBeUndefined()
+    await room.send(first, vote(room.current()))
+    expect(await again()).toBeUndefined()
+    await room.send(first, clearVote(room.current()))
+    expect(await again()).toBe(true)
+    const { seatToken } = room.welcome(other)
+    expect(room.welcome(await room.connect({ seatToken })).cleared).toBeUndefined()
+    await room.send(first, vote(room.current()))
+    expect(await again()).toBeUndefined()
+    await room.send(first, clearVote(room.current()))
+    await room.send(first, { type: 'poker.reset', payload: { round: room.current() } })
+    expect(await again()).toBeUndefined()
+  })
+
+  test('a vote dropped by turning spectator counts, a switch without a card does not', async () => {
+    const { room, first, seat: self, again } = await seat()
+    await room.send(first, role(self, 'spectator'))
+    await room.send(first, role(self, 'player'))
+    expect(await again()).toBeUndefined()
+    await room.send(first, vote(room.current()))
+    await room.send(first, role(self, 'spectator'))
+    await room.send(first, role(self, 'player'))
+    expect(await again()).toBe(true)
+  })
+
+  test('the next process reads it from the snapshot', async () => {
+    const { store, room, first, again } = await seat()
+    await room.send(first, vote(room.current()))
+    await room.send(first, clearVote(room.current()))
+    await room.runtime.drain()
+    expect(await again(harness({ store }))).toBe(true)
+  })
+})
+
 describe('away is a seat whose every socket is hidden', () => {
   const say = (presence: 'active' | 'away'): Command => ({
     type: 'seat.setPresence',
