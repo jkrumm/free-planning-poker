@@ -20,6 +20,9 @@ export type Vars = CSSProperties & Record<`--${string}`, string | number>
 /** A delay counted in the stagger token (30 ms), so it is zero wherever the tokens are. */
 const beat = (ms: number) => `calc(var(--basalt-stagger) * ${Math.round((ms / 30) * 100) / 100})`
 
+/** When the outcome and the next steps land, in ms after the round turned. */
+export const OUTCOME_AT = 700
+
 /** When the confetti and the chime of a consensus start, in ms after the round turned. */
 export const CELEBRATE_AT = 900
 
@@ -75,7 +78,7 @@ export const DELAY = {
   /** The result's chart rising into its place: it stands when the outcome lands. */
   chart: beat(450),
   /** The outcome line and the next steps. */
-  outcome: beat(700),
+  outcome: beat(OUTCOME_AT),
   /** A card of the round that ended turning face down and going back to its seat, in table order, within 240 ms. */
   sweep: (order: number, seats: number) =>
     beat(seats <= 1 ? 0 : order * Math.min(24, 240 / (seats - 1))),

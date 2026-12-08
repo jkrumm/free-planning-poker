@@ -2,7 +2,6 @@ import mdx from '@astrojs/mdx'
 import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
 import { basaltAstro, basaltShiki } from 'basalt-ui/astro'
-import type { ShikiConfig } from 'astro'
 import { defineConfig } from 'astro/config'
 import { edgeHeaders } from './src/integrations/headers.ts'
 import { searchIndex } from './src/integrations/search-index.ts'
@@ -33,8 +32,7 @@ export default defineConfig({
   // Astro 7 defaults to 'jsx', which removes the space in "a <em>b</em>". 'true' collapses white space to one space.
   compressHTML: true,
   // Code colours follow the scheme with no script: basalt's two Shiki themes, picked by the prose sheet.
-  // The cast is a seam: basaltShiki's themes are typed string, Astro's ShikiConfig wants theme names (basalt-ui issue_4470).
-  markdown: { shikiConfig: basaltShiki as ShikiConfig },
+  markdown: { shikiConfig: basaltShiki },
   // @astrojs/sitemap (pinned in package.json): its filter and lastmod come from src/lib/sitemap.ts, read at build start.
   integrations: [
     // basalt-ui's site profile: the parts render at build time, the tokens and the head scripts come from the integration.

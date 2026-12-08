@@ -6,19 +6,21 @@
  * line: the average, then who should talk or what the room decided. Before the reveal the card is small: who has a
  * card on the table. On a narrow box it is the table alone, a line a row, with that line in words under it.
  */
-import { useMemo, useState, type AnimationEvent } from 'react'
+import { useMemo } from 'react'
 import type { BoxSlot } from 'basalt-ui'
 import { DataPanel, type FrameFooter } from 'basalt-ui/cards'
 import { Bars } from 'basalt-ui/charts'
-import { DELAY, type Vars } from './motion.ts'
+import { DELAY, OUTCOME_AT, type Vars } from './motion.ts'
 import type { PanelProps } from './result.ts'
 import {
+  BAR,
   VotersTable,
   markOf,
   toneOf,
   useFormats,
   useVoters,
   votersHeight,
+  votersIn,
   type Tone,
 } from './voters.tsx'
 import styles from './panel.module.css'
@@ -31,9 +33,8 @@ type Bar = {
   readonly mark: string | undefined
 }
 
-/** A bar nobody should look at twice is drawn in the quiet grey of its row's bar; the kit paints the ones that answer. */
+/** A bar nobody should look at twice is drawn in a quiet grey; the kit paints the ones that answer. */
 const INK = { light: 'var(--quiet)', dark: 'var(--quiet)' }
-const PAINT = { talk: 'warn', offer: 'accent' } as const
 
 /** The height of the chart over the table, and of its box with the room under it. */
 const CHART = { plot: 72, box: 88 }
@@ -70,7 +71,7 @@ function Distribution({ bars, most, label, votes, idle }: Drawn & { readonly idl
           paint: (bar) =>
             bar.tone === 'none' || bar.mark === undefined
               ? undefined
-              : { tone: PAINT[bar.tone], label: bar.mark },
+              : { tone: BAR[bar.tone], label: bar.mark },
         },
       ]}
       tooltip={false}
@@ -78,34 +79,22 @@ function Distribution({ bars, most, label, votes, idle }: Drawn & { readonly idl
   )
 }
 
-type Voters = Parameters<typeof VotersTable>[0]['table']
-
 /**
- * The card's body, made outside the panel so no component is declared while it renders: the chart over the table.
- * The chart is there from the start, on the deck's scale with no bar and out of sight, so the reveal only fills it:
+ * The card's chart slot, made outside the panel so no component is declared while it renders. The chart is there from
+ * the start, on the deck's scale with no bar and out of sight in a box of no height, so the reveal only fills it:
  * drawing a chart anew would cost the reveal a frame.
  */
-const bodyOf =
-  (
-    drawn: Drawn,
-    table: Voters,
-    state: 'idle' | 'shown' | 'arriving',
-    /** The chart has risen into its place. */
-    onArrived: (event: AnimationEvent) => void,
-  ): BoxSlot =>
+const chartOf =
+  (drawn: Drawn, state: 'idle' | 'shown' | 'arriving'): BoxSlot =>
   () => (
-    <div className={styles.stack}>
-      <div
-        className={
-          state === 'idle' ? styles.chartIdle : state === 'arriving' ? styles.chartIn : styles.chart
-        }
-        style={{ '--d': DELAY.chart } as Vars}
-        inert={state === 'idle'}
-        onAnimationEnd={onArrived}
-      >
-        <Distribution {...drawn} idle={state === 'idle'} />
-      </div>
-      <VotersTable table={table} />
+    <div
+      className={
+        state === 'idle' ? styles.chartIdle : state === 'arriving' ? styles.chartIn : styles.chart
+      }
+      style={{ '--d': DELAY.chart } as Vars}
+      inert={state === 'idle'}
+    >
+      <Distribution {...drawn} idle={state === 'idle'} />
     </div>
   )
 
@@ -121,8 +110,6 @@ export function ResultPanel({
   const words = messages.result
   const { number } = useFormats(messages.locale)
   const table = useVoters({ result, messages, decided, compact: place === 'under', delayOf })
-  // The round whose chart has risen while its reveal played: the card's foot waits for it.
-  const [arrived, setArrived] = useState<string | null>(null)
   // The scale is the deck, so a card nobody played is a gap a person sees; a card without a number is drawn only
   // when someone played it.
   const bars: readonly Bar[] = useMemo(() => {
@@ -178,14 +165,8 @@ export function ResultPanel({
   // card before it has turned.
   const average =
     split && result.average !== null ? messages.average(number.format(result.average)) : undefined
-  const held = charted && delayOf !== null && arrived !== result.key
   const footer: FrameFooter | undefined =
-    held || average === undefined
-      ? undefined
-      : { line: line === undefined ? average : [average, line] }
-  const onArrived = (event: AnimationEvent) => {
-    if (event.target === event.currentTarget) setArrived(result.key)
-  }
+    average === undefined ? undefined : { line: line === undefined ? average : [average, line] }
   return (
     <div className={styles.column}>
       <div>
@@ -193,13 +174,14 @@ export function ResultPanel({
           title={full ? words.title : words.votes}
           subtitle={elapsed === null ? messages.round(roundNo) : [messages.round(roundNo), elapsed]}
           footer={footer}
-          bodySize={{ height: (charted ? CHART.box : 0) + votersHeight(result) }}
-          body={bodyOf(
-            drawn,
-            table,
-            !charted ? 'idle' : delayOf === null ? 'shown' : 'arriving',
-            onArrived,
-          )}
+          footerEnterDelay={delayOf === null ? undefined : OUTCOME_AT}
+          chart={{
+            label: words.votesPerCard,
+            height: charted ? CHART.box : 0,
+            chart: chartOf(drawn, !charted ? 'idle' : delayOf === null ? 'shown' : 'arriving'),
+          }}
+          bodySize={{ height: votersHeight(result) }}
+          body={votersIn(table)}
         />
       </div>
     </div>

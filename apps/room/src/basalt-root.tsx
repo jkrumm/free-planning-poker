@@ -13,14 +13,14 @@ const PACKS: Readonly<Record<string, () => Promise<BasaltMessages>>> = {
   es: () => import('basalt-ui/messages/es').then((pack) => pack.es),
   fr: () => import('basalt-ui/messages/fr').then((pack) => pack.fr),
   zh: () => import('basalt-ui/messages/zh-hans').then((pack) => pack.zhHans),
-  // No 'pt-BR' line: basalt-ui ships no Portuguese pack, so its own words show English there (upstream issue_5447).
+  'pt-BR': () => import('basalt-ui/messages/pt-br').then((pack) => pack.ptBR),
 }
 
 const { link } = routerDefaults()
 
 /**
  * basalt-ui's provider in the person's language: the locale of the one `i18n` instance, and that language's pack of
- * basalt's built-in words (a part's labels, dates, plurals). A language without a pack shows basalt's English. The scheme
+ * basalt's built-in words (a part's labels, dates, plurals). Until the pack has loaded, basalt shows its English. The scheme
  * is the device's `prefs.theme`: one copy of the preference, in the room client's store.
  */
 export function BasaltRoot(props: { readonly children: ReactNode }) {
