@@ -130,8 +130,12 @@ describe("the room's bar (docs/v9/UX.md, The frame and its look)", () => {
   })
 
   test('below 700 px the bar keeps its menu, which holds the shortcuts and the feedback form, and no help button', async () => {
-    const { ann } = await open('192.0.2.203', 360)
+    const { world, ann } = await open('192.0.2.203', 360)
     expect(ann.maybeById('help')).toBeNull()
+    // The settings button that stands wherever the rail does not has its tip too, with its key.
+    await point(world, ann.byId('open-settings'), 'pointerenter')
+    expect(tips()).toEqual([['Settings', 'The room and this device', 'S']])
+    await point(world, ann.byId('open-settings'), 'pointerleave')
     await ann.click(ann.byId('room-menu'))
     expect(found('open-palette') === null).toBe(false)
     expect(

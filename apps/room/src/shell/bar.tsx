@@ -115,15 +115,17 @@ export function RoomBar(props: {
         <Slot slot="switcher" />
         <StatusChip />
         {props.settings ? (
-          <Button
-            shape="icon"
-            variant="ghost"
-            aria-label={t`Settings`}
-            data-testid="open-settings"
-            onClick={openSettings}
-          >
-            <Settings2 aria-hidden />
-          </Button>
+          <BarTip name={t`Settings`} line={t`The room and this device`} shortcut="S">
+            <Button
+              shape="icon"
+              variant="ghost"
+              aria-label={t`Settings`}
+              data-testid="open-settings"
+              onClick={openSettings}
+            >
+              <Settings2 aria-hidden />
+            </Button>
+          </BarTip>
         ) : null}
         {props.narrow ? (
           <Menu>

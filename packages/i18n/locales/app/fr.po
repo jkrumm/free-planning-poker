@@ -317,6 +317,10 @@ msgstr "Médiane"
 msgid "This room is locked."
 msgstr "Cette salle est verrouillée."
 
+#: ../../apps/room/src/shell/bar.tsx
+msgid "The room and this device"
+msgstr "La salle et cet appareil"
+
 #: ../../apps/room/src/table-entry.ts
 msgid "Untitled topic"
 msgstr "Sujet sans titre"
