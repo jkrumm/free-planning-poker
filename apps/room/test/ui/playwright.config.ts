@@ -10,6 +10,8 @@ const junit = process.env['FACTORY_JUNIT_DIR']
 // run.ts sets the container's memory ceiling here (FACTORY_STEP_MEM_MIB; a step host sets it too). Two Chromium workers reached 2.15 GiB
 // in the incident of 2026-12-04; one worker peaked at 990 MiB over the whole suite (2026-12-05), so a ceiling below 1536 MiB gets one.
 const stepMemory = Number(process.env['FACTORY_STEP_MEM_MIB'] ?? Infinity)
+// CI's job ui names its own count (UI_WORKERS): its runner has memory for one 1280 MiB share per worker, which run.ts gives the container.
+const asked = Number(process.env['UI_WORKERS'] || 0)
 const MAX_FAILURES = 10
 
 export default defineConfig({
@@ -20,7 +22,7 @@ export default defineConfig({
   updateSnapshots: MODE === 'update' ? 'all' : 'none',
   // A pattern or the screenshot mode runs the cases alone; the helpers' own tests belong to the whole run.
   testIgnore: MODE === 'shots' || process.env['STATES'] ? 'checks.ui.ts' : [],
-  workers: stepMemory < 1536 ? 1 : 2,
+  workers: asked || (stepMemory < 1536 ? 1 : 2),
   fullyParallel: true,
   // A whole run takes minutes on a loaded host, and a red one is the same minutes: a broken mount fails every case after its
   // 30 s timeout, and a changed header turns every baseline red. After this many failures the rest cannot tell the lead more
