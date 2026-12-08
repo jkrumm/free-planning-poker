@@ -161,6 +161,11 @@ export function ReferenceTable({
             {messages.reveal}
           </button>
         ) : null}
+        {!revealed && messages.reset !== undefined ? (
+          <button type="button" onClick={() => onIntent({ type: 'reset' })}>
+            {messages.reset}
+          </button>
+        ) : null}
         {!revealed && mine !== null ? (
           <button type="button" onClick={() => onIntent({ type: 'clear' })}>
             {messages.clear}
