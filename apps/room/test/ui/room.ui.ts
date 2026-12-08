@@ -211,7 +211,9 @@ async function capture(page: Page, item: Case, path: string) {
 }
 
 // A named state wants its whole overflow sweep; the nightly asks for all of it (UI_SWEEP=full).
-const full = process.env['UI_SWEEP'] === 'full' || Boolean(process.env['STATES'])
+const sweep = process.env['UI_SWEEP'] ?? ''
+if (sweep !== '' && sweep !== 'full') throw new Error(`UI_SWEEP=${sweep}: unset or full`)
+const full = sweep === 'full' || Boolean(process.env['STATES'])
 const selected = selectCases(full ? ALL_CASES : pullRequestCases(ALL_CASES), process.env['STATES'])
 if (selected.length === 0) throw new Error(`STATES=${process.env['STATES']} matches no case`)
 
