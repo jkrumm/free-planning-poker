@@ -12,10 +12,16 @@ const junit = process.env['FACTORY_JUNIT_DIR']
 const stepMemory = Number(process.env['FACTORY_STEP_MEM_MIB'] ?? Infinity)
 // CI's job ui names its own count (UI_WORKERS): its runner has memory for one 1280 MiB share per worker, which run.ts gives the container.
 const asked = Number(process.env['UI_WORKERS'] || 0)
+// CI's job ui is split over two runners: UI_SHARD=<index>/<total> runs that part of the cases, and the parts are the whole set.
+const part = process.env['UI_SHARD'] || undefined
+const shard = part?.match(/^([1-9]\d*)\/([1-9]\d*)$/)
+if (part !== undefined && (!shard || Number(shard[1]) > Number(shard[2])))
+  throw new Error(`UI_SHARD=${part}: unset or <index>/<total>`)
 const MAX_FAILURES = 10
 // A comparison off CI starts the sweep (the cases with no screenshot) only when the screenshot cases are green: a red run is
 // mostly a changed baseline, every one of which is in that first part. CI runs both whatever the first says: one round, every finding.
-const sweepAfterShots = MODE === 'test' && !process.env['CI']
+// A shard never waits: Playwright runs a project another depends on whole in every shard.
+const sweepAfterShots = MODE === 'test' && !process.env['CI'] && !shard
 
 export default defineConfig({
   testDir: '.',
@@ -31,6 +37,7 @@ export default defineConfig({
     { name: 'sweep', grep: /@sweep/, dependencies: sweepAfterShots ? ['shots'] : [] },
   ],
   fullyParallel: true,
+  shard: shard ? { current: Number(shard[1]), total: Number(shard[2]) } : null,
   // A whole run takes minutes on a loaded host, and a red one is the same minutes: a broken mount fails every case after its
   // 30 s timeout, and a changed header turns every baseline red. After this many failures the rest cannot tell the lead more
   // (ui-shots-update rewrites the baselines, and the first failures name the cause), so the run stops and reports the cases it did not reach.

@@ -150,7 +150,7 @@ One workflow, `ci.yml`, on pull requests and on pushes to `master`. Hosted runne
 | `image` | lane `app` | builds the API image with the GitHub cache backend, one scope per image; hands it on as an artifact | 3 min warm, up to 10 cold |
 | `e2e` | lane `app` | loads the image, starts `deploy/compose.yml` (`E2E_MODE=image`), runs every journey in Chromium with a trace on first retry; uploads the HTML report and the traces when it did not pass | 4 min |
 | `polish` | lane `app` | loads the image and runs the pull request's part of the polish suite (`e2e/polish`): the arena's scenarios at 5 and 30 seats in the real room in rooms with a name, one thumb at 360 px, the overlays, the keyboard round, the reveal's frame times | 4 min |
-| `ui` | lane `app`, from stage 2 | `make ui-test` on an arm64 runner: the room's screens in the pinned Playwright image, with axe, the overflow check and screenshot baselines | 2 min |
+| `ui` | lane `app`, from stage 2 | `make ui-test` on two arm64 runners, half the cases each: the room's screens in the pinned Playwright image, with axe, the overflow check and screenshot baselines | 2 min |
 | `lab-room` | lane `app`, after `image` | Lighthouse CI against the room shell of the image (LCP, CLS, TBT) | 1 min |
 | `site` | lane `site`, from stage 3 | builds the Astro site, checks links, the page budgets and each page's JavaScript (size-limit), runs the statistics page in Chromium and Lighthouse CI | 3 min |
 | `ci` | always | fails if any needed job failed or was cancelled. The only required check | 10 s |

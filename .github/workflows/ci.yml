@@ -100,13 +100,19 @@ jobs:
 
   # The interface harness (apps/room/test/ui): the room's screens in Chromium inside the pinned Playwright image, with axe,
   # the overflow check and the screenshot comparison (docs/development.md, Interface tests). On arm64, as the mini renders
-  # the baselines; the screenshots and the diffs of a failed run are an artifact. Runs only when lane app changed.
+  # the baselines; the screenshots and the diffs of a failed run are an artifact. Two runners take half the cases each
+  # (UI_SHARD), so `make ui-test` keeps its 150 s on a slow one. Runs only when lane app changed.
   ui:
     needs: lanes
     if: needs.lanes.outputs.app == 'true'
     runs-on: ubuntu-24.04-arm
     # Past its budget the job is red, not slow: the language sweep is nightly.yml's.
     timeout-minutes: 10
+    strategy:
+      # Both halves finish whatever the other says: one round, every finding.
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -120,10 +126,11 @@ jobs:
       - run: make ui-test
         env:
           UI_WORKERS: '4'
+          UI_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: ui-shots
+          name: ui-shots-${{ matrix.shard }}
           path: |
             apps/room/ui-shots
             apps/room/ui-results
