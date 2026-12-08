@@ -11,6 +11,7 @@ import {
   resizePanel,
   resolveRailDocking,
   togglePanel,
+  visitPanel,
 } from './panel-store.ts'
 
 describe('one panel at a time', () => {
@@ -29,7 +30,7 @@ describe('one panel at a time', () => {
   })
 
   test('closing keeps the width the person chose', () => {
-    const open = resizePanel(openPanel(NO_PANEL, 'insights', RAIL_PANEL_IDS), 480, 1600)
+    const open = resizePanel(openPanel(NO_PANEL, 'insights', RAIL_PANEL_IDS), 480)
     expect(closePanel(open)).toEqual({ open: null, width: 480 })
   })
 
@@ -57,9 +58,12 @@ describe('width', () => {
     expect(clampWidth(900, 1280)).toBe(504)
   })
 
-  test('a width the person drags is clamped when it is stored', () => {
-    expect(resizePanel(NO_PANEL, 900, 1280).width).toBe(504)
-    expect(resizePanel(NO_PANEL, 360, 1280).width).toBe(360)
+  test('a dragged width is stored within 320 to 560, and fitted to the container where it is drawn', () => {
+    expect(resizePanel(NO_PANEL, 900).width).toBe(560)
+    expect(resizePanel(NO_PANEL, 360).width).toBe(360)
+    const stored = resizePanel(NO_PANEL, 560).width
+    expect(resolveRailDocking({ container: 1920, panelWidth: stored }).width).toBe(560)
+    expect(resolveRailDocking({ container: 1280, panelWidth: stored }).width).toBe(504)
   })
 })
 
@@ -98,5 +102,32 @@ describe('the deep link', () => {
   test('no panel, or a panel that is not text, is no link', () => {
     expect(panelFromSearch({}, RAIL_PANEL_IDS)).toBeNull()
     expect(panelFromSearch({ panel: 3 }, RAIL_PANEL_IDS)).toBeNull()
+  })
+})
+
+describe('the panel a visit shows', () => {
+  test('a link opens its panel for the visit', () => {
+    expect(visitPanel({ link: 'topics', picked: false, stored: null }, RAIL_PANEL_IDS)).toBe(
+      'topics',
+    )
+  })
+
+  test('a link that is not registered falls back to the stored panel', () => {
+    expect(visitPanel({ link: 'summary', picked: false, stored: 'people' }, RAIL_PANEL_IDS)).toBe(
+      'people',
+    )
+  })
+
+  test('once the person picks a panel in the visit, the link no longer holds', () => {
+    expect(visitPanel({ link: 'topics', picked: true, stored: 'people' }, RAIL_PANEL_IDS)).toBe(
+      'people',
+    )
+  })
+
+  test('with no link, the stored panel shows; an unregistered one shows nothing', () => {
+    expect(visitPanel({ link: null, picked: false, stored: 'settings' }, RAIL_PANEL_IDS)).toBe(
+      'settings',
+    )
+    expect(visitPanel({ link: null, picked: false, stored: 'summary' }, RAIL_PANEL_IDS)).toBeNull()
   })
 })
