@@ -15,6 +15,7 @@ export type {
 export { NO_SIGNALS } from './ports.ts'
 export type {
   ClientPorts,
+  LockPort,
   RoomLookup,
   Signals,
   SocketConstructor,

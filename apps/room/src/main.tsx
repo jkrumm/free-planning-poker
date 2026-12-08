@@ -56,6 +56,13 @@ const ports: ClientPorts = {
   },
   random: randomFloat,
   lookup: httpLookup({ origin, fetch: (url) => window.fetch(url) }),
+  // Absent in an insecure context and in old browsers.
+  ...('locks' in navigator
+    ? {
+        lock: ((name, options, task) =>
+          navigator.locks.request(name, options, task)) satisfies ClientPorts['lock'],
+      }
+    : {}),
 }
 
 const store = createLocalStore({ storage: ports.storage, now: Date.now, random: randomFloat })

@@ -1,0 +1,3 @@
+kind: Fixed
+body: With the same room open in two tabs, both show your card, and opening a room in two tabs for the first time takes one seat, not two.
+time: 2026-12-08T13:00:00+01:00

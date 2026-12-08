@@ -11,7 +11,7 @@ The exact reference of the room protocol, version 1. `docs/v9/ARCHITECTURE.md`, 
 - A `hello` without a token whose `name` equals a seat that is `reconnecting` or `gone`, or `active` within its 3 s grace with no socket, takes that seat back: its index and name, presence `active`, a new token (the old one is closed with 4004), and without its hidden vote of the running round (`poker.voteCleared`).
 - In a locked room a `hello` without a token needs `code`. Ten wrong codes within a minute on one room, or five from one IP address, pause new seats there for a minute, and a `hello` during the pause is closed with 4005 without a comparison. While a pause runs on the room or the address, a 4005 that refuses a `hello` without a token carries the close reason `paused:<seconds>`, the whole seconds left (rounded up), the refusal that starts the pause included; any other 4005 has no reason.
 - Every `cmd` carries a client message id. A repeated id of an accepted command, one that changed nothing included, is answered with `ack` again and applied once; the room remembers the latest 256.
-- Every event is identical for all seats and never carries a hidden vote. A seat reads its own hidden card only from its own `welcome` view or its own command.
+- Every event is identical for all seats and never carries a hidden vote. A seat reads its own hidden card only from its own `welcome` view, its own command, or an `own` frame to its other sockets.
 - `fx` frames carry no `seq`, are never stored and are dropped for slow consumers.
 - Unknown fields and unknown types are ignored by both sides. Times are milliseconds since the epoch, except `at` in a result, which is ISO 8601. Ids of topics, rounds and results are UUID v7, minted by the server.
 - Maximum payload 16 KB, per-message deflate off, `Origin` checked before the upgrade, application heartbeat every 25 s: the server pings every seated socket and closes any socket that sent nothing for 60 s. The client pings its welcomed socket every 15 s and replaces it when no frame at all arrives within 8 s of a ping.
@@ -42,6 +42,10 @@ Server to client: the command `id` was refused for `reason` (see Rejection reaso
 ### `evt`
 
 Server to every seat. `seq`, `type`, `payload` (see Events). Example: [`frames/evt.json`](../../packages/room-core/fixtures/v1/frames/evt.json).
+
+### `own`
+
+Server to the other sockets of a seat, never to the sender or to another seat, after the sender's `ack`: the seat's `poker.vote` was applied. `round`, `card` (the card's label). No `seq`, never stored; it follows the vote's `poker.voted` event. A repeated or refused vote sends none, and a cleared vote needs none (`poker.voteCleared`). A client that does not know the frame ignores it. Example: [`frames/own.json`](../../packages/room-core/fixtures/v1/frames/own.json).
 
 ### `fx`
 
@@ -308,7 +312,7 @@ The runtime (`packages/room-core/src/runtime`) also closes with codes of the soc
 
 ## The view
 
-`project(state, seat)` on the server builds it; `evolveView(view, event)` on the client keeps it current, and `withOwnVote(view, round, card)` adds the own card from the own `poker.vote`.
+`project(state, seat)` on the server builds it; `evolveView(view, event)` on the client keeps it current, and `withOwnVote(view, round, card)` adds the own card from the own `poker.vote`, or from an `own` frame when another socket of the seat voted.
 
 - `self`: this seat's index.
 - `room`: `slug`, `name`, `access`, `code`, `settings`.

@@ -360,6 +360,12 @@ export type AckFrame = { readonly frame: 'ack'; readonly id: string }
 export type NackFrame = { readonly frame: 'nack'; readonly id: string; readonly reason: NackReason }
 export type EvtFrame = { readonly frame: 'evt'; readonly seq: number } & Event
 
+/**
+ * To a seat's other sockets after its vote was applied: the card, which no event carries (invariant 4). `card` is
+ * the card's label.
+ */
+export type OwnFrame = { readonly frame: 'own'; readonly round: RoundId; readonly card: string }
+
 /** From a client, `seat` is absent; from the server, it names the sender. */
 export type FxFrame = { readonly frame: 'fx'; readonly seat?: SeatIndex } & Fx
 export type PingFrame = { readonly frame: 'ping' }
@@ -371,6 +377,7 @@ export type ServerFrame =
   | AckFrame
   | NackFrame
   | EvtFrame
+  | OwnFrame
   | FxFrame
   | PingFrame
   | PongFrame

@@ -24,6 +24,7 @@ export const FRAME_NAMES = [
   'ack',
   'nack',
   'evt',
+  'own',
   'fx',
   'ping',
   'pong',
