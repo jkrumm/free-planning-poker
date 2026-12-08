@@ -121,7 +121,7 @@ A seat sends these in a `cmd` frame. Each type starts with its owner: `poker` (t
 
 ### `seat.kick`
 
-`{ seat }`: remove a seat; the server closes its socket with 4003. Publishes `seat.kicked`. Example: [`commands/seat.kick.json`](../../packages/room-core/fixtures/v1/commands/seat.kick.json).
+`{ seat }`: remove a seat; the server closes its socket with 4003. A seat may not remove itself: refused with `forbidden`. Publishes `seat.kicked`. Example: [`commands/seat.kick.json`](../../packages/room-core/fixtures/v1/commands/seat.kick.json).
 
 ### `seat.leave`
 
@@ -277,7 +277,7 @@ Any seat may send either, a spectator's included. The server names the sender an
 |-|-|
 | `invalid` | the frame or its payload does not match its schema |
 | `not_seated` | the sender holds no seat in this room |
-| `forbidden` | a spectator tried to vote or to take back a vote |
+| `forbidden` | a spectator tried to vote or to take back a vote; a seat tried to remove itself |
 | `seat_unknown` | the named seat is not in the room |
 | `players_full` | 30 players are seated |
 | `spectators_full` | 20 spectators are seated |

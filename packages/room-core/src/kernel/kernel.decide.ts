@@ -90,6 +90,7 @@ export function decideKernel(
       return [{ type: 'seat.roleChanged', payload: { seat, role } }]
     }
     case 'seat.kick': {
+      if (command.payload.seat === by) return reject('forbidden')
       if (seatOf(state, command.payload.seat) === undefined) return reject('seat_unknown')
       return [{ type: 'seat.kicked', payload: { seat: command.payload.seat, by } }]
     }
