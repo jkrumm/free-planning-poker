@@ -5,6 +5,7 @@
  *   bun run sim --seed 42                 one seed, its trace printed
  *   bun run sim --seeds 10000 [--from 1]  a tier: every seed from --from on; exits 1 on the first failure
  *   --fault vote-any-round                plant the fault the simulator must catch
+ *   --max-ms-per-seed 50                  with --seeds: exit 1 when a seed takes more CPU time on average
  */
 import { replayCommand, simulate } from '../src/sim/sim.entry.ts'
 
@@ -39,7 +40,10 @@ if (one !== undefined) {
 
 const seeds = number('seeds', 200)
 const from = number('from', 1)
+const budget = flag('max-ms-per-seed') === undefined ? undefined : number('max-ms-per-seed', 0)
 const started = performance.now()
+// CPU time, user and system, not the wall clock: a loaded host must not fail the budget.
+const cpu = process.cpuUsage()
 for (let seed = from; seed < from + seeds; seed += 1) {
   const result = await simulate(options(seed))
   if (!result.ok) {
@@ -50,6 +54,12 @@ for (let seed = from; seed < from + seeds; seed += 1) {
   }
   if ((seed - from + 1) % 1000 === 0) console.log(`${seed - from + 1} seeds ok`)
 }
+const spent = process.cpuUsage(cpu)
+const perSeed = (spent.user + spent.system) / 1000 / seeds
 console.log(
-  `${seeds} seeds ok from ${from} in ${((performance.now() - started) / 1000).toFixed(1)} s`,
+  `${seeds} seeds ok from ${from} in ${((performance.now() - started) / 1000).toFixed(1)} s, ${perSeed.toFixed(1)} ms per seed`,
 )
+if (budget !== undefined && perSeed > budget) {
+  console.log(`over the budget of ${budget} ms per seed (CPU time): profile with bun --cpu-prof`)
+  process.exit(1)
+}
