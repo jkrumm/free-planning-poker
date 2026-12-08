@@ -7,6 +7,8 @@ needs:
   - v9-core-round-status
   - v9-presence-grace
   - v9-client-keepalive
+issue: 5828
+outcome: done
 facts:
   why: |-
     Nothing in the product sends seat.setPresence (docs/v9/protocol.md:116 says away after the tab is hidden for 30 s; only the simulator's bots send it, packages/room-core/src/sim/bots.ts:316,356), so away never shows and a hidden phone is a seat the table thinks is thinking. The server already lets auto reveal pass an away seat (packages/room-core/src/poker/poker.decide.ts:40-46, held by packages/room-core/test/room.test.ts:528-533), and the client's thinkingOf skips it (apps/room/src/features/round/round.rules.ts:35-37). With two tabs of one seat a tab that says away would hide a seat whose other tab is in front. The table dims away and gone plates (packages/table/src/table.module.css:417-420) but not reconnecting ones, and the people list dims nothing. Owner 2026-12-08: subtle presence, away and reconnecting seats dimmed on the table and in the people panel; multi-tab solid. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): subtle presence, away and reconnecting dimmed.
