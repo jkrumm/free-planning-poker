@@ -944,12 +944,14 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
     await ann.click(found('reveal-cancel')!)
     expect(stateOf(ann)).toBe('voting')
 
-    // The docked table draws no reveal of its own: the round bar's is the one button (TableProps.docked).
-    expect(
-      [...ann.byId('table').querySelectorAll('button')].some(
-        (button) => button.textContent === 'Reveal cards',
-      ),
-    ).toBe(false)
+    // The table's centre offers the next step too, through the same confirmation, and Reset starts the round again.
+    await ann.click(ann.byId('centre-reveal'))
+    expect(found('confirm-reveal')?.textContent).toContain('1 still thinking. Reveal anyway?')
+    await ann.click(found('reveal-cancel')!)
+    await ann.click(ann.byId('centre-reset'))
+    expect(pressed(ann)).toEqual([])
+    expect((ann.byId('centre-reveal') as HTMLButtonElement).disabled).toBe(true)
+    await ann.click(cardOf(ann, '5'))
     await ann.click(ann.byId('reveal'))
     expect(stateOf(ann)).toBe('voting')
     await ann.click(found('reveal-confirm')!)
@@ -958,7 +960,9 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
 
     // A unanimous reveal decided the topic, so there is nothing to vote on again.
     expect(ann.maybeById('revote')).toBeNull()
-    await ann.click(ann.byId('next-topic'))
+    expect(ann.maybeById('centre-revote')).toBeNull()
+    expect(ann.maybeById('centre-reset')).toBeNull()
+    await ann.click(ann.byId('centre-next'))
     await ann.click(cardOf(ann, '3'))
     expect(ben.byId('announcer').textContent?.trim()).toBe('1 of 2 voted')
     await ben.click(cardOf(ben, '8'))

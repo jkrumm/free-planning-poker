@@ -83,7 +83,7 @@ describe('the layout', () => {
     const split: [LayoutInput['settles'], boolean, number][] = [
       [{ count: 2, grouped: true }, false, 2],
       [{ count: 3, grouped: false }, false, 3],
-      [{ count: 2, grouped: true }, true, 1],
+      [{ count: 2, grouped: true }, true, 2],
       [undefined, false, 1],
     ]
     for (const [settles, docked, lines] of split)
