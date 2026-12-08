@@ -70,12 +70,13 @@ msgid "Reveal a round to see its figures."
 msgstr "亮牌一轮后即可看到数据。"
 
 #: ../../apps/room/src/features/insights/cards.tsx
-msgid "positions"
-msgstr "个位置"
-
-#: ../../apps/room/src/features/insights/cards.tsx
 msgid "No topic has a final value yet. Set one and its card appears here."
 msgstr "还没有议题有最终值。设定一个，它的牌就会显示在这里。"
+
+#. placeholder {0}: figures.spread ?? 0
+#: ../../apps/room/src/features/insights/cards.tsx
+msgid "{0, plural, one {position} other {positions}}"
+msgstr "{0, plural, other {位置}}"
 
 #: ../../apps/room/src/features/insights/panel.tsx
 msgid "Try again"

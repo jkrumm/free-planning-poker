@@ -70,12 +70,13 @@ msgid "Reveal a round to see its figures."
 msgstr "Révélez un tour pour voir ses chiffres."
 
 #: ../../apps/room/src/features/insights/cards.tsx
-msgid "positions"
-msgstr "positions"
-
-#: ../../apps/room/src/features/insights/cards.tsx
 msgid "No topic has a final value yet. Set one and its card appears here."
 msgstr "Aucun sujet n’a encore de valeur finale. Fixez-en une et sa carte apparaît ici."
+
+#. placeholder {0}: figures.spread ?? 0
+#: ../../apps/room/src/features/insights/cards.tsx
+msgid "{0, plural, one {position} other {positions}}"
+msgstr "{0, plural, one {position} many {positions} other {positions}}"
 
 #: ../../apps/room/src/features/insights/panel.tsx
 msgid "Try again"
