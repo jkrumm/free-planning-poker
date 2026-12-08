@@ -158,6 +158,12 @@ describe('the handshake', () => {
     expect(welcome.view).toEqual(project(room.state(), welcome.seat))
   })
 
+  test("a welcome carries the runtime clock's time as serverNow", async () => {
+    const room = harness()
+    await room.advance(5_000)
+    expect(room.welcome(await room.connect()).serverNow).toBe(room.clock.now())
+  })
+
   test('another protocol version is closed with 4001, a first frame that is no hello with 1008', async () => {
     const room = harness()
     const old = await room.connect({ v: 2 })

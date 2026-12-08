@@ -270,6 +270,48 @@ describe('losing the connection', () => {
     expect(t.client.state.getSnapshot().welcomedAt).toBe(first + 2000)
   })
 
+  test("the clock offset is the server's time minus the middle of the hello's round trip", () => {
+    const t = start()
+    const offset = () => t.client.state.getSnapshot().clockOffset
+    /** The server is 40 s behind the device and answers in the middle of a round trip of 200 ms. */
+    const welcomeAfterRoundTrip = (behind: number | null) => {
+      t.sockets.last.open()
+      t.clock.advance(100)
+      const serverNow = behind === null ? undefined : t.clock.now() - behind
+      t.clock.advance(100)
+      t.sockets.last.serve({
+        ...welcomeFrame(t.room.view(0), 1),
+        ...(serverNow === undefined ? {} : { serverNow }),
+      })
+    }
+    const again = () => {
+      t.sockets.last.end(1006)
+      t.clock.advance(30_000)
+    }
+    expect(offset()).toBe(0)
+    welcomeAfterRoundTrip(40_000)
+    expect(offset()).toBe(-40_000)
+    again()
+    welcomeAfterRoundTrip(-7_000)
+    expect(offset()).toBe(7_000)
+    again()
+    // An older server during a deploy sends no time.
+    welcomeAfterRoundTrip(null)
+    expect(offset()).toBe(0)
+  })
+
+  test("forgetting the seat forgets the server's clock", () => {
+    const t = start()
+    t.sockets.last.open()
+    t.sockets.last.serve({
+      ...welcomeFrame(t.room.view(0), 1),
+      serverNow: t.clock.now() - 40_000,
+    })
+    t.sockets.last.end(4003)
+    expect(t.status()).toBe('kicked')
+    expect(t.client.state.getSnapshot().clockOffset).toBe(0)
+  })
+
   test('a socket that never welcomes is given up after 10 s', () => {
     const t = start()
     t.sockets.last.open()
