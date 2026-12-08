@@ -210,6 +210,13 @@ async function capture(page: Page, item: Case, path: string) {
   })
 }
 
+/** The removal question: the first remove button of the people list opens it (kick-confirm.tsx). */
+async function openKick(page: Page, item: Case) {
+  if (item.state.name !== 'kick') return
+  await page.getByTestId('kick').first().click()
+  await page.getByTestId('kick-dialog').waitFor()
+}
+
 // A named state wants its whole overflow sweep; the nightly asks for all of it (UI_SWEEP=full).
 const sweep = process.env['UI_SWEEP'] ?? ''
 if (sweep !== '' && sweep !== 'full') throw new Error(`UI_SWEEP=${sweep}: unset or full`)
@@ -228,6 +235,7 @@ for (const item of selected) {
     await openTopics(page, item)
     await openSummary(page, item)
     await openInsights(page, item)
+    await openKick(page, item)
     if (item.shot || MODE === 'shots') {
       const png = await capture(page, item, join(SHOTS_DIR, `${name}.png`))
       if (item.shot && MODE !== 'shots') expect.soft(png).toMatchSnapshot(`${name}.png`, COMPARISON)
