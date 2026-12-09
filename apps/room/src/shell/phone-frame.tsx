@@ -40,21 +40,20 @@ export function PhoneFrame(props: {
   const controls = useRef<HTMLDivElement>(null)
   const { height } = useBoxSize(controls)
   // basalt-ui lifts its toasts over a bottom bar by this variable, which its own shell sets the same way: a notice
-  // never lies on the hand or the next step.
+  // never lies on the hand or the next step. On its side the dock is a column, not a bar.
+  const { side } = props
   useEffect(() => {
+    if (side) return
     const root = controls.current?.ownerDocument.documentElement
     root?.style.setProperty('--basalt-phone-bar-h', `${height}px`)
     return () => void root?.style.removeProperty('--basalt-phone-bar-h')
-  }, [height])
+  }, [height, side])
   return (
     <div className={cn('flex h-dvh', props.side ? 'flex-row' : 'flex-col')}>
       <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
         <PhoneBar title={props.title} help={props.help} />
         {docks.map(({ feature, Strip }) => (
-          // The strip's 40 px stand before its part has loaded, so the table is laid out once.
-          <div key={feature} className="h-10 shrink-0">
-            <Strip />
-          </div>
+          <Strip key={feature} />
         ))}
         <main data-testid="phone-felt" className="relative min-h-0 flex-1">
           <DockSlotProvider value={slot}>{props.children}</DockSlotProvider>
