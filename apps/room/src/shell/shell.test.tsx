@@ -58,6 +58,31 @@ test('a deliberate leave shows no notice and no seat given up: the room goes to 
   await ben.unmount()
 })
 
+test('Home is a deliberate leave: the others see "left" at once, not a seat that is reconnecting', async () => {
+  const world = createWorld()
+  const ann = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '192.0.2.6', profile: 'Ann' })
+  const ben = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '192.0.2.7', profile: 'Ben' })
+  expect(ann.allById('seat')).toHaveLength(2)
+  await ben.click(ben.byId('home'))
+  expect(ben.address()).toBe('/room')
+  expect(ann.allById('seat')).toHaveLength(1)
+  // The seat is given up, not held: the grace and the hold pass and nothing of it comes back.
+  await world.advance(10_000)
+  expect(ann.allById('seat')).toHaveLength(1)
+  await ann.unmount()
+  await ben.unmount()
+})
+
+test('a closed page keeps the seat for its grace: only Home is a leave', async () => {
+  const world = createWorld()
+  const ann = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '192.0.2.8', profile: 'Ann' })
+  const ben = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '192.0.2.9', profile: 'Ben' })
+  await ben.unmount()
+  await world.advance(10_000)
+  expect(ann.allById('seat')).toHaveLength(2)
+  await ann.unmount()
+})
+
 test('a kick waits for the kicker to confirm; cancel sends nothing, and the removed may take a seat again', async () => {
   const world = createWorld()
   const ann = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '192.0.2.10', profile: 'Ann' })
