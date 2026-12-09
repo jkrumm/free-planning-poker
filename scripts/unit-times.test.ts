@@ -65,7 +65,8 @@ describe('the unit tier times', () => {
 
   test('multiplies the limit on a host with more processes than cores, and in CI', () => {
     expect(hostSlack({ ci: false, load: 4, cores: 12 })).toBe(1)
-    expect(hostSlack({ ci: false, load: 30, cores: 12 })).toBe(2.5)
+    expect(hostSlack({ ci: false, load: 9, cores: 12 })).toBe(1.5)
+    expect(hostSlack({ ci: false, load: 30, cores: 12 })).toBe(5)
     expect(hostSlack({ ci: true, load: 1, cores: 4 })).toBe(3)
     expect(checkTimes({ xml: XML, exempt: EXEMPT, slack: 2.5, rerun: () => 7 })).toEqual([])
     expect(checkTimes({ xml: XML, exempt: EXEMPT, slack: 1.1, rerun: () => 3.4 })).toEqual([
