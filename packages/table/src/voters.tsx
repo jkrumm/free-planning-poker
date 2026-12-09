@@ -101,7 +101,7 @@ const noRowSheet = () => undefined
 const CARD = 8
 const NAMES = 30
 /** As many letters of a name as a line of the names' column holds on average. */
-const LINE = { first: 42, more: 42 }
+const LINE = { first: 34, more: 34 }
 
 /**
  * Who voted what: one row per played card, low to high. The row starts with a bar (the people who should talk, a

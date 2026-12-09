@@ -230,6 +230,7 @@ function Alone({
         onDecide={decide}
         expanded={false}
         onExpand={unmoved}
+        summary
         still
         turning={false}
         ring={ring.length}

@@ -111,6 +111,7 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `countdown` | the ring: the automatic reveal is coming |
 | `cancel-reveal` | button: stop it |
 | `result`, `result-card` | the votes after the reveal, one per card; `data-card`. In the Room sheet `result` is the segment's body once revealed, and a card is `[data-face]` of the table's result card |
+| `result-summary` | the average and the decision, the first line of the result card in the Room sheet (not under the table, where the felt says them) |
 | `final-values` | the row of cards that can be the final value |
 | `final-value` | one of them; `data-card` |
 | `final-value-result` | the topic's final value; `data-card` |

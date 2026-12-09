@@ -226,4 +226,9 @@ export type PanelProps = {
   /** Beside the table the card may be widened: whether it is, and the way to say so. */
   readonly expanded: boolean
   readonly onExpand: (expanded: boolean) => void
+  /**
+   * The card stands where no felt shows its average (a phone's sheet): it leads with the average and the decision, so a
+   * short view of it still answers.
+   */
+  readonly summary?: boolean
 }
