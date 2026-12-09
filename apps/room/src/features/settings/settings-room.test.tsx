@@ -70,6 +70,27 @@ describe('the settings', () => {
     await ben.unmount()
   })
 
+  test('a deck the open round does not take says it applies from the next round', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: '203.0.113.29',
+      profile: 'Ann',
+    })
+    const hand = () => ann.allById('card').map((card) => card.dataset['card'])
+    await ann.click(ann.byId('open-settings'))
+    // No vote yet: the deck applies to the open round at once, and nothing needs saying.
+    await ann.choose(shown('setting-deck'), 't-shirt')
+    expect(hand()).toContain('XS')
+    expect(document.querySelector('[data-testid="deck-later"]')).toBeNull()
+
+    await ann.click(ann.allById('card')[0]!)
+    await ann.choose(shown('setting-deck'), 'fibonacci')
+    expect(hand()).toContain('XS')
+    expect(shown('deck-later').textContent).toBe('Applies from the next round.')
+    await ann.unmount()
+  })
+
   test('the settings have no avatar: no picture and no new-avatar button', async () => {
     const world = createWorld()
     const ann = await openSeat(world, {

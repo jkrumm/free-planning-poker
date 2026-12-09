@@ -5,6 +5,7 @@ import { registerDom, unregisterDom } from '../../../test/dom.ts'
 registerDom()
 const { ADDRESS, createWorld, openSeat } = await import('../../../test/harness.tsx')
 const { press, shown } = await import('../../../test/helpers.ts')
+const { DEFAULT_PREFS } = await import('@fpp/room-client')
 
 beforeAll(registerDom)
 afterAll(unregisterDom)
@@ -49,7 +50,7 @@ describe('the settings', () => {
     await returning.unmount()
   })
 
-  test('the table receives sound, calm mode, haptics, view and reduced motion as set', async () => {
+  test('the table receives sound, calm mode, haptics and reduced motion as set, and no view', async () => {
     const { Table } = await import('../../table-entry.ts')
     const world = createWorld()
     const ann = await openSeat(world, {
@@ -76,22 +77,17 @@ describe('the settings', () => {
       reducedMotion: false,
       sound: false,
       haptics: true,
-      view: 'auto',
       theme: 'light',
     })
     await ann.click(ann.byId('open-settings'))
+    expect(document.querySelector('[data-testid="pref-view"]')).toBeNull()
     await ann.click(shown('pref-sound'))
     await ann.click(shown('pref-haptics'))
-    const grid = [...shown('pref-view').querySelectorAll('button')].find(
-      (button) => button.textContent === 'Grid',
-    )!
-    await ann.click(grid)
     expect(received()).toEqual({
       calm: false,
       reducedMotion: false,
       sound: true,
       haptics: false,
-      view: 'grid',
       theme: 'light',
     })
     await ann.click(shown('pref-calm'))
@@ -100,8 +96,52 @@ describe('the settings', () => {
       calm: true,
       sound: true,
       haptics: false,
-      view: 'grid',
     })
+    await ann.unmount()
+  })
+
+  test("Reset to defaults restores this device's four preferences after a confirmation, and leaves the room alone", async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: '203.0.113.28',
+      profile: 'Ann',
+    })
+    await ann.click(ann.byId('open-settings'))
+    await ann.choose(shown('setting-deck'), 't-shirt')
+    await ann.click(shown('pref-sound'))
+    await ann.click(shown('pref-calm'))
+    await ann.click(shown('pref-haptics'))
+    await ann.click(shown('pref-notices'))
+    await ann.choose(shown('language'), 'de')
+    const changed = ann.env.store.prefs.get()
+    expect(changed).toMatchObject({ sound: true, calm: true, haptics: false, notices: false })
+
+    // Nothing is reset before the question is answered, and no is an answer.
+    expect(document.querySelector('[data-testid="pref-reset-confirm"]')).toBeNull()
+    await ann.click(shown('pref-reset'))
+    expect(ann.env.store.prefs.get()).toEqual(changed)
+    await ann.click(shown('pref-reset-cancel'))
+    expect(document.querySelector('[data-testid="pref-reset-confirm"]')).toBeNull()
+    expect(ann.env.store.prefs.get()).toEqual(changed)
+
+    await ann.click(shown('pref-reset'))
+    await ann.click(shown('pref-reset-confirm'))
+    expect(ann.env.store.prefs.get()).toEqual({
+      ...changed,
+      sound: DEFAULT_PREFS.sound,
+      calm: DEFAULT_PREFS.calm,
+      haptics: DEFAULT_PREFS.haptics,
+      notices: DEFAULT_PREFS.notices,
+    })
+    expect(on('pref-sound')).toBe(false)
+    expect(on('pref-calm')).toBe(false)
+    expect(on('pref-haptics')).toBe(true)
+    expect(on('pref-notices')).toBe(true)
+    expect(document.querySelector('[data-testid="pref-reset-confirm"]')).toBeNull()
+    // The room's settings are everyone's: the deck stays.
+    expect((shown('setting-deck') as HTMLSelectElement).value).toBe('t-shirt')
+    await ann.choose(shown('language'), 'en')
     await ann.unmount()
   })
 
