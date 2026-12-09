@@ -5,7 +5,7 @@ name: Deploy site
 #
 #   push to master, dispatch on master  -> stage prod: the beta host, https://next.free-planning-poker.com, with the
 #                                          routes with no Worker for /room*, /_room/* and /api/*; then make indexnow
-#                                          (which skips on the beta target) and make verify-next
+#                                          (which skips on the beta target), make verify-next and make site-bot-probe
 #   pull request                        -> stage pr-<n>: a preview on workers.dev, its URL posted as a comment
 #   pull request closed                 -> that stage is destroyed
 #
@@ -96,6 +96,9 @@ jobs:
           FPP_SITE_TARGET: beta
       - run: make verify-next
         if: github.event_name != 'pull_request'
+      - name: Probe /guide as the crawlers
+        if: github.event_name != 'pull_request'
+        run: make site-bot-probe
       - name: Check the preview and comment its URL
         if: github.event_name == 'pull_request'
         shell: bash

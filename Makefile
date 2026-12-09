@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help load check-fast check-fast-steps check fmt fmt-check lint types boundaries test test-server build site site-run site-browser size-room size-site budget-browser lab-site lab-room budgets budgets-run arena arena-score e2e e2e-polish e2e-beta parity site-deploy site-destroy indexnow factory-files bun-version lanes deploy verify verify-production verify-next logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size ui-test ui-shots ui-shots-update ui-image ui-run
+.PHONY: help load check-fast check-fast-steps check fmt fmt-check lint types boundaries test test-server build site site-run site-browser size-room size-site budget-browser lab-site lab-room budgets budgets-run arena arena-score e2e e2e-polish e2e-beta parity site-deploy site-destroy indexnow site-bot-probe factory-files bun-version lanes deploy verify verify-production verify-next logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size ui-test ui-shots ui-shots-update ui-image ui-run
 
 # Public production hostnames of v1, which runs from the branch v1 until the
 # cutover, and the beta host, where every push that touches lane app rolls out (deploy-next.yml).
@@ -384,6 +384,12 @@ site-destroy: ## Remove a preview: make site-destroy SITE_STAGE=pr-<n> (CI only;
 # target skips; DRY_RUN=1 prints the list and sends nothing.
 indexnow: ## Ping IndexNow with the URLs changed since the last deploy (lane site; DRY_RUN=1 lists them)
 	@bun apps/site/scripts/indexnow.ts $(if $(DRY_RUN),--dry-run)
+
+# The crawlers' access to /guide (r29 section 10; apps/site/scripts/bot-probe.ts): each must get 200. Defaults to the beta
+# host; deploy-site.yml runs it after the beta deploy. URL=<origin> probes another host.
+URL ?= $(NEXT_ORIGIN)
+site-bot-probe: ## Probe /guide as Googlebot, OAI-SearchBot and ClaudeBot: each must answer 200 (URL=<origin>, default the beta host)
+	@$(call step,crawler access to /guide (bot-probe),bun apps/site/scripts/bot-probe.ts "$(URL)")
 
 # Bounded tail of a production container's logs over SSH, then return. Never
 # follows (-f). The container is matched by its Compose service label.

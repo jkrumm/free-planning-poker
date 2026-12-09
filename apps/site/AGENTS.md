@@ -40,6 +40,7 @@ The marketing site: Astro 7.4, static output, on basalt-ui's `site` profile (`.b
 ## Crawl files
 
 - `src/lib/robots.ts`: the crawler list, each token's source and read date above it; re-read the vendor page when the list changes. Served as `robots.txt`; every group disallows `/room`, `/_room/`, `/api/`.
+- `scripts/bot-probe.ts` (`make site-bot-probe`): after the beta deploy, `/guide` must answer 200 to Googlebot, OAI-SearchBot and ClaudeBot. Its crawler tokens are checked against `robots.ts`'s list by its test.
 - `/llms.txt` (`src/pages/llms.txt.ts`) and the `.md` twins: `src/pages/[section]/[...slug].md.ts` for entries, `src/pages/guide.md.ts` for the pillar.
 - IndexNow: `make indexnow` (`scripts/indexnow.ts`) sends the URLs whose sitemap entry is new or whose lastmod moved, skips on beta, and `DRY_RUN=1` lists them; the key file `public/<key>.txt` is committed because the protocol serves it publicly. `deploy-site.yml` calls it after the deploy.
 
