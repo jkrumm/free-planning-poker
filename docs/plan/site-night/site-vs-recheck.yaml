@@ -1,0 +1,14 @@
+title: "Comparisons: re-read every fact of the five vs pages from the tools' own pages and move their dates"
+kind: docs
+seat: {role: lead, moveUp: true}
+facts:
+  why: |-
+    The five drafts in apps/site/src/content/vs were checked on 2026-11-22; docs/site-content.md (The comparisons) requires every fact re-read from the tool's own page before publishing, with checked, updated and each read date moved together.
+  what: |-
+    - apps/site/src/content/vs/{kollabe,parabol,planitpoker,planning-poker-online,planningpoker-live}.md only.
+  change: |-
+    For each fact: agw web read <source> --ask "<the claim>"; correct claim, ours and ahead where the page changed; move read, checked and updated; the body repeats no fact the table lacks. Our side is what 9.0.0 does per docs/v9/UX.md.
+  acceptance: |-
+    - `make check-fast` exits 0 (src/lib/vs.test.ts) and `make site` passes; the pull request lists each fact that changed with its source.
+  not: |-
+    Publishing (site-publish).

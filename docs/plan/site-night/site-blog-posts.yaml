@@ -1,0 +1,15 @@
+title: "Two question-intent blog posts from what the guide clusters leave open"
+kind: docs
+seat: {role: lead, moveUp: true}
+after: [site-guides-more]
+facts:
+  why: |-
+    The owner asked for articles (2026-12-09); the blog holds one draft release note (apps/site/src/content/blog/what-is-new-in-9-0-0.md). r29 section 14 recommends answering questions people search for, not pages for keywords.
+  what: |-
+    - apps/site/src/content/blog/ two new .md files (draft: true), and the blog's test file for their schema (rg -l blog apps/site/test).
+  change: |-
+    Write two posts of 900 to 1,400 words each on questions the pillar and the five clusters do not answer (pick from r29 section 14's list, e.g. "How long should a planning poker round take?" and "What to do when the team never agrees"), dated sources read on the day, the voice of ~/SourceRoot/brain/voice.md, through `agw prose`; the blog's Article schema and byline as the layout gives them.
+  acceptance: |-
+    - `make check-fast` exits 0 and `make site` passes, with both posts in the beta build.
+  not: |-
+    Publishing (site-publish).

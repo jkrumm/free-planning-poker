@@ -1,0 +1,21 @@
+title: "SEO head: noindex the .md twins and llms.txt, og:locale:alternate per sibling language, RSS autodiscovery"
+kind: feature
+seat: {role: light, moveUp: true}
+facts:
+  why: |-
+    r29 (docs/v9/research/r29-site-seo-2026.md, sections 5 and 9, checks 13 and 15) asks for these three; tonight's audit found them missing: apps/site/src/lib/headers.ts:23-27 writes one /* rule, so the Markdown twins and /llms.txt are indexable duplicates; apps/site/src/layouts/base.astro:70 writes og:locale but no og:locale:alternate although the alternates exist at :41; base.astro:58-87 has no RSS autodiscovery link although shownSections() (:51) knows when the blog exists.
+  what: |-
+    - apps/site/src/lib/headers.ts and apps/site/test/headers.site.test.ts.
+    - apps/site/src/layouts/base.astro.
+    - apps/site/test/i18n.site.test.ts and apps/site/test/blog.site.test.ts (or the test file that holds the blog's pages: rg -l "rss" apps/site/test).
+  change: |-
+    1. Red first: the three assertions below fail on master.
+    2. headers.ts: X-Robots-Tag: noindex for "/*.md" and "/llms.txt" in production too (beta keeps noindex on every path). Confirm first that Cloudflare Workers static assets' _headers accepts a "/*.md" splat (agw web read https://developers.cloudflare.com/workers/static-assets/headers/ --ask "Does _headers support /*.md wildcard paths?"); if it does not, list the twin paths the build writes.
+    3. base.astro: one <meta property="og:locale:alternate"> per published sibling language, the same set as the hreflang links; a <link rel="alternate" type="application/rss+xml"> to /blog/rss.xml on every page while the blog is shown.
+  acceptance: |-
+    - `make site` passes with: headers.site.test.ts asserting noindex for a twin and for /llms.txt in production; i18n.site.test.ts (FPP_SITE_PUBLISH build) asserting the og:locale:alternate set equals the hreflang set; the blog test asserting the autodiscovery link exists exactly when /blog is built.
+    - `make check-fast` exits 0.
+  decided: |-
+    - Noindex by header, not a canonical on the twins: this plan's (a text file cannot carry a link element).
+  not: |-
+    Content, titles and the article layout (rows site-article-layout, site-pillar-rewrite).

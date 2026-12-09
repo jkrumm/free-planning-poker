@@ -1,0 +1,17 @@
+title: "After a site deploy, probe /guide as Googlebot, OAI-SearchBot and ClaudeBot and expect 200"
+kind: chore
+seat: {role: light, moveUp: true}
+facts:
+  why: |-
+    r29 section 10 asks that the edge never blocks a crawler robots.txt allows (apps/site/src/lib/robots.ts); nothing checks it after a deploy.
+  what: |-
+    - apps/site/scripts/bot-probe.ts (new) and its unit test apps/site/scripts/bot-probe.test.ts.
+    - Makefile (a target site-bot-probe) and .github/workflows/deploy-site.yml (one step after the deploy, against the URL the deploy just served).
+  change: |-
+    1. A pure function builds the requests (path, user agent from robots.ts's list for the three tokens) and judges the responses; the script fetches and exits 1 naming the bot and status on anything but 200.
+    2. Call it after the deploy step in deploy-site.yml; on beta the X-Robots-Tag noindex is expected and not a failure.
+  acceptance: |-
+    - `bun test apps/site/scripts/bot-probe.test.ts` passes; `make site-bot-probe URL=https://<the beta host from docs/shipping.md>` exits 0 when run by hand.
+    - `make check-fast` exits 0.
+  not: |-
+    Changing robots.txt or any Cloudflare setting.

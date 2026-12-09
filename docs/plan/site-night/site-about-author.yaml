@@ -1,0 +1,24 @@
+title: "/about: who maintains Free Planning Poker, a ProfilePage, and the Article author's url pointing to it"
+kind: feature
+seat: {role: lead, moveUp: true}
+after: [site-article-layout]
+facts:
+  why: |-
+    r29 (sections 4 and 13, check 10) names ProfilePage and author pages as the E-E-A-T signals that still work; apps/site/src/components/schema/article.ts:25 emits a Person with no url, and apps/site/src/components/schema/identity.ts:7-9 keeps it so because the imprint publishes no address or e-mail. A profile page is neither; the owner's name is already on /imprint.
+  what: |-
+    - apps/site/src/pages/about.astro (new).
+    - apps/site/src/components/schema/identity.ts, article.ts, a new profile-page.ts (and .astro if the schema folder's pattern needs one); read apps/site/src/components/schema/AGENTS.md first.
+    - apps/site/src/lib/chrome.ts (a footer link to /about).
+    - apps/site/src/components/byline.astro (link the author name to /about).
+    - apps/site/test/schema.site.test.ts.
+  change: |-
+    1. Red first: schema.site.test.ts asserts Article.author.url resolves to a built page whose JSON-LD is a ProfilePage with mainEntity Person (name, url, sameAs).
+    2. /about: who maintains the project and why it exists, how the site's content is written and checked (sources dated, AI-assisted drafts reviewed by the maintainer), the repository, how to contribute; in the voice of ~/SourceRoot/brain/voice.md, run through `agw prose`.
+    3. sameAs: the maintainer's GitHub profile (https://github.com/jkrumm) and the repository; no address, e-mail or photo.
+  acceptance: |-
+    - `make site` passes with the new schema assertion.
+    - `make check-fast` exits 0.
+  decided: |-
+    - A profile page with name and public profiles only: this plan's, 2026-12-09 (it is not what the imprint withholds; the owner can drop the page in one revert).
+  not: |-
+    The address and e-mail (site-imprint-ddg and the owner). Images for Article (site-article-images).
