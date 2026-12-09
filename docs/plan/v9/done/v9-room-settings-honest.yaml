@@ -5,6 +5,8 @@ seat:
 lane: ui
 needs:
   - v9-room-verdict-2
+issue: 6081
+outcome: done
 facts:
   why: |-
     Owner's second verdict on the matured room (Issue 5847, 2026-12-09, "changes"; docs/v9/evidence/room-verdict-2.md, section Verdict), note 12: "I feel like the settings don't change anything. The ticket type only changed to T-shirt in the next vote, ok; but this view auto/table/grid didn't change, and as the table is now supported everywhere I wonder why we even need it still. Maybe a settings reset would be helpful." This is also the owner's answer to open choice 2 of the Spec (the View switch draws no grid): the switch goes. The switch is the "View" field of the device settings (apps/room/src/features/settings/device-settings.tsx, data-testid pref-view; prefs key 'view', apps/room/src/features/settings/prefs-fields.ts:5, packages/room-client/src/storage.ts, packages/table/src/contract.ts and apps/room/src/table-entry.ts:178 carry it to the table). A deck change applies from the next round (the room's rule), and nothing on the screen says so.
