@@ -21,7 +21,7 @@ The exact reference of the room protocol, version 1. `docs/v9/ARCHITECTURE.md`, 
 
 ### `hello`
 
-Client to server, first frame. `v` (protocol version, 1), `build`, `name` (1 to 32 characters), `avatar` (seed), and optionally `seatToken` (resume a seat), `lastSeq`, `code` (a locked room's password, from the link's fragment), `device` (anonymous device id, counted only), `embed` (the host that frames the room). Example: [`frames/hello.json`](../../packages/room-core/fixtures/v1/frames/hello.json).
+Client to server, first frame. `v` (protocol version, 1), `build`, `name` (a seat name, see Names), `avatar` (seed), and optionally `seatToken` (resume a seat), `lastSeq`, `code` (a locked room's password, from the link's fragment), `device` (anonymous device id, counted only), `embed` (the host that frames the room). Example: [`frames/hello.json`](../../packages/room-core/fixtures/v1/frames/hello.json).
 
 ### `welcome`
 
@@ -113,7 +113,7 @@ A seat sends these in a `cmd` frame. Each type starts with its owner: `poker` (t
 
 ### `seat.rename`
 
-`{ name }`: rename the own seat, 1 to 32 characters. Publishes `seat.renamed`. Example: [`commands/seat.rename.json`](../../packages/room-core/fixtures/v1/commands/seat.rename.json).
+`{ name }`: rename the own seat; a seat name (see Names), refused with `invalid` otherwise. Publishes `seat.renamed`. Example: [`commands/seat.rename.json`](../../packages/room-core/fixtures/v1/commands/seat.rename.json).
 
 ### `seat.setRole`
 
@@ -137,7 +137,7 @@ A seat sends these in a `cmd` frame. Each type starts with its owner: `poker` (t
 
 ### `room.setTitle`
 
-`{ name }`: the room's display name, 1 to 60 characters. Publishes `room.titleChanged`. Example: [`commands/room.setTitle.json`](../../packages/room-core/fixtures/v1/commands/room.setTitle.json).
+`{ name }`: the room's display name (see Names), refused with `invalid` otherwise. Publishes `room.titleChanged`. Example: [`commands/room.setTitle.json`](../../packages/room-core/fixtures/v1/commands/room.setTitle.json).
 
 ## Server commands
 
@@ -145,7 +145,7 @@ The server issues these to the reducer itself; they never arrive in a `cmd` fram
 
 ### `seat.join`
 
-`{ name, avatar, role }` at `hello`: mint a seat at the next index (indices are never reused while the room is live). Refused with `players_full` (the client is offered a spectator seat) or `spectators_full`. Publishes `seat.joined`. Example: [`server-commands/seat.join.json`](../../packages/room-core/fixtures/v1/server-commands/seat.join.json).
+`{ name, avatar, role }` at `hello` (`name` is the hello's, already a seat name): mint a seat at the next index (indices are never reused while the room is live). Refused with `players_full` (the client is offered a spectator seat) or `spectators_full`. Publishes `seat.joined`. Example: [`server-commands/seat.join.json`](../../packages/room-core/fixtures/v1/server-commands/seat.join.json).
 
 ### `seat.setConnection`
 
@@ -336,6 +336,18 @@ One shape for history, exports, embed messages and webhooks, built by `buildReve
 | `final` | `topic.decided` only: `{ label, value, decidedBy }`, `decidedBy` `agreed` (a unanimous reveal) or `settled` (a player chose) |
 
 Examples: the `result` of [`events/poker.revealed.json`](../../packages/room-core/fixtures/v1/events/poker.revealed.json) and [`events/topic.decided.json`](../../packages/room-core/fixtures/v1/events/topic.decided.json).
+
+## Names
+
+A seat name (`hello.name`, `seat.rename`) and a display name (`room.setTitle`) are parsed where the frame enters the server (`parseSeatName`, `parseDisplayName` in `packages/room-core/src/names.ts`, entry `@fpp/room-core/types`; the forms hold a typed name against the same functions). Both are tidied first: the ends trimmed, a run of space one space. Then:
+
+- Allowed: letters of any script, combining marks, digits, space, apostrophe (`'` or `’`), hyphen and dot, starting with a letter or a digit. Anything else is refused, control, zero-width (`U+200B`, `U+200D`, `U+FEFF`) and bidirectional-override or isolate characters (`U+202A` to `U+202E`, `U+2066` to `U+2069`) included, because they break rendering.
+- Length, in characters as people count them (code points): a seat name 1 to 24, a display name 1 to 60.
+- A seat name takes a capital first letter (`ann lee` is `Ann lee`); a display name keeps its case.
+- A `hello` with a refused name is closed with 1008 and seats nobody; a `cmd` is answered `nack invalid`.
+- Names the room stored before these rules are never refused: the view (`welcome`'s `view`) shows them tidied, with the characters above removed and a capital first letter on a seat, and a `hello` takes a lost seat back by that form. Events and results carry names as the room holds them.
+
+The protocol version stays 1: the change narrows what a client may send and adds no field, and a client that sends a refused name is told so by the close or the `nack` it already handles.
 
 ## Limits
 

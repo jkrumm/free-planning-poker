@@ -5,6 +5,8 @@ seat:
 lane: ui
 needs:
   - v9-room-verdict-2
+issue: 6075
+outcome: done
 facts:
   why: |-
     Owner's second verdict on the matured room (Issue 5847, 2026-12-09, "changes"; docs/v9/evidence/room-verdict-2.md, section Verdict), note 7: "We also had rules in the old app for usernames or room names that may break the rendering, a max length cap and only allowed some characters and always made the first letter in usernames uppercase." v1's rule is packages/shared/src/username.validator.ts on origin/v1: 3 to 15 letters (A-Z, a-z only), case preserved, non-letters stripped by the form and refused by the server (strict). v9 today accepts any trimmed string of 1 to 32 characters as a seat's name (packages/room-core/src/protocol/schema.ts:43, seatName) and a room's display name up to 60 (apps/room/src/features/address/display-name.tsx:10), with no character rule and no capitalising. The owner's recollection of "first letter uppercase" is not in v1's validator: read v1's form and server on origin/v1 before deciding (git grep -n -i "toUpperCase\|capitalize" origin/v1).
