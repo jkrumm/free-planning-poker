@@ -4,7 +4,7 @@
  * I/O goes through the ports, all time through the clock port, so the API, the tests and the simulator run it alike.
  *
  * The room loop is synchronous: a frame runs through `step` to the end before the next. Only a `hello` for a room
- * that is not loaded waits, on the store's claim.
+ * that is not loaded waits, on the store's claim and, before it, on a release still being written.
  */
 import { seatOf as seatIn } from '../kernel/kernel.evolve.ts'
 import { cleanSeatName, normaliseSeatName } from '../names.ts'
@@ -445,13 +445,31 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
     return room
   }
 
+  /**
+   * A claim must not overtake the release before it, whose snapshot it would fence off. The store retries a release
+   * for as long as it is away, so the wait ends after `graceMs` as a room that cannot be loaded now.
+   */
+  function released(key: RoomKey): Promise<void> {
+    const release = releasing.get(key)
+    if (release === undefined) return Promise.resolve()
+    return new Promise((resolve, reject) => {
+      const giveUp = clock.schedule(clock.now() + RUNTIME_LIMITS.graceMs, () =>
+        reject(new Error('the room is still being released')),
+      )
+      void release.finally(() => {
+        clock.cancel(giveUp)
+        resolve()
+      })
+    })
+  }
+
   function load(key: RoomKey): Promise<Live | null> {
     const live = rooms.get(key)
     if (live) return Promise.resolve(live)
     const pending = claiming.get(key)
     if (pending) return pending
     const promise = (async () => {
-      await releasing.get(key)
+      await released(key)
       const room = start(key, await store.claim(key))
       if (room) {
         rooms.set(key, room)
