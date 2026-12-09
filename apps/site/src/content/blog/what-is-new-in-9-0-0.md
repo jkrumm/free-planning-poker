@@ -25,7 +25,7 @@ Version 9.0.0 changes the room for people who already use version 1. Rows that s
 
 **Timers.** The elapsed-time counter stays. An optional countdown joins it.
 
-**Sounds.** The room has five sounds. They are off for new users.
+**Sounds.** The room has five sounds, and somebody leaving plays the join sound lower. They are on for new users and start after your first tap; one switch in the settings turns them off.
 
 **Celebration.** Confetti still plays on a unanimous vote. A streak counter joins it.
 
