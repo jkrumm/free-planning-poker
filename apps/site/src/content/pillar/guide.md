@@ -97,7 +97,7 @@ The spread is the distance between the lowest and the highest card. A narrow one
 
 Do not average it away. Between a 5 and a 13, calling the item an 8 feels fair and [throws away the disagreement](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker) before anyone has learned why it was there.
 
-After the reveal, Free Planning Poker leads with the spread. It says whether the cards agree, sit next to each other or split, and on a split it names the lowest and the highest seat. The median and the most common value come next. The average appears only for numeric decks, smaller than the rest.
+In Free Planning Poker the cards turn over at their seats, and the middle of the table shows the average of the cards that stand for a number. Read the Result card before that figure: it counts the votes per card, marks the lowest and the highest, and lists who played what. When everyone agrees, the cards gather into one stack.
 
 ## Remote planning poker
 
