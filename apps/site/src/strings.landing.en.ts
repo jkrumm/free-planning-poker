@@ -1,20 +1,25 @@
-// Every visible string of the landing page (src/pages/index.astro), in one module, so v9-site-landing-i18n translates
-// one file (invariant 18). The islands' tables speak the room's own messages (components/landing/catalogue.ts); what
-// is here is the page's text and the few words an island shows that the room's catalogue does not hold.
+// Every visible string of the landing page (src/pages/index.astro), in one module, so a translation is one file
+// (invariant 18). The islands' tables speak the room's own messages (components/landing/catalogue.ts); what is here is
+// the page's text and the few words an island shows that the room's catalogue does not hold.
+import { privacyFacts } from './lib/privacy-facts.ts'
 import { strings } from './strings.en.ts'
 import type { Words } from './strings.words.ts'
 
 export const landing = {
   description:
-    'Free planning poker for agile teams: open a room, share the link, estimate story points together. No account, no cap on rounds, open source.',
+    'Free planning poker for agile teams: open a room, share the link, vote in secret and reveal together. No account, no cap on rounds, open source.',
   hero: {
     eyebrow: 'Free and open source planning poker',
-    title: 'Estimate together, seated in seconds',
+    title: 'Every voice, revealed at once.',
     description:
-      'Open a room, share the link, vote. No account and no cap on rounds, and nobody sees a card before the reveal.',
-    figure:
-      'A room at work: six people vote, the cards turn on a spread from 3 to 13, and the second round agrees on 5.',
+      'Open a room, share the link and vote in secret. The cards turn together, so nobody anchors on the first number said out loud.',
+    figure: 'The real table, not a picture: seven votes, one reveal, and the result beside it.',
   },
+  // The button of every product shot: it plays the round the still frame ends on.
+  play: { first: 'Play the round', again: 'Play it again' },
+  // The round's clock in the bar above a table; the room's catalogue has no words for it (the room shows its clock in
+  // the round bar).
+  timer: { label: 'Voting time', reads: 'Voting time {clock}' },
   // The label of the list of published languages.
   languages: 'Language',
   // The header's call to action, so the page and the header name and link it alike.
@@ -31,95 +36,108 @@ export const landing = {
     all: 'The rooms you opened on this device',
     href: '/room',
   },
-  claims: {
-    heading: 'Five promises you can check',
-    description: 'Each one is kept by how the product is built, not by a setting.',
-    items: [
-      {
-        claim: 'From this page to a seat in under 10 seconds',
-        fact: 'One click on Start planning, one name field, no account and no dialog in between.',
-      },
-      {
-        claim: 'No cap on rounds or rooms, and no ads',
-        fact: 'Unlimited rounds and rooms, and 30 players per room where free tiers elsewhere stop at 7 to 10. Nothing is paid.',
-      },
-      {
-        claim: 'Nobody sees a vote before the reveal',
-        fact: "Not even in the browser's network tab: the server holds every card back until the reveal.",
-      },
-      {
-        claim: 'No account, no cookie, no banner, and no name in any record',
-        fact: 'Visits are counted by cookieless Umami. History knows seats by number, never by name.',
-      },
-      {
-        claim: 'A reload never costs you your seat or your vote',
-        fact: 'Neither does a sleeping phone or a new version of the server: your seat waits for you.',
-      },
-    ],
-  },
+  // The product, one part at a time: each with the real part as its picture and one claim.
   features: {
-    heading: 'The real thing, running',
-    description:
-      "Every tile is the product's own table on a simulated room, with nothing recorded: no video, no screenshot.",
-    reveal: {
-      title: 'The reveal shows the spread',
-      text: 'The cards turn in one wave, and the result lists every card with who played it, so the spread is the first thing you read.',
+    table: {
+      title: 'Nobody sees a card before the reveal.',
+      text: 'Votes land face down. The server holds every card back until the reveal, so not even the network tab shows one early.',
     },
-    decks: {
-      title: 'A deck for every team',
-      text: 'Fibonacci, modified Fibonacci, T-shirt sizes and powers of two. T-shirt sizes map onto Fibonacci numbers, so every result compares.',
-      switch: 'Deck',
-      names: {
-        fibonacci: 'Fibonacci',
-        'modified-fibonacci': 'Modified',
-        't-shirt': 'T-shirt',
-        'powers-of-two': 'Powers of 2',
-      },
+    result: {
+      title: 'The spread is the first thing you read.',
+      text: 'The cards turn in one wave, and the result builds beside the table: how the votes fall, how far apart they are, and who voted what.',
     },
-    grow: {
-      title: 'From 3 to 30 seats',
-      text: 'The table steps down to smaller seats as the room fills, and an absent seat never holds up the reveal.',
+    round: {
+      title: 'Agreement decides the topic by itself.',
+      text: 'Matching cards gather into one stack and decide the topic. A split is one click from the next round, and the bar counts the rounds and times each vote.',
     },
-    insights: {
-      title: 'Insights from every round',
-      text: 'A seeded room of twelve topics: how often it agreed and which cards it settled on, computed from its rounds.',
-      agreed: '{agreed} of {rounds}',
-      summary: '{label}: {value}',
-      topics: '{count, plural, one {# topic} other {# topics}}',
-    },
-    invite: {
-      title: 'A locked room, one link',
-      text: 'Lock a room with a password. The invite link carries it, so whoever has the link walks straight in.',
+    phone: {
+      title: 'Your cards sit under your thumb.',
+      text: 'On a phone the table stands upright, your hand waits at the bottom, and everyone else stays on the rail.',
     },
   },
-  round: {
-    heading: 'How a round works',
-    description: 'Four steps from this page to a decided estimate.',
-    step: '{no}. {title}',
+  // One round as the page scrolls; without scroll-driven animation, or with reduced motion, the three steps stand side
+  // by side.
+  film: {
+    heading: 'One round, start to finish.',
     steps: [
       {
-        title: 'Start a room',
-        text: 'Start planning seats you at once and copies the invite link.',
+        title: 'Vote in secret',
+        text: 'Your team opens the link and types a name. Each card lands face down.',
       },
-      { title: 'Share the link', text: 'Your team opens it and types a name. No account, no app.' },
-      { title: 'Vote', text: 'Everyone picks a card. Nobody sees another card until the reveal.' },
       {
-        title: 'Reveal and decide',
-        text: 'Agreement settles the topic by itself. A spread names who voted lowest and highest, and one click settles it or starts a new vote.',
+        title: 'Reveal together',
+        text: 'The cards turn at once. The lowest and the highest vote explain, then the team votes again.',
+      },
+      {
+        title: 'Agree, and move on',
+        text: 'When every card matches, the topic is decided and the next one is up.',
       },
     ],
   },
   open: {
-    heading: 'Open source, and yours to run',
-    text: 'Free Planning Poker is open source under the AGPLv3. The room, the API and the database run from one compose file on your own server.',
-    repository: {
-      text: 'Source code on GitHub',
-      href: 'https://github.com/jkrumm/free-planning-poker',
+    heading: 'Open source, all of it.',
+    text: 'The room, the server and this page are public under the AGPL-3.0. Read the code, run it on your own server, or change it.',
+    links: [
+      { term: 'Licence', text: 'AGPL-3.0', href: '/imprint#license' },
+      {
+        term: 'Source code',
+        text: 'github.com/jkrumm/free-planning-poker',
+        href: 'https://github.com/jkrumm/free-planning-poker',
+      },
+      { term: 'Self-hosting', text: 'One compose file', href: '/self-hosting' },
+    ],
+    kept: {
+      heading: 'What a room keeps',
+      items: [
+        "The rounds it played: each seat's card by seat number, the spread, the decided value.",
+        'Its name, settings and topics.',
+        `Names and unrevealed votes, for ${privacyFacts.snapshotTtl.words} after the last event.`,
+      ],
     },
-    selfHosting: { text: 'Self-hosting in one compose file', href: '/self-hosting' },
-    licence: { text: 'The licence', href: '/imprint#license' },
+    never: {
+      heading: 'What is never stored',
+      items: [
+        'An account, an e-mail address or a password.',
+        'Your name in the history, which counts seats by number.',
+        'A cookie, an ad or a third-party tracker.',
+      ],
+    },
+    privacy: { text: 'Every detail, on the privacy page', href: '/privacy' },
   },
-  questionsTitle: 'Questions teams ask before they start',
+  compare: {
+    heading: 'Where the free plans stop.',
+    caption: 'Free plans compared',
+    columns: { tool: 'Tool', free: 'Free plan', ahead: 'Ahead of us on' },
+    ours: {
+      free: '30 players a room, no cap on rounds or rooms',
+    },
+    // One row per comparison page (src/content/vs), shown only in a build that shows that page. The facts are its
+    // facts, with their sources there; change them together.
+    tools: {
+      kollabe: {
+        free: '10 people a room, 4 meetings a month',
+        ahead: 'Jira, GitHub, Azure DevOps, Linear',
+      },
+      parabol: {
+        free: '2 teams, 10 meetings a month',
+        ahead: 'Jira, GitHub, GitLab, retros',
+      },
+      planitpoker: {
+        free: '7 participants',
+        ahead: 'No player cap, on Premium',
+      },
+      'planning-poker-online': {
+        free: '9 rounds and 5 issues a game',
+        ahead: 'No player cap, Linear',
+      },
+      'planningpoker-live': {
+        free: '1 credit a room, 5 to start',
+        ahead: 'Zoom, Teams, Meet, Webex apps',
+      },
+    },
+    footnote: "Read on {day} on each tool's own pages.",
+  },
+  questionsTitle: 'Questions teams ask before they start.',
   questions: [
     {
       question: 'Is Free Planning Poker really free?',
@@ -132,29 +150,9 @@ export const landing = {
         'No. Open a room and share the link; each person types a name. Nothing else is asked.',
     },
     {
-      question: 'How many people fit in a room?',
-      answer:
-        'Up to 30 players and 20 spectators. The person running the meeting can sit out as a spectator.',
-    },
-    {
-      question: 'Can anyone see my vote before the reveal?',
-      answer:
-        'No. The server keeps every card hidden until the reveal, so not even the network tab of a browser shows a vote someone else cast.',
-    },
-    {
       question: 'Can I keep a room private?',
       answer:
         'Yes. Lock it with a password. The invite link carries the password; anyone with only the number or the name has to type it.',
-    },
-    {
-      question: 'Can we run it on our own server?',
-      answer:
-        'Yes. One compose file starts the room, the API and PostgreSQL. The self-hosting page lists the commands.',
-    },
-    {
-      question: 'What does it record about me?',
-      answer:
-        'Visits are counted by Umami without a cookie. No vote, name, room or password ever reaches analytics, and history knows seats by number.',
     },
   ],
   // What the demo rooms show at their tables: the room's name and the topics it estimates.
@@ -162,19 +160,14 @@ export const landing = {
     room: 'Team Alpha',
     topic: 'Checkout: pay with a saved card',
     queue: ['Export the sprint report as CSV', 'Dark mode for the settings page'],
-    // Each tile's room estimates a topic of its own, so the tiles read as different rooms.
+    // The result and the phone sections show rooms of their own, each on a topic of its own.
     topics: {
-      reveal: 'Search by customer number',
-      grow: 'Quarterly planning: payments team',
-      decks: 'Onboarding emails for new teams',
-      invite: 'Release notes in the app',
+      result: 'Search by customer number',
+      phone: 'Onboarding emails for new teams',
     },
-    // The locked room of the invite tile: its address and its generated password, as the invite link carries them.
-    slug: 'team-alpha',
-    password: 'orbit-42',
   },
   band: {
-    title: 'Your next estimate starts here',
+    title: 'Your next estimate starts here.',
     text: 'One click, one link to share, no account.',
   },
 } as const

@@ -25,55 +25,45 @@ const islandChunks = [
   reason: `v9-site-stats: a file of the statistics islands (${name}), imported when an island scrolls into view.`,
 }))
 
-// The landing page's islands (v9-site-landing): the hero's table, loaded when it is visible (at once), and each bento
-// tile's, loaded when the tile scrolls into view (e2e/site/landing.e2e.ts checks both). The table is packages/table, so
-// its chunks carry basalt-ui's parts it is built from (buttons, menus, cards). The result panel (`panel`, `voters`)
-// is a chunk the table imports only for a host that passes words for it; the landing page passes none and never
-// fetches it (it is listed because the build emits it).
+// The landing page's islands (v9-site-landing): one product shot each (`shot`, packages/table on build-time frames), loaded
+// when a pointer, focus or touch first reaches it (client:interaction; e2e/site/landing.e2e.ts checks that none loads
+// before). The table is packages/table, so its chunks carry basalt-ui's parts it is built from (buttons, menus, cards,
+// the result card's table and chart); the build cuts them into the files below.
 const landingChunks = [
-  'hero-island',
-  'reveal-tile',
-  'grow-tile',
-  'decks-tile',
-  'insights-tile',
-  'invite-tile',
-  'table-messages',
-  'icu',
+  'shot',
   'types.entry',
-  'mark',
   'card',
   'card-tick',
   'sheet',
   'focus',
-  'focus-handle',
-  'action-menu-items',
   'board-layout',
   'gallery-layout',
-  'list-link',
-  'object-menu',
   'object-menu-popup',
   'overlay-sheet',
-  'size-classes',
-  'sparkline',
+  'overlay-presenter',
   'stat-card-parts',
   'stat-row',
+  'scroll-area',
+  'composite',
+  'CompositeItem',
+  'common',
+  'cn',
+  'error-dot',
+  'phase-boundary',
+  'rolldown-runtime',
   // packages/table's celebration on a consensus (canvas-confetti), loaded with the table.
   'confetti.module',
-  // The chunks the build cuts since the table loads its result panel lazily.
+  // The result card, which the table loads lazily: in the HTML already (warm.tsx), its code loads with the shot.
   'voters',
   'panel',
-  'use-messages',
-  'isomorphic-layout-effect',
-  'format',
   'useRenderElement',
   'preload-helper',
   'menu',
   'frame-regions',
-  'segmented',
   'button',
 ].map((name) => ({
   match: `_astro/${name}.`,
-  reason: `v9-site-landing: a file of the landing page's islands (${name}), imported when its island is in view.`,
+  reason: `v9-site-landing: a file of the landing page's product shots (${name}), imported when a visitor first reaches one.`,
 }))
 
 // The landing page and its translations, which are the same page.
@@ -103,9 +93,9 @@ export const allowlist: readonly AllowedScript[] = [
   },
   ...landingPages.flatMap((page) => [
     {
-      match: `${page}: <script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()}`,
+      match: `${page}: <script>(function(){let e=[\`pointerover\`,\`focusin\`,\`touchstart\`]`,
       reason:
-        "v9-site-landing: Astro's client:visible directive on the landing page: an IntersectionObserver that imports an island's files when it is first in view, the hero's at once and each tile's when it scrolls in.",
+        "v9-site-landing: the landing page's client:interaction directive (src/integrations/interaction.client.ts), inlined by Astro: it imports a product shot's files on the first pointer, focus or touch that reaches it, so no island loads at first paint.",
     },
     {
       match: `${page}: <script>(function(){function e(t){"@babel/helpers - typeof"`,
