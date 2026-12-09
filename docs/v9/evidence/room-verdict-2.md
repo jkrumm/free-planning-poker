@@ -410,8 +410,8 @@ Row `v9-room-toasts-sounds` (note 10, "no toasts if someone leaves or joins, and
 
 |Cue|v9|File and line|
 |-|-|-|
-|Sound default|**On** (was off until this change); a v1 device keeps its choice, only an `isPlaySound` of `false` is off|`packages/room-client/src/storage.ts:50`, `:249`|
-|Notices default|On; the "Join and leave notices" switch|`packages/room-client/src/storage.ts:54`|
+|Sound default|**On** (was off until this change); a v1 device keeps its choice, only an `isPlaySound` of `false` is off|`packages/room-client/src/storage.ts:52`, `:252`|
+|Notices default|On; the "Join and leave notices" switch|`packages/room-client/src/storage.ts:59`|
 |Unlock|`pointerup`, `click` and `keydown` anywhere on the page create or resume the context; the settings say "Sound starts after your first tap."|`packages/table/src/feel.ts:15`, `:41`; `apps/room/src/features/settings/device-settings.tsx:63`|
 |`joined`|A new seat; the sample `joined.wav`|`packages/room-core/src/notices.ts:143`|
 |`left` (new)|A seat left, was removed or its hold ended; the `joined` sample at 0.7 playback rate, so no new file|`packages/room-core/src/notices.ts:144`, `packages/table/src/sounds.ts:17`|
