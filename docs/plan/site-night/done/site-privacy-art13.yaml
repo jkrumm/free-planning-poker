@@ -1,7 +1,9 @@
 title: "Privacy page: every Art. 13 GDPR item, the device storage listed key by key, and no claim r30 says to avoid"
 kind: feature
-seat: {role: lead, moveUp: true}
-after: [site-imprint-ddg]
+seat: { role: lead, moveUp: true }
+after: [ site-imprint-ddg ]
+issue: 6249
+outcome: done
 facts:
   why: |-
     The owner wants the site "fully GDPR compliant WITHOUT COOKIE BANNER" (2026-12-09). He ruled on 2026-11-19 that there is no consent banner and Umami's cookieless script stays; that holds, and this row changes words only. r30 (docs/v9/research/r30-imprint-privacy-2026.md, section 6 and Bottom line) lists what Art. 13 GDPR needs and the phrases to avoid ("fully GDPR compliant", "no personal data", "anonymous", "no cookies"). The audit tonight found the page claims "no identifier from us" (apps/site/src/pages/privacy.astro:23) and calls the device id "anonymous" (:25, :73-74, :91, :138), while packages/room-client/src/client.ts:372 sends it in every hello.
