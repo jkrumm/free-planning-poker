@@ -8,9 +8,9 @@
 import type { DecidedResult, ResultCount, ResultTopic, RevealedResult } from '@fpp/room-core/types'
 import { TRACKER_SOURCES } from '@fpp/room-core/types'
 import { Elysia, t } from 'elysia'
-import type { TSchema } from 'typebox'
+import type { TSchema, TUnsafe } from 'typebox'
 import { csvOfSummary, csvOfTopics, markdownOfSummary, markdownOfTopics } from './history.format.ts'
-import { bearer, Err, type RoomsApi } from './rooms.ts'
+import { bearer, Err, type Outcome, type ReadError, type RoomsApi } from './rooms.ts'
 
 /** What v1 kept of a round it played: no distribution, only these four numbers (`round.summary`). */
 export type V1Summary = {
@@ -230,89 +230,71 @@ const formatOf = (input: string | undefined): Format | undefined => {
   return (Object.keys(FORMATS) as Format[]).find((format) => format === input)
 }
 
+/** One history route: the reader's error mapping, then the body as JSON, CSV or Markdown. */
+function historyRoute<const Path extends string, Body>(
+  path: Path,
+  response: TUnsafe<Body>,
+  read: (input: {
+    readonly slug: string
+    readonly token: string | undefined
+  }) => Promise<Outcome<{ body: Body }, ReadError>>,
+  forms: {
+    readonly csv: (body: Body) => string
+    readonly markdown: (body: Body) => string
+  },
+) {
+  return new Elysia().get(
+    path,
+    {
+      params: Params,
+      query: Query,
+      response: {
+        200: t.Union([response, t.String()]),
+        400: InvalidRead,
+        403: Err('not_seated'),
+        404: Err('unknown_room'),
+        503: Err('unavailable'),
+      },
+    },
+    async ({ params, query, headers, set, status }) => {
+      const format = formatOf(query.format)
+      if (format === undefined) return status(400, { error: 'invalid_format' })
+      const result = await read({ slug: params.slug, token: bearer(headers['authorization']) })
+      if (!result.ok) {
+        switch (result.error) {
+          case 'invalid_slug':
+            return status(400, { error: result.error })
+          case 'not_seated':
+            return status(403, { error: result.error })
+          case 'unknown_room':
+            return status(404, { error: result.error })
+          case 'unavailable':
+            return status(503, { error: result.error })
+        }
+      }
+      set.headers['cache-control'] = 'no-store'
+      // Elysia types a 200 from the schema, which stays generic here: the body is `Body` by `response`'s type.
+      if (format === 'json') return status(200, result.body as never)
+      set.headers['content-type'] = FORMATS[format]
+      const text = format === 'csv' ? forms.csv(result.body) : forms.markdown(result.body)
+      return status(200, text as never)
+    },
+  )
+}
+
 /** The two history routes; `api` is the composition root's `RoomsApi`. */
 export function historyRoutes(api: Pick<RoomsApi, 'topics' | 'summary'>) {
   return new Elysia()
-    .get(
-      '/rooms/:slug/topics',
-      {
-        params: Params,
-        query: Query,
-        response: {
-          200: t.Union([TopicsResponse, t.String()]),
-          400: InvalidRead,
-          403: Err('not_seated'),
-          404: Err('unknown_room'),
-          503: Err('unavailable'),
-        },
-      },
-      async ({ params, query, headers, set, status }) => {
-        const format = formatOf(query.format)
-        if (format === undefined) return status(400, { error: 'invalid_format' })
-        const result = await api.topics({
-          slug: params.slug,
-          token: bearer(headers['authorization']),
-        })
-        if (!result.ok) {
-          switch (result.error) {
-            case 'invalid_slug':
-              return status(400, { error: result.error })
-            case 'not_seated':
-              return status(403, { error: result.error })
-            case 'unknown_room':
-              return status(404, { error: result.error })
-            case 'unavailable':
-              return status(503, { error: result.error })
-          }
-        }
-        set.headers['cache-control'] = 'no-store'
-        if (format === 'json') return status(200, result.body)
-        set.headers['content-type'] = FORMATS[format]
-        return status(
-          200,
-          format === 'csv' ? csvOfTopics(result.body) : markdownOfTopics(result.body),
-        )
-      },
+    .use(
+      historyRoute('/rooms/:slug/topics', TopicsResponse, api.topics, {
+        csv: csvOfTopics,
+        markdown: markdownOfTopics,
+      }),
     )
-    .get(
-      '/rooms/:slug/summary',
-      {
-        params: Params,
-        query: Query,
-        response: {
-          200: t.Union([SummaryResponse, t.String()]),
-          400: InvalidRead,
-          403: Err('not_seated'),
-          404: Err('unknown_room'),
-          503: Err('unavailable'),
-        },
-      },
-      async ({ params, query, headers, set, status }) => {
-        const format = formatOf(query.format)
-        if (format === undefined) return status(400, { error: 'invalid_format' })
-        const result = await api.summary({
-          slug: params.slug,
-          token: bearer(headers['authorization']),
-        })
-        if (!result.ok) {
-          switch (result.error) {
-            case 'invalid_slug':
-              return status(400, { error: result.error })
-            case 'not_seated':
-              return status(403, { error: result.error })
-            case 'unknown_room':
-              return status(404, { error: result.error })
-            case 'unavailable':
-              return status(503, { error: result.error })
-          }
-        }
-        set.headers['cache-control'] = 'no-store'
-        if (format === 'json') return status(200, result.body)
-        set.headers['content-type'] = FORMATS[format]
-        return status(
-          200,
-          format === 'csv' ? csvOfSummary(result.body) : markdownOfSummary(result.body),
-        )
-      },
+    .use(
+      historyRoute('/rooms/:slug/summary', SummaryResponse, api.summary, {
+        csv: csvOfSummary,
+        markdown: markdownOfSummary,
+      }),
     )
 }

@@ -30,7 +30,7 @@ export type RoomLookup =
     }
 
 export type Failure<E extends string> = { readonly ok: false; readonly error: E }
-type Outcome<T, E extends string> = ({ readonly ok: true } & T) | Failure<E>
+export type Outcome<T, E extends string> = ({ readonly ok: true } & T) | Failure<E>
 
 /** Who may change a room: a seat in it, a spectator's included. */
 export type SeatError = 'unknown_room' | 'not_seated'
