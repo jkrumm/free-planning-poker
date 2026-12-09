@@ -138,7 +138,10 @@ const dismiss = async (page: Page) => {
 
 const spoken = FULL ? LANGUAGES : (['en', 'de', 'fr'] as const)
 
-for (const seats of [5, 9, 30]) {
+// The nightly (POLISH=full) runs every size; a pull request runs the two ends of the range.
+const SEAT_COUNTS = FULL ? [5, 9, 30] : [5, 30]
+
+for (const seats of SEAT_COUNTS) {
   test(`thumb: voting at ${seats} seats`, async ({ room }) => {
     const set = await stage(room, scenario(`${seats}-voting`), { contextOptions: TOUCH })
     try {
