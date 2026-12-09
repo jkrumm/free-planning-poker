@@ -406,8 +406,9 @@ describe('the floor of the scorecard, where no browser is needed', () => {
     expect(literals).toEqual([])
   })
 
-  test('every frame of every scenario renders in every container', () => {
-    for (const scenario of SCENARIOS)
+  // One test per scenario: the loop as one test took 12 s of CPU on a step host and 30 s beside another worker, which is bun's timeout here.
+  for (const scenario of SCENARIOS)
+    test(`every frame of ${scenario.id} renders in every container`, () => {
       for (const frame of playScript(scenario.script))
         for (const container of CONTAINERS)
           expect(
@@ -423,5 +424,5 @@ describe('the floor of the scorecard, where no browser is needed', () => {
               />,
             ).length,
           ).toBeGreaterThan(0)
-  })
+    })
 })
