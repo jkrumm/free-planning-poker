@@ -7,7 +7,6 @@ const build: Manifest = {
   '_react.js': chunk('react.js'),
   'src/routes/room.$slug.tsx?tsr-split=component': chunk('room.js', ['_react.js']),
   'src/routes/room.$slug.index.tsx?tsr-split=component': chunk('table-route.js'),
-  'src/shell/registry.ts': chunk('registry.js'),
   '../../packages/table/src/entry.tsx': chunk('table.js'),
   '../../packages/i18n/locales/app/en.po': chunk('en.js'),
   '../../packages/i18n/locales/app/de.po': chunk('de.js'),
@@ -20,7 +19,6 @@ describe('what loads before the first seat', () => {
       'en.js',
       'index.js',
       'react.js',
-      'registry.js',
       'room.js',
       'table-route.js',
       'table.js',
@@ -28,7 +26,7 @@ describe('what loads before the first seat', () => {
   })
 
   test('a root the build no longer names is an error, not a smaller figure', () => {
-    const { 'src/shell/registry.ts': _gone, ...moved } = build
-    expect(() => firstSeatFiles(moved)).toThrow('src/shell/registry.ts')
+    const { '../../packages/table/src/entry.tsx': _gone, ...moved } = build
+    expect(() => firstSeatFiles(moved)).toThrow('packages/table/src/entry.tsx')
   })
 })
