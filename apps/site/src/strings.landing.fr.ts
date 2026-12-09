@@ -100,7 +100,7 @@ export const landingFr: LandingWords = {
     title: 'Chaque voix, révélée d’un coup.',
     description:
       'Ouvrez une salle, partagez le lien et votez en secret. Les cartes se retournent ensemble, et personne ne s’aligne sur le premier chiffre lancé à voix haute.',
-    figure: 'La table réelle, pas une image : sept votes, une révélation et le résultat à côté.',
+    figure: 'La table réelle, pas une image : sept votes et une révélation.',
   },
   play: { first: 'Jouer le tour', again: 'Rejouer le tour' },
   timer: { label: 'Temps de vote', reads: 'Temps de vote {clock}' },
@@ -140,7 +140,7 @@ export const landingFr: LandingWords = {
     },
   },
   film: {
-    heading: 'Un tour, du début à la fin.',
+    heading: 'Un sujet, du début à la fin.',
     steps: [
       {
         title: 'Votez en secret',

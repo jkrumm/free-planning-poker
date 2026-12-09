@@ -100,7 +100,7 @@ export const landingPtBr: LandingWords = {
     title: 'Cada voto, revelado de uma vez.',
     description:
       'Abra uma sala, compartilhe o link e vote em segredo. As cartas viram juntas, para que ninguém se apegue ao primeiro número dito em voz alta.',
-    figure: 'A mesa real, não uma imagem: sete votos, uma revelação e o resultado ao lado.',
+    figure: 'A mesa real, não uma imagem: sete votos e uma revelação.',
   },
   play: { first: 'Reproduzir a rodada', again: 'Reproduzir de novo' },
   timer: { label: 'Tempo de votação', reads: 'Tempo de votação {clock}' },
@@ -140,7 +140,7 @@ export const landingPtBr: LandingWords = {
     },
   },
   film: {
-    heading: 'Uma rodada, do início ao fim.',
+    heading: 'Um tópico, do início ao fim.',
     steps: [
       {
         title: 'Vote em segredo',

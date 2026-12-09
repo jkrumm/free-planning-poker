@@ -99,7 +99,7 @@ export const landingZh: LandingWords = {
     eyebrow: '免费开源的规划扑克',
     title: '每一票，同时亮牌。',
     description: '开房间、发链接，然后暗中投票。所有牌同时翻开，没人会被第一个说出口的数字带偏。',
-    figure: '真实的牌桌，不是图片：七票、一次亮牌，结果在旁。',
+    figure: '真实的牌桌，不是图片：七票，一次亮牌。',
   },
   play: { first: '播放这一轮', again: '再播放一次' },
   timer: { label: '投票倒计时', reads: '投票倒计时 {clock}' },
@@ -139,7 +139,7 @@ export const landingZh: LandingWords = {
     },
   },
   film: {
-    heading: '一轮从头到尾。',
+    heading: '一个议题，从头到尾。',
     steps: [
       {
         title: '暗中投票',
