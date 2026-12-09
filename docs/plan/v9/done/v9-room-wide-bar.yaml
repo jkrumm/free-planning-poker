@@ -5,6 +5,8 @@ seat:
 lane: ui
 needs:
   - v9-room-verdict-2
+issue: 6084
+outcome: done
 facts:
   why: |-
     Owner's second verdict on the matured room (Issue 5847, 2026-12-09, "changes"; docs/v9/evidence/room-verdict-2.md, section Verdict), note 1: "Why not take full vertical height? Place this bar at the bottom? Especially on a big screen the bar at the bottom takes too much space, maybe a centred mid max width like the cards; this bar is huge and ugly, can be more compact vertically." Today the table sits in a box 640 px high that no round state changes (apps/room/src/shell/table-stage.tsx:88-89, apps/room/AGENTS.md "Layout follows the room's container") and the round bar spans the room's whole width under it (apps/room/src/features/round/round-bar.tsx, 137 lines, the Card at its end; mounted as the shell's dock, apps/room/src/shell/room-shell.tsx:235,348). Measured on the beta host at 1280 by 800 in the walk of Issue 5847: after the reveal the bar holds the topic, Vote again, Next topic, a tally line and a row of final-value buttons, and its lower half is below the fold.
