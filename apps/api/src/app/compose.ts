@@ -1,11 +1,13 @@
 /**
  * The composition root (docs/v9/ARCHITECTURE.md, Server): what `main.ts` serves, from the parsed environment. The
- * pool, the adapters on it and the expiry job are acquired in one scope and released in reverse when it closes:
- * the job stops, the writes still waiting get `FLUSH_WAIT` to land, then the pool closes.
+ * pool, the adapters on it and the jobs are acquired in one layer, built by basalt-server's `bootRuntime` as a boot
+ * step and released in reverse as a drain step: the jobs stop, the writes still waiting get `FLUSH_WAIT` to land,
+ * then the pool closes.
  */
 import type { RoomRuntime } from '@fpp/room-core/server'
-import { createHealth, type Health } from 'basalt-server/lifecycle'
-import { Effect, Exit, Scope } from 'effect'
+import { bootRuntime } from 'basalt-server/effect'
+import { createHealth, type Health, type Lifecycle } from 'basalt-server/lifecycle'
+import { Context, Effect, Layer } from 'effect'
 import { postgresHistory } from '../db/history.ts'
 import { acquireDatabase } from '../db/resilience.ts'
 import { postgresStore } from '../db/store.ts'
@@ -30,19 +32,43 @@ const FLUSH_WAIT = '5 seconds'
 
 export type Api = {
   readonly options: RoomServerOptions
-  /** Releases everything `composeApi` acquired, in reverse. Call it after the server has stopped. */
+  /** Releases everything `composeApi` acquired, in reverse; the drain does it too. Safe to call twice. */
   readonly close: () => Promise<void>
 }
+
+/** The parts of the process lifecycle `bootRuntime` takes. */
+type Booting = Pick<Lifecycle, 'boot' | 'onDrain' | 'health'>
 
 type Deps = {
   readonly now: () => number
   readonly telemetry: ApiTelemetry
   /**
-   * The lifecycle's health, which turns `draining` on SIGTERM; the route sets Postgres's reason on it. A test that
-   * passes none gets one of its own.
+   * The process lifecycle: the composition is a boot step, its release a drain step, and `health` turns `draining`
+   * on SIGTERM while the route sets Postgres's reason on it. A test that passes none gets a detached one: it boots
+   * in place, drains nothing and reports its own health.
    */
-  readonly health?: Health
+  readonly lifecycle?: Booting
 }
+
+/** The room server's options, the one service of the composition layer. */
+class ServerOptions extends Context.Service<ServerOptions, RoomServerOptions>()(
+  'fpp/api/ServerOptions',
+) {}
+
+const detached = (version: string): Booting => ({
+  health: createHealth(version),
+  boot: async (_name, run) => run(),
+  onDrain: () => {},
+})
+
+/**
+ * The pool is released after the ordinary drain steps, which write the rooms to it first (like telemetry, a `last`
+ * step). `bootRuntime` registers its step as an ordinary one, so the lifecycle it gets marks it `last`.
+ */
+const releasedLast = (lifecycle: Booting): Booting => ({
+  ...lifecycle,
+  onDrain: (name, run, options) => lifecycle.onDrain(name, run, { ...options, last: true }),
+})
 
 /** The reason `/api/health` names while Postgres is away. */
 const POSTGRES_AWAY = 'postgres_unreachable'
@@ -141,11 +167,12 @@ const compose = (env: Env, deps: Deps, health: Health) =>
 
 /** Builds the room server's options on Postgres. */
 export async function composeApi(env: Env, deps: Deps): Promise<Api> {
-  const scope = Scope.makeUnsafe()
-  const health = deps.health ?? createHealth(env.commit)
-  const options = await Effect.runPromise(compose(env, deps, health).pipe(Scope.provide(scope)))
-  return {
-    options,
-    close: () => Effect.runPromise(Scope.close(scope, Exit.void)),
-  }
+  const lifecycle = deps.lifecycle ?? detached(env.commit)
+  const runtime = await bootRuntime(
+    releasedLast(lifecycle),
+    Layer.effect(ServerOptions, compose(env, deps, lifecycle.health)),
+    { name: 'composition' },
+  )
+  const options = Context.get(await runtime.context(), ServerOptions)
+  return { options, close: () => runtime.dispose() }
 }

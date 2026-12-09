@@ -14,21 +14,15 @@ const lifecycle = createLifecycle({
 })
 
 /**
- * A drain step, registered when its resource opens, so a failed boot drains what is open (basalt-server's DRAIN.md).
- * Ordinary steps run in registration order; a `last` step runs after them. A step that throws is recorded once.
+ * A drain step, registered when its resource opens, so a failed boot drains what is open (basalt-server's DRAIN.md),
+ * in registration order. A step that fails is recorded once. The composition registers its own step, last.
  */
-const step = (name: string, run: () => Promise<void>, last = false) =>
-  lifecycle.onDrain(
-    name,
-    async () => {
-      try {
-        await run()
-      } catch (error) {
-        telemetry.server.recordError(error, { component: 'api', action: 'shutdown' }, 'high')
-        throw error
-      }
-    },
-    last ? { last: true } : {},
+const step = (name: string, run: () => Promise<void>) =>
+  lifecycle.onDrain(name, () =>
+    run().catch((error: unknown) => {
+      telemetry.server.recordError(error, { component: 'api', action: 'shutdown' }, 'high')
+      throw error
+    }),
   )
 
 const env = await lifecycle.boot('environment', () => parseEnv(process.env))
@@ -45,11 +39,9 @@ if (env.migrateOnStart)
   await lifecycle.boot('migrations', () =>
     migrateOnStart({ url: env.databaseUrl, migrationsFolder: env.migrationsDir }),
   )
-const api = await lifecycle.boot('composition', () =>
-  composeApi(env, { now: Date.now, telemetry, health: lifecycle.health }),
-)
-// The pool is open: it closes after the ordinary steps, which write the rooms to it first.
-step('database', () => api.close(), true)
+// The composition boots and drains itself on the lifecycle: the pool closes after the ordinary steps, which write the
+// rooms to it first.
+const api = await composeApi(env, { now: Date.now, telemetry, lifecycle })
 const server = await lifecycle.boot('listener', () => serveBun(api.options))
 telemetry.server.observeLoad(server.runtime.stats)
 
@@ -57,7 +49,7 @@ telemetry.server.observeLoad(server.runtime.stats)
  * The drain on SIGTERM, in the order the handoff needs (docs/v9/ARCHITECTURE.md, Server: Ownership and handoff): the
  * lifecycle turns `/api/health` to 503 first; every room is written and given up for the next process; the sockets
  * close with 4002 and are waited for; the listener lets its requests end and stops; then telemetry shuts down and the
- * pool closes (both `last`, telemetry registered first).
+ * Effect runtime is disposed, which closes the pool (both `last`, telemetry registered first).
  */
 let stopBy = 0
 const left = () => Math.max(0, stopBy - Date.now())

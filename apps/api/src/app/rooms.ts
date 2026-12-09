@@ -26,7 +26,14 @@ import {
 import { summaryBody, topicsBody } from './history.ts'
 import { NUMBER_CANDIDATES, NUMBER_DIGITS, NUMBER_DRAWS } from '../db/holds.ts'
 import type { Db } from '../db/client.ts'
-import { type Database, DbDefect, retryBriefly } from '../db/resilience.ts'
+import {
+  type Database,
+  DbDefect,
+  DbUnavailable,
+  type DbError,
+  Refusal,
+  retryBriefly,
+} from '../db/resilience.ts'
 import { createRoom, findRoom, setRoomName } from '../db/rooms.ts'
 import { listHistory } from '../db/rounds.ts'
 import type { Health } from '../http/app.ts'
@@ -48,15 +55,8 @@ export function drawNumbers(bytes: IdSource['bytes'], count: number): string[] {
   return numbers
 }
 
-/** A failure inside a transaction that rolls it back and is an answer, not a bug. */
-class Refusal extends Error {
-  constructor(readonly reason: 'name_held' | 'numbers_exhausted') {
-    super(reason)
-  }
-}
-
-const refusalOf = (error: unknown) =>
-  error instanceof DbDefect && error.cause instanceof Refusal ? error.cause.reason : undefined
+/** What `create` refuses inside its transaction: an answer, not a bug. */
+const refusal = (reason: 'name_held' | 'numbers_exhausted') => new Refusal({ reason })
 
 const STATE_OF_HEALTH_PROBE = '1 second'
 
@@ -88,12 +88,12 @@ export function postgresRooms(deps: RoomsDeps): {
 
   /** Unavailable while Postgres is away; a bug is reported and answered the same way. */
   const unavailable = <E extends string>(
-    error: unknown,
+    error: DbError,
     refused?: E,
   ): Failure<E | 'unavailable'> => {
-    const reason = refusalOf(error)
-    if (refused !== undefined && reason === refused) return { ok: false, error: refused }
-    if (error instanceof DbDefect) deps.failed(error)
+    if (error instanceof Refusal && refused !== undefined && error.reason === refused)
+      return { ok: false, error: refused }
+    if (!(error instanceof DbUnavailable)) deps.failed(error)
     return { ok: false, error: 'unavailable' }
   }
 
@@ -190,15 +190,15 @@ export function postgresRooms(deps: RoomsDeps): {
             if (free !== null)
               number = await claimAddress(tx, { roomId, slug: free, kind: 'number', now: at })
           }
-          if (number === null) throw new Refusal('numbers_exhausted')
+          if (number === null) throw refusal('numbers_exhausted')
           if (name !== undefined && (await bookName(tx, { roomId, name, now: at })) === null)
-            throw new Refusal('name_held')
+            throw refusal('name_held')
           await setRoomName(tx, { roomId, name: name ?? number })
           return { roomId, number, createdAt: at }
         }),
       )
       if (Result.isFailure(created)) {
-        if (refusalOf(created.failure) === 'numbers_exhausted') {
+        if (created.failure instanceof Refusal && created.failure.reason === 'numbers_exhausted') {
           deps.exhausted()
           return { ok: false, error: 'unavailable' }
         }
