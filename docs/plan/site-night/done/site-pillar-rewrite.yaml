@@ -1,6 +1,8 @@
 title: "Rewrite the pillar guide: a sourced, complete planning poker guide with the head term in its title"
 kind: docs
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
+issue: 6243
+outcome: done
 facts:
   why: |-
     The pillar (apps/site/src/content/pillar/guide.md, about 780 words) is thin and unsourced: no external link, :40 claims "unbiased", :52-59 maps points to hours, contradicting apps/site/src/content/glossary/story-points.md:10, and the table stops at 13 while :34 lists 21. Its title is "Guide" (:2), so the page title is "Free Planning Poker - Guide", and "scrum poker" appears nowhere in apps/site/src. r29 section 14 lists the questions a planning poker guide must answer.
