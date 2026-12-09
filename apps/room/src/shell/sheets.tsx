@@ -178,14 +178,15 @@ function SegmentedSheet(props: {
         }
       >
         {/* As high as a sheet goes whatever the segment holds, so the rests apply and a switch of segment moves nothing. */}
-        <div className="grid h-dvh min-h-0 grid-rows-1">
+        <div className="grid h-dvh min-h-0 grid-cols-1 grid-rows-1">
           <Tabs
             variant="segment"
             value={held?.segment ?? null}
             onValueChange={(next) => openPanel(String(next))}
           >
             <div className="flex items-center gap-2">
-              <TabsList aria-label={props.room} className="min-w-0 flex-1">
+              {/* The segments wrap where a language's words do not fit in a row: nothing here scrolls sideways. */}
+              <TabsList aria-label={props.room} className="min-w-0 flex-1 flex-wrap">
                 {props.segments.map((segment) => (
                   <TabsTrigger
                     key={segment.id}
