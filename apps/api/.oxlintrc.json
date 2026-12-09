@@ -2,11 +2,6 @@
   "$schema": "../../node_modules/oxlint/configuration_schema.json",
   "extends": ["./node_modules/basalt-server/oxlint.json"],
   "ignorePatterns": ["node_modules", "dist", "coverage"],
-  "rules": {
-    "typescript/no-unsafe-type-assertion": "off",
-    "typescript/no-unnecessary-type-assertion": "off",
-    "typescript/consistent-return": "off"
-  },
   "overrides": [
     {
       "files": ["**/src/ws/**"],

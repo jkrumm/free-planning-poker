@@ -1,6 +1,6 @@
 import { createLifecycle } from 'basalt-server/lifecycle'
 import { startTelemetry } from 'basalt-server/telemetry'
-import { bootApi } from './app/boot.ts'
+import { bootApi } from './app/compose.ts'
 import { applyMigrations } from './db/client.ts'
 import { parseEnv } from './env.ts'
 import { createApiTelemetry, telemetryOptions } from './telemetry.ts'
@@ -15,21 +15,17 @@ const lifecycle = createLifecycle({
 
 /**
  * A drain step, registered when its resource opens, so a failed boot drains what is open (basalt-server's DRAIN.md).
- * Ordinary steps run in registration order; a `last` step runs after them. A step that throws is recorded once.
+ * Steps run in registration order. A step that throws is recorded once.
  */
-const step = (name: string, run: () => Promise<void>, last = false) =>
-  lifecycle.onDrain(
-    name,
-    async () => {
-      try {
-        await run()
-      } catch (error) {
-        telemetry.server.recordError(error, { component: 'api', action: 'shutdown' }, 'high')
-        throw error
-      }
-    },
-    last ? { last: true } : {},
-  )
+const step = (name: string, run: () => Promise<void>) =>
+  lifecycle.onDrain(name, async () => {
+    try {
+      await run()
+    } catch (error) {
+      telemetry.server.recordError(error, { component: 'api', action: 'shutdown' }, 'high')
+      throw error
+    }
+  })
 
 const env = await lifecycle.boot('environment', () => parseEnv(process.env))
 // The providers come first: an instrument made before them stays silent.
