@@ -11,6 +11,7 @@ import {
   buildRevealedResult,
   currentRound,
   evolveView,
+  roundStatus,
   withOwnVote,
 } from '@fpp/room-core/view'
 
@@ -56,16 +57,6 @@ export const dealt = (view: View, { decides = true } = {}): Deal => ({
 
 const applied = (view: View, events: readonly Event[]): View => events.reduce(evolveView, view)
 
-/** Every active player has a card, and there is at least one (`allActiveVoted` of poker.decide.ts). */
-function everyoneVoted(view: View): boolean {
-  const round = currentRound(view)
-  const active = view.seats.filter((seat) => seat.role === 'player' && seat.presence === 'active')
-  return (
-    active.length > 0 &&
-    active.every((seat) => round.votes.some((vote) => vote.seat === seat.index))
-  )
-}
-
 /** The reveal, and the decision a consensus makes on its own. */
 function reveal(deal: Deal, by: SeatIndex | null, now: number): Event[] {
   const { view, cards } = deal
@@ -104,7 +95,8 @@ function follow(deal: Deal, now: number): Deal {
   const round = currentRound(deal.view)
   if (round.state !== 'voting') return deal
   const { autoReveal, revealCountdown } = deal.view.room.settings
-  const holds = autoReveal && round.armed && round.votes.length > 0 && everyoneVoted(deal.view)
+  const holds =
+    autoReveal && round.armed && round.votes.length > 0 && roundStatus(deal.view, now).everyoneVoted
   if (round.countdown !== null) {
     if (holds || round.countdown.cause === 'timer') return deal
     const cancelled: Event = {

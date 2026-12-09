@@ -113,7 +113,7 @@ export const landingPtBr: LandingWords = {
     noEstimate: 'Sem estimativa nesta rodada.',
     start: {
       text: 'Começar uma mesa de verdade',
-      href: '/room/new',
+      href: chromePtBr.start.href,
     },
     skip: 'Pular a rodada: começar uma mesa de verdade',
     note: 'Grátis, código aberto, sem cadastro.',

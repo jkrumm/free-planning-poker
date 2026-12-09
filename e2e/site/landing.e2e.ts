@@ -222,6 +222,15 @@ test('one landing_cta per click, with where it was and which way it took', async
       way: 'start',
     },
   )
+  await click(
+    async () => {
+      await hydrated(page)
+      await pick(page, '1')
+      await page.clock.runFor(6000)
+      await game(page).getByRole('link', { name: 'Start a real table' }).click()
+    },
+    { location: 'hero', way: 'start' },
+  )
   await click(() => page.locator('header').getByRole('link', { name: 'Start planning' }).click(), {
     location: 'header',
     way: 'start',

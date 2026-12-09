@@ -25,7 +25,7 @@ export const landing = {
       'In a real room, the lowest and the highest card explain first, then everyone votes again.',
     talkNext: 'In a real room, you talk it through and vote again.',
     noEstimate: 'No estimate this round.',
-    start: { text: 'Start a real table', href: '/room/new' },
+    start: { text: 'Start a real table', href: strings.start.href },
     skip: 'Skip the round: start a real table',
     note: 'Free, open source, no signup.',
     free: 'Still no signup.',

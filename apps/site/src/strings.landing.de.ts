@@ -113,7 +113,7 @@ export const landingDe: LandingWords = {
     noEstimate: 'In dieser Runde gibt es keine Schätzung.',
     start: {
       text: 'Echten Tisch starten',
-      href: '/room/new',
+      href: chromeDe.start.href,
     },
     skip: 'Runde überspringen: echten Tisch starten',
     note: 'Kostenlos, Open Source, ohne Anmeldung.',

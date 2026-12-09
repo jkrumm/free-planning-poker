@@ -113,7 +113,7 @@ export const landingEs: LandingWords = {
     noEstimate: 'No hay estimación en esta ronda.',
     start: {
       text: 'Empezar una mesa real',
-      href: '/room/new',
+      href: chromeEs.start.href,
     },
     skip: 'Saltar la ronda: empezar una mesa real',
     note: 'Gratis, de código abierto, sin registro.',

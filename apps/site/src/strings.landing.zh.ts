@@ -111,7 +111,7 @@ export const landingZh: LandingWords = {
     noEstimate: '这一轮没有估算。',
     start: {
       text: '开一张真正的牌桌',
-      href: '/room/new',
+      href: chromeZh.start.href,
     },
     skip: '跳过这一轮：开一张真正的牌桌',
     note: '免费、开源、无需注册。',

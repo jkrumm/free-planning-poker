@@ -113,7 +113,7 @@ export const landingFr: LandingWords = {
     noEstimate: 'Pas d’estimation à ce tour.',
     start: {
       text: 'Lancer une vraie table',
-      href: '/room/new',
+      href: chromeFr.start.href,
     },
     skip: 'Passer le tour : lancer une vraie table',
     note: 'Gratuit, open source, sans inscription.',
