@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { headProblems } from './head.ts'
-import { allOutputs, listFiles, outputRoot, pngSize, readText } from './output.ts'
+import { allOutputs, listFiles, outputRoot, pngSize, propertyOf, readText } from './output.ts'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
@@ -18,13 +18,15 @@ describe.each(allOutputs)('the head of every page, build %s', (output) => {
     expect(failed).toEqual([])
   })
 
-  test('every card is a PNG of 1200 by 630 pixels; an Article crop is sized by schema.site.test.ts', async () => {
+  test('every card is a PNG of 1200 by 630 pixels', async () => {
     const root = outputRoot(output)
-    const images = (await listFiles(root)).filter(
-      (file) => file.startsWith('og/') && !/-(?:16x9|4x3|1x1)\.png$/.test(file),
-    )
-    expect(images.length).toBeGreaterThan(0)
-    for (const rel of images) {
+    const cards = new Set<string>()
+    for (const rel of (await listFiles(root)).filter((file) => file.endsWith('.html'))) {
+      const image = propertyOf(await readText(root, rel), 'og:image')
+      if (image !== undefined) cards.add(new URL(image).pathname.slice(1))
+    }
+    expect(cards.size).toBeGreaterThan(0)
+    for (const rel of cards) {
       expect({ rel, size: pngSize(await readFile(join(root, rel))) }).toEqual({
         rel,
         size: { width: 1200, height: 630 },
