@@ -3,6 +3,8 @@ kind: feature
 lane: browser
 needs:
   - v9-room-phone-dock
+issue: 5845
+outcome: done
 facts:
   why: |-
     On a phone the panels open one by one from the ⋯ menu into a full-height sheet (apps/room/src/shell/bar.tsx:88-98, apps/room/src/shell/sheets.tsx:10,30 passes `['full']` only), and the result is a card under the table. The owner decided on 2026-12-08 for the phone: one Room sheet with the segments People, Result, Topics and Insights (the rail's panels) at rests peek (the result), half (the people) and full, over the dock built by v9-room-phone-dock. Two facts of basalt-ui 3.18.0 shape it, read in node_modules/basalt-ui/dist/ui/sheet.d.ts: a rest is `'third' | 'half' | 'full'` (:10, there is no peek: peek is `'third'`), and the current rest cannot be chosen or read, because `snapPoint`, `defaultSnapPoint` and `onSnapPointChange` are omitted from the props (:31); a sheet opens at the first point of `snapPoints` (:35-38). `modeless` keeps the page live behind it (:42-46). Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): the Room sheet with segments and snap points, after the dock.
