@@ -387,3 +387,49 @@ Row `v9-room-result-responsive` (note 13, "the result view only looks good on a 
 **Decided:** The result rests at half on a screen under 750 px high, not at a third: a third held one cut row. Revert: `THIRD_PX` of `shell/rests.ts` to 0.
 **Decided:** The lead line is in the sheet only, not under the table of a tablet, where the felt says the average and the frame has 118 px. Revert: `summary` in `Alone` (`table.tsx`) to `false`.
 **Decided:** the estimate of a line of names is 34 letters (was 42), so a longer list does not clip once its names keep off the edge. Revert: `LINE` in `voters.tsx`.
+
+## Toasts and sounds
+
+Row `v9-room-toasts-sounds` (note 10, "no toasts if someone leaves or joins, and no sounds at all, something we had in the old version"; Issue 6083), 2026-12-09. v1 is `origin/v1` at `d36761cf`.
+
+### What v1 did
+
+|Cue|v1|File and line|
+|-|-|-|
+|Sound default|**On**: `isPlaySound` is read from localStorage and falls back to `true`|`apps/web/src/store/local-storage.store.ts:71`|
+|Notices default|On: `isNotificationsEnabled`, the same shape|`apps/web/src/store/local-storage.store.ts:74`; checked in `notify` at `apps/web/src/utils/room.util.ts:463`|
+|The switch|One "sound" switch in the sidebar settings|`apps/web/src/components/sidebar/sidebar-settings.tsx:193`|
+|Unlock|A listener for `click`, `keydown`, `touchstart` and `touchend`, installed when the room mounts; nothing plays before the first one|`apps/web/src/utils/room.util.ts:301`, `room-wrapper.tsx:247`|
+|`join`|Somebody else joined, with a toast "<name> joined"|`room.util.ts:569`|
+|`leave`|Somebody left, with a toast "<name> left"; and the person's own removal|`room.util.ts:583`, `room.util.ts:689`|
+|`success`|The cards flipped|`room.util.ts:519`|
+|`tick`|A vote or a spectator switch changed|`room.util.ts:513`|
+|Quiet time|The first 5 s after the connection: no join or leave toast or sound|`room.util.ts:557`|
+
+### What v9 does, after this change
+
+|Cue|v9|File and line|
+|-|-|-|
+|Sound default|**On** (was off until this change); a v1 device keeps its choice, only an `isPlaySound` of `false` is off|`packages/room-client/src/storage.ts:47`, `:238`|
+|Notices default|On; the "Join and leave notices" switch|`packages/room-client/src/storage.ts:54`|
+|Unlock|`pointerup`, `click` and `keydown` anywhere on the page create or resume the context; the settings say "Sound starts after your first tap."|`packages/table/src/feel.ts:15`, `:42`; `apps/room/src/features/settings/device-settings.tsx:64`|
+|`joined`|A new seat; the sample `joined.wav`|`packages/room-core/src/notices.ts:143`|
+|`left` (new)|A seat left, was removed or its hold ended; the `joined` sample at 0.7 playback rate, so no new file|`packages/room-core/src/notices.ts:144`, `packages/table/src/sounds.ts:17`|
+|`placed`, `reveal`, `consensus`, `poke`|The own card landed, the cards turned, one estimate, a poke (v1's `tick` and `success`)|`packages/room-core/src/notices.ts` `cuesBetween`|
+|Toasts|"<name> joined", "left" and "was removed", merged inside 2 s|`apps/room/src/features/presence/presence-notices.tsx`|
+|Quiet time|5 s after the person's own welcome, for toasts and cues alike|`packages/room-core/src/notices.ts:11`, `apps/room/src/shell/table-stage.tsx:43`, `presence-notices.tsx:28`|
+
+### Which cause explains which silence
+
+Observed on the beta host (`/api/version` 068e1fd, before this change) with two isolated browser contexts, A watching and B joining, the audio calls counted in A by an init script on `AudioContext`:
+
+|What the owner did not get|Cause|Evidence|
+|-|-|-|
+|Every sound|**The default.** `prefs.sound` was `false` on a new device, so the table never made an `AudioContext`: 0 contexts and 0 samples played in A after a tap, a join and a leave. A v1 device that never wrote `isPlaySound` was also adopted as off (`=== 'true'`)|A's `fpp:v9:prefs` read `"sound":false`|
+|A sound with no tap (a person who only watches)|**The unlock.** A browser starts audio only after a gesture on the page. v1 had the same limit and the same events; v9 now says so in the settings|Taking the seat made no context either, because sound was off|
+|A join toast|Not silent: B's join showed "Ben ist beigetreten" in A within the 100 ms of the poll, after the 5 s quiet time|Beta, 2026-12-09|
+|A leave toast after B closed the tab|**The hold, by design.** A lost socket keeps the seat for 3 s (`graceMs`), shows it as reconnecting, and calls it gone after 120 s (`holdMs`, `packages/room-core/src/runtime/limits.ts:27`): the toast came 120 s after the close. v1 had no hold. A deliberate leave (Home or the Leave button) is final at once; reload, tab close and Back keep the hold (Issue 6072)|Beta: "Ben ist gegangen" at 120 s; the seat read "verbindet neu" before|
+|A toast or a sound in the first 5 s|**The quiet time**, as in v1 (`room.util.ts:557`)|Unit tests of `noticesBetween` and `cuesBetween`|
+
+**Decided:** A leave sounds as the `joined` sample at 0.7 playback rate, because the row's `not` rules out new samples. Revert: drop the `left` cue (`notices.ts`, `sounds.ts`).
+**Decided:** The hold stays 120 s for a closed tab; the owner's notice for a leave comes at once only for a deliberate leave. Changing the hold is a product decision (it is the self-healing presence of `v9-presence-grace`). Revert: none, nothing changed.
