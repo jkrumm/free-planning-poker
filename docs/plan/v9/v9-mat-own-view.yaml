@@ -1,0 +1,21 @@
+title: "The own vote through room-core's withOwnVote: tableView keeps the server's order of votes"
+kind: feature
+seat:
+  role: lead
+lane: ui
+facts:
+  why: |-
+    apps/room/src/own-view.ts:9-19 (tableView) re-implements room-core's withOwnVote and moves a changed own vote to the end of the round's votes, unlike the server (audit-client.md F4).
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+    Red first (owner 2026-12-08): the test that holds the behaviour exists or is written first, passes before and after the change, and tests and code change in separate commits (the suite is the oracle).
+  what: |-
+    apps/room/src/own-view.ts, its callers (table-stage.tsx, the round features), apps/room/src/table-entry.ts:34 (re-exports).
+  change: |-
+    tableView becomes withOwnVote (or its callers call withOwnVote); table-entry.ts drops the re-exports of tableView and TableSize.
+  acceptance: |-
+    - A test (red first) that a changed own vote keeps its place in votes as the server orders them.
+    - `make ui-test STATES=round` passes against unchanged baselines; `make check-fast` passes.
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    The optimism itself (the own card shows at once). The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

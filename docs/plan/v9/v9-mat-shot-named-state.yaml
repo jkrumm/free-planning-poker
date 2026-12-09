@@ -1,0 +1,23 @@
+title: "Try basalt-ui shot on a named state once: the design reviewer either gets the command or basalt-ui gets the failure"
+kind: chore
+seat:
+  role: light
+  moveUp: true
+lane: ui
+facts:
+  why: |-
+    The design reviewer failed closed on issue_6074 because 'basalt-ui shot cannot render a named state' (docs/development.md:118-120). shot's source accepts a route with a query (basalt-ui capture.ts:178), so the claim may be wrong (audit-basalt-ui.md D3).
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+  what: |-
+    docs/development.md:118-120, apps/room/AGENTS.md (one line), nothing else unless the attempt works.
+  change: |-
+    1. `cd apps/room && vite build -c test/ui/vite.config.ts`, then `./node_modules/.bin/basalt-ui shot "/test/ui/?state=room--kick" --dist <the build> --out <tmp>`.
+    2. If metrics.json appears: rewrite the doc lines and give the design reviewer that command in apps/room/AGENTS.md.
+    3. If it fails: file it upstream (`factory signal file --from agent:free-planning-poker --repo basalt-ui`) with the command and output, and change only the doc line to cite the signal.
+  acceptance: |-
+    - The ship holds the command and its output.
+    - `make check-fast` passes.
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    basalt-ui's code. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

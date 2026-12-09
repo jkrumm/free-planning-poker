@@ -1,0 +1,25 @@
+title: "The 3 s test-file gate fails in CI and reports locally, so a loaded host no longer turns check-fast red"
+kind: chore
+seat:
+  role: light
+  moveUp: true
+needs:
+  - v9-mat-step-times
+facts:
+  why: |-
+    scripts/unit-times.ts fails check-fast on per-file wall time scaled by the host's load. In two days it caused three Issues (5971, 5978, 5982) and one fix for step hosts (1e3bd302), and it pushed the room's render tests from one file to more than 20 (audit-tests.md F2). On the mini a lead reruns the gate until the host is quiet (issue_5971's why).
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+  what: |-
+    scripts/unit-times.ts, scripts/unit-times.test.ts, docs/development.md (No test file over 3 s).
+  change: |-
+    1. unit-times.ts fails only when `CI` is set, where its multiplier is a fixed 3; locally it prints the five slowest files with their times and the limit and exits 0.
+    2. EXEMPT stays and only goes down.
+    3. docs/development.md says where it gates.
+  acceptance: |-
+    - scripts/unit-times.test.ts covers both: a file over its limit fails with CI=true and prints its line without CI.
+    - `make check-fast` passes.
+  decided: |-
+    - Decided 2026-12-09 (this cycle, owner away): the 3 s gate holds in CI and reports on the mini. Revert: drop the CI condition.
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    The limit, the EXEMPT table's entries (v9-mat-table-floor-split removes the last). The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

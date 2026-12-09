@@ -1,0 +1,20 @@
+title: "Each room rule once inside room-core: one allActiveVoted, one current-round and one active-topic lookup"
+kind: feature
+seat:
+  role: lead
+facts:
+  why: |-
+    'Every active player has voted' is written in packages/room-core/src/poker/poker.decide.ts:41-47 (allActiveVoted) and again in view.ts:115 (everyoneVoted). The current-round and active-topic lookups are written 11 times inside room-core (audit-core.md P3, P4, with the list).
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+    Red first (owner 2026-12-08): the test that holds the behaviour exists or is written first, passes before and after the change, and tests and code change in separate commits (the suite is the oracle).
+  what: |-
+    packages/room-core/src: poker/poker.decide.ts, poker/poker.evolve.ts, view.ts and the files of audit-core.md P4's list.
+  change: |-
+    One function for each rule where audit-core.md P3 and P4 put it, used by every copy inside room-core.
+  acceptance: |-
+    - One definition each (`rg` in the ship).
+    - room-core's tests, the 1000 property runs and 50 simulator seeds pass unchanged; `make check-fast` passes.
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    Callers outside room-core (v9-mat-rules-callers-room, v9-mat-rules-callers-table); the protocol. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

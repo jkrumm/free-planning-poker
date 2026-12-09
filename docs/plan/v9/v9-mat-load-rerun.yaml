@@ -1,0 +1,29 @@
+title: "Rerun the load evidence on the API as it is now, a 30-seat room included, before the cutover runbook"
+kind: chore
+seat:
+  role: lead
+after:
+  - v9-mat-snapshot-write
+  - v9-mat-queue-tx
+  - v9-mat-history-reads
+  - v9-mat-frame-check
+  - v9-mat-address-maps
+  - v9-mat-hello-wait
+  - v9-mat-request-spans
+facts:
+  why: |-
+    Every load run in docs/v9/evidence/load.md predates the port of the API to Effect services (168bb6f8); 30-seat rooms, the HTTP routes and an outage under load are unmeasured (audit-server.md Q4). The cutover runbook (v9-cutover-runbook) rests on these numbers.
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+  what: |-
+    docs/v9/evidence/load.md; load/ only for a seats parameter it already has.
+  change: |-
+    1. On master after the server rows above: `make load` and `make load HANDOFF=1`.
+    2. If load/ takes a seat count, run a 30-seat room too; add no new scenario framework.
+    3. Write date, commit, host, load, commands and figures beside the earlier runs, and what changed.
+  acceptance: |-
+    - docs/v9/evidence/load.md holds the new runs with commit, date and commands, compared with the earlier ones.
+    - `make check-fast` passes.
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    Production. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

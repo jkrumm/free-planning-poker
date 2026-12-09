@@ -1,0 +1,20 @@
+title: "The v1 reference documents leave master: otel-migration, server-reference and analytics-reference live on the branch v1"
+kind: docs
+seat:
+  role: light
+  moveUp: true
+facts:
+  why: |-
+    docs/otel-migration/ (7 files), docs/server-reference.md and docs/analytics-reference.md describe v1; origin/v1 holds them (server-reference.md byte-identical): 142.5 kB in master's reading path (audit-docs.md F2, audit-server.md F4, audit-telemetry.md F1).
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+  what: |-
+    docs/otel-migration/, docs/server-reference.md, docs/analytics-reference.md, docs/README.md rows and any pointer to them.
+  change: |-
+    Delete them and their pointers; where a pointer is needed, it says `git show origin/v1:<path>`.
+  acceptance: |-
+    - `rg -n 'otel-migration|server-reference|analytics-reference' --glob '!docs/plan/**' --glob '!docs/research/**' .` finds nothing.
+    - `make check-fast` passes.
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    The branch v1. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

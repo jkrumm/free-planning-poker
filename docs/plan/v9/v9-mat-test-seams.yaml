@@ -1,0 +1,21 @@
+title: "Delete the test-only seams useMaybeAppEnv and usePrefsOf(null) and the unused exports the client audit confirmed"
+kind: feature
+seat:
+  role: light
+  moveUp: true
+facts:
+  why: |-
+    useMaybeAppEnv and usePrefsOf(null) exist in production code for one test (apps/room errors.test.tsx:91); further exports fallow lists in apps/room and room-client are confirmed unused (audit-client.md F13, with the list).
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+  what: |-
+    apps/room/src (the two hooks and the files of F13's list), errors.test.tsx.
+  change: |-
+    1. errors.test.tsx provides an AppEnv (one commit).
+    2. Delete useMaybeAppEnv and usePrefsOf, and the export keywords and SampleSeat of F13's list.
+  acceptance: |-
+    - `rg -n 'useMaybeAppEnv|usePrefsOf' apps` finds nothing.
+    - `make check-fast` passes.
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    A hook a feature uses. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

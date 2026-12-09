@@ -1,0 +1,25 @@
+title: "ENGINEERING.md stops repeating development.md, and development.md loses its measurement logs and version drift"
+kind: docs
+seat:
+  role: lead
+needs:
+  - v9-mat-step-times
+  - v9-mat-coverage-ci-only
+  - v9-mat-doctor-to-check
+  - v9-mat-unit-times-ci-gate
+facts:
+  why: |-
+    docs/v9/ENGINEERING.md repeats development.md, the rules and the root file (CI, local checks, targets, row shipping, finished setup rows, a closed basalt-ui needs table, the freeze procedure): about 13 kB of 31.8 kB. docs/development.md holds measurement logs, a version table that drifted (lefthook, Vite, the rolldown plugin) and a CI table that lists 7 of 10 jobs (audit-docs.md F5, F6).
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+  what: |-
+    docs/v9/ENGINEERING.md, docs/development.md.
+  change: |-
+    1. ENGINEERING.md keeps what only it says and points at development.md for the rest.
+    2. development.md: measurement logs move into the evidence they came from or go, versions point at package.json, the CI table lists every job.
+  acceptance: |-
+    - `wc -c` of both before and after in the commit message; every version it still names equals package.json.
+    - `make check-fast` passes.
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    The budgets table's figures. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

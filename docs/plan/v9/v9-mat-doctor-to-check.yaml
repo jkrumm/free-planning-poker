@@ -1,0 +1,25 @@
+title: "basalt-ui doctor runs in make check (CI) instead of check-fast: 10 to 17 s off every push"
+kind: chore
+seat:
+  role: light
+  moveUp: true
+needs:
+  - v9-mat-coverage-ci-only
+facts:
+  why: |-
+    basalt-ui doctor is check-fast's slowest static step: 10.4 and 12.2 s alone in a slot against 29.7 s for all 21 static commands (audit-tests.md F3), 14 to 17 s at load 31 (audit-basalt-ui.md U5). check-fast took 44 s on a quiet mini against the owner's 30 s target (room-maturity.md). basalt-ui issue_6261 (filed by this cycle) asks for a cheaper doctor.
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+  what: |-
+    Makefile (check-fast-steps, check), .claude/rules/upstream-first.md, AGENTS.md (the check-fast row of Validate), docs/development.md (Check tiers).
+  change: |-
+    1. Take `basalt-ui doctor` out of the step `basalt-ui (lint, sync --check, doctor)` of check-fast-steps and give it a step of its own in `make check`, before the server tests, so CI's check job runs it on every pull request.
+    2. Update the lines that list it in check-fast.
+  acceptance: |-
+    - `make check-fast` runs no doctor; `make check` does (its step line).
+    - `make check-fast` takes at most 30 s on the mini at a 1-minute load of at most 10, in three runs, each with its load.
+    - AGENTS.md stays at most 12,000 bytes; `make check-fast` passes.
+  decided: |-
+    - Decided 2026-12-09 (this cycle, owner away): doctor runs in CI's make check, not before every push. Revert: move the line back. When issue_6261 ships a fast doctor, a later row may move it back.
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    What doctor checks; basalt-ui lint and sync --check stay in check-fast. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

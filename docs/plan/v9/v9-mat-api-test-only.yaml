@@ -1,0 +1,21 @@
+title: "apps/api test-only code lives in its tests: basalt-server's memoryTransactions, four repository functions, one dead type"
+kind: chore
+seat:
+  role: light
+  moveUp: true
+facts:
+  why: |-
+    app/stats.test.ts:29 builds its own Transactions fake where basalt-server ships memoryTransactions (audit-api-wiring.md P5); four repository functions have only test callers and TopicWithRounds (db/rounds.ts:68) has no reference (audit-server.md F8a, F8b with the list).
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+  what: |-
+    apps/api/src/app/stats.test.ts, apps/api/src/db/rounds.ts and the files of F8b's list, apps/api/test.
+  change: |-
+    1. stats.test.ts uses memoryTransactions.
+    2. Delete TopicWithRounds.
+    3. Move the four test-only functions into apps/api/test (a commit of its own).
+  acceptance: |-
+    - `make check-fast` passes; `factory slot run -- make test-server` passes.
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    Production queries. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

@@ -1,0 +1,22 @@
+title: "The table ticks only during a countdown, not four times a second for a whole round timer"
+kind: feature
+seat:
+  role: light
+  moveUp: true
+lane: ui
+facts:
+  why: |-
+    apps/room/src/shell/table-stage.tsx:40-41 runs the room clock every 250 ms while a countdown or a round timer runs (`round.countdown !== null || round.timerEndsAt !== null`), re-rendering the whole table, while the docked table draws nothing from the round timer; only the countdown needs it (audit-client.md F1).
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+    Red first (owner 2026-12-08): the test that holds the behaviour exists or is written first, passes before and after the change, and tests and code change in separate commits (the suite is the oracle).
+  what: |-
+    apps/room/src/shell/table-stage.tsx and its test.
+  change: |-
+    `counting` is `round.countdown !== null`; re-check first that nothing the stage passes to the table reads `now` for the round timer.
+  acceptance: |-
+    - A test (red first) that with a round timer and no countdown the stage does not re-render on the clock.
+    - `make ui-test STATES=round` passes against unchanged baselines; `make check-fast` passes.
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    The round bar's own timer. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

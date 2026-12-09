@@ -1,0 +1,19 @@
+title: "One handler for the two history routes instead of the same code twice"
+kind: feature
+seat:
+  role: light
+  moveUp: true
+facts:
+  why: |-
+    The two history route handlers are one handler twice (apps/api/src/http/history.ts:242-273 and 283-314; fallow clone groups of 22, 11 and 8 lines) (audit-server.md F5).
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+  what: |-
+    apps/api/src/http/history.ts and its tests.
+  change: |-
+    One handler factory used by both routes.
+  acceptance: |-
+    - history.server.test.ts and history.format.test.ts pass unchanged; `make check-fast` passes.
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    The routes' paths and answers. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

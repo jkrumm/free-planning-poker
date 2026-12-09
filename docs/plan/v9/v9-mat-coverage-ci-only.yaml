@@ -1,0 +1,26 @@
+title: "The coverage floor runs in CI only, so a local check-fast skips the instrumentation that holds 4 % of a file's lines"
+kind: chore
+seat:
+  role: light
+  moveUp: true
+needs:
+  - v9-mat-step-times
+facts:
+  why: |-
+    bunfig.toml:22 sets the per-file floor to lines 0.04 and functions 0: it holds only that a file the unit tier loads runs 4 % of its lines; the lowest file is apps/api/src/app/history.ts at 4.88 %, which only the server tier runs, and the floor has not moved since 2026-12-03. Instrumenting costs about 6 s per check-fast (audit-tests.md F1, two alternating pairs). The unit step took 26 s on a quiet mini against a 15 s target (docs/v9/evidence/room-maturity.md) and 47 to 60 s at load 31 to 34 (the cycle's baseline).
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+  what: |-
+    Makefile (UNIT_COVERAGE and the unit step), docs/development.md (Coverage, Budgets), scripts/coverage-floor.ts only if its call moves.
+  change: |-
+    1. The unit step passes `--coverage` and runs scripts/coverage-floor.ts only when `CI` is set (GitHub Actions sets CI=true); a local run has neither.
+    2. docs/development.md, Coverage, says the floor is CI's gate.
+  acceptance: |-
+    - Locally `make check-fast` prints no coverage table; CI's check job of this pull request prints it and the floor is still enforced there (scripts/coverage-floor.test.ts passes).
+    - The unit step takes at most 20 s on the mini at a 1-minute load of at most 10, in three runs, each line with its load (the step times of v9-mat-step-times).
+    - `make check-fast` passes.
+  decided: |-
+    - Decided 2026-12-09 (this cycle, owner away): the floor stays as CI's gate and local runs skip the instrumentation; root AGENTS.md says a budget is never met by removing a check, and the check is kept, in CI. Revert: pass UNIT_COVERAGE unconditionally again.
+    - The owner's 15 s target for the unit step needs about half its CPU at 2 workers (94 to 103 s of user CPU, audit-tests.md Q2): this cycle aims at 20 s; the 15 s target stays his.
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    Raising or lowering the floor; the worker count (2, for the 2048 MiB memory budget). The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

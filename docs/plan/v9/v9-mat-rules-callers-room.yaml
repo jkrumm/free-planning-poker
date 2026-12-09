@@ -1,0 +1,22 @@
+title: "room-client and apps/room take room-core's selectors instead of eight copies of its rules"
+kind: feature
+seat:
+  role: lead
+needs:
+  - v9-mat-core-rules-once
+facts:
+  why: |-
+    Outside room-core its rules are written again: currentRound and ownSeat in packages/room-client/src/client.ts three times, in apps/room's room-shell and room-settings (audit-client.md F5); CONNECTING in apps/room/src/shell/use-room.ts:10-26 equals the client's INITIAL (client.ts:151-167, F6); spreadOf in apps/room/src/features/round/round.rules.ts:19-27 is summarize(round).ends (F2); placesLeft in features/topics/topics.rules.ts:11-17 recounts open topics as kernel.evolve.ts:31-32 does (audit-core.md P6).
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+    Red first (owner 2026-12-08): the test that holds the behaviour exists or is written first, passes before and after the change, and tests and code change in separate commits (the suite is the oracle).
+  what: |-
+    packages/room-client/src/client.ts and index.ts, apps/room/src/shell/use-room.ts, room-shell.tsx, room-settings (the file F5 names), features/round/round.rules.ts and its test, features/topics/topics.rules.ts.
+  change: |-
+    Each copy calls room-core's function (through /view or the entry it lives behind) or room-client's exported INITIAL; delete the copies.
+  acceptance: |-
+    - `rg` shows no second definition of currentRound, ownSeat, spreadOf or the open-topic count in packages/room-client or apps/room.
+    - `make check-fast` passes.
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    packages/table (v9-mat-rules-callers-table); the look. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

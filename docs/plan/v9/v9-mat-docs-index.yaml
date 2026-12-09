@@ -1,0 +1,29 @@
+title: "docs/README.md as a first page of about 3 kB, and the reading path at most 330,000 bytes"
+kind: docs
+seat:
+  role: light
+  moveUp: true
+needs:
+  - v9-mat-v1-docs-out
+  - v9-mat-observability-truth
+  - v9-mat-evidence-unloaded
+  - v9-mat-architecture-trim
+  - v9-mat-engineering-dev
+  - v9-mat-room-agents
+  - v9-mat-rules-trim
+facts:
+  why: |-
+    docs/README.md is 65 rows, 4.5 kB of them per-file rows of research, evidence and v1 files that ls or a sub-index gives (audit-docs.md F10). The cycle's baseline: 497,943 bytes of Markdown under docs/ outside plan, evidence and research.
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+  what: |-
+    docs/README.md.
+  change: |-
+    One row per document a reader starts from, a line each for the research, evidence and plan folders.
+  acceptance: |-
+    - Every path docs/README.md links exists.
+    - The cycle's measure.sh prints `reading` at most 330000 on an export of this commit (`documents` section).
+    - `make check-fast` passes.
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    docs/plan/site-night/ and the site's documents. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

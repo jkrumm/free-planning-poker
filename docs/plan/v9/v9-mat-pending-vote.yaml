@@ -1,0 +1,23 @@
+title: "pendingVote leaves room-client's public state: ownVote already carries it"
+kind: feature
+seat:
+  role: lead
+needs:
+  - v9-mat-rules-callers-room
+facts:
+  why: |-
+    pendingVote, pending and seq of RoomClientState are read by no app code, only by tests, and pendingVote duplicates what ownVote carries (audit-client.md F12).
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+    Red first (owner 2026-12-08): the test that holds the behaviour exists or is written first, passes before and after the change, and tests and code change in separate commits (the suite is the oracle).
+  what: |-
+    packages/room-client/src/client.ts, its tests, packages/room-client/AGENTS.md.
+  change: |-
+    1. Tests read ownVote (one commit).
+    2. pendingVote leaves the public state; AGENTS.md updated (second commit).
+  acceptance: |-
+    - `rg -n pendingVote apps packages --glob '!packages/room-client/src/**'` finds nothing.
+    - `make check-fast` passes (100 client seeds).
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    The client's internal bookkeeping where it needs the field. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

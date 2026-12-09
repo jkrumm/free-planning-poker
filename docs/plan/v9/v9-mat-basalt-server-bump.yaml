@@ -1,0 +1,20 @@
+title: "basalt-server to its latest release with its Effect tool set, so the tree holds one oxlint version"
+kind: chore
+seat:
+  role: lead
+  moveUp: true
+facts:
+  why: |-
+    apps/api pins the Effect lint set @effect/tsgo 0.74.1 with oxlint 1.95.0 while the root pins oxlint 1.96.0; basalt-server 1.14.0 lists the 1.96.0 set (audit-api-wiring.md P7). The main checkout also held a stale basalt-server install.
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+  what: |-
+    apps/api/package.json, the root package.json only where the pins meet, bun.lock.
+  change: |-
+    Bump basalt-server by exact version to its latest release and the Effect tool set to the versions it lists; one oxlint version in the tree.
+  acceptance: |-
+    - `bun install --frozen-lockfile` and `make check-fast` pass; `rg '"oxlint"' --glob 'package.json'` shows one version.
+    - `factory slot run -- make test-server` passes.
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    Code changes beyond what the bump requires. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

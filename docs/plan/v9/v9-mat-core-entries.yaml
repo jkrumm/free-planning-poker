@@ -1,0 +1,21 @@
+title: "Delete the 31 room-core entry exports nobody imports and export type * from state.ts"
+kind: feature
+seat:
+  role: light
+  moveUp: true
+facts:
+  why: |-
+    About 31 exports have no consumer through room-core's entry files: 19 of /server, 6 values of /view, 6 values of /sim, and the whole `export type * from './state.ts'` (audit-core.md P1, each importer checked by name, dynamic imports and room-core's own tests included). fallow does not list them because each name is used inside the package.
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+  what: |-
+    packages/room-core/src/server.entry.ts, view.entry.ts, sim/sim.entry.ts, types.entry.ts, runtime/runtime.ts (un-export SOCKET_CLOSE, base64url, utcDay), packages/room-core/AGENTS.md, .claude/rules/pure-core.md and docs/v9/protocol.md:325 (the lines that list them).
+  change: |-
+    Delete each export of audit-core.md P1's list from its entry file (not the function itself), and the doc lines that list them.
+  acceptance: |-
+    - `tsc` over the workspace and `bun scripts/boundaries.ts` pass (every consumer compiles).
+    - For each deleted name, `rg -n '<name>' apps packages e2e load --glob '!packages/room-core/**'` finds no import.
+    - `make check-fast` passes.
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    The functions, which room-core uses inside. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

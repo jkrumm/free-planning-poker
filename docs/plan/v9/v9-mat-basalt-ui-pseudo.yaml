@@ -1,0 +1,20 @@
+title: "The interface harness takes pseudoMessages from basalt-ui/testing, which shipped from this repo's Issue 4498"
+kind: chore
+seat:
+  role: lead
+lane: ui
+facts:
+  why: |-
+    This repo asked basalt-ui for the pseudo-locale (Issue 4498, shipped 2026-12-03 in basalt-ui/testing; installed 3.20.0 has dist/testing/pseudo-locale.js) and kept its own copy: apps/room/test/ui/pseudo.ts and pseudo.test.ts, about 146 lines (audit-basalt-ui.md F1). docs/development.md:120 still describes the copy.
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+  what: |-
+    apps/room/test/ui/pseudo.ts, pseudo.test.ts, their importers in apps/room/test/ui, docs/development.md:120.
+  change: |-
+    Import pseudoMessages from basalt-ui/testing, delete the copy and its test, correct the doc line.
+  acceptance: |-
+    - `make ui-test` passes against the unchanged baselines (the pseudo-locale shots byte-equal, or each changed shot explained in the ship).
+    - `make check-fast` passes.
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    The overflow check (owner's call, audit-basalt-ui.md F4). The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

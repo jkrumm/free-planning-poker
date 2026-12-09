@@ -1,0 +1,21 @@
+title: "A reaction cut by EFFECTS_MAX clears its expiry timer, so it no longer re-renders the room when it expires"
+kind: bug
+seat:
+  role: light
+  moveUp: true
+facts:
+  why: |-
+    Every fx frame sets the client's state twice, on arrival and on expiry (packages/room-client/src/client.ts:622,625), so a reaction renders the whole room twice; an expiry timer of an effect already cut by EFFECTS_MAX still sets the state (audit-client.md F8). A defect: the fix adds no mechanism.
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+    Red first (owner 2026-12-08): the test that holds the behaviour exists or is written first, passes before and after the change, and tests and code change in separate commits (the suite is the oracle).
+  what: |-
+    packages/room-client/src/client.ts, packages/room-client/test/client.test.ts.
+  change: |-
+    When an effect is cut by EFFECTS_MAX, clear its timer; an expiry of an effect no longer held sets no state.
+  acceptance: |-
+    - A client test (red first): after EFFECTS_MAX + 1 effects the cut effect's timer is cleared and its expiry fires no state change.
+    - `make check-fast` passes (100 client seeds).
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    EFFECTS_MAX, EFFECT_TTL_MS, the reactions' look. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.
