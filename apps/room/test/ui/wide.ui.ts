@@ -44,17 +44,26 @@ test('1280 px: every control of the round is inside the window, with no scroll',
         `${state}: ${control} ends above the window's foot, px`,
       ).toBeLessThanOrEqual(HEIGHTS[1280])
     }
+    const bar = await boxOf(page, 'round')
+    expect(
+      bar.y + bar.height,
+      `${state}: the bar ends above the window's foot, px`,
+    ).toBeLessThanOrEqual(HEIGHTS[1280])
+    // A room of 30 stands the table on its floor, so only the others have room to spare for the page not to scroll.
+    if (state !== 'round--voting-30') {
+      const scroll = await page.evaluate(
+        () => document.documentElement.scrollHeight - window.innerHeight,
+      )
+      expect(scroll, `${state}: the page does not scroll, px`).toBeLessThanOrEqual(0)
+    }
+    if (state === 'round--revealed') {
+      const last = await boxOf(page, 'final-value', true)
+      expect(
+        last.y + last.height,
+        "the last decide card ends above the window's foot, px",
+      ).toBeLessThanOrEqual(HEIGHTS[1280])
+    }
   }
-  await mount(page, screen('round--revealed', 1280))
-  const last = await boxOf(page, 'final-value', true)
-  expect(
-    last.y + last.height,
-    "the last decide card ends above the window's foot, px",
-  ).toBeLessThanOrEqual(HEIGHTS[1280])
-  const scroll = await page.evaluate(
-    () => document.documentElement.scrollHeight - window.innerHeight,
-  )
-  expect(scroll, 'the page does not scroll, px').toBeLessThanOrEqual(0)
 })
 
 for (const width of [1280, 1920] as const)
