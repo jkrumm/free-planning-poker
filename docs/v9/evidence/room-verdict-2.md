@@ -318,3 +318,30 @@ The room already shows the landing. What is left is the owner's call, filed as a
 ### Still open
 
 The final behaviour on iOS 27; whether `aria-hidden`, `visibility:hidden` or off-screen switches tick; the length of WebKit's activation window; standalone against tab; whether a dispatched `MouseEvent` ticks (inferred not, from the untrusted-event rule).
+
+## Name rules
+
+Row `v9-room-name-rules` (note 7: "rules in the old app for usernames or room names that may break the rendering, a max length cap and only allowed some characters and always made the first letter in usernames uppercase"). Read from `origin/v1` and from v9 before the row. The owner's last point is not v1's username rule: a username kept its case (`username.validator.ts:11`). The capital letters are v1's *room id* (`form.tsx:141-142`, `.toUpperCase()` on a code of A-Z and 0-9) and its display (`interactions.tsx:248`). v9 applies the capital to seat names anyway, as a normalisation (Decided below).
+
+### What v1 enforced, and what v9 enforces
+
+|Rule|v1|v9 before the row|v9 now|
+|-|-|-|-|
+|Seat name: characters|A-Z and a-z only, `PATTERN` (`packages/shared/src/username.validator.ts:17`); the form strips the rest (`:73`), the server refuses it, strict (`:75-82`, called at `apps/server/src/index.ts:279` and `room.entity.ts:126`)|any characters|letters of any script, marks, digits, spaces, apostrophe (`'`, `’`), hyphen, dot; the first character a letter or digit (`names.ts`)|
+|Seat name: length|3 to 15 (`username.validator.ts:15-16`, checked at `:85-100`; query schema `index.ts:253-254`; action schema `room.actions.ts:155-157`)|1 to 32 (`schema.ts`, `seatName`)|1 to 24, counted in characters as people count them (`NAME_LIMITS.seat`)|
+|Seat name: case|kept as typed (`username.validator.ts:11`)|kept|first letter capital, the rest kept (`ann lee` is `Ann lee`)|
+|Seat name: whitespace|a name of spaces alone refused (`:61`); spaces were not letters, so none inside|trimmed|trimmed, a run of space one space|
+|Seat name: control, zero-width, bidirectional characters|refused as non-letters|accepted|refused|
+|Seat name: where it is held|the form stripped as typed (`apps/web/src/components/room/username-model.tsx:26`, `sidebar-settings.tsx:81`), the server refused (`index.ts:279`)|the schema trimmed; the form took 32 characters|the schema refuses (`hello`, `seat.rename`: a `hello` is closed with 1008, a rename is `nack invalid`); the form says why while typing and sends nothing|
+|Room address|3 to 15 of A-Z, a-z and 0-9, shown in capitals (`apps/web/src/components/index/form.tsx:131-142`)|a-z, 0-9 and hyphen, 3 to 30 (`parseSlug`, `parseRoomName`; row `v9-room-address`)|unchanged, not part of this row|
+|Room display name|1 to 50, any characters (`packages/shared/src/room.actions.ts:179`)|1 to 60, any characters|1 to 60, the same set as a seat name, case as typed, no capital added (`NAME_LIMITS.display`)|
+|Names already stored|none: v1's rooms live in memory|none|read tidied: `project` shows each seat and the display name through `normaliseSeatName` and `normaliseDisplayName` (what breaks rendering gone, a capital first letter on a seat), a hello matches a lost seat by that form, and nothing is written back by a migration|
+
+### Decided
+
+- **The allowed set widens v1's A-Z to the letters of any script**, with digits, spaces, apostrophe, hyphen and dot: the room ships six languages, and `Zoë`, `José María` and `李雷` are names. Revert: narrow `NAME` in `packages/room-core/src/names.ts`, the one parser.
+- **The capital first letter is a normalisation, not a refusal** (the filer). A leading character whose capital is more than one character (`ß`) stays as typed.
+- **The cap is 24, not v1's 15**: `Anna-Katharina Schmidt` is 22 and `Jean-Baptiste Emmanuel` is 22; 15 turns real names away, and a seat's label already truncates on a phone. The display name keeps 60. Revert: `NAME_LIMITS`.
+- **A name must start with a letter or digit**, so `...` and `-` name nobody. Revert: the first class of `NAME`.
+- **The display name takes the seat name's set**, not v1's "anything": the same rendering hazards apply, and a title is read by everyone. Revert: a looser `parseDisplayName`.
+- **Names stored before the rules are read, not rewritten**: a stored name that the parser would refuse still shows and still reconnects. Room-core normalises on read (`project`, the reclaim by name), so no migration runs and storage changes only when the room saves for another reason.

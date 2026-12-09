@@ -1,0 +1,3 @@
+kind: Changed
+body: 'Names are held to a rule: a seat name takes letters of any script, digits, spaces, apostrophes, hyphens and dots, up to 24 characters, with a capital first letter, and a display name the same set up to 60. Control, zero-width and text-direction characters are refused, and the name fields say why while you type.'
+time: 2026-12-09T13:00:00+01:00
