@@ -31,5 +31,8 @@ Twenty-seven cited research runs: r01 to r14 from 2026-11-18, r15 to r17 from 20
 | [r25](r25-astro7-i18n.md) | Astro 7: language routing for a partly translated static site | partial | 8/12 |
 | [r26](r26-tracker-browser.md) | Tracker access from a browser, without a stored credential | ok | 18/18 |
 | [r27](r27-effect-by-layer.md) | Effect 4 by layer, revisited | ok | 27/28 |
+| [r28](r28-landing-2026.md) | A top landing page for a free, playful tool | ok | 38/38 |
+| [r29](r29-site-seo-2026.md) | SEO for the Astro content site | ok | 34/34 |
+| [r30](r30-imprint-privacy-2026.md) | Impressum and a privacy page without a banner | ok | 20/20 |
 
 Version numbers are as read on the day of the run. Check a version with `agw web package <name>` before pinning it.
