@@ -42,7 +42,7 @@ test('no product shot loads its code until a visitor reaches it: a pointer over 
   expect(loaded(asked, 'shot')).toBe(true)
   // The others still stand as their HTML until they are reached in turn.
   await expect(page.locator('[data-shot] astro-island[ssr]')).toHaveCount(4)
-  await page.locator('[data-shot="phone"] button').focus()
+  await page.locator('[data-shot="phone"]').getByRole('button', { name: 'Play the round' }).focus()
   await expect(page.locator('[data-shot="phone"] astro-island[ssr]')).toHaveCount(0)
 })
 
@@ -103,10 +103,11 @@ test.describe('motion', () => {
     await expect(hero(page)).toHaveAttribute('data-playing', 'false')
     await wake(page)
     await heroHydrated(page)
-    await page.clock.fastForward(1_000)
+    // Each frame's timer is set by the one before it, so the clock runs through them rather than jumping.
+    await page.clock.runFor(1_000)
     await expect(hero(page)).toHaveAttribute('data-playing', 'true')
     await expect(hero(page)).not.toHaveAttribute('data-frame', settled ?? '')
-    await page.clock.fastForward(20_000)
+    await page.clock.runFor(20_000)
     await expect(hero(page)).toHaveAttribute('data-frame', settled ?? '')
     await expect(hero(page)).toHaveAttribute('data-playing', 'false')
     await expect(

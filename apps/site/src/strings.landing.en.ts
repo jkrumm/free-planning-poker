@@ -13,7 +13,7 @@ export const landing = {
     title: 'Every voice, revealed at once.',
     description:
       'Open a room, share the link and vote in secret. The cards turn together, so nobody anchors on the first number said out loud.',
-    figure: 'The real table, not a picture: seven votes, one reveal, and the result beside it.',
+    figure: 'The real table, not a picture: seven votes and one reveal.',
   },
   // The button of every product shot: it plays the round the still frame ends on.
   play: { first: 'Play the round', again: 'Play it again' },
@@ -58,7 +58,7 @@ export const landing = {
   // One round as the page scrolls; without scroll-driven animation, or with reduced motion, the three steps stand side
   // by side.
   film: {
-    heading: 'One round, start to finish.',
+    heading: 'One topic, start to finish.',
     steps: [
       {
         title: 'Vote in secret',

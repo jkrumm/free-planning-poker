@@ -100,7 +100,7 @@ export const landingDe: LandingWords = {
     title: 'Jede Stimme, gleichzeitig aufgedeckt.',
     description:
       'Raum öffnen, Link teilen und geheim abstimmen. Die Karten drehen sich gemeinsam, damit sich niemand an der ersten laut genannten Zahl orientiert.',
-    figure: 'Der echte Tisch, kein Bild: sieben Stimmen, ein Aufdecken und das Ergebnis daneben.',
+    figure: 'Der echte Tisch, kein Bild: sieben Stimmen und ein Aufdecken.',
   },
   play: { first: 'Runde abspielen', again: 'Noch einmal abspielen' },
   timer: { label: 'Abstimmungszeit', reads: 'Abstimmungszeit {clock}' },
@@ -141,7 +141,7 @@ export const landingDe: LandingWords = {
     },
   },
   film: {
-    heading: 'Eine Runde, von Anfang bis Ende.',
+    heading: 'Ein Thema, von Anfang bis Ende.',
     steps: [
       {
         title: 'Geheim abstimmen',

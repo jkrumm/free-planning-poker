@@ -100,7 +100,7 @@ export const landingEs: LandingWords = {
     title: 'Todas las voces, reveladas a la vez.',
     description:
       'Abre una sala, comparte el enlace y vota en secreto. Las cartas giran a la vez, y nadie se ancla en el primer número dicho en voz alta.',
-    figure: 'La mesa real, no una imagen: siete votos, una revelación y el resultado al lado.',
+    figure: 'La mesa real, no una imagen: siete votos y una revelación.',
   },
   play: { first: 'Reproducir la ronda', again: 'Volver a reproducirla' },
   timer: { label: 'Tiempo de votación', reads: 'Tiempo de votación {clock}' },
@@ -140,7 +140,7 @@ export const landingEs: LandingWords = {
     },
   },
   film: {
-    heading: 'Una ronda, de principio a fin.',
+    heading: 'Un tema, de principio a fin.',
     steps: [
       {
         title: 'Vota en secreto',

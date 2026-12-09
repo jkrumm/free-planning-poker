@@ -103,7 +103,13 @@ const checked = compared.map((row) => row.checked).toSorted((a, b) => b.getTime(
       </div>
     </div>
     <figure class={s.heroShot} data-hero>
-      <Shot client:interaction frames={frames.hero} sizes={['wide', 'tall']} {...shot} />
+      <Shot
+        client:interaction
+        frames={frames.hero}
+        sizes={['wide', 'felt']}
+        parts={['all', 'felt']}
+        {...shot}
+      />
       <figcaption class={s.caption}>{words.hero.figure}</figcaption>
     </figure>
   </section>
@@ -117,7 +123,7 @@ const checked = compared.map((row) => row.checked).toSorted((a, b) => b.getTime(
           </h2>
           <p class={s.featureText}>{feature.words.text}</p>
         </div>
-        <figure class={s.featureShot} data-shot={feature.id} data-device={feature.id === 'phone' ? 'phone' : undefined}>
+        <figure class={s.featureShot} aria-labelledby={`${feature.id}-title`} data-shot={feature.id} data-device={feature.id === 'phone' ? 'phone' : undefined}>
           <Shot
             client:interaction
             frames={feature.frames}
