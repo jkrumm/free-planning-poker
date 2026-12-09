@@ -79,3 +79,25 @@ test('the Topics panel has the pasted list and no CSV drop zone under a finger',
   await expect(page.getByTestId('topic-paste')).toBeVisible()
   await expect(page.getByTestId('topic-csv')).toHaveCount(0)
 })
+
+/** Another person's plate opens the seat menu as a drawer; it is never empty (docs/v9/evidence/room-verdict-2.md, note 4). */
+test('a tap on another seat’s plate opens a drawer with the reactions and Remove', async ({
+  page,
+}) => {
+  await mount(page, screen('room--9-voting'))
+  const plate = page.locator('li[data-seat] [aria-haspopup="menu"]').first()
+  await plate.tap()
+  const items = page.locator('[role=menuitem]')
+  await expect(items.last(), 'the last item of the seat menu').toBeVisible()
+  // Visible to Playwright is not painted: an ancestor at opacity 0 hides every item and still counts as visible.
+  const painted = await items.evaluateAll((nodes) =>
+    nodes.map((node) => {
+      let opacity = 1
+      for (let at: Element | null = node; at !== null; at = at.parentElement)
+        opacity *= Number(getComputedStyle(at).opacity)
+      return opacity
+    }),
+  )
+  expect(painted.length, 'the items the drawer holds').toBeGreaterThanOrEqual(2)
+  expect(Math.min(...painted), 'the lowest opacity an item is drawn with').toBeGreaterThan(0.9)
+})
