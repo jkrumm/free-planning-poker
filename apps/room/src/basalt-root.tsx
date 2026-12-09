@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react'
 import type { BasaltMessages } from 'basalt-ui'
 import { BasaltProvider, routerDefaults } from 'basalt-ui/router'
 import { LucideProvider } from 'lucide-react'
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useLayoutEffect, useState } from 'react'
 import { useMaybeAppEnv } from './app-env.tsx'
 import { type Prefs } from '@fpp/room-client'
 import { schemeOf, usePrefsOf } from './prefs.ts'
@@ -21,7 +21,8 @@ const { link } = routerDefaults()
 /**
  * basalt-ui's provider in the person's language: the locale of the one `i18n` instance, and that language's pack of
  * basalt's built-in words (a part's labels, dates, plurals). Until the pack has loaded, basalt shows its English. The scheme
- * is the device's `prefs.theme`: one copy of the preference, in the room client's store.
+ * is the device's `prefs.theme`: one copy of the preference, in the room client's store. Calm mode puts
+ * `data-motion="reduced"` on the document element, where it stills basalt's popups too, portaled to the body.
  */
 export function BasaltRoot(props: { readonly children: ReactNode }) {
   const { i18n } = useLingui()
@@ -40,6 +41,11 @@ export function BasaltRoot(props: { readonly children: ReactNode }) {
     }
   }, [language])
   const messages = pack?.language === language ? pack.messages : undefined
+  const calm = prefs?.calm === true
+  useLayoutEffect(() => {
+    if (calm) document.documentElement.dataset['motion'] = 'reduced'
+    else delete document.documentElement.dataset['motion']
+  }, [calm])
   return (
     <BasaltProvider
       link={link}
