@@ -68,9 +68,11 @@ export const guarded = <A, E, R>(work: Effect.Effect<A, E, R>): Effect.Effect<A,
     Effect.catchCause((cause): Effect.Effect<never, E | DbError> => {
       if (Cause.hasInterruptsOnly(cause)) return Effect.failCause(cause)
       const failure = Cause.squash(cause)
-      if (!isDatabaseFailure(failure)) return Effect.failCause(cause)
+      // The work's own typed errors (a refusal) pass; so does nothing else: a defect that is no database failure is a
+      // bug of a repository, answered as one, so a job or a route reports it and carries on.
+      if (!isDatabaseFailure(failure) && Cause.hasFails(cause)) return Effect.failCause(cause)
       return Effect.fail(
-        isConnectionError(failure)
+        isDatabaseFailure(failure) && isConnectionError(failure)
           ? new DbUnavailable({ cause: failure })
           : new DbDefect({ cause: failure }),
       )

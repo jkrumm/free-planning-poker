@@ -72,11 +72,15 @@ test('guarded sorts a database defect by its kind: a lost connection is an outag
   expect((bug as DbDefect).cause).toBe(constraint)
 })
 
-test('guarded passes an interrupt and a defect that is no database failure unchanged', async () => {
+test('guarded passes an interrupt and a typed error unchanged, and answers any other defect as a bug', async () => {
   const exit = await Effect.runPromiseExit(guarded(Effect.interrupt))
   expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true)
+  const refusal = { _tag: 'Refusal' as const }
+  expect(await failureOf(guarded(Effect.fail(refusal)))).toBe(refusal)
   const bug = new TypeError('x is undefined')
-  expect(await failureOf(guarded(Effect.die(bug)))).toBe(bug)
+  const answered = await failureOf(guarded(Effect.die(bug)))
+  expect(answered).toBeInstanceOf(DbDefect)
+  expect((answered as DbDefect).cause).toBe(bug)
 })
 
 /** An effect that fails with `error` on its first `failures` runs and then succeeds; `attempts` counts the runs. */
