@@ -62,22 +62,31 @@ export const MESSAGE_IDS = {
     round: 'Round {no}',
     spectators: '{count, plural, one {# spectator} other {# spectators}}',
     tally: '{count} × {label}',
-  },
-  access: {
-    inviteTitle: 'Invite your team',
-    inviteLink: 'Invite link',
-    invitePassword: 'Room password',
-    inviteLocked: 'This room is locked',
-    inviteSeat: 'Whoever opens this link takes a seat at your table.',
-  },
-  insights: {
-    insights: 'Insights',
-    consensus: 'Rounds with consensus',
-    rounds: 'Rounds',
-    topics: 'Topics',
-    wins: 'How often each card wins',
-    spread: 'Typical spread',
-    positions: '{0, plural, one {position} other {positions}}',
+    decide: 'Decide',
+    // The result card beside the table (ResultMessages of @fpp/table/contract), as apps/room/src/table-entry.ts says it.
+    resultTitle: 'Result',
+    resultWaiting: 'Reveal the cards to see who voted what.',
+    resultCard: 'Card',
+    resultVotes: 'Votes',
+    resultNames: 'Voted by',
+    resultMedian: 'Median',
+    resultAverage: 'Average',
+    resultSpread: 'Spread',
+    resultAgreement: 'Agreement',
+    resultSuggested: 'Suggested',
+    resultLowest: 'Lowest',
+    resultHighest: 'Highest',
+    resultDistribution: 'Distribution',
+    resultWhoVotedWhat: 'Who voted what',
+    resultRange: '{low} to {high}',
+    resultDecided: 'Decided',
+    resultSpectators: 'Spectators',
+    resultAgreementOn: '{count} of {total} on {label}',
+    resultExtremes: '{lowest} voted lowest, {highest} highest',
+    resultApart: '{cards, plural, one {# card apart} other {# cards apart}}',
+    resultVotesPerCard: 'Votes per card',
+    resultPerRound: '{figure} per round',
+    resultReads: '{figure}: {value}',
   },
 } as const
 
@@ -119,5 +128,5 @@ export function landingMessages(language = 'en'): LandingMessages {
       }),
     ) as LandingMessages[F]
   }
-  return { app: pick('app'), access: pick('access'), insights: pick('insights') }
+  return { app: pick('app') }
 }

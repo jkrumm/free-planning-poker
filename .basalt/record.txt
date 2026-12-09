@@ -45,6 +45,8 @@ waiver color-no-hex apps/arena/src/game-tokens.css -- the table's own felt colou
 waiver color-no-hex apps/arena/src/game-tokens.css -- the table's own felt colour, the one authored colour of the arena
 waiver color-no-hex apps/arena/src/game-tokens.css -- the table's own rail colour, a quiet walnut beside the felt
 waiver color-no-hex apps/arena/src/game-tokens.css -- the table's own rail colour, a quiet walnut beside the felt
+waiver declaration-property-value-allowed-list apps/site/src/components/landing/shot.module.css -- a phone's body is rounder than any basalt radius, upstream:issue_6264
+waiver declaration-property-value-allowed-list apps/site/src/components/landing/shot.module.css -- the phone's screen follows its body's radius, which no basalt radius reaches, upstream:issue_6264
 waiver declaration-property-value-disallowed-list arena/entries/reference/table.module.css -- a fixed card track of the reference table, its own geometry and no spacing step
 waiver declaration-property-value-disallowed-list arena/entries/reference/table.module.css -- a game table's own accents are brand-coloured (selected card, focus ring)
 waiver declaration-property-value-disallowed-list arena/entries/reference/table.module.css -- a game table's own accents are brand-coloured (selected card, focus ring)

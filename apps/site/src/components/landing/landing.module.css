@@ -1,0 +1,804 @@
+/*
+ * The landing page's look (page.astro): one measure (80rem with the header's gutters), the head face large and set
+ * tight, every surface a basalt token, and the real table on an inset tray as the only colour. Container queries key
+ * on <main> (base.astro), never on the viewport.
+ */
+
+.hero,
+.feature,
+.film,
+.open,
+.compare,
+.questions,
+.close {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding-inline: calc(var(--basalt-space) * 4);
+}
+
+@container (width >= 40rem) {
+  .hero,
+  .feature,
+  .film,
+  .open,
+  .compare,
+  .questions,
+  .close {
+    padding-inline: calc(var(--basalt-space) * 6);
+  }
+}
+
+.hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Type */
+
+.eyebrow,
+.kicker,
+.filmNo {
+  margin: 0;
+  font-family: var(--basalt-font-mono);
+  font-size: var(--basalt-text-xs);
+  letter-spacing: var(--basalt-tracking-label);
+  text-transform: uppercase;
+  color: var(--basalt-ink-muted);
+}
+
+.title,
+.featureTitle,
+.sectionTitle,
+.closeTitle {
+  margin: 0;
+  font-family: var(--basalt-font-head);
+  font-weight: var(--basalt-weight-strong);
+  letter-spacing: var(--basalt-tracking-head);
+  color: var(--basalt-ink);
+  text-wrap: balance;
+}
+
+.title {
+  font-size: var(--text-hero);
+  line-height: var(--basalt-text-display-lh);
+}
+
+.featureTitle,
+.sectionTitle,
+.closeTitle {
+  font-size: var(--basalt-text-display);
+  line-height: var(--basalt-text-display-lh);
+}
+
+@container (width >= 64rem) {
+  .title {
+    font-size: var(--text-masthead);
+  }
+
+  .featureTitle,
+  .sectionTitle,
+  .closeTitle {
+    font-size: var(--text-hero);
+  }
+}
+
+.lede,
+.featureText,
+.sectionText {
+  margin: 0;
+  font-size: var(--basalt-text-lg);
+  line-height: var(--basalt-text-lg-lh);
+  color: var(--basalt-ink-muted);
+  text-wrap: pretty;
+}
+
+.caption {
+  grid-area: caption;
+  margin: 0;
+  max-inline-size: 40rem;
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-muted);
+}
+
+.more {
+  margin: 0;
+  font-size: var(--basalt-text-sm);
+  color: var(--basalt-ink-muted);
+}
+
+.more a,
+.back a,
+.openLinks a,
+.table a {
+  color: var(--basalt-ink);
+  text-decoration-line: underline;
+  text-decoration-color: var(--basalt-hairline);
+  text-underline-offset: 0.2em;
+}
+
+.more a:hover,
+.back a:hover,
+.openLinks a:hover,
+.table a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* A product shot: the table on an inset tray, its caption, and the button that plays it (shot.module.css). */
+
+.heroShot,
+.featureShot {
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'shot shot'
+    'caption play';
+  gap: calc(var(--basalt-space) * 4) calc(var(--basalt-space) * 6);
+  margin: 0;
+}
+
+/* The tray is the table's own canvas with a hairline, flat: the table sits in it with no second frame. */
+.heroShot::before,
+.featureShot:not([data-device])::before,
+.filmFrame {
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-canvas);
+}
+
+.heroShot::before,
+.featureShot:not([data-device])::before {
+  content: '';
+  grid-area: shot;
+}
+
+/* The hero */
+
+.hero {
+  display: grid;
+  gap: calc(var(--basalt-space) * 12);
+  padding-block: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 8);
+}
+
+.heroCopy {
+  display: grid;
+  justify-items: start;
+  gap: calc(var(--basalt-space) * 6);
+}
+
+.heroCopy .lede {
+  max-inline-size: 36rem;
+}
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: calc(var(--basalt-space) * 3);
+  inline-size: 100%;
+  max-inline-size: 40rem;
+  margin-block-start: calc(var(--basalt-space) * 2);
+}
+
+.below {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 4);
+  max-inline-size: 48rem;
+}
+
+@container (width >= 64rem) {
+  .hero {
+    gap: calc(var(--basalt-space) * 14);
+    padding-block-start: calc(var(--basalt-space) * 20);
+  }
+}
+
+.join {
+  display: grid;
+  flex: 1 1 20rem;
+  gap: calc(var(--basalt-space) * 2);
+}
+
+.backHeading {
+  margin: 0;
+  font-size: var(--basalt-text-sm);
+  font-weight: var(--basalt-weight-medium);
+  color: var(--basalt-ink);
+}
+
+.joinRow {
+  display: flex;
+  gap: calc(var(--basalt-space) * 2);
+}
+
+.input {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.hint,
+.error {
+  margin: 0;
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-muted);
+}
+
+.error {
+  color: var(--basalt-ink);
+}
+
+.back {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 3);
+  font-size: var(--basalt-text-sm);
+}
+
+/* A link of one line still offers a target 24 px tall. */
+.back a {
+  display: inline-block;
+  padding-block: calc(var(--basalt-space) * 1);
+}
+
+.backList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--basalt-space) * 8) calc(var(--basalt-space) * 6);
+  margin: 0;
+}
+
+.facts > div {
+  display: grid;
+  gap: calc(var(--basalt-space) * 1);
+  padding-block-start: calc(var(--basalt-space) * 4);
+  border-block-start: 1px solid var(--basalt-hairline);
+}
+
+.facts dt {
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-lg);
+  font-weight: var(--basalt-weight-strong);
+  color: var(--basalt-ink);
+}
+
+.facts dd {
+  margin: 0;
+  font-size: var(--basalt-text-sm);
+  color: var(--basalt-ink-muted);
+}
+
+@container (width >= 48rem) {
+  .facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* The product, one part at a time */
+
+.feature {
+  display: grid;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 10);
+  padding-block-start: calc(var(--basalt-space) * 24);
+}
+
+.featureCopy {
+  display: grid;
+  gap: calc(var(--basalt-space) * 5);
+  max-inline-size: 34rem;
+}
+
+@container (width >= 64rem) {
+  .feature {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: calc(var(--basalt-space) * 16);
+    padding-block-start: calc(var(--basalt-space) * 24);
+  }
+
+  .feature:nth-of-type(odd) > .featureCopy {
+    order: 2;
+  }
+}
+
+/* The film: one round as the page scrolls. Without scroll-driven animation, or with reduced motion, the four steps
+   stand side by side, each with its table. */
+
+.film {
+  padding-block-start: calc(var(--basalt-space) * 24);
+}
+
+.filmHead,
+.openHead {
+  display: grid;
+  gap: calc(var(--basalt-space) * 5);
+  max-inline-size: 42rem;
+}
+
+.filmHead {
+  margin-block-end: calc(var(--basalt-space) * 12);
+}
+
+.filmSteps {
+  display: grid;
+  gap: calc(var(--basalt-space) * 10) calc(var(--basalt-space) * 6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container (width >= 48rem) {
+  .filmSteps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.filmStep {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--basalt-space) * 4);
+}
+
+.filmCaption {
+  display: grid;
+  gap: calc(var(--basalt-space) * 2);
+  max-inline-size: 26rem;
+}
+
+.filmTitle {
+  margin: 0;
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-lg);
+  font-weight: var(--basalt-weight-strong);
+  color: var(--basalt-ink);
+}
+
+.filmText {
+  margin: 0;
+  font-size: var(--basalt-text-md);
+  line-height: var(--basalt-text-md-lh);
+  color: var(--basalt-ink-muted);
+}
+
+.filmFrame {
+  padding: calc(var(--basalt-space) * 4);
+}
+
+@keyframes film-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* A caption that shares its cell with the others (one column): in, held, out, never two at once. */
+@keyframes film-show {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  14%,
+  86% {
+    opacity: 1;
+  }
+}
+
+@keyframes film-show-first {
+  0%,
+  86% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes film-show-last {
+  0% {
+    opacity: 0;
+  }
+
+  14%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* A caption in the list beside the table (two columns): every step stays readable, the current one lit. */
+/* The step on the table is full ink with an ink rule beside it; the others are dimmed, their rule a hairline. */
+@keyframes film-on {
+  0%,
+  100% {
+    border-inline-start-color: var(--basalt-hairline);
+    opacity: 0.4;
+  }
+
+  14%,
+  86% {
+    border-inline-start-color: var(--basalt-ink);
+    opacity: 1;
+  }
+}
+
+@keyframes film-on-first {
+  0%,
+  86% {
+    border-inline-start-color: var(--basalt-ink);
+    opacity: 1;
+  }
+
+  100% {
+    border-inline-start-color: var(--basalt-hairline);
+    opacity: 0.4;
+  }
+}
+
+@keyframes film-on-last {
+  0% {
+    border-inline-start-color: var(--basalt-hairline);
+    opacity: 0.4;
+  }
+
+  14%,
+  100% {
+    border-inline-start-color: var(--basalt-ink);
+    opacity: 1;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .filmTrack {
+      view-timeline-name: --film;
+      view-timeline-axis: block;
+      block-size: 300svh;
+    }
+
+    .filmSteps {
+      position: sticky;
+      inset-block-start: calc(var(--basalt-space) * 14);
+      block-size: calc(100svh - calc(var(--basalt-space) * 14));
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+      align-content: center;
+      gap: calc(var(--basalt-space) * 6);
+      padding-block: calc(var(--basalt-space) * 6);
+      box-sizing: border-box;
+    }
+
+    .filmStep {
+      display: contents;
+    }
+
+    .filmFrame,
+    .filmCaption {
+      animation-fill-mode: both;
+      animation-timing-function: var(--basalt-ease);
+      animation-timeline: --film;
+    }
+
+    .filmFrame {
+      grid-area: 1 / 1;
+      align-self: center;
+      justify-self: center;
+      inline-size: min(100%, calc(420px + 2px + calc(var(--basalt-space) * 8)));
+      box-sizing: border-box;
+      animation-name: film-in;
+      animation-range: contain calc(var(--n) * 33% - 3%) contain calc(var(--n) * 33% + 3%);
+    }
+
+    .filmStep:first-child .filmFrame {
+      animation-name: none;
+    }
+
+    .filmCaption {
+      grid-area: 2 / 1;
+      align-content: start;
+      animation-name: film-show;
+      animation-range: contain calc(var(--n) * 33%) contain calc(var(--n) * 33% + 34%);
+    }
+
+    .filmStep:first-child .filmCaption {
+      animation-name: film-show-first;
+    }
+
+    .filmStep:last-child .filmCaption {
+      animation-name: film-show-last;
+    }
+
+    @container (width >= 64rem) {
+      .filmSteps {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        grid-template-rows: minmax(0, 1fr) repeat(3, auto) minmax(0, 1fr);
+        column-gap: calc(var(--basalt-space) * 16);
+        row-gap: calc(var(--basalt-space) * 8);
+      }
+
+      .filmFrame {
+        grid-area: 1 / 2 / 6 / 3;
+      }
+
+      .filmCaption {
+        grid-area: auto;
+        grid-column: 1;
+        grid-row: calc(var(--n) + 2);
+        padding-inline-start: calc(var(--basalt-space) * 5);
+        border-inline-start: 2px solid var(--basalt-hairline);
+        animation-name: film-on;
+      }
+
+      .filmStep:first-child .filmCaption {
+        animation-name: film-on-first;
+      }
+
+      .filmStep:last-child .filmCaption {
+        animation-name: film-on-last;
+      }
+    }
+  }
+}
+
+/* Open source */
+
+.open,
+.compare {
+  display: grid;
+  gap: calc(var(--basalt-space) * 12);
+  padding-block-start: calc(var(--basalt-space) * 24);
+}
+
+@container (width >= 64rem) {
+  .open,
+  .compare {
+    padding-block-start: calc(var(--basalt-space) * 24);
+  }
+}
+
+.openLinks {
+  display: grid;
+  margin: 0;
+}
+
+.openLinks > div {
+  display: grid;
+  gap: calc(var(--basalt-space) * 1);
+  padding-block: calc(var(--basalt-space) * 4);
+  border-block-start: 1px solid var(--basalt-hairline);
+}
+
+.openLinks dt {
+  font-size: var(--basalt-text-sm);
+  color: var(--basalt-ink-muted);
+}
+
+.openLinks dd {
+  margin: 0;
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-lg);
+  font-weight: var(--basalt-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+@container (width >= 48rem) {
+  .openLinks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: calc(var(--basalt-space) * 6);
+  }
+}
+
+.keep {
+  display: grid;
+  gap: calc(var(--basalt-space) * 10);
+}
+
+@container (width >= 48rem) {
+  .keep {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(var(--basalt-space) * 6);
+  }
+}
+
+.keepTitle {
+  margin: 0 0 calc(var(--basalt-space) * 4);
+  font-size: var(--basalt-text-md);
+  font-weight: var(--basalt-weight-strong);
+  color: var(--basalt-ink);
+}
+
+.keepList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keepList li {
+  padding-block: calc(var(--basalt-space) * 3);
+  border-block-start: 1px solid var(--basalt-hairline);
+  font-size: var(--basalt-text-md);
+  line-height: var(--basalt-text-md-lh);
+  color: var(--basalt-ink-muted);
+}
+
+/* The free plans */
+
+.tableScroll {
+  overflow-x: auto;
+}
+
+.table {
+  inline-size: 100%;
+  min-inline-size: 44rem;
+  border-collapse: collapse;
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+}
+
+.table th,
+.table td {
+  padding: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 4) calc(var(--basalt-space) * 3)
+    0;
+  border-block-end: 1px solid var(--basalt-hairline);
+  text-align: start;
+  vertical-align: top;
+  color: var(--basalt-ink-muted);
+}
+
+.table thead th {
+  font-weight: var(--basalt-weight-medium);
+  color: var(--basalt-ink-faint);
+}
+
+.table tbody th {
+  font-weight: var(--basalt-weight-medium);
+  color: var(--basalt-ink);
+  white-space: nowrap;
+}
+
+.ours th,
+.ours td {
+  font-weight: var(--basalt-weight-medium);
+  color: var(--basalt-ink);
+}
+
+/* Narrow: one block per tool, each cell under its column's name, so no column hides behind a scroll. */
+@container (width < 48rem) {
+  .table {
+    min-inline-size: 0;
+  }
+
+  .table thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .table tr {
+    display: grid;
+    gap: calc(var(--basalt-space) * 1);
+    padding-block: calc(var(--basalt-space) * 4);
+    border-block-end: 1px solid var(--basalt-hairline);
+  }
+
+  .table th,
+  .table td {
+    padding: 0;
+    border: 0;
+  }
+
+  .table td:empty {
+    display: none;
+  }
+
+  .table td::before {
+    content: attr(data-label) ': ';
+    color: var(--basalt-ink-faint);
+  }
+}
+
+/* The questions and the close */
+
+.questions {
+  display: grid;
+  gap: calc(var(--basalt-space) * 10);
+  padding-block-start: calc(var(--basalt-space) * 24);
+}
+
+@container (width >= 64rem) {
+  .questions {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: calc(var(--basalt-space) * 16);
+    padding-block-start: calc(var(--basalt-space) * 24);
+  }
+}
+
+.answers {
+  border-block-end: 1px solid var(--basalt-hairline);
+}
+
+.answers details {
+  border-block-start: 1px solid var(--basalt-hairline);
+}
+
+.answers summary {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(var(--basalt-space) * 4);
+  padding-block: calc(var(--basalt-space) * 5);
+  font-size: var(--basalt-text-lg);
+  font-weight: var(--basalt-weight-medium);
+  color: var(--basalt-ink);
+  list-style: none;
+  cursor: pointer;
+}
+
+.answers summary::-webkit-details-marker {
+  display: none;
+}
+
+.answers summary::after {
+  content: '+';
+  flex: none;
+  font-family: var(--basalt-font-mono);
+  font-weight: var(--basalt-weight-body);
+  color: var(--basalt-ink-faint);
+  transition: rotate var(--basalt-dur-fast) var(--basalt-ease);
+}
+
+.answers details[open] summary::after {
+  rotate: 45deg;
+}
+
+.answers p {
+  margin: 0;
+  padding-block-end: calc(var(--basalt-space) * 6);
+  max-inline-size: 40rem;
+  font-size: var(--basalt-text-md);
+  line-height: var(--basalt-text-md-lh);
+  color: var(--basalt-ink-muted);
+}
+
+.close {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--basalt-space) * 6);
+  padding-block: calc(var(--basalt-space) * 24);
+  text-align: center;
+}
+
+.languages {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 4);
+  font-size: var(--basalt-text-sm);
+}

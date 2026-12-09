@@ -6,19 +6,42 @@ import { jsonLd } from './json-ld.ts'
 
 interface Props {
   questions: readonly QuestionInput[]
-  /** The landing page shows them as basalt-ui's question list, each answer opening on its own; other pages as a list. */
-  list?: 'definitions' | 'details'
+  /**
+   * `details` is basalt-ui's question list, each answer opening on its own; `plain` the same native `<details>` with no
+   * look of their own, for a page that styles them through the classes below (the landing page); other pages a list.
+   */
+  list?: 'definitions' | 'details' | 'plain'
   /** The section's heading; "Questions" by default. */
   title?: string
+  /** With `plain`: the classes of the section, its heading and the box around the questions. */
+  classes?: { section?: string; title?: string; list?: string }
 }
 
-const { questions, list = 'definitions', title = strings.questionsHeading } = Astro.props
+const { questions, list = 'definitions', title = strings.questionsHeading, classes = {} } = Astro.props
 ---
 
 {
   questions.length > 0 && list === 'details' && (
     <section id="questions">
       <SiteQuestionList title={title} questions={questions} />
+      <script type="application/ld+json" is:inline set:html={jsonLd(faqPage(questions))} />
+    </section>
+  )
+}
+{
+  questions.length > 0 && list === 'plain' && (
+    <section id="questions" class={classes.section} aria-labelledby="questions-title">
+      <h2 id="questions-title" class={classes.title}>
+        {title}
+      </h2>
+      <div class={classes.list}>
+        {questions.map((item) => (
+          <details>
+            <summary>{item.question}</summary>
+            <p>{item.answer}</p>
+          </details>
+        ))}
+      </div>
       <script type="application/ld+json" is:inline set:html={jsonLd(faqPage(questions))} />
     </section>
   )

@@ -16,38 +16,17 @@ const PEOPLE = [
   'Priyanka',
   'Tomasz',
   'Leilani',
-  'Kwame',
-  'Sofía',
-  'Nils',
-  'Amara',
-  'Dmitri',
-  'Hannah',
-  'Chidi',
-  'Ingrid',
-  'Yusuf',
-  'Camille',
-  'Pål',
-  'Zoë',
-  'Mateusz',
-  'Siobhán',
-  'Oluwaseun',
-  'Ana',
-  'Kristóf',
-  'Rüdiger',
-  'Bartholomew',
-  'Aiden',
-  'Mei',
 ] as const
 
-const join = (count: number, from = 0): ScriptAction[] =>
-  PEOPLE.slice(from, from + count).map((person) => ({ do: 'join', name: person }))
+const join = (count: number): ScriptAction[] =>
+  PEOPLE.slice(0, count).map((person) => ({ do: 'join', name: person }))
 
 const votes = (cards: readonly (readonly [number, string])[], gap: number): ScriptStep[] =>
   cards.map(([seat, card]) => ({ after: gap, actions: [{ do: 'vote', seat, card }] }))
 
 type Demo = LandingWords['demo']
 
-const setup = (demo: Demo, seats: number, title: string = demo.topic): ScriptStep => ({
+const setup = (demo: Demo, seats: number, title: string): ScriptStep => ({
   after: 0,
   actions: [
     ...join(seats),
@@ -57,15 +36,15 @@ const setup = (demo: Demo, seats: number, title: string = demo.topic): ScriptSte
 })
 
 /**
- * The hero: six people vote, the cards turn on a spread of 3 to 13, the room votes again and agrees on 5, which
- * decides the topic. The last frame, the decided topic, is the settled state the page shows first and keeps under
- * reduced motion.
+ * One round as the hero, the table section and the film show it: seven people vote one by one, the cards turn on a
+ * spread of 3 to 13, the table votes again and agrees on 5, which decides the topic. Frame 0 is the seated table,
+ * frames 1 to 7 the votes, 8 the split reveal, 9 the second round, 10 to 16 its votes and 17 the consensus.
  */
-export const heroScript = (demo: Demo): Script => ({
+export const roundScript = (demo: Demo): Script => ({
   seed: 9001,
   room: demo.room,
   steps: [
-    setup(demo, 6),
+    setup(demo, 7, demo.topic),
     ...votes(
       [
         [1, '5'],
@@ -74,74 +53,103 @@ export const heroScript = (demo: Demo): Script => ({
         [2, '13'],
         [4, '5'],
         [5, '3'],
+        [6, '8'],
       ],
-      750,
+      700,
     ),
-    { after: 1100, actions: [{ do: 'reveal', seat: 0 }] },
-    { after: 4200, actions: [{ do: 'revote', seat: 0 }] },
+    { after: 1000, actions: [{ do: 'reveal', seat: 0 }] },
+    { after: 5200, actions: [{ do: 'revote', seat: 0 }] },
     ...votes(
       [
         [2, '5'],
         [5, '5'],
         [1, '5'],
         [0, '5'],
+        [6, '5'],
         [3, '5'],
         [4, '5'],
       ],
-      600,
-    ),
-    { after: 1000, actions: [{ do: 'reveal', seat: 0 }] },
-  ],
-})
-
-/** The reveal tile: five votes from 3 to 13, then the cards turn. */
-export const revealScript = (demo: Demo): Script => ({
-  seed: 9002,
-  room: demo.room,
-  steps: [
-    setup(demo, 5, demo.topics.reveal),
-    ...votes(
-      [
-        [1, '8'],
-        [0, '5'],
-        [3, '13'],
-        [2, '5'],
-        [4, '3'],
-      ],
-      600,
+      520,
     ),
     { after: 900, actions: [{ do: 'reveal', seat: 0 }] },
   ],
 })
 
-/** The growing tile: a table of 3, then people arrive until 30 sit at it. */
-export const growScript = (demo: Demo): Script => ({
+/** Where the frames of `roundScript` stand: the seated table, five votes down, the split reveal, the consensus. */
+export const ROUND_AT = { seated: 0, voting: 5, split: 8, again: 9, agreed: 17 } as const
+
+/**
+ * The film: one round of five people, as the scroll plays it. Frame 3 is three cards down, 6 the split reveal and 13
+ * the consensus of the second round.
+ */
+export const filmScript = (demo: Demo): Script => ({
   seed: 9003,
   room: demo.room,
-  steps: [3, 2, 3, 4, 5, 6, 7].map((count, nth, all) => {
-    const before = all.slice(0, nth).reduce((sum, earlier) => sum + earlier, 0)
-    const actions: ScriptAction[] = join(count, before)
-    if (nth === 0) actions.push({ do: 'title', seat: 0, title: demo.topics.grow })
-    return { after: nth === 0 ? 0 : 1100, actions }
-  }),
+  steps: [
+    setup(demo, 3, demo.topic),
+    ...votes(
+      [
+        [1, '5'],
+        [0, '8'],
+        [2, '13'],
+      ],
+      600,
+    ),
+    { after: 900, actions: [{ do: 'reveal', seat: 0 }] },
+    { after: 3000, actions: [{ do: 'revote', seat: 0 }] },
+    ...votes(
+      [
+        [2, '5'],
+        [1, '5'],
+        [0, '5'],
+      ],
+      400,
+    ),
+    { after: 900, actions: [{ do: 'reveal', seat: 0 }] },
+  ],
 })
 
-/** The decks tile: two people, one has voted; the tile swaps the deck of the view the hand is drawn from. */
-export const decksScript = (demo: Demo): Script => ({
+/** Where the film's three stills stand in `filmScript`. */
+export const FILM_AT = [2, 4, 9] as const
+
+/** The result section: nine people split from 3 to 13, most of them on 5 and 8. */
+export const resultScript = (demo: Demo): Script => ({
+  seed: 9002,
+  room: demo.room,
+  steps: [
+    setup(demo, 9, demo.topics.result),
+    ...votes(
+      [
+        [1, '8'],
+        [0, '5'],
+        [3, '5'],
+        [2, '13'],
+        [4, '5'],
+        [5, '3'],
+        [6, '8'],
+        [7, '5'],
+        [8, '8'],
+      ],
+      450,
+    ),
+    { after: 900, actions: [{ do: 'reveal', seat: 0 }] },
+  ],
+})
+
+/** The phone section: five people vote, the viewer fourth; the still is the moment the viewer's card has landed. */
+export const phoneScript = (demo: Demo): Script => ({
   seed: 9004,
   room: demo.room,
-  steps: [setup(demo, 3, demo.topics.decks), ...votes([[1, '5']], 400)],
+  steps: [
+    setup(demo, 5, demo.topics.phone),
+    ...votes(
+      [
+        [2, '3'],
+        [1, '5'],
+        [4, '5'],
+        [0, '5'],
+      ],
+      800,
+    ),
+  ],
 })
-
-/** The invite tile: one person alone at a locked room's table, the invitation at its centre. */
-export const inviteScript = (demo: Demo): Script => ({
-  seed: 9005,
-  room: demo.room,
-  steps: [{ after: 0, actions: [...join(1), { do: 'title', seat: 0, title: demo.topics.invite }] }],
-})
-
-/** The insights tile's room: twelve topics estimated by six people, seeded. insights.ts plays and reads it. */
-export const INSIGHTS_SEED = 9006
-export const INSIGHTS_TOPICS = 12
-export const INSIGHTS_PEOPLE = 6
-export const insightsPeople = () => join(INSIGHTS_PEOPLE)
