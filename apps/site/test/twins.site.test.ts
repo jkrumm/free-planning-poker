@@ -16,7 +16,7 @@ describe.each(realOutputs)('the /guide twin, build %s', (output) => {
   test('sits at /guide.md with its address and updated date', async () => {
     const twin = await readText(outputRoot(output), 'guide.md')
     expect(twin).toContain('Address: https://free-planning-poker.com/guide\n')
-    expect(twin).toContain('Updated: 2026-11-22\n')
+    expect(twin).toContain('Updated: 2026-12-09\n')
   })
 
   test('holds the Markdown of the pillar, and the page holds the same headings in the same order', async () => {

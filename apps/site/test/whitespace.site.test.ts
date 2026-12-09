@@ -12,10 +12,9 @@ test.each(realOutputs)(
   'white space between text and an inline element survives, build %s',
   async (output) => {
     const guide = await readText(outputRoot(output), 'guide.html')
-    expect(guide).toMatch(
-      /methodologies like\s<strong>Scrum, Kanban, and Jira<\/strong>\semphasize/,
-    )
-    expect(guide).toMatch(/combines\s<strong>team collaboration, game mechanics<\/strong>, and the/)
-    expect(guide).toMatch(/promotes a\s<strong>diversity of viewpoints<\/strong>\.\sThe/)
+    // A link and a bold lead, each after and before text.
+    expect(guide).toMatch(/The\s<a [^>]*>Scrum Guide<\/a>\sasks/)
+    expect(guide).toMatch(/with his book\s<a [^>]*>Agile Estimating and Planning<\/a>,\spublished/)
+    expect(guide).toMatch(/<strong>Pick in private\.<\/strong>\sEach person/)
   },
 )

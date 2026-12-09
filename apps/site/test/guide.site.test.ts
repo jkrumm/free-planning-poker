@@ -2,12 +2,14 @@ import { describe, expect, test } from 'bun:test'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { guideClusters } from '../src/lib/entry-schema.ts'
+import { strings } from '../src/strings.en.ts'
 import {
   canonicalOf,
   idsOf,
   listFiles,
   metaOf,
   outputRoot,
+  titleOf,
   readText,
   realOutputs,
   textOf,
@@ -44,6 +46,16 @@ function questionsOf(file: string): { question: string; answer: string }[] {
 const dayOf = (source: string, field: 'published' | 'updated') =>
   new RegExp(`^${field}: (\\d{4}-\\d{2}-\\d{2})$`, 'm').exec(source)?.[1] ?? ''
 
+/** The Markdown of an entry below its frontmatter. */
+const bodyOf = (file: string) => readFileSync(file, 'utf8').replace(/^---\n[\s\S]*?\n---\n/, '')
+
+/** The words a reader reads in Markdown: link addresses, table rules and markers are not words. */
+const wordsOf = (markdown: string) =>
+  markdown
+    .replace(/\]\([^)]*\)/g, ']')
+    .split(/\s+/)
+    .filter((word) => /[\p{L}\p{N}]/u.test(word)).length
+
 /** The hrefs of a page that leave the site. */
 const externalLinks = (html: string) => [
   ...new Set([...html.matchAll(/\shref="(https?:\/\/[^"]+)"/g)].map((match) => match[1] ?? '')),
@@ -60,7 +72,23 @@ describe.each(realOutputs)('the pillar guide, build %s', (output) => {
   test("keeps v1's Fibonacci table as a table", async () => {
     const html = await readText(outputRoot(output), 'guide.html')
     expect(html).toContain('<th>Story Points</th>')
-    expect(html.match(/<tr>/g)?.length).toBe(7)
+    // The header and one row per card of the default deck, 1 to 21.
+    expect(html.match(/<tr>/g)?.length).toBe(8)
+    // Points are not hours, so the table maps no card to a duration.
+    expect(html).not.toContain('Completion Time')
+  })
+
+  test('names the head term in its title, after the brand', async () => {
+    const title = titleOf(await readText(outputRoot(output), 'guide.html')) ?? ''
+    expect(title.startsWith(strings.titlePrefix)).toBe(true)
+    expect(title.slice(strings.titlePrefix.length).toLowerCase()).toContain('planning poker')
+  })
+
+  test('links every cluster page this build holds', async () => {
+    const files = await listFiles(outputRoot(output))
+    const html = await readText(outputRoot(output), 'guide.html')
+    for (const id of guideClusters)
+      expect(html.includes(`href="/guides/${id}"`), id).toBe(files.includes(`guides/${id}.html`))
   })
 
   test('prints its questions as visible text', async () => {
@@ -78,6 +106,34 @@ describe.each(realOutputs)('the pillar guide, build %s', (output) => {
   test('has no external link that is not https', async () => {
     const html = await readText(outputRoot(output), 'guide.html')
     expect(html).not.toMatch(/\shref="http:\/\//)
+  })
+})
+
+describe("the pillar guide's text", () => {
+  const body = bodyOf(pillarFile)
+  const parts = body.split(/^## /m)
+  const sources = parts.at(-1) ?? ''
+
+  test('is a complete guide: at least 1,500 words under at least six headings, sources apart', () => {
+    const text = parts.slice(0, -1)
+    expect(wordsOf(text.join('\n'))).toBeGreaterThanOrEqual(1500)
+    expect(text.length - 1).toBeGreaterThanOrEqual(6)
+  })
+
+  test('names scrum poker once, as the other name', () => {
+    expect(body.match(/scrum poker/gi)?.length).toBe(1)
+  })
+
+  test('ends with its sources, each an https link, with the day they were read', () => {
+    expect(sources.startsWith('Sources\n')).toBe(true)
+    const updated = dayOf(readFileSync(pillarFile, 'utf8'), 'updated')
+    expect(sources).toContain(`Read on ${updated}.`)
+    const items = sources.split('\n').filter((line) => line.startsWith('- '))
+    expect(items.length).toBeGreaterThanOrEqual(8)
+    for (const item of items) expect(item).toMatch(/^- \[[^\]]+\]\(https:\/\/[^)\s]+\)$/)
+    // Every outside address the text cites is listed there.
+    const cited = [...body.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)].map((match) => match[1] ?? '')
+    for (const address of cited) expect(items.join('\n')).toContain(`](${address})`)
   })
 })
 
