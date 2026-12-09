@@ -15,6 +15,7 @@ import {
   STATUSES,
   SWEPT,
 } from './cases.ts'
+import { resultName, SHOTS as RESULT_SHOTS } from './result-cases.ts'
 
 const root = join(import.meta.dirname, '../../../..')
 const json = (path: string) =>
@@ -26,9 +27,10 @@ test('every case has a name of its own and the baselines are exactly the screens
   const baselines = join(import.meta.dirname, 'baselines')
   expect(existsSync(baselines)).toBe(true)
   expect(readdirSync(baselines).toSorted()).toEqual(
-    ALL_CASES.filter((item) => item.shot)
-      .map((item) => `${nameOf(item)}.png`)
-      .toSorted(),
+    [
+      ...ALL_CASES.filter((item) => item.shot).map((item) => `${nameOf(item)}.png`),
+      ...RESULT_SHOTS.map(([scenario, size, theme]) => `${resultName(scenario, size, theme)}.png`),
+    ].toSorted(),
   )
 })
 
