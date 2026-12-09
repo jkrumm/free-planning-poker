@@ -146,6 +146,21 @@ describe('adopting v1', () => {
     expect(open(v1Off).prefs.get().sound).toBe(false)
   })
 
+  test('a schema 4 device keeps every other choice when sound moves to the new default', () => {
+    const choices = { calm: true, theme: 'dark', language: 'de', notices: false, panel: 'topics' }
+    const stored = (sound: boolean) => ({
+      'fpp:v9:prefs': JSON.stringify({ v: 4, sound, haptics: false, ...choices }),
+    })
+    expect(open(memoryStorage(stored(false))).prefs.get()).toMatchObject({
+      sound: true,
+      haptics: false,
+      ...choices,
+    })
+    // A sound switched on at schema 4 is not turned off by a v1 key that said off long ago.
+    const on = memoryStorage({ ...stored(true), isPlaySound: 'false' })
+    expect(open(on).prefs.get()).toMatchObject({ sound: true, ...choices })
+  })
+
   test('a v1 device that switched sound off keeps it off', () => {
     expect(open(memoryStorage({ username: 'Ada', isPlaySound: 'false' })).prefs.get().sound).toBe(
       false,
