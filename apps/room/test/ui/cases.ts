@@ -264,13 +264,9 @@ const SHOTS: readonly Case[] = [
   shot('room--name', 360, 'light', 'en'),
   shot('room--name', 1280, 'dark', 'en'),
   /** The removal question, asked of the seat that removes, beside the people list (kick-confirm.tsx). */
-  ...THEMES.map((theme): Case => ({
-    state: KICK,
-    width: 1280,
-    theme,
-    locale: 'en',
-    shot: true,
-  })),
+  ...([360, 1280] as const).flatMap((width) =>
+    THEMES.map((theme): Case => ({ state: KICK, width, theme, locale: 'en', shot: true })),
+  ),
   ...THEMES.map((theme) => shot('room--bar-tip', 1280, theme, 'en')),
   /** The feedback panel empty, filled and refused, at both widths and in both themes. */
   ...['feedback-empty', 'feedback-filled', 'feedback-refused'].flatMap((name) =>
