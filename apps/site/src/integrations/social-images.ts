@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import type { AstroIntegration } from 'astro'
 import { renderSocialImage } from '../lib/social-image.ts'
 import { siteOrigin } from '../lib/site.ts'
+import { cropOf, socialImageSize } from '../lib/social.ts'
 import { strings } from '../strings.en.ts'
 
 const entities: Record<string, string> = {
@@ -18,6 +19,29 @@ const entities: Record<string, string> = {
 function metaProperty(html: string, property: string): string | undefined {
   const match = new RegExp(`<meta property="${property}" content="([^"]*)"`).exec(html)
   return match?.[1]?.replace(/&(?:amp|lt|gt|quot|#39);/g, (entity) => entities[entity] ?? entity)
+}
+
+/**
+ * The crops an Article names in its JSON-LD image list, each with the size its file name gives. A name that is no crop
+ * fails the build, so the list and the files cannot drift apart.
+ */
+function articleImages(
+  html: string,
+  rel: string,
+): { url: string; size: { width: number; height: number } }[] {
+  const images: { url: string; size: { width: number; height: number } }[] = []
+  for (const [, block] of html.matchAll(
+    /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,
+  )) {
+    const data = JSON.parse(block ?? '') as { '@type'?: unknown; image?: unknown }
+    if (data['@type'] !== 'Article' || !Array.isArray(data.image)) continue
+    for (const url of data.image.filter((item): item is string => typeof item === 'string')) {
+      const size = cropOf(new URL(url).pathname)
+      if (size === undefined) throw new Error(`${rel}: ${url} is not an Article crop`)
+      images.push({ url, size })
+    }
+  }
+  return images
 }
 
 /**
@@ -40,15 +64,21 @@ export function socialImages(): AstroIntegration {
           const description = metaProperty(html, 'og:description')
           if (image === undefined || title === undefined || description === undefined)
             throw new Error(`${rel}: no og:image, og:title or og:description`)
-          const url = new URL(image)
-          if (url.origin !== siteOrigin) throw new Error(`${rel}: og:image is not on ${siteOrigin}`)
-          const target = join(root, url.pathname)
-          await mkdir(dirname(target), { recursive: true })
-          await writeFile(
-            target,
-            await renderSocialImage({ siteName: strings.siteName, title, description }),
-          )
-          count += 1
+          for (const { url, size } of [
+            { url: image, size: socialImageSize },
+            ...articleImages(html, rel),
+          ]) {
+            const link = new URL(url)
+            if (link.origin !== siteOrigin)
+              throw new Error(`${rel}: ${url} is not on ${siteOrigin}`)
+            const target = join(root, link.pathname)
+            await mkdir(dirname(target), { recursive: true })
+            await writeFile(
+              target,
+              await renderSocialImage({ siteName: strings.siteName, title, description, size }),
+            )
+            count += 1
+          }
         }
         logger.info(`${count} social images`)
       },

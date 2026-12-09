@@ -81,7 +81,7 @@ describe.each(allOutputs)('structured data of every page, build %s', (output) =>
         failed.push(`${rel}: ${images.length} images, not 3`)
         continue
       }
-      const shapes = [
+      const shapes: [number, number][] = [
         [16, 9],
         [4, 3],
         [1, 1],
@@ -89,7 +89,7 @@ describe.each(allOutputs)('structured data of every page, build %s', (output) =>
       for (const [index, url] of images.entries()) {
         const path = new URL(url).pathname.slice(1)
         const size = known.has(path) ? pngSize(await readFile(join(root, path))) : undefined
-        const [wide, high] = shapes[index] ?? [0, 0]
+        const [wide = 0, high = 0] = shapes[index] ?? []
         if (size === undefined) failed.push(`${rel}: ${path} is not a PNG in the build`)
         else if (size.width * high !== size.height * wide || size.width * size.height < 50000)
           failed.push(`${rel}: ${path} is ${size.width}x${size.height}, not ${wide}:${high}`)

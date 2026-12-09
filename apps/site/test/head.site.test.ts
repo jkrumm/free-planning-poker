@@ -18,9 +18,11 @@ describe.each(allOutputs)('the head of every page, build %s', (output) => {
     expect(failed).toEqual([])
   })
 
-  test('every social image is a PNG of 1200 by 630 pixels', async () => {
+  test('every card is a PNG of 1200 by 630 pixels; an Article crop is sized by schema.site.test.ts', async () => {
     const root = outputRoot(output)
-    const images = (await listFiles(root)).filter((file) => file.startsWith('og/'))
+    const images = (await listFiles(root)).filter(
+      (file) => file.startsWith('og/') && !/-(?:16x9|4x3|1x1)\.png$/.test(file),
+    )
     expect(images.length).toBeGreaterThan(0)
     for (const rel of images) {
       expect({ rel, size: pngSize(await readFile(join(root, rel))) }).toEqual({
@@ -34,11 +36,10 @@ describe.each(allOutputs)('the head of every page, build %s', (output) => {
     const root = outputRoot(output)
     const files = await listFiles(root)
     const named = new Set<string>()
+    // The card of a page, and for an Article its three crops, which its JSON-LD names.
     for (const rel of files.filter((file) => file.endsWith('.html'))) {
-      const image = /<meta property="og:image" content="[^"]*?(\/og\/[^"]*)"/.exec(
-        await readText(root, rel),
-      )?.[1]
-      if (image !== undefined) named.add(image.slice(1))
+      for (const [image] of (await readText(root, rel)).matchAll(/\/og\/[^"\s]*?\.png/g))
+        named.add(image.slice(1))
     }
     expect(files.filter((file) => file.startsWith('og/')).toSorted()).toEqual([...named].toSorted())
   })
