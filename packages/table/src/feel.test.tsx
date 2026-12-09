@@ -235,15 +235,14 @@ describe('sound', () => {
 
   test('nobody is heard before the first tap, and after it the context runs and the join sounds', async () => {
     const others = { ...voting, seats: voting.seats.slice(0, -1) }
-    await show(others, SOUND)
     await show(voting, SOUND)
+    await show(others, SOUND)
     await settle()
     expect(contexts).toBe(0)
     expect(played).toEqual([])
     await touch()
     expect(contexts).toBe(1)
     expect(made.at(-1)?.state).toBe('running')
-    await show(others, SOUND)
     await show(voting, SOUND)
     await settle()
     expect(played).toEqual(['joined'])

@@ -111,7 +111,7 @@ describe('adopting v1', () => {
     const storage = memoryStorage()
     const store = open(storage)
     expect(store.profile.get()).toBeNull()
-    expect(store.prefs.get().sound).toBe(false)
+    expect(store.prefs.get().sound).toBe(true)
     expect(store.deviceId()).toMatch(/^[A-Za-z0-9_-]{21}$/)
     expect(open(storage).deviceId()).toBe(store.deviceId())
     expect(store.recent.list()).toEqual([])

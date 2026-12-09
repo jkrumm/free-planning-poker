@@ -42,9 +42,9 @@ export type Prefs = {
   readonly notices: boolean
 }
 
-/** What a new device starts with: sound is off until somebody turns it on. */
+/** What a new device starts with: sound is on, as in v1; the page can only play it after the person's first tap. */
 export const DEFAULT_PREFS: Prefs = {
-  sound: false,
+  sound: true,
   calm: false,
   haptics: true,
   theme: 'system',
@@ -232,11 +232,10 @@ export function createLocalStore(options: LocalStoreOptions): LocalStore {
     }
     if (readPrefs() === undefined) {
       // v1's isNotificationsEnabled has no counterpart: v9 sends no push notifications, and v1's preferCardView none
-      // either, since the table is the one layout. A key v1 never wrote keeps the new default, because v1's own default
-      // (on) is not a choice the person made.
+      // either, since the table is the one layout. Sound was on in v1 unless the person switched it off, as it is here.
       writePrefs({
         ...DEFAULT_PREFS,
-        sound: storage.get('isPlaySound') === 'true',
+        sound: storage.get('isPlaySound') !== 'false',
       })
     }
     if (

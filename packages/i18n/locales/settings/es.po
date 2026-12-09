@@ -100,6 +100,10 @@ msgid "Type at least one card."
 msgstr "Escribe al menos una carta."
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "Sound starts after your first tap."
+msgstr "El sonido empieza después de tu primer toque."
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Reset"
 msgstr "Reiniciar"
 
