@@ -213,8 +213,8 @@ function dockProblems(layout: Layout): string[] {
 }
 
 describe("the whole table's floor", () => {
-  const floorOf = (players: number, width: number) =>
-    tableFloor({ players, width, handCount: HAND, reactionCount: REACTIONS })
+  const floorOf = (players: number, width: number, handCount = HAND, reactionCount = REACTIONS) =>
+    tableFloor({ players, width, handCount, reactionCount })
 
   test('is 640 px under the wide layout, and lower for a small room above it', () => {
     expect(floorOf(9, 1099)).toBe(TABLE_MIN_PX)
@@ -222,24 +222,33 @@ describe("the whole table's floor", () => {
     expect(floorOf(9, 1280)).toBeLessThan(TABLE_MIN_PX)
   })
 
-  test('holds 2 to 30 players in every wide box from its floor up', () => {
+  // A long deck or the reactions take the hand's row from the strip under the table, so each has its own floor.
+  test('holds 2 to 30 players in every wide box from its floor up, for every hand and reactions', () => {
     const problems: string[] = []
     for (const width of [1100, 1188, 1280, 1600, 1920])
-      for (let players = 2; players <= 30; players += 1) {
-        const floor = floorOf(players, width)
-        for (const height of [floor, floor + 24, floor + 100, 880])
-          for (const problem of problemsOf(
-            layoutOf({
-              size: { width, height: Math.max(floor, height) },
+      for (const [handCount, reactionCount] of [
+        [HAND, REACTIONS],
+        [HAND, 0],
+        [22, REACTIONS],
+        [22, 0],
+      ] as const)
+        for (let players = 2; players <= 30; players += 1) {
+          const floor = floorOf(players, width, handCount, reactionCount)
+          for (const height of [floor, floor + 24, floor + 100, 880])
+            for (const problem of problemsOf(
+              layoutOf({
+                size: { width, height: Math.max(floor, height) },
+                players,
+                handCount,
+                reactionCount,
+                docked: true,
+              }),
               players,
-              handCount: HAND,
-              reactionCount: REACTIONS,
-              docked: true,
-            }),
-            players,
-          ))
-            problems.push(`${width} x ${height}, ${players} players: ${problem}`)
-      }
+            ))
+              problems.push(
+                `${width} x ${height}, ${players} players, ${handCount} cards, ${reactionCount} reactions: ${problem}`,
+              )
+        }
     expect(problems).toEqual([])
   })
 })
