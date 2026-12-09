@@ -13,7 +13,7 @@ questions:
 
 A topic is what the team estimates. A room works without any: the round is then called **Untitled topic**.
 
-The queue is the **Topics** panel: the second icon on the right of the room, or press T. On a phone, open it from the menu at the bottom right (the three dots), under **Topics**.
+The queue is the **Topics** panel: the second icon on the right of the room, or press T. On a phone, tap the people button at the bottom left and choose the **Topics** tab.
 
 ## Add topics
 
