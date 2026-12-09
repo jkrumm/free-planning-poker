@@ -50,6 +50,8 @@ export type AppEnv = {
   readonly prefersReducedMotion: () => boolean
   /** Whether this is a phone held on its side: landscape and no higher than 430 px. */
   readonly shortLandscape: () => boolean
+  /** Whether the main pointer is coarse, a finger: a phone or a tablet (`(pointer: coarse)`). */
+  readonly coarsePointer: () => boolean
   /** The window's width in px: it turns before the room's box is measured again, and the box is never wider. */
   readonly windowWidth: () => number
   /** Calls the listener when the system's scheme or motion preference or the window's size changes; returns the unsubscribe. */

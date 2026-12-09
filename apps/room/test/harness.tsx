@@ -330,7 +330,11 @@ export async function openSeat(
     readonly width?: number
     /** A window the test turns: its shape and width, which the shell reads beside its box. None bounds nothing. */
     readonly screen?: {
-      readonly read: () => { readonly short: boolean; readonly width: number }
+      readonly read: () => {
+        readonly short: boolean
+        readonly width: number
+        readonly coarse?: boolean
+      }
       readonly watch: AppEnv['watchSystem']
     }
     /**
@@ -429,6 +433,7 @@ export async function openSeat(
     prefersDark: () => false,
     prefersReducedMotion: () => options.reducedMotion ?? true,
     shortLandscape: () => options.screen?.read().short ?? false,
+    coarsePointer: () => options.screen?.read().coarse ?? false,
     windowWidth: () => options.screen?.read().width ?? Number.POSITIVE_INFINITY,
     watchSystem: options.screen?.watch ?? (() => () => {}),
     tabs: {
