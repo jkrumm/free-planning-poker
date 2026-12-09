@@ -14,15 +14,21 @@ const lifecycle = createLifecycle({
 })
 
 /**
- * A drain step, registered when its resource opens, so a failed boot drains what is open (basalt-server's DRAIN.md),
- * in registration order. A step that fails is recorded once. The composition registers its own step, last.
+ * A drain step, registered when its resource opens, so a failed boot drains what is open (basalt-server's DRAIN.md).
+ * Ordinary steps run in registration order; a `last` step runs after them. A step that throws is recorded once.
  */
-const step = (name: string, run: () => Promise<void>) =>
-  lifecycle.onDrain(name, () =>
-    run().catch((error: unknown) => {
-      telemetry.server.recordError(error, { component: 'api', action: 'shutdown' }, 'high')
-      throw error
-    }),
+const step = (name: string, run: () => Promise<void>, last = false) =>
+  lifecycle.onDrain(
+    name,
+    async () => {
+      try {
+        await run()
+      } catch (error) {
+        telemetry.server.recordError(error, { component: 'api', action: 'shutdown' }, 'high')
+        throw error
+      }
+    },
+    last ? { last: true } : {},
   )
 
 const env = await lifecycle.boot('environment', () => parseEnv(process.env))
