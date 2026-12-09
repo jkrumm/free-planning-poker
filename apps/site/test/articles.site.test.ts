@@ -25,7 +25,7 @@ describe.each(allOutputs)('articles, build %s', (output) => {
     expect(articles.map(([rel]) => rel)).toContain('guide.html')
     for (const [rel, article] of articles) {
       const byline = /<\/h1>(?:\s*<[^p/][^>]*>)*\s*<p[^>]*>([\s\S]*?)<\/p>/.exec(article)?.[1]
-      expect(byline, rel).toContain('By Johannes Krumm')
+      expect(byline, rel).toContain('By <a href="/about">Johannes Krumm</a>')
       expect(byline, rel).toMatch(/<time datetime="\d{4}-\d{2}-\d{2}/)
       expect(byline, rel).toMatch(/\d+ min read/)
     }

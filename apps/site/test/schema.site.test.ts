@@ -10,6 +10,7 @@ import {
 } from './output.ts'
 import { jsonLdBlocks, schemaProblems, typesOf } from './schema.ts'
 
+const origin = 'https://free-planning-poker.com'
 const entryPage = /^(?:guides|glossary|vs|blog|docs)\/[^/]+\.html$/
 
 describe.each(allOutputs)('structured data of every page, build %s', (output) => {
@@ -59,6 +60,32 @@ describe.each(allOutputs)('structured data of every page, build %s', (output) =>
         Date.parse(String(article.datePublished)),
       )
     }
+  })
+
+  test("an Article's author has a url that serves a profile page of that person", async () => {
+    const root = outputRoot(output)
+    const failed: string[] = []
+    let articles = 0
+    for (const rel of (await listFiles(root)).filter((file) => file.endsWith('.html'))) {
+      const html = await readText(root, rel)
+      const article = jsonLdBlocks(html).find((block) => block['@type'] === 'Article')
+      if (article === undefined) continue
+      articles += 1
+      const author = article.author as { name?: string; url?: string }
+      if (author.url !== `${origin}/about`) failed.push(`${rel}: author url ${author.url}`)
+    }
+    expect(articles).toBeGreaterThan(0)
+    expect(failed).toEqual([])
+
+    const html = await readText(root, 'about.html')
+    expect(canonicalOf(html)).toBe(`${origin}/about`)
+    const profile = jsonLdBlocks(html).find((block) => block['@type'] === 'ProfilePage')
+    expect(profile?.mainEntity).toEqual({
+      '@type': 'Person',
+      name: 'Johannes Krumm',
+      url: `${origin}/about`,
+      sameAs: ['https://github.com/jkrumm', 'https://github.com/jkrumm/free-planning-poker'],
+    })
   })
 
   test('the software application has no rating and is free', async () => {
