@@ -225,7 +225,7 @@ class Player {
 
   joinInput(role: 'player' | 'spectator'): Input {
     this.serial += 1
-    const name = `seat-name-${this.serial}`
+    const name = `Seat-name-${this.serial}`
     this.names.add(name)
     return { by: 'server', command: { type: 'seat.join', payload: { name, avatar: 'a', role } } }
   }
@@ -728,7 +728,7 @@ describe('model-based', () => {
                 by: 'server',
                 command: {
                   type: 'seat.join',
-                  payload: { name: `p${i}`, avatar: 'a', role: 'player' },
+                  payload: { name: `P${i}`, avatar: 'a', role: 'player' },
                 },
               },
               room.clock.ctx(),
