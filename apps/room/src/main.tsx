@@ -76,6 +76,27 @@ const ports: ClientPorts = {
     : {}),
 }
 
+/** Held in shared mode by every tab that sits in a room: the names of the held locks are the tabs. */
+const SITTING = 'fpp:v9:sitting:'
+const tabs: AppEnv['tabs'] =
+  'locks' in navigator
+    ? {
+        hold: (slug) => {
+          const held = Promise.withResolvers<void>()
+          void navigator.locks.request(
+            `${SITTING}${slug}:${crypto.randomUUID()}`,
+            { mode: 'shared' },
+            () => held.promise,
+          )
+          return () => held.resolve()
+        },
+        elsewhere: async (slug) => {
+          const { held = [] } = await navigator.locks.query()
+          return held.filter((lock) => lock.name?.startsWith(`${SITTING}${slug}:`)).length > 1
+        },
+      }
+    : { hold: () => () => {}, elsewhere: async () => false }
+
 const store = createLocalStore({ storage: ports.storage, now: Date.now, random: randomFloat })
 
 const env: AppEnv = {
@@ -119,6 +140,7 @@ const env: AppEnv = {
       for (const query of queries) query.removeEventListener('change', listener)
     }
   },
+  tabs,
   newAvatar: () => crypto.randomUUID().slice(0, 8),
   reload: () => window.location.reload(),
   telemetry,

@@ -299,6 +299,7 @@ Visibility is measured with what is free: Search Console, Bing's AI performance 
 | "Show votes" only when everyone has voted | reveal any time after the first vote, with a confirmation when seats are still thinking |
 | Auto flip exists on the server without a switch | a setting, with a cancellable countdown |
 | Spectator, kick, leave, rename | unchanged |
+| Home (Your rooms) | a deliberate leave, like the People panel's button: the seat is given up before the page moves, so the others read "<name> left" and never a seat held as reconnecting; with another tab of the same device in the room the seat stays; a reload, a closed tab or Back keep the grace |
 | Table or card view | Table or Grid, chosen automatically by size, switchable |
 | Elapsed-time counter | kept, plus the optional countdown |
 | Four sounds, on by default | five sounds, off for new users |

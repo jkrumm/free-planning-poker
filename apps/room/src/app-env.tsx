@@ -54,6 +54,16 @@ export type AppEnv = {
   readonly windowWidth: () => number
   /** Calls the listener when the system's scheme or motion preference or the window's size changes; returns the unsubscribe. */
   readonly watchSystem: (listener: () => void) => () => void
+  /**
+   * The tabs of this origin that sit in a room (docs/v9/ARCHITECTURE.md, Tabs share one seat): a seat's leave ends it for
+   * every tab, so Home asks first whether another tab still holds it.
+   */
+  readonly tabs: {
+    /** Marks this tab as sitting in the room at `slug` until the returned release is called. */
+    readonly hold: (slug: string) => () => void
+    /** Whether a tab other than this one sits in that room. */
+    readonly elsewhere: (slug: string) => Promise<boolean>
+  }
   /** A seed for a new seat's avatar. */
   readonly newAvatar: () => string
   readonly reload: () => void

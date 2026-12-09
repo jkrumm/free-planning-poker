@@ -15,12 +15,13 @@ import type { ReactNode } from 'react'
 import { BarTip } from './bar-tip.tsx'
 import type { HeaderSlot } from './feature.ts'
 import { contributions, useFeatures } from './registry.ts'
-import { useRoomContext } from './room-context.tsx'
+import { useMaybeRoomContext, useRoomContext } from './room-context.tsx'
 import { StatusChip } from './status.tsx'
 
 /** The way back to your rooms. */
 export function HomeButton() {
   const { t } = useLingui()
+  const leaveForHome = useMaybeRoomContext()?.leaveForHome ?? null
   return (
     <BarTip name={t`Your rooms`} line={t`All the rooms on this device`}>
       <Button
@@ -28,7 +29,19 @@ export function HomeButton() {
         variant="ghost"
         aria-label={t`Your rooms`}
         nativeButton={false}
-        render={<Link to="/room" data-testid="home" />}
+        render={
+          <Link
+            to="/room"
+            data-testid="home"
+            onClick={(event) => {
+              // A new tab, a new window or a download is no leave from this page.
+              if (leaveForHome === null || event.button !== 0) return
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+              event.preventDefault()
+              void leaveForHome()
+            }}
+          />
+        }
       >
         <LayoutGrid aria-hidden />
       </Button>
