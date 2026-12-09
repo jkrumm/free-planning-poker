@@ -57,12 +57,12 @@ const Imprint: NextPage = () => {
             </strong>{' '}
             Your IP address is never sent to any third party and is never
             stored. We run our own analytics and error monitoring on our own
-            servers in Germany — no Google Analytics, no external trackers, no
-            advertising networks. The little data we keep (coarse location,
-            browser type, anonymous usage) is tied only to a random ID generated
-            in your browser, never to your name, email, or IP address. Because
-            we set no non-essential cookies and load no third-party trackers,
-            you see no cookie banner.
+            servers in the European Union — no Google Analytics, no external
+            trackers, no advertising networks. The little data we keep (coarse
+            location, browser type, anonymous usage) is tied only to a random ID
+            generated in your browser, never to your name, email, or IP address.
+            Because we set no non-essential cookies and load no third-party
+            trackers, you see no cookie banner.
             <br />
             <br />
             As an open-source project we are transparent about how this works.
@@ -101,9 +101,9 @@ const Imprint: NextPage = () => {
             <br />
             <strong>Visit statistics (Umami).</strong> We also run a
             self-hosted, cookie-free page-view counter (Umami) on our own
-            servers in Germany. For each page view it receives the page path,
-            the referring page, the page title, your screen size and your
-            browser language. Your IP address is used in memory to derive a
+            servers in the European Union. For each page view it receives the
+            page path, the referring page, the page title, your screen size and
+            your browser language. Your IP address is used in memory to derive a
             coarse location and an anonymous session value, and is not stored.
             Umami sets no cookie and writes nothing to your local storage. Room
             names never reach it: every room address is reported as{' '}
@@ -167,42 +167,35 @@ const Imprint: NextPage = () => {
             <br />
             <strong>Application servers and database:</strong> our real-time
             WebSocket server, our database (MariaDB), and our telemetry stack
-            run on a Hetzner VPS located in Nuremberg, Germany. The WebSocket
-            server is stateless and exists only to share the current voting
-            state between connected participants; all transfers are encrypted.
+            run on a virtual server rented in a data centre in the European
+            Union. The WebSocket server is stateless and exists only to share
+            the current voting state between connected participants; all
+            transfers are encrypted.
             <br />
             <br />
             <strong>Error monitoring and tracing:</strong> we use a self-hosted
-            OpenTelemetry stack (ClickStack / HyperDX) on the same German VPS —
-            no third-party observability provider is involved. Our
+            OpenTelemetry stack (ClickStack / HyperDX) on the same virtual
+            server — no third-party observability provider is involved. Our
             instrumentation is configured to exclude personal data such as IP
             addresses, request headers, and email addresses from spans and log
             records.
             <br />
             <br />
             <strong>Contact email delivery:</strong> messages from the contact
-            form are first received by our own self-hosted email service in
-            Germany and then delivered to our inbox through Resend (Resend,
-            Inc., USA) acting as a processor under a data processing agreement
-            and EU Standard Contractual Clauses. We do not store contact-form
-            messages in our application database and we do not use them for
-            marketing.{' '}
-            <a
-              href="https://resend.com/legal/privacy-policy"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Resend privacy policy
-            </a>
-            .
+            form are first received by our own self-hosted mail service in the
+            European Union and then sent to our inbox through Amazon Web
+            Services (Amazon SES), acting as a processor under a data processing
+            agreement and EU Standard Contractual Clauses. We do not store
+            contact-form messages in our application database and we do not use
+            them for marketing.
             <br />
             <br />
             <h4>International transfers</h4>
-            Most processing happens in Germany. Where a processor is located in
-            the USA (Vercel for hosting, Resend for contact email), the transfer
-            is covered by a data processing agreement and EU Standard
-            Contractual Clauses. We do not transfer your IP address abroad for
-            geolocation.
+            Most processing happens in the European Union. Where a processor is
+            located in the USA (Vercel for hosting, Amazon Web Services for
+            contact email), the transfer is covered by a data processing
+            agreement and EU Standard Contractual Clauses. We do not transfer
+            your IP address abroad for geolocation.
             <br />
             <br />
             <h4>Data retention</h4>
@@ -286,7 +279,7 @@ const Imprint: NextPage = () => {
             </a>
             <br />
             <br />
-            <small>Last updated: 20 May 2026</small>
+            <small>Last updated: 9 December 2026</small>
           </div>
         </div>
       </main>
