@@ -4,6 +4,8 @@ seat:
   role: light
   moveUp: true
 lane: browser
+issue: 6308
+outcome: done
 facts:
   why: |-
     CI's polish job is the critical path of a pull request (301 s in run 48223002346, room-maturity.md). It runs the thumb test at 5, 9 and 30 seats (235 s of test time) while its screens test runs 5 and 30 (audit-tests.md F6).
