@@ -331,6 +331,8 @@ const SHOTS: readonly Case[] = [
       shot(name, width, 'light', 'en'),
     ),
   ),
+  /** A person alone at the table: the invitation stands over the lone seat, which the felt keeps room for. */
+  shot('access--empty-table', 1024, 'light', 'en'),
   ...Object.keys(ROUND_STATES)
     .filter((name) => ROUND_READY[name]?.press === undefined && name !== 'keys')
     .flatMap((name) =>
