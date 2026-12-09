@@ -23,7 +23,9 @@ describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
     )
   /** The count stands beside its button, which it describes. */
   const badge = (seat: Tab, panel: string) =>
-    icon(seat, panel).parentElement!.querySelector<HTMLElement>('[data-testid="rail-badge"]')
+    icon(seat, panel)
+      .closest('span.relative')!
+      .querySelector<HTMLElement>('[data-testid="rail-badge"]')
 
   test('from 700 px four icons open one panel at a time, closed on a new device and remembered on it', async () => {
     const world = createWorld()

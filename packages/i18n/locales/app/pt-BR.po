@@ -276,6 +276,10 @@ msgstr "Atalhos e feedback"
 msgid "Remove {name} from the room?"
 msgstr "Remover {name} da sala?"
 
+#: ../../apps/room/src/shell/panel-rail/rail.tsx
+msgid "Who is at the table"
+msgstr "Quem está na mesa"
+
 #: ../../apps/room/src/table-entry.ts
 msgid "{figure}: {value}"
 msgstr "{figure}: {value}"
@@ -325,7 +329,12 @@ msgstr "Mediana"
 msgid "This room is locked."
 msgstr "Esta sala está bloqueada."
 
+#: ../../apps/room/src/shell/panel-rail/rail.tsx
+msgid "The room's history in figures"
+msgstr "O histórico da sala em números"
+
 #: ../../apps/room/src/shell/bar.tsx
+#: ../../apps/room/src/shell/panel-rail/rail.tsx
 msgid "The room and this device"
 msgstr "A sala e este dispositivo"
 
@@ -458,6 +467,10 @@ msgstr "Seu nome"
 #: ../../apps/room/src/table-entry.ts
 msgid "Decided: {label}"
 msgstr "Decidido: {label}"
+
+#: ../../apps/room/src/shell/panel-rail/rail.tsx
+msgid "The queue and the session summary"
+msgstr "A fila e o resumo da sessão"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Most common {value}"
@@ -601,10 +614,6 @@ msgstr "Abrir tópicos"
 #: ../../apps/room/src/shell/status.tsx
 msgid "New room here"
 msgstr "Nova sala aqui"
-
-#: ../../apps/room/src/shell/panel-rail/rail.tsx
-msgid "{name} ({shortcut})"
-msgstr "{name} ({shortcut})"
 
 #: ../../apps/room/src/components/route-pending.tsx
 msgid "Loading this page."

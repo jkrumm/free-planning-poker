@@ -276,6 +276,10 @@ msgstr "快捷键与反馈"
 msgid "Remove {name} from the room?"
 msgstr "将{name}移出房间？"
 
+#: ../../apps/room/src/shell/panel-rail/rail.tsx
+msgid "Who is at the table"
+msgstr "谁在桌边"
+
 #: ../../apps/room/src/table-entry.ts
 msgid "{figure}: {value}"
 msgstr "{figure}：{value}"
@@ -325,7 +329,12 @@ msgstr "中位数"
 msgid "This room is locked."
 msgstr "此房间已锁定。"
 
+#: ../../apps/room/src/shell/panel-rail/rail.tsx
+msgid "The room's history in figures"
+msgstr "房间历史的统计数字"
+
 #: ../../apps/room/src/shell/bar.tsx
+#: ../../apps/room/src/shell/panel-rail/rail.tsx
 msgid "The room and this device"
 msgstr "房间和此设备"
 
@@ -458,6 +467,10 @@ msgstr "你的名字"
 #: ../../apps/room/src/table-entry.ts
 msgid "Decided: {label}"
 msgstr "已决定：{label}"
+
+#: ../../apps/room/src/shell/panel-rail/rail.tsx
+msgid "The queue and the session summary"
+msgstr "议题队列和本场总结"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Most common {value}"
@@ -601,10 +614,6 @@ msgstr "打开议题"
 #: ../../apps/room/src/shell/status.tsx
 msgid "New room here"
 msgstr "在此新建房间"
-
-#: ../../apps/room/src/shell/panel-rail/rail.tsx
-msgid "{name} ({shortcut})"
-msgstr "{name}（{shortcut}）"
 
 #: ../../apps/room/src/components/route-pending.tsx
 msgid "Loading this page."

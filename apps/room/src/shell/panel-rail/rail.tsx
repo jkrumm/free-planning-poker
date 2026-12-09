@@ -7,6 +7,7 @@ import { ChartColumn, ListTodo, Settings, Users } from 'lucide-react'
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
 import { type ComponentType, useId, useSyncExternalStore } from 'react'
 import { useAppEnv } from '../../app-env.tsx'
+import { BarTip } from '../bar-tip.tsx'
 import { RAIL_ICON_IDS, type RailIconId } from './rail-icons.ts'
 import { useRoomContext } from '../room-context.tsx'
 
@@ -54,6 +55,12 @@ export function PanelRail(props: {
     insights: t`Insights`,
     settings: t`Settings`,
   }
+  const line = {
+    people: t`Who is at the table`,
+    topics: t`The queue and the session summary`,
+    insights: t`The room's history in figures`,
+    settings: t`The room and this device`,
+  }
   const counts: Readonly<Record<string, { readonly count: number; readonly label: string }>> = {
     people: {
       count: spectatorCount,
@@ -74,6 +81,7 @@ export function PanelRail(props: {
               key={id}
               id={id}
               name={label[id]}
+              line={line[id]}
               shortcut={key}
               Icon={Icon}
               testid={testid}
@@ -92,6 +100,7 @@ export function PanelRail(props: {
 function RailButton(props: {
   readonly id: string
   readonly name: string
+  readonly line: string
   readonly shortcut: string
   readonly Icon: ComponentType<{ readonly 'aria-hidden': boolean; readonly className: string }>
   readonly testid: string
@@ -99,38 +108,36 @@ function RailButton(props: {
   readonly count: { readonly count: number; readonly label: string }
   readonly onToggle: (id: string) => void
 }) {
-  const { t } = useLingui()
   const described = useId()
-  const { id, name, shortcut, Icon, pressed } = props
+  const { id, name, line, shortcut, Icon, pressed } = props
   const counted = props.count.count > 0
   return (
     // The count stands beside the button, not in it: the button's name is the panel's, the count its description.
     <span className="relative flex w-10 justify-center">
-      <ToolbarButton
-        shape="icon"
-        variant="ghost"
-        aria-label={name}
-        // The tip is the browser's own: basalt's Tooltip shares the menu's popup code, and splitting that out of the
-        // menu's chunk costs the first seat 2.4 kB (docs/v9/evidence/budgets.md).
-        title={t`${name} (${shortcut})`}
-        aria-pressed={pressed}
-        aria-keyshortcuts={shortcut}
-        {...(counted ? { 'aria-describedby': described } : {})}
-        data-testid={props.testid}
-        data-panel={id}
-        className="relative"
-        onClick={() => props.onToggle(id)}
-      >
-        {pressed ? (
-          <motion.span
-            layoutId="rail-marker"
-            transition={MOTION_SPRING.standard}
-            aria-hidden
-            className="absolute inset-0 rounded-ctrl bg-selected"
-          />
-        ) : null}
-        <Icon aria-hidden className="relative" />
-      </ToolbarButton>
+      <BarTip name={name} line={line} shortcut={shortcut} side="left">
+        <ToolbarButton
+          shape="icon"
+          variant="ghost"
+          aria-label={name}
+          aria-pressed={pressed}
+          aria-keyshortcuts={shortcut}
+          {...(counted ? { 'aria-describedby': described } : {})}
+          data-testid={props.testid}
+          data-panel={id}
+          className="relative"
+          onClick={() => props.onToggle(id)}
+        >
+          {pressed ? (
+            <motion.span
+              layoutId="rail-marker"
+              transition={MOTION_SPRING.standard}
+              aria-hidden
+              className="absolute inset-0 rounded-ctrl bg-selected"
+            />
+          ) : null}
+          <Icon aria-hidden className="relative" />
+        </ToolbarButton>
+      </BarTip>
       {counted ? <Count id={described} {...props.count} /> : null}
     </span>
   )
