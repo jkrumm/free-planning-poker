@@ -106,12 +106,12 @@ export async function serveBun(options: RoomServerOptions): Promise<RoomServer> 
     },
     // The clients answer the 4002 with their own close; a socket that never does is cut by `close`.
     async drainSockets(timeoutMs = STOP_TIMEOUT_MS) {
-      await within(drainSockets(live, { boundMs: timeoutMs }), timeoutMs, options.ports.clock)
+      await drainSockets(live, { boundMs: timeoutMs })
       return live.size
     },
     async close(timeoutMs = STOP_TIMEOUT_MS) {
       // Bun 1.4.4 resolves a stop after server-side closes (issue 36223, docs/v9/evidence/transport.md): drainListener bounds it.
-      await within(drainListener(server, 0, timeoutMs), timeoutMs, options.ports.clock)
+      await drainListener(server, 0, timeoutMs)
       void server.stop(true)
     },
     async stop(timeoutMs = STOP_TIMEOUT_MS) {

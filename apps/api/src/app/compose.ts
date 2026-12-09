@@ -5,8 +5,8 @@
  * pool closes.
  */
 import type { RoomRuntime } from '@fpp/room-core/server'
-import { HttpClientLive, tracingLayer } from 'basalt-server/effect'
-import { createHealth, type Health } from 'basalt-server/lifecycle'
+import { HttpClientLive, bootRuntime, tracingLayer } from 'basalt-server/effect'
+import { createHealth, type Health, type Lifecycle } from 'basalt-server/lifecycle'
 import * as Context from 'effect/Context'
 import * as Effect from 'effect/Effect'
 import * as Layer from 'effect/Layer'
@@ -155,3 +155,17 @@ export const apiLayer = (env: Env, deps: Deps) => {
     Layer.provideMerge(tracingLayer),
   )
 }
+
+/**
+ * Builds the layer as a boot step (a service that cannot be acquired fails the boot) and disposes it as a drain step:
+ * the jobs stop, the writes still in flight land, the pool closes. Steps run in registration order, so register the
+ * ones that must run before it first.
+ */
+export const bootApi = (
+  lifecycle: Pick<Lifecycle, 'boot' | 'onDrain' | 'health'>,
+  env: Env,
+  deps: Deps,
+): Promise<RoomServerOptions> =>
+  bootRuntime(lifecycle, apiLayer(env, deps)).then((runtime) =>
+    runtime.runPromise(Effect.service(ApiOptions)),
+  )
