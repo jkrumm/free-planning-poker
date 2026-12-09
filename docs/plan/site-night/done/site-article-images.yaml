@@ -2,6 +2,8 @@ title: "Article JSON-LD lists 16:9, 4:3 and 1:1 images: the social-image integra
 kind: feature
 seat: {role: light, moveUp: true}
 after: [site-about-author]
+issue: 6250
+outcome: done
 facts:
   why: |-
     Google's Article documentation, as r29 section 4 reads it, asks for images in 16:9, 4:3 and 1:1; apps/site/src/components/schema/article.ts:22 lists a single 1200x630 image.
@@ -15,5 +17,7 @@ facts:
   acceptance: |-
     - `make site` passes with the new assertion; the build time of `make site` grows by at most 5 s (report the before and after).
     - `make check-fast` exits 0.
+  decided: |-
+    - The third crop is 16:9 (1200x675), not a 1200x630 derivative: the card is 1.91:1 and matches no Article ratio, so og:image keeps it. Revert: drop the -16x9 entry from articleCrops, back to one image.
   not: |-
     The og:image, which stays 1200x630.
