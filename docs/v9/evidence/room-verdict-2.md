@@ -1,0 +1,252 @@
+# The matured room, for the owner's second verdict (row v9-room-verdict-2)
+
+Issue 5847, the owner's gate. The Spec below is revision 1; the verdict and what became of each note are [at the end](#verdict).
+
+## Build
+
+1. This page: where to try the room, a walk through the ten changed points with a shot of each at 1280 by 800 and on the phone (360 by 640), the maturity numbers as measured with their sources, what only you can try, three open choices and the rail question.
+2. After your verdict: each note that is one small change is made in the feature that owns it, every other note becomes a row in `docs/plan/v9/`, and the verdict is recorded here and on Issue 5847. No feature beyond your notes.
+
+**I wait for your verdict.** No default applies; the launch plan (`v9-plan-launch`) and the rail's extraction (`v9-rail-upstream`, `v9-rail-adopt`) wait on it.
+
+## Decided
+
+- Judged: master `c528c37`, which the beta host serves (`curl -s https://next.free-planning-poker.com/api/version` answers `{"version":"c528c37","commit":"c528c37"}`; `git rev-parse origin/master` is `c528c375`).
+- `make verify` exit 0 (production and the beta host healthy). `make e2e-beta E2E_BASE_URL=https://next.free-planning-poker.com` exit 0: 3 passed in 6.0 s (the `@smoke` journeys: locked room, home, three seats vote).
+- The prepared room with history is filled over the public protocol (the socket of `e2e/suite/socket.ts`), after `POST /api/rooms` booked its name: 5 scripted seats, 12 rounds (unanimous, re-voted and split ones, the split ones settled), 4 topics still queued, one session. The seats have since left, so the history is what is in it.
+- Rooms with 5, 9 and 30 seats stay a socket's work: a seat is a live socket, so a crowd exists only while a process holds it. The walk below held 7 sockets and 2 browser pages (up to 16 seats with the later joiners) on the beta host while it was shot. The 5, 9 and 30 seat tables are the interface harness's fixtures (`make ui-shots`, 738 cases passed in 15.7 min, `rc=0`) and the polish suite's stage (`e2e/polish/stage.ts`), shown under point 1. A crowd room on the beta host is one command to raise on request.
+- The walk shots are live: a Playwright script against the beta host (headless shell, 1280 by 800 and 360 by 640 with touch), one fresh room, in a host slot. The script is in no repository; its steps are the ten points below.
+
+## Try it
+
+- Beta host: <https://next.free-planning-poker.com>
+- Prepared room, with history: <https://next.free-planning-poker.com/room/room-verdict-2> (take any name; Insights and Topics are in the rail, the Summary in Topics)
+
+## The walk
+
+Each shot is the beta host at the head above. A phone shot is 360 by 640.
+
+### 1. The table centre's next step and the quiet Reset
+
+Voting: progress, **Reveal cards**, and a quiet **Reset** under it (here 6 of 9 voted). After the reveal the centre shows the average and the next step stands in a row directly under the felt: Vote again, the cards to decide on, Next topic. Reveal is disabled with no vote in (the shot of the key R under point 5).
+
+![Voting at 1280, with Reveal cards and Reset in the centre](https://img.jkrumm.com/misc/8ojlrkd92ou5bqhl.png)
+
+![The centre up close: Reveal cards and the quiet Reset](https://img.jkrumm.com/misc/3kl8egk9bf2y8i9w.png)
+
+![Revealed at 1280, with Vote again, Decide and Next topic under the felt](https://img.jkrumm.com/misc/w209c0i02jnqool5.png)
+
+![Decided on 5 at 1280, with only Next topic left](https://img.jkrumm.com/misc/h3up96evlryrww8a.png)
+
+![Voting on the phone: strip, boxed table, hand, action bar](https://img.jkrumm.com/misc/7i0sk3v29alce4tk.png)
+
+![Revealed on the phone: Decide and Next topic in the dock](https://img.jkrumm.com/misc/7qukb9lvtnapw8dk.png)
+
+Seat counts, from the interface harness (fixtures, 1280 and 360):
+
+![9 seats voting, 1280](https://img.jkrumm.com/misc/1ac9la6zrsomop1x.png)
+
+![30 seats voting, 1280](https://img.jkrumm.com/misc/6mr2jtc4ojbfngzg.png)
+
+![9 seats voting, phone](https://img.jkrumm.com/misc/ejqde8ytscnj9a0e.png)
+
+![30 seats voting, phone](https://img.jkrumm.com/misc/djx5is7fng5ihjxv.png)
+
+Observation: after the reveal the next step is the row under the felt, and the harness baseline `round--revealed--1280--light` has it there too; the felt's centre holds the average. The row `v9-room-centre` decided "after the reveal the centre shows Vote again and Next topic only". Say whether the row under the felt is what you meant.
+
+![The harness baseline of the revealed round, with the round bar below](https://img.jkrumm.com/misc/olcz55epzpvzuisn.png)
+
+### 2. Avatars gone
+
+The seats carry names only, in the table, the people list and the phone. The settings hold no avatar control: the text of the settings sheet contains no "avatar" (`/avatar/i.test(settingsSheet.innerText())` is false, measured by the walk).
+
+![Settings in the rail at 1280, no avatar](https://img.jkrumm.com/misc/quz4ybus6dk5v6jt.png)
+
+![Settings sheet on the phone, no avatar](https://img.jkrumm.com/misc/5q6iadlousoanz7a.png)
+
+### 3. The result card's expand button and the phone's drawer
+
+The button is the pair of arrows at the card's top right; expanded, the card lies over the felt's right edge.
+
+![The result card expanded at 1280](https://img.jkrumm.com/misc/e59bohuohj9wxiwx.png)
+
+![The Room sheet at its Result segment, opened from the strip](https://img.jkrumm.com/misc/oh2kvl8jc0krc8u7.png)
+
+### 4. Notices, burst, kicked, the setting, away and reconnecting
+
+A join shows "Late Larry joined" as a toast, a leave follows, three joins within the burst window fold into "Burst 1 and 2 others joined". The setting "Join and leave notices" is in the device settings, on by default. An away seat shows "away" dimmed (Chloe); a seat that lost its socket shows "reconnecting" dimmed (Dev, Late Larry). Kicked is under point 8.
+
+![A join notice at 1280](https://img.jkrumm.com/misc/wb1sp0u0y51qmu4a.png)
+
+![A leave notice at 1280](https://img.jkrumm.com/misc/0a31jpmhiaf0aw34.png)
+
+![A burst of three joins as one notice at 1280](https://img.jkrumm.com/misc/ast0qn0afkqpzrpf.png)
+
+![Away and reconnecting seats dimmed at 1280](https://img.jkrumm.com/misc/lvb7gqbp9b2qm32y.png)
+
+![The device settings with the notices switch, and the View switch](https://img.jkrumm.com/misc/iupwvth87ug6rt2o.png)
+
+![A join notice on the phone](https://img.jkrumm.com/misc/86e34jwd3hmce5k8.png)
+
+![A burst notice on the phone](https://img.jkrumm.com/misc/z9bz3mt0rtevtwdi.png)
+
+![The phone with away and reconnecting seats](https://img.jkrumm.com/misc/25lw9sjsizmon755.png)
+
+### 5. Keys
+
+Measured in the walk on a split round: `3` votes the 3; `1` then `3` within 600 ms votes the 13 (the pressed card is `13`); `q` votes ? and `c` the break card (one card pressed after each); Enter reveals (`data-state` is `revealed`); `R` after the reveal returns to voting; `N` moves to the next topic ("Search filters by tag"). The key badges stand under every card, and the keyboard help lists them. Not walked: Esc cancelling an automatic countdown (auto reveal stays off in the walk); the polish suite's keyboard test covers the keys.
+
+![Key 3: the 3 is voted](https://img.jkrumm.com/misc/83nfde15edubebb1.png)
+
+![Keys 1 then 3: the 13 is voted](https://img.jkrumm.com/misc/nr14evg39jwpc9u9.png)
+
+![Key q: the question card](https://img.jkrumm.com/misc/onnzqjxfnikuo293.png)
+
+![Key c: the break card](https://img.jkrumm.com/misc/bjuc4so43ni5qx5j.png)
+
+![Enter: the cards are revealed](https://img.jkrumm.com/misc/8dxzg8uoc8ysfgrc.png)
+
+![R after the reveal: a new round, cards cleared, Reveal disabled](https://img.jkrumm.com/misc/v7l07q6yzgjetcat.png)
+
+![N: the next topic](https://img.jkrumm.com/misc/c41d3bbbxo11t2sr.png)
+
+### 6. The icon rail
+
+P, T, I and S open People, Topics, Insights and Settings; each pushes the table at 1280 px (`data-docking` is `push` for all four) and floats over it at 900 px (`float`). The backslash closes the open panel (the shot below is the state after it; the rail stays); Esc was pressed just before it in the walk and its own effect is not separated, so Esc is unverified here. `?` opens the keyboard help, which lists every key. `?panel=insights` in the address opens Insights on entry. A panel open at 1280 narrows the table to about a third of its width and the result card moves under it (see the shots).
+
+![People, pushed at 1280](https://img.jkrumm.com/misc/gg1ungs5cy599te3.png)
+
+![Topics, pushed at 1280](https://img.jkrumm.com/misc/7tt51zwbjp6m7hev.png)
+
+![Insights, pushed at 1280](https://img.jkrumm.com/misc/5tb5i8zu7olri5pu.png)
+
+![Settings, pushed at 1280](https://img.jkrumm.com/misc/3lfb8ftnscr0rjde.png)
+
+![After the backslash: the panel closed, the rail stays](https://img.jkrumm.com/misc/jynqretatp4xpr2o.png)
+
+![The ? panel: every key](https://img.jkrumm.com/misc/5uszxyzinombgnx1.png)
+
+![Topics floating at 900 px](https://img.jkrumm.com/misc/94ht8zq2rk182e1j.png)
+
+![?panel=insights opens Insights on entry](https://img.jkrumm.com/misc/u20ufrfayyjzl1ke.png)
+
+![Topics with reduced motion](https://img.jkrumm.com/misc/htc4zauq26rdpmfc.png)
+
+Motion does not show in a still. The reduced-motion context loads the same panel with `prefers-reduced-motion: reduce`; the push's spring and its fade-only variant are yours to feel.
+
+### 7. The top bar's tooltips and the ? button
+
+![The Invite tip: name and line](https://img.jkrumm.com/misc/l2uwf4mbffigcl0z.png)
+
+![The ? tip with its key](https://img.jkrumm.com/misc/g4d3nmaba9h9sxiq.png)
+
+![The ? menu: Shortcuts and Send feedback](https://img.jkrumm.com/misc/vmp1sk08via9dn7c.png)
+
+![The ? sheet on the phone](https://img.jkrumm.com/misc/wf9atlv5qk1adynz.png)
+
+### 8. Kick with confirmation and rejoin
+
+![The removal question at 1280](https://img.jkrumm.com/misc/xs82oqfo1xlpn6je.png)
+
+![The removed notice after confirming](https://img.jkrumm.com/misc/19b6l42bl09lbfzb.png)
+
+![The kicked seat on its phone: the status screen with Take a seat again](https://img.jkrumm.com/misc/wd7kbesi0uw042jk.png)
+
+![After Take a seat again: seated again](https://img.jkrumm.com/misc/3ojk6z1vliejb4wh.png)
+
+### 9. The phone
+
+Bar (home, name, Invite, status dot, ?), strip (topic, time, result), boxed table, hand and reactions, action bar (People count, the next step, the menu), the Room sheet with its segments at its half rest, the menu.
+
+![The phone after a reload](https://img.jkrumm.com/misc/gnw1qy3s7rowpta0.png)
+
+![The Room sheet, People](https://img.jkrumm.com/misc/xfhzgd1f1w0gf46c.png)
+
+![The Room sheet, Topics](https://img.jkrumm.com/misc/ythfj78k6zoz7ouq.png)
+
+![The Room sheet, Insights](https://img.jkrumm.com/misc/7l0qs5aid3w6kb9o.png)
+
+![The action bar menu](https://img.jkrumm.com/misc/y6xas401dnz4ht2y.png)
+
+### 10. A reload, a lost connection and two tabs of one seat
+
+The shots: the page after a reload, after 6 s with the browser context offline, after it came back, and both pages of one seat. The maturity test (below, "Presence flicker", "Layout shift on a reconnect", "Own card across two tabs") measures the same three things with numbers.
+
+![After a reload](https://img.jkrumm.com/misc/bgzcj4uu6ume5gzu.png)
+
+![Six seconds offline](https://img.jkrumm.com/misc/vex84gqa1y2sgivk.png)
+
+![Back online](https://img.jkrumm.com/misc/wypo39il92dyg7cz.png)
+
+![First tab of one seat](https://img.jkrumm.com/misc/335qksm2brzwm24x.png)
+
+![Second tab of the same seat](https://img.jkrumm.com/misc/1zzorrix14jr5e96.png)
+
+## Numbers
+
+Copied from [room-maturity.md](room-maturity.md): measured on 2026-12-09 on master at `b6ac2f9`; the commits after it up to the head judged here change a fix in `apps/room/src/features/access` (the invitation gives way once the cards are revealed), one test file and documents (`git diff --stat b6ac2f9..HEAD`). Targets are yours of 2026-12-08. A miss is reported, not fixed.
+
+| Line | Target | Measured | Command | Verdict |
+|-|-|-|-|-|
+| `check-fast` | 30 s | 43.9, 44.3, 44.6 s | `make check-fast-steps` in `factory slot run`; `make check-fast` itself 44.8 s, exit 0 | **not met** |
+| Unit step | 15 s | 25.6, 26.7, 26.9 s (1446 tests, 144 files) | the `Ran ...` line of those runs | **not met** |
+| Slowest test file | 3 s | `packages/table/src/table.test.tsx` 3.0, 3.2, 3.2 s | `FACTORY_JUNIT_DIR=<dir>` on those runs, `<dir>/unit.xml` read with `parseJunit` of `scripts/unit-times.ts` | **not met** |
+| Simulator, per seed | at most 50 ms | 13.0 ms CPU (10.7 s wall for 1000) | `bun run sim --seeds 1000`; `--seeds 200 --max-ms-per-seed 50` exits 0 | met |
+| Room seeds in `check-fast` | 50 | 50 | `SEEDS` in `packages/room-core/test/sim.test.ts` | met |
+| Client seeds per run | 100 | 100, in 0.63 s for the whole file | `bun test packages/room-client/test/sim.test.ts` | met |
+| Property runs | 1000 | 1000 | `RUNS` in `packages/room-core/test/properties.test.ts` | met |
+| Server tier | 20 s | 9.2, 12.2, 12.9 s (95 tests) | `make test-server` in `factory slot run` | met |
+| Interface cases | about 280 | 289 | `make ui-test`; CI shards of 145 and 144 | met |
+| Interface time | 150 s | CI jobs 144 and 117 s; 446 s on the mini | run 48223002346; `make ui-test` | met in CI, **not on the mini** |
+| End-to-end journeys | at most 12, one job | 12, one job | `e2e/node_modules/.bin/playwright test -c e2e/suite/playwright.config.ts --list` | met |
+| End-to-end time | 90 s | CI job 88 s (86 s in run 48221944117); 52 s on the mini | run 48223002346; `E2E_MODE=image make e2e` | met, 2 s to spare |
+| CI runner minutes per pull request | none, a baseline | 18.5 min without site and arena (baseline 20); 26.2 min with every lane (baseline 27) | `gh run view <id> --json jobs` | below the baseline |
+| Presence flicker on a reload | 0 | 0 changes on the other page, 0 on the own seat | `make e2e-polish POLISH=full E2E_ARGS='--grep maturity'` | met |
+| Layout shift on a reconnect | 0 | `table` and `deck` moved 0 px; layout shift 0.00066 | the same | **not met** |
+| Own card across two tabs | the same card | the same card, both ways | the same | met |
+
+The polish subset of a pull request, `make e2e-polish`, passed: 25 tests, 3 skipped (the maturity ones), 399 s on the mini.
+
+### Misses
+
+- `check-fast`: about 44 s against 30 s.
+- Unit step: about 26 s against 15 s. #605, merged just before this measurement, took the tier from 4 workers to 2 for the memory budget (`UNIT_WORKERS` in the `Makefile`); with 4, at `41540d3b`, it took 21 to 23 s.
+- Slowest test file: `table.test.tsx` at up to 3.2 s against 3 s. The gate lets it pass with its ceiling of 5 s (`EXEMPT` in `scripts/unit-times.ts`).
+- Interface suite on the mini: 446 s against 150 s. The CI job, which the target of `docs/development.md` names, is within it.
+- Layout shift on a reconnect: 0.00066 against 0, the same in all five runs. When the status in the bar changes to its word for a lost connection, the group at the right of the bar widens from 196 to 251 px and moves its start 55 px left, and back on reconnect. The table and the hand do not move. The assertion stays red in the nightly until a row fixes it.
+
+New in this Issue, each with its command:
+
+|What|Result|Command|
+|-|-|-|
+|The beta host serves the head of master|`c528c37` = `c528c375`|`curl -s https://next.free-planning-poker.com/api/version`; `git rev-parse origin/master`|
+|Probes|exit 0|`make verify`|
+|Smoke tests on the beta host|3 passed, 6.0 s|`make e2e-beta E2E_BASE_URL=https://next.free-planning-poker.com`|
+|Interface harness, every case|738 passed, 15.7 min, container peak 875 MiB|`make ui-shots`|
+
+## Only you can try
+
+1. **A locked room's link in Teams and Outlook** (asked again; no result was ever reported). Open <https://next.free-planning-poker.com/room/new>, lock the room in Settings with a generated password, press Invite. Paste the link into a Teams message and into an Outlook mail, send both, and open each from there on a device or private window that has not been in the room. Good: you are seated with no question. Bad: it asks for the password, which means the part after `#` was lost.
+2. **A round with real colleagues**, three or more.
+3. **The room on your phone**: join, vote, reveal with one thumb.
+4. **A reload in the middle of a round**, and a second tab of your seat.
+
+## Open choices
+
+**1. The same facts stand twice or thrice** (asked again from the first verdict; no answer, no row). After the reveal the round bar keeps a plain tally ("3: 1 vote, 5: 3 votes") and a second row of final-value buttons, as the harness shot of point 1 shows. The Votes card shows card backs before the reveal. The average stands on the felt and in the result card, and "Decided: 5" stands on the strip, the felt and the dock on a phone.
+- A: each once: drop the tally and the final-value row under the round bar, the Votes card before the reveal, and the average on the felt (the result card keeps it). **Recommended**: your rule for the table was "value once".
+- B: drop only the tally and the final-value row.
+
+**2. Settings still offers the View switch** (Automatic, Table, Grid), and the picked table draws no grid (visible in the shot under point 4).
+- A: remove the switch for 9.0.0. **Recommended**: 4.7 % of v1's rounds had 10 to 16 voters, and the ring holds them (the 16-seat shots above).
+- B: build the grid, as `UX.md` still describes.
+
+**3. The five missed targets.** Four are test speeds (check-fast 44 s against 30, unit step 26 s against 15, slowest file 3.2 s against 3, interface suite 446 s on the mini against 150), one is a layout shift of 0.00066 on a reconnect where the status word widens the bar's right group by 55 px.
+- A: one row for the layout shift (reserve the group's width), and move the speed targets to what was measured, because #605 took the unit tier from 4 to 2 workers for the memory budget. **Recommended**: the shift is the only miss a person sees.
+- B: one row per miss.
+
+**The rail** (People, Topics, Insights, Settings; push from 1280 px, float below; \, Esc, `?panel=`): accepted for extraction into basalt-ui as PanelRail? Answer **yes**, **yes after named notes**, or **no**. Recommendation: yes. What to weigh: with a panel open at 1280 the table narrows to about a third of its width and the result card moves under it; that is the room's layout, not the rail's.
+
+## Verdict
+
+Pending. I wait for the owner's verdict; the record of it and of each note follows here.
