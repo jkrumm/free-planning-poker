@@ -30,7 +30,7 @@ Beyond the five claims, the result view is where v9 differs in use. Estimation p
 3. **The fast path is never slower than v1.** Every animation is short and skippable, every action has a key.
 4. **Play is optional and earned.** Celebration happens on consensus, not on every click. One switch turns the game feel off.
 5. **Desktop first, phone complete.** No action is missing on a 360 px screen.
-6. **Quiet by default.** Sound is off until the user turns it on; nothing loops; nothing moves while the user reads.
+6. **Quiet by default.** Sound is on, as in v1, and starts after the first tap on the page, which a browser requires; the settings switch it off; nothing loops; nothing moves while the user reads.
 
 ## The room
 

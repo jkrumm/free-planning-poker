@@ -60,7 +60,9 @@ export function DeviceSettings() {
         </FormField>
         <FormField
           label={t`Sound`}
-          {...(calm ? { description: t`Silent while calm mode is on.` } : {})}
+          description={
+            calm ? t`Silent while calm mode is on.` : t`Sound starts after your first tap.`
+          }
           disabled={calm}
           control={prefField(store, 'sound')}
         >

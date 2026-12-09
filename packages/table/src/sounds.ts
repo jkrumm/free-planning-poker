@@ -1,5 +1,5 @@
 /**
- * The table's five samples through Web Audio. Nothing is created or fetched until a person who has sound on touches
+ * The table's five samples through Web Audio (a leave plays the joined one lower). Nothing is created or fetched until a person who has sound on touches
  * the page: the context is made (or resumed) inside that gesture, a sample is fetched and decoded on its first use.
  * Nothing loops, and a sound that cannot play is dropped, never queued for later.
  */
@@ -11,7 +11,10 @@ const SOURCES = {
   joined: new URL('./sounds/joined.wav', import.meta.url).href,
 }
 
-export type Sound = keyof typeof SOURCES
+/** A leave has no sample of its own: it is the joined one, played lower. */
+export type Sound = keyof typeof SOURCES | 'left'
+
+const LEFT_RATE = 0.7
 
 let context: AudioContext | null = null
 const buffers = new Map<Sound, Promise<AudioBuffer>>()
@@ -27,7 +30,7 @@ export function unlockSound(): void {
   }
 }
 
-function load(audio: AudioContext, sound: Sound): Promise<AudioBuffer> {
+function load(audio: AudioContext, sound: keyof typeof SOURCES): Promise<AudioBuffer> {
   const known = buffers.get(sound)
   if (known !== undefined) return known
   const buffer = fetch(SOURCES[sound])
@@ -42,16 +45,18 @@ export function playSound(sound: Sound, after = 0): void {
   const audio = context
   if (audio === null || audio.state !== 'running') return
   const at = audio.currentTime + after
-  load(audio, sound)
+  const sample = sound === 'left' ? 'joined' : sound
+  load(audio, sample)
     .then((buffer) => {
       const source = audio.createBufferSource()
       source.buffer = buffer
+      source.playbackRate.value = sound === 'left' ? LEFT_RATE : 1
       source.connect(audio.destination)
       source.start(Math.max(at, audio.currentTime))
       return true
     })
     // The sample did not arrive: the next time asks again.
-    .catch(() => buffers.delete(sound))
+    .catch(() => buffers.delete(sample))
 }
 
 /** Forgets the context and the samples: for a test, which brings its own `AudioContext`. */

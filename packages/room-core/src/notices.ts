@@ -50,7 +50,7 @@ export type PokeNotice = {
 
 export type Notice = SeatNotice | PokeNotice
 
-export type Cue = 'placed' | 'reveal' | 'consensus' | 'poke' | 'joined'
+export type Cue = 'placed' | 'reveal' | 'consensus' | 'poke' | 'joined' | 'left'
 
 const quiet = ({ now, quietUntil }: NoticeContext): boolean =>
   quietUntil !== null && now < quietUntil
@@ -141,6 +141,7 @@ export function cuesBetween(
   if (prev === null || quiet(ctx)) return []
   const cues: Cue[] = []
   if (prev.self === next.self && arrived(prev, next).length > 0) cues.push('joined')
+  if (prev.self === next.self && departed(prev, next).length > 0) cues.push('left')
   if (pokesAt(next, effects, ctx.seen).length > 0) cues.push('poke')
   const before = roundOf(prev)
   const round = roundOf(next)
