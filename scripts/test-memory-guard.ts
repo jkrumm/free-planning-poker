@@ -30,15 +30,17 @@ if (isMainThread) {
   const { memoryUsage } = await import('bun:jsc')
   const limitMib = (workerData as { limitMib: number }).limitMib
   setInterval(() => {
-    // The larger of the resident set and Bun's committed size: under memory pressure the OS compresses a leak out of the
-    // resident set, which is how the 57 GiB footprint of 2026-12-08 looked to `ps`.
-    const usedMib = Math.round(
-      Math.max(process.memoryUsage.rss(), memoryUsage().currentCommit) / MIB,
-    )
+    const residentMib = Math.round(process.memoryUsage.rss() / MIB)
+    const committedMib = Math.round(memoryUsage().currentCommit / MIB)
+    // macOS compresses a leak out of the resident set under memory pressure, which is how a 57 GiB footprint looked to
+    // `ps` on 2026-12-08, so there the larger of the two counts. Elsewhere only the resident set counts: the larger of the
+    // two read 4312 MiB for the site's tests in CI, and the same tier, builds included, peaks at 1.2 GiB resident on the mini.
+    const usedMib =
+      process.platform === 'darwin' ? Math.max(residentMib, committedMib) : residentMib
     if (usedMib <= limitMib) return
     writeSync(
       2,
-      `\nerror: the test process (pid ${process.pid}) uses ${usedMib} MiB, over its limit of ${limitMib} MiB (FPP_TEST_MEM_LIMIT_MIB, scripts/test-memory-guard.ts). It is stopped. A failing matcher on a DOM node, a loop or a listener that grows is the usual cause.\n`,
+      `\nerror: the test process (pid ${process.pid}) uses ${usedMib} MiB (resident ${residentMib}, committed ${committedMib}), over its limit of ${limitMib} MiB (FPP_TEST_MEM_LIMIT_MIB, scripts/test-memory-guard.ts). It is stopped. A failing matcher on a DOM node, a loop or a listener that grows is the usual cause.\n`,
     )
     process.kill(process.pid, 'SIGKILL')
   }, POLL_MS)
