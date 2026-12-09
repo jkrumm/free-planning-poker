@@ -16,6 +16,7 @@ import {
   TRACKER_SOURCES,
   type TopicRef,
 } from '../values.ts'
+import { parseDisplayName, parseSeatName } from '../names.ts'
 import { LIMITS, NACK_REASONS } from './names.ts'
 import type * as T from './types.ts'
 
@@ -40,7 +41,11 @@ export const AccessCodeSchema = valueOf<AccessCode>(parseAccessCode, 'access cod
 const id = z.uuid()
 const at = z.int().nonnegative()
 const label = z.string().min(1).max(8)
-const seatName = z.string().trim().min(1).max(32)
+/** A name a person types: refused unless it is one (names.ts), kept as the room keeps it. Commands and `hello` take these. */
+const seatName = valueOf<string>(parseSeatName, 'seat name')
+const displayName = valueOf<string>(parseDisplayName, 'display name')
+/** A name as the room holds it, read as stored: names from before the rules pass here (names.ts, `normalise...`). */
+const storedSeatName = z.string().trim().min(1).max(32)
 const avatar = z.string().min(1).max(64)
 const roomName = z.string().trim().min(1).max(60)
 const title = z.string().trim().min(1).max(300).nullable()
@@ -66,7 +71,7 @@ export const SettingsSchema = z.object({
 
 export const SeatSchema = z.object({
   index: SeatIndexSchema,
-  name: seatName,
+  name: storedSeatName,
   avatar,
   role: RoleSchema,
   presence: PresenceSchema,
@@ -193,7 +198,7 @@ export const CommandSchema = z.discriminatedUnion('type', [
       reactions: z.boolean().exactOptional(),
     }),
   ),
-  def('room.setTitle', z.object({ name: roomName })),
+  def('room.setTitle', z.object({ name: displayName })),
 ])
 
 /** Commands the server issues to itself; never parsed from a client. */
@@ -249,7 +254,7 @@ export const EventSchema = z.discriminatedUnion('type', [
   def('topic.closed', z.object({ topic: id, state: z.enum(['done', 'skipped']) })),
   def('topic.decided', z.object({ result: DecidedResultSchema })),
   def('seat.joined', z.object({ seat: SeatSchema })),
-  def('seat.renamed', z.object({ seat: SeatIndexSchema, name: seatName })),
+  def('seat.renamed', z.object({ seat: SeatIndexSchema, name: storedSeatName })),
   def('seat.roleChanged', z.object({ seat: SeatIndexSchema, role: RoleSchema })),
   def('seat.presenceChanged', z.object({ seat: SeatIndexSchema, presence: PresenceSchema })),
   def('seat.left', z.object({ seat: SeatIndexSchema })),

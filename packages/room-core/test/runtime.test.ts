@@ -1074,7 +1074,10 @@ describe('names (docs/v9/evidence/room-verdict-2.md, Name rules)', () => {
     const room = harness()
     const conn = await room.connect({ name })
     expect(room.closes.get(conn)).toBe(1008)
-    expect(room.state().seats).toEqual([])
+    expect(room.of(conn)).toEqual([])
+    const next = await room.connect({ name: 'Bo' })
+    expect(room.welcome(next).seat).toBe(0 as SeatIndex)
+    expect(room.state().seats).toHaveLength(1)
   })
 
   test('a rename is held to the same rule: a bad name is nacked invalid, a good one is tidied', async () => {
@@ -1111,7 +1114,7 @@ describe('names (docs/v9/evidence/room-verdict-2.md, Name rules)', () => {
     await before.connect({ name: 'Zed' })
     await before.runtime.drain()
     const snapshot = store.snapshots.get(ROOM)!
-    const stored = { ...snapshot.state.seats[0]!, name: 'zed\u202E_x' }
+    const stored = { ...snapshot.state.seats[0]!, name: 'zed.x\u202E' }
     store.snapshots.set(ROOM, {
       ...snapshot,
       state: {
@@ -1123,12 +1126,12 @@ describe('names (docs/v9/evidence/room-verdict-2.md, Name rules)', () => {
     const after = harness({ store })
     const first = await after.connect({ name: 'Other' })
     const view = after.welcome(first).view
-    expect(view.seats.map((seat) => seat.name)).toEqual(['Zed_x', 'Other'])
+    expect(view.seats.map((seat) => seat.name)).toEqual(['Zed.x', 'Other'])
     expect(view.room.name).toBe('old room')
     // The stored seat is taken back by the name people read.
     after.runtime.closed(first)
-    const back = await after.connect({ name: 'Zed_x' })
+    const back = await after.connect({ name: 'Zed.x' })
     expect(after.welcome(back).seat).toBe(stored.index)
-    expect(after.state().seats[0]!.name).toBe('zed\u202E_x')
+    expect(after.state().seats[0]!.name).toBe('zed.x\u202E')
   })
 })

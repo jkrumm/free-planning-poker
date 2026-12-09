@@ -7,6 +7,7 @@
  * that is not loaded waits, on the store's claim.
  */
 import { seatOf as seatIn } from '../kernel/kernel.evolve.ts'
+import { normaliseSeatName } from '../names.ts'
 import { project, tookBack } from '../project.ts'
 import { CLOSE_CODES, pauseReason, PROTOCOL_VERSION } from '../protocol/names.ts'
 import { CmdFrameSchema, FxFrameSchema, HelloFrameSchema } from '../protocol/schema.ts'
@@ -700,7 +701,7 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
     // A seat still in its grace has no socket either: it is taken back the same way.
     const lost = room.state.seats.find(
       (candidate) =>
-        candidate.name === hello.name &&
+        normaliseSeatName(candidate.name) === hello.name &&
         (candidate.presence === 'reconnecting' ||
           candidate.presence === 'gone' ||
           !room.seated.has(candidate.index)),
