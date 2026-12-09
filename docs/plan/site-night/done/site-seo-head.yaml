@@ -1,6 +1,8 @@
 title: "SEO head: noindex the .md twins and llms.txt, og:locale:alternate per sibling language, RSS autodiscovery"
 kind: feature
-seat: {role: light, moveUp: true}
+seat: { role: light, moveUp: true }
+issue: 6244
+outcome: done
 facts:
   why: |-
     r29 (docs/v9/research/r29-site-seo-2026.md, sections 5 and 9, checks 13 and 15) asks for these three; tonight's audit found them missing: apps/site/src/lib/headers.ts:23-27 writes one /* rule, so the Markdown twins and /llms.txt are indexable duplicates; apps/site/src/layouts/base.astro:70 writes og:locale but no og:locale:alternate although the alternates exist at :41; base.astro:58-87 has no RSS autodiscovery link although shownSections() (:51) knows when the blog exists.
