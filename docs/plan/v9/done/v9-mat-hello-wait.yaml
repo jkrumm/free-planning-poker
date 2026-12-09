@@ -3,6 +3,8 @@ kind: bug
 seat:
   role: lead
   moveUp: true
+issue: 6299
+outcome: done
 facts:
   why: |-
     packages/room-core/src/runtime/runtime.ts:454: while Postgres is away, a hello for a room still being released waits on the release with no bound (audit-server.md, question 7). The runtime already holds limits for its waits (runtime/limits.ts).
