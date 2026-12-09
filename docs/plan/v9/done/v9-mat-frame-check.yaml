@@ -2,6 +2,8 @@ title: "encode stops validating every outgoing frame with Zod: it costs a third 
 kind: feature
 seat:
   role: lead
+issue: 6297
+outcome: done
 facts:
   why: |-
     apps/api/src/ws/edge.ts:154-158 runs ServerFrameSchema.safeParse on every outgoing frame: about 5 of the 14 µs of a vote (audit-server.md F7), about 30 times the JSON it sends (audit-core.md P8). It cannot hold invariant 4: the schemas are non-strict z.object and encode sends the original frame, and the core audit confirmed it accepts a poker.voted frame that carries a card. .claude/rules/transport.md and apps/api/src/ws/AGENTS.md:11 require it.
