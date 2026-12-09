@@ -92,6 +92,10 @@ msgstr "谁投了什么"
 msgid "(you)"
 msgstr "(你)"
 
+#: ../../apps/room/src/shell/sheets.tsx
+msgid "Room"
+msgstr "房间"
+
 #: ../../apps/room/src/table-entry.ts
 msgid "Votes per card"
 msgstr "每张牌的票数"

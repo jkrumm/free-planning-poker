@@ -4,13 +4,14 @@ import { useLingui } from '@lingui/react/macro'
 import { Button } from 'basalt-ui/ui/button'
 import { Card, CardBand } from 'basalt-ui/ui/card'
 import { ScrollArea } from 'basalt-ui/ui/scroll-area'
-import { Sheet, SheetContent, type SheetSnap } from 'basalt-ui/ui/sheet'
+import { Sheet, SheetClose, SheetContent, type SheetSnap } from 'basalt-ui/ui/sheet'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from 'basalt-ui/ui/tabs'
 import { Settings } from 'lucide-react'
 import {
   type ComponentType,
   type ReactNode,
   Suspense,
+  useId,
   useRef,
   useState,
   useSyncExternalStore,
@@ -154,6 +155,7 @@ function SegmentedSheet(props: {
   const side = useSyncExternalStore(env.watchSystem, env.shortLandscape)
   const { openPanel, openSettings } = useRoomContext()
   const { held } = props
+  const name = useId()
   const rests = restsOf(held?.entry ?? '', side)
   return (
     <Sheet
@@ -165,17 +167,13 @@ function SegmentedSheet(props: {
       snapPoints={rests}
       modeless
     >
+      {/* Plain: basalt's header and body padding leave nothing of a third of a small phone for the segment itself. */}
       <SheetContent
-        title={props.room}
+        plain
+        title={t`Room`}
+        aria-labelledby={name}
         data-testid="panel-sheet"
         data-rests={rests.join(' ')}
-        footer={
-          <div data-testid="sheet-primary" className="flex w-full">
-            {phoneDocks(features).map(({ feature, Primary }) => (
-              <Primary key={feature} sheet />
-            ))}
-          </div>
-        }
       >
         {/* As high as a sheet goes whatever the segment holds, so the rests apply and a switch of segment moves nothing. */}
         <div className="grid h-dvh min-h-0 grid-cols-1 grid-rows-1">
@@ -184,9 +182,28 @@ function SegmentedSheet(props: {
             value={held?.segment ?? null}
             onValueChange={(next) => openPanel(String(next))}
           >
-            <div className="flex items-center gap-2">
+            <div className="flex flex-col gap-1 px-4">
+              <div className="flex items-center gap-2">
+                <p id={name} className="min-w-0 flex-1 text-base font-medium break-words">
+                  {props.room}
+                </p>
+                <Button
+                  shape="icon"
+                  size="sm"
+                  variant="ghost"
+                  aria-label={t`Settings`}
+                  data-testid="open-settings"
+                  onClick={() => {
+                    props.onClose()
+                    openSettings()
+                  }}
+                >
+                  <Settings aria-hidden />
+                </Button>
+                <SheetClose />
+              </div>
               {/* The segments wrap where a language's words do not fit in a row: nothing here scrolls sideways. */}
-              <TabsList aria-label={props.room} className="min-w-0 flex-1 flex-wrap">
+              <TabsList aria-label={props.room} className="flex-wrap">
                 {props.segments.map((segment) => (
                   <TabsTrigger
                     key={segment.id}
@@ -199,20 +216,8 @@ function SegmentedSheet(props: {
                   </TabsTrigger>
                 ))}
               </TabsList>
-              <Button
-                shape="icon"
-                variant="ghost"
-                aria-label={t`Settings`}
-                data-testid="open-settings"
-                onClick={() => {
-                  props.onClose()
-                  openSettings()
-                }}
-              >
-                <Settings aria-hidden />
-              </Button>
             </div>
-            <div className="min-h-0 flex-1">
+            <div className="min-h-0 flex-1 px-4">
               <ScrollArea className="max-h-full">
                 {held === null ? null : (
                   <TabsContent value={held.segment}>
@@ -222,6 +227,11 @@ function SegmentedSheet(props: {
                   </TabsContent>
                 )}
               </ScrollArea>
+            </div>
+            <div data-testid="sheet-primary" className="flex border-t border-border p-3">
+              {phoneDocks(features).map(({ feature, Primary }) => (
+                <Primary key={feature} sheet />
+              ))}
             </div>
           </Tabs>
         </div>
@@ -250,15 +260,16 @@ function Result() {
   const { view } = useRoomContext()
   const revealed = view !== null && currentRound(view).state === 'revealed'
   return (
-    <div ref={box} className="flex flex-col gap-4" {...(revealed ? SHOWN : {})}>
-      {table === null ? null : (
-        <Suspense fallback={null}>
-          <Table {...table} part="result" size={size} />
-        </Suspense>
-      )}
-      {phoneDocks(features).map((dock) => (
-        <dock.result.Result key={dock.feature} />
-      ))}
+    <div ref={box}>
+      {/* One boundary: the card and what stands under it arrive together, so nothing jumps. */}
+      <Suspense fallback={null}>
+        <div className="flex flex-col gap-4" {...(revealed ? SHOWN : {})}>
+          {table === null ? null : <Table {...table} part="result" size={size} />}
+          {phoneDocks(features).map((dock) => (
+            <dock.result.Result key={dock.feature} />
+          ))}
+        </div>
+      </Suspense>
     </div>
   )
 }
