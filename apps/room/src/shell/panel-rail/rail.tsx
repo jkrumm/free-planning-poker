@@ -3,7 +3,7 @@ import { useLingui } from '@lingui/react/macro'
 import { CountBadge } from 'basalt-ui/ui/badge'
 import { Toolbar, ToolbarButton } from 'basalt-ui/ui/toolbar'
 import { MOTION_SPRING } from 'basalt-ui/tokens'
-import { ChartColumn, ListTodo, Settings2, Users } from 'lucide-react'
+import { ChartColumn, ListTodo, Settings, Users } from 'lucide-react'
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
 import { type ComponentType, useId, useSyncExternalStore } from 'react'
 import { useAppEnv } from '../../app-env.tsx'
@@ -22,7 +22,7 @@ const ICON_OF = {
   people: { key: 'P', Icon: Users, testid: 'open-panel' },
   topics: { key: 'T', Icon: ListTodo, testid: 'open-panel' },
   insights: { key: 'I', Icon: ChartColumn, testid: 'open-panel' },
-  settings: { key: 'S', Icon: Settings2, testid: 'open-settings' },
+  settings: { key: 'S', Icon: Settings, testid: 'open-settings' },
 } as const satisfies Record<
   RailIconId,
   {
