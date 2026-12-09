@@ -18,14 +18,14 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths
 
 const { entry, entries } = Astro.props
-const Content = entry ? (await render(entry)).Content : undefined
+const rendered = entry ? await render(entry) : undefined
 const day = (value: Date) => value.toISOString().slice(0, 10)
 ---
 
 {
-  entry && Content ? (
-    <Post data={entry.data}>
-      <Content />
+  entry && rendered ? (
+    <Post section="blog" entry={entry} headings={rendered.headings}>
+      <rendered.Content />
     </Post>
   ) : (
     <Base title="Blog" description="Articles from the Free Planning Poker project.">

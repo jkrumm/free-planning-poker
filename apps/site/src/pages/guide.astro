@@ -1,9 +1,10 @@
 ---
 import { render } from 'astro:content'
+import ArticleFrame from '../components/article-frame.astro'
 import Article from '../components/schema/article.astro'
 import Questions from '../components/schema/questions.astro'
 import Base from '../layouts/base.astro'
-import { pillarEntry, visibleEntry } from '../lib/entries.ts'
+import { pillarEntry, sectionEntries, visibleEntry } from '../lib/entries.ts'
 import { guideClusters } from '../lib/entry-schema.ts'
 import { strings } from '../strings.en.ts'
 
@@ -11,23 +12,27 @@ import { strings } from '../strings.en.ts'
 const terms = ['planning-poker', 'story-points', 'fibonacci-sequence', 'sprint-planning', 'velocity'] as const
 
 const entry = await pillarEntry()
-const { Content } = await render(entry)
+const { Content, headings } = await render(entry)
 
-// The cluster pages and terms are linked only where this build shows them, so no published page links a draft.
-const clusters = []
-for (const id of guideClusters) {
-  const page = await visibleEntry('guides', id)
-  if (page) clusters.push({ title: page.data.title, href: `/guides/${id}` })
+// Pages and terms are linked only where this build shows them, so no published page links a draft. Every guide, the
+// cluster pages first; and the only page of another section, which has no sibling to link it.
+const order: readonly string[] = guideClusters
+const rank = (id: string) => (order.indexOf(id) + 1 || order.length + 1)
+const deeper = (await sectionEntries('guides'))
+  .toSorted((a, b) => rank(a.id) - rank(b.id))
+  .map((page) => ({ title: page.data.title, href: `/guides/${page.id}` }))
+for (const section of ['glossary', 'vs', 'blog', 'docs'] as const) {
+  const [only, ...others] = await sectionEntries(section)
+  if (only && others.length === 0) deeper.push({ title: only.data.title, href: `/${section}/${only.id}` })
 }
 const related = []
 for (const id of terms) {
   const term = await visibleEntry('glossary', id)
   if (term) related.push({ title: term.data.title, href: `/glossary/${id}` })
 }
-const isoDay = (date: Date) => date.toISOString().slice(0, 10)
 ---
 
-<Base title={entry.data.title} description={entry.data.description} type="article">
+<Base title={entry.data.title} description={entry.data.description} type="article" article>
   <Article
     slot="structured-data"
     headline={entry.data.title}
@@ -35,25 +40,21 @@ const isoDay = (date: Date) => date.toISOString().slice(0, 10)
     published={entry.data.published}
     updated={entry.data.updated}
   />
-  <article id="master-the-art-of-planning-poker">
+  <ArticleFrame
+    id="master-the-art-of-planning-poker"
+    title={entry.data.heading}
+    published={entry.data.published}
+    updated={entry.data.updated}
+    body={entry.body ?? ''}
+    headings={headings}
+  >
     <Content />
-    <p>
-      <time datetime={entry.data.published.toISOString()}>{isoDay(entry.data.published)}</time>
-      {
-        entry.data.updated && (
-          <>
-            {' • '}
-            {strings.updatedLabel} <time datetime={entry.data.updated.toISOString()}>{isoDay(entry.data.updated)}</time>
-          </>
-        )
-      }
-    </p>
     {
-      clusters.length > 0 && (
+      deeper.length > 0 && (
         <nav aria-label={strings.moreGuides}>
           <h2>{strings.moreGuides}</h2>
           <ul>
-            {clusters.map((link) => (
+            {deeper.map((link) => (
               <li>
                 <a href={link.href}>{link.title}</a>
               </li>
@@ -77,5 +78,5 @@ const isoDay = (date: Date) => date.toISOString().slice(0, 10)
       )
     }
     <Questions questions={entry.data.questions} />
-  </article>
+  </ArticleFrame>
 </Base>

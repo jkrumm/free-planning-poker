@@ -1,6 +1,8 @@
 ---
 import { render } from 'astro:content'
 import type { GetStaticPaths } from 'astro'
+import ArticleFrame from '../../components/article-frame.astro'
+import Related from '../../components/related.astro'
 import Article from '../../components/schema/article.astro'
 import DefinedTerm from '../../components/schema/defined-term.astro'
 import DefinedTermSet from '../../components/schema/defined-term-set.astro'
@@ -62,14 +64,16 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths
 
 const { section, entry, entries, related, cluster, siblings } = Astro.props
-const Content = entry ? (await render(entry)).Content : undefined
+const rendered = entry ? await render(entry) : undefined
 const isoDay = (date: Date) => date.toISOString().slice(0, 10)
 const vs = section === 'vs' && entry ? (entry.data as VsData) : undefined
+// A comparison is mostly its table, which is frontmatter: its cells are read too.
+const readBody = [entry?.body ?? '', ...(vs?.facts.flatMap((fact) => [fact.claim, fact.ours]) ?? [])].join(' ')
 ---
 
 {
-  entry && Content ? (
-    <Base title={entry.data.title} description={entry.data.description} draft={entry.data.draft} type="article">
+  entry && rendered ? (
+    <Base title={entry.data.title} description={entry.data.description} draft={entry.data.draft} type="article" article>
       <Article
         slot="structured-data"
         headline={entry.data.title}
@@ -86,19 +90,13 @@ const vs = section === 'vs' && entry ? (entry.data as VsData) : undefined
           setPath="/glossary"
         />
       )}
-      <article>
-        <h1>{entry.data.title}</h1>
-        <p>
-          <time datetime={entry.data.published.toISOString()}>{isoDay(entry.data.published)}</time>
-          {
-            entry.data.updated && (
-              <>
-                {' • '}
-                {strings.updatedLabel} <time datetime={entry.data.updated.toISOString()}>{isoDay(entry.data.updated)}</time>
-              </>
-            )
-          }
-        </p>
+      <ArticleFrame
+        title={entry.data.title}
+        published={entry.data.published}
+        updated={entry.data.updated}
+        body={readBody}
+        headings={rendered.headings}
+      >
         {
           vs && (
             <>
@@ -110,7 +108,7 @@ const vs = section === 'vs' && entry ? (entry.data as VsData) : undefined
             </>
           )
         }
-        <Content />
+        <rendered.Content />
         {
           section === 'glossary' && related.length > 0 && (
             <nav aria-label={strings.relatedTerms}>
@@ -160,7 +158,8 @@ const vs = section === 'vs' && entry ? (entry.data as VsData) : undefined
           )
         }
         <Questions questions={entry.data.questions} />
-      </article>
+        {vs && <Related section="vs" id={entry.id} tool={vs.tool} />}
+      </ArticleFrame>
     </Base>
   ) : section === 'glossary' ? (
     <Base title={glossaryIndex.title} description={glossaryIndex.description}>

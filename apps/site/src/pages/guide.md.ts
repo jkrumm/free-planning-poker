@@ -5,7 +5,7 @@ import { twinMarkdown } from '../lib/twin.ts'
 export async function GET(): Promise<Response> {
   const entry = await pillarEntry()
   const body = twinMarkdown({
-    title: entry.data.title,
+    title: entry.data.heading,
     address: `${siteOrigin}/guide`,
     updated: entry.data.updated ?? entry.data.published,
     body: entry.body ?? '',

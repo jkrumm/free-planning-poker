@@ -1,21 +1,26 @@
 ---
+import type { MarkdownHeading } from 'astro'
 import type { EntryData } from '../lib/entry-schema.ts'
+import type { Section } from '../lib/sections.ts'
+import ArticleFrame from '../components/article-frame.astro'
+import Related from '../components/related.astro'
 import Article from '../components/schema/article.astro'
 import Questions from '../components/schema/questions.astro'
-import { strings } from '../strings.en.ts'
 import Base from './base.astro'
 
 interface Props {
-  data: EntryData
+  section: Section
+  entry: { id: string; body?: string | undefined; data: EntryData }
+  headings: readonly MarkdownHeading[]
   /** A page the documentation search indexes (src/integrations/search-index.ts reads only these). */
   searchable?: boolean
 }
 
-const { data, searchable = false } = Astro.props
-const day = (value: Date) => value.toISOString().slice(0, 10)
+const { section, entry, headings, searchable = false } = Astro.props
+const { data } = entry
 ---
 
-<Base title={data.title} description={data.description} draft={data.draft} type="article">
+<Base title={data.title} description={data.description} draft={data.draft} type="article" article>
   <Article
     slot="structured-data"
     headline={data.title}
@@ -23,21 +28,18 @@ const day = (value: Date) => value.toISOString().slice(0, 10)
     published={data.published}
     updated={data.updated}
   />
-  <article data-pagefind-body={searchable ? '' : undefined}>
-    <h1>{data.title}</h1>
-    <p>
-      <time datetime={data.published.toISOString()}>{day(data.published)}</time>
-      {
-        data.updated && (
-          <>
-            {' • '}
-            {strings.updatedLabel} <time datetime={data.updated.toISOString()}>{day(data.updated)}</time>
-          </>
-        )
-      }
-    </p>
+  <ArticleFrame
+    title={data.title}
+    published={data.published}
+    updated={data.updated}
+    body={entry.body ?? ''}
+    headings={headings}
+    searchable={searchable}
+  >
+    <slot name="before" slot="before" />
     <slot />
     <Questions questions={data.questions} />
+    <Related section={section} id={entry.id} />
     <slot name="after" />
-  </article>
+  </ArticleFrame>
 </Base>

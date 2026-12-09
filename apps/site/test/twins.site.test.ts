@@ -6,6 +6,7 @@ import { listFiles, metaOf, outputRoot, readText, realOutputs } from './output.t
 const pillarFile = join(import.meta.dir, '..', 'src', 'content', 'pillar', 'guide.md')
 const pillar = readFileSync(pillarFile, 'utf8')
 const pillarBody = pillar.replace(/^---\n[\s\S]*?\n---\n/, '')
+const pillarHeading = /^heading: "(.*)"$/m.exec(pillar)?.[1] ?? ''
 const pillarDescription = /^description: "(.*)"$/m.exec(pillar)?.[1]
 
 // What the page adds below the Markdown: the lists of linked pages and the questions.
@@ -28,10 +29,13 @@ describe.each(realOutputs)('the /guide twin, build %s', (output) => {
     const pageHeadings = [...html.matchAll(/<h([1-3])[^>]*>(.*?)<\/h\1>/g)].map((match) =>
       (match[2] ?? '').replace(/<[^>]*>/g, ''),
     )
-    const twinHeadings = pillarBody
-      .split('\n')
-      .filter((line) => /^#{1,3} /.test(line))
-      .map((line) => line.replace(/^#{1,3} /, ''))
+    const twinHeadings = [
+      pillarHeading,
+      ...pillarBody
+        .split('\n')
+        .filter((line) => /^#{1,3} /.test(line))
+        .map((line) => line.replace(/^#{1,3} /, '')),
+    ]
     expect(pageHeadings.slice(0, twinHeadings.length)).toEqual(twinHeadings)
     const added = pageHeadings.slice(twinHeadings.length)
     expect(added.at(-1)).toBe('Questions')

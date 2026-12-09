@@ -1,6 +1,6 @@
 import { getCollection, getEntry } from 'astro:content'
 import { visibleEntries } from './drafts.ts'
-import type { DocsData, EntryData, GlossaryData, VsData } from './entry-schema.ts'
+import type { DocsData, EntryData, GlossaryData, PillarData, VsData } from './entry-schema.ts'
 import type { Section } from './sections.ts'
 import { target } from './target.ts'
 
@@ -46,10 +46,10 @@ export function shownSections(): Promise<{ blog: boolean; docs: boolean; vs: boo
 }
 
 /** The pillar guide at /guide: published, and the same in every build. */
-export async function pillarEntry(): Promise<SectionEntry<'guides'>> {
+export async function pillarEntry(): Promise<{ id: string; body?: string; data: PillarData }> {
   const entry = await getEntry('pillar', 'guide')
   if (!entry) throw new Error('src/content/pillar/guide.md is missing')
-  return entry as unknown as SectionEntry<'guides'>
+  return entry as unknown as { id: string; body?: string; data: PillarData }
 }
 
 /** The yearly figures page at /data, if this build shows it: while it is a draft, only beta does. */
