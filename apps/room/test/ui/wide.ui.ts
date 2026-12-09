@@ -1,0 +1,84 @@
+/**
+ * The round bar on a wide screen (docs/v9/evidence/room-verdict-2.md, note 1): compact, centred with a maximum width, and
+ * the table taking the height the window gives it, so every control of the round is on the first screen at 1280 by 800.
+ */
+import { expect, test, type Page } from '@playwright/test'
+import { HEIGHTS, STATES } from './cases.ts'
+import { mount } from './mount.ts'
+
+const screen = (name: string, width: 1280 | 1920) =>
+  ({
+    state: STATES.find((state) => `${state.feature}--${state.name}` === name)!,
+    width,
+    theme: 'light',
+    locale: 'en',
+  }) as const
+
+const boxOf = async (page: Page, id: string, last = false) => {
+  const items = page.getByTestId(id)
+  const box = await (last ? items.last() : items.first()).boundingBox({ timeout: 2_000 })
+  if (box === null) throw new Error(`no box for ${id}`)
+  return box
+}
+
+/** The widest the round bar stands on a wide screen: about the hand's width (packages/table, layout.ts), 48 rem. */
+const BAR_MAX_PX = 768
+/** The table's least height, which holds 30 seats (packages/table, layout.ts). */
+const TABLE_MIN_PX = 640
+
+test('1280 px: every control of the round is inside the window, with no scroll', async ({
+  page,
+}) => {
+  for (const [state, controls] of [
+    ['round--voting-9', ['reveal']],
+    ['round--voting-30', ['reveal']],
+    ['round--revealed', ['revote', 'next-topic']],
+  ] as const) {
+    await mount(page, screen(state, 1280))
+    for (const control of controls) {
+      const box = await boxOf(page, control)
+      expect(
+        box.y + box.height,
+        `${state}: ${control} ends above the window's foot, px`,
+      ).toBeLessThanOrEqual(HEIGHTS[1280])
+    }
+  }
+  await mount(page, screen('round--revealed', 1280))
+  const last = await boxOf(page, 'final-value', true)
+  expect(
+    last.y + last.height,
+    "the last decide card ends above the window's foot, px",
+  ).toBeLessThanOrEqual(HEIGHTS[1280])
+  const scroll = await page.evaluate(
+    () => document.documentElement.scrollHeight - window.innerHeight,
+  )
+  expect(scroll, 'the page does not scroll, px').toBeLessThanOrEqual(0)
+})
+
+for (const width of [1280, 1920] as const)
+  test(`${width} px: the round bar is centred under the table with a maximum width`, async ({
+    page,
+  }) => {
+    await mount(page, screen('round--revealed', width))
+    const bar = await boxOf(page, 'round')
+    const table = await boxOf(page, 'table')
+    expect(bar.width, 'the bar is no wider than its maximum, px').toBeLessThanOrEqual(BAR_MAX_PX)
+    expect(
+      Math.abs(bar.x + bar.width / 2 - (table.x + table.width / 2)),
+      "the bar's middle is the table's middle, px",
+    ).toBeLessThanOrEqual(2)
+  })
+
+test('1920 px: the table is taller than its least, and a window as low as 1280 by 800 keeps it', async ({
+  page,
+}) => {
+  await mount(page, screen('round--voting-9', 1920))
+  expect((await boxOf(page, 'table')).height, 'the table at 1920 by 1080, px').toBeGreaterThan(
+    TABLE_MIN_PX,
+  )
+  await mount(page, screen('round--voting-30', 1280))
+  expect(
+    (await boxOf(page, 'table')).height,
+    'the table at 1280 by 800, px',
+  ).toBeGreaterThanOrEqual(TABLE_MIN_PX)
+})
