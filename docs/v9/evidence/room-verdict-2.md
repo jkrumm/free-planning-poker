@@ -335,7 +335,7 @@ Row `v9-room-name-rules` (note 7: "rules in the old app for usernames or room na
 |Seat name: where it is held|the form stripped as typed (`apps/web/src/components/room/username-model.tsx:26`, `sidebar-settings.tsx:81`), the server refused (`index.ts:279`)|the schema trimmed; the form took 32 characters|the schema refuses (`hello`, `seat.rename`: a `hello` is closed with 1008, a rename is `nack invalid`); the form says why while typing and sends nothing|
 |Room address|3 to 15 of A-Z, a-z and 0-9, shown in capitals (`apps/web/src/components/index/form.tsx:131-142`)|a-z, 0-9 and hyphen, 3 to 30 (`parseSlug`, `parseRoomName`; row `v9-room-address`)|unchanged, not part of this row|
 |Room display name|1 to 50, any characters (`packages/shared/src/room.actions.ts:179`)|1 to 60, any characters|1 to 60, the same set as a seat name, case as typed, no capital added (`NAME_LIMITS.display`)|
-|Names already stored|none: v1's rooms live in memory|none|read tidied: `project` shows each seat and the display name through `normaliseSeatName` and `normaliseDisplayName` (what breaks rendering gone, a capital first letter on a seat), a hello matches a lost seat by that form, and nothing is written back by a migration|
+|Names already stored|none: v1's rooms live in memory|none|read tidied: `project` shows each seat and the display name through `normaliseSeatName` and `normaliseDisplayName` (what breaks rendering gone, a capital first letter on a seat), a hello matches a lost seat by that form or by the form `cleanSeatName` makes of the stored name (what a device that kept the old name sends), and nothing is written back by a migration|
 
 ### Decided
 
