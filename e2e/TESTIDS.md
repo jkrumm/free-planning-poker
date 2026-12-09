@@ -15,6 +15,7 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `part-failed`, `part-reload` | the line that a part of the room did not load, and its button that reloads the page |
 | `room` | the room's frame; `data-layout` is `wide` (1100 px and more), `regular` (700 to 1099 px) or `narrow`; `data-keys` is `ready` once the keys and the command palette answer, which follows the table |
 | `table` | the box the table is drawn in; Escape in the rail's panel gives it the focus |
+| `table-result` | the column beside the felt that holds the result card, from a table box 800 px wide to 1099 px (a tablet on its side); empty until the reveal |
 | `status-screen` | the card a status that covers the table shows (`connecting`, `reload-required`, `kicked`, `gone`, `locked`, `changed-hands`) |
 | `announcer` | the live region |
 | **The phone frame** (below 700 px of room width, and a phone on its side) | |

@@ -20,8 +20,8 @@ const boxOf = async (page: Page, id: string) => {
   return box
 }
 
-/** The most a thumb crosses from the last card of the hand to the round bar's top: its card's margin and a gap. */
-const REACH_PX = 48
+/** The most a thumb crosses from the last card of the hand to the round bar's first line: the dock's air, a gap and the bar's padding. */
+const REACH_PX = 72
 
 const LANDSCAPE = [1024, 1180] as const
 

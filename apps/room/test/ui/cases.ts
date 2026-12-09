@@ -327,7 +327,7 @@ const SHOTS: readonly Case[] = [
    * stands side by side and where the round bar stands are the shots' to show (shell/layout.ts).
    */
   ...TABLET_WIDTHS.flatMap((width) =>
-    ['round--voting-9', 'round--revealed', 'rail--people'].map((name) =>
+    ['round--voting-9', 'round--voting-30', 'round--revealed', 'rail--people'].map((name) =>
       shot(name, width, 'light', 'en'),
     ),
   ),
