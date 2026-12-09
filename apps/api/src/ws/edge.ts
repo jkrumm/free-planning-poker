@@ -1,9 +1,8 @@
 /**
  * What every transport adapter shares at the edge of the process: the upgrade check (Origin allowlist, the room's
- * address from the path), the socket options set on purpose, and the validation of every outgoing frame
+ * address from the path), the socket options set on purpose, and the encoding of every outgoing frame
  * (docs/v9/ARCHITECTURE.md, Protocol and Server; rule `transport.md`).
  */
-import { ServerFrameSchema } from '@fpp/room-core/protocol'
 import type {
   Clock,
   RoomKey,
@@ -150,10 +149,8 @@ export const peers = new WeakMap<Request, string>()
 export const clientOf = (header: string | undefined) => (request: Request) =>
   clientIp(request, header, peers.get(request) ?? '')
 
-/** A frame as the text a socket sends; one that the protocol's schemas refuse is a bug and throws. */
+/** A frame as the text a socket sends. Nothing checks it here: its shape is held by `tsc` and the contract suite. */
 export function encode(frame: ServerFrame): string {
-  const parsed = ServerFrameSchema.safeParse(frame)
-  if (!parsed.success) throw new Error(`an outgoing ${frame.frame} frame failed its schema`)
   return JSON.stringify(frame)
 }
 
