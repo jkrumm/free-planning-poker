@@ -14,7 +14,7 @@ import type { Shared } from './table-stage.tsx'
 const WITH_CENTRE_PX = 432
 
 /** The least height of the felt part that holds the view's players in a box this wide: with less, the felt scrolls. */
-const feltHeight = (view: View, width: number): number =>
+export const feltHeight = (view: View, width: number): number =>
   feltFloor(view.seats.filter((seat) => seat.role === 'player').length, width > 0 ? { width } : {})
 
 /** The height of the dock part in a box this wide: from the deck alone, so it is the same in every phase. */
@@ -64,7 +64,7 @@ export function PhoneTable(props: {
   )
 }
 
-function Hand(props: { readonly table: Shared }) {
+export function Hand(props: { readonly table: Shared }) {
   const box = useRef<HTMLDivElement>(null)
   const { width } = useBoxSize(box)
   const height = handHeight(props.table.view, width)

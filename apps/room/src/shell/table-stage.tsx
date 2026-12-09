@@ -15,7 +15,8 @@ import {
 } from '../table-entry.ts'
 import { Drawn } from './drawn.tsx'
 import { PhoneTable } from './phone-table.tsx'
-import { useBoxSize } from './layout.ts'
+import { SideTable } from './side-table.tsx'
+import { asideOf, useBoxSize } from './layout.ts'
 import { useDockSlot, useRoomContext } from './room-context.tsx'
 import { useFeatures } from './registry.ts'
 import { useKeyboardInUse } from './use-keyboard-in-use.ts'
@@ -73,12 +74,20 @@ export function useTable(): Shared | null {
 /**
  * The table in the box the layout gives it, with the room's view, the person's preferences and the catalogue's words. It
  * is docked: the round's strip beside it shows the topic and the timer (features/round), and the table's centre offers
- * the next step, as the strip does. In the phone frame it is two parts: the felt here and the hand in the bottom dock.
+ * the next step, as the strip does. In the phone frame it is two parts: the felt here and the hand in the bottom dock. On
+ * a tablet on its side, in a box too narrow for the table's wide layout, it is three: the felt, its hand and the
+ * result beside it (side-table.tsx).
  */
 export function TableStage() {
   const table = useTable()
   const slot = useDockSlot()
-  return slot === undefined ? <Whole table={table} /> : <PhoneTable table={table} slot={slot} />
+  // The stage follows its own box (layout.ts, ASIDE_PX): not measured yet, it is the whole table.
+  const frame = useRef<HTMLDivElement>(null)
+  const { width } = useBoxSize(frame)
+  if (slot !== undefined) return <PhoneTable table={table} slot={slot} />
+  return (
+    <div ref={frame}>{asideOf(width) ? <SideTable table={table} /> : <Whole table={table} />}</div>
+  )
 }
 
 function Whole(props: { readonly table: Shared | null }) {
