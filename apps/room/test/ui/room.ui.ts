@@ -48,6 +48,13 @@ async function openSegment(page: Page, item: Case) {
   await page.locator(`[data-testid="sheet-segment"][data-segment="${name}"]`).click()
 }
 
+/** The phone's seat menu: a tap on another person's plate opens the drawer of reactions and Remove. */
+async function openSeatMenu(page: Page, item: Case) {
+  if (item.state.feature !== 'phone' || item.state.name !== 'seat') return
+  await page.locator('li[data-seat] [aria-haspopup="menu"]').first().click()
+  await page.locator('[role=menuitem]').last().waitFor()
+}
+
 /** The tip of the bar's help button, where the button stands. */
 async function openBarTip(page: Page, item: Case) {
   if (item.state.name !== 'bar-tip' || item.width < RAIL_PX) return
@@ -276,6 +283,7 @@ for (const item of selected) {
     await openSummary(page, item)
     await openInsights(page, item)
     await openSegment(page, item)
+    await openSeatMenu(page, item)
     await openKick(page, item)
     if (item.shot || MODE === 'shots') {
       const png = await capture(page, item, join(SHOTS_DIR, `${name}.png`))

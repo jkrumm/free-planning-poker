@@ -132,6 +132,8 @@ const PHONE_STATES: readonly State[] = [
   { feature: 'phone', name: 'more', ready: 'phone-reset', click: 'phone-more' },
   { feature: 'phone', name: 'people', ready: 'seats', click: 'phone-people' },
   { feature: 'phone', name: 'result', ready: 'result', click: 'phone-outcome' },
+  // Another person's plate (room.ui.ts taps it): the seat menu as a drawer.
+  { feature: 'phone', name: 'seat', ready: 'phone-people' },
   { feature: 'phone', name: 'topics', ready: 'phone-people' },
   { feature: 'phone', name: 'insights', ready: 'phone-people' },
 ]
