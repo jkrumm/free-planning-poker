@@ -96,6 +96,13 @@ help: ## List available targets
 
 check-fast: ## Before every push: format, lint (and basalt-server's preset over apps/api), basalt-ui, basalt-server doctor, messages, Effect lint, types, boundaries, public scan, e2e journey cap, release notes, unit tests, factory files (budget 60 s)
 	@$(call slot,check-fast) $(MAKE) --no-print-directory check-fast-steps
+	@$(MAKE) --no-print-directory factory-files
+	@echo "==> check-fast passed"
+
+# The two lints with a JS plugin run on 2 threads: with 3 or more (oxlint takes every core of the host) the spawn of tsgolint
+# fails with "Cannot allocate memory" in the factory's amd64 step container on the MacBook, with no memory limit reached. Each
+# takes 2 to 3 s either way (102 and 48 files).
+LINT_THREADS = --threads 2
 
 # The steps of check-fast, run inside one slot named `free-planning-poker check-fast`: the throughput record measures the budget on that name.
 check-fast-steps:
@@ -103,10 +110,10 @@ check-fast-steps:
 	@$(call step,tool pins (basalt-config),bun node_modules/basalt-config/src/pins.ts)
 	@$(call step,format (oxfmt --check),bunx --no-install oxfmt --check >/dev/null || bunx --no-install oxfmt --check)
 	@$(call step,lint (oxlint, basalt-config base),bunx --no-install oxlint --type-aware --deny-warnings -c .oxlintrc.base.json)
-	@$(call step,lint (oxlint, basalt-server preset over apps/api),bunx --no-install oxlint --type-aware --deny-warnings -c apps/api/.oxlintrc.json apps/api)
+	@$(call step,lint (oxlint, basalt-server preset over apps/api),bunx --no-install oxlint --type-aware --deny-warnings $(LINT_THREADS) -c apps/api/.oxlintrc.json apps/api)
 	@$(call step,basalt-ui (lint, sync --check, doctor),bunx --no-install basalt-ui lint && bunx --no-install basalt-ui sync --check >/dev/null && bunx --no-install basalt-ui doctor >/dev/null)
 	@$(call step,messages (packages/i18n/scripts/messages.ts),bun packages/i18n/scripts/messages.ts)
-	@$(call step,effect lint (effect-tsgo oxlint),cd apps/api && node_modules/.bin/effect-tsgo oxlint --type-aware -c oxlint.effect.json --deny-warnings $(EFFECT_DIRS))
+	@$(call step,effect lint (effect-tsgo oxlint),cd apps/api && node_modules/.bin/effect-tsgo oxlint --type-aware $(LINT_THREADS) -c oxlint.effect.json --deny-warnings $(EFFECT_DIRS))
 	@$(call step,types (tsc),bunx --no-install tsc --noEmit -p tsconfig.json && bunx --no-install tsc --noEmit -p tsconfig.dom.json && bunx --no-install tsc --noEmit -p e2e/tsconfig.json && bunx --no-install tsc --noEmit -p load/k6/tsconfig.json && bunx --no-install tsc --noEmit -p infra/tsconfig.json)
 	@$(call step,boundaries (scripts/boundaries.ts),bun scripts/boundaries.ts)
 	@$(call step,public scan (scripts/public-scan.ts),bun scripts/public-scan.ts)
@@ -116,8 +123,6 @@ check-fast-steps:
 	@$(call step,changie fragments parse (changie batch --dry-run),bunx --no-install changie batch 999.0.0 --dry-run >/dev/null)
 	@$(call step,unit tests (bun test with the coverage floor),$(UNIT_HEAP) bun test $(UNIT_COVERAGE) --parallel=$(UNIT_WORKERS) --timeout=$(UNIT_TIMEOUT_MS) --reporter=junit --reporter-outfile=$(UNIT_JUNIT) --path-ignore-patterns='$(SERVER_TESTS)' --path-ignore-patterns='$(SITE_TESTS)' --path-ignore-patterns='$(ARENA_TESTS)' --path-ignore-patterns='$(PLANTED_TESTS)' || { bun scripts/coverage-floor.ts; false; })
 	@$(call step,unit test times (scripts/unit-times.ts),bun scripts/unit-times.ts $(UNIT_JUNIT))
-	@$(MAKE) --no-print-directory factory-files
-	@echo "==> check-fast passed"
 
 # CI runs the interface harness in its own job (ui, on arm64), so its check job sets SKIP_UI=1.
 check: check-fast ## The full gate: check-fast, the server tests against Postgres, the build, the interface harness (Docker)
