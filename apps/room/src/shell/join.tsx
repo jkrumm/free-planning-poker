@@ -1,4 +1,4 @@
-import { parseSeatName } from '@fpp/room-core/types'
+import { cleanSeatName, parseSeatName } from '@fpp/room-core/types'
 import { useLingui } from '@lingui/react/macro'
 import { useControl } from 'basalt-ui'
 import { FormField, useLocalControl } from 'basalt-ui/controls'
@@ -22,7 +22,8 @@ export function JoinScreen(props: {
   const env = useAppEnv()
   const { t } = useLingui()
   const [number] = useState(() => 10 + Math.floor(env.ports.random() * 90))
-  const nameControl = useLocalControl(() => t`Guest ${number}`)
+  // The suggestion is held to the rule too: a translation that broke it (a bracket, a long word) would offer a name the room refuses.
+  const nameControl = useLocalControl(() => cleanSeatName(t`Guest ${number}`))
   const [name] = useControl(nameControl)
   const rule = useNameRule('seat', name)
   return (
