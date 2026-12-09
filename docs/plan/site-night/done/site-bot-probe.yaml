@@ -1,6 +1,8 @@
 title: "After a site deploy, probe /guide as Googlebot, OAI-SearchBot and ClaudeBot and expect 200"
 kind: chore
-seat: {role: light, moveUp: true}
+seat: { role: light, moveUp: true }
+issue: 6240
+outcome: done
 facts:
   why: |-
     r29 section 10 asks that the edge never blocks a crawler robots.txt allows (apps/site/src/lib/robots.ts); nothing checks it after a deploy.
