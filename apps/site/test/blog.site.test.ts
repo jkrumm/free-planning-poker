@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { listFiles, outputRoot, readText } from './output.ts'
+import { allOutputs, listFiles, outputRoot, readText } from './output.ts'
 
 const origin = 'https://free-planning-poker.com'
 const slugShape = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -86,6 +86,21 @@ describe('real content', () => {
     expect(itemsIn(await readText(root, 'blog/rss.xml'))).toBe(1)
     const page = await readText(root, 'blog/what-is-new-in-9-0-0.html')
     expect(page).toContain('<meta name="robots" content="noindex, nofollow"')
+  })
+})
+
+describe.each(allOutputs)('the feed autodiscovery link, build %s', (output) => {
+  test('every page names the feed exactly when /blog is built', async () => {
+    const root = outputRoot(output)
+    const files = await listFiles(root)
+    const hasFeed = files.includes('blog/rss.xml')
+    for (const file of files.filter((name) => name.endsWith('.html'))) {
+      const html = await readText(root, file)
+      const feeds = [
+        ...html.matchAll(/<link rel="alternate" type="application\/rss\+xml" href="([^"]*)"/g),
+      ].map((match) => match[1])
+      expect(feeds, file).toEqual(hasFeed ? ['https://free-planning-poker.com/blog/rss.xml'] : [])
+    }
   })
 })
 

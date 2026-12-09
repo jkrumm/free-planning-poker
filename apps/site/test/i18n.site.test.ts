@@ -68,6 +68,7 @@ describe('production, where every translation is a draft', () => {
   test('no page names or links another language, and neither does the sitemap', async () => {
     for (const { file, html } of await pages('production')) {
       expect(html, file).not.toContain('hreflang')
+      expect(html, file).not.toContain('og:locale:alternate')
       expect(html, file).not.toMatch(
         /href="(?:https:\/\/free-planning-poker\.com)?\/(?:de|es|fr|zh|pt-br)["/#]/,
       )
@@ -88,6 +89,23 @@ describe('a build with German published', () => {
   test('the two versions name each other and x-default; no other page names any', async () => {
     for (const { file, html } of await pages('fixture-production'))
       expect(alternatesIn(html), file).toEqual(['index.html', 'de.html'].includes(file) ? set : [])
+  })
+
+  test('og:locale:alternate names the other published versions, as hreflang does', async () => {
+    for (const { file, html } of await pages('fixture-production')) {
+      const own = /<html lang="([^"]+)"/.exec(html)?.[1]
+      const others = alternatesIn(html)
+        .map(([hreflang]) => hreflang)
+        .filter((hreflang) => hreflang !== 'x-default' && hreflang !== own)
+      const ogLocales = [
+        ...html.matchAll(/<meta property="og:locale:alternate" content="([^"]+)"/g),
+      ].map((match) => match[1])
+      expect(ogLocales, file).toEqual(
+        others.map(
+          (hreflang) => LANDING_LANGUAGES.find((language) => language.tag === hreflang)?.ogLocale,
+        ),
+      )
+    }
   })
 
   test('the sitemap lists the two with their alternates, and no draft', async () => {
