@@ -22,7 +22,35 @@ export function DeviceSettings() {
   }
   return (
     <div data-testid="settings-device">
-      <FormSection title={t`This device`} description={t`Only for you, on this device.`}>
+      <FormSection
+        title={t`This device`}
+        description={t`Only for you, on this device.`}
+        footer={
+          asking ? (
+            <div className="flex flex-col gap-2">
+              <p className="text-muted-foreground" data-testid="pref-reset-ask">
+                {t`Set sound, calm mode, vibration and notices back to how a new device starts? The room's settings stay.`}
+              </p>
+              <div className="flex gap-2">
+                <Button variant="danger" data-testid="pref-reset-confirm" onClick={reset}>
+                  {t`Reset`}
+                </Button>
+                <Button
+                  variant="secondary"
+                  data-testid="pref-reset-cancel"
+                  onClick={() => setAsking(false)}
+                >
+                  {t`Cancel`}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <Button variant="secondary" data-testid="pref-reset" onClick={() => setAsking(true)}>
+              {t`Reset to defaults`}
+            </Button>
+          )
+        }
+      >
         <FormField
           label={t`Calm mode`}
           description={t`No reactions, no confetti, no sound, and no movement.`}
@@ -49,31 +77,6 @@ export function DeviceSettings() {
           {(bind) => <Switch {...bind} data-testid="pref-notices" />}
         </FormField>
       </FormSection>
-      <div className="flex flex-col gap-2">
-        {asking ? (
-          <>
-            <p className="text-muted-foreground" data-testid="pref-reset-ask">
-              {t`Set sound, calm mode, vibration and notices back to how a new device starts? The room's settings stay.`}
-            </p>
-            <div className="flex gap-2">
-              <Button variant="danger" data-testid="pref-reset-confirm" onClick={reset}>
-                {t`Reset`}
-              </Button>
-              <Button
-                variant="secondary"
-                data-testid="pref-reset-cancel"
-                onClick={() => setAsking(false)}
-              >
-                {t`Cancel`}
-              </Button>
-            </div>
-          </>
-        ) : (
-          <Button variant="secondary" data-testid="pref-reset" onClick={() => setAsking(true)}>
-            {t`Reset to defaults`}
-          </Button>
-        )}
-      </div>
     </div>
   )
 }

@@ -169,6 +169,7 @@ async function openSettings(page: Page, item: Case) {
   if (found === undefined) return
   await openRoomSettings(page)
   await page.getByTestId('settings-sheet').waitFor()
+  if (found.name === 'deck-later') await expect(page.getByTestId('deck-later')).toBeVisible()
   await page.locator(found.at).evaluate((element) => element.scrollIntoView({ block: 'start' }))
 }
 
