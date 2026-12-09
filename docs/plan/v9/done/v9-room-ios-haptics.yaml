@@ -5,6 +5,8 @@ seat:
 lane: ui
 needs:
   - v9-room-verdict-2
+issue: 6073
+outcome: done
 facts:
   why: |-
     Owner's second verdict on the matured room (Issue 5847, 2026-12-09, "changes"; docs/v9/evidence/room-verdict-2.md, section Verdict), note 8: "iOS should also support vibrations." Today hapticTick calls navigator.vibrate(10) and returns false when it is absent (packages/table/src/haptics.ts:1-18); its own comment says "Chromium on Android; iOS offers pages none". iOS Safari does not implement the Vibration API, so the preference "Vibration" in the device settings ("Android only") does nothing on an iPhone. The reaction of the owner is to want it on iOS. Whether a page can produce any haptic on iOS is a research question: recent Safari versions are reported to give a tap when an <input type="checkbox" switch> is toggled, which a page might drive; the facts must be read from current sources before any code (rule research-first.md).
