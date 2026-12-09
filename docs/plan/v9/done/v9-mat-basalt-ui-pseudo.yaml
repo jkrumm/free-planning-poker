@@ -3,6 +3,8 @@ kind: chore
 seat:
   role: lead
 lane: ui
+issue: 6288
+outcome: done
 facts:
   why: |-
     This repo asked basalt-ui for the pseudo-locale (Issue 4498, shipped 2026-12-03 in basalt-ui/testing; installed 3.20.0 has dist/testing/pseudo-locale.js) and kept its own copy: apps/room/test/ui/pseudo.ts and pseudo.test.ts, about 146 lines (audit-basalt-ui.md F1). docs/development.md:120 still describes the copy.
