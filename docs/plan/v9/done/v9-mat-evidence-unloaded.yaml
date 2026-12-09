@@ -3,6 +3,8 @@ kind: docs
 seat:
   role: light
   moveUp: true
+issue: 6294
+outcome: done
 facts:
   why: |-
     docs/v9/evidence/plan-site.md, plan-table.md and room-translations.md (54.1 kB) are referenced by no document, rule or open row (audit-docs.md F7). git keeps them.
