@@ -21,7 +21,10 @@ export const RUNTIME_LIMITS = {
   /** The application heartbeat, and the silence after which a socket counts as dead. */
   pingIntervalMs: 25_000,
   silenceMs: 60_000,
-  /** A seat whose last socket was lost stays active this long, then `reconnecting`; `holdMs` counts from the loss. */
+  /**
+   * A seat whose last socket was lost stays active this long, then `reconnecting`; `holdMs` counts from the loss. Also
+   * how long a `hello` waits for the room's release to be written.
+   */
   graceMs: 3_000,
   /** A seat whose last socket was lost is held this long, then `gone`. */
   holdMs: 120_000,
