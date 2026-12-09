@@ -31,6 +31,8 @@ export const STATUSES = [
 /** The groups and sections of the settings sheet, each the state with the sheet open and scrolled to it. */
 export const SETTINGS_STATES = [
   { name: 'room', ready: 'open-settings', at: '[data-testid=settings-room]' },
+  /** The deck changed over a round with cards in: the line under the deck says it applies from the next round. */
+  { name: 'deck-later', ready: 'open-settings', at: '[data-testid=settings-room]' },
   { name: 'profile', ready: 'open-settings', at: '[data-testid=settings-profile]' },
   { name: 'device', ready: 'open-settings', at: '[data-testid=settings-device]' },
   {
@@ -329,7 +331,7 @@ const SHOTS: readonly Case[] = [
     shot(`home--${name}`, 360, 'light', 'pseudo'),
   ]),
   /** Every section of the settings sheet in German and the pseudo-locale, and Spanish's beta mark. */
-  ...SETTINGS_STATES.flatMap(({ name }) =>
+  ...SETTINGS_STATES.filter(({ name }) => name !== 'deck-later').flatMap(({ name }) =>
     ([360, 1280] as const).flatMap((width) =>
       THEMES.flatMap((theme) =>
         (['de', 'pseudo'] as const).map((locale) =>
@@ -339,6 +341,9 @@ const SHOTS: readonly Case[] = [
     ),
   ),
   shot('settings--language', 360, 'light', 'es'),
+  /** The note under the deck: one picture a width. */
+  shot('settings--deck-later', 360, 'light', 'de'),
+  shot('settings--deck-later', 1280, 'light', 'de'),
   /** The rail closed and each panel open, at both wide widths; at 360 px the room as it was, with no rail. */
   ...RAIL_STATES.flatMap((name) => [
     shot(`rail--${name}`, 1280, 'light', 'en'),

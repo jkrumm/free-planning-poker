@@ -15,6 +15,7 @@ import {
 import { createBrowserTelemetry } from '@fpp/telemetry/browser'
 import { playScript } from '@fpp/room-core/sim'
 import {
+  DECKS,
   parseAccessCode,
   parseSlug,
   type Topic,
@@ -355,6 +356,13 @@ function clientOf(state: State, view: View, now: number): RoomClient {
   return fixedClient(clientState('live', accessView(state.name, view)))
 }
 
+/** The deck-later state: the room's deck is another than the one the open round plays, as after a change with cards in. */
+function withDeckChange(state: State, view: View): View {
+  if (state.feature !== 'settings' || state.name !== 'deck-later') return view
+  const { room } = view
+  return { ...view, room: { ...room, settings: { ...room.settings, deck: DECKS['t-shirt'] } } }
+}
+
 export type Fixture = {
   readonly path: string
   readonly env: AppEnv
@@ -431,7 +439,7 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
     for (const slug of new Set([ADDRESS, frame.view.room.slug]))
       store.seat.set(parseSlug(slug)!, 'seat-secret')
   if (state.feature === 'home' && state.name !== 'empty') recentRooms(store)
-  const client = frame === null ? null : clientOf(state, frame.view, now)
+  const client = frame === null ? null : clientOf(state, withDeckChange(state, frame.view), now)
   const env: AppEnv = {
     ports,
     store,
