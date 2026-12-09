@@ -59,7 +59,7 @@ What they do not cover: all three run at 1280 by 720, so the phone frame is not 
 ## Misses
 
 - `check-fast`: about 44 s against 30 s.
-- Unit step: about 26 s against 15 s.
+- Unit step: about 26 s against 15 s. #605, merged just before this measurement, took the tier from 4 workers to 2 for the memory budget (`UNIT_WORKERS` in the `Makefile`); with 4, at `41540d3b`, it took 21 to 23 s.
 - Slowest test file: `table.test.tsx` at up to 3.2 s against 3 s. The gate lets it pass with its ceiling of 5 s (`EXEMPT` in `scripts/unit-times.ts`).
 - Interface suite on the mini: 446 s against 150 s. The CI job, which the target of `docs/development.md` names, is within it.
 - Layout shift on a reconnect: 0.00066 against 0, the same in all five runs. When the status in the bar changes to its word for a lost connection, the group at the right of the bar widens from 196 to 251 px and moves its start 55 px left, and back on reconnect. The table and the hand do not move. The assertion stays red in the nightly until a row fixes it.
