@@ -15,7 +15,7 @@ A round is one attempt to estimate one topic. It is either voting or revealed.
 
 ## While the team votes
 
-The round bar shows the topic, the time and how many have voted. Click the topic's title to edit it. **Take back my vote** removes your card.
+The round bar shows the topic, the time and how many have voted. Click the topic's title to edit it. **Take back my vote** removes your card. On a phone this is the line under the room's name; **Take back my vote** and **Vote again** are in the menu at the bottom right (the three dots), and the people button names who is missing.
 
 After 20 seconds, once somebody has voted, the bar names who is still missing. Select a name to poke that person.
 
@@ -36,7 +36,7 @@ The room can run a timer of 30, 60 or 120 seconds. It applies from the next roun
 ## Settle the value
 
 - **Everyone agrees:** that card is the final value at once.
-- **The votes differ:** **Decide** offers the cards near the middle, and the round bar holds every card of the deck. Select the value the team settles on.
+- **The votes differ:** **Decide** offers the cards near the middle, and the round bar holds every card of the deck (on a phone, tap the outcome above the table). Select the value the team settles on.
 - **Not settled:** **Vote again** clears the cards and keeps the topic. The button is gone once a value is decided.
 
 **Next topic** closes the round and starts the next one.

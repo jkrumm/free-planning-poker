@@ -64,7 +64,7 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `recent-removed` | the line after a removal |
 | `recent-undo` | its button: bring the room back |
 | `recent-empty` | the line where there is no room yet |
-| `switcher` | button in the room's bar: the same list |
+| `switcher` | button in the room's bar from 700 px, and over a status screen: the same list; the phone frame has none |
 | `switcher-panel` | the panel it opens |
 | `back-to-rooms` | link on the page for an address the app has no page for |
 | **Creating (/room/new)** | |

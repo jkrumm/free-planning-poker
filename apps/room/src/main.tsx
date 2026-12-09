@@ -102,7 +102,11 @@ const env: AppEnv = {
   ),
   prefersDark: () => window.matchMedia('(prefers-color-scheme: dark)').matches,
   prefersReducedMotion: () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  shortLandscape: () => window.innerHeight <= SIDE_HEIGHT && window.innerWidth > window.innerHeight,
+  // Not a phone held upright whose keyboard shrank the window: the screen's own orientation does not move with it.
+  shortLandscape: () =>
+    window.innerHeight <= SIDE_HEIGHT &&
+    window.innerWidth > window.innerHeight &&
+    !window.screen.orientation?.type.startsWith('portrait'),
   windowWidth: () => window.innerWidth,
   watchSystem: (listener) => {
     const queries = ['(prefers-color-scheme: dark)', '(prefers-reduced-motion: reduce)'].map(

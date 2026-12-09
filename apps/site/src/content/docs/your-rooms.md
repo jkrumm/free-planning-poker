@@ -17,7 +17,7 @@ questions:
 - **Pin** keeps a room on top.
 - **Remove** takes it off the list, with an **Undo**. An unpinned room drops off after six months without a visit.
 
-Inside a room, the switcher in the top bar opens the same list.
+Inside a room, the switcher in the top bar opens the same list. On a phone, the button at the top left takes you back to it.
 
 ## Join a room
 
