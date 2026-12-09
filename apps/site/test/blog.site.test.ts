@@ -10,6 +10,13 @@ const blogFiles = (files: string[]) =>
   files.filter((file) => file === 'blog.html' || file.startsWith('blog/'))
 const itemsIn = (xml: string) => (xml.match(/<item>/g) ?? []).length
 
+/** The posts of src/content/blog that the beta build shows. */
+const betaPosts = [
+  'how-long-should-a-planning-poker-round-take',
+  'team-never-agrees-on-an-estimate',
+  'what-is-new-in-9-0-0',
+]
+
 /** The post slugs the build wrote: blog/<slug>.html, the feed and the index excluded. */
 function builtSlugs(files: string[]): string[] {
   return files
@@ -76,16 +83,20 @@ describe('real content', () => {
     expect(await readText(root, 'index.html')).not.toContain('href="/blog"')
   })
 
-  test('beta has the index, the feed and the first post, marked as a draft', async () => {
+  test('beta has the index, the feed and every post, each marked as a draft', async () => {
     const root = outputRoot('beta')
     const files = await listFiles(root)
     expect(files).toContain('blog.html')
     expect(files).toContain('blog/rss.xml')
-    expect(files).toContain('blog/what-is-new-in-9-0-0.html')
-    expect(await readText(root, 'blog.html')).toContain('href="/blog/what-is-new-in-9-0-0"')
-    expect(itemsIn(await readText(root, 'blog/rss.xml'))).toBe(1)
-    const page = await readText(root, 'blog/what-is-new-in-9-0-0.html')
-    expect(page).toContain('<meta name="robots" content="noindex, nofollow"')
+    const index = await readText(root, 'blog.html')
+    for (const slug of betaPosts) {
+      expect(files).toContain(`blog/${slug}.html`)
+      expect(index).toContain(`href="/blog/${slug}"`)
+      const page = await readText(root, `blog/${slug}.html`)
+      expect(page).toContain('<meta name="robots" content="noindex, nofollow"')
+      expect(page).toContain('"@type":"Article"')
+    }
+    expect(itemsIn(await readText(root, 'blog/rss.xml'))).toBe(betaPosts.length)
   })
 })
 
