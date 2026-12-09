@@ -25,10 +25,11 @@ export const EXEMPT: Readonly<Record<string, number>> = {
 
 /**
  * How much slower than on a quiet mini this host may be, which every limit is multiplied by: a run alone is still slow
- * when other leads' work holds more processes than there are cores.
+ * when other leads' work holds half as many processes as there are cores. Twice the load per core, because the red runs
+ * of 2026-12-09 (load 9 to 13 on 12 cores) were over 3 s alone, where the load per core alone gave a factor of 1.0 to 1.1.
  */
 export const hostSlack = (host: { ci: boolean; load: number; cores: number }): number =>
-  host.ci ? CI_SLACK : Math.max(1, host.load / host.cores)
+  host.ci ? CI_SLACK : Math.max(1, (2 * host.load) / host.cores)
 
 export type FileTime = { readonly file: string; readonly seconds: number }
 
