@@ -5,6 +5,8 @@ seat:
 lane: ui
 needs:
   - v9-room-verdict-2
+issue: 6077
+outcome: done
 facts:
   why: |-
     Owner's second verdict on the matured room (Issue 5847, 2026-12-09, "changes"; docs/v9/evidence/room-verdict-2.md, section Verdict), note 11: "Notifying someone to vote makes the UI jumpy." The poke is sent from the "still thinking" list under the round bar (apps/room/src/features/round/missing-seats.tsx, after 20 s of a round, a button per missing seat that rests 2 s after one) and arrives at the person as a passing line "above the table" (apps/room/src/shell/room-shell.tsx:256-277, data-testid room-notice) and in the poker's use-round-voice.ts (usePoked, :46-62). A line that is a flow item above the table moves the table; the frame's rule is "nothing there is a flow item that moves the table: notices lie over the strip" (apps/room/AGENTS.md, phone frame), and the connection's notice "lies over the table's top margin: nothing moves" (room-shell.tsx:337). The sender's list also changes height as seats vote or rest.
