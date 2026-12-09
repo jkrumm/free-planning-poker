@@ -129,6 +129,23 @@ describe('adopting v1', () => {
     expect(open(memoryStorage({ username: 'Ada' })).prefs.get().sound).toBe(true)
   })
 
+  test('a device that stored the old default of off reads the new default, once', () => {
+    const stored = (sound: boolean, v = 4) => ({ 'fpp:v9:prefs': JSON.stringify({ v, sound }) })
+    for (const v of [1, 2, 3, 4])
+      expect(open(memoryStorage(stored(false, v))).prefs.get().sound).toBe(true)
+    // A person who switched it off after this change chose it: the current schema keeps it.
+    const store = open(memoryStorage(stored(false, 4)))
+    store.prefs.set({ ...store.prefs.get(), sound: false })
+    expect(store.prefs.get().sound).toBe(false)
+    const again = memoryStorage(stored(false, 4))
+    const first = open(again)
+    first.prefs.set({ ...first.prefs.get(), sound: false })
+    expect(open(again).prefs.get().sound).toBe(false)
+    // v1's own off survives the move.
+    const v1Off = memoryStorage({ ...stored(false), isPlaySound: 'false' })
+    expect(open(v1Off).prefs.get().sound).toBe(false)
+  })
+
   test('a v1 device that switched sound off keeps it off', () => {
     expect(open(memoryStorage({ username: 'Ada', isPlaySound: 'false' })).prefs.get().sound).toBe(
       false,
