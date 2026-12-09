@@ -641,8 +641,22 @@
 
 /* A card that landed while the table watched: from the hand or from its plate, its shadow closing in under it. */
 
+/*
+ * `dealt-box` runs beside the flight for its end alone: Chromium does not recompute scrollable overflow when a
+ * composited transform animation finishes, so the felt could keep the height of a card still on its way (and scroll by
+ * it). Dropping the padding lays the card out once more, in the frame it comes to rest.
+ */
 .dealt {
-  animation: deal var(--m-land) backwards;
+  animation:
+    deal var(--m-land) backwards,
+    dealt-box var(--m-land);
+}
+
+@keyframes dealt-box {
+  from,
+  to {
+    padding-inline-end: calc(var(--basalt-space) * 0.5);
+  }
 }
 
 @keyframes deal {
