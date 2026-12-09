@@ -30,6 +30,7 @@ Two modes, `E2E_MODE`. **native** is the default and needs no Docker engine: `ru
 
 `make e2e-polish` (CI's job `polish`; `POLISH=full` nightly, about 25 min on one worker) runs `polish/` over a stack of `suite/run.ts` (`E2E_CONFIG`). It replays the arena's scenarios (`@fpp/table/scenarios`) with one page for seat 0 and sockets for the rest, and holds every screen to: no sideways scroll, no clipped text (`@fpp/test-kit/overflow`), names of the people list wrap, axe nothing serious or critical. `thumb`, `overlays`, `keyboard` and `frames` are one file each. What it measured is in `polish/results/` (`POLISH_SHOTS=<pattern>` also keeps pictures); the numbers and the rule of one thumb are in `docs/v9/evidence/room-polish.md`.
 
+- `maturity.e2e.ts` runs with `POLISH=full` only: the owner's targets for flicker, resume jumps and the own card across tabs. A red assertion is a missed target (`docs/v9/evidence/room-maturity.md`), never relaxed.
 - Measure after `settle()`: a dialog still growing in is smaller than it will be. It waits only for animations that have started, so first wait for what starts them to be in the DOM (`stage` waits for every vote's card: one still landing reads as a clipped felt). A tap target is found by hit testing, because basalt's 44 px hit area is an invisible `::after`.
 - A test that waits on a locator that never comes hangs until the test's timeout; the config sets `actionTimeout`.
 

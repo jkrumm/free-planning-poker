@@ -48,7 +48,7 @@ Each step prints `==> <step>`; a failure prints `==> FAILED: <step>` and stops t
 
 ### Budgets
 
-Each figure is a target, not a measurement (measured: v9-room-maturity-read); none is met yet. `project.yaml` keeps `budgets.fast` at 60 s until a row proves 30 s. A change starts red at the lowest tier (`.claude/rules/tests.md`, "Red first"). The row key beside each figure is the plan row that meets it.
+Each figure is a target, not a measurement. What was measured, and which are missed: `docs/v9/evidence/room-maturity.md` (2026-12-09). `project.yaml` keeps `budgets.fast` at 60 s until a row proves 30 s. A change starts red at the lowest tier (`.claude/rules/tests.md`, "Red first"). The row key beside each figure is the plan row that meets it.
 
 | Target | Figure | Row |
 |-|-|-|
