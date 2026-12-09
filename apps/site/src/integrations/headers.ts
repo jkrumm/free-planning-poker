@@ -7,7 +7,7 @@ import type { Target } from '../lib/target.ts'
 
 /**
  * Writes the build's `_headers` at the root of the output, where Workers static assets read it. A file in `public`
- * would be the same for both targets; the beta one sets noindex and the production one does not.
+ * would be the same for both targets; the beta one sets noindex on every path, production on the Markdown twins and llms.txt only.
  */
 export function edgeHeaders(target: Target): AstroIntegration {
   return {

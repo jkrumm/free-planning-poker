@@ -45,7 +45,7 @@ export default defineConfig({
     socialImages(),
     // /pagefind, the documentation's search index, over the built /docs pages.
     searchIndex(),
-    // _headers for Workers static assets: noindex on every path of the beta build only (docs/shipping.md, Site).
+    // _headers for Workers static assets: noindex on every path of the beta build, and on the twins and llms.txt of production (docs/shipping.md, Site).
     edgeHeaders(target),
   ],
   i18n: {

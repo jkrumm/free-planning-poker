@@ -205,7 +205,7 @@ The bot settings belong to the zone, not to a hostname, so they already hold for
 ## What the production hostname needs at the cutover
 
 1. **Proxy the apex.** It is a DNS-only A record to Vercel today; a Workers route needs a proxied record. Decide `www` too: it is a DNS-only CNAME, and the canonical host is the apex, so `www` redirects to it.
-2. **Routes.** In `infra/alchemy.run.ts`: the three routes with no Worker for `free-planning-poker.com`, then a production Worker with `dist/production` on `free-planning-poker.com/*` that depends on them. Its `_headers` carries no noindex (`test/headers.site.test.ts`).
+2. **Routes.** In `infra/alchemy.run.ts`: the three routes with no Worker for `free-planning-poker.com`, then a production Worker with `dist/production` on `free-planning-poker.com/*` that depends on them. Its `_headers` sets noindex on the Markdown twins and `/llms.txt` only, and on no page (`test/headers.site.test.ts`).
 3. **Bot settings.** Re-read `GET /zones/<zone>/bot_management`: training, search and user policies on "do not block", `is_robots_txt_managed` false, `fight_mode` false (Bot Fight Mode cannot be skipped by a WAF rule). Then repeat the user-agent table above against the apex, and compare `/robots.txt` with `dist/production/robots.txt`.
 4. **Markdown for Agents.** It stays off. If it is ever turned on, send our own `Content-Signal` header so Cloudflare adds none.
 5. **Billing.** No change: the production Worker has no code either. Re-read the pricing page on the day and repeat the burst once.
