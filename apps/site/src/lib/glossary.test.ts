@@ -64,6 +64,11 @@ test.each(terms)('$id: a description, dates, a cluster page and sources', (term)
   expect(sources).toMatch(/\]\(https:\/\/[^)]+\)/)
 })
 
+test.each(terms)('$id: at least 200 words before the sources', (term) => {
+  const text = (term.body.split('## Sources')[0] ?? '').replaceAll(/^#.*$/gm, '')
+  expect(text.split(/\s+/).filter(Boolean).length).toBeGreaterThanOrEqual(200)
+})
+
 test.each(terms)('$id: related terms exist, are not itself and are not repeated', (term) => {
   const ids = terms.map((other) => other.id)
   expect(term.related.length).toBeGreaterThan(0)
