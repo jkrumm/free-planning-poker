@@ -198,6 +198,124 @@ test('maturity: a reconnect moves nothing', async ({ room }) => {
   }
 })
 
+/** The two rooms the owner sees it in: a laptop with the rail, and a phone upright. */
+const SIZES = [
+  { width: 1280, height: 720 },
+  { width: 360, height: 640 },
+] as const
+
+/** A poke reaches only a seat that has not voted: takes the own card back. */
+const takeCardBack = async (page: Page) => {
+  const mine = page.locator('[data-testid=card][aria-pressed=true]')
+  if ((await mine.count()) > 0) await mine.click()
+  await expect(mine).toHaveCount(0)
+}
+
+test('maturity: a poke received moves nothing', async ({ room }) => {
+  const set = await stage(room, scenario('9-voting'))
+  try {
+    const { page } = set.viewer
+    await takeCardBack(page)
+    for (const size of SIZES) {
+      await page.setViewportSize(size)
+      // From the top: a page scrolled down keeps what is on screen where it is when a block comes in above it.
+      await page.evaluate(() => scrollTo(0, 0))
+      await settle(page)
+      const before = await boxes(page)
+      await page.evaluate(recordShifts)
+
+      // The line is drawn, stays its 6 s and is removed: both moves are counted.
+      set.operator.poke(0)
+      const notice = page.getByTestId('room-notice')
+      await expect(notice).toBeVisible()
+      const during = moved(before, await boxes(page))
+      await expect(notice).toHaveCount(0, { timeout: 15_000 })
+      await settle(page)
+
+      const { sum, moved: shifted } = await shifts(page)
+      const px = moved(before, await boxes(page))
+      console.log(
+        `maturity poke received at ${size.width}: layout shift ${sum}, table and deck moved ${px} px after it, ${during} px while shown; shifted: ${shifted.join('; ') || 'nothing'}`,
+      )
+      expect({ size: size.width, layoutShift: sum, movedPx: px, shownPx: during }).toEqual({
+        size: size.width,
+        layoutShift: 0,
+        movedPx: 0,
+        shownPx: 0,
+      })
+    }
+  } finally {
+    set.close()
+  }
+})
+
+test('maturity: a poke sent moves nothing', async ({ room }) => {
+  const set = await stage(room, scenario('9-voting'))
+  try {
+    const { page } = set.viewer
+    await takeCardBack(page)
+    for (const size of SIZES) {
+      await page.setViewportSize(size)
+      // Below 700 px the list stands above the people, in their sheet.
+      if (size.width < 700) await page.getByTestId('phone-people').click()
+      const pokes = page.getByTestId('poke')
+      // The list of who is still thinking stands from 20 s into the round: the room's clock is the server's, so wait for it.
+      await expect(pokes.first()).toBeVisible({ timeout: 30_000 })
+      await expect(pokes.first()).not.toHaveAttribute('aria-disabled', 'true')
+      // Scrolled to the button first: the click would scroll the page, and the table's box in the window with it.
+      await pokes.first().scrollIntoViewIfNeeded()
+      await settle(page)
+      // The pointer and the focus rest on the button, as they will when it clicks: a card under either would rise.
+      await pokes.first().focus()
+      await pokes.first().hover()
+      await settle(page)
+      const before = await boxes(page)
+      const target = (await pokes.first().locator('xpath=ancestor::li').getAttribute('data-seat'))!
+      await page.evaluate(recordShifts)
+
+      await pokes.first().click()
+      // Every button rests 2 s, and then the list is as it was.
+      await expect(pokes.first()).toHaveAttribute('aria-disabled', 'true')
+      const during = moved(before, await boxes(page))
+      await expect(pokes.first()).not.toHaveAttribute('aria-disabled', 'true')
+      await settle(page)
+
+      const { sum, moved: shifted } = await shifts(page)
+      const px = moved(before, await boxes(page))
+      console.log(
+        `maturity poke sent at ${size.width}: layout shift ${sum}, table and deck moved ${px} px after it, ${during} px while it rests; shifted: ${shifted.join('; ') || 'nothing'}`,
+      )
+      expect({
+        size: size.width,
+        layoutShift: sum,
+        movedPx: px,
+        restingPx: during,
+      }).toEqual({ size: size.width, layoutShift: 0, movedPx: 0, restingPx: 0 })
+
+      // The poked seat votes, as a poke asks: no entry of the list and not the list itself moves or changes its size.
+      const entries = () =>
+        page.locator('[data-testid=missing-seat]').evaluateAll((items) =>
+          items.map((item) => {
+            const { x, y, width, height } = item.getBoundingClientRect()
+            return `${item.getAttribute('data-seat')}: ${x},${y} ${width}x${height}`
+          }),
+        )
+      const standing = await entries()
+      const listed = await page.getByTestId('missing').boundingBox()
+      await set.seat(Number(target)).vote('5')
+      await expect(page.locator(`[data-testid=missing-seat][data-seat="${target}"]`)).toBeHidden()
+      await settle(page)
+      expect(await entries(), 'the entries of the list after the poked seat voted').toEqual(
+        standing,
+      )
+      expect(await page.getByTestId('missing').boundingBox(), 'the list').toEqual(listed)
+      if (size.width < 700) await page.keyboard.press('Escape')
+    }
+  } finally {
+    set.close()
+  }
+})
+
 test('maturity: the own card shows in both pages of one seat', async ({ room }) => {
   const { seats, slug } = await room(1)
   const first = seats[0]!
