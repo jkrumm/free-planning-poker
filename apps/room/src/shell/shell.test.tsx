@@ -86,18 +86,30 @@ test('a closed page keeps the seat for its grace: only Home is a leave', async (
 test('Home in one tab keeps the seat while another tab of the device still sits in the room', async () => {
   const world = createWorld()
   const ann = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '192.0.2.12', profile: 'Ann' })
+  const device = 'ben-laptop'
   const ben = await openSeat(world, {
     path: `/room/${ADDRESS}`,
     ip: '192.0.2.13',
     profile: 'Ben',
-    otherTab: true,
+    device,
   })
+  const second = await openSeat(world, {
+    path: `/room/${ADDRESS}`,
+    ip: '192.0.2.14',
+    profile: 'Ben',
+    device,
+  })
+  expect(ann.allById('seat')).toHaveLength(3)
   await ben.click(ben.byId('home'))
   expect(ben.address()).toBe('/room')
   await world.advance(1_000)
+  expect(ann.allById('seat')).toHaveLength(3)
+  // The other tab is alone now: its Home gives the seat up.
+  await second.click(second.byId('home'))
   expect(ann.allById('seat')).toHaveLength(2)
   await ann.unmount()
   await ben.unmount()
+  await second.unmount()
 })
 
 test('a kick waits for the kicker to confirm; cancel sends nothing, and the removed may take a seat again', async () => {

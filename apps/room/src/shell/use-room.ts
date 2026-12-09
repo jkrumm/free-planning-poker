@@ -58,7 +58,8 @@ function roomStore(env: AppEnv, slug: string) {
   let client: RoomClient | null = null
   let listeners = 0
   let unwatch: (() => void) | null = null
-  let unhold: (() => void) | null = null
+  /** This tab's marks as sitting in the room, one per address it is known by (`AppEnv.tabs`). */
+  const holds = new Map<string, () => void>()
   const funnel = createFunnel(
     (run) => void env.ports.timers.setTimeout(run, DECISION_AFTER_REVEAL_MS),
   )
@@ -78,6 +79,10 @@ function roomStore(env: AppEnv, slug: string) {
   const note = () => {
     const primary = client?.state.getSnapshot().view?.room.slug
     if (primary !== undefined) addresses.add(primary)
+    // Another tab asks by the address its page stands at, which may be the old one or the new one.
+    if (client !== null)
+      for (const address of addresses)
+        if (!holds.has(address)) holds.set(address, env.tabs.hold(address))
   }
   stores += 1
   return {
@@ -92,7 +97,6 @@ function roomStore(env: AppEnv, slug: string) {
       if (client === null) {
         const opened = open()
         client = opened
-        unhold = env.tabs.hold(slug)
         unwatch = opened.state.subscribe(() => {
           note()
           funnel.view(opened.state.getSnapshot().view)
@@ -108,8 +112,8 @@ function roomStore(env: AppEnv, slug: string) {
         if (listeners > 0) return
         unwatch?.()
         unwatch = null
-        unhold?.()
-        unhold = null
+        for (const release of holds.values()) release()
+        holds.clear()
         client?.dispose()
         client = null
       }
