@@ -2,6 +2,15 @@
 product: free-planning-poker
 title: "v9: Free Planning Poker rewritten as release 9.0.0 and cut over from v1"
 concept: docs/v9/
+chunks:
+  Core rules: [core, presence, client, multitab, server, kick]
+  Room: [room, ui]
+  Table: [table]
+  Rail to basalt-ui: [rail]
+  Site: [site, umami, stats, vps, next, readme]
+  API: [api]
+  Tests: [tests, e2e]
+  Launch and cutover: [v1, cutover, release, plan, budgets, selfhost, importer, load]
 ---
 
 The v9 rewrite, run by the factory (software-factory docs/plan.md). The concept is docs/v9/; this folder wins over docs/v9/PLAN.md.
