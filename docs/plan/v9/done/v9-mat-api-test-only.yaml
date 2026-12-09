@@ -3,6 +3,8 @@ kind: chore
 seat:
   role: light
   moveUp: true
+issue: 6286
+outcome: done
 facts:
   why: |-
     app/stats.test.ts:29 builds its own Transactions fake where basalt-server ships memoryTransactions (audit-api-wiring.md P5); four repository functions have only test callers and TopicWithRounds (db/rounds.ts:68) has no reference (audit-server.md F8a, F8b with the list).
