@@ -74,12 +74,17 @@ export function PhoneFrame(props: {
         )}
       >
         <div ref={controls} className="flex min-h-0 flex-col">
-          {/* A long deck on a low screen is taller than the column: the hand scrolls, the action bar stays. */}
-          <div className="flex min-h-0 flex-col">
-            <ScrollArea className="max-h-full overscroll-contain">
-              <div ref={setSlot} />
-            </ScrollArea>
-          </div>
+          {/* On its side a long deck on a low screen is taller than the column: the hand scrolls, the action bar stays.
+              Upright the dock is as tall as the hand, and a scroll region would only take width from it. */}
+          {side ? (
+            <div className="flex min-h-0 flex-col">
+              <ScrollArea className="max-h-full overscroll-contain">
+                <div ref={setSlot} />
+              </ScrollArea>
+            </div>
+          ) : (
+            <div ref={setSlot} />
+          )}
           <ActionBar side={props.side} panels={props.panels} onOpenPanel={props.onOpenPanel} />
         </div>
       </div>
