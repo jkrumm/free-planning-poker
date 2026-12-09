@@ -47,6 +47,10 @@ export const chromePtBr: ChromeStrings = {
       text: 'Contato',
       href: '/contact',
     },
+    about: {
+      text: 'Sobre',
+      href: '/about',
+    },
     privacy: {
       text: 'Privacidade',
       href: '/privacy',

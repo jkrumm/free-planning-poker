@@ -50,6 +50,7 @@ export function footerGroups(
     {
       title: words.footerColumns.project,
       links: [
+        link(pages.about),
         link(pages.selfHosting),
         link(words.repository),
         link(pages.contact),

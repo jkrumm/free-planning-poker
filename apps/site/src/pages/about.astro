@@ -1,0 +1,47 @@
+---
+import ProfilePage from '../components/schema/profile-page.astro'
+import Base from '../layouts/base.astro'
+---
+
+<Base
+  title="About"
+  description="Johannes Krumm maintains Free Planning Poker. Why the project exists, how this site's pages are written and sourced, and how to contribute."
+>
+  <ProfilePage slot="structured-data" />
+  <h1>The maintainer of Free Planning Poker</h1>
+  <p>
+    I am Johannes Krumm, and I build and run Free Planning Poker. It is free, open source and non-commercial, and I run it
+    as a private individual. My code is at <a href="https://github.com/jkrumm">github.com/jkrumm</a>.
+  </p>
+
+  <h2 id="why">The idea behind it</h2>
+  <p>
+    A team that wants to estimate together should need a link, not a sign-up. You open a room, share the link and
+    estimate: no account, no ads, no cap on rounds or rooms. The project started in February 2023.
+  </p>
+
+  <h2 id="writing">Writing and checking</h2>
+  <p>
+    AI coding agents write much of the code and draft much of the text on this site. I set the direction and I am
+    responsible for what is published here.
+  </p>
+  <ul>
+    <li>Glossary entries and comparisons list their sources with the date each source was read.</li>
+    <li>Automated tests run on every change, among them one that fails on a broken link between the site's own pages.</li>
+    <li>If something is wrong, <a href="/contact">tell me</a> and I will correct it.</li>
+  </ul>
+
+  <h2 id="code">The repository</h2>
+  <p>
+    The room, the API and this site are in one repository,
+    <a href="https://github.com/jkrumm/free-planning-poker">jkrumm/free-planning-poker</a>, licensed under the
+    <a href="/imprint#license">AGPLv3</a>. You can <a href="/self-hosting">run it yourself</a>.
+  </p>
+
+  <h2 id="contribute">Contributing</h2>
+  <p>
+    Report a bug or suggest something in a
+    <a href="https://github.com/jkrumm/free-planning-poker/issues">GitHub issue</a>. Open one before a larger change.
+    The <a href="https://github.com/jkrumm/free-planning-poker#contributing">README</a> lists the steps a change goes through.
+  </p>
+</Base>
