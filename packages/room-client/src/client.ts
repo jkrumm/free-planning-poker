@@ -211,7 +211,8 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
   let counter = 0
   let effectCounter = 0
   let lastFx: number | null = null
-  const effectTimers = new Set<unknown>()
+  /** The expiry of each effect held, by its id: a cut effect's expiry is cleared with it. */
+  const effectTimers = new Map<string, unknown>()
   let latestVote: string | null = null
   /**
    * The own vote the server holds, as far as this tab knows, and nobody cleared. `sent` marks one this tab sent: it
@@ -619,12 +620,20 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     effectCounter += 1
     const id = `${session}-fx-${effectCounter}`
     const effect = { type, payload, id, from, at: timers.now() } as RoomEffect
-    set({ effects: [...state.effects, effect].slice(-EFFECTS_MAX) })
-    const handle = timers.setTimeout(() => {
-      effectTimers.delete(handle)
-      set({ effects: state.effects.filter((held) => held.id !== id) })
-    }, EFFECT_TTL_MS)
-    effectTimers.add(handle)
+    const all = [...state.effects, effect]
+    for (const cut of all.slice(0, -EFFECTS_MAX)) {
+      const handle = effectTimers.get(cut.id)
+      if (handle !== undefined) clear(handle)
+      effectTimers.delete(cut.id)
+    }
+    effectTimers.set(
+      id,
+      timers.setTimeout(() => {
+        effectTimers.delete(id)
+        set({ effects: state.effects.filter((held) => held.id !== id) })
+      }, EFFECT_TTL_MS),
+    )
+    set({ effects: all.slice(-EFFECTS_MAX) })
   }
 
   function welcome(frame: Extract<ServerFrame, { frame: 'welcome' }>) {
@@ -948,7 +957,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     clear(reconnectTimer)
     clear(lossTimer)
     clear(stableTimer)
-    for (const handle of effectTimers) clear(handle)
+    for (const handle of effectTimers.values()) clear(handle)
     effectTimers.clear()
     failPending('offline')
     listeners.clear()
