@@ -276,7 +276,15 @@ export function RoomShell(props: {
           : i18n._(featurePanel.title)
 
   const phone = layout === 'narrow' && open
-  // What the room says in passing: above the table, and over the phone's strip, where it moves nothing.
+  // What the room says in passing: a poke lies over the table's top margin and over the phone's strip, where it moves
+  // nothing. The tint of an alert is see-through, so each paints the page behind it.
+  const passingNotice =
+    passing === null ? null : (
+      <Alert tone="info" data-testid="room-notice">
+        {passing.text}
+      </Alert>
+    )
+  // What needs the person's attention stays above the table.
   const notices = (
     <>
       {notice === null || notice.session !== room.session ? null : (
@@ -294,11 +302,6 @@ export function RoomShell(props: {
               {t`Reload page`}
             </Button>
           </div>
-        </Alert>
-      )}
-      {passing === null ? null : (
-        <Alert tone="info" data-testid="room-notice">
-          {passing.text}
         </Alert>
       )}
     </>
@@ -330,6 +333,7 @@ export function RoomShell(props: {
                     </div>
                   )}
                   {notices}
+                  {passingNotice}
                 </>
               }
               help={
@@ -355,18 +359,18 @@ export function RoomShell(props: {
               <div className="relative flex flex-1">
                 <main className="relative flex min-w-0 flex-1 flex-col gap-4 p-4">
                   {notices}
+                  {/* The connection's notice and a poke lie over the table's top margin: nothing moves when they come or go. The
+                      alerts' tint is see-through, so each paints the page behind it. */}
+                  <div className="pointer-events-none absolute inset-x-4 top-2 z-sticky flex flex-col gap-2 *:pointer-events-auto *:rounded-inset *:bg-background">
+                    {open && Screen !== undefined ? (
+                      <div data-testid="connection-slot">
+                        <Screen />
+                      </div>
+                    ) : null}
+                    {passingNotice}
+                  </div>
                   {open ? (
                     <>
-                      {/* The connection's notice lies over the table's top margin: nothing moves when it comes or goes. The alert's
-                    tint is see-through, so the slot paints the page behind it. */}
-                      {Screen === undefined ? null : (
-                        <div
-                          data-testid="connection-slot"
-                          className="absolute inset-x-4 top-2 z-sticky rounded-inset bg-background"
-                        >
-                          <Screen />
-                        </div>
-                      )}
                       <div ref={slide}>{props.children}</div>
                       {docks.map(({ feature, Dock }) => (
                         <Dock key={feature} />
