@@ -3,6 +3,8 @@ kind: feature
 seat:
   role: light
   moveUp: true
+issue: 6300
+outcome: done
 facts:
   why: |-
     The two history route handlers are one handler twice (apps/api/src/http/history.ts:242-273 and 283-314; fallow clone groups of 22, 11 and 8 lines) (audit-server.md F5).
