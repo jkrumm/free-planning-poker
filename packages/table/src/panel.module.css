@@ -47,6 +47,18 @@
   }
 }
 
+/* Where no felt shows the average (a phone's sheet), the card leads with the average and the decision. */
+.lead {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 3);
+  padding-inline: calc(var(--basalt-space) * 2);
+  font-size: var(--basalt-text-sm);
+  font-weight: var(--basalt-weight-strong);
+  line-height: var(--basalt-text-sm-lh);
+}
+
 /* The card's cell of the table: the card as a small card and how many played it. */
 .cardCell,
 .cardLine {
@@ -65,6 +77,12 @@
   --chip-h: calc(var(--basalt-space) * 6.5);
 
   min-block-size: calc(var(--basalt-space) * 7);
+}
+
+/* The table centres a cell's content in its row: the cell of the card stays at the row's head instead. */
+td:has(> .cardCell),
+td:has(> .cardLine) {
+  vertical-align: top;
 }
 
 /* The card: the face of a playing card, small, its value once in the middle; the back for cards still face down. */
@@ -138,6 +156,8 @@
   padding-block: calc(var(--basalt-space) * 2);
   white-space: normal;
   overflow-wrap: anywhere;
+  /* A line of names never runs to the edge of the card. */
+  padding-inline-end: calc(var(--basalt-space) * 2);
 }
 
 .wrapTight {

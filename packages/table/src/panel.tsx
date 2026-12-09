@@ -109,6 +109,7 @@ export function ResultPanel({
   delayOf,
   expanded,
   onExpand,
+  summary = false,
 }: PanelProps) {
   const words = messages.result
   const { number } = useFormats(messages.locale)
@@ -141,11 +142,22 @@ export function ResultPanel({
   // What the room decided, in words, once it has. The orange bars of a split's two ends say who differs; the owner
   // took the line that named them out (docs/v9/evidence/table-pick.md).
   const line = split && decided !== null ? messages.decided(decided) : undefined
-  if (place === 'under')
+  if (place === 'under') {
+    // Where no felt shows the average, the answer leads: the people and the cards follow it.
+    const lead =
+      summary && full && result.average !== null
+        ? messages.average(number.format(result.average))
+        : undefined
     return (
       <div className={styles.column}>
+        {lead === undefined ? null : (
+          <p className={styles.lead} data-testid="result-summary">
+            <span>{lead}</span>
+            {line === undefined ? null : <span>{line}</span>}
+          </p>
+        )}
         <VotersTable table={table} />
-        {line === undefined ? null : (
+        {line === undefined || lead !== undefined ? null : (
           <p
             className={delayOf === null ? styles.foot : styles.footIn}
             style={{ '--d': DELAY.outcome } as Vars}
@@ -155,6 +167,7 @@ export function ResultPanel({
         )}
       </div>
     )
+  }
 
   const charted = split
   const drawn: Drawn = {
