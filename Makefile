@@ -25,9 +25,13 @@ JUNIT = $(if $(FACTORY_JUNIT_DIR),--reporter=junit --reporter-outfile=$(FACTORY_
 # The server tier runs in a factory test slot when the factory is on this host (project.yaml steps.test-server); in CI directly.
 slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --name "free-planning-poker $(1)" --,)
 
-# The unit tier's files run in 4 worker processes, each file in a fresh global (docs/development.md, Check tiers): one
-# process after another took the whole budget of check-fast. Not one per core, because several leads share the mini.
-UNIT_WORKERS = 4
+# The unit tier's files run in 3 worker processes, each file in a fresh global (docs/development.md, Check tiers): one
+# process after another took the whole budget of check-fast. Not more, because the tier is check-fast's memory peak and
+# several leads share the mini (budget 2048 MiB).
+UNIT_WORKERS = 2
+# JavaScriptCore sizes its heap from the host's RAM. Told it has 1 GiB a worker collects sooner; this is no hard limit,
+# and the workers inherit it from the environment. A smaller figure costs more time than it saves memory.
+UNIT_HEAP = BUN_JSC_forceRAMSize=1073741824
 # The unit tier alone runs with coverage, so bunfig.toml's per-file floor (coverageThreshold) binds it and no other run. Bun fails a
 # run under the floor without naming the file: scripts/coverage-floor.ts lists each one from coverage/lcov.info.
 UNIT_COVERAGE = --coverage
@@ -110,7 +114,7 @@ check-fast-steps:
 	@$(call step,basalt-server doctor (apps/api),apps/api/node_modules/.bin/basalt-server doctor apps/api --entry src/main.ts)
 	@$(call step,release notes (scripts/check-fragment.sh),bash scripts/check-fragment.sh)
 	@$(call step,changie fragments parse (changie batch --dry-run),bunx --no-install changie batch 999.0.0 --dry-run >/dev/null)
-	@$(call step,unit tests (bun test with the coverage floor),bun test $(UNIT_COVERAGE) --parallel=$(UNIT_WORKERS) --timeout=$(UNIT_TIMEOUT_MS) --reporter=junit --reporter-outfile=$(UNIT_JUNIT) --path-ignore-patterns='$(SERVER_TESTS)' --path-ignore-patterns='$(SITE_TESTS)' --path-ignore-patterns='$(ARENA_TESTS)' --path-ignore-patterns='$(PLANTED_TESTS)' || { bun scripts/coverage-floor.ts; false; })
+	@$(call step,unit tests (bun test with the coverage floor),$(UNIT_HEAP) bun test $(UNIT_COVERAGE) --parallel=$(UNIT_WORKERS) --timeout=$(UNIT_TIMEOUT_MS) --reporter=junit --reporter-outfile=$(UNIT_JUNIT) --path-ignore-patterns='$(SERVER_TESTS)' --path-ignore-patterns='$(SITE_TESTS)' --path-ignore-patterns='$(ARENA_TESTS)' --path-ignore-patterns='$(PLANTED_TESTS)' || { bun scripts/coverage-floor.ts; false; })
 	@$(call step,unit test times (scripts/unit-times.ts),bun scripts/unit-times.ts $(UNIT_JUNIT))
 	@$(MAKE) --no-print-directory factory-files
 	@echo "==> check-fast passed"
