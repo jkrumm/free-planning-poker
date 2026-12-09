@@ -3,6 +3,8 @@ kind: bug
 seat:
   role: light
   moveUp: true
+issue: 6298
+outcome: done
 facts:
   why: |-
     Every fx frame sets the client's state twice, on arrival and on expiry (packages/room-client/src/client.ts:622,625), so a reaction renders the whole room twice; an expiry timer of an effect already cut by EFFECTS_MAX still sets the state (audit-client.md F8). A defect: the fix adds no mechanism.
