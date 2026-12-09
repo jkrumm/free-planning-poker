@@ -1,147 +1,58 @@
 /**
- * The landing page's demo rooms as scripts for `playScript` (`@fpp/room-core/sim`): plain data with a fixed seed, so
- * the room's own reducer plays them and every build and every visitor sees the same frames. Seat 0 is the viewer.
- * The names are people in a demo; the room's name and its topics are words of the page (strings.landing.*.ts).
+ * The game's tables as scripts for `playScript` (`@fpp/room-core/sim`): plain data with a fixed seed, so the room's own
+ * reducer seats the visitor (seat 0) and three bots, and every build and every visitor gets the same table. One script
+ * per topic; what each bot then plays on it, and when, is `PLAYS`, which the dealer plays in the browser (dealer.ts).
+ * The bots' names are people in a demo; the visitor's name, the room's and the topics are words of the page
+ * (strings.landing.*.ts).
  */
-import type { Script, ScriptAction, ScriptStep } from '@fpp/room-core/sim'
+import type { Script, ScriptAction } from '@fpp/room-core/sim'
 import type { LandingWords } from '../../strings.landing.en.ts'
 
-const PEOPLE = [
-  'Mara',
-  'Jonas',
-  'Aiko',
-  'Luis',
-  'Ngozi',
-  'Émile',
-  'Priyanka',
-  'Tomasz',
-  'Leilani',
-  'Kwame',
-  'Sofía',
-  'Nils',
-  'Amara',
-  'Dmitri',
-  'Hannah',
-  'Chidi',
-  'Ingrid',
-  'Yusuf',
-  'Camille',
-  'Pål',
-  'Zoë',
-  'Mateusz',
-  'Siobhán',
-  'Oluwaseun',
-  'Ana',
-  'Kristóf',
-  'Rüdiger',
-  'Bartholomew',
-  'Aiden',
-  'Mei',
-] as const
+export const BOTS = ['Mara', 'Jonas', 'Aiko'] as const
 
-const join = (count: number, from = 0): ScriptAction[] =>
-  PEOPLE.slice(from, from + count).map((person) => ({ do: 'join', name: person }))
+/** Seconds between the last vote and the automatic reveal: long enough to see it coming, short enough to wait for. */
+export const COUNTDOWN_S = 2
 
-const votes = (cards: readonly (readonly [number, string])[], gap: number): ScriptStep[] =>
-  cards.map(([seat, card]) => ({ after: gap, actions: [{ do: 'vote', seat, card }] }))
-
-type Demo = LandingWords['demo']
-
-const setup = (demo: Demo, seats: number, title: string = demo.topic): ScriptStep => ({
-  after: 0,
-  actions: [
-    ...join(seats),
-    { do: 'title', seat: 0, title },
-    { do: 'topics', seat: 0, titles: demo.queue },
-  ],
-})
+export type Play = { readonly seat: number; readonly card: string; readonly after: number }
 
 /**
- * The hero: six people vote, the cards turn on a spread of 3 to 13, the room votes again and agrees on 5, which
- * decides the topic. The last frame, the decided topic, is the settled state the page shows first and keeps under
- * reduced motion.
+ * Per topic, each bot's card (seats 1 to 3) and its wait in ms after the visitor's first vote, in the order they vote.
+ * The first topic is small and the bots agree on it, so a visitor who agrees sees the cards gather; the second leans
+ * to one card; the third splits. The bots vote blind: what the visitor picks changes the outcome, never their cards.
  */
-export const heroScript = (demo: Demo): Script => ({
-  seed: 9001,
-  room: demo.room,
-  steps: [
-    setup(demo, 6),
-    ...votes(
-      [
-        [1, '5'],
-        [3, '8'],
-        [0, '5'],
-        [2, '13'],
-        [4, '5'],
-        [5, '3'],
-      ],
-      750,
-    ),
-    { after: 1100, actions: [{ do: 'reveal', seat: 0 }] },
-    { after: 4200, actions: [{ do: 'revote', seat: 0 }] },
-    ...votes(
-      [
-        [2, '5'],
-        [5, '5'],
-        [1, '5'],
-        [0, '5'],
-        [3, '5'],
-        [4, '5'],
-      ],
-      600,
-    ),
-    { after: 1000, actions: [{ do: 'reveal', seat: 0 }] },
+export const PLAYS: readonly (readonly Play[])[] = [
+  [
+    { seat: 2, card: '1', after: 450 },
+    { seat: 1, card: '1', after: 800 },
+    { seat: 3, card: '1', after: 1100 },
   ],
-})
-
-/** The reveal tile: five votes from 3 to 13, then the cards turn. */
-export const revealScript = (demo: Demo): Script => ({
-  seed: 9002,
-  room: demo.room,
-  steps: [
-    setup(demo, 5, demo.topics.reveal),
-    ...votes(
-      [
-        [1, '8'],
-        [0, '5'],
-        [3, '13'],
-        [2, '5'],
-        [4, '3'],
-      ],
-      600,
-    ),
-    { after: 900, actions: [{ do: 'reveal', seat: 0 }] },
+  [
+    { seat: 3, card: '5', after: 400 },
+    { seat: 1, card: '3', after: 850 },
+    { seat: 2, card: '5', after: 1150 },
   ],
-})
+  [
+    { seat: 1, card: '8', after: 500 },
+    { seat: 3, card: '5', after: 800 },
+    { seat: 2, card: '13', after: 1200 },
+  ],
+]
 
-/** The growing tile: a table of 3, then people arrive until 30 sit at it. */
-export const growScript = (demo: Demo): Script => ({
-  seed: 9003,
-  room: demo.room,
-  steps: [3, 2, 3, 4, 5, 6, 7].map((count, nth, all) => {
-    const before = all.slice(0, nth).reduce((sum, earlier) => sum + earlier, 0)
-    const actions: ScriptAction[] = join(count, before)
-    if (nth === 0) actions.push({ do: 'title', seat: 0, title: demo.topics.grow })
-    return { after: nth === 0 ? 0 : 1100, actions }
-  }),
-})
-
-/** The decks tile: two people, one has voted; the tile swaps the deck of the view the hand is drawn from. */
-export const decksScript = (demo: Demo): Script => ({
-  seed: 9004,
-  room: demo.room,
-  steps: [setup(demo, 3, demo.topics.decks), ...votes([[1, '5']], 400)],
-})
-
-/** The invite tile: one person alone at a locked room's table, the invitation at its centre. */
-export const inviteScript = (demo: Demo): Script => ({
-  seed: 9005,
-  room: demo.room,
-  steps: [{ after: 0, actions: [...join(1), { do: 'title', seat: 0, title: demo.topics.invite }] }],
-})
-
-/** The insights tile's room: twelve topics estimated by six people, seeded. insights.ts plays and reads it. */
-export const INSIGHTS_SEED = 9006
-export const INSIGHTS_TOPICS = 12
-export const INSIGHTS_PEOPLE = 6
-export const insightsPeople = () => join(INSIGHTS_PEOPLE)
+/** The table of one topic as it opens: everyone seated, auto reveal on, nobody has voted. */
+export const gameScript = (demo: LandingWords['demo'], nth: number): Script => {
+  const seated: ScriptAction[] = [demo.you, ...BOTS].map((name) => ({ do: 'join', name }))
+  return {
+    seed: 9101 + nth,
+    room: demo.room,
+    steps: [
+      {
+        after: 0,
+        actions: [
+          ...seated,
+          { do: 'settings', seat: 0, autoReveal: true, revealCountdown: COUNTDOWN_S },
+          { do: 'title', seat: 0, title: demo.topics[nth] ?? '' },
+        ],
+      },
+    ],
+  }
+}

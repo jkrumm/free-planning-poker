@@ -63,22 +63,6 @@ export const MESSAGE_IDS = {
     spectators: '{count, plural, one {# spectator} other {# spectators}}',
     tally: '{count} × {label}',
   },
-  access: {
-    inviteTitle: 'Invite your team',
-    inviteLink: 'Invite link',
-    invitePassword: 'Room password',
-    inviteLocked: 'This room is locked',
-    inviteSeat: 'Whoever opens this link takes a seat at your table.',
-  },
-  insights: {
-    insights: 'Insights',
-    consensus: 'Rounds with consensus',
-    rounds: 'Rounds',
-    topics: 'Topics',
-    wins: 'How often each card wins',
-    spread: 'Typical spread',
-    positions: '{0, plural, one {position} other {positions}}',
-  },
 } as const
 
 type Ids = typeof MESSAGE_IDS
@@ -119,5 +103,5 @@ export function landingMessages(language = 'en'): LandingMessages {
       }),
     ) as LandingMessages[F]
   }
-  return { app: pick('app'), access: pick('access'), insights: pick('insights') }
+  return { app: pick('app') }
 }

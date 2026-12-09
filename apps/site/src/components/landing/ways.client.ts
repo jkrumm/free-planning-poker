@@ -29,11 +29,15 @@ function stored(): string | null {
   }
 }
 
+/** One listener for every start link, so the one the game's outcome shows after the round counts too. */
 function wireStart(page: Document) {
-  for (const link of page.querySelectorAll<HTMLAnchorElement>(`a[href="${strings.start.href}"]`))
-    link.addEventListener('click', () =>
-      track(UMAMI_EVENT.landingCta, { location: whereOf(link), way: 'start' }),
-    )
+  page.addEventListener('click', (event) => {
+    const link =
+      event.target instanceof Element
+        ? event.target.closest<HTMLAnchorElement>(`a[href="${strings.start.href}"]`)
+        : null
+    if (link !== null) track(UMAMI_EVENT.landingCta, { location: whereOf(link), way: 'start' })
+  })
 }
 
 function wireJoin(page: Document) {
@@ -61,7 +65,7 @@ function wireJoin(page: Document) {
       input.focus()
       return
     }
-    track(UMAMI_EVENT.landingCta, { location: 'hero', way: 'join' })
+    track(UMAMI_EVENT.landingCta, { location: whereOf(form), way: 'join' })
     window.location.assign(joinHref(target))
   })
 }
@@ -81,7 +85,7 @@ function wireBack(page: Document) {
     link.href = room.href
     link.textContent = room.name
     link.addEventListener('click', () =>
-      track(UMAMI_EVENT.landingCta, { location: 'hero', way: 'back' }),
+      track(UMAMI_EVENT.landingCta, { location: whereOf(list), way: 'back' }),
     )
     item.append(link)
     list.append(item)

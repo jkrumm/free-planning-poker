@@ -1,0 +1,198 @@
+/*
+ * The game in the hero (game.tsx): one quiet panel in the table's own surface colour, so the table's box disappears
+ * into it. A head (which topic, its title, what to do), the table's two parts at their design size (game.tsx, FELT and
+ * DOCK: 400 px wide) zoomed by the steps below to the panel's width, and the outcome in the box the hand had, so
+ * nothing below moves when it arrives. A step is the largest zoom whose width still fits. On a narrow page the panel
+ * runs to the screen's edges, which gives the table the width of the phone.
+ */
+.game {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 3);
+  padding: calc(var(--basalt-space) * 6) calc(var(--basalt-space) * 4) calc(var(--basalt-space) * 4);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-canvas);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--basalt-space);
+  text-align: center;
+}
+
+.count {
+  color: var(--basalt-ink-muted);
+  font-family: var(--basalt-font-mono);
+  font-size: var(--basalt-text-xs);
+  line-height: var(--basalt-text-xs-lh);
+  letter-spacing: var(--basalt-tracking-label);
+  text-transform: uppercase;
+}
+
+.topic {
+  color: var(--basalt-ink);
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-lg);
+  font-weight: var(--basalt-weight-strong);
+  line-height: var(--basalt-text-lg-lh);
+  text-wrap: balance;
+}
+
+.fit {
+  --z: 1.25;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Above the hand, whose empty strip of reactions it covers. */
+.felt {
+  position: relative;
+  z-index: 1;
+  inline-size: 400px;
+  block-size: 320px;
+  zoom: var(--z);
+}
+
+/* The hand's box less the 44 px strip the dock keeps for reactions (game.tsx, DOCK). */
+.dock {
+  display: flex;
+  justify-content: center;
+  inline-size: calc(400px * var(--z));
+  block-size: calc(122px * var(--z));
+}
+
+.hand {
+  inline-size: 400px;
+  block-size: 166px;
+  margin-block-start: calc(var(--basalt-space) * -11);
+  zoom: var(--z);
+}
+
+.outcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--basalt-space) * 2);
+  inline-size: 100%;
+  text-align: center;
+}
+
+.headline {
+  color: var(--basalt-ink);
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-md);
+  font-weight: var(--basalt-weight-strong);
+  line-height: var(--basalt-text-md-lh);
+  text-wrap: balance;
+}
+
+.line {
+  max-inline-size: 44ch;
+  color: var(--basalt-ink-muted);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--basalt-space) * 2);
+  margin-block-start: var(--basalt-space);
+}
+
+/* One line under the table, one way out at a time; it keeps its height when its words change. */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--basalt-space) calc(var(--basalt-space) * 5);
+  min-block-size: var(--basalt-hit);
+  color: var(--basalt-ink-muted);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  text-align: center;
+}
+
+.skip {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: calc(var(--basalt-space) * 6);
+  padding-inline: var(--basalt-space);
+  border-radius: var(--basalt-radius-chip);
+  color: var(--basalt-brand);
+  font-weight: var(--basalt-weight-medium);
+  text-decoration: none;
+  text-underline-offset: var(--basalt-space);
+}
+.skip:hover {
+  text-decoration: underline;
+}
+
+.sound {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 2);
+}
+
+/* Read out, not shown: the outcome stands in the panel for the eye already. */
+.said {
+  position: absolute;
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@container (width < 40rem) {
+  .game {
+    margin-inline: calc(var(--basalt-space) * -4);
+    padding-inline: calc(var(--basalt-space) * 2);
+    border-radius: 0;
+  }
+}
+
+@container (width < 500px) {
+  .fit {
+    --z: 1.1;
+  }
+}
+
+@container (width < 440px) {
+  .fit {
+    --z: 1;
+  }
+}
+
+@container (width < 400px) {
+  .fit {
+    --z: 0.9;
+  }
+}
+
+@container (width < 360px) {
+  .fit {
+    --z: 0.85;
+  }
+}
+
+@container (width < 340px) {
+  .fit {
+    --z: 0.8;
+  }
+}
+
+@container (width < 320px) {
+  .fit {
+    --z: 0.7;
+  }
+}

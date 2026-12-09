@@ -94,23 +94,39 @@ export const chromeFr: ChromeStrings = {
 
 export const landingFr: LandingWords = {
   description:
-    'Planning poker gratuit pour les équipes agiles : ouvrez une salle, partagez le lien et estimez ensemble les story points. Sans compte, sans limite de tours, open source.',
-  languages: 'Langue',
+    'Planning poker gratuit pour les équipes agiles. Jouez un tour ici même, puis ouvrez une salle pour votre équipe : sans compte, sans limite de tours, open source.',
   hero: {
-    eyebrow: 'Planning poker gratuit et open source',
-    title: 'Estimez ensemble, installés en quelques secondes',
+    title: 'Jouez un tour de planning poker',
     description:
-      'Ouvrez une salle, partagez le lien, votez. Sans compte ni limite de tours, et personne ne voit une carte avant la révélation.',
-    figure:
-      'Une salle en action : six personnes votent, les cartes montrent un écart de 3 à 13, et le second tour tombe d’accord sur 5.',
+      'Trois coéquipiers sont déjà installés. Choisissez votre carte : personne ne la voit avant que les quatre cartes soient révélées ensemble.',
   },
-  start: {
-    text: 'Commencer à estimer',
-    href: '/room/new',
+  game: {
+    topicOf: 'Sujet {no} sur {count}',
+    agreed: 'C’est tout le jeu.',
+    agreedNext: 'Dans une vraie salle, ce consensus décide du sujet.',
+    near: 'Presque d’accord.',
+    nearNext: 'Dans une vraie salle, un clic tranche.',
+    split: 'Pas encore d’accord.',
+    splitNext:
+      'Dans une vraie salle, la carte la plus basse et la plus haute s’expliquent d’abord, puis tout le monde revote.',
+    talkNext: 'Dans une vraie salle, on en discute et on revote.',
+    noEstimate: 'Pas d’estimation à ce tour.',
+    start: {
+      text: 'Lancer une vraie table',
+      href: '/room/new',
+    },
+    skip: 'Passer le tour : lancer une vraie table',
+    note: 'Gratuit, open source, sans inscription.',
+    free: 'Toujours sans inscription.',
+    next: 'Sujet suivant',
+    again: 'Rejouer',
+    sound: 'Son',
   },
+  languages: 'Langue',
+  start: chromeFr.start,
   join: {
-    heading: 'Rejoindre une salle',
-    label: 'Lien, numéro ou nom',
+    heading: 'Vous avez un lien ? Rejoignez une salle',
+    label: 'Salle',
     hint: 'Collez un lien d’invitation, ou saisissez le numéro à six chiffres de la salle ou son nom.',
     submit: 'Rejoindre la salle',
     invalid: 'Ce n’est ni un lien, ni un numéro, ni un nom de salle. Vérifiez-le et réessayez.',
@@ -120,110 +136,115 @@ export const landingFr: LandingWords = {
     all: 'Les salles que vous avez ouvertes sur cet appareil',
     href: '/room',
   },
-  claims: {
-    heading: 'Cinq promesses que vous pouvez vérifier',
-    description:
-      'Chacune est tenue par la façon dont le produit est construit, et non par un réglage.',
-    items: [
-      {
-        claim: 'De cette page à une place en moins de 10 secondes',
-        fact: 'Un clic sur « Commencer à estimer », un champ pour le nom, sans compte ni boîte de dialogue entre les deux.',
-      },
-      {
-        claim: 'Aucune limite de tours ni de salles, et aucune publicité',
-        fact: 'Tours et salles illimités, et 30 joueurs par salle, là où les offres gratuites ailleurs s’arrêtent entre 7 et 10. Rien n’est payant.',
-      },
-      {
-        claim: 'Personne ne voit un vote avant la révélation',
-        fact: 'Pas même dans l’onglet réseau du navigateur : le serveur retient chaque carte jusqu’à la révélation.',
-      },
-      {
-        claim:
-          'Pas de compte, pas de cookie, pas de bandeau, et aucun nom dans aucun enregistrement',
-        fact: 'Les visites sont comptées par Umami sans cookie. L’historique connaît les places par numéro, jamais par nom.',
-      },
-      {
-        claim: 'Recharger la page ne vous coûte jamais votre place ni votre vote',
-        fact: 'Un téléphone en veille ou une nouvelle version du serveur non plus : votre place vous attend.',
-      },
-    ],
-  },
-  features: {
-    heading: 'Le vrai produit, en marche',
-    description:
-      'Chaque vignette est la table du produit dans une salle simulée, rien n’est enregistré : ni vidéo ni capture d’écran.',
-    reveal: {
-      title: 'La révélation montre l’écart',
-      text: 'Les cartes se retournent d’une seule vague et le résultat affiche chaque carte avec la personne qui l’a jouée : l’écart se lit en premier.',
-    },
-    decks: {
-      title: 'Un jeu de cartes pour chaque équipe',
-      text: 'Fibonacci, Fibonacci modifiée, tailles de t-shirt et puissances de deux. Les tailles de t-shirt correspondent à des nombres de Fibonacci, si bien que tous les résultats se comparent.',
-      switch: 'Jeu de cartes',
-      names: {
-        fibonacci: 'Fibonacci',
-        'modified-fibonacci': 'Modifiée',
-        't-shirt': 'T-shirt',
-        'powers-of-two': 'Puissances de 2',
-      },
-    },
-    grow: {
-      title: 'De 3 à 30 places',
-      text: 'La table passe à des places plus petites à mesure que la salle se remplit, et une place absente ne retarde jamais la révélation.',
-    },
-    insights: {
-      title: 'Des statistiques à chaque tour',
-      text: 'Une salle d’exemple de douze sujets : combien de fois elle est tombée d’accord et sur quelles cartes elle a fixé ses valeurs, d’après ses tours.',
-      agreed: '{agreed} sur {rounds}',
-      summary: '{label} : {value}',
-      topics: '{count, plural, one {# sujet} many {# de sujets} other {# sujets}}',
-    },
-    invite: {
-      title: 'Une salle verrouillée, un seul lien',
-      text: 'Verrouillez une salle avec un mot de passe. Le lien d’invitation le contient : qui a le lien entre directement.',
-    },
-  },
   round: {
-    heading: 'Comment se déroule un tour',
-    description: 'Quatre étapes de cette page à une estimation décidée.',
-    step: '{no}. {title}',
+    heading: 'La même table, avec votre équipe',
+    description: 'Trois étapes de cette page à une estimation décidée.',
     steps: [
       {
-        title: 'Ouvrez une salle',
-        text: '« Commencer à estimer » vous installe aussitôt et copie le lien d’invitation.',
+        title: 'Lancer une table',
+        text: 'Un clic vous installe et copie le lien d’invitation.',
       },
       {
-        title: 'Partagez le lien',
-        text: 'Votre équipe l’ouvre et saisit un nom. Pas de compte, pas d’application.',
+        title: 'Partager le lien',
+        text: 'Votre équipe l’ouvre et saisit un nom. Tout navigateur convient, un téléphone aussi.',
       },
       {
-        title: 'Votez',
-        text: 'Chacun choisit une carte. Personne ne voit les cartes des autres avant la révélation.',
-      },
-      {
-        title: 'Révélez et décidez',
-        text: 'En cas de consensus, le sujet est décidé tout seul. En cas d’écart, on voit qui a voté le plus bas et le plus haut, et un clic fixe la valeur ou relance un vote.',
+        title: 'Voter, puis révéler',
+        text: 'Révélez quand tout le monde est prêt, ou laissez le dernier vote lancer un court compte à rebours.',
       },
     ],
   },
   open: {
-    heading: 'Open source, et à héberger vous-même',
-    text: 'Free Planning Poker est open source sous licence AGPLv3. La salle, l’API et la base de données tournent à partir d’un seul fichier compose sur votre propre serveur.',
-    repository: {
-      text: 'Code source sur GitHub',
-      href: 'https://github.com/jkrumm/free-planning-poker',
-    },
-    selfHosting: {
-      text: 'Auto-hébergement avec un fichier compose',
-      href: '/self-hosting',
-    },
-    licence: {
-      text: 'La licence',
-      href: '/imprint#license',
+    heading: 'Rien à croire sur parole',
+    description:
+      'Pas de logos à vous montrer. Chaque affirmation ici, vous pouvez la vérifier vous-même.',
+    items: [
+      {
+        claim: 'Open source sous licence AGPLv3',
+        fact: 'La salle, l’API et la configuration de la base de données sont publiques, ligne par ligne.',
+        link: {
+          text: 'Code source sur GitHub',
+          href: 'https://github.com/jkrumm/free-planning-poker',
+        },
+      },
+      {
+        claim: 'À héberger vous-même',
+        fact: 'Un fichier compose démarre la salle, l’API et PostgreSQL sur votre propre serveur.',
+        link: {
+          text: 'Auto-hébergement',
+          href: '/self-hosting',
+        },
+      },
+      {
+        claim: 'Ni cookie ni bannière',
+        fact: 'Les visites sont comptées par Umami sans cookie. L’historique connaît les places par numéro, jamais par nom.',
+        link: {
+          text: 'La confidentialité, en mots simples',
+          href: '/privacy',
+        },
+      },
+      {
+        claim: 'Aucun vote visible avant la révélation',
+        fact: 'Le serveur retient chaque carte : même l’onglet réseau du navigateur n’en montre aucune en avance.',
+        link: {
+          text: 'Le code qui les cache',
+          href: 'https://github.com/jkrumm/free-planning-poker/blob/master/packages/room-core/src/project.ts',
+        },
+      },
+    ],
+  },
+  free: {
+    heading: 'L’offre gratuite, c’est tout le produit',
+    description: 'Tout, et ses limites.',
+    rows: [
+      {
+        what: 'Prix',
+        detail: 'Gratuit, sans essai et sans publicité.',
+      },
+      {
+        what: 'Tours et salles',
+        detail: 'Aucune limite, ni pour l’un ni pour l’autre.',
+      },
+      {
+        what: 'Personnes par salle',
+        detail: '30 joueurs, plus 20 spectateurs.',
+      },
+      {
+        what: 'Comptes',
+        detail: 'Aucun. Chacun saisit un nom.',
+      },
+      {
+        what: 'Jeux de cartes',
+        detail:
+          'Fibonacci, Fibonacci modifié, tailles de t-shirt et puissances de deux, avec les cartes abstention et pause.',
+      },
+      {
+        what: 'Sujets',
+        detail:
+          'Saisissez-les, collez une liste ou déposez l’export CSV de votre outil : jusqu’à 200 par salle.',
+      },
+      {
+        what: 'Pas encore là',
+        detail:
+          'Une app Jira et des webhooks vers Slack ou Teams. La feuille de route dit ce qui vient ensuite.',
+      },
+      {
+        what: 'Qui paie',
+        detail: 'Son mainteneur, avec l’aide des dons.',
+      },
+    ],
+    roadmap: {
+      text: 'La feuille de route',
+      href: '/roadmap',
     },
   },
   questionsTitle: 'Les questions des équipes avant de commencer',
   questions: [
+    {
+      question: 'Le tour sur cette page est-il une vraie salle ?',
+      answer:
+        'C’est la vraie table, avec trois bots, jouée dans votre navigateur. Rien de ce que vous choisissez ne quitte cette page.',
+    },
     {
       question: 'Free Planning Poker est-il vraiment gratuit ?',
       answer:
@@ -240,19 +261,9 @@ export const landingFr: LandingWords = {
         'Jusqu’à 30 joueurs et 20 spectateurs. La personne qui anime la réunion peut rester spectateur.',
     },
     {
-      question: 'Quelqu’un peut-il voir mon vote avant la révélation ?',
-      answer:
-        'Non. Le serveur garde chaque carte cachée jusqu’à la révélation : même l’onglet réseau d’un navigateur ne montre le vote de personne d’autre.',
-    },
-    {
       question: 'Puis-je garder une salle privée ?',
       answer:
         'Oui. Verrouillez-la avec un mot de passe. Le lien d’invitation le contient ; qui n’a que le numéro ou le nom doit le saisir.',
-    },
-    {
-      question: 'Pouvons-nous l’héberger sur notre propre serveur ?',
-      answer:
-        'Oui. Un fichier compose démarre la salle, l’API et PostgreSQL. La page d’auto-hébergement donne les commandes.',
     },
     {
       question: 'Qu’enregistre-t-il à mon sujet ?',
@@ -261,20 +272,15 @@ export const landingFr: LandingWords = {
     },
   ],
   demo: {
-    room: 'Équipe Alpha',
-    topic: 'Paiement : payer avec une carte enregistrée',
-    queue: ['Exporter le rapport de sprint en CSV', 'Mode sombre pour la page des réglages'],
-    topics: {
-      reveal: 'Recherche par numéro de client',
-      grow: 'Planification trimestrielle : équipe paiements',
-      decks: 'E-mails d’accueil pour les nouvelles équipes',
-      invite: 'Notes de version dans l’application',
-    },
-    slug: 'team-alpha',
-    password: 'orbit-42',
+    room: 'Team Alpha',
+    you: 'Vous',
+    topics: [
+      'Corriger la coquille de l’e-mail de bienvenue',
+      'Exporter le rapport de sprint en CSV',
+      'Se connecter avec un compte Google',
+    ],
   },
   band: {
-    title: 'Votre prochaine estimation commence ici',
-    text: 'Un clic, un lien à partager, sans compte.',
+    title: 'Amenez votre équipe à la table.',
   },
 }

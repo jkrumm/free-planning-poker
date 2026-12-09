@@ -1,30 +1,24 @@
 ---
 /**
- * The landing page (docs/v9/UX.md, The marketing site) in one of its languages, top to bottom: the hero, a live table
- * with the three ways in beside it; the five claims; the bento grid of live tiles; how a round works; open source; the
- * questions; and a closing call to action. Every word is in the HTML, from src/strings.landing.<locale>.ts; the
- * islands' tables speak the room's catalogue (catalogue.ts). The list of the published languages appears once there is
- * a second one; nothing redirects by the browser's language.
+ * The landing page (docs/v9/UX.md, The marketing site) in one of its languages, as a game first
+ * (docs/v9/research/r28-landing-2026.md, direction B): the hero invites the visitor to play one round at the real table
+ * against three bots, and the round's outcome leads into the call to action. Then, short: how it works with a team,
+ * what anyone can check, the free tier with its limits, the questions, and the two doors in (start a table, join one).
+ * Every word is in the HTML, from src/strings.landing.<locale>.ts; the game's table speaks the room's catalogue
+ * (catalogue.ts). The list of the published languages appears once there is a second one; nothing redirects by the
+ * browser's language.
  *
- * Loading order: the hero's static frame (the island's server render, at the size the island keeps), the ways in and
- * the claims are HTML and CSS. One module script, loaded at first paint, wires the ways in. The hero's island loads when
- * it is visible, which is at once; each tile's island loads only when the tile scrolls into view (client:visible).
+ * Loading order: the hero's text and the table before anyone has voted (the island's server render) are HTML and CSS.
+ * One module script, loaded at first paint, wires the ways in. The game's island loads when it is visible, which is
+ * at once, and nothing moves until the visitor plays.
  */
-import { SiteBento, SiteCallToAction, SiteFeature, SiteField, SiteForm, SiteHero, SiteSubmit } from 'basalt-ui/static'
+import { BLOCK_FRAME, SiteField, SiteForm, SiteHero, SiteSubmit } from 'basalt-ui/static'
 import { landingMessages } from './catalogue.ts'
-import { DecksTile } from './decks-tile.tsx'
-import { demoFrames } from './frames.ts'
-import { GrowTile } from './grow-tile.tsx'
-import { HeroTable } from './hero-island.tsx'
-import { formatMessage } from './icu.ts'
-import { insightFigures } from './insights.ts'
-import { InsightsTile } from './insights-tile.tsx'
-import { InviteTile } from './invite-tile.tsx'
-import { RevealTile } from './reveal-tile.tsx'
+import { gameTopics } from './frames.ts'
+import { Game } from './game.tsx'
 import Questions from '../schema/questions.astro'
 import SoftwareApplication from '../schema/software-application.astro'
 import Base from '../../layouts/base.astro'
-import { siteOrigin } from '../../lib/site.ts'
 import type { LandingLocale } from '../../data/landing-languages.ts'
 import { landingLanguage, publishedLanguages } from '../../lib/landing.ts'
 import { landingStrings } from '../../strings.landing.ts'
@@ -38,19 +32,8 @@ const language = landingLanguage(locale)
 const published = publishedLanguages()
 const { chrome, landing: words } = landingStrings[locale]
 const messages = landingMessages(language.catalogue)
-const figures = insightFigures()
-const frames = demoFrames(words.demo)
-const agreed = formatMessage(
-  words.features.insights.summary,
-  {
-    label: messages.insights.consensus,
-    value: formatMessage(words.features.insights.agreed, { agreed: figures.agreed, rounds: figures.rounds }, language.tag),
-  },
-  language.tag,
-)
-const inviteLink = `${new URL(siteOrigin).host}/room/${words.demo.slug}#${encodeURIComponent(words.demo.password)}`
-const tile = words.features
-const stepTitle = (no: number, title: string) => formatMessage(words.round.step, { no, title }, language.tag)
+const topics = gameTopics(words.demo)
+const two = (no: number) => String(no).padStart(2, '0')
 ---
 
 <Base
@@ -66,141 +49,136 @@ const stepTitle = (no: number, title: string) => formatMessage(words.round.step,
     language={language.tag}
     path={language.path}
   />
-  <SiteHero
-    eyebrow={words.hero.eyebrow}
-    title={words.hero.title}
-    description={words.hero.description}
-    actions={[{ href: words.start.href, label: words.start.text, primary: true }]}
-  >
-    <div class="flex flex-col gap-6" data-ways>
-      <section class="flex flex-col gap-2" data-join aria-labelledby="join-heading">
-        <h2 id="join-heading" class="font-head text-md font-semibold">{words.join.heading}</h2>
-        <SiteForm action={words.back.href} method="get">
-          <SiteField label={words.join.label} name="join" type="text" autoComplete="off" description={words.join.hint} />
-          <p id="join-error" class="text-sm" role="alert" data-join-error hidden>{words.join.invalid}</p>
-          <SiteSubmit>{words.join.submit}</SiteSubmit>
-        </SiteForm>
-      </section>
-      <nav class="flex flex-col gap-2" data-back aria-label={words.back.heading}>
-        <h2 class="font-head text-md font-semibold" data-back-rooms hidden>{words.back.heading}</h2>
-        <ul class="flex flex-col gap-1" data-back-list data-back-rooms hidden></ul>
-        <a href={words.back.href}>{words.back.all}</a>
-      </nav>
-      {
-        published.length > 1 && (
-          <nav class="flex flex-wrap gap-x-3 gap-y-1 text-sm" aria-label={words.languages} data-languages>
-            {published.map((other) => (
-              <a
-                href={other.path}
-                hreflang={other.tag}
-                lang={other.tag}
-                aria-current={other.locale === locale ? 'page' : undefined}
-              >
-                {other.name}
-              </a>
-            ))}
-          </nav>
-        )
-      }
-    </div>
-    <figure slot="media" class="flex flex-col gap-2" data-hero>
-      <HeroTable client:visible frames={frames.hero} words={messages.app} locale={language.tag} />
-      <figcaption class="text-sm text-muted-foreground">{words.hero.figure}</figcaption>
+  <SiteHero title={words.hero.title} description={words.hero.description}>
+    <figure slot="media" data-hero>
+      <Game client:visible topics={topics} table={messages.app} words={words.game} locale={language.tag} />
     </figure>
   </SiteHero>
 
-  <div id="privacy">
-    <SiteBento title={words.claims.heading} description={words.claims.description}>
-      {
-        words.claims.items.map((item, nth) => (
-          <SiteFeature title={item.claim} description={item.fact} span={nth === 3 ? 'wide' : undefined} />
-        ))
-      }
-    </SiteBento>
-  </div>
+  <section id="how-it-works" class="@container">
+    <div class:list={[BLOCK_FRAME, 'flex flex-col gap-8 py-12 @wide:py-16']}>
+      <div class="flex max-w-[60ch] flex-col gap-2">
+        <h2 class="font-head text-lg font-semibold text-balance text-foreground @wide:text-display">
+          {words.round.heading}
+        </h2>
+        <p class="text-sm text-muted-foreground @wide:text-base">{words.round.description}</p>
+      </div>
+      <ol class="grid grid-cols-[minmax(0,1fr)] gap-6 @wide:grid-cols-3 @wide:gap-8">
+        {
+          words.round.steps.map((step, nth) => (
+            <li class="flex flex-col gap-2 border-t border-border pt-4">
+              <span class="font-mono text-xs tracking-wider text-muted-foreground" aria-hidden="true">
+                {two(nth + 1)}
+              </span>
+              <h3 class="font-head text-md font-semibold text-foreground @wide:text-lg">{step.title}</h3>
+              <p class="max-w-[60ch] text-sm text-muted-foreground @wide:text-base">{step.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
 
-  <div id="features">
-    <SiteBento title={tile.heading} description={tile.description}>
-      <SiteFeature title={tile.reveal.title} description={tile.reveal.text} span="tall">
-        <div data-tile="reveal"><RevealTile client:visible frames={frames.reveal} words={messages.app} locale={language.tag} /></div>
-      </SiteFeature>
-      <SiteFeature title={tile.grow.title} description={tile.grow.text} span="tall">
-        <div data-tile="grow"><GrowTile client:visible frames={frames.grow} words={messages.app} locale={language.tag} /></div>
-      </SiteFeature>
-      <SiteFeature title={tile.decks.title} description={tile.decks.text} span="tall">
-        <div data-tile="decks">
-          <DecksTile
-            client:visible
-            frame={frames.decks}
-            words={messages.app}
-            locale={language.tag}
-            label={tile.decks.switch}
-            names={tile.decks.names}
-          />
-        </div>
-      </SiteFeature>
-      <SiteFeature title={tile.insights.title} description={tile.insights.text} span="wide">
-        <div data-tile="insights" class="w-full">
-          <InsightsTile
-            client:visible
-            words={messages.insights}
-            figures={figures}
-            agreed={agreed}
-            topics={tile.insights.topics}
-            locale={language.tag}
-          />
-        </div>
-      </SiteFeature>
-      <SiteFeature title={tile.invite.title} description={tile.invite.text}>
-        <div data-tile="invite">
-          <InviteTile
-            client:visible
-            frame={frames.invite}
-            words={messages.app}
-            invite={messages.access}
-            locale={language.tag}
-            link={inviteLink}
-            password={words.demo.password}
-          />
-        </div>
-      </SiteFeature>
-    </SiteBento>
-  </div>
+  <section id="privacy" class="@container">
+    <div class:list={[BLOCK_FRAME, 'flex flex-col gap-8 py-12 @wide:py-16']}>
+      <div class="flex max-w-[60ch] flex-col gap-2">
+        <h2 class="font-head text-lg font-semibold text-balance text-foreground @wide:text-display">
+          {words.open.heading}
+        </h2>
+        <p class="text-sm text-muted-foreground @wide:text-base">{words.open.description}</p>
+      </div>
+      <ul class="grid grid-cols-[minmax(0,1fr)] gap-4 @wide:grid-cols-2">
+        {
+          words.open.items.map((item) => (
+            <li class="flex flex-col gap-2 rounded-card bg-card-face p-5 shadow-card">
+              <h3 class="font-head text-md font-semibold text-foreground @wide:text-lg">{item.claim}</h3>
+              <p class="max-w-[60ch] flex-1 text-sm text-muted-foreground @wide:text-base">{item.fact}</p>
+              <a class="text-sm focus-ring inline-flex min-h-6 items-center self-start rounded-chip px-1 -mx-1 font-medium text-brand no-underline underline-offset-4 hover:underline" href={item.link.href}>
+                {item.link.text}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
 
-  <div id="how-it-works">
-    <SiteBento title={words.round.heading} description={words.round.description}>
-      {
-        words.round.steps.map((step, nth) => (
-          <SiteFeature
-            title={stepTitle(nth + 1, step.title)}
-            description={step.text}
-            span={nth === 1 || nth === 2 ? 'wide' : undefined}
-          />
-        ))
-      }
-    </SiteBento>
-  </div>
-
-  <div id="open-source">
-    <SiteCallToAction
-      title={words.open.heading}
-      description={words.open.text}
-      actions={[
-        { href: words.open.repository.href, label: words.open.repository.text },
-        { href: words.open.selfHosting.href, label: words.open.selfHosting.text },
-        { href: words.open.licence.href, label: words.open.licence.text },
-      ]}
-    />
-  </div>
+  <section id="features" class="@container">
+    <div class:list={[BLOCK_FRAME, 'flex flex-col gap-8 py-12 @wide:py-16']}>
+      <div class="flex max-w-[60ch] flex-col gap-2">
+        <h2 class="font-head text-lg font-semibold text-balance text-foreground @wide:text-display">
+          {words.free.heading}
+        </h2>
+        <p class="text-sm text-muted-foreground @wide:text-base">{words.free.description}</p>
+      </div>
+      <dl class="grid grid-cols-[minmax(0,1fr)] border-t border-border @wide:grid-cols-[1fr_3fr]">
+        {
+          words.free.rows.map((row) => (
+            <div class="grid grid-cols-subgrid gap-1 border-b border-border py-4 @wide:col-span-2 @wide:gap-8">
+              <dt class="text-sm font-medium text-foreground @wide:text-base">{row.what}</dt>
+              <dd class="max-w-[60ch] text-sm text-muted-foreground @wide:text-base">{row.detail}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="text-sm">
+        <a class="focus-ring inline-flex min-h-6 items-center self-start rounded-chip px-1 -mx-1 font-medium text-brand no-underline underline-offset-4 hover:underline" href={words.free.roadmap.href}>{words.free.roadmap.text}</a>
+      </p>
+    </div>
+  </section>
 
   <Questions questions={words.questions} list="details" title={words.questionsTitle} />
 
-  <div data-cta="footer">
-    <SiteCallToAction
-      title={words.band.title}
-      description={words.band.text}
-      actions={[{ href: words.start.href, label: words.start.text, primary: true }]}
-    />
-  </div>
+  <section class="@container bg-card" data-cta="footer">
+    <div
+      class:list={[
+        BLOCK_FRAME,
+        'grid grid-cols-[minmax(0,1fr)] gap-10 py-12 @wide:grid-cols-2 @wide:gap-16 @wide:py-16',
+      ]}
+    >
+      <div class="flex flex-col items-start gap-4">
+        <h2 class="font-head text-lg font-semibold text-balance text-foreground @wide:text-display">
+          {words.band.title}
+        </h2>
+        <a
+          class="focus-ring inline-flex h-10 items-center rounded-ctrl bg-primary px-4 text-sm font-medium text-primary-foreground no-underline hover:bg-primary/90"
+          href={words.start.href}
+        >
+          {words.game.start.text}
+        </a>
+      </div>
+      <div class="flex flex-col gap-6" data-ways>
+        <section class="flex flex-col gap-2" data-join aria-labelledby="join-heading">
+          <h3 id="join-heading" class="font-head text-md font-semibold @wide:text-lg">{words.join.heading}</h3>
+          <SiteForm action={words.back.href} method="get">
+            <SiteField label={words.join.label} name="join" type="text" autoComplete="off" description={words.join.hint} />
+            <p id="join-error" class="text-sm" role="alert" data-join-error hidden>{words.join.invalid}</p>
+            <SiteSubmit>{words.join.submit}</SiteSubmit>
+          </SiteForm>
+        </section>
+        <nav class="flex flex-col gap-2" data-back aria-label={words.back.heading}>
+          <h3 class="font-head text-md font-semibold @wide:text-lg" data-back-rooms hidden>{words.back.heading}</h3>
+          <ul class="flex flex-col gap-1" data-back-list data-back-rooms hidden></ul>
+          <a class="text-sm focus-ring inline-flex min-h-6 items-center self-start rounded-chip px-1 -mx-1 font-medium text-brand no-underline underline-offset-4 hover:underline" href={words.back.href}>{words.back.all}</a>
+        </nav>
+        {
+          published.length > 1 && (
+            <nav class="flex flex-wrap gap-x-3 gap-y-1 text-sm" aria-label={words.languages} data-languages>
+              {published.map((other) => (
+                <a
+                  href={other.path}
+                  hreflang={other.tag}
+                  lang={other.tag}
+                  aria-current={other.locale === locale ? 'page' : undefined}
+                >
+                  {other.name}
+                </a>
+              ))}
+            </nav>
+          )
+        }
+      </div>
+    </div>
+  </section>
   <script src="./ways.client.ts"></script>
 </Base>
