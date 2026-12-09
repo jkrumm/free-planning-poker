@@ -5,7 +5,15 @@ import { useNavigate } from '@tanstack/react-router'
 import { Alert } from 'basalt-ui/ui/alert'
 import { cn, vars } from 'basalt-ui/core/cn'
 import { Button } from 'basalt-ui/ui/button'
-import { Fragment, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import {
+  Fragment,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { useAppEnv } from '../app-env.tsx'
 import { routeErrorRecorder } from '../features/errors/capture.ts'
 import { usePrefs } from '../prefs.ts'
@@ -27,6 +35,22 @@ import { type CommandGate, RoomContextProvider, type RoomContextValue } from './
 import { OPEN_STATUSES, SHELL_SCREENS } from './status.tsx'
 import { useRoom } from './use-room.ts'
 
+/** The bar's box: it sticks to the top of the window and says its height, measured before the first paint. */
+function StickyBar(props: {
+  readonly onHeight: (px: number) => void
+  readonly children: ReactNode
+}) {
+  const box = useRef<HTMLDivElement>(null)
+  const { height } = useBoxSize(box)
+  const { onHeight } = props
+  useLayoutEffect(() => onHeight(height), [height, onHeight])
+  return (
+    <div ref={box} className="sticky top-0 z-bar">
+      {props.children}
+    </div>
+  )
+}
+
 // What lies over the table follows it: the sheets, and the command palette with its keys.
 const RoomPalette = deferred(() => import('./palette.tsx'), 'RoomPalette')
 const PanelSheet = deferred(() => import('./sheets.tsx'), 'PanelSheet')
@@ -35,7 +59,7 @@ const ToastHost = deferred(() => import('./toasts.ts'), 'ToastHost')
 // The rail's icons, its panel and the table's slide (motion) follow the table too; the shell keeps their boxes.
 const PanelRail = deferred(() => import('./panel-rail/rail.tsx'), 'PanelRail')
 const RailPanel = deferred(() => import('./panel-rail/rail-panel.tsx'), 'RailPanel')
-const TableSlide = deferred(() => import('./panel-rail/rail-panel.tsx'), 'TableSlide')
+const PanelSlide = deferred(() => import('./panel-rail/rail-panel.tsx'), 'PanelSlide')
 
 /** How long a passing notice stays above the table. */
 const NOTICE_MS = 6_000
@@ -96,6 +120,8 @@ export function RoomShell(props: {
   const slide = useRef<HTMLDivElement>(null)
   // The width while the handle moves; stored once it is let go.
   const [dragged, setDragged] = useState<number | null>(null)
+  // The bar's height, for the panel and the rail's icons under it.
+  const [barHeight, setBarHeight] = useState(0)
   // The session the refusal answers: a result that lands after a switch is not the new room's.
   const [notice, setNotice] = useState<{
     readonly kind: 'offline' | 'refused'
@@ -348,15 +374,27 @@ export function RoomShell(props: {
             </PhoneFrame>
           ) : (
             <>
-              <RoomBar
-                title={title}
-                narrow={!railed}
-                settings={!railed || !open}
-                feedback={feedback}
-                onOpenPanel={context.openPanel}
-                onOpenPalette={() => setPaletteOpen(true)}
-              />
-              <div className="relative flex flex-1">
+              {/* The bar stays at the top of the window: the panel under it is the window's height less the bar's, so
+                  it never reaches past the window's bottom edge or under the bar. */}
+              <StickyBar onHeight={setBarHeight}>
+                <RoomBar
+                  title={title}
+                  narrow={!railed}
+                  settings={!railed || !open}
+                  feedback={feedback}
+                  onOpenPanel={context.openPanel}
+                  onOpenPalette={() => setPaletteOpen(true)}
+                />
+              </StickyBar>
+              {/* Isolated, so the panel's and the rail's layers stay under the bar's; clipped, so a panel that slides in
+                  from the rail never widens the page. */}
+              <div
+                className="relative isolate flex flex-1 overflow-x-clip"
+                style={vars({
+                  '--rail-top': `${barHeight}px`,
+                  '--rail-h': `calc(100dvh - ${barHeight}px)`,
+                })}
+              >
                 <main className="relative flex min-w-0 flex-1 flex-col gap-4 p-4">
                   {notices}
                   {/* The connection's notice and a poke lie over the table's top margin: nothing moves when they come or go. The
@@ -391,16 +429,16 @@ export function RoomShell(props: {
                   // panel in the page, so Tab goes from an icon into the panel it opened, and is drawn after it, at the edge.
                   <aside
                     aria-label={t`Panels`}
-                    className="order-last w-14 shrink-0 border-s border-border"
+                    className="relative z-chrome order-last w-14 shrink-0 border-s border-border bg-background"
                   >
-                    <div className="sticky top-0 flex justify-center py-2">
+                    <div className="sticky top-(--rail-top) flex justify-center py-2">
                       {open ? <PanelRail open={shownPanel} onToggle={rail.togglePanel} /> : null}
                     </div>
                   </aside>
                 ) : null}
                 {shownPanel === null ? null : (
                   // The panel's box: its width is laid out at once, so the table takes its final width in one layout and
-                  // slides there (TableSlide). From 1280 px it stands beside the table, below it lies over the table.
+                  // slides there (PanelSlide). From 1280 px it stands beside the table, below it lies over the table.
                   <aside
                     ref={panelBox}
                     aria-label={panelTitle}
@@ -416,7 +454,7 @@ export function RoomShell(props: {
                       pushes ? 'shrink-0' : 'absolute inset-y-0 end-14 z-panel shadow-overlay',
                     )}
                   >
-                    <div className="sticky top-0 h-dvh max-h-full">
+                    <div className="sticky top-(--rail-top) h-(--rail-h)">
                       <RailPanel
                         id={shownPanel}
                         title={panelTitle}
@@ -432,7 +470,13 @@ export function RoomShell(props: {
                   </aside>
                 )}
               </div>
-              <TableSlide target={slide} pushed={pushed} open={rail.open} />
+              <PanelSlide
+                table={slide}
+                panel={panelBox}
+                width={panelWidth}
+                pushed={pushed}
+                open={rail.open}
+              />
             </>
           )}
           {drawn || panel !== null ? (

@@ -208,7 +208,11 @@ async function capture(page: Page, item: Case, path: string) {
       box = await card.boundingBox()
     }
     if (box === null || view === null) throw new Error(`the ${panel} panel is not on the page`)
-    const top = Math.max(box.y, 0)
+    // The bar sticks over the top of the page: the panel's picture starts under it.
+    const barBottom = await page
+      .locator('[data-testid="room"] header')
+      .evaluate((header) => header.getBoundingClientRect().bottom)
+    const top = Math.max(box.y, barBottom)
     const bottom = Math.min(box.y + box.height, view.height)
     return page.screenshot({
       ...options,

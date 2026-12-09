@@ -5,6 +5,8 @@ seat:
 lane: ui
 needs:
   - v9-room-verdict-2
+issue: 6078
+outcome: done
 facts:
   why: |-
     Owner's second verdict on the matured room (Issue 5847, 2026-12-09, "changes"; docs/v9/evidence/room-verdict-2.md, section Verdict), note 5: "Sidebar e.g. Auswertung is way too high even though scrollable, Insights reaches over the screen's max height. Bug in Basalt or our usage? The sidebar also should have a better hover tooltip explaining the icon, not this HTML tooltip; not sure why we even use that at all in BasaltUI and don't have a lint rule prohibiting that and encouraging a proper tooltip. Opening it is also jumpy and badly animated, the content appears jumpy." Facts: the rail's buttons set the native title attribute (apps/room/src/shell/panel-rail/rail.tsx:115, title={t`${name} (${shortcut})`}); the panel body is a ScrollArea with max-h-full inside a flex column (apps/room/src/shell/panel-rail/rail-panel.tsx:71-109), and the Insights content is a stack of cards whose charts take a fixed box height (apps/room/src/features/insights/cards.tsx:71,88,116); the content fades in with motion (rail-panel.tsx:98-103) while the panel's width pushes the table. The owner did not answer the rail question; his note 5 holds the rail back, so this row is a need of v9-rail-upstream.

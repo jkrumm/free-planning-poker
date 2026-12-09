@@ -3,11 +3,32 @@
  * native title and shows the room's own tip, and the opening has its content in place when the table's slide ends.
  */
 import { expect, type Page, test } from '@playwright/test'
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { STATES } from './cases.ts'
 import { mount } from './mount.ts'
+import { SHOTS_DIR } from './paths.ts'
 
 const STATE = STATES.find((state) => state.feature === 'rail' && state.name === 'insights')!
 const CASE = { state: STATE, width: 1280, theme: 'light', locale: 'en' } as const
+
+/** Resolves once the table has stood still for twenty frames: a slide has ended. */
+const settled = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        let last = Number.NaN
+        let still = 0
+        const tick = () => {
+          const left = document.querySelector('[data-testid="table"]')!.getBoundingClientRect().left
+          still = left === last ? still + 1 : 0
+          last = left
+          if (still >= 20) done()
+          else requestAnimationFrame(tick)
+        }
+        tick()
+      }),
+  )
 
 /** The bar, the panel's title and its scroll region, as laid out now. */
 async function measure(page: Page) {
@@ -19,7 +40,7 @@ async function measure(page: Page) {
     )!
     return {
       window: window.innerHeight,
-      barBottom: rect('[data-testid="room"] > header').bottom,
+      barBottom: rect('[data-testid="room"] header').bottom,
       titleTop: rect('[data-testid="panel-title"]').top,
       areaBottom: area.getBoundingClientRect().bottom,
       scrollable: area.scrollHeight - area.clientHeight,
@@ -145,14 +166,7 @@ test('the content stands in place in the first frame of the opening, and nothing
   await page.locator('[data-testid="rail"] [data-panel="insights"]').click()
   await expect(page.getByTestId('panel')).toBeHidden()
   // The closing slide ends before the opening is measured.
-  await page.waitForFunction(() => {
-    const table = document.querySelector('[data-testid="table"]')!.getBoundingClientRect().left
-    const w = window as never as { rest?: number; at?: number }
-    if (w.rest === table) return performance.now() - w.at! > 400
-    w.rest = table
-    w.at = performance.now()
-    return false
-  })
+  await settled(page)
   const frames = await opening(page)
   const shown = frames.filter((frame) => frame.panel > 0)
   expect(shown.length).toBeGreaterThan(0)
@@ -171,4 +185,55 @@ test('the content stands in place in the first frame of the opening, and nothing
     new Set(after.map((frame) => frame.content)).size,
     'no layout step once the slide ended',
   ).toBe(1)
+})
+
+test('the opening, frame by frame, is written as a contact sheet', async ({ page }) => {
+  await mount(page, { ...CASE, motion: 'full' })
+  await page.locator('[data-testid="rail"] [data-panel="insights"]').click()
+  await expect(page.getByTestId('panel')).toBeHidden()
+  await settled(page)
+  const cdp = await page.context().newCDPSession(page)
+  const frames: { readonly data: string; readonly at: number }[] = []
+  cdp.on('Page.screencastFrame', (frame) => {
+    frames.push({ data: frame.data, at: frame.metadata.timestamp ?? 0 })
+    void cdp.send('Page.screencastFrameAck', { sessionId: frame.sessionId })
+  })
+  await cdp.send('Page.startScreencast', {
+    format: 'jpeg',
+    quality: 80,
+    maxWidth: 640,
+    maxHeight: 400,
+    everyNthFrame: 1,
+  })
+  await page.locator('[data-testid="rail"] [data-panel="insights"]').click()
+  await expect(page.getByTestId('insights')).toHaveAttribute('data-phase', 'ready')
+  await settled(page)
+  await cdp.send('Page.stopScreencast')
+  expect(frames.length, 'the screencast saw the opening move').toBeGreaterThan(8)
+  // The frames from the first one that shows the panel, twelve of them evenly over the opening.
+  const from = frames.findIndex(
+    (frame, index) => index > 0 && frame.data !== frames[index - 1]!.data,
+  )
+  const span = frames.slice(Math.max(from, 0))
+  const picks = Array.from(
+    { length: 12 },
+    (_, index) => span[Math.min(span.length - 1, Math.round((index * (span.length - 1)) / 11))]!,
+  )
+  const start = picks[0]!.at
+  const cells = picks
+    .map(
+      (frame) =>
+        `<figure style="margin:0"><img width="640" src="data:image/jpeg;base64,${frame.data}"/><figcaption>+${Math.round((frame.at - start) * 1000)} ms</figcaption></figure>`,
+    )
+    .join('')
+  const sheet = await page.context().newPage()
+  await sheet.setViewportSize({ width: 1940, height: 1380 })
+  await sheet.setContent(
+    `<body style="margin:8px;background:#fff;font:14px sans-serif"><div style="display:grid;grid-template-columns:repeat(3,640px);gap:8px">${cells}</div></body>`,
+  )
+  writeFileSync(
+    join(SHOTS_DIR, 'rail-opening-frames.jpg'),
+    await sheet.screenshot({ fullPage: true, type: 'jpeg', quality: 72 }),
+  )
+  await sheet.close()
 })

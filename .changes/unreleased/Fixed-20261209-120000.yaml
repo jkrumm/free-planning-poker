@@ -1,0 +1,3 @@
+kind: Fixed
+body: 'The side panel now ends where the window ends and never lies under the bar, so the last cards of Insights can be reached; the bar stays at the top of the window. The rail icons show the room tip (name, a line, the key) instead of the browser tooltip, and a panel slides in from the rail with the table instead of appearing at once.'
+time: 2026-12-09T12:00:00+01:00

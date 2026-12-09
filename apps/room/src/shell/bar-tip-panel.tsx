@@ -103,6 +103,7 @@ export function BarTipPanel(
     <Popover open onOpenChange={(next) => (next ? undefined : close())} present="popup">
       <PopoverContent
         anchor={anchor}
+        {...(props.side === undefined ? {} : { side: props.side })}
         aria-label={props.name}
         data-testid="bar-tip"
         initialFocus={false}

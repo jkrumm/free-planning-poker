@@ -35,6 +35,14 @@ export function RailPanel(props: {
   const { t } = useLingui()
   const features = useFeatures()
   const reduced = useReducedMotion()
+  const scroll = useRef<HTMLDivElement>(null)
+  // Another panel's content starts at its top, not where the last one was scrolled to.
+  const shown = useRef(props.id)
+  useLayoutEffect(() => {
+    if (shown.current === props.id) return
+    shown.current = props.id
+    if (scroll.current !== null) scroll.current.scrollTop = 0
+  }, [props.id])
   const panel = features.find((feature) => feature.id === props.id)?.panel
   const { title } = props
   const back = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -93,7 +101,7 @@ export function RailPanel(props: {
         <div className="min-h-0 flex-1">
           {/* Unnamed: the panel's aside carries the name, and a named area that fits keeps its label without a role
               (upstream:5979). */}
-          <ScrollArea className="max-h-full">
+          <ScrollArea ref={scroll} className="max-h-full">
             <AnimatePresence initial={false} mode="popLayout">
               <motion.div
                 key={props.id}
@@ -114,14 +122,19 @@ export function RailPanel(props: {
 }
 
 /**
- * Slides the table to its new place when a docked panel opens or closes. The table is laid out once, at its final width,
- * and moves there from where it stood: half the panel's width, because the table centres in its box. No frame lays out
- * the ring of seats again. Reduced motion moves nothing, and neither does a room that grows or shrinks past 1280 px.
+ * Moves what an opening or a close moves, in one spring. The table is laid out once, at its final width, and moves there
+ * from where it stood: half the panel's width, because the table centres in its box, so no frame lays out the ring of seats
+ * again. The panel's box is laid out at its place with its content in it, and slides in from the rail, so the panel's edge
+ * and the table's are the same edge all the way. Reduced motion moves nothing: the panel fades in. A room that grows or
+ * shrinks past 1280 px, and a drag of the handle, move nothing.
  */
-export function TableSlide(props: {
-  readonly target: RefObject<HTMLElement | null>
+export function PanelSlide(props: {
+  readonly table: RefObject<HTMLElement | null>
+  readonly panel: RefObject<HTMLElement | null>
+  /** The width the panel's box has beside or over the table. */
+  readonly width: number
   readonly pushed: number
-  /** The panel the person has open (the model's, whatever the width): only its change slides the table. */
+  /** The panel the person has open (the model's, whatever the width): only its change slides. */
   readonly open: string | null
 }) {
   const reduced = useReducedMotion()
@@ -129,17 +142,30 @@ export function TableSlide(props: {
   useLayoutEffect(() => {
     const before = was.current
     was.current = { pushed: props.pushed, open: props.open }
-    const element = props.target.current
-    // Only an open or a close slides; a drag of the handle follows the pointer, a resize lays out at once.
+    // Only an open or a close; a switch between panels and a drag of the handle lay out at once.
     const toggled = (before.open === null) !== (props.open === null)
-    if (element === null || reduced || !toggled || (before.pushed === 0) === (props.pushed === 0))
-      return
-    const controls = animate(
-      element,
-      { x: [(props.pushed - before.pushed) / 2, 0] },
-      MOTION_SPRING.standard,
-    )
-    return () => controls.stop()
-  }, [props.pushed, props.open, props.target, reduced])
+    if (!toggled || (reduced && props.open === null)) return
+    const stops: { stop: () => void }[] = []
+    const table = props.table.current
+    if (table !== null && !reduced && (before.pushed === 0) !== (props.pushed === 0))
+      stops.push(
+        animate(table, { x: [(props.pushed - before.pushed) / 2, 0] }, MOTION_SPRING.standard),
+      )
+    // A close leaves no box to move: it is gone in the commit that closes it.
+    const panel = props.panel.current
+    if (panel !== null && props.open !== null)
+      stops.push(
+        reduced
+          ? animate(
+              panel,
+              { opacity: [0, 1] },
+              { duration: MOTION_DURATION.fast, ease: MOTION_EASE_STANDARD },
+            )
+          : animate(panel, { x: [props.width, 0] }, MOTION_SPRING.standard),
+      )
+    return () => {
+      for (const controls of stops) controls.stop()
+    }
+  }, [props.pushed, props.open, props.width, props.table, props.panel, reduced])
   return null
 }

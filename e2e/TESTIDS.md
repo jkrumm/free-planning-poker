@@ -31,7 +31,7 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `help` | button in the bar from 700 px of room width and in the phone frame: open Shortcuts and Send feedback |
 | `help-shortcuts` | its item: open the command palette |
 | `help-feedback` | its item: open the feedback panel |
-| `bar-tip` | the tip of an icon in the bar, on hover and keyboard focus: its name, a line and its key |
+| `bar-tip` | the tip of an icon in the bar or of the rail's icons, on hover and keyboard focus: its name, a line and its key |
 | `rail`, `open-panel` | the icon rail on the right, from 700 px of room width; its buttons carry `data-panel`; `open-panel` is its button that opens a panel (`aria-pressed` while it is open), `data-panel` the panel |
 | `rail-badge` | the count on a rail button: spectators on People, topics without a final value on Topics; `data-count` is the number, absent at zero |
 | `open-palette` | menu item: open the command palette |
