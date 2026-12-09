@@ -63,7 +63,7 @@ Avatars are generated from a random seed in a few shapes and token colours, re-r
 
 **Joining by link.** A single name field; the table follows. A returning visitor is seated at once with the stored name. Someone who joins mid-round sees who has voted and votes in that round.
 
-**Inviting.** One button, always in the header. It copies the link at once and opens a small panel with the link and, where the device has one, the system's share sheet. In a locked room the link includes the password, and the panel shows it for reading aloud. While you are alone, the invitation is the centre of the table.
+**Inviting.** One button, always in the header. It copies the link at once and opens a small panel with the link and, where the device has one, the system's share sheet. In a locked room the link includes the password, and the panel shows it for reading aloud. While you are alone, the invitation is the centre of the table until the cards are revealed; the revealed cards gather there in its place.
 
 **A round.** The topic sits in the round bar and is editable in place. Players choose a card with a click, with the arrow keys and Enter, or by typing its value: `5` votes the 5, `1` then `3` within 600 ms votes the 13, `q` votes `?` and `c` the break card. A deck of letters has no value keys. `X` takes the vote back, `R` resets the round (after the reveal: vote again), `N` goes to the next topic, `E` edits the topic and `Esc` cancels the countdown. The bar shows "7 of 9 voted" as a segmented meter. After 20 seconds it names who is missing, and anyone at the table, a spectator included, can poke them. Reveal with the button or Enter; with auto reveal on, a three-second ring starts when the last active player votes, and anyone at the table can cancel it.
 
