@@ -4,24 +4,27 @@
  */
 import { sql } from 'drizzle-orm'
 import { startServerProcess } from 'basalt-server/test'
-import { composeApi } from '../src/app/compose.ts'
-import { createDb, type DbClient, runMigrations } from '../src/db/client.ts'
+import { Effect, ManagedRuntime } from 'effect'
+import { ApiOptions, apiLayer, type Deps } from '../src/app/compose.ts'
+import type { Env } from '../src/env.ts'
 import { rowsOf } from '../src/db/sql.ts'
 import { parseEnv } from '../src/env.ts'
 import { createApiTelemetry } from '../src/telemetry.ts'
 import { serveBun } from '../src/ws/bun.transport.ts'
 import type { ServerFrame } from '@fpp/room-core/types'
 import { ORIGIN, type TestClient } from './contract/client.ts'
+import type { DbClient } from './db.ts'
 import { ENV } from './support.ts'
 
-const MIGRATIONS = new URL('../drizzle', import.meta.url).pathname
 const MAIN = new URL('../src/main.ts', import.meta.url).pathname
 
-/** Applies the migrations and returns a client for the test's own queries. */
-export async function prepare(url: string): Promise<DbClient> {
-  const client = createDb({ url, max: 2 })
-  await runMigrations(client.db, MIGRATIONS)
-  return client
+export { type DbClient, prepare } from './db.ts'
+
+/** The API's layer as a runtime, for a test that serves it in this process: `options` for the listener, `close` disposes. */
+export async function composeApi(env: Env, deps: Deps) {
+  const runtime = ManagedRuntime.make(apiLayer(env, deps))
+  const options = await runtime.runPromise(Effect.service(ApiOptions))
+  return { options, close: () => runtime.dispose() }
 }
 
 const envFor = (url: string, port: number) => ({

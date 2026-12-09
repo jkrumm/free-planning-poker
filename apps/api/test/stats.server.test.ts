@@ -5,7 +5,7 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { sql } from 'drizzle-orm'
 import { freePort, startTestDatabase, type TestDatabase, until } from 'basalt-server/test'
-import type { DbClient } from '../src/db/client.ts'
+import type { DbClient } from './db.ts'
 import { STATS_CACHE_CONTROL, type StatsBody } from '../src/http/stats.ts'
 import { prepare, query, startApi } from './api.ts'
 import { FIXTURE_DAYS, seedFixture } from './stat-fixture.ts'

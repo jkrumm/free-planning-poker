@@ -6,7 +6,7 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { sql } from 'drizzle-orm'
 import { freePort, startTestCluster, type TestCluster, until } from 'basalt-server/test'
-import type { DbClient } from '../src/db/client.ts'
+import type { DbClient } from './db.ts'
 import { createRoom, eventOf, prepare, query, roomIdOf, startApi, storedSeq } from './api.ts'
 import { join, ORIGIN, type TestClient, upgradeStatus } from './contract/client.ts'
 
@@ -86,12 +86,14 @@ test(
     )
     await until(
       async () =>
-        (
-          await query<{ n: string }>(
-            db,
-            sql`SELECT count(*) AS n FROM fpp.round WHERE room_id = ${roomId}`,
-          )
-        )[0]?.n === '1',
+        Number(
+          (
+            await query<{ n: bigint }>(
+              db,
+              sql`SELECT count(*) AS n FROM fpp.round WHERE room_id = ${roomId}`,
+            )
+          )[0]?.n,
+        ) === 1,
       'the rounds held during the outage',
       30_000,
     )

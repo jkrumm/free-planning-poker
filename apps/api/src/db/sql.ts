@@ -7,8 +7,12 @@ export const at = (when: Date): SQL => sql`${when.toISOString()}::timestamptz`
 /** A fixed interval literal from holds.ts (a constant of this module, never user input). */
 export const interval = (literal: string): SQL => sql.raw(`interval '${literal}'`)
 
-/** The rows of a raw statement; the bun-sql driver returns them as the array itself. */
-export function rowsOf<Row>(result: unknown): Row[] {
-  if (!Array.isArray(result)) throw new Error('unexpected result shape of a raw statement')
-  return result as Row[]
-}
+/** A value as a `jsonb` parameter: the driver cannot infer the type of an object, so it travels as text. */
+export const jsonb = (value: unknown): SQL => sql`${JSON.stringify(value)}::jsonb`
+
+/**
+ * The rows of a raw statement (`db.execute`). A bigint column arrives as a string and a jsonb column parsed: convert
+ * with `Number()` where a number is meant, and select `::text` where a column has no Drizzle type.
+ */
+export const rowsOf = <Row>(result: { readonly rows: ReadonlyArray<unknown> }): Row[] =>
+  result.rows as Row[]

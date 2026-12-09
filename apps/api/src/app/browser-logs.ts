@@ -40,20 +40,23 @@ export function createBrowserLogs(options: {
   return {
     take: limit.take,
     now: options.now,
-    forward: async (records: readonly BrowserRecord[]) => {
-      const result = await sender.send({
-        signal: 'logs',
-        encoding: 'json',
-        body: logsPayload(records, resource, SERVICE.room),
-      })
-      if (result.outcome === 'accepted' || result.outcome === 'disabled') return
-      if (result.outcome === 'refused') {
-        options.failed(new Error(`the collector answered ${result.status}`))
-      } else if (result.outcome === 'timeout' || result.outcome === 'unreachable') {
-        options.failed(new Error(`the collector was ${result.outcome}: ${result.error}`))
-      } else {
-        options.failed(new Error(`the collector send was ${result.outcome}`))
-      }
-    },
+    forward: (records: readonly BrowserRecord[]) =>
+      sender
+        .send({
+          signal: 'logs',
+          encoding: 'json',
+          body: logsPayload(records, resource, SERVICE.room),
+        })
+        .then((result) => {
+          if (result.outcome === 'accepted' || result.outcome === 'disabled') return undefined
+          if (result.outcome === 'refused') {
+            options.failed(new Error(`the collector answered ${result.status}`))
+          } else if (result.outcome === 'timeout' || result.outcome === 'unreachable') {
+            options.failed(new Error(`the collector was ${result.outcome}: ${result.error}`))
+          } else {
+            options.failed(new Error(`the collector send was ${result.outcome}`))
+          }
+          return undefined
+        }),
   }
 }

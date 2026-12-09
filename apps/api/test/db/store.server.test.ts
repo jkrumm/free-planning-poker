@@ -10,7 +10,7 @@ import {
   touchAddress,
 } from '../../src/db/addresses.ts'
 import { Db, migrateOnStart } from '../../src/db/client.ts'
-import { SNAPSHOT_TTL_MS } from '../../src/db/holds.ts'
+import { SNAPSHOT_TTL_MS } from '../../src/core/holds.ts'
 import {
   claimRoom,
   createRoom,
@@ -27,12 +27,11 @@ import {
   upsertTopics,
   writeQueue,
 } from '../../src/db/topics.ts'
+import { hashVisitor, utcDay } from '../../src/core/visitor.ts'
 import {
   deleteEstimatingDaysBefore,
-  hashVisitor,
   recordEstimatingDay,
   upsertDailyStat,
-  utcDay,
 } from '../../src/db/visitors.ts'
 import { rowsOf } from '../../src/db/sql.ts'
 import { type TestDb, startDb } from '../db.ts'

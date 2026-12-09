@@ -3,16 +3,16 @@
  * first tick of a new UTC day it rolls yesterday once more, and after a stop it catches up on the days it missed. A day
  * is rolled in one transaction under an advisory lock, so while two containers overlap in a handoff only one works.
  */
-import { Effect, Schedule } from 'effect'
-import { type Database, retryWhileDown } from '../db/resilience.ts'
+import * as Effect from 'effect/Effect'
+import * as Schedule from 'effect/Schedule'
+import { guarded, retryWhileDown } from '../db/resilience.ts'
 import { type ComputeDay, firstDayToRoll, rollupDay } from '../db/rollups.ts'
-import { daysFrom } from '../db/stat-calendar.ts'
-import { utcDay } from '../db/visitors.ts'
+import { daysFrom } from '../core/stat-calendar.ts'
+import { utcDay } from '../core/visitor.ts'
 
 const ROLLUP_EVERY = '1 hour'
 
 export type RollupDeps = {
-  readonly database: Database
   readonly now: () => Date
   /** The computation of one day; the rollup's own unless a test brings another. */
   readonly compute?: ComputeDay
@@ -22,13 +22,11 @@ export type RollupDeps = {
 export const rollupTick = (deps: RollupDeps) =>
   Effect.gen(function* () {
     const today = utcDay(deps.now())
-    const first = yield* retryWhileDown(deps.database.run((db) => firstDayToRoll(db, today)))
+    const first = yield* retryWhileDown(guarded(firstDayToRoll(today)))
     const rolled: string[] = []
     for (const day of daysFrom(first, today)) {
       const ran = yield* retryWhileDown(
-        deps.database.run((db) =>
-          rollupDay(db, deps.compute === undefined ? { day } : { day, compute: deps.compute }),
-        ),
+        guarded(rollupDay(deps.compute === undefined ? { day } : { day, compute: deps.compute })),
       )
       if (!ran) return { days: rolled, contended: true }
       rolled.push(day)

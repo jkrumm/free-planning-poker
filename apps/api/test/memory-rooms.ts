@@ -12,7 +12,7 @@ import {
   type MemoryStore,
 } from '@fpp/room-core/sim'
 import type { Slug } from '@fpp/room-core/types'
-import type { RoomDirectory } from '../ws/edge.ts'
+import type { RoomDirectory } from '../src/ws/edge.ts'
 
 export type MemoryRooms = {
   readonly directory: RoomDirectory

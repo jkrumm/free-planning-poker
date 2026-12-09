@@ -1,44 +1,33 @@
 {
-  "$schema": "../../node_modules/@effect/tsgo/oxlint-schema.json",
+  "$schema": "./node_modules/@effect/tsgo/oxlint-schema.json",
   "extends": [
-    "../../node_modules/@effect/tsgo/oxlint-presets/recommended.json",
+    "./node_modules/@effect/tsgo/oxlint-presets/recommended.json",
     "./node_modules/basalt-server/oxlint-effect.json"
   ],
-  "categories": {
-    "correctness": "off"
-  },
+  "ignorePatterns": ["node_modules", "dist", "coverage"],
   "overrides": [
     {
       "files": ["**/src/app/**/*.ts", "**/src/db/**/*.ts", "**/src/jobs/**/*.ts"],
       "rules": {
-        "effecttsgo/floating-effect": "error",
+        "basalt-server-effect/no-try-statement": "error",
+        "effecttsgo/global-fetch": "error",
+        "effecttsgo/global-fetch-in-effect": "error",
         "effecttsgo/global-timers": "error",
         "effecttsgo/global-timers-in-effect": "error",
-        "effecttsgo/global-fetch-in-effect": "error",
-        "effecttsgo/global-date-in-effect": "error",
         "effecttsgo/promise-all-in-effect": "error",
         "effecttsgo/promise-race-in-effect": "error",
         "effecttsgo/try-catch-in-effect-gen": "error",
+        "effecttsgo/new-promise": "error",
+        "effecttsgo/async-function": "error",
+        "effecttsgo/global-date": "error",
+        "effecttsgo/global-date-in-effect": "error",
         "effecttsgo/process-env": "error",
         "effecttsgo/process-env-in-effect": "error",
+        "effecttsgo/extends-native-error": "error",
+        "effecttsgo/floating-effect": "error",
         "effecttsgo/unstable-api-usage": "error"
-      }
-    },
-    {
-      "files": ["../../packages/room-core/src/**/*.ts"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "regex": "^(effect|elysia)(/|$)|^@(effect|elysia(js)?)/",
-                "message": "The core is plain TypeScript: no Effect, no Elysia."
-              }
-            ]
-          }
-        ]
-      }
+      },
+      "excludeFiles": ["**/*.test.ts"]
     }
   ]
 }

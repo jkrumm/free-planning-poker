@@ -7,11 +7,10 @@ import { expect, test } from 'bun:test'
 import { leaksIn, memoryTelemetry } from '@fpp/telemetry/memory'
 import { SERVICE } from '@fpp/telemetry/names'
 import { freePort } from 'basalt-server/test'
-import { createMessages } from '../../src/app/messages.ts'
 import { parseEnv } from '../../src/env.ts'
 import { createApp } from '../../src/http/app.ts'
 import { createApiTelemetry } from '../../src/telemetry.ts'
-import { NO_ROOMS, NO_STATS, ENV, HEALTHY, NO_BROWSER_LOGS } from '../support.ts'
+import { NO_ROOMS, NO_STATS, ENV, HEALTHY, NO_BROWSER_LOGS, messagesApi } from '../support.ts'
 import { deadUrl, startUpstream } from '../upstream.ts'
 
 const MARK = {
@@ -37,7 +36,7 @@ test('a failed contact and a failed feedback export no message text, address, su
       build: { version: 'test', commit: 'test' },
       rooms: NO_ROOMS,
       stats: NO_STATS,
-      messages: createMessages({
+      messages: await messagesApi({
         gateway: { url: gateway.url, secret: 'zq7-gateway-secret' },
         door: { url: deadUrl(await freePort()), secret: 'zq7-door-token' },
         now: Date.now,

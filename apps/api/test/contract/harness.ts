@@ -5,7 +5,7 @@
 import { DEFAULT_SETTINGS, type RuntimeTelemetry } from '@fpp/room-core/server'
 import { telemetryRecorder } from '@fpp/room-core/sim'
 import { DECKS } from '@fpp/room-core/types'
-import { memoryRooms } from '../../src/app/memory-rooms.ts'
+import { memoryRooms } from '../memory-rooms.ts'
 import { systemIds, systemSecrets } from '../../src/app/system.ts'
 import { createApp } from '../../src/http/app.ts'
 import type { MessagesApi } from '../../src/http/messages.ts'

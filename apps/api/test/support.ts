@@ -1,4 +1,7 @@
 /** What the API's tests share that is not a port: a room API that serves no room, for servers that test sockets only. */
+import { HttpClientLive } from 'basalt-server/effect'
+import { ManagedRuntime } from 'effect'
+import { type MessagesOptions, makeMessages } from '../src/app/messages.ts'
 import type { MessagesApi } from '../src/http/messages.ts'
 import type { BrowserLogsApi } from '../src/http/otel.ts'
 import type { RoomsApi } from '../src/http/rooms.ts'
@@ -19,6 +22,12 @@ export const NO_STATS: StatsApi = { read: async () => ({ ok: false, error: 'unav
 export const NO_MESSAGES: MessagesApi = {
   contact: async () => ({ ok: false, error: 'unavailable' }),
   feedback: async () => ({ ok: false, error: 'unavailable' }),
+}
+
+/** The messages API of the composition root, on its own HTTP client with no retry; the runtime lives as long as the test. */
+export async function messagesApi(options: MessagesOptions): Promise<MessagesApi> {
+  const runtime = ManagedRuntime.make(HttpClientLive({ key: 'test', retries: 0 }))
+  return runtime.runPromise(makeMessages(options))
 }
 
 /** A browser logs API that drops everything, for servers that test other routes. */

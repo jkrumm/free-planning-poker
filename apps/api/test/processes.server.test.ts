@@ -6,7 +6,7 @@
 import { afterAll, afterEach, beforeAll, expect, test } from 'bun:test'
 import { CLOSE_CODES } from '@fpp/room-core/types'
 import { freePort, startTestDatabase, type TestDatabase, until } from 'basalt-server/test'
-import type { DbClient } from '../src/db/client.ts'
+import type { DbClient } from './db.ts'
 import { createRoom, prepare, roomIdOf, spawnApi, storedSeq } from './api.ts'
 import { join, type TestClient } from './contract/client.ts'
 

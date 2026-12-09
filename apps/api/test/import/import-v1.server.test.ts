@@ -6,10 +6,10 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { sql } from 'drizzle-orm'
 import { freePort, startTestDatabase, type TestDatabase, until } from 'basalt-server/test'
-import type { DbClient } from '../../src/db/client.ts'
-import { NAME_HOLD, NUMBER_HOLD } from '../../src/db/holds.ts'
+import type { DbClient } from '../db.ts'
+import { NAME_HOLD, NUMBER_HOLD } from '../../src/core/holds.ts'
 import { computeDay } from '../../src/db/rollups.ts'
-import { METRIC } from '../../src/db/stat-metrics.ts'
+import { METRIC } from '../../src/core/stat-metrics.ts'
 import { at, interval } from '../../src/db/sql.ts'
 import type { StatsBody } from '../../src/http/stats.ts'
 import {
@@ -239,16 +239,20 @@ describe('the import', () => {
       { metric: 'rounds_consensus', dimension: '', value: 1 },
       { metric: 'votes', dimension: '', value: 3 },
     ])
-    const days = await one<{ first: string; last: string; n: string }>(
+    const days = await one<{ first: string; last: string; n: bigint }>(
       sql`SELECT min(day)::text AS first, max(day)::text AS last, count(*) AS n FROM fpp.stat_daily WHERE metric = 'rounds'`,
     )
-    expect(days).toEqual({ first: '2024-03-04', last: '2026-11-20', n: '992' })
+    expect({ ...days, n: Number(days?.n) }).toEqual({
+      first: '2024-03-04',
+      last: '2026-11-20',
+      n: 992,
+    })
     const stored = await query<{ metric: string; dimension: string; value: number }>(
       db,
       sql`SELECT metric, dimension, value FROM fpp.stat_daily WHERE day = '2024-03-04'
           AND metric IN ('rounds', 'votes', 'rounds_consensus', 'rooms_active', 'rounds_by_hour') ORDER BY metric, dimension`,
     )
-    const rolled = (await computeDay(db.db, '2024-03-04')).filter((row) =>
+    const rolled = (await db.run(computeDay('2024-03-04'))).filter((row) =>
       ['rounds', 'votes', 'rounds_consensus', 'rooms_active', 'rounds_by_hour'].includes(
         row.metric,
       ),

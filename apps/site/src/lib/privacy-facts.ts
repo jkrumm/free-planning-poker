@@ -2,7 +2,7 @@
 // privacy-facts.test.ts reads that constant; a fact backed by a document keeps a quote that test finds in the document,
 // so a change on either side fails a check instead of leaving the page wrong.
 
-const holds = 'apps/api/src/db/holds.ts'
+const holds = 'apps/api/src/core/holds.ts'
 const architecture = 'docs/v9/ARCHITECTURE.md'
 
 export type PrivacyFact = {

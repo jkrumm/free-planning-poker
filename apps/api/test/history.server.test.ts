@@ -5,7 +5,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'bun:test'
 import { sql } from 'drizzle-orm'
 import { freePort, startTestDatabase, type TestDatabase, until } from 'basalt-server/test'
-import type { DbClient } from '../src/db/client.ts'
+import type { DbClient } from './db.ts'
 import { SUMMARY_CSV_COLUMNS, TOPICS_CSV_COLUMNS } from '../src/http/history.format.ts'
 import { createRoom, prepare, query, roomIdOf, startApi } from './api.ts'
 import { join, type TestClient } from './contract/client.ts'

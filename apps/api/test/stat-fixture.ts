@@ -3,11 +3,12 @@
  * computed by hand. 2026-06-01 is a Monday. The edges are on purpose: a round at exactly 00:00:00 belongs to its own
  * day, one at 23:59:59 to the day it is in; a v1 room is not counted as created; a custom deck's cards have no label.
  */
-import type { DbClient } from '../src/db/client.ts'
+import type { DbClient } from './db.ts'
 import { createRoom } from '../src/db/rooms.ts'
 import { insertRound } from '../src/db/rounds.ts'
 import { upsertTopics } from '../src/db/topics.ts'
-import { hashVisitor, recordEstimatingDay } from '../src/db/visitors.ts'
+import { hashVisitor } from '../src/core/visitor.ts'
+import { recordEstimatingDay } from '../src/db/visitors.ts'
 
 type Count = { readonly label: string; readonly count: number }
 type FixtureRound = {
@@ -233,47 +234,52 @@ const valueOf = (label: string): number | null => {
 
 /** Writes the fixture's rooms, rounds, votes and estimating days. */
 export async function seedFixture(client: DbClient): Promise<void> {
-  const db = client.db
-  const r1 = await createRoom(db, { createdAt: new Date('2026-06-01T08:00:00Z') })
-  const r2 = await createRoom(db, { createdAt: new Date('2026-06-03T20:00:00Z') })
+  const r1 = await client.run(createRoom({ createdAt: new Date('2026-06-01T08:00:00Z') }))
+  const r2 = await client.run(createRoom({ createdAt: new Date('2026-06-03T20:00:00Z') }))
   // A v1 room is the importer's: it is not a room v9 created.
-  await createRoom(db, { origin: 'v1', createdAt: new Date('2026-06-02T10:00:00Z') })
+  await client.run(createRoom({ origin: 'v1', createdAt: new Date('2026-06-02T10:00:00Z') }))
   const roomId = { r1, r2 }
   const next = { r1: 0, r2: 0 }
   for (const round of ROUNDS) {
     const id = roomId[round.room]
     next[round.room] += 1
-    const [topic] = await upsertTopics(db, {
-      roomId: id,
-      topics: [{ id: Bun.randomUUIDv7(), position: next[round.room], title: 'x' }],
-    })
+    const [topic] = await client.run(
+      upsertTopics({
+        roomId: id,
+        topics: [{ id: Bun.randomUUIDv7(), position: next[round.room], title: 'x' }],
+      }),
+    )
     const revealedAt = new Date(round.at)
     const votes = round.cards.flatMap((card) =>
       Array.from({ length: card.count }, () => ({ label: card.label, value: valueOf(card.label) })),
     )
-    await insertRound(db, {
-      round: {
-        id: Bun.randomUUIDv7(),
-        roomId: id,
-        topicId: topic!.id,
-        no: next[round.room],
-        attempt: 1,
-        deck: { id: round.deck },
-        startedAt: new Date(revealedAt.getTime() - 60_000),
-        revealedAt,
-        players: votes.length,
-        spectators: 0,
-        distribution: round.cards.map((card) => ({ ...card, value: valueOf(card.label) })),
-        consensus: round.consensus,
-        autoReveal: false,
-      },
-      votes: votes.map((vote, seat) => ({ seat, ...vote })),
-    })
+    await client.run(
+      insertRound({
+        round: {
+          id: Bun.randomUUIDv7(),
+          roomId: id,
+          topicId: topic!.id,
+          no: next[round.room],
+          attempt: 1,
+          deck: { id: round.deck },
+          startedAt: new Date(revealedAt.getTime() - 60_000),
+          revealedAt,
+          players: votes.length,
+          spectators: 0,
+          distribution: round.cards.map((card) => ({ ...card, value: valueOf(card.label) })),
+          consensus: round.consensus,
+          autoReveal: false,
+        },
+        votes: votes.map((vote, seat) => ({ seat, ...vote })),
+      }),
+    )
   }
   for (const [day, devices] of Object.entries(DEVICES))
     for (const device of devices)
-      await recordEstimatingDay(db, {
-        day,
-        visitor: hashVisitor({ key: VISITOR_KEY, deviceId: device }),
-      })
+      await client.run(
+        recordEstimatingDay({
+          day,
+          visitor: hashVisitor({ key: VISITOR_KEY, deviceId: device }),
+        }),
+      )
 }

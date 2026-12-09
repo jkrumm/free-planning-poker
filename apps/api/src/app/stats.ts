@@ -5,9 +5,10 @@
  * as it was, its `computedAt` telling its age.
  */
 import { Effect } from 'effect'
-import { DbDefect, type Database, retryBriefly } from '../db/resilience.ts'
+import { DbDefect, guarded, retryBriefly } from '../db/resilience.ts'
+import type { Run } from '../db/run.ts'
 import { readStats } from '../db/rollups.ts'
-import { utcDay } from '../db/visitors.ts'
+import { utcDay } from '../core/visitor.ts'
 import {
   STATS_MAX_AGE_SECONDS,
   STATS_VERSION,
@@ -16,7 +17,7 @@ import {
 } from '../http/stats.ts'
 
 export type StatsDeps = {
-  readonly database: Database
+  readonly run: Run
   readonly now: () => Date
   /**
    * Tables open right now: the rooms the answering process runs. A room has one owner at a time (invariant 12), so the
@@ -34,8 +35,8 @@ export function postgresStats(deps: StatsDeps): StatsApi {
 
   const load = (): ReturnType<StatsApi['read']> => {
     const now = deps.now()
-    return Effect.runPromise(
-      retryBriefly(deps.database.run((db) => readStats(db, { today: utcDay(now) }))).pipe(
+    return deps.run(
+      retryBriefly(guarded(readStats({ today: utcDay(now) }))).pipe(
         Effect.match({
           onFailure: (error) => {
             if (error instanceof DbDefect) deps.failed(error.cause)

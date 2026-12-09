@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { SQL } from 'bun'
 import { startTestDatabase, type TestDatabase } from 'basalt-server/test'
-import { createDb, runMigrations } from '../src/db/client.ts'
+import { prepare } from './db.ts'
 import type { FiguresFile } from '../src/jobs/data-figures/figures.ts'
 
 const root = new URL('../../..', import.meta.url).pathname
@@ -17,8 +17,7 @@ let folder: string
 beforeAll(async () => {
   cluster = await startTestDatabase()
   folder = await mkdtemp(join(tmpdir(), 'fpp-data-figures-'))
-  const client = createDb({ url: cluster.url, max: 1 })
-  await runMigrations(client.db, new URL('../drizzle', import.meta.url).pathname)
+  const client = await prepare(cluster.url, { max: 1 })
   await client.close()
   const seed = new SQL(cluster.url, { max: 1 })
   await seed.unsafe(await Bun.file(fixture('seed.sql')).text())
