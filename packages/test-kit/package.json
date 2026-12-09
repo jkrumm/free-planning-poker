@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./overflow": "./src/overflow.ts"
+    "./overflow": "./src/overflow.ts",
+    "./dom-inspect": "./src/dom-inspect.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1"

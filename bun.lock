@@ -231,6 +231,7 @@
         "react": "19.3.1",
       },
       "devDependencies": {
+        "@fpp/test-kit": "workspace:*",
         "@happy-dom/global-registrator": "21.0.4",
         "@types/canvas-confetti": "1.9.0",
         "@types/react": "19.3.3",

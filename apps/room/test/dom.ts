@@ -8,12 +8,14 @@
  * file keep what they took from its window: closing it hung a router navigation of the next one.
  */
 import { GlobalRegistrator } from '@happy-dom/global-registrator'
+import { shortenDomInspection } from '@fpp/test-kit/dom-inspect'
 import { installDomShims } from 'basalt-ui/testing'
 
 export function registerDom(): void {
   if (!GlobalRegistrator.isRegistered) GlobalRegistrator.register({ url: 'http://test.example/' })
   // What a basalt-ui part needs of a DOM that happy-dom lacks (ResizeObserver, matchMedia, PointerEvent); idempotent.
   installDomShims()
+  shortenDomInspection()
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 }
 
