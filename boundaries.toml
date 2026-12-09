@@ -104,6 +104,7 @@ adapter = [
   "apps/api/src/db/**",
   "apps/api/src/jobs/**",
   "apps/api/src/app/**",
+  "apps/api/src/core/**",
   "packages/room-client/src/**",
   "packages/telemetry/src/facade*.ts",
 ]

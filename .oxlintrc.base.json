@@ -18,7 +18,7 @@
           },
           {
             "group": ["effect", "effect/*", "@effect/*"],
-            "message": "Effect is imported in apps/api/src/app, src/db and src/jobs only (docs/v9/ENGINEERING.md, Code patterns)."
+            "message": "Effect is imported in apps/api/src/app, src/db, src/jobs and the API's tests only (docs/v9/ENGINEERING.md, Code patterns)."
           },
           {
             "group": ["@opentelemetry/*"],
@@ -68,7 +68,7 @@
             "patterns": [
               {
                 "group": ["effect", "effect/*", "@effect/*"],
-                "message": "Effect is imported in apps/api/src/app, src/db and src/jobs only (docs/v9/ENGINEERING.md, Code patterns)."
+                "message": "Effect is imported in apps/api/src/app, src/db, src/jobs and the API's tests only (docs/v9/ENGINEERING.md, Code patterns)."
               },
               {
                 "group": ["@opentelemetry/*"],
@@ -117,7 +117,7 @@
               },
               {
                 "group": ["effect", "effect/*", "@effect/*"],
-                "message": "Effect is imported in apps/api/src/app, src/db and src/jobs only (docs/v9/ENGINEERING.md, Code patterns)."
+                "message": "Effect is imported in apps/api/src/app, src/db, src/jobs and the API's tests only (docs/v9/ENGINEERING.md, Code patterns)."
               }
             ]
           }
@@ -164,7 +164,7 @@
               },
               {
                 "group": ["effect", "effect/*", "@effect/*"],
-                "message": "Effect is imported in apps/api/src/app, src/db and src/jobs only (docs/v9/ENGINEERING.md, Code patterns)."
+                "message": "Effect is imported in apps/api/src/app, src/db, src/jobs and the API's tests only (docs/v9/ENGINEERING.md, Code patterns)."
               },
               {
                 "group": ["@fpp/room-client", "@fpp/room-client/*"],
@@ -188,7 +188,7 @@
               },
               {
                 "group": ["effect", "effect/*", "@effect/*"],
-                "message": "Effect is imported in apps/api/src/app, src/db and src/jobs only (docs/v9/ENGINEERING.md, Code patterns)."
+                "message": "Effect is imported in apps/api/src/app, src/db, src/jobs and the API's tests only (docs/v9/ENGINEERING.md, Code patterns)."
               },
               {
                 "group": [
