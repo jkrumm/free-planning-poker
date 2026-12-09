@@ -1,6 +1,8 @@
 title: "Articles: one byline under every h1, an On this page list, and related links on every entry type"
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
+issue: 6239
+outcome: done
 facts:
   why: |-
     The owner wants a best-practice setup for articles and the guide (2026-12-09). The audit found the byline built three times (apps/site/src/layouts/post.astro:26-38, apps/site/src/pages/[section]/[...slug].astro:89-101, apps/site/src/pages/guide.astro:40-50) with the pillar's date at the bottom, no table of contents although guides have six to eight h2, and vs pages ([section]/[...slug].astro:102-112), posts (post.astro:39-41) and docs linking neither /guide nor siblings (only guides and glossary get "In the guide", :129-161). r29 section 6 asks for a pillar-and-cluster link structure and no orphans.
