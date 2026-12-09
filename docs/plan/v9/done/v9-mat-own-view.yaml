@@ -3,6 +3,8 @@ kind: feature
 seat:
   role: lead
 lane: ui
+issue: 6307
+outcome: done
 facts:
   why: |-
     apps/room/src/own-view.ts:9-19 (tableView) re-implements room-core's withOwnVote and moves a changed own vote to the end of the round's votes, unlike the server (audit-client.md F4).
