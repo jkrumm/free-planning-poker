@@ -11,7 +11,7 @@ import { useBoxSize } from './layout.ts'
 import type { Shared } from './table-stage.tsx'
 
 /** The least height of a phone's felt that holds the invitation over its one seat; a lower box scrolls to the rest. */
-const WITH_CENTRE_PX = 432
+export const WITH_CENTRE_PX = 432
 
 /** The least height of the felt part that holds the view's players in a box this wide: with less, the felt scrolls. */
 export const feltHeight = (view: View, width: number): number =>

@@ -40,6 +40,8 @@ for (const width of TABLET_WIDTHS) {
   test(`${width} px: the round bar's controls stand on the first screen`, async ({ page }) => {
     for (const [state, control] of [
       ['round--voting-9', 'reveal'],
+      // The largest room: the felt grows with the seats, and the bar still stands on the screen.
+      ['round--voting-30', 'reveal'],
       ['round--revealed', 'next-topic'],
     ] as const) {
       await mount(page, screen(state, width))

@@ -5,7 +5,7 @@ import { Suspense, useRef } from 'react'
 import { Table } from '../table-entry.ts'
 import { Drawn } from './drawn.tsx'
 import { useBoxSize } from './layout.ts'
-import { feltHeight, Hand } from './phone-table.tsx'
+import { feltHeight, Hand, WITH_CENTRE_PX } from './phone-table.tsx'
 import type { Shared } from './table-stage.tsx'
 
 /** The least height of the felt: the seats of a room of nine at the largest step (packages/table, layout.ts). */
@@ -24,7 +24,9 @@ export function SideTable(props: { readonly table: Shared | null }) {
   const aside = useRef<HTMLDivElement>(null)
   const size = useBoxSize(aside)
   const revealed = table !== null && currentRound(table.view).state === 'revealed'
-  const height = table === null ? 0 : Math.max(FELT_MIN_PX, feltHeight(table.view, width))
+  // A centre (the invitation over a lone seat) needs what it needs on a phone.
+  const centre = table?.center === undefined ? 0 : WITH_CENTRE_PX
+  const height = table === null ? 0 : Math.max(FELT_MIN_PX, centre, feltHeight(table.view, width))
   return (
     <div
       className="flex items-start gap-4"
