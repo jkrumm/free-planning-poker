@@ -110,14 +110,14 @@ Two tiers prove a screen. Behaviour (what a click does, what the room says) is `
 - **A new screen** adds its state to `STATES`, its screenshot cases to `SHOTS`, runs `make ui-shots-update STATES=<name>` and commits the PNGs. Every state without a screenshot case still gets the overflow check at 360 px in es, fr, zh, pt-BR and the pseudo-locale (`SWEPT`), and axe in the pseudo-locale, in the nightly and in a run with `STATES`.
 - **axe** (`axe-core`, pinned): serious and critical findings fail, moderate ones are printed.
 - **Overflow** (`@fpp/test-kit/overflow`, shared with the polish suite): text clipped, ellipsised or wider than its box, a control whose placeholder or chosen option does not fit, or a document that scrolls sideways fails, naming the test id, locale and width. What a person typed into a field scrolls inside it and is no finding.
-- **Pseudo-locale** (`pseudo.ts`): made in the page from the English catalogue, accented and bracketed, each message padded to at least its German length and at least 1.4 times its English one, in words of at most ten letters.
+- **Pseudo-locale** (`pseudoMessages` of `basalt-ui/testing`, called in `main.tsx`): made in the page from the English catalogue, accented and bracketed, each message padded to at least its German length and at least 1.4 times its English one, in words of at most ten letters.
 - **What a shot shows:** from 700 px the panels are the rail's, one open at a time. A panel state (`topics`, `summary`, `insights`, the feedback states) opens its panel and is that panel alone, clipped to the viewport; every other state is the room with the rail as the state left it, closed on a new device, and the `rail` states show the room with each panel open (`capture` in `room.ui.ts`). Below 700 px the panels are sheets that only their own states open.
 - **Determinism and threshold:** clock fixed, animations disabled, caret hidden, no random id. A pixel differs when its colour is off by more than 0.2 (Playwright's default distance) and one differing pixel fails (`maxDiffPixels: 0`): the same image on the same architecture renders the same bytes.
 - **A pull request shows its screens as the committed baselines** (GitHub renders old and new side by side) and lists the files it changed; CI's artifacts `ui-shots-1` and `ui-shots-2` hold every screenshot of the run, half each, and the diffs of a failed one.
 - **JUnit:** `$FACTORY_JUNIT_DIR/ui-<mode>.xml` when the variable is set.
 - **Not in `check-fast`:** one run takes longer than what is left of the 60 s budget.
 - **The arena's scorecard is unchanged:** it still runs the headless shell natively (`make arena-score`), so its pictures and the room's do not share fonts.
-- **Not `basalt-ui shot`:** it renders routes and anchors, with no named states, baselines, pseudo-locale or text overflow check (basalt-ui Issue 4498); `apps/room/test/ui` is the seam that goes when it can.
+- **Not `basalt-ui shot`:** it renders routes and anchors, with no named states, baselines or text overflow check (basalt-ui Issue 4498, whose pseudo-locale is used above); `apps/room/test/ui` is the seam that goes when it can.
 
 ## Public scan
 

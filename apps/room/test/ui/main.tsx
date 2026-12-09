@@ -5,7 +5,9 @@
  */
 /// <reference types="vite/client" />
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
+import type { Messages } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
+import { pseudoMessages } from 'basalt-ui/testing'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AppEnvProvider } from '../../src/app-env.tsx'
@@ -16,7 +18,6 @@ import '../../src/index.css'
 import { createAppRouter } from '../../src/router.ts'
 import { STATES, type Locale } from './cases.ts'
 import { fixtureOf } from './fixtures.ts'
-import { pseudoMessages, type Messages } from './pseudo.ts'
 
 const catalogues = import.meta.glob<{ readonly messages: Messages }>(
   '../../../../packages/i18n/locales/*/*.po',
