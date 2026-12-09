@@ -19,6 +19,9 @@ export const strings = {
   draftLine: 'Draft: this page is not published yet.',
   questionsHeading: 'Questions',
   updatedLabel: 'Updated',
+  byline: { author: 'By {name}', readingTime: '{minutes} min read' },
+  onThisPage: 'On this page',
+  relatedPages: 'Related pages',
   breadcrumbHome: 'Home',
   sectionNames,
   relatedTerms: 'Related terms',
@@ -78,6 +81,7 @@ export const strings = {
   },
   vs: {
     ourName: 'Free Planning Poker',
+    toolSite: "{tool}'s own site",
     href: '/vs',
     indexTitle: 'Comparisons',
     indexDescription:

@@ -1,7 +1,13 @@
 import { defineCollection } from 'astro:content'
 import { glob } from 'astro/loaders'
 import { contentRoot, pillarRoot, reportRoot } from './lib/content-root.ts'
-import { docsSchema, entrySchema, glossarySchema, vsSchema } from './lib/entry-schema.ts'
+import {
+  docsSchema,
+  entrySchema,
+  glossarySchema,
+  pillarSchema,
+  vsSchema,
+} from './lib/entry-schema.ts'
 
 // The tests build against test/fixtures/content; a real build reads src/content.
 const root = contentRoot
@@ -16,7 +22,7 @@ export const collections = {
   // One entry, the pillar guide at /guide: src/content/pillar/guide.md. Read through pillarEntry in lib/entries.ts.
   pillar: defineCollection({
     loader: glob({ pattern: 'guide.md', base: pillarRoot }),
-    schema: entrySchema,
+    schema: pillarSchema,
   }),
   // One entry, the yearly figures at /data: src/content/report/data.md. Read through reportEntry in lib/entries.ts.
   report: defineCollection({

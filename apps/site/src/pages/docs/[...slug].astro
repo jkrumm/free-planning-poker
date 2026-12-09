@@ -19,18 +19,18 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths
 
 const { entry, entries } = Astro.props
-const Content = entry ? (await render(entry)).Content : undefined
+const rendered = entry ? await render(entry) : undefined
 const around = entry ? neighbours(entries, entry.id) : undefined
 const words = strings.docs
 ---
 
 {
-  entry && Content ? (
-    <Post data={entry.data} searchable>
-      <div data-pagefind-ignore>
+  entry && rendered ? (
+    <Post section="docs" entry={entry} headings={rendered.headings} searchable>
+      <div slot="before" data-pagefind-ignore>
         <SearchForm />
       </div>
-      <Content />
+      <rendered.Content />
       <nav
         slot="after"
         aria-label={words.neighboursLabel}

@@ -1,0 +1,30 @@
+---
+import type { MarkdownHeading } from 'astro'
+import { SiteArticle } from 'basalt-ui/static'
+import Byline from './byline.astro'
+import OnThisPage from './on-this-page.astro'
+
+interface Props {
+  /** The page's one h1. */
+  title: string
+  published: Date
+  updated?: Date | undefined
+  body: string
+  headings: readonly MarkdownHeading[]
+  /** The article's own anchor. */
+  id?: string
+  /** A page the documentation search indexes (src/integrations/search-index.ts reads only these). */
+  searchable?: boolean
+}
+
+const { title, published, updated, body, headings, id, searchable = false } = Astro.props
+---
+
+<article id={id} data-pagefind-body={searchable ? '' : undefined}>
+  <SiteArticle title={title}>
+    <Byline slot="meta" published={published} updated={updated} body={body} />
+    <slot name="before" />
+    <OnThisPage headings={headings} />
+    <slot />
+  </SiteArticle>
+</article>

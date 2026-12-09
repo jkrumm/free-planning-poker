@@ -12,6 +12,11 @@ export const entrySchema = z.object({
 
 export type EntryData = z.infer<typeof entrySchema>
 
+/** The pillar guide: `heading` is its h1, which the page writes above the byline; `title` names it in tabs and trails. */
+export const pillarSchema = entrySchema.extend({ heading: z.string() })
+
+export type PillarData = z.infer<typeof pillarSchema>
+
 /**
  * A documentation page under /docs: `order` places it in the index and between its neighbours, `feature` names the
  * directory of apps/room/src/features it explains (lib/docs.test.ts wants a page for each).

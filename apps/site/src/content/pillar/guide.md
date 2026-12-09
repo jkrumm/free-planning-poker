@@ -1,5 +1,6 @@
 ---
 title: Guide
+heading: "Master the Art of Planning Poker: An Agile Approach to Estimation"
 description: "Planning poker explained: story points, the Fibonacci sequence, anonymous voting and how to read the estimates."
 published: 2026-11-22
 questions:
@@ -14,8 +15,6 @@ questions:
   - question: Does everyone need an account to estimate?
     answer: "No. Open a room, share the link and estimate. There is no account, no sign-up and no cookie banner."
 ---
-
-# Master the Art of Planning Poker: An Agile Approach to Estimation
 
 ## TL;DR
 

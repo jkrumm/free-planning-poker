@@ -13,6 +13,35 @@ function fileOf(path: string, files: Set<string>): string | undefined {
   return candidates.find((candidate) => files.has(candidate))
 }
 
+/** An entry's page (the documentation's search page is none). */
+const entryPage = /^(?:guides|glossary|vs|blog|docs)\/[^/]+\.html$/
+
+// Production holds what is published; the beta builds hold the drafts too, so no draft arrives as an orphan.
+describe.each(allOutputs)('pillar and cluster links, build %s', (output) => {
+  test("every entry links the guide and is linked from another page's article", async () => {
+    const root = outputRoot(output)
+    const pages = (await listFiles(root)).filter(
+      (rel) => rel === 'guide.html' || (entryPage.test(rel) && rel !== 'docs/search.html'),
+    )
+    const links = new Map<string, Set<string>>()
+    for (const rel of pages) {
+      const article = /<article[^>]*>[\s\S]*<\/article>/.exec(await readText(root, rel))?.[0] ?? ''
+      links.set(
+        rel,
+        new Set([...article.matchAll(/\shref="(\/[^"#]*)/g)].map((match) => match[1] ?? '')),
+      )
+    }
+    const entries = pages.filter((rel) => rel !== 'guide.html')
+    expect(entries.length).toBeGreaterThan(0)
+    const noGuide = entries.filter((rel) => !links.get(rel)?.has('/guide'))
+    const orphans = entries.filter((rel) => {
+      const path = `/${rel.slice(0, -'.html'.length)}`
+      return ![...links].some(([from, hrefs]) => from !== rel && hrefs.has(path))
+    })
+    expect({ noGuide, orphans }).toEqual({ noGuide: [], orphans: [] })
+  })
+})
+
 describe.each(allOutputs)('internal links, build %s', (output) => {
   test('every link and anchor resolves to a built page', async () => {
     const root = outputRoot(output)

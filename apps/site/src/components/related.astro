@@ -1,0 +1,36 @@
+---
+import type { Section } from '../lib/sections.ts'
+import { sectionEntries } from '../lib/entries.ts'
+import { siblingsOf } from '../lib/related.ts'
+import { strings } from '../strings.en.ts'
+
+interface Props {
+  section: Section
+  id: string
+  /** A comparison's tool, for the link to its own page. */
+  tool?: { name: string; url: string } | undefined
+}
+
+const { section, id, tool } = Astro.props
+// sectionEntries holds only what this build shows, so no published page links a draft.
+const siblings = siblingsOf(await sectionEntries(section), id)
+---
+
+<nav aria-label={strings.relatedPages} data-pagefind-ignore>
+  <h2>{strings.relatedPages}</h2>
+  <ul>
+    <li>
+      <a href="/guide">{strings.pillarGuide}</a>
+    </li>
+    {siblings.map((entry) => (
+      <li>
+        <a href={`/${section}/${entry.id}`}>{entry.data.title}</a>
+      </li>
+    ))}
+    {tool && (
+      <li>
+        <a href={tool.url}>{strings.vs.toolSite.replace('{tool}', tool.name)}</a>
+      </li>
+    )}
+  </ul>
+</nav>
