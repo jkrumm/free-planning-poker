@@ -3,7 +3,7 @@
  * acceptance 2): when it says reconnecting, what each close code ends in, and how a vote waits and returns.
  */
 import { describe, expect, test } from 'bun:test'
-import { createRoomClient, type ClientPorts, type RoomLookup } from '../src/index.ts'
+import { createRoomClient, EFFECT_TTL_MS, type ClientPorts, type RoomLookup } from '../src/index.ts'
 import {
   fakeClock,
   fakeSockets,
@@ -1253,6 +1253,34 @@ describe('events', () => {
     )
     expect(rooms()).toHaveLength(1)
     expect(rooms()[0]).toMatchObject({ slug: 'team-gamma', pinned: true })
+  })
+})
+
+describe('effects', () => {
+  test('a reaction cut by the effect cap clears its expiry: its moment sets no state', () => {
+    const t = start()
+    t.join(1)
+    const react = () =>
+      t.sockets.last.serve({
+        frame: 'fx',
+        seat: 2,
+        type: 'seat.react',
+        payload: { emoji: '👍', to: null },
+      })
+    react()
+    const cut = t.client.state.getSnapshot().effects[0]!
+    t.clock.advance(1_000)
+    for (let n = 0; n < 50; n += 1) react()
+    expect(t.client.state.getSnapshot().effects).toHaveLength(50)
+    expect(t.client.state.getSnapshot().effects.map((effect) => effect.id)).not.toContain(cut.id)
+    t.clock.advance(EFFECT_TTL_MS - 1_001)
+    let notified = 0
+    t.client.state.subscribe(() => {
+      notified += 1
+    })
+    t.clock.advance(1)
+    expect(notified).toBe(0)
+    expect(t.client.state.getSnapshot().effects).toHaveLength(50)
   })
 })
 
