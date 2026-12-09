@@ -18,17 +18,25 @@ afterAll(unregisterDom)
 const { view, now } = playScript(SCENARIOS.find((one) => one.id === '9-split-reveal')!.script).at(
   -1,
 )!
+const settled = playScript(SCENARIOS.find((one) => one.id === '9-settled')!.script).at(-1)!
 const [phone, laptop] = CONTAINERS
 
-async function mount(size: TableSize) {
+async function mount(
+  size: TableSize,
+  {
+    part,
+    round = { view, now },
+  }: { part?: 'result'; round?: { view: typeof view; now: number } } = {},
+) {
   const host = document.body.appendChild(document.createElement('div'))
   const root = createRoot(host)
   await act(async () => {
     root.render(
       <PokerTable
-        view={view}
-        now={now}
+        view={round.view}
+        now={round.now}
         size={size}
+        {...(part === undefined ? {} : { part })}
         preferences={{ calm: false, reducedMotion: true, sound: false, theme: 'light' }}
         messages={MESSAGES}
         onIntent={() => undefined}
@@ -96,6 +104,32 @@ describe('under the table', () => {
   test('the card has no expand button', async () => {
     const { host, unmount } = await mount(phone)
     expect(named(host, expand!)).toBeNull()
+    await unmount()
+  })
+})
+
+describe('in a sheet of its own', () => {
+  const summary = (host: Element) => host.querySelector('[data-testid="result-summary"]')
+
+  test('the card leads with the average, so a short rest of the sheet still shows the answer', async () => {
+    const { host, unmount } = await mount(phone, { part: 'result' })
+    const lead = summary(host)!
+    expect(lead.textContent).toContain('Average 6.7')
+    // Before the rows, not after them.
+    const rows = host.querySelector('tbody')!
+    expect(lead.compareDocumentPosition(rows) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    await unmount()
+  })
+
+  test('a decided round names its card in the lead', async () => {
+    const { host, unmount } = await mount(phone, { part: 'result', round: settled })
+    expect(summary(host)!.textContent).toContain('Decided: 8')
+    await unmount()
+  })
+
+  test('the card under a table of its own has no lead: the felt says the average', async () => {
+    const { host, unmount } = await mount(phone)
+    expect(summary(host)).toBeNull()
     await unmount()
   })
 })
