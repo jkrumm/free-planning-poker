@@ -7,50 +7,10 @@ import { expect, test, type Page } from '@playwright/test'
 import { join } from 'node:path'
 import { overflowFindings } from '@fpp/test-kit/overflow'
 import { expectAccessible } from './axe.ts'
-import { STATES, type Theme } from './cases.ts'
+import { STATES } from './cases.ts'
+import { CHECKED, resultName, SCENARIOS, shotOf, SIZES } from './result-cases.ts'
 import { mount } from './mount.ts'
 import { MODE, SHOTS_DIR } from './paths.ts'
-
-const SIZES = [
-  { id: '360x640', width: 360, height: 640 },
-  { id: '390x844', width: 390, height: 844 },
-  { id: '768x1024', width: 768, height: 1024 },
-  { id: '1024x768', width: 1024, height: 768 },
-  { id: '1180x820', width: 1180, height: 820 },
-  { id: '1280x800', width: 1280, height: 800 },
-] as const
-type Size = (typeof SIZES)[number]
-
-/** One card voted by two dozen (a long list of names), a split of four, and a decided round. */
-const SCENARIOS = [
-  '2-split-reveal',
-  '9-split-reveal',
-  '30-unanimous-reveal',
-  '30-split-reveal',
-  '9-settled',
-] as const
-type Scenario = (typeof SCENARIOS)[number]
-
-/** The scenarios every size is checked in (light, no baseline); `ui-shots` writes every pair in both themes to read. */
-const CHECKED: readonly Scenario[] = ['9-split-reveal', '30-unanimous-reveal']
-
-/** The cases that keep a baseline. */
-const SHOTS: readonly (readonly [Scenario, Size['id'], Theme])[] = [
-  ['9-split-reveal', '360x640', 'light'],
-  ['9-split-reveal', '390x844', 'dark'],
-  ['9-split-reveal', '768x1024', 'light'],
-  ['9-split-reveal', '1024x768', 'light'],
-  ['9-split-reveal', '1180x820', 'dark'],
-  ['9-split-reveal', '1280x800', 'light'],
-  ['30-unanimous-reveal', '360x640', 'light'],
-  ['30-unanimous-reveal', '1280x800', 'light'],
-  ['30-split-reveal', '390x844', 'light'],
-  ['30-split-reveal', '1280x800', 'dark'],
-  ['9-settled', '390x844', 'light'],
-  ['2-split-reveal', '768x1024', 'light'],
-]
-const shotOf = (scenario: Scenario, size: Size, theme: Theme) =>
-  SHOTS.some(([one, id, shade]) => one === scenario && id === size.id && shade === theme)
 
 type Box = { readonly top: number; readonly bottom: number; readonly right: number }
 
@@ -76,7 +36,7 @@ for (const size of SIZES)
   for (const scenario of SCENARIOS)
     for (const theme of ['light', 'dark'] as const) {
       const shot = shotOf(scenario, size, theme)
-      const name = `result--${scenario}--${size.id}--${theme}`
+      const name = resultName(scenario, size.id, theme)
       if (MODE !== 'shots' && !shot && !(CHECKED.includes(scenario) && theme === 'light')) continue
       if (pattern !== '' && !name.includes(pattern)) continue
       test(name, async ({ page }) => {
