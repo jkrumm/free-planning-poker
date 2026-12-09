@@ -1,7 +1,7 @@
 /*
  * A demo table is drawn at its design size (stage.tsx, SIZES) and zoomed to its box in steps of the box's width, so
  * the frame in the HTML and the island have one size before and after hydration. A step is the largest zoom whose
- * width still fits: the hero is 420 px wide, a tile 360 px.
+ * width still fits. A detail shot clips a larger table to its own box.
  */
 .fit {
   container-type: inline-size;
@@ -9,58 +9,174 @@
   justify-content: center;
 }
 
-.hero,
-.tile {
+.wide,
+.room,
+.result,
+.tall,
+.phone,
+.felt {
   overflow: hidden;
   flex: none;
-}
-
-.hero {
-  inline-size: 420px;
-  block-size: 640px;
   zoom: 1;
 }
 
-.tile {
-  inline-size: 360px;
+.wide {
+  inline-size: 1200px;
   block-size: 640px;
-  zoom: 0.85;
 }
 
-/*
- * The table and its bar without what stands under it (the hand, the result strip): the tall layout's felt ends above
- * this line at both design widths. After .hero and .tile, so it wins.
- */
-.tile.crop {
-  block-size: 420px;
+.room {
+  inline-size: 784px;
+  block-size: 640px;
 }
 
-.hero.crop {
-  block-size: 396px;
+/* Where a detail shot's window starts on the laptop's table (stage.tsx, SIZES): left of the result column, and on it. */
+.room > .window {
+  translate: -16px 0;
 }
 
-@container (width < 420px) {
-  .hero {
-    zoom: 0.85;
+.result > .window {
+  translate: -808px -60px;
+}
+
+/* The result card alone, drawn larger than the room draws it: it is the section's subject. */
+.result {
+  inline-size: 392px;
+  block-size: 488px;
+  zoom: 1.25;
+}
+
+.tall {
+  inline-size: 380px;
+  block-size: 760px;
+}
+
+.felt {
+  inline-size: 420px;
+  block-size: 560px;
+}
+
+/* The phone's screen keeps one size, so the phone around it (shot.module.css) fits it exactly. */
+.phone {
+  inline-size: 380px;
+  block-size: 760px;
+  zoom: 0.8;
+}
+
+@container (width < 1200px) {
+  .wide {
+    zoom: 0.9;
   }
 }
 
-@container (width < 357px) {
-  .hero {
-    zoom: 0.72;
+@container (width < 1080px) {
+  .wide {
+    zoom: 0.8;
   }
 }
 
-@container (width < 306px) {
-  .hero,
-  .tile {
+@container (width < 960px) {
+  .wide {
     zoom: 0.7;
   }
 }
 
-@container (width < 252px) {
-  .hero,
-  .tile {
+@container (width < 840px) {
+  .wide {
     zoom: 0.6;
+  }
+}
+
+@container (width < 784px) {
+  .room {
+    zoom: 0.9;
+  }
+}
+
+@container (width < 706px) {
+  .room {
+    zoom: 0.8;
+  }
+}
+
+@container (width < 720px) {
+  .wide {
+    zoom: 0.5;
+  }
+}
+
+@container (width < 628px) {
+  .room {
+    zoom: 0.7;
+  }
+}
+
+@container (width < 600px) {
+  .wide {
+    zoom: 0.45;
+  }
+}
+
+@container (width < 490px) {
+  .result {
+    zoom: 1.1;
+  }
+}
+
+@container (width < 432px) {
+  .result {
+    zoom: 1;
+  }
+}
+
+@container (width < 549px) {
+  .room {
+    zoom: 0.6;
+  }
+}
+
+@container (width < 471px) {
+  .room {
+    zoom: 0.5;
+  }
+}
+
+@container (width < 420px) {
+  .felt {
+    zoom: 0.9;
+  }
+
+  .room {
+    zoom: 0.42;
+  }
+}
+
+@container (width < 380px) {
+  .tall,
+  .felt {
+    zoom: 0.85;
+  }
+}
+
+@container (width < 392px) {
+  .result {
+    zoom: 0.9;
+  }
+}
+
+@container (width < 340px) {
+  .tall,
+  .felt {
+    zoom: 0.78;
+  }
+
+  .result {
+    zoom: 0.8;
+  }
+}
+
+@container (width < 300px) {
+  .tall {
+    zoom: 0.72;
   }
 }

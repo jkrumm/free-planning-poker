@@ -1,0 +1,105 @@
+/*
+ * A product shot inside its figure (page.astro): the island's root and its stages are the figure's grid items, so the
+ * table, the caption and the play button line up without a wrapper of their own. The hero passes the wide and the
+ * tall table: the figure's width picks one. The phone's table stands in a flat phone of the page's own surfaces.
+ */
+.shot {
+  display: contents;
+}
+
+.wide,
+.room,
+.result,
+.tall,
+.phone,
+.felt {
+  grid-area: shot;
+  min-inline-size: 0;
+  padding: calc(var(--basalt-space) * 4);
+}
+
+.felt {
+  padding-block: calc(var(--basalt-space) * 8);
+}
+
+.room,
+.result {
+  padding: calc(var(--basalt-space) * 6);
+}
+
+/* A shot of two sizes shows the wide one in a wide figure and the narrow one below 38rem. */
+@container (width < 38rem) {
+  [data-when='wide'] {
+    display: none;
+  }
+
+  .result {
+    padding: calc(var(--basalt-space) * 3);
+  }
+}
+
+@container (width >= 38rem) {
+  [data-when='narrow'] {
+    display: none;
+  }
+}
+
+/* The phone: a body a step darker than the canvas around a screen of the canvas (380 by 760 at 0.8), flat. */
+.phone {
+  justify-self: center;
+  box-sizing: content-box;
+  inline-size: calc(380px * 0.8);
+  padding: calc(var(--basalt-space) * 2.5);
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- a phone's body is rounder than any basalt radius, upstream:issue_6264 */
+  border-radius: calc(var(--basalt-radius-card) * 3.4);
+  background: color-mix(in srgb, var(--basalt-ink) 10%, var(--basalt-canvas));
+}
+
+.phone > * {
+  overflow: hidden;
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- the phone's screen follows its body's radius, which no basalt radius reaches, upstream:issue_6264 */
+  border-radius: calc(var(--basalt-radius-card) * 2.8);
+}
+
+.play {
+  grid-area: play;
+  align-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 2);
+  min-block-size: calc(var(--basalt-space) * 9);
+  padding-inline: calc(var(--basalt-space) * 3.5);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-ctrl);
+  background: var(--basalt-canvas);
+  color: var(--basalt-ink-muted);
+  font-size: var(--basalt-text-sm);
+  font-weight: var(--basalt-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--basalt-dur-fast) var(--basalt-ease),
+    border-color var(--basalt-dur-fast) var(--basalt-ease);
+}
+
+.play:hover:not(:disabled) {
+  color: var(--basalt-ink);
+  border-color: var(--basalt-input);
+}
+
+.play:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.glyph {
+  inline-size: calc(var(--basalt-space) * 2.5);
+  block-size: calc(var(--basalt-space) * 2.5);
+  fill: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play {
+    display: none;
+  }
+}

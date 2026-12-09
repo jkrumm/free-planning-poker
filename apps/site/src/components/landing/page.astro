@@ -1,32 +1,34 @@
 ---
 /**
- * The landing page (docs/v9/UX.md, The marketing site) in one of its languages, top to bottom: the hero, a live table
- * with the three ways in beside it; the five claims; the bento grid of live tiles; how a round works; open source; the
- * questions; and a closing call to action. Every word is in the HTML, from src/strings.landing.<locale>.ts; the
- * islands' tables speak the room's catalogue (catalogue.ts). The list of the published languages appears once there is
- * a second one; nothing redirects by the browser's language.
+ * The landing page (docs/v9/UX.md, The marketing site) in one of its languages, as a product page: the hero with the
+ * real table as its picture and the two ways in; the product one part at a time (the table, the result, the round, the
+ * phone), each with the real part as its picture and one claim; one round as a film the scroll plays; open source;
+ * the free plans of the tools it is weighed against; the questions; and a closing call to action. Every word is in the
+ * HTML, from src/strings.landing.<locale>.ts; the islands' tables speak the room's catalogue (catalogue.ts).
  *
- * Loading order: the hero's static frame (the island's server render, at the size the island keeps), the ways in and
- * the claims are HTML and CSS. One module script, loaded at first paint, wires the ways in. The hero's island loads when
- * it is visible, which is at once; each tile's island loads only when the tile scrolls into view (client:visible).
+ * Loading order: every product shot is an island whose HTML is its still frame, the last frame of its round; it loads
+ * its code only when a pointer, the keyboard or a finger reaches it (client:interaction) and then plays the round once.
+ * The film's frames are the table rendered at build time, played by the scroll in CSS alone. One module script, loaded
+ * at first paint, wires the ways in.
  */
-import { SiteBento, SiteCallToAction, SiteFeature, SiteField, SiteForm, SiteHero, SiteSubmit } from 'basalt-ui/static'
+import { buttonVariants } from 'basalt-ui/ui/button'
+import { inputVariants } from 'basalt-ui/ui/input'
+import { createFormat } from 'basalt-ui'
 import { landingMessages } from './catalogue.ts'
-import { DecksTile } from './decks-tile.tsx'
 import { demoFrames } from './frames.ts'
-import { GrowTile } from './grow-tile.tsx'
-import { HeroTable } from './hero-island.tsx'
 import { formatMessage } from './icu.ts'
-import { insightFigures } from './insights.ts'
-import { InsightsTile } from './insights-tile.tsx'
-import { InviteTile } from './invite-tile.tsx'
-import { RevealTile } from './reveal-tile.tsx'
+import { Shot } from './shot.tsx'
+import { Stage } from './stage.tsx'
+import { tableMessages } from './table-messages.ts'
+import { warmTable } from './warm.tsx'
+import s from './landing.module.css'
 import Questions from '../schema/questions.astro'
 import SoftwareApplication from '../schema/software-application.astro'
 import Base from '../../layouts/base.astro'
-import { siteOrigin } from '../../lib/site.ts'
 import type { LandingLocale } from '../../data/landing-languages.ts'
+import { sectionEntries } from '../../lib/entries.ts'
 import { landingLanguage, publishedLanguages } from '../../lib/landing.ts'
+import { strings } from '../../strings.en.ts'
 import { landingStrings } from '../../strings.landing.ts'
 
 interface Props {
@@ -37,170 +39,233 @@ const { locale } = Astro.props
 const language = landingLanguage(locale)
 const published = publishedLanguages()
 const { chrome, landing: words } = landingStrings[locale]
-const messages = landingMessages(language.catalogue)
-const figures = insightFigures()
+const app = landingMessages(language.catalogue).app
 const frames = demoFrames(words.demo)
-const agreed = formatMessage(
-  words.features.insights.summary,
-  {
-    label: messages.insights.consensus,
-    value: formatMessage(words.features.insights.agreed, { agreed: figures.agreed, rounds: figures.rounds }, language.tag),
-  },
-  language.tag,
-)
-const inviteLink = `${new URL(siteOrigin).host}/room/${words.demo.slug}#${encodeURIComponent(words.demo.password)}`
-const tile = words.features
-const stepTitle = (no: number, title: string) => formatMessage(words.round.step, { no, title }, language.tag)
+const messages = tableMessages(app, language.tag, words.timer)
+// Before any island renders: the result card's code has loaded, so the server draws it into the HTML (warm.tsx).
+await warmTable(frames.hero.at(-1)!, messages)
+const format = createFormat({ locale: language.tag, timeZone: 'UTC' })
+const shot = { words: app, locale: language.tag, play: words.play }
+// The round's clock shows only where the bar above the table is the subject; elsewhere it would repeat the card's.
+const features = [
+  { id: 'table', anchor: 'features', words: words.features.table, frames: frames.voting, sizes: ['room', 'felt'], parts: ['all', 'felt'], timer: undefined },
+  { id: 'result', anchor: 'result', words: words.features.result, frames: frames.result, sizes: ['result'], parts: ['all'], timer: undefined },
+  { id: 'round', anchor: 'round', words: words.features.round, frames: frames.agreed, sizes: ['felt'], parts: ['felt'], timer: words.timer },
+  { id: 'phone', anchor: 'phone', words: words.features.phone, frames: frames.phone, sizes: ['phone'], parts: ['all'], timer: undefined },
+] as const
+// A tool's row shows only in a build that shows its comparison page: until the owner has read a page, it is a draft.
+const compared = (await sectionEntries('vs')).flatMap((entry) => {
+  const said = words.compare.tools[entry.id as keyof typeof words.compare.tools]
+  return said === undefined ? [] : [{ id: entry.id, name: entry.data.tool.name, checked: entry.data.checked, said }]
+})
+const checked = compared.map((row) => row.checked).toSorted((a, b) => b.getTime() - a.getTime())[0]
 ---
 
-<Base
-  description={words.description}
-  locale={locale}
-  chrome={chrome}
-  draft={language.data.draft}
-  landing
->
+<Base description={words.description} locale={locale} chrome={chrome} draft={language.data.draft} landing>
   <SoftwareApplication
     slot="structured-data"
     description={locale === 'en' ? undefined : words.description}
     language={language.tag}
     path={language.path}
   />
-  <SiteHero
-    eyebrow={words.hero.eyebrow}
-    title={words.hero.title}
-    description={words.hero.description}
-    actions={[{ href: words.start.href, label: words.start.text, primary: true }]}
-  >
-    <div class="flex flex-col gap-6" data-ways>
-      <section class="flex flex-col gap-2" data-join aria-labelledby="join-heading">
-        <h2 id="join-heading" class="font-head text-md font-semibold">{words.join.heading}</h2>
-        <SiteForm action={words.back.href} method="get">
-          <SiteField label={words.join.label} name="join" type="text" autoComplete="off" description={words.join.hint} />
-          <p id="join-error" class="text-sm" role="alert" data-join-error hidden>{words.join.invalid}</p>
-          <SiteSubmit>{words.join.submit}</SiteSubmit>
-        </SiteForm>
+  <section class={s.hero} aria-labelledby="hero-title">
+    <div class={s.heroCopy}>
+      <p class={s.eyebrow}>{words.hero.eyebrow}</p>
+      <h1 id="hero-title" class={s.title}>{words.hero.title}</h1>
+      <p class={s.lede}>{words.hero.description}</p>
+      <div class={s.ways} data-ways data-density="comfortable">
+        <a href={words.start.href} class={buttonVariants({ variant: 'primary', size: 'md' })}>{words.start.text}</a>
+        <section class={s.join} data-join aria-labelledby="join-heading">
+          <h2 id="join-heading" class={s.hidden}>{words.join.heading}</h2>
+          <form action={words.back.href} method="get" class={s.joinRow}>
+            <label for="field-join" class={s.hidden}>{words.join.label}</label>
+            <input
+              id="field-join"
+              name="join"
+              type="text"
+              autocomplete="off"
+              placeholder={words.join.label}
+              aria-describedby="join-hint"
+              class={`${inputVariants({ size: 'md' })} ${s.input}`}
+            />
+            <button type="submit" class={buttonVariants({ variant: 'secondary', size: 'md' })}>{words.join.submit}</button>
+          </form>
+          <p id="join-error" class={s.error} role="alert" data-join-error hidden>{words.join.invalid}</p>
+        </section>
+      </div>
+      <div class={s.below}>
+        <p id="join-hint" class={s.hint}>{words.join.hint}</p>
+        <nav class={s.back} data-back aria-label={words.back.heading}>
+          <h2 class={s.backHeading} data-back-rooms hidden>{words.back.heading}</h2>
+          <ul class={s.backList} data-back-list data-back-rooms hidden></ul>
+          <a href={words.back.href}>{words.back.all}</a>
+        </nav>
+      </div>
+    </div>
+    <figure class={s.heroShot} data-hero>
+      <Shot client:interaction frames={frames.hero} sizes={['wide', 'tall']} {...shot} />
+      <figcaption class={s.caption}>{words.hero.figure}</figcaption>
+    </figure>
+  </section>
+
+  {
+    features.map((feature) => (
+      <section class={s.feature} id={feature.anchor} aria-labelledby={`${feature.id}-title`}>
+        <div class={s.featureCopy}>
+          <h2 id={`${feature.id}-title`} class={s.featureTitle}>
+            {feature.words.title}
+          </h2>
+          <p class={s.featureText}>{feature.words.text}</p>
+        </div>
+        <figure class={s.featureShot} data-shot={feature.id} data-device={feature.id === 'phone' ? 'phone' : undefined}>
+          <Shot
+            client:interaction
+            frames={feature.frames}
+            sizes={feature.sizes}
+            parts={feature.parts}
+            timer={feature.timer}
+            {...shot}
+          />
+        </figure>
       </section>
-      <nav class="flex flex-col gap-2" data-back aria-label={words.back.heading}>
-        <h2 class="font-head text-md font-semibold" data-back-rooms hidden>{words.back.heading}</h2>
-        <ul class="flex flex-col gap-1" data-back-list data-back-rooms hidden></ul>
-        <a href={words.back.href}>{words.back.all}</a>
-      </nav>
+    ))
+  }
+
+  <section class={s.film} data-film aria-labelledby="film-title">
+    <div class={s.filmHead}>
+      <h2 id="film-title" class={s.sectionTitle}>{words.film.heading}</h2>
+    </div>
+    <div class={s.filmTrack}>
+      <ol class={s.filmSteps}>
+        {
+          words.film.steps.map((step, nth) => (
+            <li class={s.filmStep} style={`--n: ${nth}`}>
+              <div class={s.filmCaption}>
+                <h3 class={s.filmTitle}>{step.title}</h3>
+                <p class={s.filmText}>{step.text}</p>
+              </div>
+              <div class={s.filmFrame}>
+                <Stage
+              frame={frames.film[nth]!}
+              size="felt"
+              part="felt"
+              messages={messages}
+              docked
+            />
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class={s.open} id="open-source" aria-labelledby="open-title">
+    <div class={s.openHead}>
+      <h2 id="open-title" class={s.sectionTitle}>{words.open.heading}</h2>
+      <p class={s.sectionText}>{words.open.text}</p>
+    </div>
+    <dl class={s.openLinks}>
       {
-        published.length > 1 && (
-          <nav class="flex flex-wrap gap-x-3 gap-y-1 text-sm" aria-label={words.languages} data-languages>
-            {published.map((other) => (
-              <a
-                href={other.path}
-                hreflang={other.tag}
-                lang={other.tag}
-                aria-current={other.locale === locale ? 'page' : undefined}
-              >
-                {other.name}
-              </a>
-            ))}
-          </nav>
-        )
+        words.open.links.map((link) => (
+          <div>
+            <dt>{link.term}</dt>
+            <dd>
+              <a href={link.href}>{link.text}</a>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+    <div class={s.keep} id="privacy">
+      {
+        [words.open.kept, words.open.never].map((list) => (
+          <div>
+            <h3 class={s.keepTitle}>{list.heading}</h3>
+            <ul class={s.keepList}>
+              {list.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))
       }
     </div>
-    <figure slot="media" class="flex flex-col gap-2" data-hero>
-      <HeroTable client:visible frames={frames.hero} words={messages.app} locale={language.tag} />
-      <figcaption class="text-sm text-muted-foreground">{words.hero.figure}</figcaption>
-    </figure>
-  </SiteHero>
+    <p class={s.more}>
+      <a href={words.open.privacy.href}>{words.open.privacy.text}</a>
+    </p>
+  </section>
 
-  <div id="privacy">
-    <SiteBento title={words.claims.heading} description={words.claims.description}>
-      {
-        words.claims.items.map((item, nth) => (
-          <SiteFeature title={item.claim} description={item.fact} span={nth === 3 ? 'wide' : undefined} />
-        ))
-      }
-    </SiteBento>
-  </div>
-
-  <div id="features">
-    <SiteBento title={tile.heading} description={tile.description}>
-      <SiteFeature title={tile.reveal.title} description={tile.reveal.text} span="tall">
-        <div data-tile="reveal"><RevealTile client:visible frames={frames.reveal} words={messages.app} locale={language.tag} /></div>
-      </SiteFeature>
-      <SiteFeature title={tile.grow.title} description={tile.grow.text} span="tall">
-        <div data-tile="grow"><GrowTile client:visible frames={frames.grow} words={messages.app} locale={language.tag} /></div>
-      </SiteFeature>
-      <SiteFeature title={tile.decks.title} description={tile.decks.text} span="tall">
-        <div data-tile="decks">
-          <DecksTile
-            client:visible
-            frame={frames.decks}
-            words={messages.app}
-            locale={language.tag}
-            label={tile.decks.switch}
-            names={tile.decks.names}
-          />
+  {
+    compared.length > 0 && checked !== undefined && (
+      <section class={s.compare} id="compare" aria-labelledby="compare-title">
+        <div class={s.openHead}>
+          <h2 id="compare-title" class={s.sectionTitle}>
+            {words.compare.heading}
+          </h2>
         </div>
-      </SiteFeature>
-      <SiteFeature title={tile.insights.title} description={tile.insights.text} span="wide">
-        <div data-tile="insights" class="w-full">
-          <InsightsTile
-            client:visible
-            words={messages.insights}
-            figures={figures}
-            agreed={agreed}
-            topics={tile.insights.topics}
-            locale={language.tag}
-          />
+        <div class={s.tableScroll}>
+          <table class={s.table}>
+            <caption class={s.hidden}>{words.compare.caption}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{words.compare.columns.tool}</th>
+                <th scope="col">{words.compare.columns.free}</th>
+                <th scope="col">{words.compare.columns.ahead}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class={s.ours}>
+                <th scope="row">{strings.vs.ourName}</th>
+                <td data-label={words.compare.columns.free}>{words.compare.ours.free}</td>
+                <td />
+              </tr>
+              {compared.map((row) => (
+                <tr>
+                  <th scope="row">
+                    <a href={`${chrome.vs.href}/${row.id}`}>{row.name}</a>
+                  </th>
+                  <td data-label={words.compare.columns.free}>{row.said.free}</td>
+                  <td data-label={words.compare.columns.ahead}>{row.said.ahead}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      </SiteFeature>
-      <SiteFeature title={tile.invite.title} description={tile.invite.text}>
-        <div data-tile="invite">
-          <InviteTile
-            client:visible
-            frame={frames.invite}
-            words={messages.app}
-            invite={messages.access}
-            locale={language.tag}
-            link={inviteLink}
-            password={words.demo.password}
-          />
-        </div>
-      </SiteFeature>
-    </SiteBento>
-  </div>
+        <p class={s.more}>
+          {formatMessage(words.compare.footnote, { day: format.date(checked) }, language.tag)}
+        </p>
+      </section>
+    )
+  }
 
-  <div id="how-it-works">
-    <SiteBento title={words.round.heading} description={words.round.description}>
-      {
-        words.round.steps.map((step, nth) => (
-          <SiteFeature
-            title={stepTitle(nth + 1, step.title)}
-            description={step.text}
-            span={nth === 1 || nth === 2 ? 'wide' : undefined}
-          />
-        ))
-      }
-    </SiteBento>
-  </div>
+  <Questions
+    questions={words.questions}
+    list="plain"
+    title={words.questionsTitle}
+    classes={{ section: s.questions, title: s.sectionTitle, list: s.answers }}
+  />
 
-  <div id="open-source">
-    <SiteCallToAction
-      title={words.open.heading}
-      description={words.open.text}
-      actions={[
-        { href: words.open.repository.href, label: words.open.repository.text },
-        { href: words.open.selfHosting.href, label: words.open.selfHosting.text },
-        { href: words.open.licence.href, label: words.open.licence.text },
-      ]}
-    />
-  </div>
-
-  <Questions questions={words.questions} list="details" title={words.questionsTitle} />
-
-  <div data-cta="footer">
-    <SiteCallToAction
-      title={words.band.title}
-      description={words.band.text}
-      actions={[{ href: words.start.href, label: words.start.text, primary: true }]}
-    />
-  </div>
+  <section class={s.close} data-cta="footer" aria-labelledby="close-title">
+    <h2 id="close-title" class={s.closeTitle}>{words.band.title}</h2>
+    <p class={s.sectionText}>{words.band.text}</p>
+    <a href={words.start.href} class={buttonVariants({ variant: 'primary', size: 'md' })} data-density="comfortable">{words.start.text}</a>
+    {
+      published.length > 1 && (
+        <nav class={s.languages} aria-label={words.languages} data-languages>
+          {published.map((other) => (
+            <a
+              href={other.path}
+              hreflang={other.tag}
+              lang={other.tag}
+              aria-current={other.locale === locale ? 'page' : undefined}
+            >
+              {other.name}
+            </a>
+          ))}
+        </nav>
+      )
+    }
+  </section>
   <script src="./ways.client.ts"></script>
 </Base>

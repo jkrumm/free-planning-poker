@@ -1,7 +1,8 @@
 /**
  * The table's messages (`@fpp/table/contract`) from the room's catalogue as the page read it (catalogue.ts): the same
- * words the room's own table shows, built the way `apps/room/src/table-entry.ts` builds them. The result panel's
- * words are optional in the contract and not in the catalogue yet, so the islands' tables show plain tallies.
+ * words the room's own table shows, built the way `apps/room/src/table-entry.ts` builds them, the result card's
+ * included. The round's timer has no words in the room's catalogue (the room shows its clock in the round bar), so the
+ * page passes its own.
  */
 import type { Card } from '@fpp/room-core/types'
 import type { SeatStatus, TableMessages } from '@fpp/table/contract'
@@ -11,7 +12,14 @@ import { formatMessage } from './icu.ts'
 /** The reactions the room offers; the demo tables throw none themselves. */
 const REACTIONS = ['👍', '🎉', '🤔', '☕', '🔥']
 
-export function tableMessages(words: LandingMessages['app'], locale: string): TableMessages {
+/** The timer's words from the page's strings: its label and how it reads with the clock ("Voting time {clock}"). */
+export type TimerWords = { readonly label: string; readonly reads: string }
+
+export function tableMessages(
+  words: LandingMessages['app'],
+  locale: string,
+  timer?: TimerWords,
+): TableMessages {
   const say = (template: string, values: Readonly<Record<string, string | number>> = {}) =>
     formatMessage(template, values, locale)
   const status = (seat: SeatStatus): string => words[seat]
@@ -55,5 +63,36 @@ export function tableMessages(words: LandingMessages['app'], locale: string): Ta
     round: (no) => say(words.round, { no }),
     spectators: (count) => say(words.spectators, { count }),
     tally: ({ label, count }) => say(words.tally, { label, count }),
+    decide: words.decide,
+    timer:
+      timer === undefined
+        ? undefined
+        : { label: timer.label, reads: (clock) => say(timer.reads, { clock }) },
+    result: {
+      title: words.resultTitle,
+      waiting: words.resultWaiting,
+      card: words.resultCard,
+      votes: words.resultVotes,
+      names: words.resultNames,
+      median: words.resultMedian,
+      average: words.resultAverage,
+      spread: words.resultSpread,
+      agreement: words.resultAgreement,
+      suggested: words.resultSuggested,
+      lowest: words.resultLowest,
+      highest: words.resultHighest,
+      distribution: words.resultDistribution,
+      whoVotedWhat: words.resultWhoVotedWhat,
+      range: ({ low, high }) => say(words.resultRange, { low, high }),
+      decided: words.resultDecided,
+      spectators: words.resultSpectators,
+      agreementOn: ({ count, total, label }) =>
+        say(words.resultAgreementOn, { count, total, label }),
+      extremes: ({ lowest, highest }) => say(words.resultExtremes, { lowest, highest }),
+      apart: (cards) => say(words.resultApart, { cards }),
+      votesPerCard: words.resultVotesPerCard,
+      perRound: (figure) => say(words.resultPerRound, { figure }),
+      reads: ({ figure, value }) => say(words.resultReads, { figure, value }),
+    },
   }
 }
