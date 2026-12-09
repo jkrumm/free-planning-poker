@@ -36,6 +36,8 @@ class FakeAudio {
   }
 }
 
+/** The addresses of this file's seats, kept apart from the other tests'. */
+const BLOCK = 40
 const opened: { unmount: () => Promise<void> }[] = []
 beforeEach(() => {
   jest.useFakeTimers()
@@ -70,7 +72,7 @@ describe('sound in the room app', () => {
     const world = createWorld()
     const ann = await openSeat(world, {
       path: `/room/${ADDRESS}`,
-      ip: '198.19.40.1',
+      ip: `198.19.${BLOCK}.1`,
       profile: 'Ann',
     })
     opened.push(ann)
@@ -81,7 +83,7 @@ describe('sound in the room app', () => {
     }
     await elapse(6000)
     expect(contexts).toHaveLength(0)
-    const early = joinGuest(world, { name: 'Ben', ip: '198.19.40.2' })
+    const early = joinGuest(world, { name: 'Ben', ip: `198.19.${BLOCK}.2` })
     await world.advance(200)
     await settle()
     expect(played).toEqual([])
@@ -95,7 +97,7 @@ describe('sound in the room app', () => {
     expect(played.map((sample) => sample.name)).toEqual(['joined'])
     expect(played[0]!.rate).toBeLessThan(1)
 
-    const cleo = joinGuest(world, { name: 'Cleo', ip: '198.19.40.3' })
+    const cleo = joinGuest(world, { name: 'Cleo', ip: `198.19.${BLOCK}.3` })
     await world.advance(200)
     await settle()
     expect(cleo.index()).not.toBe(index)
