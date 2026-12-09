@@ -92,6 +92,10 @@ msgstr "Wer hat was gewählt"
 msgid "(you)"
 msgstr "(du)"
 
+#: ../../apps/room/src/shell/sheets.tsx
+msgid "Room"
+msgstr "Raum"
+
 #: ../../apps/room/src/table-entry.ts
 msgid "Votes per card"
 msgstr "Stimmen pro Karte"

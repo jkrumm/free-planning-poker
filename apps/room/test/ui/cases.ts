@@ -132,8 +132,8 @@ const PHONE_STATES: readonly State[] = [
   { feature: 'phone', name: 'more', ready: 'phone-reset', click: 'phone-more' },
   { feature: 'phone', name: 'people', ready: 'seats', click: 'phone-people' },
   { feature: 'phone', name: 'result', ready: 'result', click: 'phone-outcome' },
-  { feature: 'phone', name: 'topics', ready: 'sheet-segment' },
-  { feature: 'phone', name: 'insights', ready: 'sheet-segment' },
+  { feature: 'phone', name: 'topics', ready: 'phone-people' },
+  { feature: 'phone', name: 'insights', ready: 'phone-people' },
 ]
 
 /** Inviting and the lock (room.ui.ts opens the panel or the sheet). */

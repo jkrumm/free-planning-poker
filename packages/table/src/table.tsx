@@ -201,7 +201,8 @@ export function PokerTable(props: TableProps) {
 
 /**
  * The result alone, for a host that shows it in a place of its own (a phone's sheet): the panel as a narrow box draws
- * it, and the people who watch. It stands at once, and a row keeps the sheet the table derives from its columns.
+ * it, and the people who watch. It stands at once, and a row keeps the sheet the table derives from its columns. Its
+ * parts suspend into the host's boundary, so what the host puts under it arrives with it and nothing jumps.
  */
 function Alone({
   view,
@@ -218,34 +219,30 @@ function Alone({
   const decide = useCallback((card: Card) => onIntent({ type: 'settle', card }), [onIntent])
   return (
     <section className={cx(styles.alone, styles.side)} aria-label={words?.title ?? messages.table}>
-      <Suspense fallback={pending}>
-        <Panel
-          result={result}
-          messages={messages}
-          place="under"
-          size={{ w: size.width, h: size.height }}
-          decided={topic?.final?.round === round.id ? topic.final.label : null}
-          roundNo={round.no}
-          elapsed={null}
-          onDecide={decide}
-          expanded={false}
-          onExpand={unmoved}
-          still
-          turning={false}
-          ring={ring.length}
-        />
-      </Suspense>
+      <Panel
+        result={result}
+        messages={messages}
+        place="under"
+        size={{ w: size.width, h: size.height }}
+        decided={topic?.final?.round === round.id ? topic.final.label : null}
+        roundNo={round.no}
+        elapsed={null}
+        onDecide={decide}
+        expanded={false}
+        onExpand={unmoved}
+        still
+        turning={false}
+        ring={ring.length}
+      />
       {words === undefined || watchers.length === 0 ? null : (
-        <Suspense fallback={pending}>
-          <Spectators
-            title={words.spectators}
-            count={format.number(watchers.length)}
-            names={joinNames(
-              messages.locale,
-              watchers.map((seat) => seat.name),
-            )}
-          />
-        </Suspense>
+        <Spectators
+          title={words.spectators}
+          count={format.number(watchers.length)}
+          names={joinNames(
+            messages.locale,
+            watchers.map((seat) => seat.name),
+          )}
+        />
       )}
     </section>
   )
