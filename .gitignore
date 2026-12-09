@@ -7,6 +7,9 @@ coverage/
 # What Lighthouse CI writes into the directory it runs in (make lab-site, lab-room).
 .lighthouseci/
 *.tsbuildinfo
+# Next.js's build output and its generated types, left by a build of apps/web (apps/web/vercel.json stays tracked).
+.next/
+next-env.d.ts
 .DS_Store
 *.pem
 .env
