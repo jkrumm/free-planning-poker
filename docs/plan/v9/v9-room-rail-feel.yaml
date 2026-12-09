@@ -1,0 +1,28 @@
+title: "The icon rail: a panel never taller than the screen, a real tooltip instead of the browser's title, and an opening that does not jump"
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-room-verdict-2
+facts:
+  why: |-
+    Owner's second verdict on the matured room (Issue 5847, 2026-12-09, "changes"; docs/v9/evidence/room-verdict-2.md, section Verdict), note 5: "Sidebar e.g. Auswertung is way too high even though scrollable, Insights reaches over the screen's max height. Bug in Basalt or our usage? The sidebar also should have a better hover tooltip explaining the icon, not this HTML tooltip; not sure why we even use that at all in BasaltUI and don't have a lint rule prohibiting that and encouraging a proper tooltip. Opening it is also jumpy and badly animated, the content appears jumpy." Facts: the rail's buttons set the native title attribute (apps/room/src/shell/panel-rail/rail.tsx:115, title={t`${name} (${shortcut})`}); the panel body is a ScrollArea with max-h-full inside a flex column (apps/room/src/shell/panel-rail/rail-panel.tsx:71-109), and the Insights content is a stack of cards whose charts take a fixed box height (apps/room/src/features/insights/cards.tsx:71,88,116); the content fades in with motion (rail-panel.tsx:98-103) while the panel's width pushes the table. The owner did not answer the rail question; his note 5 holds the rail back, so this row is a need of v9-rail-upstream.
+  what: |-
+    - apps/room/src/shell/panel-rail/rail.tsx, rail-panel.tsx, panel-store.ts, use-panel-state.ts, apps/room/src/shell/bar-tip.tsx and bar-tip-panel.tsx (the rich tip the top bar uses, TESTIDS bar-tip), apps/room/src/features/insights/panel.tsx and cards.tsx, apps/room/src/shell/room-shell.tsx:380-400 (the panel's box).
+    - basalt-ui: its Tooltip part (basalt-ui docs Tooltip) and the lint rules (basalt-ui lint --stats; rg "title=" for a native title).
+  change: |-
+    1. Reproduce each of the three in the interface harness at 1280 by 800 first and name the cause: (a) Insights taller than the panel, which ScrollArea should clip; check whether the chart cards' fixed heights or a missing min-h-0 on the ScrollArea's parent lets the panel grow past the viewport, and whether it is the room's usage or basalt-ui's ScrollArea (file the second as a signal: factory signal file --from agent:free-planning-poker --repo basalt-ui, with the repro); (b) the native title; (c) the opening: the panel's width animates (the table's slide) while the content fades in and re-lays out, so list and cards appear in a second step.
+    2. Red first (owner 2026-12-08): the failing test at the lowest tier that can say the acceptance, committed red, then green (.claude/rules/tests.md). Interface cases: the open Insights panel's box is within the viewport's height at 1280 by 800 and 1280 by 600 and its scroll region scrolls; a rail button has no title attribute and its tip is the room's rich tip (name, a line and the key, as the top bar's); a unit test that the panel's content is mounted before the width animation starts (no second layout step).
+    3. Fix the three; use the bar's rich tip for the rail (the owner's "proper tooltip") and keep reduced motion fading only.
+    4. Basalt-ui has no lint rule against a native title on an interactive part: file it upstream as a signal with the repro of rail.tsx:115 (rule upstream-first.md), and name the Issue in the pull request.
+  acceptance: |-
+    - Interface cases pass: Insights within the viewport at both heights, no title attribute on the rail's buttons, tips shown on hover and on focus with the key.
+    - A frame-by-frame capture of the opening (the polish suite's frames tool or Playwright video at 1280 by 800) shows the content already in place when the table's slide ends; the pull request attaches it.
+    - The upstream signal for the missing lint rule is filed and named.
+    - make check-fast exits 0.
+  decided: |-
+    - The room's rich tip replaces the native title for the rail: filer 2026-12-09 (it is the owner's "proper tooltip" and already exists in the bar).
+    - Whether the rail is extracted into basalt-ui is still the owner's open question (docs/v9/evidence/room-verdict-2.md, The rail); this row is added to the needs of v9-rail-upstream: filer 2026-12-09, because his note 5 faults the rail.
+  not: |-
+    Extracting the rail (v9-rail-upstream, v9-rail-adopt). A new panel or a new key.

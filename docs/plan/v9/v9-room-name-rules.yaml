@@ -1,0 +1,29 @@
+title: "Names of people and rooms: the rules v1 had (length cap, allowed characters, a capital first letter) carried into v9 where they still fit, in the protocol and the form"
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-room-verdict-2
+facts:
+  why: |-
+    Owner's second verdict on the matured room (Issue 5847, 2026-12-09, "changes"; docs/v9/evidence/room-verdict-2.md, section Verdict), note 7: "We also had rules in the old app for usernames or room names that may break the rendering, a max length cap and only allowed some characters and always made the first letter in usernames uppercase." v1's rule is packages/shared/src/username.validator.ts on origin/v1: 3 to 15 letters (A-Z, a-z only), case preserved, non-letters stripped by the form and refused by the server (strict). v9 today accepts any trimmed string of 1 to 32 characters as a seat's name (packages/room-core/src/protocol/schema.ts:43, seatName) and a room's display name up to 60 (apps/room/src/features/address/display-name.tsx:10), with no character rule and no capitalising. The owner's recollection of "first letter uppercase" is not in v1's validator: read v1's form and server on origin/v1 before deciding (git grep -n -i "toUpperCase\|capitalize" origin/v1).
+  what: |-
+    - origin/v1: packages/shared/src/username.validator.ts, apps/server/src/index.ts:252-290 (the strict check), the room-name validator if any (git grep -n -i "roomname\|room name" origin/v1 -- 'packages/**' 'apps/server/**').
+    - v9: packages/room-core/src/protocol/schema.ts:43 (seatName), apps/room/src/shell/join.tsx and use-rename.ts, apps/room/src/features/address/display-name.tsx, the room-name booking rules in apps/api (slug rules for a booked name), packages/room-core/fixtures/v1 (protocol fixtures), docs/v9/protocol.md.
+  change: |-
+    1. Write what v1 enforced, and what v9 enforces, as a table in docs/v9/evidence/room-verdict-2.md under a heading "Name rules", from the code above.
+    2. Red first (owner 2026-12-08): the failing test at the lowest tier that can say the acceptance, committed red, then green (.claude/rules/tests.md). In room-core, pure tests of one parser per name (seat name, room display name) that fail on the cases v9 accepts today and v1 refused: control characters and zero-width or bidirectional-override characters (they break rendering), a name longer than the cap, only-whitespace; and a normaliser that trims, collapses inner whitespace and capitalises the first letter of a seat's name.
+    3. Decide the allowed set for v9 as the room already speaks six languages: letters of any script, digits, spaces, apostrophe, hyphen, dot; not v1's A-Z only, because Chinese, German and French names are in the six languages (record this as a Decided line and name the v1 rule it widens). The cap is v1's 15 for a seat's name and 60 for a room's display name unless a long real name needs more: take 24 and say why in the pull request.
+    4. Enforce at the protocol edge (the schema, so the server refuses) and in the form (so the person sees the rule while typing); a rename is checked the same way; existing seat names are normalised on read, never rewritten in storage.
+    5. Fixtures and docs/v9/protocol.md updated; all six languages for the new messages.
+  acceptance: |-
+    - The room-core test file for the two parsers is red on the commit before the change and green after; bun run sim stays green.
+    - A join with a name holding a control or bidirectional-override character, or longer than the cap, is refused by the server (a server test) and by the form (a component test).
+    - docs/v9/evidence/room-verdict-2.md has the Name rules table with v1's file and line for each rule.
+    - make check passes.
+  decided: |-
+    - The allowed characters widen v1's A-Z to the letters of any script: filer 2026-12-09, because v9 ships six languages; revert by narrowing the pattern in the one parser.
+    - The capital first letter is applied to seat names as a normalisation, not refused: filer 2026-12-09.
+  not: |-
+    Room slugs and booked-name rules (done row v9-room-address). A profanity filter.

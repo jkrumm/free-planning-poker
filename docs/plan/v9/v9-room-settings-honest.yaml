@@ -1,0 +1,26 @@
+title: "Settings that say what they do: remove the View switch (the table is everywhere), show when a change applies, and add a reset to defaults"
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-room-verdict-2
+facts:
+  why: |-
+    Owner's second verdict on the matured room (Issue 5847, 2026-12-09, "changes"; docs/v9/evidence/room-verdict-2.md, section Verdict), note 12: "I feel like the settings don't change anything. The ticket type only changed to T-shirt in the next vote, ok; but this view auto/table/grid didn't change, and as the table is now supported everywhere I wonder why we even need it still. Maybe a settings reset would be helpful." This is also the owner's answer to open choice 2 of the Spec (the View switch draws no grid): the switch goes. The switch is the "View" field of the device settings (apps/room/src/features/settings/device-settings.tsx, data-testid pref-view; prefs key 'view', apps/room/src/features/settings/prefs-fields.ts:5, packages/room-client/src/storage.ts, packages/table/src/contract.ts and apps/room/src/table-entry.ts:178 carry it to the table). A deck change applies from the next round (the room's rule), and nothing on the screen says so.
+  what: |-
+    - apps/room/src/features/settings/ (device-settings.tsx, room-settings.tsx, prefs-fields.ts, the six catalogues under packages/i18n/locales/settings), packages/room-client/src/storage.ts (Prefs, DEFAULT_PREFS), packages/table/src/contract.ts and the table's use of the view preference, apps/room/src/table-entry.ts, e2e/TESTIDS.md (pref-view), docs/v9/UX.md (settings, "View"), the shots rail--settings and settings--* in the harness.
+  change: |-
+    1. Red first (owner 2026-12-08): the failing test at the lowest tier that can say the acceptance, committed red, then green (.claude/rules/tests.md). Component tests: the device settings hold no view control; a stored prefs object that still has 'view' is read without it and rewritten without it; a deck change shows a line "Applies from the next round" while a round is open; a "Reset to defaults" button restores this device's preferences (sound, calm, vibration, notices) to DEFAULT_PREFS after a confirmation line, and leaves the room's settings alone (they belong to everyone at the table).
+    2. Remove the View switch end to end: the control, the pref, the table's view option and its code paths if nothing else uses them, the testid row, the UX.md paragraph. No dead branch stays.
+    3. Add the note on the deck setting (and any other room setting that applies from the next round: the timer, the countdown, check each) and the Reset button; every string in all six languages (rule strings.md).
+    4. Rewrite the settings baselines (STATES=settings--, memory fpp-settings-shots-move-together moves other sections' shots too), look at every PNG.
+  acceptance: |-
+    - rg -n "pref-view|'view'" apps packages exits with no source match; the room's tests, the simulator and e2e/TESTIDS.md agree (test/rules.test.ts).
+    - The device settings show Reset to defaults and the deck setting shows when it applies; shots at 360 and 1280.
+    - make check-fast exits 0.
+  decided: |-
+    - The View switch is removed: owner 2026-12-09, answer to open choice 2 (his note 12). Revert: restore the pref and the control from git.
+    - The reset covers this device's preferences only: filer 2026-12-09, the room's settings are everyone's.
+  not: |-
+    Building a grid view (the owner ruled it out). Open choices 1 and 3 and the rail question.

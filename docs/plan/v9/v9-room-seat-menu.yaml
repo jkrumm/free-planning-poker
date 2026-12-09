@@ -1,0 +1,24 @@
+title: "The seat menu: emoji alone for a reaction, Remove as its own item, and on a phone a drawer that is never empty"
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-room-verdict-2
+facts:
+  why: |-
+    Owner's second verdict on the matured room (Issue 5847, 2026-12-09, "changes"; docs/v9/evidence/room-verdict-2.md, section Verdict), notes 3 and 4 (first part): "Those emoji throw could maybe be without the text, just the emojis, the text is unnecessary" and "all on mobile: clicking on a person to kick, the drawer is empty". Tapping a seat opens a Menu from packages/table/src/table.tsx:1019-1040: one MenuItem per reaction with the words "Throw <emoji> at <name>" (messages.react), a separator, and Remove. The Menu is basalt-ui's; below 700 px it presents as a bottom drawer. The phone's drawer is empty in the owner's test, a defect not reproduced in the walk of Issue 5847.
+  what: |-
+    - packages/table/src/table.tsx:293 (menu state), :574 (where the menu opens), :1019-1040 (its items), packages/table/src/contract.ts (messages.react, messages.remove, messages.reactions), apps/room/src/table-entry.ts (the words), packages/table/src/phone-table or the phone felt (apps/room/src/shell/phone-table.tsx) for what a tap on a seat does on a phone, the people list's kick button (apps/room/src/shell/people-rail.tsx).
+  change: |-
+    1. Reproduce the empty drawer first, on the phone frame at 360 by 640 in the interface harness and on the beta host with a second seat: tap another seat's plate, and a seat's own plate. Red first (owner 2026-12-08): the failing test at the lowest tier that can say the acceptance, committed red, then green (.claude/rules/tests.md). The test names which tap yields no items and fails on it. Likely causes to check: the menu's items depend on messages.remove being defined (table.tsx:1015) and on playful, and the phone's felt may pass neither; a tap on one's own seat has no target.
+    2. Draw the reactions as one row of emoji buttons, each with its aria-label "<emoji> at <name>" (the accessible name keeps the words), and Remove below it as its own destructive item; on a phone the same content stands in the drawer.
+    3. Rewrite the baselines that show the menu, look at every PNG.
+  acceptance: |-
+    - A tap on another player's seat on the phone frame opens a drawer with the emoji row and Remove (a test and a shot at 360).
+    - No visible "Throw ... at" text; each emoji button's accessible name still names the person (the component test reads it).
+    - make check-fast exits 0; every language keeps a complete catalogue (rule strings.md).
+  decided: |-
+    - The words stay as the accessible name, only the visible text goes: filer 2026-12-09, from "the text is unnecessary".
+  not: |-
+    The confirmation dialog (row v9-room-kick-dialog). New reactions or a bigger set.

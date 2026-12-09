@@ -249,4 +249,23 @@ New in this Issue, each with its command:
 
 ## Verdict
 
-Pending. I wait for the owner's verdict; the record of it and of each note follows here.
+2026-12-09, the owner, on revision 1 of this Spec: **changes**, fourteen notes. No open choice got a direct answer except the View switch, which his note 12 settles (remove it). His note 5 faults the rail, so the rail is not accepted yet: the row that fixes it, `v9-room-rail-feel`, is a need of `v9-rail-upstream`. The launch plan (`v9-plan-launch`) waits for every row below. Pull requests are named on Issue 5847 when they merge.
+
+|Note|What he said, short|What became of it|
+|-|-|-|
+|1|The bar is huge, ugly and far away on a tablet; use the full height; centre it with a maximum width|Row `v9-room-wide-bar` (the bar), `v9-room-tablet-layout` (the tablet's distance)|
+|2|The kick confirmation is ugly|Row `v9-room-kick-dialog`|
+|3|Reaction emoji without the text|Row `v9-room-seat-menu`|
+|4|Phone: empty kick drawer; Reveal and Reset too far apart; panels in the menu; no CSV on a phone; names under cards?; bottom bar spacing|Rows `v9-room-seat-menu` (the empty drawer) and `v9-room-phone-fixes` (the rest; names under cards is a measurement, not a build)|
+|5|Insights too high; a better tooltip than the HTML one, and a lint rule against it; the opening is jumpy|Row `v9-room-rail-feel` (also files the missing basalt-ui lint rule upstream)|
+|6|The settings gear everywhere|**Applied** in this change: the rail and the bar's status-screen button draw the gear (`apps/room/src/shell/panel-rail/rail.tsx`, `bar.tsx`); test `rail.test.tsx`, baselines rewritten|
+|7|v1's rules for names: cap, characters, first letter uppercase|Row `v9-room-name-rules` (v1's validator is 3 to 15 letters; the capital is not in it, the row reads v1 first)|
+|8|iOS should vibrate|Row `v9-room-ios-haptics` (research first: iOS Safari has no Vibration API)|
+|9|Home still shows the seat as reconnecting|Row `v9-presence-home-leave`|
+|10|No toasts, no sounds, as in v1|Row `v9-room-toasts-sounds` (v1 defaulted sound on, v9 defaults it off; both exist)|
+|11|A poke makes the UI jump|Row `v9-room-poke-steady`|
+|12|Settings change nothing visible; the View switch is pointless; a reset would help|Row `v9-room-settings-honest` (removes the View switch: the answer to open choice 2)|
+|13|The result view only looks good on a desktop|Row `v9-room-result-responsive`|
+|14|On a tablet in landscape the table switches to the phone layout|Row `v9-room-tablet-layout`|
+
+Still open, asked again in revision 2 of the Spec: choice 1 (facts shown twice or thrice), choice 3 (the five missed targets) and the rail question. Choice 1 reaches `v9-room-wide-bar` only as a bar that keeps its facts until he rules.

@@ -1,0 +1,27 @@
+title: "The round bar on a wide screen: compact, centred with a maximum width, and the table taking the height the bar gives back"
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-room-verdict-2
+facts:
+  why: |-
+    Owner's second verdict on the matured room (Issue 5847, 2026-12-09, "changes"; docs/v9/evidence/room-verdict-2.md, section Verdict), note 1: "Why not take full vertical height? Place this bar at the bottom? Especially on a big screen the bar at the bottom takes too much space, maybe a centred mid max width like the cards; this bar is huge and ugly, can be more compact vertically." Today the table sits in a box 640 px high that no round state changes (apps/room/src/shell/table-stage.tsx:88-89, apps/room/AGENTS.md "Layout follows the room's container") and the round bar spans the room's whole width under it (apps/room/src/features/round/round-bar.tsx, 137 lines, the Card at its end; mounted as the shell's dock, apps/room/src/shell/room-shell.tsx:235,348). Measured on the beta host at 1280 by 800 in the walk of Issue 5847: after the reveal the bar holds the topic, Vote again, Next topic, a tally line and a row of final-value buttons, and its lower half is below the fold.
+  what: |-
+    - apps/room/src/shell/table-stage.tsx (the 640 px box), apps/room/src/shell/room-shell.tsx:235-350 (docks under the table), apps/room/src/features/round/round-bar.tsx and its CSS, packages/table/src/layout.ts (the least height for 30 seats: 640 px).
+    - The shots of the walk: docs/v9/evidence/room-verdict-2.md, point 1 (1-revealed-desktop, 1-decided-desktop) and the harness baselines round--revealed--1280--light, round--voting-30--1280--light.
+  change: |-
+    1. Red first (owner 2026-12-08): the failing test at the lowest tier that can say the acceptance, committed red, then green (.claude/rules/tests.md). At the lowest tier: a layout assertion in the interface harness (apps/room/test/ui) that at 1280 by 800 the round bar's last control is inside the viewport, and that the bar is no wider than its maximum.
+    2. Let the table take the height the window gives it above its 30-seat minimum, up to a ceiling that keeps the felt's proportions, so a tall window grows the table and a short one keeps 640 px (decide the ceiling from the 1920 by 1080 shot; state it in the pull request).
+    3. Make the bar compact and centred: one row of topic, meter and the next step with a maximum width (about the width of the hand), centred under the table; nothing of it spans the room on a wide screen. Facts that stand twice are the owner's open choice 1 (docs/v9/evidence/room-verdict-2.md, Open choices): this row does not remove the tally or the final-value row; if he rules "each once" before it starts, the bar loses them here.
+    4. Rewrite the baselines of the round and room states you touched (make ui-shots-update STATES=<pattern>), look at every PNG, restore the baselines the run only churned by bytes (memory fpp-ui-baseline-byte-churn), run the design reviewer.
+  acceptance: |-
+    - At 1280 by 800 every control of the round (Reveal, Vote again, Next topic, the decide cards) is inside the viewport with no scroll: the interface case says so and fails before the change.
+    - At 1920 by 1080 the bar is centred with a maximum width and the table is taller than 640 px; the shots are in the pull request.
+    - make check-fast exits 0; the pull request says what it filed upstream, even "nothing".
+  decided: |-
+    - The bar stays under the table and keeps every button and id (e2e/TESTIDS.md): filer 2026-12-09, the owner asked for it more compact and centred, not moved.
+    - The owner's open choice 1 (facts shown twice) is not decided here: filer 2026-12-09.
+  not: |-
+    Removing the tally or the final-value row (open choice 1). The tablet's layout class (row v9-room-tablet-layout). The phone frame's dock (row v9-room-phone-fixes).

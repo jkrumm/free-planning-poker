@@ -1,0 +1,25 @@
+title: "A tablet in landscape keeps the wide table: the layout classes follow the shape of the room, not only its width, and the tablet no longer shows a bar far from the table"
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-room-verdict-2
+facts:
+  why: |-
+    Owner's second verdict on the matured room (Issue 5847, 2026-12-09, "changes"; docs/v9/evidence/room-verdict-2.md, section Verdict), notes 14 and the tablet half of 1: "On tablet the table switches already to the mobile kind of top to bottom even though the screen is rather landscape than vertical", and the bar is "super weird far away on tablet". The classes are 'wide' from 1100 px of the room's own width, 'regular' from 700 and 'narrow' below (apps/room/src/shell/layout.ts:5-12, WIDE_PX and REGULAR_PX); a 1024 by 768 tablet in landscape is 'regular' once the rail takes its width, and the table's wide layout, result column included, starts at 1132 px (apps/room/AGENTS.md, "Layout follows the room's container"). The phone frame also stands for a window up to 430 px high and a room up to 932 px wide (a phone on its side).
+  what: |-
+    - apps/room/src/shell/layout.ts, apps/room/src/shell/room-context.tsx:6-7, apps/room/src/shell/room-shell.tsx:289 (data-layout), apps/room/src/shell/table-stage.tsx, packages/table/src/layout.ts (where the table decides its wide layout), apps/room/test/ui/cases.ts (WIDTHS).
+    - Shots first: the room at 768 by 1024 (portrait), 1024 by 768 and 1180 by 820 (landscape), in the interface harness, before any change.
+  change: |-
+    1. Red first (owner 2026-12-08): the failing test at the lowest tier that can say the acceptance, committed red, then green (.claude/rules/tests.md). Interface cases for the three tablet sizes (new widths in cases.ts) that fail where the table or the round bar is stacked top to bottom with the bar far under the felt.
+    2. Decide from the shots where the table's side-by-side layout (felt with the result card beside it) must start so a landscape tablet gets it, and whether the rail's push or float changes at that width; change the thresholds or give 'regular' a layout of its own, and keep one rule: layout follows the container, never the viewport.
+    3. Close the gap between table and round bar on a tablet (row v9-room-wide-bar owns the bar's own shape; this row owns where it stands at 700 to 1099 px).
+    4. Rewrite the baselines for the new widths and the ones that moved, look at every PNG.
+  acceptance: |-
+    - The interface harness has cases at 768 by 1024, 1024 by 768 and 1180 by 820; at 1024 by 768 the result card stands beside the felt and the round bar's controls are within one thumb's reach of the table, shown in the shots.
+    - axe, the overflow check and every existing baseline stay green; make check-fast exits 0.
+  decided: |-
+    - Tablets are judged by shots at the three sizes above: filer 2026-12-09.
+  not: |-
+    The bar's design (row v9-room-wide-bar). The phone frame (row v9-room-phone-fixes). The rail's motion (row v9-room-rail-feel).

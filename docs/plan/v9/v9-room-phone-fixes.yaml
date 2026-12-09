@@ -1,0 +1,27 @@
+title: "The phone frame: Reveal and Reset closer together, the panels reachable from the menu, no CSV import on a phone, and the bottom bar's spacing"
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-room-verdict-2
+facts:
+  why: |-
+    Owner's second verdict on the matured room (Issue 5847, 2026-12-09, "changes"; docs/v9/evidence/room-verdict-2.md, section Verdict), note 4 (the mobile points): "The distance of the Aufdecken button and Reset is too big in the middle of the table. It was super hard to find Personen, Ergebnis, ... why isn't that also in the '...' button? The CSV ticket upload must not be on mobile. Maybe the names should be underneath the card on mobile but not sure how that scales with many many people. Bad spacing in the bottom bar often." The centre's Reveal cards and quiet Reset are drawn by packages/table (docs/v9/evidence/room-verdict-2.md point 1, shot 1-voting-phone: Reveal at the middle, Reset far below it); the Room sheet's segments (People, Result, Topics, Insights) open from the action bar's People button and the strip (apps/room/src/shell/phone-frame.tsx:135-180; the menu has Settings only, shot 9-phone-menu); the CSV drop zone is apps/room/src/features/topics/csv-import.tsx:26 (data-testid topic-csv).
+  what: |-
+    - packages/table/src/table.tsx (pot actions) and table.module.css (.potActions), apps/room/src/shell/phone-frame.tsx and phone-frame.module.css, apps/room/src/shell/sheets.tsx (the Room sheet), apps/room/src/features/topics/csv-import.tsx and panel.tsx, apps/room/AGENTS.md (the phone frame's rules: 44 px taps, the whole hand on the first screen at 360 by 640, make e2e-polish thumb test).
+  change: |-
+    1. Red first (owner 2026-12-08): the failing test at the lowest tier that can say the acceptance, committed red, then green (.claude/rules/tests.md). Interface cases at 360 by 640 for the four points below, failing first.
+    2. Pull Reveal cards and Reset together in the felt's centre (one block, the gap a thumb's tap apart, 44 px targets kept).
+    3. Add the Room sheet's segments to the dock's "..." menu: People, Result, Topics, Insights, each opening the sheet at its segment (the menu keeps Settings, Vote again and Reset as they are).
+    4. Draw no CSV drop zone or file button where the pointer is coarse and the room is narrow (the pasted list stays); the CSV import stays on a desktop.
+    5. Names under the cards on a phone: do not build it. Measure the plates at 30 seats in the polish suite (make e2e-polish) and write the finding into docs/v9/evidence/room-verdict-2.md; build it only if the owner asks after reading it.
+    6. Walk the bottom bar at 360, 390 and 430 px in the harness and fix the spacing the shots show, naming each fix in the pull request.
+  acceptance: |-
+    - Interface cases at 360 by 640: Reveal and Reset stand within one block; the menu lists the four segments and each opens the sheet at it; the Topics panel has no topic-csv; the polish thumb test (make e2e-polish POLISH=full E2E_ARGS='--grep thumb') exits 0.
+    - The 30-seat finding on names under cards is in the evidence file.
+    - make check-fast exits 0.
+  decided: |-
+    - Names under cards on a phone is a measurement, not a build: filer 2026-12-09 (the owner was unsure; a plate keeps its size while cards land, apps/room/AGENTS.md).
+  not: |-
+    The seat menu (row v9-room-seat-menu). The result sheet's content (row v9-room-result-responsive).

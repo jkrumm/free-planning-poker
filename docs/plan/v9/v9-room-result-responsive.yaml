@@ -1,0 +1,24 @@
+title: "The result view on a phone and a tablet: verified at every size and optimised, not only good on a desktop"
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-room-verdict-2
+facts:
+  why: |-
+    Owner's second verdict on the matured room (Issue 5847, 2026-12-09, "changes"; docs/v9/evidence/room-verdict-2.md, section Verdict), note 13: "The result view mostly only looks good on desktop and not on phone or tablet. Deeply verify it and optimise it by yourself." The result is the table's result card (a vote chart, a row per card with who voted it, the average and the decision; packages/table/src/panel.tsx, result.ts), expanded on a wide room to min(640px, 50vw) (done row v9-room-result-expand), and below 700 px the Room sheet's Result segment (apps/room/src/shell/sheets.tsx; walk shot 3-drawer-phone in docs/v9/evidence/room-verdict-2.md point 3). The owner gives no single defect, so this row is a verification first, then fixes by what the shots show.
+  what: |-
+    - packages/table/src/panel.tsx, result.ts, table.module.css, voters.tsx; apps/room/src/shell/sheets.tsx (the Result segment, its rests) and room-sheet-entries.test.tsx; the harness states result, phone--result and round--revealed(-expanded) in apps/room/test/ui/cases.ts; the polish suite's scenarios (packages/table/src/scenarios, e2e/polish) for 2, 5, 9, 16 and 30 seats.
+  change: |-
+    1. Shoot the result at 360 by 640, 390 by 844, 768 by 1024 (portrait), 1024 by 768 and 1180 by 820 (landscape) and 1280 by 800, for 2, 9 and 30 voters and for one card voted by many and by few (a long list of names, a unanimous round, a split of five), light and dark. Read every PNG; list defects with the shot named in docs/v9/evidence/room-verdict-2.md under "Result view".
+    2. Red first (owner 2026-12-08): the failing test at the lowest tier that can say the acceptance, committed red, then green (.claude/rules/tests.md). An interface case per defect found, failing first (clipped names, a chart too small to read, the sheet's rest hiding the decision, an average cut off, empty space).
+    3. Fix them in the table's panel and the sheet; the result card on a tablet follows row v9-room-tablet-layout's layout classes, so build on its widths if it landed.
+    4. Run the design reviewer (basalt-design-reviewer) on the shots, and rewrite the baselines.
+  acceptance: |-
+    - docs/v9/evidence/room-verdict-2.md has the "Result view" table: size, voters, defect, fixed by (pull request) or left (why).
+    - Interface cases for each fixed defect pass at their sizes; axe and the overflow check stay green; make check-fast exits 0.
+  decided: |-
+    - The verification matrix above is the scope; an extra size or state is the lead's call: filer 2026-12-09, from "verify it deeply and optimise it by yourself".
+  not: |-
+    The table's layout class thresholds (row v9-room-tablet-layout). The expand button.
