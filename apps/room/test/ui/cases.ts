@@ -127,11 +127,13 @@ const HOME_STATES: readonly State[] = [
   { feature: 'home', name: 'switcher', ready: 'status', click: 'switcher', phone: null },
 ]
 
-/** The phone frame's menu and sheets: the dock's menu, the people and the revealed votes. */
+/** The phone frame's menu and the Room sheet's segments (room.ui.ts switches to the last two). */
 const PHONE_STATES: readonly State[] = [
   { feature: 'phone', name: 'more', ready: 'phone-reset', click: 'phone-more' },
   { feature: 'phone', name: 'people', ready: 'seats', click: 'phone-people' },
   { feature: 'phone', name: 'result', ready: 'result', click: 'phone-outcome' },
+  { feature: 'phone', name: 'topics', ready: 'sheet-segment' },
+  { feature: 'phone', name: 'insights', ready: 'sheet-segment' },
 ]
 
 /** Inviting and the lock (room.ui.ts opens the panel or the sheet). */
@@ -346,8 +348,13 @@ const SHOTS: readonly Case[] = [
     shot(`rail--${name}`, 1920, 'light', 'en'),
   ]),
   shot('rail--people', 360, 'light', 'en'),
-  /** The phone frame's menu and sheets; its dark colours are the status and settled shots'. */
-  ...PHONE_STATES.map(({ name }) => shot(`phone--${name}`, 360, 'light', 'en')),
+  /**
+   * The phone frame's menu and sheets; its dark colours are the status and settled shots'. The Topics and Insights
+   * segments get none of their own: the topics and insights states at 360 px picture those bodies in the same sheet.
+   */
+  ...PHONE_STATES.filter(({ name }) => name !== 'topics' && name !== 'insights').map(({ name }) =>
+    shot(`phone--${name}`, 360, 'light', 'en'),
+  ),
 ].filter((item) => item.width !== 360 || item.state.phone !== null)
 
 const taken = new Set(SHOTS.map(nameOf))

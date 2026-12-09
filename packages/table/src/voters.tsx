@@ -164,9 +164,10 @@ export function useVoters({
               priority: 1,
               sort: false,
               width: CARD,
-              value: (row) => row,
-              text: (row) => row.reads,
-              render: (row) => (
+              // Words, not the row: basalt-ui titles a phone's derived row sheet with this value.
+              value: (row) => row.reads,
+              text: (reads) => reads,
+              render: (_, row) => (
                 <span className={compact ? styles.cardLine : styles.cardCell}>
                   {row.face === null ? (
                     <span className={styles.chipBack} aria-hidden="true" />
@@ -183,10 +184,10 @@ export function useVoters({
               priority: 1,
               sort: false,
               width: NAMES,
-              value: (row) => row,
-              text: (row) => row.names,
-              render: (row) => (
-                <span className={compact ? styles.wrapTight : styles.wrap}>{row.names}</span>
+              value: (row) => row.names,
+              text: (names) => names,
+              render: (names) => (
+                <span className={compact ? styles.wrapTight : styles.wrap}>{names}</span>
               ),
             }),
           ],

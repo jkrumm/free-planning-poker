@@ -152,7 +152,7 @@ describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
     await regular.unmount()
   })
 
-  test('below 700 px nothing moves: no rail, and people, settings and panels are sheets from the dock', async () => {
+  test('below 700 px nothing moves: no rail, the people and panels are the Room sheet and settings a sheet', async () => {
     const world = createWorld()
     const ann = await openSeat(world, {
       path,
@@ -171,7 +171,7 @@ describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
       [...document.querySelectorAll<HTMLElement>('[role="menu"] [data-testid="open-panel"]')].map(
         (item) => item.dataset['panel'],
       ),
-    ).toEqual(['topics', 'insights'])
+    ).toEqual([])
     await ann.click(anywhere('open-settings'))
     expect(anywhere('settings-sheet').closest('[role="dialog"]')).not.toBeNull()
     await ann.unmount()

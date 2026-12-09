@@ -14,7 +14,12 @@ import { Help, RoomBar } from './bar.tsx'
 import { deferred, prefetchDeferred, usePartFailure } from './deferred.tsx'
 import { layoutOf, SIDE_PX, useBoxSize } from './layout.ts'
 import { KickConfirm } from './kick-confirm.tsx'
-import { clampWidth, DEFAULT_WIDTH } from './panel-rail/panel-store.ts'
+import {
+  clampWidth,
+  DEFAULT_WIDTH,
+  panelFromSearch,
+  RAIL_PANEL_IDS,
+} from './panel-rail/panel-store.ts'
 import { usePanelState } from './panel-rail/use-panel-state.ts'
 import { PhoneFrame } from './phone-frame.tsx'
 import { contributions, useFeatures } from './registry.ts'
@@ -52,7 +57,7 @@ const SAID = {
  * The room's frame (docs/v9/UX.md, The room; Layout by size): one bar, the table across the whole width with the docked
  * strips under it, and from 700 px of the room's own width the panel rail on the right, one panel at a time, which pushes
  * the table from 1280 px and lies over it below. Under 700 px, and on a phone on its side, the room is the phone frame
- * (phone-frame.tsx), whose people, panels and settings open as sheets. Then the command palette and the live region. What is in it comes from the features
+ * (phone-frame.tsx), whose Room sheet and settings sheet open over it. Then the command palette and the live region. What is in it comes from the features
  * (`src/features/index.ts`); `children` is the route's content, the table or a feature's page.
  */
 export function RoomShell(props: {
@@ -173,6 +178,14 @@ export function RoomShell(props: {
       setPanel(null)
     }
   }
+  // A `?panel=` link opens its sheet on a phone, once and when the box is measured; from 700 px the rail reads it.
+  const [linked, setLinked] = useState(false)
+  if (!linked && open && width > 0) {
+    setLinked(true)
+    const link = railed ? null : panelFromSearch({ panel: props.panel }, RAIL_PANEL_IDS)
+    if (link === 'settings') setSettingsOpen(true)
+    else if (link !== null) setPanel(link)
+  }
   const context: RoomContextValue = {
     slug: props.slug,
     state,
@@ -197,7 +210,7 @@ export function RoomShell(props: {
       if (id === 'settings') return openSettings()
       if (!open) return
       if (railed) return rail.openPanel(id)
-      // The two sheets of the phone frame that are no feature's panel.
+      // The two segments of the phone's Room sheet that are no feature's panel.
       if (id === 'people' || id === 'result') return setPanel(id)
       if (features.some((feature) => feature.id === id && feature.panel !== undefined)) setPanel(id)
     },
@@ -220,8 +233,7 @@ export function RoomShell(props: {
       SHELL_SCREENS[status])
   const panels = contributions(features, (feature) => feature.panel)
   const docks = contributions(features, (feature) => feature.dock)
-  // In the phone frame every panel opens as a sheet from the dock's menu; the feedback form, which no rail icon opens,
-  // is behind the help button there and from 700 px.
+  // The feedback form, which no rail icon opens and no segment holds, is behind the help button.
   const links = open
     ? panels.map((item) => ({ feature: item.feature, title: i18n._(item.title) }))
     : []
@@ -297,7 +309,6 @@ export function RoomShell(props: {
                   {notices}
                 </>
               }
-              panels={links.filter((link) => link !== feedback)}
               help={
                 <Help
                   feedback={feedback}
@@ -305,7 +316,6 @@ export function RoomShell(props: {
                   onOpenPalette={() => setPaletteOpen(true)}
                 />
               }
-              onOpenPanel={context.openPanel}
             >
               {props.children}
             </PhoneFrame>

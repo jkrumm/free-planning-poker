@@ -7,8 +7,9 @@
  * as --d. The controls are basalt-ui's own buttons; this sheet only places them.
  */
 
-.root {
-  --dir: 1;
+/* The result alone (`TableProps.part` `result`): the table's colours and type, as high as it is. */
+.root,
+.alone {
   /* The table's own colours, from the room's token file (apps/room/src/basalt.tokens.ts, group table). */
   --fpp-felt: var(--basalt-table-felt);
   --fpp-rail: var(--basalt-table-rail);
@@ -20,14 +21,19 @@
   --chalk-line: color-mix(in srgb, var(--basalt-on-brand) 34%, transparent);
   --edge: color-mix(in srgb, var(--basalt-ink) 14%, transparent);
 
+  color: var(--basalt-ink);
+  font-family: var(--basalt-font-sans);
+}
+
+.root {
+  --dir: 1;
+
   position: relative;
   overflow: hidden;
   inline-size: var(--bw);
   block-size: var(--bh);
   zoom: var(--zoom);
   background: var(--basalt-canvas);
-  color: var(--basalt-ink);
-  font-family: var(--basalt-font-sans);
   font-size: var(--basalt-text-md);
   font-weight: var(--basalt-weight-body);
   line-height: var(--basalt-text-md-lh);

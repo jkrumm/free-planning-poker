@@ -22,8 +22,8 @@ export type HeaderItem = {
 
 /**
  * A panel: from 700 px of room width one of the rail's panels (shell/panel-rail), opened by its icon or, as the feedback
- * form is, from the help button; below that a sheet opened from the dock's menu (the feedback form from the help
- * button there too). The rail opens only the ids of
+ * form is, from the help button; below that a segment of the Room sheet (shell/sheets.tsx), or for the feedback form a
+ * sheet of its own from the help button. The rail opens only the ids of
  * `RAIL_PANEL_IDS`.
  */
 export type FeaturePanel = {
@@ -67,13 +67,13 @@ export type FeatureCommand = {
 export type PhoneDock = {
   /** The strip under the bar. It is always mounted there, so what the dock listens for lives in it. */
   readonly Strip: ComponentType
-  /** The next step: the primary button of the dock's action bar. */
-  readonly Primary: ComponentType
+  /** The next step: the primary button of the dock's action bar, and with `sheet` the Room sheet's footer. */
+  readonly Primary: ComponentType<{ readonly sheet?: boolean }>
   /** Entries of the dock's menu: `MenuItem`s from basalt-ui and nothing else. */
   readonly More: ComponentType
-  /** What stands above the people in their sheet. */
+  /** What stands above the people in the Room sheet. */
   readonly People: ComponentType
-  /** The sheet that `openPanel('result')` opens: what the strip's outcome leads to. */
+  /** The Room sheet's Result segment: its name, and what stands under the table's result card. */
   readonly result: { readonly title: MessageDescriptor; readonly Result: ComponentType }
 }
 

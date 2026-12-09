@@ -8,6 +8,11 @@ import { useRoomContext } from '../../../src/shell/room-context.tsx'
 
 const label = (id: string, message: string) => ({ id, message })
 
+function SampleCenter() {
+  const { openPanel } = useRoomContext()
+  return <button type="button" data-testid="sample-center" onClick={() => openPanel('sample')} />
+}
+
 export const feature = defineFeature({
   id: 'sample',
   header: [{ slot: 'invite', order: 1, Item: () => <span data-testid="sample-header" /> }],
@@ -23,7 +28,8 @@ export const feature = defineFeature({
   },
   screens: { kicked: () => <span data-testid="sample-screen" /> },
   dock: { order: 99, Dock: () => <span data-testid="sample-dock" /> },
-  center: () => <span data-testid="sample-center" />,
+  // Opens the panel, as a feature with a panel the rail has no icon for does below 700 px.
+  center: SampleCenter,
   route: { path: 'sample', Page: () => <span data-testid="sample-page" /> },
   commands: [
     {

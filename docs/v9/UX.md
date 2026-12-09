@@ -87,7 +87,7 @@ The layout follows the width of the room container, by container queries, so a n
 |-|-|-|-|
 | 1280 px and more | ring of seats around a superellipse table, across the whole width, its result in a column beside it | docked along the bottom, a shallow arc | an icon rail on the right (People, Topics, Insights, Settings), one panel at a time, 400 px (320 to 560 by its handle), pushing the table, which slides to its new place |
 | 700 to 1279 px | ring, smaller seats from under 1100 px | docked | the same rail; an open panel lies over the table |
-| under 700 px, and a phone on its side | the ring in a box of its own between a pinned bar with a status strip and the bottom dock; it scrolls from about 10 players | pinned in the bottom dock over the action bar (people, the next step, a menu); a right column on its side | full-screen sheets; the result is one |
+| under 700 px, and a phone on its side | the ring in a box of its own between a pinned bar with a status strip and the bottom dock; it scrolls from about 10 players | pinned in the bottom dock over the action bar (people, the next step, a menu); a right column on its side | one Room sheet over a live page (People, Result, Topics, Insights, a gear for settings), opening at a third, half or full height by what opened it; the settings sheet |
 
 ![Room layout at three container widths](img/layouts.svg)
 

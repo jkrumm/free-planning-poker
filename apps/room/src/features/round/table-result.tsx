@@ -13,7 +13,7 @@ import { useRoomContext } from '../../shell/room-context.tsx'
 export function TableResult(props: {
   readonly round: RoundView
   readonly topic: Topic | undefined
-  /** In a phone's sheet, where every card to settle on is a thumb's target. */
+  /** In a phone's sheet: the table's own card shows the votes there, and every card to settle on is a thumb's target. */
   readonly touch?: boolean
 }) {
   const { t } = useLingui()
@@ -24,17 +24,19 @@ export function TableResult(props: {
   const id = round.id
   return (
     <div className="flex flex-col gap-2 border-t border-border pt-3">
-      <ul data-testid="result" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        {distribution(round.deck, round.votes).map((count) => {
-          const label = count.label
-          const votes = count.count
-          return (
-            <li key={label} data-testid="result-card" data-card={label}>
-              {plural(votes, { one: `${label}: # vote`, other: `${label}: # votes` })}
-            </li>
-          )
-        })}
-      </ul>
+      {props.touch === true ? null : (
+        <ul data-testid="result" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          {distribution(round.deck, round.votes).map((count) => {
+            const label = count.label
+            const votes = count.count
+            return (
+              <li key={label} data-testid="result-card" data-card={label}>
+                {plural(votes, { one: `${label}: # vote`, other: `${label}: # votes` })}
+              </li>
+            )
+          })}
+        </ul>
+      )}
       {final === null ? null : (
         <p data-testid="final-value-result" data-card={final.label} className="font-semibold">
           {t`Final value ${finalLabel}`}

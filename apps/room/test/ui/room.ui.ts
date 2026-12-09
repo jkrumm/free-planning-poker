@@ -29,14 +29,23 @@ const COMPARISON = { threshold: 0.2, maxDiffPixels: 0 }
 /** The rail stands from this width of the room's frame (shell/panel-rail/panel-store.ts); below it panels are sheets. */
 const RAIL_PX = 700
 
-/** Opens a panel: its rail icon from 700 px, the dock menu's item (a sheet) below. */
+/** Opens a panel: its rail icon from 700 px, below that the Room sheet at full, as its key opens it. */
 async function openPanel(page: Page, item: Case, panel: string) {
   if (item.width >= RAIL_PX) {
     await page.locator(`[data-testid="rail"] [data-panel="${panel}"]`).click()
     return
   }
-  await page.getByTestId('phone-more').click()
-  await page.locator(`[data-testid="open-panel"][data-panel="${panel}"]`).click()
+  await expect(page.getByTestId('room')).toHaveAttribute('data-keys', 'ready')
+  await page.keyboard.press(panel.slice(0, 1))
+  await expect(page.getByTestId('panel-sheet')).toBeVisible()
+}
+
+/** The Room sheet's other segments: opened from the dock's People button, then switched to. */
+async function openSegment(page: Page, item: Case) {
+  const name = item.state.name
+  if (item.state.feature !== 'phone' || (name !== 'topics' && name !== 'insights')) return
+  await page.getByTestId('phone-people').click()
+  await page.locator(`[data-testid="sheet-segment"][data-segment="${name}"]`).click()
 }
 
 /** The tip of the bar's help button, where the button stands. */
@@ -262,6 +271,7 @@ for (const item of selected) {
     await openTopics(page, item)
     await openSummary(page, item)
     await openInsights(page, item)
+    await openSegment(page, item)
     await openKick(page, item)
     if (item.shot || MODE === 'shots') {
       const png = await capture(page, item, join(SHOTS_DIR, `${name}.png`))

@@ -6,10 +6,10 @@ import { Button } from 'basalt-ui/ui/button'
 import { ScrollArea } from 'basalt-ui/ui/scroll-area'
 import { Status } from 'basalt-ui/ui/status'
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from 'basalt-ui/ui/menu'
-import { EllipsisVertical, PanelBottom, Settings, Users } from 'lucide-react'
+import { EllipsisVertical, Settings, Users } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { tableView } from '../own-view.ts'
-import { HomeButton, type PanelLink, Slot } from './bar.tsx'
+import { HomeButton, Slot } from './bar.tsx'
 import { useBoxSize } from './layout.ts'
 import { phoneDocks, useFeatures } from './registry.ts'
 import { DockSlotProvider, useRoomContext } from './room-context.tsx'
@@ -27,11 +27,8 @@ export function PhoneFrame(props: {
   /** A phone on its side. */
   readonly side: boolean
   readonly notices: ReactNode
-  /** The panels the dock's menu opens, each as a sheet. */
-  readonly panels: readonly PanelLink[]
   /** The bar's help button. */
   readonly help: ReactNode
-  readonly onOpenPanel: (feature: string) => void
   /** The route's content: the table, whose felt fills the box and whose hand goes to the dock. */
   readonly children: ReactNode
 }) {
@@ -85,7 +82,7 @@ export function PhoneFrame(props: {
           ) : (
             <div ref={setSlot} />
           )}
-          <ActionBar side={props.side} panels={props.panels} onOpenPanel={props.onOpenPanel} />
+          <ActionBar side={props.side} />
         </div>
       </div>
     </div>
@@ -126,11 +123,7 @@ function PhoneBar(props: { readonly title: string; readonly help: ReactNode }) {
  * Who is here, the next step, and the rest behind one menu. In the narrow column of a phone on its side the next step
  * takes the line under the other two, so its words are never cut.
  */
-function ActionBar(props: {
-  readonly side: boolean
-  readonly panels: readonly PanelLink[]
-  readonly onOpenPanel: (feature: string) => void
-}) {
+function ActionBar(props: { readonly side: boolean }) {
   const { t } = useLingui()
   const { view, state, openPanel, openSettings } = useRoomContext()
   const features = useFeatures()
@@ -172,18 +165,6 @@ function ActionBar(props: {
             <More key={feature} />
           ))}
           <MenuSeparator />
-          {props.panels.map((panel) => (
-            <MenuItem
-              key={panel.feature}
-              data-testid="open-panel"
-              className="justify-start"
-              data-panel={panel.feature}
-              onClick={() => props.onOpenPanel(panel.feature)}
-            >
-              <PanelBottom aria-hidden />
-              {panel.title}
-            </MenuItem>
-          ))}
           <MenuItem data-testid="open-settings" className="justify-start" onClick={openSettings}>
             <Settings aria-hidden />
             {t`Settings`}
