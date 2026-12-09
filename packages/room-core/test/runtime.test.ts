@@ -1055,3 +1055,80 @@ describe('the row and the queue written through', () => {
     expect(round).toMatchObject({ no: 10, attempt: 1 })
   })
 })
+
+describe('names (docs/v9/evidence/room-verdict-2.md, Name rules)', () => {
+  test('a hello takes the name as the room keeps it: tidied, first letter capital', async () => {
+    const room = harness()
+    const conn = await room.connect({ name: '  ada   lovelace ' })
+    expect(room.welcome(conn).view.seats.map((seat) => seat.name)).toEqual(['Ada lovelace'])
+  })
+
+  test.each([
+    ['a bidirectional override', 'Ada\u202Ebo'],
+    ['a zero-width space', 'Ada\u200Bbo'],
+    ['a control character', 'Ada\u0007'],
+    ['more than 24 characters', 'A'.repeat(25)],
+    ['only whitespace', '   '],
+    ['a character outside the set', 'Ada_bo'],
+  ])('a hello with %s is closed with 1008 and seats nobody', async (_, name) => {
+    const room = harness()
+    const conn = await room.connect({ name })
+    expect(room.closes.get(conn)).toBe(1008)
+    expect(room.state().seats).toEqual([])
+  })
+
+  test('a rename is held to the same rule: a bad name is nacked invalid, a good one is tidied', async () => {
+    const room = harness()
+    const conn = await room.connect()
+    for (const name of ['Bo\u202Ex', 'B'.repeat(25), ' ', 'Bo_x'])
+      expect(await room.send(conn, { type: 'seat.rename', payload: { name } })).toMatchObject({
+        frame: 'nack',
+        reason: 'invalid',
+      })
+    expect(
+      await room.send(conn, { type: 'seat.rename', payload: { name: ' bo   jr ' } }),
+    ).toMatchObject({
+      frame: 'ack',
+    })
+    expect(room.state().seats[0]!.name).toBe('Bo jr')
+  })
+
+  test('a display name is held to its rule: a bad one is nacked invalid, a good one is tidied and keeps its case', async () => {
+    const room = harness()
+    const conn = await room.connect()
+    for (const name of ['Sprint\u202E 1', 'S'.repeat(61), 'Sprint_1'])
+      expect(await room.send(conn, { type: 'room.setTitle', payload: { name } })).toMatchObject({
+        frame: 'nack',
+        reason: 'invalid',
+      })
+    await room.send(conn, { type: 'room.setTitle', payload: { name: ' sprint   42 ' } })
+    expect(room.state().room.name).toBe('sprint 42')
+  })
+
+  test('a name stored before the rules is shown normalised, matched by its normalised form, and left as it is in storage', async () => {
+    const store = memoryStore()
+    const before = harness({ store })
+    await before.connect({ name: 'Zed' })
+    await before.runtime.drain()
+    const snapshot = store.snapshots.get(ROOM)!
+    const stored = { ...snapshot.state.seats[0]!, name: 'zed\u202E_x' }
+    store.snapshots.set(ROOM, {
+      ...snapshot,
+      state: {
+        ...snapshot.state,
+        seats: [stored],
+        room: { ...snapshot.state.room, name: 'old\u200B room' },
+      },
+    })
+    const after = harness({ store })
+    const first = await after.connect({ name: 'Other' })
+    const view = after.welcome(first).view
+    expect(view.seats.map((seat) => seat.name)).toEqual(['Zed_x', 'Other'])
+    expect(view.room.name).toBe('old room')
+    // The stored seat is taken back by the name people read.
+    after.runtime.closed(first)
+    const back = await after.connect({ name: 'Zed_x' })
+    expect(after.welcome(back).seat).toBe(stored.index)
+    expect(after.state().seats[0]!.name).toBe('zed\u202E_x')
+  })
+})
