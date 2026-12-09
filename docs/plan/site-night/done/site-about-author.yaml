@@ -1,7 +1,9 @@
 title: "/about: who maintains Free Planning Poker, a ProfilePage, and the Article author's url pointing to it"
 kind: feature
-seat: {role: lead, moveUp: true}
-after: [site-article-layout]
+seat: { role: lead, moveUp: true }
+after: [ site-article-layout ]
+issue: 6246
+outcome: done
 facts:
   why: |-
     r29 (sections 4 and 13, check 10) names ProfilePage and author pages as the E-E-A-T signals that still work; apps/site/src/components/schema/article.ts:25 emits a Person with no url, and apps/site/src/components/schema/identity.ts:7-9 keeps it so because the imprint publishes no address or e-mail. A profile page is neither; the owner's name is already on /imprint.
