@@ -2,6 +2,8 @@ title: "Delete the feature registry's three extension points no feature uses: pa
 kind: feature
 seat:
   role: lead
+issue: 6295
+outcome: done
 facts:
   why: |-
     No production feature uses the registry's `route` field with the route /room/$slug/$page and the router context `features`, the header slot `menu`, or `FeatureCommand.enabled` (audit-client.md F3).
