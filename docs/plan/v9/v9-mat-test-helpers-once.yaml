@@ -1,0 +1,20 @@
+title: "One memoryStorage and one registerDom in packages/test-kit instead of five copies"
+kind: chore
+seat:
+  role: light
+  moveUp: true
+facts:
+  why: |-
+    memoryStorage is written three times and registerDom twice (apps/room/test/dom.ts, packages/table/test/dom.ts) (audit-tests.md F7, audit-client.md F10).
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+  what: |-
+    packages/test-kit (its src and exports map), the files holding the copies and their importers (rg memoryStorage, rg registerDom).
+  change: |-
+    Keep one of each in packages/test-kit behind its exports map, import it where the copies were, delete the copies. Test code only.
+  acceptance: |-
+    - `rg -n 'function memoryStorage|const memoryStorage|function registerDom|const registerDom' apps packages` prints one line each.
+    - The unit tier's test count is unchanged; `make check-fast` passes.
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    The simulator world (v9-mat-sim-world-once). The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

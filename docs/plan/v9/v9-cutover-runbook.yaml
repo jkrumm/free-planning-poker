@@ -14,6 +14,7 @@ needs:
   - v9-site-data
   - v9-site-landing-i18n
   - "#3054"
+  - v9-mat-load-rerun
 facts:
   why: "The switch of production from v1 to v9, written so that a lead in the vps repo can execute it step by step, rehearsed and timed, and started by the owner: the fourth of the five gates, whose verdict is the start signal. Contract: docs/v9/ARCHITECTURE.md sections Cutover, Topology, Data model (What comes over from v1) and Checks, CI and deploy; docs/v9/STRATEGY.md sections Numbers and history, What can go wrong and Only you can; docs/v9/research/r12-rewrite-cutover.md. An opus seat because this is the one step of the whole plan that touches production data and cannot be half done."
   what: "docs/v9/CUTOVER.md, docs/v9/evidence/cutover-rehearsal.md, the Spec at docs/v9/evidence/cutover-go.md, Makefile targets only for a step longer than one command. No production change: v9-cutover executes the runbook."

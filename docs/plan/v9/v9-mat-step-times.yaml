@@ -1,0 +1,23 @@
+title: "check-fast prints each step's seconds and its total, so a budget miss names the step that spent it"
+kind: chore
+seat:
+  role: light
+  moveUp: true
+facts:
+  why: |-
+    check-fast's steps print no duration (the step macro in the Makefile), so a miss of its 60 s budget or 30 s target cannot be traced to a step; the cycle's tests audit had to time each step by hand in a slot (docs/research/2026-12-maturation/audit-tests.md, Q1: basalt-ui doctor 10 to 12 s, basalt-ui lint 5.9 s, oxlint 4 s, the five tsc runs 3.2 s, the unit step 35 to 54 s at load 31). The cycle's review reports per-step time from this line.
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+  what: |-
+    Makefile (the step macro and the last line of check-fast); docs/development.md, section Check tiers (one sentence).
+  change: |-
+    1. The step macro prints `==> <step> (<seconds> s)` when a step ends and `==> FAILED: <step> (<seconds> s)` when it fails, seconds with one decimal.
+    2. check-fast prints its total wall time on its last line (`==> check-fast passed (<seconds> s)`).
+    3. One sentence in docs/development.md, Check tiers, says so. No step changes.
+  acceptance: |-
+    - `make check-fast` exits 0 and every `==> ` line of its output carries the step's seconds; the last line carries the total.
+    - `make check-fast-steps` in `factory slot run` prints the same.
+    - `make check-fast` passes.
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    Changing, reordering or removing a step. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

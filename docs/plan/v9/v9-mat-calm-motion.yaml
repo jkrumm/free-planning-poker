@@ -1,0 +1,22 @@
+title: "Calm mode stills basalt-ui's motion too: data-motion=reduced on the html element while calm is on"
+kind: bug
+seat:
+  role: lead
+lane: ui
+facts:
+  why: |-
+    The room's calm setting reaches only the table (apps/room/src/table-entry.ts:176-177); basalt-ui 3.17.0 shipped data-motion="reduced" for this (its Issue 5436, filed by this repo; its docs/motion.md:78: put it on <html> for a whole app), and nothing here sets it (`rg data-motion apps packages` finds only apps/arena). With calm on, menus, sheets, dialogs and toasts still animate (audit-basalt-ui.md D1).
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+    Red first (owner 2026-12-08): the test that holds the behaviour exists or is written first, passes before and after the change, and tests and code change in separate commits (the suite is the oracle).
+  what: |-
+    The apps/room module that applies prefs to the document (prefs.ts or the shell), its test.
+  change: |-
+    While calm is on, document.documentElement carries data-motion="reduced"; off removes it.
+  acceptance: |-
+    - A component test (red first): calm on sets the attribute, off removes it.
+    - `make ui-test` passes; `make check-fast` passes.
+  decided: |-
+    - Decided 2026-12-09 (this cycle, owner away): calm stills basalt-ui's motion as the setting promises. Revert: drop the attribute.
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    packages/table's own still class (styles.still), which the table keeps. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

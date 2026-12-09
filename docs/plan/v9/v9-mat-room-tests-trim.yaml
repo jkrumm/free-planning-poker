@@ -1,0 +1,21 @@
+title: "apps/room render tests stop re-proving room-core and room-client rules: trim to the wiring or move down a tier"
+kind: chore
+seat:
+  role: lead
+  moveUp: true
+facts:
+  why: |-
+    apps/room render tests re-prove rules a lower tier already holds: the burst merge, the quiet time, the 600 ms key chain, the 20 s missing line and a pause started by others (audit-client.md F11 and Q6: presence.test.tsx, round-keys.test.tsx, access.test.tsx:78). Render tests are the costly ones of the unit tier (audit-tests.md Q2).
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+  what: |-
+    The apps/room test files named in audit-client.md Q6, packages/room-client/test/sim.test.ts for the one that moves down.
+  change: |-
+    For each named case: if a room-core or room-client test holds the rule (name it), keep one case that the feature reads the rule and delete the rest; move access.test.tsx:78 into packages/room-client/test/sim.test.ts. Test code only.
+  acceptance: |-
+    - The ship names, for every deleted case, the lower test that holds it.
+    - The unit step's user CPU (`/usr/bin/time -p` around it) before and after, at similar load, is in the ship.
+    - `make check-fast` passes.
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    Production code. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

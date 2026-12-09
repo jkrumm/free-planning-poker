@@ -1,0 +1,22 @@
+title: "ARCHITECTURE.md describes what is built: unbuilt features and stale copies of the repo map and protocol out"
+kind: docs
+seat:
+  role: lead
+needs:
+  - v9-mat-frame-check
+  - v9-mat-telemetry-names
+facts:
+  why: |-
+    docs/v9/ARCHITECTURE.md (81,841 bytes) specifies PWA, embed, webhook relay and tracker connections, which are not built (the owner cut PWA and embed from launch on 2026-12-03, PLAN.md:87): about 6.4 kB. It holds three copies of the repo map (one says 'Eleven modules', boundaries.toml has 14), a closed bake-off table in the present tense and a protocol summary of protocol.md: about 8 kB (audit-docs.md F1, F8).
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+  what: |-
+    docs/v9/ARCHITECTURE.md.
+  change: |-
+    Delete the unbuilt features' sections (their design stays in STRATEGY.md and research r04, r17, r19, r26); one repo map (AGENTS.md's) pointed at; the bake-off as a past result; the protocol by pointer to protocol.md.
+  acceptance: |-
+    - `wc -c docs/v9/ARCHITECTURE.md` before and after in the commit message; no module count that differs from boundaries.toml.
+    - `make check-fast` passes (the protocol drift test).
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    The Invariants section: changing one is the owner's. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

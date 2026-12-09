@@ -1,0 +1,23 @@
+title: "One isRecord instead of six, and the fx runtime action nothing produces goes"
+kind: feature
+seat:
+  role: light
+  moveUp: true
+needs:
+  - v9-mat-core-entries
+facts:
+  why: |-
+    isRecord is defined six times: packages/room-core/src/values.ts:36, runtime/snapshot.ts:46, runtime/runtime.ts:160, decks.ts:36, packages/room-client/src/client.ts:169, lookup.ts:13. The RuntimeAction member 'fx' is never produced (runtime.ts:870 handles it) (audit-core.md P7).
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+  what: |-
+    The six files above, the room-core entry room-client already imports.
+  change: |-
+    1. Keep one isRecord in room-core (values.ts), export it through the entry room-client already imports, use it in the five other places.
+    2. Delete the 'fx' member of RuntimeAction and its case if nothing produces it (re-check).
+  acceptance: |-
+    - `rg -n 'const isRecord' packages` prints one line.
+    - `make check-fast` passes (50 simulator seeds, 100 client seeds).
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    Any parse rule. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

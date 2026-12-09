@@ -1,0 +1,20 @@
+title: "Ignore v1's Next.js build output, so the untracked files a branch switch leaves no longer fail check-fast's format step"
+kind: chore
+seat:
+  role: light
+  moveUp: true
+facts:
+  why: |-
+    After a checkout of the branch v1 and back, apps/web/.next and apps/web/next-env.d.ts stay as untracked files beside the tracked apps/web/vercel.json (0edc43ec keeps master commits from creating Vercel deployments), and `make check-fast` fails at its format step on their 537 files (audit-tests.md F8; seen in the main checkout on 2026-12-09). .gitignore has node_modules/ and *.tsbuildinfo but no .next/.
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+  what: |-
+    .gitignore (two lines), and oxfmt's ignore in oxfmt.config.ts only if oxfmt does not honour .gitignore.
+  change: |-
+    Add `.next/` and `next-env.d.ts` to .gitignore; apps/web/vercel.json stays tracked. If oxfmt still checks the files, add them to its ignore.
+  acceptance: |-
+    - With an untracked `apps/web/.next/x.js` holding unformatted code and an `apps/web/next-env.d.ts`, `make check-fast` passes its format step (shown in the ship, the files removed afterwards).
+    - `git ls-files apps/web` still lists vercel.json; `make check-fast` passes.
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    The branch v1. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

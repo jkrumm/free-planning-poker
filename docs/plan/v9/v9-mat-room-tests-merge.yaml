@@ -1,0 +1,25 @@
+title: "Measure, then merge the room's render test part files that were split only for the 3 s gate"
+kind: chore
+seat:
+  role: lead
+  moveUp: true
+needs:
+  - v9-mat-unit-times-ci-gate
+  - v9-mat-room-tests-trim
+facts:
+  why: |-
+    The room's render tests were split into more than 20 part files only to stay under the 3 s gate; each apps/room file pays about 0.19 s of import and setup and 0.3 s of warm-up (audit-tests.md F5, an estimate, not measured).
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+  what: |-
+    apps/room test part files of one feature at a time (rg --files apps/room | rg test.tsx).
+  change: |-
+    1. Measure the unit step's user CPU three times.
+    2. Merge the part files of a feature back where the merged file stays under 3 s alone on a quiet mini.
+    3. If the measured gain is under 3 s of user CPU, ship only the measurement and merge nothing.
+  acceptance: |-
+    - User CPU of the unit step before and after, three runs each with load, in the ship.
+    - `make check-fast` passes; unit-times passes in CI.
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    An assertion. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

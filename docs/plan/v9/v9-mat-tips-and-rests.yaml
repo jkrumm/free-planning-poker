@@ -1,0 +1,25 @@
+title: "BarTip and the sheet rests move onto basalt-ui's RichTooltip and Sheet rests, which this repo asked for"
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-room-verdict-3
+gates:
+  - release: 'basalt-ui@>=3.21.0'
+facts:
+  why: |-
+    basalt-ui shipped RichTooltip (its Issue 5994) and Sheet rests (6027), both asked for by this repo and on basalt-ui's master after 3.20.0; they replace BarTip and BarTipPanel (151 lines) and rests.ts with the h-dvh workaround; basalt-ui's doctor will then require removing the upstream:6027 mark (audit-basalt-ui.md F5, F6). It changes the look a little, so it waits for the owner's third room verdict.
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+  what: |-
+    apps/room/src/shell/bar-tip.tsx and its users, the sheet's rests.ts, package.json and bun.lock for the bump, the baselines it moves.
+  change: |-
+    1. Bump basalt-ui by exact version to the release that carries both.
+    2. Replace BarTip and BarTipPanel with RichTooltip and rests.ts with the Sheet's rests; remove the upstream:6027 mark.
+    3. Update the baselines it moves and look at every changed PNG.
+  acceptance: |-
+    - `make ui-test` passes against the updated baselines, each change named in the ship; `make check-fast` passes.
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    apps/room/src/shell/panel-rail. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

@@ -1,0 +1,20 @@
+title: "The API's two address maps stop growing for the life of the process"
+kind: bug
+seat:
+  role: lead
+facts:
+  why: |-
+    apps/api/src/app/rooms.ts:77,79 hold `known` (addresses resolved, so a room in play is reached while Postgres is away) and `touched` (the day each address was last held again); both grow with every address the process ever saw and are never pruned (audit-server.md, question 7). A defect: the fix bounds what exists, it adds no mechanism.
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+    Red first (owner 2026-12-08): the test that holds the behaviour exists or is written first, passes before and after the change, and tests and code change in separate commits (the suite is the oracle).
+  what: |-
+    apps/api/src/app/rooms.ts and its test.
+  change: |-
+    Bound both maps by what they serve: `touched` keeps only today's entries; `known` drops an address when its room is released or by a size bound the runtime's limits already name. The lead picks the smaller rule and states it.
+  acceptance: |-
+    - A test (red first): after many distinct addresses, both maps hold at most the stated bound, and a room in play is still reached while Postgres is away.
+    - `factory slot run -- make test-server` passes (the outage test included); `make check-fast` passes.
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    The outage behaviour. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

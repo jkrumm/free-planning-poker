@@ -1,0 +1,20 @@
+title: "Three evidence files nothing reads leave the tree: plan-site.md, plan-table.md, room-translations.md"
+kind: docs
+seat:
+  role: light
+  moveUp: true
+facts:
+  why: |-
+    docs/v9/evidence/plan-site.md, plan-table.md and room-translations.md (54.1 kB) are referenced by no document, rule or open row (audit-docs.md F7). git keeps them.
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+  what: |-
+    The three files.
+  change: |-
+    Delete them after `rg` shows no reference outside docs/plan/v9/done.
+  acceptance: |-
+    - `rg -n 'plan-site.md|plan-table.md|room-translations.md' --glob '!docs/plan/v9/done/**' --glob '!docs/research/**' .` finds nothing.
+    - `make check-fast` passes.
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    Evidence an open row or a document cites. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

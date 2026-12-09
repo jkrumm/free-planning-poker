@@ -1,0 +1,22 @@
+title: "A history read runs 3 statements instead of 5, and groups rounds by push instead of copying arrays"
+kind: feature
+seat:
+  role: lead
+facts:
+  why: |-
+    /topics and /summary run five statements, two of which re-read what resolveAddress already joined (apps/api/src/app/rooms.ts:136-166, db/addresses.ts:131-137); listHistory and listTopics copy each topic's array for every row, quadratic in rounds per topic (db/rounds.ts:91,113) (audit-server.md F3a, F3b, F6). The room app re-reads /summary three times per change per seat.
+    Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
+    Red first (owner 2026-12-08): the test that holds the behaviour exists or is written first, passes before and after the change, and tests and code change in separate commits (the suite is the oracle).
+  what: |-
+    apps/api/src/app/rooms.ts, db/addresses.ts, db/rounds.ts, their server tests (history.server.test.ts, store.server.test.ts, compose.server.test.ts).
+  change: |-
+    1. readHistory takes the primary address from resolveAddress.
+    2. resolveAddress selects the room's name; readHistory and lookup drop findRoom.
+    3. Push into the arrays instead of spreading.
+  acceptance: |-
+    - A server test (red first) counts 3 statements for a history read.
+    - `factory slot run -- make test-server` passes; `make check-fast` passes.
+  decided: |-
+    - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
+  not: |-
+    The answers' shape. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.
