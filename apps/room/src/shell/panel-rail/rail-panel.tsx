@@ -139,13 +139,23 @@ export function PanelSlide(props: {
 }) {
   const reduced = useReducedMotion()
   const was = useRef({ pushed: props.pushed, open: props.open })
+  // The running slide: a change that is no open or close (a switch of panel, a drag of the handle) lets it finish.
+  const running = useRef<readonly { complete: () => void }[]>([])
+  useLayoutEffect(() => {
+    const finish = () => {
+      for (const controls of running.current) controls.complete()
+      running.current = []
+    }
+    return finish
+  }, [])
   useLayoutEffect(() => {
     const before = was.current
     was.current = { pushed: props.pushed, open: props.open }
     // Only an open or a close; a switch between panels and a drag of the handle lay out at once.
     const toggled = (before.open === null) !== (props.open === null)
     if (!toggled || (reduced && props.open === null)) return
-    const stops: { stop: () => void }[] = []
+    for (const controls of running.current) controls.complete()
+    const stops: { complete: () => void }[] = []
     const table = props.table.current
     if (table !== null && !reduced && (before.pushed === 0) !== (props.pushed === 0))
       stops.push(
@@ -163,9 +173,7 @@ export function PanelSlide(props: {
             )
           : animate(panel, { x: [props.width, 0] }, MOTION_SPRING.standard),
       )
-    return () => {
-      for (const controls of stops) controls.stop()
-    }
+    running.current = stops
   }, [props.pushed, props.open, props.width, props.table, props.panel, reduced])
   return null
 }
