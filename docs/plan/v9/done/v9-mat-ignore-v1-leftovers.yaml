@@ -3,6 +3,8 @@ kind: chore
 seat:
   role: light
   moveUp: true
+issue: 6303
+outcome: done
 facts:
   why: |-
     After a checkout of the branch v1 and back, apps/web/.next and apps/web/next-env.d.ts stay as untracked files beside the tracked apps/web/vercel.json (0edc43ec keeps master commits from creating Vercel deployments), and `make check-fast` fails at its format step on their 537 files (audit-tests.md F8; seen in the main checkout on 2026-12-09). .gitignore has node_modules/ and *.tsbuildinfo but no .next/.
