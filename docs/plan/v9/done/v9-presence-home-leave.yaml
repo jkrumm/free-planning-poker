@@ -5,6 +5,8 @@ seat:
 lane: ui
 needs:
   - v9-room-verdict-2
+issue: 6072
+outcome: done
 facts:
   why: |-
     Owner's second verdict on the matured room (Issue 5847, 2026-12-09, "changes"; docs/v9/evidence/room-verdict-2.md, section Verdict), note 9: "I clicked Home but still wasn't shown in the room as reconnecting instead of proper leaving" (read: the others saw the seat as reconnecting, not as left). The Home button is a plain link to /room (apps/room/src/shell/bar.tsx:25-37, data-testid home); leaving the room's route unmounts the page and closes the socket. A close is a lost connection unless the seat sent seat.leave first: "A proxy or a deploy closes with 1000 too: only the seat's own leave makes it final, else it is a lost connection" (packages/room-client/src/client.ts:515); the room then holds the seat as reconnecting after the 3 s grace (packages/room-core/src/runtime/limits.ts:25) and gone after the hold. The only explicit leave is the Leave button in the People panel (apps/room/src/shell/people-rail.tsx:225, run seat.leave).
