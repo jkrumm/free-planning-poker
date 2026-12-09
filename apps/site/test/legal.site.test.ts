@@ -1,6 +1,8 @@
 import { BEFORE_SEND_GLOBAL, UMAMI_SCRIPT_SRC } from '@fpp/telemetry/umami-script'
 import { describe, expect, test } from 'bun:test'
+import { imprintBlock, ownerAddress, ownerEmail } from '../src/lib/owner.ts'
 import { privacyFacts } from '../src/lib/privacy-facts.ts'
+import standIn from './fixtures/owner.json'
 import { v1ImprintSections } from './fixtures/v1-imprint.ts'
 import {
   fieldOf,
@@ -15,11 +17,57 @@ import {
 } from './output.ts'
 import { executableIn } from './scripts.ts'
 
+/** The text of /imprint's first two sections, as the page words them around the owner's values. */
+function ownerSections(address: readonly string[], email: string) {
+  const block = imprintBlock(address, email)
+  const operated = [
+    ...block.lines,
+    block.email,
+    'Free Planning Poker is a free, open-source, non-commercial project run by a private individual.',
+    block.responsible,
+  ]
+  const opening = block.complete
+    ? 'You can also use the contact form.'
+    : 'Contact: through the contact form.'
+  return {
+    'Operated by': operated.filter(Boolean).join(' '),
+    Contact: `${opening} It goes straight to my inbox. I read every message and respond to all genuine enquiries, including data-protection requests. Contact`,
+  }
+}
+
+const mailtoLinks = (html: string) =>
+  [...html.matchAll(/href="mailto:([^"]*)"/gi)].map((match) => match[1])
+
+describe.each(['fixture-production', 'fixture-beta'] as const)(
+  "the imprint with the owner's address and e-mail set, build %s",
+  (output) => {
+    test('prints name, address, e-mail link, the contact form and the responsible person', async () => {
+      const html = await readText(outputRoot(output), 'imprint.html')
+      const sections = new Map(sectionsOf(html))
+      const expected = ownerSections(standIn.address, standIn.email)
+      expect(sections.get('Operated by')).toBe(expected['Operated by'])
+      expect(sections.get('Contact')).toBe(expected.Contact)
+      expect(sections.get('Operated by')).toContain(
+        'Verantwortlich für den Inhalt gemäß § 18 Abs. 1 MStV',
+      )
+      expect(mailtoLinks(html)).toEqual([standIn.email])
+    })
+  },
+)
+
 describe.each(realOutputs)('legal pages, build %s', (output) => {
   const root = outputRoot(output)
 
-  test("/imprint holds v1's sections word for word, and one sentence that links /privacy", async () => {
-    const sections = new Map(sectionsOf(await readText(root, 'imprint.html')))
+  test("/imprint opens with the § 5 DDG block and keeps v1's licence and donation words", async () => {
+    const html = await readText(root, 'imprint.html')
+    expect(html).toContain('<h1>Imprint (Impressum)</h1>')
+    expect(visibleText(html)).toContain(
+      'Imprint (Impressum) Angaben gemäß § 5 DDG und § 18 Abs. 1 MStV Operated by',
+    )
+    const sections = new Map(sectionsOf(html))
+    const expected = ownerSections(ownerAddress, ownerEmail)
+    expect(sections.get('Operated by')).toBe(expected['Operated by'])
+    expect(sections.get('Contact')).toBe(expected.Contact)
     for (const { heading, text } of v1ImprintSections) expect(sections.get(heading)).toBe(text)
     expect([...sections.keys()]).toEqual([
       'Operated by',
@@ -33,10 +81,12 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
     )
   })
 
-  test('/imprint publishes no e-mail address', async () => {
+  test("/imprint publishes no e-mail address but the owner's own", async () => {
     const html = await readText(root, 'imprint.html')
-    expect(html).not.toMatch(/mailto:/i)
-    expect(visibleText(html)).not.toMatch(/[^\s@]+@[^\s@]+\.[a-z]{2,}/i)
+    expect(mailtoLinks(html)).toEqual(ownerEmail ? [ownerEmail] : [])
+    expect(visibleText(html).match(/[^\s@]+@[^\s@]+\.[a-z]{2,}/gi) ?? []).toEqual(
+      ownerEmail ? [ownerEmail] : [],
+    )
     expect(html).toContain('<a href="/privacy">privacy page</a>')
   })
 
