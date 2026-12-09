@@ -112,7 +112,7 @@ export const filmScript = (demo: Demo): Script => ({
 /** Where the film's three stills stand in `filmScript`. */
 export const FILM_AT = [2, 4, 9] as const
 
-/** The result section: nine people split from 3 to 13, most of them on 5 and 8. */
+/** The result section: nine people split from 3 to 13, most of them on 8, in a room of its own (another topic). */
 export const resultScript = (demo: Demo): Script => ({
   seed: 9002,
   room: demo.room,
@@ -122,13 +122,13 @@ export const resultScript = (demo: Demo): Script => ({
       [
         [1, '8'],
         [0, '5'],
-        [3, '5'],
+        [3, '8'],
         [2, '13'],
         [4, '5'],
         [5, '3'],
         [6, '8'],
-        [7, '5'],
-        [8, '8'],
+        [7, '8'],
+        [8, '13'],
       ],
       450,
     ),

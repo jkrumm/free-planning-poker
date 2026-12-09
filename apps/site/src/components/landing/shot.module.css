@@ -66,7 +66,7 @@
   padding-block-start: calc(var(--basalt-space) * 6);
   background: var(--basalt-canvas);
   /* stylelint-disable-next-line declaration-property-value-allowed-list -- the phone's screen follows its body's radius, which no basalt radius reaches, upstream:issue_6264 */
-  border-radius: calc(var(--basalt-radius-card) * 2.8);
+  border-radius: calc(var(--basalt-radius-card) * 3.4 - var(--basalt-space) * 2.5);
 }
 
 .play {
