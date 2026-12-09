@@ -128,11 +128,14 @@ const env: AppEnv = {
     window.innerHeight <= SIDE_HEIGHT &&
     window.innerWidth > window.innerHeight &&
     !window.screen.orientation?.type.startsWith('portrait'),
+  coarsePointer: () => window.matchMedia('(pointer: coarse)').matches,
   windowWidth: () => window.innerWidth,
   watchSystem: (listener) => {
-    const queries = ['(prefers-color-scheme: dark)', '(prefers-reduced-motion: reduce)'].map(
-      (query) => window.matchMedia(query),
-    )
+    const queries = [
+      '(prefers-color-scheme: dark)',
+      '(prefers-reduced-motion: reduce)',
+      '(pointer: coarse)',
+    ].map((query) => window.matchMedia(query))
     for (const query of queries) query.addEventListener('change', listener)
     window.addEventListener('resize', listener)
     return () => {

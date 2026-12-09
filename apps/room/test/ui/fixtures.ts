@@ -481,6 +481,7 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
     prefersDark: () => matchMedia('(prefers-color-scheme: dark)').matches,
     prefersReducedMotion: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
     shortLandscape: () => innerHeight <= 430 && innerWidth > innerHeight,
+    coarsePointer: () => matchMedia('(pointer: coarse)').matches,
     windowWidth: () => innerWidth,
     watchSystem: (listener) => {
       addEventListener('resize', listener)
