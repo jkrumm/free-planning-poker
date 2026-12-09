@@ -50,7 +50,7 @@ export type RoomContextValue = {
   readonly openPanel: (id: string) => void
   /** Closes the open panel, or the panel's or the settings' sheet. */
   readonly closePanel: () => void
-  /** Whether the table, or a feature's page in its place, has been on screen: what lies over it is mounted from then. */
+  /** Whether the table has been on screen: what lies over it is mounted from then. */
   readonly drawn: boolean
   readonly contentDrawn: () => void
 }

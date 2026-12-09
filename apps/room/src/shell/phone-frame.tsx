@@ -183,7 +183,6 @@ function ActionBar(props: { readonly side: boolean }) {
             <Settings aria-hidden />
             {t`Settings`}
           </MenuItem>
-          <Slot slot="menu" />
         </MenuContent>
       </Menu>
     </div>

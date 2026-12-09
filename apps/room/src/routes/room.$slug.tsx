@@ -11,7 +11,7 @@ export const Route = createFileRoute('/room/$slug')({
     typeof search['panel'] === 'string' ? { panel: search['panel'] } : {},
 })
 
-/** `/room/<slug>`: a name first, on a device without one, then the room's frame around the table or a feature's page. */
+/** `/room/<slug>`: a name first, on a device without one, then the room's frame around the table. */
 function RoomRoute() {
   const env = useAppEnv()
   const { slug } = Route.useParams()

@@ -452,7 +452,6 @@ export async function openSeat(
   const history = createMemoryHistory({ initialEntries: [options.path] })
   const router = createAppRouter({
     history,
-    features: options.features,
     caught: routeErrorRecorder(telemetry),
   })
   const container = document.createElement('div')

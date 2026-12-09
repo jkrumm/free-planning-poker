@@ -9,10 +9,10 @@ import type { MessageDescriptor } from '@lingui/core'
 import type { ComponentType } from 'react'
 import type { RoomContextValue } from './room-context.tsx'
 
-/** Where a header item sits in the bar: `invite` and `switcher` before the bar's own buttons, `menu` inside its menu, which stands below 700 px of room width only. */
-export type HeaderSlot = 'invite' | 'switcher' | 'menu'
+/** Where a header item sits in the bar: `invite` and `switcher`, before the bar's own buttons. */
+export type HeaderSlot = 'invite' | 'switcher'
 
-/** A part of the bar. A `menu` item renders menu entries (`MenuItem` from basalt-ui) and nothing else. */
+/** A part of the bar. */
 export type HeaderItem = {
   readonly slot: HeaderSlot
   /** Lower first, within its slot. */
@@ -39,13 +39,6 @@ export type SettingsSection = {
   readonly Section: ComponentType
 }
 
-/** A page of the room at `/room/<slug>/<path>`, drawn in place of the table inside the frame. */
-export type FeatureRoute = {
-  /** One path segment: lowercase letters, digits and dashes. */
-  readonly path: string
-  readonly Page: ComponentType
-}
-
 /**
  * A command: an entry of basalt-ui's `defineCommands`, listed in the command palette (Mod+K) and bound to its chord. A
  * key that is no command is the feature's `keys`, or `useHotkey` from `basalt-ui/shell` in a component that loads
@@ -56,7 +49,6 @@ export type FeatureCommand = {
   readonly id: string
   readonly label: MessageDescriptor
   readonly chord?: string
-  readonly enabled?: (room: RoomContextValue) => boolean
   readonly run: (room: RoomContextValue) => void
 }
 
@@ -92,7 +84,6 @@ export type RoomFeature = {
   readonly header?: readonly HeaderItem[]
   readonly panel?: FeaturePanel
   readonly settings?: SettingsSection
-  readonly route?: FeatureRoute
   /**
    * What the room shows in a connection status, in place of the shell's own screen. In `live`, `reconnecting` and
    * `draining` it sits above the table, which stays usable; in every other status it covers the table.

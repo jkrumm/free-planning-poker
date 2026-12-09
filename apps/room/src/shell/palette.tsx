@@ -65,14 +65,13 @@ export function RoomPalette(props: {
       ],
       ...features.flatMap((feature) =>
         (feature.commands ?? []).map((command) => {
-          const { enabled, chord } = command
+          const { chord } = command
           return [
             `${feature.id}.${command.id}`,
             {
               label: i18n._(command.label),
               run: () => command.run(room),
               ...(chord === undefined ? {} : { chord }),
-              ...(enabled === undefined ? {} : { enabled: () => enabled(room) }),
             },
           ] as const
         }),

@@ -168,7 +168,6 @@ export function RoomBar(props: {
               <Ellipsis aria-hidden />
             </MenuTrigger>
             <MenuContent>
-              <Slot slot="menu" />
               <MenuItem
                 data-testid="open-palette"
                 className="justify-start"
