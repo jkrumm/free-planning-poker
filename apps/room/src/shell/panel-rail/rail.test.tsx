@@ -185,4 +185,74 @@ describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
     expect(anywhere('settings-sheet').closest('[role="dialog"]')).not.toBeNull()
     await ann.unmount()
   })
+
+  /** The tips on screen: each as its name, its line and the keys it names. */
+  const tips = () =>
+    [...document.querySelectorAll<HTMLElement>('[data-testid="bar-tip"]')].map((tip) => [
+      tip.querySelector('p')?.textContent,
+      tip.querySelector('p + p')?.textContent,
+      [...tip.querySelectorAll('kbd')].map((key) => key.textContent).join(' '),
+    ])
+
+  test('an icon has no native title; its tip is the room tip with a name, a line and the key, on hover and on focus', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, { path, ip: '192.0.2.130', profile: 'Ann', panel: null })
+    for (const button of ann.byId('rail').querySelectorAll('button'))
+      expect(button.hasAttribute('title')).toBe(false)
+    const tip = async (panel: string) => {
+      await flush(async () => {
+        icon(ann, panel).parentElement!.dispatchEvent(
+          new PointerEvent('pointermove', { pointerType: 'mouse' }),
+        )
+      })
+      await world.advance(700)
+    }
+    await tip('people')
+    expect(tips().map(([name, , key]) => [name, key])).toEqual([['People', 'P']])
+    expect(tips()[0]![1]).not.toBe('')
+    await flush(async () => {
+      icon(ann, 'people').parentElement!.dispatchEvent(
+        new PointerEvent('pointerleave', { pointerType: 'mouse' }),
+      )
+    })
+    await world.advance(700)
+    expect(tips()).toEqual([])
+    // The key the room binds to each icon is the key the tip names.
+    for (const [panel, name, key] of [
+      ['topics', 'Topics', 'T'],
+      ['insights', 'Insights', 'I'],
+      ['settings', 'Settings', 'S'],
+    ] as const) {
+      await flush(async () => icon(ann, panel).focus())
+      await world.advance(700)
+      expect(tips().map(([found, , keys]) => [found, keys])).toEqual([[name, key]])
+      await press(world, 'Escape')
+      expect(tips()).toEqual([])
+    }
+    await ann.unmount()
+  })
+
+  test('an opening has the panel and its content in the page when its slide starts: one layout, then a move', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path,
+      ip: '192.0.2.131',
+      profile: 'Ann',
+      panel: null,
+      width: 1280,
+      reducedMotion: false,
+    })
+    const started: (boolean | null)[] = []
+    const watch = new MutationObserver(() => {
+      const box = document.querySelector<HTMLElement>('[data-testid="panel"]')
+      if (box === null || box.style.transform === '' || started.length > 0) return
+      started.push(box.querySelector('[data-testid="topic-queue"]') !== null)
+    })
+    watch.observe(document.body, { attributes: true, attributeFilter: ['style'], subtree: true })
+    await ann.click(icon(ann, 'topics'))
+    await world.advance(100)
+    watch.disconnect()
+    expect(started, 'the panel slides in, with the content already in it').toEqual([true])
+    await ann.unmount()
+  })
 })
