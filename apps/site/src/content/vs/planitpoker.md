@@ -2,9 +2,9 @@
 title: "Free Planning Poker vs PlanITpoker"
 description: "PlanITpoker is free for 7 participants and charges $20 a month for more. Free Planning Poker seats 30 for nothing. Every fact dated and linked to its source."
 published: 2026-11-22
-updated: 2026-11-22
+updated: 2026-12-09
 draft: true
-checked: 2026-11-22
+checked: 2026-12-09
 tool:
   name: "PlanITpoker"
   url: "https://planitpoker.com/"
@@ -14,50 +14,50 @@ facts:
   - topic: "Players on the free plan"
     claim: "\"Free agile estimations for 7 participants\", \"Unlimited Rooms & Stories\"."
     source: "https://planitpoker.com/pricing/"
-    read: 2026-11-22
+    read: 2026-12-09
     ahead: us
     ours: "30 players per room. No cap on rooms or rounds."
   - topic: "Price of the paid plan"
     claim: "\"PlanIT Premium\": \"$20/month\"."
     source: "https://planitpoker.com/pricing/"
-    read: 2026-11-22
+    read: 2026-12-09
     ahead: us
     ours: "Free. There is no paid plan."
   - topic: "Rooms above 30 players"
     claim: "Premium: \"Get unlimited participants on your rooms.\""
     source: "https://planitpoker.com/pricing/"
-    read: 2026-11-22
+    read: 2026-12-09
     ahead: them
     ours: "30 players per room, for everyone."
   - topic: "Sign-up"
     claim: "\"Start a quick play - no signup is required.\" \"You can also register for a free account to secure your rooms.\""
     source: "https://planitpoker.com/"
-    read: 2026-11-22
+    read: 2026-12-09
     ahead: even
-    ours: "No account exists. A room can be locked with an access code instead."
+    ours: "No account exists. A room can be locked with a password instead."
   - topic: "Importing stories"
     claim: "\"Add stories manually or import them via Jira XML or CSV files.\""
     source: "https://planitpoker.com/"
-    read: 2026-11-22
+    read: 2026-12-09
     ahead: them
     ours: "A pasted list or a tracker's CSV export fills the topic queue."
   - topic: "Decks"
     claim: "\"Multiple decks for estimation\" on the free plan."
     source: "https://planitpoker.com/pricing/"
-    read: 2026-11-22
+    read: 2026-12-09
     ahead: even
     ours: "Fibonacci, modified Fibonacci, T-shirt sizes, powers of two and custom values, with \"?\" to abstain."
   - topic: "Established community"
     claim: "\"Join over 90,000 developers using PlanITPoker.\" A figure the page states about itself."
     source: "https://planitpoker.com/"
-    read: 2026-11-22
+    read: 2026-12-09
     ahead: them
     ours: "This page states no user count."
 questions:
   - question: "How many people can join a free PlanITpoker room?"
-    answer: "Its pricing page of 2026-11-22 says the free plan is for 7 participants. Premium is $20 per month and removes the limit."
+    answer: "Its pricing page of 2026-12-09 says the free plan is for 7 participants. Premium is $20 per month and removes the limit."
   - question: "Do I need an account for PlanITpoker?"
-    answer: "Not for a quick play: its home page of 2026-11-22 says \"no signup is required\". A free account secures your rooms."
+    answer: "Not for a quick play: its home page of 2026-12-09 says \"no signup is required\". A free account secures your rooms."
 ---
 
 ## Where PlanITpoker is better
