@@ -3,7 +3,7 @@ title: How do you run a remote estimation session?
 description: "Send the items ahead, vote in private, reveal at once, hear the highest and lowest first and park what is unclear. A remote planning poker session, step by step."
 published: 2026-12-09
 updated: 2026-12-09
-draft: true
+draft: false
 questions:
   - question: Do we still need a video call?
     answer: "Yes. The room shows the cards and the result, not the conversation. The reason for an estimate is the discussion about the spread, and that needs voices."

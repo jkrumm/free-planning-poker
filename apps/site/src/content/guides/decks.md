@@ -3,7 +3,7 @@ title: Which planning poker deck should a team use?
 description: "Fibonacci, modified Fibonacci, T-shirt sizes, powers of two or your own values: what each deck is for, and how the decks in Free Planning Poker relate to each other."
 published: 2026-11-22
 updated: 2026-11-22
-draft: true
+draft: false
 questions:
   - question: Which deck should a new team start with?
     answer: "Fibonacci, the default in the room. Change the deck when the work asks for it, for example to T-shirt sizes for a first rough pass over a backlog."

@@ -109,10 +109,11 @@ describe('beta build: every term, drafts included', () => {
 describe('production build: only what is published', () => {
   const root = outputRoot('production')
 
-  test('no path under /glossary exists while every entry is a draft', async () => {
+  test('production holds the published entries as HTML and no draft', async () => {
     const files = await listFiles(root)
     const glossary = files.filter(
-      (file) => file === 'glossary.html' || file.startsWith('glossary/'),
+      (file) =>
+        file === 'glossary.html' || (file.startsWith('glossary/') && file.endsWith('.html')),
     )
     if (published.length === 0) expect(glossary).toEqual([])
     else

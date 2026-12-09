@@ -3,7 +3,7 @@ title: Spread
 description: "The spread is the range between the lowest and the highest card in a round, and the most useful output of planning poker."
 published: 2026-11-22
 updated: 2026-12-09
-draft: true
+draft: false
 guide: when-a-spread-means-split
 related: [consensus, re-vote, planning-poker]
 ---
@@ -18,7 +18,7 @@ Four developers estimate a change to the invoice layout and play 2, 3, 3 and 13.
 
 ## In the room
 
-The result card counts the votes per card, marks the lowest and the highest, and shows who played them. With a number deck, the middle of the table shows the average beside it. The session summary lists the spread of each topic, from the lowest to the highest card. The Insights panel shows the room's typical spread, the median distance between the two ends, counted in deck positions so that a T-shirt deck compares with a number deck.
+The result card counts the votes per card, marks the lowest and the highest, and shows who played them. With a number deck, the middle of the table shows the average beside it. The session summary lists the spread of each topic, from the lowest to the highest card. The Insights panel shows the room's typical spread, the typical distance between the two ends, counted in deck positions so that a T-shirt deck compares with a number deck.
 
 ## Sources
 

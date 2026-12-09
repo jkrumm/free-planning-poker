@@ -141,35 +141,26 @@ describe('the cluster guides', () => {
   const production = outputRoot('production')
   const beta = outputRoot('beta')
 
-  test('are built on beta, each with its Markdown twin, and only as drafts', async () => {
-    const files = await listFiles(beta)
+  test('are built in production and beta, each with its Markdown twin, and published', async () => {
+    const prodFiles = await listFiles(production)
+    const betaFiles = await listFiles(beta)
     for (const id of guideClusters) {
-      expect(files).toContain(`guides/${id}.html`)
-      expect(files).toContain(`guides/${id}.md`)
-      const html = await readText(beta, `guides/${id}.html`)
-      expect(metaOf(html, 'robots')).toBe('noindex, nofollow')
-      expect(html).toContain('Draft: this page is not published yet.')
+      expect(prodFiles).toContain(`guides/${id}.html`)
+      expect(prodFiles).toContain(`guides/${id}.md`)
+      expect(betaFiles).toContain(`guides/${id}.html`)
+      expect(betaFiles).toContain(`guides/${id}.md`)
+      const html = await readText(production, `guides/${id}.html`)
+      expect(metaOf(html, 'robots')).toBe('index, follow')
+      expect(html).not.toContain('Draft: this page is not published yet.')
       expect(canonicalOf(html)).toBe(`https://free-planning-poker.com/guides/${id}`)
-      expect(readFileSync(clusterFile(id), 'utf8')).toMatch(/^draft: true$/m)
+      expect(readFileSync(clusterFile(id), 'utf8')).toMatch(/^draft: false$/m)
     }
   })
 
-  test('are absent from the production output, and no production page links to them', async () => {
-    const files = await listFiles(production)
-    for (const id of guideClusters) {
-      expect(files).not.toContain(`guides/${id}.html`)
-      expect(files).not.toContain(`guides/${id}.md`)
-    }
-    expect(files.filter((file) => file.startsWith('guides'))).toEqual([])
-    for (const rel of files) {
-      const text = await readText(production, rel)
-      expect(text, rel).not.toContain('/guides')
-      // 'decks' is a word of the pillar's text, so only a slug that is not one is searched for.
-      for (const id of guideClusters.filter((slug) => slug.includes('-')))
-        expect(text, rel).not.toContain(id)
-    }
+  test('the production guides index lists every cluster guide', async () => {
+    const index = await readText(production, 'guides.html')
+    for (const id of guideClusters) expect(index).toContain(`href="/guides/${id}"`)
   })
-
   test('are linked from the pillar on beta, through the helper', async () => {
     const html = await readText(beta, 'guide.html')
     for (const id of guideClusters) expect(html).toContain(`href="/guides/${id}"`)

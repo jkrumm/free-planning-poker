@@ -2,8 +2,8 @@
 title: How do you run planning poker with 10 to 30 people?
 description: "One room holds up to 30 players. What Free Planning Poker does with that many seats, and how to run the session so the group does not wait on one person."
 published: 2026-11-22
-updated: 2026-11-22
-draft: true
+updated: 2026-12-09
+draft: false
 questions:
   - question: How many people can join one room?
     answer: "Up to 30 players. Spectators watch from a rail beside the table and never block a reveal."
@@ -12,7 +12,7 @@ questions:
   - question: What happens when someone steps away?
     answer: "A seat whose browser tab has been hidden for 30 seconds is dimmed, and it does not block auto reveal. An away seat that has already voted keeps its face-down card."
   - question: Table or grid?
-    answer: "The room picks for you. The grid replaces the ring of seats when the room has 25 or more players or the container is under 700 px wide, and a Table/Grid switch overrides the automatic choice."
+    answer: "The room picks for you. The grid replaces the ring of seats when the room has 25 or more players or the container is under 700 px wide."
   - question: Who presses reveal?
     answer: "Anyone. A room has no owner, and every player may reveal, settle and move on. Agree before the session who does it, usually the person who leads the session."
 ---
@@ -31,21 +31,20 @@ How do you run a planning poker session with 10 to 30 people? Split the group in
 
 ## What the room does at 10 to 30 seats
 
-The layout follows the width of the room container. Seat size steps down at 9 and at 17 players. The grid replaces the ring of seats when the container is under 700 px wide or the room has 25 or more players. A Table/Grid switch overrides the automatic choice. Seats are spaced by arc length around the table edge, and you always sit at the bottom centre.
+The layout follows the width of the room container. Seat size steps down at 9 and at 17 players. The grid replaces the ring of seats when the container is under 700 px wide or the room has 25 or more players. Seats are spaced by arc length around the table edge, and you always sit at the bottom centre.
 
 The round bar shows "7 of 9 voted". After 20 seconds it names who is missing, and any player can poke them. A seat whose tab has been hidden for 30 seconds is dimmed and does not block auto reveal. Auto reveal starts a three-second ring when the last active player has voted, and any player can cancel it. Because auto reveal ignores away seats, one absent person never stalls the other 29.
 
 ## Keeping the pace
 
-Atlassian advises a couple of minutes at most to understand the reasons behind different estimates. Estimation is a high-level activity: if the team is too far into the details, step back ([Atlassian](https://www.atlassian.com/agile/project-management/estimation)). With 30 people that matters more. The room has an optional countdown of 30, 60 or 120 seconds as a ring on the round bar. When it runs out with auto reveal off, nothing happens. With auto reveal on, it starts the same cancellable three-second ring as the last vote does.
+With 30 people, keeping each discussion short matters more. The room has an optional countdown of 30, 60 or 120 seconds as a ring on the round bar. When it runs out with auto reveal off, nothing happens. With auto reveal on, it starts the same cancellable three-second ring as the last vote does.
 
 When the cards differ, hear the lowest and the highest first, as Mountain Goat Software recommends ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating)). At the end of the session the summary lists every topic with its final value, spread, number of rounds and duration, with copy as Markdown and export as CSV.
 
 ## Sources
 
-Read on 2026-11-22.
+Read on 2026-12-09.
 
 - [The Scrum Guide (2020)](https://scrumguides.org/scrum-guide.html)
 - [Mountain Goat Software: Why the whole team should participate when estimating](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating)
 - [Mountain Goat Software: Roles involved in estimating with Planning Poker](https://www.mountaingoatsoftware.com/agile/3-roles-that-need-to-be-involved-in-agile-estimating-with-planning-poker)
-- [Atlassian: Estimation and story points](https://www.atlassian.com/agile/project-management/estimation)

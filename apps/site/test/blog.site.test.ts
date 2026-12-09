@@ -6,8 +6,6 @@ import { allOutputs, listFiles, outputRoot, readText } from './output.ts'
 const origin = 'https://free-planning-poker.com'
 const slugShape = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
-const blogFiles = (files: string[]) =>
-  files.filter((file) => file === 'blog.html' || file.startsWith('blog/'))
 const itemsIn = (xml: string) => (xml.match(/<item>/g) ?? []).length
 
 /** The posts of src/content/blog that the beta build shows. */
@@ -77,13 +75,28 @@ describe('fixture content, beta build', () => {
 })
 
 describe('real content', () => {
-  test('production has no blog path: no index, no post, no feed, no footer link', async () => {
+  // Two posts are published; the release note waits for its release and stays a draft.
+  const publishedPosts = [
+    'how-long-should-a-planning-poker-round-take',
+    'team-never-agrees-on-an-estimate',
+  ]
+  const draftPosts = ['what-is-new-in-9-0-0']
+
+  test('production has the published posts, their index entries and feed items, and no draft', async () => {
     const root = outputRoot('production')
-    expect(blogFiles(await listFiles(root))).toEqual([])
-    expect(await readText(root, 'index.html')).not.toContain('href="/blog"')
+    const files = await listFiles(root)
+    expect(files).toContain('blog.html')
+    expect(files).toContain('blog/rss.xml')
+    for (const slug of publishedPosts) expect(files).toContain(`blog/${slug}.html`)
+    expect(files).not.toContain(`blog/${draftPosts[0]}.html`)
+    const index = await readText(root, 'blog.html')
+    for (const slug of publishedPosts) expect(index).toContain(`href="/blog/${slug}"`)
+    expect(index).not.toContain(draftPosts[0] ?? '')
+    expect(itemsIn(await readText(root, 'blog/rss.xml'))).toBe(publishedPosts.length)
+    expect(await readText(root, 'index.html')).toContain('href="/blog"')
   })
 
-  test('beta has the index, the feed and every post, each marked as a draft', async () => {
+  test('beta has the index, the feed and every post: the release note noindex, the others indexed', async () => {
     const root = outputRoot('beta')
     const files = await listFiles(root)
     expect(files).toContain('blog.html')
@@ -93,7 +106,8 @@ describe('real content', () => {
       expect(files).toContain(`blog/${slug}.html`)
       expect(index).toContain(`href="/blog/${slug}"`)
       const page = await readText(root, `blog/${slug}.html`)
-      expect(page).toContain('<meta name="robots" content="noindex, nofollow"')
+      const robots = draftPosts.includes(slug) ? 'noindex, nofollow' : 'index, follow'
+      expect(page).toContain(`<meta name="robots" content="${robots}"`)
       expect(page).toContain('"@type":"Article"')
     }
     expect(itemsIn(await readText(root, 'blog/rss.xml'))).toBe(betaPosts.length)

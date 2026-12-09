@@ -3,7 +3,7 @@ title: "Free Planning Poker vs PlanITpoker"
 description: "PlanITpoker is free for 7 participants and charges $20 a month for more. Free Planning Poker seats 30 for nothing. Every fact dated and linked to its source."
 published: 2026-11-22
 updated: 2026-12-09
-draft: true
+draft: false
 checked: 2026-12-09
 tool:
   name: "PlanITpoker"

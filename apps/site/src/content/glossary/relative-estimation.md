@@ -3,7 +3,7 @@ title: Relative estimation
 description: "Relative estimation sizes work by comparing it with other work the team already knows, instead of predicting hours."
 published: 2026-11-22
 updated: 2026-12-09
-draft: true
+draft: false
 guide: decks
 related: [story-points, t-shirt-sizing, fibonacci-sequence]
 ---

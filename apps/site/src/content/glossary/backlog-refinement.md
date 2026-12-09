@@ -3,7 +3,7 @@ title: Backlog refinement
 description: "Backlog refinement is the ongoing work of breaking down and defining backlog items until they are small and precise enough to plan."
 published: 2026-11-22
 updated: 2026-12-09
-draft: true
+draft: false
 guide: when-a-spread-means-split
 related: [story-points, relative-estimation, sprint-planning]
 ---

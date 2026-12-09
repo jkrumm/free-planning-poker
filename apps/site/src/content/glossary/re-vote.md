@@ -3,7 +3,7 @@ title: Re-vote
 description: "A re-vote is a second round on the same item after the team has discussed the first reveal."
 published: 2026-11-22
 updated: 2026-12-09
-draft: true
+draft: false
 guide: when-a-spread-means-split
 related: [spread, consensus, planning-poker]
 ---
