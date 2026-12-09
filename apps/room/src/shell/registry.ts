@@ -3,11 +3,9 @@ import { createContext, useContext } from 'react'
 import * as registered from '../features/index.ts'
 import type { RoomFeature } from './feature.ts'
 
-const PATH = /^[a-z0-9-]+$/
-
 /**
  * The features of a registry module's namespace (`import * as registered from '../features/index.ts'`), by id. Two
- * features that claim one id, one status screen, one route or one command id throw here, naming both: a row that
+ * features that claim one id, one status screen or one command id throw here, naming both: a row that
  * collides with another finds out at load, not in a screen.
  */
 export function featuresOf(
@@ -25,11 +23,6 @@ export function featuresOf(
     claim(`the id ${feature.id}`, feature.id)
     for (const status of Object.keys(feature.screens ?? {}) as ClientStatus[])
       claim(`the screen of status ${status}`, feature.id)
-    if (feature.route !== undefined) {
-      if (!PATH.test(feature.route.path))
-        throw new Error(`the route of ${feature.id} is no path segment: ${feature.route.path}`)
-      claim(`the route ${feature.route.path}`, feature.id)
-    }
     for (const command of feature.commands ?? [])
       claim(`the command ${feature.id}.${command.id}`, feature.id)
   }

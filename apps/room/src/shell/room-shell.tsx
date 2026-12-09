@@ -85,7 +85,7 @@ const SAID = {
  * strips under it, and from 700 px of the room's own width the panel rail on the right, one panel at a time, which pushes
  * the table from 1280 px and lies over it below. Under 700 px, and on a phone on its side, the room is the phone frame
  * (phone-frame.tsx), whose Room sheet and settings sheet open over it. Then the command palette and the live region. What is in it comes from the features
- * (`src/features/index.ts`); `children` is the route's content, the table or a feature's page.
+ * (`src/features/index.ts`); `children` is the route's content, the table.
  */
 export function RoomShell(props: {
   readonly slug: string
