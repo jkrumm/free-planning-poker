@@ -7,7 +7,8 @@
  * stands whole in the people list, or where the room's rail or the phone's People button is drawn, whose list holds it
  * one key or tap away: a plate keeps its size while cards land and turn, so it cannot wrap. Nor are the phone frame's
  * one-line room name and topic, which stand whole over the people in their sheet and in the Topics panel
- * (apps/room/AGENTS.md, Proving a screen).
+ * (apps/room/AGENTS.md, Proving a screen). Nor is the part of a bottom sheet below the screen while it rests under its
+ * full height: the sheet pads its content by that much, so everything in it is on the screen or scrolls there.
  */
 import type { Page } from '@playwright/test'
 
@@ -116,11 +117,22 @@ export function overflowFindings(
           `${nameOf(element)}: ${kind} (${element.scrollWidth} px in ${element.clientWidth} px)`,
         )
       }
+      // The box around a sheet at a lower rest is taller than the screen by the part pushed under it, and no more.
+      const popup = element.querySelector(':scope > [data-slot=sheet-content]')
+      const lowered =
+        popup !== null &&
+        element.scrollHeight - element.clientHeight <=
+          parseFloat(getComputedStyle(popup).getPropertyValue('--drawer-snap-point-offset')) + SLACK
       // The lowest plates of a phone's felt keep a 44 px hit area, which reaches past the box by less than half of it.
       const hitArea =
         element.matches('[data-testid=phone-felt] section') &&
         element.scrollHeight - element.clientHeight < 22
-      if (!hitArea && clips(style.overflowY) && element.scrollHeight > element.clientHeight + SLACK)
+      if (
+        !hitArea &&
+        !lowered &&
+        clips(style.overflowY) &&
+        element.scrollHeight > element.clientHeight + SLACK
+      )
         if (element.textContent!.trim() !== '' && element.clientHeight > 1)
           findings.add(
             `${nameOf(element)}: clipped (${element.scrollHeight} px in ${element.clientHeight} px of height)`,
