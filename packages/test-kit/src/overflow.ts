@@ -62,6 +62,12 @@ export function overflowFindings(
     }
 
     const root = document.documentElement
+    // Chrome can keep the scrollable overflow of a transform animation's first frame after the animation has ended, until
+    // the next relayout (a dealt card: a felt 54 px "clipped" with nothing past its edge, and `settle` cannot wait it
+    // out). So the page is laid out anew before it is read: a zoom set and removed in one task resizes nothing.
+    root.style.zoom = '1.001'
+    root.getBoundingClientRect()
+    root.style.zoom = ''
     if (root.scrollWidth > root.clientWidth + SLACK)
       findings.add(
         `the document scrolls sideways: ${root.scrollWidth} px in ${root.clientWidth} px`,
