@@ -1,36 +1,51 @@
 ---
+import { readFile } from 'node:fs/promises'
+import { identity } from '../components/schema/identity.ts'
 import Base from '../layouts/base.astro'
+import { ownerAddress, ownerEmail } from '../lib/owner.ts'
 import { privacyFacts as f } from '../lib/privacy-facts.ts'
+
+// FPP_SITE_OWNER hands the fixture builds of `make site` stand-in values, as on /imprint.
+const standIn = process.env.FPP_SITE_OWNER
+const owner = standIn
+  ? (JSON.parse(await readFile(standIn, 'utf8')) as { address: string[]; email: string })
+  : { address: ownerAddress, email: ownerEmail }
 ---
 
 <Base
   title="Privacy"
-  description="What Free Planning Poker stores about your team, what it measures and how, how long everything is kept, and how to have it deleted."
+  description="What Free Planning Poker stores about your team, what it measures and how, who receives data, how long it is kept, and how to have it deleted."
 >
   <h1>Privacy</h1>
   <p>
-    This page says in plain words what Free Planning Poker stores, what it measures and for how long. There is no
-    account, no cookie and no consent banner. The full source code is on
-    <a href="https://github.com/jkrumm/free-planning-poker" target="_blank" rel="noopener noreferrer">GitHub</a>, so
-    every claim here can be checked.
+    This page says in plain words what Free Planning Poker stores, what it measures, who receives data and for how
+    long it is kept. There is no account and no consent banner, and we do not set a cookie. The full source code is
+    on <a href="https://github.com/jkrumm/free-planning-poker" target="_blank" rel="noopener noreferrer">GitHub</a>,
+    so what the app does can be checked.
   </p>
-  <p><small>Last updated: 22 November 2026</small></p>
+  <p><small>Last updated: 9 December 2026</small></p>
 
   <section id="summary">
     <h2>In short</h2>
     <ul>
       <li>A room keeps what a team estimated, not who estimated it. History names a seat by its number, never by name.</li>
-      <li>Nothing is written to your device by our measurement. No cookie, no identifier from us.</li>
-      <li>No advertising, no third-party trackers, no external analytics service.</li>
-      <li>Visitors are counted with a keyed hash of an anonymous device id and a date, and that is deleted after {f.visitorRetention.words}.</li>
+      <li>Our measurement writes nothing to your device.</li>
+      <li>No advertising and no third-party trackers. The analytics tool runs on our own server.</li>
+      <li>Visitors are counted with a keyed hash of a random device id and a date, and that is deleted after {f.visitorRetention.words}.</li>
     </ul>
   </section>
 
   <section id="who">
-    <h2>Who runs the service</h2>
+    <h2>Who is responsible</h2>
     <p>
-      The person named in the <a href="/imprint">imprint</a> runs Free Planning Poker and is responsible for the data
-      described here. The fastest way to reach them about privacy is the <a href="/contact">contact form</a>.
+      The controller under the GDPR is {identity.author}, who runs Free Planning Poker as a private person.
+      {owner.address.length > 0 && <> Address: {owner.address.join(', ')}.</>}
+      {owner.email && <> E-mail: <a href={`mailto:${owner.email}`}>{owner.email}</a>.</>}
+      {(owner.address.length === 0 || !owner.email) && <> Contact details are in the <a href="/imprint">imprint</a>.</>}
+    </p>
+    <p>
+      The fastest way to ask about privacy is the <a href="/contact">contact form</a>. No data protection officer is
+      appointed.
     </p>
   </section>
 
@@ -71,8 +86,8 @@ import { privacyFacts as f } from '../lib/privacy-facts.ts'
     <h2>Counting visitors</h2>
     <p>
       To know how many people use the tool, the server writes one row per device and day on which that device cast a
-      vote. The row holds a date and a keyed hash of the anonymous device id your browser made up. The key is a
-      secret on our server, so a copy of the database cannot be matched to a browser. Rows are deleted after
+      vote. The row holds a date and a keyed hash of the random device id your browser made up. The key is a secret
+      on our server, so a copy of the database alone cannot be matched to a browser. Rows are deleted after
       {f.visitorRetention.words}. The same tables feed the public statistics.
     </p>
   </section>
@@ -84,11 +99,16 @@ import { privacyFacts as f } from '../lib/privacy-facts.ts'
       <code>/api/u</code>, so your browser contacts no other host for it.
     </p>
     <ul>
-      <li><strong>No cookie, nothing stored on your device,</strong> and no identifier from us. Your device id is not given to it.</li>
       <li>
-        <strong>What it receives</strong> for each page view: the page path, the referring page, the page title, your
-        screen size and your browser language. Your IP address is used in memory to derive a coarse location and an
-        anonymous session value; it is not stored.
+        <strong>On your device,</strong> the script writes nothing; it reads your screen size and browser language.
+        Your device id is not given to it.
+      </li>
+      <li>
+        <strong>What it receives</strong> for each page view: the page path, the referring page, the page title, the
+        host name, your screen size, your browser language and the browser identification your browser sends. Your IP
+        address is used in memory to derive a coarse location and a pseudonymous session value; the address itself is
+        not stored. Umami keeps the location, browser, system and device type with the page views, with no automatic
+        deletion.
       </li>
       <li>
         <strong>Room addresses are rewritten</strong> to <code>/room/:slug</code>, and query strings and fragments are
@@ -106,77 +126,139 @@ import { privacyFacts as f } from '../lib/privacy-facts.ts'
       </li>
     </ul>
     <p>
-      <strong>Why there is no banner.</strong> The measurement sets no cookie, keeps nothing on your device and builds
-      no profile of you, so we run it without asking. That is our reading of the law; some data-protection
-      authorities read it more strictly, because the script reads screen size and language from your browser. If you
-      would rather not be counted, block requests to <code>/api/u</code> in your browser; the app works the same
-      without it, and no product number depends on it.
+      <strong>Why there is no banner.</strong> The measurement does not set a cookie and writes nothing to your
+      device, so we run it without asking. If you would rather not be counted, set <code>umami.disabled</code> to
+      <code>1</code> in this site's local storage (in the browser console:
+      <code>localStorage.setItem('umami.disabled', '1')</code>), or block requests to <code>/api/u</code>. The app
+      works the same without it.
     </p>
     <p>
-      <strong>Error reports.</strong> The pages report uncaught errors and changes of the room connection (such as
-      reconnecting) to our own server, with a random session id kept in memory for {f.errorSession.words}. They carry
-      no vote, display name, room name, topic title, tracker key or access code. There is no screen recording and no
-      measurement of how fast the page was for you.
+      <strong>Error reports.</strong> The room app reports uncaught errors and changes of the room connection (such
+      as reconnecting) to our own server, with a random session id kept in memory for {f.errorSession.words}. They
+      carry no vote, display name, room name, topic title, tracker key or access code. There is no screen recording
+      and no measurement of how fast the page was for you. They are deleted after {f.errorReportRetention.words}.
     </p>
   </section>
 
   <section id="device">
-    <h2>What stays on your device</h2>
+    <h2>Stored on your device</h2>
     <p>
-      Your browser's local storage holds the following, all under keys that start with <code>fpp:v9:</code>. Nothing
-      is a cookie, and none of it is sent anywhere except what a room needs to seat you.
+      Your browser's local storage holds the following. The first five keys start with <code>fpp:v9:</code>.
     </p>
     <ul>
       <li><code>profile</code>: your name and avatar.</li>
-      <li><code>prefs</code>: sound, calm mode, vibration, notices, theme and language.</li>
+      <li>
+        <code>prefs</code>: sound, calm mode, vibration, notices, theme, language, and the open side panel and its
+        width.
+      </li>
       <li><code>seat:&lt;room&gt;</code>: the secret that proves your seat in that room.</li>
       <li>
         <code>recent</code>: the rooms you visited, with address, display name, creation time, the access code of a
         locked room, and whether it is pinned. You can remove each one; an unpinned one is dropped after
         {f.recentDropped.words} without a visit.
       </li>
-      <li><code>device</code>: the anonymous device id behind the count above.</li>
-      <li><code>stats</code>: your personal record, which stays on the device.</li>
+      <li>
+        <code>device</code>: a random id made the first time you open the room app. It is used only to count devices,
+        and a room does not need it. Clearing your browser's site data resets it.
+      </li>
+      <li><code>basalt:scheme</code>: light, dark or automatic.</li>
     </ul>
     <p>
-      On your first visit after the move from the earlier version, its stored name, preferences, recent room and
-      device id are read once and copied into these keys. Clearing your browser's site data removes all of it; you
-      lose your seats and your recent rooms with it.
+      The room app writes these as you use it; the other pages write only <code>basalt:scheme</code>, when you pick a
+      theme. Your name, avatar, device id, seat secret and a room's access code are sent to our server when you join
+      a room. If you used the earlier version, its stored name, preferences, recent room and device id are copied
+      into these keys once, and its own keys stay until you remove them. Clearing your browser's site data removes
+      everything; you lose your seats and your recent rooms with it.
     </p>
+  </section>
+
+  <section id="logs">
+    <h2>Server logs</h2>
+    <p>
+      Every request to this site passes Cloudflare, which sees your IP address, the time, the address you ask for,
+      your browser identification and the referring page. On our own server:
+    </p>
+    <ul>
+      <li>
+        <strong>Your IP address</strong> arrives with each request to the room and the API. It is used in memory to
+        limit abuse and is not written to our server's logs.
+      </li>
+      <li>
+        <strong>The access log</strong> records the time, the address asked for, the status, the size and the
+        duration of a request. It is capped at {f.accessLogCap.words}; the oldest lines are overwritten.
+      </li>
+      <li>
+        <strong>Technical records</strong> hold a sample of requests (address asked for, with any query, and browser
+        identification) and what the server did (a room's internal number, a seat number, the kind of action and how
+        long it took), without names or vote values. They are deleted after {f.requestRecordRetention.words}.
+      </li>
+    </ul>
   </section>
 
   <section id="contact-form">
-    <h2>The contact form</h2>
+    <h2>The contact form and feedback</h2>
     <p>
-      The form sends the email address you type, a subject, and your name and message if you add them, to our server.
-      Our own email service in Germany receives it and passes it to our inbox through Resend (Resend, Inc., USA),
-      which acts as our processor under a data processing agreement and the EU standard contractual clauses. We use
-      it only to answer you. We do not store messages in the application's database and never use them for marketing.
-      <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Resend privacy policy</a>.
+      The contact form sends the e-mail address you type, a subject, and your name and message if you add them, to
+      our server and on to our own mail service on it. Before delivery, language models of an outside AI provider
+      read the submission to filter spam, and may process it outside the EU; a submission judged to be spam or
+      advertising is not delivered. The mail service then sends you a copy and sends us the message through Amazon
+      Web Services (Amazon SES, Frankfurt). We use it only to answer you, never for marketing.
+    </p>
+    <p>
+      The mail service deletes its copies of the sent e-mails after {f.sentMailRetention.words}. Its record of what
+      you submitted and where it was sent, and the message in our mailbox, are not deleted automatically; we delete
+      them when you ask. The room app's database does not store messages.
+    </p>
+    <p>
+      <strong>Feedback from inside the room app</strong> sends a title, your text and the app version, without your
+      name or your room. It goes to our own development task list, where AI tools we develop with may read it, and
+      stays there until we delete it. Put nothing personal in it.
     </p>
   </section>
 
-  <section id="hosting">
-    <h2>Who handles your requests</h2>
+  <section id="recipients">
+    <h2>Who receives data</h2>
     <ul>
       <li>
-        <strong>Cloudflare</strong> serves the marketing pages and sits in front of the whole site, so it sees the
-        technical data of every request, such as your IP address and the address you ask for, as any host does.
+        <strong>Our hosting provider.</strong> The room, the API, the database, the measurement, the logs and the
+        mail service run on a virtual server we rent in a data centre in the European Union.
       </li>
       <li>
-        <strong>Our own server</strong> in Nuremberg, Germany runs the room, the API, the database, the measurement and
-        the error reports. All transfers are encrypted. No third-party analytics or monitoring service is involved.
+        <strong>Cloudflare, Inc. (USA)</strong> serves the marketing pages and sits in front of the whole site. It
+        processes data for us under its data processing agreement; transfers to the USA rest on the EU-US Data
+        Privacy Framework, with the EU standard contractual clauses as the fallback.
+      </li>
+      <li>
+        <strong>Amazon Web Services</strong> sends the contact form's e-mails from Frankfurt, under its data
+        processing agreement with the EU standard contractual clauses.
+      </li>
+      <li><strong>An AI provider</strong> reads contact form submissions for the spam filter, as described above.</li>
+      <li>
+        <strong>Our mailbox provider</strong> in Switzerland, a country the EU recognises as giving adequate
+        protection, holds the messages you send us.
+      </li>
+      <li>
+        <strong>PayPal</strong> receives nothing from us. If you click the donation link, PayPal processes your data
+        as its own controller, under
+        <a href="https://www.paypal.com/webapps/mpp/ua/privacy-full" target="_blank" rel="noopener noreferrer">its privacy statement</a>.
       </li>
     </ul>
   </section>
 
   <section id="basis">
-    <h2>Legal basis</h2>
+    <h2>Why we may process it</h2>
+    <ul>
+      <li><strong>Rooms:</strong> to provide the tool you ask for (Art. 6(1)(b) GDPR) and a team's history of it (Art. 6(1)(f)).</li>
+      <li><strong>Counting devices and analytics:</strong> our legitimate interest in knowing how much the tool is used and improving it (Art. 6(1)(f)).</li>
+      <li><strong>Error reports and server logs:</strong> our legitimate interest in keeping the service working and secure and limiting abuse (Art. 6(1)(f)).</li>
+      <li><strong>Contact form:</strong> to answer your enquiry and take steps you request (Art. 6(1)(b) and (f)); the spam filter rests on our legitimate interest in keeping junk out (Art. 6(1)(f)).</li>
+      <li><strong>Feedback:</strong> our legitimate interest in improving the tool (Art. 6(1)(f)).</li>
+    </ul>
     <p>
-      Running the service, counting visitors and measuring use rest on our legitimate interest in understanding and
-      improving the tool and keeping it secure and reliable (Art. 6(1)(f) GDPR). The data is minimal and does not
-      identify you directly. The contact form rests on taking steps at your request and answering your enquiry
-      (Art. 6(1)(b) and (f) GDPR).
+      You are not obliged to give us any data, by law or by contract. A room needs a display name, which can be made
+      up, and the contact form needs an e-mail address and a subject; without them those do not work. There is no
+      automated decision-making with legal or similarly significant effect and no profiling (Art. 22 GDPR); the one
+      automatic decision is the contact form's spam filter.
     </p>
   </section>
 
@@ -193,10 +275,10 @@ import { privacyFacts as f } from '../lib/privacy-facts.ts'
   <section id="rights">
     <h2>Your rights</h2>
     <p>
-      Under the GDPR you have the right to access your data, to have it rectified or erased, to restrict or object to
-      its processing, and to data portability, as well as the right to withdraw any consent you have given. Because we
-      keep nothing that identifies a person directly, we may be unable to find data about you without help from you;
-      we act on every genuine request.
+      Under the GDPR you have the right to access your data, to have it rectified or erased, to restrict its
+      processing and to data portability. You can object at any time to processing that rests on our legitimate
+      interest (Art. 21), and you can withdraw any consent you have given. Most of what we keep does not let us tell
+      who you are, so we may need your help to find your data; we act on every genuine request.
     </p>
     <p>
       You may also lodge a complaint with a data protection supervisory authority. The one responsible for us is the

@@ -74,4 +74,28 @@ export const privacyFacts = {
       'After ten wrong attempts within a minute on one room, or five from one IP address, further attempts are refused for a minute.',
     section: 'Room model (access)',
   },
+  errorReportRetention: {
+    words: '30 days',
+    file: architecture,
+    quote: 'Browser error reports are deleted after 30 days.',
+    section: 'Measurement (retention on the host)',
+  },
+  requestRecordRetention: {
+    words: '30 days',
+    file: architecture,
+    quote: 'Server logs and traces in ClickStack are deleted after 30 days.',
+    section: 'Measurement (retention on the host)',
+  },
+  accessLogCap: {
+    words: '30 MB',
+    file: architecture,
+    quote: "the proxy's access log is capped at 30 MB, three files of 10 MB, not by days",
+    section: 'Measurement (retention on the host)',
+  },
+  sentMailRetention: {
+    words: '30 days',
+    file: architecture,
+    quote: 'The mail gateway deletes the mails it rendered after 30 days.',
+    section: 'Measurement (retention on the host)',
+  },
 } as const satisfies Record<string, PrivacyFact>
