@@ -1134,4 +1134,19 @@ describe('names (docs/v9/evidence/room-verdict-2.md, Name rules)', () => {
     expect(after.welcome(back).seat).toBe(stored.index)
     expect(after.state().seats[0]!.name).toBe('zed.x\u202E')
   })
+
+  test('a device that kept a name from before the rules reclaims its seat by the name it cleaned', async () => {
+    const store = memoryStore()
+    const before = harness({ store })
+    await before.connect({ name: 'Zed' })
+    await before.runtime.drain()
+    const snapshot = store.snapshots.get(ROOM)!
+    const stored = { ...snapshot.state.seats[0]!, name: 'jo_hn' }
+    store.snapshots.set(ROOM, { ...snapshot, state: { ...snapshot.state, seats: [stored] } })
+    const after = harness({ store })
+    // The client sends cleanSeatName('jo_hn'): the underscore is outside the set.
+    const back = await after.connect({ name: 'John' })
+    expect(after.welcome(back).seat).toBe(stored.index)
+    expect(after.state().seats).toHaveLength(1)
+  })
 })
