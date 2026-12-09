@@ -115,13 +115,14 @@ test('overlays on a phone', async ({ room }) => {
       await page.keyboard.press('Escape')
       await gone()
     }
-    // After the reveal the strip's outcome opens the result at a third, and a link opens its segment at full.
+    // After the reveal the strip's outcome opens the result at half on this phone (a third of 640 px holds one cut row,
+    // shell/rests.ts), and a link opens its segment at full.
     await set.operator.send('poker.reveal', { round: set.operator.round() })
     await expectRevealed(page)
     const revealed = await places(page)
     await page.getByTestId('phone-outcome').click()
     await expect(page.getByTestId('result')).toBeVisible()
-    expect(await covered(page), 'the result, of the viewport').toBeCloseTo(1 / 3, 1)
+    expect(await covered(page), 'the result, of the viewport').toBeCloseTo(1 / 2, 1)
     expect(await places(page), 'the result: felt and dock').toEqual(revealed)
     await seen.look('revealed-result', {
       container: 'phone',
