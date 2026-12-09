@@ -85,12 +85,16 @@ describe('the unit tier times', () => {
     ])
   })
 
-  const script = (xml: string) => {
+  const script = (xml: string, stepHost = false) => {
     const dir = mkdtempSync(join(tmpdir(), 'fpp-unit-times-'))
     try {
       const path = join(dir, 'unit.xml')
       writeFileSync(path, xml)
-      return Bun.spawnSync([process.execPath, join(import.meta.dir, 'unit-times.ts'), path])
+      // The environment is the test's own, so that this file passes on a step host too (where the variable is set).
+      const { FACTORY_STEP_CORES: _stepCores, ...env } = process.env
+      return Bun.spawnSync([process.execPath, join(import.meta.dir, 'unit-times.ts'), path], {
+        env: stepHost ? { ...env, FACTORY_STEP_CORES: '4' } : env,
+      })
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
@@ -101,6 +105,12 @@ describe('the unit tier times', () => {
     const run = script(report(suite('scripts/no-such-file.test.ts', '340')))
     expect(run.exitCode).toBe(1)
     expect(run.stderr.toString()).toContain('scripts/no-such-file.test.ts: 340.0 s (limit 3 s')
+  })
+
+  test('the script skips the limits on a step host, whose speed it cannot know', () => {
+    const run = script(report(suite('scripts/no-such-file.test.ts', '340')), true)
+    expect(run.exitCode).toBe(0)
+    expect(run.stdout.toString()).toContain('skipped on a step host')
   })
 
   test('the script exits 0 when every file is within the limit', () => {

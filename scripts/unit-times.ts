@@ -96,6 +96,12 @@ if (import.meta.main) {
     console.error('usage: bun scripts/unit-times.ts <junit.xml>')
     process.exit(2)
   }
+  // A step host (the factory sets FACTORY_STEP_CORES there) is 4 to 9 times slower than the mini for one test file's CPU work
+  // and says nothing of its own speed, so no limit of seconds binds there; the mini and CI hold it (project.yaml steps.check-fast).
+  if (process.env['FACTORY_STEP_CORES'] !== undefined) {
+    console.log('unit-times: skipped on a step host, the limits are held on the mini and in CI')
+    process.exit(0)
+  }
   const slack = hostSlack({
     ci: process.env['CI'] !== undefined,
     load: loadavg()[0] ?? 0,
