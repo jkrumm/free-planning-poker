@@ -29,7 +29,9 @@ const owner = standIn
     <h2>In short</h2>
     <ul>
       <li>A room keeps what a team estimated, not who estimated it. History names a seat by its number, never by name.</li>
-      <li>Our measurement writes nothing to your device.</li>
+      <li>
+        The analytics script writes nothing to your device. The room app keeps a random id there to count devices.
+      </li>
       <li>No advertising and no third-party trackers. The analytics tool runs on our own server.</li>
       <li>Visitors are counted with a keyed hash of a random device id and a date, and that is deleted after {f.visitorRetention.words}.</li>
     </ul>
@@ -126,8 +128,9 @@ const owner = standIn
       </li>
     </ul>
     <p>
-      <strong>Why there is no banner.</strong> The measurement does not set a cookie and writes nothing to your
-      device, so we run it without asking. If you would rather not be counted, set <code>umami.disabled</code> to
+      <strong>Why there is no banner.</strong> The analytics script does not set a cookie and writes nothing to your
+      device, so we run it without asking. The random id that counts devices is kept by the room app, not by the
+      script; see <a href="#device">Stored on your device</a>. If you would rather not be counted, set <code>umami.disabled</code> to
       <code>1</code> in this site's local storage (in the browser console:
       <code>localStorage.setItem('umami.disabled', '1')</code>), or block requests to <code>/api/u</code>. The app
       works the same without it.
@@ -236,6 +239,10 @@ const owner = standIn
       <li>
         <strong>Our mailbox provider</strong> in Switzerland, a country the EU recognises as giving adequate
         protection, holds the messages you send us.
+      </li>
+      <li>
+        <strong>The AI tools we develop with</strong> may read feedback sent from inside the room app, which carries no
+        name or room; some of them run outside the EU.
       </li>
       <li>
         <strong>PayPal</strong> receives nothing from us. If you click the donation link, PayPal processes your data
