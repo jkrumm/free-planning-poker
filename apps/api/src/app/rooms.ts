@@ -20,14 +20,14 @@ import {
   bookName,
   claimAddress,
   findClaimable,
-  primaryAddress,
+  type ResolvedAddress,
   resolveAddress,
   touchAddress,
 } from '../db/addresses.ts'
 import { summaryBody, topicsBody } from './history.ts'
 import { NUMBER_CANDIDATES, NUMBER_DIGITS, NUMBER_DRAWS } from '../core/holds.ts'
 import { DbDefect, guarded, retryBriefly } from '../db/resilience.ts'
-import { createRoom, findRoom, setRoomName } from '../db/rooms.ts'
+import { createRoom, setRoomName } from '../db/rooms.ts'
 import { listHistory } from '../db/rounds.ts'
 import { type DbServices, type Run, transact } from '../db/run.ts'
 import type { Health } from '../http/app.ts'
@@ -93,12 +93,16 @@ export function postgresRooms(deps: RoomsDeps): {
     return { ok: false, error: 'unavailable' }
   }
 
-  const keyOf = (slug: Slug) =>
+  /** The room an address leads to, and what Postgres said of it: nothing while it is away and the key is remembered. */
+  const addressOf = (slug: Slug) =>
     Effect.gen(function* () {
       const resolved = yield* attempt(resolveAddress({ slug, now: now() }))
       if (Result.isFailure(resolved)) {
         if (resolved.failure instanceof DbDefect) deps.failed(resolved.failure)
-        return known.get(slug) ?? ('unavailable' as const)
+        const remembered = known.get(slug)
+        return remembered === undefined
+          ? ('unavailable' as const)
+          : { key: remembered, stored: undefined as ResolvedAddress | undefined }
       }
       if (resolved.success === null) {
         known.delete(slug)
@@ -106,8 +110,13 @@ export function postgresRooms(deps: RoomsDeps): {
       }
       const key = String(resolved.success.roomId)
       known.set(slug, key)
-      return key
+      return { key, stored: resolved.success }
     })
+
+  const keyOf = (slug: Slug) =>
+    Effect.map(addressOf(slug), (found) =>
+      found === 'unavailable' || found === null ? found : found.key,
+    )
 
   /** The seat a token proves in the live room, whatever its role. */
   function proven(
@@ -138,30 +147,23 @@ export function postgresRooms(deps: RoomsDeps): {
       const address = parseSlug(slug)
       if (address === undefined || address !== slug)
         return { ok: false as const, error: 'invalid_slug' as const }
-      const key = yield* keyOf(address)
-      if (key === 'unavailable') return { ok: false as const, error: 'unavailable' as const }
-      if (key === null) return { ok: false as const, error: 'unknown_room' as const }
+      const found = yield* addressOf(address)
+      if (found === 'unavailable') return { ok: false as const, error: 'unavailable' as const }
+      if (found === null) return { ok: false as const, error: 'unknown_room' as const }
+      const { key, stored } = found
       const runtime = deps.runtime()
       if (token === undefined || runtime?.seatOf(key, token) === undefined)
         return { ok: false as const, error: 'not_seated' as const }
-      const roomId = Number(key)
-      const read = yield* attempt(
-        Effect.gen(function* () {
-          return {
-            row: yield* findRoom(roomId),
-            primary: yield* primaryAddress(roomId),
-            topics: yield* listHistory({ roomId }),
-          }
-        }),
-      )
+      const read = yield* attempt(listHistory({ roomId: Number(key) }))
       if (Result.isFailure(read)) return unavailable(read.failure)
-      const { row, primary, topics } = read.success
-      if (row === null) return { ok: false as const, error: 'unknown_room' as const }
       const live = runtime.inspect(key)?.state.room
-      const shown = parseSlug(live?.slug ?? primary ?? address) ?? address
+      const name = live?.name ?? stored?.name
+      // The address was remembered through an outage and the room has left memory since: no name to answer with.
+      if (name === undefined) return { ok: false as const, error: 'unavailable' as const }
+      const shown = parseSlug(live?.slug ?? stored?.primarySlug ?? address) ?? address
       return {
         ok: true as const,
-        body: topicsBody({ room: { slug: shown, name: live?.name ?? row.name }, topics }),
+        body: topicsBody({ room: { slug: shown, name }, topics: read.success }),
       }
     })
 
@@ -216,18 +218,12 @@ export function postgresRooms(deps: RoomsDeps): {
       return Promise.resolve({ ok: false, error: 'invalid_slug' })
     return run(
       Effect.gen(function* () {
-        const found = yield* attempt(
-          Effect.gen(function* () {
-            const resolved = yield* resolveAddress({ slug, now: now() })
-            return resolved === null ? null : { resolved, row: yield* findRoom(resolved.roomId) }
-          }),
-        )
+        const found = yield* attempt(resolveAddress({ slug, now: now() }))
         if (Result.isFailure(found)) return unavailable(found.failure)
-        if (found.success === null || found.success.row === null)
-          return { ok: true as const, room: { state: 'free' as const } }
-        const { resolved, row } = found.success
+        const resolved = found.success
+        if (resolved === null) return { ok: true as const, room: { state: 'free' as const } }
         const live = deps.runtime()?.inspect(String(resolved.roomId))?.state
-        const access = live?.room.access ?? row.access
+        const access = live?.room.access ?? resolved.access
         const base = {
           state: resolved.released ? ('released' as const) : ('held' as const),
           access,
@@ -242,7 +238,7 @@ export function postgresRooms(deps: RoomsDeps): {
           ok: true as const,
           room: {
             ...base,
-            name: live?.room.name ?? row.name,
+            name: live?.room.name ?? resolved.name,
             ...(live === undefined ? {} : { settings: live.room.settings }),
             seats: {
               players: seated.filter((seat) => seat.role === 'player').length,

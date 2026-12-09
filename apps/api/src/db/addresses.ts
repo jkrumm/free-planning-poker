@@ -113,11 +113,14 @@ export type ResolvedAddress = {
   readonly primarySlug: string | null
   /** Its release date has passed: it still leads to the room until another room is given it. */
   readonly released: boolean
+  /** The room's stored name and lock; a live room's own come first. */
+  readonly name: string
+  readonly access: 'open' | 'locked'
   /** A device that remembers the room compares this, to notice an address that now leads to a stranger's table. */
   readonly roomCreatedAt: Date
 }
 
-/** Which room an address leads to, and the room's primary address; null for an address nobody ever held. */
+/** Which room an address leads to, with the room's primary address and row; null for an address nobody ever held. */
 export const resolveAddress = (args: { readonly slug: string; readonly now: Date }) =>
   Effect.gen(function* () {
     const db = yield* Db
@@ -126,11 +129,13 @@ export const resolveAddress = (args: { readonly slug: string; readonly now: Date
       kind: AddressKind
       released: boolean
       primary_slug: string | null
+      name: string
+      access: ResolvedAddress['access']
       created_at: Date
     }>(
       yield* db.execute(sql`
       SELECT s.room_id, s.kind, s.release_at < ${at(args.now)} AS released,
-             p.slug AS primary_slug, r.created_at
+             p.slug AS primary_slug, r.name, r.access, r.created_at
       FROM fpp.room_slug s
       JOIN fpp.room r ON r.id = s.room_id
       LEFT JOIN fpp.room_slug p ON p.room_id = s.room_id AND p.is_primary
@@ -143,6 +148,8 @@ export const resolveAddress = (args: { readonly slug: string; readonly now: Date
       kind: row.kind,
       primarySlug: row.primary_slug,
       released: row.released,
+      name: row.name,
+      access: row.access,
       roomCreatedAt: DateTime.toDate(DateTime.makeUnsafe(row.created_at)),
     } satisfies ResolvedAddress
   }).pipe(Effect.orDie)
