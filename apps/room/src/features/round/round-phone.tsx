@@ -193,6 +193,7 @@ export function RoundMore() {
       {voting && voted ? (
         <MenuItem
           data-testid="clear-vote"
+          className="justify-start"
           onClick={() => void run({ type: 'poker.clearVote', payload: { round: id } })}
         >
           <Undo2 aria-hidden />
@@ -202,6 +203,7 @@ export function RoundMore() {
       {status.canRevote ? (
         <MenuItem
           data-testid="revote"
+          className="justify-start"
           onClick={() => void run({ type: 'poker.revote', payload: { round: id } })}
         >
           <Undo2 aria-hidden />
@@ -211,6 +213,7 @@ export function RoundMore() {
       {voting ? (
         <MenuItem
           data-testid="phone-reset"
+          className="justify-start"
           onClick={() => void run({ type: 'poker.reset', payload: { round: id } })}
         >
           <RotateCcw aria-hidden />
