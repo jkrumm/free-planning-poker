@@ -138,6 +138,62 @@ function harness(
   }
 }
 
+/** A store whose release stays unwritten until `finish` is called, as the real one does while Postgres is away. */
+function heldRelease() {
+  const memory = memoryStore()
+  const held = { claims: 0, finish: () => {} }
+  const store: MemoryStore = {
+    ...memory,
+    claim: (key) => {
+      held.claims += 1
+      return memory.claim(key)
+    },
+    release: (key, snapshot) =>
+      new Promise((resolve) => {
+        held.finish = () => resolve(memory.release(key, snapshot))
+      }),
+  }
+  return { store, held }
+}
+
+/** A room whose last socket left long enough ago that it is being released, and a new socket's hello for it. */
+async function helloDuringRelease() {
+  const { store, held } = heldRelease()
+  const room = harness({ store })
+  room.runtime.closed(await room.connect())
+  await room.advance(RUNTIME_LIMITS.unloadMs)
+  room.runtime.open('late', { room: ROOM, ip: '192.0.2.1' })
+  const answered = room.runtime.receive(
+    'late',
+    JSON.stringify({ frame: 'hello', v: 1, build: 'test', name: 'Ada', avatar: 'ada' }),
+  )
+  return { room, held, answered }
+}
+
+describe('a hello for a room still being released', () => {
+  test('waits for the release before it claims the room again', async () => {
+    const { room, held, answered } = await helloDuringRelease()
+    await room.advance(RUNTIME_LIMITS.graceMs - 1)
+    expect(held.claims).toBe(1)
+    held.finish()
+    await answered
+    expect(held.claims).toBe(2)
+    expect(room.welcome('late').view.room.name).toBe('Team Alpha')
+  })
+
+  test('is closed 1013 after the grace when the release does not end, and claims nothing', async () => {
+    const { room, held, answered } = await helloDuringRelease()
+    await room.advance(RUNTIME_LIMITS.graceMs)
+    expect(room.closes.get('late')).toBe(1013)
+    await answered
+    expect(held.claims).toBe(1)
+    expect(room.telemetry.failures.map((failure) => failure.action)).toEqual(['store'])
+
+    held.finish()
+    expect(room.welcome(await room.connect()).view.room.name).toBe('Team Alpha')
+  })
+})
+
 /** The current round's votes as [seat, card label]. */
 const labels = (view: View) =>
   view.activity.rounds.at(-1)!.votes.map((vote) => [vote.seat, vote.card?.label ?? null])
