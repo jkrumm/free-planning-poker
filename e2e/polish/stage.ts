@@ -85,7 +85,8 @@ export async function stage(
             .flatMap((action) => (action.do === 'vote' ? [action] : []))
             .at(-1)
         : undefined
-    for (const action of [setup, ...steps].flatMap((step) => step.actions)) {
+    const actions = [setup, ...steps].flatMap((step) => step.actions)
+    for (const action of actions) {
       switch (action.do) {
         case 'join':
         case 'react':
@@ -134,6 +135,18 @@ export async function stage(
       }
     }
     await expectSeated(viewer.page, joins.length)
+    // Every vote is on the felt before anything is measured. A card still on its way there stretches the felt and its own
+    // box, and `settle` can only wait for an animation that has started.
+    const sinceRevote = actions.slice(actions.findLastIndex((action) => action.do === 'revote') + 1)
+    const voters = new Set(
+      sinceRevote.flatMap((action) =>
+        action.do === 'vote' && action !== held ? [action.seat] : [],
+      ),
+    )
+    const shows = sinceRevote.some((action) => action.do === 'reveal') ? 'revealed' : 'voted'
+    await expect(viewer.page.locator(`[data-testid=table] li[data-status=${shows}]`)).toHaveCount(
+      voters.size,
+    )
     // The people list's rows from 700 px, the table's seats below: both say who is reconnecting.
     await expect(
       viewer.page.locator(
