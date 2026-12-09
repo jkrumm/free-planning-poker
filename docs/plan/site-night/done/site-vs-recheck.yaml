@@ -1,6 +1,8 @@
 title: "Comparisons: re-read every fact of the five vs pages from the tools' own pages and move their dates"
 kind: docs
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
+issue: 6245
+outcome: done
 facts:
   why: |-
     The five drafts in apps/site/src/content/vs were checked on 2026-11-22; docs/site-content.md (The comparisons) requires every fact re-read from the tool's own page before publishing, with checked, updated and each read date moved together.
