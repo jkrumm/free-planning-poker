@@ -23,7 +23,7 @@ const pages = [
   {
     path: '/guide',
     file: 'guide.html',
-    title: prefix + 'Guide',
+    title: prefix + 'Planning poker: the complete guide',
     ids: ['master-the-art-of-planning-poker'],
   },
   { path: '/analytics', file: 'analytics.html', title: prefix + 'Analytics', ids: [] },
@@ -71,7 +71,9 @@ describe.each(realOutputs)('every v1 page, build %s', (output) => {
 
   test('the page text is in the HTML', async () => {
     const root = outputRoot(output)
-    expect(await readText(root, 'guide.html')).toContain('<td>At least one week</td>')
+    expect(await readText(root, 'guide.html')).toContain(
+      '<td>Open questions about how to build it</td>',
+    )
     expect(await readText(root, 'privacy.html')).toContain(
       'Bayerisches Landesamt für Datenschutzaufsicht',
     )
