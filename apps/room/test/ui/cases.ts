@@ -20,7 +20,7 @@ export const HEIGHTS: Readonly<Record<Width, number>> = {
 }
 
 export type Theme = 'light' | 'dark'
-/** `pseudo` is English lengthened, accented and bracketed (pseudo.ts). */
+/** `pseudo` is English lengthened, accented and bracketed (`pseudoMessages`). */
 export type Locale = 'en' | 'de' | 'es' | 'fr' | 'zh' | 'pt-BR' | 'pseudo'
 /** What every state runs in at 360 px: the translated languages and the longest strings. */
 export const SWEPT: readonly Locale[] = ['es', 'fr', 'zh', 'pt-BR', 'pseudo']

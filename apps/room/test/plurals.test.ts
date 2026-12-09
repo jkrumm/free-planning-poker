@@ -3,14 +3,15 @@
  * report (Lingui would silently take `other` for a missing one) and formats with 0, 1, 2, 5 and 21.
  */
 import { LANGUAGE_CODES } from '@fpp/i18n'
-import { setupI18n } from '@lingui/core'
+import { setupI18n, type Messages } from '@lingui/core'
 import { expect, test } from 'bun:test'
 import { readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import type { Message, Messages } from './ui/pseudo.ts'
 
 const LOCALES = resolve(import.meta.dirname, '../../../packages/i18n/locales')
 const COUNTS = [0, 1, 2, 5, 21]
+
+type Message = Messages[string]
 
 const messagesOf = async (language: string): Promise<Messages> => {
   const loaded = await Promise.all(
