@@ -370,6 +370,33 @@ test('thumb: a 20-card deck on its side, every card a tap away', async ({ room }
   }
 })
 
+test('thumb: on its side, the notch at the left clears the bar, the strip and every plate', async ({
+  room,
+}) => {
+  const set = await stage(room, scenario('9-voting'), { contextOptions: TOUCH })
+  try {
+    const { page } = set.viewer
+    await page.setViewportSize(LANDSCAPE[0])
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: INSETS })
+    await settle(page)
+    for (const id of ['home', 'round-topic'])
+      expect
+        .soft((await boxOf(page.getByTestId(id), id)).x, `${id}, px`)
+        .toBeGreaterThanOrEqual(INSETS.left)
+    const plates = await page.evaluate(() =>
+      [
+        ...document.querySelectorAll('[data-testid=phone-felt] li[data-seat] > span:first-child'),
+      ].map((plate) => plate.getBoundingClientRect().left),
+    )
+    expect(plates.length, 'plates').toBeGreaterThan(0)
+    for (const x of plates) expect.soft(x, 'a plate, px').toBeGreaterThanOrEqual(INSETS.left)
+    await whole(page, 'on its side with the left inset')
+  } finally {
+    set.close()
+  }
+})
+
 test('thumb: a notice lies over the room, and a seat survives the background', async ({ room }) => {
   const set = await stage(room, scenario('9-voting'), { contextOptions: TOUCH })
   try {
