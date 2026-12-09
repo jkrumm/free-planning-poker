@@ -1,18 +1,25 @@
 /**
  * How the API waits on Postgres (docs/v9/ARCHITECTURE.md, Server: Effect, where I/O fails). Every repository call runs
  * through `Database.run`, which turns a rejection into a typed error: `DbUnavailable` for a connection that failed or
- * timed out, which is retried, and `DbDefect` for anything else, which is a bug and never retried.
+ * timed out, which is retried, `Refusal` for an answer the work itself gave by throwing one, and `DbDefect` for anything
+ * else, which is a bug and never retried.
  */
 import { Data, Effect, Schedule, type Scope } from 'effect'
 import { createDb, type Db, type DbClient } from './client.ts'
 
 /** Postgres could not be reached, or a statement took longer than `STATEMENT_TIMEOUT`. */
-class DbUnavailable extends Data.TaggedError('DbUnavailable')<{ readonly cause: unknown }> {}
+export class DbUnavailable extends Data.TaggedError('DbUnavailable')<{ readonly cause: unknown }> {}
 
 /** A statement failed for a reason other than the connection: a bug, reported once, never retried. */
 export class DbDefect extends Data.TaggedError('DbDefect')<{ readonly cause: unknown }> {}
 
-export type DbError = DbUnavailable | DbDefect
+/**
+ * A transaction the work refuses by throwing one: it rolls back, and the refusal is an answer for the caller, in the
+ * error channel, never retried and never reported as a bug.
+ */
+export class Refusal extends Data.TaggedError('Refusal')<{ readonly reason: string }> {}
+
+export type DbError = DbUnavailable | DbDefect | Refusal
 
 /** Longest wait on one statement or transaction before it counts as an outage. */
 const STATEMENT_TIMEOUT = '10 seconds'
@@ -40,7 +47,7 @@ export function isConnectionError(error: unknown): boolean {
 
 /**
  * Exponential from 100 ms, never more than 5 s apart, jittered so the rooms of one process do not retry in step.
- * Retries only an outage: a `DbDefect` ends the effect at once.
+ * Retries only an outage: a `DbDefect` or a `Refusal` ends the effect at once.
  */
 const backoff = Schedule.min([
   Schedule.exponential('100 millis'),
@@ -50,21 +57,21 @@ const backoff = Schedule.min([
 const outage = (error: DbError) => error instanceof DbUnavailable
 
 /** For a write that must land: retried for as long as the outage lasts. */
-export const retryWhileDown = <A, R>(effect: Effect.Effect<A, DbError, R>) =>
+export const retryWhileDown = <A, E extends DbError, R>(effect: Effect.Effect<A, E, R>) =>
   Effect.retry(effect, { schedule: backoff, while: outage })
 
 /** How long someone waiting on an answer (a claim, an HTTP route) waits out an outage before being told. */
 const BRIEF_WAIT = '2 seconds'
 
 /** For a caller who is waiting: retried for `BRIEF_WAIT`, then the outage is the answer. */
-export const retryBriefly = <A, R>(effect: Effect.Effect<A, DbError, R>) =>
+export const retryBriefly = <A, E extends DbError, R>(effect: Effect.Effect<A, E, R>) =>
   Effect.retry(effect, {
     schedule: Schedule.max([backoff, Schedule.during(BRIEF_WAIT)]),
     while: outage,
   })
 
 export type Database = {
-  /** One repository call or transaction on the current pool, as a typed effect. */
+  /** One repository call or transaction on the current pool, as a typed effect. Work that throws a `Refusal` fails with it. */
   readonly run: <A>(work: (db: Db) => Promise<A>) => Effect.Effect<A, DbError>
 }
 
@@ -103,8 +110,12 @@ export function acquireDatabase(options: {
             const db = client.db
             return Effect.tryPromise({
               try: () => work(db),
-              catch: (cause) =>
-                isConnectionError(cause) ? new DbUnavailable({ cause }) : new DbDefect({ cause }),
+              catch: (cause): DbError =>
+                cause instanceof Refusal
+                  ? cause
+                  : isConnectionError(cause)
+                    ? new DbUnavailable({ cause })
+                    : new DbDefect({ cause }),
             }).pipe(
               Effect.timeoutOrElse({
                 duration: STATEMENT_TIMEOUT,

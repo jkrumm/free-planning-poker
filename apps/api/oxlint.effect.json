@@ -1,0 +1,44 @@
+{
+  "$schema": "../../node_modules/@effect/tsgo/oxlint-schema.json",
+  "extends": [
+    "../../node_modules/@effect/tsgo/oxlint-presets/recommended.json",
+    "./node_modules/basalt-server/oxlint-effect.json"
+  ],
+  "categories": {
+    "correctness": "off"
+  },
+  "overrides": [
+    {
+      "files": ["**/src/app/**/*.ts", "**/src/db/**/*.ts", "**/src/jobs/**/*.ts"],
+      "rules": {
+        "effecttsgo/floating-effect": "error",
+        "effecttsgo/global-timers": "error",
+        "effecttsgo/global-timers-in-effect": "error",
+        "effecttsgo/global-fetch-in-effect": "error",
+        "effecttsgo/global-date-in-effect": "error",
+        "effecttsgo/promise-all-in-effect": "error",
+        "effecttsgo/promise-race-in-effect": "error",
+        "effecttsgo/try-catch-in-effect-gen": "error",
+        "effecttsgo/process-env": "error",
+        "effecttsgo/process-env-in-effect": "error",
+        "effecttsgo/unstable-api-usage": "error"
+      }
+    },
+    {
+      "files": ["../../packages/room-core/src/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(effect|elysia)(/|$)|^@(effect|elysia(js)?)/",
+                "message": "The core is plain TypeScript: no Effect, no Elysia."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

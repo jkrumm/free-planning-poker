@@ -29,7 +29,6 @@ type Import = { specifier: string; typeOnly: boolean }
 /** Where Effect may be imported (docs/v9/ARCHITECTURE.md, Repo map); infra/ because an Alchemy stack is an Effect program. */
 const EFFECT_ALLOWED = ['apps/api/src/app/', 'apps/api/src/db/', 'apps/api/src/jobs/', 'infra/']
 const EFFECT = /^(effect|@effect\/[^/]+)(\/|$)/
-const EFFECT_UNSTABLE = /^effect\/unstable(\/|$)/
 
 /** Where Elysia, a pinned release candidate, may be imported (docs/v9/ARCHITECTURE.md, Server). */
 const ELYSIA_ALLOWED = ['apps/api/src/http/', 'apps/api/src/ws/']
@@ -236,12 +235,7 @@ export async function checkBoundaries(root: string): Promise<Violation[]> {
         continue
       }
 
-      if (EFFECT_UNSTABLE.test(specifier)) {
-        flag('nothing is imported from effect/unstable', specifier)
-      } else if (
-        EFFECT.test(specifier) &&
-        !EFFECT_ALLOWED.some((prefix) => rel.startsWith(prefix))
-      ) {
+      if (EFFECT.test(specifier) && !EFFECT_ALLOWED.some((prefix) => rel.startsWith(prefix))) {
         flag('effect is imported in apps/api/src/app, src/db, src/jobs and infra only', specifier)
       }
       if (ELYSIA.test(specifier) && !ELYSIA_ALLOWED.some((prefix) => rel.startsWith(prefix))) {

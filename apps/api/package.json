@@ -14,12 +14,13 @@
     "db:migrate": "bun scripts/migrate.ts"
   },
   "dependencies": {
+    "@effect/opentelemetry": "4.2.0",
     "@fpp/room-core": "workspace:*",
     "@fpp/telemetry": "workspace:*",
     "basalt-config": "1.1.2",
     "basalt-server": "1.13.0",
     "drizzle-orm": "0.45.4",
-    "effect": "4.1.4",
+    "effect": "4.2.0",
     "elysia": "2.0.0-rc.5",
     "exact-mirror": "1.2.8",
     "openapi-types": "12.1.3",
@@ -29,12 +30,22 @@
     "drizzle-kit": "0.31.11"
   },
   "basaltServer": {
+    "layout": {
+      "edge": [
+        "src/http",
+        "src/ws"
+      ],
+      "services": [
+        "src/app",
+        "src/db",
+        "src/jobs"
+      ],
+      "core": "../../packages/room-core/src"
+    },
     "doctor": {
       "allow": {
-        "pin": "Effect family held at effect 4.1.4 and drizzle-orm 0.45.4 until the Effect port of this server to basalt-server 1.13 (step 11); a drizzle-orm 1.0 move is that port, not the basalt-server bump",
-        "effect-layout": "the services and core folders come with the Effect port; the root Effect lint covers src/app, src/db and src/jobs",
-        "effect-preset": "the root Effect lint (.oxlintrc.effect.json) covers src/app, src/db and src/jobs; this server's own preset joins with the Effect port",
-        "effect-tools": "@effect/tsgo, oxlint and oxlint-tsgolint are pinned once at the root for the Effect lint; this package declares them with the Effect port"
+        "pin": "drizzle-orm stays at 0.45.4: the move to 1.0 is its own change, with the Effect driver (basalt-server/effect/db); effect and @effect/* are at versions.json",
+        "effect-tools": "the three lint tools are pinned once at the root, where basalt-config's pin check holds oxlint at 1.96.0 and effect-tools.json lists only oxlint 1.95.0; filed upstream"
       }
     }
   }
