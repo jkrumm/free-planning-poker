@@ -147,7 +147,7 @@
 
 /* The tray is the table's own canvas with a hairline, flat: the table sits in it with no second frame. */
 .heroShot::before,
-.featureShot:not([data-device])::before,
+.featureShot::before,
 .filmFrame {
   border: 1px solid var(--basalt-hairline);
   border-radius: var(--basalt-radius-card);
@@ -155,9 +155,28 @@
 }
 
 .heroShot::before,
-.featureShot:not([data-device])::before {
+.featureShot::before {
   content: '';
   grid-area: shot;
+}
+
+/* A tray holds its picture at the picture's own width, so a narrow one never floats in a wide frame. */
+.featureShot[data-shot='result'] {
+  justify-self: center;
+  inline-size: 100%;
+  max-inline-size: calc(392px * 1.25 + var(--basalt-space) * 12);
+}
+
+.featureShot[data-shot='round'] {
+  justify-self: center;
+  inline-size: 100%;
+  max-inline-size: calc(420px + var(--basalt-space) * 8);
+}
+
+.featureShot[data-shot='phone'] {
+  justify-self: center;
+  inline-size: 100%;
+  max-inline-size: calc(380px + var(--basalt-space) * 13);
 }
 
 /* The hero */
@@ -598,7 +617,6 @@
 
 .openLinks dd {
   margin: 0;
-  font-family: var(--basalt-font-head);
   font-size: var(--basalt-text-lg);
   font-weight: var(--basalt-weight-medium);
   overflow-wrap: anywhere;
@@ -759,6 +777,12 @@
   color: var(--basalt-ink);
   list-style: none;
   cursor: pointer;
+}
+
+/* The question's focus ring, offset so it clears the first letter and the sign. */
+.answers summary:focus-visible {
+  border-radius: var(--basalt-radius-ctrl);
+  outline-offset: calc(var(--basalt-space) * 1);
 }
 
 .answers summary::-webkit-details-marker {

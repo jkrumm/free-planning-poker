@@ -12,7 +12,6 @@
 .wide,
 .room,
 .result,
-.tall,
 .phone,
 .felt {
   overflow: hidden;
@@ -27,12 +26,15 @@
 
 .room {
   inline-size: 784px;
-  block-size: 640px;
+  block-size: 580px;
 }
 
-/* Where a detail shot's window starts on the laptop's table (stage.tsx, SIZES): left of the result column, and on it. */
+/*
+ * Where a detail shot's window starts on the laptop's table (stage.tsx, SIZES): below the room's title bar (16 to 56),
+ * left of the result column and on its card (824, 68, 360 by 400), so no edge of the window cuts through a bar.
+ */
 .room > .window {
-  translate: -16px 0;
+  translate: -16px -60px;
 }
 
 .result > .window {
@@ -42,13 +44,8 @@
 /* The result card alone, drawn larger than the room draws it: it is the section's subject. */
 .result {
   inline-size: 392px;
-  block-size: 488px;
+  block-size: 416px;
   zoom: 1.25;
-}
-
-.tall {
-  inline-size: 380px;
-  block-size: 760px;
 }
 
 .felt {
@@ -56,11 +53,16 @@
   block-size: 560px;
 }
 
-/* The phone's screen keeps one size, so the phone around it (shot.module.css) fits it exactly. */
+/* The phone at its own size, and at 0.8 in a box too narrow for it; the phone around it (shot.module.css) follows. */
 .phone {
   inline-size: 380px;
   block-size: 760px;
-  zoom: 0.8;
+}
+
+@container (width < 380px) {
+  .phone {
+    zoom: 0.8;
+  }
 }
 
 @container (width < 1200px) {
@@ -152,7 +154,6 @@
 }
 
 @container (width < 380px) {
-  .tall,
   .felt {
     zoom: 0.85;
   }
@@ -165,7 +166,6 @@
 }
 
 @container (width < 340px) {
-  .tall,
   .felt {
     zoom: 0.78;
   }
@@ -176,7 +176,7 @@
 }
 
 @container (width < 300px) {
-  .tall {
-    zoom: 0.72;
+  .felt {
+    zoom: 0.7;
   }
 }
