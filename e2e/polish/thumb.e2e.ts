@@ -391,6 +391,17 @@ test('thumb: on its side, the notch at the left clears the bar, the strip and ev
     )
     expect(plates.length, 'plates').toBeGreaterThan(0)
     for (const x of plates) expect.soft(x, 'a plate, px').toBeGreaterThanOrEqual(INSETS.left)
+    // A notice lies over the strip and is padded by the same inset: it must not start under the notch.
+    // A poke reaches only a seat that has not voted: take the own card back first.
+    const mine = page.locator('[data-testid=card][aria-pressed=true]')
+    if ((await mine.count()) > 0) await mine.tap()
+    await expect(mine).toHaveCount(0)
+    set.operator.poke(0)
+    const notice = page.getByTestId('room-notice')
+    await expect(notice).toBeVisible()
+    expect
+      .soft((await boxOf(notice, 'the notice')).x, 'the notice, px')
+      .toBeGreaterThanOrEqual(INSETS.left)
     await whole(page, 'on its side with the left inset')
   } finally {
     set.close()

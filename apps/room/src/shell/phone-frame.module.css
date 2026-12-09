@@ -3,6 +3,11 @@
   padding-bottom: env(safe-area-inset-bottom);
 }
 
+/* On its side the notch may sit at the left: the column and the notices over it keep clear of that inset. */
+.inset {
+  padding-inline-start: env(safe-area-inset-left);
+}
+
 /* On its side the dock keeps its 288 px for the hand; the notch's inset comes on top. */
 .side {
   width: calc(var(--basalt-space) * 72 + env(safe-area-inset-right));
