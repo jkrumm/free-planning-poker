@@ -3,7 +3,7 @@ title: Story points
 description: "Story points are a unit for the relative effort of a user story, weighing complexity, risk and amount of work instead of hours."
 published: 2026-11-22
 updated: 2026-12-09
-draft: true
+draft: false
 guide: decks
 related: [relative-estimation, fibonacci-sequence, velocity]
 ---

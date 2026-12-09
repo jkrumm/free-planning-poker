@@ -3,7 +3,7 @@ title: T-shirt sizing
 description: "T-shirt sizing is relative estimation with sizes from XS to XL instead of numbers: fast for a rough first pass, too coarse to commit a sprint to."
 published: 2026-11-22
 updated: 2026-12-09
-draft: true
+draft: false
 guide: decks
 related: [relative-estimation, story-points, fibonacci-sequence]
 ---

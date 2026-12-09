@@ -3,7 +3,7 @@ title: "Free Planning Poker vs Kollabe"
 description: "Kollabe is free with no signup for 10 people per room and 4 planning poker meetings a month. Free Planning Poker has neither cap. Every fact dated and linked."
 published: 2026-11-22
 updated: 2026-12-09
-draft: true
+draft: false
 checked: 2026-12-09
 tool:
   name: "Kollabe"

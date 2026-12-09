@@ -3,7 +3,7 @@ title: Should your team estimate in story points or in hours?
 description: "Size the backlog in story points, quote fixed dates and billable work in hours, and never convert one into the other at a fixed rate. Why, and what to do instead."
 published: 2026-12-09
 updated: 2026-12-09
-draft: true
+draft: false
 questions:
   - question: Can story points be converted into hours?
     answer: "Not at a fixed rate. Mountain Goat Software calls equating a point to a set number of hours a bad idea, because the estimate then depends on who does the work. To get a date, divide the remaining points by the points the team finishes per sprint."

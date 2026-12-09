@@ -3,7 +3,7 @@ title: "Free Planning Poker vs Parabol Sprint Poker"
 description: "Parabol is a meeting suite with Jira, GitHub and GitLab sync, free for 2 teams. Free Planning Poker is one room, no account. Every fact dated and linked."
 published: 2026-11-22
 updated: 2026-12-09
-draft: true
+draft: false
 checked: 2026-12-09
 tool:
   name: "Parabol"

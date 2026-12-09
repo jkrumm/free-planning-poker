@@ -3,7 +3,7 @@ title: What to do when the team never agrees on an estimate
 description: "One stuck story is normal. A team that is stuck on most of them has a different problem. How to end the first and how to find the cause of the second."
 published: 2026-12-09
 updated: 2026-12-09
-draft: true
+draft: false
 questions:
   - question: Do we have to agree on one number?
     answer: "No. The Agile Alliance warns that making consensus an obligation can erase the information a wide spread carries. The team needs a value it can live with for the decision at hand, or an open question to answer first."

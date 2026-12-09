@@ -3,7 +3,7 @@ title: Anchoring
 description: "Anchoring is the bias in which the first number a group hears pulls later estimates toward it; planning poker hides the cards to avoid it."
 published: 2026-11-22
 updated: 2026-12-09
-draft: true
+draft: false
 guide: large-rooms
 related: [planning-poker, re-vote]
 ---

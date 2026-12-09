@@ -3,7 +3,7 @@ title: How long should a planning poker round take?
 description: "No standard sets a time per item. What the sources say, a time budget you can try, where the minutes go and how to measure your own rounds."
 published: 2026-12-09
 updated: 2026-12-09
-draft: true
+draft: false
 questions:
   - question: Is there an official time limit for planning poker?
     answer: "No. The Scrum Guide time-boxes Sprint Planning as a whole and sets no time for estimating a single item. Planning poker itself comes from outside Scrum."
