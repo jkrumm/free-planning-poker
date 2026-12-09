@@ -32,6 +32,7 @@ import {
   type RoundView,
   type Seat,
   type SeatIndex,
+  type View,
   type VoteView,
 } from '@fpp/room-core/types'
 import { roundStatus, seatStatus, summarize } from '@fpp/room-core/view'
@@ -56,7 +57,7 @@ const NO_EFFECTS: TableProps['effects'] = []
 const unmoved = () => undefined
 
 /** The players in the order the cards turn (from the viewer, clockwise), each one's place in it, and who watches. */
-function seating(view: TableProps['view']) {
+function seating(view: View) {
   const players = view.seats.filter((seat) => seat.role === 'player')
   const anchor = Math.max(
     0,

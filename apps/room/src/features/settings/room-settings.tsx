@@ -22,13 +22,15 @@ function Group(props: { readonly view: View; readonly run: (command: Command) =>
   const { settings } = props.view.room
   const set = (payload: Extract<Command, { type: 'room.setSettings' }>['payload']) =>
     void props.run({ type: 'room.setSettings', payload })
+  const { activity } = props.view
+  const roundDeck = activity.rounds.find((round) => round.id === activity.current)?.deck ?? null
   const countdowns = COUNTDOWNS.includes(settings.revealCountdown)
     ? COUNTDOWNS
     : [...COUNTDOWNS, settings.revealCountdown].toSorted((a, b) => a - b)
   return (
     <div data-testid="settings-room">
       <FormSection title={t`This room`} description={t`For everyone at the table.`}>
-        <DeckField deck={settings.deck} set={set} />
+        <DeckField deck={settings.deck} roundDeck={roundDeck} set={set} />
         <FormField
           label={t`Reveal automatically when everyone has voted`}
           control={{

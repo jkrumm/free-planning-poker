@@ -80,7 +80,12 @@ describe('the settings', () => {
       theme: 'light',
     })
     await ann.click(ann.byId('open-settings'))
-    expect(document.querySelector('[data-testid="pref-view"]')).toBeNull()
+    // The device settings hold the four switches and the reset, and no layout control.
+    expect(
+      [...document.querySelectorAll('[data-testid^="pref-"]')].map((el) =>
+        el.getAttribute('data-testid'),
+      ),
+    ).toEqual(['pref-calm', 'pref-sound', 'pref-haptics', 'pref-notices', 'pref-reset'])
     await ann.click(shown('pref-sound'))
     await ann.click(shown('pref-haptics'))
     expect(received()).toEqual({

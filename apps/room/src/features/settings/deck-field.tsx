@@ -29,9 +29,15 @@ const DECK_NAMES = {
 type SetDeck = (payload: Extract<Command, { type: 'room.setSettings' }>['payload']) => void
 
 /** The deck: a built-in one at once, a custom one once its cards are typed and saved. */
-export function DeckField(props: { readonly deck: Deck; readonly set: SetDeck }) {
+export function DeckField(props: {
+  readonly deck: Deck
+  /** The deck the open round plays: it keeps its own while a card is in, so a change waits for the next round. */
+  readonly roundDeck: Deck | null
+  readonly set: SetDeck
+}) {
   const { t, i18n } = useLingui()
   const { deck, set } = props
+  const later = props.roundDeck !== null && deckText(props.roundDeck) !== deckText(deck)
   // The room's cards over which `custom` was picked: the field stays, with what is typed, until the room's deck is
   // another one. A saved deck the room has not taken (offline, refused) can so be sent again.
   const cards = deckText(deck)
@@ -49,9 +55,16 @@ export function DeckField(props: { readonly deck: Deck; readonly set: SetDeck })
       <FormField
         label={t`Deck`}
         description={
-          <span data-testid="deck-cards" className="font-mono break-words">
-            {deck.cards.map((card) => card.label).join(' ')}
-          </span>
+          <>
+            <span data-testid="deck-cards" className="font-mono break-words">
+              {deck.cards.map((card) => card.label).join(' ')}
+            </span>
+            {later ? (
+              <span className="block" data-testid="deck-later">
+                {t`Applies from the next round.`}
+              </span>
+            ) : null}
+          </>
         }
         control={{ useValue: () => [shown as string, choose] }}
       >

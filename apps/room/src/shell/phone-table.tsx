@@ -1,6 +1,5 @@
-import { SPECIAL_CARDS } from '@fpp/room-core/types'
+import { SPECIAL_CARDS, type View } from '@fpp/room-core/types'
 import { currentRound } from '@fpp/room-core/view'
-import type { TableProps } from '@fpp/table/contract'
 import { dockHeight, feltFloor } from '@fpp/table/layout'
 import { vars } from 'basalt-ui/core/cn'
 import { ScrollArea } from 'basalt-ui/ui/scroll-area'
@@ -15,11 +14,11 @@ import type { Shared } from './table-stage.tsx'
 const WITH_CENTRE_PX = 432
 
 /** The least height of the felt part that holds the view's players in a box this wide: with less, the felt scrolls. */
-const feltHeight = (view: TableProps['view'], width: number): number =>
+const feltHeight = (view: View, width: number): number =>
   feltFloor(view.seats.filter((seat) => seat.role === 'player').length, width > 0 ? { width } : {})
 
 /** The height of the dock part in a box this wide: from the deck alone, so it is the same in every phase. */
-const handHeight = (view: TableProps['view'], width: number): number =>
+const handHeight = (view: View, width: number): number =>
   dockHeight(width > 0 ? width : 360, currentRound(view).deck.cards.length + SPECIAL_CARDS.length)
 
 /**

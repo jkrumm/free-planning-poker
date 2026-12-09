@@ -4,7 +4,7 @@
  */
 import { describe, expect, test } from 'bun:test'
 import { parseSlug } from '@fpp/room-core/types'
-import { createRoomClient, createLocalStore, RECENT_KEEP_MS } from '../src/index.ts'
+import { createRoomClient, createLocalStore, DEFAULT_PREFS, RECENT_KEEP_MS } from '../src/index.ts'
 import { fakeClock, fakeSockets, memoryStorage, portsOf, SLUG } from './support.ts'
 
 const NOW = 1_800_000_000_000
@@ -240,10 +240,11 @@ describe('the panel a device remembers', () => {
       'fpp:v9:prefs': JSON.stringify({ v: 4, sound: true, view: 'grid' }),
     })
     const store = open(storage)
-    expect(store.prefs.get()).not.toHaveProperty('view')
-    expect(json(storage, 'fpp:v9:prefs')).not.toHaveProperty('view')
+    const kept = Object.keys(DEFAULT_PREFS).toSorted()
+    expect(Object.keys(store.prefs.get()).toSorted()).toEqual(kept)
+    expect(Object.keys(json(storage, 'fpp:v9:prefs')).toSorted()).toEqual(['v', ...kept].toSorted())
     expect(json(storage, 'fpp:v9:prefs')).toMatchObject({ sound: true })
-    expect(open(memoryStorage(V1)).prefs.get()).not.toHaveProperty('view')
+    expect(Object.keys(open(memoryStorage(V1)).prefs.get()).toSorted()).toEqual(kept)
   })
 
   test('a written panel and width survive a reload', () => {

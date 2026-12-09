@@ -177,7 +177,6 @@ export function tablePreferences(
     reducedMotion: system.reducedMotion || prefs.calm,
     sound: prefs.sound,
     haptics: prefs.haptics,
-    view: prefs.view,
     theme: prefs.theme === 'system' ? (system.dark ? 'dark' : 'light') : prefs.theme,
   }
 }
