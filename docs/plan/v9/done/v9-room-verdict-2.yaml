@@ -6,6 +6,8 @@ lane: browser
 checkpoint: gate
 needs:
   - v9-room-maturity-read
+issue: 5847
+outcome: done
 facts:
   why: |-
     The owner's first verdict on the finished room (Issue 5578, row v9-room-verdict) produced the changes of this plan: centre actions, no avatars, an expanding result card, join and leave notices with subtle presence, keys by value, the icon rail, rich tooltips, the phone dock and Room sheet, self-healing presence, keep-alive, multi-tab and a lean test suite. He asked for a second verdict on the beta host after them, and decided that the launch plan (docs/plan/v9/v9-plan-launch.yaml) follows it. This is a gate with no default: only his verdict ends the wait. It also decides whether the room's rail is extracted into basalt-ui (v9-rail-upstream waits for this row): the owner decided on 2026-12-08 that the presentation stays per app until the rail is accepted. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): a second room verdict after these rows, on the beta host.
