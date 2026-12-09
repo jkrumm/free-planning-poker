@@ -4,7 +4,7 @@ import { useLingui } from '@lingui/react/macro'
 import { Button } from 'basalt-ui/ui/button'
 import { Card, CardBand } from 'basalt-ui/ui/card'
 import { ScrollArea } from 'basalt-ui/ui/scroll-area'
-import { Sheet, SheetClose, SheetContent, type SheetSnap } from 'basalt-ui/ui/sheet'
+import { Sheet, SheetClose, SheetContent } from 'basalt-ui/ui/sheet'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from 'basalt-ui/ui/tabs'
 import { Settings } from 'lucide-react'
 import {
@@ -21,6 +21,7 @@ import { Table } from '../table-entry.ts'
 import { useBoxSize } from './layout.ts'
 import { RAIL_ICON_IDS } from './panel-rail/rail-icons.ts'
 import { PeopleList } from './people-rail.tsx'
+import { restsOf } from './rests.ts'
 import { contributions, phoneDocks, useFeatures } from './registry.ts'
 import { type RoomLayout, useRoomContext } from './room-context.tsx'
 import { useTable } from './table-stage.tsx'
@@ -61,19 +62,6 @@ function RoomSheet(props: {
   )
 }
 
-/**
- * Where the Room sheet rests, by what opened it, held until it closes: the strip's outcome shows the result from a third
- * of the screen, the people from half, a link or a key at full. basalt-ui's Sheet opens at its first point and cannot be
- * told or asked where it rests, and has no point under a third (upstream:6027): once it can, one list does for all.
- * A phone on its side is too low for any rest but the full one.
- */
-const restsOf = (entry: string, side: boolean): readonly SheetSnap[] =>
-  side || (entry !== 'result' && entry !== 'people')
-    ? ['full']
-    : entry === 'result'
-      ? ['third', 'half', 'full']
-      : ['half', 'full']
-
 /** The Room sheet's segments: the people, the result, then the rail's other panels; the rail's Settings is its gear. */
 export function useSegments() {
   const { t, i18n } = useLingui()
@@ -109,6 +97,8 @@ export function PanelSheet(props: {
   readonly layout: RoomLayout
   /** The room's name, which the phone's bar may cut. */
   readonly room: string
+  /** The room's height, 0 before it is measured. */
+  readonly height: number
 }) {
   const { i18n } = useLingui()
   const features = useFeatures()
@@ -125,6 +115,7 @@ export function PanelSheet(props: {
         segments={segments}
         onClose={props.onClose}
         room={props.room}
+        height={props.height}
       />
       <RoomSheet
         open={!segmented && now?.open === true && other !== undefined}
@@ -148,6 +139,7 @@ function SegmentedSheet(props: {
   readonly segments: readonly { readonly id: string; readonly title: string }[]
   readonly onClose: () => void
   readonly room: string
+  readonly height: number
 }) {
   const { t } = useLingui()
   const features = useFeatures()
@@ -156,7 +148,7 @@ function SegmentedSheet(props: {
   const { openPanel, openSettings } = useRoomContext()
   const { held } = props
   const name = useId()
-  const rests = restsOf(held?.entry ?? '', side)
+  const rests = restsOf(held?.entry ?? '', side, props.height)
   return (
     <Sheet
       open={held?.open === true}

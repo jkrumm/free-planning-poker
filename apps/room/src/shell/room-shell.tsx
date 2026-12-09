@@ -104,7 +104,7 @@ export function RoomShell(props: {
   const left = leaving && status === 'gone'
   const [prefs, setPrefs] = usePrefs()
   const frame = useRef<HTMLDivElement>(null)
-  const measured = useBoxSize(frame).width
+  const { width: measured, height: frameHeight } = useBoxSize(frame)
   const env = useAppEnv()
   // The window answers before the box is measured again, as a phone turns: the box is never wider than the window.
   const windowWidth = useSyncExternalStore(env.watchSystem, env.windowWidth)
@@ -485,6 +485,7 @@ export function RoomShell(props: {
               onClose={() => setPanel(null)}
               layout={layout}
               room={title}
+              height={frameHeight}
             />
           ) : null}
           {drawn || settingsOpen ? (

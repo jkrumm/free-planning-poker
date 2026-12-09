@@ -3,18 +3,26 @@
  * fixed, then the harness page. Animation is off in every case unless one asks for `motion: 'full'`.
  */
 import type { Page } from '@playwright/test'
-import { HEIGHTS, type Case } from './cases.ts'
+import { HEIGHTS, type Case, type Width } from './cases.ts'
 
 /** 2026-01-15T10:00:00Z: what `Date` reads in the page, whatever the day of the run. */
 const CLOCK = 1_768_471_200_000
 
 export async function mount(
   page: Page,
-  item: Omit<Case, 'shot'> & { readonly motion?: 'full' | 'reduced' },
+  item: Omit<Case, 'shot' | 'width'> & {
+    readonly motion?: 'full' | 'reduced'
+    /** Any container: the three widths of the cases have their heights, another size names its own. */
+    readonly width: number
+    readonly height?: number
+  },
 ): Promise<void> {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
-  await page.setViewportSize({ width: item.width, height: HEIGHTS[item.width] })
+  await page.setViewportSize({
+    width: item.width,
+    height: item.height ?? HEIGHTS[item.width as Width],
+  })
   await page.emulateMedia({
     colorScheme: item.theme,
     reducedMotion: item.motion === 'full' ? 'no-preference' : 'reduce',
