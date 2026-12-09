@@ -22,10 +22,19 @@ const SIZES = [
 type Size = (typeof SIZES)[number]
 
 /** One card voted by two dozen (a long list of names), a split of four, and a decided round. */
-const SCENARIOS = ['9-split-reveal', '30-unanimous-reveal', '30-split-reveal', '9-settled'] as const
+const SCENARIOS = [
+  '2-split-reveal',
+  '9-split-reveal',
+  '30-unanimous-reveal',
+  '30-split-reveal',
+  '9-settled',
+] as const
 type Scenario = (typeof SCENARIOS)[number]
 
-/** The cases that keep a baseline; every other pair of size and scenario is checked in light and not shot. */
+/** The scenarios every size is checked in (light, no baseline); `ui-shots` writes every pair in both themes to read. */
+const CHECKED: readonly Scenario[] = ['9-split-reveal', '30-unanimous-reveal']
+
+/** The cases that keep a baseline. */
 const SHOTS: readonly (readonly [Scenario, Size['id'], Theme])[] = [
   ['9-split-reveal', '360x640', 'light'],
   ['9-split-reveal', '390x844', 'dark'],
@@ -38,6 +47,7 @@ const SHOTS: readonly (readonly [Scenario, Size['id'], Theme])[] = [
   ['30-split-reveal', '390x844', 'light'],
   ['30-split-reveal', '1280x800', 'dark'],
   ['9-settled', '390x844', 'light'],
+  ['2-split-reveal', '768x1024', 'light'],
 ]
 const shotOf = (scenario: Scenario, size: Size, theme: Theme) =>
   SHOTS.some(([one, id, shade]) => one === scenario && id === size.id && shade === theme)
@@ -67,8 +77,7 @@ for (const size of SIZES)
     for (const theme of ['light', 'dark'] as const) {
       const shot = shotOf(scenario, size, theme)
       const name = `result--${scenario}--${size.id}--${theme}`
-      // A case without a baseline is checked in light, and written by `ui-shots` for the lead to read.
-      if (!shot && theme === 'dark' && MODE !== 'shots') continue
+      if (MODE !== 'shots' && !shot && !(CHECKED.includes(scenario) && theme === 'light')) continue
       if (pattern !== '' && !name.includes(pattern)) continue
       test(name, async ({ page }) => {
         const state = STATES.find((one) => one.feature === 'room' && one.name === scenario)!

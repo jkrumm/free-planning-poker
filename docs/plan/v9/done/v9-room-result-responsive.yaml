@@ -5,6 +5,8 @@ seat:
 lane: ui
 needs:
   - v9-room-verdict-2
+issue: 6079
+outcome: done
 facts:
   why: |-
     Owner's second verdict on the matured room (Issue 5847, 2026-12-09, "changes"; docs/v9/evidence/room-verdict-2.md, section Verdict), note 13: "The result view mostly only looks good on desktop and not on phone or tablet. Deeply verify it and optimise it by yourself." The result is the table's result card (a vote chart, a row per card with who voted it, the average and the decision; packages/table/src/panel.tsx, result.ts), expanded on a wide room to min(640px, 50vw) (done row v9-room-result-expand), and below 700 px the Room sheet's Result segment (apps/room/src/shell/sheets.tsx; walk shot 3-drawer-phone in docs/v9/evidence/room-verdict-2.md point 3). The owner gives no single defect, so this row is a verification first, then fixes by what the shots show.
