@@ -1,0 +1,22 @@
+title: "The question before removing a seat: a dialog built like the room's other overlays, with the seat named and a clear destructive action"
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-room-verdict-2
+facts:
+  why: |-
+    Owner's second verdict on the matured room (Issue 5847, 2026-12-09, "changes"; docs/v9/evidence/room-verdict-2.md, section Verdict), note 2: "kicking works but the confirmation modal is ugly designed". The dialog is apps/room/src/shell/kick-dialog.tsx, gated by apps/room/src/shell/kick-confirm.tsx; the walk's shot is 8-kick-dialog-desktop in docs/v9/evidence/room-verdict-2.md (point 8): a small white card with plain text and two buttons, floating at the people list.
+  what: |-
+    - apps/room/src/shell/kick-dialog.tsx and kick-confirm.tsx, the harness state KICK in apps/room/test/ui/cases.ts and its baselines (room--kick--1280), the reveal confirmation (apps/room/src/features/round/reveal-confirm.tsx) as the sibling overlay to match, basalt-ui's alert dialog primitive (basalt-ui docs AlertDialog).
+  change: |-
+    1. Look at the dialog and the reveal confirmation side by side in the harness and at 360 px, then rebuild the removal question on basalt-ui's alert-dialog part (centred, the seat's name in the title, a one-line consequence, Remove as the destructive button, Cancel focused), the same part as the reveal confirmation uses. Keep the data-testids kick-dialog, kick-confirm and kick-cancel.
+    2. Red first (owner 2026-12-08): the failing test at the lowest tier that can say the acceptance, committed red, then green (.claude/rules/tests.md). The component test asserts the seat's name and the focus on Cancel; rewrite the room--kick baselines at 1280 and add the 360 case.
+  acceptance: |-
+    - room--kick--1280--light and --dark and a new 360 case show the rebuilt dialog; the design reviewer scores it.
+    - Enter does not remove (focus starts on Cancel); make check-fast exits 0.
+  decided: |-
+    - Focus starts on Cancel so a stray Enter keeps the seat: filer 2026-12-09.
+  not: |-
+    The kick guard's rules (done row v9-kick-guard). The seat menu (row v9-room-seat-menu).

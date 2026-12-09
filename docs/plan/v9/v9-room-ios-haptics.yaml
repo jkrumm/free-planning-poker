@@ -1,0 +1,24 @@
+title: "Vibration on iOS: research what a Safari page can do, then give iPhones the card-landing tick the way that works"
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-room-verdict-2
+facts:
+  why: |-
+    Owner's second verdict on the matured room (Issue 5847, 2026-12-09, "changes"; docs/v9/evidence/room-verdict-2.md, section Verdict), note 8: "iOS should also support vibrations." Today hapticTick calls navigator.vibrate(10) and returns false when it is absent (packages/table/src/haptics.ts:1-18); its own comment says "Chromium on Android; iOS offers pages none". iOS Safari does not implement the Vibration API, so the preference "Vibration" in the device settings ("Android only") does nothing on an iPhone. The reaction of the owner is to want it on iOS. Whether a page can produce any haptic on iOS is a research question: recent Safari versions are reported to give a tap when an <input type="checkbox" switch> is toggled, which a page might drive; the facts must be read from current sources before any code (rule research-first.md).
+  what: |-
+    - packages/table/src/haptics.ts, packages/table/src/feel.ts:27-53 (when the tick fires: a card placed), apps/room/src/features/settings/device-settings.tsx (the Vibration switch and its "Android only" description, with the six catalogues under packages/i18n/locales/settings), packages/room-client/src/storage.ts:50 (haptics default true).
+  change: |-
+    1. Run /research (agw research) on: whether and how a web page on iOS Safari (iOS 18 and 26) can produce a haptic; the switch-checkbox technique, its constraints (needs a user gesture? works on a programmatic click? needs the element visible?), and whether it is stable or a side effect that Apple may remove; PWA versus Safari tab. Write the cited findings into docs/v9/evidence/room-verdict-2.md under a heading "iOS haptics".
+    2. If a gesture-bound technique works for a tick on a card tap, Red first (owner 2026-12-08): the failing test at the lowest tier that can say the acceptance, committed red, then green (.claude/rules/tests.md). Then add it behind hapticTick (feature-detected, never the only feedback, nothing drawn, nothing announced to a screen reader, hidden from the accessibility tree) and drop "Android only" from the switch's description in all six languages. If no sound technique exists, change nothing but the description's wording and say so in the evidence file.
+    3. A real iPhone is the owner's: the pull request says what he can try and where (the beta host), because no device test can prove a haptic.
+  acceptance: |-
+    - docs/v9/evidence/room-verdict-2.md has "iOS haptics" with the sources and the verdict (works, works with limits, does not exist).
+    - With a working technique: a unit test that hapticTick tries the iOS path where navigator.vibrate is absent and still never throws; make check-fast exits 0.
+    - The pull request lists the device test for the owner.
+  decided: |-
+    - Research first, build only on a technique that works without a visible element or a permission prompt: filer 2026-12-09.
+  not: |-
+    Haptics for anything but a card landing. A native app.

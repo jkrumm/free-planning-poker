@@ -1,0 +1,25 @@
+title: "Leaving by the way home: a person who goes to Your rooms leaves the seat, and the others see \"left\", not \"reconnecting\""
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-room-verdict-2
+facts:
+  why: |-
+    Owner's second verdict on the matured room (Issue 5847, 2026-12-09, "changes"; docs/v9/evidence/room-verdict-2.md, section Verdict), note 9: "I clicked Home but still wasn't shown in the room as reconnecting instead of proper leaving" (read: the others saw the seat as reconnecting, not as left). The Home button is a plain link to /room (apps/room/src/shell/bar.tsx:25-37, data-testid home); leaving the room's route unmounts the page and closes the socket. A close is a lost connection unless the seat sent seat.leave first: "A proxy or a deploy closes with 1000 too: only the seat's own leave makes it final, else it is a lost connection" (packages/room-client/src/client.ts:515); the room then holds the seat as reconnecting after the 3 s grace (packages/room-core/src/runtime/limits.ts:25) and gone after the hold. The only explicit leave is the Leave button in the People panel (apps/room/src/shell/people-rail.tsx:225, run seat.leave).
+  what: |-
+    - apps/room/src/shell/bar.tsx:25-37, apps/room/src/shell/room-shell.tsx:75,149-160 (the leave handling and the gone status), packages/room-client/src/client.ts:515,633,755,831 (leaving), packages/room-core/src/runtime (grace, hold), the router's route for /room/$slug, docs/v9/UX.md (Leaving).
+  change: |-
+    1. Red first (owner 2026-12-08): the failing test at the lowest tier that can say the acceptance, committed red, then green (.claude/rules/tests.md). A client simulator seed or component test: pressing Home sends seat.leave before the route changes, the other seat sees the seat left (notice "<name> left", no reconnecting phase). A reload, a closed tab and the browser's Back do not count as a deliberate leave here unless the router can tell the room route was left for another route; they keep the grace (self-healing presence stays as built).
+    2. Make the Home link leave: a gate on the route change away from the room (the router's blocker or the link's onClick), sending seat.leave and waiting for its answer or the close, with a short bound so a dead connection never traps the person on the page. Coming back to the room later takes a seat again (the room's join).
+    3. Keep keep-alive and multi-tab: a second tab of the same seat keeps the seat (v9-multitab); Home in one tab must not remove a seat another tab still holds. Check how seat.leave behaves with two tabs first and write down what you find.
+  acceptance: |-
+    - The new seed or component test is red before and green after.
+    - On the beta host after merge: a second browser's People panel shows "left" within a second of the first browser's Home click, and shows "reconnecting" still for a reload (the shots of both are in the pull request).
+    - make check passes.
+  decided: |-
+    - The Home link is a deliberate leave: filer 2026-12-09, from the owner's note; revert by removing the gate.
+    - Reload, tab close and Back keep the grace: filer 2026-12-09 (self-healing presence is the owner's earlier decision).
+  not: |-
+    Changing the grace or the hold times. The Leave button.

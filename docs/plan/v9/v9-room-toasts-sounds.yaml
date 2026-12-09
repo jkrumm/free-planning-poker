@@ -1,0 +1,25 @@
+title: "Join and leave notices and sounds as v1 had them: find why the owner saw neither, then fix the default or the cause"
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-room-verdict-2
+facts:
+  why: |-
+    Owner's second verdict on the matured room (Issue 5847, 2026-12-09, "changes"; docs/v9/evidence/room-verdict-2.md, section Verdict), note 10: "I think I don't see nice toasts if someone leaves or joins and no sounds at all, also something we had in the old version." Both exist in v9: the notices are toasts from apps/room/src/features/presence/presence-notices.tsx (on by default, "Join and leave notices" in the device settings; the walk of Issue 5847 shows them, docs/v9/evidence/room-verdict-2.md point 4), and the sounds are five samples through Web Audio (packages/table/src/sounds.ts: placed, reveal, consensus, poke, joined). Two causes are visible without a test: the Sound preference defaults to off (packages/room-client/src/storage.ts:48: "sound is off until somebody turns it on"; v1's default is read from localStorage 'isPlaySound' and falls back to its store default, origin/v1 apps/web/src/store/local-storage.store.ts:71), and nothing sounds or toasts for 5 s after the person's own welcome (NOTICE_QUIET_MS, packages/room-core/src/notices.ts:11). A sound is created only after a gesture on the page (sounds.ts unlockSound), so a person who only watches hears nothing.
+  what: |-
+    - packages/room-client/src/storage.ts (DEFAULT_PREFS, the v1 migration at :229), packages/table/src/sounds.ts, feel.ts, apps/room/src/shell/table-stage.tsx:36-60 (quietUntil), apps/room/src/features/presence/presence-notices.tsx, packages/room-core/src/notices.ts, the v1 behaviour: git grep -n "isPlaySound\|audio" origin/v1 -- apps/web/src.
+  change: |-
+    1. Find what v1 sounded on and what its default was (read the v1 store and room.util.ts:381), and list v9's cues against it in docs/v9/evidence/room-verdict-2.md under "Toasts and sounds".
+    2. Reproduce the owner's case on the beta host with a second browser: a join and a leave toast in the first, with the notices on; and the sound after one click on the page. Say which of the two causes (default off, the 5 s quiet window, the unlock gesture) explains each silence.
+    3. Red first (owner 2026-12-08): the failing test at the lowest tier that can say the acceptance, committed red, then green (.claude/rules/tests.md). A test for the cause found. The likely fix: sound defaults to the v1 default (on) for a new device, with a join sound and a leave sound; a first tap or key anywhere unlocks the audio context (already so) and the settings say "Sound starts after your first tap". Take v1's default as the default unless it was off; the owner's words "no sounds at all, something we had" mean on.
+    4. All six languages for any changed string.
+  acceptance: |-
+    - docs/v9/evidence/room-verdict-2.md has "Toasts and sounds" with v1's cues and defaults and v9's, each with its file and line.
+    - A unit test pins the default and the cues; with two browsers on the beta host the join and leave toasts appear within 2 s of the second browser, and a sound plays after a tap (the pull request says how it was observed: the AudioContext's state and a played-sample counter in the test).
+    - make check-fast exits 0.
+  decided: |-
+    - A new device starts with sound as v1 did: filer 2026-12-09, from "no sounds at all, something we had"; revert by setting DEFAULT_PREFS.sound back to false (devices that chose stay as they chose).
+  not: |-
+    New samples. The notices' wording (row v9-room-notices is done).
