@@ -4,7 +4,7 @@ import { siteOrigin } from '../../lib/site.ts'
 /**
  * Who the site's structured data names. The author of an article is the person the imprint names (Johannes Krumm,
  * a private individual: the footer credits the same name), the publisher is the project as an Organization. The
- * Person has no url on purpose: the imprint publishes no address or e-mail and the site has no profile page.
+ * Person has no url on purpose: the site has no profile page.
  */
 export const identity = {
   name: 'Free Planning Poker',

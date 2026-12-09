@@ -1,17 +1,29 @@
 ---
+import { readFile } from 'node:fs/promises'
 import Base from '../layouts/base.astro'
+import { imprintBlock, ownerAddress, ownerEmail } from '../lib/owner.ts'
+
+// FPP_SITE_OWNER hands the fixture builds of `make site` stand-in values, so the page is tested with both set.
+const standIn = process.env.FPP_SITE_OWNER
+const owner = standIn
+  ? (JSON.parse(await readFile(standIn, 'utf8')) as { address: string[]; email: string })
+  : { address: ownerAddress, email: ownerEmail }
+const imprint = imprintBlock(owner.address, owner.email)
 ---
 
 <Base title="Imprint" description="Who runs Free Planning Poker, how to reach the maintainer, the project licence and donations.">
-  <h1>Imprint</h1>
+  <h1>Imprint (Impressum)</h1>
+  <p lang="de">Angaben gemäß § 5 DDG und § 18 Abs. 1 MStV</p>
   <section>
     <h2>Operated by</h2>
-    <p>Johannes Krumm<br />Munich, Germany</p>
+    <p>{imprint.lines.map((line, index) => <>{index > 0 && <br />}{line}</>)}</p>
+    {imprint.email && <p><a href={`mailto:${imprint.email}`}>{imprint.email}</a></p>}
     <p>Free Planning Poker is a free, open-source, non-commercial project run by a private individual.</p>
+    {imprint.responsible && <p lang="de">{imprint.responsible}</p>}
   </section>
   <section>
     <h2>Contact</h2>
-    <p>For privacy reasons, I do not publish a private postal address or email address here. Please use the contact form to reach me — it goes straight to my inbox. I read every message and respond to all genuine enquiries, including data-protection requests.</p>
+    <p>{imprint.complete ? 'You can also use the contact form.' : 'Contact: through the contact form.'} It goes straight to my inbox. I read every message and respond to all genuine enquiries, including data-protection requests.</p>
     <p><a href="/contact">Contact</a></p>
   </section>
   <section>
