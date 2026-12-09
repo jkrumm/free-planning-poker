@@ -189,6 +189,14 @@ describe('cues', () => {
     expect(cuesBetween(voted, voted, effects, ctx({ seen: new Set(['p1']) }))).toEqual([])
   })
 
+  test('somebody leaving, whether they left, were removed or their hold ended, and not oneself', () => {
+    expect(cuesBetween(four, withAnna, [], ctx())).toEqual(['left'])
+    expect(cuesBetween(withAnna, presence(withAnna, 'Anna', 'gone'), [], ctx())).toEqual(['left'])
+    expect(cuesBetween(withAnna, withAnna, [], ctx())).toEqual([])
+    expect(cuesBetween(presence(withAnna, 'Anna', 'gone'), withAnna, [], ctx())).toEqual([])
+    expect(cuesBetween(withAnna, alone, [], ctx({ quietUntil: NOW + 1 }))).toEqual([])
+  })
+
   test('a reveal, with the consensus only when everyone played one estimate', () => {
     expect(cuesBetween(voted, revealed([five, five]), [], ctx())).toEqual(['reveal', 'consensus'])
     expect(cuesBetween(voted, revealed([five, SPECIAL_CARDS[0]!]), [], ctx())).toEqual(['reveal'])

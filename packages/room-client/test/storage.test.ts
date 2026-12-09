@@ -123,8 +123,16 @@ describe('adopting v1', () => {
     expect(store.recent.list()).toEqual([])
   })
 
-  test('a sound key v1 never wrote keeps the new default of off', () => {
-    expect(open(memoryStorage({ username: 'Ada' })).prefs.get().sound).toBe(false)
+  test('sound starts on, as it did in v1: for a new device and for a v1 device that never wrote the key', () => {
+    expect(DEFAULT_PREFS.sound).toBe(true)
+    expect(open(memoryStorage()).prefs.get().sound).toBe(true)
+    expect(open(memoryStorage({ username: 'Ada' })).prefs.get().sound).toBe(true)
+  })
+
+  test('a v1 device that switched sound off keeps it off', () => {
+    expect(open(memoryStorage({ username: 'Ada', isPlaySound: 'false' })).prefs.get().sound).toBe(
+      false,
+    )
   })
 
   test('the client adopts them when it starts: its hello names the v1 userId', () => {

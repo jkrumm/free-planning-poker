@@ -35,13 +35,17 @@ afterAll(async () => {
 
 /** Every sample started, by name, and how many contexts were made. */
 const played: string[] = []
+/** The playback rate of each started sample, in the order of `played`. */
+const rates: number[] = []
 let contexts = 0
+const made: FakeAudio[] = []
 class FakeAudio {
   state = 'running'
   currentTime = 0
   destination = {}
   constructor() {
     contexts += 1
+    made.push(this)
   }
   resume = () => Promise.resolve()
   decodeAudioData = (bytes: ArrayBuffer) =>
@@ -49,8 +53,12 @@ class FakeAudio {
   createBufferSource() {
     const source = {
       buffer: null as { name: string } | null,
+      playbackRate: { value: 1 },
       connect: () => {},
-      start: () => played.push(source.buffer!.name),
+      start: () => {
+        rates.push(source.playbackRate.value)
+        played.push(source.buffer!.name)
+      },
     }
     return source
   }
@@ -130,6 +138,8 @@ const without = (view: View): View => ({
 
 beforeEach(() => {
   played.length = 0
+  rates.length = 0
+  made.length = 0
   buzzes.length = 0
   bursts.length = 0
   contexts = 0
@@ -221,6 +231,37 @@ describe('sound', () => {
     ])
     await settle()
     expect(played.toSorted()).toEqual(['joined', 'placed', 'poke'])
+  })
+
+  test('nobody is heard before the first tap, and after it the context runs and the join sounds', async () => {
+    const others = { ...voting, seats: voting.seats.slice(0, -1) }
+    await show(others, SOUND)
+    await show(voting, SOUND)
+    await settle()
+    expect(contexts).toBe(0)
+    expect(played).toEqual([])
+    await touch()
+    expect(contexts).toBe(1)
+    expect(made.at(-1)?.state).toBe('running')
+    await show(others, SOUND)
+    await show(voting, SOUND)
+    await settle()
+    expect(played).toEqual(['joined'])
+  })
+
+  test('somebody leaving plays the joined sample lower, so a leave is told from a join', async () => {
+    const others = { ...voting, seats: voting.seats.slice(0, -1) }
+    await show(voting, SOUND)
+    await touch()
+    await show(others, SOUND)
+    await settle()
+    expect(played).toEqual(['joined'])
+    expect(rates).toHaveLength(1)
+    expect(rates[0]!).toBeLessThan(1)
+    await show(voting, SOUND)
+    await settle()
+    expect(played).toEqual(['joined', 'joined'])
+    expect(rates[1]).toBe(1)
   })
 
   test("another seat's poke is neither drawn nor heard", async () => {
