@@ -1,8 +1,8 @@
 /**
  * The one module that imports a table (docs/v9/TABLE-BRIEF.md, The contract): the picked table of packages/table
  * (v9-table-pick, docs/v9/evidence/table-pick.md). Everything the contract
- * asks of a host is built here: the messages from the catalogue, the preferences, the view with the own vote as the
- * person sees it, and the command each intent becomes.
+ * asks of a host is built here: the messages from the catalogue, the preferences, and the command each intent
+ * becomes. The view with the own vote as the person sees it is `own-view.ts`.
  *
  * The table's `now` is the server's clock (docs/v9/ARCHITECTURE.md, Client; `useRoomClock`), as the view's deadlines
  * are. The client's effects reach the table as they arrive, stamped on the device's clock, which no table reads, and a
@@ -25,13 +25,11 @@ import type {
   TableEffect,
   TableMessages,
   TableProps,
-  TableSize,
 } from '@fpp/table/contract'
 import { plural, t } from '@lingui/core/macro'
 import { lazy } from 'react'
 
-export type { TableProps, TableSize }
-export { tableView } from './own-view.ts'
+export type { TableProps }
 
 /**
  * The table component, loaded as a chunk of its own when the room first draws it: its chart, data table and menu
