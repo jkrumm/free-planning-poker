@@ -322,7 +322,7 @@ The runtime (`packages/room-core/src/runtime`) also closes with codes of the soc
 
 ## The result contract
 
-One shape for history, exports, embed messages and webhooks, built by `buildRevealedResult` and `buildDecidedResult` (`@fpp/room-core/view` and `/server`). It never names a participant or a seat.
+One shape for history, exports, embed messages and webhooks, built by `buildRevealedResult` and `buildDecidedResult` in `packages/room-core/src/result.ts`. It never names a participant or a seat.
 
 | Field | Meaning |
 |-|-|

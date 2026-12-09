@@ -212,8 +212,8 @@ project(state, seat): View                       // what this seat may see
 |-|-|-|
 | `/protocol` | Zod schemas, types, decks | the server, where a frame enters |
 | `/types` | types, names, decks and value-object parsers, no Zod | every browser bundle |
-| `/view` | `evolveView`, selectors, the result builders, the paste parser | the room app, the arena, the landing demo |
-| `/server` | `decide`, `evolve`, `step`, `project`, `publish`, `check`, the runtime | the API, tests |
+| `/view` | `evolveView`, selectors, `distribution`, `isConsensus`, the paste parser | the room app, the arena, the landing demo |
+| `/server` | `step`, `project`, the runtime | the API, tests |
 | `/sim` | the simulator, bots, scenarios | tests, the arena and the landing demo, which play a room without a server |
 
 ![One vote and one reveal, from the tap to every screen](diagrams/command-flow.svg)
