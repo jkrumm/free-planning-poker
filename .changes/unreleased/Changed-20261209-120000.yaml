@@ -1,0 +1,3 @@
+kind: Changed
+body: 'Removing a seat asks first in a centred question that names the seat, says they can take a seat again with the link, and starts on Cancel, so a stray Enter keeps the seat; Remove is drawn as the destructive answer.'
+time: 2026-12-09T12:00:00+01:00
