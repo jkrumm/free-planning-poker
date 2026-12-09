@@ -129,6 +129,10 @@ msgstr "{added, plural, other {已添加 # 个议题}}"
 msgid "What the file holds"
 msgstr "文件内容"
 
+#: ../../apps/room/src/features/topics/panel.tsx
+msgid "No topic is waiting. Type one or paste a list."
+msgstr "没有待估算的议题。输入一个或粘贴列表。"
+
 #: ../../apps/room/src/features/topics/csv-import.tsx
 msgid "{fitting, plural, one {Add # topic} other {Add # topics}}"
 msgstr "{fitting, plural, other {添加 # 个议题}}"

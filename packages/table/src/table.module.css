@@ -274,7 +274,10 @@
   text-wrap: balance;
 }
 
-/* The reveal and the quiet Reset under it; a finger gets 16 px between them, so their 44 px hit areas stay apart. */
+/*
+ * The reveal and the quiet Reset under it. On a wide box a finger gets 16 px between them, so their 44 px hit areas stay
+ * apart; in a phone's felt (.tall, below) both buttons are 44 px high themselves and stand as one block.
+ */
 .nextStep {
   display: flex;
   flex-direction: column;
@@ -307,6 +310,18 @@
   block-size: auto;
   min-block-size: calc(var(--basalt-space) * 7);
   white-space: normal;
+}
+
+/* A thumb's tap apart: each button is its own 44 px target, so they need no gap of their own to stay apart. */
+@media (pointer: coarse) {
+  .tall .nextStep,
+  .tall .potActions {
+    row-gap: calc(var(--basalt-space) * 1);
+  }
+
+  .tall .nextStep button {
+    min-block-size: calc(var(--basalt-space) * 11);
+  }
 }
 
 /* Quiet, but read on the felt: chalk, not the page's ink. */

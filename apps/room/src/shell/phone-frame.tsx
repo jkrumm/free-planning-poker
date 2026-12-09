@@ -10,11 +10,15 @@ import { EllipsisVertical, Settings, Users } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { tableView } from '../own-view.ts'
 import { HomeButton, Slot } from './bar.tsx'
+import { deferred } from './deferred.tsx'
 import { useBoxSize } from './layout.ts'
 import { phoneDocks, useFeatures } from './registry.ts'
 import { DockSlotProvider, useRoomContext } from './room-context.tsx'
 import { TONE, WORD } from './status.tsx'
 import styles from './phone-frame.module.css'
+
+// The Room sheet's segments in the dock's menu are a part of their own, with the sheets (deferred.tsx).
+const PhoneSegments = deferred(() => import('./phone-segments.tsx'), 'PhoneSegments')
 
 /**
  * The room below 700 px of its width, and on a phone held on its side (docs/v9/UX.md, Layout by size): a 48 px bar, the
@@ -143,7 +147,8 @@ function ActionBar(props: { readonly side: boolean }) {
   return (
     <div
       className={cn(
-        'flex shrink-0 items-center gap-x-4 px-3',
+        // One rhythm along the bar: the screen's edge and each gap are 12 px (the gap was 16 against an edge of 12).
+        'flex shrink-0 items-center gap-x-3 px-3',
         props.side ? 'flex-wrap justify-between gap-y-2 py-2' : 'h-15',
       )}
     >
@@ -171,6 +176,8 @@ function ActionBar(props: { readonly side: boolean }) {
           {docks.map(({ feature, More }) => (
             <More key={feature} />
           ))}
+          <MenuSeparator />
+          <PhoneSegments />
           <MenuSeparator />
           <MenuItem data-testid="open-settings" className="justify-start" onClick={openSettings}>
             <Settings aria-hidden />
