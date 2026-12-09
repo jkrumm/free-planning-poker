@@ -115,7 +115,6 @@ export const landingZh: LandingWords = {
   join: {
     door: '加入牌桌',
     label: '链接、房间号或名称',
-    hint: '粘贴邀请链接，或输入房间的六位数字号码或名称。',
     submit: '加入房间',
     invalid: '这不是房间链接、号码或名称。请检查后重试。',
   },

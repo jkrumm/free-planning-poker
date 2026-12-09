@@ -116,7 +116,6 @@ export const landingDe: LandingWords = {
   join: {
     door: 'Einem Tisch beitreten',
     label: 'Link, Nummer oder Name',
-    hint: 'Füge einen Einladungslink ein oder tippe die sechsstellige Raumnummer oder den Raumnamen.',
     submit: 'Beitreten',
     invalid:
       'Das ist weder Raumlink noch Nummer noch Name. Prüfe die Eingabe und versuche es erneut.',

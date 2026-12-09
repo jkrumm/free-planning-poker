@@ -116,7 +116,6 @@ export const landingPtBr: LandingWords = {
   join: {
     door: 'Entrar em uma mesa',
     label: 'Link, número ou nome',
-    hint: 'Cole um link de convite ou digite o número de seis dígitos da sala ou o nome dela.',
     submit: 'Entrar na sala',
     invalid: 'Isso não é um link, número ou nome de sala. Confira e tente de novo.',
   },

@@ -59,7 +59,7 @@ Avatars are generated from a random seed in a few shapes and token colours, re-r
 
 ## Flows
 
-**First visit.** Landing page → "Start planning" → one name field, focused and prefilled with a suggestion, under the room's number → Enter → the table with your seat. A device that already has a name skips the field. That first click also copies the invite link where the browser allows it, and the centre of the empty table says so and shows the link. No modal opens over the table.
+**First visit.** Landing page → "Start a table" (other pages: "Start planning") → one name field, focused and prefilled with a suggestion, under the room's number → Enter → the table with your seat. A device that already has a name skips the field. That first click also copies the invite link where the browser allows it, and the centre of the empty table says so and shows the link. No modal opens over the table.
 
 **Joining by link.** A single name field; the table follows. A returning visitor is seated at once with the stored name. Someone who joins mid-round sees who has voted and votes in that round.
 

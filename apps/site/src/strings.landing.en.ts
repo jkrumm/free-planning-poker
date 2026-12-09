@@ -34,7 +34,6 @@ export const landing = {
   join: {
     door: 'Join a table',
     label: 'Link, number or name',
-    hint: "Paste an invite link, or type the room's six-digit number or its name.",
     submit: 'Join',
     invalid: 'That is not a room link, number or name. Check it and try again.',
   },

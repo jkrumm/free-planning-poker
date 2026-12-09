@@ -116,7 +116,6 @@ export const landingEs: LandingWords = {
   join: {
     door: 'Unirse a una mesa',
     label: 'Enlace, número o nombre',
-    hint: 'Pega un enlace de invitación o escribe el número de seis cifras de la sala o su nombre.',
     submit: 'Unirse a la sala',
     invalid: 'Eso no es un enlace, número ni nombre de sala. Revísalo e inténtalo de nuevo.',
   },

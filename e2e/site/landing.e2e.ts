@@ -56,7 +56,8 @@ test('the vote step lands its cards when the reader reaches it, and stands still
 }) => {
   await serve(page, away)
   await page.goto(`${origin}/`)
-  const vote = page.locator('#how-it-works article > figure').nth(1)
+  // The table inside the step's frame: the frame's own scroll-driven crossfade is not the step's motion.
+  const vote = page.locator('#how-it-works article > figure').nth(1).locator('[data-frame]')
   await page.locator('#walk-2').scrollIntoViewIfNeeded()
   await page.locator('#walk-2').evaluate((title) => title.scrollIntoView({ block: 'center' }))
   await expect
@@ -108,6 +109,11 @@ test.describe("the hero's table", () => {
     await expect(again).toBeFocused()
     await again.click()
     await expect(hint(page)).toHaveText('Round two, after the talk. Pick your card again.')
+    await expect(
+      table(page)
+        .getByRole('button', { name: /^Vote / })
+        .first(),
+    ).toBeFocused()
     await table(page).getByRole('button', { name: 'Vote 5' }).click()
     await table(page).getByRole('button', { name: 'Reveal cards' }).click()
     await expect(hint(page)).toHaveText('Two rounds, one estimate.')

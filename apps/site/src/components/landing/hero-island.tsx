@@ -79,6 +79,7 @@ export function HeroTable({ play, words, hints, label, locale, layout }: HeroTab
   const [phase, setPhase] = useState<Phase>(START)
   const still = useStill()
   const next = useRef<HTMLButtonElement>(null)
+  const hand = useRef<HTMLDivElement>(null)
   // Set by the visitor's own act on the table, so the focus follows only a keyboard or a pointer that was here.
   const acted = useRef(false)
   const moment = momentOf(play, phase)
@@ -88,9 +89,12 @@ export function HeroTable({ play, words, hints, label, locale, layout }: HeroTab
   const sizes = HERO_SIZES[layout]
   const preferences = { calm: true, reducedMotion: still, sound: false, theme: 'light' } as const
 
-  // After the reveal the hand and the Reveal button give way to the next step: keep the keyboard where the visitor is.
+  // The step that follows the visitor's act takes the keyboard: after the reveal the next button, after Vote again or
+  // Play again the hand's first card. Voting never changes `revealed`, so a vote leaves the focus where it is.
   useEffect(() => {
-    if (phase.revealed && acted.current) next.current?.focus()
+    if (!acted.current) return
+    if (phase.revealed) next.current?.focus()
+    else hand.current?.querySelector('button')?.focus()
   }, [phase.revealed])
 
   const onIntent = (intent: Intent) => {
@@ -144,7 +148,7 @@ export function HeroTable({ play, words, hints, label, locale, layout }: HeroTab
               </Button>
             </div>
           ) : (
-            <div className={styles.dockPart}>
+            <div className={styles.dockPart} ref={hand}>
               <Table
                 view={view}
                 now={moment.now}
