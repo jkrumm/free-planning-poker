@@ -1,7 +1,7 @@
 import { createLifecycle } from 'basalt-server/lifecycle'
 import { startTelemetry } from 'basalt-server/telemetry'
-import { composeApi } from './app/compose.ts'
-import { migrateOnStart } from './db/client.ts'
+import { bootApi } from './app/boot.ts'
+import { applyMigrations } from './db/client.ts'
 import { parseEnv } from './env.ts'
 import { createApiTelemetry, telemetryOptions } from './telemetry.ts'
 import { serveBun } from './ws/bun.transport.ts'
@@ -37,33 +37,40 @@ lifecycle.onDrain('telemetry', () => exported?.shutdown(), { last: true })
 const telemetry = createApiTelemetry(env, { lines: (line) => console.error(line) })
 if (env.migrateOnStart)
   await lifecycle.boot('migrations', () =>
-    migrateOnStart({ url: env.databaseUrl, migrationsFolder: env.migrationsDir }),
+    applyMigrations({ url: env.databaseUrl, migrationsFolder: env.migrationsDir }),
   )
-// The composition boots and drains itself on the lifecycle: the pool closes after the ordinary steps, which write the
-// rooms to it first.
-const api = await composeApi(env, { now: Date.now, telemetry, lifecycle })
-const server = await lifecycle.boot('listener', () => serveBun(api.options))
-telemetry.server.observeLoad(server.runtime.stats)
 
 /**
  * The drain on SIGTERM, in the order the handoff needs (docs/v9/ARCHITECTURE.md, Server: Ownership and handoff): the
  * lifecycle turns `/api/health` to 503 first; every room is written and given up for the next process; the sockets
- * close with 4002 and are waited for; the listener lets its requests end and stops; then telemetry shuts down and the
- * Effect runtime is disposed, which closes the pool (both `last`, telemetry registered first).
+ * close with 4002 and are waited for; the listener lets its requests end and stops; then the runtime is disposed (the
+ * jobs stop, the writes in flight land, the pool closes) and telemetry shuts down last. The steps are registered
+ * before the runtime is built, as steps run in registration order; the server they stop is built from the runtime.
  */
+let server: Awaited<ReturnType<typeof serveBun>> | undefined
 let stopBy = 0
 const left = () => Math.max(0, stopBy - Date.now())
-step('rooms', () => {
+step('rooms', async () => {
   stopBy = Date.now() + STOP_BUDGET_MS
-  return server.drain(STOP_BUDGET_MS)
+  await server?.drain(STOP_BUDGET_MS)
 })
 step('sockets', async () => {
-  const open = await server.drainSockets(left())
+  const open = (await server?.drainSockets(left())) ?? 0
   if (open > 0) console.log(`drain: ${open} sockets still open`)
 })
-step('listener', () => server.close(left()))
+step('listener', async () => {
+  await server?.close(left())
+})
 
-if (api.options.spa === undefined)
+const api = await bootApi(lifecycle, env, {
+  now: Date.now,
+  telemetry,
+  health: lifecycle.health,
+})
+server = await lifecycle.boot('listener', () => serveBun(api))
+telemetry.server.observeLoad(server.runtime.stats)
+
+if (api.spa === undefined)
   console.warn(
     `no room app at ${env.roomAppDir}: /room answers 404 (build it with bun run --filter @fpp/room build)`,
   )

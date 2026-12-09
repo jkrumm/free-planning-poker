@@ -1,45 +1,45 @@
 /**
- * The composition root (docs/v9/ARCHITECTURE.md, Server): what `main.ts` serves, from the parsed environment. The
- * pool, the adapters on it and the jobs are acquired in one layer, built by basalt-server's `bootRuntime` as a boot
- * step and released in reverse as a drain step: the jobs stop, the writes still waiting get `FLUSH_WAIT` to land,
- * then the pool closes.
+ * The composition root (docs/v9/ARCHITECTURE.md, Server): what `main.ts` serves, from the parsed environment, as one
+ * layer on basalt-server's database. The adapters on the pool and the three jobs are acquired in order and released in
+ * reverse when the runtime is disposed: the jobs stop, the writes still waiting get `FLUSH_WAIT` to land, then the
+ * pool closes.
  */
 import type { RoomRuntime } from '@fpp/room-core/server'
-import { bootRuntime } from 'basalt-server/effect'
-import { createHealth, type Health, type Lifecycle } from 'basalt-server/lifecycle'
-import { Context, Effect, Layer } from 'effect'
+import { HttpClientLive, tracingLayer } from 'basalt-server/effect'
+import { createHealth, type Health } from 'basalt-server/lifecycle'
+import * as Context from 'effect/Context'
+import * as Effect from 'effect/Effect'
+import * as Layer from 'effect/Layer'
+import { toDate } from '../core/time.ts'
+import { databaseLayer } from '../db/client.ts'
 import { postgresHistory } from '../db/history.ts'
-import { acquireDatabase } from '../db/resilience.ts'
+import { makeRun } from '../db/run.ts'
 import { postgresStore } from '../db/store.ts'
 import type { Env } from '../env.ts'
 import { createApp } from '../http/app.ts'
-import { clientOf } from '../ws/edge.ts'
 import { createSpa } from '../http/spa.ts'
-import { createBrowserLogs } from './browser-logs.ts'
+import { clientOf } from '../ws/edge.ts'
 import { expiryJob } from '../jobs/expiry.ts'
 import { rollupJob } from '../jobs/rollup.ts'
 import { tablesOpenJob } from '../jobs/tables-open.ts'
 import type { ApiTelemetry } from '../telemetry.ts'
 import { timerClock } from '../ws/clock.ts'
 import type { RoomServerOptions } from '../ws/edge.ts'
-import { createMessages } from './messages.ts'
+import { createBrowserLogs } from './browser-logs.ts'
+import { makeMessages } from './messages.ts'
 import { postgresRooms } from './rooms.ts'
 import { postgresStats } from './stats.ts'
 import { systemIds, systemSecrets } from './system.ts'
 
-/** How long closing the scope waits for snapshot and history writes still in flight. */
+/** How long closing the runtime waits for snapshot and history writes still in flight. */
 const FLUSH_WAIT = '5 seconds'
 
-export type Api = {
-  readonly options: RoomServerOptions
-  /** Releases everything `composeApi` acquired, in reverse; the drain does it too. Safe to call twice. */
-  readonly close: () => Promise<void>
-}
+/** What the listener is built from: the room server's options on Postgres. */
+export class ApiOptions extends Context.Service<ApiOptions, RoomServerOptions>()(
+  'fpp/ApiOptions',
+) {}
 
-/** The parts of the process lifecycle `bootRuntime` takes. */
-type Booting = Pick<Lifecycle, 'boot' | 'onDrain' | 'health'>
-
-type Deps = {
+export type Deps = {
   readonly now: () => number
   readonly telemetry: ApiTelemetry
   /**
@@ -75,13 +75,13 @@ const POSTGRES_AWAY = 'postgres_unreachable'
 
 const compose = (env: Env, deps: Deps, health: Health) =>
   Effect.gen(function* () {
-    const now = () => new Date(deps.now())
+    const now = () => toDate(deps.now())
     const { server, port: telemetry } = deps.telemetry
     const failed = (component: string, action: string) => (error: unknown) =>
       server.recordError(error, { component, action }, 'high')
-    const database = yield* acquireDatabase({ url: env.databaseUrl })
-    const store = postgresStore({ database, owner: crypto.randomUUID(), now })
-    const history = postgresHistory({ database, visitorKey: env.visitorKey, now })
+    const run = yield* makeRun
+    const store = postgresStore({ run, owner: crypto.randomUUID(), now })
+    const history = postgresHistory({ run, visitorKey: env.visitorKey, now })
     yield* Effect.addFinalizer(() =>
       Effect.promise(() => Promise.all([store.idle(), history.idle()])).pipe(
         Effect.timeoutOrElse({ duration: FLUSH_WAIT, orElse: () => Effect.void }),
@@ -93,8 +93,8 @@ const compose = (env: Env, deps: Deps, health: Health) =>
         ),
       ),
     )
-    yield* Effect.forkScoped(expiryJob({ database, now, failed: failed('expiry', 'sweep') }))
-    yield* Effect.forkScoped(rollupJob({ database, now, failed: failed('rollup', 'tick') }))
+    yield* Effect.forkScoped(expiryJob({ now, failed: failed('expiry', 'sweep') }))
+    yield* Effect.forkScoped(rollupJob({ now, failed: failed('rollup', 'tick') }))
     const clock = timerClock({
       now: deps.now,
       failed: (error) => telemetry.failure(error, { action: 'timer' }),
@@ -103,7 +103,7 @@ const compose = (env: Env, deps: Deps, health: Health) =>
 
     let runtime: RoomRuntime | undefined
     const rooms = postgresRooms({
-      database,
+      run,
       ids: systemIds,
       now,
       runtime: () => runtime,
@@ -112,15 +112,15 @@ const compose = (env: Env, deps: Deps, health: Health) =>
     })
     const tablesOpen = () => runtime?.stats().rooms ?? 0
     yield* Effect.forkScoped(
-      tablesOpenJob({ database, now, tablesOpen, failed: failed('tables-open', 'sample') }),
+      tablesOpenJob({ now, tablesOpen, failed: failed('tables-open', 'sample') }),
     )
     const stats = postgresStats({
-      database,
+      run,
       now,
       tablesOpen,
       failed: failed('stats', 'read'),
     })
-    const messages = createMessages({
+    const messages = yield* makeMessages({
       gateway: env.emailGateway,
       door: env.feedbackDoor,
       now: deps.now,
@@ -151,11 +151,13 @@ const compose = (env: Env, deps: Deps, health: Health) =>
           browserLogs,
           origins,
           client: clientOf(env.clientIpHeader),
-          health: async () => {
-            if (health.report().status !== 'draining')
-              health.setReason('postgres', (await rooms.health()) === 'ok' ? null : POSTGRES_AWAY)
-            return health.report()
-          },
+          health: () =>
+            health.report().status === 'draining'
+              ? Promise.resolve(health.report())
+              : rooms.health().then((postgres) => {
+                  health.setReason('postgres', postgres === 'ok' ? null : POSTGRES_AWAY)
+                  return health.report()
+                }),
         })
       },
       rooms: rooms.directory,
@@ -165,14 +167,12 @@ const compose = (env: Env, deps: Deps, health: Health) =>
     return options
   })
 
-/** Builds the room server's options on Postgres. */
-export async function composeApi(env: Env, deps: Deps): Promise<Api> {
-  const lifecycle = deps.lifecycle ?? detached(env.commit)
-  const runtime = await bootRuntime(
-    releasedLast(lifecycle),
-    Layer.effect(ServerOptions, compose(env, deps, lifecycle.health)),
-    { name: 'composition' },
+/** The room server's options on Postgres, with the pool, the transactions and the tracing they need. */
+export const apiLayer = (env: Env, deps: Deps) => {
+  const health = deps.health ?? createHealth(env.commit)
+  return Layer.effect(ApiOptions, compose(env, deps, health)).pipe(
+    Layer.provideMerge(databaseLayer({ url: env.databaseUrl })),
+    Layer.provideMerge(HttpClientLive({ key: 'fpp-upstreams', retries: 0 })),
+    Layer.provideMerge(tracingLayer),
   )
-  const options = Context.get(await runtime.context(), ServerOptions)
-  return { options, close: () => runtime.dispose() }
 }

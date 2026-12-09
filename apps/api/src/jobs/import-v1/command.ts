@@ -2,14 +2,21 @@
  * The one-time import of v1 (docs/v9/ARCHITECTURE.md, Data model: What comes over from v1; Cutover, step 2): reads a
  * `mariadb-dump` of v1, plans its rows for v9 (`plan.ts`) and writes them in batched transactions. A dry run by
  * default: it reads the target and writes nothing. A second apply finds every row and changes none. A target that
- * holds rooms of another origin is refused unless `allowOtherOrigins`. Every statement runs through `Database.run`
+ * holds rooms of another origin is refused unless `allowOtherOrigins`. Every statement runs through `guarded`
  * and waits out an outage with `retryWhileDown`; each batch is idempotent, so a retried one adds nothing twice.
  */
-import { Data, Duration, Effect } from 'effect'
-import type { Db } from '../../db/client.ts'
-import { acquireDatabase, type Database, retryWhileDown } from '../../db/resilience.ts'
-import { dumpStream } from './dump.ts'
-import { type Plan, planImport, type PlannedRound, type PlannedSlug, type Skip } from './plan.ts'
+import { Data, Duration, Effect, ManagedRuntime } from 'effect'
+import { databaseLayer } from '../../db/client.ts'
+import { guarded, retryWhileDown } from '../../db/resilience.ts'
+import { type DbServices, transact } from '../../db/run.ts'
+import { dumpStream } from '../../core/import-v1/dump.ts'
+import {
+  type Plan,
+  planImport,
+  type PlannedRound,
+  type PlannedSlug,
+  type Skip,
+} from '../../core/import-v1/plan.ts'
 import {
   advanceRoomIds,
   countRows,
@@ -26,7 +33,7 @@ import {
   type TargetTable,
   upsertStats,
 } from './target.ts'
-import { readV1 } from './v1-reader.ts'
+import { readV1 } from '../../core/import-v1/v1-reader.ts'
 
 /** Rows per transaction; each batch stays far below Postgres's 65,535 parameters and `STATEMENT_TIMEOUT`. */
 const BATCH = { rooms: 1000, rounds: 1000, rows: 5000 } as const
@@ -87,23 +94,17 @@ const batches = <T>(rows: readonly T[], size: number): T[][] => {
   return out
 }
 
+/** A repository effect that waits out an outage: every batch is idempotent, so a retried one adds nothing twice. */
+const run = <A, E>(work: Effect.Effect<A, E, DbServices>) => retryWhileDown(guarded(work))
+
 /** Drops from the plan what the target already gives to someone else, and says why. */
-const checkTarget = (
-  plan: Plan,
-  run: <A>(work: (db: Db) => Promise<A>) => Effect.Effect<A, unknown>,
-  foreign: boolean,
-) =>
+const checkTarget = (plan: Plan, foreign: boolean) =>
   Effect.gen(function* () {
     const skips: Skip[] = []
     const taken = new Set<number>()
     if (foreign)
       for (const batch of batches(plan.rooms, BATCH.rows)) {
-        const ids = yield* run((db) =>
-          foreignRoomIds(
-            db,
-            batch.map((room) => room.id),
-          ),
-        )
+        const ids = yield* run(foreignRoomIds(batch.map((room) => room.id)))
         for (const id of ids) {
           taken.add(id)
           skips.push({
@@ -116,12 +117,7 @@ const checkTarget = (
       }
     const slugs: PlannedSlug[] = []
     for (const batch of batches(plan.slugs, BATCH.rows)) {
-      const held = yield* run((db) =>
-        heldAddresses(
-          db,
-          batch.map((slug) => slug.slug),
-        ),
-      )
+      const held = yield* run(heldAddresses(batch.map((slug) => slug.slug)))
       for (const slug of batch) {
         if (taken.has(slug.roomId)) continue
         const holder = held.get(slug.slug)
@@ -160,11 +156,10 @@ const checkTarget = (
     } satisfies Plan
   })
 
-const importV1 = (options: ImportOptions, database: Database) => {
-  const run = <A>(work: (db: Db) => Promise<A>) => retryWhileDown(database.run(work))
+const importV1 = (options: ImportOptions) => {
   return Effect.gen(function* () {
     const phases: { phase: string; ms: number }[] = []
-    const timed = <A, E>(phase: string, effect: Effect.Effect<A, E>) =>
+    const timed = <A, E, R>(phase: string, effect: Effect.Effect<A, E, R>) =>
       Effect.timed(effect).pipe(
         Effect.map(([duration, value]) => {
           phases.push({ phase, ms: Math.round(Duration.toMillis(duration)) })
@@ -176,7 +171,7 @@ const importV1 = (options: ImportOptions, database: Database) => {
     const foreign = yield* run(otherOriginRooms)
     if (foreign > 0 && !options.allowOtherOrigins)
       return yield* new ImportRefused({ rooms: foreign })
-    const retained = yield* run((db) => retainedFrom(db, options.now))
+    const retained = yield* run(retainedFrom(options.now))
 
     const data = yield* timed(
       'read dump',
@@ -194,7 +189,7 @@ const importV1 = (options: ImportOptions, database: Database) => {
         planImport(data, { retainedFrom: retained, visitorKey: options.visitorKey }),
       ),
     )
-    const plan = yield* timed('check target', checkTarget(planned, run, foreign > 0))
+    const plan = yield* timed('check target', checkTarget(planned, foreign > 0))
 
     const written: Record<TargetTable, number> = {
       room: 0,
@@ -212,10 +207,11 @@ const importV1 = (options: ImportOptions, database: Database) => {
           const slugsOf = Map.groupBy(plan.slugs, (slug) => slug.roomId)
           for (const batch of batches(plan.rooms, BATCH.rooms)) {
             const slugs = batch.flatMap((room) => slugsOf.get(room.id) ?? [])
-            const [rooms, addresses] = yield* run((db) =>
-              db.transaction(
-                async (tx) =>
-                  [await insertRooms(tx, batch), await insertAddresses(tx, slugs)] as const,
+            const [rooms, addresses] = yield* run(
+              transact(
+                Effect.gen(function* () {
+                  return [yield* insertRooms(batch), yield* insertAddresses(slugs)] as const
+                }),
               ),
             )
             written.room += rooms
@@ -228,10 +224,11 @@ const importV1 = (options: ImportOptions, database: Database) => {
         'write topics and rounds',
         Effect.gen(function* () {
           for (const batch of batches(plan.rounds, BATCH.rounds)) {
-            const [topics, rounds] = yield* run((db) =>
-              db.transaction(
-                async (tx) =>
-                  [await insertTopics(tx, batch), await insertRounds(tx, batch)] as const,
+            const [topics, rounds] = yield* run(
+              transact(
+                Effect.gen(function* () {
+                  return [yield* insertTopics(batch), yield* insertRounds(batch)] as const
+                }),
               ),
             )
             written.topic += topics
@@ -243,14 +240,14 @@ const importV1 = (options: ImportOptions, database: Database) => {
         'write visitor days',
         Effect.gen(function* () {
           for (const batch of batches(plan.visitorDays, BATCH.rows))
-            written.visitor_day += yield* run((db) => insertVisitorDays(db, batch))
+            written.visitor_day += yield* run(insertVisitorDays(batch))
         }),
       )
       yield* timed(
         'write daily statistics',
         Effect.gen(function* () {
           for (const batch of batches(plan.stats, BATCH.rows))
-            written.stat_daily += yield* run((db) => upsertStats(db, batch))
+            written.stat_daily += yield* run(upsertStats(batch))
         }),
       )
     }
@@ -294,16 +291,10 @@ const importV1 = (options: ImportOptions, database: Database) => {
   })
 }
 
-/** Runs the import on its own pool, closed when it ends. Rejects with `ImportRefused`, `DumpUnreadable` or a defect. */
+/** Runs the import on its own pool of two, closed when it ends. Rejects with `ImportRefused`, `DumpUnreadable` or a defect. */
 export function runImport(options: ImportOptions): Promise<ImportReport> {
-  return Effect.runPromise(
-    Effect.scoped(
-      Effect.gen(function* () {
-        const database = yield* acquireDatabase({ url: options.databaseUrl, max: 2 })
-        return yield* importV1(options, database)
-      }),
-    ),
-  )
+  const runtime = ManagedRuntime.make(databaseLayer({ url: options.databaseUrl, max: 2 }))
+  return runtime.runPromise(importV1(options)).finally(() => runtime.dispose())
 }
 
 const pad = (value: string | number, width: number) => String(value).padStart(width)

@@ -53,8 +53,8 @@ SERVER_TESTS = **/*.server.test.ts
 SERVER_WORKERS = 4
 SERVER_TIMEOUT_MS = 30000
 
-# Effect's type-aware lint rules (effecttsgo/*) run only through effect-tsgo's patched oxlint, over the three folders where Effect lives.
-EFFECT_DIRS = apps/api/src/app apps/api/src/db apps/api/src/jobs
+# Effect's type-aware lint rules (effecttsgo/*) run only through effect-tsgo's patched oxlint, from apps/api (its own oxlint set), over the services folders and the plain core.
+EFFECT_DIRS = src/app src/db src/jobs src/core
 
 # The v9 stack (deploy/compose.yml, the file users self-host with, and deploy/compose.build.yml, which builds the image from
 # this checkout): the API image with the room app, and PostgreSQL 18. Docker is driven from these targets only. A lead starts
@@ -106,7 +106,7 @@ check-fast-steps:
 	@$(call step,lint (oxlint, basalt-server preset over apps/api),bunx --no-install oxlint --type-aware --deny-warnings -c apps/api/.oxlintrc.json apps/api)
 	@$(call step,basalt-ui (lint, sync --check, doctor),bunx --no-install basalt-ui lint && bunx --no-install basalt-ui sync --check >/dev/null && bunx --no-install basalt-ui doctor >/dev/null)
 	@$(call step,messages (packages/i18n/scripts/messages.ts),bun packages/i18n/scripts/messages.ts)
-	@$(call step,effect lint (effect-tsgo oxlint),bunx --no-install effect-tsgo oxlint --type-aware -c apps/api/oxlint.effect.json --deny-warnings $(EFFECT_DIRS))
+	@$(call step,effect lint (effect-tsgo oxlint),cd apps/api && node_modules/.bin/effect-tsgo oxlint --type-aware -c oxlint.effect.json --deny-warnings $(EFFECT_DIRS))
 	@$(call step,types (tsc),bunx --no-install tsc --noEmit -p tsconfig.json && bunx --no-install tsc --noEmit -p tsconfig.dom.json && bunx --no-install tsc --noEmit -p e2e/tsconfig.json && bunx --no-install tsc --noEmit -p load/k6/tsconfig.json && bunx --no-install tsc --noEmit -p infra/tsconfig.json)
 	@$(call step,boundaries (scripts/boundaries.ts),bun scripts/boundaries.ts)
 	@$(call step,public scan (scripts/public-scan.ts),bun scripts/public-scan.ts)

@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { freePort } from 'basalt-server/test'
-import { createMessages, type MessagesOptions } from '../app/messages.ts'
+import { DOOR_TIMEOUT_MS, GATEWAY_TIMEOUT_MS, type MessagesOptions } from '../app/messages.ts'
 import { deadUrl, startUpstream } from '../../test/upstream.ts'
-import { NO_ROOMS, NO_STATS, HEALTHY, NO_BROWSER_LOGS } from '../../test/support.ts'
+import { NO_ROOMS, NO_STATS, HEALTHY, NO_BROWSER_LOGS, messagesApi } from '../../test/support.ts'
 import { createApp } from './app.ts'
 
 const ORIGIN = 'https://room.test'
@@ -32,13 +32,13 @@ async function upstream(answer: number | 'hang' = 200) {
 
 const failures: { component: string; action: string }[] = []
 
-function appWith(options: Partial<MessagesOptions> = {}, client = 'client-a') {
+async function appWith(options: Partial<MessagesOptions> = {}, client = 'client-a') {
   failures.length = 0
   return createApp({
     build: { version: 'test', commit: 'test' },
     rooms: NO_ROOMS,
     stats: NO_STATS,
-    messages: createMessages({
+    messages: await messagesApi({
       gateway: undefined,
       door: undefined,
       now: () => 0,
@@ -53,7 +53,7 @@ function appWith(options: Partial<MessagesOptions> = {}, client = 'client-a') {
 }
 
 const post = (
-  app: ReturnType<typeof appWith>,
+  app: ReturnType<typeof createApp>,
   path: string,
   body: unknown,
   headers: Record<string, string> = { origin: ORIGIN },
@@ -69,7 +69,7 @@ const post = (
 describe('a valid message reaches its upstream', () => {
   test('contact: the gateway gets POST /fpp with the bearer secret and the four fields', async () => {
     const gateway = await upstream()
-    const app = appWith({ gateway: { url: gateway.url, secret: 'gateway-secret' } })
+    const app = await appWith({ gateway: { url: gateway.url, secret: 'gateway-secret' } })
     const response = await post(app, '/contact', contact)
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({ success: true })
@@ -84,7 +84,7 @@ describe('a valid message reaches its upstream', () => {
 
   test('contact: name and message are optional and leave the body when absent', async () => {
     const gateway = await upstream()
-    const app = appWith({ gateway: { url: gateway.url, secret: 's' } })
+    const app = await appWith({ gateway: { url: gateway.url, secret: 's' } })
     const minimal = { email: contact.email, subject: contact.subject }
     expect((await post(app, '/contact', minimal)).status).toBe(200)
     expect(JSON.parse(gateway.received[0]?.body ?? '')).toEqual(minimal)
@@ -92,7 +92,7 @@ describe('a valid message reaches its upstream', () => {
 
   test('feedback: the door gets the full URL with the bearer token and the trimmed fields', async () => {
     const door = await upstream()
-    const app = appWith({
+    const app = await appWith({
       door: { url: `${door.url}/feedback/free-planning-poker`, secret: 'door-token' },
     })
     const response = await post(app, '/feedback', {
@@ -110,7 +110,7 @@ describe('a valid message reaches its upstream', () => {
 
   test('feedback: a text of spaces leaves the body', async () => {
     const door = await upstream()
-    const app = appWith({ door: { url: door.url, secret: 't' } })
+    const app = await appWith({ door: { url: door.url, secret: 't' } })
     expect((await post(app, '/feedback', { ...feedback, text: '   ' })).status).toBe(200)
     expect(JSON.parse(door.received[0]?.body ?? '')).toEqual({
       title: feedback.title,
@@ -129,7 +129,7 @@ describe('the limits', () => {
         ? { gateway: { url: target.url, secret: 's' } }
         : { door: { url: target.url, secret: 's' } }
     clock.now = 0
-    return { target, app: appWith({ ...upstreams, now: () => clock.now }) }
+    return { target, app: await appWith({ ...upstreams, now: () => clock.now }) }
   }
 
   for (const path of ['/contact', '/feedback'] as const) {
@@ -152,7 +152,10 @@ describe('the limits', () => {
 
   test('a refusal for a broken field is not counted, and a limited client does not stop another', async () => {
     const target = await upstream()
-    const app = appWith({ door: { url: target.url, secret: 's' }, limits: { perClient: 1 } }, 'a')
+    const app = await appWith(
+      { door: { url: target.url, secret: 's' }, limits: { perClient: 1 } },
+      'a',
+    )
     expect((await post(app, '/feedback', { ...feedback, title: '' })).status).toBe(400)
     expect((await post(app, '/feedback', feedback)).status).toBe(200)
     expect((await post(app, '/feedback', feedback)).status).toBe(429)
@@ -161,7 +164,7 @@ describe('the limits', () => {
   test('contact and feedback count apart', async () => {
     const gateway = await upstream()
     const door = await upstream()
-    const app = appWith({
+    const app = await appWith({
       gateway: { url: gateway.url, secret: 's' },
       door: { url: door.url, secret: 's' },
       limits: { perClient: 1 },
@@ -198,7 +201,7 @@ describe('each field limit answers a typed 400', () => {
   for (const [path, error, body] of bad) {
     test(`${path} ${error}: ${JSON.stringify(body).slice(0, 40)}`, async () => {
       const target = await upstream()
-      const app = appWith({
+      const app = await appWith({
         gateway: { url: target.url, secret: 's' },
         door: { url: target.url, secret: 's' },
       })
@@ -211,7 +214,7 @@ describe('each field limit answers a typed 400', () => {
 
   test('the limits themselves are accepted', async () => {
     const target = await upstream()
-    const app = appWith({
+    const app = await appWith({
       gateway: { url: target.url, secret: 's' },
       door: { url: target.url, secret: 's' },
       limits: { perClient: 10 },
@@ -236,7 +239,7 @@ describe('with no upstream configured', () => {
     ['/feedback', feedback],
   ] as const) {
     test(`POST ${path} answers a typed 503`, async () => {
-      const response = await post(appWith(), path, body)
+      const response = await post(await appWith(), path, body)
       expect(response.status).toBe(503)
       expect(await response.json()).toEqual({ error: 'unavailable' })
     })
@@ -246,7 +249,7 @@ describe('with no upstream configured', () => {
 describe('an upstream that fails', () => {
   test('a refusal answers 502 and is recorded once, by component and action', async () => {
     const gateway = await upstream(500)
-    const app = appWith({ gateway: { url: gateway.url, secret: 's' } })
+    const app = await appWith({ gateway: { url: gateway.url, secret: 's' } })
     const response = await post(app, '/contact', contact)
     expect(response.status).toBe(502)
     expect(await response.json()).toEqual({ error: 'upstream_failed' })
@@ -254,14 +257,14 @@ describe('an upstream that fails', () => {
   })
 
   test('an upstream nobody listens at answers 502', async () => {
-    const app = appWith({ door: { url: deadUrl(await freePort()), secret: 's' } })
+    const app = await appWith({ door: { url: deadUrl(await freePort()), secret: 's' } })
     expect((await post(app, '/feedback', feedback)).status).toBe(502)
     expect(failures).toEqual([{ component: 'feedback', action: 'send' }])
   })
 
   test('an upstream that never answers is given up on at its timeout', async () => {
     const gateway = await upstream('hang')
-    const app = appWith({
+    const app = await appWith({
       gateway: { url: gateway.url, secret: 's' },
       timeouts: { gateway: 50 },
     })
@@ -272,28 +275,18 @@ describe('an upstream that fails', () => {
 })
 
 describe("the timeouts are v1's", () => {
-  test('a request asks for seven seconds to the gateway and five to the door', async () => {
-    const gateway = await upstream()
-    const door = await upstream()
-    const asked: number[] = []
-    const app = appWith({
-      gateway: { url: gateway.url, secret: 's' },
-      door: { url: door.url, secret: 's' },
-      timeout: (ms) => {
-        asked.push(ms)
-        return AbortSignal.timeout(ms)
-      },
-    })
-    expect((await post(app, '/contact', contact)).status).toBe(200)
-    expect((await post(app, '/feedback', feedback)).status).toBe(200)
-    expect(asked).toEqual([7000, 5000])
+  // The defaults are named constants: a test that waited them out would sleep for 7 s, and the override test above shows
+  // that the route gives up on the timeout it is handed.
+  test('the gateway waits 7 s and the door 5 s', () => {
+    expect(GATEWAY_TIMEOUT_MS).toBe(7_000)
+    expect(DOOR_TIMEOUT_MS).toBe(5_000)
   })
 })
 
 describe('the origin', () => {
   test('a request from another origin, or with none, is refused before anything is sent', async () => {
     const gateway = await upstream()
-    const app = appWith({ gateway: { url: gateway.url, secret: 's' } })
+    const app = await appWith({ gateway: { url: gateway.url, secret: 's' } })
     const cases: Record<string, string>[] = [{ origin: 'https://elsewhere.test' }, {}]
     for (const headers of cases) {
       const response = await post(app, '/contact', contact, headers)

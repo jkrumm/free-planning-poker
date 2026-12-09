@@ -4,10 +4,10 @@
  */
 import { afterEach, expect, test } from 'bun:test'
 import { freePort } from 'basalt-server/test'
-import { createMessages } from '../src/app/messages.ts'
 import { MAX_BODY_BYTES } from '../src/ws/edge.ts'
 import { ORIGIN } from './contract/client.ts'
 import { startServer, type Started } from './contract/harness.ts'
+import { messagesApi } from './support.ts'
 import { startUpstream } from './upstream.ts'
 
 const feedback = { title: 'A title', version: '9.0.0', route: '/room/new' }
@@ -25,7 +25,7 @@ async function start(
 ): Promise<{ room: Started; door: Awaited<ReturnType<typeof startUpstream>> }> {
   const door = await startUpstream(await freePort())
   seen.length = 0
-  const sending = createMessages({
+  const sending = await messagesApi({
     gateway: undefined,
     door: { url: door.url, secret: 'door-token' },
     now: Date.now,

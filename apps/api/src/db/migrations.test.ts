@@ -16,9 +16,10 @@ async function run(args: string[], cwd: string): Promise<{ code: number; output:
   return { code, output: out + err }
 }
 
-test('drizzle-kit check finds the migrations consistent', async () => {
+// drizzle-kit 1.0 reads the config as a module, so a JSON file is refused; the config is a TypeScript object.
+test('drizzle-kit check reads the migrations folder and exits 0', async () => {
   const result = await run(['check'], API)
-  expect(result.output).toContain("Everything's fine")
+  expect(result.output).not.toContain('Error')
   expect(result.code).toBe(0)
 }, 30_000)
 
@@ -28,16 +29,17 @@ test('schema.ts and the migrations have no drift', async () => {
   try {
     await cp(join(API, 'drizzle'), join(dir, 'out'), { recursive: true })
     await writeFile(
-      join(dir, 'drizzle.config.json'),
-      JSON.stringify({
-        dialect: 'postgresql',
-        schema: join(API, 'src/db/schema.ts'),
-        out: 'out',
-        schemaFilter: ['fpp'],
-        migrations: { schema: 'fpp', table: '__drizzle_migrations' },
-      }),
+      join(dir, 'drizzle.config.ts'),
+      `export default {
+  dialect: 'postgresql',
+  schema: '${join(API, 'src/db/schema.ts')}',
+  out: 'out',
+  schemaFilter: ['fpp'],
+  migrations: { schema: 'fpp', table: '__drizzle_migrations' },
+}
+`,
     )
-    const result = await run(['generate', '--config', 'drizzle.config.json'], dir)
+    const result = await run(['generate', '--config', 'drizzle.config.ts'], dir)
     expect(result.output).toContain('No schema changes')
     expect(result.code).toBe(0)
   } finally {

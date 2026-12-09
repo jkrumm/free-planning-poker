@@ -4,7 +4,7 @@
  * estimations only for the days they voted. `fpp_users` (device, browser, place) and `fpp_feature_flags` are never read.
  */
 import { readDump, type DumpValue, utcTimestamp } from './dump.ts'
-import { utcDay } from '../../db/visitors.ts'
+import { utcDay } from '../visitor.ts'
 
 export type V1Room = {
   readonly id: number

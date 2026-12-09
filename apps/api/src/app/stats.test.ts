@@ -1,37 +1,37 @@
 import { expect, test } from 'bun:test'
 import { Effect } from 'effect'
-import { DbDefect, type Database } from '../db/resilience.ts'
-import type { RolledStats } from '../db/rollups.ts'
+import { Transactions } from 'basalt-server/effect'
+import type { Database } from 'basalt-server/effect/db'
+import { Db } from '../db/client.ts'
+import type { Run } from '../db/run.ts'
 import { postgresStats } from './stats.ts'
 
-const rolled = {
-  totals: { rounds: 1, votes: 2, roomsCreated: 1, consensusRounds: 1 },
-  consensusRate: 1,
-  weeks: [],
-  cards: [],
-  heatmap: [],
-  tablesOpenByDay: [],
-  weekOverWeek: {
-    workingDays: 1,
-    current: { from: '2026-06-08', to: '2026-06-08', rounds: 0, votes: 0, roomsCreated: 0 },
-    previous: { from: '2026-06-01', to: '2026-06-01', rounds: 0, votes: 0, roomsCreated: 0 },
-    change: { rounds: null, votes: null, roomsCreated: null },
-  },
-} satisfies RolledStats
+/** A statement failure that is no connection: a bug, which the read reports once and never retries. */
+const sqlFailure = {
+  _tag: 'SqlError',
+  message: 'relation "fpp.stat_daily" does not exist',
+  reason: { _tag: 'SqlSyntaxError', message: 'relation does not exist' },
+}
 
 function setup() {
   const reported: unknown[] = []
   const state = { reads: 0, down: false, now: Date.parse('2026-06-08T12:00:00Z'), open: 3 }
-  const database: Database = {
-    run: <A>() => {
-      state.reads += 1
-      return (
-        state.down ? Effect.fail(new DbDefect({ cause: 'down' })) : Effect.succeed(rolled)
-      ) as Effect.Effect<A, DbDefect>
-    },
+  // The read reaches the database only through `execute`; an empty answer is a quiet week, and these tests read
+  // the answer's own fields (the tables open, the cache), not the figures.
+  const database = {
+    execute: () => (state.down ? Effect.die(sqlFailure) : Effect.succeed({ rows: [] })),
+  } as unknown as Database
+  const run: Run = (effect) => {
+    state.reads += 1
+    return Effect.runPromise(
+      effect.pipe(
+        Effect.provideService(Db, database),
+        Effect.provideService(Transactions, { run: (work) => work }),
+      ),
+    )
   }
   const stats = postgresStats({
-    database,
+    run,
     now: () => new Date(state.now),
     tablesOpen: () => state.open,
     failed: (error) => reported.push(error),
@@ -60,7 +60,7 @@ test('calls that arrive together share one read', async () => {
   expect(state.reads).toBe(1)
 })
 
-// A failing read is a defect here, which is not retried, so the test waits on no clock.
+// A failing read is a bug here, which is not retried, so the test waits on no clock.
 test('when the read fails the last answer is served as it was; with none, 503; the failure is reported', async () => {
   const { state, stats, reported } = setup()
   state.down = true

@@ -6,7 +6,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, test } from 'bun:test
 import { ACCESS_CODE_ALPHABET, CLOSE_CODES } from '@fpp/room-core/types'
 import { sql } from 'drizzle-orm'
 import { freePort, startTestDatabase, type TestDatabase, until } from 'basalt-server/test'
-import type { DbClient } from '../src/db/client.ts'
+import type { DbClient } from './db.ts'
 import { createRoom, eventOf, prepare, query, roomIdOf, startApi, storedSeq } from './api.ts'
 import { hello, join, TestClient } from './contract/client.ts'
 

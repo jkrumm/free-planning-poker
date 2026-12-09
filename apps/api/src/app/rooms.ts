@@ -14,7 +14,8 @@ import {
   type Slug,
 } from '@fpp/room-core/types'
 import { sql } from 'drizzle-orm'
-import { Effect, Result } from 'effect'
+import { Data, Effect, Result } from 'effect'
+import { Db } from '../db/client.ts'
 import {
   bookName,
   claimAddress,
@@ -24,21 +25,13 @@ import {
   touchAddress,
 } from '../db/addresses.ts'
 import { summaryBody, topicsBody } from './history.ts'
-import { NUMBER_CANDIDATES, NUMBER_DIGITS, NUMBER_DRAWS } from '../db/holds.ts'
-import type { Db } from '../db/client.ts'
-import {
-  type Database,
-  DbDefect,
-  DbUnavailable,
-  type DbError,
-  Refusal,
-  retryBriefly,
-} from '../db/resilience.ts'
+import { NUMBER_CANDIDATES, NUMBER_DIGITS, NUMBER_DRAWS } from '../core/holds.ts'
+import { DbDefect, guarded, retryBriefly } from '../db/resilience.ts'
 import { createRoom, findRoom, setRoomName } from '../db/rooms.ts'
 import { listHistory } from '../db/rounds.ts'
+import { type DbServices, type Run, transact } from '../db/run.ts'
 import type { Health } from '../http/app.ts'
-import type { TopicsBody } from '../http/history.ts'
-import type { Failure, ReadError, RoomsApi, SeatError } from '../http/rooms.ts'
+import type { Failure, RoomsApi, SeatError } from '../http/rooms.ts'
 import type { RoomDirectory } from '../ws/edge.ts'
 
 /** `count` numbers of `NUMBER_DIGITS` digits, each uniformly drawn from `bytes`. */
@@ -55,13 +48,15 @@ export function drawNumbers(bytes: IdSource['bytes'], count: number): string[] {
   return numbers
 }
 
-/** What `create` refuses inside its transaction: an answer, not a bug. */
-const refusal = (reason: 'name_held' | 'numbers_exhausted') => new Refusal({ reason })
+/** A failure inside a transaction that rolls it back and is an answer, not a bug. */
+class Refusal extends Data.TaggedError('Refusal')<{
+  readonly reason: 'name_held' | 'numbers_exhausted'
+}> {}
 
 const STATE_OF_HEALTH_PROBE = '1 second'
 
 export type RoomsDeps = {
-  readonly database: Database
+  readonly run: Run
   readonly ids: IdSource
   readonly now: () => Date
   /** The live rooms; set once the server has started its runtime. */
@@ -77,41 +72,42 @@ export function postgresRooms(deps: RoomsDeps): {
   readonly directory: RoomDirectory
   readonly health: () => Promise<Health>
 } {
-  const { database, now } = deps
+  const { run, now } = deps
   /** Addresses resolved before, so a room in play is still reached while Postgres is away. */
   const known = new Map<Slug, RoomKey>()
   /** The UTC day each address was last held again by a visit: one write per address and day. */
   const touched = new Map<Slug, string>()
 
-  const run = <A>(work: (db: Db) => Promise<A>) =>
-    Effect.runPromise(Effect.result(retryBriefly(database.run<A>(work))))
+  /** The work as a result: an outage is waited out for a moment, then it is the answer. */
+  const attempt = <A, E>(work: Effect.Effect<A, E, DbServices>) =>
+    Effect.result(retryBriefly(guarded(work)))
 
   /** Unavailable while Postgres is away; a bug is reported and answered the same way. */
-  const unavailable = <E extends string>(
-    error: DbError,
+  const unavailable = <E extends string = never>(
+    error: unknown,
     refused?: E,
   ): Failure<E | 'unavailable'> => {
-    if (error instanceof Refusal && refused !== undefined && error.reason === refused)
+    if (refused !== undefined && error instanceof Refusal && error.reason === refused)
       return { ok: false, error: refused }
-    if (!(error instanceof DbUnavailable)) deps.failed(error)
+    if (error instanceof DbDefect) deps.failed(error)
     return { ok: false, error: 'unavailable' }
   }
 
-  // oxlint-disable-next-line typescript/no-redundant-type-constituents -- 'unavailable' is a sentinel, never a key
-  async function keyOf(slug: Slug): Promise<RoomKey | null | 'unavailable'> {
-    const resolved = await run((db) => resolveAddress(db, { slug, now: now() }))
-    if (Result.isFailure(resolved)) {
-      if (resolved.failure instanceof DbDefect) deps.failed(resolved.failure)
-      return known.get(slug) ?? 'unavailable'
-    }
-    if (resolved.success === null) {
-      known.delete(slug)
-      return null
-    }
-    const key = String(resolved.success.roomId)
-    known.set(slug, key)
-    return key
-  }
+  const keyOf = (slug: Slug) =>
+    Effect.gen(function* () {
+      const resolved = yield* attempt(resolveAddress({ slug, now: now() }))
+      if (Result.isFailure(resolved)) {
+        if (resolved.failure instanceof DbDefect) deps.failed(resolved.failure)
+        return known.get(slug) ?? ('unavailable' as const)
+      }
+      if (resolved.success === null) {
+        known.delete(slug)
+        return null
+      }
+      const key = String(resolved.success.roomId)
+      known.set(slug, key)
+      return key
+    })
 
   /** The seat a token proves in the live room, whatever its role. */
   function proven(
@@ -124,199 +120,237 @@ export function postgresRooms(deps: RoomsDeps): {
     return seat === undefined ? { ok: false, error: 'not_seated' } : { ok: true, seat }
   }
 
-  async function seatIn(slug: string, token: string | undefined) {
-    const address = parseSlug(slug)
-    if (address === undefined || address !== slug)
-      return { ok: false as const, error: 'unknown_room' as const }
-    const key = await keyOf(address)
-    if (key === 'unavailable') return { ok: false as const, error: 'unavailable' as const }
-    if (key === null) return { ok: false as const, error: 'unknown_room' as const }
-    const seat = proven(key, token)
-    return seat.ok ? { ok: true as const, key, seat: seat.seat } : seat
-  }
+  const seatIn = (slug: string, token: string | undefined) =>
+    Effect.gen(function* () {
+      const address = parseSlug(slug)
+      if (address === undefined || address !== slug)
+        return { ok: false as const, error: 'unknown_room' as const }
+      const key = yield* keyOf(address)
+      if (key === 'unavailable') return { ok: false as const, error: 'unavailable' as const }
+      if (key === null) return { ok: false as const, error: 'unknown_room' as const }
+      const seat = proven(key, token)
+      return seat.ok ? { ok: true as const, key, seat: seat.seat } : seat
+    })
 
   /** A room's history for a seat of that room: any role, proven by the token the live room knows. */
-  async function readHistory(
-    slug: string,
-    token: string | undefined,
-  ): Promise<{ ok: true; body: TopicsBody } | Failure<ReadError>> {
-    const address = parseSlug(slug)
-    if (address === undefined || address !== slug) return { ok: false, error: 'invalid_slug' }
-    const key = await keyOf(address)
-    if (key === 'unavailable') return { ok: false, error: 'unavailable' }
-    if (key === null) return { ok: false, error: 'unknown_room' }
-    const runtime = deps.runtime()
-    if (token === undefined || runtime?.seatOf(key, token) === undefined)
-      return { ok: false, error: 'not_seated' }
-    const roomId = Number(key)
-    const read = await run(async (db) => ({
-      row: await findRoom(db, roomId),
-      primary: await primaryAddress(db, roomId),
-      topics: await listHistory(db, { roomId }),
-    }))
-    if (Result.isFailure(read)) return unavailable(read.failure)
-    const { row, primary, topics } = read.success
-    if (row === null) return { ok: false, error: 'unknown_room' }
-    const live = runtime.inspect(key)?.state.room
-    const shown = parseSlug(live?.slug ?? primary ?? address) ?? address
-    return {
-      ok: true,
-      body: topicsBody({ room: { slug: shown, name: live?.name ?? row.name }, topics }),
-    }
+  const readHistory = (slug: string, token: string | undefined) =>
+    Effect.gen(function* () {
+      const address = parseSlug(slug)
+      if (address === undefined || address !== slug)
+        return { ok: false as const, error: 'invalid_slug' as const }
+      const key = yield* keyOf(address)
+      if (key === 'unavailable') return { ok: false as const, error: 'unavailable' as const }
+      if (key === null) return { ok: false as const, error: 'unknown_room' as const }
+      const runtime = deps.runtime()
+      if (token === undefined || runtime?.seatOf(key, token) === undefined)
+        return { ok: false as const, error: 'not_seated' as const }
+      const roomId = Number(key)
+      const read = yield* attempt(
+        Effect.gen(function* () {
+          return {
+            row: yield* findRoom(roomId),
+            primary: yield* primaryAddress(roomId),
+            topics: yield* listHistory({ roomId }),
+          }
+        }),
+      )
+      if (Result.isFailure(read)) return unavailable(read.failure)
+      const { row, primary, topics } = read.success
+      if (row === null) return { ok: false as const, error: 'unknown_room' as const }
+      const live = runtime.inspect(key)?.state.room
+      const shown = parseSlug(live?.slug ?? primary ?? address) ?? address
+      return {
+        ok: true as const,
+        body: topicsBody({ room: { slug: shown, name: live?.name ?? row.name }, topics }),
+      }
+    })
+
+  const create: RoomsApi['create'] = (input) => {
+    const name = input.name === undefined ? undefined : parseRoomName(input.name)
+    if (input.name !== undefined && name === undefined)
+      return Promise.resolve({ ok: false, error: 'invalid_name' })
+    return run(
+      Effect.gen(function* () {
+        const created = yield* attempt(
+          transact(
+            Effect.gen(function* () {
+              const at = now()
+              const roomId = yield* createRoom({ createdAt: at })
+              let number: string | null = null
+              for (let draw = 0; draw < NUMBER_DRAWS && number === null; draw += 1) {
+                const candidates = drawNumbers(deps.ids.bytes, NUMBER_CANDIDATES)
+                const free = yield* findClaimable({ candidates, now: at })
+                if (free !== null)
+                  number = yield* claimAddress({ roomId, slug: free, kind: 'number', now: at })
+              }
+              if (number === null) return yield* new Refusal({ reason: 'numbers_exhausted' })
+              if (name !== undefined && (yield* bookName({ roomId, name, now: at })) === null)
+                return yield* new Refusal({ reason: 'name_held' })
+              yield* setRoomName({ roomId, name: name ?? number })
+              return { roomId, number, createdAt: at }
+            }),
+          ),
+        )
+        if (Result.isFailure(created)) {
+          const refusal = created.failure
+          if (refusal instanceof Refusal && refusal.reason === 'numbers_exhausted') {
+            deps.exhausted()
+            return { ok: false as const, error: 'unavailable' as const }
+          }
+          return unavailable(refusal, 'name_held')
+        }
+        const { roomId, number, createdAt } = created.success
+        const slug = (name ?? number) as Slug
+        known.set(slug, String(roomId))
+        return {
+          ok: true as const,
+          room: { slug, number, name: name ?? null, createdAt: createdAt.toISOString() },
+        }
+      }),
+    )
+  }
+
+  const lookup: RoomsApi['lookup'] = (raw) => {
+    const slug = parseSlug(raw)
+    if (slug === undefined || slug !== raw)
+      return Promise.resolve({ ok: false, error: 'invalid_slug' })
+    return run(
+      Effect.gen(function* () {
+        const found = yield* attempt(
+          Effect.gen(function* () {
+            const resolved = yield* resolveAddress({ slug, now: now() })
+            return resolved === null ? null : { resolved, row: yield* findRoom(resolved.roomId) }
+          }),
+        )
+        if (Result.isFailure(found)) return unavailable(found.failure)
+        if (found.success === null || found.success.row === null)
+          return { ok: true as const, room: { state: 'free' as const } }
+        const { resolved, row } = found.success
+        const live = deps.runtime()?.inspect(String(resolved.roomId))?.state
+        const access = live?.room.access ?? row.access
+        const base = {
+          state: resolved.released ? ('released' as const) : ('held' as const),
+          access,
+          createdAt: resolved.roomCreatedAt.toISOString(),
+          ...(resolved.primarySlug === null || resolved.primarySlug === slug
+            ? {}
+            : { primary: resolved.primarySlug }),
+        }
+        if (access === 'locked') return { ok: true as const, room: base }
+        const seated = (live?.seats ?? []).filter((seat) => seat.presence !== 'gone')
+        return {
+          ok: true as const,
+          room: {
+            ...base,
+            name: live?.room.name ?? row.name,
+            ...(live === undefined ? {} : { settings: live.room.settings }),
+            seats: {
+              players: seated.filter((seat) => seat.role === 'player').length,
+              spectators: seated.filter((seat) => seat.role === 'spectator').length,
+            },
+          },
+        }
+      }),
+    )
+  }
+
+  const setAccess: RoomsApi['setAccess'] = (input) =>
+    run(
+      Effect.gen(function* () {
+        const seated = yield* seatIn(input.slug, input.token)
+        if (!seated.ok) return seated
+        let code: AccessCode | null = null
+        if (input.access === 'locked') {
+          const typed =
+            input.code === undefined
+              ? generateAccessCode(deps.ids.bytes)
+              : parseAccessCode(input.code)
+          if (typed === undefined) return { ok: false as const, error: 'invalid_code' as const }
+          code = typed
+        }
+        const changed = deps.runtime()?.setAccess(seated.key, {
+          access: input.access,
+          code,
+          by: seated.seat,
+          reseat: input.signOut,
+        })
+        if (changed === undefined || !changed.ok)
+          return { ok: false as const, error: 'not_seated' as const }
+        return { ok: true as const, access: input.access, code }
+      }),
+    )
+
+  const setName: RoomsApi['setName'] = (input) => {
+    const name = parseRoomName(input.name)
+    if (name === undefined) return Promise.resolve({ ok: false, error: 'invalid_name' })
+    return run(
+      Effect.gen(function* () {
+        const seated = yield* seatIn(input.slug, input.token)
+        if (!seated.ok) return seated
+        const booked = yield* attempt(bookName({ roomId: Number(seated.key), name, now: now() }))
+        if (Result.isFailure(booked)) return unavailable(booked.failure)
+        if (booked.success === null) return { ok: false as const, error: 'name_held' as const }
+        known.set(name, seated.key)
+        deps.runtime()?.setSlug(seated.key, name)
+        return { ok: true as const, slug: name }
+      }),
+    )
   }
 
   const api: RoomsApi = {
-    async topics(input) {
-      return readHistory(input.slug, input.token)
-    },
-
-    async summary(input) {
-      const read = await readHistory(input.slug, input.token)
-      return read.ok ? { ok: true, body: summaryBody(read.body) } : read
-    },
-
-    async create(input) {
-      const name = input.name === undefined ? undefined : parseRoomName(input.name)
-      if (input.name !== undefined && name === undefined)
-        return { ok: false, error: 'invalid_name' }
-      const created = await run((db) =>
-        db.transaction(async (tx) => {
-          const at = now()
-          const roomId = await createRoom(tx, { createdAt: at })
-          let number: string | null = null
-          for (let draw = 0; draw < NUMBER_DRAWS && number === null; draw += 1) {
-            const candidates = drawNumbers(deps.ids.bytes, NUMBER_CANDIDATES)
-            const free = await findClaimable(tx, { candidates, now: at })
-            if (free !== null)
-              number = await claimAddress(tx, { roomId, slug: free, kind: 'number', now: at })
-          }
-          if (number === null) throw refusal('numbers_exhausted')
-          if (name !== undefined && (await bookName(tx, { roomId, name, now: at })) === null)
-            throw refusal('name_held')
-          await setRoomName(tx, { roomId, name: name ?? number })
-          return { roomId, number, createdAt: at }
-        }),
-      )
-      if (Result.isFailure(created)) {
-        if (created.failure instanceof Refusal && created.failure.reason === 'numbers_exhausted') {
-          deps.exhausted()
-          return { ok: false, error: 'unavailable' }
-        }
-        return unavailable(created.failure, 'name_held')
-      }
-      const { roomId, number, createdAt } = created.success
-      const slug = (name ?? number) as Slug
-      known.set(slug, String(roomId))
-      return {
-        ok: true,
-        room: { slug, number, name: name ?? null, createdAt: createdAt.toISOString() },
-      }
-    },
-
-    async lookup(raw) {
-      const slug = parseSlug(raw)
-      if (slug === undefined || slug !== raw) return { ok: false, error: 'invalid_slug' }
-      const found = await run(async (db) => {
-        const resolved = await resolveAddress(db, { slug, now: now() })
-        return resolved === null ? null : { resolved, row: await findRoom(db, resolved.roomId) }
-      })
-      if (Result.isFailure(found)) return unavailable(found.failure)
-      if (found.success === null || found.success.row === null)
-        return { ok: true, room: { state: 'free' } }
-      const { resolved, row } = found.success
-      const live = deps.runtime()?.inspect(String(resolved.roomId))?.state
-      const access = live?.room.access ?? row.access
-      const base = {
-        state: resolved.released ? ('released' as const) : ('held' as const),
-        access,
-        createdAt: resolved.roomCreatedAt.toISOString(),
-        ...(resolved.primarySlug === null || resolved.primarySlug === slug
-          ? {}
-          : { primary: resolved.primarySlug }),
-      }
-      if (access === 'locked') return { ok: true, room: base }
-      const seated = (live?.seats ?? []).filter((seat) => seat.presence !== 'gone')
-      return {
-        ok: true,
-        room: {
-          ...base,
-          name: live?.room.name ?? row.name,
-          ...(live === undefined ? {} : { settings: live.room.settings }),
-          seats: {
-            players: seated.filter((seat) => seat.role === 'player').length,
-            spectators: seated.filter((seat) => seat.role === 'spectator').length,
-          },
-        },
-      }
-    },
-
-    async setAccess(input) {
-      const seated = await seatIn(input.slug, input.token)
-      if (!seated.ok) return seated
-      let code: AccessCode | null = null
-      if (input.access === 'locked') {
-        const typed =
-          input.code === undefined
-            ? generateAccessCode(deps.ids.bytes)
-            : parseAccessCode(input.code)
-        if (typed === undefined) return { ok: false, error: 'invalid_code' }
-        code = typed
-      }
-      const changed = deps.runtime()?.setAccess(seated.key, {
-        access: input.access,
-        code,
-        by: seated.seat,
-        reseat: input.signOut,
-      })
-      if (changed === undefined || !changed.ok) return { ok: false, error: 'not_seated' }
-      return { ok: true, access: input.access, code }
-    },
-
-    async setName(input) {
-      const name = parseRoomName(input.name)
-      if (name === undefined) return { ok: false, error: 'invalid_name' }
-      const seated = await seatIn(input.slug, input.token)
-      if (!seated.ok) return seated
-      const booked = await run((db) =>
-        bookName(db, { roomId: Number(seated.key), name, now: now() }),
-      )
-      if (Result.isFailure(booked)) return unavailable(booked.failure)
-      if (booked.success === null) return { ok: false, error: 'name_held' }
-      known.set(name, seated.key)
-      deps.runtime()?.setSlug(seated.key, name)
-      return { ok: true, slug: name }
-    },
+    topics: (input) => run(readHistory(input.slug, input.token)),
+    summary: (input) =>
+      run(
+        readHistory(input.slug, input.token).pipe(
+          Effect.map((read) =>
+            read.ok ? { ok: true as const, body: summaryBody(read.body) } : read,
+          ),
+        ),
+      ),
+    create,
+    lookup,
+    setAccess,
+    setName,
   }
 
   const directory: RoomDirectory = {
-    async resolve(slug) {
-      const key = await keyOf(slug)
-      if (key === 'unavailable' || key === null) return key
-      const day = now().toISOString().slice(0, 10)
-      if (touched.get(slug) !== day) {
-        touched.set(slug, day)
-        // A visit holds the address again; a failed touch is retried by the next visit of another day.
-        void run((db) => touchAddress(db, { roomId: Number(key), slug, now: now() }))
-      }
-      return key
-    },
+    resolve: (slug) =>
+      run(
+        Effect.gen(function* () {
+          const key = yield* keyOf(slug)
+          if (key === 'unavailable' || key === null) return key
+          const day = now().toISOString().slice(0, 10)
+          if (touched.get(slug) !== day) {
+            touched.set(slug, day)
+            // A visit holds the address again; a failed touch is retried by the next visit of another day.
+            yield* Effect.forkDetach(
+              attempt(touchAddress({ roomId: Number(key), slug, now: now() })),
+            )
+          }
+          return key
+        }),
+      ),
   }
 
-  const health = async (): Promise<Health> => {
-    const probe = await Effect.runPromise(
-      Effect.result(
-        database
-          .run((db) => db.execute(sql`SELECT 1`))
-          .pipe(
+  const health = () =>
+    run(
+      Effect.gen(function* () {
+        const probe = yield* Effect.result(
+          guarded(
+            Effect.gen(function* () {
+              const db = yield* Db
+              return yield* Effect.orDie(db.execute(sql`SELECT 1`))
+            }),
+          ).pipe(
             Effect.timeoutOrElse({
               duration: STATE_OF_HEALTH_PROBE,
               orElse: () => Effect.fail('timeout' as const),
             }),
           ),
-      ),
+        )
+        return Result.isSuccess(probe) ? ('ok' as const) : ('degraded' as const)
+      }),
     )
-    return Result.isSuccess(probe) ? 'ok' : 'degraded'
-  }
 
   return { api, directory, health }
 }

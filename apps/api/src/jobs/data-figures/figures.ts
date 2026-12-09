@@ -2,7 +2,7 @@
  * The yearly figures behind the page /data (docs/v9/UX.md, The marketing site): which query answers which figure, the
  * period, the minimum cell and what a rerun changed. Pure; `command.ts` reads the database.
  */
-import { addDays } from '../../db/stat-calendar.ts'
+import { addDays } from '../../core/stat-calendar.ts'
 
 /**
  * A cell is published only if it counts this many rounds (votes, for a card) from this many rooms. One team estimating

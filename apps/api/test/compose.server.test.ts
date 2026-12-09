@@ -3,12 +3,12 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { freePort, startTestDatabase, type TestDatabase } from 'basalt-server/test'
-import { ENV } from '../../test/support.ts'
-import { startUpstream } from '../../test/upstream.ts'
-import { parseEnv } from '../env.ts'
-import { createApiTelemetry } from '../telemetry.ts'
-import { serveBun } from '../ws/bun.transport.ts'
-import { composeApi } from './compose.ts'
+import { parseEnv } from '../src/env.ts'
+import { createApiTelemetry } from '../src/telemetry.ts'
+import { serveBun } from '../src/ws/bun.transport.ts'
+import { composeApi } from './api.ts'
+import { ENV } from './support.ts'
+import { startUpstream } from './upstream.ts'
 
 let cluster: TestDatabase
 

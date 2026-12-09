@@ -1,5 +1,7 @@
 import { and, asc, eq, inArray, sql } from 'drizzle-orm'
-import type { Executor } from './client.ts'
+import * as Effect from 'effect/Effect'
+import { Transactions } from 'basalt-server/effect'
+import { Db } from './client.ts'
 import { topic } from './schema.ts'
 import { rowsOf } from './sql.ts'
 
@@ -29,33 +31,37 @@ export type TopicInput = {
  * topic instead of adding one, keeping its place and state, so the same import can run twice. Returns the stored id
  * and position of each input, in order.
  */
-export async function upsertTopics(
-  db: Executor,
-  args: { readonly roomId: number; readonly topics: readonly TopicInput[] },
-): Promise<{ id: string; position: number }[]> {
-  return db.transaction(async (tx) => {
-    const stored: { id: string; position: number }[] = []
-    for (const input of args.topics) {
-      const [updated] = await tx
-        .update(topic)
-        .set({
-          position: input.position,
-          title: input.title,
-          url: input.url,
-          source: input.source,
-          externalId: input.externalId,
-          externalKey: input.externalKey,
-          externalSite: input.externalSite,
-          state: input.state,
-        })
-        .where(and(eq(topic.id, input.id), eq(topic.roomId, args.roomId)))
-        .returning({ id: topic.id, position: topic.position })
-      if (updated) {
-        stored.push(updated)
-        continue
-      }
-      const rows = rowsOf<{ id: string; position: number }>(
-        await tx.execute(sql`
+export const upsertTopics = (args: {
+  readonly roomId: number
+  readonly topics: readonly TopicInput[]
+}) =>
+  Effect.gen(function* () {
+    const transactions = yield* Transactions
+    return yield* transactions.run(
+      Effect.gen(function* () {
+        const db = yield* Db
+        const stored: { id: string; position: number }[] = []
+        for (const input of args.topics) {
+          const [updated] = yield* db
+            .update(topic)
+            .set({
+              position: input.position,
+              title: input.title,
+              url: input.url,
+              source: input.source,
+              externalId: input.externalId,
+              externalKey: input.externalKey,
+              externalSite: input.externalSite,
+              state: input.state,
+            })
+            .where(and(eq(topic.id, input.id), eq(topic.roomId, args.roomId)))
+            .returning({ id: topic.id, position: topic.position })
+          if (updated) {
+            stored.push(updated)
+            continue
+          }
+          const rows = rowsOf<{ id: string; position: number }>(
+            yield* db.execute(sql`
           INSERT INTO fpp.topic
             (id, room_id, position, title, url, source, external_id, external_key, external_site, state)
           VALUES (${input.id}, ${args.roomId}, ${input.position}, ${input.title ?? ''}, ${input.url ?? null},
@@ -67,15 +73,16 @@ export async function upsertTopics(
                         url = coalesce(EXCLUDED.url, fpp.topic.url),
                         external_key = coalesce(EXCLUDED.external_key, fpp.topic.external_key)
           RETURNING id, position`),
-      )
-      const row = rows[0]
-      if (!row) throw new Error('topic upsert returned no row')
-      // oxlint-disable-next-line typescript/no-unnecessary-type-conversion -- a raw SQL row: the driver may hand a number back as a string
-      stored.push({ id: row.id, position: Number(row.position) })
-    }
-    return stored
-  })
-}
+          )
+          const row = rows[0]
+          if (!row) return yield* Effect.die(new Error('topic upsert returned no row'))
+          // oxlint-disable-next-line typescript/no-unnecessary-type-conversion -- a raw SQL row: the driver may hand a number back as a string
+          stored.push({ id: row.id, position: Number(row.position) })
+        }
+        return stored
+      }),
+    )
+  }).pipe(Effect.orDie)
 
 /** One topic of a live room's queue, written through as it is now. */
 export type QueueTopic = {
@@ -103,31 +110,32 @@ const refKey = (
  * whose tracker reference another topic of the room already holds is stored without the reference, as the reference
  * is unique per room; its title and link stay.
  */
-export async function writeQueue(
-  db: Executor,
-  args: {
-    readonly roomId: number
-    readonly topics: readonly QueueTopic[]
-    readonly removed: readonly string[]
-  },
-): Promise<void> {
-  await db.transaction(async (tx) => {
-    const held = rowsOf<{ id: string; ref: string }>(
-      await tx.execute(sql`
+export const writeQueue = (args: {
+  readonly roomId: number
+  readonly topics: readonly QueueTopic[]
+  readonly removed: readonly string[]
+}) =>
+  Effect.gen(function* () {
+    const transactions = yield* Transactions
+    yield* transactions.run(
+      Effect.gen(function* () {
+        const db = yield* Db
+        const held = rowsOf<{ id: string; ref: string }>(
+          yield* db.execute(sql`
         SELECT id, coalesce(source, '') || '|' || coalesce(external_site, '') || '|' ||
                coalesce(external_id, external_key) AS ref
         FROM fpp.topic
         WHERE room_id = ${args.roomId} AND coalesce(external_id, external_key) IS NOT NULL`),
-    )
-    const holder = new Map(held.map((row) => [row.ref, row.id]))
-    for (const entry of args.topics) {
-      const key = refKey(entry)
-      const taken = key !== null && (holder.get(key) ?? entry.id) !== entry.id
-      if (key !== null && !taken) holder.set(key, entry.id)
-      const ref = taken
-        ? { source: null, externalId: null, externalKey: null, externalSite: null }
-        : entry
-      await tx.execute(sql`
+        )
+        const holder = new Map(held.map((row) => [row.ref, row.id]))
+        for (const entry of args.topics) {
+          const key = refKey(entry)
+          const taken = key !== null && (holder.get(key) ?? entry.id) !== entry.id
+          if (key !== null && !taken) holder.set(key, entry.id)
+          const ref = taken
+            ? { source: null, externalId: null, externalKey: null, externalSite: null }
+            : entry
+          yield* db.execute(sql`
         INSERT INTO fpp.topic
           (id, room_id, position, title, url, source, external_id, external_key, external_site, state)
         VALUES (${entry.id}, ${args.roomId}, ${entry.position}, ${entry.title}, ${entry.url},
@@ -138,52 +146,51 @@ export async function writeQueue(
               external_key = EXCLUDED.external_key, external_site = EXCLUDED.external_site,
               state = EXCLUDED.state
           WHERE fpp.topic.room_id = EXCLUDED.room_id`)
-    }
-    if (args.removed.length === 0) return
-    const ids = sql.join(
-      args.removed.map((id) => sql`${id}`),
-      sql`, `,
-    )
-    await tx.execute(sql`
+        }
+        if (args.removed.length === 0) return
+        const ids = sql.join(
+          args.removed.map((id) => sql`${id}`),
+          sql`, `,
+        )
+        yield* db.execute(sql`
       DELETE FROM fpp.topic t
       WHERE t.room_id = ${args.roomId} AND t.id IN (${ids}) AND t.state = 'queued'
         AND NOT EXISTS (SELECT 1 FROM fpp.round r WHERE r.topic_id = t.id)`)
-  })
-}
+      }),
+    )
+  }).pipe(Effect.orDie)
 
 /** Records the value a team settled on for a topic. A `null` value is a card with no number (`?`, break). */
-export async function recordDecision(
-  db: Executor,
-  args: {
-    readonly roomId: number
-    readonly topicId: string
-    readonly finalLabel: string
-    readonly finalValue: number | null
-    readonly decidedBy: string
-    readonly decidedAt: Date
-  },
-): Promise<boolean> {
-  const rows = await db
-    .update(topic)
-    .set({
-      finalLabel: args.finalLabel,
-      finalValue: args.finalValue,
-      decidedBy: args.decidedBy,
-      decidedAt: args.decidedAt,
-    })
-    .where(and(eq(topic.id, args.topicId), eq(topic.roomId, args.roomId)))
-    .returning({ id: topic.id })
-  return rows.length > 0
-}
+export const recordDecision = (args: {
+  readonly roomId: number
+  readonly topicId: string
+  readonly finalLabel: string
+  readonly finalValue: number | null
+  readonly decidedBy: string
+  readonly decidedAt: Date
+}) =>
+  Effect.gen(function* () {
+    const db = yield* Db
+    const rows = yield* db
+      .update(topic)
+      .set({
+        finalLabel: args.finalLabel,
+        finalValue: args.finalValue,
+        decidedBy: args.decidedBy,
+        decidedAt: args.decidedAt,
+      })
+      .where(and(eq(topic.id, args.topicId), eq(topic.roomId, args.roomId)))
+      .returning({ id: topic.id })
+    return rows.length > 0
+  }).pipe(Effect.orDie)
 
 /** The room's queue as a cold start needs it: topics still `queued` or `active`, in order. */
-export async function loadOpenTopics(
-  db: Executor,
-  args: { readonly roomId: number },
-): Promise<TopicRow[]> {
-  return db
-    .select()
-    .from(topic)
-    .where(and(eq(topic.roomId, args.roomId), inArray(topic.state, ['queued', 'active'])))
-    .orderBy(asc(topic.position), asc(topic.createdAt), asc(topic.id))
-}
+export const loadOpenTopics = (args: { readonly roomId: number }) =>
+  Effect.gen(function* () {
+    const db = yield* Db
+    return yield* db
+      .select()
+      .from(topic)
+      .where(and(eq(topic.roomId, args.roomId), inArray(topic.state, ['queued', 'active'])))
+      .orderBy(asc(topic.position), asc(topic.createdAt), asc(topic.id))
+  }).pipe(Effect.orDie)

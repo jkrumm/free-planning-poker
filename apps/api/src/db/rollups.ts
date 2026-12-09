@@ -6,10 +6,18 @@
  * and those peaks. The metric names are in `stat-metrics.ts`.
  */
 import { and, eq, inArray, sql, type SQL } from 'drizzle-orm'
-import type { Db, Executor } from './client.ts'
+import * as Effect from 'effect/Effect'
+import { Transactions } from 'basalt-server/effect'
+import { Db } from './client.ts'
 import { statDaily } from './schema.ts'
-import { addDays, type DayRange, mondayOf, workingWeeks } from './stat-calendar.ts'
-import { CUSTOM_DECK, cardDimension, hourDimension, JOB_METRICS, METRIC } from './stat-metrics.ts'
+import { addDays, type DayRange, mondayOf, workingWeeks } from '../core/stat-calendar.ts'
+import {
+  CUSTOM_DECK,
+  cardDimension,
+  hourDimension,
+  JOB_METRICS,
+  METRIC,
+} from '../core/stat-metrics.ts'
 import { rowsOf } from './sql.ts'
 
 export type StatRow = {
@@ -39,130 +47,134 @@ const unwrapped = (column: SQL) =>
 const num = (value: unknown): number => Number(value ?? 0)
 
 /** Every metric the job owns for one day, from the stored history. A day always has the scalar rows, a zero included. */
-export async function computeDay(db: Executor, day: string): Promise<StatRow[]> {
-  const { from, to } = span(day)
-  const query = async (statement: SQL) =>
-    rowsOf<Record<string, unknown>>(await db.execute(statement))
-  const [rounds = {}] = await query(sql`
+export const computeDay = (day: string) =>
+  Effect.gen(function* () {
+    const db = yield* Db
+    const { from, to } = span(day)
+    const query = (statement: SQL) =>
+      Effect.map(db.execute(statement), (result) => rowsOf<Record<string, unknown>>(result))
+    const [rounds = {}] = yield* query(sql`
     SELECT count(*) AS rounds, count(*) FILTER (WHERE consensus) AS consensus, count(DISTINCT room_id) AS rooms
     FROM fpp.round WHERE revealed_at >= ${from} AND revealed_at < ${to}`)
-  const hours = await query(sql`
+    const hours = yield* query(sql`
     SELECT extract(hour FROM revealed_at AT TIME ZONE 'UTC')::int AS hour, count(*) AS rounds
     FROM fpp.round WHERE revealed_at >= ${from} AND revealed_at < ${to} GROUP BY 1`)
-  // A round imported from v1 has no round_vote rows: its votes are the count of its summary.
-  const [votes = {}] = await query(sql`
+    // A round imported from v1 has no round_vote rows: its votes are the count of its summary.
+    const [votes = {}] = yield* query(sql`
     SELECT (SELECT count(*) FROM fpp.round_vote v JOIN fpp.round r ON r.id = v.round_id
             WHERE r.revealed_at >= ${from} AND r.revealed_at < ${to})
          + (SELECT coalesce(sum((${unwrapped(sql`summary`)}->>'count')::int), 0) FROM fpp.round
             WHERE summary IS NOT NULL AND revealed_at >= ${from} AND revealed_at < ${to}) AS votes`)
-  const cards = await query(sql`
+    const cards = yield* query(sql`
     SELECT ${unwrapped(sql`r.deck`)}->>'id' AS deck, e->>'label' AS label, sum((e->>'count')::int) AS votes
     FROM fpp.round r, jsonb_array_elements(${unwrapped(sql`r.distribution`)}) AS e
     WHERE r.revealed_at >= ${from} AND r.revealed_at < ${to} GROUP BY 1, 2`)
-  const [created = {}] = await query(sql`
+    const [created = {}] = yield* query(sql`
     SELECT count(*) AS rooms FROM fpp.room
     WHERE origin = 'v9' AND created_at >= ${from} AND created_at < ${to}`)
-  const [devices = {}] = await query(sql`
+    const [devices = {}] = yield* query(sql`
     SELECT count(*) AS estimators,
            count(*) FILTER (WHERE NOT EXISTS (
              SELECT 1 FROM fpp.visitor_day p WHERE p.visitor = v.visitor AND p.day < v.day)) AS fresh
     FROM fpp.visitor_day v WHERE v.day = ${day}::date`)
-  const out: StatRow[] = [
-    { metric: METRIC.rounds, dimension: '', value: num(rounds.rounds) },
-    { metric: METRIC.votes, dimension: '', value: num(votes.votes) },
-    { metric: METRIC.roundsConsensus, dimension: '', value: num(rounds.consensus) },
-    { metric: METRIC.roomsCreated, dimension: '', value: num(created.rooms) },
-    { metric: METRIC.roomsActive, dimension: '', value: num(rounds.rooms) },
-    { metric: METRIC.estimators, dimension: '', value: num(devices.estimators) },
-    { metric: METRIC.estimatorsNew, dimension: '', value: num(devices.fresh) },
-  ]
-  for (const hour of hours)
-    out.push({
-      metric: METRIC.roundsByHour,
-      dimension: hourDimension(num(hour.hour)),
-      value: num(hour.rounds),
-    })
-  const cardTotals = new Map<string, number>()
-  for (const card of cards) {
-    const dimension = cardDimension(String(card.deck), String(card.label))
-    cardTotals.set(dimension, (cardTotals.get(dimension) ?? 0) + num(card.votes))
-  }
-  for (const [dimension, value] of cardTotals)
-    out.push({ metric: METRIC.cardVotes, dimension, value })
-  return out.toSorted(
-    (a, b) => a.metric.localeCompare(b.metric) || a.dimension.localeCompare(b.dimension),
-  )
-}
+    const out: StatRow[] = [
+      { metric: METRIC.rounds, dimension: '', value: num(rounds.rounds) },
+      { metric: METRIC.votes, dimension: '', value: num(votes.votes) },
+      { metric: METRIC.roundsConsensus, dimension: '', value: num(rounds.consensus) },
+      { metric: METRIC.roomsCreated, dimension: '', value: num(created.rooms) },
+      { metric: METRIC.roomsActive, dimension: '', value: num(rounds.rooms) },
+      { metric: METRIC.estimators, dimension: '', value: num(devices.estimators) },
+      { metric: METRIC.estimatorsNew, dimension: '', value: num(devices.fresh) },
+    ]
+    for (const hour of hours)
+      out.push({
+        metric: METRIC.roundsByHour,
+        dimension: hourDimension(num(hour.hour)),
+        value: num(hour.rounds),
+      })
+    const cardTotals = new Map<string, number>()
+    for (const card of cards) {
+      const dimension = cardDimension(String(card.deck), String(card.label))
+      cardTotals.set(dimension, (cardTotals.get(dimension) ?? 0) + num(card.votes))
+    }
+    for (const [dimension, value] of cardTotals)
+      out.push({ metric: METRIC.cardVotes, dimension, value })
+    return out.toSorted(
+      (a, b) => a.metric.localeCompare(b.metric) || a.dimension.localeCompare(b.dimension),
+    )
+  }).pipe(Effect.orDie)
 
 /** Replaces the rows the job owns for `day`; rows of another owner stay. Run it inside a transaction. */
-async function replaceDay(
-  tx: Executor,
-  args: { readonly day: string; readonly rows: readonly StatRow[] },
-): Promise<void> {
-  await tx
-    .delete(statDaily)
-    .where(and(eq(statDaily.day, args.day), inArray(statDaily.metric, [...JOB_METRICS])))
-  if (args.rows.length === 0) return
-  await tx.insert(statDaily).values(args.rows.map((row) => ({ ...row, day: args.day })))
-}
+const replaceDay = (args: { readonly day: string; readonly rows: readonly StatRow[] }) =>
+  Effect.gen(function* () {
+    const db = yield* Db
+    yield* db
+      .delete(statDaily)
+      .where(and(eq(statDaily.day, args.day), inArray(statDaily.metric, [...JOB_METRICS])))
+    if (args.rows.length === 0) return
+    yield* db.insert(statDaily).values(args.rows.map((row) => ({ ...row, day: args.day })))
+  })
 
-export type ComputeDay = (db: Executor, day: string) => Promise<StatRow[]>
+export type ComputeDay = (day: string) => Effect.Effect<StatRow[], never, Db>
 
 /**
  * Rolls one day in one transaction, under an advisory lock so that two API containers overlapping in a handoff do not
  * both work: the one that cannot take the lock returns `false` at once and does nothing.
  */
-export async function rollupDay(
-  db: Db,
-  args: { readonly day: string; readonly compute?: ComputeDay },
-): Promise<boolean> {
-  return db.transaction(async (tx) => {
-    const [lock] = rowsOf<{ locked: boolean }>(
-      await tx.execute(
-        sql`SELECT pg_try_advisory_xact_lock(${LOCK_NAMESPACE}, ${LOCK_ROLLUP}) AS locked`,
-      ),
+export const rollupDay = (args: { readonly day: string; readonly compute?: ComputeDay }) =>
+  Effect.gen(function* () {
+    const transactions = yield* Transactions
+    return yield* transactions.run(
+      Effect.gen(function* () {
+        const db = yield* Db
+        const [lock] = rowsOf<{ locked: boolean }>(
+          yield* db.execute(
+            sql`SELECT pg_try_advisory_xact_lock(${LOCK_NAMESPACE}, ${LOCK_ROLLUP}) AS locked`,
+          ),
+        )
+        if (lock?.locked !== true) return false
+        const rows = yield* (args.compute ?? computeDay)(args.day)
+        yield* replaceDay({ day: args.day, rows })
+        return true
+      }),
     )
-    if (lock?.locked !== true) return false
-    const rows = await (args.compute ?? computeDay)(tx, args.day)
-    await replaceDay(tx, { day: args.day, rows })
-    return true
-  })
-}
+  }).pipe(Effect.orDie)
 
 /** Raises `day`'s peak of open tables to `open` where it is higher; one statement, so two containers can both write. */
-export async function recordOpenTables(
-  db: Executor,
-  args: { readonly day: string; readonly open: number },
-): Promise<void> {
-  await db.execute(sql`
+export const recordOpenTables = (args: { readonly day: string; readonly open: number }) =>
+  Effect.gen(function* () {
+    const db = yield* Db
+    yield* db.execute(sql`
     INSERT INTO fpp.stat_daily AS s (day, metric, dimension, value)
     VALUES (${args.day}::date, ${METRIC.tablesOpenPeak}, '', ${args.open})
     ON CONFLICT (day, metric, dimension) DO UPDATE SET value = greatest(s.value, excluded.value)`)
-}
+  }).pipe(Effect.orDie)
 
 /**
  * The first day a tick rolls: the latest day that has a `rounds` row (rolled again, as it may be half done), else the
  * first day any source holds, else today. Days after it up to today are rolled one by one, so a stopped job catches up and
  * on the first tick of a new day yesterday is rolled once more. Days the importer filled are older and stay as they are.
  */
-export async function firstDayToRoll(db: Executor, today: string): Promise<string> {
-  const [rolled] = rowsOf<{ day: string | null }>(
-    await db.execute(sql`
+export const firstDayToRoll = (today: string) =>
+  Effect.gen(function* () {
+    const db = yield* Db
+    const [rolled] = rowsOf<{ day: string | null }>(
+      yield* db.execute(sql`
       SELECT max(day)::text AS day FROM fpp.stat_daily
       WHERE metric = ${METRIC.rounds} AND dimension = '' AND day <= ${today}::date`),
-  )
-  if (typeof rolled?.day === 'string') return rolled.day
-  const [first] = rowsOf<{ day: string | null }>(
-    await db.execute(sql`
+    )
+    if (typeof rolled?.day === 'string') return rolled.day
+    const [first] = rowsOf<{ day: string | null }>(
+      yield* db.execute(sql`
       SELECT least(
         (SELECT (min(revealed_at) AT TIME ZONE 'UTC')::date FROM fpp.round),
         (SELECT min(day) FROM fpp.visitor_day),
         (SELECT (min(created_at) AT TIME ZONE 'UTC')::date FROM fpp.room WHERE origin = 'v9')
       )::text AS day`),
-  )
-  const day = first?.day ?? today
-  return day < today ? day : today
-}
+    )
+    const day = first?.day ?? today
+    return day < today ? day : today
+  }).pipe(Effect.orDie)
 
 /** Weeks of the `weeks` list, and the days of the heatmap and the week-over-week figures. */
 const WEEKS_SHOWN = 52
@@ -212,95 +224,94 @@ const change = (current: number, previous: number): number | null =>
   previous === 0 ? null : (current - previous) / previous
 
 /** The public figures, from `stat_daily` only. `today` is the UTC day the answer is for. */
-export async function readStats(
-  db: Executor,
-  args: { readonly today: string },
-): Promise<RolledStats> {
-  const firstWeek = addDays(mondayOf(args.today), -7 * (WEEKS_SHOWN - 1))
-  const spans = workingWeeks(args.today)
-  const query = async (statement: SQL) =>
-    rowsOf<Record<string, unknown>>(await db.execute(statement))
-  const totals = await query(sql`
+export const readStats = (args: { readonly today: string }) =>
+  Effect.gen(function* () {
+    const db = yield* Db
+    const firstWeek = addDays(mondayOf(args.today), -7 * (WEEKS_SHOWN - 1))
+    const spans = workingWeeks(args.today)
+    const query = (statement: SQL) =>
+      Effect.map(db.execute(statement), (result) => rowsOf<Record<string, unknown>>(result))
+    const totals = yield* query(sql`
     SELECT metric, sum(value) AS value FROM fpp.stat_daily
     WHERE dimension = '' AND metric IN (${METRIC.rounds}, ${METRIC.votes}, ${METRIC.roomsCreated}, ${METRIC.roundsConsensus})
     GROUP BY metric`)
-  const weekly = await query(sql`
+    const weekly = yield* query(sql`
     SELECT to_char(date_trunc('week', day::timestamp), 'YYYY-MM-DD') AS week, metric, sum(value) AS value
     FROM fpp.stat_daily
     WHERE dimension = '' AND metric IN (${METRIC.rounds}, ${METRIC.roundsConsensus}) AND day >= ${firstWeek}::date
     GROUP BY 1, 2`)
-  const cards = await query(sql`
+    const cards = yield* query(sql`
     SELECT split_part(dimension, '/', 1) AS deck, substr(dimension, strpos(dimension, '/') + 1) AS label, sum(value) AS value
     FROM fpp.stat_daily WHERE metric = ${METRIC.cardVotes} GROUP BY dimension`)
-  const heat = await query(sql`
+    const heat = yield* query(sql`
     SELECT extract(isodow FROM day)::int AS weekday, dimension AS hour, sum(value) AS value
     FROM fpp.stat_daily WHERE metric = ${METRIC.roundsByHour} AND day >= ${firstWeek}::date
     GROUP BY 1, 2`)
-  const recent = await query(sql`
+    const recent = yield* query(sql`
     SELECT day::text AS day, metric, value FROM fpp.stat_daily
     WHERE dimension = '' AND metric IN (${METRIC.rounds}, ${METRIC.votes}, ${METRIC.roomsCreated})
       AND day >= ${spans.previous.from}::date AND day <= ${spans.current.to}::date`)
 
-  const peaks = await query(sql`
+    const peaks = yield* query(sql`
     SELECT day::text AS day, value FROM fpp.stat_daily
     WHERE metric = ${METRIC.tablesOpenPeak} AND dimension = ''
       AND day >= ${addDays(args.today, 1 - PEAK_DAYS_SHOWN)}::date AND day <= ${args.today}::date
     ORDER BY day`)
 
-  const total = (metric: string) => num(totals.find((row) => row.metric === metric)?.value)
-  const rounds = total(METRIC.rounds)
-  const consensusRounds = total(METRIC.roundsConsensus)
+    const total = (metric: string) => num(totals.find((row) => row.metric === metric)?.value)
+    const rounds = total(METRIC.rounds)
+    const consensusRounds = total(METRIC.roundsConsensus)
 
-  const weeks = Array.from({ length: WEEKS_SHOWN }, (_, index) => {
-    const week = addDays(firstWeek, 7 * index)
-    const of = (metric: string) =>
-      num(weekly.find((row) => row.week === week && row.metric === metric)?.value)
-    return { week, rounds: of(METRIC.rounds), consensus: of(METRIC.roundsConsensus) }
-  })
+    const weeks = Array.from({ length: WEEKS_SHOWN }, (_, index) => {
+      const week = addDays(firstWeek, 7 * index)
+      const of = (metric: string) =>
+        num(weekly.find((row) => row.week === week && row.metric === metric)?.value)
+      return { week, rounds: of(METRIC.rounds), consensus: of(METRIC.roundsConsensus) }
+    })
 
-  const heatmap = Array.from({ length: 7 * 24 }, (_, index) => {
-    const weekday = Math.floor(index / 24) + 1
-    const hour = index % 24
-    const key = hourDimension(hour)
-    const cell = heat.find((row) => num(row.weekday) === weekday && row.hour === key)
-    return { weekday, hour, rounds: num(cell?.value) }
-  })
+    const heatmap = Array.from({ length: 7 * 24 }, (_, index) => {
+      const weekday = Math.floor(index / 24) + 1
+      const hour = index % 24
+      const key = hourDimension(hour)
+      const cell = heat.find((row) => num(row.weekday) === weekday && row.hour === key)
+      return { weekday, hour, rounds: num(cell?.value) }
+    })
 
-  const recentRows = recent.map((row) => ({
-    day: String(row.day),
-    metric: String(row.metric),
-    value: num(row.value),
-  }))
-  const current = figures(recentRows, spans.current)
-  const previous = figures(recentRows, spans.previous)
+    const recentRows = recent.map((row) => ({
+      day: String(row.day),
+      metric: String(row.metric),
+      value: num(row.value),
+    }))
+    const current = figures(recentRows, spans.current)
+    const previous = figures(recentRows, spans.previous)
 
-  return {
-    totals: {
-      rounds,
-      votes: total(METRIC.votes),
-      roomsCreated: total(METRIC.roomsCreated),
-      consensusRounds,
-    },
-    consensusRate: rounds === 0 ? null : consensusRounds / rounds,
-    weeks,
-    cards: cards
-      .filter((row) => row.label !== '' && row.deck !== CUSTOM_DECK)
-      .map((row) => ({ deck: String(row.deck), label: String(row.label), votes: num(row.value) }))
-      .toSorted(
-        (a, b) =>
-          a.deck.localeCompare(b.deck) || b.votes - a.votes || a.label.localeCompare(b.label),
-      ),
-    heatmap,
-    tablesOpenByDay: peaks.map((row) => ({ day: String(row.day), peak: num(row.value) })),
-    weekOverWeek: {
-      workingDays: spans.workingDays,
-      current,
-      previous,
-      change: {
-        rounds: change(current.rounds, previous.rounds),
-        votes: change(current.votes, previous.votes),
-        roomsCreated: change(current.roomsCreated, previous.roomsCreated),
+    return {
+      totals: {
+        rounds,
+        votes: total(METRIC.votes),
+        roomsCreated: total(METRIC.roomsCreated),
+        consensusRounds,
       },
-    },
-  }
-}
+      consensusRate: rounds === 0 ? null : consensusRounds / rounds,
+      weeks,
+      cards: cards
+        .filter((row) => row.label !== '' && row.deck !== CUSTOM_DECK)
+        .map((row) => ({ deck: String(row.deck), label: String(row.label), votes: num(row.value) }))
+        .toSorted(
+          (a, b) =>
+            a.deck.localeCompare(b.deck) || b.votes - a.votes || a.label.localeCompare(b.label),
+        ),
+      heatmap,
+      tablesOpenByDay: peaks.map((row) => ({ day: String(row.day), peak: num(row.value) })),
+      weekOverWeek: {
+        workingDays: spans.workingDays,
+        current,
+        previous,
+        change: {
+          rounds: change(current.rounds, previous.rounds),
+          votes: change(current.votes, previous.votes),
+          roomsCreated: change(current.roomsCreated, previous.roomsCreated),
+        },
+      },
+    } satisfies RolledStats
+  }).pipe(Effect.orDie)

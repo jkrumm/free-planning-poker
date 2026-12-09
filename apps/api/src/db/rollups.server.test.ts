@@ -1,45 +1,31 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { sql } from 'drizzle-orm'
 import { Effect } from 'effect'
-import { startTestDatabase, type TestDatabase } from 'basalt-server/test'
 import { createApp } from '../http/app.ts'
 import { HEALTHY, NO_BROWSER_LOGS, NO_MESSAGES, NO_ROOMS } from '../../test/support.ts'
+import { connect, startDb, type DbClient, type TestDb } from '../../test/db.ts'
 import { postgresStats } from '../app/stats.ts'
 import { rollupTick } from '../jobs/rollup.ts'
-import { createDb, runMigrations } from './client.ts'
-import type { DbClient } from './client.ts'
-import { DbDefect, type Database } from './resilience.ts'
 import { computeDay, readStats, recordOpenTables, rollupDay } from './rollups.ts'
 import { rowsOf } from './sql.ts'
-import { METRIC } from './stat-metrics.ts'
+import { METRIC } from '../core/stat-metrics.ts'
 import { upsertDailyStat } from './visitors.ts'
-import { addDays } from './stat-calendar.ts'
+import { addDays } from '../core/stat-calendar.ts'
 import { EXPECTED, FIXTURE_DAYS, seedFixture, type DayFigures } from '../../test/stat-fixture.ts'
 
-const MIGRATIONS = new URL('../../drizzle', import.meta.url).pathname
-
-let cluster: TestDatabase
-let client: DbClient
+let client: TestDb
 const clients: DbClient[] = []
 
 const at = (iso: string) => () => new Date(iso)
 
-const databaseOf = (on: DbClient): Database => ({
-  run: (work) =>
-    Effect.tryPromise({ try: () => work(on.db), catch: (cause) => new DbDefect({ cause }) }),
-})
-
 beforeAll(async () => {
-  cluster = await startTestDatabase()
-  client = createDb({ url: cluster.url })
-  clients.push(client)
-  await runMigrations(client.db, MIGRATIONS)
+  client = await startDb({ max: 4 })
   await seedFixture(client)
 }, 60_000)
 
 afterAll(async () => {
   await Promise.all(clients.map((one) => one.close()))
-  await cluster?.stop()
+  await client?.stop()
 })
 
 type StatRow = { day: string; metric: string; dimension: string; value: number }
@@ -77,11 +63,11 @@ function figuresOf(rows: readonly StatRow[], day: string): DayFigures {
 
 describe('the daily rollup', () => {
   test('rolls ten seeded days into exactly the hand-counted rows, and a second run changes nothing', async () => {
-    for (const day of FIXTURE_DAYS) expect(await rollupDay(client.db, { day })).toBe(true)
+    for (const day of FIXTURE_DAYS) expect(await client.run(rollupDay({ day }))).toBe(true)
     const first = await statRows()
     for (const day of FIXTURE_DAYS) expect(figuresOf(first, day)).toEqual(EXPECTED[day]!)
 
-    for (const day of FIXTURE_DAYS) expect(await rollupDay(client.db, { day })).toBe(true)
+    for (const day of FIXTURE_DAYS) expect(await client.run(rollupDay({ day }))).toBe(true)
     expect(await statRows()).toEqual(first)
     // Seven scalars a day, the sparse hours and the cards.
     const sparse = Object.values(EXPECTED).reduce(
@@ -92,29 +78,33 @@ describe('the daily rollup', () => {
   })
 
   test('a day is the UTC day: a round at exactly midnight belongs to the day it opens', async () => {
-    const rows = await computeDay(client.db, '2026-06-04')
+    const rows = await client.run(computeDay('2026-06-04'))
     expect(rows.find((row) => row.metric === METRIC.rounds)?.value).toBe(1)
     expect(
-      await computeDay(client.db, '2026-06-03').then(
-        (r) => r.find((x) => x.metric === METRIC.rounds)?.value,
-      ),
+      await client
+        .run(computeDay('2026-06-03'))
+        .then((r) => r.find((x) => x.metric === METRIC.rounds)?.value),
     ).toBe(2)
   })
 
   test("replacing a day leaves the importer's rows and drops a dimension that is gone", async () => {
-    await upsertDailyStat(client.db, {
-      day: '2026-06-01',
-      metric: METRIC.pageViews,
-      dimension: '/',
-      value: 7,
-    })
-    await upsertDailyStat(client.db, {
-      day: '2026-06-01',
-      metric: METRIC.cardVotes,
-      dimension: 'fibonacci/99',
-      value: 1,
-    })
-    await rollupDay(client.db, { day: '2026-06-01' })
+    await client.run(
+      upsertDailyStat({
+        day: '2026-06-01',
+        metric: METRIC.pageViews,
+        dimension: '/',
+        value: 7,
+      }),
+    )
+    await client.run(
+      upsertDailyStat({
+        day: '2026-06-01',
+        metric: METRIC.cardVotes,
+        dimension: 'fibonacci/99',
+        value: 1,
+      }),
+    )
+    await client.run(rollupDay({ day: '2026-06-01' }))
     const rows = await statRows(sql`day = '2026-06-01'`)
     expect(rows.find((row) => row.metric === METRIC.pageViews)?.value).toBe(7)
     expect(rows.some((row) => row.dimension === 'fibonacci/99')).toBe(false)
@@ -125,16 +115,16 @@ describe('the daily rollup', () => {
 
 describe('the open tables', () => {
   test("a day keeps its highest sample, the rollup leaves it, and the answer lists the last 30 days' peaks", async () => {
-    const sample = (day: string, open: number) => recordOpenTables(client.db, { day, open })
+    const sample = (day: string, open: number) => client.run(recordOpenTables({ day, open }))
     await sample('2026-05-11', 9)
     await sample('2026-05-12', 2)
     await sample('2026-06-09', 3)
     await sample('2026-06-09', 7)
     await sample('2026-06-09', 5)
     await sample('2026-06-10', 0)
-    await rollupDay(client.db, { day: '2026-06-09' })
+    await client.run(rollupDay({ day: '2026-06-09' }))
 
-    const stats = await readStats(client.db, { today: '2026-06-10' })
+    const stats = await client.run(readStats({ today: '2026-06-10' }))
     expect(stats.tablesOpenByDay).toEqual([
       { day: '2026-05-12', peak: 2 },
       { day: '2026-06-09', peak: 7 },
@@ -147,8 +137,7 @@ describe('the open tables', () => {
 describe('the tick', () => {
   test('fills the days it missed, then rolls today, and yesterday once more after midnight', async () => {
     await client.db.execute(sql`DELETE FROM fpp.stat_daily`)
-    const database = databaseOf(client)
-    const tick = (iso: string) => Effect.runPromise(rollupTick({ database, now: at(iso) }))
+    const tick = (iso: string) => client.run(rollupTick({ now: at(iso) }))
 
     expect(await tick('2026-06-10T12:00:00Z')).toEqual({
       days: [...FIXTURE_DAYS],
@@ -170,10 +159,8 @@ describe('the tick', () => {
   })
 
   test('two runners on one database: while one rolls a day the other does nothing', async () => {
-    const other = createDb({ url: cluster.url, max: 3 })
+    const other = connect(client.url, { max: 3 })
     clients.push(other)
-    const a = databaseOf(client)
-    const b = databaseOf(other)
     const now = at('2026-06-13T10:00:00Z')
 
     let entered!: () => void
@@ -183,27 +170,29 @@ describe('the tick', () => {
     let ranByA = 0
     let ranByB = 0
 
-    const first = Effect.runPromise(
+    const first = client.run(
       rollupTick({
-        database: a,
         now,
-        compute: async (db, day) => {
-          ranByA += 1
-          entered()
-          await gate
-          return computeDay(db, day)
-        },
+        compute: (day) =>
+          Effect.flatMap(
+            Effect.promise(async () => {
+              ranByA += 1
+              entered()
+              await gate
+            }),
+            () => computeDay(day),
+          ),
       }),
     )
     await inside
-    const second = await Effect.runPromise(
+    const second = await other.run(
       rollupTick({
-        database: b,
         now,
-        compute: async (db, day) => {
-          ranByB += 1
-          return computeDay(db, day)
-        },
+        compute: (day) =>
+          Effect.suspend(() => {
+            ranByB += 1
+            return computeDay(day)
+          }),
       }),
     )
     expect(second).toEqual({ days: [], contended: true })
@@ -213,7 +202,7 @@ describe('the tick', () => {
     expect(ranByA).toBe(1)
 
     // The lock is released with the transaction: the other runner works at its next tick.
-    expect(await Effect.runPromise(rollupTick({ database: b, now }))).toEqual({
+    expect(await other.run(rollupTick({ now }))).toEqual({
       days: ['2026-06-13'],
       contended: false,
     })
@@ -222,8 +211,8 @@ describe('the tick', () => {
 
 describe('the public figures', () => {
   test('totals, weeks, cards, heatmap and week over week from the rolled days', async () => {
-    for (const day of FIXTURE_DAYS) await rollupDay(client.db, { day })
-    const stats = await readStats(client.db, { today: '2026-06-10' })
+    for (const day of FIXTURE_DAYS) await client.run(rollupDay({ day }))
+    const stats = await client.run(readStats({ today: '2026-06-10' }))
     expect(stats.totals).toEqual({ rounds: 10, votes: 23, roomsCreated: 2, consensusRounds: 5 })
     expect(stats.consensusRate).toBe(0.5)
     expect(stats.weeks).toHaveLength(52)
@@ -268,13 +257,13 @@ describe('the public figures', () => {
   })
 
   test('week over week is null where the previous span has nothing', async () => {
-    const stats = await readStats(client.db, { today: '2026-06-02' })
+    const stats = await client.run(readStats({ today: '2026-06-02' }))
     expect(stats.weekOverWeek.previous.rounds).toBe(0)
     expect(stats.weekOverWeek.change.rounds).toBeNull()
   })
 
   test('answers over a year of rollups, and the time it takes is printed', async () => {
-    const year = createDb({ url: cluster.url, max: 2 })
+    const year = connect(client.url, { max: 2 })
     clients.push(year)
     await year.db.execute(sql`DELETE FROM fpp.stat_daily`)
     const last = '2026-06-10'
@@ -300,7 +289,7 @@ describe('the public figures', () => {
     ) as [{ n: string }]
 
     const stats = postgresStats({
-      database: databaseOf(year),
+      run: year.run,
       now: () => new Date(`${last}T12:00:00Z`),
       tablesOpen: () => 0,
       failed: (error) => {

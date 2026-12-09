@@ -75,7 +75,7 @@ describe('checkBoundaries', () => {
         'packages/room-core/src/fx.ts': "import { Effect } from 'effect'\n",
       }),
     ).toEqual([
-      'packages/room-core/src/fx.ts: effect is imported in apps/api/src/app, src/db, src/jobs and infra only (effect)',
+      'packages/room-core/src/fx.ts: effect is imported in apps/api/src/app, src/db, src/jobs, apps/api/test and infra only (effect)',
     ])
   })
 

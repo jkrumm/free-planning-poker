@@ -5,12 +5,16 @@
  */
 import type { History, RoomKey } from '@fpp/room-core/server'
 import type { Topic } from '@fpp/room-core/types'
-import { Effect } from 'effect'
-import { type Database, type DbError, retryWhileDown, serialQueue } from './resilience.ts'
+import * as Effect from 'effect/Effect'
+import { serialQueue } from '../core/serial-queue.ts'
+import { toDate } from '../core/time.ts'
+import { type DbError, guarded, retryWhileDown } from './resilience.ts'
+import { type DbServices, type Run, transact } from './run.ts'
 import { type RoomUpdate, updateRoom } from './rooms.ts'
 import { insertRound } from './rounds.ts'
 import { type QueueTopic, recordDecision, writeQueue } from './topics.ts'
-import { hashVisitor, recordEstimatingDay } from './visitors.ts'
+import { hashVisitor } from '../core/visitor.ts'
+import { recordEstimatingDay } from './visitors.ts'
 
 export type PostgresHistory = History & {
   readonly idle: () => Promise<void>
@@ -38,20 +42,18 @@ const queueTopic = (topic: Topic, position: number): QueueTopic => ({
 })
 
 export function postgresHistory(deps: {
-  readonly database: Database
+  readonly run: Run
   /** The server secret of the device hash (`VISITOR_KEY`). */
   readonly visitorKey: string
   readonly now: () => Date
 }): PostgresHistory {
-  const { database, now } = deps
+  const { run, now } = deps
   const queue = serialQueue()
   const written = new Map<RoomKey, Written>()
   const stop = new AbortController()
 
-  const write = (key: string, effect: Effect.Effect<unknown, DbError>): Promise<void> =>
-    queue.run(key, () =>
-      Effect.runPromise(retryWhileDown(effect).pipe(Effect.asVoid), { signal: stop.signal }),
-    )
+  const write = (key: string, effect: Effect.Effect<unknown, DbError, DbServices>): Promise<void> =>
+    queue.run(key, () => run(retryWhileDown(effect).pipe(Effect.asVoid), stop.signal))
 
   return {
     room: (key, entry) => {
@@ -80,11 +82,13 @@ export function postgresHistory(deps: {
       const roomId = Number(key)
       return write(
         key,
-        database.run((db) =>
-          db.transaction(async (tx) => {
-            if (rowChanged) await updateRoom(tx, { roomId, row: update, now: now() })
-            await writeQueue(tx, { roomId, topics: changed, removed })
-          }),
+        guarded(
+          transact(
+            Effect.gen(function* () {
+              if (rowChanged) yield* updateRoom({ roomId, row: update, now: now() })
+              yield* writeQueue({ roomId, topics: changed, removed })
+            }),
+          ),
         ),
       ).catch((error: unknown) => {
         // What this room's row holds is no longer known: its next change writes it whole.
@@ -95,8 +99,8 @@ export function postgresHistory(deps: {
     round: (key, { result, round }) =>
       write(
         key,
-        database.run((db) =>
-          insertRound(db, {
+        guarded(
+          insertRound({
             round: {
               id: round.id,
               roomId: Number(key),
@@ -104,8 +108,8 @@ export function postgresHistory(deps: {
               no: round.no,
               attempt: round.attempt,
               deck: { id: result.round.deck },
-              startedAt: new Date(round.startedAt),
-              revealedAt: new Date(round.revealedAt),
+              startedAt: toDate(round.startedAt),
+              revealedAt: toDate(round.revealedAt),
               players: round.players,
               spectators: round.spectators,
               distribution: result.round.distribution,
@@ -123,23 +127,20 @@ export function postgresHistory(deps: {
     decision: (key, result) =>
       write(
         key,
-        database.run((db) =>
-          recordDecision(db, {
+        guarded(
+          recordDecision({
             roomId: Number(key),
             topicId: result.topic.id,
             finalLabel: result.final.label,
             finalValue: result.final.value,
             decidedBy: result.final.decidedBy,
-            decidedAt: new Date(result.at),
+            decidedAt: toDate(result.at),
           }),
         ),
       ),
     estimatingDay: ({ day, device }) => {
       const visitor = hashVisitor({ key: deps.visitorKey, deviceId: device })
-      return write(
-        VISITORS,
-        database.run((db) => recordEstimatingDay(db, { day, visitor })),
-      )
+      return write(VISITORS, guarded(recordEstimatingDay({ day, visitor })))
     },
     idle: queue.idle,
     abort: () => stop.abort(),
