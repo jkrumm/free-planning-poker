@@ -154,7 +154,8 @@ function CountdownRing({ left }: { readonly left: number }) {
 /**
  * Another person's plate is the trigger of their menu: one row of emoji to throw at them, each named for the person,
  * and Remove under it as an item of its own. A phone gets the same content as a drawer; a menu with no trigger of its
- * own would draw that drawer unpositioned and invisible (the sheet branch of basalt-ui's Menu drops its anchor).
+ * own would draw that drawer unpositioned and invisible (the sheet branch of basalt-ui's Menu drops its anchor,
+ * upstream issue_6160; a later row deletes this seam once the fix ships).
  */
 function SeatMenu({
   seat,
