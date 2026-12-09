@@ -7,8 +7,16 @@ describe('headersFile', () => {
     expect(headersFile('beta')).toContain('  X-Robots-Tag: noindex\n')
   })
 
-  test('production sets no robots header', () => {
-    expect(headersFile('production')).not.toContain('X-Robots-Tag')
+  test('production sets noindex on the Markdown twins and llms.txt only', () => {
+    const production = headersFile('production')
+    expect(production.split('\n').filter((line) => line !== '' && !line.startsWith(' '))).toEqual([
+      '/*',
+      '/*.md',
+      '/llms.txt',
+    ])
+    expect(production.split('/*.md')[1]).toContain('  X-Robots-Tag: noindex\n')
+    expect(production.split('/llms.txt')[1]).toContain('  X-Robots-Tag: noindex\n')
+    expect(production.split('/*.md')[0]).not.toContain('X-Robots-Tag')
   })
 
   test('both carry every security header of the API route', () => {

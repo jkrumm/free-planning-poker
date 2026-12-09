@@ -68,7 +68,7 @@ describe('production, where every translation is a draft', () => {
   test('no page names or links another language, and neither does the sitemap', async () => {
     for (const { file, html } of await pages('production')) {
       expect(html, file).not.toContain('hreflang')
-      expect(html, file).not.toContain('og:locale:alternate')
+      expect(html.includes('og:locale:alternate'), file).toBe(false)
       expect(html, file).not.toMatch(
         /href="(?:https:\/\/free-planning-poker\.com)?\/(?:de|es|fr|zh|pt-br)["/#]/,
       )
