@@ -58,6 +58,7 @@ function roomStore(env: AppEnv, slug: string) {
   let client: RoomClient | null = null
   let listeners = 0
   let unwatch: (() => void) | null = null
+  let unhold: (() => void) | null = null
   const funnel = createFunnel(
     (run) => void env.ports.timers.setTimeout(run, DECISION_AFTER_REVEAL_MS),
   )
@@ -91,6 +92,7 @@ function roomStore(env: AppEnv, slug: string) {
       if (client === null) {
         const opened = open()
         client = opened
+        unhold = env.tabs.hold(slug)
         unwatch = opened.state.subscribe(() => {
           note()
           funnel.view(opened.state.getSnapshot().view)
@@ -106,6 +108,8 @@ function roomStore(env: AppEnv, slug: string) {
         if (listeners > 0) return
         unwatch?.()
         unwatch = null
+        unhold?.()
+        unhold = null
         client?.dispose()
         client = null
       }

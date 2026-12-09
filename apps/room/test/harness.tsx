@@ -313,6 +313,8 @@ export async function openSeat(
     }>
     /** The system's share sheet; a device without one is the default. */
     readonly share?: AppEnv['share']
+    /** Whether another tab of this device sits in the room too: Home then keeps the seat. */
+    readonly otherTab?: boolean
     /** Whether the system asks for reduced motion; it does by default, so nothing waits on an animation. */
     readonly reducedMotion?: boolean
     /** The client's lookup before `hello`; a seat without one connects at once. */
@@ -426,6 +428,7 @@ export async function openSeat(
     shortLandscape: () => options.screen?.read().short ?? false,
     windowWidth: () => options.screen?.read().width ?? Number.POSITIVE_INFINITY,
     watchSystem: options.screen?.watch ?? (() => () => {}),
+    tabs: { hold: () => () => {}, elsewhere: async () => options.otherTab ?? false },
     newAvatar: () => 'seed',
     reload: () => {},
     telemetry,

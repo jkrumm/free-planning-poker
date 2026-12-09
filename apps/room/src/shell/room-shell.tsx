@@ -40,6 +40,9 @@ const TableSlide = deferred(() => import('./panel-rail/rail-panel.tsx'), 'TableS
 /** How long a passing notice stays above the table. */
 const NOTICE_MS = 6_000
 
+/** How long the way home waits for the room to answer a leave before it goes on: a dead connection never holds the page. */
+const HOME_LEAVE_MS = 1_000
+
 /** What the live region says when the connection changes. */
 const SAID = {
   connecting: msg`Connecting to the room…`,
@@ -164,6 +167,25 @@ export function RoomShell(props: {
     for (const gate of gates.current) if (gate(command, () => send(command))) return
     await send(command)
   }
+  // Home is a deliberate leave, as the People panel's button is: the others read "left", not a seat held as lost. Another
+  // tab of this device that sits in the room keeps the seat, since a leave would end it there too.
+  const leaveForHome =
+    status === 'live' && view !== null
+      ? async () => {
+          let gaveUp = false
+          const bound = Promise.withResolvers<void>()
+          const handle = timers.setTimeout(bound.resolve, HOME_LEAVE_MS)
+          const leave = async () => {
+            if (await env.tabs.elsewhere(props.slug)) return
+            setLeaving(true)
+            const result = await room.send({ type: 'seat.leave', payload: {} })
+            gaveUp = result.ok || result.reason === 'lost'
+          }
+          await Promise.race([leave(), bound.promise])
+          timers.clearTimeout(handle)
+          void navigate({ to: '/room', replace: gaveUp })
+        }
+      : null
   const open = OPEN_STATUSES.has(status) && view !== null
   // The rail's panels are a room's: while a status covers the table the settings are the sheet, and the other panels
   // wait for the room.
@@ -193,6 +215,7 @@ export function RoomShell(props: {
     self: view?.seats.find((seat) => seat.index === view.self),
     room,
     run,
+    leaveForHome,
     addGate: (gate) => {
       gates.current.add(gate)
       return () => void gates.current.delete(gate)

@@ -486,6 +486,7 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
       addEventListener('resize', listener)
       return () => removeEventListener('resize', listener)
     },
+    tabs: { hold: () => () => {}, elsewhere: async () => false },
     newAvatar: () => 'seed',
     reload: () => {},
     // No endpoint: the harness records and sends nothing.
