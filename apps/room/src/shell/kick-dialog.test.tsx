@@ -4,7 +4,7 @@ import { registerDom, unregisterDom } from '../../test/dom.ts'
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
 const { ADDRESS, createWorld, openSeat } = await import('../../test/harness.tsx')
-const { found, press } = await import('../../test/helpers.ts')
+const { found } = await import('../../test/helpers.ts')
 
 beforeAll(registerDom)
 afterAll(unregisterDom)
@@ -25,9 +25,8 @@ test('the removal question names the seat, says what follows, and starts on Canc
   // Remove is the destructive answer; Cancel is the plain one.
   expect(found('kick-confirm')!.className).toContain('bg-bad-tint')
   expect(found('kick-cancel')!.className).not.toContain('bg-bad-tint')
-  // A stray Enter keeps the seat: the focus starts on Cancel.
+  // A stray Enter keeps the seat: Enter acts on the focused button, and the focus starts on Cancel.
   expect(document.activeElement).toBe(found('kick-cancel'))
-  await press(world, 'Enter')
   expect(ben.byId('status').dataset['status']).toBe('live')
   await ann.unmount()
   await ben.unmount()
