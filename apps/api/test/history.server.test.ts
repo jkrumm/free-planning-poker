@@ -4,8 +4,13 @@
  */
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'bun:test'
 import { sql } from 'drizzle-orm'
+import { Effect, Tracer } from 'effect'
+import type { RoomRuntime } from '@fpp/room-core/server'
 import { freePort, startTestDatabase, type TestDatabase, until } from 'basalt-server/test'
 import type { DbClient } from './db.ts'
+import { postgresRooms } from '../src/app/rooms.ts'
+import { bookName } from '../src/db/addresses.ts'
+import type { Run } from '../src/db/run.ts'
 import { SUMMARY_CSV_COLUMNS, TOPICS_CSV_COLUMNS } from '../src/http/history.format.ts'
 import { createRoom, prepare, query, roomIdOf, startApi } from './api.ts'
 import { join, type TestClient } from './contract/client.ts'
@@ -338,6 +343,47 @@ describe('rounds from v1', () => {
     })
     const md = await (await read(slug, 'summary', 'markdown', token)).text()
     expect(md).toContain('| (untitled) | open | 2–13 | 1 | 1m 30s |')
+  })
+})
+
+describe('what a history read asks Postgres', () => {
+  /** The room routes on the test's pool, with every SQL statement's span counted. */
+  function counted() {
+    const statements: string[] = []
+    const tracer = Tracer.make({
+      span: (options) => {
+        // The SQL client opens one span of kind `client` per statement it sends.
+        if (options.kind === 'client') statements.push(options.name)
+        return new Tracer.NativeSpan(options)
+      },
+    })
+    const run: Run = (effect) => db.run(effect.pipe(Effect.withTracer(tracer)))
+    const rooms = postgresRooms({
+      run,
+      ids: { bytes: (length) => new Uint8Array(length), newId: () => crypto.randomUUID() },
+      now: () => new Date(),
+      // A seat is proven and the room has left memory since, so the answer's room comes from Postgres.
+      runtime: () => ({ seatOf: () => 0, inspect: () => undefined }) as unknown as RoomRuntime,
+      exhausted: () => {},
+      failed: (error) => {
+        throw error
+      },
+    })
+    return { rooms, statements }
+  }
+
+  test('three statements, and an old address answers with the room name and primary address', async () => {
+    const slug = await createRoom(api)
+    const roomId = await roomIdOf(db, slug)
+    await db.run(bookName({ roomId, name: 'history-reads', now: new Date() }))
+    await db.db.execute(sql`UPDATE fpp.room SET name = 'History reads' WHERE id = ${roomId}`)
+    const { rooms, statements } = counted()
+    const answer = await rooms.api.topics({ slug, token: 'any' })
+    expect(answer).toMatchObject({
+      ok: true,
+      body: { room: { slug: 'history-reads', name: 'History reads' }, topics: [] },
+    })
+    expect(statements).toHaveLength(3)
   })
 })
 

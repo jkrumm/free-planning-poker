@@ -96,8 +96,11 @@ export const listTopics = (args: { readonly roomId: number }) =>
       { concurrency: 'unbounded' },
     )
     const votesOf = new Map<string, RoundVoteRow[]>()
-    for (const { vote } of votes)
-      votesOf.set(vote.roundId, [...(votesOf.get(vote.roundId) ?? []), vote])
+    for (const { vote } of votes) {
+      const seen = votesOf.get(vote.roundId)
+      if (seen === undefined) votesOf.set(vote.roundId, [vote])
+      else seen.push(vote)
+    }
     return history.map((row) => ({
       ...row,
       rounds: row.rounds.map((entry) => ({ ...entry, votes: votesOf.get(entry.id) ?? [] })),
