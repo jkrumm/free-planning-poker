@@ -24,7 +24,7 @@ import {
 import { createFormat } from 'basalt-ui'
 import { Button, Pressable } from 'basalt-ui/ui/button'
 import { ButtonGroup } from 'basalt-ui/ui/control-group'
-import { Menu, MenuContent, MenuItem, MenuSeparator } from 'basalt-ui/ui/menu'
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from 'basalt-ui/ui/menu'
 import { ScrollArea } from 'basalt-ui/ui/scroll-area'
 import {
   SPECIAL_CARDS,
@@ -148,6 +148,54 @@ function CountdownRing({ left }: { readonly left: number }) {
         style={{ '--left': Math.round(left * 100) } as Vars}
       />
     </svg>
+  )
+}
+
+/**
+ * Another person's plate is the trigger of their menu: one row of emoji to throw at them, each named for the person,
+ * and Remove under it as an item of its own. A phone gets the same content as a drawer; a menu with no trigger of its
+ * own would draw that drawer unpositioned and invisible (the sheet branch of basalt-ui's Menu drops its anchor).
+ */
+function SeatMenu({
+  seat,
+  name,
+  playful,
+  messages,
+  onIntent,
+}: Pick<TableProps, 'messages' | 'onIntent'> & {
+  readonly seat: SeatIndex
+  readonly name: string
+  readonly playful: boolean
+}) {
+  const { remove, react, reactions } = messages
+  return (
+    <Menu>
+      <MenuTrigger render={<Pressable className="w-full" aria-label={name} />} />
+      <MenuContent>
+        {playful ? (
+          <div className="grid grid-flow-col auto-cols-fr gap-1">
+            {reactions.map((emoji) => (
+              <MenuItem
+                key={emoji}
+                aria-label={react({ emoji, name })}
+                className="justify-center"
+                onClick={() => onIntent({ type: 'react', emoji, to: seat })}
+              >
+                <span className="text-lg">{emoji}</span>
+              </MenuItem>
+            ))}
+          </div>
+        ) : null}
+        {remove === undefined ? null : (
+          <>
+            {playful ? <MenuSeparator /> : null}
+            <MenuItem destructive onClick={() => onIntent({ type: 'kick', seat })}>
+              {remove(name)}
+            </MenuItem>
+          </>
+        )}
+      </MenuContent>
+    </Menu>
   )
 }
 
@@ -290,13 +338,6 @@ function Felt({
   const format = useMemo(() => createFormat({ locale: messages.locale }), [messages.locale])
   const decideId = useId()
   const words = messages.result
-  // The plate whose menu is open, and the element it opens from.
-  const [menu, setMenu] = useState<{
-    readonly seat: SeatIndex
-    readonly name: string
-    readonly anchor: HTMLElement
-  } | null>(null)
-
   // The result beside the table, widened over the felt until the next round (a reset starts one too, with a new id).
   const [expanded, setExpanded] = useState(false)
   const [expandedIn, setExpandedIn] = useState(round.id)
@@ -567,13 +608,12 @@ function Felt({
               {self || (messages.remove === undefined && !playful) ? null : (
                 // The plate of another person opens their menu: throw something at them, or remove them from the room.
                 <span className={styles.plateHit}>
-                  <Pressable
-                    className="w-full"
-                    aria-haspopup="menu"
-                    aria-label={seat.name}
-                    onClick={(event) =>
-                      setMenu({ seat: seat.index, name: seat.name, anchor: event.currentTarget })
-                    }
+                  <SeatMenu
+                    seat={seat.index}
+                    name={seat.name}
+                    playful={playful}
+                    messages={messages}
+                    onIntent={onIntent}
                   />
                 </span>
               )}
@@ -1015,30 +1055,6 @@ function Felt({
             <Celebration key={cheer} x={stack.x / box.w} y={stack.y / box.h} />
           )}
         </div>
-      )}
-      {menu === null || (messages.remove === undefined && !playful) ? null : (
-        <Menu open onOpenChange={(open) => (open ? undefined : setMenu(null))}>
-          <MenuContent anchor={menu.anchor}>
-            {playful
-              ? messages.reactions.map((emoji) => (
-                  <MenuItem
-                    key={emoji}
-                    onClick={() => onIntent({ type: 'react', emoji, to: menu.seat })}
-                  >
-                    {messages.react({ emoji, name: menu.name })}
-                  </MenuItem>
-                ))
-              : null}
-            {messages.remove === undefined ? null : (
-              <>
-                {playful ? <MenuSeparator /> : null}
-                <MenuItem destructive onClick={() => onIntent({ type: 'kick', seat: menu.seat })}>
-                  {messages.remove(menu.name)}
-                </MenuItem>
-              </>
-            )}
-          </MenuContent>
-        </Menu>
       )}
     </Root>
   )
