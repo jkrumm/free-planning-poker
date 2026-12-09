@@ -1,5 +1,6 @@
 import { BEFORE_SEND_GLOBAL, UMAMI_SCRIPT_SRC } from '@fpp/telemetry/umami-script'
 import { describe, expect, test } from 'bun:test'
+import { identity } from '../src/components/schema/identity.ts'
 import { imprintBlock, ownerAddress, ownerEmail } from '../src/lib/owner.ts'
 import { privacyFacts } from '../src/lib/privacy-facts.ts'
 import standIn from './fixtures/owner.json'
@@ -52,6 +53,12 @@ describe.each(['fixture-production', 'fixture-beta'] as const)(
       )
       expect(mailtoLinks(html)).toEqual([standIn.email])
     })
+
+    test('/privacy names them as the controller', async () => {
+      const html = await readText(outputRoot(output), 'privacy.html')
+      const controller = new Map(sectionsOf(html)).get('Who is responsible')
+      for (const line of [...standIn.address, standIn.email]) expect(controller).toContain(line)
+    })
   },
 )
 
@@ -94,11 +101,38 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
     const html = await readText(root, 'privacy.html')
     const text = textOf(html)
     for (const fact of Object.values(privacyFacts)) expect(text).toContain(fact.words)
-    for (const part of ['/api/u', '/room/:slug', 'fpp:v9:', 'No cookie'])
+    for (const part of [
+      '/api/u',
+      '/room/:slug',
+      'fpp:v9:',
+      'basalt:scheme',
+      'umami.disabled',
+      'we do not set a cookie',
+      'No data protection officer is appointed',
+      'Art. 6(1)(f)',
+      'You are not obliged to give us any data',
+      'no automated decision-making',
+    ])
       expect(text).toContain(part)
     expect(text).toContain('Why there is no banner.')
     expect(html).toContain('href="/imprint"')
     expect(html).toContain('href="/contact"')
+  })
+
+  // Words a privacy page cannot back (docs/v9/research/r30-imprint-privacy-2026.md, section 6): a legal guarantee,
+  // and claims that server logs and a device id make untrue.
+  test('/privacy makes none of the claims to avoid', async () => {
+    const html = await readText(root, 'privacy.html')
+    const banned = /GDPR[- ]compliant|DSGVO-konform|no personal data|\banonymous\b|no cookies?\b/gi
+    expect(html.match(banned) ?? []).toEqual([])
+  })
+
+  test("/privacy names the controller and, where set, the owner's address and e-mail", async () => {
+    const html = await readText(root, 'privacy.html')
+    const controller = new Map(sectionsOf(html)).get('Who is responsible')
+    expect(controller).toContain(identity.author)
+    for (const line of [...ownerAddress, ownerEmail]) expect(controller).toContain(line)
+    expect(html).toContain('href="/imprint"')
   })
 
   test("the contact form's fields carry v1's limits as HTML attributes", async () => {
