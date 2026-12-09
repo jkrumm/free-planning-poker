@@ -6,7 +6,7 @@
 import type { DbClient } from './db.ts'
 import { createRoom } from '../src/db/rooms.ts'
 import { insertRound } from '../src/db/rounds.ts'
-import { upsertTopics } from '../src/db/topics.ts'
+import { upsertTopics } from './db/fixtures.ts'
 import { hashVisitor } from '../src/core/visitor.ts'
 import { recordEstimatingDay } from '../src/db/visitors.ts'
 

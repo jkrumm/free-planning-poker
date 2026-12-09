@@ -2,7 +2,7 @@ import * as Effect from 'effect/Effect'
 import { sql } from 'drizzle-orm'
 import { Db } from './client.ts'
 import { VISITOR_DAY_RETENTION } from '../core/holds.ts'
-import { statDaily, visitorDay } from './schema.ts'
+import { visitorDay } from './schema.ts'
 import { at, interval, rowsOf } from './sql.ts'
 
 /** Records that a device estimated on a day; a repeat is ignored. Returns whether a row was added. */
@@ -35,23 +35,4 @@ export const deleteEstimatingDaysBefore = (args: { readonly now: Date }) =>
       RETURNING day`),
     )
     return rows.length
-  }).pipe(Effect.orDie)
-
-/** Writes one rollup value; a rerun of the rollup for the same day and metric replaces it. */
-export const upsertDailyStat = (args: {
-  readonly day: string
-  readonly metric: string
-  readonly dimension?: string
-  readonly value: number
-}) =>
-  Effect.gen(function* () {
-    const db = yield* Db
-    const dimension = args.dimension ?? ''
-    yield* db
-      .insert(statDaily)
-      .values({ day: args.day, metric: args.metric, dimension, value: args.value })
-      .onConflictDoUpdate({
-        target: [statDaily.day, statDaily.metric, statDaily.dimension],
-        set: { value: args.value },
-      })
   }).pipe(Effect.orDie)

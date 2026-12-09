@@ -4,7 +4,6 @@ import { Db } from './client.ts'
 import { SNAPSHOT_TTL_MS } from '../core/holds.ts'
 import { room } from './schema.ts'
 import { at, jsonb, rowsOf } from './sql.ts'
-import { loadOpenTopics } from './topics.ts'
 import { after } from '../core/time.ts'
 
 export type RoomRow = typeof room.$inferSelect
@@ -22,14 +21,6 @@ export const createRoom = (input: RoomInput = {}) =>
     if (!row) return yield* Effect.die(new Error('room insert returned no row'))
     return row.id
   }).pipe(Effect.orDie)
-
-/** A room as a cold start sees it: the row and its open topics (queued or active), without a live snapshot. */
-export const loadRoom = (roomId: number) =>
-  Effect.gen(function* () {
-    const row = yield* findRoom(roomId)
-    if (!row) return null
-    return { room: row, openTopics: yield* loadOpenTopics({ roomId }) }
-  })
 
 /** A room's row, or null. */
 export const findRoom = (roomId: number) =>

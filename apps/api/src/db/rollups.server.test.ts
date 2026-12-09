@@ -9,7 +9,7 @@ import { rollupTick } from '../jobs/rollup.ts'
 import { computeDay, readStats, recordOpenTables, rollupDay } from './rollups.ts'
 import { rowsOf } from './sql.ts'
 import { METRIC } from '../core/stat-metrics.ts'
-import { upsertDailyStat } from './visitors.ts'
+import { upsertDailyStat } from '../../test/db/fixtures.ts'
 import { addDays } from '../core/stat-calendar.ts'
 import { EXPECTED, FIXTURE_DAYS, seedFixture, type DayFigures } from '../../test/stat-fixture.ts'
 
