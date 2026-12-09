@@ -1,7 +1,9 @@
 title: "Glossary: each of the 12 terms to about 250 words with an example and sources"
 kind: docs
-seat: {role: lead, moveUp: true}
-after: [site-guides-more]
+seat: { role: lead, moveUp: true }
+after: [ site-guides-more ]
+issue: 6248
+outcome: done
 facts:
   why: |-
     11 of the 12 entries in apps/site/src/content/glossary run under 210 words with frontmatter; a definition page that thin earns nothing (r29 section 13, helpful content).
