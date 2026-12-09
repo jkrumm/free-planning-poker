@@ -365,3 +365,25 @@ Measured with a throwaway script run by `make e2e-polish POLISH=full` against th
 |430 by 932|24 by 34 px|28 to 58 px|20 of 24|1|8 names lie on another seat's card|7 names lie on another seat's card|
 
 A card at 30 seats is 15 px wide at 360 and 24 px at 430, and a name is 18 px or more, most of them 25 px and above. Under the cards the names overlap their neighbours' cards in the crowd's rows and fall off the felt at the edges, and cutting them to the card's width leaves two or three letters. The plates on the rail keep the names readable because they sit outside the cards' ring. **Decision: leave the names on the plates.** Revert: none needed, nothing was built.
+
+## Result view
+
+Row `v9-room-result-responsive` (note 13, "the result view only looks good on a desktop"; Issue 6079), 2026-12-09. Shot in the interface harness (`apps/room/test/ui/result.ui.ts`, `make ui-shots STATES=result--`) at 360 by 640, 390 by 844, 768 by 1024, 1024 by 768, 1180 by 820 and 1280 by 800, light and dark, for 2 voters (two cards), 9 voters (seven, four cards), 30 voters (24 on one card, and a split over seven) and a decided round. Every PNG was read; `basalt-design-reviewer` read 28 of them and could only advise: the harness writes no `metrics.json`, which its rubric scores as a P0, so there is no score. At 768 to 1180 the room is still the narrow layout (the table above the card), whose thresholds belong to row `v9-room-tablet-layout`; the card is judged there as it stands.
+
+|Size|Voters|Defect|Fixed by or left|
+|-|-|-|-|
+|360 by 640|2 to 30|The sheet opened at a third (213 px). Its head (88 px) and next step (49 px) left 76 px: one row, cut through, with no average|Fixed by Issue 6079: the result rests at half where a third is under 250 px (`shell/rests.ts`); `rests.test.ts`, `result--*--360x640`|
+|360 by 640, 390 by 844|2 to 30|The card never said the average or the decision; the felt above it is covered at half|Fixed by Issue 6079: `result-summary` leads the card in the sheet; `result-card.test.tsx`, `result.ui.ts` at both sizes|
+|360 by 640, 390 by 844|24 on one card|The row is eight lines, and its card and count stood in the middle of it, below what the sheet shows|Fixed by Issue 6079: the card's cell stays at its row's head; `result--30-unanimous-reveal--360x640`|
+|1280 by 800|24 on one card|The last name ran to the edge of the card|Fixed by Issue 6079: the names keep 8 px; the names' inset check at every size from 700 px|
+|390 by 844|2 to 30|The third shows the summary and two to three rows|None: enough to read the answer, and the sheet drags to half and full|
+|768 by 1024|2 to 30|The card is the 118 px frame under the table: 2.7 rows of 9, 3 of 30, no chart, the rest scrolls inside it|Left: the strip's height is the table's layout (`layoutOf`, the thresholds of row `v9-room-tablet-layout`, Issue 6082); the round bar under it says the tallies again|
+|1024 by 768, 1180 by 820|2 to 30|The same frame in a box 920 to 1080 px wide: the content stands in its left 250 px|Left: Issue 6082 gives these sizes the card beside the felt|
+|1280 by 800|30 voters, 7 cards|The Spectators card under the result is below the column's fold, which scrolls|Left: the column is a scroll area in a 640 px box; nothing is cut off, and the card reaches its names by a scroll|
+|1280 by 800|any|The chart's quiet bars are 1.9 to 1 against the inset (light and dark), the reviewer's estimate|Left: the owner's quiet grey (docs/v9/evidence/table-pick.md); the counts stand in the rows|
+|360 to 1280|a Chinese name|A name of CJK characters breaks inside itself at a line's end (`王` over `小明`)|Left: a name is not a node in the table's cell, only a joined string; a node per name is a change to the cell and to its sort text|
+|every size, dark|2 to 30|No contrast, clipped text or overflow finding beyond the above; axe and the overflow check are green on all 60 cases|None|
+
+**Decided:** The result rests at half on a screen under 750 px high, not at a third: a third held one cut row. Revert: `THIRD_PX` of `shell/rests.ts` to 0.
+**Decided:** The lead line is in the sheet only, not under the table of a tablet, where the felt says the average and the frame has 118 px. Revert: `summary` in `Alone` (`table.tsx`) to `false`.
+**Decided:** the estimate of a line of names is 34 letters (was 42), so a longer list does not clip once its names keep off the edge. Revert: `LINE` in `voters.tsx`.
