@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { Effect } from 'effect'
-import { Transactions } from 'basalt-server/effect'
 import type { Database } from 'basalt-server/effect/db'
+import { memoryTransactions } from 'basalt-server/test/effect'
 import { Db } from '../db/client.ts'
 import type { Run } from '../db/run.ts'
 import { postgresStats } from './stats.ts'
@@ -24,10 +24,7 @@ function setup() {
   const run: Run = (effect) => {
     state.reads += 1
     return Effect.runPromise(
-      effect.pipe(
-        Effect.provideService(Db, database),
-        Effect.provideService(Transactions, { run: (work) => work }),
-      ),
+      effect.pipe(Effect.provideService(Db, database), Effect.provide(memoryTransactions)),
     )
   }
   const stats = postgresStats({
