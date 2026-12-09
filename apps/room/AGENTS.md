@@ -20,7 +20,7 @@ The room app: a Vite SPA, client only, served by the API under `/room` and `/_ro
 1. A directory `src/features/<name>/` with `feature.tsx`: `export const feature = defineFeature({ id: '<name>', ... })`. It may contribute header items (`invite`, `switcher`, `menu`), a panel, a settings section, a page under `/room/<slug>/<path>`, screens by connection status, commands, `keys` that are no command, a `dock` (a strip under the table), the table's `center` and an `observer` (a part that draws nothing); each type is documented in `src/shell/feature.ts`.
 2. One line in `src/features/index.ts`, in the order of the directories. Nothing else outside the directory changes; two features that claim one id, status screen, page or command fail at load.
 3. `bun run i18n`: the directory gets its own catalogue, `packages/i18n/locales/<name>/`; fill `de.po`, `es.po`, `fr.po`, `zh.po` and `pt-BR.po`. A feature with no message is listed in `WITHOUT_STRINGS` of `packages/i18n/lingui.config.ts` instead.
-4. Components read the room with `useRoomContext()` (view, own seat, `run`, prefs, `announce`, layout) and never open a client of their own. `addGate` takes a command over before `run` sends it, wherever it came from (the reveal confirmation), and `showNotice` shows a passing line above the table.
+4. Components read the room with `useRoomContext()` (view, own seat, `run`, prefs, `announce`, layout) and never open a client of their own. `addGate` takes a command over before `run` sends it, wherever it came from (the reveal confirmation), and `showNotice` shows a passing line over the table's top margin.
 
 Conventions every room row keeps:
 
