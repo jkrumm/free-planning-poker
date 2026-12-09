@@ -41,12 +41,11 @@ steps:
     }
   # The end-to-end suite, in the pinned Playwright image with the PostgreSQL 16 server binaries and bun on top (e2e/step.Dockerfile):
   # the browser is in the image, so `make e2e`'s install of the headless shell downloads nothing. CI's job e2e runs it on every change of lane app.
-  # remote: false until it has run green twice on a step host with this image (the factory reads this file from master, so the image is
-  # first tried after it lands).
+  # Green twice on the VPS in this image (12 tests, 59 s and 66 s); a red there reruns on the mini.
   e2e:
     {
       make: e2e,
-      remote: false,
+      remote: true,
       dockerfile: e2e/step.Dockerfile,
       platforms: [linux/amd64, linux/arm64],
     }
@@ -55,11 +54,12 @@ steps:
   # The screenshot modes write files a step host does not return (the screenshots, the rewritten baselines): the mini alone.
   ui-shots: { make: ui-shots, remote: false }
   ui-shots-update: { make: ui-shots-update, remote: false }
-  # The polish suite on the same image as e2e: its results (e2e/polish/results) are written files, which a step host does not return.
+  # The polish suite on the same image as e2e. Green twice on the MacBook (arm64) and once on the VPS (amd64). Its results
+  # (e2e/polish/results, git-ignored pictures and measurements) stay on the step host: nothing reads them, and a red reruns on the mini, which keeps them.
   e2e-polish:
     {
       make: e2e-polish,
-      remote: false,
+      remote: true,
       dockerfile: e2e/step.Dockerfile,
       platforms: [linux/amd64, linux/arm64],
     }
