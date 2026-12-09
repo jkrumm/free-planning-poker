@@ -5,6 +5,8 @@ seat:
 lane: ui
 needs:
   - v9-room-verdict-2
+issue: 6076
+outcome: done
 facts:
   why: |-
     Owner's second verdict on the matured room (Issue 5847, 2026-12-09, "changes"; docs/v9/evidence/room-verdict-2.md, section Verdict), note 4 (the mobile points): "The distance of the Aufdecken button and Reset is too big in the middle of the table. It was super hard to find Personen, Ergebnis, ... why isn't that also in the '...' button? The CSV ticket upload must not be on mobile. Maybe the names should be underneath the card on mobile but not sure how that scales with many many people. Bad spacing in the bottom bar often." The centre's Reveal cards and quiet Reset are drawn by packages/table (docs/v9/evidence/room-verdict-2.md point 1, shot 1-voting-phone: Reveal at the middle, Reset far below it); the Room sheet's segments (People, Result, Topics, Insights) open from the action bar's People button and the strip (apps/room/src/shell/phone-frame.tsx:135-180; the menu has Settings only, shot 9-phone-menu); the CSV drop zone is apps/room/src/features/topics/csv-import.tsx:26 (data-testid topic-csv).

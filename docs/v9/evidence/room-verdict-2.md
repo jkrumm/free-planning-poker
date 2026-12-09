@@ -345,3 +345,23 @@ Row `v9-room-name-rules` (note 7: "rules in the old app for usernames or room na
 - **A name must start with a letter or digit**, so `...` and `-` name nobody. Revert: the first class of `NAME`.
 - **The display name takes the seat name's set**, not v1's "anything": the same rendering hazards apply, and a title is read by everyone. Revert: a looser `parseDisplayName`.
 - **Names stored before the rules are read, not rewritten**: a stored name that the parser would refuse still shows and still reconnects. Room-core normalises on read (`project`, the reclaim by name), so no migration runs and storage changes only when the room saves for another reason.
+
+## The phone's fixes
+
+Row `v9-room-phone-fixes` (note 4, the phone points), 2026-12-09.
+
+- **Reveal and Reset** stand as one block in the middle of the felt under a finger: each button is its own 44 px target (was 28 px with a 16 px gap that only kept their hit areas apart), and the gap is 4 px. Interface case `apps/room/test/ui/phone.ui.ts`, at 360 by 640 with touch.
+- **The panels** are in the dock's "..." menu: People, Result, Topics and Insights, each opening the Room sheet at its segment (`phone-segment`), above Settings.
+- **No CSV import** where the pointer is coarse and the room is narrow (the pasted list stays); a desktop, and a tablet with the rail, keep it. The empty-queue line drops "drop a CSV export" there.
+- **The bottom bar** was walked at 360, 390 and 430 px, upright, in English, German, French and the pseudo-locale, voting, counting down and revealed. One spacing fault showed: the bar's edge was 12 px and its gaps 16 px. Both are 12 px now. The hand's rhythm (reactions, cards, bar) was even at 360 and 390; at 430 the hand sits a little low in a dock that does not grow, which is the table's layout and not the bar's, so it stays.
+
+### Names under the cards: not built
+
+Measured with a throwaway script run by `make e2e-polish POLISH=full` against the arena scenario `30-voting` (24 plates and 6 spectators), upright with touch, the plates' and the cards' boxes read from the page, then each name laid out centred under its card on one 14 px line:
+
+|Container|Card|Plate (name on the rail)|Names wider than their card|Names cut on their plate|Name under its card, at its own width|Same, cut to the card's width|
+|-|-|-|-|-|-|-|
+|360 by 640|15 by 21 px|26 to 52 px|24 of 24 (names are 18 to 100 px)|3|2 name pairs overlap, 15 names lie on another seat's card, 3 leave the felt|11 names lie on another seat's card, 3 leave the felt|
+|430 by 932|24 by 34 px|28 to 58 px|20 of 24|1|8 names lie on another seat's card|7 names lie on another seat's card|
+
+A card at 30 seats is 15 px wide at 360 and 24 px at 430, and a name is 18 px or more, most of them 25 px and above. Under the cards the names overlap their neighbours' cards in the crowd's rows and fall off the felt at the edges, and cutting them to the card's width leaves two or three letters. The plates on the rail keep the names readable because they sit outside the cards' ring. **Decision: leave the names on the plates.** Revert: none needed, nothing was built.
