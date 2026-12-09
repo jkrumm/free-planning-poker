@@ -4,6 +4,8 @@ import { useRoomContext } from './room-context.tsx'
 
 /** The room's clock, which is the server's: the device's plus the offset the last welcome gave, read again every `everyMs` and left alone while that is `null`, so a quiet part renders nothing. */
 export function useRoomClock(everyMs: number | null): number {
+  // The compiler would cache `timers.now()` on what it reads and keep the time of the first render (use-room-clock.test.ts).
+  'use no memo'
   const { timers } = useAppEnv().ports
   const { clockOffset } = useRoomContext().state
   const [now, setNow] = useState(() => timers.now())
