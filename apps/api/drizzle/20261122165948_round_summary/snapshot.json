@@ -1,0 +1,33 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "42e4911f-e412-4b25-80e9-9daa51679c76",
+  "prevIds": ["87d35127-eb9c-4065-abff-ee0d99c5f841"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "fpp", "round", "summary"],
+      "writes": ["s|col|fpp.round.summary", "n|col|fpp.round.summary", "e|col|fpp.round.summary"],
+      "reads": ["n|tbl|fpp.round", "n|sch|fpp"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "fpp",
+        "table": "round",
+        "name": "summary",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

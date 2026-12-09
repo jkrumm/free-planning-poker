@@ -1,0 +1,1456 @@
+{
+  "type": "base",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e4e16ba9-bafe-4c1f-8243-9d178f6abd79",
+  "prevIds": ["00000000-0000-0000-0000-000000000000"],
+  "footprints": [
+    {
+      "statementType": "create_schema",
+      "statementTarget": ["schema", "fpp"],
+      "writes": ["s|sch|fpp", "n|sch|fpp", "e|sch|fpp"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "fpp", "room"],
+      "writes": [
+        "s|tbl|fpp.room",
+        "n|tbl|fpp.room",
+        "e|tbl|fpp.room",
+        "n|rel|fpp.room",
+        "n|type|fpp.room",
+        "n|rel|fpp.room_pkey"
+      ],
+      "reads": ["n|sch|fpp"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "fpp", "room_slug"],
+      "writes": [
+        "s|tbl|fpp.room_slug",
+        "n|tbl|fpp.room_slug",
+        "e|tbl|fpp.room_slug",
+        "n|rel|fpp.room_slug",
+        "n|type|fpp.room_slug",
+        "n|rel|fpp.room_slug_pkey"
+      ],
+      "reads": ["n|sch|fpp"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "fpp", "room_snapshot"],
+      "writes": [
+        "s|tbl|fpp.room_snapshot",
+        "n|tbl|fpp.room_snapshot",
+        "e|tbl|fpp.room_snapshot",
+        "n|rel|fpp.room_snapshot",
+        "n|type|fpp.room_snapshot",
+        "n|rel|fpp.room_snapshot_pkey"
+      ],
+      "reads": ["n|sch|fpp"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "fpp", "round"],
+      "writes": [
+        "s|tbl|fpp.round",
+        "n|tbl|fpp.round",
+        "e|tbl|fpp.round",
+        "n|rel|fpp.round",
+        "n|type|fpp.round",
+        "n|rel|fpp.round_pkey"
+      ],
+      "reads": ["n|sch|fpp"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "fpp", "round_vote"],
+      "writes": [
+        "s|tbl|fpp.round_vote",
+        "n|tbl|fpp.round_vote",
+        "e|tbl|fpp.round_vote",
+        "n|rel|fpp.round_vote",
+        "n|type|fpp.round_vote",
+        "n|rel|fpp.round_vote_round_id_seat_pk"
+      ],
+      "reads": ["n|sch|fpp"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "fpp", "stat_daily"],
+      "writes": [
+        "s|tbl|fpp.stat_daily",
+        "n|tbl|fpp.stat_daily",
+        "e|tbl|fpp.stat_daily",
+        "n|rel|fpp.stat_daily",
+        "n|type|fpp.stat_daily",
+        "n|rel|fpp.stat_daily_day_metric_dimension_pk"
+      ],
+      "reads": ["n|sch|fpp"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "fpp", "topic"],
+      "writes": [
+        "s|tbl|fpp.topic",
+        "n|tbl|fpp.topic",
+        "e|tbl|fpp.topic",
+        "n|rel|fpp.topic",
+        "n|type|fpp.topic",
+        "n|rel|fpp.topic_pkey"
+      ],
+      "reads": ["n|sch|fpp"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "fpp", "visitor_day"],
+      "writes": [
+        "s|tbl|fpp.visitor_day",
+        "n|tbl|fpp.visitor_day",
+        "e|tbl|fpp.visitor_day",
+        "n|rel|fpp.visitor_day",
+        "n|type|fpp.visitor_day",
+        "n|rel|fpp.visitor_day_day_visitor_pk"
+      ],
+      "reads": ["n|sch|fpp"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fpp", "room_slug", "room_slug_one_primary_per_room"],
+      "writes": [
+        "s|idx|fpp.room_slug_one_primary_per_room",
+        "n|idx|fpp.room_slug_one_primary_per_room",
+        "e|idx|fpp.room_slug_one_primary_per_room",
+        "n|rel|fpp.room_slug_one_primary_per_room"
+      ],
+      "reads": ["n|tbl|fpp.room_slug", "n|sch|fpp", "n|col|fpp.room_slug.room_id"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fpp", "room_slug", "room_slug_room_id_idx"],
+      "writes": [
+        "s|idx|fpp.room_slug_room_id_idx",
+        "n|idx|fpp.room_slug_room_id_idx",
+        "e|idx|fpp.room_slug_room_id_idx",
+        "n|rel|fpp.room_slug_room_id_idx"
+      ],
+      "reads": ["n|tbl|fpp.room_slug", "n|sch|fpp", "n|col|fpp.room_slug.room_id"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fpp", "round", "round_room_no_unique"],
+      "writes": [
+        "s|idx|fpp.round_room_no_unique",
+        "n|idx|fpp.round_room_no_unique",
+        "e|idx|fpp.round_room_no_unique",
+        "n|rel|fpp.round_room_no_unique"
+      ],
+      "reads": ["n|tbl|fpp.round", "n|sch|fpp", "n|col|fpp.round.room_id", "n|col|fpp.round.no"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fpp", "round", "round_topic_attempt_unique"],
+      "writes": [
+        "s|idx|fpp.round_topic_attempt_unique",
+        "n|idx|fpp.round_topic_attempt_unique",
+        "e|idx|fpp.round_topic_attempt_unique",
+        "n|rel|fpp.round_topic_attempt_unique"
+      ],
+      "reads": [
+        "n|tbl|fpp.round",
+        "n|sch|fpp",
+        "n|col|fpp.round.topic_id",
+        "n|col|fpp.round.attempt"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fpp", "topic", "topic_room_position_idx"],
+      "writes": [
+        "s|idx|fpp.topic_room_position_idx",
+        "n|idx|fpp.topic_room_position_idx",
+        "e|idx|fpp.topic_room_position_idx",
+        "n|rel|fpp.topic_room_position_idx"
+      ],
+      "reads": [
+        "n|tbl|fpp.topic",
+        "n|sch|fpp",
+        "n|col|fpp.topic.room_id",
+        "n|col|fpp.topic.position"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fpp", "topic", "topic_tracker_ref_unique"],
+      "writes": [
+        "s|idx|fpp.topic_tracker_ref_unique",
+        "n|idx|fpp.topic_tracker_ref_unique",
+        "e|idx|fpp.topic_tracker_ref_unique",
+        "n|rel|fpp.topic_tracker_ref_unique"
+      ],
+      "reads": ["n|tbl|fpp.topic", "n|sch|fpp", "n|col|fpp.topic.room_id"]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "fpp", "room_slug"],
+      "writes": [
+        "s|fk|fpp.room_slug.room_slug_room_id_room_id_fk",
+        "n|fk|fpp.room_slug.room_slug_room_id_room_id_fk",
+        "e|fk|fpp.room_slug.room_slug_room_id_room_id_fk",
+        "n|con|fpp.room_slug.room_slug_room_id_room_id_fk"
+      ],
+      "reads": [
+        "n|tbl|fpp.room_slug",
+        "n|sch|fpp",
+        "n|tbl|fpp.room",
+        "n|sch|fpp",
+        "n|col|fpp.room_slug.room_id",
+        "n|col|fpp.room.id",
+        "e|uniqueness|fpp.room.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "fpp", "room_snapshot"],
+      "writes": [
+        "s|fk|fpp.room_snapshot.room_snapshot_room_id_room_id_fk",
+        "n|fk|fpp.room_snapshot.room_snapshot_room_id_room_id_fk",
+        "e|fk|fpp.room_snapshot.room_snapshot_room_id_room_id_fk",
+        "n|con|fpp.room_snapshot.room_snapshot_room_id_room_id_fk"
+      ],
+      "reads": [
+        "n|tbl|fpp.room_snapshot",
+        "n|sch|fpp",
+        "n|tbl|fpp.room",
+        "n|sch|fpp",
+        "n|col|fpp.room_snapshot.room_id",
+        "n|col|fpp.room.id",
+        "e|uniqueness|fpp.room.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "fpp", "round"],
+      "writes": [
+        "s|fk|fpp.round.round_room_id_room_id_fk",
+        "n|fk|fpp.round.round_room_id_room_id_fk",
+        "e|fk|fpp.round.round_room_id_room_id_fk",
+        "n|con|fpp.round.round_room_id_room_id_fk"
+      ],
+      "reads": [
+        "n|tbl|fpp.round",
+        "n|sch|fpp",
+        "n|tbl|fpp.room",
+        "n|sch|fpp",
+        "n|col|fpp.round.room_id",
+        "n|col|fpp.room.id",
+        "e|uniqueness|fpp.room.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "fpp", "round"],
+      "writes": [
+        "s|fk|fpp.round.round_topic_id_topic_id_fk",
+        "n|fk|fpp.round.round_topic_id_topic_id_fk",
+        "e|fk|fpp.round.round_topic_id_topic_id_fk",
+        "n|con|fpp.round.round_topic_id_topic_id_fk"
+      ],
+      "reads": [
+        "n|tbl|fpp.round",
+        "n|sch|fpp",
+        "n|tbl|fpp.topic",
+        "n|sch|fpp",
+        "n|col|fpp.round.topic_id",
+        "n|col|fpp.topic.id",
+        "e|uniqueness|fpp.topic.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "fpp", "round_vote"],
+      "writes": [
+        "s|fk|fpp.round_vote.round_vote_round_id_round_id_fk",
+        "n|fk|fpp.round_vote.round_vote_round_id_round_id_fk",
+        "e|fk|fpp.round_vote.round_vote_round_id_round_id_fk",
+        "n|con|fpp.round_vote.round_vote_round_id_round_id_fk"
+      ],
+      "reads": [
+        "n|tbl|fpp.round_vote",
+        "n|sch|fpp",
+        "n|tbl|fpp.round",
+        "n|sch|fpp",
+        "n|col|fpp.round_vote.round_id",
+        "n|col|fpp.round.id",
+        "e|uniqueness|fpp.round.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "fpp", "topic"],
+      "writes": [
+        "s|fk|fpp.topic.topic_room_id_room_id_fk",
+        "n|fk|fpp.topic.topic_room_id_room_id_fk",
+        "e|fk|fpp.topic.topic_room_id_room_id_fk",
+        "n|con|fpp.topic.topic_room_id_room_id_fk"
+      ],
+      "reads": [
+        "n|tbl|fpp.topic",
+        "n|sch|fpp",
+        "n|tbl|fpp.room",
+        "n|sch|fpp",
+        "n|col|fpp.topic.room_id",
+        "n|col|fpp.room.id",
+        "e|uniqueness|fpp.room.id"
+      ]
+    }
+  ],
+  "ddl": [
+    {
+      "name": "fpp",
+      "entityType": "schemas"
+    },
+    {
+      "schema": "fpp",
+      "name": "room",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "fpp",
+      "name": "room_slug",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "fpp",
+      "name": "room_snapshot",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "fpp",
+      "name": "round",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "fpp",
+      "name": "round_vote",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "fpp",
+      "name": "stat_daily",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "fpp",
+      "name": "topic",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "fpp",
+      "name": "visitor_day",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "fpp",
+      "table": "room",
+      "name": "id",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": {
+        "name": "room_id_seq",
+        "type": "byDefault",
+        "startWith": "1",
+        "minValue": "1",
+        "maxValue": "9223372036854775807",
+        "increment": "1",
+        "cache": 1,
+        "cycle": false
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "room",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "''",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "room",
+      "name": "settings",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'{}'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "room",
+      "name": "access",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'open'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "room",
+      "name": "access_code",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "room",
+      "name": "access_epoch",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "room",
+      "name": "origin",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'v9'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "room",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "room",
+      "name": "last_active_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "room_slug",
+      "name": "slug",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "room_slug",
+      "name": "room_id",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "room_slug",
+      "name": "kind",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "room_slug",
+      "name": "is_primary",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "room_slug",
+      "name": "release_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "room_snapshot",
+      "name": "room_id",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "room_snapshot",
+      "name": "state",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "room_snapshot",
+      "name": "seq",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "room_snapshot",
+      "name": "epoch",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "room_snapshot",
+      "name": "owner",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "room_snapshot",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "room_snapshot",
+      "name": "expires_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "round",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "round",
+      "name": "room_id",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "round",
+      "name": "topic_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "round",
+      "name": "no",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "round",
+      "name": "attempt",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "round",
+      "name": "deck",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "round",
+      "name": "started_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "round",
+      "name": "revealed_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "round",
+      "name": "players",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "round",
+      "name": "spectators",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "round",
+      "name": "distribution",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "round",
+      "name": "consensus",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "round",
+      "name": "auto_reveal",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "round_vote",
+      "name": "round_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "round_vote",
+      "name": "seat",
+      "type": "smallint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "round_vote",
+      "name": "label",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "round_vote",
+      "name": "value",
+      "type": "double precision",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "stat_daily",
+      "name": "day",
+      "type": "date",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "stat_daily",
+      "name": "metric",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "stat_daily",
+      "name": "dimension",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "''",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "stat_daily",
+      "name": "value",
+      "type": "double precision",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "topic",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "topic",
+      "name": "room_id",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "topic",
+      "name": "position",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "topic",
+      "name": "title",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "''",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "topic",
+      "name": "url",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "topic",
+      "name": "source",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "topic",
+      "name": "external_id",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "topic",
+      "name": "external_key",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "topic",
+      "name": "external_site",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "topic",
+      "name": "state",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'queued'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "topic",
+      "name": "final_label",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "topic",
+      "name": "final_value",
+      "type": "double precision",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "topic",
+      "name": "decided_by",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "topic",
+      "name": "decided_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "topic",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "visitor_day",
+      "name": "day",
+      "type": "date",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "visitor_day",
+      "name": "visitor",
+      "type": "bytea",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "fpp",
+      "table": "room_slug",
+      "name": "room_slug_one_primary_per_room",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "room_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": "\"is_primary\"",
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "fpp",
+      "table": "room_slug",
+      "name": "room_slug_room_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "room_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "fpp",
+      "table": "round",
+      "name": "round_room_no_unique",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "room_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "no",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "fpp",
+      "table": "round",
+      "name": "round_topic_attempt_unique",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "topic_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "attempt",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "fpp",
+      "table": "topic",
+      "name": "topic_room_position_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "room_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "position",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "fpp",
+      "table": "topic",
+      "name": "topic_tracker_ref_unique",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "room_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "coalesce(\"source\", '')",
+          "isExpression": true,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "coalesce(\"external_site\", '')",
+          "isExpression": true,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "coalesce(\"external_id\", \"external_key\")",
+          "isExpression": true,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": "coalesce(\"external_id\", \"external_key\") IS NOT NULL",
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "fpp",
+      "table": "room_slug",
+      "name": "room_slug_room_id_room_id_fk",
+      "nameExplicit": false,
+      "columns": ["room_id"],
+      "schemaTo": "fpp",
+      "tableTo": "room",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "fpp",
+      "table": "room_snapshot",
+      "name": "room_snapshot_room_id_room_id_fk",
+      "nameExplicit": false,
+      "columns": ["room_id"],
+      "schemaTo": "fpp",
+      "tableTo": "room",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "fpp",
+      "table": "round",
+      "name": "round_room_id_room_id_fk",
+      "nameExplicit": false,
+      "columns": ["room_id"],
+      "schemaTo": "fpp",
+      "tableTo": "room",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "fpp",
+      "table": "round",
+      "name": "round_topic_id_topic_id_fk",
+      "nameExplicit": false,
+      "columns": ["topic_id"],
+      "schemaTo": "fpp",
+      "tableTo": "topic",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "fpp",
+      "table": "round_vote",
+      "name": "round_vote_round_id_round_id_fk",
+      "nameExplicit": false,
+      "columns": ["round_id"],
+      "schemaTo": "fpp",
+      "tableTo": "round",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "fpp",
+      "table": "topic",
+      "name": "topic_room_id_room_id_fk",
+      "nameExplicit": false,
+      "columns": ["room_id"],
+      "schemaTo": "fpp",
+      "tableTo": "room",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "fpp",
+      "table": "room",
+      "name": "room_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "fpp",
+      "table": "room_slug",
+      "name": "room_slug_pkey",
+      "columns": ["slug"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "fpp",
+      "table": "room_snapshot",
+      "name": "room_snapshot_pkey",
+      "columns": ["room_id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "fpp",
+      "table": "round",
+      "name": "round_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "fpp",
+      "table": "round_vote",
+      "name": "round_vote_round_id_seat_pk",
+      "columns": ["round_id", "seat"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "fpp",
+      "table": "stat_daily",
+      "name": "stat_daily_day_metric_dimension_pk",
+      "columns": ["day", "metric", "dimension"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "fpp",
+      "table": "topic",
+      "name": "topic_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "fpp",
+      "table": "visitor_day",
+      "name": "visitor_day_day_visitor_pk",
+      "columns": ["day", "visitor"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "fpp",
+      "table": "room",
+      "name": "room_locked_has_code",
+      "value": "\"access\" = 'open' OR \"access_code\" IS NOT NULL",
+      "entityType": "checks"
+    },
+    {
+      "schema": "fpp",
+      "table": "visitor_day",
+      "name": "visitor_day_visitor_16_bytes",
+      "value": "octet_length(\"visitor\") = 16",
+      "entityType": "checks"
+    }
+  ]
+}

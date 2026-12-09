@@ -1,7 +1,12 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "plugins": [{ "name": "@effect/language-service", "allowedUnstableApis": [] }]
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        "allowedUnstableApis": ["effect/http", "effect/sql", "@effect/opentelemetry/OtelTracer"]
+      }
+    ]
   },
   "include": [
     "apps/*/src",
