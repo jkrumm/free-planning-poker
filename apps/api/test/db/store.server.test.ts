@@ -14,25 +14,15 @@ import { SNAPSHOT_TTL_MS } from '../../src/core/holds.ts'
 import {
   claimRoom,
   createRoom,
-  loadRoom,
   releaseRoom,
   sweepSnapshots,
   writeSnapshot,
 } from '../../src/db/rooms.ts'
-import { insertRound, listTopics, roundCounters } from '../../src/db/rounds.ts'
-import {
-  loadOpenTopics,
-  type QueueTopic,
-  recordDecision,
-  upsertTopics,
-  writeQueue,
-} from '../../src/db/topics.ts'
+import { insertRound, roundCounters } from '../../src/db/rounds.ts'
+import { loadOpenTopics, type QueueTopic, recordDecision, writeQueue } from '../../src/db/topics.ts'
 import { hashVisitor, utcDay } from '../../src/core/visitor.ts'
-import {
-  deleteEstimatingDaysBefore,
-  recordEstimatingDay,
-  upsertDailyStat,
-} from '../../src/db/visitors.ts'
+import { deleteEstimatingDaysBefore, recordEstimatingDay } from '../../src/db/visitors.ts'
+import { listTopics, loadRoom, upsertDailyStat, upsertTopics } from './fixtures.ts'
 import { rowsOf } from '../../src/db/sql.ts'
 import { type TestDb, startDb } from '../db.ts'
 

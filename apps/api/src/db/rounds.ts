@@ -89,28 +89,3 @@ export const listHistory = (args: { readonly roomId: number }) =>
     for (const row of rounds) roundsOf.set(row.topicId, [...(roundsOf.get(row.topicId) ?? []), row])
     return topics.map((row) => ({ ...row, rounds: roundsOf.get(row.id) ?? [] }))
   }).pipe(Effect.orDie)
-
-/** A room's topics in queue order, each with its rounds (by number) and their votes (by seat). */
-export const listTopics = (args: { readonly roomId: number }) =>
-  Effect.gen(function* () {
-    const db = yield* Db
-    const [history, votes] = yield* Effect.all(
-      [
-        listHistory(args),
-        db
-          .select({ vote: roundVote })
-          .from(roundVote)
-          .innerJoin(round, eq(round.id, roundVote.roundId))
-          .where(eq(round.roomId, args.roomId))
-          .orderBy(asc(roundVote.seat)),
-      ],
-      { concurrency: 'unbounded' },
-    )
-    const votesOf = new Map<string, RoundVoteRow[]>()
-    for (const { vote } of votes)
-      votesOf.set(vote.roundId, [...(votesOf.get(vote.roundId) ?? []), vote])
-    return history.map((row) => ({
-      ...row,
-      rounds: row.rounds.map((entry) => ({ ...entry, votes: votesOf.get(entry.id) ?? [] })),
-    }))
-  }).pipe(Effect.orDie)

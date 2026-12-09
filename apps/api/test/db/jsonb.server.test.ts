@@ -4,9 +4,9 @@ import { Effect } from 'effect'
 import { sql } from 'drizzle-orm'
 import { Db } from '../../src/db/client.ts'
 import { createRoom, findRoom, updateRoom } from '../../src/db/rooms.ts'
-import { insertRound, listTopics } from '../../src/db/rounds.ts'
+import { insertRound } from '../../src/db/rounds.ts'
 import { rowsOf } from '../../src/db/sql.ts'
-import { upsertTopics } from '../../src/db/topics.ts'
+import { listTopics, upsertTopics } from './fixtures.ts'
 import { type TestDb, startDb } from '../db.ts'
 
 let db: TestDb
