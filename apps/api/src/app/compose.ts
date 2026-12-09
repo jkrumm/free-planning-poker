@@ -43,32 +43,11 @@ export type Deps = {
   readonly now: () => number
   readonly telemetry: ApiTelemetry
   /**
-   * The process lifecycle: the composition is a boot step, its release a drain step, and `health` turns `draining`
-   * on SIGTERM while the route sets Postgres's reason on it. A test that passes none gets a detached one: it boots
-   * in place, drains nothing and reports its own health.
+   * The lifecycle's health, which turns `draining` on SIGTERM; the route sets Postgres's reason on it. A test that
+   * passes none gets one of its own.
    */
-  readonly lifecycle?: Booting
+  readonly health?: Health
 }
-
-/** The room server's options, the one service of the composition layer. */
-class ServerOptions extends Context.Service<ServerOptions, RoomServerOptions>()(
-  'fpp/api/ServerOptions',
-) {}
-
-const detached = (version: string): Booting => ({
-  health: createHealth(version),
-  boot: async (_name, run) => run(),
-  onDrain: () => {},
-})
-
-/**
- * The pool is released after the ordinary drain steps, which write the rooms to it first (like telemetry, a `last`
- * step). `bootRuntime` registers its step as an ordinary one, so the lifecycle it gets marks it `last`.
- */
-const releasedLast = (lifecycle: Booting): Booting => ({
-  ...lifecycle,
-  onDrain: (name, run, options) => lifecycle.onDrain(name, run, { ...options, last: true }),
-})
 
 /** The reason `/api/health` names while Postgres is away. */
 const POSTGRES_AWAY = 'postgres_unreachable'

@@ -16,13 +16,7 @@ export class DbUnavailable extends Data.TaggedError('DbUnavailable')<{ readonly 
 /** A statement failed for a reason other than the connection: a bug, reported once, never retried. */
 export class DbDefect extends Data.TaggedError('DbDefect')<{ readonly cause: unknown }> {}
 
-/**
- * A transaction the work refuses by throwing one: it rolls back, and the refusal is an answer for the caller, in the
- * error channel, never retried and never reported as a bug.
- */
-export class Refusal extends Data.TaggedError('Refusal')<{ readonly reason: string }> {}
-
-export type DbError = DbUnavailable | DbDefect | Refusal
+export type DbError = DbUnavailable | DbDefect
 
 /** Longest wait on one statement or transaction before it counts as an outage. */
 const STATEMENT_TIMEOUT = '10 seconds'
@@ -85,7 +79,7 @@ export const guarded = <A, E, R>(work: Effect.Effect<A, E, R>): Effect.Effect<A,
 
 /**
  * Exponential from 100 ms, never more than 5 s apart, jittered so the rooms of one process do not retry in step.
- * Retries only an outage: a `DbDefect` or a `Refusal` ends the effect at once.
+ * Retries only an outage: a `DbDefect` ends the effect at once.
  */
 const backoff = Schedule.min([
   Schedule.exponential('100 millis'),

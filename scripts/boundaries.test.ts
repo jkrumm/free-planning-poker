@@ -79,15 +79,14 @@ describe('checkBoundaries', () => {
     ])
   })
 
-  test('effect/unstable follows the same folders as effect: the Effect lint judges which modules', async () => {
+  test('effect/unstable fails even where effect is allowed', async () => {
     expect(
       await rules({
         ...CLEAN,
         'apps/api/src/db/rpc.ts': "import { Rpc } from 'effect/unstable/rpc'\n",
-        'packages/room-core/src/rpc.ts': "import { Rpc } from 'effect/unstable/rpc'\n",
       }),
     ).toEqual([
-      'packages/room-core/src/rpc.ts: effect is imported in apps/api/src/app, src/db, src/jobs and infra only (effect/unstable/rpc)',
+      'apps/api/src/db/rpc.ts: nothing is imported from effect/unstable (effect/unstable/rpc)',
     ])
   })
 

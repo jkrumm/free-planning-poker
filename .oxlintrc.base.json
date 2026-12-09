@@ -13,6 +13,10 @@
       {
         "patterns": [
           {
+            "group": ["effect/unstable", "effect/unstable/*"],
+            "message": "Nothing from effect/unstable: it changes without a major (docs/v9/ARCHITECTURE.md, Stack)."
+          },
+          {
             "group": ["elysia", "elysia/*", "@elysia/*"],
             "message": "Elysia is imported in apps/api/src/http and apps/api/src/ws only (docs/v9/ARCHITECTURE.md, Server)."
           },
@@ -47,6 +51,10 @@
           {
             "patterns": [
               {
+                "group": ["effect/unstable", "effect/unstable/*"],
+                "message": "Nothing from effect/unstable: it changes without a major (docs/v9/ARCHITECTURE.md, Stack)."
+              },
+              {
                 "group": ["elysia", "elysia/*", "@elysia/*"],
                 "message": "Elysia is imported in apps/api/src/http and apps/api/src/ws only (docs/v9/ARCHITECTURE.md, Server)."
               },
@@ -66,6 +74,10 @@
           "error",
           {
             "patterns": [
+              {
+                "group": ["effect/unstable", "effect/unstable/*"],
+                "message": "Nothing from effect/unstable: it changes without a major (docs/v9/ARCHITECTURE.md, Stack)."
+              },
               {
                 "group": ["effect", "effect/*", "@effect/*"],
                 "message": "Effect is imported in apps/api/src/app, src/db, src/jobs and the API's tests only (docs/v9/ENGINEERING.md, Code patterns)."
@@ -92,6 +104,10 @@
           {
             "patterns": [
               {
+                "group": ["effect/unstable", "effect/unstable/*"],
+                "message": "Nothing from effect/unstable: it changes without a major (docs/v9/ARCHITECTURE.md, Stack)."
+              },
+              {
                 "group": ["elysia", "elysia/*", "@elysia/*"],
                 "message": "Elysia is imported in apps/api/src/http and apps/api/src/ws only (docs/v9/ARCHITECTURE.md, Server)."
               },
@@ -111,6 +127,10 @@
           "error",
           {
             "patterns": [
+              {
+                "group": ["effect/unstable", "effect/unstable/*"],
+                "message": "Nothing from effect/unstable: it changes without a major (docs/v9/ARCHITECTURE.md, Stack)."
+              },
               {
                 "group": ["elysia", "elysia/*", "@elysia/*"],
                 "message": "Elysia is imported in apps/api/src/http and apps/api/src/ws only (docs/v9/ARCHITECTURE.md, Server)."
@@ -159,6 +179,10 @@
           {
             "patterns": [
               {
+                "group": ["effect/unstable", "effect/unstable/*"],
+                "message": "Nothing from effect/unstable: it changes without a major (docs/v9/ARCHITECTURE.md, Stack)."
+              },
+              {
                 "group": ["elysia", "elysia/*", "@elysia/*"],
                 "message": "Elysia is imported in apps/api/src/http and apps/api/src/ws only (docs/v9/ARCHITECTURE.md, Server)."
               },
@@ -182,6 +206,10 @@
           "error",
           {
             "patterns": [
+              {
+                "group": ["effect/unstable", "effect/unstable/*"],
+                "message": "Nothing from effect/unstable: it changes without a major (docs/v9/ARCHITECTURE.md, Stack)."
+              },
               {
                 "group": ["elysia", "elysia/*", "@elysia/*"],
                 "message": "Elysia is imported in apps/api/src/http and apps/api/src/ws only (docs/v9/ARCHITECTURE.md, Server)."

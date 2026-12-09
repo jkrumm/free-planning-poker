@@ -35,6 +35,7 @@ const EFFECT_ALLOWED = [
   'infra/',
 ]
 const EFFECT = /^(effect|@effect\/[^/]+)(\/|$)/
+const EFFECT_UNSTABLE = /^effect\/unstable(\/|$)/
 
 /** Where Elysia, a pinned release candidate, may be imported (docs/v9/ARCHITECTURE.md, Server). */
 const ELYSIA_ALLOWED = ['apps/api/src/http/', 'apps/api/src/ws/']
