@@ -86,10 +86,13 @@ test("the pull request's set drops every case without a screenshot outside its l
   expect(kept.map(nameOf).toSorted()).toEqual(wanted.toSorted())
 })
 
-test('the step image builds on the pinned image', () => {
+test('each step image builds on the pinned image', () => {
   const pinned = readFileSync(join(import.meta.dirname, 'image'), 'utf8').trim()
-  const dockerfile = readFileSync(join(import.meta.dirname, 'step.Dockerfile'), 'utf8')
-  expect(dockerfile).toContain(`\nFROM ${pinned}\n`)
+  for (const path of [
+    join(import.meta.dirname, 'step.Dockerfile'),
+    join(import.meta.dirname, '../../../../e2e/step.Dockerfile'),
+  ])
+    expect(readFileSync(path, 'utf8')).toContain(`\nFROM ${pinned}\n`)
 })
 
 test('the pinned image holds the Playwright version the room and e2e use', () => {
