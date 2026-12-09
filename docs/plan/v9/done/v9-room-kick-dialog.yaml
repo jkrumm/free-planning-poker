@@ -5,6 +5,8 @@ seat:
 lane: ui
 needs:
   - v9-room-verdict-2
+issue: 6074
+outcome: done
 facts:
   why: |-
     Owner's second verdict on the matured room (Issue 5847, 2026-12-09, "changes"; docs/v9/evidence/room-verdict-2.md, section Verdict), note 2: "kicking works but the confirmation modal is ugly designed". The dialog is apps/room/src/shell/kick-dialog.tsx, gated by apps/room/src/shell/kick-confirm.tsx; the walk's shot is 8-kick-dialog-desktop in docs/v9/evidence/room-verdict-2.md (point 8): a small white card with plain text and two buttons, floating at the people list.
