@@ -9,6 +9,8 @@ import {
   feltFloor,
   layoutOf,
   stepLines,
+  TABLE_MIN_PX,
+  tableFloor,
   type Layout,
   type LayoutInput,
   type Rect,
@@ -209,6 +211,38 @@ function dockProblems(layout: Layout): string[] {
   })
   return problems
 }
+
+describe("the whole table's floor", () => {
+  const floorOf = (players: number, width: number) =>
+    tableFloor({ players, width, handCount: HAND, reactionCount: REACTIONS })
+
+  test('is 640 px under the wide layout, and lower for a small room above it', () => {
+    expect(floorOf(9, 1099)).toBe(TABLE_MIN_PX)
+    expect(floorOf(30, 1280)).toBeLessThanOrEqual(TABLE_MIN_PX)
+    expect(floorOf(9, 1280)).toBeLessThan(TABLE_MIN_PX)
+  })
+
+  test('holds 2 to 30 players in every wide box from its floor up', () => {
+    const problems: string[] = []
+    for (const width of [1100, 1188, 1280, 1600, 1920])
+      for (let players = 2; players <= 30; players += 1) {
+        const floor = floorOf(players, width)
+        for (const height of [floor, floor + 24, floor + 100, 880])
+          for (const problem of problemsOf(
+            layoutOf({
+              size: { width, height: Math.max(floor, height) },
+              players,
+              handCount: HAND,
+              reactionCount: REACTIONS,
+              docked: true,
+            }),
+            players,
+          ))
+            problems.push(`${width} x ${height}, ${players} players: ${problem}`)
+      }
+    expect(problems).toEqual([])
+  })
+})
 
 describe('the dock part', () => {
   for (const width of [360, 430])

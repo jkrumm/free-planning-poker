@@ -649,6 +649,11 @@ export function feltFloor(
 export function layoutOf(input: LayoutInput): Layout {
   if (input.part === 'dock') return dockLayout(input)
   if (input.part === 'felt') return feltLayout(input)
+  return wholeLayout(input).layout
+}
+
+/** The whole table in one box, and whether every seat of it fits the box (the host sizes its box by this, see `tableFloor`). */
+function wholeLayout(input: LayoutInput): { readonly layout: Layout; readonly fits: boolean } {
   const { size, players, handCount, reactionCount, docked = false, expanded = false } = input
   const zoom =
     size.width >= 1600 ? Math.round(Math.min(size.width / 1280, size.height / 720) * 100) / 100 : 1
@@ -733,7 +738,7 @@ export function layoutOf(input: LayoutInput): Layout {
       }
     : { x: dock.x, y: dock.y + reactRow, w: dock.w, h: dock.h - reactRow - actionsH - 4 }
 
-  return {
+  const layout: Layout = {
     mode,
     zoom,
     box,
@@ -755,4 +760,45 @@ export function layoutOf(input: LayoutInput): Layout {
           ? { x: dock.x + dock.w - reactW, y: actions.y + (actions.h - 28) / 2, w: reactW, h: 28 }
           : { x: dock.x, y: dock.y, w: dock.w, h: reactRow - 4 },
   }
+  return { layout, fits: placed.fits }
+}
+
+/** The height from which a table of the wide layout holds its seats: nothing below it is worth drawing. */
+const WIDE_FLOOR_PX = 520
+/** What a window of any size keeps: the least height that holds 30 seats in every box (see the head of this file). */
+export const TABLE_MIN_PX = 640
+
+const floors = new Map<string, number>()
+
+/**
+ * The least height of the whole table that holds this many players in a box this wide, docked: `TABLE_MIN_PX` where
+ * the table is not in its wide layout (a box under `WIDE_BOX_PX` stacks the strip under it and needs the height), else
+ * the first height from 520 px where every seat fits at the step it has at `TABLE_MIN_PX`, never more. A host with a tall window gives
+ * the table more; a low one gives it this.
+ */
+export function tableFloor(input: {
+  readonly players: number
+  readonly width: number
+  readonly handCount: number
+  readonly reactionCount: number
+}): number {
+  const { players, width, handCount, reactionCount } = input
+  if (width < WIDE_BOX_PX) return TABLE_MIN_PX
+  const key = `${players}:${width}:${handCount}:${reactionCount}`
+  const known = floors.get(key)
+  if (known !== undefined) return known
+  // The seats are drawn as large as they are at the least height: a lower box that fits them only at a smaller step is not one.
+  const at = (height: number) =>
+    wholeLayout({ size: { width, height }, players, handCount, reactionCount, docked: true })
+  const step = at(TABLE_MIN_PX).layout.step
+  let floor = TABLE_MIN_PX
+  for (let height = WIDE_FLOOR_PX; height < TABLE_MIN_PX; height += 8) {
+    const built = at(height)
+    if (built.fits && built.layout.step === step) {
+      floor = height
+      break
+    }
+  }
+  floors.set(key, floor)
+  return floor
 }

@@ -39,76 +39,82 @@ function Bar(props: { readonly view: View }) {
   usePoked()
   const roundNo = round.no
   const id = round.id
-  return (
-    <Card>
-      <section
-        aria-label={t`Round ${roundNo}`}
-        data-testid="round"
-        data-state={round.state}
-        className="flex flex-col gap-3 p-4"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <div className="flex min-w-0 flex-1 basis-60 flex-col items-start">
-            <p className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-              <span>{t`Round ${roundNo}`}</span>
-              <Elapsed round={round} now={now} />
-            </p>
-            {topic === undefined ? null : <TopicTitle topic={topic} />}
-          </div>
-          {voting && round.countdown === null ? <RoundTimer round={round} now={now} /> : null}
-        </div>
-        {voting ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <VoteMeter voters={voters} progress={progress} />
-            <RevealCountdown round={round} now={now} />
-            {/* Buttons that wrap under each other stand 16 px apart under a finger, so their 44 px hit areas do not overlap. */}
-            <div className="ms-auto flex flex-wrap items-center justify-end gap-2 pointer-coarse:gap-y-4">
-              {own?.voted === true ? (
-                <Button
-                  variant="ghost"
-                  data-testid="clear-vote"
-                  onClick={() => void run({ type: 'poker.clearVote', payload: { round: id } })}
-                >
-                  {t`Take back my vote`}
-                </Button>
-              ) : null}
-              <Button
-                variant="primary"
-                data-testid="reveal"
-                disabled={!status.canReveal}
-                onClick={() => void run({ type: 'poker.reveal', payload: { round: id } })}
-              >
-                <Eye aria-hidden className="size-icon" />
-                {t`Reveal cards`}
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center justify-end gap-2 pointer-coarse:gap-y-4">
-            {status.canRevote ? (
-              <Button
-                data-testid="revote"
-                onClick={() => void run({ type: 'poker.revote', payload: { round: id } })}
-              >
-                <Undo2 aria-hidden className="size-icon" />
-                {t`Vote again`}
-              </Button>
-            ) : null}
+  const next = (
+    <div className="ms-auto flex flex-wrap items-center justify-end gap-2 pointer-coarse:gap-y-4">
+      {voting ? (
+        <>
+          {own?.voted === true ? (
             <Button
-              variant="primary"
-              data-testid="next-topic"
-              onClick={() => void run({ type: 'topic.next', payload: { round: id } })}
+              variant="ghost"
+              data-testid="clear-vote"
+              onClick={() => void run({ type: 'poker.clearVote', payload: { round: id } })}
             >
-              {t`Next topic`}
-              <ArrowRight aria-hidden className="size-icon" />
+              {t`Take back my vote`}
             </Button>
+          ) : null}
+          <Button
+            variant="primary"
+            data-testid="reveal"
+            disabled={!status.canReveal}
+            onClick={() => void run({ type: 'poker.reveal', payload: { round: id } })}
+          >
+            <Eye aria-hidden className="size-icon" />
+            {t`Reveal cards`}
+          </Button>
+        </>
+      ) : (
+        <>
+          {status.canRevote ? (
+            <Button
+              data-testid="revote"
+              onClick={() => void run({ type: 'poker.revote', payload: { round: id } })}
+            >
+              <Undo2 aria-hidden className="size-icon" />
+              {t`Vote again`}
+            </Button>
+          ) : null}
+          <Button
+            variant="primary"
+            data-testid="next-topic"
+            onClick={() => void run({ type: 'topic.next', payload: { round: id } })}
+          >
+            {t`Next topic`}
+            <ArrowRight aria-hidden className="size-icon" />
+          </Button>
+        </>
+      )}
+    </div>
+  )
+  return (
+    // Centred under the table with a maximum width, about the hand's: on a wide screen the bar is one compact row, not
+    // a band across the room. Buttons that wrap under each other stand 16 px apart under a finger, so their 44 px hit areas do not overlap.
+    <div className="mx-auto w-full max-w-3xl">
+      <Card>
+        <section
+          aria-label={t`Round ${roundNo}`}
+          data-testid="round"
+          data-state={round.state}
+          className="flex flex-col gap-2 px-4 py-3"
+        >
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div className="flex min-w-0 flex-1 basis-48 flex-col items-start">
+              <p className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+                <span>{t`Round ${roundNo}`}</span>
+                <Elapsed round={round} now={now} />
+              </p>
+              {topic === undefined ? null : <TopicTitle topic={topic} />}
+            </div>
+            {voting && round.countdown === null ? <RoundTimer round={round} now={now} /> : null}
+            {voting ? <VoteMeter voters={voters} progress={progress} /> : null}
+            {voting ? <RevealCountdown round={round} now={now} /> : null}
+            {next}
           </div>
-        )}
-        {status.missing ? <MissingSeats voters={voters} /> : null}
-        {voting ? null : <TableResult round={round} topic={topic} />}
-      </section>
-      <RevealConfirm round={round} thinking={status.thinking} />
-    </Card>
+          {status.missing ? <MissingSeats voters={voters} /> : null}
+          {voting ? null : <TableResult round={round} topic={topic} />}
+        </section>
+        <RevealConfirm round={round} thinking={status.thinking} />
+      </Card>
+    </div>
   )
 }
 
@@ -116,7 +122,7 @@ function Bar(props: { readonly view: View }) {
 function VoteMeter(props: { readonly voters: readonly Voter[]; readonly progress: string }) {
   const { t } = useLingui()
   return (
-    <div className="min-w-48 flex-1 basis-60">
+    <div className="min-w-40 flex-1 basis-48">
       {props.voters.length === 0 ? (
         <p data-testid="vote-meter" className="text-sm text-muted-foreground">
           {t`No players at the table`}
