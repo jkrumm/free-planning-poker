@@ -271,8 +271,11 @@ for (const seats of [5, 9, 30]) {
           await page.getByTestId('phone-outcome').tap()
           await expect(page.getByTestId('result')).toBeVisible()
           await whole(page, `${name}: the result`)
-          for (const value of (await page.getByTestId('final-value').all()).slice(0, 3))
+          // Under the result card, so the sheet at its lowest rest scrolls to them.
+          for (const value of (await page.getByTestId('final-value').all()).slice(0, 3)) {
+            await value.evaluate((element) => element.scrollIntoView({ block: 'center' }))
             await tappable(value, `${name} final value`)
+          }
           await dismiss(page)
           await next.tap()
           await expectVoting(page)

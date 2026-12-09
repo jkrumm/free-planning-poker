@@ -182,56 +182,65 @@ function SegmentedSheet(props: {
             value={held?.segment ?? null}
             onValueChange={(next) => openPanel(String(next))}
           >
-            <div className="flex flex-col gap-1 px-4">
-              <div className="flex items-center gap-2">
-                <p id={name} className="min-w-0 flex-1 text-base font-medium break-words">
-                  {props.room}
-                </p>
-                <Button
-                  shape="icon"
-                  size="sm"
-                  variant="ghost"
-                  aria-label={t`Settings`}
-                  data-testid="open-settings"
-                  onClick={() => {
-                    props.onClose()
-                    openSettings()
-                  }}
-                >
-                  <Settings aria-hidden />
-                </Button>
-                <SheetClose />
-              </div>
-              {/* The segments wrap where a language's words do not fit in a row: nothing here scrolls sideways. */}
-              <TabsList aria-label={props.room} className="flex-wrap">
-                {props.segments.map((segment) => (
-                  <TabsTrigger
-                    key={segment.id}
-                    value={segment.id}
-                    data-testid="sheet-segment"
-                    data-segment={segment.id}
-                    className="flex-auto"
+            {/* One child of the tabs, so their gap does not take a result row from the lowest rest. */}
+            <div className="flex min-h-0 flex-1 flex-col">
+              <div className="flex flex-col gap-1 px-4">
+                <div className="flex items-center gap-2">
+                  <p id={name} className="min-w-0 flex-1 text-base font-medium break-words">
+                    {props.room}
+                  </p>
+                  <Button
+                    shape="icon"
+                    size="sm"
+                    variant="ghost"
+                    aria-label={t`Settings`}
+                    data-testid="open-settings"
+                    onClick={() => {
+                      props.onClose()
+                      openSettings()
+                    }}
                   >
-                    {segment.title}
-                  </TabsTrigger>
+                    <Settings aria-hidden />
+                  </Button>
+                  <SheetClose />
+                </div>
+                {/* The segments wrap where a language's words do not fit in a row: nothing here scrolls sideways. */}
+                <TabsList aria-label={props.room} className="flex-wrap">
+                  {props.segments.map((segment) => (
+                    <TabsTrigger
+                      key={segment.id}
+                      value={segment.id}
+                      data-testid="sheet-segment"
+                      data-segment={segment.id}
+                      className="flex-auto"
+                    >
+                      {segment.title}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </div>
+              {/* Less room at the end: the scroll area keeps its bar's width there. */}
+              <div className="min-h-0 flex-1 ps-4 pe-1.5 pt-2">
+                <ScrollArea className="max-h-full">
+                  {held === null ? null : (
+                    <TabsContent value={held.segment}>
+                      <div className="flex flex-col gap-4">
+                        <Segment id={held.segment} />
+                      </div>
+                    </TabsContent>
+                  )}
+                </ScrollArea>
+              </div>
+              {/* The dock's own button size: it is the same step under the same thumb. */}
+              <div
+                data-testid="sheet-primary"
+                data-density="comfortable"
+                className="flex border-t border-border px-3 py-2"
+              >
+                {phoneDocks(features).map(({ feature, Primary }) => (
+                  <Primary key={feature} sheet />
                 ))}
-              </TabsList>
-            </div>
-            <div className="min-h-0 flex-1 px-4">
-              <ScrollArea className="max-h-full">
-                {held === null ? null : (
-                  <TabsContent value={held.segment}>
-                    <div className="flex flex-col gap-4">
-                      <Segment id={held.segment} />
-                    </div>
-                  </TabsContent>
-                )}
-              </ScrollArea>
-            </div>
-            <div data-testid="sheet-primary" className="flex border-t border-border p-3">
-              {phoneDocks(features).map(({ feature, Primary }) => (
-                <Primary key={feature} sheet />
-              ))}
+              </div>
             </div>
           </Tabs>
         </div>
