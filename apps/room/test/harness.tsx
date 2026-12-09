@@ -68,6 +68,9 @@ const memoryStorage = (): StorageLike & { readonly values: ReadonlyMap<string, s
 }
 
 /** One room in the real runtime on a calm simulated network, and the clock that moves both. */
+/** The tabs sitting in a room, by device and address: what the real app's shared locks count. */
+const sitting = new Map<string, number>()
+
 export function createWorld(
   options: {
     readonly code?: string
@@ -313,8 +316,8 @@ export async function openSeat(
     }>
     /** The system's share sheet; a device without one is the default. */
     readonly share?: AppEnv['share']
-    /** Whether another tab of this device sits in the room too: Home then keeps the seat. */
-    readonly otherTab?: boolean
+    /** The device this app is a tab of: two apps with one device are two tabs, whose Home keeps the seat. The ip by default. */
+    readonly device?: string
     /** Whether the system asks for reduced motion; it does by default, so nothing waits on an animation. */
     readonly reducedMotion?: boolean
     /** The client's lookup before `hello`; a seat without one connects at once. */
@@ -428,7 +431,14 @@ export async function openSeat(
     shortLandscape: () => options.screen?.read().short ?? false,
     windowWidth: () => options.screen?.read().width ?? Number.POSITIVE_INFINITY,
     watchSystem: options.screen?.watch ?? (() => () => {}),
-    tabs: { hold: () => () => {}, elsewhere: async () => options.otherTab ?? false },
+    tabs: {
+      hold: (slug) => {
+        const key = `${options.device ?? options.ip}:${slug}`
+        sitting.set(key, (sitting.get(key) ?? 0) + 1)
+        return () => void sitting.set(key, (sitting.get(key) ?? 1) - 1)
+      },
+      elsewhere: async (slug) => (sitting.get(`${options.device ?? options.ip}:${slug}`) ?? 0) > 1,
+    },
     newAvatar: () => 'seed',
     reload: () => {},
     telemetry,

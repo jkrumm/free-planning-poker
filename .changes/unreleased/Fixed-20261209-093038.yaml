@@ -1,0 +1,3 @@
+kind: Fixed
+body: The Home button in a room now leaves your seat, so the others see that you left instead of a connection that is reconnecting; a reload, a closed tab or Back still keep your seat for a moment.
+time: 2026-12-09T09:30:38.509849+01:00
