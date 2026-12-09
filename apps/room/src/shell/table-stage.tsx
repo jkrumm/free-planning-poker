@@ -4,6 +4,7 @@ import { vars } from 'basalt-ui/core/cn'
 import { useLingui } from '@lingui/react'
 import { Suspense, useRef, useSyncExternalStore } from 'react'
 import { useAppEnv } from '../app-env.tsx'
+import { tableView } from '../own-view.ts'
 import {
   commandOf,
   fxOf,
@@ -13,7 +14,6 @@ import {
   tableMessages,
   tablePreferences,
   type TableProps,
-  tableView,
 } from '../table-entry.ts'
 import { Drawn } from './drawn.tsx'
 import { PhoneTable } from './phone-table.tsx'
