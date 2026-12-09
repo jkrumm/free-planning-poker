@@ -13,15 +13,31 @@ export const securityHeaders = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
 } as const
 
-/** The beta host is kept out of search on every path; the production build carries no robots header. */
-const betaRobots = { 'X-Robots-Tag': 'noindex' } as const
+const noindex = { 'X-Robots-Tag': 'noindex' } as const
 
 /**
- * The `_headers` file of a build: one rule for every path. Workers static assets apply it to every file they serve,
- * the 404 page included, and never to a response made by Worker code; this Worker has none (docs/shipping.md, Site).
+ * The rules of a build, one path each. The beta host is kept out of search on every path. Production keeps its pages in
+ * search, and keeps its Markdown twins and llms.txt out: a twin repeats its page, and a text file cannot carry the
+ * canonical link element that would say so (docs/v9/research/r29, checks 13 and 15).
+ */
+function rulesOf(target: Target): [path: string, headers: Record<string, string>][] {
+  if (target === 'beta') return [['/*', { ...securityHeaders, ...noindex }]]
+  return [
+    ['/*', securityHeaders],
+    ['/*.md', noindex],
+    ['/llms.txt', noindex],
+  ]
+}
+
+/**
+ * The `_headers` file of a build. Workers static assets apply every matching rule to each file they serve, the 404 page
+ * included, and never to a response made by Worker code; this Worker has none (docs/shipping.md, Site). The splat of a
+ * path is the only wildcard it takes, and Cloudflare's own example writes `/*.jpg`.
  */
 export function headersFile(target: Target): string {
-  const headers = target === 'beta' ? { ...securityHeaders, ...betaRobots } : securityHeaders
-  const lines = Object.entries(headers).map(([name, value]) => `  ${name}: ${value}`)
-  return ['/*', ...lines, ''].join('\n')
+  const lines = rulesOf(target).flatMap(([path, headers]) => [
+    path,
+    ...Object.entries(headers).map(([name, value]) => `  ${name}: ${value}`),
+  ])
+  return `${lines.join('\n')}\n`
 }

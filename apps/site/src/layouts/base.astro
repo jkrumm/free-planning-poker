@@ -9,7 +9,7 @@ import { breadcrumbs } from '../lib/breadcrumbs.ts'
 import { canonicalPath } from '../lib/canonical.ts'
 import { footerGroups, headerLinks } from '../lib/chrome.ts'
 import type { LandingLocale } from '../data/landing-languages.ts'
-import { alternatesOf, landingLanguage } from '../lib/landing.ts'
+import { alternatesOf, landingLanguage, ogLocaleAlternatesOf } from '../lib/landing.ts'
 import { shownSections } from '../lib/entries.ts'
 import { donationUrl } from '../lib/site.ts'
 import { socialImagePath, socialImageSize } from '../lib/social.ts'
@@ -39,6 +39,7 @@ const language = landingLanguage(locale)
 const pageTitle = title ? strings.titlePrefix + title : chrome.homeTitle
 // Only the landing page's published versions name one another (lib/landing.ts); every other page has none.
 const alternates = noindex || draft ? [] : alternatesOf(canonicalPath(Astro.url.pathname))
+const ogLocales = noindex || draft ? [] : ogLocaleAlternatesOf(canonicalPath(Astro.url.pathname))
 const canonical = new URL(canonicalPath(Astro.url.pathname), Astro.site).href
 const robots = draft || noindex ? 'noindex, nofollow' : 'index, follow'
 // social-images.ts writes the file at the end of the build, from this page's og:title and og:description.
@@ -49,6 +50,8 @@ const year = new Date().getFullYear()
 // /blog, /docs and /vs exist only while this build shows an entry of them (src/pages/blog, the generic [section] route), so the
 // header and the footer link them on the same condition.
 const visible = await shownSections()
+// The feed exists while /blog does (pages/blog/[feed].xml.ts), so the head names it on the same condition.
+const feed = new URL('/blog/rss.xml', Astro.site).href
 const links = headerLinks(visible, canonicalPath(Astro.url.pathname), chrome)
 const groups = footerGroups(visible, donationUrl, chrome)
 // The site's description in the structured data: a translated page says it in its own language.
@@ -68,6 +71,7 @@ const translated = locale === 'en' ? {} : { description, language: language.tag 
     <meta name="robots" content={robots} />
     <meta property="og:site_name" content={strings.siteName} />
     <meta property="og:locale" content={language.ogLocale} />
+    {ogLocales.map((locale) => <meta property="og:locale:alternate" content={locale} />)}
     <meta property="og:type" content={type} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
@@ -78,6 +82,7 @@ const translated = locale === 'en' ? {} : { description, language: language.tag 
     <meta property="og:image:height" content={String(socialImageSize.height)} />
     <meta property="og:image:alt" content={pageTitle} />
     <meta name="twitter:card" content="summary_large_image" />
+    {visible.blog && <link rel="alternate" type="application/rss+xml" href={feed} />}
     <BasaltFonts />
     <Fragment set:html={umamiTags} />
     <Organization {...translated} />
