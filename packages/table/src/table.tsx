@@ -40,7 +40,7 @@ import type { TableProps } from './contract.ts'
 import { Back, Face, cardVars } from './card.tsx'
 import { Celebration } from './celebration.tsx'
 import { useFeel } from './feel.ts'
-import { layoutOf, type Point, type TextStep } from './layout.ts'
+import { handCountsOf, layoutOf, playfulOf, type Point, type TextStep } from './layout.ts'
 import { useMarks, type Marks } from './memory.ts'
 import { DELAY, lineAt, motionVars, type Vars } from './motion.ts'
 import { Plain } from './plain.tsx'
@@ -209,7 +209,7 @@ export function PokerTable(props: TableProps) {
   const { view, preferences, effects } = props
   const round = view.activity.rounds.find((candidate) => candidate.id === view.activity.current)
   // Calm mode and a room without reactions draw none; a poke is drawn for the person it is meant for.
-  const playful = !preferences.calm && view.room.settings.reactions !== false
+  const playful = playfulOf(props)
   const thrown = playful
     ? effects.filter((effect) => effect.kind === 'reaction' || effect.to === view.self).slice(-8)
     : NO_EFFECTS
@@ -365,8 +365,7 @@ function Felt({
   const layout = layoutOf({
     size,
     players: ring.length,
-    handCount: hand.length,
-    reactionCount: playful ? messages.reactions.length : 0,
+    ...handCountsOf({ view, preferences, messages }, round.deck),
     docked,
     expanded,
     part,

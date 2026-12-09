@@ -1,6 +1,5 @@
-import { SPECIAL_CARDS } from '@fpp/room-core/types'
 import { currentRound, NOTICE_QUIET_MS } from '@fpp/room-core/view'
-import { TABLE_MIN_PX, tableFloor } from '@fpp/table/layout'
+import { handCountsOf, TABLE_MIN_PX, tableFloor } from '@fpp/table/layout'
 import { vars } from 'basalt-ui/core/cn'
 import { useLingui } from '@lingui/react'
 import { Suspense, useRef, useSyncExternalStore } from 'react'
@@ -109,13 +108,8 @@ function Whole(props: { readonly table: Shared | null }) {
       : tableFloor({
           players: table.view.seats.filter((seat) => seat.role === 'player').length,
           width: size.width,
-          // The inputs the table lays itself out with (packages/table, table.tsx): the hand is the deck and the special cards,
-          // and a calm room, or one with reactions off, draws none.
-          handCount: round.deck.cards.length + SPECIAL_CARDS.length,
-          reactionCount:
-            table.preferences.calm || table.view.room.settings.reactions === false
-              ? 0
-              : table.messages.reactions.length,
+          // The counts the table lays itself out with: one function for both.
+          ...handCountsOf(table, round.deck),
         })
   return (
     // The table fills exactly this box: the window's height under the room's bar less what stands under the table, from
