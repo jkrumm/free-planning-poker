@@ -22,7 +22,7 @@ export type ArticleData = {
   image: string[]
   datePublished: string
   dateModified: string
-  author: { '@type': 'Person'; name: string }
+  author: { '@type': 'Person'; name: string; url: string }
   publisher: { '@type': 'Organization'; name: string; url: string }
 }
 
@@ -37,7 +37,7 @@ export function article(input: ArticleInput): ArticleData {
     datePublished: input.published.toISOString(),
     // Never published later than modified: an article never updated was last modified when it was published.
     dateModified: (input.updated ?? input.published).toISOString(),
-    author: { '@type': 'Person', name: identity.author },
+    author: { '@type': 'Person', name: identity.author, url: identity.authorUrl },
     publisher: { '@type': 'Organization', name: identity.name, url: identity.origin },
   }
 }

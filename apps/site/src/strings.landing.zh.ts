@@ -47,6 +47,10 @@ export const chromeZh: ChromeStrings = {
       text: '联系方式',
       href: '/contact',
     },
+    about: {
+      text: '关于',
+      href: '/about',
+    },
     privacy: {
       text: '隐私政策',
       href: '/privacy',

@@ -13,11 +13,12 @@ interface Props {
 const { published, updated, body } = Astro.props
 const day = (value: Date) => value.toISOString().slice(0, 10)
 const words = strings.byline
+const [beforeName, afterName] = words.author.split('{name}')
 ---
 
 <div data-pagefind-ignore>
   <p>
-    {words.author.replace('{name}', identity.author)}
+    {beforeName}<a href={strings.pages.about.href}>{identity.author}</a>{afterName}
     {' • '}
     <span class="whitespace-nowrap"><time datetime={published.toISOString()}>{day(published)}</time></span>
     {

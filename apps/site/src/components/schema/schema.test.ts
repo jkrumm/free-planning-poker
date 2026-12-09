@@ -20,7 +20,11 @@ test('an Article takes its dates from the entry and falls back to published', ()
   expect(article({ ...input, updated: new Date('2026-03-04') }).dateModified).toBe(
     '2026-03-04T00:00:00.000Z',
   )
-  expect(article(input).author).toEqual({ '@type': 'Person', name: 'Johannes Krumm' })
+  expect(article(input).author).toEqual({
+    '@type': 'Person',
+    name: 'Johannes Krumm',
+    url: 'https://free-planning-poker.com/about',
+  })
 })
 
 test('a BreadcrumbList counts its positions from one', () => {

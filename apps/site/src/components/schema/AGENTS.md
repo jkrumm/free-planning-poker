@@ -1,8 +1,8 @@
 # Structured data and social images
 
-`base.astro` writes the social tags, Organization, WebSite and BreadcrumbList (indexed pages below `/`); a page adds its types in the `structured-data` slot (SoftwareApplication on `/` and each translation of it, in its language, Article on the pillar, every entry, `/analytics` and `/data`, DefinedTerm in the glossary, Dataset on `/data`).
+`base.astro` writes the social tags, Organization, WebSite and BreadcrumbList (indexed pages below `/`); a page adds its types in the `structured-data` slot (SoftwareApplication on `/` and each translation of it, in its language, Article on the pillar, every entry, `/analytics` and `/data`, DefinedTerm in the glossary, Dataset on `/data`, ProfilePage on `/about`).
 
-- `<type>.ts` builds a typed object, `<type>.astro` writes it as one `application/ld+json` script through `json-ld.ts`, which escapes every `<`. `identity.ts` holds the names. The author is the Person the imprint names (Johannes Krumm), with no url because the site has no profile page; the publisher is the Organization.
+- `<type>.ts` builds a typed object, `<type>.astro` writes it as one `application/ld+json` script through `json-ld.ts`, which escapes every `<`. `identity.ts` holds the names. The author is the Person the imprint names (Johannes Krumm), whose url is the profile page `/about` (name and public profiles only, no address, e-mail or photo); the publisher is the Organization.
 - FAQPage enters a page only through `questions.astro`, which prints the questions and writes the markup from the same array; `schema.test.ts` fails on another route. It sits in the body beside the text. Google shows no FAQ rich result since 2026-05-07; the owner's ruling keeps the markup.
 - SoftwareApplication has no `aggregateRating` or `review` field, so none can be self-assigned. Google's rich result wants one, so the page forgoes it until real ratings exist.
 - A new type adds its required properties, with their source, to the table in `test/schema.ts`; `schema.site.test.ts` reads every block of every output.

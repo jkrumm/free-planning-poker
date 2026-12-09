@@ -43,6 +43,7 @@ export const strings = {
     roadmap: { text: 'Roadmap', href: '/roadmap' },
     selfHosting: { text: 'Self-hosting', href: '/self-hosting' },
     contact: { text: 'Contact', href: '/contact' },
+    about: { text: 'About', href: '/about' },
     privacy: { text: 'Privacy', href: '/privacy' },
     imprint: { text: 'Imprint', href: '/imprint' },
   },

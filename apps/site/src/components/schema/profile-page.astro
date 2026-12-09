@@ -1,0 +1,6 @@
+---
+import { jsonLd } from './json-ld.ts'
+import { profilePage } from './profile-page.ts'
+---
+
+<script type="application/ld+json" is:inline set:html={jsonLd(profilePage())} />

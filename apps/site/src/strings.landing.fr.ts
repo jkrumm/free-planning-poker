@@ -47,6 +47,10 @@ export const chromeFr: ChromeStrings = {
       text: 'Contact',
       href: '/contact',
     },
+    about: {
+      text: 'À propos',
+      href: '/about',
+    },
     privacy: {
       text: 'Confidentialité',
       href: '/privacy',
