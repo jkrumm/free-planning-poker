@@ -22,6 +22,8 @@ const SCHEMA = 1
  * is read as on once (it could not have chosen what was the default), then written at 5, where off is a choice.
  */
 const PREFS_SCHEMA = 5
+/** The versions of `prefs` this code reads: every one it ever wrote. */
+const PREFS_VERSIONS = [1, 2, 3, 4, PREFS_SCHEMA] as const
 const DAY_MS = 86_400_000
 /** An unpinned room nobody visited for this long drops off the list. */
 export const RECENT_KEEP_MS = 182 * DAY_MS
@@ -199,7 +201,7 @@ export function createLocalStore(options: LocalStoreOptions): LocalStore {
   const write = (key: string, value: Raw, version = SCHEMA) =>
     storage.set(key, JSON.stringify({ v: version, ...value }))
 
-  const readPrefs = () => read(KEY.prefs, parsePrefs, [1, 2, 3, PREFS_SCHEMA])
+  const readPrefs = () => read(KEY.prefs, parsePrefs, PREFS_VERSIONS)
   const writePrefs = (prefs: Prefs) => write(KEY.prefs, { ...prefs }, PREFS_SCHEMA)
 
   const readRecentRaw = (): RecentRoom[] | undefined =>
@@ -218,11 +220,12 @@ export function createLocalStore(options: LocalStoreOptions): LocalStore {
   moveSoundToNewDefault()
   dropRetiredPrefs()
 
-  /** Prefs of an older schema are written again at the current one, with sound as v1 left it, else on. */
+  /** Prefs of an older schema are written again at the current one: a stored on stays, a stored off is read as on unless v1 said off. */
   function moveSoundToNewDefault() {
-    const older = read(KEY.prefs, () => true, [1, 2, 3, 4])
+    const older = read(KEY.prefs, () => true, PREFS_VERSIONS.slice(0, -1))
     const prefs = older === true ? readPrefs() : undefined
-    if (prefs !== undefined) writePrefs({ ...prefs, sound: storage.get('isPlaySound') !== 'false' })
+    if (prefs !== undefined)
+      writePrefs({ ...prefs, sound: prefs.sound || storage.get('isPlaySound') !== 'false' })
   }
 
   /** A stored value with a key the prefs no longer have (a retired switch) is written again without it, once. */
@@ -230,7 +233,7 @@ export function createLocalStore(options: LocalStoreOptions): LocalStore {
     const retired = read(
       KEY.prefs,
       (raw) => Object.keys(raw).some((key) => key !== 'v' && !(key in DEFAULT_PREFS)),
-      [1, 2, 3, PREFS_SCHEMA],
+      PREFS_VERSIONS,
     )
     const prefs = retired === true ? readPrefs() : undefined
     if (prefs !== undefined) writePrefs(prefs)
