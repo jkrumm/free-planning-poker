@@ -16,7 +16,26 @@
  * Above it all runs one bar that only informs: the topic, the round, the timer. What a person presses stands under
  * the table, on a narrow box in reach of a thumb: the reactions, the hand, the next steps.
  */
-import type { TablePart, TableSize } from './contract.ts'
+import { SPECIAL_CARDS } from '@fpp/room-core/types'
+import type { TablePart, TableProps, TableSize } from './contract.ts'
+
+/** Calm mode and a room without reactions draw none: the one rule the table and a host that sizes its box by it share. */
+export const playfulOf = ({
+  view,
+  preferences,
+}: Pick<TableProps, 'view' | 'preferences'>): boolean =>
+  !preferences.calm && view.room.settings.reactions !== false
+
+/** What of a round the layout counts: the hand (the deck and the special cards) and the reactions the person may throw. */
+export function handCountsOf(
+  props: Pick<TableProps, 'view' | 'preferences' | 'messages'>,
+  deck: { readonly cards: readonly unknown[] },
+): { readonly handCount: number; readonly reactionCount: number } {
+  return {
+    handCount: deck.cards.length + SPECIAL_CARDS.length,
+    reactionCount: playfulOf(props) ? props.messages.reactions.length : 0,
+  }
+}
 
 export type Point = { readonly x: number; readonly y: number }
 export type Rect = Point & { readonly w: number; readonly h: number }

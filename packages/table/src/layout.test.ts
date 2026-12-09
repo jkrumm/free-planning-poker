@@ -7,7 +7,9 @@ import { describe, expect, test } from 'bun:test'
 import {
   dockHeight,
   feltFloor,
+  handCountsOf,
   layoutOf,
+  playfulOf,
   stepLines,
   TABLE_MIN_PX,
   tableFloor,
@@ -211,6 +213,25 @@ function dockProblems(layout: Layout): string[] {
   })
   return problems
 }
+
+describe('what the layout counts of a round', () => {
+  // Only the fields the counts read: a whole view is the table tests' business.
+  const propsOf = (settings: { reactions?: boolean }, calm: boolean) =>
+    ({
+      view: { room: { settings } },
+      preferences: { calm },
+      messages: { reactions: ['a', 'b', 'c', 'd', 'e'] },
+    }) as unknown as Parameters<typeof handCountsOf>[0]
+  const deck = { cards: Array.from({ length: 7 }, () => 0) }
+
+  test('the hand is the deck and the special cards, the reactions are five unless calm or off', () => {
+    expect(handCountsOf(propsOf({}, false), deck)).toEqual({ handCount: 9, reactionCount: 5 })
+    expect(handCountsOf(propsOf({ reactions: true }, false), deck).reactionCount).toBe(5)
+    expect(handCountsOf(propsOf({ reactions: false }, false), deck).reactionCount).toBe(0)
+    expect(handCountsOf(propsOf({}, true), deck).reactionCount).toBe(0)
+    expect(playfulOf(propsOf({}, false))).toBe(true)
+  })
+})
 
 describe("the whole table's floor", () => {
   const floorOf = (players: number, width: number, handCount = HAND, reactionCount = REACTIONS) =>
