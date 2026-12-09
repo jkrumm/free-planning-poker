@@ -6,6 +6,8 @@ import { visibleText } from './output.ts'
  *   dateModified and author recommended), BreadcrumbList (itemListElement; each ListItem position, name and item, at
  *   least two items), Site names (WebSite: name and url required, alternateName recommended), Software app
  *   (name and offers.price required, applicationCategory and operatingSystem recommended).
+ * - Google Search Central, ProfilePage (read 2026-12-09): mainEntity (a Person or Organization) with a name required,
+ *   sameAs recommended.
  * - Google Search Central, Dataset (read 2026-12-03): name and description required; creator, license, temporalCoverage
  *   and distribution recommended. Google no longer shows a Dataset result in Search, so it is the cheap baseline.
  * - schema.org: FAQPage (mainEntity of Question with name and acceptedAnswer of type Answer with text), DefinedTerm,
@@ -17,7 +19,16 @@ const requiredProperties: Record<string, string[]> = {
   Organization: ['name', 'url'],
   WebSite: ['name', 'url'],
   SoftwareApplication: ['name', 'applicationCategory', 'operatingSystem', 'offers.price'],
-  Article: ['headline', 'image', 'datePublished', 'dateModified', 'author.name', 'publisher.name'],
+  Article: [
+    'headline',
+    'image',
+    'datePublished',
+    'dateModified',
+    'author.name',
+    'author.url',
+    'publisher.name',
+  ],
+  ProfilePage: ['mainEntity.name', 'mainEntity.url', 'mainEntity.sameAs'],
   BreadcrumbList: ['itemListElement'],
   FAQPage: ['mainEntity'],
   DefinedTerm: ['name', 'description', 'url', 'inDefinedTermSet'],
