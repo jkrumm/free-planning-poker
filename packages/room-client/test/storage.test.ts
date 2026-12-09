@@ -56,7 +56,7 @@ describe('adopting v1', () => {
     for (const [key, value] of Object.entries(V1)) expect(storage.getItem(key)).toBe(value)
     for (const key of ['profile', 'device', 'recent'])
       expect(json(storage, `fpp:v9:${key}`)['v']).toBe(1)
-    expect(json(storage, 'fpp:v9:prefs')['v']).toBe(4)
+    expect(json(storage, 'fpp:v9:prefs')['v']).toBe(5)
   })
 
   test('it happens once: a later change is not overwritten by what v1 still holds', () => {
@@ -79,7 +79,7 @@ describe('adopting v1', () => {
     expect(again.recent.list()).toEqual([])
   })
 
-  test('prefs of schema 1 keep every choice and gain haptics, on; they are not adopted again', () => {
+  test('prefs of schema 1 keep every choice but the old default of sound and gain haptics, on; they are not adopted again', () => {
     const storage = memoryStorage({
       ...V1,
       'fpp:v9:prefs': JSON.stringify({
@@ -93,7 +93,7 @@ describe('adopting v1', () => {
     })
     const store = open(storage)
     expect(store.prefs.get()).toEqual({
-      sound: false,
+      sound: true,
       calm: true,
       haptics: true,
       theme: 'dark',
@@ -103,7 +103,7 @@ describe('adopting v1', () => {
       notices: true,
     })
     store.prefs.set({ ...store.prefs.get(), haptics: false })
-    expect(json(storage, 'fpp:v9:prefs')).toMatchObject({ v: 4, haptics: false, calm: true })
+    expect(json(storage, 'fpp:v9:prefs')).toMatchObject({ v: 5, haptics: false, calm: true })
     expect(open(storage).prefs.get().haptics).toBe(false)
   })
 
@@ -276,7 +276,7 @@ describe('the panel a device remembers', () => {
     const storage = memoryStorage()
     const store = open(storage)
     store.prefs.set({ ...store.prefs.get(), panel: 'topics', panelWidth: 480 })
-    expect(json(storage, 'fpp:v9:prefs')).toMatchObject({ v: 4, panel: 'topics', panelWidth: 480 })
+    expect(json(storage, 'fpp:v9:prefs')).toMatchObject({ v: 5, panel: 'topics', panelWidth: 480 })
     expect(open(storage).prefs.get()).toMatchObject({ panel: 'topics', panelWidth: 480 })
   })
 })
@@ -297,7 +297,7 @@ describe('join and leave notices', () => {
     const storage = memoryStorage()
     const store = open(storage)
     store.prefs.set({ ...store.prefs.get(), notices: false })
-    expect(json(storage, 'fpp:v9:prefs')).toMatchObject({ v: 4, notices: false })
+    expect(json(storage, 'fpp:v9:prefs')).toMatchObject({ v: 5, notices: false })
     expect(open(storage).prefs.get().notices).toBe(false)
   })
 })

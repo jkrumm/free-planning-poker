@@ -410,9 +410,9 @@ Row `v9-room-toasts-sounds` (note 10, "no toasts if someone leaves or joins, and
 
 |Cue|v9|File and line|
 |-|-|-|
-|Sound default|**On** (was off until this change); a v1 device keeps its choice, only an `isPlaySound` of `false` is off|`packages/room-client/src/storage.ts:47`, `:238`|
+|Sound default|**On** (was off until this change); a v1 device keeps its choice, only an `isPlaySound` of `false` is off|`packages/room-client/src/storage.ts:50`, `:249`|
 |Notices default|On; the "Join and leave notices" switch|`packages/room-client/src/storage.ts:54`|
-|Unlock|`pointerup`, `click` and `keydown` anywhere on the page create or resume the context; the settings say "Sound starts after your first tap."|`packages/table/src/feel.ts:15`, `:42`; `apps/room/src/features/settings/device-settings.tsx:64`|
+|Unlock|`pointerup`, `click` and `keydown` anywhere on the page create or resume the context; the settings say "Sound starts after your first tap."|`packages/table/src/feel.ts:15`, `:41`; `apps/room/src/features/settings/device-settings.tsx:63`|
 |`joined`|A new seat; the sample `joined.wav`|`packages/room-core/src/notices.ts:143`|
 |`left` (new)|A seat left, was removed or its hold ended; the `joined` sample at 0.7 playback rate, so no new file|`packages/room-core/src/notices.ts:144`, `packages/table/src/sounds.ts:17`|
 |`placed`, `reveal`, `consensus`, `poke`|The own card landed, the cards turned, one estimate, a poke (v1's `tick` and `success`)|`packages/room-core/src/notices.ts` `cuesBetween`|
@@ -433,3 +433,4 @@ Observed on the beta host (`/api/version` 068e1fd, before this change) with two 
 
 **Decided:** A leave sounds as the `joined` sample at 0.7 playback rate, because the row's `not` rules out new samples. Revert: drop the `left` cue (`notices.ts`, `sounds.ts`).
 **Decided:** The hold stays 120 s for a closed tab; the owner's notice for a leave comes at once only for a deliberate leave. Changing the hold is a product decision (it is the self-healing presence of `v9-presence-grace`). Revert: none, nothing changed.
+**Decided:** A device that stored sound off at an older prefs schema reads as on, once, and is written at schema 5 (v1's own `isPlaySound` of `false` stays off): the old default of off cannot be told from a choice, and the owner's device holds exactly that. Revert: remove `moveSoundToNewDefault` and set `PREFS_SCHEMA` back to 4.
