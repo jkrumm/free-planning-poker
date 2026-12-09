@@ -1,0 +1,174 @@
+/**
+ * The rail's feel (row v9-room-rail-feel): the open panel stays inside the window and scrolls, a rail button carries no
+ * native title and shows the room's own tip, and the opening has its content in place when the table's slide ends.
+ */
+import { expect, type Page, test } from '@playwright/test'
+import { STATES } from './cases.ts'
+import { mount } from './mount.ts'
+
+const STATE = STATES.find((state) => state.feature === 'rail' && state.name === 'insights')!
+const CASE = { state: STATE, width: 1280, theme: 'light', locale: 'en' } as const
+
+/** The bar, the panel's title and its scroll region, as laid out now. */
+async function measure(page: Page) {
+  return page.evaluate(() => {
+    const rect = (selector: string) =>
+      document.querySelector<HTMLElement>(selector)!.getBoundingClientRect()
+    const area = document.querySelector<HTMLElement>(
+      '[data-testid="panel"] [data-slot="scroll-area"]',
+    )!
+    return {
+      window: window.innerHeight,
+      barBottom: rect('[data-testid="room"] > header').bottom,
+      titleTop: rect('[data-testid="panel-title"]').top,
+      areaBottom: area.getBoundingClientRect().bottom,
+      scrollable: area.scrollHeight - area.clientHeight,
+    }
+  })
+}
+
+for (const height of [800, 600]) {
+  test(`the open Insights panel stands inside a window 1280 by ${height}, under the bar, and its body scrolls`, async ({
+    page,
+  }) => {
+    await mount(page, CASE)
+    await page.setViewportSize({ width: 1280, height })
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    )
+    await expect(page.getByTestId('insights')).toHaveAttribute('data-phase', 'ready')
+    // At the top of the page and scrolled to its end: the panel ends where the window ends, and never under the bar.
+    for (const scroll of [0, 100_000]) {
+      await page.evaluate((to) => window.scrollTo(0, to), scroll)
+      const box = await measure(page)
+      expect(
+        box.areaBottom,
+        `its scroll region ends in the window (page scrolled to ${scroll})`,
+      ).toBeLessThanOrEqual(box.window)
+      expect(box.areaBottom, 'and does not stop short of it').toBeGreaterThanOrEqual(box.window - 1)
+      expect(box.titleTop, 'the title is not under the bar').toBeGreaterThanOrEqual(
+        box.barBottom - 1,
+      )
+      expect(box.scrollable, 'the cards are taller than the region, which scrolls').toBeGreaterThan(
+        0,
+      )
+    }
+    // The end of the content is reachable: scrolled to the end, the last card ends inside the window.
+    const last = await page.evaluate(() => {
+      const area = document.querySelector<HTMLElement>(
+        '[data-testid="panel"] [data-slot="scroll-area"]',
+      )!
+      area.scrollTop = area.scrollHeight
+      const cards = document.querySelectorAll('[data-testid="insights"] > *')
+      return {
+        bottom: cards[cards.length - 1]!.getBoundingClientRect().bottom,
+        window: innerHeight,
+      }
+    })
+    expect(last.bottom).toBeLessThanOrEqual(last.window)
+  })
+}
+
+test('a rail button has no native title and shows the room tip on hover and on focus, with its key', async ({
+  page,
+}) => {
+  await mount(page, CASE)
+  const buttons = page.locator('[data-testid="rail"] button')
+  expect(await buttons.count()).toBe(4)
+  for (const button of await buttons.all()) await expect(button).not.toHaveAttribute('title', /.*/)
+  const people = page.locator('[data-testid="rail"] [data-panel="people"]')
+  await people.hover()
+  const tip = page.getByTestId('bar-tip')
+  await expect(tip).toBeVisible()
+  await expect(tip).toContainText('People')
+  await expect(tip.locator('kbd')).toHaveText('P')
+  expect(await tip.locator('p').count(), 'a name and a line').toBe(2)
+  await page.mouse.move(0, 0)
+  await expect(tip).toBeHidden()
+  await page.keyboard.press('Shift')
+  await page.locator('[data-testid="rail"] [data-panel="topics"]').focus()
+  await expect(tip).toBeVisible()
+  await expect(tip).toContainText('Topics')
+  await expect(tip.locator('kbd')).toHaveText('T')
+})
+
+/**
+ * The opening, frame by frame: a sampler on requestAnimationFrame from the click until the table's slide has ended.
+ * What it reads in each frame: the table's left edge, and how much of the panel's content is laid out and visible.
+ */
+type Frame = {
+  t: number
+  table: number
+  panel: number
+  left: number
+  content: number
+  opacity: number
+}
+
+async function opening(page: Page) {
+  await page.evaluate(() => {
+    const frames: Frame[] = []
+    Object.assign(window, { frames })
+    const start = performance.now()
+    const sample = () => {
+      const table = document.querySelector('[data-testid="table"]')!.getBoundingClientRect()
+      const panel = document.querySelector('[data-testid="panel"]')?.getBoundingClientRect()
+      const content = document.querySelector('[data-testid="insights"]')
+      let opacity = 1
+      for (let node = content; node && node !== document.body; node = node.parentElement)
+        opacity *= Number(getComputedStyle(node).opacity)
+      frames.push({
+        t: Math.round(performance.now() - start),
+        table: Math.round(table.left * 10) / 10,
+        panel: Math.round(panel?.width ?? 0),
+        left: Math.round((panel?.left ?? 0) * 10) / 10,
+        content: Math.round(content?.getBoundingClientRect().height ?? 0),
+        opacity: Math.round(opacity * 100) / 100,
+      })
+      if (performance.now() - start < 1200) requestAnimationFrame(sample)
+    }
+    requestAnimationFrame(sample)
+  })
+  await page.locator('[data-testid="rail"] [data-panel="insights"]').click()
+  await page.waitForFunction(
+    () =>
+      performance.now() > 0 &&
+      (window as never as { frames: { t: number }[] }).frames.at(-1)!.t >= 1200,
+  )
+  return page.evaluate(() => (window as never as { frames: Frame[] }).frames)
+}
+
+test('the content stands in place in the first frame of the opening, and nothing re-lays out after the slide', async ({
+  page,
+}) => {
+  await mount(page, { ...CASE, motion: 'full' })
+  await page.locator('[data-testid="rail"] [data-panel="insights"]').click()
+  await expect(page.getByTestId('panel')).toBeHidden()
+  // The closing slide ends before the opening is measured.
+  await page.waitForFunction(() => {
+    const table = document.querySelector('[data-testid="table"]')!.getBoundingClientRect().left
+    const w = window as never as { rest?: number; at?: number }
+    if (w.rest === table) return performance.now() - w.at! > 400
+    w.rest = table
+    w.at = performance.now()
+    return false
+  })
+  const frames = await opening(page)
+  const shown = frames.filter((frame) => frame.panel > 0)
+  expect(shown.length).toBeGreaterThan(0)
+  const first = shown[0]!
+  const last = frames.at(-1)!
+  expect(first.opacity, 'the content is opaque in the frame the panel appears').toBe(1)
+  expect(first.content, 'and as tall as it ends').toBe(last.content)
+  expect(
+    first.left - last.left,
+    'the panel slides in from the rail with the table',
+  ).toBeGreaterThan(100)
+  const sliding = frames.filter((frame) => frame.table !== last.table)
+  const slideEnd = sliding.at(-1)?.t ?? 0
+  const after = frames.filter((frame) => frame.t > slideEnd)
+  expect(
+    new Set(after.map((frame) => frame.content)).size,
+    'no layout step once the slide ended',
+  ).toBe(1)
+})
