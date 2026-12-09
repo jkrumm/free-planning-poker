@@ -3,6 +3,8 @@ kind: feature
 seat:
   role: light
   moveUp: true
+issue: 6285
+outcome: done
 facts:
   why: |-
     apps/api/.oxlintrc.json:5-9 switches off three rules basalt-config's base already switches off (P1, proven by a lint run); app/boot.ts is one function with one caller (P2); main.ts:20's `last` parameter is never passed (P3); src/ws/AGENTS.md:6 describes a database drain step (Api.close) that no longer exists (P4); ws/bun.transport.ts:109,114 bound two drain helpers again with `within` at the milliseconds they bound themselves (P8) (audit-api-wiring.md).
