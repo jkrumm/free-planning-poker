@@ -249,7 +249,7 @@ New in this Issue, each with its command:
 
 ## Verdict
 
-2026-12-09, the owner, on revision 1 of this Spec: **changes**, fourteen notes. No open choice got a direct answer except the View switch, which his note 12 settles (remove it). His note 5 faults the rail, so the rail is not accepted yet: the row that fixes it, `v9-room-rail-feel`, is a need of `v9-rail-upstream`. The launch plan (`v9-plan-launch`) waits for every row below. Pull requests are named on Issue 5847 when they merge.
+2026-12-09, the owner, on revision 1 of this Spec: **changes**, fourteen notes. No open choice got a direct answer except the View switch, which his note 12 settles (remove it). His note 5 faults the rail, so the rail is not accepted yet: the row that fixes it, `v9-room-rail-feel`, is a need of `v9-rail-upstream`. The launch plan (`v9-plan-launch`) waits for the third verdict below, not for each row (his comment on revision 2). Pull requests are named on Issue 5847 when they merge.
 
 |Note|What he said, short|What became of it|
 |-|-|-|
@@ -269,3 +269,14 @@ New in this Issue, each with its command:
 |14|On a tablet in landscape the table switches to the phone layout|Row `v9-room-tablet-layout`|
 
 Still open, asked again in revision 2 of the Spec: choice 1 (facts shown twice or thrice), choice 3 (the five missed targets) and the rail question. Choice 1 reaches `v9-room-wide-bar` only as a bar that keeps its facts until he rules.
+
+### Revision 2
+
+2026-12-09, the owner: **looks good**, with four comments, each answered on the artifact:
+
+|Comment|What became of it|
+|-|-|
+|"Yes one more third verdict … Don't plan on releasing, I will do that"|Row `v9-room-verdict-3` (a gate), after the thirteen rows. No launch and no release is planned: `v9-plan-launch` needs the third verdict, and the room's rows do not schedule a release|
+|The rail: "communicate and optimise in basalt-ui and here"|`v9-room-rail-feel` fixes the room and files and fixes the basalt-ui side too; `v9-rail-upstream` needs it and the third verdict|
+|`v9-plan-launch` waiting for all thirteen rows: "relax"|Dropped: it waits for `v9-room-verdict-3`, which waits for the rows|
+|Names under cards on a phone: "measure and then decide on your own"|`v9-room-phone-fixes` measures at 30 seats and the lead decides|

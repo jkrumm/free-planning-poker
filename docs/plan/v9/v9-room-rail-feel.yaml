@@ -15,7 +15,7 @@ facts:
     1. Reproduce each of the three in the interface harness at 1280 by 800 first and name the cause: (a) Insights taller than the panel, which ScrollArea should clip; check whether the chart cards' fixed heights or a missing min-h-0 on the ScrollArea's parent lets the panel grow past the viewport, and whether it is the room's usage or basalt-ui's ScrollArea (file the second as a signal: factory signal file --from agent:free-planning-poker --repo basalt-ui, with the repro); (b) the native title; (c) the opening: the panel's width animates (the table's slide) while the content fades in and re-lays out, so list and cards appear in a second step.
     2. Red first (owner 2026-12-08): the failing test at the lowest tier that can say the acceptance, committed red, then green (.claude/rules/tests.md). Interface cases: the open Insights panel's box is within the viewport's height at 1280 by 800 and 1280 by 600 and its scroll region scrolls; a rail button has no title attribute and its tip is the room's rich tip (name, a line and the key, as the top bar's); a unit test that the panel's content is mounted before the width animation starts (no second layout step).
     3. Fix the three; use the bar's rich tip for the rail (the owner's "proper tooltip") and keep reduced motion fading only.
-    4. Basalt-ui has no lint rule against a native title on an interactive part: file it upstream as a signal with the repro of rail.tsx:115 (rule upstream-first.md), and name the Issue in the pull request.
+    4. Optimise in basalt-ui as well as here (owner 2026-12-09: "communicate and optimise in basalt-ui and here"): where one of the three causes lies in basalt-ui (the ScrollArea's height, the opening's motion in its docking core, a missing lint rule), file the signal with the repro and, the Issue being the owner's own package, build the fix there too; the room carries a seam with the Issue's number until the release lands (rule upstream-first.md). Basalt-ui has no lint rule against a native title on an interactive part: file it upstream as a signal with the repro of rail.tsx:115 (rule upstream-first.md), and name the Issue in the pull request.
   acceptance: |-
     - Interface cases pass: Insights within the viewport at both heights, no title attribute on the rail's buttons, tips shown on hover and on focus with the key.
     - A frame-by-frame capture of the opening (the polish suite's frames tool or Playwright video at 1280 by 800) shows the content already in place when the table's slide ends; the pull request attaches it.
@@ -23,6 +23,7 @@ facts:
     - make check-fast exits 0.
   decided: |-
     - The room's rich tip replaces the native title for the rail: filer 2026-12-09 (it is the owner's "proper tooltip" and already exists in the bar).
+    - Findings and fixes go both ways, to basalt-ui and here: owner 2026-12-09.
     - Whether the rail is extracted into basalt-ui is still the owner's open question (docs/v9/evidence/room-verdict-2.md, The rail); this row is added to the needs of v9-rail-upstream: filer 2026-12-09, because his note 5 faults the rail.
   not: |-
     Extracting the rail (v9-rail-upstream, v9-rail-adopt). A new panel or a new key.

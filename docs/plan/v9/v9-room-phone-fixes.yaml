@@ -15,13 +15,13 @@ facts:
     2. Pull Reveal cards and Reset together in the felt's centre (one block, the gap a thumb's tap apart, 44 px targets kept).
     3. Add the Room sheet's segments to the dock's "..." menu: People, Result, Topics, Insights, each opening the sheet at its segment (the menu keeps Settings, Vote again and Reset as they are).
     4. Draw no CSV drop zone or file button where the pointer is coarse and the room is narrow (the pasted list stays); the CSV import stays on a desktop.
-    5. Names under the cards on a phone: do not build it. Measure the plates at 30 seats in the polish suite (make e2e-polish) and write the finding into docs/v9/evidence/room-verdict-2.md; build it only if the owner asks after reading it.
+    5. Names under the cards on a phone: do not build it. Measure the plates at 30 seats in the polish suite (make e2e-polish) and write the finding into docs/v9/evidence/room-verdict-2.md; then decide on your own whether to build it (owner 2026-12-09: "measure and then decide on your own"): build it if the 30-seat plates fit with names under the cards and the hand stays on the first screen, else leave it and say why in the evidence file.
     6. Walk the bottom bar at 360, 390 and 430 px in the harness and fix the spacing the shots show, naming each fix in the pull request.
   acceptance: |-
     - Interface cases at 360 by 640: Reveal and Reset stand within one block; the menu lists the four segments and each opens the sheet at it; the Topics panel has no topic-csv; the polish thumb test (make e2e-polish POLISH=full E2E_ARGS='--grep thumb') exits 0.
     - The 30-seat finding on names under cards is in the evidence file.
     - make check-fast exits 0.
   decided: |-
-    - Names under cards on a phone is a measurement, not a build: filer 2026-12-09 (the owner was unsure; a plate keeps its size while cards land, apps/room/AGENTS.md).
+    - Names under cards on a phone: measure, then the lead decides: owner 2026-12-09.
   not: |-
     The seat menu (row v9-room-seat-menu). The result sheet's content (row v9-room-result-responsive).

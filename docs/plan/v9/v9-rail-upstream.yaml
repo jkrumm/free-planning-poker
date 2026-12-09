@@ -8,6 +8,7 @@ lane: browser
 needs:
   - v9-room-verdict-2
   - v9-room-rail-feel
+  - v9-room-verdict-3
   - "#5809"
 facts:
   why: |-

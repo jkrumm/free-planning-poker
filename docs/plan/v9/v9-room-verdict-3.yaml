@@ -1,0 +1,41 @@
+title: "The owner's third verdict on the room on the beta host: one walk through what the second verdict changed, the numbers with their sources, and the choices still open (gate)"
+kind: feature
+seat:
+  role: lead
+lane: browser
+checkpoint: gate
+needs:
+  - v9-room-wide-bar
+  - v9-room-tablet-layout
+  - v9-room-kick-dialog
+  - v9-room-seat-menu
+  - v9-room-phone-fixes
+  - v9-room-rail-feel
+  - v9-room-name-rules
+  - v9-room-ios-haptics
+  - v9-presence-home-leave
+  - v9-room-toasts-sounds
+  - v9-room-poke-steady
+  - v9-room-settings-honest
+  - v9-room-result-responsive
+facts:
+  why: |-
+    The owner's second verdict (Issue 5847, 2026-12-09, "changes", docs/v9/evidence/room-verdict-2.md, section Verdict) became fourteen notes: one applied, thirteen rows. He answered the question whether a third look is wanted with "yes, one more third verdict": the launch is far away anyway, because the landing pages and many other improvements are still pending, and he will release himself. This is a gate with no default: only his verdict ends the wait. It also decides whether the rail is extracted into basalt-ui (v9-rail-upstream waits for the rail's fixes, row v9-room-rail-feel, and for this verdict's answer), and it carries the questions of the second Spec he did not answer: facts shown twice or thrice (open choice 1) and the five missed maturity targets (open choice 3).
+  what: |-
+    The Spec at docs/v9/evidence/room-verdict-3.md; after the verdict, the notes applied in the feature directories that own them or written as rows in docs/plan/v9/ (one file per row), and the verdict recorded in that file and on the Issue. Shape: docs/v9/evidence/room-verdict-2.md (its Spec, its walk and its Verdict section) and docs/plan/v9/done/v9-room-verdict-2.yaml (its change steps and acceptance).
+  change: |-
+    1. Confirm the beta host runs the head of master (GET /api/version against git rev-parse origin/master), that make verify and make e2e-beta E2E_BASE_URL=<origin of the beta host> pass, and prepare a room with history there.
+    2. The Spec: a link to the beta host and to the prepared room; for each of the thirteen rows and the applied gear, the changed point with its shot at 1280 by 800 and on the phone (and at the tablet sizes of row v9-room-tablet-layout), walked live on the beta host as the second Spec's walk was; the maturity numbers re-measured with their commands (the targets of docs/v9/evidence/room-maturity.md, misses included); what only the owner can try (real colleagues, his phone and an iPhone for the haptics, a reload mid-round, the locked room's link in Teams and Outlook: still never reported). The open choices of the second Spec not yet ruled (facts shown twice or thrice, the missed targets) and the rail question (yes, yes after named notes, no), each with two options and a recommendation, at most three.
+    3. Submit the Spec and wait for the verdict.
+    4. After the verdict: apply each note that is one small change in the feature that owns it, write every other note as a row (factory plan check docs/plan/v9 passes), and record the verdict and what became of each note in the evidence file and on the Issue.
+  acceptance: |-
+    - docs/v9/evidence/room-verdict-3.md holds every part of step 2, and every number in it names its command and its source.
+    - curl -s https://next.free-planning-poker.com/api/version names the head of master; make verify and make e2e-beta E2E_BASE_URL=https://next.free-planning-poker.com exit 0.
+    - The owner's verdict, including his answer on the rail, is recorded on the Issue and in the evidence file.
+    - Every note is either applied, with the pull request named, or a row in docs/plan/v9/; factory plan check docs/plan/v9 exits 0.
+    - make check passes.
+  decided: |-
+    - A third verdict on the beta host after the second one's changes: owner 2026-12-09.
+    - The room's launch is not planned here and no release is cut: the owner releases himself, after the landing pages and the other improvements: owner 2026-12-09.
+  not: |-
+    Any new feature beyond the owner's notes. Fixing a missed target unless he asks. Extracting the rail (v9-rail-upstream, v9-rail-adopt). The launch plan, the cutover and the release (v9-plan-launch, v9-cutover, v9-release-9).

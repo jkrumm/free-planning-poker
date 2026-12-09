@@ -4,19 +4,7 @@ seat:
   role: lead
 needs:
   - v9-room-verdict-2
-  - v9-room-wide-bar
-  - v9-room-tablet-layout
-  - v9-room-kick-dialog
-  - v9-room-seat-menu
-  - v9-room-phone-fixes
-  - v9-room-rail-feel
-  - v9-room-name-rules
-  - v9-room-ios-haptics
-  - v9-presence-home-leave
-  - v9-room-toasts-sounds
-  - v9-room-poke-steady
-  - v9-room-settings-honest
-  - v9-room-result-responsive
+  - v9-room-verdict-3
   - v9-site-parity
 facts:
   why: "Stages 2 to 4 were written as rows on 2026-11-21, before any v9 code existed (docs/v9/PLAN.md section Rules, the rule Planned ahead, corrected later). This is a correction row, not a planning row: it runs when the owner has given his verdict on the finished room (v9-room-verdict) and every v1 URL answers on the beta host (v9-site-parity), and it corrects the rows of stage 4 from what was built before the cutover runbook is written on top of them. kind docs with an explicit lead seat because a wrong correction misleads the cutover."
