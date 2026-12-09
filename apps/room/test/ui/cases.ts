@@ -6,9 +6,18 @@
 import { SCENARIOS } from '@fpp/table/scenarios'
 
 const WIDTHS = [360, 1280, 1920] as const
-export type Width = (typeof WIDTHS)[number]
-/** The containers of the arena's scenarios (`@fpp/table/scenarios`, CONTAINERS), by width. */
-export const HEIGHTS: Readonly<Record<Width, number>> = { 360: 640, 1280: 800, 1920: 1080 }
+/** The tablets of the owner's second verdict (docs/v9/evidence/room-verdict-2.md): 768 by 1024 upright, 1024 by 768 and 1180 by 820 on their side. */
+export const TABLET_WIDTHS = [768, 1024, 1180] as const
+export type Width = (typeof WIDTHS)[number] | (typeof TABLET_WIDTHS)[number]
+/** The containers of the arena's scenarios (`@fpp/table/scenarios`, CONTAINERS), by width; a tablet's are its screen's. */
+export const HEIGHTS: Readonly<Record<Width, number>> = {
+  360: 640,
+  768: 1024,
+  1024: 768,
+  1180: 820,
+  1280: 800,
+  1920: 1080,
+}
 
 export type Theme = 'light' | 'dark'
 /** `pseudo` is English lengthened, accented and bracketed (pseudo.ts). */
@@ -313,6 +322,15 @@ const SHOTS: readonly Case[] = [
   shot('round--revealed-expanded', 1280, 'light', 'en'),
   /** The hand with its key badges: a keyboard is a wide box's, and one shot says where they stand. */
   shot('round--keys', 1280, 'light', 'en'),
+  /**
+   * A tablet, upright and on its side: the nine voting, the result beside the felt and a panel open. Where the table
+   * stands side by side and where the round bar stands are the shots' to show (shell/layout.ts).
+   */
+  ...TABLET_WIDTHS.flatMap((width) =>
+    ['round--voting-9', 'round--revealed', 'rail--people'].map((name) =>
+      shot(name, width, 'light', 'en'),
+    ),
+  ),
   ...Object.keys(ROUND_STATES)
     .filter((name) => ROUND_READY[name]?.press === undefined && name !== 'keys')
     .flatMap((name) =>
