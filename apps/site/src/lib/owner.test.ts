@@ -33,8 +33,8 @@ describe('imprintBlock', () => {
     })
   })
 
-  test("the owner's constants are an address and an e-mail address, or empty", () => {
-    expect([0, 3]).toContain(ownerAddress.length)
+  test("the owner's constants are address lines and an e-mail address, or empty", () => {
+    expect(ownerAddress.every((line) => line.trim() !== '')).toBe(true)
     expect(ownerEmail).toMatch(/^$|^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i)
   })
 })
