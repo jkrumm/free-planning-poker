@@ -40,6 +40,10 @@ function questionsOf(file: string): { question: string; answer: string }[] {
   }))
 }
 
+/** A frontmatter date of an entry's source, as the day it names. */
+const dayOf = (source: string, field: 'published' | 'updated') =>
+  new RegExp(`^${field}: (\\d{4}-\\d{2}-\\d{2})$`, 'm').exec(source)?.[1] ?? ''
+
 /** The hrefs of a page that leave the site. */
 const externalLinks = (html: string) => [
   ...new Set([...html.matchAll(/\shref="(https?:\/\/[^"]+)"/g)].map((match) => match[1] ?? '')),
@@ -120,9 +124,11 @@ describe('the cluster guides', () => {
     async (id) => {
       const html = await readText(beta, `guides/${id}.html`)
       const source = readFileSync(clusterFile(id), 'utf8')
-      expect(source).toMatch(/^published: 2026-11-22$/m)
-      expect(source).toMatch(/^updated: 2026-11-22$/m)
-      expect(html).toContain('<time datetime="2026-11-22')
+      const published = dayOf(source, 'published')
+      const updated = dayOf(source, 'updated')
+      expect(updated >= published).toBe(true)
+      expect(html).toContain(`<time datetime="${published}`)
+      expect(html).toContain(`<time datetime="${updated}`)
       expect(html).toContain('href="/guide"')
       for (const sibling of guideClusters.filter((other) => other !== id))
         expect(html).toContain(`href="/guides/${sibling}"`)
@@ -150,7 +156,9 @@ describe('the cluster guides', () => {
 
   test.each(guideClusters)('%s dates its sources and links each over https', async (id) => {
     const html = await readText(beta, `guides/${id}.html`)
-    expect(textOf(html)).toContain('Read on 2026-11-22.')
+    expect(textOf(html)).toContain(
+      `Read on ${dayOf(readFileSync(clusterFile(id), 'utf8'), 'updated')}.`,
+    )
     expect(externalLinks(html).length).toBeGreaterThanOrEqual(2)
     expect(html).not.toMatch(/\shref="http:\/\//)
   })

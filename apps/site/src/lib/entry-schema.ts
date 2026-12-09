@@ -56,7 +56,13 @@ export type VsFact = z.infer<typeof vsFactSchema>
  * The cluster pages under /guides/ that a glossary term points to (v9-site-guide writes them). The names are the
  * entry ids of the guides collection: a term whose cluster page is not in the build gets no link to it.
  */
-export const guideClusters = ['decks', 'when-a-spread-means-split', 'large-rooms'] as const
+export const guideClusters = [
+  'decks',
+  'when-a-spread-means-split',
+  'large-rooms',
+  'story-points-vs-hours',
+  'remote-estimation',
+] as const
 export type GuideCluster = (typeof guideClusters)[number]
 
 /** A glossary entry: the shared fields, the title is the term, plus its related terms and one cluster page. */
