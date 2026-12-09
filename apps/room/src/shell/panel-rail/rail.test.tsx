@@ -63,6 +63,15 @@ describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
     await ann.unmount()
   })
 
+  test('settings are one gear wherever the room offers them: the rail draws it, as the phone frame does', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, { path, ip: '192.0.2.129', profile: 'Ann', panel: null })
+    const drawn = icon(ann, 'settings').querySelector('svg')!.getAttribute('class')
+    expect(drawn).toContain('lucide-settings')
+    expect(drawn).not.toContain('lucide-settings-2')
+    await ann.unmount()
+  })
+
   test('P, T, I and S open their panel, backslash closes it, and Escape in a panel goes back to the table', async () => {
     const world = createWorld()
     const ann = await openSeat(world, { path, ip: '192.0.2.121', profile: 'Ann', panel: null })
