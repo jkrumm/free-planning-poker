@@ -10,6 +10,8 @@ needs:
   - v9-tests-e2e-trim
   - v9-tests-outage
   - v9-tests-rule
+issue: 5846
+outcome: done
 facts:
   why: |-
     The owner asked for a mature room: a lean, very fast test suite that simulates and validates what matters, and a room that is self-healing with no jumping UI ("reload/replay doesn't matter as long as it is clean and self-healing and not confusing and jumping in the UI"). The rows of this plan change the targets one by one; this row measures them all once, on the finished state, so the owner's second verdict (v9-room-verdict-2) rests on numbers with their commands and not on each row's own claim. Today's baselines: the server tier runs 71.7 s of which one outage test takes 62 s (apps/api/test/outage.server.test.ts:45), the simulator about 108 ms per seed against the 50 ms a seed should take (packages/room-core/AGENTS.md:33), check-fast has a 60 s budget (project.yaml:18-19), a pull request touching every lane bills 27 min of runner time. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): the whole matured state is measured before the second verdict.
