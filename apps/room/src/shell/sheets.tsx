@@ -75,7 +75,7 @@ const restsOf = (entry: string, side: boolean): readonly SheetSnap[] =>
       : ['half', 'full']
 
 /** The Room sheet's segments: the people, the result, then the rail's other panels; the rail's Settings is its gear. */
-function useSegments() {
+export function useSegments() {
   const { t, i18n } = useLingui()
   const features = useFeatures()
   const result = phoneDocks(features).map((dock) => dock.result)[0]

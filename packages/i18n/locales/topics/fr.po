@@ -129,6 +129,10 @@ msgstr "{added, plural, one {# sujet ajouté} many {# sujets ajoutés} other {# 
 msgid "What the file holds"
 msgstr "Contenu du fichier"
 
+#: ../../apps/room/src/features/topics/panel.tsx
+msgid "No topic is waiting. Type one or paste a list."
+msgstr "Aucun sujet en attente. Saisissez-en un ou collez une liste."
+
 #: ../../apps/room/src/features/topics/csv-import.tsx
 msgid "{fitting, plural, one {Add # topic} other {Add # topics}}"
 msgstr "{fitting, plural, one {Ajouter # sujet} many {Ajouter # sujets} other {Ajouter # sujets}}"

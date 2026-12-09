@@ -4,7 +4,8 @@ import { useLingui } from '@lingui/react/macro'
 import { Alert } from 'basalt-ui/ui/alert'
 import { Card, CardBand } from 'basalt-ui/ui/card'
 import { SortableList } from 'basalt-ui/ui/sortable-list'
-import { useState, type DragEvent } from 'react'
+import { useState, useSyncExternalStore, type DragEvent } from 'react'
+import { useAppEnv } from '../../app-env.tsx'
 import { useRoomContext } from '../../shell/room-context.tsx'
 import { SummaryPanel } from '../summary/panel.tsx'
 import { AddForm } from './add-form.tsx'
@@ -36,7 +37,11 @@ const carriesFiles = (event: DragEvent) => event.dataTransfer.types.includes('Fi
 
 function Queue(props: { readonly view: View }) {
   const { t } = useLingui()
-  const { run } = useRoomContext()
+  const { run, layout } = useRoomContext()
+  const env = useAppEnv()
+  // A file is a desktop's: under a finger in the phone frame there is no export to choose, only the pasted list.
+  const finger = useSyncExternalStore(env.watchSystem, env.coarsePointer)
+  const files = !(finger && layout === 'narrow')
   const { topics } = props.view
   const add = useAddTopics()
   const file = useCsvFile()
@@ -59,7 +64,7 @@ function Queue(props: { readonly view: View }) {
       }}
     >
       <AddForm add={add} />
-      <CsvImport file={file} add={add} />
+      {files ? <CsvImport file={file} add={add} /> : null}
       {add.problem === null ? null : (
         <Alert tone="warn" data-testid="topic-overflow" data-count={add.outcome?.overflow ?? 0}>
           {add.problem}
@@ -75,7 +80,9 @@ function Queue(props: { readonly view: View }) {
       </p>
       {topics.some((topic) => topic.state === 'queued') ? null : (
         <p data-testid="topic-empty" className="text-sm text-muted-foreground">
-          {t`No topic is waiting. Type one, paste a list or drop a CSV export.`}
+          {files
+            ? t`No topic is waiting. Type one, paste a list or drop a CSV export.`
+            : t`No topic is waiting. Type one or paste a list.`}
         </p>
       )}
       <SortableList

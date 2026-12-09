@@ -30,6 +30,9 @@ test('the reveal and the quiet Reset stand in one block in the middle of the fel
   const gap = reset.y - (reveal.y + reveal.height)
   expect(gap, 'the gap between Reveal and Reset, px').toBeLessThanOrEqual(GAP)
   expect(gap, 'the gap between Reveal and Reset, px').toBeGreaterThanOrEqual(0)
+  // Each is its own 44 px target, so the block needs no gap to keep their taps apart.
+  expect(reveal.height, 'the reveal, px').toBeGreaterThanOrEqual(44)
+  expect(reset.height, 'the reset, px').toBeGreaterThanOrEqual(44)
   // One block: a tap at the foot of the reveal's tap area and one at the head of the reset's reach the buttons themselves.
   for (const [id, box] of [
     ['centre-reveal', reveal],
