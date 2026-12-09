@@ -72,6 +72,8 @@ export function overflowFindings(
       const style = getComputedStyle(element)
       const box = element.getBoundingClientRect()
       if (style.visibility === 'hidden' || box.width <= 1 || box.height <= 1) continue
+      // The table is drawn with `zoom` on a wall screen, which grows a hidden one-pixel box of its own past the line above.
+      if (element.clientWidth <= 1 && element.clientHeight <= 1) continue
       if (cutPlates === 'allowed' && (standsWhole(element, style) || oneLine(element, style)))
         continue
       // An icon button, and the box its tip stands on, has nothing to clip: what reaches past it is the button's enlarged

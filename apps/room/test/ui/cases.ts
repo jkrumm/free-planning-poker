@@ -320,6 +320,8 @@ const SHOTS: readonly Case[] = [
   shot('room--9-settled', 360, 'dark', 'en'),
   /** The result card widened over the felt: a wide box only. */
   shot('round--revealed-expanded', 1280, 'light', 'en'),
+  /** A wall screen: the table grows with the window and the round bar stays compact and centred under it. */
+  ...['round--voting-9', 'round--revealed'].map((name) => shot(name, 1920, 'light', 'en')),
   /** The hand with its key badges: a keyboard is a wide box's, and one shot says where they stand. */
   shot('round--keys', 1280, 'light', 'en'),
   /**

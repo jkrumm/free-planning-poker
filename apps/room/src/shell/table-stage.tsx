@@ -1,4 +1,6 @@
 import { currentRound, NOTICE_QUIET_MS } from '@fpp/room-core/view'
+import { TABLE_MIN_PX, tableFloor } from '@fpp/table/layout'
+import { vars } from 'basalt-ui/core/cn'
 import { useLingui } from '@lingui/react'
 import { Suspense, useRef, useSyncExternalStore } from 'react'
 import { useAppEnv } from '../app-env.tsx'
@@ -90,14 +92,39 @@ export function TableStage() {
   )
 }
 
+/** What stands above the table (the room's padding) and under it (a gap, the padding, and the round bar's tallest state: the topic row, the tally and the final values). */
+const AROUND_PX = 16 + 16 + 16 + 176
+/** The most the table grows to in a tall window: the felt keeps its proportions (a stadium about twice as wide as high at 1800 px). */
+const TABLE_MAX_PX = 880
+
 function Whole(props: { readonly table: Shared | null }) {
   const box = useRef<HTMLDivElement>(null)
   const size = useBoxSize(box)
+  const { table } = props
+  const round = table === null ? null : currentRound(table.view)
+  const floor =
+    table === null || round === null
+      ? TABLE_MIN_PX
+      : tableFloor({
+          players: table.view.seats.filter((seat) => seat.role === 'player').length,
+          width: size.width,
+          handCount: round.deck.cards.length,
+          reactionCount: 0,
+        })
   return (
-    // The table fills exactly this box. 640 px high is the least its layout holds 30 seats in (packages/table, layout.ts),
-    // and the box never changes with the round, so no plate moves when the docks below it grow. Escape in the rail's
+    // The table fills exactly this box: the window's height under the room's bar less what stands under the table, from
+    // the least its layout holds these seats in (packages/table, layout.ts, `tableFloor`) up to a ceiling. The box follows
+    // the window and the seats and never the round, so no plate moves when the docks below it grow. Escape in the rail's
     // panel gives focus back here (panel-rail/rail-panel.tsx).
-    <div ref={box} data-testid="table" tabIndex={-1} className="h-160 rounded-inset focus-ring">
+    <div
+      ref={box}
+      data-testid="table"
+      tabIndex={-1}
+      className="h-(--table-h) rounded-inset focus-ring"
+      style={vars({
+        '--table-h': `clamp(${floor}px, calc(100dvh - var(--rail-top, 0px) - ${AROUND_PX}px), ${TABLE_MAX_PX}px)`,
+      })}
+    >
       {props.table === null ? null : (
         // The table is a chunk of its own; until it has loaded the box stays empty.
         <Suspense fallback={null}>

@@ -23,7 +23,7 @@ export function TableResult(props: {
   const finalLabel = final?.label
   const id = round.id
   return (
-    <div className="flex flex-col gap-2 border-t border-border pt-3">
+    <div className="flex flex-col gap-2 border-t border-border pt-2">
       {props.touch === true ? null : (
         <ul data-testid="result" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {distribution(round.deck, round.votes).map((count) => {

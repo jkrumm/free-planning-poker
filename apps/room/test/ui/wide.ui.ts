@@ -23,8 +23,10 @@ const boxOf = async (page: Page, id: string, last = false) => {
 
 /** The widest the round bar stands on a wide screen: about the hand's width (packages/table, layout.ts), 48 rem. */
 const BAR_MAX_PX = 768
-/** The table's least height, which holds 30 seats (packages/table, layout.ts). */
-const TABLE_MIN_PX = 640
+/** The table's least height in its wide layout, which holds 30 seats from a 1100 px box (packages/table, layout.ts). */
+const TABLE_FLOOR_PX = 520
+/** The height every window gave the table before this row. */
+const TABLE_BEFORE_PX = 640
 
 test('1280 px: every control of the round is inside the window, with no scroll', async ({
   page,
@@ -69,16 +71,16 @@ for (const width of [1280, 1920] as const)
     ).toBeLessThanOrEqual(2)
   })
 
-test('1920 px: the table is taller than its least, and a window as low as 1280 by 800 keeps it', async ({
+test('1920 px: the table is taller than 640, and in a window as low as 1280 by 800 it keeps its floor', async ({
   page,
 }) => {
   await mount(page, screen('round--voting-9', 1920))
   expect((await boxOf(page, 'table')).height, 'the table at 1920 by 1080, px').toBeGreaterThan(
-    TABLE_MIN_PX,
+    TABLE_BEFORE_PX,
   )
   await mount(page, screen('round--voting-30', 1280))
   expect(
     (await boxOf(page, 'table')).height,
     'the table at 1280 by 800, px',
-  ).toBeGreaterThanOrEqual(TABLE_MIN_PX)
+  ).toBeGreaterThanOrEqual(TABLE_FLOOR_PX)
 })
