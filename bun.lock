@@ -140,6 +140,7 @@
         "@size-limit/file": "14.3.0",
         "@tailwindcss/vite": "4.3.5",
         "@types/react": "19.3.3",
+        "@types/react-dom": "19.3.0",
         "pagefind": "1.6.0",
         "size-limit": "14.3.0",
         "typescript": "6.0.3",
