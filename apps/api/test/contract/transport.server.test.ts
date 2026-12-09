@@ -156,7 +156,7 @@ describe.each(Object.keys(ADAPTERS) as AdapterName[])('transport contract: %s', 
   })
 
   test('a seat that drops and resumes with its token keeps its index and receives the current view', async () => {
-    const alice = await join(room.url(ROOM), { name: 'Alice' })
+    const alice = track(await join(room.url(ROOM), { name: 'Alice' }))
     const bob = track(await join(room.url(ROOM), { name: 'Bob' }))
     alice.client.close()
     await alice.client.closed
@@ -305,7 +305,7 @@ describe.each(Object.keys(ADAPTERS) as AdapterName[])('transport contract: %s', 
   })
 
   test('a stop closes every open socket with 4002', async () => {
-    const alice = await join(room.url(ROOM), { name: 'Alice' })
+    const alice = track(await join(room.url(ROOM), { name: 'Alice' }))
     await room.server.stop()
     expect((await alice.client.closed).code).toBe(CLOSE_CODES.draining)
   })
