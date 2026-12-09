@@ -3,6 +3,8 @@ kind: bug
 seat:
   role: lead
 lane: ui
+issue: 6289
+outcome: done
 facts:
   why: |-
     The room's calm setting reaches only the table (apps/room/src/table-entry.ts:176-177); basalt-ui 3.17.0 shipped data-motion="reduced" for this (its Issue 5436, filed by this repo; its docs/motion.md:78: put it on <html> for a whole app), and nothing here sets it (`rg data-motion apps packages` finds only apps/arena). With calm on, menus, sheets, dialogs and toasts still animate (audit-basalt-ui.md D1).
