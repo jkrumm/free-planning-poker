@@ -220,8 +220,8 @@ export async function checkBoundaries(root: string): Promise<Violation[]> {
     const rel = posix(relative(root, file))
     const here = moduleOf(table.modules, rel)
     if (!here) continue
-    // Everything under e2e/ is test code: its helpers carry no test suffix.
-    const isTest = TEST.test(rel) || rel.startsWith('e2e/')
+    // Everything under e2e/ and in a test/ directory is test code: its helpers carry no test suffix.
+    const isTest = TEST.test(rel) || rel.startsWith('e2e/') || /(^|\/)test\//.test(rel)
     const cls = isTest ? undefined : classOf(table, rel)
     const source = await readFile(file, 'utf8')
     const flag = (rule: string, detail: string) => violations.push({ file: rel, rule, detail })

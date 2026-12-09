@@ -164,6 +164,15 @@ describe('checkBoundaries', () => {
     ])
   })
 
+  test('a helper in a test directory is test code', async () => {
+    expect(
+      await rules({
+        ...CLEAN,
+        'apps/api/test/dom.ts': "import { freePort } from '@fpp/test-kit/port'\n",
+      }),
+    ).toEqual([])
+  })
+
   test('an adapter that reads the environment fails', async () => {
     expect(
       await rules({
