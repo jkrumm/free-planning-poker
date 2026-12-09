@@ -5,7 +5,7 @@ import { useLingui } from '@lingui/react/macro'
 import { Button, Pressable } from 'basalt-ui/ui/button'
 import { MenuItem } from 'basalt-ui/ui/menu'
 import { ArrowRight, Eye, RotateCcw, Undo2, X } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { tableView } from '../../own-view.ts'
 import { useRoomContext } from '../../shell/room-context.tsx'
 import { useRoomClock } from '../../shell/use-room-clock.ts'
@@ -133,20 +133,29 @@ function Outcome(props: { readonly round: RoundView; readonly topic: Topic | und
   )
 }
 
-/** The revealed votes and the final value, in the sheet the outcome opens. A new round closes it. */
+/**
+ * The final value under the table's result card, in the Room sheet. A new round closes the sheet the votes were read
+ * in; one opened before the reveal stays.
+ */
 export function RoundResult() {
   const { view, closePanel } = useRoomContext()
   const round = view === null ? null : currentRound(view)
   const revealed = round?.state === 'revealed'
+  const before = useRef(revealed)
   useEffect(() => {
-    if (!revealed) closePanel()
+    const was = before.current
+    before.current = revealed
+    if (was && !revealed) closePanel()
   }, [revealed, closePanel])
   if (view === null || round === null || !revealed) return null
   return <TableResult round={round} topic={activeTopicOf(view)} touch />
 }
 
+/** In the sheet's footer the button is the footer's: the ids of the next step stay with the dock's. */
+const UNNAMED = { 'data-testid': undefined }
+
 /** The next step, as the primary of the dock's action bar. */
-export function RoundPrimary() {
+export function RoundPrimary(props: { readonly sheet?: boolean }) {
   const { t } = useLingui()
   const { run } = useRoomContext()
   const found = useRound(null)
@@ -158,6 +167,7 @@ export function RoundPrimary() {
       // Emphasised once nobody is left to wait for, as the table's centre does.
       variant={status.everyoneVoted ? 'primary' : 'secondary'}
       data-testid="reveal"
+      {...(props.sheet === true ? UNNAMED : {})}
       className="flex-1"
       disabled={!status.canReveal}
       onClick={() => void run({ type: 'poker.reveal', payload: { round: id } })}
@@ -169,6 +179,7 @@ export function RoundPrimary() {
     <Button
       variant="primary"
       data-testid="next-topic"
+      {...(props.sheet === true ? UNNAMED : {})}
       className="flex-1"
       onClick={() => void run({ type: 'topic.next', payload: { round: id } })}
     >

@@ -21,23 +21,24 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `phone-bar` | the 48 px bar: home, the room's name on one line, `invite`, `status`, `help` |
 | `phone-felt` | the box between the strip (`round`) and the dock; the table's felt scrolls inside it |
 | `phone-dock` | the bottom dock: the hand and reactions over the action bar; a column at the right on its side |
-| `phone-people` | action bar button: the people, as a sheet; `data-present` and `data-seated` count the seats here and seated |
-| `phone-more` | action bar button: the menu with `clear-vote`, `revote`, `phone-reset`, `open-panel` per panel and `open-settings` |
+| `phone-people` | action bar button: the Room sheet at its People segment; `data-present` and `data-seated` count the seats here and seated |
+| `phone-more` | action bar button: the menu with `clear-vote`, `revote`, `phone-reset` and `open-settings` |
 | `phone-reset` | menu item while people vote: start the round again |
-| `phone-outcome` | the strip after the reveal: how the round came out; opens the votes and the final value in a `panel-sheet` |
-| `open-settings` | the rail's Settings button from 700 px of room width (`data-panel` is `settings`, `aria-pressed` while open), below that the bar's settings button where a status covers the table, else an item of `phone-more` |
+| `phone-outcome` | the strip after the reveal: how the round came out; opens the Room sheet at its Result segment |
+| `open-settings` | the rail's Settings button from 700 px of room width (`data-panel` is `settings`, `aria-pressed` while open), below that the bar's settings button where a status covers the table, else an item of `phone-more` and the gear of the Room sheet |
 | `room-menu` | button in the bar below 700 px of room width, where a status covers the table: open the room's menu; none in the phone frame |
 | `help` | button in the bar from 700 px of room width and in the phone frame: open Shortcuts and Send feedback |
 | `help-shortcuts` | its item: open the command palette |
 | `help-feedback` | its item: open the feedback panel |
 | `bar-tip` | the tip of an icon in the bar, on hover and keyboard focus: its name, a line and its key |
-| `rail` | the icon rail on the right, from 700 px of room width; its buttons carry `data-panel` |
-| `open-panel` | a rail button that opens a panel (`aria-pressed` while it is open), or an item of `phone-more` that opens a panel as a sheet; `data-panel` is the panel |
+| `rail`, `open-panel` | the icon rail on the right, from 700 px of room width; its buttons carry `data-panel`; `open-panel` is its button that opens a panel (`aria-pressed` while it is open), `data-panel` the panel |
 | `rail-badge` | the count on a rail button: spectators on People, topics without a final value on Topics; `data-count` is the number, absent at zero |
 | `open-palette` | menu item: open the command palette |
 | `panel` | the open rail panel, from 700 px; `data-panel` is the panel (`people`, `topics`, `insights`, `settings`, `feedback`), `data-docking` is `push` (beside the table, from 1280 px) or `float` (over it) |
 | `panel-title`, `panel-close` | the open rail panel's title and its close button |
-| `panel-sheet` | the sheet a panel or the people open in, below 700 px |
+| `panel-sheet` | below 700 px the Room sheet (`data-rests`: the points it was given), or the feedback form's sheet |
+| `sheet-segment` | a segment of the Room sheet (`aria-selected`); `data-segment` is `people`, `result`, `topics` or `insights` |
+| `sheet-primary` | the Room sheet's footer: the dock's next step again, as its one button |
 | `settings-sheet` | the settings: the sheet below 700 px, the body of the rail's Settings panel from there |
 | `settings-section` | one section of it; `data-section` is the feature |
 | `theme` | the colour scheme switch in the settings sheet (system, light, dark) |
@@ -108,7 +109,7 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `poke` | button: poke that seat |
 | `countdown` | the ring: the automatic reveal is coming |
 | `cancel-reveal` | button: stop it |
-| `result`, `result-card` | the votes after the reveal, one per card; `data-card` |
+| `result`, `result-card` | the votes after the reveal, one per card; `data-card`. In the Room sheet `result` is the segment's body once revealed, and a card is `[data-face]` of the table's result card |
 | `final-values` | the row of cards that can be the final value |
 | `final-value` | one of them; `data-card` |
 | `final-value-result` | the topic's final value; `data-card` |

@@ -24,7 +24,7 @@ describe('the room shell and its registry', () => {
       const world = createWorld()
       const features = featuresOf(registered ? { ...app, ...sample } : { ...app })
       const options = { path: `/room/${ADDRESS}`, features }
-      // Below 700 px a panel no rail icon opens is a sheet from the dock's menu; the rail opens only its own ids.
+      // Below 700 px a panel no rail icon opens is a sheet of its own, opened by the feature; the rail opens only its ids.
       const ann = await openSeat(world, {
         ...options,
         width: 360,
@@ -49,11 +49,8 @@ describe('the room shell and its registry', () => {
             new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }),
           )
         })
-      await ann.click(ann.byId('phone-more'))
-      const item = document.querySelector<HTMLElement>(
-        '[data-testid="open-panel"][data-panel="sample"]',
-      )
-      if (item !== null) await ann.click(item)
+      const center = ann.maybeById('sample-center')
+      if (center !== null) await ann.click(center)
       shown.panel = inDocument('sample-panel') > 0
       await escape()
       await ann.click(ann.byId('phone-more'))

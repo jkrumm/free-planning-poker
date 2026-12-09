@@ -1,0 +1,3 @@
+kind: Fixed
+body: On a phone, tapping a row of the result opens details titled with the card and its tally instead of "[object Object]".
+time: 2026-12-09T02:01:00+01:00

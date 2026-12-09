@@ -135,3 +135,29 @@ export const reply = (status: number, body: unknown) => ({ status, json: async (
 
 export const within = (element: HTMLElement, id: string) =>
   element.querySelector<HTMLElement>(`[data-testid="${id}"]`)!
+
+/** A phone beside a laptop: the phone is the seat a test of the phone's sheet reads. */
+export const phoneBeside = async (block: number, query = '') => {
+  const world = createWorld()
+  const path = `/room/${ADDRESS}`
+  const phone = await openSeat(world, {
+    path: `${path}${query}`,
+    ip: `198.51.100.${block}`,
+    profile: 'Ann',
+    width: 360,
+  })
+  const ben = await openSeat(world, { path, ip: `198.51.100.${block + 1}`, profile: 'Ben' })
+  const close = async () => {
+    await phone.unmount()
+    await ben.unmount()
+  }
+  return { world, phone, ben, close }
+}
+
+/** The points the open Room sheet was given, and the segment that is selected in it. */
+export const sheetShown = () => ({
+  rests: found('panel-sheet')?.dataset['rests'],
+  segment: document.querySelector<HTMLElement>(
+    '[data-testid="sheet-segment"][aria-selected="true"]',
+  )?.dataset['segment'],
+})

@@ -59,6 +59,7 @@ msgstr "Raummenü"
 
 #: ../../apps/room/src/shell/panel-rail/rail.tsx
 #: ../../apps/room/src/shell/room-shell.tsx
+#: ../../apps/room/src/shell/sheets.tsx
 msgid "People"
 msgstr "Personen"
 

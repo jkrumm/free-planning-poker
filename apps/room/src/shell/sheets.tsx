@@ -1,11 +1,28 @@
+import { currentRound } from '@fpp/room-core/view'
 import type { MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react/macro'
+import { Button } from 'basalt-ui/ui/button'
 import { Card, CardBand } from 'basalt-ui/ui/card'
-import { Sheet, SheetContent } from 'basalt-ui/ui/sheet'
-import type { ComponentType, ReactNode } from 'react'
+import { ScrollArea } from 'basalt-ui/ui/scroll-area'
+import { Sheet, SheetContent, type SheetSnap } from 'basalt-ui/ui/sheet'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from 'basalt-ui/ui/tabs'
+import { Settings } from 'lucide-react'
+import {
+  type ComponentType,
+  type ReactNode,
+  Suspense,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
+import { useAppEnv } from '../app-env.tsx'
+import { Table } from '../table-entry.ts'
+import { useBoxSize } from './layout.ts'
+import { RAIL_ICON_IDS } from './panel-rail/rail-icons.ts'
 import { PeopleList } from './people-rail.tsx'
 import { contributions, phoneDocks, useFeatures } from './registry.ts'
-import type { RoomLayout } from './room-context.tsx'
+import { type RoomLayout, useRoomContext } from './room-context.tsx'
+import { useTable } from './table-stage.tsx'
 
 /** Under 700 px of room width a sheet takes the whole screen; from there it opens at the side. */
 const presentOf = (layout: RoomLayout) => (layout === 'narrow' ? 'bottom' : 'right')
@@ -44,8 +61,46 @@ function RoomSheet(props: {
 }
 
 /**
- * The panel a person opened from the dock, below 700 px of room width: a feature's, the people under the room's whole
- * name with what a dock says of them above, or a dock's result.
+ * Where the Room sheet rests, by what opened it, held until it closes: the strip's outcome shows the result from a third
+ * of the screen, the people from half, a link or a key at full. basalt-ui's Sheet opens at its first point and cannot be
+ * told or asked where it rests, and has no point under a third (upstream:6027): once it can, one list does for all.
+ * A phone on its side is too low for any rest but the full one.
+ */
+const restsOf = (entry: string, side: boolean): readonly SheetSnap[] =>
+  side || (entry !== 'result' && entry !== 'people')
+    ? ['full']
+    : entry === 'result'
+      ? ['third', 'half', 'full']
+      : ['half', 'full']
+
+/** The Room sheet's segments: the people, the result, then the rail's other panels; the rail's Settings is its gear. */
+function useSegments() {
+  const { t, i18n } = useLingui()
+  const features = useFeatures()
+  const result = phoneDocks(features).map((dock) => dock.result)[0]
+  const panels = RAIL_ICON_IDS.flatMap((id) => {
+    const panel = features.find((feature) => feature.id === id)?.panel
+    return panel === undefined ? [] : [{ id: id as string, title: i18n._(panel.title) }]
+  })
+  return [
+    { id: 'people', title: t`People` },
+    ...(result === undefined ? [] : [{ id: 'result', title: i18n._(result.title) }]),
+    ...panels,
+  ]
+}
+
+/** What was opened and what is shown now; kept while the sheet leaves, so nothing in it changes on the way out. */
+type Held = { readonly entry: string; readonly segment: string; readonly open: boolean }
+
+const holding = (held: Held | null, panel: string | null): Held | null => {
+  if (panel === null) return held?.open === true ? { ...held, open: false } : held
+  if (held?.open !== true) return { entry: panel, segment: panel, open: true }
+  return held.segment === panel ? held : { ...held, segment: panel }
+}
+
+/**
+ * What a person opened below 700 px of room width: the Room sheet with its segments, or another panel (the feedback
+ * form) in a sheet of its own.
  */
 export function PanelSheet(props: {
   readonly feature: string | null
@@ -56,27 +111,154 @@ export function PanelSheet(props: {
 }) {
   const { i18n } = useLingui()
   const features = useFeatures()
-  const people = props.feature === 'people'
-  const result =
-    props.feature === 'result' ? phoneDocks(features).map((dock) => dock.result)[0] : undefined
-  const found = features.find((feature) => feature.id === props.feature)?.panel
-  const shown = result ?? found
+  const segments = useSegments()
+  const [held, setHeld] = useState<Held | null>(null)
+  const now = holding(held, props.feature)
+  if (now !== held) setHeld(now)
+  const segmented = now !== null && segments.some((segment) => segment.id === now.segment)
+  const other = features.find((feature) => feature.id === now?.segment)?.panel
   return (
-    <RoomSheet
-      open={people || shown !== undefined}
-      onClose={props.onClose}
-      layout={props.layout}
-      title={people ? props.room : shown === undefined ? '' : i18n._(shown.title)}
-      kind="panel"
+    <>
+      <SegmentedSheet
+        held={segmented ? now : null}
+        segments={segments}
+        onClose={props.onClose}
+        room={props.room}
+      />
+      <RoomSheet
+        open={!segmented && now?.open === true && other !== undefined}
+        onClose={props.onClose}
+        layout={props.layout}
+        title={segmented || other === undefined ? '' : i18n._(other.title)}
+        kind="panel"
+      >
+        {segmented || other === undefined ? null : <other.Panel />}
+      </RoomSheet>
+    </>
+  )
+}
+
+/**
+ * The room in one sheet over a page that stays live: the segments, the settings' gear and, because the sheet covers the
+ * dock, the dock's next step again.
+ */
+function SegmentedSheet(props: {
+  readonly held: Held | null
+  readonly segments: readonly { readonly id: string; readonly title: string }[]
+  readonly onClose: () => void
+  readonly room: string
+}) {
+  const { t } = useLingui()
+  const features = useFeatures()
+  const env = useAppEnv()
+  const side = useSyncExternalStore(env.watchSystem, env.shortLandscape)
+  const { openPanel, openSettings } = useRoomContext()
+  const { held } = props
+  const rests = restsOf(held?.entry ?? '', side)
+  return (
+    <Sheet
+      open={held?.open === true}
+      onOpenChange={(next) => {
+        if (!next) props.onClose()
+      }}
+      present="bottom"
+      snapPoints={rests}
+      modeless
     >
-      {people ? (
-        <People />
-      ) : result !== undefined ? (
-        <result.Result />
-      ) : found === undefined ? null : (
-        <found.Panel />
+      <SheetContent
+        title={props.room}
+        data-testid="panel-sheet"
+        data-rests={rests.join(' ')}
+        footer={
+          <div data-testid="sheet-primary" className="flex w-full">
+            {phoneDocks(features).map(({ feature, Primary }) => (
+              <Primary key={feature} sheet />
+            ))}
+          </div>
+        }
+      >
+        {/* As high as a sheet goes whatever the segment holds, so the rests apply and a switch of segment moves nothing. */}
+        <div className="grid h-dvh min-h-0 grid-rows-1">
+          <Tabs
+            variant="segment"
+            value={held?.segment ?? null}
+            onValueChange={(next) => openPanel(String(next))}
+          >
+            <div className="flex items-center gap-2">
+              <TabsList aria-label={props.room} className="min-w-0 flex-1">
+                {props.segments.map((segment) => (
+                  <TabsTrigger
+                    key={segment.id}
+                    value={segment.id}
+                    data-testid="sheet-segment"
+                    data-segment={segment.id}
+                    className="flex-auto"
+                  >
+                    {segment.title}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+              <Button
+                shape="icon"
+                variant="ghost"
+                aria-label={t`Settings`}
+                data-testid="open-settings"
+                onClick={() => {
+                  props.onClose()
+                  openSettings()
+                }}
+              >
+                <Settings aria-hidden />
+              </Button>
+            </div>
+            <div className="min-h-0 flex-1">
+              <ScrollArea className="max-h-full">
+                {held === null ? null : (
+                  <TabsContent value={held.segment}>
+                    <div className="flex flex-col gap-4">
+                      <Segment id={held.segment} />
+                    </div>
+                  </TabsContent>
+                )}
+              </ScrollArea>
+            </div>
+          </Tabs>
+        </div>
+      </SheetContent>
+    </Sheet>
+  )
+}
+
+function Segment(props: { readonly id: string }) {
+  const features = useFeatures()
+  if (props.id === 'people') return <People />
+  if (props.id === 'result') return <Result />
+  const panel = features.find((feature) => feature.id === props.id)?.panel
+  return panel === undefined ? null : <panel.Panel />
+}
+
+/** The suite's id of the revealed votes. */
+const SHOWN = { 'data-testid': 'result' }
+
+/** The picked table's result card for the round, and under it what a dock adds (the final value). */
+function Result() {
+  const features = useFeatures()
+  const table = useTable()
+  const box = useRef<HTMLDivElement>(null)
+  const size = useBoxSize(box)
+  const { view } = useRoomContext()
+  const revealed = view !== null && currentRound(view).state === 'revealed'
+  return (
+    <div ref={box} className="flex flex-col gap-4" {...(revealed ? SHOWN : {})}>
+      {table === null ? null : (
+        <Suspense fallback={null}>
+          <Table {...table} part="result" size={size} />
+        </Suspense>
       )}
-    </RoomSheet>
+      {phoneDocks(features).map((dock) => (
+        <dock.result.Result key={dock.feature} />
+      ))}
+    </div>
   )
 }
 

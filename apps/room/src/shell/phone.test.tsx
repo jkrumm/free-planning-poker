@@ -35,8 +35,8 @@ const entries = async (
   phone: Awaited<ReturnType<typeof openSeat>>,
 ) => {
   await phone.click(phone.byId('phone-more'))
-  const ids = [...document.querySelectorAll<HTMLElement>('[role=menuitem]')].map((item) =>
-    item.dataset['panel'] === undefined ? item.dataset['testid'] : item.dataset['panel'],
+  const ids = [...document.querySelectorAll<HTMLElement>('[role=menuitem]')].map(
+    (item) => item.dataset['testid'],
   )
   await press(world, 'Escape')
   return ids
@@ -64,20 +64,15 @@ describe('below 700 px the room is a bar, a strip, the table and a dock', () => 
     await close()
   })
 
-  test('the dock menu holds the rest of the round, the panels and the settings', async () => {
+  test('the dock menu holds the rest of the round and the settings', async () => {
     const { world, phone, ben, close } = await pair(11)
-    expect(await entries(world, phone)).toEqual([
-      'phone-reset',
-      'topics',
-      'insights',
-      'open-settings',
-    ])
+    expect(await entries(world, phone)).toEqual(['phone-reset', 'open-settings'])
     await phone.click(cardOf(phone, '5'))
     expect(await entries(world, phone)).toContain('clear-vote')
     // Two cards apart: a consensus would decide the round, and a decided round is not voted again.
     await ben.click(cardOf(ben, '8'))
     await phone.click(phone.byId('reveal'))
-    expect(await entries(world, phone)).toEqual(['revote', 'topics', 'insights', 'open-settings'])
+    expect(await entries(world, phone)).toEqual(['revote', 'open-settings'])
     await phone.click(phone.byId('next-topic'))
     expect(stateOf(phone)).toBe('voting')
     await close()

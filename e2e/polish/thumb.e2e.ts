@@ -178,13 +178,16 @@ for (const seats of [5, 9, 30]) {
         }
       }
 
-      // Two taps reach everything: the dock's menu, the bar's help, the people.
+      // Two taps reach everything: the dock's menu, the bar's help, the people with the Room sheet's segments.
       await page.getByTestId('phone-more').tap()
+      for (const item of ['[data-testid=phone-reset]', '[data-testid=open-settings]'])
+        await expect(page.locator(item), item).toBeVisible()
+      await dismiss(page)
+      await page.getByTestId('phone-people').tap()
       for (const item of [
-        '[data-testid=phone-reset]',
-        '[data-testid=open-panel][data-panel=topics]',
-        '[data-testid=open-panel][data-panel=insights]',
-        '[data-testid=open-settings]',
+        '[data-testid=sheet-segment][data-segment=topics]',
+        '[data-testid=sheet-segment][data-segment=insights]',
+        '[data-testid=panel-sheet] [data-testid=open-settings]',
       ])
         await expect(page.locator(item), item).toBeVisible()
       await dismiss(page)

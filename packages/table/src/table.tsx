@@ -53,6 +53,23 @@ const thousandth = (value: number) => Math.round(value * 1000) / 1000
 const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(' ')
 
 const NO_EFFECTS: TableProps['effects'] = []
+const unmoved = () => undefined
+
+/** The players in the order the cards turn (from the viewer, clockwise), each one's place in it, and who watches. */
+function seating(view: TableProps['view']) {
+  const players = view.seats.filter((seat) => seat.role === 'player')
+  const anchor = Math.max(
+    0,
+    players.findIndex((seat) => seat.index === view.self),
+  )
+  const ring = [...players.slice(anchor), ...players.slice(0, anchor)]
+  return {
+    players,
+    ring,
+    orderOf: new Map(ring.map((seat, order) => [seat.index, order])),
+    watchers: view.seats.filter((seat) => seat.role !== 'player'),
+  }
+}
 
 /** Stands where a part still loads and draws nothing: the arena's scorecard waits for it to go before it looks. */
 const pending = <span hidden data-pending />
@@ -163,10 +180,12 @@ export function PokerTable(props: TableProps) {
     },
   })
   const consensus = round !== undefined && revealed && summarize(round).consensus
-  // A table in two parts is one table: the felt alone sounds, ticks and celebrates.
-  const felt = props.part === 'dock' ? { ...preferences, calm: true } : preferences
+  // A table in parts is one table: the felt alone sounds, ticks and celebrates.
+  const felt =
+    props.part === 'dock' || props.part === 'result' ? { ...preferences, calm: true } : preferences
   const cheer = useFeel(view, thrown, felt, props.quietUntil ?? null, props.now)
   if (round === undefined) return null
+  if (props.part === 'result') return <Alone {...props} round={round} />
   return (
     <Felt
       {...props}
@@ -177,6 +196,58 @@ export function PokerTable(props: TableProps) {
       thrown={thrown}
       marks={marks}
     />
+  )
+}
+
+/**
+ * The result alone, for a host that shows it in a place of its own (a phone's sheet): the panel as a narrow box draws
+ * it, and the people who watch. It stands at once, and a row keeps the sheet the table derives from its columns.
+ */
+function Alone({
+  view,
+  size,
+  messages,
+  onIntent,
+  round,
+}: TableProps & { readonly round: RoundView }) {
+  const format = useMemo(() => createFormat({ locale: messages.locale }), [messages.locale])
+  const { ring, orderOf, watchers } = seating(view)
+  const topic = view.topics.find((candidate) => candidate.id === round.topic)
+  const result = resultOf({ round, rounds: view.activity.rounds, seats: view.seats, orderOf })
+  const words = messages.result
+  const decide = useCallback((card: Card) => onIntent({ type: 'settle', card }), [onIntent])
+  return (
+    <section className={cx(styles.alone, styles.side)} aria-label={words?.title ?? messages.table}>
+      <Suspense fallback={pending}>
+        <Panel
+          result={result}
+          messages={messages}
+          place="under"
+          size={{ w: size.width, h: size.height }}
+          decided={topic?.final?.round === round.id ? topic.final.label : null}
+          roundNo={round.no}
+          elapsed={null}
+          onDecide={decide}
+          expanded={false}
+          onExpand={unmoved}
+          still
+          turning={false}
+          ring={ring.length}
+        />
+      </Suspense>
+      {words === undefined || watchers.length === 0 ? null : (
+        <Suspense fallback={pending}>
+          <Spectators
+            title={words.spectators}
+            count={format.number(watchers.length)}
+            names={joinNames(
+              messages.locale,
+              watchers.map((seat) => seat.name),
+            )}
+          />
+        </Suspense>
+      )}
+    </section>
   )
 }
 
@@ -215,15 +286,7 @@ function Felt({
   const me = view.seats.find((seat) => seat.index === view.self)
   const votes = new Map(round.votes.map((vote) => [vote.seat, vote]))
   const mine = votes.get(view.self)?.card ?? null
-  const players = view.seats.filter((seat) => seat.role === 'player')
-  const watchers = view.seats.filter((seat) => seat.role !== 'player')
-  // The ring starts at the viewer and runs clockwise: the order cards are turned in.
-  const anchor = Math.max(
-    0,
-    players.findIndex((seat) => seat.index === view.self),
-  )
-  const ring = [...players.slice(anchor), ...players.slice(0, anchor)]
-  const orderOf = new Map(ring.map((seat, order) => [seat.index, order]))
+  const { players, ring, orderOf, watchers } = seating(view)
   const hand: readonly Card[] = [...round.deck.cards, ...SPECIAL_CARDS]
   const handShown = !revealed && me?.role === 'player'
   const format = useMemo(() => createFormat({ locale: messages.locale }), [messages.locale])

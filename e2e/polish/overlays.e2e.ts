@@ -3,13 +3,36 @@
  * the dock's menu, the help menu, the people and every panel's sheet, the settings sheet, the reveal's confirmation and
  * the command palette, held to the same rules as the screens. Six languages nightly, two on a pull request.
  */
-import { expect, openSettings, test } from '../suite/room.ts'
+import type { Page } from '@playwright/test'
+import { expect, expectRevealed, openSettings, test } from '../suite/room.ts'
 import { dress, FULL, LANGUAGES, screens, speak, type Variant } from './inspect.ts'
 import { scenario, stage } from './stage.ts'
 
 const spoken = FULL ? LANGUAGES : (['en', 'fr'] as const)
-// The summary stands in the Topics panel.
-const PANELS = ['topics', 'insights']
+// The Room sheet's segments; the summary stands in the Topics panel.
+const SEGMENTS = ['people', 'result', 'topics', 'insights']
+
+const segment = (page: Page, id: string) =>
+  page.locator(`[data-testid=sheet-segment][data-segment=${id}]`)
+
+/** How much of the viewport's height the sheet covers, once it has come to rest. */
+const covered = async (page: Page) => {
+  await page.waitForFunction(() =>
+    document.getAnimations().every((animation) => animation.playState !== 'running'),
+  )
+  return page
+    .getByTestId('panel-sheet')
+    .evaluate((sheet) => (innerHeight - sheet.getBoundingClientRect().top) / innerHeight)
+}
+
+/** Where the felt and the dock stand: a sheet over the page moves neither. */
+const places = (page: Page) =>
+  page.evaluate(() =>
+    ['phone-felt', 'phone-dock'].map((id) => {
+      const box = document.querySelector(`[data-testid=${id}]`)!.getBoundingClientRect()
+      return [box.x, box.y, box.width, box.height]
+    }),
+  )
 
 test('overlays on a phone', async ({ room }) => {
   const set = await stage(room, scenario('9-voting'))
@@ -36,17 +59,33 @@ test('overlays on a phone', async ({ room }) => {
         await gone()
       }
 
+      // The people at half, then every segment in the sheet that stays; nothing behind it moves.
+      const before = await places(page)
       await page.getByTestId('phone-people').click()
       await expect(page.getByTestId('panel-sheet')).toBeVisible()
-      await seen.look('people', variant)
+      expect(await covered(page), 'people, of the viewport').toBeCloseTo(0.5, 1)
+      for (const id of SEGMENTS) {
+        await segment(page, id).click()
+        await expect(segment(page, id)).toHaveAttribute('aria-selected', 'true')
+        expect(await covered(page), `${id} from people, of the viewport`).toBeCloseTo(0.5, 1)
+        expect(await places(page), `${id}: felt and dock`).toEqual(before)
+        await seen.look(id, variant)
+      }
+      await page.getByTestId('panel-sheet').getByTestId('open-settings').click()
+      await expect(page.getByTestId('settings-sheet')).toBeVisible()
+      await seen.look('settings-from-sheet', variant)
       await page.keyboard.press('Escape')
       await gone()
+      expect(await places(page), 'closed: felt and dock').toEqual(before)
 
-      for (const panel of PANELS) {
-        await page.getByTestId('phone-more').click()
-        await page.locator(`[data-testid=open-panel][data-panel=${panel}]`).click()
-        await expect(page.locator(`[role=dialog]`)).toBeVisible()
-        await seen.look(panel, variant)
+      // A key opens its segment at full, as a `?panel=` link does.
+      for (const [key, id] of [
+        ['t', 'topics'],
+        ['i', 'insights'],
+      ] as const) {
+        await page.keyboard.press(key)
+        await expect(segment(page, id)).toHaveAttribute('aria-selected', 'true')
+        expect(await covered(page), `${id} by its key, of the viewport`).toBeCloseTo(0.9, 1)
         await page.keyboard.press('Escape')
         await gone()
       }
@@ -73,6 +112,32 @@ test('overlays on a phone', async ({ room }) => {
       await page.keyboard.press('ControlOrMeta+k')
       await expect(page.locator('[role=dialog]')).toBeVisible()
       await seen.look('palette', variant)
+      await page.keyboard.press('Escape')
+      await gone()
+    }
+    // After the reveal the strip's outcome opens the result at a third, and a link opens its segment at full.
+    await set.operator.send('poker.reveal', { round: set.operator.round() })
+    await expectRevealed(page)
+    const revealed = await places(page)
+    await page.getByTestId('phone-outcome').click()
+    await expect(page.getByTestId('result')).toBeVisible()
+    expect(await covered(page), 'the result, of the viewport').toBeCloseTo(1 / 3, 1)
+    expect(await places(page), 'the result: felt and dock').toEqual(revealed)
+    await seen.look('revealed-result', {
+      container: 'phone',
+      language: spoken.at(-1)!,
+      theme: 'light',
+      motion: 'reduced',
+    })
+    await page
+      .getByTestId('panel-sheet')
+      .getByRole('button', { name: /close|fermer|关闭/i })
+      .click()
+    await gone()
+    for (const id of ['topics', 'insights']) {
+      await page.goto(`${new URL(page.url()).pathname}?panel=${id}`)
+      await expect(segment(page, id)).toHaveAttribute('aria-selected', 'true')
+      expect(await covered(page), `?panel=${id}, of the viewport`).toBeCloseTo(0.9, 1)
       await page.keyboard.press('Escape')
       await gone()
     }

@@ -27,7 +27,7 @@ const TICK_MS = 250
 /** Everything a table is given but its box and its part: one view and one way out, however often it is mounted. */
 export type Shared = Omit<TableProps, 'size' | 'part'>
 
-function useTable(): Shared | null {
+export function useTable(): Shared | null {
   const env = useAppEnv()
   const { i18n } = useLingui()
   const room = useRoomContext()
