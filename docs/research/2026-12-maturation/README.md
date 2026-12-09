@@ -1,6 +1,128 @@
 # Maturation cycle, 2026-12: the room's core
 
-Status: baseline committed (phases 1 and 2). The audits, the target and the rows follow in this file.
+**Verdict.** The core is sound: room-core is pure, a vote costs the reducer 3 to 5 µs, no projection runs per recipient, there is no circular import, and duplication inside the cycle's scope is small (691 lines in 25 clone groups). What has accreted sits around it:
+
+- **The gate costs more than the code it guards.** `make check-fast` took 44 s on a quiet mini against a 30 s target and 76 to 92 s at load 31 to 34; its unit step alone 26 s against 15 s. A coverage floor that holds 4 % of a file's lines, a doctor that takes 10 to 17 s, and a load-scaled 3 s file gate that turned check-fast red three times in two days on untouched files carry most of the friction.
+- **Rules are written twice.** `isRecord` six times, room-core's current-round and own-seat lookups eight times outside it and eleven inside, "every active player voted" twice, a pseudo-locale and an overflow check the repo asked basalt-ui for and kept anyway.
+- **The server does more per write than it needs.** A transaction around every snapshot UPDATE, a nested transaction per queue change, five statements per history read where three do, a Zod check on every outgoing frame that costs a third of a vote and cannot catch the leak it is there for; two address maps that grow for the life of the process; no HTTP request is traced.
+- **The documents carry v1 and things never built.** 142.5 kB of v1 reference on master, an ARCHITECTURE.md that specifies a PWA, an embed and webhooks the owner cut, and apps/room/AGENTS.md at 11,937 bytes against 8,000.
+
+This cycle removes mechanisms. Its exceptions are named: seven defect rows (kind `bug`) add the code a defect needs, and one row adds a read (step times). Rows: 55 in `docs/plan/v9/v9-mat-*.yaml`. Upstream: 8 Issues on basalt-ui and basalt-server. The owner was away; every choice he would have made is in "The owner's calls" with its revert.
+
+## The target
+
+| Area | Today | After the cycle | Held by | Row |
+|-|-|-|-|-|
+| `make check-fast`, mini at load ≤ 10 | 44 s | ≤ 30 s | the factory's throughput loop on the slot `free-planning-poker check-fast`; per-step seconds in the log | v9-mat-doctor-to-check |
+| Unit step, mini at load ≤ 10 | 26 s | ≤ 20 s (the owner's 15 s needs half the CPU at 2 workers: his call) | the unit step's line in the log | v9-mat-coverage-ci-only |
+| Local reds of the load-scaled 3 s file gate | 3 Issues in 2 days | 0; the gate holds in CI | scripts/unit-times.test.ts | v9-mat-unit-times-ci-gate |
+| Unit-time ceilings (EXEMPT) | 1 | 0 | the EXEMPT table, which only goes down | v9-mat-table-floor-split |
+| Hotkey warnings in a check-fast log | 1,740 lines, 57 % of the log | 0, or filed upstream with a reproduction | snapshot, no holder | v9-mat-hotkey-noise |
+| CI's polish job (the critical path) | 301 s | ≤ 260 s | snapshot, no holder | v9-mat-polish-thumb-pr |
+| memoryStorage and registerDom copies | 3 and 2 | 1 each | fallow dupes, snapshot | v9-mat-test-helpers-once |
+| Simulator world and fake socket in test harnesses | 2 | 1 | fallow dupes, snapshot | v9-mat-sim-world-once |
+| room-core entry exports nobody imports | 31 | 0 | tsc over the workspace | v9-mat-core-entries |
+| `isRecord` definitions | 6 | 1 | snapshot, no holder | v9-mat-is-record-once |
+| Room rules written twice inside room-core (all-voted; current round and active topic) | 2 and 11 | 1 each | snapshot, no holder | v9-mat-core-rules-once |
+| Copies of room-core's rules in room-client and apps/room | 8 | 0 | snapshot, no holder | v9-mat-rules-callers-room |
+| Copies of room-core's rules and types in packages/table | 5 | 0 | snapshot, no holder | v9-mat-rules-callers-table |
+| Feature-registry extension points with no user | 3 | 0 | snapshot, no holder | v9-mat-feature-registry |
+| Whole-table renders per second during a round timer | 4 | 0 outside a countdown | the row's test | v9-mat-table-clock |
+| Statements per plain snapshot write | 3 | 1 | a server test counts them | v9-mat-snapshot-write |
+| SAVEPOINT pairs per queue change | 1 | 0 | a server test | v9-mat-queue-tx |
+| Statements per history read | 5 | 3 | a server test | v9-mat-history-reads |
+| Server time per vote (the server audit's bench) | about 14 µs | ≤ 10 µs | snapshot, no holder | v9-mat-frame-check |
+| Maps that grow for the process's life | 2 | 0 | a server test | v9-mat-address-maps |
+| Unbounded hello waits during an outage | 1 | 0 | a runtime test | v9-mat-hello-wait |
+| HTTP Server spans of fpp-api on the beta host | 0 in 24 h | every request; exceptions recorded once | the row's test; the upkeep plan's weekly review | v9-mat-request-spans |
+| Load evidence on the API as it runs | predates the Effect port | rerun, 30 seats included | docs/v9/evidence/load.md | v9-mat-load-rerun |
+| Telemetry names nothing emits or reads | 5 | 0 | the telemetry tests | v9-mat-telemetry-names |
+| Pseudo-locale copy of basalt-ui/testing | 146 lines | 0 | `make ui-test` | v9-mat-basalt-ui-pseudo |
+| Copies kept because basalt-server lacked a part | outage classifier 28 lines, memory facade 125, no-console override 6, memory guard 52 | 0 after the releases | the gated rows | v9-mat-outage-classifier, v9-mat-memory-facade, v9-mat-entry-no-console, v9-mat-memory-guard-upstream |
+| Copies kept because basalt-ui lacked a part | dom-inspect 49 lines; BarTip 151 and rests.ts | 0 after the releases | the gated rows | v9-mat-dom-inspect-upstream, v9-mat-tips-and-rests |
+| Calm mode reaching basalt-ui's motion | no | yes | a component test | v9-mat-calm-motion |
+| apps/room/AGENTS.md | 11,937 B | ≤ 8,000 B | snapshot, no holder | v9-mat-room-agents |
+| Markdown in the reading path (measure.sh `reading`) | 497,943 B | ≤ 330,000 B | snapshot, no holder | v9-mat-docs-index |
+| Net source lines over the rows' commits | none yet | ≤ -400 | the review's read | v9-mat-review |
+
+Sizes held by no test or check grew back within ten days in the first cycle; the rows above that say "snapshot, no holder" are expected to be checked only by the review.
+
+## What the audits found
+
+Eight read-only audits, one per area, each in this folder as `audit-<area>.md` with file and line for every finding: `core` (room-core), `client` (room-client and the room's state and shell), `server` (the WebSocket path, Postgres, jobs, load), `api-wiring` (Effect and basalt-server), `telemetry`, `tests`, `basalt-ui`, `docs`. Live figures they took stay in the snapshot folder outside the tree (`~/maturation-snapshots/fpp-2026-12/`), because this repository is public.
+
+- **check-fast is CPU-bound in its unit step.** 94 to 103 s of user CPU at 2 workers (the 2048 MiB budget from the 57 GiB incident of 2026-12-08), so trimming alone cannot reach 15 s; the static steps add about 30 s, a third of it basalt-ui doctor (`audit-tests.md`).
+- **The coverage floor holds nothing a reviewer would miss** (`lines = 0.04`, `functions = 0`), and the 3 s gate's load multiplier made the room's render tests split into more than 20 files.
+- **room-core is clean on its hot path** and carries 31 entry exports nobody imports, which fallow misses because each name is used inside the package (`audit-core.md` P1). 13 words carry two or more meanings, worst "room name" and "left" (Q2): a second round.
+- **The client and the room re-derive room-core's rules** (`audit-client.md` F2 to F6), the table re-renders four times a second for a whole round timer (F1), and a stale-reaction timer re-renders the room after it was cut (F8).
+- **The outgoing Zod check cannot hold invariant 4**: the schemas are not strict and `encode` sends the original frame; both the core and the server audit confirmed a `poker.voted` frame with a card passes it.
+- **The upstream loop was open on the consumer side**: basalt-ui shipped the pseudo-locale and text-overflow parts this repo asked for (Issue 4498) and v9 kept its copies (`audit-basalt-ui.md`). basalt-server's 1.13 Effect port is done here except the HTTP edge (no request spans, no `onError`; `audit-api-wiring.md` D1, D2).
+- **Telemetry**: the deploy-handoff metric has no sample in 60 days though an alert reads it; the room-lifecycle tile cuts presence events at five series; the nightly is red by design (the reconnect layout shift), which hides any other red job (`audit-telemetry.md` D1 to D4: ClickStack configuration and the third verdict, not rows here).
+- **Documents were seldom the cause of lost lead time**: of 100 closed Issues, the stalls were light-seat rows bigger than their facts, the regressions were the beta host's tunnel ingress, and most not-met lines were premises code had overtaken (`audit-docs.md` Q4).
+
+## The program
+
+Rows in `docs/plan/v9/`, one pull request each, filed at merge (`project.yaml` `plan: {filing: merge}`). A row waits only where it needs another row's output.
+
+| Step | Rows | What moves |
+|-|-|-|
+| 1. Friction off the agents | v9-mat-step-times, -ignore-v1-leftovers, -coverage-ci-only, -doctor-to-check, -unit-times-ci-gate, -table-floor-split, -polish-thumb-pr, -hotkey-noise, -test-helpers-once, -sim-world-once, -room-tests-trim, -room-tests-merge | check-fast time and its false reds, CI's critical path |
+| 2. One of each rule | -core-entries, -is-record-once, -core-rules-once, -rules-callers-room, -rules-callers-table, -own-view, -feature-registry, -pending-vote, -test-seams, -table-clock, -fx-timers, -api-leftovers, -api-test-only, -telemetry-names, -basalt-ui-pseudo, -shot-named-state, -calm-motion | copies, dead exports, renders |
+| 3. The server | -snapshot-write, -queue-tx, -history-reads, -history-handler, -frame-check, -address-maps, -hello-wait, -request-spans, then -load-rerun | statements per write and read, vote cost, bounded memory, traces; v9-cutover-runbook needs -load-rerun |
+| 4. After upstream releases | -basalt-server-bump, -outage-classifier, -memory-facade, -entry-no-console, -memory-guard-upstream, -dom-inspect-upstream, -tips-and-rests (also after v9-room-verdict-3), -felt-count (after v9-room-verdict-3) | copies deleted once the library holds the part |
+| 5. Documents | -rules-trim, -room-agents, -v1-docs-out, -observability-truth, -evidence-unloaded, -architecture-trim, -engineering-dev, -docs-index | 497,943 to at most 330,000 bytes in the reading path |
+| 6. Review | v9-mat-review (no earlier than 2026-12-21) | this table measured again, twice |
+
+Seats: `{role: light, moveUp: true}` on 31 mechanical rows a check proves, `{role: lead}` on 24 (moveUp on the five with the most risk), none on opus.
+
+### Upstream
+
+Filed as signals (this session's token may not `factory issue new`; triage made each an Issue):
+
+| Issue | Repo | What |
+|-|-|-|
+| issue_6255 | basalt-server | export the database-outage predicate from a module without Elysia, statement timeouts and DNS failures counted |
+| issue_6256 | basalt-server | `recordingTelemetry` records metrics |
+| issue_6257 | basalt-server | the lint preset's no-console exception names `src/index.ts`, init writes `src/main.ts` |
+| issue_6258 | basalt-server | offer: the bun test memory guard as a preload in `basalt-server/test` |
+| issue_6259 | basalt-ui | sync writes one identical lint override per parts root (247,918 B, 108,937 merged) |
+| issue_6260 | basalt-ui | offer: `installDomShims` prints a happy-dom node as one line |
+| issue_6261 | basalt-ui | doctor takes 10 to 17 s in a pre-push gate |
+| issue_6262 | basalt-ui | `SiteField` takes `maxLength` and `minLength` |
+
+Two more go upstream only if their row proves the cause: the hotkey warnings (v9-mat-hotkey-noise) and `basalt-ui shot` on a named state (v9-mat-shot-named-state). oxlint's `jsx-a11y/autocomplete-valid` refusing `nickname` is oxc's, not filed.
+
+## Left for a second round
+
+- The 13 words with two meanings (`audit-core.md` Q2): a language row needs the owner, since some are UI words.
+- A split of `runtime.ts` (993 lines): it would need a new shared context.
+- The pre-name-rules seat-name branches (`runtime.ts:704-706`, `project.ts:15-18`): after the cutover.
+- `hello.lastSeq`, `hello.embed` and `hello.build`, sent or declared and never read: a protocol change.
+- docs/v9/PLAN.md's stage tables (after v9-plan-launch) and `docs/plan/v9/done/` (386 kB) once the factory's need for done ids is known.
+- The overflow check onto basalt-ui's `quality.textOverflow` (about 120 lines; weaker on plate names), `Alert floating` for two backdrops (a look change), the site's comparison table onto `SiteDataTable` (offered to the site-night plan).
+- ClickStack: the handoff metric with no sample, the lifecycle tile's series limit, an alert for `fpp-room`.
+
+## The owner's calls
+
+Decided 2026-12-09 (this cycle, owner away). Each takes the recommended default and reverts with one commit.
+
+| Choice | Default taken | Revert |
+|-|-|-|
+| basalt-ui doctor in check-fast (rule upstream-first.md) | moved to `make check`, so CI still runs it on every pull request (v9-mat-doctor-to-check) | move the line back |
+| The coverage floor (AGENTS.md: a budget is never met by removing a check) | kept as CI's gate; local runs skip the instrumentation (v9-mat-coverage-ci-only) | pass `--coverage` unconditionally |
+| The 3 s file gate on a loaded host | fails in CI, reports on the mini (v9-mat-unit-times-ci-gate) | drop the CI condition |
+| The unit step's 15 s target | unchanged as his target; this cycle aims at 20 s at 2 workers | none needed |
+| The outgoing frame check (rule transport.md) | deleted; the contract suite and room-core's property test hold the frames (v9-mat-frame-check) | restore `safeParse` and the rule's line |
+| Calm mode and basalt-ui's motion | calm sets `data-motion="reduced"` (v9-mat-calm-motion) | drop the attribute |
+| The felt's count against the bar's | filed after the third verdict, whose open choice 1 covers facts shown twice (v9-mat-felt-count) | delete the row |
+| Two heartbeats (client 15 s, server 25 s) | both kept: one would change when a dead socket is noticed | none |
+| The rollup's three unread metrics, the health probe's `SELECT 1` spans, the summary and insights panels each re-reading history | kept, not filed | none |
+| Upstream filing without the owner's read-back | filed as signals, listed above | withdraw a signal's Issue (`factory issue withdraw`) |
+| v9-cutover-runbook waits for the server rows | it needs v9-mat-load-rerun, which runs after them | remove the line from its `needs` |
+
+## How the cycle ran
+
+Baseline measured before reading (`measure.sh`, fallow 3.38.1, two timed `check-fast` runs in a clean worktree), the first cycle's research reused for the pass order (one category per pass, safest first; tests and code never change in one unreviewed step; gate on what a change introduces), eight audits in parallel (five on Opus for the architecture, state, server, Effect and test-budget judgment, three on Sonnet), each claim a row rests on opened at its cited lines before filing, then the target and the rows. Measured along the way: the main checkout held a stale `node_modules` (basalt-ui 3.18.0, basalt-server 1.9.0 against the lockfile) and untracked v1 build output that fails `check-fast`; both were cleaned locally.
 
 ## Frame
 
