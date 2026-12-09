@@ -4,8 +4,8 @@ import { registerDom, unregisterDom } from '../../../test/dom.ts'
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
 const { ADDRESS, createWorld, openSeat } = await import('../../../test/harness.tsx')
-const { refused, tooLong, saved, anywhere, linkOf } = await import('../../../test/helpers.ts')
-
+const { refused, tooLong, saved, anywhere, linkOf, table, cardOf, stateOf } =
+  await import('../../../test/helpers.ts')
 beforeAll(registerDom)
 afterAll(unregisterDom)
 
@@ -38,6 +38,17 @@ test('Invite copies the link at once and says so; alone, the invitation is at th
   for (let step = 0; step < 14; step += 1) await world.advance(10_000)
   expect(ann.maybeById('invite-center')).not.toBeNull()
   await ann.unmount()
+})
+
+test('alone after the reveal the invitation gives way, so the gathered cards lie clear of it', async () => {
+  const { seats, close } = await table(['Ann'], 1)
+  const ann = seats[0]!
+  expect(ann.byId('invite-center')).toBeDefined()
+  await ann.click(cardOf(ann, '5'))
+  await ann.click(ann.byId('reveal'))
+  expect(stateOf(ann)).toBe('revealed')
+  expect(ann.maybeById('invite-center')).toBeNull()
+  await close()
 })
 
 test('locking and booking a name go to the API with the seat secret', async () => {
