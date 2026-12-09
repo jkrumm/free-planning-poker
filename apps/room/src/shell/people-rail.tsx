@@ -13,6 +13,7 @@ import { Status } from 'basalt-ui/ui/status'
 import { Check, LogOut, UserMinus } from 'lucide-react'
 import { useState } from 'react'
 import { tableView } from '../own-view.ts'
+import { useNameRule } from './name-rule.tsx'
 import { useRoomContext } from './room-context.tsx'
 import { useRename } from './use-rename.ts'
 
@@ -170,6 +171,7 @@ function OwnSeat() {
   const rename = useRename()
   const nameControl = useLocalControl(self?.name ?? '')
   const [name, setName] = useControl(nameControl)
+  const rule = useNameRule('seat', name)
   // A rename made elsewhere (the settings sheet) replaces what the field holds, so it cannot be sent back.
   const [seatName, setSeatName] = useState(self?.name)
   if (self !== undefined && self.name !== seatName) {
@@ -197,19 +199,19 @@ function OwnSeat() {
         }}
       >
         <div className="min-w-40 flex-1">
-          <FormField label={t`Your name`} control={nameControl}>
+          <FormField label={t`Your name`} description={rule.description} control={nameControl}>
             {(bind) => (
               <Input
                 {...bind}
                 data-testid="rename-input"
-                maxLength={32}
+                aria-invalid={rule.invalid}
                 // oxlint-disable-next-line jsx-a11y/autocomplete-valid -- `nickname` is a WHATWG autofill name the rule's token list lacks
                 autoComplete="nickname"
               />
             )}
           </FormField>
         </div>
-        <Button type="submit" data-testid="rename">
+        <Button type="submit" data-testid="rename" disabled={!rule.ok}>
           {t`Change name`}
         </Button>
       </form>

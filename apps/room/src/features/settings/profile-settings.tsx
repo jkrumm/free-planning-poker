@@ -5,6 +5,7 @@ import { Button } from 'basalt-ui/ui/button'
 import { ControlGroup } from 'basalt-ui/ui/control-group'
 import { Input } from 'basalt-ui/ui/input'
 import { useRoomContext } from '../../shell/room-context.tsx'
+import { useNameRule } from '../../shell/name-rule.tsx'
 import { useRename } from '../../shell/use-rename.ts'
 
 /**
@@ -20,6 +21,7 @@ function Group(props: { readonly name: string }) {
   const rename = useRename()
   const control = useLocalControl(props.name)
   const [name] = useControl(control)
+  const rule = useNameRule('seat', name)
   return (
     <div data-testid="settings-profile">
       <FormSection title={t`Your profile`} description={t`What the others see of you.`}>
@@ -29,18 +31,28 @@ function Group(props: { readonly name: string }) {
             rename(name)
           }}
         >
-          <FormField layout="stack" label={t`Name`} control={control}>
+          <FormField
+            layout="stack"
+            label={t`Name`}
+            description={rule.description}
+            control={control}
+          >
             {(bind) => (
               <ControlGroup fill>
                 <Input
                   {...bind}
                   data-testid="profile-name"
-                  maxLength={32}
+                  aria-invalid={rule.invalid}
                   required
                   // oxlint-disable-next-line jsx-a11y/autocomplete-valid -- `nickname` is a WHATWG autofill name the rule's token list lacks
                   autoComplete="nickname"
                 />
-                <Button type="submit" className="grow-0" data-testid="profile-name-save">
+                <Button
+                  type="submit"
+                  className="grow-0"
+                  data-testid="profile-name-save"
+                  disabled={!rule.ok}
+                >
                   {t`Save name`}
                 </Button>
               </ControlGroup>

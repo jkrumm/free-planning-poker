@@ -1,5 +1,5 @@
 import type { CommandResult, RoomClient, RoomClientState } from '@fpp/room-client'
-import type { Command, Fx } from '@fpp/room-core/types'
+import { cleanSeatName, type Command, type Fx } from '@fpp/room-core/types'
 import { useState, useSyncExternalStore } from 'react'
 import { type AppEnv, useAppEnv } from '../app-env.tsx'
 import { createFunnel } from './funnel.ts'
@@ -67,7 +67,11 @@ function roomStore(env: AppEnv, slug: string) {
     const code = codeOf(env.hash())
     return env.createClient({
       slug,
-      profile: () => env.store.profile.get() ?? { name: slug, avatar: env.newAvatar() },
+      profile: () => {
+        const stored = env.store.profile.get() ?? { name: slug, avatar: env.newAvatar() }
+        // A name this device kept before the name rules is cleaned to one the server takes (room-core, names.ts).
+        return { ...stored, name: cleanSeatName(stored.name) || 'Guest' }
+      },
       ports: env.ports,
       origin: env.origin,
       build: 'room',

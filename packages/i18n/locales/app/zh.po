@@ -353,6 +353,10 @@ msgstr "一致度"
 msgid "player"
 msgstr "玩家"
 
+#: ../../apps/room/src/shell/name-rule.tsx
+msgid "Use letters, digits, spaces, apostrophes, hyphens and dots only."
+msgstr "只能使用字母、数字、空格、撇号、连字符和句点。"
+
 #: ../../apps/room/src/table-entry.ts
 msgid "Next topic"
 msgstr "下一个议题"
@@ -373,6 +377,10 @@ msgstr "访客 {number}"
 #: ../../apps/room/src/table-entry.ts
 msgid "Spectators"
 msgstr "观众"
+
+#: ../../apps/room/src/shell/name-rule.tsx
+msgid "Use at most {max} characters."
+msgstr "最多使用 {max} 个字符。"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "Connection lost. Reconnecting…"

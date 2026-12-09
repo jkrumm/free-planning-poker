@@ -1,3 +1,4 @@
+import { parseSeatName } from '@fpp/room-core/types'
 import { useLingui } from '@lingui/react/macro'
 import { useControl } from 'basalt-ui'
 import { FormField, useLocalControl } from 'basalt-ui/controls'
@@ -7,6 +8,7 @@ import { Input } from 'basalt-ui/ui/input'
 import { useState } from 'react'
 import { useAppEnv } from '../app-env.tsx'
 import { BarFrame } from './bar.tsx'
+import { useNameRule } from './name-rule.tsx'
 
 /**
  * A device without a name (docs/v9/UX.md, Joining by link): one field over the room's frame, focused and prefilled with
@@ -22,6 +24,7 @@ export function JoinScreen(props: {
   const [number] = useState(() => 10 + Math.floor(env.ports.random() * 90))
   const nameControl = useLocalControl(() => t`Guest ${number}`)
   const [name] = useControl(nameControl)
+  const rule = useNameRule('seat', name)
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <BarFrame title={props.slug} />
@@ -35,15 +38,20 @@ export function JoinScreen(props: {
                 className="flex flex-col gap-4 px-4 pb-4"
                 onSubmit={(event) => {
                   event.preventDefault()
-                  if (name.trim() !== '') props.onJoin(name.trim())
+                  const joined = parseSeatName(name)
+                  if (joined !== undefined) props.onJoin(joined)
                 }}
               >
-                <FormField label={t`Your name`} control={nameControl}>
+                <FormField
+                  label={t`Your name`}
+                  description={rule.description}
+                  control={nameControl}
+                >
                   {(bind) => (
                     <Input
                       {...bind}
                       data-testid="name-input"
-                      maxLength={32}
+                      aria-invalid={rule.invalid}
                       required
                       // oxlint-disable-next-line jsx-a11y/autocomplete-valid -- `nickname` is a WHATWG autofill name the rule's token list lacks
                       autoComplete="nickname"
@@ -53,7 +61,7 @@ export function JoinScreen(props: {
                     />
                   )}
                 </FormField>
-                <Button type="submit" variant="primary" data-testid="join-room">
+                <Button type="submit" variant="primary" data-testid="join-room" disabled={!rule.ok}>
                   {t`Take a seat`}
                 </Button>
               </form>
