@@ -3,6 +3,8 @@
   padding-bottom: env(safe-area-inset-bottom);
 }
 
+/* On its side the dock keeps its 288 px for the hand; the notch's inset comes on top. */
 .side {
+  width: calc(var(--basalt-space) * 72 + env(safe-area-inset-right));
   padding-inline-end: env(safe-area-inset-right);
 }

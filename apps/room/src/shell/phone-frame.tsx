@@ -3,6 +3,7 @@ import { useLingui } from '@lingui/react/macro'
 import { BarTitle } from 'basalt-ui/page'
 import { cn } from 'basalt-ui/core/cn'
 import { Button } from 'basalt-ui/ui/button'
+import { ScrollArea } from 'basalt-ui/ui/scroll-area'
 import { Status } from 'basalt-ui/ui/status'
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from 'basalt-ui/ui/menu'
 import { EllipsisVertical, PanelBottom, Settings, Users } from 'lucide-react'
@@ -69,11 +70,16 @@ export function PhoneFrame(props: {
         className={cn(
           'flex shrink-0 flex-col overflow-hidden border-border bg-background',
           styles.dock,
-          props.side ? cn('w-72 justify-end border-s', styles.side) : 'border-t',
+          props.side ? cn('justify-end border-s', styles.side) : 'border-t',
         )}
       >
-        <div ref={controls} className="flex flex-col">
-          <div ref={setSlot} />
+        <div ref={controls} className="flex min-h-0 flex-col">
+          {/* A long deck on a low screen is taller than the column: the hand scrolls, the action bar stays. */}
+          <div className="flex min-h-0 flex-col">
+            <ScrollArea className="max-h-full overscroll-contain">
+              <div ref={setSlot} />
+            </ScrollArea>
+          </div>
           <ActionBar side={props.side} panels={props.panels} onOpenPanel={props.onOpenPanel} />
         </div>
       </div>
