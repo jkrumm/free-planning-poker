@@ -5,6 +5,8 @@ seat:
 lane: ui
 needs:
   - v9-room-verdict-2
+issue: 6083
+outcome: done
 facts:
   why: |-
     Owner's second verdict on the matured room (Issue 5847, 2026-12-09, "changes"; docs/v9/evidence/room-verdict-2.md, section Verdict), note 10: "I think I don't see nice toasts if someone leaves or joins and no sounds at all, also something we had in the old version." Both exist in v9: the notices are toasts from apps/room/src/features/presence/presence-notices.tsx (on by default, "Join and leave notices" in the device settings; the walk of Issue 5847 shows them, docs/v9/evidence/room-verdict-2.md point 4), and the sounds are five samples through Web Audio (packages/table/src/sounds.ts: placed, reveal, consensus, poke, joined). Two causes are visible without a test: the Sound preference defaults to off (packages/room-client/src/storage.ts:48: "sound is off until somebody turns it on"; v1's default is read from localStorage 'isPlaySound' and falls back to its store default, origin/v1 apps/web/src/store/local-storage.store.ts:71), and nothing sounds or toasts for 5 s after the person's own welcome (NOTICE_QUIET_MS, packages/room-core/src/notices.ts:11). A sound is created only after a gesture on the page (sounds.ts unlockSound), so a person who only watches hears nothing.
