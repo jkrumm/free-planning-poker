@@ -14,7 +14,16 @@ const MACRO = /from ['"]@lingui\/(?:core|react)\/macro['"]/
 const ROOT = resolve(import.meta.dirname, '../../..')
 const CONFIG = join(ROOT, 'packages/i18n/lingui.config.ts')
 const CACHE = join(ROOT, 'node_modules/.cache/fpp-lingui')
-const TOOLCHAIN = toolchainKey([join(ROOT, 'bun.lock'), CONFIG, import.meta.filename])
+const TOOLCHAIN = toolchainKey([
+  join(ROOT, 'bun.lock'),
+  CONFIG,
+  // The config takes its languages from here.
+  join(ROOT, 'packages/i18n/src/languages.ts'),
+  import.meta.filename,
+])
+
+/** The macro compiles differently for production, and a test may set the mode. */
+const buildMode = () => [process.env['NODE_ENV'] ?? '', process.env['BABEL_ENV'] ?? '']
 
 plugin({
   name: 'lingui',
@@ -23,7 +32,7 @@ plugin({
       const source = await Bun.file(path).text()
       if (!MACRO.test(source))
         return { contents: source, loader: path.endsWith('x') ? 'tsx' : 'ts' }
-      const contents = await cached(CACHE, [TOOLCHAIN, path, source], async () => {
+      const contents = await cached(CACHE, [TOOLCHAIN, ...buildMode(), path, source], async () => {
         const [{ transformSync }, { default: macro }, { getConfig }] = await Promise.all([
           import('@babel/core'),
           import('@lingui/babel-plugin-lingui-macro'),
@@ -48,19 +57,23 @@ plugin({
         .filter((name) => name.endsWith('.po'))
         .toSorted()
         .map((name) => name + readFileSync(join(directory, name), 'utf8'))
-      const contents = await cached(CACHE, [TOOLCHAIN, path, ...catalogues], async () => {
-        const [{ getConfig }, { createCompiledCatalog, getCatalogForFile, getCatalogs }] =
-          await Promise.all([import('@lingui/conf'), import('@lingui/cli/api')])
-        const config = getConfig({ configPath: CONFIG })
-        const found = getCatalogForFile(relative(config.rootDir, path), await getCatalogs(config))
-        if (!found) throw new Error(`no catalogue matches ${path}`)
-        const { messages } = await found.catalog.getTranslations(found.locale, {
-          fallbackLocales: config.fallbackLocales,
-          sourceLocale: config.sourceLocale,
-        })
-        const { source } = createCompiledCatalog(found.locale, messages, { namespace: 'es' })
-        return source
-      })
+      const contents = await cached(
+        CACHE,
+        [TOOLCHAIN, ...buildMode(), path, ...catalogues],
+        async () => {
+          const [{ getConfig }, { createCompiledCatalog, getCatalogForFile, getCatalogs }] =
+            await Promise.all([import('@lingui/conf'), import('@lingui/cli/api')])
+          const config = getConfig({ configPath: CONFIG })
+          const found = getCatalogForFile(relative(config.rootDir, path), await getCatalogs(config))
+          if (!found) throw new Error(`no catalogue matches ${path}`)
+          const { messages } = await found.catalog.getTranslations(found.locale, {
+            fallbackLocales: config.fallbackLocales,
+            sourceLocale: config.sourceLocale,
+          })
+          const { source } = createCompiledCatalog(found.locale, messages, { namespace: 'es' })
+          return source
+        },
+      )
       return { contents, loader: 'js' }
     })
   },

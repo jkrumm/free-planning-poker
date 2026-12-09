@@ -25,7 +25,7 @@ JUNIT = $(if $(FACTORY_JUNIT_DIR),--reporter=junit --reporter-outfile=$(FACTORY_
 # The server tier runs in a factory test slot when the factory is on this host (project.yaml steps.test-server); in CI directly.
 slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --name "free-planning-poker $(1)" --,)
 
-# The unit tier's files run in 3 worker processes, each file in a fresh global (docs/development.md, Check tiers): one
+# The unit tier's files run in 2 worker processes, each file in a fresh global (docs/development.md, Check tiers): one
 # process after another took the whole budget of check-fast. Not more, because the tier is check-fast's memory peak and
 # several leads share the mini (budget 2048 MiB).
 UNIT_WORKERS = 2
