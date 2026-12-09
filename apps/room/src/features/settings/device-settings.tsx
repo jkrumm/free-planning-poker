@@ -31,7 +31,7 @@ export function DeviceSettings() {
         </FormField>
         <FormField
           label={t`Vibration`}
-          description={t`A short tick when your card lands. Android only.`}
+          description={t`A short tick when your card lands. Not on iPhone.`}
           control={prefField(store, 'haptics')}
         >
           {(bind) => <Switch {...bind} data-testid="pref-haptics" />}
