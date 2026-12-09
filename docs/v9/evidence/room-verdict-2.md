@@ -280,3 +280,41 @@ Still open, asked again in revision 2 of the Spec: choice 1 (facts shown twice o
 |The rail: "communicate and optimise in basalt-ui and here"|`v9-room-rail-feel` fixes the room and files and fixes the basalt-ui side too; `v9-rail-upstream` needs it and the third verdict|
 |`v9-plan-launch` waiting for all thirteen rows: "relax"|Dropped: it waits for `v9-room-verdict-3`, which waits for the rows|
 |Names under cards on a phone: "measure and then decide on your own"|`v9-room-phone-fixes` measures at 30 seats and the lead decides|
+
+## iOS haptics
+
+Row `v9-room-ios-haptics` (note 8, "iOS should also support vibrations"). Researched 2026-12-09 with `agw research --depth deep` (28 citations, all grounded; the gaps are listed at the end).
+
+**Verdict: works with limits for a finger on a rendered switch; does not exist for a card landing.** The tick this room fires comes from a server-confirmed change a few hundred milliseconds after the tap, never from a touch. No technique a page can drive from that moment ticks on an iPhone today, so nothing was built. The Vibration switch stays, its description now says what is true: not on iPhone.
+
+### Findings
+
+|Question|Finding|Confidence|
+|-|-|-|
+|`navigator.vibrate` on iOS Safari|Absent. WebKit has never shipped it and its standards position is "oppose" ([standards-positions #267](https://github.com/WebKit/standards-positions/issues/267), closed 2023-11-14; [W3C implementation report](https://www.w3.org/TR/vibration/) of 2026-04). caniuse lists no iOS version through 27.2 as supporting it.|high|
+|The switch tick exists|`<input type="checkbox" switch>` came in Safari 17.4 (2024-03-05); Safari 18.0 (2024-09-16) added "a single tap is felt" when a person taps a switch on iPhone ([WebKit, Safari 18.0](https://webkit.org/blog/15865/webkit-features-in-safari-18-0/)).|high|
+|Script can drive it|Closed in two steps. [Bug 285120](https://bugs.webkit.org/show_bug.cgi?id=285120), commit 288403@main (2025-01-03): a click triggers haptics only inside a user gesture; reports date its shipping to iOS 18.4. [Bug 309082](https://github.com/WebKit/WebKit/pull/65327), commit 313638@main (2026-05-21): a `label.click()` right after a gesture no longer ticks; `Element.click()` is always untrusted. Reports put this in iOS 26.5; Apple's 26.5 notes do not mention it.|high for the commits, medium for the iOS versions|
+|A tick after a delay (WebSocket, `setTimeout`, `await`)|Before 26.5 it needed the click inside the gesture's activation window, which WebKit does not document; third-party READMEs say about 1 s, one issue reports a pattern collapsing after a server round trip ([web-haptics #41](https://github.com/lochie/web-haptics/issues/41)). From 26.5 no scripted click ticks at all: a physical-device test on an iOS 27 beta found no programmatic variant working, hidden or rendered, label or input, inside or outside the gesture ([Flarum PR 4957](https://github.com/flarum/framework/pull/4957), one tester).|medium|
+|A hidden element|`display:none` ticked before 26.5 (web-haptics hides its switch). Since 26.5 only a real touch on a rendered switch ticks; one working overlay uses `opacity:0` sized over its button ([project-fathom](https://github.com/m1ckc3s/project-fathom), iOS 26.5, one author, who also claims that removing the control's look disables the tick).|medium-low|
+|Libraries|[web-haptics](https://github.com/lochie/web-haptics) (programmatic path, broken since 26.5); [ios-haptics](https://www.npmjs.com/package/ios-haptics) and [vibration](https://www.npmjs.com/package/vibration) moved to a label the finger touches; Flarum removed its iOS path and feature-detects `navigator.vibrate` ("not expected to return").|medium|
+|Could Apple remove the rest|The programmatic route was patched twice and the vibration API is opposed; the direct-touch tick is a documented feature with no sign of removal. iOS 27 reports contradict each other.|medium|
+|PWA against a Safari tab|No source separates them; WebKit's gating mentions no display mode. Anecdotes say it works in Home Screen apps.|low|
+
+### Why the one working shape is not built
+
+A tick on iOS 26.5 and later is a finger on a rendered switch, so the only design is a transparent switch over each card's tap target. It would tick at touch time, before the server answers, not when the card lands. Against that:
+
+- the filing's constraint is no visible element; this one is rendered, takes touches and has to be hidden from the accessibility tree while sitting under a button, a nested interactive control;
+- a tap on the card toggles a checkbox whose state we would have to keep in step with the vote, and WebKit bug 321591 (August 2026) reports that a switch blocks scrolling and toggles when the touch ends anywhere;
+- it relies on a side effect of a form control that Apple has twice narrowed, and no device test can show it still ticks.
+
+The room already shows the landing. What is left is the owner's call, filed as an idea: **a touch-bound tick on the card itself**, if he wants an iPhone to feel the tap and accepts the costs above.
+
+### What changed
+
+- The Vibration description lost "Android only" and now reads "Not on iPhone." in all six languages and on the site's settings page. `hapticTick` is unchanged: it never throws, and on iOS it returns `false` because `navigator.vibrate` is absent.
+- No test was added: no iOS path exists to test.
+
+### Still open
+
+The final behaviour on iOS 27; whether `aria-hidden`, `visibility:hidden` or off-screen switches tick; the length of WebKit's activation window; standalone against tab; whether a dispatched `MouseEvent` ticks (inferred not, from the untrusted-event rule).

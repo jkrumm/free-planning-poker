@@ -80,6 +80,10 @@ msgid "Separate cards with spaces or commas. Every deck also offers “?” and 
 msgstr "Separe as cartas com espaços ou vírgulas. Todo baralho também tem “?” e a carta de pausa."
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "A short tick when your card lands. Not on iPhone."
+msgstr "Uma vibração curta quando sua carta chega à mesa. Não no iPhone."
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Silent while calm mode is on."
 msgstr "Em silêncio enquanto o modo calmo está ligado."
 
@@ -138,10 +142,6 @@ msgstr "Usar estas cartas"
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "“{entry}” repeats a card or a number. Remove it."
 msgstr "“{entry}” repete uma carta ou um número. Remova."
-
-#: ../../apps/room/src/features/settings/device-settings.tsx
-msgid "A short tick when your card lands. Android only."
-msgstr "Uma vibração curta quando sua carta chega à mesa. Só Android."
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "A deck holds at most {max} cards. Remove some."
