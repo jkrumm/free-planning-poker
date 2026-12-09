@@ -30,7 +30,6 @@ export const feature = defineFeature({
   dock: { order: 99, Dock: () => <span data-testid="sample-dock" /> },
   // Opens the panel, as a feature with a panel the rail has no icon for does below 700 px.
   center: SampleCenter,
-  route: { path: 'sample', Page: () => <span data-testid="sample-page" /> },
   commands: [
     {
       id: 'ping',

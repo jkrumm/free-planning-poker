@@ -14,7 +14,7 @@ afterAll(unregisterDom)
 const inDocument = (id: string) => document.querySelectorAll(`[data-testid="${id}"]`).length
 
 describe('the room shell and its registry', () => {
-  test('a feature of one directory and one line shows its header item, panel, settings section, dock, table center, page, screen and command; without the line, none', async () => {
+  test('a feature of one directory and one line shows its header item, panel, settings section, dock, table center, screen and command; without the line, none', async () => {
     const [{ featuresOf }, app, sample] = await Promise.all([
       import('./registry.ts'),
       import('../features/index.ts'),
@@ -41,7 +41,6 @@ describe('the room shell and its registry', () => {
         section: false,
         command: false,
         screen: false,
-        page: false,
       }
       const escape = () =>
         flush(async () => {
@@ -71,8 +70,6 @@ describe('the room shell and its registry', () => {
       )
       await ben.click(found('kick-confirm')!)
       shown.screen = ann.maybeById('sample-screen') !== null
-      await ben.navigate(`/room/${ADDRESS}/sample`)
-      shown.page = ben.maybeById('sample-page') !== null
       await ann.unmount()
       await ben.unmount()
       return shown
@@ -85,7 +82,6 @@ describe('the room shell and its registry', () => {
       section: true,
       command: true,
       screen: true,
-      page: true,
     })
     expect(await seen(false)).toEqual({
       header: false,
@@ -95,7 +91,6 @@ describe('the room shell and its registry', () => {
       section: false,
       command: false,
       screen: false,
-      page: false,
     })
   })
 
@@ -149,6 +144,19 @@ describe('the room shell and its registry', () => {
     expect(() => featuresOf({ ...sample, twin })).toThrow(
       'the screen of status kicked is claimed by the features sample and twin',
     )
+  })
+
+  test('an unknown path under a room is the not-found page, which connects to nothing', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path: `/room/${ADDRESS}/nothing`,
+      ip: '203.0.113.7',
+      profile: 'Ann',
+    })
+    expect(ann.byId('back-to-rooms')).toBeTruthy()
+    expect(ann.maybeById('status')).toBeNull()
+    expect(ann.sockets).toHaveLength(0)
+    await ann.unmount()
   })
 
   test("the tab title follows the room's display name", async () => {
