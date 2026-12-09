@@ -24,9 +24,11 @@ steps:
   # The server tier: each test starts a private PostgreSQL cluster from PG_BIN_DIR (the step image has PostgreSQL 16; CI proves 18).
   # remote: true because it needs nothing the step image lacks: bun of packageManager and the PostgreSQL 16 binaries.
   test-server: { make: test-server, remote: true }
-  # The gate before every push: the mini alone. On a step host type-aware oxlint over apps/api could not start tsgolint
-  # (Cannot allocate memory) on a tree that is green on the mini, and `factory-files` is skipped there (no factory CLI).
-  check-fast: { make: check-fast, remote: false }
+  # The gate before every push, run through `check-fast-steps` on a step host. The step image needs nothing more; two things differ
+  # there and are handled in the Makefile and scripts: the apps/api lints run on 2 threads (more fail to spawn tsgolint in the amd64
+  # container on the MacBook), and `unit-times` is skipped (a step host is 4 to 9 times slower than the mini; the mini and CI hold
+  # the 3 s limit). `factory-files` runs in `make check-fast` after the step, on the mini, where the factory CLI is.
+  check-fast: { make: check-fast, remote: true }
   # The room's interface tests (make ui-test): Playwright's pinned image with bun on top (apps/room/test/ui/step.Dockerfile), the
   # tests run in it directly, so the step needs no Docker daemon. remote: true because nothing later reads what it writes
   # (ui-shots, ui-results); a red there reruns on the mini, which keeps them. Both platforms are named: the arm64 baselines also match on amd64 (checked under emulation, 301 of 302 cases; the one miss was a renderer crash).
@@ -37,22 +39,38 @@ steps:
       dockerfile: apps/room/test/ui/step.Dockerfile,
       platforms: [linux/amd64, linux/arm64],
     }
-  # The end-to-end suite: the mini alone. The factory's step image has no browser, and `make e2e` installs the headless shell
-  # before the slot, so only `bun e2e/suite/run.ts` would travel. CI's job e2e runs the suite on every change of lane app.
-  e2e: { make: e2e, remote: false }
+  # The end-to-end suite, in the pinned Playwright image with the PostgreSQL 16 server binaries and bun on top (e2e/step.Dockerfile):
+  # the browser is in the image, so `make e2e`'s install of the headless shell downloads nothing. CI's job e2e runs it on every change of lane app.
+  # remote: false until it has run green twice on a step host with this image (the factory reads this file from master, so the image is
+  # first tried after it lands).
+  e2e:
+    {
+      make: e2e,
+      remote: false,
+      dockerfile: e2e/step.Dockerfile,
+      platforms: [linux/amd64, linux/arm64],
+    }
   # `make ui-test STATES=<pattern>` or `UI_SWEEP=full`: neither variable reaches a step host, which would run the pull request's set instead. The mini alone.
   ui-states: { make: ui-test, remote: false }
-  # The screenshot modes write files a step host does not return, and run Docker: the mini alone.
+  # The screenshot modes write files a step host does not return (the screenshots, the rewritten baselines): the mini alone.
   ui-shots: { make: ui-shots, remote: false }
   ui-shots-update: { make: ui-shots-update, remote: false }
-  # The polish suite installs its browser outside the slot, which a step host does not have: the mini alone.
-  e2e-polish: { make: e2e-polish, remote: false }
+  # The polish suite on the same image as e2e: its results (e2e/polish/results) are written files, which a step host does not return.
+  e2e-polish:
+    {
+      make: e2e-polish,
+      remote: false,
+      dockerfile: e2e/step.Dockerfile,
+      platforms: [linux/amd64, linux/arm64],
+    }
   # The statistics and landing pages in the headless shell: the mini alone, the step image has no browser (make site-browser).
   site-browser: { make: site-browser, remote: false }
   # Lighthouse CI over the built site: Chromium, installed outside the slot (make lab-site).
   lab-site: { make: lab-site, remote: false }
-  # The table arena's scorecard: Chromium, installed outside the slot; ENTRY is passed on the mini (make arena-score).
+  # The table arena's scorecard: ENTRY is a variable of the call, which a step host does not get (it would run `make arena-score`
+  # with none and fail), and the scorecard is written to arena/scores, which it does not return: the mini alone.
   arena-score: { make: arena-score, remote: false }
+  # `measure` is no step: it is the name leads give their one-off measurement scripts, which name paths outside the worktree.
 lanes:
   browser: 2 # v9 rows that run Playwright (docs/plan/v9: end-to-end suite, table arena); two Chromium suites beside other leads is what the mini's memory carries
   ui: 2 # v9 rows of the room's interface (make ui-test and ui-shots: one Playwright container, one worker). Measured on the mini on 2026-12-05 through make ui-run: one worker in a 1280 MiB container (run.ts), the whole suite of 319 cases green in 6.8 min, printed peak 990 MiB. Two workers reached 2.15 GiB (incident 2026-12-04), so the ceiling holds one; two containers at 1280 MiB beside the VM's guest (about 400 MiB) fit its 3.5 GiB
