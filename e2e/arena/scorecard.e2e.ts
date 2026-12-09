@@ -221,6 +221,11 @@ async function walk(page: Page): Promise<{ intents: string[]; stops: number }> {
       if ((await page.getByRole('menu').count()) > 0) await page.keyboard.press('End')
       await page.keyboard.press(' ')
       await nextPaint(page)
+      // A menu that is still open (an item that only marks a choice keeps it) is closed, so the next Tab starts from its
+      // trigger: Tab inside an open modal menu never leaves it. A closed menu hands focus back to its trigger once it has gone.
+      if ((await page.getByRole('menu').count()) > 0) await page.keyboard.press('Escape')
+      await expect(page.getByRole('menu')).toHaveCount(0)
+      await page.waitForFunction(() => document.activeElement?.closest('.arena-stage') !== null)
     }
   }
   const intents = await page.evaluate(() => [
