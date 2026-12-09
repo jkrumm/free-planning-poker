@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test'
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import {
   allOutputs,
   canonicalOf,
@@ -6,6 +8,7 @@ import {
   listFiles,
   metaOf,
   outputRoot,
+  pngSize,
   readText,
 } from './output.ts'
 import { jsonLdBlocks, schemaProblems, typesOf } from './schema.ts'
@@ -60,6 +63,40 @@ describe.each(allOutputs)('structured data of every page, build %s', (output) =>
         Date.parse(String(article.datePublished)),
       )
     }
+  })
+
+  test("an Article's image is three crops, 16:9, 4:3 and 1:1, each a PNG of the build with at least 50,000 pixels", async () => {
+    const root = outputRoot(output)
+    const known = new Set(await listFiles(root))
+    const failed: string[] = []
+    let articles = 0
+    for (const rel of [...known].filter((file) => file.endsWith('.html'))) {
+      const article = jsonLdBlocks(await readText(root, rel)).find(
+        (block) => block['@type'] === 'Article',
+      )
+      if (article === undefined) continue
+      articles += 1
+      const images = article.image as string[]
+      if (images.length !== 3) {
+        failed.push(`${rel}: ${images.length} images, not 3`)
+        continue
+      }
+      const shapes = [
+        [16, 9],
+        [4, 3],
+        [1, 1],
+      ]
+      for (const [index, url] of images.entries()) {
+        const path = new URL(url).pathname.slice(1)
+        const size = known.has(path) ? pngSize(await readFile(join(root, path))) : undefined
+        const [wide, high] = shapes[index] ?? [0, 0]
+        if (size === undefined) failed.push(`${rel}: ${path} is not a PNG in the build`)
+        else if (size.width * high !== size.height * wide || size.width * size.height < 50000)
+          failed.push(`${rel}: ${path} is ${size.width}x${size.height}, not ${wide}:${high}`)
+      }
+    }
+    expect(articles).toBeGreaterThan(0)
+    expect(failed).toEqual([])
   })
 
   test("an Article's author has a url that serves a profile page of that person", async () => {
