@@ -297,6 +297,73 @@ for (const seats of [5, 9, 30]) {
   })
 }
 
+/**
+ * Scrolls the element into view as a finger can: only the nearest box that scrolls moves. `scrollIntoView` also moves a
+ * box that merely hides what does not fit, which no person can.
+ */
+const scrollToByHand = (target: Locator) =>
+  target.evaluate((element) => {
+    let box = element.parentElement
+    while (box !== null && !['auto', 'scroll'].includes(getComputedStyle(box).overflowY))
+      box = box.parentElement
+    if (box === null) return
+    const own = element.getBoundingClientRect()
+    const frame = box.getBoundingClientRect()
+    box.scrollTop +=
+      own.top < frame.top ? own.top - frame.top : Math.max(0, own.bottom - frame.bottom)
+  })
+
+// A phone on its side with its notch and home indicator, which a headless browser only has when told.
+const INSETS = { left: 59, right: 59, bottom: 21 }
+const LONGEST_DECK = Array.from({ length: 20 }, (_, nth) => ({
+  label: `${nth + 1}`,
+  value: nth + 1,
+}))
+
+test('thumb: a 20-card deck on its side, every card a tap away', async ({ room }) => {
+  const { seats, slug } = await room(1, { contextOptions: TOUCH })
+  const { page } = seats[0]!
+  await page.setViewportSize(LANDSCAPE[0])
+  const operator = await joinBySocket({
+    baseURL: process.env['E2E_BASE_URL'] ?? '',
+    slug,
+    name: 'Operator',
+  })
+  try {
+    await operator.send('room.setSettings', { deck: { id: 'custom', cards: LONGEST_DECK } })
+    const cards = page.getByTestId('card')
+    // Twenty and the two special cards.
+    await expect(cards).toHaveCount(22)
+    // The next step takes a tap only once somebody voted.
+    await operator.vote('5')
+    const cdp = await page.context().newCDPSession(page)
+    // The whole height of the screen, and what a browser's own bar leaves of it.
+    for (const [height, insets] of [
+      [390, {}],
+      [390, INSETS],
+      [340, INSETS],
+    ] as const) {
+      await page.setViewportSize({ width: LANDSCAPE[0].width, height })
+      await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets })
+      await settle(page)
+      const name = `${height} ${'left' in insets ? 'with insets' : 'flat'}`
+      // The hand may scroll in its box; the next step under it stays where it is.
+      const buttons = await page.getByTestId('phone-dock').locator('button').all()
+      for (const button of buttons) {
+        await scrollToByHand(button)
+        await tappable(
+          button,
+          `${name} ${(await button.getAttribute('data-card')) ?? (await button.getAttribute('aria-label'))}`,
+        )
+      }
+      await whole(page, `${name}: the longest deck`)
+      await onScreen(page, page.getByTestId('reveal'), `${name} reveal after the scroll`)
+    }
+  } finally {
+    operator.close()
+  }
+})
+
 test('thumb: a notice lies over the room, and a seat survives the background', async ({ room }) => {
   const set = await stage(room, scenario('9-voting'), { contextOptions: TOUCH })
   try {
