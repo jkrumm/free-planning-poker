@@ -3,6 +3,8 @@ kind: feature
 seat:
   role: light
   moveUp: true
+issue: 6290
+outcome: done
 facts:
   why: |-
     About 31 exports have no consumer through room-core's entry files: 19 of /server, 6 values of /view, 6 values of /sim, and the whole `export type * from './state.ts'` (audit-core.md P1, each importer checked by name, dynamic imports and room-core's own tests included). fallow does not list them because each name is used inside the package.
