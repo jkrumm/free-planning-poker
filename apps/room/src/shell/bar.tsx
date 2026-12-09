@@ -78,13 +78,18 @@ export function Help(props: {
           <CircleQuestionMark aria-hidden />
         </MenuTrigger>
         <MenuContent>
-          <MenuItem data-testid="help-shortcuts" onClick={props.onOpenPalette}>
+          <MenuItem
+            data-testid="help-shortcuts"
+            className="justify-start"
+            onClick={props.onOpenPalette}
+          >
             <Command aria-hidden />
             {t`Shortcuts`}
           </MenuItem>
           {feedback === null ? null : (
             <MenuItem
               data-testid="help-feedback"
+              className="justify-start"
               onClick={() => props.onOpenPanel(feedback.feature)}
             >
               <PanelRight aria-hidden />
@@ -151,7 +156,11 @@ export function RoomBar(props: {
             </MenuTrigger>
             <MenuContent>
               <Slot slot="menu" />
-              <MenuItem data-testid="open-palette" onClick={props.onOpenPalette}>
+              <MenuItem
+                data-testid="open-palette"
+                className="justify-start"
+                onClick={props.onOpenPalette}
+              >
                 <Command aria-hidden />
                 {t`All commands`}
               </MenuItem>

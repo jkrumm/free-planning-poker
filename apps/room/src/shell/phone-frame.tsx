@@ -176,6 +176,7 @@ function ActionBar(props: {
             <MenuItem
               key={panel.feature}
               data-testid="open-panel"
+              className="justify-start"
               data-panel={panel.feature}
               onClick={() => props.onOpenPanel(panel.feature)}
             >
@@ -183,7 +184,7 @@ function ActionBar(props: {
               {panel.title}
             </MenuItem>
           ))}
-          <MenuItem data-testid="open-settings" onClick={openSettings}>
+          <MenuItem data-testid="open-settings" className="justify-start" onClick={openSettings}>
             <Settings aria-hidden />
             {t`Settings`}
           </MenuItem>
