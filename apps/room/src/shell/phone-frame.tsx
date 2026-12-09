@@ -48,7 +48,9 @@ export function PhoneFrame(props: {
   }, [height, side])
   return (
     <div className={cn('flex h-dvh', props.side ? 'flex-row' : 'flex-col')}>
-      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+      <div
+        className={cn('relative flex min-h-0 min-w-0 flex-1 flex-col', props.side && styles.inset)}
+      >
         <PhoneBar title={props.title} help={props.help} />
         {docks.map(({ feature, Strip }) => (
           <Strip key={feature} />
@@ -56,7 +58,12 @@ export function PhoneFrame(props: {
         <main data-testid="phone-felt" className="relative min-h-0 flex-1">
           <DockSlotProvider value={slot}>{props.children}</DockSlotProvider>
         </main>
-        <div className="pointer-events-none absolute inset-x-2 top-12 z-sticky flex flex-col gap-2 *:pointer-events-auto *:rounded-inset *:bg-background">
+        <div
+          className={cn(
+            'pointer-events-none absolute inset-x-2 top-12 z-sticky flex flex-col gap-2 *:pointer-events-auto *:rounded-inset *:bg-background',
+            props.side && styles.inset,
+          )}
+        >
           {props.notices}
         </div>
       </div>
