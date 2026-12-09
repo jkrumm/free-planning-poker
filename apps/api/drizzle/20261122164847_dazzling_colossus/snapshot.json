@@ -1,0 +1,125 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "87d35127-eb9c-4065-abff-ee0d99c5f841",
+  "prevIds": ["e4e16ba9-bafe-4c1f-8243-9d178f6abd79"],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fpp", "room", "room_created_at_idx"],
+      "writes": [
+        "s|idx|fpp.room_created_at_idx",
+        "n|idx|fpp.room_created_at_idx",
+        "e|idx|fpp.room_created_at_idx",
+        "n|rel|fpp.room_created_at_idx"
+      ],
+      "reads": ["n|tbl|fpp.room", "n|sch|fpp", "n|col|fpp.room.created_at"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fpp", "round", "round_revealed_at_idx"],
+      "writes": [
+        "s|idx|fpp.round_revealed_at_idx",
+        "n|idx|fpp.round_revealed_at_idx",
+        "e|idx|fpp.round_revealed_at_idx",
+        "n|rel|fpp.round_revealed_at_idx"
+      ],
+      "reads": ["n|tbl|fpp.round", "n|sch|fpp", "n|col|fpp.round.revealed_at"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "fpp", "visitor_day", "visitor_day_visitor_idx"],
+      "writes": [
+        "s|idx|fpp.visitor_day_visitor_idx",
+        "n|idx|fpp.visitor_day_visitor_idx",
+        "e|idx|fpp.visitor_day_visitor_idx",
+        "n|rel|fpp.visitor_day_visitor_idx"
+      ],
+      "reads": [
+        "n|tbl|fpp.visitor_day",
+        "n|sch|fpp",
+        "n|col|fpp.visitor_day.visitor",
+        "n|col|fpp.visitor_day.day"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "fpp",
+        "table": "room",
+        "name": "room_created_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "fpp",
+        "table": "round",
+        "name": "round_revealed_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "revealed_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "fpp",
+        "table": "visitor_day",
+        "name": "visitor_day_visitor_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "visitor",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "day",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}
