@@ -54,7 +54,7 @@ import type {
 import { exportSnapshot, importSnapshot, type RoomSnapshot, type SeatSecret } from './snapshot.ts'
 
 /** Close codes outside the application range: the socket protocol's own (RFC 6455, section 7.4.1). */
-export const SOCKET_CLOSE = {
+const SOCKET_CLOSE = {
   /** The seat left the room. */
   normal: 1000,
   /** No frame for 60 s: the socket is dead. */
@@ -163,7 +163,7 @@ const isRecord = (input: unknown): input is Record<string, unknown> =>
 const BASE64URL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
 
 /** Bytes as unpadded base64url: a seat token is 32 bytes, 43 characters. */
-export function base64url(bytes: Uint8Array): string {
+function base64url(bytes: Uint8Array): string {
   let out = ''
   for (let index = 0; index < bytes.length; index += 3) {
     const a = bytes[index] ?? 0
@@ -178,7 +178,7 @@ export function base64url(bytes: Uint8Array): string {
 }
 
 /** The UTC calendar day of an instant, `YYYY-MM-DD`. */
-export const utcDay = (ms: number): string => new Date(ms).toISOString().slice(0, 10)
+const utcDay = (ms: number): string => new Date(ms).toISOString().slice(0, 10)
 
 const TOKEN_BYTES = 32
 

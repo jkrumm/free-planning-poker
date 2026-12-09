@@ -3,7 +3,7 @@
  * scheduler and network, the bots, the invariants, `simulate`, which plays one seeded session, and `playScript`,
  * which plays a scripted one for the table arena.
  */
-export { EPOCH, generator, seededClock, uuidv7 } from './clock.ts'
+export { EPOCH, seededClock } from './clock.ts'
 export type { SeededClock } from './clock.ts'
 export { random } from './random.ts'
 export type { Random } from './random.ts'
@@ -20,9 +20,8 @@ export {
 export type { MemoryHistory, MemoryStore, TelemetryRecorder } from './adapters.ts'
 export { network, PROFILES } from './network.ts'
 export type { Client, Link, Network, Observer, Profile } from './network.ts'
-export { BOT_KINDS, createBot, WRONG_CODE } from './bots.ts'
 export type { Bot, BotKind, BotWorld } from './bots.ts'
-export { checker, foreignCards } from './invariants.ts'
+export { checker } from './invariants.ts'
 export type { Checker, Stats } from './invariants.ts'
 export { replayCommand, simulate } from './simulate.ts'
 export { playScript } from './scenario.ts'
