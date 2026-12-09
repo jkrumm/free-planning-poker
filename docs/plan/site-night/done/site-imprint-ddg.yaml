@@ -1,6 +1,8 @@
 title: "Imprint: the § 5 DDG and § 18 MStV block from two owner constants, and no sentence that says the page withholds them"
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
+issue: 6242
+outcome: done
 facts:
   why: |-
     The owner asked tonight (2026-12-09) for "a simple but sufficient Imprint for German running". r30 (docs/v9/research/r30-imprint-privacy-2026.md, sections 1 to 4) finds that § 5 Abs. 1 Nr. 1-2 DDG and § 18 Abs. 1 MStV need name, a street address where documents can be served (no Postfach) and an e-mail address; a contact form is only a second channel (EuGH C-298/07); no phone. apps/site/src/pages/imprint.astro:9 prints only "Munich, Germany" and :14 says the page does not publish an address or e-mail.
