@@ -9,7 +9,7 @@ import {
   Ellipsis,
   LayoutGrid,
   PanelRight,
-  Settings2,
+  Settings,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { BarTip } from './bar-tip.tsx'
@@ -136,7 +136,7 @@ export function RoomBar(props: {
               data-testid="open-settings"
               onClick={openSettings}
             >
-              <Settings2 aria-hidden />
+              <Settings aria-hidden />
             </Button>
           </BarTip>
         ) : null}
