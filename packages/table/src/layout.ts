@@ -121,6 +121,11 @@ export function stepsHeight(input: LayoutInput, lineH: number): number {
   return grouped ? 44 + lineH : stepLines(input) * lineH
 }
 
+/** From this width of its box the table lies wide, with the result in a column of its own beside it (the room's stage reads it, apps/room/src/shell/layout.ts). */
+export const WIDE_BOX_PX = 1100
+/** The least width of that result column; it grows with the box up to 400 px. */
+export const RESULT_COLUMN_PX = 340
+
 const clamp = (low: number, value: number, high: number) => Math.min(high, Math.max(low, value))
 const round = (value: number) => Math.round(value)
 const even = (value: number) => Math.round(value / 2) * 2
@@ -602,7 +607,7 @@ function feltLayout({ size, players, handCount, docked = false }: LayoutInput): 
       ? Math.max(1, Math.round(Math.min(size.width / 1280, size.height / 720) * 100) / 100)
       : 1
   const box = { w: size.width / zoom, h: size.height / zoom }
-  const wide = box.w >= 1100 && box.h >= 520
+  const wide = box.w >= WIDE_BOX_PX && box.h >= 520
   const { pad, bar, area } = feltArea(box, wide, docked)
   const { table, rail, step, placed } = seatTable(area, wide, players)
   const { w, h, face } = dockHand(Math.min(box.w, 430), handCount)
@@ -649,10 +654,10 @@ export function layoutOf(input: LayoutInput): Layout {
     size.width >= 1600 ? Math.round(Math.min(size.width / 1280, size.height / 720) * 100) / 100 : 1
   const box = { w: size.width / zoom, h: size.height / zoom }
   // From 1100 px the result has a column of its own beside the table; under that it stands under the table.
-  const wide = box.w >= 1100 && box.h >= 520
+  const wide = box.w >= WIDE_BOX_PX && box.h >= 520
   const mode = wide ? 'wide' : 'tall'
   const { pad, bar, top } = barOf(box, wide, docked)
-  const sideW = wide ? round(clamp(340, box.w * 0.3, 400)) : 0
+  const sideW = wide ? round(clamp(RESULT_COLUMN_PX, box.w * 0.3, 400)) : 0
   const mainW = wide ? box.w - 2 * pad - sideW - 20 : box.w - 2 * pad
   const stepsH = wide ? 44 : 40
   // Every line of the next steps on a narrow box takes its height from the result over them, never from the table.

@@ -1,4 +1,5 @@
 import { type RefObject, useLayoutEffect, useState } from 'react'
+import { WIDE_BOX_PX } from '@fpp/table/layout'
 import type { RoomLayout } from './room-context.tsx'
 
 /** The widths of docs/v9/UX.md, Layout by size, measured on the room's container and never on the viewport. */
@@ -7,8 +8,6 @@ export const REGULAR_PX = 700
 /** The widest a phone is on its side: up to here a landscape window no higher than 430 px keeps the phone's frame. */
 export const SIDE_PX = 932
 
-/** Where the table's own wide layout starts, in the table's own box (packages/table, layout.ts): the result then has a column of its own. */
-export const TABLE_WIDE_PX = 1100
 /**
  * The least width of the table's box that holds the standing felt (a 360 px phone's oval, 440 px with its seats) and the
  * result card, 340 px, in a column beside it. From here to where the table's wide layout starts the stage is the felt
@@ -17,7 +16,7 @@ export const TABLE_WIDE_PX = 1100
 export const ASIDE_PX = 800
 
 /** Whether the table's box is one the result stands beside: measured on the box, never the viewport; 0 is not measured. */
-export const asideOf = (width: number): boolean => width >= ASIDE_PX && width < TABLE_WIDE_PX
+export const asideOf = (width: number): boolean => width >= ASIDE_PX && width < WIDE_BOX_PX
 
 /** A box not measured yet (no layout engine, as in a component test) counts as wide: every panel inline. */
 export const layoutOf = (width: number): RoomLayout =>

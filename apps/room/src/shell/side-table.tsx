@@ -1,4 +1,5 @@
 import { currentRound } from '@fpp/room-core/view'
+import { RESULT_COLUMN_PX } from '@fpp/table/layout'
 import { vars } from 'basalt-ui/core/cn'
 import { Suspense, useRef } from 'react'
 import { Table } from '../table-entry.ts'
@@ -7,8 +8,6 @@ import { useBoxSize } from './layout.ts'
 import { feltHeight, Hand } from './phone-table.tsx'
 import type { Shared } from './table-stage.tsx'
 
-/** The result card's column: the width the table's own wide layout gives it at its least (packages/table, layout.ts). */
-const RESULT_PX = 340
 /** The least height of the felt: the seats of a room of nine at the largest step (packages/table, layout.ts). */
 const FELT_MIN_PX = 360
 
@@ -29,7 +28,7 @@ export function SideTable(props: { readonly table: Shared | null }) {
   return (
     <div
       className="flex items-start gap-4"
-      style={vars({ '--result-w': `${RESULT_PX}px`, '--felt-h': `${height}px` })}
+      style={vars({ '--result-w': `${RESULT_COLUMN_PX}px`, '--felt-h': `${height}px` })}
     >
       <div ref={column} className="flex min-w-0 flex-1 flex-col">
         {/* The felt's box: Escape in the rail's panel gives focus back here (panel-rail/rail-panel.tsx). */}
