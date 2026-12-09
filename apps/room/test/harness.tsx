@@ -67,10 +67,10 @@ const memoryStorage = (): StorageLike & { readonly values: ReadonlyMap<string, s
   }
 }
 
-/** One room in the real runtime on a calm simulated network, and the clock that moves both. */
 /** The tabs sitting in a room, by device and address: what the real app's shared locks count. */
 const sitting = new Map<string, number>()
 
+/** One room in the real runtime on a calm simulated network, and the clock that moves both. */
 export function createWorld(
   options: {
     readonly code?: string
