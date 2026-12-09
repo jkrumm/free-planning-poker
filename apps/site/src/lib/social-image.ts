@@ -4,7 +4,6 @@ import { dirname, join } from 'node:path'
 import { Resvg } from '@resvg/resvg-js'
 import satori from 'satori'
 import tokens from '../tokens.json' with { type: 'json' }
-import { socialImageSize } from './social.ts'
 
 // The colours of the light scheme in the token sheet (basalt-ui tokens:css --format json), so a palette change redraws the picture.
 const { canvas, ink, brand } = tokens.schemes.light
@@ -32,7 +31,8 @@ const fonts = ([400, 700] as const).flatMap((weight) => [
 ])
 
 const padding = 72
-const contentWidth = socialImageSize.width - 2 * padding
+
+type Size = { width: number; height: number }
 
 // `key` makes a node a React element to the type checker, which satori's signature asks for once React's types are installed.
 type Node = {
@@ -50,7 +50,13 @@ function clamp(text: string, max: number): string {
 /**
  * The one template of every social image: the site name, the page's title, its description. Plain on purpose, with the colours of basalt-ui's tokens. Built from a tree of plain objects, so no JSX runtime is involved.
  */
-function template(input: { siteName: string; title: string; description: string }): Node {
+function template(input: {
+  siteName: string
+  title: string
+  description: string
+  size: Size
+}): Node {
+  const contentWidth = input.size.width - 2 * padding
   const box = (style: Record<string, string | number>, children: Node[] | string): Node => ({
     type: 'div',
     key: null,
@@ -58,8 +64,8 @@ function template(input: { siteName: string; title: string; description: string 
   })
   return box(
     {
-      width: socialImageSize.width,
-      height: socialImageSize.height,
+      width: input.size.width,
+      height: input.size.height,
       flexDirection: 'column',
       justifyContent: 'space-between',
       padding,
@@ -92,15 +98,16 @@ function template(input: { siteName: string; title: string; description: string 
   )
 }
 
-/** A 1200 by 630 PNG for one page. Nothing is read from the system: fonts come from the package, so every host draws the same pixels. */
+/** A PNG of the given size for one page: the 1200 by 630 card, or an Article's crop. Nothing is read from the system: fonts come from the package, so every host draws the same pixels. */
 export async function renderSocialImage(input: {
   siteName: string
   title: string
   description: string
+  size: Size
 }): Promise<Uint8Array> {
-  const svg = await satori(template(input), { ...socialImageSize, fonts })
+  const svg = await satori(template(input), { ...input.size, fonts })
   const png = new Resvg(svg, {
-    fitTo: { mode: 'width', value: socialImageSize.width },
+    fitTo: { mode: 'width', value: input.size.width },
     font: { loadSystemFonts: false },
   }).render()
   return png.asPng()

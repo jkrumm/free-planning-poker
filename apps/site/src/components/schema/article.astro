@@ -1,6 +1,6 @@
 ---
 import { canonicalPath } from '../../lib/canonical.ts'
-import { socialImagePath } from '../../lib/social.ts'
+import { articleImagePaths } from '../../lib/social.ts'
 import { article } from './article.ts'
 import { jsonLd } from './json-ld.ts'
 
@@ -16,7 +16,7 @@ const data = article({
   headline,
   description,
   url: new URL(canonicalPath(Astro.url.pathname), Astro.site).href,
-  image: new URL(socialImagePath(Astro.url.pathname), Astro.site).href,
+  images: articleImagePaths(Astro.url.pathname).map((path) => new URL(path, Astro.site).href),
   published,
   updated,
 })

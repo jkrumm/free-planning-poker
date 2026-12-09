@@ -13,7 +13,11 @@ test('an Article takes its dates from the entry and falls back to published', ()
     headline: 'H',
     description: 'D',
     url: 'https://free-planning-poker.com/guide',
-    image: 'https://free-planning-poker.com/og/guide.png',
+    images: [
+      'https://free-planning-poker.com/og/guide-16x9.png',
+      'https://free-planning-poker.com/og/guide-4x3.png',
+      'https://free-planning-poker.com/og/guide-1x1.png',
+    ],
     published: new Date('2026-01-02'),
   }
   expect(article(input).dateModified).toBe('2026-01-02T00:00:00.000Z')

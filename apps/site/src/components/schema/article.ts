@@ -7,8 +7,8 @@ export type ArticleInput = {
   description: string
   /** Absolute address of the page. */
   url: string
-  /** Absolute address of the page's social image. */
-  image: string
+  /** Absolute addresses of the page's three image crops, 16:9, 4:3 and 1:1 in that order. */
+  images: string[]
   published: Date
   updated?: Date | undefined
 }
@@ -33,7 +33,7 @@ export function article(input: ArticleInput): ArticleData {
     headline: input.headline,
     description: input.description,
     mainEntityOfPage: input.url,
-    image: [input.image],
+    image: input.images,
     datePublished: input.published.toISOString(),
     // Never published later than modified: an article never updated was last modified when it was published.
     dateModified: (input.updated ?? input.published).toISOString(),
