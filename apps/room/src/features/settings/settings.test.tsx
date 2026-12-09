@@ -26,7 +26,7 @@ const words = (): string[] => {
 }
 
 describe('the settings', () => {
-  test('sound is off on a new device and on where v1 had it on', async () => {
+  test('sound is on on a new device, as in v1, and says it starts after the first tap', async () => {
     const world = createWorld()
     const fresh = await openSeat(world, {
       path: `/room/${ADDRESS}`,
@@ -34,9 +34,10 @@ describe('the settings', () => {
       profile: 'Ann',
     })
     await fresh.click(fresh.byId('open-settings'))
-    expect(on('pref-sound')).toBe(false)
+    expect(on('pref-sound')).toBe(true)
     expect(on('pref-calm')).toBe(false)
     expect(on('pref-haptics')).toBe(true)
+    expect(fresh.byId('settings-device').textContent).toContain('Sound starts after your first tap')
     await fresh.unmount()
 
     const returning = await openSeat(world, {
@@ -75,7 +76,7 @@ describe('the settings', () => {
     expect(received()).toEqual({
       calm: false,
       reducedMotion: false,
-      sound: false,
+      sound: true,
       haptics: true,
       theme: 'light',
     })
@@ -91,15 +92,15 @@ describe('the settings', () => {
     expect(received()).toEqual({
       calm: false,
       reducedMotion: false,
-      sound: true,
+      sound: false,
       haptics: false,
       theme: 'light',
     })
     await ann.click(shown('pref-calm'))
-    expect(received()).toMatchObject({ calm: true, reducedMotion: true, sound: true })
+    expect(received()).toMatchObject({ calm: true, reducedMotion: true, sound: false })
     expect(ann.env.store.prefs.get()).toMatchObject({
       calm: true,
-      sound: true,
+      sound: false,
       haptics: false,
     })
     await ann.unmount()
@@ -120,7 +121,7 @@ describe('the settings', () => {
     await ann.click(shown('pref-notices'))
     await ann.choose(shown('language'), 'de')
     const changed = ann.env.store.prefs.get()
-    expect(changed).toMatchObject({ sound: true, calm: true, haptics: false, notices: false })
+    expect(changed).toMatchObject({ sound: false, calm: true, haptics: false, notices: false })
 
     // Nothing is reset before the question is answered, and no is an answer.
     expect(document.querySelector('[data-testid="pref-reset-confirm"]')).toBeNull()
@@ -139,7 +140,7 @@ describe('the settings', () => {
       haptics: DEFAULT_PREFS.haptics,
       notices: DEFAULT_PREFS.notices,
     })
-    expect(on('pref-sound')).toBe(false)
+    expect(on('pref-sound')).toBe(true)
     expect(on('pref-calm')).toBe(false)
     expect(on('pref-haptics')).toBe(true)
     expect(on('pref-notices')).toBe(true)
