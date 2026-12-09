@@ -36,7 +36,6 @@ describe('adopting v1', () => {
       sound: true,
       calm: false,
       haptics: true,
-      view: 'grid',
       theme: 'system',
       language: null,
       panel: null,
@@ -67,7 +66,6 @@ describe('adopting v1', () => {
       sound: false,
       calm: true,
       haptics: false,
-      view: 'table',
       theme: 'dark',
       language: 'de',
       panel: null,
@@ -98,7 +96,6 @@ describe('adopting v1', () => {
       sound: false,
       calm: true,
       haptics: true,
-      view: 'table',
       theme: 'dark',
       language: 'fr',
       panel: null,
@@ -232,11 +229,21 @@ describe('the panel a device remembers', () => {
       })
       expect(open(storage).prefs.get()).toMatchObject({
         sound: true,
-        view: 'grid',
         panel: null,
         panelWidth: null,
       })
     }
+  })
+
+  test('a stored view is read without it and written back without it, and v1 grid is not adopted', () => {
+    const storage = memoryStorage({
+      'fpp:v9:prefs': JSON.stringify({ v: 4, sound: true, view: 'grid' }),
+    })
+    const store = open(storage)
+    expect(store.prefs.get()).not.toHaveProperty('view')
+    expect(json(storage, 'fpp:v9:prefs')).not.toHaveProperty('view')
+    expect(json(storage, 'fpp:v9:prefs')).toMatchObject({ sound: true })
+    expect(open(memoryStorage(V1)).prefs.get()).not.toHaveProperty('view')
   })
 
   test('a written panel and width survive a reload', () => {
