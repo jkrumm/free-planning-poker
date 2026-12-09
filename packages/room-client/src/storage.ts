@@ -17,8 +17,11 @@ const KEY = {
 } as const
 
 const SCHEMA = 1
-/** `prefs` is at 4 since the notices joined it; older versions read with what they lack at its default. */
-const PREFS_SCHEMA = 4
+/**
+ * `prefs` is at 5 since sound became on by default: a device that stored the old default of off at an older version
+ * is read as on once (it could not have chosen what was the default), then written at 5, where off is a choice.
+ */
+const PREFS_SCHEMA = 5
 const DAY_MS = 86_400_000
 /** An unpinned room nobody visited for this long drops off the list. */
 export const RECENT_KEEP_MS = 182 * DAY_MS
@@ -212,7 +215,15 @@ export function createLocalStore(options: LocalStoreOptions): LocalStore {
   const writeRecent = (rooms: readonly RecentRoom[]) => write(KEY.recent, { rooms })
 
   adoptV1()
+  moveSoundToNewDefault()
   dropRetiredPrefs()
+
+  /** Prefs of an older schema are written again at the current one, with sound as v1 left it, else on. */
+  function moveSoundToNewDefault() {
+    const older = read(KEY.prefs, () => true, [1, 2, 3, 4])
+    const prefs = older === true ? readPrefs() : undefined
+    if (prefs !== undefined) writePrefs({ ...prefs, sound: storage.get('isPlaySound') !== 'false' })
+  }
 
   /** A stored value with a key the prefs no longer have (a retired switch) is written again without it, once. */
   function dropRetiredPrefs() {
