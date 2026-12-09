@@ -22,7 +22,8 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `phone-felt` | the box between the strip (`round`) and the dock; the table's felt scrolls inside it |
 | `phone-dock` | the bottom dock: the hand and reactions over the action bar; a column at the right on its side |
 | `phone-people` | action bar button: the Room sheet at its People segment; `data-present` and `data-seated` count the seats here and seated |
-| `phone-more` | action bar button: the menu with `clear-vote`, `revote`, `phone-reset` and `open-settings` |
+| `phone-more` | action bar button: the menu with `clear-vote`, `revote`, `phone-reset`, four `phone-segment` and `open-settings` |
+| `phone-segment` | menu item: opens the Room sheet at the segment in `data-segment` (`people`, `result`, `topics` or `insights`) |
 | `phone-reset` | menu item while people vote: start the round again |
 | `phone-outcome` | the strip after the reveal: how the round came out; opens the Room sheet at its Result segment |
 | `open-settings` | the rail's Settings button from 700 px of room width (`data-panel` is `settings`, `aria-pressed` while open), below that the bar's settings button where a status covers the table, else an item of `phone-more` and the gear of the Room sheet |

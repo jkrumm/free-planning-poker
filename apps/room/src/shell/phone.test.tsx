@@ -5,7 +5,8 @@ import { registerDom, unregisterDom } from '../../test/dom.ts'
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
 const { ADDRESS, createWorld, openSeat } = await import('../../test/harness.tsx')
-const { anywhere, cardOf, found, press, stateOf } = await import('../../test/helpers.ts')
+const { anywhere, cardOf, found, press, sheetShown, stateOf } =
+  await import('../../test/helpers.ts')
 
 beforeAll(registerDom)
 afterAll(unregisterDom)
@@ -42,7 +43,31 @@ const entries = async (
   return ids
 }
 
+/** The Room sheet's four segments as the dock's menu offers them, one entry each. */
+const SEGMENTS = ['phone-segment', 'phone-segment', 'phone-segment', 'phone-segment']
+
 describe('below 700 px the room is a bar, a strip, the table and a dock', () => {
+  test('the dock menu opens the Room sheet at People, Result, Topics and Insights', async () => {
+    const { world, phone, close } = await pair(41)
+    await phone.click(phone.byId('phone-more'))
+    const offered = [...document.querySelectorAll<HTMLElement>('[role=menuitem]')]
+      .filter((item) => item.dataset['testid'] === 'phone-segment')
+      .map((item) => item.dataset['segment'])
+    expect(offered).toEqual(['people', 'result', 'topics', 'insights'])
+    await press(world, 'Escape')
+    for (const segment of offered) {
+      await phone.click(phone.byId('phone-more'))
+      const item = [...document.querySelectorAll<HTMLElement>('[role=menuitem]')].find(
+        (entry) => entry.dataset['segment'] === segment,
+      )!
+      await phone.click(item)
+      expect(sheetShown().segment).toBe(segment)
+      await press(world, 'Escape')
+      expect(found('panel-sheet')).toBeNull()
+    }
+    await close()
+  })
+
   test('the dock counts who is here and its primary is the next step', async () => {
     const { phone, ben, close } = await pair(1)
     expect(phone.byId('phone-bar')).toBeDefined()
@@ -64,15 +89,15 @@ describe('below 700 px the room is a bar, a strip, the table and a dock', () => 
     await close()
   })
 
-  test('the dock menu holds the rest of the round and the settings', async () => {
+  test('the dock menu holds the rest of the round, the Room sheet\u2019s segments and the settings', async () => {
     const { world, phone, ben, close } = await pair(11)
-    expect(await entries(world, phone)).toEqual(['phone-reset', 'open-settings'])
+    expect(await entries(world, phone)).toEqual(['phone-reset', ...SEGMENTS, 'open-settings'])
     await phone.click(cardOf(phone, '5'))
     expect(await entries(world, phone)).toContain('clear-vote')
     // Two cards apart: a consensus would decide the round, and a decided round is not voted again.
     await ben.click(cardOf(ben, '8'))
     await phone.click(phone.byId('reveal'))
-    expect(await entries(world, phone)).toEqual(['revote', 'open-settings'])
+    expect(await entries(world, phone)).toEqual(['revote', ...SEGMENTS, 'open-settings'])
     await phone.click(phone.byId('next-topic'))
     expect(stateOf(phone)).toBe('voting')
     await close()
