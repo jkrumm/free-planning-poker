@@ -5,6 +5,8 @@ seat:
 lane: ui
 needs:
   - v9-room-verdict-2
+issue: 6082
+outcome: done
 facts:
   why: |-
     Owner's second verdict on the matured room (Issue 5847, 2026-12-09, "changes"; docs/v9/evidence/room-verdict-2.md, section Verdict), notes 14 and the tablet half of 1: "On tablet the table switches already to the mobile kind of top to bottom even though the screen is rather landscape than vertical", and the bar is "super weird far away on tablet". The classes are 'wide' from 1100 px of the room's own width, 'regular' from 700 and 'narrow' below (apps/room/src/shell/layout.ts:5-12, WIDE_PX and REGULAR_PX); a 1024 by 768 tablet in landscape is 'regular' once the rail takes its width, and the table's wide layout, result column included, starts at 1132 px (apps/room/AGENTS.md, "Layout follows the room's container"). The phone frame also stands for a window up to 430 px high and a room up to 932 px wide (a phone on its side).
