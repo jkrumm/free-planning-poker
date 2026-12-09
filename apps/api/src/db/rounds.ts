@@ -65,8 +65,6 @@ export const roundCounters = (args: {
     return { no: Number(highest?.no ?? 0), latest }
   }).pipe(Effect.orDie)
 
-export type TopicWithRounds = TopicRow & { rounds: (RoundRow & { votes: RoundVoteRow[] })[] }
-
 export type TopicHistory = TopicRow & { rounds: RoundRow[] }
 
 /**
