@@ -1,0 +1,20 @@
+title: "Rewrite the pillar guide: a sourced, complete planning poker guide with the head term in its title"
+kind: docs
+seat: {role: lead, moveUp: true}
+facts:
+  why: |-
+    The pillar (apps/site/src/content/pillar/guide.md, about 780 words) is thin and unsourced: no external link, :40 claims "unbiased", :52-59 maps points to hours, contradicting apps/site/src/content/glossary/story-points.md:10, and the table stops at 13 while :34 lists 21. Its title is "Guide" (:2), so the page title is "Free Planning Poker - Guide", and "scrum poker" appears nowhere in apps/site/src. r29 section 14 lists the questions a planning poker guide must answer.
+  what: |-
+    - apps/site/src/content/pillar/guide.md only (frontmatter and body), plus apps/site/test/guide.site.test.ts (or the test reading /guide: rg -l "/guide" apps/site/test).
+  change: |-
+    1. Red first: the test asserts the /guide title contains "planning poker", the body has at least 1,500 words and six h2, links each visible cluster page, and ends with a Sources section of dated https links.
+    2. Rewrite to about 1,800 to 2,500 words: what planning poker is and where it comes from (Grenning 2002, Cohn), a round step by step, decks and scales (link the decks cluster), what a spread means (link that cluster), remote estimation, large teams (link that cluster), story points and why not hours (no hours column), anti-patterns, one natural mention of "scrum poker" as the other name, and Sources with read dates. Keep v1's anchor master-the-art-of-planning-poker (apps/site/src/pages/guide.astro).
+    3. Write in the voice of ~/SourceRoot/brain/voice.md and run `agw prose` on the finished text; keep what it flags fixed. Every fact with a source is read on the day (agw web read), never from memory.
+    4. Update `updated` in the frontmatter.
+  acceptance: |-
+    - `make site` passes with the new assertions.
+    - `make check-fast` exits 0.
+  decided: |-
+    - One page for the head term, no separate scrum poker page (r29: doorway risk): this plan's.
+  not: |-
+    The layout (site-article-layout). New cluster pages (site-guides-more).

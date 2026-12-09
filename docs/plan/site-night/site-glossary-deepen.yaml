@@ -1,0 +1,17 @@
+title: "Glossary: each of the 12 terms to about 250 words with an example and sources"
+kind: docs
+seat: {role: lead, moveUp: true}
+after: [site-guides-more]
+facts:
+  why: |-
+    11 of the 12 entries in apps/site/src/content/glossary run under 210 words with frontmatter; a definition page that thin earns nothing (r29 section 13, helpful content).
+  what: |-
+    - apps/site/src/content/glossary/*.md (12 files, body only, frontmatter updated date).
+    - apps/site/src/lib/glossary.test.ts (a minimum body and a Sources section).
+  change: |-
+    1. Red first: glossary.test.ts asserts at least 200 words of body and a Sources section per entry.
+    2. Lift each to about 250 words: the term in the first sentence (as the test already requires), one worked example, how Free Planning Poker shows it where it does, dated sources read on the day; the voice of ~/SourceRoot/brain/voice.md, through `agw prose`.
+  acceptance: |-
+    - `make check-fast` exits 0 and `make site` passes.
+  not: |-
+    New terms beyond the 15-entry cap; publishing (site-publish).

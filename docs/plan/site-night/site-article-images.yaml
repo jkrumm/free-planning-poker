@@ -1,0 +1,19 @@
+title: "Article JSON-LD lists 16:9, 4:3 and 1:1 images: the social-image integration writes the two extra crops"
+kind: feature
+seat: {role: light, moveUp: true}
+after: [site-about-author]
+facts:
+  why: |-
+    Google's Article documentation, as r29 section 4 reads it, asks for images in 16:9, 4:3 and 1:1; apps/site/src/components/schema/article.ts:22 lists a single 1200x630 image.
+  what: |-
+    - apps/site/src/integrations/social-images.ts and apps/site/src/lib/social-image.ts.
+    - apps/site/src/components/schema/article.ts.
+    - apps/site/test/schema.site.test.ts (or the social image test: rg -l "social" apps/site/test).
+  change: |-
+    1. Red first: the test asserts every Article's image is a list of three URLs whose files exist in dist with ratios 16:9, 4:3 and 1:1 (each at least 50,000 pixels).
+    2. Write the two extra crops from the same source the 1200x630 image is drawn from (1200x900 and 1200x1200), named beside it; list all three in article().
+  acceptance: |-
+    - `make site` passes with the new assertion; the build time of `make site` grows by at most 5 s (report the before and after).
+    - `make check-fast` exits 0.
+  not: |-
+    The og:image, which stays 1200x630.

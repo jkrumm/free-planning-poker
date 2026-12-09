@@ -1,0 +1,25 @@
+title: "Imprint: the § 5 DDG and § 18 MStV block from two owner constants, and no sentence that says the page withholds them"
+kind: feature
+seat: {role: lead, moveUp: true}
+facts:
+  why: |-
+    The owner asked tonight (2026-12-09) for "a simple but sufficient Imprint for German running". r30 (docs/v9/research/r30-imprint-privacy-2026.md, sections 1 to 4) finds that § 5 Abs. 1 Nr. 1-2 DDG and § 18 Abs. 1 MStV need name, a street address where documents can be served (no Postfach) and an e-mail address; a contact form is only a second channel (EuGH C-298/07); no phone. apps/site/src/pages/imprint.astro:9 prints only "Munich, Germany" and :14 says the page does not publish an address or e-mail.
+  what: |-
+    - apps/site/src/lib/owner.ts (new): exactly two exported constants, ownerAddress (readonly string[], the lines street, "postcode city", country; empty array today) and ownerEmail (string, empty today), with a one-line comment that the owner fills them.
+    - apps/site/src/pages/imprint.astro.
+    - apps/site/test/legal.site.test.ts:21-52 and apps/site/test/fixtures/v1-imprint.ts:1-12.
+    - apps/site/src/lib/owner.test.ts (new).
+  change: |-
+    1. Red first: a test in owner.test.ts for a pure helper imprintBlock(ownerAddress, ownerEmail) in owner.ts that returns the lines to render, set and unset.
+    2. imprint.astro opens with the heading "Imprint (Impressum)" and the line "Angaben gemäß § 5 DDG und § 18 Abs. 1 MStV", then name, the address lines and a mailto link when set, the contact form as a further channel, and "Verantwortlich für den Inhalt gemäß § 18 Abs. 1 MStV: Johannes Krumm (Anschrift wie oben)" when the address is set. When either constant is empty, the contact section keeps today's form link and drops the sentence "For privacy reasons, I do not publish ..." in favour of "Contact: through the contact form" with no claim about withholding.
+    3. Keep the Privacy, Project License and Donations sections as they are.
+    4. Update legal.site.test.ts and the v1 fixture so the imprint test reads the new structure, with one case built with both constants set (set them in a fixture build or test the helper's output rendered through the page).
+  acceptance: |-
+    - `bun test apps/site/src/lib/owner.test.ts` passes, set and unset.
+    - `make site` passes, and `rg -n "do not publish" apps/site/src` finds nothing.
+    - `make check-fast` exits 0.
+  decided: |-
+    - Two constants, empty until the owner fills them; no build fails while they are empty (this plan's, 2026-12-09: v9's production build is not served before the cutover).
+    - English page with the German statutory line and label (this plan's: the site's root language is English, r30 asks for the label "Impressum").
+  not: |-
+    The privacy page (row site-privacy-art13). Filling in the owner's address or e-mail: that is the owner's own edit of owner.ts.

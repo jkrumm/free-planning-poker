@@ -1,0 +1,26 @@
+title: "Privacy page: every Art. 13 GDPR item, the device storage listed key by key, and no claim r30 says to avoid"
+kind: feature
+seat: {role: lead, moveUp: true}
+after: [site-imprint-ddg]
+facts:
+  why: |-
+    The owner wants the site "fully GDPR compliant WITHOUT COOKIE BANNER" (2026-12-09). He ruled on 2026-11-19 that there is no consent banner and Umami's cookieless script stays; that holds, and this row changes words only. r30 (docs/v9/research/r30-imprint-privacy-2026.md, section 6 and Bottom line) lists what Art. 13 GDPR needs and the phrases to avoid ("fully GDPR compliant", "no personal data", "anonymous", "no cookies"). The audit tonight found the page claims "no identifier from us" (apps/site/src/pages/privacy.astro:23) and calls the device id "anonymous" (:25, :73-74, :91, :138), while packages/room-client/src/client.ts:372 sends it in every hello.
+  what: |-
+    - apps/site/src/pages/privacy.astro.
+    - apps/site/src/lib/privacy-facts.ts and privacy-facts.test.ts (only for new retention figures, each backed as that file requires).
+    - apps/site/test/legal.site.test.ts:43-52 and a new banned-phrase case in the same file.
+    - Reads only: packages/room-client/src/storage.ts:10-16, :33, :288-292; apps/api/src/core/holds.ts; docs/v9/ARCHITECTURE.md (invariant 5, :415); infra/; docs/v9/evidence/edge-routing.md:157.
+  change: |-
+    1. Red first: the banned-phrase test over the built privacy.html, /GDPR[- ]compliant|DSGVO-konform|no personal data|\banonymous\b|no cookies?\b/i, fails today.
+    2. Reword: "we set no cookie" instead of "no cookie" (:12-13, :87); "random" or "pseudonymous" instead of "anonymous"; drop "no identifier from us" (:23) and "sent nowhere except what a room needs" (:126-127); soften "does not identify you directly" (:177-178, :197-198). Umami: "the script writes nothing to your device; it reads screen size and language", plus how to opt out (localStorage umami.disabled = 1).
+    3. Add the Art. 13 items the page lacks: the controller (name, and address and e-mail read from apps/site/src/lib/owner.ts when set, else a link to the imprint); no data protection officer is appointed; purpose and legal basis per processing (rooms, device count, Umami, error reports, contact form, server logs); a server-log section (IP, time, URL, user agent, referrer, the retention in days the infrastructure keeps: read it from the VPS's config in this repo or deploy/, else state the figure the row finds and its source); recipients (the VPS host, Cloudflare with its transfer basis, Resend, PayPal as its own controller after the click); retention for error reports and contact mail; that providing data is not required and there is no automated decision-making.
+    4. A "Stored on your device" list, key by key under the prefix fpp:v9: (storage.ts): profile, prefs (sound, calm, haptics, notices, theme, language, panel, panelWidth), seat:<slug>, recent (182 days), device (a random id made on the first room visit, used only to count devices, not needed for a room, reset by clearing site data), and basalt's theme key if the theme script writes one (read basalt-ui's themeScript in node_modules/basalt-ui to check). Drop the stats key if nothing writes it (rg it first).
+  acceptance: |-
+    - The banned-phrase case and the updated legal.site.test.ts pass in `make site`.
+    - `bun test apps/site/src/lib/privacy-facts.test.ts` passes.
+    - `make check-fast` exits 0.
+  decided: |-
+    - No banner, Umami's cookieless script stays: owner, 2026-11-19 ("we do it without consent banner it is fine"). The stricter reading of § 25 TDDDG (r30 section 5) is mentioned nowhere on the page.
+    - Accurate words over strong words: this plan's, from r30.
+  not: |-
+    Removing the device id or Umami (owner's ruling). The imprint (site-imprint-ddg). A German translation of the page.

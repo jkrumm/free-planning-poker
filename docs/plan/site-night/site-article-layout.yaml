@@ -1,0 +1,24 @@
+title: "Articles: one byline under every h1, an On this page list, and related links on every entry type"
+kind: feature
+seat: {role: lead, moveUp: true}
+facts:
+  why: |-
+    The owner wants a best-practice setup for articles and the guide (2026-12-09). The audit found the byline built three times (apps/site/src/layouts/post.astro:26-38, apps/site/src/pages/[section]/[...slug].astro:89-101, apps/site/src/pages/guide.astro:40-50) with the pillar's date at the bottom, no table of contents although guides have six to eight h2, and vs pages ([section]/[...slug].astro:102-112), posts (post.astro:39-41) and docs linking neither /guide nor siblings (only guides and glossary get "In the guide", :129-161). r29 section 6 asks for a pillar-and-cluster link structure and no orphans.
+  what: |-
+    - apps/site/src/components/byline.astro (new), apps/site/src/components/on-this-page.astro (new), apps/site/src/components/related.astro (new).
+    - apps/site/src/layouts/post.astro, apps/site/src/pages/[section]/[...slug].astro, apps/site/src/pages/guide.astro.
+    - apps/site/src/strings.en.ts for any new word.
+    - apps/site/test/links.site.test.ts (new or the existing link test) and the page test that reads the pillar.
+  change: |-
+    1. Red first: tests over the fixture build (dist/fixture-production): every Article h1 is followed by a time element; a guide with four or more h2 has an "On this page" nav whose hrefs equal the heading ids; every published entry links /guide and has at least one inbound link from another entry.
+    2. byline.astro: author name, published and updated dates, reading time; used by post.astro, the [section] page and guide.astro, under the h1. The author name links to /about once that page exists (row site-about-author); until then plain text.
+    3. on-this-page.astro: plain HTML list from Astro's render().headings (h2 only), shown at four or more h2; no script.
+    4. related.astro: the pillar, two or three siblings of the same section (by shared tags or guide cluster, else newest), and for a vs entry the tool's own page; used by post.astro and the vs branch; links only to visible entries through visibleEntry (apps/site/src/lib/entries.ts).
+    5. Use basalt-ui/static parts (SiteArticle, Prose) as the basalt-site skill says; words from strings.en.ts.
+  acceptance: |-
+    - `make site` passes with the new tests.
+    - `make check-fast` exits 0; the page budget (12 kB gzip HTML) holds for /guide and a guide page.
+  decided: |-
+    - No JavaScript for the table of contents (zero-JS rule of apps/site/AGENTS.md): this plan's.
+  not: |-
+    The /about page and the author link target (site-about-author). Rewriting any content (content rows).

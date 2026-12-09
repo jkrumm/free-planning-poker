@@ -1,0 +1,18 @@
+title: "Publish the site's finished drafts: glossary, guides, comparisons and blog posts"
+kind: chore
+seat: {role: light, moveUp: true}
+after: [site-pillar-rewrite, site-guides-more, site-glossary-deepen, site-vs-recheck, site-blog-posts, site-article-layout, site-about-author]
+facts:
+  why: |-
+    Only the pillar and the 16 docs pages are published; 21 entries are drafts (12 glossary, 3 guides, 5 vs, 1 blog) and the rows before this one finish them. Publishing is the biggest SEO lever (r29 section 14). v9's production build is not served before the cutover, so this changes what the cutover ships.
+  what: |-
+    - draft: false in apps/site/src/content/{glossary,guides,vs,blog}/*.md, except the release note what-is-new-in-9-0-0.md (it waits for the release).
+    - apps/site/test/sitemap.site.test.ts (the expected production URL set).
+  change: |-
+    Flip the draft flags, update the expected production URL set, rebuild.
+  acceptance: |-
+    - `make site` passes: the production sitemap lists every published entry, drafts.site.test.ts still finds no draft in production; `make check-fast` exits 0.
+  decided: |-
+    - Publish in one batch after the content rows: this plan's, 2026-12-09.
+  not: |-
+    The release note (published with the release by the release row). The landing page's languages (src/data/landing-languages.ts).

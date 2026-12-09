@@ -1,0 +1,17 @@
+title: "Two more guide cluster pages: story points versus hours, and running a remote estimation session"
+kind: docs
+seat: {role: lead, moveUp: true}
+facts:
+  why: |-
+    r29 section 14 names these two questions as intent the site does not answer; guideClusters (apps/site/src/lib/entry-schema.ts:59) has three slugs (decks, large-rooms, when-a-spread-means-split).
+  what: |-
+    - apps/site/src/lib/entry-schema.ts (two slugs).
+    - apps/site/src/content/guides/story-points-vs-hours.md and apps/site/src/content/guides/remote-estimation.md (new, draft: true like their siblings).
+    - apps/site/src/lib/glossary.test.ts or the test that checks every guideClusters id has a file.
+  change: |-
+    1. Add the two slugs; write each page per docs/site-content.md (The guides): the question in the title, follows docs/v9/UX.md for what the product does, dated sources, 900 to 1,400 words, the voice of ~/SourceRoot/brain/voice.md, through `agw prose`.
+    2. Read every outside fact on the day with agw web read; describe only what 9.0.0 does.
+  acceptance: |-
+    - `make check-fast` exits 0 (the cluster-file test included) and `make site` passes.
+  not: |-
+    Publishing (site-publish). The pillar (site-pillar-rewrite).
