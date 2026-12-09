@@ -3,6 +3,7 @@
  * sockets on an ephemeral port. A bump of Bun or Elysia passes it before it merges.
  */
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { ServerFrameSchema } from '@fpp/room-core/protocol'
 import {
   CLOSE_CODES,
   LIMITS,
@@ -12,7 +13,6 @@ import {
 } from '@fpp/room-core/types'
 import { readdirSync, readFileSync } from 'node:fs'
 import { freePort } from 'basalt-server/test'
-import { encode } from '../../src/ws/edge.ts'
 import { join, plainStatus, statusOf, TestClient, hello, upgradeStatus } from './client.ts'
 import { ADAPTERS, type AdapterName, SETTINGS, startServer, type Started } from './harness.ts'
 
@@ -48,8 +48,11 @@ describe.each(Object.keys(ADAPTERS) as AdapterName[])('transport contract: %s', 
     room.rooms.put(slug(ROOM), { settings: SETTINGS })
   })
   afterEach(async () => {
-    for (const client of open.splice(0)) client.close()
+    const clients = open.splice(0)
+    for (const client of clients) client.close()
     await room.stop()
+    // The server sends its frames unchecked, so every frame a test received passes the protocol's schema here.
+    for (const frame of clients.flatMap((client) => client.frames)) ServerFrameSchema.parse(frame)
   })
 
   test('a hidden vote reaches no other seat before the reveal, and every seat after it', async () => {
@@ -265,16 +268,6 @@ describe.each(Object.keys(ADAPTERS) as AdapterName[])('transport contract: %s', 
     expect(
       slow.client.frames.filter((frame) => frame.frame === 'evt' && frame.seq >= base).length,
     ).toBeLessThan(1_000)
-  })
-
-  test('every server frame and event fixture passes the outgoing check', () => {
-    const server = ['welcome', 'ack', 'nack', 'evt', 'fx', 'ping', 'pong'].map(
-      (name) => `${name}.json`,
-    )
-    const frames = fixtures('frames').filter(({ name }) => server.includes(name))
-    expect(frames.length).toBe(server.length)
-    for (const { frame } of [...frames, ...fixtures('events')])
-      expect(() => encode(frame)).not.toThrow()
   })
 
   test('every command fixture sent by a seat is answered by its id', async () => {
