@@ -5,6 +5,8 @@ seat:
 lane: ui
 needs:
   - v9-room-verdict-2
+issue: 6080
+outcome: done
 facts:
   why: |-
     Owner's second verdict on the matured room (Issue 5847, 2026-12-09, "changes"; docs/v9/evidence/room-verdict-2.md, section Verdict), notes 3 and 4 (first part): "Those emoji throw could maybe be without the text, just the emojis, the text is unnecessary" and "all on mobile: clicking on a person to kick, the drawer is empty". Tapping a seat opens a Menu from packages/table/src/table.tsx:1019-1040: one MenuItem per reaction with the words "Throw <emoji> at <name>" (messages.react), a separator, and Remove. The Menu is basalt-ui's; below 700 px it presents as a bottom drawer. The phone's drawer is empty in the owner's test, a defect not reproduced in the walk of Issue 5847.
