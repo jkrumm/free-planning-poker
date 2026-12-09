@@ -196,6 +196,7 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `book-name`, `book-name-submit` | field and button: book a name, or change it |
 | `name-check` | status of what is typed; `data-state` is `invalid`, `checking`, `free`, `taken`, `mine` (a former name of this room), `current` or `unknown` |
 | `room-title`, `room-title-save` | field and button: the room's display name |
+| `name-rule` | text under a name field while it holds a name the room refuses; `data-state` is `characters` or `long` |
 | **Feedback (the panel)** | |
 | `feedback-form` | the form: a title and optional details, sent to the factory's door |
 | `feedback-title` | field: the title, required, at most 200 characters |

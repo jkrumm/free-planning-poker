@@ -1,13 +1,12 @@
+import { parseDisplayName } from '@fpp/room-core/types'
 import { useLingui } from '@lingui/react/macro'
 import { FormField } from 'basalt-ui/controls'
 import { Button } from 'basalt-ui/ui/button'
 import { Input } from 'basalt-ui/ui/input'
 import { useState } from 'react'
+import { useNameRule } from '../../shell/name-rule.tsx'
 import { useRoomContext } from '../../shell/room-context.tsx'
 import { useField } from './use-field.ts'
-
-/** The longest display name `room.setTitle` takes (docs/v9/protocol.md). */
-const DISPLAY_NAME_MAX = 60
 
 /**
  * The room's display name, which the bar and the browser's tab show. A change by another seat takes the field over only
@@ -18,6 +17,7 @@ export function DisplayName(props: { readonly current: string }) {
   const { run } = useRoomContext()
   const { value: typed, set, field } = useField(props.current)
   const [shown, setShown] = useState(props.current)
+  const rule = useNameRule('display', typed)
   if (shown !== props.current) {
     setShown(props.current)
     if (typed === shown) set(props.current)
@@ -28,13 +28,13 @@ export function DisplayName(props: { readonly current: string }) {
       noValidate
       onSubmit={(event) => {
         event.preventDefault()
-        const name = typed.trim()
-        if (name !== '') void run({ type: 'room.setTitle', payload: { name } })
+        const name = parseDisplayName(typed)
+        if (name !== undefined) void run({ type: 'room.setTitle', payload: { name } })
       }}
     >
       <FormField
         label={t`Display name`}
-        description={t`Shown above the table and in the browser tab.`}
+        description={rule.description ?? t`Shown above the table and in the browser tab.`}
         field={field}
       >
         {(bind) => (
@@ -42,11 +42,11 @@ export function DisplayName(props: { readonly current: string }) {
             {...bind}
             data-testid="room-title"
             autoComplete="off"
-            maxLength={DISPLAY_NAME_MAX}
+            aria-invalid={rule.invalid}
           />
         )}
       </FormField>
-      <Button type="submit" variant="secondary" data-testid="room-title-save">
+      <Button type="submit" variant="secondary" data-testid="room-title-save" disabled={!rule.ok}>
         {t`Save display name`}
       </Button>
     </form>

@@ -82,6 +82,17 @@ describe.each(Object.keys(ADAPTERS) as AdapterName[])('transport contract: %s', 
     expect((await client.closed).code).toBe(CLOSE_CODES.version_unsupported)
   })
 
+  test('a hello with a name that breaks rendering or is too long is closed with 1008; a lower-case name is seated capitalised', async () => {
+    for (const name of ['Mal\u202Elory', 'Mal\u200Blory', 'M'.repeat(25)]) {
+      const client = await TestClient.open(room.url(ROOM))
+      open.push(client)
+      client.send(hello({ name }))
+      expect((await client.closed).code).toBe(1008)
+    }
+    const alice = track(await join(room.url(ROOM), { name: ' alice  lee ' }))
+    expect(alice.welcome.view.seats.map((seat) => seat.name)).toEqual(['Alice lee'])
+  })
+
   test('a foreign or missing Origin is refused with 403, an address that is none with 404, before the upgrade', async () => {
     const port = room.server.port
     expect(await upgradeStatus(port, `/api/ws/${ROOM}`, 'https://evil.example')).toBe(403)

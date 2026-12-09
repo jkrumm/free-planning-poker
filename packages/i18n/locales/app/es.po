@@ -353,6 +353,10 @@ msgstr "Acuerdo"
 msgid "player"
 msgstr "jugador"
 
+#: ../../apps/room/src/shell/name-rule.tsx
+msgid "Use letters, digits, spaces, apostrophes, hyphens and dots only."
+msgstr "Usa solo letras, dígitos, espacios, apóstrofos, guiones y puntos."
+
 #: ../../apps/room/src/table-entry.ts
 msgid "Next topic"
 msgstr "Siguiente tema"
@@ -373,6 +377,10 @@ msgstr "Invitado {number}"
 #: ../../apps/room/src/table-entry.ts
 msgid "Spectators"
 msgstr "Espectadores"
+
+#: ../../apps/room/src/shell/name-rule.tsx
+msgid "Use at most {max} characters."
+msgstr "Usa como máximo {max} caracteres."
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "Connection lost. Reconnecting…"
