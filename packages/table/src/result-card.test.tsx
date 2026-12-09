@@ -79,6 +79,20 @@ describe('under the table', () => {
     await unmount()
   })
 
+  test('the row’s sheet is titled with the card and its tally, and holds words only', async () => {
+    const { host, unmount } = await mount(phone)
+    const cell = host.querySelector('tbody tr td')!
+    // The card's cell reads as the card and its tally, "1 × 2, lowest".
+    const reads = cell.textContent!
+    expect(reads).toContain('×')
+    await click(cell)
+    const dialog = document.querySelector('[role="dialog"]')!
+    const title = document.getElementById(dialog.getAttribute('aria-labelledby')!)!
+    expect(title.textContent).toBe(reads)
+    expect(dialog.textContent).not.toContain('[object Object]')
+    await unmount()
+  })
+
   test('the card has no expand button', async () => {
     const { host, unmount } = await mount(phone)
     expect(named(host, expand!)).toBeNull()
