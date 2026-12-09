@@ -1,6 +1,8 @@
 title: "Two more guide cluster pages: story points versus hours, and running a remote estimation session"
 kind: docs
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
+issue: 6241
+outcome: done
 facts:
   why: |-
     r29 section 14 names these two questions as intent the site does not answer; guideClusters (apps/site/src/lib/entry-schema.ts:59) has three slugs (decks, large-rooms, when-a-spread-means-split).
