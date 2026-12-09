@@ -1,7 +1,9 @@
 title: "Two question-intent blog posts from what the guide clusters leave open"
 kind: docs
-seat: {role: lead, moveUp: true}
-after: [site-guides-more]
+seat: { role: lead, moveUp: true }
+after: [ site-guides-more ]
+issue: 6247
+outcome: done
 facts:
   why: |-
     The owner asked for articles (2026-12-09); the blog holds one draft release note (apps/site/src/content/blog/what-is-new-in-9-0-0.md). r29 section 14 recommends answering questions people search for, not pages for keywords.
