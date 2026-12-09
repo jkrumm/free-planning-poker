@@ -21,7 +21,7 @@ describe('what opens and closes the phone’s Room sheet', () => {
     await room.close()
   })
 
-  test('the gear opens the settings sheet, and the dock menu opens no panel', async () => {
+  test('the gear opens the settings sheet, and the dock menu opens the sheet only through its segments', async () => {
     const room = await phoneBeside(123)
     await room.phone.click(room.phone.byId('phone-more'))
     expect(document.querySelector('[role=menu] [data-testid=open-panel]') === null).toBe(true)

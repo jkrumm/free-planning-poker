@@ -182,6 +182,8 @@ for (const seats of [5, 9, 30]) {
       await page.getByTestId('phone-more').tap()
       for (const item of ['[data-testid=phone-reset]', '[data-testid=open-settings]'])
         await expect(page.locator(item), item).toBeVisible()
+      // The Room sheet's four segments are in the menu as well, so none is hidden behind the People button.
+      await expect(page.locator('[data-testid=phone-segment]')).toHaveCount(4)
       await dismiss(page)
       await page.getByTestId('phone-people').tap()
       for (const item of [
