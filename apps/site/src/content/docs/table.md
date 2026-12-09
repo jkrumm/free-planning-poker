@@ -40,4 +40,4 @@ The emoji beside your hand throw a reaction. Click another player's name to thro
 
 ## Big teams and small screens
 
-On a narrow screen, and when the ring gets too full, the table turns into a grid of seats. You can force **Table** or **Grid** in the settings, under **View**.
+On a narrow screen, and when the ring gets too full, the table turns into a grid of seats. The room picks the layout; there is no switch.

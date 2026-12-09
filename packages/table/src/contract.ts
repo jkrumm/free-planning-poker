@@ -25,8 +25,6 @@ export type Preferences = {
   readonly theme: Theme
   /** A short vibration when the person's own card lands, where the device can. Absent: none. */
   readonly haptics?: boolean
-  /** The person's Table or Grid switch; `auto` (and absent) leaves the layout to the entry. */
-  readonly view?: 'auto' | 'table' | 'grid'
 }
 
 /**

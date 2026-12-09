@@ -31,7 +31,6 @@ export type Prefs = {
   readonly calm: boolean
   /** A short vibration when the person's card lands; only Android's browsers can. */
   readonly haptics: boolean
-  readonly view: 'auto' | 'table' | 'grid'
   readonly theme: 'system' | 'light' | 'dark'
   /** A tag such as `de`; `null` follows the browser. */
   readonly language: string | null
@@ -48,7 +47,6 @@ export const DEFAULT_PREFS: Prefs = {
   sound: false,
   calm: false,
   haptics: true,
-  view: 'auto',
   theme: 'system',
   language: null,
   panel: null,
@@ -127,7 +125,6 @@ const parsePrefs = (raw: Raw): Prefs => ({
   sound: typeof raw['sound'] === 'boolean' ? raw['sound'] : DEFAULT_PREFS.sound,
   calm: typeof raw['calm'] === 'boolean' ? raw['calm'] : DEFAULT_PREFS.calm,
   haptics: typeof raw['haptics'] === 'boolean' ? raw['haptics'] : DEFAULT_PREFS.haptics,
-  view: raw['view'] === 'table' || raw['view'] === 'grid' ? raw['view'] : 'auto',
   theme: raw['theme'] === 'light' || raw['theme'] === 'dark' ? raw['theme'] : 'system',
   language: typeof raw['language'] === 'string' ? raw['language'] : null,
   panel: typeof raw['panel'] === 'string' ? raw['panel'] : null,
@@ -215,6 +212,18 @@ export function createLocalStore(options: LocalStoreOptions): LocalStore {
   const writeRecent = (rooms: readonly RecentRoom[]) => write(KEY.recent, { rooms })
 
   adoptV1()
+  dropRetiredPrefs()
+
+  /** A stored value with a key the prefs no longer have (a retired switch) is written again without it, once. */
+  function dropRetiredPrefs() {
+    const retired = read(
+      KEY.prefs,
+      (raw) => Object.keys(raw).some((key) => key !== 'v' && !(key in DEFAULT_PREFS)),
+      [1, 2, 3, PREFS_SCHEMA],
+    )
+    const prefs = retired === true ? readPrefs() : undefined
+    if (prefs !== undefined) writePrefs(prefs)
+  }
 
   function adoptV1() {
     if (read(KEY.profile, parseProfile) === undefined) {
@@ -222,12 +231,12 @@ export function createLocalStore(options: LocalStoreOptions): LocalStore {
       if (name.length > 0) write(KEY.profile, { name, avatar: randomId(random, 12) })
     }
     if (readPrefs() === undefined) {
-      // v1's isNotificationsEnabled has no counterpart: v9 sends no push notifications. A key v1 never wrote keeps
-      // the new default, because v1's own default (on) is not a choice the person made.
+      // v1's isNotificationsEnabled has no counterpart: v9 sends no push notifications, and v1's preferCardView none
+      // either, since the table is the one layout. A key v1 never wrote keeps the new default, because v1's own default
+      // (on) is not a choice the person made.
       writePrefs({
         ...DEFAULT_PREFS,
         sound: storage.get('isPlaySound') === 'true',
-        view: storage.get('preferCardView') === 'true' ? 'grid' : 'auto',
       })
     }
     if (

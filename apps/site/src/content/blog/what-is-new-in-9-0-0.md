@@ -21,7 +21,7 @@ Version 9.0.0 changes the room for people who already use version 1. Rows that s
 
 **Auto flip.** Auto flip is a setting now, with a countdown that can be cancelled.
 
-**Views.** The room shows a Table view or a Grid view. It picks one by the number of players, and you can switch between them.
+**Views.** The room shows a Table view or a Grid view. It picks one by the number of players.
 
 **Timers.** The elapsed-time counter stays. An optional countdown joins it.
 

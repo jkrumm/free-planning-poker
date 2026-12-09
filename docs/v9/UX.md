@@ -91,7 +91,7 @@ The layout follows the width of the room container, by container queries, so a n
 
 ![Room layout at three container widths](img/layouts.svg)
 
-The room is designed and polished for 3 to 9 players at a laptop's width: in v1, 92 % of the last year's rounds had 2 to 9 voters, 4.7 % had 10 to 16, and 36 rounds had more (28 at most). From 10 players the room may step down to smaller seats and to the grid, where the picked table draws the line; 10 to 30 must work, not shine. A Table/Grid switch overrides the automatic choice and replaces v1's "prefer card view".
+The room is designed and polished for 3 to 9 players at a laptop's width: in v1, 92 % of the last year's rounds had 2 to 9 voters, 4.7 % had 10 to 16, and 36 rounds had more (28 at most). From 10 players the room may step down to smaller seats and to the grid, where the picked table draws the line; 10 to 30 must work, not shine. There is no switch: the layout follows the room's size alone, and v1's "prefer card view" is not carried over.
 
 Seats are spaced by arc length around the table edge, with the viewer always at the bottom centre. The geometry is therefore a pure function of seat count and container size, and it is tested without a browser.
 
@@ -300,7 +300,7 @@ Visibility is measured with what is free: Search Console, Bing's AI performance 
 | Auto flip exists on the server without a switch | a setting, with a cancellable countdown |
 | Spectator, kick, leave, rename | unchanged |
 | Home (Your rooms) | a deliberate leave, like the People panel's button: the seat is given up before the page moves, so the others read "<name> left" and never a seat held as reconnecting; with another tab of the same device in the room the seat stays; a reload, a closed tab or Back keep the grace |
-| Table or card view | Table or Grid, chosen automatically by size, switchable |
+| Table or card view | Table or Grid, chosen automatically by size, no switch |
 | Elapsed-time counter | kept, plus the optional countdown |
 | Four sounds, on by default | five sounds, off for new users |
 | Confetti on a unanimous vote | kept |

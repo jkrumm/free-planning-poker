@@ -215,7 +215,7 @@ export async function playBots(options: RunOptions) {
 }
 
 /** The first place two plain values differ, as a path and both values. */
-function differ(a: unknown, b: unknown, path = 'view'): string {
+function differ(a: unknown, b: unknown, path = 'seat view'): string {
   if (Bun.deepEquals(a, b, true)) return ''
   if (typeof a === 'object' && typeof b === 'object' && a !== null && b !== null) {
     for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {

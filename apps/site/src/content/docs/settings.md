@@ -24,6 +24,8 @@ The sliders button opens the settings: the last icon on the right of the room, o
 | Round timer | Off, 30, 60 or 120 seconds, from the next round on |
 | Reactions | Whether seats may throw emoji |
 
+A new deck applies to the open round only while no card is in; otherwise the settings say "Applies from the next round" under the deck.
+
 Every deck also offers `?` (I cannot estimate this) and the break card.
 
 A custom deck has up to 20 cards, separated by spaces or commas. Each card is a number, or a name of up to 8 characters with its number, such as `S=2`. The number is what the statistics compare.
@@ -38,4 +40,4 @@ Your **name** is kept on this device and shown at your seat.
 - **Sound:** short sounds for a card, the reveal, consensus, a poke and a new arrival.
 - **Vibration:** a short tick when your card lands. Not on iPhone.
 - **Join and leave notices:** on by default; a [message when somebody joins, leaves or is removed](/docs/join-and-leave).
-- **View:** automatic, table or grid.
+- **Reset to defaults:** sets sound, calm mode, vibration and notices back to how a new device starts, after one question. The room's settings stay as they are.

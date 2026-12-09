@@ -20,8 +20,8 @@ msgid "Deck"
 msgstr "Kartensatz"
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
-msgid "Table"
-msgstr "Tisch"
+msgid "Set sound, calm mode, vibration and notices back to how a new device starts? The room's settings stay."
+msgstr "Ton, Ruhemodus, Vibration und Hinweise auf den Stand eines neuen Geräts zurücksetzen? Die Einstellungen des Raums bleiben."
 
 #: ../../apps/room/src/features/settings/profile-settings.tsx
 msgid "Name"
@@ -52,6 +52,10 @@ msgid "Calm mode"
 msgstr "Ruhemodus"
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "Reset to defaults"
+msgstr "Auf Standard zurücksetzen"
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Vibration"
 msgstr "Vibration"
 
@@ -60,12 +64,8 @@ msgid "Powers of two"
 msgstr "Zweierpotenzen"
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
-msgid "Grid"
-msgstr "Raster"
-
-#: ../../apps/room/src/features/settings/device-settings.tsx
-msgid "Automatic"
-msgstr "Automatisch"
+msgid "Cancel"
+msgstr "Abbrechen"
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Join and leave notices"
@@ -95,13 +95,13 @@ msgstr "Keine Reaktionen, kein Konfetti, kein Ton und keine Bewegung."
 msgid "Sound"
 msgstr "Töne"
 
-#: ../../apps/room/src/features/settings/device-settings.tsx
-msgid "View"
-msgstr "Ansicht"
-
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Type at least one card."
 msgstr "Gib mindestens eine Karte ein."
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "Reset"
+msgstr "Zurücksetzen"
 
 #: ../../apps/room/src/features/settings/profile-settings.tsx
 msgid "Your profile"
@@ -127,6 +127,7 @@ msgstr "Rundentimer"
 msgid "Fibonacci"
 msgstr "Fibonacci"
 
+#: ../../apps/room/src/features/settings/deck-field.tsx
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Applies from the next round."
 msgstr "Gilt ab der nächsten Runde."

@@ -168,6 +168,7 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `settings-room`, `settings-profile`, `settings-device` | the groups of the room, the profile and this device |
 | `setting-deck` | select: the deck; `custom` shows the field for its cards |
 | `deck-cards` | text: the cards of the room's deck |
+| `deck-later` | text: the deck is not the open round's, it applies from the next round |
 | `custom-deck`, `custom-deck-save` | field and button: the cards of a custom deck |
 | `custom-deck-error` | alert: what is wrong with the typed cards |
 | `auto-reveal` | switch: reveal when everyone has voted |
@@ -176,7 +177,8 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `setting-reactions` | switch: reactions for everyone |
 | `profile-name`, `profile-name-save` | field and button: your name, kept on this device and shown at your seat |
 | `pref-sound`, `pref-calm`, `pref-haptics`, `pref-notices` | switches: sound, calm mode, vibration, join and leave notices |
-| `pref-view` | the view switch (automatic, table, grid) |
+| `pref-reset` | button: ask to set this device's four preferences back to their defaults |
+| `pref-reset-ask`, `pref-reset-confirm`, `pref-reset-cancel` | the question, and its two buttons |
 | **Inviting** | |
 | `invite` | button in the bar: copies the invite link and opens the panel |
 | `invite-panel` | the panel the button opens |
