@@ -242,12 +242,16 @@ Static pages whose only JavaScript is the 4 kB analytics script, plus islands th
 
 **The landing page**, top to bottom:
 
-1. **The hero is the product.** A live table played by scripted participants, with three ways in beside it: "Start planning" (one click, you are seated and the invite link is copied), "Join a room" (paste a link or type its number or name) and, on a device that has been here, "Back to …" with its last rooms.
-2. **The five claims**, each with the one fact that backs it.
-3. **A bento grid of features, every tile the real thing.** The reveal turning cards into the spread, a hand of each deck, a table growing from 3 to 30 seats, the insights of a seeded room, a locked room's invite. The tiles run the product's own components on the simulator. No video and no screenshot that goes stale.
-4. **How a round works**, in four steps.
-5. **Open source and self-hosting:** the licence, the repository, one compose file.
-6. **Questions**, answered on the page in full sentences.
+1. **The hero is the product.** The outcome in one sentence, two ways in, "Start a table" (one click, you are seated and the invite link is copied) and "Join a table" (paste a link or type its number or name), "no signup" beside them and, on a device that has been here, "Back to …" with its last rooms. Under them the real table, where the visitor plays two rounds: one that splits and one that agrees.
+2. **One round, start to finish.** Invite, vote, reveal: the scroll pins the same room and moves it through the three steps, each table playing its step's own motion. With reduced motion, or in a browser without scroll-driven animation, each step stands beside its own table.
+3. **Why the cards stay face down**: the loudest estimate pulling a room, beside the spread a face-down round keeps.
+4. **Facts a reader can check**: the licence, the source, what is stored, the six languages, each with the page that proves it.
+5. **What a team gets after the first round**, six facts with the room's own limits.
+6. **Free, and where it stops**: every limit of the free table, one line each.
+7. **Questions**, answered on the page in full sentences.
+8. **The table again**, decided, with the way in.
+
+The tables are the product's own component on rounds the room's reducer played at build time. No video and no screenshot that goes stale.
 
 | Page | Job |
 |-|-|

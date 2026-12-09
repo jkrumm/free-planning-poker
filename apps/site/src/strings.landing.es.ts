@@ -90,131 +90,172 @@ export const chromeEs: ChromeStrings = {
 
 export const landingEs: LandingWords = {
   description:
-    'Planning poker gratis para equipos ágiles: abre una sala, comparte el enlace y estima en equipo los puntos de historia. Sin cuenta, sin límite de rondas y de código abierto.',
-  languages: 'Idioma',
+    'Planning poker gratis para equipos ágiles: abre una mesa, comparte el enlace, vota en secreto y revela en conjunto. Sin cuenta, sin límite de rondas, de código abierto.',
   hero: {
     eyebrow: 'Planning poker gratis y de código abierto',
-    title: 'Estima en equipo, con asiento en segundos',
+    title: 'La estimación en la que todo tu equipo coincide',
     description:
-      'Abre una sala, comparte el enlace y vota. Sin cuenta, sin límite de rondas, y nadie ve una carta antes de revelarlas.',
-    figure:
-      'Una sala en marcha: seis personas votan, las cartas muestran una dispersión de 3 a 13 y la segunda ronda coincide en 5.',
+      'Para equipos remotos e híbridos, directamente en el navegador. Juega una ronda abajo para ver cómo va.',
+    noSignup: 'Sin registro.',
   },
+  play: {
+    label: 'Una mesa de demostración para jugar',
+    turn: 'Te toca: elige tu carta.',
+    voted: 'Todos han votado. Da la vuelta a las cartas con «{reveal}».',
+    spread: 'Muy separados. Coméntenlo y luego voten de nuevo.',
+    second: 'Segunda ronda, después de hablar. Elige tu carta otra vez.',
+    agreed: 'Dos rondas, una estimación.',
+    apart: 'Siguen sin acuerdo. En una mesa real, el equipo hablaría una vez más.',
+    replay: 'Jugar de nuevo',
+  },
+  languages: 'Idioma',
   start: {
-    text: 'Empezar a estimar',
+    text: 'Abrir una mesa',
     href: '/room/new',
   },
   join: {
-    heading: 'Unirse a una sala',
+    door: 'Unirse a una mesa',
     label: 'Enlace, número o nombre',
     hint: 'Pega un enlace de invitación o escribe el número de seis cifras de la sala o su nombre.',
     submit: 'Unirse a la sala',
     invalid: 'Eso no es un enlace, número ni nombre de sala. Revísalo e inténtalo de nuevo.',
   },
   back: {
-    heading: 'Volver a …',
-    all: 'Las salas que has abierto en este dispositivo',
+    heading: 'Volver a',
+    all: 'Tus salas en este dispositivo',
     href: '/room',
   },
-  claims: {
-    heading: 'Cinco promesas que puedes comprobar',
-    description: 'Cada una se cumple por cómo está construido el producto, no por un ajuste.',
-    items: [
-      {
-        claim: 'De esta página a un asiento en menos de 10 segundos',
-        fact: 'Un clic en «Empezar a estimar», un campo para el nombre, sin cuenta y sin ningún diálogo en medio.',
-      },
-      {
-        claim: 'Sin límite de rondas ni de salas, y sin anuncios',
-        fact: 'Rondas y salas ilimitadas y 30 jugadores por sala, cuando los planes gratuitos de otros se quedan entre 7 y 10. Nada es de pago.',
-      },
-      {
-        claim: 'Nadie ve un voto antes de revelarlo',
-        fact: 'Ni siquiera en la pestaña de red del navegador: el servidor retiene cada carta hasta que se revela.',
-      },
-      {
-        claim: 'Sin cuenta, sin cookies, sin banner y sin ningún nombre en ningún registro',
-        fact: 'Las visitas las cuenta Umami sin cookies. El historial conoce los asientos por número, nunca por nombre.',
-      },
-      {
-        claim: 'Recargar nunca te cuesta tu asiento ni tu voto',
-        fact: 'Tampoco un móvil en reposo ni una nueva versión del servidor: tu asiento te espera.',
-      },
-    ],
-  },
-  features: {
-    heading: 'El producto real, en marcha',
-    description:
-      'Cada recuadro es la propia mesa del producto en una sala simulada, sin nada grabado: ni vídeo ni capturas.',
-    reveal: {
-      title: 'Al revelar se ve la dispersión',
-      text: 'Las cartas se giran en una sola ola y el resultado muestra cada carta con quién la jugó, así que la dispersión es lo primero que lees.',
-    },
-    decks: {
-      title: 'Una baraja para cada equipo',
-      text: 'Fibonacci, Fibonacci modificada, tallas de camiseta y potencias de dos. Las tallas de camiseta se corresponden con números de Fibonacci, así que todos los resultados se pueden comparar.',
-      switch: 'Baraja',
-      names: {
-        fibonacci: 'Fibonacci',
-        'modified-fibonacci': 'Modificada',
-        't-shirt': 'Camiseta',
-        'powers-of-two': 'Potencias de 2',
-      },
-    },
-    grow: {
-      title: 'De 3 a 30 asientos',
-      text: 'La mesa pasa a asientos más pequeños cuando la sala se llena, y un asiento ausente nunca frena la revelación.',
-    },
-    insights: {
-      title: 'Estadísticas de cada ronda',
-      text: 'Una sala de ejemplo con doce temas: cuántas veces hubo consenso y en qué cartas se fijó, calculado a partir de sus rondas.',
-      agreed: '{agreed} de {rounds}',
-      summary: '{label}: {value}',
-      topics: '{count, plural, one {# tema} many {# de temas} other {# temas}}',
-    },
-    invite: {
-      title: 'Una sala bloqueada, un enlace',
-      text: 'Bloquea una sala con una contraseña. El enlace de invitación la lleva incluida, así que quien tenga el enlace entra directamente.',
-    },
-  },
-  round: {
-    heading: 'Cómo es una ronda',
-    description: 'Cuatro pasos desde esta página hasta una estimación decidida.',
-    step: '{no}. {title}',
+  walk: {
+    heading: 'Una ronda, de principio a fin',
     steps: [
       {
-        title: 'Abre una sala',
-        text: '«Empezar a estimar» te sienta al momento y copia el enlace de invitación.',
+        title: 'Invitar',
+        text: 'Abre una mesa y ya estás sentado, con el enlace de invitación ya copiado. Pégalo en el chat de tu equipo.',
       },
       {
-        title: 'Comparte el enlace',
-        text: 'Tu equipo lo abre y escribe un nombre. Sin cuenta y sin aplicación.',
+        title: 'Votar',
+        text: 'Todos eligen una carta en secreto. La mesa muestra quién ha votado, nunca qué, hasta que cae la última carta.',
       },
       {
-        title: 'Vota',
-        text: 'Cada persona elige una carta. Nadie ve las cartas de otros hasta que se revelan.',
+        title: 'Revelar',
+        text: 'Las cartas se giran a la vez y la mesa muestra su media. Cuando todas las cartas coinciden, el tema queda decidido.',
+      },
+    ],
+    more: {
+      text: 'Cada paso de una ronda en la documentación',
+      href: '/docs/rounds',
+    },
+  },
+  hidden: {
+    heading: 'Por qué las cartas quedan boca abajo',
+    text: 'El primer número dicho en voz alta arrastra cada estimación que viene después. Las cartas ocultas mantienen cada estimación como tuya, así que la revelación muestra lo que el equipo piensa de verdad.',
+    loud: {
+      label: 'Dicho en voz alta',
+      note: 'Todos siguen al primer número.',
+    },
+    down: {
+      label: 'Jugado boca abajo',
+      note: 'Dos personas vieron algo que a los demás se les escapó.',
+    },
+    server:
+      'Oculto es oculto: el servidor retiene cada carta hasta la revelación, así que ni la pestaña de red de un navegador muestra un voto antes de tiempo.',
+  },
+  trust: {
+    heading: 'Datos que puedes comprobar',
+    items: [
+      {
+        label: 'Licencia',
+        fact: 'AGPLv3',
+        text: 'Código abierto, cada línea: la sala, la API y esta página.',
+        link: {
+          text: 'Código fuente en GitHub',
+          href: 'https://github.com/jkrumm/free-planning-poker',
+        },
       },
       {
-        title: 'Revela y decide',
-        text: 'Si hay consenso, el tema queda decidido solo. Si no, se indica quién votó más bajo y más alto, y con un clic se fija el valor o se vota de nuevo.',
+        label: 'Tus datos',
+        fact: 'Sin cookies',
+        text: 'Umami cuenta las visitas sin usarlas. El historial conoce los asientos por número, nunca por nombre.',
+        link: {
+          text: 'Qué se guarda',
+          href: '/privacy',
+        },
+      },
+      {
+        label: 'Idiomas',
+        fact: 'Seis idiomas',
+        text: 'La sala habla inglés, alemán, español, francés, chino y portugués de Brasil.',
+        link: {
+          text: 'Idiomas en la sala',
+          href: '/docs/languages',
+        },
+      },
+      {
+        label: 'Alojamiento',
+        fact: 'Un archivo compose',
+        text: 'Ejecuta la sala, la API y PostgreSQL en un servidor propio.',
+        link: {
+          text: 'Alojamiento propio',
+          href: '/self-hosting',
+        },
       },
     ],
   },
-  open: {
-    heading: 'Código abierto, y puedes alojarlo tú',
-    text: 'Free Planning Poker es de código abierto bajo la AGPLv3. La sala, la API y la base de datos funcionan desde un solo archivo compose en tu propio servidor.',
-    repository: {
-      text: 'Código fuente en GitHub',
-      href: 'https://github.com/jkrumm/free-planning-poker',
-    },
-    selfHosting: {
-      text: 'Autoalojamiento con un archivo compose',
-      href: '/self-hosting',
-    },
-    licence: {
-      text: 'La licencia',
-      href: '/imprint#license',
-    },
+  depth: {
+    heading: 'Hecho para la planificación real de sprints',
+    description: 'Lo que un equipo necesita después de la primera ronda.',
+    items: [
+      {
+        title: 'Todas las barajas habituales',
+        text: 'Fibonacci, Fibonacci modificada, tallas de camiseta y potencias de dos. Las tallas se asignan a números, así que todo resultado se puede comparar.',
+      },
+      {
+        title: 'Asientos para todo el equipo',
+        text: 'Los asientos se hacen más pequeños a medida que la mesa se llena, los espectadores miran sin votar y quien está ausente nunca retrasa la revelación.',
+      },
+      {
+        title: 'Una cola de temas',
+        text: 'Pon en fila los temas del sprint, y un clic lleva la mesa al siguiente tema.',
+      },
+      {
+        title: 'Cómodo en el móvil',
+        text: 'La mesa se pone en vertical, con tu mano abajo, al alcance del pulgar.',
+      },
+      {
+        title: 'Estadísticas de tus rondas',
+        text: 'Con qué frecuencia la sala llegó a un acuerdo, qué cartas ganaron y cuánto se separaron las cartas.',
+      },
+      {
+        title: 'Un asiento que espera',
+        text: 'Recargar, un móvil en reposo o una nueva versión del servidor nunca te cuestan tu asiento ni tu voto.',
+      },
+    ],
+  },
+  free: {
+    heading: 'Gratis, y dónde termina',
+    description: 'Todos los equipos reciben la misma mesa. Estos son sus límites, todos.',
+    rows: [
+      {
+        what: 'Precio',
+        limit: 'Nada. No hay plan de pago.',
+      },
+      {
+        what: 'Rondas y salas',
+        limit: 'Sin límite',
+      },
+      {
+        what: 'Jugadores',
+        limit: '{players} por sala, más {spectators} espectadores',
+      },
+      {
+        what: 'Temas en la cola',
+        limit: 'Hasta {topics} a la vez',
+      },
+      {
+        what: 'Integración con gestores',
+        limit: 'Ninguna. Pega una lista o una exportación CSV en la cola.',
+      },
+    ],
   },
   questionsTitle: 'Preguntas que hacen los equipos antes de empezar',
   questions: [
@@ -229,24 +270,9 @@ export const landingEs: LandingWords = {
         'No. Abre una sala y comparte el enlace; cada persona escribe un nombre. No se pide nada más.',
     },
     {
-      question: '¿Cuántas personas caben en una sala?',
-      answer:
-        'Hasta 30 jugadores y 20 espectadores. Quien dirige la reunión puede quedarse como espectador.',
-    },
-    {
-      question: '¿Puede alguien ver mi voto antes de revelarlo?',
-      answer:
-        'No. El servidor mantiene oculta cada carta hasta que se revela, así que ni la pestaña de red del navegador muestra el voto de otra persona.',
-    },
-    {
       question: '¿Puedo mantener privada una sala?',
       answer:
         'Sí. Bloquéala con una contraseña. El enlace de invitación la incluye; quien solo tenga el número o el nombre tiene que escribirla.',
-    },
-    {
-      question: '¿Podemos ejecutarlo en nuestro propio servidor?',
-      answer:
-        'Sí. Un archivo compose arranca la sala, la API y PostgreSQL. La página de autoalojamiento recoge los comandos.',
     },
     {
       question: '¿Qué registra sobre mí?',
@@ -256,19 +282,13 @@ export const landingEs: LandingWords = {
   ],
   demo: {
     room: 'Equipo Alfa',
-    topic: 'Pago: pagar con una tarjeta guardada',
+    topic: 'Buscar por número de cliente',
     queue: ['Exportar el informe del sprint como CSV', 'Modo oscuro para la página de ajustes'],
-    topics: {
-      reveal: 'Buscar por número de cliente',
-      grow: 'Planificación trimestral: equipo de pagos',
-      decks: 'Correos de bienvenida para equipos nuevos',
-      invite: 'Notas de la versión en la aplicación',
-    },
+    you: 'Tú',
     slug: 'team-alpha',
-    password: 'orbit-42',
   },
   band: {
-    title: 'Tu próxima estimación empieza aquí',
-    text: 'Un clic, un enlace para compartir, sin cuenta.',
+    title: 'Tu próxima estimación empieza en esta mesa',
+    figure: 'La mesa del principio de la página, tras la segunda ronda.',
   },
 }

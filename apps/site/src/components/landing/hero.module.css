@@ -1,0 +1,107 @@
+/*
+ * The hero's table at its design sizes (hero-island.tsx, HERO_SIZES): the felt, the line under it and the hand. Each
+ * part is drawn at its size and zoomed to its box in steps of the box's width, so the HTML and the island take one size
+ * before and after hydration and nothing shifts. The wide felt needs 1100 by 520 px to lay its seats out lying (the
+ * table's layout.ts); it is drawn at 0.9, which keeps the hand on a 1440 by 900 screen, and the page shows the tall
+ * table under a 1000 px screen (page.astro).
+ */
+.play {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 2);
+}
+
+.wide,
+.tall {
+  container-type: inline-size;
+  display: flex;
+  justify-content: center;
+  inline-size: 100%;
+}
+
+.felt,
+.dock {
+  flex: none;
+  overflow: hidden;
+}
+
+.wide .felt {
+  inline-size: 1120px;
+  block-size: 520px;
+}
+
+.tall .felt {
+  inline-size: 360px;
+  block-size: 420px;
+}
+
+/*
+ * The hand: a window on the dock part's box (166 px, HERO_SIZES), whose upper part holds the reactions a calm table
+ * draws none of. The window starts above the hand by room for a lifted card and its focus ring.
+ */
+.wide .dock {
+  inline-size: 1120px;
+  block-size: 86px;
+}
+
+.tall .dock {
+  inline-size: 360px;
+  block-size: 122px;
+}
+
+.dockPart {
+  block-size: 166px;
+}
+
+.wide .dockPart {
+  margin-block-start: calc(var(--basalt-space) * -16);
+}
+
+.tall .dockPart {
+  margin-block-start: calc(var(--basalt-space) * -11);
+}
+
+.next {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  block-size: 100%;
+}
+
+.hint {
+  max-inline-size: 40rem;
+  min-block-size: calc(var(--basalt-text-sm-lh) * 2);
+  padding-inline: calc(var(--basalt-space) * 4);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  text-align: center;
+  text-wrap: balance;
+  color: var(--basalt-ink-muted);
+}
+
+.wide .felt,
+.wide .dock {
+  zoom: 0.9;
+}
+
+@container (width < 1008px) {
+  .wide .felt,
+  .wide .dock {
+    zoom: 0.85;
+  }
+}
+
+@container (width < 360px) {
+  .tall .felt,
+  .tall .dock {
+    zoom: 0.92;
+  }
+}
+
+@container (width < 331px) {
+  .tall .felt,
+  .tall .dock {
+    zoom: 0.8;
+  }
+}

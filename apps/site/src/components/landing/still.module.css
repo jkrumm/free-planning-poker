@@ -1,0 +1,52 @@
+/* A still table at its design size (still.tsx, STILL_SIZE), zoomed to its box in steps of the box's width. */
+.fit {
+  container-type: inline-size;
+  display: flex;
+  justify-content: center;
+  inline-size: 100%;
+}
+
+.still {
+  flex: none;
+  overflow: hidden;
+  inline-size: 400px;
+  block-size: 480px;
+}
+
+@container (width < 400px) {
+  .still {
+    zoom: 0.9;
+  }
+}
+
+@container (width < 360px) {
+  .still {
+    zoom: 0.8;
+  }
+}
+
+/* The invitation at the centre of the felt, as the room draws it while a person sits alone: two sizes, the title above. */
+.invite {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 2);
+  max-inline-size: 16rem;
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.inviteTitle {
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-md);
+  line-height: var(--basalt-text-md-lh);
+  font-weight: var(--basalt-weight-strong);
+}
+
+.link {
+  font-family: var(--basalt-font-mono);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+}

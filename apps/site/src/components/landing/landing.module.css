@@ -1,0 +1,684 @@
+/*
+ * The landing page's layout (page.astro). Type sizes are basalt's classes in the markup; this sheet places the blocks:
+ * the hero, the walkthrough and its scroll-driven motion, the face-down comparison, the facts, the features, the free
+ * tier and the closing band. Widths key on the page's container (main is one), never on the viewport, except the one
+ * switch between the hero's wide and tall table, which follows the media query its islands hydrate by.
+ */
+.frame {
+  inline-size: 100%;
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding-inline: calc(var(--basalt-space) * 4);
+}
+
+@container (width >= 40rem) {
+  .frame {
+    padding-inline: calc(var(--basalt-space) * 6);
+  }
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 3);
+  max-inline-size: 40rem;
+}
+
+/* The hero: the outcome on the start side, the ways in on the end side, the table under both. */
+.hero {
+  padding-block-start: calc(var(--basalt-space) * 10);
+}
+
+.intro {
+  display: grid;
+  gap: calc(var(--basalt-space) * 6);
+}
+
+.lead {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 4);
+}
+
+.eyebrow {
+  font-family: var(--basalt-font-mono);
+  font-size: var(--basalt-text-micro);
+  line-height: var(--basalt-text-micro-lh);
+  letter-spacing: var(--basalt-tracking-label);
+  text-transform: uppercase;
+  color: var(--basalt-ink-muted);
+}
+
+.ways {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 4);
+}
+
+.doors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 3);
+}
+
+.join {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+}
+
+.joinForm {
+  flex-direction: row;
+  align-items: flex-end;
+  gap: calc(var(--basalt-space) * 2);
+}
+
+.joinField {
+  flex: 1 1 auto;
+}
+
+/* The field's label stays its accessible name; the placeholder and the button beside it say what it is for. */
+.joinField label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.joinSubmit {
+  align-self: auto;
+}
+
+.error {
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-bad);
+}
+
+.fine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: calc(var(--basalt-space) * 3);
+  row-gap: calc(var(--basalt-space) * 1);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-muted);
+}
+
+/* A link in a line of small print: its box is 24 px tall, the hit floor, while its text keeps the line. */
+/* A link's own inset keeps its focus ring off the first letter; the negative margin keeps the text on its line. */
+.fine a,
+.back a,
+.languages a,
+.factLink,
+.more {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: calc(var(--basalt-space) * 6);
+  padding-inline: calc(var(--basalt-space) * 1);
+  margin-inline: calc(var(--basalt-space) * -1);
+}
+
+.fine a,
+.back a,
+.languages a {
+  color: var(--basalt-brand);
+  text-decoration-line: underline;
+  text-underline-offset: 3px;
+}
+
+.back {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: calc(var(--basalt-space) * 2);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-muted);
+}
+
+.back ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--basalt-space) * 3);
+}
+
+/* The table on the room's own floor: the band takes the colour the table draws its box in, so the box disappears. */
+.stage {
+  margin-block-start: calc(var(--basalt-space) * 8);
+  padding-block: calc(var(--basalt-space) * 4) calc(var(--basalt-space) * 6);
+  background: var(--basalt-canvas);
+}
+
+.wideOnly {
+  display: none;
+}
+
+/*
+ * The wide table from a 1000 px page up, the tall one under it. Each is an island that hydrates when it is visible, so
+ * the one this width hides never loads.
+ */
+@container (width >= 1000px) {
+  .wideOnly {
+    display: block;
+  }
+
+  .tallOnly {
+    display: none;
+  }
+}
+
+@container (width >= 64rem) {
+  .hero {
+    padding-block-start: calc(var(--basalt-space) * 10);
+  }
+
+  .intro {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
+    column-gap: calc(var(--basalt-space) * 16);
+  }
+}
+
+/* One round, start to finish: by default each step with its table beside it (under it on a narrow page). */
+.walk {
+  padding-block: calc(var(--basalt-space) * 16);
+}
+
+.steps {
+  display: grid;
+  gap: calc(var(--basalt-space) * 16);
+  padding-block-start: calc(var(--basalt-space) * 12);
+}
+
+.step {
+  display: grid;
+  gap: calc(var(--basalt-space) * 8);
+  align-items: center;
+}
+
+.stepText {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 3);
+  max-inline-size: 28rem;
+}
+
+.stepNo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: calc(var(--basalt-space) * 8);
+  block-size: calc(var(--basalt-space) * 8);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: 50%;
+  font-family: var(--basalt-font-mono);
+  font-size: var(--basalt-text-xs);
+  color: var(--basalt-ink-muted);
+}
+
+.stepFrame {
+  display: flex;
+  justify-content: center;
+}
+
+.more {
+  justify-self: start;
+  margin-block-start: calc(var(--basalt-space) * 10);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* A still table on the room's floor, as the hero's stands. */
+.floor {
+  display: flex;
+  justify-content: center;
+  inline-size: 100%;
+  max-inline-size: 30rem;
+  padding: calc(var(--basalt-space) * 4);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-canvas);
+}
+
+@container (width >= 64rem) {
+  .walk {
+    padding-block: calc(var(--basalt-space) * 24);
+  }
+
+  .step {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: calc(var(--basalt-space) * 16);
+  }
+}
+
+/*
+ * Scroll-pinned, where the browser runs scroll-driven animation and motion is welcome: the steps scroll by on the
+ * start side while the table stands still on the end side and shows the step in view. Each step's text is a view
+ * timeline; its table fades in as the step reaches the middle of the screen and out as the next one does.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @container (width >= 64rem) {
+      .steps {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: calc(var(--basalt-space) * 16);
+        row-gap: 0;
+        padding-block-start: 0;
+        timeline-scope: --walk-1, --walk-2, --walk-3;
+      }
+
+      .step {
+        display: contents;
+      }
+
+      .stepText {
+        grid-column: 1;
+        justify-content: center;
+        min-block-size: 100vh;
+        padding-block-start: calc(var(--basalt-space) * 14);
+      }
+
+      .stepFrame {
+        grid-column: 2;
+        grid-row: 1 / span 3;
+        position: sticky;
+        top: 0;
+        align-self: start;
+        align-items: center;
+        block-size: 100vh;
+        padding-block-start: calc(var(--basalt-space) * 14);
+        animation-duration: auto;
+        animation-fill-mode: both;
+        animation-timing-function: var(--basalt-ease);
+      }
+
+      .step:nth-child(1) .stepText {
+        grid-row: 1;
+        view-timeline: --walk-1 block;
+      }
+
+      .step:nth-child(2) .stepText {
+        grid-row: 2;
+        view-timeline: --walk-2 block;
+      }
+
+      .step:nth-child(3) .stepText {
+        grid-row: 3;
+        view-timeline: --walk-3 block;
+      }
+
+      .step:nth-child(1) .stepFrame {
+        animation-name: walk-first;
+        animation-timeline: --walk-1;
+      }
+
+      .step:nth-child(2) .stepFrame {
+        animation-name: walk-middle;
+        animation-timeline: --walk-2;
+      }
+
+      .step:nth-child(3) .stepFrame {
+        animation-name: walk-last;
+        animation-timeline: --walk-3;
+      }
+    }
+  }
+}
+
+/*
+ * A step is as tall as the screen, so the pinned table stands at one place from the first step's middle to the last's.
+ * A step's middle passes the screen's middle at 50 % of its view; the next step takes over at 75 %.
+ */
+@keyframes walk-first {
+  0%,
+  72% {
+    opacity: 1;
+  }
+
+  78%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes walk-middle {
+  0%,
+  22% {
+    opacity: 0;
+  }
+
+  28%,
+  72% {
+    opacity: 1;
+  }
+
+  78%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes walk-last {
+  0%,
+  22% {
+    opacity: 0;
+  }
+
+  28%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Two columns from the wide page up: the heading on the start side, the block it introduces on the end side. */
+.split {
+  display: grid;
+  gap: calc(var(--basalt-space) * 10);
+}
+
+@container (width >= 64rem) {
+  .split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    column-gap: calc(var(--basalt-space) * 16);
+    align-items: start;
+  }
+}
+
+/* Why the cards stay face down: the same round said out loud and played face down. */
+.hidden {
+  padding-block: calc(var(--basalt-space) * 16);
+}
+
+.compare {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 6);
+}
+
+.rows {
+  display: grid;
+  gap: calc(var(--basalt-space) * 8);
+}
+
+.row {
+  display: grid;
+  gap: calc(var(--basalt-space) * 2);
+  padding-block-start: calc(var(--basalt-space) * 5);
+  border-block-start: 1px solid var(--basalt-hairline);
+}
+
+.rowLabel {
+  font-family: var(--basalt-font-mono);
+  font-size: var(--basalt-text-micro);
+  line-height: var(--basalt-text-micro-lh);
+  letter-spacing: var(--basalt-tracking-label);
+  text-transform: uppercase;
+  color: var(--basalt-ink-muted);
+}
+
+.values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--basalt-space) * 5);
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-base);
+  line-height: var(--basalt-text-base-lh);
+  font-weight: var(--basalt-weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.values span {
+  min-inline-size: 2ch;
+}
+
+[data-row='loud'] .values {
+  color: var(--basalt-ink-faint);
+}
+
+/* The lowest and the highest card: drawn as a card outline as well as in colour, so they read as values, not links. */
+.values [data-edge='true'] {
+  padding-inline: calc(var(--basalt-space) * 2);
+  border: 2px solid currentColor;
+  border-radius: var(--basalt-radius-chip);
+  color: var(--basalt-brand);
+}
+
+.rowNote {
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-muted);
+}
+
+.server {
+  padding-block-start: calc(var(--basalt-space) * 5);
+  border-block-start: 1px solid var(--basalt-hairline);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-muted);
+}
+
+/* The lead's measure, not the column's: a small note runs no longer a line than the text above it. */
+.server p {
+  max-inline-size: 28rem;
+}
+
+/* Facts a reader can check, each with the page or the file that proves it. */
+.trust {
+  padding-block: calc(var(--basalt-space) * 12);
+  border-block: 1px solid var(--basalt-hairline);
+}
+
+.facts {
+  display: grid;
+  gap: calc(var(--basalt-space) * 8);
+  padding-block-start: calc(var(--basalt-space) * 8);
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 2);
+}
+
+.factLabel {
+  font-family: var(--basalt-font-mono);
+  font-size: var(--basalt-text-micro);
+  line-height: var(--basalt-text-micro-lh);
+  letter-spacing: var(--basalt-tracking-label);
+  text-transform: uppercase;
+  color: var(--basalt-ink-muted);
+}
+
+.factValue {
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-base);
+  line-height: var(--basalt-text-base-lh);
+  font-weight: var(--basalt-weight-strong);
+  color: var(--basalt-ink);
+}
+
+.factText {
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-muted);
+}
+
+.factLink {
+  align-self: flex-start;
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@container (width >= 40rem) {
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (width >= 64rem) {
+  .facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: calc(var(--basalt-space) * 10);
+  }
+}
+
+/* What a team gets after the first round. */
+.depth {
+  padding-block: calc(var(--basalt-space) * 16);
+}
+
+.features {
+  display: grid;
+  gap: calc(var(--basalt-space) * 8);
+  padding-block-start: calc(var(--basalt-space) * 10);
+}
+
+.feature {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 2);
+  padding-block-start: calc(var(--basalt-space) * 5);
+  border-block-start: 1px solid var(--basalt-hairline);
+}
+
+.featureTitle {
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-base);
+  line-height: var(--basalt-text-base-lh);
+  font-weight: var(--basalt-weight-strong);
+  color: var(--basalt-ink);
+}
+
+.featureText {
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-muted);
+}
+
+@container (width >= 40rem) {
+  .features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: calc(var(--basalt-space) * 10);
+  }
+}
+
+@container (width >= 64rem) {
+  .features {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .depth,
+  .hidden {
+    padding-block: calc(var(--basalt-space) * 24);
+  }
+}
+
+/* The free tier and where it stops: each item and how much of it, one line each, as a ledger. */
+.free {
+  padding-block: calc(var(--basalt-space) * 16);
+}
+
+.ledger {
+  display: grid;
+  border-block-start: 1px solid var(--basalt-hairline);
+}
+
+.entry {
+  display: grid;
+  gap: calc(var(--basalt-space) * 1);
+  padding-block: calc(var(--basalt-space) * 3);
+  border-block-end: 1px solid var(--basalt-hairline);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+}
+
+.entry dt {
+  font-weight: var(--basalt-weight-medium);
+  color: var(--basalt-ink);
+}
+
+.entry dd {
+  color: var(--basalt-ink-muted);
+}
+
+@container (width >= 40rem) {
+  .entry {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    column-gap: calc(var(--basalt-space) * 6);
+  }
+}
+
+/* The closing band: the way in again, beside the table the hero's room ends on. */
+.band {
+  padding-block: calc(var(--basalt-space) * 16);
+  background: var(--basalt-canvas);
+}
+
+.bandGrid {
+  display: grid;
+  gap: calc(var(--basalt-space) * 10);
+  align-items: center;
+}
+
+.bandText {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 5);
+  max-inline-size: 32rem;
+}
+
+.bandFrame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 3);
+}
+
+.caption {
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-muted);
+}
+
+.languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--basalt-space) * 4);
+  padding-block-start: calc(var(--basalt-space) * 12);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+}
+
+@container (width >= 64rem) {
+  .band {
+    padding-block: calc(var(--basalt-space) * 20);
+  }
+
+  /* The same two columns as the other two-column blocks; the table stands in the middle of the end column. */
+  .bandGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    column-gap: calc(var(--basalt-space) * 16);
+  }
+}
+
+/* From the wide page up the figures and the facts grow to the heading's step; under it they stay below the 18 px heading. */
+@container (width >= 50rem) {
+  .values {
+    font-size: var(--basalt-text-display);
+    line-height: var(--basalt-text-display-lh);
+  }
+
+  .factValue {
+    font-size: var(--basalt-text-lg);
+    line-height: var(--basalt-text-lg-lh);
+  }
+}

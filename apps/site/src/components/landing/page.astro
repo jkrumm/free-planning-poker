@@ -1,31 +1,33 @@
 ---
 /**
- * The landing page (docs/v9/UX.md, The marketing site) in one of its languages, top to bottom: the hero, a live table
- * with the three ways in beside it; the five claims; the bento grid of live tiles; how a round works; open source; the
- * questions; and a closing call to action. Every word is in the HTML, from src/strings.landing.<locale>.ts; the
- * islands' tables speak the room's catalogue (catalogue.ts). The list of the published languages appears once there is
- * a second one; nothing redirects by the browser's language.
+ * The landing page (docs/v9/UX.md, The marketing site) in one of its languages: the table is the hero. Top to bottom:
+ * the outcome and the two ways in beside a table the visitor plays; one round, start to finish, as the scroll moves the
+ * same room through its steps; why the cards stay face down; facts a reader can check; what a team gets after the first
+ * round; the free tier and where it stops; the questions; the table again, decided, with the way in.
  *
- * Loading order: the hero's static frame (the island's server render, at the size the island keeps), the ways in and
- * the claims are HTML and CSS. One module script, loaded at first paint, wires the ways in. The hero's island loads when
- * it is visible, which is at once; each tile's island loads only when the tile scrolls into view (client:visible).
+ * Every word is in the HTML, from src/strings.landing.<locale>.ts; the tables speak the room's catalogue (catalogue.ts),
+ * and a number the page states comes from the room's own LIMITS. Loading order: the headline, the ways in and every
+ * section are HTML and CSS. The hero's table is an island mounted wide and tall; each hydrates when visible (client:visible),
+ * so only the size the page shows loads. The walkthrough's and the closing tables stand in the HTML at their settled
+ * frames and move through CSS scroll-driven animation; each is an island that, once visible, plays its step with the
+ * table's own motion when the reader reaches it (scroll-island.tsx). One module script wires the ways in.
  */
-import { SiteBento, SiteCallToAction, SiteFeature, SiteField, SiteForm, SiteHero, SiteSubmit } from 'basalt-ui/static'
+import { LIMITS } from '@fpp/room-core/types'
+import { SiteField, SiteForm, SiteSubmit } from 'basalt-ui/static'
+import { buttonVariants } from 'basalt-ui/ui/button'
 import { landingMessages } from './catalogue.ts'
-import { DecksTile } from './decks-tile.tsx'
 import { demoFrames } from './frames.ts'
-import { GrowTile } from './grow-tile.tsx'
 import { HeroTable } from './hero-island.tsx'
 import { formatMessage } from './icu.ts'
-import { insightFigures } from './insights.ts'
-import { InsightsTile } from './insights-tile.tsx'
-import { InviteTile } from './invite-tile.tsx'
-import { RevealTile } from './reveal-tile.tsx'
+import { FIRST_ROUND } from './scripts.ts'
+import { ScrollTable } from './scroll-island.tsx'
+import styles from './landing.module.css'
 import Questions from '../schema/questions.astro'
 import SoftwareApplication from '../schema/software-application.astro'
 import Base from '../../layouts/base.astro'
 import { siteOrigin } from '../../lib/site.ts'
 import type { LandingLocale } from '../../data/landing-languages.ts'
+import { visibleEntry } from '../../lib/entries.ts'
 import { landingLanguage, publishedLanguages } from '../../lib/landing.ts'
 import { landingStrings } from '../../strings.landing.ts'
 
@@ -37,26 +39,38 @@ const { locale } = Astro.props
 const language = landingLanguage(locale)
 const published = publishedLanguages()
 const { chrome, landing: words } = landingStrings[locale]
-const messages = landingMessages(language.catalogue)
-const figures = insightFigures()
+const catalogue = landingMessages(language.catalogue)
 const frames = demoFrames(words.demo)
-const agreed = formatMessage(
-  words.features.insights.summary,
-  {
-    label: messages.insights.consensus,
-    value: formatMessage(words.features.insights.agreed, { agreed: figures.agreed, rounds: figures.rounds }, language.tag),
-  },
-  language.tag,
+const limits = { players: LIMITS.players, spectators: LIMITS.spectators, topics: LIMITS.openTopics }
+const say = (template: string) => formatMessage(template, limits, language.tag)
+const invitation = {
+  title: catalogue.access.inviteTitle,
+  seat: catalogue.access.inviteSeat,
+  link: `${new URL(siteOrigin).host}/room/${words.demo.slug}`,
+}
+// Round one's cards as the walkthrough reveals them, low to high, against the same six said out loud after the first.
+const played = [FIRST_ROUND[0], ...FIRST_ROUND].map(Number).toSorted((low, high) => low - high)
+const lowest = played[0]
+const highest = played.at(-1)
+const loud = played.map(() => Number(FIRST_ROUND[0]))
+const hints = { ...words.play, voted: formatMessage(words.play.voted, { reveal: catalogue.app.reveal }, language.tag) }
+const hero = { play: frames.play, words: catalogue.app, hints, label: words.play.label, locale: language.tag }
+const questions = words.questions.map((item) => ({ question: item.question, answer: say(item.answer) }))
+const freeRows = words.free.rows.map((row) => ({ what: row.what, limit: say(row.limit) }))
+const startClass = buttonVariants({ variant: 'primary' })
+// A link to a documentation page stands only in a build that shows the page (the fixture builds hold other docs).
+const docShown = async (href: string) =>
+  !href.startsWith('/docs/') || (await visibleEntry('docs', href.slice('/docs/'.length))) !== undefined
+const walkMore = (await docShown(words.walk.more.href)) ? words.walk.more : undefined
+const facts = await Promise.all(
+  words.trust.items.map(async (item) => ({ ...item, link: (await docShown(item.link.href)) ? item.link : undefined })),
 )
-const inviteLink = `${new URL(siteOrigin).host}/room/${words.demo.slug}#${encodeURIComponent(words.demo.password)}`
-const tile = words.features
-const stepTitle = (no: number, title: string) => formatMessage(words.round.step, { no, title }, language.tag)
 ---
 
 <Base
   description={words.description}
   locale={locale}
-  chrome={chrome}
+  chrome={{ ...chrome, start: words.start }}
   draft={language.data.draft}
   landing
 >
@@ -66,29 +80,217 @@ const stepTitle = (no: number, title: string) => formatMessage(words.round.step,
     language={language.tag}
     path={language.path}
   />
-  <SiteHero
-    eyebrow={words.hero.eyebrow}
-    title={words.hero.title}
-    description={words.hero.description}
-    actions={[{ href: words.start.href, label: words.start.text, primary: true }]}
-  >
-    <div class="flex flex-col gap-6" data-ways>
-      <section class="flex flex-col gap-2" data-join aria-labelledby="join-heading">
-        <h2 id="join-heading" class="font-head text-md font-semibold">{words.join.heading}</h2>
-        <SiteForm action={words.back.href} method="get">
-          <SiteField label={words.join.label} name="join" type="text" autoComplete="off" description={words.join.hint} />
-          <p id="join-error" class="text-sm" role="alert" data-join-error hidden>{words.join.invalid}</p>
-          <SiteSubmit>{words.join.submit}</SiteSubmit>
-        </SiteForm>
-      </section>
-      <nav class="flex flex-col gap-2" data-back aria-label={words.back.heading}>
-        <h2 class="font-head text-md font-semibold" data-back-rooms hidden>{words.back.heading}</h2>
-        <ul class="flex flex-col gap-1" data-back-list data-back-rooms hidden></ul>
-        <a href={words.back.href}>{words.back.all}</a>
-      </nav>
+
+  <section class={styles.hero} aria-labelledby="hero-title" data-hero>
+    <div class={styles.frame}>
+      <div class={styles.intro}>
+        <div class={styles.lead}>
+          <p class={styles.eyebrow}>{words.hero.eyebrow}</p>
+          <h1 id="hero-title" class:list={[styles.title, 'font-head text-display font-semibold tracking-head text-balance text-foreground @regular:text-hero']}>{words.hero.title}</h1>
+        </div>
+        <div class={styles.ways} data-ways>
+          <p class:list={[styles.standfirst, 'max-w-[36rem] text-lg text-pretty text-muted-foreground']}>{words.hero.description}</p>
+          <div class={styles.doors} data-density="comfortable">
+            <a href={words.start.href} class={startClass}>{words.start.text}</a>
+            <div class={styles.join} data-join>
+              <SiteForm action={words.back.href} method="get" className={styles.joinForm}>
+                <SiteField
+                  label={words.join.door}
+                  name="join"
+                  type="text"
+                  autoComplete="off"
+                  placeholder={words.join.label}
+                  className={styles.joinField}
+                />
+                <SiteSubmit className={styles.joinSubmit}>{words.join.submit}</SiteSubmit>
+              </SiteForm>
+            </div>
+          </div>
+          <p id="join-error" class={styles.error} role="alert" data-join-error hidden>{words.join.invalid}</p>
+          <p class={styles.fine}>
+            <span>{words.hero.noSignup}</span>
+            <a href={words.back.href} data-back-all>{words.back.all}</a>
+          </p>
+          <nav class={styles.back} aria-label={words.back.heading} data-back data-back-rooms hidden>
+            <span>{words.back.heading}</span>
+            <ul data-back-list></ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+    <div class={styles.stage}>
+      <div class={styles.wideOnly}>
+        <HeroTable client:visible layout="wide" {...hero} />
+      </div>
+      <div class={styles.tallOnly}>
+        <HeroTable client:visible layout="tall" {...hero} />
+      </div>
+    </div>
+  </section>
+
+  <section class={styles.walk} aria-labelledby="walk-title" id="how-it-works">
+    <div class={styles.frame}>
+      <header class={styles.head}>
+        <h2 id="walk-title" class:list={[styles.heading, 'font-head text-lg font-semibold text-balance text-foreground @wide:text-display']}>{words.walk.heading}</h2>
+      </header>
+      <div class={styles.steps}>
+        {
+          words.walk.steps.map((step, nth) => (
+            <article class={styles.step} aria-labelledby={`walk-${nth + 1}`}>
+              <div class={styles.stepText}>
+                <p class={styles.stepNo} aria-hidden="true">
+                  {nth + 1}
+                </p>
+                <h3 id={`walk-${nth + 1}`} class:list={[styles.stepTitle, 'font-head text-base font-semibold text-foreground @wide:text-lg']}>
+                  {step.title}
+                </h3>
+                <p class:list={[styles.stepBody, 'text-base text-pretty text-muted-foreground']}>{step.text}</p>
+              </div>
+              <figure class={styles.stepFrame} aria-labelledby={`walk-${nth + 1}`}>
+                <div class={styles.floor}>
+                  <ScrollTable
+                    client:visible
+                    {...frames.walk[nth]!}
+                    trigger={`walk-${nth + 1}`}
+                    words={catalogue.app}
+                    locale={language.tag}
+                    invitation={nth === 0 ? invitation : undefined}
+                  />
+                </div>
+              </figure>
+            </article>
+          ))
+        }
+      </div>
+      {
+        walkMore && (
+          <a href={walkMore.href} class={styles.more}>
+            {walkMore.text}
+          </a>
+        )
+      }
+    </div>
+  </section>
+
+  <section class={styles.hidden} aria-labelledby="hidden-title" id="privacy">
+    <div class={styles.frame}>
+      <div class={styles.split}>
+        <div class={styles.head}>
+          <h2 id="hidden-title" class:list={[styles.heading, 'font-head text-lg font-semibold text-balance text-foreground @wide:text-display']}>{words.hidden.heading}</h2>
+          <p class:list={[styles.lede, 'text-base text-pretty text-muted-foreground @wide:text-lg']}>{words.hidden.text}</p>
+        </div>
+        <div class={styles.compare}>
+          <dl class={styles.rows}>
+            <div class={styles.row} data-row="loud">
+              <dt class={styles.rowLabel}>{words.hidden.loud.label}</dt>
+              <dd class={styles.values}>{loud.map((value) => <span>{value}</span>)}</dd>
+              <dd class={styles.rowNote}>{words.hidden.loud.note}</dd>
+            </div>
+            <div class={styles.row} data-row="down">
+              <dt class={styles.rowLabel}>{words.hidden.down.label}</dt>
+              <dd class={styles.values}>
+                {played.map((value) => <span data-edge={value === lowest || value === highest ? 'true' : undefined}>{value}</span>)}
+              </dd>
+              <dd class={styles.rowNote}>{words.hidden.down.note}</dd>
+            </div>
+          </dl>
+          <div class={styles.server}>
+            <p>{words.hidden.server}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class={styles.trust} aria-labelledby="trust-title" id="open-source">
+    <div class={styles.frame}>
+      <h2 id="trust-title" class="font-head text-lg font-semibold text-balance text-foreground @wide:text-display">{words.trust.heading}</h2>
+      <ul class={styles.facts}>
+        {
+          facts.map((item) => (
+            <li class={styles.fact}>
+              <p class={styles.factLabel}>{item.label}</p>
+              <p class={styles.factValue}>{item.fact}</p>
+              <p class={styles.factText}>{item.text}</p>
+              {item.link && (
+                <a href={item.link.href} class={styles.factLink}>
+                  {item.link.text}
+                </a>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class={styles.depth} aria-labelledby="depth-title" id="features">
+    <div class={styles.frame}>
+      <header class={styles.head}>
+        <h2 id="depth-title" class:list={[styles.heading, 'font-head text-lg font-semibold text-balance text-foreground @wide:text-display']}>{words.depth.heading}</h2>
+        <p class:list={[styles.lede, 'text-base text-pretty text-muted-foreground @wide:text-lg']}>{words.depth.description}</p>
+      </header>
+      <ul class={styles.features}>
+        {
+          words.depth.items.map((item) => (
+            <li class={styles.feature}>
+              <h3 class={styles.featureTitle}>{say(item.title)}</h3>
+              <p class={styles.featureText}>{say(item.text)}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class={styles.free} aria-labelledby="free-title" id="free">
+    <div class={styles.frame}>
+      <div class={styles.split}>
+        <div class={styles.head}>
+          <h2 id="free-title" class:list={[styles.heading, 'font-head text-lg font-semibold text-balance text-foreground @wide:text-display']}>{words.free.heading}</h2>
+          <p class:list={[styles.lede, 'text-base text-pretty text-muted-foreground @wide:text-lg']}>{words.free.description}</p>
+        </div>
+        <dl class={styles.ledger}>
+          {
+            freeRows.map((row) => (
+              <div class={styles.entry}>
+                <dt>{row.what}</dt>
+                <dd>{row.limit}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <Questions questions={questions} list="details" title={words.questionsTitle} />
+
+  <section class={styles.band} aria-labelledby="band-title" data-cta="footer">
+    <div class={styles.frame}>
+      <div class={styles.bandGrid}>
+        <div class={styles.bandText}>
+          <h2 id="band-title" class:list={[styles.bandTitle, 'font-head text-lg font-semibold text-balance text-foreground @wide:text-display']}>{words.band.title}</h2>
+          <div class={styles.doors} data-density="comfortable">
+            <a href={words.start.href} class={startClass}>{words.start.text}</a>
+          </div>
+        </div>
+        <figure class={styles.bandFrame}>
+          <div class={styles.floor}>
+            <ScrollTable
+              client:visible
+              {...frames.agreed}
+              trigger="band-title"
+              words={catalogue.app}
+              locale={language.tag}
+            />
+          </div>
+          <figcaption class={styles.caption}>{words.band.figure}</figcaption>
+        </figure>
+      </div>
       {
         published.length > 1 && (
-          <nav class="flex flex-wrap gap-x-3 gap-y-1 text-sm" aria-label={words.languages} data-languages>
+          <nav class={styles.languages} aria-label={words.languages} data-languages>
             {published.map((other) => (
               <a
                 href={other.path}
@@ -103,104 +305,6 @@ const stepTitle = (no: number, title: string) => formatMessage(words.round.step,
         )
       }
     </div>
-    <figure slot="media" class="flex flex-col gap-2" data-hero>
-      <HeroTable client:visible frames={frames.hero} words={messages.app} locale={language.tag} />
-      <figcaption class="text-sm text-muted-foreground">{words.hero.figure}</figcaption>
-    </figure>
-  </SiteHero>
-
-  <div id="privacy">
-    <SiteBento title={words.claims.heading} description={words.claims.description}>
-      {
-        words.claims.items.map((item, nth) => (
-          <SiteFeature title={item.claim} description={item.fact} span={nth === 3 ? 'wide' : undefined} />
-        ))
-      }
-    </SiteBento>
-  </div>
-
-  <div id="features">
-    <SiteBento title={tile.heading} description={tile.description}>
-      <SiteFeature title={tile.reveal.title} description={tile.reveal.text} span="tall">
-        <div data-tile="reveal"><RevealTile client:visible frames={frames.reveal} words={messages.app} locale={language.tag} /></div>
-      </SiteFeature>
-      <SiteFeature title={tile.grow.title} description={tile.grow.text} span="tall">
-        <div data-tile="grow"><GrowTile client:visible frames={frames.grow} words={messages.app} locale={language.tag} /></div>
-      </SiteFeature>
-      <SiteFeature title={tile.decks.title} description={tile.decks.text} span="tall">
-        <div data-tile="decks">
-          <DecksTile
-            client:visible
-            frame={frames.decks}
-            words={messages.app}
-            locale={language.tag}
-            label={tile.decks.switch}
-            names={tile.decks.names}
-          />
-        </div>
-      </SiteFeature>
-      <SiteFeature title={tile.insights.title} description={tile.insights.text} span="wide">
-        <div data-tile="insights" class="w-full">
-          <InsightsTile
-            client:visible
-            words={messages.insights}
-            figures={figures}
-            agreed={agreed}
-            topics={tile.insights.topics}
-            locale={language.tag}
-          />
-        </div>
-      </SiteFeature>
-      <SiteFeature title={tile.invite.title} description={tile.invite.text}>
-        <div data-tile="invite">
-          <InviteTile
-            client:visible
-            frame={frames.invite}
-            words={messages.app}
-            invite={messages.access}
-            locale={language.tag}
-            link={inviteLink}
-            password={words.demo.password}
-          />
-        </div>
-      </SiteFeature>
-    </SiteBento>
-  </div>
-
-  <div id="how-it-works">
-    <SiteBento title={words.round.heading} description={words.round.description}>
-      {
-        words.round.steps.map((step, nth) => (
-          <SiteFeature
-            title={stepTitle(nth + 1, step.title)}
-            description={step.text}
-            span={nth === 1 || nth === 2 ? 'wide' : undefined}
-          />
-        ))
-      }
-    </SiteBento>
-  </div>
-
-  <div id="open-source">
-    <SiteCallToAction
-      title={words.open.heading}
-      description={words.open.text}
-      actions={[
-        { href: words.open.repository.href, label: words.open.repository.text },
-        { href: words.open.selfHosting.href, label: words.open.selfHosting.text },
-        { href: words.open.licence.href, label: words.open.licence.text },
-      ]}
-    />
-  </div>
-
-  <Questions questions={words.questions} list="details" title={words.questionsTitle} />
-
-  <div data-cta="footer">
-    <SiteCallToAction
-      title={words.band.title}
-      description={words.band.text}
-      actions={[{ href: words.start.href, label: words.start.text, primary: true }]}
-    />
-  </div>
+  </section>
   <script src="./ways.client.ts"></script>
 </Base>

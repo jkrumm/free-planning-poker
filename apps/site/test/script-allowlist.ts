@@ -25,52 +25,36 @@ const islandChunks = [
   reason: `v9-site-stats: a file of the statistics islands (${name}), imported when an island scrolls into view.`,
 }))
 
-// The landing page's islands (v9-site-landing): the hero's table, loaded when it is visible (at once), and each bento
-// tile's, loaded when the tile scrolls into view (e2e/site/landing.e2e.ts checks both). The table is packages/table, so
-// its chunks carry basalt-ui's parts it is built from (buttons, menus, cards). The result panel (`panel`, `voters`)
-// is a chunk the table imports only for a host that passes words for it; the landing page passes none and never
-// fetches it (it is listed because the build emits it).
+// The landing page's islands (v9-site-landing, variant A): the hero's table, mounted wide and tall, each loaded when it
+// is visible (the one the page's width hides never is), and the walkthrough's and the closing tables, each loaded when it
+// scrolls into view (e2e/site/landing.e2e.ts checks both). The table is packages/table, so its chunks carry basalt-ui's
+// parts it is built from. The result panel (`panel`, `voters`) is a chunk the table imports only for a host that passes
+// words for it; the landing page passes none and never fetches it (it is listed because the build emits it).
 const landingChunks = [
   'hero-island',
-  'reveal-tile',
-  'grow-tile',
-  'decks-tile',
-  'insights-tile',
-  'invite-tile',
+  'scroll-island',
   'table-messages',
-  'icu',
   'types.entry',
-  'mark',
   'card',
   'card-tick',
   'sheet',
   'focus',
-  'focus-handle',
-  'action-menu-items',
   'board-layout',
   'gallery-layout',
-  'list-link',
-  'object-menu',
   'object-menu-popup',
   'overlay-sheet',
-  'size-classes',
-  'sparkline',
   'stat-card-parts',
   'stat-row',
-  // packages/table's celebration on a consensus (canvas-confetti), loaded with the table.
   'confetti.module',
-  // The chunks the build cuts since the table loads its result panel lazily.
   'voters',
   'panel',
-  'use-messages',
-  'isomorphic-layout-effect',
-  'format',
   'useRenderElement',
   'preload-helper',
-  'menu',
   'frame-regions',
-  'segmented',
-  'button',
+  'cn',
+  'common',
+  'error-dot',
+  'phase-boundary',
 ].map((name) => ({
   match: `_astro/${name}.`,
   reason: `v9-site-landing: a file of the landing page's islands (${name}), imported when its island is in view.`,
@@ -105,7 +89,7 @@ export const allowlist: readonly AllowedScript[] = [
     {
       match: `${page}: <script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()}`,
       reason:
-        "v9-site-landing: Astro's client:visible directive on the landing page: an IntersectionObserver that imports an island's files when it is first in view, the hero's at once and each tile's when it scrolls in.",
+        "v9-site-landing: Astro's client:visible directive on the landing page: an IntersectionObserver that imports an island's files when it is first in view, the hero's at once and each walkthrough table's when it scrolls in.",
     },
     {
       match: `${page}: <script>(function(){function e(t){"@babel/helpers - typeof"`,

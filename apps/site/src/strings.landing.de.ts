@@ -90,22 +90,31 @@ export const chromeDe: ChromeStrings = {
 
 export const landingDe: LandingWords = {
   description:
-    'Kostenloses Planning Poker für agile Teams: Raum öffnen, Link teilen, gemeinsam Storypoints schätzen. Ohne Konto, ohne Begrenzung der Runden, Open Source.',
-  languages: 'Sprache',
+    'Kostenloses Planning Poker für agile Teams: Tisch eröffnen, Link teilen, geheim abstimmen und gemeinsam aufdecken. Ohne Konto, ohne Begrenzung der Runden, Open Source.',
   hero: {
     eyebrow: 'Planning Poker, kostenlos und Open Source',
-    title: 'Gemeinsam schätzen, in Sekunden am Tisch',
+    title: 'Die Schätzung, auf die sich dein ganzes Team einigt',
     description:
-      'Raum öffnen, Link teilen, abstimmen. Ohne Konto, ohne Begrenzung der Runden, und niemand sieht eine Karte vor dem Aufdecken.',
-    figure:
-      'Ein Raum in Aktion: Sechs Personen stimmen ab, die Karten zeigen eine Streuung von 3 bis 13, und die zweite Runde einigt sich auf 5.',
+      'Für Remote- und Hybrid-Teams, direkt im Browser. Spiel unten eine Runde und sieh, wie es läuft.',
+    noSignup: 'Keine Anmeldung nötig.',
   },
+  play: {
+    label: 'Ein Demotisch zum Ausprobieren',
+    turn: 'Du bist dran: Wähl deine Karte.',
+    voted: 'Alle haben abgestimmt. Dreh die Karten mit „{reveal}“ um.',
+    spread: 'Weit auseinander. Besprecht es, dann stimmt ihr noch einmal ab.',
+    second: 'Runde zwei, nach dem Gespräch. Wähl deine Karte noch einmal.',
+    agreed: 'Zwei Runden, eine Schätzung.',
+    apart: 'Immer noch uneinig. An einem echten Tisch würdet ihr noch einmal sprechen.',
+    replay: 'Noch einmal spielen',
+  },
+  languages: 'Sprache',
   start: {
-    text: 'Planung starten',
+    text: 'Tisch eröffnen',
     href: '/room/new',
   },
   join: {
-    heading: 'Einem Raum beitreten',
+    door: 'Einem Tisch beitreten',
     label: 'Link, Nummer oder Name',
     hint: 'Füge einen Einladungslink ein oder tippe die sechsstellige Raumnummer oder den Raumnamen.',
     submit: 'Beitreten',
@@ -113,109 +122,141 @@ export const landingDe: LandingWords = {
       'Das ist weder Raumlink noch Nummer noch Name. Prüfe die Eingabe und versuche es erneut.',
   },
   back: {
-    heading: 'Zurück zu …',
-    all: 'Die Räume, die du auf diesem Gerät geöffnet hast',
+    heading: 'Zurück zu',
+    all: 'Deine Räume auf diesem Gerät',
     href: '/room',
   },
-  claims: {
-    heading: 'Fünf Versprechen, die du prüfen kannst',
-    description: 'Jedes davon hält, weil das Produkt so gebaut ist, nicht wegen einer Einstellung.',
-    items: [
-      {
-        claim: 'Von dieser Seite zum Platz am Tisch in unter 10 Sekunden',
-        fact: 'Ein Klick auf „Planung starten“, ein Namensfeld, kein Konto und kein Dialog dazwischen.',
-      },
-      {
-        claim: 'Keine Begrenzung für Runden oder Räume, und keine Werbung',
-        fact: 'Unbegrenzt Runden und Räume und 30 Spieler je Raum, wo kostenlose Tarife anderswo bei 7 bis 10 enden. Nichts kostet Geld.',
-      },
-      {
-        claim: 'Niemand sieht eine Stimme vor dem Aufdecken',
-        fact: 'Auch nicht im Netzwerk-Tab des Browsers: Der Server hält jede Karte bis zum Aufdecken zurück.',
-      },
-      {
-        claim: 'Kein Konto, kein Cookie, kein Banner und in keiner Aufzeichnung ein Name',
-        fact: 'Besuche zählt Umami ohne Cookie. Der Verlauf kennt Plätze nach Nummer, nie nach Namen.',
-      },
-      {
-        claim: 'Ein Neuladen kostet dich nie deinen Platz oder deine Stimme',
-        fact: 'Auch ein schlafendes Handy oder eine neue Serverversion nicht: Dein Platz wartet auf dich.',
-      },
-    ],
-  },
-  features: {
-    heading: 'Das Original in Betrieb',
-    description:
-      'Jede Kachel ist der Tisch des Produkts in einem simulierten Raum, nichts ist aufgezeichnet: kein Video, kein Screenshot.',
-    reveal: {
-      title: 'Das Aufdecken zeigt die Streuung',
-      text: 'Die Karten drehen sich in einer Welle, und das Ergebnis listet jede Karte mit der Person, die sie gespielt hat. So liest du zuerst die Streuung.',
-    },
-    decks: {
-      title: 'Ein Kartensatz für jedes Team',
-      text: 'Fibonacci, modifizierte Fibonacci, T-Shirt-Größen und Zweierpotenzen. T-Shirt-Größen werden auf Fibonacci-Zahlen abgebildet, so bleibt jedes Ergebnis vergleichbar.',
-      switch: 'Kartensatz',
-      names: {
-        fibonacci: 'Fibonacci',
-        'modified-fibonacci': 'Modifiziert',
-        't-shirt': 'T-Shirt',
-        'powers-of-two': '2er-Potenzen',
-      },
-    },
-    grow: {
-      title: 'Von 3 bis 30 Plätzen',
-      text: 'Der Tisch wechselt zu kleineren Plätzen, wenn sich der Raum füllt, und ein abwesender Platz hält das Aufdecken nie auf.',
-    },
-    insights: {
-      title: 'Auswertung aus jeder Runde',
-      text: 'Ein Beispielraum mit zwölf Themen: wie oft er sich einig war und auf welche Karten er sich festgelegt hat, berechnet aus seinen Runden.',
-      agreed: '{agreed} von {rounds}',
-      summary: '{label}: {value}',
-      topics: '{count, plural, one {# Thema} other {# Themen}}',
-    },
-    invite: {
-      title: 'Ein gesperrter Raum, ein Link',
-      text: 'Sperre einen Raum mit einem Passwort. Der Einladungslink enthält es, wer den Link hat, kommt direkt hinein.',
-    },
-  },
-  round: {
-    heading: 'So läuft eine Runde',
-    description: 'Vier Schritte von dieser Seite bis zum festgelegten Schätzwert.',
-    step: '{no}. {title}',
+  walk: {
+    heading: 'Eine Runde, vom Anfang bis zum Ende',
     steps: [
       {
-        title: 'Raum starten',
-        text: '„Planung starten“ setzt dich sofort an den Tisch und kopiert den Einladungslink.',
-      },
-      {
-        title: 'Link teilen',
-        text: 'Dein Team öffnet ihn und tippt einen Namen. Kein Konto, keine App.',
+        title: 'Einladen',
+        text: 'Eröffne einen Tisch, und du sitzt schon, der Einladungslink ist bereits kopiert. Füge ihn in den Chat deines Teams ein.',
       },
       {
         title: 'Abstimmen',
-        text: 'Alle wählen eine Karte. Niemand sieht eine andere Karte vor dem Aufdecken.',
+        text: 'Alle wählen geheim eine Karte. Der Tisch zeigt, wer abgestimmt hat, nie was, bis die letzte Karte liegt.',
       },
       {
-        title: 'Aufdecken und entscheiden',
-        text: 'Bei Einigkeit ist das Thema von selbst entschieden. Bei Streuung steht dabei, wer am niedrigsten und am höchsten gestimmt hat, und ein Klick legt den Wert fest oder startet eine neue Abstimmung.',
+        title: 'Aufdecken',
+        text: 'Die Karten drehen sich gemeinsam um, und der Tisch zeigt ihren Durchschnitt. Sind alle Karten gleich, ist das Thema entschieden.',
+      },
+    ],
+    more: {
+      text: 'Jeder Schritt einer Runde in der Doku',
+      href: '/docs/rounds',
+    },
+  },
+  hidden: {
+    heading: 'Warum die Karten verdeckt bleiben',
+    text: 'Die erste laut gesagte Zahl zieht jede Schätzung danach mit. Verdeckte Karten lassen jede Schätzung deine eigene sein, damit das Aufdecken zeigt, was das Team wirklich denkt.',
+    loud: {
+      label: 'Laut gesagt',
+      note: 'Alle folgen der ersten Zahl.',
+    },
+    down: {
+      label: 'Verdeckt gespielt',
+      note: 'Zwei Personen haben etwas gesehen, das den anderen entgangen ist.',
+    },
+    server:
+      'Verdeckt heißt verdeckt: Der Server hält jede Karte bis zum Aufdecken zurück, nicht einmal der Netzwerk-Tab eines Browsers zeigt eine Stimme vorher.',
+  },
+  trust: {
+    heading: 'Fakten, die du prüfen kannst',
+    items: [
+      {
+        label: 'Lizenz',
+        fact: 'AGPLv3',
+        text: 'Open Source, jede Zeile: der Raum, die API und diese Seite.',
+        link: {
+          text: 'Quellcode auf GitHub',
+          href: 'https://github.com/jkrumm/free-planning-poker',
+        },
+      },
+      {
+        label: 'Deine Daten',
+        fact: 'Keine Cookies',
+        text: 'Umami zählt Besuche ohne Cookie. Der Verlauf kennt Plätze nach Nummer, nie nach Namen.',
+        link: {
+          text: 'Was gespeichert wird',
+          href: '/privacy',
+        },
+      },
+      {
+        label: 'Sprachen',
+        fact: 'Sechs Sprachen',
+        text: 'Der Raum spricht Englisch, Deutsch, Spanisch, Französisch, Chinesisch und brasilianisches Portugiesisch.',
+        link: {
+          text: 'Sprachen im Raum',
+          href: '/docs/languages',
+        },
+      },
+      {
+        label: 'Hosting',
+        fact: 'Eine Compose-Datei',
+        text: 'Betreibe Raum, API und PostgreSQL auf deinem eigenen Server.',
+        link: {
+          text: 'Selbst hosten',
+          href: '/self-hosting',
+        },
       },
     ],
   },
-  open: {
-    heading: 'Open Source, und du kannst es selbst betreiben',
-    text: 'Free Planning Poker ist Open Source unter der AGPLv3. Raum, API und Datenbank laufen aus einer Compose-Datei auf deinem eigenen Server.',
-    repository: {
-      text: 'Quellcode auf GitHub',
-      href: 'https://github.com/jkrumm/free-planning-poker',
-    },
-    selfHosting: {
-      text: 'Selbst hosten mit einer Compose-Datei',
-      href: '/self-hosting',
-    },
-    licence: {
-      text: 'Die Lizenz',
-      href: '/imprint#license',
-    },
+  depth: {
+    heading: 'Gemacht für echte Sprintplanung',
+    description: 'Was ein Team nach der ersten Runde braucht.',
+    items: [
+      {
+        title: 'Jeder gängige Kartensatz',
+        text: 'Fibonacci, modifizierte Fibonacci, T-Shirt-Größen und Zweierpotenzen. T-Shirt-Größen werden auf Zahlen abgebildet, so bleibt jedes Ergebnis vergleichbar.',
+      },
+      {
+        title: 'Plätze für das ganze Team',
+        text: 'Die Plätze werden kleiner, wenn sich der Tisch füllt, Zuschauer sehen zu, ohne abzustimmen, und wer abwesend ist, hält das Aufdecken nie auf.',
+      },
+      {
+        title: 'Eine Warteschlange von Themen',
+        text: 'Reih die Themen des Sprints auf, und ein Klick bringt den Tisch zum nächsten Thema.',
+      },
+      {
+        title: 'Zuhause auf dem Handy',
+        text: 'Der Tisch steht hochkant, deine Hand liegt unten, in Reichweite des Daumens.',
+      },
+      {
+        title: 'Auswertung deiner Runden',
+        text: 'Wie oft sich der Raum einig war, welche Karten gewonnen haben und wie weit die Karten auseinanderlagen.',
+      },
+      {
+        title: 'Ein Platz, der wartet',
+        text: 'Neu laden, ein schlafendes Handy oder eine neue Serverversion kosten dich nie deinen Platz oder deine Stimme.',
+      },
+    ],
+  },
+  free: {
+    heading: 'Kostenlos, und wo die Grenzen liegen',
+    description: 'Jedes Team bekommt denselben Tisch. Das sind seine Grenzen, alle.',
+    rows: [
+      {
+        what: 'Preis',
+        limit: 'Nichts. Es gibt keinen Bezahltarif.',
+      },
+      {
+        what: 'Runden und Räume',
+        limit: 'Keine Begrenzung',
+      },
+      {
+        what: 'Spieler',
+        limit: '{players} je Raum, dazu {spectators} Zuschauer',
+      },
+      {
+        what: 'Themen in der Warteschlange',
+        limit: 'Bis zu {topics} gleichzeitig',
+      },
+      {
+        what: 'Tracker-Anbindung',
+        limit: 'Keine. Füge eine Liste oder einen CSV-Export in die Warteschlange ein.',
+      },
+    ],
   },
   questionsTitle: 'Was Teams vor dem Start fragen',
   questions: [
@@ -230,24 +271,9 @@ export const landingDe: LandingWords = {
         'Nein. Öffne einen Raum und teile den Link; jede Person tippt einen Namen. Mehr wird nicht gefragt.',
     },
     {
-      question: 'Wie viele Personen passen in einen Raum?',
-      answer:
-        'Bis zu 30 Spieler und 20 Zuschauer. Wer das Meeting leitet, kann als Zuschauer dabei sein.',
-    },
-    {
-      question: 'Kann jemand meine Stimme vor dem Aufdecken sehen?',
-      answer:
-        'Nein. Der Server hält jede Karte bis zum Aufdecken verborgen, nicht einmal der Netzwerk-Tab eines Browsers zeigt die Stimme einer anderen Person.',
-    },
-    {
       question: 'Kann ich einen Raum privat halten?',
       answer:
         'Ja. Sperre ihn mit einem Passwort. Der Einladungslink enthält das Passwort; wer nur die Nummer oder den Namen hat, muss es eingeben.',
-    },
-    {
-      question: 'Können wir es auf unserem eigenen Server betreiben?',
-      answer:
-        'Ja. Eine Compose-Datei startet Raum, API und PostgreSQL. Die Seite zum Selbsthosten listet die Befehle.',
     },
     {
       question: 'Was wird über mich gespeichert?',
@@ -257,19 +283,13 @@ export const landingDe: LandingWords = {
   ],
   demo: {
     room: 'Team Alpha',
-    topic: 'Checkout: Mit gespeicherter Karte zahlen',
+    topic: 'Suche nach Kundennummer',
     queue: ['Sprintbericht als CSV exportieren', 'Dunkelmodus für die Einstellungen'],
-    topics: {
-      reveal: 'Suche nach Kundennummer',
-      grow: 'Quartalsplanung: Payment-Team',
-      decks: 'Onboarding-E-Mails für neue Teams',
-      invite: 'Versionshinweise in der App',
-    },
+    you: 'Du',
     slug: 'team-alpha',
-    password: 'orbit-42',
   },
   band: {
-    title: 'Deine nächste Schätzung beginnt hier',
-    text: 'Ein Klick, ein Link zum Teilen, kein Konto.',
+    title: 'Deine nächste Schätzung beginnt an diesem Tisch',
+    figure: 'Der Tisch vom Anfang der Seite, nach der zweiten Runde.',
   },
 }
