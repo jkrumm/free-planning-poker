@@ -46,6 +46,25 @@ const entries = async (
 /** The Room sheet's four segments as the dock's menu offers them, one entry each. */
 const SEGMENTS = ['phone-segment', 'phone-segment', 'phone-segment', 'phone-segment']
 
+describe('the menu of another person\u2019s seat', () => {
+  test('is one row of emoji that name the person, and Remove as its own item', async () => {
+    const { world, phone, close } = await pair(51)
+    const plate = phone.byId('table').querySelector('li[data-seat] [aria-haspopup="menu"]')!
+    await phone.click(plate)
+    const items = [...document.querySelectorAll<HTMLElement>('[role=menuitem]')]
+    const reactions = items.slice(0, -1)
+    expect(reactions.length).toBeGreaterThan(0)
+    for (const item of reactions) {
+      // The visible content is the emoji alone; the words stay as the accessible name.
+      expect(item.textContent?.trim()).toMatch(/^[^\p{L}]+$/u)
+      expect(item.getAttribute('aria-label')).toContain('Ben')
+    }
+    expect(items.at(-1)?.textContent).toBe('Remove Ben')
+    await press(world, 'Escape')
+    await close()
+  })
+})
+
 describe('below 700 px the room is a bar, a strip, the table and a dock', () => {
   test('the dock menu opens the Room sheet at People, Result, Topics and Insights', async () => {
     const { world, phone, close } = await pair(41)
