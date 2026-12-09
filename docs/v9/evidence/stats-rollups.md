@@ -4,7 +4,7 @@ Row `v9-stats-rollups`, 2026-11-22. What the row left open, as decided. Contract
 
 ## Metrics
 
-Every metric is named in `apps/api/src/db/stat-metrics.ts` with its dimension and unit. The day is the UTC date; a value is a whole number in a double; a metric with several dimension values is sparse (no count, no row).
+Every metric is named in `apps/api/src/core/stat-metrics.ts` with its dimension and unit. The day is the UTC date; a value is a whole number in a double; a metric with several dimension values is sparse (no count, no row).
 
 | Metric | Dimension | Unit | Counts |
 |-|-|-|-|

@@ -5,6 +5,7 @@
  * holds rooms of another origin is refused unless `allowOtherOrigins`. Every statement runs through `guarded`
  * and waits out an outage with `retryWhileDown`; each batch is idempotent, so a retried one adds nothing twice.
  */
+import { errorLine } from 'basalt-server/lifecycle'
 import { Data, Duration, Effect, ManagedRuntime } from 'effect'
 import { databaseLayer } from '../../db/client.ts'
 import { guarded, retryWhileDown } from '../../db/resilience.ts'
@@ -86,6 +87,7 @@ export class ImportRefused extends Data.TaggedError('ImportRefused')<{ readonly 
 /** The dump could not be read: not a v1 dump, not in UTC, or cut short. */
 class DumpUnreadable extends Data.TaggedError('DumpUnreadable')<{
   readonly cause: unknown
+  readonly message: string
 }> {}
 
 const batches = <T>(rows: readonly T[], size: number): T[][] => {
@@ -180,7 +182,8 @@ const importV1 = (options: ImportOptions) => {
           readV1(
             dumpStream({ name: options.dump.name ?? '', stream: () => options.dump.stream() }),
           ),
-        catch: (cause) => new DumpUnreadable({ cause }),
+        catch: (cause) =>
+          new DumpUnreadable({ cause, message: `the dump is unreadable: ${errorLine(cause)}` }),
       }),
     )
     const planned = yield* timed(
