@@ -62,6 +62,10 @@ export function createApp(deps: {
         return status(200, { status: state, version, reasons: [...reasons] })
       },
     )
+    .head('/health', async () => {
+      const { status: state } = await deps.health()
+      return new Response(null, { status: state === 'draining' ? 503 : 200 })
+    })
     .get('/version', { response: t.Object({ version: t.String(), commit: t.String() }) }, () => ({
       version: deps.build.version,
       commit: deps.build.commit,
