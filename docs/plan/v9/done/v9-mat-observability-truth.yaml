@@ -6,6 +6,8 @@ seat:
 needs:
   - v9-mat-telemetry-names
   - v9-mat-v1-docs-out
+issue: 6327
+outcome: done
 facts:
   why: |-
     docs/observability.md (300 lines) and docs/error-handling-patterns.md teach the extra bag, recordError below a boundary and 'put the context into the message', which .claude/rules/telemetry.md forbids; the severity tree's only copy is a five-line block there (audit-docs.md F3, audit-telemetry.md F1).
