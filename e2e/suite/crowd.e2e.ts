@@ -30,10 +30,9 @@ test('thirty players in one room vote and reveal', async ({ room }) => {
       vote(first, cardOf(0)),
       ...crowd.map((seat, index) => seat.vote(cardOf(index + 1))),
     ])
-    await expect(first.page.getByTestId('vote-meter')).toContainText('30 of 30')
     await expect(first.page.locator('[data-testid=seat][data-state=voted]')).toHaveCount(CROWD)
 
-    await first.page.getByTestId('reveal').click()
+    await reveal(first, CROWD)
     await expectRevealed(first.page)
     await expect(first.page.locator('[data-testid=seat][data-state=revealed]')).toHaveCount(CROWD)
     for (const label of cards)

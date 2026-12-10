@@ -11,6 +11,7 @@ import {
   type BrowserContextOptions,
   type Locator,
   type Page,
+  type TestInfo,
 } from '@playwright/test'
 
 export { expect }
@@ -21,6 +22,8 @@ export type Seat = {
   readonly page: Page
   /** Every frame this page received on any WebSocket, in order, as text. */
   readonly frames: string[]
+  /** What went over this page's sockets, both ways, with the time of each: attached to a failed test. */
+  readonly wire: string[]
 }
 
 export type RoomOptions = {
@@ -58,14 +61,52 @@ async function newSeat(
   opened.push(context)
   const page = await context.newPage()
   const frames: string[] = []
+  const wire: string[] = []
+  const note = (line: string) => wire.push(`${new Date().toISOString()} ${line}`)
+  const asText = (payload: string | Buffer) =>
+    typeof payload === 'string' ? payload : payload.toString('utf8')
+  let sockets = 0
   page.on('websocket', (socket) => {
-    socket.on('framereceived', (frame) => {
-      frames.push(
-        typeof frame.payload === 'string' ? frame.payload : frame.payload.toString('utf8'),
+    const id = ++sockets
+    note(`socket ${id} opened`)
+    socket.on('framesent', ({ payload }) => note(`socket ${id} > ${asText(payload).slice(0, 300)}`))
+    socket.on('framereceived', ({ payload }) => {
+      frames.push(asText(payload))
+      note(`socket ${id} < ${asText(payload).slice(0, 300)}`)
+    })
+    socket.on('socketerror', (error) => note(`socket ${id} error: ${error}`))
+    socket.on('close', () => note(`socket ${id} closed`))
+  })
+  page.on('console', (message) => note(`console ${message.type()}: ${message.text()}`))
+  return { name, context, page, frames, wire }
+}
+
+/** What a failed test's page said: the connection, the round and any notice or question, then what went over the wire. */
+const reportOf = async (seat: Seat): Promise<string> => {
+  const shown = await seat.page
+    .evaluate(() => {
+      const of = (id: string) =>
+        Array.from(document.querySelectorAll(`[data-testid=${id}]`), (element) => ({
+          id,
+          status: element.getAttribute('data-status'),
+          state: element.getAttribute('data-state'),
+          text: element.textContent?.slice(0, 200),
+        }))
+      return ['status', 'round', 'vote-meter', 'notice', 'room-notice', 'confirm-reveal'].flatMap(
+        of,
       )
     })
-  })
-  return { name, context, page, frames }
+    .catch((error: unknown) => String(error))
+  return [JSON.stringify(shown, null, 2), ...seat.wire].join('\n')
+}
+
+/** Attaches each seat's report once. A test with a stack of its own calls it before that stack goes. */
+export const attachReports = async (testInfo: TestInfo, seats: readonly Seat[]) => {
+  for (const seat of seats) {
+    const name = `wire ${seat.name}`
+    if (testInfo.attachments.some((attachment) => attachment.name === name)) continue
+    await testInfo.attach(name, { body: await reportOf(seat) })
+  }
 }
 
 const take = async (seat: Seat) => {
@@ -88,12 +129,18 @@ export const openPanel = async (page: Page, panel: string) => {
 }
 
 export const test = base.extend<Fixtures>({
-  room: async ({ browser }, provide) => {
+  room: async ({ browser }, provide, testInfo) => {
     const opened: BrowserContext[] = []
+    const taken: Seat[] = []
+    const seatFor = async (...args: Parameters<typeof newSeat>) => {
+      const seat = await newSeat(...args)
+      taken.push(seat)
+      return seat
+    }
     await provide(async (count, options = {}) => {
       const { contextOptions, names, baseURL = BASE } = options
       const nameOf = (index: number) => names?.[index] ?? `Seat ${index + 1}`
-      const first = await newSeat(browser, opened, nameOf(0), baseURL, contextOptions)
+      const first = await seatFor(browser, opened, nameOf(0), baseURL, contextOptions)
       // The first seat creates the room the way a person does: /room/new, which replaces itself with the room's address.
       await first.page.goto('/room/new')
       await first.page.waitForURL(
@@ -103,7 +150,7 @@ export const test = base.extend<Fixtures>({
       await take(first)
       const seats: Seat[] = [first]
       const join: Room['join'] = async (name, joinOptions = {}) => {
-        const seat = await newSeat(
+        const seat = await seatFor(
           browser,
           opened,
           name,
@@ -122,6 +169,7 @@ export const test = base.extend<Fixtures>({
       for (const seat of seats) await expectSeated(seat.page, count)
       return { slug, seats, join }
     })
+    if (testInfo.status !== testInfo.expectedStatus) await attachReports(testInfo, taken)
     await Promise.all(opened.map((context) => context.close()))
   },
 })

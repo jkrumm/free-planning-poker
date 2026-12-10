@@ -82,8 +82,7 @@ test('a spectator edits the topic, reveals, re-votes, settles on the table and m
 
   await vote(a, '3')
   await vote(b, '8')
-  await expect(watcher.page.getByTestId('vote-meter')).toContainText('2 of 2')
-  await watcher.page.getByTestId('reveal').click()
+  await reveal(watcher, 2)
   await everyone(seats, ({ page }) => expectRevealed(page))
   await watcher.page.getByTestId('revote').click()
   await everyone(seats, ({ page }) => expectVoting(page))
