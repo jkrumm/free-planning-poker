@@ -3,7 +3,7 @@
  * client's view (another seat's card hidden until the reveal) change by the same code.
  */
 import type { Card } from '../decks.ts'
-import type { Event, RoundId, RoundView } from '../protocol/types.ts'
+import type { Event, RoundId, RoundView, Seat } from '../protocol/types.ts'
 import type { DomainEvent, PokerState, Round } from '../state.ts'
 import type { SeatIndex } from '../values.ts'
 
@@ -11,6 +11,24 @@ type RoundOf<C> = Omit<RoundView, 'votes'> & {
   readonly votes: readonly { readonly seat: SeatIndex; readonly card: C }[]
 }
 type Rounds<C> = { readonly current: RoundId; readonly rounds: readonly RoundOf<C>[] }
+
+/** The round with this id, in the server's state or a view; the current one is `activity.current`. */
+export const roundOf = <R extends { readonly id: RoundId }>(
+  activity: { readonly rounds: readonly R[] },
+  id: RoundId,
+): R | undefined => activity.rounds.find((round) => round.id === id)
+
+/** Every active player has a card, and there is at least one. Away and disconnected seats never block. */
+export function allActiveVoted(
+  { seats }: { readonly seats: readonly Seat[] },
+  round: { readonly votes: readonly { readonly seat: Seat['index'] }[] },
+): boolean {
+  const active = seats.filter((seat) => seat.role === 'player' && seat.presence === 'active')
+  return (
+    active.length > 0 &&
+    active.every((seat) => round.votes.some((vote) => vote.seat === seat.index))
+  )
+}
 
 /**
  * Applies an event to the rounds; the server's (cards known) and a view's (other seats' cards hidden) differ only in
@@ -77,7 +95,7 @@ export function evolveRounds<C extends Card | null>(
       }))
     case 'poker.revealed': {
       const { round: id, at, votes } = event.payload
-      const revealed = part.rounds.find((round) => round.id === id)
+      const revealed = roundOf(part, id)
       if (revealed === undefined) return part
       return {
         current: part.current,
@@ -122,7 +140,7 @@ export function evolveRounds<C extends Card | null>(
 function clearedAfter(poker: PokerState, event: DomainEvent): readonly SeatIndex[] {
   const cleared = poker.cleared ?? []
   const takenFrom = (seat: SeatIndex): readonly SeatIndex[] => {
-    const round = poker.rounds.find((candidate) => candidate.id === poker.current)
+    const round = roundOf(poker, poker.current)
     const held = round?.state === 'voting' && round.votes.some((vote) => vote.seat === seat)
     return held ? [...cleared, seat] : cleared
   }

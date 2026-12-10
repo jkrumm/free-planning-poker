@@ -4,8 +4,8 @@
  * keeps it from its own command with `withOwnVote`.
  */
 import type { Card } from './decks.ts'
-import { evolveKernel } from './kernel/kernel.evolve.ts'
-import { evolveRounds } from './poker/poker.evolve.ts'
+import { activeTopic as activeTopicOf, evolveKernel } from './kernel/kernel.evolve.ts'
+import { allActiveVoted, evolveRounds, roundOf } from './poker/poker.evolve.ts'
 import type { Event, Presence, RoundId, RoundView, Seat, Topic, View } from './protocol/types.ts'
 
 export function evolveView(view: View, event: Event): View {
@@ -40,7 +40,7 @@ export function withOwnVote(view: View, round: RoundId, card: Card): View {
 // Selectors.
 
 export const currentRound = (view: View): RoundView => {
-  const round = view.activity.rounds.find((candidate) => candidate.id === view.activity.current)
+  const round = roundOf(view.activity, view.activity.current)
   if (round === undefined) throw new Error('a view has a current round')
   return round
 }
@@ -48,8 +48,7 @@ export const currentRound = (view: View): RoundView => {
 export const ownSeat = (view: View): Seat | undefined =>
   view.seats.find((seat) => seat.index === view.self)
 
-export const activeTopicOf = (view: View): Topic | undefined =>
-  view.topics.find((topic) => topic.state === 'active')
+export { activeTopicOf }
 
 /** The latest round of a topic: what `poker.settle` and `poker.revote` name. */
 export const latestRound = (view: View, topic: Topic['id']): RoundView | undefined =>
@@ -84,7 +83,7 @@ export type RoundStatus = {
   readonly voted: number
   /** The active players a reveal would cut off. */
   readonly thinking: number
-  /** Every active player has a card, and there is at least one: the server's automatic reveal (poker.decide.ts). */
+  /** `allActiveVoted`, the condition of the server's automatic reveal. */
   readonly everyoneVoted: boolean
   /** The bar names who is missing: 20 s into a voting round in which some have voted and some have not. */
   readonly missing: boolean
@@ -105,14 +104,13 @@ export function roundStatus(view: View, now: number): RoundStatus {
     .map((seat) => ({ seat, voted: votedIn(round, seat) }))
     .filter((voter) => voter.voted || voter.seat.presence !== 'gone')
   const voted = voters.filter((voter) => voter.voted).length
-  const active = view.seats.filter((seat) => seat.role === 'player' && seat.presence === 'active')
   const topic = activeTopicOf(view)
   return {
     phase: phaseOf(round),
     voters,
     voted,
     thinking: voters.filter((voter) => !voter.voted && voter.seat.presence === 'active').length,
-    everyoneVoted: active.length > 0 && active.every((seat) => votedIn(round, seat)),
+    everyoneVoted: allActiveVoted(view, round),
     missing:
       round.state === 'voting' &&
       now - round.startedAt >= MISSING_AFTER_MS &&

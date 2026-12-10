@@ -4,6 +4,7 @@
  */
 import { findCard } from './decks.ts'
 import { activeTopic, openTopics, seatedIn } from './kernel/kernel.evolve.ts'
+import { roundOf } from './poker/poker.evolve.ts'
 import { LIMITS } from './protocol/names.ts'
 import type { RoomState } from './state.ts'
 
@@ -58,7 +59,7 @@ export function check(state: RoomState): string[] {
 
   // Rounds.
   const { rounds, current } = state.activity
-  const now = rounds.find((round) => round.id === current)
+  const now = roundOf(state.activity, current)
   if (now === undefined) fail('the current round is missing')
   else if (now.topic !== activeTopic(state)?.id)
     fail('the current round is not on the active topic')

@@ -8,6 +8,7 @@
  */
 import { seatOf as seatIn } from '../kernel/kernel.evolve.ts'
 import { cleanSeatName, normaliseSeatName } from '../names.ts'
+import { roundOf } from '../poker/poker.evolve.ts'
 import { project, tookBack } from '../project.ts'
 import { CLOSE_CODES, pauseReason, PROTOCOL_VERSION } from '../protocol/names.ts'
 import { CmdFrameSchema, FxFrameSchema, HelloFrameSchema } from '../protocol/schema.ts'
@@ -326,7 +327,7 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
   }
 
   function startTimers(room: Live) {
-    const round = room.state.activity.rounds.find((r) => r.id === room.state.activity.current)
+    const round = roundOf(room.state.activity, room.state.activity.current)
     if (round === undefined || round.state !== 'voting') return
     if (round.countdown !== null)
       run(room, {
@@ -727,7 +728,7 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
     if (lost !== undefined) {
       if (!back(room, lost.index)) return refuse(conn, SOCKET_CLOSE.tryLater)
       const token = mint(room, lost.index, room.secrets.get(lost.index)?.votedOn ?? null)
-      const round = room.state.activity.rounds.find((r) => r.id === room.state.activity.current)
+      const round = roundOf(room.state.activity, room.state.activity.current)
       if (round?.state === 'voting' && round.votes.some((vote) => vote.seat === lost.index))
         seatStep(room, lost.index, { type: 'poker.clearVote', payload: { round: round.id } })
       return welcomeSeat(room, conn, lost.index, token)
@@ -849,7 +850,7 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
    */
   function tellHeld(room: Live, conn: Conn, index: SeatIndex, round: RoundId) {
     const { activity } = room.state
-    const current = activity.rounds.find((candidate) => candidate.id === activity.current)
+    const current = roundOf(activity, activity.current)
     if (current === undefined || current.id !== round || current.state !== 'voting') return
     const card = current.votes.find((vote) => vote.seat === index)?.card.label ?? null
     send(conn, { frame: 'own', round, card })
