@@ -1,4 +1,5 @@
 import type { ClientStatus } from '@fpp/room-client'
+import { ownSeat } from '@fpp/room-core/view'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { useNavigate } from '@tanstack/react-router'
@@ -238,7 +239,7 @@ export function RoomShell(props: {
     slug: props.slug,
     state,
     view,
-    self: view?.seats.find((seat) => seat.index === view.self),
+    self: view === null ? undefined : ownSeat(view),
     room,
     run,
     leaveForHome,

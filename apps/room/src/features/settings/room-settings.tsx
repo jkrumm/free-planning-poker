@@ -1,4 +1,5 @@
 import { type Command, type TimerSeconds, type View } from '@fpp/room-core/types'
+import { currentRound } from '@fpp/room-core/view'
 import { plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { FormField, FormSection } from 'basalt-ui/controls'
@@ -22,8 +23,7 @@ function Group(props: { readonly view: View; readonly run: (command: Command) =>
   const { settings } = props.view.room
   const set = (payload: Extract<Command, { type: 'room.setSettings' }>['payload']) =>
     void props.run({ type: 'room.setSettings', payload })
-  const { activity } = props.view
-  const roundDeck = activity.rounds.find((round) => round.id === activity.current)?.deck ?? null
+  const roundDeck = currentRound(props.view).deck
   const countdowns = COUNTDOWNS.includes(settings.revealCountdown)
     ? COUNTDOWNS
     : [...COUNTDOWNS, settings.revealCountdown].toSorted((a, b) => a - b)

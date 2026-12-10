@@ -2,7 +2,7 @@
  * `@fpp/room-client`: the headless client of a room. No React, no DOM; its ports are a WebSocket constructor,
  * storage, timers, window signals and an optional lookup. The development bots are the entry `@fpp/room-client/bots`.
  */
-export { createRoomClient, EFFECT_TTL_MS } from './client.ts'
+export { createRoomClient, EFFECT_TTL_MS, INITIAL } from './client.ts'
 export type {
   ClientStatus,
   CommandResult,

@@ -4,7 +4,7 @@
  * the commands still waiting for an answer, and the seat's secret. It touches the world only through its ports.
  * The figures `connection.svg` and `entry.svg` are this file as a picture.
  */
-import { evolveView, withOwnVote } from '@fpp/room-core/view'
+import { currentRound, evolveView, withOwnVote } from '@fpp/room-core/view'
 import {
   CLOSE_CODES,
   findCard,
@@ -149,7 +149,8 @@ type Entry = {
 
 type CodeSource = 'link' | 'recent' | 'typed'
 
-const INITIAL: RoomClientState = {
+/** The state before the first welcome, and what a page shows before it has a client. */
+export const INITIAL: RoomClientState = {
   status: 'connecting',
   view: null,
   seq: 0,
@@ -256,8 +257,9 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
       return pendingVote.card === null
         ? null
         : { round: pendingVote.round, card: pendingVote.card, pending: true }
-    const round = view?.activity.rounds.find((candidate) => candidate.id === view.activity.current)
-    if (confirmed === null || round?.id !== confirmed.round || round.state !== 'voting') return null
+    if (confirmed === null || view === null) return null
+    const round = currentRound(view)
+    if (round.id !== confirmed.round || round.state !== 'voting') return null
     return { round: round.id, card: confirmed.card, pending: false }
   }
 
@@ -685,8 +687,8 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
 
   /** The card a welcome shows as the seat's own is the room's: another tab may have changed or cleared it since. */
   function adoptOwn(view: View, cleared: boolean) {
-    const round = view.activity.rounds.find((candidate) => candidate.id === view.activity.current)
-    if (round?.state !== 'voting') return
+    const round = currentRound(view)
+    if (round.state !== 'voting') return
     const card = round.votes.find((vote) => vote.seat === view.self)?.card?.label
     if (card !== undefined) return learn(round.id, card)
     // Gone from the room: forgotten if it was taken back, or if this tab only learnt it and so would never send it.
@@ -711,8 +713,8 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     publishPending()
     const mine = confirmed
     if (mine === null || !mine.sent || latestVote !== null) return
-    const round = view.activity.rounds.find((candidate) => candidate.id === view.activity.current)
-    if (round?.id !== mine.round || round.state !== 'voting') return
+    const round = currentRound(view)
+    if (round.id !== mine.round || round.state !== 'voting') return
     if (round.votes.some((vote) => vote.seat === view.self)) return
     void send({ type: 'poker.vote', payload: { round: mine.round, card: mine.card } })
   }

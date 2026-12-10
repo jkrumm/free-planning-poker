@@ -4,7 +4,7 @@
  * keeps it from its own command with `withOwnVote`.
  */
 import type { Card } from './decks.ts'
-import { activeTopic as activeTopicOf, evolveKernel } from './kernel/kernel.evolve.ts'
+import { activeTopic as activeTopicOf, evolveKernel, openTopics } from './kernel/kernel.evolve.ts'
 import { allActiveVoted, evolveRounds, roundOf } from './poker/poker.evolve.ts'
 import type { Event, Presence, RoundId, RoundView, Seat, Topic, View } from './protocol/types.ts'
 
@@ -48,7 +48,7 @@ export const currentRound = (view: View): RoundView => {
 export const ownSeat = (view: View): Seat | undefined =>
   view.seats.find((seat) => seat.index === view.self)
 
-export { activeTopicOf }
+export { activeTopicOf, openTopics }
 
 /** The latest round of a topic: what `poker.settle` and `poker.revote` name. */
 export const latestRound = (view: View, topic: Topic['id']): RoundView | undefined =>
