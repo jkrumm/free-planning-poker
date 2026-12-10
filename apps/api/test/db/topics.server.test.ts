@@ -1,0 +1,124 @@
+/**
+ * A queue change joins the transaction of its caller: the history writes a room's queue inside one `transact`, and
+ * `writeQueue` must not open a transaction of its own, which Postgres runs as a SAVEPOINT pair under the caller's.
+ * The transaction controls are read from the spans the SQL client opens for them.
+ */
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { sql } from 'drizzle-orm'
+import * as Context from 'effect/Context'
+import * as Effect from 'effect/Effect'
+import * as Tracer from 'effect/Tracer'
+import { createRoom } from '../../src/db/rooms.ts'
+import { transact } from '../../src/db/run.ts'
+import { rowsOf } from '../../src/db/sql.ts'
+import { type QueueTopic, writeQueue } from '../../src/db/topics.ts'
+import { Db } from '../../src/db/client.ts'
+import { type TestDb, startDb } from '../db.ts'
+
+let db: TestDb
+
+beforeAll(async () => {
+  db = await startDb()
+}, 60_000)
+
+afterAll(async () => {
+  await db?.stop()
+})
+
+/** The transaction controls the SQL client opens: `BEGIN`, `SAVEPOINT`, `RELEASE SAVEPOINT`, `COMMIT`, `ROLLBACK`. */
+const CONTROLS = [
+  'BEGIN',
+  'COMMIT',
+  'ROLLBACK',
+  'SAVEPOINT',
+  'RELEASE SAVEPOINT',
+  'ROLLBACK TO SAVEPOINT',
+]
+
+/** Records every span the program opens, with the attributes set on it. */
+const recording = () => {
+  const spans: Tracer.Span[] = []
+  const tracer = Tracer.make({
+    span: (options) => {
+      const span: Tracer.Span = {
+        _tag: 'Span',
+        name: options.name,
+        spanId: crypto.randomUUID(),
+        traceId: crypto.randomUUID(),
+        parent: options.parent,
+        annotations: Context.empty(),
+        status: { _tag: 'Started', startTime: options.startTime },
+        attributes: new Map(),
+        links: [],
+        sampled: options.sampled,
+        kind: options.kind,
+        end: () => {},
+        attribute: (key, value) => {
+          span.attributes.set(key, value)
+        },
+        event: () => {},
+        addLinks: () => {},
+      }
+      spans.push(span)
+      return span
+    },
+  })
+  return { tracer, spans }
+}
+
+/** The transaction controls among the operations of `spans`, in the order they opened. */
+const controlsOf = (spans: readonly Tracer.Span[]) =>
+  spans
+    .map((span) => span.attributes.get('db.operation.name'))
+    .filter((operation): operation is string => CONTROLS.includes(operation as string))
+
+const queued = (id: string, position: number): QueueTopic => ({
+  id,
+  position,
+  title: `Topic ${id}`,
+  url: null,
+  source: null,
+  externalId: null,
+  externalKey: null,
+  externalSite: null,
+  state: 'queued',
+})
+
+const storedTopics = (roomId: number) =>
+  db.run(
+    Effect.gen(function* () {
+      const client = yield* Db
+      return rowsOf<{ id: string }>(
+        yield* client.execute(
+          sql`SELECT id FROM fpp.topic WHERE room_id = ${roomId} ORDER BY position`,
+        ),
+      )
+    }),
+  )
+
+describe('a queue change', () => {
+  test("runs inside its caller's transaction: one BEGIN and no SAVEPOINT", async () => {
+    const roomId = await db.run(createRoom())
+    const first = crypto.randomUUID()
+    const { tracer, spans } = recording()
+    const program = transact(writeQueue({ roomId, topics: [queued(first, 0)], removed: [] }))
+    await db.run(Effect.withTracer(program, tracer))
+    const controls = controlsOf(spans)
+    expect(controls.filter((operation) => operation.includes('SAVEPOINT'))).toEqual([])
+    expect(controls.filter((operation) => operation === 'BEGIN')).toHaveLength(1)
+    expect((await storedTopics(roomId)).map((row) => row.id)).toEqual([first])
+  })
+
+  test('a removal of an unplayed queued topic issues no SAVEPOINT either', async () => {
+    const roomId = await db.run(createRoom())
+    const [kept, removed] = [crypto.randomUUID(), crypto.randomUUID()]
+    await db.run(
+      transact(writeQueue({ roomId, topics: [queued(kept, 0), queued(removed, 1)], removed: [] })),
+    )
+    const { tracer, spans } = recording()
+    const program = transact(writeQueue({ roomId, topics: [], removed: [removed] }))
+    await db.run(Effect.withTracer(program, tracer))
+    expect(controlsOf(spans).filter((operation) => operation.includes('SAVEPOINT'))).toEqual([])
+    expect((await storedTopics(roomId)).map((row) => row.id)).toEqual([kept])
+  })
+})
