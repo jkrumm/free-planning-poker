@@ -1,0 +1,3 @@
+kind: Fixed
+body: 'A locked room no longer shows empty Lock and Room address headings in its settings.'
+time: 2026-12-10T10:58:00.000000+01:00
