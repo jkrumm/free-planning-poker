@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { checkTimes, hostSlack, parseJunit } from './unit-times.ts'
+import { checkTimes, parseJunit, slowest } from './unit-times.ts'
 
 // A file's suite as bun writes it with --parallel: name and file are the path, a describe block's suite nests inside.
 const suite = (file: string, time: string) =>
@@ -63,14 +63,10 @@ describe('the unit tier times', () => {
     ])
   })
 
-  test('multiplies the limit on a host with more processes than cores, and in CI', () => {
-    expect(hostSlack({ ci: false, load: 4, cores: 12 })).toBe(1)
-    expect(hostSlack({ ci: false, load: 9, cores: 12 })).toBe(1.5)
-    expect(hostSlack({ ci: false, load: 30, cores: 12 })).toBe(5)
-    expect(hostSlack({ ci: true, load: 1, cores: 4 })).toBe(3)
+  test('multiplies the limit by the CI slack', () => {
     expect(checkTimes({ xml: XML, exempt: EXEMPT, slack: 2.5, rerun: () => 7 })).toEqual([])
     expect(checkTimes({ xml: XML, exempt: EXEMPT, slack: 1.1, rerun: () => 3.4 })).toEqual([
-      'src/slow.test.ts: 3.4 s (limit 3 s, × 1.1 on this host)',
+      'src/slow.test.ts: 3.4 s (limit 3 s, × 1.1 in CI)',
     ])
   })
 
@@ -86,35 +82,62 @@ describe('the unit tier times', () => {
     ])
   })
 
-  const script = (xml: string, stepHost = false) => {
+  test('names the five slowest files with their limits, slowest first', () => {
+    const xml = report(
+      suite('src/a.test.ts', '1'),
+      suite('src/b.test.ts', '7'),
+      suite('src/c.test.ts', '2'),
+      suite('src/d.test.ts', '6'),
+      suite('src/e.test.ts', '4'),
+      suite('src/f.test.ts', '5'),
+      suite('src/exempt.test.ts', '8'),
+    )
+    expect(slowest(xml, EXEMPT)).toEqual([
+      '8.0 s  src/exempt.test.ts (limit 8 s)',
+      '7.0 s  src/b.test.ts (limit 3 s)',
+      '6.0 s  src/d.test.ts (limit 3 s)',
+      '5.0 s  src/f.test.ts (limit 3 s)',
+      '4.0 s  src/e.test.ts (limit 3 s)',
+    ])
+  })
+
+  // The environment is the test's own, without the variables the gate reads, so that this file passes in CI and on a step host.
+  const script = (xml: string, env: Record<string, string> = {}) => {
     const dir = mkdtempSync(join(tmpdir(), 'fpp-unit-times-'))
     try {
       const path = join(dir, 'unit.xml')
       writeFileSync(path, xml)
-      // The environment is the test's own, so that this file passes on a step host too (where the variable is set).
-      const { FACTORY_STEP_CORES: _stepCores, ...env } = process.env
+      const { CI: _ci, FACTORY_STEP_CORES: _stepCores, ...rest } = process.env
       return Bun.spawnSync([process.execPath, join(import.meta.dir, 'unit-times.ts'), path], {
-        env: stepHost ? { ...env, FACTORY_STEP_CORES: '4' } : env,
+        env: { ...rest, ...env },
       })
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
   }
 
-  test('the script exits 1 and names the slow file and its time', () => {
+  test('in CI the script exits 1 and names the slow file and its time', () => {
     // No such file, so its run alone fails at once.
-    const run = script(report(suite('scripts/no-such-file.test.ts', '340')))
+    const run = script(report(suite('scripts/no-such-file.test.ts', '340')), { CI: 'true' })
     expect(run.exitCode).toBe(1)
     expect(run.stderr.toString()).toContain('scripts/no-such-file.test.ts: 340.0 s (limit 3 s')
   })
 
+  test('on the mini the script exits 0 and prints the slow file with its limit', () => {
+    const run = script(report(suite('scripts/no-such-file.test.ts', '340')))
+    expect(run.exitCode).toBe(0)
+    expect(run.stdout.toString()).toContain('340.0 s  scripts/no-such-file.test.ts (limit 3 s)')
+  })
+
   test('the script skips the limits on a step host, whose speed it cannot know', () => {
-    const run = script(report(suite('scripts/no-such-file.test.ts', '340')), true)
+    const run = script(report(suite('scripts/no-such-file.test.ts', '340')), {
+      FACTORY_STEP_CORES: '4',
+    })
     expect(run.exitCode).toBe(0)
     expect(run.stdout.toString()).toContain('skipped on a step host')
   })
 
-  test('the script exits 0 when every file is within the limit', () => {
-    expect(script(report(suite('scripts/quick.test.ts', '2.9'))).exitCode).toBe(0)
+  test('the script exits 0 in CI when every file is within the limit', () => {
+    expect(script(report(suite('scripts/quick.test.ts', '2.9')), { CI: 'true' }).exitCode).toBe(0)
   })
 })
