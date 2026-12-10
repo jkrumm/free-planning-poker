@@ -1,7 +1,8 @@
 /**
  * What every result panel says the same way: the formats of its figures, the marks of a card, the sentence on who
  * should talk, the table of who voted what (one row per played card: a bar at its start, the card as a small card
- * with its count, the names wrapped beside it), and the card of the people who watch.
+ * with its count, the names wrapped beside it, and before the reveal a second one of the players still missing), and
+ * the card of the people who watch.
  */
 import { memo, useMemo } from 'react'
 import { Coffee } from 'lucide-react'
@@ -80,8 +81,10 @@ export const BAR = { talk: 'warn', offer: 'accent', none: 'neutral' } as const
 
 type Row = {
   readonly id: string
-  /** The card's face as it prints it ("?" stays "?"); `null` for the cards that still lie face down. */
+  /** The card's face as it prints it ("?" stays "?"); `null` for the cards that still lie face down, or none. */
   readonly face: string | null
+  /** Nobody's card yet: the row of the players still missing, drawn as an empty place. */
+  readonly open?: true
   /** How many played it, as the small count beside the card. */
   readonly count: string
   /**
@@ -109,8 +112,9 @@ const LINE = { first: 34, more: 34 }
  * Who voted what: one row per played card, low to high. The row starts with a bar (the people who should talk, a
  * card the room is offered or has decided on, or a quiet one), then the card as a small card with its count; the
  * names stand beside it and wrap where a group is large. While the reveal plays each row arrives with its first
- * card. Before the reveal the table is one row: a card's back, how many lie on the table, and who played them. On a
- * narrow box a row is one line high.
+ * card. Before the reveal there are two lists of one row each, an empty one not drawn: a card's back, how many lie on
+ * the table and who played them; then an empty place, how many are missing and who they are, under a head of its own.
+ * On a narrow box a row is one line high.
  */
 export function useVoters({
   result,
@@ -125,9 +129,26 @@ export function useVoters({
   readonly decided: string | null
   readonly compact: boolean
   readonly delayOf: ((label: string) => number | undefined) | null
-}) {
+}): readonly Voters[] {
   const words = messages.result
   const { list, number } = useFormats(messages.locale)
+  // A host with no word for it lists only who has voted.
+  const heading = words?.missing
+  const waited: Row[] = useMemo(() => {
+    if (heading === undefined || result.missing.length === 0) return []
+    const count = result.missing.length
+    return [
+      {
+        id: 'missing',
+        face: null,
+        open: true,
+        count: number.format(count),
+        reads: messages.tally({ label: heading, count }),
+        names: list.format(result.missing),
+        tone: null,
+      },
+    ]
+  }, [result, heading, messages, list, number])
   const rows: Row[] = useMemo(() => {
     if (words === undefined) return []
     if (!result.revealed)
@@ -156,7 +177,47 @@ export function useVoters({
       }
     })
   }, [result, decided, words, messages, list, number])
-  const columns = useMemo(
+  const columns = useColumns(words, words?.names, compact)
+  const waitedColumns = useColumns(words, heading, compact)
+  const shared = {
+    getRowId: (row: Row) => row.id,
+    // Under the table (a phone) the row keeps the sheet the table derives from its columns.
+    ...(compact ? {} : { onRowActivate: noRowSheet }),
+    mode: { kind: 'client' },
+    phone: 'scroll',
+    rowHeight: compact ? 'dense' : 'normal',
+    contextMenu: false,
+    bodyRows: 1,
+  } as const
+  const played = useDataTable({
+    ...shared,
+    id: 'result',
+    label: words?.whoVotedWhat ?? messages.table,
+    columns,
+    data: rows,
+    rowTone: (row) => (row.tone === null ? undefined : BAR[row.tone]),
+    enterDelay: delayOf === null ? undefined : (row) => delayOf(row.id),
+    empty:
+      rows.length > 0 || words === undefined ? null : { cause: words.waiting, when: () => true },
+  })
+  const open = useDataTable({
+    ...shared,
+    id: 'result-missing',
+    label: heading ?? messages.table,
+    columns: waitedColumns,
+    data: waited,
+  })
+  if (waited.length === 0) return [played]
+  return rows.length === 0 ? [open] : [played, open]
+}
+
+/** The two columns of a list: the card with its count, and the names under the list's heading. */
+function useColumns(
+  words: ResultMessages | undefined,
+  heading: string | undefined,
+  compact: boolean,
+) {
+  return useMemo(
     () =>
       words === undefined
         ? []
@@ -171,7 +232,9 @@ export function useVoters({
               text: (reads) => reads,
               render: (_, row) => (
                 <span className={compact ? styles.cardLine : styles.cardCell}>
-                  {row.face === null ? (
+                  {row.open === true ? (
+                    <span className={styles.chipNone} aria-hidden="true" />
+                  ) : row.face === null ? (
                     <span className={styles.chipBack} aria-hidden="true" />
                   ) : row.face === BREAK.label ? (
                     <span className={styles.chipGlyph} aria-hidden="true">
@@ -186,7 +249,7 @@ export function useVoters({
               ),
             }),
             c.cell('names', {
-              header: words.names,
+              header: heading ?? words.names,
               priority: 1,
               sort: false,
               width: NAMES,
@@ -197,47 +260,33 @@ export function useVoters({
               ),
             }),
           ],
-    [words, compact],
+    [words, heading, compact],
   )
-  return useDataTable({
-    id: 'result',
-    label: words?.whoVotedWhat ?? messages.table,
-    columns,
-    data: rows,
-    getRowId: (row) => row.id,
-    // Under the table (a phone) the row keeps the sheet the table derives from its columns.
-    ...(compact ? {} : { onRowActivate: noRowSheet }),
-    rowTone: (row) => (row.tone === null ? undefined : BAR[row.tone]),
-    mode: { kind: 'client' },
-    phone: 'scroll',
-    rowHeight: compact ? 'dense' : 'normal',
-    contextMenu: false,
-    enterDelay: delayOf === null ? undefined : (row) => delayOf(row.id),
-    empty:
-      rows.length > 0 || words === undefined ? null : { cause: words.waiting, when: () => true },
-    bodyRows: 1,
-  })
 }
 
 type Voters = DataTableInstance<Row>
 
-export function VotersTable({ table }: { readonly table: Voters }) {
-  return <DataTable table={table} />
+/** The lists one under another: the table of who voted what, or the two before the reveal. */
+export function VotersTable({ tables }: { readonly tables: readonly Voters[] }) {
+  return tables.map((table, at) => <DataTable key={at} table={table} />)
 }
 
-/** The table as a card's body slot, made outside the panels so no component is declared while one renders. */
+/** The lists as a card's body slot, made outside the panels so no component is declared while one renders. */
 export const votersIn =
-  (table: Voters): BoxSlot =>
-  () => <DataTable table={table} />
+  (tables: readonly Voters[]): BoxSlot =>
+  () => <VotersTable tables={tables} />
 
-/** The height the whole table will take, so a card does not grow while its rows arrive. */
-export const votersHeight = (result: Result) => {
+/** The height the lists will take, so a card does not grow while their rows arrive. */
+export const votersHeight = (result: Result, namesMissing: boolean) => {
   const head = 32
   // A line of names is 20 px high; a row of several keeps 8 px over and under them, and its rule.
   const row = (names: readonly string[]) => Math.max(40, nameLines(names, LINE).length * 20 + 17)
-  // Before the reveal the body is one row: who has a card on the table, or, while nobody has, the table's empty state
-  // (basalt-ui's, 96 px high) with the sentence that says what will stand here.
-  if (!result.revealed) return head + (result.voted.length === 0 ? 96 : row(result.voted))
+  // Before the reveal each list that holds somebody is a head and one row. With nobody in either it is the table's
+  // empty state (basalt-ui's, 96 px high) with the sentence that says what will stand here.
+  if (!result.revealed) {
+    const lists = [result.voted, namesMissing ? result.missing : []].filter((l) => l.length > 0)
+    return lists.length === 0 ? head + 96 : lists.reduce((sum, names) => sum + head + row(names), 0)
+  }
   return (
     head +
     Math.max(

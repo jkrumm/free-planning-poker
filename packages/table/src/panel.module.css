@@ -85,10 +85,12 @@ td:has(> .cardLine) {
   vertical-align: top;
 }
 
-/* The card: the face of a playing card, small, its value once in the middle; the back for cards still face down. */
+/* The card: the face of a playing card, small, its value once in the middle; the back for cards still face down, and
+ * an empty place for the cards still missing. */
 .chip,
 .chipGlyph,
-.chipBack {
+.chipBack,
+.chipNone {
   flex-shrink: 0;
   min-inline-size: var(--chip-w);
   block-size: var(--chip-h);
@@ -119,6 +121,13 @@ td:has(> .cardLine) {
 .chipBack {
   border-color: var(--fpp-card-face);
   background: var(--fpp-card-back);
+}
+
+.chipNone {
+  border-style: dashed;
+  border-color: var(--basalt-ink-muted);
+  background: transparent;
+  box-shadow: none;
 }
 
 /* The back's one diamond. */

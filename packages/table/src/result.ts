@@ -2,7 +2,12 @@
  * What a revealed round says, as data: one group per played card, low to high, with who played it, the figures of the
  * spread and the same figures for the room's earlier rounds. Pure: the table and every result panel read this one model.
  */
-import { type RoundFigures, type RoundSummary, summarize } from '@fpp/room-core/view'
+import {
+  type RoundFigures,
+  type RoundStatus,
+  type RoundSummary,
+  summarize,
+} from '@fpp/room-core/view'
 import { createFormat } from 'basalt-ui'
 import {
   SPECIAL_CARDS,
@@ -51,8 +56,10 @@ export type Result = {
   readonly voters: number
   /** The cards on the table so far, face down or up. */
   readonly cast: number
-  /** Who has a card on the table, in table order: all a panel may say of a round before the reveal. */
+  /** Who has a card on the table, in table order: with `missing`, all a panel may say of a round before the reveal. */
   readonly voted: readonly string[]
+  /** The players the round still waits for, in table order, as the count on the felt has them; none once revealed. */
+  readonly missing: readonly string[]
   readonly outcome: {
     readonly outcome: Outcome
     readonly low: string
@@ -84,13 +91,23 @@ export function resultOf(input: {
   readonly seats: readonly Seat[]
   /** A seat's place in the ring, the viewer first. */
   readonly orderOf: ReadonlyMap<SeatIndex, number>
+  /** Who the round counts, from `roundStatus`: no spectator, and a gone player only with a card. */
+  readonly voters: RoundStatus['voters']
 }): Result {
-  const { round, rounds, seats, orderOf } = input
+  const { round, rounds, seats, orderOf, voters: counted } = input
   const revealed = round.state === 'revealed'
   // Before the reveal the result stays empty: only a revealed round is summarized.
   const summary = revealed ? summarize(round) : null
   const hand: readonly Card[] = [...round.deck.cards, ...SPECIAL_CARDS]
   const nameOf = new Map(seats.map((seat) => [seat.index, seat.name]))
+  const inOrder = (indexes: readonly SeatIndex[]) =>
+    indexes
+      .toSorted((a, b) => (orderOf.get(a) ?? a) - (orderOf.get(b) ?? b))
+      .map((seat) => nameOf.get(seat) ?? '')
+  const voted = inOrder(round.votes.map((vote) => vote.seat))
+  const missing = revealed
+    ? []
+    : inOrder(counted.filter((voter) => !voter.voted).map((voter) => voter.seat.index))
   const tallies = summary?.counts ?? []
   const voters = summary?.voters ?? 0
   const numbered = tallies.filter((tally) => tally.value !== null)
@@ -133,16 +150,16 @@ export function resultOf(input: {
       round.votes.map((vote) => `${vote.seat}:${vote.card?.label ?? ''}`).join(','),
       seats.length,
       rounds.length,
+      voted.join(','),
+      missing.join(','),
     ].join('|'),
     revealed,
     groups,
     deck: round.deck.cards.filter((card) => card.value !== null),
     voters,
     cast: round.votes.length,
-    voted: round.votes
-      .map((vote) => vote.seat)
-      .toSorted((a, b) => (orderOf.get(a) ?? a) - (orderOf.get(b) ?? b))
-      .map((seat) => nameOf.get(seat) ?? ''),
+    voted,
+    missing,
     outcome: outcomeFrom(summary),
     low: groups.find((group) => group.lowest) ?? null,
     high: groups.find((group) => group.highest) ?? null,

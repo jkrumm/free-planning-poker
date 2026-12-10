@@ -26,15 +26,19 @@ const REACH_PX = 72
 const LANDSCAPE = [1024, 1180] as const
 
 for (const width of LANDSCAPE)
-  test(`${width} px: the result card stands beside the felt, not under it`, async ({ page }) => {
-    await mount(page, screen('round--revealed', width))
-    const felt = await boxOf(page, 'table')
-    const result = await boxOf(page, 'table-result')
-    expect(result.x, 'the result starts where the felt ends, px').toBeGreaterThanOrEqual(
-      felt.x + felt.width - 1,
-    )
-    expect(result.y, 'the result starts beside the felt, px').toBeLessThan(felt.y + felt.height)
-  })
+  for (const state of ['round--voting-9', 'round--revealed'] as const)
+    test(`${width} px ${state}: the result card stands beside the felt, not under it`, async ({
+      page,
+    }) => {
+      await mount(page, screen(state, width))
+      await expect(page.getByTestId('table-result').locator('table').first()).toBeVisible()
+      const felt = await boxOf(page, 'table')
+      const result = await boxOf(page, 'table-result')
+      expect(result.x, 'the result starts where the felt ends, px').toBeGreaterThanOrEqual(
+        felt.x + felt.width - 1,
+      )
+      expect(result.y, 'the result starts beside the felt, px').toBeLessThan(felt.y + felt.height)
+    })
 
 for (const width of TABLET_WIDTHS) {
   test(`${width} px: the round bar's controls stand on the first screen`, async ({ page }) => {

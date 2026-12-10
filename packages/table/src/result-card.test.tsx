@@ -98,8 +98,8 @@ describe('before the reveal', () => {
       const options = { round: open(2), ...(part === undefined ? {} : { part }) }
       const { host, unmount } = await mount(size, options)
       expect(lists(host)).toEqual([
-        [names, 'Mara and Jonas'],
-        [missing, 'Aiko, Luis, and Ngozi'],
+        [names, 'Mara, Jonas'],
+        [missing, 'Aiko, Luis, Ngozi'],
       ])
       await unmount()
     })

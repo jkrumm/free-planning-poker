@@ -239,6 +239,10 @@ msgstr "Redimensionar o painel"
 msgid "Removed"
 msgstr "Removido"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Not voted yet"
+msgstr "Ainda sem votar"
+
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "The server is restarting. Reconnecting…"
 msgstr "O servidor está reiniciando. Reconectando…"

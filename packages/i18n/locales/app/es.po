@@ -239,6 +239,10 @@ msgstr "Cambiar el ancho del panel"
 msgid "Removed"
 msgstr "Retirado"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Not voted yet"
+msgstr "Aún sin votar"
+
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "The server is restarting. Reconnecting…"
 msgstr "El servidor se está reiniciando. Reconectando…"
