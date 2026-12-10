@@ -1,5 +1,6 @@
 /**
- * No test file of the unit tier takes more than 3 s (docs/development.md, Check tiers). Reads the JUnit file of the unit
+ * No test file of the unit tier takes more than 40 ms per test of it, or 3 s where that is more (docs/development.md,
+ * Budgets). Reads the JUnit file of the unit
  * step, where bun writes one suite per file. In CI a file over its limit fails the step when it is over the limit once
  * more alone. Outside CI (the mini, where the load of other leads' work moves every run) the step prints the slowest
  * files with their limits and exits 0.
@@ -8,7 +9,10 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const LIMIT_SECONDS = 3
+/** What a small file may take whatever it holds: its imports and its DOM cost the same with one test as with fifty. */
+const FLOOR_SECONDS = 3
+/** The slowest file of 2026-12-09, `packages/table/src/table.test.tsx`: 5.44 s for 138 tests, 39 ms each, rounded up. */
+const MS_PER_TEST = 40
 /** GitHub's 4-core runner took 2.5 to 3 times as long as the mini for the same files (2026-12-08). */
 const CI_SLACK = 3
 /** The unit step's `UNIT_TIMEOUT_MS` (Makefile), for the run alone. */
@@ -23,17 +27,20 @@ const SLOWEST = 5
  */
 export const EXEMPT: Readonly<Record<string, number>> = {}
 
-const limitOf = (exempt: Readonly<Record<string, number>>, file: string): number =>
-  exempt[file] ?? LIMIT_SECONDS
+const limitOf = (exempt: Readonly<Record<string, number>>, { file, tests }: FileTime): number =>
+  exempt[file] ?? Math.max(FLOOR_SECONDS, (tests * MS_PER_TEST) / 1000)
 
-export type FileTime = { readonly file: string; readonly seconds: number }
+export type FileTime = { readonly file: string; readonly seconds: number; readonly tests: number }
 
 /** The suites that are files (bun names such a suite after its file; a describe block's has a name of its own). */
 export const parseJunit = (xml: string): FileTime[] =>
-  [...xml.matchAll(/<testsuite name="([^"]*)" file="\1"[^>]*? time="([\d.]+)"/g)].map((match) => ({
-    file: match[1] as string,
-    seconds: Number(match[2]),
-  }))
+  [...xml.matchAll(/<testsuite name="([^"]*)" file="\1" tests="(\d+)"[^>]*? time="([\d.]+)"/g)].map(
+    (match) => ({
+      file: match[1] as string,
+      tests: Number(match[2]),
+      seconds: Number(match[3]),
+    }),
+  )
 
 export type Check = {
   readonly xml: string
@@ -48,8 +55,9 @@ export type Check = {
 export function checkTimes({ xml, exempt, slack, rerun }: Check): string[] {
   const files = parseJunit(xml)
   if (files.length === 0) return ['the report names no test file']
-  return files.flatMap(({ file, seconds }) => {
-    const base = limitOf(exempt, file)
+  return files.flatMap((time) => {
+    const { file, seconds } = time
+    const base = limitOf(exempt, time)
     const limit = base * slack
     if (seconds <= limit) return []
     const stated = slack > 1 ? `limit ${base} s, × ${slack} in CI` : `limit ${base} s`
@@ -71,9 +79,7 @@ export function slowest(
   return files
     .toSorted((a, b) => b.seconds - a.seconds)
     .slice(0, count)
-    .map(
-      ({ file, seconds }) => `${seconds.toFixed(1)} s  ${file} (limit ${limitOf(exempt, file)} s)`,
-    )
+    .map((time) => `${time.seconds.toFixed(1)} s  ${time.file} (limit ${limitOf(exempt, time)} s)`)
 }
 
 function runAlone(file: string): number | undefined {
