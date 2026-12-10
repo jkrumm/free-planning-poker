@@ -1,3 +1,4 @@
+import type { RoundView } from '@fpp/room-core/protocol'
 import { currentRound, NOTICE_QUIET_MS } from '@fpp/room-core/view'
 import { handCountsOf, TABLE_MIN_PX, tableFloor } from '@fpp/table/layout'
 import { vars } from 'basalt-ui/core/cn'
@@ -24,8 +25,15 @@ import { useFeatures } from './registry.ts'
 import { useKeyboardInUse } from './use-keyboard-in-use.ts'
 import { useRoomClock } from './use-room-clock.ts'
 
-/** The table's clock moves only while the round counts down to something: the reveal countdown or the round timer. */
+/** The table's clock moves while the round counts down to something: the reveal countdown or the round timer. */
 const TICK_MS = 250
+
+/** Whether the stage's clock runs for this round: the reveal countdown or the round timer. */
+export function stageClockCounts(
+  round: Pick<RoundView, 'countdown' | 'timerEndsAt'> | null,
+): boolean {
+  return round !== null && (round.countdown !== null || round.timerEndsAt !== null)
+}
 
 /** Everything a table is given but its box and its part: one view and one way out, however often it is mounted. */
 export type Shared = Omit<TableProps, 'size' | 'part'>
@@ -37,8 +45,7 @@ export function useTable(): Shared | null {
   const { view, state, prefs, run } = room
   const features = useFeatures()
   const round = view === null ? null : currentRound(view)
-  const counting = round !== null && (round.countdown !== null || round.timerEndsAt !== null)
-  const now = useRoomClock(counting ? TICK_MS : null)
+  const now = useRoomClock(stageClockCounts(round) ? TICK_MS : null)
   // The hand's cards show their keys only to a person who is using the keyboard.
   const keyboard = useKeyboardInUse()
   // Nothing sounds right after the person's own welcome: what the view brings then is not news. On the room's clock.
