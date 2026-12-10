@@ -6,6 +6,8 @@ seat:
 needs:
   - v9-mat-unit-times-ci-gate
   - v9-mat-room-tests-trim
+issue: 6335
+outcome: done
 facts:
   why: |-
     The room's render tests were split into more than 20 part files only to stay under the 3 s gate; each apps/room file pays about 0.19 s of import and setup and 0.3 s of warm-up (audit-tests.md F5, an estimate, not measured).
