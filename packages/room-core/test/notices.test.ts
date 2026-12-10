@@ -203,6 +203,33 @@ describe('cues', () => {
     expect(cuesBetween(revealed([five]), revealed([five]), [], ctx())).toEqual([])
   })
 
+  const others = four.seats
+    .filter((one) => one.index !== four.self)
+    .map((one) => ({ seat: one.index, card: null }))
+
+  test("another seat's vote, and the last one that was missing", () => {
+    const one = round(four, { votes: others.slice(0, 1) })
+    expect(cuesBetween(four, one, [], ctx())).toEqual(['voted'])
+    expect(cuesBetween(one, one, [], ctx())).toEqual([])
+    const all = round(four, { votes: [...mine, ...others] })
+    const butOne = round(four, { votes: [...mine, ...others.slice(1)] })
+    expect(cuesBetween(butOne, all, [], ctx())).toEqual(['voted', 'ready'])
+    expect(cuesBetween(round(four, { votes: others }), all, [], ctx())).toEqual(['placed', 'ready'])
+    expect(cuesBetween(butOne, all, [], ctx({ quietUntil: NOW + 1 }))).toEqual([])
+  })
+
+  test('everyone has voted once the last one missing leaves', () => {
+    const butAnna = round(withAnna, {
+      votes: withAnna.seats
+        .filter((one) => one.index !== seat(withAnna, 'Anna'))
+        .map((one) => ({ seat: one.index, card: null })),
+    })
+    expect(cuesBetween(butAnna, presence(butAnna, 'Anna', 'gone'), [], ctx())).toEqual([
+      'left',
+      'ready',
+    ])
+  })
+
   test('a new round places and reveals nothing', () => {
     const next = round(revealed([five]), { id: 'another' })
     expect(
