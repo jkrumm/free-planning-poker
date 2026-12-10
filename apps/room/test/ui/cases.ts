@@ -112,14 +112,24 @@ export type State = {
 
 /**
  * The round bar's states: an arena scenario, and what the fixture changes on it (`after`: this long since the round
- * started; `timer`: a round timer with this many seconds left).
+ * started; `timer`: a round timer with this many seconds left; `watching`: the own seat is a spectator).
  */
 export const ROUND_STATES: Readonly<
-  Record<string, { readonly scenario: string; readonly after?: number; readonly timer?: number }>
+  Record<
+    string,
+    {
+      readonly scenario: string
+      readonly after?: number
+      readonly timer?: number
+      readonly watching?: boolean
+    }
+  >
 > = {
   'voting-2': { scenario: '2-voting' },
   'voting-9': { scenario: '9-voting' },
   'voting-30': { scenario: '30-voting' },
+  /** A spectator while people vote: "Play" stands where the cards would; a player's switch is in every voting state. */
+  spectating: { scenario: '9-voting', watching: true },
   keys: { scenario: '9-voting' },
   missing: { scenario: '9-voting', after: 25_000 },
   confirm: { scenario: '9-voting' },
@@ -135,6 +145,7 @@ export const ROUND_STATES: Readonly<
 const ROUND_READY: Readonly<
   Record<string, Pick<State, 'ready' | 'click' | 'press' | 'key' | 'phone'>>
 > = {
+  spectating: { ready: 'hand-role' },
   // The key badges are a keyboard's, so a wide box's.
   keys: { ready: 'key-hint', key: 'ArrowRight', phone: null },
   // On a phone who is missing stands above the people, and the votes open from the strip's outcome.
@@ -384,13 +395,16 @@ const SHOTS: readonly Case[] = [
   ...Object.keys(ROUND_STATES)
     .filter(
       (name) =>
-        ROUND_READY[name]?.press === undefined && name !== 'keys' && name !== 'decide-other',
+        ROUND_READY[name]?.press === undefined &&
+        !['keys', 'decide-other', 'spectating'].includes(name),
     )
     .flatMap((name) =>
       ([360, 1280] as const).flatMap((width) =>
         THEMES.map((theme) => shot(`round--${name}`, width, theme, 'en')),
       ),
     ),
+  /** A spectator's "Play" where the cards would be: one theme a width, as the pull request's set is full. */
+  ...([360, 1280] as const).map((width) => shot('round--spectating', width, 'light', 'en')),
   ...['new-creating', 'new-failed', 'not-found'].map((name) =>
     shot(`lobby--${name}`, 360, 'light', 'pseudo'),
   ),

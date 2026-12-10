@@ -41,7 +41,7 @@ import type { TableMessages, TableProps } from './contract.ts'
 import { Back, Face, cardVars } from './card.tsx'
 import { Celebration } from './celebration.tsx'
 import { useFeel } from './feel.ts'
-import { handCountsOf, layoutOf, playfulOf, type Point, type TextStep } from './layout.ts'
+import { dockRow, handCountsOf, layoutOf, playfulOf, type Point, type TextStep } from './layout.ts'
 import { useMarks, type Marks } from './memory.ts'
 import { DELAY, lineAt, motionVars, type Vars } from './motion.ts'
 import { Plain } from './plain.tsx'
@@ -415,6 +415,7 @@ function Felt({
   hostReveals = false,
   onResults,
   keyHints,
+  seatSwitch,
   round,
   playful,
   consensus,
@@ -1081,6 +1082,12 @@ function Felt({
     )
 
   const watching = watchers.length === 0 ? null : messages.spectators(watchers.length)
+  // The host's switch stands where a spectator's cards would be; for a player, and once the cards to decide on stand
+  // there, at the end of the reactions' row.
+  const switched = part === 'dock' && seatSwitch !== undefined
+  const switchAtHand = switched && me?.role === 'spectator' && dockStrip === null
+  const switchInRow = switched && !switchAtHand
+  const row = switchInRow ? dockRow(layout.dock) : reactions === null ? null : layout.reactions
   // The dock is no landmark of its own: the felt beside it is the table's.
   const Root = part === 'dock' ? 'div' : 'section'
   return (
@@ -1151,21 +1158,28 @@ function Felt({
           {seats}
         </>
       )}
-      {layout.reactions === null || reactions === null ? null : (
+      {row === null ? null : (
         <div
-          className={cx(styles.at, styles.reactRow)}
+          className={cx(styles.at, styles.reactRow, switchInRow && styles.shared)}
           style={
             {
-              '--x': px(layout.reactions.x),
-              '--y': px(layout.reactions.y),
-              '--w': px(layout.reactions.w),
-              '--h': px(layout.reactions.h),
+              '--x': px(row.x),
+              '--y': px(row.y),
+              '--w': px(row.w),
+              '--h': px(row.h),
+              '--rn': messages.reactions.length,
             } as Vars
           }
         >
           {reactions}
+          {switchInRow ? seatSwitch : null}
         </div>
       )}
+      {switchAtHand ? (
+        <div className={cx(styles.at, styles.actions, styles.atHand)} style={actionsAt}>
+          {seatSwitch}
+        </div>
+      ) : null}
       {handView}
       {dockStrip}
       {part === 'all' && wide ? actions : null}

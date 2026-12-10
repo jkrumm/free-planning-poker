@@ -572,6 +572,9 @@ const handPoints = (input: {
 
 const NOWHERE: Rect = { x: 0, y: 0, w: 0, h: 0 }
 
+/** The dock part's first row, where the reactions and the host's seat switch stand. */
+export const dockRow = (dock: Rect): Rect => ({ ...dock, h: DOCK.react })
+
 function dockLayout({ size, handCount, reactionCount }: LayoutInput): Layout {
   const box = { w: size.width, h: size.height }
   const { pad } = DOCK

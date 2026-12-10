@@ -291,6 +291,11 @@ export type TableProps = {
    * `messages.results` under the cards to decide on. Absent, or without that word: no such button.
    */
   readonly onResults?: () => void
+  /**
+   * The host's switch between player and spectator, drawn by the dock part alone: at the end of the reactions' row for
+   * a player; for a spectator where the cards would stand, and in that row once the cards to decide on stand there.
+   */
+  readonly seatSwitch?: ReactNode
   /** No sound, tick or confetti before this, on the clock of `now`: the host sets it after its own reconnect. */
   readonly quietUntil?: number
 }

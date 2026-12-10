@@ -4,6 +4,7 @@ import { CommandPalette, defineCommands, useHotkey } from 'basalt-ui/shell'
 import { useEffect, useRef } from 'react'
 import type { KeyProps } from './feature.ts'
 import { useFeatures } from './registry.ts'
+import { SWAP_LABEL, swapRole } from './role.ts'
 import type { RoomContextValue } from './room-context.tsx'
 
 const OPEN_SETTINGS = msg`Open settings`
@@ -62,6 +63,15 @@ export function RoomPalette(props: {
       [
         'room.close-panel',
         { label: i18n._(CLOSE_PANEL), chord: '\\', run: () => room.closePanel() },
+      ],
+      // The own seat's swap, named by the role it has now; the hand holds its button (seat-switch.tsx).
+      [
+        'room.role',
+        {
+          label: i18n._(SWAP_LABEL[room.self?.role ?? 'player']),
+          chord: 'W',
+          run: () => swapRole(room),
+        },
       ],
       ...features.flatMap((feature) =>
         (feature.commands ?? []).map((command) => {
