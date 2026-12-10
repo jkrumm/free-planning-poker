@@ -2,6 +2,8 @@ title: "Switch the room to basalt-ui's PanelRail: bump basalt-ui by exact versio
 kind: feature
 needs:
   - v9-rail-upstream
+issue: 5849
+outcome: done
 facts:
   why: |-
     The room's rail was built in the room (apps/room/src/shell/panel-rail, rows v9-room-rail-model and v9-room-rail), proven by the owner's second verdict, and extracted into basalt-ui as PanelRail (row v9-rail-upstream). A copy of a basalt part in an app is the thing the owner's rule forbids once the part exists (.claude/rules/upstream-first.md: never copy a basalt part into this repo), and the next bump of basalt-ui would otherwise leave two rails to keep equal. This row deletes the room's copy and uses the part. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): the sidebar was built in fpp first and replaced by basalt-ui's PanelRail after extraction.
