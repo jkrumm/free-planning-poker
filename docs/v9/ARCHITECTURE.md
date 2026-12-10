@@ -42,21 +42,7 @@ The API container serves the SPA it was built with, so client and server ship as
 
 ## Repo map
 
-Eleven modules. The dependency arrows only point down this table.
-
-| Path | Package | Holds | May import |
-|-|-|-|-|
-| `apps/site` | `@fpp/site` | Astro marketing site, content collections, the landing demo island | `@fpp/table`, `@fpp/room-core`, `@fpp/telemetry` |
-| `apps/room` | `@fpp/room` | Vite SPA: routes, room shell, settings, insights, PWA, embed mode | `@fpp/table` (the picked table, loaded lazily in `src/table-entry.ts` alone), `@fpp/room-client`, `@fpp/room-core`, `@fpp/telemetry`, `@fpp/i18n` |
-| `apps/api` | `@fpp/api` | Elysia HTTP API, WebSocket room server, Postgres access, jobs, static serving of the SPA, on basalt-server (lifecycle, telemetry bootstrap, test kit, lint preset, doctor). Effect is allowed in `src/app`, `src/db` and `src/jobs` only, and in the API's tests (outside the modules of this table, `infra`'s Alchemy stack uses it too) | `@fpp/room-core`, `@fpp/telemetry` |
-| `apps/arena` | `@fpp/arena` | The table arena, later the playground: every table entry side by side, driven by the simulator, with the scenario matrix and the scorecard (`UX.md`, "The table arena"; `TABLE-BRIEF.md`, `ARENA.md`) | `@fpp/table`, `@fpp/room-core` |
-| `arena` | `@fpp/arena-entries` | The arena's entries, one directory each under `arena/entries`, in one workspace package so a new entry needs no install | `@fpp/table`, `@fpp/room-core` |
-| `packages/table` | `@fpp/table` | The game surface as React components: seats, cards, reveal, results, motion, sound. Takes a room view and callbacks; knows no transport | `@fpp/room-core` (types, and `/view` for the one result contract) |
-| `packages/room-client` | `@fpp/room-client` | Headless client: connection state machine, pending commands, resume, storage of seat tokens. No React, no DOM beyond `WebSocket` and storage ports | `@fpp/room-core` |
-| `packages/room-core` | `@fpp/room-core` | Protocol schemas and types, the room kernel (seats, roles, presence, access, topics) and the activity `poker` as `decide`, `evolve` and `project`, decks, the room runtime (handshake, seat tokens, resume, presence, limits) behind ports, and the deterministic simulator with bots (`@fpp/room-core/sim`) | nothing in the workspace |
-| `packages/i18n` | `@fpp/i18n` | The six languages and the message catalogues, one file per feature and language; the app and later the site read them | nothing in the workspace |
-| `packages/telemetry` | `@fpp/telemetry` | Attribute, event and metric names; the `recordError` and `recordEvent` facades for server and browser | nothing in the workspace |
-| `e2e` | `@fpp/e2e` | Playwright suite and fixtures against the built image | none at runtime |
+The table of modules, what each holds and what it may import is root `AGENTS.md`, "Repo map"; `boundaries.toml` holds it as data, and `make check-fast` fails on an undrawn arrow or an unlisted module. Effect is allowed in `apps/api`'s `src/app`, `src/db` and `src/jobs` only, and in the API's tests (outside the modules of that table, `infra`'s Alchemy stack uses it too).
 
 Database access lives in `apps/api/src/db` and is not a package: only the API touches Postgres. `@fpp/room-core` is the deep module of the system; every other module is an adapter around it.
 
@@ -69,7 +55,7 @@ Versions as read on 2026-11-18; a row that installs one checks it with `agw web 
 | Runtime, package manager, unit test runner | Bun | 1.4.x, one exact pin for local, CI and image |
 | HTTP and WebSocket server | Elysia 2 with Eden Treaty for the typed HTTP client | A release candidate, exact, by the owner's ruling of 2026-11-19: 1.4 takes security fixes only, and a later move would touch every route and hook. The version is the one basalt-server's `versions.json` names (`2.0.0-rc.5` since 2026-12-03); `basalt-server doctor` fails another. Of the official plugins only `@elysia/eden`, at its `rc` tag. See "Server" for how the release candidate is contained |
 | Server lifecycle, telemetry bootstrap, test kit, server lint preset | basalt-server, the estate's package for Bun and Elysia servers (owner ruling of 2026-12-02): `createLifecycle` owns signals, boot steps, the drain and `/api/health`; `startTelemetry` owns the OpenTelemetry SDK; `basalt-server/test` gives `freePort`, `until` and `startTestDatabase`; `basalt-server doctor` runs in `make check-fast` | 1.15.0 exact |
-| I/O that can fail, in the API | Effect, in `apps/api`'s services folders only (`src/app`, `src/db`, `src/jobs`): the Postgres store, jobs, the HTTP client of the messages, startup and drain, later the webhook relay | 4.2.0 exact (basalt-server's `versions.json`); nothing from `effect/unstable/*` beyond the modules the tsconfig plugin names |
+| I/O that can fail, in the API | Effect, in `apps/api`'s services folders only (`src/app`, `src/db`, `src/jobs`): the Postgres store, jobs, the HTTP client of the messages, startup and drain | 4.2.0 exact (basalt-server's `versions.json`); nothing from `effect/unstable/*` beyond the modules the tsconfig plugin names |
 | Validation | Zod 4 for protocol frames in `packages/room-core`, Elysia's `t` (TypeBox 1.x) for HTTP routes. The SPA imports protocol types only and ships no validator | Zod 4.x |
 | Languages | a compiled message catalogue shared by the room app and the site: Lingui 6, whose catalogue files each become a chunk loaded for the language in use. Paraglide JS lost the spike of `v9-room-plain`: its message functions hold every language, so no language is a chunk of its own and the entry grew by 18 kB gzip for 150 messages in five languages (`research/r24-i18n.md`) | 6.12.0 exact |
 | Database | PostgreSQL on the shared VPS instance, schema `fpp` | 18 |
@@ -77,7 +63,6 @@ Versions as read on 2026-11-18; a row that installs one checks it with `agw web 
 | Room app | React with the React Compiler, Vite, TanStack Router (file routes, client only) | React 19.3, Vite 8, Router 1.170 |
 | Design system | basalt-ui, profile `app` in `apps/room`, profile `tokens` in `apps/site` | 3.x, see "basalt-ui" |
 | Marketing site | Astro, static output, MDX content collections | 7.4 |
-| PWA | vite-plugin-pwa, precache and update prompt only | 2.0 |
 | Lint, format, types | oxlint, oxfmt and tsconfig from the `basalt-config` base (exact tool pins, compared in `make check-fast`), plus basalt-ui's presets once 3.x is installed | as basalt pins |
 | Component tests | `bun test` on happy-dom with basalt-ui/testing; layout, axe and screenshots with Playwright in its pinned image | 1.65 |
 | End to end | Playwright | 1.65 |
@@ -122,7 +107,7 @@ Rules the reducer enforces:
 
 **Nobody owns a room.** The owner ruled on 2026-11-20 that a room has no owner: whoever sits at the table runs it, a spectator included, and its lock and its name take any seat of the room. So there is no owner's key, no admin and no facilitator flag, and nothing to recover when the person who opened the room is on holiday. The price is that any seat can lock a room or rename it; both are visible to everyone at once, announced in the room, and undone by any other seat. What needs a credential that outlives a meeting (an automation that fills the queue, a webhook) gets a token that any player mints and any player revokes, when those features are built.
 
-**A lost seat is taken back by name.** A cleared browser loses the seat secret, and Safari empties an embedded frame's storage between launches. Joining with the name of a seat that is `reconnecting` or `gone`, or `active` within its 3 s grace with no socket, gets that seat's place back: its index and its name. It does not get the seat's hidden vote of the running round, and it receives a new secret. The seat secret stays the only proof of who someone is (invariant 5); a name returns a place at the table and nothing that was private.
+**A lost seat is taken back by name.** A cleared browser loses the seat secret. Joining with the name of a seat that is `reconnecting` or `gone`, or `active` within its 3 s grace with no socket, gets that seat's place back: its index and its name. It does not get the seat's hidden vote of the running round, and it receives a new secret. The seat secret stays the only proof of who someone is (invariant 5); a name returns a place at the table and nothing that was private.
 
 **The lock keeps strangers out; it is not a vault.** The owner ruled on 2026-11-20 that a protected room must be effortless to share and need not withstand an attacker. Hence:
 
@@ -240,46 +225,12 @@ project(state, seat): View                       // what this seat may see
 
 ## Protocol
 
-This section is the summary; `docs/v9/protocol.md` is the exact reference of every frame, command, event, rejection reason and close code, with a fixture of each under `packages/room-core/fixtures/v<version>/`.
+`protocol.md` is the protocol's one description: the transport, every frame, command, event, rejection reason, close code and limit, with a fixture of each frame, command and event under `packages/room-core/fixtures/v<version>/`. What this document leans on:
 
-JSON text frames over one WebSocket at `/api/ws/<slug>`. Every frame is a JSON object, never a bare string or number, because Elysia parses JSON-shaped text before validation; its field `frame` names it, and the table lists the other fields. The protocol version travels in `hello` and not in a subprotocol: Elysia 2 documents no subprotocol negotiation (`research/r15-elysia-2.md`). Maximum payload 16 KB; per-message deflate off; the server checks `Origin` before the upgrade.
-
-| Direction | Frame | Fields |
-|-|-|-|
-| client → server | `hello` | `v`, `build`, `name`, `avatar`, `seatToken?`, `lastSeq?`, `code?`, `device?`, `embed?` |
-| server → client | `welcome` | `v`, `build`, `seat`, `seatToken`, `seq`, `view` (the full projection for this seat) |
-| client → server | `cmd` | `id` (client message id), `type`, `payload`, `traceparent?` |
-| server → client | `ack` / `nack` | `id`, and for `nack` a reason from a fixed enum |
-| server → client | `evt` | `seq`, `type`, `payload` |
-| server → client | `own` | `round`, `card` (or `null`): to a seat's other sockets after its vote, and to the sender of a repeated one |
-| both | `fx` | ephemeral: reactions (`seat.react`) and pokes (`seat.poke`); no `seq`, never stored, dropped for slow consumers |
-| both | `ping` / `pong` | application heartbeat: the server every 25 s, under the edge's idle timeout; the client every 15 s with an 8 s deadline for any frame |
-
-Commands carry their owner's name:
-
-| Owner | Commands |
-|-|-|
-| `poker` | `poker.vote`, `poker.clearVote`, `poker.reveal`, `poker.cancelReveal`, `poker.revote`, `poker.reset`, `poker.settle` |
-| `topic` | `topic.add`, `topic.update`, `topic.move`, `topic.remove`, `topic.next` |
-| `seat` | `seat.rename`, `seat.setRole`, `seat.setPresence`, `seat.kick`, `seat.leave` |
-| `room` | `room.setSettings`, `room.setTitle` |
-
-Events mirror them in the past tense (`poker.voted`, `topic.decided`, `seat.left`). The lock and a room's addresses are not commands: they change the room and address tables, which is I/O, so they go through the HTTP API and reach the room as an event. The server issues the reducer six commands of its own, never accepted in a `cmd` frame, so that a join, a lost connection, the lock, an address and a timer that runs out also change the room only through events: `seat.join`, `seat.setConnection`, `room.setAccess`, `room.setSlug`, `poker.countdownElapsed`, `poker.timerElapsed`. The server applies a command through the reducer, assigns the next `seq`, persists, and publishes one `evt` to the room topic. Every event is identical for all seats, so one publish serves the room: `poker.voted` names the seat and never the value, and a seat reads its own hidden vote only from its own `welcome` view, its own command, or the `own` frame its other sockets get. A full `view` is sent only in `welcome`.
-
-Close codes (application range):
-
-| Code | Meaning | Client does |
-|-|-|-|
-| 4001 | protocol version not supported | prompt a reload |
-| 4002 | server draining, room moves | reconnect after a uniform 0 to 2 s delay |
-| 4003 | kicked | show the notice, do not reconnect |
-| 4004 | live state expired or seat token unknown | rejoin as a new seat |
-| 4005 | access code required or wrong, or the seat was removed by a new password; reason `paused:<seconds>` while a pause runs | forget a held seat and its code, ask for the code, connect again with it |
-| 4008 | rate limit exceeded | back off, reconnect |
-
-Limits from the first version: a token bucket per connection (burst 10, refill 5 per second), one `fx` per 2 s per seat, joins limited per IP at the proxy, ten wrong access codes per minute per room and five per address, then a pause of one minute. Room pages are served with `Referrer-Policy: no-referrer`. Reconnect backoff is full jitter, base 500 ms, cap 30 s. The client resends an unacknowledged `poker.vote` with the same `id` after resume, and re-asserts a vote it sent itself when the `welcome` view of the same round lacks it and the `welcome` does not say `cleared` (a snapshot can trail an acknowledgement by the debounce window; a card taken back, by another tab of the seat for one, stays back); the reducer treats a repeated `id` as a no-op.
-
-The fixtures of the last released protocol version keep passing forever (rule `protocol.md`).
+- JSON text frames over one WebSocket at `/api/ws/<slug>`. The version travels in `hello` (invariant 7), and the fixtures of the last released version keep passing forever (rule `protocol.md`).
+- Every event is identical for all seats, so one publish serves the room. A seat reads its own hidden vote only from its `welcome` view, its own command or an `own` frame; a full view is sent only in `welcome`.
+- The lock and a room's addresses are not commands: they are I/O, go through the HTTP API and reach the room as an event. A join, a lost connection and a timer are server commands, never accepted in a `cmd` frame, so they too change the room only through events.
+- The limits from the first version are in `protocol.md`. Outside it: the proxy limits requests per client address (the `vps` repo), and a client reconnects with full jitter, base 500 ms, cap 30 s (`packages/room-client/src/backoff.ts`).
 
 ## Server
 
@@ -293,24 +244,15 @@ The fixtures of the last released protocol version keep passing forever (rule `p
 | Clock, id source | system | seeded |
 | Telemetry | OpenTelemetry through `@fpp/telemetry`'s facade, on the providers basalt-server's `startTelemetry` registers | recorder; basalt-server's `recordingTelemetry` |
 
-**Which WebSocket path carries the rooms is decided by measurement**, in the row that builds the transport (`v9-api-ws`). The runtime is Bun and the HTTP framework is Elysia 2 whatever the outcome (owner ruling of 2026-11-20); Elysia 2 is a release candidate, pinned exactly.
+**`Bun.serve`'s native handler carries the rooms**, with Elysia serving every HTTP route through its fetch. It was chosen by measurement on 2026-11-22 (row `v9-api-ws`) over Elysia 2's `.ws`, the owner's preference, which would have won a tie, and Effect's socket server. Bun's handler had the lowest 99th percentile from command to last fan-out; Elysia was outside the 10 % that would have kept it, and Effect was three to seven times slower. The method and the numbers: `evidence/transport.md`.
 
-| Candidate | For | Against, to be measured |
-|-|-|-|
-| Elysia 2 `.ws` | one framework for HTTP and sockets, typed handlers. The owner's preference, so it wins a tie | open reports on its WebSocket path: outgoing validation inverted (#1933), `ws.query` undefined (#2017), the socket object not stable across callbacks (#1716) |
-| `Bun.serve`'s native handler | the documented surface: publish to a topic, `send()` return codes for backpressure, `drain` | a second place where a route is registered |
-| Effect's socket server on Bun | structured concurrency, one model with the store adapter | its API exposes neither Bun's publish nor the backpressure codes, and an open report describes unbounded buffering of inbound frames (#10607); its RPC sits under `effect/unstable` and is not part of the test (`research/r18-effect.md`) |
-
-Each adapter implemented the same port in 73 to 121 lines. The row ran the transport contract suite, a slow consumer and a burst of 2,000 sockets against all three, recorded the numbers in `docs/v9/evidence/transport.md`, kept the winner and deleted the others. A candidate that cannot bound a slow consumer's memory or loses a frame is out, whatever else it offers.
-
-**The outcome (2026-11-22): `Bun.serve`'s native handler carries the rooms**, with Elysia serving every HTTP route through its fetch. All three passed the suite, bounded the slow consumer and lost no frame. Bun's handler had the lowest 99th percentile from command to last fan-out (117 ms against Elysia's 138 ms over 20 paired runs of the burst, Effect three to seven times slower), so Elysia was outside the 10 % that would have kept it. One clock timer drives the runtime; Bun's payload ceiling is 64 KB because Bun ends a larger frame without a close code, and the runtime closes anything above 16 KB with 1009. The room server keys a connection by its own id, encodes outgoing frames itself (checked by types and the contract suite, not at run time), takes the room's address from the path, and keeps every framework import in `apps/api/src/http` and `apps/api/src/ws`. A version bump reruns the suite before it merges; `latest` on npm is the 1.4 line and tags have moved before, so nothing installs by tag.
+One clock timer drives the runtime. Bun's payload ceiling is 64 KB because Bun ends a larger frame without a close code, and the runtime closes anything above 16 KB with 1009. The room server keys a connection by its own id, encodes outgoing frames itself (checked by types and the contract suite, not at run time), takes the room's address from the path, and keeps every framework import in `apps/api/src/http` and `apps/api/src/ws`. The runtime is Bun and the HTTP framework is Elysia 2 (owner ruling of 2026-11-20), a release candidate pinned exactly: a version bump reruns the contract suite before it merges, and nothing installs by tag, because `latest` on npm is the 1.4 line and tags have moved before.
 
 **Effect, where I/O fails.** The API's adapters and its composition root are written with Effect 4:
 
 - the Postgres store: debounced snapshot writes, retries with backoff, the wait during an outage
 - the jobs: sweeps, rollups and the sample of the open tables on a schedule
 - startup and the drain: one layer of services in one runtime (`bootRuntime` of basalt-server), built as a boot step and disposed as a drain step, which releases what the layer acquired in reverse: the jobs stop, the writes still in flight land, the pool closes; telemetry shuts down last, so it still exports what those steps recorded
-- later the webhook relay, its strongest case: retry on 429 and 5xx but not on 4xx, bounded concurrency, timeouts, typed failures
 
 The ports stay plain interfaces that return promises, so the runtime, the simulator and every test double never see Effect. The room loop stays synchronous TypeScript, and so does the core: a pure function gives a runtime nothing to manage. Effect 4.0 has been stable since 2026-09-30; it is pinned exactly at the version of basalt-server's `versions.json`, and nothing is imported from `effect/unstable/*` in the API's own code: the unstable modules basalt-server's parts stand on are named in `tsconfig.json` (`allowedUnstableApis`). `apps/api/package.json` declares the layout `basalt-server doctor` checks: `src/http` and `src/ws` are the edge, `src/app`, `src/db` and `src/jobs` the services (a repository is an Effect on the pool's `Db`; a promise-shaped port is a facade that runs an effect on the runtime's services), `src/core` the plain TypeScript (types, parsing, the importer's dump reader and plan, the serial queue) that imports neither Effect nor Elysia. The pool reconnects by itself after an outage; the retry schedules (`src/db/resilience.ts`) decide what waits.
 
@@ -350,7 +292,7 @@ What the shape decides:
 - **No participant names in history.** History names a seat by its index. Who sat there is live state and expires with it.
 - **The device id never meets a room.** `visitor_day` holds a keyed hash and a date. The key is a server secret, so a copy of the database cannot be matched to a browser.
 - **Rollups are rebuilt from the tables, per day.** `stat_daily` rows are keyed by (UTC day, metric, dimension); every metric, its dimension and its unit is named in `apps/api/src/core/stat-metrics.ts`. The job in `apps/api/src/jobs/rollup.ts` replaces a day's rows in one transaction, so a rerun changes nothing; it runs hourly for today, once more for yesterday on the first tick after midnight UTC, and catches up after a stop. Under an advisory lock, one of two overlapping containers works. A round counts on the UTC day of its reveal, an hour is `[hh:00, hh+1:00)`, a value is a whole number in a double, and a rate is never stored. A custom deck's card labels are typed by people, so they are never rolled up by name (`card_votes` has `custom/` only). The metrics `page_views` and `events` are reserved for the importer's rows, which the job never touches. One figure cannot be rebuilt, because no table holds it: `tables_open_peak`, the day's highest count of open tables, which `apps/api/src/jobs/tables-open.ts` raises every five minutes from the rooms its process runs.
-- **Not created yet:** `webhook` and `outbox`. There will be no table for tracker connections: their tokens stay in the browser. Their shape is in "Built for what comes next"; the rows that build those features create them.
+- **No table for tracker connections**, now or later: their tokens stay in the browser ("Built for what comes next"). Webhooks get their tables from the row that builds them.
 
 There is no user table, no page-view table and no event table: visits are measured in Umami, product numbers come from the tables above.
 
@@ -416,19 +358,7 @@ Storage keys, all under the prefix `fpp:v9:` with a schema version inside each v
 
 **Languages.** Every string comes from one message catalogue, compiled at build time so a screen ships only the messages it uses. Each person's language is their stored choice, else the browser's, else English. A room URL never carries it, so one link serves a mixed team and each person reads the room in their own language. Counts use ICU plurals, numbers and dates use `Intl`, and layout uses logical properties, so a right-to-left language is a catalogue and not a rewrite. 9.0.0 ships English, German, Spanish, French, Simplified Chinese and Brazilian Portuguese. All six are complete in every change and the missing-key check covers them; the runtime fallback to English stays as a safety net. The fixed terms are in `glossary-i18n.md`. A language no native speaker has read is marked "beta" in the switch. Chinese takes system fonts from basalt-ui's Han stack, no web font; long tokens break (`overflow-wrap: break-word`) and Chinese lines are `line-break: strict`. A pseudo-locale with lengthened strings runs in the screenshot tests to catch clipped labels. The site keeps English at the root and other languages under a prefix (`/de/`), with no fallback configured: a page exists in a language only when it was translated whole, and a missing translation is a 404, not an English page at a translated address (`research/r25-astro7-i18n.md`). At launch that is the landing page.
 
-**PWA.** The service worker is served from `/_room/sw.js` with `Service-Worker-Allowed: /room` and registered with scope `/room`, so marketing pages are never intercepted. It precaches the shell and assets and shows an update prompt; it queues nothing, because a vote sent after a reveal is wrong. Close code 4001 forces the update path.
-
-**Embed.** `/room/<slug>?embed=1` renders without site chrome and speaks a versioned message protocol with its host over `postMessage`. The envelope is `{ fpp: 1, type, id, payload }`. The host's origin is checked on every message and named as `targetOrigin` on every reply; unknown types are ignored; no message carries a seat secret.
-
-| Direction | Message | Carries |
-|-|-|-|
-| host → room | `init` | display name, theme, locale, and the access code if the host keeps it |
-| host → room | `topics.set`, `topics.add` | titles, links and tracker references |
-| room → host | `ready` | protocol version and capabilities |
-| room → host | `poker.revealed`, `topic.decided` | the result contract |
-| room → host | `resize` | the height the room wants |
-
-A host can therefore fill the queue and write the estimate back with its own permissions, and the room holds no tracker credential. The API sends `Content-Security-Policy: frame-ancestors https:` on the embed variant, so any site may frame it, as `UX.md` promises, and `'none'` elsewhere, so the direct room can never be framed. The room listens only to the window that frames it, and from the first valid `init` only to that origin. A self-hoster can narrow the value with one setting. Browsers partition a frame's storage by the embedding site, and Safari empties it between launches, so an embedded seat is separate from a direct visit and can lose its secret. The reclaim rule in "Room model" covers that; the field for the access code works inside the frame. The same route is what a Jira panel, a Teams tab, a Zoom app, a Meet add-on or a Trello Power-Up frames.
+**Not built.** 9.0.0 has no service worker and no embed mode (`UX.md`, "Not at launch"), and no page can frame the room (`frame-ancestors 'none'`).
 
 ## Measurement
 
@@ -463,7 +393,7 @@ The hop in front of Umami must hand it the visitor's address (`CLIENT_IP_HEADER`
 
 ## Built for what comes next
 
-The room lock and the final value ship with 9.0.0. Webhooks, tracker import, write-back and further activities come after it. What they need from the model is fixed now, so none of them migrates an existing table or breaks the protocol.
+The room lock and the final value ship with 9.0.0. Webhooks, tracker import, write-back, embedding, installing the room as an app and further activities come after it, and none of them is built. What they need from the model is fixed now, so none of them migrates an existing table or breaks the protocol. Their design: `STRATEGY.md`, "Built to grow" with "Designs kept for later", and `research/` r04 (PWA and embed), r17, r19 and r26 (embedding, webhooks, trackers).
 
 **The result contract** is one versioned shape for every way a result leaves the room:
 
@@ -483,55 +413,18 @@ The room lock and the final value ship with 9.0.0. Webhooks, tracker import, wri
 
 `poker.revealed` is the same without `final`. Neither carries a participant's name or one person's vote.
 
-| Feature | Fixed now | Added by its own row |
-|-|-|-|
-| Room lock (9.0.0) | invariant 14, the columns `access`, `access_code` and `access_epoch` of `room`, close code 4005 | nothing |
-| Final value (9.0.0) | invariant 13, `poker.settle`, the `final_*` columns, the result contract | nothing |
-| Embedding in Jira, Teams, Zoom, Meet or Trello | the embed messages, a room that any https page may frame, seat reclaim | one host shell per platform. For Jira that is a small Forge app that frames the room and writes story points with Forge's own token. Atlassian Connect ends support on 2027-01-31 and is not used. Whether Forge passes `postMessage` to a nested frame is a spike in that row |
-| Webhooks with results | the result contract with a stable event id; any player may configure them, as with everything else in a room | tables `webhook` and `outbox`, a relay and three formatters; see below |
-| Tickets from a tracker | the tracker reference on `topic`, the idempotent import, the paste parser | `POST /api/rooms/:slug/topics` with a token that any player mints and any player revokes in the room, so any automation can fill a queue. A tracker connection held by the browser of the person who made it (see below), only when demand shows; no table and no stored token |
-| Writing the estimate back | `topic.decided` with the tracker reference | the host shell, the user's own automation behind a webhook, or the browser that holds the connection |
-| More activities: a confidence vote, dot voting on the queue, a wheel that picks who speaks | invariant 16: named commands and events, the activity's part of the view, seats and topics owned by the room; chance and time injected into the reducer | one module in `room-core` and one in `packages/table` per activity, and its own history table if it keeps one |
-| Asynchronous rounds | time is injected; a round already has an id and a state | its commands and events, additive under invariant 7 |
+| Feature | Fixed now |
+|-|-|
+| Room lock (9.0.0) | invariant 14, the columns `access`, `access_code` and `access_epoch` of `room`, close code 4005 |
+| Final value (9.0.0) | invariant 13, `poker.settle`, the `final_*` columns, the result contract |
+| Embedding in Jira, Teams, Zoom, Meet or Trello | the result contract, seat reclaim by name, the optional `embed` field of `hello` |
+| Webhooks with results | the result contract with a stable event id; any player may configure them, as with everything else in a room |
+| Tickets from a tracker | the tracker reference on `topic`, unique per room so an import can run twice, and the paste parser |
+| Writing the estimate back | `topic.decided` with the tracker reference |
+| More activities: a confidence vote, dot voting on the queue, a wheel that picks who speaks | invariant 16: named commands and events, the activity's part of the view, seats and topics owned by the room; chance and time injected into the reducer |
+| Asynchronous rounds | time is injected; a round already has an id and a state |
 
-Webhook delivery, when it is built:
-
-- `webhook` holds an address and a secret, both encrypted, and a kind: `generic`, `slack` or `teams`, because Slack and Teams take their own message formats.
-- `outbox` gets its row in the transaction that stores the result. A relay claims rows with `FOR UPDATE SKIP LOCKED` and a lease, so no transaction stays open across a request. The relay is written with Effect: its schedule, its retry rule and its concurrency limit are declarations, not loops.
-- Requests are signed per Standard Webhooks 1.0 and retried ten times over three days.
-- Only https addresses are called; private addresses are refused and redirects are not followed.
-
-**How each tool is reached.** Twenty-two tools were surveyed (`research/r19-integration-landscape.md`). Jira leads with about 62 % of agile teams; of seven planning poker tools compared, six integrate with Jira and four each with Azure DevOps, GitHub and Linear.
-
-| Tool | Path | Do we hold a secret of theirs? |
-|-|-|-|
-| Every tracker | paste a list of keys or links, or drop its CSV export; take the results out as CSV | no |
-| Every tracker with automation | a webhook; Zapier, Make or n8n write the estimate with the user's own account | no |
-| Jira Cloud | a Forge app whose page frames the room, reads the board's issues and writes the story-points field with Forge's own token | no |
-| Microsoft Teams, Zoom, Google Meet | a tab or app that frames the room. They bring a place to meet and no tickets | no |
-| Trello | a Power-Up; the open card comes from the host | no |
-| Azure DevOps | a web extension with the host's context and token; to be proven | no, if the host's token suffices |
-| Linear, GitHub, GitLab, ClickUp, Asana, monday.com, Shortcut, YouTrack, Notion | none of them frames an outside page: a connection held in the browser, per tool | no; at most our app's own client secret for the sign-in of a tool that demands one |
-| Slack | no frame: results arrive as messages through a webhook | no |
-
-The order after launch follows coverage per effort:
-
-1. Webhooks, with recipes for Zapier, Make and n8n. They reach every tracker at once and need no third-party credential.
-2. The topics route, so any script can fill a queue.
-3. The Jira Forge shell, because that is where most teams are.
-4. A Teams tab; Zoom and Meet when asked for. Each is a manifest around the same embedded route.
-5. An Azure DevOps extension.
-6. Browser-held connections, one tool at a time, only when demand shows.
-
-**A connection without an account.** The owner ruled on 2026-11-21 that a tracker's key stays with the person and never rests on our server, because a product without accounts has nobody to hold it for. So a connection belongs to one browser:
-
-- That browser signs in at the tracker, keeps the token in its own storage, fetches the tickets and hands key, title and link to the room as topics, through the same command a pasted list uses. The server stores what it stores for a pasted line: the reference and the title, which history and the summary show. A ticket's description, if a team wants to see it, is passed along during the round and not stored.
-- When a topic is decided, the same browser writes the estimate back. If that person has left, the result stays in the room and in the export, and the tracker is updated when someone with a connection does it; the server retries nothing.
-- What a sign-in needs differs by tool (`research/r26-tracker-browser.md`). GitLab and Linear document a sign-in for an app without a secret; GitHub offers its device flow; Trello hands a token to the browser. Jira Cloud, Asana and ClickUp want a secret of our app in the exchange: for those a route exchanges the code and passes the token straight back, storing nothing, and Jira is better reached through its Forge app anyway.
-- Not verified: whether each tracker's API answers a browser on another origin. One request per tool settles it, in the row that builds the first connection. A tool that refuses is reached through the same stateless pass-through or not at all.
-- A token in a browser's storage can be read by any script on our origin. The room loads no third-party script, the token is asked for with the narrowest scope the tool offers, and "forget this connection" removes it.
-
-Unified integration services (Merge, Unified.to) bill per connected account and assume customer accounts; they do not fit a free product without sign-up.
+A tracker's key stays with the person and never rests on our server (owner ruling of 2026-11-21): a connection, when one is built, lives in the browser of the person who made it.
 
 ## Testing
 

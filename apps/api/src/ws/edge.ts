@@ -1,7 +1,7 @@
 /**
  * What every transport adapter shares at the edge of the process: the upgrade check (Origin allowlist, the room's
  * address from the path), the socket options set on purpose, and the encoding of every outgoing frame
- * (docs/v9/ARCHITECTURE.md, Protocol and Server; rule `transport.md`).
+ * (docs/v9/protocol.md; docs/v9/ARCHITECTURE.md, Server; rule `transport.md`).
  */
 import type {
   Clock,

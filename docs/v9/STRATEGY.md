@@ -55,7 +55,7 @@ Eighteen comments on the second version. What each one changed:
 | The table is the key challenge: let models compete | The table arena: one harness, one brief, several entries, a scorecard, your pick. The entries run outside the factory (`UX.md`, "The table arena") |
 | Great joining, inviting and coming back | Three ways in on the landing page, one Invite button that copies the link and opens the share sheet, recent rooms with a live head count and a pin |
 | Efficient tests, a first-class factory citizen, CI on the Linux box | `ENGINEERING.md`, "Built for the factory". CI stays on GitHub's runners because the repository is public; the Linux capacity is used through the factory's step host |
-| Did we research how other planning tools would integrate? | Now yes: 22 tools surveyed. The table and the order are in `ARCHITECTURE.md`, "Built for what comes next" |
+| Did we research how other planning tools would integrate? | Now yes: 22 tools surveyed. The order is under "Built to grow", the survey in `research/r19` |
 | We keep estimation data and insights? | All of it. See "Numbers and history" |
 | PWA, iframe, embedding | Specified: the install flow, the snippet, the messages between host and room, the hosts it is built for |
 | An optimal queue: parallel, few Specs | Six lanes, five gates, no Spec. The later stages are planned ahead in a session with you. See "How the work runs" |
@@ -224,7 +224,32 @@ Jira leads with about 62 % of agile teams. Of seven planning poker tools compare
 - **Teams, Zoom, Meet, Trello, Azure DevOps:** each frames the same embedded route. Teams, Zoom and Meet bring a place to meet and no tickets.
 - **Linear, GitHub, GitLab and the rest** frame nothing. They get a connection that lives in the browser of the person who made it: that browser signs in, fetches the tickets and hands them to the room, and later writes the estimate back. We store the ticket's reference and title, never a token. GitLab and Linear document a sign-in for exactly this kind of app; whether each tracker's API answers a browser on our origin is still to be tested (`research/r26`). Last, and only on demand.
 
-The order after launch: webhooks, the route that fills a queue, the Jira shell, a Teams tab, an Azure DevOps extension, then browser-held connections. The data model and the full table are in `ARCHITECTURE.md`, sections "Data model" and "Built for what comes next".
+The order after launch: webhooks, the route that fills a queue, the Jira shell, a Teams tab, an Azure DevOps extension, then browser-held connections. What the model fixes for them is in `ARCHITECTURE.md`, "Built for what comes next"; the survey of the tools is `research/r19`, a connection held in the browser `research/r26`.
+
+### Designs kept for later
+
+None of this is built. The row that builds one of these starts from here and from the research.
+
+**PWA.** The service worker is served from `/_room/sw.js` with `Service-Worker-Allowed: /room` and registered with scope `/room`, so marketing pages are never intercepted. It precaches the shell and assets and shows an update prompt; it queues nothing, because a vote sent after a reveal is wrong. Close code 4001 forces the update path.
+
+**Embed.** `/room/<slug>?embed=1` renders without site chrome and speaks a versioned message protocol with its host over `postMessage`. The envelope is `{ fpp: 1, type, id, payload }`. The host's origin is checked on every message and named as `targetOrigin` on every reply; unknown types are ignored; no message carries a seat secret.
+
+| Direction | Message | Carries |
+|-|-|-|
+| host → room | `init` | display name, theme, locale, and the access code if the host keeps it |
+| host → room | `topics.set`, `topics.add` | titles, links and tracker references |
+| room → host | `ready` | protocol version and capabilities |
+| room → host | `poker.revealed`, `topic.decided` | the result contract |
+| room → host | `resize` | the height the room wants |
+
+A host can therefore fill the queue and write the estimate back with its own permissions, and the room holds no tracker credential. The API sends `Content-Security-Policy: frame-ancestors https:` on the embed variant, so any site may frame it, as `UX.md` promises, and `'none'` elsewhere, so the direct room can never be framed. The room listens only to the window that frames it, and from the first valid `init` only to that origin. A self-hoster can narrow the value with one setting. Browsers partition a frame's storage by the embedding site, and Safari empties it between launches, so an embedded seat is separate from a direct visit and can lose its secret. The reclaim rule in `ARCHITECTURE.md`, "Room model", covers that; the field for the access code works inside the frame. The same route is what a Jira panel, a Teams tab, a Zoom app, a Meet add-on or a Trello Power-Up frames.
+
+Webhook delivery, when it is built:
+
+- `webhook` holds an address and a secret, both encrypted, and a kind: `generic`, `slack` or `teams`, because Slack and Teams take their own message formats.
+- `outbox` gets its row in the transaction that stores the result. A relay claims rows with `FOR UPDATE SKIP LOCKED` and a lease, so no transaction stays open across a request. The relay is written with Effect: its schedule, its retry rule and its concurrency limit are declarations, not loops.
+- Requests are signed per Standard Webhooks 1.0 and retried ten times over three days.
+- Only https addresses are called; private addresses are refused and redirects are not followed.
 
 ## Numbers and history
 

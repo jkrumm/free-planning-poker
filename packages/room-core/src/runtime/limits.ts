@@ -1,6 +1,6 @@
 /**
  * The runtime's limits as plain data and pure functions, so the simulator can check them from the outside
- * (docs/v9/ARCHITECTURE.md, Protocol: limits from the first version). Every time is the clock port's.
+ * (docs/v9/protocol.md, Transport and Limits). Every time is the clock port's.
  */
 import { LIMITS } from '../protocol/names.ts'
 

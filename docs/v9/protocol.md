@@ -1,6 +1,6 @@
 # v9 room protocol
 
-The exact reference of the room protocol, version 1. `docs/v9/ARCHITECTURE.md`, section Protocol, is its summary; where the two differ, this file is right and the summary is corrected. The schemas are in `packages/room-core/src/protocol/schema.ts` (Zod, entry `@fpp/room-core/protocol`), the same shapes as TypeScript types without Zod in `src/protocol/types.ts` (entry `@fpp/room-core/types`), and every frame, command and event has a fixture under `packages/room-core/fixtures/v1/`. A change to any of them follows `.claude/rules/protocol.md`; `packages/room-core/test/protocol.test.ts` fails when the names here, in the schemas and in the fixtures differ.
+The exact reference of the room protocol, version 1. The schemas are in `packages/room-core/src/protocol/schema.ts` (Zod, entry `@fpp/room-core/protocol`), the same shapes as TypeScript types without Zod in `src/protocol/types.ts` (entry `@fpp/room-core/types`), and every frame, command and event has a fixture under `packages/room-core/fixtures/v1/`. A change to any of them follows `.claude/rules/protocol.md`; `packages/room-core/test/protocol.test.ts` fails when the names here, in the schemas and in the fixtures differ.
 
 ## Transport
 
