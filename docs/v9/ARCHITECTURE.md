@@ -291,7 +291,7 @@ The fixtures of the last released protocol version keep passing forever (rule `p
 | Room store (claim, snapshot, release) | Postgres | in-memory map |
 | History (topics, rounds, estimating days, rollups) | Postgres | in-memory |
 | Clock, id source | system | seeded |
-| Telemetry | OpenTelemetry through `@fpp/telemetry`'s facade, on the providers basalt-server's `startTelemetry` registers | recorder; in-memory providers (`memoryTelemetry`) |
+| Telemetry | OpenTelemetry through `@fpp/telemetry`'s facade, on the providers basalt-server's `startTelemetry` registers | recorder; basalt-server's `recordingTelemetry` |
 
 **Which WebSocket path carries the rooms is decided by measurement**, in the row that builds the transport (`v9-api-ws`). The runtime is Bun and the HTTP framework is Elysia 2 whatever the outcome (owner ruling of 2026-11-20); Elysia 2 is a release candidate, pinned exactly.
 

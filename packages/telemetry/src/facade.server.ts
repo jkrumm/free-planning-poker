@@ -19,9 +19,6 @@ import {
   trace,
   type Attributes,
   type Context,
-  type Logger,
-  type Meter,
-  type Tracer,
 } from '@opentelemetry/api'
 import { W3CTraceContextPropagator } from '@opentelemetry/core'
 import {
@@ -36,25 +33,12 @@ import {
   type Severity,
 } from './names.ts'
 
-/** Where the facade records in place of the global providers: tests give in-memory ones (`facade.memory.ts`). */
-export type Providers = {
-  readonly tracer: Tracer
-  readonly meter: Meter
-  readonly logger: Logger
-  /** Exports what is buffered. */
-  readonly flush: () => Promise<void>
-}
-
 export type ServerTelemetryConfig = {
   readonly service: ServiceName
-  /**
-   * A provider is registered: `startTelemetry` was given an endpoint. False, nothing is recorded and a command is not
-   * even timed. Given `providers`, it is true whatever this says.
-   */
+  /** A provider is registered: `startTelemetry` was given an endpoint. False, a command is not even timed. */
   readonly exporting: boolean
   /** One structured JSON line per warning or error, with the trace ids: the operator's view without a collector. */
   readonly lines?: (line: string) => void
-  readonly providers?: Providers
 }
 
 /** A value a record may carry: a number, a boolean or an enum, under a key of the registry. */
@@ -94,8 +78,6 @@ export type ServerTelemetry = {
   ) => void
   /** A log-based domain event, typed by the registry. */
   readonly recordEvent: (name: EventName, attrs?: Attrs) => void
-  /** Exports what the given providers buffer; the global ones are flushed by basalt-server's `shutdown`. */
-  readonly flush: () => Promise<void>
 }
 
 const SEVERITY = {
@@ -131,12 +113,11 @@ const framesOf = (error: Error): string =>
 const propagator = new W3CTraceContextPropagator()
 
 export function createServerTelemetry(config: ServerTelemetryConfig): ServerTelemetry {
-  const { providers } = config
-  const exporting = providers !== undefined || config.exporting
+  const { exporting } = config
   // With no provider registered these are the API's no-ops: nothing is recorded and nothing is exported.
-  const tracer = providers?.tracer ?? trace.getTracer(config.service)
-  const meter = providers?.meter ?? metricsApi.getMeter(config.service)
-  const logger = providers?.logger ?? logs.getLogger(config.service)
+  const tracer = trace.getTracer(config.service)
+  const meter = metricsApi.getMeter(config.service)
+  const logger = logs.getLogger(config.service)
 
   const commandDuration = meter.createHistogram(METRIC.COMMAND_DURATION.name, {
     unit: METRIC.COMMAND_DURATION.unit,
@@ -297,9 +278,6 @@ export function createServerTelemetry(config: ServerTelemetryConfig): ServerTele
         ' ',
       )
       emit(WARNING_EVENTS.has(name) ? 'medium' : 'low', body, { ...attrs, [ATTR.EVENT_NAME]: name })
-    },
-    flush: async () => {
-      await providers?.flush()
     },
   }
 }

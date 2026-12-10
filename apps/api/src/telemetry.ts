@@ -6,7 +6,7 @@
  */
 import type { RuntimeEvent, RuntimeTelemetry } from '@fpp/room-core/server'
 import { EVENT, NAMESPACE, SERVICE, type EventName } from '@fpp/telemetry/names'
-import { createServerTelemetry, type Providers, type ServerTelemetry } from '@fpp/telemetry/server'
+import { createServerTelemetry, type ServerTelemetry } from '@fpp/telemetry/server'
 import type { TelemetryOptions } from 'basalt-server/telemetry'
 import type { Env } from './env.ts'
 
@@ -47,8 +47,6 @@ export function telemetryOptions(env: Env): TelemetryOptions | undefined {
 export function createApiTelemetry(
   env: Env,
   options: {
-    /** In-memory providers for a test; production records through the ones `startTelemetry` registered. */
-    readonly providers?: Providers
     /** Where warnings and errors are written as JSON lines; `main.ts` gives stderr, nowhere by default. */
     readonly lines?: (line: string) => void
   } = {},
@@ -57,7 +55,6 @@ export function createApiTelemetry(
     service: SERVICE.api,
     exporting: env.otlpEndpoint !== undefined,
     ...(options.lines === undefined ? {} : { lines: options.lines }),
-    ...(options.providers === undefined ? {} : { providers: options.providers }),
   })
   const port: RuntimeTelemetry = {
     failure: (error, { action }) =>
