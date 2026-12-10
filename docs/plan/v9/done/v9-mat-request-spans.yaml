@@ -2,6 +2,8 @@ title: "Every HTTP request of the API is traced and an exception in a route is r
 kind: bug
 seat:
   role: lead
+issue: 6310
+outcome: done
 facts:
   why: |-
     createApp (apps/api/src/http/app.ts:36-60) uses no requestSpan although rule .claude/rules/transport.md:15 asks for it: the beta host exported no Server span for fpp-api in 24 h. Only http/messages.ts:141-142 sets onError, while transport.md:20 says exceptions are recorded once, in onError (audit-api-wiring.md D1, D2). A defect: both parts are basalt-server's (requestSpan, createErrorProblem).
