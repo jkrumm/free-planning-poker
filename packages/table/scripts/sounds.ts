@@ -1,5 +1,5 @@
 /**
- * Makes the table's five samples, so each is this repository's own work and carries no third party's licence
+ * Makes the table's seven samples, so each is this repository's own work and carries no third party's licence
  * (packages/table/src/sounds/README.md). Pure arithmetic with a fixed noise seed: a second run writes the same bytes.
  *
  *   bun packages/table/scripts/sounds.ts
