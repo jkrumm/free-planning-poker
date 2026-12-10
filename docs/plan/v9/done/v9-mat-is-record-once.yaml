@@ -5,6 +5,8 @@ seat:
   moveUp: true
 needs:
   - v9-mat-core-entries
+issue: 6325
+outcome: done
 facts:
   why: |-
     isRecord is defined six times: packages/room-core/src/values.ts:36, runtime/snapshot.ts:46, runtime/runtime.ts:160, decks.ts:36, packages/room-client/src/client.ts:169, lookup.ts:13. The RuntimeAction member 'fx' is never produced (runtime.ts:870 handles it) (audit-core.md P7).
