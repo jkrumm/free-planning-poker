@@ -220,11 +220,16 @@ describe('a docked table, whose host draws the round’s top strip', () => {
   test('Reveal cards is secondary until every player voted, then primary', () => {
     const open = lastFrames.get('9-voting')!
     const before = buttons(render(open.view, open.now, CONTAINERS[1], true), MESSAGES.reveal)[0]!
+    // Everyone voted in a room without an automatic reveal: the countdown's frame, with the countdown taken off.
     const everyone = lastFrames.get('9-countdown')!
-    const after = buttons(
-      render(everyone.view, everyone.now, CONTAINERS[1], true),
-      MESSAGES.reveal,
-    )[0]!
+    const waiting = {
+      ...everyone.view,
+      activity: {
+        ...everyone.view.activity,
+        rounds: everyone.view.activity.rounds.map((one) => ({ ...one, countdown: null })),
+      },
+    }
+    const after = buttons(render(waiting, everyone.now, CONTAINERS[1], true), MESSAGES.reveal)[0]!
     expect(before.getAttribute('data-variant') ?? before.className).not.toBe(
       after.getAttribute('data-variant') ?? after.className,
     )
@@ -271,6 +276,34 @@ describe('a docked table, whose host draws the round’s top strip', () => {
     const document = render(view, now, CONTAINERS[1], true, { ...MESSAGES, reset: undefined })
     expect(buttons(document, 'Reset')).toHaveLength(0)
     expect(buttons(document, MESSAGES.reveal)).toHaveLength(1)
+  })
+})
+
+describe('a table says a thing once', () => {
+  const frame = (scenario: string, part?: 'felt' | 'dock') => {
+    const { view, now } = lastFrames.get(scenario)!
+    return render(view, now, CONTAINERS[1], true, MESSAGES, undefined, part)
+  }
+
+  test('on a consensus the felt shows the one stack and the outcome, and no Decided line for the same card', () => {
+    const document = frame('9-unanimous-reveal', 'felt')
+    expect(document.body.textContent).toContain('consensus: 8 to 8')
+    expect(document.body.textContent).not.toContain('Decided: ')
+    expect(frame('9-unanimous-reveal', 'dock').body.textContent).not.toContain('Decided: ')
+    expect(frame('9-settled', 'felt').body.textContent).toContain('Decided: 8')
+  })
+
+  test('during the countdown the felt says it, and the centre holds Stop the countdown alone', () => {
+    const document = frame('9-countdown')
+    expect(document.body.textContent).toContain('Revealing in ')
+    expect(buttons(document, MESSAGES.reveal)).toHaveLength(0)
+    expect(buttons(document, MESSAGES.cancel)).toHaveLength(1)
+  })
+
+  test('the break card is a drawn glyph, not the emoji', () => {
+    const card = frame('9-voting').querySelector('[data-testid="deck"] [data-card="☕"]')!
+    expect(card.querySelector('svg')).not.toBeNull()
+    expect(card.querySelector('[data-label]')).toBeNull()
   })
 })
 
