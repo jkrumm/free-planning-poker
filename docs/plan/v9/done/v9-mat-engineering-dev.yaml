@@ -7,6 +7,8 @@ needs:
   - v9-mat-coverage-ci-only
   - v9-mat-doctor-to-check
   - v9-mat-unit-times-ci-gate
+issue: 6336
+outcome: done
 facts:
   why: |-
     docs/v9/ENGINEERING.md repeats development.md, the rules and the root file (CI, local checks, targets, row shipping, finished setup rows, a closed basalt-ui needs table, the freeze procedure): about 13 kB of 31.8 kB. docs/development.md holds measurement logs, a version table that drifted (lefthook, Vite, the rolldown plugin) and a CI table that lists 7 of 10 jobs (audit-docs.md F5, F6).
