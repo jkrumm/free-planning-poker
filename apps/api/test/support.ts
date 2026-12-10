@@ -37,6 +37,9 @@ export const NO_BROWSER_LOGS: BrowserLogsApi = {
   forward: async () => {},
 }
 
+/** The failure sink of an app whose routes are expected not to throw. */
+export const IGNORE_FAILURES = () => undefined
+
 /** The health report of a process that serves and drains nothing, for servers that test other routes. */
 export const HEALTHY = async () => ({ status: 'ok' as const, version: 'test', reasons: [] })
 

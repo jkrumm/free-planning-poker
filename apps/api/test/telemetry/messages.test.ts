@@ -10,7 +10,15 @@ import { freePort } from 'basalt-server/test'
 import { parseEnv } from '../../src/env.ts'
 import { createApp } from '../../src/http/app.ts'
 import { createApiTelemetry } from '../../src/telemetry.ts'
-import { NO_ROOMS, NO_STATS, ENV, HEALTHY, NO_BROWSER_LOGS, messagesApi } from '../support.ts'
+import {
+  NO_ROOMS,
+  NO_STATS,
+  ENV,
+  HEALTHY,
+  NO_BROWSER_LOGS,
+  messagesApi,
+  IGNORE_FAILURES,
+} from '../support.ts'
 import { deadUrl, startUpstream } from '../upstream.ts'
 
 const MARK = {
@@ -46,6 +54,7 @@ test('a failed contact and a failed feedback export no message text, address, su
       client: () => 'zq7-client',
       browserLogs: NO_BROWSER_LOGS,
       health: HEALTHY,
+      failed: IGNORE_FAILURES,
     })
     const post = (path: string, body: unknown) =>
       app.handle(

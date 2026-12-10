@@ -2,7 +2,13 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { sql } from 'drizzle-orm'
 import { Effect } from 'effect'
 import { createApp } from '../http/app.ts'
-import { HEALTHY, NO_BROWSER_LOGS, NO_MESSAGES, NO_ROOMS } from '../../test/support.ts'
+import {
+  HEALTHY,
+  NO_BROWSER_LOGS,
+  NO_MESSAGES,
+  NO_ROOMS,
+  IGNORE_FAILURES,
+} from '../../test/support.ts'
 import { connect, startDb, type DbClient, type TestDb } from '../../test/db.ts'
 import { postgresStats } from '../app/stats.ts'
 import { rollupTick } from '../jobs/rollup.ts'
@@ -305,6 +311,7 @@ describe('the public figures', () => {
       stats,
       browserLogs: NO_BROWSER_LOGS,
       health: HEALTHY,
+      failed: IGNORE_FAILURES,
     })
     const get = () => app.handle(new Request('http://localhost/api/stats'))
     const started = performance.now()

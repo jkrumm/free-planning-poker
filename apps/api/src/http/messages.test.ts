@@ -2,7 +2,14 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { freePort } from 'basalt-server/test'
 import { DOOR_TIMEOUT_MS, GATEWAY_TIMEOUT_MS, type MessagesOptions } from '../app/messages.ts'
 import { deadUrl, startUpstream } from '../../test/upstream.ts'
-import { NO_ROOMS, NO_STATS, HEALTHY, NO_BROWSER_LOGS, messagesApi } from '../../test/support.ts'
+import {
+  NO_ROOMS,
+  NO_STATS,
+  HEALTHY,
+  NO_BROWSER_LOGS,
+  messagesApi,
+  IGNORE_FAILURES,
+} from '../../test/support.ts'
 import { createApp } from './app.ts'
 
 const ORIGIN = 'https://room.test'
@@ -49,6 +56,7 @@ async function appWith(options: Partial<MessagesOptions> = {}, client = 'client-
     client: () => client,
     browserLogs: NO_BROWSER_LOGS,
     health: HEALTHY,
+    failed: IGNORE_FAILURES,
   })
 }
 

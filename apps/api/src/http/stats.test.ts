@@ -1,5 +1,11 @@
 import { expect, test } from 'bun:test'
-import { NO_MESSAGES, NO_ROOMS, HEALTHY, NO_BROWSER_LOGS } from '../../test/support.ts'
+import {
+  NO_MESSAGES,
+  NO_ROOMS,
+  HEALTHY,
+  NO_BROWSER_LOGS,
+  IGNORE_FAILURES,
+} from '../../test/support.ts'
 import { createApp } from './app.ts'
 import { STATS_CACHE_CONTROL, STATS_VERSION, type StatsApi, type StatsBody } from './stats.ts'
 
@@ -32,6 +38,7 @@ const appOf = (stats: StatsApi) =>
     stats,
     browserLogs: NO_BROWSER_LOGS,
     health: HEALTHY,
+    failed: IGNORE_FAILURES,
   })
 
 test('GET /api/stats carries the documented fields and a public Cache-Control', async () => {
