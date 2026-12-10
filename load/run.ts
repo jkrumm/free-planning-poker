@@ -384,7 +384,7 @@ try {
     appendFileSync(summaryFile, `### load: ${scale}${handoff ? ' + handoff' : ''}\n\n${text}\n\n`)
   mkdirSync(`${root}load/results`, { recursive: true })
   await Bun.write(
-    `${root}load/results/${scale}${seatsAt === -1 ? '' : `-${profile.seats}seats`}${handoff ? '-handoff' : ''}.json`,
+    `${root}load/results/${scale}${roomsAt === -1 ? '' : `-${profile.rooms}rooms`}${seatsAt === -1 ? '' : `-${profile.seats}seats`}${handoff ? '-handoff' : ''}.json`,
     JSON.stringify({ scale, handoff, t0, summary, handoffResult, use: usageOf(samples) }, null, 2),
   )
   const drainFailed =
