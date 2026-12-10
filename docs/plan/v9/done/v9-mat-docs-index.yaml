@@ -11,6 +11,8 @@ needs:
   - v9-mat-engineering-dev
   - v9-mat-room-agents
   - v9-mat-rules-trim
+issue: 6337
+outcome: done
 facts:
   why: |-
     docs/README.md is 65 rows, 4.5 kB of them per-file rows of research, evidence and v1 files that ls or a sub-index gives (audit-docs.md F10). The cycle's baseline: 497,943 bytes of Markdown under docs/ outside plan, evidence and research.
