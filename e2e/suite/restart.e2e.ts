@@ -11,7 +11,7 @@ import { resolve } from 'node:path'
 import { promisify } from 'node:util'
 import { startNative } from './native.ts'
 import { freePort } from 'basalt-server/test/node'
-import { expect, expectRevealed, everyone, ownSeat, seatOf, test, vote } from './room.ts'
+import { expect, expectRevealed, everyone, ownSeat, reveal, seatOf, test, vote } from './room.ts'
 
 const run = promisify(execFile)
 const ROOT = resolve(import.meta.dirname, '../..')
@@ -121,7 +121,7 @@ test('the API is replaced mid-round: every seat resumes and the reveal shows eve
       )
     })
     await vote(c, '8')
-    await a.page.getByTestId('reveal').click()
+    await reveal(a, 3)
     await everyone(seats, async ({ page }) => {
       await expectRevealed(page)
       for (const [seat, value] of [

@@ -6,6 +6,7 @@ import {
   expectRevealed,
   expectVoting,
   openPanel,
+  reveal,
   test,
   vote,
   type Seat,
@@ -45,7 +46,7 @@ test("two decided topics and one without a final value are listed, the Markdown 
     await vote(a, cards[0])
     await vote(b, cards[1])
     await vote(c, cards[2])
-    await a.page.getByTestId('reveal').click()
+    await reveal(a, 3)
     await everyone(seats, (seat) => expectRevealed(seat.page))
   }
   // The first topic is the one every room starts with: no title, estimated from the first round.

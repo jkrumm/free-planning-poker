@@ -7,6 +7,7 @@ import {
   leakedIn,
   markupWithoutHand,
   ownSeat,
+  reveal,
   round,
   seatOf,
   test,
@@ -86,7 +87,7 @@ test('a seat that reloads mid-round returns to its seat with its vote', async ({
   await expect(round(b.page)).toHaveAttribute('data-state', 'voting')
 
   await vote(c, '8')
-  await a.page.getByTestId('reveal').click()
+  await reveal(a, 3)
   await everyone(seats, async ({ page }) => {
     await expectRevealed(page)
     await expect(seatOf(page, b.name).getByTestId('seat-vote')).toHaveText('13')

@@ -12,6 +12,7 @@ import {
   expectVoting,
   everyone,
   ownSeat,
+  reveal,
   round,
   test,
   vote,
@@ -89,7 +90,7 @@ test('a spectator edits the topic, reveals, re-votes, settles on the table and m
 
   await vote(a, '3')
   await vote(b, '8')
-  await watcher.page.getByTestId('reveal').click()
+  await reveal(watcher, 2)
   await everyone(seats, ({ page }) => expectRevealed(page))
   // The table's own control: its `settle` intent, which the host sends as the command.
   await watcher.page
