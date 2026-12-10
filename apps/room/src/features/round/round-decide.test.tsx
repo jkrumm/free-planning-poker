@@ -4,13 +4,19 @@ import type { Tab } from '../../../test/helpers.ts'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
-const { table, cardOf } = await import('../../../test/helpers.ts')
+const { table, cardOf, phoneBeside } = await import('../../../test/helpers.ts')
 
 beforeAll(registerDom)
 afterAll(unregisterDom)
 
 /** Every choice of a card to decide on: the buttons under the felt and, in the open menu, the rest of the deck. */
-const choices = () => [...document.querySelectorAll<HTMLElement>('[data-testid="decide-card"]')]
+const choices = (seat: Tab) => [
+  ...seat.allById('decide-card'),
+  // The open menu renders outside every seat's container.
+  ...[...document.querySelectorAll<HTMLElement>('[data-testid="decide-card"]')].filter(
+    (choice) => choice.closest('[data-width]') === null,
+  ),
+]
 
 /** How many buttons of this seat's page read these words. */
 const buttons = (seat: Tab, words: string) =>
@@ -29,16 +35,16 @@ describe('the round says each thing once (docs/v9/UX.md, Flows, A round)', () =>
     await ann.click(cardOf(ann, '3'))
     await ben.click(cardOf(ben, '8'))
     await ann.click(ann.byId('centre-reveal'))
-    const suggested = choices().map((choice) => choice.dataset['card'])
+    const suggested = choices(ann).map((choice) => choice.dataset['card'])
     expect(suggested).not.toContain('21')
 
     await ann.click(ann.byId('decide-other'))
     expect(
-      choices()
+      choices(ann)
         .map((choice) => choice.dataset['card'])
         .toSorted((a, b) => Number(a) - Number(b)),
     ).toEqual(deck.toSorted((a, b) => Number(a) - Number(b)))
-    await ann.click(choices().find((choice) => choice.dataset['card'] === '21')!)
+    await ann.click(choices(ann).find((choice) => choice.dataset['card'] === '21')!)
     expect(ben.byId('final-value-result').dataset['card']).toBe('21')
     await close()
   })
@@ -55,5 +61,14 @@ describe('the round says each thing once (docs/v9/UX.md, Flows, A round)', () =>
     expect(first.maybeById('result-card')).toBeNull()
     expect(first.maybeById('final-value')).toBeNull()
     await pair.close()
+  })
+
+  test('a phone has one Reveal while voting too, the one under the thumb: its felt leaves the step to the dock', async () => {
+    const { phone, close } = await phoneBeside(34)
+    await phone.click(cardOf(phone, '3'))
+    expect(buttons(phone, 'Reveal cards')).toBe(1)
+    expect(phone.byId('reveal')).toBeDefined()
+    expect(phone.maybeById('centre-reset')).toBeNull()
+    await close()
   })
 })
