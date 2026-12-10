@@ -10,6 +10,7 @@ import { Window } from 'happy-dom'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { playScript } from '@fpp/room-core/sim'
 import { SPECIAL_CARDS, type View } from '@fpp/room-core/types'
+import { roundStatus } from '@fpp/room-core/view'
 import { label, MESSAGES } from '../test/messages.ts'
 import type { TableSize } from './contract.ts'
 import { CONTAINERS, SCENARIOS } from './scenarios.ts'
@@ -320,6 +321,25 @@ describe('a table says a thing once', () => {
     // An element of its own, hidden by the stylesheet, which this tier does not load; a tablet's felt shows the words.
     expect(counted(true).nodeName).toBe('SPAN')
     expect(counted(false).nodeName).toBe('#text')
+  })
+
+  test('the felt counts who the round bar counts: a gone player without a card is out', () => {
+    const { view, now } = lastFrames.get('9-voting')!
+    const round = view.activity.rounds.find((one) => one.id === view.activity.current)!
+    const voted = new Set(round.votes.map((vote) => vote.seat))
+    const players = view.seats.filter((seat) => seat.role === 'player')
+    const left = players.find((seat) => !voted.has(seat.index) && seat.index !== view.self)!
+    const without = {
+      ...view,
+      seats: view.seats.map((seat) =>
+        seat === left ? { ...seat, presence: 'gone' as const } : seat,
+      ),
+    }
+    const line = render(without, now, CONTAINERS[1]).querySelector('[aria-live="polite"]')!
+    expect(line.childNodes[0]!.textContent).toBe(
+      MESSAGES.progress({ voted: voted.size, players: players.length - 1 }),
+    )
+    expect(roundStatus(without, now).voters).toHaveLength(players.length - 1)
   })
 
   test('the break card is a drawn glyph, not the emoji', () => {
