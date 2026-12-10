@@ -18,7 +18,6 @@ export type BrowserRecord = {
 /** What a browser record may carry: no room name, no slug and no free-text key (invariant 11). */
 export const BROWSER_ATTRS: readonly AttrKey[] = [
   ATTR.SESSION_ID,
-  ATTR.BUILD,
   ATTR.COMPONENT,
   ATTR.ACTION,
   ATTR.SEVERITY,

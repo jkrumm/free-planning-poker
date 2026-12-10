@@ -74,7 +74,6 @@ describe('the browser facade', () => {
       from: 'live',
       to: 'reconnecting',
       closeCode: 1006,
-      build: 'b1',
       seat: 2,
     })
     expect(sent).toHaveLength(0)
@@ -90,7 +89,6 @@ describe('the browser facade', () => {
       [ATTR.CONNECTION_FROM]: 'live',
       [ATTR.CONNECTION_TO]: 'reconnecting',
       [ATTR.CLOSE_CODE]: 1006,
-      [ATTR.BUILD]: 'b1',
       [ATTR.SEAT_INDEX]: 2,
     })
     expect(change?.attributes[ATTR.SESSION_ID]).toBe(error!.attributes[ATTR.SESSION_ID]!)
@@ -120,7 +118,7 @@ describe('the browser facade', () => {
       schedule: (run) => void due.push(run),
     })
     off.recordError(new Error('x'), at, 'high')
-    off.connection({ from: 'live', to: 'reconnecting', closeCode: null, build: null })
+    off.connection({ from: 'live', to: 'reconnecting', closeCode: null })
     off.flush()
     expect(due).toHaveLength(0)
     expect(sent).toHaveLength(0)

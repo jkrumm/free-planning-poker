@@ -6,14 +6,14 @@ import { useRoomContext } from '../../shell/room-context.tsx'
 export function ConnectionRecorder() {
   const { telemetry } = useAppEnv()
   const { state, view } = useRoomContext()
-  const { status, closeCode, build } = state
+  const { status, closeCode } = state
   const seat = view?.self
   const seen = useRef(status)
   useEffect(() => {
     const from = seen.current
     if (from === status) return
     seen.current = status
-    telemetry.connection({ from, to: status, closeCode, build, seat })
-  }, [telemetry, status, closeCode, build, seat])
+    telemetry.connection({ from, to: status, closeCode, seat })
+  }, [telemetry, status, closeCode, seat])
   return null
 }

@@ -5,7 +5,6 @@ import { ATTR, EVENT, SERVICE } from '../src/names.ts'
 
 const base: ServerTelemetryConfig = {
   service: SERVICE.api,
-  build: 'test',
   exporting: false,
 }
 const info = { type: 'poker.vote', room: '1', seat: 0, traceparent: undefined }

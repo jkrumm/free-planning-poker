@@ -31,8 +31,6 @@ export type Environment = 'prod' | 'dev'
  * (invariant 11). A room is its numeric id, a seat its index.
  */
 export const ATTR = {
-  /** The build the API reports in `welcome`: the one label every metric carries. */
-  BUILD: 'fpp.build',
   COMMAND_TYPE: 'fpp.command.type',
   COMMAND_OUTCOME: 'fpp.command.outcome',
   NACK_REASON: 'fpp.nack.reason',
@@ -56,9 +54,6 @@ export type AttrKey = (typeof ATTR)[keyof typeof ATTR]
 /** Where an error was caught and how bad it is: the severity tree of docs/observability.md carries over. */
 export const SEVERITIES = ['low', 'medium', 'high', 'critical'] as const
 export type Severity = (typeof SEVERITIES)[number]
-
-export const COMMAND_OUTCOMES = ['ack', 'nack', 'internal'] as const
-export type CommandOutcomeName = (typeof COMMAND_OUTCOMES)[number]
 
 /** Log-based domain events: records with `event.name`, emitted by the adapter from the runtime's output. */
 export const EVENT = {
@@ -85,7 +80,7 @@ export const SPAN = {
 
 type MetricDef = { readonly name: string; readonly unit: string; readonly description: string }
 
-/** The server metrics of docs/v9/ARCHITECTURE.md, Measurement. Labels: `build` and the enums listed per metric. */
+/** The server metrics of docs/v9/ARCHITECTURE.md, Measurement. Labels: the enums listed per metric. */
 export const METRIC = {
   CONNECTIONS_ACTIVE: {
     name: 'fpp.ws.connections.active',
@@ -141,14 +136,14 @@ export const METRIC = {
 
 /** What each metric may carry besides nothing: a view drops every other attribute before export. */
 export const METRIC_LABELS = {
-  [METRIC.CONNECTIONS_ACTIVE.name]: [ATTR.BUILD],
-  [METRIC.ROOMS_ACTIVE.name]: [ATTR.BUILD],
-  [METRIC.ROOM_SEATS.name]: [ATTR.BUILD],
-  [METRIC.COMMAND_DURATION.name]: [ATTR.BUILD, ATTR.COMMAND_TYPE, ATTR.COMMAND_OUTCOME],
-  [METRIC.FANOUT_DURATION.name]: [ATTR.BUILD],
-  [METRIC.WS_CLOSED.name]: [ATTR.BUILD, ATTR.CLOSE_CODE],
-  [METRIC.WS_RESUMED.name]: [ATTR.BUILD],
-  [METRIC.HANDOFF_DURATION.name]: [ATTR.BUILD],
-  [METRIC.COMMAND_REJECTED.name]: [ATTR.BUILD, ATTR.NACK_REASON],
-  [METRIC.NUMBERS_EXHAUSTED.name]: [ATTR.BUILD],
+  [METRIC.CONNECTIONS_ACTIVE.name]: [],
+  [METRIC.ROOMS_ACTIVE.name]: [],
+  [METRIC.ROOM_SEATS.name]: [],
+  [METRIC.COMMAND_DURATION.name]: [ATTR.COMMAND_TYPE, ATTR.COMMAND_OUTCOME],
+  [METRIC.FANOUT_DURATION.name]: [],
+  [METRIC.WS_CLOSED.name]: [ATTR.CLOSE_CODE],
+  [METRIC.WS_RESUMED.name]: [],
+  [METRIC.HANDOFF_DURATION.name]: [],
+  [METRIC.COMMAND_REJECTED.name]: [ATTR.NACK_REASON],
+  [METRIC.NUMBERS_EXHAUSTED.name]: [],
 } as const satisfies Record<string, readonly AttrKey[]>

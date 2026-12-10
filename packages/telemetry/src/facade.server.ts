@@ -47,8 +47,6 @@ export type Providers = {
 
 export type ServerTelemetryConfig = {
   readonly service: ServiceName
-  /** The build the server reports to clients: the label of every metric. */
-  readonly build: string
   /**
    * A provider is registered: `startTelemetry` was given an endpoint. False, nothing is recorded and a command is not
    * even timed. Given `providers`, it is true whatever this says.
@@ -139,7 +137,6 @@ export function createServerTelemetry(config: ServerTelemetryConfig): ServerTele
   const tracer = providers?.tracer ?? trace.getTracer(config.service)
   const meter = providers?.meter ?? metricsApi.getMeter(config.service)
   const logger = providers?.logger ?? logs.getLogger(config.service)
-  const label = { [ATTR.BUILD]: config.build }
 
   const commandDuration = meter.createHistogram(METRIC.COMMAND_DURATION.name, {
     unit: METRIC.COMMAND_DURATION.unit,
@@ -222,7 +219,6 @@ export function createServerTelemetry(config: ServerTelemetryConfig): ServerTele
       SPAN.COMMAND,
       {
         attributes: {
-          ...label,
           [ATTR.COMMAND_TYPE]: info.type,
           [ATTR.ROOM_ID]: info.room,
           [ATTR.SEAT_INDEX]: info.seat,
@@ -242,7 +238,7 @@ export function createServerTelemetry(config: ServerTelemetryConfig): ServerTele
         if (result.reason !== 'internal')
           rejected.add(
             1,
-            labelsOf(METRIC.COMMAND_REJECTED.name, { ...label, [ATTR.NACK_REASON]: result.reason }),
+            labelsOf(METRIC.COMMAND_REJECTED.name, { [ATTR.NACK_REASON]: result.reason }),
           )
       }
     } finally {
@@ -253,7 +249,6 @@ export function createServerTelemetry(config: ServerTelemetryConfig): ServerTele
       commandDuration.record(
         performance.now() - began,
         labelsOf(METRIC.COMMAND_DURATION.name, {
-          ...label,
           [ATTR.COMMAND_TYPE]: info.type,
           [ATTR.COMMAND_OUTCOME]: outcome,
         }),
@@ -269,30 +264,20 @@ export function createServerTelemetry(config: ServerTelemetryConfig): ServerTele
       try {
         run()
       } finally {
-        fanoutDuration.record(
-          performance.now() - began,
-          labelsOf(METRIC.FANOUT_DURATION.name, label),
-        )
+        fanoutDuration.record(performance.now() - began)
       }
     },
     rejected: (reason) =>
-      rejected.add(
-        1,
-        labelsOf(METRIC.COMMAND_REJECTED.name, { ...label, [ATTR.NACK_REASON]: reason }),
-      ),
+      rejected.add(1, labelsOf(METRIC.COMMAND_REJECTED.name, { [ATTR.NACK_REASON]: reason })),
     closed: (code) =>
-      closed.add(1, labelsOf(METRIC.WS_CLOSED.name, { ...label, [ATTR.CLOSE_CODE]: String(code) })),
-    resumed: () => resumed.add(1, labelsOf(METRIC.WS_RESUMED.name, label)),
-    numbersExhausted: () => exhausted.add(1, labelsOf(METRIC.NUMBERS_EXHAUSTED.name, label)),
-    roomEnded: (seats) => roomSeats.record(seats, labelsOf(METRIC.ROOM_SEATS.name, label)),
-    handoff: (ms) => handoffDuration.record(ms, labelsOf(METRIC.HANDOFF_DURATION.name, label)),
+      closed.add(1, labelsOf(METRIC.WS_CLOSED.name, { [ATTR.CLOSE_CODE]: String(code) })),
+    resumed: () => resumed.add(1),
+    numbersExhausted: () => exhausted.add(1),
+    roomEnded: (seats) => roomSeats.record(seats),
+    handoff: (ms) => handoffDuration.record(ms),
     observeLoad(sample) {
-      connections.addCallback((result) =>
-        result.observe(sample().connections, labelsOf(METRIC.CONNECTIONS_ACTIVE.name, label)),
-      )
-      rooms.addCallback((result) =>
-        result.observe(sample().rooms, labelsOf(METRIC.ROOMS_ACTIVE.name, label)),
-      )
+      connections.addCallback((result) => result.observe(sample().connections))
+      rooms.addCallback((result) => result.observe(sample().rooms))
     },
     recordError(error, at, severity) {
       const attributes = {

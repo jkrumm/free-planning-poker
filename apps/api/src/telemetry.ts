@@ -55,7 +55,6 @@ export function createApiTelemetry(
 ): ApiTelemetry {
   const server = createServerTelemetry({
     service: SERVICE.api,
-    build: env.version,
     exporting: env.otlpEndpoint !== undefined,
     ...(options.lines === undefined ? {} : { lines: options.lines }),
     ...(options.providers === undefined ? {} : { providers: options.providers }),
