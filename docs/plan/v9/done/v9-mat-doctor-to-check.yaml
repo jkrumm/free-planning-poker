@@ -5,6 +5,8 @@ seat:
   moveUp: true
 needs:
   - v9-mat-coverage-ci-only
+issue: 6333
+outcome: done
 facts:
   why: |-
     basalt-ui doctor is check-fast's slowest static step: 10.4 and 12.2 s alone in a slot against 29.7 s for all 21 static commands (audit-tests.md F3), 14 to 17 s at load 31 (audit-basalt-ui.md U5). check-fast took 44 s on a quiet mini against the owner's 30 s target (room-maturity.md). basalt-ui issue_6261 (filed by this cycle) asks for a cheaper doctor.
