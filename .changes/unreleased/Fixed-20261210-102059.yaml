@@ -1,0 +1,3 @@
+kind: Fixed
+body: 'The count on the table now matches the round bar: a player who left without playing a card is no longer counted.'
+time: 2026-12-10T10:20:59.698252+01:00
