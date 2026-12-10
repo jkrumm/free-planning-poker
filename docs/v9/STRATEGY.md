@@ -45,7 +45,7 @@ Eighteen comments on the second version. What each one changed:
 
 | You said | What changed |
 |-|-|
-| v1 needs no fixes meanwhile. How do shared root files play out? | They are not shared. v1 moves to the branch `v1` and deploys from there; `master` is v9 only. The reasoning and the steps are in `ENGINEERING.md`, "Where v1 lives" |
+| v1 needs no fixes meanwhile. How do shared root files play out? | They are not shared. v1 moves to the branch `v1` and deploys from there; `master` is v9 only. The reasoning is in `ENGINEERING.md`, "Where v1 lives" |
 | Domain-driven design? What runs where? Latency, races, errors? | The room is one aggregate with one synchronous writer: commands in, events out. `ARCHITECTURE.md` has a new section, "How a change happens", with the vocabulary, a diagram, a table of races and the three kinds of failure |
 | Think about Effect, and decide the WebSocket technology | Effect 4 is adopted where I/O fails and kept out of the core. The WebSocket path is decided by a bake-off of three candidates, Effect's among them. Both under "Effect, and which WebSocket" below |
 | More team decision tools later, such as a wheel | Commands and events carry their activity's name; seats and topics belong to the room. A confidence vote, dot voting and a wheel fit as modules (`UX.md`, "More than poker") |
@@ -61,7 +61,7 @@ Eighteen comments on the second version. What each one changed:
 | An optimal queue: parallel, few Specs | Six lanes, five gates, no Spec. The later stages are planned ahead in a session with you. See "How the work runs" |
 | Best models from several labs on the table | The arena takes any entry: a brief, a harness, one directory, one pull request. You start the entries of other labs |
 | SEO, FAQ, README, bento grid, guides, findable by assistants | `UX.md`, "The marketing site" and "Being found", ranked by evidence. The part that counts most is yours: being mentioned elsewhere |
-| Work with basalt-ui 3, send findings upstream | A rule and a list of six things v9 needs from basalt-ui 3, in `ENGINEERING.md`, "Working with basalt-ui" |
+| Work with basalt-ui 3, send findings upstream | A rule, in `ENGINEERING.md`, "Working with basalt-ui", and `.claude/rules/upstream-first.md` |
 | Existing users keep their rooms and history? | Yes: every room with its name and its rounds, and from the browser the name, the settings and the last room. One limit: v1 stored a round's average, lowest, highest and count, so old rounds show a summary, not who played what |
 
 ## Your rulings of 2026-11-19
@@ -326,7 +326,7 @@ No new paid service is planned.
 
 - Give the five verdicts: concept, table, finished room, cutover, deletion of v1's database.
 - Set the Vercel project's Production Branch to `v1` when the freeze row asks: one field.
-- Publish basalt-ui 3.0.0, ideally with the six items of `ENGINEERING.md`, "Working with basalt-ui".
+- Publish basalt-ui 3.0.0.
 - Run the arena when its time has come: start the entries, with as many directions and labs as you like. The brief and the harness are the same for all.
 - Get the product mentioned: a demo video, tool directories, launch posts, answers where teams ask. On the evidence so far, this matters more for being recommended by an assistant than anything the site itself can do.
 - Read the privacy page before the cutover: it states your ruling on measurement. The cutover gate links it.
