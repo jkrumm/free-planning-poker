@@ -3,6 +3,8 @@ kind: feature
 seat:
   role: light
   moveUp: true
+issue: 6318
+outcome: done
 facts:
   why: |-
     The Umami events pwa_installed and embed_loaded (packages/telemetry/src/umami.ts:30-31,47-48) and COMMAND_OUTCOMES with CommandOutcomeName (names.ts:60-61) have no emitter; the PWA and embed were cut from launch on 2026-12-03. The label fpp.build (names.ts:35) on every server metric and span duplicates the resource attribute service.version (104 of 106 live pairs identical) and no tile, alert or filter reads it (audit-telemetry.md F2, F3).
