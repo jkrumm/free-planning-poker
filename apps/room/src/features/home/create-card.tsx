@@ -11,7 +11,7 @@ import { isName, lookupName } from '../address/name.ts'
 import { useCreateRoom } from './use-create-room.ts'
 
 /** How long the name field rests before its name is looked up. */
-export const NAME_CHECK_MS = 300
+const NAME_CHECK_MS = 300
 
 /** What the name beside "Start planning" is, as it is typed; nothing for an empty field. */
 function useNameState(typed: string): 'invalid' | 'free' | 'taken' | null {

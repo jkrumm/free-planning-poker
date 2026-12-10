@@ -3,9 +3,7 @@ import type { BasaltMessages } from 'basalt-ui'
 import { BasaltProvider, routerDefaults } from 'basalt-ui/router'
 import { LucideProvider } from 'lucide-react'
 import { type ReactNode, useEffect, useLayoutEffect, useState } from 'react'
-import { useMaybeAppEnv } from './app-env.tsx'
-import { type Prefs } from '@fpp/room-client'
-import { schemeOf, usePrefsOf } from './prefs.ts'
+import { schemeOf, usePrefs } from './prefs.ts'
 
 /** basalt-ui's own words for a language (`basalt-ui/messages/<language>`); English is its default and needs no pack. */
 const PACKS: Readonly<Record<string, () => Promise<BasaltMessages>>> = {
@@ -26,7 +24,7 @@ const { link } = routerDefaults()
  */
 export function BasaltRoot(props: { readonly children: ReactNode }) {
   const { i18n } = useLingui()
-  const prefs: Prefs | null = usePrefsOf(useMaybeAppEnv()?.store ?? null)
+  const [prefs] = usePrefs()
   const language = i18n.locale
   const [pack, setPack] = useState<{ language: string; messages: BasaltMessages } | null>(null)
   useEffect(() => {
@@ -41,7 +39,7 @@ export function BasaltRoot(props: { readonly children: ReactNode }) {
     }
   }, [language])
   const messages = pack?.language === language ? pack.messages : undefined
-  const calm = prefs?.calm === true
+  const calm = prefs.calm
   useLayoutEffect(() => {
     if (calm) document.documentElement.dataset['motion'] = 'reduced'
     else delete document.documentElement.dataset['motion']
@@ -50,7 +48,7 @@ export function BasaltRoot(props: { readonly children: ReactNode }) {
     <BasaltProvider
       link={link}
       locale={language}
-      {...(prefs === null ? {} : { scheme: schemeOf(prefs.theme) })}
+      scheme={schemeOf(prefs.theme)}
       {...(messages !== undefined && { messages })}
     >
       <LucideProvider size={16} strokeWidth={1.5} absoluteStrokeWidth>

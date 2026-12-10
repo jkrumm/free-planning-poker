@@ -77,9 +77,6 @@ const AppEnvContext = createContext<AppEnv | null>(null)
 
 export const AppEnvProvider = AppEnvContext.Provider
 
-/** The environment where there is one: a part that also renders alone (basalt-ui's root in a test) reads it so. */
-export const useMaybeAppEnv = (): AppEnv | null => useContext(AppEnvContext)
-
 export function useAppEnv(): AppEnv {
   const env = useContext(AppEnvContext)
   if (env === null) throw new Error('the app has no environment: wrap it in AppEnvProvider')

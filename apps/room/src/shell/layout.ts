@@ -3,8 +3,8 @@ import { WIDE_BOX_PX } from '@fpp/table/layout'
 import type { RoomLayout } from './room-context.tsx'
 
 /** The widths of docs/v9/UX.md, Layout by size, measured on the room's container and never on the viewport. */
-export const WIDE_PX = 1100
-export const REGULAR_PX = 700
+const WIDE_PX = 1100
+const REGULAR_PX = 700
 /** The widest a phone is on its side: up to here a landscape window no higher than 430 px keeps the phone's frame. */
 export const SIDE_PX = 932
 
