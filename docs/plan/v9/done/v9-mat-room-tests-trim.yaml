@@ -3,6 +3,8 @@ kind: chore
 seat:
   role: lead
   moveUp: true
+issue: 6311
+outcome: done
 facts:
   why: |-
     apps/room render tests re-prove rules a lower tier already holds: the burst merge, the quiet time, the 600 ms key chain, the 20 s missing line and a pause started by others (audit-client.md F11 and Q6: presence.test.tsx, round-keys.test.tsx, access.test.tsx:78). Render tests are the costly ones of the unit tier (audit-tests.md Q2).
