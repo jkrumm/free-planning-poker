@@ -6,7 +6,7 @@ The room's rules as pure functions, and the protocol every browser and server sp
 
 | Path | Holds |
 |-|-|
-| `src/protocol/types.ts`, `schema.ts`, `names.ts` | the wire types (no Zod), their Zod schemas (`tsc` fails when the two differ), the name lists (`tsc` fails when a list misses a type) |
+| `src/protocol/types.ts`, `schema.ts`, `names.ts` | the wire types (no Zod), their Zod schemas, the name lists; `tsc` fails on drift between them (`protocol.md`) |
 | `src/values.ts`, `src/decks.ts` | value objects: a branded type and its parser, the only constructor; the schemas wrap the parsers |
 | `src/kernel/` | seats, roles, presence, settings, access, topics. `kernel.decide.ts` judges, `kernel.evolve.ts` applies; it imports no activity |
 | `src/poker/` | the activity: `poker.decide.ts` (rules, follow-ups such as auto reveal, effects), `poker.evolve.ts` (shared by server state and client view) |
@@ -23,7 +23,7 @@ The room's rules as pure functions, and the protocol every browser and server sp
 
 - A decide file never changes state: it returns `DomainEvent[]` or `{ reject }` with a reason from `NACK_REASONS`. The room changes only in an evolve function (`step` adds nothing but the accepted command's id to `applied`), and `evolveRounds` and `evolveKernel` serve the server's state and a client's view alike, so a change there keeps property (f) (`evolveView` equals `project`) true by construction.
 - Time and ids come from `ctx` only. A new id is `ctx.newId()`, called in `decide`, never in `evolve`.
-- A new command or event touches `types.ts`, `schema.ts`, `names.ts`, its decide and evolve case, a fixture under `fixtures/v1/` (hand-written; the v1 files are frozen once v1 is released), and a section of `docs/v9/protocol.md`. `test/protocol.test.ts` names what is missing.
+- A new command or event follows `.claude/rules/protocol.md` (schema, names, a hand-written fixture under `fixtures/v1/`, `docs/v9/protocol.md`, the version) and adds its decide and evolve case. `test/protocol.test.ts` names what is missing.
 - A second activity is a new directory beside `poker/`; the kernel only learns what `KernelActivity` asks.
 
 ## Tests

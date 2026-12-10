@@ -3,7 +3,6 @@ paths:
   - "apps/api/src/db/**"
   - "apps/api/drizzle/**"
   - "apps/api/drizzle.config.ts"
-  - "**/migrations/**"
 ---
 
 # Migrations
@@ -18,7 +17,6 @@ Two server versions run against one database during every deploy: RollHook start
 - Use nothing newer than PostgreSQL 16: the factory's step host runs 16, CI and production 18.
 - A migration is tested against a private database from `startTestDatabase()` in a `*.server.test.ts`, never against the mini's `fpp` database or production.
 - `room_snapshot` is UNLOGGED and holds hidden votes and seat-token hashes: nothing but the owner process reads it, and no migration copies it elsewhere. History names a seat by its index and never a person (`docs/v9/ARCHITECTURE.md`, Data model).
-- No row deletes rounds or votes by age; `visitor_day` rows older than 13 months are the one scheduled deletion.
 
 ## Why
 

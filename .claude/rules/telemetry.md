@@ -2,8 +2,6 @@
 paths:
   - "packages/telemetry/**"
   - "apps/*/src/**/telemetry*"
-  - "apps/*/src/**/instrument*"
-  - "apps/*/src/**/*.events.ts"
 ---
 
 # Telemetry names and the content policy
