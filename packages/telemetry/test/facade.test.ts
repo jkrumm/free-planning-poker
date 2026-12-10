@@ -1,6 +1,7 @@
-import { describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, test } from 'bun:test'
+import { SpanStatusCode } from 'basalt-server/telemetry'
+import { recordingTelemetry } from 'basalt-server/test'
 import { createServerTelemetry, type ServerTelemetryConfig } from '../src/facade.server.ts'
-import { leaksIn, memoryTelemetry } from '../src/facade.memory.ts'
 import { ATTR, EVENT, SERVICE } from '../src/names.ts'
 
 const base: ServerTelemetryConfig = {
@@ -9,18 +10,23 @@ const base: ServerTelemetryConfig = {
 }
 const info = { type: 'poker.vote', room: '1', seat: 0, traceparent: undefined }
 
+let recording: ReturnType<typeof recordingTelemetry> | undefined
+afterEach(() => recording?.stop())
+
+/** The facade as it runs with an endpoint, recorded by basalt-server's test providers. */
 const start = () => {
-  const memory = memoryTelemetry(SERVICE.api)
+  recording = recordingTelemetry()
+  const lines: string[] = []
   const telemetry = createServerTelemetry({
     ...base,
-    lines: memory.line,
-    providers: memory.providers,
+    exporting: true,
+    lines: (line) => lines.push(line),
   })
-  return { memory, telemetry }
+  return { recorded: recording, lines, telemetry }
 }
 
 describe('with no endpoint', () => {
-  test('nothing is recorded: commands run as they are, and nothing is exported or written', async () => {
+  test('nothing is recorded: commands run as they are, and nothing is exported or written', () => {
     const lines: string[] = []
     const telemetry = createServerTelemetry({ ...base, lines: (line) => lines.push(line) })
     let ran = 0
@@ -33,7 +39,6 @@ describe('with no endpoint', () => {
     })
     telemetry.recordEvent(EVENT.ROOM_LOADED)
     telemetry.roomEnded(3)
-    await telemetry.flush()
     expect(telemetry.exporting).toBe(false)
     expect(ran).toBe(2)
     expect(lines).toEqual([])
@@ -55,24 +60,23 @@ describe('with no endpoint', () => {
 })
 
 describe('an exported command and error', () => {
-  test('an error is exported by its type and its frames, never its message', async () => {
-    const { memory, telemetry } = start()
+  test('an error is exported by its type and its frames, never its message', () => {
+    const { recorded, lines, telemetry } = start()
     telemetry.recordError(
       new Error('duplicate key (slug)=(zq7-secret-slug)'),
       { component: 'room-runtime', action: 'store' },
       'high',
     )
-    const exported = await memory.exported()
-    expect(leaksIn(exported, ['zq7-secret-slug', 'duplicate key'])).toEqual([])
-    const record = exported.logs[0]!
-    expect(record['attributes']).toMatchObject({ [ATTR.EXCEPTION_TYPE]: 'Error' })
-    expect(
-      String((record['attributes'] as Record<string, unknown>)[ATTR.EXCEPTION_STACKTRACE]),
-    ).toContain('facade.test.ts')
+    const exported = JSON.stringify([recorded.spans, recorded.logs, lines])
+    expect(exported).not.toContain('zq7-secret-slug')
+    expect(exported).not.toContain('duplicate key')
+    const record = recorded.logs[0]!
+    expect(record.attributes).toMatchObject({ [ATTR.EXCEPTION_TYPE]: 'Error' })
+    expect(String(record.attributes[ATTR.EXCEPTION_STACKTRACE])).toContain('facade.test.ts')
   })
 
-  test('a bug inside a command marks its span, a refusal does not', async () => {
-    const { memory, telemetry } = start()
+  test('a bug inside a command marks its span, a refusal does not', () => {
+    const { recorded, telemetry } = start()
     telemetry.command(info, () => ({ ok: false, reason: 'round_unknown' }))
     telemetry.command(info, () => ({ ok: false, reason: 'internal' }))
     expect(() =>
@@ -80,25 +84,22 @@ describe('an exported command and error', () => {
         throw new Error('bug')
       }),
     ).toThrow('bug')
-    const exported = await memory.exported()
-    const status = exported.spans.map((span) => (span['status'] as { code: number }).code)
-    // 0 unset, 2 error.
-    expect(status).toEqual([0, 2, 2])
-    expect(
-      exported.spans.map(
-        (span) => (span['attributes'] as Record<string, unknown>)[ATTR.COMMAND_OUTCOME],
-      ),
-    ).toEqual(['nack', 'internal', 'internal'])
+    const status = recorded.spans.map((span) => span.status.code)
+    expect(status).toEqual([SpanStatusCode.UNSET, SpanStatusCode.ERROR, SpanStatusCode.ERROR])
+    expect(recorded.spans.map((span) => span.attributes[ATTR.COMMAND_OUTCOME])).toEqual([
+      'nack',
+      'internal',
+      'internal',
+    ])
   })
 
-  test('a record written inside a command carries its trace ids', async () => {
-    const { memory, telemetry } = start()
+  test('a record written inside a command carries its trace ids', () => {
+    const { recorded, lines, telemetry } = start()
     telemetry.command(info, () => {
       telemetry.recordError(new Error('x'), { component: 'room-runtime', action: 'cmd' }, 'high')
       return { ok: true }
     })
-    const exported = await memory.exported()
-    expect(exported.logs[0]?.['traceId']).toBe(exported.spans[0]?.['traceId'])
-    expect(JSON.parse(exported.lines[0]!).trace_id).toBe(exported.spans[0]?.['traceId'])
+    expect(recorded.logs[0]?.traceId).toBe(recorded.spans[0]?.traceId)
+    expect(JSON.parse(lines[0]!).trace_id).toBe(recorded.spans[0]?.traceId)
   })
 })
