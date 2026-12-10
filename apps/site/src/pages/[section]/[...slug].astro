@@ -5,6 +5,7 @@ import ArticleFrame from '../../components/article-frame.astro'
 import CardNav from '../../components/card-nav.astro'
 import IndexFrame from '../../components/index-frame.astro'
 import LinkCards, { type LinkCard } from '../../components/link-cards.astro'
+import { SitePostList, type SitePost } from 'basalt-ui/static'
 import ReadingBand from '../../components/reading-band.astro'
 import Related from '../../components/related.astro'
 import Article from '../../components/schema/article.astro'
@@ -17,7 +18,7 @@ import type { VsData } from '../../lib/entry-schema.ts'
 import { pillarEntry, sectionEntries, sections, visibleEntry } from '../../lib/entries.ts'
 import { guideClusters } from '../../lib/entry-schema.ts'
 import { readingMinutes } from '../../lib/reading-time.ts'
-import { thumbnailPaths } from '../../lib/social.ts'
+import { cardPicture } from '../../lib/social.ts'
 import { strings } from '../../strings.en.ts'
 
 const glossaryIndex = {
@@ -82,33 +83,49 @@ const guideCards: LinkCard[] = [
 ]
 const order: readonly string[] = guideClusters
 const rank = (id: string) => order.indexOf(id) + 1 || order.length + 1
-// The index of a section: every page as a card; the guides and the comparisons with their pictures, the guide's own first.
-const indexCards: LinkCard[] =
+// The index of a section: a glossary's terms as cards; the guides and the comparisons as post lists with their pictures, the guide's own first.
+const glossaryCards: LinkCard[] = entries.map((item) => ({
+  href: `/glossary/${item.id}`,
+  title: item.data.title,
+  description: item.data.description,
+  eyebrow: item.data.draft ? strings.article.draft : undefined,
+}))
+const guidePosts: SitePost[] =
   section === 'guides'
     ? [
-        { ...pillarCard, title: pillar.data.title, eyebrow: `${strings.article.startHere} · ${minutes(pillar.body)}`, image: thumbnailPaths('/guide') },
+        {
+          href: '/guide',
+          title: pillar.data.title,
+          description: pillar.data.description,
+          meta: `${strings.article.startHere} · ${minutes(pillar.body)}`,
+          image: cardPicture('/guide'),
+        },
         ...entries
           .toSorted((a, b) => rank(a.id) - rank(b.id))
           .map((item) => ({
             href: `/guides/${item.id}`,
             title: item.data.title,
             description: item.data.description,
-            eyebrow: item.data.draft ? `${strings.article.draft} · ${minutes(item.body)}` : minutes(item.body),
-            image: thumbnailPaths(`/guides/${item.id}`),
+            meta: item.data.draft ? `${strings.article.draft} · ${minutes(item.body)}` : minutes(item.body),
+            image: cardPicture(`/guides/${item.id}`),
           })),
       ]
-    : entries.map((item) => ({
-        href: `/${section}/${item.id}`,
+    : []
+const vsPosts: SitePost[] =
+  section === 'vs'
+    ? entries.map((item) => ({
+        href: `/vs/${item.id}`,
         title: item.data.title,
         description: item.data.description,
-        eyebrow: [
+        meta: [
           item.data.draft ? strings.article.draft : undefined,
-          section === 'vs' ? strings.vs.checked.replace('{day}', isoDay((item.data as VsData).checked)) : undefined,
+          strings.vs.checked.replace('{day}', isoDay((item.data as VsData).checked)),
         ]
           .filter(Boolean)
-          .join(' · ') || undefined,
-        image: section === 'vs' ? thumbnailPaths(`/vs/${item.id}`) : undefined,
+          .join(' · '),
+        image: cardPicture(`/vs/${item.id}`),
       }))
+    : []
 const vs = section === 'vs' && entry ? (entry.data as VsData) : undefined
 // A comparison is mostly its table, which is frontmatter: its cells are read too.
 const readBody = [entry?.body ?? '', ...(vs?.facts.flatMap((fact) => [fact.claim, fact.ours]) ?? [])].join(' ')
@@ -176,19 +193,19 @@ const readBody = [entry?.body ?? '', ...(vs?.facts.flatMap((fact) => [fact.claim
         }))}
       />
       <IndexFrame title={strings.article.glossaryHeading} lead={glossaryIndex.description}>
-        <LinkCards cards={indexCards} headingLevel={2} />
+        <LinkCards cards={glossaryCards} headingLevel={2} />
       </IndexFrame>
     </Base>
   ) : section === 'vs' ? (
     <Base title={strings.vs.indexTitle} description={strings.vs.indexDescription} article>
       <IndexFrame title={strings.article.vsHeading} lead={strings.vs.indexDescription}>
-        <LinkCards cards={indexCards} headingLevel={2} eager />
+        <SitePostList layout="cards" label={strings.article.vsHeading} posts={vsPosts} headingLevel={2} />
       </IndexFrame>
     </Base>
   ) : (
     <Base title={strings.sectionNames.guides} description={strings.article.guidesDescription} article>
       <IndexFrame title={strings.article.guidesHeading} lead={strings.article.guidesDescription}>
-        <LinkCards cards={indexCards} headingLevel={2} eager />
+        <SitePostList layout="cards" label={strings.article.guidesHeading} posts={guidePosts} headingLevel={2} />
       </IndexFrame>
     </Base>
   )
