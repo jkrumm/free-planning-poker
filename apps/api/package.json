@@ -19,7 +19,7 @@
     "@fpp/room-core": "workspace:*",
     "@fpp/telemetry": "workspace:*",
     "basalt-config": "1.1.2",
-    "basalt-server": "1.13.0",
+    "basalt-server": "1.15.0",
     "drizzle-orm": "1.0.0-rc.6",
     "effect": "4.2.0",
     "elysia": "2.0.0-rc.5",
