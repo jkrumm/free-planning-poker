@@ -1,0 +1,41 @@
+---
+import { SiteNav } from 'basalt-ui/static'
+import { inReadingOrder } from '../lib/docs.ts'
+import { pillarEntry, sectionEntries } from '../lib/entries.ts'
+import { guideClusters } from '../lib/entry-schema.ts'
+import type { Section } from '../lib/sections.ts'
+import { strings } from '../strings.en.ts'
+
+interface Props {
+  /** The section the page belongs to; the guide's pages list the pillar first. */
+  section: Section
+  /** The path of the page the reader is on, marked in the list. */
+  current: string
+}
+
+const { section, current } = Astro.props
+// sectionEntries holds only what this build shows, so the list links no draft in production. Each section keeps the order
+// of its own index: the guide's reading order, the glossary's alphabet, the docs' reading order, the rest newest first.
+const order: readonly string[] = guideClusters
+const rank = (id: string) => order.indexOf(id) + 1 || order.length + 1
+const ordered: { id: string; data: { title: string } }[] =
+  section === 'docs'
+    ? inReadingOrder(await sectionEntries('docs'))
+    : section === 'guides'
+      ? (await sectionEntries('guides')).toSorted((a, b) => rank(a.id) - rank(b.id))
+      : section === 'glossary'
+        ? (await sectionEntries('glossary')).toSorted((a, b) => a.data.title.localeCompare(b.data.title, 'en'))
+        : await sectionEntries(section)
+const links = ordered.map((entry) => {
+  const href = `/${section}/${entry.id}`
+  return { href, label: entry.data.title, current: href === current }
+})
+if (section === 'guides') {
+  const pillar = await pillarEntry()
+  links.unshift({ href: '/guide', label: pillar.data.title, current: current === '/guide' })
+}
+const title = section === 'guides' ? strings.article.guideNav : strings.sectionNames[section]
+// The documentation search indexes a page's own words (data-pagefind-ignore): the other pages' titles stay out of it.
+---
+
+<div data-pagefind-ignore><SiteNav groups={[{ title, links }]} /></div>

@@ -78,7 +78,7 @@ describe('beta build: every term, drafts included', () => {
 
   test('the index lists the terms alphabetically', async () => {
     const html = await readText(root, 'glossary.html')
-    const order = [...html.matchAll(/<dt>\s*<a href="\/glossary\/([^"]+)"/g)].map(
+    const order = [...html.matchAll(/<a href="\/glossary\/([^"]+)" data-slot="card-link"/g)].map(
       (match) => match[1],
     )
     const alphabetical = entries

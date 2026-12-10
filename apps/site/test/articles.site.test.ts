@@ -2,7 +2,8 @@ import { describe, expect, test } from 'bun:test'
 import { strings } from '../src/strings.en.ts'
 import { allOutputs, listFiles, outputRoot, readText, type Output } from './output.ts'
 
-// Every article (the guide and each entry): the byline under its h1, and "On this page" at four or more h2.
+// Every article (the guide and each entry): the byline under its h1 (and its lead, where it has one), and "On this page" at
+// four or more h2.
 
 // The guide and each entry. /data is a report with its own dates, and the documentation's search page is no entry.
 const articlePage = /^(?:guide|(?:guides|glossary|vs|blog|docs)\/(?!search\.)[^/]+)\.html$/
@@ -24,7 +25,10 @@ describe.each(allOutputs)('articles, build %s', (output) => {
     const articles = await articlesOf(output)
     expect(articles.map(([rel]) => rel)).toContain('guide.html')
     for (const [rel, article] of articles) {
-      const byline = /<\/h1>(?:\s*<[^p/][^>]*>)*\s*<p[^>]*>([\s\S]*?)<\/p>/.exec(article)?.[1]
+      const byline =
+        /<\/h1>(?:\s*<p[^>]*>[^<]*<\/p>)?(?:\s*<[^p/][^>]*>)*\s*<p[^>]*>([\s\S]*?)<\/p>/.exec(
+          article,
+        )?.[1]
       expect(byline, rel).toContain('By <a href="/about">Johannes Krumm</a>')
       expect(byline, rel).toMatch(/<time datetime="\d{4}-\d{2}-\d{2}/)
       expect(byline, rel).toMatch(/\d+ min read/)

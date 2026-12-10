@@ -3,6 +3,7 @@ import type { MarkdownHeading } from 'astro'
 import type { EntryData } from '../lib/entry-schema.ts'
 import type { Section } from '../lib/sections.ts'
 import ArticleFrame from '../components/article-frame.astro'
+import ReadingBand from '../components/reading-band.astro'
 import Related from '../components/related.astro'
 import Article from '../components/schema/article.astro'
 import Questions from '../components/schema/questions.astro'
@@ -30,16 +31,20 @@ const { data } = entry
   />
   <ArticleFrame
     title={data.title}
+    lead={data.description}
     published={data.published}
     updated={data.updated}
     body={entry.body ?? ''}
     headings={headings}
+    section={section}
     searchable={searchable}
   >
     <slot name="before" slot="before" />
     <slot />
     <Questions questions={data.questions} />
-    <Related section={section} id={entry.id} />
     <slot name="after" />
+    <ReadingBand slot="end">
+      <Related section={section} id={entry.id} />
+    </ReadingBand>
   </ArticleFrame>
 </Base>

@@ -1,0 +1,22 @@
+---
+import LinkCards, { type LinkCard } from './link-cards.astro'
+
+interface Props {
+  /** The heading over the cards and the landmark's name. */
+  label: string
+  cards: readonly LinkCard[]
+}
+
+const { label, cards } = Astro.props
+---
+
+{
+  cards.length > 0 && (
+    <nav aria-label={label}>
+      <div class="flex flex-col gap-4">
+        <h2 class="font-head text-lg font-semibold text-foreground">{label}</h2>
+        <LinkCards cards={cards} />
+      </div>
+    </nav>
+  )
+}
