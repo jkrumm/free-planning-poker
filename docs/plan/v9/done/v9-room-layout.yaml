@@ -8,6 +8,8 @@ lane: ui
 needs:
   - v9-room-value-once
   - v9-room-votes-waiting
+issue: 6454
+outcome: done
 facts:
   why: |-
     The owner's third verdict on the room (Issue 6085, 2026-12-10, "changes", relayed by the orchestrator on his word; docs/v9/evidence/room-verdict-3.md, section Verdict), notes 1, 5, 6 and 10 and open choice 3: note 1: the iPad Mini in landscape (1024 by 768) is one example of how weak the responsiveness still is, the layout does not use the space and the bottom bar looks horrible there (docs/v9/evidence/room-verdict-3-note-1.png: the table small in the left half, the right half empty, the round bar a wide card). Note 5: the phone's bottom bar and many spacings on phones can still be improved. Note 6: on desktop the bar that shows the round's state could move, for example above the Votes card. Note 10: opening and closing the side panel still makes the Result and Votes cards jump. Choice 3 (fit the window): yes, and broader. His overall read: "It really shows throughout we are not achieving optimal rendering for every situation." The room has to be laid out deliberately for every viewport and state, not patched size by size. The walk of Issue 6085 measured: with a panel open at 1280 by 800 the round bar's lower edge is 66 to 98 px below the window; at 768 by 1024 the result is a short frame with a cut row; at 1024 by 768 the page scrolls 16 px after the reveal; room v9-room-wide-bar and v9-room-tablet-layout each patched one size.
