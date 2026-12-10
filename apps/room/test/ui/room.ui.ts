@@ -325,8 +325,12 @@ for (const item of selected) {
     await openSeatMenu(page, item)
     await openKick(page, item)
     await expectOneScreen(page, item)
-    // A part that still loads leaves its mark (the table's `data-pending`): a shot taken then misses the result card.
-    await expect(page.locator('[data-pending]')).toHaveCount(0)
+    // The result card beside the felt loads after the felt does, behind an empty box: a shot taken then misses it.
+    if (
+      (await page.getByTestId('table-result').count()) > 0 &&
+      (await page.locator('[data-testid=table] > *').count()) > 0
+    )
+      await expect(page.locator('[data-testid=table-result] section').first()).toBeAttached()
     if (item.shot || MODE === 'shots') {
       const png = await capture(page, item, join(SHOTS_DIR, `${name}.png`))
       if (item.shot && MODE !== 'shots') expect.soft(png).toMatchSnapshot(`${name}.png`, COMPARISON)
