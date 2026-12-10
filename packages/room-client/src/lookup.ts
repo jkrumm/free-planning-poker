@@ -3,15 +3,13 @@
  * `held` or `released`), `access`, `name`, `primary`, `createdAt` (milliseconds or an ISO 8601 string) and an
  * open room's `seats`.
  */
+import { isRecord } from '@fpp/room-core/types'
 import type { RoomLookup } from './ports.ts'
 
 export type FetchLike = (url: string) => Promise<{
   readonly status: number
   readonly json: () => Promise<unknown>
 }>
-
-const isRecord = (input: unknown): input is Record<string, unknown> =>
-  typeof input === 'object' && input !== null && !Array.isArray(input)
 
 function toMillis(input: unknown): number | undefined {
   if (typeof input === 'number' && Number.isFinite(input)) return input

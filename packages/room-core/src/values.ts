@@ -33,7 +33,7 @@ export type TopicRef = Brand<
 /** A locked room's password, trimmed; compared with `sameAccessCode`. */
 export type AccessCode = Brand<string, 'AccessCode'>
 
-const isRecord = (input: unknown): input is Record<string, unknown> =>
+export const isRecord = (input: unknown): input is Record<string, unknown> =>
   typeof input === 'object' && input !== null && !Array.isArray(input)
 
 const NUMBER_SLUG = /^(\d{6}|\d{8})$/

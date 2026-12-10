@@ -25,6 +25,7 @@ import { initialState, step, type StepResult } from '../room.ts'
 import type { Ctx, Effect, Input, RoomState, Timer } from '../state.ts'
 import {
   type AccessCode,
+  isRecord,
   parseAccessCode,
   sameAccessCode,
   type SeatIndex,
@@ -156,9 +157,6 @@ type Live = {
   // oxlint-disable-next-line typescript/no-redundant-type-constituents -- TimerHandle is opaque: null marks no timer
   unload: TimerHandle | null
 }
-
-const isRecord = (input: unknown): input is Record<string, unknown> =>
-  typeof input === 'object' && input !== null && !Array.isArray(input)
 
 const BASE64URL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
 

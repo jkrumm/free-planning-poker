@@ -4,7 +4,7 @@
  * on one scale. Card and Deck are value objects: `parseCard` and `parseDeck` are their only constructors, the
  * built-in decks included.
  */
-import type { Brand } from './values.ts'
+import { isRecord, type Brand } from './values.ts'
 
 export type Card = Brand<
   {
@@ -32,9 +32,6 @@ export type Deck = Brand<
   },
   'Deck'
 >
-
-const isRecord = (input: unknown): input is Record<string, unknown> =>
-  typeof input === 'object' && input !== null && !Array.isArray(input)
 
 /** A label of 1 to 8 UTF-16 units and a finite number or `null`. */
 export function parseCard(input: unknown): Card | undefined {

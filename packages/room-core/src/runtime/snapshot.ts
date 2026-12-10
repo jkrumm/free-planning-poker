@@ -5,7 +5,7 @@
  */
 import { check } from '../check.ts'
 import type { RoomState } from '../state.ts'
-import type { SeatIndex } from '../values.ts'
+import { isRecord, type SeatIndex } from '../values.ts'
 
 export const SNAPSHOT_VERSION = 1
 
@@ -42,9 +42,6 @@ export function exportSnapshot(room: {
     seats: [...room.secrets.values()],
   }
 }
-
-const isRecord = (input: unknown): input is Record<string, unknown> =>
-  typeof input === 'object' && input !== null && !Array.isArray(input)
 
 const isCount = (input: unknown): input is number =>
   typeof input === 'number' && Number.isSafeInteger(input) && input >= 0

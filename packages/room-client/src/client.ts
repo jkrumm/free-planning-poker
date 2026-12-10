@@ -9,6 +9,7 @@ import {
   CLOSE_CODES,
   findCard,
   FX_TYPES,
+  isRecord,
   LIMITS,
   parsePauseReason,
   parseSlug,
@@ -165,9 +166,6 @@ const INITIAL: RoomClientState = {
   changedHands: null,
   effects: [],
 }
-
-const isRecord = (input: unknown): input is Record<string, unknown> =>
-  typeof input === 'object' && input !== null && !Array.isArray(input)
 
 const isVoteKind = (command: Command) =>
   command.type === 'poker.vote' || command.type === 'poker.clearVote'
