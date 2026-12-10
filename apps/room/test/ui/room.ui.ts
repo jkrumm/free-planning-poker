@@ -43,9 +43,14 @@ async function openPanel(page: Page, item: Case, panel: string) {
 /** The Room sheet's other segments: opened from the dock's People button, then switched to. */
 async function openSegment(page: Page, item: Case) {
   const name = item.state.name
-  if (item.state.feature !== 'phone' || (name !== 'topics' && name !== 'insights')) return
+  const segment = name === 'votes' ? 'result' : name
+  if (item.state.feature !== 'phone' || !['result', 'topics', 'insights'].includes(segment)) return
+  // The revealed result is opened from the strip's outcome, as its state says.
+  if (name === 'result') return
   await page.getByTestId('phone-people').click()
-  await page.locator(`[data-testid="sheet-segment"][data-segment="${name}"]`).click()
+  await page.locator(`[data-testid="sheet-segment"][data-segment="${segment}"]`).click()
+  if (name === 'votes')
+    await expect(page.getByTestId('panel-sheet').locator('table')).toHaveCount(2)
 }
 
 /** The phone's seat menu: a tap on another person's plate opens the drawer of reactions and Remove. */
