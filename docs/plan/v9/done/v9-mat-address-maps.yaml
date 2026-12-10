@@ -2,6 +2,8 @@ title: "The API's two address maps stop growing for the life of the process"
 kind: bug
 seat:
   role: lead
+issue: 6284
+outcome: done
 facts:
   why: |-
     apps/api/src/app/rooms.ts:77,79 hold `known` (addresses resolved, so a room in play is reached while Postgres is away) and `touched` (the day each address was last held again); both grow with every address the process ever saw and are never pruned (audit-server.md, question 7). A defect: the fix bounds what exists, it adds no mechanism.
