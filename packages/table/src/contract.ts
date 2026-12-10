@@ -110,6 +110,11 @@ export type ResultMessages = {
   readonly range: (input: { readonly low: string; readonly high: string }) => string
   /** The mark on the card the room decided on: "Decided". */
   readonly decided: string
+  /**
+   * "Not voted yet": the heading of the second list the card shows before the reveal, the players with no card on the
+   * table. Optional: without it the card lists only who has voted.
+   */
+  readonly missing?: string
   /** The title of the card that lists who watches: "Spectators". */
   readonly spectators: string
   /** The button that widens the result card beside the table, and the one that takes the width back. */

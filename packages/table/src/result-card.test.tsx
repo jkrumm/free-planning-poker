@@ -60,6 +60,60 @@ const dialogs = () => document.querySelectorAll('[role="dialog"]').length
 const named = (host: Element, name: string) => host.querySelector(`button[aria-label="${name}"]`)
 const { expand, collapse } = MESSAGES.result!
 
+describe('before the reveal', () => {
+  const PLAYERS = ['Mara', 'Jonas', 'Aiko', 'Luis', 'Ngozi']
+  /** Five players and one who watches; the first `voted` of the players have a card on the table. */
+  const open = (voted: number) =>
+    playScript({
+      seed: 1,
+      room: 'Team',
+      steps: [
+        {
+          after: 0,
+          actions: [
+            ...PLAYERS.map((name) => ({ do: 'join' as const, name, role: 'player' as const })),
+            { do: 'join' as const, name: 'Zoë', role: 'spectator' as const },
+            ...PLAYERS.slice(0, voted).map((_, seat) => ({
+              do: 'vote' as const,
+              seat,
+              card: '5',
+            })),
+          ],
+        },
+      ],
+    }).at(-1)!
+  /** Each list of the card as its heading and its names. */
+  const lists = (host: Element) =>
+    [...host.querySelectorAll('table')].map((table) => [
+      [...table.querySelectorAll('th')].at(-1)?.textContent,
+      table.querySelector('tbody tr td:last-child')?.textContent,
+    ])
+  const { names, missing } = MESSAGES.result!
+
+  for (const [where, size, part] of [
+    ['beside the table', laptop, undefined],
+    ['in a sheet of its own', phone, 'result'],
+  ] as const)
+    test(`${where} the card names who has voted and who has not, and no spectator`, async () => {
+      const options = { round: open(2), ...(part === undefined ? {} : { part }) }
+      const { host, unmount } = await mount(size, options)
+      expect(lists(host)).toEqual([
+        [names, 'Mara and Jonas'],
+        [missing, 'Aiko, Luis, and Ngozi'],
+      ])
+      await unmount()
+    })
+
+  test('an empty list is not drawn', async () => {
+    const none = await mount(laptop, { round: open(0) })
+    expect(lists(none.host).map(([heading]) => heading)).toEqual([missing])
+    await none.unmount()
+    const all = await mount(laptop, { round: open(PLAYERS.length) })
+    expect(lists(all.host).map(([heading]) => heading)).toEqual([names])
+    await all.unmount()
+  })
+})
+
 describe('beside the table', () => {
   test('a click on a row opens no dialog', async () => {
     const { host, unmount } = await mount(laptop)
