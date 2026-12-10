@@ -61,7 +61,7 @@ SERVER_TESTS = **/*.server.test.ts
 SERVER_WORKERS = 4
 SERVER_TIMEOUT_MS = 30000
 
-# Effect's type-aware lint rules (effecttsgo/*) run only through effect-tsgo's patched oxlint, from apps/api (its own oxlint set), over the services folders and the plain core.
+# Effect's type-aware lint rules (effecttsgo/*) run only through effect-tsgo's patched oxlint, from apps/api (the Effect tool set its package.json pins), over the services folders and the plain core.
 EFFECT_DIRS = src/app src/db src/jobs src/core
 
 # The v9 stack (deploy/compose.yml, the file users self-host with, and deploy/compose.build.yml, which builds the image from
