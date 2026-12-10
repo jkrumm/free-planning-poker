@@ -7,8 +7,11 @@ import type { ComponentType, ReactNode } from 'react'
 import type { Card, SeatIndex, View } from '@fpp/room-core/types'
 import type { Outcome, SeatStatus } from '@fpp/room-core/view'
 
-/** Which of the table a host mounts: all of it, the felt, the dock under a thumb, or the result (`TableProps.part`). */
-export type TablePart = 'all' | 'felt' | 'dock' | 'result'
+/**
+ * Which of the table a host mounts: all of it, the felt, the dock under a thumb, the result, or the result card that
+ * stands beside the felt (`TableProps.part`).
+ */
+export type TablePart = 'all' | 'felt' | 'dock' | 'result' | 'card'
 
 /** The box the host gives the table, in CSS pixels. The entry fills it exactly and scrolls itself if it must. */
 export type TableSize = { readonly width: number; readonly height: number }
@@ -260,7 +263,9 @@ export type TableProps = {
    * hand and, once revealed, the cards to decide on or the outcome. Neither draws the result, Vote again or Next topic:
    * the host offers them. The picked table sizes the boxes with `feltFloor` and `dockHeight` of `@fpp/table/layout`.
    * `result` is the result panel and the people who watch, as high as they are, in the width of the box; it draws no
-   * seat, no hand and no action, and it makes no sound. Absent or `all`: the whole table.
+   * seat, no hand and no action, and it makes no sound. `card` is the result card as the whole table draws it beside
+   * a wide felt, with the people who watch under it, in the width of the box and as high as it is up to the box's
+   * height, where it scrolls; its expand control widens it over what stands at its start. Absent or `all`: the whole table.
    */
   readonly part?: TablePart
   /**

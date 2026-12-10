@@ -12,7 +12,7 @@ import { playScript } from '@fpp/room-core/sim'
 import { SPECIAL_CARDS, type View } from '@fpp/room-core/types'
 import { roundStatus } from '@fpp/room-core/view'
 import { label, MESSAGES } from '../test/messages.ts'
-import type { TableSize } from './contract.ts'
+import type { TablePart, TableSize } from './contract.ts'
 import { CONTAINERS, SCENARIOS } from './scenarios.ts'
 import { joinNames } from './result.ts'
 import { PokerTable } from './table.tsx'
@@ -24,7 +24,7 @@ function render(
   docked = false,
   messages = MESSAGES,
   center?: string,
-  part?: 'all' | 'felt' | 'dock',
+  part?: TablePart,
   keyHints?: ReadonlyMap<string, string>,
   hostCounts = false,
 ) {
@@ -351,7 +351,7 @@ describe('a table says a thing once', () => {
 })
 
 describe('a table split into parts', () => {
-  const part = (scenario: string, name: 'all' | 'felt' | 'dock' | undefined) => {
+  const part = (scenario: string, name: TablePart | undefined) => {
     const { view, now } = lastFrames.get(scenario)!
     return render(view, now, CONTAINERS[0], true, MESSAGES, undefined, name)
   }
@@ -374,7 +374,7 @@ describe('a table split into parts', () => {
     expect(buttons(revealed, MESSAGES.next)).toHaveLength(0)
   })
 
-  test('the dock draws the reactions and the hand, then Decide or the outcome, and no seat', () => {
+  test('the dock draws the reactions and the hand, then Decide, and no seat and no outcome', () => {
     const voting = part('9-voting', 'dock')
     expect(voting.querySelector('[data-testid="deck"]')).not.toBeNull()
     expect(reactions(voting)).toHaveLength(1)
@@ -388,9 +388,22 @@ describe('a table split into parts', () => {
     expect(split.querySelector('[data-testid="deck"]')).toBeNull()
     expect(buttons(split, MESSAGES.next)).toHaveLength(0)
 
+    // How the round came out is the felt's to say, which stands over the dock wherever the parts are mounted.
     const settled = part('9-settled', 'dock')
     expect(decides(settled)).toHaveLength(0)
-    expect(settled.body.textContent).toContain('Decided: ')
+    expect(settled.body.textContent).not.toContain('Decided: ')
+  })
+
+  test('the card draws the result and who watches, and no seat, no hand and no step', () => {
+    for (const scenario of ['9-voting', '9-split-reveal']) {
+      const card = part(scenario, 'card')
+      expect(card.querySelector('section')).not.toBeNull()
+      expect(card.querySelector('li[data-seat]')).toBeNull()
+      expect(card.querySelector('[data-testid="deck"]')).toBeNull()
+      expect(decides(card)).toHaveLength(0)
+      expect(buttons(card, MESSAGES.next)).toHaveLength(0)
+      expect(buttons(card, MESSAGES.reveal)).toHaveLength(0)
+    }
   })
 
   test('no part and all are the whole table', () => {

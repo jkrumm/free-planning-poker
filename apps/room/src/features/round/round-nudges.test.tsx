@@ -42,8 +42,9 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
   test("a reaction thrown from the table lands on every seat's table, and none is offered once the room turns them off", async () => {
     const { world, seats, close } = await table(['Ann', 'Ben'], 2)
     const [ann, ben] = seats as [Tab, Tab]
+    // The reactions stand with the hand, under the felt on the stage.
     const thrower = (seat: Tab) =>
-      [...seat.byId('table').querySelectorAll('button')].find(
+      [...seat.byId('stage').querySelectorAll('button')].find(
         (button) => button.getAttribute('aria-label') === 'Throw 🎉',
       )
     const party = (seat: Tab) => (seat.byId('table').textContent ?? '').split('🎉').length - 1

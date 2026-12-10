@@ -1,6 +1,7 @@
 /**
- * The round bar on a wide screen (docs/v9/evidence/room-verdict-2.md, note 1): compact, centred with a maximum width, and
- * the table taking the height the window gives it, so every control of the round is on the first screen at 1280 by 800.
+ * The room on a wide screen (docs/v9/evidence/room-verdict-2.md, note 1; room-layout.md): the round's bar heads the
+ * round's column over the card, and the felt takes the height the window gives it, so every control of the round is on
+ * the first screen at 1280 by 800.
  */
 import { expect, test, type Page } from '@playwright/test'
 import { HEIGHTS, STATES } from './cases.ts'
@@ -21,8 +22,6 @@ const boxOf = async (page: Page, id: string | RegExp, last = false) => {
   return box
 }
 
-/** The widest the round bar stands on a wide screen: about the hand's width (packages/table, layout.ts), 48 rem. */
-const BAR_MAX_PX = 768
 /** The table's least height in its wide layout, which holds 30 seats from a 1100 px box (packages/table, layout.ts). */
 const TABLE_FLOOR_PX = 520
 /** The height every window gave the table before this row. */
@@ -85,17 +84,21 @@ test('1280 px: the keyboard alone opens the rest of the deck, walks it and picks
 })
 
 for (const width of [1280, 1920] as const)
-  test(`${width} px: the round bar is centred under the table with a maximum width`, async ({
+  test(`${width} px: the round bar heads the round's column, over the card and as wide as it`, async ({
     page,
   }) => {
     await mount(page, screen('round--revealed', width))
     const bar = await boxOf(page, 'round')
+    const card = await boxOf(page, 'table-result')
     const table = await boxOf(page, 'table')
-    expect(bar.width, 'the bar is no wider than its maximum, px').toBeLessThanOrEqual(BAR_MAX_PX)
-    expect(
-      Math.abs(bar.x + bar.width / 2 - (table.x + table.width / 2)),
-      "the bar's middle is the table's middle, px",
-    ).toBeLessThanOrEqual(2)
+    expect(bar.x, 'the bar stands beside the felt, px').toBeGreaterThanOrEqual(
+      table.x + table.width,
+    )
+    expect(bar.x, 'the bar starts inside the column, px').toBeGreaterThanOrEqual(card.x - 1)
+    expect(bar.x + bar.width, 'the bar ends inside the column, px').toBeLessThanOrEqual(
+      card.x + card.width + 1,
+    )
+    expect(card.y, 'the card stands under the bar, px').toBeGreaterThanOrEqual(bar.y + bar.height)
   })
 
 test('1920 px: the table is taller than 640, and in a window as low as 1280 by 800 it keeps its floor', async ({

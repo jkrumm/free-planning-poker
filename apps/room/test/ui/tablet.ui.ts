@@ -1,6 +1,6 @@
 /**
- * The room on a tablet (docs/v9/evidence/room-verdict-2.md, notes 1 and 14): on its side it keeps the table beside
- * its result, and the round's controls stand on the first screen, close under the hand, in every tablet size.
+ * The room on a tablet (docs/v9/evidence/room-verdict-2.md, notes 1 and 14; room-layout.md): on its side the table
+ * stands beside its result, and the round's controls stand on the first screen in every tablet size.
  */
 import { expect, test, type Page } from '@playwright/test'
 import { HEIGHTS, STATES, TABLET_WIDTHS } from './cases.ts'
@@ -19,9 +19,6 @@ const boxOf = async (page: Page, id: string | RegExp) => {
   if (box === null) throw new Error(`no box for ${id}`)
   return box
 }
-
-/** The most a thumb crosses from the last card of the hand to the round bar's first line: the dock's air, a gap and the bar's padding. */
-const REACH_PX = 72
 
 const LANDSCAPE = [1024, 1180] as const
 
@@ -56,19 +53,3 @@ for (const width of TABLET_WIDTHS) {
     }
   })
 }
-
-for (const width of LANDSCAPE)
-  test(`${width} px: the round bar stands within a thumb of the hand`, async ({ page }) => {
-    await mount(page, screen('round--voting-9', width))
-    const cards = await page.getByTestId('card').all()
-    const feet = await Promise.all(
-      cards.map(async (card) => {
-        const box = await card.boundingBox()
-        return box === null ? 0 : box.y + box.height
-      }),
-    )
-    const bar = await boxOf(page, 'round')
-    expect(bar.y - Math.max(...feet), 'from the hand to the round bar, px').toBeLessThanOrEqual(
-      REACH_PX,
-    )
-  })

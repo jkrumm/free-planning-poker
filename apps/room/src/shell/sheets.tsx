@@ -171,7 +171,8 @@ function SegmentedSheet(props: {
           >
             {/* One child of the tabs, so their gap does not take a result row from the lowest rest. */}
             <div className="flex min-h-0 flex-1 flex-col">
-              <div className="flex flex-col gap-1 px-4">
+              {/* One inline step with the phone's bar, strip and dock: 12 px from the edge. */}
+              <div className="flex flex-col gap-1 px-3">
                 <div className="flex items-center gap-2">
                   <p id={name} className="min-w-0 flex-1 text-base font-medium break-words">
                     {props.room}
@@ -207,7 +208,7 @@ function SegmentedSheet(props: {
                 </TabsList>
               </div>
               {/* Less room at the end: the scroll area keeps its bar's width there. */}
-              <div className="min-h-0 flex-1 ps-4 pe-1.5 pt-2">
+              <div className="min-h-0 flex-1 ps-3 pe-1.5 pt-2">
                 <ScrollArea className="max-h-full">
                   {held === null ? null : (
                     <TabsContent value={held.segment}>

@@ -254,7 +254,7 @@ describe('the session summary (docs/v9/UX.md, Flows: Ending a session)', () => {
       await seat.click(seat.allById('card').find((card) => card.dataset['card'] === '5')!)
     await ann.click(ann.byId('centre-reveal'))
     expect(ann.maybeById('room-notice')).toBeNull()
-    await ann.click(ann.byId('centre-next'))
+    await ann.click(ann.byId('next-topic'))
     expect(ann.byId('room-notice').textContent).toBe(
       'No topic is waiting. The summary is in the Topics panel.',
     )

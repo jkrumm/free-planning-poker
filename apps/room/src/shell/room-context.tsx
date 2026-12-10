@@ -55,6 +55,11 @@ export type RoomContextValue = {
   readonly feltSteps: FeltSteps
   /** The table's stage says what its felt offers (table-stage.tsx). */
   readonly setFeltSteps: (steps: FeltSteps) => void
+  /**
+   * The table's stage hands the shell the head of its round's column (table-stage.tsx), where the features' docks (the
+   * round's bar) stand over the result card; `null` while no stage is on the page, and the docks stand after it.
+   */
+  readonly setRoundColumn: (column: HTMLElement | null) => void
   /** Opens the settings: the rail's Settings panel from 700 px of room width, the settings sheet below. */
   readonly openSettings: () => void
   /** Opens a panel by its id (panel-rail/panel-store.ts): in the rail from 700 px, as a sheet below. */

@@ -11,8 +11,6 @@ import {
   layoutOf,
   playfulOf,
   stepLines,
-  TABLE_MIN_PX,
-  tableFloor,
   type Layout,
   type LayoutInput,
   type Rect,
@@ -233,18 +231,9 @@ describe('what the layout counts of a round', () => {
   })
 })
 
-describe("the whole table's floor", () => {
-  const floorOf = (players: number, width: number, handCount = HAND, reactionCount = REACTIONS) =>
-    tableFloor({ players, width, handCount, reactionCount })
-
-  test('is 640 px under the wide layout, and lower for a small room above it', () => {
-    expect(floorOf(9, 1099)).toBe(TABLE_MIN_PX)
-    expect(floorOf(30, 1280)).toBeLessThanOrEqual(TABLE_MIN_PX)
-    expect(floorOf(9, 1280)).toBeLessThan(TABLE_MIN_PX)
-  })
-
-  // A long deck or the reactions take the hand's row from the strip under the table, so each has its own floor.
-  test('holds 2 to 30 players in every wide box from its floor up, for every hand and reactions', () => {
+describe('the whole table', () => {
+  // A long deck or the reactions take the hand's row from the strip under the table, so each holds its seats apart.
+  test('holds 2 to 30 players in every wide box from 640 px high, for every hand and reactions', () => {
     const problems: string[] = []
     for (const width of [1100, 1188, 1280, 1600, 1920])
       for (const [handCount, reactionCount] of [
@@ -253,12 +242,11 @@ describe("the whole table's floor", () => {
         [22, REACTIONS],
         [22, 0],
       ] as const)
-        for (let players = 2; players <= 30; players += 1) {
-          const floor = floorOf(players, width, handCount, reactionCount)
-          for (const height of [floor, floor + 24, floor + 100, 880])
+        for (let players = 2; players <= 30; players += 1)
+          for (const height of [640, 664, 740, 880])
             for (const problem of problemsOf(
               layoutOf({
-                size: { width, height: Math.max(floor, height) },
+                size: { width, height },
                 players,
                 handCount,
                 reactionCount,
@@ -269,7 +257,6 @@ describe("the whole table's floor", () => {
               problems.push(
                 `${width} x ${height}, ${players} players, ${handCount} cards, ${reactionCount} reactions: ${problem}`,
               )
-        }
     expect(problems).toEqual([])
   })
 })
@@ -335,6 +322,27 @@ describe('the felt part', () => {
           ))
             problems.push(`${width} x ${height}, ${players} players: ${problem}`)
       }
+    expect(problems).toEqual([])
+  })
+
+  test("lies in a box at least 640 px wide and 1.25 times as wide as high, and stands in a phone's or a squarer one", () => {
+    expect(feltOf(836, 560, 9).mode).toBe('wide')
+    expect(feltOf(1456, 821, 9).mode).toBe('wide')
+    expect(feltOf(360, 452, 9).mode).toBe('tall')
+    // A phone on its side, and an iPad Mini on its side beside the round's column.
+    expect(feltOf(556, 302, 9).mode).toBe('tall')
+    expect(feltOf(560, 509, 9).mode).toBe('tall')
+  })
+
+  test('holds 2 to 30 players lying or standing in the stage boxes of the room from 640 px', () => {
+    const problems: string[] = []
+    for (const width of [640, 800, 1000, 1400])
+      for (const height of [440, 560, 720])
+        for (let players = 2; players <= 30; players += 1) {
+          const tall = Math.max(height, feltFloor(players, { width }))
+          for (const problem of problemsOf(feltOf(width, tall, players), players))
+            problems.push(`${width} x ${tall}, ${players} players: ${problem}`)
+        }
     expect(problems).toEqual([])
   })
 

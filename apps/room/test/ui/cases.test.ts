@@ -64,10 +64,11 @@ test('STATES selects by a part of the name or by a glob', () => {
   expect(selectCases(ALL_CASES, '')).toBe(ALL_CASES)
 })
 
-test("the pull request's set leaves the 18 status shots at 1920 px to the nightly: 290 to 307 cases, every other baseline kept", () => {
+test("the pull request's set leaves the 18 status shots at 1920 px to the nightly: 310 to 330 cases, every other baseline kept", () => {
   const names = new Set(pullRequestCases(ALL_CASES).map(nameOf))
-  expect(names.size).toBeGreaterThanOrEqual(290)
-  expect(names.size).toBeLessThanOrEqual(307)
+  // 327 since the layout matrix (docs/v9/evidence/room-layout.md): a shot per viewport and state of the round.
+  expect(names.size).toBeGreaterThanOrEqual(310)
+  expect(names.size).toBeLessThanOrEqual(330)
   const left = ALL_CASES.filter((item) => item.shot && !names.has(nameOf(item))).map(nameOf)
   expect(left.toSorted()).toEqual(
     STATUSES.flatMap((status) =>
