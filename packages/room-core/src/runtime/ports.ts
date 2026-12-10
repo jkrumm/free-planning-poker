@@ -134,7 +134,7 @@ export type History = {
 }
 
 /** Where a failure was caught: the frame or the timer the runtime was handling. */
-export type RuntimeAction = 'hello' | 'cmd' | 'fx' | 'timer' | 'store' | 'history'
+export type RuntimeAction = 'hello' | 'cmd' | 'timer' | 'store' | 'history'
 
 /** The command a span covers: its type from the protocol's closed set, the room's numeric id, the seat's index. */
 export type CommandInfo = {
