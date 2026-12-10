@@ -10,6 +10,8 @@ after:
   - v9-mat-address-maps
   - v9-mat-hello-wait
   - v9-mat-request-spans
+issue: 6326
+outcome: done
 facts:
   why: |-
     Every load run in docs/v9/evidence/load.md predates the port of the API to Effect services (168bb6f8); 30-seat rooms, the HTTP routes and an outage under load are unmeasured (audit-server.md Q4). The cutover runbook (v9-cutover-runbook) rests on these numbers.
