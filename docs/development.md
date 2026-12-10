@@ -88,7 +88,7 @@ What the floor does not do: it holds the weakest file, not each file at its own 
 
 ## Interface tests
 
-Two tiers prove a screen. Behaviour (what a click does, what the room says) is `bun test` on happy-dom (the render tests beside their code, `apps/room/src/**/*.test.tsx`), in `make check-fast`. Everything that needs layout is `apps/room/test/ui`: Chromium inside Playwright's image, pinned by version and digest (`apps/room/test/ui/image`), the same arm64 image on the mini and in CI's `ui` job.
+Two tiers prove a screen. Behaviour (what a click does, what the room says) is `bun test` on happy-dom (the render tests beside their code, `apps/room/src/**/*.test.tsx`), in `make check-fast` (outside CI only where a change reaches them, see Check tiers). Everything that needs layout is `apps/room/test/ui`: Chromium inside Playwright's image, pinned by version and digest (`apps/room/test/ui/image`), the same arm64 image on the mini and in CI's `ui` job.
 
 | Target | Does |
 |-|-|
