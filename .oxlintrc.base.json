@@ -79,8 +79,13 @@
                 "message": "Nothing from effect/unstable: it changes without a major (docs/v9/ARCHITECTURE.md, Stack)."
               },
               {
-                "group": ["effect", "effect/*", "@effect/*"],
+                "regex": "^(effect($|/)|@effect/)",
                 "message": "Effect is imported in apps/api/src/app, src/db, src/jobs and the API's tests only (docs/v9/ENGINEERING.md, Code patterns)."
+              },
+              {
+                "regex": "^basalt-server/effect($|/)",
+                "allowImportNames": ["createErrorProblem"],
+                "message": "Of basalt-server/effect the edge takes createErrorProblem only (rule transport.md)."
               },
               {
                 "group": ["@opentelemetry/*"],
