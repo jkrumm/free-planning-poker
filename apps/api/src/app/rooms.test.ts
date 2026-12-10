@@ -1,6 +1,83 @@
+import type { IdSource, RoomRuntime } from '@fpp/room-core/server'
+import type { Slug } from '@fpp/room-core/types'
 import { expect, test } from 'bun:test'
+import { Transactions } from 'basalt-server/effect'
+import * as Effect from 'effect/Effect'
+import * as Fiber from 'effect/Fiber'
+import * as TestClock from 'effect/testing/TestClock'
+import { Db } from '../db/client.ts'
+import type { Run } from '../db/run.ts'
 import { bearer } from '../http/rooms.ts'
-import { drawNumbers } from './rooms.ts'
+import { drawNumbers, postgresRooms, REMEMBERED_ADDRESSES } from './rooms.ts'
+
+/**
+ * The directory on a stand-in Postgres: every address leads to the room `room` names, until `away`. Time is Effect's
+ * test clock, so the retries of an outage cost no waiting.
+ */
+function directoryOn() {
+  const postgres = { room: 0, away: false, day: '2026-01-01' }
+  const loaded = new Set<string>()
+  const db = {
+    execute: () =>
+      Effect.suspend(() =>
+        postgres.away
+          ? Effect.die({ _tag: 'SqlError', code: 'ECONNREFUSED' })
+          : Effect.succeed({
+              rows: [{ room_id: postgres.room, created_at: new Date(0), released: false }],
+            }),
+      ),
+  }
+  const run: Run = (effect) =>
+    Effect.runPromise(
+      Effect.gen(function* () {
+        const fiber = yield* Effect.forkChild(effect)
+        yield* TestClock.adjust('1 minute')
+        return yield* Fiber.join(fiber)
+      }).pipe(
+        Effect.provideService(Db, db as never),
+        Effect.provideService(Transactions, {} as never),
+        Effect.provide(TestClock.layer()),
+      ),
+    )
+  const rooms = postgresRooms({
+    run,
+    ids: { bytes: (length) => new Uint8Array(length) } as IdSource,
+    now: () => new Date(`${postgres.day}T12:00:00Z`),
+    runtime: () =>
+      ({ inspect: (key: string) => (loaded.has(key) ? {} : undefined) }) as unknown as RoomRuntime,
+    exhausted: () => {},
+    failed: () => {},
+  })
+  const visit = (slug: number, room = slug) => {
+    postgres.room = room
+    return rooms.directory.resolve(String(slug) as Slug)
+  }
+  return { postgres, loaded, rooms, visit }
+}
+
+test('remembered addresses stay bounded, and a room in play is still reached while Postgres is away', async () => {
+  const { postgres, loaded, rooms, visit } = directoryOn()
+  loaded.add('1')
+  await visit(100_000, 1)
+  const others = REMEMBERED_ADDRESSES * 2
+  for (let nth = 1; nth <= others; nth += 1) await visit(100_000 + nth)
+  expect(rooms.remembered().known).toBe(REMEMBERED_ADDRESSES)
+
+  postgres.away = true
+  expect(await visit(100_000)).toBe('1')
+  expect(await visit(100_000 + others)).toBe(String(100_000 + others))
+  expect(await visit(100_001)).toBe('unavailable')
+})
+
+test("only today's visits are held to write each address once a day", async () => {
+  const { postgres, rooms, visit } = directoryOn()
+  for (const slug of [100_001, 100_002, 100_002]) await visit(slug)
+  expect(rooms.remembered().touched).toBe(2)
+
+  postgres.day = '2026-01-02'
+  await visit(100_003)
+  expect(rooms.remembered().touched).toBe(1)
+})
 
 test('drawn numbers have six digits, and four bytes past the last full range are drawn again', () => {
   const batches = [
