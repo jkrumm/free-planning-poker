@@ -30,9 +30,8 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
     expect(pressed(ann)).toEqual([])
     expect((ann.byId('centre-reveal') as HTMLButtonElement).disabled).toBe(true)
     await ann.click(cardOf(ann, '5'))
+    await ben.click(cardOf(ben, '5'))
     await ann.click(ann.byId('centre-reveal'))
-    expect(stateOf(ann)).toBe('voting')
-    await ann.click(found('reveal-confirm')!)
     expect(stateOf(ann)).toBe('revealed')
     expect(ben.byId('announcer').textContent?.trim()).toBe('Cards revealed. Everyone played 5.')
 
@@ -53,6 +52,17 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
     await ben.click(cardOf(ben, '?'))
     await ben.click(ben.byId('centre-reveal'))
     expect(ann.byId('announcer').textContent?.trim()).toBe('Cards revealed. Every estimate is 5.')
+    await close()
+  })
+
+  test('a reveal with a seat that never voted announces the spread, not that everyone played', async () => {
+    const { seats, close } = await table(['Ann', 'Ben'], 2)
+    const [ann, ben] = seats as [Tab, Tab]
+    await ann.click(cardOf(ann, '3'))
+    await ann.click(ann.byId('centre-reveal'))
+    await ann.click(found('reveal-confirm')!)
+    expect(stateOf(ann)).toBe('revealed')
+    expect(ben.byId('announcer').textContent?.trim()).toBe('Cards revealed. Every estimate is 3.')
     await close()
   })
 })
