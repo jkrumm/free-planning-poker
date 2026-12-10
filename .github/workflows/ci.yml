@@ -101,7 +101,7 @@ jobs:
   # The interface harness (apps/room/test/ui): the room's screens in Chromium inside the pinned Playwright image, with axe,
   # the overflow check and the screenshot comparison (docs/development.md, Interface tests). On arm64, as the mini renders
   # the baselines; the screenshots and the diffs of a failed run are an artifact. Two runners take half the cases each
-  # (UI_SHARD), so `make ui-test` keeps its 150 s on a slow one. Runs only when lane app changed.
+  # (UI_SHARD), so each job stays within 1 s per case it runs (docs/development.md, Budgets). Runs only when lane app changed.
   ui:
     needs: lanes
     if: needs.lanes.outputs.app == 'true'

@@ -63,3 +63,10 @@ What they do not cover: all three run at 1280 by 720, so the phone frame is not 
 - Slowest test file: `table.test.tsx` at up to 3.2 s against 3 s. The gate lets it pass with its ceiling of 5 s (`EXEMPT` in `scripts/unit-times.ts`).
 - Interface suite on the mini: 446 s against 150 s. The CI job, which the target of `docs/development.md` names, is within it.
 - Layout shift on a reconnect: 0.00066 against 0, the same in all five runs. When the status in the bar changes to its word for a lost connection, the group at the right of the bar widens from 196 to 251 px and moves its start 55 px left, and back on reconnect. The table and the hand do not move. The assertion stays red in the nightly until a row fixes it.
+
+## Since 2026-12-10
+
+The numbers above are the measurement of 2026-12-09 and stay as they were. Two things changed after it:
+
+- The layout shift on a reconnect is 0: the status chip in the bar is as wide as the longest of its words (`make e2e-polish POLISH=full E2E_ARGS='--grep maturity'`, 5 passed, "maturity reconnect: layout shift 0, table and deck moved 0 px after it, 0 px while down").
+- The fixed speed targets are replaced by rules per test or per case (`docs/development.md`, Budgets).

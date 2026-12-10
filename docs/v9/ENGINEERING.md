@@ -23,7 +23,7 @@ Leads read v1 with `git show origin/v1:<path>`: the behaviour behind the table "
 
 | What | Target | Measured by |
 |-|-|-|
-| `make check-fast`, warm, on the mini | 60 s at most | `budgets.fast` in `project.yaml`; the factory signals a breach |
+| `make check-fast`, warm, on the mini | 45 ms per unit test (`../development.md`, Budgets) | `budgets.fast` in `project.yaml`, the rule at the suite's size; the factory signals a breach |
 | CI on a pull request, wall clock | 8 min median, 12 min at the 90th percentile | the elapsed time of the whole `ci.yml` run, read weekly from `gh run list` |
 | Format and lint of staged files on commit | 2 s at most | lefthook's summary |
 | Room entry JavaScript | 180 kB gzip at most | size-limit in CI |
