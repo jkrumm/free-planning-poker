@@ -100,12 +100,15 @@ const reportOf = async (seat: Seat): Promise<string> => {
   return [JSON.stringify(shown, null, 2), ...seat.wire].join('\n')
 }
 
+const reported = new WeakSet<Seat>()
+
 /** Attaches each seat's report once. A test with a stack of its own calls it before that stack goes. */
 export const attachReports = async (testInfo: TestInfo, seats: readonly Seat[]) => {
   for (const seat of seats) {
-    const name = `wire ${seat.name}`
-    if (testInfo.attachments.some((attachment) => attachment.name === name)) continue
-    await testInfo.attach(name, { body: await reportOf(seat) })
+    // By the seat and not its name: a test with two rooms names two seats "Seat 1".
+    if (reported.has(seat)) continue
+    reported.add(seat)
+    await testInfo.attach(`wire ${seat.name}`, { body: await reportOf(seat) })
   }
 }
 

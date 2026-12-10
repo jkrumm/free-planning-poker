@@ -6,11 +6,12 @@
 import { expect, test } from 'bun:test'
 import { suiteSources } from './cap.ts'
 
-const CLICKS_REVEAL = /getByTestId\((['"])reveal\1\)\s*\.(?:click|tap)\(/
+// The locator in any form, not only a click on the same line: a journey can bind it first and click the variable.
+const REVEAL_BUTTON = /getByTestId\((['"])reveal\1\)/
 
 test('every journey reveals through the helper that waits for every vote', async () => {
-  const clicking = Object.entries(await suiteSources())
-    .filter(([, source]) => CLICKS_REVEAL.test(source))
+  const holding = Object.entries(await suiteSources())
+    .filter(([, source]) => REVEAL_BUTTON.test(source))
     .map(([name]) => name)
-  expect(clicking.toSorted()).toEqual([])
+  expect(holding.toSorted()).toEqual([])
 })
