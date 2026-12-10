@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test'
 import type { AppEnv } from './app-env.tsx'
-import { registerDom, unregisterDom } from '../test/dom.ts'
+import { registerDom, unregisterDom } from '@fpp/test-kit/dom'
 
 // React decides what the page supports when it loads, so it loads after the DOM is there.
 registerDom()

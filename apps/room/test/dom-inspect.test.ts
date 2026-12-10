@@ -1,4 +1,4 @@
-import { registerDom } from './dom.ts'
+import { registerDom } from '@fpp/test-kit/dom'
 import { expect, test } from 'bun:test'
 
 registerDom()

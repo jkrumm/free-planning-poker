@@ -3,7 +3,7 @@
  * inspector, which follows every property: an element of a mounted React tree holds its fibres and so the app's state, and
  * the print took 70 s and reached 57 GiB on 2026-12-08. A DOM value inspects as one line instead.
  *
- * Called by the DOM registration of each test tree that mounts one (`apps/room/test/dom.ts`, `packages/table/test/dom.ts`),
+ * Called by the DOM registration of each test tree that mounts one (`packages/test-kit/src/dom.ts`),
  * after the window exists. Idempotent.
  */
 const INSPECT = Symbol.for('nodejs.util.inspect.custom')

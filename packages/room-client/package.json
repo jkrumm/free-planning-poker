@@ -9,5 +9,8 @@
   },
   "dependencies": {
     "@fpp/room-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@fpp/test-kit": "workspace:*"
   }
 }

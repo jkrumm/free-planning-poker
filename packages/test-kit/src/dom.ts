@@ -8,8 +8,8 @@
  * file keep what they took from its window: closing it hung a router navigation of the next one.
  */
 import { GlobalRegistrator } from '@happy-dom/global-registrator'
-import { shortenDomInspection } from '@fpp/test-kit/dom-inspect'
 import { installDomShims } from 'basalt-ui/testing'
+import { shortenDomInspection } from './dom-inspect.ts'
 
 export function registerDom(): void {
   if (!GlobalRegistrator.isRegistered) GlobalRegistrator.register({ url: 'http://test.example/' })

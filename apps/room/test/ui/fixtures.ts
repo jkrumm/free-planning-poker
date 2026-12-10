@@ -3,6 +3,7 @@
  * path to open, and the clock. The views are the arena's scenarios played by the simulator, so a screen is proven on
  * the same rooms as the table. No socket, no request that answers by itself, no chance.
  */
+import { memoryStorage } from '@fpp/test-kit/storage'
 import {
   createLocalStore,
   type ClientPorts,
@@ -10,7 +11,6 @@ import {
   type LocalStore,
   type RoomClient,
   type RoomClientState,
-  type StorageLike,
 } from '@fpp/room-client'
 import { createBrowserTelemetry } from '@fpp/telemetry/browser'
 import { playScript } from '@fpp/room-core/sim'
@@ -108,15 +108,6 @@ const fixedClient = (state: RoomClientState): RoomClient => ({
   rejoin: () => {},
   dispose: () => {},
 })
-
-const memoryStorage = (): StorageLike => {
-  const values = new Map<string, string>()
-  return {
-    getItem: (key) => values.get(key) ?? null,
-    setItem: (key, value) => void values.set(key, value),
-    removeItem: (key) => void values.delete(key),
-  }
-}
 
 /** One room of each kind a list holds, and what `GET /api/rooms/:slug` answers for it. */
 const CREATED = '2025-11-01T09:00:00.000Z'

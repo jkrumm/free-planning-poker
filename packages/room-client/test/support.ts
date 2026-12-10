@@ -107,18 +107,6 @@ export function fakeSockets() {
   }
 }
 
-export type MemoryStorage = StorageLike & { readonly items: Map<string, string> }
-
-export function memoryStorage(initial: Record<string, string> = {}): MemoryStorage {
-  const items = new Map(Object.entries(initial))
-  return {
-    items,
-    getItem: (key) => items.get(key) ?? null,
-    setItem: (key, value) => void items.set(key, value),
-    removeItem: (key) => void items.delete(key),
-  }
-}
-
 export function signalsOf() {
   const online = new Set<() => void>()
   const visible = new Set<() => void>()

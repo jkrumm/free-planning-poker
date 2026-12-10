@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { PROTOCOL_VERSION } from '@fpp/room-core/types'
-import { registerDom, unregisterDom } from '../../../test/dom.ts'
+import { registerDom, unregisterDom } from '@fpp/test-kit/dom'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()

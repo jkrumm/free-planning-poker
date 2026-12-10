@@ -5,9 +5,13 @@
   "type": "module",
   "exports": {
     "./overflow": "./src/overflow.ts",
-    "./dom-inspect": "./src/dom-inspect.ts"
+    "./dom-inspect": "./src/dom-inspect.ts",
+    "./dom": "./src/dom.ts",
+    "./storage": "./src/storage.ts"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1"
+    "@happy-dom/global-registrator": "21.0.4",
+    "@playwright/test": "1.65.1",
+    "basalt-ui": "3.20.0"
   }
 }

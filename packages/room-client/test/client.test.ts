@@ -4,17 +4,8 @@
  */
 import { describe, expect, test } from 'bun:test'
 import { createRoomClient, EFFECT_TTL_MS, type ClientPorts, type RoomLookup } from '../src/index.ts'
-import {
-  fakeClock,
-  fakeSockets,
-  memoryStorage,
-  portsOf,
-  signalsOf,
-  SLUG,
-  table,
-  welcomeFrame,
-  type MemoryStorage,
-} from './support.ts'
+import { fakeClock, fakeSockets, portsOf, signalsOf, SLUG, table, welcomeFrame } from './support.ts'
+import { memoryStorage, type MemoryStorage } from '@fpp/test-kit/storage'
 
 type Start = {
   readonly storage?: MemoryStorage
