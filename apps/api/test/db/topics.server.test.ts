@@ -40,6 +40,7 @@ const recording = () => {
   const spans: Tracer.Span[] = []
   const tracer = Tracer.make({
     span: (options) => {
+      const attributes = new Map<string, unknown>()
       const span: Tracer.Span = {
         _tag: 'Span',
         name: options.name,
@@ -48,13 +49,13 @@ const recording = () => {
         parent: options.parent,
         annotations: Context.empty(),
         status: { _tag: 'Started', startTime: options.startTime },
-        attributes: new Map(),
+        attributes,
         links: [],
         sampled: options.sampled,
         kind: options.kind,
         end: () => {},
         attribute: (key, value) => {
-          span.attributes.set(key, value)
+          attributes.set(key, value)
         },
         event: () => {},
         addLinks: () => {},
