@@ -6,6 +6,8 @@ seat:
 needs:
   - v9-mat-feature-registry
   - v9-mat-shot-named-state
+issue: 6328
+outcome: done
 facts:
   why: |-
     apps/room/AGENTS.md is 11,937 bytes against the 8,000 a nested file may hold; one layout bullet of 2,524 bytes copies docs/v9/UX.md and packages/table/src/layout.ts (audit-docs.md F4).
