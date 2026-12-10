@@ -108,6 +108,31 @@ describe('below 700 px the room is a bar, a strip, the table and a dock', () => 
     await close()
   })
 
+  test('after the reveal a Results button under Decide opens the Room sheet at Result', async () => {
+    const { world, phone, ben, close } = await pair(61)
+    await phone.click(cardOf(phone, '5'))
+    await ben.click(cardOf(ben, '8'))
+    expect(phone.maybeById('show-results')).toBeNull()
+    await phone.click(phone.byId('reveal'))
+    const results = phone.byId('show-results')
+    expect(results.textContent).toBe('Results')
+    expect(
+      phone.byId('decide').compareDocumentPosition(results) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(found('panel-sheet')).toBeNull()
+    await phone.click(results)
+    expect(sheetShown().segment).toBe('result')
+    await press(world, 'Escape')
+    // One card for both: the room has decided, nothing is left to decide on, and the button stays.
+    await phone.click(phone.byId('next-topic'))
+    await phone.click(cardOf(phone, '5'))
+    await ben.click(cardOf(ben, '5'))
+    await phone.click(phone.byId('reveal'))
+    expect(phone.maybeById('decide')).toBeNull()
+    expect(phone.maybeById('show-results')).not.toBeNull()
+    await close()
+  })
+
   test('the dock menu holds the rest of the round, the Room sheet\u2019s segments and the settings', async () => {
     const { world, phone, ben, close } = await pair(11)
     expect(await entries(world, phone)).toEqual(['phone-reset', ...SEGMENTS, 'open-settings'])
