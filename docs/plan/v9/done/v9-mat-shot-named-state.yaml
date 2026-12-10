@@ -4,6 +4,8 @@ seat:
   role: light
   moveUp: true
 lane: ui
+issue: 6313
+outcome: done
 facts:
   why: |-
     The design reviewer failed closed on issue_6074 because 'basalt-ui shot cannot render a named state' (docs/development.md:118-120). shot's source accepts a route with a query (basalt-ui capture.ts:178), so the claim may be wrong (audit-basalt-ui.md D3).
