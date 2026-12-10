@@ -28,9 +28,9 @@
     "typebox": "1.4.7"
   },
   "devDependencies": {
-    "@effect/tsgo": "0.74.1",
+    "@effect/tsgo": "0.74.4",
     "drizzle-kit": "1.0.0-rc.6",
-    "oxlint": "1.95.0",
+    "oxlint": "1.96.0",
     "oxlint-tsgolint": "7.0.2009"
   },
   "basaltServer": {
