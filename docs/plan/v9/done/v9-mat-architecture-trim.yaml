@@ -5,6 +5,8 @@ seat:
 needs:
   - v9-mat-frame-check
   - v9-mat-telemetry-names
+issue: 6323
+outcome: done
 facts:
   why: |-
     docs/v9/ARCHITECTURE.md (81,841 bytes) specifies PWA, embed, webhook relay and tracker connections, which are not built (the owner cut PWA and embed from launch on 2026-12-03, PLAN.md:87): about 6.4 kB. It holds three copies of the repo map (one says 'Eleven modules', boundaries.toml has 14), a closed bake-off table in the present tense and a protocol summary of protocol.md: about 8 kB (audit-docs.md F1, F8).
