@@ -47,3 +47,13 @@ export function articleImagePaths(pathname: string): string[] {
 export function cropOf(path: string): (typeof articleCrops)[number] | undefined {
   return articleCrops.find((crop) => path.endsWith(`${crop.suffix}.png`))
 }
+
+/** The card picture of a page for `SitePostList`: its two scheme files at the card's size. */
+export function cardPicture(pathname: string): {
+  light: string
+  dark: string
+  width: number
+  height: number
+} {
+  return { ...thumbnailPaths(pathname), ...socialImageSize }
+}

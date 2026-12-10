@@ -2,12 +2,12 @@
 import { render } from 'astro:content'
 import type { GetStaticPaths } from 'astro'
 import IndexFrame from '../../components/index-frame.astro'
-import LinkCards from '../../components/link-cards.astro'
+import { SitePostList } from 'basalt-ui/static'
 import Post from '../../layouts/post.astro'
 import Base from '../../layouts/base.astro'
 import { sectionEntries } from '../../lib/entries.ts'
 import { readingMinutes } from '../../lib/reading-time.ts'
-import { thumbnailPaths } from '../../lib/social.ts'
+import { cardPicture } from '../../lib/social.ts'
 import { strings } from '../../strings.en.ts'
 
 // /blog is the index and /blog/<slug> a post. While this build shows no post, nothing is built here: no index, no post,
@@ -23,19 +23,19 @@ export const getStaticPaths = (async () => {
 
 const { entry, entries } = Astro.props
 const rendered = entry ? await render(entry) : undefined
-// Newest first, each post a card with its picture, its day and its reading time.
-const cards = entries.map((item) => ({
+// Newest first, each post a tile with its picture, its day and its reading time.
+const posts = entries.map((item) => ({
   href: `/blog/${item.id}`,
   title: item.data.title,
   description: item.data.description,
-  eyebrow: [
+  date: item.data.published,
+  meta: [
     item.data.draft ? strings.article.draft : undefined,
-    item.data.published.toISOString().slice(0, 10),
     strings.byline.readingTime.replace('{minutes}', String(readingMinutes(item.body ?? ''))),
   ]
     .filter(Boolean)
     .join(' · '),
-  image: thumbnailPaths(`/blog/${item.id}`),
+  image: cardPicture(`/blog/${item.id}`),
 }))
 ---
 
@@ -47,7 +47,7 @@ const cards = entries.map((item) => ({
   ) : (
     <Base title={strings.article.blogTitle} description={strings.article.blogDescription} article>
       <IndexFrame title={strings.article.blogHeading} lead={strings.article.blogDescription}>
-        <LinkCards cards={cards} headingLevel={2} eager />
+        <SitePostList layout="cards" label={strings.article.blogHeading} posts={posts} headingLevel={2} />
       </IndexFrame>
     </Base>
   )
