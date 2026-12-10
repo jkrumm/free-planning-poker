@@ -6,6 +6,8 @@ lane: ui
 needs:
   - v9-room-verdict-3
   - v9-mat-felt-count
+issue: 6452
+outcome: done
 facts:
   why: |-
     The owner's third verdict on the room (Issue 6085, 2026-12-10, "changes", relayed by the orchestrator on his word; docs/v9/evidence/room-verdict-3.md, section Verdict), note 8 and open choice 1: note 8: "Recommending 8 to decide was right in my case, but picking any other value should also be possible with a smooth UX." Choice 1 (facts shown twice or thrice) read from his notes: take B (drop the tally and the final-value row), and drop the second Reveal in the bar where the felt already holds it (his screenshot, docs/v9/evidence/room-verdict-3-note-1.png), under his rule "value once". His overall read: "It really shows throughout we are not achieving optimal rendering for every situation." The room has to be laid out deliberately for every viewport and state, not patched size by size.
