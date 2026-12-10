@@ -1,15 +1,9 @@
 ---
-interface Props {
-  /** On the text's column (an article with no rails), instead of the full width of the article's grid. */
-  column?: boolean
-}
-
-const { column = false } = Astro.props
-// The end of an article, under the text and its rails: related reading, as wide as the article's grid or its column.
+// The end of an article, under the text and its rails: related reading, as wide as the article's grid.
 ---
 
 <div class="mx-auto w-full max-w-[80rem] px-4 pb-14 @regular:px-6" data-pagefind-ignore>
-  <div class:list={['flex flex-col gap-12 border-t border-border pt-10', column && 'mx-auto max-w-(--basalt-measure)']}>
+  <div class="flex flex-col gap-12 border-t border-border pt-10">
     <slot />
   </div>
 </div>

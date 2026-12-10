@@ -11,10 +11,10 @@ interface Props {
 const { tool, facts } = Astro.props
 const isoDay = (date: Date) => date.toISOString().slice(0, 10)
 const ahead = { them: tool.name, us: strings.vs.ourName, even: strings.vs.even }
-// From 64 rem the table also takes the width of the empty rail beside the text (layouts/articles.css, .comparison-wide).
+// `data-wide`: from 80 rem SiteArticle lets the table take the width of the empty rail beside the text.
 ---
 
-<div class="comparison-wide">
+<div data-wide>
   <div class="overflow-x-auto">
     <table class="[&_td]:align-top [&_th]:align-top">
       <caption class="text-start text-sm text-muted-foreground">{strings.vs.caption.replace('{tool}', tool.name)}</caption>
@@ -52,4 +52,3 @@ const ahead = { them: tool.name, us: strings.vs.ourName, even: strings.vs.even }
     </table>
   </div>
 </div>
-
