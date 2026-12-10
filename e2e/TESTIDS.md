@@ -28,6 +28,7 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `phone-segment` | menu item: opens the Room sheet at the segment in `data-segment` (`people`, `result`, `topics` or `insights`) |
 | `phone-reset` | menu item while people vote: start the round again |
 | `phone-outcome` | the strip after the reveal: how the round came out; opens the Room sheet at its Result segment |
+| `show-results` | button of the phone's dock after the reveal, under the cards to decide on: opens the Room sheet at its Result segment |
 | `open-settings` | the rail's Settings button from 700 px of room width (`data-panel` is `settings`, `aria-pressed` while open), below that the bar's settings button where a status covers the table, else an item of `phone-more` and the gear of the Room sheet |
 | `room-menu` | button in the bar below 700 px of room width, where a status covers the table: open the room's menu; none in the phone frame |
 | `help` | button in the bar from 700 px of room width and in the phone frame: open Shortcuts and Send feedback |

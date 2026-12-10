@@ -8,6 +8,7 @@ import { createPortal } from 'react-dom'
 import { Drawn } from './drawn.tsx'
 import { Table } from '../table-entry.ts'
 import { useBoxSize } from './layout.ts'
+import { useRoomContext } from './room-context.tsx'
 import type { Shared } from './table-stage.tsx'
 
 /** The least height of a phone's felt that holds the invitation over its one seat; a lower box scrolls to the rest. */
@@ -34,6 +35,7 @@ export function PhoneTable(props: {
   const boxHeight = useBoxSize(box).height
   const { width } = useBoxSize(felt)
   const { table, slot } = props
+  const { openPanel } = useRoomContext()
   const height = Math.max(
     boxHeight,
     table === null ? 0 : feltHeight(table.view, width),
@@ -59,19 +61,30 @@ export function PhoneTable(props: {
           </div>
         </ScrollArea>
       </div>
-      {slot === null || table === null ? null : createPortal(<Hand table={table} />, slot)}
+      {slot === null || table === null
+        ? null
+        : createPortal(<Hand table={table} onResults={() => openPanel('result')} />, slot)}
     </>
   )
 }
 
-export function Hand(props: { readonly table: Shared }) {
+export function Hand(props: {
+  readonly table: Shared
+  /** A phone's dock opens the result, which stands in the Room sheet there. */
+  readonly onResults?: () => void
+}) {
   const box = useRef<HTMLDivElement>(null)
   const { width } = useBoxSize(box)
   const height = handHeight(props.table.view, width)
   return (
     <div ref={box} style={vars({ '--hand-h': `${height}px` })} className="h-(--hand-h) w-full">
       <Suspense fallback={null}>
-        <Table {...props.table} part="dock" size={{ width, height }} />
+        <Table
+          {...props.table}
+          part="dock"
+          size={{ width, height }}
+          {...(props.onResults === undefined ? {} : { onResults: props.onResults })}
+        />
       </Suspense>
     </div>
   )

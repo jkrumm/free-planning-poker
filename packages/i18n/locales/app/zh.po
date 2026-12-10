@@ -371,6 +371,10 @@ msgid "Card"
 msgstr "牌"
 
 #: ../../apps/room/src/table-entry.ts
+msgid "Results"
+msgstr "结果"
+
+#: ../../apps/room/src/table-entry.ts
 msgid "Planning poker table"
 msgstr "规划扑克牌桌"
 

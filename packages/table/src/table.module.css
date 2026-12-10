@@ -870,6 +870,13 @@
   margin-inline-start: auto;
 }
 
+/* The way to the result stands in the middle, under the cards to decide on or alone where none are left. */
+.actionsFill > .results {
+  display: flex;
+  flex-basis: 100%;
+  justify-content: center;
+}
+
 /* A host with no word for Decide: each card keeps its whole sentence, two to a line on a narrow box. */
 .settles {
   display: flex;

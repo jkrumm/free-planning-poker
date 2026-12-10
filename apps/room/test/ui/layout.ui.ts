@@ -86,8 +86,13 @@ const settled = (page: Page) =>
 /** The controls of the round in each state, by test id: the step forward and the hand or the cards to decide on. */
 const CONTROLS: Readonly<Record<(typeof MATRIX_STATES)[number], readonly RegExp[]>> = {
   'round--voting-9': [/^(centre-)?reveal$/, /^card$/],
-  'round--revealed': [/^(centre-)?revote$/, /^(centre-next|next-topic)$/, /^decide-card$/],
-  'round--decided': [/^(centre-next|next-topic)$/],
+  'round--revealed': [
+    /^(centre-)?revote$/,
+    /^(centre-next|next-topic)$/,
+    /^decide-card$/,
+    /^show-results$/,
+  ],
+  'round--decided': [/^(centre-next|next-topic)$/, /^show-results$/],
 }
 
 /** What a cell holds of its page now: it fits, and its parts lie apart. */
