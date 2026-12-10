@@ -5,6 +5,8 @@ seat:
   moveUp: true
 needs:
   - '#6255'
+issue: 6306
+outcome: done
 gates:
   - release: 'basalt-server@>=1.15.0'
 facts:
