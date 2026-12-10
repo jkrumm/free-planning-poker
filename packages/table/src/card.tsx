@@ -4,6 +4,8 @@
  * value is drawn as generated content: a card's name for a reader is the accessible name of the element that carries
  * it ("Vote 5", "5"), never the print on its face.
  */
+import { Coffee } from 'lucide-react'
+import { BREAK } from '@fpp/room-core/types'
 import styles from './table.module.css'
 
 const half = (value: number) => Math.round(value * 2) / 2
@@ -27,7 +29,17 @@ export function cardVars(width: number, label: string | null) {
 export function Face({ label }: { readonly label: string }) {
   return (
     <span className={styles.face}>
-      <span className={`${styles.value} ${styles.label}`} data-label={label} aria-hidden="true" />
+      {label === BREAK.label ? (
+        // The break card's label is an emoji, which a system draws in colour: the face draws a flat cup instead.
+        <Coffee
+          className={styles.glyph}
+          strokeWidth={2}
+          absoluteStrokeWidth={false}
+          aria-hidden="true"
+        />
+      ) : (
+        <span className={`${styles.value} ${styles.label}`} data-label={label} aria-hidden="true" />
+      )}
     </span>
   )
 }

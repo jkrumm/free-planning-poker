@@ -197,7 +197,7 @@ export type TableMessages = {
   readonly progress: (input: { readonly voted: number; readonly players: number }) => string
   /** "Revealing in 3". */
   readonly countdown: (seconds: number) => string
-  /** "Consensus on 5", "Near consensus", "Split: 2 to 13". */
+  /** "Consensus" (no value: the stack of cards shows it), "Near consensus", "Split: 2 to 13". */
   readonly outcome: (input: {
     readonly outcome: Outcome
     readonly low: string

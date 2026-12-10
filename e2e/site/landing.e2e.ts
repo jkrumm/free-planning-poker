@@ -75,7 +75,7 @@ test.describe('motion', () => {
     await page.clock.fastForward(20_000)
     await expect(hero(page)).toHaveAttribute('data-frame', settled ?? '')
     await expect(hero(page)).toHaveAttribute('data-playing', 'false')
-    await expect(hero(page).getByText('Decided: 5')).toBeVisible()
+    await expect(hero(page).getByText('Consensus', { exact: true })).toBeVisible()
     const running = await hero(page).evaluate(
       (element) =>
         element

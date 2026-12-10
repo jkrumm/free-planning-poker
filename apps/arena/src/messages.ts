@@ -67,13 +67,13 @@ const DE_STATUS: Readonly<Record<SeatStatus, string>> = {
 }
 
 const EN_OUTCOME: Readonly<Record<Outcome, (low: string, high: string) => string>> = {
-  consensus: (low) => `Consensus on ${low}`,
+  consensus: () => 'Consensus',
   near: (low, high) => `Near consensus: ${low} to ${high}`,
   split: (low, high) => `Split: ${low} to ${high}`,
 }
 
 const DE_OUTCOME: Readonly<Record<Outcome, (low: string, high: string) => string>> = {
-  consensus: (low) => `Einig bei ${low}`,
+  consensus: () => 'Einig',
   near: (low, high) => `Fast einig: ${low} bis ${high}`,
   split: (low, high) => `Uneinig: ${low} bis ${high}`,
 }

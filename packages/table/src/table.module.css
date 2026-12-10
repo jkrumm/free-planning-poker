@@ -274,6 +274,12 @@
   text-wrap: balance;
 }
 
+/* A countdown adds Stop under the reveal, which lifts this line to the height of the top card spots: on a narrow box
+ * it takes two short lines and stays between them. */
+.tall .counting {
+  max-inline-size: calc(var(--basalt-space) * 30);
+}
+
 /*
  * The reveal and the quiet Reset under it. On a wide box a finger gets 16 px between them, so their 44 px hit areas stay
  * apart; in a phone's felt (.tall, below) both buttons are 44 px high themselves and stand as one block.
@@ -609,6 +615,11 @@
   content: attr(data-label);
 }
 
+.glyph {
+  inline-size: var(--fv);
+  block-size: var(--fv);
+}
+
 .value {
   font-family: var(--basalt-font-head);
   font-size: var(--fv);
@@ -912,6 +923,11 @@
   --lift: 6px;
 }
 
+/* The focus ring hugs the card, 3 px out, so it clears the cards beside it. */
+.handCard > button:focus-visible {
+  outline-offset: 1px;
+}
+
 .handCard.played {
   --lift: calc(var(--ch) * 0.14);
 }
@@ -1007,6 +1023,16 @@
 
 .dock .played .face {
   transform: translateY(calc(var(--basalt-space) * -1));
+}
+
+/* The dock's button is the whole cell and the card is drawn inside it: the ring goes round the card. */
+.dock .handCard > button:focus-visible {
+  outline-color: transparent;
+}
+
+.dock .handCard > button:focus-visible .face {
+  outline: 2px solid var(--basalt-brand);
+  outline-offset: 1px;
 }
 
 .dock .reaction {

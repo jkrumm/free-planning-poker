@@ -4,9 +4,11 @@
  * with its count, the names wrapped beside it), and the card of the people who watch.
  */
 import { memo, useMemo } from 'react'
+import { Coffee } from 'lucide-react'
 import { createFormat, type BoxSlot } from 'basalt-ui'
 import { Card, CardBand, Inset } from 'basalt-ui/ui/card'
 import { DataTable, col, useDataTable, type DataTableInstance } from 'basalt-ui/table'
+import { BREAK } from '@fpp/room-core/types'
 import type { ResultMessages, TableMessages } from './contract.ts'
 import { joinNames, nameLines, type Group, type Result } from './result.ts'
 import styles from './panel.module.css'
@@ -171,6 +173,10 @@ export function useVoters({
                 <span className={compact ? styles.cardLine : styles.cardCell}>
                   {row.face === null ? (
                     <span className={styles.chipBack} aria-hidden="true" />
+                  ) : row.face === BREAK.label ? (
+                    <span className={styles.chipGlyph} aria-hidden="true">
+                      <Coffee />
+                    </span>
                   ) : (
                     <span className={styles.chip} data-face={row.face} aria-hidden="true" />
                   )}

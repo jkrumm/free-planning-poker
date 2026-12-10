@@ -123,7 +123,7 @@ export function tableMessages(locale: string): TableMessages {
       plural(seconds, { one: 'Revealing in # second', other: 'Revealing in # seconds' }),
     outcome: ({ outcome, low, high }) =>
       outcome === 'consensus'
-        ? t`Consensus on ${low}`
+        ? t`Consensus`
         : outcome === 'near'
           ? t`Near consensus: ${low} to ${high}`
           : t`Split: ${low} to ${high}`,

@@ -51,7 +51,7 @@ export const MESSAGE_IDS = {
     progress:
       '{players, plural, one {{voted} of # player voted} other {{voted} of # players voted}}',
     countdown: '{seconds, plural, one {Revealing in # second} other {Revealing in # seconds}}',
-    consensus: 'Consensus on {low}',
+    consensus: 'Consensus',
     near: 'Near consensus: {low} to {high}',
     split: 'Split: {low} to {high}',
     median: 'Median {value}',

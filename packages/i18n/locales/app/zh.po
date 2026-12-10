@@ -88,6 +88,10 @@ msgstr "平均值"
 msgid "Who voted what"
 msgstr "谁投了什么"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Consensus"
+msgstr "意见一致"
+
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "(you)"
 msgstr "(你)"
@@ -650,10 +654,6 @@ msgstr "第 {no} 轮"
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "This page is out of date. Reload it to continue."
 msgstr "此页面已过期。请重新加载以继续。"
-
-#: ../../apps/room/src/table-entry.ts
-msgid "Consensus on {low}"
-msgstr "一致认为 {low}"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "You have no seat in this room"
