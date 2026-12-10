@@ -368,7 +368,7 @@ function pathOf(state: State): string {
 export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
   const status = STATUSES.find((candidate) => state.name === `status-${candidate}`)
   const scenario =
-    // The phone frame's menu and sheets, over the nine-seat table, before and after its reveal.
+    // The phone frame's menu and sheets, over the nine-seat table: `result` after its reveal, every other before it.
     state.feature === 'phone'
       ? state.name === 'result'
         ? '9-split-reveal'

@@ -143,6 +143,8 @@ const PHONE_STATES: readonly State[] = [
   { feature: 'phone', name: 'more', ready: 'phone-reset', click: 'phone-more' },
   { feature: 'phone', name: 'people', ready: 'seats', click: 'phone-people' },
   { feature: 'phone', name: 'result', ready: 'result', click: 'phone-outcome' },
+  // The votes while people vote: no outcome strip to tap yet (room.ui.ts opens the sheet's Result segment).
+  { feature: 'phone', name: 'votes', ready: 'phone-people' },
   // Another person's plate (room.ui.ts taps it): the seat menu as a drawer.
   { feature: 'phone', name: 'seat', ready: 'phone-people' },
   { feature: 'phone', name: 'topics', ready: 'phone-people' },
@@ -376,9 +378,10 @@ const SHOTS: readonly Case[] = [
   /**
    * The phone frame's menu and sheets; its dark colours are the status and settled shots'. The Topics and Insights
    * segments get none of their own: the topics and insights states at 360 px picture those bodies in the same sheet.
+   * Nor do the votes while people vote, which the nightly sweep checks: the pull request's set is full.
    */
-  ...PHONE_STATES.filter(({ name }) => name !== 'topics' && name !== 'insights').map(({ name }) =>
-    shot(`phone--${name}`, 360, 'light', 'en'),
+  ...PHONE_STATES.filter(({ name }) => !['topics', 'insights', 'votes'].includes(name)).map(
+    ({ name }) => shot(`phone--${name}`, 360, 'light', 'en'),
   ),
 ].filter((item) => item.width !== 360 || item.state.phone !== null)
 
