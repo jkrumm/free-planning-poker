@@ -118,19 +118,19 @@ export function postgresStore(deps: {
     const epoch = epochs.get(key)
     if (epoch === undefined) return Effect.succeed<Ownership>('lost')
     const roomId = Number(key)
-    const write = transact(
-      Effect.gen(function* () {
-        const args = { roomId, epoch, owner }
-        const ownership = yield* writeSnapshot({
-          ...args,
-          state: snapshot,
-          seq: snapshot.seq,
-          now: now(),
-        })
-        if (ownership === 'owned' && release) yield* releaseRoom(args)
-        return ownership
-      }),
+    const args = { roomId, epoch, owner }
+    // Suspended, so a retry stamps the time it runs at. One fenced statement is atomic by itself; only a release
+    // sends a second one and needs a transaction.
+    const save = Effect.suspend(() =>
+      writeSnapshot({ ...args, state: snapshot, seq: snapshot.seq, now: now() }),
     )
+    const write = release
+      ? transact(
+          Effect.tap(save, (ownership) =>
+            ownership === 'owned' ? releaseRoom(args) : Effect.void,
+          ),
+        )
+      : save
     return retryWhileDown(guarded(write)).pipe(
       Effect.tap((ownership) =>
         Effect.sync(() => {
