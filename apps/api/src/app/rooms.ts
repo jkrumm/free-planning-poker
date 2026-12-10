@@ -55,6 +55,9 @@ class Refusal extends Data.TaggedError('Refusal')<{
 
 const STATE_OF_HEALTH_PROBE = '1 second'
 
+/** Past this many remembered addresses, the oldest whose room is not in memory are forgotten. */
+export const REMEMBERED_ADDRESSES = 1024
+
 export type RoomsDeps = {
   readonly run: Run
   readonly ids: IdSource
@@ -71,12 +74,25 @@ export function postgresRooms(deps: RoomsDeps): {
   readonly api: RoomsApi
   readonly directory: RoomDirectory
   readonly health: () => Promise<Health>
+  /** How many addresses are held in memory, of both kinds. */
+  readonly remembered: () => { readonly known: number; readonly touched: number }
 } {
   const { run, now } = deps
   /** Addresses resolved before, so a room in play is still reached while Postgres is away. */
   const known = new Map<Slug, RoomKey>()
-  /** The UTC day each address was last held again by a visit: one write per address and day. */
-  const touched = new Map<Slug, string>()
+  /** The addresses a visit held again on the UTC day `touchedDay`: one write per address and day. */
+  const touched = new Set<Slug>()
+  let touchedDay = ''
+
+  /** Remembers an address as the newest one. A room in memory keeps its addresses past the bound. */
+  const remember = (slug: Slug, key: RoomKey) => {
+    known.delete(slug)
+    known.set(slug, key)
+    for (const [oldest, room] of known) {
+      if (known.size <= REMEMBERED_ADDRESSES) return
+      if (oldest !== slug && deps.runtime()?.inspect(room) === undefined) known.delete(oldest)
+    }
+  }
 
   /** The work as a result: an outage is waited out for a moment, then it is the answer. */
   const attempt = <A, E>(work: Effect.Effect<A, E, DbServices>) =>
@@ -109,7 +125,7 @@ export function postgresRooms(deps: RoomsDeps): {
         return null
       }
       const key = String(resolved.success.roomId)
-      known.set(slug, key)
+      remember(slug, key)
       return { key, stored: resolved.success }
     })
 
@@ -203,7 +219,7 @@ export function postgresRooms(deps: RoomsDeps): {
         }
         const { roomId, number, createdAt } = created.success
         const slug = (name ?? number) as Slug
-        known.set(slug, String(roomId))
+        remember(slug, String(roomId))
         return {
           ok: true as const,
           room: { slug, number, name: name ?? null, createdAt: createdAt.toISOString() },
@@ -286,7 +302,7 @@ export function postgresRooms(deps: RoomsDeps): {
         const booked = yield* attempt(bookName({ roomId: Number(seated.key), name, now: now() }))
         if (Result.isFailure(booked)) return unavailable(booked.failure)
         if (booked.success === null) return { ok: false as const, error: 'name_held' as const }
-        known.set(name, seated.key)
+        remember(name, seated.key)
         deps.runtime()?.setSlug(seated.key, name)
         return { ok: true as const, slug: name }
       }),
@@ -316,8 +332,12 @@ export function postgresRooms(deps: RoomsDeps): {
           const key = yield* keyOf(slug)
           if (key === 'unavailable' || key === null) return key
           const day = now().toISOString().slice(0, 10)
-          if (touched.get(slug) !== day) {
-            touched.set(slug, day)
+          if (day !== touchedDay) {
+            touched.clear()
+            touchedDay = day
+          }
+          if (!touched.has(slug)) {
+            touched.add(slug)
             // A visit holds the address again; a failed touch is retried by the next visit of another day.
             yield* Effect.forkDetach(
               attempt(touchAddress({ roomId: Number(key), slug, now: now() })),
@@ -348,5 +368,7 @@ export function postgresRooms(deps: RoomsDeps): {
       }),
     )
 
-  return { api, directory, health }
+  const remembered = () => ({ known: known.size, touched: touched.size })
+
+  return { api, directory, health, remembered }
 }
