@@ -1,7 +1,6 @@
 ---
 paths:
   - "packages/room-core/src/protocol/**"
-  - "packages/room-core/src/**/*.schema.ts"
   - "packages/room-core/fixtures/**"
   - "docs/v9/protocol.md"
 ---
