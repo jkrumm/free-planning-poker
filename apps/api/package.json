@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "PORT=7740 bun --env-file=.env.tpl --watch src/main.ts",
-    "build": "bun build src/main.ts --target=bun --outdir=dist",
+    "build": "bun build src/main.ts --target=bun --outdir=dist --external @elysia/openapi",
     "db:generate": "drizzle-kit generate",
     "db:check": "drizzle-kit check",
     "db:migrate": "bun scripts/migrate.ts"
