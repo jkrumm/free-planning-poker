@@ -2,62 +2,30 @@
  * The client on the simulator's transport: the real runtime on in-memory adapters, the seeded network between, and
  * room clients where the simulator has its own bots. A run is a pure function of its seed.
  */
+import { project, type AccessChange } from '@fpp/room-core/server'
 import {
-  project,
-  createRoomRuntime,
-  DEFAULT_SETTINGS,
-  type AccessChange,
-  type RoomRuntime,
-} from '@fpp/room-core/server'
-import {
-  checker,
   EPOCH,
-  memoryHistory,
-  memoryIds,
-  memorySecrets,
-  memoryStore,
-  network,
   PROFILES,
-  random,
-  scheduler,
-  telemetryRecorder,
-  type Client,
+  SIM_ADDRESS,
+  SIM_ROOM,
+  simSocket,
+  simWorld,
   type Network,
   type Profile,
 } from '@fpp/room-core/sim'
-import { parseSlug } from '@fpp/room-core/types'
 import { startBots, type BotBehaviour, type Bots } from '../src/bots.ts'
 import type { ClientPorts, SocketConstructor, SocketLike } from '../src/ports.ts'
 import type { RoomClient } from '../src/client.ts'
 import { signalsOf } from './support.ts'
 import { memoryStorage } from '@fpp/test-kit/storage'
 
-const ROOM = '1'
-export const ADDRESS = '482913'
+export const ADDRESS = SIM_ADDRESS
 
-/** A WebSocket whose other end is the simulator's network, as the runtime sees any socket. */
-function simSockets(net: Network, ip: string): SocketConstructor {
-  return function (this: unknown, _url: string): SocketLike {
-    const socket: SocketLike = {
-      onopen: null,
-      onmessage: null,
-      onclose: null,
-      onerror: null,
-      send: (data) => net.send(link, JSON.parse(data) as object),
-      close: (code) => {
-        net.hangUp(link, false)
-        queueMicrotask(() => socket.onclose?.({ code: code ?? 1005 }))
-      },
-    }
-    const client: Client = {
-      frame: (frame) => socket.onmessage?.({ data: JSON.stringify(frame) }),
-      close: (code, reason) => socket.onclose?.({ code, reason: reason ?? '' }),
-    }
-    const link = net.connect(client, { room: ROOM, ip })
-    queueMicrotask(() => socket.onopen?.({}))
-    return socket
+/** A WebSocket port whose other end is the simulator's network. */
+const simSockets = (net: Network, ip: string): SocketConstructor =>
+  function (this: unknown, _url: string): SocketLike {
+    return simSocket(net, { room: SIM_ROOM, ip }).socket
   } as unknown as SocketConstructor
-}
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] }
 
@@ -77,43 +45,13 @@ export function world(
   profile: Profile = PROFILES.calm,
   trace: (line: string) => void = () => {},
 ) {
-  const rng = random(seed)
-  const clock = scheduler(EPOCH)
-  const store = memoryStore()
-  const telemetry = telemetryRecorder()
   const netProfile: Mutable<Profile> = { ...profile }
-  store.rows.set(ROOM, {
-    slug: parseSlug(ADDRESS)!,
-    name: 'Sim Room',
-    access: 'open',
-    code: null,
-    settings: DEFAULT_SETTINGS,
-    accessEpoch: 0,
+  const { rng, clock, store, check, net, runtime } = simWorld({
+    seed,
+    profile: netProfile,
+    build: 'sim',
+    trace,
   })
-  let runtime: RoomRuntime | undefined
-  const check = checker({
-    room: ROOM,
-    now: clock.now,
-    inspect: () => runtime?.inspect(ROOM),
-    devices: () => [],
-    codes: () => [],
-    store,
-    telemetry,
-  })
-  const net = network({ clock, rng, profile: netProfile, observer: check, trace })
-  runtime = createRoomRuntime(
-    {
-      transport: net.transport,
-      clock,
-      ids: memoryIds(clock.now, rng.bits),
-      secrets: memorySecrets,
-      store,
-      history: memoryHistory(),
-      telemetry,
-    },
-    { build: 'sim' },
-  )
-  net.bind(runtime)
 
   const signals: ReturnType<typeof signalsOf>[] = []
   const portsFor = (n: number): ClientPorts => {
@@ -139,7 +77,7 @@ export function world(
   let caughtUp = 0
   const after = () => {
     check.step()
-    const room = runtime?.inspect(ROOM)
+    const room = runtime.inspect(SIM_ROOM)
     if (room === undefined) return
     for (const client of watched) {
       const snapshot = client.state.getSnapshot()
@@ -170,8 +108,8 @@ export function world(
     portsFor,
     violations,
     watched,
-    inspect: () => runtime?.inspect(ROOM),
-    setAccess: (change: AccessChange) => runtime!.setAccess(ROOM, change),
+    inspect: () => runtime.inspect(SIM_ROOM),
+    setAccess: (change: AccessChange) => runtime.setAccess(SIM_ROOM, change),
     caughtUp: () => caughtUp,
     advance: async (ms: number) => {
       // Sockets opened outside the scheduler announce themselves in a microtask.

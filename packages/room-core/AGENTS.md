@@ -16,7 +16,7 @@ The room's rules as pure functions, and the protocol every browser and server sp
 | `src/notices.ts` | `noticesBetween`, `mergeNotice`, `cuesBetween`: what a change of view says and sounds like |
 | `src/result.ts`, `src/paste.ts`, `src/csv.ts`, `src/check.ts` | result contract builders, the paste parser, the CSV reader of tracker exports (its column mapping is its file comment; fixtures in `fixtures/csv/`), the invariants |
 | `src/runtime/` | `createRoomRuntime(ports)`: handshake, seat tokens, the lock and its limits, reclaim, resume, presence, heartbeat, snapshots. `ports.ts` holds every port; `limits.ts` the numbers; it reaches the reducer only through `step` and `project` |
-| `src/sim/` | `@fpp/room-core/sim`: the seeded clock, scheduler and network, the in-memory adapters of every port, the bots, the invariants (`invariants.ts`), `simulate`, and `playScript` (`scenario.ts`), which plays the table arena's scripts into frames. `scripts/sim.ts` is its command line, outside `src` because it reads argv |
+| `src/sim/` | `@fpp/room-core/sim`: the seeded clock, scheduler and network, the in-memory adapters of every port, the bots, the invariants (`invariants.ts`), `simulate`, `playScript` (`scenario.ts`), which plays the table arena's scripts into frames, and `simWorld` with `simSocket` (`world.ts`), the room and socket of the room app's and the room client's test harnesses. `scripts/sim.ts` is its command line, outside `src` because it reads argv |
 | `*.entry.ts` | the entries of `package.json` `exports`. `/types` and `/view` must stay free of Zod and of `decide`: `test/bundle.test.ts` builds them and checks |
 
 ## Changing a rule

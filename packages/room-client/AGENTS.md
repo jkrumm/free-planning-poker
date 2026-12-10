@@ -12,7 +12,7 @@ The headless client of a room: one object per room that owns the connection, the
 | `src/storage.ts` | `createLocalStore`: every key under `fpp:v9:`, v1 adoption, the list of rooms and its pruning |
 | `src/lookup.ts` | `GET /api/rooms/:slug` as a lookup port: the one place that knows that route's JSON |
 | `src/bots.ts` | the development bots (entry `@fpp/room-client/bots`, not in the browser bundle); `scripts/bots.ts` is `bun run bots` |
-| `test/sim-harness.ts` | the client on the simulator: the real runtime, the seeded network, a fake WebSocket over it |
+| `test/sim-harness.ts` | the client on the simulator: bots and the view checks over `simWorld` and `simSocket` (`@fpp/room-core/sim`) |
 
 ## Rules
 
