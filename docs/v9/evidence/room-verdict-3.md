@@ -332,4 +332,8 @@ The open choices and the rail, as the orchestrator read them from his notes:
 |3, fit the window|Yes, and broader: one layout row over viewports, round states and the panel, with a harness case per cell. Row `v9-room-layout`|
 |The rail|Not answered directly: **yes after named notes: note 10**. `v9-rail-upstream` needs `v9-room-layout`. He may overrule this reading|
 
+### Revision 2
+
+2026-12-10, the owner on revision 2 (what became of each note, and the readings above, the rail's included): **looks good**, "YEES go on build the improvements". The readings stand.
+
 A fourth gate, `v9-room-verdict-4`, waits for these rows and shows the viewport matrix's shots; `v9-plan-launch` waits for it. The applied changes land in the pull request named on Issue 6085.
