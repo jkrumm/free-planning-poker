@@ -1,0 +1,3 @@
+kind: Fixed
+body: In dark mode every page of the site shows the theme's dark grey behind its content instead of the browser's black.
+time: 2026-12-10T09:00:00+01:00

@@ -16,7 +16,7 @@ basalt-ui puts two inline scripts in the head of every page: the theme boot (`th
 
 ## Upstream
 
-What the profile lacked is filed in basalt-ui: the manifest profile and typescript that `init` replaced (issue_4413).
+What the profile lacked is filed in basalt-ui: the manifest profile and typescript that `init` replaced (issue_4413), and the page canvas the profile leaves unpainted (issue_6432): `base.astro` puts `bg-background text-foreground` on `<body>`, so every page shows `--basalt-canvas` behind its content in both schemes, never the browser's own black or white (`color-scheme` is on `:root` from the token sheet).
 
 ## Left out of v1's pages on purpose
 

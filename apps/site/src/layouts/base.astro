@@ -92,7 +92,7 @@ const translated = locale === 'en' ? {} : { description, language: language.tag 
     <slot name="structured-data" />
     {crumbs.length > 0 && <BreadcrumbList crumbs={crumbs} />}
   </head>
-  <body id="top" class="flex min-h-svh flex-col">
+  <body id="top" class="flex min-h-svh flex-col bg-background text-foreground">
     <SiteHeader links={links} navLabel={chrome.navLabel} menuLabel={chrome.menuLabel}>
       <a slot="brand" href={language.path}>{strings.siteName}</a>
       <Fragment slot="actions">
