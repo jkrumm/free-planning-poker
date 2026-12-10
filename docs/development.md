@@ -46,7 +46,7 @@ Each step prints `==> <step> (<seconds> s)` when it ends; a failure prints `==> 
 
 **What the unit tier leaves out.** The arena's entries render in `make arena` (CI's job `arena`, which a change under its lane runs). The planted-fault tests of the message check, each of which spawns lingui, run in `make check`; `make check-fast` runs the check itself once.
 
-**No test file over 3 s, gated in CI.** `scripts/unit-times.ts` reads the unit step's JUnit file. In CI it runs a file over its limit once more alone and fails when it is over again; the limit is multiplied by 3 there, whose runner is that much slower than the mini. On the mini, where other leads' work moves the load every run, it prints the five slowest files with their limits and exits 0, so a loaded host cannot red `make check-fast`. A file that is over 3 s and stays in the tier has a ceiling in the script's `EXEMPT` table, which only goes down. On a step host (the factory sets `FACTORY_STEP_CORES`) the script is skipped: the VPS is several times slower than the mini on the same file, and no multiplier fits both. The tier's 15 s budget is a target, not a gate.
+**No test file over its limit, gated in CI.** A file's limit is 40 ms for each of its tests, and 3 s where that is more (Budgets). `scripts/unit-times.ts` reads the unit step's JUnit file. In CI it runs a file over its limit once more alone and fails when it is over again; the limit is multiplied by 3 there, whose runner is that much slower than the mini. On the mini, where other leads' work moves the load every run, it prints the five slowest files with their limits and exits 0, so a loaded host cannot red `make check-fast`. A file that is over its limit and stays in the tier has a ceiling in the script's `EXEMPT` table, which only goes down. On a step host (the factory sets `FACTORY_STEP_CORES`) the script is skipped: the VPS is several times slower than the mini on the same file, and no multiplier fits both. The unit step's own rule (Budgets) is a target, not a gate.
 
 **`make check-fast` on a step host.** `project.yaml` declares `check-fast` `remote: true`: the factory may run `make check-fast-steps` in its step image on the VPS or the MacBook, and a red there is run again on the mini. Four things differ there and are held in the repo: the two static lanes run one after the other (`STATIC_LANES`); the two lints with a JS plugin (`apps/api`'s preset and the Effect lint) run on 2 threads (`LINT_THREADS`), because oxlint takes every core and three or more fail to spawn tsgolint in the amd64 container on the MacBook with "Cannot allocate memory", with no memory limit reached; `scripts/unit-times.ts` is skipped; and `factory plan check` and `factory project check` run in `make check-fast` after the step, on the mini, since the step image has no factory CLI. A test in the unit tier must stay under bun's 30 s timeout on a host a third as fast as the mini: the scorecard's floor test is one test per scenario for that reason.
 
@@ -54,16 +54,18 @@ Each step prints `==> <step> (<seconds> s)` when it ends; a failure prints `==> 
 
 ### Budgets
 
-Each figure is a target, not a measurement. What was measured, and which are missed: `docs/v9/evidence/room-maturity.md` (2026-12-09). `project.yaml` keeps `budgets.fast` at 60 s until a row proves 30 s. A change starts red at the lowest tier (`.claude/rules/tests.md`, "Red first"). The row key beside each figure is the plan row that meets it.
+Each speed figure is a target that grows with its suite: so much per test or per case, from the measurement of 2026-12-09 ([room-verdict-3.md, Numbers](v9/evidence/room-verdict-3.md#numbers)), the slowest value divided by the count and rounded up. A suite that grows keeps its target; one that gets slower per test misses it. Only the test file limit is a gate (CI). `project.yaml`'s `budgets.fast` has to be a fixed duration (the factory's schema), so it holds the `check-fast` rule at the suite's size, rounded up: 80 s at 1,700 unit tests; raise it with the suite. A change starts red at the lowest tier (`.claude/rules/tests.md`, "Red first"). The row key beside each rule is the plan row that built the tier.
 
-| Target | Figure | Row |
-|-|-|-|
-| `make check-fast` | 30 s on the mini, 60 s in CI; the unit tier 15 s, no test file over 3 s | v9-tests-room-split |
-| Unit tier | 50 simulator seeds, 100 client seeds, 1000 property runs (the nightly runs 10,000 simulator seeds and 2000 client seeds) | v9-tests-unit-lanes |
-| Simulator seed | 50 ms of CPU at most (`bun run sim --seeds 200 --max-ms-per-seed 50`) | v9-tests-sim-speed |
-| Server tier | 20 s, outage length injectable | v9-tests-outage |
-| Interface job | about 280 cases in 150 s; the language sweep nightly | v9-tests-ui-trim |
-| End-to-end suite | one CI job, at most 12 tests, 90 s | v9-tests-e2e-job, v9-tests-e2e-trim |
+| Target | Rule | From | Row |
+|-|-|-|-|
+| `make check-fast` | 45 ms per unit test on the mini, 65 ms in CI | 65.4 s for 1,610 tests on the mini (41 ms); 97 s in CI's `check` job (60 ms, run 48351558145) | v9-tests-room-split |
+| Unit step | 25 ms per test on the mini | 38.3 s for 1,610 tests (24 ms) | v9-tests-room-split |
+| Test file | 40 ms per test of the file, 3 s where that is more; × 3 in CI | `packages/table/src/table.test.tsx`: 5.44 s for 138 tests (39 ms) | v9-tests-room-split |
+| Unit tier | 50 simulator seeds, 100 client seeds, 1000 property runs (the nightly runs 10,000 simulator seeds and 2000 client seeds) | counts, not times | v9-tests-unit-lanes |
+| Simulator seed | 50 ms of CPU at most (`bun run sim --seeds 200 --max-ms-per-seed 50`) | 12.8 ms | v9-tests-sim-speed |
+| Server tier | 150 ms per test, outage length injectable | 13.9 s for 97 tests (143 ms) | v9-tests-outage |
+| Interface job | each of CI's `ui` jobs 1 s per case it runs, setup included; about 280 cases; the language sweep nightly | 161 s for a job of 174 cases (0.93 s) | v9-tests-ui-trim |
+| End-to-end suite | one CI job, at most 12 tests, 8 s of job time per test | 93 s for 12 tests (7.75 s) | v9-tests-e2e-job, v9-tests-e2e-trim |
 
 ## Coverage
 

@@ -1,0 +1,3 @@
+kind: Fixed
+body: A lost connection no longer moves the buttons in the room's bar; the connection's words change in place.
+time: 2026-12-10T12:15:00+02:00

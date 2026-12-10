@@ -51,7 +51,7 @@ A design review of a named state (`basalt-design-reviewer`): `cd apps/room && bu
 ## Tests
 
 - A test file that renders calls `registerDom()` at the top (`@fpp/test-kit/dom`), then loads `test/harness.tsx` with a dynamic `import()`: react-dom decides what the page supports when it loads. It also runs `beforeAll(registerDom)` and `afterAll(unregisterDom)`.
-- **One render test file per feature, beside its code**: `src/features/<name>/<name>.test.tsx`, the shell's in `src/shell`. A file over the unit tier's 3 s (`scripts/unit-times.ts`) splits by part (`<name>-<part>.test.tsx`). 
+- **One render test file per feature, beside its code**: `src/features/<name>/<name>.test.tsx`, the shell's in `src/shell`. A file over its limit (40 ms per test, 3 s at least; `scripts/unit-times.ts`) splits by part (`<name>-<part>.test.tsx`). 
 - **A page has one toast queue, and the last mounted `ToastHost` takes it.** A test that reads toasts opens one app, seats the others with `joinGuest`, and runs the host's timers on Bun's fake ones (`src/features/presence/presence.test.tsx`).
 - `openSeat(world, { features })` hands the shell another registry; `test/sample-features` is a feature as a row adds one.
 - Time moves with `world.advance(ms)`; no test sleeps. Type with `seat.type`, submit with `seat.submit`: happy-dom does not submit a form on a button's click. A sheet or the palette renders outside the seat's container: query `document`.
