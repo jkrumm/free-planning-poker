@@ -1,0 +1,22 @@
+title: "On a phone the result is one visible step after the reveal: a Results button with the next steps"
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-room-layout
+facts:
+  why: |-
+    The owner's third verdict on the room (Issue 6085, 2026-12-10, "changes", relayed by the orchestrator on his word; docs/v9/evidence/room-verdict-3.md, section Verdict), note 9: "On a phone the results drawer was hard to find. Maybe a Results button under Decide." Today the sheet opens from the strip's outcome link or the menu's Result item. His overall read: "It really shows throughout we are not achieving optimal rendering for every situation." The room has to be laid out deliberately for every viewport and state, not patched size by size.
+  what: |-
+    apps/room/src/shell/phone-frame.tsx and sheets.tsx, packages/table/src/table.tsx part "dock", e2e/TESTIDS.md, all six languages.
+  change: |-
+    1. Red first (owner 2026-12-08): the failing test at the lowest tier that can say the acceptance, committed red, then green (.claude/rules/tests.md).
+    2. After the reveal the phone's dock holds a Results button under Decide that opens the Room sheet at Result. The strip's link stays.
+  acceptance: |-
+    - A component test (red first): after the reveal on the phone frame the button opens the sheet at Result; while voting there is none.
+    - A shot at 360 by 640 in the pull request; the layout matrix's phone cells stay green; make check-fast exits 0.
+  decided: |-
+    - A button under Decide, as he suggested: owner's note 9.
+  not: |-
+    The desktop's result card. The sheet's content.

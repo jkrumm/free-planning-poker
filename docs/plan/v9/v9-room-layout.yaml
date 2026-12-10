@@ -1,0 +1,31 @@
+title: "The room is laid out on purpose for every viewport and round state, panel open or closed: it fits the window, nothing overlaps, and a panel toggle moves no card"
+kind: feature
+seat:
+  tier: opus
+  effort: high
+lane: ui
+needs:
+  - v9-room-value-once
+  - v9-room-votes-waiting
+facts:
+  why: |-
+    The owner's third verdict on the room (Issue 6085, 2026-12-10, "changes", relayed by the orchestrator on his word; docs/v9/evidence/room-verdict-3.md, section Verdict), notes 1, 5, 6 and 10 and open choice 3: note 1: the iPad Mini in landscape (1024 by 768) is one example of how weak the responsiveness still is, the layout does not use the space and the bottom bar looks horrible there (docs/v9/evidence/room-verdict-3-note-1.png: the table small in the left half, the right half empty, the round bar a wide card). Note 5: the phone's bottom bar and many spacings on phones can still be improved. Note 6: on desktop the bar that shows the round's state could move, for example above the Votes card. Note 10: opening and closing the side panel still makes the Result and Votes cards jump. Choice 3 (fit the window): yes, and broader. His overall read: "It really shows throughout we are not achieving optimal rendering for every situation." The room has to be laid out deliberately for every viewport and state, not patched size by size. The walk of Issue 6085 measured: with a panel open at 1280 by 800 the round bar's lower edge is 66 to 98 px below the window; at 768 by 1024 the result is a short frame with a cut row; at 1024 by 768 the page scrolls 16 px after the reveal; room v9-room-wide-bar and v9-room-tablet-layout each patched one size.
+  what: |-
+    apps/room/src/shell (room-shell.tsx, table-stage.tsx, side-table.tsx, phone-frame.tsx, layout.ts), apps/room/src/features/round (the bar), packages/table/src/layout.ts, apps/room/test/ui (cases), docs/v9/UX.md "Layout by size", docs/v9/evidence/room-layout.md (new).
+  change: |-
+    1. Write the matrix and the rule first, in docs/v9/evidence/room-layout.md and docs/v9/UX.md "Layout by size": viewports phone portrait (360 by 640, 390 by 844) and phone landscape (844 by 390), iPad Mini portrait (768 by 1024) and landscape (1024 by 768), iPad (820 by 1180 and 1180 by 820), 1280 by 800, 1440 by 900 and wide (1920 by 1080), times the round's states voting, revealed and decided, times the panel open and closed (no rail below 700 px). For each cell: where the table, the hand, the round's state, the result or Votes card and the panel stand.
+    2. Red first (owner 2026-12-08): the failing test at the lowest tier that can say the acceptance, committed red, then green (.claude/rules/tests.md). A harness case per cell that holds three things: it fits (no page scroll, every control of the round inside the window), nothing overlaps (felt text, cards, plates, bar, card, panel), and toggling the panel does not move the result or Votes card to another place.
+    3. Lay the room out by that one rule instead of the per-size branches it has; delete the branches the rule replaces. Decide where the round's state bar stands on a desktop (note 6) inside this row, from shots of both places, and say it in docs/v9/UX.md.
+    4. Include the phone's bottom bar and spacings (note 5): one spacing step along the dock and the sheet, checked in the phone cells.
+    5. Run the design reviewer on the matrix's shots; make e2e-polish at 360 by 640.
+  acceptance: |-
+    - Every cell of the matrix has a harness case holding fit, no overlap and no jump on a panel toggle, red for the cells that fail today and green after (a cell that cannot hold one says why in the evidence file).
+    - docs/v9/evidence/room-layout.md holds the matrix with one shot per viewport and state, and the decision for the desktop bar.
+    - make ui-test passes with the new baselines, each changed PNG looked at; make check-fast exits 0; CI's polish job is green; the 300 kB first-seat budget holds.
+  decided: |-
+    - One layout row, not one per size: owner's third verdict, as the orchestrator read it (choice 3 "yes, and broader").
+    - Where the bar stands on desktop is decided inside this row: same.
+    - The rail is accepted for extraction after note 10, which this row fixes: same reading; v9-rail-upstream needs this row.
+    - opus high: the layout rule is new, every later room row builds on it.
+  not: |-
+    The rail's own files beyond what note 10 needs (v9-rail-upstream, v9-rail-adopt). What Insights and Settings show (v9-room-panels-plain). The table's look.

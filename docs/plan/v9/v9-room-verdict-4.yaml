@@ -1,0 +1,37 @@
+title: "The owner's fourth verdict on the room on the beta host: the viewport matrix's shots, what the third verdict's notes became, and what is still open (gate)"
+kind: feature
+seat:
+  role: lead
+lane: browser
+checkpoint: gate
+needs:
+  - v9-room-value-once
+  - v9-room-votes-waiting
+  - v9-room-layout
+  - v9-room-spectator-switch
+  - v9-room-phone-results
+  - v9-room-quiet-cues
+  - v9-room-panels-plain
+  - v9-room-status-width
+  - v9-mat-felt-count
+facts:
+  why: |-
+    The owner's third verdict (Issue 6085, 2026-12-10, "changes"; docs/v9/evidence/room-verdict-3.md, section Verdict) asked for the room to be laid out deliberately for every viewport and state; the orchestrator, relaying it, asked for a fourth gate that waits for the rows of that verdict. This is a gate with no default: only his verdict ends the wait.
+  what: |-
+    The Spec at docs/v9/evidence/room-verdict-4.md. Shape: docs/v9/evidence/room-verdict-3.md (its Spec, its walk and its Verdict section) and docs/plan/v9/done/v9-room-verdict-3.yaml.
+  change: |-
+    1. Confirm the beta host runs the head of master (GET /api/version against git rev-parse origin/master), that make verify and make e2e-beta E2E_BASE_URL=<origin of the beta host> pass, and prepare a room with history there.
+    2. The Spec: a link to the beta host and the prepared room; the viewport matrix of v9-room-layout walked live (every viewport, voting, revealed and decided, panel open and closed), with its shots; each note of the third verdict with the changed point and its shot; the maturity numbers re-measured against the rules of v9-room-status-width; what only he can try; at most three open choices with a recommendation each.
+    3. Submit the Spec and wait for the verdict.
+    4. After the verdict: apply each note that is one small change, write every other note as a row (factory plan check docs/plan/v9 passes), and record the verdict and what became of each note in the evidence file and on the Issue.
+  acceptance: |-
+    - docs/v9/evidence/room-verdict-4.md holds every part of step 2, and every number in it names its command and its source.
+    - curl -s https://next.free-planning-poker.com/api/version names the head of master; make verify and make e2e-beta E2E_BASE_URL=https://next.free-planning-poker.com exit 0.
+    - The owner's verdict is recorded on the Issue and in the evidence file.
+    - Every note is either applied, with the pull request named, or a row in docs/plan/v9/; factory plan check docs/plan/v9 exits 0.
+    - make check passes.
+  decided: |-
+    - A fourth gate waits for the rows of the third verdict, with the matrix's shots in its Spec: orchestrator relaying the owner, 2026-12-10.
+    - The owner releases himself; no row plans a release: owner 2026-12-09.
+  not: |-
+    Any new feature beyond the owner's notes. The launch plan, the cutover and the release (v9-plan-launch, v9-cutover, v9-release-9).

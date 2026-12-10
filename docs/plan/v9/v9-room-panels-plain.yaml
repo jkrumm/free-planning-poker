@@ -1,0 +1,24 @@
+title: "Insights and Settings show less at once: read what each shows, cut and order it so a person can choose"
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-room-verdict-3
+facts:
+  why: |-
+    The owner's third verdict on the room (Issue 6085, 2026-12-10, "changes", relayed by the orchestrator on his word; docs/v9/evidence/room-verdict-3.md, section Verdict), note 11: he is not sure whether Insights (statistics) and Settings overwhelm the user; look at what they show, and how, so people can choose more easily. His overall read: "It really shows throughout we are not achieving optimal rendering for every situation." The room has to be laid out deliberately for every viewport and state, not patched size by size.
+  what: |-
+    apps/room/src/features/insights, the settings sections of the features and apps/room/src/shell (settings-sheet), docs/v9/UX.md (what the panel shows), docs/v9/evidence/room-panels.md (new).
+  change: |-
+    1. List every figure of Insights and every control of Settings with the question it answers and who changes it, in docs/v9/evidence/room-panels.md, with shots of both panels as they are.
+    2. Cut what answers no question, order the rest by how often it is needed, and fold the rest behind one step (settings of the room, of oneself, of the device stay apart).
+    3. Red first (owner 2026-12-08): the failing test at the lowest tier that can say the acceptance, committed red, then green (.claude/rules/tests.md). Keep every setting reachable and every test id or move it in e2e/TESTIDS.md.
+  acceptance: |-
+    - docs/v9/evidence/room-panels.md holds the list, what was cut or folded and why, and before and after shots at 1280 by 800 and 360 by 640.
+    - Settings and Insights open with less than one screen of content at 1280 by 800 before any unfolding.
+    - make check-fast exits 0; make ui-test passes with the changed baselines.
+  decided: |-
+    - The row decides what to fold and the fourth verdict shows before and after: lead of Issue 6085. Revert: restore the panels from git.
+  not: |-
+    Removing a setting somebody can change today. New statistics. The rail's own files.
