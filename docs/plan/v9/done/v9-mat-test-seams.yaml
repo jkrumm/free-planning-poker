@@ -3,6 +3,8 @@ kind: feature
 seat:
   role: light
   moveUp: true
+issue: 6320
+outcome: done
 facts:
   why: |-
     useMaybeAppEnv and usePrefsOf(null) exist in production code for one test (apps/room errors.test.tsx:91); further exports fallow lists in apps/room and room-client are confirmed unused (audit-client.md F13, with the list).
