@@ -60,6 +60,25 @@ describe('the Insights panel (docs/v9/UX.md, Insights)', () => {
     await ann.unmount()
   })
 
+  test('opens with four figures, and the cards, the history and who took part stand behind one step', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      panel: 'insights',
+      path: `/room/${ADDRESS}`,
+      ip: '192.0.2.89',
+      profile: 'Ann',
+      fetch: history,
+    })
+    const drawn = (ids: readonly string[]) => ids.filter((id) => ann.maybeById(id) !== null)
+    const often = ['insights-consensus', 'insights-spread', 'insights-reveal', 'insights-rounds']
+    const rarely = ['insights-wins', 'insights-sessions', 'insights-votes', 'insights-spectators']
+    expect(drawn(often)).toEqual(often)
+    expect(drawn(rarely)).toEqual([])
+    await ann.click(ann.byId('insights-more'))
+    expect(drawn(rarely)).toEqual(rarely)
+    await ann.unmount()
+  })
+
   test('one session with a spread of one reads one position', async () => {
     const world = createWorld()
     const ann = await openSeat(world, {
