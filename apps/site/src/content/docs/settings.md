@@ -11,9 +11,11 @@ questions:
     answer: "Under People, with Leave the room."
 ---
 
-The sliders button opens the settings: the last icon on the right of the room, or press S. On a phone it is in the menu at the bottom right (the three dots); while the room is connecting or locked, it sits in the top bar. You can change them mid-round.
+The gear button opens the settings: the last icon on the right of the room, or press S. On a phone it is in the menu at the bottom right (the three dots); while the room is connecting or locked, it sits in the top bar. You can change them mid-round.
 
-<figure><img src="/docs/img/lock-settings.webp" alt="The settings sheet beside the table, with the Lock section above the room settings and the deck select set to Fibonacci" width="1280" height="800" loading="lazy" /></figure>
+<figure><img src="/docs/img/settings.webp" alt="The settings beside the table in three groups: this room with the deck and automatic reveal, your profile with your name, this device with sound" width="1280" height="800" loading="lazy" /></figure>
+
+The settings stand in three groups. Each opens with what you need often; the rest is one step further, behind **Timer, lock, address and more** for the room and **Colours, language and more** for your device.
 
 ## This room, for everyone
 
@@ -36,8 +38,9 @@ Your **name** is kept on this device and shown at your seat.
 
 ## This device
 
-- **Calm mode:** no reactions, no confetti, no sound and no movement.
 - **Sound:** short sounds for a card, the reveal, consensus, a poke and a new arrival, and two very quiet ones: somebody else voted, and everyone has voted.
+- **Colour scheme** and **language:** see [Light and dark](/docs/light-and-dark) and [Languages](/docs/languages).
+- **Calm mode:** no reactions, no confetti, no sound and no movement.
 - **Vibration:** a short tick when your card lands. Not on iPhone.
 - **Join and leave notices:** on by default; a [message when somebody joins, leaves or is removed](/docs/join-and-leave).
 - **Reset to defaults:** sets sound, calm mode, vibration and notices back to how a new device starts, after one question. The room's settings stay as they are.

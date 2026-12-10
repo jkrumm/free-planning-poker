@@ -173,6 +173,9 @@ async function openAccess(page: Page, item: Case) {
     await openRoomSettings(page)
     await unfold(page, 'room')
     await expect(page.getByTestId('access-state')).toBeVisible()
+    await page
+      .locator('[data-testid="settings-section"][data-section="access"]')
+      .evaluate((section) => section.scrollIntoView({ block: 'start' }))
   }
 }
 

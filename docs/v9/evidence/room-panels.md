@@ -50,7 +50,7 @@ Before is `bf36633`, after is this row's change; the same fixtures, in the pinne
 
 |Panel|Before|After|
 |-|-|-|
-|Settings, 1280 by 800|![](https://img.jkrumm.com/misc/92wmywtuhm6bl3ar.png)|![](https://img.jkrumm.com/misc/s94wyzv82n9h86y0.png)|
-|Settings, 360 by 640|![](https://img.jkrumm.com/misc/z0b5qgi2cikvspxr.png)|![](https://img.jkrumm.com/misc/1rrsidfmvqtctjjv.png)|
-|Insights, 1280 by 800|![](https://img.jkrumm.com/misc/9r8vxt4v2eh2rgad.png)|![](https://img.jkrumm.com/misc/fbgbcih1myv1ao6a.png)|
-|Insights, 360 by 640|![](https://img.jkrumm.com/misc/zc8oq8h8ayesdxzq.png)|![](https://img.jkrumm.com/misc/x3t06n9r0iwfzg6x.png)|
+|Settings, 1280 by 800|![](https://img.jkrumm.com/misc/92wmywtuhm6bl3ar.png)|![](https://img.jkrumm.com/misc/xahzv7gv0fuvl8dh.png)|
+|Settings, 360 by 640|![](https://img.jkrumm.com/misc/z0b5qgi2cikvspxr.png)|![](https://img.jkrumm.com/misc/lr98m5h7iyg5wzwn.png)|
+|Insights, 1280 by 800|![](https://img.jkrumm.com/misc/9r8vxt4v2eh2rgad.png)|![](https://img.jkrumm.com/misc/8ne4ypqshizrjcw2.png)|
+|Insights, 360 by 640|![](https://img.jkrumm.com/misc/zc8oq8h8ayesdxzq.png)|![](https://img.jkrumm.com/misc/a1gk1rf5vz155vmz.png)|

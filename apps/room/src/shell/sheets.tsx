@@ -351,7 +351,7 @@ function Group(props: { readonly id: SettingsGroup; readonly parts: readonly Par
             label={i18n._(group.more)}
             trigger={
               <Pressable
-                size="row"
+                size="none"
                 className="w-full rounded-ctrl"
                 data-testid="settings-more"
                 data-group={id}

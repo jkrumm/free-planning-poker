@@ -58,7 +58,7 @@ export function InsightCards(props: { readonly figures: Figures }) {
       <Fold
         label={t`Cards, history and who took part`}
         trigger={
-          <Pressable size="row" className="w-full rounded-ctrl" data-testid="insights-more" />
+          <Pressable size="none" className="w-full rounded-ctrl" data-testid="insights-more" />
         }
       >
         <div data-testid="insights-wins" data-cards={figures.wins.length}>
@@ -200,6 +200,7 @@ function RoundsCell(props: { readonly figures: Figures }) {
   return (
     <StatCell
       title={t`Rounds`}
+      info={t`One session is one day.`}
       value={figures.rounds}
       sub={plural(figures.sessions.length, { one: 'in # session', other: 'in # sessions' })}
     />

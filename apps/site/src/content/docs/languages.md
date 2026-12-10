@@ -9,7 +9,7 @@ questions:
     answer: "No. The documentation is in English."
 ---
 
-The room follows your browser's language on the first visit. Change it in the header of [your rooms](/room), or in the room's settings under **Language**.
+The room follows your browser's language on the first visit. Change it in the header of [your rooms](/room), or in the room's settings: under **This device**, select **Colours, language and more**.
 
 | Language | Status |
 |-|-|
