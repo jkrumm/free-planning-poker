@@ -26,7 +26,13 @@ export function SeatSwitch(props: { readonly narrow: boolean }) {
   const full = t`All ${max} player seats are taken, so you watch as a spectator. Become a player when a seat is free.`
   const swap = () => (noSeatFree(view, self) ? room.showNotice(full) : swapRole(room))
   return compact ? (
-    <Button shape="icon" aria-label={label} data-testid="hand-role" onClick={swap}>
+    // Not `shape="icon"`: under a finger that one's hit area reaches 8 px past each side, which here is past the row.
+    <Button
+      className="pointer-coarse:min-w-11"
+      aria-label={label}
+      data-testid="hand-role"
+      onClick={swap}
+    >
       <Icon aria-hidden />
     </Button>
   ) : (
