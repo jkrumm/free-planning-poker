@@ -254,6 +254,11 @@ export type TableProps = {
    */
   readonly part?: TablePart
   /**
+   * The host shows how many have voted itself (a phone's strip), and the felt has no line to spare: the table says the
+   * count to a screen reader only. Absent: the count stands in the middle of the felt.
+   */
+  readonly hostCounts?: boolean
+  /**
    * The key that votes each card of the hand, by the card's label: draw it as a badge on that card, as decoration (the
    * card's accessible name is unchanged) that moves nothing. A host passes it while the keyboard is in use. Absent: no
    * badge.
