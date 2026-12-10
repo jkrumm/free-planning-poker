@@ -353,8 +353,10 @@ verify-production: ## Probe production health (v1: web + server + analytics)
 	@curl -fsS $(WEB_URL) >/dev/null
 	@echo "production healthy"
 
+# The health probe retries a 502/503/504: the site's deploy runs beside the API's rollout, whose old container answers
+# 503 until Traefik's next health check drops it.
 verify-next: ## Probe the beta host (v9): /api/health answers 200; /, /guide and /arena/ answer 200 with X-Robots-Tag noindex
-	@curl -fsS $(NEXT_URL) >/dev/null
+	@curl -fsS --retry 4 --retry-delay 3 $(NEXT_URL) >/dev/null
 	@for path in $(NEXT_SITE_PATHS); do \
 		headers=$$(curl -sS -o /dev/null -D - "$(NEXT_ORIGIN)$$path") || exit 1; \
 		status=$$(printf '%s\n' "$$headers" | head -n1 | tr -d '\r'); \

@@ -1,0 +1,3 @@
+kind: Fixed
+body: 'A request that arrives while the server is being updated is no longer left waiting until it times out.'
+time: 2026-12-10T03:37:00+01:00
