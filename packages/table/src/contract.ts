@@ -5,6 +5,7 @@
  */
 import type { ComponentType, ReactNode } from 'react'
 import type { Card, SeatIndex, View } from '@fpp/room-core/types'
+import type { Outcome, SeatStatus } from '@fpp/room-core/view'
 
 /** Which of the table a host mounts: all of it, the felt, the dock under a thumb, or the result (`TableProps.part`). */
 export type TablePart = 'all' | 'felt' | 'dock' | 'result'
@@ -82,18 +83,7 @@ export type TableEffect = {
   readonly at: number
 }
 
-/** How a seat reads, for its accessible name and any text the entry shows beside it. */
-export type SeatStatus =
-  | 'voted'
-  | 'waiting'
-  | 'away'
-  | 'reconnecting'
-  | 'gone'
-  | 'spectator'
-  | 'revealed'
-
-/** How a revealed round came out (docs/v9/UX.md, The reveal). */
-export type Outcome = 'consensus' | 'near' | 'split'
+export type { Outcome, SeatStatus }
 
 /** The words of the result panel beside the table; optional, so a host may leave them out. */
 export type ResultMessages = {
