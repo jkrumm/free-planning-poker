@@ -202,15 +202,15 @@ const owner = standIn
     <h2>The contact form and feedback</h2>
     <p>
       The contact form sends the e-mail address you type, a subject, and your name and message if you add them, to
-      our server and on to our own mail service on it. Before delivery, language models of an outside AI provider
-      read the submission to filter spam, and may process it outside the EU; a submission judged to be spam or
-      advertising is not delivered. The mail service then sends you a copy and sends us the message through Amazon
-      Web Services (Amazon SES, Frankfurt). We use it only to answer you, never for marketing.
+      our server and on to our own mail service on it. Nothing reads the submission on the way: no model, no filter,
+      no automatic decision. The mail service sends the message to us through Amazon Web Services
+      (Amazon SES, Frankfurt), and to nobody else; no copy goes back to you. We use it only to answer you, never for
+      marketing.
     </p>
     <p>
-      The mail service deletes its copies of the sent e-mails after {f.sentMailRetention.words}. Its record of what
-      you submitted and where it was sent, and the message in our mailbox, are not deleted automatically; we delete
-      them when you ask. The room app's database does not store messages.
+      The mail service deletes its copies of the sent e-mails after {f.sentMailRetention.words}, and its record of
+      what you submitted and where it was sent after {f.submissionRecordRetention.words}. The message in our mailbox
+      is not deleted automatically; we delete it when you ask. The room app's database does not store messages.
     </p>
     <p>
       <strong>Feedback from inside the room app</strong> sends a title, your text and a version number, without
@@ -232,10 +232,9 @@ const owner = standIn
         Privacy Framework, with the EU standard contractual clauses as the fallback.
       </li>
       <li>
-        <strong>Amazon Web Services</strong> sends the contact form's e-mails from Frankfurt, under its data
+        <strong>Amazon Web Services</strong> sends the contact form's message to us from Frankfurt, under its data
         processing agreement with the EU standard contractual clauses.
       </li>
-      <li><strong>An AI provider</strong> reads contact form submissions for the spam filter, as described above.</li>
       <li>
         <strong>Our mailbox provider</strong> in Switzerland, a country the EU recognises as giving adequate
         protection, holds the messages you send us.
@@ -258,14 +257,13 @@ const owner = standIn
       <li><strong>Rooms:</strong> to provide the tool you ask for (Art. 6(1)(b) GDPR) and a team's history of it (Art. 6(1)(f)).</li>
       <li><strong>Counting devices and analytics:</strong> our legitimate interest in knowing how much the tool is used and improving it (Art. 6(1)(f)).</li>
       <li><strong>Error reports and server logs:</strong> our legitimate interest in keeping the service working and secure and limiting abuse (Art. 6(1)(f)).</li>
-      <li><strong>Contact form:</strong> to answer your enquiry and take steps you request (Art. 6(1)(b) and (f)); the spam filter rests on our legitimate interest in keeping junk out (Art. 6(1)(f)).</li>
+      <li><strong>Contact form:</strong> to answer your enquiry and take steps you request (Art. 6(1)(b) and (f)).</li>
       <li><strong>Feedback:</strong> our legitimate interest in improving the tool (Art. 6(1)(f)).</li>
     </ul>
     <p>
       You are not obliged to give us any data, by law or by contract. A room needs a display name, which can be made
       up, and the contact form needs an e-mail address and a subject; without them those do not work. There is no
-      automated decision-making with legal or similarly significant effect and no profiling (Art. 22 GDPR); the one
-      automatic decision is the contact form's spam filter.
+      automated decision-making with legal or similarly significant effect and no profiling (Art. 22 GDPR).
     </p>
   </section>
 

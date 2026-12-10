@@ -98,4 +98,10 @@ export const privacyFacts = {
     quote: 'The mail gateway deletes the mails it rendered after 30 days.',
     section: 'Measurement (retention on the host)',
   },
+  submissionRecordRetention: {
+    words: '180 days',
+    file: architecture,
+    quote: 'Its submission and send records are deleted after 180 days.',
+    section: 'Measurement (retention on the host)',
+  },
 } as const satisfies Record<string, PrivacyFact>
