@@ -3,6 +3,8 @@ kind: docs
 seat:
   role: light
   moveUp: true
+issue: 6312
+outcome: done
 facts:
   why: |-
     Four path globs in .claude/rules match no file; the same fact stands in a rule and a nested file (ws against transport, db against migrations, protocol against room-core); 'The check' and 'Why' sections restate scripts (audit-docs.md F9, with the list).
