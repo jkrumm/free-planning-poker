@@ -117,7 +117,7 @@ Enter, Space or a click on the table skips to the end state. With reduced motion
 ## Motion, sound, touch
 
 - **Motion** runs on transform and opacity, with durations and easings from basalt-ui's motion tokens: 150 ms and 250 ms today, a slow step and spring presets on the list for basalt-ui 3. Whether CSS alone carries the table or the `motion` library basalt-ui already depends on, the arena decides. Nothing animates in a loop.
-- **Sound** is five short samples: card placed, reveal, consensus, poke, someone joined. On for new users as in v1, starting after the first tap on the page, one toggle, remembered on the device. Users who had sound off in v1 keep it off. A leave plays the joined sample lower.
+- **Sound** is five short samples: card placed, reveal, consensus, poke, someone joined. On for new users as in v1, starting after the first tap on the page, one toggle, remembered on the device. Users who had sound off in v1 keep it off. A leave plays the joined sample lower. Every sample plays at half its recorded level (owner, third room verdict).
 - **Haptics** are a 10 ms tick on Android when a card lands. iOS offers none to web pages; nothing depends on it.
 - **Reactions** are emoji thrown at a seat: an arc, a small bounce, gone. One every two seconds per person, never stored. The same mechanism carries the poke. A competitor's operator calls throwing things their most loved feature; it costs one ephemeral message type.
 
