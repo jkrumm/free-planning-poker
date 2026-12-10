@@ -31,13 +31,17 @@ test('two seats join by link, vote, and see every value only after the reveal', 
   expect(votes(ben)).toEqual(['voted', 'voted'])
   expect(ben.byId('round').dataset['state']).toBe('voting')
 
-  await ann.click(ann.byId('reveal'))
+  await ann.click(ann.byId('centre-reveal'))
   expect(ann.byId('round').dataset['state']).toBe('revealed')
   expect(votes(ann)).toEqual(['5', '8'])
   expect(votes(ben)).toEqual(['5', '8'])
-  expect(ben.allById('result-card').map((card) => card.dataset['card'])).toEqual(['5', '8'])
+  expect(
+    [...ben.byId('result').querySelectorAll<HTMLElement>('[data-face]')].map(
+      (card) => card.dataset['face'],
+    ),
+  ).toEqual(['5', '8'])
 
-  await ann.click(ann.allById('final-value').find((card) => card.dataset['card'] === '5')!)
+  await ann.click(ann.allById('decide-card').find((card) => card.dataset['card'] === '5')!)
   expect(ben.byId('final-value-result').dataset['card']).toBe('5')
   await ann.unmount()
   await ben.unmount()

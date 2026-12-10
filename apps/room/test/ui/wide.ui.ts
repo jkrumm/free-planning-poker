@@ -14,7 +14,7 @@ const screen = (name: string, width: 1280 | 1920) =>
     locale: 'en',
   }) as const
 
-const boxOf = async (page: Page, id: string, last = false) => {
+const boxOf = async (page: Page, id: string | RegExp, last = false) => {
   const items = page.getByTestId(id)
   const box = await (last ? items.last() : items.first()).boundingBox({ timeout: 2_000 })
   if (box === null) throw new Error(`no box for ${id}`)
@@ -32,9 +32,9 @@ test('1280 px: every control of the round is inside the window, with no scroll',
   page,
 }) => {
   for (const [state, controls] of [
-    ['round--voting-9', ['reveal']],
-    ['round--voting-30', ['reveal']],
-    ['round--revealed', ['revote', 'next-topic']],
+    ['round--voting-9', [/^(centre-)?reveal$/]],
+    ['round--voting-30', [/^(centre-)?reveal$/]],
+    ['round--revealed', [/^(centre-)?revote$/, /^(centre-next|next-topic)$/]],
   ] as const) {
     await mount(page, screen(state, 1280))
     for (const control of controls) {
@@ -57,7 +57,7 @@ test('1280 px: every control of the round is inside the window, with no scroll',
       expect(scroll, `${state}: the page does not scroll, px`).toBeLessThanOrEqual(0)
     }
     if (state === 'round--revealed') {
-      const last = await boxOf(page, 'final-value', true)
+      const last = await boxOf(page, 'decide-card', true)
       expect(
         last.y + last.height,
         "the last decide card ends above the window's foot, px",

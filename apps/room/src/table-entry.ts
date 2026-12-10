@@ -114,6 +114,7 @@ export function tableMessages(locale: string): TableMessages {
       return t`Settle on ${label}`
     },
     decide: t`Decide`,
+    decideOther: t`Other…`,
     remove: (name) => t`Remove ${name}`,
     react: ({ emoji, name }) => (name === null ? t`Throw ${emoji}` : t`Throw ${emoji} at ${name}`),
     reactions: REACTIONS,

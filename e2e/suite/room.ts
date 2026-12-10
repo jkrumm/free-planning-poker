@@ -288,14 +288,25 @@ export const markupWithoutHand = (page: Page): Promise<string> =>
   })
 
 /**
+ * A step of the round, wherever this desktop screen offers it: the felt's button, or the round bar's where the felt has
+ * none (a tablet's side felt, the invitation to a person alone). Never both.
+ */
+export const roundStep = (page: Page, step: 'reveal' | 'next' | 'revote') =>
+  page.getByTestId(
+    new RegExp(
+      `^(centre-${step}|${{ reveal: 'reveal', next: 'next-topic', revote: 'revote' }[step]})$`,
+    ),
+  )
+
+/**
  * Reveals from this seat once its page holds the votes of all `players`. A vote shows first on the page of the seat that
  * cast it: a reveal clicked before it reached this one is held by the "still thinking" question, and the round stays open.
  */
 export const reveal = async (seat: Seat, players: number, how: { readonly tap?: boolean } = {}) => {
   await expect(seat.page.getByTestId('vote-meter')).toContainText(`${players} of ${players}`)
-  const button = seat.page.getByTestId('reveal')
-  if (how.tap === true) await button.tap()
-  else await button.click()
+  // A phone has the felt's button too, which may be scrolled away: its thumb takes the dock's.
+  if (how.tap === true) await seat.page.getByTestId('reveal').tap()
+  else await roundStep(seat.page, 'reveal').click()
 }
 
 /** The values of `values` that appear in `markup` as a token of their own. */

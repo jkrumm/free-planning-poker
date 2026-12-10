@@ -52,7 +52,7 @@ export function PhoneTable(props: {
           >
             {table === null ? null : (
               <Suspense fallback={null}>
-                <Table {...table} part="felt" hostCounts size={{ width, height }} />
+                <Table {...table} part="felt" hostCounts hostReveals size={{ width, height }} />
                 <Drawn />
               </Suspense>
             )}

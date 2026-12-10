@@ -3,7 +3,7 @@ import { currentRound, NOTICE_QUIET_MS } from '@fpp/room-core/view'
 import { handCountsOf, TABLE_MIN_PX, tableFloor } from '@fpp/table/layout'
 import { vars } from 'basalt-ui/core/cn'
 import { useLingui } from '@lingui/react'
-import { Suspense, useRef, useSyncExternalStore } from 'react'
+import { Suspense, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import { useAppEnv } from '../app-env.tsx'
 import { tableView } from '../own-view.ts'
 import {
@@ -20,7 +20,7 @@ import { Drawn } from './drawn.tsx'
 import { PhoneTable } from './phone-table.tsx'
 import { SideTable } from './side-table.tsx'
 import { asideOf, useBoxSize } from './layout.ts'
-import { useDockSlot, useRoomContext } from './room-context.tsx'
+import { NO_FELT_STEPS, useDockSlot, useRoomContext } from './room-context.tsx'
 import { useFeatures } from './registry.ts'
 import { useKeyboardInUse } from './use-keyboard-in-use.ts'
 import { useRoomClock } from './use-room-clock.ts'
@@ -93,13 +93,24 @@ export function TableStage() {
   // The stage follows its own box (layout.ts, ASIDE_PX): not measured yet, it is the whole table.
   const frame = useRef<HTMLDivElement>(null)
   const { width } = useBoxSize(frame)
+  const aside = asideOf(width)
+  const framed = slot === undefined && table !== null
+  // The invitation over a lone seat takes the felt's reveal; a tablet's side felt has no vote again and no next topic.
+  useFeltSteps(framed && table.center === undefined, framed && !aside)
   if (slot !== undefined) return <PhoneTable table={table} slot={slot} />
-  return (
-    <div ref={frame}>{asideOf(width) ? <SideTable table={table} /> : <Whole table={table} />}</div>
-  )
+  return <div ref={frame}>{aside ? <SideTable table={table} /> : <Whole table={table} />}</div>
 }
 
-/** What stands above the table (the room's padding) and under it (a gap, the padding, and the round bar's tallest state: the topic row, the tally and the final values). */
+/** Tells the round bar what the felt on screen offers, before the first paint. */
+function useFeltSteps(reveal: boolean, next: boolean) {
+  const { setFeltSteps } = useRoomContext()
+  useLayoutEffect(() => {
+    setFeltSteps({ reveal, next })
+    return () => setFeltSteps(NO_FELT_STEPS)
+  }, [reveal, next, setFeltSteps])
+}
+
+/** What stands above the table (the room's padding) and under it (a gap, the padding and the room the round bar is given; its place and height are the room's layout, row v9-room-layout). */
 const AROUND_PX = 16 + 16 + 16 + 176
 /** The most the table grows to in a tall window: the felt keeps its proportions (a stadium about twice as wide as high at 1800 px). */
 const TABLE_MAX_PX = 880

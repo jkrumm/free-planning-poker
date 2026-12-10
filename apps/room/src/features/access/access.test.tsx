@@ -113,6 +113,7 @@ test('alone after the reveal the invitation gives way, so the gathered cards lie
   const ann = seats[0]!
   expect(ann.byId('invite-center')).toBeDefined()
   await ann.click(cardOf(ann, '5'))
+  // The invitation stands where the felt's Reveal would, so the round bar offers it.
   await ann.click(ann.byId('reveal'))
   expect(stateOf(ann)).toBe('revealed')
   expect(ann.maybeById('invite-center')).toBeNull()

@@ -185,6 +185,11 @@ export type TableMessages = {
    */
   readonly decide?: string
   /**
+   * "Other…": the button after the offered cards that opens the rest of the deck's numbered cards, each named
+   * `settle(card)`. Optional: without it a table offers only the cards the round suggests.
+   */
+  readonly decideOther?: string
+  /**
    * The round's timer: its label ("Voting time") and how it reads with the time, "Voting time 00:42". The time runs
    * from the round's `startedAt` to `now`, and stops at `revealedAt`. Optional: without it a table shows no timer.
    */
@@ -263,6 +268,11 @@ export type TableProps = {
    * count to a screen reader only. Absent: the count stands in the middle of the felt.
    */
   readonly hostCounts?: boolean
+  /**
+   * The host's own bar holds the round's steps while people vote, as a phone's dock and menu do: the felt then draws no
+   * Reveal, Cancel or Reset, so each stands once.
+   */
+  readonly hostReveals?: boolean
   /**
    * The key that votes each card of the hand, by the card's label: draw it as a badge on that card, as decoration (the
    * card's accessible name is unchanged) that moves nothing. A host passes it while the keyboard is in use. Absent: no

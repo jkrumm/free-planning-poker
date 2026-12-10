@@ -7,6 +7,14 @@ import type { UseRoom } from './use-room.ts'
 export type RoomLayout = 'wide' | 'regular' | 'narrow'
 
 /**
+ * What the felt on screen offers of the round's steps, so the round bar does not offer it a second time: the reveal,
+ * and after it vote again and the next topic. A phone's frame and the bar's own host say nothing here.
+ */
+export type FeltSteps = { readonly reveal: boolean; readonly next: boolean }
+
+export const NO_FELT_STEPS: FeltSteps = { reveal: false, next: false }
+
+/**
  * Takes a command over before it leaves, wherever it came from (a button, a key, the table's intent): `true` means the
  * gate answers for it, and `send` sends it after all.
  */
@@ -44,6 +52,9 @@ export type RoomContextValue = {
    */
   readonly announce: (text: string) => void
   readonly layout: RoomLayout
+  readonly feltSteps: FeltSteps
+  /** The table's stage says what its felt offers (table-stage.tsx). */
+  readonly setFeltSteps: (steps: FeltSteps) => void
   /** Opens the settings: the rail's Settings panel from 700 px of room width, the settings sheet below. */
   readonly openSettings: () => void
   /** Opens a panel by its id (panel-rail/panel-store.ts): in the rail from 700 px, as a sheet below. */

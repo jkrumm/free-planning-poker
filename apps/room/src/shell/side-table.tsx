@@ -45,7 +45,9 @@ export function SideTable(props: { readonly table: Shared | null }) {
       <div ref={aside} data-testid="table-result" className="w-(--result-w) shrink-0">
         {table === null ? null : (
           <Suspense fallback={null}>
-            <Table {...table} part="result" size={size} />
+            <div data-testid="result">
+              <Table {...table} part="result" size={size} />
+            </div>
           </Suspense>
         )}
       </div>

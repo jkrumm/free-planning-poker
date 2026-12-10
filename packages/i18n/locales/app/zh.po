@@ -683,6 +683,10 @@ msgstr "第 {no} 轮"
 msgid "This page is out of date. Reload it to continue."
 msgstr "此页面已过期。请重新加载以继续。"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Other…"
+msgstr "其他…"
+
 #: ../../apps/room/src/shell/status.tsx
 msgid "You have no seat in this room"
 msgstr "你在此房间没有座位"

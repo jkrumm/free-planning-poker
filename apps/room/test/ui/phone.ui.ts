@@ -1,7 +1,7 @@
 /**
  * The phone frame under a finger (docs/v9/evidence/room-verdict-2.md, note 4), at 360 by 640 with touch, so the pointer is
- * coarse as on a phone: the centre's two next steps stand in one block, the dock's menu offers the Room sheet's
- * segments, and the Topics panel has no CSV drop zone.
+ * coarse as on a phone: each step of the round stands once, the dock's menu offers the Room sheet's segments, and the
+ * Topics panel has no CSV drop zone. On an upright tablet, under the same finger, the felt's two steps stand in one block.
  */
 import { expect, test } from '@playwright/test'
 import { STATES } from './cases.ts'
@@ -20,10 +20,22 @@ const screen = (name: string) =>
 /** Reveal and Reset are one block: a thumb's tap apart (8 px), never a gap of their own, and the tap areas stay 44 px. */
 const GAP = 8
 
-test('the reveal and the quiet Reset stand in one block in the middle of the felt', async ({
+test('a phone offers one Reveal while voting, in the dock, and Reset in its menu', async ({
   page,
 }) => {
   await mount(page, screen('room--9-voting'))
+  await expect(page.getByTestId('reveal')).toBeVisible()
+  await expect(page.getByTestId('centre-reveal')).toHaveCount(0)
+  await expect(page.getByTestId('centre-reset')).toHaveCount(0)
+  await page.getByTestId('phone-more').tap()
+  await expect(page.getByTestId('phone-reset')).toBeVisible()
+})
+
+test('under a finger the reveal and the quiet Reset stand in one block in the middle of the felt', async ({
+  page,
+}) => {
+  // An upright tablet: the whole table, whose felt holds both.
+  await mount(page, { ...screen('room--9-voting'), width: 768 })
   const reveal = await page.getByTestId('centre-reveal').boundingBox()
   const reset = await page.getByTestId('centre-reset').boundingBox()
   if (reveal === null || reset === null) throw new Error('the centre has no next step')

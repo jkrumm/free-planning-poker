@@ -683,6 +683,10 @@ msgstr "Round {no}"
 msgid "This page is out of date. Reload it to continue."
 msgstr "This page is out of date. Reload it to continue."
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Other…"
+msgstr "Other…"
+
 #: ../../apps/room/src/shell/status.tsx
 msgid "You have no seat in this room"
 msgstr "You have no seat in this room"
