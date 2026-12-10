@@ -2,6 +2,8 @@ title: "The content and messages tests read basalt-server's recordingTelemetry; 
 kind: feature
 seat:
   role: lead
+issue: 6304
+outcome: done
 needs:
   - '#6256'
 gates:
