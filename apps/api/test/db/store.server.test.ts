@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { readdir, readFile } from 'node:fs/promises'
-import { Effect } from 'effect'
+import type { RoomSnapshot } from '@fpp/room-core/server'
+import { Effect, Tracer } from 'effect'
 import { sql } from 'drizzle-orm'
 import {
   bookName,
@@ -25,6 +26,7 @@ import { hashVisitor, utcDay } from '../../src/core/visitor.ts'
 import { deleteEstimatingDaysBefore, recordEstimatingDay } from '../../src/db/visitors.ts'
 import { listTopics, loadRoom, upsertDailyStat, upsertTopics } from './fixtures.ts'
 import { rowsOf } from '../../src/db/sql.ts'
+import { postgresStore } from '../../src/db/store.ts'
 import { type TestDb, startDb } from '../db.ts'
 
 const MIGRATIONS = new URL('../../drizzle', import.meta.url).pathname
@@ -238,6 +240,51 @@ const paste = (site: string | null) => ({
   title: 'x',
   externalKey: 'SHOP-1',
   externalSite: site,
+})
+
+describe('what a snapshot write sends', () => {
+  /** A store whose every span is recorded: `effect/sql` opens one per statement, BEGIN and COMMIT included. */
+  async function recordedStore(slug: string) {
+    const roomId = await db.run(createRoom())
+    await db.run(claimAddress({ roomId, slug, kind: 'number', now: T0 }))
+    const spans: Tracer.NativeSpan[] = []
+    const tracer = Tracer.make({
+      span: (options) => {
+        const span = new Tracer.NativeSpan(options)
+        spans.push(span)
+        return span
+      },
+    })
+    const store = postgresStore({
+      run: (effect) => db.run(Effect.provideService(effect, Tracer.Tracer, tracer)),
+      owner: 'proc-a',
+      now: () => T0,
+    })
+    const key = String(roomId)
+    await store.claim(key)
+    spans.length = 0
+    const sent = () =>
+      spans.flatMap((span) => {
+        const text = span.attributes.get('db.query.text')
+        if (typeof text === 'string') return [text.trim().split(/\s/)[0]]
+        return /^(BEGIN|COMMIT|ROLLBACK|SAVEPOINT)/.test(span.name) ? [span.name.split(' ')[0]] : []
+      })
+    return { store, key, sent }
+  }
+
+  const snapshot = { seq: 3 } as RoomSnapshot
+
+  test('a plain write is one UPDATE, outside a transaction', async () => {
+    const { store, key, sent } = await recordedStore('600001')
+    expect(await store.write(key, snapshot)).toBe('owned')
+    expect(sent()).toEqual(['UPDATE'])
+  })
+
+  test('a release writes the snapshot and clears the owner in one transaction', async () => {
+    const { store, key, sent } = await recordedStore('600002')
+    expect(await store.release(key, snapshot)).toBe('owned')
+    expect(sent()).toEqual(['BEGIN', 'UPDATE', 'UPDATE', 'COMMIT'])
+  })
 })
 
 describe('topics and rounds', () => {
