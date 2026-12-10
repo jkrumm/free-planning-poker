@@ -5,6 +5,8 @@ seat:
   moveUp: true
 needs:
   - v9-mat-step-times
+issue: 6332
+outcome: done
 facts:
   why: |-
     scripts/unit-times.ts fails check-fast on per-file wall time scaled by the host's load. In two days it caused three Issues (5971, 5978, 5982) and one fix for step hosts (1e3bd302), and it pushed the room's render tests from one file to more than 20 (audit-tests.md F2). On the mini a lead reruns the gate until the host is quiet (issue_5971's why).
