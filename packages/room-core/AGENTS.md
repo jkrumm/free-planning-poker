@@ -23,7 +23,7 @@ The room's rules as pure functions, and the protocol every browser and server sp
 
 - A decide file never changes state: it returns `DomainEvent[]` or `{ reject }` with a reason from `NACK_REASONS`. The room changes only in an evolve function (`step` adds nothing but the accepted command's id to `applied`), and `evolveRounds` and `evolveKernel` serve the server's state and a client's view alike, so a change there keeps property (f) (`evolveView` equals `project`) true by construction.
 - Time and ids come from `ctx` only. A new id is `ctx.newId()`, called in `decide`, never in `evolve`.
-- A new command or event follows `.claude/rules/protocol.md` (schema, names, a hand-written fixture under `fixtures/v1/`, `docs/v9/protocol.md`, the version) and adds its decide and evolve case. `test/protocol.test.ts` names what is missing.
+- A new command or event follows `.claude/rules/protocol.md` (schema, names, `docs/v9/protocol.md`, the version) and adds its decide and evolve case, plus a hand-written fixture under `fixtures/v1/` (the v1 files are frozen once v1 is released). `test/protocol.test.ts` names what is missing.
 - A second activity is a new directory beside `poker/`; the kernel only learns what `KernelActivity` asks.
 
 ## Tests
