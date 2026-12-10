@@ -26,7 +26,7 @@ describe('the registry', () => {
       for (const label of labels) expect(Object.values(ATTR)).toContain(label)
   })
 
-  test('a metric label is a build or a fixed enum: never an identifier of a room, a seat or a person', () => {
+  test('a metric label is a fixed enum: never an identifier of a room, a seat or a person', () => {
     const open: string[] = [ATTR.ROOM_ID, ATTR.SEAT_INDEX]
     for (const labels of Object.values(METRIC_LABELS))
       for (const label of labels) expect(open).not.toContain(label)

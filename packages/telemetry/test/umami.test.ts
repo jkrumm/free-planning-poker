@@ -16,8 +16,6 @@ const EVENTS = [
   'topic_decided',
   'room_locked',
   'summary_exported',
-  'pwa_installed',
-  'embed_loaded',
 ]
 
 /** The properties that are neither a boolean nor a non-empty closed list of short lower-case values, as `event.property`. */
@@ -123,13 +121,13 @@ describe('the browser facade', () => {
   })
 
   test('track does nothing without the script, and never throws from it', () => {
-    expect(() => track('pwa_installed', {})).not.toThrow()
+    expect(() => track('landing_cta', { location: 'hero', way: 'start' })).not.toThrow()
     host.umami = {
       track: () => {
         throw new Error('blocked')
       },
     }
-    expect(() => track('pwa_installed', {})).not.toThrow()
+    expect(() => track('landing_cta', { location: 'hero', way: 'start' })).not.toThrow()
     host.umami = {}
     expect(() => track('landing_cta', { location: 'hero', way: 'start' })).not.toThrow()
   })

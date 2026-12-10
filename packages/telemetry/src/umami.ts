@@ -27,8 +27,6 @@ export const UMAMI = {
   topic_decided: { activity: ACTIVITY, how: ['unanimous', 'settled'] },
   room_locked: { activity: ACTIVITY },
   summary_exported: { activity: ACTIVITY, format: ['copy', 'download'] },
-  pwa_installed: {},
-  embed_loaded: { host: ['jira', 'teams', 'zoom', 'meet', 'trello', 'other'] },
 } as const satisfies Record<string, Record<string, Property>>
 
 export type UmamiEvent = keyof typeof UMAMI
@@ -44,8 +42,6 @@ export const UMAMI_EVENT = {
   topicDecided: 'topic_decided',
   roomLocked: 'room_locked',
   summaryExported: 'summary_exported',
-  pwaInstalled: 'pwa_installed',
-  embedLoaded: 'embed_loaded',
 } as const satisfies Record<string, UmamiEvent>
 
 /** The data of one event: every property it lists, with a value from its list. */

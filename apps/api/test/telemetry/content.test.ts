@@ -222,7 +222,7 @@ describe('the content of what the API exports', () => {
     )
   })
 
-  test('every metric of Measurement is exported, with build and fixed enums as its only labels', async () => {
+  test('every metric of Measurement is exported, with fixed enums as its only labels', async () => {
     const rows = metricRows(exported)
     const names = new Set(rows.map((row) => row.descriptor.name))
     for (const metric of Object.values(METRIC)) expect(names).toContain(metric.name)
@@ -236,8 +236,6 @@ describe('the content of what the API exports', () => {
     const reasons = rejected?.dataPoints.map((point) => point.attributes[ATTR.NACK_REASON])
     expect(reasons).toContain('invalid')
     expect(reasons).toContain('round_unknown')
-    for (const row of rows)
-      for (const point of row.dataPoints) expect(point.attributes[ATTR.BUILD]).toBe('contract')
   })
 
   test('the room lifecycle and the reveal are log events with trace ids where a command caused them', async () => {
@@ -267,7 +265,6 @@ describe('the content of what the API exports', () => {
     const memory = memoryTelemetry(SERVICE.api)
     const telemetry = createServerTelemetry({
       service: SERVICE.api,
-      build: 'contract',
       exporting: true,
       lines: memory.line,
       providers: memory.providers,

@@ -49,8 +49,6 @@ export type ConnectionChange = {
   readonly to: string
   /** The last close, null before any; 1006 is a state like any other and no error. */
   readonly closeCode: number | null
-  /** The build the room's server reported, null before it did. */
-  readonly build: string | null
   /** The own seat's index, once the room has sent it. */
   readonly seat?: number | undefined
 }
@@ -74,7 +72,6 @@ export function createBrowserTelemetry(options: BrowserTelemetryOptions): Browse
   let errors = 0
   let waiting = false
   let session: string | undefined
-  let build: string | null = null
 
   function flush() {
     waiting = false
@@ -109,7 +106,6 @@ export function createBrowserTelemetry(options: BrowserTelemetryOptions): Browse
       severity,
       body,
       attributes: {
-        ...(build === null ? {} : { [ATTR.BUILD]: build }),
         ...attributes,
         [ATTR.SESSION_ID]: session,
       },
@@ -142,7 +138,6 @@ export function createBrowserTelemetry(options: BrowserTelemetryOptions): Browse
     },
     connection(change) {
       if (endpoint === undefined) return
-      build = change.build ?? build
       try {
         add('low', `${EVENT.CONNECTION_CHANGED} ${change.from} ${change.to}`, {
           [ATTR.EVENT_NAME]: EVENT.CONNECTION_CHANGED,

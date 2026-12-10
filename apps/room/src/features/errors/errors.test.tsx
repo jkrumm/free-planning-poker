@@ -160,12 +160,11 @@ describe('what the browser reports (docs/v9/ARCHITECTURE.md, Measurement; invari
         record.attributes[ATTR.CONNECTION_FROM],
         record.attributes[ATTR.CONNECTION_TO],
         record.attributes[ATTR.CLOSE_CODE],
-        record.attributes[ATTR.BUILD],
         record.attributes[ATTR.SEAT_INDEX],
       ]),
     ).toEqual([
-      ['low', 'live', 'reconnecting', 1006, 'test', 0],
-      ['low', 'reconnecting', 'live', 1006, 'test', 0],
+      ['low', 'live', 'reconnecting', 1006, 0],
+      ['low', 'reconnecting', 'live', 1006, 0],
     ])
     const session = changes[0]?.attributes[ATTR.SESSION_ID]
     expect(session).toMatch(/^[0-9a-f-]{36}$/)
