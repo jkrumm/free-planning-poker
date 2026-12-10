@@ -5,6 +5,8 @@ seat:
   moveUp: true
 needs:
   - v9-mat-test-helpers-once
+issue: 6331
+outcome: done
 facts:
   why: |-
     The simulator world and the fake WebSocket over its network are written twice: apps/room/test/harness.tsx:60-195 and packages/room-client/test/sim-harness.ts:38-130 (fallow clone groups of 16 and 8 lines; audit-client.md F10, audit-tests.md F7).
