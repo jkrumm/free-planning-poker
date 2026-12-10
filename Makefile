@@ -35,9 +35,12 @@ UNIT_WORKERS = 2
 # JavaScriptCore sizes its heap from the host's RAM. Told it has 1 GiB a worker collects sooner; this is no hard limit,
 # and the workers inherit it from the environment. A smaller figure costs more time than it saves memory.
 UNIT_HEAP = BUN_JSC_forceRAMSize=1073741824
-# The unit tier alone runs with coverage, so bunfig.toml's per-file floor (coverageThreshold) binds it and no other run. Bun fails a
-# run under the floor without naming the file: scripts/coverage-floor.ts lists each one from coverage/lcov.info.
-UNIT_COVERAGE = --coverage
+# The unit tier alone runs with coverage, so bunfig.toml's per-file floor (coverageThreshold) binds it and no other run. CI
+# (GitHub Actions sets CI) is the only run with coverage: a local check-fast skips the instrumentation and its table.
+# Bun fails a run under the floor without naming the file: UNIT_FLOOR runs scripts/coverage-floor.ts, which lists each one
+# from coverage/lcov.info.
+UNIT_COVERAGE = $(if $(CI),--coverage)
+UNIT_FLOOR = $(if $(CI),bun scripts/coverage-floor.ts;)
 # Many unit tests spawn a CLI (lingui, drizzle-kit, changie, oxlint): bun's 5 s default fails them on a loaded host.
 UNIT_TIMEOUT_MS = 30000
 
@@ -122,7 +125,7 @@ check-fast-steps:
 	@$(call step,basalt-server doctor (apps/api),apps/api/node_modules/.bin/basalt-server doctor apps/api --entry src/main.ts)
 	@$(call step,release notes (scripts/check-fragment.sh),bash scripts/check-fragment.sh)
 	@$(call step,changie fragments parse (changie batch --dry-run),bunx --no-install changie batch 999.0.0 --dry-run >/dev/null)
-	@$(call step,unit tests (bun test with the coverage floor),$(UNIT_HEAP) bun test $(UNIT_COVERAGE) --parallel=$(UNIT_WORKERS) --timeout=$(UNIT_TIMEOUT_MS) --reporter=junit --reporter-outfile=$(UNIT_JUNIT) --path-ignore-patterns='$(SERVER_TESTS)' --path-ignore-patterns='$(SITE_TESTS)' --path-ignore-patterns='$(ARENA_TESTS)' --path-ignore-patterns='$(PLANTED_TESTS)' || { bun scripts/coverage-floor.ts; false; })
+	@$(call step,unit tests (bun test with the coverage floor),$(UNIT_HEAP) bun test $(UNIT_COVERAGE) --parallel=$(UNIT_WORKERS) --timeout=$(UNIT_TIMEOUT_MS) --reporter=junit --reporter-outfile=$(UNIT_JUNIT) --path-ignore-patterns='$(SERVER_TESTS)' --path-ignore-patterns='$(SITE_TESTS)' --path-ignore-patterns='$(ARENA_TESTS)' --path-ignore-patterns='$(PLANTED_TESTS)' || { $(UNIT_FLOOR) false; })
 	@$(call step,unit test times (scripts/unit-times.ts),bun scripts/unit-times.ts $(UNIT_JUNIT))
 
 # CI runs the interface harness in its own job (ui, on arm64), so its check job sets SKIP_UI=1.

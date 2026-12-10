@@ -48,7 +48,7 @@ Full text: `docs/v9/ARCHITECTURE.md`, section Invariants. Changing one is a plan
 | Command | Runs | Budget, when |
 |-|-|-|
 | `bun install --frozen-lockfile` | the workspace; Bun pinned in `package.json` | after a pull |
-| `make check-fast` | tool pins, format, type-aware oxlint, basalt-ui (lint, doctor, sync), messages, Effect lint, `tsc`, boundaries, public scan, e2e journey cap, release notes, unit tests (50 simulator seeds) under a per-file coverage floor (`bunfig.toml`) and a limit of 3 s per test file (`scripts/unit-times.ts`; `docs/development.md`), the factory files | 60 s (`budgets.fast`); before every push and after every change you author |
+| `make check-fast` | tool pins, format, type-aware oxlint, basalt-ui (lint, doctor, sync), messages, Effect lint, `tsc`, boundaries, public scan, e2e journey cap, release notes, unit tests (50 simulator seeds), with the per-file coverage floor (`bunfig.toml`) enforced in CI only, and a limit of 3 s per test file (`scripts/unit-times.ts`; `docs/development.md`), the factory files | 60 s (`budgets.fast`); before every push and after every change you author |
 | `make check` | `check-fast`, the server tier, the build | CI on every pull request; locally only to reproduce a CI failure, as `factory slot run -- make test-server` |
 | `make site`, `make arena-score ENTRY=<name>`, `make e2e`, `make e2e-polish` | the site builds; one arena scorecard; the end-to-end and polish suites in a slot | lanes `site`, `arena`; CI jobs `e2e`, `polish` |
 
