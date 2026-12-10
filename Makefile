@@ -16,8 +16,11 @@ NEXT_SITE_PATHS ?= / /guide /arena/
 # another container, e.g. `make logs SERVICE=fpp-analytics`, or the beta host's: `make logs SERVICE=fpp-api`.
 SERVICE ?= fpp-server
 
-# A step prints its name, and on failure the step that failed, then stops the target.
-step = echo "==> $(1)"; $(2) || { echo "==> FAILED: $(1)"; exit 1; }
+# A step prints its name and its seconds when it ends; on failure it prints FAILED and stops the target. Seconds come from
+# Perl's Time::HiRes: macOS's date has no sub-second field.
+clock = perl -MTime::HiRes=time -e 'print time'
+took = perl -MTime::HiRes=time -e 'printf "%.1f", time - shift' "$$t0"
+step = t0=$$($(clock)); if $(2); then echo "==> $(1) ($$($(took)) s)"; else echo "==> FAILED: $(1) ($$($(took)) s)"; exit 1; fi
 
 # JUnit for one test step, only when the factory asks for it (factory slot run sets FACTORY_JUNIT_DIR).
 JUNIT = $(if $(FACTORY_JUNIT_DIR),--reporter=junit --reporter-outfile=$(FACTORY_JUNIT_DIR)/$(1).xml)
@@ -95,9 +98,7 @@ help: ## List available targets
 		| awk 'BEGIN {FS = ":.*## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
 
 check-fast: ## Before every push: format, lint (and basalt-server's preset over apps/api), basalt-ui, basalt-server doctor, messages, Effect lint, types, boundaries, public scan, e2e journey cap, release notes, unit tests, factory files (budget 60 s)
-	@$(call slot,check-fast) $(MAKE) --no-print-directory check-fast-steps
-	@$(MAKE) --no-print-directory factory-files
-	@echo "==> check-fast passed"
+	@t0=$$($(clock)); $(call slot,check-fast) $(MAKE) --no-print-directory check-fast-steps && $(MAKE) --no-print-directory factory-files && echo "==> check-fast passed ($$($(took)) s)"
 
 # The two lints with a JS plugin run on 2 threads: with 3 or more (oxlint takes every core of the host) the spawn of tsgolint
 # fails with "Cannot allocate memory" in the factory's amd64 step container on the MacBook, with no memory limit reached. Each
@@ -307,12 +308,12 @@ parity: ## v1 URLs, room paths, noindex, crawl files and the funnel on PARITY_BA
 factory-files:
 	@if command -v factory >/dev/null; then \
 		$(call step,factory files (plan + project),factory plan check >/dev/null && factory project check); \
-	else echo "==> factory files: skipped, no factory CLI on this host"; fi
+	else echo "factory files: skipped, no factory CLI on this host"; fi
 
 # package.json's packageManager pins Bun for CI and the factory's step image; a different local Bun is a warning.
 bun-version:
 	@want=$$(sed -n 's/.*"packageManager": "bun@\([^"]*\)".*/\1/p' package.json); have=$$(bun --version); \
-	[ "$$want" = "$$have" ] || echo "==> warning: bun $$have runs here, package.json pins $$want"
+	[ "$$want" = "$$have" ] || echo "warning: bun $$have runs here, package.json pins $$want"
 
 lanes: ## Which CI lanes this branch touches against origin/master (.github/lanes)
 	@EVENT=local .github/lanes.sh
