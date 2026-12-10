@@ -30,6 +30,8 @@ export function useFeel(
     view: null,
     seen: new Set(),
   })
+  /** The round the ready cue has been said in: a vote taken back and given again says it no second time. */
+  const readied = useRef<string | null>(null)
   const round = view.activity.rounds.find((candidate) => candidate.id === view.activity.current)
   const [cheer, setCheer] = useState<string | null>(null)
   // Calm or reduced motion ends a celebration, and switching back does not bring it back.
@@ -49,7 +51,11 @@ export function useFeel(
     const { view: before, seen } = watched.current
     const cues = cuesBetween(before, view, effects, { now, quietUntil, seen })
     watched.current = { view, seen: new Set(effects.map((effect) => effect.id)) }
+    const ready = cues.includes('ready') && readied.current !== view.activity.current
+    if (ready) readied.current = view.activity.current
     for (const cue of cues) {
+      // The last missing vote is heard as the ready cue alone.
+      if ((cue === 'ready' && !ready) || (cue === 'voted' && ready)) continue
       if (cue === 'placed' && vibrating) hapticTick()
       // The chime comes with the confetti, once the cards are gathered.
       if (sounding) playSound(cue, cue === 'consensus' && !quiet ? CELEBRATE_AT / 1000 : 0)

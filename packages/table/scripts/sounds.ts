@@ -63,6 +63,7 @@ function wav(seconds: number, voices: readonly Voice[]): Uint8Array {
   return new Uint8Array(bytes.buffer)
 }
 
+// Each longer than 0.1 s, so its file stays over Vite's inline limit of 4 kB and out of the script.
 const SAMPLES = {
   placed: () => wav(0.11, [brush(0.018, 0.55, 0.45), note(190, 0, 0.02, 0.2)]),
   reveal: () =>
@@ -76,6 +77,9 @@ const SAMPLES = {
     ]),
   poke: () => wav(0.28, [note(880, 0, 0.04, 0.24), note(880, 0.12, 0.05, 0.22)]),
   joined: () => wav(0.32, [note(440, 0, 0.08, 0.17), note(659.25, 0.09, 0.1, 0.15)]),
+  // Somebody else's card: the own card's brush, further off.
+  voted: () => wav(0.12, [brush(0.014, 0.18, 0.3), note(165, 0, 0.018, 0.05)]),
+  ready: () => wav(0.3, [note(783.99, 0, 0.06, 0.07), note(1174.66, 0.08, 0.09, 0.06)]),
 }
 
 for (const [name, make] of Object.entries(SAMPLES)) {

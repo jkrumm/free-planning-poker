@@ -37,7 +37,7 @@ Your **name** is kept on this device and shown at your seat.
 ## This device
 
 - **Calm mode:** no reactions, no confetti, no sound and no movement.
-- **Sound:** short sounds for a card, the reveal, consensus, a poke and a new arrival.
+- **Sound:** short sounds for a card, the reveal, consensus, a poke and a new arrival, and two very quiet ones: somebody else voted, and everyone has voted.
 - **Vibration:** a short tick when your card lands. Not on iPhone.
 - **Join and leave notices:** on by default; a [message when somebody joins, leaves or is removed](/docs/join-and-leave).
 - **Reset to defaults:** sets sound, calm mode, vibration and notices back to how a new device starts, after one question. The room's settings stay as they are.

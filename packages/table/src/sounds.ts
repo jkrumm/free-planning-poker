@@ -1,10 +1,12 @@
 /**
- * The table's five samples through Web Audio (a leave plays the joined one lower). Nothing is created or fetched until a person who has sound on touches
- * the page: the context is made (or resumed) inside that gesture, a sample is fetched and decoded on its first use.
- * Nothing loops, and a sound that cannot play is dropped, never queued for later.
+ * The table's seven samples through Web Audio (a leave plays the joined one lower). Nothing is created or fetched until
+ * a person who has sound on touches the page: the context is made (or resumed) inside that gesture, a sample is fetched
+ * and decoded on its first use. Nothing loops, and a sound that cannot play is dropped, never queued for later.
  */
 const SOURCES = {
   placed: new URL('./sounds/placed.wav', import.meta.url).href,
+  voted: new URL('./sounds/voted.wav', import.meta.url).href,
+  ready: new URL('./sounds/ready.wav', import.meta.url).href,
   reveal: new URL('./sounds/reveal.wav', import.meta.url).href,
   consensus: new URL('./sounds/consensus.wav', import.meta.url).href,
   poke: new URL('./sounds/poke.wav', import.meta.url).href,
@@ -18,6 +20,11 @@ const LEFT_RATE = 0.7
 
 /** Every sample's gain: half its recorded level, which the owner heard as loud. */
 const LEVEL = 0.5
+
+/** Votes arriving within this many seconds of one that sounded are folded into it. */
+const FOLD_S = 1
+
+let votedAt = Number.NEGATIVE_INFINITY
 
 let context: AudioContext | null = null
 const buffers = new Map<Sound, Promise<AudioBuffer>>()
@@ -47,6 +54,10 @@ function load(audio: AudioContext, sound: keyof typeof SOURCES): Promise<AudioBu
 export function playSound(sound: Sound, after = 0): void {
   const audio = context
   if (audio === null || audio.state !== 'running') return
+  if (sound === 'voted') {
+    if (audio.currentTime - votedAt < FOLD_S) return
+    votedAt = audio.currentTime
+  }
   const at = audio.currentTime + after
   const sample = sound === 'left' ? 'joined' : sound
   load(audio, sample)
@@ -68,5 +79,6 @@ export function playSound(sound: Sound, after = 0): void {
 /** Forgets the context and the samples: for a test, which brings its own `AudioContext`. */
 export function resetSound(): void {
   context = null
+  votedAt = Number.NEGATIVE_INFINITY
   buffers.clear()
 }
