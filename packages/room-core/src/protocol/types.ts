@@ -1,7 +1,6 @@
 /**
- * The protocol as TypeScript types, with no Zod: what a browser bundle imports (docs/v9/protocol.md is the reference;
- * docs/v9/ARCHITECTURE.md, Protocol, its summary). The schemas in schema.ts are checked against these types at compile
- * time, so the two cannot drift.
+ * The protocol as TypeScript types, with no Zod: what a browser bundle imports (docs/v9/protocol.md is the reference).
+ * The schemas in schema.ts are checked against these types at compile time, so the two cannot drift.
  */
 import type { Card, Deck, DeckId } from '../decks.ts'
 import type { AccessCode, SeatIndex, Slug, TopicRef, TrackerSource } from '../values.ts'
