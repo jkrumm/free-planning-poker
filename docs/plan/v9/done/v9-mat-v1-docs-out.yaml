@@ -3,6 +3,8 @@ kind: docs
 seat:
   role: light
   moveUp: true
+issue: 6322
+outcome: done
 facts:
   why: |-
     docs/otel-migration/ (7 files), docs/server-reference.md and docs/analytics-reference.md describe v1; origin/v1 holds them (server-reference.md byte-identical): 142.5 kB in master's reading path (audit-docs.md F2, audit-server.md F4, audit-telemetry.md F1).
