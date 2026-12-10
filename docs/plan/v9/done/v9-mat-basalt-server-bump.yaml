@@ -3,6 +3,8 @@ kind: chore
 seat:
   role: lead
   moveUp: true
+issue: 6287
+outcome: done
 facts:
   why: |-
     apps/api pins the Effect lint set @effect/tsgo 0.74.1 with oxlint 1.95.0 while the root pins oxlint 1.96.0; basalt-server 1.14.0 lists the 1.96.0 set (audit-api-wiring.md P7). The main checkout also held a stale basalt-server install.
