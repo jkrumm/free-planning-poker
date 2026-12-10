@@ -109,8 +109,8 @@ export const BOTS = ['Mara', 'Jonas', 'Aiko'] as const
 export const COUNTDOWN_S = 2
 
 /**
- * A bot's card on a topic, its card when the table votes again (`again`), and its wait in ms after the visitor's
- * first vote of the round.
+ * A bot's card on a topic, its card when the table votes again (`again`), and its wait in ms after the round
+ * opens.
  */
 export type Play = {
   readonly seat: number
