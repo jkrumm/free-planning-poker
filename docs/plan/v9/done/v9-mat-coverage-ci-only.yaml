@@ -5,6 +5,8 @@ seat:
   moveUp: true
 needs:
   - v9-mat-step-times
+issue: 6324
+outcome: done
 facts:
   why: |-
     bunfig.toml:22 sets the per-file floor to lines 0.04 and functions 0: it holds only that a file the unit tier loads runs 4 % of its lines; the lowest file is apps/api/src/app/history.ts at 4.88 %, which only the server tier runs, and the floor has not moved since 2026-12-03. Instrumenting costs about 6 s per check-fast (audit-tests.md F1, two alternating pairs). The unit step took 26 s on a quiet mini against a 15 s target (docs/v9/evidence/room-maturity.md) and 47 to 60 s at load 31 to 34 (the cycle's baseline).
