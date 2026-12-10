@@ -241,7 +241,8 @@ describe('sound', () => {
       { id: 'p1', kind: 'poke', from: voting.seats[1]!.index, to: voting.self, emoji: '👉', at: 0 },
     ])
     await settle()
-    expect(played.toSorted()).toEqual(['joined', 'placed', 'poke'])
+    // The own card is also the last one missing here.
+    expect(played.toSorted()).toEqual(['joined', 'placed', 'poke', 'ready'])
   })
 
   test('nobody is heard before the first tap, and after it the context runs and the join sounds', async () => {
@@ -300,14 +301,15 @@ describe('the cues of a vote', () => {
     voting.self,
     ...voting.seats.map((seat) => seat.index).filter((index) => index !== voting.self),
   ]
-  /** The round with only the cards of the first `count` of these seats in, one's own first. */
+  /** Everyone active, with only the cards of the first `count` of these seats in, one's own first. */
   const cardsIn = (count: number): View => ({
     ...voting,
+    seats: voting.seats.map((seat) => ({ ...seat, presence: 'active' })),
     activity: {
       ...voting.activity,
       rounds: voting.activity.rounds.map((round) => ({
         ...round,
-        votes: round.votes.filter((vote) => seats.slice(0, count).includes(vote.seat)),
+        votes: seats.slice(0, count).map((seat) => ({ seat, card: round.deck.cards[0]! })),
       })),
     },
   })

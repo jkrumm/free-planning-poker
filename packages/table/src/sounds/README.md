@@ -5,6 +5,8 @@ Each file is made by `packages/table/scripts/sounds.ts` from sines and seeded no
 | File | Plays when | Length | Licence |
 |-|-|-|-|
 | `placed.wav` | your own card lands | 0.11 s | this repository's |
+| `voted.wav` | somebody else's card lands, at most once a second | 0.12 s | this repository's |
+| `ready.wav` | everyone has voted, once per round | 0.3 s | this repository's |
 | `reveal.wav` | the cards turn | 0.36 s | this repository's |
 | `consensus.wav` | every card is the same | 0.9 s | this repository's |
 | `poke.wav` | somebody pokes you | 0.28 s | this repository's |

@@ -3,7 +3,7 @@
  * because a `welcome` swaps the whole view and carries no event list. They keep no memory: the caller holds the
  * previous view and the ids of the effects it already handled. A notice carries names and counts, never a sentence.
  */
-import { roundOf } from './poker/poker.evolve.ts'
+import { allActiveVoted, roundOf } from './poker/poker.evolve.ts'
 import type { Seat, View } from './protocol/types.ts'
 import { distribution, isConsensus } from './result.ts'
 import type { SeatIndex } from './values.ts'
@@ -51,7 +51,7 @@ export type PokeNotice = {
 
 export type Notice = SeatNotice | PokeNotice
 
-export type Cue = 'placed' | 'reveal' | 'consensus' | 'poke' | 'joined' | 'left'
+export type Cue = 'placed' | 'voted' | 'ready' | 'reveal' | 'consensus' | 'poke' | 'joined' | 'left'
 
 const quiet = ({ now, quietUntil }: NoticeContext): boolean =>
   quietUntil !== null && now < quietUntil
@@ -131,7 +131,10 @@ export function mergeNotice(open: Notice | null, incoming: Notice, now: number):
   return { ...open, others: open.others + incoming.others + 1 }
 }
 
-/** Nothing without a previous view: what is on screen when a page opens is not news. */
+/**
+ * Nothing without a previous view: what is on screen when a page opens is not news. `voted` is another seat's card
+ * landing, `ready` the round reaching `allActiveVoted`, by a vote or by the last one missing leaving.
+ */
 export function cuesBetween(
   prev: View | null,
   next: View,
@@ -149,6 +152,12 @@ export function cuesBetween(
   if (round.state !== 'revealed') {
     const card = ownVote(next)?.card?.label
     if (card !== undefined && card !== ownVote(prev)?.card?.label) cues.push('placed')
+    if (prev.self === next.self) {
+      const had = new Set(before.votes.map((vote) => vote.seat))
+      if (round.votes.some((vote) => vote.seat !== next.self && !had.has(vote.seat)))
+        cues.push('voted')
+      if (allActiveVoted(next, round) && !allActiveVoted(prev, before)) cues.push('ready')
+    }
   } else if (before.state !== 'revealed') {
     cues.push('reveal')
     if (isConsensus(distribution(round.deck, round.votes))) cues.push('consensus')
