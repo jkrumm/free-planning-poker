@@ -54,7 +54,9 @@ test(
       await expect(seat.page.getByTestId('result')).toHaveCount(0)
     }
 
-    await seats[0]?.page.getByTestId('reveal').click()
+    const [first] = seats
+    if (first === undefined) throw new Error('a seat')
+    await reveal(first, 3)
     await everyone(seats, async ({ page }) => {
       await expectRevealed(page)
       for (const [index, other] of seats.entries()) {

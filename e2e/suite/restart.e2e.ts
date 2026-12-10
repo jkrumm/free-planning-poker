@@ -11,7 +11,18 @@ import { resolve } from 'node:path'
 import { promisify } from 'node:util'
 import { startNative } from './native.ts'
 import { freePort } from 'basalt-server/test/node'
-import { expect, expectRevealed, everyone, ownSeat, reveal, seatOf, test, vote } from './room.ts'
+import {
+  attachReports,
+  expect,
+  expectRevealed,
+  everyone,
+  ownSeat,
+  reveal,
+  seatOf,
+  test,
+  vote,
+  type Seat,
+} from './room.ts'
 
 const run = promisify(execFile)
 const ROOT = resolve(import.meta.dirname, '../..')
@@ -87,6 +98,7 @@ test('the API is replaced mid-round: every seat resumes and the reveal shows eve
   test.setTimeout(240_000)
   const port = await freePort()
   const native = (process.env['E2E_MODE'] ?? 'native') === 'native'
+  let taken: readonly Seat[] = []
   try {
     stack = await test.step('start a stack of its own', () =>
       native
@@ -94,6 +106,7 @@ test('the API is replaced mid-round: every seat resumes and the reveal shows eve
         : startImageStack(port, `fpp-e2e-restart-${testInfo.workerIndex}-${port}`))
     const { baseURL } = stack
     const { seats } = await room(3, { baseURL })
+    taken = seats
     const [a, b, c] = seats
     if (a === undefined || b === undefined || c === undefined) throw new Error('three seats')
     await vote(a, '21')
@@ -132,6 +145,8 @@ test('the API is replaced mid-round: every seat resumes and the reveal shows eve
         await expect(seatOf(page, seat.name).getByTestId('seat-vote')).toHaveText(value)
     })
   } catch (error) {
+    // Here and not in the fixture's teardown: by then the stack is gone and every page reads as disconnected.
+    await attachReports(testInfo, taken)
     const logs = await stack?.logs().catch(() => undefined)
     if (logs !== undefined) await testInfo.attach('api-logs', { body: logs })
     throw error
