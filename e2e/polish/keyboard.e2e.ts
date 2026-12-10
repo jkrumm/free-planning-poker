@@ -1,6 +1,6 @@
 /**
  * A whole round with the keyboard alone (docs/v9/UX.md, Accessibility): join, vote by digit, reveal with its
- * confirmation, decide on the table, move on, copy the invite link, open and close the settings. At every step the
+ * confirmation, decide in the hand, move on, copy the invite link, open and close the settings. At every step the
  * focused control shows that it is focused: its pixels differ from the same control without the focus.
  */
 import type { Locator, Page } from '@playwright/test'
@@ -96,9 +96,9 @@ test('a whole round with the keyboard alone', async ({ page, context }) => {
     await page.keyboard.press('Enter')
     await expectRevealed(page)
 
-    const decide = page.getByTestId('table').getByRole('button', { name: 'Settle on 5' })
-    await tabTo(page, decide, 'Decide on the table')
-    await expectFocusSeen(page, 'Decide on the table')
+    const decide = page.getByTestId('decide').getByRole('button', { name: 'Settle on 5' })
+    await tabTo(page, decide, 'Decide in the hand')
+    await expectFocusSeen(page, 'Decide in the hand')
     await page.keyboard.press('Enter')
     await expect(page.getByTestId('final-value-result')).toHaveAttribute('data-card', '5')
 
