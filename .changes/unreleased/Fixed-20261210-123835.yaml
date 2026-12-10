@@ -1,0 +1,3 @@
+kind: Fixed
+body: The beta host serves /favicon.ico, so the room and its tabs keep the icon.
+time: 2026-12-10T12:38:35.392747+01:00
