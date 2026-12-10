@@ -27,7 +27,7 @@ steps:
   # The gate before every push, run through `check-fast-steps` on a step host. The step image needs nothing more; two things differ
   # there and are handled in the Makefile and scripts: the apps/api lints run on 2 threads (more fail to spawn tsgolint in the amd64
   # container on the MacBook), and `unit-times` is skipped (a step host is 4 to 9 times slower than the mini; CI holds
-  # the 3 s limit, and the mini reports the slowest files). `factory-files` runs in `make check-fast` after the step, on the mini, where the factory CLI is.
+  # the per-file limit, and the mini reports the slowest files). `factory-files` runs in `make check-fast` after the step, on the mini, where the factory CLI is.
   check-fast: { make: check-fast, remote: true }
   # The room's interface tests (make ui-test): Playwright's pinned image with bun on top (apps/room/test/ui/step.Dockerfile), the
   # tests run in it directly, so the step needs no Docker daemon. remote: true because nothing later reads what it writes

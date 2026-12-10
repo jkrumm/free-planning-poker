@@ -445,7 +445,7 @@ The simulator is also the engine of the landing page's demo table and of the are
 
 ## Checks, CI and deploy
 
-- `make check-fast`: format check, lint, types, boundaries and the core tier. Budget 60 s. This is what a lead runs before each push.
+- `make check-fast`: format check, lint, types, boundaries and the core tier. Budget per unit test (`../development.md`, Budgets). This is what a lead runs before each push.
 - `make check`: everything a pull request must pass. CI runs it on the pull request head on hosted runners (the repo is public); `project.yaml` declares `checks: { fast: make check-fast, full: make check, ci: true }`.
 - CI is one workflow with lanes chosen by changed paths and one required gate job. The pipeline, its timings and the local loop are in `ENGINEERING.md`.
 - **v1 is not on `master`.** It deploys from the branch `v1`, by that branch's own workflow and by Vercel. Nothing merged to `master` reaches production before the cutover (`ENGINEERING.md`, "Where v1 lives").
