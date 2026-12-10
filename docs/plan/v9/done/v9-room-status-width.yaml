@@ -5,6 +5,8 @@ seat:
 lane: ui
 needs:
   - v9-room-verdict-3
+issue: 6451
+outcome: done
 facts:
   why: |-
     The owner's third verdict on the room (Issue 6085, 2026-12-10, "changes", relayed by the orchestrator on his word; docs/v9/evidence/room-verdict-3.md, section Verdict), open choice 2: he did not answer; the recommended A is taken: one row for the layout shift, and the fixed speed targets replaced by a rule that reads the suite's size. His overall read: "It really shows throughout we are not achieving optimal rendering for every situation." The room has to be laid out deliberately for every viewport and state, not patched size by size. Measured in Issue 6085: layout shift 0.00066 on a reconnect (the group at the bar's right widens from 196 to 251 px); check-fast 54 to 65 s against 30, unit step 32 to 38 s against 15 with 1610 tests (1446 before), interface job 157 and 161 s against 150, end-to-end job 93 s against 90.
