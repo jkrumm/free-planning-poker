@@ -64,7 +64,6 @@ export function clientState(status: ClientStatus, view: View): RoomClientState {
     view,
     seq: 1,
     pending: [],
-    pendingVote: null,
     ownVote: null,
     closeCode: null,
     welcomedAt: null,

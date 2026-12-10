@@ -74,9 +74,7 @@ export type RoomClientState = {
   readonly seq: number
   /** Commands sent and not answered, oldest first. */
   readonly pending: readonly PendingCommand[]
-  /** The latest vote or clear not yet acknowledged: `card` is the label voted, `null` for a clear. The only optimism there is. */
-  readonly pendingVote: { readonly round: RoundId; readonly card: string | null } | null
-  /** The seat's own card as the interface shows it, before the view holds it: a vote sent, or one acknowledged whose event is still on its way. */
+  /** The seat's own card as the interface shows it, before the view holds it: a vote sent, or one acknowledged whose event is still on its way. The only optimism there is. */
   readonly ownVote: {
     readonly round: RoundId
     readonly card: string
@@ -155,7 +153,6 @@ export const INITIAL: RoomClientState = {
   view: null,
   seq: 0,
   pending: [],
-  pendingVote: null,
   ownVote: null,
   closeCode: null,
   build: null,
@@ -213,6 +210,8 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
   /** The expiry of each effect held, by its id: a cut effect's expiry is cleared with it. */
   const effectTimers = new Map<string, unknown>()
   let latestVote: string | null = null
+  /** The latest vote or clear not yet acknowledged: `card` is the label voted, `null` for a clear. */
+  let pendingVote: { readonly round: RoundId; readonly card: string | null } | null = null
   /**
    * The own vote the server holds, as far as this tab knows, and nobody cleared. `sent` marks one this tab sent: it
    * alone asserts it again when a welcome of the same round lacks it without saying it was taken back. A tab that only
@@ -252,7 +251,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
   }
 
   function ownVoteOf(next: RoomClientState): RoomClientState['ownVote'] {
-    const { pendingVote, view } = next
+    const { view } = next
     if (pendingVote !== null)
       return pendingVote.card === null
         ? null
@@ -271,7 +270,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
 
   function publishPending() {
     const entries = Array.from(pending.values())
-    let pendingVote: RoomClientState['pendingVote'] = null
+    pendingVote = null
     for (const { command } of entries) {
       if (command.type === 'poker.vote')
         pendingVote = { round: command.payload.round, card: command.payload.card }
@@ -280,7 +279,6 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     }
     set({
       pending: entries.map(({ id, command, sentAt }) => ({ id, command, sentAt })),
-      pendingVote,
     })
   }
 
