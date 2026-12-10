@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test'
 import type { View } from '@fpp/room-core/types'
+import type { AppEnv } from '../../app-env.tsx'
 import { registerDom, unregisterDom } from '../../../test/dom.ts'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
@@ -13,6 +14,8 @@ const { FEATURES } = await import('../../shell/registry.ts')
 const { defineFeature } = await import('../../shell/feature.ts')
 const { useRoomContext } = await import('../../shell/room-context.tsx')
 const { captureGlobalErrors } = await import('./capture.ts')
+const { createLocalStore } = await import('@fpp/room-client')
+const { AppEnvProvider } = await import('../../app-env.tsx')
 
 beforeAll(registerDom)
 afterAll(unregisterDom)
@@ -80,6 +83,16 @@ test('a basalt-ui part renders in the plain room: the error screen names itself 
     history: router.createMemoryHistory({ initialEntries: ['/'] }),
     defaultErrorComponent: RouteError,
   })
+  const values = new Map<string, string>()
+  const store = createLocalStore({
+    storage: {
+      getItem: (key) => values.get(key) ?? null,
+      setItem: (key, value) => void values.set(key, value),
+      removeItem: (key) => void values.delete(key),
+    },
+    now: () => 0,
+    random: () => 0.5,
+  })
   const container = document.createElement('div')
   document.body.append(container)
   const root = createRoot(container)
@@ -87,11 +100,13 @@ test('a basalt-ui part renders in the plain room: the error screen names itself 
   try {
     await act(async () => {
       root.render(
-        <I18nProvider i18n={i18n}>
-          <BasaltRoot>
-            <router.RouterProvider router={tree} />
-          </BasaltRoot>
-        </I18nProvider>,
+        <AppEnvProvider value={{ store } as AppEnv}>
+          <I18nProvider i18n={i18n}>
+            <BasaltRoot>
+              <router.RouterProvider router={tree} />
+            </BasaltRoot>
+          </I18nProvider>
+        </AppEnvProvider>,
       )
     })
     expect(container.textContent).toContain('Something went wrong')
