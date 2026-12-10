@@ -1,6 +1,5 @@
 import { and, asc, eq, inArray, sql } from 'drizzle-orm'
 import * as Effect from 'effect/Effect'
-import { Transactions } from 'basalt-server/effect'
 import { Db } from './client.ts'
 import { topic } from './schema.ts'
 import { rowsOf } from './sql.ts'
@@ -46,7 +45,7 @@ const refKey = (
 }
 
 /**
- * Writes a live room's queue in one transaction: each topic by its id, as the room holds it, and the removed ones
+ * Writes a live room's queue inside its caller's transaction (`transact`), which it does not open itself: each topic by its id, as the room holds it, and the removed ones
  * deleted. Only a queued topic that no round names can be removed, which is the only kind a room removes. A topic
  * whose tracker reference another topic of the room already holds is stored without the reference, as the reference
  * is unique per room; its title and link stay.
@@ -57,26 +56,23 @@ export const writeQueue = (args: {
   readonly removed: readonly string[]
 }) =>
   Effect.gen(function* () {
-    const transactions = yield* Transactions
-    yield* transactions.run(
-      Effect.gen(function* () {
-        const db = yield* Db
-        const held = rowsOf<{ id: string; ref: string }>(
-          yield* db.execute(sql`
+    const db = yield* Db
+    const held = rowsOf<{ id: string; ref: string }>(
+      yield* db.execute(sql`
         SELECT id, coalesce(source, '') || '|' || coalesce(external_site, '') || '|' ||
                coalesce(external_id, external_key) AS ref
         FROM fpp.topic
         WHERE room_id = ${args.roomId} AND coalesce(external_id, external_key) IS NOT NULL`),
-        )
-        const holder = new Map(held.map((row) => [row.ref, row.id]))
-        for (const entry of args.topics) {
-          const key = refKey(entry)
-          const taken = key !== null && (holder.get(key) ?? entry.id) !== entry.id
-          if (key !== null && !taken) holder.set(key, entry.id)
-          const ref = taken
-            ? { source: null, externalId: null, externalKey: null, externalSite: null }
-            : entry
-          yield* db.execute(sql`
+    )
+    const holder = new Map(held.map((row) => [row.ref, row.id]))
+    for (const entry of args.topics) {
+      const key = refKey(entry)
+      const taken = key !== null && (holder.get(key) ?? entry.id) !== entry.id
+      if (key !== null && !taken) holder.set(key, entry.id)
+      const ref = taken
+        ? { source: null, externalId: null, externalKey: null, externalSite: null }
+        : entry
+      yield* db.execute(sql`
         INSERT INTO fpp.topic
           (id, room_id, position, title, url, source, external_id, external_key, external_site, state)
         VALUES (${entry.id}, ${args.roomId}, ${entry.position}, ${entry.title}, ${entry.url},
@@ -87,18 +83,16 @@ export const writeQueue = (args: {
               external_key = EXCLUDED.external_key, external_site = EXCLUDED.external_site,
               state = EXCLUDED.state
           WHERE fpp.topic.room_id = EXCLUDED.room_id`)
-        }
-        if (args.removed.length === 0) return
-        const ids = sql.join(
-          args.removed.map((id) => sql`${id}`),
-          sql`, `,
-        )
-        yield* db.execute(sql`
+    }
+    if (args.removed.length === 0) return
+    const ids = sql.join(
+      args.removed.map((id) => sql`${id}`),
+      sql`, `,
+    )
+    yield* db.execute(sql`
       DELETE FROM fpp.topic t
       WHERE t.room_id = ${args.roomId} AND t.id IN (${ids}) AND t.state = 'queued'
         AND NOT EXISTS (SELECT 1 FROM fpp.round r WHERE r.topic_id = t.id)`)
-      }),
-    )
   }).pipe(Effect.orDie)
 
 /** Records the value a team settled on for a topic. A `null` value is a card with no number (`?`, break). */
