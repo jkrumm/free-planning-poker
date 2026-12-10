@@ -11,10 +11,11 @@ import { BarTip } from '../bar-tip.tsx'
 import { RAIL_ICON_IDS, type RailIconId } from './rail-icons.ts'
 import { useRoomContext } from '../room-context.tsx'
 
-/** Whether the system asks for reduced motion: the rail and its panel then fade and never move. */
+/** Whether the system or calm mode asks for reduced motion: the rail and its panel then fade and never move. */
 export function useReducedMotion(): boolean {
   const env = useAppEnv()
-  return useSyncExternalStore(env.watchSystem, env.prefersReducedMotion)
+  const { calm } = useRoomContext().prefs
+  return useSyncExternalStore(env.watchSystem, env.prefersReducedMotion) || calm
 }
 
 /** The icons of the rail, top to bottom, with the key that opens each (palette.tsx binds them). */
