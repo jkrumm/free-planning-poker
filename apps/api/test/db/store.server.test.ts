@@ -20,6 +20,7 @@ import {
 } from '../../src/db/rooms.ts'
 import { insertRound, roundCounters } from '../../src/db/rounds.ts'
 import { loadOpenTopics, type QueueTopic, recordDecision, writeQueue } from '../../src/db/topics.ts'
+import { transact } from '../../src/db/run.ts'
 import { hashVisitor, utcDay } from '../../src/core/visitor.ts'
 import { deleteEstimatingDaysBefore, recordEstimatingDay } from '../../src/db/visitors.ts'
 import { listTopics, loadRoom, upsertDailyStat, upsertTopics } from './fixtures.ts'
@@ -653,19 +654,23 @@ describe('the live queue written through', () => {
     const roomId = await db.run(createRoom())
     const [a, b, c] = [Bun.randomUUIDv7(), Bun.randomUUIDv7(), Bun.randomUUIDv7()]
     await db.run(
-      writeQueue({
-        roomId,
-        topics: [queued(a, 0, { state: 'active' }), queued(b, 1), queued(c, 2)],
-        removed: [],
-      }),
+      transact(
+        writeQueue({
+          roomId,
+          topics: [queued(a, 0, { state: 'active' }), queued(b, 1), queued(c, 2)],
+          removed: [],
+        }),
+      ),
     )
     await db.run(insertRound({ round: roundOf(roomId, a, 1), votes: [] }))
     await db.run(
-      writeQueue({
-        roomId,
-        topics: [queued(c, 1, { title: 'Renamed' })],
-        removed: [a, b],
-      }),
+      transact(
+        writeQueue({
+          roomId,
+          topics: [queued(c, 1, { title: 'Renamed' })],
+          removed: [a, b],
+        }),
+      ),
     )
     const rows = await query<{ id: string; position: number; title: string }>(
       sql`SELECT id, position, title FROM fpp.topic WHERE room_id = ${roomId} ORDER BY position`,
@@ -681,11 +686,13 @@ describe('the live queue written through', () => {
     const ref = { source: 'jira', externalKey: 'SHOP-1', externalSite: 'acme' }
     const [first, second] = [Bun.randomUUIDv7(), Bun.randomUUIDv7()]
     await db.run(
-      writeQueue({
-        roomId,
-        topics: [queued(first, 0, ref), queued(second, 1, ref)],
-        removed: [],
-      }),
+      transact(
+        writeQueue({
+          roomId,
+          topics: [queued(first, 0, ref), queued(second, 1, ref)],
+          removed: [],
+        }),
+      ),
     )
     const rows = await query<{ id: string; external_key: string | null }>(
       sql`SELECT id, external_key FROM fpp.topic WHERE room_id = ${roomId} ORDER BY position`,
@@ -700,11 +707,13 @@ describe('the live queue written through', () => {
     const roomId = await db.run(createRoom())
     const topicId = Bun.randomUUIDv7()
     await db.run(
-      writeQueue({
-        roomId,
-        topics: [queued(topicId, 0, { state: 'active' })],
-        removed: [],
-      }),
+      transact(
+        writeQueue({
+          roomId,
+          topics: [queued(topicId, 0, { state: 'active' })],
+          removed: [],
+        }),
+      ),
     )
     const first = { ...roundOf(roomId, topicId, 1), attempt: 1 }
     const second = { ...roundOf(roomId, topicId, 2), attempt: 2 }
