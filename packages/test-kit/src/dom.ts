@@ -9,13 +9,11 @@
  */
 import { GlobalRegistrator } from '@happy-dom/global-registrator'
 import { installDomShims } from 'basalt-ui/testing'
-import { shortenDomInspection } from './dom-inspect.ts'
 
 export function registerDom(): void {
   if (!GlobalRegistrator.isRegistered) GlobalRegistrator.register({ url: 'http://test.example/' })
-  // What a basalt-ui part needs of a DOM that happy-dom lacks (ResizeObserver, matchMedia, PointerEvent); idempotent.
+  // What a basalt-ui part needs of a DOM that happy-dom lacks (ResizeObserver, matchMedia, PointerEvent), and a one-line print of a DOM value in a failed matcher; idempotent.
   installDomShims()
-  shortenDomInspection()
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 }
 

@@ -39,7 +39,7 @@ This cycle removes mechanisms. Its exceptions are named: seven defect rows (kind
 | Telemetry names nothing emits or reads | 5 | 0 | the telemetry tests | v9-mat-telemetry-names |
 | Pseudo-locale copy of basalt-ui/testing | 146 lines | 0 | `make ui-test` | v9-mat-basalt-ui-pseudo |
 | Copies kept because basalt-server lacked a part | outage classifier 28 lines, memory facade 125, no-console override 6, memory guard 52 | 0 after the releases | the gated rows | v9-mat-outage-classifier, v9-mat-memory-facade, v9-mat-entry-no-console, v9-mat-memory-guard-upstream |
-| Copies kept because basalt-ui lacked a part | dom-inspect 49 lines; BarTip 151 and rests.ts | 0 after the releases | the gated rows | v9-mat-dom-inspect-upstream, v9-mat-tips-and-rests |
+| Copies kept because basalt-ui lacked a part | BarTip 151 and rests.ts | 0 after the releases | the gated rows | v9-mat-tips-and-rests |
 | Calm mode reaching basalt-ui's motion | no | yes | a component test | v9-mat-calm-motion |
 | apps/room/AGENTS.md | 11,937 B | ≤ 8,000 B | snapshot, no holder | v9-mat-room-agents |
 | Markdown in the reading path (measure.sh `reading`) | 497,943 B | ≤ 330,000 B | snapshot, no holder | v9-mat-docs-index |
@@ -69,7 +69,7 @@ Rows in `docs/plan/v9/`, one pull request each, filed at merge (`project.yaml` `
 | 1. Friction off the agents | v9-mat-step-times, -ignore-v1-leftovers, -coverage-ci-only, -doctor-to-check, -unit-times-ci-gate, -table-floor-split, -polish-thumb-pr, -hotkey-noise, -test-helpers-once, -sim-world-once, -room-tests-trim, -room-tests-merge | check-fast time and its false reds, CI's critical path |
 | 2. One of each rule | -core-entries, -is-record-once, -core-rules-once, -rules-callers-room, -rules-callers-table, -own-view, -feature-registry, -pending-vote, -test-seams, -table-clock, -fx-timers, -api-leftovers, -api-test-only, -telemetry-names, -basalt-ui-pseudo, -shot-named-state, -calm-motion | copies, dead exports, renders |
 | 3. The server | -snapshot-write, -queue-tx, -history-reads, -history-handler, -frame-check, -address-maps, -hello-wait, -request-spans, then -load-rerun | statements per write and read, vote cost, bounded memory, traces; v9-cutover-runbook needs -load-rerun |
-| 4. After upstream releases | -basalt-server-bump, -outage-classifier, -memory-facade, -entry-no-console, -memory-guard-upstream, -dom-inspect-upstream, -tips-and-rests (also after v9-room-verdict-3), -felt-count (after v9-room-verdict-3) | copies deleted once the library holds the part |
+| 4. After upstream releases | -basalt-server-bump, -outage-classifier, -memory-facade, -entry-no-console, -memory-guard-upstream, -tips-and-rests (also after v9-room-verdict-3), -felt-count (after v9-room-verdict-3) | copies deleted once the library holds the part |
 | 5. Documents | -rules-trim, -room-agents, -v1-docs-out, -observability-truth, -evidence-unloaded, -architecture-trim, -engineering-dev, -docs-index | 497,943 to at most 330,000 bytes in the reading path |
 | 6. Review | v9-mat-review (no earlier than 2026-12-21) | this table measured again, twice |
 
