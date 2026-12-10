@@ -18,10 +18,7 @@ const TIMEOUT_MS = 30000
  * average 9 to 13: the slowest run of the file alone, rounded up, because that run is what decides. A ceiling only goes
  * down, and an entry goes when its file is under the limit.
  */
-export const EXEMPT: Readonly<Record<string, number>> = {
-  // Renders every scenario of the table. The row that brings it under 3 s is not drafted yet.
-  'packages/table/src/table.test.tsx': 5,
-}
+export const EXEMPT: Readonly<Record<string, number>> = {}
 
 /**
  * How much slower than on a quiet mini this host may be, which every limit is multiplied by: a run alone is still slow
