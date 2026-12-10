@@ -26,4 +26,4 @@ basalt-ui and basalt-server are the owner's own, young packages and v9 is their 
 
 ## The check
 
-`basalt-ui lint`, `doctor` and `sync --check` in `make check-fast`; the pull request template's line for upstream Issues.
+`basalt-ui lint` and `sync --check` in `make check-fast`, `doctor` in `make check`; the pull request template's line for upstream Issues.
