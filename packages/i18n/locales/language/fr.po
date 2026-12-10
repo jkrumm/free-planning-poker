@@ -27,7 +27,6 @@ msgstr "Proposer une correction dans les catalogues {file}"
 msgid "{name} (beta)"
 msgstr "{name} (bêta)"
 
-#: ../../apps/room/src/features/language/feature.tsx
 #: ../../apps/room/src/features/language/language-section.tsx
 #: ../../apps/room/src/features/language/language-switch.tsx
 msgid "Language"

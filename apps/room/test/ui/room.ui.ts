@@ -69,6 +69,15 @@ async function openRoomSettings(page: Page) {
   await button.click()
 }
 
+/** Opens a group's step of the settings, and waits for it to have grown. */
+async function unfold(page: Page, group: 'room' | 'device') {
+  await page.locator(`[data-testid="settings-more"][data-group="${group}"]`).click()
+  await settled(page)
+}
+
+const settled = (page: Page) =>
+  page.waitForFunction(() => document.getAnimations().every((one) => one.playState !== 'running'))
+
 /**
  * The feedback states: the panel open from the help button (a sheet below 700 px, the rail's panel above, with no icon of
  * its own), then filled, and sent for the refused state, which the fixture answers with a 429.
@@ -143,7 +152,12 @@ async function openInsights(page: Page, item: Case) {
   }[item.state.name]
   await expect(panel).toHaveAttribute('data-phase', phase ?? 'ready')
   // The bars of the winning cards, or the panel from its top.
-  const from = item.state.name === 'seeded-bars' ? page.getByTestId('insights-wins') : panel
+  const bars = item.state.name === 'seeded-bars'
+  if (bars) {
+    await page.getByTestId('insights-more').click()
+    await settled(page)
+  }
+  const from = bars ? page.getByTestId('insights-wins') : panel
   await from.evaluate((element) => element.scrollIntoView({ block: 'start' }))
 }
 
@@ -157,6 +171,7 @@ async function openAccess(page: Page, item: Case) {
   }
   if (name === 'lock-section') {
     await openRoomSettings(page)
+    await unfold(page, 'room')
     await expect(page.getByTestId('access-state')).toBeVisible()
   }
 }
@@ -170,6 +185,7 @@ async function openSettings(page: Page, item: Case) {
   await openRoomSettings(page)
   await page.getByTestId('settings-sheet').waitFor()
   if (found.name === 'deck-later') await expect(page.getByTestId('deck-later')).toBeVisible()
+  if (found.name === 'appearance' || found.name === 'language') await unfold(page, 'device')
   await page.locator(found.at).evaluate((element) => element.scrollIntoView({ block: 'start' }))
 }
 
@@ -178,6 +194,7 @@ async function openAddress(page: Page, item: Case) {
   const name = item.state.name
   if (item.state.feature !== 'address' || name === 'changed-hands') return
   await openRoomSettings(page)
+  await unfold(page, 'room')
   if (name === 'free' || name === 'taken') {
     await page.getByTestId('book-name').fill(name === 'free' ? 'team-alpha' : 'team-beta')
     await expect(page.getByTestId('name-check')).toHaveAttribute('data-state', name)

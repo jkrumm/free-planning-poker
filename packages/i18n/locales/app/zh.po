@@ -12,6 +12,10 @@ msgstr ""
 msgid "voted"
 msgstr "已投票"
 
+#: ../../apps/room/src/shell/sheets.tsx
+msgid "Colours, language and more"
+msgstr "配色、语言等"
+
 #: ../../apps/room/src/table-entry.ts
 msgid "Highest"
 msgstr "最高"
@@ -116,6 +120,10 @@ msgstr "暂离"
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "Check your connection and reload the page."
 msgstr "请检查网络连接后重新加载页面。"
+
+#: ../../apps/room/src/shell/sheets.tsx
+msgid "For everyone at the table."
+msgstr "对牌桌上所有人生效。"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "A newer version of the room is running. Reload the page to continue."
@@ -250,6 +258,10 @@ msgstr "{max} 个玩家座位已满，因此你以观众身份观看。有空座
 #: ../../apps/room/src/table-entry.ts
 msgid "Reveal cards"
 msgstr "亮牌"
+
+#: ../../apps/room/src/shell/sheets.tsx
+msgid "Timer, lock, address and more"
+msgstr "计时器、锁定、地址等"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Locked"
@@ -435,6 +447,10 @@ msgstr "在场"
 msgid "Reset"
 msgstr "重置"
 
+#: ../../apps/room/src/shell/sheets.tsx
+msgid "Your profile"
+msgstr "你的个人资料"
+
 #: ../../apps/room/src/shell/bar.tsx
 msgid "Your rooms"
 msgstr "你的房间"
@@ -454,6 +470,10 @@ msgstr "投票"
 #: ../../apps/room/src/shell/palette.tsx
 msgid "Open people"
 msgstr "打开成员"
+
+#: ../../apps/room/src/shell/sheets.tsx
+msgid "This device"
+msgstr "此设备"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Someone at the table removed your seat."
@@ -561,6 +581,10 @@ msgstr "加入房间"
 #: ../../apps/room/src/table-entry.ts
 msgid "Your cards"
 msgstr "你的牌"
+
+#: ../../apps/room/src/shell/sheets.tsx
+msgid "This room"
+msgstr "当前房间"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{lowest} voted lowest, {highest} highest"

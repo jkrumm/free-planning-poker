@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { act as flush } from 'react'
 import { registerDom, unregisterDom } from '@fpp/test-kit/dom'
 import type { Tab } from '../../../test/helpers.ts'
+import { unfoldSettings } from '../../../test/unfold.ts'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
@@ -24,6 +25,7 @@ describe('the keys that are commands (docs/v9/UX.md, Flows, A round)', () => {
 
     // Escape in the rail's Settings panel gives the table the focus and leaves the countdown alone.
     await ann.click(ann.byId('open-settings'))
+    await unfoldSettings(ann)
     await flush(async () => found('auto-reveal')!.focus())
     await press(world, 'Escape', 100)
     expect(document.activeElement).toBe(ann.byId('table'))

@@ -1,3 +1,4 @@
+import { unfoldSettings } from './unfold.ts'
 /** What more than one render test file of the room uses. A test file loads it after its DOM, like the harness. */
 import { act as flush } from 'react'
 import { ADDRESS, createWorld, openSeat } from './harness.tsx'
@@ -80,6 +81,7 @@ export const inSettings = async (
   change: () => Promise<void>,
 ) => {
   await seat.click(seat.byId('open-settings'))
+  await unfoldSettings(seat)
   await change()
   await railTo(seat, 'people')
 }

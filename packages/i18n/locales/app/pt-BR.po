@@ -12,6 +12,10 @@ msgstr ""
 msgid "voted"
 msgstr "votou"
 
+#: ../../apps/room/src/shell/sheets.tsx
+msgid "Colours, language and more"
+msgstr "Cores, idioma e mais"
+
 #: ../../apps/room/src/table-entry.ts
 msgid "Highest"
 msgstr "Mais alta"
@@ -116,6 +120,10 @@ msgstr "ausente"
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "Check your connection and reload the page."
 msgstr "Confira sua conexão e recarregue a página."
+
+#: ../../apps/room/src/shell/sheets.tsx
+msgid "For everyone at the table."
+msgstr "Para todos na mesa."
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "A newer version of the room is running. Reload the page to continue."
@@ -250,6 +258,10 @@ msgstr "Os {max} lugares de jogador estão ocupados, então você assiste como e
 #: ../../apps/room/src/table-entry.ts
 msgid "Reveal cards"
 msgstr "Revelar cartas"
+
+#: ../../apps/room/src/shell/sheets.tsx
+msgid "Timer, lock, address and more"
+msgstr "Cronômetro, bloqueio, endereço e mais"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Locked"
@@ -435,6 +447,10 @@ msgstr "aqui"
 msgid "Reset"
 msgstr "Reiniciar"
 
+#: ../../apps/room/src/shell/sheets.tsx
+msgid "Your profile"
+msgstr "Seu perfil"
+
 #: ../../apps/room/src/shell/bar.tsx
 msgid "Your rooms"
 msgstr "Suas salas"
@@ -454,6 +470,10 @@ msgstr "Votos"
 #: ../../apps/room/src/shell/palette.tsx
 msgid "Open people"
 msgstr "Abrir pessoas"
+
+#: ../../apps/room/src/shell/sheets.tsx
+msgid "This device"
+msgstr "Este aparelho"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Someone at the table removed your seat."
@@ -561,6 +581,10 @@ msgstr "Entrar na sala"
 #: ../../apps/room/src/table-entry.ts
 msgid "Your cards"
 msgstr "Suas cartas"
+
+#: ../../apps/room/src/shell/sheets.tsx
+msgid "This room"
+msgstr "Esta sala"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{lowest} voted lowest, {highest} highest"

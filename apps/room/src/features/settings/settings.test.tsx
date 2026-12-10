@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { registerDom, unregisterDom } from '@fpp/test-kit/dom'
+import { unfoldSettings } from '../../../test/unfold.ts'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
@@ -61,6 +62,7 @@ describe('the settings', () => {
       profile: 'Ann',
     })
     await fresh.click(fresh.byId('open-settings'))
+    await unfoldSettings(fresh)
     expect(on('pref-sound')).toBe(true)
     expect(on('pref-calm')).toBe(false)
     expect(on('pref-haptics')).toBe(true)
@@ -73,6 +75,7 @@ describe('the settings', () => {
       storage: { username: 'Ben', isPlaySound: 'true' },
     })
     await returning.click(returning.byId('open-settings'))
+    await unfoldSettings(returning)
     expect(on('pref-sound')).toBe(true)
     expect(returning.env.store.prefs.get().sound).toBe(true)
     await returning.unmount()
@@ -108,12 +111,13 @@ describe('the settings', () => {
       theme: 'light',
     })
     await ann.click(ann.byId('open-settings'))
+    await unfoldSettings(ann)
     // The device settings hold the four switches and the reset, and no layout control.
     expect(
       [...document.querySelectorAll('[data-testid^="pref-"]')].map((el) =>
         el.getAttribute('data-testid'),
       ),
-    ).toEqual(['pref-calm', 'pref-sound', 'pref-haptics', 'pref-notices', 'pref-reset'])
+    ).toEqual(['pref-sound', 'pref-calm', 'pref-haptics', 'pref-notices', 'pref-reset'])
     await ann.click(shown('pref-sound'))
     await ann.click(shown('pref-haptics'))
     expect(received()).toEqual({
@@ -141,6 +145,7 @@ describe('the settings', () => {
       profile: 'Ann',
     })
     await ann.click(ann.byId('open-settings'))
+    await unfoldSettings(ann)
     await ann.choose(shown('setting-deck'), 't-shirt')
     await ann.click(shown('pref-sound'))
     await ann.click(shown('pref-calm'))
@@ -186,6 +191,7 @@ describe('the settings', () => {
       profile: 'Ann',
     })
     await ann.click(ann.byId('open-settings'))
+    await unfoldSettings(ann)
     const address = ann.address()
     const english = words()
     await ann.choose(shown('language'), 'de')
@@ -263,6 +269,7 @@ describe('the settings', () => {
     await ann.click(ann.byId('phone-more'))
     // In the menu: ben's rail has a button of the same id.
     await ann.click(document.querySelector('[role="menu"] [data-testid="open-settings"]')!)
+    await unfoldSettings(ann)
     await ann.type(shown('profile-name'), '  Anna  ')
     await ann.submit(shown('profile-name'))
     expect(ben.allById('seat-name').map((name) => name.textContent)).toContain('Anna')
@@ -303,6 +310,7 @@ describe('the settings', () => {
     })
     const hand = (seat: typeof ann) => seat.allById('card').map((card) => card.dataset['card'])
     await ann.click(ann.byId('open-settings'))
+    await unfoldSettings(ann)
 
     await ann.choose(shown('setting-deck'), 't-shirt')
     expect(hand(ben)).toEqual(['XS', 'S', 'M', 'L', 'XL', 'XXL', '?', '☕'])
@@ -331,6 +339,7 @@ describe('the settings', () => {
     await ann.choose(shown('setting-timer'), '60')
     await ann.click(shown('setting-reactions'))
     await ben.click(ben.byId('open-settings'))
+    await unfoldSettings(ben)
     const bens = [...document.querySelectorAll<HTMLElement>('[data-testid="settings-room"]')].at(
       -1,
     )!
@@ -358,6 +367,7 @@ describe('the settings', () => {
     })
     const hand = () => ann.allById('card').map((card) => card.dataset['card'])
     await ann.click(ann.byId('open-settings'))
+    await unfoldSettings(ann)
     // No vote yet: the deck applies to the open round at once, and nothing needs saying.
     await ann.choose(shown('setting-deck'), 't-shirt')
     expect(hand()).toContain('XS')
@@ -378,6 +388,7 @@ describe('the settings', () => {
       profile: 'Ann',
     })
     await ann.click(ann.byId('open-settings'))
+    await unfoldSettings(ann)
     expect(shown('profile-name')).toBeTruthy()
     expect(document.querySelector('[data-testid="avatar-picture"]')).toBeNull()
     expect(document.querySelector('[data-testid="avatar-reroll"]')).toBeNull()

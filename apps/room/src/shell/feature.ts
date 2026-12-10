@@ -32,10 +32,20 @@ export type FeaturePanel = {
   readonly Panel: ComponentType
 }
 
-/** A section of the one settings sheet, which opens over the table at every width. */
+/** Who a setting reaches: every seat of the room, the person's own seat, or this device alone. */
+export type SettingsGroup = 'room' | 'you' | 'device'
+
+/**
+ * A part of the settings, which open over the table at every width: it stands in one of the three groups, shown as the
+ * settings open or, with `fold`, behind that group's one step (docs/v9/UX.md, Settings and Insights).
+ */
 export type SettingsSection = {
-  readonly title: MessageDescriptor
+  readonly group: SettingsGroup
   readonly order: number
+  /** Needed seldom: behind the group's step. */
+  readonly fold?: boolean
+  /** A heading, where the part's own fields do not name it. */
+  readonly title?: MessageDescriptor
   readonly Section: ComponentType
 }
 
@@ -83,7 +93,7 @@ export type RoomFeature = {
   readonly id: string
   readonly header?: readonly HeaderItem[]
   readonly panel?: FeaturePanel
-  readonly settings?: SettingsSection
+  readonly settings?: readonly SettingsSection[]
   /**
    * What the room shows in a connection status, in place of the shell's own screen. In `live`, `reconnecting` and
    * `draining` it sits above the table, which stays usable; in every other status it covers the table.

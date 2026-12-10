@@ -1,23 +1,18 @@
 import { currentRound } from '@fpp/room-core/view'
 import type { MessageDescriptor } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
-import { Button } from 'basalt-ui/ui/button'
+import { Button, Pressable } from 'basalt-ui/ui/button'
 import { Card, CardBand } from 'basalt-ui/ui/card'
 import { ScrollArea } from 'basalt-ui/ui/scroll-area'
 import { Sheet, SheetClose, SheetContent } from 'basalt-ui/ui/sheet'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from 'basalt-ui/ui/tabs'
 import { Settings } from 'lucide-react'
-import {
-  type ComponentType,
-  type ReactNode,
-  Suspense,
-  useId,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react'
+import { type ReactNode, Suspense, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { useAppEnv } from '../app-env.tsx'
 import { Table } from '../table-entry.ts'
+import type { SettingsGroup, SettingsSection } from './feature.ts'
+import { Fold } from './fold.tsx'
 import { useBoxSize } from './layout.ts'
 import { RAIL_ICON_IDS } from './panel-rail/rail-icons.ts'
 import { PeopleList } from './people-rail.tsx'
@@ -291,42 +286,113 @@ function People() {
   )
 }
 
-function Section(props: {
-  readonly title: MessageDescriptor
-  readonly Section: ComponentType
-  readonly feature: string
-}) {
+type Part = SettingsSection & { readonly feature: string }
+
+/** What each group says of itself: its name, whom a change reaches, and what its step holds. */
+const GROUPS: Readonly<
+  Record<
+    SettingsGroup,
+    {
+      readonly title: MessageDescriptor
+      readonly hint?: MessageDescriptor
+      /** The name of the step to the rest, where the group has one: what stands behind it. */
+      readonly more?: MessageDescriptor
+    }
+  >
+> = {
+  room: {
+    title: msg`This room`,
+    hint: msg`For everyone at the table.`,
+    more: msg`Timer, lock, address and more`,
+  },
+  you: {
+    title: msg`Your profile`,
+  },
+  device: {
+    title: msg`This device`,
+    more: msg`Colours, language and more`,
+  },
+}
+
+function Parts(props: { readonly parts: readonly Part[] }) {
   const { i18n } = useLingui()
+  return props.parts.map((part) => (
+    <div
+      key={`${part.feature}-${part.order}`}
+      data-testid="settings-section"
+      data-section={part.feature}
+      className="flex flex-col gap-3"
+    >
+      {part.title === undefined ? null : (
+        <p className="text-sm font-semibold">{i18n._(part.title)}</p>
+      )}
+      <part.Section />
+    </div>
+  ))
+}
+
+function Group(props: { readonly id: SettingsGroup; readonly parts: readonly Part[] }) {
+  const { i18n } = useLingui()
+  const { id } = props
+  const group = GROUPS[id]
+  const own = props.parts.filter((part) => part.group === id)
+  const folded = own.filter((part) => part.fold === true)
+  if (own.length === 0) return null
   return (
-    <Card data-testid="settings-section" data-section={props.feature}>
-      <CardBand title={i18n._(props.title)} />
+    <Card>
+      <CardBand title={i18n._(group.title)} />
       <div className="flex flex-col gap-3 px-4 pb-4">
-        <props.Section />
+        {group.hint === undefined ? null : (
+          <p className="text-sm text-muted-foreground">{i18n._(group.hint)}</p>
+        )}
+        <Parts parts={own.filter((part) => part.fold !== true)} />
+        {folded.length === 0 || group.more === undefined ? null : (
+          <Fold
+            label={i18n._(group.more)}
+            trigger={
+              <Pressable
+                size="row"
+                className="w-full rounded-ctrl"
+                data-testid="settings-more"
+                data-group={id}
+              />
+            }
+          >
+            <Parts parts={folded} />
+          </Fold>
+        )}
       </div>
     </Card>
   )
 }
 
-/** The sections whose body is empty until the room has a view (a locked or connecting room). The settings section stays for its device group. */
-const VIEW_SECTIONS: ReadonlySet<string> = new Set(['access', 'address'])
-
 /**
- * Every registered settings section, in order: the sheet's body below 700 px and the rail's Settings panel from there.
- * Without a room view only the sections that need none are drawn, so the settings section holds the device's group alone.
+ * Every registered settings part, by group: the sheet's body below 700 px and the rail's Settings panel from there. A
+ * group opens with what is needed often; the rest stands behind its one step. Without a room view (a locked or
+ * connecting room) the room and the person's seat have nothing to show, so the device's group stands alone.
  */
 export function SettingsSections() {
   const features = useFeatures()
   const { view } = useRoomContext()
-  return contributions(features, (feature) => feature.settings)
-    .filter((section) => view !== null || !VIEW_SECTIONS.has(section.feature))
-    .map((section) => (
-      <Section
-        key={section.feature}
-        title={section.title}
-        Section={section.Section}
-        feature={section.feature}
-      />
-    ))
+  const parts = contributions(features, (feature) => feature.settings)
+  // What reaches everyone, then the person's seat, then this device.
+  return (
+    <>
+      {view === null ? null : (
+        <>
+          <div data-testid="settings-room">
+            <Group id="room" parts={parts} />
+          </div>
+          <div data-testid="settings-profile">
+            <Group id="you" parts={parts} />
+          </div>
+        </>
+      )}
+      <div data-testid="settings-device">
+        <Group id="device" parts={parts} />
+      </div>
+    </>
+  )
 }
 
 /** The settings sheet below 700 px of room width (docs/v9/UX.md, The frame and its look): every section, over the table. */

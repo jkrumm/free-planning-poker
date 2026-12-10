@@ -29,7 +29,7 @@ function ErrorNotice(props: { readonly reason: Failure; readonly retry: () => vo
   )
 }
 
-/** The room's history as figures: a few cards, no dashboard (docs/v9/UX.md, Insights). */
+/** The room's history as figures: four as it opens, the rest behind one step (docs/v9/UX.md, Settings and Insights). */
 function Insights() {
   const { t } = useLingui()
   const { insights, retry } = useInsights()

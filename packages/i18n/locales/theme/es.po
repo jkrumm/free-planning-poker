@@ -11,10 +11,6 @@ msgstr ""
 msgid "Light"
 msgstr "Claro"
 
-#: ../../apps/room/src/features/theme/feature.tsx
-msgid "Appearance"
-msgstr "Apariencia"
-
 #: ../../apps/room/src/features/theme/theme-section.tsx
 msgid "System"
 msgstr "Sistema"

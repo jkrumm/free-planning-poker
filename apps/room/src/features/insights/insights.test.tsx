@@ -33,6 +33,7 @@ describe('the Insights panel (docs/v9/UX.md, Insights)', () => {
     expect(request?.method).toBe('GET')
     expect(request?.headers['authorization']).toMatch(/^Bearer \S+$/)
     expect(ann.byId('insights').dataset['phase']).toBe('ready')
+    await ann.click(ann.byId('insights-more'))
     // 16 rounds on three days, half of them with consensus; the spreads of the days are 0.5, 0 and 1 positions.
     expect(ann.byId('insights-rounds').dataset['count']).toBe('16')
     expect(Number(ann.byId('insights-consensus').dataset['share'])).toBeCloseTo(8 / 16, 5)
@@ -45,7 +46,7 @@ describe('the Insights panel (docs/v9/UX.md, Insights)', () => {
     const rounds = ann.byId('insights-rounds')
     expect(rounds.textContent).toContain('16')
     for (const id of [
-      'insights-rounds',
+      'insights-sessions',
       'insights-consensus',
       'insights-spread',
       'insights-reveal',

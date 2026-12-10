@@ -27,10 +27,6 @@ msgstr "Remettre le son, le mode calme, la vibration et les avis comme sur un no
 msgid "Name"
 msgstr "Nom"
 
-#: ../../apps/room/src/features/settings/room-settings.tsx
-msgid "For everyone at the table."
-msgstr "Pour tout le monde à la table."
-
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Custom"
 msgstr "Personnalisé"
@@ -42,10 +38,6 @@ msgstr "Enregistrer le nom"
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Off"
 msgstr "Désactivé"
-
-#: ../../apps/room/src/features/settings/device-settings.tsx
-msgid "Only for you, on this device."
-msgstr "Pour vous seul, sur cet appareil."
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Calm mode"
@@ -107,21 +99,9 @@ msgstr "Le son démarre après votre premier toucher."
 msgid "Reset"
 msgstr "Réinitialiser"
 
-#: ../../apps/room/src/features/settings/profile-settings.tsx
-msgid "Your profile"
-msgstr "Votre profil"
-
-#: ../../apps/room/src/features/settings/feature.tsx
-msgid "Room and profile"
-msgstr "Salle et profil"
-
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Seats may throw emoji at each other."
 msgstr "Les participants peuvent se lancer des emojis."
-
-#: ../../apps/room/src/features/settings/device-settings.tsx
-msgid "This device"
-msgstr "Cet appareil"
 
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Round timer"
@@ -136,10 +116,6 @@ msgstr "Fibonacci"
 msgid "Applies from the next round."
 msgstr "S’applique à partir du prochain tour."
 
-#: ../../apps/room/src/features/settings/profile-settings.tsx
-msgid "What the others see of you."
-msgstr "Ce que les autres voient de vous."
-
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Use these cards"
 msgstr "Utiliser ces cartes"
@@ -151,10 +127,6 @@ msgstr "« {entry} » répète une carte ou un nombre. Retirez-le."
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "A deck holds at most {max} cards. Remove some."
 msgstr "Un jeu contient {max} cartes au maximum. Retirez-en."
-
-#: ../../apps/room/src/features/settings/room-settings.tsx
-msgid "This room"
-msgstr "Cette salle"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Modified Fibonacci"

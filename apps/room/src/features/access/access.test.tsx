@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { registerDom, unregisterDom } from '@fpp/test-kit/dom'
+import { unfoldSettings } from '../../../test/unfold.ts'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
@@ -127,6 +128,7 @@ test('locking and booking a name go to the API with the seat secret', async () =
     fetch: saved,
   })
   await ann.click(ann.byId('open-settings'))
+  await unfoldSettings(ann)
   await ann.type(anywhere('book-name'), 'team-alpha')
   await ann.submit(anywhere('book-name-submit'))
   await ann.click(anywhere('lock-generated'))
@@ -168,6 +170,7 @@ test('a refused password and a refused name say different things; an unknown pag
     fetch: refused,
   })
   await ann.click(ann.byId('open-settings'))
+  await unfoldSettings(ann)
   await ann.type(anywhere('book-name'), 'team-alpha')
   await ann.submit(anywhere('book-name-submit'))
   expect(anywhere('access-outcome').dataset['outcome']).toBe('invalid-name')
@@ -192,6 +195,7 @@ test('a value the route rejects for its length is the same answer as one the rul
     fetch: tooLong,
   })
   await ann.click(ann.byId('open-settings'))
+  await unfoldSettings(ann)
   await ann.type(anywhere('lock-code'), 'x'.repeat(300))
   await ann.submit(anywhere('lock-typed'))
   expect(anywhere('access-outcome').dataset['outcome']).toBe('invalid-code')

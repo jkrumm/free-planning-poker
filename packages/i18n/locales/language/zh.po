@@ -27,7 +27,6 @@ msgstr "在 {file} 目录文件中提出更正"
 msgid "{name} (beta)"
 msgstr "{name}（测试版）"
 
-#: ../../apps/room/src/features/language/feature.tsx
 #: ../../apps/room/src/features/language/language-section.tsx
 #: ../../apps/room/src/features/language/language-switch.tsx
 msgid "Language"

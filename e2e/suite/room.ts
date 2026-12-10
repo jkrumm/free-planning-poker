@@ -158,6 +158,12 @@ export const openSettings = async (page: Page) => {
   await expect(page.getByTestId('settings-sheet')).toBeVisible()
 }
 
+/** Opens the step of a group of the open settings, behind which stands what is needed seldom. */
+export const unfoldSettings = async (page: Page, group: 'room' | 'device') => {
+  const step = page.locator(`[data-testid=settings-more][data-group=${group}]`)
+  if ((await step.getAttribute('aria-expanded')) === 'false') await step.click()
+}
+
 /** Closes the settings: the rail goes back to the People panel, a sheet closes with Escape. */
 export const closeSettings = async (page: Page) => {
   if ((await page.getByTestId('rail').count()) > 0) await openPanel(page, 'people')

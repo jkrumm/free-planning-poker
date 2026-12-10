@@ -1,10 +1,11 @@
 /** Numbers and names: a booked name moves every seat to its address. */
 import type { Page } from '@playwright/test'
-import { everyone, expect, openPanel, test } from './room.ts'
+import { everyone, expect, openPanel, test, unfoldSettings } from './room.ts'
 
 /** Types a name into "Room address" and leaves the sheet open. */
 async function typeName(page: Page, name: string) {
   await page.getByTestId('open-settings').click()
+  await unfoldSettings(page, 'room')
   await page.getByTestId('book-name').fill(name)
 }
 
