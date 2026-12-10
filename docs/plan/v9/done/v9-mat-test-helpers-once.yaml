@@ -18,3 +18,5 @@ facts:
     - Filed by the maturation cycle's orchestrator on 2026-12-09 while the owner was away; the cycle's choices and their reverts are in docs/research/2026-12-maturation/README.md (The owner's calls).
   not: |-
     The simulator world (v9-mat-sim-world-once). The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail (v9-rail-upstream, v9-rail-adopt), apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.
+issue: 6319
+outcome: done
