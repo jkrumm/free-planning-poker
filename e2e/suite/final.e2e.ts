@@ -27,7 +27,7 @@ test('after a split reveal one seat sets the final value, every seat sees it and
     await expect(finalOn(seat)).toHaveCount(0)
   })
 
-  await b.page.locator('[data-testid=final-value][data-card="5"]').click()
+  await b.page.locator('[data-testid=decide-card][data-card="5"]').click()
   await everyone(seats, async (seat) => {
     await expect(finalOn(seat)).toHaveAttribute('data-card', '5')
     await expect(seat.page.getByTestId('topic-final')).toHaveAttribute('data-card', '5')

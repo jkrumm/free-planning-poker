@@ -683,6 +683,10 @@ msgstr "Tour {no}"
 msgid "This page is out of date. Reload it to continue."
 msgstr "Cette page n’est plus à jour. Rechargez-la pour continuer."
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Other…"
+msgstr "Autre…"
+
 #: ../../apps/room/src/shell/status.tsx
 msgid "You have no seat in this room"
 msgstr "Vous n’avez pas de place dans cette salle"

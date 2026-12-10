@@ -148,7 +148,7 @@ export function RoundResult() {
     if (was && !revealed) closePanel()
   }, [revealed, closePanel])
   if (view === null || round === null || !revealed) return null
-  return <TableResult round={round} topic={activeTopicOf(view)} touch />
+  return <TableResult round={round} topic={activeTopicOf(view)} />
 }
 
 /** In the sheet's footer the button is the footer's: the ids of the next step stay with the dock's. */

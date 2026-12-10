@@ -4,7 +4,15 @@
  * focused control shows that it is focused: its pixels differ from the same control without the focus.
  */
 import type { Locator, Page } from '@playwright/test'
-import { card, expect, expectKeys, expectRevealed, expectVoting, test } from '../suite/room.ts'
+import {
+  card,
+  expect,
+  expectKeys,
+  expectRevealed,
+  expectVoting,
+  roundStep,
+  test,
+} from '../suite/room.ts'
 import { joinBySocket } from '../suite/socket.ts'
 import { settle } from '../arena/support.ts'
 
@@ -77,7 +85,7 @@ test('a whole round with the keyboard alone', async ({ page, context }) => {
     await page.keyboard.press('5')
     await expect(card(page, '5')).toHaveAttribute('aria-pressed', 'true')
 
-    const reveal = page.getByTestId('reveal')
+    const reveal = roundStep(page, 'reveal')
     await tabTo(page, reveal, 'Reveal')
     await expectFocusSeen(page, 'Reveal')
     await page.keyboard.press('Enter')
@@ -94,7 +102,7 @@ test('a whole round with the keyboard alone', async ({ page, context }) => {
     await page.keyboard.press('Enter')
     await expect(page.getByTestId('final-value-result')).toHaveAttribute('data-card', '5')
 
-    const next = page.getByTestId('next-topic')
+    const next = roundStep(page, 'next')
     await tabTo(page, next, 'Next topic')
     await expectFocusSeen(page, 'Next topic')
     await page.keyboard.press('Enter')

@@ -61,7 +61,7 @@ test(
       await expectRevealed(page)
       for (const [index, other] of seats.entries()) {
         await expect(
-          page.locator(`[data-testid=result-card][data-card="${VALUES[index]}"]`),
+          page.getByTestId('result').locator(`[data-face="${VALUES[index]}"]`),
         ).toBeVisible()
         await expect(seatOf(page, other.name).getByTestId('seat-vote')).toHaveText(
           VALUES[index] ?? '',

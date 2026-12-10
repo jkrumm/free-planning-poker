@@ -89,9 +89,9 @@ describe('what the room tells Umami (docs/v9/ARCHITECTURE.md, Measurement; rule 
     await ann.click(card(ann, VOTES[0]!))
     await ann.click(card(ann, '5'))
     await ben.click(card(ben, VOTES[1]!))
-    await ann.click(ann.byId('reveal'))
+    await ann.click(ann.byId('centre-reveal'))
     await ann.click(
-      ann.allById('final-value').find((element) => element.dataset['card'] === VOTES[0])!,
+      ann.allById('decide-card').find((element) => element.dataset['card'] === VOTES[1])!,
     )
 
     expect(calls).toEqual([
@@ -209,7 +209,7 @@ describe('what the room tells Umami (docs/v9/ARCHITECTURE.md, Measurement; rule 
       seat.allById('card').find((element) => element.dataset['card'] === '5')!
     await ann.click(card(ann))
     await ben.click(card(ben))
-    await ann.click(ann.byId('reveal'))
+    await ann.click(ann.byId('centre-reveal'))
 
     expect(calls.map(([event, data]) => [event, data['how'] ?? data['consensus']])).toEqual([
       ['room_joined', undefined],

@@ -104,7 +104,7 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `key-hint` | the badge with a card's key on a card of the hand, only while the keyboard is in use (decoration, `aria-hidden`) |
 | `card` | one card of the hand; `data-card` is its label; `aria-pressed` for your vote |
 | `clear-vote` | button: take your vote back |
-| `reveal` | button: reveal the cards |
+| `reveal` | button of the phone's dock, or of the round bar where the felt has none: reveal the cards (else `centre-reveal`) |
 | `confirm-reveal` | dialog: players are still thinking |
 | `reveal-confirm`, `reveal-cancel` | buttons: reveal anyway, keep voting |
 | `missing` | who is still thinking, 20 s into a round |
@@ -112,19 +112,21 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `poke` | button: poke that seat |
 | `countdown` | the ring: the automatic reveal is coming |
 | `cancel-reveal` | button: stop it |
-| `result`, `result-card` | the votes after the reveal, one per card; `data-card`. In the Room sheet `result` is the segment's body once revealed, and a card is `[data-face]` of the table's result card |
+| `result` | the votes after the reveal: the table's result card, and in the Room sheet the segment's body; a played card is `[data-face]` in it |
 | `result-summary` | the average and the decision, the first line of the result card in the Room sheet (not under the table, where the felt says them) |
-| `final-values` | the row of cards that can be the final value |
+| `final-values` | in the phone's Room sheet: the row of cards that can be the final value |
 | `final-value` | one of them; `data-card` |
-| `final-value-result` | the topic's final value; `data-card` |
-| `revote` | button: vote again on the same topic |
-| `next-topic` | button: close this topic and move on |
+| `final-value-result` | the line on the felt once the topic is decided; `data-card` is the final value |
+| `revote` | button of the round bar or the phone's menu: vote again on the same topic, where the felt does not offer it (`centre-revote`) |
+| `next-topic` | button of the round bar or the phone's dock: close this topic and move on, where the felt does not offer it (`centre-next`) |
 | `centre-reveal` | button in the table's centre while people vote: reveal the cards; disabled with no vote in |
 | `centre-cancel` | button in the table's centre during the countdown: stop the automatic reveal |
 | `centre-reset` | the quiet button under it: start the round again |
 | `centre-revote` | button of the table after the reveal: vote again on the same topic |
 | `centre-next` | button of the table after the reveal: close this topic and move on |
 | `decide` | group of buttons of the table after the reveal: the cards to decide on, one button each |
+| `decide-card` | one of them, and one of the other cards in the open menu; `data-card` |
+| `decide-other` | button after them: opens the rest of the deck's numbered cards |
 | **Topics** (the panel) | |
 | `topic-queue` | the panel's content; a CSV file may be dropped anywhere on it |
 | `topic-paste` | field: new topics, one per line; Enter adds them |

@@ -35,10 +35,11 @@ test('thirty players in one room vote and reveal', async ({ room }) => {
     await reveal(first, CROWD)
     await expectRevealed(first.page)
     await expect(first.page.locator('[data-testid=seat][data-state=revealed]')).toHaveCount(CROWD)
+    const result = first.page.getByTestId('result')
     for (const label of cards)
       await expect(
-        first.page.locator(`[data-testid=result-card][data-card="${label}"]`),
-      ).toContainText('10 votes')
+        result.getByRole('row').filter({ has: first.page.locator(`[data-face="${label}"]`) }),
+      ).toContainText('10')
 
     // Every socket seat was sent the reveal, with all thirty cards.
     for (const seat of crowd) {

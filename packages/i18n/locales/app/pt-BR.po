@@ -683,6 +683,10 @@ msgstr "Rodada {no}"
 msgid "This page is out of date. Reload it to continue."
 msgstr "Esta página está desatualizada. Recarregue para continuar."
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Other…"
+msgstr "Outra…"
+
 #: ../../apps/room/src/shell/status.tsx
 msgid "You have no seat in this room"
 msgstr "Você não tem lugar nesta sala"

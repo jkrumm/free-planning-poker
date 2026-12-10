@@ -8,15 +8,15 @@ import { ArrowRight, Eye, Undo2 } from 'lucide-react'
 import { useRoomContext } from '../../shell/room-context.tsx'
 import { tableView } from '../../own-view.ts'
 import { useRoomClock } from '../../shell/use-room-clock.ts'
-import { MissingSeats, TableResult } from './after-the-first-seat.ts'
+import { MissingSeats } from './after-the-first-seat.ts'
 import { RevealConfirm } from './reveal-confirm.tsx'
 import { Elapsed, RevealCountdown, RoundTimer } from './round-clocks.tsx'
 import { TopicTitle } from './topic-title.tsx'
 import { usePoked, useRoundVoice } from './use-round-voice.ts'
 
 /**
- * The round bar under the table (docs/v9/UX.md, Flows, A round): the topic, the meter, who is missing, the reveal and
- * what follows it. Every seat runs it, a spectator's included.
+ * The round bar under the table (docs/v9/UX.md, Flows, A round): the topic, the meter, who is missing and, where the
+ * felt on screen does not hold them, the reveal and what follows it. Every seat runs it, a spectator's included.
  */
 export function RoundBar() {
   const { view } = useRoomContext()
@@ -25,7 +25,7 @@ export function RoundBar() {
 
 function Bar(props: { readonly view: View }) {
   const { t } = useLingui()
-  const { state, run } = useRoomContext()
+  const { state, run, feltSteps } = useRoomContext()
   const { view } = props
   const round = currentRound(view)
   const topic = activeTopicOf(view)
@@ -39,7 +39,8 @@ function Bar(props: { readonly view: View }) {
   usePoked()
   const roundNo = round.no
   const id = round.id
-  const next = (
+  const hasSteps = voting ? own?.voted === true || !feltSteps.reveal : !feltSteps.next
+  const next = !hasSteps ? null : (
     <div className="ms-auto flex flex-wrap items-center justify-end gap-2 pointer-coarse:gap-y-4">
       {voting ? (
         <>
@@ -52,15 +53,17 @@ function Bar(props: { readonly view: View }) {
               {t`Take back my vote`}
             </Button>
           ) : null}
-          <Button
-            variant="primary"
-            data-testid="reveal"
-            disabled={!status.canReveal}
-            onClick={() => void run({ type: 'poker.reveal', payload: { round: id } })}
-          >
-            <Eye aria-hidden className="size-icon" />
-            {t`Reveal cards`}
-          </Button>
+          {feltSteps.reveal ? null : (
+            <Button
+              variant="primary"
+              data-testid="reveal"
+              disabled={!status.canReveal}
+              onClick={() => void run({ type: 'poker.reveal', payload: { round: id } })}
+            >
+              <Eye aria-hidden className="size-icon" />
+              {t`Reveal cards`}
+            </Button>
+          )}
         </>
       ) : (
         <>
@@ -110,7 +113,6 @@ function Bar(props: { readonly view: View }) {
             {next}
           </div>
           {status.missing ? <MissingSeats voters={voters} /> : null}
-          {voting ? null : <TableResult round={round} topic={topic} />}
         </section>
         <RevealConfirm round={round} thinking={status.thinking} />
       </Card>

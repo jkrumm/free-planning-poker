@@ -243,7 +243,7 @@ describe('what the browser reports (docs/v9/ARCHITECTURE.md, Measurement; invari
       await world.advance(60_000)
       await ann.click(handCard(ann, MARK.voteA))
       await ben.click(handCard(ben, MARK.voteB))
-      await ann.click(ann.byId('reveal'))
+      await ann.click(ann.byId('centre-reveal'))
       for (const marker of Object.values(MARK)) expect(last).toContain(marker)
 
       const page = new EventTarget()

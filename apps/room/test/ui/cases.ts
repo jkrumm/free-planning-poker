@@ -107,6 +107,7 @@ export const ROUND_STATES: Readonly<
   timer: { scenario: '9-voting', timer: 42 },
   revealed: { scenario: '9-split-reveal' },
   'revealed-expanded': { scenario: '9-split-reveal' },
+  'decide-other': { scenario: '9-split-reveal' },
 }
 
 const ROUND_READY: Readonly<
@@ -116,11 +117,18 @@ const ROUND_READY: Readonly<
   keys: { ready: 'key-hint', key: 'ArrowRight', phone: null },
   // On a phone who is missing stands above the people, and the votes open from the strip's outcome.
   missing: { ready: 'missing', phone: { click: 'phone-people', ready: 'missing' } },
-  confirm: { ready: 'confirm-reveal', click: 'reveal' },
+  // The felt's button; on a phone the dock's.
+  confirm: {
+    ready: 'confirm-reveal',
+    click: 'centre-reveal',
+    phone: { ready: 'confirm-reveal', click: 'reveal' },
+  },
   'auto-reveal': { ready: 'countdown' },
   timer: { ready: 'timer' },
   revealed: { ready: 'result', phone: { ready: 'phone-outcome' } },
   'revealed-expanded': { ready: 'result', press: 'Expand the result' },
+  // The rest of the deck, in the menu behind "Other…"; on a phone the dock's.
+  'decide-other': { ready: 'decide-card', click: 'decide-other' },
 }
 
 const round = (name: string): State => ({
@@ -320,6 +328,9 @@ const SHOTS: readonly Case[] = [
   shot('room--9-split-reveal', 1280, 'light', 'en'),
   shot('room--9-split-reveal', 1920, 'dark', 'en'),
   shot('room--9-settled', 360, 'dark', 'en'),
+  /** The open menu with the rest of the deck, under the felt and in a phone's dock: light says it. */
+  shot('round--decide-other', 360, 'light', 'en'),
+  shot('round--decide-other', 1280, 'light', 'en'),
   /** The result card widened over the felt: a wide box only. */
   shot('round--revealed-expanded', 1280, 'light', 'en'),
   /** A wall screen: the table grows with the window and the round bar stays compact and centred under it. */
@@ -338,7 +349,10 @@ const SHOTS: readonly Case[] = [
   /** A person alone at the table: the invitation stands over the lone seat, which the felt keeps room for. */
   shot('access--empty-table', 1024, 'light', 'en'),
   ...Object.keys(ROUND_STATES)
-    .filter((name) => ROUND_READY[name]?.press === undefined && name !== 'keys')
+    .filter(
+      (name) =>
+        ROUND_READY[name]?.press === undefined && name !== 'keys' && name !== 'decide-other',
+    )
     .flatMap((name) =>
       ([360, 1280] as const).flatMap((width) =>
         THEMES.map((theme) => shot(`round--${name}`, width, theme, 'en')),

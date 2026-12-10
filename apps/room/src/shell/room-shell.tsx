@@ -32,7 +32,12 @@ import {
 import { usePanelState } from './panel-rail/use-panel-state.ts'
 import { PhoneFrame } from './phone-frame.tsx'
 import { contributions, useFeatures } from './registry.ts'
-import { type CommandGate, RoomContextProvider, type RoomContextValue } from './room-context.tsx'
+import {
+  type CommandGate,
+  NO_FELT_STEPS,
+  RoomContextProvider,
+  type RoomContextValue,
+} from './room-context.tsx'
 import { OPEN_STATUSES, SHELL_SCREENS } from './status.tsx'
 import { useRoom } from './use-room.ts'
 
@@ -133,6 +138,7 @@ export function RoomShell(props: {
   const [paletteOpen, setPaletteOpen] = useState(false)
   // What is not part of the first seat is mounted and fetched once the content is on screen (deferred.tsx).
   const [drawn, setDrawn] = useState(false)
+  const [feltSteps, setFeltSteps] = useState(NO_FELT_STEPS)
   const [keys, setKeys] = useState(false)
   const { announce, region } = useAnnouncer()
   const { timers } = env.ports
@@ -255,6 +261,8 @@ export function RoomShell(props: {
     setPrefs,
     announce,
     layout,
+    feltSteps,
+    setFeltSteps,
     openSettings,
     openPanel: (id) => {
       if (id === 'settings') return openSettings()

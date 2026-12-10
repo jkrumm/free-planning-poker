@@ -150,7 +150,7 @@ describe('the Insights panel (docs/v9/UX.md, Insights)', () => {
     await voteAs(ben, '5')
     // A unanimous reveal carries `poker.revealed` and `topic.decided` together. The room stores the round behind the
     // event, so the panel reads at 500, 1500 and 5000 ms after it: three reads, not six.
-    await ann.click(ann.byId('reveal'))
+    await ann.click(ann.byId('centre-reveal'))
     expect(ann.byId('final-value-result').dataset['card']).toBe('5')
     await world.advance(10_000)
     expect(ann.historyReads).toHaveLength(4)

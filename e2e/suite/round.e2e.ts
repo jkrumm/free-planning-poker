@@ -13,6 +13,7 @@ import {
   everyone,
   ownSeat,
   reveal,
+  roundStep,
   round,
   test,
   vote,
@@ -84,7 +85,7 @@ test('a spectator edits the topic, reveals, re-votes, settles on the table and m
   await vote(b, '8')
   await reveal(watcher, 2)
   await everyone(seats, ({ page }) => expectRevealed(page))
-  await watcher.page.getByTestId('revote').click()
+  await roundStep(watcher.page, 'revote').click()
   await everyone(seats, ({ page }) => expectVoting(page))
 
   await vote(a, '3')
@@ -99,7 +100,7 @@ test('a spectator edits the topic, reveals, re-votes, settles on the table and m
   await everyone(seats, ({ page }) =>
     expect(page.getByTestId('final-value-result')).toHaveAttribute('data-card', '8'),
   )
-  await watcher.page.getByTestId('next-topic').click()
+  await roundStep(watcher.page, 'next').click()
   await everyone(seats, async ({ page }) => {
     await expectVoting(page)
     await expect(round(page)).toHaveAttribute('data-state', 'voting')

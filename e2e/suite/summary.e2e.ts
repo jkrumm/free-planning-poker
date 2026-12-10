@@ -7,6 +7,7 @@ import {
   expectVoting,
   openPanel,
   reveal,
+  roundStep,
   test,
   vote,
   type Seat,
@@ -51,9 +52,9 @@ test("two decided topics and one without a final value are listed, the Markdown 
   }
   // The first topic is the one every room starts with: no title, estimated from the first round.
   await play(['5', '5', '5'])
-  await a.page.getByTestId('next-topic').click()
+  await roundStep(a.page, 'next').click()
   await play(['2', '2', '2'])
-  await a.page.getByTestId('next-topic').click()
+  await roundStep(a.page, 'next').click()
   // A split with no majority for a final value: the topic stays open, and its most played card is 3.
   await play(['3', '3', '8'])
 

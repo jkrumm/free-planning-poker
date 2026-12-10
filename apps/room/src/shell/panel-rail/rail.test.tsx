@@ -114,8 +114,8 @@ describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
     expect(open()).toBe(before + 2)
     expect(badge(ann, 'topics')?.textContent).toContain(`${before + 2} open topics`)
     await ann.click(ann.allById('card').find((card) => card.dataset['card'] === '5')!)
-    await ann.click(ann.byId('reveal'))
-    await ann.click(ann.allById('final-value').find((card) => card.dataset['card'] === '5')!)
+    // The one player's reveal is a consensus, which decides the topic.
+    await ann.click(ann.byId('centre-reveal'))
     expect(open()).toBe(before + 1)
     await ann.unmount()
     await ben.unmount()

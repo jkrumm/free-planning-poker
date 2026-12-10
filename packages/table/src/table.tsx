@@ -314,6 +314,7 @@ function Felt({
   docked = false,
   part = 'all',
   hostCounts = false,
+  hostReveals = false,
   keyHints,
   round,
   playful,
@@ -373,6 +374,14 @@ function Felt({
   })
   // The cards the room is offered to decide on.
   const candidates = decided === null ? result.candidates : []
+  // Every other card of the deck the room can be decided on (one with a number), one step further away.
+  const others =
+    !revealed || decided !== null || messages.decideOther === undefined
+      ? []
+      : round.deck.cards.filter(
+          (card) => card.value !== null && !candidates.some((offer) => offer.label === card.label),
+        )
+  const offered = candidates.length + (others.length === 0 ? 0 : 1)
   const layout = layoutOf({
     size,
     players: ring.length,
@@ -380,7 +389,7 @@ function Felt({
     docked,
     expanded,
     part,
-    settles: { count: candidates.length, grouped: messages.decide !== undefined },
+    settles: { count: offered, grouped: messages.decide !== undefined },
   })
   const wide = layout.mode === 'wide'
   const { table, rail, step, pot, box } = layout
@@ -661,7 +670,16 @@ function Felt({
           ) : result.average === null ? null : (
             <span className={styles.figures}>{messages.average(figure(result.average))}</span>
           )}
-          {decidedLine === null ? null : <span className={styles.decided}>{decidedLine}</span>}
+          {/* The one stack of a consensus shows its card: there the line is empty and only marks the decision. */}
+          {decided === null ? null : (
+            <span
+              className={decidedLine === null ? styles.unseen : styles.decided}
+              data-testid="final-value-result"
+              data-card={decided.label}
+            >
+              {decidedLine}
+            </span>
+          )}
         </p>
       </>
     )
@@ -681,7 +699,7 @@ function Felt({
         </p>
         {/* A docked host's own content in the middle (the invitation) is the next step there: the host's strip still
             reveals, and a phone's felt holds only one of the two. */}
-        {docked && center !== undefined ? null : (
+        {hostReveals || (docked && center !== undefined) ? null : (
           <span className={styles.nextStep}>
             <span className={styles.potActions}>
               {/* Emphasised once nobody is left to wait for: an earlier reveal is the exception. */}
@@ -745,18 +763,45 @@ function Felt({
         {messages.revote}
       </Button>
     ) : null
+  const otherCards =
+    others.length === 0 ? null : (
+      <Menu>
+        <MenuTrigger render={<Button variant="secondary" data-testid="decide-other" />}>
+          {messages.decideOther}
+        </MenuTrigger>
+        <MenuContent>
+          <div className="grid grid-cols-4 gap-1">
+            {others.map((card) => (
+              <MenuItem
+                key={card.label}
+                data-testid="decide-card"
+                data-card={card.label}
+                aria-label={messages.settle(card)}
+                className="justify-center"
+                onClick={() => onIntent({ type: 'settle', card })}
+              >
+                {card.label}
+              </MenuItem>
+            ))}
+          </div>
+        </MenuContent>
+      </Menu>
+    )
   const settles =
-    candidates.length === 0 ? null : messages.decide === undefined ? (
+    offered === 0 ? null : messages.decide === undefined ? (
       <span className={styles.settles}>
         {candidates.map((card) => (
           <Button
             key={card.label}
             variant="secondary"
+            data-testid="decide-card"
+            data-card={card.label}
             onClick={() => onIntent({ type: 'settle', card })}
           >
             {messages.settle(card)}
           </Button>
         ))}
+        {otherCards}
       </span>
     ) : (
       <span className={styles.decide}>
@@ -767,12 +812,15 @@ function Felt({
           {candidates.map((card) => (
             <Button
               key={card.label}
+              data-testid="decide-card"
+              data-card={card.label}
               aria-label={messages.settle(card)}
               onClick={() => onIntent({ type: 'settle', card })}
             >
               {card.label}
             </Button>
           ))}
+          {otherCards}
         </ButtonGroup>
       </span>
     )
@@ -1017,6 +1065,8 @@ function Felt({
             !wide && !revealed && styles.unlit,
             wide && expanded && styles.over,
           )}
+          // The room's suite reads the revealed votes by this id (e2e/TESTIDS.md).
+          data-testid={revealed ? 'result' : undefined}
           inert={!wide && !revealed}
           style={
             {

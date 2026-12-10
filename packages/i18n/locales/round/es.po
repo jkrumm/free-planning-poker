@@ -91,10 +91,6 @@ msgid "Vote a card by its value (type 5, or 1 then 3 for 13)"
 msgstr "Votar por valor (5, o 1 y luego 3 para 13)"
 
 #: ../../apps/room/src/features/round/table-result.tsx
-msgid "{votes, plural, one {{label}: # vote} other {{label}: # votes}}"
-msgstr "{votes, plural, one {{label}: # voto} many {{label}: # votos} other {{label}: # votos}}"
-
-#: ../../apps/room/src/features/round/table-result.tsx
 msgid "Set the final value"
 msgstr "Fijar el valor final"
 
