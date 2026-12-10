@@ -25,6 +25,7 @@ function render(
   center?: string,
   part?: 'all' | 'felt' | 'dock',
   keyHints?: ReadonlyMap<string, string>,
+  hostCounts = false,
 ) {
   const html = renderToStaticMarkup(
     <PokerTable
@@ -39,6 +40,7 @@ function render(
       center={center}
       part={part}
       {...(keyHints === undefined ? {} : { keyHints })}
+      {...(hostCounts ? { hostCounts } : {})}
     />,
   )
   const page = new Window()
@@ -300,13 +302,24 @@ describe('a table says a thing once', () => {
     expect(buttons(document, MESSAGES.cancel)).toHaveLength(1)
   })
 
-  test('a phone’s felt counts votes to a reader only: the host’s strip shows the count', () => {
-    const line = frame('9-countdown', 'felt').querySelector('[aria-live="polite"]')!
-    // Elements of their own, hidden by the stylesheet, which this tier does not load: the count and the countdown.
-    const [counted, spoken] = Array.from(line.childNodes)
-    expect(counted?.nodeName).toBe('SPAN')
-    expect(counted?.textContent).toBe(MESSAGES.progress({ voted: 7, players: 8 }))
-    expect(spoken?.nodeName).toBe('SPAN')
+  test('where the host counts the votes (a phone) the felt says the count to a reader only', () => {
+    const { view, now } = lastFrames.get('9-countdown')!
+    const counted = (hostCounts: boolean) =>
+      render(
+        view,
+        now,
+        CONTAINERS[1],
+        true,
+        MESSAGES,
+        undefined,
+        'felt',
+        undefined,
+        hostCounts,
+      ).querySelector('[aria-live="polite"]')!.childNodes[0]!
+    expect(counted(true).textContent).toBe(MESSAGES.progress({ voted: 7, players: 8 }))
+    // An element of its own, hidden by the stylesheet, which this tier does not load; a tablet's felt shows the words.
+    expect(counted(true).nodeName).toBe('SPAN')
+    expect(counted(false).nodeName).toBe('#text')
   })
 
   test('the break card is a drawn glyph, not the emoji', () => {
