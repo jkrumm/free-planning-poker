@@ -17,6 +17,16 @@ test('leaks', () => {
   for (;;) kept.push(Buffer.alloc(8 * 1024 * 1024, 1))
 })`,
   )
+  // Each memory reserves about 4 GiB of address space and touches a page; the wait lets the guard's timer read it.
+  writeFileSync(
+    join(directory, 'wasm.test.ts'),
+    `import { expect, test } from 'bun:test'
+test('reserves', async () => {
+  const kept = [new WebAssembly.Memory({ initial: 1 }), new WebAssembly.Memory({ initial: 1 })]
+  await Bun.sleep(500)
+  expect(kept).toHaveLength(2)
+})`,
+  )
   writeFileSync(
     join(directory, 'small.test.ts'),
     `import { expect, test } from 'bun:test'
@@ -47,6 +57,12 @@ test('a test that leaks is stopped, and the message names the limit', async () =
   expect(output).toContain('over its limit of 384 MiB')
   expect(output).toContain('FPP_TEST_MEM_LIMIT_MIB')
   expect(output).not.toContain('pass')
+})
+
+test('memory a test only reserves, as a WebAssembly module does, is not counted', async () => {
+  const { code, output } = await run('wasm.test.ts', 1024)
+  expect(output).toContain('1 pass')
+  expect(code).toBe(0)
 })
 
 test('a test within the limit runs as it did', async () => {

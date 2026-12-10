@@ -27,20 +27,16 @@ if (isMainThread) {
   worker.unref()
 } else {
   const { workerData } = await import('node:worker_threads')
-  const { memoryUsage } = await import('bun:jsc')
   const limitMib = (workerData as { limitMib: number }).limitMib
   setInterval(() => {
-    const residentMib = Math.round(process.memoryUsage.rss() / MIB)
-    const committedMib = Math.round(memoryUsage().currentCommit / MIB)
-    // macOS compresses a leak out of the resident set under memory pressure, which is how a 57 GiB footprint looked to
-    // `ps` on 2026-12-08, so there the larger of the two counts. Elsewhere only the resident set counts: the larger of the
-    // two read 4312 MiB for the site's tests in CI, and the same tier, builds included, peaks at 1.2 GiB resident on the mini.
-    const usedMib =
-      process.platform === 'darwin' ? Math.max(residentMib, committedMib) : residentMib
+    // On macOS Bun's `rss` is the physical footprint, which includes what the system compressed (`ps` does not, and showed
+    // little of the 57 GiB of 2026-12-08). Do not count `bun:jsc`'s `currentCommit`: it holds address space that is only
+    // reserved, about 4 GiB for each WebAssembly memory, so one that loads Pagefind is over any limit.
+    const usedMib = Math.round(process.memoryUsage.rss() / MIB)
     if (usedMib <= limitMib) return
     writeSync(
       2,
-      `\nerror: the test process (pid ${process.pid}) uses ${usedMib} MiB (resident ${residentMib}, committed ${committedMib}), over its limit of ${limitMib} MiB (FPP_TEST_MEM_LIMIT_MIB, scripts/test-memory-guard.ts). It is stopped. A failing matcher on a DOM node, a loop or a listener that grows is the usual cause.\n`,
+      `\nerror: the test process (pid ${process.pid}) uses ${usedMib} MiB, over its limit of ${limitMib} MiB (FPP_TEST_MEM_LIMIT_MIB, scripts/test-memory-guard.ts). It is stopped. A failing matcher on a DOM node, a loop or a listener that grows is the usual cause.\n`,
     )
     process.kill(process.pid, 'SIGKILL')
   }, POLL_MS)
