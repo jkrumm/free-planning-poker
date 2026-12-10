@@ -8,15 +8,35 @@ import { SCENARIOS } from '@fpp/table/scenarios'
 const WIDTHS = [360, 1280, 1920] as const
 /** The tablets of the owner's second verdict (docs/v9/evidence/room-verdict-2.md): 768 by 1024 upright, 1024 by 768 and 1180 by 820 on their side. */
 export const TABLET_WIDTHS = [768, 1024, 1180] as const
-export type Width = (typeof WIDTHS)[number] | (typeof TABLET_WIDTHS)[number]
+/** The rest of the layout matrix (docs/v9/evidence/room-layout.md): a tall phone, a phone on its side, an iPad upright, a 1440 laptop. */
+const MATRIX_WIDTHS = [390, 820, 844, 1440] as const
+export type Width =
+  | (typeof WIDTHS)[number]
+  | (typeof TABLET_WIDTHS)[number]
+  | (typeof MATRIX_WIDTHS)[number]
 /** The containers of the arena's scenarios (`@fpp/table/scenarios`, CONTAINERS), by width; a tablet's are its screen's. */
 export const HEIGHTS: Readonly<Record<Width, number>> = {
   360: 640,
+  390: 844,
   768: 1024,
+  820: 1180,
+  844: 390,
   1024: 768,
   1180: 820,
   1280: 800,
+  1440: 900,
   1920: 1080,
+}
+
+/** The viewports of the layout matrix, narrowest first (docs/v9/evidence/room-layout.md). */
+export const MATRIX: readonly Width[] = [360, 390, 844, 768, 1024, 820, 1180, 1280, 1440, 1920]
+/** The round's states of the matrix: people vote, the cards are up, the room has decided. */
+export const MATRIX_STATES = ['round--voting-9', 'round--revealed', 'round--decided'] as const
+
+/** The room's layout a window of this size gets: a phone held on its side is narrow however wide it is (shell/layout.ts). */
+export function layoutFor(width: number, height: number): 'wide' | 'regular' | 'narrow' {
+  if (height <= 430 && width > height && width <= 932) return 'narrow'
+  return width >= 1100 ? 'wide' : width >= 700 ? 'regular' : 'narrow'
 }
 
 export type Theme = 'light' | 'dark'
@@ -106,6 +126,8 @@ export const ROUND_STATES: Readonly<
   'auto-reveal': { scenario: '9-countdown' },
   timer: { scenario: '9-voting', timer: 42 },
   revealed: { scenario: '9-split-reveal' },
+  /** The split round decided on 8. */
+  decided: { scenario: '9-settled' },
   'revealed-expanded': { scenario: '9-split-reveal' },
   'decide-other': { scenario: '9-split-reveal' },
 }
@@ -126,6 +148,7 @@ const ROUND_READY: Readonly<
   'auto-reveal': { ready: 'countdown' },
   timer: { ready: 'timer' },
   revealed: { ready: 'result', phone: { ready: 'phone-outcome' } },
+  decided: { ready: 'final-value-result', phone: { ready: 'phone-outcome' } },
   'revealed-expanded': { ready: 'result', press: 'Expand the result' },
   // The rest of the deck, in the menu behind "Other…"; on a phone the dock's.
   'decide-other': { ready: 'decide-card', click: 'decide-other' },
@@ -345,6 +368,16 @@ const SHOTS: readonly Case[] = [
     ['round--voting-9', 'round--voting-30', 'round--revealed', 'rail--people'].map((name) =>
       shot(name, width, 'light', 'en'),
     ),
+  ),
+  /** The layout matrix: every viewport in every state of the round, as the evidence shows them (layout.ui.ts). */
+  ...MATRIX.flatMap((width) =>
+    MATRIX_STATES.filter(
+      (name) =>
+        !(
+          (name !== 'round--decided' && [360, 768, 1024, 1180, 1280, 1920].includes(width)) ||
+          (name === 'round--decided' && (width === 360 || width === 1280))
+        ),
+    ).map((name) => shot(name, width, 'light', 'en')),
   ),
   /** A person alone at the table: the invitation stands over the lone seat, which the felt keeps room for. */
   shot('access--empty-table', 1024, 'light', 'en'),
