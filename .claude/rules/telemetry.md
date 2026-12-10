@@ -21,7 +21,7 @@ Telemetry is how a red production is understood without a person watching, and i
 
 ## Why
 
-`docs/v9/ARCHITECTURE.md`, Measurement and Invariants 10, 11; `docs/v9/ENGINEERING.md`, Code patterns (what carries over from v1). `docs/observability.md` describes v1's setup, not this one.
+`docs/v9/ARCHITECTURE.md`, Measurement and Invariants 10, 11; `docs/v9/ENGINEERING.md`, Code patterns (what carries over from v1).
 
 ## The check
 

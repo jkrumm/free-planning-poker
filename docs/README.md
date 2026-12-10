@@ -8,7 +8,6 @@ One line per file under `docs/`. v9 is the contract for `master`; the files mark
 |-|-|
 | `plan/v9/` | the rows factory leads build v9 from, one file per row, done rows under `done/`; wins over `v9/PLAN.md` |
 | `development.md` | toolchain and versions, check tiers, the test kit, boundaries, ports, CI and why it keeps no cache |
-| `error-handling-patterns.md` | `recordError` examples for the v9 facade |
 | `site-look.md` | how the site takes basalt-ui's site profile: layout, header and footer, tokens, theme, scripts, read on reach from `apps/site/AGENTS.md` |
 | `site-content.md` | the rules for the site's comparisons, glossary and guides, read on reach from `apps/site/AGENTS.md` |
 | `img/round.webp` | the recording in the root `README.md`, at most 500 kB (`apps/site/scripts/readme.test.ts`). To record again: `make arena-score ENTRY=table`, take `arena/scores/table/reveal-9-split-reveal.webm` at 12.5 fps and 960 px wide with ffmpeg, drop the blank and fading frames at the start, join the frames with `img2webp -loop 0 -lossy -q 80 -m 6 -d 80`, the last held 3 s |
@@ -61,9 +60,3 @@ One line per file under `docs/`. v9 is the contract for `master`; the files mark
 | `v9/research/r25-astro7-i18n.md` | Astro 7 language routing for a partly translated static site |
 | `v9/research/r26-tracker-browser.md` | tracker access from a browser without a stored credential |
 | `v9/research/r27-effect-by-layer.md` | Effect 4 layer by layer, revisited: why the split holds and what reopens it |
-
-## v1, for reference
-
-| File | Holds |
-|-|-|
-| `observability.md` | v1's OpenTelemetry setup, service names, `recordError` and its severity tree; what v9 carries over is in `v9/ENGINEERING.md`, Code patterns |

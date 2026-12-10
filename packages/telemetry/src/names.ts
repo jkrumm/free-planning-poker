@@ -51,7 +51,14 @@ export const ATTR = {
 } as const
 export type AttrKey = (typeof ATTR)[keyof typeof ATTR]
 
-/** Where an error was caught and how bad it is: the severity tree of docs/observability.md carries over. */
+/**
+ * Where an error was caught and how bad it is, the first line that fits:
+ * - it prevents the app from working: critical
+ * - it blocks a user action (a system error, an auth failure): high
+ * - it is a bug in validation logic, or recoverable and handled (a network issue, a failed query): medium
+ * - it is informational: low
+ * A user's bad input or a business conflict is no error at all (.claude/rules/telemetry.md, Never captured as an error).
+ */
 export const SEVERITIES = ['low', 'medium', 'high', 'critical'] as const
 export type Severity = (typeof SEVERITIES)[number]
 
