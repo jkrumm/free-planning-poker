@@ -65,7 +65,6 @@ function seating(view: View) {
   )
   const ring = [...players.slice(anchor), ...players.slice(0, anchor)]
   return {
-    players,
     ring,
     orderOf: new Map(ring.map((seat, order) => [seat.index, order])),
     watchers: view.seats.filter((seat) => seat.role !== 'player'),
@@ -333,7 +332,7 @@ function Felt({
   const me = ownSeat(view)
   const votes = new Map(round.votes.map((vote) => [vote.seat, vote]))
   const mine = votes.get(view.self)?.card ?? null
-  const { players, ring, orderOf, watchers } = seating(view)
+  const { ring, orderOf, watchers } = seating(view)
   const hand: readonly Card[] = [...round.deck.cards, ...SPECIAL_CARDS]
   const handShown = !revealed && me?.role === 'player'
   const format = useMemo(() => createFormat({ locale: messages.locale }), [messages.locale])
@@ -654,7 +653,9 @@ function Felt({
       </>
     )
   } else {
-    const progress = messages.progress({ voted: round.votes.length, players: players.length })
+    // The round bar's count: a player who is gone without a card is not waited for.
+    const status = roundStatus(view, now)
+    const progress = messages.progress({ voted: status.voted, players: status.voters.length })
     potBody = (
       <>
         <p className={cx(styles.progress, left !== null && styles.counting)} aria-live="polite">
@@ -672,7 +673,7 @@ function Felt({
             <span className={styles.potActions}>
               {/* Emphasised once nobody is left to wait for: an earlier reveal is the exception. */}
               <Button
-                variant={roundStatus(view, now).everyoneVoted ? 'primary' : 'secondary'}
+                variant={status.everyoneVoted ? 'primary' : 'secondary'}
                 size={wide ? 'md' : 'sm'}
                 data-testid="centre-reveal"
                 disabled={round.votes.length === 0}
