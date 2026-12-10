@@ -26,7 +26,7 @@ export type BotPlay = {
   readonly seat: SeatIndex
   readonly card: Card
   readonly again: Card
-  /** Milliseconds after the visitor's first vote of the round. */
+  /** Milliseconds after the round opens. */
   readonly after: number
 }
 

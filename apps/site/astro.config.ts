@@ -44,7 +44,7 @@ export default defineConfig({
     // tables on every collection page (they are .md, which has no component map).
     // Streaming off: an island's server render is renderToString, which writes a Suspense boundary that has resolved
     // into the HTML. Streamed, the table's result card arrives after the shell with an inline script that moves it into
-    // place (a script the page may not carry); components/landing/warm.ts resolves the card's lazy parts first.
+    // place (a script the page may not carry); components/landing/warm.tsx resolves the card's lazy parts first.
     react({ experimentalDisableStreaming: true }),
     basaltAstro({ markdown: { copyLabel: strings.code.copy, copiedLabel: strings.code.copied } }),
     mdx(),
