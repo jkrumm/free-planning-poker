@@ -189,6 +189,31 @@ const withCode = (name: string, ports: ClientPorts, code: string) =>
     code,
   })
 
+describe('the pause after wrong passwords', () => {
+  test('a pause other devices started holds for the right password too, which is not refused', async () => {
+    const w = world(14, PROFILES.calm)
+    const row = w.store.rows.get('1')!
+    w.store.rows.set('1', { ...row, access: 'locked', code: parseAccessCode('blue-sky')! })
+    // Five wrong passwords from each of two devices: ten in a minute pause the room for every address.
+    for (const [n, name] of ['Ada', 'Bo'].entries()) {
+      const client = withCode(name, w.portsFor(n), 'wrong-1')
+      await w.advance(500)
+      for (let attempt = 2; attempt <= 5; attempt += 1) {
+        client.submitCode(`wrong-${attempt}`)
+        await w.advance(500)
+      }
+      client.dispose()
+    }
+
+    const cleo = withCode('Cleo', w.portsFor(2), 'blue-sky')
+    await w.advance(500)
+    const state = cleo.state.getSnapshot()
+    expect(state).toMatchObject({ status: 'locked', codeRefused: false, view: null })
+    expect(state.pausedUntil).toBeGreaterThan(w.clock.now())
+    cleo.dispose()
+  })
+})
+
 describe('everyone enters again', () => {
   test('a removed seat never receives the new password and sends the old one no more', async () => {
     const w = world(13, PROFILES.calm)

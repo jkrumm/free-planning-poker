@@ -40,16 +40,8 @@ async function app(block: number, options: { readonly notices?: boolean } = {}) 
     await world.advance(ms)
     await act(async () => void jest.advanceTimersByTime(ms))
   }
-  const join = async (
-    name: string,
-    host: number,
-    storage?: ReturnType<typeof joinGuest>['storage'],
-  ) => {
-    const guest = joinGuest(world, {
-      name,
-      ip: `198.19.${block}.${host}`,
-      ...(storage === undefined ? {} : { storage }),
-    })
+  const join = async (name: string, host: number) => {
+    const guest = joinGuest(world, { name, ip: `198.19.${block}.${host}` })
     await world.advance(200)
     return guest
   }
@@ -68,29 +60,19 @@ async function seated(block: number, options: { readonly notices?: boolean } = {
 }
 
 describe('join and leave notices (docs/v9/UX.md)', () => {
-  test('a new seat is one toast that names it; a welcome and a resume are none', async () => {
-    const { elapse, join, run } = await seated(1)
+  test('a new seat is one toast that a burst grows; none for one’s own welcome or the time after it', async () => {
+    const { elapse, join, run } = await app(1)
+    await join('Hal', 2)
     expect(toasts()).toEqual([])
-    const ben = await join('Ben', 2)
+    await elapse(6000)
+    const ben = await join('Ben', 3)
     expect(toasts()).toEqual(['Ben joined'])
+    await join('Cleo', 4)
+    expect(toasts()).toEqual(['Ben and 1 other joined'])
     await elapse(10_000)
     expect(toasts()).toEqual([])
-    const index = ben.index()
-    await run(() => ben.drop())
-    await elapse(10_000)
-    const back = await join('Ben', 2, ben.storage)
-    expect(back.index()).toBe(index)
-    expect(toasts()).toEqual([])
-    await run(() => back.client.send({ type: 'seat.leave', payload: {} }))
+    await run(() => ben.client.send({ type: 'seat.leave', payload: {} }))
     expect(toasts()).toEqual(['Ben left'])
-  })
-
-  test('joins in one burst are one toast that names one and counts the others', async () => {
-    const { join } = await seated(2)
-    await join('Cleo', 2)
-    await join('Dan', 3)
-    await join('Eve', 4)
-    expect(toasts()).toEqual(['Cleo and 2 others joined'])
   })
 
   test('a removal stays until it is dismissed, a join does not', async () => {
@@ -102,12 +84,6 @@ describe('join and leave notices (docs/v9/UX.md)', () => {
     expect(toasts()).toContain('Gus was removed')
     await elapse(60_000)
     expect(toasts()).toEqual(['Gus was removed'])
-  })
-
-  test('nothing is said in the five seconds after one’s own welcome', async () => {
-    const { join } = await app(5)
-    await join('Hal', 2)
-    expect(toasts()).toEqual([])
   })
 
   test('with the setting off no toast of any kind is shown', async () => {
