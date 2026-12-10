@@ -4,6 +4,8 @@ seat:
   role: lead
 needs:
   - v9-room-verdict-3
+issue: 6296
+outcome: done
 facts:
   why: |-
     The felt counts round.votes.length of players.length (packages/table/src/table.tsx:658) while the round bar counts roundStatus voters, which leave out a gone player without a card, so the two can show different counts (audit-client.md F7). The owner's third verdict carries the open choice on facts shown twice, so this waits for it.
