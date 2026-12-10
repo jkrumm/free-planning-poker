@@ -42,18 +42,20 @@ export const OPEN_STATUSES: ReadonlySet<ClientStatus> = new Set([
   'draining',
 ])
 
-/** The statuses a seat passes through while it keeps its table: the chip is as wide as the longest of their words. */
+/** The statuses a seat passes through while it keeps its table: a steady chip is as wide as the longest of their words. */
 const IN_PLACE: readonly ClientStatus[] = ['connecting', ...OPEN_STATUSES]
 
 /**
- * The connection in the bar: `data-status` is the client's status, whatever the words say. The words lie in one cell,
- * one shown and the others hidden from eyes and screen readers, so a change moves nothing beside the chip in any language.
+ * The connection in the bar: `data-status` is the client's status, whatever the words say. With `steady` the words lie in
+ * one cell, one shown and the others hidden from eyes and screen readers, so a change moves nothing beside the chip in any
+ * language. Without it the chip is its word alone: a narrow bar has no room to spare and no table under it.
  */
-export function StatusChip() {
+export function StatusChip({ steady }: { readonly steady: boolean }) {
   const { i18n } = useLingui()
   const { state } = useRoomContext()
   const { status } = state
-  const stacked = IN_PLACE.includes(status) ? IN_PLACE : [...IN_PLACE, status]
+  const held = steady ? IN_PLACE : []
+  const stacked = held.includes(status) ? held : [...held, status]
   return (
     <output data-testid="status" data-status={status} className="grid shrink-0">
       {stacked.map((one) => (
