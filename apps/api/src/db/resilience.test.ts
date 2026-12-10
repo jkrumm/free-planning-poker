@@ -1,8 +1,17 @@
 import { expect, test } from 'bun:test'
+import { EffectDrizzleQueryError } from 'drizzle-orm/effect-core'
 import * as Cause from 'effect/Cause'
 import * as Effect from 'effect/Effect'
 import * as Exit from 'effect/Exit'
 import * as Fiber from 'effect/Fiber'
+import {
+  ConnectionError,
+  ConstraintError,
+  SqlError,
+  SqlSyntaxError,
+  StatementTimeoutError,
+  UnknownError,
+} from 'effect/sql/SqlError'
 import { TestClock } from 'effect/testing'
 import { serialQueue } from '../core/serial-queue.ts'
 import {
@@ -10,49 +19,21 @@ import {
   DbUnavailable,
   type DbError,
   guarded,
-  isConnectionError,
   retryBriefly,
   retryWhileDown,
 } from './resilience.ts'
 
-const wrapped = (cause: unknown) => Object.assign(new Error('Failed query: select 1'), { cause })
+/** A Drizzle query error as the pool raises it: its cause is a Cause whose failure is `effect/sql`'s SqlError. */
+const queryFailed = (reason: SqlError['reason']) =>
+  new EffectDrizzleQueryError({
+    query: 'select 1',
+    params: [],
+    cause: Cause.fail(new SqlError({ reason })),
+  })
 
-/** A Drizzle query error as the pool's `effect/sql` raises it: its cause is a Cause whose failure is a SqlError. */
-const queryFailed = (reason: unknown) => ({
-  _tag: 'EffectDrizzleQueryError',
-  message: 'Failed query: select 1',
-  cause: {
-    reasons: [{ _tag: 'Fail', error: { _tag: 'SqlError', message: 'query failed', reason } }],
-  },
-})
-
-test('an outage is told apart from a bug, through the causes Drizzle wraps the driver in', () => {
-  const outages = [
-    { code: 'ECONNRESET' },
-    { code: 'ECONNREFUSED' },
-    { code: '08006' },
-    { code: '57P01' },
-    { code: '57014' },
-  ]
-  for (const cause of outages) expect(isConnectionError(wrapped(cause))).toBe(true)
-  const bugs = [{ code: '23505' }, { code: '42P01' }, new TypeError('x is undefined'), 'a string']
-  for (const cause of bugs) expect(isConnectionError(wrapped(cause))).toBe(false)
-})
-
-test('an effect/sql failure is an outage when its reason is a lost connection, and a bug otherwise', () => {
-  expect(
-    isConnectionError(queryFailed({ _tag: 'ConnectionError', message: 'connection refused' })),
-  ).toBe(true)
-  expect(
-    isConnectionError(queryFailed({ _tag: 'StatementTimeoutError', message: 'statement timeout' })),
-  ).toBe(true)
-  expect(
-    isConnectionError(queryFailed({ _tag: 'ConstraintError', message: 'duplicate key' })),
-  ).toBe(false)
-  expect(isConnectionError(queryFailed({ _tag: 'SqlSyntaxError', message: 'syntax error' }))).toBe(
-    false,
-  )
-})
+/** The reason of a failure the driver has no class for: its cause carries the SQLSTATE or the socket's code. */
+const coded = (code: string) =>
+  new UnknownError({ cause: Object.assign(new Error(code), { code }) })
 
 /** The failure of an effect that failed (a defect squashes to its value), or a test failure when it did not. */
 const failureOf = async <E>(effect: Effect.Effect<unknown, E>) => {
@@ -61,15 +42,32 @@ const failureOf = async <E>(effect: Effect.Effect<unknown, E>) => {
   return Cause.squash(exit.cause)
 }
 
-test('guarded sorts a database defect by its kind: a lost connection is an outage, any other statement failure a bug', async () => {
-  const lost = queryFailed({ _tag: 'ConnectionError', message: 'connection refused' })
-  const outage = await failureOf(guarded(Effect.die(lost)))
-  expect(outage).toBeInstanceOf(DbUnavailable)
-  expect((outage as DbUnavailable).cause).toBe(lost)
-  const constraint = queryFailed({ _tag: 'ConstraintError', message: 'duplicate key' })
-  const bug = await failureOf(guarded(Effect.die(constraint)))
-  expect(bug).toBeInstanceOf(DbDefect)
-  expect((bug as DbDefect).cause).toBe(constraint)
+test('guarded sorts a database defect by its kind: a lost connection or a cancelled statement is an outage, any other statement failure a bug', async () => {
+  const lost = new Error('connection refused')
+  const outages = [
+    queryFailed(new ConnectionError({ cause: lost })),
+    queryFailed(new StatementTimeoutError({ cause: lost })),
+    ...['08006', '57P01', '57P03', '57014', 'ECONNRESET', 'ECONNREFUSED', 'ENOTFOUND'].map((code) =>
+      queryFailed(coded(code)),
+    ),
+    // A transaction's own statements (begin, commit) fail without Drizzle around them.
+    new SqlError({ reason: new ConnectionError({ cause: lost }) }),
+  ]
+  const bugs = [
+    queryFailed(new ConstraintError({ cause: lost })),
+    queryFailed(new SqlSyntaxError({ cause: lost })),
+    queryFailed(coded('22P02')),
+  ]
+  for (const [failures, kind] of [
+    [outages, DbUnavailable],
+    [bugs, DbDefect],
+  ] as const) {
+    for (const failure of failures) {
+      const sorted = await failureOf(guarded(Effect.die(failure)))
+      expect(sorted).toBeInstanceOf(kind)
+      expect((sorted as DbError).cause).toBe(failure)
+    }
+  }
 })
 
 test('guarded passes an interrupt and a typed error unchanged, and answers any other defect as a bug', async () => {
