@@ -10,6 +10,7 @@ const { railTo } = await import('../../../test/helpers.ts')
 const { ATTR } = await import('@fpp/telemetry/names')
 const { readLogs } = await import('@fpp/telemetry/otlp')
 const { parseDeck } = await import('@fpp/room-core/types')
+const { currentRound } = await import('@fpp/room-core/view')
 const { FEATURES } = await import('../../shell/registry.ts')
 const { defineFeature } = await import('../../shell/feature.ts')
 const { useRoomContext } = await import('../../shell/room-context.tsx')
@@ -225,8 +226,7 @@ describe('what the browser reports (docs/v9/ARCHITECTURE.md, Measurement; invari
       const features = [
         ...FEATURES,
         failing((view) => {
-          const round = view.activity.rounds.find((item) => item.id === view.activity.current)
-          if (round?.state !== 'revealed') return undefined
+          if (currentRound(view).state !== 'revealed') return undefined
           last = secrets(view)
           return last
         }),
