@@ -1,0 +1,3 @@
+kind: Fixed
+body: The room no longer announces that everyone played when a seat never voted; it announces the spread.
+time: 2026-12-10T15:10:16.212024+01:00
