@@ -4,6 +4,8 @@ seat:
   role: lead
 needs:
   - v9-mat-core-rules-once
+issue: 6329
+outcome: done
 facts:
   why: |-
     Outside room-core its rules are written again: currentRound and ownSeat in packages/room-client/src/client.ts three times, in apps/room's room-shell and room-settings (audit-client.md F5); CONNECTING in apps/room/src/shell/use-room.ts:10-26 equals the client's INITIAL (client.ts:151-167, F6); spreadOf in apps/room/src/features/round/round.rules.ts:19-27 is summarize(round).ends (F2); placesLeft in features/topics/topics.rules.ts:11-17 recounts open topics as kernel.evolve.ts:31-32 does (audit-core.md P6).
