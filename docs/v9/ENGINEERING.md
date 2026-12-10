@@ -66,9 +66,9 @@ Ten patterns carry the codebase. Each names the failure it prevents.
 | Messages, not strings | Everything a person reads comes from the message catalogue, with plural rules; numbers and dates go through `Intl`; spacing and alignment use logical properties (`ARCHITECTURE.md`, invariant 18) | a second pass over every component when the second language arrives |
 | One store per room on the client | `@fpp/room-client` owns room state. Components read it through selectors. TanStack Query holds HTTP data only. Preferences go through basalt-ui's `persisted`. No global store library | state in three places, which is v1's hardest bug source |
 
-Carried over from v1 because they work (`docs/observability.md`):
+Carried over from v1 because they work:
 
-- the `recordError(error, { component, action }, severity)` signature with its severity tree
+- the `recordError(error, { component, action }, severity)` signature; its severity tree is the comment on `SEVERITIES` in `packages/telemetry/src/names.ts`
 - the list of what is never captured: user input, business conflicts, WebSocket close 1006
 - the registry of attribute, event and metric names with derived types
 - events as log records with `event.name`
