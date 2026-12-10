@@ -4,6 +4,8 @@ seat:
   role: lead
 needs:
   - v9-mat-rules-callers-room
+issue: 6334
+outcome: done
 facts:
   why: |-
     pendingVote, pending and seq of RoomClientState are read by no app code, only by tests, and pendingVote duplicates what ownVote carries (audit-client.md F12).
