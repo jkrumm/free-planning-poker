@@ -162,7 +162,10 @@ for (const seats of SEAT_COUNTS) {
           const kicks = page.getByTestId('panel-sheet').getByTestId('kick')
           await expect(kicks.first()).toBeVisible()
           for (const kick of (await kicks.all()).slice(0, 4)) {
-            await kick.evaluate((element) => element.scrollIntoView({ block: 'center' }))
+            // At once: a smooth scroll still under way moves the button away from the probes.
+            await kick.evaluate((element) =>
+              element.scrollIntoView({ block: 'center', behavior: 'instant' }),
+            )
             await tappable(kick, `${name} kick`)
           }
           await dismiss(page)
