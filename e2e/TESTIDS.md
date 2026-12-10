@@ -123,8 +123,8 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `centre-reveal` | button in the table's centre while people vote: reveal the cards; disabled with no vote in |
 | `centre-cancel` | button in the table's centre during the countdown: stop the automatic reveal |
 | `centre-reset` | the quiet button under it: start the round again |
-| `centre-revote` | button of the table after the reveal: vote again on the same topic |
-| `centre-next` | button of the table after the reveal: close this topic and move on |
+| `centre-revote` | button of the whole table after the reveal (the arena and the landing page; the room's felt has none, see `revote`): vote again on the same topic |
+| `centre-next` | button of the whole table after the reveal (the arena and the landing page; the room's felt has none, see `next-topic`): close this topic and move on |
 | `decide` | group of buttons of the table after the reveal: the cards to decide on, one button each |
 | `decide-card` | one of them, and one of the other cards in the open menu; `data-card` |
 | `decide-other` | button after them: opens the rest of the deck's numbered cards |
