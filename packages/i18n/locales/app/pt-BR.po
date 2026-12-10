@@ -260,6 +260,7 @@ msgid "spectator"
 msgstr "espectador"
 
 #: ../../apps/room/src/shell/people-rail.tsx
+#: ../../apps/room/src/shell/seat-switch.tsx
 msgid "All {max} player seats are taken, so you watch as a spectator. Become a player when a seat is free."
 msgstr "Os {max} lugares de jogador estão ocupados, então você assiste como espectador. Vire jogador quando houver um lugar livre."
 

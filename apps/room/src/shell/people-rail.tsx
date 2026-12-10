@@ -14,7 +14,7 @@ import { Check, LogOut, UserMinus } from 'lucide-react'
 import { useState } from 'react'
 import { tableView } from '../own-view.ts'
 import { useNameRule } from './name-rule.tsx'
-import { SWAP_LABEL, swapRole } from './role.ts'
+import { noSeatFree, SWAP_LABEL, swapRole } from './role.ts'
 import { useRoomContext } from './room-context.tsx'
 import { useRename } from './use-rename.ts'
 
@@ -181,10 +181,9 @@ function OwnSeat() {
     setName(self.name)
   }
   if (self === undefined || view === null) return null
-  const players = view.seats.filter((seat) => seat.role === 'player').length
-  // The room's limit of players (docs/v9/ARCHITECTURE.md, Room model): the next one is seated as a spectator.
+  // The room's limit of players: the next one is seated as a spectator.
   const max = LIMITS.players
-  const seatedAsSpectator = self.role === 'spectator' && players >= max
+  const seatedAsSpectator = noSeatFree(view, self)
   return (
     <div className="flex flex-col gap-3 border-t border-border px-2 pt-3">
       {seatedAsSpectator ? (

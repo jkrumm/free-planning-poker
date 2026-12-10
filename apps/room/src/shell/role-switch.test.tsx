@@ -5,6 +5,7 @@ import type { Tab } from '../../test/helpers.ts'
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
 const { press, table, cardOf, pressed } = await import('../../test/helpers.ts')
+const { ADDRESS, createWorld, joinGuest, openSeat } = await import('../../test/harness.tsx')
 
 beforeAll(registerDom)
 afterAll(unregisterDom)
@@ -44,4 +45,31 @@ test('W swaps between player and spectator, and the palette lists the swap for t
   await press(world, 'w')
   expect(ann.byId('hand-role').textContent).toBe('Spectate')
   await close()
+})
+
+test("at a full table the hand's Play says why nobody can take a card", async () => {
+  const world = createWorld()
+  const BLOCK = 73
+  const first = await openSeat(world, {
+    path: `/room/${ADDRESS}`,
+    ip: `198.18.${BLOCK}.1`,
+    profile: 'Ann',
+  })
+  const others = Array.from({ length: 29 }, (_, index) =>
+    joinGuest(world, { name: `Guest ${index}`, ip: `198.19.${BLOCK}.${index + 2}` }),
+  )
+  await world.advance(2_000)
+  const late = await openSeat(world, {
+    path: `/room/${ADDRESS}`,
+    ip: `198.18.${BLOCK}.40`,
+    profile: 'Ben',
+  })
+  expect(late.byId('hand-role').textContent).toBe('Play')
+
+  await late.click(late.byId('hand-role'))
+  expect(late.byId('room-notice').textContent).toContain('All 30 player seats are taken')
+
+  await late.unmount()
+  for (const other of others) other.client.dispose()
+  await first.unmount()
 })

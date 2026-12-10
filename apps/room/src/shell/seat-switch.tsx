@@ -1,8 +1,9 @@
+import { LIMITS } from '@fpp/room-core/types'
 import { currentRound } from '@fpp/room-core/view'
 import { useLingui } from '@lingui/react/macro'
 import { Button } from 'basalt-ui/ui/button'
 import { Armchair, Play } from 'lucide-react'
-import { swapRole } from './role.ts'
+import { noSeatFree, swapRole } from './role.ts'
 import { useRoomContext } from './room-context.tsx'
 
 /**
@@ -20,7 +21,10 @@ export function SeatSwitch(props: { readonly narrow: boolean }) {
   // A spectator's switch stands among the cards while people vote, and in the reactions' row once they are up.
   const compact = props.narrow && (playing || currentRound(view).state === 'revealed')
   const Icon = playing ? Armchair : Play
-  const swap = () => swapRole(room)
+  // At a full table the press says why, as People does: the server's refusal alone names no reason.
+  const max = LIMITS.players
+  const full = t`All ${max} player seats are taken, so you watch as a spectator. Become a player when a seat is free.`
+  const swap = () => (noSeatFree(view, self) ? room.showNotice(full) : swapRole(room))
   return compact ? (
     <Button shape="icon" aria-label={label} data-testid="hand-role" onClick={swap}>
       <Icon aria-hidden />
