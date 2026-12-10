@@ -1,0 +1,29 @@
+title: "The round says each thing once: no tally, no value chips and no second Reveal in the bar, and Decide offers any card, not only the suggested ones"
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-room-verdict-3
+  - v9-mat-felt-count
+facts:
+  why: |-
+    The owner's third verdict on the room (Issue 6085, 2026-12-10, "changes", relayed by the orchestrator on his word; docs/v9/evidence/room-verdict-3.md, section Verdict), note 8 and open choice 1: note 8: "Recommending 8 to decide was right in my case, but picking any other value should also be possible with a smooth UX." Choice 1 (facts shown twice or thrice) read from his notes: take B (drop the tally and the final-value row), and drop the second Reveal in the bar where the felt already holds it (his screenshot, docs/v9/evidence/room-verdict-3-note-1.png), under his rule "value once". His overall read: "It really shows throughout we are not achieving optimal rendering for every situation." The room has to be laid out deliberately for every viewport and state, not patched size by size.
+  what: |-
+    apps/room/src/features/round (the round bar: tally, final-value row, Reveal, Vote again, Next topic), packages/table/src/table.tsx and layout.ts (the Decide group under the felt, which offers only the suggested cards), apps/room/src/table-entry.ts, e2e/TESTIDS.md (final-values, final-value, reveal and the centre-* ids), the topic panel's topic-settle (it already sets any card on a decided topic).
+  change: |-
+    1. Red first (owner 2026-12-08): the failing test at the lowest tier that can say the acceptance, committed red, then green (.claude/rules/tests.md).
+    2. Decide offers every card of the deck: the suggested ones stay as they are, and the others are one step away (a "other value" control that opens the deck), with a keyboard path. On the phone the same in the dock.
+    3. Remove the bar's tally line and its row of final-value buttons, and its Reveal where the felt holds one; by the same rule its Vote again and Next topic where the felt holds them. A host whose felt cannot hold the action keeps it (the phone's action bar).
+    4. Keep every journey's id or move it in e2e/TESTIDS.md and the suite in the same change.
+  acceptance: |-
+    - A component test (red first): after a split reveal the room offers each card of the deck as the final value, and choosing a card that was not suggested decides it.
+    - The same test or its neighbour: while voting there is one Reveal control, after the reveal one Vote again and one Next topic, and no tally outside the result card.
+    - Interface shots of the round states at 1280 by 800 and 360 by 640 in the pull request; make check-fast exits 0.
+  decided: |-
+    - Choice 1 is B plus the second Reveal: owner's third verdict, as the orchestrator read it from his notes.
+    - The Votes card before the reveal stays (his note 2; row v9-room-votes-waiting): same reading.
+    - The bar's Vote again and Next topic go too where the felt holds them: lead of Issue 6085, by his "value once" rule. Revert: keep them in the bar.
+    - Dropping the chips and offering any card ship together: the chips are today the only way to decide on a card that is not suggested.
+  not: |-
+    Where the bar sits and how the room is laid out (v9-room-layout). The result card's content. apps/room/src/shell/panel-rail.

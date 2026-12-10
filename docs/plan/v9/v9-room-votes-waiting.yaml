@@ -1,0 +1,22 @@
+title: "The Votes card during voting also lists who has not voted yet"
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-room-verdict-3
+facts:
+  why: |-
+    The owner's third verdict on the room (Issue 6085, 2026-12-10, "changes", relayed by the orchestrator on his word; docs/v9/evidence/room-verdict-3.md, section Verdict), note 2: the Votes card during voting lists who has voted; it should also list who has not voted yet. His overall read: "It really shows throughout we are not achieving optimal rendering for every situation." The room has to be laid out deliberately for every viewport and state, not patched size by size.
+  what: |-
+    packages/table/src/panel.tsx, voters.tsx and result.ts (the card before the reveal), contract.ts (a new optional message), apps/room/src/table-entry.ts and apps/arena/src/messages.ts, all six languages. Who counts as a voter is room-core's roundStatus (a gone player without a card is none, as the bar counts; row v9-mat-felt-count).
+  change: |-
+    1. Red first (owner 2026-12-08): the failing test at the lowest tier that can say the acceptance, committed red, then green (.claude/rules/tests.md).
+    2. Under "voted" the card lists the players still missing, by name, from roundStatus; spectators are in neither list. An empty list is not drawn.
+  acceptance: |-
+    - A table test (red first): with two of five voted the card names the two under voted and the three under not voted; a spectator is in neither.
+    - Shots of the voting state with the card at 1280 by 800, 1024 by 768 and in the phone's sheet; make check-fast exits 0.
+  decided: |-
+    - The card stays before the reveal and gains the second list: owner's note 2.
+  not: |-
+    Poke buttons in the card (they stay in the round bar). The card's place in the layout (v9-room-layout).

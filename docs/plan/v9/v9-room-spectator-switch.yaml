@@ -1,0 +1,22 @@
+title: "Switching between player and spectator is one obvious step, on desktop and phone"
+kind: feature
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-room-layout
+facts:
+  why: |-
+    The owner's third verdict on the room (Issue 6085, 2026-12-10, "changes", relayed by the orchestrator on his word; docs/v9/evidence/room-verdict-3.md, section Verdict), note 4: "Switching to spectator was hard UX." Today the one control is "Become a spectator" at the foot of the People panel (apps/room/src/shell/people-rail.tsx:222-225), on a phone behind the menu and the People sheet. His overall read: "It really shows throughout we are not achieving optimal rendering for every situation." The room has to be laid out deliberately for every viewport and state, not patched size by size.
+  what: |-
+    apps/room/src/shell/people-rail.tsx, the hand's area (table-stage.tsx, phone-frame.tsx), the commands (key and palette), all six languages. v1's control is read first: git grep -n -i spectator origin/v1 -- apps/web/src.
+  change: |-
+    1. Red first (owner 2026-12-08): the failing test at the lowest tier that can say the acceptance, committed red, then green (.claude/rules/tests.md).
+    2. Put the switch where the hand is: a player can sit out from beside the cards, a spectator finds "play" where the cards would be. Keep the People panel's control and add a command in the palette.
+  acceptance: |-
+    - A component test (red first): the switch beside the hand changes the own role and back, without opening a panel.
+    - An interface case at 360 by 640 and 1280 by 800 shows it for both roles; make check-fast exits 0.
+  decided: |-
+    - The role switch moves to the hand's place and stays in People: lead of Issue 6085. Revert: drop the new control.
+  not: |-
+    Changing another seat's role. New roles.

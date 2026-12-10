@@ -1,0 +1,23 @@
+title: "A lost connection moves nothing in the bar, and the speed targets become rules that grow with the suites"
+kind: bug
+seat:
+  role: lead
+lane: ui
+needs:
+  - v9-room-verdict-3
+facts:
+  why: |-
+    The owner's third verdict on the room (Issue 6085, 2026-12-10, "changes", relayed by the orchestrator on his word; docs/v9/evidence/room-verdict-3.md, section Verdict), open choice 2: he did not answer; the recommended A is taken: one row for the layout shift, and the fixed speed targets replaced by a rule that reads the suite's size. His overall read: "It really shows throughout we are not achieving optimal rendering for every situation." The room has to be laid out deliberately for every viewport and state, not patched size by size. Measured in Issue 6085: layout shift 0.00066 on a reconnect (the group at the bar's right widens from 196 to 251 px); check-fast 54 to 65 s against 30, unit step 32 to 38 s against 15 with 1610 tests (1446 before), interface job 157 and 161 s against 150, end-to-end job 93 s against 90.
+  what: |-
+    apps/room/src/shell/status.tsx and the bar, e2e/polish/maturity.e2e.ts, docs/development.md (the targets), docs/v9/evidence/room-maturity.md, scripts/unit-times.ts.
+  change: |-
+    1. The maturity test "a reconnect moves nothing" is the red test. Reserve the status group's width so its words change in place, in all six languages.
+    2. Replace each fixed speed target by a rule per test or per case, set from the measurements of Issue 6085, and say it where the target stands.
+  acceptance: |-
+    - make e2e-polish POLISH=full E2E_ARGS='--grep maturity' passes every test.
+    - docs/development.md names a rule for each former fixed target, with the measurement it comes from.
+    - make check-fast exits 0.
+  decided: |-
+    - Choice 2 is A: the orchestrator's reading of an unanswered choice. Revert: file one row per miss.
+  not: |-
+    Making a suite faster.

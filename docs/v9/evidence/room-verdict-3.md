@@ -303,4 +303,33 @@ New in this Issue:
 
 ## Verdict
 
-Not given yet. **I wait for your verdict**: no default applies, and no note is applied, written as a row or merged before it. When it comes, this section holds it, the pull request or row of every note, and your answer on the rail.
+2026-12-10, the owner, relayed by the orchestrator on his word, on revision 1 of this Spec: **changes**, eleven notes. His overall read: "It really shows throughout we are not achieving optimal rendering for every situation." The room has to be laid out deliberately for every viewport and state, not patched size by size.
+
+![Note 1's screenshot: the iPad Mini in landscape, 1024 by 768, rail closed](room-verdict-3-note-1.png)
+
+The screenshot shows the table kept small in the left half, the right half empty, the round bar as a wide card holding Reveal a second time, and the felt saying "2 von 5" while the bar says "2 von 4". The miscount already has row `v9-mat-felt-count` (Issue 6296).
+
+|Note|What he said, short|What became of it|
+|-|-|-|
+|1|The iPad Mini in landscape wastes the space; the bottom bar looks horrible; make it flexible and mature|Row `v9-room-layout`|
+|2|The Votes card during voting should also list who has not voted|Row `v9-room-votes-waiting`|
+|3|On phones drop the felt's voter count: the cards overlap it|**Applied** in this change: a phone's felt says the count to a screen reader only, the strip above the table shows it (`packages/table/src/table.tsx`; test `table.test.tsx`)|
+|4|Switching to spectator was hard|Row `v9-room-spectator-switch`|
+|5|The phone's bottom bar and spacings|Row `v9-room-layout`|
+|6|The desktop's round bar could move, for example above the Votes card|Row `v9-room-layout`, which decides the place|
+|7|Sounds are a bit loud; very subtle cues that others voted or that the cards can be turned|Loudness **applied** in this change: every sample at half level (`packages/table/src/sounds.ts`; test `feel.test.tsx`). The cues: row `v9-room-quiet-cues`|
+|8|Suggesting 8 was right, but any other value must be easy to pick|Row `v9-room-value-once`, which also drops the value chips in the bar|
+|9|The phone's results drawer was hard to find; maybe a Results button under Decide|Row `v9-room-phone-results`|
+|10|Opening and closing the side panel still makes the Result and Votes cards jump|Row `v9-room-layout`|
+|11|Insights and Settings may overwhelm|Row `v9-room-panels-plain`|
+
+The open choices and the rail, as the orchestrator read them from his notes:
+
+|Question|Reading|
+|-|-|
+|1, facts twice|B (drop the tally and the value chips), plus note 2; the second Reveal in the bar goes too ("value once"). Row `v9-room-value-once`|
+|2, missed targets|Not answered: the recommended A. Row `v9-room-status-width`|
+|3, fit the window|Yes, and broader: one layout row over viewports, round states and the panel, with a harness case per cell. Row `v9-room-layout`|
+|The rail|Not answered directly: **yes after named notes: note 10**. `v9-rail-upstream` needs `v9-room-layout`. He may overrule this reading|
+
+A fourth gate, `v9-room-verdict-4`, waits for these rows and shows the viewport matrix's shots; `v9-plan-launch` waits for it. The applied changes land in the pull request named on Issue 6085.

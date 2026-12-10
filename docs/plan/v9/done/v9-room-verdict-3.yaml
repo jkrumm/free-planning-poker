@@ -18,6 +18,8 @@ needs:
   - v9-room-poke-steady
   - v9-room-settings-honest
   - v9-room-result-responsive
+issue: 6085
+outcome: done
 facts:
   why: |-
     The owner's second verdict (Issue 5847, 2026-12-09, "changes", docs/v9/evidence/room-verdict-2.md, section Verdict) became fourteen notes: one applied, thirteen rows. He answered the question whether a third look is wanted with "yes, one more third verdict": the launch is far away anyway, because the landing pages and many other improvements are still pending, and he will release himself. This is a gate with no default: only his verdict ends the wait. It also decides whether the rail is extracted into basalt-ui (v9-rail-upstream waits for the rail's fixes, row v9-room-rail-feel, and for this verdict's answer), and it carries the questions of the second Spec he did not answer: facts shown twice or thrice (open choice 1) and the five missed maturity targets (open choice 3).
