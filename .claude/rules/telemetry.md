@@ -11,7 +11,7 @@ Telemetry is how a red production is understood without a person watching, and i
 ## The rule
 
 - **Every attribute, event and metric name is declared in `@fpp/telemetry`** and imported from there; no raw telemetry string anywhere else. OpenTelemetry APIs are imported in `packages/telemetry` only; the SDK is basalt-server's `startTelemetry`, started in `apps/api/src/main.ts`.
-- **Never carried**, in any span, log, metric or analytics event: a vote value, a display name, a room name or slug, a topic title, a tracker key, an access code, user input. A room appears as its numeric id, a seat as its index. Metric labels are `build` and fixed enums only.
+- **Never carried**, in any span, log, metric or analytics event: a vote value, a display name, a room name or slug, a topic title, a tracker key, an access code, user input. A room appears as its numeric id, a seat as its index. Metric labels are fixed enums only.
 - **Never captured as an error**: a user mistake or business conflict (it is a `nack` or a typed response), WebSocket close 1006.
 - **Capture once**, at a boundary: the runtime's command boundary, Elysia's `onError`, the browser's global handlers, through `recordError(error, { component, action }, severity)`. Code below a boundary never catches to log. No untyped `extra` bag.
 - Domain events are emitted by the adapter from the reducer's output, never inside the reducer; events are log records with `event.name`; gauges are callbacks that sample state.
