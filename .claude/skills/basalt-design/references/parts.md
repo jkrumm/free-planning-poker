@@ -30,16 +30,20 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `Callout` (`basalt-ui/page`): an article or reply carries a note, tip, warning or error beside its prose
 - `CardGrid` (`basalt-ui/page`): cards of one kind sit side by side and the column count should follow the space they get
 - `ConnectionIndicator` (`basalt-ui/page`): a live surface shows whether its data is streaming, polling or cut off, in the end slot of the page bar
+- `DividedItem` (`basalt-ui/page`): a row of a `DividedList`
+- `DividedList` (`basalt-ui/page`): rows of mixed nodes (words with chips, a whole paragraph over a meta line, a link of several columns) sit under a heading that already exists
 - `Dock` (`basalt-ui/page`): a record chosen from a list should stay open beside the screen while the reader keeps working in it, on any page
 - `EmptyState` (`basalt-ui/page`): a settled query or a filter left a page or region with nothing to list
 - `Facts` (`basalt-ui/page`): the properties of one record are listed as label and value, such as the body of an inspector in a `PageAside`
 - `FavoriteToggle` (`basalt-ui/page`): a record's page or panel should offer to pin it to the rail
+- `Heading` (`basalt-ui/page`): the heading holds a link, sits in a panel or peek with no frame of its own, or shares its row with nodes a frame's head does not take
 - `InnerNav` (`basalt-ui/page`): a page has named sections or panes the URL should remember (settings, the sections of a record)
 - `OverlayHost` (`basalt-ui/page`): an app opens overlays by key through `defineOverlays`
 - `Page` (`basalt-ui/page`): a route renders a screen: its bar, its sections and an optional aside live under one Page
 - `PageAside` (`basalt-ui/page`): a screen inspects or edits one record beside its list, or shows the detail of a record without leaving the page
 - `PageBar` (`basalt-ui/page`): a screen needs a title, tabs, search, filters, a layout toggle, a refresh button or page-level actions in one band
 - `PageSummary` (`basalt-ui/page`): a page opens with a headline that carries its live number and a line of supporting facts
+- `PanelRail` (`basalt-ui/page`): a screen with its own frame keeps several tools one at a time beside a centred surface (a room's table, a canvas), each behind an icon
 - `Peek` (`basalt-ui/page`): a plain click on a record link or a table row should show the record beside a list or a graph without leaving it (master-detail with the list kept live)
 - `PropertyList` (`basalt-ui/page`): a record's own properties are listed as label and value and the reader changes them where they are read: a supplier's contact, lead time and terms
 - `Prose` (`basalt-ui/page`): long-form or chat text is rendered as HTML or Markdown and needs the article typography
@@ -128,9 +132,10 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 
 - `BasaltProvider` (`basalt-ui/router`): an app mounts its tree once at the entry, so the color scheme, the locale and time zone, the link every link prop renders through and the push binding are set in one place
 
-## Render prose, markdown or code
+## Render prose, markdown or code, or show a PDF
 
 - `CodeBlock` (`basalt-ui/content`): a fenced or standalone block of source or terminal output is shown, highlighted, with a copy button
+- `DocumentViewer` (`basalt-ui/content`): a PDF or a scanned page is read beside other content, with a page number, a jump and a zoom
 
 ## Show a conversation with a model
 
@@ -200,6 +205,6 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `basalt-ui/ui/textarea` (`Textarea`): free text of several lines (a note, a message)
 - `basalt-ui/ui/toast` (`Toast`): a result needs a short, passing note the user can ignore (toast vs inline vs inbox)
 - `basalt-ui/ui/toolbar` (`Toolbar`): a row of related controls should be one tab stop with arrow-key movement (a viewer, an editor)
-- `basalt-ui/ui/tooltip` (`Tooltip`): an icon or a clipped value needs a one-line name on hover, focus or a long press
+- `basalt-ui/ui/tooltip` (`RichTooltip`, `Tooltip`): an icon or a clipped value needs a one-line name on hover, focus or a long press
 - `basalt-ui/ui/tree` (`Tree`): nesting the user walks and edits: files and folders, an outline, records in groups of unknown depth
 - `basalt-ui/ui/virtual-list` (`VirtualList`): a list is long enough (hundreds of rows) that mounting every row costs more than the user sees

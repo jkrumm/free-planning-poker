@@ -10,13 +10,17 @@ basaltAstro({ markdown: { copyLabel: 'Copy code', copiedLabel: 'Copied' } })
 
 It works with Astro's `satteri` and `unified` Markdown processors, leaves `.mdx` alone and is off by default. Render the note in `Prose`; Shiki's colors follow `basaltShiki`.
 
+## Cover cards
+
+`<SitePostList layout="cards" />` draws each post's `image` over its words; give `light`, `dark`, `width` and `height`.
+
 ## Tags
 
 A tag filter is one prerendered page per tag, never script: `getStaticPaths` over the collection's tags, a `SitePostList` on each, and `<SitePostList tagHref="/tags/{tag}" />` on the index so every tag links to its page.
 
 ## Projects and about
 
-- **Projects**: a `projects` collection as `SitePostList` rows (the link is `href`, the status `meta`), or `SiteBento` features when each has a picture.
+- **Projects**: a `projects` collection as `SitePostList` rows (the link is `href`, the status `meta`), `layout="cards"` when each has an `image`, or `SiteBento` features when the tiles are not links.
 - **About**: one `.md` or `.mdx` page in `SiteArticle` with no `toc`; it centers at the reading measure.
 
 ## A landing page with its own look
