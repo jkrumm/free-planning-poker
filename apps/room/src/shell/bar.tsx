@@ -139,7 +139,8 @@ export function RoomBar(props: {
           <Slot slot="invite" />
         </div>
         <Slot slot="switcher" />
-        <StatusChip />
+        {/* Below 700 px an open room is the phone frame, so this bar stands over status screens only. */}
+        <StatusChip steady={!props.narrow} />
         {props.settings ? (
           <BarTip name={t`Settings`} line={t`The room and this device`} shortcut="S">
             <Button
