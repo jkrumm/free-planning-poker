@@ -42,11 +42,30 @@ function lastFrame(id: string): { readonly view: View; readonly now: number } {
   return frame
 }
 
+/** The same table as a spectator sees it: the own seat watches, so it holds no card. */
+function watched(view: View): View {
+  return {
+    ...view,
+    seats: view.seats.map((seat) =>
+      seat.index === view.self ? { ...seat, role: 'spectator' } : seat,
+    ),
+    activity: {
+      ...view.activity,
+      rounds: view.activity.rounds.map((round) => ({
+        ...round,
+        votes: round.votes.filter((vote) => vote.seat !== view.self),
+      })),
+    },
+  }
+}
+
 /** A round state's frame: its scenario, moved on in time or given a timer as the state says. */
 function roundFrame(name: string): { readonly view: View; readonly now: number } {
   const state = ROUND_STATES[name]
   if (state === undefined) throw new Error(`no round state ${name}`)
-  const { view, now } = lastFrame(state.scenario)
+  const frame = lastFrame(state.scenario)
+  const { now } = frame
+  const view = state.watching === true ? watched(frame.view) : frame.view
   const current = view.activity.rounds.find((round) => round.id === view.activity.current)!
   const at = state.after === undefined ? now : current.startedAt + state.after
   if (state.timer === undefined) return { view, now: at }

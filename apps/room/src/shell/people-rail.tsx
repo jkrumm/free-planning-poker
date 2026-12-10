@@ -14,6 +14,7 @@ import { Check, LogOut, UserMinus } from 'lucide-react'
 import { useState } from 'react'
 import { tableView } from '../own-view.ts'
 import { useNameRule } from './name-rule.tsx'
+import { SWAP_LABEL, swapRole } from './role.ts'
 import { useRoomContext } from './room-context.tsx'
 import { useRename } from './use-rename.ts'
 
@@ -166,8 +167,9 @@ function SeatRow(props: { readonly seat: Seat }) {
 
 /** What a person does with their own seat: rename it, swap between player and spectator, leave. */
 function OwnSeat() {
-  const { t } = useLingui()
-  const { self, view, run } = useRoomContext()
+  const { t, i18n } = useLingui()
+  const room = useRoomContext()
+  const { self, view, run } = room
   const rename = useRename()
   const nameControl = useLocalControl(self?.name ?? '')
   const [name, setName] = useControl(nameControl)
@@ -183,7 +185,6 @@ function OwnSeat() {
   // The room's limit of players (docs/v9/ARCHITECTURE.md, Room model): the next one is seated as a spectator.
   const max = LIMITS.players
   const seatedAsSpectator = self.role === 'spectator' && players >= max
-  const next = self.role === 'player' ? 'spectator' : 'player'
   return (
     <div className="flex flex-col gap-3 border-t border-border px-2 pt-3">
       {seatedAsSpectator ? (
@@ -216,13 +217,8 @@ function OwnSeat() {
         </Button>
       </form>
       <div className="flex flex-wrap gap-2">
-        <Button
-          data-testid="role-toggle"
-          onClick={() =>
-            void run({ type: 'seat.setRole', payload: { seat: self.index, role: next } })
-          }
-        >
-          {self.role === 'player' ? t`Become a spectator` : t`Become a player`}
+        <Button data-testid="role-toggle" onClick={() => swapRole(room)}>
+          {i18n._(SWAP_LABEL[self.role])}
         </Button>
         <Button data-testid="leave" onClick={() => void run({ type: 'seat.leave', payload: {} })}>
           <LogOut aria-hidden />

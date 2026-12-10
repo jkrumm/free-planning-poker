@@ -878,6 +878,13 @@
 }
 
 /* A host with no word for Decide: each card keeps its whole sentence, two to a line on a narrow box. */
+/* The host's seat switch where a spectator's cards would stand, in the strip's box. */
+.atHand {
+  inline-size: var(--w);
+  block-size: var(--h);
+  justify-content: center;
+}
+
 .settles {
   display: flex;
   gap: calc(var(--basalt-space) * 3);
@@ -1008,6 +1015,17 @@
 
 .tall .reactRow .reactions {
   gap: calc(var(--basalt-space) * 3);
+}
+
+/* The host's seat switch ends the row. The reactions give up the room between them before anything else. */
+.reactRow.shared {
+  gap: calc(var(--basalt-space) * 2);
+}
+
+.tall .reactRow.shared .reactions {
+  flex: 0 1 calc(var(--basalt-space) * (var(--rn) * 14 - 3));
+  justify-content: space-between;
+  gap: 0;
 }
 
 .reaction {

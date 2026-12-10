@@ -150,7 +150,7 @@ msgstr "Definir {label}"
 msgid "{count} × {label}"
 msgstr "{count} × {label}"
 
-#: ../../apps/room/src/shell/people-rail.tsx
+#: ../../apps/room/src/shell/role.ts
 msgid "Become a spectator"
 msgstr "Virar espectador"
 
@@ -230,6 +230,10 @@ msgstr "Fechar o painel"
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "Leave the room"
 msgstr "Sair da sala"
+
+#: ../../apps/room/src/shell/seat-switch.tsx
+msgid "Spectate"
+msgstr "Observar"
 
 #: ../../apps/room/src/shell/panel-rail/rail-panel.tsx
 msgid "Resize the panel"
@@ -561,6 +565,10 @@ msgstr "Remover"
 msgid "No seat"
 msgstr "Sem lugar"
 
+#: ../../apps/room/src/shell/seat-switch.tsx
+msgid "Play"
+msgstr "Jogar"
+
 #: ../../apps/room/src/shell/room-shell.tsx
 #: ../../apps/room/src/shell/status.tsx
 msgid "Reload page"
@@ -663,7 +671,7 @@ msgstr "Conexão perdida"
 msgid "Open insights"
 msgstr "Abrir análises"
 
-#: ../../apps/room/src/shell/people-rail.tsx
+#: ../../apps/room/src/shell/role.ts
 msgid "Become a player"
 msgstr "Virar jogador"
 

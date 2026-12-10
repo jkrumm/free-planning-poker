@@ -51,6 +51,8 @@ What a team estimates is a **topic**: typed, pasted as a list, or left unnamed. 
 | spectator | sits in the rail beside the table, no card slot, every control of the round |
 | you | accent ring, always at the bottom centre |
 
+The switch between player and spectator is one step in the hand's place: "Spectate" at the end of the reactions' row for a player (its icon alone in a narrow hand), "Play" where the cards would stand for a spectator. People keeps the same control, and the palette has it (`W`).
+
 Presence, vote and role combine: an away seat that has voted keeps its face-down card and is dimmed.
 
 ![The table at 6, 12, 20 and 30 players, with the seat states](img/table-sizes.svg)

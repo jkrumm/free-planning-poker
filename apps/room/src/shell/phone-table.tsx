@@ -9,6 +9,7 @@ import { Drawn } from './drawn.tsx'
 import { Table } from '../table-entry.ts'
 import { useBoxSize } from './layout.ts'
 import { useRoomContext } from './room-context.tsx'
+import { SeatSwitch } from './seat-switch.tsx'
 import type { Shared } from './table-stage.tsx'
 
 /** The least height of a phone's felt that holds the invitation over its one seat; a lower box scrolls to the rest. */
@@ -68,6 +69,9 @@ export function PhoneTable(props: {
   )
 }
 
+/** Under this width the reactions' row holds the switch's icon without its word. */
+const NARROW_HAND_PX = 340
+
 export function Hand(props: {
   readonly table: Shared
   /** A phone's dock opens the result, which stands in the Room sheet there. */
@@ -84,6 +88,7 @@ export function Hand(props: {
           part="dock"
           size={{ width, height }}
           {...(props.onResults === undefined ? {} : { onResults: props.onResults })}
+          seatSwitch={<SeatSwitch narrow={width > 0 && width < NARROW_HAND_PX} />}
         />
       </Suspense>
     </div>
