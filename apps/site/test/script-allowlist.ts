@@ -25,12 +25,15 @@ const islandChunks = [
   reason: `v9-site-stats: a file of the statistics islands (${name}), imported when an island scrolls into view.`,
 }))
 
-// The landing page's islands (v9-site-landing): one product shot each (`shot`, packages/table on build-time frames), loaded
-// when a pointer, focus or touch first reaches it (client:interaction; e2e/site/landing.e2e.ts checks that none loads
-// before). The table is packages/table, so its chunks carry basalt-ui's parts it is built from (buttons, menus, cards,
+// The landing page's islands (v9-site-landing): the hero's game (`game`, the table and the dealer) and one product shot
+// each (`shot`, packages/table on build-time frames), loaded when a pointer, focus or touch first reaches it
+// (client:interaction; e2e/site/landing.e2e.ts checks that none loads before). The table is packages/table, so its chunks carry basalt-ui's parts it is built from (buttons, menus, cards,
 // the result card's table and chart); the build cuts them into the files below.
 const landingChunks = [
+  'game',
   'shot',
+  'table-messages',
+  'useLabelableId',
   'types.entry',
   'card',
   'card-tick',
@@ -95,7 +98,7 @@ export const allowlist: readonly AllowedScript[] = [
     {
       match: `${page}: <script>(function(){let e=[\`pointerover\`,\`focusin\`,\`touchstart\`]`,
       reason:
-        "v9-site-landing: the landing page's client:interaction directive (src/integrations/interaction.client.ts), inlined by Astro: it imports a product shot's files on the first pointer, focus or touch that reaches it, so no island loads at first paint.",
+        "v9-site-landing: the landing page's client:interaction directive (src/integrations/interaction.client.ts), inlined by Astro: it imports the game's or a product shot's files on the first pointer, focus or touch that reaches it, so no island loads at first paint, and presses a button pressed meanwhile once the island is awake.",
     },
     {
       match: `${page}: <script>(function(){function e(t){"@babel/helpers - typeof"`,

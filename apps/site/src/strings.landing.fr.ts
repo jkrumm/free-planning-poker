@@ -100,10 +100,24 @@ export const landingFr: LandingWords = {
     title: 'Chaque voix, révélée d’un coup.',
     description:
       'Ouvrez une salle, partagez le lien et votez en secret. Les cartes se retournent ensemble, et personne ne s’aligne sur le premier chiffre lancé à voix haute.',
-    figure: 'La table réelle, pas une image : sept votes et une révélation.',
+  },
+  game: {
+    topicOf: 'Sujet {no} sur {count}',
+    pick: 'Choisissez votre carte pour jouer le tour.',
+    agreed: 'Voilà un tour complet.',
+    agreedNext: 'Votre équipe joue à cette même table, depuis n’importe quel navigateur.',
+    near: 'Presque d’accord.',
+    nearNext: 'Décidez d’une carte, ou revotez.',
+    split: 'Pas encore d’accord.',
+    splitNext:
+      'La carte la plus basse et la plus haute s’expliquent d’abord, puis tout le monde revote.',
+    noEstimate: 'Pas d’estimation à ce tour.',
+    talkNext: 'On en discute, puis on revote.',
+    start: { text: 'Lancer une vraie table', href: chromeFr.start.href },
+    skip: 'Passer le tour : lancer une vraie table',
+    sound: 'Son',
   },
   play: { first: 'Jouer le tour', again: 'Rejouer le tour' },
-  timer: { label: 'Temps de vote', reads: 'Temps de vote {clock}' },
   languages: 'Langue',
   start: {
     text: 'Commencer à estimer',
@@ -128,39 +142,22 @@ export const landingFr: LandingWords = {
     },
     result: {
       title: 'L’écart se lit en premier.',
-      text: 'Les cartes se retournent d’une seule vague, et le résultat se construit à côté de la table : la répartition des votes, leur écart et qui a voté quoi.',
+      text: 'Le résultat se construit à côté de la table : la répartition des votes, leur écart et qui a voté quoi.',
     },
     round: {
       title: 'Le consensus décide seul du sujet.',
-      text: 'Les cartes identiques se rassemblent en une seule pile et décident du sujet. En cas de désaccord, un clic suffit pour le tour suivant, et la barre compte les tours et le temps de chaque vote.',
+      text: 'Les cartes identiques se rassemblent en une seule pile, et le sujet suivant arrive. En cas de désaccord, un clic suffit pour le tour suivant.',
     },
     phone: {
       title: 'Vos cartes sont à portée du pouce.',
       text: 'Sur téléphone, la table se dresse à la verticale, votre main attend en bas, et les autres restent sur la bande latérale.',
     },
   },
-  film: {
-    heading: 'Un sujet, du début à la fin.',
-    steps: [
-      {
-        title: 'Votez en secret',
-        text: 'Votre équipe ouvre le lien et saisit un nom. Chaque carte est posée face cachée.',
-      },
-      {
-        title: 'Révélez ensemble',
-        text: 'Les cartes se retournent d’un coup. Le vote le plus bas et le plus haut éclairent l’écart, puis l’équipe revote.',
-      },
-      {
-        title: 'Accordez-vous, puis passez à la suite',
-        text: 'Quand toutes les cartes concordent, le sujet est décidé et le suivant s’affiche.',
-      },
-    ],
-  },
   open: {
     heading: 'Open source, de bout en bout.',
-    text: 'La salle, le serveur et cette page sont publics sous l’AGPL-3.0. Lisez le code, faites-le tourner sur votre propre serveur ou modifiez-le.',
+    text: 'La salle, le serveur et cette page sont publics sous l’AGPLv3. Lisez le code, faites-le tourner sur votre propre serveur ou modifiez-le.',
     links: [
-      { term: 'Licence', text: 'AGPL-3.0', href: '/imprint#license' },
+      { term: 'Licence', text: 'AGPLv3', href: '/imprint#license' },
       {
         term: 'Code source',
         text: 'github.com/jkrumm/free-planning-poker',
@@ -215,7 +212,7 @@ export const landingFr: LandingWords = {
         ahead: 'Pas de limite de joueurs, avec Linear',
       },
       'planningpoker-live': {
-        free: '1 crédit par salle, 5 pour commencer',
+        free: '1 crédit par salle, 5 crédits pour commencer',
         ahead: 'Applications Zoom, Teams, Meet, Webex',
       },
     },
@@ -241,6 +238,12 @@ export const landingFr: LandingWords = {
   ],
   demo: {
     room: 'Équipe Alpha',
+    you: 'Vous',
+    game: [
+      'Corriger la coquille de l’e-mail de bienvenue',
+      'Exporter le rapport de sprint en CSV',
+      'Se connecter avec un compte Google',
+    ],
     topic: 'Paiement : payer avec une carte enregistrée',
     queue: ['Exporter le rapport de sprint en CSV', 'Mode sombre pour la page des réglages'],
     topics: {

@@ -18,7 +18,7 @@ paths:
 - A rejection is a `nack` reason from a closed enum, returned as a value; an exception means a bug. Nothing here logs or catches to log: domain events are emitted by the adapter from the reducer's output.
 - Every invariant is enforced twice: `decide` refuses the command, and `check(state)` asserts the whole state after every step in tests and the simulator.
 - Activities are namespaced (`poker.*`); a second activity adds a module and changes none of the room kernel.
-- What leaves the package is what its `exports` map lists: `/protocol` (Zod schemas with types and decks; the server), `/types` (types, names, decks, value-object parsers, no Zod; every browser bundle), `/view` (`evolveView`, selectors, `distribution`, `isConsensus`, `parseTopicLine`, CSV reader), `/server` (`step`, `project`, the runtime), `/sim` (the seeded clock, then the simulator and bots).
+- What leaves the package is what its `exports` map lists: `/protocol` (Zod schemas with types and decks; the server), `/types` (types, names, decks, value-object parsers, no Zod; every browser bundle), `/view` (`evolveView`, selectors, `distribution`, `isConsensus`, the result builders the landing page's dealer plays the reveal with, `parseTopicLine`, CSV reader), `/server` (`step`, `project`, the runtime), `/sim` (the seeded clock, then the simulator and bots).
 
 ## Why
 

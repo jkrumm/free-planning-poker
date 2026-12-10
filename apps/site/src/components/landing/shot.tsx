@@ -9,7 +9,7 @@ import type { ScriptFrame } from '@fpp/room-core/sim'
 import type { TablePart } from '@fpp/table/contract'
 import type { LandingMessages } from './catalogue.ts'
 import { Stage, type StageSize } from './stage.tsx'
-import { tableMessages, type TimerWords } from './table-messages.ts'
+import { tableMessages } from './table-messages.ts'
 import styles from './shot.module.css'
 
 /** How long the last frame keeps moving after it arrives: the reveal's wave ends within 1.6 s. */
@@ -25,13 +25,12 @@ export type ShotProps = {
   /** What each size draws, in the order of `sizes`; the whole table by default. */
   readonly parts?: readonly TablePart[]
   readonly words: LandingMessages['app']
-  readonly timer?: TimerWords
   readonly locale: string
   /** The button's words before and after the first play. */
   readonly play: { readonly first: string; readonly again: string }
 }
 
-export function Shot({ frames, sizes, parts = [], words, timer, locale, play }: ShotProps) {
+export function Shot({ frames, sizes, parts = [], words, locale, play }: ShotProps) {
   const last = frames.length - 1
   const [at, setAt] = useState({ index: last, moving: false, played: false })
   const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -52,7 +51,7 @@ export function Shot({ frames, sizes, parts = [], words, timer, locale, play }: 
     pending.current = setTimeout(start, START_MS)
     return () => clearTimeout(pending.current)
   }, [start])
-  const messages = tableMessages(words, locale, timer)
+  const messages = tableMessages(words, locale)
   const frame = frames[at.index]!
   return (
     <div className={styles.shot}>

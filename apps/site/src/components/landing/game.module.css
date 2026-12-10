@@ -1,0 +1,166 @@
+/*
+ * The game in the hero (game.tsx): one flat tray in the table's own surface, the table at its design size fitted by the
+ * zoom steps below, and one line under it. The laptop's lying table shows from WIDE_FROM px of the tray's width
+ * (game.tsx), at the largest step whose width still fits; under that the phone's standing table. Both stand in the HTML
+ * until the island knows its width, so whichever the width shows is there before it wakes.
+ */
+.game {
+  container-type: inline-size;
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-canvas);
+}
+
+.wide,
+.tall {
+  --z: 1;
+
+  display: none;
+  justify-content: center;
+}
+
+.table {
+  zoom: var(--z);
+}
+
+.wide .table {
+  inline-size: 1230px;
+  block-size: 520px;
+}
+
+.tall .table {
+  inline-size: 380px;
+  block-size: 720px;
+}
+
+@container (width >= 861px) {
+  .wide {
+    --z: 0.7;
+
+    display: flex;
+  }
+}
+
+@container (width >= 923px) {
+  .wide {
+    --z: 0.75;
+  }
+}
+
+@container (width >= 984px) {
+  .wide {
+    --z: 0.8;
+  }
+}
+
+@container (width >= 1107px) {
+  .wide {
+    --z: 0.9;
+  }
+}
+
+@container (width >= 1230px) {
+  .wide {
+    --z: 1;
+  }
+}
+
+@container (width < 861px) {
+  .tall {
+    display: flex;
+  }
+}
+
+@container (width < 380px) {
+  .tall {
+    --z: 0.9;
+  }
+}
+
+@container (width < 342px) {
+  .tall {
+    --z: 0.8;
+  }
+}
+
+@container (width >= 520px) and (width < 861px) {
+  .tall {
+    --z: 1.25;
+  }
+}
+
+/* One line under the table, one way out at a time; it keeps its height when its words change. */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 6);
+  min-block-size: calc(var(--basalt-space) * 14);
+  padding: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 6);
+  border-block-start: 1px solid var(--basalt-hairline);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-muted);
+}
+
+.say {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--basalt-space) calc(var(--basalt-space) * 3);
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.count,
+.headline {
+  font-weight: var(--basalt-weight-strong);
+  color: var(--basalt-ink);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 6);
+}
+
+.skip {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: calc(var(--basalt-space) * 6);
+  color: var(--basalt-ink);
+  font-weight: var(--basalt-weight-medium);
+  text-decoration-line: underline;
+  text-decoration-color: var(--basalt-ink-faint);
+  text-underline-offset: 0.2em;
+}
+
+.skip:hover {
+  text-decoration-color: currentColor;
+}
+
+.sound {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 2);
+}
+
+/* Read out, not shown: the line under the table says it for the eye already. */
+.said {
+  position: absolute;
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@container (width < 40rem) {
+  .foot {
+    padding-inline: calc(var(--basalt-space) * 4);
+  }
+}

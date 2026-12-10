@@ -1,24 +1,24 @@
 ---
 /**
  * The landing page (docs/v9/UX.md, The marketing site) in one of its languages, as a product page: the hero with the
- * real table as its picture and the two ways in; the product one part at a time (the table, the result, the round, the
- * phone), each with the real part as its picture and one claim; one round as a film the scroll plays; open source;
- * the free plans of the tools it is weighed against; the questions; and a closing call to action. Every word is in the
- * HTML, from src/strings.landing.<locale>.ts; the islands' tables speak the room's catalogue (catalogue.ts).
+ * real table to play one round at and the two ways in; the product one part at a time (the table, the result, the
+ * round, the phone), each with the real part as its picture and one claim; open source; the free plans of the tools it
+ * is weighed against; the questions; and a closing call to action. Every word is in the HTML, from
+ * src/strings.landing.<locale>.ts; the islands' tables speak the room's catalogue (catalogue.ts).
  *
- * Loading order: every product shot is an island whose HTML is its still frame, the last frame of its round; it loads
- * its code only when a pointer, the keyboard or a finger reaches it (client:interaction) and then plays the round once.
- * The film's frames are the table rendered at build time, played by the scroll in CSS alone. One module script, loaded
- * at first paint, wires the ways in.
+ * Loading order: the hero's game is an island whose HTML is its first table, waiting for the visitor's card, and every
+ * product shot one whose HTML is its still frame, the last frame of its round; each loads its code only when a pointer, the keyboard
+ * or a finger reaches it (client:interaction). The game then deals its round; a shot plays its round once.
+ * One module script, loaded at first paint, wires the ways in.
  */
 import { buttonVariants } from 'basalt-ui/ui/button'
 import { inputVariants } from 'basalt-ui/ui/input'
 import { createFormat } from 'basalt-ui'
 import { landingMessages } from './catalogue.ts'
-import { demoFrames } from './frames.ts'
+import { demoFrames, gameTopics } from './frames.ts'
+import { Game } from './game.tsx'
 import { formatMessage } from './icu.ts'
 import { Shot } from './shot.tsx'
-import { Stage } from './stage.tsx'
 import { tableMessages } from './table-messages.ts'
 import { warmTable } from './warm.tsx'
 import s from './landing.module.css'
@@ -41,17 +41,20 @@ const published = publishedLanguages()
 const { chrome, landing: words } = landingStrings[locale]
 const app = landingMessages(language.catalogue).app
 const frames = demoFrames(words.demo)
-const messages = tableMessages(app, language.tag, words.timer)
+const topics = gameTopics(words.demo)
+const messages = tableMessages(app, language.tag)
 // Before any island renders: the result card's code has loaded, so the server draws it into the HTML (warm.tsx).
-await warmTable(frames.hero.at(-1)!, messages)
+await warmTable(frames.result.at(-1)!, messages)
 const format = createFormat({ locale: language.tag, timeZone: 'UTC' })
 const shot = { words: app, locale: language.tag, play: words.play }
-// The round's clock shows only where the bar above the table is the subject; elsewhere it would repeat the card's.
+// On a desktop every picture is the laptop's lying table, or a window onto it, in the wider column of its row; the
+// result's row runs the page's whole width, the room and its result side by side. A narrow figure shows the standing
+// felt or the result card alone.
 const features = [
-  { id: 'table', anchor: 'features', words: words.features.table, frames: frames.voting, sizes: ['room', 'felt'], parts: ['all', 'felt'], timer: undefined },
-  { id: 'result', anchor: 'result', words: words.features.result, frames: frames.result, sizes: ['result'], parts: ['all'], timer: undefined },
-  { id: 'round', anchor: 'round', words: words.features.round, frames: frames.agreed, sizes: ['felt'], parts: ['felt'], timer: words.timer },
-  { id: 'phone', anchor: 'phone', words: words.features.phone, frames: frames.phone, sizes: ['phone'], parts: ['all'], timer: undefined },
+  { id: 'table', anchor: 'features', layout: 'end', words: words.features.table, frames: frames.voting, sizes: ['room', 'felt'], parts: ['all', 'felt'] },
+  { id: 'result', anchor: 'result', layout: 'full', words: words.features.result, frames: frames.result, sizes: ['wide', 'result'], parts: ['all', 'all'] },
+  { id: 'round', anchor: 'round', layout: 'start', words: words.features.round, frames: frames.agreed, sizes: ['room', 'felt'], parts: ['all', 'felt'] },
+  { id: 'phone', anchor: 'phone', layout: 'narrow', words: words.features.phone, frames: frames.phone, sizes: ['phone'], parts: ['all'] },
 ] as const
 // A tool's row shows only in a build that shows its comparison page: until the owner has read a page, it is a draft.
 const compared = (await sectionEntries('vs')).flatMap((entry) => {
@@ -102,21 +105,14 @@ const checked = compared.map((row) => row.checked).toSorted((a, b) => b.getTime(
         </nav>
       </div>
     </div>
-    <figure class={s.heroShot} data-hero>
-      <Shot
-        client:interaction
-        frames={frames.hero}
-        sizes={['wide', 'felt']}
-        parts={['all', 'felt']}
-        {...shot}
-      />
-      <figcaption class={s.caption}>{words.hero.figure}</figcaption>
-    </figure>
+    <div data-hero>
+      <Game client:interaction topics={topics} table={app} words={words.game} locale={language.tag} />
+    </div>
   </section>
 
   {
     features.map((feature) => (
-      <section class={s.feature} id={feature.anchor} aria-labelledby={`${feature.id}-title`}>
+      <section class={s.feature} id={feature.anchor} data-layout={feature.layout} aria-labelledby={`${feature.id}-title`}>
         <div class={s.featureCopy}>
           <h2 id={`${feature.id}-title`} class={s.featureTitle}>
             {feature.words.title}
@@ -129,42 +125,12 @@ const checked = compared.map((row) => row.checked).toSorted((a, b) => b.getTime(
             frames={feature.frames}
             sizes={feature.sizes}
             parts={feature.parts}
-            timer={feature.timer}
             {...shot}
           />
         </figure>
       </section>
     ))
   }
-
-  <section class={s.film} data-film aria-labelledby="film-title">
-    <div class={s.filmHead}>
-      <h2 id="film-title" class={s.sectionTitle}>{words.film.heading}</h2>
-    </div>
-    <div class={s.filmTrack}>
-      <ol class={s.filmSteps}>
-        {
-          words.film.steps.map((step, nth) => (
-            <li class={s.filmStep} style={`--n: ${nth}`}>
-              <div class={s.filmCaption}>
-                <h3 class={s.filmTitle}>{step.title}</h3>
-                <p class={s.filmText}>{step.text}</p>
-              </div>
-              <div class={s.filmFrame}>
-                <Stage
-              frame={frames.film[nth]!}
-              size="felt"
-              part="felt"
-              messages={messages}
-              docked
-            />
-              </div>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-  </section>
 
   <section class={s.open} id="open-source" aria-labelledby="open-title">
     <div class={s.openHead}>

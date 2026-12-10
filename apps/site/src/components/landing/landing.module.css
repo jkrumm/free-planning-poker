@@ -6,7 +6,6 @@
 
 .hero,
 .feature,
-.film,
 .open,
 .compare,
 .questions,
@@ -21,7 +20,6 @@
 @container (width >= 40rem) {
   .hero,
   .feature,
-  .film,
   .open,
   .compare,
   .questions,
@@ -41,9 +39,7 @@
 
 /* Type */
 
-.eyebrow,
-.kicker,
-.filmNo {
+.eyebrow {
   margin: 0;
   font-family: var(--basalt-font-mono);
   font-size: var(--basalt-text-xs);
@@ -98,28 +94,20 @@
   text-wrap: pretty;
 }
 
-.caption {
-  grid-area: caption;
-  margin: 0;
-  max-inline-size: 40rem;
-  font-size: var(--basalt-text-sm);
-  line-height: var(--basalt-text-sm-lh);
-  color: var(--basalt-ink-muted);
-}
-
 .more {
   margin: 0;
   font-size: var(--basalt-text-sm);
   color: var(--basalt-ink-muted);
 }
 
+/* A link is underlined at rest, not told apart by its colour alone. */
 .more a,
 .back a,
 .openLinks a,
 .table a {
   color: var(--basalt-ink);
   text-decoration-line: underline;
-  text-decoration-color: var(--basalt-hairline);
+  text-decoration-color: var(--basalt-ink-faint);
   text-underline-offset: 0.2em;
 }
 
@@ -132,7 +120,6 @@
 
 /* A product shot: the table on an inset tray, its caption, and the button that plays it (shot.module.css). */
 
-.heroShot,
 .featureShot {
   container-type: inline-size;
   position: relative;
@@ -145,38 +132,14 @@
   margin: 0;
 }
 
-/* The tray is the table's own canvas with a hairline, flat: the table sits in it with no second frame. */
-.heroShot::before,
-.featureShot::before,
-.filmFrame {
-  border: 1px solid var(--basalt-hairline);
-  border-radius: var(--basalt-radius-card);
-  background: var(--basalt-canvas);
-}
+/* A picture of the room stands on the page's own canvas with no frame of its own: the room's bar and result card are
+   its surfaces, as in the room. */
 
-.heroShot::before,
-.featureShot::before {
-  content: '';
-  grid-area: shot;
-}
-
-/* A tray holds its picture at the picture's own width, so a narrow one never floats in a wide frame. */
-.featureShot[data-shot='result'] {
-  justify-self: center;
-  inline-size: 100%;
-  max-inline-size: calc(392px * 1.25 + var(--basalt-space) * 12);
-}
-
-.featureShot[data-shot='round'] {
-  justify-self: center;
-  inline-size: 100%;
-  max-inline-size: calc(420px + var(--basalt-space) * 8);
-}
-
+/* The phone holds its picture at the phone's own width, so it never floats in a wide frame. */
 .featureShot[data-shot='phone'] {
   justify-self: center;
   inline-size: 100%;
-  max-inline-size: calc(380px + var(--basalt-space) * 13);
+  max-inline-size: calc(380px + var(--basalt-space) * 10);
 }
 
 /* The hero */
@@ -215,10 +178,38 @@
   max-inline-size: 48rem;
 }
 
+/* On a desktop the copy is two columns over the game, so the table and its hand stand above the fold at 900 px. */
 @container (width >= 64rem) {
   .hero {
-    gap: calc(var(--basalt-space) * 14);
-    padding-block-start: calc(var(--basalt-space) * 20);
+    gap: calc(var(--basalt-space) * 6);
+    padding-block-start: calc(var(--basalt-space) * 8);
+  }
+
+  .heroCopy {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: calc(var(--basalt-space) * 4) calc(var(--basalt-space) * 16);
+  }
+
+  .heroCopy > .eyebrow,
+  .heroCopy > .title {
+    grid-column: 1 / -1;
+  }
+
+  .heroCopy > .lede {
+    grid-column: 1;
+    grid-row: 3 / span 2;
+    margin-block-start: calc(var(--basalt-space) * 1);
+  }
+
+  .heroCopy > .ways {
+    grid-column: 2;
+    grid-row: 3;
+    margin-block-start: 0;
+  }
+
+  .heroCopy > .below {
+    grid-column: 2;
+    grid-row: 4;
   }
 }
 
@@ -280,39 +271,6 @@
   list-style: none;
 }
 
-.facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: calc(var(--basalt-space) * 8) calc(var(--basalt-space) * 6);
-  margin: 0;
-}
-
-.facts > div {
-  display: grid;
-  gap: calc(var(--basalt-space) * 1);
-  padding-block-start: calc(var(--basalt-space) * 4);
-  border-block-start: 1px solid var(--basalt-hairline);
-}
-
-.facts dt {
-  font-family: var(--basalt-font-head);
-  font-size: var(--basalt-text-lg);
-  font-weight: var(--basalt-weight-strong);
-  color: var(--basalt-ink);
-}
-
-.facts dd {
-  margin: 0;
-  font-size: var(--basalt-text-sm);
-  color: var(--basalt-ink-muted);
-}
-
-@container (width >= 48rem) {
-  .facts {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
 /* The product, one part at a time */
 
 .feature {
@@ -328,6 +286,8 @@
   max-inline-size: 34rem;
 }
 
+/* The copy beside the picture, the picture in the wider column whichever side it stands; the result's row runs the
+   width with its copy as one line of two columns over it. */
 @container (width >= 64rem) {
   .feature {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -335,254 +295,42 @@
     padding-block-start: calc(var(--basalt-space) * 24);
   }
 
-  .feature:nth-of-type(odd) > .featureCopy {
+  .feature[data-layout='start'] {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .feature[data-layout='start'] > .featureCopy {
     order: 2;
+  }
+
+  .feature[data-layout='narrow'] {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .feature[data-layout='full'] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--basalt-space) * 10);
+  }
+
+  .feature[data-layout='full'] > .featureCopy {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: end;
+    column-gap: calc(var(--basalt-space) * 16);
+    max-inline-size: none;
+  }
+
+  .feature[data-layout='full'] .featureText {
+    max-inline-size: 36rem;
   }
 }
 
-/* The film: one round as the page scrolls. Without scroll-driven animation, or with reduced motion, the four steps
-   stand side by side, each with its table. */
+/* Open source */
 
-.film {
-  padding-block-start: calc(var(--basalt-space) * 24);
-}
-
-.filmHead,
 .openHead {
   display: grid;
   gap: calc(var(--basalt-space) * 5);
   max-inline-size: 42rem;
 }
-
-.filmHead {
-  margin-block-end: calc(var(--basalt-space) * 12);
-}
-
-.filmSteps {
-  display: grid;
-  gap: calc(var(--basalt-space) * 10) calc(var(--basalt-space) * 6);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-@container (width >= 48rem) {
-  .filmSteps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.filmStep {
-  display: grid;
-  align-content: start;
-  gap: calc(var(--basalt-space) * 4);
-}
-
-.filmCaption {
-  display: grid;
-  gap: calc(var(--basalt-space) * 2);
-  max-inline-size: 26rem;
-}
-
-.filmTitle {
-  margin: 0;
-  font-family: var(--basalt-font-head);
-  font-size: var(--basalt-text-lg);
-  font-weight: var(--basalt-weight-strong);
-  color: var(--basalt-ink);
-}
-
-.filmText {
-  margin: 0;
-  font-size: var(--basalt-text-md);
-  line-height: var(--basalt-text-md-lh);
-  color: var(--basalt-ink-muted);
-}
-
-.filmFrame {
-  padding: calc(var(--basalt-space) * 4);
-}
-
-@keyframes film-in {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-/* A caption that shares its cell with the others (one column): in, held, out, never two at once. */
-@keyframes film-show {
-  0%,
-  100% {
-    opacity: 0;
-  }
-
-  14%,
-  86% {
-    opacity: 1;
-  }
-}
-
-@keyframes film-show-first {
-  0%,
-  86% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes film-show-last {
-  0% {
-    opacity: 0;
-  }
-
-  14%,
-  100% {
-    opacity: 1;
-  }
-}
-
-/* A caption in the list beside the table (two columns): every step stays readable, the current one lit. */
-/* The step on the table is full ink with an ink rule beside it; the others are dimmed, their rule a hairline. */
-@keyframes film-on {
-  0%,
-  100% {
-    border-inline-start-color: var(--basalt-hairline);
-    opacity: 0.4;
-  }
-
-  14%,
-  86% {
-    border-inline-start-color: var(--basalt-ink);
-    opacity: 1;
-  }
-}
-
-@keyframes film-on-first {
-  0%,
-  86% {
-    border-inline-start-color: var(--basalt-ink);
-    opacity: 1;
-  }
-
-  100% {
-    border-inline-start-color: var(--basalt-hairline);
-    opacity: 0.4;
-  }
-}
-
-@keyframes film-on-last {
-  0% {
-    border-inline-start-color: var(--basalt-hairline);
-    opacity: 0.4;
-  }
-
-  14%,
-  100% {
-    border-inline-start-color: var(--basalt-ink);
-    opacity: 1;
-  }
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .filmTrack {
-      view-timeline-name: --film;
-      view-timeline-axis: block;
-      block-size: 300svh;
-    }
-
-    .filmSteps {
-      position: sticky;
-      inset-block-start: calc(var(--basalt-space) * 14);
-      block-size: calc(100svh - calc(var(--basalt-space) * 14));
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: minmax(0, 1fr) auto;
-      align-content: center;
-      gap: calc(var(--basalt-space) * 6);
-      padding-block: calc(var(--basalt-space) * 6);
-      box-sizing: border-box;
-    }
-
-    .filmStep {
-      display: contents;
-    }
-
-    .filmFrame,
-    .filmCaption {
-      animation-fill-mode: both;
-      animation-timing-function: var(--basalt-ease);
-      animation-timeline: --film;
-    }
-
-    .filmFrame {
-      grid-area: 1 / 1;
-      align-self: center;
-      justify-self: center;
-      inline-size: min(100%, calc(420px + 2px + calc(var(--basalt-space) * 8)));
-      box-sizing: border-box;
-      animation-name: film-in;
-      animation-range: contain calc(var(--n) * 33% - 3%) contain calc(var(--n) * 33% + 3%);
-    }
-
-    .filmStep:first-child .filmFrame {
-      animation-name: none;
-    }
-
-    .filmCaption {
-      grid-area: 2 / 1;
-      align-content: start;
-      animation-name: film-show;
-      animation-range: contain calc(var(--n) * 33%) contain calc(var(--n) * 33% + 34%);
-    }
-
-    .filmStep:first-child .filmCaption {
-      animation-name: film-show-first;
-    }
-
-    .filmStep:last-child .filmCaption {
-      animation-name: film-show-last;
-    }
-
-    @container (width >= 64rem) {
-      .filmSteps {
-        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-        grid-template-rows: minmax(0, 1fr) repeat(3, auto) minmax(0, 1fr);
-        column-gap: calc(var(--basalt-space) * 16);
-        row-gap: calc(var(--basalt-space) * 8);
-      }
-
-      .filmFrame {
-        grid-area: 1 / 2 / 6 / 3;
-      }
-
-      .filmCaption {
-        grid-area: auto;
-        grid-column: 1;
-        grid-row: calc(var(--n) + 2);
-        padding-inline-start: calc(var(--basalt-space) * 5);
-        border-inline-start: 2px solid var(--basalt-hairline);
-        animation-name: film-on;
-      }
-
-      .filmStep:first-child .filmCaption {
-        animation-name: film-on-first;
-      }
-
-      .filmStep:last-child .filmCaption {
-        animation-name: film-on-last;
-      }
-    }
-  }
-}
-
-/* Open source */
 
 .open,
 .compare {

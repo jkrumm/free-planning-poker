@@ -1,8 +1,7 @@
 /**
  * The table's messages (`@fpp/table/contract`) from the room's catalogue as the page read it (catalogue.ts): the same
  * words the room's own table shows, built the way `apps/room/src/table-entry.ts` builds them, the result card's
- * included. The round's timer has no words in the room's catalogue (the room shows its clock in the round bar), so the
- * page passes its own.
+ * included. No demo table runs the round's timer, whose words the room's catalogue does not hold.
  */
 import type { Card } from '@fpp/room-core/types'
 import type { SeatStatus, TableMessages } from '@fpp/table/contract'
@@ -12,14 +11,7 @@ import { formatMessage } from './icu.ts'
 /** The reactions the room offers; the demo tables throw none themselves. */
 const REACTIONS = ['👍', '🎉', '🤔', '☕', '🔥']
 
-/** The timer's words from the page's strings: its label and how it reads with the clock ("Voting time {clock}"). */
-export type TimerWords = { readonly label: string; readonly reads: string }
-
-export function tableMessages(
-  words: LandingMessages['app'],
-  locale: string,
-  timer?: TimerWords,
-): TableMessages {
+export function tableMessages(words: LandingMessages['app'], locale: string): TableMessages {
   const say = (template: string, values: Readonly<Record<string, string | number>> = {}) =>
     formatMessage(template, values, locale)
   const status = (seat: SeatStatus): string => words[seat]
@@ -64,10 +56,6 @@ export function tableMessages(
     spectators: (count) => say(words.spectators, { count }),
     tally: ({ label, count }) => say(words.tally, { label, count }),
     decide: words.decide,
-    timer:
-      timer === undefined
-        ? undefined
-        : { label: timer.label, reads: (clock) => say(timer.reads, { clock }) },
     result: {
       title: words.resultTitle,
       waiting: words.resultWaiting,

@@ -100,10 +100,23 @@ export const landingPtBr: LandingWords = {
     title: 'Cada voto, revelado de uma vez.',
     description:
       'Abra uma sala, compartilhe o link e vote em segredo. As cartas viram juntas, para que ninguém se apegue ao primeiro número dito em voz alta.',
-    figure: 'A mesa real, não uma imagem: sete votos e uma revelação.',
+  },
+  game: {
+    topicOf: 'Tópico {no} de {count}',
+    pick: 'Escolha sua carta para jogar a rodada.',
+    agreed: 'Essa é uma rodada completa.',
+    agreedNext: 'Seu time joga nesta mesma mesa, em qualquer navegador.',
+    near: 'Quase de acordo.',
+    nearNext: 'Decida por uma carta ou vote de novo.',
+    split: 'Ainda sem acordo.',
+    splitNext: 'A carta mais baixa e a mais alta explicam primeiro, e depois todos votam de novo.',
+    noEstimate: 'Sem estimativa nesta rodada.',
+    talkNext: 'Conversem e votem de novo.',
+    start: { text: 'Começar uma mesa de verdade', href: chromePtBr.start.href },
+    skip: 'Pular a rodada: começar uma mesa de verdade',
+    sound: 'Som',
   },
   play: { first: 'Reproduzir a rodada', again: 'Reproduzir de novo' },
-  timer: { label: 'Tempo de votação', reads: 'Tempo de votação {clock}' },
   languages: 'Idioma',
   start: {
     text: 'Começar a estimar',
@@ -128,39 +141,22 @@ export const landingPtBr: LandingWords = {
     },
     result: {
       title: 'A dispersão é a primeira coisa que você lê.',
-      text: 'As cartas viram numa única onda, e o resultado se monta ao lado da mesa: como caem os votos, a que distância estão uns dos outros e quem votou em quê.',
+      text: 'O resultado se monta ao lado da mesa: como caem os votos, a que distância estão uns dos outros e quem votou em quê.',
     },
     round: {
       title: 'O consenso decide o tópico sozinho.',
-      text: 'Cartas iguais se juntam numa só pilha e decidem o tópico. Com votos divididos, um clique leva à próxima rodada, e a barra conta as rodadas e cronometra cada voto.',
+      text: 'Cartas iguais se juntam numa só pilha, e o próximo tópico entra. Com votos divididos, um clique leva à próxima rodada.',
     },
     phone: {
       title: 'Suas cartas ficam ao alcance do polegar.',
       text: 'No celular, a mesa fica em pé, sua mão espera embaixo, e todos os outros ficam na faixa lateral.',
     },
   },
-  film: {
-    heading: 'Um tópico, do início ao fim.',
-    steps: [
-      {
-        title: 'Vote em segredo',
-        text: 'Seu time abre o link e digita um nome. Cada carta cai virada para baixo.',
-      },
-      {
-        title: 'Revele tudo junto',
-        text: 'As cartas viram ao mesmo tempo. O menor e o maior voto explicam a dispersão, e depois o time vota de novo.',
-      },
-      {
-        title: 'Chegue a um consenso e siga em frente',
-        text: 'Quando todas as cartas baterem, o tópico está decidido e o próximo entra em pauta.',
-      },
-    ],
-  },
   open: {
     heading: 'Código aberto, tudo dele.',
-    text: 'A sala, o servidor e esta página são públicos sob a AGPL-3.0. Leia o código, rode-o no seu próprio servidor ou altere-o.',
+    text: 'A sala, o servidor e esta página são públicos sob a AGPLv3. Leia o código, rode-o no seu próprio servidor ou altere-o.',
     links: [
-      { term: 'Licença', text: 'AGPL-3.0', href: '/imprint#license' },
+      { term: 'Licença', text: 'AGPLv3', href: '/imprint#license' },
       {
         term: 'Código-fonte',
         text: 'github.com/jkrumm/free-planning-poker',
@@ -215,7 +211,7 @@ export const landingPtBr: LandingWords = {
         ahead: 'Sem limite de jogadores, Linear',
       },
       'planningpoker-live': {
-        free: '1 crédito por sala, 5 para começar',
+        free: '1 crédito por sala, 5 créditos para começar',
         ahead: 'Aplicativos Zoom, Teams, Meet, Webex',
       },
     },
@@ -241,6 +237,12 @@ export const landingPtBr: LandingWords = {
   ],
   demo: {
     room: 'Time Alfa',
+    you: 'Você',
+    game: [
+      'Corrigir o erro de digitação no e-mail de boas-vindas',
+      'Exportar o relatório da sprint em CSV',
+      'Entrar com uma conta Google',
+    ],
     topic: 'Checkout: pagar com um cartão salvo',
     queue: ['Exportar o relatório da sprint em CSV', 'Modo escuro na página de configurações'],
     topics: {

@@ -100,10 +100,24 @@ export const landingDe: LandingWords = {
     title: 'Jede Stimme, gleichzeitig aufgedeckt.',
     description:
       'Raum öffnen, Link teilen und geheim abstimmen. Die Karten drehen sich gemeinsam, damit sich niemand an der ersten laut genannten Zahl orientiert.',
-    figure: 'Der echte Tisch, kein Bild: sieben Stimmen und ein Aufdecken.',
+  },
+  game: {
+    topicOf: 'Thema {no} von {count}',
+    pick: 'Wähle deine Karte und spiel die Runde.',
+    agreed: 'Das ist eine ganze Runde.',
+    agreedNext: 'Dein Team spielt an genau diesem Tisch, in jedem Browser.',
+    near: 'Fast einig.',
+    nearNext: 'Entscheidet euch für eine Karte oder stimmt noch einmal ab.',
+    split: 'Noch keine Einigkeit.',
+    splitNext:
+      'Zuerst erklären die niedrigste und die höchste Karte, dann stimmen alle noch einmal ab.',
+    noEstimate: 'In dieser Runde gibt es keine Schätzung.',
+    talkNext: 'Sprecht darüber und stimmt dann noch einmal ab.',
+    start: { text: 'Echten Tisch starten', href: chromeDe.start.href },
+    skip: 'Runde überspringen: echten Tisch starten',
+    sound: 'Ton',
   },
   play: { first: 'Runde abspielen', again: 'Noch einmal abspielen' },
-  timer: { label: 'Abstimmungszeit', reads: 'Abstimmungszeit {clock}' },
   languages: 'Sprache',
   start: {
     text: 'Planung starten',
@@ -129,39 +143,22 @@ export const landingDe: LandingWords = {
     },
     result: {
       title: 'Die Streuung liest du zuerst.',
-      text: 'Die Karten drehen sich in einer Welle, und neben dem Tisch baut sich das Ergebnis auf: wie die Stimmen fallen, wie weit sie auseinanderliegen und wer welche Karte gespielt hat.',
+      text: 'Neben dem Tisch baut sich das Ergebnis auf: wie die Stimmen fallen, wie weit sie auseinanderliegen und wer welche Karte gespielt hat.',
     },
     round: {
       title: 'Einigkeit entscheidet das Thema von selbst.',
-      text: 'Gleiche Karten sammeln sich in einem Stapel und entscheiden das Thema. Bei Uneinigkeit ist die nächste Runde einen Klick entfernt, und die Leiste zählt die Runden und stoppt die Zeit jeder Stimme.',
+      text: 'Gleiche Karten sammeln sich in einem Stapel, und das nächste Thema ist dran. Bei Uneinigkeit ist die nächste Runde einen Klick entfernt.',
     },
     phone: {
       title: 'Deine Karten liegen unter dem Daumen.',
       text: 'Auf dem Handy steht der Tisch hochkant, deine Hand wartet unten, und alle anderen bleiben an der Leiste.',
     },
   },
-  film: {
-    heading: 'Ein Thema, von Anfang bis Ende.',
-    steps: [
-      {
-        title: 'Geheim abstimmen',
-        text: 'Dein Team öffnet den Link und tippt einen Namen. Jede Karte landet verdeckt.',
-      },
-      {
-        title: 'Gemeinsam aufdecken',
-        text: 'Die Karten drehen sich auf einmal um. Die niedrigste und die höchste Stimme erklären das Bild, dann stimmt das Team noch einmal ab.',
-      },
-      {
-        title: 'Einigen und weiter',
-        text: 'Stimmen alle Karten überein, ist das Thema entschieden und das nächste ist dran.',
-      },
-    ],
-  },
   open: {
     heading: 'Alles Open Source.',
-    text: 'Raum, Server und diese Seite sind öffentlich unter der AGPL-3.0. Lies den Code, betreibe ihn auf deinem eigenen Server oder ändere ihn.',
+    text: 'Raum, Server und diese Seite sind öffentlich unter der AGPLv3. Lies den Code, betreibe ihn auf deinem eigenen Server oder ändere ihn.',
     links: [
-      { term: 'Lizenz', text: 'AGPL-3.0', href: '/imprint#license' },
+      { term: 'Lizenz', text: 'AGPLv3', href: '/imprint#license' },
       {
         term: 'Quellcode',
         text: 'github.com/jkrumm/free-planning-poker',
@@ -216,7 +213,7 @@ export const landingDe: LandingWords = {
         ahead: 'Keine Spielerbegrenzung, Linear',
       },
       'planningpoker-live': {
-        free: '1 Credit pro Raum, 5 zum Start',
+        free: '1 Credit pro Raum, 5 Credits zum Start',
         ahead: 'Apps für Zoom, Teams, Meet, Webex',
       },
     },
@@ -242,6 +239,12 @@ export const landingDe: LandingWords = {
   ],
   demo: {
     room: 'Team Alpha',
+    you: 'Du',
+    game: [
+      'Tippfehler in der Willkommens-E-Mail beheben',
+      'Sprintbericht als CSV exportieren',
+      'Anmeldung mit einem Google-Konto',
+    ],
     topic: 'Checkout: Mit gespeicherter Karte zahlen',
     queue: ['Sprintbericht als CSV exportieren', 'Dunkelmodus für die Einstellungen'],
     topics: {
