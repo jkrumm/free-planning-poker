@@ -5,6 +5,7 @@
  */
 import { registerDom, unregisterDom } from '@fpp/test-kit/dom'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, jest, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { playScript } from '@fpp/room-core/sim'
@@ -291,6 +292,84 @@ describe('sound', () => {
     await settle()
     expect(played).toEqual([])
     expect(host.textContent).not.toContain('👉')
+  })
+})
+
+describe('the cues of a vote', () => {
+  const seats = [
+    voting.self,
+    ...voting.seats.map((seat) => seat.index).filter((index) => index !== voting.self),
+  ]
+  /** The round with only the cards of the first `count` of these seats in, one's own first. */
+  const cardsIn = (count: number): View => ({
+    ...voting,
+    activity: {
+      ...voting.activity,
+      rounds: voting.activity.rounds.map((round) => ({
+        ...round,
+        votes: round.votes.filter((vote) => seats.slice(0, count).includes(vote.seat)),
+      })),
+    },
+  })
+  const all = seats.length
+  /** Moves the audio clock, which the fold of a burst counts on. */
+  const later = (seconds: number) => {
+    made.at(-1)!.currentTime += seconds
+  }
+  const hear = async (count: number, preferences = SOUND, quietUntil?: number) => {
+    await show(cardsIn(count), preferences, [], quietUntil)
+    await settle()
+  }
+
+  test("another seat's vote plays the quiet cue once per burst", async () => {
+    await hear(1)
+    await touch()
+    await hear(2)
+    later(0.5)
+    await hear(3)
+    expect(played).toEqual(['voted'])
+    later(0.6)
+    await hear(4)
+    expect(played).toEqual(['voted', 'voted'])
+  })
+
+  test('the last missing vote plays the ready cue, once per round', async () => {
+    await hear(all - 1)
+    await touch()
+    await hear(all)
+    expect(played).toEqual(['ready'])
+    later(2)
+    await hear(all - 1)
+    await hear(all)
+    expect(played).toEqual(['ready', 'voted'])
+  })
+
+  test('neither with sound off, in calm mode or in the quiet time after the welcome', async () => {
+    for (const [preferences, quietUntil] of [
+      [DEFAULTS, undefined],
+      [{ ...SOUND, calm: true }, undefined],
+      [SOUND, 5_000],
+    ] as const) {
+      unmount()
+      mount()
+      await hear(all - 2, preferences, quietUntil)
+      await touch()
+      await hear(all - 1, preferences, quietUntil)
+      await hear(all, preferences, quietUntil)
+    }
+    expect(played).toEqual([])
+  })
+
+  test('both are recorded quieter than the own card', () => {
+    const peak = (name: string) => {
+      const bytes = readFileSync(new URL(`./sounds/${name}.wav`, import.meta.url))
+      let highest = 0
+      for (let at = 44; at < bytes.length; at += 2)
+        highest = Math.max(highest, Math.abs(bytes.readInt16LE(at)))
+      return highest
+    }
+    expect(peak('voted')).toBeLessThan(peak('placed') / 2)
+    expect(peak('ready')).toBeLessThan(peak('placed'))
   })
 })
 
