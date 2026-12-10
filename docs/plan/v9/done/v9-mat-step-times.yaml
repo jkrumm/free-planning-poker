@@ -3,6 +3,8 @@ kind: chore
 seat:
   role: light
   moveUp: true
+issue: 6315
+outcome: done
 facts:
   why: |-
     check-fast's steps print no duration (the step macro in the Makefile), so a miss of its 60 s budget or 30 s target cannot be traced to a step; the cycle's tests audit had to time each step by hand in a slot (docs/research/2026-12-maturation/audit-tests.md, Q1: basalt-ui doctor 10 to 12 s, basalt-ui lint 5.9 s, oxlint 4 s, the five tsc runs 3.2 s, the unit step 35 to 54 s at load 31). The cycle's review reports per-step time from this line.
