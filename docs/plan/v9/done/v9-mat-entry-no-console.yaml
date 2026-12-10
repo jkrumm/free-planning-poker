@@ -3,6 +3,8 @@ kind: feature
 seat:
   role: light
   moveUp: true
+issue: 6293
+outcome: done
 needs:
   - '#6257'
 gates:
