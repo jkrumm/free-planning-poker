@@ -26,7 +26,7 @@ gates:
   - date: '2026-12-21'
 facts:
   why: |-
-    The cycle's last row (docs/research/2026-12-maturation/README.md, The program). It waits for the rows above and runs no earlier than 2026-12-21, about a week after them, so regrowth shows. Rows that wait on an upstream release or the owner's third verdict (v9-mat-outage-classifier, v9-mat-memory-facade, v9-mat-entry-no-console, v9-mat-memory-guard-upstream, v9-mat-dom-inspect-upstream, v9-mat-tips-and-rests, v9-mat-felt-count) are reported in the state they are in.
+    The cycle's last row (docs/research/2026-12-maturation/README.md, The program). It waits for the rows above and runs no earlier than 2026-12-21, about a week after them, so regrowth shows. Rows that wait on an upstream release or the owner's third verdict (v9-mat-outage-classifier, v9-mat-memory-facade, v9-mat-entry-no-console, v9-mat-memory-guard-upstream, v9-mat-tips-and-rests, v9-mat-felt-count) are reported in the state they are in.
     Maturation cycle 2026-12 (docs/research/2026-12-maturation/README.md; the owner's ask of 2026-12-09: server optimisation, deep architectural and system optimisation through the core, dogfooding up and down with basalt-ui and basalt-server). Its stance: remove mechanisms, add none; every delete or merge keeps behaviour. The evidence was read at commit 6987e004: re-check each file and line before acting, other rows land meanwhile.
   what: |-
     docs/research/2026-12-maturation/review.md, then the folder moves to docs/archive/2026-12-maturation/.

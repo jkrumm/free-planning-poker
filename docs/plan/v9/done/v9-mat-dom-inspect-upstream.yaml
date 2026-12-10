@@ -7,6 +7,8 @@ needs:
   - '#6260'
 gates:
   - release: 'basalt-ui@>=3.21.0'
+issue: 6292
+outcome: done
 facts:
   why: |-
     packages/test-kit/src/dom-inspect.ts (49 lines) was offered to basalt-ui as issue_6260 by this cycle (audit-basalt-ui.md Q4).

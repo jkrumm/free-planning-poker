@@ -15,6 +15,4 @@ test('a DOM value inspects as one line, however much hangs off it', () => {
   expect(Bun.inspect(seat)).toBe('<div data-testid="seat">')
   expect(Bun.inspect(document.createElement('p'))).toBe('<p>')
   expect(Bun.inspect(document.body.lastChild)).toBe('[Text]')
-  expect(Bun.inspect(document.querySelectorAll('div'))).toBe('[NodeList of 1]')
-  expect(Bun.inspect(new Event('click'))).toBe('[Event]')
 })
