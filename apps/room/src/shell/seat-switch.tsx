@@ -18,8 +18,8 @@ export function SeatSwitch(props: { readonly narrow: boolean }) {
   if (self === undefined || view === null) return null
   const playing = self.role === 'player'
   const label = playing ? t`Spectate` : t`Play`
-  // A spectator's keeps its word while people vote, when the table puts it among the cards. Once they are up it is
-  // usually in the reactions' row (not where nothing is left to decide), so a narrow box draws the icon.
+  // While people vote a spectator's switch stands among the cards and keeps its word. Once the cards are up a narrow
+  // box draws it as its icon too: it stands in the reactions' row then, unless nothing is left to decide.
   const compact = props.narrow && (playing || currentRound(view).state === 'revealed')
   const Icon = playing ? Armchair : Play
   // At a full table the press says why, as People does: the server's refusal alone names no reason.
