@@ -35,6 +35,7 @@ export function createSpa(dir: string): Spa | undefined {
           'content-type': 'text/html; charset=utf-8',
           'cache-control': 'no-cache',
           'content-security-policy': "frame-ancestors 'none'",
+          'referrer-policy': 'no-referrer',
           'x-content-type-options': 'nosniff',
         },
       })
