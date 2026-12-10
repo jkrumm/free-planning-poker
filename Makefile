@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help load check-fast check-fast-steps check fmt fmt-check lint types boundaries test test-server build site site-run site-browser size-room size-site budget-browser lab-site lab-room budgets budgets-run arena arena-score e2e e2e-polish e2e-beta parity site-deploy site-destroy indexnow site-bot-probe factory-files bun-version lanes deploy verify verify-production verify-next logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size ui-test ui-shots ui-shots-update ui-image ui-run
+.PHONY: help load check-fast check-fast-steps check-fast-lint-lane check-fast-types-lane check fmt fmt-check lint types boundaries test test-server build site site-run site-browser size-room size-site budget-browser lab-site lab-room budgets budgets-run arena arena-score e2e e2e-polish e2e-beta parity site-deploy site-destroy indexnow site-bot-probe factory-files bun-version lanes deploy verify verify-production verify-next logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size ui-test ui-shots ui-shots-update ui-image ui-run
 
 # Public production hostnames of v1, which runs from the branch v1 until the
 # cutover, and the beta host, where every push that touches lane app rolls out (deploy-next.yml).
@@ -47,6 +47,8 @@ UNIT_TIMEOUT_MS = 30000
 # The unit tier always writes JUnit: scripts/unit-times.ts reads each file's time from it. The factory's directory where it
 # asks for the file, else coverage/ (git-ignored).
 UNIT_JUNIT = $(if $(FACTORY_JUNIT_DIR),$(FACTORY_JUNIT_DIR)/unit.xml,coverage/unit-junit.xml)
+# Outside CI the render tests run only where a change can reach them (scripts/render-tests.ts); CI runs all of them.
+RENDER_SKIP = $(if $(CI),,$(shell bun scripts/render-tests.ts))
 # Not in the unit tier: the arena's entries run in `make arena` (CI's job arena), the planted-fault tests, each of which
 # spawns lingui, in `make check`.
 ARENA_TESTS = apps/arena/**
@@ -108,24 +110,38 @@ check-fast: ## Before every push: format, lint (and basalt-server's preset over 
 # takes 2 to 3 s either way (102 and 48 files).
 LINT_THREADS = --threads 2
 
+# The slower static checks run as two lanes side by side, so their time is the longer lane's and not the sum. The base
+# lint is not in a lane: alone it takes about 1.9 GiB, check-fast's budget of 2048 MiB, and the lanes together take about
+# 1.6 GiB. A step host runs the lanes one after the other, for the reason LINT_THREADS gives.
+STATIC_LANES = $(if $(FACTORY_STEP_CORES),1,2)
+
+# `tsc` keeps what it read and found per project, so a second run checks only what a change reaches. CI starts without it.
+TSC_PROJECTS = tsconfig.json tsconfig.dom.json e2e/tsconfig.json load/k6/tsconfig.json infra/tsconfig.json
+TSC_CHECK = $(foreach p,$(TSC_PROJECTS),bunx --no-install tsc --noEmit --incremental --tsBuildInfoFile node_modules/.cache/fpp-tsc/$(subst /,-,$(p)).tsbuildinfo -p $(p) &&) true
+
+check-fast-lint-lane:
+	@$(call step,lint (oxlint, basalt-server preset over apps/api),bunx --no-install oxlint --type-aware --deny-warnings $(LINT_THREADS) -c apps/api/.oxlintrc.json apps/api)
+	@$(call step,effect lint (effect-tsgo oxlint),cd apps/api && node_modules/.bin/effect-tsgo oxlint --type-aware $(LINT_THREADS) -c oxlint.effect.json --deny-warnings $(EFFECT_DIRS))
+	@$(call step,messages (packages/i18n/scripts/messages.ts),bun packages/i18n/scripts/messages.ts)
+
+check-fast-types-lane:
+	@$(call step,basalt-ui (lint, sync --check),bunx --no-install basalt-ui lint && bunx --no-install basalt-ui sync --check >/dev/null)
+	@$(call step,types (tsc),$(TSC_CHECK))
+
 # The steps of check-fast, run inside one slot named `free-planning-poker check-fast`: the throughput record measures the budget on that name.
 check-fast-steps:
 	@$(MAKE) --no-print-directory bun-version
 	@$(call step,tool pins (basalt-config),bun node_modules/basalt-config/src/pins.ts)
 	@$(call step,format (oxfmt --check),bunx --no-install oxfmt --check >/dev/null || bunx --no-install oxfmt --check)
 	@$(call step,lint (oxlint, basalt-config base),bunx --no-install oxlint --type-aware --deny-warnings -c .oxlintrc.base.json)
-	@$(call step,lint (oxlint, basalt-server preset over apps/api),bunx --no-install oxlint --type-aware --deny-warnings $(LINT_THREADS) -c apps/api/.oxlintrc.json apps/api)
-	@$(call step,basalt-ui (lint, sync --check),bunx --no-install basalt-ui lint && bunx --no-install basalt-ui sync --check >/dev/null)
-	@$(call step,messages (packages/i18n/scripts/messages.ts),bun packages/i18n/scripts/messages.ts)
-	@$(call step,effect lint (effect-tsgo oxlint),cd apps/api && node_modules/.bin/effect-tsgo oxlint --type-aware $(LINT_THREADS) -c oxlint.effect.json --deny-warnings $(EFFECT_DIRS))
-	@$(call step,types (tsc),bunx --no-install tsc --noEmit -p tsconfig.json && bunx --no-install tsc --noEmit -p tsconfig.dom.json && bunx --no-install tsc --noEmit -p e2e/tsconfig.json && bunx --no-install tsc --noEmit -p load/k6/tsconfig.json && bunx --no-install tsc --noEmit -p infra/tsconfig.json)
+	@$(MAKE) --no-print-directory -j$(STATIC_LANES) check-fast-lint-lane check-fast-types-lane
 	@$(call step,boundaries (scripts/boundaries.ts),bun scripts/boundaries.ts)
 	@$(call step,public scan (scripts/public-scan.ts),bun scripts/public-scan.ts)
 	@$(call step,e2e journey cap (e2e/suite/cap.ts),bun e2e/suite/cap.ts)
 	@$(call step,basalt-server doctor (apps/api),apps/api/node_modules/.bin/basalt-server doctor apps/api --entry src/main.ts)
 	@$(call step,release notes (scripts/check-fragment.sh),bash scripts/check-fragment.sh)
 	@$(call step,changie fragments parse (changie batch --dry-run),bunx --no-install changie batch 999.0.0 --dry-run >/dev/null)
-	@$(call step,unit tests (bun test with the coverage floor),$(UNIT_HEAP) bun test $(UNIT_COVERAGE) --parallel=$(UNIT_WORKERS) --timeout=$(UNIT_TIMEOUT_MS) --reporter=junit --reporter-outfile=$(UNIT_JUNIT) --path-ignore-patterns='$(SERVER_TESTS)' --path-ignore-patterns='$(SITE_TESTS)' --path-ignore-patterns='$(ARENA_TESTS)' --path-ignore-patterns='$(PLANTED_TESTS)' || { $(UNIT_FLOOR) false; })
+	@$(call step,unit tests (bun test with the coverage floor),$(UNIT_HEAP) bun test $(UNIT_COVERAGE) --parallel=$(UNIT_WORKERS) --timeout=$(UNIT_TIMEOUT_MS) --reporter=junit --reporter-outfile=$(UNIT_JUNIT) --path-ignore-patterns='$(SERVER_TESTS)' --path-ignore-patterns='$(SITE_TESTS)' --path-ignore-patterns='$(ARENA_TESTS)' --path-ignore-patterns='$(PLANTED_TESTS)' $(RENDER_SKIP) || { $(UNIT_FLOOR) false; })
 	@$(call step,unit test times (scripts/unit-times.ts),bun scripts/unit-times.ts $(UNIT_JUNIT))
 
 # CI runs the interface harness in its own job (ui, on arm64), so its check job sets SKIP_UI=1.
