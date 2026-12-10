@@ -1,7 +1,9 @@
 title: "Publish the site's finished drafts: glossary, guides, comparisons and blog posts"
 kind: chore
-seat: {role: light, moveUp: true}
-after: [site-pillar-rewrite, site-guides-more, site-glossary-deepen, site-vs-recheck, site-blog-posts, site-article-layout, site-about-author]
+seat: { role: light, moveUp: true }
+after: [ site-pillar-rewrite, site-guides-more, site-glossary-deepen, site-vs-recheck, site-blog-posts, site-article-layout, site-about-author ]
+issue: 6251
+outcome: done
 facts:
   why: |-
     Only the pillar and the 16 docs pages are published; 21 entries are drafts (12 glossary, 3 guides, 5 vs, 1 blog) and the rows before this one finish them. Publishing is the biggest SEO lever (r29 section 14). v9's production build is not served before the cutover, so this changes what the cutover ships.
