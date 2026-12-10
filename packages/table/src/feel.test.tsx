@@ -37,6 +37,8 @@ afterAll(async () => {
 const played: string[] = []
 /** The playback rate of each started sample, in the order of `played`. */
 const rates: number[] = []
+/** The gain each started sample passes through, 1 where it goes to the speakers directly. */
+const levels: number[] = []
 let contexts = 0
 const made: FakeAudio[] = []
 class FakeAudio {
@@ -50,12 +52,19 @@ class FakeAudio {
   resume = () => Promise.resolve()
   decodeAudioData = (bytes: ArrayBuffer) =>
     Promise.resolve({ name: new TextDecoder().decode(bytes) })
+  createGain() {
+    return { gain: { value: 1 }, connect: () => {} }
+  }
   createBufferSource() {
+    let level = 1
     const source = {
       buffer: null as { name: string } | null,
       playbackRate: { value: 1 },
-      connect: () => {},
+      connect: (to: { gain?: { value: number } }) => {
+        level = to.gain?.value ?? 1
+      },
       start: () => {
+        levels.push(level)
         rates.push(source.playbackRate.value)
         played.push(source.buffer!.name)
       },
@@ -139,6 +148,7 @@ const without = (view: View): View => ({
 beforeEach(() => {
   played.length = 0
   rates.length = 0
+  levels.length = 0
   made.length = 0
   buzzes.length = 0
   bursts.length = 0
@@ -246,6 +256,14 @@ describe('sound', () => {
     await show(voting, SOUND)
     await settle()
     expect(played).toEqual(['joined'])
+  })
+
+  test('every sample plays at half its recorded level', async () => {
+    await show(voting, SOUND)
+    await touch()
+    await show(agreed, SOUND)
+    await settle()
+    expect(levels).toEqual([0.5, 0.5])
   })
 
   test('somebody leaving plays the joined sample lower, so a leave is told from a join', async () => {

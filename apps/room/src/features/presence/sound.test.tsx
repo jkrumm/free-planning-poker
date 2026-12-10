@@ -25,6 +25,9 @@ class FakeAudio {
   resume = () => Promise.resolve()
   decodeAudioData = (bytes: ArrayBuffer) =>
     Promise.resolve({ name: new TextDecoder().decode(bytes) })
+  createGain() {
+    return { gain: { value: 1 }, connect: () => {} }
+  }
   createBufferSource() {
     const source = {
       buffer: null as { name: string } | null,
