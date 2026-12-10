@@ -3,7 +3,7 @@
  * fixed, then the harness page. Animation is off in every case unless one asks for `motion: 'full'`.
  */
 import type { Page } from '@playwright/test'
-import { HEIGHTS, type Case, type Width } from './cases.ts'
+import { HEIGHTS, layoutFor, type Case, type Width } from './cases.ts'
 
 /** 2026-01-15T10:00:00Z: what `Date` reads in the page, whatever the day of the run. */
 const CLOCK = 1_768_471_200_000
@@ -19,10 +19,8 @@ export async function mount(
 ): Promise<void> {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
-  await page.setViewportSize({
-    width: item.width,
-    height: item.height ?? HEIGHTS[item.width as Width],
-  })
+  const height = item.height ?? HEIGHTS[item.width as Width]
+  await page.setViewportSize({ width: item.width, height })
   await page.emulateMedia({
     colorScheme: item.theme,
     reducedMotion: item.motion === 'full' ? 'no-preference' : 'reduce',
@@ -35,8 +33,9 @@ export async function mount(
   await page.goto(`${process.env['UI_URL']}/test/ui/index.html?${query.toString()}`)
   // The route and basalt-ui's language pack are lazy chunks.
   await page.waitForLoadState('networkidle')
-  // Below 700 px a state may be one tap away that is on the page at a wider box.
-  const to = item.width < 700 ? (item.state.phone ?? item.state) : item.state
+  // In the phone frame a state may be one tap away that is on the page at a wider box.
+  const layout = layoutFor(item.width, height)
+  const to = layout === 'narrow' ? (item.state.phone ?? item.state) : item.state
   if (to.click !== undefined) await page.getByTestId(to.click).click()
   if (item.state.press !== undefined)
     await page.getByRole('button', { name: item.state.press }).click()
@@ -53,7 +52,6 @@ export async function mount(
     })
   // The room lays itself out by its container's width after the first paint: wait for the layout this width gives. The
   // Insights states then wait for the panel's one read of the room's history, but for the state that shows it loading.
-  const layout = item.width >= 1100 ? 'wide' : item.width >= 700 ? 'regular' : 'narrow'
   await page.waitForFunction((want) => {
     const frame = document.querySelector('[data-testid=room]')
     return frame === null || frame.getAttribute('data-layout') === want
