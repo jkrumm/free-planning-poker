@@ -11,21 +11,8 @@ import {
   type LocalStore,
   type StorageLike,
 } from '@fpp/room-client'
-import { createRoomRuntime, DEFAULT_SETTINGS, type RoomRuntime } from '@fpp/room-core/server'
-import {
-  checker,
-  EPOCH,
-  memoryHistory,
-  memoryIds,
-  memorySecrets,
-  memoryStore,
-  network,
-  PROFILES,
-  random,
-  scheduler,
-  telemetryRecorder,
-  type Client,
-} from '@fpp/room-core/sim'
+import { DEFAULT_SETTINGS } from '@fpp/room-core/server'
+import { PROFILES, random, SIM_ADDRESS, SIM_ROOM, simSocket, simWorld } from '@fpp/room-core/sim'
 import { parseAccessCode, parseSlug, type Deck } from '@fpp/room-core/types'
 import { createBrowserTelemetry } from '@fpp/telemetry/browser'
 import { I18nProvider } from '@lingui/react'
@@ -46,8 +33,7 @@ import { FEATURES, FeaturesProvider } from '../src/shell/registry.ts'
 // No test waits on a frame, and happy-dom rejects a cancelled Web Animation's `finished`: the rail's motion is skipped.
 MotionGlobalConfig.skipAnimations = true
 
-export const ADDRESS = '482913'
-const ROOM = '1'
+export const ADDRESS = SIM_ADDRESS
 const LOCALES = resolve(import.meta.dirname, '../../../packages/i18n/locales')
 
 /** The catalogue files of the package as lazy imports, as `import.meta.glob` hands them to the app. */
@@ -70,51 +56,21 @@ export function createWorld(
     readonly deck?: Deck
   } = {},
 ) {
-  const rng = random(1)
-  const clock = scheduler(EPOCH)
-  const store = memoryStore()
-  const telemetry = telemetryRecorder()
-  store.rows.set(ROOM, {
-    slug: parseSlug(options.slug ?? ADDRESS)!,
-    name: options.name ?? 'Test room',
-    access: options.code === undefined ? 'open' : 'locked',
-    code: options.code === undefined ? null : parseAccessCode(options.code)!,
-    settings: {
-      ...DEFAULT_SETTINGS,
-      ...(options.deck === undefined ? {} : { deck: options.deck }),
-    },
-    accessEpoch: 0,
-  })
-  let runtime: RoomRuntime | undefined
-  const check = checker({
-    room: ROOM,
-    now: clock.now,
-    inspect: () => runtime?.inspect(ROOM),
-    devices: () => [],
-    codes: () => [],
-    store,
-    telemetry,
-  })
-  const net = network({
-    clock,
-    rng,
+  const { clock, net, runtime } = simWorld({
+    seed: 1,
     profile: { ...PROFILES.calm },
-    observer: check,
-    trace: () => {},
-  })
-  runtime = createRoomRuntime(
-    {
-      transport: net.transport,
-      clock,
-      ids: memoryIds(clock.now, rng.bits),
-      secrets: memorySecrets,
-      store,
-      history: memoryHistory(),
-      telemetry,
+    build: 'test',
+    room: {
+      slug: parseSlug(options.slug ?? ADDRESS)!,
+      name: options.name ?? 'Test room',
+      access: options.code === undefined ? 'open' : 'locked',
+      code: options.code === undefined ? null : parseAccessCode(options.code)!,
+      settings: {
+        ...DEFAULT_SETTINGS,
+        ...(options.deck === undefined ? {} : { deck: options.deck }),
+      },
     },
-    { build: 'test' },
-  )
-  net.bind(runtime)
+  })
   /** The open sockets' ends, and whether the way to the server is down. */
   const line = { down: false, open: new Set<() => void>() }
   return {
@@ -134,7 +90,7 @@ export function createWorld(
     /** The room's primary address changed over HTTP: what `PUT /api/rooms/:slug/name` does to the live room. */
     rename: (slug: string) =>
       act(async () => {
-        runtime!.setSlug(ROOM, parseSlug(slug)!)
+        runtime.setSlug(SIM_ROOM, parseSlug(slug)!)
       }),
     /** Lets `ms` of simulated time pass, frames included, with React's updates flushed. */
     advance: (ms: number) =>
@@ -155,32 +111,8 @@ export type World = ReturnType<typeof createWorld>
 function socketsOf(world: World, ip: string, opened: string[]): ClientPorts['WebSocket'] {
   return function (this: unknown, url: string) {
     opened.push(url)
-    let link: ReturnType<typeof world.net.connect> | undefined
-    const socket = {
-      onopen: null as ((event: unknown) => void) | null,
-      onmessage: null as ((event: { data: unknown }) => void) | null,
-      onclose: null as ((event: { code: number; reason?: string }) => void) | null,
-      onerror: null as ((event: unknown) => void) | null,
-      send: (data: string) => world.net.send(link!, JSON.parse(data) as object),
-      close: (code?: number) => {
-        world.net.hangUp(link!, false)
-        queueMicrotask(() => socket.onclose?.({ code: code ?? 1005 }))
-      },
-    }
-    const client: Client = {
-      frame: (frame) => socket.onmessage?.({ data: JSON.stringify(frame) }),
-      close: (code, reason) => socket.onclose?.({ code, reason: reason ?? '' }),
-    }
-    if (world.line.down) {
-      queueMicrotask(() => socket.onclose?.({ code: 1006 }))
-      return socket
-    }
-    link = world.net.connect(client, { room: ROOM, ip })
-    world.line.open.add(() => {
-      world.net.hangUp(link!, false)
-      socket.onclose?.({ code: 1006 })
-    })
-    queueMicrotask(() => socket.onopen?.({}))
+    const { socket, drop } = simSocket(world.net, { room: SIM_ROOM, ip, down: world.line.down })
+    world.line.open.add(drop)
     return socket
   } as unknown as ClientPorts['WebSocket']
 }
