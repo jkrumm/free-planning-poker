@@ -2,7 +2,7 @@
 
 Row `v9-load`, 2026-11-22. The scale target of `docs/v9/ARCHITECTURE.md` (Server, Scale target: one process, 500 rooms, 5,000 sockets, p99 from command to fan-out under 100 ms) and the claim that a deploy loses no acknowledged vote, measured. Method: `research/r09-testing-ci.md` section 6 and `research/r10-deploy-topology.md` section 6. How to rerun: `load/AGENTS.md`.
 
-**Result: every threshold is met in both runs.** 5,000 sockets held, 15,000 acknowledged votes each found in the reveal that followed, no failed operation, p99 fan-out 4 ms outside the handoff. During the 20 s of the handoff the latency is seconds, which the row excepts; the number is recorded below.
+**Result: every threshold is met in both runs.** 5,000 sockets held, 15,000 acknowledged votes each found in the reveal that followed, no failed operation, p99 fan-out 4 ms outside the handoff. During the 20 s of the handoff the latency is seconds, which the row excepts; the number is recorded below. The latest runs are [the rerun of 2026-12-10](#rerun-on-the-effect-api-30-seat-rooms-included-2026-12-10): rooms of 30 included, one of three handoff runs at 10 seats missed the p99 threshold.
 
 ## What was measured
 
@@ -92,6 +92,62 @@ Row `v9-api-basalt-server` moved the drain into basalt-server's lifecycle steps 
 | handoff, master | 55 ms | 0 of 15,000 | 0 of 46,117 | 0 after 1,201 ms | 1,076 | 5,622, 6,919 ms (5,117 seats) |
 
 Every threshold is met in all three. The upgrades that end before a welcome are retried by the seat, and their count follows the host's load (6 on the quiet host of run 2, 1,076 on master today), not the drain. After the handoff run all 500 rooms belong to one owner at epoch 2.
+
+## Rerun on the Effect API, 30-seat rooms included, 2026-12-10
+
+Row `v9-mat-load-rerun`, the numbers the cutover runbook rests on. Since the run of 2026-12-03 the API was ported to Effect services (`168bb6f8`), the server rows of the 2026-12 maturation cycle landed, and the image keeps the old listener open for 7 s after SIGTERM (`DRAIN_LINGER_MS`, `fb220885`).
+
+**Result: no acknowledged vote was lost and no operation failed in any of six runs. p99 outside the handoff stayed under 100 ms in five; one handoff run measured 137 ms**, and two repeats of it measured 19 and 32 ms. Rooms of 30 meet the threshold with little headroom: p99 93 ms without a handoff.
+
+| | |
+|-|-|
+| Commit | master at `ef8942d` (image `fpp-api:load-ef8942d`) with this row's `LOAD_SEATS` flag on top. Master moved to `7e80e221` (basalt-server 1.16.0, a build flag) during the runs; no file under `apps/api/src` or `packages/room-core` changed |
+| Host | the Mac mini's Colima VM: 4 CPUs, 3.5 GiB, Docker 29.2. Other leads' work shared the host: 1-minute load average 8 to 42, against a quiet host on 2026-11-22 and 43 to 78 on 2026-12-03. The VM also held three idle containers of other repositories |
+| Rooms of 10 | the profile `full` as above: 500 rooms, 5,000 sockets |
+| Rooms of 30 | the same profile with 167 rooms of 30 seats, 5,010 sockets. 30 is the most players a room takes. Each command now reaches 30 sockets, and its latency runs until the last of them has it |
+
+| Run | Command | Started (UTC) | Host load, start to end |
+|-|-|-|-|
+| steady | `make load` | 04:46 | 42 to 8 |
+| handoff A, B, C | `make load HANDOFF=1 NO_BUILD=1` | 04:52, 04:56, 05:09 | 8 to 37, 36 to 31, 31 to 33 |
+| steady, 30 seats | `make load NO_BUILD=1 LOAD_SEATS=30 LOAD_ROOMS=167` | 05:02 | 31 to 27 |
+| handoff, 30 seats | `make load HANDOFF=1 NO_BUILD=1 LOAD_SEATS=30 LOAD_ROOMS=167` | 05:05 | 27 to 33 |
+
+Fan-out outside the handoff window (all commands, ms):
+
+| Run | p50 | p95 | p99 | Max | Votes missing | Failed operations |
+|-|-|-|-|-|-|-|
+| steady, 2026-11-22 | 1 | 2 | 8 | 1,891 | 0 of 15,000 | 0 of 41,108 |
+| steady, 2026-12-03 | | | 32 | | 0 of 15,000 | 0 of 41,104 |
+| steady | 1 | 5 | 14 | 1,737 | 0 of 15,000 | 0 of 41,121 |
+| steady, 30 seats | 3 | 31 | 93 | 1,626 | 0 of 15,030 | 0 of 37,203 |
+| handoff, 2026-11-22 | 1 | 2 | 4 | 5,837 | 0 of 15,000 | 0 of 46,097 |
+| handoff, 2026-12-03 | | | 8 | | 0 of 15,000 | 0 of 46,128 |
+| handoff A | 3 | 30 | **137** | 467 | 0 of 15,000 | 0 of 46,103 |
+| handoff B | 2 | 7 | 19 | 1,724 | 0 of 15,000 | 0 of 46,130 |
+| handoff C | 1 | 7 | 32 | 853 | 0 of 15,000 | 0 of 46,111 |
+| handoff, 30 seats | 3 | 21 | 78 | 1,815 | 0 of 15,030 | 0 of 42,208 |
+
+The handoff itself:
+
+| Run | In the 20 s window: p50, p99, max (ms) | Old container, exit 0 after | Peak upgrades per second | Upgrades ended before a welcome | Resume p50, p99, max (ms) | api-next memory peak MiB |
+|-|-|-|-|-|-|-|
+| 2026-11-22 | 545, 5,274, 5,681 | 416 ms | 2,539 | 6 | 4,300, 5,400, 5,700 | 147 |
+| 2026-12-03 | | 554 ms | | 586 | 4,636, 5,673 (p50, p99) | |
+| A | 1,405, 6,414, 7,206 | 7,686 ms | 4,400 | 2,703 | 5,034, 6,598, 7,228 | 310 |
+| B | 210, 5,104, 5,573 | 8,211 ms | 4,247 | 2,367 | 4,390, 5,406, 5,591 | 257 |
+| C | 677, 6,101, 6,677 | 8,692 ms | 2,880 | 2,966 | 4,709, 6,340, 7,944 | 347 |
+| 30 seats | 585, 7,629, 9,043 | 7,635 ms | 5,574 | 6,770 | 3,477, 5,218, 9,527 | 200 |
+
+In every handoff run all rooms (500, or 167) belong to one owner at epoch 2, with no gap in any seat's `seq` and no container killed. The generator's quota held it back in 2 of 1,702 periods (5 ms) in run C and in none of the others.
+
+What changed, and what it means for the cutover:
+
+- **A stop takes about 8 s instead of under 1 s.** That is the linger. The old process still accepts an upgrade while it drains and closes it as draining (`room-core`'s runtime), so every seat that reconnects before the proxy has dropped it tries again: more upgrades ended before a welcome. All of them got in, and the handoff window stays inside its 20 s. This proxy checks health every second; production's Traefik checks every 5 s, which is not measured here.
+- **Run A's 137 ms is not explained.** Its host load rose from 8 to 37 while it ran, but B and C started and ended at 31 to 36 and passed. Read a single handoff p99 on this shared host as noisy.
+- **Rooms of 30 cost latency.** At the same socket count, p95 outside the handoff went from 5 to 31 ms and p99 from 14 to 93 ms, with the API at 60 % of one core at its peak and 15 % on average. The seats are measured by the same generator that holds them, so part of that is the generator's.
+- **Steady CPU and memory** (500 rooms of 10): the API peaked at 56 % of one core, mean 13 %, 124 MiB (2026-11-22: 29 %, 9 %, 111 MiB). The host was busier, so the difference is not the port's alone.
+- **Still not measured:** the HTTP routes beyond creating a room, and a database outage under load.
 
 ## Found, not fixed
 

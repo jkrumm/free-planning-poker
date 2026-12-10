@@ -217,8 +217,8 @@ site-browser: ## The statistics and landing pages in the headless shell, after m
 	@$(call step,site browser (headless shell),e2e/node_modules/.bin/playwright install --only-shell chromium >/dev/null)
 	@$(call step,site browser tests (playwright),$(call slot,site-browser) e2e/node_modules/.bin/playwright test -c e2e/site/playwright.config.ts)
 
-load: ## Load test with k6: make load [LOAD_SCALE=full|nightly] [LOAD_ROOMS=n] [HANDOFF=1] [NO_BUILD=1]; exits non-zero when a threshold fails
-	@$(call step,load (k6, $(LOAD_SCALE)$(if $(HANDOFF), + handoff)),$(call slot,load) bun load/run.ts --scale $(LOAD_SCALE) $(if $(HANDOFF),--handoff) $(if $(NO_BUILD),--no-build) $(if $(LOAD_ROOMS),--rooms $(LOAD_ROOMS)))
+load: ## Load test with k6: make load [LOAD_SCALE=full|nightly] [LOAD_ROOMS=n] [LOAD_SEATS=n] [HANDOFF=1] [NO_BUILD=1]; exits non-zero when a threshold fails
+	@$(call step,load (k6, $(LOAD_SCALE)$(if $(HANDOFF), + handoff)),$(call slot,load) bun load/run.ts --scale $(LOAD_SCALE) $(if $(HANDOFF),--handoff) $(if $(NO_BUILD),--no-build) $(if $(LOAD_ROOMS),--rooms $(LOAD_ROOMS)) $(if $(LOAD_SEATS),--seats $(LOAD_SEATS)))
 
 v9-image: ## Build the API image (apps/api/Dockerfile) as fpp-api:local
 	@$(V9_COMPOSE) build api
