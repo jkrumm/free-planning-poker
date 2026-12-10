@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "PORT=7740 bun --env-file=.env.tpl --watch src/main.ts",
-    "build": "bun build src/main.ts --target=bun --outdir=dist --external @elysia/openapi",
+    "build": "bun build src/main.ts --target=bun --outdir=dist",
     "db:generate": "drizzle-kit generate",
     "db:check": "drizzle-kit check",
     "db:migrate": "bun scripts/migrate.ts"
@@ -19,7 +19,7 @@
     "@fpp/room-core": "workspace:*",
     "@fpp/telemetry": "workspace:*",
     "basalt-config": "1.1.2",
-    "basalt-server": "1.15.0",
+    "basalt-server": "1.16.0",
     "drizzle-orm": "1.0.0-rc.6",
     "effect": "4.2.0",
     "elysia": "2.0.0-rc.5",
