@@ -4,7 +4,7 @@
  * CPU and memory, and in the handoff run stops the old API container halfway, as a deploy does. Prints the numbers as
  * markdown and exits non-zero when a threshold fails. It starts containers, so it runs in a slot (`factory slot run`).
  *
- *   bun load/run.ts [--scale full|nightly] [--rooms n] [--handoff] [--no-build]
+ *   bun load/run.ts [--scale full|nightly] [--rooms n] [--seats n] [--handoff] [--no-build]
  */
 import { appendFileSync, mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -27,10 +27,12 @@ const scale = (scaleAt === -1 ? 'full' : args[scaleAt + 1]) as ProfileName
 if (!(scale in PROFILES)) throw new Error(`--scale is one of ${Object.keys(PROFILES).join(', ')}`)
 const handoff = flag('handoff')
 const roomsAt = args.indexOf('--rooms')
-// A smaller run for debugging the harness: the shape stays, the number of rooms changes.
+const seatsAt = args.indexOf('--seats')
+// The shape stays; the number of rooms and the seats of each can be changed. A room holds at most 30 players.
 const profile = {
   ...PROFILES[scale],
   ...(roomsAt === -1 ? {} : { rooms: Number(args[roomsAt + 1]) }),
+  ...(seatsAt === -1 ? {} : { seats: Number(args[seatsAt + 1]) }),
 }
 
 const ORIGIN = 'http://load.test'
