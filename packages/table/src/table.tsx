@@ -36,7 +36,7 @@ import {
   type VoteView,
 } from '@fpp/room-core/types'
 import { ownSeat, roundStatus, seatStatus, summarize } from '@fpp/room-core/view'
-import type { TableProps } from './contract.ts'
+import type { TableMessages, TableProps } from './contract.ts'
 import { Back, Face, cardVars } from './card.tsx'
 import { Celebration } from './celebration.tsx'
 import { useFeel } from './feel.ts'
@@ -299,16 +299,7 @@ function Alone({
         turning={false}
         ring={ring.length}
       />
-      {words === undefined || watchers.length === 0 ? null : (
-        <Spectators
-          title={words.spectators}
-          count={format.number(watchers.length)}
-          names={joinNames(
-            messages.locale,
-            watchers.map((seat) => seat.name),
-          )}
-        />
-      )}
+      <Watching messages={messages} format={format} names={watchers.map((seat) => seat.name)} />
     </section>
   )
 }
@@ -374,19 +365,31 @@ function Beside({
             turning={turning}
             ring={ring.length}
           />
-          {words === undefined || watchers.length === 0 ? null : (
-            <Spectators
-              title={words.spectators}
-              count={format.number(watchers.length)}
-              names={joinNames(
-                messages.locale,
-                watchers.map((seat) => seat.name),
-              )}
-            />
-          )}
+          <Watching messages={messages} format={format} names={watchers.map((seat) => seat.name)} />
         </div>
       </ScrollArea>
     </section>
+  )
+}
+
+/** The people who watch, under a result card: nothing where nobody watches or the host passes no result's words. */
+function Watching({
+  messages,
+  format,
+  names,
+}: {
+  readonly messages: TableMessages
+  readonly format: ReturnType<typeof createFormat>
+  readonly names: readonly string[]
+}) {
+  const words = messages.result
+  if (words === undefined || names.length === 0) return null
+  return (
+    <Spectators
+      title={words.spectators}
+      count={format.number(names.length)}
+      names={joinNames(messages.locale, names)}
+    />
   )
 }
 
