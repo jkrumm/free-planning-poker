@@ -5,9 +5,9 @@ import { join } from 'node:path'
 import { checkTimes, parseJunit, slowest } from './unit-times.ts'
 
 // A file's suite as bun writes it with --parallel: name and file are the path, a describe block's suite nests inside.
-const suite = (file: string, time: string) =>
+const suite = (file: string, time: string, tests = 1) =>
   [
-    `  <testsuite name="${file}" file="${file}" tests="1" failures="0" time="${time}" hostname="h">`,
+    `  <testsuite name="${file}" file="${file}" tests="${tests}" assertions="1" failures="0" time="${time}" hostname="h">`,
     `    <testsuite name="a block" file="${file}" line="3" tests="1" failures="0" time="9.9" hostname="h">`,
     '    </testsuite>',
     '  </testsuite>',
@@ -29,11 +29,22 @@ const XML = report(
 )
 
 describe('the unit tier times', () => {
-  test('reads one time per file, not those of its describe blocks', () => {
+  test('reads one time and test count per file, not those of its describe blocks', () => {
     expect(parseJunit(XML)).toEqual([
-      { file: 'src/slow.test.ts', seconds: 3.4 },
-      { file: 'src/quick.test.ts', seconds: 2.9 },
-      { file: 'src/exempt.test.ts', seconds: 8 },
+      { file: 'src/slow.test.ts', seconds: 3.4, tests: 1 },
+      { file: 'src/quick.test.ts', seconds: 2.9, tests: 1 },
+      { file: 'src/exempt.test.ts', seconds: 8, tests: 1 },
+    ])
+  })
+
+  test("a file's limit grows with its tests: 40 ms each, and 3 s where that is less", () => {
+    const xml = report(suite('src/big.test.ts', '5.4', 138), suite('src/few.test.ts', '3.4', 75))
+    expect(checkTimes({ xml, exempt: {}, slack: 1, rerun: () => 3.4 })).toEqual([
+      'src/few.test.ts: 3.4 s (limit 3 s)',
+    ])
+    expect(slowest(xml, {})).toEqual([
+      '5.4 s  src/big.test.ts (limit 5.52 s)',
+      '3.4 s  src/few.test.ts (limit 3 s)',
     ])
   })
 
