@@ -38,9 +38,3 @@ export const feature = defineFeature({
     },
   ],
 })
-
-/** Reads the room as every feature does, so a broken context fails here too. */
-export function SampleSeat() {
-  const { self } = useRoomContext()
-  return <span data-testid="sample-seat" data-seat={self?.index} />
-}

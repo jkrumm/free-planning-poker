@@ -4,9 +4,9 @@ import { useAppEnv } from '../../app-env.tsx'
 import { type Live, liveOf, lookUp } from './lookup.ts'
 
 /** How often the list asks again while it is on the page. */
-export const REFRESH_MS = 10_000
+const REFRESH_MS = 10_000
 /** At most this many lookups at once: a long list is no burst on the server. */
-export const PARALLEL = 4
+const PARALLEL = 4
 
 async function inParallel<T>(items: readonly T[], run: (item: T) => Promise<void>): Promise<void> {
   const queue = items.values()

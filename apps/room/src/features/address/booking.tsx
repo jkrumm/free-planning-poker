@@ -11,7 +11,7 @@ import { type Availability, type BookingOutcome, isName, lookupName, putName } f
 import { useField } from './use-field.ts'
 
 /** How long the field rests before the server is asked about the name in it. */
-export const LOOKUP_AFTER_MS = 300
+const LOOKUP_AFTER_MS = 300
 
 /** What the field says about its value: `current` is the name the room has, `mine` a former one still leading here. */
 export type NameCheck = Availability | 'empty' | 'invalid' | 'checking' | 'current'

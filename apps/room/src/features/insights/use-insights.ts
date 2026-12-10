@@ -9,7 +9,7 @@ import { figuresOf, type Figures, type History, parseHistory } from './insights.
  * later ones are because the API stores a round behind the event the view comes from, so an early read can miss it
  * (the summary panel does the same).
  */
-export const REREAD_MS = [500, 1500, 5000] as const
+const REREAD_MS = [500, 1500, 5000] as const
 
 export type Failure = 'refused' | 'unavailable'
 
@@ -23,7 +23,7 @@ export type Insights =
  * What the history depends on, read from the view: the rounds revealed in it and the topics decided. It changes with
  * `poker.revealed` and `topic.decided`, and with nothing else, so it is the refresh's trigger.
  */
-export function historyKey(view: View): string {
+function historyKey(view: View): string {
   const revealed = view.activity.rounds
     .filter((round) => round.state === 'revealed')
     .map((round) => round.id)

@@ -50,14 +50,6 @@ export function usePrefs(): readonly [Prefs, (change: Partial<Prefs>) => void] {
   return [prefs, (change) => writePrefs(store, change)]
 }
 
-/** The preferences of a store where there is one, `null` where there is none. */
-export function usePrefsOf(store: LocalStore | null): Prefs | null {
-  return useSyncExternalStore(
-    (listener) => (store === null ? () => {} : subscribePrefs(store, listener)),
-    () => (store === null ? null : snapshotOf(store)),
-  )
-}
-
 const themeFields = new WeakMap<LocalStore, ControlHandle<Prefs['theme']>>()
 
 /** `prefs.theme` as a basalt-ui control handle, one per store, writing through the one copy of the preferences. */
