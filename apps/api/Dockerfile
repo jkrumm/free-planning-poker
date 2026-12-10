@@ -51,10 +51,13 @@ RUN chmod -R u=rwX,go=rX apps/api/dist/main.js apps/api/drizzle apps/room/dist
 FROM oven/bun:${BUN_VERSION}-alpine AS runtime
 WORKDIR /app
 
+# DRAIN_LINGER_MS: after SIGTERM the server answers 503 on /api/health but keeps serving this long, so a proxy that
+# checks it every 5 s (Traefik on the beta host) has dropped the container before it goes.
 ENV NODE_ENV=production \
     PORT=7740 \
     ROOM_APP_DIR=/app/room \
     MIGRATE_ON_START=true \
+    DRAIN_LINGER_MS=7000 \
     MIGRATIONS_DIR=/app/drizzle
 
 # Owned by root and read-only to the user the process runs as (the base image's `bun`, uid 1000); the modes come from

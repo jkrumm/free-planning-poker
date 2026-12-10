@@ -45,15 +45,17 @@ if (env.migrateOnStart)
 /**
  * The drain on SIGTERM, in the order the handoff needs (docs/v9/ARCHITECTURE.md, Server: Ownership and handoff): the
  * lifecycle turns `/api/health` to 503 first; every room is written and given up for the next process; the sockets
- * close with 4002 and are waited for; the listener lets its requests end and stops; then the runtime is disposed (the
+ * close with 4002 and are waited for; the listener stays open until `DRAIN_LINGER_MS` after the signal, then lets its requests end and stops; then the runtime is disposed (the
  * jobs stop, the writes in flight land, the pool closes) and telemetry shuts down last. The steps are registered
  * before the runtime is built, as steps run in registration order; the server they stop is built from the runtime.
  */
 let server: Awaited<ReturnType<typeof serveBun>> | undefined
 let stopBy = 0
+let lingerUntil = 0
 const left = () => Math.max(0, stopBy - Date.now())
 step('rooms', async () => {
   stopBy = Date.now() + STOP_BUDGET_MS
+  lingerUntil = Date.now() + env.drainLingerMs
   await server?.drain(STOP_BUDGET_MS)
 })
 step('sockets', async () => {
@@ -61,6 +63,8 @@ step('sockets', async () => {
   if (open > 0) console.log(`drain: ${open} sockets still open`)
 })
 step('listener', async () => {
+  // The proxy learns of the 503 at its next health check. Closed before that, its requests dial a container that is gone.
+  if (server !== undefined) await Bun.sleep(Math.max(0, lingerUntil - Date.now()))
   await server?.close(left())
 })
 

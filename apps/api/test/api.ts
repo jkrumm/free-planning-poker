@@ -75,11 +75,15 @@ export async function startApi(
 }
 
 /** The API as its own process, started by basalt-server, which waits for `/api/health`; a test ends it by signal. */
-export async function spawnApi(url: string, port: number) {
+export async function spawnApi(
+  url: string,
+  port: number,
+  extra: Readonly<Record<string, string>> = {},
+) {
   // The Bun that runs the test runs the API too, so a test proves the pinned release where the runner is pinned.
   const server = await startServerProcess({
     entry: MAIN,
-    env: { ...process.env, ...envFor(url, port) },
+    env: { ...process.env, ...envFor(url, port), ...extra },
     port,
     healthPath: '/api/health',
   })

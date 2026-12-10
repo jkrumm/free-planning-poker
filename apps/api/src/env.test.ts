@@ -33,6 +33,13 @@ test('migrations run on start only where MIGRATE_ON_START is true', () => {
   expect(parseEnv({ ...ENV, MIGRATE_ON_START: 'yes' }).migrateOnStart).toBe(false)
 })
 
+test('the drain lingers only where DRAIN_LINGER_MS says so, and never past its share of the drain', () => {
+  expect(parseEnv(ENV).drainLingerMs).toBe(0)
+  expect(parseEnv({ ...ENV, DRAIN_LINGER_MS: '7000' }).drainLingerMs).toBe(7000)
+  for (const DRAIN_LINGER_MS of ['-1', '1.5', '60000', 'soon'])
+    expect(() => parseEnv({ ...ENV, DRAIN_LINGER_MS })).toThrow('DRAIN_LINGER_MS')
+})
+
 test('the client address header is read in lower case, and absent by default', () => {
   expect(parseEnv(ENV).clientIpHeader).toBeUndefined()
   expect(parseEnv({ ...ENV, CLIENT_IP_HEADER: 'CF-Connecting-IP' }).clientIpHeader).toBe(

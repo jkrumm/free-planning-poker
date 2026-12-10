@@ -117,6 +117,20 @@ test('on SIGTERM mid-round the clients get 4002, resume on B with their seats an
   expect(after).toBeLessThan(DRAIN_DEADLINE_MS)
 }, 40_000)
 
+test('after SIGTERM the listener serves and answers 503 for DRAIN_LINGER_MS, so a proxy can drop it', async () => {
+  const linger = 1_500
+  const a = await spawnApi(cluster.url, await freePort(), { DRAIN_LINGER_MS: String(linger) })
+  processes.push(a)
+  const signalled = Date.now()
+  const exited = a.kill('SIGTERM').then((code) => ({ code, after: Date.now() - signalled }))
+  await Bun.sleep(linger / 2)
+  expect((await a.http('/health')).status).toBe(503)
+  expect((await a.http('/version')).status).toBe(200)
+  const { code, after } = await exited
+  expect(code).toBe(0)
+  expect(after).toBeGreaterThanOrEqual(linger)
+}, 40_000)
+
 test('on SIGKILL mid-round every vote whose snapshot window closed before the kill is there after the resume', async () => {
   const scene = await midRound()
   // The window closes for a vote when the debounced snapshot holding it is stored.

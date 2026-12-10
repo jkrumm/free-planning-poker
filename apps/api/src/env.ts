@@ -37,6 +37,11 @@ export type Env = {
   readonly migrateOnStart: boolean
   /** The drizzle migrations applied on start (`MIGRATIONS_DIR`); `apps/api/drizzle` by default, the copy beside the bundle in the image. */
   readonly migrationsDir: string
+  /**
+   * How long after SIGTERM the listener stays open (`DRAIN_LINGER_MS`, set by the image), so a proxy that health-checks
+   * the process stops routing to it before it is gone. 0 in development and in a test.
+   */
+  readonly drainLingerMs: number
   /** The server secret of the device hash in `visitor_day` (`VISITOR_KEY`, at least 32 characters). */
   readonly visitorKey: string
 }
@@ -57,6 +62,9 @@ const DEFAULT_PORT = 7740
 
 /** Local development's one host and the room app's Vite server (docs/development.md, Ports). */
 const DEV_ORIGINS = ['https://fpp-next.test', 'http://localhost:7739']
+
+/** More would leave the rest of the drain no room inside `STOP_BUDGET_MS`. */
+const DRAIN_LINGER_MAX = 10_000
 
 /** `scheme://host[:port]` exactly as a browser sends it in `Origin`, or undefined. */
 function originOf(text: string): string | undefined {
@@ -108,6 +116,11 @@ export function parseEnv(source: Readonly<Record<string, string | undefined>>): 
   const visitorKey = source.VISITOR_KEY ?? ''
   if (visitorKey.length < VISITOR_KEY_MIN)
     throw new Error(`VISITOR_KEY must have at least ${VISITOR_KEY_MIN} characters`)
+  const drainLingerMs = Number(source.DRAIN_LINGER_MS || 0)
+  if (!Number.isInteger(drainLingerMs) || drainLingerMs < 0 || drainLingerMs > DRAIN_LINGER_MAX)
+    throw new Error(
+      `DRAIN_LINGER_MS must be 0 to ${DRAIN_LINGER_MAX} milliseconds, got "${source.DRAIN_LINGER_MS}"`,
+    )
   return {
     port,
     version: source.APP_VERSION || 'dev',
@@ -127,6 +140,7 @@ export function parseEnv(source: Readonly<Record<string, string | undefined>>): 
     roomAppDir: source.ROOM_APP_DIR?.trim() || DEFAULT_ROOM_APP_DIR,
     migrateOnStart: source.MIGRATE_ON_START === 'true',
     migrationsDir: source.MIGRATIONS_DIR?.trim() || DEFAULT_MIGRATIONS_DIR,
+    drainLingerMs,
     databaseUrl,
     visitorKey,
   }
