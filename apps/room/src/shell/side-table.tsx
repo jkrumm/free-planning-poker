@@ -1,3 +1,4 @@
+import { currentRound } from '@fpp/room-core/view'
 import { RESULT_COLUMN_PX } from '@fpp/table/layout'
 import { vars } from 'basalt-ui/core/cn'
 import { Suspense, useRef } from 'react'
@@ -22,6 +23,7 @@ export function SideTable(props: { readonly table: Shared | null }) {
   const { width } = useBoxSize(column)
   const aside = useRef<HTMLDivElement>(null)
   const size = useBoxSize(aside)
+  const revealed = table !== null && currentRound(table.view).state === 'revealed'
   // A centre (the invitation over a lone seat) needs what it needs on a phone.
   const centre = table?.center === undefined ? 0 : WITH_CENTRE_PX
   const height = table === null ? 0 : Math.max(FELT_MIN_PX, centre, feltHeight(table.view, width))
@@ -45,7 +47,8 @@ export function SideTable(props: { readonly table: Shared | null }) {
       <div ref={aside} data-testid="table-result" className="w-(--result-w) shrink-0">
         {table === null ? null : (
           <Suspense fallback={null}>
-            <div data-testid="result">
+            {/* The card stands here while people vote too; the suite's id means the revealed votes alone. */}
+            <div data-testid={revealed ? 'result' : undefined}>
               <Table {...table} part="result" size={size} />
             </div>
           </Suspense>
