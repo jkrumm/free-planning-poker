@@ -267,6 +267,19 @@ async function openKick(page: Page, item: Case) {
 // all of it (UI_SWEEP=full), and a whole update starts without baselines, so it must write every one (run.ts).
 const sweep = process.env['UI_SWEEP'] ?? ''
 if (sweep !== '' && sweep !== 'full') throw new Error(`UI_SWEEP=${sweep}: unset or full`)
+/** Settings and Insights open with less than a screen of content: their panel's body does not scroll before a fold is opened. */
+async function expectOneScreen(page: Page, item: Case) {
+  const { feature, name } = item.state
+  if (feature !== 'rail' || (name !== 'insights' && name !== 'settings')) return
+  if (item.width !== 1280) return
+  await page.getByTestId(name === 'insights' ? 'insights-rounds' : 'settings-room').waitFor()
+  const hidden = await page
+    .getByTestId('panel')
+    .locator('[data-slot="scroll-area"]')
+    .evaluate((viewport) => viewport.scrollHeight - viewport.clientHeight)
+  expect(hidden, 'the part of the panel below the screen, in px').toBeLessThanOrEqual(0)
+}
+
 const full = sweep === 'full' || Boolean(process.env['STATES']) || MODE !== 'test'
 const selected = selectCases(full ? ALL_CASES : pullRequestCases(ALL_CASES), process.env['STATES'])
 if (selected.length === 0) throw new Error(`STATES=${process.env['STATES']} matches no case`)
@@ -286,6 +299,7 @@ for (const item of selected) {
     await openSegment(page, item)
     await openSeatMenu(page, item)
     await openKick(page, item)
+    await expectOneScreen(page, item)
     if (item.shot || MODE === 'shots') {
       const png = await capture(page, item, join(SHOTS_DIR, `${name}.png`))
       if (item.shot && MODE !== 'shots') expect.soft(png).toMatchSnapshot(`${name}.png`, COMPARISON)

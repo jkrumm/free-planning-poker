@@ -26,6 +26,33 @@ const words = (): string[] => {
 }
 
 describe('the settings', () => {
+  test('open with what is needed often, and the rest of each group stands behind one step', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: '203.0.113.19',
+      profile: 'Ann',
+    })
+    await ann.click(ann.byId('open-settings'))
+    const drawn = (ids: readonly string[]) =>
+      ids.filter((id) => document.querySelector(`[data-testid="${id}"]`) !== null)
+    const often = ['setting-deck', 'auto-reveal', 'profile-name', 'pref-sound']
+    const rarely = {
+      room: ['setting-countdown', 'setting-timer', 'setting-reactions', 'lock-typed', 'book-name'],
+      device: ['theme', 'language', 'pref-calm', 'pref-haptics', 'pref-notices', 'pref-reset'],
+    }
+    expect(drawn(often)).toEqual(often)
+    expect(drawn([...rarely.room, ...rarely.device])).toEqual([])
+    const more = (group: string) =>
+      document.querySelector(`[data-testid="settings-more"][data-group="${group}"]`)!
+    await ann.click(more('room'))
+    expect(drawn(rarely.room)).toEqual(rarely.room)
+    expect(drawn(rarely.device)).toEqual([])
+    await ann.click(more('device'))
+    expect(drawn(rarely.device)).toEqual(rarely.device)
+    await ann.unmount()
+  })
+
   test('sound is on on a new device, as in v1, and says it starts after the first tap', async () => {
     const world = createWorld()
     const fresh = await openSeat(world, {
