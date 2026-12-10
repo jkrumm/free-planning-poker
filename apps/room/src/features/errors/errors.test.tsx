@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test'
 import type { View } from '@fpp/room-core/types'
 import type { AppEnv } from '../../app-env.tsx'
-import { registerDom, unregisterDom } from '../../../test/dom.ts'
+import { registerDom, unregisterDom } from '@fpp/test-kit/dom'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()

@@ -3,6 +3,7 @@
  * clock stand in for the server, each seat is an app of its own in a DOM (happy-dom) with its own storage, and time
  * moves only when the test says so. A seat's app is what a browser tab runs; nothing in it is replaced but its ports.
  */
+import { memoryStorage } from '@fpp/test-kit/storage'
 import {
   createLocalStore,
   createRoomClient,
@@ -56,16 +57,6 @@ const catalogues: Catalogues = Object.fromEntries(
     .filter((name) => name.endsWith('.po'))
     .map((name) => [name, () => import(join(LOCALES, name))]),
 )
-
-const memoryStorage = (): StorageLike & { readonly values: ReadonlyMap<string, string> } => {
-  const values = new Map<string, string>()
-  return {
-    values,
-    getItem: (key) => values.get(key) ?? null,
-    setItem: (key, value) => void values.set(key, value),
-    removeItem: (key) => void values.delete(key),
-  }
-}
 
 /** The tabs sitting in a room, by device and address: what the real app's shared locks count. */
 const sitting = new Map<string, number>()
@@ -484,7 +475,7 @@ export async function openSeat(
     copied,
     downloads,
     summaryReads,
-    stored: () => JSON.stringify([...storage.values]),
+    stored: () => JSON.stringify([...storage.items]),
     requests,
     historyReads,
     location: () => history.location.href,

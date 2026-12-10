@@ -4,7 +4,7 @@
  */
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, jest, test } from 'bun:test'
 import { act } from 'react'
-import { registerDom, unregisterDom } from '../../../test/dom.ts'
+import { registerDom, unregisterDom } from '@fpp/test-kit/dom'
 
 registerDom()
 const { ADDRESS, createWorld, joinGuest, openSeat } = await import('../../../test/harness.tsx')

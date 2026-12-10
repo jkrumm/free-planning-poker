@@ -10,7 +10,7 @@ import { parseAccessCode } from '@fpp/room-core/types'
 import { startBots } from '../src/bots.ts'
 import { createRoomClient, EFFECT_TTL_MS, type ClientPorts } from '../src/index.ts'
 import { ADDRESS, playBots, world } from './sim-harness.ts'
-import { memoryStorage } from './support.ts'
+import { memoryStorage } from '@fpp/test-kit/storage'
 
 // 100 in every push; the nightly workflow runs 2000 through CLIENT_SIM_SEEDS.
 const SEEDS = Number(Bun.env['CLIENT_SIM_SEEDS'] || 100)

@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { expect, test } from 'bun:test'
 import { parseSlug } from '@fpp/room-core/types'
 import { createLocalStore } from '../src/index.ts'
-import { memoryStorage } from './support.ts'
+import { memoryStorage } from '@fpp/test-kit/storage'
 
 const NOW = 1_800_000_000_000
 const DAY = 86_400_000

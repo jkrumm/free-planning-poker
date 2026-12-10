@@ -16,7 +16,7 @@ The headless client of a room: one object per room that owns the connection, the
 
 ## Rules
 
-- **Ports only.** Nothing here names `window`, `localStorage`, `WebSocket` or a timer global, and `src` reads no environment (class adapter). A test passes fakes: `test/support.ts` has a clock, sockets driven by hand and a storage.
+- **Ports only.** Nothing here names `window`, `localStorage`, `WebSocket` or a timer global, and `src` reads no environment (class adapter). A test passes fakes: `test/support.ts` has a clock, sockets driven by hand; the storage is `@fpp/test-kit/storage`.
 - **Import `@fpp/room-core/types` and `/view` only.** `/protocol` ships Zod and `/server` the rules; `test/bundle.test.ts` holds the built entry to 12 kB gzipped with no `zod`. Frames from the server are checked only for what the client reads: it trusts the server's schema, as the server trusts nothing from a client.
 - **The view is the server's.** `evolveView` keeps it, `withOwnVote` adds only the seat's own card (the one the room acknowledged, or the vote still waiting), and only after the seat's own `poker.voted` event is in, so the order of votes stays the server's. An own vote the room drops (`poker.voteCleared`, a switch to spectator) is forgotten, so a resume never asserts it again; one dropped while this tab was away is named by the welcome's `cleared`. Only the tab that sent a vote asserts it; a card learnt from an `own` frame or a `welcome` is shown, never sent. The one optimism is `pendingVote` and `ownVote` in the state. Another optimistic update is a change of the contract.
 - **Tabs share the seat.** A `hello` without a token goes out under the lock port and rereads the stored token first (`connectLocked`); `closeSocket` and the welcome give the lock back.

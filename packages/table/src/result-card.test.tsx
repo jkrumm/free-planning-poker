@@ -2,7 +2,7 @@
  * The result card's clicks on a DOM: beside the table a row opens nothing and a button widens the card, under it the
  * row keeps its sheet. A file of its own: a registered DOM slows every server render of table.test.tsx.
  */
-import { registerDom, unregisterDom } from '../test/dom.ts'
+import { registerDom, unregisterDom } from '@fpp/test-kit/dom'
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
