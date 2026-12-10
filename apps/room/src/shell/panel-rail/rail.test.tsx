@@ -257,4 +257,33 @@ describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
     expect(started, 'the panel slides in, with the content already in it').toEqual([true])
     await ann.unmount()
   })
+
+  test('calm mode stills the rail as the system setting does: the panel fades in and nothing moves', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path,
+      ip: '192.0.2.132',
+      profile: 'Ann',
+      panel: null,
+      width: 1280,
+      reducedMotion: false,
+      remember: (store) => store.prefs.set({ ...store.prefs.get(), calm: true }),
+    })
+    // A slide writes a transform on the panel's box, a fade an opacity (the case above holds the slide).
+    let moved = false
+    let faded = false
+    const watch = new MutationObserver(() => {
+      const box = document.querySelector<HTMLElement>('[data-testid="panel"]')
+      if (box === null) return
+      moved ||= box.style.transform !== ''
+      faded ||= box.style.opacity !== ''
+    })
+    watch.observe(document.body, { attributes: true, attributeFilter: ['style'], subtree: true })
+    await ann.click(icon(ann, 'topics'))
+    await world.advance(100)
+    watch.disconnect()
+    expect(moved, 'the panel does not move').toBe(false)
+    expect(faded, 'the panel fades in').toBe(true)
+    await ann.unmount()
+  })
 })
