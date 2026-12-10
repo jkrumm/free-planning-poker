@@ -2,6 +2,8 @@ title: "A plain snapshot write is one UPDATE, not BEGIN, UPDATE, COMMIT: the tra
 kind: feature
 seat:
   role: lead
+issue: 6314
+outcome: done
 facts:
   why: |-
     Every snapshot write, the API's most frequent statement after the health probe, runs one UPDATE inside BEGIN and COMMIT (apps/api/src/db/store.ts:121-133); only a release writes a second statement (audit-server.md F1; live figures in the cycle's snapshot folder).
