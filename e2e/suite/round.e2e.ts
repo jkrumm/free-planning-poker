@@ -94,7 +94,7 @@ test('a spectator edits the topic, reveals, re-votes, settles on the table and m
   await everyone(seats, ({ page }) => expectRevealed(page))
   // The table's own control: its `settle` intent, which the host sends as the command.
   await watcher.page
-    .getByTestId('table')
+    .getByTestId('decide')
     .getByRole('button', { name: 'Settle on 8', exact: true })
     .click()
   await everyone(seats, ({ page }) =>
