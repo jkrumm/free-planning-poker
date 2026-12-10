@@ -44,6 +44,8 @@ test('a room address answers the shell, which is never cached', async () => {
     expect(response.headers.get('cache-control')).toBe('no-cache')
     expect(response.headers.get('content-type')).toContain('text/html')
     expect(response.headers.get('content-security-policy')).toBe("frame-ancestors 'none'")
+    // The room's address is its path: no request the page makes carries it as a Referer.
+    expect(response.headers.get('referrer-policy')).toBe('no-referrer')
     expect(await response.text()).toBe(SHELL)
   }
 })
