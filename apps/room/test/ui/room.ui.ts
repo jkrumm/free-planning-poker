@@ -325,6 +325,8 @@ for (const item of selected) {
     await openSeatMenu(page, item)
     await openKick(page, item)
     await expectOneScreen(page, item)
+    // A part that still loads leaves its mark (the table's `data-pending`): a shot taken then misses the result card.
+    await expect(page.locator('[data-pending]')).toHaveCount(0)
     if (item.shot || MODE === 'shots') {
       const png = await capture(page, item, join(SHOTS_DIR, `${name}.png`))
       if (item.shot && MODE !== 'shots') expect.soft(png).toMatchSnapshot(`${name}.png`, COMPARISON)
