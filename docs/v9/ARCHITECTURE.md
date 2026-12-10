@@ -230,6 +230,7 @@ project(state, seat): View                       // what this seat may see
 - JSON text frames over one WebSocket at `/api/ws/<slug>`. The version travels in `hello` (invariant 7), and the fixtures of the last released version keep passing forever (rule `protocol.md`).
 - Every event is identical for all seats, so one publish serves the room. A seat reads its own hidden vote only from its `welcome` view, its own command or an `own` frame; a full view is sent only in `welcome`.
 - The lock and a room's addresses are not commands: they are I/O, go through the HTTP API and reach the room as an event. A join, a lost connection and a timer are server commands, never accepted in a `cmd` frame, so they too change the room only through events.
+- The API answers the room shell with `Referrer-Policy: no-referrer` (`apps/api/src/http/spa.ts`), because a room's address is its path; the proxy's router for `/room` must not replace it.
 - The limits from the first version are in `protocol.md`. Outside it: the proxy limits requests per client address (the `vps` repo), and a client reconnects with full jitter, base 500 ms, cap 30 s (`packages/room-client/src/backoff.ts`).
 
 ## Server
