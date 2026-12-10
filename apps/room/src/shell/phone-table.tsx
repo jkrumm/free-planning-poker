@@ -18,7 +18,7 @@ export const feltHeight = (view: View, width: number): number =>
   feltFloor(view.seats.filter((seat) => seat.role === 'player').length, width > 0 ? { width } : {})
 
 /** The height of the dock part in a box this wide: from the deck alone, so it is the same in every phase. */
-const handHeight = (view: View, width: number): number =>
+export const handHeight = (view: View, width: number): number =>
   dockHeight(width > 0 ? width : 360, currentRound(view).deck.cards.length + SPECIAL_CARDS.length)
 
 /**

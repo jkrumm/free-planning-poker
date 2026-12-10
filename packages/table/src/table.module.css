@@ -530,6 +530,20 @@
   background: var(--basalt-card);
 }
 
+/*
+ * The result card beside a felt (`TableProps.part` `card`): as high as it is up to its box, where it scrolls.
+ * Expanded, it widens towards the felt at its start and lies over it, its end where the box ends.
+ */
+.beside {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  inline-size: var(--w);
+  max-block-size: var(--h);
+  inset-inline-start: calc(var(--bw) - var(--w));
+}
+
 .side {
   display: flex;
   flex-direction: column;
@@ -1038,14 +1052,6 @@
 .dock .reaction {
   inline-size: calc(var(--basalt-space) * 11);
   block-size: calc(var(--basalt-space) * 11);
-}
-
-.dockLine {
-  flex-basis: 100%;
-  margin: 0;
-  text-align: center;
-  font-size: var(--basalt-text-base);
-  line-height: var(--basalt-text-base-lh);
 }
 
 /* What only appears. */

@@ -15,13 +15,14 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
+import { createPortal } from 'react-dom'
 import { useAppEnv } from '../app-env.tsx'
 import { routeErrorRecorder } from '../features/errors/capture.ts'
 import { usePrefs } from '../prefs.ts'
 import { useAnnouncer } from './announcer.tsx'
 import { Help, RoomBar } from './bar.tsx'
 import { deferred, prefetchDeferred, usePartFailure } from './deferred.tsx'
-import { layoutOf, SIDE_PX, useBoxSize } from './layout.ts'
+import { besideOf, COLUMN_PX, layoutOf, SIDE_PX, useBoxSize } from './layout.ts'
 import { KickConfirm } from './kick-confirm.tsx'
 import {
   clampWidth,
@@ -124,6 +125,11 @@ export function RoomShell(props: {
   const railed = width === 0 || (rail.shown && !side)
   const panelBox = useRef<HTMLElement>(null)
   const slide = useRef<HTMLDivElement>(null)
+  // The stage's width, the main box less its padding: a notice lies over the table column, never over the round's
+  // column beside it (table-stage.tsx).
+  const main = useRef<HTMLElement>(null)
+  const stageWidth = Math.max(0, useBoxSize(main).width - 32)
+  const noticeEnd = stageWidth > 0 && besideOf(stageWidth) ? 16 + COLUMN_PX + 16 : 16
   // The width while the handle moves; stored once it is let go.
   const [dragged, setDragged] = useState<number | null>(null)
   // The bar's height, for the panel and the rail's icons under it.
@@ -139,6 +145,8 @@ export function RoomShell(props: {
   // What is not part of the first seat is mounted and fetched once the content is on screen (deferred.tsx).
   const [drawn, setDrawn] = useState(false)
   const [feltSteps, setFeltSteps] = useState(NO_FELT_STEPS)
+  // The head of the stage's round's column, where the docks stand (table-stage.tsx).
+  const [roundColumn, setRoundColumn] = useState<HTMLElement | null>(null)
   const [keys, setKeys] = useState(false)
   const { announce, region } = useAnnouncer()
   const { timers } = env.ports
@@ -263,6 +271,7 @@ export function RoomShell(props: {
     layout,
     feltSteps,
     setFeltSteps,
+    setRoundColumn,
     openSettings,
     openPanel: (id) => {
       if (id === 'settings') return openSettings()
@@ -291,6 +300,7 @@ export function RoomShell(props: {
       SHELL_SCREENS[status])
   const panels = contributions(features, (feature) => feature.panel)
   const docks = contributions(features, (feature) => feature.dock)
+  const dockList = docks.map(({ feature, Dock }) => <Dock key={feature} />)
   // The feedback form, which no rail icon opens and no segment holds, is behind the help button.
   const links = open
     ? panels.map((item) => ({ feature: item.feature, title: i18n._(item.title) }))
@@ -404,11 +414,14 @@ export function RoomShell(props: {
                   '--rail-h': `calc(100dvh - ${barHeight}px)`,
                 })}
               >
-                <main className="relative flex min-w-0 flex-1 flex-col gap-4 p-4">
+                <main ref={main} className="relative flex min-w-0 flex-1 flex-col gap-4 p-4">
                   {notices}
-                  {/* The connection's notice and a poke lie over the table's top margin: nothing moves when they come or go. The
+                  {/* The connection's notice and a poke lie over the felt's top margin: nothing moves when they come or go. The
                       alerts' tint is see-through, so each paints the page behind it. */}
-                  <div className="pointer-events-none absolute inset-x-4 top-2 z-sticky flex flex-col gap-2 *:pointer-events-auto *:rounded-inset *:bg-background">
+                  <div
+                    className="pointer-events-none absolute start-4 end-(--notice-end) top-2 z-sticky flex flex-col gap-2 *:pointer-events-auto *:rounded-inset *:bg-background"
+                    style={vars({ '--notice-end': `${noticeEnd}px` })}
+                  >
                     {open && Screen !== undefined ? (
                       <div data-testid="connection-slot">
                         <Screen />
@@ -419,9 +432,9 @@ export function RoomShell(props: {
                   {open ? (
                     <>
                       <div ref={slide}>{props.children}</div>
-                      {docks.map(({ feature, Dock }) => (
-                        <Dock key={feature} />
-                      ))}
+                      {/* The docks stand at the head of the stage's round's column, over the result card; with no
+                          stage on the page, after it. */}
+                      {roundColumn === null ? dockList : createPortal(dockList, roundColumn)}
                     </>
                   ) : (
                     <div className="flex min-h-96 flex-1 items-center justify-center">

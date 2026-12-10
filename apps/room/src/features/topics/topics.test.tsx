@@ -54,7 +54,7 @@ describe('the topic queue (docs/v9/UX.md, Decks and facilitation: Topics)', () =
     await voteAs(ann, '5')
     await voteAs(ben, '5')
     await ann.click(ann.byId('centre-reveal'))
-    await ann.click(ann.byId('centre-next'))
+    await ann.click(ann.byId('next-topic'))
     expect(finalsOf(ben)).toEqual(['5'])
 
     await ann.click(ann.allById('topic-edit')[0]!)

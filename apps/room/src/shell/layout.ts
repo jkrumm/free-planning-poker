@@ -1,5 +1,4 @@
 import { type RefObject, useLayoutEffect, useState } from 'react'
-import { WIDE_BOX_PX } from '@fpp/table/layout'
 import type { RoomLayout } from './room-context.tsx'
 
 /** The widths of docs/v9/UX.md, Layout by size, measured on the room's container and never on the viewport. */
@@ -9,14 +8,22 @@ const REGULAR_PX = 700
 export const SIDE_PX = 932
 
 /**
- * The least width of the table's box that holds the standing felt (a 360 px phone's oval, 440 px with its seats) and the
- * result card, 340 px, in a column beside it. From here to where the table's wide layout starts the stage is the felt
- * with its hand and the result as its neighbour: a tablet on its side (shell/side-table.tsx).
+ * The round's column on the stage (docs/v9/evidence/room-layout.md): the round's bar over the result card. It is as wide
+ * as the whole table's result column on a laptop, so the card holds four names beside a count without clipping one.
  */
-export const ASIDE_PX = 800
+export const COLUMN_PX = 360
+/** The least width of the felt beside the round's column: nine seats still fit around a standing felt this wide. */
+const FELT_MIN_PX = 304
+const GAP_PX = 16
+/**
+ * The least width of the stage that holds the table column beside the round's column: the felt, the gap and the
+ * column, which an iPad Mini upright has (680 px). A narrower stage (a window 700 to 767 px wide) stands the column
+ * under the hand.
+ */
+export const BESIDE_PX = FELT_MIN_PX + GAP_PX + COLUMN_PX
 
-/** Whether the table's box is one the result stands beside: measured on the box, never the viewport; 0 is not measured. */
-export const asideOf = (width: number): boolean => width >= ASIDE_PX && width < WIDE_BOX_PX
+/** Whether the round's column stands beside the table: measured on the stage, never the viewport; 0 is not measured. */
+export const besideOf = (width: number): boolean => width === 0 || width >= BESIDE_PX
 
 /** A box not measured yet (no layout engine, as in a component test) counts as wide: every panel inline. */
 export const layoutOf = (width: number): RoomLayout =>

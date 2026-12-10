@@ -1,7 +1,7 @@
 import type { RoundView } from '@fpp/room-core/protocol'
 import { currentRound, NOTICE_QUIET_MS } from '@fpp/room-core/view'
-import { handCountsOf, TABLE_MIN_PX, tableFloor } from '@fpp/table/layout'
-import { vars } from 'basalt-ui/core/cn'
+import { cn, vars } from 'basalt-ui/core/cn'
+import { ScrollArea } from 'basalt-ui/ui/scroll-area'
 import { useLingui } from '@lingui/react'
 import { Suspense, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import { useAppEnv } from '../app-env.tsx'
@@ -17,9 +17,8 @@ import {
   type TableProps,
 } from '../table-entry.ts'
 import { Drawn } from './drawn.tsx'
-import { PhoneTable } from './phone-table.tsx'
-import { SideTable } from './side-table.tsx'
-import { asideOf, useBoxSize } from './layout.ts'
+import { feltHeight, Hand, handHeight, PhoneTable, WITH_CENTRE_PX } from './phone-table.tsx'
+import { besideOf, COLUMN_PX, useBoxSize } from './layout.ts'
 import { NO_FELT_STEPS, useDockSlot, useRoomContext } from './room-context.tsx'
 import { useFeatures } from './registry.ts'
 import { useKeyboardInUse } from './use-keyboard-in-use.ts'
@@ -80,25 +79,43 @@ export function useTable(): Shared | null {
   }
 }
 
+/** The room's padding above and under the stage. */
+const PADDING_PX = 32
+/** The gap between the felt and the hand, and between the stage's columns. */
+const GAP_PX = 16
+/** A standing felt is at most twice as high as wide: a tall window leaves the rest under the hand. */
+const STANDING_MOST = 2
+
 /**
- * The table in the box the layout gives it, with the room's view, the person's preferences and the catalogue's words. It
- * is docked: the round's strip beside it shows the topic and the timer (features/round), and the table's centre offers
- * the next step, as the strip does. In the phone frame it is two parts: the felt here and the hand in the bottom dock. On
- * a tablet on its side, in a box too narrow for the table's wide layout, it is three: the felt, its hand and the
- * result beside it (side-table.tsx).
+ * The table in the stage the layout gives it (docs/v9/evidence/room-layout.md). In the phone frame it is two parts: the
+ * felt here and the hand in the bottom dock. From 700 px it is the table column, the felt with its hand under it, and
+ * the round's column beside it (under the hand on a stage under 680 px): the head the shell mounts the round's bar in,
+ * over the result card. A panel narrows the table column alone, so the card keeps its place.
  */
 export function TableStage() {
   const table = useTable()
   const slot = useDockSlot()
-  // The stage follows its own box (layout.ts, ASIDE_PX): not measured yet, it is the whole table.
+  // The stage follows its own box (layout.ts, BESIDE_PX): not measured yet, the column stands beside.
   const frame = useRef<HTMLDivElement>(null)
   const { width } = useBoxSize(frame)
-  const aside = asideOf(width)
   const framed = slot === undefined && table !== null
-  // The invitation over a lone seat takes the felt's reveal; a tablet's side felt has no vote again and no next topic.
-  useFeltSteps(framed && table.center === undefined, framed && !aside)
+  // The invitation over a lone seat takes the felt's reveal; the felt part holds no vote again and no next topic.
+  useFeltSteps(framed && table.center === undefined, false)
   if (slot !== undefined) return <PhoneTable table={table} slot={slot} />
-  return <div ref={frame}>{aside ? <SideTable table={table} /> : <Whole table={table} />}</div>
+  return (
+    <div
+      ref={frame}
+      data-testid="stage"
+      className={cn('flex gap-4', besideOf(width) ? 'flex-row items-start' : 'flex-col')}
+      style={vars({
+        '--stage-h': `calc(100dvh - var(--rail-top, 0px) - ${PADDING_PX}px)`,
+        '--column-w': `${COLUMN_PX}px`,
+      })}
+    >
+      <TableColumn table={table} />
+      <RoundColumn table={table} beside={besideOf(width)} />
+    </div>
+  )
 }
 
 /** Tells the round bar what the felt on screen offers, before the first paint. */
@@ -110,46 +127,88 @@ function useFeltSteps(reveal: boolean, next: boolean) {
   }, [reveal, next, setFeltSteps])
 }
 
-/** What stands above the table (the room's padding) and under it (a gap, the padding and the room the round bar is given; its place and height are the room's layout, row v9-room-layout). */
-const AROUND_PX = 16 + 16 + 16 + 176
-/** The most the table grows to in a tall window: the felt keeps its proportions (a stadium about twice as wide as high at 1800 px). */
-const TABLE_MAX_PX = 880
-
-function Whole(props: { readonly table: Shared | null }) {
-  const box = useRef<HTMLDivElement>(null)
-  const size = useBoxSize(box)
+/**
+ * The felt and its hand. The felt takes the window's height under the bar less the room's padding, the gap and the
+ * hand, at least what its seats need (more seats than the window holds scroll the page) and, standing, at most twice
+ * its width. The hand's height is the deck's alone, so nothing moves when the round does.
+ */
+function TableColumn(props: { readonly table: Shared | null }) {
   const { table } = props
-  const round = table === null ? null : currentRound(table.view)
+  const felt = useRef<HTMLDivElement>(null)
+  const { width } = useBoxSize(felt)
   const floor =
-    table === null || round === null
-      ? TABLE_MIN_PX
-      : tableFloor({
-          players: table.view.seats.filter((seat) => seat.role === 'player').length,
-          width: size.width,
-          // The counts the table lays itself out with: one function for both.
-          ...handCountsOf(table, round.deck),
-        })
+    table === null
+      ? 0
+      : Math.max(feltHeight(table.view, width), table.center === undefined ? 0 : WITH_CENTRE_PX)
+  const hand = table === null ? 0 : handHeight(table.view, width)
+  const most = width === 0 ? Number.MAX_SAFE_INTEGER : width * STANDING_MOST
   return (
-    // The table fills exactly this box: the window's height under the room's bar less what stands under the table, from
-    // the least its layout holds these seats in (packages/table, layout.ts, `tableFloor`) up to a ceiling. The box follows
-    // the window and the seats and never the round, so no plate moves when the docks below it grow. Escape in the rail's
-    // panel gives focus back here (panel-rail/rail-panel.tsx).
+    <div className="flex min-w-0 flex-1 flex-col gap-4">
+      {/* The felt's box: Escape in the rail's panel gives focus back here (panel-rail/rail-panel.tsx). */}
+      <div
+        ref={felt}
+        data-testid="table"
+        tabIndex={-1}
+        className="h-(--felt-h) rounded-inset focus-ring"
+        style={vars({
+          '--felt-h': `max(${floor}px, min(calc(var(--stage-h) - ${GAP_PX + hand}px), ${most}px))`,
+        })}
+      >
+        {table === null ? null : (
+          <Suspense fallback={null}>
+            <FeltPart table={table} width={width} />
+            <Drawn />
+          </Suspense>
+        )}
+      </div>
+      {table === null ? null : <Hand table={table} />}
+    </div>
+  )
+}
+
+/** The felt part in its box, sized by the box's measured height (the box's height is CSS: the window's). */
+function FeltPart(props: { readonly table: Shared; readonly width: number }) {
+  const box = useRef<HTMLDivElement>(null)
+  const { height } = useBoxSize(box)
+  return (
+    <div ref={box} className="size-full">
+      <Table {...props.table} part="felt" size={{ width: props.width, height }} />
+    </div>
+  )
+}
+
+/**
+ * The round's column: its head, where the shell mounts the features' docks (the round's bar, room-shell.tsx), over the
+ * result card, which takes the rest of the window's height and scrolls inside itself (the table's `card` part). It
+ * stands there while people vote (who has voted and who has not) as after the reveal.
+ */
+function RoundColumn(props: { readonly table: Shared | null; readonly beside: boolean }) {
+  const { table } = props
+  const { setRoundColumn } = useRoomContext()
+  const card = useRef<HTMLDivElement>(null)
+  const size = useBoxSize(card)
+  const revealed = table !== null && currentRound(table.view).state === 'revealed'
+  return (
     <div
-      ref={box}
-      data-testid="table"
-      tabIndex={-1}
-      className="h-(--table-h) rounded-inset focus-ring"
-      style={vars({
-        '--table-h': `clamp(${floor}px, calc(100dvh - var(--rail-top, 0px) - ${AROUND_PX}px), ${TABLE_MAX_PX}px)`,
-      })}
-    >
-      {props.table === null ? null : (
-        // The table is a chunk of its own; until it has loaded the box stays empty.
-        <Suspense fallback={null}>
-          <Table {...props.table} size={size} />
-          <Drawn />
-        </Suspense>
+      className={cn(
+        'flex h-(--stage-h) shrink-0 flex-col gap-4',
+        props.beside ? 'w-(--column-w)' : 'w-full',
       )}
+    >
+      {/* A scroll region the bar never overflows: it keeps the card's scrollbar gutter, so the bar's edge is the card's. */}
+      <ScrollArea fit="wrap" className="shrink-0">
+        <div ref={setRoundColumn} className="flex flex-col" />
+      </ScrollArea>
+      <div ref={card} data-testid="table-result" className="min-h-0 flex-1">
+        {table === null ? null : (
+          <Suspense fallback={null}>
+            {/* The suite's id means the revealed votes alone. */}
+            <div data-testid={revealed ? 'result' : undefined}>
+              <Table {...table} part="card" size={size} />
+            </div>
+          </Suspense>
+        )}
+      </div>
     </div>
   )
 }

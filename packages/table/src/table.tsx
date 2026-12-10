@@ -229,10 +229,20 @@ export function PokerTable(props: TableProps) {
   const consensus = round !== undefined && revealed && summarize(round).consensus
   // A table in parts is one table: the felt alone sounds, ticks and celebrates.
   const felt =
-    props.part === 'dock' || props.part === 'result' ? { ...preferences, calm: true } : preferences
+    props.part === 'dock' || props.part === 'result' || props.part === 'card'
+      ? { ...preferences, calm: true }
+      : preferences
   const cheer = useFeel(view, thrown, felt, props.quietUntil ?? null, props.now)
   if (round === undefined) return null
   if (props.part === 'result') return <Alone {...props} round={round} />
+  if (props.part === 'card')
+    return (
+      <Beside
+        {...props}
+        round={round}
+        turning={!preferences.reducedMotion && marks.turn === 'reveal'}
+      />
+    )
   return (
     <Felt
       {...props}
@@ -299,6 +309,83 @@ function Alone({
           )}
         />
       )}
+    </section>
+  )
+}
+
+/**
+ * The result card beside a felt, in a host's column (`part` `card`): the card the whole table draws in its own column
+ * on a wide box, with the people who watch under it. It is as high as it is up to the box's height, and scrolls there.
+ * Expanded, it widens over what stands at its start, to twice the box or 640 px, until the next round.
+ */
+function Beside({
+  view,
+  now,
+  size,
+  messages,
+  onIntent,
+  preferences,
+  round,
+  turning,
+}: TableProps & { readonly round: RoundView; readonly turning: boolean }) {
+  const format = useMemo(() => createFormat({ locale: messages.locale }), [messages.locale])
+  const { ring, orderOf, watchers } = seating(view)
+  const topic = view.topics.find((candidate) => candidate.id === round.topic)
+  const result = resultOf({
+    round,
+    rounds: view.activity.rounds,
+    seats: view.seats,
+    orderOf,
+    voters: roundStatus(view, now).voters,
+  })
+  const words = messages.result
+  const decide = useCallback((card: Card) => onIntent({ type: 'settle', card }), [onIntent])
+  const [expanded, setExpanded] = useState(false)
+  const [expandedIn, setExpandedIn] = useState(round.id)
+  if (expandedIn !== round.id) {
+    setExpandedIn(round.id)
+    setExpanded(false)
+  }
+  const clock =
+    messages.timer === undefined
+      ? null
+      : format.duration(Math.max(0, (round.revealedAt ?? now) - round.startedAt))
+  const width = expanded ? Math.min(640, size.width * 2) : size.width
+  return (
+    <section
+      className={cx(styles.alone, styles.beside)}
+      style={{ '--bw': px(size.width), '--w': px(width), '--h': px(size.height) } as Vars}
+      aria-label={words?.title ?? messages.table}
+    >
+      <ScrollArea className="max-h-full" fit="wrap" aria-label={words?.title ?? messages.table}>
+        <div className={styles.side}>
+          <Panel
+            result={result}
+            messages={messages}
+            place="side"
+            size={{ w: width, h: size.height }}
+            decided={topic?.final?.round === round.id ? topic.final.label : null}
+            roundNo={round.no}
+            elapsed={clock === null ? null : (messages.timer?.reads(clock) ?? null)}
+            onDecide={decide}
+            expanded={expanded}
+            onExpand={setExpanded}
+            still={preferences.reducedMotion}
+            turning={turning}
+            ring={ring.length}
+          />
+          {words === undefined || watchers.length === 0 ? null : (
+            <Spectators
+              title={words.spectators}
+              count={format.number(watchers.length)}
+              names={joinNames(
+                messages.locale,
+                watchers.map((seat) => seat.name),
+              )}
+            />
+          )}
+        </div>
+      </ScrollArea>
     </section>
   )
 }
@@ -953,15 +1040,15 @@ function Felt({
     )
   })
 
-  // The dock part once revealed: where the hand was stand the cards to decide on, or how the round came out.
-  const verdict = decidedLine ?? (result.outcome === null ? null : messages.outcome(result.outcome))
+  // The dock part once revealed: where the hand was stand the cards to decide on. How the round came out is the felt's
+  // to say, which stands over the dock wherever a host mounts the parts: the dock does not say it a second time.
   const dockStrip =
-    part !== 'dock' || !revealed ? null : (
+    part !== 'dock' || !revealed || settles === null ? null : (
       <div
         className={cx(styles.at, styles.actions, styles.actionsFill, turning && styles.fadeIn)}
         style={actionsAt}
       >
-        {settles ?? <p className={styles.dockLine}>{verdict}</p>}
+        {settles}
       </div>
     )
 

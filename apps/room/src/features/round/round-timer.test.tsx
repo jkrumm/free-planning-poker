@@ -19,7 +19,7 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
       await ann.click(cardOf(ann, '5'))
       await ann.click(ann.byId('centre-reveal'))
       await ann.click(found('reveal-confirm')!)
-      await ann.click(ann.byId('centre-next'))
+      await ann.click(ann.byId('next-topic'))
       await ann.click(cardOf(ann, '3'))
     }
     await nextRound()

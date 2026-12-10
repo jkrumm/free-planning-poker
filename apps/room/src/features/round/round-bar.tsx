@@ -15,8 +15,9 @@ import { TopicTitle } from './topic-title.tsx'
 import { usePoked, useRoundVoice } from './use-round-voice.ts'
 
 /**
- * The round bar under the table (docs/v9/UX.md, Flows, A round): the topic, the meter, who is missing and, where the
- * felt on screen does not hold them, the reveal and what follows it. Every seat runs it, a spectator's included.
+ * The round bar at the head of the round's column, over the result card (docs/v9/UX.md, Flows, A round; Layout by
+ * size): the topic, the meter, who is missing and, where the felt on screen does not hold them, the reveal and what
+ * follows it. The card under it names the round, so the bar does not. Every seat runs it, a spectator's included.
  */
 export function RoundBar() {
   const { view } = useRoomContext()
@@ -89,9 +90,9 @@ function Bar(props: { readonly view: View }) {
     </div>
   )
   return (
-    // Centred under the table with a maximum width, about the hand's: on a wide screen the bar is one compact row, not
-    // a band across the room. Buttons that wrap under each other stand 16 px apart under a finger, so their 44 px hit areas do not overlap.
-    <div className="mx-auto w-full max-w-3xl">
+    // As wide as the round's column it heads. Buttons that wrap under each other stand 16 px apart under a finger, so
+    // their 44 px hit areas do not overlap.
+    <div className="w-full">
       <Card>
         <section
           aria-label={t`Round ${roundNo}`}
@@ -102,7 +103,6 @@ function Bar(props: { readonly view: View }) {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <div className="flex min-w-0 flex-1 basis-48 flex-col items-start">
               <p className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-                <span>{t`Round ${roundNo}`}</span>
                 <Elapsed round={round} now={now} />
               </p>
               {topic === undefined ? null : <TopicTitle topic={topic} />}

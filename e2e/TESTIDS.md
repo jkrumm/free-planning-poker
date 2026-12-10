@@ -14,8 +14,9 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `status` | the connection status in the room's bar (a dot named by the status word below 700 px); `data-status` is the client status (`connecting`, `locked`, `live`, `reconnecting`, ...) |
 | `part-failed`, `part-reload` | the line that a part of the room did not load, and its button that reloads the page |
 | `room` | the room's frame; `data-layout` is `wide` (1100 px and more), `regular` (700 to 1099 px) or `narrow`; `data-keys` is `ready` once the keys and the command palette answer, which follows the table |
-| `table` | the box the table is drawn in; Escape in the rail's panel gives it the focus |
-| `table-result` | the column beside the felt that holds the result card, from a table box 800 px wide to 1099 px (a tablet on its side); while people vote the card lists who has voted and who has not |
+| `table` | the box the table's felt is drawn in (the hand and reactions stand under it, in `stage`); Escape in the rail's panel gives it the focus |
+| `table-result` | the result card in the round's column under the round's bar, from 700 px of the room's width (beside the felt from a 680 px stage, under the hand below); while people vote the card lists who has voted and who has not |
+| `stage` | the stage from 700 px: the felt with its hand, and the round's column |
 | `status-screen` | the card a status that covers the table shows (`connecting`, `reload-required`, `kicked`, `gone`, `locked`, `changed-hands`) |
 | `announcer` | the live region |
 | **The phone frame** (below 700 px of room width, and a phone on its side) | |
