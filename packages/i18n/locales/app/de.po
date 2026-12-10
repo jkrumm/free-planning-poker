@@ -239,6 +239,10 @@ msgstr "Breite der Seitenleiste ändern"
 msgid "Removed"
 msgstr "Entfernt"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Not voted yet"
+msgstr "Noch nicht gewählt"
+
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "The server is restarting. Reconnecting…"
 msgstr "Der Server startet neu. Verbindung wird wiederhergestellt …"

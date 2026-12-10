@@ -253,6 +253,7 @@ export function PokerTable(props: TableProps) {
  */
 function Alone({
   view,
+  now,
   size,
   messages,
   onIntent,
@@ -261,7 +262,13 @@ function Alone({
   const format = useMemo(() => createFormat({ locale: messages.locale }), [messages.locale])
   const { ring, orderOf, watchers } = seating(view)
   const topic = view.topics.find((candidate) => candidate.id === round.topic)
-  const result = resultOf({ round, rounds: view.activity.rounds, seats: view.seats, orderOf })
+  const result = resultOf({
+    round,
+    rounds: view.activity.rounds,
+    seats: view.seats,
+    orderOf,
+    voters: roundStatus(view, now).voters,
+  })
   const words = messages.result
   const decide = useCallback((card: Card) => onIntent({ type: 'settle', card }), [onIntent])
   return (
@@ -357,7 +364,13 @@ function Felt({
       : format.duration(Math.max(0, (round.revealedAt ?? now) - round.startedAt))
 
   // The result as data: the panel's model, and what the middle of the felt says of it.
-  const result = resultOf({ round, rounds: view.activity.rounds, seats: view.seats, orderOf })
+  const result = resultOf({
+    round,
+    rounds: view.activity.rounds,
+    seats: view.seats,
+    orderOf,
+    voters: roundStatus(view, now).voters,
+  })
   // The cards the room is offered to decide on.
   const candidates = decided === null ? result.candidates : []
   const layout = layoutOf({

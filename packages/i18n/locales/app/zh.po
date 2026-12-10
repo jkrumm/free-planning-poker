@@ -239,6 +239,10 @@ msgstr "调整面板宽度"
 msgid "Removed"
 msgstr "已移出"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Not voted yet"
+msgstr "尚未投票"
+
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "The server is restarting. Reconnecting…"
 msgstr "服务器正在重启。正在重新连接…"

@@ -4,7 +4,7 @@
  * in the colour of its row, then one row per played card, low to high (a bar that marks the people who should talk
  * or a card on offer, the card with its count, the names beside it, wrapped where a group is large). Its foot is one
  * line: the average, then who should talk or what the room decided. Before the reveal the card is small: who has a
- * card on the table. On a narrow box it is the table alone, a line a row, with that line in words under it.
+ * card on the table, and who has none yet. On a narrow box it is the table alone, a line a row, with that line in words under it.
  */
 import { useMemo } from 'react'
 import type { BoxSlot } from 'basalt-ui'
@@ -113,7 +113,7 @@ export function ResultPanel({
 }: PanelProps) {
   const words = messages.result
   const { number } = useFormats(messages.locale)
-  const table = useVoters({ result, messages, decided, compact: place === 'under', delayOf })
+  const tables = useVoters({ result, messages, decided, compact: place === 'under', delayOf })
   // The scale is the deck, so a card nobody played is a gap a person sees; a card without a number is drawn only
   // when someone played it.
   const bars: readonly Bar[] = useMemo(() => {
@@ -156,7 +156,7 @@ export function ResultPanel({
             {line === undefined ? null : <span>{line}</span>}
           </p>
         )}
-        <VotersTable table={table} />
+        <VotersTable tables={tables} />
         {line === undefined || lead !== undefined ? null : (
           <p
             className={delayOf === null ? styles.foot : styles.footIn}
@@ -213,8 +213,8 @@ export function ResultPanel({
             height: charted ? CHART.box : 0,
             chart: chartOf(drawn, !charted ? 'idle' : delayOf === null ? 'shown' : 'arriving'),
           }}
-          bodySize={{ height: votersHeight(result) }}
-          body={votersIn(table)}
+          bodySize={{ height: votersHeight(result, words.missing !== undefined) }}
+          body={votersIn(tables)}
         />
       </div>
     </div>

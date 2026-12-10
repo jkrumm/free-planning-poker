@@ -132,7 +132,8 @@ describe('the table at the end of every scenario', () => {
             .filter((value) => new RegExp(`(?<![\\w.-])${value}(?![\\w.-])`).test(markup))
           // The counters on the felt ("4 of 8 voted", "Round 2") are numbers too: only a value that no counter shows is a leak.
           const players = view.seats.filter((seat) => seat.role === 'player').length
-          const counters = new Set([players, round.votes.length, round.no].map(String))
+          const missing = roundStatus(view, now).voters.filter((voter) => !voter.voted).length
+          const counters = new Set([players, round.votes.length, missing, round.no].map(String))
           expect(
             shown.filter((value) => ['8', '13', '21'].includes(value) && !counters.has(value)),
           ).toEqual([])
