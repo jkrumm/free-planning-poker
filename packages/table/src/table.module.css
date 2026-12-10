@@ -877,7 +877,6 @@
   justify-content: center;
 }
 
-/* A host with no word for Decide: each card keeps its whole sentence, two to a line on a narrow box. */
 /* The host's seat switch where a spectator's cards would stand, in the strip's box. */
 .atHand {
   inline-size: var(--w);
@@ -885,6 +884,7 @@
   justify-content: center;
 }
 
+/* A host with no word for Decide: each card keeps its whole sentence, two to a line on a narrow box. */
 .settles {
   display: flex;
   gap: calc(var(--basalt-space) * 3);
