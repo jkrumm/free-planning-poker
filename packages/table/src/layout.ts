@@ -683,11 +683,11 @@ export function feltFloor(
 export function layoutOf(input: LayoutInput): Layout {
   if (input.part === 'dock') return dockLayout(input)
   if (input.part === 'felt') return feltLayout(input)
-  return wholeLayout(input).layout
+  return wholeLayout(input)
 }
 
-/** The whole table in one box, and whether every seat of it fits the box (the host sizes its box by this, see `tableFloor`). */
-function wholeLayout(input: LayoutInput): { readonly layout: Layout; readonly fits: boolean } {
+/** The whole table in one box. */
+function wholeLayout(input: LayoutInput): Layout {
   const { size, players, handCount, reactionCount, docked = false, expanded = false } = input
   const zoom =
     size.width >= 1600 ? Math.round(Math.min(size.width / 1280, size.height / 720) * 100) / 100 : 1
@@ -794,5 +794,5 @@ function wholeLayout(input: LayoutInput): { readonly layout: Layout; readonly fi
           ? { x: dock.x + dock.w - reactW, y: actions.y + (actions.h - 28) / 2, w: reactW, h: 28 }
           : { x: dock.x, y: dock.y, w: dock.w, h: reactRow - 4 },
   }
-  return { layout, fits: placed.fits }
+  return layout
 }

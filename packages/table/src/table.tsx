@@ -372,24 +372,31 @@ function Beside({
   )
 }
 
-/** The people who watch, under a result card: nothing where nobody watches or the host passes no result's words. */
+/**
+ * The people who watch, under a result card: nothing where nobody watches or the host passes no result's words. A
+ * boundary of its own, so the first person who comes to watch never blanks the result over them.
+ */
 function Watching({
   messages,
   format,
   names,
+  pending = null,
 }: {
   readonly messages: TableMessages
   readonly format: ReturnType<typeof createFormat>
   readonly names: readonly string[]
+  readonly pending?: ReactNode
 }) {
   const words = messages.result
   if (words === undefined || names.length === 0) return null
   return (
-    <Spectators
-      title={words.spectators}
-      count={format.number(names.length)}
-      names={joinNames(messages.locale, names)}
-    />
+    <Suspense fallback={pending}>
+      <Spectators
+        title={words.spectators}
+        count={format.number(names.length)}
+        names={joinNames(messages.locale, names)}
+      />
+    </Suspense>
   )
 }
 
@@ -1187,19 +1194,12 @@ function Felt({
                   ring={ring.length}
                 />
               </Suspense>
-              {words === undefined || watchers.length === 0 ? null : (
-                // A boundary of its own: the first person who comes to watch never blanks the result over them.
-                <Suspense fallback={pending}>
-                  <Spectators
-                    title={words.spectators}
-                    count={format.number(watchers.length)}
-                    names={joinNames(
-                      messages.locale,
-                      watchers.map((seat) => seat.name),
-                    )}
-                  />
-                </Suspense>
-              )}
+              <Watching
+                messages={messages}
+                format={format}
+                names={watchers.map((seat) => seat.name)}
+                pending={pending}
+              />
             </div>
           </ScrollArea>
         </div>
