@@ -288,6 +288,19 @@ async function openKick(page: Page, item: Case) {
   await page.getByTestId('kick-dialog').waitFor()
 }
 
+/**
+ * The result card beside the felt loads after the felt does, behind an empty box: a shot taken then misses it. A room
+ * with no view yet draws neither, behind its status screen.
+ */
+async function waitForResultCard(page: Page) {
+  await page.waitForFunction(() => {
+    const box = document.querySelector('[data-testid=table-result]')
+    if (box === null || box.querySelector('section') !== null) return true
+    const felt = document.querySelector('[data-testid=table] > *')
+    return felt === null && document.querySelector('[data-testid=status-screen]') !== null
+  })
+}
+
 // Only a comparison is cut to the pull request's set: a named state wants its whole overflow sweep, the nightly asks for
 // all of it (UI_SWEEP=full), and a whole update starts without baselines, so it must write every one (run.ts).
 const sweep = process.env['UI_SWEEP'] ?? ''
@@ -325,12 +338,7 @@ for (const item of selected) {
     await openSeatMenu(page, item)
     await openKick(page, item)
     await expectOneScreen(page, item)
-    // The result card beside the felt loads after the felt does, behind an empty box: a shot taken then misses it.
-    if (
-      (await page.getByTestId('table-result').count()) > 0 &&
-      (await page.locator('[data-testid=table] > *').count()) > 0
-    )
-      await expect(page.locator('[data-testid=table-result] section').first()).toBeAttached()
+    await waitForResultCard(page)
     if (item.shot || MODE === 'shots') {
       const png = await capture(page, item, join(SHOTS_DIR, `${name}.png`))
       if (item.shot && MODE !== 'shots') expect.soft(png).toMatchSnapshot(`${name}.png`, COMPARISON)
