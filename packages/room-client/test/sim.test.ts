@@ -124,7 +124,7 @@ describe('a round through the runtime', () => {
       ada.send({ type: 'poker.vote', payload: { round, card: '5' } }),
       bo.send({ type: 'poker.vote', payload: { round, card: '8' } }),
     ])
-    expect(ada.state.getSnapshot().pendingVote).toEqual({ round, card: '5' })
+    expect(ada.state.getSnapshot().ownVote).toEqual({ round, card: '5', pending: true })
     await w.advance(1000)
     expect(await voted).toEqual([{ ok: true }, { ok: true }])
 
@@ -132,7 +132,7 @@ describe('a round through the runtime', () => {
     expect(hidden.state).toBe('voting')
     // oxlint-disable-next-line typescript/require-array-sort-compare -- labels sort as strings
     expect(hidden.votes.map((vote) => vote.card?.label ?? null).toSorted()).toEqual(['5', null])
-    expect(ada.state.getSnapshot().pendingVote).toBeNull()
+    expect(ada.state.getSnapshot().ownVote).toEqual({ round, card: '5', pending: false })
 
     const revealed = ada.send({ type: 'poker.reveal', payload: { round } })
     await w.advance(1000)

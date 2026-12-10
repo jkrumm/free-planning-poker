@@ -767,12 +767,11 @@ describe('commands', () => {
     const result = t.client.send(vote(round))
     const sent = t.sockets.last.commands()
     expect(sent).toHaveLength(1)
-    expect(t.client.state.getSnapshot().pendingVote).toEqual({ round, card: '5' })
+    expect(t.client.state.getSnapshot().ownVote).toEqual({ round, card: '5', pending: true })
     expect(t.client.state.getSnapshot().pending).toHaveLength(1)
     t.sockets.last.serve({ frame: 'ack', id: sent[0]!['id'] })
     expect(await result).toEqual({ ok: true })
     const acked = t.client.state.getSnapshot()
-    expect(acked.pendingVote).toBeNull()
     expect(acked.ownVote).toEqual({ round, card: '5', pending: false })
     // The event of the vote has not come yet: the view keeps the server's order and holds no vote.
     expect(acked.view!.activity.rounds[0]!.votes).toEqual([])
@@ -823,7 +822,7 @@ describe('commands', () => {
     t.clock.advance(500)
     t.join(1)
     expect(t.sockets.last.commands()).toEqual([expect.objectContaining({ id, type: 'poker.vote' })])
-    expect(t.client.state.getSnapshot().pendingVote).not.toBeNull()
+    expect(t.client.state.getSnapshot().ownVote).toMatchObject({ pending: true })
   })
 
   test('a vote chosen while the connection is lost waits for it', () => {
@@ -831,7 +830,7 @@ describe('commands', () => {
     t.join()
     t.sockets.last.end(1006)
     void t.client.send(vote(t.room.round().id, '8'))
-    expect(t.client.state.getSnapshot().pendingVote?.card).toBe('8')
+    expect(t.client.state.getSnapshot().ownVote).toMatchObject({ card: '8', pending: true })
     t.clock.advance(500)
     t.join(1)
     expect(t.sockets.last.commands()).toHaveLength(1)
@@ -897,6 +896,8 @@ describe('commands', () => {
     t.sockets.last.serve({ frame: 'ack', id: t.sockets.last.commands()[0]!['id'] })
     await first
     const second = t.client.send({ type: 'poker.clearVote', payload: { round } })
+    // A clear on its way already takes the card from the seat.
+    expect(t.client.state.getSnapshot().ownVote).toBeNull()
     t.sockets.last.serve({ frame: 'ack', id: t.sockets.last.commands()[1]!['id'] })
     await second
     t.sockets.last.end(1006)
