@@ -25,14 +25,14 @@ import { useFeatures } from './registry.ts'
 import { useKeyboardInUse } from './use-keyboard-in-use.ts'
 import { useRoomClock } from './use-room-clock.ts'
 
-/** The table's clock moves while the round counts down to something: the reveal countdown or the round timer. */
+/** The table's clock moves only while the round counts down to a reveal: the countdown's seconds are the one thing the stage draws from it. */
 const TICK_MS = 250
 
-/** Whether the stage's clock runs for this round: the reveal countdown or the round timer. */
+/** Whether the stage's clock runs for this round. The round timer is not the stage's: the round bar draws it (features/round). */
 export function stageClockCounts(
   round: Pick<RoundView, 'countdown' | 'timerEndsAt'> | null,
 ): boolean {
-  return round !== null && (round.countdown !== null || round.timerEndsAt !== null)
+  return round !== null && round.countdown !== null
 }
 
 /** Everything a table is given but its box and its part: one view and one way out, however often it is mounted. */
