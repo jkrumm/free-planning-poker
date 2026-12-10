@@ -14,7 +14,7 @@ export {
 } from './view.ts'
 export type { RoundStatus, SeatState, SeatStatus, Voter } from './view.ts'
 export { cardForKeys, KEY_CHAIN_MS, keyOf } from './keys.ts'
-export { distribution, isConsensus } from './result.ts'
+export { buildDecidedResult, buildRevealedResult, distribution, isConsensus } from './result.ts'
 export { cuesBetween, mergeNotice, NOTICE_QUIET_MS, noticesBetween } from './notices.ts'
 export type { Cue, Notice, NoticeContext, NoticeEffect, PokeNotice, SeatNotice } from './notices.ts'
 export { summarize } from './summarize.ts'

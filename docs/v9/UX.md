@@ -238,16 +238,15 @@ The room speaks its visitor's language from the first release: English, German, 
 
 ## The marketing site
 
-Static pages whose only JavaScript is the 4 kB analytics script, plus islands that load when they scroll into view. Light and dark follow the system and can be switched, on the site and in the room.
+Static pages whose only JavaScript is the 4 kB analytics script, plus islands that load when a visitor reaches for them. Light and dark follow the system and can be switched, on the site and in the room; both paint the theme's own canvas. The site is laid out for a desktop first (judged at 1440 and 1920 px wide), and a phone gets the same page stacked.
 
-**The landing page**, top to bottom:
+**The landing page**, top to bottom (the owner's pick of 2026-12-10: variant C's product page with variant B's playable room):
 
-1. **The hero is the product.** A live table played by scripted participants, with three ways in beside it: "Start planning" (one click, you are seated and the invite link is copied), "Join a room" (paste a link or type its number or name) and, on a device that has been here, "Back to …" with its last rooms.
-2. **The five claims**, each with the one fact that backs it.
-3. **A bento grid of features, every tile the real thing.** The reveal turning cards into the spread, a hand of each deck, a table growing from 3 to 30 seats, the insights of a seeded room, a locked room's invite. The tiles run the product's own components on the simulator. No video and no screenshot that goes stale.
-4. **How a round works**, in four steps.
-5. **Open source and self-hosting:** the licence, the repository, one compose file.
-6. **Questions**, answered on the page in full sentences.
+1. **Play one round at the real table.** The headline, the ways in ("Start planning": one click, you are seated and the invite link is copied; "Join a room": paste a link or type its number or name; on a device that has been here, "Back to …" with its last rooms), and the room's own table, as wide as the laptop's, with the visitor and three bots on a short topic. Pick a card, the bots vote blind, the countdown turns the cards, an agreement gathers them and the result card fills. The table's own next steps work (vote again, decide, the next topic), and the line under it says how the round came out and leads to "Start a real table". Sound is off and offered after the first round; a link skips the round.
+2. **The product one part at a time**, each with the real table as its picture and one claim: the votes face down, the result beside the table (the page's whole width), the agreement that decides the topic, the phone. No video and no screenshot that goes stale.
+3. **Open source:** the licence, the repository, one compose file, what a room keeps and what nothing keeps.
+4. **Where the free plans stop**: one row per published comparison page.
+5. **Questions**, answered on the page in full sentences, and one call to start.
 
 | Page | Job |
 |-|-|

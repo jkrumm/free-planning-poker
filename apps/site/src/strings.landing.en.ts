@@ -13,13 +13,26 @@ export const landing = {
     title: 'Every voice, revealed at once.',
     description:
       'Open a room, share the link and vote in secret. The cards turn together, so nobody anchors on the first number said out loud.',
-    figure: 'The real table, not a picture: seven votes and one reveal.',
+  },
+  // The game in the hero: the words the room's catalogue does not hold. {no} and {count} are filled in by the island
+  // (components/landing/game.tsx).
+  game: {
+    topicOf: 'Topic {no} of {count}',
+    pick: 'Pick your card to play the round.',
+    agreed: 'That is a whole round.',
+    agreedNext: 'Your team plays this same table, from any browser.',
+    near: 'Nearly agreed.',
+    nearNext: 'Decide on a card, or vote again.',
+    split: 'No agreement yet.',
+    splitNext: 'The lowest and the highest card explain, then everyone votes again.',
+    noEstimate: 'No estimate this round.',
+    talkNext: 'Talk it through, then vote again.',
+    start: { text: 'Start a real table', href: strings.start.href },
+    skip: 'Skip the round: start a real table',
+    sound: 'Sound',
   },
   // The button of every product shot: it plays the round the still frame ends on.
   play: { first: 'Play the round', again: 'Play it again' },
-  // The round's clock in the bar above a table; the room's catalogue has no words for it (the room shows its clock in
-  // the round bar).
-  timer: { label: 'Voting time', reads: 'Voting time {clock}' },
   // The label of the list of published languages.
   languages: 'Language',
   // The header's call to action, so the page and the header name and link it alike.
@@ -44,41 +57,22 @@ export const landing = {
     },
     result: {
       title: 'The spread is the first thing you read.',
-      text: 'The cards turn in one wave, and the result builds beside the table: how the votes fall, how far apart they are, and who voted what.',
+      text: 'The result builds beside the table: how the votes fall, how far apart they are, and who voted what.',
     },
     round: {
       title: 'Agreement decides the topic by itself.',
-      text: 'Matching cards gather into one stack and decide the topic. A split is one click from the next round, and the bar counts the rounds and times each vote.',
+      text: 'Matching cards gather into one stack, and the next topic is up. A split is one click from the next round.',
     },
     phone: {
       title: 'Your cards sit under your thumb.',
       text: 'On a phone the table stands upright, your hand waits at the bottom, and everyone else stays on the rail.',
     },
   },
-  // One round as the page scrolls; without scroll-driven animation, or with reduced motion, the three steps stand side
-  // by side.
-  film: {
-    heading: 'One topic, start to finish.',
-    steps: [
-      {
-        title: 'Vote in secret',
-        text: 'Your team opens the link and types a name. Each card lands face down.',
-      },
-      {
-        title: 'Reveal together',
-        text: 'The cards turn at once. The lowest and the highest vote explain, then the team votes again.',
-      },
-      {
-        title: 'Agree, and move on',
-        text: 'When every card matches, the topic is decided and the next one is up.',
-      },
-    ],
-  },
   open: {
     heading: 'Open source, all of it.',
-    text: 'The room, the server and this page are public under the AGPL-3.0. Read the code, run it on your own server, or change it.',
+    text: 'The room, the server and this page are public under the AGPLv3. Read the code, run it on your own server, or change it.',
     links: [
-      { term: 'Licence', text: 'AGPL-3.0', href: '/imprint#license' },
+      { term: 'Licence', text: 'AGPLv3', href: '/imprint#license' },
       {
         term: 'Source code',
         text: 'github.com/jkrumm/free-planning-poker',
@@ -131,7 +125,7 @@ export const landing = {
         ahead: 'No player cap, Linear',
       },
       'planningpoker-live': {
-        free: '1 credit a room, 5 to start',
+        free: '1 credit a room, 5 credits to start',
         ahead: 'Zoom, Teams, Meet, Webex apps',
       },
     },
@@ -158,6 +152,14 @@ export const landing = {
   // What the demo rooms show at their tables: the room's name and the topics it estimates.
   demo: {
     room: 'Team Alpha',
+    // The game's seat for the visitor and its topics, one per table (components/landing/scripts.ts holds what the bots
+    // play on each).
+    you: 'You',
+    game: [
+      'Fix the typo in the welcome email',
+      'Export the sprint report as CSV',
+      'Sign in with a Google account',
+    ],
     topic: 'Checkout: pay with a saved card',
     queue: ['Export the sprint report as CSV', 'Dark mode for the settings page'],
     // The result and the phone sections show rooms of their own, each on a topic of its own.

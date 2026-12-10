@@ -42,15 +42,17 @@
   }
 }
 
-/* The phone: a body a step darker than the canvas around its screen (380 by 760, at 0.8 in a narrow figure), flat. */
+/*
+ * The phone: a body a step darker than the canvas around its screen (380 by 760, at 0.8 in a narrow figure), flat, on
+ * the radius scale: the card's radius outside, the inset's on the screen, one space of body between them.
+ */
 .phone {
   justify-self: center;
   box-sizing: content-box;
   inline-size: 380px;
   margin-block: calc(var(--basalt-space) * 4);
-  padding: calc(var(--basalt-space) * 2.5);
-  /* stylelint-disable-next-line declaration-property-value-allowed-list -- a phone's body is rounder than any basalt radius, upstream:issue_6264 */
-  border-radius: calc(var(--basalt-radius-card) * 3.4);
+  padding: var(--basalt-space);
+  border-radius: var(--basalt-radius-card);
   background: color-mix(in srgb, var(--basalt-ink) 10%, var(--basalt-canvas));
 }
 
@@ -63,10 +65,9 @@
 /* The screen keeps a status bar's height above the room, as a phone does, so the room's title clears the corners. */
 .phone > * {
   overflow: hidden;
-  padding-block-start: calc(var(--basalt-space) * 6);
+  padding-block-start: calc(var(--basalt-space) * 3);
   background: var(--basalt-canvas);
-  /* stylelint-disable-next-line declaration-property-value-allowed-list -- the phone's screen follows its body's radius, which no basalt radius reaches, upstream:issue_6264 */
-  border-radius: calc(var(--basalt-radius-card) * 3.4 - var(--basalt-space) * 2.5);
+  border-radius: var(--basalt-radius-inset);
 }
 
 .play {

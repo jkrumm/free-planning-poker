@@ -29,11 +29,15 @@ function stored(): string | null {
   }
 }
 
+/** One listener for every start link, so the one the game shows after its round counts too. */
 function wireStart(page: Document) {
-  for (const link of page.querySelectorAll<HTMLAnchorElement>(`a[href="${strings.start.href}"]`))
-    link.addEventListener('click', () =>
-      track(UMAMI_EVENT.landingCta, { location: whereOf(link), way: 'start' }),
-    )
+  page.addEventListener('click', (event) => {
+    const link =
+      event.target instanceof Element
+        ? event.target.closest<HTMLAnchorElement>(`a[href="${strings.start.href}"]`)
+        : null
+    if (link !== null) track(UMAMI_EVENT.landingCta, { location: whereOf(link), way: 'start' })
+  })
 }
 
 function wireJoin(page: Document) {

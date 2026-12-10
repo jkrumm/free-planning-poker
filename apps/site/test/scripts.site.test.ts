@@ -31,7 +31,10 @@ test('every allowlist entry names its page and gives a reason', () => {
     '_astro/react-dom.',
     '_astro/motion.',
     ...[
+      'game',
       'shot',
+      'table-messages',
+      'useLabelableId',
       'types.entry',
       'card',
       'card-tick',

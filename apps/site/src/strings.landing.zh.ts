@@ -99,10 +99,23 @@ export const landingZh: LandingWords = {
     eyebrow: '免费开源的规划扑克',
     title: '每一票，同时亮牌。',
     description: '开房间、发链接，然后暗中投票。所有牌同时翻开，没人会被第一个说出口的数字带偏。',
-    figure: '真实的牌桌，不是图片：七票，一次亮牌。',
+  },
+  game: {
+    topicOf: '第 {no} 个议题，共 {count} 个',
+    pick: '选一张牌，玩完这一轮。',
+    agreed: '这就是完整的一轮。',
+    agreedNext: '你的团队在任何浏览器里都能用这张牌桌。',
+    near: '几乎达成一致。',
+    nearNext: '选定一张牌，或者重新投票。',
+    split: '还没有达成一致。',
+    splitNext: '先由出最低牌和最高牌的人说明理由，然后大家重新投票。',
+    noEstimate: '这一轮没有估算。',
+    talkNext: '讨论之后重新投票。',
+    start: { text: '开一张真正的牌桌', href: chromeZh.start.href },
+    skip: '跳过这一轮：开一张真正的牌桌',
+    sound: '声音',
   },
   play: { first: '播放这一轮', again: '再播放一次' },
-  timer: { label: '投票倒计时', reads: '投票倒计时 {clock}' },
   languages: '语言',
   start: {
     text: '开始估算',
@@ -127,39 +140,22 @@ export const landingZh: LandingWords = {
     },
     result: {
       title: '你最先读到的是跨度。',
-      text: '牌一起翻开，结果在牌桌旁呈现：票如何分布、相差多远、谁投了什么。',
+      text: '结果在牌桌旁呈现：票如何分布、相差多远、谁投了什么。',
     },
     round: {
       title: '达成一致，议题自动定案。',
-      text: '相同的牌叠成一摞，议题随即定案。有分歧就一键开始下一轮；状态栏记录轮数和每次投票的用时。',
+      text: '相同的牌叠成一摞，接着就是下一个议题。有分歧就一键开始下一轮。',
     },
     phone: {
       title: '你的牌就在拇指下方。',
       text: '在手机上，牌桌竖着排，你的手牌在底部，其他人在侧边栏。',
     },
   },
-  film: {
-    heading: '一个议题，从头到尾。',
-    steps: [
-      {
-        title: '暗中投票',
-        text: '团队打开链接、输入名字。每张牌背面朝上落下。',
-      },
-      {
-        title: '一起亮牌',
-        text: '所有牌同时翻开。最低票和最高票先说明理由，然后重新投票。',
-      },
-      {
-        title: '达成一致，继续下一项',
-        text: '所有牌一致时，议题定案，接着下一个。',
-      },
-    ],
-  },
   open: {
     heading: '全部开源。',
-    text: '房间、服务器和本页面都以 AGPL-3.0 公开：可以阅读代码、自行部署，或加以修改。',
+    text: '房间、服务器和本页面都以 AGPLv3 公开：可以阅读代码、自行部署，或加以修改。',
     links: [
-      { term: '许可证', text: 'AGPL-3.0', href: '/imprint#license' },
+      { term: '许可证', text: 'AGPLv3', href: '/imprint#license' },
       {
         term: '源代码',
         text: 'github.com/jkrumm/free-planning-poker',
@@ -233,6 +229,8 @@ export const landingZh: LandingWords = {
   ],
   demo: {
     room: '阿尔法团队',
+    you: '你',
+    game: ['修正欢迎邮件里的错别字', '把冲刺报告导出为 CSV', '用 Google 账号登录'],
     topic: '结账：使用已保存的银行卡支付',
     queue: ['将冲刺报告导出为 CSV', '设置页面的深色模式'],
     topics: {

@@ -1,8 +1,9 @@
 /**
  * The landing page as the HTML a reader with JavaScript off, or a crawler that runs none, receives (docs/v9/UX.md,
- * Being found): every heading, claim, step and answer is text in the page, the ways in are there, and every product
- * shot is the real table's still frame. What needs a browser (loading on reach, motion, the film, the join field, Back
- * to, landing_cta) is e2e/site/landing.e2e.ts.
+ * Being found): every heading, claim, step and answer is text in the page, the ways in are there, the hero's game is the
+ * real table waiting for the visitor's card, and every product shot is the real table's still frame. What needs a browser
+ * (loading on reach, the round played, motion, the join field, Back to, landing_cta) is
+ * e2e/site/landing.e2e.ts.
  */
 import { describe, expect, test } from 'bun:test'
 import { landing } from '../src/strings.landing.en.ts'
@@ -31,10 +32,9 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
     const expected = [
       landing.hero.title,
       landing.hero.description,
-      landing.hero.figure,
+      landing.game.pick,
+      landing.game.skip,
       ...features.flatMap((feature) => [feature.title, feature.text]),
-      landing.film.heading,
-      ...landing.film.steps.flatMap((step) => [step.title, step.text]),
       landing.open.heading,
       landing.open.text,
       ...landing.open.kept.items,
@@ -45,7 +45,6 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
     for (const words of expected) expect(text, words).toContain(words)
     for (const heading of [
       ...features.map((feature) => feature.title),
-      landing.film.heading,
       landing.open.heading,
       landing.questionsTitle,
       landing.band.title,
@@ -62,44 +61,43 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
     expect(textOf(html)).toContain(landing.join.label)
   })
 
-  test('every product shot is an island that waits for a visitor, its HTML the still frame', async () => {
+  test('the game and every product shot are islands that wait for a visitor, their HTML the table', async () => {
     const html = await readText(outputRoot(output), 'index.html')
-    const shots = islands(html)
-    // The hero and the four sections; each loads its code only when a pointer, the keyboard or a finger reaches it.
-    expect(shots).toHaveLength(5)
-    for (const shot of shots) {
-      expect(shot).toContain('client="interaction"')
-      expect(shot).toMatch(/data-playing="false"/)
-    }
-    expect(html).toMatch(
-      /data-hero[\s\S]*?<astro-island[^>]*client="interaction"[\s\S]*?data-playing="false"/,
-    )
+    const [game, ...shots] = islands(html)
+    // The hero's game and the four sections; each loads its code only when a pointer, the keyboard or a finger
+    // reaches it.
+    expect(shots).toHaveLength(4)
+    for (const island of [game, ...shots]) expect(island).toContain('client="interaction"')
+    // The game: the first topic's table, the bots' cards down, the hand ready, and a way to skip the round.
+    expect(html).toMatch(/data-hero[\s\S]*?<astro-island[^>]*client="interaction"[\s\S]*?data-game/)
+    expect(game).toContain('data-step="voting"')
+    expect(game?.match(/data-testid="card"/g)?.length).toBeGreaterThanOrEqual(9)
+    expect(game).toContain(`href="${landing.game.start.href}"`)
+    for (const shot of shots) expect(shot).toMatch(/data-playing="false"/)
   })
 
   test('the result card is drawn into the HTML, with no script that would move it there', async () => {
     const html = await readText(outputRoot(output), 'index.html')
-    const [hero] = islands(html)
-    expect(hero).toContain('data-slot="data-panel"')
+    const result = /data-shot="result"[\s\S]*?<\/astro-island>/.exec(html)?.[0] ?? ''
+    expect(result).toContain('data-slot="data-panel"')
     for (const shot of islands(html)) {
       expect(shot).not.toContain('<template')
       expect(shot).not.toContain('<script')
       expect(shot).not.toContain('<!--$!-->')
     }
   })
-
-  test('the film is the table at three moments, drawn at build time, outside every island', async () => {
-    const html = await readText(outputRoot(output), 'index.html')
-    const film = /<section[^>]*data-film[\s\S]*?<\/ol>/.exec(html)?.[0] ?? ''
-    expect(film).not.toContain('<astro-island')
-    expect(film.match(/data-frame="/g)).toHaveLength(landing.film.steps.length)
-  })
 })
 
 describe('the free plans compared', () => {
-  // A comparison page is a draft until the owner has read it, so production shows no tool's row and beta all five.
-  test('production names no compared tool', async () => {
-    const html = await readText(outputRoot('production'), 'index.html')
-    expect(html).not.toContain('id="compare"')
+  // A comparison page is a draft until the owner has read it: a build shows a tool's row only beside its page.
+  test('production lists a tool only where it builds its comparison page', async () => {
+    const root = outputRoot('production')
+    const html = await readText(root, 'index.html')
+    const table = /<section[^>]*id="compare"[\s\S]*?<\/section>/.exec(html)?.[0] ?? ''
+    for (const id of Object.keys(landing.compare.tools)) {
+      const built = await Bun.file(`${root}/vs/${id}.html`).exists()
+      expect(table.includes(`href="/vs/${id}"`), id).toBe(built)
+    }
   })
 
   test('beta lists every comparison page with its free plan and where it is ahead', async () => {
