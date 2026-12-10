@@ -5,6 +5,9 @@ seat:
   moveUp: true
 after:
   - '#6258'
+issue: 6305
+outcome: dropped
+closed: 2026-12-09T23:46:01.630Z
 facts:
   why: |-
     scripts/test-memory-guard.ts was offered to basalt-server/test as issue_6258 by this cycle (audit-basalt-ui.md Q4).

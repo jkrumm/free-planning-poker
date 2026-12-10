@@ -3,6 +3,9 @@ kind: chore
 seat:
   role: light
   moveUp: true
+issue: 6302
+outcome: done
+closed: 2026-12-09T23:43:30.009Z
 facts:
   why: |-
     In a check-fast log of the cycle's baseline, 1,740 lines (57 % of 111,731 bytes) are `[hotkeys] 'Mod+K' is already registered` and `'Mod+B'`; one more line is motion's `You have Reduced Motion enabled on your device`. A failure in that log is hard to find. The cause is not confirmed (audit-basalt-ui.md U2): the room's or the table's test harness may keep an earlier mount's hotkeys, or basalt-ui's hotkey wiring may warn on every second mount.

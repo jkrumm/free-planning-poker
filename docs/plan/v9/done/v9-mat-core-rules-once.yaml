@@ -2,6 +2,9 @@ title: "Each room rule once inside room-core: one allActiveVoted, one current-ro
 kind: feature
 seat:
   role: lead
+issue: 6291
+outcome: done
+closed: 2026-12-10T04:01:09.207Z
 facts:
   why: |-
     'Every active player has voted' is written in packages/room-core/src/poker/poker.decide.ts:41-47 (allActiveVoted) and again in view.ts:115 (everyoneVoted). The current-round and active-topic lookups are written 11 times inside room-core (audit-core.md P3, P4, with the list).
