@@ -1,5 +1,11 @@
 import { expect, test } from 'bun:test'
-import { NO_BROWSER_LOGS, NO_MESSAGES, NO_ROOMS, NO_STATS } from '../../test/support.ts'
+import {
+  NO_BROWSER_LOGS,
+  NO_MESSAGES,
+  NO_ROOMS,
+  NO_STATS,
+  IGNORE_FAILURES,
+} from '../../test/support.ts'
 import type { HealthReport } from 'basalt-server/lifecycle'
 import { createApp } from './app.ts'
 
@@ -13,6 +19,7 @@ const app = (status: HealthReport['status'], reasons: string[] = []) =>
     client: () => 'test',
     browserLogs: NO_BROWSER_LOGS,
     health: async () => ({ status, version: 'abc123', reasons }),
+    failed: IGNORE_FAILURES,
   })
 
 test('GET /api/health answers ok, and degraded while Postgres is away', async () => {
