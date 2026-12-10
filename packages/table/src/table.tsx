@@ -653,10 +653,13 @@ function Felt({
       </>
     )
   } else {
+    const progress = messages.progress({ voted: round.votes.length, players: players.length })
     potBody = (
       <>
         <p className={cx(styles.progress, left !== null && styles.counting)} aria-live="polite">
-          {messages.progress({ voted: round.votes.length, players: players.length })}
+          {/* A host that pins the hand (a phone) shows the count in its own strip, and the felt has no line to spare:
+              the cards would cover it. */}
+          {part === 'felt' ? <span className={styles.unseen}>{progress}</span> : progress}
           {/* The ring on the reveal button shows the countdown; its words are for a reader only, so the felt does not
               announce the reveal a second time. */}
           {seconds === null ? null : (

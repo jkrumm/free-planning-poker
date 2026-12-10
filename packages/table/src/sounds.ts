@@ -16,6 +16,9 @@ export type Sound = keyof typeof SOURCES | 'left'
 
 const LEFT_RATE = 0.7
 
+/** Every sample's gain: half its recorded level, which the owner heard as loud. */
+const LEVEL = 0.5
+
 let context: AudioContext | null = null
 const buffers = new Map<Sound, Promise<AudioBuffer>>()
 
@@ -51,7 +54,10 @@ export function playSound(sound: Sound, after = 0): void {
       const source = audio.createBufferSource()
       source.buffer = buffer
       source.playbackRate.value = sound === 'left' ? LEFT_RATE : 1
-      source.connect(audio.destination)
+      const gain = audio.createGain()
+      gain.gain.value = LEVEL
+      gain.connect(audio.destination)
+      source.connect(gain)
       source.start(Math.max(at, audio.currentTime))
       return true
     })
