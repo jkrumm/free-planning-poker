@@ -32,12 +32,12 @@ type SetDeck = (payload: Extract<Command, { type: 'room.setSettings' }>['payload
 export function DeckField(props: {
   readonly deck: Deck
   /** The deck the open round plays: it keeps its own while a card is in, so a change waits for the next round. */
-  readonly roundDeck: Deck | null
+  readonly roundDeck: Deck
   readonly set: SetDeck
 }) {
   const { t, i18n } = useLingui()
   const { deck, set } = props
-  const later = props.roundDeck !== null && deckText(props.roundDeck) !== deckText(deck)
+  const later = deckText(props.roundDeck) !== deckText(deck)
   // The room's cards over which `custom` was picked: the field stays, with what is typed, until the room's deck is
   // another one. A saved deck the room has not taken (offline, refused) can so be sent again.
   const cards = deckText(deck)

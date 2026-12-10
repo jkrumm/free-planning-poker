@@ -28,7 +28,7 @@ export const fits = (kernel: Kernel, role: Role): boolean =>
 export const activeTopic = (kernel: Kernel): Topic | undefined =>
   kernel.topics.find((topic) => topic.state === 'active')
 
-export const openTopics = (kernel: Kernel): number =>
+export const openTopics = (kernel: Pick<Kernel, 'topics'>): number =>
   kernel.topics.filter((topic) => topic.state === 'queued' || topic.state === 'active').length
 
 export const topicOf = (kernel: Kernel, id: TopicId): Topic | undefined =>

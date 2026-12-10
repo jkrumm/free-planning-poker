@@ -1,4 +1,9 @@
-import type { CommandResult, RoomClient, RoomClientState } from '@fpp/room-client'
+import {
+  INITIAL,
+  type CommandResult,
+  type RoomClient,
+  type RoomClientState,
+} from '@fpp/room-client'
 import { cleanSeatName, type Command, type Fx } from '@fpp/room-core/types'
 import { useState, useSyncExternalStore } from 'react'
 import { type AppEnv, useAppEnv } from '../app-env.tsx'
@@ -6,24 +11,6 @@ import { createFunnel } from './funnel.ts'
 
 /** How long after a reveal its decision is sent to Umami, so the funnel sees them in order. */
 const DECISION_AFTER_REVEAL_MS = 300
-
-const CONNECTING: RoomClientState = {
-  status: 'connecting',
-  view: null,
-  seq: 0,
-  pending: [],
-  pendingVote: null,
-  ownVote: null,
-  closeCode: null,
-  build: null,
-  welcomedAt: null,
-  kickedSeats: [],
-  clockOffset: 0,
-  codeRefused: false,
-  pausedUntil: null,
-  changedHands: null,
-  effects: [],
-}
 
 export type UseRoom = {
   /** The room client this hook reads: a new number when the page moves to another room, the same through a rename. */
@@ -122,7 +109,7 @@ function roomStore(env: AppEnv, slug: string) {
         client = null
       }
     },
-    getSnapshot: (): RoomClientState => client?.state.getSnapshot() ?? CONNECTING,
+    getSnapshot: (): RoomClientState => client?.state.getSnapshot() ?? INITIAL,
     send: async (command: Command): Promise<CommandResult> => {
       if (client === null) return { ok: false, reason: 'offline' }
       const result = await client.send(command)

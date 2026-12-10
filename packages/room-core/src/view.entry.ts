@@ -6,6 +6,7 @@ export {
   currentRound,
   evolveView,
   latestRound,
+  openTopics,
   ownSeat,
   roundStatus,
   seatStatus,

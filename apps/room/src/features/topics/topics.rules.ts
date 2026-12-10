@@ -1,5 +1,6 @@
 /** The queue's rules as the panel needs them, as pure functions: what still fits and what one frame carries. */
 import { LIMITS, type Topic, type TopicInput } from '@fpp/room-core/types'
+import { openTopics } from '@fpp/room-core/view'
 
 /**
  * The topics of one `topic.add`, in characters of their JSON. The room reads a frame of at most 16 KiB
@@ -10,11 +11,7 @@ const BATCH_MAX = 15_000
 
 /** How many more topics the queue takes: queued and active ones count against it. */
 export const placesLeft = (topics: readonly Topic[]): number =>
-  Math.max(
-    0,
-    LIMITS.openTopics -
-      topics.filter((topic) => topic.state === 'queued' || topic.state === 'active').length,
-  )
+  Math.max(0, LIMITS.openTopics - openTopics({ topics }))
 
 /** A list cut into runs that each fit one frame, in order. A list that fits stays one command. */
 export function batches(topics: readonly TopicInput[]): TopicInput[][] {

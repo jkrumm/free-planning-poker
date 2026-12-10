@@ -1,12 +1,17 @@
 import type { RoundView } from '@fpp/room-core/types'
-import { distribution, isConsensus, noticesBetween, type Voter } from '@fpp/room-core/view'
+import {
+  distribution,
+  isConsensus,
+  noticesBetween,
+  summarize,
+  type Voter,
+} from '@fpp/room-core/view'
 import { plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { useEffect, useRef } from 'react'
 import { tableView } from '../../own-view.ts'
 import { useRoomContext } from '../../shell/room-context.tsx'
 import { tableEffects } from '../../table-entry.ts'
-import { spreadOf } from './round.rules.ts'
 
 /**
  * The live region's two lines of a round: how many have voted, and after the reveal the result. Nothing before the
@@ -18,7 +23,7 @@ export function useRoundVoice(round: RoundView, voters: readonly Voter[]) {
   const players = voters.length
   const voted = voters.filter((voter) => voter.voted).length
   const progress = plural(players, { one: `${voted} of # voted`, other: `${voted} of # voted` })
-  const spread = round.state === 'revealed' ? spreadOf(round) : null
+  const spread = round.state === 'revealed' ? summarize(round).ends : null
   const low = spread?.low
   const high = spread?.high
   // One estimate beside a `?` or a break is not everybody's: the room's own rule of consensus decides.
