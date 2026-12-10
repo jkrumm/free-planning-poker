@@ -27,10 +27,6 @@ msgstr "Set sound, calm mode, vibration and notices back to how a new device sta
 msgid "Name"
 msgstr "Name"
 
-#: ../../apps/room/src/features/settings/room-settings.tsx
-msgid "For everyone at the table."
-msgstr "For everyone at the table."
-
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Custom"
 msgstr "Custom"
@@ -42,10 +38,6 @@ msgstr "Save name"
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Off"
 msgstr "Off"
-
-#: ../../apps/room/src/features/settings/device-settings.tsx
-msgid "Only for you, on this device."
-msgstr "Only for you, on this device."
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Calm mode"
@@ -107,21 +99,9 @@ msgstr "Sound starts after your first tap."
 msgid "Reset"
 msgstr "Reset"
 
-#: ../../apps/room/src/features/settings/profile-settings.tsx
-msgid "Your profile"
-msgstr "Your profile"
-
-#: ../../apps/room/src/features/settings/feature.tsx
-msgid "Room and profile"
-msgstr "Room and profile"
-
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Seats may throw emoji at each other."
 msgstr "Seats may throw emoji at each other."
-
-#: ../../apps/room/src/features/settings/device-settings.tsx
-msgid "This device"
-msgstr "This device"
 
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Round timer"
@@ -136,10 +116,6 @@ msgstr "Fibonacci"
 msgid "Applies from the next round."
 msgstr "Applies from the next round."
 
-#: ../../apps/room/src/features/settings/profile-settings.tsx
-msgid "What the others see of you."
-msgstr "What the others see of you."
-
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Use these cards"
 msgstr "Use these cards"
@@ -151,10 +127,6 @@ msgstr "“{entry}” repeats a card or a number. Remove it."
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "A deck holds at most {max} cards. Remove some."
 msgstr "A deck holds at most {max} cards. Remove some."
-
-#: ../../apps/room/src/features/settings/room-settings.tsx
-msgid "This room"
-msgstr "This room"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Modified Fibonacci"

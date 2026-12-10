@@ -42,7 +42,8 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `sheet-segment` | a segment of the Room sheet (`aria-selected`); `data-segment` is `people`, `result`, `topics` or `insights` |
 | `sheet-primary` | the Room sheet's footer: the dock's next step again, as its one button |
 | `settings-sheet` | the settings: the sheet below 700 px, the body of the rail's Settings panel from there |
-| `settings-section` | one section of it; `data-section` is the feature |
+| `settings-more` | button in a group: show or hide what is needed seldom (`aria-expanded`); `data-group` is `room` or `device` |
+| `settings-section` | one part of it; `data-section` is the feature (a feature may have several) |
 | `theme` | the colour scheme switch in the settings sheet (system, light, dark) |
 | `connection-slot` | the notice of a lost connection or a restarting server, over the top of the table |
 | `notice` | a command the room refused or that went nowhere offline |
@@ -217,10 +218,12 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `insights-empty` | the empty state: no round has been revealed in this room yet, and it says to reveal the first |
 | `insights-error` | alert: the history could not be read; `data-reason` is `refused` or `unavailable` |
 | `insights-retry` | button: read it again |
-| `insights-rounds` | the card with the line of rounds per session; `data-count` is every round of the room |
-| `insights-consensus` | the card with the share of rounds with consensus; `data-share` is 0 to 1 |
-| `insights-spread` | the card with the typical spread; `data-positions` is the median distance between the lowest and the highest card in deck positions |
-| `insights-reveal` | the card with the time to reveal; `data-seconds` is the median |
+| `insights-rounds` | the figure of the rounds played; `data-count` is every round of the room |
+| `insights-more` | button: show or hide the cards, the history and who took part (`aria-expanded`) |
+| `insights-sessions` | the card with the line of rounds per session |
+| `insights-consensus` | the figure with the share of rounds with consensus; `data-share` is 0 to 1 |
+| `insights-spread` | the figure of the typical spread; `data-positions` is the median distance between the lowest and the highest card in deck positions |
+| `insights-reveal` | the figure of the time to reveal; `data-seconds` is the median |
 | `insights-wins` | the card with the bars of how often each card was the final value; `data-cards` is how many cards won |
-| `insights-votes` | the card with the votes of every round; `data-votes` is the total |
-| `insights-spectators` | the card with the spectators of every round; `data-count` is the total |
+| `insights-votes` | the votes per round; `data-votes` is the votes of every round |
+| `insights-spectators` | the spectators per round; `data-count` is the spectators of every round |

@@ -24,21 +24,12 @@ msgid "Rounds with consensus"
 msgstr "Rounds with consensus"
 
 #: ../../apps/room/src/features/insights/cards.tsx
-msgid "Total"
-msgstr "Total"
-
-#: ../../apps/room/src/features/insights/cards.tsx
 msgid "Rounds"
 msgstr "Rounds"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "The final value of each decided topic"
 msgstr "The final value of each decided topic"
-
-#. placeholder {0}: figures.rounds
-#: ../../apps/room/src/features/insights/cards.tsx
-msgid "{0, plural, one {in # round} other {in # rounds}}"
-msgstr "{0, plural, one {in # round} other {in # rounds}}"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Time to reveal in all"
@@ -48,7 +39,7 @@ msgstr "Time to reveal in all"
 msgid "Rounds per session"
 msgstr "Rounds per session"
 
-#. placeholder {0}: sessions.length
+#. placeholder {0}: figures.sessions.length
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "{0, plural, one {in # session} other {in # sessions}}"
 msgstr "{0, plural, one {in # session} other {in # sessions}}"
@@ -83,24 +74,12 @@ msgid "Try again"
 msgstr "Try again"
 
 #: ../../apps/room/src/features/insights/cards.tsx
-msgid "Spectators"
-msgstr "Spectators"
-
-#: ../../apps/room/src/features/insights/cards.tsx
-msgid "Per round"
-msgstr "Per round"
-
-#: ../../apps/room/src/features/insights/cards.tsx
 msgid "Share of rounds with consensus in each session, from {from} to {to}"
 msgstr "Share of rounds with consensus in each session, from {from} to {to}"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Typical spread"
 msgstr "Typical spread"
-
-#: ../../apps/room/src/features/insights/cards.tsx
-msgid "Votes"
-msgstr "Votes"
 
 #: ../../apps/room/src/features/insights/panel.tsx
 msgid "The room did not accept your seat, so its history could not be read. Reload the page and try again."
@@ -114,10 +93,17 @@ msgstr "Topics"
 msgid "How often each card wins"
 msgstr "How often each card wins"
 
-#. placeholder {0}: figures.rounds
 #: ../../apps/room/src/features/insights/cards.tsx
-msgid "{0, plural, one {# round} other {# rounds}}"
-msgstr "{0, plural, one {# round} other {# rounds}}"
+msgid "Cards, history and who took part"
+msgstr "Cards, history and who took part"
+
+#: ../../apps/room/src/features/insights/cards.tsx
+msgid "Votes per round"
+msgstr "Votes per round"
+
+#: ../../apps/room/src/features/insights/cards.tsx
+msgid "Spectators per round"
+msgstr "Spectators per round"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Lowest to highest card"

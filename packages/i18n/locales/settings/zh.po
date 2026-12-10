@@ -27,10 +27,6 @@ msgstr "将声音、安静模式、振动和提示恢复为新设备的状态？
 msgid "Name"
 msgstr "名称"
 
-#: ../../apps/room/src/features/settings/room-settings.tsx
-msgid "For everyone at the table."
-msgstr "对牌桌上所有人生效。"
-
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Custom"
 msgstr "自定义"
@@ -42,10 +38,6 @@ msgstr "保存名称"
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Off"
 msgstr "关闭"
-
-#: ../../apps/room/src/features/settings/device-settings.tsx
-msgid "Only for you, on this device."
-msgstr "仅对你生效，且仅限此设备。"
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Calm mode"
@@ -107,21 +99,9 @@ msgstr "声音会在你第一次点按后开始。"
 msgid "Reset"
 msgstr "重置"
 
-#: ../../apps/room/src/features/settings/profile-settings.tsx
-msgid "Your profile"
-msgstr "你的个人资料"
-
-#: ../../apps/room/src/features/settings/feature.tsx
-msgid "Room and profile"
-msgstr "房间与个人资料"
-
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Seats may throw emoji at each other."
 msgstr "牌桌上的人可以互相扔表情。"
-
-#: ../../apps/room/src/features/settings/device-settings.tsx
-msgid "This device"
-msgstr "此设备"
 
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Round timer"
@@ -136,10 +116,6 @@ msgstr "斐波那契"
 msgid "Applies from the next round."
 msgstr "从下一轮开始生效。"
 
-#: ../../apps/room/src/features/settings/profile-settings.tsx
-msgid "What the others see of you."
-msgstr "别人看到的你。"
-
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Use these cards"
 msgstr "使用这些牌"
@@ -151,10 +127,6 @@ msgstr "“{entry}”与已有的牌或数字重复。请删除它。"
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "A deck holds at most {max} cards. Remove some."
 msgstr "一个牌组最多 {max} 张牌。请删掉一些。"
-
-#: ../../apps/room/src/features/settings/room-settings.tsx
-msgid "This room"
-msgstr "当前房间"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Modified Fibonacci"

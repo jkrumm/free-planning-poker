@@ -21,6 +21,6 @@ export const feature = defineFeature({
     view !== null &&
     currentRound(view).state !== 'revealed' &&
     view.seats.every((seat) => seat.index === view.self || seat.presence === 'gone'),
-  settings: { title: msg`Lock`, order: 5, Section: LockSection },
+  settings: [{ group: 'room', order: 3, fold: true, title: msg`Lock`, Section: LockSection }],
   screens: { locked: LockedScreen },
 })

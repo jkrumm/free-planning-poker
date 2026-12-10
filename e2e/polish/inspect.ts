@@ -12,7 +12,7 @@ import { expect, type Page } from '@playwright/test'
 import { overflowFindings } from '@fpp/test-kit/overflow'
 import { CONTAINERS } from '@fpp/table/scenarios'
 import { settle } from '../arena/support.ts'
-import { closeSettings, openSettings } from '../suite/room.ts'
+import { closeSettings, openSettings, unfoldSettings } from '../suite/room.ts'
 
 export const OUT = resolve(import.meta.dirname, 'results')
 export const FULL = process.env['POLISH'] === 'full'
@@ -41,6 +41,7 @@ const sizeOf = (container: Variant['container']) => {
 export async function speak(page: Page, language: Language): Promise<void> {
   if ((await page.locator('html').getAttribute('lang')) === language) return
   await openSettings(page)
+  await unfoldSettings(page, 'device')
   await page.getByTestId('language').selectOption(language)
   await expect(page.locator('html')).toHaveAttribute('lang', language)
   await closeSettings(page)

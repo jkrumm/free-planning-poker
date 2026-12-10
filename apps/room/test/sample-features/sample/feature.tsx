@@ -21,11 +21,14 @@ export const feature = defineFeature({
     order: 99,
     Panel: () => <span data-testid="sample-panel" />,
   },
-  settings: {
-    title: label('sample.settings', 'Sample settings'),
-    order: 99,
-    Section: () => <span data-testid="sample-section" />,
-  },
+  settings: [
+    {
+      group: 'room',
+      order: 99,
+      title: label('sample.settings', 'Sample settings'),
+      Section: () => <span data-testid="sample-section" />,
+    },
+  ],
   screens: { kicked: () => <span data-testid="sample-screen" /> },
   dock: { order: 99, Dock: () => <span data-testid="sample-dock" /> },
   // Opens the panel, as a feature with a panel the rail has no icon for does below 700 px.

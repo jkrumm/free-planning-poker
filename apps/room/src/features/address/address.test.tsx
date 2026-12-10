@@ -2,6 +2,7 @@ import { afterAll, beforeAll, expect, test, describe } from 'bun:test'
 import { act as flush } from 'react'
 import { registerDom, unregisterDom } from '@fpp/test-kit/dom'
 import type { RoomContextValue } from '../../shell/room-context.tsx'
+import { unfoldSettings } from '../../../test/unfold.ts'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
@@ -23,6 +24,7 @@ test('a spectator may book a name: the form is open and the name route takes the
   await ben.click(ben.byId('role-toggle'))
   expect(ben.byId('seat-role').textContent).toBe('spectator')
   await ben.click(ben.byId('open-settings'))
+  await unfoldSettings(ben)
   await ben.type(anywhere('book-name'), 'team-beta')
   await ben.submit(anywhere('book-name-submit'))
   expect(ben.requests.map(({ url, method }) => ({ url, method }))).toEqual([
@@ -92,8 +94,10 @@ describe('numbers and names (docs/v9/ARCHITECTURE.md, Room model; invariant 17)'
     const ann = await openSeat(world, { path, ip: '203.0.113.24', profile: 'Ann' })
     const ben = await openSeat(world, { path, ip: '203.0.113.25', profile: 'Ben' })
     await ann.click(ann.byId('open-settings'))
+    await unfoldSettings(ann)
     // Both sheets render in the document, in the order they were opened.
     await ben.click(ben.byId('open-settings'))
+    await unfoldSettings(ben)
     const [field, bens] = [
       ...document.querySelectorAll<HTMLInputElement>('[data-testid="room-title"]'),
     ] as [HTMLInputElement, HTMLInputElement]
@@ -133,6 +137,7 @@ describe('numbers and names (docs/v9/ARCHITECTURE.md, Room model; invariant 17)'
       fetch: fakeApi,
     })
     await ann.click(ann.byId('open-settings'))
+    await unfoldSettings(ann)
     const answer = async (typed: string) => {
       await ann.type(anywhere('book-name'), typed)
       await world.advance(500)
@@ -238,6 +243,7 @@ describe('numbers and names (docs/v9/ARCHITECTURE.md, Room model; invariant 17)'
     })
     await ann.click(ann.byId('phone-more'))
     await ann.click(anywhere('open-settings'))
+    await unfoldSettings(ann)
     expect(anywhere('settings-sheet')).toBeTruthy()
     await ann.navigate('/room/elsewhere')
     expect(document.querySelector('[data-testid="settings-sheet"]')).toBeNull()

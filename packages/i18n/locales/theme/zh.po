@@ -11,10 +11,6 @@ msgstr ""
 msgid "Light"
 msgstr "浅色"
 
-#: ../../apps/room/src/features/theme/feature.tsx
-msgid "Appearance"
-msgstr "外观"
-
 #: ../../apps/room/src/features/theme/theme-section.tsx
 msgid "System"
 msgstr "跟随系统"

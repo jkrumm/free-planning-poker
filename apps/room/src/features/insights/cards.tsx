@@ -2,45 +2,97 @@ import { plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { useFormat } from 'basalt-ui'
 import type { BoxSlot } from 'basalt-ui'
-import { StatCard } from 'basalt-ui/cards'
+import { StatCell } from 'basalt-ui/cards'
 import { Bars, ChartCard, Lines, Sparkline } from 'basalt-ui/charts'
+import { Pressable } from 'basalt-ui/ui/button'
+import { Card } from 'basalt-ui/ui/card'
+import type { ReactNode } from 'react'
 import tokens from '../../basalt.tokens.ts'
+import { Fold } from '../../shell/fold.tsx'
 import type { Figures, Session, Win } from './insights.rules.ts'
 
-/** The cards of the panel, in the order they are read: what the room did, then how it agreed, then who took part. */
+/** One figure on its own line of a card, with the mark the suite and the tests read. */
+function Cell(
+  props: { readonly children: ReactNode } & Readonly<Record<`data-${string}`, unknown>>,
+) {
+  const { children, ...marks } = props
+  return (
+    <div {...marks} className="px-4 py-3">
+      {children}
+    </div>
+  )
+}
+
+/** One card of figures, a line between each. */
+function Ruled(props: { readonly children: ReactNode }) {
+  return (
+    <Card flush fill={false}>
+      <div className="flex flex-col divide-y divide-border">{props.children}</div>
+    </Card>
+  )
+}
+
+/**
+ * The figures of the panel. As it opens: how the room agrees, how far apart its cards are, how long a round takes and
+ * how many it played. Behind one step: the cards it settles on, its history and who took part.
+ */
 export function InsightCards(props: { readonly figures: Figures }) {
+  const { t } = useLingui()
   const { figures } = props
   return (
     <>
-      <div data-testid="insights-rounds" data-count={figures.rounds}>
-        <RoundsCard figures={figures} />
-      </div>
-      <div data-testid="insights-consensus" data-share={figures.consensusShare ?? ''}>
-        <ConsensusCard figures={figures} />
-      </div>
-      <div data-testid="insights-spread" data-positions={figures.spread ?? ''}>
-        <SpreadCard figures={figures} />
-      </div>
-      <div data-testid="insights-reveal" data-seconds={figures.secondsToReveal ?? ''}>
-        <RevealCard figures={figures} />
-      </div>
-      <div data-testid="insights-wins" data-cards={figures.wins.length}>
-        <WinsCard figures={figures} />
-      </div>
-      <div data-testid="insights-votes" data-votes={figures.votes}>
-        <VotesCard figures={figures} />
-      </div>
-      <div data-testid="insights-spectators" data-count={figures.spectators}>
-        <SpectatorsCard figures={figures} />
-      </div>
+      <Ruled>
+        <Cell data-testid="insights-consensus" data-share={figures.consensusShare ?? ''}>
+          <ConsensusCell figures={figures} />
+        </Cell>
+        <Cell data-testid="insights-spread" data-positions={figures.spread ?? ''}>
+          <SpreadCell figures={figures} />
+        </Cell>
+        <Cell data-testid="insights-reveal" data-seconds={figures.secondsToReveal ?? ''}>
+          <RevealCell figures={figures} />
+        </Cell>
+        <Cell data-testid="insights-rounds" data-count={figures.rounds}>
+          <RoundsCell figures={figures} />
+        </Cell>
+      </Ruled>
+      <Fold
+        label={t`Cards, history and who took part`}
+        trigger={
+          <Pressable size="row" className="w-full rounded-ctrl" data-testid="insights-more" />
+        }
+      >
+        <div data-testid="insights-wins" data-cards={figures.wins.length}>
+          <WinsCard figures={figures} />
+        </div>
+        <div data-testid="insights-sessions">
+          <SessionsCard figures={figures} />
+        </div>
+        <Ruled>
+          <Cell data-testid="insights-votes" data-votes={figures.votes}>
+            <VotesCell figures={figures} />
+          </Cell>
+          <Cell data-testid="insights-spectators" data-count={figures.spectators}>
+            <SpectatorsCell figures={figures} />
+          </Cell>
+          <Cell>
+            <TimeCell figures={figures} />
+          </Cell>
+        </Ruled>
+      </Fold>
     </>
   )
 }
 
-/** The loading state: the first card, empty. One card keeps the sheet from scrolling while nothing in it can be focused. */
+/** The loading state: the first figure, empty. One cell keeps the sheet from scrolling while nothing in it can be focused. */
 export function InsightSkeleton() {
   const { t } = useLingui()
-  return <ChartCard title={t`Rounds per session`} phase="loading" />
+  return (
+    <Card flush>
+      <Cell>
+        <StatCell title={t`Rounds with consensus`} phase="loading" />
+      </Cell>
+    </Card>
+  )
 }
 
 /** The sessions' values of one figure, with the day each stands for; a session without a measure has no point. */
@@ -142,14 +194,22 @@ function useSpan(figures: Figures): { readonly from: string; readonly to: string
   }
 }
 
-function RoundsCard(props: { readonly figures: Figures }) {
+function RoundsCell(props: { readonly figures: Figures }) {
+  const { t } = useLingui()
+  const { figures } = props
+  return (
+    <StatCell
+      title={t`Rounds`}
+      value={figures.rounds}
+      sub={plural(figures.sessions.length, { one: 'in # session', other: 'in # sessions' })}
+    />
+  )
+}
+
+function SessionsCard(props: { readonly figures: Figures }) {
   const { t } = useLingui()
   const f = useFormat()
-  const { figures } = props
-  const { sessions } = figures
-  const roundsText = plural(figures.rounds, { one: '# round', other: '# rounds' })
-  const sessionsText = plural(sessions.length, { one: 'in # session', other: 'in # sessions' })
-  const summary = `${roundsText} ${sessionsText}`
+  const { sessions } = props.figures
   const perSession = sessions.map(
     (session) => `${f.date(session.date, 'day')}: ${f.number(session.rounds)}`,
   )
@@ -157,11 +217,10 @@ function RoundsCard(props: { readonly figures: Figures }) {
     <ChartCard
       title={t`Rounds per session`}
       subtitle={t`One session is one day.`}
-      figure={{ value: figures.rounds, label: t`Total`, period: sessionsText }}
       chart={linesOf({
         label: t`Rounds per session`,
         name: t`Rounds`,
-        summary: `${summary}. ${f.list(perSession)}`,
+        summary: f.list(perSession),
         sessions,
         format: (value) => f.number(value),
       })}
@@ -169,7 +228,7 @@ function RoundsCard(props: { readonly figures: Figures }) {
   )
 }
 
-function ConsensusCard(props: { readonly figures: Figures }) {
+function ConsensusCell(props: { readonly figures: Figures }) {
   const { t } = useLingui()
   const f = useFormat()
   const { figures } = props
@@ -183,7 +242,7 @@ function ConsensusCard(props: { readonly figures: Figures }) {
   const value = share === null ? null : f.percent(share)
   const sentence = t`Share of rounds with consensus in each session, from ${from} to ${to}`
   return (
-    <StatCard
+    <StatCell
       title={t`Rounds with consensus`}
       value={value}
       sub={t`Everyone played the same card`}
@@ -192,7 +251,7 @@ function ConsensusCard(props: { readonly figures: Figures }) {
   )
 }
 
-function SpreadCard(props: { readonly figures: Figures }) {
+function SpreadCell(props: { readonly figures: Figures }) {
   const { t } = useLingui()
   const f = useFormat()
   const { figures } = props
@@ -204,7 +263,7 @@ function SpreadCard(props: { readonly figures: Figures }) {
   const { from, to } = useSpan(figures)
   const sentence = t`Typical spread of the cards in each session, in deck positions, from ${from} to ${to}`
   return (
-    <StatCard
+    <StatCell
       title={t`Typical spread`}
       value={
         figures.spread === null ? null : f.number(figures.spread, { maximumFractionDigits: 1 })
@@ -220,7 +279,7 @@ function SpreadCard(props: { readonly figures: Figures }) {
   )
 }
 
-function RevealCard(props: { readonly figures: Figures }) {
+function RevealCell(props: { readonly figures: Figures }) {
   const { t } = useLingui()
   const f = useFormat()
   const { figures } = props
@@ -232,7 +291,7 @@ function RevealCard(props: { readonly figures: Figures }) {
   const { from, to } = useSpan(figures)
   const sentence = t`Typical time from the start of a round to its reveal in each session, from ${from} to ${to}`
   return (
-    <StatCard
+    <StatCell
       title={t`Time to reveal`}
       value={
         figures.secondsToReveal === null
@@ -241,9 +300,6 @@ function RevealCard(props: { readonly figures: Figures }) {
       }
       sub={t`Start of a round to reveal`}
       chart={trendOfSessions({ points, sentence, format: (v) => f.duration(v * 1000, 'compact') })}
-      footer={[
-        { label: t`Time to reveal in all`, value: f.duration(figures.seconds * 1000, 'compact') },
-      ]}
     />
   )
 }
@@ -278,42 +334,35 @@ function WinsCard(props: { readonly figures: Figures }) {
   )
 }
 
-function VotesCard(props: { readonly figures: Figures }) {
+/** A figure per round, to one decimal; a dash where no round was played. */
+const perRoundOf = (value: number | null, format: (value: number) => string) =>
+  value === null ? null : format(value)
+
+function VotesCell(props: { readonly figures: Figures }) {
   const { t } = useLingui()
   const f = useFormat()
-  const { figures } = props
-  const perRound = figures.votesPerRound
-  return (
-    <StatCard
-      title={t`Votes`}
-      value={figures.votes}
-      sub={plural(figures.rounds, { one: 'in # round', other: 'in # rounds' })}
-      footer={[
-        {
-          label: t`Per round`,
-          value: perRound === null ? '' : f.number(perRound, { maximumFractionDigits: 1 }),
-        },
-      ]}
-    />
+  const value = perRoundOf(props.figures.votesPerRound, (v) =>
+    f.number(v, { maximumFractionDigits: 1 }),
   )
+  return <StatCell title={t`Votes per round`} value={value} />
 }
 
-function SpectatorsCard(props: { readonly figures: Figures }) {
+function SpectatorsCell(props: { readonly figures: Figures }) {
   const { t } = useLingui()
   const f = useFormat()
-  const { figures } = props
-  const perRound = figures.spectatorsPerRound
+  const value = perRoundOf(props.figures.spectatorsPerRound, (v) =>
+    f.number(v, { maximumFractionDigits: 1 }),
+  )
+  return <StatCell title={t`Spectators per round`} value={value} />
+}
+
+function TimeCell(props: { readonly figures: Figures }) {
+  const { t } = useLingui()
+  const f = useFormat()
   return (
-    <StatCard
-      title={t`Spectators`}
-      value={figures.spectators}
-      sub={plural(figures.rounds, { one: 'in # round', other: 'in # rounds' })}
-      footer={[
-        {
-          label: t`Per round`,
-          value: perRound === null ? '' : f.number(perRound, { maximumFractionDigits: 1 }),
-        },
-      ]}
+    <StatCell
+      title={t`Time to reveal in all`}
+      value={f.duration(props.figures.seconds * 1000, 'compact')}
     />
   )
 }

@@ -14,7 +14,9 @@ const ChangedHandsScreen = deferred(
  */
 export const feature = defineFeature({
   id: 'address',
-  settings: { title: msg`Room address`, order: 7, Section: AddressSection },
+  settings: [
+    { group: 'room', order: 4, fold: true, title: msg`Room address`, Section: AddressSection },
+  ],
   screens: { 'changed-hands': ChangedHandsScreen },
   observer: AddressSync,
 })

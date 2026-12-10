@@ -58,6 +58,11 @@ for (const height of [800, 600]) {
       () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
     )
     await expect(page.getByTestId('insights')).toHaveAttribute('data-phase', 'ready')
+    // The panel as it opens fits the window (room.ui.ts); with its step open it is longer than the window.
+    await page.getByTestId('insights-more').click()
+    await page.waitForFunction(() =>
+      document.getAnimations().every((one) => one.playState !== 'running'),
+    )
     // At the top of the page and scrolled to its end: the panel ends where the window ends, and never under the bar.
     for (const scroll of [0, 100_000]) {
       await page.evaluate((to) => window.scrollTo(0, to), scroll)

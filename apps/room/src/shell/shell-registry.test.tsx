@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { act as flush } from 'react'
 import { registerDom, unregisterDom } from '@fpp/test-kit/dom'
+import { unfoldSettings } from '../../test/unfold.ts'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
@@ -55,6 +56,7 @@ describe('the room shell and its registry', () => {
       await ann.click(ann.byId('phone-more'))
       // In the menu: ben's rail has a button of the same id.
       await ann.click(document.querySelector('[role="menu"] [data-testid="open-settings"]')!)
+      await unfoldSettings(ann)
       shown.section = inDocument('sample-section') > 0
       await flush(async () => {
         document.body.dispatchEvent(
@@ -110,7 +112,7 @@ describe('the room shell and its registry', () => {
     )
     const late = {
       id: 'late',
-      settings: { title: { id: 'late.title', message: 'Late' }, order: 99, Section },
+      settings: [{ group: 'device' as const, order: 99, Section }],
     }
     const world = createWorld()
     const ann = await openSeat(world, {
@@ -124,6 +126,7 @@ describe('the room shell and its registry', () => {
     expect(ann.byId('part-reload')).toBeTruthy()
     // The section's place, mounted while its part is missing.
     await ann.click(ann.byId('open-settings'))
+    await unfoldSettings(ann)
     expect(inDocument('late')).toBe(0)
     // Whoever asks again gets it, and the line goes: this also leaves no failure behind for the tests after.
     broken = false
@@ -168,6 +171,7 @@ describe('the room shell and its registry', () => {
     })
     expect(document.title).toBe('Test room')
     await ann.click(ann.byId('open-settings'))
+    await unfoldSettings(ann)
     await ann.type(anywhere('room-title'), 'Sprint 42')
     await ann.submit(anywhere('room-title-save'))
     expect(document.title).toBe('Sprint 42')

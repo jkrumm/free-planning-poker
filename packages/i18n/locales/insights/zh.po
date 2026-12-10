@@ -24,21 +24,12 @@ msgid "Rounds with consensus"
 msgstr "达成共识的轮次"
 
 #: ../../apps/room/src/features/insights/cards.tsx
-msgid "Total"
-msgstr "总计"
-
-#: ../../apps/room/src/features/insights/cards.tsx
 msgid "Rounds"
 msgstr "轮次"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "The final value of each decided topic"
 msgstr "每个已决定议题的最终值"
-
-#. placeholder {0}: figures.rounds
-#: ../../apps/room/src/features/insights/cards.tsx
-msgid "{0, plural, one {in # round} other {in # rounds}}"
-msgstr "{0, plural, other {共 # 轮}}"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Time to reveal in all"
@@ -48,7 +39,7 @@ msgstr "亮牌前总用时"
 msgid "Rounds per session"
 msgstr "每场轮数"
 
-#. placeholder {0}: sessions.length
+#. placeholder {0}: figures.sessions.length
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "{0, plural, one {in # session} other {in # sessions}}"
 msgstr "{0, plural, other {共 # 场}}"
@@ -83,24 +74,12 @@ msgid "Try again"
 msgstr "重试"
 
 #: ../../apps/room/src/features/insights/cards.tsx
-msgid "Spectators"
-msgstr "观众"
-
-#: ../../apps/room/src/features/insights/cards.tsx
-msgid "Per round"
-msgstr "每轮"
-
-#: ../../apps/room/src/features/insights/cards.tsx
 msgid "Share of rounds with consensus in each session, from {from} to {to}"
 msgstr "每场达成共识的轮次占比，{from} 至 {to}"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Typical spread"
 msgstr "典型跨度"
-
-#: ../../apps/room/src/features/insights/cards.tsx
-msgid "Votes"
-msgstr "投票"
 
 #: ../../apps/room/src/features/insights/panel.tsx
 msgid "The room did not accept your seat, so its history could not be read. Reload the page and try again."
@@ -114,10 +93,17 @@ msgstr "议题"
 msgid "How often each card wins"
 msgstr "每张牌胜出的次数"
 
-#. placeholder {0}: figures.rounds
 #: ../../apps/room/src/features/insights/cards.tsx
-msgid "{0, plural, one {# round} other {# rounds}}"
-msgstr "{0, plural, other {# 轮}}"
+msgid "Cards, history and who took part"
+msgstr "卡牌、历史与参与情况"
+
+#: ../../apps/room/src/features/insights/cards.tsx
+msgid "Votes per round"
+msgstr "每轮票数"
+
+#: ../../apps/room/src/features/insights/cards.tsx
+msgid "Spectators per round"
+msgstr "每轮观众数"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Lowest to highest card"

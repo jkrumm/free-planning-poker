@@ -53,6 +53,7 @@ export function DeckField(props: {
   return (
     <>
       <FormField
+        layout="stack"
         label={t`Deck`}
         description={
           <>

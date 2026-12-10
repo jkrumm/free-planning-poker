@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { registerDom, unregisterDom } from '@fpp/test-kit/dom'
+import { unfoldSettings } from '../../test/unfold.ts'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
@@ -76,6 +77,7 @@ describe('names in the forms (docs/v9/evidence/room-verdict-2.md, Name rules)', 
       profile: 'Ann',
     })
     await ann.click(ann.byId('open-settings'))
+    await unfoldSettings(ann)
     for (const typed of ['Sprint\u202E 1', 'S'.repeat(61)]) {
       await ann.type(anywhere('room-title'), typed)
       expect(rule()).not.toBeNull()
