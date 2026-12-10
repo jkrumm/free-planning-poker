@@ -35,7 +35,7 @@ import {
   type View,
   type VoteView,
 } from '@fpp/room-core/types'
-import { roundStatus, seatStatus, summarize } from '@fpp/room-core/view'
+import { ownSeat, roundStatus, seatStatus, summarize } from '@fpp/room-core/view'
 import type { TableProps } from './contract.ts'
 import { Back, Face, cardVars } from './card.tsx'
 import { Celebration } from './celebration.tsx'
@@ -331,7 +331,7 @@ function Felt({
   const turning = play && marks.turn === 'reveal'
   const topic = view.topics.find((candidate) => candidate.id === round.topic)
   const decided = topic?.final?.round === round.id ? topic.final : null
-  const me = view.seats.find((seat) => seat.index === view.self)
+  const me = ownSeat(view)
   const votes = new Map(round.votes.map((vote) => [vote.seat, vote]))
   const mine = votes.get(view.self)?.card ?? null
   const { players, ring, orderOf, watchers } = seating(view)
