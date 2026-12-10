@@ -9,7 +9,11 @@ linker = "isolated"
 
 [test]
 # Lingui macros and .po catalogues for the room app's component tests (apps/room/test/lingui-bun.ts); lazy, so other tests pay nothing.
-preload = ["./scripts/test-memory-guard.ts", "./apps/room/test/lingui-bun.ts"]
+preload = [
+  "./scripts/test-memory-guard.ts",
+  "./scripts/test-no-react-tracks.ts",
+  "./apps/room/test/lingui-bun.ts",
+]
 # The per-file coverage floor, which only rises (docs/development.md, Coverage). Coverage itself is switched on by the unit step
 # of `make check-fast` (`--coverage`), not here: the floor is the unit tier's, and the server, arena and site runs read this
 # file too. Keep "text": Bun skips the threshold with "lcov" alone, and scripts/coverage-floor.ts reads the lcov file.
