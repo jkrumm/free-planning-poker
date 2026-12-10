@@ -2,7 +2,6 @@
 import { render } from 'astro:content'
 import ArticleFrame from '../components/article-frame.astro'
 import ChipNav from '../components/chip-nav.astro'
-import ReadingBand from '../components/reading-band.astro'
 import Article from '../components/schema/article.astro'
 import Questions from '../components/schema/questions.astro'
 import Base from '../layouts/base.astro'
@@ -57,13 +56,12 @@ for (const id of terms) {
     updated={entry.data.updated}
     body={entry.body ?? ''}
     headings={headings}
-    tocInline
   >
     <Content />
     <Questions questions={entry.data.questions} />
-    <ReadingBand slot="end" column>
+    <Fragment slot="footer">
       <ChipNav label={strings.moreGuides} links={deeper} />
       <ChipNav label={strings.relatedTerms} links={related} chips />
-    </ReadingBand>
+    </Fragment>
   </ArticleFrame>
 </Base>

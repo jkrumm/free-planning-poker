@@ -17,18 +17,13 @@ interface Props {
   headings: readonly MarkdownHeading[]
   /** The section whose pages list beside the text, with this page marked. */
   section?: Section | undefined
-  /**
-   * List "On this page" as a compact block over the text, instead of SiteArticle's rail and disclosure: the pillar
-   * guide's layout, on a page whose 12 kB budget has little room left.
-   */
-  tocInline?: boolean
   /** The article's own anchor. */
   id?: string
   /** A page the documentation search indexes (src/integrations/search-index.ts reads only these). */
   searchable?: boolean
 }
 
-const { title, lead, published, updated, body, headings, section, tocInline = false, id, searchable = false } = Astro.props
+const { title, lead, published, updated, body, headings, section, id, searchable = false } = Astro.props
 // "On this page" lists the h2 of the text, and only on a page with four or more: a short page needs no list. It sits in a
 // rail beside the text on a wide screen and in a disclosure above it on a narrow one; no script, the browser's own jump
 // to an anchor moves the reader.
@@ -41,29 +36,25 @@ const current = Astro.url.pathname.replace(/\.html$/, '')
   <SiteArticle
     title={title}
     description={lead}
-    toc={listed && !tocInline ? toc : undefined}
-    tocLabel={listed && !tocInline ? strings.onThisPage : undefined}
+    toc={listed ? toc : undefined}
+    tocLabel={listed ? strings.onThisPage : undefined}
     tocDepth={2}
     navLabel={section === undefined ? undefined : section === 'guides' ? strings.article.guideNav : strings.sectionNames[section]}
   >
     <Byline slot="meta" published={published} updated={updated} body={body} />
     {section && <SectionNav slot="nav" section={section} current={current} />}
-    {
-      listed && tocInline && (
-        <nav aria-label={strings.onThisPage} class="toc-inline border-y border-border py-4">
-          <p class="font-mono text-micro tracking-wider text-faint uppercase">{strings.onThisPage}</p>
-          <ul class="flex list-none flex-wrap gap-x-5 ps-0 text-sm [&_a]:text-muted-foreground [&_a]:no-underline [&_a:hover]:text-foreground">
-            {toc.map((entry) => (
-              <li>
-                <a href={`#${entry.id}`}>{entry.label}</a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )
-    }
     <slot name="before" />
     <slot />
+    {/* Two slot names, so that a page without a footer passes none: one name would hand SiteArticle an empty footer, which it draws with its rule. */}
+    {
+      Astro.slots.has('footer') ? (
+        <div slot="footer" class="flex flex-col gap-8">
+          <slot name="footer" />
+        </div>
+      ) : (
+        <Fragment slot="none" />
+      )
+    }
   </SiteArticle>
   <slot name="end" />
 </article>
