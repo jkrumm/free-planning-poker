@@ -195,6 +195,30 @@ describe('the settings', () => {
     await ann.unmount()
   })
 
+  test('a locked room draws no room, profile, lock or address settings, only the device group', async () => {
+    const world = createWorld({ code: 'blue sky' })
+    const ann = await openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: '203.0.113.29',
+      profile: 'Ann',
+      hash: encodeURIComponent('blue sky'),
+    })
+    const ben = await openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: '203.0.113.30',
+      profile: 'Ben',
+    })
+    expect(ben.byId('status').dataset['status']).toBe('locked')
+    await ben.click(ben.byId('open-settings'))
+    expect(document.querySelector('[data-testid="settings-room"]')).toBeNull()
+    expect(document.querySelector('[data-testid="settings-profile"]')).toBeNull()
+    expect(document.querySelector('[data-section="access"]')).toBeNull()
+    expect(document.querySelector('[data-section="address"]')).toBeNull()
+    expect(document.querySelector('[data-testid="settings-device"]')).not.toBeNull()
+    await ann.unmount()
+    await ben.unmount()
+  })
+
   test('the profile renames the seat at once', async () => {
     const world = createWorld()
     // Below 700 px the settings and the people are each a sheet.
