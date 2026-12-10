@@ -5,6 +5,8 @@ seat:
   moveUp: true
 needs:
   - v9-mat-core-rules-once
+issue: 6330
+outcome: done
 facts:
   why: |-
     packages/table/src/table.tsx writes currentRound and ownSeat twice and feel.ts once (audit-client.md F5); contract.ts:86-96 redeclares room-core's SeatStatus (view.ts:64-71) and Outcome (summarize.ts:10) (audit-core.md P5).
