@@ -3,7 +3,7 @@
  * seats, the vote meter and the result cards. The other twenty-nine take their seats over the socket (socket.ts): thirty
  * browser contexts held about 4.5 GiB, and what they add is the room's fan-out to thirty seats, which a socket proves.
  */
-import { card, everyone, expect, expectRevealed, test, vote } from './room.ts'
+import { card, everyone, expect, expectRevealed, reveal, test, vote } from './room.ts'
 import { joinBySocket, type SocketSeat } from './socket.ts'
 
 const CROWD = 30
@@ -72,7 +72,7 @@ test('a 390 by 844 phone completes a round', async ({ room }) => {
 
   await vote(a, '5', { tap: true })
   await vote(b, '8', { tap: true })
-  await a.page.getByTestId('reveal').tap()
+  await reveal(a, 2, { tap: true })
   await everyone(seats, async ({ page }) => {
     await expectRevealed(page)
     // A phone's votes open from the strip's outcome, as the table's result card.
