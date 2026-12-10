@@ -22,7 +22,7 @@ const published = new Date('2026-12-03T00:00:00Z')
 const updated = new Date(Math.max(published.getTime(), Date.parse(computedAt)))
 ---
 
-<Base title={words.heading} description={description} type="article">
+<Base title={words.heading} description={description} type="article" wide>
   <Article slot="structured-data" headline={words.heading} description={description} published={published} updated={updated} />
   <h1>{words.heading}</h1>
   <p>{words.intro}</p>

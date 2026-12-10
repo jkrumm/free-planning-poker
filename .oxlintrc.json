@@ -144,7 +144,8 @@
         "VirtualList": "div",
         "CardLink": "div",
         "RemotePad": "div",
-        "Lightbox": "div"
+        "Lightbox": "div",
+        "RichTooltip": "div"
       }
     }
   },

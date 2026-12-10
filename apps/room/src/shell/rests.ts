@@ -9,9 +9,8 @@ const THIRD_PX = 250
 /**
  * Where the Room sheet rests, by what opened it, held until it closes: the strip's outcome shows the result from a third
  * of the screen where a third holds that much and from half where it does not, the people from half, a link or a key at
- * full. basalt-ui's Sheet opens at its first point and cannot be told or asked where it rests, and has no point under a
- * third (upstream:6027): once it can, one list does for all. A phone on its side is too low for any rest but the full
- * one. A room not measured yet (`height` 0) counts as tall.
+ * full. The Sheet opens at the first point of its list, so each entry has its own list. A phone on its side is too low
+ * for any rest but the full one. A room not measured yet (`height` 0) counts as tall.
  */
 export const restsOf = (entry: string, side: boolean, height: number): readonly SheetSnap[] =>
   side || (entry !== 'result' && entry !== 'people')

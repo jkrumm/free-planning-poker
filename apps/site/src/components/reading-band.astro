@@ -9,7 +9,7 @@ const { column = false } = Astro.props
 ---
 
 <div class="mx-auto w-full max-w-[80rem] px-4 pb-14 @regular:px-6" data-pagefind-ignore>
-  <div class:list={['flex flex-col gap-12 border-t border-border pt-10', column && 'mx-auto max-w-[72ch]']}>
+  <div class:list={['flex flex-col gap-12 border-t border-border pt-10', column && 'mx-auto max-w-(--basalt-measure)']}>
     <slot />
   </div>
 </div>

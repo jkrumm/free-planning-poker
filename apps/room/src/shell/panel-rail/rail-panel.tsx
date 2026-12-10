@@ -99,8 +99,7 @@ export function RailPanel(props: {
           </Button>
         </div>
         <div className="min-h-0 flex-1">
-          {/* Unnamed: the panel's aside carries the name, and a named area that fits keeps its label without a role
-              (upstream:5979). */}
+          {/* Unnamed: the panel's aside carries the name. */}
           <ScrollArea ref={scroll} className="max-h-full">
             <AnimatePresence initial={false} mode="popLayout">
               <motion.div

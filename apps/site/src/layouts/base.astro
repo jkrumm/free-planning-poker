@@ -31,13 +31,15 @@ interface Props {
   landing?: boolean
   /** A page with its own frame: an article (basalt-ui's SiteArticle) or an index of cards (components/index-frame.astro) brings its own width, gutters and prose, as the landing blocks do. */
   article?: boolean
+  /** A page of charts beside its text: the column stays 72ch, because basalt-ui's reading measure truncates a stat card. */
+  wide?: boolean
   /** The language of a landing page version; every other page is English. */
   locale?: LandingLocale
   /** The words of the header, the footer and the head, in that language. */
   chrome?: ChromeStrings
 }
 
-const { title, description, draft = false, noindex = false, type = 'website', landing = false, article = false, locale = 'en', chrome = strings } = Astro.props
+const { title, description, draft = false, noindex = false, type = 'website', landing = false, article = false, wide = false, locale = 'en', chrome = strings } = Astro.props
 const language = landingLanguage(locale)
 const pageTitle = title ? strings.titlePrefix + title : chrome.homeTitle
 // Only the landing page's published versions name one another (lib/landing.ts); every other page has none.
@@ -109,7 +111,7 @@ const translated = locale === 'en' ? {} : { description, language: language.tag 
         </main>
       ) : (
         <main class="mx-auto w-full max-w-[80rem] flex-1 px-4 py-8 @regular:px-6 [&_h1]:font-head [&_h1]:text-display [&_h1]:font-semibold [&_h1]:text-balance [&_h1]:text-foreground">
-          <Prose>
+          <Prose measure={!wide} {...(wide ? { className: 'max-w-[72ch]' } : {})}>
             <slot />
           </Prose>
         </main>

@@ -4,8 +4,8 @@
  */
 
 /*
- * The pillar guide lists "On this page" once, over its text (components/article-frame.astro, tocInline): SiteArticle's
- * rail would draw the list twice, which its budget has no room for (basalt-ui issue_6441). From 80 rem, where SiteArticle
+ * The pillar guide lists "On this page" once, over its text (components/article-frame.astro, tocInline), not in
+ * SiteArticle's rail. From 80 rem, where SiteArticle
  * opens its side columns, the same list moves into the empty start column and stays in view while the text scrolls. It
  * takes no height in the text's flow, starts on the header's edge (the grid's 80 rem less its 6-step gutters) and ends
  * the grid's 12-step gap before the text, and it reads as the other articles' rails: a hairline track, the label close
@@ -17,7 +17,7 @@
     position: sticky;
     inset-block-start: calc(var(--basalt-space) * 20);
     block-size: 0;
-    inline-size: calc((min(80rem, 100cqi) - 3rem - 72ch) / 2 - 3rem);
+    inline-size: calc((min(80rem, 100cqi) - 3rem - var(--basalt-measure)) / 2 - 3rem);
     padding-block: 0;
     border-block-width: 0;
     translate: calc(-100% - 3rem) 0;
@@ -42,10 +42,11 @@
 
 /*
  * A comparison has no "On this page" rail, so from 64 rem its table takes the empty rail's width and gap as well
- * (components/comparison-table.astro): the two claims get equal columns that read at a glance.
+ * (components/comparison-table.astro): the two claims get equal columns that read at a glance. The text column is centred
+ * in the grid (80 rem less its 6-step gutters), so from the column's start to the grid's end is half of grid plus column.
  */
 @container (min-width: 64rem) {
   .comparison-wide {
-    inline-size: calc(100% + var(--basalt-space) * 68);
+    inline-size: calc((min(80rem, 100cqi) - 3rem + 100%) / 2);
   }
 }

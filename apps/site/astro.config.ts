@@ -3,6 +3,7 @@ import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
 import { basaltAstro, basaltShiki } from 'basalt-ui/astro'
 import { defineConfig } from 'astro/config'
+import { headComments } from './src/integrations/head-comments.ts'
 import { edgeHeaders } from './src/integrations/headers.ts'
 import { interactionDirective } from './src/integrations/interaction.ts'
 import { searchIndex } from './src/integrations/search-index.ts'
@@ -50,6 +51,8 @@ export default defineConfig({
     mdx(),
     sitemap(sitemapOptions(target, readContentIndex(), readEntryDate(), reportDate)),
     socialImages(),
+    // The head's HTML comments are bytes of the 12 kB page budget.
+    headComments(),
     // /pagefind, the documentation's search index, over the built /docs pages.
     searchIndex(),
     // _headers for Workers static assets: noindex on every path of the beta build, and on the twins and llms.txt of production (docs/shipping.md, Site).

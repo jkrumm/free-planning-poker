@@ -64,7 +64,7 @@ export function useLive(): void {
 
 - A page with a `ticker` or `pushed` query mounts `ConnectionIndicator` from `basalt-ui/page` (`connection={useConnection()}`) or a `RefreshButton` (`scope="global" {...useFreshness().button}`); a live page with neither shows data of no stated age.
 - `ConnectionIndicator` takes `connection` as a required prop, so an unwired indicator fails the type check instead of rendering nothing. [type:ConnectionView]
-- A refresh control takes its props from `useFreshness()`; `onSync` invalidates the keys and `error` is the failing query's message. [type:FreshnessView]
+- A refresh control takes its props from `useFreshness()`; `onSync` invalidates the keys and `error` is the failing query's message. `source` also returns `sourceAt`; `button.dataAt` and `button.dataStale` make the button print the data's age and mark it stale; a page whose data is a third party's passes `source` and `sourceMaxAge`. [type:FreshnessView]
 - A page scope (a server job with its own last-run time) passes the job's own `lastCompletedAt` and message to `RefreshButton`, never the global ones.
 - Paused without data is Offline copy, not Loading; stale data stays visible with its age.
 

@@ -25,7 +25,6 @@ What basalt-ui does not ship, and what to build in its place. Take the fallback 
 | Tile counts that follow the table's header filters        | Filter by the page's own controls and count with `facetCounts` over the rows they keep; leave that column's header filter off        |
 | Gantt, resource timeline                                  | An [IntervalTrack](node_modules/basalt-ui/docs/interval-track.md) of spans, or a [Schedule](node_modules/basalt-ui/docs/schedule.md) |
 | A dated axis under your own cards                         | [dated-axis](node_modules/basalt-ui/docs/recipes/dated-axis.md); points and labels alone are an IntervalTrack                        |
-| Board swimlanes                                           | One [Board](node_modules/basalt-ui/docs/board.md) per lane                                                                           |
 | Whiteboard, free nodes                                    | Not planned. A [FlowCanvas](node_modules/basalt-ui/docs/flow-canvas.md) places stages in columns                                     |
 
 ## Controls
@@ -47,10 +46,12 @@ What basalt-ui does not ship, and what to build in its place. Take the fallback 
 
 ## Other
 
-| Missing                               | Build instead                                                                                                                                                                               |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A dashboard block for `basalt-ui add` | The `list-page` and `record-page` blocks, [card-regions](node_modules/basalt-ui/docs/recipes/card-regions.md) and [dashboard-cells](node_modules/basalt-ui/docs/recipes/dashboard-cells.md) |
-| A router other than TanStack Router   | None. The shell, routed fields and Peek need it                                                                                                                                             |
-| A two-way socket                      | The app owns it: [realtime-client](node_modules/basalt-ui/docs/recipes/realtime-client.md)                                                                                                  |
-| A guided tour, a second accent        | None: leave it out and say so                                                                                                                                                               |
-| An MCP server                         | `basalt-ui docs <Name>` and `basalt-ui parts --json`                                                                                                                                        |
+| Missing                                                            | Build instead                                                                                                                                                                               |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A dashboard block for `basalt-ui add`                              | The `list-page` and `record-page` blocks, [card-regions](node_modules/basalt-ui/docs/recipes/card-regions.md) and [dashboard-cells](node_modules/basalt-ui/docs/recipes/dashboard-cells.md) |
+| A router other than TanStack Router                                | None. The shell, routed fields and Peek need it                                                                                                                                             |
+| A two-way socket                                                   | The app owns it: [realtime-client](node_modules/basalt-ui/docs/recipes/realtime-client.md)                                                                                                  |
+| A guided tour, a second accent                                     | None: leave it out and say so                                                                                                                                                               |
+| An MCP server                                                      | `basalt-ui docs <Name>` and `basalt-ui parts --json`                                                                                                                                        |
+| A speaker-timed transcript (turns with a speaker and a start time) | An [EventList](node_modules/basalt-ui/docs/event-list.md) with the speaker as the actor, the start as the time and the words as the body                                                    |
+| Wikilinks and backlinks                                            | The `basalt-ui-obsidian` package (peers basalt-ui 3): its NoteView and VaultNav; plain `Markdown` prints `[[x]]` as text                                                                    |
