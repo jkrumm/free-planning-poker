@@ -307,17 +307,26 @@ function Section(props: {
   )
 }
 
-/** Every registered settings section, in order: the sheet's body below 700 px and the rail's Settings panel from there. */
+/** The sections whose body is empty until the room has a view (a locked or connecting room). The settings section stays for its device group. */
+const VIEW_SECTIONS: ReadonlySet<string> = new Set(['access', 'address'])
+
+/**
+ * Every registered settings section, in order: the sheet's body below 700 px and the rail's Settings panel from there.
+ * Without a room view only the sections that need none are drawn, so the settings section holds the device's group alone.
+ */
 export function SettingsSections() {
   const features = useFeatures()
-  return contributions(features, (feature) => feature.settings).map((section) => (
-    <Section
-      key={section.feature}
-      title={section.title}
-      Section={section.Section}
-      feature={section.feature}
-    />
-  ))
+  const { view } = useRoomContext()
+  return contributions(features, (feature) => feature.settings)
+    .filter((section) => view !== null || !VIEW_SECTIONS.has(section.feature))
+    .map((section) => (
+      <Section
+        key={section.feature}
+        title={section.title}
+        Section={section.Section}
+        feature={section.feature}
+      />
+    ))
 }
 
 /** The settings sheet below 700 px of room width (docs/v9/UX.md, The frame and its look): every section, over the table. */
