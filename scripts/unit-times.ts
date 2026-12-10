@@ -1,10 +1,11 @@
 /**
- * No test file of the unit tier takes more than 3 s (docs/development.md, Check tiers). Reads the JUnit file of the
- * unit step, where bun writes one suite per file, and runs a file over its limit once more alone: on a shared host a
- * run is two to three times slower, a slow test is slow both times.
+ * No test file of the unit tier takes more than 3 s (docs/development.md, Check tiers). Reads the JUnit file of the unit
+ * step, where bun writes one suite per file. In CI a file over its limit fails the step when it is over the limit once
+ * more alone. Outside CI (the mini, where the load of other leads' work moves every run) the step prints the slowest
+ * files with their limits and exits 0.
  */
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { availableParallelism, loadavg, tmpdir } from 'node:os'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 const LIMIT_SECONDS = 3
@@ -12,6 +13,8 @@ const LIMIT_SECONDS = 3
 const CI_SLACK = 3
 /** The unit step's `UNIT_TIMEOUT_MS` (Makefile), for the run alone. */
 const TIMEOUT_MS = 30000
+/** How many files the report names outside CI. */
+const SLOWEST = 5
 
 /**
  * Files over the limit that stay in the tier, each with its ceiling in seconds, measured on the mini on 2026-12-08 at load
@@ -20,13 +23,8 @@ const TIMEOUT_MS = 30000
  */
 export const EXEMPT: Readonly<Record<string, number>> = {}
 
-/**
- * How much slower than on a quiet mini this host may be, which every limit is multiplied by: a run alone is still slow
- * when other leads' work holds half as many processes as there are cores. Twice the load per core, because the red runs
- * of 2026-12-09 (load 9 to 13 on 12 cores) were over 3 s alone, where the load per core alone gave a factor of 1.0 to 1.1.
- */
-export const hostSlack = (host: { ci: boolean; load: number; cores: number }): number =>
-  host.ci ? CI_SLACK : Math.max(1, (2 * host.load) / host.cores)
+const limitOf = (exempt: Readonly<Record<string, number>>, file: string): number =>
+  exempt[file] ?? LIMIT_SECONDS
 
 export type FileTime = { readonly file: string; readonly seconds: number }
 
@@ -40,7 +38,7 @@ export const parseJunit = (xml: string): FileTime[] =>
 export type Check = {
   readonly xml: string
   readonly exempt: Readonly<Record<string, number>>
-  /** `hostSlack` of the host that ran the tier. */
+  /** CI_SLACK in CI, 1 where the limits are not multiplied. */
   readonly slack: number
   /** The file's seconds in a run of its own; undefined when that run failed. */
   readonly rerun: (file: string) => number | undefined
@@ -51,16 +49,31 @@ export function checkTimes({ xml, exempt, slack, rerun }: Check): string[] {
   const files = parseJunit(xml)
   if (files.length === 0) return ['the report names no test file']
   return files.flatMap(({ file, seconds }) => {
-    const base = exempt[file] ?? LIMIT_SECONDS
+    const base = limitOf(exempt, file)
     const limit = base * slack
     if (seconds <= limit) return []
-    const stated =
-      slack > 1 ? `limit ${base} s, × ${slack.toFixed(1)} on this host` : `limit ${base} s`
+    const stated = slack > 1 ? `limit ${base} s, × ${slack} in CI` : `limit ${base} s`
     const alone = rerun(file)
     if (alone === undefined)
       return [`${file}: ${seconds.toFixed(1)} s (${stated}), and its run alone failed`]
     return alone <= limit ? [] : [`${file}: ${alone.toFixed(1)} s (${stated})`]
   })
+}
+
+/** The slowest files, slowest first, each with its limit: what a host outside CI reports. */
+export function slowest(
+  xml: string,
+  exempt: Readonly<Record<string, number>>,
+  count = SLOWEST,
+): string[] {
+  const files = parseJunit(xml)
+  if (files.length === 0) return ['the report names no test file']
+  return files
+    .toSorted((a, b) => b.seconds - a.seconds)
+    .slice(0, count)
+    .map(
+      ({ file, seconds }) => `${seconds.toFixed(1)} s  ${file} (limit ${limitOf(exempt, file)} s)`,
+    )
 }
 
 function runAlone(file: string): number | undefined {
@@ -95,22 +108,20 @@ if (import.meta.main) {
     process.exit(2)
   }
   // A step host (the factory sets FACTORY_STEP_CORES there) is 4 to 9 times slower than the mini for one test file's CPU work
-  // and says nothing of its own speed, so no limit of seconds binds there; the mini and CI hold it (project.yaml steps.check-fast).
+  // and says nothing of its own speed, so no limit of seconds binds there; CI holds it (project.yaml steps.check-fast).
   if (process.env['FACTORY_STEP_CORES'] !== undefined) {
-    console.log('unit-times: skipped on a step host, the limits are held on the mini and in CI')
+    console.log('unit-times: skipped on a step host, the limits are held in CI')
     process.exit(0)
   }
-  const slack = hostSlack({
-    ci: process.env['CI'] !== undefined,
-    load: loadavg()[0] ?? 0,
-    cores: availableParallelism(),
-  })
-  const failures = checkTimes({
-    xml: readFileSync(path, 'utf8'),
-    exempt: EXEMPT,
-    slack,
-    rerun: runAlone,
-  })
+  const xml = readFileSync(path, 'utf8')
+  if (process.env['CI'] === undefined) {
+    console.log(
+      `unit-times: the ${SLOWEST} slowest files, with their limits (CI fails over the limit)`,
+    )
+    for (const line of slowest(xml, EXEMPT)) console.log(line)
+    process.exit(0)
+  }
+  const failures = checkTimes({ xml, exempt: EXEMPT, slack: CI_SLACK, rerun: runAlone })
   for (const failure of failures) console.error(failure)
   if (failures.length > 0) process.exit(1)
 }
