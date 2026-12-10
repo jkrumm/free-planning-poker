@@ -9,13 +9,13 @@ import { DEFAULT_SETTINGS } from '@fpp/room-core/server'
 import { parseAccessCode, parseDeck, parseSlug } from '@fpp/room-core/types'
 import { ATTR, EVENT, METRIC, METRIC_LABELS, NAMESPACE, SERVICE, SPAN } from '@fpp/telemetry/names'
 import { createServerTelemetry } from '@fpp/telemetry/server'
-import { leaksIn, memoryTelemetry, type Exported } from '@fpp/telemetry/memory'
 import { freePort } from 'basalt-server/test'
 import { parseEnv } from '../../src/env.ts'
 import { createApiTelemetry, telemetryOptions } from '../../src/telemetry.ts'
 import { hello, join, TestClient } from '../contract/client.ts'
 import { startServer, type Started } from '../contract/harness.ts'
 import { ENV } from '../support.ts'
+import { leaksIn, recordExports, type Exported } from './exported.ts'
 
 const PLAY_TIMEOUT_MS = 30_000
 /** The production grace is 3 s of real time; the session only needs a lost seat to pass it. */
@@ -58,21 +58,16 @@ const env = parseEnv({
   APP_VERSION: 'contract',
 })
 
-type Point = { readonly attributes: Record<string, unknown> }
-type MetricRow = { readonly descriptor: { readonly name: string }; readonly dataPoints: Point[] }
+/** Makes the facade record; no SDK is started here, so nothing is sent there. */
+const exportingEnv = { ...env, otlpEndpoint: 'http://127.0.0.1:4318' }
 
-const metricRows = (exported: Exported): MetricRow[] =>
-  (exported.metrics as { scopeMetrics: { metrics: MetricRow[] }[] }[]).flatMap((resource) =>
-    resource.scopeMetrics.flatMap((scope) => scope.metrics),
-  )
-
-const attr = (record: Record<string, unknown>, key: string) =>
-  (record['attributes'] as Record<string, unknown>)[key]
+const attr = (record: { readonly attributes: object }, key: string) =>
+  (record.attributes as Record<string, unknown>)[key]
 
 /** A round played to its reveal, a refused command, a resume, a wrong code, then a drain. */
 async function playRound(): Promise<Exported> {
-  const memory = memoryTelemetry(SERVICE.api)
-  const telemetry = createApiTelemetry(env, { providers: memory.providers, lines: memory.line })
+  const recording = recordExports()
+  const telemetry = createApiTelemetry(exportingEnv, { lines: recording.line })
   const room: Started = await startServer('bun', await freePort(), {
     telemetry: telemetry.port,
     graceMs: GRACE_MS,
@@ -181,7 +176,7 @@ async function playRound(): Promise<Exported> {
     for (const client of open) client.close()
     await room.stop()
   }
-  return memory.exported()
+  return recording.exported()
 }
 
 describe('the content of what the API exports', () => {
@@ -197,7 +192,7 @@ describe('the content of what the API exports', () => {
 
   test('what it exports is named by the registry, and startTelemetry gets the estate contract', async () => {
     expect(exported.spans.length).toBeGreaterThanOrEqual(5)
-    for (const span of exported.spans) expect(span['name']).toBe(SPAN.COMMAND)
+    for (const span of exported.spans) expect(span.name).toBe(SPAN.COMMAND)
     expect(exported.logs.length).toBeGreaterThan(0)
     // basalt-server's startTelemetry turns these into the resource of every span, log record and metric.
     expect(telemetryOptions({ ...env, otlpEndpoint: 'http://127.0.0.1:4318' })).toEqual({
@@ -212,28 +207,27 @@ describe('the content of what the API exports', () => {
   })
 
   test("a command's span continues the trace of the frame's traceparent", async () => {
-    const continued = exported.spans.filter((span) => span['traceId'] === TRACE)
+    const continued = exported.spans.filter((span) => span.traceId === TRACE)
     expect(continued.length).toBe(1)
-    expect(continued[0]?.['parentSpanId']).toBe(PARENT)
+    expect(continued[0]?.parentSpanId).toBe(PARENT)
     expect(attr(continued[0]!, ATTR.COMMAND_TYPE)).toBe('poker.vote')
     // The others begin traces of their own.
-    expect(exported.spans.filter((span) => span['parentSpanId'] === undefined).length).toBe(
+    expect(exported.spans.filter((span) => span.parentSpanId === undefined).length).toBe(
       exported.spans.length - 1,
     )
   })
 
   test('every metric of Measurement is exported, with fixed enums as its only labels', async () => {
-    const rows = metricRows(exported)
-    const names = new Set(rows.map((row) => row.descriptor.name))
+    const names = new Set(exported.metrics.map((point) => point.name))
     for (const metric of Object.values(METRIC)) expect(names).toContain(metric.name)
-    for (const row of rows) {
-      const allowed: readonly string[] =
-        METRIC_LABELS[row.descriptor.name as keyof typeof METRIC_LABELS]
-      for (const point of row.dataPoints)
-        for (const key of Object.keys(point.attributes)) expect(allowed).toContain(key)
+    // The recording applies no view, so a label the facade did not drop would show here.
+    for (const point of exported.metrics) {
+      const allowed: readonly string[] = METRIC_LABELS[point.name as keyof typeof METRIC_LABELS]
+      for (const key of Object.keys(point.attributes)) expect(allowed).toContain(key)
     }
-    const rejected = rows.find((row) => row.descriptor.name === METRIC.COMMAND_REJECTED.name)
-    const reasons = rejected?.dataPoints.map((point) => point.attributes[ATTR.NACK_REASON])
+    const reasons = exported.metrics
+      .filter((point) => point.name === METRIC.COMMAND_REJECTED.name)
+      .map((point) => attr(point, ATTR.NACK_REASON))
     expect(reasons).toContain('invalid')
     expect(reasons).toContain('round_unknown')
   })
@@ -246,8 +240,8 @@ describe('the content of what the API exports', () => {
     const revealed = exported.logs.find(
       (log) => attr(log, ATTR.EVENT_NAME) === EVENT.ROUND_REVEALED,
     )
-    expect(revealed?.['traceId']).toMatch(/^[0-9a-f]{32}$/)
-    expect(revealed?.['body']).toBe(EVENT.ROUND_REVEALED)
+    expect(revealed?.traceId).toMatch(/^[0-9a-f]{32}$/)
+    expect(revealed?.body).toBe(EVENT.ROUND_REVEALED)
   })
 
   test('the four seat events are log events of the session, named by the registry', async () => {
@@ -262,12 +256,11 @@ describe('the content of what the API exports', () => {
   })
 
   test('the guard fires: a slug given to a span attribute, a log attribute or a room id is found', async () => {
-    const memory = memoryTelemetry(SERVICE.api)
+    const recording = recordExports()
     const telemetry = createServerTelemetry({
       service: SERVICE.api,
       exporting: true,
-      lines: memory.line,
-      providers: memory.providers,
+      lines: recording.line,
     })
     telemetry.command(
       { type: 'poker.vote', room: MARK.slug, seat: 0, traceparent: undefined },
@@ -276,7 +269,7 @@ describe('the content of what the API exports', () => {
       }),
     )
     telemetry.recordEvent(EVENT.ROOM_LOADED, { [ATTR.ROOM_ID]: MARK.slug })
-    const planted = await memory.exported()
+    const planted = await recording.exported()
     expect(leaksIn(planted, MARKERS)).toEqual([MARK.slug])
     expect(planted.spans.length).toBe(1)
   })

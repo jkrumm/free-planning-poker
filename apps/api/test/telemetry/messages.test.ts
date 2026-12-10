@@ -4,8 +4,6 @@
  * The failure itself must be there: a content test over an empty export would pass for the wrong reason.
  */
 import { expect, test } from 'bun:test'
-import { leaksIn, memoryTelemetry } from '@fpp/telemetry/memory'
-import { SERVICE } from '@fpp/telemetry/names'
 import { freePort } from 'basalt-server/test'
 import { parseEnv } from '../../src/env.ts'
 import { createApp } from '../../src/http/app.ts'
@@ -20,6 +18,7 @@ import {
   IGNORE_FAILURES,
 } from '../support.ts'
 import { deadUrl, startUpstream } from '../upstream.ts'
+import { leaksIn, recordExports } from './exported.ts'
 
 const MARK = {
   name: 'Zq7NameMark',
@@ -35,9 +34,9 @@ const MARK = {
 const ORIGIN = 'https://room.test'
 
 test('a failed contact and a failed feedback export no message text, address, subject or route', async () => {
-  const memory = memoryTelemetry(SERVICE.api)
+  const recording = recordExports()
   const env = parseEnv({ ...ENV, NODE_ENV: 'production', GIT_SHA: 'abcdef1234567890' })
-  const telemetry = createApiTelemetry(env, { providers: memory.providers, lines: memory.line })
+  const telemetry = createApiTelemetry(env, { lines: recording.line })
   const gateway = await startUpstream(await freePort(), 500)
   try {
     const app = createApp({
@@ -82,7 +81,7 @@ test('a failed contact and a failed feedback export no message text, address, su
     await gateway.stop()
   }
 
-  const exported = await memory.exported()
+  const exported = await recording.exported()
   const failures = exported.logs.map((log) => JSON.stringify(log))
   expect(failures.some((line) => line.includes('contact send failed'))).toBe(true)
   expect(failures.some((line) => line.includes('feedback send failed'))).toBe(true)
