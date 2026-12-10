@@ -4,6 +4,8 @@ seat:
   role: light
   moveUp: true
 lane: ui
+issue: 6316
+outcome: done
 facts:
   why: |-
     apps/room/src/shell/table-stage.tsx:40-41 runs the room clock every 250 ms while a countdown or a round timer runs (`round.countdown !== null || round.timerEndsAt !== null`), re-rendering the whole table, while the docked table draws nothing from the round timer; only the countdown needs it (audit-client.md F1).
