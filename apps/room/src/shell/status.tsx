@@ -3,6 +3,7 @@ import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { Alert } from 'basalt-ui/ui/alert'
 import { Button } from 'basalt-ui/ui/button'
+import { cn } from 'basalt-ui/core/cn'
 import { Card, CardBand } from 'basalt-ui/ui/card'
 import { Status } from 'basalt-ui/ui/status'
 import type { ComponentType, ReactNode } from 'react'
@@ -41,14 +42,25 @@ export const OPEN_STATUSES: ReadonlySet<ClientStatus> = new Set([
   'draining',
 ])
 
-/** The connection in the bar: `data-status` is the client's status, whatever the words say. */
+/** The statuses a seat passes through while it keeps its table: the chip is as wide as the longest of their words. */
+const IN_PLACE: readonly ClientStatus[] = ['connecting', ...OPEN_STATUSES]
+
+/**
+ * The connection in the bar: `data-status` is the client's status, whatever the words say. The words lie in one cell,
+ * one shown and the others hidden from eyes and screen readers, so a change moves nothing beside the chip in any language.
+ */
 export function StatusChip() {
   const { i18n } = useLingui()
   const { state } = useRoomContext()
   const { status } = state
+  const stacked = IN_PLACE.includes(status) ? IN_PLACE : [...IN_PLACE, status]
   return (
-    <output data-testid="status" data-status={status} className="shrink-0">
-      <Status tone={TONE[status]}>{i18n._(WORD[status])}</Status>
+    <output data-testid="status" data-status={status} className="grid shrink-0">
+      {stacked.map((one) => (
+        <span key={one} className={cn('col-start-1 row-start-1', one !== status && 'invisible')}>
+          <Status tone={TONE[one]}>{i18n._(WORD[one])}</Status>
+        </span>
+      ))}
     </output>
   )
 }
