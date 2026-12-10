@@ -87,6 +87,7 @@ td:has(> .cardLine) {
 
 /* The card: the face of a playing card, small, its value once in the middle; the back for cards still face down. */
 .chip,
+.chipGlyph,
 .chipBack {
   flex-shrink: 0;
   min-inline-size: var(--chip-w);
@@ -107,6 +108,12 @@ td:has(> .cardLine) {
 
 .chip::before {
   content: attr(data-face);
+}
+
+/* The break card's cup, as large as the figure on a numbered card. */
+.chipGlyph > svg {
+  inline-size: var(--basalt-text-sm);
+  block-size: var(--basalt-text-sm);
 }
 
 .chipBack {

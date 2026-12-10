@@ -214,7 +214,6 @@ export function PokerTable(props: TableProps) {
     ? effects.filter((effect) => effect.kind === 'reaction' || effect.to === view.self).slice(-8)
     : NO_EFFECTS
   const revealed = round?.state === 'revealed'
-  const topic = view.topics.find((candidate) => candidate.id === round?.topic)
   const marks = useMarks({
     round: round?.id ?? '',
     revealed,
@@ -226,7 +225,6 @@ export function PokerTable(props: TableProps) {
             vote.card === null ? [] : [{ seat: vote.seat, label: vote.card.label }],
           )
         : [],
-      decided: topic?.final?.round === round?.id,
     },
   })
   const consensus = round !== undefined && revealed && summarize(round).consensus
@@ -375,6 +373,12 @@ function Felt({
   const { table, rail, step, pot, box } = layout
   const middle = { x: table.x + table.w / 2, y: table.y + table.h / 2 }
 
+  // The one stack of a consensus already shows its card: a "Decided" line naming the same card would say it twice.
+  const decidedLine =
+    decided === null || (consensus && decided.label === result.groups[0]?.label)
+      ? null
+      : messages.decided(decided.label)
+
   // What the middle of the felt holds once the cards are up: the stack of a consensus over how the round came out.
   // Each has a height known here, so the stack has its place before a card leaves for it.
   const potOf = (agreed: boolean, settled: boolean) => {
@@ -385,7 +389,7 @@ function Felt({
       stack: { x: middle.x, y: pot.y + (pot.h - (stackH + verdictH)) / 2 + stackH / 2 },
     }
   }
-  const { verdictH, stack } = potOf(consensus, decided !== null)
+  const { verdictH, stack } = potOf(consensus, decidedLine !== null)
   const lastVoter = round.votes.reduce((last, vote) => Math.max(last, vote.seat), -1)
 
   // The cards of the round that just ended, on their way back to their seats.
@@ -397,7 +401,7 @@ function Felt({
     sweptVotes !== undefined &&
     !sweptVotes.some(({ card }) => card === null) &&
     summarize({ no: round.no, deck: round.deck, votes: sweptVotes }).consensus
-  const sweptStack = potOf(true, swept?.decided ?? false).stack
+  const sweptStack = potOf(true, false).stack
   const sweptLast = swept === null ? -1 : Math.max(-1, ...swept.cards.map((card) => card.seat))
 
   const roles = motionVars(!play)
@@ -644,19 +648,20 @@ function Felt({
           ) : result.average === null ? null : (
             <span className={styles.figures}>{messages.average(figure(result.average))}</span>
           )}
-          {decided === null ? null : (
-            <span className={styles.decided}>{messages.decided(decided.label)}</span>
-          )}
+          {decidedLine === null ? null : <span className={styles.decided}>{decidedLine}</span>}
         </p>
       </>
     )
   } else {
     potBody = (
       <>
-        <p className={styles.progress} aria-live="polite">
-          {seconds === null
-            ? messages.progress({ voted: round.votes.length, players: players.length })
-            : messages.countdown(seconds)}
+        <p className={cx(styles.progress, left !== null && styles.counting)} aria-live="polite">
+          {messages.progress({ voted: round.votes.length, players: players.length })}
+          {/* The ring on the reveal button shows the countdown; its words are for a reader only, so the felt does not
+              announce the reveal a second time. */}
+          {seconds === null ? null : (
+            <span className={styles.unseen}>{messages.countdown(seconds)}</span>
+          )}
         </p>
         {/* A docked host's own content in the middle (the invitation) is the next step there: the host's strip still
             reveals, and a phone's felt holds only one of the two. */}
@@ -812,7 +817,7 @@ function Felt({
               style={style}
             >
               <Pressable
-                className="w-full"
+                className="w-full rounded-ctrl"
                 data-testid="card"
                 data-card={card.label}
                 aria-pressed={selected}
@@ -885,12 +890,7 @@ function Felt({
   })
 
   // The dock part once revealed: where the hand was stand the cards to decide on, or how the round came out.
-  const verdict =
-    decided !== null
-      ? messages.decided(decided.label)
-      : result.outcome === null
-        ? null
-        : messages.outcome(result.outcome)
+  const verdict = decidedLine ?? (result.outcome === null ? null : messages.outcome(result.outcome))
   const dockStrip =
     part !== 'dock' || !revealed ? null : (
       <div

@@ -220,16 +220,11 @@ describe('a docked table, whose host draws the round’s top strip', () => {
   test('Reveal cards is secondary until every player voted, then primary', () => {
     const open = lastFrames.get('9-voting')!
     const before = buttons(render(open.view, open.now, CONTAINERS[1], true), MESSAGES.reveal)[0]!
-    // Everyone voted in a room without an automatic reveal: the countdown's frame, with the countdown taken off.
     const everyone = lastFrames.get('9-countdown')!
-    const waiting = {
-      ...everyone.view,
-      activity: {
-        ...everyone.view.activity,
-        rounds: everyone.view.activity.rounds.map((one) => ({ ...one, countdown: null })),
-      },
-    }
-    const after = buttons(render(waiting, everyone.now, CONTAINERS[1], true), MESSAGES.reveal)[0]!
+    const after = buttons(
+      render(everyone.view, everyone.now, CONTAINERS[1], true),
+      MESSAGES.reveal,
+    )[0]!
     expect(before.getAttribute('data-variant') ?? before.className).not.toBe(
       after.getAttribute('data-variant') ?? after.className,
     )
@@ -293,10 +288,15 @@ describe('a table says a thing once', () => {
     expect(frame('9-settled', 'felt').body.textContent).toContain('Decided: 8')
   })
 
-  test('during the countdown the felt says it, and the centre holds Stop the countdown alone', () => {
+  test('during the countdown the reveal button carries it; the felt counts votes and says it to a reader only', () => {
     const document = frame('9-countdown')
-    expect(document.body.textContent).toContain('Revealing in ')
-    expect(buttons(document, MESSAGES.reveal)).toHaveLength(0)
+    const line = document.querySelector('[aria-live="polite"]')!
+    const [counted, spoken] = Array.from(line.childNodes)
+    expect(counted?.textContent).toBe(MESSAGES.progress({ voted: 7, players: 8 }))
+    // An element of its own, hidden by the stylesheet, which this tier does not load.
+    expect(spoken?.nodeName).toBe('SPAN')
+    expect(spoken?.textContent).toStartWith('Revealing in ')
+    expect(buttons(document, MESSAGES.reveal)).toHaveLength(1)
     expect(buttons(document, MESSAGES.cancel)).toHaveLength(1)
   })
 

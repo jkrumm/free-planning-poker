@@ -21,8 +21,6 @@ export type Marks = {
 
 export type Swept = {
   readonly cards: readonly { readonly seat: number; readonly label: string }[]
-  /** The room had decided the round: with one card played, that is the stack of a consensus. */
-  readonly decided: boolean
 }
 
 export type Snapshot = {
@@ -30,7 +28,7 @@ export type Snapshot = {
   readonly revealed: boolean
   readonly voted: readonly number[]
   readonly effects: readonly string[]
-  /** The cards that lie face up, and whether the room decided the round. */
+  /** The cards that lie face up. */
   readonly faces: Swept
 }
 
@@ -42,7 +40,6 @@ const keyOf = (snapshot: Snapshot) =>
   [
     snapshot.round,
     snapshot.revealed ? 1 : 0,
-    snapshot.faces.decided ? 1 : 0,
     snapshot.voted.join(','),
     snapshot.effects.join(','),
   ].join('|')

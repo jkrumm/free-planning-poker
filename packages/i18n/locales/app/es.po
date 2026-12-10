@@ -88,6 +88,10 @@ msgstr "Media"
 msgid "Who voted what"
 msgstr "Quién votó qué"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Consensus"
+msgstr "Consenso"
+
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "(you)"
 msgstr "(tú)"
@@ -650,10 +654,6 @@ msgstr "Ronda {no}"
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "This page is out of date. Reload it to continue."
 msgstr "Esta página está desactualizada. Recárgala para continuar."
-
-#: ../../apps/room/src/table-entry.ts
-msgid "Consensus on {low}"
-msgstr "Consenso en {low}"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "You have no seat in this room"
