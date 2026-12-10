@@ -1,3 +1,5 @@
+import { createErrorProblem } from 'basalt-server/effect'
+import { requestSpan } from 'basalt-server/elysia'
 import type { HealthReport } from 'basalt-server/lifecycle'
 import { Elysia, t } from 'elysia'
 import { historyRoutes } from './history.ts'
@@ -16,6 +18,9 @@ export type Health = 'ok' | 'degraded'
 
 const REPORT = { version: t.String(), reasons: t.Array(t.String()) }
 
+/** basalt-server's problem documents; no route fails with a tagged error, so there is none to name. */
+const problemOf = createErrorProblem<never>({})
+
 /** The HTTP API under `/api`. Everything it needs arrives as an argument; it reads no environment. */
 export function createApp(deps: {
   readonly build: BuildInfo
@@ -32,8 +37,16 @@ export function createApp(deps: {
    * proxy stops routing here (docs/v9/ARCHITECTURE.md, Server).
    */
   readonly health: () => Promise<HealthReport>
+  /** Records an exception thrown in a route: a bug, as every failure a caller can act on is a typed response. */
+  readonly failed: (error: unknown) => void
 }) {
   return new Elysia({ prefix: '/api' })
+    .use(requestSpan({ ignorePaths: ['/api/health'] }))
+    .onError(({ error }) => {
+      // A client's mistake keeps the answer its route or Elysia gives it; `failed` is called for a server error only.
+      const problem = problemOf(error, deps.failed)
+      return problem.status >= 500 ? problem : undefined
+    })
     .get(
       '/health',
       {

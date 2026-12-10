@@ -130,6 +130,7 @@ const compose = (env: Env, deps: Deps, health: Health) =>
           browserLogs,
           origins,
           client: clientOf(env.clientIpHeader),
+          failed: failed('http', 'request'),
           health: () =>
             health.report().status === 'draining'
               ? Promise.resolve(health.report())
