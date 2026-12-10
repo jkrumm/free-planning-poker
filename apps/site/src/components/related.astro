@@ -1,8 +1,9 @@
 ---
 import type { Section } from '../lib/sections.ts'
-import { sectionEntries } from '../lib/entries.ts'
+import { pillarEntry, sectionEntries } from '../lib/entries.ts'
 import { siblingsOf } from '../lib/related.ts'
 import { strings } from '../strings.en.ts'
+import CardNav from './card-nav.astro'
 
 interface Props {
   section: Section
@@ -14,23 +15,17 @@ interface Props {
 const { section, id, tool } = Astro.props
 // sectionEntries holds only what this build shows, so no published page links a draft.
 const siblings = siblingsOf(await sectionEntries(section), id)
+const pillar = await pillarEntry()
+const cards = [
+  ...siblings.map((entry) => ({
+    href: `/${section}/${entry.id}`,
+    title: entry.data.title,
+    description: entry.data.description,
+    eyebrow: strings.sectionNames[section],
+  })),
+  { href: '/guide', title: strings.pillarGuide, description: pillar.data.description, eyebrow: strings.article.guideNav },
+  ...(tool ? [{ href: tool.url, title: strings.vs.toolSite.replace('{tool}', tool.name), eyebrow: tool.name }] : []),
+]
 ---
 
-<nav aria-label={strings.relatedPages} data-pagefind-ignore>
-  <h2>{strings.relatedPages}</h2>
-  <ul>
-    <li>
-      <a href="/guide">{strings.pillarGuide}</a>
-    </li>
-    {siblings.map((entry) => (
-      <li>
-        <a href={`/${section}/${entry.id}`}>{entry.data.title}</a>
-      </li>
-    ))}
-    {tool && (
-      <li>
-        <a href={tool.url}>{strings.vs.toolSite.replace('{tool}', tool.name)}</a>
-      </li>
-    )}
-  </ul>
-</nav>
+<CardNav label={strings.relatedPages} cards={cards} />

@@ -2,6 +2,10 @@
 import { render } from 'astro:content'
 import type { GetStaticPaths } from 'astro'
 import ArticleFrame from '../../components/article-frame.astro'
+import CardNav from '../../components/card-nav.astro'
+import IndexFrame from '../../components/index-frame.astro'
+import LinkCards, { type LinkCard } from '../../components/link-cards.astro'
+import ReadingBand from '../../components/reading-band.astro'
 import Related from '../../components/related.astro'
 import Article from '../../components/schema/article.astro'
 import DefinedTerm from '../../components/schema/defined-term.astro'
@@ -10,8 +14,10 @@ import Base from '../../layouts/base.astro'
 import ComparisonTable from '../../components/comparison-table.astro'
 import Questions from '../../components/schema/questions.astro'
 import type { VsData } from '../../lib/entry-schema.ts'
-import { sectionEntries, sections, visibleEntry } from '../../lib/entries.ts'
+import { pillarEntry, sectionEntries, sections, visibleEntry } from '../../lib/entries.ts'
 import { guideClusters } from '../../lib/entry-schema.ts'
+import { readingMinutes } from '../../lib/reading-time.ts'
+import { thumbnailPaths } from '../../lib/social.ts'
 import { strings } from '../../strings.en.ts'
 
 const glossaryIndex = {
@@ -20,7 +26,7 @@ const glossaryIndex = {
     'Short definitions of the terms a team looks up when it estimates: story points, the Fibonacci sequence, spread, consensus and more.',
 }
 
-type Link = { title: string; href: string }
+type Link = { title: string; href: string; description: string }
 
 // One route file for the collections: /guides/x, /glossary/x, /vs/x. The blog and the docs have their own routes in
 // src/pages/blog and src/pages/docs. A section with nothing to show in this build gets no index page either (an empty list is a thin
@@ -45,16 +51,16 @@ export const getStaticPaths = (async () => {
       if (section === 'glossary') {
         for (const id of (await visibleEntry('glossary', entry.id))?.data.related ?? []) {
           const target = await visibleEntry('glossary', id)
-          if (target) related.push({ title: target.data.title, href: `/glossary/${id}` })
+          if (target) related.push({ title: target.data.title, href: `/glossary/${id}`, description: target.data.description })
         }
         const guideId = (await visibleEntry('glossary', entry.id))?.data.guide
         const guide = guideId ? await visibleEntry('guides', guideId) : undefined
-        if (guide) cluster = { title: guide.data.title, href: `/guides/${guide.id}` }
+        if (guide) cluster = { title: guide.data.title, href: `/guides/${guide.id}`, description: guide.data.description }
       }
       if (section === 'guides') {
         for (const id of guideClusters) {
           const sibling = id === entry.id ? undefined : await visibleEntry('guides', id)
-          if (sibling) siblings.push({ title: sibling.data.title, href: `/guides/${id}` })
+          if (sibling) siblings.push({ title: sibling.data.title, href: `/guides/${id}`, description: sibling.data.description })
         }
       }
       paths.push({ params: { section, slug: entry.id }, props: { section, entry, entries, related, cluster, siblings } })
@@ -66,6 +72,43 @@ export const getStaticPaths = (async () => {
 const { section, entry, entries, related, cluster, siblings } = Astro.props
 const rendered = entry ? await render(entry) : undefined
 const isoDay = (date: Date) => date.toISOString().slice(0, 10)
+const minutes = (body: string | undefined) => strings.byline.readingTime.replace('{minutes}', String(readingMinutes(body ?? '')))
+const pillar = await pillarEntry()
+const pillarCard: LinkCard = { href: '/guide', title: strings.pillarGuide, description: pillar.data.description, eyebrow: strings.article.guideNav }
+const guideCards: LinkCard[] = [
+  ...(cluster ? [{ ...cluster, eyebrow: strings.sectionNames.guides }] : []),
+  ...siblings.map((link) => ({ ...link, eyebrow: strings.sectionNames.guides })),
+  pillarCard,
+]
+const order: readonly string[] = guideClusters
+const rank = (id: string) => order.indexOf(id) + 1 || order.length + 1
+// The index of a section: every page as a card; the guides and the comparisons with their pictures, the guide's own first.
+const indexCards: LinkCard[] =
+  section === 'guides'
+    ? [
+        { ...pillarCard, title: pillar.data.title, eyebrow: `${strings.article.startHere} · ${minutes(pillar.body)}`, image: thumbnailPaths('/guide') },
+        ...entries
+          .toSorted((a, b) => rank(a.id) - rank(b.id))
+          .map((item) => ({
+            href: `/guides/${item.id}`,
+            title: item.data.title,
+            description: item.data.description,
+            eyebrow: item.data.draft ? `${strings.article.draft} · ${minutes(item.body)}` : minutes(item.body),
+            image: thumbnailPaths(`/guides/${item.id}`),
+          })),
+      ]
+    : entries.map((item) => ({
+        href: `/${section}/${item.id}`,
+        title: item.data.title,
+        description: item.data.description,
+        eyebrow: [
+          item.data.draft ? strings.article.draft : undefined,
+          section === 'vs' ? strings.vs.checked.replace('{day}', isoDay((item.data as VsData).checked)) : undefined,
+        ]
+          .filter(Boolean)
+          .join(' · ') || undefined,
+        image: section === 'vs' ? thumbnailPaths(`/vs/${item.id}`) : undefined,
+      }))
 const vs = section === 'vs' && entry ? (entry.data as VsData) : undefined
 // A comparison is mostly its table, which is frontmatter: its cells are read too.
 const readBody = [entry?.body ?? '', ...(vs?.facts.flatMap((fact) => [fact.claim, fact.ours]) ?? [])].join(' ')
@@ -92,77 +135,35 @@ const readBody = [entry?.body ?? '', ...(vs?.facts.flatMap((fact) => [fact.claim
       )}
       <ArticleFrame
         title={entry.data.title}
+        lead={section === 'glossary' ? undefined : entry.data.description}
         published={entry.data.published}
-        updated={entry.data.updated}
+        updated={vs && entry.data.updated && isoDay(entry.data.updated) === isoDay(vs.checked) ? undefined : entry.data.updated}
         body={readBody}
         headings={rendered.headings}
+        section={section}
       >
         {
           vs && (
             <>
               <p>
-                <strong>{strings.vs.checked.replace('{day}', isoDay(vs.checked))}</strong>
+                <strong>{strings.vs.checked.replace('{day}', isoDay(vs.checked))}.</strong>{' '}
+                {strings.vs.checkedNote.replaceAll('{tool}', vs.tool.name)}
               </p>
-              <p>{strings.vs.checkedNote.replaceAll('{tool}', vs.tool.name)}</p>
               <ComparisonTable tool={vs.tool} facts={vs.facts} />
             </>
           )
         }
         <rendered.Content />
-        {
-          section === 'glossary' && related.length > 0 && (
-            <nav aria-label={strings.relatedTerms}>
-              <h2>{strings.relatedTerms}</h2>
-              <ul>
-                {related.map((link) => (
-                  <li>
-                    <a href={link.href}>{link.title}</a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )
-        }
-        {
-          section === 'glossary' && (
-            <nav aria-label={strings.inTheGuide}>
-              <h2>{strings.inTheGuide}</h2>
-              <ul>
-                <li>
-                  <a href="/guide">{strings.pillarGuide}</a>
-                </li>
-                {cluster && (
-                  <li>
-                    <a href={cluster.href}>{cluster.title}</a>
-                  </li>
-                )}
-              </ul>
-            </nav>
-          )
-        }
-        {
-          section === 'guides' && (
-            <nav aria-label={strings.inTheGuide}>
-              <h2>{strings.inTheGuide}</h2>
-              <ul>
-                <li>
-                  <a href="/guide">{strings.pillarGuide}</a>
-                </li>
-                {siblings.map((link) => (
-                  <li>
-                    <a href={link.href}>{link.title}</a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )
-        }
         <Questions questions={entry.data.questions} />
-        {vs && <Related section="vs" id={entry.id} tool={vs.tool} />}
+        <ReadingBand slot="end">
+          {section === 'glossary' && <CardNav label={strings.relatedTerms} cards={related} />}
+          {(section === 'glossary' || section === 'guides') && <CardNav label={strings.inTheGuide} cards={guideCards} />}
+          {vs && <Related section="vs" id={entry.id} tool={vs.tool} />}
+        </ReadingBand>
       </ArticleFrame>
     </Base>
   ) : section === 'glossary' ? (
-    <Base title={glossaryIndex.title} description={glossaryIndex.description}>
+    <Base title={glossaryIndex.title} description={glossaryIndex.description} article>
       <DefinedTermSet
         slot="structured-data"
         name={glossaryIndex.title}
@@ -174,53 +175,21 @@ const readBody = [entry?.body ?? '', ...(vs?.facts.flatMap((fact) => [fact.claim
           path: `/glossary/${item.id}`,
         }))}
       />
-      <h1>{glossaryIndex.title}</h1>
-      <p>{glossaryIndex.description}</p>
-      <dl>
-        {
-          entries.map((item) => (
-            <>
-              <dt>
-                <a href={`/glossary/${item.id}`}>{item.data.title}</a>
-                {item.data.draft && ` (${strings.draftLine})`}
-              </dt>
-              <dd>{item.data.description}</dd>
-            </>
-          ))
-        }
-      </dl>
+      <IndexFrame title={strings.article.glossaryHeading} lead={glossaryIndex.description}>
+        <LinkCards cards={indexCards} headingLevel={2} />
+      </IndexFrame>
     </Base>
   ) : section === 'vs' ? (
-    <Base title={strings.vs.indexTitle} description={strings.vs.indexDescription}>
-      <h1>{strings.vs.indexTitle}</h1>
-      <p>{strings.vs.indexDescription}</p>
-      <dl>
-        {
-          entries.map((item) => (
-            <>
-              <dt>
-                <a href={`/vs/${item.id}`}>{item.data.title}</a>
-                {item.data.draft && ` (${strings.draftLine})`}
-              </dt>
-              <dd>{item.data.description}</dd>
-            </>
-          ))
-        }
-      </dl>
+    <Base title={strings.vs.indexTitle} description={strings.vs.indexDescription} article>
+      <IndexFrame title={strings.article.vsHeading} lead={strings.vs.indexDescription}>
+        <LinkCards cards={indexCards} headingLevel={2} eager />
+      </IndexFrame>
     </Base>
   ) : (
-    <Base title={section} description={`${section}: every published page of Free Planning Poker.`}>
-      <h1>{section}</h1>
-      <ul>
-        {
-          entries.map((item) => (
-            <li>
-              <a href={`/${section}/${item.id}`}>{item.data.title}</a>
-              {item.data.draft && ` (${strings.draftLine})`}
-            </li>
-          ))
-        }
-      </ul>
+    <Base title={strings.sectionNames.guides} description={strings.article.guidesDescription} article>
+      <IndexFrame title={strings.article.guidesHeading} lead={strings.article.guidesDescription}>
+        <LinkCards cards={indexCards} headingLevel={2} eager />
+      </IndexFrame>
     </Base>
   )
 }

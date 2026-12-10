@@ -1,14 +1,29 @@
 ---
+import { SiteArticle } from 'basalt-ui/static'
 import ProfilePage from '../components/schema/profile-page.astro'
 import Base from '../layouts/base.astro'
+import { strings } from '../strings.en.ts'
+
+const description =
+  'Johannes Krumm maintains Free Planning Poker. Why the project exists, how this site\'s pages are written and sourced, and how to contribute.'
+// The page's sections, for "On this page" beside the text.
+const toc = [
+  { id: 'why', label: 'The idea behind it', level: 2 },
+  { id: 'writing', label: 'Writing and checking', level: 2 },
+  { id: 'code', label: 'The repository', level: 2 },
+  { id: 'contribute', label: 'Contributing', level: 2 },
+]
 ---
 
-<Base
-  title="About"
-  description="Johannes Krumm maintains Free Planning Poker. Why the project exists, how this site's pages are written and sourced, and how to contribute."
->
+<Base title="About" description={description} article>
   <ProfilePage slot="structured-data" />
-  <h1>The maintainer of Free Planning Poker</h1>
+  <SiteArticle
+    title="The maintainer of Free Planning Poker"
+    description="Who builds Free Planning Poker, how the pages of this site are written and checked, and how you can help."
+    toc={toc}
+    tocLabel={strings.onThisPage}
+    tocDepth={2}
+  >
   <p>
     I am Johannes Krumm, and I build and run Free Planning Poker. It is free, open source and non-commercial, and I run it
     as a private individual. My code is at <a href="https://github.com/jkrumm">github.com/jkrumm</a>.
@@ -28,7 +43,7 @@ import Base from '../layouts/base.astro'
   <ul>
     <li>Glossary entries and comparisons list their sources with the date each source was read.</li>
     <li>Automated tests run on every change, among them one that fails on a broken link between the site's own pages.</li>
-    <li>If something is wrong, <a href="/contact">tell me</a> and I will correct it.</li>
+    <li>If something is wrong, <a href="/contact">write to me through the contact form</a> and I will correct it.</li>
   </ul>
 
   <h2 id="code">The repository</h2>
@@ -44,4 +59,5 @@ import Base from '../layouts/base.astro'
     <a href="https://github.com/jkrumm/free-planning-poker/issues">GitHub issue</a>. Open one before a larger change.
     The <a href="https://github.com/jkrumm/free-planning-poker#contributing">README</a> lists the steps a change goes through.
   </p>
+  </SiteArticle>
 </Base>

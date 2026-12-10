@@ -28,6 +28,22 @@ export const strings = {
   inTheGuide: 'In the guide',
   moreGuides: 'Go deeper',
   pillarGuide: 'Planning poker explained: the guide',
+  // The article pages: the section navigation beside the text, the cards at its end and on the index pages.
+  article: {
+    guideNav: 'Guide',
+    startHere: 'Start here',
+    draft: 'Draft',
+    guidesDescription:
+      'The planning poker guide and the pages that go deeper: which deck to use, story points or hours, what a wide spread means, remote and large teams.',
+    blogTitle: 'Blog',
+    blogDescription:
+      'Articles on running planning poker with a team, and on what changes in Free Planning Poker.',
+    // The h1 of each index names its subject; the page title and the navigation keep the section's short name.
+    blogHeading: 'Notes on estimating as a team',
+    guidesHeading: 'Planning poker guides',
+    glossaryHeading: 'Planning poker glossary',
+    vsHeading: 'Free Planning Poker compared',
+  },
   menuLabel: 'Menu',
   theme: {
     group: 'Color scheme',

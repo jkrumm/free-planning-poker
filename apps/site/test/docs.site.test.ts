@@ -40,6 +40,17 @@ describe.each(realOutputs)('documentation, build %s', (output) => {
     }
   })
 
+  test("the section navigation beside a page stays out of the search, so a page is not found by another page's title", async () => {
+    for (const slug of slugs) {
+      const html = await readText(root, `docs/${slug}.html`)
+      const navs = html.match(/<div data-slot="site-nav"/g) ?? []
+      expect(navs.length, slug).toBeGreaterThan(0)
+      expect(html.match(/<div data-pagefind-ignore><div data-slot="site-nav"/g)?.length, slug).toBe(
+        navs.length,
+      )
+    }
+  })
+
   test('every image exists and has alt text', async () => {
     let seen = 0
     for (const slug of slugs) {

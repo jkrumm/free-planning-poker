@@ -1,0 +1,21 @@
+---
+import { Prose } from 'basalt-ui/static'
+
+interface Props {
+  /** The page's one h1. */
+  title: string
+  /** What the index holds, in one or two sentences. */
+  lead: string
+}
+
+const { title, lead } = Astro.props
+// An index of cards: the title and its lead over a grid as wide as the header, the lead set in the prose sheet.
+---
+
+<div class="mx-auto flex w-full max-w-[80rem] flex-col gap-10 px-4 py-10 @regular:px-6 @wide:py-14">
+  <header class="flex flex-col gap-3">
+    <h1 class="font-head text-display font-semibold text-balance text-foreground">{title}</h1>
+    <Prose className="text-lg text-muted-foreground">{lead}</Prose>
+  </header>
+  <slot />
+</div>

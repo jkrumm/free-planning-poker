@@ -1,0 +1,50 @@
+---
+import { Card, CardLink } from 'basalt-ui/ui/card'
+
+export type LinkCard = {
+  href: string
+  title: string
+  description?: string | undefined
+  /** The line over the title: a section, a date, a reading time. */
+  eyebrow?: string | undefined
+  /** The page's card picture in both schemes (lib/social.ts, thumbnailPaths). */
+  image?: { light: string; dark: string } | undefined
+}
+
+interface Props {
+  cards: readonly LinkCard[]
+  /** 2 for the cards of an index under its h1, 3 for those under a section's h2. */
+  headingLevel?: 2 | 3
+  /** The first row of an index is on the first screen, so its pictures load at once. */
+  eager?: boolean
+}
+
+const { cards, headingLevel = 3, eager = false } = Astro.props
+const Heading = headingLevel === 2 ? 'h2' : 'h3'
+// Up to three tracks of at least 20 rem: two cards share the row, a third joins it, a fourth starts the next.
+---
+
+<ul class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,calc(var(--container-narrow)*4/3)),1fr))] gap-4">
+  {
+    cards.map((card) => (
+      <li class="flex">
+        <Card flush className="w-full">
+          <CardLink href={card.href} label={card.title} />
+          {card.image && (
+            <>
+              {/* oxlint-disable-next-line basalt/dark-fork -- a picture is a file per scheme: an <img> takes no token, so the scheme shows one file and hides the other */}
+              <img class="aspect-[40/21] w-full border-b border-border object-cover dark:hidden" src={card.image.light} alt="" width="1200" height="630" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+              {/* oxlint-disable-next-line basalt/dark-fork -- the dark file of the same picture, shown only while the scheme is dark */}
+              <img class="hidden aspect-[40/21] w-full border-b border-border object-cover dark:block" src={card.image.dark} alt="" width="1200" height="630" loading="lazy" decoding="async" />
+            </>
+          )}
+          <div class="flex flex-1 flex-col gap-2 p-5">
+            {card.eyebrow && <p class="text-xs text-faint">{card.eyebrow}</p>}
+            <Heading class="font-head text-md font-semibold text-balance text-foreground">{card.title}</Heading>
+            {card.description && <p class="text-sm text-muted-foreground">{card.description}</p>}
+          </div>
+        </Card>
+      </li>
+    ))
+  }
+</ul>

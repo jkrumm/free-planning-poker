@@ -1,0 +1,43 @@
+---
+interface Props {
+  /** The heading over the links and the landmark's name. */
+  label: string
+  /** Each link with an optional note under it (a reading time). */
+  links: readonly { href: string; title: string; note?: string | undefined }[]
+  /** Short links (terms) as a row of chips instead of a grid of titles. */
+  chips?: boolean
+}
+
+const { label, links, chips = false } = Astro.props
+// Links, not cards, for a page whose text leaves little of its 12 kB budget (the pillar guide).
+---
+
+{
+  links.length > 0 && (
+    <nav aria-label={label}>
+      <h2 class="pb-4 font-head text-lg font-semibold text-foreground">{label}</h2>
+      {chips ? (
+        <ul class="flex flex-wrap gap-2 text-sm">
+          {links.map((link) => (
+            <li>
+              <a href={link.href} class="focus-ring inline-flex rounded-chip px-3 py-1.5 text-foreground ring-1 ring-border hover:bg-accent">
+                {link.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ul class="grid gap-x-8 gap-y-4 @regular:grid-cols-2">
+          {links.map((link) => (
+            <li class="flex flex-col gap-1 border-t border-border pt-3">
+              <a href={link.href} class="focus-ring font-medium text-foreground hover:underline">
+                {link.title}
+              </a>
+              {link.note && <span class="text-xs text-faint">{link.note}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </nav>
+  )
+}

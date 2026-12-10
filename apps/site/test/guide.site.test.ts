@@ -179,7 +179,10 @@ describe('the cluster guides', () => {
       expect(html).toContain('href="/guide"')
       for (const sibling of guideClusters.filter((other) => other !== id))
         expect(html).toContain(`href="/guides/${sibling}"`)
-      expect(html).not.toContain(`href="/guides/${id}"`)
+      // The section navigation marks the page itself; no other link leads back to it.
+      const marked = new RegExp(`<a href="/guides/${id}" aria-current="page"`, 'g')
+      expect(html.match(marked)?.length).toBe(2)
+      expect(html.replace(marked, '')).not.toContain(`href="/guides/${id}"`)
       const title = /^title: (.*)$/m.exec(source)?.[1] ?? ''
       expect(title.endsWith('?')).toBe(true)
       const firstParagraph =

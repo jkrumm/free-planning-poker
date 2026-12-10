@@ -11,25 +11,27 @@ interface Props {
 }
 
 const { published, updated, body } = Astro.props
+// Days as the text writes them ("Read on 2026-12-09"), so a page names a day one way; the update only when it moved.
 const day = (value: Date) => value.toISOString().slice(0, 10)
+const changed = updated !== undefined && day(updated) !== day(published)
 const words = strings.byline
 const [beforeName, afterName] = words.author.split('{name}')
 ---
 
-<div data-pagefind-ignore>
+<div class="font-sans text-sm text-muted-foreground [&_a]:font-medium [&_a]:text-foreground" data-pagefind-ignore>
   <p>
     {beforeName}<a href={strings.pages.about.href}>{identity.author}</a>{afterName}
-    {' • '}
-    <span class="whitespace-nowrap"><time datetime={published.toISOString()}>{day(published)}</time></span>
+    {' · '}
+    <time datetime={day(published)}>{day(published)}</time>
     {
-      updated && (
+      changed && (
         <>
-          {' • '}
-          {strings.updatedLabel} <span class="whitespace-nowrap"><time datetime={updated.toISOString()}>{day(updated)}</time></span>
+          {' · '}
+          {strings.updatedLabel} <time datetime={day(updated)}>{day(updated)}</time>
         </>
       )
     }
-    {' • '}
+    {' · '}
     {words.readingTime.replace('{minutes}', String(readingMinutes(body)))}
   </p>
 </div>

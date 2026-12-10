@@ -1,11 +1,14 @@
 ---
 import { render } from 'astro:content'
 import ArticleFrame from '../components/article-frame.astro'
+import ChipNav from '../components/chip-nav.astro'
+import ReadingBand from '../components/reading-band.astro'
 import Article from '../components/schema/article.astro'
 import Questions from '../components/schema/questions.astro'
 import Base from '../layouts/base.astro'
 import { pillarEntry, sectionEntries, visibleEntry } from '../lib/entries.ts'
 import { guideClusters } from '../lib/entry-schema.ts'
+import { readingMinutes } from '../lib/reading-time.ts'
 import { strings } from '../strings.en.ts'
 
 // The glossary terms the pillar's text is about, in reading order.
@@ -14,18 +17,24 @@ const terms = ['planning-poker', 'story-points', 'fibonacci-sequence', 'sprint-p
 const entry = await pillarEntry()
 const { Content, headings } = await render(entry)
 
-// Pages and terms are linked only where this build shows them, so no published page links a draft. Every guide, the
-// cluster pages first; and the only page of another section, which has no sibling to link it.
+// Links go only where this build shows their target, so no published page links a draft: every guide page, the cluster
+// pages first, and the only page of another section, which has no sibling to link it; then the terms the text is about.
+// The pillar's text leaves little of its 12 kB budget (test/budget.site.test.ts), so it takes no rail beside the text
+// (SiteArticle draws a rail's list twice) and lists these as links, not cards.
 const order: readonly string[] = guideClusters
-const rank = (id: string) => (order.indexOf(id) + 1 || order.length + 1)
-const deeper = (await sectionEntries('guides'))
+const rank = (id: string) => order.indexOf(id) + 1 || order.length + 1
+const deeper: { title: string; href: string; note?: string }[] = (await sectionEntries('guides'))
   .toSorted((a, b) => rank(a.id) - rank(b.id))
-  .map((page) => ({ title: page.data.title, href: `/guides/${page.id}` }))
+  .map((page) => ({
+    title: page.data.title,
+    href: `/guides/${page.id}`,
+    note: strings.byline.readingTime.replace('{minutes}', String(readingMinutes(page.body ?? ''))),
+  }))
 for (const section of ['glossary', 'vs', 'blog', 'docs'] as const) {
-  const [only, ...others] = await sectionEntries(section)
-  if (only && others.length === 0) deeper.push({ title: only.data.title, href: `/${section}/${only.id}` })
+  const [first, ...others] = await sectionEntries(section)
+  if (first && others.length === 0) deeper.push({ title: first.data.title, href: `/${section}/${first.id}` })
 }
-const related = []
+const related: { title: string; href: string }[] = []
 for (const id of terms) {
   const term = await visibleEntry('glossary', id)
   if (term) related.push({ title: term.data.title, href: `/glossary/${id}` })
@@ -43,40 +52,18 @@ for (const id of terms) {
   <ArticleFrame
     id="master-the-art-of-planning-poker"
     title={entry.data.heading}
+    lead={entry.data.description}
     published={entry.data.published}
     updated={entry.data.updated}
     body={entry.body ?? ''}
     headings={headings}
+    tocInline
   >
     <Content />
-    {
-      deeper.length > 0 && (
-        <nav aria-label={strings.moreGuides}>
-          <h2>{strings.moreGuides}</h2>
-          <ul>
-            {deeper.map((link) => (
-              <li>
-                <a href={link.href}>{link.title}</a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )
-    }
-    {
-      related.length > 0 && (
-        <nav aria-label={strings.relatedTerms}>
-          <h2>{strings.relatedTerms}</h2>
-          <ul>
-            {related.map((link) => (
-              <li>
-                <a href={link.href}>{link.title}</a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )
-    }
     <Questions questions={entry.data.questions} />
+    <ReadingBand slot="end" column>
+      <ChipNav label={strings.moreGuides} links={deeper} />
+      <ChipNav label={strings.relatedTerms} links={related} chips />
+    </ReadingBand>
   </ArticleFrame>
 </Base>

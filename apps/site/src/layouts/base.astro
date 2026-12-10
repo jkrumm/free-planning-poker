@@ -15,6 +15,7 @@ import { donationUrl } from '../lib/site.ts'
 import { socialImagePath, socialImageSize } from '../lib/social.ts'
 import { umamiTags } from '../lib/umami.ts'
 import { strings, type ChromeStrings } from '../strings.en.ts'
+import './articles.css'
 
 interface Props {
   /** The page's own title; the home page passes none and gets the site title. */
@@ -28,7 +29,7 @@ interface Props {
   type?: 'website' | 'article'
   /** The landing page: basalt-ui's landing blocks bring their own width, gutters and measure, so the body is neither boxed nor wrapped in `Prose`. */
   landing?: boolean
-  /** An article: basalt-ui's SiteArticle brings its own width, gutters and prose, as the landing blocks do. */
+  /** A page with its own frame: an article (basalt-ui's SiteArticle) or an index of cards (components/index-frame.astro) brings its own width, gutters and prose, as the landing blocks do. */
   article?: boolean
   /** The language of a landing page version; every other page is English. */
   locale?: LandingLocale

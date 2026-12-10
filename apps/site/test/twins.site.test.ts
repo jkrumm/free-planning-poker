@@ -9,8 +9,8 @@ const pillarBody = pillar.replace(/^---\n[\s\S]*?\n---\n/, '')
 const pillarHeading = /^heading: "(.*)"$/m.exec(pillar)?.[1] ?? ''
 const pillarDescription = /^description: "(.*)"$/m.exec(pillar)?.[1]
 
-// What the page adds below the Markdown: the lists of linked pages and the questions.
-const addedHeadings = ['Go deeper', 'Related terms', 'Questions']
+// What the page adds below the Markdown: the questions, then the lists of linked pages.
+const addedHeadings = ['Questions', 'Go deeper', 'Related terms']
 
 describe.each(realOutputs)('the /guide twin, build %s', (output) => {
   test('sits at /guide.md with its address and updated date', async () => {
@@ -38,7 +38,7 @@ describe.each(realOutputs)('the /guide twin, build %s', (output) => {
     ]
     expect(pageHeadings.slice(0, twinHeadings.length)).toEqual(twinHeadings)
     const added = pageHeadings.slice(twinHeadings.length)
-    expect(added.at(-1)).toBe('Questions')
+    expect(added[0]).toBe('Questions')
     for (const heading of added) expect(addedHeadings).toContain(heading)
   })
 

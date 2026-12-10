@@ -1,30 +1,69 @@
 ---
 import type { MarkdownHeading } from 'astro'
 import { SiteArticle } from 'basalt-ui/static'
+import type { Section } from '../lib/sections.ts'
+import { strings } from '../strings.en.ts'
 import Byline from './byline.astro'
-import OnThisPage from './on-this-page.astro'
+import SectionNav from './section-nav.astro'
 
 interface Props {
   /** The page's one h1. */
   title: string
+  /** The standfirst under the h1; a glossary term has none, its first sentence is the definition. */
+  lead?: string | undefined
   published: Date
   updated?: Date | undefined
   body: string
   headings: readonly MarkdownHeading[]
+  /** The section whose pages list beside the text, with this page marked. */
+  section?: Section | undefined
+  /**
+   * List "On this page" once, as a compact block over the text, instead of SiteArticle's rail and disclosure, which draw
+   * the list twice: the pillar guide's 12 kB budget has no room for the second copy.
+   */
+  tocInline?: boolean
   /** The article's own anchor. */
   id?: string
   /** A page the documentation search indexes (src/integrations/search-index.ts reads only these). */
   searchable?: boolean
 }
 
-const { title, published, updated, body, headings, id, searchable = false } = Astro.props
+const { title, lead, published, updated, body, headings, section, tocInline = false, id, searchable = false } = Astro.props
+// "On this page" lists the h2 of the text, and only on a page with four or more: a short page needs no list. It sits in a
+// rail beside the text on a wide screen and in a disclosure above it on a narrow one; no script, the browser's own jump
+// to an anchor moves the reader.
+const toc = headings.filter((heading) => heading.depth === 2).map((heading) => ({ id: heading.slug, label: heading.text, level: 2 }))
+const listed = toc.length >= 4
+const current = Astro.url.pathname.replace(/\.html$/, '')
 ---
 
 <article id={id} data-pagefind-body={searchable ? '' : undefined}>
-  <SiteArticle title={title}>
+  <SiteArticle
+    title={title}
+    description={lead}
+    toc={listed && !tocInline ? toc : undefined}
+    tocLabel={listed && !tocInline ? strings.onThisPage : undefined}
+    tocDepth={2}
+    navLabel={section === undefined ? undefined : section === 'guides' ? strings.article.guideNav : strings.sectionNames[section]}
+  >
     <Byline slot="meta" published={published} updated={updated} body={body} />
+    {section && <SectionNav slot="nav" section={section} current={current} />}
+    {
+      listed && tocInline && (
+        <nav aria-label={strings.onThisPage} class="toc-inline border-y border-border py-4">
+          <p class="font-mono text-micro tracking-wider text-faint uppercase">{strings.onThisPage}</p>
+          <ul class="flex list-none flex-wrap gap-x-5 ps-0 text-sm [&_a]:text-muted-foreground [&_a]:no-underline [&_a:hover]:text-foreground">
+            {toc.map((entry) => (
+              <li>
+                <a href={`#${entry.id}`}>{entry.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
     <slot name="before" />
-    <OnThisPage headings={headings} />
     <slot />
   </SiteArticle>
+  <slot name="end" />
 </article>
