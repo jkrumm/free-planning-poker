@@ -18,11 +18,13 @@ function repository(): {
   const dir = mkdtempSync(join(tmpdir(), 'fpp-render-tests-'))
   made.push(dir)
   const git = (...args: string[]) => {
+    // without the caller's GIT_DIR and the like, which would point these commands at its repository
+    const env = Object.fromEntries(
+      Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')),
+    )
     const run = Bun.spawnSync(
       ['git', '-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args],
-      {
-        cwd: dir,
-      },
+      { cwd: dir, env },
     )
     if (run.exitCode !== 0) throw new Error(run.stderr.toString())
   }
