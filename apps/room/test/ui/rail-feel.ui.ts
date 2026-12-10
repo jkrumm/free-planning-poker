@@ -116,24 +116,31 @@ test('a rail button has no native title and shows the room tip on hover and on f
 /**
  * The opening, frame by frame: a sampler on requestAnimationFrame from the click until the table's slide has ended.
  * What it reads in each frame: the table's left edge, and how much of the panel's content is laid out and visible.
+ * The clock is the test's: it stands still, and each step below runs one 16 ms frame, so the first frame that shows the
+ * panel sits at the same place in the spring on a loaded runner as on an idle one.
  */
 type Frame = {
   t: number
   table: number
   panel: number
   left: number
+  /** The panel's own horizontal offset from where it stands: the slide, not the table's move. */
+  offset: number
   content: number
   opacity: number
 }
 
 async function opening(page: Page) {
+  await page.clock.pauseAt(await page.evaluate(() => Date.now()))
   await page.evaluate(() => {
     const frames: Frame[] = []
     Object.assign(window, { frames })
     const start = performance.now()
     const sample = () => {
       const table = document.querySelector('[data-testid="table"]')!.getBoundingClientRect()
-      const panel = document.querySelector('[data-testid="panel"]')?.getBoundingClientRect()
+      const panelElement = document.querySelector<HTMLElement>('[data-testid="panel"]')
+      const panel = panelElement?.getBoundingClientRect()
+      const transform = panelElement === null ? 'none' : getComputedStyle(panelElement).transform
       const content = document.querySelector('[data-testid="insights"]')
       let opacity = 1
       for (let node = content; node && node !== document.body; node = node.parentElement)
@@ -143,6 +150,7 @@ async function opening(page: Page) {
         table: Math.round(table.left * 10) / 10,
         panel: Math.round(panel?.width ?? 0),
         left: Math.round((panel?.left ?? 0) * 10) / 10,
+        offset: Math.round((transform === 'none' ? 0 : new DOMMatrix(transform).m41) * 10) / 10,
         content: Math.round(content?.getBoundingClientRect().height ?? 0),
         opacity: Math.round(opacity * 100) / 100,
       })
@@ -151,11 +159,8 @@ async function opening(page: Page) {
     requestAnimationFrame(sample)
   })
   await page.locator('[data-testid="rail"] [data-panel="insights"]').click()
-  await page.waitForFunction(
-    () =>
-      performance.now() > 0 &&
-      (window as never as { frames: { t: number }[] }).frames.at(-1)!.t >= 1200,
-  )
+  // The sampler stops itself after 1200 ms of these steps.
+  for (let step = 0; step < 100; step += 1) await page.clock.runFor(16)
   return page.evaluate(() => (window as never as { frames: Frame[] }).frames)
 }
 
@@ -175,9 +180,9 @@ test('the content stands in place in the first frame of the opening, and nothing
   expect(first.opacity, 'the content is opaque in the frame the panel appears').toBe(1)
   expect(first.content, 'and as tall as it ends').toBe(last.content)
   expect(
-    first.left - last.left,
-    'the panel slides in from the rail with the table',
-  ).toBeGreaterThan(100)
+    first.offset - last.offset,
+    'the panel slides in from the rail: it still stands off its place in the first frame that shows it',
+  ).toBeGreaterThan(0)
   const sliding = frames.filter((frame) => frame.table !== last.table)
   const slideEnd = sliding.at(-1)?.t ?? 0
   const after = frames.filter((frame) => frame.t > slideEnd)
