@@ -4,6 +4,7 @@
  * data, so every table entry gets the same frames from it, and the same seed gives the same ids and times. A script
  * that the room refuses is a bug in the script: it throws.
  */
+import { activeTopic } from '../kernel/kernel.evolve.ts'
 import { DEFAULT_SETTINGS, initialState, step } from '../room.ts'
 import { project } from '../project.ts'
 import type { Command, Role, ServerCommand, View } from '../protocol/types.ts'
@@ -87,7 +88,7 @@ type Input =
 
 function inputOf(state: RoomState, action: Exclude<ScriptAction, { do: 'react' }>): Input {
   const round = state.activity.current
-  const active = state.topics.find((topic) => topic.state === 'active')
+  const active = activeTopic(state)
   switch (action.do) {
     case 'join':
       return {

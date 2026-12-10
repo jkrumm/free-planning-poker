@@ -3,6 +3,7 @@
  * because a `welcome` swaps the whole view and carries no event list. They keep no memory: the caller holds the
  * previous view and the ids of the effects it already handled. A notice carries names and counts, never a sentence.
  */
+import { roundOf } from './poker/poker.evolve.ts'
 import type { Seat, View } from './protocol/types.ts'
 import { distribution, isConsensus } from './result.ts'
 import type { SeatIndex } from './values.ts'
@@ -55,10 +56,9 @@ export type Cue = 'placed' | 'reveal' | 'consensus' | 'poke' | 'joined' | 'left'
 const quiet = ({ now, quietUntil }: NoticeContext): boolean =>
   quietUntil !== null && now < quietUntil
 
-const roundOf = (view: View) =>
-  view.activity.rounds.find((round) => round.id === view.activity.current)
+const roundNow = (view: View) => roundOf(view.activity, view.activity.current)
 
-const ownVote = (view: View) => roundOf(view)?.votes.find((vote) => vote.seat === view.self)
+const ownVote = (view: View) => roundNow(view)?.votes.find((vote) => vote.seat === view.self)
 
 const arrived = (prev: View, next: View): readonly Seat[] =>
   next.seats.filter((seat) => !prev.seats.some((before) => before.index === seat.index))
@@ -143,8 +143,8 @@ export function cuesBetween(
   if (prev.self === next.self && arrived(prev, next).length > 0) cues.push('joined')
   if (prev.self === next.self && departed(prev, next).length > 0) cues.push('left')
   if (pokesAt(next, effects, ctx.seen).length > 0) cues.push('poke')
-  const before = roundOf(prev)
-  const round = roundOf(next)
+  const before = roundNow(prev)
+  const round = roundNow(next)
   if (round === undefined || before?.id !== round.id) return cues
   if (round.state !== 'revealed') {
     const card = ownVote(next)?.card?.label

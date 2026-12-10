@@ -5,6 +5,7 @@
  * the run's seeded source.
  */
 import { findCard } from '../decks.ts'
+import { roundOf } from '../poker/poker.evolve.ts'
 import { PROTOCOL_VERSION } from '../protocol/names.ts'
 import type { Command, Event, RoundView, ServerFrame, View } from '../protocol/types.ts'
 import type { RoomKey } from '../runtime/ports.ts'
@@ -200,7 +201,7 @@ export function createBot(
         const sent = bot.pending.get(frame.id) as (Command & { frame: 'cmd' }) | undefined
         bot.pending.delete(frame.id)
         if (sent?.type === 'poker.vote' && frame.id === latestVote && bot.view !== null) {
-          const round = bot.view.activity.rounds.find((r) => r.id === sent.payload.round)
+          const round = roundOf(bot.view.activity, sent.payload.round)
           const card = round === undefined ? undefined : findCard(round.deck, sent.payload.card)
           if (card !== undefined && round?.state === 'voting')
             bot.view = withOwnVote(bot.view, round.id, card)

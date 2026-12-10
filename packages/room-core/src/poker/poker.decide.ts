@@ -8,7 +8,6 @@ import { activeTopic, seatOf, seatedIn } from '../kernel/kernel.evolve.ts'
 import type {
   CountdownCause,
   PokerCommand,
-  RoundId,
   ServerCommand,
   Topic,
   TopicId,
@@ -16,17 +15,15 @@ import type {
 import { buildDecidedResult, buildRevealedResult, type ResultInput } from '../result.ts'
 import type { Ctx, DomainEvent, Effect, Rejection, RoomState, Round } from '../state.ts'
 import type { SeatIndex } from '../values.ts'
+import { allActiveVoted, roundOf } from './poker.evolve.ts'
 
 const reject = (reason: Rejection['reject']): Rejection => ({ reject: reason })
 
 const currentRound = (state: RoomState): Round => {
-  const round = roundOf(state, state.activity.current)
+  const round = roundOf(state.activity, state.activity.current)
   if (round === undefined) throw new Error('a room has a current round')
   return round
 }
-
-const roundOf = (state: RoomState, id: RoundId): Round | undefined =>
-  state.activity.rounds.find((round) => round.id === id)
 
 const topicOf = (state: RoomState, id: TopicId): Topic => {
   const topic = state.topics.find((candidate) => candidate.id === id)
@@ -36,15 +33,6 @@ const topicOf = (state: RoomState, id: TopicId): Topic => {
 
 export const hasReveal = (state: RoomState, topic: TopicId): boolean =>
   state.activity.rounds.some((round) => round.topic === topic && round.state === 'revealed')
-
-/** Every active player has voted, and there is at least one. Away and disconnected seats never block. */
-function allActiveVoted(state: RoomState, round: Round): boolean {
-  const active = state.seats.filter((seat) => seat.role === 'player' && seat.presence === 'active')
-  return (
-    active.length > 0 &&
-    active.every((seat) => round.votes.some((vote) => vote.seat === seat.index))
-  )
-}
 
 export const isPokerCommand = (command: { readonly type: string }): command is PokerCommand =>
   command.type.startsWith('poker.')
@@ -130,7 +118,7 @@ export function decidePoker(
   if (me === undefined) return reject('not_seated')
   const holdsCard = command.type === 'poker.vote' || command.type === 'poker.clearVote'
   if (holdsCard && me.role !== 'player') return reject('forbidden')
-  const round = roundOf(state, command.payload.round)
+  const round = roundOf(state.activity, command.payload.round)
   if (round === undefined) return reject('round_unknown')
   const open = round.id === state.activity.current && round.state === 'voting'
 
@@ -278,12 +266,12 @@ export function pokerEffects(before: RoomState, event: DomainEvent, after: RoomS
       return [{ type: 'cancel', timer: 'countdown', round: event.payload.round }]
     case 'poker.revealed': {
       const effects: Effect[] = []
-      const was = roundOf(before, event.payload.round)
+      const was = roundOf(before.activity, event.payload.round)
       if (was !== undefined && was.countdown !== null)
         effects.push({ type: 'cancel', timer: 'countdown', round: event.payload.round })
       if (was !== undefined && was.timerEndsAt !== null)
         effects.push({ type: 'cancel', timer: 'timer', round: event.payload.round })
-      const round = roundOf(after, event.payload.round)
+      const round = roundOf(after.activity, event.payload.round)
       if (round === undefined || round.revealedAt === null)
         throw new Error('poker.revealed leaves a revealed round')
       effects.push({

@@ -16,6 +16,7 @@
  * - the runtime records no failure.
  */
 import { check } from '../check.ts'
+import { roundOf } from '../poker/poker.evolve.ts'
 import { project } from '../project.ts'
 import { CLOSE_CODES } from '../protocol/names.ts'
 import type { ServerFrame, View } from '../protocol/types.ts'
@@ -237,7 +238,7 @@ export function checker(world: {
     s.seat = frame.seat
     s.live = true
     s.seq = frame.seq
-    const round = frame.view.activity.rounds.find((r) => r.id === frame.view.activity.current)
+    const round = roundOf(frame.view.activity, frame.view.activity.current)
     const own = round?.votes.find((vote) => vote.seat === frame.seat)
     if (s.resume) {
       stats.resumes += 1
