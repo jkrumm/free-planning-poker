@@ -67,12 +67,3 @@ One line per file under `docs/`. v9 is the contract for `master`; the files mark
 | File | Holds |
 |-|-|
 | `observability.md` | v1's OpenTelemetry setup, service names, `recordError` and its severity tree; what v9 carries over is in `v9/ENGINEERING.md`, Code patterns |
-| `server-reference.md` | v1's WebSocket server in `apps/server` |
-| `analytics-reference.md` | v1's Python analytics service, which v9 replaces with Postgres rollups |
-| `otel-migration/README.md` | v1's move from Sentry to OpenTelemetry and ClickStack: the index of the files below |
-| `otel-migration/PRD.md` | the requirements of that move |
-| `otel-migration/01-sentry-audit.md` | what v1 sent to Sentry |
-| `otel-migration/02-target-stack.md` | the ClickStack and HyperDX target on the VPS |
-| `otel-migration/03-argo-reference.md` | the reference implementation it followed |
-| `otel-migration/04-research.md` | the research behind the move |
-| `otel-migration/05-observability-v2.md` | v1's telemetry taxonomy: metrics, events, names |

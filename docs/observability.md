@@ -1,6 +1,6 @@
 # Observability and error handling
 
-Read this before changing logging, Logdy, telemetry names, `recordError` or `recordEvent`, or an error path. The signal contract is `docs/otel-migration/05-observability-v2.md` (source of truth) and `.claude/rules/observability.md` (loads on telemetry files).
+Read this before changing logging, Logdy, telemetry names, `recordError` or `recordEvent`, or an error path. The signal contract is `05-observability-v2.md` on branch `v1` (find it with `git ls-tree -r --name-only origin/v1 docs | rg 05-observability-v2`; source of truth) and `.claude/rules/observability.md` (loads on telemetry files).
 
 ## Service names
 
@@ -110,7 +110,7 @@ bodies) and session replay with `maskAllInputs: true`.
 
 Sentry has been replaced by a self-hosted OTEL stack (ClickStack + HyperDX on the
 VPS). **Observability v2** then added metrics + log-based events + a single typed
-taxonomy — see `docs/otel-migration/05-observability-v2.md` (the source of truth)
+taxonomy — see `05-observability-v2.md` on branch `v1` (the source of truth)
 and `.claude/rules/observability.md`. The facade was re-founded on OTEL-native
 verbs (clean break, no Sentry-era aliases):
 
