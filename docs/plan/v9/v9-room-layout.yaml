@@ -3,6 +3,7 @@ kind: feature
 seat:
   tier: opus
   effort: high
+  why: "One new layout rule over every viewport, round state and panel position, which every later room row builds on; two rows that patched single sizes missed."
 lane: ui
 needs:
   - v9-room-value-once
