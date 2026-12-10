@@ -26,8 +26,9 @@ export function useRoundVoice(round: RoundView, voters: readonly Voter[]) {
   const spread = round.state === 'revealed' ? summarize(round).ends : null
   const low = spread?.low
   const high = spread?.high
-  // One estimate beside a `?` or a break is not everybody's: the room's own rule of consensus decides.
-  const agreed = spread !== null && isConsensus(distribution(round.deck, round.votes))
+  // Everybody played only when every voter has a card, and the room's own rule of consensus agrees: one estimate beside a `?` or a break, or a seat that never voted, is not everybody's.
+  const agreed =
+    spread !== null && voted === players && isConsensus(distribution(round.deck, round.votes))
   const result =
     spread === null
       ? t`Cards revealed. No estimates.`
