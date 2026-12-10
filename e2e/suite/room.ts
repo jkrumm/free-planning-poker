@@ -304,7 +304,7 @@ export const roundStep = (page: Page, step: 'reveal' | 'next' | 'revote') =>
  */
 export const reveal = async (seat: Seat, players: number, how: { readonly tap?: boolean } = {}) => {
   await expect(seat.page.getByTestId('vote-meter')).toContainText(`${players} of ${players}`)
-  // A phone has the felt's button too, which may be scrolled away: its thumb takes the dock's.
+  // On a phone the dock holds the reveal; a desktop's stands on the felt or, where that has none, on the round bar.
   if (how.tap === true) await seat.page.getByTestId('reveal').tap()
   else await roundStep(seat.page, 'reveal').click()
 }

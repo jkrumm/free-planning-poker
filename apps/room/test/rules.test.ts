@@ -79,7 +79,11 @@ test('e2e/TESTIDS.md lists every test id of the source, and only those', () => {
       (file) => file.isFile() && file.name.endsWith('.tsx') && !file.name.endsWith('.test.tsx'),
     )) {
       const text = readFileSync(join(entry.parentPath, entry.name), 'utf8')
-      for (const match of text.matchAll(/data-testid="([a-z-]+)"/g)) used.add(match[1] as string)
+      // A literal, or one chosen by a condition: `data-testid={revealed ? 'result' : undefined}`.
+      for (const match of text.matchAll(
+        /data-testid=(?:"([a-z-]+)"|\{[^{}']*'([a-z-]+)'[^{}]*\})/g,
+      ))
+        used.add((match[1] ?? match[2]) as string)
     }
   }
   expect([...used].filter((id) => !listed.has(id)).toSorted()).toEqual([])

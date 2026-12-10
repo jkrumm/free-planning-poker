@@ -66,6 +66,24 @@ test('1280 px: every control of the round is inside the window, with no scroll',
   }
 })
 
+// The harness's room never changes, so what the pick does to the round is the component test's (round-decide.test.tsx).
+test('1280 px: the keyboard alone opens the rest of the deck, walks it and picks', async ({
+  page,
+}) => {
+  await mount(page, screen('round--revealed', 1280))
+  const other = page.getByTestId('decide-other')
+  await other.focus()
+  await page.keyboard.press('Enter')
+  const cards = page.getByRole('menuitem')
+  // The menu opens on its first card, the lowest of the deck.
+  await expect(cards.first()).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(cards.nth(1)).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(cards).toHaveCount(0)
+  await expect(other).toBeFocused()
+})
+
 for (const width of [1280, 1920] as const)
   test(`${width} px: the round bar is centred under the table with a maximum width`, async ({
     page,
