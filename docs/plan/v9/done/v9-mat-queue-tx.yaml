@@ -3,6 +3,8 @@ kind: feature
 seat:
   role: light
   moveUp: true
+issue: 6309
+outcome: done
 facts:
   why: |-
     writeQueue (apps/api/src/db/topics.ts:119-121) opens its own transaction inside the history row's (db/history.ts:86-90), so production shows a SAVEPOINT pair per queue change (audit-server.md F2).
