@@ -141,12 +141,55 @@ async function holds(page: Page, cell: string, state: (typeof MATRIX_STATES)[num
         .toBeLessThanOrEqual(1)
 }
 
+/**
+ * The phone frame's one inline step (note 5): its bar, the round's strip, the dock's action bar and the Room sheet's
+ * head, body and foot all start 12 px from their edge.
+ */
+const PHONE_STEP_PX = 12
+
+async function phoneInsets(page: Page): Promise<Record<string, number>> {
+  const inset = (selector: string, edge: string) =>
+    page.evaluate(
+      ([inner, outer]) => {
+        const at = document.querySelector(inner!)?.getBoundingClientRect().left
+        // From the edge's inner side: the dock of a phone on its side has a border at its start.
+        const edge = document.querySelector(outer!)
+        const from = edge === null ? undefined : edge.getBoundingClientRect().left + edge.clientLeft
+        return at === undefined || from === undefined ? -1 : Math.round(at - from)
+      },
+      [selector, edge],
+    )
+  const shut = {
+    bar: await inset('[data-testid="phone-bar"] > *', '[data-testid="phone-bar"]'),
+    strip: await inset('[data-testid="round"] > *', '[data-testid="round"]'),
+    dock: await inset('[data-testid="phone-people"]', '[data-testid="phone-dock"]'),
+  }
+  await page.getByTestId('phone-people').click()
+  await page.getByTestId('panel-sheet').waitFor()
+  const sheet = '[data-testid="panel-sheet"]'
+  return {
+    ...shut,
+    'sheet head': await inset(`${sheet} [role="tablist"]`, sheet),
+    'sheet body': await inset(`${sheet} [role="tabpanel"]`, sheet),
+    'sheet foot': await inset('[data-testid="sheet-primary"] > *', sheet),
+  }
+}
+
 /** Where the card stands in the stage: its top, its width and its distance from the stage's end (the panel or the rail). */
 async function cardPlace(page: Page) {
   const card = await cardOf(page)
   const felt = await boxOf(page, 'table')
   const panel = await dockingOf(page)
-  const end = panel === 'push' ? await boxOf(page, 'panel') : await boxOf(page, 'rail')
+  // The stage ends at a panel that pushes it, else at the rail's column.
+  const end =
+    panel === 'push'
+      ? await boxOf(page, 'panel')
+      : await page.evaluate(() => {
+          const rail = document.querySelector('[data-testid="rail"]')?.closest('aside')
+          if (rail === null || rail === undefined) return null
+          const { x, y, width, height } = rail.getBoundingClientRect()
+          return { x, y, width, height }
+        })
   if (card === null || felt === null || end === null) return null
   return {
     top: Math.round(card.y),
@@ -166,7 +209,12 @@ for (const width of MATRIX) {
     }) => {
       await mount(page, { state: stateOf(name), width, height, theme: 'light', locale: 'en' })
       await holds(page, `${cell}, panel closed`, name)
-      if (!railed) return
+      if (!railed) {
+        const insets = await phoneInsets(page)
+        for (const [part, px] of Object.entries(insets))
+          expect.soft(px, `${cell}: the ${part} starts one step in, px`).toBe(PHONE_STEP_PX)
+        return
+      }
       const closed = await cardPlace(page)
       expect.soft(closed, `${cell}: the result or Votes card stands in the stage`).not.toBeNull()
       await page.getByTestId('open-panel').first().click()
