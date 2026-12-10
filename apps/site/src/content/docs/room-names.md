@@ -13,7 +13,7 @@ A room is reached by its address. A new one gets a six-digit number, and a team 
 
 ## Book a name
 
-In the settings, under **Room address**, type a name and select **Book name**. A name has 3 to 30 characters: `a` to `z`, `0` to `9` and hyphens, with at least one letter. The field says whether it is free. You can also choose a name when you create the room on [your rooms](/room).
+In the settings, select **Timer, lock, address and more** under **This room** and, under **Room address**, type a name and select **Book name**. A name has 3 to 30 characters: `a` to `z`, `0` to `9` and hyphens, with at least one letter. The field says whether it is free. You can also choose a name when you create the room on [your rooms](/room).
 
 After a change, the old number or name keeps leading to the room for 30 days.
 

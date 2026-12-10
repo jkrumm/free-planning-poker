@@ -9,8 +9,8 @@ questions:
     answer: "No. Each person picks their own."
 ---
 
-In the room's settings, under **Appearance**, choose **System**, **Light** or **Dark**. **System** follows your device.
+In the room's settings, under **This device**, select **Colours, language and more**, then choose **System**, **Light** or **Dark** under **Colour scheme**. **System** follows your device.
 
-<figure><img src="/docs/img/room-address.webp" alt="The settings sheet with the Appearance section: a colour scheme switch with System, Light and Dark" width="1280" height="800" loading="lazy" /></figure>
+<figure><img src="/docs/img/settings-device.webp" alt="This device in the settings with its step open: the colour scheme switch with System, Light and Dark, the language and calm mode" width="1280" height="800" loading="lazy" /></figure>
 
 The choice is stored in your browser and also applies to this website, which has its own switch in the header.

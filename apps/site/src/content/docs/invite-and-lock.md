@@ -15,7 +15,7 @@ The room's link is the invitation. **Invite** in the top bar copies it and offer
 
 ## Lock the room
 
-A new room is open to anyone with the link. Open the settings and, under **Lock**, type a password or select **Lock with a generated password**. A typed one has 2 to 32 characters.
+A new room is open to anyone with the link. Open the settings, select **Timer, lock, address and more** under **This room** and, under **Lock**, type a password or select **Lock with a generated password**. A typed one has 2 to 32 characters.
 
 <figure><img src="/docs/img/lock-settings.webp" alt="The settings sheet of a locked room: the password in large letters, a field for a new password, and the buttons to change it or unlock the room" width="1280" height="800" loading="lazy" /></figure>
 

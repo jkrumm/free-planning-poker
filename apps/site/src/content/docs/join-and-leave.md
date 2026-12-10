@@ -17,4 +17,4 @@ The room shows a short message at the edge of the screen when somebody sits down
 
 Right after you open the room or reconnect, nothing is announced for a few seconds.
 
-To turn the messages off, open the settings and switch off **Join and leave notices** under **This device**.
+To turn the messages off, open the settings, select **Colours, language and more** under **This device** and switch off **Join and leave notices**.

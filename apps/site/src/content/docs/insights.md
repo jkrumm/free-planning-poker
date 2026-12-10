@@ -13,13 +13,23 @@ questions:
 
 Insights shows how the room has estimated so far. It fills with the first revealed round. A session is one day.
 
-<figure><img src="/docs/img/insights.webp" alt="The Insights panel: 16 rounds in 3 sessions as a line, 50 percent rounds with consensus and a typical spread of 0.5 positions" width="384" height="800" loading="lazy" /></figure>
+<figure><img src="/docs/img/insights.webp" alt="The Insights panel: 50 percent rounds with consensus, a typical spread of 0.5 positions, 35 seconds to reveal and 16 rounds in 3 sessions" width="400" height="755" loading="lazy" /></figure>
+
+The panel opens with four figures:
 
 | Figure | What it counts |
 |-|-|
-| Rounds per session | Revealed rounds on each day |
 | Rounds with consensus | The share in which everyone played the same card |
 | Typical spread | The median distance from the lowest to the highest card, in deck positions |
 | Time to reveal | The median time from the start of a round to its reveal |
+| Rounds | Every revealed round, and in how many sessions |
+
+**Cards, history and who took part** shows the rest:
+
+| Figure | What it counts |
+|-|-|
 | How often each card wins | The final values of the decided topics |
-| Votes and spectators | Totals and per round |
+| Rounds per session | Revealed rounds on each day |
+| Votes per round | The average number of votes |
+| Spectators per round | The average number of spectators |
+| Time to reveal in all | The time of every round together |
