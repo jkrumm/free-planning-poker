@@ -11,7 +11,7 @@ Issue 6457, the owner's gate. The Spec below is revision 1; the verdict and what
 
 ## Decided
 
-- Judged: master `5d02981a`, which the beta host serves. `make verify` exits 0; the three `@smoke` journeys pass against it.
+- Judged: master `5d02981a`, which the beta host serves. `make verify` exits 0; the three `@smoke` journeys pass against it. (Master has since moved to `0d47c4cc`, three commits under `apps/site` and `docs/` that leave the room as it is.)
 - Every shot and box is live on the beta host (2026-12-11, headless shell, nine seats, one browser beside eight socket seats), not the harness's fixtures.
 - What the walk found is reported, not fixed (the row's `not`); the one plain defect is filed apart as issue_6722.
 
