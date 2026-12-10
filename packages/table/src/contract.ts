@@ -192,6 +192,8 @@ export type TableMessages = {
    * `settle(card)`. Optional: without it a table offers only the cards the round suggests.
    */
   readonly decideOther?: string
+  /** "Results": the dock part's button under the cards to decide on. Optional with `TableProps.onResults`. */
+  readonly results?: string
   /**
    * The round's timer: its label ("Voting time") and how it reads with the time, "Voting time 00:42". The time runs
    * from the round's `startedAt` to `now`, and stops at `revealedAt`. Optional: without it a table shows no timer.
@@ -284,6 +286,11 @@ export type TableProps = {
    * badge.
    */
   readonly keyHints?: ReadonlyMap<string, string>
+  /**
+   * The host shows the result in a place of its own and the dock part is the way there: once revealed it offers
+   * `messages.results` under the cards to decide on. Absent, or without that word: no such button.
+   */
+  readonly onResults?: () => void
   /** No sound, tick or confetti before this, on the clock of `now`: the host sets it after its own reconnect. */
   readonly quietUntil?: number
 }

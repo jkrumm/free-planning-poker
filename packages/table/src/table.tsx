@@ -22,6 +22,7 @@ import {
   type ReactNode,
 } from 'react'
 import { createFormat } from 'basalt-ui'
+import { ChevronUp } from 'lucide-react'
 import { Button, Pressable } from 'basalt-ui/ui/button'
 import { ButtonGroup } from 'basalt-ui/ui/control-group'
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from 'basalt-ui/ui/menu'
@@ -412,6 +413,7 @@ function Felt({
   part = 'all',
   hostCounts = false,
   hostReveals = false,
+  onResults,
   keyHints,
   round,
   playful,
@@ -1050,15 +1052,31 @@ function Felt({
     )
   })
 
-  // The dock part once revealed: where the hand was stand the cards to decide on. How the round came out is the felt's
-  // to say, which stands over the dock wherever a host mounts the parts: the dock does not say it a second time.
+  // The dock part once revealed: where the hand was stand the cards to decide on and, under them, the step to a result
+  // the host shows elsewhere. How the round came out is the felt's to say, which stands over the dock wherever a host
+  // mounts the parts: the dock does not say it a second time.
+  const results =
+    onResults === undefined || messages.results === undefined ? null : (
+      <span className={styles.results}>
+        <Button
+          variant="secondary"
+          data-testid="show-results"
+          aria-haspopup="dialog"
+          onClick={onResults}
+        >
+          <ChevronUp aria-hidden className="size-icon" />
+          {messages.results}
+        </Button>
+      </span>
+    )
   const dockStrip =
-    part !== 'dock' || !revealed || settles === null ? null : (
+    part !== 'dock' || !revealed || (settles === null && results === null) ? null : (
       <div
         className={cx(styles.at, styles.actions, styles.actionsFill, turning && styles.fadeIn)}
         style={actionsAt}
       >
         {settles}
+        {results}
       </div>
     )
 
