@@ -15,9 +15,9 @@ const ahead = { them: tool.name, us: strings.vs.ourName, even: strings.vs.even }
 ---
 
 <div data-wide>
+  <p id="comparison-caption" class="pb-2 text-start text-sm text-muted-foreground">{strings.vs.caption.replace('{tool}', tool.name)}</p>
   <div class="overflow-x-auto">
-    <table class="[&_td]:align-top [&_th]:align-top">
-      <caption class="text-start text-sm text-muted-foreground">{strings.vs.caption.replace('{tool}', tool.name)}</caption>
+    <table aria-labelledby="comparison-caption" class="[&_td]:align-top [&_th]:align-top">
       <colgroup>
         <col class="w-1/6" />
         <col class="w-1/3" />
