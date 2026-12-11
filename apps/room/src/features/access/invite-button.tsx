@@ -1,10 +1,10 @@
 import { useLingui } from '@lingui/react/macro'
 import { Button } from 'basalt-ui/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from 'basalt-ui/ui/popover'
+import { RichTooltip } from 'basalt-ui/ui/tooltip'
 import { Share2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useAppEnv } from '../../app-env.tsx'
-import { BarTip } from '../../shell/bar-tip.tsx'
 import { useRoomContext } from '../../shell/room-context.tsx'
 import { OPEN_STATUSES } from '../../shell/status.tsx'
 import { Invitation, inviteCopied } from './invitation.tsx'
@@ -32,7 +32,7 @@ export function InviteButton() {
     announce(t`Invite link copied.`)
   }
   return (
-    <BarTip name={t`Invite`} line={t`Copy the link to this room`}>
+    <RichTooltip title={t`Invite`} description={t`Copy the link to this room`}>
       <Popover
         open={open}
         onOpenChange={(next) => {
@@ -70,6 +70,6 @@ export function InviteButton() {
           </div>
         </PopoverContent>
       </Popover>
-    </BarTip>
+    </RichTooltip>
   )
 }

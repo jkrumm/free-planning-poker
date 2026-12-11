@@ -64,7 +64,7 @@ async function openSeatMenu(page: Page, item: Case) {
 async function openBarTip(page: Page, item: Case) {
   if (item.state.name !== 'bar-tip' || item.width < RAIL_PX) return
   await page.getByTestId('help').hover()
-  await expect(page.getByTestId('bar-tip')).toBeVisible()
+  await expect(page.locator('[data-slot="tooltip"]')).toBeVisible()
 }
 
 /** The settings button: the rail's or the bar's, and in the phone frame an item of the dock's menu. */
