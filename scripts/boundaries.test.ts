@@ -79,6 +79,19 @@ describe('checkBoundaries', () => {
     ])
   })
 
+  test('the OpenTelemetry bridge outside the composition root fails', async () => {
+    expect(
+      await rules({
+        ...CLEAN,
+        'apps/api/src/app/compose.ts':
+          "import { tracingLayer } from 'basalt-server/effect/tracing'\n",
+        'apps/api/src/jobs/spans.ts': "import { Tracer } from '@effect/opentelemetry'\n",
+      }),
+    ).toEqual([
+      'apps/api/src/jobs/spans.ts: the OpenTelemetry bridge is imported in apps/api/src/app and apps/api/test only (@effect/opentelemetry)',
+    ])
+  })
+
   test('effect/unstable fails even where effect is allowed', async () => {
     expect(
       await rules({

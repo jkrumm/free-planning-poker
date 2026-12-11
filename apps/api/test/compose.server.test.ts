@@ -2,11 +2,19 @@ import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { freePort, startTestDatabase, type TestDatabase } from 'basalt-server/test'
+import { SPAN } from '@fpp/telemetry/names'
+import {
+  freePort,
+  recordingTelemetry,
+  startTestDatabase,
+  type TestDatabase,
+  until,
+} from 'basalt-server/test'
+import { SpanStatusCode } from 'basalt-server/telemetry'
 import { parseEnv } from '../src/env.ts'
 import { createApiTelemetry } from '../src/telemetry.ts'
 import { serveBun } from '../src/ws/bun.transport.ts'
-import { composeApi } from './api.ts'
+import { composeApi, prepare } from './api.ts'
 import { ENV } from './support.ts'
 import { startUpstream } from './upstream.ts'
 
@@ -24,6 +32,43 @@ const compose = (extra: Record<string, string>) => {
   const env = parseEnv({ ...ENV, DATABASE_URL: cluster.url, ...extra })
   return composeApi(env, { now: Date.now, telemetry: createApiTelemetry(env) })
 }
+
+test('each job run and the flush on close leave a span under the process tracer', async () => {
+  const db = await prepare(cluster.url)
+  await db.close()
+  // Before the runtime is built: its tracer is the process's provider at that moment.
+  const recording = recordingTelemetry()
+  try {
+    const jobs = [SPAN.JOB_EXPIRY, SPAN.JOB_ROLLUP, SPAN.JOB_TABLES_OPEN]
+    const named = (name: string) => recording.spans.find((span) => span.name === name)
+    const api = await compose({})
+    try {
+      // Every job runs once at start.
+      await until(
+        () => jobs.every((name) => named(name) !== undefined),
+        'a span of each job',
+        10_000,
+      )
+      expect(named(SPAN.SHUTDOWN_FLUSH)).toBeUndefined()
+    } finally {
+      await api.close()
+    }
+    for (const name of jobs) {
+      const span = named(name)
+      // A trace of its own, and a run that succeeded.
+      expect([name, span?.parentSpanId, span?.status.code]).toEqual([
+        name,
+        undefined,
+        SpanStatusCode.UNSET,
+      ])
+    }
+    expect(named(SPAN.SHUTDOWN_FLUSH)?.status.code).toBe(SpanStatusCode.UNSET)
+    const rollup = named(SPAN.JOB_ROLLUP)?.spanId
+    expect(recording.spans.some((span) => span.parentSpanId === rollup)).toBe(true)
+  } finally {
+    recording.stop()
+  }
+})
 
 test('the environment reaches the room server: origins and the client address header', async () => {
   const behindProxy = await compose({
