@@ -90,6 +90,14 @@ describe('below 700 px one sheet holds the room: people, result, topics, insight
     await room.close()
   })
 
+  test('a room not measured yet counts as tall', async () => {
+    const room = await phoneBeside(115, '', { height: 0 })
+    await reveal(room)
+    await room.phone.click(room.phone.byId('phone-outcome'))
+    expect(sheetShown()).toEqual({ rests: ALL, opens: 'third', segment: 'result' })
+    await room.close()
+  })
+
   test('the next round from the sheet closes the result', async () => {
     const room = await phoneBeside(109)
     await reveal(room)
