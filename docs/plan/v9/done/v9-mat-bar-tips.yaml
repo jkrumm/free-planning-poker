@@ -5,6 +5,8 @@ seat:
 lane: ui
 gates:
   - release: 'basalt-ui@>3.23.0'
+issue: 6792
+outcome: done
 facts:
   why: |-
     The half of row v9-mat-tips-and-rests that could not land: basalt-ui 3.23.0's RichTooltip imports Base UI's Tooltip statically, so the bar's five tips put 6 kB into what loads before the first seat (298.63 kB to 304.81 kB gzip, budget 300 kB, docs/v9/evidence/budgets.md). basalt-ui Issue 6788 asks for a popup loaded on the first hover or focus.
