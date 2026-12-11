@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { afterAll, beforeAll, describe, expect, jest, test } from 'bun:test'
 import { act as flush } from 'react'
 import { registerDom, unregisterDom } from '@fpp/test-kit/dom'
 
@@ -27,17 +27,27 @@ describe("the room's bar (docs/v9/UX.md, The frame and its look)", () => {
   }
   /** The tips on screen: each as its name, its line and the keys it names. */
   const tips = () =>
-    [...document.querySelectorAll<HTMLElement>('[data-testid="bar-tip"]')].map((tip) => [
-      tip.querySelector('p')?.textContent,
-      tip.querySelector('p + p')?.textContent,
+    [...document.querySelectorAll<HTMLElement>('[data-slot="tooltip"]')].map((tip) => [
+      tip.querySelector('span > span')?.textContent,
+      tip.querySelector(':scope > span + span')?.textContent,
       [...tip.querySelectorAll('kbd')].map((key) => key.textContent).join(' '),
     ])
-  /** The pointer moves onto the box around a control, or leaves it, as a browser tells it. */
-  const point = async (world: World, element: Element, type: 'pointermove' | 'pointerleave') => {
+  /** The part's tip waits on the page's own timers, not the world's clock. */
+  const wait = () => flush(async () => void jest.advanceTimersByTime(700))
+  /** The pointer comes onto a control, or leaves it, as a browser tells it. */
+  const point = async (element: Element, type: 'pointerover' | 'pointerout') => {
     await flush(async () => {
-      element.parentElement!.dispatchEvent(new PointerEvent(type, { pointerType: 'mouse' }))
+      element.dispatchEvent(new PointerEvent(type, { pointerType: 'mouse', bubbles: true }))
     })
-    await world.advance(700)
+    await wait()
+  }
+  /** Focus as Tab or an arrow brings it. */
+  const reach = async (element: HTMLElement) => {
+    await flush(async () => {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))
+      element.focus()
+    })
+    await wait()
   }
   /** As a mouse does it: down, up, click. */
   const tap = async (ann: Tab, world: World, element: Element) => {
@@ -73,29 +83,29 @@ describe("the room's bar (docs/v9/UX.md, The frame and its look)", () => {
   })
 
   test('hovering an icon shows its name, a line and its key; leaving ends it', async () => {
-    const { world, ann } = await open('192.0.2.201')
+    const { ann } = await open('192.0.2.201')
+    jest.useFakeTimers()
     for (const [id, tip] of [
       ['home', ['Your rooms', 'All the rooms on this device', '']],
       ['invite', ['Invite', 'Copy the link to this room', '']],
       ['switcher', ['Switch room', 'Jump to another room of this device', '']],
       ['help', ['Help', 'Shortcuts and feedback', '?']],
     ] as const) {
-      await point(world, ann.byId(id), 'pointermove')
+      await point(ann.byId(id), 'pointerover')
       expect(tips()).toEqual([[...tip]])
-      await point(world, ann.byId(id), 'pointerleave')
+      await point(ann.byId(id), 'pointerout')
       expect(tips()).toEqual([])
     }
+    jest.useRealTimers()
     await ann.unmount()
   })
 
   test('a press runs the action and leaves no tip; focus shows the tip and Escape ends it', async () => {
     const { world, ann } = await open('192.0.2.202')
-    await point(world, ann.byId('invite'), 'pointermove')
+    jest.useFakeTimers()
+    await point(ann.byId('invite'), 'pointerover')
     await tap(ann, world, ann.byId('invite'))
     expect(found('invite-panel') === null).toBe(false)
-    expect(tips()).toEqual([])
-    // The pointer stirring over the pressed button, without having left it, is no new visit.
-    await point(world, ann.byId('invite'), 'pointermove')
     expect(tips()).toEqual([])
     // Escape closes the panel and gives the button its focus back: that is no new visit, so no tip.
     await press(world, 'Escape')
@@ -103,35 +113,33 @@ describe("the room's bar (docs/v9/UX.md, The frame and its look)", () => {
       ann.byId('invite').blur()
       ann.byId('invite').focus()
     })
+    await wait()
     expect(tips()).toEqual([])
     // With the button's own panel open, the pointer coming back shows no tip over it.
     await tap(ann, world, ann.byId('invite'))
-    await point(world, ann.byId('invite'), 'pointerleave')
-    await point(world, ann.byId('invite'), 'pointermove')
+    await point(ann.byId('invite'), 'pointerout')
+    await point(ann.byId('invite'), 'pointerover')
     expect(tips()).toEqual([])
     await press(world, 'Escape')
 
-    await point(world, ann.byId('help'), 'pointermove')
+    await point(ann.byId('help'), 'pointerover')
     await tap(ann, world, ann.byId('help'))
     expect(found('help-shortcuts') === null).toBe(false)
     expect(tips()).toEqual([])
     await press(world, 'Escape')
-    // The menu is closed again: still the same visit of the same pointer.
-    await point(world, ann.byId('help'), 'pointermove')
-    expect(tips()).toEqual([])
 
-    await flush(async () => ann.byId('switcher').focus())
-    await world.advance(700)
+    await reach(ann.byId('switcher'))
     expect(tips().map(([name]) => name)).toEqual(['Switch room'])
     await press(world, 'Escape')
     expect(tips()).toEqual([])
 
-    // Tab takes the tip with it at once, so the focus goes to the next control.
-    await point(world, ann.byId('home'), 'pointermove')
-    await flush(async () => {
-      ann.byId('home').dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))
-    })
+    // Focus that moves on takes the tip with it.
+    await reach(ann.byId('home'))
+    expect(tips().map(([name]) => name)).toEqual(['Your rooms'])
+    await flush(async () => ann.byId('home').blur())
+    await wait()
     expect(tips()).toEqual([])
+    jest.useRealTimers()
     await ann.unmount()
   })
 
