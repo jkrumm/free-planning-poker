@@ -45,7 +45,7 @@ Three theses for this promise; the row fixes the first.
 | Where | Words | Evidence |
 |-|-|-|
 | Hero title (9 words) | Free planning poker. Nobody sees a vote before the reveal. | the window under it |
-| Hero subline (24 words) | Not even your browser: until the cards turn, the server sends who voted, never what. No account, no round limits. | the log beside the felt |
+| Hero subline (21 words) | Not even your browser gets the others' cards until they turn. For your next refinement, with no account and no round limits. | the log beside the felt |
 | Hero action | Start planning | the header's action, the same words |
 | Facts | 0 cards before the reveal; version 1's users and estimates; AGPLv3 | the capture; v1-figures.ts; the licence |
 | Section 2 | Two functions decide what leaves the server. | project.ts, read at build time |
