@@ -2,9 +2,9 @@
 title: "Free Planning Poker vs Planning Poker Online"
 description: "Planning Poker Online caps a free game at 9 rounds and 5 issues and sells history. Free Planning Poker has no cap. Every fact dated and linked."
 published: 2026-11-22
-updated: 2026-12-09
+updated: 2026-12-11
 draft: false
-checked: 2026-12-09
+checked: 2026-12-11
 tool:
   name: "Planning Poker Online"
   url: "https://planningpokeronline.com/"
@@ -14,8 +14,9 @@ facts:
   - topic: "Rounds per game"
     claim: "The free Basic plan is \"$0\" and \"Free with limits\": \"9 voting rounds per game\"."
     source: "https://planningpokeronline.com/pricing/"
-    read: 2026-12-09
+    read: 2026-12-11
     ahead: us
+    column: rounds
     ours: "No cap on rounds or rooms."
   - topic: "Issues per game"
     claim: "Basic allows \"5 voted issues per game\" and \"Import issues from CSV\"."
@@ -26,8 +27,9 @@ facts:
   - topic: "Players"
     claim: "\"Unlimited players\" on Basic."
     source: "https://planningpokeronline.com/pricing/"
-    read: 2026-12-09
+    read: 2026-12-11
     ahead: them
+    column: seats
     ours: "30 players per room."
   - topic: "How long a game lasts"
     claim: "Basic includes \"Unlimited games for 6 weeks\" and \"Permanent game URLs\"."
@@ -50,8 +52,9 @@ facts:
   - topic: "Integrations"
     claim: "\"Integrate natively with Linear, or with any other project management tool by importing a CSV or pasting from your clipboard.\" \"For Jira, check out our dedicated plugin available on the Atlassian Marketplace.\""
     source: "https://planningpokeronline.com/pricing/"
-    read: 2026-12-09
+    read: 2026-12-11
     ahead: them
+    column: ahead
     ours: "No tracker integration at launch. A topic can carry a ticket key or link, and the queue takes a pasted list or a CSV export."
   - topic: "Certifications"
     claim: "The home page shows the badges \"ISO 27001: Certified\" and \"GDPR: Compliant\"."
@@ -59,6 +62,27 @@ facts:
     read: 2026-12-09
     ahead: them
     ours: "No certificate. The room sets no cookie and stores no name in any record."
+  - topic: "Sign-up"
+    claim: "Its new-game page asks for a \"Game name\" and a deck, and for no account."
+    source: "https://planningpokeronline.com/new-game/"
+    read: 2026-12-11
+    ahead: even
+    column: account
+    ours: "No account exists."
+  - topic: "Ads"
+    claim: "The pricing page says nothing about ads on any plan."
+    source: "https://planningpokeronline.com/pricing/"
+    read: 2026-12-11
+    ahead: even
+    column: ads
+    ours: "No ads."
+  - topic: "Cookies and tracking"
+    claim: "\"We use our own cookies and third-party cookies to improve our services by analyzing your browsing habits.\""
+    source: "https://planningpokeronline.com/new-game/"
+    read: 2026-12-11
+    ahead: us
+    column: cookies
+    ours: "We set no cookie, and no third-party tracker runs."
 questions:
   - question: "Is Planning Poker Online free?"
     answer: "Its Basic plan is $0 with limits: 9 voting rounds and 5 voted issues per game, and games last six weeks. Premium is $30 per facilitator per month, as read on 2026-12-09."

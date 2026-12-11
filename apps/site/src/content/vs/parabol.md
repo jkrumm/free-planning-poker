@@ -2,9 +2,9 @@
 title: "Free Planning Poker vs Parabol Sprint Poker"
 description: "Parabol is a meeting suite with Jira, GitHub and GitLab sync, free for 2 teams. Free Planning Poker is one room, no account. Every fact dated and linked."
 published: 2026-11-22
-updated: 2026-12-09
+updated: 2026-12-11
 draft: false
-checked: 2026-12-09
+checked: 2026-12-11
 tool:
   name: "Parabol"
   url: "https://www.parabol.co/"
@@ -15,8 +15,9 @@ facts:
   - topic: "Free plan limits"
     claim: "Starter: \"Free, for up to 2 teams\", \"Up to 10 Meetings per Month\", \"Unlimited Users\", \"30 Days of Meeting History\"."
     source: "https://www.parabol.co/pricing/"
-    read: 2026-12-09
+    read: 2026-12-11
     ahead: us
+    column: rounds
     ours: "No cap on rooms, sessions or rounds, and no limit on the days a room is kept."
   - topic: "Price of the paid plan"
     claim: "Team: \"$8 per active user per month\"."
@@ -27,8 +28,9 @@ facts:
   - topic: "Integrations"
     claim: "\"All features available on the free plan, including integrations.\" \"Search for stories or issues from Jira, GitHub and GitLab\", and \"Estimates automatically sync back to the backlog tool they were pulled from\", into the field in Jira or the comment or label in GitHub or GitLab that you choose."
     source: "https://www.parabol.co/agile/sprint-poker/"
-    read: 2026-12-09
+    read: 2026-12-11
     ahead: them
+    column: ahead
     ours: "No tracker integration at launch. The topic queue takes a pasted list or a CSV export."
   - topic: "Scales"
     claim: "Built-in scales for \"the Fibonacci sequence, 5 fingers and t-shirt sizes\", all with a Question card and a Pass card, custom scales, and formats with multiple dimensions such as WSJF."
@@ -60,6 +62,34 @@ facts:
     read: 2026-12-09
     ahead: even
     ours: "AGPL-3.0, with the repository public."
+  - topic: "Sign-up"
+    claim: "The buttons \"Try Sprint Poker for Free\" and \"Get Parabol for Free\" lead to its create-account page."
+    source: "https://www.parabol.co/agile/sprint-poker/"
+    read: 2026-12-11
+    ahead: us
+    column: account
+    ours: "No account exists."
+  - topic: "Ads"
+    claim: "The pricing page says nothing about ads on any plan."
+    source: "https://www.parabol.co/pricing/"
+    read: 2026-12-11
+    ahead: even
+    column: ads
+    ours: "No ads."
+  - topic: "Cookies and tracking"
+    claim: "\"Do we use 'cookies'? Yes.\" \"We do allow third-party behavioral tracking.\""
+    source: "https://www.parabol.co/privacy/"
+    read: 2026-12-11
+    ahead: us
+    column: cookies
+    ours: "We set no cookie, and no third-party tracker runs."
+  - topic: "Players on the free plan"
+    claim: "\"Unlimited Users\". The page counts the users of a team, not the people in one meeting."
+    source: "https://www.parabol.co/pricing/"
+    read: 2026-12-11
+    ahead: them
+    column: seats
+    ours: "30 players per room."
 questions:
   - question: "Is Parabol Sprint Poker free?"
     answer: "Its Starter plan is free for up to 2 teams, with up to 10 meetings a month and 30 days of history, as read on 2026-12-09. Team is $8 per active user per month."

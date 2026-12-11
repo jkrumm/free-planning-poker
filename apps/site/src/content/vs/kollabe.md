@@ -2,9 +2,9 @@
 title: "Free Planning Poker vs Kollabe"
 description: "Kollabe is free with no signup for 10 people per room and 4 planning poker meetings a month. Free Planning Poker has neither cap. Every fact dated and linked."
 published: 2026-11-22
-updated: 2026-12-09
+updated: 2026-12-11
 draft: false
-checked: 2026-12-09
+checked: 2026-12-11
 tool:
   name: "Kollabe"
   url: "https://kollabe.com/"
@@ -14,8 +14,9 @@ facts:
   - topic: "Players on the free plan"
     claim: "Free: \"Team Members: Up to 10 participants\" in the comparison table, \"10 team members per room\" on the card."
     source: "https://kollabe.com/pricing"
-    read: 2026-12-09
+    read: 2026-12-11
     ahead: us
+    column: seats
     ours: "30 players per room."
   - topic: "Players above that"
     claim: "\"Our large team feature allows you to invite up to 500 users in a single room.\" The page ties this to no plan. Its paid plan cards list \"Unlimited participants\" (Planning Poker Only) and \"Unlimited team members\" (Premium)."
@@ -26,8 +27,9 @@ facts:
   - topic: "Meetings per month"
     claim: "Free: \"Planning Poker Meetings: Up to 4 per month\". Premium: \"Unlimited meetings\"."
     source: "https://kollabe.com/pricing"
-    read: 2026-12-09
+    read: 2026-12-11
     ahead: us
+    column: rounds
     ours: "No cap on rooms or sessions."
   - topic: "Voting rounds"
     claim: "\"Voting Rounds: Unlimited\" on both Free and Premium."
@@ -38,8 +40,9 @@ facts:
   - topic: "Sign-up"
     claim: "Free plan button: \"Start Free\", \"No signup required\". \"Guests can join without needing to create an account.\""
     source: "https://kollabe.com/planning-poker"
-    read: 2026-12-09
+    read: 2026-12-11
     ahead: even
+    column: account
     ours: "No account exists."
   - topic: "Meeting history"
     claim: "Free: \"Meeting History: 7 days\". Premium: \"Unlimited\"."
@@ -56,8 +59,9 @@ facts:
   - topic: "Tracker integrations"
     claim: "The Planning Poker Only and Premium cards list \"Jira, GitHub, Azure DevOps & Linear\"."
     source: "https://kollabe.com/pricing"
-    read: 2026-12-09
+    read: 2026-12-11
     ahead: them
+    column: ahead
     ours: "No tracker integration at launch."
   - topic: "Estimates written back"
     claim: "\"Import your issues from Jira, GitHub, Azure DevOps, or Linear, and have the estimates automatically synced back.\""
@@ -74,9 +78,17 @@ facts:
   - topic: "Ads"
     claim: "\"Scale seamlessly with your team when you're ready, all without any ads.\" The sentence names no plan."
     source: "https://kollabe.com/planning-poker"
-    read: 2026-12-09
+    read: 2026-12-11
     ahead: even
+    column: ads
     ours: "No ads."
+  - topic: "Cookies and tracking"
+    claim: "\"We use persistent cookies.\" \"We partner with Microsoft Clarity and Microsoft Advertising to capture how you use and interact with our website through behavioral metrics, heatmaps, and session replay\"."
+    source: "https://kollabe.com/privacy"
+    read: 2026-12-11
+    ahead: us
+    column: cookies
+    ours: "We set no cookie, and no third-party tracker runs."
 questions:
   - question: "Is Kollabe free?"
     answer: "It has a free plan with no signup: up to 10 participants per room, up to 4 planning poker meetings per month and 7 days of meeting history, as read on 2026-12-09. Paid plans start at $12 per space per month."

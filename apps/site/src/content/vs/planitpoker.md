@@ -2,9 +2,9 @@
 title: "Free Planning Poker vs PlanITpoker"
 description: "PlanITpoker is free for 7 participants and charges $20 a month for more. Free Planning Poker seats 30 for nothing. Every fact dated and linked to its source."
 published: 2026-11-22
-updated: 2026-12-09
+updated: 2026-12-11
 draft: false
-checked: 2026-12-09
+checked: 2026-12-11
 tool:
   name: "PlanITpoker"
   url: "https://planitpoker.com/"
@@ -14,8 +14,9 @@ facts:
   - topic: "Players on the free plan"
     claim: "\"Free agile estimations for 7 participants\", \"Unlimited Rooms & Stories\"."
     source: "https://planitpoker.com/pricing/"
-    read: 2026-12-09
+    read: 2026-12-11
     ahead: us
+    column: seats
     ours: "30 players per room. No cap on rooms or rounds."
   - topic: "Price of the paid plan"
     claim: "\"PlanIT Premium\": \"$20/month\"."
@@ -26,14 +27,16 @@ facts:
   - topic: "Rooms above 30 players"
     claim: "Premium: \"Get unlimited participants on your rooms.\""
     source: "https://planitpoker.com/pricing/"
-    read: 2026-12-09
+    read: 2026-12-11
     ahead: them
+    column: ahead
     ours: "30 players per room, for everyone."
   - topic: "Sign-up"
     claim: "\"Start a quick play - no signup is required.\" \"You can also register for a free account to secure your rooms.\""
     source: "https://planitpoker.com/"
-    read: 2026-12-09
+    read: 2026-12-11
     ahead: even
+    column: account
     ours: "No account exists. A room can be locked with a password instead."
   - topic: "Importing stories"
     claim: "\"Add stories manually or import them via Jira XML or CSV files.\""
@@ -53,6 +56,27 @@ facts:
     read: 2026-12-09
     ahead: them
     ours: "This page states no user count."
+  - topic: "Rooms and stories"
+    claim: "The free plan lists \"Unlimited Rooms & Stories\"."
+    source: "https://planitpoker.com/pricing/"
+    read: 2026-12-11
+    ahead: even
+    column: rounds
+    ours: "No cap on rooms or rounds."
+  - topic: "Ads"
+    claim: "The pricing page says nothing about ads on either plan."
+    source: "https://planitpoker.com/pricing/"
+    read: 2026-12-11
+    ahead: even
+    column: ads
+    ours: "No ads."
+  - topic: "Cookies and tracking"
+    claim: "\"PlanITpoker uses cookies to save user sessions so it is not necessary to login each time.\" Its analytics, Plausible, \"doesn't use cookies\"."
+    source: "https://planitpoker.com/privacy/"
+    read: 2026-12-11
+    ahead: us
+    column: cookies
+    ours: "We set no cookie, and no third-party tracker runs."
 questions:
   - question: "How many people can join a free PlanITpoker room?"
     answer: "Its pricing page of 2026-12-09 says the free plan is for 7 participants. Premium is $20 per month and removes the limit."

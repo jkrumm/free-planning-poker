@@ -4,7 +4,7 @@ Read on reach from `apps/site/AGENTS.md`: the rules for the site's comparisons, 
 
 ## The comparisons
 
-`src/content/vs` holds at most five drafts (`src/lib/vs.test.ts`). The frontmatter is `vsSchema`: the tool and its `origins` (the address prefixes that count as its own pages), `checked`, and `facts`, each with a claim, its `source`, the day it was `read`, `ours` and who is `ahead`. Read every fact on the day from the tool's own page (`agw web read <url> --ask ...`), never from memory or `docs/v9/research`; the body repeats no fact the table lacks. Our side is what 9.0.0 does per `docs/v9/UX.md`, no planned feature; no logo, no screenshot. Before publishing, re-read every source and move `checked`, `updated` and each `read` together.
+`src/content/vs` holds at most seven pages (`src/lib/vs.test.ts`). The landing page's table takes the source and the day of each cell from the one fact per page that names its `column` (`vsColumns`), so those facts are read on the same day as our own cells (`src/data/compare-ours.ts`). The frontmatter is `vsSchema`: the tool and its `origins` (the address prefixes that count as its own pages), `checked`, and `facts`, each with a claim, its `source`, the day it was `read`, `ours` and who is `ahead`. Read every fact on the day from the tool's own page (`agw web read <url> --ask ...`), never from memory or `docs/v9/research`; the body repeats no fact the table lacks. Our side is what 9.0.0 does per `docs/v9/UX.md`, no planned feature; no logo, no screenshot. Before publishing, re-read every source and move `checked`, `updated` and each `read` together.
 
 ## The glossary
 
