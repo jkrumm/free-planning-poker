@@ -39,6 +39,8 @@ const INK = { light: 'var(--quiet)', dark: 'var(--quiet)' }
 
 /** The height of the chart over the table, and of its box with the room under it. */
 const CHART = { plot: 72, box: 88 }
+/** What the panel's padding takes off its width on the chart's two sides. */
+const CHART_INSET = 24
 
 type Drawn = {
   readonly bars: readonly Bar[]
@@ -46,17 +48,30 @@ type Drawn = {
   readonly most: number
   readonly label: string
   readonly votes: string
+  /**
+   * The chart's width before the browser measures it: a server render (the landing page's still tables) would else
+   * draw 640 wide and scale the axis labels down into the box.
+   */
+  readonly width: number
 }
 
 /**
  * The distribution on the deck's scale. While it waits for the reveal (`idle`) its ticks are blank: no value of the
  * deck stands in the page outside the hand before the reveal (the room's privacy check).
  */
-function Distribution({ bars, most, label, votes, idle }: Drawn & { readonly idle: boolean }) {
+function Distribution({
+  bars,
+  most,
+  label,
+  votes,
+  width,
+  idle,
+}: Drawn & { readonly idle: boolean }) {
   return (
     <Bars
       label={label}
       height={CHART.plot}
+      initialSize={{ width }}
       data={bars}
       x={{ value: (bar) => bar.label, tickFormat: (tick) => (idle ? '' : String(tick)) }}
       y={{ domain: [0, most] }}
@@ -103,6 +118,7 @@ export function ResultPanel({
   result,
   messages,
   place,
+  size,
   decided,
   roundNo,
   elapsed,
@@ -175,6 +191,7 @@ export function ResultPanel({
     most: Math.max(1, ...result.groups.map((group) => group.count)),
     label: words.votesPerCard,
     votes: words.votes,
+    width: size.w - CHART_INSET,
   }
   // The foot, one line: the average, then the line in words. The cards on offer stand on the buttons under the
   // table. While the reveal plays it arrives with the outcome on the felt, once the chart stands: no line names a
