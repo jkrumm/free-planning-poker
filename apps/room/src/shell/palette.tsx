@@ -42,7 +42,7 @@ export function RoomPalette(props: {
   }, [onBound])
   const commands = defineCommands(
     Object.fromEntries([
-      // The rail's keys (panel-rail/rail.tsx): P, T, I and S open a panel, backslash closes it. Below 700 px each opens
+      // The rail's keys (use-rail.tsx names them in the tips): P, T, I and S open a panel, backslash closes it. Below 700 px each opens
       // its sheet.
       [
         'room.people',

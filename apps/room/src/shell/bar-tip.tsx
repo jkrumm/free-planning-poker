@@ -9,8 +9,6 @@ export type BarTipProps = {
   readonly name: string
   readonly line: string
   readonly shortcut?: string
-  /** Which side of the control the tip opens on; below it by default, left of an icon at the screen's edge. */
-  readonly side?: 'bottom' | 'left'
 }
 
 /**

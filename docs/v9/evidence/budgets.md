@@ -41,8 +41,8 @@ Measured on 2026-12-07 on the development host.
 
 | Budget | Now | Limit | Headroom |
 |-|-|-|-|
-| Room entry JavaScript (2026-12-09, small shared modules merged into one chunk, `apps/room/vite.config.ts`; 153.33 kB before) | 165.73 kB | 180 kB | 14.27 kB |
-| Room JavaScript before the first seat (2026-12-09, the phone frame, counted, and the merged chunk; 299.71 kB before) | 292.54 kB | 300 kB | 7.46 kB |
+| Room entry JavaScript (2026-12-11, the rail is basalt-ui's `PanelRail`, modules shared by 15 and more merged, `apps/room/vite.config.ts`) | 164.06 kB | 180 kB | 15.94 kB |
+| Room JavaScript before the first seat (2026-12-11, the same build; 300.97 kB with the merge at 16) | 298.62 kB | 300 kB | 1.38 kB |
 | Site JavaScript, largest page (landing, with analytics) | 7.42 kB | 12 kB | 4.58 kB |
 | Site JavaScript, every other page | 3.56 kB at most | 12 kB | 8.44 kB |
 

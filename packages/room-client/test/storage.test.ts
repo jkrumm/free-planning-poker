@@ -40,7 +40,6 @@ describe('adopting v1', () => {
       theme: 'system',
       language: null,
       panel: null,
-      panelWidth: null,
       notices: true,
     })
     expect(store.deviceId()).toBe(V1.userId)
@@ -70,7 +69,6 @@ describe('adopting v1', () => {
       theme: 'dark',
       language: 'de',
       panel: null,
-      panelWidth: null,
       notices: true,
     })
     open(storage).recent.remove('team-alpha')
@@ -100,7 +98,6 @@ describe('adopting v1', () => {
       theme: 'dark',
       language: 'fr',
       panel: null,
-      panelWidth: null,
       notices: true,
     })
     store.prefs.set({ ...store.prefs.get(), haptics: false })
@@ -260,7 +257,7 @@ describe('what is kept', () => {
 
 describe('the panel a device remembers', () => {
   test('a new device has the rail closed and no width', () => {
-    expect(open().prefs.get()).toMatchObject({ panel: null, panelWidth: null })
+    expect(open().prefs.get()).toMatchObject({ panel: null })
   })
 
   test('prefs of schema 1 or 2 read with both absent', () => {
@@ -271,7 +268,6 @@ describe('the panel a device remembers', () => {
       expect(open(storage).prefs.get()).toMatchObject({
         sound: true,
         panel: null,
-        panelWidth: null,
       })
     }
   })
@@ -291,9 +287,9 @@ describe('the panel a device remembers', () => {
   test('a written panel and width survive a reload', () => {
     const storage = memoryStorage()
     const store = open(storage)
-    store.prefs.set({ ...store.prefs.get(), panel: 'topics', panelWidth: 480 })
-    expect(json(storage, 'fpp:v9:prefs')).toMatchObject({ v: 5, panel: 'topics', panelWidth: 480 })
-    expect(open(storage).prefs.get()).toMatchObject({ panel: 'topics', panelWidth: 480 })
+    store.prefs.set({ ...store.prefs.get(), panel: 'topics' })
+    expect(json(storage, 'fpp:v9:prefs')).toMatchObject({ v: 5, panel: 'topics' })
+    expect(open(storage).prefs.get()).toMatchObject({ panel: 'topics' })
   })
 })
 

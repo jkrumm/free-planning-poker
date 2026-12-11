@@ -61,7 +61,8 @@ const crossing = (a: Box, b: Box): number =>
 /** How an open panel stands: it pushes the stage, it floats over it, or none is open. */
 const dockingOf = (page: Page): Promise<string | null> =>
   page.evaluate(
-    () => document.querySelector('[data-testid="panel"]')?.getAttribute('data-docking') ?? null,
+    () =>
+      document.querySelector('[data-slot="panel-rail-panel"]')?.getAttribute('data-state') ?? null,
   )
 
 /** Resolves once the stage has stood still for ten frames: the panel's slide has ended. */
@@ -187,14 +188,9 @@ async function cardPlace(page: Page) {
   const panel = await dockingOf(page)
   // The stage ends at a panel that pushes it, else at the rail's column.
   const end =
-    panel === 'push'
-      ? await boxOf(page, 'panel')
-      : await page.evaluate(() => {
-          const rail = document.querySelector('[data-testid="rail"]')?.closest('aside')
-          if (rail === null || rail === undefined) return null
-          const { x, y, width, height } = rail.getBoundingClientRect()
-          return { x, y, width, height }
-        })
+    panel === 'docked'
+      ? await page.locator('[data-slot="panel-rail-panel"]').boundingBox()
+      : await page.locator('[data-slot="panel-rail-strip"]').boundingBox()
   if (card === null || felt === null || end === null) return null
   return {
     top: Math.round(card.y),
@@ -222,14 +218,14 @@ for (const width of MATRIX) {
       }
       const closed = await cardPlace(page)
       expect.soft(closed, `${cell}: the result or Votes card stands in the stage`).not.toBeNull()
-      await page.getByTestId('open-panel').first().click()
-      await page.getByTestId('panel').waitFor()
+      await page.locator('[data-slot="panel-rail-strip"] button').first().click()
+      await page.locator('[data-slot="panel-rail-panel"]').waitFor()
       await settled(page)
       await holds(page, `${cell}, panel open`, name)
       const open = await cardPlace(page)
       expect.soft(open, `${cell}: the card stays when the panel opens`).toEqual(closed)
-      await page.getByTestId('panel-close').click()
-      await page.getByTestId('panel').waitFor({ state: 'detached' })
+      await page.locator('[data-slot="panel-rail-close"]').click()
+      await page.locator('[data-slot="panel-rail-panel"]').waitFor({ state: 'detached' })
       await settled(page)
       expect
         .soft(await cardPlace(page), `${cell}: the card is back where it was when the panel closes`)

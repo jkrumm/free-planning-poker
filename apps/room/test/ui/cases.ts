@@ -232,7 +232,7 @@ const INSIGHTS_STATES = [
 ] as const
 
 /**
- * The panel rail (shell/panel-rail): closed, as on a new device, and each of its panels open as the device remembers it
+ * The panel rail (basalt-ui's PanelRail, shell/use-rail.tsx): closed, as on a new device, and each of its panels open as the device remembers it
  * (fixtures.ts stores the panel). From 1280 px an open panel pushes the table; under 700 px no rail is drawn.
  */
 const RAIL_STATES = ['closed', 'people', 'topics', 'insights', 'settings'] as const

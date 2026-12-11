@@ -34,12 +34,9 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `help` | button in the bar from 700 px of room width and in the phone frame: open Shortcuts and Send feedback |
 | `help-shortcuts` | its item: open the command palette |
 | `help-feedback` | its item: open the feedback panel |
-| `bar-tip` | the tip of an icon in the bar or of the rail's icons, on hover and keyboard focus: its name, a line and its key |
-| `rail`, `open-panel` | the icon rail on the right, from 700 px of room width; its buttons carry `data-panel`; `open-panel` is its button that opens a panel (`aria-pressed` while it is open), `data-panel` the panel |
-| `rail-badge` | the count on a rail button: spectators on People, topics without a final value on Topics; `data-count` is the number, absent at zero |
+| `bar-tip` | the tip of an icon in the bar, on hover and keyboard focus: its name, a line and its key |
+| `open-panel` | a rail button that opens a panel, from 700 px of room width; `data-panel` is the panel, `aria-pressed` while it is open |
 | `open-palette` | menu item: open the command palette |
-| `panel` | the open rail panel, from 700 px; `data-panel` is the panel (`people`, `topics`, `insights`, `settings`, `feedback`), `data-docking` is `push` (beside the table, from 1280 px) or `float` (over it) |
-| `panel-title`, `panel-close` | the open rail panel's title and its close button |
 | `panel-sheet` | below 700 px the Room sheet (`data-rests`: the points it was given), or the feedback form's sheet |
 | `sheet-segment` | a segment of the Room sheet (`aria-selected`); `data-segment` is `people`, `result`, `topics` or `insights` |
 | `sheet-primary` | the Room sheet's footer: the dock's next step again, as its one button |
@@ -232,3 +229,13 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `insights-wins` | the card with the bars of how often each card was the final value; `data-cards` is how many cards won |
 | `insights-votes` | the votes per round; `data-votes` is the votes of every round |
 | `insights-spectators` | the spectators per round; `data-count` is the spectators of every round |
+
+## The panel rail
+
+From 700 px of room width the rail and its panel are basalt-ui's `PanelRail`. Its buttons take the ids above; the rest is found by the part's slots.
+
+- The icons: `[data-slot=panel-rail-strip] button`, each with `data-panel` (`people`, `topics`, `insights`, `settings`).
+- A count on an icon (spectators on People, topics without a final value on Topics): `[data-slot=panel-rail-badge]` beside the button, absent at zero.
+- The open panel: `[data-slot=panel-rail-panel]` with `data-panel` (those four or `feedback`) and `data-state` `docked` (beside the table, from 1280 px) or `overlay` (over it).
+- Its title and close button: `[data-slot=panel-rail-title]`, `[data-slot=panel-rail-close]`.
+- An icon's tip: `[data-slot=tooltip]`.

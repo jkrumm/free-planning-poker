@@ -121,14 +121,17 @@ const take = async (seat: Seat) => {
   if ((seat.page.viewportSize()?.width ?? RAIL_PX) >= RAIL_PX) await openPanel(seat.page, 'people')
 }
 
-/** The room width from which the rail stands (apps/room/src/shell/panel-rail/panel-store.ts). */
+/** The room width from which the rail stands (apps/room/src/shell/layout.ts). */
 const RAIL_PX = 700
+
+/** The icons of the rail, basalt-ui's PanelRail (TESTIDS.md, The panel rail). */
+export const RAIL = '[data-slot=panel-rail-strip]'
 
 /** Opens a panel with its rail icon (from 700 px of room width), unless it is open already. */
 export const openPanel = async (page: Page, panel: string) => {
-  const icon = page.locator(`[data-testid=rail] [data-panel=${panel}]`)
+  const icon = page.locator(`${RAIL} [data-panel=${panel}]`)
   if ((await icon.getAttribute('aria-pressed')) !== 'true') await icon.click()
-  await expect(page.locator(`[data-testid=panel][data-panel=${panel}]`)).toBeVisible()
+  await expect(page.locator(`[data-slot=panel-rail-panel][data-panel=${panel}]`)).toBeVisible()
 }
 
 export const test = base.extend<Fixtures>({
@@ -217,7 +220,7 @@ export const unfoldSettings = async (page: Page, group: 'room' | 'device') => {
 
 /** Closes the settings: the rail goes back to the People panel, a sheet closes with Escape. */
 export const closeSettings = async (page: Page) => {
-  if ((await page.getByTestId('rail').count()) > 0) await openPanel(page, 'people')
+  if ((await page.locator(RAIL).count()) > 0) await openPanel(page, 'people')
   else await page.keyboard.press('Escape')
   await expect(page.getByTestId('settings-sheet')).toHaveCount(0)
 }

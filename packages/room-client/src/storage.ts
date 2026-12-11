@@ -41,8 +41,6 @@ export type Prefs = {
   readonly language: string | null
   /** The side panel open on this device, its id, or `null`; a link's own panel is not written here. */
   readonly panel: string | null
-  /** The width the side panel was dragged to, in px; `null` is the default width. */
-  readonly panelWidth: number | null
   /** A toast when somebody joins, leaves or is removed. */
   readonly notices: boolean
 }
@@ -55,7 +53,6 @@ export const DEFAULT_PREFS: Prefs = {
   theme: 'system',
   language: null,
   panel: null,
-  panelWidth: null,
   notices: true,
 }
 
@@ -123,9 +120,6 @@ const parseProfile = (raw: Raw): Profile | undefined => {
     : undefined
 }
 
-const positive = (value: unknown): number | null =>
-  typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null
-
 const parsePrefs = (raw: Raw): Prefs => ({
   sound: typeof raw['sound'] === 'boolean' ? raw['sound'] : DEFAULT_PREFS.sound,
   calm: typeof raw['calm'] === 'boolean' ? raw['calm'] : DEFAULT_PREFS.calm,
@@ -133,7 +127,6 @@ const parsePrefs = (raw: Raw): Prefs => ({
   theme: raw['theme'] === 'light' || raw['theme'] === 'dark' ? raw['theme'] : 'system',
   language: typeof raw['language'] === 'string' ? raw['language'] : null,
   panel: typeof raw['panel'] === 'string' ? raw['panel'] : null,
-  panelWidth: positive(raw['panelWidth']),
   notices: typeof raw['notices'] === 'boolean' ? raw['notices'] : DEFAULT_PREFS.notices,
 })
 

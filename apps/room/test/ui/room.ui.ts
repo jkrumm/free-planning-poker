@@ -26,13 +26,13 @@ import { MODE, SHOTS_DIR } from './paths.ts'
  */
 const COMPARISON = { threshold: 0.2, maxDiffPixels: 0 }
 
-/** The rail stands from this width of the room's frame (shell/panel-rail/panel-store.ts); below it panels are sheets. */
+/** The rail stands from this width of the room's frame (shell/layout.ts); below it panels are sheets. */
 const RAIL_PX = 700
 
 /** Opens a panel: its rail icon from 700 px, below that the Room sheet at full, as its key opens it. */
 async function openPanel(page: Page, item: Case, panel: string) {
   if (item.width >= RAIL_PX) {
-    await page.locator(`[data-testid="rail"] [data-panel="${panel}"]`).click()
+    await page.locator(`[data-slot="panel-rail-strip"] [data-panel="${panel}"]`).click()
     return
   }
   await expect(page.getByTestId('room')).toHaveAttribute('data-keys', 'ready')
@@ -233,7 +233,7 @@ async function capture(page: Page, item: Case, path: string) {
   const panel = PANEL_OF(item)
   if (panel !== undefined) {
     // The panel's own box, as far as it is in the viewport (the 200-topic queue is taller than any screen).
-    const card = page.locator(`[data-testid="panel"][data-panel="${panel}"]`)
+    const card = page.locator(`[data-slot="panel-rail-panel"][data-panel="${panel}"]`)
     const view = page.viewportSize()
     let box = await card.boundingBox()
     if (view !== null && box !== null && (box.y + box.height <= 0 || box.y >= view.height)) {
@@ -244,6 +244,8 @@ async function capture(page: Page, item: Case, path: string) {
     // The bar sticks over the top of the page: the panel's picture starts under it.
     const barBottom = await page
       .locator('[data-testid="room"] header')
+      // The bar comes first; the open panel has a header of its own.
+      .first()
       .evaluate((header) => header.getBoundingClientRect().bottom)
     const top = Math.max(box.y, barBottom)
     const bottom = Math.min(box.y + box.height, view.height)
@@ -312,8 +314,7 @@ async function expectOneScreen(page: Page, item: Case) {
   if (item.width !== 1280) return
   await page.getByTestId(name === 'insights' ? 'insights-rounds' : 'settings-room').waitFor()
   const hidden = await page
-    .getByTestId('panel')
-    .locator('[data-slot="scroll-area"]')
+    .locator('[data-slot="panel-rail-panel"] [data-slot="scroll-area"]')
     .evaluate((viewport) => viewport.scrollHeight - viewport.clientHeight)
   expect(hidden, 'the part of the panel below the screen, in px').toBeLessThanOrEqual(0)
 }
