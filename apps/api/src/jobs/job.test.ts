@@ -6,7 +6,7 @@ import { scheduledJob } from './job.ts'
 const HOUR = 3_600_000
 
 /** The job on a test clock, with what it reported. */
-const start = async (run: Effect.Effect<unknown, unknown>) => {
+const start = async <E>(run: Effect.Effect<unknown, E>) => {
   const reported: unknown[] = []
   const job = scheduledJob({
     name: 'test',

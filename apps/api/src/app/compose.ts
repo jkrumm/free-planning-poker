@@ -75,8 +75,8 @@ const compose = (env: Env, deps: Deps, health: Health) =>
         Effect.withSpan(SPAN.SHUTDOWN_FLUSH, { root: true }),
       ),
     )
-    yield* Effect.forkScoped(expiryJob({ now, failed: failed('expiry', 'sweep') }))
-    yield* Effect.forkScoped(rollupJob({ now, failed: failed('rollup', 'tick') }))
+    yield* Layer.build(expiryJob({ now, failed: failed('expiry', 'sweep') }))
+    yield* Layer.build(rollupJob({ now, failed: failed('rollup', 'tick') }))
     const clock = timerClock({
       now: deps.now,
       failed: (error) => telemetry.failure(error, { action: 'timer' }),
@@ -93,9 +93,7 @@ const compose = (env: Env, deps: Deps, health: Health) =>
       failed: failed('rooms', 'route'),
     })
     const tablesOpen = () => runtime?.stats().rooms ?? 0
-    yield* Effect.forkScoped(
-      tablesOpenJob({ now, tablesOpen, failed: failed('tables-open', 'sample') }),
-    )
+    yield* Layer.build(tablesOpenJob({ now, tablesOpen, failed: failed('tables-open', 'sample') }))
     const stats = postgresStats({
       run,
       now,

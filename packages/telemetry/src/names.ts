@@ -80,13 +80,20 @@ export const EVENT = {
 } as const
 export type EventName = (typeof EVENT)[keyof typeof EVENT]
 
+/** The background jobs of the API, as basalt-server's job runner names them. */
+export const JOB = {
+  EXPIRY: 'expiry',
+  ROLLUP: 'rollup',
+  TABLES_OPEN: 'tables-open',
+} as const
+
 export const SPAN = {
   /** One per command, continued from the frame's `traceparent` when it has one. */
   COMMAND: 'fpp.command',
-  /** One per run of a background job, a trace of its own; `job.<name>` as basalt-server's jobs name theirs. */
-  JOB_EXPIRY: 'job.expiry',
-  JOB_ROLLUP: 'job.rollup',
-  JOB_TABLES_OPEN: 'job.tables-open',
+  /** One per run of a background job, a trace of its own, made by basalt-server's job runner. */
+  JOB_EXPIRY: `job.${JOB.EXPIRY}`,
+  JOB_ROLLUP: `job.${JOB.ROLLUP}`,
+  JOB_TABLES_OPEN: `job.${JOB.TABLES_OPEN}`,
   /** The snapshot and history writes still waiting when the API shuts down. */
   SHUTDOWN_FLUSH: 'fpp.shutdown.flush',
 } as const

@@ -3,12 +3,11 @@
  * is only in the running processes, so every five minutes this one raises today's peak in `stat_daily` to what it runs.
  * A sample that finds Postgres away is dropped: a count taken now says nothing about a later minute.
  */
-import { SPAN } from '@fpp/telemetry/names'
-import * as Effect from 'effect/Effect'
-import * as Schedule from 'effect/Schedule'
+import { JOB } from '@fpp/telemetry/names'
 import { DbDefect, guarded } from '../db/resilience.ts'
 import { recordOpenTables } from '../db/rollups.ts'
 import { utcDay } from '../core/visitor.ts'
+import { scheduledJob } from './job.ts'
 
 const SAMPLE_EVERY = '5 minutes'
 
@@ -19,17 +18,17 @@ export type TablesOpenDeps = {
   readonly failed: (error: unknown) => void
 }
 
-/** One sample; a bug is reported and the next sample runs anyway. */
+/** One sample. */
 const sampleTablesOpen = (deps: TablesOpenDeps) =>
-  guarded(recordOpenTables({ day: utcDay(deps.now()), open: deps.tablesOpen() })).pipe(
-    Effect.withSpan(SPAN.JOB_TABLES_OPEN, { root: true }),
-    Effect.catch((error) =>
-      Effect.sync(() => {
-        if (error instanceof DbDefect) deps.failed(error.cause)
-      }),
-    ),
-  )
+  guarded(recordOpenTables({ day: utcDay(deps.now()), open: deps.tablesOpen() }))
 
-/** Samples at once, then every five minutes, until its scope closes. */
+/** Samples at once, then every five minutes, until its scope closes. A bug is reported, an outage is not. */
 export const tablesOpenJob = (deps: TablesOpenDeps) =>
-  sampleTablesOpen(deps).pipe(Effect.repeat(Schedule.spaced(SAMPLE_EVERY)), Effect.asVoid)
+  scheduledJob({
+    name: JOB.TABLES_OPEN,
+    every: SAMPLE_EVERY,
+    run: sampleTablesOpen(deps),
+    failed: (error) => {
+      if (error instanceof DbDefect) deps.failed(error.cause)
+    },
+  })
