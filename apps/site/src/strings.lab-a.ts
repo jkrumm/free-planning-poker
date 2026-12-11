@@ -10,21 +10,22 @@ const SOURCE = 'https://github.com/jkrumm/free-planning-poker'
 export const labA = {
   title: 'Nobody sees a vote before the reveal',
   description:
-    'Free planning poker where nobody sees a vote before the reveal, not even your browser: the server sends who voted, never what. No account, no round limits.',
+    "Free planning poker where nobody sees a vote before the reveal: not even your browser gets the others' cards until they turn. No account, no round limits.",
   start: strings.start,
   hero: {
     // Two sentences, each a line of its own on a wide page.
     title: 'Free planning poker.',
     claim: 'Nobody sees a vote before the reveal.',
     description:
-      'Not even your browser: until the cards turn, the server sends who voted, never what. For your next refinement, with no account and no round limits.',
+      "Not even your browser gets the others' cards until they turn. For your next refinement, with no account and no round limits.",
     note: landing.hero.friction,
   },
   // The hero's table and the messages beside it (components/landing-a/reveal.tsx).
   stage: {
     received: 'What this browser received',
     cards: 'cards received',
-    before: 'Seven votes are in and not one card has reached this page. Press Reveal on the table.',
+    before:
+      "Seven votes are in and no one else's card has reached this page. Press Reveal on the table.",
     after: 'One message, every card at once.',
     again: 'Play the round again',
     captured: 'Captured from a local room by this script',
@@ -32,7 +33,7 @@ export const labA = {
   },
   // The row under the hero. {users}, {estimations} and {day} are src/data/v1-figures.ts, filled in by the page.
   facts: {
-    cards: 'cards reach a browser before the reveal',
+    cards: 'cards of the others reach your browser before the reveal',
     captured: 'captured',
     estimations: 'estimates on version 1',
     users: 'people on version 1',
