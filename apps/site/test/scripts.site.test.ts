@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { allOutputs, outputRoot } from './output.ts'
+import { labVariants } from '../src/lib/lab.ts'
 import { allowlist } from './script-allowlist.ts'
 import { notAllowed, scriptsIn } from './scripts.ts'
 
@@ -63,6 +64,8 @@ test('every allowlist entry names its page and gives a reason', () => {
       'menu',
       'frame-regions',
       'button',
+      'arrive',
+      'stage',
       'page.astro_astro_type_script_index_0_lang',
     ].map((name) => `_astro/${name}.`),
     '_astro/umami.',
@@ -75,6 +78,10 @@ test('every allowlist entry names its page and gives a reason', () => {
       `${page}.html: <script>(function(){let e=[\`pointerover\`,\`focusin\`,\`touchstart\`]`,
       `${page}.html: <script>(function(){function e(t){"@babel/helpers - typeof"`,
       `${page}.html: <script type="module" src="/_astro/page.astro_astro_type_script_index_0_lang.`,
+    ]),
+    ...labVariants.flatMap((variant) => [
+      `lab/${variant}.html: <script>(function(){let e=[\`pointerover\`,\`focusin\`,\`touchstart\`]`,
+      `lab/${variant}.html: <script>(function(){function e(t){"@babel/helpers - typeof"`,
     ]),
     '.html: <script>(function(){var d=document.documentElement,a="data-theme",c=null,v;',
     '.html: <script>(function(){var d=document,r=d.documentElement,k="basalt:scheme"',

@@ -12,8 +12,9 @@ import { searchPath } from './docs.ts'
 import { siteOrigin } from './site.ts'
 import type { Target } from './target.ts'
 
-// The room app and the API share the origin (ARCHITECTURE.md, invariant 1); the sitemap never lists them.
-const notTheSite = /^\/(?:room|_room|api)(?:\/|$)/
+// The room app and the API share the origin (ARCHITECTURE.md, invariant 1); the sitemap never lists them, nor the landing
+// challengers under /lab (lib/lab.ts), which only the beta build holds.
+const notTheSite = /^\/(?:room|_room|api|lab)(?:\/|$)/
 
 const addressOf = (entry: IndexedEntry) => `/${entry.section}/${entry.id}`
 
