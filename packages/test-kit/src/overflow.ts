@@ -110,6 +110,19 @@ export function overflowFindings(
           findings.add(`${nameOf(element)}: "${shown}" is clipped in its control`)
       }
 
+      // Chrome can keep the scroll size of children that have since slid inwards by a transform (a table's cards after the
+      // viewport changed): a clipping box that reports more than it holds is laid out anew before it is believed.
+      if (
+        (clips(style.overflowX) || clips(style.overflowY)) &&
+        (element.scrollWidth > element.clientWidth + SLACK ||
+          element.scrollHeight > element.clientHeight + SLACK)
+      ) {
+        const was = element.style.paddingBottom
+        element.style.paddingBottom = '1px'
+        void element.getBoundingClientRect()
+        element.style.paddingBottom = was
+      }
+
       // The box's own content wider or, where it clips, taller than the box.
       const wide = element.scrollWidth > element.clientWidth + SLACK
       if (!control && element.clientWidth > 0 && wide && !scrolls(style.overflowX)) {
