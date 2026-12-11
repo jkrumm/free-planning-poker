@@ -154,7 +154,11 @@ export const within = (element: HTMLElement, id: string) =>
   element.querySelector<HTMLElement>(`[data-testid="${id}"]`)!
 
 /** A phone beside a laptop: the phone is the seat a test of the phone's sheet reads. */
-export const phoneBeside = async (block: number, query = '') => {
+export const phoneBeside = async (
+  block: number,
+  query = '',
+  seat: Partial<Pick<Parameters<typeof openSeat>[1], 'width' | 'height' | 'screen'>> = {},
+) => {
   const world = createWorld()
   const path = `/room/${ADDRESS}`
   const phone = await openSeat(world, {
@@ -162,6 +166,7 @@ export const phoneBeside = async (block: number, query = '') => {
     ip: `198.51.100.${block}`,
     profile: 'Ann',
     width: 360,
+    ...seat,
   })
   const ben = await openSeat(world, { path, ip: `198.51.100.${block + 1}`, profile: 'Ben' })
   const close = async () => {
@@ -171,9 +176,10 @@ export const phoneBeside = async (block: number, query = '') => {
   return { world, phone, ben, close }
 }
 
-/** The points the open Room sheet was given, and the segment that is selected in it. */
+/** The points the open Room sheet was given, the one it opened at and the segment that is selected in it. */
 export const sheetShown = () => ({
   rests: found('panel-sheet')?.dataset['rests'],
+  opens: found('panel-sheet')?.dataset['opens'],
   segment: document.querySelector<HTMLElement>(
     '[data-testid="sheet-segment"][aria-selected="true"]',
   )?.dataset['segment'],

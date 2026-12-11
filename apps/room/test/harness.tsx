@@ -210,11 +210,13 @@ export type Seat = {
 const measure = Object.getOwnPropertyDescriptor(Element.prototype, 'getBoundingClientRect')
   ?.value as (this: Element) => DOMRect
 HTMLElement.prototype.getBoundingClientRect = function getBoundingClientRect(this: HTMLElement) {
-  const width =
+  const seat =
     this.dataset['testid'] === 'room'
-      ? this.closest<HTMLElement>('[data-width]')?.dataset['width']
+      ? this.closest<HTMLElement>('[data-width]')?.dataset
       : undefined
-  return width === undefined ? measure.call(this) : new DOMRect(0, 0, Number(width), 800)
+  return seat === undefined
+    ? measure.call(this)
+    : new DOMRect(0, 0, Number(seat['width']), Number(seat['height']))
 }
 // A part that animates by the Web Animations API (the rail) waits for an end happy-dom never reports: with no
 // `animate` it finishes at once. A test about the motion puts its own in place.
@@ -262,6 +264,8 @@ export async function openSeat(
     readonly remember?: (store: LocalStore) => void
     /** The width of the room's container in px; 1280 by default, where the panel rail stands and pushes the table. */
     readonly width?: number
+    /** The height of the room's container in px; 800 by default. */
+    readonly height?: number
     /** A window the test turns: its shape and width, which the shell reads beside its box. None bounds nothing. */
     readonly screen?: {
       readonly read: () => {
@@ -394,6 +398,7 @@ export async function openSeat(
   })
   const container = document.createElement('div')
   container.dataset['width'] = String(options.width ?? 1280)
+  container.dataset['height'] = String(options.height ?? 800)
   document.body.append(container)
   const root: Root = createRoot(container)
   await act(async () => {

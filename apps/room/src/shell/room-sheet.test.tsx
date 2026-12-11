@@ -9,6 +9,9 @@ const { anywhere, cardOf, found, phoneBeside, sheetShown, stateOf, press } =
 beforeAll(registerDom)
 afterAll(unregisterDom)
 
+/** One list whatever opened the sheet; the entry decides only the rest it opens at. */
+const ALL = 'third half full'
+
 const segment = (id: string) =>
   document.querySelector<HTMLElement>(`[data-testid="sheet-segment"][data-segment="${id}"]`)!
 
@@ -26,7 +29,7 @@ describe('below 700 px one sheet holds the room: people, result, topics, insight
     expect(stateOf(room.phone)).toBe('revealed')
     expect(found('panel-sheet') === null).toBe(true)
     await room.phone.click(room.phone.byId('phone-outcome'))
-    expect(sheetShown()).toEqual({ rests: 'third half full', segment: 'result' })
+    expect(sheetShown()).toEqual({ rests: ALL, opens: 'third', segment: 'result' })
     expect(anywhere('result').textContent).toContain('5')
     expect(anywhere('panel-sheet').textContent).toContain('Test room')
     expect(
@@ -44,7 +47,7 @@ describe('below 700 px one sheet holds the room: people, result, topics, insight
     const popup = anywhere('panel-sheet')
     for (const id of ['topics', 'insights', 'people']) {
       await room.phone.click(segment(id))
-      expect(sheetShown()).toEqual({ rests: 'third half full', segment: id })
+      expect(sheetShown()).toEqual({ rests: ALL, opens: 'third', segment: id })
       expect(anywhere('panel-sheet') === popup).toBe(true)
     }
     expect(room.phone.byId('phone-dock').closest('[inert], [aria-hidden="true"]') === null).toBe(
@@ -58,12 +61,32 @@ describe('below 700 px one sheet holds the room: people, result, topics, insight
     await room.phone.click(cardOf(room.phone, '5'))
     await room.ben.click(cardOf(room.ben, '8'))
     await room.phone.click(room.phone.byId('phone-people'))
-    expect(sheetShown()).toEqual({ rests: 'half full', segment: 'people' })
+    expect(sheetShown()).toEqual({ rests: ALL, opens: 'half', segment: 'people' })
     expect(anywhere('panel-sheet').querySelectorAll('[data-testid=seat]')).toHaveLength(2)
     // The dock's own button keeps the suite's id; the sheet's is named for the sheet.
     expect(anywhere('panel-sheet').querySelector('[data-testid=reveal]') === null).toBe(true)
     await room.phone.click(anywhere('sheet-primary').querySelector('button')!)
     expect(stateOf(room.phone)).toBe('revealed')
+    await room.close()
+  })
+
+  test.each([
+    ['a third of the screen holds less than a row', { height: 640 }, 'half full', 'half', 111],
+    [
+      'the phone lies on its side',
+      {
+        width: 844,
+        screen: { read: () => ({ short: true, width: 844 }), watch: () => () => {} },
+      },
+      'full',
+      'full',
+      113,
+    ],
+  ] as const)('where %s the result opens higher', async (_why, screen, rests, opens, block) => {
+    const room = await phoneBeside(block, '', screen)
+    await reveal(room)
+    await room.phone.click(room.phone.byId('phone-outcome'))
+    expect(sheetShown()).toEqual({ rests, opens, segment: 'result' })
     await room.close()
   })
 
@@ -106,10 +129,10 @@ describe('what opens and closes the phone’s Room sheet', () => {
   test.each([
     ['topics', 'full', 125],
     ['insights', 'full', 127],
-    ['people', 'half full', 129],
-  ] as const)('a ?panel=%s link opens that segment at %s', async (id, rests, block) => {
+    ['people', 'half', 129],
+  ] as const)('a ?panel=%s link opens that segment at %s', async (id, opens, block) => {
     const room = await phoneBeside(block, `?panel=${id}`)
-    expect(sheetShown()).toEqual({ rests, segment: id })
+    expect(sheetShown()).toEqual({ rests: ALL, opens, segment: id })
     await press(room.world, 'Escape')
     expect(found('panel-sheet') === null).toBe(true)
     await room.close()
