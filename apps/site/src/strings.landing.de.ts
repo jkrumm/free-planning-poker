@@ -289,9 +289,18 @@ export const landingDe: LandingWords = {
         'Nein. Öffne einen Raum und teile den Link; jede Person tippt einen Namen. Mehr wird nicht gefragt.',
     },
     {
+      question: 'Muss mein Team etwas installieren?',
+      answer: 'Nein. Der Link öffnet sich in einem aktuellen Browser, am Laptop oder am Handy.',
+    },
+    {
       question: 'Kann ich einen Raum privat halten?',
       answer:
         'Ja. Sperre ihn mit einem Passwort. Der Einladungslink enthält das Passwort; wer nur die Nummer oder den Namen hat, muss es eingeben.',
+    },
+    {
+      question: 'Wer sieht die Stimmen?',
+      answer:
+        'Niemand, bis zum Aufdecken: Der Server hält jede Karte zurück. Der Verlauf speichert Karten nach Platznummer, nie nach Name.',
     },
   ],
   demo: {

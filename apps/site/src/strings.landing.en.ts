@@ -206,9 +206,18 @@ export const landing = {
         'No. Open a room and share the link; each person types a name. Nothing else is asked.',
     },
     {
+      question: 'Does my team have to install anything?',
+      answer: 'No. The link opens in a current browser, on a laptop or a phone.',
+    },
+    {
       question: 'Can I keep a room private?',
       answer:
         'Yes. Lock it with a password. The invite link carries the password; anyone with only the number or the name has to type it.',
+    },
+    {
+      question: 'Who sees the votes?',
+      answer:
+        'Nobody, until the reveal: the server holds every card back. The history keeps cards by seat number, never by name.',
     },
   ],
   // What the demo rooms show at their tables: the room's name and the topics it estimates.
