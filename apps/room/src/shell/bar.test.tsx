@@ -5,7 +5,7 @@ import { registerDom, unregisterDom } from '@fpp/test-kit/dom'
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
 const { ADDRESS, createWorld, openSeat } = await import('../../test/harness.tsx')
-const { anywhere, found, press } = await import('../../test/helpers.ts')
+const { anywhere, found, press, railPanel } = await import('../../test/helpers.ts')
 
 beforeAll(registerDom)
 afterAll(unregisterDom)
@@ -62,7 +62,7 @@ describe("the room's bar (docs/v9/UX.md, The frame and its look)", () => {
     expect(found('help-shortcuts')?.textContent).toBe('Shortcuts')
     expect(found('help-feedback')?.textContent).toBe('Send feedback')
     await ann.click(anywhere('help-feedback'))
-    expect(ann.byId('panel').dataset['panel']).toBe('feedback')
+    expect(railPanel(ann).dataset['panel']).toBe('feedback')
 
     await ann.click(ann.byId('help'))
     await ann.click(anywhere('help-shortcuts'))

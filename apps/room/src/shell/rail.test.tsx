@@ -1,11 +1,11 @@
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { afterAll, beforeAll, describe, expect, jest, test } from 'bun:test'
 import { act as flush } from 'react'
 import { registerDom, unregisterDom } from '@fpp/test-kit/dom'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
-const { ADDRESS, createWorld, openSeat } = await import('../../../test/harness.tsx')
-const { anywhere, press } = await import('../../../test/helpers.ts')
+const { ADDRESS, createWorld, openSeat } = await import('../../test/harness.tsx')
+const { anywhere, press, railButton, railPanel, STRIP } = await import('../../test/helpers.ts')
 
 beforeAll(registerDom)
 afterAll(unregisterDom)
@@ -13,28 +13,36 @@ afterAll(unregisterDom)
 describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
   type Tab = Awaited<ReturnType<typeof openSeat>>
   const path = `/room/${ADDRESS}`
-  /** The rail's button of a panel: Settings keeps the bar's old id, the others are `open-panel`. */
-  const icon = (seat: Tab, panel: string) =>
-    seat.byId('rail').querySelector<HTMLElement>(`button[data-panel="${panel}"]`)!
-  const shown = (seat: Tab) => seat.allById('panel').map((panel) => panel.dataset['panel'])
-  const marked = (seat: Tab) =>
-    [...seat.byId('rail').querySelectorAll<HTMLElement>('button[aria-pressed="true"]')].map(
-      (button) => button.dataset['panel'],
+  const icon = railButton
+  const buttons = (seat: Tab) => [
+    ...seat.container.querySelectorAll<HTMLElement>(`${STRIP} button`),
+  ]
+  const shown = (seat: Tab) =>
+    [...seat.container.querySelectorAll<HTMLElement>('[data-slot="panel-rail-panel"]')].map(
+      (panel) => panel.dataset['panel'],
     )
+  const marked = (seat: Tab) =>
+    buttons(seat)
+      .filter((button) => button.getAttribute('aria-pressed') === 'true')
+      .map((button) => button.dataset['panel'])
   /** The count stands beside its button, which it describes. */
   const badge = (seat: Tab, panel: string) =>
     icon(seat, panel)
       .closest('span.relative')!
-      .querySelector<HTMLElement>('[data-testid="rail-badge"]')
+      .querySelector<HTMLElement>('[data-slot="panel-rail-badge"]')
+  /** The number on the chip; its words stand beside it for a screen reader. */
+  const countOf = (found: HTMLElement | null) =>
+    found?.querySelector('[aria-hidden="true"]')?.textContent
 
   test('from 700 px four icons open one panel at a time, closed on a new device and remembered on it', async () => {
     const world = createWorld()
     const ann = await openSeat(world, { path, ip: '192.0.2.120', profile: 'Ann', panel: null })
-    expect(
-      [...ann.byId('rail').querySelectorAll<HTMLElement>('button')].map(
-        (button) => button.dataset['panel'],
-      ),
-    ).toEqual(['people', 'topics', 'insights', 'settings'])
+    expect(buttons(ann).map((button) => button.dataset['panel'])).toEqual([
+      'people',
+      'topics',
+      'insights',
+      'settings',
+    ])
     expect(shown(ann)).toEqual([])
     // The people list is a panel now: nothing of it stands beside or under the table.
     expect(ann.maybeById('seats')).toBeNull()
@@ -51,7 +59,7 @@ describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
     await ann.click(icon(ann, 'settings'))
     expect(shown(ann)).toEqual(['settings'])
     expect(marked(ann)).toEqual(['settings'])
-    expect(ann.byId('panel').contains(ann.byId('settings-sheet'))).toBe(true)
+    expect(railPanel(ann).contains(ann.byId('settings-sheet'))).toBe(true)
     expect(ann.env.store.prefs.get().panel).toBe('settings')
     // The marked icon closes its panel.
     await ann.click(icon(ann, 'settings'))
@@ -104,10 +112,10 @@ describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
     const ben = await openSeat(world, { path, ip: '192.0.2.123', profile: 'Ben' })
     expect(badge(ann, 'people')).toBeNull()
     await ben.click(ben.byId('role-toggle'))
-    expect(badge(ann, 'people')?.dataset['count']).toBe('1')
+    expect(countOf(badge(ann, 'people'))).toBe('1')
     expect(badge(ann, 'people')?.textContent).toContain('1 spectator')
 
-    const open = () => Number(badge(ann, 'topics')?.dataset['count'] ?? 0)
+    const open = () => Number(countOf(badge(ann, 'topics')) ?? 0)
     const before = open()
     await ann.type(ann.byId('topic-paste'), 'Checkout\nSearch')
     await ann.submit(ann.byId('topic-paste'))
@@ -154,11 +162,11 @@ describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
   test('from 1280 px an open panel pushes the table, below it floats over the table at a width the table leaves', async () => {
     const world = createWorld()
     const wide = await openSeat(world, { path, ip: '192.0.2.127', profile: 'Ann', width: 1280 })
-    expect(wide.byId('panel').dataset['docking']).toBe('push')
-    expect(wide.byId('panel').style.getPropertyValue('--rail-panel-w')).toBe('400px')
+    expect(railPanel(wide).dataset['state']).toBe('docked')
+    expect(railPanel(wide).style.getPropertyValue('--basalt-rail-panel-w')).toBe('400px')
     const regular = await openSeat(world, { path, ip: '192.0.2.128', profile: 'Ben', width: 1000 })
-    expect(regular.byId('panel').dataset['docking']).toBe('float')
-    expect(regular.byId('panel').style.getPropertyValue('--rail-panel-w')).toBe('320px')
+    expect(railPanel(regular).dataset['state']).toBe('overlay')
+    expect(railPanel(regular).style.getPropertyValue('--basalt-rail-panel-w')).toBe('320px')
     await wide.unmount()
     await regular.unmount()
   })
@@ -172,7 +180,7 @@ describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
       width: 360,
       panel: 'topics',
     })
-    expect(ann.maybeById('rail')).toBeNull()
+    expect(ann.container.querySelector(STRIP)).toBeNull()
     expect(shown(ann)).toEqual([])
     await press(world, 'p')
     expect(anywhere('seats').closest('[role="dialog"]')).not.toBeNull()
@@ -190,34 +198,31 @@ describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
 
   /** The tips on screen: each as its name, its line and the keys it names. */
   const tips = () =>
-    [...document.querySelectorAll<HTMLElement>('[data-testid="bar-tip"]')].map((tip) => [
-      tip.querySelector('p')?.textContent,
-      tip.querySelector('p + p')?.textContent,
+    [...document.querySelectorAll<HTMLElement>('[data-slot="tooltip"]')].map((tip) => [
+      tip.querySelector('span > span')?.textContent,
+      tip.querySelector(':scope > span + span')?.textContent,
       [...tip.querySelectorAll('kbd')].map((key) => key.textContent).join(' '),
     ])
 
-  test('an icon has no native title; its tip is the room tip with a name, a line and the key, on hover and on focus', async () => {
+  test('an icon has no native title; its tip has a name, a line and the key, on hover and on focus', async () => {
     const world = createWorld()
     const ann = await openSeat(world, { path, ip: '192.0.2.130', profile: 'Ann', panel: null })
-    for (const button of ann.byId('rail').querySelectorAll('button'))
-      expect(button.hasAttribute('title')).toBe(false)
-    const tip = async (panel: string) => {
+    for (const button of buttons(ann)) expect(button.hasAttribute('title')).toBe(false)
+    // The part's tip waits on the page's own timers.
+    jest.useFakeTimers()
+    const wait = () => flush(async () => void jest.advanceTimersByTime(700))
+    const hover = async (panel: string, type: 'pointerover' | 'pointerout') => {
       await flush(async () => {
-        icon(ann, panel).parentElement!.dispatchEvent(
-          new PointerEvent('pointermove', { pointerType: 'mouse' }),
+        icon(ann, panel).dispatchEvent(
+          new PointerEvent(type, { pointerType: 'mouse', bubbles: true }),
         )
       })
-      await world.advance(700)
+      await wait()
     }
-    await tip('people')
+    await hover('people', 'pointerover')
     expect(tips().map(([name, , key]) => [name, key])).toEqual([['People', 'P']])
     expect(tips()[0]![1]).not.toBe('')
-    await flush(async () => {
-      icon(ann, 'people').parentElement!.dispatchEvent(
-        new PointerEvent('pointerleave', { pointerType: 'mouse' }),
-      )
-    })
-    await world.advance(700)
+    await hover('people', 'pointerout')
     expect(tips()).toEqual([])
     // The key the room binds to each icon is the key the tip names.
     for (const [panel, name, key] of [
@@ -225,65 +230,77 @@ describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
       ['insights', 'Insights', 'I'],
       ['settings', 'Settings', 'S'],
     ] as const) {
-      await flush(async () => icon(ann, panel).focus())
-      await world.advance(700)
+      // Reached by keyboard, as Tab or an arrow does it.
+      await flush(async () => {
+        document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))
+        icon(ann, panel).focus()
+      })
+      await wait()
       expect(tips().map(([found, , keys]) => [found, keys])).toEqual([[name, key]])
       await press(world, 'Escape')
       expect(tips()).toEqual([])
     }
+    jest.useRealTimers()
     await ann.unmount()
   })
+
+  /**
+   * Every Web Animation an opening starts, as it starts: what moves, by which properties, and whether the panel's content
+   * was in it then. happy-dom reads no stylesheet, so the spring the part reads is set as basalt's tokens set it.
+   */
+  const opening = async (spring: string, ip: string) => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path,
+      ip,
+      profile: 'Ann',
+      panel: null,
+      width: 1280,
+    })
+    const started: {
+      readonly panel: boolean
+      readonly moves: boolean
+      readonly content: boolean
+    }[] = []
+    const animate = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'animate')
+    HTMLElement.prototype.animate = function record(
+      this: HTMLElement,
+      keyframes: Keyframe[] | PropertyIndexedKeyframes | null,
+    ) {
+      started.push({
+        panel: this.dataset['slot'] === 'panel-rail-panel',
+        moves: JSON.stringify(keyframes).includes('translate'),
+        content: this.querySelector('[data-testid="topic-queue"]') !== null,
+      })
+      return {} as Animation
+    }
+    const tokens = document.createElement('style')
+    // happy-dom inherits no custom property from the root, so every element is given it.
+    tokens.textContent = `* { --basalt-spring: ${spring}; }`
+    document.head.append(tokens)
+    try {
+      await ann.click(icon(ann, 'topics'))
+    } finally {
+      tokens.remove()
+      if (animate === undefined) delete (HTMLElement.prototype as { animate?: unknown }).animate
+      else Object.defineProperty(HTMLElement.prototype, 'animate', animate)
+      await ann.unmount()
+    }
+    return started
+  }
 
   test('an opening has the panel and its content in the page when its slide starts: one layout, then a move', async () => {
-    const world = createWorld()
-    const ann = await openSeat(world, {
-      path,
-      ip: '192.0.2.131',
-      profile: 'Ann',
-      panel: null,
-      width: 1280,
-      reducedMotion: false,
-    })
-    const started: (boolean | null)[] = []
-    const watch = new MutationObserver(() => {
-      const box = document.querySelector<HTMLElement>('[data-testid="panel"]')
-      if (box === null || box.style.transform === '' || started.length > 0) return
-      started.push(box.querySelector('[data-testid="topic-queue"]') !== null)
-    })
-    watch.observe(document.body, { attributes: true, attributeFilter: ['style'], subtree: true })
-    await ann.click(icon(ann, 'topics'))
-    await world.advance(100)
-    watch.disconnect()
-    expect(started, 'the panel slides in, with the content already in it').toEqual([true])
-    await ann.unmount()
+    const started = await opening('500ms linear', '192.0.2.131')
+    expect(started.filter((one) => one.panel)).toEqual([
+      { panel: true, moves: true, content: true },
+    ])
   })
 
-  test('calm mode stills the rail as the system setting does: the panel fades in and nothing moves', async () => {
-    const world = createWorld()
-    const ann = await openSeat(world, {
-      path,
-      ip: '192.0.2.132',
-      profile: 'Ann',
-      panel: null,
-      width: 1280,
-      reducedMotion: false,
-      remember: (store) => store.prefs.set({ ...store.prefs.get(), calm: true }),
-    })
-    // A slide writes a transform on the panel's box, a fade an opacity (the case above holds the slide).
-    let moved = false
-    let faded = false
-    const watch = new MutationObserver(() => {
-      const box = document.querySelector<HTMLElement>('[data-testid="panel"]')
-      if (box === null) return
-      moved ||= box.style.transform !== ''
-      faded ||= box.style.opacity !== ''
-    })
-    watch.observe(document.body, { attributes: true, attributeFilter: ['style'], subtree: true })
-    await ann.click(icon(ann, 'topics'))
-    await world.advance(100)
-    watch.disconnect()
-    expect(moved, 'the panel does not move').toBe(false)
-    expect(faded, 'the panel fades in').toBe(true)
-    await ann.unmount()
+  test('with motion stilled (calm mode and the system set the spring to 0 ms) the panel fades and nothing moves', async () => {
+    const started = await opening('0ms linear', '192.0.2.132')
+    expect(started.filter((one) => one.panel)).toEqual([
+      { panel: true, moves: false, content: true },
+    ])
+    expect(started.filter((one) => one.moves)).toEqual([])
   })
 })

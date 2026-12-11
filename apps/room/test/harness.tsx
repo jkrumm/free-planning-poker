@@ -30,7 +30,7 @@ import { loadDeferred } from '../src/shell/deferred.tsx'
 import type { RoomFeature } from '../src/shell/feature.ts'
 import { FEATURES, FeaturesProvider } from '../src/shell/registry.ts'
 
-// No test waits on a frame, and happy-dom rejects a cancelled Web Animation's `finished`: the rail's motion is skipped.
+// No test waits on a frame, and happy-dom rejects a cancelled Web Animation's `finished`: motion is skipped.
 MotionGlobalConfig.skipAnimations = true
 
 export const ADDRESS = SIM_ADDRESS
@@ -205,6 +205,7 @@ export type Seat = {
 /**
  * happy-dom lays nothing out, so every box measures 0 px. A seat opened with a width has its room's frame measure that
  * width (`data-width` on the seat's container), so the shell takes the layout of that container (src/shell/layout.ts).
+ * basalt-ui's PanelRail reads the same width off its row, the box beside its bar.
  */
 const measure = Object.getOwnPropertyDescriptor(Element.prototype, 'getBoundingClientRect')
   ?.value as (this: Element) => DOMRect
@@ -215,6 +216,16 @@ HTMLElement.prototype.getBoundingClientRect = function getBoundingClientRect(thi
       : undefined
   return width === undefined ? measure.call(this) : new DOMRect(0, 0, Number(width), 800)
 }
+// A part that animates by the Web Animations API (the rail) waits for an end happy-dom never reports: with no
+// `animate` it finishes at once. A test about the motion puts its own in place.
+Object.defineProperty(Element.prototype, 'animate', { configurable: true, value: undefined })
+Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+  configurable: true,
+  get(this: HTMLElement) {
+    const row = this.parentElement?.dataset['slot'] === 'panel-rail' && this.previousElementSibling
+    return row ? Number(this.closest<HTMLElement>('[data-width]')?.dataset['width'] ?? 0) : 0
+  },
+})
 
 /** One browser tab: an app of its own at `path`, with its own storage, on the world's network. */
 export async function openSeat(
@@ -271,6 +282,10 @@ export async function openSeat(
 ): Promise<Seat> {
   // What the room fetches on its own after the first seat is here already: no test waits for a file.
   await loadDeferred()
+  // A window of the expanded size class, so an open panel docks by the room's width alone, as in a browser.
+  ;(
+    globalThis as { happyDOM?: { setViewport(size: { width: number }): void } }
+  ).happyDOM?.setViewport({ width: 1280 })
   const storage = memoryStorage()
   const sockets: Seat['sockets'] = []
   const copied: Seat['copied'] = []

@@ -4,7 +4,7 @@ import { registerDom, unregisterDom } from '@fpp/test-kit/dom'
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
 const { ADDRESS, createWorld, openSeat } = await import('../../../test/harness.tsx')
-const { within } = await import('../../../test/helpers.ts')
+const { within, railPanel, STRIP } = await import('../../../test/helpers.ts')
 
 beforeAll(registerDom)
 afterAll(unregisterDom)
@@ -219,12 +219,12 @@ describe('the session summary (docs/v9/UX.md, Flows: Ending a session)', () => {
       fetch: route(),
       panel: 'topics',
     })
-    const topics = ann.byId('panel')
+    const topics = railPanel(ann)
     expect(topics.dataset['panel']).toBe('topics')
     for (const id of ['topic-queue', 'summary', 'summary-copy', 'summary-download'])
       expect(topics.querySelector(`[data-testid="${id}"]`)).not.toBeNull()
     expect(
-      [...document.querySelectorAll<HTMLElement>('[data-testid="open-panel"]')].map(
+      [...document.querySelectorAll<HTMLElement>(`${STRIP} button`)].map(
         (item) => item.dataset['panel'],
       ),
     ).not.toContain('summary')
