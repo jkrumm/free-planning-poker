@@ -67,5 +67,7 @@ does not map `/lab/a` to a `build.format: 'file'` page (basalt-ui signal, issue_
 | 2 | shots-2 | 24 | 13 | 16 | 8 | 3 | 9 | 14 | 87 | none | 5/5 | centred hero, no dead area beside the headline; code wraps at 390; "your next refinement" |
 | 3 | shots-3 | 24 | 13 | 16 | 9 | 3 | 9 | 14 | 88 | none | 5/5 | stopped: at the 88 target |
 
+Jury, 2026-12-11 (`docs/v9/evidence/landing-round-1.md`): the champion won the pairwise (4/5 and 5/5); the challenger stays at `/lab/a`.
+
 What would lift it further, by the reviewer: a named team that uses it (Proof), a role named in the first screen, the whole
 felt above the fold at 1440, a phone picture less like the hero's table, and a shorter comparison at 390.
