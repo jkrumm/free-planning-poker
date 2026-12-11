@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { headProblems } from './head.ts'
 import { allOutputs, listFiles, outputRoot, pngSize, propertyOf, readText } from './output.ts'
 import { readFile } from 'node:fs/promises'
+import tokens from '../src/tokens.json'
 import { join } from 'node:path'
 
 describe.each(allOutputs)('the head of every page, build %s', (output) => {
@@ -44,5 +45,102 @@ describe.each(allOutputs)('the head of every page, build %s', (output) => {
         named.add(image.slice(1))
     }
     expect(files.filter((file) => file.startsWith('og/')).toSorted()).toEqual([...named].toSorted())
+  })
+})
+
+const once = (html: string, pattern: RegExp) => [...html.matchAll(new RegExp(pattern, 'g'))].length
+
+// One entry per tag the head must carry exactly once on every page, the 404 page and a draft on beta included.
+const singles: [string, RegExp][] = [
+  ['charset', /<meta charset=/],
+  ['viewport', /<meta name="viewport"/],
+  ['color-scheme', /<meta name="color-scheme"/],
+  ['title', /<title>/],
+  ['description', /<meta name="description"/],
+  ['canonical', /<link rel="canonical"/],
+  ['robots', /<meta name="robots"/],
+  ['darkreader-lock', /<meta name="darkreader-lock"/],
+  ['theme-color light', /<meta name="theme-color" media="\(prefers-color-scheme: light\)"/],
+  ['theme-color dark', /<meta name="theme-color" media="\(prefers-color-scheme: dark\)"/],
+  ['icon svg', /<link rel="icon" href="\/favicon\.svg"/],
+  ['apple-touch-icon', /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png"/],
+  ['manifest', /<link rel="manifest" href="\/site\.webmanifest"/],
+  ...[
+    'og:site_name',
+    'og:locale',
+    'og:type',
+    'og:title',
+    'og:description',
+    'og:url',
+    'og:image',
+    'og:image:type',
+    'og:image:width',
+    'og:image:height',
+    'og:image:alt',
+  ].map((property): [string, RegExp] => [property, new RegExp(`<meta property="${property}"`)]),
+  ...['twitter:card', 'twitter:title', 'twitter:description', 'twitter:image'].map(
+    (name): [string, RegExp] => [name, new RegExp(`<meta name="${name}"`)],
+  ),
+]
+
+describe.each(allOutputs)('the site head, build %s', (output) => {
+  test('every page carries each tag of the head exactly once', async () => {
+    const root = outputRoot(output)
+    const failed: string[] = []
+    for (const rel of (await listFiles(root)).filter((file) => file.endsWith('.html'))) {
+      const html = await readText(root, rel)
+      for (const [name, pattern] of singles) {
+        const found = once(html, pattern)
+        if (found !== 1) failed.push(`${rel}: ${name} ${found} times`)
+      }
+    }
+    expect(failed).toEqual([])
+  })
+
+  test('the theme color of each scheme is the canvas of its scheme', async () => {
+    const html = await readText(outputRoot(output), 'guide.html')
+    const light =
+      /<meta name="theme-color" media="\(prefers-color-scheme: light\)" content="(#[0-9a-f]{6})"/.exec(
+        html,
+      )
+    const dark =
+      /<meta name="theme-color" media="\(prefers-color-scheme: dark\)" content="(#[0-9a-f]{6})"/.exec(
+        html,
+      )
+    expect(light?.[1]).toBe(tokens.schemes.light.canvas)
+    expect(dark?.[1]).toBe(tokens.schemes.dark.canvas)
+  })
+
+  test('every linked icon and every icon of the manifest is a file of the build', async () => {
+    const root = outputRoot(output)
+    const known = new Set(await listFiles(root))
+    const html = await readText(root, 'index.html')
+    const linked = [
+      ...html.matchAll(/<link rel="(?:icon|apple-touch-icon|manifest)" href="([^"]+)"/g),
+    ].map((match) => match[1] ?? '')
+    expect(linked.length).toBe(3)
+    const manifest = JSON.parse(await readText(root, 'site.webmanifest')) as {
+      icons: { src: string }[]
+    }
+    for (const path of [...linked, ...manifest.icons.map((icon) => icon.src)])
+      expect({ path, exists: known.has(path.slice(1)) }).toEqual({ path, exists: true })
+  })
+
+  test('the touch icon and the manifest icons are PNGs of the size they name', async () => {
+    const root = outputRoot(output)
+    expect(pngSize(await readFile(join(root, 'apple-touch-icon.png')))).toEqual({
+      width: 180,
+      height: 180,
+    })
+    const manifest = JSON.parse(await readText(root, 'site.webmanifest')) as {
+      icons: { src: string; sizes: string; type: string }[]
+    }
+    for (const icon of manifest.icons.filter((entry) => entry.type === 'image/png')) {
+      const [width, height] = icon.sizes.split('x').map(Number)
+      expect(pngSize(await readFile(join(root, icon.src.slice(1)))), icon.src).toEqual({
+        width: width!,
+        height: height!,
+      })
+    }
   })
 })
