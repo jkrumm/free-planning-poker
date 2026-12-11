@@ -21,7 +21,7 @@ import {
   type Context,
 } from '@opentelemetry/api'
 import { W3CTraceContextPropagator } from '@opentelemetry/core'
-import { framesOf as safeFramesOf } from './scrub.ts'
+import { framesOf } from './scrub.ts'
 import {
   ATTR,
   EVENT,
@@ -104,13 +104,6 @@ function labelsOf(metric: MetricName, attrs: Attributes): Attributes {
   return Object.fromEntries(Object.entries(attrs).filter(([key]) => allowed.includes(key)))
 }
 
-/** Frames of a stack, without its first line: that line is the error's message. */
-const framesOf = (error: Error): string =>
-  (error.stack ?? '')
-    .split('\n')
-    .filter((line) => /^\s+at /.test(line))
-    .join('\n')
-
 /** What a finished span holds of an error: its status and the exception events a tracer recorded on it. */
 type EndedSpan = {
   readonly status: { message?: string }
@@ -130,7 +123,7 @@ export function dropErrorMessages(span: EndedSpan): void {
     const message = attributes[EXCEPTION_MESSAGE]
     delete attributes[EXCEPTION_MESSAGE]
     if (typeof stack !== 'string') continue
-    attributes[ATTR.EXCEPTION_STACKTRACE] = safeFramesOf({
+    attributes[ATTR.EXCEPTION_STACKTRACE] = framesOf({
       name: 'Error',
       message: typeof message === 'string' ? message : '',
       stack,
