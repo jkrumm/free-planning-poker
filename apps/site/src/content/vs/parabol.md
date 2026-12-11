@@ -87,7 +87,7 @@ facts:
     claim: "\"Unlimited Users\". The page counts the users of a team, not the people in one meeting."
     source: "https://www.parabol.co/pricing/"
     read: 2026-12-11
-    ahead: them
+    ahead: even
     column: seats
     ours: "30 players per room."
 questions:

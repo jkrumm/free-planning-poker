@@ -147,13 +147,14 @@ export const landingFr: LandingWords = {
   features: {
     table: {
       title: 'Personne ne voit un vote avant la révélation.',
-      text: 'Pas même votre navigateur. Le serveur retient chaque carte : aucun message ne porte de carte avant la révélation.',
+      text: 'Pas même votre navigateur. Le serveur retient les cartes des autres : aucun message que vous recevez ne les porte avant la révélation.',
       proof: {
         before: 'Avant la révélation : un vote désigne la place, jamais la carte',
         more: 'et {count} autres, un par vote',
         after: 'À la révélation : toutes les cartes d’un coup',
         check:
-          'Vérifiez : ouvrez une salle dans deux fenêtres, les outils de développement dans l’une, choisissez sous Réseau le socket /api/ws/… et lisez ce qui arrive pendant que l’autre vote.',
+          'Vérifiez : ouvrez une salle, rejoignez-la comme une deuxième personne depuis une fenêtre privée, ouvrez les outils de développement dans l’une, choisissez sous Réseau le socket /api/ws/… et lisez ce qui arrive pendant que l’autre vote.',
+        table: 'La table une fois les cartes retournées',
         captured: 'Capturé dans une salle locale par ce script',
       },
     },
@@ -229,7 +230,7 @@ export const landingFr: LandingWords = {
         rounds: '10 réunions par mois',
         ads: 'Non précisé',
         cookies: 'Oui, suivi par des tiers',
-        seats: 'Utilisateurs illimités',
+        seats: 'Non précisé par salle',
         ahead: 'Jira, GitHub, GitLab',
       },
       planitpoker: {

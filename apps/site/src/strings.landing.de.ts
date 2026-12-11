@@ -147,13 +147,14 @@ export const landingDe: LandingWords = {
   features: {
     table: {
       title: 'Vor dem Aufdecken sieht niemand eine Stimme.',
-      text: 'Nicht einmal dein Browser. Der Server hält jede Karte zurück, so steht bis zum Aufdecken in keiner Nachricht eine Karte.',
+      text: 'Nicht einmal dein Browser. Der Server hält die Karten der anderen zurück, so steht bis zum Aufdecken keine davon in einer Nachricht an dich.',
       proof: {
         before: 'Vor dem Aufdecken: Eine Stimme nennt den Platz, nie die Karte',
         more: 'und {count} weitere, eine je Stimme',
         after: 'Beim Aufdecken: alle Karten auf einmal',
         check:
-          'Prüf es selbst: Öffne einen Raum in zwei Fenstern, in einem die Entwicklertools, wähle unter Netzwerk den Socket /api/ws/… und lies mit, während im anderen abgestimmt wird.',
+          'Prüf es selbst: Öffne einen Raum, tritt aus einem privaten Fenster als zweite Person bei, öffne in einem die Entwicklertools, wähle unter Netzwerk den Socket /api/ws/… und lies mit, während im anderen abgestimmt wird.',
+        table: 'Der Tisch nach dem Aufdecken',
         captured: 'Mit diesem Skript aus einem lokalen Raum aufgezeichnet',
       },
     },
@@ -229,7 +230,7 @@ export const landingDe: LandingWords = {
         rounds: '10 Meetings im Monat',
         ads: 'Keine Angabe',
         cookies: 'Ja, Tracking durch Dritte',
-        seats: 'Unbegrenzt viele Nutzer',
+        seats: 'Je Raum keine Angabe',
         ahead: 'Jira, GitHub, GitLab',
       },
       planitpoker: {

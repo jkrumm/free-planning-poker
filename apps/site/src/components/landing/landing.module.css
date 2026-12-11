@@ -137,6 +137,12 @@
   margin: 0;
 }
 
+.caption {
+  justify-self: center;
+  font-size: var(--basalt-text-sm);
+  color: var(--basalt-ink-muted);
+}
+
 /* The hero */
 
 .hero {
@@ -523,10 +529,8 @@
   color: var(--basalt-ink);
 }
 
-/* Every cell is a link to its source, so the underline stays quiet. */
 .table td a {
   color: inherit;
-  text-decoration-color: var(--basalt-hairline);
 }
 
 /* Narrow: one block per tool, each cell under its column's name, so no column hides behind a scroll. */

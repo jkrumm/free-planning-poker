@@ -17,6 +17,11 @@
   zoom: 1;
 }
 
+/* The result card's box is its own height: its shadow stands outside it. */
+.card {
+  overflow: visible;
+}
+
 .felt {
   inline-size: 420px;
   block-size: 560px;
