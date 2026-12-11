@@ -3,6 +3,7 @@
  * is only in the running processes, so every five minutes this one raises today's peak in `stat_daily` to what it runs.
  * A sample that finds Postgres away is dropped: a count taken now says nothing about a later minute.
  */
+import { SPAN } from '@fpp/telemetry/names'
 import * as Effect from 'effect/Effect'
 import * as Schedule from 'effect/Schedule'
 import { DbDefect, guarded } from '../db/resilience.ts'
@@ -21,6 +22,7 @@ export type TablesOpenDeps = {
 /** One sample; a bug is reported and the next sample runs anyway. */
 const sampleTablesOpen = (deps: TablesOpenDeps) =>
   guarded(recordOpenTables({ day: utcDay(deps.now()), open: deps.tablesOpen() })).pipe(
+    Effect.withSpan(SPAN.JOB_TABLES_OPEN, { root: true }),
     Effect.catch((error) =>
       Effect.sync(() => {
         if (error instanceof DbDefect) deps.failed(error.cause)

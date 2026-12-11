@@ -367,7 +367,7 @@ Three channels, each with one job.
 
 | Question | Channel | How |
 |-|-|-|
-| Is the system healthy? | OpenTelemetry → ClickStack | `apps/api`: a span per command, metrics below, structured logs with trace ids. Service names `fpp-api`, `fpp-room` (browser), `fpp-site`, registered in the vps repo's `observability/services.yaml` in the same change that first emits them |
+| Is the system healthy? | OpenTelemetry → ClickStack | `apps/api`: a span per command, one per job run and one for the flush at shutdown, metrics below, structured logs with trace ids. Service names `fpp-api`, `fpp-room` (browser), `fpp-site`, registered in the vps repo's `observability/services.yaml` in the same change that first emits them |
 | What do people do? | Umami, with its own cookieless script | One script of about 4 kB on every page of the site and the room app, served with its collect endpoint under `/api/u/` on our origin. No cookie, no banner, no identifier from us |
 | How do rooms behave? | Postgres | `topic`, `round`, `visitor_day` and `stat_daily` |
 
