@@ -1,0 +1,26 @@
+{
+  "name": "Free Planning Poker",
+  "short_name": "Planning Poker",
+  "description": "Free planning poker for agile teams: estimate together in a room, no sign-up.",
+  "start_url": "/",
+  "display": "browser",
+  "theme_color": "#efeff3",
+  "background_color": "#efeff3",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

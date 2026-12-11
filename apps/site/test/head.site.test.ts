@@ -62,6 +62,7 @@ const singles: [string, RegExp][] = [
   ['darkreader-lock', /<meta name="darkreader-lock"/],
   ['theme-color light', /<meta name="theme-color" media="\(prefers-color-scheme: light\)"/],
   ['theme-color dark', /<meta name="theme-color" media="\(prefers-color-scheme: dark\)"/],
+  ['icon ico', /<link rel="icon" href="\/favicon\.ico"/],
   ['icon svg', /<link rel="icon" href="\/favicon\.svg"/],
   ['apple-touch-icon', /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png"/],
   ['manifest', /<link rel="manifest" href="\/site\.webmanifest"/],
@@ -118,7 +119,7 @@ describe.each(allOutputs)('the site head, build %s', (output) => {
     const linked = [
       ...html.matchAll(/<link rel="(?:icon|apple-touch-icon|manifest)" href="([^"]+)"/g),
     ].map((match) => match[1] ?? '')
-    expect(linked.length).toBe(3)
+    expect(linked.length).toBe(4)
     const manifest = JSON.parse(await readText(root, 'site.webmanifest')) as {
       icons: { src: string }[]
     }

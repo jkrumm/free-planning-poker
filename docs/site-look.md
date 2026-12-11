@@ -4,7 +4,7 @@ How `apps/site` takes basalt-ui's `site` profile (row v9-site-look). Read from `
 
 ## The look
 
-`src/layouts/base.astro` is the one layout: basalt-ui's `SiteHeader`, `SiteFooter`, `ThemeSwitch` and `Prose` around every page but two kinds, which get no `Prose` and no box because their parts bring their own width and measure: the landing page (`landing`, basalt-ui's landing blocks) and the guide, every entry and the index pages (`article`: `SiteArticle` through `components/article-frame.astro`, or the cards of `components/index-frame.astro`), the head written by hand (the social, schema and robots tags), `BasaltFonts` for the faces. `src/lib/chrome.ts` builds the header's links and the footer's columns; the blog, docs and comparison links appear only while the build shows one (`shownSections`). `donationUrl` in `src/lib/site.ts` is the footer's donation link, empty hides it. `astro.config.ts` takes `basaltAstro()` after `react()` and its Markdown option, which gives every collection page anchored headings, scrolling tables and a copy button on code. Tokens: `src/tokens.css`, `src/basalt.tokens.css` and `src/tokens.json` (the social image's colours) are `basalt-ui` output; regenerate with `sync`, never by hand.
+`src/layouts/base.astro` is the one layout: basalt-ui's `SiteHeader`, `SiteFooter`, `ThemeSwitch` and `Prose` around every page but two kinds, which get no `Prose` and no box because their parts bring their own width and measure: the landing page (`landing`, basalt-ui's landing blocks) and the guide, every entry and the index pages (`article`: `SiteArticle` through `components/article-frame.astro`, or the cards of `components/index-frame.astro`), the head through basalt-ui's `SiteHead` (title, canonical, hreflang, the social tags, the icon and manifest links, the theme colour of each scheme and the Dark Reader lock; the files are in `public/`) beside the site's own robots and schema tags, `BasaltFonts` for the faces. `src/lib/chrome.ts` builds the header's links and the footer's columns; the blog, docs and comparison links appear only while the build shows one (`shownSections`). `donationUrl` in `src/lib/site.ts` is the footer's donation link, empty hides it. `astro.config.ts` takes `basaltAstro()` after `react()` and its Markdown option, which gives every collection page anchored headings, scrolling tables and a copy button on code. Tokens: `src/tokens.css`, `src/basalt.tokens.css` and `src/tokens.json` (the social image's colours) are `basalt-ui` output; regenerate with `sync`, never by hand.
 
 ## Theme and the room
 
@@ -20,4 +20,4 @@ What the profile lacked is filed in basalt-ui: the manifest profile and typescri
 
 ## Left out of v1's pages on purpose
 
-The room form and screenshots of `/`, the Todoist board of `/roadmap`, the footer's release tag, the icon and manifest links.
+The room form and screenshots of `/`, the Todoist board of `/roadmap`, the footer's release tag.
