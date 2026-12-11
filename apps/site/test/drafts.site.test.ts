@@ -79,10 +79,10 @@ describe('the lab challengers', () => {
     }
   })
 
-  test('the beta build serves challenger B, noindex and outside the sitemap and llms.txt', async () => {
+  test('the beta build serves both challengers, noindex and outside the sitemap and llms.txt', async () => {
     const root = outputRoot('beta')
-    const page = await readText(root, 'lab/b.html')
-    expect(metaOf(page, 'robots')).toBe('noindex, nofollow')
+    for (const page of [await readText(root, 'lab/a.html'), await readText(root, 'lab/b.html')])
+      expect(metaOf(page, 'robots')).toBe('noindex, nofollow')
     expect(await readText(root, 'sitemap-0.xml')).not.toContain('/lab/')
     expect(await readText(root, 'llms.txt')).not.toContain('/lab/')
     for (const output of realOutputs) {
