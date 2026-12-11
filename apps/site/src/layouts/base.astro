@@ -2,6 +2,7 @@
 import { buttonVariants } from 'basalt-ui/ui/button'
 import { Prose, SiteFooter, SiteHeader, ThemeSwitch } from 'basalt-ui/static'
 import BasaltFonts from 'basalt-ui/astro/BasaltFonts.astro'
+import SiteHead from 'basalt-ui/astro/SiteHead.astro'
 import BreadcrumbList from '../components/schema/breadcrumb-list.astro'
 import Organization from '../components/schema/organization.astro'
 import WebSite from '../components/schema/web-site.astro'
@@ -9,7 +10,7 @@ import { breadcrumbs } from '../lib/breadcrumbs.ts'
 import { canonicalPath } from '../lib/canonical.ts'
 import { footerGroups, headerLinks } from '../lib/chrome.ts'
 import type { LandingLocale } from '../data/landing-languages.ts'
-import { alternatesOf, landingLanguage, ogLocaleAlternatesOf } from '../lib/landing.ts'
+import { alternatesOf, landingLanguage } from '../lib/landing.ts'
 import { shownSections } from '../lib/entries.ts'
 import { donationUrl } from '../lib/site.ts'
 import { socialImagePath, socialImageSize } from '../lib/social.ts'
@@ -24,7 +25,11 @@ interface Props {
   draft?: boolean
   /** Keep the page out of every index (the 404 page). */
   noindex?: boolean
-  /** The Open Graph type: an article for a page with a published date, a website for the rest. */
+  /**
+   * The Open Graph type a page asks for. SiteHead writes og:type website for every page: its `article` type also writes an
+   * Article JSON-LD, a second one beside the site's own (components/schema/article.astro, which has the three image crops and the
+   * author's url, and exactly one is the contract of test/schema.site.test.ts). Pages keep passing it for the fix upstream (basalt-ui issue_6964).
+   */
   type?: 'website' | 'article'
   /** The landing page: basalt-ui's landing blocks bring their own width, gutters and measure, so the body is neither boxed nor wrapped in `Prose`. */
   landing?: boolean
@@ -38,18 +43,21 @@ interface Props {
   chrome?: ChromeStrings
 }
 
-const { title, description, draft = false, noindex = false, type = 'website', landing = false, article = false, wide = false, locale = 'en', chrome = strings } = Astro.props
+const { title, description, draft = false, noindex = false, landing = false, article = false, wide = false, locale = 'en', chrome = strings } = Astro.props
 const language = landingLanguage(locale)
 const pageTitle = title ? strings.titlePrefix + title : chrome.homeTitle
 // Only the landing page's published versions name one another (lib/landing.ts); every other page has none.
-const alternates = noindex || draft ? [] : alternatesOf(canonicalPath(Astro.url.pathname))
-const ogLocales = noindex || draft ? [] : ogLocaleAlternatesOf(canonicalPath(Astro.url.pathname))
+const alternates = Object.fromEntries(
+  (noindex || draft ? [] : alternatesOf(canonicalPath(Astro.url.pathname))).map(({ hreflang, href }) => [hreflang, href]),
+)
 const canonical = new URL(canonicalPath(Astro.url.pathname), Astro.site).href
 const robots = draft || noindex ? 'noindex, nofollow' : 'index, follow'
 // social-images.ts writes the file at the end of the build, from this page's og:title and og:description.
 const socialImage = new URL(socialImagePath(Astro.url.pathname), Astro.site).href
 // A page that is kept out of every index has no trail to show.
 const crumbs = noindex || draft || landing ? [] : breadcrumbs(Astro.url.pathname, title ?? pageTitle)
+// The files are in public/; a browser asks the origin root for favicon.ico whatever the page says (test/favicon.site.test.ts).
+const icons = { ico: '/favicon.ico', svg: '/favicon.svg', appleTouch: '/apple-touch-icon.png', manifest: '/site.webmanifest' }
 const year = new Date().getFullYear()
 // /blog, /docs and /vs exist only while this build shows an entry of them (src/pages/blog, the generic [section] route), so the
 // header and the footer link them on the same condition.
@@ -65,28 +73,19 @@ const translated = locale === 'en' ? {} : { description, language: language.tag 
 <!doctype html>
 <html lang={language.tag} dir="ltr">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <title>{pageTitle}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    {alternates.map(({ hreflang, href }) => <link rel="alternate" hreflang={hreflang} href={href} />)}
-    <meta name="robots" content={robots} />
-    <meta property="og:site_name" content={strings.siteName} />
-    <meta property="og:locale" content={language.ogLocale} />
-    {ogLocales.map((locale) => <meta property="og:locale:alternate" content={locale} />)}
-    <meta property="og:type" content={type} />
-    <meta property="og:title" content={pageTitle} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={socialImage} />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content={String(socialImageSize.width)} />
-    <meta property="og:image:height" content={String(socialImageSize.height)} />
-    <meta property="og:image:alt" content={pageTitle} />
-    <meta name="twitter:card" content="summary_large_image" />
-    {visible.blog && <link rel="alternate" type="application/rss+xml" href={feed} />}
+    <SiteHead
+      title={pageTitle}
+      description={description}
+      canonical={canonical}
+      alternates={alternates}
+      siteName={strings.siteName}
+      locale={language.ogLocale}
+      image={{ src: socialImage, alt: pageTitle, width: socialImageSize.width, height: socialImageSize.height, type: 'image/png' }}
+      icons={icons}
+    >
+      <meta name="robots" content={robots} />
+      {visible.blog && <link rel="alternate" type="application/rss+xml" href={feed} />}
+    </SiteHead>
     <BasaltFonts />
     <Fragment set:html={umamiTags} />
     <Organization {...translated} />

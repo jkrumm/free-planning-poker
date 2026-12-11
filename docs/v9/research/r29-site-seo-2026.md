@@ -50,7 +50,7 @@ One trap: the docs' `serialize()` example sets `lastmod` to `new Date()` on ever
 | Organization | In the gallery; logo support expanded November 2023 | Home page: name, url, logo, sameAs. |
 | ProfilePage | In the gallery | Author pages (a page focused on one person affiliated with the site). |
 | WebSite | No gallery entry. Google retired the sitelinks search box in October 2024 | Keep for entity context. Do not expect a SERP feature. |
-| FAQPage | Not in the gallery. Since August 2023, FAQ rich results are restricted to well-known government and health sites (secondary source) | Keep FAQs as visible HTML for users. Markup has little SERP value. |
+| FAQPage | Not in the gallery. Google ended the FAQ rich result on 2026-05-07; from August 2023 until then only well-known government and health sites got it | Keep FAQs as visible HTML for users. Markup has little SERP value. |
 | HowTo | Not in the gallery. Deprecated September 2023 (secondary source) | Use ordered headings and visible steps. No SERP value. |
 | DefinedTerm | Not in the gallery | Keep on glossary pages as descriptive schema. Do not expect display. |
 

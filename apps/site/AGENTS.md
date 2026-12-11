@@ -35,7 +35,8 @@ The marketing site: Astro 7.4, static output, on basalt-ui's `site` profile (`.b
 ## The edge
 
 - `infra/alchemy.run.ts` deploys `dist/beta` as `fpp-site-beta` with no Worker code; `make site-deploy` runs only in CI. Adding Worker code (`main`, `assets.runWorkerFirst`) makes every request it serves count against the free plan's 100,000 a day and drops `_headers` from its responses: set the headers in code then.
-- `_headers` is written per build by `src/integrations/headers.ts` from `src/lib/headers.ts`, not kept in `public`: beta sets `X-Robots-Tag: noindex` on every path; production sets it on each Markdown twin (`/*.md`) and `/llms.txt` only (`test/headers.site.test.ts`). The security headers copy the API route's; change both together.
+- `_headers` is written per build by `src/integrations/headers.ts` from `src/lib/headers.ts`, not kept in `public`: beta sets `X-Robots-Tag: noindex` and `Speculation-Rules` (pointing at `speculationrules.json`, written beside it, which prefetches pages and leaves out `/room*`, `/_room/*`, `/api/*`, `/lab*` and files) on every path; production sets noindex on each Markdown twin (`/*.md`) and `/llms.txt` only (`test/headers.site.test.ts`). The security headers copy the API route's; change both together.
+- **The head.** `base.astro` writes it through basalt-ui's `SiteHead` (title, canonical, hreflang, social tags, the icons of `public/`, `site.webmanifest`, the theme colour pair, the Dark Reader lock); `test/head.site.test.ts` finds each tag once on every page and every linked file in the build. og:type is website on every page: SiteHead's article type adds a second Article block.
 - `/room*`, `/_room/*` and `/api/*` never reach the Worker: the stack keeps routes with no Worker for the patterns of `infra/edge-routes.ts`.
 
 ## Crawl files

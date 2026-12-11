@@ -10,7 +10,7 @@ export const LANDING_LANGUAGES = [
     locale: 'en',
     catalogue: 'en',
     tag: 'en',
-    ogLocale: 'en',
+    ogLocale: 'en_US',
     path: '/',
     name: 'English',
     data: { draft: false },

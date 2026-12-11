@@ -50,17 +50,6 @@ export function translatedPaths(
 export type Alternate = { hreflang: string; href: string }
 
 /**
- * The Open Graph locales of the other published versions of the page at `path` (og:locale:alternate): the same versions
- * as alternatesOf names, without the page's own. Nothing for a page alternatesOf names nothing on.
- */
-export function ogLocaleAlternatesOf(path: string, languages = landingLanguages): string[] {
-  const published = publishedLanguages(languages)
-  const own = published.find((language) => language.path === path)
-  if (own === undefined) return []
-  return published.filter((language) => language !== own).map((language) => language.ogLocale)
-}
-
-/**
  * The hreflang set of the page at `path`: every published version, itself included, and x-default on the English page.
  * Nothing for any other page, for a draft, or while English is the only published version.
  */

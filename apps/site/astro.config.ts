@@ -38,7 +38,8 @@ export default defineConfig({
   markdown: { shikiConfig: basaltShiki },
   // @astrojs/sitemap (pinned in package.json): its filter and lastmod come from src/lib/sitemap.ts, read at build start.
   integrations: [
-    // basalt-ui's site profile: the parts render at build time, the tokens and the head scripts come from the integration.
+    // basalt-ui's site profile: the parts render at build time, the tokens, the head scripts and `client:interaction` (the landing
+    // page's product shots hydrate when a visitor reaches for one) come from the integration.
     // After react(), as doctor requires. The Markdown option puts the copy button, heading anchors and a scroller around
     // tables on every collection page (they are .md, which has no component map).
     // Streaming off: an island's server render is renderToString, which writes a Suspense boundary that has resolved
