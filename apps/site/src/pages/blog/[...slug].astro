@@ -6,8 +6,8 @@ import { SitePostList } from 'basalt-ui/static'
 import Post from '../../layouts/post.astro'
 import Base from '../../layouts/base.astro'
 import { sectionEntries } from '../../lib/entries.ts'
+import { figureCover } from '../../lib/figures.ts'
 import { readingMinutes } from '../../lib/reading-time.ts'
-import { cardPicture } from '../../lib/social.ts'
 import { strings } from '../../strings.en.ts'
 
 // /blog is the index and /blog/<slug> a post. While this build shows no post, nothing is built here: no index, no post,
@@ -23,19 +23,15 @@ export const getStaticPaths = (async () => {
 
 const { entry, entries } = Astro.props
 const rendered = entry ? await render(entry) : undefined
-// Newest first, each post a tile with its picture, its day and its reading time.
+// Newest first, each post a tile with the picture of the room that opens it, its day and its reading time; a draft says so (beta only).
 const posts = entries.map((item) => ({
   href: `/blog/${item.id}`,
   title: item.data.title,
   description: item.data.description,
   date: item.data.published,
-  meta: [
-    item.data.draft ? strings.article.draft : undefined,
-    strings.byline.readingTime.replace('{minutes}', String(readingMinutes(item.body ?? ''))),
-  ]
-    .filter(Boolean)
-    .join(' · '),
-  image: cardPicture(`/blog/${item.id}`),
+  meta: strings.byline.readingTime.replace('{minutes}', String(readingMinutes(item.body ?? ''))),
+  tags: item.data.draft ? [strings.article.draft] : undefined,
+  image: item.data.figure ? figureCover(item.data.figure) : undefined,
 }))
 ---
 
@@ -47,7 +43,7 @@ const posts = entries.map((item) => ({
   ) : (
     <Base title={strings.article.blogTitle} description={strings.article.blogDescription} article>
       <IndexFrame title={strings.article.blogHeading} lead={strings.article.blogDescription}>
-        <SitePostList layout="cards" label={strings.article.blogHeading} posts={posts} headingLevel={2} />
+        <SitePostList layout="cards" featured label={strings.article.blogHeading} posts={posts} headingLevel={2} />
       </IndexFrame>
     </Base>
   )

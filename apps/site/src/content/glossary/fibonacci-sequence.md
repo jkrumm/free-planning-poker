@@ -2,6 +2,7 @@
 title: Fibonacci sequence
 description: "The Fibonacci sequence is the usual scale of planning poker cards: 1, 2, 3, 5, 8, 13, 21, with gaps that widen as uncertainty grows."
 published: 2026-11-22
+figure: result
 updated: 2026-12-09
 draft: false
 guide: decks

@@ -5,6 +5,7 @@ published: 2026-12-11
 updated: 2026-12-11
 draft: true
 checked: 2026-12-11
+verdict: "Free Planning Poker lets you read the code, host it yourself and keep every round with its room; take ScrumPokerPlay if your room is larger than 30 or you want to chat inside it."
 tool:
   name: "ScrumPokerPlay"
   url: "https://scrumpokerplay.com/"

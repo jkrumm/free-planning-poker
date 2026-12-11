@@ -2,6 +2,7 @@
 title: What to do when the team never agrees on an estimate
 description: "One stuck story is normal. A team that is stuck on most of them has a different problem. How to end the first and how to find the cause of the second."
 published: 2026-12-09
+figure: split
 updated: 2026-12-09
 draft: false
 questions:

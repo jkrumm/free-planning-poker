@@ -22,3 +22,7 @@ The user documentation at `/docs`, published without a draft step. English only;
 - **Written from the product on the beta host.** Where it differs from `docs/v9/UX.md`, correct `UX.md`.
 - **Screenshots are committed copies** of `make ui-shots` output (light, English) as WebP in `public/docs/img`: the site's build and deploy have no Docker, and the pictures need the pinned container. Refresh one with `cwebp -q 82 apps/room/ui-shots/<case>.png -o apps/site/public/docs/img/<name>.webp`. Write it as `<figure><img … alt width height loading="lazy" /></figure>`.
 - **Search** is Pagefind (pinned in `apps/site/package.json`): chosen because it indexes the built HTML, splits its index into files the browser fetches on demand and needs no server. `src/integrations/search-index.ts` writes `/pagefind` at the end of a build; only `/docs/search` loads it, and the search field elsewhere is a plain form.
+
+## Figures
+
+The pictures that open the guides, terms and posts are crops of `make ui-shots` output (the result cases, `STATES=result--`, and `STATES=round--voting-9--1280`) as WebP in `apps/site/public/figures/<id>-light.webp` and `-dark.webp`, ids in `src/lib/figures.ts`, words in `strings.article.figures`. Refresh one with `cwebp -q 82 -crop <x> <y> <w> <h> apps/room/ui-shots/<case>.png -o …` (split and agreement: 1280x800 crop `60 55 1150 700`; result card: `848 233 350 400`). `figure` in an entry's frontmatter names its picture; a comparison has its table instead.

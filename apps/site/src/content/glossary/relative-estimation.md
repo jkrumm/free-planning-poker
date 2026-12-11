@@ -2,6 +2,7 @@
 title: Relative estimation
 description: "Relative estimation sizes work by comparing it with other work the team already knows, instead of predicting hours."
 published: 2026-11-22
+figure: result
 updated: 2026-12-09
 draft: false
 guide: decks

@@ -1,7 +1,10 @@
 ---
 import { render } from 'astro:content'
 import ArticleFrame from '../components/article-frame.astro'
+import ArticleVerdict from '../components/article-verdict.astro'
+import ArticleShot from '../components/article-shot.astro'
 import ChipNav from '../components/chip-nav.astro'
+import FigureSlots from '../components/figure-slots.astro'
 import Article from '../components/schema/article.astro'
 import Questions from '../components/schema/questions.astro'
 import Base from '../layouts/base.astro'
@@ -18,7 +21,7 @@ const { Content, headings } = await render(entry)
 
 // Links go only where this build shows their target, so no published page links a draft: every guide page, the cluster
 // pages first, and the only page of another section, which has no sibling to link it; then the terms the text is about.
-// The pillar's text leaves little of its 12.5 kB budget (test/budget.site.test.ts), so it takes no rail beside the text
+// The pillar's text leaves little of its 13 kB budget (test/budget.site.test.ts), so it takes no rail beside the text
 // and lists these as links, not cards.
 const order: readonly string[] = guideClusters
 const rank = (id: string) => order.indexOf(id) + 1 || order.length + 1
@@ -56,8 +59,15 @@ for (const id of terms) {
     updated={entry.data.updated}
     body={entry.body ?? ''}
     headings={headings}
+    action
   >
-    <Content />
+    <ArticleVerdict slot="before">{entry.data.verdict}</ArticleVerdict>
+    <FigureSlots>
+      <Content />
+      <ArticleShot slot="split" id="split" />
+      <ArticleShot slot="result" id="result" />
+      <ArticleShot slot="agreement" id="agreement" />
+    </FigureSlots>
     <Questions questions={entry.data.questions} />
     <Fragment slot="footer">
       <ChipNav label={strings.moreGuides} links={deeper} />

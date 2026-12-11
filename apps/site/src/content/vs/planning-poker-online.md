@@ -5,6 +5,7 @@ published: 2026-11-22
 updated: 2026-12-11
 draft: false
 checked: 2026-12-11
+verdict: "Free Planning Poker runs a long backlog in one room for nothing; take Planning Poker Online if your estimates must land in Linear or Jira through an integration, or you need a room above 30 players."
 tool:
   name: "Planning Poker Online"
   url: "https://planningpokeronline.com/"

@@ -1,8 +1,11 @@
 ---
 import type { MarkdownHeading } from 'astro'
-import { SiteArticle } from 'basalt-ui/static'
+import { SiteArticle, type SitePost } from 'basalt-ui/static'
+import type { FigureId } from '../lib/figures.ts'
 import type { Section } from '../lib/sections.ts'
 import { strings } from '../strings.en.ts'
+import ArticleAction from './article-action.astro'
+import ArticleShot from './article-shot.astro'
 import Byline from './byline.astro'
 import SectionNav from './section-nav.astro'
 
@@ -21,9 +24,15 @@ interface Props {
   id?: string
   /** A page the documentation search indexes (src/integrations/search-index.ts reads only these). */
   searchable?: boolean
+  /** The next step the article offers after its first section and again at its end: a link into the room. */
+  action?: boolean
+  /** A picture of the real room before the text, the first figure of the page. */
+  figure?: FigureId | undefined
+  /** Further reading under the text, as a list. */
+  related?: readonly SitePost[] | undefined
 }
 
-const { title, lead, published, updated, body, headings, section, id, searchable = false } = Astro.props
+const { title, lead, published, updated, body, headings, section, id, searchable = false, action = false, figure, related } = Astro.props
 // "On this page" lists the h2 of the text, and only on a page with four or more: a short page needs no list. It sits in a
 // rail beside the text on a wide screen and in a disclosure above it on a narrow one; no script, the browser's own jump
 // to an anchor moves the reader.
@@ -42,10 +51,15 @@ const pageType = section === undefined || section === 'guides' ? 'guide' : secti
     tocLabel={listed ? strings.onThisPage : undefined}
     tocDepth={2}
     navLabel={section === undefined ? undefined : section === 'guides' ? strings.article.guideNav : strings.sectionNames[section]}
+    related={related}
+    relatedLabel={related === undefined ? undefined : strings.article.readNext}
   >
     <Byline slot="meta" published={published} updated={updated} body={body} />
     {section && <SectionNav slot="nav" section={section} current={current} />}
+    {/* Two slot names again: a page without an action passes none, so SiteArticle draws none. */}
+    {action ? <ArticleAction slot="action" /> : <Fragment slot="none" />}
     <slot name="before" />
+    {figure && <ArticleShot id={figure} />}
     <slot />
     {/* Two slot names, so that a page without a footer passes none: one name would hand SiteArticle an empty footer, which it draws with its rule. */}
     {

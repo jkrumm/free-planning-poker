@@ -2,6 +2,8 @@
  * An article page in a browser, over make site's fixture-production build: a click that leaves it for the app counts one
  * `article_cta` with the kind of page, and any other click counts nothing.
  */
+import { existsSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { origin, serve } from './serve.ts'
 import { recordUmami } from './umami.ts'
@@ -28,4 +30,32 @@ test('a link out of an article that stays on the site counts nothing', async ({ 
   await page.locator('header').getByRole('link', { name: 'Statistics' }).click()
   await expect(page).toHaveURL(`${origin}/analytics`)
   expect(calls).toEqual([])
+})
+
+// The pages of the real content (the beta build holds the drafts too) that lead into the room: the guide and every guide, term,
+// comparison and post.
+const beta = join(process.cwd(), 'apps/site/dist/beta')
+const leading = (existsSync(beta) ? readdirSync(beta, { recursive: true, encoding: 'utf8' }) : [])
+  .filter((file) => /^(?:guide|(?:guides|glossary|vs|blog)\/[^/]+)\.html$/.test(file))
+  .map((file) => `/${file.replace(/\.html$/, '')}`)
+
+test.describe('at 1440 by 900', () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
+
+  for (const path of leading)
+    test(`${path} shows a figure or a table within two screens and offers the room in its text`, async ({
+      page,
+    }) => {
+      await serve(page, (route) => route.fulfill({ status: 503, body: '' }), 'beta')
+      await page.goto(`${origin}${path}`)
+      const article = page.locator('article')
+      const shown = article.locator('[data-slot=site-picture], table').first()
+      await expect(shown, 'a figure or a table').toBeAttached()
+      const top = await shown.evaluate(
+        (element) => element.getBoundingClientRect().top + window.scrollY,
+      )
+      expect(top, 'within the first two screens').toBeLessThan(2 * 900)
+      const action = article.locator('[data-slot=article-action] a[href="/room/new"]').first()
+      await expect(action, 'an action inside the text').toBeVisible()
+    })
 })

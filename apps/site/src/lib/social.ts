@@ -22,21 +22,6 @@ export function socialImagePath(pathname: string): string {
   return `/og${path === '/' ? '/index' : path}.png`
 }
 
-/** The pages whose card an index or another page shows as a picture: the guide, its pages, the posts and the comparisons. */
-export function hasThumbnail(pathname: string): boolean {
-  const path = canonicalPath(pathname)
-  return path === '/guide' || /^\/(?:guides|blog|vs)\/[^/]+$/.test(path)
-}
-
-/**
- * The picture of a page on a card, in the light and the dark scheme: its social image with the title alone, since the card
- * prints the description under it. social-images.ts writes both for every page hasThumbnail names.
- */
-export function thumbnailPaths(pathname: string): { light: string; dark: string } {
-  const card = socialImagePath(pathname).slice(0, -'.png'.length)
-  return { light: `${card}-card.png`, dark: `${card}-card-dark.png` }
-}
-
 /** The site paths of an Article's three crops, beside the card of the same page. */
 export function articleImagePaths(pathname: string): string[] {
   const card = socialImagePath(pathname).slice(0, -'.png'.length)
@@ -46,14 +31,4 @@ export function articleImagePaths(pathname: string): string[] {
 /** The crop a site path names, with its size; undefined for a path that is not one of the crops. */
 export function cropOf(path: string): (typeof articleCrops)[number] | undefined {
   return articleCrops.find((crop) => path.endsWith(`${crop.suffix}.png`))
-}
-
-/** The card picture of a page for `SitePostList`: its two scheme files at the card's size. */
-export function cardPicture(pathname: string): {
-  light: string
-  dark: string
-  width: number
-  height: number
-} {
-  return { ...thumbnailPaths(pathname), ...socialImageSize }
 }

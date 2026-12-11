@@ -5,6 +5,7 @@ published: 2026-12-11
 updated: 2026-12-11
 draft: true
 checked: 2026-12-11
+verdict: "Free Planning Poker keeps the history of your estimates and lets you host the tool yourself; take The Planning Poker if the titles it gives after a session matter to your team."
 tool:
   name: "The Planning Poker"
   url: "https://theplanningpoker.com/en"

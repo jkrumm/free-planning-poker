@@ -32,7 +32,7 @@ export default defineConfig({
   // Astro 7 defaults to 'jsx', which removes the space in "a <em>b</em>". 'true' collapses white space to one space.
   compressHTML: true,
   // A CSS module's class is a short hash, not its name, file and line: the landing page names about a hundred of them
-  // and its HTML has 12.5 kB gzip outside its islands (test/budget.site.test.ts).
+  // and its HTML has 13 kB gzip outside its islands (test/budget.site.test.ts).
   vite: { css: { modules: { generateScopedName: '_[hash:base64:6]' } } },
   // Code colours follow the scheme with no script: basalt's two Shiki themes, picked by the prose sheet.
   markdown: { shikiConfig: basaltShiki },

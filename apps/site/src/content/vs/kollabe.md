@@ -5,6 +5,7 @@ published: 2026-11-22
 updated: 2026-12-11
 draft: false
 checked: 2026-12-11
+verdict: "Free Planning Poker fits a free team of up to 30 that estimates every week and keeps its history; take Kollabe if your estimates have to flow into Jira, GitHub, Azure DevOps or Linear and a paid plan is acceptable."
 tool:
   name: "Kollabe"
   url: "https://kollabe.com/"

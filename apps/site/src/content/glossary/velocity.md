@@ -2,6 +2,7 @@
 title: Velocity
 description: "Velocity is the amount of work a team completes in a sprint, usually counted in story points; it forecasts, it does not grade."
 published: 2026-11-22
+figure: result
 updated: 2026-12-09
 draft: false
 guide: decks

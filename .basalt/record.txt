@@ -38,8 +38,6 @@ seam hand-frame arena/entries/table-fable-chart/voters.tsx
 seam hand-frame arena/entries/table-fable-dash/voters.tsx
 seam hand-frame arena/entries/table-fable/voters.tsx
 seam hand-frame packages/table/src/voters.tsx
-waiver basalt/dark-fork apps/site/src/components/link-cards.astro -- a picture is a file per scheme: an <img> takes no token, so the scheme shows one file and hides the other
-waiver basalt/dark-fork apps/site/src/components/link-cards.astro -- the dark file of the same picture, shown only while the scheme is dark
 waiver basalt/primitive-bypass apps/room/src/features/lobby/new-room-page.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
 waiver basalt/primitive-bypass apps/room/src/features/lobby/not-found.tsx -- plain room until v9-room-shell replaces this screen; no basalt-ui gap
 waiver basalt/untrusted-markdown packages/table/src/table.test.tsx -- parses this test's own server render of the table, no outside text

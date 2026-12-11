@@ -1,4 +1,5 @@
 import { z } from 'astro/zod'
+import { figureIds } from './figures.ts'
 
 /** The one schema of every collection: guides, glossary, vs, blog and docs. */
 export const entrySchema = z.object({
@@ -8,12 +9,18 @@ export const entrySchema = z.object({
   updated: z.coerce.date().optional(),
   draft: z.boolean().default(false),
   questions: z.array(z.object({ question: z.string(), answer: z.string() })).default([]),
+  /** The picture of the real room that opens the page (lib/figures.ts); every guide, term and post has one, a comparison has its table. */
+  figure: z.enum(figureIds).optional(),
 })
 
 export type EntryData = z.infer<typeof entrySchema>
 
 /** The pillar guide: `heading` is its h1, which the page writes above the byline; `title` names it in tabs and trails. */
-export const pillarSchema = entrySchema.extend({ heading: z.string() })
+export const pillarSchema = entrySchema.extend({
+  heading: z.string(),
+  /** The answer in a box above the text, in one or two sentences. */
+  verdict: z.string(),
+})
 
 export type PillarData = z.infer<typeof pillarSchema>
 
@@ -56,6 +63,8 @@ const vsFactSchema = z.object({
 export const vsSchema = entrySchema.extend({
   tool: z.object({ name: z.string(), url: z.url(), origins: z.array(z.url()).min(1) }),
   checked: z.coerce.date(),
+  /** One sentence above the table: who should take Free Planning Poker, and who should take the other tool. */
+  verdict: z.string(),
   facts: z.array(vsFactSchema).min(1),
 })
 

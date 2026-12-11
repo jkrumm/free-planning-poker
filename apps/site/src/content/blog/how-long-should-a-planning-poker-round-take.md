@@ -2,6 +2,7 @@
 title: How long should a planning poker round take?
 description: "No standard sets a time per item. What the sources say, a time budget you can try, where the minutes go and how to measure your own rounds."
 published: 2026-12-09
+figure: agreement
 updated: 2026-12-09
 draft: false
 questions:

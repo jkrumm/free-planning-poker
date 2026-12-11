@@ -21,7 +21,6 @@ export const strings = {
   updatedLabel: 'Updated',
   byline: { author: 'By {name}', readingTime: '{minutes} min read' },
   onThisPage: 'On this page',
-  relatedPages: 'Related pages',
   breadcrumbHome: 'Home',
   sectionNames,
   relatedTerms: 'Related terms',
@@ -43,6 +42,16 @@ export const strings = {
     guidesHeading: 'Planning poker guides',
     glossaryHeading: 'Planning poker glossary',
     vsHeading: 'Free Planning Poker compared',
+    // What every article offers after its answer and again at its end (components/article-action.astro): the button is `start`.
+    action: 'Open a room, send the link, vote.',
+    readNext: 'Read next',
+    // The pictures of the real room that open the articles (lib/figures.ts names the files).
+    figures: {
+      split: 'A split round: 3, 5, 8 and 13 revealed.',
+      agreement: 'Consensus: all 24 players played 8.',
+      result: 'The Result card of a round.',
+      voting: 'A round in progress: four of eight players have voted.',
+    },
   },
   menuLabel: 'Menu',
   theme: {
