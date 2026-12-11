@@ -19,7 +19,7 @@ export type TablesOpenDeps = {
 }
 
 /** One sample. */
-const sampleTablesOpen = (deps: TablesOpenDeps) =>
+export const sampleTablesOpen = (deps: TablesOpenDeps) =>
   guarded(recordOpenTables({ day: utcDay(deps.now()), open: deps.tablesOpen() }))
 
 /** Samples at once, then every five minutes, until its scope closes. A bug is reported, an outage is not. */
