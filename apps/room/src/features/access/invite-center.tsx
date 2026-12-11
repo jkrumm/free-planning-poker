@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro'
+import { Card } from 'basalt-ui/ui/card'
 import { useAppEnv } from '../../app-env.tsx'
 import { useRoomContext } from '../../shell/room-context.tsx'
 import { Invitation } from './invitation.tsx'
@@ -16,7 +17,10 @@ export function InviteCenter() {
       <p className="font-semibold">{t`Invite your team`}</p>
       {/* On the felt the words take the table's chalk: a muted ink is lost on the green. */}
       <p>{t`Whoever opens this link takes a seat at your table.`}</p>
-      <Invitation link={inviteLink(env.origin, slug, code)} code={code} />
+      {/* The link field is read-only, so it has no ground of its own: on the felt the words sit on a card. */}
+      <Card edge="compact">
+        <Invitation link={inviteLink(env.origin, slug, code)} code={code} />
+      </Card>
     </div>
   )
 }
