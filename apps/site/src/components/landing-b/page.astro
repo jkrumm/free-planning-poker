@@ -21,6 +21,7 @@ import {
   SiteStoryStep,
 } from 'basalt-ui/static'
 import { createFormat } from 'basalt-ui'
+import { parseV1Address } from '@fpp/room-core/types'
 import { landingMessages } from '../landing/catalogue.ts'
 import { demoFrames, gameTopics } from '../landing/frames.ts'
 import { Game } from '../landing/game.tsx'
@@ -49,9 +50,10 @@ const topics = gameTopics(words.demo)
 await warmTable(frames.result.at(-1)!, tableMessages(app, locale))
 const format = createFormat({ locale, timeZone: 'UTC' })
 const hero = words.hero
-// An invite link as the room writes one, for a room named after the demo's team.
+// A sample invite link: the demo room's name made an address by the room's own rule, so it is one the room accepts.
 const host = `${new URL(siteOrigin).host}/room/`
-const slug = words.demo.room.toLowerCase().replaceAll(' ', '-')
+const slug = parseV1Address(words.demo.room)
+if (slug === undefined) throw new Error(`lab/b: the demo room "${words.demo.room}" makes no room address`)
 const link = `${host}${slug}`
 const shot = { words: app, locale, play: words.story.play }
 
