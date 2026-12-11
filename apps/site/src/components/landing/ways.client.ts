@@ -71,8 +71,8 @@ function wireJoin(page: Document) {
 }
 
 /**
- * "Back to …" and its rooms show only on a device that has been here; the link to all rooms stands either way, so a
- * first visit (and a page without JavaScript) shows the same block and nothing moves when this runs.
+ * "Back to …", its rooms and the link to all of them show only on a device that has rooms; a first visit and a page
+ * without JavaScript show none of the block.
  */
 function wireBack(page: Document) {
   const list = page.querySelector<HTMLElement>('[data-back-list]')

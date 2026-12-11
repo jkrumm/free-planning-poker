@@ -9,10 +9,18 @@ export const landing = {
   description:
     'Free planning poker for agile teams: open a room, share the link, vote in secret and reveal together. No account, no cap on rounds, open source.',
   hero: {
-    eyebrow: 'Free and open source planning poker',
-    title: 'Every voice, revealed at once.',
-    description:
-      'Open a room, share the link and vote in secret. The cards turn together, so nobody anchors on the first number said out loud.',
+    // Two sentences, so a wide page breaks the headline between them.
+    title: 'Free planning poker.',
+    claim: 'No account, no round limits.',
+    friction: 'No sign-up, no round limit, no ads, no cookie banner, open source.',
+  },
+  // The row under the table. The figures are src/data/v1-figures.ts, filled in with their day.
+  facts: {
+    licence: 'AGPLv3',
+    cookies: 'No cookie banner',
+    languages: 'Six languages',
+    figures:
+      'Version 1: {users} users and {estimations} estimates, as free-planning-poker.com stated on {day}.',
   },
   // The game in the hero: the words the room's catalogue does not hold. {no} and {count} are filled in by the island
   // (components/landing/game.tsx).
@@ -38,7 +46,7 @@ export const landing = {
   // The header's call to action, so the page and the header name and link it alike.
   start: strings.start,
   join: {
-    heading: 'Join a room',
+    heading: 'Have an invite? Join a room',
     label: 'Link, number or name',
     hint: "Paste an invite link, or type the room's six-digit number or its name.",
     submit: 'Join room',
