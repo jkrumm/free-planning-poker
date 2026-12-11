@@ -1,0 +1,24 @@
+title: "BarTip moves onto basalt-ui's RichTooltip once the part loads its popup on demand"
+kind: feature
+seat:
+  role: light
+lane: ui
+gates:
+  - release: 'basalt-ui@>3.23.0'
+facts:
+  why: |-
+    The half of row v9-mat-tips-and-rests that could not land: basalt-ui 3.23.0's RichTooltip imports Base UI's Tooltip statically, so the bar's five tips put 6 kB into what loads before the first seat (298.63 kB to 304.81 kB gzip, budget 300 kB, docs/v9/evidence/budgets.md). basalt-ui Issue 6788 asks for a popup loaded on the first hover or focus.
+  what: |-
+    apps/room/src/shell/bar-tip.tsx and bar-tip-panel.tsx and their users (bar.tsx, features/access/invite-button.tsx, features/home/switcher.tsx), package.json pins and bun.lock for the bump. The swap is written and green on branch factory/6321-tips-draft (a red test commit and the feat commit).
+  change: |-
+    1. Check that the published basalt-ui names Issue 6788's change in its release notes; if not, defer.
+    2. Bump basalt-ui by exact version in every package.json that pins it.
+    3. Cherry-pick the two commits of factory/6321-tips-draft, then delete that branch.
+  acceptance: |-
+    - `make check-fast` exits 0 and `make size-room` after the room's build reports the first seat at most 300 kB.
+    - `make ui-test` passes; each moved baseline is named.
+  decided: |-
+    - The bar's tips take RichTooltip's own delay (600 ms, as the rail's), not BarTip's 400 ms.
+    - No lazy wrapper in the room around RichTooltip: it would remount the control when the part arrives.
+  not: |-
+    apps/room's rail (basalt-ui's PanelRail draws its tips). The Room sheet's rests (done by v9-mat-tips-and-rests).
