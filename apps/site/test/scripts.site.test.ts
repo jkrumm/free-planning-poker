@@ -34,6 +34,7 @@ test('every allowlist entry names its page and gives a reason', () => {
     ...[
       'game',
       'shot',
+      'format',
       'table-messages',
       'useLabelableId',
       'types.entry',
@@ -66,8 +67,10 @@ test('every allowlist entry names its page and gives a reason', () => {
       'button',
       'arrive',
       'stage',
-      'page.astro_astro_type_script_index_0_lang',
     ].map((name) => `_astro/${name}.`),
+    // Challenger A's hero at /lab/a.
+    '_astro/reveal.',
+    '_astro/page.astro_astro_type_script_index_0_lang.',
     '_astro/umami.',
     '_astro/article-frame.astro_astro_type_script_index_0_lang.',
     '.html: <script type="module" src="/_astro/article-frame.astro_astro_type_script_index_0_lang.',

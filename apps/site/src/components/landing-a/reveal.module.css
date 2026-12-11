@@ -1,0 +1,211 @@
+/*
+ * Challenger A's hero (reveal.tsx): the felt and the log of what this browser received, side by side from 60rem of the
+ * window's width, stacked under it. The log is the inset surface of a terminal; the reveal is the one line that carries
+ * cards, marked in the brand, and the counter above the log turns from 0 to 7 with it.
+ */
+.reveal {
+  container-type: inline-size;
+}
+
+.body {
+  display: grid;
+  grid-template-areas:
+    'table'
+    'wire'
+    'say';
+  gap: calc(var(--basalt-space) * 4);
+  padding: calc(var(--basalt-space) * 4);
+}
+
+.table {
+  grid-area: table;
+  min-inline-size: 0;
+}
+
+.wide {
+  display: none;
+}
+
+@container (width >= 60rem) {
+  .body {
+    grid-template-areas:
+      'table wire'
+      'say wire';
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: 1fr auto;
+    gap: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 6);
+    padding: calc(var(--basalt-space) * 4);
+  }
+
+  .wide {
+    display: block;
+  }
+
+  .tall {
+    display: none;
+  }
+}
+
+/* The log */
+
+.wire {
+  grid-area: wire;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: calc(var(--basalt-space) * 3);
+  min-inline-size: 0;
+  max-block-size: calc(var(--basalt-space) * 96);
+  padding: calc(var(--basalt-space) * 4);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-inset);
+  background: var(--basalt-inset);
+}
+
+@container (width >= 60rem) {
+  .wire {
+    max-block-size: none;
+  }
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(var(--basalt-space) * 2);
+  margin: 0;
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  font-weight: var(--basalt-weight-medium);
+  color: var(--basalt-ink-muted);
+}
+
+.count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: calc(var(--basalt-space) * 1.5);
+}
+
+.number {
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-display);
+  line-height: var(--basalt-text-display-lh);
+  font-weight: var(--basalt-weight-strong);
+  font-variant-numeric: tabular-nums;
+  color: var(--basalt-ink);
+}
+
+[data-state='revealed'] .number {
+  color: var(--basalt-brand);
+}
+
+/* The newest message at the bottom; a log longer than its box loses its oldest lines at the top. */
+.log {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: calc(var(--basalt-space) * 1.5);
+  min-block-size: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+.line {
+  flex: none;
+  padding: calc(var(--basalt-space) * 1.5) calc(var(--basalt-space) * 2);
+  border-radius: var(--basalt-radius-chip);
+  background: var(--basalt-surface);
+}
+
+.line[data-kind='ack'] {
+  background: transparent;
+}
+
+.line[data-kind='reveal'] {
+  background: var(--basalt-selected);
+}
+
+.code {
+  display: block;
+  font-family: var(--basalt-font-mono);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.line[data-kind='reveal'] .code {
+  color: var(--basalt-ink);
+}
+
+.card {
+  background: transparent;
+  color: var(--basalt-brand);
+  font-weight: var(--basalt-weight-strong);
+}
+
+.foot {
+  margin: 0;
+  font-size: var(--basalt-text-xs);
+  line-height: var(--basalt-text-xs-lh);
+  color: var(--basalt-ink-muted);
+}
+
+.foot a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: var(--basalt-ink-faint);
+  text-underline-offset: 0.2em;
+}
+
+/* The line under the table */
+
+.say {
+  grid-area: say;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 3);
+}
+
+.said {
+  margin: 0;
+  font-size: var(--basalt-text-md);
+  line-height: var(--basalt-text-md-lh);
+  font-weight: var(--basalt-weight-medium);
+  color: var(--basalt-ink);
+  text-wrap: balance;
+}
+
+/* Motion: a message arrives as the table plays it, the reveal larger; the counter turns with it. The finished frame is
+   the HTML's, so a reader who asks for less motion sees it at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .line {
+    animation: arrive var(--basalt-dur-base) var(--basalt-ease-enter) both;
+    animation-delay: calc(var(--basalt-stagger) * var(--i, 0));
+  }
+
+  .line[data-kind='reveal'] {
+    animation: land var(--basalt-dur-slow) var(--basalt-ease-enter) both;
+  }
+
+  [data-state='revealed'] .number {
+    animation: land var(--basalt-dur-slow) var(--basalt-ease-enter) both;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--basalt-space) * 2);
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
