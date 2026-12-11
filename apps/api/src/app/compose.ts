@@ -5,6 +5,7 @@
  * pool closes.
  */
 import type { RoomRuntime } from '@fpp/room-core/server'
+import { SPAN } from '@fpp/telemetry/names'
 import { HttpClientLive, bootRuntime } from 'basalt-server/effect'
 import { tracingLayer } from 'basalt-server/effect/tracing'
 import { createHealth, type Health, type Lifecycle } from 'basalt-server/lifecycle'
@@ -71,6 +72,7 @@ const compose = (env: Env, deps: Deps, health: Health) =>
             history.abort()
           }),
         ),
+        Effect.withSpan(SPAN.SHUTDOWN_FLUSH, { root: true }),
       ),
     )
     yield* Effect.forkScoped(expiryJob({ now, failed: failed('expiry', 'sweep') }))

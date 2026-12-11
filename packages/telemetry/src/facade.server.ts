@@ -21,6 +21,7 @@ import {
   type Context,
 } from '@opentelemetry/api'
 import { W3CTraceContextPropagator } from '@opentelemetry/core'
+import { framesOf as safeFramesOf } from './scrub.ts'
 import {
   ATTR,
   EVENT,
@@ -109,6 +110,36 @@ const framesOf = (error: Error): string =>
     .split('\n')
     .filter((line) => /^\s+at /.test(line))
     .join('\n')
+
+/** What a finished span holds of an error: its status and the exception events a tracer recorded on it. */
+type EndedSpan = {
+  readonly status: { message?: string }
+  readonly events: readonly { readonly attributes?: Record<string, unknown> }[]
+}
+
+/**
+ * Takes the error's message off a finished span, in place: the status message and each exception event, whose stack
+ * trace keeps its frames. A span processor runs it before the exporter, for the spans this file does not write (Effect's
+ * records a failure with its message, and a database error's holds the row).
+ */
+export function dropErrorMessages(span: EndedSpan): void {
+  delete span.status.message
+  for (const { attributes } of span.events) {
+    if (attributes === undefined) continue
+    const stack = attributes[ATTR.EXCEPTION_STACKTRACE]
+    const message = attributes[EXCEPTION_MESSAGE]
+    delete attributes[EXCEPTION_MESSAGE]
+    if (typeof stack !== 'string') continue
+    attributes[ATTR.EXCEPTION_STACKTRACE] = safeFramesOf({
+      name: 'Error',
+      message: typeof message === 'string' ? message : '',
+      stack,
+    })
+  }
+}
+
+/** The semantic convention's key, which no signal of ours carries. */
+const EXCEPTION_MESSAGE = 'exception.message'
 
 const propagator = new W3CTraceContextPropagator()
 

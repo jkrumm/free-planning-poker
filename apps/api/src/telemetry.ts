@@ -6,8 +6,12 @@
  */
 import type { RuntimeEvent, RuntimeTelemetry } from '@fpp/room-core/server'
 import { EVENT, NAMESPACE, SERVICE, type EventName } from '@fpp/telemetry/names'
-import { createServerTelemetry, type ServerTelemetry } from '@fpp/telemetry/server'
-import type { TelemetryOptions } from 'basalt-server/telemetry'
+import {
+  createServerTelemetry,
+  dropErrorMessages,
+  type ServerTelemetry,
+} from '@fpp/telemetry/server'
+import type { SpanProcessor, TelemetryOptions } from 'basalt-server/telemetry'
 import type { Env } from './env.ts'
 
 /** What a runtime event is called in telemetry. */
@@ -20,6 +24,14 @@ const EVENTS: Record<RuntimeEvent, EventName> = {
   seat_left: EVENT.SEAT_LEFT,
   seat_kicked: EVENT.SEAT_KICKED,
   seat_reconnected: EVENT.SEAT_RECONNECTED,
+}
+
+/** First in line, so the exporter sees a span without its error's message. */
+const scrubErrors: SpanProcessor = {
+  onStart: () => {},
+  onEnd: dropErrorMessages,
+  forceFlush: () => Promise.resolve(),
+  shutdown: () => Promise.resolve(),
 }
 
 export type ApiTelemetry = {
@@ -41,6 +53,7 @@ export function telemetryOptions(env: Env): TelemetryOptions | undefined {
     ...(env.commit === 'unknown' || env.commit === '' ? {} : { gitSha: env.commit }),
     hostName: '',
     endpoint: env.otlpEndpoint,
+    spanProcessors: [scrubErrors],
   }
 }
 

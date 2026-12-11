@@ -37,6 +37,10 @@ const EFFECT_ALLOWED = [
 const EFFECT = /^(effect|@effect\/[^/]+)(\/|$)/
 const EFFECT_UNSTABLE = /^effect\/unstable(\/|$)/
 
+/** The OpenTelemetry bridge (tagged unstable upstream): the composition root and the tests only. */
+const BRIDGE_ALLOWED = ['apps/api/src/app/', 'apps/api/test/']
+const BRIDGE = /^(@effect\/opentelemetry|basalt-server\/effect\/tracing)(\/|$)/
+
 /** Where Elysia, a pinned release candidate, may be imported (docs/v9/ARCHITECTURE.md, Server). */
 const ELYSIA_ALLOWED = ['apps/api/src/http/', 'apps/api/src/ws/']
 const ELYSIA = /^(elysia|@elysia\/[^/]+)(\/|$)/
@@ -250,6 +254,12 @@ export async function checkBoundaries(root: string): Promise<Violation[]> {
       ) {
         flag(
           'effect is imported in apps/api/src/app, src/db, src/jobs, apps/api/test and infra only',
+          specifier,
+        )
+      }
+      if (BRIDGE.test(specifier) && !BRIDGE_ALLOWED.some((prefix) => rel.startsWith(prefix))) {
+        flag(
+          'the OpenTelemetry bridge is imported in apps/api/src/app and apps/api/test only',
           specifier,
         )
       }

@@ -83,6 +83,12 @@ export type EventName = (typeof EVENT)[keyof typeof EVENT]
 export const SPAN = {
   /** One per command, continued from the frame's `traceparent` when it has one. */
   COMMAND: 'fpp.command',
+  /** One per run of a background job, a trace of its own; `job.<name>` as basalt-server's jobs name theirs. */
+  JOB_EXPIRY: 'job.expiry',
+  JOB_ROLLUP: 'job.rollup',
+  JOB_TABLES_OPEN: 'job.tables-open',
+  /** The snapshot and history writes still waiting when the API shuts down. */
+  SHUTDOWN_FLUSH: 'fpp.shutdown.flush',
 } as const
 
 type MetricDef = { readonly name: string; readonly unit: string; readonly description: string }

@@ -2,6 +2,7 @@
  * The hourly sweep (docs/v9/ARCHITECTURE.md, Server: Expiry): live snapshots past their lifetime, and estimating days
  * older than 13 months, the schema's one scheduled deletion. Nothing here deletes a room, a round or a vote.
  */
+import { SPAN } from '@fpp/telemetry/names'
 import * as Effect from 'effect/Effect'
 import * as Schedule from 'effect/Schedule'
 import { guarded, retryWhileDown } from '../db/resilience.ts'
@@ -23,6 +24,7 @@ const sweepOnce = (deps: { readonly now: () => Date; readonly failed: (error: un
       }),
     ),
   ).pipe(
+    Effect.withSpan(SPAN.JOB_EXPIRY, { root: true }),
     Effect.catch((error) =>
       Effect.sync(() => {
         deps.failed(error)

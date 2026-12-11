@@ -3,6 +3,7 @@
  * first tick of a new UTC day it rolls yesterday once more, and after a stop it catches up on the days it missed. A day
  * is rolled in one transaction under an advisory lock, so while two containers overlap in a handoff only one works.
  */
+import { SPAN } from '@fpp/telemetry/names'
 import * as Effect from 'effect/Effect'
 import * as Schedule from 'effect/Schedule'
 import { guarded, retryWhileDown } from '../db/resilience.ts'
@@ -37,6 +38,7 @@ export const rollupTick = (deps: RollupDeps) =>
 /** A tick whose failure is reported and answered with nothing rolled: the next tick runs anyway. */
 const rollupOnce = (deps: RollupDeps & { readonly failed: (error: unknown) => void }) =>
   rollupTick(deps).pipe(
+    Effect.withSpan(SPAN.JOB_ROLLUP, { root: true }),
     Effect.catch((error) =>
       Effect.sync(() => {
         deps.failed(error)
