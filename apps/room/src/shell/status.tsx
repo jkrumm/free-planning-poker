@@ -21,6 +21,7 @@ export const WORD = {
   'reload-required': msg`Out of date`,
   kicked: msg`Removed`,
   gone: msg`No seat`,
+  'no-room': msg`No room`,
 } as const
 
 export const TONE = {
@@ -33,6 +34,7 @@ export const TONE = {
   'reload-required': 'bad',
   kicked: 'bad',
   gone: 'neutral',
+  'no-room': 'neutral',
 } as const
 
 /** The statuses in which the room keeps its table usable; every other one covers it. */
@@ -156,6 +158,11 @@ function Gone() {
   )
 }
 
+function NoRoom() {
+  const { t } = useLingui()
+  return <StatusCard title={t`No room here`}>{t`There is no room at this address.`}</StatusCard>
+}
+
 function Locked() {
   const { t } = useLingui()
   return (
@@ -184,4 +191,5 @@ export const SHELL_SCREENS: Readonly<Partial<Record<ClientStatus, ComponentType>
   'reload-required': ReloadRequired,
   kicked: Kicked,
   gone: Gone,
+  'no-room': NoRoom,
 }

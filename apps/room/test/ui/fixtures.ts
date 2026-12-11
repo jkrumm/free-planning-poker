@@ -103,6 +103,7 @@ export function clientState(status: ClientStatus, view: View): RoomClientState {
     case 'changed-hands':
       return { ...base, ...none, changedHands: { remembered: NOW - 90 * DAY_MS, found: NOW } }
     case 'gone':
+    case 'no-room':
       return { ...base, ...none }
     case 'reconnecting':
       return { ...base, closeCode: 1006 }

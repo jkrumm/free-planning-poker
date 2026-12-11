@@ -25,6 +25,7 @@ msgstr "Jump to another room of this device"
 
 #: ../../apps/room/src/features/home/create-card.tsx
 #: ../../apps/room/src/features/home/join-card.tsx
+#: ../../apps/room/src/features/home/no-room-screen.tsx
 msgid "That name is taken. Try another."
 msgstr "That name is taken. Try another."
 
@@ -33,10 +34,12 @@ msgid "Remove {name} from your rooms"
 msgstr "Remove {name} from your rooms"
 
 #: ../../apps/room/src/features/home/join-card.tsx
+#: ../../apps/room/src/features/home/no-room-screen.tsx
 msgid "There is no room at /room/{free}."
 msgstr "There is no room at /room/{free}."
 
 #: ../../apps/room/src/features/home/join-card.tsx
+#: ../../apps/room/src/features/home/no-room-screen.tsx
 msgid "Start a new room"
 msgstr "Start a new room"
 
@@ -85,7 +88,12 @@ msgstr "Open a room, share the link and estimate. No account needed."
 msgid "Pinned"
 msgstr "Pinned"
 
+#: ../../apps/room/src/features/home/no-room-screen.tsx
+msgid "Go to your rooms"
+msgstr "Go to your rooms"
+
 #: ../../apps/room/src/features/home/join-card.tsx
+#: ../../apps/room/src/features/home/no-room-screen.tsx
 msgid "Create the room {free}"
 msgstr "Create the room {free}"
 
@@ -131,6 +139,10 @@ msgstr "New room"
 msgid "This room"
 msgstr "This room"
 
+#: ../../apps/room/src/features/home/no-room-screen.tsx
+msgid "No room here"
+msgstr "No room here"
+
 #: ../../apps/room/src/features/home/join-card.tsx
 msgid "Link, number or name"
 msgstr "Link, number or name"
@@ -145,5 +157,6 @@ msgstr "Switch room"
 
 #: ../../apps/room/src/features/home/create-card.tsx
 #: ../../apps/room/src/features/home/join-card.tsx
+#: ../../apps/room/src/features/home/no-room-screen.tsx
 msgid "The room could not be created. Check your connection and try again."
 msgstr "The room could not be created. Check your connection and try again."

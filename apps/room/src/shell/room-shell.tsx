@@ -53,6 +53,7 @@ const SAID = {
   'reload-required': msg`This page is out of date. Reload it to continue.`,
   kicked: msg`You were removed from the room.`,
   gone: msg`You have no seat in this room.`,
+  'no-room': msg`There is no room at this address.`,
 } as const
 
 /**

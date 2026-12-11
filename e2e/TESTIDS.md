@@ -17,7 +17,7 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `table` | the box the table's felt is drawn in (the hand and reactions stand under it, in `stage`); Escape in the rail's panel gives it the focus |
 | `table-result` | the result card in the round's column under the round's bar, from 700 px of the room's width (beside the felt from a 680 px stage, under the hand below); while people vote the card lists who has voted and who has not |
 | `stage` | the stage from 700 px: the felt with its hand, and the round's column |
-| `status-screen` | the card a status that covers the table shows (`connecting`, `reload-required`, `kicked`, `gone`, `locked`, `changed-hands`) |
+| `status-screen` | the card a status that covers the table shows (`connecting`, `reload-required`, `kicked`, `gone`, `no-room`, `locked`, `changed-hands`) |
 | `announcer` | the live region |
 | **The phone frame** (below 700 px of room width, and a phone on its side) | |
 | `phone-bar` | the 48 px bar: home, the room's name on one line, `invite`, `status`, `help` |
@@ -82,9 +82,9 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `code-refused` | alert: wrong password |
 | `code-paused` | alert: too many wrong passwords, with the seconds until the next try |
 | `accept-new-room` | button: take the address as a new room (status `changed-hands`) |
-| `to-rooms` | link: to /room instead (status `changed-hands`) |
+| `to-rooms` | link: to /room instead (status `changed-hands` or `no-room`) |
 | `rejoin` | button: take a seat again (status `kicked` or `gone`) |
-| `reload` | button: reload (status `reload-required`) |
+| `no-room-create` | button: make the room at this address, or a new one where the address is no name (status `no-room`) || `reload` | button: reload (status `reload-required`) |
 | **Seats** | |
 | `seats` | the list |
 | `seat` | one seat; `data-seat` (index), `data-role`, `data-presence`, `data-state` (`thinking`, `voted`, `revealed`, `spectator`), `data-self` |

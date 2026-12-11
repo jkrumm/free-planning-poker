@@ -55,6 +55,7 @@ export const STATUSES = [
   'reload-required',
   'kicked',
   'gone',
+  'no-room',
 ] as const
 
 /** The groups and sections of the settings sheet, each the state with the sheet open and scrolled to it. */

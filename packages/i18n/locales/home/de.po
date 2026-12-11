@@ -25,6 +25,7 @@ msgstr "Zu einem anderen Raum dieses Geräts wechseln"
 
 #: ../../apps/room/src/features/home/create-card.tsx
 #: ../../apps/room/src/features/home/join-card.tsx
+#: ../../apps/room/src/features/home/no-room-screen.tsx
 msgid "That name is taken. Try another."
 msgstr "Dieser Name ist vergeben. Versuche einen anderen."
 
@@ -33,10 +34,12 @@ msgid "Remove {name} from your rooms"
 msgstr "{name} aus deinen Räumen entfernen"
 
 #: ../../apps/room/src/features/home/join-card.tsx
+#: ../../apps/room/src/features/home/no-room-screen.tsx
 msgid "There is no room at /room/{free}."
 msgstr "Unter /room/{free} gibt es keinen Raum."
 
 #: ../../apps/room/src/features/home/join-card.tsx
+#: ../../apps/room/src/features/home/no-room-screen.tsx
 msgid "Start a new room"
 msgstr "Neuen Raum starten"
 
@@ -85,7 +88,12 @@ msgstr "Raum öffnen, Link teilen, schätzen. Kein Konto nötig."
 msgid "Pinned"
 msgstr "Angeheftet"
 
+#: ../../apps/room/src/features/home/no-room-screen.tsx
+msgid "Go to your rooms"
+msgstr "Zu deinen Räumen"
+
 #: ../../apps/room/src/features/home/join-card.tsx
+#: ../../apps/room/src/features/home/no-room-screen.tsx
 msgid "Create the room {free}"
 msgstr "Raum {free} erstellen"
 
@@ -131,6 +139,10 @@ msgstr "Neuer Raum"
 msgid "This room"
 msgstr "Dieser Raum"
 
+#: ../../apps/room/src/features/home/no-room-screen.tsx
+msgid "No room here"
+msgstr "Hier ist kein Raum"
+
 #: ../../apps/room/src/features/home/join-card.tsx
 msgid "Link, number or name"
 msgstr "Link, Nummer oder Name"
@@ -145,5 +157,6 @@ msgstr "Raum wechseln"
 
 #: ../../apps/room/src/features/home/create-card.tsx
 #: ../../apps/room/src/features/home/join-card.tsx
+#: ../../apps/room/src/features/home/no-room-screen.tsx
 msgid "The room could not be created. Check your connection and try again."
 msgstr "Der Raum konnte nicht erstellt werden. Prüfe deine Verbindung und versuche es noch einmal."

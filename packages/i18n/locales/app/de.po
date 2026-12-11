@@ -138,6 +138,10 @@ msgid "watching"
 msgstr "sieht zu"
 
 #: ../../apps/room/src/shell/status.tsx
+msgid "No room"
+msgstr "Kein Raum"
+
+#: ../../apps/room/src/shell/status.tsx
 msgid "Connecting"
 msgstr "Verbinde"
 
@@ -232,6 +236,11 @@ msgstr "Raum verlassen"
 #: ../../apps/room/src/shell/seat-switch.tsx
 msgid "Spectate"
 msgstr "Zuschauen"
+
+#: ../../apps/room/src/shell/room-shell.tsx
+#: ../../apps/room/src/shell/status.tsx
+msgid "There is no room at this address."
+msgstr "Unter dieser Adresse gibt es keinen Raum."
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Removed"
@@ -602,6 +611,10 @@ msgstr "{lowest} am niedrigsten, {highest} am höchsten"
 #: ../../apps/room/src/shell/status.tsx
 msgid "Take a seat again"
 msgstr "Wieder Platz nehmen"
+
+#: ../../apps/room/src/shell/status.tsx
+msgid "No room here"
+msgstr "Hier ist kein Raum"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 #: ../../apps/room/src/shell/status.tsx

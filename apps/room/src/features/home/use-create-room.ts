@@ -11,7 +11,8 @@ export type CreateRefusal = { readonly reason: CreateFailure; readonly name: str
 /**
  * Creates a room, under a booked name if one is given, copies its invite link where the browser allows it and opens
  * the room. Only ever called by a person's press. The copy follows the answer, which names the link: a browser that
- * wants the write inside the press refuses it, and the room's empty table offers the link instead.
+ * wants the write inside the press refuses it, and the room's empty table offers the link instead. Answers with the
+ * address of the room it made, `undefined` where it made none.
  */
 export function useCreateRoom() {
   const env = useAppEnv()
@@ -28,7 +29,7 @@ export function useCreateRoom() {
     }
   }, [])
 
-  const create = async (name?: string) => {
+  const create = async (name?: string): Promise<string | undefined> => {
     if (busy.current) return
     busy.current = true
     setCreating(true)
@@ -42,6 +43,7 @@ export function useCreateRoom() {
     }
     if (await env.copy(inviteLink(env.origin, result.slug, null))) noteCopied(env, result.slug)
     if (here.current) await navigate({ to: '/room/$slug', params: { slug: result.slug } })
+    return result.slug
   }
 
   return { create, creating, failure }
