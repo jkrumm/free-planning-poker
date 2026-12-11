@@ -166,11 +166,15 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
   })
 
   // JSON-LD blocks are data, not scripts (scripts.ts), so a page with structured data still has none.
-  test('only the contact, statistics, landing and documentation search pages carry a script of their own', async () => {
+  test('only the contact, statistics, landing, documentation search and article pages carry a script of their own', async () => {
     const withScript: string[] = []
+    const withArticleScript: string[] = []
+    const articles: string[] = []
     for (const page of (await listFiles(root)).filter((file) => file.endsWith('.html'))) {
       // Umami's two tags are on every page of a build that has a website id (umami.site.test.ts), and no page's own script.
-      const own = executableIn(page, await readText(root, page)).filter(
+      const html = await readText(root, page)
+      if (html.includes('data-page-type=')) articles.push(page)
+      const own = executableIn(page, html).filter(
         (found) =>
           !found.includes(BEFORE_SEND_GLOBAL) &&
           !found.includes(UMAMI_SCRIPT_SRC) &&
@@ -178,8 +182,13 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
           !found.includes('data-theme') &&
           !found.includes('basalt:scheme'),
       )
-      if (own.length > 0) withScript.push(page)
+      // An article's one script counts article_cta (src/scripts/article-cta.ts).
+      const rest = own.filter((found) => !found.includes('/_astro/article-frame.astro_'))
+      if (rest.length < own.length) withArticleScript.push(page)
+      if (rest.length > 0) withScript.push(page)
     }
+    expect(articles).toContain('guide.html')
+    expect(withArticleScript).toEqual(articles)
     // analytics.html and the landing page: the loaders of their islands; the landing page also the ways in
     // (script-allowlist.ts). Its translations are the same page.
     expect(

@@ -84,6 +84,22 @@ export const allowlist: readonly AllowedScript[] = [
       "v9-site-landing: the landing page's ways-in script (src/components/landing/ways.client.ts), emitted as a file because it shares the room's value parsers with the islands. Loaded at first paint, not when an island is in view.",
   },
   {
+    match: '_astro/umami.',
+    reason:
+      "land-fpp-events: the registry of Umami's events and the track facade, one chunk shared by the landing page's scripts and the articles'.",
+  },
+  {
+    match: '_astro/article-frame.astro_astro_type_script_index_0_lang.',
+    reason:
+      "land-fpp-events: the article pages' script (src/scripts/article-cta.ts), which counts one article_cta for a click into the app.",
+  },
+  {
+    match:
+      '.html: <script type="module" src="/_astro/article-frame.astro_astro_type_script_index_0_lang.',
+    reason:
+      'land-fpp-events: the tag of that script, on every page components/article-frame.astro renders. Without it the links work and nothing is counted.',
+  },
+  {
     match:
       'analytics.html: <script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()}',
     reason:

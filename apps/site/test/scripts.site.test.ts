@@ -65,6 +65,9 @@ test('every allowlist entry names its page and gives a reason', () => {
       'button',
       'page.astro_astro_type_script_index_0_lang',
     ].map((name) => `_astro/${name}.`),
+    '_astro/umami.',
+    '_astro/article-frame.astro_astro_type_script_index_0_lang.',
+    '.html: <script type="module" src="/_astro/article-frame.astro_astro_type_script_index_0_lang.',
     'analytics.html: <script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()}',
     'analytics.html: <script>(function(){function e(t){"@babel/helpers - typeof"',
     // The landing page and each translation of it: the same three scripts.
