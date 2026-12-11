@@ -62,7 +62,7 @@ export type RoomContextValue = {
   readonly setRoundColumn: (column: HTMLElement | null) => void
   /** Opens the settings: the rail's Settings panel from 700 px of room width, the settings sheet below. */
   readonly openSettings: () => void
-  /** Opens a panel by its id (panel-rail/panel-store.ts): in the rail from 700 px, as a sheet below. */
+  /** Opens a panel by its id (rail-icons.ts): in the rail from 700 px, as a sheet below. */
   readonly openPanel: (id: string) => void
   /** Closes the open panel, or the panel's or the settings' sheet. */
   readonly closePanel: () => void

@@ -10,6 +10,7 @@ import {
   expectKeys,
   expectRevealed,
   expectVoting,
+  RAIL,
   roundStep,
   test,
 } from '../suite/room.ts'
@@ -125,7 +126,7 @@ test('a whole round with the keyboard alone', async ({ page, context }) => {
 
     // The rail is one stop: Tab reaches its first icon, the arrows move down to Settings.
     const settings = page.getByTestId('open-settings')
-    await tabTo(page, page.locator('[data-testid=rail] [data-panel=people]'), 'the rail')
+    await tabTo(page, page.locator(`${RAIL} [data-panel=people]`), 'the rail')
     for (let press = 0; press < 3; press += 1) await page.keyboard.press('ArrowDown')
     await expect(settings, 'the arrows reach Settings').toBeFocused()
     await expectFocusSeen(page, 'Settings')

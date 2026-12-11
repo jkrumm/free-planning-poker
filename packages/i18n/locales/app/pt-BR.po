@@ -28,8 +28,8 @@ msgstr "Votar {label}, selecionada"
 msgid "They can take a seat again with the link."
 msgstr "Com o link, pode voltar a ocupar um lugar."
 
-#: ../../apps/room/src/shell/panel-rail/rail.tsx
 #: ../../apps/room/src/shell/people-rail.tsx
+#: ../../apps/room/src/shell/use-rail.tsx
 msgid "{spectatorCount, plural, one {# spectator} other {# spectators}}"
 msgstr "{spectatorCount, plural, one {# espectador} many {# espectadores} other {# espectadores}}"
 
@@ -61,9 +61,8 @@ msgstr "revelada"
 msgid "Room menu"
 msgstr "Menu da sala"
 
-#: ../../apps/room/src/shell/panel-rail/rail.tsx
-#: ../../apps/room/src/shell/room-shell.tsx
 #: ../../apps/room/src/shell/sheets.tsx
+#: ../../apps/room/src/shell/use-rail.tsx
 msgid "People"
 msgstr "Pessoas"
 
@@ -76,7 +75,7 @@ msgstr "Mais"
 msgid "left"
 msgstr "saiu"
 
-#: ../../apps/room/src/shell/panel-rail/rail.tsx
+#: ../../apps/room/src/shell/use-rail.tsx
 msgid "Insights"
 msgstr "Análises"
 
@@ -223,7 +222,6 @@ msgid "{count, plural, one {# spectator} other {# spectators}}"
 msgstr "{count, plural, one {# espectador} many {# espectadores} other {# espectadores}}"
 
 #: ../../apps/room/src/shell/palette.tsx
-#: ../../apps/room/src/shell/panel-rail/rail-panel.tsx
 msgid "Close the panel"
 msgstr "Fechar o painel"
 
@@ -234,10 +232,6 @@ msgstr "Sair da sala"
 #: ../../apps/room/src/shell/seat-switch.tsx
 msgid "Spectate"
 msgstr "Observar"
-
-#: ../../apps/room/src/shell/panel-rail/rail-panel.tsx
-msgid "Resize the panel"
-msgstr "Redimensionar o painel"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Removed"
@@ -284,12 +278,11 @@ msgstr "Votada por"
 msgid "Near consensus: {low} to {high}"
 msgstr "Quase consenso: de {low} a {high}"
 
-#: ../../apps/room/src/shell/panel-rail/rail.tsx
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "Panels"
 msgstr "Painéis"
 
-#: ../../apps/room/src/shell/panel-rail/rail.tsx
+#: ../../apps/room/src/shell/use-rail.tsx
 msgid "{openTopics, plural, one {# open topic} other {# open topics}}"
 msgstr "{openTopics, plural, one {# tópico aberto} many {# tópicos abertos} other {# tópicos abertos}}"
 
@@ -301,7 +294,7 @@ msgstr "Atalhos e feedback"
 msgid "Remove {name} from the room?"
 msgstr "Remover {name} da sala?"
 
-#: ../../apps/room/src/shell/panel-rail/rail.tsx
+#: ../../apps/room/src/shell/use-rail.tsx
 msgid "Who is at the table"
 msgstr "Quem está na mesa"
 
@@ -354,12 +347,12 @@ msgstr "Mediana"
 msgid "This room is locked."
 msgstr "Esta sala está bloqueada."
 
-#: ../../apps/room/src/shell/panel-rail/rail.tsx
+#: ../../apps/room/src/shell/use-rail.tsx
 msgid "The room's history in figures"
 msgstr "O histórico da sala em números"
 
 #: ../../apps/room/src/shell/bar.tsx
-#: ../../apps/room/src/shell/panel-rail/rail.tsx
+#: ../../apps/room/src/shell/use-rail.tsx
 msgid "The room and this device"
 msgstr "A sala e este dispositivo"
 
@@ -505,7 +498,7 @@ msgstr "Seu nome"
 msgid "Decided: {label}"
 msgstr "Decidido: {label}"
 
-#: ../../apps/room/src/shell/panel-rail/rail.tsx
+#: ../../apps/room/src/shell/use-rail.tsx
 msgid "The queue and the session summary"
 msgstr "A fila e o resumo da sessão"
 
@@ -546,7 +539,7 @@ msgstr "Esta sala está bloqueada"
 msgid "not voted yet"
 msgstr "ainda não votou"
 
-#: ../../apps/room/src/shell/panel-rail/rail.tsx
+#: ../../apps/room/src/shell/use-rail.tsx
 msgid "Topics"
 msgstr "Tópicos"
 
@@ -580,10 +573,9 @@ msgid "Face-down card"
 msgstr "Carta virada para baixo"
 
 #: ../../apps/room/src/shell/bar.tsx
-#: ../../apps/room/src/shell/panel-rail/rail.tsx
 #: ../../apps/room/src/shell/phone-frame.tsx
-#: ../../apps/room/src/shell/room-shell.tsx
 #: ../../apps/room/src/shell/sheets.tsx
+#: ../../apps/room/src/shell/use-rail.tsx
 msgid "Settings"
 msgstr "Configurações"
 

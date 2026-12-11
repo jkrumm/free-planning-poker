@@ -43,7 +43,8 @@ export function overflowFindings(
         name.textContent!.trim(),
       ),
     )
-    const railed = document.querySelector('[data-testid=rail], [data-testid=phone-people]') !== null
+    const railed =
+      document.querySelector('[data-slot=panel-rail-strip], [data-testid=phone-people]') !== null
     // The phone's bar and strip hold one line each: the name stands whole in the people's sheet, the topic in Topics.
     const oneLine = (element: HTMLElement, style: CSSStyleDeclaration) =>
       style.textOverflow === 'ellipsis' &&
@@ -75,6 +76,9 @@ export function overflowFindings(
       // The table is drawn with `zoom` on a wall screen, which grows a hidden one-pixel box of its own past the line above.
       if (element.clientWidth <= 1 && element.clientHeight <= 1) continue
       if (cutPlates === 'allowed' && (standsWhole(element, style) || oneLine(element, style)))
+        continue
+      // basalt-ui's PanelRail stands a count off its button's corner, into the strip's own margin: nothing is cut.
+      if (element.matches('[data-slot=panel-rail-strip] :has([data-slot=panel-rail-badge])'))
         continue
       // An icon button, and the box its tip stands on, has nothing to clip: what reaches past it is the button's enlarged
       // hit area.

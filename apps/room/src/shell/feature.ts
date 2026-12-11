@@ -21,7 +21,7 @@ export type HeaderItem = {
 }
 
 /**
- * A panel: from 700 px of room width one of the rail's panels (shell/panel-rail), opened by its icon or, as the feedback
+ * A panel: from 700 px of room width one of the rail's panels (shell/use-rail.tsx), opened by its icon or, as the feedback
  * form is, from the help button; below that a segment of the Room sheet (shell/sheets.tsx), or for the feedback form a
  * sheet of its own from the help button. The rail opens only the ids of
  * `RAIL_PANEL_IDS`.

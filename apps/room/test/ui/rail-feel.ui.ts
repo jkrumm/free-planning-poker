@@ -1,34 +1,19 @@
 /**
- * The rail's feel (row v9-room-rail-feel): the open panel stays inside the window and scrolls, a rail button carries no
- * native title and shows the room's own tip, and the opening has its content in place when the table's slide ends.
+ * The rail's feel (basalt-ui's PanelRail): the open panel stays inside the window, scrolls and resizes, a rail button
+ * carries no native title and shows a tip, and the opening has its content in place when its slide starts.
  */
 import { expect, type Page, test } from '@playwright/test'
-import { writeFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { STATES } from './cases.ts'
 import { mount } from './mount.ts'
-import { SHOTS_DIR } from './paths.ts'
 
 const STATE = STATES.find((state) => state.feature === 'rail' && state.name === 'insights')!
 const CASE = { state: STATE, width: 1280, theme: 'light', locale: 'en' } as const
+const STRIP = '[data-slot="panel-rail-strip"]'
+const PANEL = '[data-slot="panel-rail-panel"]'
 
-/** Resolves once the table has stood still for twenty frames: a slide has ended. */
+/** Resolves once every animation that ends has ended: the slide, the marker and the cross-fade. */
 const settled = (page: Page) =>
-  page.evaluate(
-    () =>
-      new Promise<void>((done) => {
-        let last = Number.NaN
-        let still = 0
-        const tick = () => {
-          const left = document.querySelector('[data-testid="table"]')!.getBoundingClientRect().left
-          still = left === last ? still + 1 : 0
-          last = left
-          if (still >= 20) done()
-          else requestAnimationFrame(tick)
-        }
-        tick()
-      }),
-  )
+  page.waitForFunction(() => document.getAnimations().every((one) => one.playState !== 'running'))
 
 /** The bar, the panel's title and its scroll region, as laid out now. */
 async function measure(page: Page) {
@@ -36,12 +21,12 @@ async function measure(page: Page) {
     const rect = (selector: string) =>
       document.querySelector<HTMLElement>(selector)!.getBoundingClientRect()
     const area = document.querySelector<HTMLElement>(
-      '[data-testid="panel"] [data-slot="scroll-area"]',
+      '[data-slot="panel-rail-panel"] [data-slot="scroll-area"]',
     )!
     return {
       window: window.innerHeight,
-      barBottom: rect('[data-testid="room"] header').bottom,
-      titleTop: rect('[data-testid="panel-title"]').top,
+      barBottom: rect('[data-testid="room"] header:not([data-panel])').bottom,
+      titleTop: rect('[data-slot="panel-rail-title"]').top,
       areaBottom: area.getBoundingClientRect().bottom,
       scrollable: area.scrollHeight - area.clientHeight,
     }
@@ -60,9 +45,7 @@ for (const height of [800, 600]) {
     await expect(page.getByTestId('insights')).toHaveAttribute('data-phase', 'ready')
     // The panel as it opens fits the window (room.ui.ts); with its step open it is longer than the window.
     await page.getByTestId('insights-more').click()
-    await page.waitForFunction(() =>
-      document.getAnimations().every((one) => one.playState !== 'running'),
-    )
+    await settled(page)
     // At the top of the page and scrolled to its end: the panel ends where the window ends, and never under the bar.
     for (const scroll of [0, 100_000]) {
       await page.evaluate((to) => window.scrollTo(0, to), scroll)
@@ -82,7 +65,7 @@ for (const height of [800, 600]) {
     // The end of the content is reachable: scrolled to the end, the last card ends inside the window.
     const last = await page.evaluate(() => {
       const area = document.querySelector<HTMLElement>(
-        '[data-testid="panel"] [data-slot="scroll-area"]',
+        '[data-slot="panel-rail-panel"] [data-slot="scroll-area"]',
       )!
       area.scrollTop = area.scrollHeight
       const cards = document.querySelectorAll('[data-testid="insights"] > *')
@@ -95,155 +78,114 @@ for (const height of [800, 600]) {
   })
 }
 
-test('a rail button has no native title and shows the room tip on hover and on focus, with its key', async ({
+test('a rail button has no native title and shows its tip on hover and on focus, with its key', async ({
   page,
 }) => {
   await mount(page, CASE)
-  const buttons = page.locator('[data-testid="rail"] button')
+  const buttons = page.locator(`${STRIP} button`)
   expect(await buttons.count()).toBe(4)
   for (const button of await buttons.all()) await expect(button).not.toHaveAttribute('title', /.*/)
-  const people = page.locator('[data-testid="rail"] [data-panel="people"]')
-  await people.hover()
-  const tip = page.getByTestId('bar-tip')
+  await page.locator(`${STRIP} [data-panel="people"]`).hover()
+  const tip = page.locator('[data-slot="tooltip"]')
   await expect(tip).toBeVisible()
   await expect(tip).toContainText('People')
+  await expect(tip).toContainText('Who is at the table')
   await expect(tip.locator('kbd')).toHaveText('P')
-  expect(await tip.locator('p').count(), 'a name and a line').toBe(2)
   await page.mouse.move(0, 0)
   await expect(tip).toBeHidden()
-  await page.keyboard.press('Shift')
-  await page.locator('[data-testid="rail"] [data-panel="topics"]').focus()
+  // Reached by keyboard: Tab into the rail, which is one stop, then an arrow down.
+  await page.locator(`${STRIP} [data-panel="people"]`).focus()
+  await page.keyboard.press('ArrowDown')
   await expect(tip).toBeVisible()
   await expect(tip).toContainText('Topics')
   await expect(tip.locator('kbd')).toHaveText('T')
 })
 
-/**
- * The opening, frame by frame: a sampler on requestAnimationFrame from the click until the table's slide has ended.
- * What it reads in each frame: the table's left edge, and how much of the panel's content is laid out and visible.
- * The clock is the test's: it stands still, and each step below runs one 16 ms frame, so the first frame that shows the
- * panel sits at the same place in the spring on a loaded runner as on an idle one.
- */
-type Frame = {
-  t: number
-  table: number
-  panel: number
-  left: number
-  /** The panel's own horizontal offset from where it stands: the slide, not the table's move. */
-  offset: number
+test('the handle takes the panel from 320 px to what leaves the table 720 px, and the width stays', async ({
+  page,
+}) => {
+  await mount(page, CASE)
+  const panel = page.locator(PANEL)
+  const handle = panel.getByRole('separator', { name: 'Resize panel' })
+  const widthIs = (px: number) =>
+    expect.poll(async () => (await panel.boundingBox())?.width).toBe(px)
+  await widthIs(400)
+  await handle.focus()
+  await page.keyboard.press('End')
+  // 1280 px of room, less the 56 px strip and the table's 720.
+  await widthIs(504)
+  await page.keyboard.press('Home')
+  await widthIs(320)
+  await page.locator(`${STRIP} [data-panel="insights"]`).click()
+  await expect(panel).toBeHidden()
+  await page.locator(`${STRIP} [data-panel="insights"]`).click()
+  await widthIs(320)
+})
+
+type Started = {
+  readonly panel: boolean
+  readonly moves: boolean
   content: number
   opacity: number
 }
 
+/**
+ * The opening, read as its animations start and not by sampling a clock, so a loaded runner reads the same: what moves,
+ * and what of the panel's content is laid out and visible in the first frame after it.
+ */
 async function opening(page: Page) {
-  await page.clock.pauseAt(await page.evaluate(() => Date.now()))
   await page.evaluate(() => {
-    const frames: Frame[] = []
-    Object.assign(window, { frames })
-    const start = performance.now()
-    const sample = () => {
-      const table = document.querySelector('[data-testid="table"]')!.getBoundingClientRect()
-      const panelElement = document.querySelector<HTMLElement>('[data-testid="panel"]')
-      const panel = panelElement?.getBoundingClientRect()
-      const transform = panelElement === null ? 'none' : getComputedStyle(panelElement).transform
-      const content = document.querySelector('[data-testid="insights"]')
-      let opacity = 1
-      for (let node = content; node && node !== document.body; node = node.parentElement)
-        opacity *= Number(getComputedStyle(node).opacity)
-      frames.push({
-        t: Math.round(performance.now() - start),
-        table: Math.round(table.left * 10) / 10,
-        panel: Math.round(panel?.width ?? 0),
-        left: Math.round((panel?.left ?? 0) * 10) / 10,
-        offset: Math.round((transform === 'none' ? 0 : new DOMMatrix(transform).m41) * 10) / 10,
-        content: Math.round(content?.getBoundingClientRect().height ?? 0),
-        opacity: Math.round(opacity * 100) / 100,
+    const started: Started[] = []
+    Object.assign(window, { started })
+    const animate = Reflect.get(Element.prototype, 'animate') as Element['animate']
+    Element.prototype.animate = function record(keyframes, options) {
+      const one = {
+        panel: this.matches('[data-slot="panel-rail-panel"]'),
+        moves: JSON.stringify(keyframes).includes('translate'),
+        content: 0,
+        opacity: 0,
+      }
+      started.push(one)
+      requestAnimationFrame(() => {
+        const content = this.querySelector('[data-testid="insights"]')
+        // The content's own opacity under the panel: the panel itself may be fading in.
+        let opacity = 1
+        for (let node = content; node && node !== this; node = node.parentElement)
+          opacity *= Number(getComputedStyle(node).opacity)
+        one.content = Math.round(content?.getBoundingClientRect().height ?? 0)
+        one.opacity = opacity
       })
-      if (performance.now() - start < 1200) requestAnimationFrame(sample)
+      return animate.call(this, keyframes, options)
     }
-    requestAnimationFrame(sample)
   })
-  await page.locator('[data-testid="rail"] [data-panel="insights"]').click()
-  // The sampler stops itself after 1200 ms of these steps.
-  for (let step = 0; step < 100; step += 1) await page.clock.runFor(16)
-  return page.evaluate(() => (window as never as { frames: Frame[] }).frames)
+  await page.locator(`${STRIP} [data-panel="insights"]`).click()
+  await expect(page.locator(PANEL)).toBeVisible()
+  await settled(page)
+  const content = await page
+    .getByTestId('insights')
+    .evaluate((element) => element.getBoundingClientRect().height)
+  const started = await page.evaluate(() => (window as never as { started: Started[] }).started)
+  return { started, content: Math.round(content) }
 }
 
-test('the content stands in place in the first frame of the opening, and nothing re-lays out after the slide', async ({
-  page,
-}) => {
-  await mount(page, { ...CASE, motion: 'full' })
-  await page.locator('[data-testid="rail"] [data-panel="insights"]').click()
-  await expect(page.getByTestId('panel')).toBeHidden()
-  // The closing slide ends before the opening is measured.
-  await settled(page)
-  const frames = await opening(page)
-  const shown = frames.filter((frame) => frame.panel > 0)
-  expect(shown.length).toBeGreaterThan(0)
-  const first = shown[0]!
-  const last = frames.at(-1)!
-  expect(first.opacity, 'the content is opaque in the frame the panel appears').toBe(1)
-  expect(first.content, 'and as tall as it ends').toBe(last.content)
-  expect(
-    first.offset - last.offset,
-    'the panel slides in from the rail: it still stands off its place in the first frame that shows it',
-  ).toBeGreaterThan(0)
-  const sliding = frames.filter((frame) => frame.table !== last.table)
-  const slideEnd = sliding.at(-1)?.t ?? 0
-  const after = frames.filter((frame) => frame.t > slideEnd)
-  expect(
-    new Set(after.map((frame) => frame.content)).size,
-    'no layout step once the slide ended',
-  ).toBe(1)
-})
-
-test('the opening, frame by frame, is written as a contact sheet', async ({ page }) => {
-  await mount(page, { ...CASE, motion: 'full' })
-  await page.locator('[data-testid="rail"] [data-panel="insights"]').click()
-  await expect(page.getByTestId('panel')).toBeHidden()
-  await settled(page)
-  const cdp = await page.context().newCDPSession(page)
-  const frames: { readonly data: string; readonly at: number }[] = []
-  cdp.on('Page.screencastFrame', (frame) => {
-    frames.push({ data: frame.data, at: frame.metadata.timestamp ?? 0 })
-    void cdp.send('Page.screencastFrameAck', { sessionId: frame.sessionId })
+// Calm mode is `data-motion="reduced"` on the html element (basalt-root.test.tsx), under a system that allows motion.
+for (const motion of ['full', 'reduced', 'calm'] as const) {
+  const moves = motion === 'full'
+  test(`with ${motion} motion the content stands in place as the panel arrives, and ${moves ? 'the panel and the table slide' : 'nothing moves'}`, async ({
+    page,
+  }) => {
+    await mount(page, { ...CASE, motion: motion === 'reduced' ? 'reduced' : 'full' })
+    if (motion === 'calm')
+      await page.evaluate(() => (document.documentElement.dataset['motion'] = 'reduced'))
+    await page.locator(`${STRIP} [data-panel="insights"]`).click()
+    await expect(page.locator(PANEL)).toBeHidden()
+    await settled(page)
+    const { started, content } = await opening(page)
+    const panel = started.filter((one) => one.panel)
+    expect(panel, 'the panel arrives by one animation').toHaveLength(1)
+    expect(panel[0]!.opacity, 'its content is opaque as it starts').toBe(1)
+    expect(panel[0]!.content, 'and as tall as it ends').toBe(content)
+    expect(panel[0]!.moves).toBe(moves)
+    expect(started.some((one) => one.moves)).toBe(moves)
   })
-  await cdp.send('Page.startScreencast', {
-    format: 'jpeg',
-    quality: 80,
-    maxWidth: 640,
-    maxHeight: 400,
-    everyNthFrame: 1,
-  })
-  await page.locator('[data-testid="rail"] [data-panel="insights"]').click()
-  await expect(page.getByTestId('insights')).toHaveAttribute('data-phase', 'ready')
-  await settled(page)
-  await cdp.send('Page.stopScreencast')
-  expect(frames.length, 'the screencast saw the opening move').toBeGreaterThan(8)
-  // The frames from the first one that shows the panel, twelve of them evenly over the opening.
-  const from = frames.findIndex(
-    (frame, index) => index > 0 && frame.data !== frames[index - 1]!.data,
-  )
-  const span = frames.slice(Math.max(from, 0))
-  const picks = Array.from(
-    { length: 12 },
-    (_, index) => span[Math.min(span.length - 1, Math.round((index * (span.length - 1)) / 11))]!,
-  )
-  const start = picks[0]!.at
-  const cells = picks
-    .map(
-      (frame) =>
-        `<figure style="margin:0"><img width="640" src="data:image/jpeg;base64,${frame.data}"/><figcaption>+${Math.round((frame.at - start) * 1000)} ms</figcaption></figure>`,
-    )
-    .join('')
-  const sheet = await page.context().newPage()
-  await sheet.setViewportSize({ width: 1940, height: 1380 })
-  await sheet.setContent(
-    `<body style="margin:8px;background:#fff;font:14px sans-serif"><div style="display:grid;grid-template-columns:repeat(3,640px);gap:8px">${cells}</div></body>`,
-  )
-  writeFileSync(
-    join(SHOTS_DIR, 'rail-opening-frames.jpg'),
-    await sheet.screenshot({ fullPage: true, type: 'jpeg', quality: 72 }),
-  )
-  await sheet.close()
-})
+}

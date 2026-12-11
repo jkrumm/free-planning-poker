@@ -4,17 +4,10 @@ import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { useNavigate } from '@tanstack/react-router'
 import { Alert } from 'basalt-ui/ui/alert'
+import { PanelRail } from 'basalt-ui/page'
 import { cn, vars } from 'basalt-ui/core/cn'
 import { Button } from 'basalt-ui/ui/button'
-import {
-  Fragment,
-  type ReactNode,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react'
+import { Fragment, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { useAppEnv } from '../app-env.tsx'
 import { routeErrorRecorder } from '../features/errors/capture.ts'
@@ -24,13 +17,6 @@ import { Help, RoomBar } from './bar.tsx'
 import { deferred, prefetchDeferred, usePartFailure } from './deferred.tsx'
 import { besideOf, COLUMN_PX, layoutOf, SIDE_PX, useBoxSize } from './layout.ts'
 import { KickConfirm } from './kick-confirm.tsx'
-import {
-  clampWidth,
-  DEFAULT_WIDTH,
-  panelFromSearch,
-  RAIL_PANEL_IDS,
-} from './panel-rail/panel-store.ts'
-import { usePanelState } from './panel-rail/use-panel-state.ts'
 import { PhoneFrame } from './phone-frame.tsx'
 import { contributions, useFeatures } from './registry.ts'
 import {
@@ -39,34 +25,16 @@ import {
   RoomContextProvider,
   type RoomContextValue,
 } from './room-context.tsx'
+import { RAIL_PANEL_IDS } from './rail-icons.ts'
 import { OPEN_STATUSES, SHELL_SCREENS } from './status.tsx'
+import { useRail } from './use-rail.tsx'
 import { useRoom } from './use-room.ts'
-
-/** The bar's box: it sticks to the top of the window and says its height, measured before the first paint. */
-function StickyBar(props: {
-  readonly onHeight: (px: number) => void
-  readonly children: ReactNode
-}) {
-  const box = useRef<HTMLDivElement>(null)
-  const { height } = useBoxSize(box)
-  const { onHeight } = props
-  useLayoutEffect(() => onHeight(height), [height, onHeight])
-  return (
-    <div ref={box} className="sticky top-0 z-bar">
-      {props.children}
-    </div>
-  )
-}
 
 // What lies over the table follows it: the sheets, and the command palette with its keys.
 const RoomPalette = deferred(() => import('./palette.tsx'), 'RoomPalette')
 const PanelSheet = deferred(() => import('./sheets.tsx'), 'PanelSheet')
 const SettingsSheet = deferred(() => import('./sheets.tsx'), 'SettingsSheet')
 const ToastHost = deferred(() => import('./toasts.ts'), 'ToastHost')
-// The rail's icons, its panel and the table's slide (motion) follow the table too; the shell keeps their boxes.
-const PanelRail = deferred(() => import('./panel-rail/rail.tsx'), 'PanelRail')
-const RailPanel = deferred(() => import('./panel-rail/rail-panel.tsx'), 'RailPanel')
-const PanelSlide = deferred(() => import('./panel-rail/rail-panel.tsx'), 'PanelSlide')
 
 /** How long a passing notice stays above the table. */
 const NOTICE_MS = 6_000
@@ -120,20 +88,14 @@ export function RoomShell(props: {
   const short = useSyncExternalStore(env.watchSystem, env.shortLandscape)
   const side = short && width > 0 && width <= SIDE_PX
   const layout = side ? 'narrow' : layoutOf(width)
-  const rail = usePanelState({ container: width, deepLink: props.panel })
-  // A box not measured yet counts as wide, as the layout does (layout.ts).
-  const railed = width === 0 || (rail.shown && !side)
-  const panelBox = useRef<HTMLElement>(null)
-  const slide = useRef<HTMLDivElement>(null)
+  const rail = useRail({ view, deepLink: props.panel })
+  // The rail stands wherever the room is no phone's; a box not measured yet counts as wide (layout.ts).
+  const railed = layout !== 'narrow'
   // The stage's width, the main box less its padding: a notice lies over the table column, never over the round's
   // column beside it (table-stage.tsx).
   const main = useRef<HTMLElement>(null)
   const stageWidth = Math.max(0, useBoxSize(main).width - 32)
   const noticeEnd = stageWidth > 0 && besideOf(stageWidth) ? 16 + COLUMN_PX + 16 : 16
-  // The width while the handle moves; stored once it is let go.
-  const [dragged, setDragged] = useState<number | null>(null)
-  // The bar's height, for the panel and the rail's icons under it.
-  const [barHeight, setBarHeight] = useState(0)
   // The session the refusal answers: a result that lands after a switch is not the new room's.
   const [notice, setNotice] = useState<{
     readonly kind: 'offline' | 'refused'
@@ -230,7 +192,7 @@ export function RoomShell(props: {
   const open = OPEN_STATUSES.has(status) && view !== null
   // The rail's panels are a room's: while a status covers the table the settings are the sheet, and the other panels
   // wait for the room.
-  const openSettings = () => (railed && open ? rail.openPanel('settings') : setSettingsOpen(true))
+  const openSettings = () => (railed && open ? rail.show('settings') : setSettingsOpen(true))
   // A sheet (the settings, or a panel's below 700 px) ends when the rail takes over, so it never comes back on its own.
   const railOwns = railed && open
   const [owned, setOwned] = useState(railOwns)
@@ -245,7 +207,7 @@ export function RoomShell(props: {
   const [linked, setLinked] = useState(false)
   if (!linked && open && width > 0) {
     setLinked(true)
-    const link = railed ? null : panelFromSearch({ panel: props.panel }, RAIL_PANEL_IDS)
+    const link = railed || !RAIL_PANEL_IDS.includes(props.panel ?? '') ? null : props.panel
     if (link === 'settings') setSettingsOpen(true)
     else if (link !== null) setPanel(link)
   }
@@ -276,14 +238,14 @@ export function RoomShell(props: {
     openPanel: (id) => {
       if (id === 'settings') return openSettings()
       if (!open) return
-      if (railed) return rail.openPanel(id)
+      if (railed) return rail.show(id)
       // The two segments of the phone's Room sheet that are no feature's panel.
       if (id === 'people' || id === 'result') return setPanel(id)
       if (features.some((feature) => feature.id === id && feature.panel !== undefined)) setPanel(id)
     },
     closePanel: () => {
       // Only the rail's own close is remembered: a sheet closed below 700 px leaves the wide panel as it was.
-      if (railed && open) rail.closePanel()
+      if (railed && open) rail.close()
       setPanel(null)
       setSettingsOpen(false)
     },
@@ -306,19 +268,14 @@ export function RoomShell(props: {
     ? panels.map((item) => ({ feature: item.feature, title: i18n._(item.title) }))
     : []
   const feedback = links.find((link) => link.feature === 'feedback') ?? null
-  const shownPanel = railed && open ? rail.open : null
-  const { docks: pushes } = rail.docking
-  const panelWidth = dragged === null ? rail.docking.width : clampWidth(dragged, width)
-  const pushed = shownPanel !== null && pushes ? panelWidth : 0
-  const featurePanel = panels.find((item) => item.feature === shownPanel)
-  const panelTitle =
-    shownPanel === 'people'
-      ? t`People`
-      : shownPanel === 'settings'
-        ? t`Settings`
-        : featurePanel === undefined
-          ? ''
-          : i18n._(featurePanel.title)
+  // Escape in the panel gives the focus back to the table and leaves the panel open.
+  const focusTable = () => {
+    const room = frame.current
+    const target =
+      room?.querySelector<HTMLElement>('[data-testid="table"]') ??
+      room?.querySelector<HTMLElement>('main')
+    target?.focus()
+  }
 
   const phone = layout === 'narrow' && open
   // What the room says in passing: a poke lies over the table's top margin and over the phone's strip, where it moves
@@ -392,10 +349,15 @@ export function RoomShell(props: {
               {props.children}
             </PhoneFrame>
           ) : (
-            <>
-              {/* The bar stays at the top of the window: the panel under it is the window's height less the bar's, so
-                  it never reaches past the window's bottom edge or under the bar. */}
-              <StickyBar onHeight={setBarHeight}>
+            // basalt-ui's rail frames the room from 700 px: the bar stays at the top of the window, the open panel is the
+            // window less the bar, and an open room alone has icons. Below that it draws nothing but the bar and the page.
+            <PanelRail
+              aria-label={t`Panels`}
+              state={rail.state}
+              panels={railed && open ? rail.panels : []}
+              present={railed ? 'popup' : 'sheet'}
+              onEscape={focusTable}
+              header={
                 <RoomBar
                   title={title}
                   narrow={!railed}
@@ -404,102 +366,41 @@ export function RoomShell(props: {
                   onOpenPanel={context.openPanel}
                   onOpenPalette={() => setPaletteOpen(true)}
                 />
-              </StickyBar>
-              {/* Isolated, so the panel's and the rail's layers stay under the bar's; clipped, so a panel that slides in
-                  from the rail never widens the page. */}
-              <div
-                className="relative isolate flex flex-1 overflow-x-clip"
-                style={vars({
-                  '--rail-top': `${barHeight}px`,
-                  '--rail-h': `calc(100dvh - ${barHeight}px)`,
-                })}
-              >
-                <main ref={main} className="relative flex min-w-0 flex-1 flex-col gap-4 p-4">
-                  {notices}
-                  {/* The connection's notice and a poke lie over the felt's top margin: nothing moves when they come or go. The
+              }
+            >
+              <main ref={main} className="relative flex min-w-0 flex-1 flex-col gap-4 p-4">
+                {notices}
+                {/* The connection's notice and a poke lie over the felt's top margin: nothing moves when they come or go. The
                       alerts' tint is see-through, so each paints the page behind it. */}
-                  <div
-                    className="pointer-events-none absolute start-4 end-(--notice-end) top-2 z-sticky flex flex-col gap-2 *:pointer-events-auto *:rounded-inset *:bg-background"
-                    style={vars({ '--notice-end': `${noticeEnd}px` })}
-                  >
-                    {open && Screen !== undefined ? (
-                      <div data-testid="connection-slot">
-                        <Screen />
-                      </div>
-                    ) : null}
-                    {passingNotice}
-                  </div>
-                  {open ? (
-                    <>
-                      <div ref={slide}>{props.children}</div>
-                      {/* The docks stand at the head of the stage's round's column, over the result card; with no
+                <div
+                  className="pointer-events-none absolute start-4 end-(--notice-end) top-2 z-sticky flex flex-col gap-2 *:pointer-events-auto *:rounded-inset *:bg-background"
+                  style={vars({ '--notice-end': `${noticeEnd}px` })}
+                >
+                  {open && Screen !== undefined ? (
+                    <div data-testid="connection-slot">
+                      <Screen />
+                    </div>
+                  ) : null}
+                  {passingNotice}
+                </div>
+                {open ? (
+                  <>
+                    <div>{props.children}</div>
+                    {/* The docks stand at the head of the stage's round's column, over the result card; with no
                           stage on the page, after it. */}
-                      {roundColumn === null ? dockList : createPortal(dockList, roundColumn)}
-                    </>
-                  ) : (
-                    <div className="flex min-h-96 flex-1 items-center justify-center">
-                      {/* A box of its own keeps the screen's card as tall as its words: beside the rail the stage has a
+                    {roundColumn === null ? dockList : createPortal(dockList, roundColumn)}
+                  </>
+                ) : (
+                  <div className="flex min-h-96 flex-1 items-center justify-center">
+                    {/* A box of its own keeps the screen's card as tall as its words: beside the rail the stage has a
                       height, and basalt's only-child card would fill it. */}
-                      <div className="flex w-full justify-center">
-                        {Screen === undefined ? null : <Screen />}
-                      </div>
+                    <div className="flex w-full justify-center">
+                      {Screen === undefined ? null : <Screen />}
                     </div>
-                  )}
-                </main>
-                {railed ? (
-                  // The rail's column stands from the first paint, so nothing moves when its icons arrive. It comes before the
-                  // panel in the page, so Tab goes from an icon into the panel it opened, and is drawn after it, at the edge.
-                  <aside
-                    aria-label={t`Panels`}
-                    className="relative z-chrome order-last w-14 shrink-0 border-s border-border bg-background"
-                  >
-                    <div className="sticky top-(--rail-top) flex justify-center py-2">
-                      {open ? <PanelRail open={shownPanel} onToggle={rail.togglePanel} /> : null}
-                    </div>
-                  </aside>
-                ) : null}
-                {shownPanel === null ? null : (
-                  // The panel's box: its width is laid out at once, so the table takes its final width in one layout and
-                  // slides there (PanelSlide). From 1280 px it stands beside the table, below it lies over the table.
-                  <aside
-                    ref={panelBox}
-                    aria-label={panelTitle}
-                    data-testid="panel"
-                    data-panel={shownPanel}
-                    data-docking={pushes ? 'push' : 'float'}
-                    style={vars({
-                      '--rail-panel-w': `${panelWidth}px`,
-                      '--rail-panel-max': `${clampWidth(Number.MAX_SAFE_INTEGER, width)}px`,
-                    })}
-                    className={cn(
-                      'w-(--rail-panel-w) max-w-(--rail-panel-max) border-s border-border bg-background',
-                      pushes ? 'shrink-0' : 'absolute inset-y-0 end-14 z-panel shadow-overlay',
-                    )}
-                  >
-                    <div className="sticky top-(--rail-top) h-(--rail-h)">
-                      <RailPanel
-                        id={shownPanel}
-                        title={panelTitle}
-                        box={panelBox}
-                        onClose={rail.closePanel}
-                        onResize={setDragged}
-                        onCommit={(px) => {
-                          setDragged(null)
-                          rail.resize(px ?? DEFAULT_WIDTH)
-                        }}
-                      />
-                    </div>
-                  </aside>
+                  </div>
                 )}
-              </div>
-              <PanelSlide
-                table={slide}
-                panel={panelBox}
-                width={panelWidth}
-                pushed={pushed}
-                open={rail.open}
-              />
-            </>
+              </main>
+            </PanelRail>
           )}
           {drawn || panel !== null ? (
             <PanelSheet

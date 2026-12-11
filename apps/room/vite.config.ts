@@ -68,7 +68,7 @@ export default defineConfig({
       // size against the first seat's: lower ones pull more into the entry.
       output: {
         codeSplitting: {
-          groups: [{ name: 'common', minShareCount: 16, maxModuleSize: 8_000 }],
+          groups: [{ name: 'common', minShareCount: 15, maxModuleSize: 8_000 }],
         },
       },
     },

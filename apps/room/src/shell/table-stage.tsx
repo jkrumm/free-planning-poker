@@ -108,7 +108,7 @@ export function TableStage() {
       data-testid="stage"
       className={cn('flex gap-4', besideOf(width) ? 'flex-row items-start' : 'flex-col')}
       style={vars({
-        '--stage-h': `calc(100dvh - var(--rail-top, 0px) - ${PADDING_PX}px)`,
+        '--stage-h': `calc(100dvh - var(--basalt-rail-top, 0px) - ${PADDING_PX}px)`,
         '--column-w': `${COLUMN_PX}px`,
       })}
     >
@@ -144,7 +144,7 @@ function TableColumn(props: { readonly table: Shared | null }) {
   const most = width === 0 ? Number.MAX_SAFE_INTEGER : width * STANDING_MOST
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-4">
-      {/* The felt's box: Escape in the rail's panel gives focus back here (panel-rail/rail-panel.tsx). */}
+      {/* The felt's box: Escape in the rail's panel gives focus back here (room-shell.tsx). */}
       <div
         ref={felt}
         data-testid="table"
