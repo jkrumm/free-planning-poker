@@ -5,7 +5,8 @@
  * pool closes.
  */
 import type { RoomRuntime } from '@fpp/room-core/server'
-import { HttpClientLive, bootRuntime, tracingLayer } from 'basalt-server/effect'
+import { HttpClientLive, bootRuntime } from 'basalt-server/effect'
+import { tracingLayer } from 'basalt-server/effect/tracing'
 import { createHealth, type Health, type Lifecycle } from 'basalt-server/lifecycle'
 import * as Context from 'effect/Context'
 import * as Effect from 'effect/Effect'
