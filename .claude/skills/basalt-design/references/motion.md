@@ -72,4 +72,4 @@ A transition built from the constants does not collapse on its own: use `motionP
 
 ## Out of scope
 
-Page transitions belong to the router (`basalt-ui/router`); scroll-driven animation and gestures have no preset: build them with `motion` on the scale.
+An app's page transitions are the router's. A static page takes motion from `static.css` (`reveal`); else scroll and gestures use `motion`.

@@ -14,6 +14,7 @@ const event = process.argv[2] ?? ''
 const project = dirname(dirname(fileURLToPath(import.meta.url)))
 let roots = []
 let profiles = []
+let agents = true // Pi reads no subagent file, so its install names no reviewer
 let input = {}
 const notes = []
 
@@ -80,14 +81,14 @@ function route() {
   if (ui.length === 0) return
   // A site-only install places the site skill and reviewer alone, so it names no other.
   if (profiles.every((p) => p === 'site' || p === 'tokens')) {
-    return tell('route', 'basalt hook: this is a basalt-ui site. Load the basalt-site skill before writing UI. The page is done when its Verify list passes and basalt-site-reviewer has scored the shot frames.')
+    return tell('route', `basalt hook: this is a basalt-ui site. Load the basalt-site skill before writing UI. The page is done when its Verify list passes${agents ? ' and basalt-site-reviewer has scored the shot frames' : ''}.`)
   }
   const draws = ({ abs }) => !abs.endsWith('.css') && existsSync(abs) && CHART.test(readFileSync(abs, 'utf8'))
   const more = [
     ...(ui.some(draws) ? ['This file draws a chart: load basalt-charts too.'] : []),
     ...(ui.some((f) => f.profile === 'site' && f.abs.endsWith('.astro')) ? ['This is a site page: load basalt-site too.'] : []),
   ]
-  tell('route', ['basalt hook: this is a basalt-ui app. Load the basalt-design skill before writing UI.', ...more, "The page is done when basalt-design's Done list passes (gates, shot frames, basalt-design-reviewer)."].join(' '))
+  tell('route', ['basalt hook: this is a basalt-ui app. Load the basalt-design skill before writing UI.', ...more, `The page is done when basalt-design's Done list passes (gates, shot frames${agents ? ', basalt-design-reviewer' : ''}).`].join(' '))
 }
 
 /** The local bin: beside each declared root's package (the isolated linker), then at the root. */
@@ -111,6 +112,7 @@ try {
   const declared = listed.length > 0 ? listed : [['src', manifest.profile]]
   roots = declared.map(([r]) => r.replace(/^(?:\.\/)+|\/+$/g, '') || '.')
   profiles = declared.map(([, profile]) => profile)
+  agents = (manifest.harnesses ?? ['claude-code']).some((h) => h !== 'pi')
 } catch (error) {
   allow(`the manifest could not be read (${error instanceof Error ? error.message : String(error)})`)
 }

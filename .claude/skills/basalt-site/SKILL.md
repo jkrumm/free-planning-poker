@@ -14,14 +14,14 @@ Procedure only. The law is the `basalt-site` and `basalt-tokens` rules; parts an
 
 ## Pick the page type
 
-- **Landing**: `SiteHeader`, `SiteHero`, `SiteBento`, `SiteComparison`, `SiteQuestionList`, `SiteCallToAction`, `SiteFooter`; `SitePhoneFrame` around a phone shot.
+- **Landing, product or campaign page**: the `basalt-landing` skill, which takes it from the brief to the reviewed render and names the part for each section.
 - **Guide**: an MDX file in a `guides` collection and one `[...slug].astro`: `SiteArticle`, `SiteNav` as its `nav`, `siteMdxComponents(labels)`, `SitePager` from the collection order.
 - **Article, blog post**: a `posts` collection in `SiteArticle`; the list is `SitePostList`. **Changelog**: `SiteChangelog` over release rows.
 - **Docs with a sidebar and search**: Starlight through `basalt-ui/starlight.css` (`docs/astro.md`, section Starlight).
-- **A table or chart inside MDX**: the tags `basalt-ui/astro/mdx/DataTable.astro` and `Chart.astro`; they choose their directive by `load` and take `locale`. A table a reader only scans is `SiteDataTable` ([site-data-table](node_modules/basalt-ui/docs/site-data-table.md)), not a hand-built `<table>`.
+- **A table or chart inside MDX**: the tags `basalt-ui/astro/mdx/DataTable.astro` and `Chart.astro`; they choose their directive by `load` and take `locale`. A table only scanned is `SiteDataTable` ([site-data-table](node_modules/basalt-ui/docs/site-data-table.md)), not a hand-built `<table>`.
 - **Charts on a page**: `Sparkline`, `StatCard`, `BarList` take no directive. A chart kind takes `client:only="react"` (cartesian: or `client:visible` + `initialSize` at a known size): one island per page.
 
-Keep every label in `src/lib/site.ts` and pass it as props. Pass a node to a part as a named slot (`<Fragment slot="meta">`), never as JSX inside an object prop: the build fails on that. Notes, tags, projects, about, own landing, feed, share image: `references/content.md`.
+Keep every label in `src/lib/site.ts` and pass it as props. Pass a node to a part as a named slot (`<Fragment slot="meta">`), never as JSX inside an object prop: the build fails on that. Notes, tags, projects, about, feed, share image: `references/content.md`.
 
 ## Add an island
 
@@ -34,7 +34,7 @@ Keep every label in `src/lib/site.ts` and pass it as props. Pass a node to a par
 
 ## The head
 
-The `init` layout holds `<BasaltFonts />` and `<SiteHead />`; set `dir="rtl"` there if right-to-left. Pages pass `title` and `description`; a translation also `lang` and `alternates` (hreflang). A page's own head tags (favicon, analytics) go in `<Fragment slot="head">`. `<SiteHead />` writes the canonical URL (from `site`), Open Graph, the Twitter card and, with `type="article"`, the article's JSON-LD. Fenced code takes `markdown.shikiConfig: basaltShiki` (`docs/astro.md`, Code colors).
+The `init` layout holds `<BasaltFonts />` and `<SiteHead />`; set `dir="rtl"` there if right-to-left. Pages pass `title` and `description`; a translation also `lang` and `alternates` (hreflang). Own head tags (analytics) go in `<Fragment slot="head">`. `<SiteHead />` writes the canonical URL (from `site`), Open Graph, the Twitter card, `icons`, theme color, JSON-LD (article, `breadcrumbs`, `site`). Fenced code takes `markdown.shikiConfig: basaltShiki` (`docs/astro.md`, Code colors).
 
 ## Verify
 

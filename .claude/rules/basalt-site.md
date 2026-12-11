@@ -28,8 +28,8 @@ A content page is static HTML from `basalt-ui/static`, and JavaScript is an isla
 
 not guarded:
 
-- A page type is a recipe in the `basalt-site` skill: a landing page from the landing blocks, a guide or article in `SiteArticle`, docs on Starlight through `basalt-ui/starlight.css`.
-- The hydration ladder: `client:visible` below the fold, `client:idle` above it, `client:load` only for a first tap, `client:only="react"` only for a part that measures its box, with a fallback of its height.
+- Posture follows the page kind. A guide, article, docs or legal page keeps restraint. A page whose job is to persuade (landing, product, feature, campaign) takes full commitment, inside the tokens, the budgets, contrast, both color schemes and reduced motion; its recipe is the `basalt-landing` skill's. A page type is a recipe in the `basalt-site` skill: a guide or article in `SiteArticle`, docs on Starlight through `basalt-ui/starlight.css`.
+- The hydration ladder: `client:visible` below the fold, `client:idle` above it, `client:load` only for a first tap, `client:only="react"` only for a part that measures its box, with a fallback of its height. `client:interaction` for a server-rendered picture a visitor may reach for: it hydrates on the first pointer, focus or touch.
 - One `BasaltProvider` per island, never around a page; parts that share state live in one island.
 - Keep `prefetch: false` while a page must ship no module script: Starlight turns prefetch on for every page.
-- The layout sets `lang` and `dir` on `<html>`; each page passes its title and description to `<SiteHead />`, which writes them with the canonical URL (none without `site` in `astro.config`), Open Graph, the Twitter card and, for an article, its JSON-LD. The favicon and an analytics tag are the site's own, in its slot.
+- The layout sets `lang` and `dir` on `<html>`; each page passes its title and description to `<SiteHead />`, which writes them with the canonical URL (none without `site` in `astro.config`), Open Graph, the Twitter card, the `icons` links, theme color, JSON-LD and the Dark Reader lock; an analytics tag goes in its slot.
