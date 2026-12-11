@@ -5,6 +5,7 @@
  * again. With reduced motion nothing plays and the button is not shown (shot.module.css).
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { SitePhoneFrame } from 'basalt-ui/static'
 import type { ScriptFrame } from '@fpp/room-core/sim'
 import type { TablePart } from '@fpp/table/contract'
 import type { LandingMessages } from './catalogue.ts'
@@ -20,17 +21,17 @@ const START_MS = 160
 export type ShotProps = {
   /** The frames the room's reducer played at build time (frames.ts); the last is the still. */
   readonly frames: readonly ScriptFrame[]
-  /** One design size, or two that the stylesheet picks between by the figure's width: the wide one first. */
-  readonly sizes: readonly StageSize[]
-  /** What each size draws, in the order of `sizes`; the whole table by default. */
-  readonly parts?: readonly TablePart[]
+  /** The design size the table is drawn at (stage.tsx, SIZES). */
+  readonly size: StageSize
+  /** What it draws; the whole table by default. */
+  readonly part?: TablePart
   readonly words: LandingMessages['app']
   readonly locale: string
   /** The button's words before and after the first play. */
   readonly play: { readonly first: string; readonly again: string }
 }
 
-export function Shot({ frames, sizes, parts = [], words, locale, play }: ShotProps) {
+export function Shot({ frames, size, part = 'all', words, locale, play }: ShotProps) {
   const last = frames.length - 1
   const [at, setAt] = useState({ index: last, moving: false, played: false })
   const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -53,23 +54,14 @@ export function Shot({ frames, sizes, parts = [], words, locale, play }: ShotPro
   }, [start])
   const messages = tableMessages(words, locale)
   const frame = frames[at.index]!
+  const stage = (
+    <Stage frame={frame} size={size} messages={messages} part={part} moving={at.moving} />
+  )
   return (
     <div className={styles.shot}>
-      {sizes.map((size, nth) => (
-        <div
-          key={size}
-          className={styles[size]}
-          data-when={sizes.length === 1 ? undefined : nth === 0 ? 'wide' : 'narrow'}
-        >
-          <Stage
-            frame={frame}
-            size={size}
-            messages={messages}
-            part={parts[nth] ?? 'all'}
-            moving={at.moving}
-          />
-        </div>
-      ))}
+      <div className={styles[size]}>
+        {size === 'phone' ? <SitePhoneFrame>{stage}</SitePhoneFrame> : stage}
+      </div>
       <button type="button" className={styles.play} onClick={start} disabled={at.moving}>
         <svg className={styles.glyph} viewBox="0 0 12 12" aria-hidden="true">
           <path d="M3 1.8v8.4a.6.6 0 0 0 .9.5l7-4.2a.6.6 0 0 0 0-1L3.9 1.3a.6.6 0 0 0-.9.5Z" />

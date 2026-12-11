@@ -118,7 +118,8 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
 
   test('the proof section prints the server messages and how to check them', async () => {
     const html = await readText(outputRoot(output), 'index.html')
-    const section = /<section[^>]*id="features"[\s\S]*?<\/section>/.exec(html)?.[0] ?? ''
+    // Up to the next section: the table in the picture is itself a <section>.
+    const section = html.slice(html.indexOf('id="features"'), html.indexOf('id="result"'))
     const text = textOf(section)
     const voted = capture.before.find(
       (frame) => frame.frame === 'evt' && frame.type === 'poker.voted',
@@ -132,6 +133,8 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
     const html = await readText(outputRoot(output), 'index.html')
     const result = /data-shot="result"[\s\S]*?<\/astro-island>/.exec(html)?.[0] ?? ''
     expect(result).toContain('data-slot="data-panel"')
+    // The still chart is drawn at its box's width: scaled down from 640 its axis labels cannot be read.
+    expect(result).toContain('viewBox="0 0 312 72"')
     for (const shot of islands(html)) {
       expect(shot).not.toContain('<template')
       expect(shot).not.toContain('<script')

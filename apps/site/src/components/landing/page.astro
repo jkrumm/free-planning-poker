@@ -1,8 +1,8 @@
 ---
 /**
  * The landing page (docs/v9/UX.md, The marketing site) in one of its languages, as a product page: the hero with the
- * one action, the quiet way to join and the real table to play one round at, over a row of facts; the product one part at a time (the table, the result, the
- * round, the phone), each with the real part as its picture and one claim; open source; the free plans of the tools it
+ * one action, the quiet way to join and the real table to play one round at, over a row of facts; the product one part at a time (the hidden vote with the
+ * server's own messages, the result, the phone), each with a picture no other section shows and one claim; open source; the free plans of the tools it
  * is weighed against; the questions; and a closing call to action. Every word is in the HTML, from
  * src/strings.landing.<locale>.ts; the islands' tables speak the room's catalogue (catalogue.ts).
  *
@@ -31,6 +31,9 @@ import { sectionEntries } from '../../lib/entries.ts'
 import { landingLanguage, publishedLanguages } from '../../lib/landing.ts'
 import { strings } from '../../strings.en.ts'
 import { landingStrings } from '../../strings.landing.ts'
+import { ours } from '../../data/compare-ours.ts'
+import { vsColumns, type VsColumn } from '../../lib/entry-schema.ts'
+import { shownMessages } from '../../lib/reveal-capture.ts'
 
 interface Props {
   locale: LandingLocale
@@ -57,21 +60,28 @@ const figures = formatMessage(
   },
   language.tag,
 )
-// On a desktop every picture is the laptop's lying table, or a window onto it, in the wider column of its row; the
-// result's row runs the page's whole width, the room and its result side by side. A narrow figure shows the standing
-// felt or the result card alone.
+// Each section shows another part of the product: the felt as the cards turn, beside what the server sent; the result
+// card, large; the phone.
 const features = [
-  { id: 'table', anchor: 'features', layout: 'end', words: words.features.table, frames: frames.voting, sizes: ['room', 'felt'], parts: ['all', 'felt'] },
-  { id: 'result', anchor: 'result', layout: 'full', words: words.features.result, frames: frames.result, sizes: ['wide', 'result'], parts: ['all', 'all'] },
-  { id: 'round', anchor: 'round', layout: 'start', words: words.features.round, frames: frames.agreed, sizes: ['room', 'felt'], parts: ['all', 'felt'] },
-  { id: 'phone', anchor: 'phone', layout: 'narrow', words: words.features.phone, frames: frames.phone, sizes: ['phone'], parts: ['all'] },
+  { id: 'table', anchor: 'features', layout: 'proof', words: words.features.table, frames: frames.reveal, size: 'felt', part: 'felt' },
+  { id: 'result', anchor: 'result', layout: 'start', words: words.features.result, frames: frames.result, size: 'card', part: 'card' },
+  { id: 'phone', anchor: 'phone', layout: 'narrow', words: words.features.phone, frames: frames.phone, size: 'phone', part: 'all' },
 ] as const
+const proof = words.features.table.proof
+const sent = shownMessages()
+const SCRIPT = 'https://github.com/jkrumm/free-planning-poker/blob/master/apps/api/scripts/capture-reveal.ts'
 // A tool's row shows only in a build that shows its comparison page: until the owner has read a page, it is a draft.
+// Each cell's source is the fact of that page which names the cell's column.
 const compared = (await sectionEntries('vs')).flatMap((entry) => {
   const said = words.compare.tools[entry.id as keyof typeof words.compare.tools]
-  return said === undefined ? [] : [{ id: entry.id, name: entry.data.tool.name, checked: entry.data.checked, said }]
+  if (said === undefined) return []
+  const cells = vsColumns.map((column: VsColumn) => {
+    const fact = entry.data.facts.find((one) => one.column === column)
+    if (fact === undefined) throw new Error(`content/vs/${entry.id}: no fact answers the column ${column}`)
+    return { column, said: said[column], source: fact.source }
+  })
+  return [{ id: entry.id, name: entry.data.tool.name, cells }]
 })
-const checked = compared.map((row) => row.checked).toSorted((a, b) => b.getTime() - a.getTime())[0]
 ---
 
 <Base description={words.description} locale={locale} chrome={chrome} draft={language.data.draft} landing>
@@ -137,16 +147,29 @@ const checked = compared.map((row) => row.checked).toSorted((a, b) => b.getTime(
             {feature.words.title}
           </h2>
           <p class={s.featureText}>{feature.words.text}</p>
+          {feature.id === 'table' && <p class={s.check}>{proof.check}</p>}
         </div>
-        <figure class={s.featureShot} aria-labelledby={`${feature.id}-title`} data-shot={feature.id} data-device={feature.id === 'phone' ? 'phone' : undefined}>
+        <figure class={s.featureShot} aria-labelledby={`${feature.id}-title`} data-shot={feature.id}>
           <Shot
             client:interaction
             frames={feature.frames}
-            sizes={feature.sizes}
-            parts={feature.parts}
+            size={feature.size}
+            part={feature.part}
             {...shot}
           />
         </figure>
+        {feature.id === 'table' && (
+          <div class={s.wire} data-wire>
+            <h3 class={s.wireTitle}>{proof.before}</h3>
+            <pre class={s.message} dir="ltr">{sent.before.join('\n')}</pre>
+            <p class={s.more}>{formatMessage(proof.more, { count: format.number(sent.more) }, language.tag)}</p>
+            <h3 class={s.wireTitle}>{proof.after}</h3>
+            <pre class={s.message} dir="ltr">{sent.after}</pre>
+            <p class={s.more}>
+              <a href={SCRIPT}>{proof.captured}</a>
+            </p>
+          </div>
+        )}
       </section>
     ))
   }
@@ -188,7 +211,7 @@ const checked = compared.map((row) => row.checked).toSorted((a, b) => b.getTime(
   </section>
 
   {
-    compared.length > 0 && checked !== undefined && (
+    compared.length > 0 && (
       <section class={s.compare} id="compare" aria-labelledby="compare-title">
         <div class={s.openHead}>
           <h2 id="compare-title" class={s.sectionTitle}>
@@ -201,30 +224,41 @@ const checked = compared.map((row) => row.checked).toSorted((a, b) => b.getTime(
             <thead>
               <tr>
                 <th scope="col">{words.compare.columns.tool}</th>
-                <th scope="col">{words.compare.columns.free}</th>
-                <th scope="col">{words.compare.columns.ahead}</th>
+                {vsColumns.map((column) => (
+                  <th scope="col">{words.compare.columns[column]}</th>
+                ))}
               </tr>
             </thead>
             <tbody>
               <tr class={s.ours}>
                 <th scope="row">{strings.vs.ourName}</th>
-                <td data-label={words.compare.columns.free}>{words.compare.ours.free}</td>
-                <td />
+                {vsColumns.map((column) =>
+                  column === 'ahead' ? (
+                    <td />
+                  ) : (
+                    <td data-label={words.compare.columns[column]}>
+                      <a href={ours[column].source}>{words.compare.ours[column]}</a>
+                    </td>
+                  ),
+                )}
               </tr>
               {compared.map((row) => (
                 <tr>
                   <th scope="row">
                     <a href={`${chrome.vs.href}/${row.id}`}>{row.name}</a>
                   </th>
-                  <td data-label={words.compare.columns.free}>{row.said.free}</td>
-                  <td data-label={words.compare.columns.ahead}>{row.said.ahead}</td>
+                  {row.cells.map((cell) => (
+                    <td data-label={words.compare.columns[cell.column]}>
+                      <a href={cell.source}>{cell.said}</a>
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
         <p class={s.more}>
-          {formatMessage(words.compare.footnote, { day: format.date(checked) }, language.tag)}
+          {formatMessage(words.compare.footnote, { day: format.date(ours.account.read) }, language.tag)}
         </p>
       </section>
     )

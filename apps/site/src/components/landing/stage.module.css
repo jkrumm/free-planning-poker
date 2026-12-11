@@ -1,7 +1,7 @@
 /*
  * A demo table is drawn at its design size (stage.tsx, SIZES) and zoomed to its box in steps of the box's width, so
  * the frame in the HTML and the island have one size before and after hydration. A step is the largest zoom whose
- * width still fits. A detail shot clips a larger table to its own box.
+ * width still fits.
  */
 .fit {
   container-type: inline-size;
@@ -9,43 +9,12 @@
   justify-content: center;
 }
 
-.wide,
-.room,
-.result,
-.phone,
-.felt {
+.felt,
+.card,
+.phone {
   overflow: hidden;
   flex: none;
   zoom: 1;
-}
-
-.wide {
-  inline-size: 1200px;
-  block-size: 640px;
-}
-
-.room {
-  inline-size: 784px;
-  block-size: 580px;
-}
-
-/*
- * Where a detail shot's window starts on the laptop's table (stage.tsx, SIZES): below the room's title bar (16 to 56),
- * left of the result column and on its card (824, 68, 360 by 400), so no edge of the window cuts through a bar.
- */
-.room > .window {
-  translate: -16px -60px;
-}
-
-.result > .window {
-  translate: -808px -60px;
-}
-
-/* The result card alone, drawn larger than the room draws it: it is the section's subject. */
-.result {
-  inline-size: 392px;
-  block-size: 416px;
-  zoom: 1.25;
 }
 
 .felt {
@@ -53,7 +22,14 @@
   block-size: 560px;
 }
 
-/* The phone at its own size, and at 0.8 in a box too narrow for it; the phone around it (shot.module.css) follows. */
+/* The result card, drawn as narrow as a phone holds it and zoomed up where there is room: it is the section's subject,
+   and its axis labels grow with it. */
+.card {
+  inline-size: 336px;
+  block-size: 400px;
+}
+
+/* The phone at its own size, and at 0.8 in a box too narrow for it; the frame around it follows. */
 .phone {
   inline-size: 380px;
   block-size: 760px;
@@ -65,91 +41,39 @@
   }
 }
 
-@container (width < 1200px) {
-  .wide {
+@container (width >= 420px) {
+  .card {
+    zoom: 1.25;
+  }
+}
+
+@container (width >= 504px) {
+  .card {
+    zoom: 1.5;
+  }
+}
+
+@container (width >= 588px) {
+  .card {
+    zoom: 1.75;
+  }
+}
+
+@container (width >= 672px) {
+  .card {
+    zoom: 2;
+  }
+}
+
+@container (width < 336px) {
+  .card {
     zoom: 0.9;
-  }
-}
-
-@container (width < 1080px) {
-  .wide {
-    zoom: 0.8;
-  }
-}
-
-@container (width < 960px) {
-  .wide {
-    zoom: 0.7;
-  }
-}
-
-@container (width < 840px) {
-  .wide {
-    zoom: 0.6;
-  }
-}
-
-@container (width < 784px) {
-  .room {
-    zoom: 0.9;
-  }
-}
-
-@container (width < 706px) {
-  .room {
-    zoom: 0.8;
-  }
-}
-
-@container (width < 720px) {
-  .wide {
-    zoom: 0.5;
-  }
-}
-
-@container (width < 628px) {
-  .room {
-    zoom: 0.7;
-  }
-}
-
-@container (width < 600px) {
-  .wide {
-    zoom: 0.45;
-  }
-}
-
-@container (width < 490px) {
-  .result {
-    zoom: 1.1;
-  }
-}
-
-@container (width < 432px) {
-  .result {
-    zoom: 1;
-  }
-}
-
-@container (width < 549px) {
-  .room {
-    zoom: 0.6;
-  }
-}
-
-@container (width < 471px) {
-  .room {
-    zoom: 0.5;
   }
 }
 
 @container (width < 420px) {
   .felt {
     zoom: 0.9;
-  }
-
-  .room {
-    zoom: 0.42;
   }
 }
 
@@ -159,24 +83,18 @@
   }
 }
 
-@container (width < 392px) {
-  .result {
-    zoom: 0.9;
-  }
-}
-
 @container (width < 340px) {
   .felt {
     zoom: 0.78;
-  }
-
-  .result {
-    zoom: 0.8;
   }
 }
 
 @container (width < 300px) {
   .felt {
     zoom: 0.7;
+  }
+
+  .card {
+    zoom: 0.8;
   }
 }

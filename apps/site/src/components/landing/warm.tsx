@@ -9,7 +9,7 @@ import { renderToString } from 'react-dom/server'
 import type { ScriptFrame } from '@fpp/room-core/sim'
 import { Table } from '@fpp/table'
 import type { TableMessages } from '@fpp/table/contract'
-import { SIZES } from './stage.tsx'
+import { LAPTOP } from './stage.tsx'
 
 const TRIES = 50
 const WAIT_MS = 10
@@ -21,7 +21,7 @@ export async function warmTable(revealed: ScriptFrame, messages: TableMessages):
   const table = createElement(Table, {
     view: revealed.view,
     now: revealed.now,
-    size: SIZES.wide,
+    size: LAPTOP,
     preferences: { calm: true, reducedMotion: true, sound: false, theme: 'light' },
     messages,
     onIntent: () => {},
