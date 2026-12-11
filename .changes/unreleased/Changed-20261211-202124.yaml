@@ -1,0 +1,3 @@
+kind: Changed
+body: "The room loads 6 kB less before its first seat: the bar's tips load Base UI's popup on the first hover or focus."
+time: 2026-12-11T20:21:24.386823+01:00
