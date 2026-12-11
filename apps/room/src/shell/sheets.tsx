@@ -5,7 +5,7 @@ import { useLingui } from '@lingui/react/macro'
 import { Button, Pressable } from 'basalt-ui/ui/button'
 import { Card, CardBand } from 'basalt-ui/ui/card'
 import { ScrollArea } from 'basalt-ui/ui/scroll-area'
-import { Sheet, SheetClose, SheetContent } from 'basalt-ui/ui/sheet'
+import { Sheet, SheetClose, SheetContent, type SheetSnap } from 'basalt-ui/ui/sheet'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from 'basalt-ui/ui/tabs'
 import { Settings } from 'lucide-react'
 import { type ReactNode, Suspense, useId, useRef, useState, useSyncExternalStore } from 'react'
@@ -16,7 +16,6 @@ import { Fold } from './fold.tsx'
 import { useBoxSize } from './layout.ts'
 import { PeopleList } from './people-rail.tsx'
 import { RAIL_ICON_IDS } from './rail-icons.ts'
-import { restsOf } from './rests.ts'
 import { contributions, phoneDocks, useFeatures } from './registry.ts'
 import { type RoomLayout, useRoomContext } from './room-context.tsx'
 import { useTable } from './table-stage.tsx'
@@ -126,6 +125,28 @@ export function PanelSheet(props: {
 }
 
 /**
+ * The least a third of the screen is worth for the result: the sheet's own head and its next step take about 140 px,
+ * and what is left must hold the summary and two rows. On a 640 px phone a third holds one clipped row.
+ */
+const THIRD_PX = 250
+
+/**
+ * Where the Room sheet rests, one list whatever opened it: from a third of the screen where a third holds that much,
+ * else from half. A phone on its side is too low for any rest but the full one. A room not measured yet (`height` 0)
+ * counts as tall.
+ */
+const restsOf = (side: boolean, height: number): readonly [SheetSnap, ...SheetSnap[]] => {
+  if (side) return ['full']
+  return height === 0 || height / 3 >= THIRD_PX ? ['third', 'half', 'full'] : ['half', 'full']
+}
+
+/** The rest it opens at: the strip's outcome shows the result low, the people from half, a link or a key all of it. */
+const opensAt = (entry: string, rests: readonly [SheetSnap, ...SheetSnap[]]): SheetSnap => {
+  if (rests.length === 1 || (entry !== 'result' && entry !== 'people')) return 'full'
+  return entry === 'people' ? 'half' : rests[0]
+}
+
+/**
  * The room in one sheet over a page that stays live: the segments, the settings' gear and, because the sheet covers the
  * dock, the dock's next step again.
  */
@@ -143,7 +164,8 @@ function SegmentedSheet(props: {
   const { openPanel, openSettings } = useRoomContext()
   const { held } = props
   const name = useId()
-  const rests = restsOf(held?.entry ?? '', side, props.height)
+  const rests = restsOf(side, props.height)
+  const opens = opensAt(held?.entry ?? '', rests)
   return (
     <Sheet
       open={held?.open === true}
@@ -152,6 +174,9 @@ function SegmentedSheet(props: {
       }}
       present="bottom"
       snapPoints={rests}
+      defaultSnapPoint={opens}
+      // As high as a sheet goes whatever the segment holds, so the rests apply and a switch of segment moves nothing.
+      fill
       modeless
     >
       {/* Plain: basalt's header and body padding leave nothing of a third of a small phone for the segment itself. */}
@@ -161,9 +186,9 @@ function SegmentedSheet(props: {
         aria-labelledby={name}
         data-testid="panel-sheet"
         data-rests={rests.join(' ')}
+        data-opens={opens}
       >
-        {/* As high as a sheet goes whatever the segment holds, so the rests apply and a switch of segment moves nothing. */}
-        <div className="grid h-dvh min-h-0 grid-cols-1 grid-rows-1">
+        <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-1">
           <Tabs
             variant="segment"
             value={held?.segment ?? null}

@@ -37,7 +37,7 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `bar-tip` | the tip of an icon in the bar, on hover and keyboard focus: its name, a line and its key |
 | `open-panel` | a rail button that opens a panel, from 700 px of room width; `data-panel` is the panel, `aria-pressed` while it is open |
 | `open-palette` | menu item: open the command palette |
-| `panel-sheet` | below 700 px the Room sheet (`data-rests`: the points it was given), or the feedback form's sheet |
+| `panel-sheet` | below 700 px the Room sheet (`data-rests`: the points it was given, `data-opens`: the one it opens at), or the feedback form's sheet |
 | `sheet-segment` | a segment of the Room sheet (`aria-selected`); `data-segment` is `people`, `result`, `topics` or `insights` |
 | `sheet-primary` | the Room sheet's footer: the dock's next step again, as its one button |
 | `settings-sheet` | the settings: the sheet below 700 px, the body of the rail's Settings panel from there |
