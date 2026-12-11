@@ -7,12 +7,12 @@ import { expect, test } from '@playwright/test'
 import { ALL_CASES, type Theme } from './cases.ts'
 import { mount } from './mount.ts'
 
-const caseOf = (theme: Theme) =>
+const caseOf = (theme: Theme, width: number) =>
   ALL_CASES.find(
     (item) =>
       item.state.feature === 'access' &&
       item.state.name === 'empty-table' &&
-      item.width === 1280 &&
+      item.width === width &&
       item.theme === theme &&
       item.locale === 'en',
   )!
@@ -67,19 +67,22 @@ async function lowestContrast(input: { readonly ink: string; readonly png: strin
   return lowest
 }
 
-for (const theme of ['light', 'dark'] as const) {
-  test(`the invite link reads at 4.5:1 on the empty felt in ${theme}`, async ({ page }) => {
-    await mount(page, caseOf(theme))
-    const field = page.getByTestId('invite-link')
-    const { ink, box } = await page.evaluate(wordsBox, END_PADDING)
-    await field.evaluate((element) => {
-      element.style.color = 'transparent'
+for (const width of [360, 1280] as const)
+  for (const theme of ['light', 'dark'] as const) {
+    test(`the invite link reads at 4.5:1 on the empty felt at ${width} px in ${theme}`, async ({
+      page,
+    }) => {
+      await mount(page, caseOf(theme, width))
+      const field = page.getByTestId('invite-link')
+      const { ink, box } = await page.evaluate(wordsBox, END_PADDING)
+      await field.evaluate((element) => {
+        element.style.color = 'transparent'
+      })
+      const png = await page.screenshot({ clip: box })
+      await field.evaluate((element) => {
+        element.style.color = ''
+      })
+      const lowest = await page.evaluate(lowestContrast, { ink, png: png.toString('base64') })
+      expect(lowest, `lowest contrast of ${ink} under the link`).toBeGreaterThanOrEqual(4.5)
     })
-    const png = await page.screenshot({ clip: box })
-    await field.evaluate((element) => {
-      element.style.color = ''
-    })
-    const lowest = await page.evaluate(lowestContrast, { ink, png: png.toString('base64') })
-    expect(lowest, `lowest contrast of ${ink} under the link`).toBeGreaterThanOrEqual(4.5)
-  })
-}
+  }
