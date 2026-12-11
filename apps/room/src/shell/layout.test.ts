@@ -1,6 +1,5 @@
 import { expect, test } from 'bun:test'
 import { BESIDE_PX, besideOf } from './layout.ts'
-import { clampWidth } from './panel-rail/panel-store.ts'
 
 test("the round's column stands beside the table from a stage that holds the felt's least width beside it", () => {
   expect(BESIDE_PX).toBe(680)
@@ -13,8 +12,9 @@ test("the round's column stands beside the table from a stage that holds the fel
 })
 
 test('no panel, at any width it may be dragged to, narrows the stage under the column beside the table', () => {
+  // basalt-ui's PanelRail: a panel is 320 to 560 px and leaves 720 px beside its 56 px strip.
   for (let container = 1280; container <= 2560; container += 8) {
-    const stage = container - 56 - 32 - clampWidth(Number.MAX_SAFE_INTEGER, container)
+    const stage = container - 56 - 32 - Math.min(Math.max(container - 56 - 720, 320), 560)
     expect(besideOf(stage)).toBe(true)
   }
 })

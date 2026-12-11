@@ -42,9 +42,24 @@ export const press = async (world: ReturnType<typeof createWorld>, key: string, 
 
 export type Tab = Awaited<ReturnType<typeof openSeat>>
 
-/** Opens a panel with its icon on the rail, which stands from 700 px of room width. */
-export const railTo = (seat: Tab, panel: string) =>
-  seat.click(seat.byId('rail').querySelector(`[data-panel="${panel}"]`)!)
+/** basalt-ui's PanelRail's icon strip and its open panel are found by their slots (e2e/TESTIDS.md, The panel rail). */
+export const STRIP = '[data-slot="panel-rail-strip"]'
+
+const inSeat = (seat: Tab, selector: string): HTMLElement => {
+  const element = seat.container.querySelector<HTMLElement>(selector)
+  if (element === null) throw new Error(`no element ${selector} in the seat`)
+  return element
+}
+
+/** The rail's button of a panel, which stands from 700 px of room width. */
+export const railButton = (seat: Tab, panel: string) =>
+  inSeat(seat, `${STRIP} button[data-panel="${panel}"]`)
+
+/** The rail's open panel. */
+export const railPanel = (seat: Tab) => inSeat(seat, '[data-slot="panel-rail-panel"]')
+
+/** Opens a panel with its icon on the rail. */
+export const railTo = (seat: Tab, panel: string) => seat.click(railButton(seat, panel))
 
 export const table = async (names: readonly string[], block: number) => {
   const world = createWorld()
