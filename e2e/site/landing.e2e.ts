@@ -54,13 +54,13 @@ test('no island loads its code until a visitor reaches it: a pointer over the ga
   await page.waitForLoadState('networkidle')
   expect(loaded(asked, 'game')).toBe(false)
   expect(loaded(asked, 'shot')).toBe(false)
-  await expect(page.locator('astro-island[ssr]')).toHaveCount(5)
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(4)
 
   await wake(page)
   await heroHydrated(page)
   expect(loaded(asked, 'game')).toBe(true)
   // The others still stand as their HTML until they are reached in turn.
-  await expect(page.locator('[data-shot] astro-island[ssr]')).toHaveCount(4)
+  await expect(page.locator('[data-shot] astro-island[ssr]')).toHaveCount(3)
   await page.locator('[data-shot="phone"]').getByRole('button', { name: 'Play the round' }).focus()
   await expect(page.locator('[data-shot="phone"] astro-island[ssr]')).toHaveCount(0)
 })

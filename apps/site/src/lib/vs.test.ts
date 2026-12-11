@@ -1,8 +1,9 @@
 import { expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { vsAhead, vsSchema, type VsData } from './entry-schema.ts'
+import { vsAhead, vsColumns, vsSchema, type VsData } from './entry-schema.ts'
 import { sourceLabel, vsTwinFacts } from './vs.ts'
+import { ours } from '../data/compare-ours.ts'
 
 // The real comparison pages the site builds, read from disk: the content tests need no build.
 const dir = join(import.meta.dir, '..', 'content', 'vs')
@@ -26,9 +27,35 @@ const pages = readdirSync(dir)
 const day = (date: Date) => date.toISOString().slice(0, 10)
 const rows = pages.flatMap((page) => page.data.facts.map((fact) => ({ id: page.id, fact })))
 
-test('the collection holds between one and five comparisons', () => {
+test('the collection holds between one and seven comparisons', () => {
   expect(pages.length).toBeGreaterThan(0)
-  expect(pages.length).toBeLessThanOrEqual(5)
+  expect(pages.length).toBeLessThanOrEqual(7)
+})
+
+// The landing page's table takes the source and the day of each cell from these facts.
+test.each(pages)('$id: one dated fact answers each column of the landing page', ({ data }) => {
+  for (const column of vsColumns)
+    expect(
+      data.facts.filter((fact) => fact.column === column),
+      column,
+    ).toHaveLength(1)
+  expect(data.facts.find((fact) => fact.column === 'ahead')?.ahead).toBe('them')
+})
+
+test('every landing cell was read on one day, the one the table states', () => {
+  const read = [
+    ...rows.filter(({ fact }) => fact.column !== undefined).map(({ fact }) => day(fact.read)),
+    ...Object.values(ours).map((cell) => day(cell.read)),
+  ]
+  expect(new Set(read).size).toBe(1)
+})
+
+test('our own cells have a source and the day it was read', () => {
+  for (const column of vsColumns) {
+    if (column === 'ahead') continue
+    expect(ours[column].source).toMatch(/^(?:\/|https:\/\/)\S+$/)
+    expect(Number.isNaN(ours[column].read.getTime())).toBe(false)
+  }
 })
 
 test('every row of every table has a source address and the day it was read', () => {
