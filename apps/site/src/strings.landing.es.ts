@@ -288,9 +288,18 @@ export const landingEs: LandingWords = {
         'No. Abre una sala y comparte el enlace; cada persona escribe un nombre. No se pide nada más.',
     },
     {
+      question: '¿Tiene que instalar algo mi equipo?',
+      answer: 'No. El enlace se abre en un navegador actual, en un portátil o en un móvil.',
+    },
+    {
       question: '¿Puedo mantener privada una sala?',
       answer:
         'Sí. Bloquéala con una contraseña. El enlace de invitación la incluye; quien solo tenga el número o el nombre tiene que escribirla.',
+    },
+    {
+      question: '¿Quién ve los votos?',
+      answer:
+        'Nadie, hasta que se revelan: el servidor retiene cada carta. El historial guarda las cartas por número de asiento, nunca por nombre.',
     },
   ],
   demo: {

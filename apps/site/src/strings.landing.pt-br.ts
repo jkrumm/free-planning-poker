@@ -288,9 +288,18 @@ export const landingPtBr: LandingWords = {
         'Não. Abra uma sala e compartilhe o link; cada pessoa digita um nome. Nada mais é pedido.',
     },
     {
+      question: 'Meu time precisa instalar alguma coisa?',
+      answer: 'Não. O link abre em um navegador atual, no notebook ou no celular.',
+    },
+    {
       question: 'Posso manter uma sala privada?',
       answer:
         'Sim. Bloqueie com uma senha. O link de convite leva a senha; quem tem só o número ou o nome precisa digitá-la.',
+    },
+    {
+      question: 'Quem vê os votos?',
+      answer:
+        'Ninguém, até a revelação: o servidor retém cada carta. O histórico guarda as cartas pelo número do lugar, nunca pelo nome.',
     },
   ],
   demo: {

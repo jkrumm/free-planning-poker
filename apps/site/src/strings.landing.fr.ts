@@ -289,9 +289,18 @@ export const landingFr: LandingWords = {
         'Non. Ouvrez une salle et partagez le lien ; chacun saisit un nom. Rien d’autre n’est demandé.',
     },
     {
+      question: 'Mon équipe doit-elle installer quelque chose ?',
+      answer: 'Non. Le lien s’ouvre dans un navigateur récent, sur un ordinateur ou un téléphone.',
+    },
+    {
       question: 'Puis-je garder une salle privée ?',
       answer:
         'Oui. Verrouillez-la avec un mot de passe. Le lien d’invitation le contient ; qui n’a que le numéro ou le nom doit le saisir.',
+    },
+    {
+      question: 'Qui voit les votes ?',
+      answer:
+        'Personne, avant la révélation. Le serveur retient chaque carte. L’historique garde les cartes par numéro de place, jamais par nom.',
     },
   ],
   demo: {
