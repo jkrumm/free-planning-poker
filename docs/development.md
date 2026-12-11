@@ -199,6 +199,8 @@ A lead starts the stack inside a slot, on a port from the OS and a project name 
 | `lab-room` | lane `app`, after `image`: loads the image artifact, starts `deploy/compose.yml` and runs the room shell's lab budgets (`make lab-room`, `docs/v9/evidence/budgets.md`) |
 | `ci` | `if: always()`; `.github/gate.sh` reads `toJSON(needs)` and fails when a needed job failed or was cancelled, or was skipped while `lanes` did not succeed. The only required check of `master` |
 
+**Docker Hub is not pulled anonymously.** The jobs `image`, `e2e`, `polish` and `lab-room` run `.github/docker-mirror.sh` first, which points the runner's Docker daemon at `mirror.gcr.io` (a pull-through cache of Docker Hub), and `image` gives BuildKit the same mirror (`buildkitd-config-inline`), so the base images, the Dockerfile frontend and the `postgres` image of `deploy/compose.yml` skip Docker Hub's token endpoint, which timed out on hosted runners on 2026-12-11 (Issue 6974). A mirror miss falls back to Docker Hub.
+
 A row that adds a lane job gives it `if: needs.lanes.outputs.<lane> == 'true'` and adds it to the `needs` of `ci`; `gate.sh` needs no change.
 
 **No dependency cache.** A restored cache did not beat a cold `bun install --frozen-lockfile` (`docs/v9/ENGINEERING.md`, CI), so CI keeps none beyond the Bun binary that `setup-bun` caches and the Playwright browser: `e2e`, `polish` and `arena` restore `~/.cache/ms-playwright` with `actions/cache`, keyed on the Playwright version, and install the browser on a miss only. Measure the Bun cache again when the install passes 15 s.
