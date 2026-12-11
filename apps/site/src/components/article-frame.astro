@@ -30,9 +30,11 @@ const { title, lead, published, updated, body, headings, section, id, searchable
 const toc = headings.filter((heading) => heading.depth === 2).map((heading) => ({ id: heading.slug, label: heading.text, level: 2 }))
 const listed = toc.length >= 4
 const current = Astro.url.pathname.replace(/\.html$/, '')
+// What `article_cta` calls this page (src/scripts/article-cta.ts): the guide's own page and its pages are one kind.
+const pageType = section === undefined || section === 'guides' ? 'guide' : section
 ---
 
-<article id={id} data-pagefind-body={searchable ? '' : undefined}>
+<article id={id} data-page-type={pageType} data-pagefind-body={searchable ? '' : undefined}>
   <SiteArticle
     title={title}
     description={lead}
@@ -58,3 +60,5 @@ const current = Astro.url.pathname.replace(/\.html$/, '')
   </SiteArticle>
   <slot name="end" />
 </article>
+
+<script src="../scripts/article-cta.ts"></script>

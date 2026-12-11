@@ -35,6 +35,15 @@ describe.each(allOutputs)('articles, build %s', (output) => {
     }
   })
 
+  test('every article names its kind of page for article_cta', async () => {
+    const kinds: Record<string, string> = { guide: 'guide', guides: 'guide' }
+    for (const [rel, article] of await articlesOf(output)) {
+      const section = rel.split(/[/.]/)[0]!
+      const kind = /^<article[^>]*\sdata-page-type="([^"]*)"/.exec(article)?.[1]
+      expect(kind, rel).toBe(kinds[section] ?? section)
+    }
+  })
+
   test('an article with four or more h2 lists them under "On this page", a shorter one has no list', async () => {
     for (const [rel, article] of await articlesOf(output)) {
       // The headings of the Markdown carry an id; the page's own (Questions, the related links) do not.

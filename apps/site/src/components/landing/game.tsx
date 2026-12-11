@@ -12,6 +12,8 @@
  * the island keeps only the table its width shows, so one table plays its sound.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { track } from '@fpp/telemetry/browser'
+import { UMAMI_EVENT } from '@fpp/telemetry/umami'
 import type { View } from '@fpp/room-core/types'
 import { currentRound, summarize } from '@fpp/room-core/view'
 import { Table } from '@fpp/table'
@@ -166,6 +168,11 @@ export function Game({ topics, table, words, locale }: GameProps) {
     return () => clearInterval(tick)
   }, [endsAt, read])
 
+  // One `demo_round_done` each time the cards turn: deciding on a card keeps them up, voting again turns them anew.
+  useEffect(() => {
+    if (revealed) track(UMAMI_EVENT.demoRoundDone, {})
+  }, [revealed])
+
   // Once the cards have turned, the line under the table says how the round came out.
   useEffect(() => {
     if (!revealed) return
@@ -254,7 +261,7 @@ export function Game({ topics, table, words, locale }: GameProps) {
               </span>
               <span>{words.pick}</span>
             </p>
-            <a className={styles.skip} href={words.start.href}>
+            <a className={styles.skip} href={words.start.href} data-demo-skip>
               {words.skip}
             </a>
           </>

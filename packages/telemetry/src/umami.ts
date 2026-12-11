@@ -14,11 +14,19 @@ export const COUNT_BUCKETS = ['1', '2-4', '5-9', '10+'] as const
 /** A property is a boolean, or an enum: the values it may take. */
 export type Property = 'boolean' | readonly string[]
 
+/** The kinds of article page a reader can leave for the app: the guide and its pages count as one. */
+export const PAGE_TYPES = ['guide', 'glossary', 'vs', 'blog', 'docs'] as const
+
 const ACTIVITY = ACTIVITIES
 
 export const UMAMI = {
   // Where the click was, and which way in it took: start a room, join one by its address, or go back to a recent one.
   landing_cta: { location: ['hero', 'header', 'footer'], way: ['start', 'join', 'back'] },
+  // The landing page's playable round: its cards turned, or the visitor passed it for a real table.
+  demo_round_done: {},
+  demo_skip_to_room: {},
+  // A link from an article into the app, the header's action included.
+  article_cta: { page_type: PAGE_TYPES },
   room_created: { activity: ACTIVITY },
   room_joined: { activity: ACTIVITY, seats: COUNT_BUCKETS },
   invite_copied: { activity: ACTIVITY },
@@ -34,6 +42,9 @@ export type UmamiEvent = keyof typeof UMAMI
 /** The event names as constants, so no other package writes one as a literal (`test/names.test.ts`). */
 export const UMAMI_EVENT = {
   landingCta: 'landing_cta',
+  demoRoundDone: 'demo_round_done',
+  demoSkipToRoom: 'demo_skip_to_room',
+  articleCta: 'article_cta',
   roomCreated: 'room_created',
   roomJoined: 'room_joined',
   inviteCopied: 'invite_copied',
