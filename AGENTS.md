@@ -64,7 +64,7 @@ Component tests are `bun test` on happy-dom; layout, axe and screenshots are `ma
 - `factory plan check` and `factory project check` run inside `check-fast` only where the factory CLI exists; run `make check-fast` locally after editing `docs/plan/` or `project.yaml`.
 - Time lost to something these files did not say: add the line to the nearest `AGENTS.md` or rule (this file: 12,000 bytes, basalt's block included).
 
-<!-- basalt:begin 3.24.0 -->
+<!-- basalt:begin 3.25.0 -->
 
 ## basalt-ui (managed — do not hand-edit)
 
@@ -72,7 +72,7 @@ Refreshed by `basalt-ui sync`, profile `app`. Edit `DESIGN.md`, not this block.
 
 **Precedence** (highest wins): `DESIGN.md` > the `basalt-*` rules > the `basalt-*` skills > any other skill or general design advice. Restraint over a bold aesthetic; basalt charts over general charting advice.
 
-**Installed:** the `basalt-*` rules in `.claude/rules/` (Claude Code loads each by its paths; any other agent reads the one whose paths match before it edits); skills `/basalt-design`, `/basalt-charts`, `/basalt-app`, `/basalt-site` in `.claude/skills/` (Claude Code); the `basalt-design-reviewer` subagent.
+**Installed:** the `basalt-*` rules in `.claude/rules/` (Claude Code loads each by its paths; any other agent reads the one whose paths match before it edits); skills `/basalt-design`, `/basalt-charts`, `/basalt-app`, `/basalt-site`, `/basalt-landing` in `.claude/skills/` (Claude Code); the `basalt-design-reviewer` subagent.
 
 **Feedback and icons.** A command's result is a `notify` toast, never a line in the page flow; a result that must stay is inline. An action button takes an icon (`lucide-react`).
 

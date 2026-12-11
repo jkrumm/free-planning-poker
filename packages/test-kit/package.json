@@ -11,6 +11,6 @@
   "devDependencies": {
     "@happy-dom/global-registrator": "21.0.4",
     "@playwright/test": "1.65.1",
-    "basalt-ui": "3.24.0"
+    "basalt-ui": "3.25.0"
   }
 }
