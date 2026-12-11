@@ -20,9 +20,6 @@ export const labB = {
     send: {
       say: 'Send the link.',
       note: 'Whoever opens it sits down. No install.',
-      // What an invite link looks like, for a room named after the demo's team.
-      host: 'free-planning-poker.com/room/',
-      slug: 'team-alpha',
       label: 'An invite link',
     },
     vote: {

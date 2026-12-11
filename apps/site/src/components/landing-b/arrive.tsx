@@ -2,7 +2,8 @@
  * The first step of the story: the room as the person who opened it sees it, alone at the felt with the room's invite in
  * the middle (the room's own words, apps/room's invite-center.tsx), and the team arriving once the link is out. The
  * HTML holds the first frame, still; the island wakes when a visitor reaches for it (client:interaction), plays the
- * arrivals once and rests on the full table. Its button plays them again; with reduced motion nothing plays.
+ * arrivals once and rests on the full table. Its button plays them again; with reduced motion nothing plays by itself,
+ * and the button steps through the arrivals without movement. The table is docked, as the room mounts it.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ScriptFrame } from '@fpp/room-core/sim'
@@ -30,15 +31,17 @@ export function Arrive({ frames, words, locale, invite, play }: ArriveProps) {
   const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const start = useCallback(() => {
     clearTimeout(pending.current)
+    // A click under reduced motion still plays the arrivals, seat by seat, with nothing moving.
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const show = (index: number) => {
-      setAt({ index, moving: true, played: true })
+      setAt({ index, moving: !still, played: true })
       const next = frames[index + 1]
       pending.current =
         next === undefined
           ? setTimeout(() => setAt({ index, moving: false, played: true }), SETTLE_MS)
           : setTimeout(() => show(index + 1), next.elapsed - frames[index]!.elapsed)
     }
-    setAt({ index: 0, moving: true, played: true })
+    setAt({ index: 0, moving: !still, played: true })
     pending.current = setTimeout(() => show(1), START_MS)
   }, [frames])
   useEffect(() => {
@@ -68,6 +71,7 @@ export function Arrive({ frames, words, locale, invite, play }: ArriveProps) {
           messages={tableMessages(words, locale)}
           moving={at.moving}
           center={center}
+          docked
         />
       </div>
       <button type="button" className={styles.play} onClick={start} disabled={at.moving}>

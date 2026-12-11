@@ -75,9 +75,3 @@
   block-size: calc(var(--basalt-space) * 2.5);
   fill: currentColor;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .play {
-    display: none;
-  }
-}

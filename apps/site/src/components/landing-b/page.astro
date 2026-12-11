@@ -36,6 +36,7 @@ import { ours } from '../../data/compare-ours.ts'
 import { v1Figures } from '../../data/v1-figures.ts'
 import { sectionEntries } from '../../lib/entries.ts'
 import { landingLanguage } from '../../lib/landing.ts'
+import { siteOrigin } from '../../lib/site.ts'
 import { strings } from '../../strings.en.ts'
 import { labB as words } from '../../strings.lab-b.ts'
 
@@ -48,7 +49,10 @@ const topics = gameTopics(words.demo)
 await warmTable(frames.result.at(-1)!, tableMessages(app, locale))
 const format = createFormat({ locale, timeZone: 'UTC' })
 const hero = words.hero
-const link = `${hero.send.host}${hero.send.slug}`
+// An invite link as the room writes one, for a room named after the demo's team.
+const host = `${new URL(siteOrigin).host}/room/`
+const slug = words.demo.room.toLowerCase().replaceAll(' ', '-')
+const link = `${host}${slug}`
 const shot = { words: app, locale, play: words.story.play }
 
 // What free means: each fact with the page that proves it (data/compare-ours.ts), and version 1's count with its day.
@@ -105,7 +109,7 @@ const start = [{ href: words.start.href, label: words.start.text, primary: true 
           <svg class={s.glyph} viewBox="0 0 16 16" aria-hidden="true">
             <path d="M6.5 9.5a3 3 0 0 0 4.2 0l2.3-2.3a3 3 0 0 0-4.2-4.2l-.8.8M9.5 6.5a3 3 0 0 0-4.2 0L3 8.8A3 3 0 0 0 7.2 13l.8-.8" />
           </svg>
-          <span>{hero.send.host}<strong class={s.slug}>{hero.send.slug}</strong></span>
+          <span>{host}<strong class={s.slug}>{slug}</strong></span>
         </p>
         <p class={s.note}>{hero.send.note}</p>
       </li>

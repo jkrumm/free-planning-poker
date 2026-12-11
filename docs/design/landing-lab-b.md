@@ -24,7 +24,7 @@ From `basalt-ui/docs/landing/brief-free-planning-poker.md` (read 2026-12-11), un
 Three theses for this promise; the row fixes the first.
 
 1. **One sentence, three objects** (built). The first screen is the three steps as one sentence in the head face, large,
-   "Open a room. Send the link. Vote.", under the search words "Free planning poker." Under each step its real object:
+   "Open a room. Send the link. Vote.", under the search words and the audience, "Free planning poker for agile teams." Under each step its real object:
    the action, an invite link, the line that says the team waits below. A drawn line runs from each step to the next;
    the scene plays in once on load, and the real table rises in last: the vote is the visitor's own, at the table.
 
@@ -32,7 +32,7 @@ Three theses for this promise; the row fixes the first.
    1440
    +----------------------------------------------------------------------+
    | Free-Planning-Poker.com  Guide Docs Statistics ...  [Start planning] |
-   | Free planning poker.                                                 |
+   | Free planning poker for agile teams.                                 |
    | Open a room. ——— Send the link. ——— Vote.                            |
    | [Start planning]   [link icon free-planning-poker.com/room/team-alpha]  No round limit. |
    | One click. No account.   Whoever opens it sits down.   Your team waits below. |
@@ -46,7 +46,8 @@ Three theses for this promise; the row fixes the first.
    390
    +----------------------------+
    | Free-Planning-Poker.com [=]|
-   | Free planning poker.       |
+   | Free planning poker for    |
+   | agile teams.               |
    | Open a room.               |
    | Send the link.             |
    | Vote.                      |
@@ -71,8 +72,8 @@ round the visitor plays, and every step of the promise sits beside an object tha
 
 | Where | Words | Evidence |
 |-|-|-|
-| Hero title (10 words) | Free planning poker. Open a room. Send the link. Vote. | the action, the link and the table under each step |
-| Hero notes (7, 6, 6 words) | One click. No account, no sign-up form. / Whoever opens it sits down. No install. / No round limit. Your team waits below. | the action; an invite link; the game |
+| Hero title (13 words, one over the copy limit to name the audience, round 3) | Free planning poker for agile teams. Open a room. Send the link. Vote. | the action, the link and the table under each step |
+| Hero notes (7, 7, 7 words) | One click. No account, no sign-up form. / Whoever opens it sits down. No install. / No round limit. Your team waits below. | the action; an invite link; the game |
 | Hero action | Start planning | the header's action, the same words |
 | Story heading | One link seats the whole team. | three steps, each drawn by the real table |
 | Story steps | You open a room. / They open the link. / Everyone votes, then the cards turn. | the felt with the room's invite, then arrivals; the phone; the result card |
@@ -83,4 +84,15 @@ round the visitor plays, and every step of the promise sits beside an object tha
 
 ## Critique
 
-One line per round: shot folder, score per axis, gates, five-second result, what changed.
+One line per round: shot folder, score per axis, gates, five-second result, what changed. Reviewer: a fresh
+`basalt-site-reviewer` per round on the landing rubric; the five-second test: five fresh agents on the four `_fold` crops.
+
+- `shots-1`: 85 (Message 22, Proof 13, Visual 17, Craft 6, Motion 3, Mobile 9, Action 15); no gate; five-second 5/5 on what,
+  who and what to click, 5/5 named no account and no install as the difference (3 said they could not compare without
+  the alternatives in view). Next: the story's pictures on an inset tray as wide as the column, the arrivals felt without
+  an unrelated topic, the free section's heading at the size of the blocks around it, the audience in the story's line.
+- `shots-2`: 86 (Message 22, Proof 13, Visual 17, Craft 7, Motion 3, Mobile 9, Action 15); no gate. Carried: the audience
+  is not named on the first screen. Next: the hero's lead names agile teams.
+- `shots-3`: 89 (Message 23, Proof 13, Visual 17, Craft 8, Motion 3, Mobile 10, Action 15); no gate. Left: SiteStory is shot
+  stacked, so its narrow pictures sit in wide trays (basalt-ui, filed as issue_6967); the hero's votes panel is the
+  champion's game, shared; no outside proof beyond the licence and version 1's count. The fourth round is not used.
