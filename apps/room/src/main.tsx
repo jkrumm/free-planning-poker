@@ -16,6 +16,7 @@ import { BasaltRoot } from './basalt-root.tsx'
 import { captureGlobalErrors, routeErrorRecorder } from './features/errors/capture.ts'
 import './index.css'
 import { activatorOf, i18n } from './i18n.ts'
+import type { Catalogue } from './merged-catalogue.ts'
 import { schemeOf } from './prefs.ts'
 import { createAppRouter } from './router.ts'
 
@@ -116,11 +117,7 @@ const env: AppEnv = {
   },
   copy: writeClipboard,
   share: typeof navigator.share === 'function' ? (data) => navigator.share(data) : null,
-  activate: activatorOf(
-    import.meta.glob<{ readonly messages: Record<string, unknown> }>(
-      '../../../packages/i18n/locales/*/*.po',
-    ),
-  ),
+  activate: activatorOf(import.meta.glob<Catalogue>('./catalogues/*.ts')),
   prefersDark: () => window.matchMedia('(prefers-color-scheme: dark)').matches,
   prefersReducedMotion: () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   // Not a phone held upright whose keyboard shrank the window: the screen's own orientation does not move with it.

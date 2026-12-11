@@ -7,8 +7,9 @@ export type Catalogues = Readonly<
 >
 
 /**
- * Activates a language on the one `i18n` instance. Each catalogue file (one per feature and language, in
- * `packages/i18n/locales`) is its own chunk, so a person downloads their language and no other.
+ * Activates a language on the one `i18n` instance, from the catalogues whose path ends in it. The app has one per language
+ * (`src/catalogues`: every feature's file of it, one chunk), so a person downloads their language and no other; a test
+ * hands over the `.po` files themselves.
  */
 export const activatorOf =
   (catalogues: Catalogues) =>
@@ -18,7 +19,7 @@ export const activatorOf =
       language,
       loaders: (wanted) =>
         Object.entries(catalogues)
-          .filter(([path]) => path.endsWith(`/${wanted}.po`))
+          .filter(([path]) => path.replace(/\.(po|ts)$/, '').endsWith(`/${wanted}`))
           .map(([, load]) => load),
       document,
     })

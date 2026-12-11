@@ -37,7 +37,7 @@ export function entryFiles(shell: string): string[] {
  * line in `FIRST_SEAT_ROOTS`.
  */
 export function firstSeatFiles(manifest: Manifest): string[] {
-  const catalogues = Object.keys(manifest).filter((key) => key.endsWith('/en.po'))
+  const catalogues = Object.keys(manifest).filter((key) => key === 'src/catalogues/en.ts')
   if (catalogues.length === 0) throw new Error('the build names no English catalogue')
   const waiting = [...FIRST_SEAT_ROOTS, ...catalogues]
   const seen = new Set<string>()
