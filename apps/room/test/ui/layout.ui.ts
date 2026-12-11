@@ -134,7 +134,10 @@ async function holds(page: Page, cell: string, state: (typeof MATRIX_STATES)[num
         bar: await boxOf(page, 'round'),
         card: await cardOf(page),
         // A panel under 1280 px lies over the stage as a sheet does: it is no part of the stage's layout.
-        panel: panel === 'push' ? await boxOf(page, 'panel') : null,
+        panel:
+          panel === 'docked'
+            ? await page.locator('[data-slot="panel-rail-panel"]').boundingBox()
+            : null,
       }
   for (const [name, box] of Object.entries(parts))
     if (name !== 'hand' && name !== 'panel' && !(phone && name === 'bar'))

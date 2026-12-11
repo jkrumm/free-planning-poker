@@ -97,7 +97,6 @@ pure = [
   "packages/table/src/contract.ts",
   "packages/table/src/layout.ts",
   "packages/i18n/src/languages.ts",
-  "apps/room/src/shell/panel-rail/panel-store.ts",
 ]
 adapter = [
   "apps/api/src/ws/**",

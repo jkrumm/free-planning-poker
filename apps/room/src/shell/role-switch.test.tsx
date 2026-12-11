@@ -22,7 +22,7 @@ test('the switch beside the hand changes the own role and back, without opening 
   await ann.click(ann.byId('hand-role'))
   expect(ann.maybeById('deck')).toBeNull()
   expect(ann.byId('hand-role').textContent).toBe('Play')
-  expect(ann.maybeById('panel')).toBeNull()
+  expect(ann.container.querySelector('[data-slot="panel-rail-panel"]')).toBeNull()
   expect(document.querySelector('[role="dialog"]')).toBeNull()
 
   await ann.click(ann.byId('hand-role'))

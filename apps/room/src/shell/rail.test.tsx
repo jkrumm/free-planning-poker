@@ -140,6 +140,11 @@ describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
     expect(shown(ann)).toEqual(['insights'])
     expect(marked(ann)).toEqual(['insights'])
     expect(ann.env.store.prefs.get().panel).toBeNull()
+    // The person's first pick takes over from the link, which does not come back after a close.
+    await ann.click(icon(ann, 'topics'))
+    expect(shown(ann)).toEqual(['topics'])
+    await ann.click(icon(ann, 'topics'))
+    expect(shown(ann)).toEqual([])
     const ben = await openSeat(world, {
       path: `${path}?panel=summary`,
       ip: '192.0.2.125',
