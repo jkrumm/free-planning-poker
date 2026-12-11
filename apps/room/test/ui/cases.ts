@@ -471,7 +471,7 @@ export const PR_LANGUAGE_STATES: readonly string[] = [
   'summary--decided',
 ]
 
-/** The connection statuses at 1920 px: 18 shots the nightly compares, so that the pull request's job keeps its time. */
+/** The connection statuses at 1920 px: 20 shots the nightly compares, so that the pull request's job keeps its time. */
 const nightlyShot = (item: Case): boolean =>
   item.width === 1920 && item.state.name.startsWith('status-')
 

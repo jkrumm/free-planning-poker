@@ -84,7 +84,8 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `accept-new-room` | button: take the address as a new room (status `changed-hands`) |
 | `to-rooms` | link: to /room instead (status `changed-hands` or `no-room`) |
 | `rejoin` | button: take a seat again (status `kicked` or `gone`) |
-| `no-room-create` | button: make the room at this address, or a new one where the address is no name (status `no-room`) || `reload` | button: reload (status `reload-required`) |
+| `no-room-create` | button: make the room at this address, or a new one where the address is no name (status `no-room`) |
+| `reload` | button: reload (status `reload-required`) |
 | **Seats** | |
 | `seats` | the list |
 | `seat` | one seat; `data-seat` (index), `data-role`, `data-presence`, `data-state` (`thinking`, `voted`, `revealed`, `spectator`), `data-self` |
