@@ -7,6 +7,8 @@ needs:
   - v9-room-verdict-3
 gates:
   - release: 'basalt-ui@>=3.21.0'
+issue: 6321
+outcome: done
 facts:
   why: |-
     basalt-ui shipped RichTooltip (its Issue 5994) and Sheet rests (6027), both asked for by this repo and on basalt-ui's master after 3.20.0; they replace BarTip and BarTipPanel (151 lines) and rests.ts with the h-dvh workaround; basalt-ui's doctor will then require removing the upstream:6027 mark (audit-basalt-ui.md F5, F6). It changes the look a little, so it waits for the owner's third room verdict.
