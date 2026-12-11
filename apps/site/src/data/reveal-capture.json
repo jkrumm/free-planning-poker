@@ -1,0 +1,392 @@
+{
+  "before": [
+    {
+      "frame": "welcome",
+      "v": 1,
+      "build": "contract",
+      "seat": 0,
+      "seatToken": "…",
+      "seq": 1,
+      "view": {
+        "self": 0,
+        "room": {
+          "slug": "482913",
+          "name": "482913",
+          "access": "open",
+          "code": null,
+          "settings": {
+            "deck": {
+              "id": "fibonacci",
+              "cards": [
+                {
+                  "label": "1",
+                  "value": 1
+                },
+                {
+                  "label": "2",
+                  "value": 2
+                },
+                {
+                  "label": "3",
+                  "value": 3
+                },
+                {
+                  "label": "5",
+                  "value": 5
+                },
+                {
+                  "label": "8",
+                  "value": 8
+                },
+                {
+                  "label": "13",
+                  "value": 13
+                },
+                {
+                  "label": "21",
+                  "value": 21
+                }
+              ]
+            },
+            "autoReveal": false,
+            "revealCountdown": 0,
+            "timer": 0
+          }
+        },
+        "seats": [
+          {
+            "index": 0,
+            "name": "Mara",
+            "avatar": "seed",
+            "role": "player",
+            "presence": "active"
+          }
+        ],
+        "topics": [
+          {
+            "id": "01a2646e-f3af-77d2-9f9e-5524ce885627",
+            "title": null,
+            "url": null,
+            "ref": null,
+            "state": "active",
+            "final": null
+          }
+        ],
+        "activity": {
+          "kind": "poker",
+          "current": "01a2646e-f3af-77d3-9ef6-8d687b3900c8",
+          "rounds": [
+            {
+              "id": "01a2646e-f3af-77d3-9ef6-8d687b3900c8",
+              "topic": "01a2646e-f3af-77d2-9f9e-5524ce885627",
+              "no": 1,
+              "attempt": 1,
+              "deck": {
+                "id": "fibonacci",
+                "cards": [
+                  {
+                    "label": "1",
+                    "value": 1
+                  },
+                  {
+                    "label": "2",
+                    "value": 2
+                  },
+                  {
+                    "label": "3",
+                    "value": 3
+                  },
+                  {
+                    "label": "5",
+                    "value": 5
+                  },
+                  {
+                    "label": "8",
+                    "value": 8
+                  },
+                  {
+                    "label": "13",
+                    "value": 13
+                  },
+                  {
+                    "label": "21",
+                    "value": 21
+                  }
+                ]
+              },
+              "state": "voting",
+              "startedAt": 1796981322671,
+              "revealedAt": null,
+              "timerEndsAt": null,
+              "countdown": null,
+              "armed": true,
+              "votes": []
+            }
+          ]
+        }
+      },
+      "serverNow": 1796981322672
+    },
+    {
+      "frame": "evt",
+      "seq": 2,
+      "type": "seat.joined",
+      "payload": {
+        "seat": {
+          "index": 1,
+          "name": "Jonas",
+          "avatar": "seed",
+          "role": "player",
+          "presence": "active"
+        }
+      }
+    },
+    {
+      "frame": "evt",
+      "seq": 3,
+      "type": "seat.joined",
+      "payload": {
+        "seat": {
+          "index": 2,
+          "name": "Aiko",
+          "avatar": "seed",
+          "role": "player",
+          "presence": "active"
+        }
+      }
+    },
+    {
+      "frame": "evt",
+      "seq": 4,
+      "type": "seat.joined",
+      "payload": {
+        "seat": {
+          "index": 3,
+          "name": "Luis",
+          "avatar": "seed",
+          "role": "player",
+          "presence": "active"
+        }
+      }
+    },
+    {
+      "frame": "evt",
+      "seq": 5,
+      "type": "seat.joined",
+      "payload": {
+        "seat": {
+          "index": 4,
+          "name": "Ngozi",
+          "avatar": "seed",
+          "role": "player",
+          "presence": "active"
+        }
+      }
+    },
+    {
+      "frame": "evt",
+      "seq": 6,
+      "type": "seat.joined",
+      "payload": {
+        "seat": {
+          "index": 5,
+          "name": "Émile",
+          "avatar": "seed",
+          "role": "player",
+          "presence": "active"
+        }
+      }
+    },
+    {
+      "frame": "evt",
+      "seq": 7,
+      "type": "seat.joined",
+      "payload": {
+        "seat": {
+          "index": 6,
+          "name": "Priyanka",
+          "avatar": "seed",
+          "role": "player",
+          "presence": "active"
+        }
+      }
+    },
+    {
+      "frame": "evt",
+      "seq": 8,
+      "type": "poker.voted",
+      "payload": {
+        "round": "01a2646e-f3af-77d3-9ef6-8d687b3900c8",
+        "seat": 1
+      }
+    },
+    {
+      "frame": "evt",
+      "seq": 9,
+      "type": "poker.voted",
+      "payload": {
+        "round": "01a2646e-f3af-77d3-9ef6-8d687b3900c8",
+        "seat": 3
+      }
+    },
+    {
+      "frame": "evt",
+      "seq": 10,
+      "type": "poker.voted",
+      "payload": {
+        "round": "01a2646e-f3af-77d3-9ef6-8d687b3900c8",
+        "seat": 0
+      }
+    },
+    {
+      "frame": "ack",
+      "id": "v2"
+    },
+    {
+      "frame": "evt",
+      "seq": 11,
+      "type": "poker.voted",
+      "payload": {
+        "round": "01a2646e-f3af-77d3-9ef6-8d687b3900c8",
+        "seat": 2
+      }
+    },
+    {
+      "frame": "evt",
+      "seq": 12,
+      "type": "poker.voted",
+      "payload": {
+        "round": "01a2646e-f3af-77d3-9ef6-8d687b3900c8",
+        "seat": 4
+      }
+    },
+    {
+      "frame": "evt",
+      "seq": 13,
+      "type": "poker.voted",
+      "payload": {
+        "round": "01a2646e-f3af-77d3-9ef6-8d687b3900c8",
+        "seat": 5
+      }
+    },
+    {
+      "frame": "evt",
+      "seq": 14,
+      "type": "poker.voted",
+      "payload": {
+        "round": "01a2646e-f3af-77d3-9ef6-8d687b3900c8",
+        "seat": 6
+      }
+    }
+  ],
+  "reveal": {
+    "frame": "evt",
+    "seq": 15,
+    "type": "poker.revealed",
+    "payload": {
+      "round": "01a2646e-f3af-77d3-9ef6-8d687b3900c8",
+      "at": 1796981322678,
+      "by": 0,
+      "votes": [
+        {
+          "seat": 1,
+          "card": {
+            "label": "5",
+            "value": 5
+          }
+        },
+        {
+          "seat": 3,
+          "card": {
+            "label": "8",
+            "value": 8
+          }
+        },
+        {
+          "seat": 0,
+          "card": {
+            "label": "5",
+            "value": 5
+          }
+        },
+        {
+          "seat": 2,
+          "card": {
+            "label": "13",
+            "value": 13
+          }
+        },
+        {
+          "seat": 4,
+          "card": {
+            "label": "5",
+            "value": 5
+          }
+        },
+        {
+          "seat": 5,
+          "card": {
+            "label": "3",
+            "value": 3
+          }
+        },
+        {
+          "seat": 6,
+          "card": {
+            "label": "8",
+            "value": 8
+          }
+        }
+      ],
+      "result": {
+        "type": "poker.revealed",
+        "v": 1,
+        "id": "01a2646e-f3b6-7428-b1fc-b7ddddf45870",
+        "at": "2026-12-11T09:28:42.678Z",
+        "room": {
+          "slug": "482913",
+          "name": "482913"
+        },
+        "topic": {
+          "id": "01a2646e-f3af-77d2-9f9e-5524ce885627",
+          "title": null,
+          "url": null,
+          "source": null,
+          "externalId": null,
+          "externalKey": null,
+          "externalSite": null
+        },
+        "round": {
+          "id": "01a2646e-f3af-77d3-9ef6-8d687b3900c8",
+          "no": 1,
+          "attempt": 1,
+          "deck": "fibonacci",
+          "voters": 7,
+          "consensus": false,
+          "distribution": [
+            {
+              "label": "3",
+              "value": 3,
+              "count": 1
+            },
+            {
+              "label": "5",
+              "value": 5,
+              "count": 3
+            },
+            {
+              "label": "8",
+              "value": 8,
+              "count": 2
+            },
+            {
+              "label": "13",
+              "value": 13,
+              "count": 1
+            }
+          ]
+        }
+      }
+    }
+  }
+}
