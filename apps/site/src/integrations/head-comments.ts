@@ -5,7 +5,7 @@ import type { AstroIntegration } from 'astro'
 
 /**
  * Takes the HTML comments out of every built page's head: they count against the page's 12 kB budget and no reader sees
- * them (basalt-ui's BasaltFonts ships one). The head only: in the body, Astro marks an island's slots with comments.
+ * them. The head only: in the body, Astro marks an island's slots with comments.
  */
 export function headComments(): AstroIntegration {
   return {

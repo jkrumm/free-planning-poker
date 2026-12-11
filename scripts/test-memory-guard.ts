@@ -4,7 +4,8 @@
  * On 2026-12-08 one `bun test` of a lead grew to a 57 GiB footprint in 26 minutes: a failing matcher on a happy-dom
  * element (`expect(el).toBeNull()`) made Bun print the whole object graph behind the element, which holds React's fibres
  * and the app's state. The print is one synchronous call, so no test timeout and no timer on the main thread can stop it.
- * The cause is fixed for elements and text upstream in basalt-ui's `installDomShims` (called by `packages/test-kit/src/dom.ts`; basalt-ui issue_6672 has the other DOM classes); this guard is the bound for the next one.
+ * The cause is fixed upstream in basalt-ui's `installDomShims` (called by `packages/test-kit/src/dom.ts`); this guard is
+ * the bound for the next one.
  *
  * A worker thread, whose timer still runs while the main thread is blocked, reads the process's memory every
  * `POLL_MS` and, over `FPP_TEST_MEM_LIMIT_MIB`, writes why and ends the process. The limit is per process: a parallel
