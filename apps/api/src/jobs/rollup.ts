@@ -3,13 +3,13 @@
  * first tick of a new UTC day it rolls yesterday once more, and after a stop it catches up on the days it missed. A day
  * is rolled in one transaction under an advisory lock, so while two containers overlap in a handoff only one works.
  */
-import { SPAN } from '@fpp/telemetry/names'
+import { JOB } from '@fpp/telemetry/names'
 import * as Effect from 'effect/Effect'
-import * as Schedule from 'effect/Schedule'
 import { guarded, retryWhileDown } from '../db/resilience.ts'
 import { type ComputeDay, firstDayToRoll, rollupDay } from '../db/rollups.ts'
 import { daysFrom } from '../core/stat-calendar.ts'
 import { utcDay } from '../core/visitor.ts'
+import { scheduledJob } from './job.ts'
 
 const ROLLUP_EVERY = '1 hour'
 
@@ -35,18 +35,11 @@ export const rollupTick = (deps: RollupDeps) =>
     return { days: rolled, contended: false }
   })
 
-/** A tick whose failure is reported and answered with nothing rolled: the next tick runs anyway. */
-const rollupOnce = (deps: RollupDeps & { readonly failed: (error: unknown) => void }) =>
-  rollupTick(deps).pipe(
-    Effect.withSpan(SPAN.JOB_ROLLUP, { root: true }),
-    Effect.catch((error) =>
-      Effect.sync(() => {
-        deps.failed(error)
-        return { days: [] as string[], contended: false }
-      }),
-    ),
-  )
-
-/** Ticks at once, then every hour, until its scope closes. */
-export const rollupJob = (deps: Parameters<typeof rollupOnce>[0]) =>
-  rollupOnce(deps).pipe(Effect.repeat(Schedule.spaced(ROLLUP_EVERY)), Effect.asVoid)
+/** Ticks at once, then every hour, until its scope closes. A failed tick is reported and the next runs anyway. */
+export const rollupJob = (deps: RollupDeps & { readonly failed: (error: unknown) => void }) =>
+  scheduledJob({
+    name: JOB.ROLLUP,
+    every: ROLLUP_EVERY,
+    run: rollupTick(deps),
+    failed: deps.failed,
+  })

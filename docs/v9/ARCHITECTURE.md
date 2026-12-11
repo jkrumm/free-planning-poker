@@ -371,7 +371,7 @@ Three channels, each with one job.
 | What do people do? | Umami, with its own cookieless script | One script of about 4 kB on every page of the site and the room app, served with its collect endpoint under `/api/u/` on our origin. No cookie, no banner, no identifier from us |
 | How do rooms behave? | Postgres | `topic`, `round`, `visitor_day` and `stat_daily` |
 
-Server metrics: `fpp.ws.connections.active`, `fpp.room.active`, `fpp.room.seats` (histogram), `fpp.command.duration`, `fpp.fanout.duration`, `fpp.ws.closed` by code, `fpp.ws.resumed`, `fpp.deploy.handoff.duration`, `fpp.command.rejected` by reason, `fpp.room.numbers_exhausted` (a new room refused because no drawn number could be taken). Labels are fixed enums only.
+Server metrics: `fpp.ws.connections.active`, `fpp.room.active`, `fpp.room.seats` (histogram), `fpp.command.duration`, `fpp.fanout.duration`, `fpp.ws.closed` by code, `fpp.ws.resumed`, `fpp.deploy.handoff.duration`, `fpp.command.rejected` by reason, `fpp.room.numbers_exhausted` (a new room refused because no drawn number could be taken). basalt-server's job runner adds `basalt.job.runs` and `basalt.job.duration`, labelled by job and outcome. Labels are fixed enums only.
 
 Seat events are log records, not metrics: `fpp.seat.joined`, `fpp.seat.left`, `fpp.seat.kicked` and `fpp.seat.reconnected`, with no attribute but the event name, so a table's presence is counted with no name, room or seat index (invariant 11).
 
