@@ -2,8 +2,8 @@ import type { I18n } from '@lingui/core'
 import type { Language } from './languages.ts'
 
 /**
- * How a language's messages are fetched: one entry per catalogue file (a feature's), each a lazy import the bundler
- * turns into its own chunk, so a person downloads the language they read and nothing else.
+ * How a language's messages are fetched: lazy imports by path, which the bundler turns into chunks of their own (the room
+ * app: one per language, `apps/room/src/catalogues`), so a person downloads the language they read and nothing else.
  */
 export type CatalogueLoaders = Readonly<
   Record<string, () => Promise<{ readonly messages: Record<string, unknown> }>>

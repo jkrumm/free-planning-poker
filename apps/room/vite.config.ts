@@ -65,10 +65,17 @@ export default defineConfig({
     rolldownOptions: {
       // A small module that many parts share is one file, not one each: dozens of files under 1 kB compress badly and
       // cost a request apiece on the way to the first seat (scripts/budget.ts). The two thresholds trade the entry's
-      // size against the first seat's: lower ones pull more into the entry.
+      // size against the first seat's: lower ones pull more into the entry. `popups` does the same for the menu, the
+      // popover and the positioning under them, which the first seat draws all of.
       output: {
         codeSplitting: {
-          groups: [{ name: 'common', minShareCount: 15, maxModuleSize: 8_000 }],
+          groups: [
+            { name: 'common', minShareCount: 15, maxModuleSize: 8_000 },
+            {
+              name: 'popups',
+              test: /@base-ui\/react\/(menu|popover|floating-ui-react)\/|@floating-ui\/|useAnchorPositioning/,
+            },
+          ],
         },
       },
     },

@@ -16,8 +16,8 @@ kB are thousands of bytes.
 
 ## What counts
 
-- **Room entry.** The shell's module script and every chunk it preloads (`apps/room/scripts/budget.ts`), 26 files today. A route (the room's holds the feature registry), a language's catalogue and the table load on demand and are not counted. A heavy import into the room's own chunks is the next gate's.
-- **To the first seat.** The entry, then the room's route (which holds the feature registry), the table's route, the table and the English catalogues, each with its static imports (`firstSeatFiles` in `apps/room/scripts/budget.ts`, from Vite's manifest), 79 files today. What a feature does not draw with the first seat (panels, settings, sheets, the command palette, dialogs) is a chunk behind `deferred` (`apps/room/src/shell/deferred.tsx`): fetched after the table is drawn. The figure is of the static graph at a phone's width, so a `deferred` part drawn with the first seat loads unseen: from 1100 px the panels are, and neither gate counts them.
+- **Room entry.** The shell's module script and every chunk it preloads (`apps/room/scripts/budget.ts`), 20 files today. A route (the room's holds the feature registry), a language's catalogue and the table load on demand and are not counted. A heavy import into the room's own chunks is the next gate's.
+- **To the first seat.** The entry, then the room's route (which holds the feature registry), the table's route, the table and the English catalogue, each with its static imports (`firstSeatFiles` in `apps/room/scripts/budget.ts`, from Vite's manifest), 63 files today. What a feature does not draw with the first seat (panels, settings, sheets, the command palette, dialogs) is a chunk behind `deferred` (`apps/room/src/shell/deferred.tsx`): fetched after the table is drawn. The figure is of the static graph at a phone's width, so a `deferred` part drawn with the first seat loads unseen: from 1100 px the panels are, and neither gate counts them.
 - **Site pages.** Every inline script that is not data, and every script file of the build that the page names, with its static imports, outside `<astro-island>`. All four outputs of the build are measured; the fixture builds carry Umami's inline hook, as a production deploy with analytics does.
 - **Umami's tracker** is not counted: Umami serves it under `/api/u`, so no pull request changes it. At about 4 kB the largest page would still be under the limit with it.
 
@@ -41,8 +41,8 @@ Measured on 2026-12-07 on the development host.
 
 | Budget | Now | Limit | Headroom |
 |-|-|-|-|
-| Room entry JavaScript (2026-12-11, the rail is basalt-ui's `PanelRail`, modules shared by 15 and more merged, `apps/room/vite.config.ts`) | 164.06 kB | 180 kB | 15.94 kB |
-| Room JavaScript before the first seat (2026-12-11, the same build; 300.97 kB with the merge at 16) | 298.62 kB | 300 kB | 1.38 kB |
+| Room entry JavaScript (2026-12-11, modules shared by 15 and more merged and the popup libraries one chunk, `apps/room/vite.config.ts`; one catalogue chunk per language) | 162.89 kB | 180 kB | 17.11 kB |
+| Room JavaScript before the first seat (2026-12-11, the same build; 298.63 kB with a chunk per catalogue file and popup module, 295.24 kB with the catalogues alone merged) | 291.22 kB | 300 kB | 8.78 kB |
 | Site JavaScript, largest page (landing, with analytics) | 7.42 kB | 12 kB | 4.58 kB |
 | Site JavaScript, every other page | 3.56 kB at most | 12 kB | 8.44 kB |
 
