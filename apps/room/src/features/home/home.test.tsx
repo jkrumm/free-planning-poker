@@ -330,3 +330,48 @@ describe('/room, the way back (docs/v9/UX.md, Flows: coming back)', () => {
     await seat.unmount()
   })
 })
+
+describe('a link to an address no room holds', () => {
+  const free = async () => ({ kind: 'free' as const })
+
+  test('says there is no room, and makes the one a name asks for', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path: '/room/unused-team',
+      ip: '192.0.2.80',
+      profile: 'Ann',
+      lookup: free,
+      fetch: async () => reply(201, { slug: 'unused-team' }),
+    })
+    expect(ann.byId('status').dataset['status']).toBe('no-room')
+    expect(ann.byId('status-screen').textContent).toContain(
+      'There is no room at /room/unused-team.',
+    )
+    expect(ann.text()).not.toContain('given up')
+    expect(ann.sockets).toEqual([])
+    await ann.click(ann.byId('no-room-create'))
+    await world.advance(500)
+    expect(ann.requests.map(({ method, body }) => ({ method, body }))).toEqual([
+      { method: 'POST', body: { name: 'unused-team' } },
+    ])
+    expect(ann.byId('status').dataset['status']).toBe('live')
+    await ann.unmount()
+  })
+
+  test('offers a new room under a drawn number where the address is no name', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path: '/room/999999',
+      ip: '192.0.2.81',
+      profile: 'Ann',
+      lookup: async (slug) => (slug === '999999' ? free() : Promise.reject(new Error('no answer'))),
+      fetch: async () => reply(201, { slug: ADDRESS }),
+    })
+    await ann.click(ann.byId('no-room-create'))
+    await world.advance(500)
+    expect(ann.requests.map(({ body }) => body)).toEqual([{}])
+    expect(ann.address()).toBe(`/room/${ADDRESS}`)
+    expect(ann.byId('status').dataset['status']).toBe('live')
+    await ann.unmount()
+  })
+})

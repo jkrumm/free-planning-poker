@@ -112,7 +112,7 @@ describe('connecting', () => {
     expect(t.sockets.last.hello).not.toHaveProperty('lastSeq')
   })
 
-  test('an address that is neither a number nor a name ends in gone without a socket', () => {
+  test('an address that is neither a number nor a name ends in no-room without a socket', () => {
     const sockets = fakeSockets()
     const client = createRoomClient({
       slug: 'No Way!',
@@ -120,7 +120,7 @@ describe('connecting', () => {
       origin: 'http://fpp.test',
       ports: portsOf(sockets, fakeClock(), memoryStorage()),
     })
-    expect(client.state.getSnapshot().status).toBe('gone')
+    expect(client.state.getSnapshot().status).toBe('no-room')
     expect(sockets.sockets).toHaveLength(0)
   })
 })
@@ -443,7 +443,7 @@ describe('close codes', () => {
     const t = start()
     t.sockets.last.open()
     t.sockets.last.end(4004)
-    expect(t.status()).toBe('gone')
+    expect(t.status()).toBe('no-room')
     expect(t.sockets.sockets).toHaveLength(1)
   })
 
@@ -740,11 +740,15 @@ describe('the way in', () => {
     expect(recent.rooms[0]!.createdAt).toBe(2000)
   })
 
-  test('a free address ends in gone with no socket', async () => {
+  test('a free address ends in no-room with no socket; a room made there is joined on rejoin', async () => {
     const t = start({ lookup: async () => ({ kind: 'free' }) })
     await flush()
-    expect(t.status()).toBe('gone')
+    expect(t.status()).toBe('no-room')
     expect(t.sockets.sockets).toHaveLength(0)
+    t.client.rejoin()
+    expect(t.sockets.sockets).toHaveLength(1)
+    t.join()
+    expect(t.status()).toBe('live')
   })
 
   test('a lookup that fails does not keep anyone out', async () => {
