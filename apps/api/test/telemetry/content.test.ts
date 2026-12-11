@@ -202,6 +202,8 @@ describe('the content of what the API exports', () => {
       gitSha: 'abcdef1234567890',
       hostName: '',
       endpoint: 'http://127.0.0.1:4318',
+      // The one that takes a failed span's error message off (span-errors.test.ts).
+      spanProcessors: [expect.anything()],
     })
     expect(telemetryOptions(env)).toBeUndefined()
   })
