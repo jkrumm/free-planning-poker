@@ -70,6 +70,11 @@ for (const size of SIZES)
             shown.bottom,
           )
         } else {
+          // The rows render after the card: wait for the first one, or the insets below measure an empty table.
+          await expect(
+            page.locator('[data-face]').first(),
+            'the result card has rows',
+          ).toBeVisible()
           // A name never runs to the edge of the table that holds it.
           const gap = await page.evaluate(() => {
             const gaps: number[] = []
