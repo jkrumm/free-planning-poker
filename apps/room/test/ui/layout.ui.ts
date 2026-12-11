@@ -169,7 +169,10 @@ async function phoneInsets(page: Page): Promise<Record<string, number>> {
       [selector, edge],
     )
   const shut = {
-    bar: await inset('[data-testid="phone-bar"] > *', '[data-testid="phone-bar"]'),
+    bar: await inset(
+      '[data-testid="phone-bar"] > [data-slot="rich-tooltip"] > *',
+      '[data-testid="phone-bar"]',
+    ),
     strip: await inset('[data-testid="round"] > *', '[data-testid="round"]'),
     dock: await inset('[data-testid="phone-people"]', '[data-testid="phone-dock"]'),
   }
