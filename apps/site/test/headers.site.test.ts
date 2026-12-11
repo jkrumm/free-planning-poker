@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test'
+import { speculationRules } from '../src/lib/headers.ts'
 import { listFiles, outputRoot, readText } from './output.ts'
 
 // The rules of a _headers file: each path line with the header lines indented under it.
@@ -45,4 +46,23 @@ test('the production build keeps every Markdown twin and llms.txt out of search'
   expect(twins).toContain('llms.txt')
   for (const file of twins)
     expect(headersFor(rules, `/${file}`), file).toContain('X-Robots-Tag: noindex')
+})
+
+test('the beta build points every path at its speculation rules, served as such, and the rules keep the other apps out', async () => {
+  const root = outputRoot('beta')
+  const rules = rulesOf(await readText(root, '_headers'))
+  expect(headersFor(rules, '/guide')).toContain('Speculation-Rules: "/speculationrules.json"')
+  expect(headersFor(rules, '/speculationrules.json')).toContain(
+    'Content-Type: application/speculationrules+json',
+  )
+  const file = await readText(root, 'speculationrules.json')
+  expect(file).toBe(speculationRules())
+  for (const path of ['/room*', '/_room/*', '/api/*', '/lab*']) expect(file).toContain(`"${path}"`)
+  expect(file).not.toContain('prerender')
+})
+
+test('the production build sends no speculation rules and holds no file of them', async () => {
+  const root = outputRoot('production')
+  expect(await readText(root, '_headers')).not.toContain('Speculation-Rules')
+  expect(await listFiles(root)).not.toContain('speculationrules.json')
 })
