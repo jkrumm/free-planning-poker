@@ -31,13 +31,13 @@ steps:
   check-fast: { make: check-fast, remote: true }
   # The room's interface tests (make ui-test): Playwright's pinned image with bun on top (apps/room/test/ui/step.Dockerfile), the
   # tests run in it directly, so the step needs no Docker daemon. remote: true because nothing later reads what it writes
-  # (ui-shots, ui-results); a red there reruns on the mini, which keeps them. Both platforms are named: the arm64 baselines also match on amd64 (checked under emulation, 301 of 302 cases; the one miss was a renderer crash).
+  # (ui-shots, ui-results); a red there reruns on the mini, which keeps them. Only arm64 is named: an amd64 run (the VPS step host) went red and then green on the mini three times on 2026-12-10 (Issues 6319, 6409, 6456: a rail-feel timing, a late result card, three pixel diffs), and it takes about 1000 s there against 430 s on the mini. The earlier claim that the arm64 baselines also match on amd64 was checked under emulation only.
   ui-test:
     {
       make: ui-test,
       remote: true,
       dockerfile: apps/room/test/ui/step.Dockerfile,
-      platforms: [linux/amd64, linux/arm64],
+      platforms: [linux/arm64],
     }
   # The end-to-end suite, in the pinned Playwright image with the PostgreSQL 16 server binaries and bun on top (e2e/step.Dockerfile):
   # the browser is in the image, so `make e2e`'s install of the headless shell downloads nothing. CI's job e2e runs it on every change of lane app.
