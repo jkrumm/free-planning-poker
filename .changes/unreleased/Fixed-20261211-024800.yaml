@@ -1,0 +1,3 @@
+kind: Fixed
+body: The room's title bar spaces the words of a title, so a two-word title no longer reads as one.
+time: 2026-12-11T02:48:00.000000+01:00

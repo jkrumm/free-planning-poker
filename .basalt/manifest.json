@@ -1,7 +1,7 @@
 {
   "format": 1,
   "profile": "app",
-  "version": "3.21.0",
+  "version": "3.23.0",
   "roots": {
     "apps/arena": "tokens",
     "apps/room/src": "app",
