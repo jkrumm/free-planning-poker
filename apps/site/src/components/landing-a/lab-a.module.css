@@ -1,0 +1,78 @@
+/*
+ * Challenger A's own look (page.astro): what basalt-ui's landing blocks leave to the page. The headline's two
+ * sentences, the code beside its claim, the lists of a bento tile and the free plans' frame. Basalt tokens only.
+ */
+
+/* Each sentence of the headline starts a line of its own. */
+.sentence {
+  display: block;
+}
+
+.source {
+  display: grid;
+  gap: calc(var(--basalt-space) * 2);
+  padding: calc(var(--basalt-space) * 5);
+  overflow-x: auto;
+}
+
+.pre {
+  margin: 0;
+  font-family: var(--basalt-font-mono);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-muted);
+}
+
+/* A line keeps its indent and wraps on a phone rather than run under the frame's edge. */
+.codeLine {
+  display: block;
+  padding-inline: calc(var(--basalt-space) * 2);
+  border-radius: var(--basalt-radius-chip);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.codeLine[data-marked] {
+  background: var(--basalt-selected);
+  color: var(--basalt-ink);
+}
+
+.gap {
+  margin: 0;
+  padding-inline: calc(var(--basalt-space) * 2);
+  font-family: var(--basalt-font-mono);
+  color: var(--basalt-ink-faint);
+}
+
+.list {
+  display: grid;
+  gap: calc(var(--basalt-space) * 2);
+  margin: 0;
+  padding-inline-start: calc(var(--basalt-space) * 4);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-muted);
+}
+
+.compare {
+  display: grid;
+  gap: calc(var(--basalt-space) * 6);
+  padding-block: calc(var(--basalt-space) * 16);
+}
+
+@container (width >= 64rem) {
+  .compare {
+    padding-block: calc(var(--basalt-space) * 24);
+  }
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-display);
+  line-height: var(--basalt-text-display-lh);
+  font-weight: var(--basalt-weight-strong);
+  letter-spacing: var(--basalt-tracking-head);
+  color: var(--basalt-ink);
+  text-wrap: balance;
+}

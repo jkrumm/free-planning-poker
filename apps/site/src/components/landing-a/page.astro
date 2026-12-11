@@ -1,0 +1,204 @@
+---
+/**
+ * Landing challenger A (plan row land-fpp-a; record docs/design/landing-lab-a.md): one thesis, nobody sees a vote before
+ * the reveal, not even your browser. The hero is the real table the moment before the reveal beside the messages one
+ * seat received for that round; the table's own Reveal turns the cards (reveal.tsx). Then the code that builds what
+ * leaves the server, read from the repository at build time, the result, the phone, the open source, the free plans,
+ * the questions and the close. English only, every word in src/strings.lab-a.ts. Built for the beta host only
+ * (lib/lab.ts), noindex, outside the sitemap, llms.txt and the navigation.
+ *
+ * Loading order: HTML and CSS at first paint, no module script. Each island (the hero, the two product shots) loads on
+ * the first pointer, focus or touch that reaches it (client:interaction).
+ */
+import {
+  BLOCK_FRAME,
+  SiteBand,
+  SiteBento,
+  SiteCallToAction,
+  SiteFacts,
+  SiteFeature,
+  SiteHero,
+  SiteQuestionList,
+  SiteSplit,
+  SiteWindow,
+} from 'basalt-ui/static'
+import { createFormat } from 'basalt-ui'
+import Base from '../../layouts/base.astro'
+import { landingMessages } from '../landing/catalogue.ts'
+import { demoFrames } from '../landing/frames.ts'
+import { formatMessage } from '../landing/icu.ts'
+import { Shot } from '../landing/shot.tsx'
+import { tableMessages } from '../landing/table-messages.ts'
+import { warmTable } from '../landing/warm.tsx'
+import landing from '../landing/landing.module.css'
+import { CODE_PASSAGES } from './passages.ts'
+import { Reveal } from './reveal.tsx'
+import { passage } from './source.ts'
+import { wireLines } from './wire.ts'
+import s from './lab-a.module.css'
+import { ours } from '../../data/compare-ours.ts'
+import { v1Figures } from '../../data/v1-figures.ts'
+import { sectionEntries } from '../../lib/entries.ts'
+import { vsColumns, type VsColumn } from '../../lib/entry-schema.ts'
+import { landingLanguage } from '../../lib/landing.ts'
+import { strings } from '../../strings.en.ts'
+import { labA as words } from '../../strings.lab-a.ts'
+
+const language = landingLanguage('en')
+const app = landingMessages(language.catalogue).app
+const frames = demoFrames(words.demo)
+const messages = tableMessages(app, language.tag)
+// Before any island renders: the result card's code has loaded, so the server draws it into the HTML (landing/warm.tsx).
+await warmTable(frames.result.at(-1)!, messages)
+const format = createFormat({ locale: language.tag, timeZone: 'UTC' })
+const shot = { words: app, locale: language.tag, play: words.play }
+const lines = wireLines()
+const read = formatMessage(words.facts.read, { day: format.date(v1Figures.read) }, language.tag)
+const facts = [
+  { value: format.number(0), label: words.facts.cards, source: { href: words.stage.script, label: words.facts.captured } },
+  { value: format.number(v1Figures.estimations), label: words.facts.estimations, source: { href: words.facts.v1, label: read } },
+  { value: format.number(v1Figures.users), label: words.facts.users, source: { href: words.facts.v1, label: read } },
+  { value: words.open.licence.figure, label: words.facts.licence, source: words.facts.licenceLink },
+]
+// The code that runs: each passage of packages/room-core/src/project.ts, read now; a line that carries a card is marked.
+const code = CODE_PASSAGES.map((one) =>
+  passage(one.path, one).map((text) => ({ text, marked: /\bcard\b|seat: event\.payload\.seat/.test(text) })),
+)
+// A tool's row shows only in a build that shows its comparison page, as on the champion (landing/page.astro).
+const compared = (await sectionEntries('vs')).flatMap((entry) => {
+  const said = words.compare.tools[entry.id as keyof typeof words.compare.tools]
+  if (said === undefined) return []
+  const cells = vsColumns.map((column: VsColumn) => {
+    const fact = entry.data.facts.find((one) => one.column === column)
+    if (fact === undefined) throw new Error(`content/vs/${entry.id}: no fact answers the column ${column}`)
+    return { column, said: said[column], source: fact.source }
+  })
+  return [{ id: entry.id, name: entry.data.tool.name, cells }]
+})
+---
+
+<Base title={words.title} description={words.description} noindex landing>
+  <SiteHero
+    layout="centered"
+    description={words.hero.description}
+    actions={[{ href: words.start.href, label: words.start.text, primary: true }]}
+    note={words.hero.note}
+  >
+    <Fragment slot="title"><span class={s.sentence}>{words.hero.title}</span> <span class={s.sentence}>{words.hero.claim}</span></Fragment>
+    <SiteWindow slot="media">
+      <Reveal client:interaction frames={frames.reveal} lines={lines} table={app} locale={language.tag} words={words.stage} />
+    </SiteWindow>
+  </SiteHero>
+
+  <SiteFacts facts={facts} />
+
+  <SiteSplit
+    title={words.code.title}
+    text={words.code.text}
+    points={words.code.points}
+    action={words.code.action}
+  >
+    <SiteWindow slot="media" title={words.code.file}>
+      <div class={s.source}>
+        {
+          code.map((lines, nth) => (
+            <>
+              {nth > 0 && <p class={s.gap}>{words.code.gap}</p>}
+              <pre class={s.pre} dir="ltr"><code>{lines.map((line) => <span class={s.codeLine} data-marked={line.marked ? '' : undefined}>{line.text}</span>)}</code></pre>
+            </>
+          ))
+        }
+      </div>
+    </SiteWindow>
+  </SiteSplit>
+
+  <SiteSplit title={words.result.title} text={words.result.text} points={words.result.points} side="start">
+    <figure slot="media" class={landing.featureShot} data-shot="result">
+      <Shot client:interaction frames={frames.result} size="card" part="card" {...shot} />
+    </figure>
+  </SiteSplit>
+
+  <SiteSplit title={words.phone.title} text={words.phone.text}>
+    <figure slot="media" class={landing.featureShot} data-shot="phone">
+      <Shot client:interaction frames={frames.phone} size="phone" part="all" {...shot} />
+    </figure>
+  </SiteSplit>
+
+  <SiteBento title={words.open.title} description={words.open.text} joined>
+    <SiteFeature title={words.open.licence.title} figure={{ value: words.open.licence.figure, source: words.open.licence.source }} span="wide" />
+    <SiteFeature title={words.open.host.title} description={words.open.host.text} href={words.open.host.href} />
+    {
+      [words.open.kept, words.open.never].map((list, nth) => (
+        <SiteFeature title={list.heading} span={nth === 1 ? 'wide' : undefined}>
+          <ul class={s.list}>
+            {list.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </SiteFeature>
+      ))
+    }
+  </SiteBento>
+
+  {
+    compared.length > 0 && (
+      <section class:list={[BLOCK_FRAME, s.compare]} id="compare" aria-labelledby="compare-title">
+        <h2 id="compare-title" class={s.sectionTitle}>
+          {words.compare.heading}
+        </h2>
+        <div class={landing.tableScroll}>
+          <table class={landing.table}>
+            <caption class={landing.hidden}>{words.compare.caption}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{words.compare.columns.tool}</th>
+                {vsColumns.map((column) => (
+                  <th scope="col">{words.compare.columns[column]}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              <tr class={landing.ours}>
+                <th scope="row">{strings.vs.ourName}</th>
+                {vsColumns.map((column) =>
+                  column === 'ahead' ? (
+                    <td />
+                  ) : (
+                    <td data-label={words.compare.columns[column]}>
+                      <a href={ours[column].source}>{words.compare.ours[column]}</a>
+                    </td>
+                  ),
+                )}
+              </tr>
+              {compared.map((row) => (
+                <tr>
+                  <th scope="row">
+                    <a href={`${strings.vs.href}/${row.id}`}>{row.name}</a>
+                  </th>
+                  {row.cells.map((cell) => (
+                    <td data-label={words.compare.columns[cell.column]}>
+                      <a href={cell.source}>{cell.said}</a>
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class={landing.more}>
+          {formatMessage(words.compare.footnote, { day: format.date(ours.account.read) }, language.tag)}
+        </p>
+      </section>
+    )
+  }
+
+  <SiteQuestionList title={words.questionsTitle} questions={words.questions} />
+
+  <SiteBand tone="inverted">
+    <SiteCallToAction
+      title={words.close.title}
+      description={words.close.text}
+      actions={[{ href: words.start.href, label: words.start.text, primary: true }]}
+    />
+  </SiteBand>
+</Base>

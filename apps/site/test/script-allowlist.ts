@@ -33,6 +33,8 @@ const islandChunks = [
 const landingChunks = [
   'game',
   'shot',
+  // The room's formatting, which the shots share with challenger A's hero (/lab/a).
+  'format',
   'table-messages',
   'useLabelableId',
   'types.entry',
@@ -87,6 +89,11 @@ export const allowlist: readonly AllowedScript[] = [
   ...islandChunks,
   ...landingChunks,
   ...labChunks,
+  {
+    match: '_astro/reveal.',
+    reason:
+      "land-fpp-a: challenger A's hero (src/components/landing-a/reveal.tsx), the table beside the messages one seat received, imported when a visitor first reaches it (client:interaction).",
+  },
   {
     match: '_astro/page.astro_astro_type_script_index_0_lang.',
     reason:

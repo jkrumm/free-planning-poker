@@ -1,7 +1,7 @@
 import type { Target } from './target.ts'
 
 /** The landing challengers (plan rows land-fpp-a, land-fpp-b), each at /lab/<variant>; records in docs/design. */
-export const labVariants = ['b'] as const
+export const labVariants = ['a', 'b'] as const
 
 export type LabVariant = (typeof labVariants)[number]
 

@@ -7,18 +7,19 @@
 import type { ReactNode } from 'react'
 import type { ScriptFrame } from '@fpp/room-core/sim'
 import { Table } from '@fpp/table'
-import type { TableMessages, TablePart, TableSize } from '@fpp/table/contract'
+import type { Intent, TableMessages, TablePart, TableSize } from '@fpp/table/contract'
 import styles from './stage.module.css'
 
 /** The laptop's table, which the build renders once to load the result card's code (warm.tsx). */
 export const LAPTOP = { width: 1200, height: 640 } as const
 
 /**
- * The design sizes: `felt` a standing table without the hand; `card` the result card alone, drawn narrow and zoomed
- * large; `phone` the phone's, the hand at the bottom.
+ * The design sizes: `felt` a standing table without the hand; `lying` the same felt lying, for a wide box; `card` the
+ * result card alone, drawn narrow and zoomed large; `phone` the phone's, the hand at the bottom.
  */
 export const SIZES = {
   felt: { width: 420, height: 560 },
+  lying: { width: 640, height: 400 },
   card: { width: 336, height: 400 },
   phone: { width: 380, height: 760 },
 } as const satisfies Record<string, TableSize>
@@ -38,6 +39,8 @@ export type StageProps = {
   readonly center?: ReactNode
   /** Leave the round's strip out, as a table docked in the room does: the film's captions say what it would. */
   readonly docked?: boolean
+  /** A table a visitor may use (challenger A's hero, which reveals): it is no longer inert or hidden. */
+  readonly onIntent?: (intent: Intent) => void
 }
 
 export function Stage({
@@ -48,15 +51,17 @@ export function Stage({
   moving = false,
   center,
   docked = false,
+  onIntent,
 }: StageProps) {
+  const picture = onIntent === undefined
   return (
     <div className={styles.fit} data-size={size}>
       <div
         className={styles[size]}
         data-frame={frame.index}
         data-playing={moving}
-        inert
-        aria-hidden="true"
+        inert={picture}
+        aria-hidden={picture ? 'true' : undefined}
       >
         <Table
           view={frame.view}
@@ -64,7 +69,7 @@ export function Stage({
           size={SIZES[size]}
           preferences={{ calm: true, reducedMotion: !moving, sound: false, theme: 'light' }}
           messages={messages}
-          onIntent={ignore}
+          onIntent={onIntent ?? ignore}
           effects={NO_EFFECTS}
           center={center}
           part={part}

@@ -10,6 +10,7 @@
 }
 
 .felt,
+.lying,
 .card,
 .phone {
   overflow: hidden;
@@ -25,6 +26,23 @@
 .felt {
   inline-size: 420px;
   block-size: 560px;
+}
+
+.lying {
+  inline-size: 640px;
+  block-size: 400px;
+}
+
+@container (width < 640px) {
+  .lying {
+    zoom: 0.9;
+  }
+}
+
+@container (width < 576px) {
+  .lying {
+    zoom: 0.8;
+  }
 }
 
 /* The result card, drawn as narrow as a phone holds it and zoomed up where there is room: it is the section's subject,

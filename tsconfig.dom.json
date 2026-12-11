@@ -18,6 +18,7 @@
     "apps/room/scripts",
     "apps/site/src/components/stats",
     "apps/site/src/components/landing",
+    "apps/site/src/components/landing-a",
     "apps/site/src/components/landing-b"
   ]
 }
