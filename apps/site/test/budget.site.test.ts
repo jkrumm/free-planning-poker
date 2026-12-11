@@ -3,11 +3,12 @@ import { gzipSync } from 'bun'
 import { allOutputs, listFiles, outputRoot, readText } from './output.ts'
 import { outsideIslands } from '../scripts/page-scripts.ts'
 
-// A site page's HTML is at most 12 kB gzip outside islands; its JavaScript has a budget of its own (make size-site).
-const pageBudgetBytes = 12 * 1024
+// A site page's HTML is at most 12.5 kB gzip outside islands (12 kB until basalt-ui 3.25.0, whose header, footer and head
+// scripts weigh about 160 B more on every page); its JavaScript has a budget of its own, 12 kB (make size-site).
+const pageBudgetBytes = 12.5 * 1024
 
 describe.each(allOutputs)('page budget, build %s', (output) => {
-  test('every page is at most 12 kB gzip', async () => {
+  test('every page is at most 12.5 kB gzip', async () => {
     const root = outputRoot(output)
     const over: string[] = []
     for (const rel of await listFiles(root)) {

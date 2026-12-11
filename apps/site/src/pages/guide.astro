@@ -18,7 +18,7 @@ const { Content, headings } = await render(entry)
 
 // Links go only where this build shows their target, so no published page links a draft: every guide page, the cluster
 // pages first, and the only page of another section, which has no sibling to link it; then the terms the text is about.
-// The pillar's text leaves little of its 12 kB budget (test/budget.site.test.ts), so it takes no rail beside the text
+// The pillar's text leaves little of its 12.5 kB budget (test/budget.site.test.ts), so it takes no rail beside the text
 // and lists these as links, not cards.
 const order: readonly string[] = guideClusters
 const rank = (id: string) => order.indexOf(id) + 1 || order.length + 1

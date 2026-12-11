@@ -114,7 +114,7 @@ export const allowlist: readonly AllowedScript[] = [
     {
       match: `${page}: <script>(function(){let e=[\`pointerover\`,\`focusin\`,\`touchstart\`]`,
       reason:
-        "v9-site-landing: the landing page's client:interaction directive (src/integrations/interaction.client.ts), inlined by Astro: it imports the game's or a product shot's files on the first pointer, focus or touch that reaches it, so no island loads at first paint, and presses a button pressed meanwhile once the island is awake.",
+        "v9-site-landing: the landing page's client:interaction directive (basalt-ui's `interaction.client`, registered by `basaltAstro()`), inlined by Astro: it imports the game's or a product shot's files on the first pointer, focus or touch that reaches it, so no island loads at first paint, and presses a button pressed meanwhile once the island is awake.",
     },
     {
       match: `${page}: <script>(function(){function e(t){"@babel/helpers - typeof"`,
