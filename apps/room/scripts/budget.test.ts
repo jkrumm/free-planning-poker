@@ -8,8 +8,8 @@ const build: Manifest = {
   'src/routes/room.$slug.tsx?tsr-split=component': chunk('room.js', ['_react.js']),
   'src/routes/room.$slug.index.tsx?tsr-split=component': chunk('table-route.js'),
   '../../packages/table/src/entry.tsx': chunk('table.js'),
-  '../../packages/i18n/locales/app/en.po': chunk('en.js'),
-  '../../packages/i18n/locales/app/de.po': chunk('de.js'),
+  'src/catalogues/en.ts': chunk('en.js'),
+  'src/catalogues/de.ts': chunk('de.js'),
   'src/shell/sheets.tsx': chunk('sheets.js'),
 }
 
