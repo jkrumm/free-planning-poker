@@ -61,14 +61,15 @@ export const landing = {
   features: {
     table: {
       title: 'Nobody sees a vote before the reveal.',
-      text: 'Not even your browser. The server holds every card back, so the messages on the wire carry no card until the reveal.',
+      text: 'Not even your browser. The server holds everyone else’s card back, so no message you receive carries it until the reveal.',
       // The two server messages beside the table (src/data/reveal-capture.json); {count} is filled in by the page.
       proof: {
         before: 'Before the reveal: a vote names the seat, never the card',
         more: 'and {count} more, one per vote',
         after: 'At the reveal: every card at once',
         check:
-          'Check it: open a room in two windows, open the developer tools of one, pick the socket /api/ws/… under Network and read what arrives while the other votes.',
+          'Check it: open a room, join it again as a second person from a private window, open the developer tools of one, pick the socket /api/ws/… under Network and read what arrives while the other votes.',
+        table: 'The table once the cards have turned',
         captured: 'Captured from a local room by this script',
       },
     },
@@ -146,7 +147,7 @@ export const landing = {
         rounds: '10 meetings a month',
         ads: 'Not stated',
         cookies: 'Yes, third-party tracking',
-        seats: 'Unlimited users',
+        seats: 'Not stated per room',
         ahead: 'Jira, GitHub, GitLab',
       },
       planitpoker: {

@@ -157,11 +157,12 @@ const compared = (await sectionEntries('vs')).flatMap((entry) => {
             part={feature.part}
             {...shot}
           />
+          {feature.id === 'table' && <figcaption class={s.caption}>{proof.table}</figcaption>}
         </figure>
         {feature.id === 'table' && (
           <div class={s.wire} data-wire>
             <h3 class={s.wireTitle}>{proof.before}</h3>
-            <pre class={s.message} dir="ltr">{sent.before.join('\n')}</pre>
+            <pre class={s.message} dir="ltr">{sent.before.join('\n\n')}</pre>
             <p class={s.more}>{formatMessage(proof.more, { count: format.number(sent.more) }, language.tag)}</p>
             <h3 class={s.wireTitle}>{proof.after}</h3>
             <pre class={s.message} dir="ltr">{sent.after}</pre>

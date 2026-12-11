@@ -77,7 +77,7 @@ facts:
     column: ads
     ours: "No ads."
   - topic: "Cookies and tracking"
-    claim: "\"We use our own cookies and third-party cookies to improve our services by analyzing your browsing habits.\""
+    claim: "Its cookie banner says \"We use our own cookies and third-party cookies to improve our services by analyzing your browsing habits.\""
     source: "https://planningpokeronline.com/new-game/"
     read: 2026-12-11
     ahead: us

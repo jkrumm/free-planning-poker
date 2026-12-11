@@ -144,13 +144,14 @@ export const landingZh: LandingWords = {
   features: {
     table: {
       title: '亮牌之前，谁也看不到别人的投票。',
-      text: '连你的浏览器也看不到。服务器扣住每张牌，亮牌前任何消息里都没有牌面。',
+      text: '连你的浏览器也看不到。服务器扣住别人的牌，亮牌前发给你的任何消息里都没有它们。',
       proof: {
         before: '亮牌前：投票消息只写座位，从不写牌',
         more: '另有 {count} 条，每票一条',
         after: '亮牌时：所有牌一次送达',
         check:
-          '自己验证：在两个窗口打开同一房间，在其中一个打开开发者工具，在“网络”中选择 /api/ws/… 连接，看另一个窗口投票时收到什么。',
+          '自己验证：打开一个房间，用无痕窗口以第二个人的身份加入，在其中一个打开开发者工具，在“网络”中选择 /api/ws/… 连接，看另一个人投票时收到什么。',
+        table: '亮牌之后的牌桌',
         captured: '由这个脚本从本地房间抓取',
       },
     },
@@ -226,7 +227,7 @@ export const landingZh: LandingWords = {
         rounds: '每月 10 次会议',
         ads: '未说明',
         cookies: '有，第三方跟踪',
-        seats: '用户不限',
+        seats: '未说明每房间人数',
         ahead: 'Jira、GitHub、GitLab',
       },
       planitpoker: {
