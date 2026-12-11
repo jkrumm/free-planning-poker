@@ -116,7 +116,7 @@ test('overlays on a phone', async ({ room }) => {
       await gone()
     }
     // After the reveal the strip's outcome opens the result at half on this phone (a third of 640 px holds one cut row,
-    // shell/rests.ts), and a link opens its segment at full.
+    // shell/sheets.tsx), and a link opens its segment at full.
     await set.operator.send('poker.reveal', { round: set.operator.round() })
     await expectRevealed(page)
     const revealed = await places(page)
