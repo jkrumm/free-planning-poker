@@ -5,7 +5,7 @@ import type { ChromeStrings } from './strings.en.ts'
 import type { LandingWords } from './strings.landing.en.ts'
 
 export const chromePtBr: ChromeStrings = {
-  homeTitle: 'Free Planning Poker | Estimativas rápidas e fáceis',
+  homeTitle: 'Free Planning Poker online | Sem cadastro',
   navLabel: 'Navegação principal',
   footerLabel: 'Rodapé',
   draftLine: 'Rascunho: esta página ainda não foi publicada.',
@@ -96,10 +96,19 @@ export const landingPtBr: LandingWords = {
   description:
     'Planning poker grátis para times ágeis: abra uma sala, compartilhe o link, vote em segredo e revele tudo junto. Sem conta, sem limite de rodadas, código aberto.',
   hero: {
-    eyebrow: 'Planning poker grátis e de código aberto',
-    title: 'Cada voto, revelado de uma vez.',
-    description:
-      'Abra uma sala, compartilhe o link e vote em segredo. As cartas viram juntas, para que ninguém se apegue ao primeiro número dito em voz alta.',
+    // Two sentences, so a wide page breaks the headline between them.
+    title: 'Planning poker grátis.',
+    claim: 'Sem conta, sem limite de rodadas.',
+    friction:
+      'Sem cadastro, sem limite de rodadas, sem anúncios, sem aviso de cookies, código aberto.',
+  },
+  // The row under the table. The figures are src/data/v1-figures.ts, filled in with their day.
+  facts: {
+    licence: 'AGPLv3',
+    cookies: 'Sem aviso de cookies',
+    languages: 'Seis idiomas',
+    figures:
+      'Versão 1: {users} usuários e {estimations} estimativas, segundo free-planning-poker.com em {day}.',
   },
   game: {
     topicOf: 'Tópico {no} de {count}',
@@ -123,7 +132,7 @@ export const landingPtBr: LandingWords = {
     href: '/room/new',
   },
   join: {
-    heading: 'Entrar em uma sala',
+    heading: 'Recebeu um convite? Entre em uma sala',
     label: 'Link, número ou nome',
     hint: 'Cole um link de convite ou digite o número de seis dígitos da sala ou o nome dela.',
     submit: 'Entrar na sala',

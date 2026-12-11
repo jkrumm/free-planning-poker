@@ -5,7 +5,7 @@ import type { ChromeStrings } from './strings.en.ts'
 import type { LandingWords } from './strings.landing.en.ts'
 
 export const chromeDe: ChromeStrings = {
-  homeTitle: 'Free Planning Poker | Schnell und einfach schätzen',
+  homeTitle: 'Free Planning Poker Online | Ohne Anmeldung',
   navLabel: 'Hauptnavigation',
   footerLabel: 'Fußzeile',
   draftLine: 'Entwurf: Diese Seite ist noch nicht veröffentlicht.',
@@ -96,10 +96,18 @@ export const landingDe: LandingWords = {
   description:
     'Kostenloses Planning Poker für agile Teams: Raum öffnen, Link teilen, geheim abstimmen und gemeinsam aufdecken. Ohne Konto, ohne Begrenzung der Runden, Open Source.',
   hero: {
-    eyebrow: 'Planning Poker, kostenlos und Open Source',
-    title: 'Jede Stimme, gleichzeitig aufgedeckt.',
-    description:
-      'Raum öffnen, Link teilen und geheim abstimmen. Die Karten drehen sich gemeinsam, damit sich niemand an der ersten laut genannten Zahl orientiert.',
+    // Two sentences, so a wide page breaks the headline between them.
+    title: 'Kostenloses Planning Poker.',
+    claim: 'Ohne Konto, ohne Rundenlimit.',
+    friction: 'Ohne Anmeldung, ohne Rundenlimit, ohne Werbung, ohne Cookie-Banner, Open Source.',
+  },
+  // The row under the table. The figures are src/data/v1-figures.ts, filled in with their day.
+  facts: {
+    licence: 'AGPLv3',
+    cookies: 'Kein Cookie-Banner',
+    languages: 'Sechs Sprachen',
+    figures:
+      'Version 1: {users} Nutzer und {estimations} Schätzungen, laut free-planning-poker.com am {day}.',
   },
   game: {
     topicOf: 'Thema {no} von {count}',
@@ -124,7 +132,7 @@ export const landingDe: LandingWords = {
     href: '/room/new',
   },
   join: {
-    heading: 'Einem Raum beitreten',
+    heading: 'Eingeladen? Einem Raum beitreten',
     label: 'Link, Nummer oder Name',
     hint: 'Füge einen Einladungslink ein oder tippe die sechsstellige Raumnummer oder den Raumnamen.',
     submit: 'Beitreten',

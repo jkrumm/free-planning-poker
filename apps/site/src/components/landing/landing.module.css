@@ -39,15 +39,6 @@
 
 /* Type */
 
-.eyebrow {
-  margin: 0;
-  font-family: var(--basalt-font-mono);
-  font-size: var(--basalt-text-xs);
-  letter-spacing: var(--basalt-tracking-label);
-  text-transform: uppercase;
-  color: var(--basalt-ink-muted);
-}
-
 .title,
 .featureTitle,
 .sectionTitle,
@@ -60,9 +51,21 @@
   text-wrap: balance;
 }
 
+/* On a phone the headline is small enough that the action and the table stand in the first screen under it. */
 .title {
-  font-size: var(--text-hero);
+  font-size: var(--basalt-text-display);
   line-height: var(--basalt-text-display-lh);
+}
+
+/* Each sentence of the headline starts a line of its own. */
+.sentence {
+  display: block;
+}
+
+@container (width >= 40rem) {
+  .title {
+    font-size: var(--text-hero);
+  }
 }
 
 .featureTitle,
@@ -84,7 +87,6 @@
   }
 }
 
-.lede,
 .featureText,
 .sectionText {
   margin: 0;
@@ -103,6 +105,7 @@
 /* A link is underlined at rest, not told apart by its colour alone. */
 .more a,
 .back a,
+.facts a,
 .openLinks a,
 .table a {
   color: var(--basalt-ink);
@@ -113,6 +116,7 @@
 
 .more a:hover,
 .back a:hover,
+.facts a:hover,
 .openLinks a:hover,
 .table a:hover {
   text-decoration-color: currentColor;
@@ -146,77 +150,97 @@
 
 .hero {
   display: grid;
-  gap: calc(var(--basalt-space) * 12);
-  padding-block: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 8);
+  gap: calc(var(--basalt-space) * 4);
+  padding-block: calc(var(--basalt-space) * 4) calc(var(--basalt-space) * 8);
 }
 
 .heroCopy {
   display: grid;
   justify-items: start;
-  gap: calc(var(--basalt-space) * 6);
+  gap: calc(var(--basalt-space) * 4);
 }
 
-.heroCopy .lede {
-  max-inline-size: 36rem;
-}
-
+/* The one action and its friction line, and beside them on a wide page the quiet way in. */
 .ways {
   display: flex;
   flex-wrap: wrap;
   align-items: start;
-  gap: calc(var(--basalt-space) * 3);
+  justify-content: space-between;
+  gap: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 8);
   inline-size: 100%;
-  max-inline-size: 40rem;
-  margin-block-start: calc(var(--basalt-space) * 2);
 }
 
-.below {
+.start {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 4);
-  max-inline-size: 48rem;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 4);
 }
 
-/* On a desktop the copy is two columns over the game, so the table and its hand stand above the fold at 900 px. */
+.friction {
+  margin: 0;
+  max-inline-size: 36rem;
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-muted);
+  text-wrap: pretty;
+}
+
+.quiet {
+  display: grid;
+  gap: calc(var(--basalt-space) * 2);
+  max-inline-size: 30rem;
+}
+
+.join[open] {
+  display: grid;
+  gap: calc(var(--basalt-space) * 2);
+}
+
+/* A quiet link that opens the field: underlined like one, and 44 px tall to press. */
+.joinSummary {
+  display: flex;
+  align-items: center;
+  min-block-size: calc(var(--basalt-space) * 11);
+  font-size: var(--basalt-text-sm);
+  color: var(--basalt-ink);
+  text-decoration-line: underline;
+  text-decoration-color: var(--basalt-ink-faint);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.joinSummary:hover {
+  text-decoration-color: currentColor;
+}
+
 @container (width >= 64rem) {
   .hero {
-    gap: calc(var(--basalt-space) * 6);
-    padding-block-start: calc(var(--basalt-space) * 8);
+    gap: calc(var(--basalt-space) * 5);
+    padding-block-start: calc(var(--basalt-space) * 6);
   }
 
   .heroCopy {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: calc(var(--basalt-space) * 4) calc(var(--basalt-space) * 16);
+    gap: calc(var(--basalt-space) * 5);
   }
 
-  .heroCopy > .eyebrow,
-  .heroCopy > .title {
-    grid-column: 1 / -1;
+  /* The one sentence of the first screen reads at the page's lead size. */
+  .friction {
+    max-inline-size: 40rem;
+    font-size: var(--basalt-text-lg);
+    line-height: var(--basalt-text-lg-lh);
   }
 
-  .heroCopy > .lede {
-    grid-column: 1;
-    grid-row: 3 / span 2;
-    margin-block-start: calc(var(--basalt-space) * 1);
+  /* A column of its own at the page's end, so the link stays where it was pressed when the field opens under it. */
+  .quiet {
+    flex: 0 1 30rem;
   }
 
-  .heroCopy > .ways {
-    grid-column: 2;
-    grid-row: 3;
-    margin-block-start: 0;
+  .joinSummary,
+  .back {
+    justify-self: end;
+    justify-content: flex-end;
   }
-
-  .heroCopy > .below {
-    grid-column: 2;
-    grid-row: 4;
-  }
-}
-
-.join {
-  display: grid;
-  flex: 1 1 20rem;
-  gap: calc(var(--basalt-space) * 2);
 }
 
 .backHeading {
@@ -256,6 +280,10 @@
   font-size: var(--basalt-text-sm);
 }
 
+.back[hidden] {
+  display: none;
+}
+
 /* A link of one line still offers a target 24 px tall. */
 .back a {
   display: inline-block;
@@ -269,6 +297,19 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* The facts under the table, one row of plain statements. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-muted);
 }
 
 /* The product, one part at a time */

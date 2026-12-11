@@ -12,7 +12,7 @@ const sectionNames = {
 
 export const strings = {
   siteName: 'Free-Planning-Poker.com',
-  homeTitle: 'Free Planning Poker | Quick & Easy Estimates',
+  homeTitle: 'Free Planning Poker Online | No Sign-Up',
   titlePrefix: 'Free Planning Poker - ',
   navLabel: 'Main',
   footerLabel: 'Footer',

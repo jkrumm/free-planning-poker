@@ -5,7 +5,7 @@ import type { ChromeStrings } from './strings.en.ts'
 import type { LandingWords } from './strings.landing.en.ts'
 
 export const chromeZh: ChromeStrings = {
-  homeTitle: 'Free Planning Poker | 快速轻松地估算',
+  homeTitle: 'Free Planning Poker 在线 | 无需注册',
   navLabel: '主导航',
   footerLabel: '页脚',
   draftLine: '草稿：本页面尚未发布。',
@@ -96,9 +96,17 @@ export const landingZh: LandingWords = {
   description:
     '面向敏捷团队的免费规划扑克：开房间、发链接、暗中投票、一起亮牌。无需账号，轮数不限，开源。',
   hero: {
-    eyebrow: '免费开源的规划扑克',
-    title: '每一票，同时亮牌。',
-    description: '开房间、发链接，然后暗中投票。所有牌同时翻开，没人会被第一个说出口的数字带偏。',
+    // Two sentences, so a wide page breaks the headline between them.
+    title: '免费规划扑克。',
+    claim: '无需账号，轮数不限。',
+    friction: '无需注册，轮数不限，没有广告，没有 Cookie 弹窗，开源。',
+  },
+  // The row under the table. The figures are src/data/v1-figures.ts, filled in with their day.
+  facts: {
+    licence: 'AGPLv3',
+    cookies: '没有 Cookie 弹窗',
+    languages: '六种语言',
+    figures: '第 1 版：{users} 位用户、{estimations} 次估算（free-planning-poker.com，{day}）。',
   },
   game: {
     topicOf: '第 {no} 个议题，共 {count} 个',
@@ -122,7 +130,7 @@ export const landingZh: LandingWords = {
     href: '/room/new',
   },
   join: {
-    heading: '加入房间',
+    heading: '收到邀请？加入房间',
     label: '链接、房间号或名称',
     hint: '粘贴邀请链接，或输入六位房间号或房间名。',
     submit: '加入房间',

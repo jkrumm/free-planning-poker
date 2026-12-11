@@ -31,8 +31,8 @@
 }
 
 .tall .table {
-  inline-size: 380px;
-  block-size: 720px;
+  inline-size: 356px;
+  block-size: 500px;
 }
 
 @container (width >= 861px) {
@@ -73,13 +73,13 @@
   }
 }
 
-@container (width < 380px) {
+@container (width < 356px) {
   .tall {
     --z: 0.9;
   }
 }
 
-@container (width < 342px) {
+@container (width < 321px) {
   .tall {
     --z: 0.8;
   }

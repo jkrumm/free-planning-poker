@@ -5,7 +5,7 @@ import type { ChromeStrings } from './strings.en.ts'
 import type { LandingWords } from './strings.landing.en.ts'
 
 export const chromeFr: ChromeStrings = {
-  homeTitle: 'Free Planning Poker | Des estimations rapides et simples',
+  homeTitle: 'Free Planning Poker en ligne | Sans inscription',
   navLabel: 'Navigation principale',
   footerLabel: 'Pied de page',
   draftLine: 'Brouillon : cette page n’est pas encore publiée.',
@@ -96,10 +96,19 @@ export const landingFr: LandingWords = {
   description:
     'Planning poker gratuit pour les équipes agiles : ouvrez une salle, partagez le lien, votez en secret et révélez ensemble. Sans compte, sans limite de tours, open source.',
   hero: {
-    eyebrow: 'Planning poker gratuit et open source',
-    title: 'Chaque voix, révélée d’un coup.',
-    description:
-      'Ouvrez une salle, partagez le lien et votez en secret. Les cartes se retournent ensemble, et personne ne s’aligne sur le premier chiffre lancé à voix haute.',
+    // Two sentences, so a wide page breaks the headline between them.
+    title: 'Planning poker gratuit.',
+    claim: 'Sans compte, sans limite de tours.',
+    friction:
+      'Sans inscription, sans limite de tours, sans publicité, sans bandeau de cookies, open source.',
+  },
+  // The row under the table. The figures are src/data/v1-figures.ts, filled in with their day.
+  facts: {
+    licence: 'AGPLv3',
+    cookies: 'Aucun bandeau de cookies',
+    languages: 'Six langues',
+    figures:
+      'Version 1 : {users} utilisateurs et {estimations} estimations, d’après free-planning-poker.com le {day}.',
   },
   game: {
     topicOf: 'Sujet {no} sur {count}',
@@ -124,7 +133,7 @@ export const landingFr: LandingWords = {
     href: '/room/new',
   },
   join: {
-    heading: 'Rejoindre une salle',
+    heading: 'Vous avez une invitation ? Rejoignez une salle',
     label: 'Lien, numéro ou nom',
     hint: 'Collez un lien d’invitation, ou saisissez le numéro à six chiffres de la salle ou son nom.',
     submit: 'Rejoindre la salle',
