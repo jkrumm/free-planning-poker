@@ -8,6 +8,6 @@
     "@fpp/table": "workspace:*",
     "@fpp/test-kit": "workspace:*",
     "@playwright/test": "1.65.1",
-    "basalt-server": "1.16.0"
+    "basalt-server": "2.0.0"
   }
 }
