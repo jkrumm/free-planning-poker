@@ -4,6 +4,7 @@
  * A sample that finds Postgres away is dropped: a count taken now says nothing about a later minute.
  */
 import { JOB } from '@fpp/telemetry/names'
+import * as Effect from 'effect/Effect'
 import { DbDefect, guarded } from '../db/resilience.ts'
 import { recordOpenTables } from '../db/rollups.ts'
 import { utcDay } from '../core/visitor.ts'
@@ -20,7 +21,9 @@ export type TablesOpenDeps = {
 
 /** One sample. */
 export const sampleTablesOpen = (deps: TablesOpenDeps) =>
-  guarded(recordOpenTables({ day: utcDay(deps.now()), open: deps.tablesOpen() }))
+  guarded(
+    Effect.suspend(() => recordOpenTables({ day: utcDay(deps.now()), open: deps.tablesOpen() })),
+  )
 
 /** Samples at once, then every five minutes, until its scope closes. A bug is reported, an outage is not. */
 export const tablesOpenJob = (deps: TablesOpenDeps) =>
