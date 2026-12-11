@@ -96,3 +96,5 @@ One line per round: shot folder, score per axis, gates, five-second result, what
 - `shots-3`: 89 (Message 23, Proof 13, Visual 17, Craft 8, Motion 3, Mobile 10, Action 15); no gate. Left: SiteStory is shot
   stacked, so its narrow pictures sit in wide trays (basalt-ui, filed as issue_6967); the hero's votes panel is the
   champion's game, shared; no outside proof beyond the licence and version 1's count. The fourth round is not used.
+
+Jury, 2026-12-11 (`docs/v9/evidence/landing-round-1.md`): no pairwise win in both orders, so the champion stays; its two added questions went to the champion. The challenger stays at `/lab/b`.
