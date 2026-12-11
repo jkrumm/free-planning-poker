@@ -31,6 +31,10 @@ export type DocsData = z.infer<typeof docsSchema>
 /** Who is ahead on one row of a comparison: the other tool, Free Planning Poker, or neither. */
 export const vsAhead = ['them', 'us', 'even'] as const
 
+/** The columns of the landing page's comparison table; a fact names the one it answers. */
+export const vsColumns = ['account', 'rounds', 'ads', 'cookies', 'seats', 'ahead'] as const
+export type VsColumn = (typeof vsColumns)[number]
+
 /**
  * One fact about another product: what its own page says, the address of that page and the day it was read there.
  * `ours` is what release 9.0.0 does on the same point.
@@ -42,6 +46,7 @@ const vsFactSchema = z.object({
   read: z.coerce.date(),
   ours: z.string(),
   ahead: z.enum(vsAhead),
+  column: z.enum(vsColumns).optional(),
 })
 
 /**
