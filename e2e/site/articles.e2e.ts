@@ -4,19 +4,10 @@
  */
 import { expect, test, type Page } from '@playwright/test'
 import { origin, serve } from './serve.ts'
+import { recordUmami } from './umami.ts'
 
 async function open(page: Page, path: string): Promise<unknown[][]> {
-  const calls: unknown[][] = []
-  await page.exposeFunction('recordTrack', (event: string, data: unknown) =>
-    calls.push([event, data]),
-  )
-  await page.addInitScript(() => {
-    const host = window as unknown as {
-      umami: unknown
-      recordTrack: (event: string, data: unknown) => void
-    }
-    host.umami = { track: (event: string, data: unknown) => host.recordTrack(event, data) }
-  })
+  const calls = await recordUmami(page)
   await serve(page, (route) => route.fulfill({ status: 503, body: '' }))
   await page.goto(`${origin}${path}`)
   await page.waitForLoadState('networkidle')

@@ -242,7 +242,7 @@ The room speaks its visitor's language from the first release: English, German, 
 
 ## The marketing site
 
-Static pages whose only JavaScript is the 4 kB analytics script, plus islands that load when a visitor reaches for them. Light and dark follow the system and can be switched, on the site and in the room; both paint the theme's own canvas. The site is laid out for a desktop first (judged at 1440 and 1920 px wide), and a phone gets the same page stacked.
+Static pages whose JavaScript is the 4 kB analytics script and a few small scripts of the site's own, each listed with its reason in `apps/site/test/script-allowlist.ts` (an article's counts the click into the app), plus islands that load when a visitor reaches for them. Light and dark follow the system and can be switched, on the site and in the room; both paint the theme's own canvas. The site is laid out for a desktop first (judged at 1440 and 1920 px wide), and a phone gets the same page stacked.
 
 **The landing page**, top to bottom (the owner's pick of 2026-12-10: variant C's product page with variant B's playable room):
 

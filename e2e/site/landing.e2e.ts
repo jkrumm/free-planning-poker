@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test, type Page, type Route } from '@playwright/test'
 import { origin, serve } from './serve.ts'
+import { recordUmami } from './umami.ts'
 
 const away = (route: Route) => route.fulfill({ status: 503, body: '' })
 const loaded = (asked: readonly string[], name: string) =>
@@ -19,22 +20,6 @@ const RECENT = readFileSync(
   'utf8',
 )
 const NOW = 1_800_000_000_000
-
-/** Stands in for Umami's script and returns every call the page makes to it, in order. */
-async function recordUmami(page: Page): Promise<unknown[][]> {
-  const calls: unknown[][] = []
-  await page.exposeFunction('recordTrack', (event: string, data: unknown) =>
-    calls.push([event, data]),
-  )
-  await page.addInitScript(() => {
-    const host = window as unknown as {
-      umami: unknown
-      recordTrack: (event: string, data: unknown) => void
-    }
-    host.umami = { track: (event: string, data: unknown) => host.recordTrack(event, data) }
-  })
-  return calls
-}
 
 const joinLink = (page: Page) => page.getByText('Have an invite? Join a room', { exact: true })
 
@@ -140,6 +125,7 @@ test.describe('motion', () => {
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.clock.install()
+    const calls = await recordUmami(page)
     await serve(page, away)
     await page.goto(`${origin}/`)
     await wake(page)
@@ -154,11 +140,13 @@ test.describe('motion', () => {
     await page.clock.runFor(6_000)
     await expect(game(page)).toHaveAttribute('data-step', 'outcome')
     await expect(game(page).getByText('No agreement yet.', { exact: true })).toBeVisible()
+    expect(calls).toHaveLength(3)
     await game(page).getByRole('button', { name: 'Vote again' }).click()
     await expect(game(page)).toHaveAttribute('data-step', 'voting')
     await card(page, '8').click()
     await page.clock.runFor(6_000)
     await expect(game(page).getByText('Consensus', { exact: true })).toBeVisible()
+    expect(calls).toEqual(Array.from({ length: 4 }, () => ['demo_round_done', {}]))
     // With reduced motion nothing in the game is still running once the round has come out.
     const running = await game(page).evaluate(
       (element) =>
