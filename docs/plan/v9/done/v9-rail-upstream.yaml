@@ -11,6 +11,9 @@ needs:
   - v9-room-verdict-3
   - v9-room-layout
   - "#5809"
+issue: 5848
+outcome: done
+closed: 2026-12-10T20:45:38.316Z
 facts:
   why: |-
     The owner decided on 2026-12-08 that the room's right icon rail is built and iterated in free-planning-poker first, then extracted into basalt-ui as PanelRail on basalt-ui's docking core once the room's second verdict accepts it, and replaced in fpp afterwards (row v9-rail-adopt). basalt-ui ships no rail: its panels are PageAside (one inspector per page, default 360 px, minimum 280, packages/basalt-ui/src/page/page-aside.tsx:24-27, docked only while main keeps 720 px, src/page/core/docking.ts:33), Dock (416 px, docking.ts:39; slides in CSS with motion-reduce:transition-none, src/page/dock.tsx:227) and Peek; all three read src/page/core/docking.ts and src/page/core/panel-store.ts, which are internal until Issue 5809 exports them. A public part needs a named consumer (docs/ROADMAP.md:3-4): the room is it. Shutterflow keeps PageAside on the same core (its one-owner 320 px slot is a PageAside plus Accordion consumer, not a rail), so the core must not change behaviour for PageAside. Plan sitting room-mature 2026-12-08, the owner's verdict on the room (Issue 5578): the sidebar is deep design with amazing motion, built in fpp first and extracted to basalt-ui after the second verdict.
