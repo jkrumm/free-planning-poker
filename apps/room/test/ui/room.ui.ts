@@ -291,13 +291,16 @@ async function openKick(page: Page, item: Case) {
 }
 
 /**
- * The result card beside the felt loads after the felt does, behind an empty box: a shot taken then misses it. A room
- * with no view yet draws neither, behind its status screen.
+ * The result card beside the felt, and the spectators' card under it, load after the felt does, behind an empty box or
+ * the table's hidden `data-pending` marker: a shot taken then misses them. A room with no view yet draws neither,
+ * behind its status screen.
  */
 async function waitForResultCard(page: Page) {
   await page.waitForFunction(() => {
     const box = document.querySelector('[data-testid=table-result]')
-    if (box === null || box.querySelector('section') !== null) return true
+    if (box === null || box.querySelector('section') !== null) {
+      return document.querySelector('[data-pending]') === null
+    }
     const felt = document.querySelector('[data-testid=table] > *')
     return felt === null && document.querySelector('[data-testid=status-screen]') !== null
   })
