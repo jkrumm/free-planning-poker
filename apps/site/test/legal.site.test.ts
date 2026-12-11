@@ -190,9 +190,12 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
     expect(articles).toContain('guide.html')
     expect(withArticleScript).toEqual(articles)
     // analytics.html and the landing page: the loaders of their islands; the landing page also the ways in
-    // (script-allowlist.ts). Its translations are the same page.
+    // (script-allowlist.ts). Its translations are the same page, and so are its challengers under /lab (beta only).
     expect(
-      withScript.filter((page) => page === 'index.html' || !landingFile.test(page)).toSorted(),
+      withScript
+        .filter((page) => !page.startsWith('lab/'))
+        .filter((page) => page === 'index.html' || !landingFile.test(page))
+        .toSorted(),
     ).toEqual(['analytics.html', 'contact.html', 'docs/search.html', 'index.html'])
   })
 })

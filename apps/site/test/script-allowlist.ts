@@ -1,5 +1,6 @@
 import { BEFORE_SEND_GLOBAL, UMAMI_SCRIPT_SRC } from '@fpp/telemetry/umami-script'
 import { LANDING_LANGUAGES } from '../src/data/landing-languages.ts'
+import { labVariants } from '../src/lib/lab.ts'
 import type { AllowedScript } from './scripts.ts'
 
 // The site ships no JavaScript of its own beyond what is listed here. An entry names a script or an emitted file and says
@@ -69,6 +70,13 @@ const landingChunks = [
   reason: `v9-site-landing: a file of the landing page's product shots (${name}), imported when a visitor first reaches one.`,
 }))
 
+// Landing challenger B at /lab/b (land-fpp-b), on the beta build only: the champion's islands, and one of its own that
+// plays the team arriving at the table (components/landing-b/arrive.tsx), loaded the same way.
+const labChunks = ['arrive', 'stage'].map((name) => ({
+  match: `_astro/${name}.`,
+  reason: `land-fpp-b: a file of challenger B's islands (${name}), imported when a visitor first reaches one on /lab/b.`,
+}))
+
 // The landing page and its translations, which are the same page.
 const landingPages = [
   'index.html',
@@ -78,6 +86,7 @@ const landingPages = [
 export const allowlist: readonly AllowedScript[] = [
   ...islandChunks,
   ...landingChunks,
+  ...labChunks,
   {
     match: '_astro/page.astro_astro_type_script_index_0_lang.',
     reason:
@@ -125,6 +134,17 @@ export const allowlist: readonly AllowedScript[] = [
       match: `${page}: <script type="module" src="/_astro/page.astro_astro_type_script_index_0_lang.`,
       reason:
         'v9-site-landing: the ways in (src/components/landing/ways.client.ts): the join field opens the room it names or says what to type, Back to lists the last rooms of this device, and each way counts one landing_cta. Without it the join form goes to /room and Back to stays hidden.',
+    },
+  ]),
+  // The landing challengers under /lab (lib/lab.ts, beta only) hold the landing page's islands: the same two scripts.
+  ...labVariants.flatMap((variant) => [
+    {
+      match: `lab/${variant}.html: <script>(function(){let e=[\`pointerover\`,\`focusin\`,\`touchstart\`]`,
+      reason: `land-fpp-${variant}: the challenger's client:interaction directive, inlined by Astro as on the landing page: each island loads its files on the first pointer, focus or touch that reaches it.`,
+    },
+    {
+      match: `lab/${variant}.html: <script>(function(){function e(t){"@babel/helpers - typeof"`,
+      reason: `land-fpp-${variant}: Astro's astro-island element on the challenger, which hydrates one island from the props written beside it.`,
     },
   ]),
   {

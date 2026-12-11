@@ -1,0 +1,83 @@
+/*
+ * The arrivals island (arrive.tsx): the felt and, under it, the button that plays the team sitting down. The invite at
+ * the centre of the felt is the room's own card: the link on a card surface, the words in the table's chalk.
+ */
+.arrive {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--basalt-space) * 3);
+}
+
+.stage {
+  inline-size: 100%;
+}
+
+.invite {
+  display: grid;
+  gap: calc(var(--basalt-space) * 2);
+  max-inline-size: calc(var(--basalt-space) * 64);
+  padding: calc(var(--basalt-space) * 2);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  text-align: center;
+}
+
+.invite p {
+  margin: 0;
+}
+
+.heading {
+  font-weight: var(--basalt-weight-strong);
+}
+
+.link {
+  padding: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 3);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-ctrl);
+  background: var(--basalt-card);
+  color: var(--basalt-ink);
+  font-family: var(--basalt-font-mono);
+  font-size: var(--basalt-text-xs);
+  overflow-wrap: anywhere;
+}
+
+.play {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 2);
+  min-block-size: calc(var(--basalt-space) * 9);
+  padding-inline: calc(var(--basalt-space) * 3.5);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-ctrl);
+  background: var(--basalt-canvas);
+  color: var(--basalt-ink-muted);
+  font-size: var(--basalt-text-sm);
+  font-weight: var(--basalt-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--basalt-dur-fast) var(--basalt-ease),
+    border-color var(--basalt-dur-fast) var(--basalt-ease);
+}
+
+.play:hover:not(:disabled) {
+  color: var(--basalt-ink);
+  border-color: var(--basalt-input);
+}
+
+.play:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.glyph {
+  inline-size: calc(var(--basalt-space) * 2.5);
+  block-size: calc(var(--basalt-space) * 2.5);
+  fill: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play {
+    display: none;
+  }
+}

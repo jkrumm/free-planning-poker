@@ -1,0 +1,303 @@
+/*
+ * Challenger B's look (page.astro): the three steps as one sentence in the head face, large, each with its object under
+ * it, a drawn line carrying the eye from one step to the next and down into the real table, which arrives last. Every
+ * surface a basalt token; the table's felt is the one colour. Container queries key on <main> (base.astro).
+ */
+
+.hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The hero: the sentence, the objects, the table. One column on a phone; from 64rem the three steps share three
+   columns, and the objects sit under their step. */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--basalt-space) * 5);
+  padding-block: calc(var(--basalt-space) * 6) calc(var(--basalt-space) * 12);
+}
+
+.scene {
+  display: grid;
+  margin: 0;
+  font-family: var(--basalt-font-head);
+  font-weight: var(--basalt-weight-strong);
+  letter-spacing: var(--basalt-tracking-head);
+  color: var(--basalt-ink);
+  font-size: var(--text-headline);
+  line-height: var(--basalt-text-display-lh);
+}
+
+.lead {
+  font-size: var(--text-title);
+  line-height: var(--basalt-text-display-lh);
+  color: var(--basalt-ink-muted);
+}
+
+.say {
+  display: block;
+}
+
+.objects {
+  display: grid;
+  gap: calc(var(--basalt-space) * 3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.object {
+  display: grid;
+  justify-items: start;
+  gap: calc(var(--basalt-space) * 2);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--basalt-text-md);
+  line-height: var(--basalt-text-md-lh);
+  color: var(--basalt-ink-muted);
+}
+
+/* The link the second step sends: an address on a card, the room's part strong. */
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 2);
+  min-block-size: calc(var(--basalt-space) * 11);
+  margin: 0;
+  padding-inline: calc(var(--basalt-space) * 4);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-ctrl);
+  background: var(--basalt-card);
+  font-family: var(--basalt-font-mono);
+  font-size: var(--basalt-text-xs);
+  color: var(--basalt-ink-muted);
+  white-space: nowrap;
+}
+
+@container (width >= 40rem) {
+  .link {
+    font-size: var(--basalt-text-sm);
+  }
+}
+
+.slug {
+  color: var(--basalt-ink);
+  font-weight: var(--basalt-weight-strong);
+}
+
+.glyph {
+  flex: none;
+  inline-size: calc(var(--basalt-space) * 4);
+  block-size: calc(var(--basalt-space) * 4);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+/* On a phone the vote's line says the table is below; the table itself follows at once. */
+.object[data-step='vote'] {
+  display: none;
+}
+
+.table {
+  min-inline-size: 0;
+}
+
+@container (width >= 40rem) {
+  .scene {
+    font-size: var(--text-hero);
+  }
+
+  .objects {
+    grid-auto-flow: column;
+    justify-content: start;
+    gap: calc(var(--basalt-space) * 6);
+  }
+}
+
+@container (width >= 64rem) {
+  .hero {
+    grid-template-columns: repeat(3, minmax(max-content, 1fr));
+    column-gap: calc(var(--basalt-space) * 8);
+    row-gap: calc(var(--basalt-space) * 5);
+    padding-block-start: calc(var(--basalt-space) * 10);
+  }
+
+  .scene,
+  .objects {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+
+  .scene {
+    row-gap: calc(var(--basalt-space) * 2);
+  }
+
+  .objects {
+    column-gap: normal;
+  }
+
+  .lead {
+    grid-column: 1 / -1;
+  }
+
+  /* Each step runs on into a drawn line that ends where the next one starts: one sentence, read left to right. */
+  .say {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--basalt-space) * 4);
+    white-space: nowrap;
+  }
+
+  .say[data-step='open']::after,
+  .say[data-step='send']::after {
+    content: '';
+    flex: 1;
+    min-inline-size: calc(var(--basalt-space) * 6);
+    border-block-start: 2px solid var(--basalt-ink-faint);
+    transform-origin: 0 50%;
+  }
+
+  .object[data-step='vote'] {
+    display: grid;
+  }
+
+  .table {
+    grid-column: 1 / -1;
+    margin-block-start: calc(var(--basalt-space) * 3);
+  }
+}
+
+/* The scene plays once on load: each step and its object come in after the one before, the lines draw between them,
+   and the table rises in last. Under reduced motion, or without support, the finished page is there at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .say,
+  .object {
+    animation: lab-b-enter var(--basalt-dur-slow) var(--basalt-ease-enter) backwards;
+  }
+
+  .say[data-step='send'],
+  .object[data-step='send'] {
+    animation-delay: var(--basalt-dur-base);
+  }
+
+  .say[data-step='vote'],
+  .object[data-step='vote'] {
+    animation-delay: var(--basalt-dur-slow);
+  }
+
+  .say::after {
+    animation: lab-b-draw var(--basalt-dur-slow) var(--basalt-ease-enter) backwards;
+    animation-delay: var(--basalt-dur-fast);
+  }
+
+  .table {
+    animation: lab-b-rise var(--basalt-dur-slow) var(--basalt-ease-enter) backwards;
+    animation-delay: var(--basalt-dur-slow);
+  }
+}
+
+@keyframes lab-b-enter {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--basalt-space) * 3);
+  }
+}
+
+@keyframes lab-b-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes lab-b-rise {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--basalt-space) * 8);
+  }
+}
+
+/* A product shot in a story step: the table and, under it, its play button (landing/shot.module.css), on an inset tray
+   as wide as the step's column, so the table stands on a stage rather than in empty space. */
+.shot {
+  container-type: inline-size;
+  display: grid;
+  padding: calc(var(--basalt-space) * 8) calc(var(--basalt-space) * 4);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-inset);
+  grid-template-areas:
+    'shot'
+    'play';
+  gap: calc(var(--basalt-space) * 3);
+}
+
+/* The phone stands taller than the story's stage: it is drawn smaller there. */
+.phone {
+  zoom: 0.8;
+}
+
+/* What free means: the claim and its line beside the facts that prove it. */
+.free {
+  display: grid;
+  gap: calc(var(--basalt-space) * 8);
+  padding-block: calc(var(--basalt-space) * 16);
+}
+
+.freeHead {
+  display: grid;
+  gap: calc(var(--basalt-space) * 4);
+  max-inline-size: 44rem;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--basalt-font-head);
+  font-weight: var(--basalt-weight-strong);
+  letter-spacing: var(--basalt-tracking-head);
+  color: var(--basalt-ink);
+  font-size: var(--text-title);
+  line-height: var(--basalt-text-display-lh);
+  text-wrap: balance;
+}
+
+/* The same size as the headings of basalt's blocks around it. */
+@container (width >= 64rem) {
+  .title {
+    font-size: var(--basalt-text-display);
+  }
+}
+
+.text {
+  margin: 0;
+  font-size: var(--basalt-text-lg);
+  line-height: var(--basalt-text-lg-lh);
+  color: var(--basalt-ink-muted);
+  text-wrap: pretty;
+}
+
+.more {
+  margin: 0;
+  font-size: var(--basalt-text-sm);
+  color: var(--basalt-ink-muted);
+}
+
+.more a {
+  color: var(--basalt-ink);
+  text-decoration-line: underline;
+  text-decoration-color: var(--basalt-ink-faint);
+  text-underline-offset: 0.2em;
+}
+
+.more a:hover {
+  text-decoration-color: currentColor;
+}

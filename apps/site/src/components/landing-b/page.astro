@@ -1,0 +1,180 @@
+---
+/**
+ * Landing challenger B (plan row land-fpp-b, record docs/design/landing-lab-b.md) at /lab/b, on the beta build only
+ * (lib/lab.ts): a fair estimate in one click and one link. The first screen is the three steps as one sentence in large
+ * type, each with its real object under it (the action, the link, the vote), and the real table arriving at its end:
+ * the champion's game, the same island. Then the steps once more, drawn by the real table as the visitor scrolls; what
+ * free means; the free plans compared; the questions; the close. English only, every word in src/strings.lab-b.ts.
+ *
+ * Loading order as on the champion: everything is HTML and CSS at first paint; each island (the game, the arrivals,
+ * two product shots) loads its code only when a pointer, the keyboard or a finger reaches it (client:interaction).
+ * No module script besides.
+ */
+import { buttonVariants } from 'basalt-ui/ui/button'
+import {
+  BLOCK_FRAME,
+  SiteCallToAction,
+  SiteComparison,
+  SiteFacts,
+  SiteQuestionList,
+  SiteStory,
+  SiteStoryStep,
+} from 'basalt-ui/static'
+import { createFormat } from 'basalt-ui'
+import { landingMessages } from '../landing/catalogue.ts'
+import { demoFrames, gameTopics } from '../landing/frames.ts'
+import { Game } from '../landing/game.tsx'
+import { formatMessage } from '../landing/icu.ts'
+import { Shot } from '../landing/shot.tsx'
+import { tableMessages } from '../landing/table-messages.ts'
+import { warmTable } from '../landing/warm.tsx'
+import { Arrive } from './arrive.tsx'
+import { arriveFrames } from './frames.ts'
+import s from './lab-b.module.css'
+import Base from '../../layouts/base.astro'
+import { ours } from '../../data/compare-ours.ts'
+import { v1Figures } from '../../data/v1-figures.ts'
+import { sectionEntries } from '../../lib/entries.ts'
+import { landingLanguage } from '../../lib/landing.ts'
+import { strings } from '../../strings.en.ts'
+import { labB as words } from '../../strings.lab-b.ts'
+
+const language = landingLanguage('en')
+const locale = language.tag
+const app = landingMessages(language.catalogue).app
+const frames = demoFrames(words.demo)
+const topics = gameTopics(words.demo)
+// Before any island renders: the result card's code has loaded, so the server draws it into the HTML (landing/warm.tsx).
+await warmTable(frames.result.at(-1)!, tableMessages(app, locale))
+const format = createFormat({ locale, timeZone: 'UTC' })
+const hero = words.hero
+const link = `${hero.send.host}${hero.send.slug}`
+const shot = { words: app, locale, play: words.story.play }
+
+// What free means: each fact with the page that proves it (data/compare-ours.ts), and version 1's count with its day.
+const free = words.free.facts
+const facts = [
+  { ...free.accounts, source: { href: ours.account.source, label: words.free.source } },
+  { ...free.rounds, source: { href: ours.rounds.source, label: words.free.source } },
+  { ...free.cookies, source: { href: ours.cookies.source, label: words.free.source } },
+  { ...free.licence, source: { href: strings.repository.href, label: strings.repository.text } },
+  {
+    value: format.number(v1Figures.estimations),
+    label: formatMessage(free.estimates.label, { day: format.date(v1Figures.read) }, locale),
+  },
+]
+
+// The free plans, as the champion compares them: a tool's column only beside its comparison page in this build. The
+// rows lead with what stops a team before its first vote; seats are left out (the brief: two rivals match them).
+const rows = ['rounds', 'account', 'ads', 'cookies', 'ahead'] as const
+const compare = words.compare
+const compared = (await sectionEntries('vs')).flatMap((entry) => {
+  const said = compare.tools[entry.id as keyof typeof compare.tools]
+  return said === undefined ? [] : [{ id: entry.id, name: entry.data.tool.name, said }]
+})
+const columns = [
+  { key: 'ours', label: compare.ourName, ours: true },
+  ...compared.map((tool) => ({ key: tool.id, label: tool.name })),
+]
+const table = rows.map((row) => ({
+  label: compare.columns[row],
+  values: Object.fromEntries([
+    ...(row === 'ahead' ? [] : [['ours', compare.ours[row]]]),
+    ...compared.map((tool) => [tool.id, tool.said[row]]),
+  ]),
+}))
+const start = [{ href: words.start.href, label: words.start.text, primary: true }]
+---
+
+<Base title={words.title} description={words.description} noindex landing>
+  <section class:list={[BLOCK_FRAME, s.hero]} aria-labelledby="hero-title">
+    <h1 id="hero-title" class={s.scene}>
+      <span class={s.lead}>{hero.lead}</span>{' '}
+      <span class={s.say} data-step="open">{hero.open.say}</span>{' '}
+      <span class={s.say} data-step="send">{hero.send.say}</span>{' '}
+      <span class={s.say} data-step="vote">{hero.vote.say}</span>
+    </h1>
+    <ul class={s.objects} data-density="comfortable">
+      <li class={s.object} data-step="open">
+        <a href={words.start.href} class={buttonVariants({ variant: 'primary', size: 'md' })}>{words.start.text}</a>
+        <p class={s.note}>{hero.open.note}</p>
+      </li>
+      <li class={s.object} data-step="send">
+        <p class={s.link} dir="ltr">
+          <span class={s.hidden}>{hero.send.label}: </span>
+          <svg class={s.glyph} viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M6.5 9.5a3 3 0 0 0 4.2 0l2.3-2.3a3 3 0 0 0-4.2-4.2l-.8.8M9.5 6.5a3 3 0 0 0-4.2 0L3 8.8A3 3 0 0 0 7.2 13l.8-.8" />
+          </svg>
+          <span>{hero.send.host}<strong class={s.slug}>{hero.send.slug}</strong></span>
+        </p>
+        <p class={s.note}>{hero.send.note}</p>
+      </li>
+      <li class={s.object} data-step="vote">
+        <p class={s.note}>{hero.vote.note}</p>
+      </li>
+    </ul>
+    <div class={s.table} data-hero>
+      <Game client:interaction topics={topics} table={app} words={words.game} locale={locale} />
+    </div>
+  </section>
+
+  <SiteStory title={words.story.title} description={words.story.description}>
+    <SiteStoryStep title={words.story.open.title} text={words.story.open.text}>
+      <div class={s.shot} data-shot="arrive">
+        <Arrive
+          client:interaction
+          frames={arriveFrames(words.demo)}
+          words={app}
+          locale={locale}
+          invite={{ ...words.story.invite, link }}
+          play={words.story.arrive}
+        />
+      </div>
+    </SiteStoryStep>
+    <SiteStoryStep title={words.story.join.title} text={words.story.join.text}>
+      <div class:list={[s.shot, s.phone]} data-shot="phone">
+        <Shot client:interaction frames={frames.phone} size="phone" {...shot} />
+      </div>
+    </SiteStoryStep>
+    <SiteStoryStep title={words.story.vote.title} text={words.story.vote.text}>
+      <div class={s.shot} data-shot="result">
+        <Shot client:interaction frames={frames.result} size="card" part="card" {...shot} />
+      </div>
+    </SiteStoryStep>
+  </SiteStory>
+
+  <section class:list={[BLOCK_FRAME, s.free]} aria-labelledby="free-title">
+    <div class={s.freeHead}>
+      <h2 id="free-title" class={s.title}>{words.free.title}</h2>
+      <p class={s.text}>{words.free.text}</p>
+      <p class={s.more}><a href={words.free.selfHosting.href}>{words.free.selfHosting.text}</a></p>
+    </div>
+    <SiteFacts facts={facts} />
+  </section>
+
+  {
+    compared.length > 0 && (
+      <SiteComparison
+        title={compare.heading}
+        description={compare.description}
+        caption={compare.caption}
+        rowHeader={compare.rowHeader}
+        columns={columns}
+        rows={table}
+        yesLabel=""
+        noLabel=""
+      >
+        <span slot="footnote" class={s.more}>
+          {formatMessage(compare.footnote, { day: format.date(ours.account.read) }, locale)}{' '}
+          {compared.map((tool, index) => (
+            <><a href={`${strings.vs.href}/${tool.id}`}>{tool.name}</a>{index < compared.length - 1 ? ', ' : '.'}</>
+          ))}
+        </span>
+      </SiteComparison>
+    )
+  }
+
+  <SiteQuestionList title={words.questionsTitle} questions={words.questions} />
+
+  <SiteCallToAction title={words.close.title} description={words.close.text} actions={start} />
+</Base>
