@@ -12,7 +12,7 @@ From `basalt-ui/docs/landing/brief-free-planning-poker.md` (read 2026-12-11), un
 | Audience | whoever runs refinement this week: scrum master, tech lead, product owner of a remote or hybrid team |
 | Job | a fair estimate in the next minutes, nobody anchored by the first card they see, nobody creating an account |
 | Alternative today | a freemium tool that stops at a round, player or meeting limit, or a spreadsheet; in either, someone can peek |
-| Promise | nobody sees a vote before the reveal, not even your browser: the server withholds the cards |
+| Promise | nobody sees a vote before the reveal, not even your browser: the server withholds the others' cards |
 | Proof objects | the real table at the reveal beside the messages one seat received in a local room (`src/data/reveal-capture.json`); the two functions in `packages/room-core/src/project.ts` that build what leaves the server, read at build time; version 1's lifetime figures with the day they were read |
 | Objections | can the host peek; who holds the votes then; is it really free; do I need an account; can I keep a room private |
 | One action | Start planning |
@@ -45,9 +45,9 @@ Three theses for this promise; the row fixes the first.
 | Where | Words | Evidence |
 |-|-|-|
 | Hero title (9 words) | Free planning poker. Nobody sees a vote before the reveal. | the window under it |
-| Hero subline (21 words) | Not even your browser gets the others' cards until they turn. For your next refinement, with no account and no round limits. | the log beside the felt |
+| Hero subline (22 words) | Not even your browser gets the others' cards until they turn. For your next refinement, with no account and no round limits. | the log beside the felt |
 | Hero action | Start planning | the header's action, the same words |
-| Facts | 0 cards before the reveal; version 1's users and estimates; AGPLv3 | the capture; v1-figures.ts; the licence |
+| Facts | 0 cards of the others reach your browser before the reveal; version 1's users and estimates; AGPLv3 | the capture; v1-figures.ts; the licence |
 | Section 2 | Two functions decide what leaves the server. | project.ts, read at build time |
 | Section 3 | At the reveal, the spread comes first. | the result card, played |
 | Section 4 | The same table on every phone. | the phone frame, played |

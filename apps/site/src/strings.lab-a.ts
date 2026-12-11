@@ -82,7 +82,7 @@ export const labA = {
     never: landing.open.never,
     host: {
       title: 'Run it on your own server',
-      text: 'One compose file. Then only your server ever holds a card before the reveal.',
+      text: "One compose file. Then only your own server holds the team's cards before the reveal.",
       href: '/self-hosting',
     },
   },
