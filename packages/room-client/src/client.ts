@@ -39,6 +39,7 @@ export type ClientStatus =
   | 'reload-required'
   | 'kicked'
   | 'gone'
+  | 'no-room'
 
 export type PendingCommand = {
   readonly id: string
@@ -101,7 +102,7 @@ export type RoomClientState = {
 }
 
 export type RoomClientOptions = {
-  /** The address from the URL: a number or a name. One that is neither ends in `gone` without a socket. */
+  /** The address from the URL: a number or a name. One that is neither ends in `no-room` without a socket. */
   readonly slug: string
   /** Name and avatar seed for a new seat; a function is read at each `hello`, so a rename is used by a later join. */
   readonly profile: Profile | (() => Profile)
@@ -132,7 +133,7 @@ export type RoomClient = {
   readonly submitCode: (code: string) => void
   /** In status `changed-hands`: takes the address's room as a new one, forgetting the old one's password, and joins it. */
   readonly acceptNewRoom: () => void
-  /** In status `kicked` or `gone`: asks for a new seat. */
+  /** In status `kicked` or `gone`: asks for a new seat. In `no-room`: joins the room made at this address since. */
   readonly rejoin: () => void
   /** Closes the socket and every timer; nothing runs afterwards. */
   readonly dispose: () => void
@@ -525,7 +526,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
       case CLOSE_CODES.expired:
         // A token the room does not know: sit down again, with the table still shown until the new welcome. A first
         // hello refused the same way means no live room.
-        if (!sawSeat) return stop('gone')
+        if (!sawSeat) return stop('no-room')
         forgetSeat()
         startLossTimer()
         return openSocket()
@@ -876,7 +877,8 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
   }
 
   function rejoin() {
-    if (state.status !== 'kicked' && state.status !== 'gone') return
+    const { status } = state
+    if (status !== 'kicked' && status !== 'gone' && status !== 'no-room') return
     begin()
   }
 
@@ -970,7 +972,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
 
   function decide(result: RoomLookup) {
     if (disposed || slug === undefined) return
-    if (result.kind === 'free') return stop('gone')
+    if (result.kind === 'free') return stop('no-room')
     found = result
     const remembered = store.recent.get(slug)?.createdAt ?? null
     if (remembered !== null && remembered !== result.createdAt) {
@@ -982,7 +984,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     proceed()
   }
 
-  if (slug === undefined) stop('gone')
+  if (slug === undefined) stop('no-room')
   else if (ports.lookup === undefined) proceed()
   else
     ports.lookup(slug).then(decide, () => {

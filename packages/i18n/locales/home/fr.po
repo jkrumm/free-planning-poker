@@ -25,6 +25,7 @@ msgstr "Passer à une autre salle de cet appareil"
 
 #: ../../apps/room/src/features/home/create-card.tsx
 #: ../../apps/room/src/features/home/join-card.tsx
+#: ../../apps/room/src/features/home/no-room-screen.tsx
 msgid "That name is taken. Try another."
 msgstr "Ce nom est pris. Essayez-en un autre."
 
@@ -33,10 +34,12 @@ msgid "Remove {name} from your rooms"
 msgstr "Retirer {name} de vos salles"
 
 #: ../../apps/room/src/features/home/join-card.tsx
+#: ../../apps/room/src/features/home/no-room-screen.tsx
 msgid "There is no room at /room/{free}."
 msgstr "Il n’y a pas de salle à /room/{free}."
 
 #: ../../apps/room/src/features/home/join-card.tsx
+#: ../../apps/room/src/features/home/no-room-screen.tsx
 msgid "Start a new room"
 msgstr "Créer une nouvelle salle"
 
@@ -85,7 +88,12 @@ msgstr "Ouvrez une salle, partagez le lien et estimez. Sans compte."
 msgid "Pinned"
 msgstr "Épinglée"
 
+#: ../../apps/room/src/features/home/no-room-screen.tsx
+msgid "Go to your rooms"
+msgstr "Aller à vos salles"
+
 #: ../../apps/room/src/features/home/join-card.tsx
+#: ../../apps/room/src/features/home/no-room-screen.tsx
 msgid "Create the room {free}"
 msgstr "Créer la salle {free}"
 
@@ -131,6 +139,10 @@ msgstr "Nouvelle salle"
 msgid "This room"
 msgstr "Cette salle"
 
+#: ../../apps/room/src/features/home/no-room-screen.tsx
+msgid "No room here"
+msgstr "Pas de salle ici"
+
 #: ../../apps/room/src/features/home/join-card.tsx
 msgid "Link, number or name"
 msgstr "Lien, numéro ou nom"
@@ -145,5 +157,6 @@ msgstr "Changer de salle"
 
 #: ../../apps/room/src/features/home/create-card.tsx
 #: ../../apps/room/src/features/home/join-card.tsx
+#: ../../apps/room/src/features/home/no-room-screen.tsx
 msgid "The room could not be created. Check your connection and try again."
 msgstr "La salle n’a pas pu être créée. Vérifiez votre connexion et réessayez."

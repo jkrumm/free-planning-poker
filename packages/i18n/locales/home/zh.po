@@ -25,6 +25,7 @@ msgstr "跳转到此设备上的另一个房间"
 
 #: ../../apps/room/src/features/home/create-card.tsx
 #: ../../apps/room/src/features/home/join-card.tsx
+#: ../../apps/room/src/features/home/no-room-screen.tsx
 msgid "That name is taken. Try another."
 msgstr "该名称已被占用。请换一个。"
 
@@ -33,10 +34,12 @@ msgid "Remove {name} from your rooms"
 msgstr "从你的房间中移除 {name}"
 
 #: ../../apps/room/src/features/home/join-card.tsx
+#: ../../apps/room/src/features/home/no-room-screen.tsx
 msgid "There is no room at /room/{free}."
 msgstr "/room/{free} 没有房间。"
 
 #: ../../apps/room/src/features/home/join-card.tsx
+#: ../../apps/room/src/features/home/no-room-screen.tsx
 msgid "Start a new room"
 msgstr "开一个新房间"
 
@@ -85,7 +88,12 @@ msgstr "打开房间，分享链接，开始估算。无需账号。"
 msgid "Pinned"
 msgstr "已置顶"
 
+#: ../../apps/room/src/features/home/no-room-screen.tsx
+msgid "Go to your rooms"
+msgstr "前往你的房间"
+
 #: ../../apps/room/src/features/home/join-card.tsx
+#: ../../apps/room/src/features/home/no-room-screen.tsx
 msgid "Create the room {free}"
 msgstr "创建房间 {free}"
 
@@ -131,6 +139,10 @@ msgstr "新房间"
 msgid "This room"
 msgstr "当前房间"
 
+#: ../../apps/room/src/features/home/no-room-screen.tsx
+msgid "No room here"
+msgstr "这里没有房间"
+
 #: ../../apps/room/src/features/home/join-card.tsx
 msgid "Link, number or name"
 msgstr "链接、编号或名称"
@@ -145,5 +157,6 @@ msgstr "切换房间"
 
 #: ../../apps/room/src/features/home/create-card.tsx
 #: ../../apps/room/src/features/home/join-card.tsx
+#: ../../apps/room/src/features/home/no-room-screen.tsx
 msgid "The room could not be created. Check your connection and try again."
 msgstr "无法创建房间。请检查网络连接后重试。"
