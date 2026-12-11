@@ -98,7 +98,9 @@ export const labA = {
       question: 'Who holds the cards before the reveal, then?',
       answer: `Only the server. It keeps names and unrevealed votes for ${privacyFacts.snapshotTtl.words} after the room's last event. Run it on your own server and nobody else holds them.`,
     },
-    ...landing.questions,
+    // The champion's list took two more questions after the jury (the install one at 2, who sees the votes at 4,
+    // docs/v9/evidence/landing-round-1.md); A keeps the three it was judged with.
+    ...landing.questions.filter((_, at) => at !== 2 && at !== 4),
   ],
   close: {
     title: 'Your next estimate starts here.',
