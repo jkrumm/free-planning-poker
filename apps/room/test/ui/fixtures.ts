@@ -428,7 +428,7 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
     // No timer runs, so nothing moves under a screenshot; the address field's lookup waits on one, so there they do.
     // A tip comes after its delay, and an address's answer likewise: those states run on the page's timers.
     timers:
-      state.feature === 'address' || state.feature === 'rail' || state.name === 'bar-tip'
+      state.feature === 'address' || state.feature === 'rail'
         ? {
             now: () => now,
             setTimeout: (run, ms) => window.setTimeout(run, ms),

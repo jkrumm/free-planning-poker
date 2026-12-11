@@ -1,9 +1,9 @@
 import { useLingui } from '@lingui/react/macro'
 import { Button } from 'basalt-ui/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from 'basalt-ui/ui/popover'
+import { RichTooltip } from 'basalt-ui/ui/tooltip'
 import { ChevronsUpDown } from 'lucide-react'
 import { useState } from 'react'
-import { BarTip } from '../../shell/bar-tip.tsx'
 import { deferred } from '../../shell/deferred.tsx'
 import { useRoomContext } from '../../shell/room-context.tsx'
 
@@ -16,7 +16,7 @@ export function Switcher() {
   const { slug, view } = useRoomContext()
   const [open, setOpen] = useState(false)
   return (
-    <BarTip name={t`Switch room`} line={t`Jump to another room of this device`}>
+    <RichTooltip title={t`Switch room`} description={t`Jump to another room of this device`}>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           render={
@@ -36,6 +36,6 @@ export function Switcher() {
           </div>
         </PopoverContent>
       </Popover>
-    </BarTip>
+    </RichTooltip>
   )
 }

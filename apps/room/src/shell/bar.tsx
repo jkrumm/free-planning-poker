@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { BarTitle } from 'basalt-ui/page'
 import { Button } from 'basalt-ui/ui/button'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from 'basalt-ui/ui/menu'
+import { RichTooltip } from 'basalt-ui/ui/tooltip'
 import {
   CircleQuestionMark,
   Command,
@@ -12,7 +13,6 @@ import {
   Settings,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { BarTip } from './bar-tip.tsx'
 import type { HeaderSlot } from './feature.ts'
 import { contributions, useFeatures } from './registry.ts'
 import { useMaybeRoomContext, useRoomContext } from './room-context.tsx'
@@ -23,7 +23,7 @@ export function HomeButton() {
   const { t } = useLingui()
   const leaveForHome = useMaybeRoomContext()?.leaveForHome ?? null
   return (
-    <BarTip name={t`Your rooms`} line={t`All the rooms on this device`}>
+    <RichTooltip title={t`Your rooms`} description={t`All the rooms on this device`}>
       <Button
         shape="icon"
         variant="ghost"
@@ -45,7 +45,7 @@ export function HomeButton() {
       >
         <LayoutGrid aria-hidden />
       </Button>
-    </BarTip>
+    </RichTooltip>
   )
 }
 
@@ -83,7 +83,7 @@ export function Help(props: {
   const { t } = useLingui()
   const { feedback } = props
   return (
-    <BarTip name={t`Help`} line={t`Shortcuts and feedback`} shortcut="?">
+    <RichTooltip title={t`Help`} description={t`Shortcuts and feedback`} shortcut="?">
       <Menu>
         <MenuTrigger
           render={<Button shape="icon" variant="ghost" aria-label={t`Help`} data-testid="help" />}
@@ -111,7 +111,7 @@ export function Help(props: {
           )}
         </MenuContent>
       </Menu>
-    </BarTip>
+    </RichTooltip>
   )
 }
 
@@ -142,7 +142,7 @@ export function RoomBar(props: {
         {/* Below 700 px an open room is the phone frame, so this bar stands over status screens only. */}
         <StatusChip steady={!props.narrow} />
         {props.settings ? (
-          <BarTip name={t`Settings`} line={t`The room and this device`} shortcut="S">
+          <RichTooltip title={t`Settings`} description={t`The room and this device`} shortcut="S">
             <Button
               shape="icon"
               variant="ghost"
@@ -152,7 +152,7 @@ export function RoomBar(props: {
             >
               <Settings aria-hidden />
             </Button>
-          </BarTip>
+          </RichTooltip>
         ) : null}
         {props.narrow ? (
           <Menu>
