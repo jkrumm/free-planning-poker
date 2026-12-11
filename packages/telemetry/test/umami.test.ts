@@ -8,6 +8,9 @@ const FORBIDDEN =
 
 const EVENTS = [
   'landing_cta',
+  'demo_round_done',
+  'demo_skip_to_room',
+  'article_cta',
   'room_created',
   'room_joined',
   'invite_copied',
@@ -75,6 +78,12 @@ describe('the registry of Umami events', () => {
     expect(freeProperties({ planted: { note: ['a free sentence'] } })).toEqual(['planted.note'])
     expect(freeProperties({ planted: { note: String } })).toEqual(['planted.note'])
     expect(freeProperties({ planted: { flag: 'boolean', kind: ['a', 'b-c', '2-4'] } })).toEqual([])
+  })
+
+  test('the demo events carry nothing, and an article names its kind of page from a closed list', () => {
+    expect(UMAMI.demo_round_done).toEqual({})
+    expect(UMAMI.demo_skip_to_room).toEqual({})
+    expect(UMAMI.article_cta).toEqual({ page_type: ['guide', 'glossary', 'vs', 'blog', 'docs'] })
   })
 
   test('an event inside a room names its activity', () => {

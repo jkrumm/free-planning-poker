@@ -20,6 +20,22 @@ const RECENT = readFileSync(
 )
 const NOW = 1_800_000_000_000
 
+/** Stands in for Umami's script and returns every call the page makes to it, in order. */
+async function recordUmami(page: Page): Promise<unknown[][]> {
+  const calls: unknown[][] = []
+  await page.exposeFunction('recordTrack', (event: string, data: unknown) =>
+    calls.push([event, data]),
+  )
+  await page.addInitScript(() => {
+    const host = window as unknown as {
+      umami: unknown
+      recordTrack: (event: string, data: unknown) => void
+    }
+    host.umami = { track: (event: string, data: unknown) => host.recordTrack(event, data) }
+  })
+  return calls
+}
+
 const joinLink = (page: Page) => page.getByText('Have an invite? Join a room', { exact: true })
 
 /** The hero's game, and its table as the wide layout draws it (the page is 1280 px wide). */
@@ -93,12 +109,14 @@ test.describe('motion', () => {
   }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.clock.install()
+    const calls = await recordUmami(page)
     await serve(page, away)
     await page.goto(`${origin}/`)
     await wake(page)
     await heroHydrated(page)
     await card(page, '1').click()
     await expect(card(page, '1')).toHaveAttribute('aria-pressed', 'true')
+    expect(calls).toEqual([])
     // The bots vote within 1.2 s, the countdown takes 2 s, the cards turn and gather on the agreement.
     await page.clock.runFor(6_000)
     await expect(game(page)).toHaveAttribute('data-step', 'outcome')
@@ -109,10 +127,12 @@ test.describe('motion', () => {
       'href',
       '/room/new',
     )
+    expect(calls).toEqual([['demo_round_done', {}]])
     // The table's own next step opens the next topic, fresh.
     await game(page).getByRole('button', { name: 'Next topic' }).click()
     await expect(game(page)).toHaveAttribute('data-topic', '1')
     await expect(game(page)).toHaveAttribute('data-step', 'voting')
+    expect(calls).toHaveLength(1)
   })
 
   test('a split, then the vote again the room offers: the bots meet on 8 and the topic is decided', async ({
@@ -229,27 +249,21 @@ test.describe('Back to', () => {
 })
 
 test('one landing_cta per click, with where it was and which way it took', async ({ page }) => {
-  const calls: unknown[][] = []
-  await page.exposeFunction('recordTrack', (event: string, data: unknown) =>
-    calls.push([event, data]),
-  )
-  await page.addInitScript(() => {
-    const host = window as unknown as {
-      umami: unknown
-      recordTrack: (event: string, data: unknown) => void
-    }
-    host.umami = { track: (event: string, data: unknown) => host.recordTrack(event, data) }
-  })
+  const calls = await recordUmami(page)
   await page.clock.install({ time: NOW })
   await page.addInitScript((value) => window.localStorage.setItem('fpp:v9:recent', value), RECENT)
   await serve(page, away)
-  const click = async (act: () => Promise<void>, expected: unknown) => {
+  const click = async (
+    act: () => Promise<void>,
+    expected: unknown,
+    ...then: readonly unknown[][]
+  ) => {
     await page.goto(`${origin}/`)
     await page.waitForLoadState('networkidle')
     calls.length = 0
     await act()
     await page.waitForURL((url) => url.pathname !== '/')
-    expect(calls).toEqual([['landing_cta', expected]])
+    expect(calls).toEqual([['landing_cta', expected], ...then])
   }
   await click(
     () => page.locator('[data-ways]').getByRole('link', { name: 'Start planning' }).click(),
@@ -276,6 +290,7 @@ test('one landing_cta per click, with where it was and which way it took', async
         .getByRole('link', { name: 'Skip the round: start a real table' })
         .click(),
     { location: 'hero', way: 'start' },
+    ['demo_skip_to_room', {}],
   )
   await click(
     async () => {
