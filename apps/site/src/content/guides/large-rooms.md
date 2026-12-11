@@ -2,6 +2,7 @@
 title: How do you run planning poker with 10 to 30 people?
 description: "One room holds up to 30 players. What Free Planning Poker does with that many seats, and how to run the session so the group does not wait on one person."
 published: 2026-11-22
+figure: agreement
 updated: 2026-12-09
 draft: false
 questions:

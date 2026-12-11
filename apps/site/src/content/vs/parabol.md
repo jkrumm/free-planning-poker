@@ -5,6 +5,7 @@ published: 2026-11-22
 updated: 2026-12-11
 draft: false
 checked: 2026-12-11
+verdict: "Free Planning Poker is fast estimation with no setup and nothing to count; take Parabol if the estimates must flow into Jira, GitHub or GitLab, or your team wants retrospectives in the same tool."
 tool:
   name: "Parabol"
   url: "https://www.parabol.co/"

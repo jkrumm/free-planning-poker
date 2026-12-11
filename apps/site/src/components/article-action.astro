@@ -1,0 +1,12 @@
+---
+import { buttonVariants } from 'basalt-ui/ui/button'
+import { strings } from '../strings.en.ts'
+
+// The next step an article offers: drawn after its first section and again under its text (SiteArticle's `action`), a link into
+// the room, which `article_cta` counts like the header's (src/scripts/article-cta.ts).
+---
+
+<div class="flex flex-wrap items-center justify-between gap-4 rounded-card bg-card-face p-5">
+  <p class="m-0 text-md font-semibold text-foreground">{strings.article.action}</p>
+  <a href={strings.start.href} class={buttonVariants({ variant: 'primary', size: 'sm' })}>{strings.start.text}</a>
+</div>

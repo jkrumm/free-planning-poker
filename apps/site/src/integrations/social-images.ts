@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import type { AstroIntegration } from 'astro'
 import { renderSocialImage } from '../lib/social-image.ts'
 import { siteOrigin } from '../lib/site.ts'
-import { cropOf, hasThumbnail, socialImageSize, thumbnailPaths } from '../lib/social.ts'
+import { cropOf, socialImageSize } from '../lib/social.ts'
 import { strings } from '../strings.en.ts'
 
 const entities: Record<string, string> = {
@@ -68,23 +68,9 @@ export function socialImages(): AstroIntegration {
           const drawn = title.startsWith(strings.titlePrefix)
             ? title.slice(strings.titlePrefix.length)
             : title
-          const page = `/${rel.replace(/\.html$/, '')}`
-          const cards = hasThumbnail(page)
-            ? (['light', 'dark'] as const).map((scheme) => ({
-                url: new URL(thumbnailPaths(page)[scheme], siteOrigin).href,
-                size: socialImageSize,
-                scheme,
-                card: true,
-              }))
-            : []
-          for (const { url, size, scheme, card } of [
-            { url: image, size: socialImageSize, scheme: 'light' as const, card: false },
-            ...articleImages(html, rel).map((crop) => ({
-              ...crop,
-              scheme: 'light' as const,
-              card: false,
-            })),
-            ...cards,
+          for (const { url, size } of [
+            { url: image, size: socialImageSize },
+            ...articleImages(html, rel),
           ]) {
             const link = new URL(url)
             if (link.origin !== siteOrigin)
@@ -98,8 +84,6 @@ export function socialImages(): AstroIntegration {
                 title: drawn,
                 description,
                 size,
-                scheme,
-                card,
               }),
             )
             count += 1

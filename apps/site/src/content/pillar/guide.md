@@ -4,6 +4,7 @@ heading: "Planning poker: how it works and how to run it"
 description: "How planning poker works: the steps of a round, decks and story points, what a wide spread means, remote and large teams, and the mistakes to avoid."
 published: 2026-11-22
 updated: 2026-12-09
+verdict: "Everyone picks a card in private, all reveal at once, and the gap starts the talk."
 questions:
   - question: What is planning poker?
     answer: "A way for a team to estimate work together. Everyone picks a card in private, all cards are revealed at the same moment, and the team talks about the gap between the lowest and the highest card before it settles on one value."
@@ -18,6 +19,8 @@ questions:
 ---
 
 Planning poker is a way for a team to estimate work together. Everyone picks a card in private, the cards turn over at the same moment, and the team talks about the gap. The talk is the point. The number that comes out is a by-product you can plan with.
+
+<!-- figure:split -->
 
 Teams also call it scrum poker. The [Scrum Guide](https://scrumguides.org/scrum-guide.html) names no estimation method. It says that the developers who will do the work are responsible for the sizing.
 
@@ -98,6 +101,10 @@ The spread is the distance between the lowest and the highest card. A narrow one
 Do not average it away. Between a 5 and a 13, calling the item an 8 feels fair and [throws away the disagreement](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker) before anyone has learned why it was there.
 
 In Free Planning Poker the cards turn over at their seats, and the middle of the table shows the average of the cards that stand for a number. Read the Result card before that figure: it counts the votes per card, marks the lowest and the highest, and lists who played what. When everyone agrees, the cards gather into one stack.
+
+<!-- figure:result -->
+
+<!-- figure:agreement -->
 
 ## Remote planning poker
 

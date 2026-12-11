@@ -5,6 +5,7 @@ published: 2026-11-22
 updated: 2026-12-11
 draft: false
 checked: 2026-12-11
+verdict: "Free Planning Poker opens a room for every refinement without counting them; take PlanningPoker.live if you estimate inside a video call or write estimates back to Jira or Linear, and open few rooms."
 tool:
   name: "PlanningPoker.live"
   url: "https://planningpoker.live/"

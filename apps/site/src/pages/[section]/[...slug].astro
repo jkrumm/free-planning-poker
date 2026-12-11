@@ -2,12 +2,12 @@
 import { render } from 'astro:content'
 import type { GetStaticPaths } from 'astro'
 import ArticleFrame from '../../components/article-frame.astro'
+import ArticleVerdict from '../../components/article-verdict.astro'
 import CardNav from '../../components/card-nav.astro'
 import IndexFrame from '../../components/index-frame.astro'
 import LinkCards, { type LinkCard } from '../../components/link-cards.astro'
 import { SitePostList, type SitePost } from 'basalt-ui/static'
 import ReadingBand from '../../components/reading-band.astro'
-import Related from '../../components/related.astro'
 import Article from '../../components/schema/article.astro'
 import DefinedTerm from '../../components/schema/defined-term.astro'
 import DefinedTermSet from '../../components/schema/defined-term-set.astro'
@@ -17,8 +17,9 @@ import Questions from '../../components/schema/questions.astro'
 import type { VsData } from '../../lib/entry-schema.ts'
 import { pillarEntry, sectionEntries, sections, visibleEntry } from '../../lib/entries.ts'
 import { guideClusters } from '../../lib/entry-schema.ts'
+import { figureCover } from '../../lib/figures.ts'
 import { readingMinutes } from '../../lib/reading-time.ts'
-import { cardPicture } from '../../lib/social.ts'
+import { relatedPosts } from '../../lib/related-posts.ts'
 import { strings } from '../../strings.en.ts'
 
 const glossaryIndex = {
@@ -83,7 +84,7 @@ const guideCards: LinkCard[] = [
 ]
 const order: readonly string[] = guideClusters
 const rank = (id: string) => order.indexOf(id) + 1 || order.length + 1
-// The index of a section: a glossary's terms as cards; the guides and the comparisons as post lists with their pictures, the guide's own first.
+// The index of a section: a glossary's terms as cards; the guides as post cards with the picture of the room that opens each, the guide's own first, and the comparisons as text cards (a comparison opens with its table).
 const glossaryCards: LinkCard[] = entries.map((item) => ({
   href: `/glossary/${item.id}`,
   title: item.data.title,
@@ -98,7 +99,7 @@ const guidePosts: SitePost[] =
           title: pillar.data.title,
           description: pillar.data.description,
           meta: `${strings.article.startHere} · ${minutes(pillar.body)}`,
-          image: cardPicture('/guide'),
+          image: figureCover('split'),
         },
         ...entries
           .toSorted((a, b) => rank(a.id) - rank(b.id))
@@ -106,8 +107,9 @@ const guidePosts: SitePost[] =
             href: `/guides/${item.id}`,
             title: item.data.title,
             description: item.data.description,
-            meta: item.data.draft ? `${strings.article.draft} · ${minutes(item.body)}` : minutes(item.body),
-            image: cardPicture(`/guides/${item.id}`),
+            meta: minutes(item.body),
+            tags: item.data.draft ? [strings.article.draft] : undefined,
+            image: item.data.figure ? figureCover(item.data.figure) : undefined,
           })),
       ]
     : []
@@ -117,17 +119,13 @@ const vsPosts: SitePost[] =
         href: `/vs/${item.id}`,
         title: item.data.title,
         description: item.data.description,
-        meta: [
-          item.data.draft ? strings.article.draft : undefined,
-          strings.vs.checked.replace('{day}', isoDay((item.data as VsData).checked)),
-        ]
-          .filter(Boolean)
-          .join(' · '),
-        image: cardPicture(`/vs/${item.id}`),
+        meta: strings.vs.checked.replace('{day}', isoDay((item.data as VsData).checked)),
+        tags: item.data.draft ? [strings.article.draft] : undefined,
       }))
     : []
 const vs = section === 'vs' && entry ? (entry.data as VsData) : undefined
 // A comparison is mostly its table, which is frontmatter: its cells are read too.
+const relatedList = vs && entry ? await relatedPosts({ section: 'vs', id: entry.id, tool: vs.tool }) : undefined
 const readBody = [entry?.body ?? '', ...(vs?.facts.flatMap((fact) => [fact.claim, fact.ours]) ?? [])].join(' ')
 ---
 
@@ -158,10 +156,14 @@ const readBody = [entry?.body ?? '', ...(vs?.facts.flatMap((fact) => [fact.claim
         body={readBody}
         headings={rendered.headings}
         section={section}
+        action
+        figure={entry.data.figure}
+        related={relatedList}
       >
         {
           vs && (
             <>
+              <ArticleVerdict>{vs.verdict}</ArticleVerdict>
               <p>
                 <strong>{strings.vs.checked.replace('{day}', isoDay(vs.checked))}.</strong>{' '}
                 {strings.vs.checkedNote.replaceAll('{tool}', vs.tool.name)}
@@ -172,11 +174,14 @@ const readBody = [entry?.body ?? '', ...(vs?.facts.flatMap((fact) => [fact.claim
         }
         <rendered.Content />
         <Questions questions={entry.data.questions} />
-        <ReadingBand slot="end">
-          {section === 'glossary' && <CardNav label={strings.relatedTerms} cards={related} />}
-          {(section === 'glossary' || section === 'guides') && <CardNav label={strings.inTheGuide} cards={guideCards} />}
-          {vs && <Related section="vs" id={entry.id} tool={vs.tool} />}
-        </ReadingBand>
+        {
+          (section === 'glossary' || section === 'guides') && (
+            <ReadingBand slot="end">
+              {section === 'glossary' && <CardNav label={strings.relatedTerms} cards={related} />}
+              <CardNav label={strings.inTheGuide} cards={guideCards} />
+            </ReadingBand>
+          )
+        }
       </ArticleFrame>
     </Base>
   ) : section === 'glossary' ? (
@@ -205,7 +210,7 @@ const readBody = [entry?.body ?? '', ...(vs?.facts.flatMap((fact) => [fact.claim
   ) : (
     <Base title={strings.sectionNames.guides} description={strings.article.guidesDescription} article>
       <IndexFrame title={strings.article.guidesHeading} lead={strings.article.guidesDescription}>
-        <SitePostList layout="cards" label={strings.article.guidesHeading} posts={guidePosts} headingLevel={2} />
+        <SitePostList layout="cards" featured label={strings.article.guidesHeading} posts={guidePosts} headingLevel={2} />
       </IndexFrame>
     </Base>
   )

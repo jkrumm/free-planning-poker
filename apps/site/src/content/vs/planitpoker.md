@@ -5,6 +5,7 @@ published: 2026-11-22
 updated: 2026-12-11
 draft: false
 checked: 2026-12-11
+verdict: "Free Planning Poker seats 8 to 30 players at no cost; take PlanITpoker if your team is under 7, you import from Jira XML, or you need a room with no player limit and will pay for it."
 tool:
   name: "PlanITpoker"
   url: "https://planitpoker.com/"

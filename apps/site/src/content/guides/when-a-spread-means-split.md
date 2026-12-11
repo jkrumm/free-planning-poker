@@ -2,6 +2,7 @@
 title: When does a spread in planning poker mean the story should be split?
 description: "A wide spread is information, not a failure. Three signs that a story should be split instead of voted on again, and what Free Planning Poker shows at the reveal."
 published: 2026-11-22
+figure: split
 updated: 2026-12-09
 draft: false
 questions:

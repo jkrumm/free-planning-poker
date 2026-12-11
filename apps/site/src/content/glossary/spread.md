@@ -2,6 +2,7 @@
 title: Spread
 description: "The spread is the range between the lowest and the highest card in a round, and the most useful output of planning poker."
 published: 2026-11-22
+figure: split
 updated: 2026-12-09
 draft: false
 guide: when-a-spread-means-split

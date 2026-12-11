@@ -1,0 +1,22 @@
+---
+import { SitePicture } from 'basalt-ui/static'
+import { figureSizes, figureSrc, type FigureId } from '../lib/figures.ts'
+import { strings } from '../strings.en.ts'
+
+interface Props {
+  id: FigureId
+}
+
+const { id } = Astro.props
+const { width, height } = figureSizes[id]
+const file = (scheme: 'light' | 'dark') => ({ src: figureSrc(id, scheme), width, height })
+// A picture of the real room in both schemes: the page's scheme shows one file and only that file is fetched. The alt names
+// what the picture shows and the text around it says why, so there is no caption: the guide's page has little of its HTML budget left.
+---
+
+<SitePicture
+  alt={strings.article.figures[id]}
+  light={file('light')}
+  dark={file('dark')}
+  className={id === 'result' ? 'my-8 max-w-sm overflow-clip rounded-card border border-border' : 'my-8 overflow-clip rounded-card border border-border'}
+/>

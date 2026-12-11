@@ -2,6 +2,7 @@
 title: What is new in 9.0.0
 description: What changes in Free Planning Poker 9.0.0 for someone who already uses version 1.
 published: 2026-11-22
+figure: split
 draft: true
 ---
 

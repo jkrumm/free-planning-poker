@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { strings } from '../src/strings.en.ts'
-import { allOutputs, listFiles, outputRoot, readText, type Output } from './output.ts'
+import { allOutputs, listFiles, outputRoot, readText, realOutputs, type Output } from './output.ts'
 
 // Every article (the guide and each entry): the byline under its h1 (and its lead, where it has one), and "On this page" at
 // four or more h2.
@@ -20,7 +20,43 @@ async function articlesOf(output: Output): Promise<[file: string, article: strin
   return found
 }
 
+// The pages that lead into the room: every article but the documentation, whose readers are in it already.
+const leadsIntoRoom = /^(?:guide|(?:guides|glossary|vs|blog)\/[^/]+)\.html$/
+
 describe.each(allOutputs)('articles, build %s', (output) => {
+  test.skipIf(!realOutputs.includes(output))(
+    'every article that leads into the room offers it after its first section and again at its end, with a figure or a table',
+    async () => {
+      const articles = (await articlesOf(output)).filter(([rel]) => leadsIntoRoom.test(rel))
+      expect(articles.length).toBeGreaterThan(0)
+      for (const [rel, article] of articles) {
+        const actions = article.split('data-slot="article-action"').slice(1)
+        // A body of one section draws its action once, at the end.
+        const sections = [...article.matchAll(/<h2[^>]*\sid="[^"]+"/g)].length
+        expect(actions, rel).toHaveLength(sections >= 2 ? 2 : 1)
+        for (const action of actions)
+          expect(action.slice(0, 1200), rel).toContain(`href="${strings.start.href}"`)
+        expect(article, rel).toMatch(/data-slot="site-picture"|<table[\s>]/)
+      }
+    },
+  )
+
+  test('every picture of the room an article shows is a file of the build, in both schemes', async () => {
+    const root = outputRoot(output)
+    const files = new Set(await listFiles(root))
+    for (const [rel, article] of await articlesOf(output)) {
+      for (const [, src] of article.matchAll(/\ssrc="(\/figures\/[^"]+)"/g))
+        expect(files.has(src!.slice(1)), `${rel}: ${src}`).toBe(true)
+      const names = new Set(
+        [...article.matchAll(/\ssrc="\/figures\/([a-z]+)-(?:light|dark)\.webp"/g)].map((m) => m[1]),
+      )
+      for (const name of names) {
+        expect(article, rel).toContain(`/figures/${name}-light.webp`)
+        expect(article, rel).toContain(`/figures/${name}-dark.webp`)
+      }
+    }
+  })
+
   test('every article h1 is followed by its byline: the author, the date and the reading time', async () => {
     const articles = await articlesOf(output)
     expect(articles.map(([rel]) => rel)).toContain('guide.html')
