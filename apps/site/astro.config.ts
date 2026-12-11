@@ -4,7 +4,6 @@ import sitemap from '@astrojs/sitemap'
 import { basaltAstro, basaltShiki } from 'basalt-ui/astro'
 import { defineConfig } from 'astro/config'
 import { edgeHeaders } from './src/integrations/headers.ts'
-import { interactionDirective } from './src/integrations/interaction.ts'
 import { searchIndex } from './src/integrations/search-index.ts'
 import { socialImages } from './src/integrations/social-images.ts'
 import { join } from 'node:path'
@@ -33,7 +32,7 @@ export default defineConfig({
   // Astro 7 defaults to 'jsx', which removes the space in "a <em>b</em>". 'true' collapses white space to one space.
   compressHTML: true,
   // A CSS module's class is a short hash, not its name, file and line: the landing page names about a hundred of them
-  // and its HTML has 12 kB gzip outside its islands (test/budget.site.test.ts).
+  // and its HTML has 12.5 kB gzip outside its islands (test/budget.site.test.ts).
   vite: { css: { modules: { generateScopedName: '_[hash:base64:6]' } } },
   // Code colours follow the scheme with no script: basalt's two Shiki themes, picked by the prose sheet.
   markdown: { shikiConfig: basaltShiki },
@@ -54,8 +53,6 @@ export default defineConfig({
     searchIndex(),
     // _headers for Workers static assets: noindex on every path of the beta build, and on the twins and llms.txt of production (docs/shipping.md, Site).
     edgeHeaders(target),
-    // client:interaction: the landing page's product shots hydrate when a visitor reaches for one.
-    interactionDirective(),
   ],
   i18n: {
     // The landing page's addresses (src/data/landing-languages.ts).

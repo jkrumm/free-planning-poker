@@ -6,7 +6,7 @@ import { parseChangelog } from '../lib/changelog.ts'
 import { strings } from '../strings.en.ts'
 
 // The newest five releases, with their compare links. Older releases are one click away on GitHub, because the
-// full changelog would outgrow the page budget (12 kB gzip, apps/site/AGENTS.md).
+// full changelog would outgrow the page budget (12.5 kB gzip, apps/site/AGENTS.md).
 const shownReleases = 5
 const releases = parseChangelog(changelog).slice(0, shownReleases)
 ---
