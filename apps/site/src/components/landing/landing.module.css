@@ -51,7 +51,8 @@
   text-wrap: balance;
 }
 
-/* On a phone the headline is small enough that the action and the table stand in the first screen under it. */
+/* On a phone the headline is small enough that the action and the table stand in the first screen under it. No type
+   token stands between this one and --text-hero (basalt-ui issue_6855). */
 .title {
   font-size: var(--basalt-text-display);
   line-height: var(--basalt-text-display-lh);

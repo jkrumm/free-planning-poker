@@ -108,7 +108,7 @@ export const allowlist: readonly AllowedScript[] = [
     {
       match: `${page}: <script type="module" src="/_astro/page.astro_astro_type_script_index_0_lang.`,
       reason:
-        'v9-site-landing: the ways in (src/components/landing/ways.client.ts): the join field opens the room it names or says what to type, Back to lists the last rooms of this device, and each way counts one landing_cta. Without it the join form goes to /room and Back to is a link to /room.',
+        'v9-site-landing: the ways in (src/components/landing/ways.client.ts): the join field opens the room it names or says what to type, Back to lists the last rooms of this device, and each way counts one landing_cta. Without it the join form goes to /room and Back to stays hidden.',
     },
   ]),
   {
