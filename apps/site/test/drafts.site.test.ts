@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { canonicalOf, listFiles, metaOf, outputRoot, readText } from './output.ts'
+import { canonicalOf, listFiles, metaOf, outputRoot, readText, realOutputs } from './output.ts'
 
 const draftPage = 'guides/draft-guide.html'
 const productionRoot = outputRoot('fixture-production')
@@ -59,5 +59,35 @@ describe('beta build of the fixture content', () => {
   test('the lists show the draft, marked', async () => {
     expect(await readText(betaRoot, 'guides.html')).toContain('href="/guides/draft-guide"')
     expect(await listFiles(betaRoot)).toContain('glossary/draft-term.html')
+  })
+})
+
+// The landing challengers (plan rows land-fpp-a, land-fpp-b) live on the beta host only, outside every index.
+describe('the lab challengers', () => {
+  test('no production file is under /lab or names it', async () => {
+    for (const output of ['production', 'fixture-production'] as const) {
+      const root = outputRoot(output)
+      const files = await listFiles(root)
+      expect(files.filter((rel) => rel.startsWith('lab/') || rel.startsWith('lab.'))).toEqual([])
+      for (const rel of files) {
+        if (!/\.(?:html|xml|txt|md|json|js|css)$/.test(rel)) continue
+        expect({ rel, named: (await readText(root, rel)).includes('/lab/') }).toEqual({
+          rel,
+          named: false,
+        })
+      }
+    }
+  })
+
+  test('the beta build serves challenger B, noindex and outside the sitemap and llms.txt', async () => {
+    const root = outputRoot('beta')
+    const page = await readText(root, 'lab/b.html')
+    expect(metaOf(page, 'robots')).toBe('noindex, nofollow')
+    expect(await readText(root, 'sitemap-0.xml')).not.toContain('/lab/')
+    expect(await readText(root, 'llms.txt')).not.toContain('/lab/')
+    for (const output of realOutputs) {
+      const home = await readText(outputRoot(output), 'index.html')
+      expect(home).not.toContain('href="/lab')
+    }
   })
 })
