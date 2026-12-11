@@ -20,6 +20,8 @@ const RECENT = readFileSync(
 )
 const NOW = 1_800_000_000_000
 
+const joinLink = (page: Page) => page.getByText('Have an invite? Join a room', { exact: true })
+
 /** The hero's game, and its table as the wide layout draws it (the page is 1280 px wide). */
 const game = (page: Page) => page.locator('[data-hero] [data-game]')
 const card = (page: Page, label: string) =>
@@ -29,6 +31,19 @@ const heroHydrated = (page: Page) =>
   expect(page.locator('[data-hero] astro-island[ssr]')).toHaveCount(0)
 
 test.use({ viewport: { width: 1280, height: 800 } })
+
+test('on a phone the action and a table with its whole hand stand in the first screen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await serve(page, away)
+  await page.goto(`${origin}/`)
+  const hand = page.locator('[data-hero] [data-size="tall"] [data-testid="card"][data-card="8"]')
+  await expect(
+    page.locator('[data-ways]').getByRole('link', { name: 'Start planning' }),
+  ).toBeInViewport()
+  await expect(hand).toBeInViewport({ ratio: 1 })
+})
 
 test('no island loads its code until a visitor reaches it: a pointer over the game, the keyboard on a section', async ({
   page,
@@ -52,14 +67,15 @@ test('no island loads its code until a visitor reaches it: a pointer over the ga
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
-  test('the three ways in are there, and Start planning opens /room/new', async ({ page }) => {
+  test('the ways in are there, and Start planning opens /room/new', async ({ page }) => {
     await serve(page, away)
     await page.goto(`${origin}/`)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    // The quiet link opens the field with no script, and a device with no rooms is offered none.
+    await expect(page.getByLabel('Link, number or name')).toBeHidden()
+    await joinLink(page).click()
     await expect(page.getByLabel('Link, number or name')).toBeVisible()
-    await expect(
-      page.getByRole('link', { name: 'The rooms you opened on this device' }),
-    ).toHaveAttribute('href', '/room')
+    await expect(page.locator('[data-back]')).toBeHidden()
     // The game's table stands in the HTML as the round opens, with a way past it.
     await expect(game(page)).toHaveAttribute('data-step', 'voting')
     await expect(card(page, '5')).toBeVisible()
@@ -161,6 +177,7 @@ test.describe('Join a room', () => {
     test(`${what} opens its room`, async ({ page }) => {
       await serve(page, away)
       await page.goto(`${origin}/`)
+      await joinLink(page).click()
       await page.getByLabel('Link, number or name').fill(input)
       await page.getByRole('button', { name: 'Join room' }).click()
       await expect(page).toHaveURL(`${origin}${path}`)
@@ -169,6 +186,7 @@ test.describe('Join a room', () => {
   test('a wrong input says what to type and opens nothing', async ({ page }) => {
     await serve(page, away)
     await page.goto(`${origin}/`)
+    await joinLink(page).click()
     const field = page.getByLabel('Link, number or name')
     await field.fill('not a room!')
     await page.getByRole('button', { name: 'Join room' }).click()
@@ -205,11 +223,8 @@ test.describe('Back to', () => {
     await page.addInitScript((value) => window.localStorage.setItem('fpp:v9:recent', value), later)
     await serve(page, away)
     await page.goto(`${origin}/`)
-    await expect(page.locator('[data-back-list]')).toBeHidden()
+    await expect(page.locator('[data-back]')).toBeHidden()
     await expect(backLinks(page)).toHaveCount(0)
-    await expect(
-      page.getByRole('link', { name: 'The rooms you opened on this device' }),
-    ).toBeVisible()
   })
 })
 
@@ -264,6 +279,7 @@ test('one landing_cta per click, with where it was and which way it took', async
   )
   await click(
     async () => {
+      await joinLink(page).click()
       await page.getByLabel('Link, number or name').fill('482913')
       await page.getByRole('button', { name: 'Join room' }).click()
     },

@@ -17,7 +17,8 @@ const pages = [
   {
     path: '/',
     file: 'index.html',
-    title: 'Free Planning Poker | Quick & Easy Estimates',
+    // Not v1's words: the home title says what a searcher looks for.
+    title: 'Free Planning Poker Online | No Sign-Up',
     ids: ['features', 'privacy'],
   },
   {

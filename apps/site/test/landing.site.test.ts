@@ -30,8 +30,8 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
     const html = await readText(outputRoot(output), 'index.html')
     const text = textOf(html)
     const expected = [
-      landing.hero.title,
-      landing.hero.description,
+      `${landing.hero.title} ${landing.hero.claim}`,
+      landing.hero.friction,
       landing.game.pick,
       landing.game.skip,
       ...features.flatMap((feature) => [feature.title, feature.text]),
@@ -50,7 +50,22 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
       landing.band.title,
     ])
       expect(html).toMatch(new RegExp(`<h2[^>]*>\\s*${escape(heading)}\\s*</h2>`))
-    expect(html).toMatch(new RegExp(`<h1[^>]*>${escape(landing.hero.title)}</h1>`))
+    const heading = /<h1[^>]*>[\s\S]*?<\/h1>/.exec(html)?.[0] ?? ''
+    expect(textOf(heading).trim()).toBe(`${landing.hero.title} ${landing.hero.claim}`)
+  })
+
+  test('the first screen has one action, joining stays quiet and the facts stand under the table', async () => {
+    const html = await readText(outputRoot(output), 'index.html')
+    // The join field is behind its link, and "Back to" waits for a device that has rooms.
+    expect(html).toMatch(/<details[^>]*data-join[\s\S]*?<summary/)
+    expect(html).toMatch(/<nav[^>]*data-back-rooms[^>]*hidden/)
+    const facts = /<ul[^>]*data-facts[\s\S]*?<\/ul>/.exec(html)?.[0] ?? ''
+    const text = textOf(facts)
+    for (const words of [landing.facts.licence, landing.facts.cookies, landing.facts.languages])
+      expect(text).toContain(words)
+    expect(text).toContain('20,450 users and 170,444 estimates')
+    expect(text).toContain('free-planning-poker.com')
+    expect(html).toContain('<title>Free Planning Poker Online | No Sign-Up</title>')
   })
 
   test('the ways in are in the HTML: Start planning, the join field, and a link to /room', async () => {
