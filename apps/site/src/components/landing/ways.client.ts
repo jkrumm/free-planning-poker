@@ -2,7 +2,7 @@
  * The ways in, wired in the browser (docs/v9/UX.md, The marketing site): the join field opens the room it names or
  * says what to type, "Back to" lists this device's last rooms, and every way in counts one `landing_cta` through the
  * telemetry facade with where it was clicked and which way it took (no slug, no password). Without JavaScript the join
- * form goes to `/room`, where the room's own join field is, and the block shows only its link to `/room`.
+ * form goes to `/room`, where the room's own join field is, and the "Back to" block stays hidden.
  * Astro emits it as a module file the page loads at first paint, sharing the room's value parsers with the islands;
  * it is no island (test/script-allowlist.ts lists it).
  */
