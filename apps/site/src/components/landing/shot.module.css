@@ -1,78 +1,31 @@
 /*
- * A product shot inside its figure (page.astro): the island's root and its stages are the figure's grid items, so the
- * table and the play button line up without a wrapper of their own. A shot of two sizes (the hero, the table) shows
- * the wide one in a wide figure and the standing felt in a narrow one. The phone's table stands in a flat phone.
+ * A product shot inside its figure (page.astro): the island's root and its stage are the figure's grid items, so the
+ * table and the play button line up without a wrapper of their own. The phone's table stands in basalt-ui's
+ * SitePhoneFrame.
  */
 .shot {
   display: contents;
 }
 
-.wide,
-.room,
-.result,
-.phone,
-.felt {
+.felt,
+.card,
+.phone {
   grid-area: shot;
   min-inline-size: 0;
-  padding: calc(var(--basalt-space) * 4);
 }
 
 .felt {
-  padding-block: calc(var(--basalt-space) * 8);
+  padding-block: calc(var(--basalt-space) * 4);
 }
 
-.room,
-.result {
-  padding: calc(var(--basalt-space) * 6);
-}
-
-@container (width < 38rem) {
-  [data-when='wide'] {
-    display: none;
-  }
-
-  .result {
-    padding: calc(var(--basalt-space) * 3);
-  }
-}
-
-@container (width >= 38rem) {
-  [data-when='narrow'] {
-    display: none;
-  }
-}
-
-/*
- * The phone: a body a step darker than the canvas around its screen (380 by 760, at 0.8 in a narrow figure), flat, on
- * the radius scale: the card's radius outside, the inset's on the screen, one space of body between them.
- */
+/* The frame takes its column, up to its own width. */
 .phone {
-  justify-self: center;
-  box-sizing: content-box;
-  inline-size: 380px;
-  margin-block: calc(var(--basalt-space) * 4);
-  padding: var(--basalt-space);
-  border-radius: var(--basalt-radius-card);
-  background: color-mix(in srgb, var(--basalt-ink) 10%, var(--basalt-canvas));
-}
-
-@container (width < 30rem) {
-  .phone {
-    inline-size: calc(380px * 0.8);
-  }
-}
-
-/* The screen keeps a status bar's height above the room, as a phone does, so the room's title clears the corners. */
-.phone > * {
-  overflow: hidden;
-  padding-block-start: calc(var(--basalt-space) * 3);
-  background: var(--basalt-canvas);
-  border-radius: var(--basalt-radius-inset);
+  inline-size: 100%;
 }
 
 .play {
   grid-area: play;
-  align-self: start;
+  justify-self: center;
   display: inline-flex;
   align-items: center;
   gap: calc(var(--basalt-space) * 2);

@@ -36,9 +36,9 @@ const setup = (demo: Demo, seats: number, title: string): ScriptStep => ({
 })
 
 /**
- * One round as the table and the round sections show it: seven people vote one by one, the cards turn on a
- * spread of 3 to 13, the table votes again and agrees on 5, which decides the topic. Frame 0 is the seated table,
- * frames 1 to 7 the votes, 8 the split reveal, 9 the second round, 10 to 16 its votes and 17 the consensus.
+ * One round as the proof section shows it: seven people vote one by one and the cards turn on a spread of 3 to 13.
+ * Frame 0 is the seated table, frames 1 to 7 the votes, 8 the reveal. The captured server messages beside it are this
+ * round (apps/api/test/contract/reveal-capture.ts).
  */
 export const roundScript = (demo: Demo): Script => ({
   seed: 9001,
@@ -58,25 +58,11 @@ export const roundScript = (demo: Demo): Script => ({
       700,
     ),
     { after: 1000, actions: [{ do: 'reveal', seat: 0 }] },
-    { after: 5200, actions: [{ do: 'revote', seat: 0 }] },
-    ...votes(
-      [
-        [2, '5'],
-        [5, '5'],
-        [1, '5'],
-        [0, '5'],
-        [6, '5'],
-        [3, '5'],
-        [4, '5'],
-      ],
-      520,
-    ),
-    { after: 900, actions: [{ do: 'reveal', seat: 0 }] },
   ],
 })
 
-/** Where the frames of `roundScript` stand: the seated table, five votes down, the split reveal, the consensus. */
-export const ROUND_AT = { seated: 0, voting: 5, split: 8, again: 9, agreed: 17 } as const
+/** Where the frames of `roundScript` stand: the seated table and the reveal. */
+export const ROUND_AT = { seated: 0, revealed: 8 } as const
 
 /** The result section: nine people split from 3 to 13, most of them on 8, in a room of its own (another topic). */
 export const resultScript = (demo: Demo): Script => ({

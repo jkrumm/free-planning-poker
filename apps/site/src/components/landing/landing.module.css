@@ -123,28 +123,18 @@
   text-decoration-color: currentColor;
 }
 
-/* A product shot: the table on an inset tray, its caption, and the button that plays it (shot.module.css). */
+/* A product shot: a part of the table and, under it, the button that plays it (shot.module.css). It stands on the page's
+   own canvas with no frame of its own: the table's felt and result card are its surfaces, as in the room. */
 
 .featureShot {
   container-type: inline-size;
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
-    'shot shot'
-    'caption play';
-  gap: calc(var(--basalt-space) * 4) calc(var(--basalt-space) * 6);
+    'shot'
+    'play';
+  gap: calc(var(--basalt-space) * 3);
   margin: 0;
-}
-
-/* A picture of the room stands on the page's own canvas with no frame of its own: the room's bar and result card are
-   its surfaces, as in the room. */
-
-/* The phone holds its picture at the phone's own width, so it never floats in a wide frame. */
-.featureShot[data-shot='phone'] {
-  justify-self: center;
-  inline-size: 100%;
-  max-inline-size: calc(380px + var(--basalt-space) * 10);
 }
 
 /* The hero */
@@ -319,7 +309,7 @@
   display: grid;
   align-items: center;
   gap: calc(var(--basalt-space) * 10);
-  padding-block-start: calc(var(--basalt-space) * 24);
+  padding-block-start: calc(var(--basalt-space) * 16);
 }
 
 .featureCopy {
@@ -328,8 +318,47 @@
   max-inline-size: 34rem;
 }
 
-/* The copy beside the picture, the picture in the wider column whichever side it stands; the result's row runs the
-   width with its copy as one line of two columns over it. */
+/* How to check the claim, in the copy's own voice but smaller. */
+.check {
+  margin: 0;
+  font-size: var(--basalt-text-md);
+  line-height: var(--basalt-text-md-lh);
+  color: var(--basalt-ink);
+  text-wrap: pretty;
+}
+
+/* What the server sent, as the network tab shows it: one message a line, wrapped where the box ends. */
+.wire {
+  display: grid;
+  align-content: center;
+  gap: calc(var(--basalt-space) * 3);
+  min-inline-size: 0;
+}
+
+.wireTitle {
+  margin: 0;
+  font-size: var(--basalt-text-md);
+  font-weight: var(--basalt-weight-strong);
+  color: var(--basalt-ink);
+}
+
+.message {
+  margin: 0;
+  padding: calc(var(--basalt-space) * 4);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-card);
+  font-family: var(--basalt-font-mono);
+  font-size: var(--basalt-text-xs);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+/* The copy beside the picture, the picture in the wider column. The proof's copy runs over its two pictures: the felt
+   and, beside it, what the server sent while it filled. */
 @container (width >= 64rem) {
   .feature {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -349,20 +378,20 @@
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   }
 
-  .feature[data-layout='full'] {
-    grid-template-columns: minmax(0, 1fr);
-    gap: calc(var(--basalt-space) * 10);
+  .feature[data-layout='proof'] {
+    row-gap: calc(var(--basalt-space) * 10);
   }
 
-  .feature[data-layout='full'] > .featureCopy {
+  .feature[data-layout='proof'] > .featureCopy {
+    grid-column: 1 / -1;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     align-items: end;
     column-gap: calc(var(--basalt-space) * 16);
     max-inline-size: none;
   }
 
-  .feature[data-layout='full'] .featureText {
-    max-inline-size: 36rem;
+  .feature[data-layout='proof'] .featureTitle {
+    grid-row: span 2;
   }
 }
 
@@ -378,7 +407,7 @@
 .compare {
   display: grid;
   gap: calc(var(--basalt-space) * 12);
-  padding-block-start: calc(var(--basalt-space) * 24);
+  padding-block-start: calc(var(--basalt-space) * 16);
 }
 
 @container (width >= 64rem) {
@@ -461,7 +490,7 @@
 
 .table {
   inline-size: 100%;
-  min-inline-size: 44rem;
+  min-inline-size: 60rem;
   border-collapse: collapse;
   font-size: var(--basalt-text-sm);
   line-height: var(--basalt-text-sm-lh);
@@ -494,8 +523,14 @@
   color: var(--basalt-ink);
 }
 
+/* Every cell is a link to its source, so the underline stays quiet. */
+.table td a {
+  color: inherit;
+  text-decoration-color: var(--basalt-hairline);
+}
+
 /* Narrow: one block per tool, each cell under its column's name, so no column hides behind a scroll. */
-@container (width < 48rem) {
+@container (width < 64rem) {
   .table {
     min-inline-size: 0;
   }
@@ -522,6 +557,12 @@
     border: 0;
   }
 
+  /* A cell is a link: each stands as high as a finger needs. */
+  .table td a {
+    display: inline-block;
+    padding-block: calc(var(--basalt-space) * 1);
+  }
+
   .table td:empty {
     display: none;
   }
@@ -537,7 +578,7 @@
 .questions {
   display: grid;
   gap: calc(var(--basalt-space) * 10);
-  padding-block-start: calc(var(--basalt-space) * 24);
+  padding-block-start: calc(var(--basalt-space) * 16);
 }
 
 @container (width >= 64rem) {
@@ -605,7 +646,7 @@
   display: grid;
   justify-items: center;
   gap: calc(var(--basalt-space) * 6);
-  padding-block: calc(var(--basalt-space) * 24);
+  padding-block: calc(var(--basalt-space) * 16) calc(var(--basalt-space) * 24);
   text-align: center;
 }
 

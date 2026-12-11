@@ -60,16 +60,21 @@ export const landing = {
   // The product, one part at a time: each with the real part as its picture and one claim.
   features: {
     table: {
-      title: 'Nobody sees a card before the reveal.',
-      text: 'Votes land face down. The server holds every card back until the reveal, so not even the network tab shows one early.',
+      title: 'Nobody sees a vote before the reveal.',
+      text: 'Not even your browser. The server holds every card back, so the messages on the wire carry no card until the reveal.',
+      // The two server messages beside the table (src/data/reveal-capture.json); {count} is filled in by the page.
+      proof: {
+        before: 'Before the reveal: a vote names the seat, never the card',
+        more: 'and {count} more, one per vote',
+        after: 'At the reveal: every card at once',
+        check:
+          'Check it: open a room in two windows, open the developer tools of one, pick the socket /api/ws/… under Network and read what arrives while the other votes.',
+        captured: 'Captured from a local room by this script',
+      },
     },
     result: {
       title: 'The spread is the first thing you read.',
       text: 'The result builds beside the table: how the votes fall, how far apart they are, and who voted what.',
-    },
-    round: {
-      title: 'Agreement decides the topic by itself.',
-      text: 'Matching cards gather into one stack, and the next topic is up. A split is one click from the next round.',
     },
     phone: {
       title: 'Your cards sit under your thumb.',
@@ -109,35 +114,83 @@ export const landing = {
   compare: {
     heading: 'Where the free plans stop.',
     caption: 'Free plans compared',
-    columns: { tool: 'Tool', free: 'Free plan', ahead: 'Ahead of us on' },
-    ours: {
-      free: '30 players a room, no cap on rounds or rooms',
+    columns: {
+      tool: 'Tool',
+      account: 'Account',
+      rounds: 'Rounds',
+      ads: 'Ads',
+      cookies: 'Cookies',
+      seats: 'People a room',
+      ahead: 'Ahead of us on',
     },
-    // One row per comparison page (src/content/vs), shown only in a build that shows that page. The facts are its
-    // facts, with their sources there; change them together.
+    ours: {
+      account: 'None',
+      rounds: 'No cap',
+      ads: 'None',
+      cookies: 'We set none',
+      seats: '30 players',
+    },
+    // One row per comparison page (src/content/vs), shown only in a build that shows that page. Each cell is the fact
+    // of that page that names its column, with its source; change them together.
     tools: {
       kollabe: {
-        free: '10 people a room, 4 meetings a month',
+        account: 'None to join',
+        rounds: '4 meetings a month',
+        ads: 'No ads',
+        cookies: 'Yes, Microsoft Clarity',
+        seats: '10',
         ahead: 'Jira, GitHub, Azure DevOps, Linear',
       },
       parabol: {
-        free: '2 teams, 10 meetings a month',
-        ahead: 'Jira, GitHub, GitLab, retros',
+        account: 'Sign-up to start',
+        rounds: '10 meetings a month',
+        ads: 'Not stated',
+        cookies: 'Yes, third-party tracking',
+        seats: 'Unlimited users',
+        ahead: 'Jira, GitHub, GitLab',
       },
       planitpoker: {
-        free: '7 participants',
+        account: 'Optional',
+        rounds: 'No cap',
+        ads: 'Not stated',
+        cookies: 'Session cookies',
+        seats: '7',
         ahead: 'No player cap, on Premium',
       },
       'planning-poker-online': {
-        free: '9 rounds and 5 issues a game',
-        ahead: 'No player cap, Linear',
+        account: 'None',
+        rounds: '9 rounds a game',
+        ads: 'Not stated',
+        cookies: 'Yes, with a banner',
+        seats: 'Unlimited',
+        ahead: 'Linear, Jira plugin',
       },
       'planningpoker-live': {
-        free: '1 credit a room, 5 credits to start',
+        account: 'None',
+        rounds: '1 credit a room',
+        ads: 'On starter credits',
+        cookies: 'Yes, Google Analytics',
+        seats: 'Unlimited',
         ahead: 'Zoom, Teams, Meet, Webex apps',
       },
+      scrumpokerplay: {
+        account: 'None',
+        rounds: 'No cap stated',
+        ads: 'Not stated',
+        cookies: 'A cookie per room',
+        seats: '50',
+        ahead: 'Team chat',
+      },
+      theplanningpoker: {
+        account: 'None',
+        rounds: 'No cap',
+        ads: 'Not stated',
+        cookies: 'Google Analytics, if accepted',
+        seats: '30, watchers included',
+        ahead: 'Titles after a session',
+      },
     },
-    footnote: "Read on {day} on each tool's own pages.",
+    footnote: 'Each cell links the page it was read from, on {day}.',
   },
   questionsTitle: 'Questions teams ask before they start.',
   questions: [

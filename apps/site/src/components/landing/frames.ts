@@ -19,10 +19,8 @@ import {
 } from './scripts.ts'
 
 export type DemoFrames = {
-  /** The table section: the votes landing face down, up to five of seven. */
-  readonly voting: readonly ScriptFrame[]
-  /** The round section: the second round, from the new vote to the consensus that decides the topic. */
-  readonly agreed: readonly ScriptFrame[]
+  /** The proof section: seven votes landing face down, then the cards turning. */
+  readonly reveal: readonly ScriptFrame[]
   /** The result section's room of nine, voting and turning its cards. */
   readonly result: readonly ScriptFrame[]
   /** The phone section: four votes, the viewer's among them. */
@@ -32,8 +30,7 @@ export type DemoFrames = {
 export function demoFrames(demo: LandingWords['demo']): DemoFrames {
   const round = playScript(roundScript(demo))
   return {
-    voting: round.slice(ROUND_AT.seated, ROUND_AT.voting + 1),
-    agreed: round.slice(ROUND_AT.again, ROUND_AT.agreed + 1),
+    reveal: round.slice(ROUND_AT.seated, ROUND_AT.revealed + 1),
     result: playScript(resultScript(demo)),
     phone: playScript(phoneScript(demo)),
   }
