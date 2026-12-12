@@ -41,8 +41,9 @@ export default defineConfig({
   // A whole run takes minutes on a loaded host, and a red one is the same minutes: a broken mount fails every case after its
   // 30 s timeout, and a changed header turns every baseline red. After this many failures the rest cannot tell the lead more
   // (ui-shots-update rewrites the baselines, and the first failures name the cause), so the run stops and reports the cases it did not reach.
-  // Only the comparison run: the update and screenshot modes pass their cases or fail on the first real fault.
-  maxFailures: MODE === 'test' ? MAX_FAILURES : 0,
+  // Every mode: the update and screenshot modes compare nothing, so a failure there is a real fault (a mount, an axe or contrast check),
+  // and a run past it cost 20 slot-minutes of timeouts (issue 7004).
+  maxFailures: MAX_FAILURES,
   retries: 0,
   timeout: 30_000,
   forbidOnly: true,

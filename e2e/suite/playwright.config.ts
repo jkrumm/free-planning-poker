@@ -30,6 +30,9 @@ export default defineConfig({
   // One retry exists to record a trace; failOnFlakyTests keeps a test that needed it red. No flake is tolerated.
   retries: ci ? 1 : 0,
   failOnFlakyTests: true,
+  // Off CI a red run stops after a few failures: a broken stack fails each test at its own timeout (60 s here, 300 s in the polish
+  // suite), and the tests after the fifth tell the lead nothing the first did not. CI reports every finding in one round.
+  maxFailures: ci ? 0 : 5,
   forbidOnly: true,
   timeout: 60_000,
   expect: { timeout: 10_000 },
