@@ -59,6 +59,7 @@ test('the beta build points every path at its speculation rules, served as such,
   expect(written.prefetch.map((rule) => rule.eagerness)).toEqual(['moderate'])
   for (const path of ['/room*', '/_room/*', '/api/*', '/lab*']) expect(file).toContain(`"${path}"`)
   expect(file).toContain('"/*.*"')
+  expect(file).toContain('"/demo*"')
   expect(file).not.toContain('prerender')
 })
 
