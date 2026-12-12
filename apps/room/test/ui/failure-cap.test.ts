@@ -1,5 +1,5 @@
 /**
- * A red interface run stops after its first failures in every mode: a broken mount or a changed header fails each case
+ * A red interface run stops after its first failures in the test and update modes (the shots mode writes every case's PNG): a broken mount or a changed header fails each case
  * after its 30 s timeout, and the update and screenshot modes ran all of them (maxFailures 0), 20 minutes of a slot a
  * time (docs/development.md, Interface tests). The mode is read once when paths.ts loads, so each mode is a process.
  */
@@ -18,7 +18,11 @@ const capOf = (mode: string): number | undefined => {
   return JSON.parse(run.stdout.toString())
 }
 
-for (const mode of ['test', 'shots', 'update'])
+test('the shots mode writes every case, a red one included', () => {
+  expect(capOf('shots')).toBe(0)
+})
+
+for (const mode of ['test', 'update'])
   test(`the ${mode} mode stops after a few failed cases`, () => {
     const cap = capOf(mode)
     expect(cap).toBeGreaterThan(0)
