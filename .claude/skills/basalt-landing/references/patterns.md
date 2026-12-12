@@ -6,15 +6,16 @@ Each line: the pattern, what it needs, and the part it is built from.
 
 - **Hero, product in frame**: promise, two actions, a full-width product surface cut by the fold. Needs a real capture in both schemes, about 60 % of the first 900 px. `SiteHero` `layout="stacked"` or `"centered"` with `bleed`, its `media` a `SiteWindow` (`crop`) around the capture.
 - **Hero, the product itself**: needs a part a visitor can use at once, whose use is the action. `SiteHero` with an island in `media`, `client:idle`.
-- **Hero, prompt bar**: needs one paste-ready prompt for a coding agent, tried on an empty repository. `SiteHero` with the prompt in a `SiteCodeBlock` among its children.
+- **Hero, prompt bar**: needs one paste-ready prompt for a coding agent, tried on an empty repository. `SiteHero` with the prompt in a `SiteCodeBlock` among its children, given `action="Copy the prompt"`: a filled, always visible copy button is the page's one action (the block's icon button shows on hover only). The header's action points at the prompt or is left out.
 - **Hero, code and result**: needs at most eight lines of code and their true render. `SiteHero` `layout="split"`, its `media` the code beside its render in a `SiteWindow`.
 - **Hero add-ons**: an announcement `pill` for dated news with its link, never a slogan; the friction line ("No account needed") is `note`.
 - **Proof strip**: four checkable facts in one row under the hero (licence, last release and date, a measured budget, a count generated at build), each with its source. `SiteFacts`; `count-up` on a figure in view at load.
-- **Claim and picture**, alternating: three to five claims, each with a different picture at least half the width. `SiteSplit`, `side` alternating.
+- **Claim and picture**, alternating: three to five claims, each with a different picture at least half the width. `SiteSplit`, `side` alternating. In an Astro page the picture is `<Fragment slot="media">`, never `media={…}`.
 - **Sticky story**: one flow of three to five steps, a stage per step that also reads stacked. `SiteStory` and `SiteStoryStep`.
 - **Bento**: three to six unequal tiles for capabilities of unequal weight, each a real part cropped to its detail, one tile carrying the weight. `SiteBento` (`joined` for claims that belong together) and `SiteFeature` (`figure` for a number with its source, `href` for a tile that links).
 - **Tabs over one stage**: several page kinds of one product, each tab a whole page. `SiteTabs` and `SiteTab`, each tab a `SiteWindow`.
 - **The product on a phone**: a real phone capture. `SitePhoneFrame`.
+- **A run on the page**: a command, what it printed and how it ended, recorded from a real run: findings with their rule and fix, an exit chip. `SiteTranscript` in a `SiteWindow`; `reveal` for a hero.
 - **Dated comparison with losses**: a source and a date per cell, one column where others lead. `SiteComparison`.
 - **Measured table**: a command beside it that reproduces each number. `SiteDataTable`.
 - **Questions**: five to eight objections from the brief, answers under 40 words. `SiteQuestionList`.
@@ -26,7 +27,7 @@ Each line: the pattern, what it needs, and the part it is built from.
 
 ## A section of your own
 
-It sits inside `BLOCK_FRAME` from `basalt-ui/static`, so it lines up with the header and the blocks. A title past 30 px is `text-headline` (40 px) below `@wide:`, `text-hero` (52 px) or `text-masthead` (72 px) from `@wide:` up; lint accepts each and refuses a raw size.
+`SiteSection` (`title`, `description`, `id`, the body as children at the frame's full width) draws the blocks' heading and frame, never a copy of their classes: a full-width table, a tour over `SiteTabs`, a close (`SiteSplit` squeezes a wide body into its media column). A section with no heading takes `BLOCK_FRAME` itself. A title past 30 px is `text-headline` (40 px) below `@wide:`, `text-hero` (52 px) or `text-masthead` (72 px) from `@wide:` up; lint accepts each and refuses a raw size.
 
 A pattern with no part here (callouts anchored on a crop, collapsed feature rows) is a gap in basalt-ui: report it with the page that needs it, and pick a pattern that has a part.
 

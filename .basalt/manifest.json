@@ -1,7 +1,7 @@
 {
   "format": 1,
   "profile": "app",
-  "version": "3.25.0",
+  "version": "3.26.0",
   "roots": {
     "apps/arena": "tokens",
     "apps/room/src": "app",
@@ -61,7 +61,7 @@
     ".claude/skills/basalt-landing/references/concept.md": "3c06904cfaccc1cc8a583b9a90e44347f179a2c5963393d9e872a02469a5d8e1",
     ".claude/skills/basalt-landing/references/copy.md": "eff1dd9a9814d64661c26319064b71f2ec57f526c3994fe675423ff4ea75d873",
     ".claude/skills/basalt-landing/references/critique.md": "7ee1a39db6a5477d56c36840fbc6e5d495796d22775b3f8495bca5d4d1c702d7",
-    ".claude/skills/basalt-landing/references/patterns.md": "a5fda8cc63cfa21d2f88900e65a653c09de053c0a7e54dc5d6b6e68630485aa6",
+    ".claude/skills/basalt-landing/references/patterns.md": "471bea6a83a08fc3306d52614f2c1b7e836ed64dfbf6a0535f86bd96c0d0953f",
     ".claude/skills/basalt-landing/SKILL.md": "ee21d2673d3a81b298e161e42ac813bcb630ef12281caaa07c0ec5c64fe81177",
     ".claude/skills/basalt-site/references/content.md": "f2c15d3f61532a42f416a89ae74fb7f71bb27c390c542e51c9692e2992f19d47",
     ".claude/skills/basalt-site/SKILL.md": "b73ad4fb959f4dbc81d40028144d7b549bd4da094207f5ef88f46c7aef5ca739"
