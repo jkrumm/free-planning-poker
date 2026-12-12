@@ -114,7 +114,7 @@ Two tiers prove a screen. Behaviour (what a click does, what the room says) is `
 - **JUnit:** `$FACTORY_JUNIT_DIR/ui-<mode>.xml` when the variable is set.
 - **Not in `check-fast`:** one run takes longer than the whole budget of `check-fast`.
 - **The arena's scorecard is unchanged:** it still runs the headless shell natively (`make arena-score`), so its pictures and the room's do not share fonts.
-- **`basalt-ui shot` renders a named state** (`/test/ui/?state=room--kick`, from `apps/room` after the harness build; the design reviewer's command is in `apps/room/AGENTS.md`). It has no baselines or text overflow check (basalt-ui Issue 4498, whose pseudo-locale is used above), so `apps/room/test/ui` is the comparison; its `keys` state flags `card-1` twice, light and dark (basalt-ui issue_6353).
+- **`basalt-ui shot` renders a named state** (`/test/ui/?state=room--kick`, from `apps/room` after the harness build; the design reviewer's command is in `apps/room/AGENTS.md`). It has no baselines or text overflow check (basalt-ui Issue 4498, whose pseudo-locale is used above), so `apps/room/test/ui` is the comparison.
 
 ## Public scan
 

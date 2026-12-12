@@ -46,7 +46,7 @@ The room app: a Vite SPA, client only, served by the API under `/room` and `/_ro
 
 A row that touches the interface adds each screen's state to `test/ui/cases.ts` (fixtures in `fixtures.ts`) and its screenshot cases to `SHOTS`, runs `make ui-shots STATES=<pattern>`, looks at the PNGs in `ui-shots/`, then runs `make ui-shots-update STATES=<pattern>` and commits the baselines. A change that can move any screen (the frame, tokens, a basalt-ui bump) runs `make ui-shots-update` whole. Locally, `make ui-test STATES=<pattern>` compares what you touched. A new state joins CI's language sweep only through `PR_LANGUAGE_STATES`; the nightly runs every case. Baselines are written in the pinned container only. The three cuts the overflow check allows are described in `packages/test-kit/src/overflow.ts`. Details: `docs/development.md`, Interface tests. A change to the frame, the round dock or the table also passes `make e2e-polish` (`e2e/AGENTS.md`) at 360 by 640.
 
-A design review of a named state (`basalt-design-reviewer`): `cd apps/room && bunx --no-install vite build -c test/ui/vite.config.ts && bunx --no-install basalt-ui shot "/test/ui/?state=room--kick" --dist test/ui/dist --out ui-shots/design-review`. It writes `metrics.json` and `png/` there and exits 1 on two `keys` findings, `card-1` light and dark (basalt-ui issue_6353).
+A design review of a named state (`basalt-design-reviewer`): `cd apps/room && bunx --no-install vite build -c test/ui/vite.config.ts && bunx --no-install basalt-ui shot "/test/ui/?state=room--kick" --dist test/ui/dist --out ui-shots/design-review`. It writes `metrics.json` and `png/` there.
 
 ## Tests
 
