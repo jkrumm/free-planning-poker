@@ -12,15 +12,16 @@ export const landing = {
     // Two sentences, so a wide page breaks the headline between them.
     title: 'Free planning poker.',
     claim: 'No account, no round limits.',
-    friction: 'No sign-up, no round limit, no ads, no cookie banner, open source.',
+    friction:
+      'For remote refinement: no sign-up, no ads, no cookie banner, and no card reaches a browser before the reveal.',
   },
   // The row under the table. The figures are src/data/v1-figures.ts, filled in with their day.
   facts: {
-    licence: 'AGPLv3',
-    cookies: 'No cookie banner',
-    languages: 'Six languages',
-    figures:
-      'Version 1: {users} users and {estimations} estimates, as free-planning-poker.com stated on {day}.',
+    users: 'people planned on version 1',
+    estimations: 'estimations on version 1',
+    release: 'latest release, {day}',
+    licence: 'open source licence',
+    read: 'Read on {day}',
   },
   // The game in the hero: the words the room's catalogue does not hold. {no} and {count} are filled in by the island
   // (components/landing/game.tsx).
@@ -69,17 +70,27 @@ export const landing = {
         after: 'At the reveal: every card at once',
         check:
           'Check it: open a room, join it again as a second person from a private window, open the developer tools of one, pick the socket /api/ws/… under Network and read what arrives while the other votes.',
-        table: 'The table once the cards have turned',
+        window: 'Network: /api/ws',
         captured: 'Captured from a local room by this script',
       },
     },
     result: {
       title: 'The spread is the first thing you read.',
       text: 'The result builds beside the table: how the votes fall, how far apart they are, and who voted what.',
+      points: [
+        'The spread, drawn as bars',
+        'Every card, with who played it',
+        'The average and the decided value',
+      ],
     },
     phone: {
       title: 'Your cards sit under your thumb.',
-      text: 'On a phone the table stands upright, your hand waits at the bottom, and everyone else stays on the rail.',
+      text: 'On a phone the table stands upright and your hand waits at the bottom.',
+      points: [
+        'Cards large enough for a thumb',
+        'Everyone else stays on the rail',
+        'Reveal and vote again within reach',
+      ],
     },
   },
   open: {

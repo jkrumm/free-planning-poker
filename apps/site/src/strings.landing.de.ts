@@ -99,15 +99,16 @@ export const landingDe: LandingWords = {
     // Two sentences, so a wide page breaks the headline between them.
     title: 'Kostenloses Planning Poker.',
     claim: 'Ohne Konto, ohne Rundenlimit.',
-    friction: 'Ohne Anmeldung, ohne Rundenlimit, ohne Werbung, ohne Cookie-Banner, Open Source.',
+    friction:
+      'Für verteilte Refinements: ohne Anmeldung, ohne Werbung, ohne Cookie-Banner, und keine Karte erreicht einen Browser vor dem Aufdecken.',
   },
   // The row under the table. The figures are src/data/v1-figures.ts, filled in with their day.
   facts: {
-    licence: 'AGPLv3',
-    cookies: 'Kein Cookie-Banner',
-    languages: 'Sechs Sprachen',
-    figures:
-      'Version 1: {users} Nutzer und {estimations} Schätzungen, laut free-planning-poker.com am {day}.',
+    users: 'Menschen planten mit Version 1',
+    estimations: 'Schätzungen mit Version 1',
+    release: 'neueste Version, {day}',
+    licence: 'Open-Source-Lizenz',
+    read: 'Stand {day}',
   },
   game: {
     topicOf: 'Thema {no} von {count}',
@@ -154,17 +155,27 @@ export const landingDe: LandingWords = {
         after: 'Beim Aufdecken: alle Karten auf einmal',
         check:
           'Prüf es selbst: Öffne einen Raum, tritt aus einem privaten Fenster als zweite Person bei, öffne in einem die Entwicklertools, wähle unter Netzwerk den Socket /api/ws/… und lies mit, während im anderen abgestimmt wird.',
-        table: 'Der Tisch nach dem Aufdecken',
+        window: 'Netzwerk: /api/ws',
         captured: 'Mit diesem Skript aus einem lokalen Raum aufgezeichnet',
       },
     },
     result: {
       title: 'Die Streuung liest du zuerst.',
       text: 'Neben dem Tisch baut sich das Ergebnis auf: wie die Stimmen fallen, wie weit sie auseinanderliegen und wer welche Karte gespielt hat.',
+      points: [
+        'Die Streuung als Balken',
+        'Jede Karte, mit den Namen der Spielenden',
+        'Der Durchschnitt und der entschiedene Wert',
+      ],
     },
     phone: {
       title: 'Deine Karten liegen unter dem Daumen.',
-      text: 'Auf dem Handy steht der Tisch hochkant, deine Hand wartet unten, und alle anderen bleiben an der Leiste.',
+      text: 'Auf dem Handy steht der Tisch hochkant, und deine Hand wartet unten.',
+      points: [
+        'Karten groß genug für den Daumen',
+        'Alle anderen bleiben an der Leiste',
+        'Aufdecken und neu abstimmen in Reichweite',
+      ],
     },
   },
   open: {

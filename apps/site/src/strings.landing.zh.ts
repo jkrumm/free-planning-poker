@@ -99,14 +99,16 @@ export const landingZh: LandingWords = {
     // Two sentences, so a wide page breaks the headline between them.
     title: '免费规划扑克。',
     claim: '无需账号，轮数不限。',
-    friction: '无需注册，轮数不限，没有广告，没有 Cookie 弹窗，开源。',
+    friction:
+      '为远程梳理会而生：无需注册，没有广告，没有 Cookie 弹窗，亮牌之前没有任何一张牌到达浏览器。',
   },
   // The row under the table. The figures are src/data/v1-figures.ts, filled in with their day.
   facts: {
-    licence: 'AGPLv3',
-    cookies: '没有 Cookie 弹窗',
-    languages: '六种语言',
-    figures: '第 1 版：{users} 位用户、{estimations} 次估算（free-planning-poker.com，{day}）。',
+    users: '人用第 1 版做过规划',
+    estimations: '次估算来自第 1 版',
+    release: '最新版本，{day}',
+    licence: '开源许可证',
+    read: '读取于 {day}',
   },
   game: {
     topicOf: '第 {no} 个议题，共 {count} 个',
@@ -151,17 +153,19 @@ export const landingZh: LandingWords = {
         after: '亮牌时：所有牌一次送达',
         check:
           '自己验证：打开一个房间，用无痕窗口以第二个人的身份加入，在其中一个打开开发者工具，在“网络”中选择 /api/ws/… 连接，看另一个人投票时收到什么。',
-        table: '亮牌之后的牌桌',
+        window: '网络：/api/ws',
         captured: '由这个脚本从本地房间抓取',
       },
     },
     result: {
       title: '你最先读到的是跨度。',
       text: '结果在牌桌旁呈现：票如何分布、相差多远、谁投了什么。',
+      points: ['以柱状图呈现的跨度', '每张牌，以及谁出的牌', '平均值和最终决定的值'],
     },
     phone: {
       title: '你的牌就在拇指下方。',
-      text: '在手机上，牌桌竖着排，你的手牌在底部，其他人在侧边栏。',
+      text: '在手机上，牌桌竖着排，你的手牌在底部。',
+      points: ['大小刚好适合拇指的牌', '其他人留在侧边栏', '亮牌和重投，伸手可及'],
     },
   },
   open: {

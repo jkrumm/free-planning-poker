@@ -1,31 +1,17 @@
 /*
- * The landing page's look (page.astro): one measure (80rem with the header's gutters), the head face large and set
- * tight, every surface a basalt token, and the real table on an inset tray as the only colour. Container queries key
- * on <main> (base.astro), never on the viewport.
+ * The landing page's look (page.astro): the hero's own rows and the table of the free plans; every section under it is
+ * a basalt-ui part (SiteFacts, SiteSplit, SiteBento, SiteSection, SiteQuestionList, SiteBand). The lab pages
+ * (landing-a) take the shared classes below. Container queries key on <main> (base.astro), never on the viewport.
  */
 
-.hero,
-.feature,
-.open,
-.compare,
-.questions,
-.close {
+.hero {
   box-sizing: border-box;
+  display: grid;
+  gap: calc(var(--basalt-space) * 4);
   inline-size: 100%;
   max-inline-size: 80rem;
   margin-inline: auto;
-  padding-inline: calc(var(--basalt-space) * 4);
-}
-
-@container (width >= 40rem) {
-  .hero,
-  .feature,
-  .open,
-  .compare,
-  .questions,
-  .close {
-    padding-inline: calc(var(--basalt-space) * 6);
-  }
+  padding: calc(var(--basalt-space) * 4) calc(var(--basalt-space) * 4) calc(var(--basalt-space) * 8);
 }
 
 .hidden {
@@ -37,64 +23,28 @@
   white-space: nowrap;
 }
 
-/* Type */
+.heroCopy {
+  display: grid;
+  justify-items: start;
+  gap: calc(var(--basalt-space) * 4);
+}
 
-.title,
-.featureTitle,
-.sectionTitle,
-.closeTitle {
+/* On a phone the headline is small enough that the action and the table stand in the first screen under it. No type
+   token stands between this one and --text-hero (basalt-ui issue_6855). */
+.title {
   margin: 0;
   font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-display);
+  line-height: var(--basalt-text-display-lh);
   font-weight: var(--basalt-weight-strong);
   letter-spacing: var(--basalt-tracking-head);
   color: var(--basalt-ink);
   text-wrap: balance;
 }
 
-/* On a phone the headline is small enough that the action and the table stand in the first screen under it. No type
-   token stands between this one and --text-hero (basalt-ui issue_6855). */
-.title {
-  font-size: var(--basalt-text-display);
-  line-height: var(--basalt-text-display-lh);
-}
-
 /* Each sentence of the headline starts a line of its own. */
 .sentence {
   display: block;
-}
-
-@container (width >= 40rem) {
-  .title {
-    font-size: var(--text-hero);
-  }
-}
-
-.featureTitle,
-.sectionTitle,
-.closeTitle {
-  font-size: var(--basalt-text-display);
-  line-height: var(--basalt-text-display-lh);
-}
-
-@container (width >= 64rem) {
-  .title {
-    font-size: var(--text-masthead);
-  }
-
-  .featureTitle,
-  .sectionTitle,
-  .closeTitle {
-    font-size: var(--text-hero);
-  }
-}
-
-.featureText,
-.sectionText {
-  margin: 0;
-  font-size: var(--basalt-text-lg);
-  line-height: var(--basalt-text-lg-lh);
-  color: var(--basalt-ink-muted);
-  text-wrap: pretty;
 }
 
 .more {
@@ -106,9 +56,8 @@
 /* A link is underlined at rest, not told apart by its colour alone. */
 .more a,
 .back a,
-.facts a,
-.openLinks a,
-.table a {
+.table a,
+.languages a {
   color: var(--basalt-ink);
   text-decoration-line: underline;
   text-decoration-color: var(--basalt-ink-faint);
@@ -117,17 +66,18 @@
 
 .more a:hover,
 .back a:hover,
-.facts a:hover,
-.openLinks a:hover,
-.table a:hover {
+.table a:hover,
+.languages a:hover {
   text-decoration-color: currentColor;
 }
 
 /* A product shot: a part of the table and, under it, the button that plays it (shot.module.css). It stands on the page's
    own canvas with no frame of its own: the table's felt and result card are its surfaces, as in the room. */
-
 .featureShot {
   container-type: inline-size;
+  inline-size: 100%;
+  max-inline-size: 28rem;
+  margin-inline: auto;
   position: relative;
   display: grid;
   grid-template-areas:
@@ -137,27 +87,7 @@
   margin: 0;
 }
 
-.caption {
-  justify-self: center;
-  font-size: var(--basalt-text-sm);
-  color: var(--basalt-ink-muted);
-}
-
-/* The hero */
-
-.hero {
-  display: grid;
-  gap: calc(var(--basalt-space) * 4);
-  padding-block: calc(var(--basalt-space) * 4) calc(var(--basalt-space) * 8);
-}
-
-.heroCopy {
-  display: grid;
-  justify-items: start;
-  gap: calc(var(--basalt-space) * 4);
-}
-
-/* The one action and its friction line, and beside them on a wide page the quiet way in. */
+/* The hero: the one action with its friction line, and beside them on a wide page the quiet way in. */
 .ways {
   display: flex;
   flex-wrap: wrap;
@@ -179,7 +109,7 @@
   max-inline-size: 36rem;
   font-size: var(--basalt-text-sm);
   line-height: var(--basalt-text-sm-lh);
-  color: var(--basalt-ink-muted);
+  color: var(--basalt-ink);
   text-wrap: pretty;
 }
 
@@ -211,6 +141,16 @@
   text-decoration-color: currentColor;
 }
 
+@container (width >= 40rem) {
+  .hero {
+    padding-inline: calc(var(--basalt-space) * 6);
+  }
+
+  .title {
+    font-size: var(--text-hero);
+  }
+}
+
 @container (width >= 64rem) {
   .hero {
     gap: calc(var(--basalt-space) * 5);
@@ -223,14 +163,14 @@
 
   /* The one sentence of the first screen reads at the page's lead size. */
   .friction {
-    max-inline-size: 40rem;
+    max-inline-size: 36rem;
     font-size: var(--basalt-text-lg);
     line-height: var(--basalt-text-lg-lh);
   }
 
   /* A column of its own at the page's end, so the link stays where it was pressed when the field opens under it. */
   .quiet {
-    flex: 0 1 30rem;
+    flex: 0 1 24rem;
   }
 
   .joinSummary,
@@ -296,181 +236,19 @@
   list-style: none;
 }
 
-/* The facts under the table, one row of plain statements. */
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 8);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--basalt-text-sm);
-  line-height: var(--basalt-text-sm-lh);
-  color: var(--basalt-ink-muted);
-}
-
-/* The product, one part at a time */
-
-.feature {
+/* The proof: the window of the socket's messages, then how to check them. */
+.wire {
   display: grid;
-  align-items: center;
-  gap: calc(var(--basalt-space) * 10);
-  padding-block-start: calc(var(--basalt-space) * 16);
+  gap: calc(var(--basalt-space) * 4);
+  min-inline-size: 0;
 }
 
-.featureCopy {
-  display: grid;
-  gap: calc(var(--basalt-space) * 5);
-  max-inline-size: 34rem;
-}
-
-/* How to check the claim, in the copy's own voice but smaller. */
 .check {
   margin: 0;
   font-size: var(--basalt-text-md);
   line-height: var(--basalt-text-md-lh);
   color: var(--basalt-ink);
   text-wrap: pretty;
-}
-
-/* What the server sent, as the network tab shows it: one message a line, wrapped where the box ends. */
-.wire {
-  display: grid;
-  align-content: center;
-  gap: calc(var(--basalt-space) * 3);
-  min-inline-size: 0;
-}
-
-.wireTitle {
-  margin: 0;
-  font-size: var(--basalt-text-md);
-  font-weight: var(--basalt-weight-strong);
-  color: var(--basalt-ink);
-}
-
-.message {
-  margin: 0;
-  padding: calc(var(--basalt-space) * 4);
-  border: 1px solid var(--basalt-hairline);
-  border-radius: var(--basalt-radius-card);
-  background: var(--basalt-card);
-  font-family: var(--basalt-font-mono);
-  font-size: var(--basalt-text-xs);
-  line-height: var(--basalt-text-sm-lh);
-  color: var(--basalt-ink);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  text-align: start;
-}
-
-/* The copy beside the picture, the picture in the wider column. The proof's copy runs over its two pictures: the felt
-   and, beside it, what the server sent while it filled. */
-@container (width >= 64rem) {
-  .feature {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: calc(var(--basalt-space) * 16);
-    padding-block-start: calc(var(--basalt-space) * 24);
-  }
-
-  .feature[data-layout='start'] {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  }
-
-  .feature[data-layout='start'] > .featureCopy {
-    order: 2;
-  }
-
-  .feature[data-layout='narrow'] {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  }
-
-  .feature[data-layout='proof'] {
-    row-gap: calc(var(--basalt-space) * 10);
-  }
-
-  .feature[data-layout='proof'] > .featureCopy {
-    grid-column: 1 / -1;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    align-items: end;
-    column-gap: calc(var(--basalt-space) * 16);
-    max-inline-size: none;
-  }
-
-  .feature[data-layout='proof'] .featureTitle {
-    grid-row: span 2;
-  }
-}
-
-/* Open source */
-
-.openHead {
-  display: grid;
-  gap: calc(var(--basalt-space) * 5);
-  max-inline-size: 42rem;
-}
-
-.open,
-.compare {
-  display: grid;
-  gap: calc(var(--basalt-space) * 12);
-  padding-block-start: calc(var(--basalt-space) * 16);
-}
-
-@container (width >= 64rem) {
-  .open,
-  .compare {
-    padding-block-start: calc(var(--basalt-space) * 24);
-  }
-}
-
-.openLinks {
-  display: grid;
-  margin: 0;
-}
-
-.openLinks > div {
-  display: grid;
-  gap: calc(var(--basalt-space) * 1);
-  padding-block: calc(var(--basalt-space) * 4);
-  border-block-start: 1px solid var(--basalt-hairline);
-}
-
-.openLinks dt {
-  font-size: var(--basalt-text-sm);
-  color: var(--basalt-ink-muted);
-}
-
-.openLinks dd {
-  margin: 0;
-  font-size: var(--basalt-text-lg);
-  font-weight: var(--basalt-weight-medium);
-  overflow-wrap: anywhere;
-}
-
-@container (width >= 48rem) {
-  .openLinks {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: calc(var(--basalt-space) * 6);
-  }
-}
-
-.keep {
-  display: grid;
-  gap: calc(var(--basalt-space) * 10);
-}
-
-@container (width >= 48rem) {
-  .keep {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: calc(var(--basalt-space) * 6);
-  }
-}
-
-.keepTitle {
-  margin: 0 0 calc(var(--basalt-space) * 4);
-  font-size: var(--basalt-text-md);
-  font-weight: var(--basalt-weight-strong);
-  color: var(--basalt-ink);
 }
 
 .keepList {
@@ -563,8 +341,9 @@
 
   /* A cell is a link: each stands as high as a finger needs. */
   .table td a {
-    display: inline-block;
-    padding-block: calc(var(--basalt-space) * 1);
+    display: inline-flex;
+    align-items: center;
+    min-block-size: calc(var(--basalt-space) * 10);
   }
 
   .table td:empty {
@@ -577,12 +356,62 @@
   }
 }
 
-/* The questions and the close */
-
-.questions {
+/* The close, on the night band: one claim, one line, the action. */
+.close {
+  box-sizing: border-box;
   display: grid;
-  gap: calc(var(--basalt-space) * 10);
-  padding-block-start: calc(var(--basalt-space) * 16);
+  justify-items: center;
+  gap: calc(var(--basalt-space) * 5);
+  inline-size: 100%;
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding: calc(var(--basalt-space) * 4);
+  text-align: center;
+}
+
+.closeText {
+  margin: 0;
+  font-size: var(--basalt-text-lg);
+  line-height: var(--basalt-text-lg-lh);
+  color: var(--basalt-ink-muted);
+}
+
+/* The languages under the close's action. */
+.languages {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 4);
+  padding-block-end: calc(var(--basalt-space) * 8);
+  font-size: var(--basalt-text-sm);
+}
+
+/* The questions: native details, the heading in a column of its own from 64rem. */
+.questions {
+  box-sizing: border-box;
+  display: grid;
+  gap: calc(var(--basalt-space) * 8);
+  inline-size: 100%;
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 4);
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-display);
+  line-height: var(--basalt-text-display-lh);
+  font-weight: var(--basalt-weight-strong);
+  letter-spacing: var(--basalt-tracking-head);
+  color: var(--basalt-ink);
+  text-wrap: balance;
+}
+
+@container (width >= 40rem) {
+  .questions {
+    padding-inline: calc(var(--basalt-space) * 6);
+  }
 }
 
 @container (width >= 64rem) {
@@ -590,7 +419,7 @@
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     align-items: start;
     gap: calc(var(--basalt-space) * 16);
-    padding-block-start: calc(var(--basalt-space) * 24);
+    padding-block: calc(var(--basalt-space) * 16);
   }
 }
 
@@ -644,20 +473,4 @@
   font-size: var(--basalt-text-md);
   line-height: var(--basalt-text-md-lh);
   color: var(--basalt-ink-muted);
-}
-
-.close {
-  display: grid;
-  justify-items: center;
-  gap: calc(var(--basalt-space) * 6);
-  padding-block: calc(var(--basalt-space) * 16) calc(var(--basalt-space) * 24);
-  text-align: center;
-}
-
-.languages {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 4);
-  font-size: var(--basalt-text-sm);
 }

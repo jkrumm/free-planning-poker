@@ -100,15 +100,15 @@ export const landingEs: LandingWords = {
     title: 'Planning poker gratis.',
     claim: 'Sin cuenta ni límite de rondas.',
     friction:
-      'Sin registro, sin límite de rondas, sin anuncios, sin aviso de cookies y de código abierto.',
+      'Para refinamientos en remoto: sin registro, sin anuncios, sin aviso de cookies, y ninguna carta llega al navegador antes de la revelación.',
   },
   // The row under the table. The figures are src/data/v1-figures.ts, filled in with their day.
   facts: {
-    licence: 'AGPLv3',
-    cookies: 'Sin aviso de cookies',
-    languages: 'Seis idiomas',
-    figures:
-      'Versión 1: {users} usuarios y {estimations} estimaciones, según free-planning-poker.com el {day}.',
+    users: 'personas planificaron con la versión 1',
+    estimations: 'estimaciones con la versión 1',
+    release: 'última versión, {day}',
+    licence: 'licencia de código abierto',
+    read: 'Leído el {day}',
   },
   game: {
     topicOf: 'Tema {no} de {count}',
@@ -153,17 +153,27 @@ export const landingEs: LandingWords = {
         after: 'En la revelación: todas las cartas a la vez',
         check:
           'Compruébalo: abre una sala, entra otra vez como una segunda persona desde una ventana privada, abre las herramientas de desarrollo en una, elige en Red el socket /api/ws/… y lee lo que llega mientras la otra vota.',
-        table: 'La mesa con las cartas ya vueltas',
+        window: 'Red: /api/ws',
         captured: 'Capturado de una sala local con este script',
       },
     },
     result: {
       title: 'La dispersión es lo primero que lees.',
       text: 'El resultado se forma junto a la mesa: cómo caen los votos, a qué distancia están y quién votó qué.',
+      points: [
+        'La dispersión, dibujada en barras',
+        'Cada carta, con quién la jugó',
+        'El promedio y el valor decidido',
+      ],
     },
     phone: {
       title: 'Tus cartas quedan bajo el pulgar.',
-      text: 'En el móvil la mesa se pone de pie, tu mano espera abajo y los demás quedan en la franja lateral.',
+      text: 'En el móvil la mesa se pone de pie y tu mano espera abajo.',
+      points: [
+        'Cartas lo bastante grandes para el pulgar',
+        'Los demás quedan en la franja lateral',
+        'Revelar y votar de nuevo, al alcance',
+      ],
     },
   },
   open: {

@@ -23,7 +23,7 @@ export type DemoFrames = {
   readonly reveal: readonly ScriptFrame[]
   /** The result section's room of nine, voting and turning its cards. */
   readonly result: readonly ScriptFrame[]
-  /** The phone section: four votes, the viewer's among them. */
+  /** The phone section: five votes, the viewer's among them, and the cards turned. */
   readonly phone: readonly ScriptFrame[]
 }
 

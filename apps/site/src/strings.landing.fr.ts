@@ -100,15 +100,15 @@ export const landingFr: LandingWords = {
     title: 'Planning poker gratuit.',
     claim: 'Sans compte, sans limite de tours.',
     friction:
-      'Sans inscription, sans limite de tours, sans publicité, sans bandeau de cookies, open source.',
+      'Pour les affinages à distance : sans inscription, sans publicité, sans bandeau de cookies, et aucune carte n’atteint un navigateur avant la révélation.',
   },
   // The row under the table. The figures are src/data/v1-figures.ts, filled in with their day.
   facts: {
-    licence: 'AGPLv3',
-    cookies: 'Aucun bandeau de cookies',
-    languages: 'Six langues',
-    figures:
-      'Version 1 : {users} utilisateurs et {estimations} estimations, d’après free-planning-poker.com le {day}.',
+    users: 'personnes ont planifié avec la version 1',
+    estimations: 'estimations avec la version 1',
+    release: 'dernière version, {day}',
+    licence: 'licence open source',
+    read: 'Lu le {day}',
   },
   game: {
     topicOf: 'Sujet {no} sur {count}',
@@ -154,17 +154,27 @@ export const landingFr: LandingWords = {
         after: 'À la révélation : toutes les cartes d’un coup',
         check:
           'Vérifiez : ouvrez une salle, rejoignez-la comme une deuxième personne depuis une fenêtre privée, ouvrez les outils de développement dans l’une, choisissez sous Réseau le socket /api/ws/… et lisez ce qui arrive pendant que l’autre vote.',
-        table: 'La table une fois les cartes retournées',
+        window: 'Réseau : /api/ws',
         captured: 'Capturé dans une salle locale par ce script',
       },
     },
     result: {
       title: 'L’écart se lit en premier.',
       text: 'Le résultat se construit à côté de la table : la répartition des votes, leur écart et qui a voté quoi.',
+      points: [
+        'L’écart, dessiné en barres',
+        'Chaque carte, avec qui l’a jouée',
+        'La moyenne et la valeur retenue',
+      ],
     },
     phone: {
       title: 'Vos cartes sont à portée du pouce.',
-      text: 'Sur téléphone, la table se dresse à la verticale, votre main attend en bas, et les autres restent sur la bande latérale.',
+      text: 'Sur téléphone, la table se dresse à la verticale et votre main attend en bas.',
+      points: [
+        'Des cartes assez grandes pour le pouce',
+        'Les autres restent sur la bande latérale',
+        'Révéler et revoter, à portée de main',
+      ],
     },
   },
   open: {
