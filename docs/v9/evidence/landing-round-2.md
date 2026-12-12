@@ -53,6 +53,9 @@ puts the join link between the action and the game and pushes the last line of t
 own table: `SiteComparison`'s cells are plain strings and ours are linked sources. The questions are our own `details` again: the part's
 per-question markup is about 420 bytes gzip for five, and with it the zh page was 226 bytes over its 13 kB budget (issue_7003).
 
+The phone script and the picture cap are shared with `/lab/a` and `/lab/b`, so both challengers show the revealed phone and the
+capped pictures too; they stay reachable under `/lab/` as before, and round 1's verdicts are of their earlier look.
+
 ## Method
 
 - **Scorers**: three `basalt-site-reviewer` agents per round, each on the `basalt-ui shot / --landing /` round of the build, with the
