@@ -1,5 +1,4 @@
 import { expect, test } from 'bun:test'
-import { speculationRules } from '../src/lib/headers.ts'
 import { listFiles, outputRoot, readText } from './output.ts'
 
 // The rules of a _headers file: each path line with the header lines indented under it.
@@ -56,7 +55,8 @@ test('the beta build points every path at its speculation rules, served as such,
     'Content-Type: application/speculationrules+json',
   )
   const file = await readText(root, 'speculationrules.json')
-  expect(file).toBe(speculationRules())
+  const written = JSON.parse(file) as { prefetch: { eagerness: string }[] }
+  expect(written.prefetch.map((rule) => rule.eagerness)).toEqual(['moderate'])
   for (const path of ['/room*', '/_room/*', '/api/*', '/lab*']) expect(file).toContain(`"${path}"`)
   expect(file).not.toContain('prerender')
 })

@@ -21,36 +21,6 @@ export const speculationFile = 'speculationrules.json'
 const speculation = { 'Speculation-Rules': `"/${speculationFile}"` } as const
 
 /**
- * The paths that never reach this Worker (docs/shipping.md, Site: the room, its assets and the API belong to other apps) and
- * the lab. A link to one would be fetched on a hover for a page the Worker cannot answer, and a room link would
- * start a request the room counts.
- */
-const otherApps = ['/room*', '/_room/*', '/api/*', '/lab*'] as const
-
-/**
- * The speculation rules of the beta build: same-origin pages are prefetched at moderate eagerness (a hover, a touch on a
- * phone), never prerendered, so a click lands on a page the browser already has and a prerender counts no visit. Links
- * to a file (a path with a dot) and to the other apps stay out. basalt-ui's `speculation: 'prefetch'` writes the same
- * rules with no way to exclude a path; this file is the seam until its option takes a list (basalt-ui issue_6965).
- */
-export function speculationRules(): string {
-  const rules = {
-    prefetch: [
-      {
-        where: {
-          and: [
-            { href_matches: '/*' },
-            ...[...otherApps, '/*.*'].map((pattern) => ({ not: { href_matches: pattern } })),
-          ],
-        },
-        eagerness: 'moderate',
-      },
-    ],
-  }
-  return `${JSON.stringify(rules, null, 2)}\n`
-}
-
-/**
  * The rules of a build, one path each. The beta host is kept out of search on every path. Production keeps its pages in
  * search, and keeps its Markdown twins and llms.txt out: a twin repeats its page, and a text file cannot carry the
  * canonical link element that would say so (docs/v9/research/r29, checks 13 and 15).

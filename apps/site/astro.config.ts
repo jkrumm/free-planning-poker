@@ -46,7 +46,15 @@ export default defineConfig({
     // into the HTML. Streamed, the table's result card arrives after the shell with an inline script that moves it into
     // place (a script the page may not carry); components/landing/warm.tsx resolves the card's lazy parts first.
     react({ experimentalDisableStreaming: true }),
-    basaltAstro({ markdown: { copyLabel: strings.code.copy, copiedLabel: strings.code.copied } }),
+    // Beta prefetches same-origin pages at moderate eagerness, never prerender. The other apps and the lab sit behind this
+    // origin, so their paths are excluded. Production sends no rules (lib/headers.ts sets the header on beta only).
+    basaltAstro({
+      markdown: { copyLabel: strings.code.copy, copiedLabel: strings.code.copied },
+      speculation:
+        target === 'beta'
+          ? { prefetch: { exclude: ['/room*', '/_room/*', '/api/*', '/lab*'] } }
+          : false,
+    }),
     mdx(),
     sitemap(sitemapOptions(target, readContentIndex(), readEntryDate(), reportDate)),
     socialImages(),

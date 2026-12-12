@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { headersFile, securityHeaders, speculationRules } from './headers.ts'
+import { headersFile, securityHeaders } from './headers.ts'
 
 describe('headersFile', () => {
   test('beta sets noindex on every path', () => {
@@ -34,30 +34,5 @@ describe('headersFile', () => {
     for (const target of ['beta', 'production'] as const)
       for (const [name, value] of Object.entries(securityHeaders))
         expect(headersFile(target)).toContain(`  ${name}: ${value}\n`)
-  })
-})
-
-describe('speculationRules', () => {
-  const rules = JSON.parse(speculationRules()) as {
-    prefetch: {
-      eagerness: string
-      where: { and: ({ href_matches: string } | { not: { href_matches: string } })[] }
-    }[]
-  }
-
-  test('prefetch at moderate eagerness and never prerender', () => {
-    expect(Object.keys(rules)).toEqual(['prefetch'])
-    expect(rules.prefetch.map((rule) => rule.eagerness)).toEqual(['moderate'])
-  })
-
-  test('same-origin pages, minus the room, its assets, the API, the lab and every file', () => {
-    expect(rules.prefetch[0]?.where.and).toEqual([
-      { href_matches: '/*' },
-      { not: { href_matches: '/room*' } },
-      { not: { href_matches: '/_room/*' } },
-      { not: { href_matches: '/api/*' } },
-      { not: { href_matches: '/lab*' } },
-      { not: { href_matches: '/*.*' } },
-    ])
   })
 })

@@ -58,8 +58,7 @@ Three theses for this promise; the row fixes the first.
 ## Critique
 
 One line per round: shot folder, score per axis, gates, five-second result, what changed. Fresh `basalt-site-reviewer` on
-Sonnet (the rubric's calibration), five fresh agents for the five-second test; shots of `/lab/a.html`, because `shot --dist`
-does not map `/lab/a` to a `build.format: 'file'` page (basalt-ui signal, issue_6962).
+Sonnet (the rubric's calibration), five fresh agents for the five-second test; shots of `/lab/a`.
 
 | Round | Shots | Message | Proof | Visual | Craft | Motion | Mobile | Action | Score | Gates | Five seconds | Changed for the next |
 |-|-|-|-|-|-|-|-|-|-|-|-|-|
