@@ -100,15 +100,15 @@ export const landingPtBr: LandingWords = {
     title: 'Planning poker grátis.',
     claim: 'Sem conta, sem limite de rodadas.',
     friction:
-      'Sem cadastro, sem limite de rodadas, sem anúncios, sem aviso de cookies, código aberto.',
+      'Para refinamentos remotos: sem cadastro, sem anúncios, sem aviso de cookies, e nenhuma carta chega a um navegador antes da revelação.',
   },
   // The row under the table. The figures are src/data/v1-figures.ts, filled in with their day.
   facts: {
-    licence: 'AGPLv3',
-    cookies: 'Sem aviso de cookies',
-    languages: 'Seis idiomas',
-    figures:
-      'Versão 1: {users} usuários e {estimations} estimativas, segundo free-planning-poker.com em {day}.',
+    users: 'pessoas planejaram com a versão 1',
+    estimations: 'estimativas com a versão 1',
+    release: 'última versão, {day}',
+    licence: 'licença de código aberto',
+    read: 'Lido em {day}',
   },
   game: {
     topicOf: 'Tópico {no} de {count}',
@@ -153,17 +153,27 @@ export const landingPtBr: LandingWords = {
         after: 'Na revelação: todas as cartas de uma vez',
         check:
           'Confira: abra uma sala, entre de novo como uma segunda pessoa em uma janela anônima, abra as ferramentas do desenvolvedor em uma, escolha em Rede o socket /api/ws/… e leia o que chega enquanto a outra vota.',
-        table: 'A mesa com as cartas já viradas',
+        window: 'Rede: /api/ws',
         captured: 'Capturado de uma sala local por este script',
       },
     },
     result: {
       title: 'A dispersão é a primeira coisa que você lê.',
       text: 'O resultado se monta ao lado da mesa: como caem os votos, a que distância estão uns dos outros e quem votou em quê.',
+      points: [
+        'A dispersão, desenhada em barras',
+        'Cada carta, com quem a jogou',
+        'A média e o valor decidido',
+      ],
     },
     phone: {
       title: 'Suas cartas ficam ao alcance do polegar.',
-      text: 'No celular, a mesa fica em pé, sua mão espera embaixo, e todos os outros ficam na faixa lateral.',
+      text: 'No celular, a mesa fica em pé e sua mão espera embaixo.',
+      points: [
+        'Cartas grandes o bastante para o polegar',
+        'Os outros ficam na faixa lateral',
+        'Revelar e votar de novo, ao alcance',
+      ],
     },
   },
   open: {

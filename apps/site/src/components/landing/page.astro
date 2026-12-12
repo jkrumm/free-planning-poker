@@ -12,6 +12,16 @@
  * One module script, loaded at first paint, wires the ways in.
  */
 import { buttonVariants } from 'basalt-ui/ui/button'
+import {
+  SiteBand,
+  SiteBento,
+  SiteFacts,
+  SiteFeature,
+  SiteSection,
+  SiteSplit,
+  SiteTranscript,
+  SiteWindow,
+} from 'basalt-ui/static'
 import { inputVariants } from 'basalt-ui/ui/input'
 import { createFormat } from 'basalt-ui'
 import { landingMessages } from './catalogue.ts'
@@ -51,24 +61,24 @@ const messages = tableMessages(app, language.tag)
 await warmTable(frames.result.at(-1)!, messages)
 const format = createFormat({ locale: language.tag, timeZone: 'UTC' })
 const shot = { words: app, locale: language.tag, play: words.play }
-const figures = formatMessage(
-  words.facts.figures,
-  {
-    users: format.number(v1Figures.users),
-    estimations: format.number(v1Figures.estimations),
-    day: format.date(v1Figures.read),
-  },
-  language.tag,
-)
-// Each section shows another part of the product: the felt as the cards turn, beside what the server sent; the result
-// card, large; the phone.
-const features = [
-  { id: 'table', anchor: 'features', layout: 'proof', words: words.features.table, frames: frames.reveal, size: 'felt', part: 'felt' },
-  { id: 'result', anchor: 'result', layout: 'start', words: words.features.result, frames: frames.result, size: 'card', part: 'card' },
-  { id: 'phone', anchor: 'phone', layout: 'narrow', words: words.features.phone, frames: frames.phone, size: 'phone', part: 'all' },
-] as const
+const read = formatMessage(words.facts.read, { day: format.date(v1Figures.read) }, language.tag)
+const facts = [
+  { value: format.number(v1Figures.users), label: words.facts.users, source: { href: v1Figures.page, label: read } },
+  { value: format.number(v1Figures.estimations), label: words.facts.estimations, source: { href: v1Figures.page, label: read } },
+  { value: v1Figures.release, label: formatMessage(words.facts.release, { day: format.date(v1Figures.released) }, language.tag), source: { href: v1Figures.releaseHref, label: v1Figures.host } },
+  { value: 'AGPLv3', label: words.facts.licence, source: { href: '/imprint#license', label: 'AGPLv3' } },
+]
 const proof = words.features.table.proof
 const sent = shownMessages()
+// The socket's messages as the network tab lists them, in two runs: before the reveal, and at it.
+const runs = [
+  {
+    label: proof.before,
+    command: 'ws /api/ws',
+    lines: [...sent.before, formatMessage(proof.more, { count: format.number(sent.more) }, language.tag)],
+  },
+  { label: proof.after, command: 'ws /api/ws', lines: [sent.after] },
+]
 const SCRIPT = 'https://github.com/jkrumm/free-planning-poker/blob/master/apps/api/scripts/capture-reveal.ts'
 // A tool's row shows only in a build that shows its comparison page: until the owner has read a page, it is a draft.
 // Each cell's source is the fact of that page which names the cell's column.
@@ -131,94 +141,67 @@ const compared = (await sectionEntries('vs')).flatMap((entry) => {
     <div data-hero>
       <Game client:interaction topics={topics} table={app} words={words.game} locale={language.tag} />
     </div>
-    <ul class={s.facts} data-facts>
-      <li><a href="/imprint#license">{words.facts.licence}</a></li>
-      <li>{words.facts.cookies}</li>
-      <li>{words.facts.languages}</li>
-      <li>{figures}</li>
-    </ul>
-  </section>
+    </section>
 
-  {
-    features.map((feature) => (
-      <section class={s.feature} id={feature.anchor} data-layout={feature.layout} aria-labelledby={`${feature.id}-title`}>
-        <div class={s.featureCopy}>
-          <h2 id={`${feature.id}-title`} class={s.featureTitle}>
-            {feature.words.title}
-          </h2>
-          <p class={s.featureText}>{feature.words.text}</p>
-          {feature.id === 'table' && <p class={s.check}>{proof.check}</p>}
+  <SiteFacts facts={facts} />
+
+  <div id="features">
+    <SiteSplit title={words.features.table.title} text={words.features.table.text}>
+      <Fragment slot="media">
+        <div class={s.wire} data-wire>
+          <SiteWindow title={proof.window}>
+            <SiteTranscript runs={runs} />
+          </SiteWindow>
+          <p class={s.check}>{proof.check}</p>
+          <p class={s.more}>
+            <a href={SCRIPT}>{proof.captured}</a>
+          </p>
         </div>
-        <figure class={s.featureShot} aria-labelledby={`${feature.id}-title`} data-shot={feature.id}>
-          <Shot
-            client:interaction
-            frames={feature.frames}
-            size={feature.size}
-            part={feature.part}
-            {...shot}
-          />
-          {feature.id === 'table' && <figcaption class={s.caption}>{proof.table}</figcaption>}
-        </figure>
-        {feature.id === 'table' && (
-          <div class={s.wire} data-wire>
-            <h3 class={s.wireTitle}>{proof.before}</h3>
-            <pre class={s.message} dir="ltr">{sent.before.join('\n\n')}</pre>
-            <p class={s.more}>{formatMessage(proof.more, { count: format.number(sent.more) }, language.tag)}</p>
-            <h3 class={s.wireTitle}>{proof.after}</h3>
-            <pre class={s.message} dir="ltr">{sent.after}</pre>
-            <p class={s.more}>
-              <a href={SCRIPT}>{proof.captured}</a>
-            </p>
-          </div>
-        )}
-      </section>
-    ))
-  }
+      </Fragment>
+    </SiteSplit>
+  </div>
 
-  <section class={s.open} id="open-source" aria-labelledby="open-title">
-    <div class={s.openHead}>
-      <h2 id="open-title" class={s.sectionTitle}>{words.open.heading}</h2>
-      <p class={s.sectionText}>{words.open.text}</p>
-    </div>
-    <dl class={s.openLinks}>
+  <div id="result">
+    <SiteSplit title={words.features.result.title} text={words.features.result.text} points={words.features.result.points} side="start">
+      <figure slot="media" class={s.featureShot} data-shot="result" aria-label={words.features.result.title}>
+        <Shot client:interaction frames={frames.result} size="card" part="card" {...shot} />
+      </figure>
+    </SiteSplit>
+  </div>
+
+  <div id="phone">
+    <SiteSplit title={words.features.phone.title} text={words.features.phone.text} points={words.features.phone.points}>
+      <figure slot="media" class={s.featureShot} data-shot="phone" aria-label={words.features.phone.title}>
+        <Shot client:interaction frames={frames.phone} size="phone" part="all" {...shot} />
+      </figure>
+    </SiteSplit>
+  </div>
+
+  <div id="open-source">
+    <SiteBento title={words.open.heading} description={words.open.text} joined>
       {
-        words.open.links.map((link) => (
-          <div>
-            <dt>{link.term}</dt>
-            <dd>
-              <a href={link.href}>{link.text}</a>
-            </dd>
-          </div>
+        words.open.links.slice(1).map((link) => (
+          <SiteFeature title={link.term} description={link.text} href={link.href} />
         ))
       }
-    </dl>
-    <div class={s.keep} id="privacy">
+      <SiteFeature title={words.open.privacy.text} href={words.open.privacy.href} />
       {
-        [words.open.kept, words.open.never].map((list) => (
-          <div>
-            <h3 class={s.keepTitle}>{list.heading}</h3>
-            <ul class={s.keepList}>
+        [words.open.kept, words.open.never].map((list, nth) => (
+          <SiteFeature title={list.heading} span={nth === 0 ? 'wide' : undefined}>
+            <ul class={s.keepList} id={nth === 0 ? 'privacy' : undefined}>
               {list.items.map((item) => (
                 <li>{item}</li>
               ))}
             </ul>
-          </div>
+          </SiteFeature>
         ))
       }
-    </div>
-    <p class={s.more}>
-      <a href={words.open.privacy.href}>{words.open.privacy.text}</a>
-    </p>
-  </section>
+    </SiteBento>
+  </div>
 
   {
     compared.length > 0 && (
-      <section class={s.compare} id="compare" aria-labelledby="compare-title">
-        <div class={s.openHead}>
-          <h2 id="compare-title" class={s.sectionTitle}>
-            {words.compare.heading}
-          </h2>
-        </div>
+      <SiteSection id="compare" title={words.compare.heading}>
         <div class={s.tableScroll}>
           <table class={s.table}>
             <caption class={s.hidden}>{words.compare.caption}</caption>
@@ -261,7 +244,7 @@ const compared = (await sectionEntries('vs')).flatMap((entry) => {
         <p class={s.more}>
           {formatMessage(words.compare.footnote, { day: format.date(ours.account.read) }, language.tag)}
         </p>
-      </section>
+      </SiteSection>
     )
   }
 
@@ -269,29 +252,33 @@ const compared = (await sectionEntries('vs')).flatMap((entry) => {
     questions={words.questions}
     list="plain"
     title={words.questionsTitle}
-    classes={{ section: s.questions, title: s.sectionTitle, list: s.answers }}
+    classes={{ section: s.questions, title: s.heading, list: s.answers }}
   />
 
-  <section class={s.close} data-cta="footer" aria-labelledby="close-title">
-    <h2 id="close-title" class={s.closeTitle}>{words.band.title}</h2>
-    <p class={s.sectionText}>{words.band.text}</p>
-    <a href={words.start.href} class={buttonVariants({ variant: 'primary', size: 'md' })} data-density="comfortable">{words.start.text}</a>
-    {
-      published.length > 1 && (
-        <nav class={s.languages} aria-label={words.languages} data-languages>
-          {published.map((other) => (
-            <a
-              href={other.path}
-              hreflang={other.tag}
-              lang={other.tag}
-              aria-current={other.locale === locale ? 'page' : undefined}
-            >
-              {other.name}
-            </a>
-          ))}
-        </nav>
-      )
-    }
-  </section>
+  <SiteBand tone="night">
+    <div data-cta="footer">
+      <div class={s.close}>
+        <h2 class={s.heading}>{words.band.title}</h2>
+        <p class={s.closeText}>{words.band.text}</p>
+        <a href={words.start.href} class={buttonVariants({ variant: 'primary', size: 'md' })} data-density="comfortable">{words.start.text}</a>
+      </div>
+      {
+        published.length > 1 && (
+          <nav class={s.languages} aria-label={words.languages} data-languages>
+            {published.map((other) => (
+              <a
+                href={other.path}
+                hreflang={other.tag}
+                lang={other.tag}
+                aria-current={other.locale === locale ? 'page' : undefined}
+              >
+                {other.name}
+              </a>
+            ))}
+          </nav>
+        )
+      }
+    </div>
+  </SiteBand>
   <script src="./ways.client.ts"></script>
 </Base>

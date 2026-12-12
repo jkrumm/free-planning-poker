@@ -74,12 +74,19 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
     // The join field is behind its link, and "Back to" waits for a device that has rooms.
     expect(html).toMatch(/<details[^>]*data-join[\s\S]*?<summary/)
     expect(html).toMatch(/<nav[^>]*data-back-rooms[^>]*hidden/)
-    const facts = /<ul[^>]*data-facts[\s\S]*?<\/ul>/.exec(html)?.[0] ?? ''
+    const facts = /<section[^>]*data-slot="site-facts"[\s\S]*?<\/section>/.exec(html)?.[0] ?? ''
     const text = textOf(facts)
-    for (const words of [landing.facts.licence, landing.facts.cookies, landing.facts.languages])
+    for (const words of [
+      landing.facts.users,
+      landing.facts.estimations,
+      landing.facts.licence,
+      '20,450',
+      '170,444',
+      '8.5.0',
+      'AGPLv3',
+    ])
       expect(text).toContain(words)
-    expect(text).toContain('20,450 users and 170,444 estimates')
-    expect(text).toContain('free-planning-poker.com')
+    expect(facts).toContain('href="https://free-planning-poker.com"')
     expect(html).toContain('<title>Free Planning Poker Online | No Sign-Up</title>')
   })
 
@@ -94,9 +101,9 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
   test('the game and every product shot are islands that wait for a visitor, their HTML the table', async () => {
     const html = await readText(outputRoot(output), 'index.html')
     const [game, ...shots] = islands(html)
-    // The hero's game and the three sections; each loads its code only when a pointer, the keyboard or a finger
+    // The hero's game and the two product sections; each loads its code only when a pointer, the keyboard or a finger
     // reaches it.
-    expect(shots).toHaveLength(3)
+    expect(shots).toHaveLength(2)
     for (const island of [game, ...shots]) expect(island).toContain('client="interaction"')
     // The game: the first topic's table, the bots' cards down, the hand ready, and a way to skip the round.
     expect(html).toMatch(/data-hero[\s\S]*?<astro-island[^>]*client="interaction"[\s\S]*?data-game/)
@@ -108,12 +115,12 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
 
   test('no product picture appears in two sections', async () => {
     const html = await readText(outputRoot(output), 'index.html')
-    // The game plays a whole round; each section shows another part of the product: the felt at the reveal, the
-    // result card alone, the phone.
+    // The game plays a whole round; each section shows another part of the product: the result card alone, the
+    // phone; the proof section's picture is the socket's messages, not a table.
     const drawn = islands(html)
       .slice(1)
       .map((shot) => [...new Set([...shot.matchAll(/data-size="(\w+)"/g)].map((m) => m[1]))])
-    expect(drawn).toEqual([['felt'], ['card'], ['phone']])
+    expect(drawn).toEqual([['card'], ['phone']])
   })
 
   test('the proof section prints the server messages and how to check them', async () => {

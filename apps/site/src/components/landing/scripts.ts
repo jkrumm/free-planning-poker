@@ -161,7 +161,7 @@ export const gameScript = (demo: Demo, nth: number): Script => {
   }
 }
 
-/** The phone section: five people vote, the viewer fourth; the still is the moment the viewer's card has landed. */
+/** The phone section: five people vote, the viewer fourth, and the cards turn; the still is the revealed table. */
 export const phoneScript = (demo: Demo): Script => ({
   seed: 9004,
   room: demo.room,
@@ -173,8 +173,10 @@ export const phoneScript = (demo: Demo): Script => ({
         [1, '5'],
         [4, '5'],
         [0, '5'],
+        [3, '8'],
       ],
-      800,
+      600,
     ),
+    { after: 900, actions: [{ do: 'reveal', seat: 0 }] },
   ],
 })
