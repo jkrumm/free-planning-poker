@@ -1,7 +1,7 @@
 {
   "format": 1,
   "profile": "app",
-  "version": "3.26.0",
+  "version": "3.27.0",
   "roots": {
     "apps/arena": "tokens",
     "apps/room/src": "app",
@@ -14,8 +14,8 @@
   },
   "ejected": {},
   "managed": {
-    ".claude/agents/basalt-design-reviewer.md": "f0a2ef22f8db067e6ac9a854d6715e130228787d8f260015ec847703b158ac3d",
-    ".claude/agents/basalt-site-reviewer.md": "eb40d03c68a389b5c00b222b6f2903e2a9f0d0a65a62575ec0868bb9a5c8b680",
+    ".claude/agents/basalt-design-reviewer.md": "9999ab7dcd0c471a912efbfebae12922b45eb51433d40cef5f116488aecfec3f",
+    ".claude/agents/basalt-site-reviewer.md": "5da89d642e61a1ad0449dddc0f26fe53496bd06ef16c633e9d0371af00b93ec7",
     ".claude/rules/basalt-charts.md": "f77a8a3497a36e590f470a5ed79ec4b60746a7da9a403fda2b927ebc35a2cad1",
     ".claude/rules/basalt-page.md": "a30ebd3b5d1e8b4bebebe26b22f483f10f5d2cc3e6fcd1bafd3f635a68a28a51",
     ".claude/rules/basalt-site.md": "404c04f210d417ea860110284a1abc3edaefefba9e54eca0c0f2d602c79f4132",
