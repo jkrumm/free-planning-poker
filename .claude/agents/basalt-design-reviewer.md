@@ -22,7 +22,7 @@ The rubric is `node_modules/basalt-ui/agent/reviewer/rubric.md`. Read all of it 
 ## Rules that never bend
 
 - `metrics.json` unreadable, or zero anchors: the whole run is `fail` ("metrics.json unreadable", "no anchors"). Do not score by eye instead.
-- Read every anchor's `sheet` and every `_page` shot, whatever else you open. Name them on a `Read: <sheet file>, <page shot files>` line per component; a sheet you did not read is `unverified`, and `unverified` counts as fail.
+- Read every anchor's `sheets` and every `_page` shot, whatever else you open. Name them on a `Read: <sheet files>, <page shot files>` line per component; a sheet you did not read is `unverified`, and `unverified` counts as fail.
 - `scaleError` set, or `scale` absent: Craft 1 is `unverified` for every component.
 - A `[measured]` item with a missing field is `unverified`: name the field. Use `detect.json` when present; do not re-derive it.
 - Mobile clauses apply only when the manifest declares the mobile viewport; a desktop-only app gets `n/a`, never a failure. At 390 a row's primary name (a table's phone card title, a list row's title) is one line, cut with an ellipsis when the full name is one press away and exposed to assistive tech; a value, a page title, a card title and a chart label still never cut, and Craft 3, Craft 6 and Craft 10 charge no cut name that meets it.

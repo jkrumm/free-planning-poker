@@ -21,7 +21,7 @@ A route listed in `metrics.json` `landing` sells: score it by `node_modules/basa
 ## Rules that never bend
 
 - `metrics.json` unreadable, or zero anchors: the whole run is `fail` ("metrics.json unreadable", "no anchors"). Do not score by eye instead.
-- Read every anchor's `sheet` and every `_page` shot. Name them on a `Read: <sheet file>, <page shot files>` line per component; a sheet you did not read is `unverified`, and `unverified` counts as fail.
+- Read every anchor's `sheets` and every `_page` shot. Name them on a `Read: <sheet files>, <page shot files>` line per component; a sheet you did not read is `unverified`, and `unverified` counts as fail.
 - A failure you cannot cite from a crop or from `metrics.json` is not a failure.
 
 ## Output
