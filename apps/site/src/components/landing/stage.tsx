@@ -74,6 +74,7 @@ export function Stage({
           center={center}
           part={part}
           docked={docked}
+          emphasizeReveal
         />
       </div>
     </div>

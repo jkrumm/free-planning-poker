@@ -82,9 +82,9 @@ export const resultScript = (demo: Demo): Script => ({
         [7, '8'],
         [8, '13'],
       ],
-      450,
+      130,
     ),
-    { after: 900, actions: [{ do: 'reveal', seat: 0 }] },
+    { after: 400, actions: [{ do: 'reveal', seat: 0 }] },
   ],
 })
 

@@ -281,6 +281,11 @@ export type TableProps = {
    */
   readonly hostReveals?: boolean
   /**
+   * The felt's Reveal is the primary button in every state, not only once everyone has voted: for a host where revealing
+   * is the visitor's next step, as the landing page's demo. Still disabled while no card is down. Absent: false.
+   */
+  readonly emphasizeReveal?: boolean
+  /**
    * The key that votes each card of the hand, by the card's label: draw it as a badge on that card, as decoration (the
    * card's accessible name is unchanged) that moves nothing. A host passes it while the keyboard is in use. Absent: no
    * badge.

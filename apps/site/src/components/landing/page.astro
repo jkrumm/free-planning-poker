@@ -89,7 +89,7 @@ const compared = (await sectionEntries('vs')).flatMap((entry) => {
         </div>
         <div class={s.quiet}>
           <details class={s.join} data-join>
-            <summary class={s.joinSummary}>{words.join.heading}</summary>
+            <summary class={`${buttonVariants({ variant: 'secondary', size: 'md' })} ${s.joinSummary}`}>{words.join.heading}</summary>
             <form action={words.back.href} method="get" class={s.joinRow}>
               <label for="field-join" class={s.hidden}>{words.join.label}</label>
               <input
