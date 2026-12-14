@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
-import { parseChangelog } from './changelog.ts'
+import { parseChangelog, parseFragments } from './changelog.ts'
 
 const fixture = `# Changelog
 
@@ -24,7 +24,7 @@ Prose before the first release is skipped.
 `
 
 describe('parseChangelog', () => {
-  test('parses releases, sections, items and their commit links, newest first', () => {
+  test('parses releases, sections and items, without their commit links, newest first', () => {
     expect(parseChangelog(fixture)).toEqual([
       {
         version: '2.0.0',
@@ -34,21 +34,11 @@ describe('parseChangelog', () => {
         sections: [
           {
             title: 'Features',
-            items: [
-              {
-                text: 'rooms: add rooms',
-                commit: { sha: 'abcdef1', href: 'https://github.com/o/r/commit/abcdef1234567' },
-              },
-            ],
+            items: [{ text: 'rooms: add rooms' }],
           },
           {
             title: 'Bug Fixes',
-            items: [
-              {
-                text: 'fix timer, closes #4',
-                commit: { sha: '1234567', href: 'https://github.com/o/r/commit/1234567890' },
-              },
-            ],
+            items: [{ text: 'fix timer, closes #4' }],
           },
         ],
       },
@@ -94,7 +84,7 @@ describe('parseChangelog', () => {
     expect(releases[0]?.version).toMatch(/^\d+\.\d+\.\d+$/)
     expect(releases[0]?.date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     const before = releases.find((release) => release.version === '8.5.0')
-    expect(before?.sections[0]?.items[0]?.commit?.href).toStartWith('https://github.com/')
+    expect(before?.sections[0]?.items[0]?.text).not.toContain('](')
   })
 
   test('a release heading whose compare link is not http(s) fails the parse with its line number', () => {
@@ -109,6 +99,53 @@ describe('parseChangelog', () => {
       '## [2.0.0](https://example.com/compare) (2026-02-01)\n\n## 1.0 (2026-01-01)\n'
     expect(() => parseChangelog(malformed)).toThrow(
       'CHANGELOG.md line 3: unrecognised release heading',
+    )
+  })
+})
+
+describe('parseFragments', () => {
+  const fragment = (kind: string, body: string, time: string) =>
+    `kind: ${kind}\nbody: ${body}\ntime: ${time}\n`
+
+  test('groups pending fragments by kind, in one order, newest first inside a kind', () => {
+    const notes = parseFragments({
+      '/c/Fixed-1.yaml': fragment('Fixed', 'The timer keeps time.', '2026-12-01T10:00:00+01:00'),
+      '/c/Added-1.yaml': fragment('Added', 'Old.', '2026-12-01T10:00:00+01:00'),
+      // 09:30 UTC is later than 10:00+01:00: the order is by instant, not by the text of the time.
+      '/c/Added-2.yaml': fragment('Added', "'New: a `timer`.'", '2026-12-01T09:30:00Z'),
+      '/c/Security-1.yaml': fragment('Security', '"Safer."', '2026-12-01T10:00:00+01:00'),
+      '/c/Removed-1.yaml': fragment('Removed', 'Gone.', '2026-12-01T10:00:00+01:00'),
+      '/c/Changed-1.yaml': fragment('Changed', 'Faster.', '2026-12-01T10:00:00+01:00'),
+    })
+    expect(notes).toEqual({
+      lead: [],
+      sections: [
+        { title: 'New', items: [{ text: 'New: a timer.' }, { text: 'Old.' }] },
+        { title: 'Improved', items: [{ text: 'Faster.' }] },
+        { title: 'Fixed', items: [{ text: 'The timer keeps time.' }] },
+        { title: 'Removed', items: [{ text: 'Gone.' }] },
+        { title: 'Security', items: [{ text: 'Safer.' }] },
+      ],
+    })
+  })
+
+  test('lead.md is the lead, one paragraph per block, without its title line', () => {
+    const notes = parseFragments({
+      '/c/lead.md': '# Rooms can be locked.\n\nThe room is **new**:\nrebuilt.\n\nSecond.\n',
+    })
+    expect(notes).toEqual({ lead: ['The room is new: rebuilt.', 'Second.'], sections: [] })
+  })
+
+  test('no pending file, no sections', () => {
+    expect(parseFragments({})).toEqual({ lead: [], sections: [] })
+  })
+
+  test('an unknown kind or a missing body fails and names the file', () => {
+    expect(() => parseFragments({ '/c/Odd-1.yaml': fragment('Odd', 'x', '2026-12-01') })).toThrow(
+      'Odd-1.yaml: unknown kind',
+    )
+    expect(() => parseFragments({ '/c/Added-9.yaml': 'kind: Added\n' })).toThrow(
+      'Added-9.yaml: no body',
     )
   })
 })
