@@ -27,7 +27,7 @@ test('the header action of an article counts one article_cta with the kind of pa
 
 test('a link out of an article that stays on the site counts nothing', async ({ page }) => {
   const calls = await open(page, '/guide')
-  await page.locator('header').getByRole('link', { name: 'Statistics' }).click()
+  await page.locator('header').getByRole('link', { name: 'Analytics' }).click()
   await expect(page).toHaveURL(`${origin}/analytics`)
   expect(calls).toEqual([])
 })

@@ -31,8 +31,8 @@ export const chromePtBr: ChromeStrings = {
       text: 'Documentação',
       href: '/docs',
     },
-    statistics: {
-      text: 'Estatísticas',
+    analytics: {
+      text: 'Analytics',
       href: '/analytics',
     },
     roadmap: {

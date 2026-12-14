@@ -22,7 +22,7 @@ export function headerLinks(
   return [
     link(pages.guide, path),
     ...(visible.docs ? [link(pages.docs, path)] : []),
-    link(pages.statistics, path),
+    link(pages.analytics, path),
     link(pages.roadmap, path),
     ...(visible.blog ? [link(words.blog, path)] : []),
   ]
@@ -41,7 +41,7 @@ export function footerGroups(
       links: [
         link(pages.guide),
         ...(visible.docs ? [link(pages.docs)] : []),
-        link(pages.statistics),
+        link(pages.analytics),
         link(pages.roadmap),
         ...(visible.vs ? [link({ text: words.vs.indexTitle, href: words.vs.href })] : []),
         ...(visible.blog ? [link(words.blog)] : []),
