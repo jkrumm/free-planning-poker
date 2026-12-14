@@ -18,5 +18,5 @@ const file = (scheme: 'light' | 'dark') => ({ src: figureSrc(id, scheme), width,
   alt={strings.article.figures[id]}
   light={file('light')}
   dark={file('dark')}
-  className={id === 'result' ? 'my-8 max-w-sm overflow-clip rounded-card border border-border' : 'my-8 overflow-clip rounded-card border border-border'}
+  className={id === 'result' ? 'my-8 max-w-sm overflow-clip rounded-card border border-border bg-card-face' : 'my-8 overflow-clip rounded-card border border-border bg-card-face'}
 />
