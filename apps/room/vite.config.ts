@@ -56,7 +56,8 @@ export default defineConfig({
     shellForRooms(),
     umami(),
   ],
-  resolve: { dedupe: ['react', 'react-dom'] },
+  // basalt-ui too: Bun installs one copy per optional-peer set, and the room and packages/table can get different ones.
+  resolve: { dedupe: ['react', 'react-dom', 'basalt-ui'] },
   server: { port: 7739, proxy: { '/api': { target: 'http://localhost:7740', ws: true } } },
   build: {
     outDir: 'dist',
