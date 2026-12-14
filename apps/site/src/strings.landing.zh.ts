@@ -102,14 +102,6 @@ export const landingZh: LandingWords = {
     friction:
       '为远程梳理会而生：无需注册，没有广告，没有 Cookie 弹窗，亮牌之前没有任何一张牌到达浏览器。',
   },
-  // The row under the table. The figures are src/data/v1-figures.ts, filled in with their day.
-  facts: {
-    users: '人用第 1 版做过规划',
-    estimations: '次估算来自第 1 版',
-    release: '最新版本，{day}',
-    licence: '开源许可证',
-    read: '读取于 {day}',
-  },
   game: {
     topicOf: '第 {no} 个议题，共 {count} 个',
     pick: '选一张牌，玩完这一轮。',
@@ -144,19 +136,6 @@ export const landingZh: LandingWords = {
     href: '/room',
   },
   features: {
-    table: {
-      title: '亮牌之前，谁也看不到别人的投票。',
-      text: '连你的浏览器也看不到。服务器扣住别人的牌，亮牌前发给你的任何消息里都没有它们。',
-      proof: {
-        before: '亮牌前：投票消息只写座位，从不写牌',
-        more: '另有 {count} 条，每票一条',
-        after: '亮牌时：所有牌一次送达',
-        check:
-          '自己验证：打开一个房间，用无痕窗口以第二个人的身份加入，在其中一个打开开发者工具，在“网络”中选择 /api/ws/… 连接，看另一个人投票时收到什么。',
-        window: '网络：/api/ws',
-        captured: '由这个脚本从本地房间抓取',
-      },
-    },
     result: {
       title: '你最先读到的是跨度。',
       text: '结果在牌桌旁呈现：票如何分布、相差多远、谁投了什么。',

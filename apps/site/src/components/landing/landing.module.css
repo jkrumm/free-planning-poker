@@ -1,6 +1,6 @@
 /*
  * The landing page's look (page.astro): the hero's own rows and the table of the free plans; every section under it is
- * a basalt-ui part (SiteFacts, SiteSplit, SiteBento, SiteSection, SiteQuestionList, SiteBand). The lab pages
+ * a basalt-ui part (SiteSplit, SiteBento, SiteSection, SiteQuestionList, SiteBand). The lab pages
  * (landing-a) take the shared classes below. Container queries key on <main> (base.astro), never on the viewport.
  */
 
@@ -234,21 +234,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-/* The proof: the window of the socket's messages, then how to check them. */
-.wire {
-  display: grid;
-  gap: calc(var(--basalt-space) * 4);
-  min-inline-size: 0;
-}
-
-.check {
-  margin: 0;
-  font-size: var(--basalt-text-md);
-  line-height: var(--basalt-text-md-lh);
-  color: var(--basalt-ink);
-  text-wrap: pretty;
 }
 
 .keepList {

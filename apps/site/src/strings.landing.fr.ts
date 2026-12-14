@@ -102,14 +102,6 @@ export const landingFr: LandingWords = {
     friction:
       'Pour les affinages à distance : sans inscription, sans publicité, sans bandeau de cookies, et aucune carte n’atteint un navigateur avant la révélation.',
   },
-  // The row under the table. The figures are src/data/v1-figures.ts, filled in with their day.
-  facts: {
-    users: 'personnes ont planifié avec la version 1',
-    estimations: 'estimations avec la version 1',
-    release: 'dernière version, {day}',
-    licence: 'licence open source',
-    read: 'Lu le {day}',
-  },
   game: {
     topicOf: 'Sujet {no} sur {count}',
     pick: 'Choisissez votre carte pour jouer le tour.',
@@ -145,19 +137,6 @@ export const landingFr: LandingWords = {
     href: '/room',
   },
   features: {
-    table: {
-      title: 'Personne ne voit un vote avant la révélation.',
-      text: 'Pas même votre navigateur. Le serveur retient les cartes des autres : aucun message que vous recevez ne les porte avant la révélation.',
-      proof: {
-        before: 'Avant la révélation : un vote désigne la place, jamais la carte',
-        more: 'et {count} autres, un par vote',
-        after: 'À la révélation : toutes les cartes d’un coup',
-        check:
-          'Vérifiez : ouvrez une salle, rejoignez-la comme une deuxième personne depuis une fenêtre privée, ouvrez les outils de développement dans l’une, choisissez sous Réseau le socket /api/ws/… et lisez ce qui arrive pendant que l’autre vote.',
-        window: 'Réseau : /api/ws',
-        captured: 'Capturé dans une salle locale par ce script',
-      },
-    },
     result: {
       title: 'L’écart se lit en premier.',
       text: 'Le résultat se construit à côté de la table : la répartition des votes, leur écart et qui a voté quoi.',
