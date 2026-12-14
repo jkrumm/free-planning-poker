@@ -95,7 +95,9 @@ const translated = locale === 'en' ? {} : { description, language: language.tag 
   </head>
   <body id="top" class="flex min-h-svh flex-col bg-background text-foreground">
     <SiteHeader links={links} navLabel={chrome.navLabel} menuLabel={chrome.menuLabel}>
-      <a slot="brand" href={language.path}>{strings.siteName}</a>
+      <a slot="brand" href={language.path} class="inline-flex items-center gap-2">
+        <img src="/favicon.svg" alt="" width="28" height="28" />{strings.siteName}
+      </a>
       <Fragment slot="actions">
         <a href={chrome.start.href} class={buttonVariants({ variant: 'primary', size: 'sm' })}>{chrome.start.text}</a>
         <ThemeSwitch label={chrome.theme.group} labels={chrome.theme.options} />
@@ -116,7 +118,9 @@ const translated = locale === 'en' ? {} : { description, language: language.tag 
       )
     }
     <SiteFooter label={chrome.footerLabel} groups={groups}>
-      <a slot="brand" href={language.path}>{strings.siteName}</a>
+      <a slot="brand" href={language.path} class="inline-flex items-center gap-2">
+        <img src="/favicon.svg" alt="" width="28" height="28" />{strings.siteName}
+      </a>
       <p>
         © {year} • <a href={chrome.releases.href}>{chrome.releases.text}</a> •
         <a href={chrome.license.href}>{chrome.license.text}</a>
