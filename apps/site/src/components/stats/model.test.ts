@@ -16,6 +16,21 @@ describe('statistics model', () => {
     expect(change(-0.5)).toBe('−50%')
   })
 
+  test('a played deck lists every card in its order, with 0 votes where the answer has none', () => {
+    const [deck] = votesByDeck([
+      { deck: 't-shirt', label: 'XL', votes: 2 },
+      { deck: 't-shirt', label: 'S', votes: 4 },
+    ])
+    expect(deck?.cards).toEqual([
+      { label: 'XS', votes: 0 },
+      { label: 'S', votes: 4 },
+      { label: 'M', votes: 0 },
+      { label: 'L', votes: 0 },
+      { label: 'XL', votes: 2 },
+      { label: 'XXL', votes: 0 },
+    ])
+  })
+
   test("decks and cards follow the room's order, and a deck without votes is left out", () => {
     const decks = votesByDeck([
       { deck: 't-shirt', label: 'M', votes: 3 },
@@ -24,6 +39,15 @@ describe('statistics model', () => {
       { deck: 'fibonacci', label: '2', votes: 2 },
     ])
     expect(decks.map((deck) => deck.deck)).toEqual(['fibonacci', 't-shirt'])
-    expect(decks[0]?.cards.map((card) => card.label)).toEqual(['2', '13', '?'])
+    expect(decks[0]?.cards.map((card) => card.label)).toEqual([
+      '1',
+      '2',
+      '3',
+      '5',
+      '8',
+      '13',
+      '21',
+      '?',
+    ])
   })
 })
