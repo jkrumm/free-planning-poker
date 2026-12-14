@@ -18,8 +18,17 @@
     "@effect/sql-pg": "4.2.0",
     "@fpp/room-core": "workspace:*",
     "@fpp/telemetry": "workspace:*",
+    "@opentelemetry/context-async-hooks": "3.1.2",
+    "@opentelemetry/core": "3.1.2",
+    "@opentelemetry/exporter-logs-otlp-proto": "0.302.0",
+    "@opentelemetry/exporter-metrics-otlp-proto": "0.302.0",
+    "@opentelemetry/exporter-trace-otlp-proto": "0.302.0",
+    "@opentelemetry/resources": "3.1.2",
+    "@opentelemetry/sdk-logs": "3.1.2",
+    "@opentelemetry/sdk-metrics": "3.1.2",
+    "@opentelemetry/sdk-trace": "3.1.2",
     "basalt-config": "1.1.2",
-    "basalt-server": "2.0.0",
+    "basalt-server": "3.2.0",
     "drizzle-orm": "1.0.0-rc.6",
     "effect": "4.2.0",
     "elysia": "2.0.0-rc.5",
@@ -34,6 +43,7 @@
     "oxlint-tsgolint": "7.0.2009"
   },
   "basaltServer": {
+    "entry": "src/main.ts",
     "layout": {
       "edge": [
         "src/http",
