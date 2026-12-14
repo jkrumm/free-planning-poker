@@ -7,7 +7,7 @@ import { changes, type FiguresFile } from '../src/jobs/data-figures/figures.ts'
 const { values } = parseArgs({
   options: { out: { type: 'string' }, date: { type: 'string' } },
 })
-const databaseUrl = process.env.DATABASE_URL
+const databaseUrl = process.env['DATABASE_URL']
 if (!databaseUrl) throw new Error('DATABASE_URL is required')
 if (!values.out) throw new Error('--out <file.json> is required')
 const date = values.date || new Date().toISOString().slice(0, 10)

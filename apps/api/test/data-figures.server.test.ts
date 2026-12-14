@@ -52,7 +52,7 @@ describe('make data-figures', () => {
   test('reproduces the committed fixture figures exactly, and a rerun prints no change', async () => {
     const out = join(folder, 'figures.json')
     await make(out)
-    if (process.env.UPDATE_DATA_FIGURES === '1')
+    if (process.env['UPDATE_DATA_FIGURES'] === '1')
       await Bun.write(fixture('figures.json'), await Bun.file(out).text())
     expect(await Bun.file(out).text()).toBe(await Bun.file(fixture('figures.json')).text())
     expect(await make(out)).toContain('no change')
