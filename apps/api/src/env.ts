@@ -96,11 +96,12 @@ function upstreamOf(
 }
 
 export function parseEnv(source: Readonly<Record<string, string | undefined>>): Env {
-  const port = source.PORT === undefined || source.PORT === '' ? DEFAULT_PORT : Number(source.PORT)
+  const port =
+    source['PORT'] === undefined || source['PORT'] === '' ? DEFAULT_PORT : Number(source['PORT'])
   if (!Number.isInteger(port) || port < 0 || port > 65535) {
-    throw new Error(`PORT must be a port number, got "${source.PORT}"`)
+    throw new Error(`PORT must be a port number, got "${source['PORT']}"`)
   }
-  const listed = (source.ALLOWED_ORIGINS ?? '')
+  const listed = (source['ALLOWED_ORIGINS'] ?? '')
     .split(',')
     .map((entry) => entry.trim())
     .filter((entry) => entry !== '')
@@ -108,27 +109,27 @@ export function parseEnv(source: Readonly<Record<string, string | undefined>>): 
   for (const origin of origins)
     if (originOf(origin) === undefined)
       throw new Error(`ALLOWED_ORIGINS must list origins like https://example.com, got "${origin}"`)
-  const databaseUrl = source.DATABASE_URL?.trim() ?? ''
+  const databaseUrl = source['DATABASE_URL']?.trim() ?? ''
   if (!/^postgres(ql)?:\/\//.test(databaseUrl))
     throw new Error(
       'DATABASE_URL must be a postgres:// URL (apps/api/.env.tpl has the local value)',
     )
-  const visitorKey = source.VISITOR_KEY ?? ''
+  const visitorKey = source['VISITOR_KEY'] ?? ''
   if (visitorKey.length < VISITOR_KEY_MIN)
     throw new Error(`VISITOR_KEY must have at least ${VISITOR_KEY_MIN} characters`)
-  const drainLingerMs = Number(source.DRAIN_LINGER_MS || 0)
+  const drainLingerMs = Number(source['DRAIN_LINGER_MS'] || 0)
   if (!Number.isInteger(drainLingerMs) || drainLingerMs < 0 || drainLingerMs > DRAIN_LINGER_MAX)
     throw new Error(
-      `DRAIN_LINGER_MS must be 0 to ${DRAIN_LINGER_MAX} milliseconds, got "${source.DRAIN_LINGER_MS}"`,
+      `DRAIN_LINGER_MS must be 0 to ${DRAIN_LINGER_MAX} milliseconds, got "${source['DRAIN_LINGER_MS']}"`,
     )
   return {
     port,
-    version: source.APP_VERSION || 'dev',
-    commit: source.GIT_SHA || 'unknown',
+    version: source['APP_VERSION'] || 'dev',
+    commit: source['GIT_SHA'] || 'unknown',
     origins,
-    clientIpHeader: source.CLIENT_IP_HEADER?.trim().toLowerCase() || undefined,
-    otlpEndpoint: source.OTEL_EXPORTER_OTLP_ENDPOINT?.trim() || undefined,
-    environment: source.NODE_ENV === 'production' ? 'prod' : 'dev',
+    clientIpHeader: source['CLIENT_IP_HEADER']?.trim().toLowerCase() || undefined,
+    otlpEndpoint: source['OTEL_EXPORTER_OTLP_ENDPOINT']?.trim() || undefined,
+    environment: source['NODE_ENV'] === 'production' ? 'prod' : 'dev',
     emailGateway: upstreamOf(source, {
       url: 'EMAIL_GATEWAY_URL',
       secret: 'EMAIL_GATEWAY_SECRET_KEY',
@@ -137,9 +138,9 @@ export function parseEnv(source: Readonly<Record<string, string | undefined>>): 
       url: 'FACTORY_FEEDBACK_URL',
       secret: 'FACTORY_FEEDBACK_TOKEN',
     }),
-    roomAppDir: source.ROOM_APP_DIR?.trim() || DEFAULT_ROOM_APP_DIR,
-    migrateOnStart: source.MIGRATE_ON_START === 'true',
-    migrationsDir: source.MIGRATIONS_DIR?.trim() || DEFAULT_MIGRATIONS_DIR,
+    roomAppDir: source['ROOM_APP_DIR']?.trim() || DEFAULT_ROOM_APP_DIR,
+    migrateOnStart: source['MIGRATE_ON_START'] === 'true',
+    migrationsDir: source['MIGRATIONS_DIR']?.trim() || DEFAULT_MIGRATIONS_DIR,
     drainLingerMs,
     databaseUrl,
     visitorKey,

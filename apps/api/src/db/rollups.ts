@@ -78,24 +78,24 @@ export const computeDay = (day: string) =>
              SELECT 1 FROM fpp.visitor_day p WHERE p.visitor = v.visitor AND p.day < v.day)) AS fresh
     FROM fpp.visitor_day v WHERE v.day = ${day}::date`)
     const out: StatRow[] = [
-      { metric: METRIC.rounds, dimension: '', value: num(rounds.rounds) },
-      { metric: METRIC.votes, dimension: '', value: num(votes.votes) },
-      { metric: METRIC.roundsConsensus, dimension: '', value: num(rounds.consensus) },
-      { metric: METRIC.roomsCreated, dimension: '', value: num(created.rooms) },
-      { metric: METRIC.roomsActive, dimension: '', value: num(rounds.rooms) },
-      { metric: METRIC.estimators, dimension: '', value: num(devices.estimators) },
-      { metric: METRIC.estimatorsNew, dimension: '', value: num(devices.fresh) },
+      { metric: METRIC.rounds, dimension: '', value: num(rounds['rounds']) },
+      { metric: METRIC.votes, dimension: '', value: num(votes['votes']) },
+      { metric: METRIC.roundsConsensus, dimension: '', value: num(rounds['consensus']) },
+      { metric: METRIC.roomsCreated, dimension: '', value: num(created['rooms']) },
+      { metric: METRIC.roomsActive, dimension: '', value: num(rounds['rooms']) },
+      { metric: METRIC.estimators, dimension: '', value: num(devices['estimators']) },
+      { metric: METRIC.estimatorsNew, dimension: '', value: num(devices['fresh']) },
     ]
     for (const hour of hours)
       out.push({
         metric: METRIC.roundsByHour,
-        dimension: hourDimension(num(hour.hour)),
-        value: num(hour.rounds),
+        dimension: hourDimension(num(hour['hour'])),
+        value: num(hour['rounds']),
       })
     const cardTotals = new Map<string, number>()
     for (const card of cards) {
-      const dimension = cardDimension(String(card.deck), String(card.label))
-      cardTotals.set(dimension, (cardTotals.get(dimension) ?? 0) + num(card.votes))
+      const dimension = cardDimension(String(card['deck']), String(card['label']))
+      cardTotals.set(dimension, (cardTotals.get(dimension) ?? 0) + num(card['votes']))
     }
     for (const [dimension, value] of cardTotals)
       out.push({ metric: METRIC.cardVotes, dimension, value })
@@ -258,14 +258,14 @@ export const readStats = (args: { readonly today: string }) =>
       AND day >= ${addDays(args.today, 1 - PEAK_DAYS_SHOWN)}::date AND day <= ${args.today}::date
     ORDER BY day`)
 
-    const total = (metric: string) => num(totals.find((row) => row.metric === metric)?.value)
+    const total = (metric: string) => num(totals.find((row) => row['metric'] === metric)?.['value'])
     const rounds = total(METRIC.rounds)
     const consensusRounds = total(METRIC.roundsConsensus)
 
     const weeks = Array.from({ length: WEEKS_SHOWN }, (_, index) => {
       const week = addDays(firstWeek, 7 * index)
       const of = (metric: string) =>
-        num(weekly.find((row) => row.week === week && row.metric === metric)?.value)
+        num(weekly.find((row) => row['week'] === week && row['metric'] === metric)?.['value'])
       return { week, rounds: of(METRIC.rounds), consensus: of(METRIC.roundsConsensus) }
     })
 
@@ -273,14 +273,14 @@ export const readStats = (args: { readonly today: string }) =>
       const weekday = Math.floor(index / 24) + 1
       const hour = index % 24
       const key = hourDimension(hour)
-      const cell = heat.find((row) => num(row.weekday) === weekday && row.hour === key)
-      return { weekday, hour, rounds: num(cell?.value) }
+      const cell = heat.find((row) => num(row['weekday']) === weekday && row['hour'] === key)
+      return { weekday, hour, rounds: num(cell?.['value']) }
     })
 
     const recentRows = recent.map((row) => ({
-      day: String(row.day),
-      metric: String(row.metric),
-      value: num(row.value),
+      day: String(row['day']),
+      metric: String(row['metric']),
+      value: num(row['value']),
     }))
     const current = figures(recentRows, spans.current)
     const previous = figures(recentRows, spans.previous)
@@ -295,14 +295,18 @@ export const readStats = (args: { readonly today: string }) =>
       consensusRate: rounds === 0 ? null : consensusRounds / rounds,
       weeks,
       cards: cards
-        .filter((row) => row.label !== '' && row.deck !== CUSTOM_DECK)
-        .map((row) => ({ deck: String(row.deck), label: String(row.label), votes: num(row.value) }))
+        .filter((row) => row['label'] !== '' && row['deck'] !== CUSTOM_DECK)
+        .map((row) => ({
+          deck: String(row['deck']),
+          label: String(row['label']),
+          votes: num(row['value']),
+        }))
         .toSorted(
           (a, b) =>
             a.deck.localeCompare(b.deck) || b.votes - a.votes || a.label.localeCompare(b.label),
         ),
       heatmap,
-      tablesOpenByDay: peaks.map((row) => ({ day: String(row.day), peak: num(row.value) })),
+      tablesOpenByDay: peaks.map((row) => ({ day: String(row['day']), peak: num(row['value']) })),
       weekOverWeek: {
         workingDays: spans.workingDays,
         current,

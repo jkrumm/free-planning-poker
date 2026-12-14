@@ -11,7 +11,7 @@ import { createRoom, eventOf, prepare, query, roomIdOf, startApi, storedSeq } fr
 import { join, ORIGIN, type TestClient, upgradeStatus } from './contract/client.ts'
 
 /** The tier uses a short outage; the nightly waits longer to exercise pool replacement. */
-const outageInput = Bun.env.FPP_OUTAGE_MS ?? '5000'
+const outageInput = Bun.env['FPP_OUTAGE_MS'] ?? '5000'
 const OUTAGE_MS = Number(outageInput)
 if (!/^\d+$/.test(outageInput) || !Number.isSafeInteger(OUTAGE_MS) || OUTAGE_MS <= 0) {
   throw new Error('FPP_OUTAGE_MS must be a positive integer in milliseconds')
