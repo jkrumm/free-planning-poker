@@ -163,7 +163,7 @@ Agents never start these servers. The API opens a room socket only for an `Origi
 |-|-|
 | `make v9-image` | builds `fpp-api:local` |
 | `make v9-up` | builds if needed, starts the stack, waits until both containers are healthy. `FPP_PORT` (default 7740) is the host port on loopback, `FPP_BIND=0.0.0.0` publishes it; `V9_UP_FLAGS=--no-build` starts a loaded image, `V9_PROJECT` names the Compose project |
-| `make v9-smoke` | `/api/health` answers 200 and `/room/x` returns the shell |
+| `make v9-smoke` | `/api/health` answers 200, `/room/x` returns the shell, `/favicon.svg` and `/favicon.ico` answer as images |
 | `make v9-size` | the image's size, uncompressed and as a gzipped `docker save` |
 | `make load` | the load test (`load/AGENTS.md`): k6 in a container against this stack behind a proxy, in a Compose project of its own, inside its own slot; `LOAD_SCALE=nightly` for a tenth of the rooms, `HANDOFF=1` replaces the API container halfway. |
 | `make v9-down` | removes the stack **and its database volume** |

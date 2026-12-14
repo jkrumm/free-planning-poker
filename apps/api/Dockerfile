@@ -41,6 +41,9 @@ ARG FPP_UMAMI_DOMAINS=""
 ENV NODE_ENV=production
 RUN bun run --filter '@fpp/room' build \
  && bun run --filter '@fpp/api' build
+# The site's icons, beside the room's shell: a self-hosted install has no site to answer them (apps/api/src/http/spa.ts).
+# After the room's build, which empties its dist.
+COPY apps/site/public/favicon.ico apps/site/public/favicon.svg apps/room/dist/
 
 # What the runtime image copies gets its modes here, with chmod, because a checkout's umask (0600 files, 0700 directories)
 # would otherwise reach the image. `COPY --chmod` with a symbolic mode is not used: the daemon's own BuildKit (what

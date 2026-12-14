@@ -277,10 +277,13 @@ v9-replace-api: ## Stop the API container, remove it and start a new one against
 	@$(V9_COMPOSE) rm --force api
 	@$(V9_COMPOSE) up -d --no-deps --no-build --wait api
 
-v9-smoke: ## Probe the running stack: /api/health answers 200 and /room/x returns the shell
+v9-smoke: ## Probe the running stack: /api/health answers 200, /room/x returns the shell, the two icons are images
 	@curl -fsS http://127.0.0.1:$(FPP_PORT)/api/health
 	@echo
 	@curl -fsS http://127.0.0.1:$(FPP_PORT)/room/x | grep -q '/_room/' || { echo "==> /room/x is not the room app's shell"; exit 1; }
+	@for icon in favicon.svg favicon.ico; do \
+		curl -fsS -o /dev/null -w '%{content_type}' http://127.0.0.1:$(FPP_PORT)/$$icon | grep -q '^image/' || { echo "==> /$$icon is not an image"; exit 1; }; \
+	done
 	@echo "==> v9 smoke passed"
 
 # The table arena (docs/v9/ARENA.md): the gallery with every entry under arena/entries, and one entry's scorecard.
