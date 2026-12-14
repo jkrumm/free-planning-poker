@@ -8,7 +8,6 @@
 import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { capture } from '../src/lib/reveal-capture.ts'
 import { landing } from '../src/strings.landing.en.ts'
 import { outputRoot, readText, realOutputs } from './output.ts'
 
@@ -69,25 +68,30 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
     expect(textOf(heading).trim()).toBe(`${landing.hero.title} ${landing.hero.claim}`)
   })
 
-  test('the first screen has one action, joining stays quiet and the facts stand under the table', async () => {
+  test('the first screen has one action and joining stays quiet', async () => {
     const html = await readText(outputRoot(output), 'index.html')
     // The join field is behind its link, and "Back to" waits for a device that has rooms.
     expect(html).toMatch(/<details[^>]*data-join[\s\S]*?<summary/)
     expect(html).toMatch(/<nav[^>]*data-back-rooms[^>]*hidden/)
-    const facts = /<section[^>]*data-slot="site-facts"[\s\S]*?<\/section>/.exec(html)?.[0] ?? ''
-    const text = textOf(facts)
-    for (const words of [
-      landing.facts.users,
-      landing.facts.estimations,
-      landing.facts.licence,
+    expect(html).toContain('<title>Free Planning Poker Online | No Sign-Up</title>')
+  })
+
+  // The owner took the network window and version 1's figures off the page (2026-12-14); this fails on their return.
+  test('no facts row and no socket messages: the result follows the hero', async () => {
+    const html = await readText(outputRoot(output), 'index.html')
+    for (const gone of [
+      'data-slot="site-facts"',
+      'data-wire',
       '20,450',
       '170,444',
       '8.5.0',
-      'AGPLv3',
+      '/api/ws',
     ])
-      expect(text).toContain(words)
-    expect(facts).toContain('href="https://free-planning-poker.com"')
-    expect(html).toContain('<title>Free Planning Poker Online | No Sign-Up</title>')
+      expect(html).not.toContain(gone)
+    // With the islands dropped, the hero holds no section of its own: the next one opens inside #result.
+    const still = html.replace(/<astro-island\b[\s\S]*?<\/astro-island>/gi, '')
+    const gap = /aria-labelledby="hero-title"[\s\S]*?<\/section>([\s\S]*?)<section/.exec(still)?.[1]
+    expect(gap).toContain('id="result"')
   })
 
   test('the ways in are in the HTML: Start planning, the join field, and a link to /room', async () => {
@@ -116,24 +120,11 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
   test('no product picture appears in two sections', async () => {
     const html = await readText(outputRoot(output), 'index.html')
     // The game plays a whole round; each section shows another part of the product: the result card alone, the
-    // phone; the proof section's picture is the socket's messages, not a table.
+    // phone.
     const drawn = islands(html)
       .slice(1)
       .map((shot) => [...new Set([...shot.matchAll(/data-size="(\w+)"/g)].map((m) => m[1]))])
     expect(drawn).toEqual([['card'], ['phone']])
-  })
-
-  test('the proof section prints the server messages and how to check them', async () => {
-    const html = await readText(outputRoot(output), 'index.html')
-    // Up to the next section: the table in the picture is itself a <section>.
-    const section = html.slice(html.indexOf('id="features"'), html.indexOf('id="result"'))
-    const text = textOf(section)
-    const voted = capture.before.find(
-      (frame) => frame.frame === 'evt' && frame.type === 'poker.voted',
-    )
-    expect(text).toContain(JSON.stringify(voted))
-    expect(text).toContain('"type":"poker.revealed"')
-    expect(text).toContain(landing.features.table.proof.check)
   })
 
   test('the result card is drawn into the HTML, with no script that would move it there', async () => {
