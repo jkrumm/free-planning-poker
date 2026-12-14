@@ -35,7 +35,7 @@ The room app: a Vite SPA, client only, served by the API under `/room` and `/_ro
 
 ## Rules
 
-- The entry JavaScript is at most 180 kB gzip, and at most 300 kB gzip loads before the first seat (`make size-room`, run by `make build`; `apps/room/scripts/budget.ts`, `docs/v9/evidence/budgets.md`). Report the entry number in the pull request. The route is a chunk of its own: a module the entry imports (a route's `beforeLoad`, `main.tsx`, `basalt-root.tsx`) must not import the shell or the registry statically.
+- The entry JavaScript is at most 180 kB gzip, and at most 300 kB gzip loads before the first seat (`make size-room`, run by `make build`, not by `check-fast`; `apps/room/scripts/budget.ts`, `docs/v9/evidence/budgets.md`). Report the entry number in the pull request. The route is a chunk of its own: a module the entry imports (a route's `beforeLoad`, `main.tsx`, `basalt-root.tsx`) must not import the shell or the registry statically.
 - Declare what the first seat does not draw with `deferred` (`src/shell/deferred.tsx`).
 - Errors are captured once, by `main.tsx`'s global handlers and the router's `defaultOnCatch` (`src/features/errors`). Nothing else catches to log; a failure whose frames are all a browser extension's is dropped; `AppEnv.telemetry` never takes user input.
 - Umami's tags come from `FPP_UMAMI_WEBSITE_ID` and `FPP_UMAMI_DOMAINS` (`vite.config.ts`); unset, there is no tag. `src/shell/funnel.test.tsx` holds every `track` call to the registry: extend its markers when a new kind of user input reaches an event.
