@@ -55,6 +55,9 @@
         "src/jobs"
       ],
       "core": "src/core"
+    },
+    "strict": {
+      "no-base-to-string": true
     }
   }
 }
