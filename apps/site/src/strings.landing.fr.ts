@@ -31,8 +31,8 @@ export const chromeFr: ChromeStrings = {
       text: 'Documentation',
       href: '/docs',
     },
-    statistics: {
-      text: 'Statistiques',
+    analytics: {
+      text: 'Analytics',
       href: '/analytics',
     },
     roadmap: {

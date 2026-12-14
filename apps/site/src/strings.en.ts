@@ -64,7 +64,7 @@ export const strings = {
   pages: {
     guide: { text: 'Guide', href: '/guide' },
     docs: { text: 'Docs', href: '/docs' },
-    statistics: { text: 'Statistics', href: '/analytics' },
+    analytics: { text: 'Analytics', href: '/analytics' },
     roadmap: { text: 'Roadmap', href: '/roadmap' },
     selfHosting: { text: 'Self-hosting', href: '/self-hosting' },
     contact: { text: 'Contact', href: '/contact' },
