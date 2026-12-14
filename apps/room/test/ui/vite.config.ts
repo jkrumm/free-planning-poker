@@ -10,6 +10,8 @@ export default mergeConfig(
   app,
   defineConfig({
     base: '/',
+    // The header's mark is the site's file, served beside the room at one origin.
+    publicDir: resolve(import.meta.dirname, '../../../site/public'),
     build: {
       outDir: 'test/ui/dist',
       rollupOptions: { input: resolve(import.meta.dirname, 'index.html') },

@@ -3,7 +3,7 @@
 # `every` is not a lane: a change to one of its paths runs every lane, because the toolchain or the pipeline moved.
 every: .github bun.lock package.json bunfig.toml tsconfig.base.json
 # app: the core, the API, the client, the table, the room app, the end-to-end suite that drives them and the budget scripts.
-app: scripts/budgets packages/room-core packages/room-client packages/table packages/telemetry packages/test-kit packages/i18n apps/api apps/room e2e deploy .dockerignore
+app: apps/site/public/favicon.svg scripts/budgets packages/room-core packages/room-client packages/table packages/telemetry packages/test-kit packages/i18n apps/api apps/room e2e deploy .dockerignore
 # site: the marketing site, its content, the changelog that /roadmap reads at build time, and the packages its pages are
 # built from (the landing page's tables and their words), because the site's budgets are measured on them.
 site: scripts/budgets apps/site infra e2e/site CHANGELOG.md .changes/unreleased packages/table packages/room-core packages/telemetry packages/i18n/locales
