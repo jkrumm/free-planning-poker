@@ -24,6 +24,8 @@ beforeAll(async () => {
   writeFileSync(join(dir, 'assets', 'index-AbCd1234.js'), 'export const room = 1')
   writeFileSync(join(dir, 'sw.js'), 'self.skipWaiting()')
   writeFileSync(join(dir, '..secret'), 'no')
+  writeFileSync(join(dir, 'favicon.svg'), '<svg xmlns="http://www.w3.org/2000/svg"/>')
+  writeFileSync(join(dir, 'favicon.ico'), 'ico')
   // A trailing separator in the directory, as an operator may write it, serves as well.
   const spa = createSpa(`${dir}/`)
   if (spa === undefined) throw new Error('the fixture build has no shell')
@@ -67,6 +69,15 @@ test('a file the build does not hold is a 404, and nothing outside the build is 
   expect((await fetch(`${base}/_room/..%2fsecret`)).status).toBe(404)
   expect((await fetch(`${base}/_room/%00`)).status).toBe(404)
   expect((await fetch(`${base}/_room/%E0%A4%A`)).status).toBe(404)
+})
+
+test('the two icons answer at the origin root, as images that are not cached for good', async () => {
+  for (const path of ['/favicon.svg', '/favicon.ico']) {
+    const response = await fetch(base + path)
+    expect(response.status).toBe(200)
+    expect(response.headers.get('content-type')).toStartWith('image/')
+    expect(response.headers.get('cache-control')).toBe('no-cache')
+  }
 })
 
 test('other paths are left to the API, and a write to a room address is not the shell', async () => {
