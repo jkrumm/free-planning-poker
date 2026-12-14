@@ -15,14 +15,6 @@ export const landing = {
     friction:
       'For remote refinement: no sign-up, no ads, no cookie banner, and no card reaches a browser before the reveal.',
   },
-  // The row under the table. The figures are src/data/v1-figures.ts, filled in with their day.
-  facts: {
-    users: 'people planned on version 1',
-    estimations: 'estimations on version 1',
-    release: 'latest release, {day}',
-    licence: 'open source licence',
-    read: 'Read on {day}',
-  },
   // The game in the hero: the words the room's catalogue does not hold. {no} and {count} are filled in by the island
   // (components/landing/game.tsx).
   game: {
@@ -60,20 +52,6 @@ export const landing = {
   },
   // The product, one part at a time: each with the real part as its picture and one claim.
   features: {
-    table: {
-      title: 'Nobody sees a vote before the reveal.',
-      text: 'Not even your browser. The server holds everyone else’s card back, so no message you receive carries it until the reveal.',
-      // The two server messages beside the table (src/data/reveal-capture.json); {count} is filled in by the page.
-      proof: {
-        before: 'Before the reveal: a vote names the seat, never the card',
-        more: 'and {count} more, one per vote',
-        after: 'At the reveal: every card at once',
-        check:
-          'Check it: open a room, join it again as a second person from a private window, open the developer tools of one, pick the socket /api/ws/… under Network and read what arrives while the other votes.',
-        window: 'Network: /api/ws',
-        captured: 'Captured from a local room by this script',
-      },
-    },
     result: {
       title: 'The spread is the first thing you read.',
       text: 'The result builds beside the table: how the votes fall, how far apart they are, and who voted what.',

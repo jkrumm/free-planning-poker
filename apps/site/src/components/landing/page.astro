@@ -1,9 +1,9 @@
 ---
 /**
  * The landing page (docs/v9/UX.md, The marketing site) in one of its languages, as a product page: the hero with the
- * one action, the quiet way to join and the real table to play one round at, over a row of facts; the product one part at a time (the hidden vote with the
- * server's own messages, the result, the phone), each with a picture no other section shows and one claim; open source; the free plans of the tools it
- * is weighed against; the questions; and a closing call to action. Every word is in the HTML, from
+ * one action, the quiet way to join and the real table to play one round at; the product one part at a time (the result,
+ * the phone), each with a picture no other section shows and one claim; open source; the free plans of the tools it is
+ * weighed against; the questions; and a closing call to action. Every word is in the HTML, from
  * src/strings.landing.<locale>.ts; the islands' tables speak the room's catalogue (catalogue.ts).
  *
  * Loading order: the hero's game is an island whose HTML is its first table, waiting for the visitor's card, and every
@@ -15,12 +15,9 @@ import { buttonVariants } from 'basalt-ui/ui/button'
 import {
   SiteBand,
   SiteBento,
-  SiteFacts,
   SiteFeature,
   SiteSection,
   SiteSplit,
-  SiteTranscript,
-  SiteWindow,
 } from 'basalt-ui/static'
 import { inputVariants } from 'basalt-ui/ui/input'
 import { createFormat } from 'basalt-ui'
@@ -36,14 +33,12 @@ import Questions from '../schema/questions.astro'
 import SoftwareApplication from '../schema/software-application.astro'
 import Base from '../../layouts/base.astro'
 import type { LandingLocale } from '../../data/landing-languages.ts'
-import { v1Figures } from '../../data/v1-figures.ts'
 import { sectionEntries } from '../../lib/entries.ts'
 import { landingLanguage, publishedLanguages } from '../../lib/landing.ts'
 import { strings } from '../../strings.en.ts'
 import { landingStrings } from '../../strings.landing.ts'
 import { ours } from '../../data/compare-ours.ts'
 import { vsColumns, type VsColumn } from '../../lib/entry-schema.ts'
-import { shownMessages } from '../../lib/reveal-capture.ts'
 
 interface Props {
   locale: LandingLocale
@@ -61,25 +56,6 @@ const messages = tableMessages(app, language.tag)
 await warmTable(frames.result.at(-1)!, messages)
 const format = createFormat({ locale: language.tag, timeZone: 'UTC' })
 const shot = { words: app, locale: language.tag, play: words.play }
-const read = formatMessage(words.facts.read, { day: format.date(v1Figures.read) }, language.tag)
-const facts = [
-  { value: format.number(v1Figures.users), label: words.facts.users, source: { href: v1Figures.page, label: read } },
-  { value: format.number(v1Figures.estimations), label: words.facts.estimations, source: { href: v1Figures.page, label: read } },
-  { value: v1Figures.release, label: formatMessage(words.facts.release, { day: format.date(v1Figures.released) }, language.tag), source: { href: v1Figures.releaseHref, label: v1Figures.host } },
-  { value: 'AGPLv3', label: words.facts.licence, source: { href: '/imprint#license', label: 'AGPLv3' } },
-]
-const proof = words.features.table.proof
-const sent = shownMessages()
-// The socket's messages as the network tab lists them, in two runs: before the reveal, and at it.
-const runs = [
-  {
-    label: proof.before,
-    command: 'ws /api/ws',
-    lines: [...sent.before, formatMessage(proof.more, { count: format.number(sent.more) }, language.tag)],
-  },
-  { label: proof.after, command: 'ws /api/ws', lines: [sent.after] },
-]
-const SCRIPT = 'https://github.com/jkrumm/free-planning-poker/blob/master/apps/api/scripts/capture-reveal.ts'
 // A tool's row shows only in a build that shows its comparison page: until the owner has read a page, it is a draft.
 // Each cell's source is the fact of that page which names the cell's column.
 const compared = (await sectionEntries('vs')).flatMap((entry) => {
@@ -143,38 +119,23 @@ const compared = (await sectionEntries('vs')).flatMap((entry) => {
     </div>
     </section>
 
-  <SiteFacts facts={facts} />
-
+  <!-- v1's landing page had a #features anchor, so old links still land on the product. -->
   <div id="features">
-    <SiteSplit title={words.features.table.title} text={words.features.table.text}>
-      <Fragment slot="media">
-        <div class={s.wire} data-wire>
-          <SiteWindow title={proof.window}>
-            <SiteTranscript runs={runs} />
-          </SiteWindow>
-          <p class={s.check}>{proof.check}</p>
-          <p class={s.more}>
-            <a href={SCRIPT}>{proof.captured}</a>
-          </p>
-        </div>
-      </Fragment>
-    </SiteSplit>
-  </div>
+    <div id="result">
+      <SiteSplit title={words.features.result.title} text={words.features.result.text} points={words.features.result.points} side="start">
+        <figure slot="media" class={s.featureShot} data-shot="result" aria-label={words.features.result.title}>
+          <Shot client:interaction frames={frames.result} size="card" part="card" {...shot} />
+        </figure>
+      </SiteSplit>
+    </div>
 
-  <div id="result">
-    <SiteSplit title={words.features.result.title} text={words.features.result.text} points={words.features.result.points} side="start">
-      <figure slot="media" class={s.featureShot} data-shot="result" aria-label={words.features.result.title}>
-        <Shot client:interaction frames={frames.result} size="card" part="card" {...shot} />
-      </figure>
-    </SiteSplit>
-  </div>
-
-  <div id="phone">
-    <SiteSplit title={words.features.phone.title} text={words.features.phone.text} points={words.features.phone.points}>
-      <figure slot="media" class={s.featureShot} data-shot="phone" aria-label={words.features.phone.title}>
-        <Shot client:interaction frames={frames.phone} size="phone" part="all" {...shot} />
-      </figure>
-    </SiteSplit>
+    <div id="phone">
+      <SiteSplit title={words.features.phone.title} text={words.features.phone.text} points={words.features.phone.points}>
+        <figure slot="media" class={s.featureShot} data-shot="phone" aria-label={words.features.phone.title}>
+          <Shot client:interaction frames={frames.phone} size="phone" part="all" {...shot} />
+        </figure>
+      </SiteSplit>
+    </div>
   </div>
 
   <div id="open-source">

@@ -102,14 +102,6 @@ export const landingPtBr: LandingWords = {
     friction:
       'Para refinamentos remotos: sem cadastro, sem anúncios, sem aviso de cookies, e nenhuma carta chega a um navegador antes da revelação.',
   },
-  // The row under the table. The figures are src/data/v1-figures.ts, filled in with their day.
-  facts: {
-    users: 'pessoas planejaram com a versão 1',
-    estimations: 'estimativas com a versão 1',
-    release: 'última versão, {day}',
-    licence: 'licença de código aberto',
-    read: 'Lido em {day}',
-  },
   game: {
     topicOf: 'Tópico {no} de {count}',
     pick: 'Escolha sua carta para jogar a rodada.',
@@ -144,19 +136,6 @@ export const landingPtBr: LandingWords = {
     href: '/room',
   },
   features: {
-    table: {
-      title: 'Ninguém vê um voto antes da revelação.',
-      text: 'Nem o seu navegador. O servidor retém as cartas dos outros, então nenhuma mensagem que você recebe as leva antes da revelação.',
-      proof: {
-        before: 'Antes da revelação: um voto indica o lugar, nunca a carta',
-        more: 'e mais {count}, um por voto',
-        after: 'Na revelação: todas as cartas de uma vez',
-        check:
-          'Confira: abra uma sala, entre de novo como uma segunda pessoa em uma janela anônima, abra as ferramentas do desenvolvedor em uma, escolha em Rede o socket /api/ws/… e leia o que chega enquanto a outra vota.',
-        window: 'Rede: /api/ws',
-        captured: 'Capturado de uma sala local por este script',
-      },
-    },
     result: {
       title: 'A dispersão é a primeira coisa que você lê.',
       text: 'O resultado se monta ao lado da mesa: como caem os votos, a que distância estão uns dos outros e quem votou em quê.',

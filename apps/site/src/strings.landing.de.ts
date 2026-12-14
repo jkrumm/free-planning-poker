@@ -102,14 +102,6 @@ export const landingDe: LandingWords = {
     friction:
       'Für verteilte Refinements: ohne Anmeldung, ohne Werbung, ohne Cookie-Banner, und keine Karte erreicht einen Browser vor dem Aufdecken.',
   },
-  // The row under the table. The figures are src/data/v1-figures.ts, filled in with their day.
-  facts: {
-    users: 'Menschen planten mit Version 1',
-    estimations: 'Schätzungen mit Version 1',
-    release: 'neueste Version, {day}',
-    licence: 'Open-Source-Lizenz',
-    read: 'Stand {day}',
-  },
   game: {
     topicOf: 'Thema {no} von {count}',
     pick: 'Wähle deine Karte und spiel die Runde.',
@@ -146,19 +138,6 @@ export const landingDe: LandingWords = {
     href: '/room',
   },
   features: {
-    table: {
-      title: 'Vor dem Aufdecken sieht niemand eine Stimme.',
-      text: 'Nicht einmal dein Browser. Der Server hält die Karten der anderen zurück, so steht bis zum Aufdecken keine davon in einer Nachricht an dich.',
-      proof: {
-        before: 'Vor dem Aufdecken: Eine Stimme nennt den Platz, nie die Karte',
-        more: 'und {count} weitere, eine je Stimme',
-        after: 'Beim Aufdecken: alle Karten auf einmal',
-        check:
-          'Prüf es selbst: Öffne einen Raum, tritt aus einem privaten Fenster als zweite Person bei, öffne in einem die Entwicklertools, wähle unter Netzwerk den Socket /api/ws/… und lies mit, während im anderen abgestimmt wird.',
-        window: 'Netzwerk: /api/ws',
-        captured: 'Mit diesem Skript aus einem lokalen Raum aufgezeichnet',
-      },
-    },
     result: {
       title: 'Die Streuung liest du zuerst.',
       text: 'Neben dem Tisch baut sich das Ergebnis auf: wie die Stimmen fallen, wie weit sie auseinanderliegen und wer welche Karte gespielt hat.',

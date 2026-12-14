@@ -19,7 +19,7 @@ import {
 } from './scripts.ts'
 
 export type DemoFrames = {
-  /** The proof section: seven votes landing face down, then the cards turning. */
+  /** Seven votes landing face down, then the cards turning. */
   readonly reveal: readonly ScriptFrame[]
   /** The result section's room of nine, voting and turning its cards. */
   readonly result: readonly ScriptFrame[]
