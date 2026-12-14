@@ -68,7 +68,8 @@ describe('beta build', () => {
         expect(row).toMatch(/<time datetime="\d{4}-\d{2}-\d{2}">\d{4}-\d{2}-\d{2}<\/time>/)
         expect(row).toMatch(/<a href="https:\/\/[^"]+">/)
       }
-      expect(html).not.toContain('<img')
+      // The header and footer carry the site's own mark; the comparison itself has no picture.
+      expect(/<main[\s>][\s\S]*<\/main>/.exec(html)?.[0]).not.toContain('<img')
     },
   )
 

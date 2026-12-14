@@ -48,6 +48,10 @@ describe.each(allOutputs)('the head of every page, build %s', (output) => {
   })
 })
 
+// The mark is decorative (empty alt), so the name stays the link's text.
+const brandMark =
+  /<a [^>]*href="[^"]*"[^>]*>\s*<img src="\/favicon\.svg" alt(?:="")? width="28" height="28"[^>]*>\s*[^<\s]/
+
 const once = (html: string, pattern: RegExp) => [...html.matchAll(new RegExp(pattern, 'g'))].length
 
 // One entry per tag the head must carry exactly once on every page, the 404 page and a draft on beta included.
@@ -125,6 +129,24 @@ describe.each(allOutputs)('the site head, build %s', (output) => {
     }
     for (const path of [...linked, ...manifest.icons.map((icon) => icon.src)])
       expect({ path, exists: known.has(path.slice(1)) }).toEqual({ path, exists: true })
+  })
+
+  test('the brand of the header and of the footer is the chip beside the name', async () => {
+    const root = outputRoot(output)
+    const failed: string[] = []
+    for (const rel of (await listFiles(root)).filter((file) => file.endsWith('.html'))) {
+      const html = await readText(root, rel)
+      for (const part of ['header', 'footer']) {
+        const block = new RegExp(`<${part}[\\s>][\\s\\S]*?</${part}>`, 'g')
+        const blocks = [...html.matchAll(block)].map((match) => match[0])
+        if (!blocks.some((found) => brandMark.test(found))) failed.push(`${rel}: ${part}`)
+      }
+    }
+    expect(failed).toEqual([])
+  })
+
+  test('the svg icon is the poker chip of version 1', async () => {
+    expect(await readText(outputRoot(output), 'favicon.svg')).toContain('M202.2 200.8')
   })
 
   test('the touch icon and the manifest icons are PNGs of the size they name', async () => {
