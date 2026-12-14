@@ -216,6 +216,12 @@ export const openSettings = async (page: Page) => {
 export const unfoldSettings = async (page: Page, group: 'room' | 'device') => {
   const step = page.locator(`[data-testid=settings-more][data-group=${group}]`)
   if ((await step.getAttribute('aria-expanded')) === 'false') await step.click()
+  // The fold clips while its height moves, and a click inside it scrolls the clipped box: when the fold ends, the
+  // scroll is dropped and the target jumps from under the pointer. It stops clipping once it has finished.
+  await expect(page.locator(`[id="${await step.getAttribute('aria-controls')}"]`)).toHaveCSS(
+    'overflow',
+    'visible',
+  )
 }
 
 /** Closes the settings: the rail goes back to the People panel, a sheet closes with Escape. */
