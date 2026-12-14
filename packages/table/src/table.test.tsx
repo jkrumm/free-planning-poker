@@ -27,6 +27,7 @@ function render(
   part?: TablePart,
   keyHints?: ReadonlyMap<string, string>,
   hostCounts = false,
+  emphasizeReveal = false,
 ) {
   const html = renderToStaticMarkup(
     <PokerTable
@@ -42,6 +43,7 @@ function render(
       part={part}
       {...(keyHints === undefined ? {} : { keyHints })}
       {...(hostCounts ? { hostCounts } : {})}
+      {...(emphasizeReveal ? { emphasizeReveal } : {})}
     />,
   )
   const page = new Window()
@@ -232,6 +234,30 @@ describe('a docked table, whose host draws the round’s top strip', () => {
     expect(before.getAttribute('data-variant') ?? before.className).not.toBe(
       after.getAttribute('data-variant') ?? after.className,
     )
+  })
+
+  test('a host that emphasises the reveal gets the primary button before everyone voted', () => {
+    const open = lastFrames.get('9-voting')!
+    const everyone = lastFrames.get('9-countdown')!
+    const classOf = (frame: typeof open, emphasized: boolean) =>
+      buttons(
+        render(
+          frame.view,
+          frame.now,
+          CONTAINERS[1],
+          true,
+          MESSAGES,
+          undefined,
+          undefined,
+          undefined,
+          false,
+          emphasized,
+        ),
+        MESSAGES.reveal,
+      )[0]!.className
+    const primary = classOf(everyone, false)
+    expect(classOf(open, true)).toBe(primary)
+    expect(classOf(open, false)).not.toBe(primary)
   })
 
   test('Reveal cards is disabled with no vote in', () => {
