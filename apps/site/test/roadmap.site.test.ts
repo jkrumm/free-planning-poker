@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
-import { next } from '../src/data/next.ts'
+import { coming, next } from '../src/data/next.ts'
 import { parseChangelog } from '../src/lib/changelog.ts'
 import { outputRoot, readText, realOutputs, textOf } from './output.ts'
 
@@ -20,6 +20,11 @@ const pendingBodies = readdirSync(unreleased)
       .replace(/ ([.,;:])/g, '$1')
       .trim()
   })
+
+// `coming` is kept by hand: a fragment that lands after the release it named would print under that old version.
+test('the pending notes are headed with a version newer than the newest release', () => {
+  if (pendingBodies.length > 0) expect(Bun.semver.order(`${coming}.0`, newest)).toBe(1)
+})
 
 describe.each(realOutputs)('roadmap, build %s', (output) => {
   test('names the newest release of CHANGELOG.md as a heading', async () => {
