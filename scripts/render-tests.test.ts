@@ -97,3 +97,35 @@ describe('the changed files', () => {
     expect(changedFiles(dir)).toBeNull()
   })
 })
+
+// A step host runs a lead's own check-fast in a container that sets CI=true; the factory's FACTORY_STEP_CORES tells it apart.
+describe('the unit step of make check-fast', () => {
+  const unitStep = (env: Record<string, string>): string => {
+    const {
+      CI: _ci,
+      FACTORY_STEP_CORES: _cores,
+      MAKEFLAGS: _flags,
+      MAKELEVEL: _level,
+      ...rest
+    } = process.env
+    const run = Bun.spawnSync(['make', '-n', 'check-fast-steps'], {
+      cwd: join(import.meta.dir, '..'),
+      env: { ...rest, ...env },
+    })
+    if (run.exitCode !== 0) throw new Error(run.stderr.toString())
+    const line = run.stdout
+      .toString()
+      .split('\n')
+      .find((l) => l.includes('bun test '))
+    if (line === undefined) throw new Error('check-fast-steps runs no bun test')
+    return line
+  }
+
+  test('measures coverage in CI', () => {
+    expect(unitStep({ CI: 'true' })).toContain('--coverage')
+  })
+
+  test('measures none on a step host, as on the mini', () => {
+    expect(unitStep({ CI: 'true', FACTORY_STEP_CORES: '10' })).not.toContain('--coverage')
+  })
+})
