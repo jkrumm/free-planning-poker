@@ -2,6 +2,12 @@
 // round against production (an operator's monitor, not a feature), the Search Console and Bing figures (the site's
 // own search data, not a room feature) and the Elysia and Drizzle upgrades (dependencies a visitor never sees).
 
+/**
+ * The version the pending fragments in .changes/unreleased ship in, for the heading on /roadmap. Cutting it leaves no
+ * fragment, so the section goes: delete this then, or name the next version once a fragment is pending again.
+ */
+export const coming = '9.0'
+
 export interface NextItem {
   title: string
   summary: string

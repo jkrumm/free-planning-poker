@@ -7,16 +7,19 @@ import { outsideIslands } from '../scripts/page-scripts.ts'
 // scripts weigh about 160 B more on every page, 12.5 kB until the guide took a short answer, three pictures and two
 // actions); its JavaScript has a budget of its own, 12 kB (make size-site).
 const pageBudgetBytes = 13 * 1024
+// /roadmap is a list of sentences: every pending change, and after the cut the same text again as the release's section.
+// 116 of them weigh 7.4 kB, more than the shared budget leaves, so the page has a limit of its own.
+const ownBudgetBytes: Record<string, number> = { 'roadmap.html': 20 * 1024 }
 
 describe.each(allOutputs)('page budget, build %s', (output) => {
-  test('every page is at most 13 kB gzip', async () => {
+  test('every page is at most 13 kB gzip, the roadmap 20 kB', async () => {
     const root = outputRoot(output)
     const over: string[] = []
     for (const rel of await listFiles(root)) {
       if (!rel.endsWith('.html')) continue
       // An island's markup is outside the budget, as its scripts are (scripts/page-scripts.ts).
       const size = gzipSync(outsideIslands(await readText(root, rel))).length
-      if (size > pageBudgetBytes) over.push(`${rel}: ${size} bytes`)
+      if (size > (ownBudgetBytes[rel] ?? pageBudgetBytes)) over.push(`${rel}: ${size} bytes`)
     }
     expect(over).toEqual([])
   })

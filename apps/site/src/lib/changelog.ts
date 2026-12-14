@@ -1,6 +1,5 @@
 export interface ChangelogItem {
   text: string
-  commit?: { sha: string; href: string }
 }
 
 export interface ChangelogSection {
@@ -33,7 +32,7 @@ const linkedHeading = /^## \[([^\]]+)\]\((https?:\/\/[^)]+)\) \((\d{4}-\d{2}-\d{
 const plainHeading = /^## (\d+\.\d+\.\d+) \((\d{4}-\d{2}-\d{2})\)(?: — (.+))?$/
 const sectionHeading = /^### (.+)$/
 const bullet = /^\* (.+)$/
-const commitLink = /\s?\(\[([0-9a-f]{7,40})\]\((https?:\/\/[^)]+)\)\)/
+const commitLink = /\s?\(\[[0-9a-f]{7,40}\]\(https?:\/\/[^)]+\)\)/
 const otherLink = /\[([^\]]+)\]\([^)]+\)/g
 
 function parseHeading(line: string, lineNo: number): Release {
@@ -59,12 +58,9 @@ function plainText(markdown: string): string {
     .trim()
 }
 
+/** release-it ended each bullet with a link to its commit; the page prints the words only. */
 function parseItem(body: string): ChangelogItem {
-  const text = plainText(body.replace(commitLink, ''))
-  const commit = commitLink.exec(body)
-  if (commit === null) return { text }
-  const [, sha = '', href = ''] = commit
-  return { text, commit: { sha, href } }
+  return { text: plainText(body.replace(commitLink, '')) }
 }
 
 /**
@@ -106,7 +102,9 @@ export function parseChangelog(text: string): Release[] {
         section = { title: '', items: [] }
         current.sections.push(section)
       }
-      section.items.push(parseItem(entry[1] ?? ''))
+      // Two commits with the same subject would print as a doubled line, their links being gone.
+      const item = parseItem(entry[1] ?? '')
+      if (!section.items.some(({ text }) => text === item.text)) section.items.push(item)
       continue
     }
     if (section === undefined && !line.startsWith('#')) {
@@ -118,4 +116,60 @@ export function parseChangelog(text: string): Release[] {
     throw new ChangelogError(lineNo, 'unrecognised line in a release', line)
   }
   return releases
+}
+
+/** The changie kinds a fragment may carry, in the order the page prints them, with the words it prints. */
+const fragmentKinds = [
+  ['Added', 'New'],
+  ['Changed', 'Improved'],
+  ['Fixed', 'Fixed'],
+  ['Removed', 'Removed'],
+  ['Security', 'Security'],
+] as const
+
+export interface PendingNotes {
+  lead: string[]
+  sections: ChangelogSection[]
+}
+
+function parseFragment(name: string, raw: string): { kind: string; text: string; time: number } {
+  const data = Bun.YAML.parse(raw) as { kind?: unknown; body?: unknown; time?: unknown } | null
+  const kind = String(data?.kind)
+  if (!fragmentKinds.some(([known]) => known === kind)) {
+    throw new Error(`${name}: unknown kind "${kind}"`)
+  }
+  const text = typeof data?.body === 'string' ? plainText(data.body.replace(/\s+/g, ' ')) : ''
+  if (text === '') throw new Error(`${name}: no body`)
+  return { kind, text, time: Date.parse(String(data?.time)) || 0 }
+}
+
+/** The lead's paragraphs. Its `# <title>` first line names the release (scripts/release-notes.ts) and is not prose. */
+function leadParagraphs(raw: string): string[] {
+  return raw
+    .trim()
+    .replace(/^# .+/, '')
+    .split(/\n\s*\n/)
+    .map((paragraph) => plainText(paragraph.replace(/\s+/g, ' ')))
+    .filter(Boolean)
+}
+
+/**
+ * What the next release will say, from the text of each pending file in .changes/unreleased, keyed by path: the changie
+ * fragments grouped by kind, newest first, and the lead if one is pending. A fragment that cannot be read fails with
+ * its file name.
+ */
+export function parseFragments(files: Record<string, string>): PendingNotes {
+  let lead: string[] = []
+  const fragments: ReturnType<typeof parseFragment>[] = []
+  for (const [path, raw] of Object.entries(files)) {
+    const name = path.slice(path.lastIndexOf('/') + 1)
+    if (name === 'lead.md') lead = leadParagraphs(raw)
+    else fragments.push(parseFragment(name, raw))
+  }
+  fragments.sort((a, b) => b.time - a.time)
+  const sections = fragmentKinds.flatMap(([kind, title]) => {
+    const items = fragments.filter((entry) => entry.kind === kind).map(({ text }) => ({ text }))
+    return items.length > 0 ? [{ title, items }] : []
+  })
+  return { lead, sections }
 }

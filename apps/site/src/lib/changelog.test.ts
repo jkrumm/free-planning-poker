@@ -69,6 +69,13 @@ describe('parseChangelog', () => {
     expect(release?.sections).toEqual([{ title: 'Added', items: [{ text: 'A timer.' }] }])
   })
 
+  test('two commits with the same words are one item once their links are gone', () => {
+    const [release] = parseChangelog(
+      '## 9.0.0 (2026-12-04)\n### Added\n* A. ([abcdef1](https://example.com/1))\n* A. ([abcdef2](https://example.com/2))\n',
+    )
+    expect(release?.sections[0]?.items).toEqual([{ text: 'A.' }])
+  })
+
   test('prose after a section, or an unknown heading, fails the parse and names its line', () => {
     const after = '## 9.0.0 (2026-12-04)\n### Added\n* A.\nsecond line of a fragment\n'
     expect(() => parseChangelog(after)).toThrow('CHANGELOG.md line 4: unrecognised line')

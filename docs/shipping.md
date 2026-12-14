@@ -78,7 +78,7 @@ The run **fails** instead of releasing in these cases:
 | No fragment (a major may stand on its lead) | `changie batch` exits 0 with empty notes |
 | A patch while `lead.md` is pending | The batch would spend the lead of the coming minor or major on it |
 
-The release commit `chore: release v<version>` lands on `master` without `[skip ci]`: `deploy-site.yml` runs on it because `CHANGELOG.md` changed, which is how `/roadmap` shows the release, and `deploy-next.yml` because `package.json` did. It does not touch v1.
+The release commit `chore: release v<version>` lands on `master` without `[skip ci]`: `deploy-site.yml` runs on it because `CHANGELOG.md` changed, which is how `/roadmap` shows the release, and `deploy-next.yml` because `package.json` did. It does not touch v1. Between releases the same page prints the pending fragments, so `deploy-site.yml` and lane `site` also run when one lands.
 
 **Bump eligibility** (per `.release-it.json`):
 
