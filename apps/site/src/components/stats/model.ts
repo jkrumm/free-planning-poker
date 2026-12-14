@@ -46,24 +46,26 @@ export function peaksByDay(days: Stats['tablesOpenByDay']) {
 export type CardVotes = { label: string; votes: number }
 export type DeckVotes = { deck: string; text: string; cards: CardVotes[] }
 
-const cardOrder = (deck: string): readonly string[] =>
-  [...(DECKS[deck as BuiltInDeckId]?.cards ?? []), ...SPECIAL_CARDS].map((card) => card.label)
-
-/** One group per built-in deck that has votes, in the room's order of decks, its cards in the deck's own order. */
+/**
+ * One group per built-in deck that has votes, in the room's order of decks. It lists every card of the deck in the deck's
+ * own order, with 0 votes where the answer has none, and a special card only when the answer has it.
+ */
 export function votesByDeck(cards: Stats['cards']): DeckVotes[] {
-  return Object.keys(DECKS).flatMap((deck) => {
-    const order = cardOrder(deck)
-    const own = cards
-      .filter((card) => card.deck === deck)
-      .toSorted((a, b) => order.indexOf(a.label) - order.indexOf(b.label))
-    return own.length === 0
-      ? []
-      : [
-          {
-            deck,
-            text: words.decks[deck] ?? deck,
-            cards: own.map(({ label, votes }) => ({ label, votes })),
-          },
-        ]
+  return (Object.keys(DECKS) as BuiltInDeckId[]).flatMap((deck) => {
+    const votes = new Map(
+      cards.filter((card) => card.deck === deck).map((card) => [card.label, card.votes]),
+    )
+    if (votes.size === 0) return []
+    const estimates = DECKS[deck].cards.map((card) => card.label)
+    const order = [...estimates, ...SPECIAL_CARDS.map((card) => card.label)]
+    return [
+      {
+        deck,
+        text: words.decks[deck] ?? deck,
+        cards: [...new Set([...estimates, ...votes.keys()])]
+          .toSorted((a, b) => order.indexOf(a) - order.indexOf(b))
+          .map((label) => ({ label, votes: votes.get(label) ?? 0 })),
+      },
+    ]
   })
 }
