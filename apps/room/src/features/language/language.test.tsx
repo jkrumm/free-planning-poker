@@ -26,3 +26,14 @@ test('the language switches in place, English to German and back, and is remembe
   expect(button.textContent).toBe('Start planning')
   await ann.unmount()
 })
+
+test('the way home carries the site’s poker chip and is named by its text alone', async () => {
+  const world = createWorld()
+  const ann = await openSeat(world, { path: '/room', ip: '192.0.2.4' })
+  const home = ann.byId('home')
+  const chip = home.querySelector('img')
+  expect(chip?.getAttribute('src')).toBe('/favicon.svg')
+  expect(chip?.getAttribute('alt')).toBe('')
+  expect(home.textContent).toBe('Free Planning Poker')
+  await ann.unmount()
+})
