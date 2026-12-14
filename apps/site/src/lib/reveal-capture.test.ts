@@ -5,7 +5,7 @@ import { ROUND_AT, roundScript } from '../components/landing/scripts.ts'
 import { landing } from '../strings.landing.en.ts'
 import { cardsIn, capture } from './reveal-capture.ts'
 
-// The messages the landing page prints as its proof, captured from a room of the API (apps/api/scripts/capture-reveal.ts).
+// The messages lab A prints as its proof, captured from a room of the API (apps/api/scripts/capture-reveal.ts).
 
 test('no message before the reveal contains a vote value', () => {
   expect(capture.before.flatMap(cardsIn)).toEqual([])
