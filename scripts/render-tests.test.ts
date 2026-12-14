@@ -100,6 +100,11 @@ describe('the changed files', () => {
 
 // A step host runs a lead's own check-fast in a container that sets CI=true; the factory's FACTORY_STEP_CORES tells it apart.
 describe('the unit step of make check-fast', () => {
+  // A stand-in for bun answers the selection make asks for, so what it finds does not depend on the branch's own diff.
+  const stub = mkdtempSync(join(tmpdir(), 'fpp-render-stub-'))
+  made.push(stub)
+  writeFileSync(join(stub, 'bun'), '#!/bin/sh\necho --render-left-out\n', { mode: 0o755 })
+
   const unitStep = (env: Record<string, string>): string => {
     const {
       CI: _ci,
@@ -110,7 +115,7 @@ describe('the unit step of make check-fast', () => {
     } = process.env
     const run = Bun.spawnSync(['make', '-n', 'check-fast-steps'], {
       cwd: join(import.meta.dir, '..'),
-      env: { ...rest, ...env },
+      env: { ...rest, PATH: `${stub}:${process.env['PATH']}`, ...env },
     })
     if (run.exitCode !== 0) throw new Error(run.stderr.toString())
     const line = run.stdout
@@ -121,11 +126,15 @@ describe('the unit step of make check-fast', () => {
     return line
   }
 
-  test('measures coverage in CI', () => {
-    expect(unitStep({ CI: 'true' })).toContain('--coverage')
+  test('runs every test with coverage in CI', () => {
+    const line = unitStep({ CI: 'true' })
+    expect(line).toContain('--coverage')
+    expect(line).not.toContain('--render-left-out')
   })
 
-  test('measures none on a step host, as on the mini', () => {
-    expect(unitStep({ CI: 'true', FACTORY_STEP_CORES: '10' })).not.toContain('--coverage')
+  test('selects render tests and measures no coverage on a step host, as on the mini', () => {
+    const line = unitStep({ CI: 'true', FACTORY_STEP_CORES: '10' })
+    expect(line).not.toContain('--coverage')
+    expect(line).toContain('--render-left-out')
   })
 })
