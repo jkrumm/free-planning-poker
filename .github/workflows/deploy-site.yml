@@ -30,6 +30,7 @@ on:
       - apps/arena/**
       - arena/**
       - CHANGELOG.md
+      - .changes/unreleased/**
       - Makefile
       - bun.lock
       - package.json
