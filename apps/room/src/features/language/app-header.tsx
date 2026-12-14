@@ -22,6 +22,8 @@ export function AppHeader() {
           nativeButton={false}
           render={<Link to="/room" data-testid="home" />}
         >
+          {/* The site's file, by URL: inlined, its path data puts a 13 into the page (AGENTS.md, Conventions). */}
+          <img src="/favicon.svg" alt="" width={24} height={24} />
           {t`Free Planning Poker`}
         </Button>
       </nav>
