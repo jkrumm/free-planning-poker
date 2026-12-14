@@ -12,7 +12,8 @@ const islandChunks = [
   'weeks',
   'cards',
   'when',
-  'read-at',
+  // The island's words, formatting and the live figures' store.
+  'model',
   'series',
   'bars',
   'canvas',

@@ -4,7 +4,6 @@ import { statsStrings as words } from '../../strings.stats.en.ts'
 import type { Stats } from './contract.ts'
 import { useStats } from './live.ts'
 import { format } from './model.ts'
-import { ReadAt } from './read-at.tsx'
 import { seriesColor } from './series.ts'
 
 export type WhenSnapshot = Pick<Stats, 'computedAt' | 'heatmap'>
@@ -36,13 +35,13 @@ const heatmapChart =
 export function When({ snapshot }: { snapshot: WhenSnapshot }) {
   const stats = useStats(snapshot)
   return (
-    <div className="flex flex-col gap-4" data-stats="when">
+    <div className="w-full" data-stats="when">
       <ChartCard
+        headingLevel={2}
         title={words.heatmap.text}
         subtitle={words.heatmap.sub}
         chart={heatmapChart(stats.heatmap)}
       />
-      <ReadAt computedAt={stats.computedAt} />
     </div>
   )
 }

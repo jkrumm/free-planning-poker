@@ -28,9 +28,29 @@ export function change(fraction: number | null): string | undefined {
     : format.percent(fraction, { signed: true, maximumFractionDigits: 0 })
 }
 
-/** The share of each week's rounds that ended in consensus; a week without rounds is a gap, never a zero. */
+const DAY_MS = 86_400_000
+
+/**
+ * A change against last week is printed only with a week of data behind it: three working days of this week, and rounds
+ * in a week that started two or more weeks before it. `weeks` is oldest first, the current one last.
+ */
+export function showsChange(weeks: Stats['weeks'], workingDays: number): boolean {
+  const current = weeks.at(-1)
+  if (current === undefined || workingDays < 3) return false
+  const newest = Date.parse(current.week) - 14 * DAY_MS
+  return weeks.some((week) => week.rounds > 0 && Date.parse(week.week) <= newest)
+}
+
+/**
+ * The share of each week's rounds that ended in consensus, from the first week with a round, so the line spans its box;
+ * a later week without rounds is a gap, never a zero.
+ */
 export function consensusByWeek(weeks: Stats['weeks']) {
-  return weeks.map((week) => ({
+  const first = Math.max(
+    0,
+    weeks.findIndex((week) => week.rounds > 0),
+  )
+  return weeks.slice(first).map((week) => ({
     value: week.rounds === 0 ? null : week.consensus / week.rounds,
     label: format.date(week.week as `${number}-${number}-${number}`),
   }))

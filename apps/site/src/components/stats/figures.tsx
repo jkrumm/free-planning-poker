@@ -4,8 +4,9 @@ import { StatCard } from 'basalt-ui/cards'
 import { statsStrings as words } from '../../strings.stats.en.ts'
 import type { Stats, StatsSpan } from './contract.ts'
 import { useStats } from './live.ts'
-import { change, consensusByWeek, format, peaksByDay, percent } from './model.ts'
+import { change, consensusByWeek, format, peaksByDay, percent, showsChange } from './model.ts'
 import { ReadAt } from './read-at.tsx'
+import './stats.css'
 
 export type FiguresSnapshot = Pick<
   Stats,
@@ -43,78 +44,87 @@ const tablesSpark =
     />
   )
 
-/** The totals with this week against last week, the consensus rate and the tables open. */
-export function Figures({ snapshot }: { snapshot: FiguresSnapshot }) {
+/**
+ * The top of the dashboard: the time of the figures beside the page's heading, then this week's figures over their
+ * all-time totals, the tables open and the consensus rate.
+ */
+export function Figures({
+  snapshot,
+  reportLink,
+}: {
+  snapshot: FiguresSnapshot
+  /** The words of the link to `/data`, only where the build shows that page. */
+  reportLink?: string | undefined
+}) {
   const stats = useStats(snapshot)
   const { totals, weekOverWeek } = stats
-  // One point draws no line. With a line, the tables card sits beside the other card with a drawing, so the rooms
-  // card takes a row of its own and no figure card is stretched to a drawing's height.
+  // One point draws no line.
   const days = stats.tablesOpenByDay
   const drawn = days.length > 1
-  const before = `${words.comparison.before} (${format.number(weekOverWeek.workingDays)} ${words.comparison.days}); ${words.comparison.after}`
+  const compared = showsChange(stats.weeks, weekOverWeek.workingDays)
   return (
-    <div className="@container flex flex-col gap-4" data-stats="figures">
-      <div className="grid grid-cols-1 gap-4 @regular:grid-cols-2">
-        {counted.map((metric) => {
-          const delta = change(weekOverWeek.change[metric])
-          const card = (
-            <StatCard
-              key={metric}
-              title={words[metric].text}
-              value={format.number(totals[metric])}
-              {...(delta !== undefined && {
-                delta: { value: delta, polarity: 'up-good', label: words.comparison.change },
-              })}
-              footer={[
-                {
-                  label: words[metric].current,
-                  value: format.number(weekOverWeek.current[metric]),
-                },
-                {
-                  label: words[metric].previous,
-                  value: format.number(weekOverWeek.previous[metric]),
-                },
-              ]}
-            />
-          )
-          return metric === 'roomsCreated' && drawn ? (
-            <div key={metric} className="@regular:col-span-2">
-              {card}
-            </div>
-          ) : (
-            card
-          )
-        })}
-        <StatCard
-          title={words.tablesOpen.text}
-          value={format.number(stats.tablesOpen)}
-          sub={words.tablesOpen.sub}
-          {...(drawn && {
-            chart: tablesSpark(days),
-            footer: [
-              {
-                label: words.tablesOpen.footer,
-                // The count of now may be ahead of the last sample, and is a peak too.
-                value: format.number(Math.max(stats.tablesOpen, ...days.map((one) => one.peak))),
-              },
-            ],
-          })}
-        />
-        {/* A card with a drawing takes the whole row unless the card beside it has one too. */}
-        <div className={drawn ? undefined : '@regular:col-span-2'}>
-          <StatCard
-            title={words.consensusRate.text}
-            value={stats.consensusRate === null ? null : percent(stats.consensusRate)}
-            sub={words.consensusRate.sub}
-            chart={consensusSpark(stats.weeks)}
-            footer={[
-              { label: words.consensusRate.footer, value: format.number(totals.consensusRounds) },
-            ]}
-          />
-        </div>
+    <>
+      <div
+        className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground"
+        data-stats="read-at"
+      >
+        <ReadAt computedAt={stats.computedAt} />
+        {reportLink !== undefined && (
+          <a
+            href="/data"
+            className="inline-flex min-h-6 items-center underline underline-offset-4 hover:text-foreground"
+          >
+            {reportLink}
+          </a>
+        )}
       </div>
-      <p className="text-sm text-muted-foreground">{before}</p>
-      <ReadAt computedAt={stats.computedAt} />
-    </div>
+      <div className="@container flex w-full flex-col gap-4" data-stats="figures">
+        <div className="grid grid-cols-1 gap-4" data-stats-grid="kpis">
+          <StatCard
+            headingLevel={2}
+            title={words.tablesOpen.text}
+            value={format.number(stats.tablesOpen)}
+            {...(drawn && {
+              chart: tablesSpark(days),
+              // Low, so the three cards beside it are not stretched over empty space.
+              height: 32,
+              footer: [
+                {
+                  label: words.tablesOpen.footer,
+                  // The count of now may be ahead of the last sample, and is a peak too.
+                  value: format.number(Math.max(stats.tablesOpen, ...days.map((one) => one.peak))),
+                },
+              ],
+            })}
+          />
+          {counted.map((metric) => {
+            const delta = compared ? change(weekOverWeek.change[metric]) : undefined
+            return (
+              <StatCard
+                key={metric}
+                headingLevel={2}
+                title={words[metric].text}
+                value={format.number(weekOverWeek.current[metric])}
+                {...(delta !== undefined && {
+                  delta: { value: delta, polarity: 'up-good', label: words.comparison.change },
+                })}
+                footer={[{ label: words.allTime, value: format.number(totals[metric]) }]}
+              />
+            )
+          })}
+        </div>
+        <StatCard
+          headingLevel={2}
+          title={words.consensusRate.text}
+          subtitle={words.allTime}
+          value={stats.consensusRate === null ? null : percent(stats.consensusRate)}
+          sub={words.consensusRate.sub}
+          chart={consensusSpark(stats.weeks)}
+          footer={[
+            { label: words.consensusRate.footer, value: format.number(totals.consensusRounds) },
+          ]}
+        />
+      </div>
+    </>
   )
 }

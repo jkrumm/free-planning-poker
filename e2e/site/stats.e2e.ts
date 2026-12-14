@@ -17,19 +17,20 @@ const snapshotDate = 'Figures from Nov 30, 2026, 08:15 UTC'
 const islands = ['figures', 'weeks', 'cards', 'when']
 const chunk = (name: string) => (path: string) =>
   path.startsWith(`/_astro/${name}.`) && path.endsWith('.js')
-const scripts = (paths: string[]) =>
-  paths.filter((path) => path.startsWith('/_astro/') && path.endsWith('.js'))
 
 const away = (route: Route) => route.fulfill({ status: 503, body: '{"error":"unavailable"}' })
 
-/** Brings every island into view and waits until each is hydrated and its request is answered. */
+/** Opens the page, brings every island into view and waits until each is hydrated and the first request answered. */
 async function readAll(page: Page): Promise<void> {
+  // The figures are in view at once, so their request is made while the page loads.
   const answered = page.waitForResponse(`${origin}/api/stats`)
+  await page.goto(`${origin}/analytics`)
   for (const name of islands) {
     await page.locator(`[data-stats="${name}"]`).scrollIntoViewIfNeeded()
     await expect(page.locator(`astro-island:has([data-stats="${name}"])[ssr]`)).toHaveCount(0)
   }
   await (await answered).finished()
+  await page.waitForLoadState('networkidle')
 }
 
 /** The numbers of the page's text, without the drawings: a chart's axis ticks are its scale, not figures. */
@@ -46,14 +47,10 @@ async function numbersShown(page: Page): Promise<string[]> {
 }
 
 test('no script of an island is requested before the island is visible', async ({ page }) => {
-  // A fold above every island: the heading and the opening text only.
-  await page.setViewportSize({ width: 1280, height: 200 })
+  // A fold in the figures, which the page opens with: every chart is below it.
+  await page.setViewportSize({ width: 1280, height: 300 })
   const asked = await serve(page, away)
   await page.goto(`${origin}/analytics`, { waitUntil: 'networkidle' })
-  expect(scripts(asked)).toEqual([])
-  expect(asked).not.toContain('/api/stats')
-
-  await page.locator('[data-stats="figures"]').scrollIntoViewIfNeeded()
   await expect.poll(() => asked.some(chunk('figures'))).toBe(true)
   await page.waitForLoadState('networkidle')
   // Each island by the file its element names: the build cuts other chunks of the same name (basalt-ui's card words).
@@ -89,10 +86,10 @@ for (const [name, stats] of [
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(error.message))
     await serve(page, stats)
-    await page.goto(`${origin}/analytics`)
     const requested = page.waitForEvent('request', (request) =>
       request.url().endsWith('/api/stats'),
     )
+    await page.goto(`${origin}/analytics`)
     for (const island of islands) {
       await page.locator(`[data-stats="${island}"]`).scrollIntoViewIfNeeded()
       await expect(page.locator(`astro-island:has([data-stats="${island}"])[ssr]`)).toHaveCount(0)
@@ -100,8 +97,7 @@ for (const [name, stats] of [
     await requested
     await page.waitForLoadState('networkidle')
 
-    for (const island of islands)
-      await expect(page.locator(`[data-stats="${island}"]`)).toContainText(snapshotDate)
+    await expect(page.locator('[data-stats="read-at"]')).toContainText(snapshotDate)
     await expect(page.locator('[data-stats="figures"]')).toContainText('48,213')
     expect((await numbersShown(page)).filter((number) => !allowed.has(number))).toEqual([])
     // A hydration mismatch would mean the island redrew something the build did not write.
@@ -109,23 +105,30 @@ for (const [name, stats] of [
   })
 }
 
-test('the islands show the live figures and their time, asked once', async ({ page }) => {
+test('the islands share one request for the live figures, and ask again every 30 s', async ({
+  page,
+}) => {
   const live: Answer = {
     ...fixture,
     computedAt: '2026-12-02T17:40:00.000Z',
     totals: { ...fixture.totals, rounds: 50_001 },
     tablesOpen: 31,
   }
-  const asked = await serve(page, (route) => route.fulfill({ json: live }))
-  await page.goto(`${origin}/analytics`)
+  let answer = live
+  await page.clock.install()
+  const asked = await serve(page, (route) => route.fulfill({ json: answer }))
+  const requests = () => asked.filter((path) => path === '/api/stats').length
   await readAll(page)
-  for (const island of islands)
-    await expect(page.locator(`[data-stats="${island}"]`)).toContainText(
-      'Figures from Dec 2, 2026, 17:40 UTC',
-    )
+  const readAt = page.locator('[data-stats="read-at"]')
+  await expect(readAt).toContainText('Figures from Dec 2, 2026, 17:40 UTC')
   const figures = page.locator('[data-stats="figures"]')
   await expect(figures).toContainText('50,001')
   await expect(figures).toContainText('31')
   await expect(figures).not.toContainText('48,213')
-  expect(asked.filter((path) => path === '/api/stats')).toHaveLength(1)
+  expect(requests()).toBe(1)
+
+  answer = { ...live, computedAt: '2026-12-02T17:40:30.000Z', tablesOpen: 32 }
+  await page.clock.fastForward(30_000)
+  await expect(figures).toContainText('32')
+  expect(requests()).toBe(2)
 })

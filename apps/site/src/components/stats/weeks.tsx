@@ -4,7 +4,6 @@ import { statsStrings as words } from '../../strings.stats.en.ts'
 import type { Stats } from './contract.ts'
 import { useStats } from './live.ts'
 import { format } from './model.ts'
-import { ReadAt } from './read-at.tsx'
 import { seriesColor } from './series.ts'
 
 export type WeeksSnapshot = Pick<Stats, 'computedAt' | 'weeks'>
@@ -37,13 +36,13 @@ const weeksChart =
 export function Weeks({ snapshot }: { snapshot: WeeksSnapshot }) {
   const stats = useStats(snapshot)
   return (
-    <div className="flex flex-col gap-4" data-stats="weeks">
+    <div className="w-full" data-stats="weeks">
       <ChartCard
+        headingLevel={2}
         title={words.weeks.text}
         subtitle={words.weeks.sub}
         chart={weeksChart(stats.weeks)}
       />
-      <ReadAt computedAt={stats.computedAt} />
     </div>
   )
 }
