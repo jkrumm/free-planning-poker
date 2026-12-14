@@ -23,7 +23,7 @@ test('every allowlist entry names its page and gives a reason', () => {
     '_astro/weeks.',
     '_astro/cards.',
     '_astro/when.',
-    '_astro/read-at.',
+    '_astro/model.',
     '_astro/series.',
     '_astro/bars.',
     '_astro/canvas.',

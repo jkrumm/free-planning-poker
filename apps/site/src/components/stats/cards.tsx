@@ -4,8 +4,8 @@ import { statsStrings as words } from '../../strings.stats.en.ts'
 import type { Stats } from './contract.ts'
 import { useStats } from './live.ts'
 import { format, votesByDeck, type CardVotes, type DeckVotes } from './model.ts'
-import { ReadAt } from './read-at.tsx'
 import { seriesColor } from './series.ts'
+import './stats.css'
 
 export type CardsSnapshot = Pick<Stats, 'computedAt' | 'cards'>
 
@@ -36,19 +36,22 @@ export function Cards({ snapshot }: { snapshot: CardsSnapshot }) {
   const stats = useStats(snapshot)
   const decks = votesByDeck(stats.cards)
   return (
-    <div className="@container flex flex-col gap-4" data-stats="cards">
+    <div className="@container flex w-full flex-col gap-4" data-stats="cards">
       {decks.length === 0 && <p>{words.noRounds}</p>}
-      <div className="grid grid-cols-1 gap-4 @regular:grid-cols-2">
+      <div
+        className="grid grid-cols-1 gap-4"
+        {...(decks.length > 1 && { 'data-stats-grid': 'decks' })}
+      >
         {decks.map((deck) => (
           <ChartCard
             key={deck.deck}
+            headingLevel={2}
             title={deck.text}
-            subtitle={words.cards.text}
+            subtitle={words.cards.sub}
             chart={cardsChart(deck)}
           />
         ))}
       </div>
-      <ReadAt computedAt={stats.computedAt} />
     </div>
   )
 }
