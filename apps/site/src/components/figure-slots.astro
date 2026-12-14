@@ -3,10 +3,10 @@ import { figureIds } from '../lib/figures.ts'
 
 // A Markdown text has no components, so a picture inside the guide is a comment on a line of its own, `<!-- figure:split -->`:
 // this renders the text and each picture of a slot with the figure's name, then puts the picture where its comment stands.
-// A comment names a slot that exists, or the build fails.
+// A comment names a slot that exists, or the build fails. A slot is a figure's name, or `spread`: the two figures in one row.
 const text = await Astro.slots.render('default')
 let html = text
-for (const id of figureIds) {
+for (const id of [...figureIds, 'spread']) {
   if (!Astro.slots.has(id)) continue
   const marker = `<!-- figure:${id} -->`
   if (!html.includes(marker)) throw new Error(`figure-slots: no ${marker} in the text`)

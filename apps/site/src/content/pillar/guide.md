@@ -102,9 +102,7 @@ Do not average it away. Between a 5 and a 13, calling the item an 8 feels fair a
 
 In Free Planning Poker the cards turn over at their seats, and the middle of the table shows the average of the cards that stand for a number. Read the Result card before that figure: it counts the votes per card, marks the lowest and the highest, and lists who played what. When everyone agrees, the cards gather into one stack.
 
-<!-- figure:result -->
-
-<!-- figure:agreement -->
+<!-- figure:spread -->
 
 ## Remote planning poker
 
