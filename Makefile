@@ -41,12 +41,15 @@ UNIT_WORKERS = 2
 # JavaScriptCore sizes its heap from the host's RAM. Told it has 1 GiB a worker collects sooner; this is no hard limit,
 # and the workers inherit it from the environment. A smaller figure costs more time than it saves memory.
 UNIT_HEAP = BUN_JSC_forceRAMSize=1073741824
+# A step host runs a lead's own check-fast in a container that sets CI=true, which there would add the coverage and every
+# render test to it, on a host 4 to 9 times slower than the mini. The factory sets FACTORY_STEP_CORES there and GitHub does not.
+CI_RUN = $(if $(FACTORY_STEP_CORES),,$(CI))
 # The unit tier alone runs with coverage, so bunfig.toml's per-file floor (coverageThreshold) binds it and no other run. CI
 # (GitHub Actions sets CI) is the only run with coverage: a local check-fast skips the instrumentation and its table.
 # Bun fails a run under the floor without naming the file: UNIT_FLOOR runs scripts/coverage-floor.ts, which lists each one
 # from coverage/lcov.info.
-UNIT_COVERAGE = $(if $(CI),--coverage)
-UNIT_FLOOR = $(if $(CI),bun scripts/coverage-floor.ts;)
+UNIT_COVERAGE = $(if $(CI_RUN),--coverage)
+UNIT_FLOOR = $(if $(CI_RUN),bun scripts/coverage-floor.ts;)
 # Many unit tests spawn a CLI (lingui, drizzle-kit, changie, oxlint): bun's 5 s default fails them on a loaded host.
 UNIT_TIMEOUT_MS = 30000
 
@@ -54,7 +57,7 @@ UNIT_TIMEOUT_MS = 30000
 # asks for the file, else coverage/ (git-ignored).
 UNIT_JUNIT = $(if $(FACTORY_JUNIT_DIR),$(FACTORY_JUNIT_DIR)/unit.xml,coverage/unit-junit.xml)
 # Outside CI the render tests run only where a change can reach them (scripts/render-tests.ts); CI runs all of them.
-RENDER_SKIP = $(if $(CI),,$(shell bun scripts/render-tests.ts))
+RENDER_SKIP = $(if $(CI_RUN),,$(shell bun scripts/render-tests.ts))
 # Not in the unit tier: the arena's entries run in `make arena` (CI's job arena), the planted-fault tests, each of which
 # spawns lingui, in `make check`.
 ARENA_TESTS = apps/arena/**
@@ -111,15 +114,14 @@ help: ## List available targets
 check-fast: ## Before every push: format, lint (and basalt-server's preset over apps/api), basalt-ui, basalt-server doctor, messages, Effect lint, types, boundaries, public scan, e2e journey cap, release notes, unit tests, factory files (budget: docs/development.md, Budgets)
 	@t0=$$($(clock)); $(call slot,check-fast) $(MAKE) --no-print-directory check-fast-steps && $(MAKE) --no-print-directory factory-files && echo "==> check-fast passed ($$($(took)) s)"
 
-# The two lints with a JS plugin run on 2 threads: with 3 or more (oxlint takes every core of the host) the spawn of tsgolint
-# fails with "Cannot allocate memory" in the factory's amd64 step container on the MacBook, with no memory limit reached. Each
-# takes 2 to 3 s either way (102 and 48 files).
+# Every type-aware lint runs on 2 threads. oxlint takes every core of the host otherwise, and the two lints with a JS plugin
+# then fail to spawn tsgolint with "Cannot allocate memory" in the factory's amd64 step container on the MacBook, with no
+# memory limit reached. The base lint holds 1.6 to 2.0 GiB on the mini on 2 threads and 1.9 to 2.2 GiB, past the budget, on all, in the same time.
 LINT_THREADS = --threads 2
 
 # The slower static checks run as two lanes side by side, so their time is the longer lane's and not the sum. The base
-# lint is not in a lane: alone it takes about 1.9 GiB, check-fast's budget of 2048 MiB, and the lanes together take about
-# 1.6 GiB. A step host runs the lanes one after the other, for the reason LINT_THREADS gives.
-STATIC_LANES = $(if $(FACTORY_STEP_CORES),1,2)
+# lint is not in a lane: alone it takes up to 2.0 GiB of check-fast's budget of 2048 MiB, and the lanes together about
+# 1.1 GiB.
 
 # `tsc` keeps what it read and found per project, so a second run checks only what a change reaches. CI starts without it.
 TSC_PROJECTS = tsconfig.json tsconfig.dom.json apps/api/tsconfig.json e2e/tsconfig.json load/k6/tsconfig.json infra/tsconfig.json
@@ -139,8 +141,8 @@ check-fast-steps:
 	@$(MAKE) --no-print-directory bun-version
 	@$(call step,tool pins (basalt-config),bun node_modules/basalt-config/src/pins.ts)
 	@$(call step,format (oxfmt --check),bunx --no-install oxfmt --check >/dev/null || bunx --no-install oxfmt --check)
-	@$(call step,lint (oxlint, basalt-config base),bunx --no-install oxlint --type-aware --deny-warnings -c .oxlintrc.base.json)
-	@$(MAKE) --no-print-directory -j$(STATIC_LANES) check-fast-lint-lane check-fast-types-lane
+	@$(call step,lint (oxlint, basalt-config base),bunx --no-install oxlint --type-aware --deny-warnings $(LINT_THREADS) -c .oxlintrc.base.json)
+	@$(MAKE) --no-print-directory -j2 check-fast-lint-lane check-fast-types-lane
 	@$(call step,boundaries (scripts/boundaries.ts),bun scripts/boundaries.ts)
 	@$(call step,public scan (scripts/public-scan.ts),bun scripts/public-scan.ts)
 	@$(call step,e2e journey cap (e2e/suite/cap.ts),bun e2e/suite/cap.ts)

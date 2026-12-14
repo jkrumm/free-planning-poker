@@ -25,8 +25,8 @@ steps:
   # remote: true because it needs nothing the step image lacks: bun of packageManager and the PostgreSQL 16 binaries.
   test-server: { make: test-server, remote: true }
   # The gate before every push, run through `check-fast-steps` on a step host. The step image needs nothing more; two things differ
-  # there and are handled in the Makefile and scripts: the apps/api lints run on 2 threads (more fail to spawn tsgolint in the amd64
-  # container on the MacBook), and `unit-times` is skipped (a step host is 4 to 9 times slower than the mini; CI holds
+  # there and are handled in the Makefile and scripts: its `CI=true` is not taken for CI (no coverage, render tests only where a
+  # change reaches them), and `unit-times` is skipped (a step host is 4 to 9 times slower than the mini; CI holds
   # the per-file limit, and the mini reports the slowest files). `factory-files` runs in `make check-fast` after the step, on the mini, where the factory CLI is.
   check-fast: { make: check-fast, remote: true }
   # The room's interface tests (make ui-test): Playwright's pinned image with bun on top (apps/room/test/ui/step.Dockerfile), the
