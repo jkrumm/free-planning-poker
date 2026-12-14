@@ -121,7 +121,9 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
-      - run: make ui-image
+      # The pull of the pinned image takes about 30 s on a runner that never has it, and stalled once until the job's
+      # limit (run 49358010784). A stalled attempt is cut and pulled again; layers already there stay (docs/development.md, CI).
+      - run: timeout 180 make ui-image || timeout 180 make ui-image
       # One worker per core of the 4-core runner; the mini keeps one (apps/room/test/ui/run.ts).
       - run: make ui-test
         env:

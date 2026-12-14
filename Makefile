@@ -217,7 +217,7 @@ ui-shots-update: ## Rewrite the screenshot baselines, in the container only (STA
 	@$(call step,baselines,$(call slot,ui-shots-update) $(MAKE) --no-print-directory ui-run UI_MODE=update)
 
 ui-image: ## Pull the pinned Playwright image the interface harness runs in
-	@docker image inspect $(UI_IMAGE) >/dev/null 2>&1 || docker pull --quiet $(UI_IMAGE)
+	@docker image inspect $(UI_IMAGE) >/dev/null 2>&1 || docker pull $(UI_IMAGE)
 
 ui-run: $(if $(UI_IN_IMAGE),,ui-image)
 	@cd apps/room && bun run vite build -c test/ui/vite.config.ts --logLevel warn
