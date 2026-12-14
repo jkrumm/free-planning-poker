@@ -14,6 +14,8 @@ needs:
   - v9-room-panels-plain
   - v9-room-status-width
   - v9-mat-felt-count
+issue: 6457
+outcome: done
 facts:
   why: |-
     The owner's third verdict (Issue 6085, 2026-12-10, "changes"; docs/v9/evidence/room-verdict-3.md, section Verdict) asked for the room to be laid out deliberately for every viewport and state; the orchestrator, relaying it, asked for a fourth gate that waits for the rows of that verdict. This is a gate with no default: only his verdict ends the wait.
