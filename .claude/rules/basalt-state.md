@@ -38,7 +38,7 @@ State a control reads or writes is a field handle. A field has one lane, the URL
 
 - Read search state through the store's hook; never `useSearch({ from: '<literal>' })`, and link a store-backed route by reference. [lint:router-search]
 - Never wrap the route outlet in a view transition; a route validator is pure. [lint:router-search]
-- A link prop takes a `LinkHref`: a route is `navTarget(...)` and an outside URL a literal or `externalHref(url)`; a bare path does not compile. [type:LinkHref]
+- A link prop takes a `LinkHref`: a route is `navTarget(...)` and an outside URL a literal or `externalHref(url)`, a runtime in-app path with no router installed `inAppHref(path)`; a bare path does not compile. [type:LinkHref]
 
 not guarded:
 
