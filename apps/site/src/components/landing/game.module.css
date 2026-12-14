@@ -128,21 +128,6 @@
   gap: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 6);
 }
 
-.skip {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: calc(var(--basalt-space) * 6);
-  color: var(--basalt-ink);
-  font-weight: var(--basalt-weight-medium);
-  text-decoration-line: underline;
-  text-decoration-color: var(--basalt-ink-faint);
-  text-underline-offset: 0.2em;
-}
-
-.skip:hover {
-  text-decoration-color: currentColor;
-}
-
 .sound {
   display: inline-flex;
   align-items: center;

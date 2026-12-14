@@ -18,7 +18,7 @@ import type { View } from '@fpp/room-core/types'
 import { currentRound, summarize } from '@fpp/room-core/view'
 import { Table } from '@fpp/table'
 import type { Intent, Preferences, TableSize } from '@fpp/table/contract'
-import { Button } from 'basalt-ui/ui/button'
+import { Button, buttonVariants } from 'basalt-ui/ui/button'
 import { Switch } from 'basalt-ui/ui/switch'
 import type { LandingMessages } from './catalogue.ts'
 import { opened, play, type Deal, type GameTopic, type Move } from './dealer.ts'
@@ -248,6 +248,7 @@ export function Game({ topics, table, words, locale }: GameProps) {
               messages={messages}
               onIntent={onIntent}
               effects={NO_EFFECTS}
+              emphasizeReveal
             />
           </div>
         </div>
@@ -261,7 +262,11 @@ export function Game({ topics, table, words, locale }: GameProps) {
               </span>
               <span>{words.pick}</span>
             </p>
-            <a className={styles.skip} href={words.start.href} data-demo-skip>
+            <a
+              className={buttonVariants({ variant: 'secondary', size: 'sm' })}
+              href={words.start.href}
+              data-demo-skip
+            >
               {words.skip}
             </a>
           </>

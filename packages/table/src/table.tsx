@@ -413,6 +413,7 @@ function Felt({
   part = 'all',
   hostCounts = false,
   hostReveals = false,
+  emphasizeReveal = false,
   onResults,
   keyHints,
   seatSwitch,
@@ -802,9 +803,10 @@ function Felt({
         {hostReveals || (docked && center !== undefined) ? null : (
           <span className={styles.nextStep}>
             <span className={styles.potActions}>
-              {/* Emphasised once nobody is left to wait for: an earlier reveal is the exception. */}
+              {/* Emphasised once nobody is left to wait for: an earlier reveal is the exception, unless the host says
+                  revealing is the next step. */}
               <Button
-                variant={status.everyoneVoted ? 'primary' : 'secondary'}
+                variant={emphasizeReveal || status.everyoneVoted ? 'primary' : 'secondary'}
                 size={wide ? 'md' : 'sm'}
                 data-testid="centre-reveal"
                 disabled={round.votes.length === 0}

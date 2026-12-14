@@ -88,7 +88,7 @@
   margin: 0;
 }
 
-/* The hero: the one action with its friction line, and beside them on a wide page the quiet way in. */
+/* The hero: the one action with its friction line, and the quiet way in as a second button, beside it on a wide page. */
 .ways {
   display: flex;
   flex-wrap: wrap;
@@ -125,21 +125,10 @@
   gap: calc(var(--basalt-space) * 2);
 }
 
-/* A quiet link that opens the field: underlined like one, and 44 px tall to press. */
+/* The button that opens the field keeps its own width when the open field stands under it. */
 .joinSummary {
-  display: flex;
-  align-items: center;
-  min-block-size: calc(var(--basalt-space) * 11);
-  font-size: var(--basalt-text-sm);
-  color: var(--basalt-ink);
-  text-decoration-line: underline;
-  text-decoration-color: var(--basalt-ink-faint);
-  text-underline-offset: 0.2em;
+  justify-self: start;
   cursor: pointer;
-}
-
-.joinSummary:hover {
-  text-decoration-color: currentColor;
 }
 
 @container (width >= 40rem) {
@@ -163,22 +152,37 @@
     gap: calc(var(--basalt-space) * 5);
   }
 
-  /* The one sentence of the first screen reads at the page's lead size. */
+  /* The one sentence of the first screen reads at the page's lead size, in two lines at most in every language, so the
+     round under it stays above the fold. */
   .friction {
-    max-inline-size: 36rem;
+    max-inline-size: 48rem;
     font-size: var(--basalt-text-lg);
     line-height: var(--basalt-text-lg-lh);
   }
 
-  /* A column of its own at the page's end, so the link stays where it was pressed when the field opens under it. */
-  .quiet {
-    flex: 0 1 24rem;
+  /* The two actions side by side, the friction line under them. The second column takes the rest of the row, so the
+     button stays where it was pressed when the field opens under it. */
+  .ways {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 3);
   }
 
-  .joinSummary,
-  .back {
-    justify-self: end;
-    justify-content: flex-end;
+  .start {
+    display: contents;
+  }
+
+  .start > a {
+    grid-area: 1 / 1;
+    align-self: start;
+  }
+
+  .friction {
+    grid-area: 2 / 1 / auto / -1;
+  }
+
+  .quiet {
+    grid-area: 1 / 2;
   }
 }
 
