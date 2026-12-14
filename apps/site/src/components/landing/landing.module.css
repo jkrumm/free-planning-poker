@@ -11,7 +11,8 @@
   inline-size: 100%;
   max-inline-size: 80rem;
   margin-inline: auto;
-  padding: calc(var(--basalt-space) * 4) calc(var(--basalt-space) * 4) calc(var(--basalt-space) * 8);
+  padding: calc(var(--basalt-space) * 4) calc(var(--basalt-space) * 4)
+    calc(var(--basalt-space) * 12);
 }
 
 .hidden {
@@ -155,6 +156,7 @@
   .hero {
     gap: calc(var(--basalt-space) * 5);
     padding-block-start: calc(var(--basalt-space) * 6);
+    padding-block-end: calc(var(--basalt-space) * 16);
   }
 
   .heroCopy {
