@@ -122,7 +122,7 @@ LINT_THREADS = --threads 2
 STATIC_LANES = $(if $(FACTORY_STEP_CORES),1,2)
 
 # `tsc` keeps what it read and found per project, so a second run checks only what a change reaches. CI starts without it.
-TSC_PROJECTS = tsconfig.json tsconfig.dom.json e2e/tsconfig.json load/k6/tsconfig.json infra/tsconfig.json
+TSC_PROJECTS = tsconfig.json tsconfig.dom.json apps/api/tsconfig.json e2e/tsconfig.json load/k6/tsconfig.json infra/tsconfig.json
 TSC_CHECK = $(foreach p,$(TSC_PROJECTS),bunx --no-install tsc --noEmit --incremental --tsBuildInfoFile node_modules/.cache/fpp-tsc/$(subst /,-,$(p)).tsbuildinfo -p $(p) &&) true
 
 check-fast-lint-lane:

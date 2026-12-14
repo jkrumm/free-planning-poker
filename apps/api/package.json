@@ -57,7 +57,8 @@
       "core": "src/core"
     },
     "strict": {
-      "no-base-to-string": true
+      "no-base-to-string": true,
+      "exactOptionalPropertyTypes": true
     }
   }
 }

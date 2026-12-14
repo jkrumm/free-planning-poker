@@ -61,7 +61,7 @@ export async function serveBun(options: RoomServerOptions): Promise<RoomServer> 
     async fetch(incoming, bun) {
       // Bun gives a relative request.url when the client sent no Host (HTTP/1.0 health checks); every reader below takes an absolute one.
       const request = incoming.url.startsWith('/')
-        ? new Request(new URL(`http://localhost${incoming.url}`), incoming)
+        ? new Request(`http://localhost${incoming.url}`, incoming)
         : incoming
       if (slugOfPath(new URL(request.url).pathname) === undefined) {
         peers.set(request, bun.requestIP(incoming)?.address ?? '')
