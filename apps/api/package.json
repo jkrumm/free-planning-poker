@@ -56,13 +56,7 @@
       ],
       "core": "src/core"
     },
-    "strict": {
-      "no-base-to-string": true,
-      "exactOptionalPropertyTypes": true,
-      "noPropertyAccessFromIndexSignature": true,
-      "effect": true,
-      "no-unsafe-type-assertion": true
-    },
+    "strict": true,
     "doctor": {
       "allow": {
         "strict:no-unsafe-type-assertion": "20 casts in 13 files: raw SQL rows through rowsOf (16 callers), Elysia's generic response bodies in history.ts, the import-v1 record builders and the bench scripts' JSON; a typed row and response per query is a multi-file change, held for a follow-up row"
