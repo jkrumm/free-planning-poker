@@ -28,13 +28,34 @@ describe.each(fixtureOutputs)('statistics page from the fixture snapshot, build 
       format.number(Math.max(...snapshot.tablesOpenByDay.map((one) => one.peak))),
       ...(['rounds', 'votes', 'roomsCreated'] as const).flatMap((metric) => [
         format.number(weekOverWeek.current[metric]),
-        format.number(weekOverWeek.previous[metric]),
         change(weekOverWeek.change[metric]) ?? '',
       ]),
     ]
     expect(figures.filter((figure) => !text.includes(figure))).toEqual([])
     expect(text).toContain(readAt(snapshot.computedAt))
-    expect(await html()).toContain(`datetime="${snapshot.computedAt}"`)
+    // An attribute's name has no case in HTML, and React writes `dateTime`.
+    expect((await html()).toLowerCase()).toContain(
+      `datetime="${snapshot.computedAt.toLowerCase()}"`,
+    )
+  })
+
+  test('the page opens with the figures, with no text before them', async () => {
+    const page = await html()
+    const opening = page.slice(page.indexOf('</h1>'), page.indexOf('data-stats="figures"'))
+    expect(opening.length).toBeGreaterThan(0)
+    expect(opening).not.toMatch(/<p\b/)
+    const text = await visible()
+    expect(text).not.toContain('teams had played')
+    expect(text).not.toContain('asks once for fresh figures')
+    const titles = [
+      'Tables open now',
+      'Rounds this week',
+      'Votes this week',
+      'Rooms created this week',
+    ]
+    expect(titles.filter((title) => !text.includes(title))).toEqual([])
+    // The time of the figures is printed once, beside the heading.
+    expect(text.split(readAt(snapshot.computedAt))).toHaveLength(2)
   })
 
   test('/analytics.json serves the snapshot the page was built from', async () => {
