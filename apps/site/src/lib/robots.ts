@@ -1,5 +1,3 @@
-import { siteOrigin } from './site.ts'
-
 // The crawlers the policy names: search, user-triggered and training crawlers of the assistants and the search
 // engines (docs/v9/STRATEGY.md, Rulings of gate 1). Each token's source and the date it was read (2026-11-22) sit above
 // it; re-read the vendor's page when this list changes. A crawler not named here falls to the catch-all group.
@@ -32,11 +30,6 @@ export const crawlers = [
   'bingbot',
 ] as const
 
-const blocked = ['/room', '/_room/', '/api/']
-
-const group = (agent: string) =>
-  [`User-agent: ${agent}`, 'Allow: /', ...blocked.map((path) => `Disallow: ${path}`)].join('\n')
-
-export function robotsTxt(): string {
-  return `${[...crawlers, '*'].map(group).join('\n\n')}\n\nSitemap: ${siteOrigin}/sitemap-index.xml\n`
-}
+// Paths no crawler may fetch: the other apps behind this origin. basalt-ui's `crawl` writes them into every group of
+// robots.txt (astro.config.ts), with its own list of the same crawlers; test/robots.site.test.ts holds this list to the file.
+export const blocked = ['/room', '/_room/', '/api/'] as const

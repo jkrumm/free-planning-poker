@@ -36,13 +36,13 @@ The marketing site: Astro 7.4, static output, on basalt-ui's `site` profile (`.b
 
 - `infra/alchemy.run.ts` deploys `dist/beta` as `fpp-site-beta` with no Worker code; `make site-deploy` runs only in CI. Adding Worker code (`main`, `assets.runWorkerFirst`) makes every request it serves count against the free plan's 100,000 a day and drops `_headers` from its responses: set the headers in code then.
 - `_headers` is written per build by `src/integrations/headers.ts` from `src/lib/headers.ts`, not kept in `public`: beta sets `X-Robots-Tag: noindex` and `Speculation-Rules` (pointing at `speculationrules.json`, which `basaltAstro`'s `speculation` option writes in `astro.config.ts`: it prefetches pages and leaves out `/room*`, `/_room/*`, `/api/*`, `/lab*`, `/demo*` and files) on every path; production sets noindex on each Markdown twin (`/*.md`) and `/llms.txt` only (`test/headers.site.test.ts`). The security headers copy the API route's; change both together.
-- `_redirects` is written per build by `src/integrations/redirects.ts` from `src/lib/redirects.ts`: a 301 for each path there (`/sitemap.xml` to the index), applied before `_headers`.
+- `/sitemap.xml` is basalt-ui's copy of `sitemap-index.xml` (`basaltAstro()` writes it in both builds); there is no `_redirects`, and a file of that name in `public/` would make the build fail.
 - **The head.** `base.astro` writes it through basalt-ui's `SiteHead` (title, canonical, hreflang, social tags, the icons of `public/`, `site.webmanifest`, the theme colour pair, the Dark Reader lock); `test/head.site.test.ts` finds each tag once on every page and every linked file in the build. og:type is website on every page: SiteHead's article type adds a second Article block.
 - `/room*`, `/_room/*` and `/api/*` never reach the Worker: the stack keeps routes with no Worker for the patterns of `infra/edge-routes.ts`.
 
 ## Crawl files
 
-- `src/lib/robots.ts`: the crawler list, each token's source and read date above it; re-read the vendor page when the list changes. Served as `robots.txt`; every group disallows `/room`, `/_room/`, `/api/`.
+- `src/lib/robots.ts`: the crawler list, each token's source and read date above it; re-read the vendor page when the list changes. `basaltAstro({ crawl })` writes it as `robots.txt` (a `src/pages/robots.txt.ts` would make the build fail) with basalt's own crawler list; this one is the policy `test/robots.site.test.ts` holds it to. Every group disallows `/room`, `/_room/`, `/api/`.
 - `scripts/bot-probe.ts` (`make site-bot-probe`): after the beta deploy, `/guide` must answer 200 to Googlebot, OAI-SearchBot and ClaudeBot. Its crawler tokens are checked against `robots.ts`'s list by its test.
 - `/llms.txt` (`src/pages/llms.txt.ts`) and the `.md` twins: `src/pages/[section]/[...slug].md.ts` for entries, `src/pages/guide.md.ts` for the pillar.
 - IndexNow: `make indexnow` (`scripts/indexnow.ts`) sends the URLs whose sitemap entry is new or whose lastmod moved, skips on beta, and `DRY_RUN=1` lists them; the key file `public/<key>.txt` is committed because the protocol serves it publicly. `deploy-site.yml` calls it after the deploy.

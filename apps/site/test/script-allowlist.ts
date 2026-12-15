@@ -46,6 +46,7 @@ const landingChunks = [
   'board-layout',
   'gallery-layout',
   'object-menu-popup',
+  'rich-tooltip-popup',
   'overlay-sheet',
   'overlay-presenter',
   'stat-card-parts',
