@@ -5,6 +5,7 @@ decided:
   - {date: 2026-12-15, words: "Owner: 'I think we want to have votes this week and new users. On the old Free Planning Poker I was always mostly looking at the history and accumulated: accumulated new users and accumulated estimations, and accumulated votes; those were the best. Then we had these amazing visualizations where we saw if we keep users: the sustainment rate, the recurring users.'"}
   - {date: 2026-12-15, words: "Owner: 'prepare and challenge the data migration of the old Free Planning Poker data to the new data, already doing it, and build the analytics around it already; then before we go live we pull the data once more and migrate it again, once.'"}
   - {date: 2026-12-15, words: "Owner 'yes' to round 1: the beta keeps v1's data, refreshed by wipe and import on demand and once more at the cutover, the rehearsal keeps the import; new users are first-vote devices over the whole history; cohort grid in, lifecycle and team size later; the Decided block below."}
+  - {date: 2026-12-15, words: "Owner verdict late evening on the beta's /analytics: 'Getting better.' Every top card compares with last week in value and percent; consensus as a chart, rounds per week and the weekly returning share go; the spread moves up and gets shorter; the cohort grid gets one plain line; the hour chart says its zone; chart controls inside their cards; a chart that separates nothing is grey (basalt-ui issue_7365, issue_7366)."}
 chunks:
   Import: [import, beta]
   Metrics: [retention, stats]
@@ -24,4 +25,6 @@ Decided by this plan (each reverts in one commit; the owner said yes to all on 2
 - The replace import refuses unless the process has FPP_BETA=1, and refuses a dump without mariadb-dump's completion line. The cutover runs the refresh once more and then removes FPP_BETA from the service.
 - The page stays public, as v1's was. No prose is added.
 
-Appetite: 9 rows, about two days of factory time. Bounds: the Queue Manager may split a row past ten files; it may not change a metric's definition, the replace guard, or the page's order.
+Appetite: 9 rows, about two days of factory time; 4 more rows from the owner's verdict of 2026-12-15 evening, about one day, the last after basalt-ui's release with issue_7365 and issue_7366.
+
+Decided from that verdict (defaults, each reverts in one commit): the tables card compares this week's highest peak with last week's same days and keeps "open now" in its footer; the consensus card keeps its number without the chart; the cohort grid is explained, not removed; the hours stay UTC and say so, because no vote or room records a time zone and adding one is new personal data. Bounds: the Queue Manager may split a row past ten files; it may not change a metric's definition, the replace guard, or the page's order.

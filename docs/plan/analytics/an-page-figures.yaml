@@ -1,0 +1,22 @@
+title: "/analytics: every top card compares this week with last week's same working days, value and percent, from the first working day on; the consensus card loses its chart"
+kind: feature
+seat: { role: lead, moveUp: true }
+facts:
+  why: |-
+    Owner verdict 2026-12-15 late evening on next.free-planning-poker.com/analytics ("Getting better."): 'Every KPI card (votes this week etc.) shows the comparison with the previous week and the percentage change.' and 'Consensus rate as a chart is not interesting: remove it.' Today the change is hidden until three working days of the week have passed (showsChange, apps/site/src/components/stats/model.ts:40-44), votes and rounds show the all-time total instead of last week's value, and the tables card has no comparison at all.
+  what: |-
+    - apps/site/src/components/stats/figures.tsx (the four cards at :88-140, the consensus card at :141-150).
+    - apps/site/src/components/stats/model.ts (showsChange :40-44, change, topFigures :32) and model.test.ts.
+    - apps/site/src/strings.stats.en.ts (the stats page is English only; no other language file exists).
+    - apps/site/test/stats.site.test.ts.
+  change: |-
+    1. Red first in model.test.ts: the change shows from the first working day of the week whenever last week's same days hold a value above 0; it is absent only when that value is 0 or missing.
+    2. Votes, new users and rounds: the delta in percent against last week's same working days (label 'against last week', as today), and a footer of two items: 'Same days last week' with last week's value, then 'All time' with the total where the answer has one (new users have none: only the first item).
+    3. The tables card becomes 'Most tables at once this week': the value is the highest of this week's daily peaks (tablesOpenByDay, Monday to today, and tablesOpen now), the delta in percent against the highest peak of last week's same days, and a footer 'Open now' with tablesOpen. Its 30-day sparkline stays.
+    4. The consensus card keeps its all-time rate and footer; its sparkline (consensusSpark, consensusByWeek and the string consensusRate.spark) is removed, and with it whatever only it used.
+  acceptance: |-
+    - `bun test apps/site/src/components/stats` passes, with the red-first test of step 1.
+    - `make site` passes, inside the 13 kB page budget.
+    - `./node_modules/.bin/basalt-ui shot /analytics --dist apps/site/dist/beta --out .basalt/shot/an-figures` at 1440 and 390; the shot is in the pull request and every top card shows a percent and last week's value.
+    - `make check-fast` exits 0.
+  not: "The API's weekOverWeek (it already carries previous and change for every key); other charts (an-page-prune, an-page-order)."

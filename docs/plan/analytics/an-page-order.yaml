@@ -1,0 +1,24 @@
+title: "/analytics: the votes-per-card spread moves up under the history and gets shorter, the cohort grid says in one plain line what it shows, and the hour chart says its hours are UTC"
+kind: feature
+seat: { role: lead, moveUp: true }
+after: [ an-page-prune ]
+facts:
+  why: |-
+    Owner verdict 2026-12-15 late evening on next.free-planning-poker.com/analytics ("Getting better."): 'The spread chart is interesting: move it higher, make it less tall.', '"Users still voting": hard to understand: explain in one plain line or remove.' and 'Rounds by hour: is the hour Germany's or the voter's own local time? It should be the voter's local time if the data allows; else say which zone on the chart.' The data does not allow the voter's time: a round stores only revealed_at, v1's votes carry no zone, and the importer does not read fpp_users (docs/v9/evidence/stats-rollups.md, rounds_by_hour: UTC hour). The chart keeps UTC and says so in its subtitle.
+  what: |-
+    - apps/site/src/pages/analytics.astro (the order of the islands).
+    - apps/site/src/components/stats/cards.tsx (the spread chart's height).
+    - apps/site/src/components/stats/cohorts.tsx and apps/site/src/components/stats/when.tsx (their subtitles).
+    - apps/site/src/strings.stats.en.ts.
+    - apps/site/test/stats.site.test.ts.
+  change: |-
+    1. Order: the top cards, the history, the votes per card, the returning users and rooms, the cohort grid, the rounds by weekday and hour.
+    2. The votes per card chart takes the lower height of ChartCard (the shortest one basalt-ui offers that still shows every card's label); no other change to it.
+    3. The cohort grid keeps its title 'Users still voting'; its subtitle becomes one plain sentence: 'Of the people who first voted in a month, the share who voted again 1, 2 and up to 12 months later.'
+    4. The hour chart's title becomes 'Rounds by weekday and hour'; its subtitle: 'Last 52 weeks. Hours are UTC; the voter's own time zone is not recorded.'
+  acceptance: |-
+    - `make site` passes, inside the 13 kB page budget.
+    - stats.site.test.ts pins the island order of step 1.
+    - `./node_modules/.bin/basalt-ui shot /analytics --dist apps/site/dist/beta --out .basalt/shot/an-order` at 1440; the shot is in the pull request.
+    - `make check-fast` exits 0.
+  not: "Storing a time zone per vote or room: that is new personal data and needs the owner's word."

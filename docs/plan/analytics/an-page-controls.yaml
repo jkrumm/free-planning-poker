@@ -1,0 +1,21 @@
+title: "/analytics on the basalt-ui release with chart header actions and a neutral lone series: the history's metric tabs and the retention switch inside their cards, single-series charts grey"
+kind: feature
+seat: { role: lead, moveUp: true }
+after: [ an-page-order ]
+needs: [ '#7365', '#7366' ]
+facts:
+  why: |-
+    Owner verdict 2026-12-15 late evening on next.free-planning-poker.com/analytics ("Getting better."): 'The history chart's tabs belong inside the chart's card, so it is plain they change that chart. Same for the reduce-inactivity toggle on returning users and rooms: inside its card.' and 'Too many charts are blue: a chart that separates nothing should be neutral grey (a basalt-ui default; filed upstream tonight, take it with the bump).' Upstream: basalt-ui issue_7366 (a chart's controls live inside its card, a header action slot) and issue_7365 (a lone series is neutral). Today the Segmented sits above the history card (history.tsx:74-80) and the Switch above the retention card (retention.tsx:97-100); every chart passes seriesColor (apps/site/src/components/stats/series.ts).
+  what: |-
+    - apps/site/package.json and bun.lock: basalt-ui at the first release that carries both upstream Issues (read its CHANGELOG).
+    - apps/site/src/components/stats/history.tsx, retention.tsx, cards.tsx, cohorts.tsx, when.tsx, figures.tsx and series.ts.
+    - apps/site/test/stats.site.test.ts.
+  change: |-
+    1. Bump basalt-ui in apps/site to that release, exactly pinned; run `./node_modules/.bin/basalt-ui sync` and commit what it refreshes.
+    2. The history's metric Segmented and the retention's Switch move into their ChartCard through the header action slot of issue_7366, as the shipped basalt-charts rule shows.
+    3. A chart that separates nothing (one series, or a heat grid of one measure) takes basalt-ui's neutral default from issue_7365: drop the explicit seriesColor there. Retention keeps two colours (users and rooms), the history keeps its accumulated line apart from the daily bars as the rule for that case says. Remove series.ts exports nothing uses any more.
+  acceptance: |-
+    - `make site` passes, inside the 13 kB page budget.
+    - `./node_modules/.bin/basalt-ui shot /analytics --dist apps/site/dist/beta --out .basalt/shot/an-controls` at 1440 and 390; the shot is in the pull request: both controls inside their cards, no blue chart that separates nothing.
+    - `make check-fast` exits 0.
+  not: "Patching basalt-ui or a local copy of the slot: if the release lacks it, file the gap upstream (factory signal file --repo basalt-ui) and stop."

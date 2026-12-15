@@ -2,6 +2,8 @@ title: "make fpp-beta-refresh in the vps repo: a production dump of v1 imported 
 kind: feature
 repo: vps
 seat: { role: lead, moveUp: true }
+issue: 7317
+outcome: done
 after: [ an-import-replace, an-retention-import ]
 facts:
   why: "The owner wants v1's real data on the beta host now and once more before go-live (2026-12-15). free-planning-poker's importer gained --replace, guarded by FPP_BETA=1 (row an-import-replace), and the v1 retention metrics (an-retention-import). The fpp-api image carries apps/api/scripts/import-v1.ts (its .dockerignore excludes tests and docs only) and reads DATABASE_URL and VISITOR_KEY from its service (apps/fpp/compose.yml:296-330); the beta's key is production's key after the cutover, so the import must run with it."
