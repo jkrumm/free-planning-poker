@@ -37,6 +37,34 @@ const list = (values: readonly (string | number)[]): SQL =>
     sql`, `,
   )
 
+/** What a replace import empties, children before parents: every table of the schema but the drizzle journal. */
+export const WIPE_ORDER = [
+  'room_snapshot',
+  'round_vote',
+  'round',
+  'topic',
+  'room_slug',
+  'room',
+  'visitor_day',
+  'stat_daily',
+] as const
+export type WipedTable = (typeof WIPE_ORDER)[number]
+
+/** Deletes every row of every table in `WIPE_ORDER`; returns how many each held. Run it inside the transaction that imports. */
+export const wipeAll = Effect.gen(function* () {
+  const db = yield* Db
+  const deleted = {} as Record<WipedTable, number>
+  for (const table of WIPE_ORDER) {
+    const [row] = rowsOf<{ n: string | number }>(
+      yield* db.execute(
+        sql`WITH gone AS (DELETE FROM ${sql.raw(`fpp.${table}`)} RETURNING 1) SELECT count(*) AS n FROM gone`,
+      ),
+    )
+    deleted[table] = Number(row?.n ?? 0)
+  }
+  return deleted
+}).pipe(Effect.orDie)
+
 /** Rows per table now. */
 export const countRows = Effect.gen(function* () {
   const db = yield* Db

@@ -63,3 +63,13 @@ Skips: 41, every one an address, no room and no round. 32 numbers that are not s
 | page views, events | 95,582, 79,730 | sums of `page_views`, `events` the same |
 
 v1's two own counts of votes differ: the estimations hold 142,531 votes, the votes rows sum to 142,331. `totals.votes` follows the rounds, so that history and totals agree; card votes follow the estimations (142,518 after the 13 off the deck).
+
+## Replace on the beta host
+
+The beta host holds about 813 test rooms. Importing v1 into it as it is loses v1 rooms: with `--allow-other-origins` a v1 id or an address that a test room holds is a skip. A refresh therefore starts from an empty schema, and the importer does that itself with `--replace` (`make import-v1 DUMP=<file> APPLY=1 REPLACE=1`).
+
+- **One transaction.** It deletes every row of `room_snapshot`, `round_vote`, `round`, `topic`, `room_slug`, `room`, `visitor_day` and `stat_daily` (the drizzle journal stays), then writes the import. A failure rolls back to the state before the run; the server test makes the last write fail and compares every table's checksum. The transaction waits on the database for up to 10 minutes, not the 10 s of one statement, which would cut it and retry for ever.
+- **`stat_daily` and `visitor_day` go too**, because the beta's test rounds and devices would otherwise feed "this week" on the statistics page.
+- **The guard** is the environment flag `FPP_BETA=1` of the beta's service, read in `apps/api/scripts/import-v1.ts`. Without it `--replace` exits 2 with one line naming the flag, in dry run too. The cutover removes the flag, so production cannot be emptied (owner, 2026-12-15).
+- **A complete dump only.** The reader refuses, in every mode, a dump whose last non-empty line does not start with `-- Dump completed`, the line `mariadb-dump` writes last. Before this, a dump cut by a stopped transfer imported fewer days and reported success. The replace reads the dump before it deletes anything.
+- **The report** adds a block `deleted` with the rows removed per table; a dry run deletes none and prints no block.

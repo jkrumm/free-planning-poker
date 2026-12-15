@@ -7,6 +7,7 @@
 import { isDatabaseUnavailable } from 'basalt-server/effect/db'
 import * as Cause from 'effect/Cause'
 import * as Data from 'effect/Data'
+import type * as Duration from 'effect/Duration'
 import * as Effect from 'effect/Effect'
 import { isTagged } from 'effect/Predicate'
 import * as Schedule from 'effect/Schedule'
@@ -31,10 +32,13 @@ const isDatabaseFailure = (error: unknown) =>
  * becomes a typed error, and a statement that waits longer than `STATEMENT_TIMEOUT` an outage. Interruption and the
  * work's own typed errors pass unchanged.
  */
-export const guarded = <A, E, R>(work: Effect.Effect<A, E, R>): Effect.Effect<A, E | DbError, R> =>
+export const guarded = <A, E, R>(
+  work: Effect.Effect<A, E, R>,
+  timeout: Duration.Input = STATEMENT_TIMEOUT,
+): Effect.Effect<A, E | DbError, R> =>
   work.pipe(
     Effect.timeoutOrElse({
-      duration: STATEMENT_TIMEOUT,
+      duration: timeout,
       orElse: () => Effect.fail(new DbUnavailable({ cause: 'statement timeout' })),
     }),
     Effect.catchCause((cause): Effect.Effect<never, E | DbError> => {
