@@ -12,6 +12,7 @@ import {
   gameScript,
   phoneScript,
   PLAYS,
+  type Play,
   resultScript,
   ROUND_AT,
   roundScript,
@@ -45,10 +46,16 @@ const withoutReactions = (view: View): View => ({
   room: { ...view.room, settings: { ...view.room.settings, reactions: false } },
 })
 
-/** The hero's game: each topic's table as it opens, from the room's reducer, and what the bots then play on it. */
-export function gameTopics(demo: LandingWords['demo']): GameTopic[] {
-  return PLAYS.map((plays, nth) => {
-    const frame = playScript(gameScript(demo, nth)).at(-1)
+/**
+ * The hero's game: each topic's table as it opens, from the room's reducer, and what the bots then play on it. A page
+ * may deal the bots other cards (`plays`, one list per topic); the champion's are `PLAYS`.
+ */
+export function gameTopics(
+  demo: LandingWords['demo'],
+  every: readonly (readonly Play[])[] = PLAYS,
+): GameTopic[] {
+  return every.map((plays, nth) => {
+    const frame = playScript(gameScript(demo, nth, every)).at(-1)
     if (frame === undefined) throw new Error(`the game's topic ${nth} plays no frame`)
     const view = withoutReactions(frame.view)
     const deck = currentRound(view).deck

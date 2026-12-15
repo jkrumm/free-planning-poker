@@ -137,9 +137,13 @@ export const votedFirst = (nth: number): boolean => nth === 0
  * The game's table on one topic as it opens: the visitor and the bots seated, auto reveal on; on the first topic the
  * bots have voted, on the others nobody has.
  */
-export const gameScript = (demo: Demo, nth: number): Script => {
+export const gameScript = (
+  demo: Demo,
+  nth: number,
+  plays: readonly (readonly Play[])[] = PLAYS,
+): Script => {
   const seated: ScriptAction[] = [demo.you, ...BOTS].map((name) => ({ do: 'join', name }))
-  const voted: ScriptAction[] = (PLAYS[nth] ?? []).map((play) => ({
+  const voted: ScriptAction[] = (plays[nth] ?? []).map((play) => ({
     do: 'vote',
     seat: play.seat,
     card: play.card,
