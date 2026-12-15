@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { canonicalOf, listFiles, metaOf, outputRoot, readText, realOutputs } from './output.ts'
+import { labVariants } from '../src/lib/lab.ts'
 
 const draftPage = 'guides/draft-guide.html'
 const productionRoot = outputRoot('fixture-production')
@@ -62,7 +63,7 @@ describe('beta build of the fixture content', () => {
   })
 })
 
-// The landing challengers (plan rows land-fpp-a, land-fpp-b) live on the beta host only, outside every index.
+// The landing challengers (plan rows land-fpp-a, land-fpp-b, and the design session's /lab/hand) live on the beta host only, outside every index.
 describe('the lab challengers', () => {
   test('no production file is under /lab or names it', async () => {
     for (const output of ['production', 'fixture-production'] as const) {
@@ -79,10 +80,12 @@ describe('the lab challengers', () => {
     }
   })
 
-  test('the beta build serves both challengers, noindex and outside the sitemap and llms.txt', async () => {
+  test('the beta build serves every challenger, noindex and outside the sitemap and llms.txt', async () => {
     const root = outputRoot('beta')
-    for (const page of [await readText(root, 'lab/a.html'), await readText(root, 'lab/b.html')])
-      expect(metaOf(page, 'robots')).toBe('noindex, nofollow')
+    for (const variant of labVariants)
+      expect(metaOf(await readText(root, `lab/${variant}.html`), 'robots')).toBe(
+        'noindex, nofollow',
+      )
     expect(await readText(root, 'sitemap-0.xml')).not.toContain('/lab/')
     expect(await readText(root, 'llms.txt')).not.toContain('/lab/')
     for (const output of realOutputs) {
