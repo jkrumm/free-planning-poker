@@ -72,6 +72,28 @@ CREATE TABLE `fpp_votes` (
 	CONSTRAINT `fpp_votes_id` PRIMARY KEY(`id`)
 );
 
+-- The retention counts of the importer (apps/api/src/core/import-v1/retention.ts) are counted by hand on these rows. A
+-- user's days are those of a vote with a value; a room's days those of a votes row. A week is ISO, from Monday; "30d" is
+-- a day in the 30 days ending on the day, with two or more days up to it; a cohort is the month of a first day.
+--   user 5 (A): 2025-01-06 Mon, 2025-01-08 Wed, 2025-02-10 Mon
+--   user 6 (B): 2025-01-08, 2025-01-31 Fri, 2025-03-03 Mon
+--   user 7 (C): 2025-02-10, 2025-02-28 Fri
+--   room 101: 2025-01-06, 2025-01-31, 2025-03-03       room 102: 2025-01-31, 2025-02-10
+-- Users 5 to 7 and rooms 101 and 102 are in no other table: the rooms stand where v1 kept a votes row of a room the dump
+-- lacks, and every day is before the 13 months of visitor_day. The first four users' days: u1 2024-03-04, 2024-03-05,
+-- 2025-11-03, 2026-11-19; u2 2024-03-04, 2024-03-05, 2025-11-03; u3 2024-03-04, 2025-11-03; u4 2025-11-03.
+--   day         devices: returned  returning30d  wtd  wtd returning   rooms: returned  returning30d   cohort_active
+--   2025-01-06  0                  0             1    0               0                0
+--   2025-01-08  1 (A)              1 (A)         2    0               0                0
+--   2025-01-31  1 (B)              2 (A, B)      1    1 (B)           1 (101)          1 (101)        2025-01 2
+--   2025-02-06  0                  2 (A, B)      0    0               0                1 (101)        (A's 01-08 is 29 days back)
+--   2025-02-07  0                  1 (B)         0    0               0                1 (101)        (A's 01-08 is 30 days back)
+--   2025-02-10  0                  2 (A, B)      2    1 (A)           1 (102)          2 (101, 102)
+--   2025-02-28  1 (C)              3 (A, B, C)   1    1 (C)           0                2 (101, 102)   2025-01 1 (A), 2025-02 1 (C)
+--   2025-03-03  0                  3             1    1 (B)           0                2
+--   2025-03-31  0                  1 (B)         0    0               0                1 (101)        2025-01 1 (B)
+--   2025-11-03  1 (u3)             3 (u1 to u3)  4    3 (u1 to u3)    0                1 (room 2)
+-- A returned count is a day with exactly one earlier day, so A on 2025-02-10 (a third day) is none.
 INSERT INTO fpp_rooms VALUES
   (1, 123456, '123456', '2024-03-04 09:00:00', '2024-03-05 10:00:00'),
   (2, 234567, 'team-alpha', '2024-03-04 08:00:00', '2026-11-01 08:00:00'),
@@ -94,7 +116,12 @@ INSERT INTO fpp_votes VALUES
   (4, 2, 0.00, 1, 21, 0, 2, 15, 0, '2025-11-02 10:30:00'),
   (5, 3, 3.50, 5, 2, 2, 0, 45, 1, '2025-11-03 14:00:00'),
   (6, 99, 2.00, 2, 2, 1, 0, 10, 0, '2025-11-03 15:00:00'),
-  (7, 5, 13.00, 13, 13, 1, 0, 20, 0, '2026-11-19 08:00:00');
+  (7, 5, 13.00, 13, 13, 1, 0, 20, 0, '2026-11-19 08:00:00'),
+  (8, 101, 5.00, 5, 5, 1, 0, 30, 0, '2025-01-06 10:00:00'),
+  (9, 101, 3.00, 3, 3, 1, 0, 30, 0, '2025-01-31 10:00:00'),
+  (10, 102, 8.00, 8, 8, 1, 0, 30, 0, '2025-01-31 11:00:00'),
+  (11, 102, 5.00, 5, 5, 1, 0, 30, 0, '2025-02-10 10:00:00'),
+  (12, 101, 2.00, 2, 2, 1, 0, 30, 0, '2025-03-03 10:00:00');
 
 INSERT INTO fpp_estimations (user_id, room_id, estimation, spectator, estimated_at) VALUES
   ('v1userAAAAAAAAAAAAAA1', 1, 5, 0, '2024-03-04 09:10:00'),
@@ -113,7 +140,15 @@ INSERT INTO fpp_estimations (user_id, room_id, estimation, spectator, estimated_
   ('v1userAAAAAAAAAAAAAA2', 3, 5, 0, '2025-11-03 14:00:00'),
   ('v1userAAAAAAAAAAAAAA3', 3, 34, 0, '2025-11-03 14:00:00'),
   ('v1userAAAAAAAAAAAAAA4', 99, 2, 0, '2025-11-03 15:00:00'),
-  ('v1userAAAAAAAAAAAAAA1', 5, 13, 0, '2026-11-19 08:00:00');
+  ('v1userAAAAAAAAAAAAAA1', 5, 13, 0, '2026-11-19 08:00:00'),
+  ('v1userAAAAAAAAAAAAAA5', 101, 5, 0, '2025-01-06 10:00:00'),
+  ('v1userAAAAAAAAAAAAAA5', 101, 5, 0, '2025-01-08 10:00:00'),
+  ('v1userAAAAAAAAAAAAAA6', 101, 5, 0, '2025-01-08 10:00:00'),
+  ('v1userAAAAAAAAAAAAAA6', 101, 3, 0, '2025-01-31 10:00:00'),
+  ('v1userAAAAAAAAAAAAAA5', 102, 5, 0, '2025-02-10 10:00:00'),
+  ('v1userAAAAAAAAAAAAAA7', 102, 5, 0, '2025-02-10 10:00:00'),
+  ('v1userAAAAAAAAAAAAAA7', 102, 8, 0, '2025-02-28 10:00:00'),
+  ('v1userAAAAAAAAAAAAAA6', 101, 2, 0, '2025-03-03 10:00:00');
 
 INSERT INTO fpp_page_views (user_id, route, room_id, source, viewed_at) VALUES
   ('v1userAAAAAAAAAAAAAA1', 'HOME', NULL, 'MARKER-SOURCE', '2024-03-04 08:55:00'),
