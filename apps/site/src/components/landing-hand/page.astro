@@ -1,9 +1,10 @@
 ---
 /**
- * The design session's landing page (2026-12-15) at /lab/hand, on the beta build only (lib/lab.ts). It starts from what
- * version 1's page did well: the white chip and one promise on a dark stage, the product large, a bento of what the room
- * does, the privacy band, the guide and the contact side by side. The picture is the live table: the champion's game
- * island in the hero and two product shots in the bento. English only, every word in src/strings.lab-hand.ts.
+ * The design session's landing page (2026-12-15, round two the same evening) at /lab/hand, on the beta build only
+ * (lib/lab.ts). It starts from what version 1's page did well: the white chip and one promise on a flat dark stage, the
+ * product large, a bento of what the room does, the privacy band, the guide and the contact as two cards. The picture
+ * is the live table: the champion's game island in the hero, with the bots' cards spread (plays.ts), and two product
+ * shots in the bento. English only, every word in src/strings.lab-hand.ts.
  *
  * Loading order as on the champion: HTML and CSS at first paint; each island loads its code only when a pointer, the
  * keyboard or a finger reaches it (client:interaction).
@@ -17,6 +18,7 @@ import { Shot } from '../landing/shot.tsx'
 import { tableMessages } from '../landing/table-messages.ts'
 import { warmTable } from '../landing/warm.tsx'
 import Chip from './chip.astro'
+import { LAB_PLAYS } from './plays.ts'
 import Icon from './icon.astro'
 import s from './hand.module.css'
 import Base from '../../layouts/base.astro'
@@ -27,7 +29,7 @@ const language = landingLanguage('en')
 const locale = language.tag
 const app = landingMessages(language.catalogue).app
 const frames = demoFrames(words.demo)
-const topics = gameTopics(words.demo)
+const topics = gameTopics(words.demo, LAB_PLAYS)
 await warmTable(frames.result.at(-1)!, tableMessages(app, locale))
 const shot = { words: app, locale, play: words.play }
 const f = words.features
@@ -37,15 +39,16 @@ const privacyIcons = ['user', 'cookie', 'ban', 'eye', 'code'] as const
 <Base title={words.title} description={words.description} noindex landing>
   <SiteBand tone="night" className={s.band}>
   <section class={s.stage} aria-labelledby="hero-title">
-    <div class={s.spotlight} aria-hidden="true"></div>
     <div class={s.heroCopy}>
-      <Chip class={s.chip} />
       <h1 id="hero-title" class={s.title}>{words.hero.title}</h1>
       <p class={s.lead}>{words.hero.text}</p>
       <div class={s.ways} data-density="comfortable">
         <a href={words.start.href} class={buttonVariants({ variant: 'primary', size: 'md' })}>{words.start.text}</a>
         <a href={words.join.href} class={buttonVariants({ variant: 'secondary', size: 'md' })}>{words.join.text}</a>
       </div>
+    </div>
+    <div class={s.heroChip} aria-hidden="true">
+      <Chip class={s.chip} />
     </div>
   </section>
   </SiteBand>
@@ -62,30 +65,30 @@ const privacyIcons = ['user', 'cookie', 'ban', 'eye', 'code'] as const
       <p class={s.sub}>{f.text}</p>
     </div>
     <div class={s.bento}>
-      <article class={s.tile} data-tile="result">
+      <article class={`${s.tile} reveal`} data-tile="result">
         <div class={s.picture} data-shot="result">
           <Shot client:interaction frames={frames.result} size="card" part="card" {...shot} />
         </div>
         <h3 class={s.tileTitle}>{f.result.title}</h3>
         <p class={s.tileText}>{f.result.text}</p>
       </article>
-      <article class={s.tile} data-tile="phone">
+      <article class={`${s.tile} reveal`} data-tile="phone">
         <div class={s.picture} data-shot="phone">
           <Shot client:interaction frames={frames.phone} size="phone" part="all" {...shot} />
         </div>
         <h3 class={s.tileTitle}>{f.phone.title}</h3>
         <p class={s.tileText}>{f.phone.text}</p>
       </article>
-      <article class={s.tile} data-tile="topics">
+      <article class={`${s.tile} reveal`} data-tile="topics">
         <ol class={s.topics}>
-          {f.topics.items.map((item, nth) => (
-            <li data-now={nth === 0 ? '' : undefined}><span>{item.split(' ')[0]}</span>{item.split(' ').slice(1).join(' ')}</li>
+          {f.topics.items.map((item) => (
+            <li><span>{item.split(' ')[0]}</span>{item.split(' ').slice(1).join(' ')}</li>
           ))}
         </ol>
         <h3 class={s.tileTitle}>{f.topics.title}</h3>
         <p class={s.tileText}>{f.topics.text}</p>
       </article>
-      <article class={s.tile} data-tile="timer">
+      <article class={`${s.tile} reveal`} data-tile="timer">
         <div class={s.timer} aria-hidden="true"><span>{f.timer.time}</span></div>
         <h3 class={s.tileTitle}>{f.timer.title}</h3>
         <p class={s.tileText}>{f.timer.text}</p>
@@ -115,19 +118,44 @@ const privacyIcons = ['user', 'cookie', 'ban', 'eye', 'code'] as const
 
   <section class={s.section} aria-label={`${words.guide.title}, ${words.contact.title}`}>
     <div class={s.pair}>
-      {[words.guide, words.contact].map((one) => (
-        <div class={s.pairItem}>
-          <h2 class={s.h3}>{one.title}</h2>
-          <p class={s.tileText}>{one.text}</p>
-          <a href={one.link.href} class={buttonVariants({ variant: 'secondary', size: 'md' })}>{one.link.text}</a>
-        </div>
-      ))}
+      <div class={`${s.card} reveal`}>
+        <Icon name="book" class={s.cardIcon} />
+        <h2 class={s.h3}>{words.guide.title}</h2>
+        <p class={s.tileText}>{words.guide.text}</p>
+        <ol class={s.links}>
+          {words.guide.chapters.map((chapter, nth) => (
+            <li>
+              <a href={chapter.href} class={`${s.link} focus-ring`}>
+                <span class={s.linkNo}>{nth + 1}</span>
+                <span class={s.linkText}>{chapter.text}</span>
+                <Icon name="arrow" class={s.linkArrow} />
+              </a>
+            </li>
+          ))}
+        </ol>
+        <a href={words.guide.link.href} class={buttonVariants({ variant: 'secondary', size: 'md' })}>{words.guide.link.text}</a>
+      </div>
+      <div class={`${s.card} reveal`}>
+        <Icon name="mail" class={s.cardIcon} />
+        <h2 class={s.h3}>{words.contact.title}</h2>
+        <p class={s.tileText}>{words.contact.text}</p>
+        <ul class={s.links}>
+          {words.contact.ways.map((way) => (
+            <li>
+              <a href={way.href} class={`${s.link} focus-ring`}>
+                <Icon name={way.icon as 'mail' | 'code' | 'map'} class={s.linkIcon} />
+                <span class={s.linkText}>{way.text}<small>{way.note}</small></span>
+                <Icon name="arrow" class={s.linkArrow} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   </section>
 
   <SiteBand tone="night" className={s.band}>
   <section class={s.close} aria-labelledby="close-title">
-    <div class={`mesh-field ${s.glow}`} aria-hidden="true"></div>
     <Chip class={s.chipSmall} />
     <h2 id="close-title" class={s.h2}>{words.close.title}</h2>
     <p class={s.sub}>{words.close.text}</p>

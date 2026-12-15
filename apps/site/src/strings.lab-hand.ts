@@ -21,8 +21,14 @@ export const labHand = {
   features: {
     title: 'Powerful yet simple',
     text: 'Everything a refinement needs, nothing it does not.',
-    result: { title: 'The spread at a glance', text: 'Every card, who played it, the average.' },
-    phone: { title: 'Mobile ready', text: 'The table stands upright on a phone.' },
+    result: {
+      title: 'The result card',
+      text: 'Who played which card, the average, and who should explain first.',
+    },
+    phone: {
+      title: 'Mobile ready',
+      text: 'The table stands upright on a phone, the hand under your thumb.',
+    },
     topics: {
       title: 'Topics from your tracker',
       text: 'Paste a list or import a CSV from Jira, Linear, GitHub or Azure DevOps.',
@@ -59,11 +65,37 @@ export const labHand = {
     title: 'Planning poker guide',
     text: 'How story points and planning poker help a team agree on an estimate.',
     link: { text: 'Read the guide', href: '/guide' },
+    chapters: [
+      { text: 'A round, step by step', href: '/guide#a-planning-poker-round-step-by-step' },
+      { text: 'Decks and scales', href: '/guide#decks-and-scales' },
+      { text: 'Story points, and why not hours', href: '/guide#story-points-and-why-not-hours' },
+      { text: 'What a spread means', href: '/guide#what-a-spread-means' },
+      { text: 'Remote planning poker', href: '/guide#remote-planning-poker' },
+    ],
   },
   contact: {
     title: 'Reach out',
     text: 'Feedback, a question or a feature you miss: we read every message.',
-    link: { text: 'Contact form', href: '/contact' },
+    ways: [
+      {
+        icon: 'mail',
+        text: 'Write to us',
+        note: 'The contact form, answered by a person',
+        href: '/contact',
+      },
+      {
+        icon: 'code',
+        text: 'Open an issue',
+        note: 'A bug or a feature, on GitHub',
+        href: `${strings.repository.href}/issues`,
+      },
+      {
+        icon: 'map',
+        text: 'See the roadmap',
+        note: 'What ships next and what just did',
+        href: '/roadmap',
+      },
+    ],
   },
   close: {
     title: 'Your next estimate starts here',
