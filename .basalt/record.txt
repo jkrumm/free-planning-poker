@@ -11,6 +11,7 @@ seam cell packages/table/src/voters.tsx
 seam frame-body apps/room/src/features/insights/cards.tsx
 seam frame-body apps/room/src/features/insights/cards.tsx
 seam frame-body apps/site/src/components/stats/cards.tsx
+seam frame-body apps/site/src/components/stats/cohorts.tsx
 seam frame-body apps/site/src/components/stats/history.tsx
 seam frame-body apps/site/src/components/stats/retention.tsx
 seam frame-body apps/site/src/components/stats/retention.tsx

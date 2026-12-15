@@ -172,3 +172,67 @@ export function returningShareRows(weeks: StatsHistory['weeks']): ReturningShare
     share: users === 0 ? null : (weeks.estimatorsWtdReturning[index] ?? 0) / users,
   }))
 }
+
+/** One cell of the cohort grid: the share of a month's new users who voted `later` months after their own. */
+export type CohortCell = {
+  /** The cohort, `YYYY-MM`: the month the users first voted in. */
+  cohort: string
+  /** Months after the cohort's own: 0 is the month itself. */
+  later: number
+  /** `active` over `size`. */
+  share: number
+  active: number
+  size: number
+}
+
+/** The rows of the grid and the months after a cohort's own that it shows. */
+export const COHORT_ROWS = 24
+export const COHORT_LATER = 12
+
+const monthIndex = (month: string) => {
+  const [year, number] = month.split('-').map(Number)
+  return (year ?? 0) * 12 + (number ?? 1) - 1
+}
+
+const monthOf = (index: number) =>
+  `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, '0')}`
+
+/** `YYYY-MM` as a short month and year, `Dec 2026`. */
+export function monthLabel(month: string): string {
+  const index = monthIndex(month)
+  const date = new Date(Date.UTC(Math.floor(index / 12), index % 12, 1))
+  return format.date(date, 'month', { month: 'short' })
+}
+
+/** The cohort months the grid has a row for: the last 24 months of the answer, oldest first. */
+export function cohortMonths(months: StatsHistory['months']): string[] {
+  const first = monthIndex(months.from)
+  const start = Math.max(0, months.size.length - COHORT_ROWS)
+  return Array.from({ length: months.size.length - start }, (_, row) =>
+    monthOf(first + start + row),
+  )
+}
+
+/**
+ * The cells of the cohort triangle. A cell is the cohort's active users of month M+k over the cohort's size, for k from
+ * 0 to 12. An empty cohort, a cohort the job wrote no row for, a month the answer does not reach and a month the job
+ * counts none for are no cell, never a zero.
+ */
+export function cohortCells(months: StatsHistory['months']): CohortCell[] {
+  const rows = cohortMonths(months)
+  const first = monthIndex(months.from)
+  return rows.flatMap((cohort) => {
+    const own = monthIndex(cohort) - first
+    const size = months.size[own] ?? 0
+    const active = months.cohorts.find((entry) => entry.cohort === cohort)?.active
+    if (size === 0 || active === undefined) return []
+    return Array.from({ length: COHORT_LATER + 1 }, (_, later) => ({
+      later,
+      count: active[own + later],
+    })).flatMap(({ later, count }) =>
+      count === null || count === undefined
+        ? []
+        : [{ cohort, later, share: count / size, active: count, size }],
+    )
+  })
+}

@@ -17,6 +17,9 @@ const islandChunks = [
   'cartesian',
   'segmented',
   'retention',
+  'cohorts',
+  // The heatmap of the cohort grid and of the rounds by weekday and hour, which the two islands now share.
+  'heatmap',
   // The retention chart's switch, and the Base UI helpers it shares with the segmented control.
   'switch',
   'createBaseUIEventDetails',

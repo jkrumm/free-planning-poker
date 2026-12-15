@@ -27,6 +27,8 @@ test('every allowlist entry names its page and gives a reason', () => {
     '_astro/cartesian.',
     '_astro/segmented.',
     '_astro/retention.',
+    '_astro/cohorts.',
+    '_astro/heatmap.',
     '_astro/switch.',
     '_astro/createBaseUIEventDetails.',
     '_astro/useValueChanged.',

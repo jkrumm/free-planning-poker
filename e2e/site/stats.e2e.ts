@@ -14,7 +14,7 @@ const fixture = JSON.parse(
 ) as Answer
 
 const snapshotDate = 'Figures from Nov 30, 2026, 08:15 UTC'
-const islands = ['figures', 'history', 'retention', 'weeks', 'cards', 'when']
+const islands = ['figures', 'history', 'retention', 'cohorts', 'weeks', 'cards', 'when']
 const chunk = (name: string) => (path: string) =>
   path.startsWith(`/_astro/${name}.`) && path.endsWith('.js')
 
@@ -55,7 +55,7 @@ test('no script of an island is requested before the island is visible', async (
   await page.waitForLoadState('networkidle')
   // Each island by the file its element names: the build cuts other chunks of the same name (basalt-ui's card words).
   expect(asked).not.toContain('/api/stats/history')
-  for (const name of ['history', 'retention', 'weeks', 'cards', 'when']) {
+  for (const name of ['history', 'retention', 'cohorts', 'weeks', 'cards', 'when']) {
     const island = page.locator(`astro-island:has([data-stats="${name}"])`)
     const file = await island.getAttribute('component-url')
     expect(file, name).toContain(`/_astro/${name}.`)
@@ -154,7 +154,15 @@ const history = {
     roomsReturning30d: Array(60).fill(2),
   },
   weeks: { from: '2026-10-05', estimatorsWtd: [10, 0, 8], estimatorsWtdReturning: [4, 0, 6] },
-  months: { from: '2026-10', size: [0], cohorts: [] },
+  months: {
+    from: '2026-10',
+    size: [10, 8, 6],
+    cohorts: [
+      { cohort: '2026-10', active: [10, 5, 3] },
+      { cohort: '2026-11', active: [null, 8, 4] },
+      { cohort: '2026-12', active: [null, null, 6] },
+    ],
+  },
 }
 
 test('the history draws one metric on two axes, switches in place and is read once', async ({
@@ -200,5 +208,21 @@ test('the retention switch is on by default, flips in place and shares the one h
   await expect(reduce).not.toBeChecked()
   await expect(card.locator('svg').first()).toBeVisible()
   await page.clock.fastForward(60_000)
+  expect(asked.filter((path) => path === '/api/stats/history')).toHaveLength(1)
+})
+
+test('the cohort grid is drawn from the one history read', async ({ page }) => {
+  await page.clock.install()
+  const asked = await serve(
+    page,
+    (route) => route.fulfill({ json: fixture }),
+    'fixture-production',
+    (route) => route.fulfill({ json: history }),
+  )
+  await readAll(page)
+  const card = page.locator('[data-stats="cohorts"]')
+  await expect(card).toContainText('Users still voting')
+  const grid = card.getByRole('img', { name: /Users still voting/ })
+  await expect(grid).toBeVisible()
   expect(asked.filter((path) => path === '/api/stats/history')).toHaveLength(1)
 })
