@@ -16,6 +16,11 @@ const islandChunks = [
   // The history chart: the cartesian chart and the metric switch.
   'cartesian',
   'segmented',
+  'retention',
+  // The retention chart's switch, and the Base UI helpers it shares with the segmented control.
+  'switch',
+  'createBaseUIEventDetails',
+  'useValueChanged',
   // The island's words, formatting and the live figures' store.
   'model',
   'series',

@@ -41,6 +41,23 @@ export const statsStrings = {
     empty: 'No history yet.',
     failed: 'The history could not be read.',
   },
+  retention: {
+    text: 'Returning users and rooms',
+    sub: 'People and rooms that came back, since the first day',
+    reduce: 'Reduce after 30 days of inactivity',
+    users: 'Returning users',
+    rooms: 'Returning rooms',
+    empty: 'No returning users yet.',
+    failed: 'The retention could not be read.',
+  },
+  returning: {
+    text: 'Returning share per week',
+    sub: 'Share of the week’s users who had played before',
+    series: 'Returning users',
+    axis: 'Share of users',
+    empty: 'No weeks yet.',
+    failed: 'The weekly share could not be read.',
+  },
   cards: { text: 'Votes per card', sub: 'Votes per card, all time', series: 'Votes' },
   decks: {
     fibonacci: 'Fibonacci',

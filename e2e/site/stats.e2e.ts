@@ -14,7 +14,7 @@ const fixture = JSON.parse(
 ) as Answer
 
 const snapshotDate = 'Figures from Nov 30, 2026, 08:15 UTC'
-const islands = ['figures', 'history', 'weeks', 'cards', 'when']
+const islands = ['figures', 'history', 'retention', 'weeks', 'cards', 'when']
 const chunk = (name: string) => (path: string) =>
   path.startsWith(`/_astro/${name}.`) && path.endsWith('.js')
 
@@ -55,7 +55,7 @@ test('no script of an island is requested before the island is visible', async (
   await page.waitForLoadState('networkidle')
   // Each island by the file its element names: the build cuts other chunks of the same name (basalt-ui's card words).
   expect(asked).not.toContain('/api/stats/history')
-  for (const name of ['history', 'weeks', 'cards', 'when']) {
+  for (const name of ['history', 'retention', 'weeks', 'cards', 'when']) {
     const island = page.locator(`astro-island:has([data-stats="${name}"])`)
     const file = await island.getAttribute('component-url')
     expect(file, name).toContain(`/_astro/${name}.`)
@@ -148,12 +148,12 @@ const history = {
     rounds: Array.from({ length: 60 }, (_, index) => 2 * (index + 1)),
     estimatorsNew: Array.from({ length: 60 }, (_, index) => 3 * (index + 1)),
     roomsCreated: Array.from({ length: 60 }, (_, index) => 4 * (index + 1)),
-    estimatorsReturned: Array(60).fill(0),
-    roomsReturned: Array(60).fill(0),
-    estimatorsReturning30d: Array(60).fill(0),
-    roomsReturning30d: Array(60).fill(0),
+    estimatorsReturned: Array(60).fill(1),
+    roomsReturned: Array(60).fill(1),
+    estimatorsReturning30d: Array(60).fill(5),
+    roomsReturning30d: Array(60).fill(2),
   },
-  weeks: { from: '2026-10-05', estimatorsWtd: [0], estimatorsWtdReturning: [0] },
+  weeks: { from: '2026-10-05', estimatorsWtd: [10, 0, 8], estimatorsWtdReturning: [4, 0, 6] },
   months: { from: '2026-10', size: [0], cohorts: [] },
 }
 
@@ -176,6 +176,29 @@ test('the history draws one metric on two axes, switches in place and is read on
   await card.getByRole('button', { name: 'Rounds', exact: true }).click()
   await expect(card).toContainText('3,660')
   await expect(card).toContainText('Rounds per working day')
+  await page.clock.fastForward(60_000)
+  expect(asked.filter((path) => path === '/api/stats/history')).toHaveLength(1)
+})
+
+test('the retention switch is on by default, flips in place and shares the one history read', async ({
+  page,
+}) => {
+  await page.clock.install()
+  const asked = await serve(
+    page,
+    (route) => route.fulfill({ json: fixture }),
+    'fixture-production',
+    (route) => route.fulfill({ json: history }),
+  )
+  await readAll(page)
+  const card = page.locator('[data-stats="retention"]')
+  await expect(card).toContainText('Returning users and rooms')
+  await expect(card).toContainText('Returning share per week')
+  const reduce = card.getByRole('switch', { name: 'Reduce after 30 days of inactivity' })
+  await expect(reduce).toBeChecked()
+  await reduce.click()
+  await expect(reduce).not.toBeChecked()
+  await expect(card.locator('svg').first()).toBeVisible()
   await page.clock.fastForward(60_000)
   expect(asked.filter((path) => path === '/api/stats/history')).toHaveLength(1)
 })
