@@ -26,7 +26,7 @@ export const statsStrings = {
   },
   history: {
     text: 'History',
-    sub: 'One metric a day, and everything counted since the first day',
+    sub: 'Per working day, with the running total',
     metric: 'Metric',
     metrics: {
       votes: 'Votes',
