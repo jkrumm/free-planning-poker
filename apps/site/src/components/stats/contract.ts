@@ -51,13 +51,13 @@ const list =
   (value) =>
     Array.isArray(value) ? value.map(item) : invalid()
 
-/** A list added to version 1 after it began: empty where the answer has none. */
 /** A field added to version 1 after it began: undefined where the answer has none. */
 const added =
   <T>(read: Reader<T>): Reader<T | undefined> =>
   (value) =>
     value === undefined ? undefined : read(value)
 
+/** A list added to version 1 after it began: empty where the answer has none. */
 const since =
   <T>(read: Reader<T[]>): Reader<T[]> =>
   (value) =>
