@@ -136,3 +136,39 @@ export function historyRows(days: StatsHistory['days'], metric: HistoryMetric): 
     }
   })
 }
+
+/** One day of the retention chart: returning users on the left axis, returning rooms on the right. */
+export type RetentionRow = { date: Date; users: number; rooms: number }
+
+/**
+ * v1's reoccurring chart. Off, the users and rooms that came back are accumulated from the first day, weekends
+ * included; on ("reduce after 30 days of inactivity"), the answer's 30-day counts are drawn as they are.
+ */
+export function retentionRows(days: StatsHistory['days'], reduced: boolean): RetentionRow[] {
+  const first = Date.parse(days.from)
+  const users = reduced ? days.estimatorsReturning30d : days.estimatorsReturned
+  const rooms = reduced ? days.roomsReturning30d : days.roomsReturned
+  let usersSum = 0
+  let roomsSum = 0
+  return users.map((value, index) => {
+    usersSum += value
+    roomsSum += rooms[index] ?? 0
+    return {
+      date: new Date(first + index * DAY_MS),
+      users: reduced ? value : usersSum,
+      rooms: reduced ? (rooms[index] ?? 0) : roomsSum,
+    }
+  })
+}
+
+/** One week of the returning share: the Monday it starts on, and the share of its users who came back. */
+export type ReturningShareRow = { date: Date; share: number | null }
+
+/** The share of each week's users who had played before, week to date; a week with no users is a gap, never a zero. */
+export function returningShareRows(weeks: StatsHistory['weeks']): ReturningShareRow[] {
+  const first = Date.parse(weeks.from)
+  return weeks.estimatorsWtd.map((users, index) => ({
+    date: new Date(first + index * 7 * DAY_MS),
+    share: users === 0 ? null : (weeks.estimatorsWtdReturning[index] ?? 0) / users,
+  }))
+}

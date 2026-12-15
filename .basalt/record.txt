@@ -12,6 +12,8 @@ seam frame-body apps/room/src/features/insights/cards.tsx
 seam frame-body apps/room/src/features/insights/cards.tsx
 seam frame-body apps/site/src/components/stats/cards.tsx
 seam frame-body apps/site/src/components/stats/history.tsx
+seam frame-body apps/site/src/components/stats/retention.tsx
+seam frame-body apps/site/src/components/stats/retention.tsx
 seam frame-body apps/site/src/components/stats/weeks.tsx
 seam frame-body apps/site/src/components/stats/when.tsx
 seam frame-body arena/entries/table-fable-chart/panel.tsx

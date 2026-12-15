@@ -80,6 +80,7 @@ describe.each(fixtureOutputs)('statistics page from the fixture snapshot, build 
       'visible',
       'visible',
       'visible',
+      'visible',
     ])
   })
 
@@ -90,6 +91,18 @@ describe.each(fixtureOutputs)('statistics page from the fixture snapshot, build 
     const text = await visible()
     expect(text).toContain('History')
     expect(page).toMatch(/data-phase="loading"[^>]*>(?:(?!<\/astro-island>).)*History/s)
+  })
+})
+
+describe.each(fixtureOutputs)('retention on the statistics page, build %s', (output) => {
+  test('the retention island is in the HTML as two loading cards, with no figure of its own', async () => {
+    const page = await readText(outputRoot(output), 'analytics.html')
+    expect(page).toContain('data-stats="retention"')
+    const text = textOf(page.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' '))
+    expect(text).toContain('Returning users and rooms')
+    expect(text).toContain('Returning share per week')
+    expect(text).toContain('Reduce after 30 days of inactivity')
+    expect(text.indexOf('Returning users and rooms')).toBeGreaterThan(text.indexOf('History'))
   })
 })
 
