@@ -1,7 +1,7 @@
 /*
- * The design session's landing page (page.astro): version 1's dark stage with the white chip and a slow spotlight, the
- * live table large under one promise, then a bento of what the room does, the privacy band, the guide and the contact,
- * and a dark close. Every surface a basalt token; the stage is SiteBand's night tone; motion is the basalt scale inside
+ * The design session's landing page (page.astro, round two): version 1's flat dark stage with the white chip large and
+ * turning beside one promise, the live table large under it, then a bento of what the room does, the privacy band, the
+ * guide and the contact as two cards, and a dark close. No gradient anywhere. Every surface a basalt token; the stage is SiteBand's night tone; motion is the basalt scale inside
  * prefers-reduced-motion: no-preference, and the resting style is the finished page. Container queries key on <main>.
  */
 
@@ -11,23 +11,15 @@
   overflow: clip;
 }
 
-.glow {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  mask-image: linear-gradient(var(--basalt-ink) 30%, transparent);
-}
-
 .stage {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: calc(var(--basalt-space) * 10);
-  padding-block-end: calc(var(--basalt-space) * 40);
+  gap: calc(var(--basalt-space) * 8);
+  padding-block: calc(var(--basalt-space) * 8) calc(var(--basalt-space) * 30);
   inline-size: 100%;
-  max-inline-size: 76rem;
+  max-inline-size: 84rem;
   margin-inline: auto;
   padding-inline: calc(var(--basalt-space) * 4);
   text-align: center;
@@ -38,12 +30,17 @@
   flex-direction: column;
   align-items: center;
   gap: calc(var(--basalt-space) * 5);
-  margin-block-start: calc(var(--basalt-space) * -10);
+}
+
+.heroChip {
+  display: grid;
+  place-items: center;
+  grid-row: 1;
 }
 
 .chip {
-  inline-size: calc(var(--basalt-space) * 16);
-  block-size: calc(var(--basalt-space) * 16);
+  inline-size: calc(var(--basalt-space) * 24);
+  block-size: calc(var(--basalt-space) * 24);
   color: var(--basalt-ink);
 }
 
@@ -80,25 +77,6 @@
   gap: calc(var(--basalt-space) * 3);
 }
 
-/* v1's spotlight: three soft beams of the stage's own ink, swaying slowly from the top. */
-.spotlight {
-  position: absolute;
-  inset: calc(var(--basalt-space) * -32) 0 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      40% 55% at 30% 0%,
-      color-mix(in srgb, var(--basalt-ink) 9%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      30% 45% at 70% 0%,
-      color-mix(in srgb, var(--basalt-ink) 6%, transparent),
-      transparent 70%
-    );
-}
-
 /* The table straddles the stage's lower edge, drawn in the page's own scheme. */
 .overlap {
   position: relative;
@@ -107,8 +85,8 @@
   align-items: center;
   gap: calc(var(--basalt-space) * 4);
   inline-size: 100%;
-  max-inline-size: 76rem;
-  margin: calc(var(--basalt-space) * -36) auto 0;
+  max-inline-size: 84rem;
+  margin: calc(var(--basalt-space) * -26) auto 0;
   padding-inline: calc(var(--basalt-space) * 4);
 }
 
@@ -182,18 +160,48 @@
 }
 
 .tile {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: calc(var(--basalt-space) * 1.5);
-  padding: calc(var(--basalt-space) * 4);
+  padding: calc(var(--basalt-space) * 5);
   border: 1px solid var(--basalt-hairline);
   border-radius: var(--basalt-radius-card);
   background: var(--basalt-surface);
-  transition: translate var(--basalt-dur-base) var(--basalt-ease);
 }
 
-.tile:hover {
-  translate: 0 calc(var(--basalt-space) * -1);
+/* A beam runs once around a tile's edge while the pointer rests on it. */
+@property --beam {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: calc(var(--basalt-space) * 0.5);
+  border-radius: inherit;
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- design session 2026-12-15, lab route: the owner asked for a border beam in the brand ink, which the surface rule refuses */
+  background: conic-gradient(
+    from var(--beam),
+    transparent 0 62%,
+    var(--basalt-brand) 80%,
+    transparent 92%
+  );
+  mask:
+    linear-gradient(var(--basalt-ink) 0 0) content-box exclude,
+    linear-gradient(var(--basalt-ink) 0 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--basalt-dur-base) var(--basalt-ease);
+}
+
+.tile:hover::after {
+  opacity: 1;
 }
 
 .picture {
@@ -222,6 +230,7 @@
 }
 
 .topics {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -241,10 +250,7 @@
     border-radius: var(--basalt-radius-ctrl);
     background: var(--basalt-canvas);
   }
-  & li[data-now] {
-    border-color: var(--basalt-ink-faint);
-    color: var(--basalt-ink);
-  }
+
   & span {
     font-family: var(--basalt-font-mono);
     color: var(--basalt-ink-faint);
@@ -258,17 +264,26 @@
   margin-block-end: calc(var(--basalt-space) * 3);
 
   & span {
+    position: relative;
     display: grid;
     place-items: center;
-    inline-size: calc(var(--basalt-space) * 28);
-    block-size: calc(var(--basalt-space) * 28);
+    inline-size: calc(var(--basalt-space) * 32);
+    block-size: calc(var(--basalt-space) * 32);
     border: calc(var(--basalt-space) * 2) solid var(--basalt-hairline);
-    border-block-start-color: var(--basalt-ink);
-    border-inline-end-color: var(--basalt-ink);
     border-radius: 50%;
     font-family: var(--basalt-font-mono);
     font-size: var(--basalt-text-display);
     color: var(--basalt-ink);
+  }
+  /* The arc of the time left, which sweeps round as the round runs. */
+  & span::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--basalt-space) * -2);
+    border: calc(var(--basalt-space) * 2) solid transparent;
+    border-block-start-color: var(--basalt-ink);
+    border-inline-end-color: var(--basalt-ink);
+    border-radius: 50%;
   }
 }
 
@@ -315,27 +330,29 @@
 
 @container (width >= 48rem) {
   .bento {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .tile[data-tile='result'] {
-    grid-column: span 4;
-  }
-  .tile[data-tile='phone'] {
-    grid-column: span 2;
-    grid-row: span 2;
-  }
-  .tile[data-tile='topics'],
-  .tile[data-tile='timer'] {
     grid-column: span 2;
   }
 }
 
 @container (width >= 64rem) {
-  .tile[data-tile='result'] {
-    grid-row: span 1;
-  }
   .bento {
-    grid-template-areas: none;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .tile[data-tile='result'] {
+    grid-column: span 7;
+  }
+  .tile[data-tile='phone'] {
+    grid-column: span 5;
+    grid-row: span 2;
+  }
+  .tile[data-tile='topics'] {
+    grid-column: span 4;
+  }
+  .tile[data-tile='timer'] {
+    grid-column: span 3;
   }
 }
 
@@ -396,12 +413,87 @@
   padding-block-end: calc(var(--basalt-space) * 24);
 }
 
-.pairItem {
+.card {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--basalt-space) * 3);
+  padding: calc(var(--basalt-space) * 8);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-surface);
+}
+
+.cardIcon {
+  inline-size: calc(var(--basalt-space) * 10);
+  block-size: calc(var(--basalt-space) * 10);
+  color: var(--basalt-brand);
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  margin: calc(var(--basalt-space) * 2) 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--basalt-hairline);
+
+  & li {
+    border-block-end: 1px solid var(--basalt-hairline);
+  }
+}
+
+.link {
+  display: flex;
   align-items: center;
   gap: calc(var(--basalt-space) * 3);
-  text-align: center;
+  padding: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 2);
+  color: var(--basalt-ink);
+  text-decoration: none;
+  transition: background var(--basalt-dur-fast) var(--basalt-ease);
+
+  &:hover {
+    background: var(--basalt-hover);
+  }
+}
+
+.linkNo {
+  inline-size: calc(var(--basalt-space) * 6);
+  font-family: var(--basalt-font-mono);
+  font-size: var(--basalt-text-sm);
+  color: var(--basalt-ink-faint);
+}
+
+.linkIcon {
+  inline-size: calc(var(--basalt-space) * 5);
+  block-size: calc(var(--basalt-space) * 5);
+  color: var(--basalt-ink-muted);
+}
+
+.linkText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  font-weight: var(--basalt-weight-medium);
+
+  & small {
+    font-size: var(--basalt-text-sm);
+    font-weight: var(--basalt-weight-body);
+    color: var(--basalt-ink-muted);
+  }
+}
+
+.linkArrow {
+  inline-size: calc(var(--basalt-space) * 4);
+  block-size: calc(var(--basalt-space) * 4);
+  color: var(--basalt-ink-faint);
+  transition: translate var(--basalt-dur-fast) var(--basalt-ease);
+}
+
+.link:hover .linkArrow {
+  translate: calc(var(--basalt-space) * 1) 0;
+  color: var(--basalt-ink);
 }
 
 @container (width >= 48rem) {
@@ -420,6 +512,20 @@
 }
 
 @container (width >= 64rem) {
+  .stage {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    text-align: start;
+  }
+  .heroCopy {
+    align-items: flex-start;
+  }
+  .heroChip {
+    grid-row: auto;
+  }
+  .chip {
+    inline-size: calc(var(--basalt-space) * 56);
+    block-size: calc(var(--basalt-space) * 56);
+  }
   .title {
     font-size: var(--text-masthead);
   }
@@ -428,13 +534,25 @@
   }
 }
 
-/* Motion: the chip turns in once, the copy rises, the table arrives; the tiles rise as they scroll in. */
+/* Motion: the chip spins in and then turns like a dealt chip, resting between turns; the copy rises, the table
+   arrives; a beam runs round a tile under the pointer; the topics light one after another; the timer's arc sweeps. */
 
 @keyframes spin-in {
   from {
     opacity: 0;
     rotate: -120deg;
     scale: 0.8;
+  }
+}
+
+@keyframes turn {
+  0%,
+  55% {
+    rotate: 0deg;
+  }
+  85%,
+  100% {
+    rotate: 360deg;
   }
 }
 
@@ -445,11 +563,38 @@
   }
 }
 
+@keyframes beam {
+  to {
+    --beam: 360deg;
+  }
+}
+
+@keyframes now {
+  0%,
+  22% {
+    border-color: var(--basalt-ink-muted);
+    color: var(--basalt-ink);
+  }
+  30%,
+  100% {
+    border-color: var(--basalt-hairline);
+  }
+}
+
+@keyframes sweep {
+  to {
+    rotate: 360deg;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .chip {
-    animation: spin-in calc(var(--basalt-dur-slow) * 3) var(--basalt-ease-enter) both;
+    animation:
+      spin-in calc(var(--basalt-dur-slow) * 3) var(--basalt-ease-enter) both,
+      turn calc(var(--basalt-dur-slow) * 16) var(--basalt-ease) calc(var(--basalt-dur-slow) * 6)
+        infinite;
   }
-  .heroCopy > :not(.chip) {
+  .heroCopy > * {
     animation: rise calc(var(--basalt-dur-slow) * 2) var(--basalt-ease-enter) both;
     animation-delay: var(--basalt-dur-base);
   }
@@ -457,14 +602,22 @@
     animation: rise calc(var(--basalt-dur-slow) * 3) var(--basalt-ease-enter) both;
     animation-delay: calc(var(--basalt-dur-slow) * 1.5);
   }
-  .spotlight {
-    animation: sway calc(var(--basalt-dur-slow) * 20) var(--basalt-ease) infinite alternate;
+  .tile:hover::after {
+    animation: beam calc(var(--basalt-dur-slow) * 6) var(--basalt-ease) infinite;
   }
-}
-
-@keyframes sway {
-  to {
-    translate: calc(var(--basalt-space) * 24) 0;
-    opacity: 0.7;
+  .topics li {
+    animation: now calc(var(--basalt-dur-slow) * 20) var(--basalt-ease) infinite;
+  }
+  .topics li:nth-child(2) {
+    animation-delay: calc(var(--basalt-dur-slow) * 5);
+  }
+  .topics li:nth-child(3) {
+    animation-delay: calc(var(--basalt-dur-slow) * 10);
+  }
+  .topics li:nth-child(4) {
+    animation-delay: calc(var(--basalt-dur-slow) * 15);
+  }
+  .timer span::before {
+    animation: sweep calc(var(--basalt-dur-slow) * 10) var(--basalt-ease) infinite;
   }
 }
