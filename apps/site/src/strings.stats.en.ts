@@ -58,6 +58,15 @@ export const statsStrings = {
     empty: 'No weeks yet.',
     failed: 'The weekly share could not be read.',
   },
+  cohorts: {
+    text: 'Users still voting',
+    sub: 'Of each month’s new users, by months later',
+    value: 'Share',
+    active: 'Voting',
+    size: 'New users',
+    empty: 'No cohorts yet.',
+    failed: 'The cohorts could not be read.',
+  },
   cards: { text: 'Votes per card', sub: 'Votes per card, all time', series: 'Votes' },
   decks: {
     fibonacci: 'Fibonacci',
