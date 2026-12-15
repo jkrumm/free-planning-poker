@@ -2,7 +2,7 @@
  * The daily rollup behind the public statistics (docs/v9/ARCHITECTURE.md, Data model: `stat_daily`): one UTC day is
  * computed from `round`, `round_vote`, `room` and `visitor_day`, and the rows the job owns for that day are replaced
  * in one transaction, so a day computed twice leaves the same rows. The open tables are in no table, so their daily
- * peak is raised from samples instead (`recordOpenTables`). `readStats` answers the public figures from the rollups
+ * peak is raised from samples instead (`recordOpenTables`). `readStats` and `readHistory` answer the public figures and the daily series from the rollups
  * and those peaks. The metric names are in `stat-metrics.ts`.
  */
 import { and, eq, inArray, sql, type SQL } from 'drizzle-orm'
@@ -10,7 +10,15 @@ import * as Effect from 'effect/Effect'
 import { Transactions } from 'basalt-server/effect'
 import { Db } from './client.ts'
 import { statDaily } from './schema.ts'
-import { addDays, type DayRange, mondayOf, workingWeeks } from '../core/stat-calendar.ts'
+import {
+  addDays,
+  daysFrom,
+  type DayRange,
+  isoWeekday,
+  mondayOf,
+  monthsApart,
+  workingWeeks,
+} from '../core/stat-calendar.ts'
 import {
   CUSTOM_DECK,
   cardDimension,
@@ -231,6 +239,7 @@ export type WeekFigures = {
   readonly rounds: number
   readonly votes: number
   readonly roomsCreated: number
+  readonly estimatorsNew: number
 }
 export type WeekOverWeek = {
   readonly workingDays: number
@@ -241,7 +250,9 @@ export type WeekOverWeek = {
 }
 
 export type RolledStats = {
-  readonly totals: WeekFigures & { readonly consensusRounds: number }
+  readonly totals: Pick<WeekFigures, 'rounds' | 'votes' | 'roomsCreated'> & {
+    readonly consensusRounds: number
+  }
   readonly consensusRate: number | null
   readonly weeks: { week: string; rounds: number; consensus: number }[]
   readonly cards: { deck: string; label: string; votes: number }[]
@@ -263,6 +274,7 @@ const figures = (
     rounds: sum(METRIC.rounds),
     votes: sum(METRIC.votes),
     roomsCreated: sum(METRIC.roomsCreated),
+    estimatorsNew: sum(METRIC.estimatorsNew),
   }
 }
 
@@ -295,7 +307,7 @@ export const readStats = (args: { readonly today: string }) =>
     GROUP BY 1, 2`)
     const recent = yield* query(sql`
     SELECT day::text AS day, metric, value FROM fpp.stat_daily
-    WHERE dimension = '' AND metric IN (${METRIC.rounds}, ${METRIC.votes}, ${METRIC.roomsCreated})
+    WHERE dimension = '' AND metric IN (${METRIC.rounds}, ${METRIC.votes}, ${METRIC.roomsCreated}, ${METRIC.estimatorsNew})
       AND day >= ${spans.previous.from}::date AND day <= ${spans.current.to}::date`)
 
     const peaks = yield* query(sql`
@@ -361,7 +373,147 @@ export const readStats = (args: { readonly today: string }) =>
           rounds: change(current.rounds, previous.rounds),
           votes: change(current.votes, previous.votes),
           roomsCreated: change(current.roomsCreated, previous.roomsCreated),
+          estimatorsNew: change(current.estimatorsNew, previous.estimatorsNew),
         },
       },
     } satisfies RolledStats
+  }).pipe(Effect.orDie)
+
+/** The daily series the history answers, columnar: index 0 of each array is `from`, the first day with a rounds row. */
+export type HistorySeries = {
+  readonly days: {
+    readonly from: string
+    readonly rounds: number[]
+    readonly votes: number[]
+    readonly estimatorsNew: number[]
+    readonly roomsCreated: number[]
+    readonly estimatorsReturned: number[]
+    readonly roomsReturned: number[]
+    readonly estimatorsReturning30d: number[]
+    readonly roomsReturning30d: number[]
+  }
+  readonly weeks: {
+    /** The Monday of the week `days.from` is in. */
+    readonly from: string
+    readonly estimatorsWtd: number[]
+    readonly estimatorsWtdReturning: number[]
+  }
+  readonly months: {
+    /** `YYYY-MM` of `days.from`. */
+    readonly from: string
+    /** The month's new estimators: the sum of its days. */
+    readonly size: number[]
+    readonly cohorts: { readonly cohort: string; readonly active: (number | null)[] }[]
+  }
+}
+
+/** The daily figures of the series, by the name the answer gives them. */
+const DAILY = {
+  rounds: METRIC.rounds,
+  votes: METRIC.votes,
+  estimatorsNew: METRIC.estimatorsNew,
+  roomsCreated: METRIC.roomsCreated,
+  estimatorsReturned: METRIC.estimatorsReturned,
+  roomsReturned: METRIC.roomsReturned,
+  estimatorsReturning30d: METRIC.estimatorsReturning30d,
+  roomsReturning30d: METRIC.roomsReturning30d,
+} as const
+
+type DailyKey = keyof typeof DAILY
+
+/**
+ * The series from the first day with a rounds row up to `today`. A week carries its latest day's figure, a cohort its
+ * month's latest count. A day, week or month without a row reads as 0. A cohort is counted in its own month and the
+ * twelve after it: outside that window the job writes nothing, so the answer says null.
+ */
+export const readHistory = (args: { readonly today: string }) =>
+  Effect.gen(function* () {
+    const db = yield* Db
+    const query = (statement: SQL) =>
+      Effect.map(db.execute(statement), (result) => rowsOf<Record<string, unknown>>(result))
+    const [first = {}] = yield* query(sql`
+    SELECT min(day)::text AS day FROM fpp.stat_daily
+    WHERE metric = ${METRIC.rounds} AND dimension = '' AND day <= ${args.today}::date`)
+    const from = typeof first['day'] === 'string' ? first['day'] : args.today
+    const days = daysFrom(from, args.today)
+    const indexOf = new Map<string, number>(days.map((day, index) => [day, index]))
+    const keys = Object.keys(DAILY) as DailyKey[]
+    const daily = Object.fromEntries(keys.map((key) => [key, days.map(() => 0)])) as Record<
+      DailyKey,
+      number[]
+    >
+    const keyOf = new Map<string, DailyKey>(keys.map((key) => [DAILY[key], key]))
+    const dailyRows = yield* query(sql`
+    SELECT day::text AS day, metric, value FROM fpp.stat_daily
+    WHERE dimension = '' AND day >= ${from}::date AND day <= ${args.today}::date
+      AND metric IN (${sql.join(
+        Object.values(DAILY).map((metric) => sql`${metric}`),
+        sql`, `,
+      )})`)
+    for (const row of dailyRows) {
+      const index = indexOf.get(String(row['day']))
+      const key = keyOf.get(String(row['metric']))
+      if (index !== undefined && key !== undefined) daily[key][index] = num(row['value'])
+    }
+
+    const weekStarts = daysFrom(mondayOf(from), args.today).filter((day) => isoWeekday(day) === 1)
+    const weeklyRows = yield* query(sql`
+    SELECT DISTINCT ON (s.week, s.metric) s.week::text AS week, s.metric, s.value
+    FROM (SELECT day, metric, value, date_trunc('week', day::timestamp)::date AS week
+          FROM fpp.stat_daily
+          WHERE dimension = '' AND day >= ${from}::date AND day <= ${args.today}::date
+            AND metric IN (${METRIC.estimatorsWtd}, ${METRIC.estimatorsWtdReturning})) s
+    ORDER BY s.week, s.metric, s.day DESC`)
+    const latestWeek = new Map<string, number>(
+      weeklyRows.map((row) => [
+        String(row['week']) + '|' + String(row['metric']),
+        num(row['value']),
+      ]),
+    )
+    const weekOf = (metric: string) =>
+      weekStarts.map((week) => latestWeek.get(week + '|' + metric) ?? 0)
+
+    const sizes = new Map<string, number>()
+    days.forEach((day, index) => {
+      const month = day.slice(0, 7)
+      sizes.set(month, (sizes.get(month) ?? 0) + (daily.estimatorsNew[index] ?? 0))
+    })
+    const months = [...sizes.keys()]
+    const cohortRows = yield* query(sql`
+    SELECT DISTINCT ON (to_char(day, 'YYYY-MM'), dimension) to_char(day, 'YYYY-MM') AS month,
+           dimension AS cohort, value
+    FROM fpp.stat_daily
+    WHERE metric = ${METRIC.cohortActive} AND day >= ${from}::date AND day <= ${args.today}::date
+    ORDER BY to_char(day, 'YYYY-MM'), dimension, day DESC`)
+    const latestCohort = new Map<string, number>(
+      cohortRows.map((row) => [
+        String(row['month']) + '|' + String(row['cohort']),
+        num(row['value']),
+      ]),
+    )
+    const cohorts = [...new Set(cohortRows.map((row) => String(row['cohort'])))]
+      .toSorted()
+      .map((cohort) => ({
+        cohort,
+        active: months.map((month) => {
+          const count = latestCohort.get(month + '|' + cohort)
+          if (count !== undefined) return count
+          const apart = monthsApart(cohort, month)
+          return apart >= 0 && apart <= 12 ? 0 : null
+        }),
+      }))
+
+    return {
+      days: { from, ...daily },
+      weeks: {
+        from: mondayOf(from),
+        estimatorsWtd: weekOf(METRIC.estimatorsWtd),
+        estimatorsWtdReturning: weekOf(METRIC.estimatorsWtdReturning),
+      },
+      months: {
+        from: from.slice(0, 7),
+        size: months.map((month) => sizes.get(month) ?? 0),
+        cohorts,
+      },
+    } satisfies HistorySeries
   }).pipe(Effect.orDie)

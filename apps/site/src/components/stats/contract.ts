@@ -4,7 +4,13 @@
  * misses one, or is of another version, is no answer. A field added since version 1 began may be missing, as a snapshot
  * or an API from before it has none.
  */
-export type StatsSpan = { rounds: number; votes: number; roomsCreated: number }
+export type StatsSpan = {
+  rounds: number
+  votes: number
+  roomsCreated: number
+  /** Added after version 1 began: absent from an answer, or a snapshot, that predates it. */
+  estimatorsNew?: number
+}
 
 export type Stats = {
   version: 1
@@ -46,6 +52,12 @@ const list =
     Array.isArray(value) ? value.map(item) : invalid()
 
 /** A list added to version 1 after it began: empty where the answer has none. */
+/** A field added to version 1 after it began: undefined where the answer has none. */
+const added =
+  <T>(read: Reader<T>): Reader<T | undefined> =>
+  (value) =>
+    value === undefined ? undefined : read(value)
+
 const since =
   <T>(read: Reader<T[]>): Reader<T[]> =>
   (value) =>
@@ -64,7 +76,12 @@ const object =
     ) as T
   }
 
-const span = object<StatsSpan>({ rounds: count, votes: count, roomsCreated: count })
+const span = object<StatsSpan>({
+  rounds: count,
+  votes: count,
+  roomsCreated: count,
+  estimatorsNew: added(count),
+})
 
 const stats = object<Stats>({
   version: (value) => (value === 1 ? value : invalid()),
@@ -89,9 +106,72 @@ const stats = object<Stats>({
       rounds: nullable,
       votes: nullable,
       roomsCreated: nullable,
+      estimatorsNew: added(nullable),
     }),
   }),
 })
+
+/** The daily series of `GET /api/stats/history`, version 1: each array of `days`, `weeks` and `months` counts from its own `from`. */
+export type StatsHistory = {
+  version: 1
+  computedAt: string
+  days: {
+    from: string
+    rounds: number[]
+    votes: number[]
+    estimatorsNew: number[]
+    roomsCreated: number[]
+    estimatorsReturned: number[]
+    roomsReturned: number[]
+    estimatorsReturning30d: number[]
+    roomsReturning30d: number[]
+  }
+  weeks: { from: string; estimatorsWtd: number[]; estimatorsWtdReturning: number[] }
+  months: {
+    from: string
+    size: number[]
+    cohorts: { cohort: string; active: (number | null)[] }[]
+  }
+}
+
+const series = list(count)
+
+const history = object<StatsHistory>({
+  version: (value) => (value === 1 ? value : invalid()),
+  computedAt: instant,
+  days: object<StatsHistory['days']>({
+    from: day,
+    rounds: series,
+    votes: series,
+    estimatorsNew: series,
+    roomsCreated: series,
+    estimatorsReturned: series,
+    roomsReturned: series,
+    estimatorsReturning30d: series,
+    roomsReturning30d: series,
+  }),
+  weeks: object<StatsHistory['weeks']>({
+    from: day,
+    estimatorsWtd: series,
+    estimatorsWtdReturning: series,
+  }),
+  months: object<StatsHistory['months']>({
+    from: text,
+    size: series,
+    cohorts: list(
+      object<StatsHistory['months']['cohorts'][number]>({ cohort: text, active: list(nullable) }),
+    ),
+  }),
+})
+
+/** The history as `StatsHistory`, or undefined when it is not one. */
+export function parseStatsHistory(value: unknown): StatsHistory | undefined {
+  try {
+    return history(value)
+  } catch {
+    return undefined
+  }
+}
 
 /** The answer as `Stats`, or undefined when it is not one. */
 export function parseStats(value: unknown): Stats | undefined {

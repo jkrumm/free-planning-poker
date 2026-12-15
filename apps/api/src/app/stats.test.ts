@@ -44,11 +44,11 @@ test('a second call within the age is answered from the cache; the first after i
   const second = await stats.read()
   expect(state.reads).toBe(1)
   expect(second).toEqual(first)
-  expect(first.ok && first.stats.tablesOpen).toBe(3)
+  expect(first.ok && first.body.tablesOpen).toBe(3)
   state.now += 2_000
   const third = await stats.read()
   expect(state.reads).toBe(2)
-  expect(third.ok && third.stats.tablesOpen).toBe(9)
+  expect(third.ok && third.body.tablesOpen).toBe(9)
 })
 
 test('calls that arrive together share one read', async () => {
