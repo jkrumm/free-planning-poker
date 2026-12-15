@@ -25,10 +25,15 @@ describe.each(fixtureOutputs)('statistics page from the fixture snapshot, build 
       percent(consensusRate ?? 0),
       format.number(tablesOpen),
       format.number(Math.max(...snapshot.tablesOpenByDay.map((one) => one.peak))),
-      ...(['rounds', 'votes', 'estimatorsNew'] as const).flatMap((metric) => [
-        format.number(weekOverWeek.current[metric] ?? 0),
-        change(weekOverWeek.change[metric] ?? null) ?? '',
+      ...(['rounds', 'votes'] as const).flatMap((metric) => [
+        format.number(weekOverWeek.current[metric]),
+        change(weekOverWeek.change[metric]) ?? '',
       ]),
+      // New users: this week and its change, then last week's same days as the footer (the answer has no total).
+      format.number(weekOverWeek.current.estimatorsNew as number),
+      change(weekOverWeek.change.estimatorsNew as number) as string,
+      'Same days last week',
+      format.number(weekOverWeek.previous.estimatorsNew as number),
     ]
     expect(figures.filter((figure) => !text.includes(figure))).toEqual([])
     expect(text).toContain(readAt(snapshot.computedAt))
