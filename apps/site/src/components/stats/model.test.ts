@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import seed from '../../data/stats.seed.json'
-import { change, consensusByWeek, showsChange, votesByDeck } from './model.ts'
+import { change, consensusByWeek, showsChange, topFigures, votesByDeck } from './model.ts'
 
 describe('statistics model', () => {
   test('a week without rounds is a gap in the consensus rate, and the line starts at the first round', () => {
@@ -10,6 +10,10 @@ describe('statistics model', () => {
       { week: '2026-11-23', rounds: 0, consensus: 0 },
     ])
     expect(points.map((point) => point.value)).toEqual([0.25, null])
+  })
+
+  test('the top row is votes, new users, rounds, then the tables open', () => {
+    expect(topFigures).toEqual(['votes', 'estimatorsNew', 'rounds', 'tablesOpen'])
   })
 
   test('a change with no previous week is not printed', () => {

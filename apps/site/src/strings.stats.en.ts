@@ -5,7 +5,7 @@ export const statsStrings = {
   utc: 'UTC',
   rounds: { text: 'Rounds this week' },
   votes: { text: 'Votes this week' },
-  roomsCreated: { text: 'Rooms created this week' },
+  estimatorsNew: { text: 'New users this week', footer: 'Same days last week' },
   allTime: 'All time',
   consensusRate: {
     text: 'Consensus rate',
