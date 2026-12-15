@@ -13,7 +13,7 @@ const subpaths = (sources: readonly string[]) =>
 
 // basaltAstro styles only the basalt-ui subpaths that files under the site's own src import: a part that
 // packages/table draws on the landing page needs its subpath named here, or the page ships it unstyled.
-test("every basalt-ui part the landing page's table draws is imported by the site's own source", () => {
+test("every basalt-ui/ui part the landing page's table draws is imported by the site's own source", () => {
   const table = subpaths(read(join(import.meta.dir, '../../../../packages/table/src')))
   const site = subpaths(read(join(import.meta.dir, '..')))
   expect(table.size).toBeGreaterThan(0)
