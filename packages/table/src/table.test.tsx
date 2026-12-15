@@ -409,6 +409,10 @@ describe('a table split into parts', () => {
 
     const split = part('9-split-reveal', 'dock')
     expect(decides(split).length).toBeGreaterThan(1)
+    // The values to decide on are one joined group (basalt-ui's ButtonGroup: shared borders, inner radii gone).
+    const group = split.querySelector('[data-testid="decide"]')
+    expect(group?.getAttribute('data-slot')).toBe('button-group')
+    for (const decide of decides(split)) expect(decide.parentElement).toBe(group)
     expect(reactions(split)).toHaveLength(1)
     expect(split.querySelector('li[data-seat]')).toBeNull()
     expect(split.querySelector('[data-testid="deck"]')).toBeNull()
