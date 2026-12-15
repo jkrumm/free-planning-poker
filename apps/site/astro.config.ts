@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap'
 import { basaltAstro, basaltShiki } from 'basalt-ui/astro'
 import { defineConfig } from 'astro/config'
 import { edgeHeaders } from './src/integrations/headers.ts'
+import { edgeRedirects } from './src/integrations/redirects.ts'
 import { searchIndex } from './src/integrations/search-index.ts'
 import { socialImages } from './src/integrations/social-images.ts'
 import { join } from 'node:path'
@@ -62,6 +63,8 @@ export default defineConfig({
     searchIndex(),
     // _headers for Workers static assets: noindex on every path of the beta build, and on the twins and llms.txt of production (docs/shipping.md, Site).
     edgeHeaders(target),
+    // _redirects for Workers static assets: /sitemap.xml to the sitemap index, a 301 on both builds (src/lib/redirects.ts).
+    edgeRedirects(),
   ],
   i18n: {
     // The landing page's addresses (src/data/landing-languages.ts).
