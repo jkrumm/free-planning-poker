@@ -1,6 +1,8 @@
 title: "/analytics shows retention: returning users and rooms accumulated as v1 drew them, a last-30-days switch, and the weekly returning share"
 kind: feature
 seat: { role: lead, moveUp: true }
+issue: 7320
+outcome: done
 after: [ an-page-history ]
 facts:
   why: "Owner 2026-12-15: 'we saw if we keep users: the sustainment rate, the recurring users.' v1's chart: origin/v1 apps/web/src/components/analytics/reoccurring-chart.tsx:20-126, returning users on the left axis and returning rooms on the right, a switch 'reduce after 30 days inactivity' on by default."
