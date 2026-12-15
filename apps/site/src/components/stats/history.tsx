@@ -28,7 +28,7 @@ const historyChart =
       data={rows}
       x={{ value: (row: HistoryRow) => row.date, format: (date: Date) => format.date(date) }}
       y={{ title: `${words.history.metrics[metric]} ${words.history.perWorkingDay}` }}
-      y2={{ title: words.history.accumulated }}
+      y2={{ title: `${words.history.accumulated} ${words.history.metrics[metric].toLowerCase()}` }}
       series={[
         {
           mark: 'bar',
@@ -54,6 +54,7 @@ const historyChart =
           key: 'accumulated',
           label: `${words.history.accumulated} ${words.history.metrics[metric].toLowerCase()}`,
           color: accumulatedColor,
+          dash: true,
           axis: 'right',
           y: (row: HistoryRow) => row.accumulated,
           format: (value: number) => format.number(value),
