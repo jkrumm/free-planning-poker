@@ -5,7 +5,8 @@
  * - A room keeps v1's id, its number as an address and its name as a booked one (`parseV1Address`), primary where it has one.
  * - Each `fpp_votes` row is one untitled topic and one round with v1's summary of it.
  * - Each day a v1 user id voted is a `visitor_day` row, inside the 13 months the table keeps.
- * - Each v1 day gets every `stat_daily` metric v1's rows can fill, under the rollup job's names.
+ * - Each v1 day gets every `stat_daily` metric v1's rows can fill, under the rollup job's names; the retention ones are
+ *   counted over all of v1's history (`retention.ts`), the cohorts on the last day of each month and on the dump's last day.
  */
 import { createHash } from 'node:crypto'
 import { DECKS, DEFAULT_DECK_ID, parseSlug, parseV1Address } from '@fpp/room-core/types'
@@ -13,6 +14,7 @@ import type { AddressKind } from '../address.ts'
 import { addDays } from '../stat-calendar.ts'
 import { cardDimension, hourDimension, METRIC } from '../stat-metrics.ts'
 import { hashVisitor, utcDay } from '../visitor.ts'
+import { countRetention } from './retention.ts'
 import type { DayCounts, V1Data, V1Room, V1Vote } from './v1-reader.ts'
 
 export type Skip = {
@@ -326,6 +328,17 @@ function planStats(data: V1Data): { stats: PlannedStat[]; days: Plan['days'] } {
   ) => {
     for (const [key, value] of counts.get(day) ?? []) push(day, metric, dimension(key), value)
   }
+  // The retention counts look at every day v1 kept, further back than the job's 13 months of visitor_day. A room is
+  // active on the days of its votes rows, a room the dump lacks included, as in rooms_active.
+  const roomDays = new Map([...days].map(([day, of]) => [day, of.rooms]))
+  const monthEnd = (day: string) => addDays(day, 1).slice(0, 7) !== day.slice(0, 7)
+  const devices = countRetention({
+    active: data.voters,
+    from,
+    to,
+    cohortDays: (day) => monthEnd(day) || day === to,
+  })
+  const roomCounts = countRetention({ active: roomDays, from, to })
   // A user is new on the first day of v1 they voted; v1 kept every day, so this looks further back than the job's 13 months.
   const seen = new Set<string>()
   for (let day = from; day <= to; day = addDays(day, 1)) {
@@ -341,6 +354,16 @@ function planStats(data: V1Data): { stats: PlannedStat[]; days: Plan['days'] } {
     push(day, METRIC.roomsActive, '', of?.rooms.size ?? 0)
     push(day, METRIC.estimators, '', voters.size)
     push(day, METRIC.estimatorsNew, '', fresh)
+    const device = devices.get(day)
+    const room = roomCounts.get(day)
+    push(day, METRIC.estimatorsReturned, '', device?.returned ?? 0)
+    push(day, METRIC.roomsReturned, '', room?.returned ?? 0)
+    push(day, METRIC.estimatorsReturning30d, '', device?.returning30d ?? 0)
+    push(day, METRIC.roomsReturning30d, '', room?.returning30d ?? 0)
+    push(day, METRIC.estimatorsWtd, '', device?.wtd ?? 0)
+    push(day, METRIC.estimatorsWtdReturning, '', device?.wtdReturning ?? 0)
+    for (const [cohort, value] of device?.cohorts ?? [])
+      push(day, METRIC.cohortActive, cohort, value)
     for (const [hour, value] of of?.hours ?? []) push(day, METRIC.roundsByHour, hour, value)
     for (const [card, value] of data.cards.get(day) ?? [])
       if (V1_CARDS.has(card)) push(day, METRIC.cardVotes, cardDimension(V1_DECK, card), value)

@@ -161,7 +161,7 @@ const METRICS: readonly MetricSpec[] = [
     unit: 'devices',
     owner: 'job',
     means:
-      "devices of that cohort with a row from the first of the day's month to the day. Only the cohorts of the 12 months before the day's month and of that month are written; a device back after more than 13 months belongs to the cohort of its return. A reader takes the latest day of each month",
+      "devices of that cohort with a row from the first of the day's month to the day. Only the cohorts of the 12 months before the day's month and of that month are written; a device back after more than 13 months belongs to the cohort of its return. A reader takes the latest day of each month. The importer's rows for v1's days are written on month ends and the dump's last day only, for every cohort since v1's start",
   },
   {
     name: METRIC.cardVotes,
