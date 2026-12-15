@@ -1,6 +1,8 @@
 title: "The rollup job counts retention: first returns of devices and rooms, the returning of the last 30 days, the week's returning share and the monthly cohorts, per day in stat_daily"
 kind: feature
 seat: { role: lead }
+issue: 7314
+outcome: done
 facts:
   why: "The owner asked for v1's retention view, 'the sustainment rate, the recurring users' (2026-12-15). docs/v9/ARCHITECTURE.md:282 promises retention from visitor_day, but no metric computes it (apps/api/src/core/stat-metrics.ts:25-37 has estimators and estimators_new only). v1's definition (origin/v1 fpp-analytics/calculations/reoccurring.py:50-79): a user or room with estimations on two or more distinct days is returning, counted once, summed over time; the adjusted figure keeps those whose last day is within 30 days."
   what: |-
