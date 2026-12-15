@@ -79,7 +79,17 @@ describe.each(fixtureOutputs)('statistics page from the fixture snapshot, build 
       'visible',
       'visible',
       'visible',
+      'visible',
     ])
+  })
+
+  test('the history island is in the HTML as a loading card, with no figure of its own', async () => {
+    const page = await html()
+    expect(page).toContain('data-stats="history"')
+    // The history is read in the browser: the build holds no day of it, so no drawing and no total.
+    const text = await visible()
+    expect(text).toContain('History')
+    expect(page).toMatch(/data-phase="loading"[^>]*>(?:(?!<\/astro-island>).)*History/s)
   })
 })
 

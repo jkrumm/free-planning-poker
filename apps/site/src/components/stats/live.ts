@@ -1,8 +1,9 @@
 import { useSyncExternalStore } from 'react'
-import { parseStats, type Stats } from './contract.ts'
+import { parseStats, parseStatsHistory, type Stats, type StatsHistory } from './contract.ts'
 
 /** Same origin as the page (invariant 1): the edge sends `/api/*` to the API. */
 const STATS_PATH = '/api/stats'
+const HISTORY_PATH = '/api/stats/history'
 const TIMEOUT_MS = 10_000
 export const REFRESH_MS = 30_000
 
@@ -99,4 +100,60 @@ export function useStats<Slice extends Partial<Stats> & Pick<Stats, 'computedAt'
     () => live.read() ?? snapshot,
     () => snapshot,
   )
+}
+
+export type HistoryState =
+  | { status: 'loading' }
+  | { status: 'ready'; history: StatsHistory }
+  | { status: 'error' }
+
+const LOADING: HistoryState = { status: 'loading' }
+const FAILED: HistoryState = { status: 'error' }
+
+/**
+ * The daily history, read once when the first island subscribes: it changes by a day at most, so it has no timer and no
+ * refresh. A failed read is an error state until `retry` asks again.
+ */
+export function createLiveHistory({ ask }: { ask: () => Promise<StatsHistory | undefined> }) {
+  const listeners = new Set<() => void>()
+  let state: HistoryState = LOADING
+  let asking = false
+
+  const load = async () => {
+    asking = true
+    const history = await ask()
+    asking = false
+    state = history === undefined ? FAILED : { status: 'ready', history }
+    for (const listener of listeners) listener()
+  }
+
+  return {
+    read: () => state,
+    subscribe: (listener: () => void) => {
+      listeners.add(listener)
+      if (state === LOADING && !asking) void load()
+      return () => void listeners.delete(listener)
+    },
+    retry: () => {
+      if (state !== FAILED) return
+      state = LOADING
+      for (const listener of listeners) listener()
+      void load()
+    },
+  }
+}
+
+const history = createLiveHistory({
+  ask: () =>
+    fetch(HISTORY_PATH, { signal: AbortSignal.timeout(TIMEOUT_MS) })
+      .then(async (response) =>
+        response.ok ? parseStatsHistory(await response.json()) : undefined,
+      )
+      .catch(() => undefined),
+})
+
+/** The history, loading until the answer arrives: the build and the first render are always loading. */
+export function useHistory(): { state: HistoryState; retry: () => void } {
+  const state = useSyncExternalStore<HistoryState>(history.subscribe, history.read, () => LOADING)
+  return { state, retry: history.retry }
 }

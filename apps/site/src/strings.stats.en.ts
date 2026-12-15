@@ -24,6 +24,23 @@ export const statsStrings = {
     sub: 'Last 52 weeks',
     series: 'Rounds',
   },
+  history: {
+    text: 'History',
+    sub: 'One metric a day, and everything counted since the first day',
+    metric: 'Metric',
+    metrics: {
+      votes: 'Votes',
+      rounds: 'Rounds',
+      estimatorsNew: 'New users',
+      roomsCreated: 'Rooms created',
+    },
+    perWorkingDay: 'per working day',
+    average: '30-working-day average',
+    accumulated: 'Accumulated',
+    since: 'since',
+    empty: 'No history yet.',
+    failed: 'The history could not be read.',
+  },
   cards: { text: 'Votes per card', sub: 'Votes per card, all time', series: 'Votes' },
   decks: {
     fibonacci: 'Fibonacci',
