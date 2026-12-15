@@ -6,6 +6,8 @@ import {
   consensusByWeek,
   historyMetrics,
   historyRows,
+  retentionRows,
+  returningShareRows,
   showsChange,
   topFigures,
   votesByDeck,
@@ -167,5 +169,60 @@ describe('history chart rows', () => {
 
   test('no days is no rows', () => {
     expect(historyRows({ ...daysOf('2026-01-05', 0) }, 'votes')).toEqual([])
+  })
+})
+
+describe('retention chart rows', () => {
+  const days: StatsHistory['days'] = {
+    ...daysOf('2026-01-05', 4),
+    estimatorsReturned: [1, 0, 2, 3],
+    roomsReturned: [0, 1, 1, 2],
+    estimatorsReturning30d: [5, 6, 4, 7],
+    roomsReturning30d: [2, 2, 1, 3],
+  }
+
+  test('as v1 drew them, users and rooms are accumulated from the first day, weekends included', () => {
+    const rows = retentionRows(days, false)
+    expect(rows.map((row) => row.users)).toEqual([1, 1, 3, 6])
+    expect(rows.map((row) => row.rooms)).toEqual([0, 1, 2, 4])
+    expect(rows.map((row) => row.date.toISOString().slice(0, 10))).toEqual([
+      '2026-01-05',
+      '2026-01-06',
+      '2026-01-07',
+      '2026-01-08',
+    ])
+  })
+
+  test('with the 30-day switch, the figures are the 30-day counts as they are', () => {
+    const rows = retentionRows(days, true)
+    expect(rows.map((row) => row.users)).toEqual([5, 6, 4, 7])
+    expect(rows.map((row) => row.rooms)).toEqual([2, 2, 1, 3])
+  })
+
+  test('no days is no rows', () => {
+    expect(retentionRows(daysOf('2026-01-05', 0), false)).toEqual([])
+    expect(retentionRows(daysOf('2026-01-05', 0), true)).toEqual([])
+  })
+})
+
+describe('weekly returning share', () => {
+  test('the share is returning over all users of the week, and a week with no users is a gap', () => {
+    const rows = returningShareRows({
+      from: '2026-11-30',
+      estimatorsWtd: [10, 0, 8],
+      estimatorsWtdReturning: [4, 0, 6],
+    })
+    expect(rows.map((row) => row.share)).toEqual([0.4, null, 0.75])
+    expect(rows.map((row) => row.date.toISOString().slice(0, 10))).toEqual([
+      '2026-11-30',
+      '2026-12-07',
+      '2026-12-14',
+    ])
+  })
+
+  test('no weeks is no rows', () => {
+    expect(
+      returningShareRows({ from: '2026-11-30', estimatorsWtd: [], estimatorsWtdReturning: [] }),
+    ).toEqual([])
   })
 })
