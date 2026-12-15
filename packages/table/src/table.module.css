@@ -911,6 +911,34 @@
   min-block-size: calc(var(--basalt-space) * 11);
 }
 
+/*
+ * The cards to decide on are one joined group (basalt-ui's ButtonGroup: each button after the first squares the corners
+ * it shares with its neighbour and overlaps its border by a pixel; the stylelint preset refuses the negative margin). The site's stylesheet holds only the classes of the
+ * subpaths its own source imports and the site profile may not import this part, so the group's own rules never reach the
+ * landing page. These say the same, until basalt-ui issue_7307 is fixed; then delete them.
+ */
+.decide > fieldset {
+  isolation: isolate;
+}
+
+.decide > fieldset > :not(:first-child) {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.decide > fieldset > :not(:last-child) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.decide > fieldset > :hover {
+  z-index: 1;
+}
+
+.decide > fieldset > :focus-visible {
+  z-index: 3;
+}
+
 .decideLabel {
   color: var(--basalt-ink-muted);
   font-size: var(--basalt-text-sm);
