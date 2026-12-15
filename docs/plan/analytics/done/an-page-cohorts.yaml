@@ -1,6 +1,8 @@
 title: "/analytics shows a monthly cohort grid: of each month's new users, the share still voting in each later month"
 kind: feature
 seat: { role: lead, moveUp: true }
+issue: 7321
+outcome: done
 after: [ an-page-retention ]
 facts:
   why: "The owner's 'sustainment rate' (2026-12-15); taken in round 1 as the one extension. cohort_active and the cohort sizes come from GET /api/stats/history (an-stats-history); basalt-ui ships Heatmap (skill basalt-charts)."
