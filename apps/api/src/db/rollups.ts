@@ -77,6 +77,36 @@ export const computeDay = (day: string) =>
            count(*) FILTER (WHERE NOT EXISTS (
              SELECT 1 FROM fpp.visitor_day p WHERE p.visitor = v.visitor AND p.day < v.day)) AS fresh
     FROM fpp.visitor_day v WHERE v.day = ${day}::date`)
+    // Retention. A device is known by 13 months of visitor_day, a room by all of round. Every figure is as of the day:
+    // nothing after it is read, so a day rolled again after later days exist gives the same rows.
+    const [deviceReturns = {}] = yield* query(sql`
+    SELECT
+      (SELECT count(*) FROM fpp.visitor_day v WHERE v.day = ${day}::date
+         AND (SELECT count(*) FROM fpp.visitor_day p WHERE p.visitor = v.visitor AND p.day < v.day) = 1) AS returned,
+      (SELECT count(*) FROM (SELECT DISTINCT visitor FROM fpp.visitor_day
+                             WHERE day >= ${day}::date - 29 AND day <= ${day}::date) w
+         WHERE (SELECT count(*) FROM fpp.visitor_day p WHERE p.visitor = w.visitor AND p.day <= ${day}::date) >= 2) AS returning`)
+    const [roomReturns = {}] = yield* query(sql`
+    SELECT
+      (SELECT count(*) FROM (SELECT DISTINCT room_id FROM fpp.round WHERE revealed_at >= ${from} AND revealed_at < ${to}) t
+         WHERE (SELECT count(DISTINCT (r.revealed_at AT TIME ZONE 'UTC')::date) FROM fpp.round r
+                WHERE r.room_id = t.room_id AND r.revealed_at < ${from}) = 1) AS returned,
+      (SELECT count(*) FROM (SELECT DISTINCT room_id FROM fpp.round
+                             WHERE revealed_at >= (((${day}::date - 29)::timestamp) AT TIME ZONE 'UTC') AND revealed_at < ${to}) t
+         WHERE (SELECT count(DISTINCT (r.revealed_at AT TIME ZONE 'UTC')::date) FROM fpp.round r
+                WHERE r.room_id = t.room_id AND r.revealed_at < ${to}) >= 2) AS returning`)
+    const [week = {}] = yield* query(sql`
+    SELECT count(DISTINCT v.visitor) AS devices,
+           count(DISTINCT v.visitor) FILTER (WHERE EXISTS (
+             SELECT 1 FROM fpp.visitor_day p WHERE p.visitor = v.visitor AND p.day < date_trunc('week', ${day}::date)::date)) AS returning
+    FROM fpp.visitor_day v WHERE v.day >= date_trunc('week', ${day}::date)::date AND v.day <= ${day}::date`)
+    const cohorts = yield* query(sql`
+    SELECT to_char(c.first, 'YYYY-MM') AS cohort, count(*) AS devices
+    FROM (SELECT DISTINCT visitor FROM fpp.visitor_day
+          WHERE day >= date_trunc('month', ${day}::date)::date AND day <= ${day}::date) a
+    CROSS JOIN LATERAL (SELECT min(p.day) AS first FROM fpp.visitor_day p WHERE p.visitor = a.visitor) c
+    WHERE c.first >= (date_trunc('month', ${day}::date) - interval '12 months')::date
+    GROUP BY 1`)
     const out: StatRow[] = [
       { metric: METRIC.rounds, dimension: '', value: num(rounds['rounds']) },
       { metric: METRIC.votes, dimension: '', value: num(votes['votes']) },
@@ -85,7 +115,23 @@ export const computeDay = (day: string) =>
       { metric: METRIC.roomsActive, dimension: '', value: num(rounds['rooms']) },
       { metric: METRIC.estimators, dimension: '', value: num(devices['estimators']) },
       { metric: METRIC.estimatorsNew, dimension: '', value: num(devices['fresh']) },
+      { metric: METRIC.estimatorsReturned, dimension: '', value: num(deviceReturns['returned']) },
+      { metric: METRIC.roomsReturned, dimension: '', value: num(roomReturns['returned']) },
+      {
+        metric: METRIC.estimatorsReturning30d,
+        dimension: '',
+        value: num(deviceReturns['returning']),
+      },
+      { metric: METRIC.roomsReturning30d, dimension: '', value: num(roomReturns['returning']) },
+      { metric: METRIC.estimatorsWtd, dimension: '', value: num(week['devices']) },
+      { metric: METRIC.estimatorsWtdReturning, dimension: '', value: num(week['returning']) },
     ]
+    for (const cohort of cohorts)
+      out.push({
+        metric: METRIC.cohortActive,
+        dimension: String(cohort['cohort']),
+        value: num(cohort['devices']),
+      })
     for (const hour of hours)
       out.push({
         metric: METRIC.roundsByHour,
