@@ -104,7 +104,7 @@ export const computeDay = (day: string) =>
     SELECT to_char(c.first, 'YYYY-MM') AS cohort, count(*) AS devices
     FROM (SELECT DISTINCT visitor FROM fpp.visitor_day
           WHERE day >= date_trunc('month', ${day}::date)::date AND day <= ${day}::date) a
-    CROSS JOIN LATERAL (SELECT min(p.day) AS first FROM fpp.visitor_day p WHERE p.visitor = a.visitor) c
+    CROSS JOIN LATERAL (SELECT min(p.day) AS first FROM fpp.visitor_day p WHERE p.visitor = a.visitor AND p.day <= ${day}::date) c
     WHERE c.first >= (date_trunc('month', ${day}::date) - interval '12 months')::date
     GROUP BY 1`)
     const out: StatRow[] = [
