@@ -1,0 +1,22 @@
+title: "/analytics opens with this week: votes, new users, rounds and tables open, each against last week's same working days"
+kind: feature
+seat: { role: lead, moveUp: true }
+after: [ an-stats-history, an-beta-refresh ]
+facts:
+  why: "Owner 2026-12-15: 'I think we want to have votes this week and new users.' The top row shows tables open, rounds, votes and rooms created (apps/site/src/components/stats/figures.tsx:83-126)."
+  what: |-
+    - apps/site/src/components/stats/figures.tsx, model.ts, model.test.ts.
+    - apps/site/src/pages/analytics.astro (:32-35, the snapshot of Figures).
+    - apps/site/src/lib/stats-snapshot.ts if the seed lacks estimatorsNew.
+    - apps/site/src/strings.stats.en.ts and the same file of every other site language.
+    - apps/site/test/stats.site.test.ts.
+  change: |-
+    1. Red first: model.test.ts and stats.site.test.ts expect the four cards in this order: votes this week, new users this week, rounds this week, tables open now; each of the first three with last week's change as today (model.ts showsChange).
+    2. Rooms created leaves the top row; consensus stays where it is below.
+    3. New strings in every site language in the same change.
+  acceptance: |-
+    - `bun test apps/site/src/components/stats` passes.
+    - `make site` passes (budget and the stats test).
+    - `./node_modules/.bin/basalt-ui shot /analytics --dist apps/site/dist/beta --out .basalt/shot/an-week` at 1440 shows the four cards on the first screen; the shot is in the pull request.
+    - `make check-fast` exits 0.
+  not: "The history (an-page-history), retention (an-page-retention), cohorts (an-page-cohorts)."

@@ -1,0 +1,20 @@
+title: "/analytics shows retention: returning users and rooms accumulated as v1 drew them, a last-30-days switch, and the weekly returning share"
+kind: feature
+seat: { role: lead, moveUp: true }
+after: [ an-page-history ]
+facts:
+  why: "Owner 2026-12-15: 'we saw if we keep users: the sustainment rate, the recurring users.' v1's chart: origin/v1 apps/web/src/components/analytics/reoccurring-chart.tsx:20-126, returning users on the left axis and returning rooms on the right, a switch 'reduce after 30 days inactivity' on by default."
+  what: |-
+    - apps/site/src/components/stats/retention.tsx (new) and its test; model.ts and model.test.ts.
+    - apps/site/src/pages/analytics.astro: the island after the history.
+    - apps/site/src/strings.stats.en.ts and every other site language.
+    - apps/site/test/stats.site.test.ts.
+  change: |-
+    1. Red first: model.test.ts: accumulated estimators_returned and rooms_returned; with the switch, estimators_returning_30d and rooms_returning_30d as they are; the weekly share estimators_wtd_returning / estimators_wtd, null for a week with none.
+    2. Chart 1: returning users (left axis) and returning rooms (right axis), the switch on by default as v1. Chart 2: the weekly returning share as a line in percent. Both from the history answer the page already holds.
+  acceptance: |-
+    - `bun test apps/site/src/components/stats` passes.
+    - `make site` passes.
+    - `./node_modules/.bin/basalt-ui shot /analytics --dist apps/site/dist/beta --out .basalt/shot/an-retention` at 1440; the shot is in the pull request.
+    - `make check-fast` exits 0.
+  not: "The cohort grid (an-page-cohorts)."

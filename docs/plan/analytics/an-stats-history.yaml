@@ -1,0 +1,20 @@
+title: "GET /api/stats/history serves the all-time daily series for the history and retention charts; /api/stats week over week adds votes' new users"
+kind: feature
+after: [ an-retention-job, an-import-replace ]
+facts:
+  why: "GET /api/stats serves 52 weeks and all-time totals only (apps/api/src/db/rollups.ts:227-321) and none of estimators_new or the retention metrics. The owner wants new users this week and the accumulated history since 2024 (2026-12-15). The site page budget is 13 kB of HTML outside islands (apps/site/test/budget.site.test.ts:9), so the long series must not enter the snapshot."
+  what: |-
+    - apps/api/src/db/rollups.ts: readHistory, and estimatorsNew in WeekFigures (:184-188) and weekOverWeek (:310-318).
+    - apps/api/src/app/stats.ts and apps/api/src/http/stats.ts (the route at :68): GET /stats/history beside /stats.
+    - apps/api/test/stats.server.test.ts.
+    - apps/site/src/components/stats/contract.ts: the history type and estimatorsNew in the week figures.
+    - docs/v9/ARCHITECTURE.md section HTTP API: one row for the route.
+  change: |-
+    1. Red first: stats.server.test.ts seeds stat_daily over 800 days and asserts the answer below and the week-over-week estimatorsNew.
+    2. The answer, version 1: from (the first day with a rounds row), and per UTC day arrays of rounds, votes, estimators_new, rooms_created, estimators_returned, rooms_returned, estimators_returning_30d, rooms_returning_30d; per ISO week the latest estimators_wtd and estimators_wtd_returning; per month the latest cohort_active per cohort and the month's sum of estimators_new as its size. Columnar arrays, not one object per day. Accumulation and the moving average are the page's.
+    3. Cache as /api/stats (60 s in process, public max-age 60) but max-age 3600: the series change hourly.
+    4. Record in the pull request the answer's gzip size for 1,060 days.
+  acceptance: |-
+    - `factory slot run -- make test-server` passes with the new cases.
+    - `make check-fast` exits 0.
+  not: "The page (an-page-week, an-page-history, an-page-retention, an-page-cohorts)."

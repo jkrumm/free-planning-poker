@@ -1,0 +1,24 @@
+title: "make fpp-beta-refresh in the vps repo: a production dump of v1 imported into the beta host by the replace import, run once now, with FPP_BETA=1 on fpp-api"
+kind: feature
+repo: vps
+seat: { role: lead, moveUp: true }
+after: [ an-import-replace, an-retention-import ]
+facts:
+  why: "The owner wants v1's real data on the beta host now and once more before go-live (2026-12-15). free-planning-poker's importer gained --replace, guarded by FPP_BETA=1 (row an-import-replace), and the v1 retention metrics (an-retention-import). The fpp-api image carries apps/api/scripts/import-v1.ts (its .dockerignore excludes tests and docs only) and reads DATABASE_URL and VISITOR_KEY from its service (apps/fpp/compose.yml:296-330); the beta's key is production's key after the cutover, so the import must run with it."
+  what: |-
+    - apps/fpp/compose.yml: FPP_BETA: "1" in fpp-api's environment, with a comment that the cutover removes it.
+    - Makefile: a target fpp-beta-refresh (require-prod), beside fpp-sync-from-prod (Makefile:251).
+    - apps/fpp/scripts/beta-refresh.sh (new), if the target is longer than a few lines.
+    - apps/fpp/AGENTS.md section fpp-api: what the target does, that it deletes the beta's data, and that the cutover runs it once more and then removes FPP_BETA.
+  change: |-
+    1. Roll fpp-api once with FPP_BETA=1 by this repository's way for that service (make fpp-api-up pins the running image).
+    2. The target: mariadb-dump --single-transaction of v1's database inside the mariadb container, gzipped into a mode-0600 temporary file on the host, removed by a trap on every exit; refuse if the file lacks "-- Dump completed". Run the importer in a one-off container of fpp-api's image and service environment with the dump mounted read-only: first a dry run, then --replace --apply. Stop fpp-api before the apply and start it after, so no live room writes during it. Print the importer's summary (counts only).
+    3. Run it once on the beta host. On the Issue: the date, each step's duration, the importer's counts per table, and GET https://next.free-planning-poker.com/api/stats totals after the run.
+  acceptance: |-
+    - `make fpp-beta-refresh` exits 0 on the VPS, and a second run exits 0 with the same counts or higher.
+    - `curl -s https://next.free-planning-poker.com/api/stats` shows totals.rounds of at least 28469 and totals.roomsCreated of at least 4647 (v1's counts on 2026-12-15).
+    - `curl -s -o /dev/null -w '%{http_code}' https://next.free-planning-poker.com/api/version` answers 200 after the run.
+    - No dump file remains on the host (`ls` of the temporary directory in the evidence).
+    - `make check` passes.
+  scope: "No change to v1's services or to the production restore. The dump never enters a repository, a log or the Issue."
+  not: "The cutover's own run and the removal of FPP_BETA (v9-cutover-runbook and v9-cutover in free-planning-poker's plan v9)."

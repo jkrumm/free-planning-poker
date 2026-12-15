@@ -1,0 +1,28 @@
+title: "The rollup job counts retention: first returns of devices and rooms, the returning of the last 30 days, the week's returning share and the monthly cohorts, per day in stat_daily"
+kind: feature
+seat: { role: lead }
+facts:
+  why: "The owner asked for v1's retention view, 'the sustainment rate, the recurring users' (2026-12-15). docs/v9/ARCHITECTURE.md:282 promises retention from visitor_day, but no metric computes it (apps/api/src/core/stat-metrics.ts:25-37 has estimators and estimators_new only). v1's definition (origin/v1 fpp-analytics/calculations/reoccurring.py:50-79): a user or room with estimations on two or more distinct days is returning, counted once, summed over time; the adjusted figure keeps those whose last day is within 30 days."
+  what: |-
+    - apps/api/src/core/stat-metrics.ts: the new metrics with dimension, unit and description.
+    - apps/api/src/db/rollups.ts: computeDay (:50-105, the device query at :75-79) computes them.
+    - apps/api/src/db/rollups.server.test.ts and apps/api/test/stat-fixture.ts.
+    - docs/v9/evidence/stats-rollups.md: the metrics table and one decision line per metric.
+  change: |-
+    1. Red first: rollups.server.test.ts seeds visitor_day and round rows over 70 days with hand-counted expectations for each metric below, including a device absent 14 months (counts as new and returns again) and a day rolled twice (no change).
+    2. Metrics, all on the UTC day D, written by the job:
+       - estimators_returned: devices with a visitor_day row on D and exactly one earlier distinct day.
+       - rooms_returned: rooms whose second distinct UTC day with a revealed round is D (from fpp.round, imported v1 rounds included).
+       - estimators_returning_30d: devices with two or more distinct days whose latest is in D-29..D. A level, not a delta.
+       - rooms_returning_30d: the same for rooms over fpp.round.
+       - estimators_wtd and estimators_wtd_returning: distinct devices from the ISO week's Monday to D, and of them those with a row before that Monday. A reader takes the latest day of each week.
+       - cohort_active, dimension the cohort month YYYY-MM: devices of that cohort (month of their earliest visitor_day row) with a row from the first of D's month to D; only cohort months within the 12 months before D's month and D's month itself. A reader takes the latest day of each month.
+    3. Each metric's description names the 13-month memory where it applies (a device back after more than 13 months counts as new).
+  acceptance: |-
+    - `factory slot run -- make test-server` passes with the cases of step 1.
+    - `make check-fast` exits 0.
+  decided: |-
+    - v1's definition over every day, weekends included (v1 dropped weekends in reoccurring.py:36-39 only): owner, 2026-12-15 (Decided block).
+    - Week-to-date and month-to-date values stored on the day they are computed, since a re-roll replaces one day's rows only (rollups.ts replaceDay :108): this plan's.
+  seat: "Lead, not light: six metric definitions in SQL that an-retention-import, an-stats-history and three page rows build on."
+  not: "The same metrics for v1's days (an-retention-import). Serving them (an-stats-history)."

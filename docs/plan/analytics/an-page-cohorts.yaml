@@ -1,0 +1,20 @@
+title: "/analytics shows a monthly cohort grid: of each month's new users, the share still voting in each later month"
+kind: feature
+seat: { role: lead, moveUp: true }
+after: [ an-page-retention ]
+facts:
+  why: "The owner's 'sustainment rate' (2026-12-15); taken in round 1 as the one extension. cohort_active and the cohort sizes come from GET /api/stats/history (an-stats-history); basalt-ui ships Heatmap (skill basalt-charts)."
+  what: |-
+    - apps/site/src/components/stats/cohorts.tsx (new) and its test; model.ts and model.test.ts.
+    - apps/site/src/pages/analytics.astro: the island after retention.
+    - apps/site/src/strings.stats.en.ts and every other site language.
+    - apps/site/test/stats.site.test.ts.
+  change: |-
+    1. Red first: model.test.ts: a cell is cohort_active of month M+k divided by the cohort's size, for k from 0 to 12; an empty cohort or a future month is no cell.
+    2. A triangle grid, rows the last 24 cohort months, columns months later, the share as the cell's value, through basalt-ui's Heatmap. Read /basalt-charts first.
+  acceptance: |-
+    - `bun test apps/site/src/components/stats` passes.
+    - `make site` passes.
+    - `./node_modules/.bin/basalt-ui shot /analytics --dist apps/site/dist/beta --out .basalt/shot/an-cohorts` at 1440; the shot is in the pull request.
+    - `make check-fast` exits 0.
+  not: "Lifecycle bars and team size (later, owner 2026-12-15)."

@@ -1,0 +1,18 @@
+title: "The v1 importer writes the retention metrics for v1's days from the dump, over all of v1's history"
+kind: feature
+after: [ an-import-replace, an-retention-job ]
+facts:
+  why: "The job's retention metrics (an-retention-job) read visitor_day, which holds 13 months; v1's history starts 2024-01-19, so v1's part must come from the dump, as estimators_new already does (apps/api/src/core/import-v1/plan.ts:329-343). The reader takes fpp_estimations with user_id and estimated_at (apps/api/src/core/import-v1/v1-reader.ts:116-117) and fpp_votes with room_id (:89-92)."
+  what: |-
+    - apps/api/src/core/import-v1/plan.ts (planStats, :270-356): the metrics of an-retention-job for every v1 day.
+    - apps/api/src/core/import-v1/v1-reader.ts if it must keep per-user and per-room day sets.
+    - apps/api/test/import/v1-fixture.seed.sql and v1-fixture.sql (written again as apps/api/src/jobs/import-v1/AGENTS.md says), apps/api/test/import/import-v1.server.test.ts.
+    - docs/v9/evidence/import-rehearsal.md: the new metrics in the stat_daily paragraph.
+  change: |-
+    1. Red first: extend the fixture seed with three users and two rooms whose returns, 30-day activity, weeks and cohort months are counted by hand in a comment of the seed; the server test asserts those values in stat_daily after the import.
+    2. planStats computes each metric of an-retention-job for each v1 day by the same definition, over all of v1's history (a user's first day is v1's first day of theirs). cohort_active is written for the last day of each complete month and for the dump's last day only, to bound the rows. Rooms count from fpp_votes.
+    3. A second apply still writes nothing.
+  acceptance: |-
+    - `factory slot run -- make test-server` passes with the hand-counted values.
+    - `make check-fast` exits 0.
+  not: "The run on the beta host (an-beta-refresh, which proves the change on a real dump)."

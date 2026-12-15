@@ -1,0 +1,22 @@
+title: "/analytics shows v1's history chart: one metric at a time, daily bars and a 30-working-day average on the left axis, the accumulated line on the right, since 2024-01-19"
+kind: feature
+seat: { role: lead, moveUp: true }
+after: [ an-page-week ]
+facts:
+  why: "Owner 2026-12-15: 'the history and accumulated: there were these great charts with two axes, accumulated new users and accumulated estimations, and accumulated votes; those were the best.' v1's chart: origin/v1 apps/web/src/components/analytics/historical-chart.tsx and historical-chart-options.ts (daily bars and 30-row moving average on the left axis, accumulated running sum on the right axis 'Accumulated amount', default one metric). basalt-ui's CartesianChart takes a right axis: a series with axis 'right' and y2 (node_modules/basalt-ui/dist/charts/contract.d.ts:38, :506)."
+  what: |-
+    - apps/site/src/components/stats/history.tsx (new) and its test; model.ts for accumulation and the moving average, model.test.ts.
+    - apps/site/src/components/stats/live.ts: a fetch of /api/stats/history once when visible, no 30 s refetch.
+    - apps/site/src/pages/analytics.astro: the island after Figures, client:visible, no snapshot prop.
+    - apps/site/src/strings.stats.en.ts and every other site language.
+    - apps/site/test/stats.site.test.ts.
+  change: |-
+    1. Red first: model.test.ts on a 40-day series: the accumulated sum over every day, the bars and the trailing average over working days only (null for the first 29), and the metric switch.
+    2. A segmented control picks one of votes (default), rounds, new users, rooms created. Left axis: the day's bars Monday to Friday and the 30-working-day trailing average; right axis: the accumulated line over every day. From the series' first day.
+    3. Read /basalt-charts before the chart; colours and marks as it says.
+  acceptance: |-
+    - `bun test apps/site/src/components/stats` passes.
+    - `make site` and `make site-browser` pass (no history request before the island is visible).
+    - `./node_modules/.bin/basalt-ui shot /analytics --dist apps/site/dist/beta --out .basalt/shot/an-history` at 1440 shows the two axes; the shot is in the pull request.
+    - `make check-fast` exits 0.
+  not: "Retention (an-page-retention)."

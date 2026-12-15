@@ -1,0 +1,25 @@
+title: "The v1 importer gets a replace mode for the beta host: one transaction empties the schema's data and imports the dump, refused without FPP_BETA=1 and for a dump that did not complete"
+kind: feature
+seat: { role: lead, moveUp: true }
+facts:
+  why: "The owner wants v1's real data on the beta host now and once more before go-live (2026-12-15). The importer refuses a target with v9 rooms unless allowOtherOrigins (apps/api/src/jobs/import-v1/command.ts:174), and with it a v1 id or address that one of the beta's about 813 test rooms holds is skipped (docs/v9/evidence/import-rehearsal.md, Refusal), so importing into the beta as it is loses v1 rooms. A refresh must start from an empty schema. Nothing checks that a dump completed: the reader checks the UTC marker only (apps/api/src/core/import-v1/dump.ts:25, :62), so a cut dump imports fewer days and reports success."
+  what: |-
+    - apps/api/src/jobs/import-v1/command.ts (ImportOptions at :42, the apply branch at :206, the report at :280-310): a replace option.
+    - apps/api/src/jobs/import-v1/target.ts: the delete statement, in the same transaction as the writes.
+    - apps/api/src/core/import-v1/dump.ts and dump.test.ts: refuse a dump without the line "-- Dump completed".
+    - apps/api/scripts/import-v1.ts: the flag --replace; the Makefile target import-v1 (Makefile:357-359) passes REPLACE=1 as --replace.
+    - apps/api/test/import/import-v1.server.test.ts.
+    - apps/api/src/jobs/import-v1/AGENTS.md, docs/v9/evidence/import-rehearsal.md (a section "Replace on the beta host"), docs/v9/ARCHITECTURE.md section Cutover (one paragraph: before the cutover the beta holds v1's data, refreshed by the replace import; the cutover runs it once more and removes FPP_BETA).
+  change: |-
+    1. Red first: in import-v1.server.test.ts, a private database (startTestDatabase) holding two v9 rooms with rounds, visitor_day and stat_daily rows, and a v9 room whose id equals a fixture v1 room id; a replace apply with FPP_BETA=1 leaves exactly the fixture's rows and counts (no v9 room, no skip for that id); the same call without FPP_BETA=1 exits 2 and the counts are unchanged; a second replace apply leaves every table's count and md5 equal; the fixture dump with its last line removed is refused in dry run and apply.
+    2. Replace: in one transaction, DELETE every row of fpp.room_snapshot, round_vote, round, topic, room_slug, room, visitor_day and stat_daily (the drizzle journal stays), then the import's writes. A failure rolls back to the state before. The guard reads process.env.FPP_BETA in the script's entry (apps/api/scripts/import-v1.ts) and passes it as an option, since services folders read no environment; refused: exit 2 with one line naming FPP_BETA.
+    3. Replace implies that no other origin is left, so allowOtherOrigins is not needed with it. The report adds per table the rows deleted.
+    4. Completion: the reader refuses a dump whose last non-empty line does not start with "-- Dump completed", in every mode.
+  acceptance: |-
+    - `bun test apps/api/src/core/import-v1/dump.test.ts` passes, with the cut-dump case.
+    - `factory slot run -- make test-server` passes, with the four cases of step 1.
+    - `make check-fast` exits 0.
+  decided: |-
+    - The guard is an environment flag of the beta's service, removed at the cutover: owner, 2026-12-15 (round 1, Decided block).
+    - Replace deletes stat_daily and visitor_day too, because the beta's test rounds and devices would otherwise feed "this week": this plan's.
+  not: "The vps make target and the first run on the beta (an-beta-refresh). The retention metrics of v1 (an-retention-import)."
