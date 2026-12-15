@@ -1,0 +1,105 @@
+import { useState } from 'react'
+import type { BoxSlot } from 'basalt-ui'
+import { CartesianChart, ChartCard } from 'basalt-ui/charts'
+import { Segmented } from 'basalt-ui/ui/segmented'
+import { statsStrings as words } from '../../strings.stats.en.ts'
+import { useHistory } from './live.ts'
+import {
+  format,
+  historyMetrics,
+  historyRows,
+  type HistoryMetric,
+  type HistoryRow,
+} from './model.ts'
+import { accumulatedColor, seriesColor } from './series.ts'
+import './stats.css'
+
+const options = historyMetrics.map((value) => ({ value, label: words.history.metrics[value] }))
+
+const average = (value: number) => format.number(value, { maximumFractionDigits: 1 })
+
+/** The card's chart slot, made outside the island so no component is declared while it renders. */
+const historyChart =
+  (rows: HistoryRow[], metric: HistoryMetric): BoxSlot =>
+  (box) => (
+    <CartesianChart
+      height={box.height}
+      label={`${words.history.metrics[metric]}: ${words.history.text}`}
+      data={rows}
+      x={{ value: (row: HistoryRow) => row.date, format: (date: Date) => format.date(date) }}
+      y={{ title: `${words.history.metrics[metric]} ${words.history.perWorkingDay}` }}
+      y2={{ title: words.history.accumulated }}
+      series={[
+        {
+          mark: 'bar',
+          key: 'bar',
+          label: `${words.history.metrics[metric]} ${words.history.perWorkingDay}`,
+          color: seriesColor,
+          opacity: () => 0.45,
+          y: (row: HistoryRow) => row.bar,
+          format: (value: number) => format.number(value),
+        },
+        {
+          mark: 'line',
+          key: 'average',
+          label: words.history.average,
+          color: seriesColor,
+          weight: 'strong',
+          gaps: 'connect',
+          y: (row: HistoryRow) => row.average,
+          format: average,
+        },
+        {
+          mark: 'line',
+          key: 'accumulated',
+          label: `${words.history.accumulated} ${words.history.metrics[metric].toLowerCase()}`,
+          color: accumulatedColor,
+          axis: 'right',
+          y: (row: HistoryRow) => row.accumulated,
+          format: (value: number) => format.number(value),
+        },
+      ]}
+    />
+  )
+
+/** One metric a day, with its average and its running total on the right axis, from the first day of the history. */
+export function History() {
+  const { state, retry } = useHistory()
+  const [metric, setMetric] = useState<HistoryMetric>('votes')
+  const rows = state.status === 'ready' ? historyRows(state.history.days, metric) : []
+  const first = rows[0]
+  const last = rows.at(-1)
+  return (
+    <div className="flex w-full flex-col gap-4" data-stats="history">
+      <Segmented
+        aria-label={words.history.metric}
+        options={options}
+        value={metric}
+        onValueChange={setMetric}
+      />
+      <ChartCard
+        headingLevel={2}
+        title={words.history.text}
+        subtitle={words.history.sub}
+        height="tall"
+        phase={
+          state.status === 'ready'
+            ? 'ready'
+            : state.status === 'loading'
+              ? 'loading'
+              : { tag: 'error', retry, message: words.history.failed }
+        }
+        empty={
+          state.status === 'ready' && rows.length === 0 ? { cause: words.history.empty } : null
+        }
+        figure={{
+          label: words.history.metrics[metric],
+          value: last === undefined ? null : format.number(last.accumulated),
+          period:
+            first === undefined ? undefined : `${words.history.since} ${format.date(first.date)}`,
+        }}
+        chart={historyChart(rows, metric)}
+      />
+    </div>
+  )
+}

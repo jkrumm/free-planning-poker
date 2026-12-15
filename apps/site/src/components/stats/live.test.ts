@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import fixture from '../../../test/fixtures/stats.json'
-import { parseStats, type Stats } from './contract.ts'
-import { createLiveStats, REFRESH_MS } from './live.ts'
+import { parseStats, type Stats, type StatsHistory } from './contract.ts'
+import { createLiveHistory, createLiveStats, REFRESH_MS } from './live.ts'
 
 const snapshot = parseStats(fixture) as Stats
 
@@ -93,5 +93,61 @@ describe('live figures', () => {
     tick()
     await Promise.resolve()
     expect(live.read()).toEqual(snapshot)
+  })
+})
+
+describe('live history', () => {
+  const history: StatsHistory = {
+    version: 1,
+    computedAt: '2026-12-15T04:00:00.000Z',
+    days: {
+      from: '2024-01-19',
+      rounds: [1],
+      votes: [3],
+      estimatorsNew: [2],
+      roomsCreated: [1],
+      estimatorsReturned: [0],
+      roomsReturned: [0],
+      estimatorsReturning30d: [0],
+      roomsReturning30d: [0],
+    },
+    weeks: { from: '2024-01-15', estimatorsWtd: [2], estimatorsWtdReturning: [0] },
+    months: { from: '2024-01', size: [2], cohorts: [] },
+  }
+
+  test('the islands share one request, made when the first one subscribes, and none after it', async () => {
+    let asked = 0
+    const live = createLiveHistory({
+      ask: async () => {
+        asked += 1
+        return history
+      },
+    })
+    expect(live.read().status).toBe('loading')
+    live.subscribe(() => {})
+    live.subscribe(() => {})
+    expect(asked).toBe(1)
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(live.read()).toEqual({ status: 'ready', history })
+    live.subscribe(() => {})
+    expect(asked).toBe(1)
+  })
+
+  test('a failed read is an error until retry, which asks once more', async () => {
+    const answers = [undefined, history]
+    let asked = 0
+    const live = createLiveHistory({ ask: async () => answers[asked++] })
+    live.retry()
+    expect(asked).toBe(0)
+    live.subscribe(() => {})
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(live.read().status).toBe('error')
+    live.retry()
+    expect(live.read().status).toBe('loading')
+    await Promise.resolve()
+    await Promise.resolve()
+    expect([asked, live.read().status]).toEqual([2, 'ready'])
   })
 })

@@ -12,6 +12,10 @@ const islandChunks = [
   'weeks',
   'cards',
   'when',
+  'history',
+  // The history chart: the cartesian chart and the metric switch.
+  'cartesian',
+  'segmented',
   // The island's words, formatting and the live figures' store.
   'model',
   'series',

@@ -4,7 +4,7 @@
  */
 import { createFormat } from 'basalt-ui'
 import { DECKS, SPECIAL_CARDS, type BuiltInDeckId } from '@fpp/room-core/types'
-import type { Stats } from './contract.ts'
+import type { Stats, StatsHistory } from './contract.ts'
 import { statsStrings as words } from '../../strings.stats.en.ts'
 
 export const format = createFormat({ locale: 'en', timeZone: 'UTC' })
@@ -90,5 +90,49 @@ export function votesByDeck(cards: Stats['cards']): DeckVotes[] {
           .map((label) => ({ label, votes: votes.get(label) ?? 0 })),
       },
     ]
+  })
+}
+
+/** The metrics the history chart switches between, the default first. */
+export const historyMetrics = ['votes', 'rounds', 'estimatorsNew', 'roomsCreated'] as const
+export type HistoryMetric = (typeof historyMetrics)[number]
+
+/** One day of the history chart. */
+export type HistoryRow = {
+  /** Midnight UTC of the day. */
+  date: Date
+  /** The day's figure on a working day (Monday to Friday, UTC), null on a weekend: a weekend has no bar. */
+  bar: number | null
+  /** The mean of the last 30 working days up to this day; null on a weekend and before 30 working days. */
+  average: number | null
+  /** The sum of every day up to and including this one, weekends too. */
+  accumulated: number
+}
+
+const AVERAGE_DAYS = 30
+
+/**
+ * The rows of one metric, from the series' first day to its last. Bars and the average count working days only, so a
+ * quiet weekend does not pull the line down; the accumulated sum counts every day.
+ */
+export function historyRows(days: StatsHistory['days'], metric: HistoryMetric): HistoryRow[] {
+  const first = Date.parse(days.from)
+  let accumulated = 0
+  const working: number[] = []
+  let windowSum = 0
+  return days[metric].map((value, index) => {
+    const date = new Date(first + index * DAY_MS)
+    accumulated += value
+    const weekday = date.getUTCDay()
+    if (weekday === 0 || weekday === 6) return { date, bar: null, average: null, accumulated }
+    working.push(value)
+    windowSum += value
+    if (working.length > AVERAGE_DAYS) windowSum -= working[working.length - 1 - AVERAGE_DAYS] ?? 0
+    return {
+      date,
+      bar: value,
+      average: working.length < AVERAGE_DAYS ? null : windowSum / AVERAGE_DAYS,
+      accumulated,
+    }
   })
 }

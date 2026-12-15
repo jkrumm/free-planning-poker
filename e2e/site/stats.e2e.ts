@@ -14,7 +14,7 @@ const fixture = JSON.parse(
 ) as Answer
 
 const snapshotDate = 'Figures from Nov 30, 2026, 08:15 UTC'
-const islands = ['figures', 'weeks', 'cards', 'when']
+const islands = ['figures', 'history', 'weeks', 'cards', 'when']
 const chunk = (name: string) => (path: string) =>
   path.startsWith(`/_astro/${name}.`) && path.endsWith('.js')
 
@@ -54,13 +54,18 @@ test('no script of an island is requested before the island is visible', async (
   await expect.poll(() => asked.some(chunk('figures'))).toBe(true)
   await page.waitForLoadState('networkidle')
   // Each island by the file its element names: the build cuts other chunks of the same name (basalt-ui's card words).
-  for (const name of ['weeks', 'cards', 'when']) {
+  expect(asked).not.toContain('/api/stats/history')
+  for (const name of ['history', 'weeks', 'cards', 'when']) {
     const island = page.locator(`astro-island:has([data-stats="${name}"])`)
     const file = await island.getAttribute('component-url')
     expect(file, name).toContain(`/_astro/${name}.`)
     expect(asked, name).not.toContain(file)
   }
   expect(asked.filter(chunk('bars')), 'bars').toEqual([])
+
+  await page.locator('[data-stats="history"]').scrollIntoViewIfNeeded()
+  await expect.poll(() => asked.some(chunk('history'))).toBe(true)
+  await expect.poll(() => asked.filter((path) => path === '/api/stats/history')).toHaveLength(1)
 
   await page.locator('[data-stats="when"]').scrollIntoViewIfNeeded()
   await expect.poll(() => asked.some(chunk('when'))).toBe(true)
@@ -131,4 +136,46 @@ test('the islands share one request for the live figures, and ask again every 30
   await page.clock.fastForward(30_000)
   await expect(figures).toContainText('32')
   expect(requests()).toBe(2)
+})
+
+/** Sixty days from a Monday: day n has n votes, 2n rounds, 3n new users and 4n rooms. */
+const history = {
+  version: 1,
+  computedAt: '2026-12-02T17:40:00.000Z',
+  days: {
+    from: '2026-10-05',
+    votes: Array.from({ length: 60 }, (_, index) => index + 1),
+    rounds: Array.from({ length: 60 }, (_, index) => 2 * (index + 1)),
+    estimatorsNew: Array.from({ length: 60 }, (_, index) => 3 * (index + 1)),
+    roomsCreated: Array.from({ length: 60 }, (_, index) => 4 * (index + 1)),
+    estimatorsReturned: Array(60).fill(0),
+    roomsReturned: Array(60).fill(0),
+    estimatorsReturning30d: Array(60).fill(0),
+    roomsReturning30d: Array(60).fill(0),
+  },
+  weeks: { from: '2026-10-05', estimatorsWtd: [0], estimatorsWtdReturning: [0] },
+  months: { from: '2026-10', size: [0], cohorts: [] },
+}
+
+test('the history draws one metric on two axes, switches in place and is read once', async ({
+  page,
+}) => {
+  await page.clock.install()
+  const asked = await serve(
+    page,
+    (route) => route.fulfill({ json: fixture }),
+    'fixture-production',
+    (route) => route.fulfill({ json: history }),
+  )
+  await readAll(page)
+  const card = page.locator('[data-stats="history"]')
+  // Votes first: the accumulated sum of 1 to 60, from the first day.
+  await expect(card).toContainText('1,830')
+  await expect(card).toContainText('Votes per working day')
+  await expect(card).toContainText('Accumulated')
+  await card.getByRole('button', { name: 'Rounds', exact: true }).click()
+  await expect(card).toContainText('3,660')
+  await expect(card).toContainText('Rounds per working day')
+  await page.clock.fastForward(60_000)
+  expect(asked.filter((path) => path === '/api/stats/history')).toHaveLength(1)
 })
