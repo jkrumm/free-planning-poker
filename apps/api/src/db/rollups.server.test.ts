@@ -18,6 +18,13 @@ import { METRIC } from '../core/stat-metrics.ts'
 import { upsertDailyStat } from '../../test/db/fixtures.ts'
 import { addDays } from '../core/stat-calendar.ts'
 import { EXPECTED, FIXTURE_DAYS, seedFixture, type DayFigures } from '../../test/stat-fixture.ts'
+import {
+  RETENTION_DAYS,
+  RETENTION_EXPECTED,
+  RETENTION_RETURNED_TOTALS,
+  seedRetention,
+  type RetentionFigures,
+} from '../../test/retention-fixture.ts'
 
 let client: TestDb
 const clients: DbClient[] = []
@@ -35,6 +42,16 @@ afterAll(async () => {
 })
 
 type StatRow = { day: string; metric: string; dimension: string; value: number }
+
+const RETENTION_SCALARS = [
+  METRIC.estimatorsReturned,
+  METRIC.roomsReturned,
+  METRIC.estimatorsReturning30d,
+  METRIC.roomsReturning30d,
+  METRIC.estimatorsWtd,
+  METRIC.estimatorsWtdReturning,
+]
+const RETENTION_METRICS = new Set<string>([...RETENTION_SCALARS, METRIC.cohortActive])
 
 const statRows = async (where = sql`true`): Promise<StatRow[]> =>
   rowsOf<{ day: string; metric: string; dimension: string; value: number }>(
@@ -75,12 +92,18 @@ describe('the daily rollup', () => {
 
     for (const day of FIXTURE_DAYS) expect(await client.run(rollupDay({ day }))).toBe(true)
     expect(await statRows()).toEqual(first)
-    // Seven scalars a day, the sparse hours and the cards.
+    // Seven scalars a day, the sparse hours and the cards (the retention metrics have their own fixture below).
     const sparse = Object.values(EXPECTED).reduce(
       (n, d) => n + Object.keys(d.hours).length + Object.keys(d.cards).length,
       0,
     )
-    expect(first).toHaveLength(FIXTURE_DAYS.length * 7 + sparse)
+    expect(first.filter((row) => !RETENTION_METRICS.has(row.metric))).toHaveLength(
+      FIXTURE_DAYS.length * 7 + sparse,
+    )
+    // A day always has the six retention scalars, a zero included.
+    for (const day of FIXTURE_DAYS)
+      for (const metric of RETENTION_SCALARS)
+        expect(first.some((row) => row.day === day && row.metric === metric)).toBe(true)
   })
 
   test('a day is the UTC day: a round at exactly midnight belongs to the day it opens', async () => {
@@ -330,5 +353,81 @@ describe('the public figures', () => {
     expect(addDays(last, 0)).toBe(last)
     // A generous bound: the figure is in the pull request, this only catches a query that scans the world.
     expect(coldMs).toBeLessThan(2000)
+  })
+})
+
+describe('the retention metrics', () => {
+  let retention: TestDb
+  let deleted = 0
+
+  beforeAll(async () => {
+    retention = await startDb({ max: 4 })
+    ;({ deleted } = await seedRetention(retention))
+  }, 60_000)
+
+  afterAll(async () => {
+    await retention?.stop()
+  })
+
+  const rows = async (): Promise<StatRow[]> =>
+    rowsOf<StatRow>(
+      await retention.db.execute(sql`
+        SELECT day::text AS day, metric, dimension, value FROM fpp.stat_daily
+        ORDER BY day, metric, dimension`),
+    )
+
+  /** What a day's rows say about retention, in the shape of the hand-counted fixture. */
+  function retentionOf(all: readonly StatRow[], day: string): RetentionFigures {
+    const of = (metric: string) =>
+      all.find((row) => row.day === day && row.metric === metric && row.dimension === '')?.value ??
+      -1
+    return {
+      returned: of(METRIC.estimatorsReturned),
+      roomsReturned: of(METRIC.roomsReturned),
+      returning30d: of(METRIC.estimatorsReturning30d),
+      roomsReturning30d: of(METRIC.roomsReturning30d),
+      wtd: of(METRIC.estimatorsWtd),
+      wtdReturning: of(METRIC.estimatorsWtdReturning),
+      cohorts: Object.fromEntries(
+        all
+          .filter((row) => row.day === day && row.metric === METRIC.cohortActive)
+          .map((row) => [row.dimension, row.value]),
+      ),
+    }
+  }
+
+  test('rolls seventy days into the hand-counted returning figures, and a second run changes nothing', async () => {
+    // The device last seen 14 months ago was deleted by the 13-month job before the first roll.
+    expect(deleted).toBe(1)
+    for (const day of RETENTION_DAYS) expect(await retention.run(rollupDay({ day }))).toBe(true)
+    const first = await rows()
+    for (const [day, figures] of Object.entries(RETENTION_EXPECTED))
+      expect([day, retentionOf(first, day)]).toEqual([day, figures])
+
+    const total = (metric: string) =>
+      first.filter((row) => row.metric === metric).reduce((n, row) => n + row.value, 0)
+    expect(total(METRIC.estimatorsReturned)).toBe(RETENTION_RETURNED_TOTALS.estimators)
+    expect(total(METRIC.roomsReturned)).toBe(RETENTION_RETURNED_TOTALS.rooms)
+    // A day with no device this month has no cohort row at all.
+    expect(
+      first.some((row) => row.day === '2026-04-01' && row.metric === METRIC.cohortActive),
+    ).toBe(false)
+
+    // A day rolled twice: the same rows, not one more.
+    for (const day of ['2026-04-07', '2026-06-03', '2026-06-05'])
+      expect(await retention.run(rollupDay({ day }))).toBe(true)
+    expect(await rows()).toEqual(first)
+  })
+
+  test('a device absent for 14 months is new on its return and returns again on its next day', async () => {
+    const all = await rows()
+    const of = (day: string, metric: string) =>
+      all.find((row) => row.day === day && row.metric === metric && row.dimension === '')?.value
+    // 2026-04-20: d and h are both new.
+    expect(of('2026-04-20', METRIC.estimatorsNew)).toBe(2)
+    expect(of('2026-04-20', METRIC.estimatorsReturned)).toBe(0)
+    // 2026-05-02: h is seen again, and it is its second day.
+    expect(of('2026-05-02', METRIC.estimatorsNew)).toBe(0)
+    expect(of('2026-05-02', METRIC.estimatorsReturned)).toBe(1)
   })
 })

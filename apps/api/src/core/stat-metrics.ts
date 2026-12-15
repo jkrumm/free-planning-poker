@@ -32,6 +32,13 @@ export const METRIC = {
   roomsActive: 'rooms_active',
   estimators: 'estimators',
   estimatorsNew: 'estimators_new',
+  estimatorsReturned: 'estimators_returned',
+  roomsReturned: 'rooms_returned',
+  estimatorsReturning30d: 'estimators_returning_30d',
+  roomsReturning30d: 'rooms_returning_30d',
+  estimatorsWtd: 'estimators_wtd',
+  estimatorsWtdReturning: 'estimators_wtd_returning',
+  cohortActive: 'cohort_active',
   cardVotes: 'card_votes',
   tablesOpenPeak: 'tables_open_peak',
   pageViews: 'page_views',
@@ -99,6 +106,62 @@ const METRICS: readonly MetricSpec[] = [
     owner: 'job',
     means:
       'devices of the day with no earlier `visitor_day` row; `visitor_day` keeps 13 months, so a device back after that counts as new',
+  },
+  {
+    name: METRIC.estimatorsReturned,
+    dimension: null,
+    unit: 'devices',
+    owner: 'job',
+    means:
+      'devices of the day with exactly one earlier distinct `visitor_day` day: their second day. Summed over time it counts every returning device once. `visitor_day` keeps 13 months, so a device back after that has no earlier day and counts as new, then as returned on its next day',
+  },
+  {
+    name: METRIC.roomsReturned,
+    dimension: null,
+    unit: 'rooms',
+    owner: 'job',
+    means:
+      'rooms whose second distinct UTC day with a revealed round is the day (`fpp.round`, imported v1 rounds included): summed over time, every returning room once. `round` is never pruned, so there is no memory limit',
+  },
+  {
+    name: METRIC.estimatorsReturning30d,
+    dimension: null,
+    unit: 'devices',
+    owner: 'job',
+    means:
+      'a level, not a delta: devices with two or more distinct `visitor_day` days up to the day whose latest is in the 30 days ending on it. A device back after 13 months counts from its second day in the memory, not its first ever',
+  },
+  {
+    name: METRIC.roomsReturning30d,
+    dimension: null,
+    unit: 'rooms',
+    owner: 'job',
+    means:
+      'a level, not a delta: rooms with a revealed round on two or more distinct UTC days up to the day, the latest in the 30 days ending on it (`fpp.round`, imported v1 rounds included)',
+  },
+  {
+    name: METRIC.estimatorsWtd,
+    dimension: null,
+    unit: 'devices',
+    owner: 'job',
+    means:
+      "distinct devices from the ISO week's Monday to the day, inclusive. A reader takes the latest day of each week. A device is known by 13 months of `visitor_day`",
+  },
+  {
+    name: METRIC.estimatorsWtdReturning,
+    dimension: null,
+    unit: 'devices',
+    owner: 'job',
+    means:
+      'of `estimators_wtd`, the devices with a `visitor_day` row before that Monday; a device back after more than 13 months has none and counts as new. A reader takes the latest day of each week',
+  },
+  {
+    name: METRIC.cohortActive,
+    dimension: "cohort month, `YYYY-MM`: the month of a device's earliest `visitor_day` row",
+    unit: 'devices',
+    owner: 'job',
+    means:
+      "devices of that cohort with a row from the first of the day's month to the day. Only the cohorts of the 12 months before the day's month and of that month are written; a device back after more than 13 months belongs to the cohort of its return. A reader takes the latest day of each month",
   },
   {
     name: METRIC.cardVotes,
