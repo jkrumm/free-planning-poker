@@ -3,6 +3,8 @@ import seed from '../../data/stats.seed.json'
 import type { StatsHistory } from './contract.ts'
 import {
   change,
+  cohortCells,
+  cohortMonths,
   consensusByWeek,
   historyMetrics,
   historyRows,
@@ -224,5 +226,86 @@ describe('weekly returning share', () => {
     expect(
       returningShareRows({ from: '2026-11-30', estimatorsWtd: [], estimatorsWtdReturning: [] }),
     ).toEqual([])
+  })
+})
+
+describe('cohort grid cells', () => {
+  // Four months from 2026-09: the cohorts of September and October, the answer's `active` counted from `from`.
+  const months: StatsHistory['months'] = {
+    from: '2026-09',
+    size: [10, 4, 0, 6],
+    cohorts: [
+      { cohort: '2026-09', active: [10, 5, 2, 1] },
+      { cohort: '2026-10', active: [null, 4, 3, null] },
+      { cohort: '2026-12', active: [null, null, null, 6] },
+    ],
+  }
+
+  test('a cell is the cohort active in month M+k over its size, from its own month on', () => {
+    const cells = cohortCells(months)
+    const of = (cohort: string) => cells.filter((cell) => cell.cohort === cohort)
+    expect(of('2026-09').map((cell) => [cell.later, cell.share])).toEqual([
+      [0, 1],
+      [1, 0.5],
+      [2, 0.2],
+      [3, 0.1],
+    ])
+    expect(of('2026-10').map((cell) => [cell.later, cell.share])).toEqual([
+      [0, 1],
+      [1, 0.75],
+    ])
+    expect(of('2026-09')[1]).toMatchObject({ active: 5, size: 10 })
+  })
+
+  test('an empty cohort and a month the answer does not reach are no cell', () => {
+    const cells = cohortCells(months)
+    expect(cells.filter((cell) => cell.cohort === '2026-11')).toEqual([])
+    expect(cells.filter((cell) => cell.cohort === '2026-10' && cell.later > 1)).toEqual([])
+    expect(cells.filter((cell) => cell.cohort === '2026-12').map((cell) => cell.later)).toEqual([0])
+  })
+
+  test('a cohort the job wrote no row for has no cell', () => {
+    const quiet = cohortCells({ from: '2026-09', size: [3], cohorts: [] })
+    expect(quiet).toEqual([])
+  })
+
+  test('the columns are 0 to 12 months later and no cell is further out', () => {
+    const size = Array.from({ length: 20 }, () => 2)
+    const active = Array.from({ length: 20 }, () => 1)
+    const cells = cohortCells({ from: '2025-01', size, cohorts: [{ cohort: '2025-01', active }] })
+    expect(cells.map((cell) => cell.later)).toEqual(Array.from({ length: 13 }, (_, later) => later))
+    expect(cells.every((cell) => cell.share === 0.5)).toBe(true)
+  })
+
+  test('the rows are the last 24 months of the answer, oldest first, across a year end', () => {
+    const size = Array.from({ length: 30 }, () => 1)
+    const rows = cohortMonths({ from: '2024-07', size, cohorts: [] })
+    expect(rows).toHaveLength(24)
+    expect(rows[0]).toBe('2025-01')
+    expect(rows.at(-1)).toBe('2026-12')
+    expect(cohortMonths({ from: '2026-11', size: [1, 2], cohorts: [] })).toEqual([
+      '2026-11',
+      '2026-12',
+    ])
+  })
+
+  test('only the rows shown give cells', () => {
+    const size = Array.from({ length: 30 }, () => 1)
+    const active = Array.from({ length: 30 }, () => 1)
+    const cells = cohortCells({
+      from: '2024-07',
+      size,
+      cohorts: [
+        { cohort: '2024-07', active },
+        { cohort: '2026-12', active: [...Array(29).fill(null), 1] },
+      ],
+    })
+    expect(new Set(cells.map((cell) => cell.cohort))).toEqual(new Set(['2026-12']))
+  })
+
+  test('no months is no cells and no rows', () => {
+    const none: StatsHistory['months'] = { from: '2026-12', size: [], cohorts: [] }
+    expect(cohortCells(none)).toEqual([])
+    expect(cohortMonths(none)).toEqual([])
   })
 })
