@@ -7,6 +7,9 @@
  * The day boundary is UTC midnight, the bucket edges are fixed here (an hour is [hh:00, hh+1:00) of `revealed_at`; a
  * card is the label the table showed), and the value encoding is the unit column below. Changing any of them breaks
  * the historical series, so a change is a new metric name.
+ *
+ * The importer writes the retention metrics for v1's days over all of v1's history, so the 13 months of `visitor_day`
+ * that the means below name do not limit those rows; the job's re-roll of the dump's last day replaces that day's.
  */
 
 export type MetricSpec = {
