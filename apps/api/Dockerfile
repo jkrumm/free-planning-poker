@@ -41,6 +41,9 @@ ARG FPP_UMAMI_DOMAINS=""
 ENV NODE_ENV=production
 RUN bun run --filter '@fpp/room' build \
  && bun run --filter '@fpp/api' build
+# The v1 importer (apps/api/scripts/import-v1.ts) as a second file beside main.js, for the beta host's refresh (a one-off
+# `bun /app/import-v1.js --dump <file>` in this image); main.js and the server start do not touch it.
+RUN bun build apps/api/scripts/import-v1.ts --target=bun --outfile=apps/api/dist/import-v1.js
 # The site's icons, beside the room's shell: a self-hosted install has no site to answer them (apps/api/src/http/spa.ts).
 # After the room's build, which empties its dist.
 COPY apps/site/public/favicon.ico apps/site/public/favicon.svg apps/room/dist/
@@ -49,7 +52,7 @@ COPY apps/site/public/favicon.ico apps/site/public/favicon.svg apps/room/dist/
 # would otherwise reach the image. `COPY --chmod` with a symbolic mode is not used: the daemon's own BuildKit (what
 # `docker build` runs on a host, as the RollHook deploy does) left nested directories without the execute bit, so the
 # runtime user could not open /app/drizzle/meta or /app/room/assets, while buildx did it right (make v9-image-perms).
-RUN chmod -R u=rwX,go=rX apps/api/dist/main.js apps/api/drizzle apps/room/dist
+RUN chmod -R u=rwX,go=rX apps/api/dist/main.js apps/api/dist/import-v1.js apps/api/drizzle apps/room/dist
 
 FROM oven/bun:${BUN_VERSION}-alpine AS runtime
 WORKDIR /app
@@ -66,6 +69,7 @@ ENV NODE_ENV=production \
 # Owned by root and read-only to the user the process runs as (the base image's `bun`, uid 1000); the modes come from
 # the build stage.
 COPY --from=build /app/apps/api/dist/main.js /app/main.js
+COPY --from=build /app/apps/api/dist/import-v1.js /app/import-v1.js
 COPY --from=build /app/apps/api/drizzle /app/drizzle
 COPY --from=build /app/apps/room/dist /app/room
 
