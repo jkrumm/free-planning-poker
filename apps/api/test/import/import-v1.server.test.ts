@@ -31,6 +31,16 @@ import { ENV } from '../support.ts'
 const DUMP = new URL('./v1-fixture.sql', import.meta.url).pathname
 /** The fixture's present: its last page view is this morning, its last vote yesterday. */
 const NOW = new Date('2026-11-20T12:00:00Z')
+/** The metrics of the retention counts (apps/api/src/core/import-v1/retention.ts), checked in their own test. */
+const RETENTION = [
+  METRIC.estimatorsReturned,
+  METRIC.roomsReturned,
+  METRIC.estimatorsReturning30d,
+  METRIC.roomsReturning30d,
+  METRIC.estimatorsWtd,
+  METRIC.estimatorsWtdReturning,
+  METRIC.cohortActive,
+]
 const USERS = [
   'v1userAAAAAAAAAAAAAA1',
   'v1userAAAAAAAAAAAAAA2',
@@ -87,8 +97,8 @@ describe('the import', () => {
     const printed = formatReport(dry)
     expect(printed).toContain('dry run')
     expect(printed).toMatch(/fpp_rooms\s+13/)
-    expect(printed).toMatch(/fpp_votes\s+7/)
-    expect(printed).toMatch(/fpp_estimations\s+17/)
+    expect(printed).toMatch(/fpp_votes\s+12/)
+    expect(printed).toMatch(/fpp_estimations\s+25/)
     expect(printed).toMatch(/room\s+13\s+0\s+0\s+0/)
     expect(printed).toMatch(/round\s+6\s+0\s+0\s+0/)
     expect(printed).toContain(`skipped: ${dry.skips.length}`)
@@ -96,8 +106,8 @@ describe('the import', () => {
       expect(printed).toContain(`${skip.table} ${skip.id} ${skip.part}: ${skip.reason}`)
     expect(dry.source).toEqual({
       fpp_rooms: 13,
-      fpp_votes: 7,
-      fpp_estimations: 17,
+      fpp_votes: 12,
+      fpp_estimations: 25,
       fpp_page_views: 5,
       fpp_events: 4,
     })
@@ -226,7 +236,8 @@ describe('the import', () => {
   test("stat_daily holds v1's days under the job's names, and the job rolls such a day to the same counts", async () => {
     const rows = await query<{ metric: string; dimension: string; value: number }>(
       db,
-      sql`SELECT metric, dimension, value FROM fpp.stat_daily WHERE day = '2025-11-03' ORDER BY metric, dimension`,
+      sql`SELECT metric, dimension, value FROM fpp.stat_daily WHERE day = '2025-11-03'
+          AND metric <> ALL (${sql.raw(`ARRAY[${RETENTION.map((metric) => `'${metric}'`).join(', ')}]`)}) ORDER BY metric, dimension`,
     )
     expect(rows).toEqual([
       { metric: 'card_votes', dimension: 'fibonacci/2', value: 2 },
@@ -264,6 +275,82 @@ describe('the import', () => {
       ),
     )
     expect(rolled).toEqual(stored)
+  })
+
+  test("the retention metrics of every v1 day are counted from v1's whole history, as the seed's comment counts them", async () => {
+    const day = async (day: string) => {
+      const rows = await query<{ metric: string; dimension: string; value: number }>(
+        db,
+        sql`SELECT metric, dimension, value FROM fpp.stat_daily WHERE day = ${day}::date`,
+      )
+      const level = (metric: string) =>
+        rows.find((row) => row.metric === metric && row.dimension === '')?.value
+      return {
+        returned: level(METRIC.estimatorsReturned),
+        returning30d: level(METRIC.estimatorsReturning30d),
+        wtd: level(METRIC.estimatorsWtd),
+        wtdReturning: level(METRIC.estimatorsWtdReturning),
+        roomsReturned: level(METRIC.roomsReturned),
+        roomsReturning30d: level(METRIC.roomsReturning30d),
+        cohorts: Object.fromEntries(
+          rows
+            .filter((row) => row.metric === METRIC.cohortActive)
+            .map((row) => [row.dimension, row.value]),
+        ),
+      }
+    }
+    const counts = (
+      returned: number,
+      returning30d: number,
+      wtd: number,
+      wtdReturning: number,
+      roomsReturned: number,
+      roomsReturning30d: number,
+      cohorts: Record<string, number> = {},
+    ) => ({ returned, returning30d, wtd, wtdReturning, roomsReturned, roomsReturning30d, cohorts })
+    expect(await day('2025-01-06')).toEqual(counts(0, 0, 1, 0, 0, 0))
+    expect(await day('2025-01-08')).toEqual(counts(1, 1, 2, 0, 0, 0))
+    expect(await day('2025-01-31')).toEqual(counts(1, 2, 1, 1, 1, 1, { '2025-01': 2 }))
+    // Thirty days end on the day: a device last seen on 2025-01-08 is in them on 2025-02-06 and out on 2025-02-07.
+    expect(await day('2025-02-06')).toEqual(counts(0, 2, 0, 0, 0, 1))
+    expect(await day('2025-02-07')).toEqual(counts(0, 1, 0, 0, 0, 1))
+    // A third day is no return: it is the second one that counts once.
+    expect(await day('2025-02-10')).toEqual(counts(0, 2, 2, 1, 1, 2))
+    expect(await day('2025-02-28')).toEqual(
+      counts(1, 3, 1, 1, 0, 2, { '2025-01': 1, '2025-02': 1 }),
+    )
+    expect(await day('2025-03-03')).toEqual(counts(0, 3, 1, 1, 0, 2))
+    expect(await day('2025-03-31')).toEqual(counts(0, 1, 0, 0, 0, 1, { '2025-01': 1 }))
+    // Further back than the 13 months of visitor_day: the first four users, first seen on 2024-03-04 and 2025-11-03.
+    expect(await day('2025-11-03')).toEqual(counts(1, 3, 4, 3, 0, 1))
+    expect(await day('2024-03-31')).toMatchObject({ cohorts: { '2024-03': 3 } })
+    expect(await day('2025-11-30')).toMatchObject({ cohorts: { '2024-03': 3, '2025-11': 1 } })
+    expect(await day('2026-11-20')).toMatchObject({ cohorts: { '2024-03': 1 } })
+
+    // The cohorts are written for the last day of a month that has activity and for the dump's last day, no other day.
+    const withCohorts = await query<{ day: string }>(
+      db,
+      sql`SELECT DISTINCT day::text AS day FROM fpp.stat_daily WHERE metric = ${METRIC.cohortActive} ORDER BY 1`,
+    )
+    expect(withCohorts.map((row) => row.day)).toEqual([
+      '2024-03-31',
+      '2025-01-31',
+      '2025-02-28',
+      '2025-03-31',
+      '2025-11-30',
+      '2026-11-20',
+    ])
+    // Every v1 day has the six levels, zeros included.
+    const missing = await one<{ n: string }>(sql`
+      SELECT count(*) AS n FROM (SELECT DISTINCT day FROM fpp.stat_daily WHERE metric = ${METRIC.rounds}) d
+      CROSS JOIN unnest(ARRAY[${sql.join(
+        RETENTION.filter((metric) => metric !== METRIC.cohortActive).map(
+          (metric) => sql`${metric}`,
+        ),
+        sql`, `,
+      )}]) AS m(metric)
+      WHERE NOT EXISTS (SELECT 1 FROM fpp.stat_daily s WHERE s.day = d.day AND s.metric = m.metric AND s.dimension = '')`)
+    expect(Number(missing?.n)).toBe(0)
   })
 
   test("a v1 user id's vote day is the visitor_day value the API writes for that device id", async () => {
@@ -349,13 +436,13 @@ describe('the API over the imported database', () => {
         10_000,
       )
       const stats = (await (await api.http('/stats')).json()) as StatsBody
-      // v1's own counting: 7 votes rows, 12 estimates in them, 13 rooms, 4 reveals with lowest equal to highest; plus the
+      // v1's own counting: 12 votes rows, 17 estimates in them, 13 rooms, 9 reveals with lowest equal to highest; plus the
       // room v9 opened above, whose vote was never revealed.
       expect(stats.totals).toEqual({
-        rounds: 7,
-        votes: 12,
+        rounds: 12,
+        votes: 17,
         roomsCreated: 13 + 1,
-        consensusRounds: 4,
+        consensusRounds: 9,
       })
     } finally {
       await api.stop()

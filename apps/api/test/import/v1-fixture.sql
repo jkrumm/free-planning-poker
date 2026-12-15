@@ -1,9 +1,9 @@
 /*M!999999\- enable the sandbox mode */ 
--- MariaDB dump 10.19-11.4.12-MariaDB, for debian-linux-gnu (aarch64)
+-- MariaDB dump 10.19-11.4.14-MariaDB, for debian-linux-gnu (aarch64)
 --
 -- Host: localhost    Database: v1
 -- ------------------------------------------------------
--- Server version	11.4.12-MariaDB-ubu2404
+-- Server version	11.4.14-MariaDB-ubu2404
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -39,7 +39,7 @@ CREATE TABLE `fpp_estimations` (
   `spectator` tinyint(1) NOT NULL DEFAULT 0,
   `estimated_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=18 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -65,7 +65,15 @@ INSERT INTO `fpp_estimations` VALUES
 (14,'v1userAAAAAAAAAAAAAA2',3,5,0,'2025-11-03 14:00:00'),
 (15,'v1userAAAAAAAAAAAAAA3',3,34,0,'2025-11-03 14:00:00'),
 (16,'v1userAAAAAAAAAAAAAA4',99,2,0,'2025-11-03 15:00:00'),
-(17,'v1userAAAAAAAAAAAAAA1',5,13,0,'2026-11-19 08:00:00');
+(17,'v1userAAAAAAAAAAAAAA1',5,13,0,'2026-11-19 08:00:00'),
+(18,'v1userAAAAAAAAAAAAAA5',101,5,0,'2025-01-06 10:00:00'),
+(19,'v1userAAAAAAAAAAAAAA5',101,5,0,'2025-01-08 10:00:00'),
+(20,'v1userAAAAAAAAAAAAAA6',101,5,0,'2025-01-08 10:00:00'),
+(21,'v1userAAAAAAAAAAAAAA6',101,3,0,'2025-01-31 10:00:00'),
+(22,'v1userAAAAAAAAAAAAAA5',102,5,0,'2025-02-10 10:00:00'),
+(23,'v1userAAAAAAAAAAAAAA7',102,5,0,'2025-02-10 10:00:00'),
+(24,'v1userAAAAAAAAAAAAAA7',102,8,0,'2025-02-28 10:00:00'),
+(25,'v1userAAAAAAAAAAAAAA6',101,2,0,'2025-03-03 10:00:00');
 /*!40000 ALTER TABLE `fpp_estimations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -252,7 +260,7 @@ CREATE TABLE `fpp_votes` (
   `was_auto_flip` tinyint(1) NOT NULL,
   `voted_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -268,7 +276,12 @@ INSERT INTO `fpp_votes` VALUES
 (4,2,0.00,1,21,0,2,15,0,'2025-11-02 10:30:00'),
 (5,3,3.50,5,2,2,0,45,1,'2025-11-03 14:00:00'),
 (6,99,2.00,2,2,1,0,10,0,'2025-11-03 15:00:00'),
-(7,5,13.00,13,13,1,0,20,0,'2026-11-19 08:00:00');
+(7,5,13.00,13,13,1,0,20,0,'2026-11-19 08:00:00'),
+(8,101,5.00,5,5,1,0,30,0,'2025-01-06 10:00:00'),
+(9,101,3.00,3,3,1,0,30,0,'2025-01-31 10:00:00'),
+(10,102,8.00,8,8,1,0,30,0,'2025-01-31 11:00:00'),
+(11,102,5.00,5,5,1,0,30,0,'2025-02-10 10:00:00'),
+(12,101,2.00,2,2,1,0,30,0,'2025-03-03 10:00:00');
 /*!40000 ALTER TABLE `fpp_votes` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -289,4 +302,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2026-11-22 17:32:34
+-- Dump completed on 2026-12-15 19:22:40
