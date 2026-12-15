@@ -16,6 +16,13 @@ Every metric is named in `apps/api/src/core/stat-metrics.ts` with its dimension 
 | `rooms_active` | none | rooms | distinct rooms with a round that day |
 | `estimators` | none | devices | `visitor_day` rows of the day |
 | `estimators_new` | none | devices | of those, devices with no earlier `visitor_day` row (13 months of memory) |
+| `estimators_returned` | none | devices | devices of the day with exactly one earlier distinct `visitor_day` day: their second day (13 months of memory) |
+| `rooms_returned` | none | rooms | rooms whose second distinct UTC day with a revealed round is the day (`round`, v1's imported rounds included) |
+| `estimators_returning_30d` | none | devices | a level: devices with two or more days up to the day, the latest in the 30 days ending on it |
+| `rooms_returning_30d` | none | rooms | the same for rooms over `round` |
+| `estimators_wtd` | none | devices | distinct devices from the ISO week's Monday to the day |
+| `estimators_wtd_returning` | none | devices | of those, the ones with a `visitor_day` row before that Monday |
+| `cohort_active` | cohort month, `YYYY-MM` | devices | devices of the cohort (month of their earliest `visitor_day` row) with a row from the first of the day's month to the day; only the 12 months before it and its own |
 | `card_votes` | `<deck>/<label>` | votes | votes per card from the stored distributions; a custom deck is `custom/`, no label |
 | `page_views`, `events` | route, event name | views, events | reserved for v9-importer's v1 rows; the job never writes or replaces them |
 
@@ -26,6 +33,11 @@ Every metric is named in `apps/api/src/core/stat-metrics.ts` with its dimension 
 - **Which days run.** A tick starts at the latest day with a `rounds` row (else the first day any source holds, else today) and rolls every day up to today. In steady state that is today every hour and yesterday once, on the first tick after midnight. After a stop it catches up. Days the importer filled are older than that start and stay as they are.
 - **One runner.** Each day's transaction first takes `pg_try_advisory_xact_lock(1718775904, 1)`; a process that cannot returns at once and rolls nothing until its next tick. The lock lives and dies with the transaction, so a killed container releases it.
 - **Indexes.** The migration adds `round(revealed_at)`, `room(created_at)` and `visitor_day(visitor, day)`: a day's rollup is a range scan, and "new estimator" is an index probe per device.
+- **Retention: v1's definition over every day.** A device or room with two or more distinct days is returning, counted once on its second day (`estimators_returned`, `rooms_returned`: summed over time); the adjusted figure keeps those whose last day is within 30 days (`*_returning_30d`: a level on each day, not a delta). Weekends count: v1 dropped them in `reoccurring.py` only. The owner decided this on 2026-12-15.
+- **As of the day.** Every retention figure reads only rows up to the day, so rolling a day again after later days exist gives the same rows. A device or room is "returning on D" by what was known on D.
+- **Device memory is 13 months.** `visitor_day` is pruned at 13 months, so a device back after more than that has no earlier day: it counts as new (`estimators_new`), then as returned on its next day, and belongs to the cohort of its return. Rooms have no limit, `round` is never pruned. Cohort months older than 12 months before the day's month are not written, so the oldest cohort kept is never the one the pruning is eating into.
+- **Week and month to date are stored on the day they are computed.** A re-roll replaces one day's rows only, so `estimators_wtd`, `estimators_wtd_returning` and `cohort_active` hold the week or month so far at that day; a reader takes the latest day of each week or month. `cohort_active` is sparse: a cohort with no active device has no row.
+- **Indexes.** No new one: `visitor_day(visitor, day)` serves every retention probe, `round(room_id, no)` the per-room day counts, and `round(revealed_at)` the day and the 30-day window. A day's retention is a handful of statements over the devices and rooms active in the window, not over the world.
 - **Custom decks.** Their labels are typed by people and the page is public, so only `custom/` (the votes) is rolled up.
 - **Week over week.** Monday to Friday in UTC, the current week up to today against the previous week over as many days; from Saturday on all five. No public holidays. Today is the hourly rollup's, so on a Wednesday the current side is a little behind the previous side's finished day; the figure's `workingDays` and spans are in the answer so the page can say so.
 - **Tables open right now** is the rooms the answering process runs (`runtime.stats().rooms`). One owner per room (invariant 12) means no room is counted twice across two containers; a room still on the old container is missed until it moves, and the old container answers 503 on health.
