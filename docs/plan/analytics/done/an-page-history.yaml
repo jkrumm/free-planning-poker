@@ -2,6 +2,8 @@ title: "/analytics shows v1's history chart: one metric at a time, daily bars an
 kind: feature
 seat: { role: lead, moveUp: true }
 after: [ an-page-week ]
+issue: 7319
+outcome: done
 facts:
   why: "Owner 2026-12-15: 'the history and accumulated: there were these great charts with two axes, accumulated new users and accumulated estimations, and accumulated votes; those were the best.' v1's chart: origin/v1 apps/web/src/components/analytics/historical-chart.tsx and historical-chart-options.ts (daily bars and 30-row moving average on the left axis, accumulated running sum on the right axis 'Accumulated amount', default one metric). basalt-ui's CartesianChart takes a right axis: a series with axis 'right' and y2 (node_modules/basalt-ui/dist/charts/contract.d.ts:38, :506)."
   what: |-
