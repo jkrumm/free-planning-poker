@@ -105,12 +105,19 @@ for (const size of SIZES)
           await expectAccessible(page, name)
         }
         // The lists scroll sideways only when their names do not fit, never for want of the columns' floor.
-        const sideways = await page.evaluate(() =>
-          [...document.querySelectorAll('[data-slot=table-scroller]')]
-            .filter((scroller) => scroller.scrollWidth > scroller.clientWidth + 1)
-            .map((scroller) => `${scroller.scrollWidth} wide in ${scroller.clientWidth}`),
+        const scrollers = await page.evaluate(() =>
+          [...document.querySelectorAll('[data-slot=table-scroller]')].map((scroller) => ({
+            wide: scroller.scrollWidth > scroller.clientWidth + 1,
+            reads: `${scroller.scrollWidth} wide in ${scroller.clientWidth}`,
+          })),
         )
-        expect.soft(sideways, 'the result lists scroll sideways').toEqual([])
+        expect(scrollers.length, 'the result has a list to check').toBeGreaterThan(0)
+        expect
+          .soft(
+            scrollers.filter((scroller) => scroller.wide).map((scroller) => scroller.reads),
+            'the result lists scroll sideways',
+          )
+          .toEqual([])
         const overflow = await overflowFindings(page)
         expect
           .soft(
