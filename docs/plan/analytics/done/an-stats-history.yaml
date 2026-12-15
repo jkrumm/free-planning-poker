@@ -1,6 +1,8 @@
 title: "GET /api/stats/history serves the all-time daily series for the history and retention charts; /api/stats week over week adds votes' new users"
 kind: feature
 after: [ an-retention-job, an-import-replace ]
+issue: 7316
+outcome: done
 facts:
   why: "GET /api/stats serves 52 weeks and all-time totals only (apps/api/src/db/rollups.ts:227-321) and none of estimators_new or the retention metrics. The owner wants new users this week and the accumulated history since 2024 (2026-12-15). The site page budget is 13 kB of HTML outside islands (apps/site/test/budget.site.test.ts:9), so the long series must not enter the snapshot."
   what: |-
