@@ -2,6 +2,8 @@ title: "/analytics opens with this week: votes, new users, rounds and tables ope
 kind: feature
 seat: { role: lead, moveUp: true }
 after: [ an-stats-history, an-beta-refresh ]
+issue: 7318
+outcome: done
 facts:
   why: "Owner 2026-12-15: 'I think we want to have votes this week and new users.' The top row shows tables open, rounds, votes and rooms created (apps/site/src/components/stats/figures.tsx:83-126)."
   what: |-
