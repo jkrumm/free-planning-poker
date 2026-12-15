@@ -1,19 +1,21 @@
 /**
- * What `GET /api/stats` does with Postgres and the live rooms (docs/v9/ARCHITECTURE.md, HTTP API): the figures are read
- * from the rollups, with the number of open tables from the running rooms, and the answer is kept in the process for
- * `STATS_MAX_AGE_SECONDS` so a burst of requests reads Postgres once. While Postgres is away the last answer is served
- * as it was, its `computedAt` telling its age.
+ * What `GET /api/stats` and `GET /api/stats/history` do with Postgres and the live rooms (docs/v9/ARCHITECTURE.md, HTTP
+ * API): the figures are read from the rollups, the open tables of the statistics from the running rooms, and each answer
+ * is kept in the process for `STATS_MAX_AGE_SECONDS`, so a burst of requests reads Postgres once. While Postgres is away
+ * the last answer is served as it was, its `computedAt` telling its age.
  */
 import { Effect } from 'effect'
 import { DbDefect, guarded, retryBriefly } from '../db/resilience.ts'
-import type { Run } from '../db/run.ts'
-import { readStats } from '../db/rollups.ts'
+import type { DbServices, Run } from '../db/run.ts'
+import { readHistory, readStats } from '../db/rollups.ts'
 import { utcDay } from '../core/visitor.ts'
 import {
+  type Answer,
   STATS_MAX_AGE_SECONDS,
   STATS_VERSION,
   type StatsApi,
   type StatsBody,
+  type StatsHistoryBody,
 } from '../http/stats.ts'
 
 export type StatsDeps = {
@@ -29,44 +31,66 @@ export type StatsDeps = {
   readonly failed: (error: unknown) => void
 }
 
-export function postgresStats(deps: StatsDeps): StatsApi {
-  let kept: { readonly at: number; readonly stats: StatsBody } | undefined
-  let loading: ReturnType<StatsApi['read']> | undefined
+/**
+ * Keeps one answer in the process for `STATS_MAX_AGE_SECONDS`: a call within the age gets the kept one, and calls that
+ * arrive while a read runs share it. A failed read keeps the answer it had; with none, the answer is unavailable.
+ */
+function keepAnswer<T>(
+  deps: StatsDeps,
+  read: (now: Date) => Effect.Effect<T, never, DbServices>,
+): () => Promise<Answer<T>> {
+  let kept: { readonly at: number; readonly body: T } | undefined
+  let loading: Promise<Answer<T>> | undefined
 
-  const load = (): ReturnType<StatsApi['read']> => {
+  const load = (): Promise<Answer<T>> => {
     const now = deps.now()
     return deps.run(
-      retryBriefly(guarded(readStats({ today: utcDay(now) }))).pipe(
+      retryBriefly(guarded(read(now))).pipe(
         Effect.match({
-          onFailure: (error) => {
+          onFailure: (error): Answer<T> => {
             if (error instanceof DbDefect) deps.failed(error.cause)
             return kept === undefined
-              ? ({ ok: false, error: 'unavailable' } as const)
-              : ({ ok: true, stats: kept.stats } as const)
+              ? { ok: false, error: 'unavailable' }
+              : { ok: true, body: kept.body }
           },
-          onSuccess: (rolled) => {
-            const stats: StatsBody = {
-              version: STATS_VERSION,
-              computedAt: now.toISOString(),
-              ...rolled,
-              tablesOpen: deps.tablesOpen(),
-            }
-            kept = { at: now.getTime(), stats }
-            return { ok: true, stats } as const
+          onSuccess: (body): Answer<T> => {
+            kept = { at: now.getTime(), body }
+            return { ok: true, body }
           },
         }),
       ),
     )
   }
 
-  return {
-    read: () => {
-      if (kept !== undefined && deps.now().getTime() - kept.at < STATS_MAX_AGE_SECONDS * 1000)
-        return Promise.resolve({ ok: true, stats: kept.stats })
-      loading ??= load().finally(() => {
-        loading = undefined
-      })
-      return loading
-    },
+  return () => {
+    if (kept !== undefined && deps.now().getTime() - kept.at < STATS_MAX_AGE_SECONDS * 1000)
+      return Promise.resolve({ ok: true, body: kept.body })
+    loading ??= load().finally(() => {
+      loading = undefined
+    })
+    return loading
   }
+}
+
+export function postgresStats(deps: StatsDeps): StatsApi {
+  const read = keepAnswer(deps, (now) =>
+    readStats({ today: utcDay(now) }).pipe(
+      Effect.map((rolled): StatsBody => ({
+        version: STATS_VERSION,
+        computedAt: now.toISOString(),
+        ...rolled,
+        tablesOpen: deps.tablesOpen(),
+      })),
+    ),
+  )
+  const history = keepAnswer(deps, (now) =>
+    readHistory({ today: utcDay(now) }).pipe(
+      Effect.map((series): StatsHistoryBody => ({
+        version: STATS_VERSION,
+        computedAt: now.toISOString(),
+        ...series,
+      })),
+    ),
+  )
+  return { read, history }
 }

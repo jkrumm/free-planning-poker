@@ -10,6 +10,12 @@ export const addDays = (day: string, days: number): string => format(parse(day) 
 /** ISO weekday: 1 Monday to 7 Sunday. */
 export const isoWeekday = (day: string): number => new Date(parse(day)).getUTCDay() || 7
 
+/** Months from `from` to `to` (both `YYYY-MM`): 0 for the same month, 12 for a year on, negative before. */
+export const monthsApart = (from: string, to: string): number =>
+  Number(to.slice(0, 4)) * 12 +
+  Number(to.slice(5, 7)) -
+  (Number(from.slice(0, 4)) * 12 + Number(from.slice(5, 7)))
+
 /** The Monday of the day's week. */
 export const mondayOf = (day: string): string => addDays(day, 1 - isoWeekday(day))
 

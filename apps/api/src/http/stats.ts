@@ -1,16 +1,19 @@
 /**
- * `GET /api/stats` (docs/v9/ARCHITECTURE.md, HTTP API): the public figures behind the statistics page, from the daily
- * rollups. What it holds lives behind `StatsApi`, which the composition root implements and caches. The answer is public
- * and carries a `Cache-Control` of `STATS_MAX_AGE_SECONDS`.
+ * `GET /api/stats` and `GET /api/stats/history` (docs/v9/ARCHITECTURE.md, HTTP API): the public figures behind the
+ * statistics pages, from the daily rollups. What they hold lives behind `StatsApi`, which the composition root implements
+ * and caches. Both answers are public and carry a `Cache-Control`.
  */
 import { Elysia, t } from 'elysia'
 import type { Static } from 'typebox'
 
-/** How long a browser or the edge may reuse an answer, and how long the process reuses its own. */
+/** How long the process keeps an answer, and how long a browser or the edge may reuse the figures. */
 export const STATS_MAX_AGE_SECONDS = 60
 /** Beyond the max age an answer may be served while a fresh one is fetched. */
 const STATS_STALE_WHILE_REVALIDATE_SECONDS = 300
 export const STATS_CACHE_CONTROL = `public, max-age=${STATS_MAX_AGE_SECONDS}, stale-while-revalidate=${STATS_STALE_WHILE_REVALIDATE_SECONDS}`
+/** The series change once an hour, so a browser or the edge may keep one for that long. */
+const STATS_HISTORY_MAX_AGE_SECONDS = 3600
+export const STATS_HISTORY_CACHE_CONTROL = `public, max-age=${STATS_HISTORY_MAX_AGE_SECONDS}, stale-while-revalidate=${STATS_STALE_WHILE_REVALIDATE_SECONDS}`
 
 /** The contract's version: a field added keeps it, a field changed or removed raises it. */
 export const STATS_VERSION = 1
@@ -21,6 +24,8 @@ const Span = t.Object({
   rounds: t.Number(),
   votes: t.Number(),
   roomsCreated: t.Number(),
+  /** Devices of the days with no earlier visit: the day rollup's `estimators_new`. */
+  estimatorsNew: t.Number(),
 })
 
 const Change = t.Union([t.Number(), t.Null()])
@@ -51,36 +56,87 @@ const StatsBody = t.Object({
     workingDays: t.Integer(),
     current: Span,
     previous: Span,
-    change: t.Object({ rounds: Change, votes: Change, roomsCreated: Change }),
+    change: t.Object({
+      rounds: Change,
+      votes: Change,
+      roomsCreated: Change,
+      estimatorsNew: Change,
+    }),
   }),
 })
 
 export type StatsBody = Static<typeof StatsBody>
 
+const Series = t.Array(t.Number())
+
+const StatsHistoryBody = t.Object({
+  version: t.Literal(STATS_VERSION),
+  /** ISO 8601: when the series was read from the rollups. */
+  computedAt: t.String(),
+  /** Columnar: entry i of each array is the UTC day `from` plus i days, through the day of `computedAt`. */
+  days: t.Object({
+    from: t.String(),
+    rounds: Series,
+    votes: Series,
+    estimatorsNew: Series,
+    roomsCreated: Series,
+    estimatorsReturned: Series,
+    roomsReturned: Series,
+    estimatorsReturning30d: Series,
+    roomsReturning30d: Series,
+  }),
+  /** Entry i is the week that starts on `from` plus 7 i days, its latest day's count (the current week's up to today). */
+  weeks: t.Object({ from: t.String(), estimatorsWtd: Series, estimatorsWtdReturning: Series }),
+  /**
+   * Entry i is the month `from` plus i months (`YYYY-MM`); `size` is the month's new estimators. A cohort is the month
+   * of a device's first visit and `active` its latest day's count in each month; null where the job counts none: outside
+   * the cohort's own month and the twelve after it.
+   */
+  months: t.Object({
+    from: t.String(),
+    size: Series,
+    cohorts: t.Array(
+      t.Object({ cohort: t.String(), active: t.Array(t.Union([t.Number(), t.Null()])) }),
+    ),
+  }),
+})
+
+export type StatsHistoryBody = Static<typeof StatsHistoryBody>
+
+/** An answer of the statistics: its body, or `unavailable` while Postgres is away and no answer has been kept. */
+export type Answer<T> =
+  | { readonly ok: true; readonly body: T }
+  | { readonly ok: false; readonly error: 'unavailable' }
+
 export type StatsApi = {
-  readonly read: () => Promise<
-    | { readonly ok: true; readonly stats: StatsBody }
-    | { readonly ok: false; readonly error: 'unavailable' }
-  >
+  readonly read: () => Promise<Answer<StatsBody>>
+  readonly history: () => Promise<Answer<StatsHistoryBody>>
 }
 
+const Unavailable = t.Object({ error: t.Literal('unavailable') })
+
 export function statsRoutes(api: StatsApi) {
-  return new Elysia().get(
-    '/stats',
-    {
-      response: {
-        200: StatsBody,
-        503: t.Object({ error: t.Literal('unavailable') }),
-      },
-    },
-    async ({ set, status }) => {
+  return new Elysia()
+    .get('/stats', { response: { 200: StatsBody, 503: Unavailable } }, async ({ set, status }) => {
       const result = await api.read()
       if (result.ok) {
         set.headers['cache-control'] = STATS_CACHE_CONTROL
-        return status(200, result.stats)
+        return status(200, result.body)
       }
       set.headers['cache-control'] = 'no-store'
       return status(503, { error: result.error })
-    },
-  )
+    })
+    .get(
+      '/stats/history',
+      { response: { 200: StatsHistoryBody, 503: Unavailable } },
+      async ({ set, status }) => {
+        const result = await api.history()
+        if (result.ok) {
+          set.headers['cache-control'] = STATS_HISTORY_CACHE_CONTROL
+          return status(200, result.body)
+        }
+        set.headers['cache-control'] = 'no-store'
+        return status(503, { error: result.error })
+      },
+    )
 }

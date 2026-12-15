@@ -17,7 +17,10 @@ export const NO_ROOMS: RoomsApi = {
 }
 
 /** A stats API that has nothing to say, for servers that test other routes. */
-export const NO_STATS: StatsApi = { read: async () => ({ ok: false, error: 'unavailable' }) }
+export const NO_STATS: StatsApi = {
+  read: async () => ({ ok: false, error: 'unavailable' }),
+  history: async () => ({ ok: false, error: 'unavailable' }),
+}
 /** A messages API that sends nothing, for servers that test rooms only. */
 export const NO_MESSAGES: MessagesApi = {
   contact: async () => ({ ok: false, error: 'unavailable' }),
