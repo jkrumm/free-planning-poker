@@ -102,9 +102,12 @@ const c = col<Row>()
 /** A table with a row handler opens no sheet of its own: beside the table a click on a row does nothing. */
 const noRowSheet = () => undefined
 
-/** The two columns in letters: the card is a small card and a count (57 px with "×4"), the names take the rest. */
+/**
+ * The two columns in letters: the card is a small card and a count (57 px with "×4"), the names take the rest. The two
+ * stay under the narrowest result panel (345 px), so the table never scrolls sideways while its names wrap.
+ */
 const CARD = 8
-const NAMES = 30
+const NAMES = 28
 /** As many letters of a name as a line of the names' column holds on average. */
 const LINE = { first: 34, more: 34 }
 
