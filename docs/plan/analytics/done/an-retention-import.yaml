@@ -1,5 +1,7 @@
 title: "The v1 importer writes the retention metrics for v1's days from the dump, over all of v1's history"
 kind: feature
+issue: 7315
+outcome: done
 after: [ an-import-replace, an-retention-job ]
 facts:
   why: "The job's retention metrics (an-retention-job) read visitor_day, which holds 13 months; v1's history starts 2024-01-19, so v1's part must come from the dump, as estimators_new already does (apps/api/src/core/import-v1/plan.ts:329-343). The reader takes fpp_estimations with user_id and estimated_at (apps/api/src/core/import-v1/v1-reader.ts:116-117) and fpp_votes with room_id (:89-92)."
