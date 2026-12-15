@@ -411,6 +411,7 @@ describe('a table split into parts', () => {
     expect(decides(split).length).toBeGreaterThan(1)
     // The values to decide on are one joined group (basalt-ui's ButtonGroup: shared borders, inner radii gone).
     const group = split.querySelector('[data-testid="decide"]')
+    expect(group?.tagName, 'table.module.css joins the group by its fieldset').toBe('FIELDSET')
     expect(group?.getAttribute('data-slot')).toBe('button-group')
     for (const decide of decides(split)) expect(decide.parentElement).toBe(group)
     expect(reactions(split)).toHaveLength(1)
