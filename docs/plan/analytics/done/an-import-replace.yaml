@@ -1,6 +1,8 @@
 title: "The v1 importer gets a replace mode for the beta host: one transaction empties the schema's data and imports the dump, refused without FPP_BETA=1 and for a dump that did not complete"
 kind: feature
 seat: { role: lead, moveUp: true }
+issue: 7313
+outcome: done
 facts:
   why: "The owner wants v1's real data on the beta host now and once more before go-live (2026-12-15). The importer refuses a target with v9 rooms unless allowOtherOrigins (apps/api/src/jobs/import-v1/command.ts:174), and with it a v1 id or address that one of the beta's about 813 test rooms holds is skipped (docs/v9/evidence/import-rehearsal.md, Refusal), so importing into the beta as it is loses v1 rooms. A refresh must start from an empty schema. Nothing checks that a dump completed: the reader checks the UTC marker only (apps/api/src/core/import-v1/dump.ts:25, :62), so a cut dump imports fewer days and reports success."
   what: |-
