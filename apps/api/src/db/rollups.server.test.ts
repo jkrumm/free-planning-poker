@@ -270,6 +270,7 @@ describe('the public figures', () => {
       rounds: 3,
       votes: 5,
       roomsCreated: 0,
+      estimatorsNew: 1,
     })
     expect(stats.weekOverWeek.previous).toEqual({
       from: '2026-06-01',
@@ -277,11 +278,13 @@ describe('the public figures', () => {
       rounds: 5,
       votes: 14,
       roomsCreated: 2,
+      estimatorsNew: 3,
     })
     expect(stats.weekOverWeek.change).toEqual({
       rounds: -0.4,
       votes: (5 - 14) / 14,
       roomsCreated: -1,
+      estimatorsNew: (1 - 3) / 3,
     })
   })
 

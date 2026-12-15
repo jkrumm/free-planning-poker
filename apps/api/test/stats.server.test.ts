@@ -6,7 +6,7 @@ import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { sql } from 'drizzle-orm'
 import { freePort, startTestDatabase, type TestDatabase, until } from 'basalt-server/test'
 import type { DbClient } from './db.ts'
-import { STATS_CACHE_CONTROL, type StatsBody } from '../src/http/stats.ts'
+import { STATS_CACHE_CONTROL, type StatsBody, type StatsHistoryBody } from '../src/http/stats.ts'
 import { prepare, query, startApi } from './api.ts'
 import { FIXTURE_DAYS, seedFixture } from './stat-fixture.ts'
 
@@ -64,6 +64,20 @@ test('the job rolls the seeded days at start, and GET /api/stats answers from th
   expect(stats.tablesOpen).toBe(0)
   expect(stats.tablesOpenByDay).toEqual([{ day: '2026-06-10', peak: 0 }])
   expect(stats.weekOverWeek.workingDays).toBe(3)
+
+  const history = await api.http('/stats/history')
+  expect(history.status).toBe(200)
+  expect(history.headers.get('cache-control')).toBe(
+    'public, max-age=3600, stale-while-revalidate=300',
+  )
+  const series = (await history.json()) as StatsHistoryBody
+  expect(series.version).toBe(1)
+  expect(series.computedAt).toBe('2026-06-10T12:00:00.000Z')
+  expect(series.days.from).toBe('2026-06-01')
+  expect(series.days.rounds).toHaveLength(10)
+  expect(series.days.rounds.reduce((total, value) => total + value, 0)).toBe(10)
+  expect(series.days.votes.reduce((total, value) => total + value, 0)).toBe(23)
+  expect(series.months.from).toBe('2026-06')
 
   // Within the age the answer is the same one, although the database has moved on.
   await db.db.execute(sql`DELETE FROM fpp.stat_daily`)
