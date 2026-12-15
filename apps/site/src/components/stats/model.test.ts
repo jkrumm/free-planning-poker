@@ -1,6 +1,15 @@
 import { describe, expect, test } from 'bun:test'
 import seed from '../../data/stats.seed.json'
-import { change, consensusByWeek, showsChange, topFigures, votesByDeck } from './model.ts'
+import type { StatsHistory } from './contract.ts'
+import {
+  change,
+  consensusByWeek,
+  historyMetrics,
+  historyRows,
+  showsChange,
+  topFigures,
+  votesByDeck,
+} from './model.ts'
 
 describe('statistics model', () => {
   test('a week without rounds is a gap in the consensus rate, and the line starts at the first round', () => {
@@ -80,5 +89,83 @@ describe('statistics model', () => {
       '21',
       '?',
     ])
+  })
+})
+
+/** The days of a history from `from`: the figure of day n (counted from 1) is n for votes and 2n for rounds. */
+function daysOf(from: string, length: number): StatsHistory['days'] {
+  const counted = (scale: number) => Array.from({ length }, (_, index) => (index + 1) * scale)
+  const none = counted(0)
+  return {
+    from,
+    rounds: counted(2),
+    votes: counted(1),
+    estimatorsNew: counted(3),
+    roomsCreated: counted(4),
+    estimatorsReturned: none,
+    roomsReturned: none,
+    estimatorsReturning30d: none,
+    roomsReturning30d: none,
+  }
+}
+
+describe('history chart rows', () => {
+  // 2026-01-05 is a Monday: 40 days are five weeks and a sixth Monday to Friday, which hold 30 working days.
+  const rows = historyRows(daysOf('2026-01-05', 40), 'votes')
+
+  test('the accumulated sum runs over every day, weekends included', () => {
+    expect(rows).toHaveLength(40)
+    expect(rows.at(-1)?.accumulated).toBe((40 * 41) / 2)
+    expect(rows.slice(0, 7).map((row) => row.accumulated)).toEqual([1, 3, 6, 10, 15, 21, 28])
+  })
+
+  test('a bar is a working day: Saturday and Sunday have none', () => {
+    expect(rows.slice(0, 7).map((row) => row.bar)).toEqual([1, 2, 3, 4, 5, null, null])
+    expect(rows.filter((row) => row.bar !== null)).toHaveLength(30)
+  })
+
+  test('the average is over the last 30 working days, and null before there are 30', () => {
+    const working = rows.filter((row) => row.bar !== null)
+    expect(working.slice(0, 29).map((row) => row.average)).toEqual(Array(29).fill(null))
+    const first = working.reduce((sum, row) => sum + (row.bar ?? 0), 0) / 30
+    expect(working[29]?.average).toBe(first)
+    // A weekend carries no average: the line is drawn through it.
+    expect(rows.filter((row) => row.bar === null).map((row) => row.average)).toEqual(
+      Array(10).fill(null),
+    )
+  })
+
+  test('the average moves on with the 30 working days it ends on', () => {
+    const longer = historyRows(daysOf('2026-01-05', 47), 'votes')
+    const working = longer.filter((row) => row.bar !== null)
+    const last = working.at(-1)
+    // Days 6 to 35 of the working days: the first five of the series are out.
+    const window = working.slice(-30).map((row) => row.bar ?? 0)
+    expect(window[0]).toBe(working[working.length - 30]?.bar ?? -1)
+    expect(last?.average).toBe(window.reduce((sum, value) => sum + value, 0) / 30)
+  })
+
+  test('the weekday follows the first day of the series', () => {
+    // 2024-01-19, the first day of v1's history, is a Friday.
+    const friday = historyRows(daysOf('2024-01-19', 4), 'votes')
+    expect(friday.map((row) => row.bar)).toEqual([1, null, null, 4])
+    expect(friday.map((row) => row.date.toISOString().slice(0, 10))).toEqual([
+      '2024-01-19',
+      '2024-01-20',
+      '2024-01-21',
+      '2024-01-22',
+    ])
+  })
+
+  test('the metric switch picks the series: votes first, then rounds, new users and rooms created', () => {
+    expect(historyMetrics).toEqual(['votes', 'rounds', 'estimatorsNew', 'roomsCreated'])
+    const days = daysOf('2026-01-05', 3)
+    expect(historyRows(days, 'rounds').map((row) => row.accumulated)).toEqual([2, 6, 12])
+    expect(historyRows(days, 'estimatorsNew').map((row) => row.bar)).toEqual([3, 6, 9])
+    expect(historyRows(days, 'roomsCreated').map((row) => row.bar)).toEqual([4, 8, 12])
+  })
+
+  test('no days is no rows', () => {
+    expect(historyRows({ ...daysOf('2026-01-05', 0) }, 'votes')).toEqual([])
   })
 })
