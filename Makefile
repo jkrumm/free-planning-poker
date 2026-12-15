@@ -352,11 +352,12 @@ lanes: ## Which CI lanes this branch touches against origin/master (.github/lane
 
 # The one-time import of v1 (apps/api/src/jobs/import-v1, docs/v9/evidence/import-rehearsal.md): reads a mariadb-dump
 # file, plain or gzip, and writes into the Postgres of DATABASE_URL with VISITOR_KEY, both from the environment. A dry run
-# unless APPLY=1; ALLOW_OTHER_ORIGINS=1 imports into a database that holds v9 rooms.
+# unless APPLY=1; ALLOW_OTHER_ORIGINS=1 imports into a database that holds v9 rooms; REPLACE=1 empties the schema's data in the
+# transaction that imports (the beta host only: refused without FPP_BETA=1 in the environment).
 REPORT ?= import-v1-report.json
-import-v1: ## Import a v1 dump: make import-v1 DUMP=<file.sql[.gz]> [APPLY=1] [REPORT=<file>] (DATABASE_URL, VISITOR_KEY)
+import-v1: ## Import a v1 dump: make import-v1 DUMP=<file.sql[.gz]> [APPLY=1] [REPLACE=1] [REPORT=<file>] (DATABASE_URL, VISITOR_KEY)
 	@test -n "$(DUMP)" || { echo "usage: make import-v1 DUMP=<file.sql[.gz]> [APPLY=1]"; exit 2; }
-	@bun apps/api/scripts/import-v1.ts --dump "$(DUMP)" --report "$(REPORT)" $(if $(APPLY),--apply) $(if $(ALLOW_OTHER_ORIGINS),--allow-other-origins)
+	@bun apps/api/scripts/import-v1.ts --dump "$(DUMP)" --report "$(REPORT)" $(if $(APPLY),--apply) $(if $(ALLOW_OTHER_ORIGINS),--allow-other-origins) $(if $(REPLACE),--replace)
 
 # The figures behind /data (apps/api/src/jobs/data-figures): one query per figure against the database of DATABASE_URL,
 # read-only, into the file the page reads. DATE=YYYY-MM-DD sets the day of the run (the period is the 12 months before).

@@ -4,7 +4,8 @@
  * `INSERT` of a table it was asked for into rows of values, in the column order the caller asked for. A table it was not
  * asked for is skipped unread (v1's `fpp_users` holds devices and places, and never leaves this file as a value).
  *
- * It refuses a dump not written in UTC: `mariadb-dump` writes `SET TIME_ZONE='+00:00'` and every TIMESTAMP in UTC
+ * It refuses a dump whose last line is not `-- Dump completed` (a transfer that stopped early would import fewer days
+ * and report success), and a dump not written in UTC: `mariadb-dump` writes `SET TIME_ZONE='+00:00'` and every TIMESTAMP in UTC
  * unless it was told `--skip-tz-utc`.
  */
 
@@ -23,6 +24,8 @@ export type DumpSummary = {
 }
 
 const UTC_MARKER = "SET TIME_ZONE='+00:00'"
+/** `mariadb-dump` writes this as its last line when it ran to the end; a dump cut short lacks it. */
+const COMPLETION_MARKER = '-- Dump completed'
 /** A block comment longer than this is never the time-zone line, so its text is not kept. */
 const MARKER_SCAN = 200
 
@@ -43,6 +46,19 @@ export async function readDump(
   const rows: Record<string, number> = {}
   const order = new Map<string, readonly number[]>()
   let utc = false
+  // The last non-empty line, kept as far as the marker is long: the dump is complete only if that line is the marker's.
+  let lastLine = ''
+  let line = ''
+  const trackLines = (chunk: string) => {
+    for (const part of chunk.split(/(\n)/)) {
+      if (part === '\n') {
+        if (line.trim() !== '') lastLine = line
+        line = ''
+      } else if (line.length < COMPLETION_MARKER.length) {
+        line += part.slice(0, COMPLETION_MARKER.length - line.length)
+      }
+    }
+  }
 
   const statement = (text: string) => {
     const created = /^CREATE TABLE `([^`]+)`\s*\(([\s\S]*)\)[^)]*$/.exec(text)
@@ -170,9 +186,18 @@ export async function readDump(
     if (from >= 0 && from < end) pieces.push(text.slice(from, end))
   }
 
-  for await (const bytes of stream) scan(decoder.decode(bytes, { stream: true }), false)
-  scan(decoder.decode(), true)
+  for await (const bytes of stream) {
+    const chunk = decoder.decode(bytes, { stream: true })
+    trackLines(chunk)
+    scan(chunk, false)
+  }
+  const rest = decoder.decode()
+  trackLines(rest)
+  scan(rest, true)
   if (pieces.join('').trim() !== '') throw new Error('the dump ends inside a statement')
+  if (line.trim() !== '') lastLine = line
+  if (!lastLine.startsWith(COMPLETION_MARKER))
+    throw new Error(`the dump is cut short: its last line is not "${COMPLETION_MARKER}"`)
   for (const name of Object.keys(tables))
     if (!order.has(name)) throw new Error(`the dump has no table ${name}`)
   return { rows }

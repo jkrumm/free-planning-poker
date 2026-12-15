@@ -3,6 +3,9 @@
  * (`v1-fixture.seed.sql` holds its rows and how it was made). The tests run in order on one database: the dry run, two
  * applies, what the rows hold, then the API on the imported data.
  */
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { sql } from 'drizzle-orm'
 import { freePort, startTestDatabase, type TestDatabase, until } from 'basalt-server/test'
@@ -17,6 +20,7 @@ import {
   ImportRefused,
   type ImportOptions,
   type ImportReport,
+  ReplaceRefused,
   runImport,
 } from '../../src/jobs/import-v1/command.ts'
 import { TARGET_TABLES } from '../../src/jobs/import-v1/target.ts'
@@ -47,6 +51,8 @@ beforeAll(async () => {
     visitorKey: ENV.VISITOR_KEY,
     apply: false,
     allowOtherOrigins: false,
+    replace: false,
+    beta: false,
     now: NOW,
   }
 }, 60_000)
@@ -361,5 +367,200 @@ describe('the API over the imported database', () => {
     await expect(runImport({ ...options, apply: true })).rejects.toBeInstanceOf(ImportRefused)
     const allowed = await runImport({ ...options, allowOtherOrigins: true })
     expect(allowed.target.room.written).toBe(0)
+  })
+})
+
+const SCRIPT = new URL('../../scripts/import-v1.ts', import.meta.url).pathname
+
+describe('the replace import', () => {
+  let target: TestDatabase
+  let client: DbClient
+  let base: ImportOptions
+  let scratch: string
+
+  const q = (statement: ReturnType<typeof sql>) => query<Record<string, unknown>>(client, statement)
+  const fingerprint = async () => {
+    const out: Record<string, { rows: number; sum: string }> = {}
+    for (const table of [...TARGET_TABLES, 'room_snapshot']) {
+      const [row] = await query<{ n: number; sum: string }>(
+        client,
+        sql`
+        SELECT count(*)::int AS n, md5(coalesce(string_agg(t::text, ',' ORDER BY t::text), '')) AS sum
+        FROM ${sql.raw(`fpp.${table}`)} t`,
+      )
+      out[table] = { rows: Number(row?.n), sum: String(row?.sum) }
+    }
+    return out
+  }
+  const script = async (env: Record<string, string>, ...flags: string[]) => {
+    const child = Bun.spawn(
+      [
+        process.execPath,
+        SCRIPT,
+        '--dump',
+        DUMP,
+        '--report',
+        join(scratch, 'report.json'),
+        ...flags,
+      ],
+      {
+        env: { DATABASE_URL: target.url, VISITOR_KEY: ENV.VISITOR_KEY, ...env },
+        stdout: 'pipe',
+        stderr: 'pipe',
+      },
+    )
+    const [out, err, code] = await Promise.all([
+      new Response(child.stdout).text(),
+      new Response(child.stderr).text(),
+      child.exited,
+    ])
+    return { out, err, code }
+  }
+
+  beforeAll(async () => {
+    target = await startTestDatabase()
+    client = await prepare(target.url)
+    scratch = await mkdtemp(join(tmpdir(), 'import-v1-replace-'))
+    base = { ...options, databaseUrl: target.url, replace: true, beta: true }
+    // The beta's state: v9 rooms with their rounds, votes, snapshot, visitor days and daily rows. Room 1 has the id, and
+    // its address the number, of v1's first room.
+    await q(
+      sql`INSERT INTO fpp.room (id, name) OVERRIDING SYSTEM VALUE VALUES (1, 'beta-one'), (500, 'beta-two')`,
+    )
+    await q(sql`INSERT INTO fpp.room_slug (slug, room_id, kind, is_primary, release_at) VALUES
+      ('123456', 1, 'number', false, now() + interval '1 day'), ('beta-one', 1, 'name', true, now() + interval '1 day'),
+      ('654321', 500, 'number', true, now() + interval '1 day')`)
+    await q(sql`INSERT INTO fpp.topic (id, room_id, position, state) VALUES
+      ('01934e2a-0000-7000-8000-000000000001', 1, 1, 'done'), ('01934e2a-0000-7000-8000-000000000002', 500, 1, 'done')`)
+    await q(sql`INSERT INTO fpp.round (id, room_id, topic_id, no, attempt, deck, started_at, revealed_at, players, spectators,
+        distribution, consensus, auto_reveal) VALUES
+      ('01934e2a-0000-7000-8000-0000000000a1', 1, '01934e2a-0000-7000-8000-000000000001', 1, 1, '{}', now(), now(), 2, 0, '[]', true, false),
+      ('01934e2a-0000-7000-8000-0000000000a2', 500, '01934e2a-0000-7000-8000-000000000002', 1, 1, '{}', now(), now(), 1, 0, '[]', false, false)`)
+    await q(sql`INSERT INTO fpp.round_vote (round_id, seat, label, value) VALUES
+      ('01934e2a-0000-7000-8000-0000000000a1', 0, '5', 5), ('01934e2a-0000-7000-8000-0000000000a1', 1, '8', 8),
+      ('01934e2a-0000-7000-8000-0000000000a2', 0, '3', 3)`)
+    await q(
+      sql`INSERT INTO fpp.room_snapshot (room_id, epoch, updated_at, expires_at) VALUES (500, 1, now(), now() + interval '1 hour')`,
+    )
+    await q(sql`INSERT INTO fpp.visitor_day (day, visitor) VALUES
+      ('2026-11-19', decode(repeat('ab', 16), 'hex')), ('2026-12-01', decode(repeat('cd', 16), 'hex'))`)
+    await q(sql`INSERT INTO fpp.stat_daily (day, metric, dimension, value) VALUES
+      ('2026-12-01', 'rounds', '', 9), ('2025-11-03', 'rounds', '', 9), ('2026-12-01', 'page_views', 'GUIDE', 3)`)
+  }, 60_000)
+
+  afterAll(async () => {
+    await client?.close()
+    await target?.stop()
+    if (scratch) await rm(scratch, { recursive: true, force: true })
+  })
+
+  test('without FPP_BETA=1 it is refused with exit 2 naming the flag, and nothing changes', async () => {
+    const before = await fingerprint()
+    for (const flags of [['--replace'], ['--replace', '--apply']]) {
+      const refused = await script({}, ...flags)
+      expect(refused.code).toBe(2)
+      expect(refused.err).toContain('FPP_BETA')
+      expect(refused.err.trim().split('\n')).toHaveLength(1)
+    }
+    expect((await script({ FPP_BETA: '0' }, '--replace', '--apply')).code).toBe(2)
+    // oxlint-disable-next-line typescript/await-thenable -- bun's rejects matchers return a promise that its types call void
+    await expect(runImport({ ...base, beta: false, apply: true })).rejects.toBeInstanceOf(
+      ReplaceRefused,
+    )
+    expect(await fingerprint()).toEqual(before)
+  })
+
+  test('a dump that did not complete is refused in dry run and apply, and a replace deletes nothing', async () => {
+    const text = await Bun.file(DUMP).text()
+    const cut = text.slice(0, text.lastIndexOf('-- Dump completed'))
+    const before = await fingerprint()
+    for (const apply of [false, true]) {
+      // oxlint-disable-next-line typescript/await-thenable -- bun's rejects matchers return a promise that its types call void
+      await expect(
+        runImport({
+          ...base,
+          apply,
+          dump: { name: 'cut.sql', stream: () => new Blob([cut]).stream() },
+        }),
+      ).rejects.toThrow('cut short')
+    }
+    expect(await fingerprint()).toEqual(before)
+  })
+
+  test('a failure in the writes rolls the whole replace back to the state before', async () => {
+    const before = await fingerprint()
+    await q(sql`ALTER TABLE fpp.stat_daily ADD CONSTRAINT replace_boom CHECK (false) NOT VALID`)
+    try {
+      // oxlint-disable-next-line typescript/await-thenable -- bun's rejects matchers return a promise that its types call void
+      await expect(runImport({ ...base, apply: true })).rejects.toBeDefined()
+    } finally {
+      await q(sql`ALTER TABLE fpp.stat_daily DROP CONSTRAINT replace_boom`)
+    }
+    expect(await fingerprint()).toEqual(before)
+  })
+
+  test("apply with FPP_BETA=1 leaves exactly the fixture's rows, whatever the target held, and a dry run deletes nothing", async () => {
+    const before = await fingerprint()
+    expect(before['room']?.rows).toBe(2)
+    const dry = await runImport({ ...base, apply: false })
+    expect(dry.replace).toBe(true)
+    expect(Object.values(dry.deleted).every((n) => n === 0)).toBe(true)
+    expect(await fingerprint()).toEqual(before)
+
+    const ran = await script({ FPP_BETA: '1' }, '--replace', '--apply')
+    expect(ran.err).toBe('')
+    expect(ran.code).toBe(0)
+    const report = JSON.parse(await Bun.file(join(scratch, 'report.json')).text()) as ImportReport
+    expect(report.deleted).toEqual({
+      room_snapshot: 1,
+      round_vote: 3,
+      round: 2,
+      topic: 2,
+      room_slug: 3,
+      room: 2,
+      visitor_day: 2,
+      stat_daily: 3,
+    })
+    expect(ran.out).toMatch(/deleted\s+rows/)
+    // The script runs on the real clock, so the days `visitor_day` keeps differ from the fixture's present: all else is equal.
+    for (const table of TARGET_TABLES) {
+      expect(report.target[table].before).toBe(before[table]?.rows ?? -1)
+      expect(report.target[table].after).toBe(report.target[table].planned)
+      expect(report.target[table].written).toBe(report.target[table].planned)
+      if (table !== 'visitor_day')
+        expect(report.target[table].planned).toBe(dry.target[table].planned)
+    }
+    expect(report.target.room).toMatchObject({ planned: 13, after: 13 })
+    expect(report.skips).toEqual(dry.skips)
+    // Room 1 is v1's now, with v1's own addresses and no skip for its id or number.
+    expect(await q(sql`SELECT origin, name FROM fpp.room WHERE id = 1`)).toEqual([
+      { origin: 'v1', name: '123456' },
+    ])
+    expect(
+      await q(sql`SELECT count(*)::int AS n FROM fpp.room WHERE origin <> 'v1' OR id = 500`),
+    ).toEqual([{ n: 0 }])
+    expect(
+      await q(sql`SELECT room_id::int AS id FROM fpp.room_slug WHERE slug = '123456'`),
+    ).toEqual([{ id: 1 }])
+    expect(
+      report.skips.filter((skip) => skip.part === 'room' || skip.reason.includes('target')),
+    ).toEqual([])
+    expect(await q(sql`SELECT count(*)::int AS n FROM fpp.room_snapshot`)).toEqual([{ n: 0 }])
+    expect(
+      await q(sql`SELECT count(*)::int AS n FROM fpp.stat_daily WHERE day = '2026-12-01'`),
+    ).toEqual([{ n: 0 }])
+  })
+
+  test('a second replace apply leaves every table count and checksum equal', async () => {
+    const first = await runImport({ ...base, apply: true })
+    expect(first.deleted.room).toBe(13)
+    for (const table of TARGET_TABLES)
+      expect(first.target[table].after).toBe(first.target[table].planned)
+    const once = await fingerprint()
+    const second = await runImport({ ...base, apply: true })
+    expect(
+      TARGET_TABLES.map((table) => second.deleted[table as keyof typeof second.deleted]),
+    ).toEqual(TARGET_TABLES.map((table) => once[table]?.rows ?? -1))
+    expect(await fingerprint()).toEqual(once)
   })
 })

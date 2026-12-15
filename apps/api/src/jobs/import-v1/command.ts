@@ -2,13 +2,14 @@
  * The one-time import of v1 (docs/v9/ARCHITECTURE.md, Data model: What comes over from v1; Cutover, step 2): reads a
  * `mariadb-dump` of v1, plans its rows for v9 (`plan.ts`) and writes them in batched transactions. A dry run by
  * default: it reads the target and writes nothing. A second apply finds every row and changes none. A target that
- * holds rooms of another origin is refused unless `allowOtherOrigins`. Every statement runs through `guarded`
+ * holds rooms of another origin is refused unless `allowOtherOrigins`. `replace` (the beta host, refused without `beta`)
+ * empties every table of the schema and imports in one transaction, so a failure leaves the target as it was. Every statement runs through `guarded`
  * and waits out an outage with `retryWhileDown`; each batch is idempotent, so a retried one adds nothing twice.
  */
 import { errorLine } from 'basalt-server/lifecycle'
 import { Data, Duration, Effect, ManagedRuntime } from 'effect'
 import { databaseLayer } from '../../db/client.ts'
-import { guarded, retryWhileDown } from '../../db/resilience.ts'
+import { type DbError, guarded, retryWhileDown } from '../../db/resilience.ts'
 import { type DbServices, transact } from '../../db/run.ts'
 import { dumpStream } from '../../core/import-v1/dump.ts'
 import {
@@ -33,11 +34,17 @@ import {
   TARGET_TABLES,
   type TargetTable,
   upsertStats,
+  WIPE_ORDER,
+  type WipedTable,
+  wipeAll,
 } from './target.ts'
 import { readV1 } from '../../core/import-v1/v1-reader.ts'
 
 /** Rows per transaction; each batch stays far below Postgres's 65,535 parameters and `STATEMENT_TIMEOUT`. */
 const BATCH = { rooms: 1000, rounds: 1000, rows: 5000 } as const
+
+/** The replace transaction holds the whole import, which `STATEMENT_TIMEOUT` of one statement would cut and retry for ever. */
+const REPLACE_TIMEOUT = '10 minutes'
 
 export type ImportOptions = {
   /** The dump file (`Bun.file`); a name ending in `.gz` is gunzipped. */
@@ -50,6 +57,10 @@ export type ImportOptions = {
   readonly visitorKey: string
   readonly apply: boolean
   readonly allowOtherOrigins: boolean
+  /** Empty every table of the schema and import in one transaction; implies no other origin is left. */
+  readonly replace: boolean
+  /** The caller runs on the beta host (`FPP_BETA=1`); `replace` is refused without it. The script reads the environment. */
+  readonly beta: boolean
   /** The 13 months of `visitor_day` are counted back from this instant. */
   readonly now: Date
 }
@@ -65,6 +76,8 @@ export type TableCount = {
 
 export type ImportReport = {
   readonly mode: 'dry-run' | 'apply'
+  /** The run emptied the target first (`replace`). */
+  readonly replace: boolean
   readonly dump: string
   readonly at: string
   /** The first day kept in `visitor_day`; earlier v1 days are in `stat_daily` only. */
@@ -77,12 +90,17 @@ export type ImportReport = {
   /** Votes with a value that is no card of v1's deck: in `votes`, never in `card_votes`. */
   readonly votesOffDeck: number
   readonly target: Readonly<Record<TargetTable, TableCount>>
+  /** Replace only: rows deleted per table; zeros in a dry run and in an import that did not replace. */
+  readonly deleted: Readonly<Record<WipedTable, number>>
   readonly skips: readonly Skip[]
   readonly phases: readonly { readonly phase: string; readonly ms: number }[]
 }
 
 /** The target holds rooms of another origin, and the caller did not allow it. */
 export class ImportRefused extends Data.TaggedError('ImportRefused')<{ readonly rooms: number }> {}
+
+/** `replace` was asked for where `FPP_BETA=1` is not set. */
+export class ReplaceRefused extends Data.TaggedError('ReplaceRefused')<object> {}
 
 /** The dump could not be read: not a v1 dump, not in UTC, or cut short. */
 class DumpUnreadable extends Data.TaggedError('DumpUnreadable')<{
@@ -99,9 +117,15 @@ const batches = <T>(rows: readonly T[], size: number): T[][] => {
 /** A repository effect that waits out an outage: every batch is idempotent, so a retried one adds nothing twice. */
 const run = <A, E>(work: Effect.Effect<A, E, DbServices>) => retryWhileDown(guarded(work))
 
+/** The same for the one transaction of a replace. */
+const runReplace = <A, E>(work: Effect.Effect<A, E, DbServices>) =>
+  retryWhileDown(guarded(work, REPLACE_TIMEOUT))
+
 /** Drops from the plan what the target already gives to someone else, and says why. */
-const checkTarget = (plan: Plan, foreign: boolean) =>
+const checkTarget = (plan: Plan, foreign: boolean, emptied: boolean) =>
   Effect.gen(function* () {
+    // A replace empties the target first: nothing in it is held by anyone.
+    if (emptied) return plan
     const skips: Skip[] = []
     const taken = new Set<number>()
     if (foreign)
@@ -169,8 +193,9 @@ const importV1 = (options: ImportOptions) => {
         }),
       )
 
+    if (options.replace && !options.beta) return yield* new ReplaceRefused()
     const before = yield* run(countRows)
-    const foreign = yield* run(otherOriginRooms)
+    const foreign = options.replace ? 0 : yield* run(otherOriginRooms)
     if (foreign > 0 && !options.allowOtherOrigins)
       return yield* new ImportRefused({ rooms: foreign })
     const retained = yield* run(retainedFrom(options.now))
@@ -192,7 +217,7 @@ const importV1 = (options: ImportOptions) => {
         planImport(data, { retainedFrom: retained, visitorKey: options.visitorKey }),
       ),
     )
-    const plan = yield* timed('check target', checkTarget(planned, foreign > 0))
+    const plan = yield* timed('check target', checkTarget(planned, foreign > 0, options.replace))
 
     const written: Record<TargetTable, number> = {
       room: 0,
@@ -203,36 +228,43 @@ const importV1 = (options: ImportOptions) => {
       visitor_day: 0,
       stat_daily: 0,
     }
-    if (options.apply) {
+    const deleted = Object.fromEntries(WIPE_ORDER.map((table) => [table, 0])) as Record<
+      WipedTable,
+      number
+    >
+    // A replace writes inside one transaction that its caller retries as a whole; otherwise each batch is its own.
+    const batch = <A, E>(
+      work: Effect.Effect<A, E, DbServices>,
+    ): Effect.Effect<A, E | DbError, DbServices> => (options.replace ? work : run(transact(work)))
+    const single = <A, E>(
+      work: Effect.Effect<A, E, DbServices>,
+    ): Effect.Effect<A, E | DbError, DbServices> => (options.replace ? work : run(work))
+    const writes = Effect.gen(function* () {
       yield* timed(
         'write rooms and addresses',
         Effect.gen(function* () {
           const slugsOf = Map.groupBy(plan.slugs, (slug) => slug.roomId)
-          for (const batch of batches(plan.rooms, BATCH.rooms)) {
-            const slugs = batch.flatMap((room) => slugsOf.get(room.id) ?? [])
-            const [rooms, addresses] = yield* run(
-              transact(
-                Effect.gen(function* () {
-                  return [yield* insertRooms(batch), yield* insertAddresses(slugs)] as const
-                }),
-              ),
+          for (const part of batches(plan.rooms, BATCH.rooms)) {
+            const slugs = part.flatMap((room) => slugsOf.get(room.id) ?? [])
+            const [rooms, addresses] = yield* batch(
+              Effect.gen(function* () {
+                return [yield* insertRooms(part), yield* insertAddresses(slugs)] as const
+              }),
             )
             written.room += rooms
             written.room_slug += addresses
           }
-          yield* run(advanceRoomIds)
+          yield* single(advanceRoomIds)
         }),
       )
       yield* timed(
         'write topics and rounds',
         Effect.gen(function* () {
-          for (const batch of batches(plan.rounds, BATCH.rounds)) {
-            const [topics, rounds] = yield* run(
-              transact(
-                Effect.gen(function* () {
-                  return [yield* insertTopics(batch), yield* insertRounds(batch)] as const
-                }),
-              ),
+          for (const part of batches(plan.rounds, BATCH.rounds)) {
+            const [topics, rounds] = yield* batch(
+              Effect.gen(function* () {
+                return [yield* insertTopics(part), yield* insertRounds(part)] as const
+              }),
             )
             written.topic += topics
             written.round += rounds
@@ -242,18 +274,30 @@ const importV1 = (options: ImportOptions) => {
       yield* timed(
         'write visitor days',
         Effect.gen(function* () {
-          for (const batch of batches(plan.visitorDays, BATCH.rows))
-            written.visitor_day += yield* run(insertVisitorDays(batch))
+          for (const part of batches(plan.visitorDays, BATCH.rows))
+            written.visitor_day += yield* single(insertVisitorDays(part))
         }),
       )
       yield* timed(
         'write daily statistics',
         Effect.gen(function* () {
-          for (const batch of batches(plan.stats, BATCH.rows))
-            written.stat_daily += yield* run(upsertStats(batch))
+          for (const part of batches(plan.stats, BATCH.rows))
+            written.stat_daily += yield* single(upsertStats(part))
         }),
       )
-    }
+    })
+    if (options.apply && options.replace)
+      yield* runReplace(
+        transact(
+          Effect.gen(function* () {
+            // A retry of the transaction starts the counts again.
+            for (const table of TARGET_TABLES) written[table] = 0
+            Object.assign(deleted, yield* timed('delete', wipeAll))
+            yield* writes
+          }),
+        ),
+      )
+    else if (options.apply) yield* writes
     const after = yield* run(countRows)
 
     const planCount: Record<TargetTable, number> = {
@@ -278,6 +322,7 @@ const importV1 = (options: ImportOptions) => {
     ) as Record<TargetTable, TableCount>
     return {
       mode: options.apply ? 'apply' : 'dry-run',
+      replace: options.replace,
       dump: options.dump.name ?? '',
       at: options.now.toISOString(),
       retainedFrom: retained,
@@ -286,6 +331,7 @@ const importV1 = (options: ImportOptions) => {
       estimationsNotVotes: data.notVotes,
       votesOffDeck: plan.offDeckVotes,
       target,
+      deleted,
       skips: plan.skips.toSorted(
         (a, b) => a.table.localeCompare(b.table) || a.id - b.id || a.part.localeCompare(b.part),
       ),
@@ -294,7 +340,7 @@ const importV1 = (options: ImportOptions) => {
   })
 }
 
-/** Runs the import on its own pool of two, closed when it ends. Rejects with `ImportRefused`, `DumpUnreadable` or a defect. */
+/** Runs the import on its own pool of two, closed when it ends. Rejects with `ImportRefused`, `ReplaceRefused`, `DumpUnreadable` or a defect. */
 export function runImport(options: ImportOptions): Promise<ImportReport> {
   const runtime = ManagedRuntime.make(databaseLayer({ url: options.databaseUrl, max: 2 }))
   return runtime.runPromise(importV1(options)).finally(() => runtime.dispose())
@@ -320,6 +366,13 @@ export function formatReport(report: ImportReport): string {
       const count = report.target[table]
       return `${table.padEnd(16)}${pad(count.planned, 10)}${pad(count.written, 10)}${pad(count.before, 10)}${pad(count.after, 10)}`
     }),
+    ...(report.mode === 'apply' && report.replace
+      ? [
+          '',
+          `${'deleted'.padEnd(16)}${pad('rows', 10)}`,
+          ...WIPE_ORDER.map((table) => `${table.padEnd(16)}${pad(report.deleted[table], 10)}`),
+        ]
+      : []),
     '',
     `skipped: ${report.skips.length}`,
     ...report.skips.map((skip) => `  ${skip.table} ${skip.id} ${skip.part}: ${skip.reason}`),
