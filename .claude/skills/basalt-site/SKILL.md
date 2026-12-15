@@ -1,6 +1,6 @@
 ---
 name: basalt-site
-description: Build a content site on Astro with basalt-ui: set it up with `init --profile site`, pick the page type (landing, guide or article, docs on Starlight), add an island only where a part needs one, and verify a static page ships no script.
+description: Build a content site on Astro with basalt-ui: set it up with `init --profile site`, pick the page type (landing, guide or article, docs), add an island only where a part needs one, and verify a static page ships no script.
 when_to_use: Any edit to an .astro, .tsx or .css file under a basalt-ui site root, fixes included; also when adding basalt-ui or Starlight to an Astro site, or a build names a part outside an island. Not for other sites or reports (/dataviz).
 ---
 
@@ -17,9 +17,9 @@ Procedure only. The law is the `basalt-site` and `basalt-tokens` rules; parts an
 - **Landing, product or campaign page**: the `basalt-landing` skill, which takes it from the brief to the reviewed render and names the part for each section.
 - **Guide**: an MDX file in a `guides` collection and one `[...slug].astro`: `SiteArticle`, `SiteNav` as its `nav`, `siteMdxComponents(labels)`, `SitePager` from the collection order.
 - **Article, blog post**: a `posts` collection in `SiteArticle`; the list is `SitePostList`. **Changelog**: `SiteChangelog` over release rows.
-- **Docs with a sidebar and search**: Starlight through `basalt-ui/starlight.css` (`docs/astro.md`, section Starlight).
+- **Docs**: `SiteArticle` pages with `siteDocsNav` (`docs/astro.md`, section Docs).
 - **A table or chart inside MDX**: the tags `basalt-ui/astro/mdx/DataTable.astro` and `Chart.astro`; they choose their directive by `load` and take `locale`. A table only scanned is `SiteDataTable` ([site-data-table](node_modules/basalt-ui/docs/site-data-table.md)), not a hand-built `<table>`.
-- **Charts on a page**: `Sparkline`, `StatCard`, `BarList` take no directive. A chart kind takes `client:only="react"` (cartesian: or `client:visible` + `initialSize` at a known size): one island per page.
+- **Charts on a page**: `Sparkline`, `StatCard`, `BarList` take no directive. A chart kind takes `client:only="react"` (cartesian: or `client:visible` + `initialSize` at a known size, else blank until hydrated): one island per page.
 
 Keep every label in `src/lib/site.ts` and pass it as props. Pass a node to a part as a named slot (`<Fragment slot="meta">`), never as JSX inside an object prop: the build fails on that. Notes, tags, projects, about, feed, share image: `references/content.md`.
 

@@ -25,9 +25,9 @@ A tag filter is one prerendered page per tag, never script: `getStaticPaths` ove
 
 ## Sitemap, feed, share image
 
-basalt writes neither the sitemap nor the feed:
+basalt writes no feed:
 
-- **Sitemap**: `@astrojs/sitemap` in `integrations`, with `site` in `astro.config`.
+- **Sitemap**: `@astrojs/sitemap` in `integrations`, with `site` in `astro.config`. `basaltAstro()` then writes `/sitemap.xml`; `doctor` fails a site without `site`, the package or `crawl`.
 - **Feed**: `@astrojs/rss` in `src/pages/rss.xml.ts`, `rss({ title, description, site, items })` over the same collections.
 - **Share image**: `basaltAstro({ shareImages: true })` with `satori` and `@resvg/resvg-js` installed; `<SiteHead />` names the file. It needs `site`; options in `docs/astro.md`.
 - **`@astrojs/mdx`** is yours to install: `init` does not.

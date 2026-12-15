@@ -21,6 +21,8 @@ A content page is static HTML from `basalt-ui/static`, and JavaScript is an isla
 
 ## Words and layout
 
+- A heading in a words module names the thing in at most 6 words, with no period or second clause; no string has a "Not X. Y." turn, an "at your fingertips" metaphor or a filler word such as "seamless". [lint:site-copy]
+- A label is sentence case, `text-sm font-medium text-muted-foreground`; never an eyebrow, capitals with widened tracking, above a heading. [lint:no-eyebrow]
 - Every visible word and accessible name is a prop the page passes from the site's own words; a part never brings its copy, and the MDX parts take theirs through `siteMdxComponents(labels)`. [type:SiteMdxLabels] [type:SiteHeaderProps]
 - Key layout on the container (`@narrow:`, `@regular:`, `@wide:`), never on a viewport prefix such as `md:`. [lint:viewport-keyed]
 - A figure or date goes through `createFormat({ locale })`; never `Intl`, `toFixed` or `toLocaleString`. [lint:format-home]
@@ -28,7 +30,7 @@ A content page is static HTML from `basalt-ui/static`, and JavaScript is an isla
 
 not guarded:
 
-- Posture follows the page kind. A guide, article, docs or legal page keeps restraint. A page whose job is to persuade (landing, product, feature, campaign) takes full commitment, inside the tokens, the budgets, contrast, both color schemes and reduced motion; its recipe is the `basalt-landing` skill's. A page type is a recipe in the `basalt-site` skill: a guide or article in `SiteArticle`, docs on Starlight through `basalt-ui/starlight.css`.
+- Posture follows the page kind. A guide, article, docs or legal page keeps restraint. A page whose job is to persuade (landing, product, feature, campaign) takes full commitment, inside the tokens, the budgets, contrast, both color schemes and reduced motion; its recipe is the `basalt-landing` skill's. A page type is a recipe in the `basalt-site` skill: a guide or article in `SiteArticle`, docs in `SiteArticle` with `siteDocsNav`.
 - The hydration ladder: `client:visible` below the fold, `client:idle` above it, `client:load` only for a first tap, `client:only="react"` only for a part that measures its box, with a fallback of its height. `client:interaction` for a server-rendered picture a visitor may reach for: it hydrates on the first pointer, focus or touch.
 - One `BasaltProvider` per island, never around a page; parts that share state live in one island.
 - Keep `prefetch: false` while a page must ship no module script: Starlight turns prefetch on for every page.

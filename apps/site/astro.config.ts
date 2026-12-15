@@ -4,7 +4,6 @@ import sitemap from '@astrojs/sitemap'
 import { basaltAstro, basaltShiki } from 'basalt-ui/astro'
 import { defineConfig } from 'astro/config'
 import { edgeHeaders } from './src/integrations/headers.ts'
-import { edgeRedirects } from './src/integrations/redirects.ts'
 import { searchIndex } from './src/integrations/search-index.ts'
 import { socialImages } from './src/integrations/social-images.ts'
 import { join } from 'node:path'
@@ -12,6 +11,7 @@ import figures from './src/data/figures.json'
 import { readContentIndex, readEntryDate } from './src/lib/content-index.ts'
 import { reportRoot } from './src/lib/content-root.ts'
 import { modifiedOn } from './src/lib/modified-on.ts'
+import { blocked } from './src/lib/robots.ts'
 import { siteOrigin } from './src/lib/site.ts'
 import { sitemapOptions } from './src/lib/sitemap.ts'
 import { resolveTarget } from './src/lib/target.ts'
@@ -50,6 +50,9 @@ export default defineConfig({
     // Beta prefetches same-origin pages at moderate eagerness, never prerender. The other apps and the lab sit behind this
     // origin, so their paths are excluded. Production sends no rules (lib/headers.ts sets the header on beta only).
     basaltAstro({
+      // robots.txt: every known crawler allowed but the other apps' paths, and the sitemap index named. llms.txt stays
+      // src/pages/llms.txt.ts (drafts and twins, lib/llms.ts); no Markdown twins here.
+      crawl: { disallow: blocked },
       markdown: { copyLabel: strings.code.copy, copiedLabel: strings.code.copied },
       speculation:
         target === 'beta'
@@ -63,8 +66,6 @@ export default defineConfig({
     searchIndex(),
     // _headers for Workers static assets: noindex on every path of the beta build, and on the twins and llms.txt of production (docs/shipping.md, Site).
     edgeHeaders(target),
-    // _redirects for Workers static assets: /sitemap.xml to the sitemap index, a 301 on both builds (src/lib/redirects.ts).
-    edgeRedirects(),
   ],
   i18n: {
     // The landing page's addresses (src/data/landing-languages.ts).
