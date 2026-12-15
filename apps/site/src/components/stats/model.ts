@@ -28,6 +28,9 @@ export function change(fraction: number | null): string | undefined {
     : format.percent(fraction, { signed: true, maximumFractionDigits: 0 })
 }
 
+/** The cards of the dashboard's top row, in order: the three counted for this week, then the tables open now. */
+export const topFigures = ['votes', 'estimatorsNew', 'rounds', 'tablesOpen'] as const
+
 const DAY_MS = 86_400_000
 
 /**

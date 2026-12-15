@@ -21,14 +21,13 @@ describe.each(fixtureOutputs)('statistics page from the fixture snapshot, build 
     const figures = [
       format.number(totals.rounds),
       format.number(totals.votes),
-      format.number(totals.roomsCreated),
       format.number(totals.consensusRounds),
       percent(consensusRate ?? 0),
       format.number(tablesOpen),
       format.number(Math.max(...snapshot.tablesOpenByDay.map((one) => one.peak))),
-      ...(['rounds', 'votes', 'roomsCreated'] as const).flatMap((metric) => [
-        format.number(weekOverWeek.current[metric]),
-        change(weekOverWeek.change[metric]) ?? '',
+      ...(['rounds', 'votes', 'estimatorsNew'] as const).flatMap((metric) => [
+        format.number(weekOverWeek.current[metric] ?? 0),
+        change(weekOverWeek.change[metric] ?? null) ?? '',
       ]),
     ]
     expect(figures.filter((figure) => !text.includes(figure))).toEqual([])
@@ -47,13 +46,12 @@ describe.each(fixtureOutputs)('statistics page from the fixture snapshot, build 
     const text = await visible()
     expect(text).not.toContain('teams had played')
     expect(text).not.toContain('asks once for fresh figures')
-    const titles = [
-      'Tables open now',
-      'Rounds this week',
-      'Votes this week',
-      'Rooms created this week',
-    ]
-    expect(titles.filter((title) => !text.includes(title))).toEqual([])
+    // Votes, new users, rounds, then the tables open: the order of the cards on the first screen.
+    const titles = ['Votes this week', 'New users this week', 'Rounds this week', 'Tables open now']
+    const places = titles.map((title) => text.indexOf(title))
+    expect(places.filter((place) => place < 0)).toEqual([])
+    expect(places).toEqual(places.toSorted((a, b) => a - b))
+    expect(text).not.toContain('Rooms created this week')
     // The time of the figures is printed once, beside the heading.
     expect(text.split(readAt(snapshot.computedAt))).toHaveLength(2)
   })

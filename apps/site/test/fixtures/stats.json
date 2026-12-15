@@ -1209,19 +1209,22 @@
       "to": "2026-12-02",
       "rounds": 612,
       "votes": 2987,
-      "roomsCreated": 118
+      "roomsCreated": 118,
+      "estimatorsNew": 264
     },
     "previous": {
       "from": "2026-11-23",
       "to": "2026-11-25",
       "rounds": 544,
       "votes": 3120,
-      "roomsCreated": 118
+      "roomsCreated": 118,
+      "estimatorsNew": 240
     },
     "change": {
       "rounds": 0.125,
       "votes": -0.04262820512820513,
-      "roomsCreated": 0
+      "roomsCreated": 0,
+      "estimatorsNew": 0.1
     }
   }
 }
