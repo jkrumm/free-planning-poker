@@ -12,10 +12,10 @@
   "dependencies": {
     "@astrojs/mdx": "8.1.6",
     "@astrojs/react": "7.1.10",
-    "@astrojs/rss": "4.0.19",
+    "@astrojs/rss": "4.0.20",
     "@astrojs/sitemap": "3.7.6",
-    "@fontsource/inter": "5.3.0",
-    "@fontsource/noto-sans-sc": "5.3.0",
+    "@fontsource/inter": "5.3.1",
+    "@fontsource/noto-sans-sc": "5.3.2",
     "@fpp/room-core": "workspace:*",
     "@fpp/table": "workspace:*",
     "@fpp/telemetry": "workspace:*",
