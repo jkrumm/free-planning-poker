@@ -103,13 +103,14 @@ const c = col<Row>()
 const noRowSheet = () => undefined
 
 /**
- * The two columns in letters: the card is a small card and a count (57 px with "×4"), the names take the rest. The two
- * stay under the narrowest result panel (345 px), so the table never scrolls sideways while its names wrap.
+ * The two columns in letters: the card is a small card and a count (57 px with "×4"), the names take the rest. The
+ * list scrolls sideways once its box is narrower than the columns' sum (`phone: 'scroll'`, 88 + 216 = 304 px), and
+ * the narrowest box it stands in is the landing page's card at 336 px, the room's at 326: keep the sum under it.
  */
 const CARD = 8
-const NAMES = 28
+const NAMES = 24
 /** As many letters of a name as a line of the names' column holds on average. */
-const LINE = { first: 34, more: 34 }
+const LINE = { first: 27, more: 27 }
 
 /**
  * Who voted what: one row per played card, low to high. The row starts with a bar (the people who should talk, a
