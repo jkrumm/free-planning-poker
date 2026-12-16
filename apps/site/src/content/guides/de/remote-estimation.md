@@ -74,9 +74,9 @@ Remote Schätzen scheitert, wenn alle nebenbei anderes tun oder eine Person das 
 Eine Live-Sitzung braucht eine Stunde, die alle schaffen. Gibt es keine, hilft auch ein gemeinsamer Raum nicht. Teilt das Schätzen nach Regionen auf, jedes Team bemisst seine eigenen Themen, oder lasst die Entwickler schriftlich im Tracker kommentieren und klärt es in der nächsten gemeinsamen Zeit.
 ## Nach dem Call
 
-Die Zusammenfassung listet jedes Thema mit Endwert, Streuung, Rundenzahl und Dauer der Runden auf. Kopiere sie als Markdown oder exportiere sie als CSV und trag die Werte in deinen Tracker ein: Der Raum schreibt nichts dorthin zurück. Die Themen bleiben beim Raum, ein geparktes ist nächste Woche noch da.
+Die Zusammenfassung listet jedes Thema mit Endwert, Streuung, Rundenzahl und Dauer. Kopiere sie als Markdown oder CSV in deinen Tracker: Der Raum schreibt nichts zurück. Die Themen bleiben beim Raum, ein geparktes ist nächste Woche noch da.
 
-Ziehen sich die Sitzungen, schau in die Auswertung des Raums. Sie zeigt die typische Streuung und die mittlere Zeit (Median) bis zum Aufdecken. Eine große Streuung bei vielen Themen ist ein Grund zu prüfen, wie die Beschreibungen verfasst sind.
+Ziehen sich die Sitzungen, zeigt die Auswertung des Raums die typische Streuung und den Median bis zum Aufdecken. Streuen viele Themen stark, prüf die Beschreibungen.
 
 ## Quellen
 
