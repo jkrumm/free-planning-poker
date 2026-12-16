@@ -15,7 +15,7 @@ const versions = LANDING_LANGUAGES.filter((language) => shown.includes(language.
 
 {
   versions.length > 1 && (
-    <nav aria-label={frameWords(current).languages} class="font-sans text-sm text-muted-foreground" data-languages data-pagefind-ignore>
+    <nav aria-label={frameWords(current).languages} class="font-sans text-sm text-muted-foreground [&_[aria-current=page]]:font-medium [&_[aria-current=page]]:text-foreground" data-languages data-pagefind-ignore>
       <ul class="m-0 flex list-none flex-wrap gap-x-4 gap-y-2 p-0">
         {versions.map(({ locale, tag, name }) => (
           <li>
@@ -24,7 +24,6 @@ const versions = LANDING_LANGUAGES.filter((language) => shown.includes(language.
               hreflang={tag}
               lang={tag}
               aria-current={locale === current ? 'page' : undefined}
-              class="aria-[current=page]:font-medium aria-[current=page]:text-foreground"
             >
               {name}
             </a>
