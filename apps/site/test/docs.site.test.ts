@@ -37,7 +37,7 @@ const headWords = (html: string) =>
 
 /** The five values of the search's `type` filter, and the built pages each one holds. */
 const searchTypes = {
-  docs: (file: string) => file.startsWith('docs/') && file !== 'docs/search.html',
+  docs: (file: string) => file.startsWith('docs/'),
   guide: (file: string) => file === 'guide.html' || file.startsWith('guides/'),
   blog: (file: string) => file.startsWith('blog/'),
   glossary: (file: string) => file.startsWith('glossary/'),
@@ -101,7 +101,6 @@ describe.each(realOutputs)('documentation, build %s', (output) => {
       expect(index).toContain(`href="/docs/${slug}"`)
       const html = await readText(root, `docs/${slug}.html`)
       expect(html).toContain('aria-label="More pages"')
-      expect(html).toContain('action="/docs/search"')
     }
   })
 
@@ -156,11 +155,6 @@ describe.each(realOutputs)('documentation, build %s', (output) => {
     const used = slugs.map((slug) => readFileSync(join(content, `${slug}.md`), 'utf8')).join('')
     for (const name of readdirSync(join(import.meta.dir, '../public/docs/img')))
       expect(used).toContain(`/docs/img/${name}`)
-  })
-
-  test('the search page is kept out of every index and of the sitemap', async () => {
-    expect(await readText(root, 'docs/search.html')).toContain('content="noindex, nofollow"')
-    expect(await readText(root, 'sitemap-0.xml')).not.toContain('/docs/search')
   })
 
   test('only the search runtime and the index are shipped from Pagefind', async () => {

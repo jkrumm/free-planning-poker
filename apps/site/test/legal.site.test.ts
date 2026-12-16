@@ -166,7 +166,7 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
   })
 
   // JSON-LD blocks are data, not scripts (scripts.ts), so a page with structured data still has none.
-  test('only the contact, statistics, landing, documentation search and article pages carry a script of their own', async () => {
+  test('only the contact, statistics, landing and article pages carry a script of their own', async () => {
     const withScript: string[] = []
     const withArticleScript: string[] = []
     const articles: string[] = []
@@ -180,7 +180,9 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
           !found.includes(UMAMI_SCRIPT_SRC) &&
           // basalt-ui's theme boot and head script are on every page (look.site.test.ts).
           !found.includes('data-theme') &&
-          !found.includes('basalt:scheme'),
+          !found.includes('basalt:scheme') &&
+          // The header search's island, on every page but the landing pages (search.site.test.ts).
+          !(!landingFile.test(page) && !page.startsWith('lab/') && isSearchIsland(found)),
       )
       // An article's one script counts article_cta (src/scripts/article-cta.ts).
       const rest = own.filter((found) => !found.includes('/_astro/article-frame.astro_'))
@@ -196,6 +198,6 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
         .filter((page) => !page.startsWith('lab/'))
         .filter((page) => page === 'index.html' || !landingFile.test(page))
         .toSorted(),
-    ).toEqual(['analytics.html', 'contact.html', 'docs/search.html', 'index.html'])
+    ).toEqual(['analytics.html', 'contact.html', 'index.html'])
   })
 })

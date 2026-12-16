@@ -13,10 +13,7 @@ describe.each(allOutputs)('llms.txt, build %s', (output) => {
   test('lists every content page the build serves, the guide included, and nothing else', async () => {
     const root = outputRoot(output)
     const served = (await listFiles(root))
-      // The documentation's search page is noindex and holds no content of its own.
-      .filter(
-        (file) => (contentPage.test(file) && file !== 'docs/search.html') || file === 'guide.html',
-      )
+      .filter((file) => contentPage.test(file) || file === 'guide.html')
       .map((file) => `${origin}/${file.replace(/\.html$/, '')}`)
     const listed = listedAddresses(await readText(root, 'llms.txt'))
     expect(listed.toSorted()).toEqual(served.toSorted())
