@@ -11,6 +11,8 @@ export type ArticleInput = {
   images: string[]
   published: Date
   updated?: Date | undefined
+  /** BCP 47 tag of the page's language; named in the block only when it is not English. */
+  language?: string | undefined
 }
 
 export type ArticleData = {
@@ -18,6 +20,7 @@ export type ArticleData = {
   '@type': 'Article'
   headline: string
   description: string
+  inLanguage?: string
   mainEntityOfPage: string
   image: string[]
   datePublished: string
@@ -32,6 +35,7 @@ export function article(input: ArticleInput): ArticleData {
     '@type': 'Article',
     headline: input.headline,
     description: input.description,
+    ...(input.language && input.language !== 'en' ? { inLanguage: input.language } : {}),
     mainEntityOfPage: input.url,
     image: input.images,
     datePublished: input.published.toISOString(),

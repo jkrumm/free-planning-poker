@@ -1,0 +1,36 @@
+---
+import { LANDING_LANGUAGES } from '../data/landing-languages.ts'
+import { canonicalPath } from '../lib/canonical.ts'
+import { target } from '../lib/target.ts'
+import { localeOfPath, localePath, shownLocales, withoutLocale } from '../lib/translations.ts'
+import { frameWords } from '../strings.frame.ts'
+
+// The versions of this page that this build has, each under its language's own name. A page in one language draws nothing.
+const path = canonicalPath(Astro.url.pathname)
+const current = localeOfPath(path)
+const page = withoutLocale(path)
+const shown = shownLocales(page, target)
+const versions = LANDING_LANGUAGES.filter((language) => shown.includes(language.locale))
+---
+
+{
+  versions.length > 1 && (
+    <nav aria-label={frameWords(current).languages} class="font-sans text-sm text-muted-foreground" data-languages data-pagefind-ignore>
+      <ul class="m-0 flex list-none flex-wrap gap-x-4 gap-y-2 p-0">
+        {versions.map(({ locale, tag, name }) => (
+          <li>
+            <a
+              href={localePath(locale, page)}
+              hreflang={tag}
+              lang={tag}
+              aria-current={locale === current ? 'page' : undefined}
+              class="aria-[current=page]:font-medium aria-[current=page]:text-foreground"
+            >
+              {name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}

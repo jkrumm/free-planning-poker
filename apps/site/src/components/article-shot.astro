@@ -1,13 +1,15 @@
 ---
 import { SitePicture } from 'basalt-ui/static'
 import { figureSizes, figureSrc, type FigureId } from '../lib/figures.ts'
-import { strings } from '../strings.en.ts'
+import { localeOfPath } from '../lib/translations.ts'
+import { frameWords } from '../strings.frame.ts'
 
 interface Props {
   id: FigureId
 }
 
 const { id } = Astro.props
+const strings = frameWords(localeOfPath(Astro.url.pathname))
 const { width, height } = figureSizes[id]
 const file = (scheme: 'light' | 'dark') => ({ src: figureSrc(id, scheme), width, height })
 // A picture of the real room in both schemes: the page's scheme shows one file and only that file is fetched. The alt names

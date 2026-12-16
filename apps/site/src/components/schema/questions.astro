@@ -1,6 +1,7 @@
 ---
 import { SiteQuestionList } from 'basalt-ui/static'
-import { strings } from '../../strings.en.ts'
+import { localeOfPath } from '../../lib/translations.ts'
+import { frameWords } from '../../strings.frame.ts'
 import { faqPage, type QuestionInput } from './faq-page.ts'
 import { jsonLd } from './json-ld.ts'
 
@@ -17,6 +18,7 @@ interface Props {
   classes?: { section?: string; title?: string; list?: string }
 }
 
+const strings = frameWords(localeOfPath(Astro.url.pathname))
 const { questions, list = 'definitions', title = strings.questionsHeading, classes = {} } = Astro.props
 ---
 

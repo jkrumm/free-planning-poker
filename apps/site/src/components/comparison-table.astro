@@ -1,7 +1,8 @@
 ---
 import type { VsData } from '../lib/entry-schema.ts'
 import { sourceLabel } from '../lib/vs.ts'
-import { strings } from '../strings.en.ts'
+import { localeOfPath } from '../lib/translations.ts'
+import { frameWords } from '../strings.frame.ts'
 
 interface Props {
   tool: VsData['tool']
@@ -9,6 +10,7 @@ interface Props {
 }
 
 const { tool, facts } = Astro.props
+const strings = frameWords(localeOfPath(Astro.url.pathname))
 const isoDay = (date: Date) => date.toISOString().slice(0, 10)
 const ahead = { them: tool.name, us: strings.vs.ourName, even: strings.vs.even }
 // `data-wide`: from 80 rem SiteArticle lets the table take the width of the empty rail beside the text.

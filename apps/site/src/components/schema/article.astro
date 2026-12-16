@@ -1,6 +1,8 @@
 ---
 import { canonicalPath } from '../../lib/canonical.ts'
+import { landingLanguage } from '../../lib/landing.ts'
 import { articleImagePaths } from '../../lib/social.ts'
+import { localeOfPath } from '../../lib/translations.ts'
 import { article } from './article.ts'
 import { jsonLd } from './json-ld.ts'
 
@@ -19,6 +21,7 @@ const data = article({
   images: articleImagePaths(Astro.url.pathname).map((path) => new URL(path, Astro.site).href),
   published,
   updated,
+  language: landingLanguage(localeOfPath(Astro.url.pathname)).tag,
 })
 ---
 
