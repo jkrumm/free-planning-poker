@@ -225,3 +225,43 @@ test('the cohort grid is drawn from the one history read', async ({ page }) => {
   await expect(grid).toBeVisible()
   expect(asked.filter((path) => path === '/api/stats/history')).toHaveLength(1)
 })
+
+/** How far from grey the most colourful drawn fill of a card is, 0 to 255, and how many fills were read. */
+async function colourOf(page: Page, island: string): Promise<{ marks: number; chroma: number }> {
+  return page.locator(`[data-stats="${island}"] svg`).evaluateAll((drawings) => {
+    const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+    let marks = 0
+    let chroma = 0
+    for (const node of drawings.flatMap((drawing) => [...drawing.querySelectorAll('rect, path')])) {
+      const fill = getComputedStyle(node).fill
+      if (canvas === null || fill === 'none' || fill.startsWith('url(')) continue
+      // A canvas reads every colour notation the browser computes, `color(srgb …)` of a mix included.
+      canvas.clearRect(0, 0, 1, 1)
+      canvas.fillStyle = fill
+      canvas.fillRect(0, 0, 1, 1)
+      const [red = 0, green = 0, blue = 0, alpha = 0] = canvas.getImageData(0, 0, 1, 1).data
+      if (alpha < 8) continue
+      marks += 1
+      chroma = Math.max(chroma, Math.max(red, green, blue) - Math.min(red, green, blue))
+    }
+    return { marks, chroma }
+  })
+}
+
+test('a chart that separates nothing draws in neutral ink, one that separates keeps its colours', async ({
+  page,
+}) => {
+  await serve(
+    page,
+    (route) => route.fulfill({ json: fixture }),
+    'fixture-production',
+    (route) => route.fulfill({ json: history }),
+  )
+  await readAll(page)
+  for (const island of ['cards', 'when', 'cohorts']) {
+    await expect.poll(async () => (await colourOf(page, island)).marks, island).toBeGreaterThan(5)
+    // The muted ink of the token sheet is a warm or cool grey; the chart colours are far past this.
+    expect((await colourOf(page, island)).chroma, island).toBeLessThan(30)
+  }
+  await expect.poll(async () => (await colourOf(page, 'history')).chroma).toBeGreaterThan(50)
+})
