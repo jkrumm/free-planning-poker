@@ -10,7 +10,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { LANDING_LANGUAGES } from '../src/data/landing-languages.ts'
 import { landing } from '../src/strings.landing.en.ts'
-import { outputRoot, readText, realOutputs } from './output.ts'
+import { islands, outputRoot, readText, realOutputs } from './output.ts'
 
 const vsDir = join(import.meta.dir, '..', 'src', 'content', 'vs')
 
@@ -36,8 +36,6 @@ const textOf = (html: string) =>
     .replace(/\s+/g, ' ')
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-const islands = (html: string) =>
-  [...html.matchAll(/<astro-island\b[\s\S]*?<\/astro-island>/gi)].map((m) => m[0])
 const { title: featuresTitle, text: featuresText, more, ...tiles } = landing.features
 
 describe.each(realOutputs)('the landing page, build %s', (output) => {
