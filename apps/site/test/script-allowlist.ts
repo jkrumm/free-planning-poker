@@ -1,7 +1,7 @@
 import { BEFORE_SEND_GLOBAL, UMAMI_SCRIPT_SRC } from '@fpp/telemetry/umami-script'
 import { LANDING_LANGUAGES } from '../src/data/landing-languages.ts'
 import { labLandings } from '../src/lib/lab.ts'
-import type { AllowedScript } from './scripts.ts'
+import { idleDirective, islandElement, type AllowedScript } from './scripts.ts'
 
 // The site ships no JavaScript of its own beyond what is listed here. An entry names a script or an emitted file and says
 // why it must exist. An inline script is matched by its text, a script with a src by its tag.
@@ -172,12 +172,12 @@ export const allowlist: readonly AllowedScript[] = [
       'v9-site-legal: sends the contact form as JSON to POST /api/contact and shows the typed answer in place. Without it the form is a plain HTML form post. Astro inlines the bundle into the page (src/scripts/contact-form.ts); nothing else in the site may carry one.',
   },
   {
-    match: '.html: <script>(function(){function e(t){"@babel/helpers - typeof"',
+    match: `.html: ${islandElement}`,
     reason:
       "v9-site-stats, rock-fpp-search-b: Astro's astro-island element, which hydrates one island from the props written beside it. On every page with an island: all English pages (the header's search) and the landing pages.",
   },
   {
-    match: '.html: <script>(function(){let e=(e,t)=>{let n=async()=>{await(await e())()}',
+    match: `.html: ${idleDirective}`,
     reason:
       "rock-fpp-search-b: Astro's client:idle directive, inlined on every page with the header's search: it hydrates that island once the page is idle, so that the palette's shortcut works before the reader has touched the button.",
   },

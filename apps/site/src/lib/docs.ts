@@ -16,7 +16,3 @@ export function neighbours<E extends { id: string }>(
   if (at === -1) return { previous: undefined, next: undefined }
   return { previous: ordered[at - 1], next: ordered[at + 1] }
 }
-
-/** The search page's address, and the entry id no documentation page may take. */
-export const searchId = 'search'
-export const searchPath = `/docs/${searchId}`
