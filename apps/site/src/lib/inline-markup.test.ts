@@ -16,9 +16,15 @@ test('a link keeps its fragment and an external or anchor link stays as it is', 
 
 test('every other character is escaped, a script included', () => {
   expect(inlineMarkup('a <script>alert("x")</script> & b', 'en', 'production')).toBe(
-    'a &lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; b',
+    'a &lt;script&gt;alert("x")&lt;/script&gt; &amp; b',
   )
   expect(inlineMarkup('`<b>`', 'en', 'production')).toBe('<code>&lt;b&gt;</code>')
+})
+
+test('a localhost address is a link too, for the self-hosting page', () => {
+  expect(inlineMarkup('[x](http://localhost:7740/room)', 'en', 'production')).toBe(
+    '<a href="http://localhost:7740/room">x</a>',
+  )
 })
 
 test('a link to any other scheme throws', () => {
