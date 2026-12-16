@@ -839,9 +839,9 @@ describe('traceparent', () => {
     sockets.last.open()
     sockets.last.serve(welcomeFrame(room.view(0), 1, 'token-1'))
     void client.send(vote(room.round().id))
-    const [, , traceId, parentId] = String(sockets.last.commands()[0]!['traceparent']).split('-')
-    expect(traceId).not.toBe('0'.repeat(32))
-    expect(parentId).not.toBe('0'.repeat(16))
+    expect(sockets.last.commands()[0]!['traceparent']).toBe(
+      `00-${'0'.repeat(31)}1-${'0'.repeat(15)}1-01`,
+    )
   })
 })
 
