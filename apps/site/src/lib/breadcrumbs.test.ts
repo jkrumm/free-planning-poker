@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test'
+import { article } from '../strings.frame.de.ts'
 import { breadcrumbs } from './breadcrumbs.ts'
 
 test('the home page has no trail', () => {
@@ -36,4 +37,13 @@ test('a section index page is named like the section', () => {
 
 test('a nesting that is no section fails the build', () => {
   expect(() => breadcrumbs('/nowhere/page', 'Page')).toThrow('no section named nowhere')
+})
+
+test('a German page has a German trail below /de', () => {
+  expect(breadcrumbs('/de/guides/decks.html', 'Kartensätze', article, 'de')).toEqual([
+    { name: 'Startseite', path: '/de' },
+    { name: 'Leitfäden', path: '/de/guides' },
+    { name: 'Kartensätze', path: '/de/guides/decks' },
+  ])
+  expect(breadcrumbs('/de', 'Startseite', article, 'de')).toEqual([])
 })
