@@ -9,7 +9,6 @@ import type { AllowedScript } from './scripts.ts'
 // every emitted file below is fetched by that loader only once its island is in view (e2e/site checks it).
 const islandChunks = [
   'figures',
-  'weeks',
   'cards',
   'when',
   'history',

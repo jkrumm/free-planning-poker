@@ -19,11 +19,6 @@ export const statsStrings = {
     spark: 'Most tables open at once on each day of the last 30 days',
   },
   comparison: { change: 'against last week' },
-  weeks: {
-    text: 'Rounds per week',
-    sub: 'Last 52 weeks',
-    series: 'Rounds',
-  },
   history: {
     text: 'History',
     sub: 'Per working day, with the running total',
@@ -49,14 +44,6 @@ export const statsStrings = {
     rooms: 'Returning rooms',
     empty: 'No returning users yet.',
     failed: 'The retention could not be read.',
-  },
-  returning: {
-    text: 'Returning share per week',
-    sub: 'Share of the week’s users who had played before',
-    series: 'Returning users',
-    axis: 'Share of users',
-    empty: 'No weeks yet.',
-    failed: 'The weekly share could not be read.',
   },
   cohorts: {
     text: 'Users still voting',

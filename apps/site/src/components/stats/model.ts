@@ -174,18 +174,6 @@ export function retentionRows(days: StatsHistory['days'], reduced: boolean): Ret
   })
 }
 
-/** One week of the returning share: the Monday it starts on, and the share of its users who came back. */
-export type ReturningShareRow = { date: Date; share: number | null }
-
-/** The share of each week's users who had played before, week to date; a week with no users is a gap, never a zero. */
-export function returningShareRows(weeks: StatsHistory['weeks']): ReturningShareRow[] {
-  const first = Date.parse(weeks.from)
-  return weeks.estimatorsWtd.map((users, index) => ({
-    date: new Date(first + index * 7 * DAY_MS),
-    share: users === 0 ? null : (weeks.estimatorsWtdReturning[index] ?? 0) / users,
-  }))
-}
-
 /** One cell of the cohort grid: the share of a month's new users who voted `later` months after their own. */
 export type CohortCell = {
   /** The cohort, `YYYY-MM`: the month the users first voted in. */

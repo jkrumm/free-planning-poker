@@ -1,6 +1,8 @@
 title: "/analytics drops two charts the owner found empty: rounds per week (the history already draws rounds) and the weekly returning share"
 kind: feature
 seat: { role: lead }
+issue: 7368
+outcome: done
 after: [ an-page-figures ]
 facts:
   why: |-

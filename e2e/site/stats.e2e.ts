@@ -14,7 +14,7 @@ const fixture = JSON.parse(
 ) as Answer
 
 const snapshotDate = 'Figures from Nov 30, 2026, 08:15 UTC'
-const islands = ['figures', 'history', 'retention', 'cohorts', 'weeks', 'cards', 'when']
+const islands = ['figures', 'history', 'retention', 'cohorts', 'cards', 'when']
 const chunk = (name: string) => (path: string) =>
   path.startsWith(`/_astro/${name}.`) && path.endsWith('.js')
 
@@ -55,7 +55,7 @@ test('no script of an island is requested before the island is visible', async (
   await page.waitForLoadState('networkidle')
   // Each island by the file its element names: the build cuts other chunks of the same name (basalt-ui's card words).
   expect(asked).not.toContain('/api/stats/history')
-  for (const name of ['history', 'retention', 'cohorts', 'weeks', 'cards', 'when']) {
+  for (const name of ['history', 'retention', 'cohorts', 'cards', 'when']) {
     const island = page.locator(`astro-island:has([data-stats="${name}"])`)
     const file = await island.getAttribute('component-url')
     expect(file, name).toContain(`/_astro/${name}.`)
@@ -201,7 +201,6 @@ test('the retention switch is on by default, flips in place and shares the one h
   await readAll(page)
   const card = page.locator('[data-stats="retention"]')
   await expect(card).toContainText('Returning users and rooms')
-  await expect(card).toContainText('Returning share per week')
   const reduce = card.getByRole('switch', { name: 'Reduce after 30 days of inactivity' })
   await expect(reduce).toBeChecked()
   await reduce.click()
