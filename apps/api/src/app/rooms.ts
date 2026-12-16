@@ -375,7 +375,10 @@ export function postgresRooms(deps: RoomsDeps): {
           ),
         )
         return Result.isSuccess(probe) ? ('ok' as const) : ('degraded' as const)
-      }),
+      }).pipe(
+        // The probe runs about every 4.5 s and made 82.6 % of the service's spans: its SQL exports none.
+        Effect.withTracerEnabled(false),
+      ),
     )
 
   const remembered = () => ({ known: known.size, touched: touched.size })
