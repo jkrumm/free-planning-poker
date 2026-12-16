@@ -5,7 +5,7 @@
  * exported. Every name comes from `@fpp/telemetry`.
  */
 import type { RuntimeEvent, RuntimeTelemetry } from '@fpp/room-core/server'
-import { EVENT, NAMESPACE, SERVICE, type EventName } from '@fpp/telemetry/names'
+import { EVENT, METRIC_LABELS, NAMESPACE, SERVICE, type EventName } from '@fpp/telemetry/names'
 import {
   createServerTelemetry,
   dropErrorMessages,
@@ -54,6 +54,7 @@ export function telemetryOptions(env: Env): TelemetryOptions | undefined {
     hostName: '',
     endpoint: env.otlpEndpoint,
     spanProcessors: [scrubErrors],
+    metricLabels: METRIC_LABELS,
   }
 }
 

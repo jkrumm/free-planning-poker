@@ -204,6 +204,7 @@ describe('the content of what the API exports', () => {
       endpoint: 'http://127.0.0.1:4318',
       // The one that takes a failed span's error message off (span-errors.test.ts).
       spanProcessors: [expect.anything()],
+      metricLabels: METRIC_LABELS,
     })
     expect(telemetryOptions(env)).toBeUndefined()
   })
@@ -222,7 +223,7 @@ describe('the content of what the API exports', () => {
   test('every metric of Measurement is exported, with fixed enums as its only labels', async () => {
     const names = new Set(exported.metrics.map((point) => point.name))
     for (const metric of Object.values(METRIC)) expect(names).toContain(metric.name)
-    // The recording applies no view, so a label the facade did not drop would show here.
+    // The recording applies no view, so a label a call site built outside METRIC_LABELS would show here.
     for (const point of exported.metrics) {
       const allowed: readonly string[] = METRIC_LABELS[point.name as keyof typeof METRIC_LABELS]
       for (const key of Object.keys(point.attributes)) expect(allowed).toContain(key)
