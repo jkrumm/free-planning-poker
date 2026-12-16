@@ -4,7 +4,6 @@ import { statsStrings as words } from '../../strings.stats.en.ts'
 import type { Stats } from './contract.ts'
 import { useStats } from './live.ts'
 import { format, votesByDeck, type CardVotes, type DeckVotes } from './model.ts'
-import { seriesColor } from './series.ts'
 import './stats.css'
 
 export type CardsSnapshot = Pick<Stats, 'computedAt' | 'cards'>
@@ -25,7 +24,6 @@ const cardsChart =
           mark: 'bar',
           key: 'votes',
           label: words.cards.series,
-          color: seriesColor,
           y: (row: CardVotes) => row.votes,
         },
       ]}

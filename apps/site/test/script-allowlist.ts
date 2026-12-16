@@ -32,7 +32,7 @@ const islandChunks = [
   'motion',
   // The card head's control slot (`filterSlot`), which the history's metric tabs and the retention switch are drawn
   // through: its renderers, the popups they can open and the calendar it loads lazily for a date control.
-  'filter-slot',
+  'chart-card',
   'filter-set-census',
   'popup-position',
   'calendar',

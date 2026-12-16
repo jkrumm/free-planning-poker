@@ -4,7 +4,6 @@ import { statsStrings as words } from '../../strings.stats.en.ts'
 import type { Stats } from './contract.ts'
 import { useStats } from './live.ts'
 import { format } from './model.ts'
-import { seriesColor } from './series.ts'
 
 export type WhenSnapshot = Pick<Stats, 'computedAt' | 'heatmap'>
 
@@ -26,7 +25,6 @@ const heatmapChart =
       x={{ value: hourOf, order: hours }}
       y={{ value: weekdayOf, order: words.weekdays }}
       value={roundsOf}
-      color={seriesColor}
       format={(rounds) => format.number(rounds)}
       tooltip={{ valueLabel: words.heatmap.value }}
     />

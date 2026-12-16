@@ -11,7 +11,6 @@ import {
   percent,
   type CohortCell,
 } from './model.ts'
-import { seriesColor } from './series.ts'
 import './stats.css'
 
 const monthOf = (cell: CohortCell) => cell.cohort
@@ -39,7 +38,6 @@ const cohortChart =
       x={{ value: laterOf, order: later, ticks: later }}
       y={{ value: monthOf, order: rows, format: monthLabel }}
       value={shareOf}
-      color={seriesColor}
       domain={share}
       format={percent}
       tooltip={{
