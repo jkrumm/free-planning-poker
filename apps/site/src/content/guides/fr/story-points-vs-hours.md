@@ -40,8 +40,6 @@ C’est ce qui fait marcher la conversation : une personne expérimentée et un
 
 « Un point vaut huit heures » a l’air d’une commodité sans conséquence. Mountain Goat Software y voit une erreur : pour un développeur rapide, un point peut représenter 2 heures, pour un débutant 8, et pour l’équipe entière 3,2 ([Mountain Goat Software](https://www.mountaingoatsoftware.com/blog/dont-equate-story-points-to-hours)). Dès qu’un point vaut un nombre d’heures, l’estimation dépend de nouveau de la personne qui fait le travail, et les points ne sont plus que des heures avec un arrondi en plus.
 
-La relation entre points et heures est une dispersion de valeurs, pas un facteur unique.
-
 ## Scrum n’exige ni l’un ni l’autre
 
 Le [Scrum Guide](https://scrumguides.org/scrum-guide.html) ne mentionne pas les story points. Il dit que les développeurs qui feront le travail sont responsables du dimensionnement. Il décrit aussi le découpage des éléments choisis en tâches d’un jour ou moins pendant la planification de sprint. C’est une façon de planifier le travail, pas une règle sur l’unité d’estimation du backlog.

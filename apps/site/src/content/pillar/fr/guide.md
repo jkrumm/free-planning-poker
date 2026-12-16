@@ -140,7 +140,7 @@ Une salle accueille jusqu’à 30 joueurs, avec des spectateurs à côté de la 
 
 Les preuves sont modestes. Dans une [étude d’un projet logiciel](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058), publiée en 2008, la moitié des tâches ont été estimées au planning poker. Les estimations convenues par le groupe étaient moins optimistes et plus justes que la moyenne des estimations individuelles des mêmes personnes. Des experts qui estimaient seuls d’autres tâches du projet ont atteint une justesse comparable.
 
-La même étude a constaté que ces tâches ont demandé plus d’effort, leurs changements étant plus complexes, peut-être à cause de ce que la discussion avait fait remonter.
+La même étude a constaté que ces tâches ont demandé plus d’effort.
 
 ## Sources
 
