@@ -2,36 +2,38 @@ Words are written and cut before layout, because a layout built first gets fille
 
 ## Lengths
 
-- **Headline**: at most 12 words, two lines at 1440. It says what the visitor gets, in their words.
-- **Subline**: at most 25 words. It names what only this product does, or how.
-- **Section heading**: at most 8 words. **Section text**: at most 40 words. **An answer** in the questions: at most 40 words.
+- **Headline**: at most 7 words, two lines at 1440. It says what the visitor gets, in their words.
+- **Subline**: at most 15 words. It names what only this product does, or how.
+- **Section heading**: at most 6 words. **Section text**: at most 30 words. **An answer** in the questions: at most 30 words.
+- **The page**: at most 450 prose words. Aim at no more than 80 in any 900 px window; the hard gate is 150 per window and 450 per page. `basalt-ui shot` writes both to `metrics.json` `pages[].words`, and the landing rubric caps a page that goes over the 150 or the 450 limit.
 - **Actions**: a verb and its object ("Open a room", "Copy the prompt"), the same words in the hero and the close.
 
-## Headings are claims
+## Headings name the thing
 
-A heading states what the visitor gets or what is true, never a category.
+A heading is a product noun or a fact in at most 6 words, never a sentence, never a category, never a quantifier ("Every part working", "at a glance", "everything you need").
 
-| Category (refused) | Claim                                             |
-| ------------------ | ------------------------------------------------- |
-| Features           | Every page your app needs is already built        |
-| Why us             | Your agent's next page fails lint before it ships |
-| Integrations       | Works with the tracker you already have           |
-| Pricing            | Free, with no account and no limit on rooms       |
-| Security           | Your stories leave the room when the session ends |
+| Refused            | Names the thing |
+| ------------------ | --------------- |
+| Features           | Mobile ready    |
+| Why us             | Open source     |
+| Integrations       | Works with Jira |
+| Pricing            | Free            |
+| Every part working | Parts           |
 
 ## The swap test
 
-Put a competitor's name in front of every headline, subline and heading. If the competitor could sign it unchanged, it says nothing: rewrite it around what only this product has (the brief's promise). "Build faster with beautiful components" passes for every library; "Your agent's next page fails lint before it ships" passes for one.
+For the headline and subline only, put a competitor's name in front of each. If the competitor could sign it unchanged, it says nothing: rewrite it around what only this product has (the brief's promise). "Build faster with beautiful components" passes for every library.
 
-## The evidence rule
+## Shown, not stated
 
-Every claim has its proof beside it in the same section: a number with its source, a name, code, a transcript or a rendered part. A claim with nothing beside it is cut, not softened. A number is generated at build time from the package, the repository or a committed snapshot, with its source on the page; a typed count goes stale on the next release.
+A claim that a picture or a live part beside it already shows is not written. The page has no figure strip. A number appears only where a reader's decision needs it, generated at build time from the package, the repository or a committed snapshot, never typed.
 
 ## Cut
 
 - Words that describe instead of show: "powerful", "seamless", "modern", "beautiful", "robust", "effortless", "next-generation", "revolutionize", "unlock", "supercharge", "game-changing".
 - A sentence that repeats the heading, a heading that repeats the headline, a subline that starts with the product's name.
-- A small mono label above every heading, and numbered section markers (01, 02, 03).
+- The shape "Not X. Y." and second-person metaphors ("under your thumb", "at your fingertips"): `basalt/site-copy` finds them.
+- A small mono label above every heading (`basalt/no-eyebrow` finds it), and numbered section markers (01, 02, 03).
 - Questions nobody asks: each question in the list is an objection from the brief.
 
 ## Record

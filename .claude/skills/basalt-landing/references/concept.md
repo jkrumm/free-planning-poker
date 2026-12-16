@@ -1,8 +1,8 @@
 The concept forces a choice before the build. Without it the page is the first idea, and the first idea is everyone's. It goes under `## Concept` in the page's record (`docs/design/landing.md` for the home page).
 
-## Three theses
+## One thesis, or three for variants
 
-A thesis is one claim the whole page argues, taken from the brief's promise and proof objects. Write three. They differ in two things:
+A thesis is one claim the whole page argues, taken from the brief's promise and proof objects. Write one. Write three only when the user asked for variants; then they differ in two things:
 
 1. **What they claim**: three different reasons to choose the product (what it already does, what it prevents, what it costs you), not one claim in three wordings.
 2. **How the first screen is composed**: where the product sits, how large, and which element is the bold one.
@@ -50,4 +50,4 @@ An ASCII first screen at 1440 (about 72 characters wide) and at 390 (about 28), 
 
 ## Choosing
 
-Pick the thesis whose first screen shows the strongest proof object the product has today, and write the reason in one line. Keep the other two in the file: they are the next round's variants. Build two or three only when the user asked for variants: each at its own route (`/lab/a`, `/lab/b`), chosen by the blind pairwise test in `references/critique.md`, never by your own preference.
+Pick the thesis whose first screen shows the strongest proof object the product has today, and write the reason in one line. With variants, build each at its own route (`/lab/a`, `/lab/b`); the owner picks among those that clear the floor (the critique reference).

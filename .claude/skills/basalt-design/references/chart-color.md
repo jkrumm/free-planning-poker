@@ -2,6 +2,12 @@
 
 Neutral by default, one accent, one status hue. Series colors come from the app's series file; the code is step 2 of the `basalt-charts` skill.
 
+## Color separates
+
+- A lone series draws in neutral ink: leave `color` out of a one-series chart and it takes the muted ink. The accent marks the answer (a bar series' `highlight`) and the rest stays in ink.
+- A pair from the series file goes on each of several series a reader must tell apart; an explicit `color` always wins over the neutral default.
+- The shipped series colors are muted hues, calmer in dark than in light, and the first stays the accent.
+
 ## The accent
 
 - The accent marks the one series or mark class the question is about. A second series in the accent needs a second meaning named in a word on the surface (the legend or the card's context line, beyond `DESIGN.md`); otherwise it takes an ink step. One measure drawn at two grains (a heat ramp and its detail zone, a running total and its daily bars) counts as two classes.
