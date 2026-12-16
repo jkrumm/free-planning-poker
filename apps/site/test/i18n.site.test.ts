@@ -85,10 +85,22 @@ describe('a build with German published', () => {
     ['de', `${origin}/de`],
     ['x-default', `${origin}/`],
   ]
+  // The static pages German has words for (src/strings.pages.de.ts) name their two versions as the landing page does.
+  const staticPages = ['about', 'contact', 'self-hosting']
+  const setOfStatic = (page: string) => [
+    ['en', `${origin}/${page}`],
+    ['de', `${origin}/de/${page}`],
+    ['x-default', `${origin}/${page}`],
+  ]
+  const expectedAlternates = (file: string) => {
+    if (['index.html', 'de.html'].includes(file)) return set
+    const page = staticPages.find((name) => [`${name}.html`, `de/${name}.html`].includes(file))
+    return page === undefined ? [] : setOfStatic(page)
+  }
 
-  test('the two versions name each other and x-default; no other page names any', async () => {
+  test('the versions of a page name each other and x-default; no other page names any', async () => {
     for (const { file, html } of await pages('fixture-production'))
-      expect(alternatesIn(html), file).toEqual(['index.html', 'de.html'].includes(file) ? set : [])
+      expect(alternatesIn(html), file).toEqual(expectedAlternates(file))
   })
 
   test('og:locale:alternate names the other published versions, as hreflang does', async () => {
@@ -113,8 +125,17 @@ describe('a build with German published', () => {
     const withLinks = urls.filter((url) => url.links.length > 0)
     expect(
       withLinks.map((url) => url.loc.replace(/\/$/, '')).toSorted((a, b) => a.localeCompare(b)),
-    ).toEqual([origin, `${origin}/de`])
-    for (const url of withLinks) expect(url.links).toEqual(set)
+    ).toEqual(
+      [
+        origin,
+        `${origin}/de`,
+        ...staticPages.flatMap((page) => [`${origin}/${page}`, `${origin}/de/${page}`]),
+      ].toSorted((a, b) => a.localeCompare(b)),
+    )
+    for (const url of withLinks) {
+      const page = staticPages.find((name) => url.loc.endsWith(`/${name}`))
+      expect(url.links, url.loc).toEqual(page === undefined ? set : setOfStatic(page))
+    }
     expect(urls.filter((url) => /\/(?:es|fr|zh|pt-br)$/.test(url.loc))).toEqual([])
   })
 
