@@ -113,7 +113,7 @@ describe.each(fixtureOutputs)('statistics page from the fixture snapshot, build 
 })
 
 describe.each(fixtureOutputs)('retention on the statistics page, build %s', (output) => {
-  test('the retention island is in the HTML as two loading cards, with no figure of its own', async () => {
+  test('the retention island is in the HTML as a loading card, with no figure of its own', async () => {
     const page = await readText(outputRoot(output), 'analytics.html')
     expect(page).toContain('data-stats="retention"')
     const text = textOf(page.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' '))

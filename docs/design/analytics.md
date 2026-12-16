@@ -2,7 +2,7 @@
 
 - **Who opens it:** someone deciding whether the tool is used: a visitor, a journalist, the owner.
 - **Question:** is Free Planning Poker in use right now, and how much?
-- **Figures that answer it:** this week's votes, new users and rounds against last week's same working days, then the tables open now; the consensus rate, rounds per week, votes per card and the hours teams play explain them.
+- **Figures that answer it:** this week's votes, new users and rounds against last week's same working days, then the tables open now; the consensus rate, votes per card and the hours teams play explain them.
 
 Layout, refresh and the week-over-week rule: `../site-stats.md`. No prose above the figures and no section headings: each card's title names what it shows.
 
