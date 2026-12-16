@@ -39,6 +39,10 @@ test('every allowlist entry names its page and gives a reason', () => {
     '_astro/react.',
     '_astro/react-dom.',
     '_astro/motion.',
+    '_astro/filter-slot.',
+    '_astro/filter-set-census.',
+    '_astro/popup-position.',
+    '_astro/calendar.',
     ...[
       'game',
       'shot',

@@ -1,8 +1,8 @@
-import { useState } from 'react'
 import type { BoxSlot } from 'basalt-ui'
 import { CartesianChart, ChartCard } from 'basalt-ui/charts'
-import { Segmented } from 'basalt-ui/ui/segmented'
+import { filterSlot, spec, useLocalControl } from 'basalt-ui/controls'
 import { statsStrings as words } from '../../strings.stats.en.ts'
+import { useControlValue } from './card-control.ts'
 import { useHistory } from './live.ts'
 import {
   format,
@@ -66,23 +66,23 @@ const historyChart =
 /** One metric a day, with its average and its running total on the right axis, from the first day of the history. */
 export function History() {
   const { state, retry } = useHistory()
-  const [metric, setMetric] = useState<HistoryMetric>('votes')
+  const control = useLocalControl<HistoryMetric>('votes', {
+    key: 'metric',
+    kind: 'enum',
+    options,
+  })
+  const metric = useControlValue(control)
   const rows = state.status === 'ready' ? historyRows(state.history.days, metric) : []
   const first = rows[0]
   const last = rows.at(-1)
   return (
-    <div className="flex w-full flex-col gap-4" data-stats="history">
-      <Segmented
-        aria-label={words.history.metric}
-        options={options}
-        value={metric}
-        onValueChange={setMetric}
-      />
+    <div className="w-full" data-stats="history">
       <ChartCard
         headingLevel={2}
         title={words.history.text}
         subtitle={words.history.sub}
         height="tall"
+        controls={filterSlot([spec(control, words.history.metric, { as: 'segmented' })])}
         phase={
           state.status === 'ready'
             ? 'ready'

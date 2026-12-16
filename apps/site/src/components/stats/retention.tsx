@@ -1,8 +1,8 @@
-import { useState } from 'react'
 import type { BoxSlot } from 'basalt-ui'
 import { CartesianChart, ChartCard } from 'basalt-ui/charts'
-import { Switch } from 'basalt-ui/ui/switch'
+import { filterSlot, spec, useLocalControl } from 'basalt-ui/controls'
 import { statsStrings as words } from '../../strings.stats.en.ts'
+import { useControlValue } from './card-control.ts'
 import { useHistory, type HistoryState } from './live.ts'
 import { format, retentionRows, type RetentionRow } from './model.ts'
 import { roomsColor, seriesColor } from './series.ts'
@@ -59,20 +59,18 @@ const retentionChart =
  */
 export function Retention() {
   const { state, retry } = useHistory()
-  const [reduced, setReduced] = useState(true)
+  const control = useLocalControl(true, { key: 'reduce', kind: 'boolean' })
+  const reduced = useControlValue(control)
   const ready = state.status === 'ready'
   const rows = ready ? retentionRows(state.history.days, reduced) : []
   return (
-    <div className="flex w-full flex-col gap-4" data-stats="retention">
-      <label className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-        <Switch checked={reduced} onCheckedChange={setReduced} />
-        {words.retention.reduce}
-      </label>
+    <div className="w-full" data-stats="retention">
       <ChartCard
         headingLevel={2}
         title={words.retention.text}
         subtitle={words.retention.sub}
         height="tall"
+        controls={filterSlot([spec(control, words.retention.reduce)])}
         phase={phaseOf(state, retry, words.retention.failed)}
         empty={ready && rows.length === 0 ? { cause: words.retention.empty } : null}
         chart={retentionChart(rows)}
