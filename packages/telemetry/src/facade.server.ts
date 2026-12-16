@@ -17,7 +17,6 @@ import {
   SeverityNumber,
   SpanStatusCode,
   trace,
-  type Attributes,
   type Context,
 } from '@opentelemetry/api'
 import { W3CTraceContextPropagator } from '@opentelemetry/core'
@@ -26,7 +25,6 @@ import {
   ATTR,
   EVENT,
   METRIC,
-  METRIC_LABELS,
   SPAN,
   type AttrKey,
   type EventName,
@@ -92,17 +90,6 @@ const WARNING_EVENTS: ReadonlySet<EventName> = new Set([EVENT.ROOM_LOST])
 
 const MS_BUCKETS = [1, 2, 5, 10, 25, 50, 100, 250, 500, 1000, 2500]
 const SEAT_BUCKETS = [1, 2, 3, 5, 8, 10, 15, 20]
-
-type MetricName = keyof typeof METRIC_LABELS
-
-/**
- * The attributes a metric may carry, and no other: a stray label never reaches a series. This sits in the facade, not
- * in an SDK view, because the SDK is basalt-server's.
- */
-function labelsOf(metric: MetricName, attrs: Attributes): Attributes {
-  const allowed: readonly string[] = METRIC_LABELS[metric]
-  return Object.fromEntries(Object.entries(attrs).filter(([key]) => allowed.includes(key)))
-}
 
 /** What a finished span holds of an error: its status and the exception events a tracer recorded on it. */
 type EndedSpan = {
@@ -240,24 +227,17 @@ export function createServerTelemetry(config: ServerTelemetryConfig): ServerTele
       outcome = result.ok ? 'ack' : result.reason === 'internal' ? 'internal' : 'nack'
       if (!result.ok) {
         span.setAttribute(ATTR.NACK_REASON, result.reason)
-        if (result.reason !== 'internal')
-          rejected.add(
-            1,
-            labelsOf(METRIC.COMMAND_REJECTED.name, { [ATTR.NACK_REASON]: result.reason }),
-          )
+        if (result.reason !== 'internal') rejected.add(1, { [ATTR.NACK_REASON]: result.reason })
       }
     } finally {
       active = outer
       span.setAttribute(ATTR.COMMAND_OUTCOME, outcome)
       if (outcome === 'internal') span.setStatus({ code: SpanStatusCode.ERROR })
       span.end()
-      commandDuration.record(
-        performance.now() - began,
-        labelsOf(METRIC.COMMAND_DURATION.name, {
-          [ATTR.COMMAND_TYPE]: info.type,
-          [ATTR.COMMAND_OUTCOME]: outcome,
-        }),
-      )
+      commandDuration.record(performance.now() - began, {
+        [ATTR.COMMAND_TYPE]: info.type,
+        [ATTR.COMMAND_OUTCOME]: outcome,
+      })
     }
   }
 
@@ -272,10 +252,8 @@ export function createServerTelemetry(config: ServerTelemetryConfig): ServerTele
         fanoutDuration.record(performance.now() - began)
       }
     },
-    rejected: (reason) =>
-      rejected.add(1, labelsOf(METRIC.COMMAND_REJECTED.name, { [ATTR.NACK_REASON]: reason })),
-    closed: (code) =>
-      closed.add(1, labelsOf(METRIC.WS_CLOSED.name, { [ATTR.CLOSE_CODE]: String(code) })),
+    rejected: (reason) => rejected.add(1, { [ATTR.NACK_REASON]: reason }),
+    closed: (code) => closed.add(1, { [ATTR.CLOSE_CODE]: String(code) }),
     resumed: () => resumed.add(1),
     numbersExhausted: () => exhausted.add(1),
     roomEnded: (seats) => roomSeats.record(seats),
