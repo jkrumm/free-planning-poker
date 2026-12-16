@@ -15,8 +15,11 @@ import { alternatesOf, landingLanguage } from '../lib/landing.ts'
 import { shownSections } from '../lib/entries.ts'
 import { donationUrl } from '../lib/site.ts'
 import { socialImagePath, socialImageSize } from '../lib/social.ts'
+import { target } from '../lib/target.ts'
+import { localeOfPath, localePath } from '../lib/translations.ts'
 import { umamiTags } from '../lib/umami.ts'
 import { strings, type ChromeStrings } from '../strings.en.ts'
+import { frameWords } from '../strings.frame.ts'
 
 interface Props {
   /** The page's own title; the home page passes none and gets the site title. */
@@ -36,35 +39,38 @@ interface Props {
   landing?: boolean
   /** A page with its own frame: an article (basalt-ui's SiteArticle), an index of cards (components/index-frame.astro), the documentation index or the analytics dashboard brings its own width, gutters and prose, as the landing blocks do. */
   article?: boolean
-  /** The language of a landing page version; every other page is English. */
+  /** The page's language; without one, the language of its path. */
   locale?: LandingLocale
-  /** The words of the header, the footer and the head, in that language. */
+  /** The words of the header, the footer and the head; without them, the frame words of the language (a landing page passes its own). */
   chrome?: ChromeStrings
 }
 
-const { title, description, draft = false, noindex = false, landing = false, article = false, locale = 'en', chrome = strings } = Astro.props
+const path = canonicalPath(Astro.url.pathname)
+const { title, description, draft = false, noindex = false, landing = false, article = false, locale = localeOfPath(path), chrome = frameWords(locale) } = Astro.props
 const language = landingLanguage(locale)
-const pageTitle = title ? strings.titlePrefix + title : chrome.homeTitle
+const pageTitle = title ? frameWords(locale).titlePrefix + title : chrome.homeTitle
 // A page's published versions name one another (lib/landing.ts, alternatesOf); a page in one language names none.
 const alternates = Object.fromEntries(
-  (noindex || draft ? [] : alternatesOf(canonicalPath(Astro.url.pathname))).map(({ hreflang, href }) => [hreflang, href]),
+  (noindex || draft ? [] : alternatesOf(path)).map(({ hreflang, href }) => [hreflang, href]),
 )
-const canonical = new URL(canonicalPath(Astro.url.pathname), Astro.site).href
+const canonical = new URL(path, Astro.site).href
 const robots = draft || noindex ? 'noindex, nofollow' : 'index, follow'
 // social-images.ts writes the file at the end of the build, from this page's og:title and og:description.
 const socialImage = new URL(socialImagePath(Astro.url.pathname), Astro.site).href
 // A page that is kept out of every index has no trail to show.
-const crumbs = noindex || draft || landing ? [] : breadcrumbs(Astro.url.pathname, title ?? pageTitle)
+const crumbs = noindex || draft || landing ? [] : breadcrumbs(path, title ?? pageTitle, frameWords(locale), locale)
 // The files are in public/; a browser asks the origin root for favicon.ico whatever the page says (test/favicon.site.test.ts).
 const icons = { ico: '/favicon.ico', svg: '/favicon.svg', appleTouch: '/apple-touch-icon.png', manifest: '/site.webmanifest' }
 const year = new Date().getFullYear()
 // /blog, /docs and /vs exist only while this build shows an entry of them (src/pages/blog, the generic [section] route), so the
-// header and the footer link them on the same condition.
+// header and the footer link them on the same condition. A translated page links them too: in its language, else in English.
 const visible = await shownSections()
-// The feed exists while /blog does (pages/blog/[feed].xml.ts), so the head names it on the same condition.
-const feed = new URL('/blog/rss.xml', Astro.site).href
-const links = headerLinks(visible, canonicalPath(Astro.url.pathname), chrome)
-const groups = footerGroups(visible, donationUrl, chrome)
+// The feed exists while /blog does (pages/blog/[feed].xml.ts), so the head names it on the same condition: the feed of the
+// page's language once that has a post, else the English one.
+const feedLocale = locale !== 'en' && (await shownSections(locale)).blog ? locale : 'en'
+const feed = new URL(localePath(feedLocale, '/blog/rss.xml'), Astro.site).href
+const links = headerLinks(visible, path, chrome, locale, target)
+const groups = footerGroups(visible, donationUrl, chrome, locale, target)
 // The site's description in the structured data: a translated page says it in its own language.
 const translated = locale === 'en' ? {} : { description, language: language.tag }
 ---
@@ -102,8 +108,8 @@ const translated = locale === 'en' ? {} : { description, language: language.tag 
       <div slot="actions" class="flex flex-wrap items-center gap-2">
         {/* Beside the search the control's full height: a small button is a third shorter than it. */}
         <a href={chrome.start.href} class={buttonVariants({ variant: 'primary', size: landing ? 'sm' : 'md' })}>{chrome.start.text}</a>
-        {/* English pages only: the landing page's words are per locale. Idle, not on interaction: the shortcut needs the island. */}
-        {!landing && <SiteSearch client:idle {...strings.search} />}
+        {/* Not on the landing pages; the index holds the English articles. Idle, not on interaction: the shortcut needs the island. */}
+        {!landing && <SiteSearch client:idle {...frameWords(locale).search} />}
         <ThemeSwitch label={chrome.theme.group} labels={chrome.theme.options} />
       </div>
     </SiteHeader>
