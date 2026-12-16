@@ -14,7 +14,10 @@ import {
 import { jsonLdBlocks, schemaProblems, typesOf } from './schema.ts'
 
 const origin = 'https://free-planning-poker.com'
-const entryPage = /^(?:guides|glossary|vs|blog|docs)\/[^/]+\.html$/
+// A translated page sits under its language's folder and is of the same kind.
+const entryPage = /^(?:(?:de|es|fr|zh|pt-br)\/)?(?:guides|glossary|vs|blog|docs)\/[^/]+\.html$/
+const guideOrAnalytics = /^(?:(?:de|es|fr|zh|pt-br)\/)?(?:guide|analytics)\.html$/
+const aboutPage = /^(?:(?:de|es|fr|zh|pt-br)\/)?about\.html$/
 
 describe.each(allOutputs)('structured data of every page, build %s', (output) => {
   test('every block has the required properties of its type and every FAQPage question is on the page', async () => {
@@ -36,8 +39,8 @@ describe.each(allOutputs)('structured data of every page, build %s', (output) =>
       const expected = ['Organization', 'WebSite']
       const landing = landingFile.test(rel)
       if (landing) expected.push('SoftwareApplication')
-      if (rel === 'guide.html' || rel === 'analytics.html' || entryPage.test(rel))
-        expected.push('Article')
+      if (guideOrAnalytics.test(rel) || entryPage.test(rel)) expected.push('Article')
+      if (aboutPage.test(rel)) expected.push('ProfilePage')
       // A page kept out of every index has no trail; the home page is the top of every trail.
       if (!noindex && !landing) expected.push('BreadcrumbList')
       for (const type of expected)

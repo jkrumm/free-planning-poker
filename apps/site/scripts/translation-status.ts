@@ -1,0 +1,87 @@
+/**
+ * How far the translations are: one line per language, `<locale>: <n> of <total>`, counting the English entries (the five
+ * sections and the pillar guide) that have a file under `<collection>/<locale>/`.
+ *
+ *   bun apps/site/scripts/translation-status.ts                      every language
+ *   bun apps/site/scripts/translation-status.ts --complete <locale>  exit 1 while an entry is missing or has drifted
+ */
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { readContentIndex, readPillarIndex, translatedLocales } from '../src/lib/content-index.ts'
+import { driftProblems, type ParsedEntry } from '../src/lib/translations.ts'
+
+export type Status = {
+  locale: string
+  total: number
+  /** English entries without a file in this language, as `<collection>/<slug>`. */
+  missing: string[]
+  /** Where a translation no longer matches its English entry (lib/translations.ts, driftProblems). */
+  drift: string[]
+}
+
+type Entry = { collection: string; slug: string; locale: string }
+
+function parsed(root: string, { collection, slug, locale }: Entry): ParsedEntry {
+  const base = join(root, collection, locale === 'en' ? '' : locale, slug)
+  const file = existsSync(`${base}.md`) ? `${base}.md` : `${base}.mdx`
+  const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(readFileSync(file, 'utf8'))
+  if (match === null) throw new Error(`${file}: no frontmatter`)
+  const data = Bun.YAML.parse(match[1] ?? '') as ParsedEntry['data']
+  return { data, body: match.input.slice(match[0].length) }
+}
+
+export function translationStatus(root: string): Status[] {
+  const entries: Entry[] = [
+    ...readContentIndex(root).map(({ section, id, locale }) => ({
+      collection: section,
+      slug: id,
+      locale,
+    })),
+    ...readPillarIndex(join(root, 'pillar')).map(({ locale }) => ({
+      collection: 'pillar',
+      slug: 'guide',
+      locale,
+    })),
+  ]
+  const name = ({ collection, slug }: Entry) => `${collection}/${slug}`
+  const english = entries.filter((entry) => entry.locale === 'en')
+  return translatedLocales.map((locale) => {
+    const present = new Set(entries.filter((entry) => entry.locale === locale).map(name))
+    return {
+      locale,
+      total: english.length,
+      missing: english.map(name).filter((entry) => !present.has(entry)),
+      drift: english
+        .filter((entry) => present.has(name(entry)))
+        .flatMap((entry) =>
+          driftProblems(parsed(root, entry), parsed(root, { ...entry, locale })).map(
+            (problem) => `${locale}/${name(entry)}: ${problem}`,
+          ),
+        ),
+    }
+  })
+}
+
+const counted = ({ locale, total, missing }: Status) =>
+  `${locale}: ${total - missing.length} of ${total}`
+
+/** What the command prints and exits with. */
+export function report(statuses: Status[], args: string[]): { lines: string[]; code: number } {
+  if (args.length === 0) return { lines: statuses.map(counted), code: 0 }
+  const [flag, locale] = args
+  const status = statuses.find((found) => found.locale === locale)
+  if (flag !== '--complete' || args.length !== 2 || status === undefined)
+    return {
+      lines: [`usage: translation-status.ts [--complete ${translatedLocales.join('|')}]`],
+      code: 2,
+    }
+  const problems = [...status.missing.map((entry) => `missing: ${entry}`), ...status.drift]
+  return { lines: [counted(status), ...problems], code: problems.length > 0 ? 1 : 0 }
+}
+
+if (import.meta.main) {
+  const root = join(import.meta.dir, '..', 'src', 'content')
+  const { lines, code } = report(translationStatus(root), process.argv.slice(2))
+  console.log(lines.join('\n'))
+  process.exitCode = code
+}
