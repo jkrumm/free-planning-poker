@@ -29,15 +29,13 @@ Si votre rétrospective dit « on n’est jamais d’accord », comptez d’ab
 
 **Nommez l’hypothèse.** Deux questions fonctionnent bien : que faudrait-il qu’il soit vrai pour que ce soit un 3, et pour que ce soit un 13 ? Mountain Goat Software propose exactement cela ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/getting-better-story-point-estimates)). Les réponses sont en général des faits que quelqu’un peut vérifier.
 
-**Votez encore une fois.** Que ce soit le deuxième ou le troisième vote sur l’élément, et le dernier. Si les cartes diffèrent toujours, proposez une valeur et demandez si chacun peut la soutenir. Soutenir est plus faible qu’approuver : cela signifie que les inquiétudes ont été entendues et que le nombre suffit pour la décision. Mountain Goat Software préfère cela à la moyenne, et indique que lorsqu’une équipe tient à une formule, la médiane vaut mieux que la moyenne ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/dont-average-during-planning-poker)).
+**Votez encore une fois.** Deuxième ou troisième vote, mais le dernier. Si les cartes diffèrent toujours, proposez une valeur et demandez si chacun peut la soutenir. Soutenir est plus faible qu’approuver : cela signifie que les inquiétudes ont été entendues et que le nombre suffit pour la décision. Mountain Goat Software préfère cela à la moyenne, et indique que lorsqu’une équipe tient à une formule, la médiane vaut mieux que la moyenne ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/dont-average-during-planning-poker)).
 
 **Ou mettez-le de côté.** L’article original de Grenning est détendu là-dessus : sans consensus, pas d’inquiétude, c’est une story parmi d’autres. Reportez-la, découpez-la ou prenez l’estimation basse ([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)). J’écarterais cette troisième option pour tout ce qui a une échéance. Un élément mis de côté avec une question écrite est honnête. Un nombre auquel personne ne croit finit dans un plan.
 
 Demandez aussi si la réponse compte. Si le product owner ordonnerait le backlog de la même façon pour un 5 ou un 8, arrêtez de discuter.
 
 ## Un désaccord sur la plupart des éléments
-
-Trouvez la ligne qui ressemble à votre dernière séance.
 
 | Ce que vous voyez | Cause probable | Remède |
 |-|-|-|
@@ -47,27 +45,27 @@ Trouvez la ligne qui ressemble à votre dernière séance.
 | Les spécialistes votent à l’écart | Chacun n’estime que sa partie | Estimer l’élément entier, tout le travail compris |
 | Des débats sur les heures | Les uns pensent en temps, les autres en points | Choisir une unité |
 
-**Stories de référence.** Prenez un petit élément terminé dont tout le monde se souvient et appelez-le 2, pas 1, pour laisser de la place en dessous. Prenez-en un nettement plus gros et appelez-le 5 ou 8. Gardez les deux visibles pendant le vote. Mountain Goat Software recommande deux ou trois repères de ce genre, choisis parmi le travail terminé et revus quand les estimations commencent à dériver ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/story-point-baselines)). La question passe alors de « quelle est sa taille ? » à « ressemble-t-il plus au 2 ou au 8 ? », ce qui est plus facile.
+**Stories de référence.** Prenez un petit élément terminé dont tout le monde se souvient et appelez-le 2, pas 1, pour laisser de la place en dessous. Prenez-en un nettement plus gros et appelez-le 5 ou 8. Gardez les deux visibles pendant le vote. Mountain Goat Software recommande deux ou trois repères de ce genre, choisis parmi le travail terminé et revus quand les estimations commencent à dériver ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/story-point-baselines)). La question devient « plus proche du 2 ou du 8 ? ».
 
-**Une définition du terminé.** Une personne inclut les tests, la revue et le déploiement. Une autre, le code seul. Chacune a raison sur son propre nombre. Le Scrum Guide appelle la Definition of Done la compréhension commune de ce que comprend un travail achevé, et exige que chaque équipe en ait une ([Scrum Guide](https://scrumguides.org/scrum-guide.html)). Écrivez-la sur un écran et désignez-la.
+**Une définition du terminé.** L’un inclut tests, revue et déploiement, l’autre le code seul. Le Scrum Guide appelle la Definition of Done la compréhension commune de ce que comprend un travail achevé, et exige que chaque équipe en ait une ([Scrum Guide](https://scrumguides.org/scrum-guide.html)). Écrivez-la sur un écran et désignez-la.
 
-**L’affinage.** L’estimation est un mauvais moment pour découvrir que personne ne sait ce que demande l’élément. Le même guide décrit l’affinage comme le découpage des éléments et l’ajout de détails, et dit que les développeurs qui font le travail sont responsables de leur dimensionnement.
+**L’affinage.** Découvrir à l’estimation que personne ne sait ce que demande l’élément est trop tard. Le même guide décrit l’affinage comme le découpage des éléments et l’ajout de détails, et dit que les développeurs qui font le travail sont responsables de leur dimensionnement.
 
-**L’élément entier.** Le 8 d’un testeur et le 2 d’un développeur peuvent décrire le même ticket. L’estimation porte sur l’élément, pas sur la part d’un rôle : les tests comptent donc aussi pour ceux qui ne les feront pas.
+**L’élément entier.** Le 8 d’un testeur et le 2 d’un développeur peuvent décrire le même ticket. L’estimation porte sur l’élément entier, tests compris.
 
-**L’unité.** Si la moitié de l’équipe convertit chaque carte en heures, elle se dispute sur la vitesse, et les vitesses diffèrent d’une personne à l’autre. Décidez une fois pour toutes si une carte signifie une taille relative ou un temps.
+**L’unité.** Convertir chaque carte en heures revient à se disputer sur la vitesse, qui varie selon les personnes. Décidez une fois pour toutes si une carte signifie une taille relative ou un temps.
 
 ## Quand le désaccord est le but
 
 Une équipe d’accord sur tout au premier vote est peut-être ancrée. Les cartes sont cachées précisément pour que les avis se forment avant qu’on parle, et un grand écart est une information sur le travail. L’Agile Alliance cite parmi les pièges le fait de faire de la convergence une obligation plutôt qu’un résultat naturel de la conversation ([Agile Alliance](https://agilealliance.org/glossary/planning-poker/)).
 
-La recherche soutient la discussion, avec une limite. Sur un projet logiciel, les estimations convenues en groupe au planning poker étaient moins optimistes et plus justes que la moyenne des estimations individuelles des mêmes tâches ([Moløkken-Østvold, Haugen et Benestad, 2008](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058)). Une étude avec des équipes d’étudiants a trouvé l’effet inverse chez les étudiants : le planning poker aggravait leur excès d’optimisme. Les experts de la même étude s’en sortaient mieux qu’avec une simple moyenne, et les auteurs concluent que le biais diminue à mesure que l’expertise grandit ([Mahnič et Hovelja, 2012](https://dl.acm.org/doi/10.1016/j.jss.2012.04.005)).
+La recherche soutient la discussion, avec des limites. Sur un projet, les estimations convenues en groupe au planning poker étaient moins optimistes et plus justes que la moyenne des estimations individuelles des mêmes tâches ([Moløkken-Østvold, Haugen et Benestad, 2008](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058)). Une étude avec des équipes d’étudiants a trouvé l’effet inverse chez les étudiants : le planning poker aggravait leur excès d’optimisme. Les experts de la même étude s’en sortaient mieux qu’avec une simple moyenne, et les auteurs concluent que le biais diminue à mesure que l’expertise grandit ([Mahnič et Hovelja, 2012](https://dl.acm.org/doi/10.1016/j.jss.2012.04.005)).
 
-Ce sont deux études isolées, dans des contextes particuliers. Ma lecture : la discussion aide surtout quand les personnes qui parlent connaissent le travail. Si votre équipe découvre une base de code, aucune règle de vote ne créera ce savoir. Passez une heure sur un spike, puis estimez.
+Ce sont deux études isolées. Ma lecture : la discussion aide surtout quand les personnes qui parlent connaissent le travail. Si le code est nouveau pour l’équipe, aucune règle de vote ne créera ce savoir. Passez une heure sur un spike, puis estimez.
 
 ## Vérifiez que cela a marché
 
-Après la séance, listez les éléments mis de côté et pourquoi. Cette liste est votre ordre du jour d’affinage.
+Après la séance, listez les éléments écartés et pourquoi. C’est l’ordre du jour de l’affinage.
 
 Free Planning Poker vous donne le reste :
 
@@ -75,7 +73,7 @@ Free Planning Poker vous donne le reste :
 - **Revoter** garde le sujet et efface les cartes.
 - Le panneau Statistiques montre la part des tours avec consensus et l’écart typique.
 
-Surveillez ces deux derniers chiffres sur quelques séances. S’ils ne bougent pas après l’introduction des stories de référence, regardez ensuite les tickets.
+Suivez ces deux chiffres sur quelques séances. S’ils ne bougent pas malgré les stories de référence, regardez les tickets.
 
 Pour la méthode du début à la fin, voyez le [guide du planning poker](/guide).
 
