@@ -763,6 +763,88 @@ const vote = (round: string, card = '5') => ({
   payload: { round, card },
 })
 
+const TRACEPARENT = /^00-[0-9a-f]{32}-[0-9a-f]{16}-01$/
+
+/** A start whose `random` walks through [0, 1) so that two draws never agree. */
+function startAdvancing() {
+  const clock = fakeClock()
+  const sockets = fakeSockets()
+  const room = table()
+  let n = 0
+  const client = createRoomClient({
+    slug: SLUG,
+    profile: { name: 'Ada', avatar: 'ada' },
+    origin: 'http://fpp.test',
+    ports: portsOf(sockets, clock, memoryStorage(), {
+      random: () => {
+        n += 1
+        return (n * 0.6180339887) % 1
+      },
+    }),
+  })
+  const join = (seq = 1) => {
+    sockets.last.open()
+    sockets.last.serve(welcomeFrame(room.view(0), seq, 'token-1'))
+  }
+  return { clock, sockets, room, client, join }
+}
+
+describe('traceparent', () => {
+  test('every cmd frame carries a W3C traceparent and no two commands share a trace id', () => {
+    const t = startAdvancing()
+    t.join()
+    const round = t.room.round().id
+    void t.client.send(vote(round, '3'))
+    void t.client.send({ type: 'poker.reveal', payload: { round } })
+    const [first, second] = t.sockets.last.commands()
+    expect(first!['traceparent']).toMatch(TRACEPARENT)
+    expect(second!['traceparent']).toMatch(TRACEPARENT)
+    const traceId = (frame: Record<string, unknown>) => String(frame['traceparent']).split('-')[1]
+    expect(traceId(first!)).not.toBe(traceId(second!))
+  })
+
+  test('a vote sent while offline keeps its traceparent from the pending entry to the frame', () => {
+    const t = startAdvancing()
+    t.join()
+    t.sockets.last.end(1006)
+    void t.client.send(vote(t.room.round().id, '8'))
+    const pending = t.client.state.getSnapshot().pending
+    expect(pending[0]!.traceparent).toMatch(TRACEPARENT)
+    t.clock.advance(500)
+    t.join(1)
+    expect(t.sockets.last.commands()[0]!['traceparent']).toBe(pending[0]!.traceparent)
+  })
+
+  test('a vote sent again after a loss keeps its traceparent', () => {
+    const t = startAdvancing()
+    t.join()
+    void t.client.send(vote(t.room.round().id))
+    const traceparent = t.sockets.last.commands()[0]!['traceparent']
+    t.sockets.last.end(1006)
+    t.clock.advance(500)
+    t.join(1)
+    expect(t.sockets.last.commands()[0]!['traceparent']).toBe(traceparent)
+  })
+
+  test('a constant random of 0 still gives ids that are not all zeros', () => {
+    const clock = fakeClock()
+    const sockets = fakeSockets()
+    const room = table()
+    const client = createRoomClient({
+      slug: SLUG,
+      profile: { name: 'Ada', avatar: 'ada' },
+      origin: 'http://fpp.test',
+      ports: portsOf(sockets, clock, memoryStorage(), { random: () => 0 }),
+    })
+    sockets.last.open()
+    sockets.last.serve(welcomeFrame(room.view(0), 1, 'token-1'))
+    void client.send(vote(room.round().id))
+    const [, , traceId, parentId] = String(sockets.last.commands()[0]!['traceparent']).split('-')
+    expect(traceId).not.toBe('0'.repeat(32))
+    expect(parentId).not.toBe('0'.repeat(16))
+  })
+})
+
 describe('commands', () => {
   test("a vote is pending until acknowledged, then it is the seat's own card", async () => {
     const t = start()

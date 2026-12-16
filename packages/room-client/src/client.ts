@@ -28,6 +28,7 @@ import {
 import { backoffDelay, drainDelay, WAITS } from './backoff.ts'
 import type { ClientPorts, LockPort, RoomLookup, SocketLike } from './ports.ts'
 import { createLocalStore, randomId, type Profile } from './storage.ts'
+import { newTraceparent } from './traceparent.ts'
 
 export type ClientStatus =
   | 'connecting'
@@ -45,6 +46,8 @@ export type PendingCommand = {
   readonly id: string
   readonly command: Command
   readonly sentAt: number
+  /** The W3C trace context the command's frame carries, the same on every send of the entry. */
+  readonly traceparent: string
 }
 
 /** How long a received effect stays in the state before it is dropped. */
@@ -143,6 +146,7 @@ type Entry = {
   readonly id: string
   readonly command: Command
   readonly sentAt: number
+  readonly traceparent: string
   readonly resolve: (result: CommandResult) => void
 }
 
@@ -279,7 +283,12 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
         pendingVote = { round: command.payload.round, card: null }
     }
     set({
-      pending: entries.map(({ id, command, sentAt }) => ({ id, command, sentAt })),
+      pending: entries.map(({ id, command, sentAt, traceparent }) => ({
+        id,
+        command,
+        sentAt,
+        traceparent,
+      })),
     })
   }
 
@@ -820,7 +829,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
   }
 
   function transmitEntry(entry: Entry) {
-    transmit({ frame: 'cmd', id: entry.id, ...entry.command })
+    transmit({ frame: 'cmd', id: entry.id, ...entry.command, traceparent: entry.traceparent })
   }
 
   // What the interface calls.
@@ -833,7 +842,13 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     counter += 1
     const id = `${session}-${counter}`
     return new Promise<CommandResult>((resolve) => {
-      const entry: Entry = { id, command, sentAt: timers.now(), resolve }
+      const entry: Entry = {
+        id,
+        command,
+        sentAt: timers.now(),
+        traceparent: newTraceparent(ports.random),
+        resolve,
+      }
       pending.set(id, entry)
       if (queued) latestVote = id
       if (command.type === 'seat.leave') leaving = true

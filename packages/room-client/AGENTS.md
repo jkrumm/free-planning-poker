@@ -9,6 +9,7 @@ The headless client of a room: one object per room that owns the connection, the
 | `src/client.ts` | `createRoomClient`: the entry (lookup, changed-hands, locked), the connection machine, resume, pending commands |
 | `src/ports.ts` | every port: WebSocket constructor, storage, timers, window signals, random, lookup, lock |
 | `src/backoff.ts` | the waits as data (`WAITS`) and the full-jitter formula |
+| `src/traceparent.ts` | `newTraceparent`: the W3C id of one command, drawn from `ports.random` |
 | `src/storage.ts` | `createLocalStore`: every key under `fpp:v9:`, v1 adoption, the list of rooms and its pruning |
 | `src/lookup.ts` | `GET /api/rooms/:slug` as a lookup port: the one place that knows that route's JSON |
 | `src/bots.ts` | the development bots (entry `@fpp/room-client/bots`, not in the browser bundle); `scripts/bots.ts` is `bun run bots` |
@@ -25,6 +26,7 @@ The headless client of a room: one object per room that owns the connection, the
 - **A vote waits, nothing else does.** `poker.vote` and `poker.clearVote` wait out a lost connection and go again with their id after the welcome; any other command is refused with `offline` and one pending at the loss resolves `lost`.
 - **Storage values carry a schema version `v`.** A value of another version reads as absent. Raising a version needs a migration in `storage.ts` and a test with the old shape. v1's keys are adopted where the new key is absent and never deleted.
 - **Time is integer milliseconds** wherever a timer is set: the simulator derives UUID v7 ids from the clock.
+- **Every cmd frame carries a `traceparent`** made from `ports.random` (`src/traceparent.ts`), once per command and kept across a resend; the ids carry no confidential data and never derive from a vote, name or seat.
 
 ## Tests
 
