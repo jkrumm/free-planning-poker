@@ -29,6 +29,12 @@ test('the results follow what is typed, and say when nothing matches', async ({ 
   await page.getByRole('searchbox').fill('password')
   await expect(page.locator('[data-search-results] a[href="/docs/invite-and-lock"]')).toBeVisible()
 
+  // A word the guides and posts use far more than the documentation: this page lists documentation only.
+  await page.getByRole('searchbox').fill('estimate')
+  const links = page.locator('[data-search-results] a')
+  await expect(links.first()).toHaveAttribute('href', /^\/docs\//)
+  await expect(page.locator('[data-search-results] a:not([href^="/docs/"])')).toHaveCount(0)
+
   // Pagefind falls back to shorter beginnings of a word, so a script no page is written in.
   await page.getByRole('searchbox').fill('жжжж')
   await expect(page.locator('[data-search-status]')).toHaveText('No page matches.')
