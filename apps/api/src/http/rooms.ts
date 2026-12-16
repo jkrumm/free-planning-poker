@@ -4,31 +4,11 @@
  * leaves as a typed response, so nothing here throws for a user mistake. A seat proves itself with its token in the
  * `Authorization` header (`Bearer <token>`), never in the query string.
  */
+import type { RoomCreatedBody, RoomLookupBody } from '@fpp/room-core/http'
 import type { Settings } from '@fpp/room-core/types'
 import { Elysia, t } from 'elysia'
 import type { Static } from 'typebox'
 import type { SummaryBody, TopicsBody } from './history.ts'
-
-export type RoomCreated = {
-  readonly slug: string
-  readonly number: string
-  readonly name: string | null
-  readonly createdAt: string
-}
-
-export type RoomLookup =
-  | { readonly state: 'free' }
-  | {
-      readonly state: 'held' | 'released'
-      readonly access: 'open' | 'locked'
-      readonly createdAt: string
-      /** The room's primary address, when the one asked for is another of its addresses. */
-      readonly primary?: string
-      /** An open room only. */
-      readonly name?: string
-      readonly settings?: Settings
-      readonly seats?: { readonly players: number; readonly spectators: number }
-    }
 
 export type Failure<E extends string> = { readonly ok: false; readonly error: E }
 export type Outcome<T, E extends string> = ({ readonly ok: true } & T) | Failure<E>
@@ -42,10 +22,10 @@ export type ReadError = 'invalid_slug' | 'unknown_room' | 'not_seated' | 'unavai
 export type RoomsApi = {
   readonly create: (input: {
     readonly name?: string
-  }) => Promise<Outcome<{ room: RoomCreated }, 'invalid_name' | 'name_held' | 'unavailable'>>
+  }) => Promise<Outcome<{ room: RoomCreatedBody }, 'invalid_name' | 'name_held' | 'unavailable'>>
   readonly lookup: (
     slug: string,
-  ) => Promise<Outcome<{ room: RoomLookup }, 'invalid_slug' | 'unavailable'>>
+  ) => Promise<Outcome<{ room: RoomLookupBody }, 'invalid_slug' | 'unavailable'>>
   readonly setAccess: (input: {
     readonly slug: string
     readonly token: string | undefined
