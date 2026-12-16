@@ -1,6 +1,8 @@
 title: "/analytics: every top card compares this week with last week's same working days, value and percent, from the first working day on; the consensus card loses its chart"
 kind: feature
 seat: { role: lead, moveUp: true }
+issue: 7367
+outcome: done
 facts:
   why: |-
     Owner verdict 2026-12-15 late evening on next.free-planning-poker.com/analytics ("Getting better."): 'Every KPI card (votes this week etc.) shows the comparison with the previous week and the percentage change.' and 'Consensus rate as a chart is not interesting: remove it.' Today the change is hidden until three working days of the week have passed (showsChange, apps/site/src/components/stats/model.ts:40-44), votes and rounds show the all-time total instead of last week's value, and the tables card has no comparison at all.
