@@ -56,9 +56,12 @@ const endpoint = (port: number): Endpoint => ({
 export async function startApi(
   url: string,
   port: number,
-  options: { readonly now?: () => number } = {},
+  options: {
+    readonly now?: () => number
+    readonly env?: Readonly<Record<string, string>>
+  } = {},
 ) {
-  const env = parseEnv(envFor(url, port))
+  const env = parseEnv({ ...envFor(url, port), ...options.env })
   const api = await composeApi(env, {
     now: options.now ?? Date.now,
     telemetry: createApiTelemetry(env),
