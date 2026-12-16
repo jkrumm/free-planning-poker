@@ -3,6 +3,7 @@
 // (lib/lab.ts), so no production output holds one. Each is noindex and outside the sitemap, llms.txt and the navigation.
 import LabA from '../../components/landing-a/page.astro'
 import LabB from '../../components/landing-b/page.astro'
+import LabDocs from '../../components/lab-docs/page.astro'
 import LabHand from '../../components/landing-hand/page.astro'
 import { labPaths } from '../../lib/lab.ts'
 import { target } from '../../lib/target.ts'
@@ -17,3 +18,4 @@ const { variant } = Astro.params
 {variant === 'a' && <LabA />}
 {variant === 'b' && <LabB />}
 {variant === 'hand' && <LabHand />}
+{variant === 'docs' && <LabDocs />}

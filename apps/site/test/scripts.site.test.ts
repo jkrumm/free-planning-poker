@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { allOutputs, outputRoot } from './output.ts'
-import { labVariants } from '../src/lib/lab.ts'
+import { labLandings } from '../src/lib/lab.ts'
 import { allowlist } from './script-allowlist.ts'
 import { notAllowed, scriptsIn } from './scripts.ts'
 
@@ -43,6 +43,7 @@ test('every allowlist entry names its page and gives a reason', () => {
     ...[
       'game',
       'shot',
+      'spotlight',
       'format',
       'table-messages',
       'useLabelableId',
@@ -92,7 +93,7 @@ test('every allowlist entry names its page and gives a reason', () => {
       `${page}.html: <script>(function(){function e(t){"@babel/helpers - typeof"`,
       `${page}.html: <script type="module" src="/_astro/page.astro_astro_type_script_index_0_lang.`,
     ]),
-    ...labVariants.flatMap((variant) => [
+    ...labLandings.flatMap((variant) => [
       `lab/${variant}.html: <script>(function(){let e=[\`pointerover\`,\`focusin\`,\`touchstart\`]`,
       `lab/${variant}.html: <script>(function(){function e(t){"@babel/helpers - typeof"`,
     ]),

@@ -1,6 +1,6 @@
 import { BEFORE_SEND_GLOBAL, UMAMI_SCRIPT_SRC } from '@fpp/telemetry/umami-script'
 import { LANDING_LANGUAGES } from '../src/data/landing-languages.ts'
-import { labVariants } from '../src/lib/lab.ts'
+import { labLandings } from '../src/lib/lab.ts'
 import type { AllowedScript } from './scripts.ts'
 
 // The site ships no JavaScript of its own beyond what is listed here. An entry names a script or an emitted file and says
@@ -46,6 +46,8 @@ const islandChunks = [
 const landingChunks = [
   'game',
   'shot',
+  // The design session's bento light on /lab/hand (components/landing-hand/spotlight.tsx), beta only.
+  'spotlight',
   // The room's formatting, which the shots share with challenger A's hero (/lab/a).
   'format',
   'table-messages',
@@ -158,7 +160,7 @@ export const allowlist: readonly AllowedScript[] = [
     },
   ]),
   // The landing challengers under /lab (lib/lab.ts, beta only) hold the landing page's islands: the same two scripts.
-  ...labVariants.flatMap((variant) => [
+  ...labLandings.flatMap((variant) => [
     {
       match: `lab/${variant}.html: <script>(function(){let e=[\`pointerover\`,\`focusin\`,\`touchstart\`]`,
       reason: `land-fpp-${variant}: the challenger's client:interaction directive, inlined by Astro as on the landing page: each island loads its files on the first pointer, focus or touch that reaches it.`,

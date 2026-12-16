@@ -1,0 +1,187 @@
+/*
+ * The documentation index challenger (page.astro): a head with the search, the first page as its own card, then the
+ * groups in two columns from 64 rem, each a card of linked rows. Every value a basalt token; container queries key on
+ * <main>.
+ */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 8);
+  inline-size: 100%;
+  max-inline-size: 72rem;
+  margin-inline: auto;
+  padding: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 4)
+    calc(var(--basalt-space) * 16);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 3);
+  max-inline-size: 44rem;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-headline);
+  line-height: var(--basalt-text-display-lh);
+  font-weight: var(--basalt-weight-strong);
+  letter-spacing: var(--basalt-tracking-head);
+  color: var(--basalt-ink);
+}
+
+.lead {
+  margin: 0;
+  font-size: var(--basalt-text-lg);
+  line-height: var(--basalt-text-lg-lh);
+  color: var(--basalt-ink-muted);
+  text-wrap: pretty;
+}
+
+.search {
+  margin-block-start: calc(var(--basalt-space) * 2);
+}
+
+.first {
+  display: grid;
+  gap: calc(var(--basalt-space) * 1.5);
+  padding: calc(var(--basalt-space) * 6);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-surface);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color var(--basalt-dur-fast) var(--basalt-ease);
+
+  &:hover {
+    border-color: var(--basalt-ink-faint);
+  }
+}
+
+.kicker {
+  font-size: var(--basalt-text-sm);
+  font-weight: var(--basalt-weight-medium);
+  color: var(--basalt-ink-muted);
+}
+
+.firstTitle {
+  font-size: var(--text-title);
+  line-height: var(--basalt-text-display-lh);
+  font-weight: var(--basalt-weight-strong);
+  color: var(--basalt-ink);
+}
+
+.firstText {
+  max-inline-size: 48rem;
+  color: var(--basalt-ink-muted);
+}
+
+.firstMore {
+  margin-block-start: calc(var(--basalt-space) * 2);
+  font-size: var(--basalt-text-sm);
+  font-weight: var(--basalt-weight-medium);
+  color: var(--basalt-ink);
+  text-decoration: underline;
+  text-underline-offset: calc(var(--basalt-space) * 1);
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--basalt-space) * 6);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 2);
+  padding: calc(var(--basalt-space) * 6);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-surface);
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 3);
+}
+
+.icon {
+  flex: none;
+  inline-size: calc(var(--basalt-space) * 6);
+  block-size: calc(var(--basalt-space) * 6);
+  color: var(--basalt-ink-muted);
+}
+
+.groupTitle {
+  flex: 1;
+  margin: 0;
+  font-size: var(--basalt-text-lg);
+  line-height: var(--basalt-text-lg-lh);
+  font-weight: var(--basalt-weight-strong);
+  color: var(--basalt-ink);
+}
+
+.count {
+  font-size: var(--basalt-text-sm);
+  color: var(--basalt-ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.groupText {
+  margin: 0;
+  font-size: var(--basalt-text-sm);
+  color: var(--basalt-ink-muted);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: calc(var(--basalt-space) * 2) 0 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--basalt-hairline);
+
+  & li {
+    border-block-end: 1px solid var(--basalt-hairline);
+  }
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 0.5);
+  padding: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 2);
+  color: inherit;
+  text-decoration: none;
+  transition: background var(--basalt-dur-fast) var(--basalt-ease);
+
+  &:hover {
+    background: var(--basalt-hover);
+  }
+  & b {
+    font-weight: var(--basalt-weight-medium);
+    color: var(--basalt-ink);
+  }
+  & span {
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
+    color: var(--basalt-ink-muted);
+  }
+}
+
+.foot {
+  margin: 0;
+  font-size: var(--basalt-text-sm);
+}
+
+@container (width >= 64rem) {
+  .groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .title {
+    font-size: var(--text-hero);
+  }
+}
