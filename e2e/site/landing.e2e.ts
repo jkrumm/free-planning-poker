@@ -282,6 +282,16 @@ test('one landing_cta per click, with where it was and which way it took', async
     ['demo_skip_to_room', {}],
   )
   await click(
+    () =>
+      page
+        .locator('[data-shot="phone"]')
+        .getByRole('link', { name: 'Skip the round: start a real table' })
+        .filter({ visible: true })
+        .click(),
+    { location: 'features', way: 'start' },
+    ['demo_skip_to_room', {}],
+  )
+  await click(
     async () => {
       await joinLink(page).click()
       await page.getByLabel('Link, number or name').fill('482913')
