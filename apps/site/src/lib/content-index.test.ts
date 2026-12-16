@@ -31,6 +31,7 @@ describe('readContentIndex over the fixture content', () => {
       'de blog/published-post',
       'de docs/published-doc',
       'de glossary/published-term',
+      'de guides/draft-guide',
       'de guides/published-guide',
     ])
     expect(find('published-guide', 'de')?.data.draft).toBe(false)

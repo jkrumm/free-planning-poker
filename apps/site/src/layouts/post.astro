@@ -5,7 +5,9 @@ import type { Section } from '../lib/sections.ts'
 import ArticleFrame from '../components/article-frame.astro'
 import Article from '../components/schema/article.astro'
 import Questions from '../components/schema/questions.astro'
+import { withDocumentationLanguages } from '../lib/docs-languages.ts'
 import { relatedPosts } from '../lib/related-posts.ts'
+import { target } from '../lib/target.ts'
 import { localeOfPath } from '../lib/translations.ts'
 import Base from './base.astro'
 
@@ -42,7 +44,7 @@ const related = await relatedPosts({ section, id: entry.id }, localeOfPath(Astro
   >
     <slot name="before" slot="before" />
     <slot />
-    <Questions questions={data.questions} />
+    <Questions questions={withDocumentationLanguages(data.questions, target)} />
     <slot name="after" />
   </ArticleFrame>
 </Base>
