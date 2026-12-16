@@ -1,0 +1,39 @@
+---
+title: "Erste Schritte"
+description: "Raum erstellen, Team einladen, abstimmen, aufdecken, Wert festlegen: Planning Poker online in fünf Schritten, ohne Konto."
+published: 2026-12-07
+order: 1
+questions:
+  - question: "Braucht jemand ein Konto?"
+    answer: "Nein. Link öffnen und einen Namen angeben, mehr ist nicht nötig."
+  - question: "Wer leitet den Raum?"
+    answer: "Der Raum gehört niemandem. Jeder Platz kann aufdecken, den Wert festlegen, Einstellungen ändern, einen Platz entfernen und den Raum sperren."
+  - question: "Wie viele Leute passen hinein?"
+    answer: "30 Spieler und 20 Zuschauer."
+---
+
+Eine Runde Planning Poker hat fünf Schritte. Niemand braucht ein Konto.
+
+## 1. Raum erstellen
+
+Öffne [deine Räume](/room) und wähle **Planung starten**. Der Raum bekommt eine sechsstellige Nummer, und der Einladungslink wird kopiert, wenn der Browser es erlaubt. Beim ersten Besuch wirst du nach deinem Namen gefragt, ein Vorschlag steht schon da. Drücke die Eingabetaste, um Platz zu nehmen.
+
+<figure><img src="/docs/img/join.webp" alt="Die Karte Dem Raum beitreten auf einem Handy, mit dem Feld Dein Name samt Vorschlag und dem Button Platz nehmen" width="360" height="236" loading="lazy" /></figure>
+
+## 2. Team einladen
+
+Solange du allein sitzt, steht der Einladungslink in der Mitte des Tisches. Danach findest du ihn hinter **Einladen** in der oberen Leiste. Wer den Link öffnet, gibt einen Namen an und nimmt Platz.
+
+<figure><img src="/docs/img/invite-your-team.webp" alt="Ein neuer Raum mit einem Spieler: In der Tischmitte steht Lade dein Team ein, darunter der Link mit dem Button Link teilen" width="876" height="640" loading="lazy" /></figure>
+
+## 3. Abstimmen
+
+Wähle eine Karte aus deiner Hand. Du kannst sie ändern, bis die Karten aufgedeckt sind. Bis dahin sehen die anderen nur, dass du abgestimmt hast, nicht welche Karte.
+
+## 4. Aufdecken
+
+Wähle **Karten aufdecken** oder drücke die Eingabetaste. Wenn noch jemand überlegt, fragt der Raum vor dem Aufdecken nach.
+
+## 5. Festlegen und weiter
+
+Haben alle dieselbe Karte gespielt, ist das der Endwert. Wenn nicht, sprecht über die höchste und die niedrigste Karte. Wähle dann einen Wert unter **Entscheiden** oder **Noch einmal abstimmen**. **Nächstes Thema** startet die nächste Runde.
