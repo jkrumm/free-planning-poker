@@ -16,7 +16,7 @@ Read on reach from `apps/site/AGENTS.md`: the rules for the site's comparisons, 
 
 ## Documentation (`src/content/docs`)
 
-The user documentation at `/docs`, published without a draft step. English only; the contributor's documents stay in this folder of the repository.
+The user documentation at `/docs`, published without a draft step in English. A language shows its own pages at `/<lang>/docs` and `/<lang>/docs/<slug>` (`src/pages/[lang]/docs`, `docsPaths` in `src/lib/section-paths.ts`) once a translation sits in `src/content/docs/<lang>/`: a draft on the beta host until the language is published, with its index words in `src/strings.docs-index.<lang>.ts` and no search. The contributor's documents stay in this folder of the repository.
 
 - **One page per directory of `apps/room/src/features`**, named by its `feature` field, plus `getting-started` and `table`. A new room feature adds its page in the same pull request (`src/lib/docs.test.ts`). `order` places a page in the index and between its neighbours.
 - **The index** (`/docs`) groups the pages by what a reader came to do (`src/strings.docs-index.ts`): the first page by `order` is the start card, a page in no group lands in the last group, so a new page is never lost; add it to a group in the same change.
