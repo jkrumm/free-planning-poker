@@ -1,13 +1,13 @@
 ---
-title: "Free Planning Poker vs ScrumPokerPlay"
-description: "ScrumPokerPlay is free with no account for 50 people and has a team chat. Free Planning Poker is open source and sets no cookie. Every fact dated and linked."
+title: "Free Planning Poker vs Scrum Poker Online (scrumpokerplay.com)"
+description: "Scrum Poker Online (scrumpokerplay.com) is free with no account for 50 people and has a team chat. Free Planning Poker is open source and sets no cookie. Every fact dated and linked."
 published: 2026-12-11
 updated: 2026-12-11
 draft: true
 checked: 2026-12-11
-verdict: "Free Planning Poker lets you read the code, host it yourself and keep every round with its room; take ScrumPokerPlay if your room is larger than 30 or you want to chat inside it."
+verdict: "Free Planning Poker lets you read the code, host it yourself and keep every round with its room; take Scrum Poker Online (scrumpokerplay.com) if your room is larger than 30 or you want to chat inside it."
 tool:
-  name: "ScrumPokerPlay"
+  name: "Scrum Poker Online (scrumpokerplay.com)"
   url: "https://scrumpokerplay.com/"
   origins:
     - "https://scrumpokerplay.com/"
@@ -62,20 +62,20 @@ facts:
     ahead: even
     ours: "A pasted list or a CSV export fills the queue, the summary exports as CSV or Markdown, and a countdown is optional."
 questions:
-  - question: "Is ScrumPokerPlay free?"
+  - question: "Is Scrum Poker Online (scrumpokerplay.com) free?"
     answer: "Yes. Its pricing page of 2026-12-11 says every feature is free, with no paid plan, trial or paywall."
-  - question: "How many people can join a ScrumPokerPlay room?"
+  - question: "How many people can join a Scrum Poker Online (scrumpokerplay.com) room?"
     answer: "Up to 50, as its home page said on 2026-12-11. A room of Free Planning Poker seats 30 players."
 ---
 
-## Where ScrumPokerPlay is better
+## Where Scrum Poker Online (scrumpokerplay.com) is better
 
 It seats more people: 50 in one room, where ours stops at 30 players. It has a built-in team chat, and we have reactions and no chat.
 
 ## Where Free Planning Poker is better
 
-The code is open. Free Planning Poker is AGPL-3.0, and a team can run it on its own server. We set no cookie at all, where ScrumPokerPlay sets one for each room you join.
+The code is open. Free Planning Poker is AGPL-3.0, and a team can run it on its own server. We set no cookie at all, where Scrum Poker Online (scrumpokerplay.com) sets one for each room you join.
 
 ## Which one to pick
 
-Pick ScrumPokerPlay if your room is larger than 30 or you want to chat inside it. Pick Free Planning Poker if you want to read the code, host it yourself, or keep every round with its room.
+Pick Scrum Poker Online (scrumpokerplay.com) if your room is larger than 30 or you want to chat inside it. Pick Free Planning Poker if you want to read the code, host it yourself, or keep every round with its room.
