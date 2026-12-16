@@ -32,8 +32,6 @@ Si votre rétrospective dit « on n’est jamais d’accord », comptez d’ab
 
 **Ou mettez-le de côté.** L’article original de Grenning est détendu là-dessus : sans consensus, pas d’inquiétude, c’est une story parmi d’autres. Reportez-la, découpez-la ou prenez l’estimation basse ([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)). Un élément mis de côté avec une question écrite est honnête. Un nombre auquel personne ne croit finit dans un plan.
 
-Demandez aussi si la réponse compte. Si le product owner ordonnerait le backlog de la même façon pour un 5 ou un 8, arrêtez de discuter.
-
 ## Un désaccord sur la plupart des éléments
 
 | Ce que vous voyez | Cause probable | Remède |

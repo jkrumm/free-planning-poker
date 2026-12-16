@@ -64,8 +64,6 @@ Every deck in the room has a `?` card for "I do not know enough to estimate" and
 
 Why Fibonacci and not every number from 1 to 21? Fine steps invite fine arguments. Nobody can tell a 6 from a 7 in advance, so the deck offers [5 or 8](https://www.atlassian.com/agile/project-management/fibonacci-story-points). And why not a deck that only doubles? "Exactly twice as much work" claims more precision than anyone has. With Fibonacci, a task about twice the size of a 5 has to be [an 8 or a 13](https://en.wikipedia.org/wiki/Planning_poker).
 
-The deck matters less than using it the same way every time. A team that changes scales loses the history it forecasts with.
-
 ## Story points, and why not hours
 
 A story point is a unit for the [effort of one item compared with another](https://www.mountaingoatsoftware.com/blog/what-are-story-points). It weighs the amount of work, its complexity and the risk in it. A 2 is about twice a 1, whoever picks it up.
