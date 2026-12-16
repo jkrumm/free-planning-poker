@@ -6,8 +6,10 @@ const holds = 'apps/api/src/core/holds.ts'
 const architecture = 'docs/v9/ARCHITECTURE.md'
 
 export type PrivacyFact = {
-  /** The words the page prints. */
+  /** The words the English page prints. */
   words: string
+  /** The words the German page prints for the figure, in the case its sentence needs (after 'nach', the dative). */
+  de: string
   /** Where the figure is defined, as a path from the repository root. */
   file: string
   /** The name of the exported constant, when a constant holds the figure. */
@@ -23,6 +25,7 @@ export type PrivacyFact = {
 export const privacyFacts = {
   numberHold: {
     words: 'three months',
+    de: 'drei Monate',
     file: holds,
     constant: 'NUMBER_HOLD',
     literal: '3 months',
@@ -30,6 +33,7 @@ export const privacyFacts = {
   },
   nameHold: {
     words: 'six months',
+    de: 'sechs Monate',
     file: holds,
     constant: 'NAME_HOLD',
     literal: '6 months',
@@ -37,6 +41,7 @@ export const privacyFacts = {
   },
   snapshotTtl: {
     words: 'six hours',
+    de: 'sechs Stunden',
     file: holds,
     constant: 'SNAPSHOT_TTL_MS',
     literal: '6 * 60 * 60 * 1000',
@@ -44,6 +49,7 @@ export const privacyFacts = {
   },
   visitorRetention: {
     words: '13 months',
+    de: '13 Monate',
     file: holds,
     constant: 'VISITOR_DAY_RETENTION',
     literal: '13 months',
@@ -51,24 +57,28 @@ export const privacyFacts = {
   },
   recentDropped: {
     words: 'six months',
+    de: 'sechs Monate',
     file: architecture,
     quote: 'an unpinned one dropped after six months without a visit',
     section: 'Client (storage keys)',
   },
   umamiSession: {
     words: 'monthly',
+    de: 'monatlich',
     file: architecture,
     quote: 'Umami keeps its session that rotates monthly',
     section: 'Measurement (Umami)',
   },
   errorSession: {
     words: 'one page load',
+    de: 'die Dauer eines Seitenaufrufs',
     file: architecture,
     quote: 'a session id that lives in memory for one page load',
     section: 'Measurement (browser telemetry)',
   },
   accessAttempts: {
     words: 'ten wrong attempts within a minute on one room, or five from one IP address',
+    de: 'zehn falschen Versuchen innerhalb einer Minute in einem Raum oder fünf von einer IP-Adresse',
     file: architecture,
     quote:
       'After ten wrong attempts within a minute on one room, or five from one IP address, further attempts are refused for a minute.',
@@ -76,30 +86,35 @@ export const privacyFacts = {
   },
   errorReportRetention: {
     words: '30 days',
+    de: '30 Tage',
     file: architecture,
     quote: 'Browser error reports are deleted after 30 days.',
     section: 'Measurement (retention on the host)',
   },
   requestRecordRetention: {
     words: '30 days',
+    de: '30 Tage',
     file: architecture,
     quote: 'Server logs and traces in ClickStack are deleted after 30 days.',
     section: 'Measurement (retention on the host)',
   },
   accessLogCap: {
     words: '30 MB',
+    de: '30 MB',
     file: architecture,
     quote: "the proxy's access log is capped at 30 MB, three files of 10 MB, not by days",
     section: 'Measurement (retention on the host)',
   },
   sentMailRetention: {
     words: '30 days',
+    de: '30 Tage',
     file: architecture,
     quote: 'The mail gateway deletes the mails it rendered after 30 days.',
     section: 'Measurement (retention on the host)',
   },
   submissionRecordRetention: {
     words: '180 days',
+    de: '180 Tage',
     file: architecture,
     quote: 'Its submission and send records are deleted after 180 days.',
     section: 'Measurement (retention on the host)',

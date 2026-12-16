@@ -1,0 +1,315 @@
+---
+import { readFile } from 'node:fs/promises'
+import { identity } from '../schema/identity.ts'
+import Base from '../../layouts/base.astro'
+import { ownerAddress, ownerEmail } from '../../lib/owner.ts'
+import { privacyFacts as f } from '../../lib/privacy-facts.ts'
+import { target } from '../../lib/target.ts'
+import { contentDraft, localizedHref } from '../../lib/translations.ts'
+
+// The German privacy page: the sections, lists and ids of the English one (pages/privacy.astro), every figure from
+// privacy-facts.ts (`de`). A draft while German content is one. FPP_SITE_OWNER as on /imprint.
+const standIn = process.env.FPP_SITE_OWNER
+const owner = standIn
+  ? (JSON.parse(await readFile(standIn, 'utf8')) as { address: string[]; email: string })
+  : { address: ownerAddress, email: ownerEmail }
+const href = (path: string) => localizedHref('de', path, target)
+---
+
+<Base
+  title="Datenschutz"
+  description="Was Free Planning Poker über dein Team speichert, was es misst und wie, wer Daten erhält, wie lange sie gespeichert bleiben und wie du sie löschen lässt."
+  locale="de"
+  draft={contentDraft('de')}
+>
+  <h1>Datenschutz</h1>
+  <p>
+    Diese Seite sagt in einfachen Worten, was Free Planning Poker speichert, was es misst, wer Daten erhält und wie
+    lange sie gespeichert bleiben. Es gibt kein Konto und kein Einwilligungsbanner, und wir setzen kein Cookie. Der
+    vollständige Quellcode liegt auf <a href="https://github.com/jkrumm/free-planning-poker" target="_blank" rel="noopener noreferrer">GitHub</a>,
+    sodass sich nachprüfen lässt, was die App tut.
+  </p>
+  <p><small>Zuletzt aktualisiert: 11. Dezember 2026</small></p>
+
+  <section id="summary">
+    <h2>Kurz gesagt</h2>
+    <ul>
+      <li>Ein Raum speichert, was ein Team geschätzt hat, nicht wer es geschätzt hat. Der Verlauf nennt einen Platz mit seiner Nummer, nie mit dem Namen.</li>
+      <li>
+        Das Analyse-Skript schreibt nichts auf dein Gerät. Die Raum-App speichert dort eine zufällige ID, um Geräte zu zählen.
+      </li>
+      <li>Keine Werbung und keine Tracker von Dritten. Das Analyse-Werkzeug läuft auf unserem eigenen Server.</li>
+      <li>Besucher zählen wir mit einem Hash aus zufälliger Geräte-ID und Datum; er wird nach {f.visitorRetention.de} gelöscht.</li>
+    </ul>
+  </section>
+
+  <section id="who">
+    <h2>Wer verantwortlich ist</h2>
+    <p>
+      Verantwortlicher im Sinne der DSGVO ist {identity.author}, der Free Planning Poker als Privatperson betreibt.
+      {owner.address.length > 0 && <> Anschrift: {owner.address.join(', ')}.</>}
+      {owner.email && <> E-Mail: <a href={`mailto:${owner.email}`}>{owner.email}</a>.</>}
+      {(owner.address.length === 0 || !owner.email) && <> Kontaktdaten stehen im <a href={href('/imprint')}>Impressum</a>.</>}
+    </p>
+    <p>
+      Am schnellsten erreichst du uns zum Datenschutz über das <a href={href('/contact')}>Kontaktformular</a>. Ein
+      Datenschutzbeauftragter ist nicht bestellt.
+    </p>
+  </section>
+
+  <section id="rooms">
+    <h2>Was ein Raum speichert</h2>
+    <ul>
+      <li>
+        <strong>Der Raum.</strong> Seine Einstellungen, sein Anzeigename, seine Themen (die Titel und Links, die du
+        eintippst oder importierst, bei einem Import mit einem Verweis auf den Tracker) und seine Runden mit ihren
+        Ergebnissen: die Karten, die jeder Platz gespielt hat, die Streuung und der vereinbarte Wert. Runden und
+        Ergebnisse bleiben erhalten; kein Job löscht sie nach Alter.
+      </li>
+      <li>
+        <strong>Keine Namen im Verlauf.</strong> Der Verlauf hält eine Stimme unter der Nummer des Platzes am Tisch
+        fest. Wer dort saß, kennt nur der Live-Zustand.
+      </li>
+      <li>
+        <strong>Der Live-Zustand.</strong> Wer wo sitzt, die Anzeigenamen und die noch nicht aufgedeckten Stimmen
+        bleiben gespeichert, damit ein Raum einen Verbindungsabbruch oder einen Neustart übersteht. Sie verfallen
+        {f.snapshotTtl.de} nach dem letzten Ereignis im Raum. Eine Stimme verlässt den Server erst nach dem Aufdecken;
+        davor sieht sie nur ihr eigener Platz.
+      </li>
+      <li>
+        <strong>Die Adresse.</strong> Ein Raum ist über eine Nummer erreichbar und, wenn sein Team einen bucht, über
+        einen Namen. Eine Nummer bleibt {f.numberHold.de} nach dem letzten Besuch des Raums reserviert, ein gebuchter
+        Name {f.nameHold.de}; jeder Besuch verlängert die Reservierung. Danach kann die Adresse an einen anderen Raum
+        gehen. Die Zeilen des Raums bleiben bestehen.
+      </li>
+      <li>
+        <strong>Der Zugangscode eines gesperrten Raums</strong> wird lesbar gespeichert und jedem Platz angezeigt. Er hält
+        Fremde fern; er ist kein Geheimnis zwischen den Personen im Raum. Verwende dafür kein Passwort, das du
+        anderswo nutzt.
+      </li>
+      <li>
+        <strong>Das Raten des Codes</strong> wird gebremst: Nach {f.accessAttempts.de} werden weitere Versuche für eine
+        Minute abgelehnt.
+      </li>
+    </ul>
+  </section>
+
+  <section id="counting">
+    <h2>Besucher zählen</h2>
+    <p>
+      Um zu wissen, wie viele Menschen das Werkzeug nutzen, schreibt der Server für jedes Gerät und jeden Tag, an dem
+      dieses Gerät eine Stimme abgegeben hat, eine Zeile. Die Zeile enthält ein Datum und einen Hash der zufälligen
+      Geräte-ID, die dein Browser sich ausgedacht hat. Der Schlüssel dafür ist ein Geheimnis auf unserem Server; eine
+      Kopie der Datenbank allein lässt sich also keinem Browser zuordnen. Die Zeilen werden nach
+      {f.visitorRetention.de} gelöscht. Dieselben Tabellen speisen die öffentliche Statistik.
+    </p>
+  </section>
+
+  <section id="measurement">
+    <h2>Was gemessen wird</h2>
+    <p>
+      Wir betreiben Umami, ein Analyse-Werkzeug, auf unserem eigenen Server. Sein Skript wird von unserer eigenen
+      Adresse unter <code>/api/u</code> geladen, dein Browser kontaktiert dafür also keinen anderen Host.
+    </p>
+    <ul>
+      <li>
+        <strong>Auf deinem Gerät</strong> schreibt das Skript nichts; es liest deine Bildschirmgröße und Browsersprache.
+        Deine Geräte-ID bekommt es nicht.
+      </li>
+      <li>
+        <strong>Was es erhält,</strong> sind für jeden Seitenaufruf: Seitenpfad, verweisende Seite, Seitentitel,
+        Hostname, Bildschirmgröße, Browsersprache und die Browserkennung, die dein Browser sendet. Deine IP-Adresse
+        wird im Arbeitsspeicher verwendet, um einen groben Standort und einen pseudonymen Sitzungswert abzuleiten; die
+        Adresse selbst wird nicht gespeichert. Umami speichert Standort, Browser, System und Gerätetyp zusammen mit den
+        Seitenaufrufen, ohne automatische Löschung.
+      </li>
+      <li>
+        <strong>Raumadressen werden umgeschrieben</strong> zu <code>/room/:slug</code>, und Query-Strings und Fragmente
+        werden entfernt, sodass weder ein Raumname noch ein Zugangscode dorthin gelangt.
+      </li>
+      <li>
+        <strong>Aktionen, die es zählt:</strong> der Button der Startseite, eine gespielte oder übersprungene Runde des
+        Demo-Tischs, ein Link aus einem Artikel in die App, ein erstellter oder betretener Raum (mit Größenklasse des
+        Tischs), ein kopierter Einladungslink, die erste Stimme in einem Raum, eine aufgedeckte Runde (mit Klasse der
+        Stimmenzahl und ob das Team sich einig war), ein entschiedenes Thema (und wie), ein gesperrter Raum, eine
+        exportierte Zusammenfassung. Nie mit Stimmwert, Anzeigenname oder Raumadresse.
+      </li>
+      <li>
+        <strong>Seine Sitzung</strong> wechselt {f.umamiSession.de}: Wer nach dem Monat zurückkommt, ist für Umami eine neue
+        Sitzung.
+      </li>
+    </ul>
+    <p>
+      <strong>Warum es kein Banner gibt.</strong> Das Analyse-Skript setzt kein Cookie und schreibt nichts auf dein Gerät,
+      deshalb betreiben wir es, ohne zu fragen. Die zufällige ID, die Geräte zählt, speichert die Raum-App, nicht das
+      Skript; siehe <a href="#device">Auf deinem Gerät gespeichert</a>. Wenn du nicht gezählt werden möchtest, setze
+      <code>umami.disabled</code> im lokalen Speicher dieser Website auf <code>1</code> (in der Browser-Konsole:
+      <code>localStorage.setItem('umami.disabled', '1')</code>) oder blockiere Anfragen an <code>/api/u</code>. Die App
+      funktioniert ohne das genauso.
+    </p>
+    <p>
+      <strong>Fehlerberichte.</strong> Die Raum-App meldet unbehandelte Fehler und Änderungen der Raumverbindung (etwa
+      ein erneutes Verbinden) an unseren eigenen Server, mit einer zufälligen Sitzungs-ID, die für {f.errorSession.de} im
+      Arbeitsspeicher liegt. Sie enthalten keine Stimme, keinen Anzeigenamen, keinen Raumnamen, keinen Themen-Titel,
+      keinen Tracker-Schlüssel und keinen Zugangscode. Es gibt keine Bildschirmaufzeichnung und keine Messung, wie
+      schnell die Seite für dich war. Sie werden nach {f.errorReportRetention.de} gelöscht.
+    </p>
+  </section>
+
+  <section id="device">
+    <h2>Auf deinem Gerät gespeichert</h2>
+    <p>
+      Der lokale Speicher deines Browsers enthält Folgendes. Die ersten fünf Schlüssel beginnen mit <code>fpp:v9:</code>.
+    </p>
+    <ul>
+      <li><code>profile</code>: dein Name und dein Avatar.</li>
+      <li>
+        <code>prefs</code>: Ton, ruhiger Modus, Vibration, Hinweise, Farbschema, Sprache und das geöffnete Seitenfeld.
+      </li>
+      <li><code>seat:&lt;room&gt;</code>: das Geheimnis, das deinen Platz in diesem Raum belegt.</li>
+      <li>
+        <code>recent</code>: die Räume, die du besucht hast, mit Adresse, Anzeigename, Erstellungszeit, dem Zugangscode
+        eines gesperrten Raums und der Angabe, ob er angeheftet ist. Du kannst jeden einzeln entfernen; ein nicht
+        angehefteter wird nach {f.recentDropped.de} ohne Besuch verworfen.
+      </li>
+      <li>
+        <code>device</code>: eine zufällige ID, die beim ersten Öffnen der Raum-App erzeugt wird. Sie dient nur dazu,
+        Geräte zu zählen, und ein Raum braucht sie nicht. Löschst du die Websitedaten deines Browsers, wird sie
+        zurückgesetzt.
+      </li>
+      <li><code>basalt:scheme</code>: hell, dunkel oder automatisch.</li>
+      <li><code>basalt:panel:rail:width</code>: wie breit du das Seitenfeld gezogen hast.</li>
+    </ul>
+    <p>
+      Die Raum-App schreibt diese Werte, während du sie nutzt; die übrigen Seiten nur <code>basalt:scheme</code>, wenn
+      du ein Farbschema wählst. Name, Avatar, Geräte-ID, Platzgeheimnis und der Zugangscode eines Raums gehen beim
+      Betreten eines Raums an unseren Server. Aus der früheren Version werden Name, Einstellungen, letzter Raum und
+      Geräte-ID einmalig in diese Schlüssel kopiert; ihre eigenen Schlüssel bleiben, bis du sie entfernst. Löschst du die
+      Websitedaten deines Browsers, verlierst du deine Plätze und deine zuletzt besuchten Räume.
+    </p>
+  </section>
+
+  <section id="logs">
+    <h2>Server-Logs</h2>
+    <p>
+      Jede Anfrage an diese Website läuft über Cloudflare, das deine IP-Adresse, die Uhrzeit, die angefragte Adresse,
+      deine Browserkennung und die verweisende Seite sieht. Auf unserem eigenen Server:
+    </p>
+    <ul>
+      <li>
+        <strong>Deine IP-Adresse</strong> kommt mit jeder Anfrage an den Raum und die API an. Sie wird im Arbeitsspeicher
+        verwendet, um Missbrauch zu begrenzen, und nicht in die Logs unseres Servers geschrieben.
+      </li>
+      <li>
+        <strong>Das Zugriffslog</strong> hält Uhrzeit, angefragte Adresse, Status, Größe und Dauer einer Anfrage fest.
+        Es ist auf {f.accessLogCap.de} begrenzt; die ältesten Zeilen werden überschrieben.
+      </li>
+      <li>
+        <strong>Technische Aufzeichnungen</strong> enthalten eine Stichprobe der Anfragen (angefragte Adresse, mit
+        eventueller Query, und Browserkennung) und was der Server getan hat (die interne Nummer eines Raums, eine
+        Platznummer, die Art der Aktion und wie lange sie dauerte), ohne Namen und Stimmwerte. Sie werden nach
+        {f.requestRecordRetention.de} gelöscht.
+      </li>
+    </ul>
+  </section>
+
+  <section id="contact-form">
+    <h2>Das Kontaktformular und Feedback</h2>
+    <p>
+      Das Kontaktformular sendet die E-Mail-Adresse, die du eintippst, einen Betreff und, falls du sie angibst, deinen
+      Namen und deine Nachricht an unseren Server und von dort an unseren eigenen Mail-Dienst. Nichts liest die
+      Einsendung unterwegs: kein Modell, kein Filter, keine automatische Entscheidung. Der Mail-Dienst schickt die
+      Nachricht über Amazon Web Services (Amazon SES, Frankfurt) an uns und an niemanden sonst; keine Kopie geht an dich
+      zurück. Wir nutzen sie nur, um dir zu antworten, nie für Werbung.
+    </p>
+    <p>
+      Der Mail-Dienst löscht seine Kopien der gesendeten E-Mails nach {f.sentMailRetention.de} und seine Aufzeichnung
+      dessen, was du eingesendet hast und wohin es gesendet wurde, nach {f.submissionRecordRetention.de}. Die Nachricht in
+      unserem Postfach wird nicht automatisch gelöscht; wir löschen sie, wenn du darum bittest. Die Datenbank der
+      Raum-App speichert keine Nachrichten.
+    </p>
+    <p>
+      <strong>Feedback aus der Raum-App</strong> sendet einen Titel, deinen Text und eine Versionsnummer, ohne deinen
+      Namen und ohne deinen Raum. Es geht an unsere eigene Aufgabenliste für die Entwicklung, wo KI-Werkzeuge, mit denen
+      wir entwickeln, es lesen können, und bleibt dort, bis wir es löschen. Schreib nichts Persönliches hinein.
+    </p>
+  </section>
+
+  <section id="recipients">
+    <h2>Wer Daten erhält</h2>
+    <ul>
+      <li>
+        <strong>Unser Hosting-Anbieter.</strong> Der Raum, die API, die Datenbank, die Messung, die Logs und der
+        Mail-Dienst laufen auf einem virtuellen Server, den wir in einem Rechenzentrum in der Europäischen Union
+        mieten.
+      </li>
+      <li>
+        <strong>Cloudflare, Inc. (USA)</strong> liefert die Marketing-Seiten aus und steht vor der gesamten Website. Es
+        verarbeitet Daten für uns auf Grundlage seines Auftragsverarbeitungsvertrags; Übermittlungen in die USA stützen
+        sich auf das EU-US Data Privacy Framework, hilfsweise auf die EU-Standardvertragsklauseln.
+      </li>
+      <li>
+        <strong>Amazon Web Services</strong> sendet die Nachricht des Kontaktformulars aus Frankfurt an uns, auf Grundlage
+        seines Auftragsverarbeitungsvertrags mit den EU-Standardvertragsklauseln.
+      </li>
+      <li>
+        <strong>Unser Postfach-Anbieter</strong> in der Schweiz, einem Land, dem die EU ein angemessenes Schutzniveau
+        bescheinigt, verwahrt die Nachrichten, die du uns schickst.
+      </li>
+      <li>
+        <strong>Die KI-Werkzeuge, mit denen wir entwickeln,</strong> können Feedback lesen, das aus der Raum-App gesendet
+        wird und weder Namen noch Raum enthält; einige von ihnen laufen außerhalb der EU.
+      </li>
+      <li>
+        <strong>PayPal</strong> erhält nichts von uns. Wenn du den Spendenlink anklickst, verarbeitet PayPal deine Daten als
+        eigener Verantwortlicher nach
+        <a href="https://www.paypal.com/webapps/mpp/ua/privacy-full" target="_blank" rel="noopener noreferrer">seiner Datenschutzerklärung</a>.
+      </li>
+    </ul>
+  </section>
+
+  <section id="basis">
+    <h2>Warum wir sie verarbeiten dürfen</h2>
+    <ul>
+      <li><strong>Räume:</strong> um das Werkzeug bereitzustellen, um das du bittest (Art. 6 Abs. 1 lit. b DSGVO), und den Verlauf eines Teams damit (Art. 6 Abs. 1 lit. f DSGVO).</li>
+      <li><strong>Geräte zählen und Analyse:</strong> unser berechtigtes Interesse, zu wissen, wie stark das Werkzeug genutzt wird, und es zu verbessern (Art. 6 Abs. 1 lit. f DSGVO).</li>
+      <li><strong>Fehlerberichte und Server-Logs:</strong> unser berechtigtes Interesse, den Dienst funktionsfähig und sicher zu halten und Missbrauch zu begrenzen (Art. 6 Abs. 1 lit. f DSGVO).</li>
+      <li><strong>Kontaktformular:</strong> um deine Anfrage zu beantworten und Schritte auf deinen Wunsch zu unternehmen (Art. 6 Abs. 1 lit. b und f DSGVO).</li>
+      <li><strong>Feedback:</strong> unser berechtigtes Interesse, das Werkzeug zu verbessern (Art. 6 Abs. 1 lit. f DSGVO).</li>
+    </ul>
+    <p>
+      Du bist weder gesetzlich noch vertraglich verpflichtet, uns Daten zu geben. Ein Raum braucht einen Anzeigenamen, der
+      frei erfunden sein kann, und das Kontaktformular braucht eine E-Mail-Adresse und einen Betreff; ohne sie
+      funktionieren diese nicht. Es gibt keine automatisierte Entscheidungsfindung mit rechtlicher oder ähnlich
+      erheblicher Wirkung und kein Profiling (Art. 22 DSGVO).
+    </p>
+  </section>
+
+  <section id="deletion">
+    <h2>Etwas löschen lassen</h2>
+    <p>
+      Bitte uns über das <a href={href('/contact')}>Kontaktformular</a> darum. Von Hand können wir einen Raum löschen:
+      Schick uns seine Adresse, dann gehen seine Themen, Runden und Stimmen mit. Wir können die Zählzeilen eines Geräts
+      löschen, wenn du uns den Wert schickst, der in deinem Browser unter <code>fpp:v9:device</code> gespeichert ist,
+      denn damit können wir den Hash berechnen. Eine Stimme oder einen Platz können wir keiner Person zuordnen: Namen
+      gibt es nur im Live-Zustand, der von selbst verfällt.
+    </p>
+  </section>
+
+  <section id="rights">
+    <h2>Deine Rechte</h2>
+    <p>
+      Nach der DSGVO hast du das Recht auf Auskunft über deine Daten, auf Berichtigung oder Löschung, auf Einschränkung
+      der Verarbeitung und auf Datenübertragbarkeit. Du kannst jederzeit der Verarbeitung widersprechen, die auf
+      unserem berechtigten Interesse beruht (Art. 21 DSGVO), und eine erteilte Einwilligung widerrufen. Das meiste, was
+      wir speichern, lässt uns nicht erkennen, wer du bist; deshalb brauchen wir eventuell deine Hilfe, um deine Daten
+      zu finden. Wir bearbeiten jede ernst gemeinte Anfrage.
+    </p>
+    <p>
+      Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren. Für uns zuständig ist das Bayerische
+      Landesamt für Datenschutzaufsicht (BayLDA), Ansbach, Deutschland,
+      <a href="https://www.lda.bayern.de" target="_blank" rel="noopener noreferrer">www.lda.bayern.de</a>. Du kannst dich
+      auch an die Behörde an deinem gewöhnlichen Aufenthaltsort wenden.
+    </p>
+  </section>
+</Base>
