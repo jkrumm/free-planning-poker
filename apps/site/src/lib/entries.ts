@@ -85,6 +85,11 @@ export async function translatedPillar(locale: LandingLocale): Promise<PillarEnt
   return visibleEntries([{ ...entry, data: { ...entry.data, draft } }], target)[0]
 }
 
+/** The pillar guide a page in `locale` links: that language's own when this build shows it, else the English one. */
+export async function linkedPillar(locale: LandingLocale): Promise<PillarEntry> {
+  return (locale !== 'en' && (await translatedPillar(locale))) || (await pillarEntry())
+}
+
 /** The yearly figures page at /data, if this build shows it: while it is a draft, only beta does. */
 export async function reportEntry(): Promise<SectionEntry<'blog'> | undefined> {
   const entry = await getEntry('report', 'data')
