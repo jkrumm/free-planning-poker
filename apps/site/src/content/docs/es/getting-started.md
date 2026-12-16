@@ -1,0 +1,39 @@
+---
+title: "Primeros pasos"
+description: "Crea una sala, invita a tu equipo, votad, revelad y fijad un valor. Sin cuenta y en cinco pasos."
+published: 2026-12-07
+order: 1
+questions:
+  - question: "¿Alguien necesita una cuenta?"
+    answer: "No. Basta con abrir el enlace y escribir un nombre."
+  - question: "¿Quién dirige la sala?"
+    answer: "Nadie es su dueño. Cualquier asiento puede revelar, fijar, cambiar los ajustes, sacar un asiento y bloquear la sala."
+  - question: "¿Cuántas personas caben?"
+    answer: "30 jugadores y 20 espectadores."
+---
+
+Una ronda de planning poker tiene cinco pasos. Nadie necesita cuenta.
+
+## 1. Crea una sala
+
+Abre [tus salas](/room) y pulsa **Empezar a estimar**. La sala recibe un número de seis cifras y el enlace de invitación se copia si el navegador lo permite. La primera visita pide tu nombre, con una sugerencia ya escrita. Pulsa Intro para tomar asiento.
+
+<figure><img src="/docs/img/join.webp" alt="La tarjeta para unirse a la sala en un móvil, con el campo Tu nombre rellenado con una sugerencia y el botón Tomar asiento" width="360" height="236" loading="lazy" /></figure>
+
+## 2. Invita a tu equipo
+
+Mientras estés solo, el enlace de invitación ocupa el centro de la mesa. Después lo encontrarás en **Invitar**, en la barra superior. Quien abra el enlace escribe un nombre y se sienta.
+
+<figure><img src="/docs/img/invite-your-team.webp" alt="Una sala nueva con un jugador: el centro de la mesa dice Invita a tu equipo y muestra el enlace con un botón Compartir enlace" width="876" height="640" loading="lazy" /></figure>
+
+## 3. Vota
+
+Elige una carta de tu mano. Puedes cambiarla hasta que se revelen las cartas. Hasta entonces, los demás ven que has votado, pero no qué carta.
+
+## 4. Revela
+
+Pulsa **Revelar cartas** o la tecla Intro. Si alguien sigue pensando, la sala pregunta antes de revelar.
+
+## 5. Fija el valor y sigue
+
+Si todos jugaron la misma carta, ese es el valor final. Si no, hablad de la carta más alta y la más baja y elige un valor en **Decidir**, o **Votar de nuevo**. **Siguiente tema** inicia la ronda siguiente.
