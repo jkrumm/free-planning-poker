@@ -1,35 +1,33 @@
 ---
 /**
- * The landing page (docs/v9/UX.md, The marketing site) in one of its languages, as a product page: the hero with the
- * one action, the second button that opens the join field and the real table to play one round at; the product one part at a time (the result,
- * the phone), each with a picture no other section shows and one claim; open source; the free plans of the tools it is
- * weighed against; the questions; and a closing call to action. Every word is in the HTML, from
- * src/strings.landing.<locale>.ts; the islands' tables speak the room's catalogue (catalogue.ts).
+ * The landing page (docs/v9/UX.md, The marketing site) in one of its languages: a dark stage with one promise, the ways
+ * in and the real table to play one round at; what the room does as a bento (the result card, a second table in a
+ * phone, topics and the timer, then every other feature as a small card); privacy; the guide and the contact as two
+ * cards; the free plans of the tools it is weighed against; and a close with the languages. Cards of the deck drift
+ * behind the stage and the close; the bento's tiles light their edge under the pointer (spotlight.tsx). Every word is in
+ * the HTML, from src/strings.landing.<locale>.ts; the islands' tables speak the room's catalogue (catalogue.ts).
  *
- * Loading order: the hero's game is an island whose HTML is its first table, waiting for the visitor's card, and every
- * product shot one whose HTML is its still frame, the last frame of its round; each loads its code only when a pointer, the keyboard
- * or a finger reaches it (client:interaction). The game then deals its round; a shot plays its round once.
- * One module script, loaded at first paint, wires the ways in.
+ * Loading order: the two games are islands whose HTML is their first table, waiting for the visitor's card, the result
+ * shot one whose HTML is its still frame; each loads its code only when a pointer, the keyboard or a finger reaches it
+ * (client:interaction). One module script, loaded at first paint, wires the ways in.
  */
 import { buttonVariants } from 'basalt-ui/ui/button'
-import {
-  SiteBand,
-  SiteBento,
-  SiteFeature,
-  SiteSection,
-  SiteSplit,
-} from 'basalt-ui/static'
+import { SiteBand, SitePhoneFrame, SiteSection } from 'basalt-ui/static'
 import { inputVariants } from 'basalt-ui/ui/input'
 import { createFormat } from 'basalt-ui'
 import { landingMessages } from './catalogue.ts'
+import Chip from './chip.astro'
 import { demoFrames, gameTopics } from './frames.ts'
 import { Game } from './game.tsx'
 import { formatMessage } from './icu.ts'
+import Icon from './icon.astro'
+import { HERO_PLAYS } from './plays.ts'
 import { Shot } from './shot.tsx'
+import { Spotlight } from './spotlight.tsx'
 import { tableMessages } from './table-messages.ts'
 import { warmTable } from './warm.tsx'
+import h from './home.module.css'
 import s from './landing.module.css'
-import Questions from '../schema/questions.astro'
 import SoftwareApplication from '../schema/software-application.astro'
 import Base from '../../layouts/base.astro'
 import type { LandingLocale } from '../../data/landing-languages.ts'
@@ -50,7 +48,7 @@ const published = publishedLanguages()
 const { chrome, landing: words } = landingStrings[locale]
 const app = landingMessages(language.catalogue).app
 const frames = demoFrames(words.demo)
-const topics = gameTopics(words.demo)
+const topics = gameTopics(words.demo, HERO_PLAYS)
 const messages = tableMessages(app, language.tag)
 // Before any island renders: the result card's code has loaded, so the server draws it into the HTML (warm.tsx).
 await warmTable(frames.result.at(-1)!, messages)
@@ -68,6 +66,8 @@ const compared = (await sectionEntries('vs')).flatMap((entry) => {
   })
   return [{ id: entry.id, name: entry.data.tool.name, cells }]
 })
+/** The deck that drifts behind the stage and the close: a planning poker deck's values. */
+const DECK = ['1', '2', '3', '5', '8', '13', '21', '?'] as const
 ---
 
 <Base description={words.description} locale={locale} chrome={chrome} draft={language.data.draft} landing>
@@ -77,88 +77,164 @@ const compared = (await sectionEntries('vs')).flatMap((entry) => {
     language={language.tag}
     path={language.path}
   />
-  <section class={s.hero} aria-labelledby="hero-title">
-    <div class={s.heroCopy}>
-      <h1 id="hero-title" class={s.title}>
-        <span class={s.sentence}>{words.hero.title}</span>{' '}<span class={s.sentence}>{words.hero.claim}</span>
-      </h1>
-      <div class={s.ways} data-ways data-density="comfortable">
-        <div class={s.start}>
-          <a href={words.start.href} class={buttonVariants({ variant: 'primary', size: 'md' })}>{words.start.text}</a>
-          <p class={s.friction}>{words.hero.friction}</p>
-        </div>
-        <div class={s.quiet}>
-          <details class={s.join} data-join>
-            <summary class={`${buttonVariants({ variant: 'secondary', size: 'md' })} ${s.joinSummary}`}>{words.join.heading}</summary>
-            <form action={words.back.href} method="get" class={s.joinRow}>
-              <label for="field-join" class={s.hidden}>{words.join.label}</label>
-              <input
-                id="field-join"
-                name="join"
-                type="text"
-                autocomplete="off"
-                placeholder={words.join.label}
-                aria-describedby="join-hint"
-                class={`${inputVariants({ size: 'md' })} ${s.input}`}
-              />
-              <button type="submit" class={buttonVariants({ variant: 'secondary', size: 'md' })}>{words.join.submit}</button>
-            </form>
-            <p id="join-error" class={s.error} role="alert" data-join-error hidden>{words.join.invalid}</p>
-            <p id="join-hint" class={s.hint}>{words.join.hint}</p>
-          </details>
-          <nav class={s.back} data-back data-back-rooms hidden aria-label={words.back.heading}>
-            <h2 class={s.backHeading}>{words.back.heading}</h2>
-            <ul class={s.backList} data-back-list></ul>
-            <a href={words.back.href}>{words.back.all}</a>
-          </nav>
-        </div>
-      </div>
+  <SiteBand tone="night" className={h.band}>
+  <ul class={h.deck} aria-hidden="true">
+    {DECK.map((value) => (<li>{value}</li>))}
+  </ul>
+  <section class={h.stage} aria-labelledby="hero-title">
+    <div class={h.heroChip} aria-hidden="true">
+      <Chip class={h.chip} />
     </div>
-    <div data-hero>
+    <div class={h.heroCopy}>
+      <h1 id="hero-title" class={h.title}>{words.hero.title}</h1>
+      <p class={h.lead}>{words.hero.text}</p>
+      <div class={h.ways} data-ways data-density="comfortable">
+        <a href={words.start.href} class={buttonVariants({ variant: 'primary', size: 'md' })}>{words.start.text}</a>
+        <details class={s.join} data-join>
+          <summary class={`${buttonVariants({ variant: 'secondary', size: 'md' })} ${s.joinSummary}`}>{words.join.heading}</summary>
+          <form action={words.back.href} method="get" class={s.joinRow}>
+            <label for="field-join" class={s.hidden}>{words.join.label}</label>
+            <input
+              id="field-join"
+              name="join"
+              type="text"
+              autocomplete="off"
+              placeholder={words.join.label}
+              aria-describedby="join-hint"
+              class={`${inputVariants({ size: 'md' })} ${s.input}`}
+            />
+            <button type="submit" class={buttonVariants({ variant: 'secondary', size: 'md' })}>{words.join.submit}</button>
+          </form>
+          <p id="join-error" class={s.error} role="alert" data-join-error hidden>{words.join.invalid}</p>
+          <p id="join-hint" class={s.hint}>{words.join.hint}</p>
+        </details>
+      </div>
+      <nav class={s.back} data-back data-back-rooms hidden aria-label={words.back.heading}>
+        <h2 class={s.backHeading}>{words.back.heading}</h2>
+        <ul class={s.backList} data-back-list></ul>
+        <a href={words.back.href}>{words.back.all}</a>
+      </nav>
+    </div>
+  </section>
+  </SiteBand>
+  <div class={h.overlap}>
+    <div class={h.table} data-hero>
       <Game client:interaction topics={topics} table={app} words={words.game} locale={language.tag} />
     </div>
-    </section>
+    <p class={h.hint}>{words.hero.hint}</p>
+  </div>
 
-  <!-- v1's landing page had a #features anchor, so old links still land on the product. -->
-  <div id="features">
-    <div id="result">
-      <SiteSplit title={words.features.result.title} text={words.features.result.text} points={words.features.result.points} side="start">
-        <figure slot="media" class={s.featureShot} data-shot="result" aria-label={words.features.result.title}>
+  <section class={h.section} id="features" aria-labelledby="features-title">
+    <div class={h.head}>
+      <h2 id="features-title" class={h.h2}>{words.features.title}</h2>
+      <p class={h.sub}>{words.features.text}</p>
+    </div>
+    <Spotlight client:interaction>
+    <div class={h.bento}>
+      <article class={`${h.tile} reveal`} data-tile="result" id="result">
+        <div class={h.picture} data-shot="result">
           <Shot client:interaction frames={frames.result} size="card" part="card" {...shot} />
-        </figure>
-      </SiteSplit>
+        </div>
+        <h3 class={h.tileTitle}>{words.features.result.title}</h3>
+        <p class={h.tileText}>{words.features.result.text}</p>
+      </article>
+      <article class={`${h.tile} reveal`} data-tile="phone" id="phone">
+        <div class={h.picture} data-shot="phone">
+          <div class={h.phone}>
+            <SitePhoneFrame>
+              <div class={h.phoneRoom}>
+                <Game client:interaction topics={topics} table={app} words={words.game} locale={language.tag} />
+              </div>
+            </SitePhoneFrame>
+          </div>
+        </div>
+        <h3 class={h.tileTitle}>{words.features.phone.title}</h3>
+        <p class={h.tileText}>{words.features.phone.text}</p>
+      </article>
+      <article class={`${h.tile} reveal`} data-tile="topics">
+        <ol class={h.topics}>
+          {words.features.topics.items.map((item) => (
+            <li><span>{item.split(' ')[0]}</span>{item.split(' ').slice(1).join(' ')}</li>
+          ))}
+        </ol>
+        <h3 class={h.tileTitle}>{words.features.topics.title}</h3>
+        <p class={h.tileText}>{words.features.topics.text}</p>
+      </article>
+      <article class={`${h.tile} reveal`} data-tile="timer">
+        <div class={h.timer} aria-hidden="true"><span>{words.features.timer.time}</span></div>
+        <h3 class={h.tileTitle}>{words.features.timer.title}</h3>
+        <p class={h.tileText}>{words.features.timer.text}</p>
+      </article>
     </div>
+    </Spotlight>
+    <ul class={h.more}>
+      {words.features.more.map((item) => (
+        <li data-tile="more">
+          <Icon name={item.icon} class={h.moreIcon} />
+          <span class={h.moreText}><b>{item.title}</b>{item.text}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
 
-    <div id="phone">
-      <SiteSplit title={words.features.phone.title} text={words.features.phone.text} points={words.features.phone.points}>
-        <figure slot="media" class={s.featureShot} data-shot="phone" aria-label={words.features.phone.title}>
-          <Shot client:interaction frames={frames.phone} size="phone" part="all" {...shot} />
-        </figure>
-      </SiteSplit>
+  <section class={h.section} id="privacy" aria-labelledby="privacy-title">
+    <div class={h.privacy}>
+      <Icon name="shield" class={h.shield} />
+      <h2 id="privacy-title" class={h.h2}>{words.privacy.title}</h2>
+      <p class={h.sub}>{words.privacy.text}</p>
+      <div class={h.ways} data-density="comfortable">
+        <a href={words.privacy.policy.href} class={buttonVariants({ variant: 'secondary', size: 'md' })}>{words.privacy.policy.text}</a>
+        <a href={words.privacy.source.href} class={buttonVariants({ variant: 'secondary', size: 'md' })}>{words.privacy.source.text}</a>
+      </div>
+      <ul class={h.promises}>
+        {words.privacy.items.map((item) => (
+          <li>
+            <Icon name={item.icon} class={h.promiseIcon} />
+            <b>{item.title}</b>
+            <span>{item.text}</span>
+          </li>
+        ))}
+      </ul>
     </div>
-  </div>
+  </section>
 
-  <div id="open-source">
-    <SiteBento title={words.open.heading} description={words.open.text} joined>
-      {
-        words.open.links.slice(1).map((link) => (
-          <SiteFeature title={link.term} description={link.text} href={link.href} />
-        ))
-      }
-      <SiteFeature title={words.open.privacy.text} href={words.open.privacy.href} />
-      {
-        [words.open.kept, words.open.never].map((list, nth) => (
-          <SiteFeature title={list.heading} span={nth === 0 ? 'wide' : undefined}>
-            <ul class={s.keepList} id={nth === 0 ? 'privacy' : undefined}>
-              {list.items.map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
-          </SiteFeature>
-        ))
-      }
-    </SiteBento>
-  </div>
+  <section class={h.section} aria-label={`${words.guide.title}, ${words.contact.title}`}>
+    <div class={h.pair}>
+      <div class={`${h.card} reveal`}>
+        <Icon name="book" class={h.cardIcon} />
+        <h2 class={h.h3}>{words.guide.title}</h2>
+        <p class={h.tileText}>{words.guide.text}</p>
+        <ol class={h.links}>
+          {words.guide.chapters.map((chapter, nth) => (
+            <li>
+              <a href={chapter.href} class={`${h.link} focus-ring`}>
+                <span class={h.linkNo}>{nth + 1}</span>
+                <span class={h.linkText}>{chapter.text}</span>
+                <Icon name="arrow" class={h.linkArrow} />
+              </a>
+            </li>
+          ))}
+        </ol>
+        <a href={words.guide.link.href} class={buttonVariants({ variant: 'secondary', size: 'md' })}>{words.guide.link.text}</a>
+      </div>
+      <div class={`${h.card} reveal`}>
+        <Icon name="mail" class={h.cardIcon} />
+        <h2 class={h.h3}>{words.contact.title}</h2>
+        <p class={h.tileText}>{words.contact.text}</p>
+        <ul class={h.links}>
+          {words.contact.ways.map((way) => (
+            <li>
+              <a href={way.href} class={`${h.link} focus-ring`}>
+                <Icon name={way.icon as 'mail' | 'code' | 'map'} class={h.linkIcon} />
+                <span class={h.linkText}>{way.text}<small>{way.note}</small></span>
+                <Icon name="arrow" class={h.linkArrow} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
 
   {
     compared.length > 0 && (
@@ -209,37 +285,34 @@ const compared = (await sectionEntries('vs')).flatMap((entry) => {
     )
   }
 
-  <Questions
-    questions={words.questions}
-    list="plain"
-    title={words.questionsTitle}
-    classes={{ section: s.questions, title: s.heading, list: s.answers }}
-  />
-
-  <SiteBand tone="night">
-    <div data-cta="footer">
-      <div class={s.close}>
-        <h2 class={s.heading}>{words.band.title}</h2>
-        <p class={s.closeText}>{words.band.text}</p>
-        <a href={words.start.href} class={buttonVariants({ variant: 'primary', size: 'md' })} data-density="comfortable">{words.start.text}</a>
-      </div>
-      {
-        published.length > 1 && (
-          <nav class={s.languages} aria-label={words.languages} data-languages>
-            {published.map((other) => (
-              <a
-                href={other.path}
-                hreflang={other.tag}
-                lang={other.tag}
-                aria-current={other.locale === locale ? 'page' : undefined}
-              >
-                {other.name}
-              </a>
-            ))}
-          </nav>
-        )
-      }
-    </div>
+  <SiteBand tone="night" className={`${h.band} ${h.closeBand}`}>
+  <ul class={h.deck} data-close aria-hidden="true">
+    {DECK.slice(0, 5).map((value) => (<li>{value}</li>))}
+  </ul>
+  <div data-cta="footer">
+    <section class={h.close} aria-labelledby="close-title">
+      <Chip class={h.chipSmall} />
+      <h2 id="close-title" class={h.h2}>{words.close.title}</h2>
+      <p class={h.sub}>{words.close.text}</p>
+      <a href={words.start.href} class={buttonVariants({ variant: 'primary', size: 'md' })} data-density="comfortable">{words.start.text}</a>
+    </section>
+    {
+      published.length > 1 && (
+        <nav class={s.languages} aria-label={words.languages} data-languages>
+          {published.map((other) => (
+            <a
+              href={other.path}
+              hreflang={other.tag}
+              lang={other.tag}
+              aria-current={other.locale === locale ? 'page' : undefined}
+            >
+              {other.name}
+            </a>
+          ))}
+        </nav>
+      )
+    }
+  </div>
   </SiteBand>
   <script src="./ways.client.ts"></script>
 </Base>

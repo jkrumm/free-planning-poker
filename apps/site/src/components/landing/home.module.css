@@ -1,8 +1,10 @@
 /*
- * The design session's landing page (page.astro, rounds two and three): version 1's flat dark stage with the white chip
- * large and turning before one promise, the deck's cards drifting behind it, the live table large under it, then a bento of what the room does, the privacy band, the
- * guide and the contact as two cards, and a dark close. No gradient anywhere. Every surface a basalt token; the stage is SiteBand's night tone; motion is the basalt scale inside
- * prefers-reduced-motion: no-preference, and the resting style is the finished page. Container queries key on <main>.
+ * The landing page's look (page.astro): a flat dark stage with the white chip large and turning before one promise, the
+ * deck's cards drifting behind it, the live table large under it, then a bento of what the room does, the privacy band,
+ * the guide and the contact as two cards, and a dark close. The free plans and the ways in's open parts take
+ * landing.module.css. No gradient anywhere. Every surface a basalt token; the stage is SiteBand's night tone; motion is
+ * the basalt scale inside prefers-reduced-motion: no-preference, and the resting style is the finished page. Container
+ * queries key on <main>.
  */
 
 .band {
@@ -168,7 +170,14 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  align-items: flex-start;
   gap: calc(var(--basalt-space) * 3);
+}
+
+/* The open join field keeps the width its hint reads at. */
+.ways details {
+  max-inline-size: 30rem;
+  text-align: start;
 }
 
 /* The table straddles the stage's lower edge, drawn in the page's own scheme. */
@@ -387,29 +396,6 @@
   }
 }
 
-.faces {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  margin: 0 0 calc(var(--basalt-space) * 3);
-  padding: 0;
-  list-style: none;
-
-  & li {
-    display: grid;
-    place-items: center;
-    inline-size: calc(var(--basalt-space) * 12);
-    block-size: calc(var(--basalt-space) * 12);
-    margin-inline-start: calc(var(--basalt-space) * -2);
-    border: 2px solid var(--basalt-surface);
-    border-radius: 50%;
-    background: var(--basalt-raised);
-    font-weight: var(--basalt-weight-strong);
-    color: var(--basalt-ink);
-  }
-}
-
 /* The phone tile holds a second live table, standing at the phone's width. */
 .phone {
   display: grid;
@@ -422,10 +408,10 @@
   text-align: start;
 }
 
-/* Every other feature as a small card: its icon, its name and one line. */
+/* Every other feature as a small card: its icon, its name and one line. The last row's cards fill it. */
 .more {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: calc(var(--basalt-space) * 3);
   margin: calc(var(--basalt-space) * 4) 0 0;
   padding: 0;
@@ -433,6 +419,7 @@
 
   & li {
     display: flex;
+    flex: 1 1 calc(var(--basalt-space) * 80);
     align-items: flex-start;
     gap: calc(var(--basalt-space) * 3);
     padding: calc(var(--basalt-space) * 4);
@@ -467,9 +454,6 @@
   .bento {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .more {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .tile[data-tile='result'] {
     grid-column: span 2;
   }
@@ -491,9 +475,6 @@
   }
   .tile[data-tile='timer'] {
     grid-column: span 3;
-  }
-  .more {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

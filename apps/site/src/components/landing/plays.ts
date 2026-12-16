@@ -1,10 +1,10 @@
-import type { Play } from '../landing/scripts.ts'
+import type { Play } from './scripts.ts'
 
 /**
- * The bots' cards on /lab/hand: the owner asked for a spread (2026-12-15), so no topic opens on one value. The first
+ * The bots' cards at the hero's game: the owner asked for a spread (2026-12-15), so no topic opens on one value. The first
  * topic's cards are down before the page loads; on a second round the table converges, as a team does once it talked.
  */
-export const LAB_PLAYS: readonly (readonly Play[])[] = [
+export const HERO_PLAYS: readonly (readonly Play[])[] = [
   [
     { seat: 2, card: '2', again: '2', after: 450 },
     { seat: 1, card: '1', again: '2', after: 800 },

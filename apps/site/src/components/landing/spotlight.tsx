@@ -1,6 +1,6 @@
 /**
  * The bento's pointer light: the tile under the pointer gets the pointer's place as two custom properties, which its
- * border glow in hand.module.css reads. The tiles are the island's children, static HTML; it hydrates on the first
+ * border glow in home.module.css reads. The tiles are the island's children, static HTML; it hydrates on the first
  * pointer, focus or touch (client:interaction), so the light follows from the first move on a tile.
  */
 import { createElement, type PointerEvent, type ReactNode } from 'react'

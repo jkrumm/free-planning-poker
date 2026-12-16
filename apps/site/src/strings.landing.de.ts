@@ -96,11 +96,9 @@ export const landingDe: LandingWords = {
   description:
     'Kostenloses Planning Poker für agile Teams: Raum öffnen, Link teilen, geheim abstimmen und gemeinsam aufdecken. Ohne Konto, ohne Begrenzung der Runden, Open Source.',
   hero: {
-    // Two sentences, so a wide page breaks the headline between them.
-    title: 'Kostenloses Planning Poker.',
-    claim: 'Ohne Konto, ohne Rundenlimit.',
-    friction:
-      'Für verteilte Refinements: ohne Anmeldung, ohne Werbung, ohne Cookie-Banner, und keine Karte erreicht einen Browser vor dem Aufdecken.',
+    title: 'Free Planning Poker',
+    text: 'Schätze Storypoints mit deinem Team in Sekunden. Ohne Anmeldung, ohne Werbung, Open Source.',
+    hint: 'Wähle unten eine Karte und spiel eine Runde mit drei Teammitgliedern.',
   },
   game: {
     topicOf: 'Thema {no} von {count}',
@@ -138,57 +136,112 @@ export const landingDe: LandingWords = {
     href: '/room',
   },
   features: {
+    title: 'Was der Raum kann',
+    text: 'Alles, was ein Refinement braucht, von der ersten Karte bis zum CSV-Export.',
     result: {
-      title: 'Die Streuung liest du zuerst.',
-      text: 'Neben dem Tisch baut sich das Ergebnis auf: wie die Stimmen fallen, wie weit sie auseinanderliegen und wer welche Karte gespielt hat.',
-      points: [
-        'Die Streuung als Balken',
-        'Jede Karte, mit den Namen der Spielenden',
-        'Der Durchschnitt und der entschiedene Wert',
-      ],
+      title: 'Die Ergebniskarte',
+      text: 'Wer welche Karte gespielt hat, der Durchschnitt und wer zuerst erklären sollte.',
     },
     phone: {
-      title: 'Deine Karten liegen unter dem Daumen.',
-      text: 'Auf dem Handy steht der Tisch hochkant, und deine Hand wartet unten.',
-      points: [
-        'Karten groß genug für den Daumen',
-        'Alle anderen bleiben an der Leiste',
-        'Aufdecken und neu abstimmen in Reichweite',
+      title: 'Fürs Handy gemacht',
+      text: 'Ein echter Tisch im Handy: Wähle eine Karte und spiel gleich hier eine Runde.',
+    },
+    topics: {
+      title: 'Themen aus deinem Tracker',
+      text: 'Füge eine Liste ein oder importiere eine CSV aus Jira, Linear, GitHub oder Azure DevOps.',
+      items: [
+        'FPP-214 Checkout-Wiederholungen',
+        'FPP-215 Rechnung als PDF',
+        'FPP-216 SSO-Anmeldung',
+        'FPP-217 Dunkelmodus',
       ],
     },
-  },
-  open: {
-    heading: 'Alles Open Source.',
-    text: 'Raum, Server und diese Seite sind öffentlich unter der AGPLv3. Lies den Code, betreibe ihn auf deinem eigenen Server oder ändere ihn.',
-    links: [
-      { term: 'Lizenz', text: 'AGPLv3', href: '/imprint#license' },
+    timer: {
+      title: 'Timer und Auto-Aufdecken',
+      text: 'Runden enden pünktlich, die Karten drehen sich von selbst.',
+      time: '0:42',
+    },
+    more: [
+      { icon: 'users', title: 'Zuschauer', text: 'Dem Tisch ohne Karte zusehen.' },
+      { icon: 'check', title: 'Wert festlegen', text: 'Die Schätzung zum Thema abschließen.' },
+      { icon: 'chart', title: 'Auswertung', text: 'Runden, Einigkeit und Streuung je Sitzung.' },
+      { icon: 'download', title: 'CSV-Export', text: 'Jedes Thema mit seinem Endwert.' },
       {
-        term: 'Quellcode',
-        text: 'github.com/jkrumm/free-planning-poker',
-        href: 'https://github.com/jkrumm/free-planning-poker',
+        icon: 'globe',
+        title: 'Sechs Sprachen',
+        text: 'Von Englisch bis vereinfachtes Chinesisch.',
       },
-      { term: 'Selbst hosten', text: 'Eine Compose-Datei', href: '/self-hosting' },
     ],
-    kept: {
-      heading: 'Was ein Raum speichert',
-      items: [
-        'Die gespielten Runden: die Karte jedes Platzes nach Platznummer, die Streuung, der Endwert.',
-        'Sein Name, seine Einstellungen und Themen.',
-        'Namen und noch nicht aufgedeckte Stimmen, sechs Stunden nach dem letzten Ereignis.',
-      ],
-    },
-    never: {
-      heading: 'Was nie gespeichert wird',
-      items: [
-        'Ein Konto, eine E-Mail-Adresse oder ein Passwort.',
-        'Dein Name im Verlauf, der Plätze nur nach Nummer kennt.',
-        'Ein Cookie, eine Anzeige oder ein Tracker von Dritten.',
-      ],
-    },
-    privacy: { text: 'Alle Details auf der Datenschutz-Seite', href: '/privacy' },
+  },
+  privacy: {
+    title: 'Deine Privatsphäre ist geschützt',
+    text: 'Ohne Konto, ohne Werbung, wir setzen keine Cookies, und keine Karte verlässt den Server vor dem Aufdecken.',
+    policy: { text: 'Datenschutzerklärung', href: '/privacy' },
+    source: { text: 'Quellcode auf GitHub', href: 'https://github.com/jkrumm/free-planning-poker' },
+    items: [
+      { icon: 'user', title: 'Ohne Anmeldung', text: 'Raum öffnen und den Link teilen.' },
+      {
+        icon: 'cookie',
+        title: 'Wir setzen keine Cookies',
+        text: 'Nichts zu bestätigen, also kein Banner.',
+      },
+      {
+        icon: 'ban',
+        title: 'Ohne Werbung',
+        text: 'Nichts auf der Seite verkauft deine Aufmerksamkeit.',
+      },
+      {
+        icon: 'eye',
+        title: 'Verdeckte Stimmen',
+        text: 'Keine Karte verlässt den Server vor dem Aufdecken.',
+      },
+      { icon: 'code', title: 'Open Source', text: 'Jede Zeile ist auf GitHub öffentlich.' },
+    ],
+  },
+  guide: {
+    title: 'Leitfaden zum Planning Poker',
+    text: 'Wie Storypoints und Planning Poker einem Team helfen, sich auf eine Schätzung zu einigen.',
+    link: { text: 'Leitfaden lesen', href: '/guide' },
+    chapters: [
+      {
+        text: 'Eine Runde, Schritt für Schritt',
+        href: '/guide#a-planning-poker-round-step-by-step',
+      },
+      { text: 'Kartensätze und Skalen', href: '/guide#decks-and-scales' },
+      {
+        text: 'Storypoints, und warum nicht Stunden',
+        href: '/guide#story-points-and-why-not-hours',
+      },
+      { text: 'Was eine Streuung bedeutet', href: '/guide#what-a-spread-means' },
+      { text: 'Planning Poker aus der Ferne', href: '/guide#remote-planning-poker' },
+    ],
+  },
+  contact: {
+    title: 'Schreib uns',
+    text: 'Feedback, eine Frage oder eine fehlende Funktion: Wir lesen jede Nachricht.',
+    ways: [
+      {
+        icon: 'mail',
+        text: 'Nachricht senden',
+        note: 'Das Kontaktformular, ein Mensch antwortet',
+        href: '/contact',
+      },
+      {
+        icon: 'code',
+        text: 'Issue eröffnen',
+        note: 'Ein Fehler oder eine Funktion, auf GitHub',
+        href: 'https://github.com/jkrumm/free-planning-poker/issues',
+      },
+      {
+        icon: 'map',
+        text: 'Roadmap ansehen',
+        note: 'Was als Nächstes kommt und was gerade kam',
+        href: '/roadmap',
+      },
+    ],
   },
   compare: {
-    heading: 'Wo die kostenlosen Tarife enden.',
+    heading: 'Kostenlose Tarife im Vergleich',
     caption: 'Kostenlose Tarife im Vergleich',
     columns: {
       tool: 'Tool',
@@ -266,33 +319,6 @@ export const landingDe: LandingWords = {
     },
     footnote: 'Jede Zelle verlinkt die Seite, von der sie stammt, Stand {day}.',
   },
-  questionsTitle: 'Was Teams vor dem Start fragen.',
-  questions: [
-    {
-      question: 'Ist Free Planning Poker wirklich kostenlos?',
-      answer:
-        'Ja. Jede Funktion ist kostenlos, ohne Begrenzung der Runden oder Räume und ohne Werbung. Es gibt keinen Bezahltarif, und der Code ist Open Source.',
-    },
-    {
-      question: 'Brauche ich ein Konto?',
-      answer:
-        'Nein. Öffne einen Raum und teile den Link; jede Person tippt einen Namen. Mehr wird nicht gefragt.',
-    },
-    {
-      question: 'Muss mein Team etwas installieren?',
-      answer: 'Nein. Der Link öffnet sich in einem aktuellen Browser, am Laptop oder am Handy.',
-    },
-    {
-      question: 'Kann ich einen Raum privat halten?',
-      answer:
-        'Ja. Sperre ihn mit einem Passwort. Der Einladungslink enthält das Passwort; wer nur die Nummer oder den Namen hat, muss es eingeben.',
-    },
-    {
-      question: 'Wer sieht die Stimmen?',
-      answer:
-        'Niemand, bis zum Aufdecken: Der Server hält jede Karte zurück. Der Verlauf speichert Karten nach Platznummer, nie nach Name.',
-    },
-  ],
   demo: {
     room: 'Team Alpha',
     you: 'Du',
@@ -308,8 +334,8 @@ export const landingDe: LandingWords = {
       phone: 'Onboarding-E-Mails für neue Teams',
     },
   },
-  band: {
-    title: 'Deine nächste Schätzung beginnt hier.',
-    text: 'Ein Klick, ein Link zum Teilen, kein Konto.',
+  close: {
+    title: 'Deine nächste Schätzung beginnt hier',
+    text: 'Ein Klick, ein Link zum Teilen.',
   },
 }
