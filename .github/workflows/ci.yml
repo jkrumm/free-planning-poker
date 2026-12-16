@@ -21,8 +21,49 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Actions are pinned by commit, the tag in the comment. Bun is the version of package.json's packageManager.
+#
+# A master push may stand on the merged pull request's run: `proven` (scripts/ci-proven.ts) names that run when the pushed
+# commit has exactly the tree of the pull request's green head, master's last judged run is green and the head contains
+# the master tip the push moved from. `lanes` and `check` are then skipped with every lane job, the run is still a
+# `success` of this workflow, and the job summary names the run it stands on. Any doubt (a direct push, another tree, a
+# head with no green run, a red master, a lookup that failed) leaves its output empty and the whole gate runs.
+# On a pull request `proven` is skipped and takes no runner.
 jobs:
+  proven:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # An optimisation, never a verdict: whatever goes wrong here (a download, a checkout, the script) leaves the output
+    # empty and the gate runs, so the run's conclusion is the gate's alone.
+    continue-on-error: true
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    outputs:
+      run: ${{ steps.judge.outputs.run }}
+    steps:
+      # The script and package.json (setup-bun reads the Bun version from it): no install, no history.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            scripts/ci-proven.ts
+            package.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      # A crash is no verdict: the step may fail, the output stays empty and the gate runs.
+      - id: judge
+        continue-on-error: true
+        run: bun scripts/ci-proven.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   lanes:
+    needs: proven
+    if: ${{ !cancelled() && needs.proven.outputs.run == '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -45,6 +86,8 @@ jobs:
   # entry-size budget (make size-room).
   # No dependency cache: a restored cache did not make bun install --frozen-lockfile faster (docs/development.md, CI).
   check:
+    needs: proven
+    if: ${{ !cancelled() && needs.proven.outputs.run == '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -364,7 +407,7 @@ jobs:
 
   # The required check. It runs whatever happened before it and is red when a needed job failed or was cancelled.
   ci:
-    needs: [lanes, check, site, arena, ui, image, e2e, polish, lab-room]
+    needs: [proven, lanes, check, site, arena, ui, image, e2e, polish, lab-room]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
