@@ -193,7 +193,7 @@ describe('the content of what the API exports', () => {
   test('what it exports is named by the registry, and startTelemetry gets the estate contract', async () => {
     expect(exported.spans.length).toBeGreaterThanOrEqual(5)
     const spans: ReadonlySet<string> = new Set(exported.spans.map((span) => span.name))
-    expect(spans).toEqual(new Set([SPAN.COMMAND, SPAN.HELLO, SPAN.ROOM_RELEASE]))
+    expect(spans).toEqual(new Set([SPAN.UPGRADE, SPAN.COMMAND, SPAN.HELLO, SPAN.ROOM_RELEASE]))
     expect(exported.logs.length).toBeGreaterThan(0)
     // basalt-server's startTelemetry turns these into the resource of every span, log record and metric.
     expect(telemetryOptions({ ...env, otlpEndpoint: 'http://127.0.0.1:4318' })).toEqual({
