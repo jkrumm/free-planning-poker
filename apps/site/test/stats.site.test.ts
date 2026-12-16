@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { format, percent, readAt, tablesPeaks, weekChange } from '../src/components/stats/model.ts'
 import { parseStats } from '../src/components/stats/contract.ts'
-import { outputRoot, readText, realOutputs, textOf, type Output } from './output.ts'
+import { islands, outputRoot, readText, realOutputs, textOf, type Output } from './output.ts'
 import fixture from './fixtures/stats.json'
 
 // The page with JavaScript off is the built HTML: every figure and its date are text in it (docs/v9/UX.md, Insights).
@@ -104,11 +104,11 @@ describe.each(fixtureOutputs)('statistics page from the fixture snapshot, build 
 
   test('the history island is in the HTML as a loading card, with no figure of its own', async () => {
     const page = await html()
-    expect(page).toContain('data-stats="history"')
+    const island = islands(page).find((markup) => markup.includes('data-stats="history"')) ?? ''
     // The history is read in the browser: the build holds no day of it, so no drawing and no total.
     const text = await visible()
     expect(text).toContain('History')
-    expect(page).toMatch(/data-phase="loading"[^>]*>(?:(?!<\/astro-island>).)*History/s)
+    expect(island).toMatch(/data-phase="loading"[^>]*>.*History/s)
   })
 })
 
@@ -129,8 +129,10 @@ describe.each(fixtureOutputs)('chart controls on the statistics page, build %s',
     ['retention', 'Returning users and rooms', 'Reduce after 30 days of inactivity'],
   ])('the %s control is inside its card, after the card title', async (island, title, control) => {
     const page = await readText(outputRoot(output), 'analytics.html')
-    const from = page.indexOf(`data-stats="${island}"`)
-    const markup = page.slice(from, page.indexOf('</astro-island>', from))
+    const marker = `data-stats="${island}"`
+    const whole = islands(page).find((each) => each.includes(marker)) ?? ''
+    const from = whole.indexOf(marker)
+    const markup = whole.slice(from)
     expect(from).toBeGreaterThan(0)
     expect(markup.indexOf(control)).toBeGreaterThan(markup.indexOf(title))
   })

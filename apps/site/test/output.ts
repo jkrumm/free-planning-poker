@@ -33,9 +33,20 @@ export function readText(root: string, rel: string): Promise<string> {
   return readFile(join(root, rel), 'utf8')
 }
 
-/** The islands of a page as built markup. */
-export const islands = (html: string): string[] =>
-  [...html.matchAll(/<astro-island\b[\s\S]*?<\/astro-island>/gi)].map((m) => m[0])
+/** Every island of a page, in the order they open, each to its own closing tag: an island may hold others. */
+export function islands(html: string): string[] {
+  const open: number[] = []
+  const found: { start: number; markup: string }[] = []
+  for (const tag of html.matchAll(/<(\/?)astro-island\b[^>]*>/gi)) {
+    if (tag[1] !== '/') open.push(tag.index)
+    else {
+      const start = open.pop()
+      if (start !== undefined)
+        found.push({ start, markup: html.slice(start, tag.index + tag[0].length) })
+    }
+  }
+  return found.toSorted((a, b) => a.start - b.start).map((island) => island.markup)
+}
 
 const entities: Record<string, string> = {
   '&amp;': '&',
