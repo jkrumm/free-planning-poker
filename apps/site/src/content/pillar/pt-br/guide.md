@@ -64,8 +64,6 @@ Todo baralho da sala tem uma carta `?` para "não sei o suficiente para estimar"
 
 Por que Fibonacci, e não todos os números de 1 a 21? Passos curtos pedem discussões miúdas. Ninguém distingue de antemão um 6 de um 7, então o baralho oferece [5 ou 8](https://www.atlassian.com/agile/project-management/fibonacci-story-points). E por que não um baralho que só dobra? "Exatamente o dobro do trabalho" promete mais precisão do que alguém tem. Com Fibonacci, uma tarefa com cerca do dobro do tamanho de um 5 precisa ser [um 8 ou um 13](https://en.wikipedia.org/wiki/Planning_poker).
 
-Mais que o baralho, pesa a constância: trocar de escala apaga o histórico de previsões.
-
 ## Story points, e por que não horas
 
 Story point é uma unidade para o [esforço de um item comparado a outro](https://www.mountaingoatsoftware.com/blog/what-are-story-points). Pesa o volume de trabalho, a complexidade e o risco. Um 2 é mais ou menos o dobro de um 1, seja quem for o responsável.
