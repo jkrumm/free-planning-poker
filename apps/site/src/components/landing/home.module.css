@@ -1,6 +1,6 @@
 /*
  * The landing page's look (page.astro): a flat dark stage with the white chip large and turning before one promise, the
- * deck's cards drifting behind it, the live table large under it, then a bento of what the room does, the privacy band,
+ * live table large under it with the deck's cards drifting around it, then a bento of what the room does, the privacy band,
  * the guide and the contact as two cards, and a dark close. The free plans and the ways in's open parts take
  * landing.module.css. No gradient anywhere. Every surface a basalt token; the stage is SiteBand's night tone; motion is
  * the basalt scale inside prefers-reduced-motion: no-preference, and the resting style is the finished page. Container
