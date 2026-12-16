@@ -41,7 +41,8 @@ describe('the landing page languages', () => {
     expect(alternatesOf('/', german)).toEqual(set)
     expect(alternatesOf('/de', german)).toEqual(set)
     expect(alternatesOf('/fr', german)).toEqual([])
-    expect(alternatesOf('/guide', german)).toEqual([])
+    // A page with no German version (`/guide` has one since pillar/de/guide.md).
+    expect(alternatesOf('/analytics', german)).toEqual([])
   })
 })
 

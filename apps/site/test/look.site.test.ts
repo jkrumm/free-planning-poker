@@ -16,11 +16,12 @@ describe.each(realOutputs)('the look, build %s', (output) => {
   const pages = async () => (await listFiles(root)).filter((file) => file.endsWith('.html'))
 
   test('every page has the header with its navigation and the way into a room', async () => {
-    for (const page of await pages()) {
+    const files = await pages()
+    for (const page of files) {
       const header = headerOf(await readText(root, page))
       expect(header).toContain('data-slot="site-header"')
       for (const href of ['/guide', '/analytics', '/roadmap', strings.start.href])
-        expect(header, `${page}: ${href}`).toContain(`href="${href}"`)
+        expect(linksPage(header, href, page, files), `${page}: ${href}`).toBe(true)
       expect(header, page).toContain(`aria-label="${chromeOf(page).menuLabel}"`)
     }
   })

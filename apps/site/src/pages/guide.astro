@@ -37,8 +37,7 @@ const deeper: { title: string; href: string; note?: string }[] = (await sectionE
     href: localePath(locale, `/guides/${page.slug}`),
     note: strings.byline.readingTime.replace('{minutes}', String(readingMinutes(page.body ?? ''))),
   }))
-// A language links only the sections that have a route in it: the blog has none yet (fold-seo-posts), and the docs' pages are linked here in English only.
-for (const section of locale === 'en' ? (['glossary', 'vs', 'blog', 'docs'] as const) : (['glossary', 'vs'] as const)) {
+for (const section of ['glossary', 'vs', 'blog', 'docs'] as const) {
   const [first, ...others] = await sectionEntries(section, locale)
   if (first && others.length === 0)
     deeper.push({ title: first.data.title, href: localePath(locale, `/${section}/${first.slug}`) })

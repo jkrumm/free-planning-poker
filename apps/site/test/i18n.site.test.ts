@@ -107,6 +107,8 @@ describe('a build with German published', () => {
   // The pages published in both languages: each names both and x-default; no other page names any. The static pages are the ones German has words for (src/strings.pages.de.ts) and its two legal pages (src/components/legal).
   const paired = [
     '',
+    // The pillar guide is the real one in every build, the fixture builds included (lib/content-root.ts).
+    'guide',
     'guides',
     'guides/published-guide',
     'blog',
