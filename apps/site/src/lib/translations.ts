@@ -67,7 +67,8 @@ export function contentDraft(
 
 /**
  * The entries of one language among a collection's, each with its slug and locale; every entry of a language whose
- * content is a draft becomes one. An English list never holds a translation: lib/entries.ts reads every section through here.
+ * content is a draft becomes one, and so does the translation of an English draft. An English list never holds a
+ * translation: lib/entries.ts reads every section through here.
  */
 export function entriesIn<T extends { id: string; data: { draft: boolean } }>(
   entries: readonly T[],
@@ -75,12 +76,12 @@ export function entriesIn<T extends { id: string; data: { draft: boolean } }>(
   languages: readonly LandingLanguage[] = landingLanguages,
 ): (T & { slug: string; locale: LandingLocale })[] {
   const languageDraft = contentDraft(locale, languages)
+  const englishDrafts = new Set(entries.flatMap(({ id, data }) => (data.draft ? [id] : [])))
   return entries.flatMap((entry) => {
     const { locale: own, slug } = splitId(entry.id)
     if (own !== locale) return []
-    return [
-      { ...entry, slug, locale, data: { ...entry.data, draft: entry.data.draft || languageDraft } },
-    ]
+    const draft = entry.data.draft || languageDraft || englishDrafts.has(slug)
+    return [{ ...entry, slug, locale, data: { ...entry.data, draft } }]
   })
 }
 
@@ -208,7 +209,7 @@ const factFields = ['source', 'read', 'ahead', 'column'] as const
 
 /**
  * Where a translation has drifted from its English entry: empty when it has the same `published` date, the same
- * frontmatter keys, the same shared fields, every https URL and every figure marker of the English body, and for a
+ * frontmatter keys (`draft` aside), the same shared fields, every https URL and every figure marker of the English body, and for a
  * comparison the same facts by source, read date, verdict and column. One line per problem.
  */
 export function driftProblems(english: ParsedEntry, translated: ParsedEntry): string[] {
@@ -219,7 +220,11 @@ export function driftProblems(english: ParsedEntry, translated: ParsedEntry): st
         `${field} is ${JSON.stringify(theirs)}, the English entry's is ${JSON.stringify(ours)}`,
       )
   }
-  const keys = (data: Record<string, unknown>) => Object.keys(data).toSorted()
+  // A translation writes no draft line: its language's content.draft is the switch.
+  const keys = (data: Record<string, unknown>) =>
+    Object.keys(data)
+      .filter((key) => key !== 'draft')
+      .toSorted()
   differs('published', english.data.published, translated.data.published)
   differs('the frontmatter keys', keys(english.data), keys(translated.data))
   for (const field of sharedFields) differs(field, english.data[field], translated.data[field])
