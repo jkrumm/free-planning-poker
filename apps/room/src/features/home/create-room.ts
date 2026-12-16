@@ -1,4 +1,6 @@
 /** `POST /api/rooms`: the one way this app creates a room, from `/room` and from `/room/new`. */
+import type { RoomCreatedBody, Unread } from '@fpp/room-core/http'
+import { isRecord } from '@fpp/room-core/types'
 import { track } from '@fpp/telemetry/browser'
 import { UMAMI_EVENT } from '@fpp/telemetry/umami'
 import type { AppEnv } from '../../app-env.tsx'
@@ -20,10 +22,12 @@ export async function createRoom(
     if (response.status === 400 || response.status === 422) return 'invalid'
     if (response.status === 409) return 'taken'
     if (response.status !== 201) return 'failed'
-    const body = (await response.json()) as { slug?: unknown }
-    if (typeof body.slug !== 'string') return 'failed'
+    const body = await response.json()
+    if (!isRecord(body)) return 'failed'
+    const room: Unread<RoomCreatedBody> = body
+    if (typeof room.slug !== 'string') return 'failed'
     track(UMAMI_EVENT.roomCreated, { activity: 'poker' })
-    return { slug: body.slug }
+    return { slug: room.slug }
   } catch {
     return 'failed'
   }

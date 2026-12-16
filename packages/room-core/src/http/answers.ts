@@ -1,0 +1,135 @@
+/**
+ * The JSON answers of the HTTP routes another module reads (docs/v9/ARCHITECTURE.md, HTTP API), as types only.
+ * `apps/api/test/answers.test.ts` holds each equal to its route's TypeBox schema, so a field changes in both or
+ * `tsc` fails. They are mutable because the schemas' static types are: a reader that only reads says so itself.
+ */
+import type { Settings } from '../protocol/types.ts'
+
+/** An answer before a reader has checked it: the field names of `T`, every value still unknown. */
+export type Unread<T> = Partial<Record<T extends unknown ? keyof T : never, unknown>>
+
+/** 201 of `POST /api/rooms`. */
+export type RoomCreatedBody = {
+  slug: string
+  number: string
+  name: string | null
+  createdAt: string
+}
+
+/** 200 of `GET /api/rooms/:slug`. */
+export type RoomLookupBody =
+  | { state: 'free' }
+  | {
+      state: 'held' | 'released'
+      access: 'open' | 'locked'
+      createdAt: string
+      /** The room's primary address, when the one asked for is another of its addresses. */
+      primary?: string
+      /** An open room only, like `settings` and `seats`. */
+      name?: string
+      settings?: Settings
+      seats?: { players: number; spectators: number }
+    }
+
+/** The figures of one week's working days, `from` through `to`. */
+export type StatsSpan = {
+  from: string
+  to: string
+  rounds: number
+  votes: number
+  roomsCreated: number
+  /** Devices of the days with no earlier visit. */
+  estimatorsNew: number
+}
+
+/** 200 of `GET /api/stats`, version 1. */
+export type StatsBody = {
+  version: 1
+  /** ISO 8601: when the figures were read from the rollups. */
+  computedAt: string
+  totals: { rounds: number; votes: number; roomsCreated: number; consensusRounds: number }
+  /** Rounds with consensus over rounds; null before the first round. */
+  consensusRate: number | null
+  /** The last 52 weeks, oldest first; `week` is the Monday (UTC). */
+  weeks: { week: string; rounds: number; consensus: number }[]
+  /** Votes per card of the built-in decks, per deck most played first. */
+  cards: { deck: string; label: string; votes: number }[]
+  /** Rounds per weekday (1 Monday to 7 Sunday) and UTC hour: always 168 cells. */
+  heatmap: { weekday: number; hour: number; rounds: number }[]
+  tablesOpen: number
+  /** The peak of open tables per UTC day over the last 30 days, oldest first. */
+  tablesOpenByDay: { day: string; peak: number }[]
+  weekOverWeek: {
+    workingDays: number
+    current: StatsSpan
+    previous: StatsSpan
+    change: {
+      rounds: number | null
+      votes: number | null
+      roomsCreated: number | null
+      estimatorsNew: number | null
+    }
+  }
+}
+
+/** 200 of `GET /api/stats/history`, version 1: `days`, `weeks` and `months` each count from their own `from`. */
+export type StatsHistoryBody = {
+  version: 1
+  /** ISO 8601: when the series was read from the rollups. */
+  computedAt: string
+  /** Columnar: entry i of each array is the UTC day `from` plus i days, through the day of `computedAt`. */
+  days: {
+    from: string
+    rounds: number[]
+    votes: number[]
+    estimatorsNew: number[]
+    roomsCreated: number[]
+    estimatorsReturned: number[]
+    roomsReturned: number[]
+    estimatorsReturning30d: number[]
+    roomsReturning30d: number[]
+  }
+  /** Entry i is the week that starts on `from` (the Monday of the week `days.from` is in) plus 7 i days. */
+  weeks: { from: string; estimatorsWtd: number[]; estimatorsWtdReturning: number[] }
+  months: {
+    /** `YYYY-MM` of `days.from`; entry i is the month `from` plus i months. */
+    from: string
+    /** The month's new estimators. */
+    size: number[]
+    /** `active` is null outside the cohort's own month and the twelve after it. */
+    cohorts: { cohort: string; active: (number | null)[] }[]
+  }
+}
+
+/** One topic's line of `GET /api/rooms/:slug/summary`. */
+export type SummaryTopic = {
+  id: string
+  position: number
+  title: string | null
+  url: string | null
+  state: 'queued' | 'active' | 'done' | 'skipped'
+  final: { label: string; value: number; decidedBy: 'agreed' | 'settled' } | null
+  /** No final value: `leading`, when there is one, is the topic's most played card so far. */
+  open: boolean
+  /** The most played card of the latest round. */
+  leading: { label: string; value: number | null; count: number } | null
+  /** Lowest and highest numeric card of the latest round. */
+  spread: { lowest: number; highest: number } | null
+  rounds: number
+  /** The sum of the rounds' voting time, each from its start to its reveal. */
+  durationSeconds: number
+}
+
+/** 200 of `GET /api/rooms/:slug/summary` as JSON. */
+export type SummaryBody = {
+  room: { slug: string; name: string }
+  topics: SummaryTopic[]
+  totals: {
+    topics: number
+    decided: number
+    rounds: number
+    durationSeconds: number
+    /** The sum of the final values. */
+    points: number
+  }
+}

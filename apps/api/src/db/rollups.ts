@@ -5,6 +5,7 @@
  * peak is raised from samples instead (`recordOpenTables`). `readStats` and `readHistory` answer the public figures and the daily series from the rollups
  * and those peaks. The metric names are in `stat-metrics.ts`.
  */
+import type { StatsHistoryBody } from '@fpp/room-core/http'
 import { and, eq, inArray, sql, type SQL } from 'drizzle-orm'
 import * as Effect from 'effect/Effect'
 import { Transactions } from 'basalt-server/effect'
@@ -379,34 +380,6 @@ export const readStats = (args: { readonly today: string }) =>
     } satisfies RolledStats
   }).pipe(Effect.orDie)
 
-/** The daily series the history answers, columnar: index 0 of each array is `from`, the first day with a rounds row. */
-export type HistorySeries = {
-  readonly days: {
-    readonly from: string
-    readonly rounds: number[]
-    readonly votes: number[]
-    readonly estimatorsNew: number[]
-    readonly roomsCreated: number[]
-    readonly estimatorsReturned: number[]
-    readonly roomsReturned: number[]
-    readonly estimatorsReturning30d: number[]
-    readonly roomsReturning30d: number[]
-  }
-  readonly weeks: {
-    /** The Monday of the week `days.from` is in. */
-    readonly from: string
-    readonly estimatorsWtd: number[]
-    readonly estimatorsWtdReturning: number[]
-  }
-  readonly months: {
-    /** `YYYY-MM` of `days.from`. */
-    readonly from: string
-    /** The month's new estimators: the sum of its days. */
-    readonly size: number[]
-    readonly cohorts: { readonly cohort: string; readonly active: (number | null)[] }[]
-  }
-}
-
 /** The daily figures of the series, by the name the answer gives them. */
 const DAILY = {
   rounds: METRIC.rounds,
@@ -515,5 +488,5 @@ export const readHistory = (args: { readonly today: string }) =>
         size: months.map((month) => sizes.get(month) ?? 0),
         cohorts,
       },
-    } satisfies HistorySeries
+    } satisfies Pick<StatsHistoryBody, 'days' | 'weeks' | 'months'>
   }).pipe(Effect.orDie)

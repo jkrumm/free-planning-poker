@@ -1,25 +1,20 @@
+import type { SummaryBody, SummaryTopic as TopicLine, Unread } from '@fpp/room-core/http'
 import type { AppEnv } from '../../app-env.tsx'
 
 /** The query value of `GET /api/rooms/:slug/summary?format=` (docs/v9/ARCHITECTURE.md, HTTP API). */
 export type SummaryFormat = 'json' | 'csv' | 'markdown'
 
-/** What the panel reads of one topic of the JSON summary; the route's own type lives in apps/api. */
-export type SummaryTopic = {
-  readonly id: string
-  readonly title: string | null
-  readonly url: string | null
-  /** No final value: `leading` is then the topic's most played card so far. */
-  readonly open: boolean
-  readonly final: { readonly label: string } | null
-  readonly leading: { readonly label: string } | null
-  readonly spread: { readonly lowest: number; readonly highest: number } | null
-  readonly rounds: number
-  readonly durationSeconds: number
-}
+/** What the panel reads of one topic of the JSON summary. */
+export type SummaryTopic = Readonly<
+  Pick<
+    TopicLine,
+    'id' | 'title' | 'url' | 'open' | 'final' | 'leading' | 'spread' | 'rounds' | 'durationSeconds'
+  >
+>
 
 export type Summary = {
   readonly topics: readonly SummaryTopic[]
-  readonly totals: { readonly decided: number; readonly rounds: number }
+  readonly totals: Readonly<Pick<SummaryBody['totals'], 'decided' | 'rounds'>>
 }
 
 export type SummaryOutcome<Body> =
@@ -29,18 +24,22 @@ export type SummaryOutcome<Body> =
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null
 
-const isTopic = (value: unknown): value is SummaryTopic =>
-  isRecord(value) &&
-  typeof value['id'] === 'string' &&
-  typeof value['open'] === 'boolean' &&
-  typeof value['rounds'] === 'number' &&
-  typeof value['durationSeconds'] === 'number'
+const isTopic = (value: unknown): value is SummaryTopic => {
+  if (!isRecord(value)) return false
+  const topic: Unread<TopicLine> = value
+  return (
+    typeof topic.id === 'string' &&
+    typeof topic.open === 'boolean' &&
+    typeof topic.rounds === 'number' &&
+    typeof topic.durationSeconds === 'number'
+  )
+}
 
 /** Whether the body has the shape the panel draws; anything else is an unavailable summary, never a crash. */
 function isSummary(value: unknown): value is Summary {
-  if (!isRecord(value) || !Array.isArray(value['topics']) || !isRecord(value['totals']))
-    return false
-  return value['topics'].every(isTopic)
+  if (!isRecord(value)) return false
+  const body: Unread<SummaryBody> = value
+  return Array.isArray(body.topics) && isRecord(body.totals) && body.topics.every(isTopic)
 }
 
 type Reading = { readonly opened: string; readonly slug: string }
