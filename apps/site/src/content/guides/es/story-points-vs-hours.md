@@ -34,7 +34,7 @@ Mountain Goat Software define los puntos de historia como una unidad del esfuerz
 
 Los puntos no están desligados del tiempo. La misma página dice que el esfuerzo es cuestión de tiempo, de cuánto tardará algo en terminarse. Lo que un punto no es, es un número *fijo* de horas. Solo importan las proporciones: una historia de 2 es el doble de esfuerzo que una de 1, la haga quien la haga.
 
-Eso es lo que hace que la conversación funcione. Una persona con experiencia y otra recién llegada pueden discutir eternamente cuántas horas lleva una tarea, porque a cada una le lleva un tiempo distinto. Aun así pueden coincidir en que es más o menos el doble de grande que el formulario de inicio de sesión que ambas conocen.
+Eso es lo que hace que la conversación funcione. Una persona con experiencia y otra recién llegada pueden discutir eternamente cuántas horas lleva una tarea, porque a cada una le lleva un tiempo distinto. Aun así pueden coincidir en que es más o menos el doble que el formulario de inicio de sesión.
 
 ## Por qué una tasa de conversión lo rompe
 
@@ -58,9 +58,9 @@ Si casi todo lleva menos de un día, sáltate la estimación y cuenta los elemen
 
 Las horas tientan porque parecen una fecha. Los puntos te dan una a través de la velocidad, los puntos que un equipo termina en un sprint.
 
-Supón que quedan 120 puntos y que los tres últimos sprints terminaron 28, 34 y 31. La media es 31, lo que da unos cuatro sprints. La respuesta honesta es un rango: 3,5 sprints al mejor ritmo y 4,3 al peor, es decir, «de cuatro a cinco». Las reuniones e interrupciones ya están en esa cifra, porque la velocidad es lo que se terminó a pesar de ellas.
+Supón que quedan 120 puntos y que los tres últimos sprints terminaron 28, 34 y 31. La media es 31, lo que da unos cuatro sprints. La respuesta honesta es un rango: 3,5 sprints al mejor ritmo y 4,3 al peor, es decir, «de cuatro a cinco». Las reuniones ya están en esa cifra, porque la velocidad es lo que se terminó a pesar de ellas.
 
-Solo funciona en un equipo cuya escala es estable. Si cambian las personas o las historias de referencia, vuelve a medir la velocidad antes de dar una fecha.
+Solo funciona con una escala estable: si cambian las personas o las historias de referencia, vuelve a medir la velocidad antes de dar una fecha.
 
 ## La objeción que merece oírse
 
