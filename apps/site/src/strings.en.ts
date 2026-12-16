@@ -85,6 +85,19 @@ export const strings = {
     startHeading: 'Start here',
     sections: sectionNames,
   },
+  // The answer of /docs/languages to whether the documentation is translated (lib/docs-languages.ts).
+  docsLanguages: {
+    englishOnly: 'No. The documentation is in English.',
+    translated: 'Yes. The documentation is also in {languages}.',
+    and: 'and',
+    names: {
+      de: 'German',
+      es: 'Spanish',
+      fr: 'French',
+      zh: 'Simplified Chinese',
+      'pt-br': 'Brazilian Portuguese',
+    },
+  },
   docs: {
     contributors: 'Working on the code? The contributor documents are in the repository.',
     contributorsHref: 'https://github.com/jkrumm/free-planning-poker/blob/master/docs/README.md',
