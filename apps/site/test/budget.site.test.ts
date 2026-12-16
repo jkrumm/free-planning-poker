@@ -16,6 +16,8 @@ const pageBudgetBytes = 13 * 1024
 const ownBudgetBytes: Record<string, number> = {
   'roadmap.html': 20 * 1024,
   'guide.html': 15 * 1024,
+  // The same page in German.
+  'de/guide.html': 15 * 1024,
   'de/privacy.html': 14 * 1024,
 }
 
