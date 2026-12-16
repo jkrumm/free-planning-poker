@@ -99,7 +99,6 @@ describe.each(fixtureOutputs)('statistics page from the fixture snapshot, build 
       'visible',
       'visible',
       'visible',
-      'visible',
     ])
   })
 
@@ -119,7 +118,6 @@ describe.each(fixtureOutputs)('retention on the statistics page, build %s', (out
     expect(page).toContain('data-stats="retention"')
     const text = textOf(page.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' '))
     expect(text).toContain('Returning users and rooms')
-    expect(text).toContain('Returning share per week')
     expect(text).toContain('Reduce after 30 days of inactivity')
     expect(text.indexOf('Returning users and rooms')).toBeGreaterThan(text.indexOf('History'))
   })
@@ -132,9 +130,9 @@ describe.each(fixtureOutputs)('cohorts on the statistics page, build %s', (outpu
     const text = textOf(page.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' '))
     expect(text).toContain('Users still voting')
     expect(text.indexOf('Users still voting')).toBeGreaterThan(
-      text.indexOf('Returning share per week'),
+      text.indexOf('Returning users and rooms'),
     )
-    expect(text.indexOf('Users still voting')).toBeLessThan(text.indexOf('Rounds per week'))
+    expect(text.indexOf('Users still voting')).toBeLessThan(text.indexOf('Votes per card'))
   })
 })
 

@@ -20,7 +20,6 @@ test('every allowlist entry names its page and gives a reason', () => {
   }
   expect(allowlist.map((entry) => entry.match)).toEqual([
     '_astro/figures.',
-    '_astro/weeks.',
     '_astro/cards.',
     '_astro/when.',
     '_astro/history.',

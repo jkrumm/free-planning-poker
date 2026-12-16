@@ -7,7 +7,6 @@ import {
   historyMetrics,
   historyRows,
   retentionRows,
-  returningShareRows,
   tablesPeaks,
   topFigures,
   weekChange,
@@ -212,28 +211,6 @@ describe('retention chart rows', () => {
   test('no days is no rows', () => {
     expect(retentionRows(daysOf('2026-01-05', 0), false)).toEqual([])
     expect(retentionRows(daysOf('2026-01-05', 0), true)).toEqual([])
-  })
-})
-
-describe('weekly returning share', () => {
-  test('the share is returning over all users of the week, and a week with no users is a gap', () => {
-    const rows = returningShareRows({
-      from: '2026-11-30',
-      estimatorsWtd: [10, 0, 8],
-      estimatorsWtdReturning: [4, 0, 6],
-    })
-    expect(rows.map((row) => row.share)).toEqual([0.4, null, 0.75])
-    expect(rows.map((row) => row.date.toISOString().slice(0, 10))).toEqual([
-      '2026-11-30',
-      '2026-12-07',
-      '2026-12-14',
-    ])
-  })
-
-  test('no weeks is no rows', () => {
-    expect(
-      returningShareRows({ from: '2026-11-30', estimatorsWtd: [], estimatorsWtdReturning: [] }),
-    ).toEqual([])
   })
 })
 

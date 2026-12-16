@@ -4,14 +4,7 @@ import { CartesianChart, ChartCard } from 'basalt-ui/charts'
 import { Switch } from 'basalt-ui/ui/switch'
 import { statsStrings as words } from '../../strings.stats.en.ts'
 import { useHistory, type HistoryState } from './live.ts'
-import {
-  format,
-  percent,
-  retentionRows,
-  returningShareRows,
-  type RetentionRow,
-  type ReturningShareRow,
-} from './model.ts'
+import { format, retentionRows, type RetentionRow } from './model.ts'
 import { roomsColor, seriesColor } from './series.ts'
 import './stats.css'
 
@@ -60,39 +53,15 @@ const retentionChart =
     />
   )
 
-const shareChart =
-  (rows: ReturningShareRow[]): BoxSlot =>
-  (box) => (
-    <CartesianChart
-      height={box.height}
-      label={`${words.returning.text}: ${words.returning.sub}`}
-      data={rows}
-      x={{ value: (row: ReturningShareRow) => row.date, format: (date: Date) => format.date(date) }}
-      y={{ title: words.returning.axis, format: percent, domain: { floor: 0 }, gutter: 44 }}
-      series={[
-        {
-          mark: 'line',
-          key: 'share',
-          label: words.returning.series,
-          color: seriesColor,
-          weight: 'strong',
-          y: (row: ReturningShareRow) => row.share,
-          format: percent,
-        },
-      ]}
-    />
-  )
-
 /**
  * Whether people keep coming back, as v1 drew it: returning users on the left axis and returning rooms on the right, with
- * the switch on by default, then the weekly share of users who had played before.
+ * the switch on by default.
  */
 export function Retention() {
   const { state, retry } = useHistory()
   const [reduced, setReduced] = useState(true)
   const ready = state.status === 'ready'
   const rows = ready ? retentionRows(state.history.days, reduced) : []
-  const weeks = ready ? returningShareRows(state.history.weeks) : []
   return (
     <div className="flex w-full flex-col gap-4" data-stats="retention">
       <label className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
@@ -107,14 +76,6 @@ export function Retention() {
         phase={phaseOf(state, retry, words.retention.failed)}
         empty={ready && rows.length === 0 ? { cause: words.retention.empty } : null}
         chart={retentionChart(rows)}
-      />
-      <ChartCard
-        headingLevel={2}
-        title={words.returning.text}
-        subtitle={words.returning.sub}
-        phase={phaseOf(state, retry, words.returning.failed)}
-        empty={ready && weeks.length === 0 ? { cause: words.returning.empty } : null}
-        chart={shareChart(weeks)}
       />
     </div>
   )
