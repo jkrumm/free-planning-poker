@@ -1,8 +1,7 @@
-import type { BoxSlot } from 'basalt-ui'
+import { useControl, type BoxSlot } from 'basalt-ui'
 import { CartesianChart, ChartCard } from 'basalt-ui/charts'
 import { filterSlot, spec, useLocalControl } from 'basalt-ui/controls'
 import { statsStrings as words } from '../../strings.stats.en.ts'
-import { useControlValue } from './card-control.ts'
 import { useHistory } from './live.ts'
 import {
   format,
@@ -71,7 +70,7 @@ export function History() {
     kind: 'enum',
     options,
   })
-  const metric = useControlValue(control)
+  const [metric] = useControl(control)
   const rows = state.status === 'ready' ? historyRows(state.history.days, metric) : []
   const first = rows[0]
   const last = rows.at(-1)

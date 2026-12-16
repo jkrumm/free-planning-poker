@@ -12,17 +12,14 @@ const islandChunks = [
   'cards',
   'when',
   'history',
-  // The history chart: the cartesian chart and the metric switch.
+  // The history chart.
   'cartesian',
-  'segmented',
   'retention',
   'cohorts',
   // The heatmap of the cohort grid and of the rounds by weekday and hour, which the two islands now share.
   'heatmap',
-  // The retention chart's switch, and the Base UI helpers it shares with the segmented control.
+  // The retention chart's switch.
   'switch',
-  'createBaseUIEventDetails',
-  'useValueChanged',
   // The island's words, formatting and the live figures' store.
   'model',
   'series',
@@ -39,8 +36,6 @@ const islandChunks = [
   'filter-set-census',
   'popup-position',
   'calendar',
-  // How an island reads the value of its card's control (card-control.ts), shared by the history and the retention.
-  'card-control',
 ].map((name) => ({
   match: `_astro/${name}.`,
   reason: `v9-site-stats: a file of the statistics islands (${name}), imported when an island scrolls into view.`,
