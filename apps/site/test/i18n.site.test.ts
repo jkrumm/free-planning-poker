@@ -104,8 +104,17 @@ describe('production, where a language is a draft', () => {
 })
 
 describe('a build with German published', () => {
-  // The pages published in both languages: each names both and x-default; no other page names any. The static pages are the ones German has words for (src/strings.pages.de.ts).
-  const paired = ['', 'guides', 'guides/published-guide', 'about', 'contact', 'self-hosting']
+  // The pages published in both languages: each names both and x-default; no other page names any. The static pages are the ones German has words for (src/strings.pages.de.ts) and its two legal pages (src/components/legal).
+  const paired = [
+    '',
+    'guides',
+    'guides/published-guide',
+    'about',
+    'contact',
+    'self-hosting',
+    'imprint',
+    'privacy',
+  ]
   const setOf = (page: string) => [
     ['en', `${origin}/${page}`],
     ['de', `${origin}/de${page === '' ? '' : `/${page}`}`],

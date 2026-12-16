@@ -11,9 +11,12 @@ const pageBudgetBytes = 13 * 1024
 // 116 of them weigh 7.4 kB, more than the shared budget leaves, so the page has a limit of its own.
 // /guide was full at 13 kB before the header's search: its island adds Astro's two inline scripts (the idle directive
 // and the island element, 2 kB gzip) to every page, which only the guide has no room for.
+// /de/privacy: the English page's words and ids in German, which runs about a tenth longer; at the shared budget it
+// fits only until the owner's address and e-mail are printed in it (the fixture builds already print them).
 const ownBudgetBytes: Record<string, number> = {
   'roadmap.html': 20 * 1024,
   'guide.html': 15 * 1024,
+  'de/privacy.html': 14 * 1024,
 }
 
 describe.each(allOutputs)('page budget, build %s', (output) => {

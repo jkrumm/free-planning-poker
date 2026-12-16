@@ -6,10 +6,17 @@ export const ownerAddress: readonly string[] = []
 export const ownerEmail: string = ''
 
 /** What /imprint prints from the two constants. `complete` is false while one of them is empty. */
-export function imprintBlock(address: readonly string[], email: string) {
+export function imprintBlock(
+  address: readonly string[],
+  email: string,
+  locale: 'en' | 'de' = 'en',
+) {
   const located = address.length > 0
   return {
-    lines: [identity.author, ...(located ? address : ['Munich, Germany'])],
+    lines: [
+      identity.author,
+      ...(located ? address : [locale === 'de' ? 'München, Deutschland' : 'Munich, Germany']),
+    ],
     email: email || undefined,
     complete: located && email !== '',
     responsible: located

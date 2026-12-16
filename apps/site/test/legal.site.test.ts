@@ -243,7 +243,7 @@ describe.each(['fixture-production', 'fixture-beta', 'beta'] as const)(
       expect(html).toContain('href="/de/contact"')
       expect(html).toContain('href="/de/imprint"')
       expect(html).toContain('<html lang="de"')
-      expect(html).not.toContain('lang="en"')
+      expect(html).not.toMatch(/\slang="en"/)
     })
 
     test('/de/privacy names the controller and, where set, the owner', async () => {
@@ -268,7 +268,7 @@ describe.each(['fixture-production', 'fixture-beta', 'beta'] as const)(
       expect(html).toContain('href="/de/contact"')
       expect(html).toContain('href="/de/privacy"')
       expect(html).toContain('(2011/83/EU)')
-      expect(html).not.toContain('lang="en"')
+      expect(html).not.toMatch(/\slang="en"/)
     })
   },
 )
