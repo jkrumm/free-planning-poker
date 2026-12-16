@@ -48,6 +48,10 @@ export const ATTR = {
   CONNECTION_TO: 'fpp.connection.to',
   EXCEPTION_TYPE: 'exception.type',
   EXCEPTION_STACKTRACE: 'exception.stacktrace',
+  /** A request's method, route pattern (never the path) and answer: OpenTelemetry's HTTP server attributes. */
+  HTTP_METHOD: 'http.request.method',
+  HTTP_ROUTE: 'http.route',
+  HTTP_STATUS: 'http.response.status_code',
 } as const
 export type AttrKey = (typeof ATTR)[keyof typeof ATTR]
 
@@ -88,6 +92,8 @@ export const JOB = {
 } as const
 
 export const SPAN = {
+  /** One per room socket upgrade, a server span: the address lookup is its child. */
+  UPGRADE: 'GET /api/ws/:slug',
   /** One per command, continued from the frame's `traceparent` when it has one. */
   COMMAND: 'fpp.command',
   /** The work of a socket's first frame: the room's claim and load, the join or the reconnect. */
