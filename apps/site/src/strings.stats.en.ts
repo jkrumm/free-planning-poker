@@ -47,7 +47,7 @@ export const statsStrings = {
   },
   cohorts: {
     text: 'Users still voting',
-    sub: 'Of each month’s new users, by months later',
+    sub: 'Of the people who first voted in a month, the share who voted again 1, 2 and up to 12 months later.',
     value: 'Share',
     active: 'Voting',
     size: 'New users',
@@ -61,7 +61,11 @@ export const statsStrings = {
     't-shirt': 'T-shirt sizes',
     'powers-of-two': 'Powers of two',
   } as Record<string, string>,
-  heatmap: { text: 'Rounds by weekday and hour (UTC)', sub: 'Last 52 weeks', value: 'Rounds' },
+  heatmap: {
+    text: 'Rounds by weekday and hour',
+    sub: 'Last 52 weeks. Hours are UTC; the voter’s own time zone is not recorded.',
+    value: 'Rounds',
+  },
   /** Monday first, as the API numbers them (1 to 7). */
   weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
   noRounds: 'No rounds yet.',
