@@ -59,6 +59,11 @@ describe.each(realOutputs)('documentation, build %s', (output) => {
     expect(existsSync(join(root, 'lab/docs.html'))).toBe(false)
   })
 
+  test('the index brings its own frame, so its container queries have a container', async () => {
+    const index = await readText(root, 'docs.html')
+    expect(index).toMatch(/<main class="@container[ "]/)
+  })
+
   test("the section navigation beside a page stays out of the search, so a page is not found by another page's title", async () => {
     for (const slug of slugs) {
       const html = await readText(root, `docs/${slug}.html`)
