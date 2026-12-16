@@ -13,6 +13,8 @@ export type BrowserRecord = {
   readonly severity: Severity
   readonly body: string
   readonly attributes: Partial<Record<AttrKey, LogValue>>
+  /** The trace the record belongs to, the log record's own `traceId`: 32 lowercase hex characters. */
+  readonly traceId?: string | undefined
 }
 
 /** What a browser record may carry: no room name, no slug and no free-text key (invariant 11). */
@@ -75,6 +77,7 @@ export function logsPayload(
     severityText: SEVERITY_NUMBER[record.severity].text,
     body: { stringValue: record.body },
     attributes: pairs(record.attributes as Readonly<Record<string, LogValue>>),
+    ...(record.traceId === undefined ? {} : { traceId: record.traceId }),
   }))
   return JSON.stringify({
     resourceLogs: [
@@ -104,6 +107,9 @@ function attributeOf(key: AttrKey, value: unknown): LogValue | undefined {
   return Number.isFinite(number) ? number : undefined
 }
 
+/** A W3C trace id; all zeros names no trace. The route is public, so this is the whole validation. */
+const TRACE_ID = /^(?!0{32})[0-9a-f]{32}$/
+
 function recordOf(raw: Raw, now: number): BrowserRecord | undefined {
   const body = isRaw(raw['body']) ? raw['body']['stringValue'] : undefined
   if (typeof body !== 'string') return undefined
@@ -114,6 +120,7 @@ function recordOf(raw: Raw, now: number): BrowserRecord | undefined {
     const read = attributeOf(known, value)
     if (read !== undefined) attributes[known] = read
   }
+  const traceId = raw['traceId']
   const nanos = raw['timeUnixNano']
   const time =
     typeof nanos === 'string' && /^\d{7,20}$/.test(nanos) ? Number(nanos.slice(0, -6)) : now
@@ -122,6 +129,7 @@ function recordOf(raw: Raw, now: number): BrowserRecord | undefined {
     severity: severityOf(raw['severityNumber']),
     body: body.slice(0, LOG_LIMITS.text),
     attributes,
+    ...(typeof traceId === 'string' && TRACE_ID.test(traceId) ? { traceId } : {}),
   }
 }
 

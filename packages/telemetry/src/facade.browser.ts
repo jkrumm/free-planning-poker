@@ -51,6 +51,8 @@ export type ConnectionChange = {
   readonly closeCode: number | null
   /** The own seat's index, once the room has sent it. */
   readonly seat?: number | undefined
+  /** The trace id of the room command the change followed, where one waits for its answer. */
+  readonly traceId?: string | undefined
 }
 
 export type BrowserTelemetry = {
@@ -98,7 +100,12 @@ export function createBrowserTelemetry(options: BrowserTelemetryOptions): Browse
     }
   }
 
-  function add(severity: Severity, body: string, attributes: BrowserRecord['attributes']) {
+  function add(
+    severity: Severity,
+    body: string,
+    attributes: BrowserRecord['attributes'],
+    traceId?: string,
+  ) {
     // Made on the first record: a page served over plain HTTP has no randomUUID and sends nothing.
     session ??= crypto.randomUUID()
     queue.push({
@@ -109,6 +116,7 @@ export function createBrowserTelemetry(options: BrowserTelemetryOptions): Browse
         ...attributes,
         [ATTR.SESSION_ID]: session,
       },
+      ...(traceId === undefined ? {} : { traceId }),
     })
     if (waiting) return
     waiting = true
@@ -139,13 +147,18 @@ export function createBrowserTelemetry(options: BrowserTelemetryOptions): Browse
     connection(change) {
       if (endpoint === undefined) return
       try {
-        add('low', `${EVENT.CONNECTION_CHANGED} ${change.from} ${change.to}`, {
-          [ATTR.EVENT_NAME]: EVENT.CONNECTION_CHANGED,
-          [ATTR.CONNECTION_FROM]: change.from,
-          [ATTR.CONNECTION_TO]: change.to,
-          ...(change.closeCode === null ? {} : { [ATTR.CLOSE_CODE]: change.closeCode }),
-          ...(change.seat === undefined ? {} : { [ATTR.SEAT_INDEX]: change.seat }),
-        })
+        add(
+          'low',
+          `${EVENT.CONNECTION_CHANGED} ${change.from} ${change.to}`,
+          {
+            [ATTR.EVENT_NAME]: EVENT.CONNECTION_CHANGED,
+            [ATTR.CONNECTION_FROM]: change.from,
+            [ATTR.CONNECTION_TO]: change.to,
+            ...(change.closeCode === null ? {} : { [ATTR.CLOSE_CODE]: change.closeCode }),
+            ...(change.seat === undefined ? {} : { [ATTR.SEAT_INDEX]: change.seat }),
+          },
+          change.traceId,
+        )
       } catch {
         // Measurement never breaks the product.
       }

@@ -95,6 +95,17 @@ describe('the browser facade', () => {
     expect(sent[0]?.body).toContain(SERVICE.room)
   })
 
+  test('a connection change carries the trace id it was given, and none without one', () => {
+    const { telemetry, tick, records } = start()
+    const traceId = '0af7651916cd43dd8448eb211c80319c'
+    telemetry.connection({ from: 'live', to: 'reconnecting', closeCode: 1006, traceId })
+    telemetry.connection({ from: 'reconnecting', to: 'live', closeCode: 1006 })
+    tick()
+    const [first, second] = records()
+    expect(first?.traceId).toBe(traceId)
+    expect(second && 'traceId' in second).toBe(false)
+  })
+
   test('one error object is recorded once, a loop is capped, and a request stays under the limit', () => {
     const { telemetry, sent, tick, records } = start()
     const same = new Error('x')
@@ -170,6 +181,35 @@ describe('what the route reads of a request', () => {
         attributes: { [ATTR.COMPONENT]: 'y'.repeat(LOG_LIMITS.text), [ATTR.CLOSE_CODE]: 4001 },
       },
     ])
+  })
+
+  test('a record keeps its trace id through the wire, as the log record’s own field', () => {
+    const traceId = '0af7651916cd43dd8448eb211c80319c'
+    const record = { time: 1, severity: 'low', body: 'b', attributes: {}, traceId } as const
+    const body = logsPayload([record], {}, 'scope')
+    expect(JSON.parse(body).resourceLogs[0].scopeLogs[0].logRecords[0].traceId).toBe(traceId)
+    expect(readLogs(body, 0)).toEqual([record])
+  })
+
+  test('a trace id that is not 32 lowercase hex characters is dropped and the record kept', () => {
+    const bad = [
+      'zz',
+      '0'.repeat(32),
+      'A'.repeat(32),
+      'a'.repeat(31),
+      'a'.repeat(33),
+      `${'a'.repeat(32)}\n`,
+      7,
+      null,
+    ]
+    for (const traceId of bad) {
+      const body = JSON.stringify({
+        resourceLogs: [{ scopeLogs: [{ logRecords: [{ body: { stringValue: 'b' }, traceId }] }] }],
+      })
+      const [read] = readLogs(body, 0) ?? []
+      expect(read?.body).toBe('b')
+      expect(read && 'traceId' in read).toBe(false)
+    }
   })
 
   test('a body that is no OTLP logs JSON with a record is refused', () => {
