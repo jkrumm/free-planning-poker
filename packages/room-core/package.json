@@ -7,6 +7,7 @@
     "./protocol": "./src/protocol.entry.ts",
     "./types": "./src/types.entry.ts",
     "./view": "./src/view.entry.ts",
+    "./http": "./src/http.entry.ts",
     "./server": "./src/server.entry.ts",
     "./sim": "./src/sim/sim.entry.ts"
   },

@@ -3,8 +3,11 @@
  * `held` or `released`), `access`, `name`, `primary`, `createdAt` (milliseconds or an ISO 8601 string) and an
  * open room's `seats`.
  */
+import type { RoomLookupBody, Unread } from '@fpp/room-core/http'
 import { isRecord } from '@fpp/room-core/types'
 import type { RoomLookup } from './ports.ts'
+
+type Held = Extract<RoomLookupBody, { createdAt: string }>
 
 export type FetchLike = (url: string) => Promise<{
   readonly status: number
@@ -27,18 +30,21 @@ export function httpLookup(options: { readonly origin: string; readonly fetch: F
       throw new Error(`lookup answered ${response.status}`)
     const body = await response.json()
     if (!isRecord(body)) throw new Error('lookup answered no object')
-    if (body['state'] === 'free') return { kind: 'free' }
-    const createdAt = toMillis(body['createdAt'])
+    const answer: Unread<RoomLookupBody> = body
+    if (answer.state === 'free') return { kind: 'free' }
+    const createdAt = toMillis(answer.createdAt)
     if (createdAt === undefined) throw new Error('lookup answered no creation time')
-    const seats = body['seats']
+    const seats: Unread<Held['seats']> | undefined = isRecord(answer.seats)
+      ? answer.seats
+      : undefined
     return {
-      ...(isRecord(seats) ? { people: count(seats['players']) + count(seats['spectators']) } : {}),
+      ...(seats ? { people: count(seats.players) + count(seats.spectators) } : {}),
       kind: 'room',
       createdAt,
-      name: typeof body['name'] === 'string' ? body['name'] : null,
-      access: body['access'] === 'locked' ? 'locked' : 'open',
-      primary: typeof body['primary'] === 'string' ? body['primary'] : null,
-      released: body['state'] === 'released',
+      name: typeof answer.name === 'string' ? answer.name : null,
+      access: answer.access === 'locked' ? 'locked' : 'open',
+      primary: typeof answer.primary === 'string' ? answer.primary : null,
+      released: answer.state === 'released',
     }
   }
 }

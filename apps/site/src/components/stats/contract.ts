@@ -4,30 +4,21 @@
  * misses one, or is of another version, is no answer. A field added since version 1 began may be missing, as a snapshot
  * or an API from before it has none.
  */
-export type StatsSpan = {
-  rounds: number
-  votes: number
-  roomsCreated: number
+import type { StatsBody, StatsHistoryBody, StatsSpan as Span } from '@fpp/room-core/http'
+
+export type StatsSpan = Omit<Span, 'from' | 'to' | 'estimatorsNew'> & {
   /** Added after version 1 began: absent from an answer, or a snapshot, that predates it. */
   estimatorsNew?: number
 }
 
-export type Stats = {
-  version: 1
-  computedAt: string
-  totals: StatsSpan & { consensusRounds: number }
-  consensusRate: number | null
-  weeks: { week: string; rounds: number; consensus: number }[]
-  cards: { deck: string; label: string; votes: number }[]
-  heatmap: { weekday: number; hour: number; rounds: number }[]
-  tablesOpen: number
-  /** The peak of open tables per day, oldest first; empty from an answer without it. */
-  tablesOpenByDay: { day: string; peak: number }[]
+type WeekOverWeek = StatsBody['weekOverWeek']
+
+export type Stats = Omit<StatsBody, 'weekOverWeek'> & {
   weekOverWeek: {
-    workingDays: number
+    workingDays: WeekOverWeek['workingDays']
     current: StatsSpan
     previous: StatsSpan
-    change: { [key in keyof StatsSpan]: number | null }
+    change: Omit<WeekOverWeek['change'], 'estimatorsNew'> & { estimatorsNew?: number | null }
   }
 }
 
@@ -111,28 +102,8 @@ const stats = object<Stats>({
   }),
 })
 
-/** The daily series of `GET /api/stats/history`, version 1: each array of `days`, `weeks` and `months` counts from its own `from`. */
-export type StatsHistory = {
-  version: 1
-  computedAt: string
-  days: {
-    from: string
-    rounds: number[]
-    votes: number[]
-    estimatorsNew: number[]
-    roomsCreated: number[]
-    estimatorsReturned: number[]
-    roomsReturned: number[]
-    estimatorsReturning30d: number[]
-    roomsReturning30d: number[]
-  }
-  weeks: { from: string; estimatorsWtd: number[]; estimatorsWtdReturning: number[] }
-  months: {
-    from: string
-    size: number[]
-    cohorts: { cohort: string; active: (number | null)[] }[]
-  }
-}
+/** The daily series of `GET /api/stats/history`, version 1: no field was added since, so none may be missing. */
+export type StatsHistory = StatsHistoryBody
 
 const series = list(count)
 

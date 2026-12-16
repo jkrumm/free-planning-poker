@@ -5,7 +5,8 @@
  * that room, in the `Authorization` header as for the PUT routes; a spectator may read, because every seat sees each
  * result at the reveal. No participant name and no single seat's vote is in any of them.
  */
-import type { DecidedResult, ResultCount, ResultTopic, RevealedResult } from '@fpp/room-core/types'
+import type { SummaryBody, SummaryTopic } from '@fpp/room-core/http'
+import type { DecidedResult, ResultTopic, RevealedResult } from '@fpp/room-core/types'
 import { TRACKER_SOURCES } from '@fpp/room-core/types'
 import { Elysia, t } from 'elysia'
 import type { Static, TSchema, TUnsafe } from 'typebox'
@@ -50,36 +51,7 @@ export type RoomName = { readonly slug: string; readonly name: string }
 
 export type TopicsBody = { readonly room: RoomName; readonly topics: readonly HistoryTopic[] }
 
-export type SummaryTopic = {
-  readonly id: string
-  readonly position: number
-  readonly title: string | null
-  readonly url: string | null
-  readonly state: HistoryTopic['state']
-  readonly final: DecidedResult['final'] | null
-  /** No final value: `leading`, when there is one, is the topic's most played card so far. */
-  readonly open: boolean
-  /** The most played card of the latest round. */
-  readonly leading: ResultCount | null
-  /** Lowest and highest numeric card of the latest round. */
-  readonly spread: { readonly lowest: number; readonly highest: number } | null
-  readonly rounds: number
-  /** The sum of the rounds' voting time, each from its start to its reveal. */
-  readonly durationSeconds: number
-}
-
-export type SummaryBody = {
-  readonly room: RoomName
-  readonly topics: readonly SummaryTopic[]
-  readonly totals: {
-    readonly topics: number
-    readonly decided: number
-    readonly rounds: number
-    readonly durationSeconds: number
-    /** The sum of the final values. */
-    readonly points: number
-  }
-}
+export type { SummaryBody, SummaryTopic }
 
 const Nullable = <T extends TSchema>(schema: T) => t.Union([schema, t.Null()])
 
