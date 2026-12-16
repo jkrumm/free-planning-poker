@@ -35,7 +35,7 @@ if (section === 'guides') {
   links.unshift({ href: '/guide', label: pillar.data.title, current: current === '/guide' })
 }
 const title = section === 'guides' ? strings.article.guideNav : strings.sectionNames[section]
-// The documentation search indexes a page's own words (data-pagefind-ignore): the other pages' titles stay out of it.
+// The site's search indexes a page's own words (data-pagefind-ignore): the other pages' titles stay out of it.
 ---
 
 <div data-pagefind-ignore><SiteNav groups={[{ title, links }]} /></div>

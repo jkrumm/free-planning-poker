@@ -26,7 +26,7 @@ const words = strings.docs
 
 {
   entry && rendered ? (
-    <Post section="docs" entry={entry} headings={rendered.headings} searchable>
+    <Post section="docs" entry={entry} headings={rendered.headings}>
       <div slot="before" data-pagefind-ignore>
         <SearchForm />
       </div>

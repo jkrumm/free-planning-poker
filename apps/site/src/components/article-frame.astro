@@ -22,8 +22,6 @@ interface Props {
   section?: Section | undefined
   /** The article's own anchor. */
   id?: string
-  /** A page the documentation search indexes (src/integrations/search-index.ts reads only these). */
-  searchable?: boolean
   /** The next step the article offers after its first section and again at its end: a link into the room. */
   action?: boolean
   /** A picture of the real room before the text, the first figure of the page. */
@@ -32,7 +30,7 @@ interface Props {
   related?: readonly SitePost[] | undefined
 }
 
-const { title, lead, published, updated, body, headings, section, id, searchable = false, action = false, figure, related } = Astro.props
+const { title, lead, published, updated, body, headings, section, id, action = false, figure, related } = Astro.props
 // "On this page" lists the h2 of the text, and only on a page with four or more: a short page needs no list. It sits in a
 // rail beside the text on a wide screen and in a disclosure above it on a narrow one; no script, the browser's own jump
 // to an anchor moves the reader.
@@ -43,7 +41,7 @@ const current = Astro.url.pathname.replace(/\.html$/, '')
 const pageType = section === undefined || section === 'guides' ? 'guide' : section
 ---
 
-<article id={id} data-page-type={pageType} data-pagefind-body={searchable ? '' : undefined}>
+<article id={id} data-page-type={pageType} data-pagefind-body>
   <SiteArticle
     title={title}
     description={lead}

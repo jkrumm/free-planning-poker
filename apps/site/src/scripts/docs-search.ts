@@ -1,7 +1,12 @@
-// The search of /docs/search over the Pagefind index of this build. The page's words ride in the status line's data
+// The search of /docs/search over the Pagefind index of this build, documentation pages only (the index's `type` filter). The page's words ride in the status line's data
 // attributes, so this file holds no visible string.
 type Hit = { url: string; excerpt: string; meta: { title?: string } }
-type Pagefind = { search: (term: string) => Promise<{ results: { data: () => Promise<Hit> }[] }> }
+type Pagefind = {
+  search: (
+    term: string,
+    options: { filters: { type: string } },
+  ) => Promise<{ results: { data: () => Promise<Hit> }[] }>
+}
 
 // Written by the build after the bundler ran, so the bundler must not try to resolve it.
 const bundle = '/pagefind/pagefind.js'
@@ -38,7 +43,7 @@ if (input && line && list) {
     }
     try {
       loading ??= import(/* @vite-ignore */ bundle) as Promise<Pagefind>
-      const { results } = await (await loading).search(term)
+      const { results } = await (await loading).search(term, { filters: { type: 'docs' } })
       const hits = await Promise.all(results.slice(0, shown).map((result) => result.data()))
       if (turn !== latest) return
       list.replaceChildren(...hits.map(item))
