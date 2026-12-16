@@ -139,21 +139,11 @@ export const allowlist: readonly AllowedScript[] = [
     reason:
       "v9-site-stats: Astro's client:visible directive: an IntersectionObserver that imports an island's files when it is first in view.",
   },
-  {
-    match: 'analytics.html: <script>(function(){function e(t){"@babel/helpers - typeof"',
-    reason:
-      "v9-site-stats: Astro's astro-island element, which hydrates one island from the props written beside it.",
-  },
   ...landingPages.flatMap((page) => [
     {
       match: `${page}: <script>(function(){let e=[\`pointerover\`,\`focusin\`,\`touchstart\`]`,
       reason:
         "v9-site-landing: the landing page's client:interaction directive (basalt-ui's `interaction.client`, registered by `basaltAstro()`), inlined by Astro: it imports the game's or a product shot's files on the first pointer, focus or touch that reaches it, so no island loads at first paint, and presses a button pressed meanwhile once the island is awake.",
-    },
-    {
-      match: `${page}: <script>(function(){function e(t){"@babel/helpers - typeof"`,
-      reason:
-        "v9-site-landing: Astro's astro-island element on the landing page, which hydrates one island from the props written beside it.",
     },
     {
       match: `${page}: <script type="module" src="/_astro/page.astro_astro_type_script_index_0_lang.`,
@@ -162,16 +152,10 @@ export const allowlist: readonly AllowedScript[] = [
     },
   ]),
   // The landing challengers under /lab (lib/lab.ts, beta only) hold the landing page's islands: the same two scripts.
-  ...labLandings.flatMap((variant) => [
-    {
-      match: `lab/${variant}.html: <script>(function(){let e=[\`pointerover\`,\`focusin\`,\`touchstart\`]`,
-      reason: `land-fpp-${variant}: the challenger's client:interaction directive, inlined by Astro as on the landing page: each island loads its files on the first pointer, focus or touch that reaches it.`,
-    },
-    {
-      match: `lab/${variant}.html: <script>(function(){function e(t){"@babel/helpers - typeof"`,
-      reason: `land-fpp-${variant}: Astro's astro-island element on the challenger, which hydrates one island from the props written beside it.`,
-    },
-  ]),
+  ...labLandings.map((variant) => ({
+    match: `lab/${variant}.html: <script>(function(){let e=[\`pointerover\`,\`focusin\`,\`touchstart\`]`,
+    reason: `land-fpp-${variant}: the challenger's client:interaction directive, inlined by Astro as on the landing page: each island loads its files on the first pointer, focus or touch that reaches it.`,
+  })),
   {
     match: '.html: <script>(function(){var d=document.documentElement,a="data-theme",c=null,v;',
     reason:
@@ -188,14 +172,24 @@ export const allowlist: readonly AllowedScript[] = [
       'v9-site-legal: sends the contact form as JSON to POST /api/contact and shows the typed answer in place. Without it the form is a plain HTML form post. Astro inlines the bundle into the page (src/scripts/contact-form.ts); nothing else in the site may carry one.',
   },
   {
-    match: 'docs/search.html: <script type="module">',
+    match: '.html: <script>(function(){function e(t){"@babel/helpers - typeof"',
     reason:
-      'v9-site-docs: the documentation search (src/scripts/docs-search.ts), on the search page only: it loads Pagefind and lists what matches. The search field of every other documentation page is a plain form that opens this page.',
+      "v9-site-stats, rock-fpp-search-b: Astro's astro-island element, which hydrates one island from the props written beside it. On every page with an island: all English pages (the header's search) and the landing pages.",
+  },
+  {
+    match: '.html: <script>(function(){let e=(e,t)=>{let n=async()=>{await(await e())()}',
+    reason:
+      "rock-fpp-search-b: Astro's client:idle directive, inlined on every page with the header's search: it hydrates that island once the page is idle, so that the palette's shortcut works before the reader has touched the button.",
+  },
+  {
+    match: '_astro/index.',
+    reason:
+      "rock-fpp-search-b: the header's search palette (basalt-ui/search, SiteSearch), loaded when the page is idle. It asks for nothing of Pagefind until the reader reaches for it.",
   },
   ...['pagefind/pagefind.js', 'pagefind/pagefind-worker.js'].map((file) => ({
     match: `${file}: emitted JavaScript file`,
     reason:
-      "v9-site-docs: Pagefind's search runtime, written beside its index at the end of the build and imported by the search page's script only. It runs in the browser; no server takes part.",
+      "rock-fpp-search-b: Pagefind's search runtime, written beside its index at the end of the build and imported by the header's palette on intent. It runs in the browser; no server takes part.",
   })),
   {
     match: `.html: <script>window.${BEFORE_SEND_GLOBAL}=function`,

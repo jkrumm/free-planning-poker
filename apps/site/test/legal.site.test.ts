@@ -16,7 +16,7 @@ import {
   visibleText,
   landingFile,
 } from './output.ts'
-import { executableIn } from './scripts.ts'
+import { executableIn, isSearchIsland } from './scripts.ts'
 
 /** The text of /imprint's first two sections, as the page words them around the owner's values. */
 function ownerSections(address: readonly string[], email: string) {

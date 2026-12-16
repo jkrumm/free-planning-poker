@@ -7,7 +7,6 @@
  */
 import type { CollectionEntry } from 'astro:content'
 import { Prose } from 'basalt-ui/static'
-import SearchForm from './search-form.astro'
 import Base from '../../layouts/base.astro'
 import { docsIndex as words } from '../../strings.docs-index.ts'
 import { strings } from '../../strings.en.ts'
@@ -43,7 +42,6 @@ const ICONS: Record<string, string[]> = {
     <header class={s.head}>
       <h1 class={s.title}>{words.title}</h1>
       <Prose className={s.lead}>{words.lead}</Prose>
-      <div class={s.search}><SearchForm /></div>
     </header>
 
     {first && (

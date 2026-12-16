@@ -86,21 +86,21 @@ test('every allowlist entry names its page and gives a reason', () => {
     '_astro/article-frame.astro_astro_type_script_index_0_lang.',
     '.html: <script type="module" src="/_astro/article-frame.astro_astro_type_script_index_0_lang.',
     'analytics.html: <script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()}',
-    'analytics.html: <script>(function(){function e(t){"@babel/helpers - typeof"',
-    // The landing page and each translation of it: the same three scripts.
+    // The landing page and each translation of it: the same two scripts.
     ...['index', 'de', 'es', 'fr', 'zh', 'pt-br'].flatMap((page) => [
       `${page}.html: <script>(function(){let e=[\`pointerover\`,\`focusin\`,\`touchstart\`]`,
-      `${page}.html: <script>(function(){function e(t){"@babel/helpers - typeof"`,
       `${page}.html: <script type="module" src="/_astro/page.astro_astro_type_script_index_0_lang.`,
     ]),
-    ...labLandings.flatMap((variant) => [
-      `lab/${variant}.html: <script>(function(){let e=[\`pointerover\`,\`focusin\`,\`touchstart\`]`,
-      `lab/${variant}.html: <script>(function(){function e(t){"@babel/helpers - typeof"`,
-    ]),
+    ...labLandings.map(
+      (variant) =>
+        `lab/${variant}.html: <script>(function(){let e=[\`pointerover\`,\`focusin\`,\`touchstart\`]`,
+    ),
     '.html: <script>(function(){var d=document.documentElement,a="data-theme",c=null,v;',
     '.html: <script>(function(){var d=document,r=d.documentElement,k="basalt:scheme"',
     'contact.html: <script type="module">',
-    'docs/search.html: <script type="module">',
+    '.html: <script>(function(){function e(t){"@babel/helpers - typeof"',
+    '.html: <script>(function(){let e=(e,t)=>{let n=async()=>{await(await e())()}',
+    '_astro/index.',
     'pagefind/pagefind.js: emitted JavaScript file',
     'pagefind/pagefind-worker.js: emitted JavaScript file',
     '.html: <script>window.fppBeforeSend=function',

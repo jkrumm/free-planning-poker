@@ -92,15 +92,25 @@ export const strings = {
     previous: 'Previous',
     next: 'Next',
     all: 'All pages',
-    searchTitle: 'Search the documentation',
-    searchDescription: 'Search every page of the Free Planning Poker documentation.',
-    searchLabel: 'Search the documentation',
-    searchButton: 'Search',
-    searchNone: 'No page matches.',
-    searchFound: 'Pages found: {count}',
-    searchFailed: 'The search could not be loaded. Try again, or browse all pages.',
-    searchNoScript:
-      'The search needs JavaScript. Every page is listed on the documentation overview.',
+  },
+  // The header's search palette (basalt-ui's SiteSearch): its props. The types are the index's (astro.config.ts).
+  search: {
+    label: 'Search',
+    placeholder: 'Search docs, guides and posts',
+    closeLabel: 'Close search',
+    allLabel: 'All',
+    // In the order of the filter buttons.
+    typeLabels: {
+      docs: sectionNames.docs,
+      guide: sectionNames.guides,
+      blog: sectionNames.blog,
+      glossary: sectionNames.glossary,
+      vs: sectionNames.vs,
+    },
+    emptyLabel: 'No page matches.',
+    resultsLabel: 'Results',
+    loadingLabel: 'Searching',
+    errorLabel: 'The search could not be loaded.',
   },
   vs: {
     ourName: 'Free Planning Poker',

@@ -9,10 +9,15 @@ import { outsideIslands } from '../scripts/page-scripts.ts'
 const pageBudgetBytes = 13 * 1024
 // /roadmap is a list of sentences: every pending change, and after the cut the same text again as the release's section.
 // 116 of them weigh 7.4 kB, more than the shared budget leaves, so the page has a limit of its own.
-const ownBudgetBytes: Record<string, number> = { 'roadmap.html': 20 * 1024 }
+// /guide was full at 13 kB before the header's search: its island adds Astro's two inline scripts (the idle directive
+// and the island element, 2 kB gzip) to every page, which only the guide has no room for.
+const ownBudgetBytes: Record<string, number> = {
+  'roadmap.html': 20 * 1024,
+  'guide.html': 15 * 1024,
+}
 
 describe.each(allOutputs)('page budget, build %s', (output) => {
-  test('every page is at most 13 kB gzip, the roadmap 20 kB', async () => {
+  test('every page is at most 13 kB gzip, the guide 15 kB, the roadmap 20 kB', async () => {
     const root = outputRoot(output)
     const over: string[] = []
     for (const rel of await listFiles(root)) {
