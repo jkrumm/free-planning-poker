@@ -921,6 +921,39 @@ describe('what the runtime reports to telemetry', () => {
   })
 })
 
+describe('the work outside a command runs in a scope', () => {
+  const kinds = (room: ReturnType<typeof harness>) =>
+    room.telemetry.scopes.map((scope) => scope.kind)
+
+  test("a first hello runs in a scope of its own, with the room's key", async () => {
+    const room = harness()
+    await room.connect()
+    expect(room.telemetry.scopes).toEqual([{ kind: 'hello', room: ROOM }])
+  })
+
+  test('the release of an idle room runs in one', async () => {
+    const room = harness()
+    room.runtime.closed(await room.connect())
+    await room.advance(RUNTIME_LIMITS.unloadMs)
+    expect(room.telemetry.scopes.at(-1)).toEqual({ kind: 'release', room: ROOM })
+  })
+
+  test('a hold that ends runs in one', async () => {
+    const room = harness()
+    const ada = await room.connect()
+    room.runtime.closed(await room.connect({ name: 'Bo' }))
+    for (
+      let elapsed = 0;
+      elapsed < RUNTIME_LIMITS.holdMs;
+      elapsed += RUNTIME_LIMITS.pingIntervalMs
+    ) {
+      await room.advance(RUNTIME_LIMITS.pingIntervalMs)
+      await room.runtime.receive(ada, JSON.stringify({ frame: 'pong' }))
+    }
+    expect(kinds(room)).toEqual(['hello', 'hello', 'hold'])
+  })
+})
+
 describe('seat presence in telemetry', () => {
   const seatEvents = (room: ReturnType<typeof harness>) =>
     room.telemetry.events.filter((event) => event.startsWith('seat_'))

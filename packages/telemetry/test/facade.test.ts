@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { SpanStatusCode } from 'basalt-server/telemetry'
 import { recordingTelemetry } from 'basalt-server/test'
 import { createServerTelemetry, type ServerTelemetryConfig } from '../src/facade.server.ts'
-import { ATTR, EVENT, SERVICE } from '../src/names.ts'
+import { ATTR, EVENT, SERVICE, SPAN } from '../src/names.ts'
 
 const base: ServerTelemetryConfig = {
   service: SERVICE.api,
@@ -56,6 +56,60 @@ describe('with no endpoint', () => {
       [ATTR.ACTION]: 'cmd',
       [ATTR.EXCEPTION_TYPE]: 'Error',
     })
+  })
+})
+
+describe('a scope', () => {
+  test('a plain and an async piece of work each leave one span of its name, ended with the room', async () => {
+    const { recorded, telemetry } = start()
+    expect(telemetry.scope('release', '7', () => 1)).toBe(1)
+    expect(telemetry.scope('hold', '7', () => 'held')).toBe('held')
+    const gate = Promise.withResolvers<number>()
+    const hello = telemetry.scope('hello', '7', () => gate.promise)
+    expect(recorded.spans.map((span) => span.name)).toEqual([SPAN.ROOM_RELEASE, SPAN.SEAT_HOLD])
+    gate.resolve(2)
+    expect(await hello).toBe(2)
+    expect(recorded.spans.map((span) => span.name)).toEqual([
+      SPAN.ROOM_RELEASE,
+      SPAN.SEAT_HOLD,
+      SPAN.HELLO,
+    ])
+    for (const span of recorded.spans) {
+      expect(span.attributes).toEqual({ [ATTR.ROOM_ID]: '7' })
+      expect(span.status.code).toBe(SpanStatusCode.UNSET)
+    }
+  })
+
+  test('a record written after an await inside it carries its trace ids', async () => {
+    const { recorded, telemetry } = start()
+    await telemetry.scope('hello', '7', async () => {
+      await Promise.resolve()
+      telemetry.recordEvent(EVENT.ROOM_LOADED)
+    })
+    expect(recorded.logs[0]?.traceId).toBe(recorded.spans[0]?.traceId)
+    expect(recorded.logs[0]?.spanId).toBe(recorded.spans[0]?.spanId)
+  })
+
+  test('work that throws or rejects marks its span an error, without the message', async () => {
+    const { recorded, telemetry } = start()
+    expect(() =>
+      telemetry.scope('release', '7', () => {
+        throw new Error('zq7-secret')
+      }),
+    ).toThrow('zq7-secret')
+    await expect(
+      telemetry.scope('hello', '7', () => Promise.reject(new Error('zq7-secret'))),
+    ).rejects.toThrow('zq7-secret')
+    expect(recorded.spans.map((span) => span.status.code)).toEqual([
+      SpanStatusCode.ERROR,
+      SpanStatusCode.ERROR,
+    ])
+    expect(JSON.stringify(recorded.spans)).not.toContain('zq7-secret')
+  })
+
+  test('with no endpoint the work runs as it is', () => {
+    const telemetry = createServerTelemetry(base)
+    expect(telemetry.scope('hold', '7', () => 3)).toBe(3)
   })
 })
 

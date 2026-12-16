@@ -192,7 +192,8 @@ describe('the content of what the API exports', () => {
 
   test('what it exports is named by the registry, and startTelemetry gets the estate contract', async () => {
     expect(exported.spans.length).toBeGreaterThanOrEqual(5)
-    for (const span of exported.spans) expect(span.name).toBe(SPAN.COMMAND)
+    const spans: ReadonlySet<string> = new Set(exported.spans.map((span) => span.name))
+    expect(spans).toEqual(new Set([SPAN.COMMAND, SPAN.HELLO, SPAN.ROOM_RELEASE]))
     expect(exported.logs.length).toBeGreaterThan(0)
     // basalt-server's startTelemetry turns these into the resource of every span, log record and metric.
     expect(telemetryOptions({ ...env, otlpEndpoint: 'http://127.0.0.1:4318' })).toEqual({
@@ -235,7 +236,14 @@ describe('the content of what the API exports', () => {
     expect(reasons).toContain('round_unknown')
   })
 
-  test('the room lifecycle and the reveal are log events with trace ids where a command caused them', async () => {
+  test('every log record carries a trace id, whatever event it names', () => {
+    const without = exported.logs
+      .filter((log) => !/^[0-9a-f]{32}$/.test(log.traceId ?? ''))
+      .map((log) => attr(log, ATTR.EVENT_NAME))
+    expect(without).toEqual([])
+  })
+
+  test('the room lifecycle and the reveal are log events of the session', async () => {
     const events = exported.logs.map((log) => attr(log, ATTR.EVENT_NAME))
     expect(events).toContain(EVENT.ROOM_LOADED)
     expect(events).toContain(EVENT.ROUND_REVEALED)
