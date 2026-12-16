@@ -137,14 +137,9 @@ describe.each(allOutputs)('structured data of every page, build %s', (output) =>
 })
 
 describe('the pages of the production build', () => {
-  test('/ carries Organization, WebSite, SoftwareApplication and FAQPage for its questions', async () => {
+  test('/ carries Organization, WebSite and SoftwareApplication, and no questions', async () => {
     const html = await readText(outputRoot('production'), 'index.html')
-    expect(typesOf(jsonLdBlocks(html))).toEqual([
-      'Organization',
-      'WebSite',
-      'SoftwareApplication',
-      'FAQPage',
-    ])
+    expect(typesOf(jsonLdBlocks(html))).toEqual(['Organization', 'WebSite', 'SoftwareApplication'])
   })
 
   test('/guide carries Article and BreadcrumbList, and FAQPage for the questions it prints', async () => {

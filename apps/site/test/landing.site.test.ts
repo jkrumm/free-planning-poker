@@ -37,35 +37,40 @@ const textOf = (html: string) =>
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const islands = (html: string) =>
   [...html.matchAll(/<astro-island\b[\s\S]*?<\/astro-island>/gi)].map((m) => m[0])
-const features = Object.values(landing.features)
+const { title: featuresTitle, text: featuresText, more, ...tiles } = landing.features
 
 describe.each(realOutputs)('the landing page, build %s', (output) => {
-  test('every heading, claim, step and answer is text in the HTML', async () => {
+  test('every heading, claim and card is text in the HTML', async () => {
     const html = await readText(outputRoot(output), 'index.html')
     const text = textOf(html)
+    const headings = [
+      featuresTitle,
+      landing.privacy.title,
+      landing.guide.title,
+      landing.contact.title,
+      landing.compare.heading,
+      landing.close.title,
+    ]
     const expected = [
-      `${landing.hero.title} ${landing.hero.claim}`,
-      landing.hero.friction,
+      landing.hero.title,
+      landing.hero.text,
+      landing.hero.hint,
       landing.game.pick,
       landing.game.skip,
-      ...features.flatMap((feature) => [feature.title, feature.text]),
-      landing.open.heading,
-      landing.open.text,
-      ...landing.open.kept.items,
-      ...landing.open.never.items,
-      ...landing.questions.flatMap((item) => [item.question, item.answer]),
-      landing.band.title,
+      featuresText,
+      ...Object.values(tiles).flatMap((tile) => [tile.title, tile.text]),
+      ...more.flatMap((item) => [item.title, item.text]),
+      landing.privacy.text,
+      ...headings,
     ]
     for (const words of expected) expect(text, words).toContain(words)
-    for (const heading of [
-      ...features.map((feature) => feature.title),
-      landing.open.heading,
-      landing.questionsTitle,
-      landing.band.title,
-    ])
+    for (const heading of headings) {
       expect(html).toMatch(new RegExp(`<h2[^>]*>\\s*${escape(heading)}\\s*</h2>`))
-    const heading = /<h1[^>]*>[\s\S]*?<\/h1>/.exec(html)?.[0] ?? ''
-    expect(textOf(heading).trim()).toBe(`${landing.hero.title} ${landing.hero.claim}`)
+      expect(heading.split(' ').length, heading).toBeLessThanOrEqual(6)
+      expect(heading.endsWith('.'), heading).toBe(false)
+    }
+    const h1 = /<h1[^>]*>[\s\S]*?<\/h1>/.exec(html)?.[0] ?? ''
+    expect(textOf(h1).trim()).toBe(landing.hero.title)
   })
 
   test('the first screen has one action and joining stays quiet', async () => {
@@ -76,22 +81,13 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
     expect(html).toContain('<title>Free Planning Poker Online | No Sign-Up</title>')
   })
 
-  // The owner took the network window and version 1's figures off the page (2026-12-14); this fails on their return.
-  test('no facts row and no socket messages: the result follows the hero', async () => {
+  // The owner cut the questions and the open-source tile (2026-12-16) and, before, version 1's figures.
+  test('the sections of the page, with no questions, no figures and no cookie claim', async () => {
     const html = await readText(outputRoot(output), 'index.html')
-    for (const gone of [
-      'data-slot="site-facts"',
-      'data-wire',
-      '20,450',
-      '170,444',
-      '8.5.0',
-      '/api/ws',
-    ])
+    for (const id of ['features', 'result', 'phone']) expect(html).toContain(`id="${id}"`)
+    for (const gone of ['FAQPage', 'data-slot="site-facts"', '20,450', '170,444', '/api/ws'])
       expect(html).not.toContain(gone)
-    // With the islands dropped, the hero holds no section of its own: the next one opens inside #result.
-    const still = html.replace(/<astro-island\b[\s\S]*?<\/astro-island>/gi, '')
-    const gap = /aria-labelledby="hero-title"[\s\S]*?<\/section>([\s\S]*?)<section/.exec(still)?.[1]
-    expect(gap).toContain('id="result"')
+    expect(textOf(html)).not.toMatch(/no cookies?\b/i)
   })
 
   test('the ways in are in the HTML: Start planning, the join field, and a link to /room', async () => {
@@ -102,29 +98,30 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
     expect(textOf(html)).toContain(landing.join.label)
   })
 
-  test('the game and every product shot are islands that wait for a visitor, their HTML the table', async () => {
+  test('the games, the result shot and the bento light are islands that wait, their HTML the table', async () => {
     const html = await readText(outputRoot(output), 'index.html')
-    const [game, ...shots] = islands(html)
-    // The hero's game and the two product sections; each loads its code only when a pointer, the keyboard or a finger
-    // reaches it.
-    expect(shots).toHaveLength(2)
-    for (const island of [game, ...shots]) expect(island).toContain('client="interaction"')
+    // The bento light wraps the bento's tiles, so its island holds the two inside it.
+    const names = [...html.matchAll(/<astro-island\b[^>]*>/gi)].map((m) => m[0])
+    expect(names).toHaveLength(4)
+    for (const [index, name] of ['game', 'spotlight', 'shot', 'game'].entries())
+      expect(names[index]).toContain(`/_astro/${name}.`)
+    for (const island of names) expect(island).toContain('client="interaction"')
     // The game: the first topic's table, the bots' cards down, the hand ready, and a way to skip the round.
+    const game = islands(html)[0] ?? ''
     expect(html).toMatch(/data-hero[\s\S]*?<astro-island[^>]*client="interaction"[\s\S]*?data-game/)
     expect(game).toContain('data-step="voting"')
-    expect(game?.match(/data-testid="card"/g)?.length).toBeGreaterThanOrEqual(9)
+    expect(game.match(/data-testid="card"/g)?.length).toBeGreaterThanOrEqual(9)
     expect(game).toContain(`href="${landing.game.start.href}"`)
-    for (const shot of shots) expect(shot).toMatch(/data-playing="false"/)
   })
 
-  test('no product picture appears in two sections', async () => {
+  test("the result shot draws the card alone, and the phone's game sits inside the phone frame", async () => {
     const html = await readText(outputRoot(output), 'index.html')
-    // The game plays a whole round; each section shows another part of the product: the result card alone, the
-    // phone.
-    const drawn = islands(html)
-      .slice(1)
-      .map((shot) => [...new Set([...shot.matchAll(/data-size="(\w+)"/g)].map((m) => m[1]))])
-    expect(drawn).toEqual([['card'], ['phone']])
+    const result = /data-shot="result"[\s\S]*?<\/astro-island>/.exec(html)?.[0] ?? ''
+    expect(result).toMatch(/data-playing="false"/)
+    expect([...new Set([...result.matchAll(/data-size="(\w+)"/g)].map((m) => m[1]))]).toEqual([
+      'card',
+    ])
+    expect(html).toMatch(/data-shot="phone"[\s\S]*?data-slot="site-phone-frame"[\s\S]*?data-game/)
   })
 
   test('the result card is drawn into the HTML, with no script that would move it there', async () => {
@@ -133,7 +130,7 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
     expect(result).toContain('data-slot="data-panel"')
     // The still chart is drawn at its box's width: scaled down from 640 its axis labels cannot be read.
     expect(result).toContain('viewBox="0 0 312 72"')
-    for (const shot of islands(html)) {
+    for (const shot of [result, ...islands(html)]) {
       expect(shot).not.toContain('<template')
       expect(shot).not.toContain('<script')
       expect(shot).not.toContain('<!--$!-->')

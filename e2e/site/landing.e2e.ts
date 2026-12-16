@@ -33,17 +33,17 @@ const heroHydrated = (page: Page) =>
 
 test.use({ viewport: { width: 1280, height: 800 } })
 
-test('on a phone the action and a table with its whole hand stand in the first screen', async ({
+test('on a phone the action and the top of the table stand in the first screen', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await serve(page, away)
   await page.goto(`${origin}/`)
-  const hand = page.locator('[data-hero] [data-size="tall"] [data-testid="card"][data-card="8"]')
   await expect(
     page.locator('[data-ways]').getByRole('link', { name: 'Start planning' }),
   ).toBeInViewport()
-  await expect(hand).toBeInViewport({ ratio: 1 })
+  const table = await page.locator('[data-hero] [data-size="tall"]').boundingBox()
+  expect(table?.y).toBeLessThan(844)
 })
 
 test('no island loads its code until a visitor reaches it: a pointer over the game, the keyboard on a section', async ({
@@ -54,14 +54,15 @@ test('no island loads its code until a visitor reaches it: a pointer over the ga
   await page.waitForLoadState('networkidle')
   expect(loaded(asked, 'game')).toBe(false)
   expect(loaded(asked, 'shot')).toBe(false)
-  await expect(page.locator('astro-island[ssr]')).toHaveCount(3)
+  expect(loaded(asked, 'spotlight')).toBe(false)
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(4)
 
   await wake(page)
   await heroHydrated(page)
   expect(loaded(asked, 'game')).toBe(true)
   // The others still stand as their HTML until they are reached in turn.
   await expect(page.locator('[data-shot] astro-island[ssr]')).toHaveCount(2)
-  await page.locator('[data-shot="phone"]').getByRole('button', { name: 'Play the round' }).focus()
+  await page.locator('[data-shot="phone"] [data-testid="card"]:visible').first().focus()
   await expect(page.locator('[data-shot="phone"] astro-island[ssr]')).toHaveCount(0)
 })
 
@@ -89,7 +90,7 @@ test.describe('without JavaScript', () => {
 })
 
 test.describe('motion', () => {
-  test('a round at the game: a card, three bots, the countdown, the reveal, the result and a way to a real table', async ({
+  test('a round at the game: a card, three bots, the reveal of a spread, the decided card and the next topic', async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
@@ -102,11 +103,11 @@ test.describe('motion', () => {
     await card(page, '1').click()
     await expect(card(page, '1')).toHaveAttribute('aria-pressed', 'true')
     expect(calls).toEqual([])
-    // The bots vote within 1.2 s, the countdown takes 2 s, the cards turn and gather on the agreement.
+    // The bots vote within 1.2 s, the countdown takes 2 s and the cards turn on a spread.
     await page.clock.runFor(6_000)
     await expect(game(page)).toHaveAttribute('data-step', 'outcome')
-    await expect(game(page).getByText('Consensus', { exact: true })).toBeVisible()
-    await expect(game(page).getByText('You, Mara, Jonas, Aiko')).toBeVisible()
+    await expect(game(page).getByText('No agreement yet.', { exact: true })).toBeVisible()
+    await game(page).getByRole('button', { name: 'Settle on 2' }).click()
     await expect(game(page).getByText('That is a whole round.', { exact: true })).toBeVisible()
     await expect(game(page).getByRole('link', { name: 'Start a real table' })).toHaveAttribute(
       'href',

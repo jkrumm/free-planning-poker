@@ -48,7 +48,7 @@ const islandChunks = [
 const landingChunks = [
   'game',
   'shot',
-  // The design session's bento light on /lab/hand (components/landing-hand/spotlight.tsx), beta only.
+  // The bento light on the landing page (components/landing/spotlight.tsx).
   'spotlight',
   // The room's formatting, which the shots share with challenger A's hero (/lab/a).
   'format',
