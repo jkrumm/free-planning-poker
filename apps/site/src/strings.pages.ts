@@ -115,7 +115,10 @@ export type PageWords = Words<typeof english>
 
 export function pageWords(locale: LandingLocale): PageWords {
   if (locale === 'en') return english
-  const files = import.meta.glob<{ page: PageWords }>('./strings.pages.*.ts', { eager: true })
+  const files = import.meta.glob<{ page: PageWords }>(
+    ['./strings.pages.*.ts', '!./strings.pages.test.ts'],
+    { eager: true },
+  )
   const file = files[`./strings.pages.${locale}.ts`]
   if (file === undefined) throw new Error(`no page words for ${locale}`)
   return file.page
