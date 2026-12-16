@@ -4,7 +4,7 @@ import { visibleEntries } from './drafts.ts'
 import type { DocsData, EntryData, GlossaryData, PillarData, VsData } from './entry-schema.ts'
 import type { Section } from './sections.ts'
 import { target } from './target.ts'
-import { contentDraft, splitId } from './translations.ts'
+import { contentDraft, entriesIn } from './translations.ts'
 
 export { sections } from './sections.ts'
 export type { Section } from './sections.ts'
@@ -38,15 +38,7 @@ export async function sectionEntries<S extends Section>(
 ): Promise<SectionEntry<S>[]> {
   // getCollection's name is a union here, so its entry type is too; every section's schema extends entrySchema.
   const all = (await getCollection(section)) as unknown as CollectionEntry<S>[]
-  const languageDraft = contentDraft(locale)
-  const inLocale = all.flatMap((entry) => {
-    const { locale: own, slug } = splitId(entry.id)
-    if (own !== locale) return []
-    return [
-      { ...entry, slug, locale, data: { ...entry.data, draft: entry.data.draft || languageDraft } },
-    ]
-  })
-  return visibleEntries(inLocale, target).toSorted(
+  return visibleEntries(entriesIn(all, locale), target).toSorted(
     (a, b) => b.data.published.getTime() - a.data.published.getTime(),
   )
 }
