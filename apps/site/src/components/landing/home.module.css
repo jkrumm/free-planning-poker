@@ -602,7 +602,8 @@
 @container (width < 48rem) {
   .tile[data-tile='languages'] ul {
     display: grid;
-    grid-template-columns: repeat(2, max-content);
+    /* A name wraps where the pair is wider than the tile: how wide a name sets is the reader's font. */
+    grid-template-columns: repeat(2, minmax(0, max-content));
     justify-content: center;
   }
 }
