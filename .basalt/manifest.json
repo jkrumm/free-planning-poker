@@ -79,6 +79,15 @@
     "arena/entries/table-fable-dash",
     "packages/table/src"
   ],
+  "marketing": [
+    "apps/site/src/components/landing",
+    "apps/site/src/pages/index.astro",
+    "apps/site/src/pages/de",
+    "apps/site/src/pages/es",
+    "apps/site/src/pages/fr",
+    "apps/site/src/pages/pt-br",
+    "apps/site/src/pages/zh"
+  ],
   "harnesses": [
     "claude-code"
   ],
