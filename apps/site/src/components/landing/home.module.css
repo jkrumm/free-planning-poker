@@ -314,7 +314,7 @@
   padding: calc(var(--basalt-space) * 0.5);
   background: radial-gradient(
     calc(var(--basalt-space) * 60) circle at var(--x, 50%) var(--y, 0%),
-    var(--basalt-ink-muted),
+    color-mix(in srgb, var(--basalt-ink-muted) 45%, transparent),
     transparent 70%
   );
   mask:
@@ -349,7 +349,8 @@
   max-inline-size: calc(var(--basalt-space) * 105);
 }
 
-.tileTitle {
+/* The bento's headings, text and link go by element: a class each is bytes of the page's 13 kB. */
+.tile > h3 {
   margin: 0;
   font-size: var(--basalt-text-md);
   line-height: var(--basalt-text-md-lh);
@@ -357,6 +358,7 @@
   color: var(--basalt-ink);
 }
 
+.tile > p,
 .tileText {
   margin: 0;
   font-size: var(--basalt-text-sm);
@@ -364,7 +366,7 @@
   color: var(--basalt-ink-muted);
 }
 
-.topics {
+.tile[data-tile='tracker'] ol {
   position: relative;
   display: flex;
   flex: 1;
@@ -434,53 +436,155 @@
   text-align: start;
 }
 
-/* Every other feature as a small card: its icon, its name and one line. The last row's cards fill it. */
-.more {
+.tile > a {
+  align-self: flex-start;
+  margin-block-start: calc(var(--basalt-space) * 1.5);
+  font-size: var(--basalt-text-sm);
+  color: var(--basalt-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/*
+ * The lock's and the small cards' icons are masks here, not SVG in the page: the bento counts against the page's 13 kB,
+ * and five inline icons put zh over it. Paths: Lucide (ISC), as icon.astro's.
+ */
+.tile[data-tile='lock'] > div::before,
+.tile[data-tile='more']:nth-child(n + 8) h3::before {
+  content: '';
+  display: block;
+  inline-size: calc(var(--basalt-space) * 6);
+  block-size: calc(var(--basalt-space) * 6);
+  background: var(--basalt-ink-muted);
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.tile[data-tile='more']:nth-child(n + 8) h3::before {
+  margin-block-end: calc(var(--basalt-space) * 3);
+}
+
+.tile[data-tile='lock'] > div {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E");
+}
+.tile:nth-child(8) {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0'/%3E%3C/svg%3E");
+}
+.tile:nth-child(9) {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m16 9-5.5 5.5L8 12M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0'/%3E%3C/svg%3E");
+}
+.tile:nth-child(10) {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3v16a2 2 0 0 0 2 2h16M18 17V9M13 17V5M8 17v-3'/%3E%3C/svg%3E");
+}
+.tile:nth-child(11) {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m7 10 5 5 5-5'/%3E%3C/svg%3E");
+}
+
+/* The bento's pictures, HTML only: the reactions as chips, the lock and its password, the decks, the languages. */
+.tile[data-tile='reactions'] ul,
+.tile[data-tile='decks'] ul,
+.tile[data-tile='languages'] ul {
   display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--basalt-space) * 3);
-  margin: calc(var(--basalt-space) * 4) 0 0;
+  flex: 1;
+  margin: 0 0 calc(var(--basalt-space) * 3);
   padding: 0;
   list-style: none;
+}
+
+.tile[data-tile='reactions'] ul {
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: calc(var(--basalt-space) * 2);
 
   & li {
-    display: flex;
-    flex: 1 1 calc(var(--basalt-space) * 80);
-    align-items: flex-start;
-    gap: calc(var(--basalt-space) * 3);
-    padding: calc(var(--basalt-space) * 4);
+    display: grid;
+    place-items: center;
+    inline-size: calc(var(--basalt-space) * 11);
+    block-size: calc(var(--basalt-space) * 11);
     border: 1px solid var(--basalt-hairline);
-    border-radius: var(--basalt-radius-card);
-    background: var(--basalt-surface);
+    border-radius: 50%;
+    background: var(--basalt-canvas);
+    font-size: var(--basalt-text-lg);
   }
 }
 
-.moreIcon {
-  flex: none;
-  inline-size: calc(var(--basalt-space) * 5);
-  block-size: calc(var(--basalt-space) * 5);
-  color: var(--basalt-ink-muted);
-}
-
-.moreText {
+.tile[data-tile='lock'] > div {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: calc(var(--basalt-space) * 0.5);
+  justify-content: center;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 2);
+  margin-block-end: calc(var(--basalt-space) * 3);
+  padding: calc(var(--basalt-space) * 4);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-ctrl);
+  background: var(--basalt-canvas);
   font-size: var(--basalt-text-sm);
-  line-height: var(--basalt-text-sm-lh);
   color: var(--basalt-ink-muted);
 
-  & b {
-    font-weight: var(--basalt-weight-strong);
+  & code {
+    font-family: var(--basalt-font-mono);
+    font-size: var(--basalt-text-md);
     color: var(--basalt-ink);
   }
 }
 
+.tile[data-tile='decks'] ul {
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--basalt-space) * 3);
+
+  & li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--basalt-space) * 1.5);
+  }
+
+  & span {
+    flex-basis: 100%;
+    font-size: var(--basalt-text-sm);
+    color: var(--basalt-ink-muted);
+  }
+
+  & b {
+    display: grid;
+    place-items: center;
+    min-inline-size: calc(var(--basalt-space) * 8);
+    padding: calc(var(--basalt-space) * 1.5);
+    border: 1px solid var(--basalt-hairline);
+    border-radius: var(--basalt-radius-ctrl);
+    background: var(--basalt-canvas);
+    font-family: var(--basalt-font-mono);
+    font-size: var(--basalt-text-sm);
+    font-weight: var(--basalt-weight-medium);
+    color: var(--basalt-ink-muted);
+  }
+}
+
+.tile[data-tile='languages'] ul {
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 8);
+  padding-block: calc(var(--basalt-space) * 4);
+  font-size: var(--text-title);
+  line-height: var(--basalt-text-display-lh);
+  font-weight: var(--basalt-weight-strong);
+  color: var(--basalt-ink);
+  text-align: center;
+}
+
+/* Two columns close up around the tall phone (dense), with the last card wide so no cell stays empty. */
 @container (width >= 48rem) {
   .bento {
+    grid-auto-flow: dense;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .tile[data-tile='result'] {
+  .tile[data-tile='result'],
+  .tile[data-tile='tracker'],
+  .tile[data-tile='languages'],
+  .tile:nth-child(11) {
     grid-column: span 2;
   }
 }
@@ -489,18 +593,26 @@
   .bento {
     grid-template-columns: repeat(12, minmax(0, 1fr));
   }
-  .tile[data-tile='result'] {
+  .tile[data-tile='result'],
+  .tile[data-tile='tracker'] {
     grid-column: span 7;
   }
   .tile[data-tile='phone'] {
     grid-column: span 5;
     grid-row: span 2;
   }
-  .tile[data-tile='topics'] {
+  .tile[data-tile='reactions'],
+  .tile[data-tile='lock'],
+  .tile[data-tile='decks'],
+  .tile[data-tile='more'] {
     grid-column: span 4;
   }
-  .tile[data-tile='timer'] {
-    grid-column: span 3;
+  .tile:nth-child(10),
+  .tile:nth-child(11) {
+    grid-column: span 6;
+  }
+  .tile[data-tile='languages'] {
+    grid-column: span 12;
   }
 }
 
@@ -696,7 +808,8 @@
 }
 
 /* Motion: the chip spins in and then turns like a dealt chip, resting between turns; the deck's cards drift; the copy
-   rises, the table arrives; the topics light one after another; the timer's arc sweeps. */
+   rises, the table arrives; the topics and the decks light one after another; the reactions float; the timer's arc
+   sweeps. */
 
 @keyframes spin-in {
   from {
@@ -754,6 +867,19 @@
   }
 }
 
+@keyframes float {
+  0%,
+  14%,
+  100% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  7% {
+    translate: 0 calc(var(--basalt-space) * -3);
+    opacity: 0.4;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .chip {
     animation:
@@ -780,17 +906,41 @@
     animation-duration: calc(var(--basalt-dur-slow) * 22);
     animation-delay: calc(var(--basalt-dur-slow) * -9);
   }
-  .topics li {
+  .tile[data-tile='tracker'] ol li {
     animation: now calc(var(--basalt-dur-slow) * 20) var(--basalt-ease) infinite;
   }
-  .topics li:nth-child(2) {
+  .tile[data-tile='tracker'] ol li:nth-child(2) {
     animation-delay: calc(var(--basalt-dur-slow) * 5);
   }
-  .topics li:nth-child(3) {
+  .tile[data-tile='tracker'] ol li:nth-child(3) {
     animation-delay: calc(var(--basalt-dur-slow) * 10);
   }
-  .topics li:nth-child(4) {
+  .tile[data-tile='tracker'] ol li:nth-child(4) {
     animation-delay: calc(var(--basalt-dur-slow) * 15);
+  }
+  .tile[data-tile='reactions'] ul li {
+    animation: float calc(var(--basalt-dur-slow) * 35) var(--basalt-ease) infinite;
+  }
+  .tile[data-tile='reactions'] ul li:nth-child(2) {
+    animation-delay: calc(var(--basalt-dur-slow) * 5);
+  }
+  .tile[data-tile='reactions'] ul li:nth-child(3) {
+    animation-delay: calc(var(--basalt-dur-slow) * 10);
+  }
+  .tile[data-tile='reactions'] ul li:nth-child(4) {
+    animation-delay: calc(var(--basalt-dur-slow) * 15);
+  }
+  .tile[data-tile='reactions'] ul li:nth-child(5) {
+    animation-delay: calc(var(--basalt-dur-slow) * 20);
+  }
+  .tile[data-tile='decks'] ul li b {
+    animation: now calc(var(--basalt-dur-slow) * 50) var(--basalt-ease) infinite;
+  }
+  .tile[data-tile='decks'] ul li:nth-child(2) b {
+    animation-delay: calc(var(--basalt-dur-slow) * 17);
+  }
+  .tile[data-tile='decks'] ul li:nth-child(3) b {
+    animation-delay: calc(var(--basalt-dur-slow) * 33);
   }
   .timer span::before {
     animation: sweep calc(var(--basalt-dur-slow) * 10) var(--basalt-ease) infinite;
