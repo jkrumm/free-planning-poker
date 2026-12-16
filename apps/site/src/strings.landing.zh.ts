@@ -159,7 +159,7 @@ export const landingZh: LandingWords = {
       names: ['斐波那契', 'T 恤尺码', '2 的幂'],
     },
     more: [
-      { time: '0:42', title: '计时器与自动亮牌', text: '按时结束，自动翻牌。' },
+      { time: '0:42', title: '计时器与自动亮牌', text: '按时结束，自动亮牌。' },
       { title: '观众', text: '只看不出牌。' },
       { title: '决定最终值', text: '敲定估算。' },
       { title: '统计分析', text: '每场轮数、共识和跨度。' },
