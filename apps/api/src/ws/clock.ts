@@ -23,6 +23,13 @@ export type TimerClock = Clock & {
 /** The longest delay `setTimeout` keeps; a later call is re-armed when it fires early. */
 const MAX_DELAY = 2_147_483_647
 
+/**
+ * The async context of this module's import, outside every span. A timer keeps the context that armed it, the active
+ * span included, and one timer serves every call: armed from inside one room's span, every later call of every room
+ * would run in it.
+ */
+const outside = AsyncLocalStorage.snapshot()
+
 const before = (a: Entry, b: Entry) => a.at < b.at || (a.at === b.at && a.order < b.order)
 
 export function timerClock(deps: {
@@ -35,9 +42,6 @@ export function timerClock(deps: {
   let live = 0
   let armed: ReturnType<typeof setTimeout> | null = null
   let armedAt = Infinity
-  // A timer keeps the async context that armed it, the active span included, and one timer serves every call: armed
-  // from inside one room's span, every later call of every room would run in it.
-  const outside = AsyncLocalStorage.snapshot()
 
   const swap = (i: number, j: number) => {
     const entry = heap[i]!
