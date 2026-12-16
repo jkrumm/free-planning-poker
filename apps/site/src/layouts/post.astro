@@ -6,6 +6,7 @@ import ArticleFrame from '../components/article-frame.astro'
 import Article from '../components/schema/article.astro'
 import Questions from '../components/schema/questions.astro'
 import { relatedPosts } from '../lib/related-posts.ts'
+import { localeOfPath } from '../lib/translations.ts'
 import Base from './base.astro'
 
 interface Props {
@@ -16,7 +17,7 @@ interface Props {
 
 const { section, entry, headings } = Astro.props
 const { data } = entry
-const related = await relatedPosts({ section, id: entry.id })
+const related = await relatedPosts({ section, id: entry.id }, localeOfPath(Astro.url.pathname))
 ---
 
 <Base title={data.title} description={data.description} draft={data.draft} type="article" article>

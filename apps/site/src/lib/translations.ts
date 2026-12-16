@@ -162,6 +162,23 @@ export function publishedLocales(
 }
 
 /**
+ * The locales whose version of the page at `path` (its English form) this build has, in the order of the list: beta
+ * builds drafts, so every version that exists; production only the published ones.
+ */
+export function shownLocales(
+  path: string,
+  target: Target,
+  index: PageIndex = readPageIndex(),
+  languages: readonly LandingLanguage[] = landingLanguages,
+): LandingLocale[] {
+  if (target !== 'beta') return publishedLocales(path, index, languages)
+  const page = index.get(path)
+  return languages
+    .filter((language) => page?.has(language.locale))
+    .map((language) => language.locale)
+}
+
+/**
  * The address a page in `locale` links for `href`: the page in that language when it exists there and this build shows
  * it (beta builds drafts, production only published pages), else the English href. Anything that is not a site page (the
  * room, the API, another origin, an anchor) comes back unchanged; a query or fragment is kept.
@@ -177,11 +194,7 @@ export function localizedHref(
   const cut = href.search(/[?#]/)
   const path = cut === -1 ? href : href.slice(0, cut)
   const rest = cut === -1 ? '' : href.slice(cut)
-  const pages = index ?? readPageIndex()
-  const shown =
-    target === 'beta'
-      ? pages.get(path)?.has(locale) === true
-      : publishedLocales(path, pages, languages).includes(locale)
+  const shown = shownLocales(path, target, index, languages).includes(locale)
   return shown ? localePath(locale, path) + rest : href
 }
 

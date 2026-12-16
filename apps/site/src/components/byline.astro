@@ -1,6 +1,8 @@
 ---
 import { readingMinutes } from '../lib/reading-time.ts'
-import { strings } from '../strings.en.ts'
+import { target } from '../lib/target.ts'
+import { localeOfPath, localizedHref } from '../lib/translations.ts'
+import { frameWords } from '../strings.frame.ts'
 import { identity } from './schema/identity.ts'
 
 interface Props {
@@ -11,6 +13,8 @@ interface Props {
 }
 
 const { published, updated, body } = Astro.props
+const locale = localeOfPath(Astro.url.pathname)
+const strings = frameWords(locale)
 // Days as the text writes them ("Read on 2026-12-09"), so a page names a day one way; the update only when it moved.
 const day = (value: Date) => value.toISOString().slice(0, 10)
 const changed = updated !== undefined && day(updated) !== day(published)
@@ -20,7 +24,7 @@ const [beforeName, afterName] = words.author.split('{name}')
 
 <div class="font-sans text-sm text-muted-foreground [&_a]:font-medium [&_a]:text-foreground" data-pagefind-ignore>
   <p>
-    {beforeName}<a href={strings.pages.about.href}>{identity.author}</a>{afterName}
+    {beforeName}<a href={localizedHref(locale, strings.pages.about.href, target)}>{identity.author}</a>{afterName}
     {' · '}
     <time datetime={day(published)}>{day(published)}</time>
     {

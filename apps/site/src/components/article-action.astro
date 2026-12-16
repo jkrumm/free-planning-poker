@@ -1,9 +1,11 @@
 ---
 import { buttonVariants } from 'basalt-ui/ui/button'
-import { strings } from '../strings.en.ts'
+import { localeOfPath } from '../lib/translations.ts'
+import { frameWords } from '../strings.frame.ts'
 
 // The next step an article offers: drawn after its first section and again under its text (SiteArticle's `action`), a link into
 // the room, which `article_cta` counts like the header's (src/scripts/article-cta.ts).
+const strings = frameWords(localeOfPath(Astro.url.pathname))
 ---
 
 <div class="flex flex-wrap items-center justify-between gap-4 rounded-card bg-card-face p-5">

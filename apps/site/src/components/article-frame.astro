@@ -3,10 +3,12 @@ import type { MarkdownHeading } from 'astro'
 import { SiteArticle, type SitePost } from 'basalt-ui/static'
 import type { FigureId } from '../lib/figures.ts'
 import type { Section } from '../lib/sections.ts'
-import { strings } from '../strings.en.ts'
+import { localeOfPath } from '../lib/translations.ts'
+import { frameWords } from '../strings.frame.ts'
 import ArticleAction from './article-action.astro'
 import ArticleShot from './article-shot.astro'
 import Byline from './byline.astro'
+import LanguageLinks from './language-links.astro'
 import SectionNav from './section-nav.astro'
 
 interface Props {
@@ -37,11 +39,15 @@ const { title, lead, published, updated, body, headings, section, id, action = f
 const toc = headings.filter((heading) => heading.depth === 2).map((heading) => ({ id: heading.slug, label: heading.text, level: 2 }))
 const listed = toc.length >= 4
 const current = Astro.url.pathname.replace(/\.html$/, '')
+const locale = localeOfPath(current)
+const strings = frameWords(locale)
+// The search index is English (astro.config.ts, basaltSearch): a translation stays out of it.
+const indexed = locale === 'en' ? '' : undefined
 // What `article_cta` calls this page (src/scripts/article-cta.ts): the guide's own page and its pages are one kind.
 const pageType = section === undefined || section === 'guides' ? 'guide' : section
 ---
 
-<article id={id} data-page-type={pageType} data-pagefind-body>
+<article id={id} data-page-type={pageType} data-pagefind-body={indexed}>
   <SiteArticle
     title={title}
     description={lead}
@@ -52,7 +58,7 @@ const pageType = section === undefined || section === 'guides' ? 'guide' : secti
     related={related}
     relatedLabel={related === undefined ? undefined : strings.article.readNext}
   >
-    <Byline slot="meta" published={published} updated={updated} body={body} />
+    <Byline slot="meta" published={published} updated={updated} body={body} /><LanguageLinks slot="meta" />
     {section && <SectionNav slot="nav" section={section} current={current} />}
     {/* Two slot names again: a page without an action passes none, so SiteArticle draws none. */}
     {action ? <ArticleAction slot="action" /> : <Fragment slot="none" />}
