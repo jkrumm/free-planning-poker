@@ -13,6 +13,7 @@ import {
   localePath,
   localizedHref,
   readPageIndex,
+  shownLocales,
   splitId,
   withPublished,
   withoutLocale,
@@ -346,5 +347,21 @@ describe('sitemapOptions over translations', () => {
 
   test('writes none for a page only English has', async () => {
     expect((await serialize(german, `${origin}/guides/large`)).links).toBeUndefined()
+  })
+})
+
+describe('the versions of a page a build shows', () => {
+  const index = indexOf({ '/guides/decks': { en: p, de: 'draft', fr: p } })
+
+  test('are all that exist on beta, drafts included', () => {
+    expect(shownLocales('/guides/decks', 'beta', index, drafts)).toEqual(['en', 'de', 'fr'])
+  })
+
+  test('are only the published ones in production', () => {
+    expect(shownLocales('/guides/decks', 'production', index, drafts)).toEqual(['en'])
+    expect(shownLocales('/guides/decks', 'production', index, withPublished('de,fr'))).toEqual([
+      'en',
+      'fr',
+    ])
   })
 })

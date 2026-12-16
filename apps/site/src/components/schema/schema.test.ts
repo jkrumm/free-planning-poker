@@ -31,6 +31,19 @@ test('an Article takes its dates from the entry and falls back to published', ()
   })
 })
 
+test('an Article names its language only when it is not English', () => {
+  const input = {
+    headline: 'H',
+    description: 'D',
+    url: 'u',
+    images: [],
+    published: new Date('2026-01-02'),
+  }
+  expect(article({ ...input, language: 'de' }).inLanguage).toBe('de')
+  expect(article({ ...input, language: 'en' })).toEqual(article(input))
+  expect(article(input)).not.toHaveProperty('inLanguage')
+})
+
 test('a BreadcrumbList counts its positions from one', () => {
   const list = breadcrumbList([
     { name: 'Home', url: 'https://free-planning-poker.com/' },
