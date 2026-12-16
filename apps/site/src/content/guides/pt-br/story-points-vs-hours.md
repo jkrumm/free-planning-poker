@@ -80,7 +80,7 @@ Teste: se o time consegue citar uma decisão que mudou por causa de um valor em 
 
 O baralho padrão da sala é o Fibonacci, com Fibonacci modificada, tamanhos de camiseta e potências de dois ao lado. Se o time estima em horas, monte um baralho personalizado, como `1 2 4 8 16 24 40`. Um baralho personalizado aceita até 20 cartas, cada uma um número ou um nome curto com seu número.
 
-Toda carta tem um número por trás, e a sala mede a distância entre dois votos em posições do baralho, não nos números. Consenso e quase consenso funcionam igual, quer as cartas digam horas, pontos ou tamanhos.
+A sala mede a distância entre dois votos em posições do baralho, não nos números. Consenso e quase consenso funcionam igual, quer as cartas digam horas, pontos ou tamanhos.
 
 A sala não calcula velocidade nem converte unidades. No fim, o resumo lista cada tópico com o valor final, para copiar como Markdown ou exportar como CSV e levar para o seu tracker.
 
