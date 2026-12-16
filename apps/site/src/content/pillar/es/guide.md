@@ -11,7 +11,7 @@ questions:
   - question: "¿Por qué Fibonacci?"
     answer: "Los huecos crecen con el tamaño del trabajo, como la incertidumbre."
   - question: "¿Y si los votos están muy separados?"
-    answer: "Explican los extremos y se vota de nuevo. Si persiste, aclara la historia o divídela."
+    answer: "Se explican los extremos y se vota de nuevo. Si persiste, toca aclarar la historia o dividirla."
   - question: "¿Cuándo es una historia demasiado grande?"
     answer: "Cuando nadie sabe qué significa terminarla o no cabe en un sprint."
   - question: "¿Hace falta una cuenta?"
