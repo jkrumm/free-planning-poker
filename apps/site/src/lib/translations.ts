@@ -93,7 +93,8 @@ export type PageRoots = { content: string; pillar: string; src: string }
 let builtIndex: PageIndex | undefined
 
 /**
- * Which page exists in which language: every collection entry and the pillar guide by its file, '/about', '/contact' and
+ * Which page exists in which language: every collection entry and the pillar guide by its file, a section's index
+ * ('/vs', '/blog') where the language has an entry of that section, '/about', '/contact' and
  * '/self-hosting' in a language when src/strings.pages.<locale>.ts exists, '/imprint' and '/privacy' when
  * src/pages/<locale>/imprint.astro and privacy.astro do, and '/' in every language. English has every static page. Read
  * once per build; the tests pass their own roots.
@@ -121,8 +122,12 @@ function pageIndex({ content, pillar, src }: PageRoots): PageIndex {
         add(`/${page}`, locale)
   }
   for (const entry of readPillarIndex(pillar)) add('/guide', entry.locale, entry.data.draft)
-  for (const entry of readContentIndex(content))
-    add(`/${entry.section}/${entry.id}`, entry.locale, entry.data.draft)
+  for (const { section, id, locale, data } of readContentIndex(content)) {
+    add(`/${section}/${id}`, locale, data.draft)
+    // The section's index page: in a language that has an entry of it, and a draft while all of those are.
+    const list = `/${section}`
+    add(list, locale, data.draft && (index.get(list)?.get(locale)?.draft ?? true))
+  }
   return index
 }
 
