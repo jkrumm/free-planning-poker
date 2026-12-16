@@ -356,6 +356,22 @@ test.describe('the stage', () => {
     expect(Math.abs(result!.top - phone!.top)).toBeLessThanOrEqual(1)
   })
 
+  test("the timer's digits clear its ring", async ({ page }) => {
+    for (const [width, height] of [
+      [390, 844],
+      [1440, 900],
+    ] as const) {
+      await open(page, width, height)
+      // The room between the digits and the ring's inner edge, on the tighter side.
+      const room = await page.locator('[data-tile="more"] [aria-hidden] span').evaluate((dial) => {
+        const digits = document.createRange()
+        digits.selectNodeContents(dial)
+        return (dial.clientWidth - digits.getBoundingClientRect().width) / 2
+      })
+      expect(room).toBeGreaterThanOrEqual(8)
+    }
+  })
+
   test('the demo table has one frame', async ({ page }) => {
     for (const [width, height] of [
       [390, 844],
