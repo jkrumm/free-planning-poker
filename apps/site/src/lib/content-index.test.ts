@@ -1,6 +1,7 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
-import { readContentIndex } from './content-index.ts'
+import { entryFile, tempSite } from '../../test/temp-site.ts'
+import { readContentIndex, readPillarIndex } from './content-index.ts'
 
 const fixtures = join(import.meta.dir, '..', '..', 'test', 'fixtures', 'content')
 
@@ -17,5 +18,53 @@ describe('readContentIndex over the fixture content', () => {
   test('reads MDX entries too, and leaves out files whose name starts with an underscore', () => {
     expect(find('mdx-doc')?.section).toBe('docs')
     expect(index.some((entry) => entry.id.startsWith('_'))).toBe(false)
+  })
+
+  test('every fixture entry is English', () => {
+    expect(index.every((entry) => entry.locale === 'en')).toBe(true)
+  })
+})
+
+describe('a translation in a locale folder', () => {
+  const site = tempSite({
+    'content/guides/decks.md': entryFile({ published: '2026-11-22', updated: '2026-12-01' }),
+    'content/guides/de/decks.md': entryFile({ published: '2026-11-22', draft: 'true' }),
+    'content/guides/de/_notes.md': entryFile({ published: '2026-11-22' }),
+    'content/guides/deep/dive.md': entryFile({ published: '2026-11-22' }),
+    'pillar/guide.md': entryFile({ published: '2026-11-22', updated: '2026-12-09' }),
+    'pillar/pt-br/guide.md': entryFile({
+      published: '2026-11-22',
+      updated: '2026-12-12',
+      draft: 'true',
+    }),
+  })
+  afterAll(site.remove)
+
+  test('is indexed under its slug with its locale; a folder that is no locale stays in the id', () => {
+    const entries = readContentIndex(site.content).map(({ locale, id, data }) => ({
+      locale,
+      id,
+      draft: data.draft,
+    }))
+    expect(
+      entries.toSorted((a, b) => `${a.locale}${a.id}`.localeCompare(`${b.locale}${b.id}`)),
+    ).toEqual([
+      { locale: 'de', id: 'decks', draft: true },
+      { locale: 'en', id: 'decks', draft: false },
+      { locale: 'en', id: 'deep/dive', draft: false },
+    ])
+  })
+
+  test('readPillarIndex lists the pillar of each locale with its draft flag and date', () => {
+    expect(
+      readPillarIndex(site.pillar).map(({ locale, data }) => ({
+        locale,
+        draft: data.draft,
+        date: data.date.toISOString().slice(0, 10),
+      })),
+    ).toEqual([
+      { locale: 'en', draft: false, date: '2026-12-09' },
+      { locale: 'pt-br', draft: true, date: '2026-12-12' },
+    ])
   })
 })

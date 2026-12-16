@@ -1,0 +1,294 @@
+import { afterAll, describe, expect, test } from 'bun:test'
+import type { SitemapItem } from '@astrojs/sitemap'
+import { LANDING_LANGUAGES, type LandingLocale } from '../data/landing-languages.ts'
+import { entryFile, tempSite } from '../../test/temp-site.ts'
+import type { IndexedEntry } from './content-index.ts'
+import { alternatesOf } from './landing.ts'
+import { sitemapOptions } from './sitemap.ts'
+import {
+  contentDraft,
+  driftProblems,
+  localeOfPath,
+  localePath,
+  localizedHref,
+  readPageIndex,
+  splitId,
+  withPublished,
+  withoutLocale,
+  type PageIndex,
+} from './translations.ts'
+
+const drafts = withPublished(undefined)
+const german = withPublished('de')
+const origin = 'https://free-planning-poker.com'
+
+type Version = 'published' | 'draft'
+
+/** An index from a page's English-form path to its locales, each a published page or a draft. */
+const indexOf = (pages: Record<string, Partial<Record<LandingLocale, Version>>>): PageIndex =>
+  new Map(
+    Object.entries({ '/': { en: 'published', de: 'published' }, ...pages }).map(
+      ([path, versions]) => [
+        path,
+        new Map(
+          Object.entries(versions).map(([locale, version]) => [
+            locale as LandingLocale,
+            { draft: version === 'draft' },
+          ]),
+        ),
+      ],
+    ),
+  )
+
+const p = 'published'
+
+describe('addresses in a language', () => {
+  test('localeOfPath reads the first segment', () => {
+    expect(localeOfPath('/de')).toBe('de')
+    expect(localeOfPath('/de/guides/x')).toBe('de')
+    expect(localeOfPath('/pt-br/guide')).toBe('pt-br')
+    expect(localeOfPath('/deck')).toBe('en')
+    expect(localeOfPath('/')).toBe('en')
+  })
+
+  test('withoutLocale gives the English form', () => {
+    expect(withoutLocale('/de/guides/x')).toBe('/guides/x')
+    expect(withoutLocale('/de')).toBe('/')
+    expect(withoutLocale('/guides/x')).toBe('/guides/x')
+  })
+
+  test('localePath prefixes all but English', () => {
+    expect(localePath('de', '/guides/x')).toBe('/de/guides/x')
+    expect(localePath('de', '/')).toBe('/de')
+    expect(localePath('en', '/guides/x')).toBe('/guides/x')
+  })
+
+  test('splitId parts a locale folder from the slug', () => {
+    expect(splitId('de/decks')).toEqual({ locale: 'de', slug: 'decks' })
+    expect(splitId('decks')).toEqual({ locale: 'en', slug: 'decks' })
+    expect(splitId('deep/dive')).toEqual({ locale: 'en', slug: 'deep/dive' })
+  })
+})
+
+describe('the publish switches', () => {
+  test("contentDraft is false for English and the language's content.draft otherwise", () => {
+    expect(contentDraft('en', drafts)).toBe(false)
+    expect(contentDraft('de', drafts)).toBe(true)
+    expect(contentDraft('de', german)).toBe(false)
+  })
+
+  test('content is published only where the landing page is', () => {
+    for (const language of LANDING_LANGUAGES)
+      if (!language.content.draft) expect(language.data.draft, language.locale).toBe(false)
+  })
+})
+
+describe('readPageIndex', () => {
+  const site = tempSite({
+    'content/guides/decks.md': entryFile({ published: '2026-11-22' }),
+    'content/guides/de/decks.md': entryFile({ published: '2026-11-22', draft: 'true' }),
+    'content/vs/parabol.md': entryFile({ published: '2026-11-22' }),
+    'pillar/guide.md': entryFile({ published: '2026-11-22' }),
+    'pillar/fr/guide.md': entryFile({ published: '2026-11-22' }),
+    'src/strings.pages.es.ts': 'export {}\n',
+    'src/pages/zh/imprint.astro': '',
+    'src/pages/zh/privacy.astro': '',
+  })
+  afterAll(site.remove)
+  const index = readPageIndex(site)
+  const locales = (path: string) => [...(index.get(path)?.keys() ?? [])]
+
+  test('holds each entry and the pillar in the languages that have a file', () => {
+    expect(locales('/guides/decks')).toEqual(['en', 'de'])
+    expect(index.get('/guides/decks')?.get('de')).toEqual({ draft: true })
+    expect(locales('/vs/parabol')).toEqual(['en'])
+    expect(locales('/guide')).toEqual(['en', 'fr'])
+  })
+
+  test('holds the static pages by their files, and the landing page in every language', () => {
+    expect(locales('/about')).toEqual(['en', 'es'])
+    expect(locales('/self-hosting')).toEqual(['en', 'es'])
+    expect(locales('/imprint')).toEqual(['en', 'zh'])
+    expect(locales('/privacy')).toEqual(['en', 'zh'])
+    expect(locales('/')).toEqual(LANDING_LANGUAGES.map((language) => language.locale))
+  })
+
+  test('reads the files once per build', () => {
+    expect(readPageIndex()).toBe(readPageIndex())
+  })
+})
+
+describe('localizedHref', () => {
+  const index = indexOf({
+    '/guides/decks': { en: p, de: p },
+    '/guides/large': { en: p, de: 'draft' },
+    '/vs/x': { en: p },
+  })
+
+  test('links the page in the language when this build shows it', () => {
+    expect(localizedHref('de', '/guides/decks', 'beta', index, drafts)).toBe('/de/guides/decks')
+    expect(localizedHref('de', '/guides/decks', 'production', index, drafts)).toBe('/guides/decks')
+    expect(localizedHref('de', '/guides/decks#why', 'production', index, german)).toBe(
+      '/de/guides/decks#why',
+    )
+    expect(localizedHref('de', '/guides/large', 'production', index, german)).toBe('/guides/large')
+    expect(localizedHref('de', '/guides/large', 'beta', index, german)).toBe('/de/guides/large')
+    expect(localizedHref('de', '/', 'production', index, german)).toBe('/de')
+  })
+
+  test('keeps the English href for a page the language lacks, for English, and for anything not a site page', () => {
+    expect(localizedHref('de', '/vs/x', 'beta', index, german)).toBe('/vs/x')
+    expect(localizedHref('en', '/guides/decks', 'beta', index, german)).toBe('/guides/decks')
+    for (const href of [
+      '/room/abc',
+      '/api/health',
+      'https://example.com/x',
+      '#top',
+      '//cdn.example.com',
+    ])
+      expect(localizedHref('de', href, 'beta', index, german)).toBe(href)
+  })
+})
+
+describe('driftProblems', () => {
+  const english = {
+    data: {
+      title: 'Decks',
+      published: new Date('2026-11-22'),
+      updated: new Date('2026-12-01'),
+      figure: 'result',
+      related: ['spread'],
+    },
+    body: 'See https://example.com/a. Then:\n\n<!-- figure:split -->\n',
+  }
+  const german = {
+    data: {
+      title: 'Kartendecks',
+      published: new Date('2026-11-22'),
+      updated: new Date('2026-12-14'),
+      figure: 'result',
+      related: ['spread'],
+    },
+    body: 'Siehe https://example.com/a, dann:\n\n<!-- figure:split -->\n',
+  }
+
+  test('is empty for a faithful translation', () => {
+    expect(driftProblems(english, german)).toEqual([])
+  })
+
+  test('names a moved date, a lost key, a changed link list, a lost URL and a lost figure', () => {
+    const { figure: _figure, ...lacking } = german.data
+    const problems = driftProblems(english, {
+      data: { ...lacking, published: new Date('2026-11-23'), related: ['consensus'] },
+      body: 'Siehe.',
+    })
+    expect(problems).toHaveLength(6)
+    expect(problems.join('\n')).toContain('published')
+    expect(problems.join('\n')).toContain('the frontmatter keys')
+    expect(problems.join('\n')).toContain('related')
+    expect(problems.join('\n')).toContain('figure is undefined')
+    expect(problems.join('\n')).toContain('the body lacks https://example.com/a')
+    expect(problems.join('\n')).toContain('the body lacks <!-- figure:split -->')
+  })
+
+  test('holds a comparison to its tool, its check day and its facts', () => {
+    const fact = {
+      topic: 'Price',
+      source: 'https://x.example/p',
+      read: '2026-12-09',
+      ahead: 'us',
+      column: 'ads',
+    }
+    const vs = {
+      data: { published: '2026-11-22', tool: { name: 'X' }, checked: '2026-12-09', facts: [fact] },
+    }
+    expect(
+      driftProblems(vs, { data: { ...vs.data, facts: [{ ...fact, topic: 'Preis' }] } }),
+    ).toEqual([])
+    expect(
+      driftProblems(vs, {
+        data: { ...vs.data, checked: '2026-12-10', facts: [{ ...fact, ahead: 'them' }, fact] },
+      }),
+    ).toEqual([
+      'checked is "2026-12-10", the English entry\'s is "2026-12-09"',
+      "the number of facts is 2, the English entry's is 1",
+      'facts[0].ahead is "them", the English entry\'s is "us"',
+    ])
+  })
+})
+
+describe('alternates of a translated page', () => {
+  const both = indexOf({ '/guides/decks': { en: p, de: p }, '/guides/large': { en: p } })
+  const set = [
+    { hreflang: 'en', href: `${origin}/guides/decks` },
+    { hreflang: 'de', href: `${origin}/de/guides/decks` },
+    { hreflang: 'x-default', href: `${origin}/guides/decks` },
+  ]
+
+  test('names English, German and x-default while German content is published', () => {
+    expect(alternatesOf('/de/guides/decks', german, both)).toEqual(set)
+  })
+
+  test('names nothing while German content is a draft, or for a page only English has', () => {
+    expect(alternatesOf('/de/guides/decks', drafts, both)).toEqual([])
+    expect(alternatesOf('/guides/large', german, both)).toEqual([])
+  })
+
+  test('names nothing for a translation that is itself a draft', () => {
+    expect(
+      alternatesOf('/guides/decks', german, indexOf({ '/guides/decks': { en: p, de: 'draft' } })),
+    ).toEqual([])
+  })
+})
+
+describe('sitemapOptions over translations', () => {
+  const entry = (locale: LandingLocale, id: string, draft = false): IndexedEntry => ({
+    section: 'guides',
+    locale,
+    id,
+    data: {
+      draft,
+      published: new Date('2026-11-22'),
+      updated: new Date(`2026-12-1${locale === 'en' ? 0 : 4}`),
+    },
+  })
+  const entries = [entry('en', 'decks'), entry('de', 'decks'), entry('en', 'large')]
+  const index = indexOf({ '/guides/decks': { en: p, de: p }, '/guides/large': { en: p } })
+  const pillarDate = new Date('2026-12-09')
+  const serialize = async (languages: typeof german, url: string) =>
+    (await sitemapOptions(
+      'production',
+      entries,
+      pillarDate,
+      undefined,
+      languages,
+      index,
+    ).serialize?.({
+      url,
+    } as SitemapItem)) as SitemapItem
+  const links = [
+    { lang: 'en', url: `${origin}/guides/decks` },
+    { lang: 'de', url: `${origin}/de/guides/decks` },
+    { lang: 'x-default', url: `${origin}/guides/decks` },
+  ]
+
+  test("writes the alternates and the translation's own lastmod while German content is published", async () => {
+    const page = await serialize(german, `${origin}/de/guides/decks`)
+    expect(page.links).toEqual(links)
+    expect(page.lastmod).toBe('2026-12-14T00:00:00.000Z')
+    expect((await serialize(german, `${origin}/guides/decks`)).links).toEqual(links)
+  })
+
+  test('writes none while German content is a draft, and drops the German page in production', async () => {
+    expect((await serialize(drafts, `${origin}/guides/decks`)).links).toBeUndefined()
+    const listed = (target: 'production' | 'beta', url: string) =>
+      sitemapOptions(target, entries, pillarDate, undefined, drafts, index).filter?.(url)
+    expect(listed('production', `${origin}/de/guides/decks`)).toBe(false)
+    expect(listed('production', `${origin}/guides/decks`)).toBe(true)
+    expect(listed('beta', `${origin}/de/guides/decks`)).toBe(true)
+  })
+
+  test('writes none for a page only English has', async () => {
+    expect((await serialize(german, `${origin}/guides/large`)).links).toBeUndefined()
+  })
+})
