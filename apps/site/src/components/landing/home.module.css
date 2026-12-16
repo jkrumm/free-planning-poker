@@ -404,8 +404,8 @@
     position: relative;
     display: grid;
     place-items: center;
-    inline-size: calc(var(--basalt-space) * 32);
-    block-size: calc(var(--basalt-space) * 32);
+    inline-size: calc(var(--basalt-space) * 24);
+    block-size: calc(var(--basalt-space) * 24);
     border: calc(var(--basalt-space) * 2) solid var(--basalt-hairline);
     border-radius: 50%;
     font-family: var(--basalt-font-mono);
@@ -437,8 +437,10 @@
 }
 
 .tile > a {
+  display: inline-flex;
   align-self: flex-start;
-  margin-block-start: calc(var(--basalt-space) * 1.5);
+  align-items: center;
+  min-block-size: calc(var(--basalt-space) * 10);
   font-size: var(--basalt-text-sm);
   color: var(--basalt-ink);
   text-decoration: underline;
@@ -457,6 +459,18 @@
   block-size: calc(var(--basalt-space) * 6);
   background: var(--basalt-ink-muted);
   mask: var(--icon) center / contain no-repeat;
+}
+
+/* A small card's icon stands at the top and its words at the foot, in line with the timer's beside it. */
+.tile[data-tile='more']:nth-child(n + 8) h3 {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.tile[data-tile='more']:nth-child(n + 8) > p {
+  flex: none;
 }
 
 .tile[data-tile='more']:nth-child(n + 8) h3::before {
@@ -573,6 +587,15 @@
   font-weight: var(--basalt-weight-strong);
   color: var(--basalt-ink);
   text-align: center;
+}
+
+/* On a phone the six names stand in pairs, so none is left alone on a line. */
+@container (width < 48rem) {
+  .tile[data-tile='languages'] ul {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    justify-content: center;
+  }
 }
 
 /* Two columns close up around the tall phone (dense), with the last card wide so no cell stays empty. */
