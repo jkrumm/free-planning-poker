@@ -69,6 +69,7 @@ const visible = await shownSections()
 // page's language once that has a post, else the English one.
 const feedLocale = locale !== 'en' && (await shownSections(locale)).blog ? locale : 'en'
 const feed = new URL(localePath(feedLocale, '/blog/rss.xml'), Astro.site).href
+const feedShown = feedLocale !== 'en' || visible.blog
 const links = headerLinks(visible, path, chrome, locale, target)
 const groups = footerGroups(visible, donationUrl, chrome, locale, target)
 // The site's description in the structured data: a translated page says it in its own language.
@@ -89,7 +90,7 @@ const translated = locale === 'en' ? {} : { description, language: language.tag 
       icons={icons}
     >
       <meta name="robots" content={robots} />
-      {visible.blog && <link rel="alternate" type="application/rss+xml" href={feed} />}
+      {feedShown && <link rel="alternate" type="application/rss+xml" href={feed} />}
     </SiteHead>
     <BasaltFonts />
     <Fragment set:html={umamiTags} />
