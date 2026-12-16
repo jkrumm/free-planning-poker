@@ -108,18 +108,18 @@ Una sala admite 30 jugadores, y los espectadores no bloquean.
 
 ## Antipatrones del planning poker
 
-- Decir una cifra antes de revelar.
-- Hacer la media de un desacuerdo.
-- Votar hasta agotarse.
-- Estimar lo que no está listo.
-- El product owner empujando a la baja.
-- Convertir puntos en horas.
-- Comparar equipos por velocidad.
-- Estimarlo todo.
+- **Decir una cifra antes de revelar:** ancla a todos.
+- **Hacer la media de un desacuerdo:** no se aprende nada.
+- **Votar hasta agotarse:** aparcad el elemento.
+- **Estimar lo que no está listo:** parece planificado y no lo está.
+- **El product owner empujando a la baja:** decide qué se hace, no su tamaño.
+- **Convertir puntos en horas.**
+- **Comparar equipos por velocidad:** cada escala es distinta.
+- **Estimarlo todo:** si nadie decide nada con la cifra, sáltatelo.
 
 ## ¿Funciona?
 
-La evidencia es modesta. En un [estudio de 2008](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058), las estimaciones con planning poker fueron más precisas y menos optimistas que la media de las individuales, aunque expertos en solitario lograron algo parecido.
+La evidencia es modesta. En un [estudio de 2008](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058), las estimaciones con planning poker fueron más precisas y menos optimistas que la media de las individuales, aunque expertos en solitario lograron algo parecido. Esas tareas llevaron además más esfuerzo: sus cambios eran más complejos, quizá por lo que destapó la conversación.
 
 ## Fuentes
 
