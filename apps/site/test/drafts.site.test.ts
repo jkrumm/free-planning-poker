@@ -63,7 +63,7 @@ describe('beta build of the fixture content', () => {
   })
 })
 
-// The landing challengers (plan rows land-fpp-a, land-fpp-b, and the design session's /lab/docs) live on the beta host only, outside every index.
+// The landing challengers (plan rows land-fpp-a, land-fpp-b) live on the beta host only, outside every index.
 describe('the lab challengers', () => {
   test('no production file is under /lab or names it', async () => {
     for (const output of ['production', 'fixture-production'] as const) {

@@ -1,9 +1,8 @@
-// Every visible word of the documentation index challenger at /lab/docs (components/lab-docs), English only: a lab
-// route on the beta build, kept out of the sitemap like the landing challengers. The pages' own titles and
-// descriptions come from the docs collection; this file only groups them.
+// Every visible word of the documentation index at /docs (components/docs/index-page.astro), English only like the
+// documentation. The pages' own titles and descriptions come from the docs collection; this file only groups them.
 import { strings } from './strings.en.ts'
 
-export const labDocs = {
+export const docsIndex = {
   title: 'Documentation',
   description:
     'How Free Planning Poker works: start a room, play a round, run your room, and what to do when something goes wrong.',

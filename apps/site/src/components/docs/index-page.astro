@@ -1,19 +1,22 @@
 ---
 /**
- * The documentation index challenger at /lab/docs (design session round three, 2026-12-15), on the beta build only
- * (lib/lab.ts). Today's /docs is one long list; this groups the same pages by what a reader came to do: the first page
- * as a card of its own, then four groups, each with its pages and their one-line descriptions. Titles and descriptions
- * come from the docs collection (sectionEntries); strings.lab-docs.ts only says which group a page is in, and a page in
- * no group lands in the last one, so a new page is never lost.
+ * The documentation index at /docs: the first page as a card of its own, then four groups by what a reader came to
+ * do, each with its pages and their one-line descriptions. Titles and descriptions come from the docs collection
+ * (the entries, in reading order); strings.docs-index.ts only says which group a page is in, and a page in no group
+ * lands in the last one, so a new page is never lost.
  */
-import SearchForm from '../docs/search-form.astro'
+import type { CollectionEntry } from 'astro:content'
+import SearchForm from './search-form.astro'
 import Base from '../../layouts/base.astro'
-import { inReadingOrder } from '../../lib/docs.ts'
-import { sectionEntries } from '../../lib/entries.ts'
-import { labDocs as words } from '../../strings.lab-docs.ts'
-import s from './docs.module.css'
+import { docsIndex as words } from '../../strings.docs-index.ts'
+import { strings } from '../../strings.en.ts'
+import s from './index-page.module.css'
 
-const entries = inReadingOrder(await sectionEntries('docs'))
+interface Props {
+  entries: CollectionEntry<'docs'>[]
+}
+
+const { entries } = Astro.props
 const byId = new Map(entries.map((entry) => [entry.id, entry]))
 const first = entries[0]
 const grouped = new Set(words.groups.flatMap((group) => [...group.pages]))
@@ -34,7 +37,7 @@ const ICONS: Record<string, string[]> = {
 }
 ---
 
-<Base title={words.title} description={words.description} noindex>
+<Base title={words.title} description={words.description}>
   <div class={s.page}>
     <header class={s.head}>
       <h1 class={s.title}>{words.title}</h1>
@@ -45,7 +48,10 @@ const ICONS: Record<string, string[]> = {
     {first && (
       <a href={`/docs/${first.id}`} class={`${s.first} focus-ring`}>
         <span class={s.kicker}>{words.start.label}</span>
-        <span class={s.firstTitle}>{first.data.title}</span>
+        <span class={s.firstTitle}>
+          {first.data.title}
+          {first.data.draft && ` (${strings.draftLine})`}
+        </span>
         <span class={s.firstText}>{first.data.description}</span>
         <span class={s.firstMore}>{words.start.more}</span>
       </a>
@@ -66,7 +72,10 @@ const ICONS: Record<string, string[]> = {
             {group.entries.map((entry) => (
               <li>
                 <a href={`/docs/${entry.id}`} class={`${s.item} focus-ring`}>
-                  <b>{entry.data.title}</b>
+                  <b>
+                    {entry.data.title}
+                    {entry.data.draft && ` (${strings.draftLine})`}
+                  </b>
                   <span>{entry.data.description}</span>
                 </a>
               </li>
