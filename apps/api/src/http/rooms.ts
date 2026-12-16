@@ -6,6 +6,7 @@
  */
 import type { Settings } from '@fpp/room-core/types'
 import { Elysia, t } from 'elysia'
+import type { Static } from 'typebox'
 import type { SummaryBody, TopicsBody } from './history.ts'
 
 export type RoomCreated = {
@@ -97,6 +98,9 @@ const Created = t.Object({
   name: t.Union([t.String(), t.Null()]),
   createdAt: t.String(),
 })
+
+export type LookupShape = Static<typeof Lookup>
+export type CreatedShape = Static<typeof Created>
 
 const Access = t.Object({
   access: t.Union([t.Literal('open'), t.Literal('locked')]),

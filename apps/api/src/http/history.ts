@@ -8,7 +8,7 @@
 import type { DecidedResult, ResultCount, ResultTopic, RevealedResult } from '@fpp/room-core/types'
 import { TRACKER_SOURCES } from '@fpp/room-core/types'
 import { Elysia, t } from 'elysia'
-import type { TSchema, TUnsafe } from 'typebox'
+import type { Static, TSchema, TUnsafe } from 'typebox'
 import { csvOfSummary, csvOfTopics, markdownOfSummary, markdownOfTopics } from './history.format.ts'
 import { bearer, Err, type Outcome, type ReadError, type RoomsApi } from './rooms.ts'
 
@@ -178,39 +178,41 @@ const TopicsResponse = t.Unsafe<TopicsBody>(
   }),
 )
 
-const SummaryResponse = t.Unsafe<SummaryBody>(
-  t.Object({
-    room: ResultRoom,
-    topics: t.Array(
-      t.Object({
-        id: t.String(),
-        position: t.Integer(),
-        title: Nullable(t.String()),
-        url: Nullable(t.String()),
-        state: State,
-        final: Nullable(
-          t.Object({
-            label: t.String(),
-            value: t.Number(),
-            decidedBy: t.Union([t.Literal('agreed'), t.Literal('settled')]),
-          }),
-        ),
-        open: t.Boolean(),
-        leading: Nullable(Count),
-        spread: Nullable(t.Object({ lowest: t.Number(), highest: t.Number() })),
-        rounds: t.Integer(),
-        durationSeconds: t.Integer(),
-      }),
-    ),
-    totals: t.Object({
-      topics: t.Integer(),
-      decided: t.Integer(),
+const Summary = t.Object({
+  room: ResultRoom,
+  topics: t.Array(
+    t.Object({
+      id: t.String(),
+      position: t.Integer(),
+      title: Nullable(t.String()),
+      url: Nullable(t.String()),
+      state: State,
+      final: Nullable(
+        t.Object({
+          label: t.String(),
+          value: t.Number(),
+          decidedBy: t.Union([t.Literal('agreed'), t.Literal('settled')]),
+        }),
+      ),
+      open: t.Boolean(),
+      leading: Nullable(Count),
+      spread: Nullable(t.Object({ lowest: t.Number(), highest: t.Number() })),
       rounds: t.Integer(),
       durationSeconds: t.Integer(),
-      points: t.Number(),
     }),
+  ),
+  totals: t.Object({
+    topics: t.Integer(),
+    decided: t.Integer(),
+    rounds: t.Integer(),
+    durationSeconds: t.Integer(),
+    points: t.Number(),
   }),
-)
+})
+
+export type SummaryShape = Static<typeof Summary>
+
+const SummaryResponse = t.Unsafe<SummaryBody>(Summary)
 
 const InvalidRead = t.Union([Err('invalid_slug'), Err('invalid_format')])
 
