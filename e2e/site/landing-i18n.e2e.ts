@@ -15,7 +15,22 @@ for (const locale of ['de', 'es', 'fr', 'zh', 'pt-br']) {
     await page.goto(`${origin}/${locale}`)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await page.waitForLoadState('networkidle')
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+    // A failure names what sticks out: the runner's fonts differ from a Mac's, so CI can be the only place that sees it.
+    const page360 = await page.evaluate(() => ({
+      width: document.documentElement.scrollWidth,
+      wide: [...document.querySelectorAll('body *')]
+        .filter((element) => {
+          for (let up = element.parentElement; up && up !== document.body; up = up.parentElement)
+            if (getComputedStyle(up).overflowX !== 'visible') return false
+          return element.getBoundingClientRect().right > 361
+        })
+        .map((element) => {
+          const { left, right } = element.getBoundingClientRect()
+          const text = (element.textContent ?? '').trim().slice(0, 40)
+          return `${element.tagName}.${element.getAttribute('class')} ${Math.round(left)}..${Math.round(right)} ${text}`
+        }),
+    }))
+    expect(page360.width, page360.wide.join('\n')).toBeLessThanOrEqual(360)
     // Every heading and paragraph stays inside its box: a long word or a Chinese line breaks.
     const clipped = await page.evaluate(() =>
       [...document.querySelectorAll('main h1, main h2, main h3, main p, main summary, main a')]
