@@ -4,6 +4,7 @@
  * for the earliest, so no other timer exists in this folder (docs/v9/ARCHITECTURE.md, Server).
  */
 import type { Clock, TimerHandle } from '@fpp/room-core/server'
+import { AsyncLocalStorage } from 'node:async_hooks'
 
 type Entry = {
   readonly at: number
@@ -34,6 +35,9 @@ export function timerClock(deps: {
   let live = 0
   let armed: ReturnType<typeof setTimeout> | null = null
   let armedAt = Infinity
+  // A timer keeps the async context that armed it, the active span included, and one timer serves every call: armed
+  // from inside one room's span, every later call of every room would run in it.
+  const outside = AsyncLocalStorage.snapshot()
 
   const swap = (i: number, j: number) => {
     const entry = heap[i]!
@@ -88,7 +92,8 @@ export function timerClock(deps: {
     if (armed !== null && armedAt <= next.at) return
     if (armed !== null) clearTimeout(armed)
     armedAt = next.at
-    armed = setTimeout(fire, Math.min(MAX_DELAY, Math.max(0, next.at - deps.now())))
+    const wait = Math.min(MAX_DELAY, Math.max(0, next.at - deps.now()))
+    armed = outside(() => setTimeout(fire, wait))
   }
 
   function fire() {
