@@ -77,7 +77,7 @@ O Free Planning Poker cuida do resto:
 
 Acompanhe esses dois números por algumas sessões. Se eles não mudarem depois que as histórias de referência estiverem em uso, olhe para os tickets.
 
-Para ver o método do começo ao fim, leia o [guia de Planning Poker](/guide).
+Para ver o método do começo ao fim, leia o [guia de Planning Poker](/pt-br/guide).
 
 ## Fontes
 
