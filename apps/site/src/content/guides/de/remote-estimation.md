@@ -17,6 +17,7 @@ questions:
 ---
 
 Wie läuft eine Planning-Poker-Sitzung remote ab? Teile die Themen vor dem Call. Stimmt verdeckt ab und deckt gleichzeitig auf. Hört zuerst die niedrigste und die höchste Stimme und parkt, was nach drei Runden noch unklar ist.
+
 ## Vor dem Call
 
 **Wähle die Themen aus.** Nimm, woran das Team bald arbeitet, und stelle sicher, dass der Product Owner Fragen zu jedem beantworten kann. Schick die Liste einen Tag vorher, damit niemand etwas zum ersten Mal liest, während die anderen warten.
