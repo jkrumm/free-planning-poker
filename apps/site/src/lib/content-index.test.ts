@@ -7,7 +7,8 @@ const fixtures = join(import.meta.dir, '..', '..', 'test', 'fixtures', 'content'
 
 describe('readContentIndex over the fixture content', () => {
   const index = readContentIndex(fixtures)
-  const find = (id: string) => index.find((entry) => entry.id === id)
+  const find = (id: string, locale = 'en') =>
+    index.find((entry) => entry.id === id && entry.locale === locale)
 
   test('reads the draft flag of every entry, and the published date', () => {
     expect(find('draft-guide')).toMatchObject({ section: 'guides', data: { draft: true } })
@@ -20,8 +21,14 @@ describe('readContentIndex over the fixture content', () => {
     expect(index.some((entry) => entry.id.startsWith('_'))).toBe(false)
   })
 
-  test('every fixture entry is English', () => {
-    expect(index.every((entry) => entry.locale === 'en')).toBe(true)
+  test('the only translations are the German ones that test the translated routes', () => {
+    expect(
+      index
+        .filter((entry) => entry.locale !== 'en')
+        .map(({ section, locale, id }) => `${locale} ${section}/${id}`)
+        .toSorted((a, b) => a.localeCompare(b)),
+    ).toEqual(['de glossary/published-term', 'de guides/published-guide'])
+    expect(find('published-guide', 'de')?.data.draft).toBe(false)
   })
 })
 

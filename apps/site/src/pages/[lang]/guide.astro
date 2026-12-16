@@ -1,0 +1,18 @@
+---
+import type { GetStaticPaths } from 'astro'
+import Guide from '../guide.astro'
+import { translatedLocales } from '../../lib/content-index.ts'
+import { translatedPillar } from '../../lib/entries.ts'
+
+// The pillar guide of each language whose pillar/<locale>/guide.md this build shows; no file, no page.
+export const getStaticPaths = (async () => {
+  const paths = []
+  for (const locale of translatedLocales)
+    if (await translatedPillar(locale)) paths.push({ params: { lang: locale }, props: { locale } })
+  return paths
+}) satisfies GetStaticPaths
+
+const { locale } = Astro.props
+---
+
+<Guide locale={locale} />
