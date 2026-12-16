@@ -1,6 +1,8 @@
 title: "/analytics: the votes-per-card spread moves up under the history and gets shorter, the cohort grid says in one plain line what it shows, and the hour chart says its hours are UTC"
 kind: feature
 seat: { role: lead, moveUp: true }
+issue: 7369
+outcome: done
 after: [ an-page-prune ]
 facts:
   why: |-
