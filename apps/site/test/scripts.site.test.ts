@@ -43,6 +43,7 @@ test('every allowlist entry names its page and gives a reason', () => {
     '_astro/filter-set-census.',
     '_astro/popup-position.',
     '_astro/calendar.',
+    '_astro/card-control.',
     ...[
       'game',
       'shot',
