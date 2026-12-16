@@ -11,3 +11,10 @@ current=$([ -s "$config" ] && cat "$config" || echo '{}')
 jq --argjson mirrors '["https://mirror.gcr.io"]' '. + {"registry-mirrors": $mirrors}' <<<"$current" | sudo tee "$config" >/dev/null
 sudo systemctl restart docker
 docker info --format '{{json .RegistryConfig.Mirrors}}'
+
+# The mirror setting only fronts a pull: when Docker Hub refuses the runner (toomanyrequests, Issue 7779) the daemon's fallback
+# still fails the compose start. So the official Docker Hub images of deploy/compose.yml are pulled from the mirror by name
+# and tagged as compose names them; compose finds them local and pulls nothing. A mirror miss leaves the usual pull.
+for image in $(sed -nE 's/^[[:space:]]+image:[[:space:]]+([a-z0-9._-]+:[A-Za-z0-9._-]+)[[:space:]]*$/\1/p' deploy/compose.yml); do
+  docker pull "mirror.gcr.io/library/$image" && docker tag "mirror.gcr.io/library/$image" "$image" || echo "mirror miss: $image"
+done
