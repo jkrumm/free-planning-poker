@@ -1,7 +1,7 @@
-import { expect, test } from 'bun:test'
+import { describe, expect, test } from 'bun:test'
+import { readdirSync } from 'node:fs'
 import { inlineMarkup } from './lib/inline-markup.ts'
-import { pageWords } from './strings.pages.ts'
-import { page as german } from './strings.pages.de.ts'
+import { pageWords, type PageWords } from './strings.pages.ts'
 
 type Node = string | readonly Node[] | { readonly [key: string]: Node }
 
@@ -22,20 +22,34 @@ const kept = (text: string) => ({
 })
 
 const english = leaves(pageWords('en'))
-const translated = leaves(german)
 
-test('German has every sentence of the English page words, in the same order', () => {
-  expect(translated.map(([path]) => path)).toEqual(english.map(([path]) => path))
+const files = readdirSync(import.meta.dir).filter(
+  (name) => /^strings\.pages\..+\.ts$/.test(name) && !name.endsWith('.test.ts'),
+)
+
+test('German and Brazilian Portuguese have their page words', () => {
+  expect(files).toContain('strings.pages.de.ts')
+  expect(files).toContain('strings.pages.pt-br.ts')
 })
 
-test('German keeps the code words, the links and the strong marks of each sentence', () => {
-  for (const [index, [path, text]] of english.entries())
-    expect(kept(translated[index]?.[1] ?? ''), path).toEqual(kept(text))
-})
+describe.each(files)('%s', (name) => {
+  const read = async () => leaves(((await import(`./${name}`)) as { page: PageWords }).page)
 
-test('no sentence is empty and every one renders', () => {
-  for (const [path, text] of [...english, ...translated]) {
-    expect(text.trim(), path).not.toBe('')
-    expect(() => inlineMarkup(text, 'de', 'beta'), path).not.toThrow()
-  }
+  test('has every sentence of the English page words, in the same order', async () => {
+    expect((await read()).map(([path]) => path)).toEqual(english.map(([path]) => path))
+  })
+
+  test('keeps the code words, the links and the strong marks of each sentence', async () => {
+    const translated = await read()
+    for (const [index, [path, text]] of english.entries())
+      expect(kept(translated[index]?.[1] ?? ''), path).toEqual(kept(text))
+  })
+
+  test('has no empty sentence and every one renders', async () => {
+    const locale = name.split('.')[2] as Parameters<typeof inlineMarkup>[1]
+    for (const [path, text] of [...english, ...(await read())]) {
+      expect(text.trim(), path).not.toBe('')
+      expect(() => inlineMarkup(text, locale, 'beta'), path).not.toThrow()
+    }
+  })
 })
