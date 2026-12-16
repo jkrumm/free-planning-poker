@@ -1,0 +1,122 @@
+import { describe, expect, test } from 'bun:test'
+import { LANDING_LANGUAGES } from '../src/data/landing-languages.ts'
+import { landingStrings } from '../src/strings.landing.ts'
+import { canonicalOf, listFiles, metaOf, outputRoot, readText, visibleText } from './output.ts'
+
+const origin = 'https://free-planning-poker.com'
+const german = LANDING_LANGUAGES.find((language) => language.locale === 'de')
+
+const hreflangs = (html: string) =>
+  [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map(
+    (match) => `${match[1]} ${match[2]}`,
+  )
+
+describe('a build with German published', () => {
+  const root = () => outputRoot('fixture-production')
+  const pages = [
+    'de/guides/published-guide',
+    'de/guides',
+    'de/glossary/published-term',
+    'de/glossary',
+  ]
+
+  test('has the guide, the term and both index pages, in German, each its own canonical', async () => {
+    const files = await listFiles(root())
+    for (const page of pages) {
+      expect(files, page).toContain(`${page}.html`)
+      const html = await readText(root(), `${page}.html`)
+      expect(html, page).toContain('<html lang="de"')
+      expect(canonicalOf(html), page).toBe(`${origin}/${page}`)
+      expect(metaOf(html, 'robots'), page).toBe('index, follow')
+      expect(visibleText(html), page).not.toContain('Draft:')
+    }
+  })
+
+  test('the guide names its English version and itself; the term, which has none, names nothing', async () => {
+    const guide = await readText(root(), 'de/guides/published-guide.html')
+    expect(hreflangs(guide)).toEqual([
+      `en ${origin}/guides/published-guide`,
+      `de ${origin}/de/guides/published-guide`,
+      `x-default ${origin}/guides/published-guide`,
+    ])
+    expect(hreflangs(await readText(root(), 'de/glossary/published-term.html'))).toEqual([])
+    expect(hreflangs(await readText(root(), 'de/glossary.html'))).toEqual([])
+  })
+
+  test('a translated page links its own language and reads in it', async () => {
+    const index = await readText(root(), 'de/guides.html')
+    expect(index).toContain('href="/de/guides/published-guide"')
+    expect(index).not.toContain('href="/guides/published-guide"')
+    const guide = await readText(root(), 'de/guides/published-guide.html')
+    expect(visibleText(guide)).toContain('Veröffentlichter Leitfaden')
+    expect(visibleText(guide)).toContain('Wozu ein Beispiel?')
+    const glossary = await readText(root(), 'de/glossary.html')
+    expect(glossary).toContain('href="/de/glossary/published-term"')
+    expect(visibleText(glossary)).toContain('Glossar')
+  })
+
+  test('no German page names a text of the English fixtures', async () => {
+    const english = [
+      'Published guide',
+      'A published fixture guide',
+      'Why a fixture?',
+      'The first part',
+    ]
+    for (const file of (await listFiles(root())).filter((name) => name.startsWith('de/'))) {
+      const text = visibleText(await readText(root(), file))
+      for (const phrase of english) expect(text, file).not.toContain(phrase)
+    }
+  })
+
+  test('the English index lists the guide once, and no translated page', async () => {
+    const index = await readText(root(), 'guides.html')
+    expect(index.match(/href="\/guides\/published-guide"/g)).toHaveLength(1)
+    expect(index).not.toContain('/de/guides')
+  })
+})
+
+describe.each(['beta', 'fixture-beta'] as const)(
+  'the %s build, where German is a draft',
+  (output) => {
+    const root = () => outputRoot(output)
+
+    test('builds the German pages of the fixtures as marked drafts that name no other language', async () => {
+      if (output === 'beta') return
+      const draftLine = landingStrings.de.chrome.draftLine
+      for (const page of [
+        'de/guides/published-guide',
+        'de/guides',
+        'de/glossary/published-term',
+        'de/glossary',
+      ]) {
+        const html = await readText(root(), `${page}.html`)
+        expect(html, page).toContain('<html lang="de"')
+        expect(canonicalOf(html), page).toBe(`${origin}/${page}`)
+        expect(metaOf(html, 'robots'), page).toBe('noindex, nofollow')
+        expect(hreflangs(html), page).toEqual([])
+        expect(visibleText(html), page).toContain(draftLine)
+      }
+    })
+
+    test('no page of a draft language names another language, in any head', async () => {
+      const draft = LANDING_LANGUAGES.filter((language) => language.content.draft)
+      for (const file of (await listFiles(root())).filter((name) => name.endsWith('.html'))) {
+        const html = await readText(root(), file)
+        for (const language of draft) expect(html, file).not.toContain(`hreflang="${language.tag}"`)
+      }
+    })
+
+    test('the English guides index never lists a translation', async () => {
+      const index = await readText(root(), 'guides.html')
+      expect(index.match(/href="\/guides\/published-guide"/g)).toHaveLength(1)
+      expect(index).not.toContain('/de/guides')
+    })
+  },
+)
+
+test('German is a draft in the real production build, which has no folder for it', async () => {
+  expect(german?.content.draft).toBe(true)
+  expect(
+    (await listFiles(outputRoot('production'))).filter((file) => file.startsWith('de/')),
+  ).toEqual([])
+})

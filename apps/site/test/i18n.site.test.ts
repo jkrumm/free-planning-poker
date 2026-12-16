@@ -33,7 +33,6 @@ test('URLs are files without a trailing slash', () => {
 
 const origin = 'https://free-planning-poker.com'
 const translations = LANDING_LANGUAGES.filter((language) => language.locale !== 'en')
-const translatedFile = /^(?:og\/)?(?:de|es|fr|zh|pt-br)(?:\/|\.html$|\.png$)/
 
 const alternatesIn = (html: string) =>
   [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((match) => [
@@ -59,48 +58,70 @@ async function sitemapUrls(output: Output) {
   }))
 }
 
-describe('production, where every translation is a draft', () => {
-  test('no file under a language prefix', async () => {
+describe('production, where a language is a draft', () => {
+  test('no file under the prefix of a language whose switch is a draft', async () => {
     const files = await listFiles(outputRoot('production'))
-    expect(files.filter((file) => translatedFile.test(file))).toEqual([])
+    for (const language of translations) {
+      const { locale } = language
+      if (language.content.draft)
+        expect(
+          files.filter((file) => file.startsWith(`${locale}/`) || file.startsWith(`og/${locale}/`)),
+        ).toEqual([])
+      if (language.data.draft)
+        expect(
+          files.filter((file) => file === `${locale}.html` || file === `og/${locale}.png`),
+        ).toEqual([])
+    }
   })
 
-  test('no page names or links another language, and neither does the sitemap', async () => {
+  test('no page names or links a draft language, and neither does the sitemap', async () => {
+    const draft = translations.filter((language) => language.data.draft && language.content.draft)
+    const prefixes = draft.map((language) => language.locale).join('|')
     for (const { file, html } of await pages('production')) {
-      expect(html, file).not.toContain('hreflang')
-      expect(html.includes('og:locale:alternate'), file).toBe(false)
-      expect(html, file).not.toMatch(
-        /href="(?:https:\/\/free-planning-poker\.com)?\/(?:de|es|fr|zh|pt-br)["/#]/,
-      )
+      for (const language of draft) {
+        expect(html, file).not.toContain(`hreflang="${language.tag}"`)
+        expect(html.includes(`og:locale:alternate" content="${language.ogLocale}"`), file).toBe(
+          false,
+        )
+      }
+      if (prefixes !== '')
+        expect(html, file).not.toMatch(
+          new RegExp(`href="(?:https://free-planning-poker\\.com)?/(?:${prefixes})["/#]`),
+        )
     }
     const urls = await sitemapUrls('production')
-    expect(urls.flatMap((url) => url.links)).toEqual([])
-    expect(urls.filter((url) => /\/(?:de|es|fr|zh|pt-br)$/.test(url.loc))).toEqual([])
+    for (const language of draft) {
+      expect(urls.flatMap((url) => url.links.map(([hreflang]) => hreflang))).not.toContain(
+        language.tag,
+      )
+      expect(urls.filter((url) => url.loc.includes(`/${language.locale}`))).toEqual([])
+    }
   })
 })
 
 describe('a build with German published', () => {
-  const set = [
-    ['en', `${origin}/`],
-    ['de', `${origin}/de`],
-    ['x-default', `${origin}/`],
-  ]
-  // The static pages German has words for (src/strings.pages.de.ts) name their two versions as the landing page does.
-  const staticPages = ['about', 'contact', 'self-hosting']
-  const setOfStatic = (page: string) => [
+  // The pages published in both languages: each names both and x-default; no other page names any. The static pages are the ones German has words for (src/strings.pages.de.ts).
+  const paired = ['', 'guides', 'guides/published-guide', 'about', 'contact', 'self-hosting']
+  const setOf = (page: string) => [
     ['en', `${origin}/${page}`],
-    ['de', `${origin}/de/${page}`],
+    ['de', `${origin}/de${page === '' ? '' : `/${page}`}`],
     ['x-default', `${origin}/${page}`],
   ]
-  const expectedAlternates = (file: string) => {
-    if (['index.html', 'de.html'].includes(file)) return set
-    const page = staticPages.find((name) => [`${name}.html`, `de/${name}.html`].includes(file))
-    return page === undefined ? [] : setOfStatic(page)
-  }
+  const fileOf = (page: string, locale: 'en' | 'de') =>
+    page === ''
+      ? locale === 'en'
+        ? 'index.html'
+        : 'de.html'
+      : `${locale === 'en' ? '' : 'de/'}${page}.html`
+  const expected = new Map(
+    paired.flatMap((page) =>
+      (['en', 'de'] as const).map((locale) => [fileOf(page, locale), setOf(page)] as const),
+    ),
+  )
 
-  test('the versions of a page name each other and x-default; no other page names any', async () => {
+  test('the versions name each other and x-default; no other page names any', async () => {
     for (const { file, html } of await pages('fixture-production'))
-      expect(alternatesIn(html), file).toEqual(expectedAlternates(file))
+      expect(alternatesIn(html), file).toEqual(expected.get(file) ?? [])
   })
 
   test('og:locale:alternate names the other published versions, as hreflang does', async () => {
@@ -120,22 +141,25 @@ describe('a build with German published', () => {
     }
   })
 
-  test('the sitemap lists the two with their alternates, and no draft', async () => {
+  test('the sitemap lists the pages of both languages with the alternates they name, and no draft', async () => {
     const urls = await sitemapUrls('fixture-production')
     const withLinks = urls.filter((url) => url.links.length > 0)
-    expect(
-      withLinks.map((url) => url.loc.replace(/\/$/, '')).toSorted((a, b) => a.localeCompare(b)),
-    ).toEqual(
-      [
-        origin,
-        `${origin}/de`,
-        ...staticPages.flatMap((page) => [`${origin}/${page}`, `${origin}/de/${page}`]),
-      ].toSorted((a, b) => a.localeCompare(b)),
+    const loc = (page: string, prefix: string) =>
+      `${origin}${prefix}${page === '' ? (prefix === '' ? '/' : '') : `/${page}`}`
+    expect(withLinks.map((url) => url.loc).toSorted((a, b) => a.localeCompare(b))).toEqual(
+      paired
+        .flatMap((page) => [loc(page, ''), loc(page, '/de')])
+        .toSorted((a, b) => a.localeCompare(b)),
     )
     for (const url of withLinks) {
-      const page = staticPages.find((name) => url.loc.endsWith(`/${name}`))
-      expect(url.links, url.loc).toEqual(page === undefined ? set : setOfStatic(page))
+      const page = url.loc
+        .replace(origin, '')
+        .replace(/^\/de(?=\/|$)/, '')
+        .replace(/^\//, '')
+      expect(url.links, url.loc).toEqual(setOf(page))
     }
+    for (const page of ['de/guides/published-guide', 'de/glossary/published-term'])
+      expect(urls.map((url) => url.loc)).toContain(`${origin}/${page}`)
     expect(urls.filter((url) => /\/(?:es|fr|zh|pt-br)$/.test(url.loc))).toEqual([])
   })
 
