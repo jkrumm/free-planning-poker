@@ -61,6 +61,7 @@ const compose = (env: Env, deps: Deps, health: Health) =>
     const failed = (component: string, action: string) => (error: unknown) =>
       server.recordError(error, { component, action }, 'high')
     const run = yield* makeRun
+    const scope = yield* Effect.scope
     const store = postgresStore({ run, owner: crypto.randomUUID(), now })
     const history = postgresHistory({ run, visitorKey: env.visitorKey, now })
     yield* Effect.addFinalizer(() =>
@@ -86,6 +87,7 @@ const compose = (env: Env, deps: Deps, health: Health) =>
     let runtime: RoomRuntime | undefined
     const rooms = postgresRooms({
       run,
+      scope,
       ids: systemIds,
       now,
       runtime: () => runtime,

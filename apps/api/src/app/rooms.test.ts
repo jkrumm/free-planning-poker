@@ -4,6 +4,7 @@ import { expect, test } from 'bun:test'
 import { Transactions } from 'basalt-server/effect'
 import * as Effect from 'effect/Effect'
 import * as Fiber from 'effect/Fiber'
+import * as Scope from 'effect/Scope'
 import * as TestClock from 'effect/testing/TestClock'
 import { Db } from '../db/client.ts'
 import type { Run } from '../db/run.ts'
@@ -41,6 +42,7 @@ function directoryOn() {
     )
   const rooms = postgresRooms({
     run,
+    scope: Scope.makeUnsafe(),
     ids: { bytes: (length) => new Uint8Array(length) } as IdSource,
     now: () => new Date(`${postgres.day}T12:00:00Z`),
     runtime: () =>
