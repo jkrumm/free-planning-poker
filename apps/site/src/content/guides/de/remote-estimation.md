@@ -55,7 +55,7 @@ Lasst das Thema auf dem Bildschirm, während ihr redet. Der Raum zeigt es in der
 
 ## Was remote schiefgeht
 
-Remote Schätzen scheitert, wenn alle nebenbei anderes tun oder eine Person das Team auf eine Zahl einschwört, bevor die anderen nachgedacht haben. Mountain Goat Software rät der Moderation, leisem Widerspruch Raum zu geben ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)). Verdeckte Karten erledigen die halbe Arbeit. Die andere Hälfte ist, die stille Person namentlich zu fragen.
+Remote Schätzen scheitert, wenn alle nebenbei anderes tun oder eine Person das Team auf eine Zahl einschwört, bevor die anderen nachgedacht haben. Mountain Goat Software rät der Moderation, leisem Widerspruch Raum zu geben ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)). Verdeckte Karten erledigen die halbe Arbeit. Die andere Hälfte: die stille Person namentlich fragen.
 
 **Jemand hat nicht abgestimmt.** Nach 20 Sekunden, sobald eine Karte liegt, nennt die Rundenleiste, wer fehlt, und alle können diese Person anstupsen.
 
@@ -63,7 +63,7 @@ Remote Schätzen scheitert, wenn alle nebenbei anderes tun oder eine Person das 
 
 **Eine Verbindung bricht ab.** Beim Neuladen oder bei einem kurzen Netzausfall bleiben Platz und Karte zwei Minuten erhalten. Danach nimmt die Person neu Platz.
 
-**Das halbe Team sitzt in einem Büro.** Gemischte Setups sind der schwierige Fall. Martin Fowler nennt es sehr schwer, externe Mitarbeitende wirksam einzubinden, wenn die meisten am selben Ort sitzen. Ein Remote-first-Team hat laut demselben Artikel keine Untergruppen an einem gemeinsamen Ort ([Martin Fowler](https://martinfowler.com/articles/remote-or-co-located.html)). Alle sollten vom eigenen Laptop mit eigener Kamera teilnehmen, auch die fünf, die sich einen Besprechungsraum teilen. Sonst legt das Büro die Schätzung fest, während die Remote-Leute zusehen.
+**Das halbe Team sitzt in einem Büro.** Gemischte Setups sind der schwierige Fall. Martin Fowler nennt es sehr schwer, Externe wirksam einzubinden, wenn die meisten am selben Ort sitzen. Ein Remote-first-Team hat laut demselben Artikel keine Untergruppen an einem gemeinsamen Ort ([Martin Fowler](https://martinfowler.com/articles/remote-or-co-located.html)). Alle sollten vom eigenen Laptop mit eigener Kamera teilnehmen, auch die fünf, die sich einen Besprechungsraum teilen. Sonst legt das Büro die Schätzung fest, während die Remote-Leute zusehen.
 
 **Das Team spricht mehrere Sprachen.** Der Link trägt keine Sprache, also liest jede Person den Raum in ihrer eigenen. Zur Wahl stehen Englisch, Deutsch, Spanisch, Französisch, vereinfachtes Chinesisch und brasilianisches Portugiesisch. Die letzten vier sind als Beta markiert, bis jemand mit diesen Sprachkenntnissen sie durchgelesen hat.
 
