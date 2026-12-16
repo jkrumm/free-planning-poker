@@ -14,7 +14,7 @@ import {
   type Slug,
 } from '@fpp/room-core/types'
 import { sql } from 'drizzle-orm'
-import { Data, Effect, Result } from 'effect'
+import { Data, Effect, Result, type Scope } from 'effect'
 import { Db } from '../db/client.ts'
 import {
   bookName,
@@ -60,6 +60,8 @@ export const REMEMBERED_ADDRESSES = 1024
 
 export type RoomsDeps = {
   readonly run: Run
+  /** Owns the address touches in flight: closing it, at drain and before the pool closes, interrupts them. */
+  readonly scope: Scope.Scope
   readonly ids: IdSource
   readonly now: () => Date
   /** The live rooms; set once the server has started its runtime. */
@@ -338,9 +340,17 @@ export function postgresRooms(deps: RoomsDeps): {
           }
           if (!touched.has(slug)) {
             touched.add(slug)
-            // A visit holds the address again; a failed touch is retried by the next visit of another day.
-            yield* Effect.forkDetach(
-              attempt(touchAddress({ roomId: Number(key), slug, now: now() })),
+            // A visit holds the address again; a failed touch is retried by the next visit of another day. A bug in it is
+            // reported, an outage is not, and the drain interrupts a touch still running: the next visit repeats it.
+            yield* Effect.forkIn(
+              attempt(touchAddress({ roomId: Number(key), slug, now: now() })).pipe(
+                Effect.tap((touch) =>
+                  Result.isFailure(touch) && touch.failure instanceof DbDefect
+                    ? Effect.sync(() => deps.failed(touch.failure))
+                    : Effect.void,
+                ),
+              ),
+              deps.scope,
             )
           }
           return key

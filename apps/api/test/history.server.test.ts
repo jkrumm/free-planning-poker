@@ -4,7 +4,7 @@
  */
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'bun:test'
 import { sql } from 'drizzle-orm'
-import { Effect, Tracer } from 'effect'
+import { Effect, Scope, Tracer } from 'effect'
 import type { RoomRuntime } from '@fpp/room-core/server'
 import { freePort, startTestDatabase, type TestDatabase, until } from 'basalt-server/test'
 import type { DbClient } from './db.ts'
@@ -360,6 +360,7 @@ describe('what a history read asks Postgres', () => {
     const run: Run = (effect) => db.run(effect.pipe(Effect.withTracer(tracer)))
     const rooms = postgresRooms({
       run,
+      scope: Scope.makeUnsafe(),
       ids: { bytes: (length) => new Uint8Array(length), newId: () => crypto.randomUUID() },
       now: () => new Date(),
       // A seat is proven and the room has left memory since, so the answer's room comes from Postgres.
