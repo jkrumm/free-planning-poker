@@ -30,7 +30,8 @@ type CollectionEntry<S extends Section> = { id: string; body?: string; data: Sec
 
 /**
  * The entries of a section in one language that this build shows, newest first. The only reader of the collections. An
- * English list never holds a translation; every entry of a language whose content is a draft is a draft (contentDraft).
+ * English list never holds a translation; every entry of a language whose content is a draft is a draft (contentDraft),
+ * and so is the translation of an English draft (entriesIn).
  */
 export async function sectionEntries<S extends Section>(
   section: S,
