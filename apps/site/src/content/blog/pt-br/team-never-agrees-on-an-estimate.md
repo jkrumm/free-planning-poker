@@ -33,8 +33,6 @@ Se a sua retrospectiva diz “a gente nunca concorda”, conte primeiro. Nas dua
 
 **Ou estacione.** O artigo original de Grenning é tranquilo quanto a isso: se não houver consenso, não se desgaste, é uma história entre muitas. Adie, quebre ou fique com a estimativa baixa ([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)). Eu deixaria de lado a terceira opção em qualquer coisa que tenha prazo. Um item estacionado com uma pergunta por escrito é honesto. Um número em que ninguém acredita vai parar em um plano.
 
-Pergunte também se a resposta importa. Se o product owner ordenaria o backlog do mesmo jeito com um 5 ou um 8, parem de discutir.
-
 ## Desacordo na maioria dos itens
 
 Encontre a linha que se parece com a sua última sessão.
