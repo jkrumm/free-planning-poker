@@ -111,6 +111,7 @@ describe('a build with German published', () => {
     'guides/published-guide',
     'blog',
     'blog/published-post',
+    'docs',
     'about',
     'contact',
     'self-hosting',
@@ -173,7 +174,11 @@ describe('a build with German published', () => {
         .replace(/^\//, '')
       expect(url.links, url.loc).toEqual(setOf(page))
     }
-    for (const page of ['de/guides/published-guide', 'de/glossary/published-term'])
+    for (const page of [
+      'de/guides/published-guide',
+      'de/glossary/published-term',
+      'de/docs/published-doc',
+    ])
       expect(urls.map((url) => url.loc)).toContain(`${origin}/${page}`)
     expect(urls.filter((url) => /\/(?:es|fr|zh|pt-br)$/.test(url.loc))).toEqual([])
   })

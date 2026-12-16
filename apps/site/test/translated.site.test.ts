@@ -122,6 +122,61 @@ describe('the blog in German, in a build with German published', () => {
   })
 })
 
+describe('the documentation in German, in a build with German published', () => {
+  const root = () => outputRoot('fixture-production')
+
+  test('has the index and the page, in German, with no search and none of the English search index', async () => {
+    const files = await listFiles(root())
+    for (const page of ['de/docs.html', 'de/docs/published-doc.html'])
+      expect(files, page).toContain(page)
+    expect(files).not.toContain('de/docs/search.html')
+    for (const page of ['de/docs', 'de/docs/published-doc']) {
+      const html = await readText(root(), `${page}.html`)
+      expect(html, page).toContain('<html lang="de"')
+      expect(canonicalOf(html), page).toBe(`${origin}/${page}`)
+      expect(metaOf(html, 'robots'), page).toBe('index, follow')
+      expect(html, page).not.toContain('docs/search')
+      expect(html, page).not.toContain('data-pagefind-body')
+      expect(visibleText(html), page).not.toContain('Draft:')
+    }
+  })
+
+  test('the index is in German and lists the German page under its own prefix', async () => {
+    const index = await readText(root(), 'de/docs.html')
+    expect(index).toContain('href="/de/docs/published-doc"')
+    expect(index).not.toContain('href="/docs/')
+    expect(visibleText(index)).toContain('Dokumentation')
+    expect(visibleText(index)).toContain('Veröffentlichte Doku-Seite')
+    expect(visibleText(index)).not.toContain('Documentation')
+  })
+
+  test('the page links the index and reads in German', async () => {
+    const html = await readText(root(), 'de/docs/published-doc.html')
+    expect(html).toContain('aria-label="Weitere Seiten"')
+    expect(html).toContain('href="/de/docs"')
+    expect(visibleText(html)).toContain('Alle Seiten')
+  })
+
+  test('the English index lists no German page', async () => {
+    const index = await readText(root(), 'docs.html')
+    expect(index).not.toContain('href="/de/docs')
+    expect(index).not.toContain('published-doc')
+  })
+})
+
+describe('the documentation in the fixture-beta build, where German is a draft', () => {
+  const root = () => outputRoot('fixture-beta')
+
+  test('the German index and page are marked drafts', async () => {
+    const draftLine = landingStrings.de.chrome.draftLine
+    for (const page of ['de/docs', 'de/docs/published-doc']) {
+      const html = await readText(root(), `${page}.html`)
+      expect(metaOf(html, 'robots'), page).toBe('noindex, nofollow')
+      expect(visibleText(html), page).toContain(draftLine)
+    }
+  })
+})
+
 describe('the fixture-beta build, where German is a draft', () => {
   const root = () => outputRoot('fixture-beta')
 
