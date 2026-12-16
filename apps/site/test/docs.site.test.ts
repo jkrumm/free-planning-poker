@@ -19,13 +19,78 @@ const imagesOf = (html: string) =>
 /** The words of what the search indexes of a page: its article without the parts it marks as ignored. */
 const indexedWords = (html: string) => {
   const article = /<article[^>]*data-pagefind-body[^>]*>([\s\S]*)<\/article>/.exec(html)?.[1] ?? ''
-  const body = article.replace(/<(div|nav) [^>]*data-pagefind-ignore[^>]*>[\s\S]*?<\/\1>/g, ' ')
+  const body = article
+    .replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ' ')
+    .replace(/<(div|nav) [^>]*data-pagefind-ignore[^>]*>[\s\S]*?<\/\1>/g, ' ')
   return new Set(
     textOf(body)
       .toLowerCase()
       .match(/[a-z]{7,}/g) ?? [],
   )
 }
+
+/** The words a page is found by without its text: its title, its h1 and its descriptions. */
+const headWords = (html: string) =>
+  textOf(
+    [...html.matchAll(/<title>[^<]*<\/title>|<h1[^>]*>[\s\S]*?<\/h1>|content="[^"]*"/g)].join(' '),
+  ).toLowerCase()
+
+/** The five values of the search's `type` filter, and the built pages each one holds. */
+const searchTypes = {
+  docs: (file: string) => file.startsWith('docs/') && file !== 'docs/search.html',
+  guide: (file: string) => file === 'guide.html' || file.startsWith('guides/'),
+  blog: (file: string) => file.startsWith('blog/'),
+  glossary: (file: string) => file.startsWith('glossary/'),
+  vs: (file: string) => file.startsWith('vs/'),
+}
+const typeNames = Object.keys(searchTypes) as (keyof typeof searchTypes)[]
+
+/** The pages of a build the search has to hold, each with its type. */
+const searchedPages = async (root: string) => {
+  const files = (await listFiles(root)).filter((file) => file.endsWith('.html'))
+  return typeNames.flatMap((type) =>
+    files.filter((file) => searchTypes[type](file)).map((file) => ({ type, file })),
+  )
+}
+
+type Hit = { url: string; filters: { type?: string[] } }
+type Pagefind = {
+  options: (options: { basePath: string; noWorker: boolean }) => Promise<void>
+  search: (
+    term: string | null,
+    options?: { filters: { type: string } },
+  ) => Promise<{ results: { data: () => Promise<Hit> }[] }>
+  destroy: () => Promise<void>
+}
+
+/** The search of a build. The runtime reads its index over HTTP, as in a browser: the folder on a port the system picks. */
+const openSearch = async (root: string) => {
+  const server = Bun.serve({
+    port: 0,
+    fetch: (request) => new Response(Bun.file(join(root, new URL(request.url).pathname))),
+  })
+  const pagefind = (await import(join(root, 'pagefind/pagefind.js'))) as Pagefind
+  await pagefind.options({ basePath: new URL('/pagefind/', server.url).href, noWorker: true })
+  return {
+    /** What a term finds, or with no term every page of a type. */
+    find: async (term: string | null, type?: string) => {
+      const { results } = await pagefind.search(
+        term,
+        type === undefined ? undefined : { filters: { type } },
+      )
+      const hits = await Promise.all(results.map((result) => result.data()))
+      return hits.map((hit) => ({
+        file: new URL(hit.url, server.url).pathname.slice(1),
+        types: hit.filters.type,
+      }))
+    },
+    close: async () => {
+      await pagefind.destroy()
+      await server.stop(true)
+    },
+  }
+}
+type Search = Awaited<ReturnType<typeof openSearch>>
 
 describe.each(realOutputs)('documentation, build %s', (output) => {
   const root = outputRoot(output)
@@ -106,41 +171,34 @@ describe.each(realOutputs)('documentation, build %s', (output) => {
 
 describe('the search over the built index', () => {
   const root = outputRoot('production')
-  type Pagefind = {
-    options: (options: { basePath: string; noWorker: boolean }) => Promise<void>
-    search: (term: string) => Promise<{ results: { data: () => Promise<{ url: string }> }[] }>
-    destroy: () => Promise<void>
-  }
-  // The runtime reads its index over HTTP, as it does in a browser: the built folder on a port the system picks.
-  const server = Bun.serve({
-    port: 0,
-    fetch: (request) => new Response(Bun.file(join(root, new URL(request.url).pathname))),
-  })
-  let pagefind: Pagefind
+  let search: Search
 
   beforeAll(async () => {
-    pagefind = (await import(join(root, 'pagefind/pagefind.js'))) as Pagefind
-    await pagefind.options({ basePath: new URL('/pagefind/', server.url).href, noWorker: true })
+    search = await openSearch(root)
   })
 
   afterAll(async () => {
-    await pagefind.destroy()
-    await server.stop(true)
+    await search.close()
   })
 
-  test('returns a page for a word that appears only in its body', async () => {
+  test('holds every article page of the five types under its type, and no other page', async () => {
+    const pages = await searchedPages(root)
+    for (const type of typeNames) {
+      const expected = pages.filter((page) => page.type === type).map((page) => page.file)
+      expect(expected.length, type).toBeGreaterThan(0)
+      const found = (await search.find(null, type)).map((hit) => hit.file)
+      expect(found.toSorted(), type).toEqual(expected.toSorted())
+    }
+  })
+
+  test('returns a page of each type for a word that only its body holds', async () => {
     const pages = await Promise.all(
-      slugs.map(async (slug) => {
-        const html = await readText(root, `docs/${slug}.html`)
-        const head = textOf(
-          [...html.matchAll(/<title>[^<]*<\/title>|<h1[^>]*>[\s\S]*?<\/h1>|content="[^"]*"/g)].join(
-            ' ',
-          ),
-        ).toLowerCase()
-        return { slug, head, words: indexedWords(html) }
+      (await searchedPages(root)).map(async (page) => {
+        const html = await readText(root, page.file)
+        return { ...page, head: headWords(html), words: indexedWords(html) }
       }),
     )
-    let checked = 0
+    const checked: string[] = []
     for (const page of pages) {
       const only = [...page.words].find(
         (word) =>
@@ -148,18 +206,52 @@ describe('the search over the built index', () => {
           pages.every((other) => other === page || !other.words.has(word)),
       )
       if (only === undefined) continue
-      checked += 1
-      const { results } = await pagefind.search(only)
-      const urls = await Promise.all(
-        results.map(async (result) => new URL((await result.data()).url, server.url).pathname),
-      )
-      expect(urls, `${page.slug}: ${only}`).toContain(`/docs/${page.slug}.html`)
+      checked.push(page.type)
+      expect(await search.find(only), `${page.file}: ${only}`).toContainEqual({
+        file: page.file,
+        types: [page.type],
+      })
     }
-    expect(checked).toBeGreaterThan(slugs.length / 2)
+    expect(checked.length).toBeGreaterThan(pages.length / 2)
+    expect([...new Set(checked)].toSorted()).toEqual([...typeNames].toSorted())
   })
 
   // Pagefind falls back to shorter beginnings of a word, so only a script no page is written in surely finds nothing.
   test('returns nothing for a word no page holds', async () => {
-    expect((await pagefind.search('жжжж')).results).toEqual([])
+    expect(await search.find('жжжж')).toEqual([])
+  })
+})
+
+describe('a draft in the search', () => {
+  const drafts = ['guides/draft-guide.html', 'glossary/draft-term.html', 'blog/draft-post.html']
+  let production: Search
+  let beta: Search
+
+  beforeAll(async () => {
+    production = await openSearch(outputRoot('fixture-production'))
+    beta = await openSearch(outputRoot('fixture-beta'))
+  })
+
+  afterAll(async () => {
+    await production.close()
+    await beta.close()
+  })
+
+  test('is listed and found by its words in the beta build only', async () => {
+    const listed = async (search: Search) =>
+      (await Promise.all(typeNames.map((type) => search.find(null, type))))
+        .flat()
+        .map((hit) => hit.file)
+    const inBeta = await listed(beta)
+    const inProduction = await listed(production)
+    for (const draft of drafts) {
+      expect(inBeta).toContain(draft)
+      expect(inProduction).not.toContain(draft)
+    }
+    // "Words nobody has read yet." is what the draft guide and post say; no published fixture page does.
+    const found = (await beta.find('nobody')).map((hit) => hit.file)
+    expect(found).toContain('guides/draft-guide.html')
+    expect(found).toContain('blog/draft-post.html')
+    expect((await production.find('nobody')).map((hit) => hit.file)).toEqual([])
   })
 })
