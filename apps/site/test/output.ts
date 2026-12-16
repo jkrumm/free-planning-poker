@@ -15,6 +15,29 @@ export function outputRoot(output: Output): string {
 }
 
 /** The landing page and its translations, as built files. */
+/** The language of a page's file: 'de' for de/about.html and for the landing page de.html, none for an English page. */
+export const prefixOf = (file: string): string | undefined =>
+  /^(de|es|fr|zh|pt-br)(?:\/|\.html$)/.exec(file)?.[1]
+
+/**
+ * Whether a footer links the English-form `href` ('/contact'): as it is, or, on a page under a language prefix, as the
+ * page of that language when this build has the file (files: the build's listFiles).
+ */
+export function linksPage(
+  footer: string,
+  href: string,
+  file: string,
+  files: readonly string[],
+): boolean {
+  if (footer.includes(`href="${href}"`)) return true
+  const lang = prefixOf(file)
+  return (
+    lang !== undefined &&
+    files.includes(`${lang}${href}.html`) &&
+    footer.includes(`href="/${lang}${href}"`)
+  )
+}
+
 export const landingFile = /^(?:index|de|es|fr|zh|pt-br)\.html$/
 
 /** Every file under a directory, as paths relative to it with forward slashes. */

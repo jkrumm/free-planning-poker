@@ -2,10 +2,10 @@ import { describe, expect, test } from 'bun:test'
 import { donationUrl } from '../src/lib/site.ts'
 import { strings } from '../src/strings.en.ts'
 import { landingStrings } from '../src/strings.landing.ts'
-import { listFiles, outputRoot, readText, realOutputs } from './output.ts'
+import { landingFile, linksPage, listFiles, outputRoot, readText, realOutputs } from './output.ts'
 
-// A translated landing page has its header and footer in its own language; every other page is English.
-const localeOf = (page: string) => /^(de|es|fr|zh|pt-br)\.html$/.exec(page)?.[1]
+// A translated page (the landing page, or a static page under its prefix) has its header and footer in its own language; every other page is English.
+const localeOf = (page: string) => /^(de|es|fr|zh|pt-br)(?:\.html$|\/)/.exec(page)?.[1]
 const chromeOf = (page: string) =>
   landingStrings[(localeOf(page) ?? 'en') as keyof typeof landingStrings].chrome
 const footerOf = (html: string) => /<footer[\s\S]*<\/footer>/.exec(html)?.[0] ?? ''
@@ -43,15 +43,12 @@ describe.each(realOutputs)('the look, build %s', (output) => {
   })
 
   test('every page has the footer with the legal pages, the repository, the licence and the donation link', async () => {
-    for (const page of await pages()) {
+    const files = await pages()
+    for (const page of files) {
       const footer = footerOf(await readText(root, page))
-      for (const href of [
-        '/privacy',
-        '/imprint',
-        '/contact',
-        strings.repository.href,
-        strings.license.href,
-      ])
+      for (const href of ['/privacy', '/imprint', '/contact'])
+        expect(linksPage(footer, href, page, files), `${page}: ${href}`).toBe(true)
+      for (const href of [strings.repository.href, strings.license.href])
         expect(footer, `${page}: ${href}`).toContain(`href="${href}"`)
       // The constant decides: the link is there while it is set, and not while it is empty.
       if (donationUrl === '') expect(footer, page).not.toContain(chromeOf(page).donation.text)
@@ -63,7 +60,7 @@ describe.each(realOutputs)('the look, build %s', (output) => {
   // and measure.
   test('every page but the landing page sets its words in the prose sheet', async () => {
     for (const page of await pages())
-      if (page !== 'index.html' && !page.startsWith('lab/') && localeOf(page) === undefined)
+      if (page !== 'index.html' && !page.startsWith('lab/') && !landingFile.test(page))
         expect(await readText(root, page), page).toContain('data-slot="prose"')
   })
 })

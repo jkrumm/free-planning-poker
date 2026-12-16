@@ -15,6 +15,8 @@ import {
   textOf,
   visibleText,
   landingFile,
+  linksPage,
+  prefixOf,
 } from './output.ts'
 import { executableIn, isSearchIsland } from './scripts.ts'
 
@@ -158,8 +160,9 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
     const missing: string[] = []
     for (const page of pages) {
       const footer = /<footer[\s\S]*<\/footer>/.exec(await readText(root, page))?.[0] ?? ''
+      // A page under a language prefix links a legal page in its language where the build has one (de/contact.html).
       for (const href of ['/privacy', '/imprint', '/contact']) {
-        if (!footer.includes(`href="${href}"`)) missing.push(`${page}: ${href}`)
+        if (!linksPage(footer, href, page, pages)) missing.push(`${page}: ${href}`)
       }
     }
     expect(missing).toEqual([])
@@ -193,10 +196,14 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
     expect(withArticleScript).toEqual(articles)
     // analytics.html and the landing page: the loaders of their islands; the landing page also the ways in
     // (script-allowlist.ts). Its translations are the same page, and so are its challengers under /lab (beta only).
+    // The contact page in a language is the same page: its script is the form's, wherever the language prefix puts it.
+    const ownContact = (page: string) =>
+      prefixOf(page) !== undefined && page.endsWith('/contact.html')
     expect(
       withScript
         .filter((page) => !page.startsWith('lab/'))
         .filter((page) => page === 'index.html' || !landingFile.test(page))
+        .filter((page) => !ownContact(page))
         .toSorted(),
     ).toEqual(['analytics.html', 'contact.html', 'index.html'])
   })
