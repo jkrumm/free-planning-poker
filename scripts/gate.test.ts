@@ -7,6 +7,30 @@ type Result = 'success' | 'failure' | 'cancelled' | 'skipped'
 type Needs = Record<string, { result: Result; outputs?: Record<string, string> }>
 
 const JOBS = ['lanes', 'check', 'site', 'arena', 'ui', 'image', 'e2e', 'polish', 'lab-room']
+const LANES = ['app', 'site', 'arena']
+
+type Workflow = { jobs: Record<string, { needs?: string | string[]; if?: string }> }
+const workflow = Bun.YAML.parse(
+  await Bun.file(new URL('../.github/workflows/ci.yml', import.meta.url)).text(),
+) as Workflow
+
+/** The jobs of ci.yml a lane selects, each with the lane its `if` names. */
+const laneJobs = [workflow.jobs.ci?.needs ?? []]
+  .flat()
+  .filter((job) => !['proven', 'lanes', 'check'].includes(job))
+  .map((job) => {
+    const { needs, if: condition = '' } = workflow.jobs[job] ?? {}
+    const lane = /needs\.lanes\.outputs\.([a-z-]+) == 'true'/.exec(condition)?.[1] ?? ''
+    return { job, lane, condition, needed: [needs ?? []].flat() }
+  })
+
+/** What `lanes` outputs: the named lanes say true, every other false. */
+function said(...touched: string[]): Needs[string] {
+  return {
+    result: 'success',
+    outputs: Object.fromEntries(LANES.map((lane) => [lane, String(touched.includes(lane))])),
+  }
+}
 
 /** The `needs` of the `ci` job: every needed job with one result, then what a case changes. */
 function needs(
@@ -16,6 +40,7 @@ function needs(
 ): Needs {
   const all: Needs = { proven }
   for (const job of JOBS) all[job] = { result: base }
+  all.lanes = { ...said(...LANES), result: base }
   return { ...all, ...over }
 }
 
@@ -36,8 +61,45 @@ describe('gate.sh on a pull request (proven is skipped)', () => {
   })
 
   test('lane jobs skipped because their lane was not touched are green', () => {
-    const fixture = needs('success', { site: { result: 'skipped' }, arena: { result: 'skipped' } })
+    const fixture = needs('success', {
+      lanes: said('app'),
+      site: { result: 'skipped' },
+      arena: { result: 'skipped' },
+    })
     expect(run(fixture).code).toBe(0)
+  })
+
+  test('a job skipped although its lane said true is red', () => {
+    for (const { job, lane } of laneJobs) {
+      const fixture = needs('success', { lanes: said(lane), [job]: { result: 'skipped' } })
+      expect({ job, code: run(fixture).code }).toEqual({ job, code: 1 })
+    }
+  })
+
+  test('a job skipped while lanes said nothing about its lane is red', () => {
+    const fixture = needs('success', {
+      lanes: { result: 'success' },
+      site: { result: 'skipped' },
+    })
+    expect(run(fixture).code).toBe(1)
+  })
+
+  // `proven` is skipped on a pull request, and an `if` without a status function is skipped with it (the implicit
+  // success() reads the whole needs chain).
+  test('every lane job of ci.yml runs on the results of what it needs, past a skipped proven', () => {
+    expect(laneJobs.length).toBeGreaterThan(0)
+    for (const { job, condition, needed } of laneJobs) {
+      expect({ job, condition }).toEqual({
+        job,
+        condition: expect.stringContaining('!cancelled()'),
+      })
+      for (const need of needed) {
+        expect({ job, condition }).toEqual({
+          job,
+          condition: expect.stringContaining(`needs.${need}.result == 'success'`),
+        })
+      }
+    }
   })
 
   test('a failed or cancelled job is red', () => {
