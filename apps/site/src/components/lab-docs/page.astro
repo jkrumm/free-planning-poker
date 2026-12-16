@@ -1,0 +1,81 @@
+---
+/**
+ * The documentation index challenger at /lab/docs (design session round three, 2026-12-15), on the beta build only
+ * (lib/lab.ts). Today's /docs is one long list; this groups the same pages by what a reader came to do: the first page
+ * as a card of its own, then four groups, each with its pages and their one-line descriptions. Titles and descriptions
+ * come from the docs collection (sectionEntries); strings.lab-docs.ts only says which group a page is in, and a page in
+ * no group lands in the last one, so a new page is never lost.
+ */
+import SearchForm from '../docs/search-form.astro'
+import Base from '../../layouts/base.astro'
+import { inReadingOrder } from '../../lib/docs.ts'
+import { sectionEntries } from '../../lib/entries.ts'
+import { labDocs as words } from '../../strings.lab-docs.ts'
+import s from './docs.module.css'
+
+const entries = inReadingOrder(await sectionEntries('docs'))
+const byId = new Map(entries.map((entry) => [entry.id, entry]))
+const first = entries[0]
+const grouped = new Set(words.groups.flatMap((group) => [...group.pages]))
+const groups = words.groups.map((group, nth) => ({
+  ...group,
+  entries: [
+    ...group.pages.flatMap((id) => byId.get(id) ?? []),
+    ...(nth === words.groups.length - 1
+      ? entries.filter((entry) => entry !== first && !grouped.has(entry.id))
+      : []),
+  ],
+}))
+const ICONS: Record<string, string[]> = {
+  door: ['M13 4h3a2 2 0 0 1 2 2v14', 'M2 20h3', 'M13 20h9', 'M10 12v.01', 'M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z'],
+  cards: ['m2 9 3-3 3 3', 'M13 18H7a2 2 0 0 1-2-2V6', 'm22 15-3 3-3-3', 'M11 6h6a2 2 0 0 1 2 2v10'],
+  sliders: ['M10 5H3', 'M12 19H3', 'M14 3v4', 'M16 17v4', 'M21 12h-9', 'M21 19h-5', 'M21 5h-7', 'M8 10v4', 'M8 12H3'],
+  life: ['m4.93 4.93 4.24 4.24', 'm14.83 9.17 4.24-4.24', 'm14.83 14.83 4.24 4.24', 'm9.17 14.83-4.24 4.24', 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0', 'M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0'],
+}
+---
+
+<Base title={words.title} description={words.description} noindex>
+  <div class={s.page}>
+    <header class={s.head}>
+      <h1 class={s.title}>{words.title}</h1>
+      <p class={s.lead}>{words.lead}</p>
+      <div class={s.search}><SearchForm /></div>
+    </header>
+
+    {first && (
+      <a href={`/docs/${first.id}`} class={`${s.first} focus-ring`}>
+        <span class={s.kicker}>{words.start.label}</span>
+        <span class={s.firstTitle}>{first.data.title}</span>
+        <span class={s.firstText}>{first.data.description}</span>
+        <span class={s.firstMore}>{words.start.more}</span>
+      </a>
+    )}
+
+    <div class={s.groups}>
+      {groups.map((group) => (
+        <section class={s.group} aria-labelledby={`group-${group.id}`}>
+          <div class={s.groupHead}>
+            <svg class={s.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              {(ICONS[group.icon] ?? []).map((d) => <path d={d} />)}
+            </svg>
+            <h2 id={`group-${group.id}`} class={s.groupTitle}>{group.title}</h2>
+            <span class={s.count}>{words.pages(group.entries.length)}</span>
+          </div>
+          <p class={s.groupText}>{group.text}</p>
+          <ul class={s.list}>
+            {group.entries.map((entry) => (
+              <li>
+                <a href={`/docs/${entry.id}`} class={`${s.item} focus-ring`}>
+                  <b>{entry.data.title}</b>
+                  <span>{entry.data.description}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+
+    <p class={s.foot}><a href={words.contributorsHref}>{words.contributors}</a></p>
+  </div>
+</Base>
