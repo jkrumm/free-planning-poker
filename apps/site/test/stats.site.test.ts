@@ -123,6 +123,19 @@ describe.each(fixtureOutputs)('retention on the statistics page, build %s', (out
   })
 })
 
+describe.each(fixtureOutputs)('chart controls on the statistics page, build %s', (output) => {
+  test.each([
+    ['history', 'History', 'aria-label="Metric"'],
+    ['retention', 'Returning users and rooms', 'Reduce after 30 days of inactivity'],
+  ])('the %s control is inside its card, after the card title', async (island, title, control) => {
+    const page = await readText(outputRoot(output), 'analytics.html')
+    const from = page.indexOf(`data-stats="${island}"`)
+    const markup = page.slice(from, page.indexOf('</astro-island>', from))
+    expect(from).toBeGreaterThan(0)
+    expect(markup.indexOf(control)).toBeGreaterThan(markup.indexOf(title))
+  })
+})
+
 describe.each(fixtureOutputs)('cohorts on the statistics page, build %s', (output) => {
   test('the islands follow one order: history, votes per card, retention, cohorts, rounds by weekday and hour', async () => {
     const text = textOf(
