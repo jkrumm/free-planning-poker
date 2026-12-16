@@ -3,9 +3,21 @@ import { gzipSync } from 'bun'
 import { allOutputs, listFiles, outputRoot, readText } from './output.ts'
 import { outsideIslands } from '../scripts/page-scripts.ts'
 
+/**
+ * The page without what each published version of it adds: a `<link rel="alternate" hreflang>` in the head and an entry in
+ * the language list (components/language-links.astro). Both grow by one with every language, so counting them would
+ * push a page over its budget whenever another language arrives, and the translated text would be cut for it.
+ */
+export function withoutLanguageLinks(html: string): string {
+  return html
+    .replace(/<link\b[^>]*\shreflang=[^>]*>/g, '')
+    .replace(/<nav\b[^>]*\sdata-languages\b[\s\S]*?<\/nav>/g, '')
+}
+
 // A site page's HTML is at most 13 kB gzip, without what its islands render (a slot's content counts) (12 kB until basalt-ui 3.25.0, whose header, footer and head
 // scripts weigh about 160 B more on every page, 12.5 kB until the guide took a short answer, three pictures and two
-// actions); its JavaScript has a budget of its own, 12 kB (make size-site).
+// actions), and without the head's hreflang links and the language list, about 200 B on a page with five versions,
+// which every added language enlarges (withoutLanguageLinks); its JavaScript has a budget of its own, 12 kB (make size-site).
 const pageBudgetBytes = 13 * 1024
 // /roadmap is a list of sentences: every pending change, and after the cut the same text again as the release's section.
 // 116 of them weigh 7.4 kB, more than the shared budget leaves, so the page has a limit of its own.
@@ -27,6 +39,17 @@ const ownBudgetBytes: Record<string, number> = {
   'de/privacy.html': 14 * 1024,
 }
 
+test('the language links of a page are left out of its size, nothing else', () => {
+  const html = [
+    '<head><link rel="alternate" hreflang="de" href="https://example.com/de/a"><link rel="alternate" type="application/rss+xml" href="/rss.xml"></head>',
+    '<nav aria-label="Languages" data-languages data-pagefind-ignore><ul><li><a hreflang="de" href="/de/a">Deutsch</a></li></ul></nav>',
+    '<nav aria-label="Main"><a href="/a">A</a></nav><a hreflang="de" href="/de/a">in text</a>',
+  ].join('')
+  expect(withoutLanguageLinks(html)).toBe(
+    '<head><link rel="alternate" type="application/rss+xml" href="/rss.xml"></head><nav aria-label="Main"><a href="/a">A</a></nav><a hreflang="de" href="/de/a">in text</a>',
+  )
+})
+
 describe.each(allOutputs)('page budget, build %s', (output) => {
   test('every page is at most 13 kB gzip, the guide 15 kB, the roadmap 20 kB', async () => {
     const root = outputRoot(output)
@@ -34,7 +57,7 @@ describe.each(allOutputs)('page budget, build %s', (output) => {
     for (const rel of await listFiles(root)) {
       if (!rel.endsWith('.html')) continue
       // An island's own markup is outside the budget, its slot content is not (scripts/page-scripts.ts).
-      const size = gzipSync(outsideIslands(await readText(root, rel))).length
+      const size = gzipSync(withoutLanguageLinks(outsideIslands(await readText(root, rel)))).length
       if (size > (ownBudgetBytes[rel] ?? pageBudgetBytes)) over.push(`${rel}: ${size} bytes`)
     }
     expect(over).toEqual([])
