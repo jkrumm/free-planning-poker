@@ -1,4 +1,4 @@
-/** The charts of this page draw their first series in the first chart colour of the token sheet. */
+/** A chart that separates series draws its first in the first chart colour; one that separates nothing takes no color. */
 export const seriesColor = { light: 'var(--basalt-chart-1)', dark: 'var(--basalt-chart-1)' }
 
 /** The second line of a chart that draws two metrics: the rooms of the retention chart, on the right axis. */
