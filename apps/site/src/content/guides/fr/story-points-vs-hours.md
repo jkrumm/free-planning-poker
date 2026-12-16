@@ -40,7 +40,7 @@ C’est ce qui fait marcher la conversation : une personne expérimentée et un
 
 « Un point vaut huit heures » a l’air d’une commodité sans conséquence. Mountain Goat Software y voit une erreur : pour un développeur rapide, un point peut représenter 2 heures, pour un débutant 8, et pour l’équipe entière 3,2 ([Mountain Goat Software](https://www.mountaingoatsoftware.com/blog/dont-equate-story-points-to-hours)). Dès qu’un point vaut un nombre d’heures, l’estimation dépend de nouveau de la personne qui fait le travail, et les points ne sont plus que des heures avec un arrondi en plus.
 
-Un manager peut aussi additionner les points, multiplier par le taux et inscrire une date. La relation entre points et heures est une dispersion de valeurs, pas un facteur unique.
+La relation entre points et heures est une dispersion de valeurs, pas un facteur unique.
 
 ## Scrum n’exige ni l’un ni l’autre
 
@@ -80,8 +80,7 @@ Testez-le : Si votre équipe peut citer une décision qu’une valeur en points
 
 Le jeu par défaut de la salle est Fibonacci, avec à côté Fibonacci modifiée, les tailles de T-shirt et les puissances de deux. Si votre équipe estime en heures, définissez un jeu personnalisé, par exemple `1 2 4 8 16 24 40`. Un jeu personnalisé contient jusqu’à 20 cartes, chacune un nombre ou un nom court avec son nombre.
 
-La salle mesure la distance entre deux votes en positions dans le jeu. Le consensus et le quasi-consensus fonctionnent de la même façon que les cartes indiquent des heures, des points ou des tailles.
-
+La salle mesure la distance entre deux votes en positions dans le jeu.
 La salle ne calcule pas de vélocité et ne convertit rien. Le récapitulatif final, copiable en Markdown ou exportable en CSV, va dans votre outil de suivi.
 
 ## Sources

@@ -30,8 +30,7 @@ James Grenning raconte [ses débuts](https://wingman-sw.com/articles/planning-po
 
 Son jeu comptait les valeurs 1, 2, 3, 5, 7 et 10 jours, plus l’infini pour une story trop grosse à estimer. Le but : faire participer toute l’équipe. Grenning rapporte que la plupart des stories prenaient alors une minute environ, au lieu de 10 à 30.
 
-Mike Cohn l’a popularisée avec [Agile Estimating and Planning](https://www.mountaingoatsoftware.com/books/agile-estimating-and-planning), paru en 2005. [Wikipédia](https://en.wikipedia.org/wiki/Planning_poker) décrit le planning poker comme une variante de la méthode Wideband Delphi. Grenning dit s’être inspiré d’un brainstorming silencieux, ayant oublié Delphi.
-
+Mike Cohn l’a popularisée avec [Agile Estimating and Planning](https://www.mountaingoatsoftware.com/books/agile-estimating-and-planning), paru en 2005. [Wikipédia](https://en.wikipedia.org/wiki/Planning_poker) décrit le planning poker comme une variante de la méthode Wideband Delphi.
 ## Un tour de planning poker, pas à pas
 
 Une personne mène la séance. Le product owner apporte les éléments et répond aux questions. Ceux qui feront le travail estiment.
@@ -63,8 +62,6 @@ Les jeux utiles ont des écarts qui s’élargissent avec la taille, car [distin
 Chaque jeu de la salle a une carte `?` pour « je n’en sais pas assez pour estimer » et une carte pause.
 
 Pourquoi Fibonacci et non tous les nombres de 1 à 21 ? Les pas fins invitent aux disputes fines. Le jeu propose donc [5 ou 8](https://www.atlassian.com/agile/project-management/fibonacci-story-points). Et pourquoi pas un jeu qui double ? « Exactement deux fois plus de travail » prétend à une précision que personne n’a. Avec Fibonacci, une tâche d’environ deux fois un 5 doit être [un 8 ou un 13](https://en.wikipedia.org/wiki/Planning_poker).
-
-Gardez le même jeu : changer d’échelle fait perdre l’historique qui sert à prévoir.
 
 ## Story points, et pourquoi pas des heures
 
