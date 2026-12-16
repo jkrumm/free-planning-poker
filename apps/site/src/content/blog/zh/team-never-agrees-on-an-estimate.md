@@ -48,7 +48,7 @@ questions:
 | 专家们投得各自为政 | 每人只估自己那部分 | 估整个条目，全部工作算在内 |
 | 为小时数争论 | 有人按时间想，有人按点数想 | 只选一种单位 |
 
-**参照故事。** 拿个大家记得的小条目记为 2（下面留空间），再拿个明显更大的记为 5 或 8，投票时摆在眼前。Mountain Goat Software 建议从已完成工作挑两三个基线，估算漂移时重看（[Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/story-point-baselines)）。问题就从“多大？”变成“更像 2 还是 8？”，好答得多。
+**参照故事。** 拿个大家记得的小条目记为 2 而不是 1（下面留空间），再拿个明显更大的记为 5 或 8，投票时摆在眼前。Mountain Goat Software 建议从已完成工作挑两三个基线，估算漂移时重看（[Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/story-point-baselines)）。问题就从“多大？”变成“更像 2 还是 8？”，好答得多。
 
 **完成定义。** 有人算上测试、评审、部署，有人只算代码，各自的数字都没错。Scrum 指南称完成定义是对“完成包含什么”的共识，要求每队必备（[Scrum Guide](https://scrumguides.org/scrum-guide.html)）。写在一屏上，指着它说。
 
