@@ -19,9 +19,10 @@ const section = (name: string, schema: typeof entrySchema = entrySchema) =>
   })
 
 export const collections = {
-  // One entry, the pillar guide at /guide: src/content/pillar/guide.md. Read through pillarEntry in lib/entries.ts.
+  // The pillar guide at /guide: src/content/pillar/guide.md. Read through pillarEntry in lib/entries.ts.
+  // A translation sits beside its English file in a folder named by its locale: pillar/de/guide.md, guides/de/decks.md.
   pillar: defineCollection({
-    loader: glob({ pattern: 'guide.md', base: pillarRoot }),
+    loader: glob({ pattern: ['guide.md', '*/guide.md'], base: pillarRoot }),
     schema: pillarSchema,
   }),
   // One entry, the yearly figures at /data: src/content/report/data.md. Read through reportEntry in lib/entries.ts.

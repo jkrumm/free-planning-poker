@@ -44,7 +44,7 @@ interface Props {
 const { title, description, draft = false, noindex = false, landing = false, article = false, locale = 'en', chrome = strings } = Astro.props
 const language = landingLanguage(locale)
 const pageTitle = title ? strings.titlePrefix + title : chrome.homeTitle
-// Only the landing page's published versions name one another (lib/landing.ts); every other page has none.
+// A page's published versions name one another (lib/landing.ts, alternatesOf); a page in one language names none.
 const alternates = Object.fromEntries(
   (noindex || draft ? [] : alternatesOf(canonicalPath(Astro.url.pathname))).map(({ hreflang, href }) => [hreflang, href]),
 )

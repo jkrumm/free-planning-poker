@@ -1,27 +1,24 @@
 /**
- * What follows from the landing page's language list (data/landing-languages.ts): which addresses a build writes, which
- * versions are published, and the alternates a published version names. The draft rule is visibleEntries, as for the
- * collections.
+ * What follows from the site's language list (data/landing-languages.ts): which addresses a build writes, which versions
+ * are published, and the alternates a published page names. The draft rule is visibleEntries, as for the collections; the
+ * switches and the page index are lib/translations.ts.
  */
-import { LANDING_LANGUAGES, type LandingLocale } from '../data/landing-languages.ts'
+import type { LandingLocale } from '../data/landing-languages.ts'
 import { visibleEntries } from './drafts.ts'
 import { siteOrigin } from './site.ts'
 import type { Target } from './target.ts'
+import {
+  landingLanguages,
+  localeOfPath,
+  localePath,
+  publishedLocales,
+  readPageIndex,
+  withoutLocale,
+  type LandingLanguage,
+  type PageIndex,
+} from './translations.ts'
 
-export type LandingLanguage = Omit<(typeof LANDING_LANGUAGES)[number], 'data'> & {
-  data: { draft: boolean }
-}
-
-/** The list with the locales of `publish` (comma-separated) published. For the fixture builds of `make site` only. */
-export function withPublished(publish: string | undefined): LandingLanguage[] {
-  const named = new Set(publish?.split(',') ?? [])
-  return LANDING_LANGUAGES.map((language) => ({
-    ...language,
-    data: { draft: language.data.draft && !named.has(language.locale) },
-  }))
-}
-
-export const landingLanguages = withPublished(process.env.FPP_SITE_PUBLISH)
+export { landingLanguages, withPublished, type LandingLanguage } from './translations.ts'
 
 export function landingLanguage(
   locale: LandingLocale,
@@ -50,15 +47,28 @@ export function translatedPaths(
 export type Alternate = { hreflang: string; href: string }
 
 /**
- * The hreflang set of the page at `path`: every published version, itself included, and x-default on the English page.
- * Nothing for any other page, for a draft, or while English is the only published version.
+ * The hreflang set of the page at `path`: every published version of it (lib/translations.ts, publishedLocales), itself
+ * included, and x-default on the English page. Nothing while fewer than two versions are published, for a page whose own
+ * language is not among them, or when English is not.
  */
-export function alternatesOf(path: string, languages = landingLanguages): Alternate[] {
-  const published = publishedLanguages(languages)
-  if (published.length < 2 || !published.some((language) => language.path === path)) return []
-  const href = (at: string) => new URL(at, siteOrigin).href
+export function alternatesOf(
+  path: string,
+  languages = landingLanguages,
+  index?: PageIndex,
+): Alternate[] {
+  // While no translation is published anywhere, no page reads the index.
+  if (languages.filter((language) => !language.data.draft || !language.content.draft).length < 2)
+    return []
+  const page = withoutLocale(path)
+  const locales = publishedLocales(page, index ?? readPageIndex(), languages)
+  if (locales.length < 2 || !locales.includes('en') || !locales.includes(localeOfPath(path)))
+    return []
+  const href = (locale: LandingLocale) => new URL(localePath(locale, page), siteOrigin).href
   return [
-    ...published.map((language) => ({ hreflang: language.tag, href: href(language.path) })),
-    { hreflang: 'x-default', href: href('/') },
+    ...locales.map((locale) => ({
+      hreflang: landingLanguage(locale, languages).tag,
+      href: href(locale),
+    })),
+    { hreflang: 'x-default', href: href('en') },
   ]
 }
