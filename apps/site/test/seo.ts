@@ -236,9 +236,8 @@ export function sitemapUrls(xml: string): SitemapUrl[] {
   })
 }
 
-/** Pages no sitemap lists: the 404 page, the docs search and the landing challengers. */
-const unlisted = (file: string) =>
-  file === '404.html' || file === 'docs/search.html' || file.startsWith('lab/')
+/** Pages no sitemap lists: the 404 page and the landing challengers. */
+const unlisted = (file: string) => file === '404.html' || file.startsWith('lab/')
 
 export type SitemapBuild = {
   /** Beta lists its drafts (src/lib/sitemap.ts): its host is noindex as a whole, so only there may a listed page be. */
