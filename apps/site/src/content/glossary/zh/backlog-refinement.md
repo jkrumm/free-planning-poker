@@ -4,7 +4,6 @@ description: "待办列表梳理是持续拆分和细化待办事项的工作，
 published: 2026-11-22
 figure: result
 updated: 2026-12-16
-draft: false
 guide: when-a-spread-means-split
 related: [story-points, relative-estimation, sprint-planning]
 ---

@@ -4,7 +4,6 @@ description: "重新投票是团队讨论第一次亮牌之后，对同一个条
 published: 2026-11-22
 figure: split
 updated: 2026-12-16
-draft: false
 guide: when-a-spread-means-split
 related: [spread, consensus, planning-poker]
 ---

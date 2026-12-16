@@ -4,7 +4,6 @@ description: "斐波那契数列是规划扑克常用的牌面刻度：1、2、3
 published: 2026-11-22
 figure: result
 updated: 2026-12-16
-draft: false
 guide: decks
 related: [story-points, t-shirt-sizing, planning-poker]
 ---

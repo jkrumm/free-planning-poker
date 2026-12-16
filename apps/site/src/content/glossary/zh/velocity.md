@@ -4,7 +4,6 @@ description: "速率是团队在一个冲刺里完成的工作量，通常用故
 published: 2026-11-22
 figure: result
 updated: 2026-12-16
-draft: false
 guide: decks
 related: [story-points, sprint-planning]
 ---

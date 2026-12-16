@@ -4,7 +4,6 @@ description: "待办列表用故事点估大小，固定日期和计费工作用
 published: 2026-12-09
 figure: result
 updated: 2026-12-16
-draft: false
 questions:
   - question: "故事点能换算成小时吗？"
     answer: "不能按固定比例换算。Mountain Goat Software 称把一个点等同于固定小时数是个坏主意，因为估算又取决于谁来做。要得出日期，用剩余点数除以团队每个冲刺完成的点数。"

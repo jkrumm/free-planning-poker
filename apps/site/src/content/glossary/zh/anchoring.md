@@ -4,7 +4,6 @@ description: "锚定效应指团队先听到的数字会把后面的估算拉过
 published: 2026-11-22
 figure: voting
 updated: 2026-12-16
-draft: false
 guide: large-rooms
 related: [planning-poker, re-vote]
 ---

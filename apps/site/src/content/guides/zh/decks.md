@@ -4,7 +4,6 @@ description: "斐波那契、修正斐波那契、T 恤尺码、2 的幂或自�
 published: 2026-11-22
 figure: result
 updated: 2026-12-16
-draft: false
 questions:
   - question: "新团队应该从哪种牌组开始？"
     answer: "斐波那契，也是房间的默认牌组。工作需要时再换，比如对待办列表做第一遍粗筛时换成 T 恤尺码。"

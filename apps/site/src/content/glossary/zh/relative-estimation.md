@@ -4,7 +4,6 @@ description: "相对估算通过与团队熟悉的工作作比较来衡量大小
 published: 2026-11-22
 figure: result
 updated: 2026-12-16
-draft: false
 guide: decks
 related: [story-points, t-shirt-sizing, fibonacci-sequence]
 ---

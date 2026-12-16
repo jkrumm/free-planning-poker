@@ -4,7 +4,6 @@ description: "规划扑克是团队估算方法：每人私下选牌、同时亮
 published: 2026-11-22
 figure: split
 updated: 2026-12-16
-draft: false
 guide: decks
 related: [story-points, consensus, spread, anchoring]
 ---
