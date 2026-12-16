@@ -34,29 +34,42 @@ export const topFigures = ['votes', 'estimatorsNew', 'rounds', 'tablesOpen'] as 
 const DAY_MS = 86_400_000
 
 /**
- * A change against last week is printed only with a week of data behind it: three working days of this week, and rounds
- * in a week that started two or more weeks before it. `weeks` is oldest first, the current one last.
+ * The change of a figure against last week's same working days, printed from the first working day on: absent only when
+ * last week's value is 0 or missing (a share of nothing), or this week's is missing.
  */
-export function showsChange(weeks: Stats['weeks'], workingDays: number): boolean {
-  const current = weeks.at(-1)
-  if (current === undefined || workingDays < 3) return false
-  const newest = Date.parse(current.week) - 14 * DAY_MS
-  return weeks.some((week) => week.rounds > 0 && Date.parse(week.week) <= newest)
+export function weekChange(
+  current: number | undefined,
+  previous: number | undefined,
+): string | undefined {
+  if (current === undefined || previous === undefined || previous <= 0) return undefined
+  return change((current - previous) / previous)
 }
 
+const isoDay = (ms: number) => new Date(ms).toISOString().slice(0, 10)
+
 /**
- * The share of each week's rounds that ended in consensus, from the first week with a round, so the line spans its box;
- * a later week without rounds is a gap, never a zero.
+ * The most tables at once, this week and last week's same working days: the highest daily peak of the working days of the
+ * answer's week so far (the five from Saturday on, as the week-over-week figures count), and for this week the tables
+ * open now while it is a working day. Last week's is undefined without a sampled day among its days.
  */
-export function consensusByWeek(weeks: Stats['weeks']) {
-  const first = Math.max(
-    0,
-    weeks.findIndex((week) => week.rounds > 0),
-  )
-  return weeks.slice(first).map((week) => ({
-    value: week.rounds === 0 ? null : week.consensus / week.rounds,
-    label: format.date(week.week as `${number}-${number}-${number}`),
-  }))
+export function tablesPeaks(
+  days: Stats['tablesOpenByDay'],
+  computedAt: string,
+  workingDays: number,
+  tablesOpen: number,
+): { current: number; previous: number | undefined } {
+  const today = Math.floor(Date.parse(computedAt) / DAY_MS) * DAY_MS
+  const weekday = new Date(today).getUTCDay() || 7
+  const monday = today - (weekday - 1) * DAY_MS
+  const span = (from: number) =>
+    new Set(Array.from({ length: workingDays }, (_, index) => isoDay(from + index * DAY_MS)))
+  const highest = (wanted: Set<string>) => {
+    const peaks = days.filter((one) => wanted.has(one.day)).map((one) => one.peak)
+    return peaks.length === 0 ? undefined : Math.max(...peaks)
+  }
+  const now = weekday <= 5 ? [tablesOpen] : []
+  const previous = highest(span(monday - 7 * DAY_MS))
+  return { current: Math.max(...now, highest(span(monday)) ?? 0), previous }
 }
 
 export function peaksByDay(days: Stats['tablesOpenByDay']) {
