@@ -1,14 +1,11 @@
 import type { Target } from './target.ts'
 
-/**
- * The challengers (plan rows land-fpp-a, land-fpp-b, and the design session's /lab/docs, the documentation
- * index grouped), each at /lab/<variant>; records in docs/design.
- */
-export const labVariants = ['a', 'b', 'docs'] as const
+/** The challengers (plan rows land-fpp-a, land-fpp-b), each at /lab/<variant>; records in docs/design. */
+export const labVariants = ['a', 'b'] as const
 
 export type LabVariant = (typeof labVariants)[number]
 
-/** The challengers that are landing pages and so carry the landing's islands; /lab/docs ships no script. */
+/** The challengers that are landing pages and so carry the landing's islands. */
 export const labLandings = ['a', 'b'] as const satisfies readonly LabVariant[]
 
 /** Their paths: on the beta build only, so no production output holds one (test/drafts.site.test.ts). */

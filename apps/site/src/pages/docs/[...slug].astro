@@ -1,8 +1,8 @@
 ---
 import { render } from 'astro:content'
 import type { GetStaticPaths } from 'astro'
+import DocsIndex from '../../components/docs/index-page.astro'
 import SearchForm from '../../components/docs/search-form.astro'
-import Base from '../../layouts/base.astro'
 import Post from '../../layouts/post.astro'
 import { inReadingOrder, neighbours } from '../../lib/docs.ts'
 import { sectionEntries } from '../../lib/entries.ts'
@@ -51,24 +51,6 @@ const words = strings.docs
       </nav>
     </Post>
   ) : (
-    <Base title={words.indexTitle} description={words.indexDescription}>
-      <h1>{words.indexTitle}</h1>
-      <p>{words.indexDescription}</p>
-      <SearchForm />
-      <dl>
-        {entries.map((item) => (
-          <>
-            <dt>
-              <a href={`/docs/${item.id}`}>{item.data.title}</a>
-              {item.data.draft && ` (${strings.draftLine})`}
-            </dt>
-            <dd>{item.data.description}</dd>
-          </>
-        ))}
-      </dl>
-      <p>
-        <a href={words.contributorsHref}>{words.contributors}</a>
-      </p>
-    </Base>
+    <DocsIndex entries={entries} />
   )
 }

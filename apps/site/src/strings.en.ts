@@ -86,9 +86,6 @@ export const strings = {
     sections: sectionNames,
   },
   docs: {
-    indexTitle: 'Documentation',
-    indexDescription:
-      'How Free Planning Poker works, one page per feature: rooms, rounds, topics, settings and more.',
     contributors: 'Working on the code? The contributor documents are in the repository.',
     contributorsHref: 'https://github.com/jkrumm/free-planning-poker/blob/master/docs/README.md',
     neighboursLabel: 'More pages',

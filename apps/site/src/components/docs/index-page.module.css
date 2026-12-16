@@ -1,5 +1,5 @@
 /*
- * The documentation index challenger (page.astro): a head with the search, the first page as its own card, then the
+ * The documentation index (index-page.astro): a head with the search, the first page as its own card, then the
  * groups in two columns from 64 rem, each a card of linked rows. Every value a basalt token; container queries key on
  * <main>.
  */
