@@ -140,6 +140,40 @@ describe('readPageIndex', () => {
   })
 })
 
+describe('the section index pages', () => {
+  const site = tempSite({
+    'content/vs/parabol.md': entryFile({ published: '2026-11-22' }),
+    'content/vs/de/x.md': entryFile({ published: '2026-11-22' }),
+    'content/guides/decks.md': entryFile({ published: '2026-11-22' }),
+    'content/guides/de/decks.md': entryFile({ published: '2026-11-22', draft: 'true' }),
+    'content/glossary/de/spread.md': entryFile({ published: '2026-11-22' }),
+    'content/glossary/de/velocity.md': entryFile({ published: '2026-11-22', draft: 'true' }),
+    'pillar/guide.md': entryFile({ published: '2026-11-22' }),
+    'src/.keep': '',
+  })
+  afterAll(site.remove)
+  const index = readPageIndex(site)
+
+  test('a language with an entry of a section has its index page, which pages link', () => {
+    expect(localizedHref('de', '/vs', 'beta', index, german)).toBe('/de/vs')
+    expect(localizedHref('de', '/vs', 'production', index, german)).toBe('/de/vs')
+    expect(localizedHref('de', '/blog', 'beta', index, german)).toBe('/blog')
+    expect(alternatesOf('/vs', german, index).map(({ hreflang }) => hreflang)).toEqual([
+      'en',
+      'de',
+      'x-default',
+    ])
+  })
+
+  test('is a draft only while every entry of that section and language is one', () => {
+    expect(index.get('/guides')?.get('de')).toEqual({ draft: true })
+    expect(index.get('/guides')?.get('en')).toEqual({ draft: false })
+    expect(index.get('/glossary')?.get('de')).toEqual({ draft: false })
+    expect(localizedHref('de', '/guides', 'production', index, german)).toBe('/guides')
+    expect(localizedHref('de', '/guides', 'beta', index, german)).toBe('/de/guides')
+  })
+})
+
 describe('localizedHref', () => {
   const index = indexOf({
     '/guides/decks': { en: p, de: p },
