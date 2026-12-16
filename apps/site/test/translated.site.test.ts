@@ -75,6 +75,53 @@ describe('a build with German published', () => {
   })
 })
 
+describe('the blog in German, in a build with German published', () => {
+  const root = () => outputRoot('fixture-production')
+  const feedLink = /<link rel="alternate" type="application\/rss\+xml" href="([^"]*)"/
+
+  test('has the index, the post and the feed, in German', async () => {
+    const files = await listFiles(root())
+    for (const page of ['de/blog.html', 'de/blog/published-post.html', 'de/blog/rss.xml'])
+      expect(files, page).toContain(page)
+    const index = await readText(root(), 'de/blog.html')
+    expect(index).toContain('<html lang="de"')
+    expect(index).toContain('href="/de/blog/published-post"')
+    expect(index).not.toContain('href="/blog/published-post"')
+    expect(index).not.toContain('Published post')
+    expect(metaOf(index, 'robots')).toBe('index, follow')
+    const post = await readText(root(), 'de/blog/published-post.html')
+    expect(post).toContain('<html lang="de"')
+    expect(canonicalOf(post)).toBe(`${origin}/de/blog/published-post`)
+  })
+
+  test('the German feed holds the German post, names its language and links only /de/blog/', async () => {
+    const xml = await readText(root(), 'de/blog/rss.xml')
+    expect(xml.match(/<item>/g)).toHaveLength(1)
+    expect(xml).toContain('<language>de</language>')
+    const links = [...xml.matchAll(/<item>[\s\S]*?<link>([^<]*)<\/link>/g)].map(
+      (match) => match[1] ?? '',
+    )
+    expect(links).toHaveLength(1)
+    for (const link of links) expect(link.startsWith(`${origin}/de/blog/`)).toBe(true)
+  })
+
+  test('the English feed lists no German post', async () => {
+    const xml = await readText(root(), 'blog/rss.xml')
+    expect(xml.match(/<item>/g)).toHaveLength(1)
+    expect(xml).not.toContain('/de/')
+    expect(xml).not.toContain('<language>')
+  })
+
+  test('every page names the feed of its language in its head', async () => {
+    const files = (await listFiles(root())).filter((file) => file.endsWith('.html'))
+    for (const file of files) {
+      const feed = feedLink.exec(await readText(root(), file))?.[1]
+      const german = file.startsWith('de/') || file === 'de.html'
+      expect(feed, file).toBe(`${origin}${german ? '/de' : ''}/blog/rss.xml`)
+    }
+  })
+})
+
 describe('the fixture-beta build, where German is a draft', () => {
   const root = () => outputRoot('fixture-beta')
 
@@ -99,6 +146,20 @@ describe('the fixture-beta build, where German is a draft', () => {
     const index = await readText(root(), 'guides.html')
     expect(index.match(/href="\/guides\/published-guide"/g)).toHaveLength(1)
     expect(index).not.toContain('href="/de/guides/published-guide"')
+  })
+})
+
+describe('the blog in the fixture-beta build, where German is a draft', () => {
+  const root = () => outputRoot('fixture-beta')
+
+  test('the German index and post are marked drafts, and the feed exists', async () => {
+    const draftLine = landingStrings.de.chrome.draftLine
+    for (const page of ['de/blog', 'de/blog/published-post']) {
+      const html = await readText(root(), `${page}.html`)
+      expect(metaOf(html, 'robots'), page).toBe('noindex, nofollow')
+      expect(visibleText(html), page).toContain(draftLine)
+    }
+    expect(await listFiles(root())).toContain('de/blog/rss.xml')
   })
 })
 

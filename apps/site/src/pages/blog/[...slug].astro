@@ -5,27 +5,25 @@ import IndexFrame from '../../components/index-frame.astro'
 import { SitePostList } from 'basalt-ui/static'
 import Post from '../../layouts/post.astro'
 import Base from '../../layouts/base.astro'
-import { sectionEntries } from '../../lib/entries.ts'
 import { figureCover } from '../../lib/figures.ts'
 import { readingMinutes } from '../../lib/reading-time.ts'
-import { strings } from '../../strings.en.ts'
+import { blogPaths } from '../../lib/section-paths.ts'
+import { localePath } from '../../lib/translations.ts'
+import { frameWords } from '../../strings.frame.ts'
 
-// /blog is the index and /blog/<slug> a post. While this build shows no post, nothing is built here: no index, no post,
-// and the footer, the feed and the index stay off together.
-export const getStaticPaths = (async () => {
-  const entries = await sectionEntries('blog')
-  if (entries.length === 0) return []
-  return [
-    { params: { slug: undefined }, props: { entry: undefined, entries } },
-    ...entries.map((entry) => ({ params: { slug: entry.id }, props: { entry, entries } })),
-  ]
-}) satisfies GetStaticPaths
+// /blog is the index and /blog/<slug> a post, and the same under a language's prefix (the thin pages/[lang]/blog/[...slug].astro
+// imports this page). While this build shows no post in a language, nothing is built here: no index, no post, and the
+// footer, the feed and the index stay off together.
+export const getStaticPaths = (async () => blogPaths('en')) satisfies GetStaticPaths
 
-const { entry, entries } = Astro.props
+const { locale, entry, entries } = Astro.props
+const strings = frameWords(locale)
+// A translated index is a draft while every post it lists is one; an English one never carries the line.
+const listDraft = locale !== 'en' && entries.every((item) => item.data.draft)
 const rendered = entry ? await render(entry) : undefined
 // Newest first, each post a tile with the picture of the room that opens it, its day and its reading time; a draft says so (beta only).
 const posts = entries.map((item) => ({
-  href: `/blog/${item.id}`,
+  href: localePath(locale, `/blog/${item.slug}`),
   title: item.data.title,
   description: item.data.description,
   date: item.data.published,
@@ -41,7 +39,7 @@ const posts = entries.map((item) => ({
       <rendered.Content />
     </Post>
   ) : (
-    <Base title={strings.article.blogTitle} description={strings.article.blogDescription} article>
+    <Base title={strings.article.blogTitle} description={strings.article.blogDescription} draft={listDraft} locale={locale} article>
       <IndexFrame title={strings.article.blogHeading} lead={strings.article.blogDescription}>
         <SitePostList layout="cards" featured label={strings.article.blogHeading} posts={posts} headingLevel={2} />
       </IndexFrame>

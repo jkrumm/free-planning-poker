@@ -124,7 +124,13 @@ describe.each(allOutputs)('the feed autodiscovery link, build %s', (output) => {
       const feeds = [
         ...html.matchAll(/<link rel="alternate" type="application\/rss\+xml" href="([^"]*)"/g),
       ].map((match) => match[1])
-      expect(feeds, file).toEqual(hasFeed ? ['https://free-planning-poker.com/blog/rss.xml'] : [])
+      // A page in a language that has a post names that language's feed, else the English one.
+      const locale = /^(de|es|fr|zh|pt-br)(?:\/|\.html$)/.exec(file)?.[1]
+      const feed =
+        locale && files.includes(`${locale}/blog/rss.xml`)
+          ? `/${locale}/blog/rss.xml`
+          : '/blog/rss.xml'
+      expect(feeds, file).toEqual(hasFeed ? [`https://free-planning-poker.com${feed}`] : [])
     }
   })
 })

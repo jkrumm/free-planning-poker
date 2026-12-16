@@ -23,6 +23,31 @@ export type SectionProps = {
   siblings: Link[]
 }
 
+/** What a page of the blog route gets: the post (none on the index) and the list of posts the language shows. */
+export type BlogProps = {
+  locale: LandingLocale
+  entry: SectionEntry<'blog'> | undefined
+  entries: SectionEntry<'blog'>[]
+}
+
+/**
+ * The paths of the blog in one language: the index and one path per post, or nothing while the language shows no post (an
+ * empty index is a thin page, and the footer and the feed stay off with it). `slug` is the address's part, never the collection id.
+ */
+export async function blogPaths(
+  locale: LandingLocale = 'en',
+): Promise<{ params: { slug: string | undefined }; props: BlogProps }[]> {
+  const entries = await sectionEntries('blog', locale)
+  if (entries.length === 0) return []
+  return [
+    { params: { slug: undefined }, props: { locale, entry: undefined, entries } },
+    ...entries.map((entry) => ({
+      params: { slug: entry.slug },
+      props: { locale, entry, entries },
+    })),
+  ]
+}
+
 /**
  * The paths of the collections in one language: /guides/x, /glossary/x, /vs/x and their index pages, or /de/guides/x and so on.
  * The blog and the docs have their own routes. A section with nothing to show in this build and language gets no index page

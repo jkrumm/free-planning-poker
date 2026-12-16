@@ -1,0 +1,20 @@
+---
+import type { GetStaticPaths } from 'astro'
+import Page from '../../blog/[...slug].astro'
+import { translatedLocales } from '../../../lib/content-index.ts'
+import { blogPaths } from '../../../lib/section-paths.ts'
+
+// A language's blog: the English page is the template, `lang` limits the route to the five locale codes, and a language
+// with no post in this build has no path at all (a missing translation is a 404).
+export const getStaticPaths = (async () => {
+  const paths = []
+  for (const locale of translatedLocales)
+    for (const path of await blogPaths(locale))
+      paths.push({ ...path, params: { lang: locale, ...path.params } })
+  return paths
+}) satisfies GetStaticPaths
+
+const props = Astro.props
+---
+
+<Page {...props} />
