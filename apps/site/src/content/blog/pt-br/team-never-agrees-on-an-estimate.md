@@ -15,7 +15,7 @@ questions:
     answer: "Geralmente porque o time compara com coisas diferentes: faltam histórias de referência em comum, falta uma definição de pronto compartilhada ou os itens chegam sem preparo."
 ---
 
-O que um time deve fazer quando nunca concorda em uma estimativa? Primeiro, veja se é um item ou a maioria deles. Um item travado tem uma saída curta: mais uma rodada, um valor que todos consigam apoiar ou estacioná-lo. Desacordo na maioria dos itens raramente é um problema de votação. Em geral, o time está medindo em relação a coisas diferentes, e mais rodadas não resolvem isso.
+O que um time deve fazer quando nunca concorda em uma estimativa? Primeiro, veja se é um item ou a maioria deles. Um item travado tem uma saída curta: mais uma rodada, um valor que todos consigam apoiar ou estacioná-lo. Desacordo na maioria dos itens raramente é problema de votação: o time mede coisas diferentes, e mais rodadas não resolvem isso.
 
 ## É mesmo um desacordo?
 
@@ -25,11 +25,11 @@ Se a sua retrospectiva diz “a gente nunca concorda”, conte primeiro. Nas dua
 
 ## Um item travado
 
-**Deixe as pontas explicarem.** Quem deu o voto mais baixo e o mais alto fala primeiro. A carta alta muitas vezes esconde um risco; a baixa, um atalho. Não tente convencer ninguém a mudar de número: pergunte o que a pessoa viu.
+**Deixe as pontas explicarem.** Quem deu o voto mais baixo e o mais alto fala primeiro. A carta alta muitas vezes esconde um risco; a baixa, um atalho. Não tente convencer ninguém a mudar de número: pergunte o que viu.
 
 **Dê nome à premissa.** Duas perguntas funcionam bem: o que precisaria ser verdade para isto ser um 3, e o que precisaria ser verdade para um 13? A Mountain Goat Software sugere exatamente isso ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/getting-better-story-point-estimates)). As respostas costumam ser fatos que alguém pode conferir.
 
-**Vote mais uma vez.** Que seja a segunda ou terceira votação do item, e a última. Se as cartas ainda divergirem, sugira um valor e pergunte se todos conseguem apoiá-lo. Apoiar é menos do que concordar: significa que as preocupações foram ouvidas e que o número é bom o bastante para a decisão. A Mountain Goat Software prefere isso a tirar a média e diz que, quando o time insiste em uma fórmula, a mediana é melhor que a média ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/dont-average-during-planning-poker)).
+**Vote mais uma vez.** Que seja a segunda ou terceira votação do item, e a última. Se as cartas ainda divergirem, sugira um valor e pergunte se todos conseguem apoiá-lo. Apoiar é menos do que concordar: significa que as preocupações foram ouvidas e que o número é bom o bastante para a decisão. A Mountain Goat Software prefere isso a tirar a média e diz que, se o time insiste em uma fórmula, a mediana é melhor. ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/dont-average-during-planning-poker)).
 
 **Ou estacione.** O artigo original de Grenning é tranquilo quanto a isso: se não houver consenso, não se desgaste, é uma história entre muitas. Adie, quebre ou fique com a estimativa baixa ([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)). Eu deixaria de lado a terceira opção em qualquer coisa que tenha prazo. Um item estacionado com uma pergunta por escrito é honesto. Um número em que ninguém acredita vai parar em um plano.
 

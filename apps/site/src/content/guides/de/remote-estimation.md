@@ -28,7 +28,7 @@ Wie läuft eine Planning-Poker-Sitzung remote ab? Teile die Themen vor dem Call.
 
 **Lade die Themen.** Tippe ein Thema pro Zeile, füge Zeilen ein, die mit einem Tracker-Schlüssel beginnen, oder zieh den CSV-Export aus Jira, Linear, GitHub oder Azure DevOps hinein. Der Raum fasst bis zu 200 Themen, die warten oder gerade geschätzt werden.
 
-**Benenne zwei Personen.** Eine leitet die Sitzung und deckt auf, eine schreibt die Annahmen mit. Ein Raum hat keinen Besitzer, also kann jeder Spieler aufdecken, festlegen und weitergehen.
+**Benenne zwei Personen.** Eine leitet die Sitzung und deckt auf, eine schreibt die Annahmen mit. Ein Raum hat keinen Besitzer: Jeder kann aufdecken, festlegen und weitergehen.
 
 ## Vor dem ersten Thema klären
 
@@ -67,7 +67,7 @@ Remote Schätzen scheitert, wenn alle nebenbei anderes tun oder eine Person das 
 
 **Das Team spricht mehrere Sprachen.** Der Link trägt keine Sprache, also liest jede Person den Raum in ihrer eigenen. Zur Wahl stehen Englisch, Deutsch, Spanisch, Französisch, vereinfachtes Chinesisch und brasilianisches Portugiesisch. Die letzten vier sind als Beta markiert, bis jemand mit diesen Sprachkenntnissen sie durchgelesen hat.
 
-**Jemand ist am Handy.** Auch dort funktioniert der Raum. Die Karten sind mit einem Daumen erreichbar.
+**Jemand ist am Handy.** Die Karten sind mit einem Daumen erreichbar.
 
 ## Zeitzonen
 
