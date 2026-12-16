@@ -4,7 +4,6 @@ description: "T 恤尺码估算用 XS 到 XL 代替数字做相对估算：适�
 published: 2026-11-22
 figure: result
 updated: 2026-12-16
-draft: false
 guide: decks
 related: [relative-estimation, story-points, fibonacci-sequence]
 ---

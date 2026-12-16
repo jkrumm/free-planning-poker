@@ -3,7 +3,6 @@ title: "Free Planning Poker 与 PlanningPoker.live 对比"
 description: "PlanningPoker.live 开源且无需注册，但开房间要花积分。Free Planning Poker 没有积分。每条事实附日期和链接。"
 published: 2026-11-22
 updated: 2026-12-16
-draft: false
 checked: 2026-12-11
 verdict: "每次梳理会都想开新房间又不想数着用，选 Free Planning Poker；如果在视频会议里估点或要把估点写回 Jira、Linear，而且很少开房间，选 PlanningPoker.live。"
 tool:

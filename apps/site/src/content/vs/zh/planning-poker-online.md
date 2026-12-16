@@ -3,7 +3,6 @@ title: "Free Planning Poker 与 Planning Poker Online 对比"
 description: "Planning Poker Online 免费局限 9 轮、5 个事项，历史记录要付费。Free Planning Poker 不设上限。每条事实附日期和链接。"
 published: 2026-11-22
 updated: 2026-12-16
-draft: false
 checked: 2026-12-11
 verdict: "想在一个房间里免费跑完很长的待办列表，用 Free Planning Poker；如果估点必须通过集成写入 Linear 或 Jira，或者需要超过 30 人的房间，选 Planning Poker Online。"
 tool:

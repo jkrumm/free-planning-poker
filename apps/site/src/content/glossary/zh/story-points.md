@@ -4,7 +4,6 @@ description: "故事点是衡量用户故事相对工作量的单位，综合复
 published: 2026-11-22
 figure: result
 updated: 2026-12-16
-draft: false
 guide: decks
 related: [relative-estimation, fibonacci-sequence, velocity]
 ---

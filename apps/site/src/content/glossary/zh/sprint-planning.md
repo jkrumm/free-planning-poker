@@ -4,7 +4,6 @@ description: "冲刺规划是开启冲刺的 Scrum 事件，整个团队一起�
 published: 2026-11-22
 figure: agreement
 updated: 2026-12-16
-draft: false
 guide: large-rooms
 related: [backlog-refinement, velocity, story-points]
 ---

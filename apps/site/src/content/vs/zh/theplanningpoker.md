@@ -3,7 +3,6 @@ title: "Free Planning Poker 对比 The Planning Poker"
 description: "The Planning Poker 免费、无账号、30 人，场次结束颁发称号。Free Planning Poker 开源且不设置 Cookie。事实附日期。"
 published: 2026-12-11
 updated: 2026-12-16
-draft: false
 checked: 2026-12-11
 verdict: "想保留估点历史、还能自己部署工具，选 Free Planning Poker；如果团队在乎它场次结束后颁发的称号，选 The Planning Poker。"
 tool:

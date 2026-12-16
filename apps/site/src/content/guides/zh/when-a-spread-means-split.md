@@ -4,7 +4,6 @@ description: "跨度大是信息而非失败。三个该拆分故事而不是重
 published: 2026-11-22
 figure: split
 updated: 2026-12-16
-draft: false
 questions:
   - question: "房间里的“分歧”指什么？"
     answer: "当牌的距离超过牌组中相邻两张时，这一轮就是分歧。摘要行显示“分歧：3 到 13”，结果卡片点名最低和最高的座位，例如“Anna 投得最低，Ben 最高”。它只描述投票情况。故事该不该拆由团队决定。"

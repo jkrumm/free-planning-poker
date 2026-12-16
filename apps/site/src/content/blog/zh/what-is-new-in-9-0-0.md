@@ -3,7 +3,6 @@ title: "9.0.0 版有哪些新变化"
 description: "Free Planning Poker 9.0.0 对用过 1 版的人有哪些变化：牌组、最终值、锁房、预订名称和统计。"
 published: 2026-11-22
 figure: split
-draft: false
 ---
 
 9.0.0 版为用过 1 版的人改变了房间。没有变化的部分从略。

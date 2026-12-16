@@ -4,7 +4,6 @@ description: "事先发送条目、暗中投票、一起亮牌、先听最高和
 published: 2026-12-09
 figure: voting
 updated: 2026-12-16
-draft: false
 questions:
   - question: "还需要视频通话吗？"
     answer: "需要。房间展示牌和结果，不展示对话。估算的理由来自对跨度的讨论，而那需要声音。"

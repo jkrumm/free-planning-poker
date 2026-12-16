@@ -4,7 +4,6 @@ description: "规划扑克里的共识，是团队一致到足以使用这个估
 published: 2026-11-22
 figure: agreement
 updated: 2026-12-16
-draft: false
 guide: when-a-spread-means-split
 related: [spread, re-vote, planning-poker]
 ---

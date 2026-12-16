@@ -4,7 +4,6 @@ description: "跨度是一轮中最低牌与最高牌之间的范围，也是规
 published: 2026-11-22
 figure: split
 updated: 2026-12-16
-draft: false
 guide: when-a-spread-means-split
 related: [consensus, re-vote, planning-poker]
 ---

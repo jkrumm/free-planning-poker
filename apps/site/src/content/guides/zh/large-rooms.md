@@ -4,7 +4,6 @@ description: "一个房间最多容纳 30 名玩家。Free Planning Poker 如何
 published: 2026-11-22
 figure: agreement
 updated: 2026-12-16
-draft: false
 questions:
   - question: "一个房间能进多少人？"
     answer: "最多 30 名玩家。观众在牌桌旁的侧栏观看，从不阻止亮牌。"

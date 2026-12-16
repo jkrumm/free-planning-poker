@@ -4,7 +4,6 @@ description: "没有标准规定每项多长时间。资料怎么说、一个可
 published: 2026-12-09
 figure: agreement
 updated: 2026-12-16
-draft: false
 questions:
   - question: "规划扑克有官方时间限制吗？"
     answer: "没有。Scrum 指南给整个冲刺规划设了时间盒，没有给单项估算设时间。规划扑克本身也来自 Scrum 之外。"

@@ -3,7 +3,6 @@ title: "Free Planning Poker 与 Kollabe 对比"
 description: "Kollabe 免费版无需注册，每个房间 10 人、每月 4 次规划扑克会议。Free Planning Poker 这两项都不限。每条事实附日期和链接。"
 published: 2026-11-22
 updated: 2026-12-16
-draft: false
 checked: 2026-12-11
 verdict: "如果团队最多 30 人、每周都估点、还要保留历史记录，又不想付费，选 Free Planning Poker；如果估点必须回写到 Jira、GitHub、Azure DevOps 或 Linear，并且能接受付费套餐，选 Kollabe。"
 tool:

@@ -4,7 +4,6 @@ description: "一个卡住的故事很正常，多数故事都卡住则是另一
 published: 2026-12-09
 figure: split
 updated: 2026-12-16
-draft: false
 questions:
   - question: "必须就一个数字达成一致吗？"
     answer: "不必。敏捷联盟提醒，把共识当成义务会抹掉大跨度带来的信息。团队需要的是一个能接受、可用于当下决定的值，或先要回答的一个悬而未决的问题。"
