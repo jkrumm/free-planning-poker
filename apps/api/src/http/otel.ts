@@ -23,18 +23,22 @@ type Deps = {
 
 export function otelRoutes({ api, origins, client }: Deps) {
   const foreign = foreignTo(origins)
-  return new Elysia().post('/otel', { parse: 'none' }, async ({ request, set, status }) => {
-    if (foreign(request)) return status(403, { error: 'forbidden_origin' as const })
-    const retryAfter = api.take(client(request))
-    if (retryAfter !== undefined) {
-      set.headers['retry-after'] = String(retryAfter)
-      return status(429, { error: 'rate_limited' as const })
-    }
-    const body = await request.arrayBuffer()
-    if (body.byteLength > LOG_LIMITS.bytes) return status(413, { error: 'too_large' as const })
-    const records = readLogs(new TextDecoder().decode(body), api.now())
-    if (records === undefined) return status(400, { error: 'invalid_body' as const })
-    await api.forward(records)
-    return new Response(null, { status: 204 })
-  })
+  return new Elysia().post(
+    '/otel',
+    { parse: 'none', detail: { hide: true } },
+    async ({ request, set, status }) => {
+      if (foreign(request)) return status(403, { error: 'forbidden_origin' as const })
+      const retryAfter = api.take(client(request))
+      if (retryAfter !== undefined) {
+        set.headers['retry-after'] = String(retryAfter)
+        return status(429, { error: 'rate_limited' as const })
+      }
+      const body = await request.arrayBuffer()
+      if (body.byteLength > LOG_LIMITS.bytes) return status(413, { error: 'too_large' as const })
+      const records = readLogs(new TextDecoder().decode(body), api.now())
+      if (records === undefined) return status(400, { error: 'invalid_body' as const })
+      await api.forward(records)
+      return new Response(null, { status: 204 })
+    },
+  )
 }
