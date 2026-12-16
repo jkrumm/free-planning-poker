@@ -48,7 +48,7 @@ const withoutReactions = (view: View): View => ({
 
 /**
  * The hero's game: each topic's table as it opens, from the room's reducer, and what the bots then play on it. A page
- * may deal the bots other cards (`plays`, one list per topic); the champion's are `PLAYS`.
+ * may deal the bots other cards (`plays`, one list per topic): the landing page deals `HERO_PLAYS` (plays.ts).
  */
 export function gameTopics(
   demo: LandingWords['demo'],

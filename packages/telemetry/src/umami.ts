@@ -21,7 +21,10 @@ const ACTIVITY = ACTIVITIES
 
 export const UMAMI = {
   // Where the click was, and which way in it took: start a room, join one by its address, or go back to a recent one.
-  landing_cta: { location: ['hero', 'header', 'footer'], way: ['start', 'join', 'back'] },
+  landing_cta: {
+    location: ['hero', 'header', 'features', 'footer'],
+    way: ['start', 'join', 'back'],
+  },
   // The landing page's playable round: its cards turned, or the visitor passed it for a real table.
   demo_round_done: {},
   demo_skip_to_room: {},

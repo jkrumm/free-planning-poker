@@ -1,19 +1,8 @@
 /*
- * The landing page's look (page.astro): the hero's own rows and the table of the free plans; every section under it is
- * a basalt-ui part (SiteSplit, SiteBento, SiteSection, SiteQuestionList, SiteBand). The lab pages
- * (landing-a) take the shared classes below. Container queries key on <main> (base.astro), never on the viewport.
+ * The parts the landing page (page.astro) shares with challenger A (/lab/a): the join field and "Back to", the table of
+ * the free plans, the languages and a product shot's frame. The page's own look is home.module.css. Container queries
+ * key on <main> (base.astro), never on the viewport.
  */
-
-.hero {
-  box-sizing: border-box;
-  display: grid;
-  gap: calc(var(--basalt-space) * 4);
-  inline-size: 100%;
-  max-inline-size: 80rem;
-  margin-inline: auto;
-  padding: calc(var(--basalt-space) * 4) calc(var(--basalt-space) * 4)
-    calc(var(--basalt-space) * 12);
-}
 
 .hidden {
   position: absolute;
@@ -22,30 +11,6 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-.heroCopy {
-  display: grid;
-  justify-items: start;
-  gap: calc(var(--basalt-space) * 4);
-}
-
-/* On a phone the headline is small enough that the action and the table stand in the first screen under it. No type
-   token stands between this one and --text-hero (basalt-ui issue_6855). */
-.title {
-  margin: 0;
-  font-family: var(--basalt-font-head);
-  font-size: var(--basalt-text-display);
-  line-height: var(--basalt-text-display-lh);
-  font-weight: var(--basalt-weight-strong);
-  letter-spacing: var(--basalt-tracking-head);
-  color: var(--basalt-ink);
-  text-wrap: balance;
-}
-
-/* Each sentence of the headline starts a line of its own. */
-.sentence {
-  display: block;
 }
 
 .more {
@@ -89,37 +54,6 @@
 }
 
 /* The hero: the one action with its friction line, and the quiet way in as a second button, beside it on a wide page. */
-.ways {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: start;
-  justify-content: space-between;
-  gap: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 8);
-  inline-size: 100%;
-}
-
-.start {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 4);
-}
-
-.friction {
-  margin: 0;
-  max-inline-size: 36rem;
-  font-size: var(--basalt-text-sm);
-  line-height: var(--basalt-text-sm-lh);
-  color: var(--basalt-ink);
-  text-wrap: pretty;
-}
-
-.quiet {
-  display: grid;
-  gap: calc(var(--basalt-space) * 2);
-  max-inline-size: 30rem;
-}
-
 .join[open] {
   display: grid;
   gap: calc(var(--basalt-space) * 2);
@@ -129,61 +63,6 @@
 .joinSummary {
   justify-self: start;
   cursor: pointer;
-}
-
-@container (width >= 40rem) {
-  .hero {
-    padding-inline: calc(var(--basalt-space) * 6);
-  }
-
-  .title {
-    font-size: var(--text-hero);
-  }
-}
-
-@container (width >= 64rem) {
-  .hero {
-    gap: calc(var(--basalt-space) * 5);
-    padding-block-start: calc(var(--basalt-space) * 6);
-    padding-block-end: calc(var(--basalt-space) * 16);
-  }
-
-  .heroCopy {
-    gap: calc(var(--basalt-space) * 5);
-  }
-
-  /* The one sentence of the first screen reads at the page's lead size, in two lines at most in every language, so the
-     round under it stays above the fold. */
-  .friction {
-    max-inline-size: 48rem;
-    font-size: var(--basalt-text-lg);
-    line-height: var(--basalt-text-lg-lh);
-  }
-
-  /* The two actions side by side, the friction line under them. The second column takes the rest of the row, so the
-     button stays where it was pressed when the field opens under it. */
-  .ways {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 3);
-  }
-
-  .start {
-    display: contents;
-  }
-
-  .start > a {
-    grid-area: 1 / 1;
-    align-self: start;
-  }
-
-  .friction {
-    grid-area: 2 / 1 / auto / -1;
-  }
-
-  .quiet {
-    grid-area: 1 / 2;
-  }
 }
 
 .backHeading {
@@ -240,21 +119,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.keepList {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.keepList li {
-  padding-block: calc(var(--basalt-space) * 3);
-  border-block-start: 1px solid var(--basalt-hairline);
-  font-size: var(--basalt-text-md);
-  line-height: var(--basalt-text-md-lh);
-  color: var(--basalt-ink-muted);
 }
 
 /* The free plans */
@@ -347,26 +211,6 @@
   }
 }
 
-/* The close, on the night band: one claim, one line, the action. */
-.close {
-  box-sizing: border-box;
-  display: grid;
-  justify-items: center;
-  gap: calc(var(--basalt-space) * 5);
-  inline-size: 100%;
-  max-inline-size: 80rem;
-  margin-inline: auto;
-  padding: calc(var(--basalt-space) * 4);
-  text-align: center;
-}
-
-.closeText {
-  margin: 0;
-  font-size: var(--basalt-text-lg);
-  line-height: var(--basalt-text-lg-lh);
-  color: var(--basalt-ink-muted);
-}
-
 /* The languages under the close's action. */
 .languages {
   display: flex;
@@ -375,93 +219,4 @@
   gap: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 4);
   padding-block-end: calc(var(--basalt-space) * 8);
   font-size: var(--basalt-text-sm);
-}
-
-/* The questions: native details, the heading in a column of its own from 64rem. */
-.questions {
-  box-sizing: border-box;
-  display: grid;
-  gap: calc(var(--basalt-space) * 8);
-  inline-size: 100%;
-  max-inline-size: 80rem;
-  margin-inline: auto;
-  padding: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 4);
-}
-
-.heading {
-  margin: 0;
-  font-family: var(--basalt-font-head);
-  font-size: var(--basalt-text-display);
-  line-height: var(--basalt-text-display-lh);
-  font-weight: var(--basalt-weight-strong);
-  letter-spacing: var(--basalt-tracking-head);
-  color: var(--basalt-ink);
-  text-wrap: balance;
-}
-
-@container (width >= 40rem) {
-  .questions {
-    padding-inline: calc(var(--basalt-space) * 6);
-  }
-}
-
-@container (width >= 64rem) {
-  .questions {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    align-items: start;
-    gap: calc(var(--basalt-space) * 16);
-    padding-block: calc(var(--basalt-space) * 16);
-  }
-}
-
-.answers {
-  border-block-end: 1px solid var(--basalt-hairline);
-}
-
-.answers details {
-  border-block-start: 1px solid var(--basalt-hairline);
-}
-
-.answers summary {
-  display: flex;
-  justify-content: space-between;
-  gap: calc(var(--basalt-space) * 4);
-  padding-block: calc(var(--basalt-space) * 5);
-  font-size: var(--basalt-text-lg);
-  font-weight: var(--basalt-weight-medium);
-  color: var(--basalt-ink);
-  list-style: none;
-  cursor: pointer;
-}
-
-/* The question's focus ring, offset so it clears the first letter and the sign. */
-.answers summary:focus-visible {
-  border-radius: var(--basalt-radius-ctrl);
-  outline-offset: calc(var(--basalt-space) * 1);
-}
-
-.answers summary::-webkit-details-marker {
-  display: none;
-}
-
-.answers summary::after {
-  content: '+';
-  flex: none;
-  font-family: var(--basalt-font-mono);
-  font-weight: var(--basalt-weight-body);
-  color: var(--basalt-ink-faint);
-  transition: rotate var(--basalt-dur-fast) var(--basalt-ease);
-}
-
-.answers details[open] summary::after {
-  rotate: 45deg;
-}
-
-.answers p {
-  margin: 0;
-  padding-block-end: calc(var(--basalt-space) * 6);
-  max-inline-size: 40rem;
-  font-size: var(--basalt-text-md);
-  line-height: var(--basalt-text-md-lh);
-  color: var(--basalt-ink-muted);
 }

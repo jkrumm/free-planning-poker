@@ -17,6 +17,7 @@ import {
 import { currentRound } from '@fpp/room-core/view'
 import { landing } from '../../strings.landing.en.ts'
 import { dealt, play, type Deal, type Move } from './dealer.ts'
+import { HERO_PLAYS } from './plays.ts'
 import { COUNTDOWN_S, gameScript, PLAYS, votedFirst } from './scripts.ts'
 
 const seat = (index: number): SeatIndex => {
@@ -37,8 +38,8 @@ function byPlace(view: View): unknown {
 /** One move at a time: the same thing as a script step for the reducer and as a move for the dealer. */
 type Turn = { readonly after: number; readonly action: ScriptAction }
 
-function both(nth: number, turns: readonly Turn[]) {
-  const opening = gameScript(landing.demo, nth)
+function both(nth: number, turns: readonly Turn[], plays = PLAYS) {
+  const opening = gameScript(landing.demo, nth, plays)
   const steps: ScriptStep[] = turns.map((turn) => ({ after: turn.after, actions: [turn.action] }))
   const script: Script = { ...opening, steps: [...opening.steps, ...steps] }
   const frames = playScript(script)
@@ -72,7 +73,7 @@ function both(nth: number, turns: readonly Turn[]) {
     }
   }
   const down = votedFirst(nth)
-    ? PLAYS[nth]!.map((bot) => [seat(bot.seat), findCard(deck, bot.card)!] as const)
+    ? plays[nth]!.map((bot) => [seat(bot.seat), findCard(deck, bot.card)!] as const)
     : []
   let deal: Deal = dealt(frames[open]!.view, new Map(down))
   turns.forEach((turn, index) => {
@@ -85,10 +86,10 @@ function both(nth: number, turns: readonly Turn[]) {
   return deal
 }
 
-/** The visitor votes, the bots follow as PLAYS says (unless their cards are down already), the countdown runs out. */
-const round = (nth: number, card: string): Turn[] => {
+/** The visitor votes, the bots follow as `plays` says (unless their cards are down already), the countdown runs out. */
+const round = (nth: number, card: string, plays = PLAYS): Turn[] => {
   let previous = 0
-  const bots = (votedFirst(nth) ? [] : PLAYS[nth]!).map((bot) => {
+  const bots = (votedFirst(nth) ? [] : plays[nth]!).map((bot) => {
     const after = bot.after - previous
     previous = bot.after
     return { after, action: { do: 'vote', seat: bot.seat, card: bot.card } as const }
@@ -107,6 +108,15 @@ describe("the dealer plays the room's rules", () => {
     test(`topic ${nth + 1}: every card of the hand, through the countdown to the reveal`, () => {
       for (const card of HAND) {
         const deal = both(nth, round(nth, card))
+        expect(currentRound(deal.view).state).toBe('revealed')
+      }
+    })
+
+  // The landing page deals its own spread (plays.ts).
+  for (const nth of HERO_PLAYS.keys())
+    test(`topic ${nth + 1} of the landing page's spread: every card of the hand`, () => {
+      for (const card of HAND) {
+        const deal = both(nth, round(nth, card, HERO_PLAYS), HERO_PLAYS)
         expect(currentRound(deal.view).state).toBe('revealed')
       }
     })

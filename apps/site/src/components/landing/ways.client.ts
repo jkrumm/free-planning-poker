@@ -12,14 +12,16 @@ import { UMAMI_EVENT } from '@fpp/telemetry/umami'
 import { strings } from '../../strings.en.ts'
 import { joinHref, parseJoin, RECENT_KEY, recentRooms } from './ways.ts'
 
-type Where = 'hero' | 'header' | 'footer'
+type Where = 'hero' | 'header' | 'features' | 'footer'
 
 const whereOf = (element: Element): Where =>
   element.closest('header') !== null
     ? 'header'
     : element.closest('[data-cta="footer"]') !== null
       ? 'footer'
-      : 'hero'
+      : element.closest('#features') !== null
+        ? 'features'
+        : 'hero'
 
 /** A browser in private mode may refuse storage: then this device has no rooms to show. */
 function stored(): string | null {
