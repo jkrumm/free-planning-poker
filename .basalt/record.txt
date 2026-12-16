@@ -27,7 +27,6 @@ seam frame-region apps/room/src/features/insights/cards.tsx
 seam frame-region apps/room/src/features/insights/cards.tsx
 seam frame-region apps/room/src/features/insights/cards.tsx
 seam frame-region apps/site/src/components/stats/figures.tsx
-seam frame-region apps/site/src/components/stats/figures.tsx
 seam frame-region arena/entries/table-fable-dash/panel.tsx
 seam frame-region arena/entries/table-fable-dash/panel.tsx
 seam frame-region arena/entries/table-fable-dash/panel.tsx

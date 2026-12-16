@@ -4,40 +4,14 @@ import { StatCard } from 'basalt-ui/cards'
 import { statsStrings as words } from '../../strings.stats.en.ts'
 import type { Stats } from './contract.ts'
 import { useStats } from './live.ts'
-import {
-  change,
-  consensusByWeek,
-  format,
-  peaksByDay,
-  percent,
-  showsChange,
-  topFigures,
-} from './model.ts'
+import { format, peaksByDay, percent, tablesPeaks, topFigures, weekChange } from './model.ts'
 import { ReadAt } from './read-at.tsx'
 import './stats.css'
 
 export type FiguresSnapshot = Pick<
   Stats,
-  | 'computedAt'
-  | 'totals'
-  | 'consensusRate'
-  | 'weeks'
-  | 'tablesOpen'
-  | 'tablesOpenByDay'
-  | 'weekOverWeek'
+  'computedAt' | 'totals' | 'consensusRate' | 'tablesOpen' | 'tablesOpenByDay' | 'weekOverWeek'
 >
-
-/** The consensus card's chart slot, made outside the island so no component is declared while it renders. */
-const consensusSpark =
-  (weeks: Stats['weeks']): BoxSlot =>
-  (box) => (
-    <Sparkline
-      points={consensusByWeek(weeks)}
-      height={box.height}
-      sentence={words.consensusRate.spark}
-      format={percent}
-    />
-  )
 
 const tablesSpark =
   (days: Stats['tablesOpenByDay']): BoxSlot =>
@@ -50,9 +24,21 @@ const tablesSpark =
     />
   )
 
+type Fact = { label: string; value: string }
+
+/** The footer of a card: at most two facts, the ones the answer has. */
+function footerOf(facts: (Fact | undefined)[]): [Fact] | [Fact, Fact] | undefined {
+  const [first, second] = facts.filter((fact) => fact !== undefined)
+  if (first === undefined) return undefined
+  return second === undefined ? [first] : [first, second]
+}
+
+const count = (value: number | undefined): string | undefined =>
+  value === undefined ? undefined : format.number(value)
+
 /**
  * The top of the dashboard: the time of the figures beside the page's heading, then this week's votes, new users and
- * rounds, the tables open now and the consensus rate.
+ * rounds and the most tables at once, each against last week's same working days, and the consensus rate.
  */
 export function Figures({
   snapshot,
@@ -64,10 +50,10 @@ export function Figures({
 }) {
   const stats = useStats(snapshot)
   const { totals, weekOverWeek } = stats
-  // One point draws no line.
   const days = stats.tablesOpenByDay
+  // One point draws no line.
   const drawn = days.length > 1
-  const compared = showsChange(stats.weeks, weekOverWeek.workingDays)
+  const peaks = tablesPeaks(days, stats.computedAt, weekOverWeek.workingDays, stats.tablesOpen)
   return (
     <>
       <div
@@ -87,40 +73,40 @@ export function Figures({
       <div className="@container flex w-full flex-col gap-4" data-stats="figures">
         <div className="grid grid-cols-1 gap-4" data-stats-grid="kpis">
           {topFigures.map((key) => {
-            if (key === 'tablesOpen')
+            if (key === 'tablesOpen') {
+              const delta = weekChange(peaks.current, peaks.previous)
               return (
                 <StatCard
                   key={key}
                   headingLevel={2}
                   title={words.tablesOpen.text}
-                  value={format.number(stats.tablesOpen)}
+                  value={format.number(peaks.current)}
+                  {...(delta !== undefined && {
+                    delta: { value: delta, polarity: 'up-good', label: words.comparison.change },
+                  })}
                   {...(drawn && {
                     chart: tablesSpark(days),
                     // Low, so the cards beside it are not stretched over empty space.
                     height: 32,
-                    footer: [
-                      {
-                        label: words.tablesOpen.footer,
-                        // The count of now may be ahead of the last sample, and is a peak too.
-                        value: format.number(
-                          Math.max(stats.tablesOpen, ...days.map((one) => one.peak)),
-                        ),
-                      },
-                    ],
                   })}
+                  footer={[
+                    { label: words.tablesOpen.footer, value: format.number(stats.tablesOpen) },
+                  ]}
                 />
               )
-            const delta = compared ? change(weekOverWeek.change[key] ?? null) : undefined
-            // New users have no all-time total in the answer, so their footer is last week's same days; a snapshot
-            // from before the field has neither, and the card reads as a dash until the live figures arrive.
+            }
+            // A snapshot from before new users has neither figure, and the card reads as a dash until the live
+            // figures arrive; new users have no all-time total in the answer, so their footer is last week's alone.
             const current = weekOverWeek.current[key]
             const previous = weekOverWeek.previous[key]
-            const footer: [{ label: string; value: string }] | undefined =
+            const delta = weekChange(current, previous)
+            const sameDays = count(previous)
+            const footer = footerOf([
+              sameDays === undefined ? undefined : { label: words.sameDays, value: sameDays },
               key === 'estimatorsNew'
-                ? previous === undefined
-                  ? undefined
-                  : [{ label: words.estimatorsNew.footer, value: format.number(previous) }]
-                : [{ label: words.allTime, value: format.number(totals[key]) }]
+                ? undefined
+                : { label: words.allTime, value: format.number(totals[key]) },
+            ])
             return (
               <StatCard
                 key={key}
@@ -141,7 +127,6 @@ export function Figures({
           subtitle={words.allTime}
           value={stats.consensusRate === null ? null : percent(stats.consensusRate)}
           sub={words.consensusRate.sub}
-          chart={consensusSpark(stats.weeks)}
           footer={[
             { label: words.consensusRate.footer, value: format.number(totals.consensusRounds) },
           ]}

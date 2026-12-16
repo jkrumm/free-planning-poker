@@ -1,30 +1,20 @@
 import { describe, expect, test } from 'bun:test'
-import seed from '../../data/stats.seed.json'
 import type { StatsHistory } from './contract.ts'
 import {
   change,
   cohortCells,
   cohortMonths,
-  consensusByWeek,
   historyMetrics,
   historyRows,
   retentionRows,
   returningShareRows,
-  showsChange,
+  tablesPeaks,
   topFigures,
+  weekChange,
   votesByDeck,
 } from './model.ts'
 
 describe('statistics model', () => {
-  test('a week without rounds is a gap in the consensus rate, and the line starts at the first round', () => {
-    const points = consensusByWeek([
-      { week: '2026-11-09', rounds: 0, consensus: 0 },
-      { week: '2026-11-16', rounds: 4, consensus: 1 },
-      { week: '2026-11-23', rounds: 0, consensus: 0 },
-    ])
-    expect(points.map((point) => point.value)).toEqual([0.25, null])
-  })
-
   test('the top row is votes, new users, rounds, then the tables open', () => {
     expect(topFigures).toEqual(['votes', 'estimatorsNew', 'rounds', 'tablesOpen'])
   })
@@ -50,29 +40,47 @@ describe('statistics model', () => {
     ])
   })
 
-  // The seed was read on Thursday 2026-12-03: its first round is in the week of 2026-11-16.
-  test('week over week shows with three working days and rounds two weeks back', () => {
-    expect(seed.weekOverWeek.workingDays).toBe(4)
-    expect(showsChange(seed.weeks, seed.weekOverWeek.workingDays)).toBe(true)
+  test('the change shows from the first working day, whenever last week held a value above 0', () => {
+    expect(weekChange(5, 4)).toBe('+25%')
+    expect(weekChange(0, 4)).toBe('−100%')
+    expect(weekChange(3, 3)).toBe('0%')
   })
 
-  test('week over week is hidden on a Monday', () => {
-    expect(showsChange(seed.weeks, 1)).toBe(false)
+  test('the change is absent only when last week had no value or 0', () => {
+    expect(weekChange(5, 0)).toBeUndefined()
+    expect(weekChange(5, undefined)).toBeUndefined()
+    expect(weekChange(undefined, 4)).toBeUndefined()
   })
 
-  test('week over week is hidden without history', () => {
-    const empty = seed.weeks.map((week) => ({ ...week, rounds: 0 }))
-    expect(showsChange(empty, 4)).toBe(false)
-    expect(showsChange([], 4)).toBe(false)
+  // 2026-12-16 is a Wednesday: Monday to Wednesday of 14 Dec and of 7 Dec.
+  const peaks = [
+    { day: '2026-12-06', peak: 90 },
+    { day: '2026-12-07', peak: 20 },
+    { day: '2026-12-09', peak: 30 },
+    { day: '2026-12-10', peak: 70 },
+    { day: '2026-12-14', peak: 25 },
+    { day: '2026-12-15', peak: 40 },
+  ]
+
+  test('the most tables at once is the highest daily peak of the working days so far, and now', () => {
+    expect(tablesPeaks(peaks, '2026-12-16T09:00:00.000Z', 3, 33)).toEqual({
+      current: 40,
+      previous: 30,
+    })
+    expect(tablesPeaks(peaks, '2026-12-16T09:00:00.000Z', 3, 55).current).toBe(55)
   })
 
-  test('week over week is hidden when the first round was last week', () => {
-    const weeks = [
-      { week: '2026-11-16', rounds: 0, consensus: 0 },
-      { week: '2026-11-23', rounds: 5, consensus: 4 },
-      { week: '2026-11-30', rounds: 1, consensus: 0 },
-    ]
-    expect(showsChange(weeks, 5)).toBe(false)
+  test('the tables of last week are absent without a sampled day in the same days', () => {
+    expect(tablesPeaks(peaks.slice(4), '2026-12-16T09:00:00.000Z', 3, 2).previous).toBeUndefined()
+    expect(tablesPeaks([], '2026-12-16T09:00:00.000Z', 3, 2)).toEqual({
+      current: 2,
+      previous: undefined,
+    })
+  })
+
+  test('from Saturday on all five working days count, and the tables open then are no peak of them', () => {
+    const saturday = '2026-12-19T09:00:00.000Z'
+    expect(tablesPeaks(peaks, saturday, 5, 99)).toEqual({ current: 40, previous: 70 })
   })
 
   test("decks and cards follow the room's order, and a deck without votes is left out", () => {

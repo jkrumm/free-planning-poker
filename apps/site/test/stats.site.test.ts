@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { change, format, percent, readAt } from '../src/components/stats/model.ts'
+import { format, percent, readAt, tablesPeaks, weekChange } from '../src/components/stats/model.ts'
 import { parseStats } from '../src/components/stats/contract.ts'
 import { outputRoot, readText, realOutputs, textOf, type Output } from './output.ts'
 import fixture from './fixtures/stats.json'
@@ -18,22 +18,31 @@ describe.each(fixtureOutputs)('statistics page from the fixture snapshot, build 
   test('every headline figure and the date of the figures are text in the HTML', async () => {
     const text = await visible()
     const { totals, weekOverWeek, consensusRate, tablesOpen } = snapshot
+    const peaks = tablesPeaks(
+      snapshot.tablesOpenByDay,
+      snapshot.computedAt,
+      weekOverWeek.workingDays,
+      tablesOpen,
+    )
     const figures = [
       format.number(totals.rounds),
       format.number(totals.votes),
       format.number(totals.consensusRounds),
       percent(consensusRate ?? 0),
-      format.number(tablesOpen),
-      format.number(Math.max(...snapshot.tablesOpenByDay.map((one) => one.peak))),
-      ...(['rounds', 'votes'] as const).flatMap((metric) => [
-        format.number(weekOverWeek.current[metric]),
-        change(weekOverWeek.change[metric]) ?? '',
-      ]),
-      // New users: this week and its change, then last week's same days as the footer (the answer has no total).
-      format.number(weekOverWeek.current.estimatorsNew as number),
-      change(weekOverWeek.change.estimatorsNew as number) as string,
+      'All time',
       'Same days last week',
-      format.number(weekOverWeek.previous.estimatorsNew as number),
+      // Every top card: this week, the percent against last week's same days, last week's value.
+      ...(['rounds', 'votes', 'estimatorsNew'] as const).flatMap((metric) => [
+        format.number(weekOverWeek.current[metric] as number),
+        weekChange(weekOverWeek.current[metric], weekOverWeek.previous[metric]) as string,
+        format.number(weekOverWeek.previous[metric] as number),
+      ]),
+      // The tables card: the most at once this week, its percent, and the tables open now.
+      'Most tables at once this week',
+      format.number(peaks.current),
+      weekChange(peaks.current, peaks.previous) as string,
+      'Open now',
+      format.number(tablesOpen),
     ]
     expect(figures.filter((figure) => !text.includes(figure))).toEqual([])
     expect(text).toContain(readAt(snapshot.computedAt))
@@ -51,8 +60,13 @@ describe.each(fixtureOutputs)('statistics page from the fixture snapshot, build 
     const text = await visible()
     expect(text).not.toContain('teams had played')
     expect(text).not.toContain('asks once for fresh figures')
-    // Votes, new users, rounds, then the tables open: the order of the cards on the first screen.
-    const titles = ['Votes this week', 'New users this week', 'Rounds this week', 'Tables open now']
+    // Votes, new users, rounds, then the most tables at once: the order of the cards on the first screen.
+    const titles = [
+      'Votes this week',
+      'New users this week',
+      'Rounds this week',
+      'Most tables at once this week',
+    ]
     const places = titles.map((title) => text.indexOf(title))
     expect(places.filter((place) => place < 0)).toEqual([])
     expect(places).toEqual(places.toSorted((a, b) => a - b))
