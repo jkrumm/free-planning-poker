@@ -82,6 +82,26 @@ describe('POST /api/otel', () => {
     expect(readLogs(sent!.body, 0)?.[0]?.attributes).toEqual({ [ATTR.COMPONENT]: 'window' })
   })
 
+  test('a record’s trace id reaches the collector, one that is no trace id does not', async () => {
+    const upstream = await collector()
+    const app = appWith(upstream.url)
+    const traceId = '0af7651916cd43dd8448eb211c80319c'
+    for (const given of [traceId, 'zz']) {
+      const record = {
+        time: 1,
+        severity: 'low',
+        body: 'b',
+        attributes: {},
+        traceId: given,
+      } as const
+      expect((await post(app, logsPayload([record], {}, 'scope'))).status).toBe(204)
+    }
+    const forwarded = upstream.received.map(
+      (request) => JSON.parse(request.body).resourceLogs[0].scopeLogs[0].logRecords[0].traceId,
+    )
+    expect(forwarded).toEqual([traceId, undefined])
+  })
+
   test('with no collector configured it answers 204 and sends nothing', async () => {
     const response = await post(appWith(undefined), BODY)
     expect(response.status).toBe(204)

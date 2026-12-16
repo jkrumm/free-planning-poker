@@ -182,6 +182,7 @@ describe('what the browser reports (docs/v9/ARCHITECTURE.md, Measurement; invari
       ['low', 'live', 'reconnecting', 1006, 0],
       ['low', 'reconnecting', 'live', 1006, 0],
     ])
+    expect(changes.filter((record) => record.traceId !== undefined)).toEqual([])
     const session = changes[0]?.attributes[ATTR.SESSION_ID]
     expect(session).toMatch(/^[0-9a-f-]{36}$/)
     const storages = [
@@ -190,6 +191,49 @@ describe('what the browser reports (docs/v9/ARCHITECTURE.md, Measurement; invari
       JSON.stringify(Object.entries(window.sessionStorage)),
     ]
     for (const held of storages) expect(held).not.toContain(String(session))
+    await ann.unmount()
+  })
+
+  test('a state change with votes waiting carries the trace id of the newest one', async () => {
+    let waiting: readonly string[] = []
+    const spy = defineFeature({
+      id: 'spy',
+      dock: {
+        order: 99,
+        Dock: () => {
+          const { state } = useRoomContext()
+          if (state.pending.length > 0)
+            waiting = state.pending.map((entry) => entry.traceparent.split('-')[1]!)
+          return null
+        },
+      },
+    })
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: '198.51.100.24',
+      profile: 'Ann',
+      features: [...FEATURES, spy],
+    })
+    const before = records(ann).length
+    await world.cut()
+    await world.advance(5_000)
+    await ann.click(handCard(ann, '5'))
+    await ann.click(handCard(ann, '8'))
+    const [first, newest] = waiting
+    expect(newest).toMatch(/^[0-9a-f]{32}$/)
+    expect(newest).not.toBe(first!)
+    world.restore()
+    await world.advance(60_000)
+
+    expect(
+      records(ann)
+        .slice(before)
+        .map((record) => [record.attributes[ATTR.CONNECTION_TO], record.traceId]),
+    ).toEqual([
+      ['reconnecting', undefined],
+      ['live', newest],
+    ])
     await ann.unmount()
   })
 
