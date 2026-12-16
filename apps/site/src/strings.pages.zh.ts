@@ -82,11 +82,11 @@ export const page: PageWords = {
     },
     domain: {
       heading: '使用自己的域名',
-      text: '端口只在本机发布。要让其他机器访问，请在前面放一个反向代理，或在 `.env` 中设置 `FPP_BIND=0.0.0.0`。然后把 `ALLOWED_ORIGINS` 设为大家输入的地址，例如 `https://poker.example.com`：房间会拒绝来源不在列表中的浏览器。如果代理在某个请求头里写入客户端地址，请把该请求头名称填入 `CLIENT_IP_HEADER`。',
+      text: '端口只在本机发布。要让其他机器访问，请在前面放一个反向代理，或把 `FPP_BIND=0.0.0.0` 写入 `.env`。然后把 `ALLOWED_ORIGINS` 设为大家输入的地址，例如 `https://poker.example.com`：房间会拒绝来源不在列表中的浏览器。如果代理在某个请求头里写入客户端地址，请把该请求头名称填入 `CLIENT_IP_HEADER`。',
     },
     update: {
       heading: '更新',
-      text: '镜像是 `ghcr.io/jkrumm/free-planning-poker`。`latest` 是主分支最新构建，`9.0.0` 这类是发布版本，`sha-` 后接提交号前七位则对应某个提交。在 `.env` 中设置 `FPP_IMAGE` 可固定在其中一个。新容器启动时会迁移数据库。',
+      text: '镜像是 `ghcr.io/jkrumm/free-planning-poker`。`latest` 是主分支最新构建，`9.0.0` 这类是发布版本，`sha-` 后接提交号前七位则对应某个提交。把 `FPP_IMAGE` 写入 `.env` 即可固定在其中一个。新容器启动时会迁移数据库。',
     },
     backup: {
       heading: '备份与恢复',
