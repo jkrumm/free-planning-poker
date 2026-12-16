@@ -8,6 +8,7 @@
 import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { LANDING_LANGUAGES } from '../src/data/landing-languages.ts'
 import { landing } from '../src/strings.landing.en.ts'
 import { outputRoot, readText, realOutputs } from './output.ts'
 
@@ -112,6 +113,43 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
     expect(game).toContain('data-step="voting"')
     expect(game.match(/data-testid="card"/g)?.length).toBeGreaterThanOrEqual(9)
     expect(game).toContain(`href="${landing.game.start.href}"`)
+  })
+
+  test('the bento: twelve tiles under the pointer light, claiming only what v9 ships', async () => {
+    const html = await readText(outputRoot(output), 'index.html')
+    const start = html.search(/<astro-island\b[^>]*component-url="\/_astro\/spotlight\./)
+    expect(start).toBeGreaterThan(-1)
+    const bento = html.slice(start, html.indexOf('id="privacy"'))
+    expect([...bento.matchAll(/data-tile="([a-z]+)"/g)].map((m) => m[1])).toEqual([
+      'result',
+      'phone',
+      'tracker',
+      'reactions',
+      'lock',
+      'decks',
+      'more',
+      'more',
+      'more',
+      'more',
+      'more',
+      'languages',
+    ])
+    const text = textOf(bento)
+    const { tracker, lock, decks } = landing.features
+    const titles = [...Object.values(tiles), ...more].map((tile) => tile.title)
+    for (const words of [...titles, tracker.note, lock.label, ...decks.names])
+      expect(text, words).toContain(words)
+    for (const gone of ['Vote again', 'Sound on reveal', 'write back', 'writes back', 'synced'])
+      expect(text).not.toContain(gone)
+    const tile = (name: string) =>
+      new RegExp(`data-tile="${name}"[\\s\\S]*?</article>`).exec(bento)?.[0] ?? ''
+    expect(tile('tracker')).toContain('href="/docs/topics"')
+    // The six languages in their own scripts, with no link: a draft translation has no production page.
+    const names = [...tile('languages').matchAll(/<li\b[^>]*\blang="([^"]+)"[^>]*>([^<]+)</g)]
+    expect(names.map((m) => [m[1], m[2]?.trim()])).toEqual(
+      LANDING_LANGUAGES.map((language) => [language.tag, language.name]),
+    )
+    expect(tile('languages')).not.toContain('href')
   })
 
   test("the result shot draws the card alone, and the phone's game sits inside the phone frame", async () => {
