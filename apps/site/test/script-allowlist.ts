@@ -33,6 +33,12 @@ const islandChunks = [
   'react-dom',
   // basalt-ui's motion chunk, pulled in by its chart islands.
   'motion',
+  // The card head's control slot (`filterSlot`), which the history's metric tabs and the retention switch are drawn
+  // through: its renderers, the popups they can open and the calendar it loads lazily for a date control.
+  'filter-slot',
+  'filter-set-census',
+  'popup-position',
+  'calendar',
 ].map((name) => ({
   match: `_astro/${name}.`,
   reason: `v9-site-stats: a file of the statistics islands (${name}), imported when an island scrolls into view.`,
