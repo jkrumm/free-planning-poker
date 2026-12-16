@@ -5,8 +5,8 @@ import { allOutputs, listFiles, outputRoot, readText, realOutputs, type Output }
 // Every article (the guide and each entry): the byline under its h1 (and its lead, where it has one), and "On this page" at
 // four or more h2.
 
-// The guide and each entry. /data is a report with its own dates, and the documentation's search page is no entry.
-const articlePage = /^(?:guide|(?:guides|glossary|vs|blog|docs)\/(?!search\.)[^/]+)\.html$/
+// The guide and each entry. /data is a report with its own dates.
+const articlePage = /^(?:guide|(?:guides|glossary|vs|blog|docs)\/[^/]+)\.html$/
 
 /** The article pages of a build, by file, with the article's HTML. */
 async function articlesOf(output: Output): Promise<[file: string, article: string][]> {
