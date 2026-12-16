@@ -37,6 +37,10 @@ describe.each(fixtureOutputs)('statistics page from the fixture snapshot, build 
         weekChange(weekOverWeek.current[metric], weekOverWeek.previous[metric]) as string,
         format.number(weekOverWeek.previous[metric] as number),
       ]),
+      // The percents of the fixture's week, written out so the helper does not grade itself.
+      '+13%',
+      '−4%',
+      '+10%',
       // The tables card: the most at once this week, its percent, and the tables open now.
       'Most tables at once this week',
       format.number(peaks.current),
