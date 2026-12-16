@@ -40,6 +40,25 @@ describe.each(realOutputs)('documentation, build %s', (output) => {
     }
   })
 
+  test('the index is grouped', async () => {
+    const index = await readText(root, 'docs.html')
+    const main = /<main[^>]*>([\s\S]*)<\/main>/.exec(index)?.[1] ?? ''
+    const orderOf = (slug: string) =>
+      Number(/^order: (\d+)$/m.exec(readFileSync(join(content, `${slug}.md`), 'utf8'))?.[1])
+    const [first] = slugs.toSorted((a, b) => orderOf(a) - orderOf(b))
+    expect(index.match(/<h1[\s>]/g)).toHaveLength(1)
+    const groups = [...main.matchAll(/<section\b[^>]*>([\s\S]*?)<\/section>/g)].map(
+      (match) => match[1] ?? '',
+    )
+    expect(groups).toHaveLength(4)
+    for (const group of groups) expect(group.match(/<h2 id="group-/g)).toHaveLength(1)
+    for (const slug of slugs) expect(main.split(`href="/docs/${slug}"`).length - 1, slug).toBe(1)
+    const card = main.slice(0, main.indexOf('<section'))
+    expect(card).toContain(`href="/docs/${first}"`)
+    expect(index).not.toContain('noindex')
+    expect(existsSync(join(root, 'lab/docs.html'))).toBe(false)
+  })
+
   test("the section navigation beside a page stays out of the search, so a page is not found by another page's title", async () => {
     for (const slug of slugs) {
       const html = await readText(root, `docs/${slug}.html`)

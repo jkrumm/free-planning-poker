@@ -6,7 +6,7 @@ describe('the lab challengers', () => {
     expect(labPaths('production')).toEqual([])
   })
 
-  test('the beta build has challengers A and B and the documentation index at /lab/a, /lab/b and /lab/docs', () => {
-    expect(labPaths('beta').map((path) => path.params.variant)).toEqual(['a', 'b', 'docs'])
+  test('the beta build has challengers A and B at /lab/a and /lab/b', () => {
+    expect(labPaths('beta').map((path) => path.params.variant)).toEqual(['a', 'b'])
   })
 })
