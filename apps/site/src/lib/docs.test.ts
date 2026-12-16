@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { docsIndex } from '../strings.docs-index.ts'
 import { inReadingOrder, neighbours, searchId } from './docs.ts'
 import { parseFrontmatter } from './frontmatter.ts'
 
@@ -29,6 +30,12 @@ describe('the documentation covers the room', () => {
     const ids = pages.map((page) => page.id)
     expect(ids).toContain('getting-started')
     expect(ids).toContain('table')
+  })
+
+  test('every page the index puts in a group exists', () => {
+    const ids = new Set(pages.map((page) => page.id))
+    const missing = docsIndex.groups.flatMap((group) => group.pages.filter((id) => !ids.has(id)))
+    expect(missing).toEqual([])
   })
 
   test('no page takes the search page’s address', () => {
