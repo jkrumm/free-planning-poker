@@ -76,7 +76,7 @@ Olhe para isso depois de duas ou três sessões e faça duas perguntas:
 
 Uma rodada curta não é o objetivo. O objetivo é uma estimativa em que o time confie, alcançada sem desperdiçar a manhã de ninguém. Se o item mais demorado do dia também revelou o maior risco, foi um tempo bem gasto.
 
-Para ver o método do começo ao fim, leia o [guia de Planning Poker](/guide).
+Para ver o método do começo ao fim, leia o [guia de Planning Poker](/pt-br/guide).
 
 ## Fontes
 

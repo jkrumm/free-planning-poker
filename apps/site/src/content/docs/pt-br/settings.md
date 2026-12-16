@@ -39,8 +39,8 @@ Seu **nome** fica salvo neste aparelho e aparece no seu lugar.
 ## Este aparelho
 
 - **Som:** sons curtos para uma carta, a revelação, o consenso, uma cutucada e a chegada de alguém, além de dois bem discretos: outra pessoa votou e todos votaram.
-- **Esquema de cores** e **idioma:** veja [Claro e escuro](/docs/light-and-dark) e [Idiomas](/docs/languages).
+- **Esquema de cores** e **idioma:** veja [Claro e escuro](/pt-br/docs/light-and-dark) e [Idiomas](/pt-br/docs/languages).
 - **Modo calmo:** sem reações, sem confete, sem som e sem movimento.
 - **Vibração:** uma vibração curta quando sua carta chega à mesa. Não no iPhone.
-- **Avisos de entrada e saída:** ativados por padrão; uma [mensagem quando alguém entra, sai ou é removido](/docs/join-and-leave).
+- **Avisos de entrada e saída:** ativados por padrão; uma [mensagem quando alguém entra, sai ou é removido](/pt-br/docs/join-and-leave).
 - **Restaurar padrões:** volta som, modo calmo, vibração e avisos ao estado de um dispositivo novo, depois de uma pergunta de confirmação. As configurações da sala não mudam.
