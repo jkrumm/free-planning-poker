@@ -404,8 +404,8 @@
     position: relative;
     display: grid;
     place-items: center;
-    inline-size: calc(var(--basalt-space) * 24);
-    block-size: calc(var(--basalt-space) * 24);
+    inline-size: calc(var(--basalt-space) * 32);
+    block-size: calc(var(--basalt-space) * 32);
     border: calc(var(--basalt-space) * 2) solid var(--basalt-hairline);
     border-radius: 50%;
     font-family: var(--basalt-font-mono);
