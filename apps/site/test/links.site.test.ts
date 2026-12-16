@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { allOutputs, idsOf, listFiles, outputRoot, readText } from './output.ts'
+import { allOutputs, idsOf, listFiles, outputRoot, prefixOf, readText } from './output.ts'
 
 // The room app and the API are other apps behind the same origin; their links are not the site's to resolve.
 const notTheSite = /^\/(?:room|_room|api)(?:\/|$)/
@@ -13,15 +13,16 @@ function fileOf(path: string, files: Set<string>): string | undefined {
   return candidates.find((candidate) => files.has(candidate))
 }
 
-/** An entry's page. */
-const entryPage = /^(?:guides|glossary|vs|blog|docs)\/[^/]+\.html$/
+/** An entry's page, a translation under its language's folder. */
+const entryPage = /^(?:(?:de|es|fr|zh|pt-br)\/)?(?:guides|glossary|vs|blog|docs)\/[^/]+\.html$/
+const guidePage = /^(?:(?:de|es|fr|zh|pt-br)\/)?guide\.html$/
 
 // Production holds what is published; the beta builds hold the drafts too, so no draft arrives as an orphan.
 describe.each(allOutputs)('pillar and cluster links, build %s', (output) => {
-  test("every entry links the guide and is linked from another page's article", async () => {
+  test('every entry links the guide and is linked from another article of its own language', async () => {
     const root = outputRoot(output)
     const pages = (await listFiles(root)).filter(
-      (rel) => rel === 'guide.html' || entryPage.test(rel),
+      (rel) => guidePage.test(rel) || entryPage.test(rel),
     )
     const links = new Map<string, Set<string>>()
     for (const rel of pages) {
@@ -31,13 +32,31 @@ describe.each(allOutputs)('pillar and cluster links, build %s', (output) => {
         new Set([...article.matchAll(/\shref="(\/[^"#]*)/g)].map((match) => match[1] ?? '')),
       )
     }
-    const entries = pages.filter((rel) => rel !== 'guide.html')
+    const entries = pages.filter((rel) => entryPage.test(rel))
     expect(entries.length).toBeGreaterThan(0)
-    const noGuide = entries.filter((rel) => !links.get(rel)?.has('/guide'))
-    const orphans = entries.filter((rel) => {
-      const path = `/${rel.slice(0, -'.html'.length)}`
-      return ![...links].some(([from, hrefs]) => from !== rel && hrefs.has(path))
+    // Each language is its own cluster: its guide when the build has one, and links from its own pages only.
+    const noGuide = entries.filter((rel) => {
+      const prefix = prefixOf(rel)
+      const guide = prefix === undefined ? 'guide.html' : `${prefix}/guide.html`
+      return links.has(guide) && !links.get(rel)?.has(`/${guide.slice(0, -'.html'.length)}`)
     })
+    const orphans: string[] = []
+    for (const rel of entries) {
+      const prefix = prefixOf(rel)
+      const path = `/${rel.slice(0, -'.html'.length)}`
+      const fromArticle = [...links].some(
+        ([from, hrefs]) => from !== rel && prefixOf(from) === prefix && hrefs.has(path),
+      )
+      if (fromArticle) continue
+      // A translation with no guide yet has no pillar to link its entries; its section's index does.
+      const index = `${rel.slice(0, rel.lastIndexOf('/'))}.html`
+      if (
+        prefix === undefined ||
+        links.has(`${prefix}/guide.html`) ||
+        !(await readText(root, index)).includes(`href="${path}"`)
+      )
+        orphans.push(rel)
+    }
     expect({ noGuide, orphans }).toEqual({ noGuide: [], orphans: [] })
   })
 })
