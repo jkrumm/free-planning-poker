@@ -71,8 +71,7 @@ Remote Schätzen scheitert, wenn alle nebenbei anderes tun oder eine Person das 
 
 ## Zeitzonen
 
-Eine Live-Sitzung braucht eine Stunde, die alle schaffen. Gibt es keine, hilft auch ein gemeinsamer Raum nicht. Teilt das Schätzen nach Regionen auf, jedes Team bemisst seine eigenen Themen, oder lasst die Entwickler schriftlich im Tracker kommentieren und klärt es in der nächsten gemeinsamen Zeit. Beides ist besser als eine Sitzung, in der das halbe Team schläft.
-
+Eine Live-Sitzung braucht eine Stunde, die alle schaffen. Gibt es keine, hilft auch ein gemeinsamer Raum nicht. Teilt das Schätzen nach Regionen auf, jedes Team bemisst seine eigenen Themen, oder lasst die Entwickler schriftlich im Tracker kommentieren und klärt es in der nächsten gemeinsamen Zeit.
 ## Nach dem Call
 
 Die Zusammenfassung listet jedes Thema mit Endwert, Streuung, Rundenzahl und Dauer der Runden auf. Kopiere sie als Markdown oder exportiere sie als CSV und trag die Werte in deinen Tracker ein: Der Raum schreibt nichts dorthin zurück. Die Themen bleiben beim Raum, ein geparktes ist nächste Woche noch da.

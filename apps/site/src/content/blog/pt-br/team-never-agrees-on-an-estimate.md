@@ -75,7 +75,7 @@ O Free Planning Poker cuida do resto:
 - **Votar de novo** mantém o tópico e limpa as cartas.
 - O painel Análises mostra a parcela de rodadas com consenso e a dispersão típica.
 
-Acompanhe esses dois números por algumas sessões. Se eles não mudarem depois que as histórias de referência estiverem em uso, olhe para os tickets.
+Acompanhe esses dois números. Se não mudarem com as histórias de referência, olhe para os tickets.
 
 Para ver o método do começo ao fim, leia o [guia de Planning Poker](/pt-br/guide).
 

@@ -34,7 +34,7 @@ Mountain Goat Software define los puntos de historia como una unidad del esfuerz
 
 Los puntos no están desligados del tiempo. La misma página dice que el esfuerzo es cuestión de tiempo, de cuánto tardará algo en terminarse. Lo que un punto no es, es un número *fijo* de horas. Solo importan las proporciones: una historia de 2 es el doble de esfuerzo que una de 1, la haga quien la haga.
 
-Eso es lo que hace que la conversación funcione. Una persona con experiencia y otra recién llegada pueden discutir eternamente cuántas horas lleva una tarea, porque a cada una le lleva un tiempo distinto. Aun así pueden coincidir en que es más o menos el doble que el formulario de inicio de sesión.
+Una persona con experiencia y otra recién llegada pueden discutir eternamente cuántas horas lleva una tarea, porque a cada una le lleva un tiempo distinto. Aun así pueden coincidir en que es más o menos el doble que el formulario de inicio de sesión.
 
 ## Por qué una tasa de conversión lo rompe
 
@@ -80,7 +80,7 @@ Tómalo como prueba. Si tu equipo puede nombrar una decisión que cambió por un
 
 La baraja predeterminada de la sala es Fibonacci, junto a Fibonacci modificada, tallas de camiseta y potencias de dos. Si tu equipo estima en horas, define una baraja personalizada como `1 2 4 8 16 24 40`. Una baraja personalizada admite hasta 20 cartas, cada una un número o un nombre corto con su número.
 
-Cada carta tiene un número detrás, y la sala mide la distancia entre dos votos en posiciones de la baraja, no en números. El consenso y el casi consenso funcionan igual si las cartas dicen horas, puntos o tallas.
+La sala mide la distancia entre dos votos en posiciones de la baraja, no en números. El consenso y el casi consenso funcionan igual si las cartas dicen horas, puntos o tallas.
 
 La sala no calcula la velocidad ni convierte unidades. Al final, el resumen enumera cada tema con su valor final, para copiarlo como Markdown o exportarlo como CSV y llevarlo a tu gestor de tareas.
 
