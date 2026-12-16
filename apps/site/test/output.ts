@@ -33,6 +33,10 @@ export function readText(root: string, rel: string): Promise<string> {
   return readFile(join(root, rel), 'utf8')
 }
 
+/** The islands of a page as built markup. */
+export const islands = (html: string): string[] =>
+  [...html.matchAll(/<astro-island\b[\s\S]*?<\/astro-island>/gi)].map((m) => m[0])
+
 const entities: Record<string, string> = {
   '&amp;': '&',
   '&lt;': '<',
