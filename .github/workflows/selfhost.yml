@@ -158,6 +158,11 @@ jobs:
         if: github.event_name != 'pull_request'
         working-directory: ${{ runner.temp }}/site/free-planning-poker
         run: |
+          # `docker compose pull` asks the registry about every image, also one that .github/docker-mirror.sh pulled and tagged, and
+          # Docker Hub refuses this runner. An override, which compose reads beside compose.yml, names the mirror for postgres, so
+          # the page's commands run as written. CI only: the user's compose.yml and the page name Docker Hub's image.
+          postgres=$(docker compose config --format json | jq -er .services.postgres.image)
+          printf 'services:\n  postgres:\n    image: mirror.gcr.io/library/%s\n' "$postgres" > compose.override.yaml
           bash -euo pipefail "$RUNNER_TEMP/blocks/update.sh"
           curl -fsS --retry 30 --retry-delay 2 --retry-connrefused http://localhost:7740/api/health
 
