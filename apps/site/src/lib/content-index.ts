@@ -59,12 +59,15 @@ export function readEntryDate(file: string = join(pillarRoot, 'guide.md')): Date
 
 /** The pillar guide in each language that has a file, with its draft flag and its sitemap date. */
 export function readPillarIndex(root: string = pillarRoot): PillarFile[] {
-  return LANDING_LANGUAGES.flatMap(({ locale }) => {
+  const files = LANDING_LANGUAGES.flatMap(({ locale }) => {
     const file = locale === 'en' ? join(root, 'guide.md') : join(root, locale, 'guide.md')
     if (!existsSync(file)) return []
     const { fields } = parseFrontmatter(readFileSync(file, 'utf8'))
     return [{ locale, data: { draft: fields.draft === 'true', date: entryDate(fields, file) } }]
   })
+  // As with the sections: the translation of an English draft is a draft too.
+  if (!files.some((file) => file.locale === 'en' && file.data.draft)) return files
+  return files.map((file) => ({ ...file, data: { ...file.data, draft: true } }))
 }
 
 function entryDate(fields: Record<string, string>, file: string): Date {
