@@ -1,8 +1,7 @@
-import type { BoxSlot } from 'basalt-ui'
+import { useControl, type BoxSlot } from 'basalt-ui'
 import { CartesianChart, ChartCard } from 'basalt-ui/charts'
 import { filterSlot, spec, useLocalControl } from 'basalt-ui/controls'
 import { statsStrings as words } from '../../strings.stats.en.ts'
-import { useControlValue } from './card-control.ts'
 import { useHistory, type HistoryState } from './live.ts'
 import { format, retentionRows, type RetentionRow } from './model.ts'
 import { roomsColor, seriesColor } from './series.ts'
@@ -60,7 +59,7 @@ const retentionChart =
 export function Retention() {
   const { state, retry } = useHistory()
   const control = useLocalControl(true, { key: 'reduce', kind: 'boolean' })
-  const reduced = useControlValue(control)
+  const [reduced] = useControl(control)
   const ready = state.status === 'ready'
   const rows = ready ? retentionRows(state.history.days, reduced) : []
   return (
