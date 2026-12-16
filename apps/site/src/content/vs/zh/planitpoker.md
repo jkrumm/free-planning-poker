@@ -4,7 +4,7 @@ description: "PlanITpoker 免费版限 7 人，更多人需每月 20 美元。Fr
 published: 2026-11-22
 updated: 2026-12-16
 checked: 2026-12-11
-verdict: "团队 8 到 30 人、不想花钱，用 Free Planning Poker；团队不到 7 人、需要从 Jira XML 导入，或者需要人数不限的房间且愿意付费，选 PlanITpoker。"
+verdict: "团队 8 到 30 人、不想花钱，用 Free Planning Poker；团队不超过 7 人、需要从 Jira XML 导入，或者需要人数不限的房间且愿意付费，选 PlanITpoker。"
 tool:
   name: "PlanITpoker"
   url: "https://planitpoker.com/"
@@ -94,4 +94,4 @@ questions:
 
 ## 该选哪个
 
-团队不到 7 人、需要从 Jira XML 导入，或者需要人数不限的房间且愿意付费，就选 PlanITpoker。8 到 30 人、不想花钱，就选 Free Planning Poker。
+团队不超过 7 人、需要从 Jira XML 导入，或者需要人数不限的房间且愿意付费，就选 PlanITpoker。8 到 30 人、不想花钱，就选 Free Planning Poker。
