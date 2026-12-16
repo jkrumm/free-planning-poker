@@ -48,6 +48,7 @@ export function Cards({ snapshot }: { snapshot: CardsSnapshot }) {
             headingLevel={2}
             title={deck.text}
             subtitle={words.cards.sub}
+            height="short"
             chart={cardsChart(deck)}
           />
         ))}

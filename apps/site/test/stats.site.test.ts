@@ -124,6 +124,37 @@ describe.each(fixtureOutputs)('retention on the statistics page, build %s', (out
 })
 
 describe.each(fixtureOutputs)('cohorts on the statistics page, build %s', (output) => {
+  test('the islands follow one order: history, votes per card, retention, cohorts, rounds by weekday and hour', async () => {
+    const text = textOf(
+      (await readText(outputRoot(output), 'analytics.html')).replace(
+        /<(script|style)[\s\S]*?<\/\1>/g,
+        ' ',
+      ),
+    )
+    const order = [
+      'History',
+      'Votes per card, all time',
+      'Returning users and rooms',
+      'Users still voting',
+      'Rounds by weekday and hour',
+    ].map((title) => text.indexOf(title))
+    expect(order.every((index) => index >= 0)).toBe(true)
+    expect(order).toEqual(order.toSorted((a, b) => a - b))
+  })
+
+  test('the cohort grid and the hour chart say what they show in one plain line', async () => {
+    const text = textOf(
+      (await readText(outputRoot(output), 'analytics.html')).replace(
+        /<(script|style)[\s\S]*?<\/\1>/g,
+        ' ',
+      ),
+    )
+    expect(text).toContain(
+      'Of the people who first voted in a month, the share who voted again 1, 2 and up to 12 months later.',
+    )
+    expect(text).toContain('Hours are UTC; the voter’s own time zone is not recorded.')
+  })
+
   test('the cohort island is in the HTML as a loading card after the retention, with no figure of its own', async () => {
     const page = await readText(outputRoot(output), 'analytics.html')
     expect(page).toContain('data-stats="cohorts"')
@@ -132,7 +163,6 @@ describe.each(fixtureOutputs)('cohorts on the statistics page, build %s', (outpu
     expect(text.indexOf('Users still voting')).toBeGreaterThan(
       text.indexOf('Returning users and rooms'),
     )
-    expect(text.indexOf('Users still voting')).toBeLessThan(text.indexOf('Votes per card'))
   })
 })
 
