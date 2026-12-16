@@ -11,9 +11,13 @@ import {
   type TestCluster,
   until,
 } from 'basalt-server/test'
-import { SpanKind, SpanStatusCode } from 'basalt-server/telemetry'
-import { createRoom, prepare, startApi } from '../api.ts'
+import { SpanKind, SpanStatusCode, withSpan } from 'basalt-server/telemetry'
+import { parseEnv } from '../../src/env.ts'
+import { createApiTelemetry } from '../../src/telemetry.ts'
+import { serveBun } from '../../src/ws/bun.transport.ts'
+import { composeApi, createRoom, prepare, startApi } from '../api.ts'
 import { join, ORIGIN, upgradeStatus } from '../contract/client.ts'
+import { ENV } from '../support.ts'
 
 let cluster: TestCluster
 
@@ -104,3 +108,52 @@ test('each upgrade leaves one server span with its status, and the address looku
     recording.stop()
   }
 }, 60_000)
+
+test('the socket opens outside its upgrade span: its later work is no part of it', async () => {
+  const recording = recordingTelemetry()
+  try {
+    const env = parseEnv({ ...ENV, DATABASE_URL: cluster.url, ALLOWED_ORIGINS: ORIGIN })
+    const api = await composeApi(env, { now: Date.now, telemetry: createApiTelemetry(env) })
+    const { clock } = api.options.ports
+    let armed = 0
+    const server = await serveBun({
+      ...api.options,
+      hostname: '127.0.0.1',
+      port: await freePort(),
+      ports: {
+        ...api.options.ports,
+        // The first socket arms the heartbeat from its open handler: a span made there shows what it runs in.
+        clock: {
+          ...clock,
+          schedule: (at, run) => {
+            armed += 1
+            void withSpan('probe', {}, () => undefined)
+            return clock.schedule(at, run)
+          },
+        },
+      },
+    })
+    try {
+      const slug = await createRoom({
+        http: (path, init) =>
+          fetch(`http://127.0.0.1:${server.port}/api${path}`, {
+            ...init,
+            headers: { 'content-type': 'application/json', origin: ORIGIN },
+          }),
+      } as Parameters<typeof createRoom>[0])
+      const before = armed
+      const { client } = await join(`ws://127.0.0.1:${server.port}/api/ws/${slug}`, { name: 'Ada' })
+      client.close()
+      expect(armed).toBeGreaterThan(before)
+      const probes = recording.spans.filter((span) => span.name === 'probe')
+      expect(probes.length).toBeGreaterThan(0)
+      const upgrade = recording.spans.find((span) => span.name === SPAN.UPGRADE)!
+      expect(probes.map((span) => span.parentSpanId)).not.toContain(upgrade.spanId)
+    } finally {
+      await server.stop()
+      await api.close()
+    }
+  } finally {
+    recording.stop()
+  }
+}, 30_000)

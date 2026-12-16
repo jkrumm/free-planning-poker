@@ -8,8 +8,11 @@ import {
   type RoomKey,
   type Transport,
 } from '@fpp/room-core/server'
+import { ATTR, SPAN } from '@fpp/telemetry/names'
 import type { ServerWebSocket } from 'bun'
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { drainListener, drainSockets } from 'basalt-server/lifecycle'
+import { SpanKind, SpanStatusCode, withSpan } from 'basalt-server/telemetry'
 import {
   admit,
   encode,
@@ -25,6 +28,12 @@ import {
 } from './edge.ts'
 
 type Data = { readonly id: ConnectionId; readonly room: RoomKey; readonly ip: string }
+
+/**
+ * The async context of this module's import, outside every span. Bun calls `open` from inside `upgrade`: upgraded from
+ * within the upgrade's span, what the socket starts there would hang under a span that has ended.
+ */
+const outside = AsyncLocalStorage.snapshot()
 
 export async function serveBun(options: RoomServerOptions): Promise<RoomServer> {
   const sockets = new Map<ConnectionId, ServerWebSocket<Data>>()
@@ -67,16 +76,37 @@ export async function serveBun(options: RoomServerOptions): Promise<RoomServer> 
         peers.set(request, bun.requestIP(incoming)?.address ?? '')
         return (await options.spa?.(request)) ?? http.handle(request)
       }
-      const admission = await admit(request, {
-        origins,
-        rooms: options.rooms,
-        clientIpHeader: options.clientIpHeader,
-        peer: bun.requestIP(incoming)?.address ?? '',
-      })
-      if (!admission.ok) return admission.response
-      const data: Data = { id: crypto.randomUUID(), room: admission.room, ip: admission.ip }
-      if (bun.upgrade(incoming, { data })) return undefined
-      return new Response('expected a WebSocket upgrade', { status: 426 })
+      // Elysia never sees this request, so its `requestSpan` does not either. The route is the pattern, never the path.
+      return withSpan(
+        SPAN.UPGRADE,
+        {
+          kind: SpanKind.SERVER,
+          attributes: { [ATTR.HTTP_METHOD]: 'GET', [ATTR.HTTP_ROUTE]: '/api/ws/:slug' },
+        },
+        async (span) => {
+          const answered = (status: number) => {
+            span.setAttribute(ATTR.HTTP_STATUS, status)
+            if (status >= 500) span.setStatus({ code: SpanStatusCode.ERROR })
+          }
+          const admission = await admit(request, {
+            origins,
+            rooms: options.rooms,
+            clientIpHeader: options.clientIpHeader,
+            peer: bun.requestIP(incoming)?.address ?? '',
+          })
+          if (!admission.ok) {
+            answered(admission.response.status)
+            return admission.response
+          }
+          const data: Data = { id: crypto.randomUUID(), room: admission.room, ip: admission.ip }
+          if (outside(() => bun.upgrade(incoming, { data }))) {
+            answered(101)
+            return undefined
+          }
+          answered(426)
+          return new Response('expected a WebSocket upgrade', { status: 426 })
+        },
+      )
     },
     websocket: {
       ...SOCKET_OPTIONS,
