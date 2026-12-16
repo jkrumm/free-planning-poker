@@ -307,3 +307,99 @@ test('one landing_cta per click, with where it was and which way it took', async
     },
   )
 })
+
+test.describe('the stage', () => {
+  const box = (selector: string, page: Page) =>
+    page.locator(selector).evaluateAll((elements) =>
+      elements
+        .map((element) => element.getBoundingClientRect())
+        .filter((rect) => rect.width > 0 && rect.height > 0)
+        .map(({ left, right, top, bottom }) => ({ left, right, top, bottom })),
+    )
+
+  // Reduced motion stills the drifting cards, and hides a shot's play button, which stands beside the picture.
+  const open = async (
+    page: Page,
+    width: number,
+    height: number,
+    motion: 'reduce' | 'no-preference' = 'reduce',
+  ) => {
+    await page.setViewportSize({ width, height })
+    await page.emulateMedia({ reducedMotion: motion })
+    await serve(page, away)
+    await page.goto(`${origin}/`)
+  }
+
+  test('a picture stays inside its tile', async ({ page }) => {
+    await open(page, 390, 844, 'no-preference')
+    const tiles = await box('[data-tile]', page)
+    for (const tile of tiles) {
+      expect(Math.abs(tile.left - tiles[0]!.left)).toBeLessThanOrEqual(1)
+      expect(Math.abs(tile.right - tiles[0]!.right)).toBeLessThanOrEqual(1)
+    }
+    // The design size's box and the zoomed drawing in it: the first can be right while the second hangs out.
+    const spills = await page.locator('[data-tile] [data-size]').evaluateAll((sizes) =>
+      sizes.flatMap((size) => {
+        const tile = size.closest('[data-tile]')!.getBoundingClientRect()
+        return [size, size.firstElementChild!]
+          .map((element) => element.getBoundingClientRect())
+          .filter((rect) => rect.width > 0 && rect.height > 0)
+          .filter((rect) => rect.left < tile.left - 1 || rect.right > tile.right + 1)
+          .map((rect) => ({ left: rect.left, right: rect.right, tile: [tile.left, tile.right] }))
+      }),
+    )
+    expect(spills).toEqual([])
+
+    await page.setViewportSize({ width: 1440, height: 900 })
+    const [result] = await box('[data-tile="result"]', page)
+    const [phone] = await box('[data-tile="phone"]', page)
+    expect(Math.abs(result!.top - phone!.top)).toBeLessThanOrEqual(1)
+  })
+
+  test('the demo table has one frame', async ({ page }) => {
+    for (const [width, height] of [
+      [390, 844],
+      [1440, 900],
+    ] as const) {
+      await open(page, width, height)
+      const frame = await page.locator('[data-hero]').evaluate((element) => {
+        const style = getComputedStyle(element)
+        return [style.borderTopWidth, style.paddingTop, style.backgroundColor]
+      })
+      expect(frame).toEqual(['0px', '0px', 'rgba(0, 0, 0, 0)'])
+    }
+  })
+
+  test('no card hangs behind the headline, and the phone table is tall', async ({ page }) => {
+    for (const [width, height] of [
+      [1024, 768],
+      [1440, 900],
+      [1920, 1080],
+    ] as const) {
+      await open(page, width, height)
+      const cards = await box('[data-deck="stage"] li', page)
+      expect(cards).toHaveLength(5)
+      const words = [...(await box('h1', page)), ...(await box('h1 + p', page))]
+      expect(words).toHaveLength(2)
+      const hits = cards.filter((card) =>
+        words.some(
+          (word) =>
+            card.left < word.right &&
+            card.right > word.left &&
+            card.top < word.bottom &&
+            card.bottom > word.top,
+        ),
+      )
+      expect(hits).toEqual([])
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+      ).toBe(0)
+    }
+    await open(page, 390, 844)
+    expect(await box('[data-deck="stage"] li', page)).toEqual([])
+    const [table] = await box('[data-hero] [data-size="tall"]', page)
+    expect((table!.bottom - table!.top) / (table!.right - table!.left)).toBeGreaterThanOrEqual(1.6)
+  })
+})
