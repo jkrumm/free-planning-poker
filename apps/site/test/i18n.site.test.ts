@@ -143,17 +143,14 @@ describe.each(translations)('the beta page in $tag', (language) => {
     expect(visibleText(html)).toContain(landingStrings[language.locale].chrome.draftLine)
   })
 
-  test('holds valid structured data in its language, and its questions as text', async () => {
+  test('holds valid structured data in its language', async () => {
     const html = await read()
     expect(schemaProblems(html)).toEqual([])
     const blocks = jsonLdBlocks(html)
     expect(
       blocks.map((block) => String(block['@type'])).toSorted((a, b) => a.localeCompare(b)),
-    ).toEqual(['FAQPage', 'Organization', 'SoftwareApplication', 'WebSite'])
-    for (const block of blocks.filter((block) => block['@type'] !== 'FAQPage'))
-      expect(block.description).toBe(words.description)
-    const faq = blocks.find((block) => block['@type'] === 'FAQPage')
-    expect((faq?.mainEntity as unknown[] | undefined)?.length).toBe(words.questions.length)
+    ).toEqual(['Organization', 'SoftwareApplication', 'WebSite'])
+    for (const block of blocks) expect(block.description).toBe(words.description)
   })
 })
 
