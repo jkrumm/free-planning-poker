@@ -232,6 +232,21 @@ describe.each(['beta', 'fixture-beta'] as const)('the %s build', (output) => {
   })
 })
 
+// The answer is derived from the build (lib/docs-languages.ts), so it cannot contradict a published translation.
+test('the languages page says which languages its build has the documentation in', async () => {
+  const production = await readText(outputRoot('production'), 'docs/languages.html')
+  expect(visibleText(production)).toContain('No. The documentation is in English.')
+  const beta = await readText(outputRoot('beta'), 'docs/languages.html')
+  expect(visibleText(beta)).toMatch(/Yes\. The documentation is also in [^.]*German/)
+  for (const html of [production, beta]) expect(html).not.toContain('{documentationLanguages}')
+})
+
+test('a translation of an English draft is not built in production, even with German published', async () => {
+  const page = 'de/guides/draft-guide.html'
+  expect(await listFiles(outputRoot('fixture-production'))).not.toContain(page)
+  expect(await listFiles(outputRoot('fixture-beta'))).toContain(page)
+})
+
 test('German is a draft in the real production build, which has no folder for it', async () => {
   expect(german?.content.draft).toBe(true)
   expect(
