@@ -17,7 +17,6 @@ import { inputVariants } from 'basalt-ui/ui/input'
 import { createFormat } from 'basalt-ui'
 import { DECKS } from '@fpp/room-core/types'
 import { landingMessages } from './catalogue.ts'
-import Chip from './chip.astro'
 import { demoFrames, gameTopics } from './frames.ts'
 import { Game } from './game.tsx'
 import { formatMessage } from './icu.ts'
@@ -86,7 +85,7 @@ const DECK = ['1', '2', '3', '5', '8', '13', '21', '?'] as const
   <SiteBand tone="night" className={h.band}>
   <section class={h.stage} aria-labelledby="hero-title">
     <div class={h.heroChip} aria-hidden="true">
-      <Chip class={h.chip} />
+      <span class={h.chip}></span>
     </div>
     <div class={h.heroCopy}>
       <h1 id="hero-title" class={h.title}>{words.hero.title}</h1>
@@ -329,7 +328,7 @@ const DECK = ['1', '2', '3', '5', '8', '13', '21', '?'] as const
   </ul>
   <div data-cta="footer">
     <section class={h.close} aria-labelledby="close-title">
-      <Chip class={h.chipSmall} />
+      <span class={h.chipSmall} aria-hidden="true"></span>
       <h2 id="close-title" class={h.h2}>{words.close.title}</h2>
       <p class={h.sub}>{words.close.text}</p>
       <a href={words.start.href} class={buttonVariants({ variant: 'primary', size: 'md' })} data-density="comfortable">{words.start.text}</a>
