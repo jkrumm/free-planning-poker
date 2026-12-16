@@ -6,6 +6,7 @@
  * lands in the last one, so a new page is never lost.
  */
 import type { CollectionEntry } from 'astro:content'
+import { Prose } from 'basalt-ui/static'
 import SearchForm from './search-form.astro'
 import Base from '../../layouts/base.astro'
 import { docsIndex as words } from '../../strings.docs-index.ts'
@@ -37,11 +38,11 @@ const ICONS: Record<string, string[]> = {
 }
 ---
 
-<Base title={words.title} description={words.description}>
+<Base title={words.title} description={words.description} article>
   <div class={s.page}>
     <header class={s.head}>
       <h1 class={s.title}>{words.title}</h1>
-      <p class={s.lead}>{words.lead}</p>
+      <Prose className={s.lead}>{words.lead}</Prose>
       <div class={s.search}><SearchForm /></div>
     </header>
 
@@ -85,6 +86,8 @@ const ICONS: Record<string, string[]> = {
       ))}
     </div>
 
-    <p class={s.foot}><a href={words.contributorsHref}>{words.contributors}</a></p>
+    <Prose className={s.foot}>
+      <a href={words.contributorsHref}>{words.contributors}</a>
+    </Prose>
   </div>
 </Base>

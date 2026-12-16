@@ -89,6 +89,7 @@
 .groups {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-items: start;
   gap: calc(var(--basalt-space) * 6);
 }
 
