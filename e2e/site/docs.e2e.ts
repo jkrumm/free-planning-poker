@@ -1,6 +1,6 @@
 /**
- * The documentation search in a browser: the script loads on the search page only, reads Pagefind's index of this build
- * and lists what matches. The beta build, which holds the real pages.
+ * The header's search in a browser: nothing of Pagefind is asked for until a reader reaches for the palette, its
+ * shortcut opens it, and it finds a page of the index by a word of its text. The beta build, which holds the real pages.
  */
 import { expect, test } from '@playwright/test'
 import { origin, serve } from './serve.ts'
@@ -8,35 +8,28 @@ import { origin, serve } from './serve.ts'
 const none = async () => {}
 const isSearch = (path: string) => path.startsWith('/pagefind/')
 
-test('a documentation page asks for nothing of the search until its form is sent', async ({
+test('the header palette opens by its shortcut, finds a blog post by a word of it and opens it', async ({
   page,
 }) => {
   const asked = await serve(page, none, 'beta')
   await page.goto(`${origin}/docs/getting-started`)
+  await page.waitForLoadState('networkidle')
+  // The shortcut belongs to the island, which hydrates when the page is idle.
+  await expect(page.locator('header astro-island[ssr]')).toHaveCount(0)
   expect(asked.filter(isSearch)).toEqual([])
 
-  await page.getByRole('searchbox').fill('spectator')
-  await page.getByRole('searchbox').press('Enter')
+  await page.keyboard.press('ControlOrMeta+k')
+  const palette = page.getByRole('dialog', { name: 'Search' })
+  const field = palette.getByRole('combobox')
+  await expect(field).toBeFocused()
+  // A word only that post holds.
+  await field.fill('unprepared')
+  await palette.getByRole('button', { name: 'Blog' }).click()
+  const hit = palette.getByRole('option')
+  await expect(hit).toHaveCount(1)
+  await expect(hit).toContainText('What to do when the team never agrees on an estimate')
 
-  await expect(page).toHaveURL(`${origin}/docs/search?q=spectator`)
-  await expect(page.locator('[data-search-results] a[href="/docs/table"]')).toBeVisible()
-})
-
-test('the results follow what is typed, and say when nothing matches', async ({ page }) => {
-  await serve(page, none, 'beta')
-  await page.goto(`${origin}/docs/search`)
-
-  await page.getByRole('searchbox').fill('password')
-  await expect(page.locator('[data-search-results] a[href="/docs/invite-and-lock"]')).toBeVisible()
-
-  // A word the guides and posts use far more than the documentation: this page lists documentation only.
-  await page.getByRole('searchbox').fill('estimate')
-  const links = page.locator('[data-search-results] a')
-  await expect(links.first()).toHaveAttribute('href', /^\/docs\//)
-  await expect(page.locator('[data-search-results] a:not([href^="/docs/"])')).toHaveCount(0)
-
-  // Pagefind falls back to shorter beginnings of a word, so a script no page is written in.
-  await page.getByRole('searchbox').fill('жжжж')
-  await expect(page.locator('[data-search-status]')).toHaveText('No page matches.')
-  await expect(page.locator('[data-search-results] li')).toHaveCount(0)
+  await field.press('Enter')
+  // Pagefind names the built file; the edge answers it with a redirect to the clean address.
+  await expect(page).toHaveURL(/\/blog\/team-never-agrees-on-an-estimate(\.html)?$/)
 })

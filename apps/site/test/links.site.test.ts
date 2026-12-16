@@ -13,7 +13,7 @@ function fileOf(path: string, files: Set<string>): string | undefined {
   return candidates.find((candidate) => files.has(candidate))
 }
 
-/** An entry's page (the documentation's search page is none). */
+/** An entry's page. */
 const entryPage = /^(?:guides|glossary|vs|blog|docs)\/[^/]+\.html$/
 
 // Production holds what is published; the beta builds hold the drafts too, so no draft arrives as an orphan.
@@ -21,7 +21,7 @@ describe.each(allOutputs)('pillar and cluster links, build %s', (output) => {
   test("every entry links the guide and is linked from another page's article", async () => {
     const root = outputRoot(output)
     const pages = (await listFiles(root)).filter(
-      (rel) => rel === 'guide.html' || (entryPage.test(rel) && rel !== 'docs/search.html'),
+      (rel) => rel === 'guide.html' || entryPage.test(rel),
     )
     const links = new Map<string, Set<string>>()
     for (const rel of pages) {
