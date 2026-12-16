@@ -9,7 +9,7 @@ questions:
   - question: Müssen wir uns auf eine Zahl einigen?
     answer: "Nein. Die Agile Alliance warnt, dass Einigkeit als Pflicht die Information einer großen Streuung auslöschen kann. Das Team braucht einen Wert, mit dem es für die Entscheidung leben kann, oder eine offene Frage, die zuerst zu klären ist."
   - question: Sollten wir die Stimmen mitteln?
-    answer: "Lieber nicht. Mountain Goat Software rät zu einer weiteren Runde und dann zur Frage, wer eine vorgeschlagene Zahl mittragen kann. Will ein Team rechnen, empfiehlt es den Median statt des Mittelwerts."
+    answer: "Lieber nicht. Mountain Goat Software rät zu einer weiteren Runde und dann zur Frage, wer eine vorgeschlagene Zahl mittragen kann. Will ein Team rechnen, empfiehlt es den Median statt des Durchschnitts."
   - question: Was machen wir mit einem Thema, bei dem sich niemand einigt?
     answer: "Parkt es mit schriftlicher offener Frage, teilt es oder lasst den Product Owner entscheiden, was dazugehört. James Grennings Papier erlaubt auch die niedrige Schätzung."
   - question: Warum sind wir bei fast jedem Thema uneinig?
@@ -30,7 +30,7 @@ Sagt eure Retrospektive „Wir sind nie einig“, zählt zuerst nach. Bei wie vi
 
 **Nennt die Annahme.** Fragt: Was müsste wahr sein für eine 3, was für eine 13? Genau das schlägt Mountain Goat Software vor ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/getting-better-story-point-estimates)). Die Antworten sind meist prüfbare Fakten.
 
-**Stimmt noch einmal ab.** Es ist die zweite oder dritte Abstimmung zum Thema und die letzte. Liegen die Karten noch auseinander, schlag einen Wert vor und frage, ob alle ihn mittragen. Mittragen ist schwächer als zustimmen: Die Bedenken wurden gehört, und die Zahl reicht für die Entscheidung. Mountain Goat Software zieht das dem Mitteln vor. Besteht ein Team auf einer Formel, schlage der Median den Mittelwert ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/dont-average-during-planning-poker)).
+**Stimmt noch einmal ab.** Es ist die zweite oder dritte Abstimmung zum Thema und die letzte. Liegen die Karten noch auseinander, schlag einen Wert vor und frage, ob alle ihn mittragen. Mittragen ist schwächer als zustimmen: Die Bedenken wurden gehört, und die Zahl reicht für die Entscheidung. Mountain Goat Software zieht das dem Mitteln vor. Besteht ein Team auf einer Formel, schlage der Median den Durchschnitt ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/dont-average-during-planning-poker)).
 
 **Oder parkt es.** Grennings ursprüngliches Papier sieht das gelassen: Ohne Einigkeit macht euch keinen Kopf, es ist eine Story von vielen. Verschiebt oder teilt sie oder nehmt die niedrige Schätzung ([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)). Bei allem mit Termin würde ich die dritte Option lassen. Ein geparktes Thema mit schriftlicher Frage ist ehrlich. Eine Zahl, die niemand glaubt, landet in einem Plan.
 

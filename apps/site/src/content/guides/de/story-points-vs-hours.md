@@ -1,5 +1,5 @@
 ---
-title: "Aufwandsschätzung: Storypoints oder Stunden?"
+title: "Story Points schätzen oder in Stunden? Aufwandsschätzung"
 description: "Backlog in Storypoints schätzen, Termine und Abrechnung in Stunden, nie mit festem Faktor umrechnen. Warum, und was du stattdessen tust."
 published: 2026-12-09
 figure: result
