@@ -38,6 +38,21 @@ describe('the documentation covers the room', () => {
     expect(missing).toEqual([])
   })
 
+  test("every language's index has the groups and slugs of the English one", async () => {
+    const srcDir = join(import.meta.dir, '..')
+    const files = readdirSync(srcDir).filter((name) =>
+      /^strings\.docs-index\.[a-z-]+\.ts$/.test(name),
+    )
+    expect(files.length).toBeGreaterThan(0)
+    const shape = (index: {
+      groups: readonly { id: string; icon: string; pages: readonly string[] }[]
+    }) => index.groups.map(({ id, icon, pages }) => ({ id, icon, pages }))
+    for (const name of files) {
+      const { words } = (await import(join(srcDir, name))) as { words: typeof docsIndex }
+      expect(shape(words), name).toEqual(shape(docsIndex))
+    }
+  })
+
   test('every page has a place of its own in the reading order', () => {
     const orders = pages.map((page) => page.fields.order)
     expect(orders).not.toContain(undefined)

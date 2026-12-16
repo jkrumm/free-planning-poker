@@ -26,7 +26,7 @@ const order: readonly string[] = guideClusters
 const rank = (id: string) => order.indexOf(id) + 1 || order.length + 1
 const ordered: { slug: string; data: { title: string } }[] =
   section === 'docs'
-    ? inReadingOrder(await sectionEntries('docs', locale))
+    ? inReadingOrder(await sectionEntries('docs', locale), tag)
     : section === 'guides'
       ? (await sectionEntries('guides', locale)).toSorted((a, b) => rank(a.slug) - rank(b.slug))
       : section === 'glossary'
