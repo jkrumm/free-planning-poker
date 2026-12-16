@@ -23,8 +23,8 @@ export const prefixOf = (file: string): string | undefined =>
   new RegExp(`^(${locales})(?:/|\\.html$)`).exec(file)?.[1]
 
 /**
- * Whether a footer links the English-form `href` ('/contact'): as it is, or, on a page under a language prefix, as the
- * page of that language when this build has the file (files: the build's listFiles).
+ * Whether a footer links the English-form `href` ('/contact', '/imprint#license'): as it is, or, on a page under a language
+ * prefix, as the page of that language when this build has the file (files: the build's listFiles).
  */
 export function linksPage(
   footer: string,
@@ -36,7 +36,7 @@ export function linksPage(
   const lang = prefixOf(file)
   return (
     lang !== undefined &&
-    files.includes(`${lang}${href}.html`) &&
+    files.includes(`${lang}${href.split('#')[0]}.html`) &&
     footer.includes(`href="/${lang}${href}"`)
   )
 }

@@ -47,10 +47,10 @@ describe.each(realOutputs)('the look, build %s', (output) => {
     const files = await pages()
     for (const page of files) {
       const footer = footerOf(await readText(root, page))
-      for (const href of ['/privacy', '/imprint', '/contact'])
+      for (const href of ['/privacy', '/imprint', '/contact', strings.license.href])
         expect(linksPage(footer, href, page, files), `${page}: ${href}`).toBe(true)
-      for (const href of [strings.repository.href, strings.license.href])
-        expect(footer, `${page}: ${href}`).toContain(`href="${href}"`)
+      const repository = strings.repository.href
+      expect(footer, `${page}: ${repository}`).toContain(`href="${repository}"`)
       // The constant decides: the link is there while it is set, and not while it is empty.
       if (donationUrl === '') expect(footer, page).not.toContain(chromeOf(page).donation.text)
       else expect(footer, page).toContain(`href="${donationUrl}"`)

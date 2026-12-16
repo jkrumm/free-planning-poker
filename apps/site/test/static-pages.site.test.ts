@@ -78,11 +78,12 @@ describe('a build with German published', () => {
     }
   })
 
-  test('a link to a legal page the language has no page of stays English', async () => {
+  test('a link to a page the language has goes to it, its anchor kept', async () => {
     const html = await read('de/about.html')
     expect(html).toContain('href="/de/self-hosting"')
     expect(html).toContain('href="/de/contact"')
-    expect(html).toContain('href="/imprint#license"')
+    expect(html).toContain('href="/de/imprint#license"')
+    expect(html).not.toContain('href="/imprint#license"')
   })
 })
 

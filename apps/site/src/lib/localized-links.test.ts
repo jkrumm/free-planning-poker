@@ -47,7 +47,10 @@ describe('localizeLinks', () => {
   })
 
   test('fails where the two pages have not the same headings', () => {
-    const short = { ...pages, 'de/guide.html': '<h2 id="karten">Karten</h2>' }
+    const short: Record<string, string> = {
+      ...pages,
+      'de/guide.html': '<h2 id="karten">Karten</h2>',
+    }
     expect(() =>
       localizeLinks('<a href="/guide#spread">a</a>', 'de', (file) => short[file]),
     ).toThrow('/de/guide#spread')

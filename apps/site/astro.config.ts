@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap'
 import { basaltAstro, basaltSearch, basaltShiki } from 'basalt-ui/astro'
 import { defineConfig } from 'astro/config'
 import { edgeHeaders } from './src/integrations/headers.ts'
+import { localizedLinks } from './src/integrations/localized-links.ts'
 import { socialImages } from './src/integrations/social-images.ts'
 import { join } from 'node:path'
 import figures from './src/data/figures.json'
@@ -61,6 +62,8 @@ export default defineConfig({
     mdx(),
     sitemap(sitemapOptions(target, readContentIndex(), readEntryDate(), reportDate)),
     socialImages(),
+    // A translated page links its own language; the words and Markdown files keep English paths.
+    localizedLinks(),
     // /pagefind, the search index of every article page, each with its type; the header's search reads it (layouts/base.astro).
     basaltSearch({
       lang: 'en',
