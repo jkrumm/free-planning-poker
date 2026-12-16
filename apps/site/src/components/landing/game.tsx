@@ -33,7 +33,7 @@ import { tableMessages } from './table-messages.ts'
  */
 export const GAME_SIZES = {
   wide: { width: 1230, height: 520 },
-  tall: { width: 356, height: 500 },
+  tall: { width: 356, height: 640 },
 } as const satisfies Record<string, TableSize>
 
 type GameSize = keyof typeof GAME_SIZES

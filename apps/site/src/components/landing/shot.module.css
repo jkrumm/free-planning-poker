@@ -25,6 +25,7 @@
 
 .play {
   grid-area: play;
+  align-self: center;
   justify-self: center;
   display: inline-flex;
   align-items: center;
