@@ -15,7 +15,7 @@ import Base from '../../layouts/base.astro'
 import ComparisonTable from '../../components/comparison-table.astro'
 import Questions from '../../components/schema/questions.astro'
 import type { VsData } from '../../lib/entry-schema.ts'
-import { pillarEntry, translatedPillar } from '../../lib/entries.ts'
+import { linkedPillar } from '../../lib/entries.ts'
 import { guideClusters } from '../../lib/entry-schema.ts'
 import { figureCover } from '../../lib/figures.ts'
 import { readingMinutes } from '../../lib/reading-time.ts'
@@ -39,7 +39,7 @@ const rendered = entry ? await render(entry) : undefined
 const isoDay = (date: Date) => date.toISOString().slice(0, 10)
 const minutes = (body: string | undefined) => strings.byline.readingTime.replace('{minutes}', String(readingMinutes(body ?? '')))
 // A language without its own pillar guide links the English one, under its English title (section-nav.astro).
-const pillar = (locale !== 'en' && (await translatedPillar(locale))) || (await pillarEntry())
+const pillar = await linkedPillar(locale)
 const pillarHref = localizedHref(locale, '/guide', target)
 const pillarCard: LinkCard = { href: pillarHref, title: strings.pillarGuide, description: pillar.data.description, eyebrow: strings.article.guideNav }
 const guideCards: LinkCard[] = [

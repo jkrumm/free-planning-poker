@@ -1,7 +1,7 @@
 import type { SitePost } from 'basalt-ui/static'
 import type { LandingLocale } from '../data/landing-languages.ts'
 import { frameWords, type FrameWords } from '../strings.frame.ts'
-import { pillarEntry, sectionEntries, translatedPillar } from './entries.ts'
+import { linkedPillar, sectionEntries } from './entries.ts'
 import { siblingsOf } from './related.ts'
 import type { Section } from './sections.ts'
 import { target } from './target.ts'
@@ -27,7 +27,7 @@ export async function relatedPosts(
   words: FrameWords = frameWords(locale),
 ): Promise<SitePost[]> {
   const siblings = siblingsOf(await sectionEntries(section, locale), id)
-  const pillar = (locale !== 'en' && (await translatedPillar(locale))) || (await pillarEntry())
+  const pillar = await linkedPillar(locale)
   return [
     ...siblings.map((entry) => ({
       href: localePath(locale, `/${section}/${entry.slug}`),

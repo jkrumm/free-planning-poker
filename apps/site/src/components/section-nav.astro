@@ -1,7 +1,7 @@
 ---
 import { SiteNav } from 'basalt-ui/static'
 import { inReadingOrder } from '../lib/docs.ts'
-import { pillarEntry, sectionEntries, translatedPillar } from '../lib/entries.ts'
+import { linkedPillar, sectionEntries } from '../lib/entries.ts'
 import { guideClusters } from '../lib/entry-schema.ts'
 import { landingLanguage } from '../lib/landing.ts'
 import type { Section } from '../lib/sections.ts'
@@ -38,7 +38,7 @@ const links = ordered.map((entry) => {
 })
 if (section === 'guides') {
   // A language without the pillar links the English one, under its English title.
-  const pillar = (locale !== 'en' && (await translatedPillar(locale))) || (await pillarEntry())
+  const pillar = await linkedPillar(locale)
   const href = localizedHref(locale, '/guide', target)
   links.unshift({ href, label: pillar.data.title, current: current === href })
 }
