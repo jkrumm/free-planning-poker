@@ -1,0 +1,25 @@
+---
+// The static pages in a language: /de/about, /de/contact, /de/self-hosting. A page exists in a language when its words do
+// (src/strings.pages.<locale>.ts) and this build shows that language's content (lib/translations.ts, shownLocales): none in
+// production while the language is a draft. The pages are the English ones, which take their words from the path.
+import type { GetStaticPaths } from 'astro'
+import { target } from '../../lib/target.ts'
+import { shownLocales } from '../../lib/translations.ts'
+import About from '../about.astro'
+import Contact from '../contact.astro'
+import SelfHosting from '../self-hosting.astro'
+
+// getStaticPaths cannot read the module's own variables: it is hoisted out of it.
+export const getStaticPaths = (() =>
+  ['about', 'contact', 'self-hosting'].flatMap((page) =>
+    shownLocales(`/${page}`, target)
+      .filter((lang) => lang !== 'en')
+      .map((lang) => ({ params: { lang, page } })),
+  )) satisfies GetStaticPaths
+
+const pages = { about: About, contact: Contact, 'self-hosting': SelfHosting }
+
+const Page = pages[Astro.params.page as keyof typeof pages]
+---
+
+<Page />

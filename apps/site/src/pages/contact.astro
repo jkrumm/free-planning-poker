@@ -1,80 +1,82 @@
 ---
 import Base from '../layouts/base.astro'
 import { contactEndpoint, contactLimits as limit } from '../lib/contact.ts'
+import { inlineMarkup } from '../lib/inline-markup.ts'
+import { target } from '../lib/target.ts'
+import { contentDraft, localeOfPath } from '../lib/translations.ts'
+import { pageWords } from '../strings.pages.ts'
+
+// A language has its own words (strings.pages.<locale>.ts) and the same page; its route is pages/[lang]/[page].astro.
+const locale = localeOfPath(Astro.url.pathname)
+const words = pageWords(locale).contact
 ---
 
-<Base
-  title="Contact"
-  description="Questions, suggestions or feedback about Free Planning Poker: write to the maintainer with this form or open an issue on GitHub."
->
-  <h1>Contact</h1>
-  <p>Do you have any questions, suggestions, or feedback? I would love to hear from you!</p>
-  <p>
-    Free Planning Poker is an open-source project, and I would be happy to receive contributions from the community.
-    If you want to help, feel free reach out to me or to create a issue on GitHub.
-  </p>
+<Base title={words.title} description={words.description} locale={locale} draft={contentDraft(locale)}>
+  <h1>{words.heading}</h1>
+  <p>{words.intro}</p>
+  <p>{words.contribute}</p>
   <p>
     <a href="https://github.com/jkrumm/free-planning-poker/issues/new" target="_blank" rel="noopener noreferrer">
-      Create GitHub Issue
+      {words.issue}
     </a>
   </p>
   <form method="post" action={contactEndpoint} data-contact>
     <p>
-      <label for="contact-name">Name</label>
+      <label for="contact-name">{words.name.label}</label>
       <input
         id="contact-name"
         name="name"
         type="text"
-        placeholder="Your name"
+        placeholder={words.name.placeholder}
         autocomplete="name"
         maxlength={limit.name.max}
       />
     </p>
     <p>
-      <label for="contact-email">Email</label>
+      <label for="contact-email">{words.email.label}</label>
       <input
         id="contact-email"
         name="email"
         type="email"
-        placeholder="Your email"
+        placeholder={words.email.placeholder}
         autocomplete="email"
         required
         maxlength={limit.email.max}
       />
     </p>
     <p>
-      <label for="contact-subject">Subject</label>
+      <label for="contact-subject">{words.subject.label}</label>
       <input
         id="contact-subject"
         name="subject"
         type="text"
-        placeholder="Subject"
+        placeholder={words.subject.placeholder}
         required
         minlength={limit.subject.min}
         maxlength={limit.subject.max}
       />
     </p>
     <p>
-      <label for="contact-message">Message</label>
+      <label for="contact-message">{words.message.label}</label>
       <textarea
         id="contact-message"
         name="message"
         rows="6"
-        placeholder="Your message"
+        placeholder={words.message.placeholder}
         maxlength={limit.message.max}></textarea>
     </p>
-    <p><button type="submit">Send message</button></p>
+    <p><button type="submit">{words.send}</button></p>
     <p
       role="status"
       data-contact-status
-      data-sending="Sending your message…"
-      data-sent="Email sent. Thank you for your message, I will get back to you as soon as possible."
-      data-invalid="Email not sent: please check the fields and try again."
-      data-busy="Email not sent: too many messages in a short time. Please try again in a few minutes."
-      data-unavailable="Email not sent: something went wrong, please try again later. You can also create an issue on GitHub (link above)."
+      data-sending={words.status.sending}
+      data-sent={words.status.sent}
+      data-invalid={words.status.invalid}
+      data-busy={words.status.busy}
+      data-unavailable={words.status.unavailable}
     >
     </p>
   </form>
-  <p>What the form sends, and to whom, is described on the <a href="/privacy#contact-form">privacy page</a>.</p>
+  <p set:html={inlineMarkup(words.privacy, locale, target)} />
   <script src="../scripts/contact-form.ts"></script>
 </Base>
