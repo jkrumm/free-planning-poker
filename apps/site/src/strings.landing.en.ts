@@ -1,7 +1,6 @@
 // Every visible string of the landing page (src/pages/index.astro), in one module, so a translation is one file
 // (invariant 18). The islands' tables speak the room's own messages (components/landing/catalogue.ts); what is here is
 // the page's text and the few words an island shows that the room's catalogue does not hold.
-import { privacyFacts } from './lib/privacy-facts.ts'
 import { strings } from './strings.en.ts'
 import type { Words } from './strings.words.ts'
 
@@ -9,14 +8,10 @@ export const landing = {
   description:
     'Free planning poker for agile teams: open a room, share the link, vote in secret and reveal together. No account, no cap on rounds, open source.',
   hero: {
-    // Two sentences, so a wide page breaks the headline between them.
-    title: 'Free planning poker.',
-    claim: 'No account, no round limits.',
-    friction:
-      'For remote refinement: no sign-up, no ads, no cookie banner, and no card reaches a browser before the reveal.',
+    title: 'Free Planning Poker',
+    text: 'Estimate story points with your team in seconds. No sign-up, no ads, open source.',
+    hint: 'Pick a card below and play a round with three teammates.',
   },
-  // The game in the hero: the words the room's catalogue does not hold. {no} and {count} are filled in by the island
-  // (components/landing/game.tsx).
   game: {
     topicOf: 'Topic {no} of {count}',
     pick: 'Pick your card to play the round.',
@@ -52,57 +47,90 @@ export const landing = {
   },
   // The product, one part at a time: each with the real part as its picture and one claim.
   features: {
+    title: 'What the room does',
+    text: 'Everything a refinement needs, from the first card to the CSV export.',
     result: {
-      title: 'The spread is the first thing you read.',
-      text: 'The result builds beside the table: how the votes fall, how far apart they are, and who voted what.',
-      points: [
-        'The spread, drawn as bars',
-        'Every card, with who played it',
-        'The average and the decided value',
-      ],
+      title: 'The result card',
+      text: 'Who played which card, the average, and who should explain first.',
     },
     phone: {
-      title: 'Your cards sit under your thumb.',
-      text: 'On a phone the table stands upright and your hand waits at the bottom.',
-      points: [
-        'Cards large enough for a thumb',
-        'Everyone else stays on the rail',
-        'Reveal and vote again within reach',
+      title: 'Mobile ready',
+      text: 'A real table in a phone: pick a card and play a round right here.',
+    },
+    topics: {
+      title: 'Topics from your tracker',
+      text: 'Paste a list or import a CSV from Jira, Linear, GitHub or Azure DevOps.',
+      items: [
+        'FPP-214 Checkout retries',
+        'FPP-215 Invoice PDF',
+        'FPP-216 SSO login',
+        'FPP-217 Dark mode',
       ],
     },
-  },
-  open: {
-    heading: 'Open source, all of it.',
-    text: 'The room, the server and this page are public under the AGPLv3. Read the code, run it on your own server, or change it.',
-    links: [
-      { term: 'Licence', text: 'AGPLv3', href: '/imprint#license' },
-      {
-        term: 'Source code',
-        text: 'github.com/jkrumm/free-planning-poker',
-        href: 'https://github.com/jkrumm/free-planning-poker',
-      },
-      { term: 'Self-hosting', text: 'One compose file', href: '/self-hosting' },
+    timer: {
+      title: 'Timer and auto reveal',
+      text: 'Rounds end on time, cards turn by themselves.',
+      time: '0:42',
+    },
+    more: [
+      { icon: 'users', title: 'Spectators', text: 'Watch the table without a card.' },
+      { icon: 'check', title: 'Decide a value', text: 'Settle the estimate for the topic.' },
+      { icon: 'chart', title: 'Insights', text: 'Rounds, consensus and spread per session.' },
+      { icon: 'download', title: 'Export as CSV', text: 'Every topic with its final value.' },
+      { icon: 'globe', title: 'Six languages', text: 'From English to Simplified Chinese.' },
     ],
-    kept: {
-      heading: 'What a room keeps',
-      items: [
-        "The rounds it played: each seat's card by seat number, the spread, the decided value.",
-        'Its name, settings and topics.',
-        `Names and unrevealed votes, for ${privacyFacts.snapshotTtl.words} after the last event.`,
-      ],
-    },
-    never: {
-      heading: 'What is never stored',
-      items: [
-        'An account, an e-mail address or a password.',
-        'Your name in the history, which counts seats by number.',
-        'A cookie, an ad or a third-party tracker.',
-      ],
-    },
-    privacy: { text: 'Every detail, on the privacy page', href: '/privacy' },
+  },
+  privacy: {
+    title: 'Protecting your privacy',
+    text: 'No account, no ads, we do not set a cookie, and no card leaves the server before the reveal.',
+    policy: { text: 'Privacy policy', href: '/privacy' },
+    source: { text: 'Source on GitHub', href: 'https://github.com/jkrumm/free-planning-poker' },
+    items: [
+      { icon: 'user', title: 'No sign-up', text: 'Open a room and share the link.' },
+      { icon: 'cookie', title: 'We do not set a cookie', text: 'Nothing to accept, so no banner.' },
+      { icon: 'ban', title: 'No ads', text: 'Nothing on the page sells your attention.' },
+      { icon: 'eye', title: 'Hidden votes', text: 'No card leaves the server before the reveal.' },
+      { icon: 'code', title: 'Open source', text: 'Every line is public on GitHub.' },
+    ],
+  },
+  guide: {
+    title: 'Planning poker guide',
+    text: 'How story points and planning poker help a team agree on an estimate.',
+    link: { text: 'Read the guide', href: '/guide' },
+    chapters: [
+      { text: 'A round, step by step', href: '/guide#a-planning-poker-round-step-by-step' },
+      { text: 'Decks and scales', href: '/guide#decks-and-scales' },
+      { text: 'Story points, and why not hours', href: '/guide#story-points-and-why-not-hours' },
+      { text: 'What a spread means', href: '/guide#what-a-spread-means' },
+      { text: 'Remote planning poker', href: '/guide#remote-planning-poker' },
+    ],
+  },
+  contact: {
+    title: 'Reach out',
+    text: 'Feedback, a question or a feature you miss: we read every message.',
+    ways: [
+      {
+        icon: 'mail',
+        text: 'Write to us',
+        note: 'The contact form, answered by a person',
+        href: '/contact',
+      },
+      {
+        icon: 'code',
+        text: 'Open an issue',
+        note: 'A bug or a feature, on GitHub',
+        href: 'https://github.com/jkrumm/free-planning-poker/issues',
+      },
+      {
+        icon: 'map',
+        text: 'See the roadmap',
+        note: 'What ships next and what just did',
+        href: '/roadmap',
+      },
+    ],
   },
   compare: {
-    heading: 'Where the free plans stop.',
+    heading: 'Free plans compared',
     caption: 'Free plans compared',
     columns: {
       tool: 'Tool',
@@ -182,33 +210,6 @@ export const landing = {
     },
     footnote: 'Each cell links the page it was read from, on {day}.',
   },
-  questionsTitle: 'Questions teams ask before they start.',
-  questions: [
-    {
-      question: 'Is Free Planning Poker really free?',
-      answer:
-        'Yes. Every feature is free, with no cap on rounds or rooms and no ads. There is no paid plan, and the code is open source.',
-    },
-    {
-      question: 'Do I need an account?',
-      answer:
-        'No. Open a room and share the link; each person types a name. Nothing else is asked.',
-    },
-    {
-      question: 'Does my team have to install anything?',
-      answer: 'No. The link opens in a current browser, on a laptop or a phone.',
-    },
-    {
-      question: 'Can I keep a room private?',
-      answer:
-        'Yes. Lock it with a password. The invite link carries the password; anyone with only the number or the name has to type it.',
-    },
-    {
-      question: 'Who sees the votes?',
-      answer:
-        'Nobody, until the reveal: the server holds every card back. The history keeps cards by seat number, never by name.',
-    },
-  ],
   // What the demo rooms show at their tables: the room's name and the topics it estimates.
   demo: {
     room: 'Team Alpha',
@@ -228,9 +229,9 @@ export const landing = {
       phone: 'Onboarding emails for new teams',
     },
   },
-  band: {
-    title: 'Your next estimate starts here.',
-    text: 'One click, one link to share, no account.',
+  close: {
+    title: 'Your next estimate starts here',
+    text: 'One click, one link to share.',
   },
 } as const
 

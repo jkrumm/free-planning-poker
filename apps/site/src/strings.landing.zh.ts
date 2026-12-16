@@ -96,11 +96,9 @@ export const landingZh: LandingWords = {
   description:
     '面向敏捷团队的免费规划扑克：开房间、发链接、暗中投票、一起亮牌。无需账号，轮数不限，开源。',
   hero: {
-    // Two sentences, so a wide page breaks the headline between them.
-    title: '免费规划扑克。',
-    claim: '无需账号，轮数不限。',
-    friction:
-      '为远程梳理会而生：无需注册，没有广告，没有 Cookie 弹窗，亮牌之前没有任何一张牌到达浏览器。',
+    title: 'Free Planning Poker',
+    text: '几秒钟内和团队估算故事点。无需注册，没有广告，开源。',
+    hint: '在下方选一张牌，和三位队友玩一轮。',
   },
   game: {
     topicOf: '第 {no} 个议题，共 {count} 个',
@@ -136,49 +134,85 @@ export const landingZh: LandingWords = {
     href: '/room',
   },
   features: {
+    title: '房间能做什么',
+    text: '从第一张牌到 CSV 导出文件。',
     result: {
-      title: '你最先读到的是跨度。',
-      text: '结果在牌桌旁呈现：票如何分布、相差多远、谁投了什么。',
-      points: ['以柱状图呈现的跨度', '每张牌，以及谁出的牌', '平均值和最终决定的值'],
+      title: '结果卡片',
+      text: '谁出了哪张牌、平均值，谁先说明。',
     },
     phone: {
-      title: '你的牌就在拇指下方。',
-      text: '在手机上，牌桌竖着排，你的手牌在底部。',
-      points: ['大小刚好适合拇指的牌', '其他人留在侧边栏', '亮牌和重投，伸手可及'],
+      title: '手机可用',
+      text: '选一张牌，就在这里玩一轮。',
     },
-  },
-  open: {
-    heading: '全部开源。',
-    text: '房间、服务器和本页面都以 AGPLv3 公开：可以阅读代码、自行部署，或加以修改。',
-    links: [
-      { term: '许可证', text: 'AGPLv3', href: '/imprint#license' },
-      {
-        term: '源代码',
-        text: 'github.com/jkrumm/free-planning-poker',
-        href: 'https://github.com/jkrumm/free-planning-poker',
-      },
-      { term: '自行部署', text: '一个 compose 文件', href: '/self-hosting' },
+    topics: {
+      title: '来自你的工具的议题',
+      text: '粘贴列表或导入 Jira、Linear、GitHub、Azure DevOps 的 CSV。',
+      items: ['FPP-214 支付重试', 'FPP-215 发票 PDF', 'FPP-216 SSO 登录', 'FPP-217 深色模式'],
+    },
+    timer: {
+      title: '计时器与自动亮牌',
+      text: '按时结束，自动翻牌。',
+      time: '0:42',
+    },
+    more: [
+      { icon: 'users', title: '观众', text: '只看不出牌。' },
+      { icon: 'check', title: '决定最终值', text: '敲定估算。' },
+      { icon: 'chart', title: '统计分析', text: '轮数、共识和跨度。' },
+      { icon: 'download', title: '导出 CSV', text: '议题与最终值。' },
+      { icon: 'globe', title: '六种语言', text: '含简体中文。' },
     ],
-    kept: {
-      heading: '房间保留什么',
-      items: [
-        '进行过的各轮：按座位编号记下每张牌、跨度和最终值。',
-        '名称、设置和议题。',
-        '姓名和未亮的票，最后一次事件后保留六小时。',
-      ],
-    },
-    never: {
-      heading: '从不存储什么',
-      items: [
-        '账号、电子邮件地址或密码。',
-        '历史记录里的姓名：历史只按座位编号。',
-        'Cookie、广告或第三方追踪器。',
-      ],
-    },
-    privacy: { text: '详见隐私政策', href: '/privacy' },
+  },
+  privacy: {
+    title: '保护你的隐私',
+    text: '无需账号，没有广告，我们不设置 Cookie，亮牌前牌不离开服务器。',
+    policy: { text: '隐私政策', href: '/privacy' },
+    source: { text: 'GitHub 源代码', href: 'https://github.com/jkrumm/free-planning-poker' },
+    items: [
+      { icon: 'user', title: '无需注册', text: '开房间，分享链接。' },
+      { icon: 'cookie', title: '我们不设置 Cookie', text: '所以没有弹窗。' },
+      { icon: 'ban', title: '没有广告', text: '不出售你的注意力。' },
+      { icon: 'eye', title: '暗中投票', text: '亮牌前牌不离开服务器。' },
+      { icon: 'code', title: '开源', text: '代码全部公开在 GitHub。' },
+    ],
+  },
+  guide: {
+    title: '规划扑克指南',
+    text: '故事点和规划扑克如何帮团队达成一致。',
+    link: { text: '阅读指南', href: '/guide' },
+    chapters: [
+      { text: '一轮的每一步', href: '/guide#a-planning-poker-round-step-by-step' },
+      { text: '牌组与刻度', href: '/guide#decks-and-scales' },
+      { text: '故事点，以及为什么不用小时', href: '/guide#story-points-and-why-not-hours' },
+      { text: '跨度意味着什么', href: '/guide#what-a-spread-means' },
+      { text: '远程规划扑克', href: '/guide#remote-planning-poker' },
+    ],
+  },
+  contact: {
+    title: '联系我们',
+    text: '反馈或问题，我们都会阅读。',
+    ways: [
+      {
+        icon: 'mail',
+        text: '给我们写信',
+        note: '真人回复',
+        href: '/contact',
+      },
+      {
+        icon: 'code',
+        text: '提交 issue',
+        note: '在 GitHub 上报错或提需求',
+        href: 'https://github.com/jkrumm/free-planning-poker/issues',
+      },
+      {
+        icon: 'map',
+        text: '查看路线图',
+        note: '下一步和最新发布',
+        href: '/roadmap',
+      },
+    ],
   },
   compare: {
-    heading: '免费版的限制在哪里。',
+    heading: '免费版对比',
     caption: '免费版对比',
     columns: {
       tool: '工具',
@@ -256,29 +290,6 @@ export const landingZh: LandingWords = {
     },
     footnote: '每个单元格链接到其来源页面，读取于 {day}。',
   },
-  questionsTitle: '团队常问的问题。',
-  questions: [
-    {
-      question: 'Free Planning Poker 真的免费吗？',
-      answer: '是的。所有功能免费，轮数和房间数不限，没有广告，没有付费版，代码开源。',
-    },
-    {
-      question: '需要账号吗？',
-      answer: '不需要。打开房间、分享链接，每人输入一个名字即可。',
-    },
-    {
-      question: '团队需要安装什么吗？',
-      answer: '不需要。链接在较新的浏览器中打开，用电脑或手机都可以。',
-    },
-    {
-      question: '房间可以设为私密吗？',
-      answer: '可以，用密码锁定。邀请链接自带密码；只知道房间号或名称的人需要输入密码。',
-    },
-    {
-      question: '谁能看到投票？',
-      answer: '亮牌之前没有人：服务器扣住每一张牌。历史记录按座位号保存牌，从不按名字。',
-    },
-  ],
   demo: {
     room: '阿尔法团队',
     you: '你',
@@ -290,8 +301,8 @@ export const landingZh: LandingWords = {
       phone: '新团队的入门邮件',
     },
   },
-  band: {
+  close: {
     title: '下一次估算从这里开始',
-    text: '一次点击、一个分享链接，无需账号。',
+    text: '点一下，分享一个链接。',
   },
 }

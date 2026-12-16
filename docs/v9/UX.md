@@ -244,13 +244,14 @@ The room speaks its visitor's language from the first release: English, German, 
 
 Static pages whose JavaScript is the 4 kB analytics script and a few small scripts of the site's own, each listed with its reason in `apps/site/test/script-allowlist.ts` (an article's counts the click into the app), plus islands that load when a visitor reaches for them. Light and dark follow the system and can be switched, on the site and in the room; both paint the theme's own canvas. The site is laid out for a desktop first (judged at 1440 and 1920 px wide), and a phone gets the same page stacked.
 
-**The landing page**, top to bottom (the owner's pick of 2026-12-10: variant C's product page with variant B's playable room):
+**The landing page**, top to bottom (the design session's page, which the owner judged on 2026-12-16):
 
-1. **Play one round at the real table.** The headline says what this is ("Free planning poker. No account, no round limits."). Under it one action, "Start planning" (one click, you are seated and the invite link is copied), with its friction line (no sign-up, round limit, ads or cookie banner, open source). Joining is a second, secondary button that opens the field (paste a link or type its number or name); a device that has been here also gets "Back to …" with its last rooms. Then the room's own table, as wide as the laptop's, with the visitor and three bots on a short topic. Pick a card, the bots vote blind, the countdown turns the cards, an agreement gathers them and the result card fills. The table's own next steps work (vote again, decide, the next topic), and the line under it says how the round came out and leads to "Start a real table". Sound is off and offered after the first round; a button skips the round. A phone gets a compact standing table, its hand included, in the first screen.
-2. **The product one part at a time**, each with a real part of the table as its picture, no picture twice, and one claim: the result card large, the phone. No video and no screenshot that goes stale.
-3. **Open source:** the licence, the repository, one compose file, what a room keeps and what nothing keeps.
-4. **Where the free plans stop**: one row per published comparison page: account, rounds, ads, cookies, people a room and where the tool is ahead, every cell a link to the page it was read from.
-5. **Questions**, answered on the page in full sentences, and one call to start.
+1. **The stage with the real table.** "Free Planning Poker", one sentence (estimate in seconds; no sign-up, no ads, open source) and the ways in: "Start planning" (one click, you are seated and the invite link is copied), a second, secondary button that opens the join field, and on a device that has been here "Back to …" with its last rooms. Under it the room's own table with the visitor and three bots on a short topic. Pick a card, the bots vote blind, the countdown turns the cards and the result card fills; the table's own next steps work (vote again, decide, the next topic). Sound is off and offered after the first round; a button skips the round.
+2. **What the room does**, as a bento: the result card, a second live table in a phone, topics from a tracker, the timer, then five small features.
+3. **Privacy**: no account, no ads, "we do not set a cookie", nothing leaves the server before the reveal.
+4. **The guide and the contact**, as two cards.
+5. **Where the free plans stop**: one row per published comparison page: account, rounds, ads, cookies, people a room and where the tool is ahead, every cell a link to the page it was read from.
+6. **A close** with one call to start and the published languages.
 
 | Page | Job |
 |-|-|

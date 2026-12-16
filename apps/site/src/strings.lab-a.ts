@@ -1,5 +1,5 @@
 // Every word of landing challenger A at /lab/a (components/landing-a, plan row land-fpp-a), English only: the challengers
-// are not translated. Facts the champion already states (the free plans, what a room keeps, the demo rooms) are its words,
+// are not translated. Facts the champion already states (the free plans, the demo rooms) are its words,
 // so a fact stays in one place.
 import { privacyFacts } from './lib/privacy-facts.ts'
 import { strings } from './strings.en.ts'
@@ -18,7 +18,7 @@ export const labA = {
     claim: 'Nobody sees a vote before the reveal.',
     description:
       "Not even your browser gets the others' cards until they turn. For your next refinement, with no account and no round limits.",
-    note: landing.hero.friction,
+    note: 'For remote refinement: no sign-up, no ads, no cookie banner, and no card reaches a browser before the reveal.',
   },
   // The hero's table and the messages beside it (components/landing-a/reveal.tsx).
   stage: {
@@ -78,8 +78,22 @@ export const labA = {
       figure: 'AGPLv3',
       source: { label: 'source code', href: SOURCE },
     },
-    kept: landing.open.kept,
-    never: landing.open.never,
+    kept: {
+      heading: 'What a room keeps',
+      items: [
+        "The rounds it played: each seat's card by seat number, the spread, the decided value.",
+        'Its name, settings and topics.',
+        `Names and unrevealed votes, for ${privacyFacts.snapshotTtl.words} after the last event.`,
+      ],
+    },
+    never: {
+      heading: 'What is never stored',
+      items: [
+        'An account, an e-mail address or a password.',
+        'Your name in the history, which counts seats by number.',
+        'A cookie, an ad or a third-party tracker.',
+      ],
+    },
     host: {
       title: 'Run it on your own server',
       text: "One compose file. Then only your own server holds the team's cards before the reveal.",
@@ -98,9 +112,21 @@ export const labA = {
       question: 'Who holds the cards before the reveal, then?',
       answer: `Only the server. It keeps names and unrevealed votes for ${privacyFacts.snapshotTtl.words} after the room's last event. Run it on your own server and nobody else holds them.`,
     },
-    // The champion's list took two more questions after the jury (the install one at 2, who sees the votes at 4,
-    // docs/v9/evidence/landing-round-1.md); A keeps the three it was judged with.
-    ...landing.questions.filter((_, at) => at !== 2 && at !== 4),
+    {
+      question: 'Is Free Planning Poker really free?',
+      answer:
+        'Yes. Every feature is free, with no cap on rounds or rooms and no ads. There is no paid plan, and the code is open source.',
+    },
+    {
+      question: 'Do I need an account?',
+      answer:
+        'No. Open a room and share the link; each person types a name. Nothing else is asked.',
+    },
+    {
+      question: 'Can I keep a room private?',
+      answer:
+        'Yes. Lock it with a password. The invite link carries the password; anyone with only the number or the name has to type it.',
+    },
   ],
   close: {
     title: 'Your next estimate starts here.',
