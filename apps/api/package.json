@@ -29,7 +29,7 @@
     "@opentelemetry/sdk-metrics": "3.1.2",
     "@opentelemetry/sdk-trace": "3.1.2",
     "basalt-config": "1.1.2",
-    "basalt-server": "3.3.0",
+    "basalt-server": "3.4.0",
     "drizzle-orm": "1.0.0-rc.6",
     "effect": "4.2.0",
     "elysia": "2.0.0-rc.5",
@@ -60,6 +60,7 @@
     "strict": true,
     "doctor": {
       "allow": {
+        "effect-logging": "upstream:issue_7624: Effect's default logger writes a defect's cause, whose database message can name a room row, and loggingLayer exports log records with no scrub (scrubErrors is a span processor). Lifted when basalt-server scrubs log records; the console keeps every line.",
         "strict:no-unsafe-type-assertion": "20 casts in 13 files: raw SQL rows through rowsOf (16 callers), Elysia's generic response bodies in history.ts, the import-v1 record builders and the bench scripts' JSON; a typed row and response per query is a multi-file change, held for a follow-up row"
       }
     }
