@@ -1,6 +1,6 @@
 /*
- * The design session's landing page (page.astro, round two): version 1's flat dark stage with the white chip large and
- * turning beside one promise, the live table large under it, then a bento of what the room does, the privacy band, the
+ * The design session's landing page (page.astro, rounds two and three): version 1's flat dark stage with the white chip
+ * large and turning before one promise, the deck's cards drifting behind it, the live table large under it, then a bento of what the room does, the privacy band, the
  * guide and the contact as two cards, and a dark close. No gradient anywhere. Every surface a basalt token; the stage is SiteBand's night tone; motion is the basalt scale inside
  * prefers-reduced-motion: no-preference, and the resting style is the finished page. Container queries key on <main>.
  */
@@ -11,13 +11,108 @@
   overflow: clip;
 }
 
+/* The close's band starts nearer its button: the band's own top padding is for a section with a head. */
+.closeBand {
+  padding-block-start: calc(var(--basalt-space) * 12);
+}
+
+/* The deck: planning poker cards drifting behind the stage and the close, each at its own place and pace. */
+.deck {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+
+  & li {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    inline-size: calc(var(--basalt-space) * 14);
+    block-size: calc(var(--basalt-space) * 20);
+    border: 1px solid var(--basalt-hairline);
+    border-radius: var(--basalt-radius-ctrl);
+    background: var(--basalt-raised);
+    box-shadow: var(--basalt-shadow-overlay);
+    font-family: var(--basalt-font-mono);
+    font-size: var(--basalt-text-display);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink-faint);
+    opacity: 0.5;
+    rotate: var(--tilt, 0deg);
+  }
+  & li:nth-child(1) {
+    inset-block-start: 14%;
+    inset-inline-start: 58%;
+    --tilt: -12deg;
+  }
+  & li:nth-child(2) {
+    inset-block-start: 6%;
+    inset-inline-start: 74%;
+    --tilt: 8deg;
+  }
+  & li:nth-child(3) {
+    inset-block-start: 34%;
+    inset-inline-start: 88%;
+    --tilt: 16deg;
+  }
+  & li:nth-child(4) {
+    inset-block-start: 48%;
+    inset-inline-start: 67%;
+    --tilt: -6deg;
+  }
+  & li:nth-child(5) {
+    inset-block-start: 66%;
+    inset-inline-start: 82%;
+    --tilt: 10deg;
+  }
+  & li:nth-child(6) {
+    inset-block-start: 70%;
+    inset-inline-start: 52%;
+    --tilt: -18deg;
+  }
+  & li:nth-child(7) {
+    inset-block-start: 10%;
+    inset-inline-start: 94%;
+    --tilt: -4deg;
+  }
+  & li:nth-child(8) {
+    inset-block-start: 30%;
+    inset-inline-start: 46%;
+    --tilt: 22deg;
+  }
+}
+
+.deck[data-close] li:nth-child(1) {
+  inset-block-start: 18%;
+  inset-inline-start: 8%;
+}
+.deck[data-close] li:nth-child(2) {
+  inset-block-start: 58%;
+  inset-inline-start: 16%;
+}
+.deck[data-close] li:nth-child(3) {
+  inset-block-start: 20%;
+  inset-inline-start: 84%;
+}
+.deck[data-close] li:nth-child(4) {
+  inset-block-start: 60%;
+  inset-inline-start: 76%;
+}
+.deck[data-close] li:nth-child(5) {
+  inset-block-start: 8%;
+  inset-inline-start: 30%;
+}
+
 .stage {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: calc(var(--basalt-space) * 8);
-  padding-block: calc(var(--basalt-space) * 8) calc(var(--basalt-space) * 30);
+  gap: calc(var(--basalt-space) * 6);
+  padding-block: 0 calc(var(--basalt-space) * 28);
   inline-size: 100%;
   max-inline-size: 84rem;
   margin-inline: auto;
@@ -35,7 +130,6 @@
 .heroChip {
   display: grid;
   place-items: center;
-  grid-row: 1;
 }
 
 .chip {
@@ -86,7 +180,7 @@
   gap: calc(var(--basalt-space) * 4);
   inline-size: 100%;
   max-inline-size: 84rem;
-  margin: calc(var(--basalt-space) * -26) auto 0;
+  margin: calc(var(--basalt-space) * -24) auto 0;
   padding-inline: calc(var(--basalt-space) * 4);
 }
 
@@ -112,7 +206,7 @@
   inline-size: 100%;
   max-inline-size: 72rem;
   margin-inline: auto;
-  padding: calc(var(--basalt-space) * 24) calc(var(--basalt-space) * 4) 0;
+  padding: calc(var(--basalt-space) * 16) calc(var(--basalt-space) * 4) 0;
 }
 
 .head {
@@ -120,7 +214,7 @@
   flex-direction: column;
   align-items: center;
   gap: calc(var(--basalt-space) * 3);
-  margin-block-end: calc(var(--basalt-space) * 12);
+  margin-block-end: calc(var(--basalt-space) * 8);
   text-align: center;
 }
 
@@ -171,35 +265,41 @@
   background: var(--basalt-surface);
 }
 
-/* A beam runs once around a tile's edge while the pointer rests on it. */
-@property --beam {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
+/* The edge and a faint glow light where the pointer is (spotlight.tsx writes --x and --y), and fade as it leaves. */
+.tile::before,
 .tile::after {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: 1;
-  padding: calc(var(--basalt-space) * 0.5);
   border-radius: inherit;
-  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- design session 2026-12-15, lab route: the owner asked for a border beam in the brand ink, which the surface rule refuses */
-  background: conic-gradient(
-    from var(--beam),
-    transparent 0 62%,
-    var(--basalt-brand) 80%,
-    transparent 92%
-  );
-  mask:
-    linear-gradient(var(--basalt-ink) 0 0) content-box exclude,
-    linear-gradient(var(--basalt-ink) 0 0);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--basalt-dur-base) var(--basalt-ease);
 }
 
+.tile::before {
+  z-index: -1;
+  background: radial-gradient(
+    calc(var(--basalt-space) * 80) circle at var(--x, 50%) var(--y, 0%),
+    color-mix(in srgb, var(--basalt-ink) 5%, transparent),
+    transparent 70%
+  );
+}
+
+.tile::after {
+  z-index: 1;
+  padding: calc(var(--basalt-space) * 0.5);
+  background: radial-gradient(
+    calc(var(--basalt-space) * 60) circle at var(--x, 50%) var(--y, 0%),
+    var(--basalt-ink-muted),
+    transparent 70%
+  );
+  mask:
+    linear-gradient(var(--basalt-ink) 0 0) content-box exclude,
+    linear-gradient(var(--basalt-ink) 0 0);
+}
+
+.tile:hover::before,
 .tile:hover::after {
   opacity: 1;
 }
@@ -310,26 +410,64 @@
   }
 }
 
+/* The phone tile holds a second live table, standing at the phone's width. */
+.phone {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+}
+
+.phoneRoom {
+  inline-size: 100%;
+  text-align: start;
+}
+
+/* Every other feature as a small card: its icon, its name and one line. */
 .more {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: calc(var(--basalt-space) * 2);
-  margin: calc(var(--basalt-space) * 8) 0 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--basalt-space) * 3);
+  margin: calc(var(--basalt-space) * 4) 0 0;
   padding: 0;
   list-style: none;
 
   & li {
-    padding: calc(var(--basalt-space) * 1.5) calc(var(--basalt-space) * 3);
+    display: flex;
+    align-items: flex-start;
+    gap: calc(var(--basalt-space) * 3);
+    padding: calc(var(--basalt-space) * 4);
     border: 1px solid var(--basalt-hairline);
-    border-radius: 9999px;
-    font-size: var(--basalt-text-sm);
-    color: var(--basalt-ink-muted);
+    border-radius: var(--basalt-radius-card);
+    background: var(--basalt-surface);
+  }
+}
+
+.moreIcon {
+  flex: none;
+  inline-size: calc(var(--basalt-space) * 5);
+  block-size: calc(var(--basalt-space) * 5);
+  color: var(--basalt-ink-muted);
+}
+
+.moreText {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 0.5);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-muted);
+
+  & b {
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
   }
 }
 
 @container (width >= 48rem) {
   .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .more {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .tile[data-tile='result'] {
@@ -354,6 +492,9 @@
   .tile[data-tile='timer'] {
     grid-column: span 3;
   }
+  .more {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 /* Version 1's privacy band: one framed panel, a shield, the promise and its proof, five promises in a row. */
@@ -363,7 +504,7 @@
   flex-direction: column;
   align-items: center;
   gap: calc(var(--basalt-space) * 4);
-  padding: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 6);
+  padding: calc(var(--basalt-space) * 10) calc(var(--basalt-space) * 6);
   border: calc(var(--basalt-space) * 1) solid var(--basalt-hairline);
   border-radius: var(--basalt-radius-card);
   text-align: center;
@@ -390,13 +531,25 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: calc(var(--basalt-space) * 3);
+    gap: calc(var(--basalt-space) * 1.5);
+    padding: calc(var(--basalt-space) * 5) calc(var(--basalt-space) * 3);
+    border: 1px solid var(--basalt-hairline);
+    border-radius: var(--basalt-radius-card);
+    background: var(--basalt-surface);
+  }
+  & b {
+    margin-block-start: calc(var(--basalt-space) * 1.5);
+    font-weight: var(--basalt-weight-strong);
+  }
+  & span {
+    color: var(--basalt-ink-muted);
+    text-wrap: balance;
   }
 }
 
 .promiseIcon {
-  inline-size: calc(var(--basalt-space) * 10);
-  block-size: calc(var(--basalt-space) * 10);
+  inline-size: calc(var(--basalt-space) * 8);
+  block-size: calc(var(--basalt-space) * 8);
   color: var(--basalt-ink-muted);
 }
 
@@ -409,8 +562,8 @@
 .pair {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: calc(var(--basalt-space) * 12);
-  padding-block-end: calc(var(--basalt-space) * 24);
+  gap: calc(var(--basalt-space) * 6);
+  padding-block-end: calc(var(--basalt-space) * 16);
 }
 
 .card {
@@ -425,9 +578,9 @@
 }
 
 .cardIcon {
-  inline-size: calc(var(--basalt-space) * 10);
-  block-size: calc(var(--basalt-space) * 10);
-  color: var(--basalt-brand);
+  inline-size: calc(var(--basalt-space) * 8);
+  block-size: calc(var(--basalt-space) * 8);
+  color: var(--basalt-ink-muted);
 }
 
 .links {
@@ -513,18 +666,16 @@
 
 @container (width >= 64rem) {
   .stage {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: calc(var(--basalt-space) * 12);
     text-align: start;
   }
   .heroCopy {
     align-items: flex-start;
   }
-  .heroChip {
-    grid-row: auto;
-  }
   .chip {
-    inline-size: calc(var(--basalt-space) * 56);
-    block-size: calc(var(--basalt-space) * 56);
+    inline-size: calc(var(--basalt-space) * 44);
+    block-size: calc(var(--basalt-space) * 44);
   }
   .title {
     font-size: var(--text-masthead);
@@ -534,8 +685,8 @@
   }
 }
 
-/* Motion: the chip spins in and then turns like a dealt chip, resting between turns; the copy rises, the table
-   arrives; a beam runs round a tile under the pointer; the topics light one after another; the timer's arc sweeps. */
+/* Motion: the chip spins in and then turns like a dealt chip, resting between turns; the deck's cards drift; the copy
+   rises, the table arrives; the topics light one after another; the timer's arc sweeps. */
 
 @keyframes spin-in {
   from {
@@ -563,9 +714,15 @@
   }
 }
 
-@keyframes beam {
-  to {
-    --beam: 360deg;
+@keyframes drift {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: var(--tilt, 0deg);
+  }
+  50% {
+    translate: 0 calc(var(--basalt-space) * -4);
+    rotate: calc(var(--tilt, 0deg) + 6deg);
   }
 }
 
@@ -602,8 +759,16 @@
     animation: rise calc(var(--basalt-dur-slow) * 3) var(--basalt-ease-enter) both;
     animation-delay: calc(var(--basalt-dur-slow) * 1.5);
   }
-  .tile:hover::after {
-    animation: beam calc(var(--basalt-dur-slow) * 6) var(--basalt-ease) infinite;
+  .deck li {
+    animation: drift calc(var(--basalt-dur-slow) * 14) var(--basalt-ease) infinite;
+  }
+  .deck li:nth-child(2n) {
+    animation-duration: calc(var(--basalt-dur-slow) * 18);
+    animation-delay: calc(var(--basalt-dur-slow) * -4);
+  }
+  .deck li:nth-child(3n) {
+    animation-duration: calc(var(--basalt-dur-slow) * 22);
+    animation-delay: calc(var(--basalt-dur-slow) * -9);
   }
   .topics li {
     animation: now calc(var(--basalt-dur-slow) * 20) var(--basalt-ease) infinite;
