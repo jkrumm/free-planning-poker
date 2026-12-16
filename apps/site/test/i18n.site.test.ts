@@ -94,7 +94,11 @@ describe('production, where a language is a draft', () => {
       expect(urls.flatMap((url) => url.links.map(([hreflang]) => hreflang))).not.toContain(
         language.tag,
       )
-      expect(urls.filter((url) => url.loc.includes(`/${language.locale}`))).toEqual([])
+      expect(
+        urls.filter((url) =>
+          new RegExp(`/${language.locale}(/|$)`).test(new URL(url.loc).pathname),
+        ),
+      ).toEqual([])
     }
   })
 })

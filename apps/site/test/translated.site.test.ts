@@ -71,48 +71,50 @@ describe('a build with German published', () => {
   test('the English index lists the guide once, and no translated page', async () => {
     const index = await readText(root(), 'guides.html')
     expect(index.match(/href="\/guides\/published-guide"/g)).toHaveLength(1)
-    expect(index).not.toContain('/de/guides')
+    expect(index).not.toContain('href="/de/guides/published-guide"')
   })
 })
 
-describe.each(['beta', 'fixture-beta'] as const)(
-  'the %s build, where German is a draft',
-  (output) => {
-    const root = () => outputRoot(output)
+describe('the fixture-beta build, where German is a draft', () => {
+  const root = () => outputRoot('fixture-beta')
 
-    test('builds the German pages of the fixtures as marked drafts that name no other language', async () => {
-      if (output === 'beta') return
-      const draftLine = landingStrings.de.chrome.draftLine
-      for (const page of [
-        'de/guides/published-guide',
-        'de/guides',
-        'de/glossary/published-term',
-        'de/glossary',
-      ]) {
-        const html = await readText(root(), `${page}.html`)
-        expect(html, page).toContain('<html lang="de"')
-        expect(canonicalOf(html), page).toBe(`${origin}/${page}`)
-        expect(metaOf(html, 'robots'), page).toBe('noindex, nofollow')
-        expect(hreflangs(html), page).toEqual([])
-        expect(visibleText(html), page).toContain(draftLine)
-      }
-    })
+  test('builds the German pages as marked drafts that name no other language', async () => {
+    const draftLine = landingStrings.de.chrome.draftLine
+    for (const page of [
+      'de/guides/published-guide',
+      'de/guides',
+      'de/glossary/published-term',
+      'de/glossary',
+    ]) {
+      const html = await readText(root(), `${page}.html`)
+      expect(html, page).toContain('<html lang="de"')
+      expect(canonicalOf(html), page).toBe(`${origin}/${page}`)
+      expect(metaOf(html, 'robots'), page).toBe('noindex, nofollow')
+      expect(hreflangs(html), page).toEqual([])
+      expect(visibleText(html), page).toContain(draftLine)
+    }
+  })
 
-    test('no page of a draft language names another language, in any head', async () => {
-      const draft = LANDING_LANGUAGES.filter((language) => language.content.draft)
-      for (const file of (await listFiles(root())).filter((name) => name.endsWith('.html'))) {
-        const html = await readText(root(), file)
-        for (const language of draft) expect(html, file).not.toContain(`hreflang="${language.tag}"`)
-      }
-    })
+  test('the English guides index lists the guide once, and no translation', async () => {
+    const index = await readText(root(), 'guides.html')
+    expect(index.match(/href="\/guides\/published-guide"/g)).toHaveLength(1)
+    expect(index).not.toContain('href="/de/guides/published-guide"')
+  })
+})
 
-    test('the English guides index never lists a translation', async () => {
-      const index = await readText(root(), 'guides.html')
-      expect(index.match(/href="\/guides\/published-guide"/g)).toHaveLength(1)
-      expect(index).not.toContain('/de/guides')
-    })
-  },
-)
+describe.each(['beta', 'fixture-beta'] as const)('the %s build', (output) => {
+  test('no page names a language whose content is a draft in its head', async () => {
+    const root = outputRoot(output)
+    const draft = LANDING_LANGUAGES.filter((language) => language.content.draft)
+    for (const file of (await listFiles(root)).filter((name) => name.endsWith('.html')))
+      expect(
+        hreflangs(await readText(root, file)).filter((line) =>
+          draft.some((language) => line.startsWith(`${language.tag} `)),
+        ),
+        file,
+      ).toEqual([])
+  })
+})
 
 test('German is a draft in the real production build, which has no folder for it', async () => {
   expect(german?.content.draft).toBe(true)

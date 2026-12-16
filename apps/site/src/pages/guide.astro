@@ -8,15 +8,20 @@ import FigureSlots from '../components/figure-slots.astro'
 import Article from '../components/schema/article.astro'
 import Questions from '../components/schema/questions.astro'
 import Base from '../layouts/base.astro'
-import { pillarEntry, sectionEntries, visibleEntry } from '../lib/entries.ts'
+import { pillarEntry, sectionEntries, translatedPillar, visibleEntry } from '../lib/entries.ts'
 import { guideClusters } from '../lib/entry-schema.ts'
 import { readingMinutes } from '../lib/reading-time.ts'
-import { strings } from '../strings.en.ts'
+import { localePath } from '../lib/translations.ts'
+import { frameWords } from '../strings.frame.ts'
 
 // The glossary terms the pillar's text is about, in reading order.
 const terms = ['planning-poker', 'story-points', 'fibonacci-sequence', 'sprint-planning', 'velocity'] as const
 
-const entry = await pillarEntry()
+// The page of a language is this one, imported by pages/[lang]/guide.astro with its locale.
+const { locale = 'en' } = Astro.props
+const strings = frameWords(locale)
+const entry = locale === 'en' ? await pillarEntry() : await translatedPillar(locale)
+if (!entry) throw new Error(`no pillar guide shown in ${locale}`)
 const { Content, headings } = await render(entry)
 
 // Links go only where this build shows their target, so no published page links a draft: every guide page, the cluster
@@ -25,25 +30,26 @@ const { Content, headings } = await render(entry)
 // and lists these as links, not cards.
 const order: readonly string[] = guideClusters
 const rank = (id: string) => order.indexOf(id) + 1 || order.length + 1
-const deeper: { title: string; href: string; note?: string }[] = (await sectionEntries('guides'))
-  .toSorted((a, b) => rank(a.id) - rank(b.id))
+const deeper: { title: string; href: string; note?: string }[] = (await sectionEntries('guides', locale))
+  .toSorted((a, b) => rank(a.slug) - rank(b.slug))
   .map((page) => ({
     title: page.data.title,
-    href: `/guides/${page.id}`,
+    href: localePath(locale, `/guides/${page.slug}`),
     note: strings.byline.readingTime.replace('{minutes}', String(readingMinutes(page.body ?? ''))),
   }))
 for (const section of ['glossary', 'vs', 'blog', 'docs'] as const) {
-  const [first, ...others] = await sectionEntries(section)
-  if (first && others.length === 0) deeper.push({ title: first.data.title, href: `/${section}/${first.id}` })
+  const [first, ...others] = await sectionEntries(section, locale)
+  if (first && others.length === 0)
+    deeper.push({ title: first.data.title, href: localePath(locale, `/${section}/${first.slug}`) })
 }
 const related: { title: string; href: string }[] = []
 for (const id of terms) {
-  const term = await visibleEntry('glossary', id)
-  if (term) related.push({ title: term.data.title, href: `/glossary/${id}` })
+  const term = await visibleEntry('glossary', id, locale)
+  if (term) related.push({ title: term.data.title, href: localePath(locale, `/glossary/${id}`) })
 }
 ---
 
-<Base title={entry.data.title} description={entry.data.description} type="article" article>
+<Base title={entry.data.title} description={entry.data.description} draft={locale !== 'en' && entry.data.draft} locale={locale} type="article" article>
   <Article
     slot="structured-data"
     headline={entry.data.title}
@@ -52,7 +58,7 @@ for (const id of terms) {
     updated={entry.data.updated}
   />
   <ArticleFrame
-    id="master-the-art-of-planning-poker"
+    {...(locale === 'en' ? { id: 'master-the-art-of-planning-poker' } : {})}
     title={entry.data.heading}
     lead={entry.data.description}
     published={entry.data.published}

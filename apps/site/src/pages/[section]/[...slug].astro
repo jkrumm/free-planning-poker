@@ -15,68 +15,33 @@ import Base from '../../layouts/base.astro'
 import ComparisonTable from '../../components/comparison-table.astro'
 import Questions from '../../components/schema/questions.astro'
 import type { VsData } from '../../lib/entry-schema.ts'
-import { pillarEntry, sectionEntries, sections, visibleEntry } from '../../lib/entries.ts'
+import { pillarEntry, translatedPillar } from '../../lib/entries.ts'
 import { guideClusters } from '../../lib/entry-schema.ts'
 import { figureCover } from '../../lib/figures.ts'
 import { readingMinutes } from '../../lib/reading-time.ts'
 import { relatedPosts } from '../../lib/related-posts.ts'
-import { strings } from '../../strings.en.ts'
+import { sectionPaths } from '../../lib/section-paths.ts'
+import { target } from '../../lib/target.ts'
+import { localePath, localizedHref } from '../../lib/translations.ts'
+import { frameWords } from '../../strings.frame.ts'
 
-const glossaryIndex = {
-  title: 'Glossary',
-  description:
-    'Short definitions of the terms a team looks up when it estimates: story points, the Fibonacci sequence, spread, consensus and more.',
-}
+// One route file for the collections: /guides/x, /glossary/x, /vs/x, and the same under a language's prefix (the thin
+// pages/[lang]/[section]/[...slug].astro imports this page). The blog and the docs have their own routes in src/pages/blog and
+// src/pages/docs. Which pages exist is lib/section-paths.ts.
+export const getStaticPaths = (async () => sectionPaths('en')) satisfies GetStaticPaths
 
-type Link = { title: string; href: string; description: string }
-
-// One route file for the collections: /guides/x, /glossary/x, /vs/x. The blog and the docs have their own routes in
-// src/pages/blog and src/pages/docs. A section with nothing to show in this build gets no index page either (an empty list is a thin
-// page), and a draft has a route on beta only.
-export const getStaticPaths = (async () => {
-  const paths = []
-  for (const section of sections) {
-    if (section === 'blog' || section === 'docs') continue
-    // The glossary lists alphabetically, every other section newest first.
-    const found = await sectionEntries(section)
-    const entries =
-      section === 'glossary'
-        ? found.toSorted((a, b) => a.data.title.localeCompare(b.data.title, 'en'))
-        : found
-    if (entries.length === 0) continue
-    paths.push({ params: { section, slug: undefined }, props: { section, entry: undefined, entries, related: [], cluster: undefined, siblings: [] } })
-    for (const entry of entries) {
-      // Links between entries are built only for targets this build shows, so no published page links a draft.
-      const related: Link[] = []
-      let cluster: Link | undefined
-      const siblings: Link[] = []
-      if (section === 'glossary') {
-        for (const id of (await visibleEntry('glossary', entry.id))?.data.related ?? []) {
-          const target = await visibleEntry('glossary', id)
-          if (target) related.push({ title: target.data.title, href: `/glossary/${id}`, description: target.data.description })
-        }
-        const guideId = (await visibleEntry('glossary', entry.id))?.data.guide
-        const guide = guideId ? await visibleEntry('guides', guideId) : undefined
-        if (guide) cluster = { title: guide.data.title, href: `/guides/${guide.id}`, description: guide.data.description }
-      }
-      if (section === 'guides') {
-        for (const id of guideClusters) {
-          const sibling = id === entry.id ? undefined : await visibleEntry('guides', id)
-          if (sibling) siblings.push({ title: sibling.data.title, href: `/guides/${id}`, description: sibling.data.description })
-        }
-      }
-      paths.push({ params: { section, slug: entry.id }, props: { section, entry, entries, related, cluster, siblings } })
-    }
-  }
-  return paths
-}) satisfies GetStaticPaths
-
-const { section, entry, entries, related, cluster, siblings } = Astro.props
+const { section, locale, entry, entries, related, cluster, siblings } = Astro.props
+const strings = frameWords(locale)
+const glossaryIndex = strings.glossaryIndex
+// A translated index is a draft while every entry it lists is one (the page index's rule); an English one never carries the line.
+const listDraft = locale !== 'en' && entries.every((item) => item.data.draft)
 const rendered = entry ? await render(entry) : undefined
 const isoDay = (date: Date) => date.toISOString().slice(0, 10)
 const minutes = (body: string | undefined) => strings.byline.readingTime.replace('{minutes}', String(readingMinutes(body ?? '')))
-const pillar = await pillarEntry()
-const pillarCard: LinkCard = { href: '/guide', title: strings.pillarGuide, description: pillar.data.description, eyebrow: strings.article.guideNav }
+// A language without its own pillar guide links the English one, under its English title (section-nav.astro).
+const pillar = (locale !== 'en' && (await translatedPillar(locale))) || (await pillarEntry())
+const pillarHref = localizedHref(locale, '/guide', target)
+const pillarCard: LinkCard = { href: pillarHref, title: strings.pillarGuide, description: pillar.data.description, eyebrow: strings.article.guideNav }
 const guideCards: LinkCard[] = [
   ...(cluster ? [{ ...cluster, eyebrow: strings.sectionNames.guides }] : []),
   ...siblings.map((link) => ({ ...link, eyebrow: strings.sectionNames.guides })),
@@ -86,7 +51,7 @@ const order: readonly string[] = guideClusters
 const rank = (id: string) => order.indexOf(id) + 1 || order.length + 1
 // The index of a section: a glossary's terms as cards; the guides as post cards with the picture of the room that opens each, the guide's own first, and the comparisons as text cards (a comparison opens with its table).
 const glossaryCards: LinkCard[] = entries.map((item) => ({
-  href: `/glossary/${item.id}`,
+  href: localePath(locale, `/glossary/${item.slug}`),
   title: item.data.title,
   description: item.data.description,
   eyebrow: item.data.draft ? strings.article.draft : undefined,
@@ -95,16 +60,16 @@ const guidePosts: SitePost[] =
   section === 'guides'
     ? [
         {
-          href: '/guide',
+          href: pillarHref,
           title: pillar.data.title,
           description: pillar.data.description,
           meta: `${strings.article.startHere} · ${minutes(pillar.body)}`,
           image: figureCover('split'),
         },
         ...entries
-          .toSorted((a, b) => rank(a.id) - rank(b.id))
+          .toSorted((a, b) => rank(a.slug) - rank(b.slug))
           .map((item) => ({
-            href: `/guides/${item.id}`,
+            href: localePath(locale, `/guides/${item.slug}`),
             title: item.data.title,
             description: item.data.description,
             meta: minutes(item.body),
@@ -116,7 +81,7 @@ const guidePosts: SitePost[] =
 const vsPosts: SitePost[] =
   section === 'vs'
     ? entries.map((item) => ({
-        href: `/vs/${item.id}`,
+        href: localePath(locale, `/vs/${item.slug}`),
         title: item.data.title,
         description: item.data.description,
         meta: strings.vs.checked.replace('{day}', isoDay((item.data as VsData).checked)),
@@ -125,13 +90,13 @@ const vsPosts: SitePost[] =
     : []
 const vs = section === 'vs' && entry ? (entry.data as VsData) : undefined
 // A comparison is mostly its table, which is frontmatter: its cells are read too.
-const relatedList = vs && entry ? await relatedPosts({ section: 'vs', id: entry.id, tool: vs.tool }) : undefined
+const relatedList = vs && entry ? await relatedPosts({ section: 'vs', id: entry.id, tool: vs.tool }, locale, strings) : undefined
 const readBody = [entry?.body ?? '', ...(vs?.facts.flatMap((fact) => [fact.claim, fact.ours]) ?? [])].join(' ')
 ---
 
 {
   entry && rendered ? (
-    <Base title={entry.data.title} description={entry.data.description} draft={entry.data.draft} type="article" article>
+    <Base title={entry.data.title} description={entry.data.description} draft={entry.data.draft} locale={locale} type="article" article>
       <Article
         slot="structured-data"
         headline={entry.data.title}
@@ -144,8 +109,8 @@ const readBody = [entry?.body ?? '', ...(vs?.facts.flatMap((fact) => [fact.claim
           slot="structured-data"
           name={entry.data.title}
           description={entry.data.description}
-          path={`/glossary/${entry.id}`}
-          setPath="/glossary"
+          path={localePath(locale, `/glossary/${entry.slug}`)}
+          setPath={localePath(locale, '/glossary')}
         />
       )}
       <ArticleFrame
@@ -185,16 +150,16 @@ const readBody = [entry?.body ?? '', ...(vs?.facts.flatMap((fact) => [fact.claim
       </ArticleFrame>
     </Base>
   ) : section === 'glossary' ? (
-    <Base title={glossaryIndex.title} description={glossaryIndex.description} article>
+    <Base title={glossaryIndex.title} description={glossaryIndex.description} draft={listDraft} locale={locale} article>
       <DefinedTermSet
         slot="structured-data"
         name={glossaryIndex.title}
         description={glossaryIndex.description}
-        path="/glossary"
+        path={localePath(locale, '/glossary')}
         terms={entries.map((item) => ({
           name: item.data.title,
           description: item.data.description,
-          path: `/glossary/${item.id}`,
+          path: localePath(locale, `/glossary/${item.slug}`),
         }))}
       />
       <IndexFrame title={strings.article.glossaryHeading} lead={glossaryIndex.description}>
@@ -202,13 +167,13 @@ const readBody = [entry?.body ?? '', ...(vs?.facts.flatMap((fact) => [fact.claim
       </IndexFrame>
     </Base>
   ) : section === 'vs' ? (
-    <Base title={strings.vs.indexTitle} description={strings.vs.indexDescription} article>
+    <Base title={strings.vs.indexTitle} description={strings.vs.indexDescription} draft={listDraft} locale={locale} article>
       <IndexFrame title={strings.article.vsHeading} lead={strings.vs.indexDescription}>
         <SitePostList layout="cards" label={strings.article.vsHeading} posts={vsPosts} headingLevel={2} />
       </IndexFrame>
     </Base>
   ) : (
-    <Base title={strings.sectionNames.guides} description={strings.article.guidesDescription} article>
+    <Base title={strings.sectionNames.guides} description={strings.article.guidesDescription} draft={listDraft} locale={locale} article>
       <IndexFrame title={strings.article.guidesHeading} lead={strings.article.guidesDescription}>
         <SitePostList layout="cards" featured label={strings.article.guidesHeading} posts={guidePosts} headingLevel={2} />
       </IndexFrame>
