@@ -15,19 +15,19 @@ questions:
     answer: "Peu. Atlassian indique que la plupart des équipes ont besoin d’environ 30 minutes pour parcourir l’affinage du backlog. Arrêtez à l’heure réservée et mettez le reste de côté."
 ---
 
-Comment mener une séance de planning poker à distance ? Partagez les éléments avant l’appel. Votez en secret et révélez tous ensemble. Écoutez d’abord les personnes au vote le plus bas et le plus haut, et mettez de côté ce qui reste flou après trois tours. L’ordre compte plus que l’outil.
+Comment mener un planning poker à distance ? Partagez les éléments avant l’appel. Votez en secret et révélez tous ensemble. Écoutez d’abord les personnes au vote le plus bas et le plus haut, et mettez de côté ce qui reste flou après trois tours. L’ordre compte plus que l’outil.
 
 ## Avant l’appel
 
-**Choisissez les éléments.** Prenez ce sur quoi l’équipe travaillera bientôt, et vérifiez que le product owner peut répondre aux questions sur chacun. Envoyez la liste la veille, pour que personne ne lise un ticket pour la première fois pendant que les autres attendent.
+**Choisissez les éléments.** Prenez ce sur quoi l’équipe travaillera bientôt, et vérifiez que le product owner peut répondre aux questions sur chacun. Envoyez la liste la veille : personne ne doit découvrir un ticket pendant que les autres attendent.
 
 **Réservez un créneau court.** Atlassian indique que la plupart des équipes ont besoin d’environ 30 minutes pour l’affinage du backlog ([Atlassian](https://www.atlassian.com/agile/scrum/backlog-refinement)). Arrêtez à l’heure prévue et mettez le reste de côté.
 
-**Préparez la salle.** Une nouvelle salle se crée en un clic sans compte, et le lien d’invitation est copié quand le navigateur le permet. Une équipe qui revient peut réserver un nom pour la salle, qui y reste attaché six mois après la dernière visite. Une nouvelle salle est ouverte à quiconque a son lien ou son numéro. Verrouillez-la par un mot de passe si des personnes extérieures risquent de tomber sur le numéro. Le lien d’invitation contient alors le mot de passe : ne l’envoyez qu’à l’équipe.
+**Préparez la salle.** Elle se crée en un clic sans compte, et le lien d’invitation est copié quand le navigateur le permet. Une équipe qui revient peut réserver un nom pour la salle, qui y reste attaché six mois après la dernière visite. Une nouvelle salle est ouverte à quiconque a son lien ou son numéro. Verrouillez-la par un mot de passe si des personnes extérieures risquent de tomber sur le numéro. Le lien d’invitation contient alors le mot de passe : ne l’envoyez qu’à l’équipe.
 
 **Chargez les sujets.** Saisissez un sujet par ligne, collez des lignes commençant par une clé de ticket, ou déposez l’export CSV de Jira, Linear, GitHub ou Azure DevOps. La salle contient jusqu’à 200 sujets en attente ou en cours d’estimation.
 
-**Désignez deux personnes.** L’une mène la séance et révèle, l’autre note les hypothèses. Une salle n’a pas de propriétaire : chaque joueur peut révéler, fixer une valeur et passer à la suite.
+**Désignez deux personnes.** L’une mène et révèle, l’autre note les hypothèses. Une salle n’a pas de propriétaire : chaque joueur peut révéler, fixer une valeur et passer à la suite.
 
 ## À convenir avant le premier élément
 
@@ -48,13 +48,13 @@ Comment mener une séance de planning poker à distance ? Partagez les élémen
 6. Fixez une valeur, ou revotez.
 7. Après trois tours sans accord, mettez l’élément de côté et notez la question ouverte.
 
-Mountain Goat Software décrit la même boucle. Un à trois tours suffisent en général. Au-delà, l’élément demande à être précisé, découpé ou tranché par le product owner ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)). Une équipe n’a pas besoin d’un accord parfait, seulement d’un accord suffisant pour la décision à laquelle sert l’estimation.
+Un à trois tours suffisent en général. Au-delà, l’élément demande à être précisé, découpé ou tranché par le product owner ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)). Une équipe n’a pas besoin d’un accord parfait, seulement d’un accord suffisant pour la décision à laquelle sert l’estimation.
 
 Gardez l’élément à l’écran pendant que vous parlez. La salle affiche le sujet dans la barre du tour, et le ticket peut rester dans une deuxième fenêtre.
 
 ## Ce qui tourne mal à distance
 
-L’estimation à distance échoue quand les gens font autre chose en même temps, ou quand une personne convainc l’équipe d’un nombre avant que les autres aient réfléchi. Mountain Goat Software demande à la personne qui facilite de laisser de la place au désaccord discret ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)). Les cartes cachées font la moitié du travail. L’autre moitié consiste à solliciter par son prénom la personne qui se tait.
+L’estimation à distance échoue quand on fait autre chose en même temps, ou quand une personne impose un nombre avant que les autres aient réfléchi. Mountain Goat Software demande à la personne qui facilite de laisser de la place au désaccord discret ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)). Les cartes cachées font la moitié du travail. L’autre moitié : interpeller la personne qui se tait.
 
 **Quelqu’un n’a pas voté.** Après 20 secondes, dès qu’une carte est posée, la barre du tour nomme les personnes qui manquent, et chacun peut leur faire signe.
 
@@ -62,21 +62,21 @@ L’estimation à distance échoue quand les gens font autre chose en même temp
 
 **Une connexion tombe.** Un rechargement ou une brève coupure de réseau garde la place et la carte pendant deux minutes. Ensuite, la personne reprend place.
 
-**La moitié de l’équipe est dans un même bureau.** Les configurations mixtes sont le cas difficile. Martin Fowler juge très difficile de rendre efficaces des personnes à distance quand la plupart sont réunies au même endroit. Dans le même article, une équipe « remote-first » n’a pas de sous-groupes réunis ([Martin Fowler](https://martinfowler.com/articles/remote-or-co-located.html)). Faites rejoindre chacun depuis son propre ordinateur avec sa propre caméra, y compris les cinq qui partagent une salle de réunion. Sinon, le bureau peut fixer l’estimation pendant que les personnes à distance regardent.
+**La moitié de l’équipe est dans un même bureau.** Le mode hybride est difficile. Martin Fowler juge très difficile de rendre efficaces des personnes à distance quand la plupart sont réunies au même endroit. Dans le même article, une équipe « remote-first » n’a pas de sous-groupes réunis ([Martin Fowler](https://martinfowler.com/articles/remote-or-co-located.html)). Faites rejoindre chacun depuis son ordinateur, avec sa caméra, même ceux qui partagent une salle. Sinon le bureau décide seul.
 
 **L’équipe parle plusieurs langues.** Le lien ne porte aucune langue : chacun lit la salle dans la sienne, anglais, allemand, espagnol, français, chinois simplifié ou portugais du Brésil. Les quatre dernières sont marquées bêta tant qu’une personne qui les parle ne les a pas relues.
 
-**Quelqu’un est sur son téléphone.** La salle y fonctionne aussi. Les cartes sont accessibles d’un seul pouce.
+**Quelqu’un est sur son téléphone.** La salle y marche aussi, d’un pouce.
 
 ## Fuseaux horaires
 
-Une séance en direct demande une heure où tout le monde est disponible. S’il n’y en a pas, une salle partagée n’y changera rien. Répartissez l’estimation par région, chaque équipe dimensionnant ses propres éléments, ou laissez les développeurs commenter le ticket par écrit et fixez la valeur au prochain créneau commun. Les deux valent mieux qu’une séance où la moitié de l’équipe dort.
+Une séance en direct demande une heure où tout le monde est disponible. S’il n’y en a pas, une salle partagée n’y changera rien. Répartissez l’estimation par région, chaque équipe dimensionnant ses propres éléments, ou laissez les développeurs commenter le ticket par écrit et fixez la valeur au prochain créneau commun. Cela vaut mieux qu’une séance à moitié endormie.
 
 ## Après l’appel
 
 Le récapitulatif liste chaque sujet avec sa valeur finale, l’écart, le nombre de tours et le temps pris. Copiez-le en Markdown ou exportez-le en CSV et reportez les valeurs dans votre outil de suivi : la salle n’y écrit rien. Les sujets restent dans la salle : un élément mis de côté y sera encore la semaine suivante.
 
-Si les séances traînent, regardez le panneau Statistiques de la salle. Il montre l’écart typique et le temps médian jusqu’à la révélation. Un écart large sur beaucoup d’éléments est une raison de regarder comment les tickets sont écrits.
+Si les séances traînent, le panneau Statistiques montre l’écart typique et le temps médian jusqu’à la révélation. Des écarts larges partout ? Regardez comment les tickets sont écrits.
 
 ## Sources
 
