@@ -19,7 +19,8 @@ export type IndexedEntry = {
 /** A pillar guide file: content/pillar/guide.md in English, content/pillar/<locale>/guide.md in a translation. */
 export type PillarFile = { locale: LandingLocale; data: { draft: boolean; date: Date } }
 
-const translatedLocales = LANDING_LANGUAGES.map((language) => language.locale).filter(
+/** Every locale but English: the ones a translation's folder and a translated address start with. */
+export const translatedLocales = LANDING_LANGUAGES.map((language) => language.locale).filter(
   (locale) => locale !== 'en',
 )
 

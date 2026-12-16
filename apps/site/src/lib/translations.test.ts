@@ -8,6 +8,7 @@ import { sitemapOptions } from './sitemap.ts'
 import {
   contentDraft,
   driftProblems,
+  entriesIn,
   localeOfPath,
   localePath,
   localizedHref,
@@ -80,6 +81,27 @@ describe('the publish switches', () => {
   test('content is published only where the landing page is', () => {
     for (const language of LANDING_LANGUAGES)
       if (!language.content.draft) expect(language.data.draft, language.locale).toBe(false)
+  })
+})
+
+describe('entriesIn', () => {
+  const entries = [
+    { id: 'decks', data: { draft: false } },
+    { id: 'de/decks', data: { draft: false } },
+    { id: 'de/large', data: { draft: true } },
+    { id: 'deep/dive', data: { draft: false } },
+  ]
+  const slugs = (list: { slug: string; data: { draft: boolean } }[]) =>
+    list.map(({ slug, data }) => `${slug}${data.draft ? ' (draft)' : ''}`)
+
+  test('an English list holds no translation', () => {
+    expect(slugs(entriesIn(entries, 'en', german))).toEqual(['decks', 'deep/dive'])
+  })
+
+  test('a language holds its own entries by slug, all drafts while its content is one', () => {
+    expect(slugs(entriesIn(entries, 'de', german))).toEqual(['decks', 'large (draft)'])
+    expect(slugs(entriesIn(entries, 'de', drafts))).toEqual(['decks (draft)', 'large (draft)'])
+    expect(entriesIn(entries, 'de', german)[0]).toMatchObject({ id: 'de/decks', locale: 'de' })
   })
 })
 

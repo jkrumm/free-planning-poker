@@ -9,7 +9,7 @@
 import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { LANDING_LANGUAGES, type LandingLocale } from '../data/landing-languages.ts'
-import { readContentIndex, readPillarIndex } from './content-index.ts'
+import { readContentIndex, readPillarIndex, splitId, translatedLocales } from './content-index.ts'
 import { contentRoot } from './content-root.ts'
 import type { Target } from './target.ts'
 
@@ -32,14 +32,10 @@ export function withPublished(publish: string | undefined): LandingLanguage[] {
 
 export const landingLanguages = withPublished(process.env.FPP_SITE_PUBLISH)
 
-const prefixedLocales = LANDING_LANGUAGES.map((language) => language.locale).filter(
-  (locale) => locale !== 'en',
-)
-
 /** The language of a site path: its first segment when that is a locale, else English ('/de/guides/x' is de, '/deck' en). */
 export function localeOfPath(pathname: string): LandingLocale {
   const first = pathname.split('/')[1]
-  return prefixedLocales.find((locale) => locale === first) ?? 'en'
+  return translatedLocales.find((locale) => locale === first) ?? 'en'
 }
 
 /** A site path in its English form: '/de/guides/x' is '/guides/x', '/de' is '/'. */
@@ -67,6 +63,25 @@ export function contentDraft(
   languages: readonly LandingLanguage[] = landingLanguages,
 ): boolean {
   return locale !== 'en' && languageOf(locale, languages).content.draft
+}
+
+/**
+ * The entries of one language among a collection's, each with its slug and locale; every entry of a language whose
+ * content is a draft becomes one. An English list never holds a translation: lib/entries.ts reads every section through here.
+ */
+export function entriesIn<T extends { id: string; data: { draft: boolean } }>(
+  entries: readonly T[],
+  locale: LandingLocale,
+  languages: readonly LandingLanguage[] = landingLanguages,
+): (T & { slug: string; locale: LandingLocale })[] {
+  const languageDraft = contentDraft(locale, languages)
+  return entries.flatMap((entry) => {
+    const { locale: own, slug } = splitId(entry.id)
+    if (own !== locale) return []
+    return [
+      { ...entry, slug, locale, data: { ...entry.data, draft: entry.data.draft || languageDraft } },
+    ]
+  })
 }
 
 /** A page's English-form path ('/guides/decks', '/guide', '/about') to the locales that have the page, each with the page's own draft flag. */
