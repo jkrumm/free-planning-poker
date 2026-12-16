@@ -3,6 +3,8 @@ kind: feature
 seat: { role: lead, moveUp: true }
 after: [ an-page-order ]
 needs: [ '#7365', '#7366' ]
+issue: 7370
+outcome: done
 facts:
   why: |-
     Owner verdict 2026-12-15 late evening on next.free-planning-poker.com/analytics ("Getting better."): 'The history chart's tabs belong inside the chart's card, so it is plain they change that chart. Same for the reduce-inactivity toggle on returning users and rooms: inside its card.' and 'Too many charts are blue: a chart that separates nothing should be neutral grey (a basalt-ui default; filed upstream tonight, take it with the bump).' Upstream: basalt-ui issue_7366 (a chart's controls live inside its card, a header action slot) and issue_7365 (a lone series is neutral). Today the Segmented sits above the history card (history.tsx:74-80) and the Switch above the retention card (retention.tsx:97-100); every chart passes seriesColor (apps/site/src/components/stats/series.ts).
