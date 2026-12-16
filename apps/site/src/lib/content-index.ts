@@ -35,14 +35,21 @@ export function splitId(id: string): { locale: LandingLocale; slug: string } {
 /**
  * Every entry file of every collection, read from its frontmatter. The sitemap is configured when the build starts,
  * before astro:content exists, so it reads the files the loader reads (the pattern of content.config.ts). Pages read
- * the collections through sectionEntries.
+ * the collections through sectionEntries. The translation of an English draft is a draft too.
  */
 export function readContentIndex(root: string = contentRoot): IndexedEntry[] {
-  return sections.flatMap((section) => {
+  const entries = sections.flatMap((section) => {
     const dir = join(root, section)
     if (!existsSync(dir)) return []
     return entryFiles(dir).map((rel) => indexed(section, dir, rel))
   })
+  const address = ({ section, id }: IndexedEntry) => `${section}/${id}`
+  const drafts = new Set(
+    entries.filter((entry) => entry.locale === 'en' && entry.data.draft).map(address),
+  )
+  return entries.map((entry) =>
+    drafts.has(address(entry)) ? { ...entry, data: { ...entry.data, draft: true } } : entry,
+  )
 }
 
 /** The date the sitemap entry of a one-entry collection (the pillar, /data) carries: updated, else published. */
