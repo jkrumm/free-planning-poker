@@ -33,7 +33,7 @@ export const article: ArticleWords = {
     guidesHeading: 'Guías de planning poker',
     glossaryHeading: 'Glosario de planning poker',
     vsHeading: 'Free Planning Poker en comparación',
-    action: 'Abre una sala, envía el enlace y votad.',
+    action: 'Abre una sala, envía el enlace y vota.',
     readNext: 'Sigue leyendo',
     figures: {
       split: 'Una ronda sin acuerdo: 3, 5, 8 y 13 revelados.',

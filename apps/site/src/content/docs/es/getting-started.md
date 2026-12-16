@@ -1,6 +1,6 @@
 ---
 title: "Primeros pasos"
-description: "Crea una sala, invita a tu equipo, votad, revelad y fijad un valor. Sin cuenta y en cinco pasos."
+description: "Crea una sala, invita a tu equipo, vota, revela y fija un valor. Sin cuenta y en cinco pasos."
 published: 2026-12-07
 order: 1
 questions:
@@ -36,4 +36,4 @@ Pulsa **Revelar cartas** o la tecla Intro. Si alguien sigue pensando, la sala pr
 
 ## 5. Fija el valor y sigue
 
-Si todos jugaron la misma carta, ese es el valor final. Si no, hablad de la carta más alta y la más baja y elige un valor en **Decidir**, o **Votar de nuevo**. **Siguiente tema** inicia la ronda siguiente.
+Si todos jugaron la misma carta, ese es el valor final. Si no, habla de la carta más alta y la más baja y elige un valor en **Decidir**, o **Votar de nuevo**. **Siguiente tema** inicia la ronda siguiente.

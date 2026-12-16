@@ -10,7 +10,7 @@ questions:
   - question: "¿Deberíamos hacer la media de los votos?"
     answer: "Mejor no. Mountain Goat Software aconseja otra ronda y después preguntar quién puede respaldar una cifra propuesta. Si un equipo insiste en calcular, recomienda la mediana antes que la media."
   - question: "¿Qué hacemos con un elemento en el que nadie coincide?"
-    answer: "Aparcadlo con la pregunta abierta por escrito, divididlo o pedid al product owner que decida qué entra. El artículo de James Grenning permite también quedarse con la estimación baja."
+    answer: "Apárcalo con la pregunta abierta por escrito, divídelo o pide al product owner que decida qué entra. El artículo de James Grenning permite también quedarse con la estimación baja."
   - question: "¿Por qué discrepamos en casi todos los elementos?"
     answer: "Normalmente porque el equipo compara con cosas distintas: no hay historias de referencia compartidas, ni definición de terminado compartida, o los elementos llegan sin preparar."
 ---
@@ -29,11 +29,11 @@ Si tu retrospectiva dice «nunca nos ponemos de acuerdo», cuenta primero. En la
 
 **Nombra la suposición.** Dos preguntas funcionan: ¿qué tendría que ser verdad para que fuera un 3? ¿Y para un 13? Mountain Goat Software sugiere justo esto ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/getting-better-story-point-estimates)). Las respuestas suelen ser hechos comprobables.
 
-**Votad una vez más.** Que sea la segunda o tercera votación del elemento, y la última. Si aún difieren, propón un valor y pregunta si todos pueden respaldarlo. Respaldar es menos que coincidir: significa que se escucharon las dudas y que la cifra basta para la decisión. Mountain Goat Software lo prefiere a la media y dice que, si un equipo insiste en una fórmula, la mediana gana a la media ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/dont-average-during-planning-poker)).
+**Vota una vez más.** Que sea la segunda o tercera votación del elemento, y la última. Si aún difieren, propón un valor y pregunta si todos pueden respaldarlo. Respaldar es menos que coincidir: significa que se escucharon las dudas y que la cifra basta para la decisión. Mountain Goat Software lo prefiere a la media y dice que, si un equipo insiste en una fórmula, la mediana gana a la media ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/dont-average-during-planning-poker)).
 
-**O aparcadlo.** El artículo original de Grenning es relajado en esto: si no hay consenso, no le des más vueltas, es una historia entre muchas. Aplázala, divídela o quédate con la estimación baja ([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)). Yo descartaría la tercera opción en cualquier cosa con fecha límite. Un elemento aparcado con la pregunta escrita es honesto. Una cifra que nadie cree acaba en un plan.
+**O apárcalo.** El artículo original de Grenning es relajado en esto: si no hay consenso, no le des más vueltas, es una historia entre muchas. Aplázala, divídela o quédate con la estimación baja ([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)). Yo descartaría la tercera opción en cualquier cosa con fecha límite. Un elemento aparcado con la pregunta escrita es honesto. Una cifra que nadie cree acaba en un plan.
 
-Pregunta además si la respuesta importa. Si el product owner ordenaría el backlog igual con un 5 que con un 8, dejad de discutir.
+Pregunta además si la respuesta importa. Si el product owner ordenaría el backlog igual con un 5 que con un 8, deja de discutir.
 
 ## Desacuerdo en casi todos
 
@@ -41,21 +41,21 @@ Busca la fila que se parece a tu última sesión.
 
 | Qué ves | Causa probable | Remedio |
 |-|-|-|
-| Las cifras van altas o bajas según la persona | Sin historias de referencia compartidas | Elegid dos elementos terminados y fijad sus valores |
-| «Terminado» significa cosas distintas | Sin definición de terminado compartida | Escribidla y estimad contra ella |
-| Las preguntas llenan la reunión | Elementos sin preparar | Refinad antes de estimar |
-| Los especialistas votan por separado | Cada uno estima su parte | Estimad el elemento entero, con todo el trabajo |
-| Debates sobre horas | Unos piensan en tiempo y otros en puntos | Elegid una sola unidad |
+| Las cifras van altas o bajas según la persona | Sin historias de referencia compartidas | Elige dos elementos terminados y fija sus valores |
+| «Terminado» significa cosas distintas | Sin definición de terminado compartida | Escríbela y estima contra ella |
+| Las preguntas llenan la reunión | Elementos sin preparar | Refina antes de estimar |
+| Los especialistas votan por separado | Cada uno estima su parte | Estima el elemento entero, con todo el trabajo |
+| Debates sobre horas | Unos piensan en tiempo y otros en puntos | Elige una sola unidad |
 
-**Historias de referencia.** Toma un elemento pequeño terminado que todos recuerden y llámalo 2, no 1, para dejar sitio debajo. Toma uno claramente mayor y llámalo 5 u 8. Déjalos visibles mientras votáis. Mountain Goat Software recomienda dos o tres referencias, elegidas entre trabajo terminado y revisadas cuando las estimaciones se desvíen ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/story-point-baselines)). La pregunta pasa de «¿qué tamaño tiene?» a «¿se parece más al 2 o al 8?», que es más fácil.
+**Historias de referencia.** Toma un elemento pequeño terminado que todos recuerden y llámalo 2, no 1, para dejar sitio debajo. Toma uno claramente mayor y llámalo 5 u 8. Déjalos visibles mientras votas. Mountain Goat Software recomienda dos o tres referencias, elegidas entre trabajo terminado y revisadas cuando las estimaciones se desvíen ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/story-point-baselines)). La pregunta pasa de «¿qué tamaño tiene?» a «¿se parece más al 2 o al 8?», que es más fácil.
 
-**Una definición de terminado.** Una persona incluye pruebas, revisión y despliegue. Otra incluye el código. Ambas aciertan sobre su cifra. La Guía de Scrum llama Definición de Terminado al entendimiento compartido de lo que incluye el trabajo completado y exige que todo equipo tenga una ([Guía de Scrum](https://scrumguides.org/scrum-guide.html)). Escribidla en una pantalla y señaladla.
+**Una definición de terminado.** Una persona incluye pruebas, revisión y despliegue. Otra incluye el código. Ambas aciertan sobre su cifra. La Guía de Scrum llama Definición de Terminado al entendimiento compartido de lo que incluye el trabajo completado y exige que todo equipo tenga una ([Guía de Scrum](https://scrumguides.org/scrum-guide.html)). Escríbela en una pantalla y señálala.
 
 **Refinamiento.** Estimar es mal momento para descubrir que nadie sabe qué pide el elemento. La misma guía describe el refinamiento como dividir los elementos y añadir detalle, y dice que los developers que hacen el trabajo son responsables de dimensionarlos.
 
 **El elemento entero.** El 8 de una persona de pruebas y el 2 de un developer pueden describir el mismo ticket. La estimación es del elemento, no de la parte de un rol, así que las pruebas cuentan también para quien no las hará.
 
-**La unidad.** Si medio equipo convierte cada carta en horas, discute sobre velocidad, y las personas difieren en velocidad. Decidid una vez si una carta significa tamaño relativo o tiempo.
+**La unidad.** Si medio equipo convierte cada carta en horas, discute sobre velocidad, y las personas difieren en velocidad. Decide una vez si una carta significa tamaño relativo o tiempo.
 
 ## Cuando el desacuerdo es lo bueno
 

@@ -12,7 +12,7 @@ La estimación relativa calcula el tamaño de un trabajo comparándolo con otro 
 
 Las horas dependen de quién hace el trabajo y de cómo va la semana. Una comparación depende mucho menos de ambas cosas, así que el equipo puede acordarla rápido y responder con sinceridad sin prometer una fecha. Las horas siguen teniendo su sitio en los presupuestos, los contratos y las fechas de lanzamiento fijas.
 
-Para que la comparación no se mueva, elige unas pocas historias terminadas que todos recuerden, por ejemplo un cambio sencillo de 1 punto, una función moderada de 5 puntos y una compleja de 13. Tenedlas a la vista mientras estimáis y volved a ellas cuando se incorpore alguien nuevo.
+Para que la comparación no se mueva, elige unas pocas historias terminadas que todos recuerden, por ejemplo un cambio sencillo de 1 punto, una función moderada de 5 puntos y una compleja de 13. Tenlas a la vista mientras estimas y vuelve a ellas cuando se incorpore alguien nuevo.
 
 ## Ejemplo
 

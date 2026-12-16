@@ -10,7 +10,7 @@ related: [relative-estimation, story-points, fibonacci-sequence]
 
 Las tallas de camiseta son estimación relativa sin números: el equipo etiqueta cada elemento como XS, S, M, L o XL, juzgándolo frente a los otros que tiene delante. Sirven para una primera pasada rápida por un backlog que nadie ha dimensionado todavía, para encontrar los elementos que son claramente demasiado grandes y hay que dividir. Es más fácil acordar que algo es grande que acordar qué número vale «grande».
 
-Las tallas solo significan algo si hay referencias compartidas, así que acordad al principio un ejemplo pequeño y uno grande. No se suman, porque una S más una M no es una L, así que no pueden alimentar una velocidad. Para las historias que están a punto de entrar en un sprint, estimad de nuevo con puntos. Una correspondencia inicial habitual es XS a 1, S a 2, M a 3 o 5, L a 8 y XL a 13 o más. Tómala como un rango de partida, no como una fórmula.
+Las tallas solo significan algo si hay referencias compartidas, así que acuerda al principio un ejemplo pequeño y uno grande. No se suman, porque una S más una M no es una L, así que no pueden alimentar una velocidad. Para las historias que están a punto de entrar en un sprint, estima de nuevo con puntos. Una correspondencia inicial habitual es XS a 1, S a 2, M a 3 o 5, L a 8 y XL a 13 o más. Tómala como un rango de partida, no como una fórmula.
 
 ## Ejemplo
 

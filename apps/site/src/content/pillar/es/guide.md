@@ -11,7 +11,7 @@ questions:
   - question: "¿Por qué Fibonacci?"
     answer: "Los huecos crecen con el tamaño del trabajo, como la incertidumbre."
   - question: "¿Y si los votos están muy separados?"
-    answer: "Explican los extremos y se vota de nuevo. Si persiste, aclarad la historia o divididla."
+    answer: "Explican los extremos y se vota de nuevo. Si persiste, aclara la historia o divídela."
   - question: "¿Cuándo es una historia demasiado grande?"
     answer: "Cuando nadie sabe qué significa terminarla o no cabe en un sprint."
   - question: "¿Hace falta una cuenta?"
@@ -33,14 +33,14 @@ Mike Cohn lo popularizó en [Agile Estimating and Planning](https://www.mountain
 ## Una ronda, paso a paso
 
 1. **Presenta un elemento** el product owner.
-2. **Preguntad** hasta saber qué hace falta para terminarlo.
-3. **Elegid en privado** una carta.
-4. **Revelad a la vez.**
-5. **Hablad de los extremos:** primero la carta más baja y la más alta.
-6. **Votad de nuevo.**
-7. **Anotad un valor.**
+2. **Pregunta** hasta saber qué hace falta para terminarlo.
+3. **Elige en privado** una carta.
+4. **Revela a la vez.**
+5. **Habla de los extremos:** primero la carta más baja y la más alta.
+6. **Vota de nuevo.**
+7. **Anota un valor.**
 
-No hace falta acuerdo perfecto, solo [suficiente para la decisión](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker). Bastan una a tres rondas; si no, aclarad, dividid o que decida el product owner.
+No hace falta acuerdo perfecto, solo [suficiente para la decisión](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker). Bastan una a tres rondas; si no, aclara, divide o que decida el product owner.
 
 Las cartas ocultas evitan el anclaje: quien oye «es un tres» se acerca a tres. En Free Planning Poker el voto se queda en el servidor hasta revelar.
 
@@ -110,7 +110,7 @@ Una sala admite 30 jugadores, y los espectadores no bloquean.
 
 - **Decir una cifra antes de revelar:** ancla a todos.
 - **Hacer la media de un desacuerdo:** no se aprende nada.
-- **Votar hasta agotarse:** aparcad el elemento.
+- **Votar hasta agotarse:** aparca el elemento.
 - **Estimar lo que no está listo:** parece planificado y no lo está.
 - **El product owner empujando a la baja:** decide qué se hace, no su tamaño.
 - **Convertir puntos en horas.**
