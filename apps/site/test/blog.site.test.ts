@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
+import { translatedLocales } from '../src/lib/content-index.ts'
 import { allOutputs, listFiles, outputRoot, readText } from './output.ts'
 
 const origin = 'https://free-planning-poker.com'
@@ -125,7 +126,9 @@ describe.each(allOutputs)('the feed autodiscovery link, build %s', (output) => {
         ...html.matchAll(/<link rel="alternate" type="application\/rss\+xml" href="([^"]*)"/g),
       ].map((match) => match[1])
       // A page in a language that has a post names that language's feed, else the English one.
-      const locale = /^(de|es|fr|zh|pt-br)(?:\/|\.html$)/.exec(file)?.[1]
+      const locale = translatedLocales.find(
+        (code) => file.startsWith(`${code}/`) || file === `${code}.html`,
+      )
       const feed =
         locale && files.includes(`${locale}/blog/rss.xml`)
           ? `/${locale}/blog/rss.xml`
