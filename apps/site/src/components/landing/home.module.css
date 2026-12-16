@@ -18,7 +18,11 @@
   padding-block-start: calc(var(--basalt-space) * 12);
 }
 
-/* The deck: planning poker cards drifting behind the stage and the close, each at its own place and pace. */
+/*
+ * The deck: planning poker cards drifting around the hero's table and behind the close, each at its own place and pace.
+ * The stage deck belongs to the picture: a card behind the headline reads as part of the text. So it stands in the
+ * picture's outer ring, and only where there is room beside the table.
+ */
 .deck {
   position: absolute;
   inset: 0;
@@ -45,67 +49,72 @@
     opacity: 0.5;
     rotate: var(--tilt, 0deg);
   }
-  & li:nth-child(1) {
-    inset-block-start: 14%;
-    inset-inline-start: 58%;
-    --tilt: -12deg;
+}
+
+/* The table covers most of each card, so its value stands in the corner that looks out. */
+.deck[data-deck='stage'] {
+  display: none;
+
+  & li {
+    align-content: start;
+    padding-block-start: var(--basalt-space);
   }
-  & li:nth-child(2) {
-    inset-block-start: 6%;
-    inset-inline-start: 74%;
-    --tilt: 8deg;
+  & li:nth-child(n + 4) {
+    align-content: end;
+    padding-block: 0 var(--basalt-space);
   }
-  & li:nth-child(3) {
-    inset-block-start: 34%;
-    inset-inline-start: 88%;
-    --tilt: 16deg;
-  }
-  & li:nth-child(4) {
-    inset-block-start: 48%;
-    inset-inline-start: 67%;
-    --tilt: -6deg;
-  }
-  & li:nth-child(5) {
-    inset-block-start: 66%;
-    inset-inline-start: 82%;
-    --tilt: 10deg;
-  }
-  & li:nth-child(6) {
-    inset-block-start: 70%;
-    inset-inline-start: 52%;
-    --tilt: -18deg;
-  }
-  & li:nth-child(7) {
-    inset-block-start: 10%;
-    inset-inline-start: 94%;
-    --tilt: -4deg;
-  }
-  & li:nth-child(8) {
-    inset-block-start: 30%;
-    inset-inline-start: 46%;
-    --tilt: 22deg;
-  }
+}
+
+.deck[data-deck='stage'] li:nth-child(1) {
+  inset-block-start: -6%;
+  inset-inline-start: 66%;
+  --tilt: -12deg;
+}
+.deck[data-deck='stage'] li:nth-child(2) {
+  inset-block-start: -5%;
+  inset-inline-start: 86%;
+  --tilt: 8deg;
+}
+.deck[data-deck='stage'] li:nth-child(3) {
+  inset-block-start: 38%;
+  inset-inline-end: -2%;
+  --tilt: 16deg;
+}
+.deck[data-deck='stage'] li:nth-child(4) {
+  inset-block-end: -5%;
+  inset-inline-start: 10%;
+  --tilt: -16deg;
+}
+.deck[data-deck='stage'] li:nth-child(5) {
+  inset-block-end: -6%;
+  inset-inline-start: 82%;
+  --tilt: 10deg;
 }
 
 .deck[data-close] li:nth-child(1) {
   inset-block-start: 18%;
   inset-inline-start: 8%;
+  --tilt: -12deg;
 }
 .deck[data-close] li:nth-child(2) {
   inset-block-start: 58%;
   inset-inline-start: 16%;
+  --tilt: 8deg;
 }
 .deck[data-close] li:nth-child(3) {
   inset-block-start: 20%;
   inset-inline-start: 84%;
+  --tilt: 16deg;
 }
 .deck[data-close] li:nth-child(4) {
   inset-block-start: 60%;
   inset-inline-start: 76%;
+  --tilt: -6deg;
 }
 .deck[data-close] li:nth-child(5) {
   inset-block-start: 8%;
   inset-inline-start: 30%;
+  --tilt: 10deg;
 }
 
 .stage {
@@ -180,9 +189,16 @@
   text-align: start;
 }
 
-/* The table straddles the stage's lower edge, drawn in the page's own scheme. */
+/* The table straddles the stage's lower edge, drawn in the page's own scheme; its cards stay behind it. */
+
+/* The page's width: a card that drifts past the screen's edge is cut there and never makes the page scroll sideways. */
+.shelf {
+  overflow-x: clip;
+}
+
 .overlap {
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -193,13 +209,11 @@
   padding-inline: calc(var(--basalt-space) * 4);
 }
 
+/* The game draws the one frame (game.module.css); this is its shadow. */
 .table {
   inline-size: 100%;
-  box-shadow: var(--basalt-shadow-overlay);
-  padding: calc(var(--basalt-space) * 3);
-  border: 1px solid var(--basalt-hairline);
   border-radius: var(--basalt-radius-card);
-  background: var(--basalt-surface);
+  box-shadow: var(--basalt-shadow-overlay);
   text-align: start;
 }
 
@@ -313,14 +327,26 @@
   opacity: 1;
 }
 
+/*
+ * A column, so what stands in it has the tile's width: a shot's table and its button are the flex items themselves
+ * (shot.module.css), and the table picks its zoom step from that width.
+ */
 .picture {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: center;
+  gap: calc(var(--basalt-space) * 3);
   flex: 1;
   min-block-size: 12rem;
   margin-block-end: calc(var(--basalt-space) * 3);
   overflow: clip;
+}
+
+/* The result card grows with its tile up to a quarter over its design size: past that it dwarfs the tiles beside it. */
+.picture[data-shot='result'] {
+  align-self: center;
+  inline-size: 100%;
+  max-inline-size: calc(var(--basalt-space) * 105);
 }
 
 .tileTitle {
@@ -646,6 +672,9 @@
 }
 
 @container (width >= 64rem) {
+  .deck[data-deck='stage'] {
+    display: block;
+  }
   .stage {
     grid-template-columns: auto minmax(0, 1fr);
     gap: calc(var(--basalt-space) * 12);

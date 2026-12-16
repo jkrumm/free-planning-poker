@@ -49,7 +49,7 @@
    and its axis labels grow with it. */
 .card {
   inline-size: 336px;
-  block-size: 400px;
+  block-size: 420px;
 }
 
 /* The phone at its own size, and at 0.8 in a box too narrow for it; the frame around it follows. */

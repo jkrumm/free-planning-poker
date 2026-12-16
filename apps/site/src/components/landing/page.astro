@@ -4,7 +4,7 @@
  * in and the real table to play one round at; what the room does as a bento (the result card, a second table in a
  * phone, topics and the timer, then every other feature as a small card); privacy; the guide and the contact as two
  * cards; the free plans of the tools it is weighed against; and a close with the languages. Cards of the deck drift
- * behind the stage and the close; the bento's tiles light their edge under the pointer (spotlight.tsx). Every word is in
+ * around the hero's table and behind the close; the bento's tiles light their edge under the pointer (spotlight.tsx). Every word is in
  * the HTML, from src/strings.landing.<locale>.ts; the islands' tables speak the room's catalogue (catalogue.ts).
  *
  * Loading order: the two games are islands whose HTML is their first table, waiting for the visitor's card, the result
@@ -78,9 +78,6 @@ const DECK = ['1', '2', '3', '5', '8', '13', '21', '?'] as const
     path={language.path}
   />
   <SiteBand tone="night" className={h.band}>
-  <ul class={h.deck} aria-hidden="true">
-    {DECK.map((value) => (<li>{value}</li>))}
-  </ul>
   <section class={h.stage} aria-labelledby="hero-title">
     <div class={h.heroChip} aria-hidden="true">
       <Chip class={h.chip} />
@@ -117,11 +114,16 @@ const DECK = ['1', '2', '3', '5', '8', '13', '21', '?'] as const
     </div>
   </section>
   </SiteBand>
+  <div class={h.shelf}>
   <div class={h.overlap}>
+    <ul class={h.deck} data-deck="stage" aria-hidden="true">
+      {DECK.slice(0, 5).map((value) => (<li>{value}</li>))}
+    </ul>
     <div class={h.table} data-hero>
       <Game client:interaction topics={topics} table={app} words={words.game} locale={language.tag} />
     </div>
     <p class={h.hint}>{words.hero.hint}</p>
+  </div>
   </div>
 
   <section class={h.section} id="features" aria-labelledby="features-title">
@@ -286,7 +288,7 @@ const DECK = ['1', '2', '3', '5', '8', '13', '21', '?'] as const
   }
 
   <SiteBand tone="night" className={`${h.band} ${h.closeBand}`}>
-  <ul class={h.deck} data-close aria-hidden="true">
+  <ul class={h.deck} data-close data-deck="close" aria-hidden="true">
     {DECK.slice(0, 5).map((value) => (<li>{value}</li>))}
   </ul>
   <div data-cta="footer">

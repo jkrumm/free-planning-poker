@@ -32,7 +32,7 @@
 
 .tall .table {
   inline-size: 356px;
-  block-size: 500px;
+  block-size: 640px;
 }
 
 @container (width >= 861px) {
