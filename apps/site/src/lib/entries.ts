@@ -82,7 +82,7 @@ export async function pillarEntry(locale: LandingLocale = 'en'): Promise<PillarE
 export async function translatedPillar(locale: LandingLocale): Promise<PillarEntry | undefined> {
   const entry = (await getEntry('pillar', `${locale}/guide`)) as unknown as PillarEntry | undefined
   if (!entry) return undefined
-  const draft = entry.data.draft || contentDraft(locale)
+  const draft = entry.data.draft || (await pillarEntry()).data.draft || contentDraft(locale)
   return visibleEntries([{ ...entry, data: { ...entry.data, draft } }], target)[0]
 }
 
