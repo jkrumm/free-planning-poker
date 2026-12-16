@@ -141,7 +141,7 @@ Uma sala comporta até 30 jogadores, com espectadores ao lado da mesa que nunca 
 
 A melhor evidência é modesta. Em um [estudo de um projeto de software](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058), publicado em 2008, metade das tarefas foi estimada com planning poker. As estimativas acordadas pelo grupo foram menos otimistas e mais precisas que a média das estimativas individuais das mesmas pessoas. Especialistas que estimaram sozinhos outras tarefas do projeto chegaram a uma precisão parecida.
 
-Então não espere uma máquina de previsões. O mesmo estudo viu mais esforço nas tarefas do planning poker: suas mudanças eram mais complexas, talvez pelo que a discussão levantou.
+Então não espere uma máquina de previsões. O mesmo estudo viu mais esforço nas tarefas do planning poker.
 
 ## Fontes
 
