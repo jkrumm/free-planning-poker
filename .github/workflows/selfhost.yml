@@ -38,6 +38,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Docker Hub's anonymous token endpoint is refused on hosted runners; pulls go through a mirror (.github/docker-mirror.sh).
+      - run: .github/docker-mirror.sh
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
@@ -74,6 +76,13 @@ jobs:
       # image from this checkout under the published name, so the compose file runs unchanged.
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         if: github.event_name == 'pull_request'
+        with:
+          # BuildKit pulls the base images and the Dockerfile frontend itself, outside the daemon's mirror setting.
+          # The buildkit image itself comes from the mirror too: the daemon's mirror setting falls back to Docker Hub, which refused it.
+          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         if: github.event_name == 'pull_request'
         with:
