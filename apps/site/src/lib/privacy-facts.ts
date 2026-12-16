@@ -8,7 +8,7 @@ const architecture = 'docs/v9/ARCHITECTURE.md'
 export type PrivacyFact = {
   /** The words the English page prints. */
   words: string
-  /** The words the German page prints for the figure, in the case its sentence needs (after 'nach', the dative). */
+  /** The words the German page prints for the figure, in the case its sentence needs: the dative after 'nach' (13 Monaten), the accusative where a duration answers 'wie lange' (drei Monate). */
   de: string
   /** Where the figure is defined, as a path from the repository root. */
   file: string
@@ -49,7 +49,7 @@ export const privacyFacts = {
   },
   visitorRetention: {
     words: '13 months',
-    de: '13 Monate',
+    de: '13 Monaten',
     file: holds,
     constant: 'VISITOR_DAY_RETENTION',
     literal: '13 months',
@@ -57,7 +57,7 @@ export const privacyFacts = {
   },
   recentDropped: {
     words: 'six months',
-    de: 'sechs Monate',
+    de: 'sechs Monaten',
     file: architecture,
     quote: 'an unpinned one dropped after six months without a visit',
     section: 'Client (storage keys)',
@@ -86,14 +86,14 @@ export const privacyFacts = {
   },
   errorReportRetention: {
     words: '30 days',
-    de: '30 Tage',
+    de: '30 Tagen',
     file: architecture,
     quote: 'Browser error reports are deleted after 30 days.',
     section: 'Measurement (retention on the host)',
   },
   requestRecordRetention: {
     words: '30 days',
-    de: '30 Tage',
+    de: '30 Tagen',
     file: architecture,
     quote: 'Server logs and traces in ClickStack are deleted after 30 days.',
     section: 'Measurement (retention on the host)',
@@ -107,14 +107,14 @@ export const privacyFacts = {
   },
   sentMailRetention: {
     words: '30 days',
-    de: '30 Tage',
+    de: '30 Tagen',
     file: architecture,
     quote: 'The mail gateway deletes the mails it rendered after 30 days.',
     section: 'Measurement (retention on the host)',
   },
   submissionRecordRetention: {
     words: '180 days',
-    de: '180 Tage',
+    de: '180 Tagen',
     file: architecture,
     quote: 'Its submission and send records are deleted after 180 days.',
     section: 'Measurement (retention on the host)',
