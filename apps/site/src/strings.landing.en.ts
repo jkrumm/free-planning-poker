@@ -57,28 +57,50 @@ export const landing = {
       title: 'Mobile ready',
       text: 'A real table in a phone: pick a card and play a round right here.',
     },
-    topics: {
+    tracker: {
       title: 'Topics from your tracker',
-      text: 'Paste a list or import a CSV from Jira, Linear, GitHub or Azure DevOps.',
+      text: 'Paste ticket keys or links, or drop the CSV export of Jira, Linear, GitHub or Azure DevOps. The room keeps each key and link.',
       items: [
         'FPP-214 Checkout retries',
         'FPP-215 Invoice PDF',
         'FPP-216 SSO login',
         'FPP-217 Dark mode',
       ],
+      note: 'Results go back by copy: Markdown or CSV.',
+      link: { text: 'How topics are added', href: '/docs/topics' },
     },
-    timer: {
-      title: 'Timer and auto reveal',
-      text: 'Rounds end on time, cards turn by themselves.',
-      time: '0:42',
+    reactions: {
+      title: 'Reactions',
+      text: 'Throw an emoji at a teammate or at the table.',
+    },
+    lock: {
+      title: 'Password-protected rooms',
+      text: 'Lock a room with a password. The invite link carries it.',
+      label: 'Password',
+    },
+    decks: {
+      title: 'Flexible decks',
+      text: 'Fibonacci, T-shirt sizes, powers of two or your own cards.',
+      names: ['Fibonacci', 'T-shirt sizes', 'Powers of two'],
     },
     more: [
-      { icon: 'users', title: 'Spectators', text: 'Watch the table without a card.' },
-      { icon: 'check', title: 'Decide a value', text: 'Settle the estimate for the topic.' },
-      { icon: 'chart', title: 'Insights', text: 'Rounds, consensus and spread per session.' },
-      { icon: 'download', title: 'Export as CSV', text: 'Every topic with its final value.' },
-      { icon: 'globe', title: 'Six languages', text: 'From English to Simplified Chinese.' },
+      {
+        time: '0:42',
+        title: 'Timer and auto reveal',
+        text: 'Rounds end on time, cards turn by themselves.',
+      },
+      { title: 'Spectators', text: 'Watch the table without a card.' },
+      { title: 'Decide a value', text: 'Settle the estimate for the topic.' },
+      { title: 'Insights', text: 'Rounds, consensus and spread per session.' },
+      {
+        title: 'Export and copy',
+        text: 'Copy the summary as Markdown or export it as CSV.',
+      },
     ],
+    languages: {
+      title: 'Six languages',
+      text: "The room follows each player's browser language.",
+    },
   },
   privacy: {
     title: 'Protecting your privacy',

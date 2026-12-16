@@ -144,28 +144,47 @@ export const landingPtBr: LandingWords = {
       title: 'Pronta para o celular',
       text: 'Uma mesa de verdade no celular: escolha uma carta e jogue uma rodada aqui mesmo.',
     },
-    topics: {
+    tracker: {
       title: 'Tópicos do seu tracker',
-      text: 'Cole uma lista ou importe um CSV do Jira, Linear, GitHub ou Azure DevOps.',
+      text: 'Cole chaves de tickets ou links, ou importe o CSV do Jira, Linear, GitHub ou Azure DevOps. A sala mantém cada chave e link.',
       items: [
         'FPP-214 Novas tentativas de pagamento',
         'FPP-215 Fatura em PDF',
         'FPP-216 Login com SSO',
         'FPP-217 Modo escuro',
       ],
+      note: 'Os resultados voltam por cópia: Markdown ou CSV.',
+      link: { text: 'Como adicionar tópicos', href: '/docs/topics' },
     },
-    timer: {
-      title: 'Cronômetro e revelação automática',
-      text: 'As rodadas acabam na hora, as cartas viram sozinhas.',
-      time: '0:42',
+    reactions: { title: 'Reações', text: 'Jogue um emoji para um colega ou para a mesa.' },
+    lock: {
+      title: 'Salas com senha',
+      text: 'Bloqueie uma sala com uma senha. O link de convite já a leva.',
+      label: 'Senha',
+    },
+    decks: {
+      title: 'Baralhos flexíveis',
+      text: 'Fibonacci, tamanhos de camiseta, potências de dois ou suas próprias cartas.',
+      names: ['Fibonacci', 'Tamanhos de camiseta', 'Potências de dois'],
     },
     more: [
-      { icon: 'users', title: 'Espectadores', text: 'Acompanhe a mesa sem carta.' },
-      { icon: 'check', title: 'Definir um valor', text: 'Feche a estimativa do tópico.' },
-      { icon: 'chart', title: 'Análises', text: 'Rodadas, consenso e dispersão por sessão.' },
-      { icon: 'download', title: 'Exportação CSV', text: 'Cada tópico com seu valor final.' },
-      { icon: 'globe', title: 'Seis idiomas', text: 'Do inglês ao chinês simplificado.' },
+      {
+        time: '0:42',
+        title: 'Cronômetro e revelação automática',
+        text: 'As rodadas acabam na hora, as cartas viram sozinhas.',
+      },
+      { title: 'Espectadores', text: 'Acompanhe a mesa sem carta.' },
+      { title: 'Definir um valor', text: 'Feche a estimativa do tópico.' },
+      { title: 'Análises', text: 'Rodadas, consenso e dispersão por sessão.' },
+      {
+        title: 'Exportar e copiar',
+        text: 'Copie o resumo como Markdown ou exporte-o como CSV.',
+      },
     ],
+    languages: {
+      title: 'Seis idiomas',
+      text: 'A sala segue o idioma do navegador de cada pessoa.',
+    },
   },
   privacy: {
     title: 'Sua privacidade protegida',

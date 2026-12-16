@@ -2,7 +2,7 @@
 /**
  * The landing page (docs/v9/UX.md, The marketing site) in one of its languages: a dark stage with one promise, the ways
  * in and the real table to play one round at; what the room does as a bento (the result card, a second table in a
- * phone, topics and the timer, then every other feature as a small card); privacy; the guide and the contact as two
+ * phone, tracker topics, reactions, the room lock, the decks, five small cards and the six languages); privacy; the guide and the contact as two
  * cards; the free plans of the tools it is weighed against; and a close with the languages. Cards of the deck drift
  * around the hero's table and behind the close; the bento's tiles light their edge under the pointer (spotlight.tsx). Every word is in
  * the HTML, from src/strings.landing.<locale>.ts; the islands' tables speak the room's catalogue (catalogue.ts).
@@ -30,7 +30,7 @@ import h from './home.module.css'
 import s from './landing.module.css'
 import SoftwareApplication from '../schema/software-application.astro'
 import Base from '../../layouts/base.astro'
-import type { LandingLocale } from '../../data/landing-languages.ts'
+import { LANDING_LANGUAGES, type LandingLocale } from '../../data/landing-languages.ts'
 import { sectionEntries } from '../../lib/entries.ts'
 import { landingLanguage, publishedLanguages } from '../../lib/landing.ts'
 import { strings } from '../../strings.en.ts'
@@ -66,6 +66,14 @@ const compared = (await sectionEntries('vs')).flatMap((entry) => {
   })
   return [{ id: entry.id, name: entry.data.tool.name, cells }]
 })
+/** The bento's pictures: the room's five reactions, a sample password and three of its decks, the cards of each. */
+const REACTIONS = ['👍', '🎉', '🤔', '☕', '🔥'] as const
+const SAMPLE_PASSWORD = 'orbit-4821'
+const SAMPLE_DECKS = [
+  ['1', '2', '3', '5', '8'],
+  ['XS', 'S', 'M', 'L', 'XL'],
+  ['1', '2', '4', '8', '16'],
+] as const
 /** The deck that drifts behind the stage and the close: a planning poker deck's values. */
 const DECK = ['1', '2', '3', '5', '8', '13', '21', '?'] as const
 ---
@@ -137,8 +145,8 @@ const DECK = ['1', '2', '3', '5', '8', '13', '21', '?'] as const
         <div class={h.picture} data-shot="result">
           <Shot client:interaction frames={frames.result} size="card" part="card" {...shot} />
         </div>
-        <h3 class={h.tileTitle}>{words.features.result.title}</h3>
-        <p class={h.tileText}>{words.features.result.text}</p>
+        <h3>{words.features.result.title}</h3>
+        <p>{words.features.result.text}</p>
       </article>
       <article class={`${h.tile} reveal`} data-tile="phone" id="phone">
         <div class={h.picture} data-shot="phone">
@@ -150,33 +158,63 @@ const DECK = ['1', '2', '3', '5', '8', '13', '21', '?'] as const
             </SitePhoneFrame>
           </div>
         </div>
-        <h3 class={h.tileTitle}>{words.features.phone.title}</h3>
-        <p class={h.tileText}>{words.features.phone.text}</p>
+        <h3>{words.features.phone.title}</h3>
+        <p>{words.features.phone.text}</p>
       </article>
-      <article class={`${h.tile} reveal`} data-tile="topics">
-        <ol class={h.topics}>
-          {words.features.topics.items.map((item) => (
+      <article class={`${h.tile} reveal`} data-tile="tracker">
+        <ol>
+          {words.features.tracker.items.map((item) => (
             <li><span>{item.split(' ')[0]}</span>{item.split(' ').slice(1).join(' ')}</li>
           ))}
         </ol>
-        <h3 class={h.tileTitle}>{words.features.topics.title}</h3>
-        <p class={h.tileText}>{words.features.topics.text}</p>
+        <h3>{words.features.tracker.title}</h3>
+        <p>{words.features.tracker.text}</p>
+        <p>{words.features.tracker.note}</p>
+        <a href={words.features.tracker.link.href} class="focus-ring">{words.features.tracker.link.text}</a>
       </article>
-      <article class={`${h.tile} reveal`} data-tile="timer">
-        <div class={h.timer} aria-hidden="true"><span>{words.features.timer.time}</span></div>
-        <h3 class={h.tileTitle}>{words.features.timer.title}</h3>
-        <p class={h.tileText}>{words.features.timer.text}</p>
+      <article class={`${h.tile} reveal`} data-tile="reactions">
+        <ul aria-hidden="true">
+          {REACTIONS.map((emoji) => (<li>{emoji}</li>))}
+        </ul>
+        <h3>{words.features.reactions.title}</h3>
+        <p>{words.features.reactions.text}</p>
+      </article>
+      <article class={`${h.tile} reveal`} data-tile="lock">
+        <div>
+          <span>{words.features.lock.label}</span>
+          <code>{SAMPLE_PASSWORD}</code>
+        </div>
+        <h3>{words.features.lock.title}</h3>
+        <p>{words.features.lock.text}</p>
+      </article>
+      <article class={`${h.tile} reveal`} data-tile="decks">
+        <ul>
+          {SAMPLE_DECKS.map((cards, row) => (
+            <li>
+              <span>{words.features.decks.names[row]}</span>
+              {cards.map((card) => (<b>{card}</b>))}
+            </li>
+          ))}
+        </ul>
+        <h3>{words.features.decks.title}</h3>
+        <p>{words.features.decks.text}</p>
+      </article>
+      {words.features.more.map((item) => (
+        <article class={`${h.tile} reveal`} data-tile="more">
+          {'time' in item && <div class={h.timer} aria-hidden="true"><span>{item.time}</span></div>}
+          <h3>{item.title}</h3>
+          <p>{item.text}</p>
+        </article>
+      ))}
+      <article class={`${h.tile} reveal`} data-tile="languages">
+        <ul>
+          {LANDING_LANGUAGES.map((other) => (<li lang={other.tag}>{other.name}</li>))}
+        </ul>
+        <h3>{words.features.languages.title}</h3>
+        <p>{words.features.languages.text}</p>
       </article>
     </div>
     </Spotlight>
-    <ul class={h.more}>
-      {words.features.more.map((item) => (
-        <li data-tile="more">
-          <Icon name={item.icon} class={h.moreIcon} />
-          <span class={h.moreText}><b>{item.title}</b>{item.text}</span>
-        </li>
-      ))}
-    </ul>
   </section>
 
   <section class={h.section} id="privacy" aria-labelledby="privacy-title">

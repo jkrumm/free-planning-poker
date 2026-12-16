@@ -146,32 +146,47 @@ export const landingDe: LandingWords = {
       title: 'Fürs Handy gemacht',
       text: 'Ein echter Tisch im Handy: Wähle eine Karte und spiel gleich hier eine Runde.',
     },
-    topics: {
+    tracker: {
       title: 'Themen aus deinem Tracker',
-      text: 'Füge eine Liste ein oder importiere eine CSV aus Jira, Linear, GitHub oder Azure DevOps.',
+      text: 'Füge Ticket-Schlüssel oder Links ein oder importiere den CSV-Export aus Jira, Linear, GitHub oder Azure DevOps. Der Raum behält Schlüssel und Link.',
       items: [
         'FPP-214 Checkout-Wiederholungen',
         'FPP-215 Rechnung als PDF',
         'FPP-216 SSO-Anmeldung',
         'FPP-217 Dunkelmodus',
       ],
+      note: 'Ergebnisse nimmst du als Markdown oder CSV mit.',
+      link: { text: 'So kommen Themen in den Raum', href: '/docs/topics' },
     },
-    timer: {
-      title: 'Timer und Auto-Aufdecken',
-      text: 'Runden enden pünktlich, die Karten drehen sich von selbst.',
-      time: '0:42',
+    reactions: {
+      title: 'Reaktionen',
+      text: 'Wirf ein Emoji zu jemandem im Team oder auf den Tisch.',
+    },
+    lock: {
+      title: 'Räume mit Passwort',
+      text: 'Sperre einen Raum mit einem Passwort. Der Einladungslink enthält es.',
+      label: 'Passwort',
+    },
+    decks: {
+      title: 'Flexible Kartensätze',
+      text: 'Fibonacci, T-Shirt-Größen, Zweierpotenzen oder eigene Karten.',
+      names: ['Fibonacci', 'T-Shirt-Größen', 'Zweierpotenzen'],
     },
     more: [
-      { icon: 'users', title: 'Zuschauer', text: 'Dem Tisch ohne Karte zusehen.' },
-      { icon: 'check', title: 'Wert festlegen', text: 'Die Schätzung zum Thema abschließen.' },
-      { icon: 'chart', title: 'Auswertung', text: 'Runden, Einigkeit und Streuung je Sitzung.' },
-      { icon: 'download', title: 'CSV-Export', text: 'Jedes Thema mit seinem Endwert.' },
       {
-        icon: 'globe',
-        title: 'Sechs Sprachen',
-        text: 'Von Englisch bis vereinfachtes Chinesisch.',
+        time: '0:42',
+        title: 'Timer und Auto-Aufdecken',
+        text: 'Runden enden pünktlich, die Karten drehen sich von selbst.',
+      },
+      { title: 'Zuschauer', text: 'Dem Tisch ohne Karte zusehen.' },
+      { title: 'Wert festlegen', text: 'Die Schätzung zum Thema abschließen.' },
+      { title: 'Auswertung', text: 'Runden, Einigkeit und Streuung je Sitzung.' },
+      {
+        title: 'Export und Kopieren',
+        text: 'Kopiere die Zusammenfassung als Markdown oder exportiere sie als CSV.',
       },
     ],
+    languages: { title: 'Sechs Sprachen', text: 'Der Raum folgt der Browsersprache jeder Person.' },
   },
   privacy: {
     title: 'Deine Privatsphäre ist geschützt',

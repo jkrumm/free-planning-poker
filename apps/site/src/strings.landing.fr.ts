@@ -145,28 +145,47 @@ export const landingFr: LandingWords = {
       title: 'Prête pour le mobile',
       text: 'Une vraie table dans un téléphone\u00a0: choisissez une carte et jouez un tour ici même.',
     },
-    topics: {
+    tracker: {
       title: 'Des sujets issus de votre outil',
-      text: 'Collez une liste ou importez un CSV depuis Jira, Linear, GitHub ou Azure DevOps.',
+      text: 'Collez des clés de tickets ou des liens, ou importez l’export CSV de Jira, Linear, GitHub ou Azure DevOps. La salle garde chaque clé et chaque lien.',
       items: [
         'FPP-214 Relances de paiement',
         'FPP-215 Facture en PDF',
         'FPP-216 Connexion SSO',
         'FPP-217 Mode sombre',
       ],
+      note: 'Les résultats repartent par copie\u00a0: Markdown ou CSV.',
+      link: { text: 'Comment ajouter des sujets', href: '/docs/topics' },
     },
-    timer: {
-      title: 'Minuteur et révélation auto',
-      text: 'Les tours finissent à l’heure, les cartes se retournent seules.',
-      time: '0:42',
+    reactions: { title: 'Réactions', text: 'Lancez un emoji à un collègue ou sur la table.' },
+    lock: {
+      title: 'Salles avec mot de passe',
+      text: 'Verrouillez une salle avec un mot de passe. Le lien d’invitation le contient.',
+      label: 'Mot de passe',
+    },
+    decks: {
+      title: 'Jeux de cartes flexibles',
+      text: 'Fibonacci, tailles de T-shirt, puissances de deux ou vos propres cartes.',
+      names: ['Fibonacci', 'Tailles de T-shirt', 'Puissances de deux'],
     },
     more: [
-      { icon: 'users', title: 'Observateurs', text: 'Suivre la table sans carte.' },
-      { icon: 'check', title: 'Fixer une valeur', text: 'Arrêter l’estimation du sujet.' },
-      { icon: 'chart', title: 'Statistiques', text: 'Tours, consensus et écart par séance.' },
-      { icon: 'download', title: 'Export CSV', text: 'Chaque sujet avec sa valeur finale.' },
-      { icon: 'globe', title: 'Six langues', text: 'De l’anglais au chinois simplifié.' },
+      {
+        time: '0:42',
+        title: 'Minuteur et révélation auto',
+        text: 'Les tours finissent à l’heure, les cartes se retournent seules.',
+      },
+      { title: 'Observateurs', text: 'Suivre la table sans carte.' },
+      { title: 'Fixer une valeur', text: 'Arrêter l’estimation du sujet.' },
+      { title: 'Statistiques', text: 'Tours, consensus et écart par séance.' },
+      {
+        title: 'Export et copie',
+        text: 'Copiez le récapitulatif en Markdown ou exportez-le en CSV.',
+      },
     ],
+    languages: {
+      title: 'Six langues',
+      text: 'La salle suit la langue du navigateur de chaque personne.',
+    },
   },
   privacy: {
     title: 'Votre vie privée protégée',

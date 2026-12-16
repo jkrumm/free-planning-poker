@@ -144,28 +144,47 @@ export const landingEs: LandingWords = {
       title: 'Lista para el móvil',
       text: 'Una mesa real en un móvil: elige una carta y juega una ronda aquí mismo.',
     },
-    topics: {
+    tracker: {
       title: 'Temas desde tu tracker',
-      text: 'Pega una lista o importa un CSV de Jira, Linear, GitHub o Azure DevOps.',
+      text: 'Pega claves de tickets o enlaces, o importa el CSV de Jira, Linear, GitHub o Azure DevOps. La sala conserva cada clave y enlace.',
       items: [
         'FPP-214 Reintentos de pago',
         'FPP-215 Factura en PDF',
         'FPP-216 Acceso con SSO',
         'FPP-217 Modo oscuro',
       ],
+      note: 'Los resultados salen copiándolos: Markdown o CSV.',
+      link: { text: 'Cómo se añaden temas', href: '/docs/topics' },
     },
-    timer: {
-      title: 'Temporizador y autorrevelado',
-      text: 'Las rondas acaban a tiempo y las cartas se giran solas.',
-      time: '0:42',
+    reactions: { title: 'Reacciones', text: 'Lanza un emoji a un compañero o a la mesa.' },
+    lock: {
+      title: 'Salas con contraseña',
+      text: 'Bloquea una sala con contraseña. El enlace de invitación la lleva.',
+      label: 'Contraseña',
+    },
+    decks: {
+      title: 'Barajas flexibles',
+      text: 'Fibonacci, tallas de camiseta, potencias de dos o tus propias cartas.',
+      names: ['Fibonacci', 'Tallas de camiseta', 'Potencias de dos'],
     },
     more: [
-      { icon: 'users', title: 'Espectadores', text: 'Mira la mesa sin carta.' },
-      { icon: 'check', title: 'Fijar un valor', text: 'Cierra la estimación del tema.' },
-      { icon: 'chart', title: 'Estadísticas', text: 'Rondas, consenso y dispersión por sesión.' },
-      { icon: 'download', title: 'Exportación CSV', text: 'Cada tema con su valor final.' },
-      { icon: 'globe', title: 'Seis idiomas', text: 'Del inglés al chino simplificado.' },
+      {
+        time: '0:42',
+        title: 'Temporizador y autorrevelado',
+        text: 'Las rondas acaban a tiempo y las cartas se giran solas.',
+      },
+      { title: 'Espectadores', text: 'Mira la mesa sin carta.' },
+      { title: 'Fijar un valor', text: 'Cierra la estimación del tema.' },
+      { title: 'Estadísticas', text: 'Rondas, consenso y dispersión por sesión.' },
+      {
+        title: 'Exportar y copiar',
+        text: 'Copia el resumen como Markdown o expórtalo como CSV.',
+      },
     ],
+    languages: {
+      title: 'Seis idiomas',
+      text: 'La sala sigue el idioma del navegador de cada persona.',
+    },
   },
   privacy: {
     title: 'Tu privacidad, protegida',
