@@ -111,6 +111,8 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
     expect(game).toContain('data-step="voting"')
     expect(game.match(/data-testid="card"/g)?.length).toBeGreaterThanOrEqual(9)
     expect(game).toContain(`href="${landing.game.start.href}"`)
+    // The Spotlight is read whole: its last tile comes after the islands it holds.
+    expect(islands(html)[1]).toContain('data-tile="languages"')
   })
 
   test('the bento: twelve tiles under the pointer light, claiming only what v9 ships', async () => {
