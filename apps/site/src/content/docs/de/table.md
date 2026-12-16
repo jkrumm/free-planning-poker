@@ -1,0 +1,43 @@
+---
+title: "Der Tisch"
+description: "Was der Tisch zeigt: Plätze, Karten, Zuschauer, Reaktionen und das Ergebnis einer Runde."
+published: 2026-12-07
+order: 2
+questions:
+  - question: "Kann jemand meine Karte vor dem Aufdecken sehen?"
+    answer: "Nein. Vor dem Aufdecken schickt der Server keine Karte an einen anderen Browser."
+  - question: "Kann ich die Reaktionen abschalten?"
+    answer: "Ja. Der Ruhemodus blendet sie für dich aus. Der Schalter Reaktionen schaltet sie für den ganzen Raum ab."
+---
+
+Der Tisch ist die Mitte des Raums. Dein Platz ist unten, die anderen sitzen mit ihren Namen rundherum.
+
+## Plätze
+
+| Du siehst | Das heißt |
+|-|-|
+| Einen leeren Kartenplatz | Der Spieler überlegt noch |
+| Eine verdeckte Karte | Der Spieler hat abgestimmt |
+| Eine offene Karte | Die Karten sind aufgedeckt |
+| Einen abgeblendeten Platz | Der Spieler ist abwesend |
+| **verbindet neu** bei einem Namen | Der Spieler hat die Verbindung verloren; der Platz bleibt erhalten |
+
+Zuschauer sitzen ohne Karte neben dem Tisch. Sie halten nie ein Aufdecken auf. Wechseln kannst du mit **Zuschauer werden** oder **Spieler werden** unter **Personen**.
+
+## Deine Hand
+
+Klicke zum Abstimmen auf eine Karte. Oder tippe ihre Zahl: `5` spielt die 5, `1` und dann `3` die 13, `Q` spielt `?` und `C` die Pausenkarte. Ein Kartensatz aus Buchstaben hat keine Zahlentasten. Mit der Tastatur bewegst du dich mit den Pfeiltasten durch die Hand und drückst die Eingabetaste.
+
+## Nach dem Aufdecken
+
+Die Karten drehen sich dort um, wo sie liegen. Bei einem Kartensatz mit Zahlen zeigt die Tischmitte den Durchschnitt. Die Karte **Ergebnis** zählt die Stimmen pro Karte, markiert die niedrigste und die höchste und listet, wer was gespielt hat. Sind sich alle einig, sammeln sich die Karten zu einem Stapel, und es gibt einmal Konfetti.
+
+<figure><img src="/docs/img/table-split.webp" alt="Eine aufgedeckte Runde mit acht Spielern: offene Karten rund um den Tisch, der Durchschnitt in der Mitte und eine Karte Ergebnis, die auflistet, wer 3, 5, 8 und 13 gespielt hat" width="1260" height="648" loading="lazy" /></figure>
+
+## Reaktionen und Plätze entfernen
+
+Die Emojis neben deiner Hand werfen eine Reaktion. Klicke auf den Namen eines anderen Spielers, um ihm eine zuzuwerfen oder seinen Platz zu entfernen. Eine Reaktion alle zwei Sekunden.
+
+## Große Teams und kleine Bildschirme
+
+Auf einem schmalen Bildschirm und wenn der Kreis zu voll wird, wird aus dem Tisch ein Raster von Plätzen. Der Raum wählt die Anordnung; einen Schalter dafür gibt es nicht.
