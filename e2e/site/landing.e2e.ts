@@ -367,6 +367,8 @@ test.describe('the stage', () => {
         return [style.borderTopWidth, style.paddingTop, style.backgroundColor]
       })
       expect(frame).toEqual(['0px', '0px', 'rgba(0, 0, 0, 0)'])
+      // The one frame is the game's own.
+      await expect(page.locator('[data-hero] [data-game]')).toHaveCSS('border-top-width', '1px')
     }
   })
 
