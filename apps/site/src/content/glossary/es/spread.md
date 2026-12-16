@@ -10,7 +10,7 @@ related: [consensus, re-vote, planning-poker]
 
 La dispersión es el intervalo entre la carta más baja y la más alta de una ronda. Una dispersión de 3 a 13 le dice más al equipo que una media de 7, porque la media esconde el desacuerdo, mientras que la dispersión señala a las dos personas que deberían hablar primero.
 
-Una dispersión amplia es información. Suele significar que el equipo está viendo trabajos distintos: alguien conoce un riesgo, otra persona un atajo, o la descripción admite dos lecturas. Empezad por quienes dieron la estimación más baja y la más alta y dejad que lo expliquen. Si la dispersión no se cierra en unas tres rondas, el elemento suele necesitar aclararse, dividirse o que decida el product owner. Una dispersión estrecha, como 5 y 8, a menudo no necesita segunda ronda.
+Una dispersión amplia es información. Suele significar que el equipo está viendo trabajos distintos: alguien conoce un riesgo, otra persona un atajo, o la descripción admite dos lecturas. Empieza por quienes dieron la estimación más baja y la más alta y deja que lo expliquen. Si la dispersión no se cierra en unas tres rondas, el elemento suele necesitar aclararse, dividirse o que decida el product owner. Una dispersión estrecha, como 5 y 8, a menudo no necesita segunda ronda.
 
 ## Ejemplo
 

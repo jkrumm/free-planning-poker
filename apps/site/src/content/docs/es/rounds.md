@@ -1,6 +1,6 @@
 ---
 title: "Rondas"
-description: "Votad, revelad a mano o automáticamente, usa un temporizador, da un toque a quien falta, fija el valor final o vota de nuevo."
+description: "Vota, revela a mano o automáticamente, usa un temporizador, da un toque a quien falta, fija el valor final o vota de nuevo."
 published: 2026-12-07
 order: 3
 feature: round

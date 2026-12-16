@@ -47,9 +47,9 @@ Para un elemento, como punto de partida:
 | El product owner presenta el elemento | 1 minuto |
 | Preguntas y elección de carta | 1 minuto |
 | Revelar; si las cartas están cerca, fijar y seguir | 30 segundos |
-| Si difieren: explican los extremos y votáis de nuevo | 2 minutos |
+| Si difieren: explican los extremos y se vota de nuevo | 2 minutos |
 
-Un elemento fácil lleva unos dos minutos y medio. Uno disputado, cuatro y medio hasta la segunda votación, y una tercera lo lleva a unos seis. Después parad: anotad la pregunta abierta, aparcad el elemento y coged el siguiente.
+Un elemento fácil lleva unos dos minutos y medio. Uno disputado, cuatro y medio hasta la segunda votación, y una tercera lo lleva a unos seis. Después para: anota la pregunta abierta, aparca el elemento y pasa al siguiente.
 
 Para la sesión, multiplica. Doce elementos a tres minutos son 36 minutos, así que reserva 45 y deja sitio para los largos. Para 40 elementos, reserva dos sesiones mejor que una tarde larga. Cambia todas estas cifras tras dos sesiones propias.
 

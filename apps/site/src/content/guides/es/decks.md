@@ -12,7 +12,7 @@ questions:
   - question: "¿Puede un equipo pasar de las tallas de camiseta a los números?"
     answer: "Sí. En la sala cada carta lleva un número detrás de su etiqueta, y las tallas se corresponden con los números de Fibonacci, así que el historial y las estadísticas se pueden comparar entre barajas. Toma ese número como un rango aproximado y vota de nuevo con números las historias que vayas a comprometer."
   - question: "¿Qué significa la carta ?"
-    answer: "En la sala sirve para abstenerse. Acordad un único significado antes de la primera ronda: mira la sección sobre la carta ? y la de descanso."
+    answer: "En la sala sirve para abstenerse. Acuerda un único significado antes de la primera ronda: mira la sección sobre la carta ? y la de descanso."
   - question: "¿Puede un equipo usar sus propios valores?"
     answer: "Sí, la sala admite valores personalizados. Mantén la lista corta y asegúrate de que todos sepan qué significan el valor más pequeño y el más grande."
 ---
@@ -43,11 +43,11 @@ Tres cosas valen para todas:
 
 **Fibonacci modificada.** Mountain Goat Software describe una baraja típica como 0, 1, 2, 3, 5, 8, 13, 20, 40 y 100 ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)). A partir del 13 los valores se redondean: un equipo que juega 21 presume de más precisión de la que tiene una estimación de un elemento tan grande ([Wikipedia](https://en.wikipedia.org/wiki/Planning_poker)). Úsala cuando la sesión incluya elementos grandes.
 
-**Tallas de camiseta.** TeamRetro lo dice sin rodeos: las tallas de camiseta son para dar forma e ir rápido, no para comprometer un sprint ([TeamRetro](https://www.teamretro.com/guides/agile-estimation-guide/t-shirt-sizing/)). Recurre a ellas cuando el trabajo sea temprano y vago: un backlog que nadie ha dimensionado, un roadmap, una primera pasada para localizar lo que es claramente demasiado grande. Acordad antes una referencia pequeña y una grande, o las tallas se desviarán. TeamRetro señala además que las tallas no se suman (una S más una M no es una L), así que no dan velocidad, y los puntos de historia sí. Vuelve a estimar con números las historias cercanas.
+**Tallas de camiseta.** TeamRetro lo dice sin rodeos: las tallas de camiseta son para dar forma e ir rápido, no para comprometer un sprint ([TeamRetro](https://www.teamretro.com/guides/agile-estimation-guide/t-shirt-sizing/)). Recurre a ellas cuando el trabajo sea temprano y vago: un backlog que nadie ha dimensionado, un roadmap, una primera pasada para localizar lo que es claramente demasiado grande. Acuerda antes una referencia pequeña y una grande, o las tallas se desviarán. TeamRetro señala además que las tallas no se suman (una S más una M no es una L), así que no dan velocidad, y los puntos de historia sí. Vuelve a estimar con números las historias cercanas.
 
 **Potencias de dos.** Wikipedia menciona, junto a Fibonacci, barajas con una razón fija entre valores, como 1, 2, 4, 8 ([Wikipedia](https://en.wikipedia.org/wiki/Planning_poker)). Tienen huecos igual de amplios y una subida más empinada. La misma página defiende Fibonacci frente a duplicar sin más, así que elige potencias de dos por una razón que tu equipo pueda explicar.
 
-**Valores propios.** La sala acepta los valores que le des. Sea cual sea tu elección, el equipo necesita la misma idea de lo que significa cada valor. Atlassian propone una comprobación: recuperad las cinco últimas historias entregadas con el mismo valor y comentad si su esfuerzo fue parecido ([Atlassian](https://www.atlassian.com/agile/project-management/estimation)).
+**Valores propios.** La sala acepta los valores que le des. Sea cual sea tu elección, el equipo necesita la misma idea de lo que significa cada valor. Atlassian propone una comprobación: recupera las cinco últimas historias entregadas con el mismo valor y comenta si su esfuerzo fue parecido ([Atlassian](https://www.atlassian.com/agile/project-management/estimation)).
 
 ## La carta ? y la de descanso
 
@@ -57,7 +57,7 @@ Mountain Goat Software lee las cartas así ([Mountain Goat Software](https://www
 - Un valor muy grande o una carta de infinito: «esto es demasiado grande para estimarlo con utilidad ahora mismo».
 - Una carta de café: el equipo necesita un descanso.
 
-En la sala la carta `?` sirve para abstenerse y cada baraja tiene una carta de descanso. Decidid como equipo qué desencadena un `?`: una pregunta aclaratoria al product owner es una respuesta habitual.
+En la sala la carta `?` sirve para abstenerse y cada baraja tiene una carta de descanso. Decide con tu equipo qué desencadena un `?`: una pregunta aclaratoria al product owner es una respuesta habitual.
 
 ## Fuentes
 

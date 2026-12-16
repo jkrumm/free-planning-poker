@@ -14,7 +14,7 @@ questions:
   - question: "¿Mesa o cuadrícula?"
     answer: "La sala elige por ti. La cuadrícula sustituye al anillo de asientos cuando hay 25 jugadores o más o cuando el contenedor mide menos de 700 px de ancho."
   - question: "¿Quién pulsa revelar?"
-    answer: "Cualquiera. La sala no tiene dueño y cualquier jugador puede revelar, fijar y avanzar. Acordad antes de la sesión quién lo hace, normalmente quien la dirige."
+    answer: "Cualquiera. La sala no tiene dueño y cualquier jugador puede revelar, fijar y avanzar. Acuerda antes de la sesión quién lo hace, normalmente quien la dirige."
 ---
 
 ¿Cómo se hace una sesión de planning poker con 10 a 30 personas? Divide el grupo en equipos de unas diez o menos cuando puedas y deja que cada equipo estime su propio trabajo. Cuando todo el grupo deba estimar junto, una sala admite hasta 30 jugadores y una persona ausente no frena la revelación automática.
@@ -25,7 +25,7 @@ questions:
 
 **Que estimen quienes hacen el trabajo.** Mountain Goat Software lo llama una práctica consolidada: estima quien hará el trabajo, y añade que todo el equipo debería participar en la conversación de cada estimación, incluso quien no tenga carta ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating)). El product owner describe cada elemento y responde preguntas, y en general no enseña cartas. La Scrum Master dirige la sesión ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/3-roles-that-need-to-be-involved-in-agile-estimating-with-planning-poker)). En una sala grande esto puede significar pocas personas con cartas y muchos espectadores. La sala lo permite: los espectadores se sientan en una columna junto a la mesa y nunca bloquean una revelación.
 
-**Elige quién pulsa revelar.** La sala no tiene dueño. Cualquier jugador puede revelar, fijar un valor final, avanzar, cambiar los ajustes, sacar a alguien y bloquear la sala. La sala mantiene la regla de la v1, pensada para un equipo pequeño que confía en sí mismo. En un grupo de 30, nombrad a una persona que revele antes de empezar.
+**Elige quién pulsa revelar.** La sala no tiene dueño. Cualquier jugador puede revelar, fijar un valor final, avanzar, cambiar los ajustes, sacar a alguien y bloquear la sala. La sala mantiene la regla de la v1, pensada para un equipo pequeño que confía en sí mismo. En un grupo de 30, nombra a una persona que revele antes de empezar.
 
 **Bloquea la sala si el enlace va a circular.** Una sala se puede bloquear con contraseña. A partir de ese momento el enlace de invitación la lleva, así que quien tiene el enlace entra, y quien solo tiene el número tiene que escribirla una vez.
 
@@ -39,7 +39,7 @@ La barra de ronda muestra «Han votado 7 de 9». A los 20 segundos nombra a quie
 
 Con 30 personas, acortar cada conversación importa más. La sala tiene una cuenta atrás opcional de 30, 60 o 120 segundos en forma de anillo en la barra de ronda. Si se agota con la revelación automática desactivada, no pasa nada. Si está activada, inicia el mismo anillo de tres segundos cancelable que el último voto.
 
-Cuando las cartas difieran, escuchad primero la más baja y la más alta, como recomienda Mountain Goat Software ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating)). Al final de la sesión, el resumen enumera cada tema con su valor final, dispersión, número de rondas y duración, con opción de copiar como Markdown y exportar como CSV.
+Cuando las cartas difieran, escucha primero la más baja y la más alta, como recomienda Mountain Goat Software ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating)). Al final de la sesión, el resumen enumera cada tema con su valor final, dispersión, número de rondas y duración, con opción de copiar como Markdown y exportar como CSV.
 
 ## Fuentes
 

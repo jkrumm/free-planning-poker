@@ -32,7 +32,7 @@ La tabla sigue [la comparación de Atlassian](https://www.atlassian.com/agile/pr
 
 Mountain Goat Software define los puntos de historia como una unidad del esfuerzo total necesario para implementar por completo un elemento del backlog. En ese esfuerzo entran tres cosas: la cantidad de trabajo, su complejidad y el riesgo o la incertidumbre ([Mountain Goat Software](https://www.mountaingoatsoftware.com/blog/what-are-story-points)).
 
-Los puntos no están desligados del tiempo. La misma página dice que el esfuerzo es cuestión de tiempo, de cuánto tardará algo en terminarse. Lo que un punto no es, es un número *fijo* de horas. Solo importan las proporciones: una historia de 2 es el doble de esfuerzo que una de 1, la coja quien la coja.
+Los puntos no están desligados del tiempo. La misma página dice que el esfuerzo es cuestión de tiempo, de cuánto tardará algo en terminarse. Lo que un punto no es, es un número *fijo* de horas. Solo importan las proporciones: una historia de 2 es el doble de esfuerzo que una de 1, la haga quien la haga.
 
 Eso es lo que hace que la conversación funcione. Una persona con experiencia y otra recién llegada pueden discutir eternamente cuántas horas lleva una tarea, porque a cada una le lleva un tiempo distinto. Aun así pueden coincidir en que es más o menos el doble de grande que el formulario de inicio de sesión que ambas conocen.
 

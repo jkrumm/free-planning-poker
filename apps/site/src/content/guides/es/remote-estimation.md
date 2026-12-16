@@ -1,6 +1,6 @@
 ---
 title: "Estimación ágil en remoto: cómo hacer la sesión"
-description: "Envía los elementos antes, votad en privado, revelad a la vez, escuchad primero la carta más alta y la más baja y aparcad lo confuso. Paso a paso."
+description: "Envía los elementos antes, vota en privado, revela a la vez, escucha primero la carta más alta y la más baja y aparca lo confuso. Paso a paso."
 published: 2026-12-09
 figure: voting
 updated: 2026-12-16
@@ -12,16 +12,16 @@ questions:
   - question: "¿Debe estar activada la revelación automática?"
     answer: "Al principio déjala desactivada. Una pestaña oculta durante 30 segundos cuenta como ausente y no frena la cuenta atrás, así que alguien que esté leyendo un ticket en otro sitio puede perderse la votación."
   - question: "¿Cuánto debe durar una sesión?"
-    answer: "Poco. Atlassian dice que la mayoría de los equipos necesitan unos 30 minutos para repasar el refinamiento del backlog. Parad a la hora prevista y aparcad lo que quede."
+    answer: "Poco. Atlassian dice que la mayoría de los equipos necesitan unos 30 minutos para repasar el refinamiento del backlog. Termina a la hora prevista y aparca lo que quede."
 ---
 
-¿Cómo se hace una sesión de planning poker en remoto? Comparte los elementos antes de la llamada. Votad en privado y revelad a la vez. Escuchad primero a quien votó más bajo y a quien votó más alto, y aparcad lo que siga sin estar claro tras tres rondas. El orden importa más que la herramienta.
+¿Cómo se hace una sesión de planning poker en remoto? Comparte los elementos antes de la llamada. Vota en privado y revela a la vez. Escucha primero a quien votó más bajo y a quien votó más alto, y aparca lo que siga sin estar claro tras tres rondas. El orden importa más que la herramienta.
 
 ## Antes de la llamada
 
 **Elige los elementos.** Toma lo que el equipo va a trabajar pronto y asegúrate de que el product owner puede responder preguntas sobre cada uno. Envía la lista un día antes, para que nadie lea un ticket por primera vez mientras el resto espera.
 
-**Reserva un hueco corto.** Atlassian dice que la mayoría de los equipos necesitan unos 30 minutos para repasar el refinamiento del backlog ([Atlassian](https://www.atlassian.com/agile/scrum/backlog-refinement)). Parad a la hora prevista y aparcad lo que quede.
+**Reserva un hueco corto.** Atlassian dice que la mayoría de los equipos necesitan unos 30 minutos para repasar el refinamiento del backlog ([Atlassian](https://www.atlassian.com/agile/scrum/backlog-refinement)). Termina a la hora prevista y aparca lo que quede.
 
 **Prepara la sala.** Una sala nueva es un clic y no pide cuenta, y el enlace de invitación se copia si el navegador lo permite. Un equipo que vuelve puede reservar un nombre para la sala, que se mantiene seis meses después de la última visita. Una sala nueva está abierta a cualquiera que tenga su enlace o su número. Bloquéala con contraseña si gente externa pudiera dar con el número. El enlace de invitación la lleva entonces, así que envíalo solo al equipo.
 
@@ -29,7 +29,7 @@ questions:
 
 **Nombra a dos personas.** Una dirige la sesión y pulsa revelar, otra anota las suposiciones. La sala no tiene dueño, así que cualquier jugador puede revelar, fijar y avanzar.
 
-## Acordadlo antes del primer elemento
+## Acuérdalo antes del primer elemento
 
 | Pregunta | Una respuesta que funciona |
 |-|-|
@@ -43,14 +43,14 @@ questions:
 1. El product owner presenta un elemento.
 2. El equipo hace preguntas y acuerda qué significa «terminado».
 3. Cada persona que hará el trabajo elige una carta en privado. La carta `?` es una abstención.
-4. Revelad. Hasta entonces el servidor no envía tu carta a ningún otro navegador.
+4. Revela. Hasta entonces el servidor no envía tu carta a ningún otro navegador.
 5. Explican primero quienes votaron más bajo y más alto.
-6. Fijad un valor o votad de nuevo.
-7. Tras tres rondas sin acuerdo, aparcad el elemento y anotad la pregunta abierta.
+6. Fija un valor o vota de nuevo.
+7. Tras tres rondas sin acuerdo, aparca el elemento y anota la pregunta abierta.
 
 Mountain Goat Software describe el mismo ciclo. De una a tres rondas suelen bastar. Más de eso significa que el elemento necesita aclararse, dividirse o que decida el product owner ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)). Un equipo no necesita un acuerdo perfecto, solo el suficiente para la decisión a la que sirve la estimación.
 
-Deja el elemento a la vista mientras habláis. La sala muestra el tema en la barra de ronda, y el ticket puede estar en otra ventana.
+Deja el elemento a la vista mientras hablas. La sala muestra el tema en la barra de ronda, y el ticket puede estar en otra ventana.
 
 ## Qué falla en remoto
 
@@ -70,7 +70,7 @@ La estimación en remoto fracasa cuando la gente hace otras cosas a la vez o cua
 
 ## Husos horarios
 
-Una sesión en directo necesita una hora a la que todo el mundo pueda. Si no la hay, una sala compartida no lo arregla. O dividís la estimación por regiones, con cada equipo dimensionando sus propios elementos, o dejáis que los developers comenten el ticket por escrito y lo cerráis en el próximo solape. Ambas opciones son mejores que una sesión con medio equipo dormido.
+Una sesión en directo necesita una hora a la que todo el mundo pueda. Si no la hay, una sala compartida no lo arregla. O divides la estimación por regiones, con cada equipo dimensionando sus propios elementos, o dejas que los developers comenten el ticket por escrito y lo cierras en el próximo solape. Ambas opciones son mejores que una sesión con medio equipo dormido.
 
 ## Después de la llamada
 
