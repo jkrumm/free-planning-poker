@@ -10,12 +10,16 @@ function describe(rel: string, what: string): string {
   return `${rel}: ${what}`
 }
 
+/** The opening text of each of Astro's inline scripts, as the allowlist names them (script-allowlist.ts). */
+export const idleDirective = '<script>(function(){let e=(e,t)=>{let n=async()=>{await(await e())()}'
+export const islandElement = '<script>(function(){function e(t){"@babel/helpers - typeof"'
+
 /**
  * Astro's two inline scripts behind the header search's `client:idle` island (layouts/base.astro): the directive and the
  * island element. The landing pages carry the same element script for islands of their own.
  */
 export const isSearchIsland = (found: string): boolean =>
-  found.includes('requestIdleCallback') || found.includes('"@babel/helpers - typeof"')
+  found.includes(idleDirective) || found.includes(islandElement)
 
 /** Every executable script of one page: a script tag that is not data, an inline handler, a javascript: link. */
 export function executableIn(rel: string, html: string): string[] {
