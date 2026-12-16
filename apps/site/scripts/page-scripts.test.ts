@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { pageScripts } from './page-scripts.ts'
+import { outsideIslands, pageScripts } from './page-scripts.ts'
 
 const nothing = () => undefined
 
@@ -27,4 +27,15 @@ test('a script file of the build counts with its static imports, once', () => {
 
 test("Umami's tracker is not part of the build, so it is not counted", () => {
   expect(pageScripts('<script defer src="/api/u/p.js"></script>', nothing)).toBe('')
+})
+
+test('what the page passes into an island counts, a nested island inside it does not', () => {
+  const html = [
+    '<h1>a</h1>',
+    '<astro-island uid="1" props="{}"><div class="own">own<astro-slot><p>before</p>',
+    '<astro-island uid="2"><b>shot</b><astro-slot><i>inner slot</i></astro-slot></astro-island>',
+    '<p>after</p></astro-slot>own</div></astro-island>',
+    '<p>z</p>',
+  ].join('')
+  expect(outsideIslands(html)).toBe('<h1>a</h1><p>before</p><i>inner slot</i><p>after</p><p>z</p>')
 })
