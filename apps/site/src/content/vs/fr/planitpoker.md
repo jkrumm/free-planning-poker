@@ -4,7 +4,7 @@ description: "PlanITpoker est gratuit pour 7 participants, puis 20 $ par mois. F
 published: 2026-11-22
 updated: 2026-12-16
 checked: 2026-12-11
-verdict: "Free Planning Poker réunit de 8 à 30 joueurs sans rien payer ; prenez PlanITpoker si votre équipe compte moins de 7 personnes, si vous importez du XML Jira ou s’il vous faut une salle sans limite de joueurs et que vous êtes prêt à la payer."
+verdict: "Free Planning Poker réunit de 8 à 30 joueurs sans rien payer ; prenez PlanITpoker si votre équipe compte 7 personnes ou moins, si vous importez du XML Jira ou s’il vous faut une salle sans limite de joueurs et que vous êtes prêt à la payer."
 tool:
   name: "PlanITpoker"
   url: "https://planitpoker.com/"
@@ -94,4 +94,4 @@ Une salle gratuite accueille plus de monde. L’offre gratuite de PlanITpoker es
 
 ## Lequel choisir
 
-Prenez PlanITpoker si votre équipe compte moins de 7 personnes, si vous importez du XML Jira ou s’il vous faut une salle sans limite de joueurs et que vous êtes prêt à la payer. Prenez Free Planning Poker pour 8 à 30 joueurs sans rien payer.
+Prenez PlanITpoker si votre équipe compte 7 personnes ou moins, si vous importez du XML Jira ou s’il vous faut une salle sans limite de joueurs et que vous êtes prêt à la payer. Prenez Free Planning Poker pour 8 à 30 joueurs sans rien payer.
