@@ -192,7 +192,10 @@ describe('the free plans compared', () => {
     const html = await readText(outputRoot('beta'), 'index.html')
     const table = compareTable(html)
     const text = textOf(table)
-    const ids = readdirSync(vsDir).map((file) => file.replace(/\.md$/, ''))
+    // The folder also holds one folder of translations per language.
+    const ids = readdirSync(vsDir)
+      .filter((file) => file.endsWith('.md'))
+      .map((file) => file.replace(/\.md$/, ''))
     expect(Object.keys(landing.compare.tools).toSorted()).toEqual(ids.toSorted())
     for (const [id, said] of Object.entries(landing.compare.tools)) {
       expect(table).toContain(`href="/vs/${id}"`)
