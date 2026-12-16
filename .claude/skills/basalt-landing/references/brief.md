@@ -1,5 +1,15 @@
 The brief decides what the page says before anything is drawn. It goes under `## Brief` in the page's record (`docs/design/landing.md` for the home page) as a table of the fields below, every row filled (the example at the end).
 
+## What the owner has said
+
+Read these before the fields. A line here outranks every rule of this skill; where one contradicts a rule, follow the line.
+
+- 2026-12-14: "Agents always build so much text everywhere and these sloppy titles -> fix in our frontend skills too." Text is cut to about 80 words a screen and 450 a page.
+- 2026-12-14: the figure strip is "Unnecessary KPIs" and "nobody writes or looks at code anymore": no proof strip, no code as the hero's proof.
+- 2026-12-14: "professional, well animated" is the aim and "text, text, text" the failure.
+- 2026-12-15 (round 3 review): a big line over a smaller line in a narrow column is wrong; so is a name such as "Every part working"; every chart and sparkline has a tooltip; sections get room; the light follows the pointer; the picture of the product is live.
+- 2026-12-16: "we're on a good trajectory". His verdict passes a landing page; the rubric score is a floor.
+
 ## Fields
 
 Each field: what it holds, then the evidence it needs.
@@ -14,7 +24,7 @@ Each field: what it holds, then the evidence it needs.
 - **Not for**: who should leave, said plainly. Evidence: the product's real limits.
 - **Must not claim**: numbers and words the page cannot back. Evidence: none can exist; anything not generated from the package, the repository or a committed snapshot goes here.
 
-A field with no evidence stays empty and blocks the concept. A promise a competitor could sign ("fast", "simple", "modern", "for teams") is empty too.
+A field with no evidence stays empty and blocks the concept. A promise a competitor could sign ("fast", "simple", "modern", "for teams") is empty too. A field the owner block answers is filled from it.
 
 ## Where to look
 

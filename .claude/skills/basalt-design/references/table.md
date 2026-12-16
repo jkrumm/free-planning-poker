@@ -75,7 +75,7 @@ export function Bookings({ rows }: { rows: readonly Booking[] }) {
 - State the rule that makes an item late where the reader meets the column: the column `header` ("Waiting, late after 48 h") or the card's context line. The row that crosses it carries its verdict word in its own column ("Stuck", "Overdue") and takes the one status hue ([chart-color](chart-color.md)).
 - Work in several states is one track: `c.meter('open', { parts: [{ label: 'Running', tone: 'accent', value }, ...], max })`, each part named in the mark's sentence. A share of a per-row whole is `c.meter('done', { max: (row) => row.total, fraction: true })`, read `455/472` and sorted by the share.
 - A median time is `c.number(key, { duration: 'ms', trend: { before, better: 'lower', against: 'the 7 days before' } })`; a count of a count is `c.number('clean', { of: (row) => row.run, warnBelow: 1 })`, read `11/12`.
-- A state read at a glance is `c.status(key, { lamp: true })`: the dot alone, the word on hover. `age: { at, label }` on `number` or `status` adds a quiet age in a slot of its own. A header the reader may not know takes `info`. A spark with `value` draws its total beside the line and sorts by it.
+- A state read at a glance is `c.status(key, { lamp: true })`: the dot alone, the word on hover. `age: { at, label }` on `number` or `status` adds a quiet age in a slot of its own. A header the reader may not know takes `info`; a `status` column's `definitions` add one line per value under it. A spark with `value` draws its total beside the line and sorts by it.
 - An ordinal (a difficulty, a level) is a mark in the cell, never a word.
 - A small fixed set of named filters (All, Alerts, Moving) is the view row's counted tabs: `PageBar` `tabs` over an enum field.
 

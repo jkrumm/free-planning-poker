@@ -1,5 +1,5 @@
 /* @generated basalt-ui — do not edit; regenerate with the command on the next line */
-/* basalt-ui 3.31.0 — `basalt-ui tokens:css` */
+/* basalt-ui 3.32.0 — `basalt-ui tokens:css` */
 :root,
 :root[data-theme='light'] {
   color-scheme: light;
@@ -15,7 +15,7 @@
   --basalt-scrim: color-mix(in srgb, var(--basalt-ink) 45%, transparent);
   --basalt-scrim-wash: color-mix(in srgb, var(--basalt-canvas) 50%, transparent);
   --basalt-hairline: color-mix(in srgb, var(--basalt-ink) 9%, transparent);
-  --basalt-input: color-mix(in srgb, var(--basalt-ink) 52%, transparent);
+  --basalt-input: color-mix(in srgb, var(--basalt-ink) 20%, transparent);
   --basalt-ink: #262629;
   --basalt-ink-muted: #525255;
   --basalt-ink-faint: #656569;
@@ -32,10 +32,10 @@
   --basalt-grid: color-mix(in srgb, var(--basalt-ink) 10%, transparent);
   --basalt-crosshair: color-mix(in srgb, var(--basalt-ink) 40%, transparent);
   --basalt-chart-1: #4374a6;
-  --basalt-chart-2: #9a6632;
-  --basalt-chart-3: #3a7c74;
-  --basalt-chart-4: #7e397d;
-  --basalt-chart-5: #1c5b1f;
+  --basalt-chart-2: #ca6e00;
+  --basalt-chart-3: #e15759;
+  --basalt-chart-4: #50918c;
+  --basalt-chart-5: #509846;
   --basalt-seq-1: #d8e3f4;
   --basalt-seq-2: #b0c2de;
   --basalt-seq-3: #87a3c8;
@@ -61,7 +61,7 @@
     --basalt-scrim: color-mix(in srgb, #000000 60%, transparent);
     --basalt-scrim-wash: color-mix(in srgb, var(--basalt-canvas) 50%, transparent);
     --basalt-hairline: color-mix(in srgb, var(--basalt-ink) 9%, transparent);
-    --basalt-input: color-mix(in srgb, var(--basalt-ink) 44%, transparent);
+    --basalt-input: color-mix(in srgb, var(--basalt-ink) 20%, transparent);
     --basalt-ink: #e5e5e9;
     --basalt-ink-muted: #d4d4d8;
     --basalt-ink-faint: #a7a7aa;
@@ -78,10 +78,10 @@
     --basalt-grid: color-mix(in srgb, var(--basalt-ink) 10%, transparent);
     --basalt-crosshair: color-mix(in srgb, var(--basalt-ink) 40%, transparent);
     --basalt-chart-1: #4374a6;
-    --basalt-chart-2: #9a6632;
-    --basalt-chart-3: #3a7c74;
-    --basalt-chart-4: #c57bc2;
-    --basalt-chart-5: #619e5c;
+    --basalt-chart-2: #ca864d;
+    --basalt-chart-3: #cb6c69;
+    --basalt-chart-4: #729d9a;
+    --basalt-chart-5: #6b9c64;
     --basalt-seq-1: #394351;
     --basalt-seq-2: #485b73;
     --basalt-seq-3: #5d799d;
@@ -109,7 +109,7 @@
       --basalt-scrim: color-mix(in srgb, #000000 60%, transparent);
       --basalt-scrim-wash: color-mix(in srgb, var(--basalt-canvas) 50%, transparent);
       --basalt-hairline: color-mix(in srgb, var(--basalt-ink) 9%, transparent);
-      --basalt-input: color-mix(in srgb, var(--basalt-ink) 44%, transparent);
+      --basalt-input: color-mix(in srgb, var(--basalt-ink) 20%, transparent);
       --basalt-ink: #e5e5e9;
       --basalt-ink-muted: #d4d4d8;
       --basalt-ink-faint: #a7a7aa;
@@ -126,10 +126,10 @@
       --basalt-grid: color-mix(in srgb, var(--basalt-ink) 10%, transparent);
       --basalt-crosshair: color-mix(in srgb, var(--basalt-ink) 40%, transparent);
       --basalt-chart-1: #4374a6;
-      --basalt-chart-2: #9a6632;
-      --basalt-chart-3: #3a7c74;
-      --basalt-chart-4: #c57bc2;
-      --basalt-chart-5: #619e5c;
+      --basalt-chart-2: #ca864d;
+      --basalt-chart-3: #cb6c69;
+      --basalt-chart-4: #729d9a;
+      --basalt-chart-5: #6b9c64;
       --basalt-seq-1: #394351;
       --basalt-seq-2: #485b73;
       --basalt-seq-3: #5d799d;

@@ -23,7 +23,7 @@ A page is composed from the shipped frame; each bullet names what holds it.
 
 ## Controls
 
-- A control lives in one home: a `controls` slot of `PageBar`, `Section`, a card or a table, filled by `filterSlot`. [lint:control-home] [type:ControlsSlot]
+- A control lives in one home: a `controls` slot of `PageBar`, `Section`, a card or a table, filled by `filterSlot`; one that changes a single card's content is in that card's head, one that changes the page is in the page bar. [lint:control-home] [type:ControlsSlot]
 - A filter or tab binds a `ControlHandle`, never `value` or `onChange`; filters sit in one `FilterSet`, page and section switches are `ViewTabs`. [type:ControlHandle] [type:FilterSetProps] [type:ViewTabsProps]
 - `PageBar` `actions` holds at most five entries and at most one `primary`. [type:PageBarProps]
 - `PageAside` takes a required `title`; a detail host shows its entry in a sheet or in the aside. [type:PageAsideProps] [type:DetailHost]

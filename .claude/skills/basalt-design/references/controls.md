@@ -14,6 +14,7 @@ Every control has a home; the home draws it and the handle holds its state. Prop
 ## Handles and cues
 
 - A control takes a `handle` and nothing else: `value`, `onChange` and `size` are type errors. The kind of the handle picks the renderer; `as` on `spec()` picks a built-in form of the value (`segmented`, `search`, `date-stepper`, `slider`, `checkbox`) or a kind the app declared once with `defineControlKind`, and an unknown name does not compile.
+- A spec option takes `disabled: true` with a `reason` (an info hint names it); `when` hides a spec on routes; `globalControls(specs)` is the shell header's slot with the Filters (n) sheet.
 - A card that overrides a global shows [ControlView](node_modules/basalt-ui/docs/control-view.md)'s neutral "Local" cue and a way back to the global. Declare the binding on the widget field; the card never renders the global's control.
 - Saved views are a pointer to a snapshot of the page's keys, kept in a store; the URL stays the one owner of state.
 

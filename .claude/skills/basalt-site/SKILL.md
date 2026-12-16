@@ -16,7 +16,7 @@ Procedure only. The law is the `basalt-site` and `basalt-tokens` rules; parts an
 
 - **Landing, product or campaign page**: the `basalt-landing` skill, which takes it from the brief to the reviewed render and names the part for each section.
 - **Guide**: an MDX file in a `guides` collection and one `[...slug].astro`: `SiteArticle`, `SiteNav` as its `nav`, `siteMdxComponents(labels)`, `SitePager` from the collection order.
-- **Article, blog post**: a `posts` collection in `SiteArticle`; the list is `SitePostList`. **Changelog**: `SiteChangelog` over release rows.
+- **Article, blog post**: a `posts` collection in `SiteArticle`; the list is `SitePostList`; before writing one, read `references/article.md`. **Changelog**: `SiteChangelog` over release rows.
 - **Docs**: `SiteArticle` pages with `siteDocsNav` (`docs/astro.md`, section Docs).
 - **A table or chart inside MDX**: the tags `basalt-ui/astro/mdx/DataTable.astro` and `Chart.astro`; they choose their directive by `load` and take `locale`. A table only scanned is `SiteDataTable` ([site-data-table](node_modules/basalt-ui/docs/site-data-table.md)), not a hand-built `<table>`.
 - **Charts on a page**: `Sparkline`, `StatCard`, `BarList` take no directive. A chart kind takes `client:only="react"` (cartesian: or `client:visible` + `initialSize` at a known size, else blank until hydrated): one island per page.

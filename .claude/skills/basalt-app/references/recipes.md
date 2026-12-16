@@ -33,6 +33,7 @@ A recipe is the shipped answer to a pattern basalt composes but does not export:
 - [timeline](node_modules/basalt-ui/docs/recipes/timeline.md): dated bars on a shared time axis, read-only, in a card frame
 - [window-key](node_modules/basalt-ui/docs/recipes/window-key.md): a query key holds a time window ending now
 - [two-pane](node_modules/basalt-ui/docs/recipes/two-pane.md): charts stacked on one x (a price over a momentum line) that share one crosshair, one x chip and one plot box
+- [stacked-scales](node_modules/basalt-ui/docs/recipes/stacked-scales.md): series on three or more magnitudes over one x, where a shared axis would flatten the small one
 - [websocket-transport](node_modules/basalt-ui/docs/recipes/websocket-transport.md): the server pushes over a WebSocket, not SSE, and a channel must still reconnect, resume and stop on a refused token
 - [view-switch](node_modules/basalt-ui/docs/recipes/view-switch.md): one dataset shows as a dependency chain, nested rows or a table and the visitor can link to each
 - [saved-views](node_modules/basalt-ui/docs/recipes/saved-views.md): a table's search, filters, sort, columns, widths, row height and grouping are worth naming and coming back to

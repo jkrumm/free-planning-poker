@@ -29,6 +29,7 @@ not guarded:
 ## One head, typed regions
 
 - Every frame draws one head: title, badge, subtitle facts, up to three actions (one toggle, one check menu) and two controls, then the menu; the rest go in the menu or the toolbar. [type:HeadActions] [type:HeadControls]
+- A control that changes one card's content (a chart's tabs, a switch, a window select) sits in that card's head `controls`, right of the title and under it at 390; one that changes the page sits in the page bar. Example: `<ChartCard controls={filterSlot([spec(window, 'Window', { as: 'segmented' }), spec(quiet, 'Reduce inactivity', { as: 'switch' })])} …/>`. [type:HeadControls] [lint:control-home]
 - A DataPanel's inset stacks counted tabs, a stat strip, the toolbar and the body, divided by hairlines, with a chart `pane` beside the body; a ChartCard's strip sits under the plot. A region is never its own card. A pane's focus reading is its `readout`. [type:FrameTabs] [type:FrameStrip] [type:FramePane]
 - A ChartCard figure takes a `label` and `facts`; `expand` and `csv` add menu entries; `layout="side"` sets the figure beside the chart. [type:ChartFigure] [type:ChartCsv]
 
