@@ -18,6 +18,8 @@ const ownBudgetBytes: Record<string, number> = {
   'guide.html': 15 * 1024,
   // The same page in German.
   'de/guide.html': 15 * 1024,
+  // The same page in Brazilian Portuguese.
+  'pt-br/guide.html': 15 * 1024,
   'de/privacy.html': 14 * 1024,
 }
 
