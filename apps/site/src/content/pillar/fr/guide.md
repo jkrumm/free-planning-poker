@@ -26,7 +26,7 @@ On dit aussi scrum poker ou poker planning. Le [Scrum Guide](https://scrumguides
 
 ## D’où vient le planning poker
 
-James Grenning raconte [ses débuts](https://wingman-sw.com/articles/planning-poker) : en 2002, à American Fork dans l’Utah, il animait une réunion de planification XP que deux personnes expérimentées remplissaient de débats pendant que les autres somnolaient. Il a distribué des fiches : Son [article d’avril 2002](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf) expose le jeu : le client lit une story, chaque programmeur écrit une estimation sans en parler, puis toutes les cartes sont retournées ensemble.
+James Grenning raconte [ses débuts](https://wingman-sw.com/articles/planning-poker) : en 2002, à American Fork dans l’Utah, il animait une réunion de planification XP que deux personnes expérimentées remplissaient de débats pendant que les autres somnolaient. Il a distribué des fiches. Son [article d’avril 2002](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf) expose le jeu : le client lit une story, chaque programmeur écrit une estimation sans en parler, puis toutes les cartes sont retournées ensemble.
 
 Son jeu comptait les valeurs 1, 2, 3, 5, 7 et 10 jours, plus l’infini pour une story trop grosse à estimer. Le but : faire participer toute l’équipe. Grenning rapporte que la plupart des stories prenaient alors une minute environ, au lieu de 10 à 30.
 
