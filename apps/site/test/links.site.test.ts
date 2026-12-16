@@ -1,5 +1,14 @@
 import { describe, expect, test } from 'bun:test'
-import { allOutputs, idsOf, listFiles, outputRoot, prefixOf, readText } from './output.ts'
+import {
+  allOutputs,
+  entryPage,
+  guidePage,
+  idsOf,
+  listFiles,
+  outputRoot,
+  prefixOf,
+  readText,
+} from './output.ts'
 
 // The room app and the API are other apps behind the same origin; their links are not the site's to resolve.
 const notTheSite = /^\/(?:room|_room|api)(?:\/|$)/
@@ -12,10 +21,6 @@ function fileOf(path: string, files: Set<string>): string | undefined {
       : [path.slice(1), `${path.slice(1)}.html`, `${path.slice(1)}/index.html`]
   return candidates.find((candidate) => files.has(candidate))
 }
-
-/** An entry's page, a translation under its language's folder. */
-const entryPage = /^(?:(?:de|es|fr|zh|pt-br)\/)?(?:guides|glossary|vs|blog|docs)\/[^/]+\.html$/
-const guidePage = /^(?:(?:de|es|fr|zh|pt-br)\/)?guide\.html$/
 
 // Production holds what is published; the beta builds hold the drafts too, so no draft arrives as an orphan.
 describe.each(allOutputs)('pillar and cluster links, build %s', (output) => {

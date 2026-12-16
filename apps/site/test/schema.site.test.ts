@@ -2,8 +2,11 @@ import { describe, expect, test } from 'bun:test'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
+  aboutPage,
   allOutputs,
   canonicalOf,
+  entryPage,
+  guideOrAnalytics,
   landingFile,
   listFiles,
   metaOf,
@@ -14,10 +17,6 @@ import {
 import { jsonLdBlocks, schemaProblems, typesOf } from './schema.ts'
 
 const origin = 'https://free-planning-poker.com'
-// A translated page sits under its language's folder and is of the same kind.
-const entryPage = /^(?:(?:de|es|fr|zh|pt-br)\/)?(?:guides|glossary|vs|blog|docs)\/[^/]+\.html$/
-const guideOrAnalytics = /^(?:(?:de|es|fr|zh|pt-br)\/)?(?:guide|analytics)\.html$/
-const aboutPage = /^(?:(?:de|es|fr|zh|pt-br)\/)?about\.html$/
 
 describe.each(allOutputs)('structured data of every page, build %s', (output) => {
   test('every block has the required properties of its type and every FAQPage question is on the page', async () => {

@@ -1,6 +1,9 @@
 import { existsSync } from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { translatedLocales } from '../src/lib/content-index.ts'
+
+const locales = translatedLocales.join('|')
 
 /** The four builds `make site` writes: the real site for both targets, the fixture content for both targets. */
 export type Output = 'production' | 'beta' | 'fixture-production' | 'fixture-beta'
@@ -17,7 +20,7 @@ export function outputRoot(output: Output): string {
 /** The landing page and its translations, as built files. */
 /** The language of a page's file: 'de' for de/about.html and for the landing page de.html, none for an English page. */
 export const prefixOf = (file: string): string | undefined =>
-  /^(de|es|fr|zh|pt-br)(?:\/|\.html$)/.exec(file)?.[1]
+  new RegExp(`^(${locales})(?:/|\\.html$)`).exec(file)?.[1]
 
 /**
  * Whether a footer links the English-form `href` ('/contact'): as it is, or, on a page under a language prefix, as the
@@ -38,7 +41,16 @@ export function linksPage(
   )
 }
 
-export const landingFile = /^(?:index|de|es|fr|zh|pt-br)\.html$/
+export const landingFile = new RegExp(`^(?:index|${locales})\\.html$`)
+
+// A translated page sits under its language's folder and is of the same kind as the English one.
+const translated = (rest: string) => new RegExp(`^(?:(?:${locales})/)?${rest}\\.html$`)
+
+/** An entry's page, the pillar guide and the other static pages a test names, in any language. */
+export const entryPage = translated('(?:guides|glossary|vs|blog|docs)/[^/]+')
+export const guidePage = translated('guide')
+export const guideOrAnalytics = translated('(?:guide|analytics)')
+export const aboutPage = translated('about')
 
 /** Every file under a directory, as paths relative to it with forward slashes. */
 export async function listFiles(root: string): Promise<string[]> {
