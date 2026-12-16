@@ -27,7 +27,7 @@ describe('readContentIndex over the fixture content', () => {
         .filter((entry) => entry.locale !== 'en')
         .map(({ section, locale, id }) => `${locale} ${section}/${id}`)
         .toSorted((a, b) => a.localeCompare(b)),
-    ).toEqual(['de glossary/published-term', 'de guides/published-guide'])
+    ).toEqual(['de blog/published-post', 'de glossary/published-term', 'de guides/published-guide'])
     expect(find('published-guide', 'de')?.data.draft).toBe(false)
   })
 })

@@ -109,6 +109,8 @@ describe('a build with German published', () => {
     '',
     'guides',
     'guides/published-guide',
+    'blog',
+    'blog/published-post',
     'about',
     'contact',
     'self-hosting',
