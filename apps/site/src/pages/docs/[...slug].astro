@@ -2,7 +2,6 @@
 import { render } from 'astro:content'
 import type { GetStaticPaths } from 'astro'
 import DocsIndex from '../../components/docs/index-page.astro'
-import SearchForm from '../../components/docs/search-form.astro'
 import Post from '../../layouts/post.astro'
 import { inReadingOrder, neighbours } from '../../lib/docs.ts'
 import { sectionEntries } from '../../lib/entries.ts'
@@ -27,9 +26,6 @@ const words = strings.docs
 {
   entry && rendered ? (
     <Post section="docs" entry={entry} headings={rendered.headings}>
-      <div slot="before" data-pagefind-ignore>
-        <SearchForm />
-      </div>
       <rendered.Content />
       <nav
         slot="after"

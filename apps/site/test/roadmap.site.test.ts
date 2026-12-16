@@ -1,8 +1,10 @@
+import { BEFORE_SEND_GLOBAL, UMAMI_SCRIPT_SRC } from '@fpp/telemetry/umami-script'
 import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { coming, next } from '../src/data/next.ts'
 import { parseChangelog } from '../src/lib/changelog.ts'
 import { outputRoot, readText, realOutputs, textOf } from './output.ts'
+import { executableIn, isSearchIsland } from './scripts.ts'
 
 const newest =
   parseChangelog(readFileSync(new URL('../../../CHANGELOG.md', import.meta.url), 'utf8'))[0]
@@ -47,14 +49,19 @@ describe.each(realOutputs)('roadmap, build %s', (output) => {
     expect(html).not.toContain('github.com/jkrumm/free-planning-poker/commit/')
   })
 
-  test('ships no script element but its structured data', async () => {
+  test('ships no script of its own', async () => {
     const html = await readText(outputRoot(output), 'roadmap.html')
-    // The two inline scripts of basalt-ui's head (theme boot, header and switch) are on every page: scripts.site.test.ts.
+    // On every page: the two inline scripts of basalt-ui's head (theme boot, header and switch), the header search's
+    // island and, in a build with a website id, Umami's two tags (scripts.site.test.ts).
     expect(
-      html
-        .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '')
-        .replace(/<script>\(function\(\)\{var d=document[\s\S]*?<\/script>/g, ''),
-    ).not.toContain('<script')
+      executableIn('roadmap.html', html).filter(
+        (found) =>
+          !found.includes('var d=document') &&
+          !isSearchIsland(found) &&
+          !found.includes(BEFORE_SEND_GLOBAL) &&
+          !found.includes(UMAMI_SCRIPT_SRC),
+      ),
+    ).toEqual([])
   })
 
   test('names every item of next.ts with its sentence', async () => {

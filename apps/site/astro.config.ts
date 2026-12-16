@@ -61,12 +61,11 @@ export default defineConfig({
     mdx(),
     sitemap(sitemapOptions(target, readContentIndex(), readEntryDate(), reportDate)),
     socialImages(),
-    // /pagefind, the search index of every article page, each with its type. /docs/search is under docs/ and is no
-    // article: the glob leaves it out.
+    // /pagefind, the search index of every article page, each with its type; the header's search reads it (layouts/base.astro).
     basaltSearch({
       lang: 'en',
       sections: {
-        docs: 'docs/**/!(search).html',
+        docs: 'docs/**/*.html',
         guide: '{guide,guides/**}.html',
         blog: 'blog/**/*.html',
         glossary: 'glossary/**/*.html',

@@ -91,7 +91,10 @@ describe.each(fixtureOutputs)('statistics page from the fixture snapshot, build 
   })
 
   test('every island hydrates when it is visible, never earlier', async () => {
-    const directives = [...(await html()).matchAll(/<astro-island\b[^>]*\bclient="([a-z]+)"/g)]
+    // The header's search is the layout's island, not the page's.
+    const directives = [
+      ...(await html()).matchAll(/<astro-island\b[^>]*\bclient="([a-z]+)"/g),
+    ].filter(([tag]) => !tag.includes('component-export="SiteSearch"'))
     expect(directives.map((match) => match[1])).toEqual([
       'visible',
       'visible',

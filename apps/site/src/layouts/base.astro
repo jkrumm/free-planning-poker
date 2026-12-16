@@ -1,4 +1,5 @@
 ---
+import { SiteSearch } from 'basalt-ui/search'
 import { buttonVariants } from 'basalt-ui/ui/button'
 import { Prose, SiteFooter, SiteHeader, ThemeSwitch } from 'basalt-ui/static'
 import BasaltFonts from 'basalt-ui/astro/BasaltFonts.astro'
@@ -92,14 +93,19 @@ const translated = locale === 'en' ? {} : { description, language: language.tag 
     {crumbs.length > 0 && <BreadcrumbList crumbs={crumbs} />}
   </head>
   <body id="top" class="flex min-h-svh flex-col bg-background text-foreground">
-    <SiteHeader links={links} navLabel={chrome.navLabel} menuLabel={chrome.menuLabel}>
+    {/* With the search, the bar's items and actions need 64 rem; the landing pages have none. */}
+    <SiteHeader links={links} navLabel={chrome.navLabel} menuLabel={chrome.menuLabel} inlineFrom={landing ? '50rem' : '64rem'}>
       <a slot="brand" href={language.path} class="inline-flex items-center gap-2">
         <img src="/favicon.svg" alt="" width="28" height="28" />{strings.siteName}
       </a>
-      <Fragment slot="actions">
-        <a href={chrome.start.href} class={buttonVariants({ variant: 'primary', size: 'sm' })}>{chrome.start.text}</a>
+      {/* One wrapping row of our own: in the phone menu the three do not fit on one line. */}
+      <div slot="actions" class="flex flex-wrap items-center gap-2">
+        {/* Beside the search the control's full height: a small button is a third shorter than it. */}
+        <a href={chrome.start.href} class={buttonVariants({ variant: 'primary', size: landing ? 'sm' : 'md' })}>{chrome.start.text}</a>
+        {/* English pages only: the landing page's words are per locale. Idle, not on interaction: the shortcut needs the island. */}
+        {!landing && <SiteSearch client:idle {...strings.search} />}
         <ThemeSwitch label={chrome.theme.group} labels={chrome.theme.options} />
-      </Fragment>
+      </div>
     </SiteHeader>
     {draft && <p>{chrome.draftLine}</p>}
     {

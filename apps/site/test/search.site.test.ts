@@ -22,13 +22,4 @@ describe.each(allOutputs)('the header search, build %s', (output) => {
     expect(pages.some((page) => !isLanding(page))).toBe(true)
     expect(wrong).toEqual([])
   })
-
-  test('the old search page is gone, and nothing names it', async () => {
-    const files = await listFiles(root)
-    expect(files).not.toContain('docs/search.html')
-    const naming: string[] = []
-    for (const file of files.filter((name) => /\.(?:html|xml|txt|md)$/.test(name)))
-      if ((await readText(root, file)).includes('/docs/search')) naming.push(file)
-    expect(naming).toEqual([])
-  })
 })

@@ -10,6 +10,13 @@ function describe(rel: string, what: string): string {
   return `${rel}: ${what}`
 }
 
+/**
+ * Astro's two inline scripts behind the header search's `client:idle` island (layouts/base.astro): the directive and the
+ * island element. The landing pages carry the same element script for islands of their own.
+ */
+export const isSearchIsland = (found: string): boolean =>
+  found.includes('requestIdleCallback') || found.includes('"@babel/helpers - typeof"')
+
 /** Every executable script of one page: a script tag that is not data, an inline handler, a javascript: link. */
 export function executableIn(rel: string, html: string): string[] {
   const found: string[] = []
