@@ -66,6 +66,31 @@ describe.each(allOutputs)('pillar and cluster links, build %s', (output) => {
   })
 })
 
+describe.each(allOutputs)('links of a translated page, build %s', (output) => {
+  // The language switch is the one link to another language; it says so with hreflang.
+  test('link no English page that the build holds in their language', async () => {
+    const root = outputRoot(output)
+    const files = new Set(await listFiles(root))
+    const english: string[] = []
+    for (const rel of files) {
+      const prefix = prefixOf(rel)
+      if (prefix === undefined || !rel.endsWith('.html')) continue
+      for (const [tag] of (await readText(root, rel)).matchAll(/<a\s[^>]*>/g)) {
+        const path = /\shref="(\/[^"#?]*)/.exec(tag)?.[1]
+        if (
+          path === undefined ||
+          tag.includes(' hreflang=') ||
+          prefixOf(path.slice(1)) !== undefined
+        )
+          continue
+        const own = path === '/' ? `${prefix}.html` : `${prefix}${path}.html`
+        if (files.has(own)) english.push(`${rel} -> ${path}`)
+      }
+    }
+    expect(english).toEqual([])
+  })
+})
+
 describe.each(allOutputs)('internal links, build %s', (output) => {
   test('every link and anchor resolves to a built page', async () => {
     const root = outputRoot(output)
