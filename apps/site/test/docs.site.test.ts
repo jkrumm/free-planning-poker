@@ -248,10 +248,13 @@ describe('a draft in the search', () => {
       expect(inBeta).toContain(draft)
       expect(inProduction).not.toContain(draft)
     }
-    // "Words nobody has read yet." is what the draft guide and post say; no published fixture page does.
+    // "Words nobody has read yet." is what the draft guide and post say. Pagefind falls back to shorter beginnings of a
+    // word, so production may answer with other pages, never with a draft.
     const found = (await beta.find('nobody')).map((hit) => hit.file)
-    expect(found).toContain('guides/draft-guide.html')
-    expect(found).toContain('blog/draft-post.html')
-    expect((await production.find('nobody')).map((hit) => hit.file)).toEqual([])
+    const published = (await production.find('nobody')).map((hit) => hit.file)
+    for (const draft of ['guides/draft-guide.html', 'blog/draft-post.html']) {
+      expect(found).toContain(draft)
+      expect(published).not.toContain(draft)
+    }
   })
 })
