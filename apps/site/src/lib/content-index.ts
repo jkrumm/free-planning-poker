@@ -1,14 +1,34 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, sep } from 'node:path'
+import { LANDING_LANGUAGES, type LandingLocale } from '../data/landing-languages.ts'
 import { contentRoot, pillarRoot } from './content-root.ts'
 import { parseFrontmatter } from './frontmatter.ts'
 import { type Section, sections } from './sections.ts'
 
-/** An entry's address and the frontmatter that decides its draft state and dates. */
+/**
+ * An entry's address and the frontmatter that decides its draft state and dates. `id` is the slug, without the locale
+ * folder of a translation: guides/de/decks.md is `{ locale: 'de', id: 'decks' }`.
+ */
 export type IndexedEntry = {
   section: Section
+  locale: LandingLocale
   id: string
   data: { draft: boolean; published: Date; updated: Date | undefined }
+}
+
+/** A pillar guide file: content/pillar/guide.md in English, content/pillar/<locale>/guide.md in a translation. */
+export type PillarFile = { locale: LandingLocale; data: { draft: boolean; date: Date } }
+
+const translatedLocales = LANDING_LANGUAGES.map((language) => language.locale).filter(
+  (locale) => locale !== 'en',
+)
+
+/** A collection id's locale and slug: 'de/decks' is a German translation of 'decks'; an English id has no locale folder. */
+export function splitId(id: string): { locale: LandingLocale; slug: string } {
+  const slash = id.indexOf('/')
+  const first = slash === -1 ? undefined : id.slice(0, slash)
+  const locale = translatedLocales.find((code) => code === first)
+  return locale === undefined ? { locale: 'en', slug: id } : { locale, slug: id.slice(slash + 1) }
 }
 
 /**
@@ -26,7 +46,20 @@ export function readContentIndex(root: string = contentRoot): IndexedEntry[] {
 
 /** The date the sitemap entry of a one-entry collection (the pillar, /data) carries: updated, else published. */
 export function readEntryDate(file: string = join(pillarRoot, 'guide.md')): Date {
-  const { fields } = parseFrontmatter(readFileSync(file, 'utf8'))
+  return entryDate(parseFrontmatter(readFileSync(file, 'utf8')).fields, file)
+}
+
+/** The pillar guide in each language that has a file, with its draft flag and its sitemap date. */
+export function readPillarIndex(root: string = pillarRoot): PillarFile[] {
+  return LANDING_LANGUAGES.flatMap(({ locale }) => {
+    const file = locale === 'en' ? join(root, 'guide.md') : join(root, locale, 'guide.md')
+    if (!existsSync(file)) return []
+    const { fields } = parseFrontmatter(readFileSync(file, 'utf8'))
+    return [{ locale, data: { draft: fields.draft === 'true', date: entryDate(fields, file) } }]
+  })
+}
+
+function entryDate(fields: Record<string, string>, file: string): Date {
   const date = fields.updated ?? fields.published
   if (date === undefined) throw new Error(`${file}: no published date`)
   return new Date(date)
@@ -51,9 +84,11 @@ function indexed(section: Section, dir: string, rel: string): IndexedEntry {
     .join('/')
   if (!/^[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(id))
     throw new Error(`${file}: the file name must be a lowercase slug`)
+  const { locale, slug } = splitId(id)
   return {
     section,
-    id,
+    locale,
+    id: slug,
     data: {
       draft: fields.draft === 'true',
       published: new Date(fields.published),
