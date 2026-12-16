@@ -128,6 +128,16 @@
   gap: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 6);
 }
 
+/* The way out wraps where its words are wider than the tray: how wide they set is the reader's font. */
+.foot a {
+  max-inline-size: 100%;
+  block-size: auto;
+  min-block-size: calc(var(--basalt-space) * 6);
+  padding-block: var(--basalt-space);
+  white-space: normal;
+  text-align: center;
+}
+
 .sound {
   display: inline-flex;
   align-items: center;
