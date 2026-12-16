@@ -1,7 +1,7 @@
 ---
 title: "Planning Poker en ligne : le guide complet"
 heading: "Planning Poker en ligne : déroulé et animation"
-description: "Le planning poker en ligne : les étapes d’un tour, les jeux de cartes et les story points, le sens d’un grand écart, le travail à distance et les erreurs."
+description: "Planning poker en ligne, ou poker planning : étapes d’un tour, cartes, story points, sens d’un grand écart, travail à distance et erreurs."
 published: 2026-11-22
 updated: 2026-12-16
 verdict: "Chacun choisit une carte en secret, tous révèlent en même temps et l’écart lance la discussion."
@@ -22,7 +22,7 @@ Le planning poker est une façon d’estimer le travail en équipe. Chacun chois
 
 <!-- figure:split -->
 
-Les équipes l’appellent aussi scrum poker. Le [Scrum Guide](https://scrumguides.org/scrum-guide.html) ne nomme aucune méthode d’estimation. Il dit que les développeurs qui feront le travail sont responsables du dimensionnement.
+On dit aussi scrum poker ou poker planning. Le [Scrum Guide](https://scrumguides.org/scrum-guide.html) ne nomme aucune méthode d’estimation. Il dit que les développeurs qui feront le travail sont responsables du dimensionnement.
 
 ## D’où vient le planning poker
 
