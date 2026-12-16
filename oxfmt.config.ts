@@ -18,5 +18,7 @@ export default {
     '**/routeTree.gen.ts',
     // The .po catalogues are written by Lingui only.
     'packages/i18n/locales/**',
+    // `make spec` writes it byte for byte (basalt-server's checkContract compares bytes).
+    'apps/api/openapi.json',
   ],
 }

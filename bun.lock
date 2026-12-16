@@ -30,6 +30,7 @@
       "dependencies": {
         "@effect/opentelemetry": "4.2.0",
         "@effect/sql-pg": "4.2.0",
+        "@elysia/openapi": "2.0.0-rc.1",
         "@fpp/room-core": "workspace:*",
         "@fpp/telemetry": "workspace:*",
         "@opentelemetry/context-async-hooks": "3.1.2",
@@ -531,6 +532,8 @@
     "@effect/tsgo-win32-arm64": ["@effect/tsgo-win32-arm64@0.74.4", "", { "os": "win32", "cpu": "arm64" }, "sha512-Owm1ISwB5qx7qitzXcuMOuoOgUGsYfzTiuK+eS0Z3OCRmdW/YICKYdF7CDmh4RzA3kjYuaf1xK2gnepdOKWTzg=="],
 
     "@effect/tsgo-win32-x64": ["@effect/tsgo-win32-x64@0.74.4", "", { "os": "win32", "cpu": "x64" }, "sha512-tvHVEwAV73h2w3DcRx6J3Lov40NZ5Vv1azeebU8jIVCa0mf/yO2w7PdSDr5Wv6biWsmZfkXiu7z5QKEY1mY6uA=="],
+
+    "@elysia/openapi": ["@elysia/openapi@2.0.0-rc.1", "", { "peerDependencies": { "elysia": ">= 2.0.0-rc.0" } }, "sha512-XzNbSVkgxrsTxK3tq+IUXV84FvmM7dO2uDJ9xS55JJQalKbXOM4TgNAg3Um/pBML5UApIXKh8IZmWXK5WdHitQ=="],
 
     "@emmetio/abbreviation": ["@emmetio/abbreviation@2.3.3", "", { "dependencies": { "@emmetio/scanner": "^1.0.4" } }, "sha512-mgv58UrU3rh4YgbE/TzgLQwJ3pFsHHhCLqY20aJq+9comytTXUDNGG/SMtSeMJdkpxgXSXunBGLD8Boka3JyVA=="],
 

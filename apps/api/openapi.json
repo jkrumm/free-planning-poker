@@ -1,0 +1,2677 @@
+{
+  "openapi": "3.1.2",
+  "info": {
+    "title": "Free Planning Poker API",
+    "version": "9.0.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Response for status 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok",
+                        "degraded"
+                      ]
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "reasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "version",
+                    "reasons"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Response for status 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "draining"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "reasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "version",
+                    "reasons"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getApiHealth"
+      }
+    },
+    "/api/version": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Response for status 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "string"
+                    },
+                    "commit": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "commit"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getApiVersion"
+      }
+    },
+    "/api/rooms": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "maxLength": 256,
+                    "type": "string"
+                  }
+                },
+                "required": []
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "maxLength": 256,
+                    "type": "string"
+                  }
+                },
+                "required": []
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "maxLength": 256,
+                    "type": "string"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Response for status 201",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "slug": {
+                      "type": "string"
+                    },
+                    "number": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "slug",
+                    "number",
+                    "name",
+                    "createdAt"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Response for status 400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "invalid_name"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Response for status 409",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "name_held"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Response for status 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unavailable"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "operationId": "postApiRooms"
+      }
+    },
+    "/api/rooms/{slug}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response for status 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "const": "free"
+                        }
+                      },
+                      "required": [
+                        "state"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "held",
+                            "released"
+                          ]
+                        },
+                        "access": {
+                          "type": "string",
+                          "enum": [
+                            "open",
+                            "locked"
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "primary": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "settings": {
+                          "additionalProperties": true,
+                          "type": "object",
+                          "properties": {},
+                          "required": []
+                        },
+                        "seats": {
+                          "type": "object",
+                          "properties": {
+                            "players": {
+                              "type": "integer"
+                            },
+                            "spectators": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "players",
+                            "spectators"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "access",
+                        "createdAt"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Response for status 400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "invalid_slug"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Response for status 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unavailable"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getApiRoomsBySlug"
+      }
+    },
+    "/api/rooms/{slug}/access": {
+      "put": {
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "access": {
+                    "type": "string",
+                    "enum": [
+                      "open",
+                      "locked"
+                    ]
+                  },
+                  "code": {
+                    "maxLength": 256,
+                    "type": "string"
+                  },
+                  "signOut": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "access"
+                ]
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "access": {
+                    "type": "string",
+                    "enum": [
+                      "open",
+                      "locked"
+                    ]
+                  },
+                  "code": {
+                    "maxLength": 256,
+                    "type": "string"
+                  },
+                  "signOut": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "access"
+                ]
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "access": {
+                    "type": "string",
+                    "enum": [
+                      "open",
+                      "locked"
+                    ]
+                  },
+                  "code": {
+                    "maxLength": 256,
+                    "type": "string"
+                  },
+                  "signOut": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "access"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Response for status 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "access": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "locked"
+                      ]
+                    },
+                    "code": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "access",
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Response for status 400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "invalid_code"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Response for status 403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "not_seated"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Response for status 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unknown_room"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Response for status 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unavailable"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "operationId": "putApiRoomsBySlugAccess"
+      }
+    },
+    "/api/rooms/{slug}/name": {
+      "put": {
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "maxLength": 256,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "maxLength": 256,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "maxLength": 256,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Response for status 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "slug": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "slug"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Response for status 400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "invalid_name"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Response for status 403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "not_seated"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Response for status 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unknown_room"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Response for status 409",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "name_held"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Response for status 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unavailable"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "operationId": "putApiRoomsBySlugName"
+      }
+    },
+    "/api/rooms/{slug}/topics": {
+      "get": {
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "maxLength": 16,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response for status 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "room": {
+                          "type": "object",
+                          "properties": {
+                            "slug": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "slug",
+                            "name"
+                          ]
+                        },
+                        "topics": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "url": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "source": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "const": "jira"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "linear"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "github"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "gitlab"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "azure-devops"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "externalId": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "externalKey": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "externalSite": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "position": {
+                                "type": "integer"
+                              },
+                              "state": {
+                                "type": "string",
+                                "enum": [
+                                  "queued",
+                                  "active",
+                                  "done",
+                                  "skipped"
+                                ]
+                              },
+                              "decided": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "const": "topic.decided"
+                                  },
+                                  "v": {
+                                    "type": "number",
+                                    "const": 1
+                                  },
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "at": {
+                                    "type": "string"
+                                  },
+                                  "room": {
+                                    "type": "object",
+                                    "properties": {
+                                      "slug": {
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "slug",
+                                      "name"
+                                    ]
+                                  },
+                                  "topic": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "title": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ]
+                                      },
+                                      "url": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ]
+                                      },
+                                      "source": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "const": "jira"
+                                          },
+                                          {
+                                            "type": "string",
+                                            "const": "linear"
+                                          },
+                                          {
+                                            "type": "string",
+                                            "const": "github"
+                                          },
+                                          {
+                                            "type": "string",
+                                            "const": "gitlab"
+                                          },
+                                          {
+                                            "type": "string",
+                                            "const": "azure-devops"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "externalId": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ]
+                                      },
+                                      "externalKey": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ]
+                                      },
+                                      "externalSite": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "title",
+                                      "url",
+                                      "source",
+                                      "externalId",
+                                      "externalKey",
+                                      "externalSite"
+                                    ]
+                                  },
+                                  "round": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "no": {
+                                        "type": "integer"
+                                      },
+                                      "attempt": {
+                                        "type": "integer"
+                                      },
+                                      "deck": {
+                                        "type": "string"
+                                      },
+                                      "voters": {
+                                        "type": "integer"
+                                      },
+                                      "consensus": {
+                                        "type": "boolean"
+                                      },
+                                      "distribution": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "label": {
+                                              "type": "string"
+                                            },
+                                            "value": {
+                                              "type": [
+                                                "number",
+                                                "null"
+                                              ]
+                                            },
+                                            "count": {
+                                              "type": "integer"
+                                            }
+                                          },
+                                          "required": [
+                                            "label",
+                                            "value",
+                                            "count"
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "no",
+                                      "attempt",
+                                      "deck",
+                                      "voters",
+                                      "consensus",
+                                      "distribution"
+                                    ]
+                                  },
+                                  "final": {
+                                    "type": "object",
+                                    "properties": {
+                                      "label": {
+                                        "type": "string"
+                                      },
+                                      "value": {
+                                        "type": "number"
+                                      },
+                                      "decidedBy": {
+                                        "type": "string",
+                                        "enum": [
+                                          "agreed",
+                                          "settled"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "label",
+                                      "value",
+                                      "decidedBy"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "v",
+                                  "id",
+                                  "at",
+                                  "room",
+                                  "topic",
+                                  "round",
+                                  "final"
+                                ]
+                              },
+                              "rounds": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "result": {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "string",
+                                          "const": "poker.revealed"
+                                        },
+                                        "v": {
+                                          "type": "number",
+                                          "const": 1
+                                        },
+                                        "id": {
+                                          "type": "string"
+                                        },
+                                        "at": {
+                                          "type": "string"
+                                        },
+                                        "room": {
+                                          "type": "object",
+                                          "properties": {
+                                            "slug": {
+                                              "type": "string"
+                                            },
+                                            "name": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "required": [
+                                            "slug",
+                                            "name"
+                                          ]
+                                        },
+                                        "topic": {
+                                          "type": "object",
+                                          "properties": {
+                                            "id": {
+                                              "type": "string"
+                                            },
+                                            "title": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ]
+                                            },
+                                            "url": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ]
+                                            },
+                                            "source": {
+                                              "anyOf": [
+                                                {
+                                                  "type": "string",
+                                                  "const": "jira"
+                                                },
+                                                {
+                                                  "type": "string",
+                                                  "const": "linear"
+                                                },
+                                                {
+                                                  "type": "string",
+                                                  "const": "github"
+                                                },
+                                                {
+                                                  "type": "string",
+                                                  "const": "gitlab"
+                                                },
+                                                {
+                                                  "type": "string",
+                                                  "const": "azure-devops"
+                                                },
+                                                {
+                                                  "type": "null"
+                                                }
+                                              ]
+                                            },
+                                            "externalId": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ]
+                                            },
+                                            "externalKey": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ]
+                                            },
+                                            "externalSite": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ]
+                                            }
+                                          },
+                                          "required": [
+                                            "id",
+                                            "title",
+                                            "url",
+                                            "source",
+                                            "externalId",
+                                            "externalKey",
+                                            "externalSite"
+                                          ]
+                                        },
+                                        "round": {
+                                          "type": "object",
+                                          "properties": {
+                                            "id": {
+                                              "type": "string"
+                                            },
+                                            "no": {
+                                              "type": "integer"
+                                            },
+                                            "attempt": {
+                                              "type": "integer"
+                                            },
+                                            "deck": {
+                                              "type": "string"
+                                            },
+                                            "voters": {
+                                              "type": "integer"
+                                            },
+                                            "consensus": {
+                                              "type": "boolean"
+                                            },
+                                            "distribution": {
+                                              "type": "array",
+                                              "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                  "label": {
+                                                    "type": "string"
+                                                  },
+                                                  "value": {
+                                                    "type": [
+                                                      "number",
+                                                      "null"
+                                                    ]
+                                                  },
+                                                  "count": {
+                                                    "type": "integer"
+                                                  }
+                                                },
+                                                "required": [
+                                                  "label",
+                                                  "value",
+                                                  "count"
+                                                ]
+                                              }
+                                            }
+                                          },
+                                          "required": [
+                                            "id",
+                                            "no",
+                                            "attempt",
+                                            "deck",
+                                            "voters",
+                                            "consensus",
+                                            "distribution"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "type",
+                                        "v",
+                                        "id",
+                                        "at",
+                                        "room",
+                                        "topic",
+                                        "round"
+                                      ]
+                                    },
+                                    "startedAt": {
+                                      "type": "string"
+                                    },
+                                    "spectators": {
+                                      "type": "integer"
+                                    },
+                                    "autoReveal": {
+                                      "type": "boolean"
+                                    },
+                                    "figures": {
+                                      "type": [
+                                        "object",
+                                        "null"
+                                      ],
+                                      "properties": {
+                                        "lowest": {
+                                          "type": "number"
+                                        },
+                                        "highest": {
+                                          "type": "number"
+                                        },
+                                        "average": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "lowest",
+                                        "highest",
+                                        "average"
+                                      ]
+                                    },
+                                    "summary": {
+                                      "type": "object",
+                                      "properties": {
+                                        "average": {
+                                          "type": "number"
+                                        },
+                                        "lowest": {
+                                          "type": "number"
+                                        },
+                                        "highest": {
+                                          "type": "number"
+                                        },
+                                        "count": {
+                                          "type": "integer"
+                                        }
+                                      },
+                                      "required": [
+                                        "average",
+                                        "lowest",
+                                        "highest",
+                                        "count"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "result",
+                                    "startedAt",
+                                    "spectators",
+                                    "autoReveal",
+                                    "figures"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "title",
+                              "url",
+                              "source",
+                              "externalId",
+                              "externalKey",
+                              "externalSite",
+                              "position",
+                              "state",
+                              "decided",
+                              "rounds"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "room",
+                        "topics"
+                      ]
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Response for status 400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "const": "invalid_slug"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "const": "invalid_format"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Response for status 403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "not_seated"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Response for status 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unknown_room"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Response for status 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unavailable"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getApiRoomsBySlugTopics"
+      }
+    },
+    "/api/rooms/{slug}/summary": {
+      "get": {
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "maxLength": 16,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response for status 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "room": {
+                          "type": "object",
+                          "properties": {
+                            "slug": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "slug",
+                            "name"
+                          ]
+                        },
+                        "topics": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "position": {
+                                "type": "integer"
+                              },
+                              "title": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "url": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "state": {
+                                "type": "string",
+                                "enum": [
+                                  "queued",
+                                  "active",
+                                  "done",
+                                  "skipped"
+                                ]
+                              },
+                              "final": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "label": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  },
+                                  "decidedBy": {
+                                    "type": "string",
+                                    "enum": [
+                                      "agreed",
+                                      "settled"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "label",
+                                  "value",
+                                  "decidedBy"
+                                ]
+                              },
+                              "open": {
+                                "type": "boolean"
+                              },
+                              "leading": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "label": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "count": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "label",
+                                  "value",
+                                  "count"
+                                ]
+                              },
+                              "spread": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "lowest": {
+                                    "type": "number"
+                                  },
+                                  "highest": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "lowest",
+                                  "highest"
+                                ]
+                              },
+                              "rounds": {
+                                "type": "integer"
+                              },
+                              "durationSeconds": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "position",
+                              "title",
+                              "url",
+                              "state",
+                              "final",
+                              "open",
+                              "leading",
+                              "spread",
+                              "rounds",
+                              "durationSeconds"
+                            ]
+                          }
+                        },
+                        "totals": {
+                          "type": "object",
+                          "properties": {
+                            "topics": {
+                              "type": "integer"
+                            },
+                            "decided": {
+                              "type": "integer"
+                            },
+                            "rounds": {
+                              "type": "integer"
+                            },
+                            "durationSeconds": {
+                              "type": "integer"
+                            },
+                            "points": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "topics",
+                            "decided",
+                            "rounds",
+                            "durationSeconds",
+                            "points"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "room",
+                        "topics",
+                        "totals"
+                      ]
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Response for status 400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "const": "invalid_slug"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "const": "invalid_format"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Response for status 403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "not_seated"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Response for status 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unknown_room"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Response for status 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unavailable"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getApiRoomsBySlugSummary"
+      }
+    },
+    "/api/stats": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Response for status 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "number",
+                      "const": 1
+                    },
+                    "computedAt": {
+                      "type": "string"
+                    },
+                    "totals": {
+                      "type": "object",
+                      "properties": {
+                        "rounds": {
+                          "type": "number"
+                        },
+                        "votes": {
+                          "type": "number"
+                        },
+                        "roomsCreated": {
+                          "type": "number"
+                        },
+                        "consensusRounds": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "rounds",
+                        "votes",
+                        "roomsCreated",
+                        "consensusRounds"
+                      ]
+                    },
+                    "consensusRate": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "weeks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "week": {
+                            "type": "string"
+                          },
+                          "rounds": {
+                            "type": "number"
+                          },
+                          "consensus": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "week",
+                          "rounds",
+                          "consensus"
+                        ]
+                      }
+                    },
+                    "cards": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "deck": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "votes": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "deck",
+                          "label",
+                          "votes"
+                        ]
+                      }
+                    },
+                    "heatmap": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "weekday": {
+                            "type": "integer"
+                          },
+                          "hour": {
+                            "type": "integer"
+                          },
+                          "rounds": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "weekday",
+                          "hour",
+                          "rounds"
+                        ]
+                      }
+                    },
+                    "tablesOpen": {
+                      "type": "integer"
+                    },
+                    "tablesOpenByDay": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "day": {
+                            "type": "string"
+                          },
+                          "peak": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "day",
+                          "peak"
+                        ]
+                      }
+                    },
+                    "weekOverWeek": {
+                      "type": "object",
+                      "properties": {
+                        "workingDays": {
+                          "type": "integer"
+                        },
+                        "current": {
+                          "type": "object",
+                          "properties": {
+                            "from": {
+                              "type": "string"
+                            },
+                            "to": {
+                              "type": "string"
+                            },
+                            "rounds": {
+                              "type": "number"
+                            },
+                            "votes": {
+                              "type": "number"
+                            },
+                            "roomsCreated": {
+                              "type": "number"
+                            },
+                            "estimatorsNew": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "from",
+                            "to",
+                            "rounds",
+                            "votes",
+                            "roomsCreated",
+                            "estimatorsNew"
+                          ]
+                        },
+                        "previous": {
+                          "type": "object",
+                          "properties": {
+                            "from": {
+                              "type": "string"
+                            },
+                            "to": {
+                              "type": "string"
+                            },
+                            "rounds": {
+                              "type": "number"
+                            },
+                            "votes": {
+                              "type": "number"
+                            },
+                            "roomsCreated": {
+                              "type": "number"
+                            },
+                            "estimatorsNew": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "from",
+                            "to",
+                            "rounds",
+                            "votes",
+                            "roomsCreated",
+                            "estimatorsNew"
+                          ]
+                        },
+                        "change": {
+                          "type": "object",
+                          "properties": {
+                            "rounds": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "votes": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "roomsCreated": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "estimatorsNew": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "rounds",
+                            "votes",
+                            "roomsCreated",
+                            "estimatorsNew"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "workingDays",
+                        "current",
+                        "previous",
+                        "change"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "computedAt",
+                    "totals",
+                    "consensusRate",
+                    "weeks",
+                    "cards",
+                    "heatmap",
+                    "tablesOpen",
+                    "tablesOpenByDay",
+                    "weekOverWeek"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Response for status 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unavailable"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getApiStats"
+      }
+    },
+    "/api/stats/history": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Response for status 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "number",
+                      "const": 1
+                    },
+                    "computedAt": {
+                      "type": "string"
+                    },
+                    "days": {
+                      "type": "object",
+                      "properties": {
+                        "from": {
+                          "type": "string"
+                        },
+                        "rounds": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "votes": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "estimatorsNew": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "roomsCreated": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "estimatorsReturned": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "roomsReturned": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "estimatorsReturning30d": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "roomsReturning30d": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "rounds",
+                        "votes",
+                        "estimatorsNew",
+                        "roomsCreated",
+                        "estimatorsReturned",
+                        "roomsReturned",
+                        "estimatorsReturning30d",
+                        "roomsReturning30d"
+                      ]
+                    },
+                    "weeks": {
+                      "type": "object",
+                      "properties": {
+                        "from": {
+                          "type": "string"
+                        },
+                        "estimatorsWtd": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "estimatorsWtdReturning": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "estimatorsWtd",
+                        "estimatorsWtdReturning"
+                      ]
+                    },
+                    "months": {
+                      "type": "object",
+                      "properties": {
+                        "from": {
+                          "type": "string"
+                        },
+                        "size": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "cohorts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "cohort": {
+                                "type": "string"
+                              },
+                              "active": {
+                                "type": "array",
+                                "items": {
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "cohort",
+                              "active"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "size",
+                        "cohorts"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "computedAt",
+                    "days",
+                    "weeks",
+                    "months"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Response for status 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unavailable"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getApiStatsHistory"
+      }
+    },
+    "/api/contact": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "maxLength": 50,
+                    "type": "string"
+                  },
+                  "email": {
+                    "maxLength": 70,
+                    "type": "string"
+                  },
+                  "subject": {
+                    "minLength": 3,
+                    "maxLength": 100,
+                    "type": "string"
+                  },
+                  "message": {
+                    "maxLength": 800,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "email",
+                  "subject"
+                ]
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "maxLength": 50,
+                    "type": "string"
+                  },
+                  "email": {
+                    "maxLength": 70,
+                    "type": "string"
+                  },
+                  "subject": {
+                    "minLength": 3,
+                    "maxLength": 100,
+                    "type": "string"
+                  },
+                  "message": {
+                    "maxLength": 800,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "email",
+                  "subject"
+                ]
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "maxLength": 50,
+                    "type": "string"
+                  },
+                  "email": {
+                    "maxLength": 70,
+                    "type": "string"
+                  },
+                  "subject": {
+                    "minLength": 3,
+                    "maxLength": 100,
+                    "type": "string"
+                  },
+                  "message": {
+                    "maxLength": 800,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "email",
+                  "subject"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Response for status 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "success"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Response for status 400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_name",
+                        "invalid_email",
+                        "invalid_subject",
+                        "invalid_message",
+                        "invalid_body"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Response for status 403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "forbidden_origin"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Response for status 429",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "rate_limited"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Response for status 502",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "upstream_failed"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Response for status 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unavailable"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "operationId": "postApiContact"
+      }
+    },
+    "/api/feedback": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "type": "string"
+                  },
+                  "text": {
+                    "maxLength": 2000,
+                    "type": "string"
+                  },
+                  "version": {
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "type": "string"
+                  },
+                  "route": {
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title",
+                  "version",
+                  "route"
+                ]
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "type": "string"
+                  },
+                  "text": {
+                    "maxLength": 2000,
+                    "type": "string"
+                  },
+                  "version": {
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "type": "string"
+                  },
+                  "route": {
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title",
+                  "version",
+                  "route"
+                ]
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "type": "string"
+                  },
+                  "text": {
+                    "maxLength": 2000,
+                    "type": "string"
+                  },
+                  "version": {
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "type": "string"
+                  },
+                  "route": {
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title",
+                  "version",
+                  "route"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Response for status 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "success"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Response for status 400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_title",
+                        "invalid_text",
+                        "invalid_version",
+                        "invalid_route",
+                        "invalid_body"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Response for status 403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "forbidden_origin"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Response for status 429",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "rate_limited"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Response for status 502",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "upstream_failed"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Response for status 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "const": "unavailable"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "operationId": "postApiFeedback"
+      }
+    }
+  },
+  "components": {
+    "schemas": {}
+  }
+}

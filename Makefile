@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help load check-fast check-fast-steps check-fast-lint-lane check-fast-types-lane check fmt fmt-check lint types boundaries test test-server build site site-run site-browser size-room size-site budget-browser lab-site lab-room budgets budgets-run arena arena-score e2e e2e-polish e2e-beta parity site-deploy site-destroy indexnow site-bot-probe factory-files bun-version lanes deploy verify verify-production verify-next logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size ui-test ui-shots ui-shots-update ui-image ui-run
+.PHONY: help load check-fast check-fast-steps check-fast-lint-lane check-fast-types-lane check fmt fmt-check lint types boundaries test test-server spec build site site-run site-browser size-room size-site budget-browser lab-site lab-room budgets budgets-run arena arena-score e2e e2e-polish e2e-beta parity site-deploy site-destroy indexnow site-bot-probe factory-files bun-version lanes deploy verify verify-production verify-next logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size ui-test ui-shots ui-shots-update ui-image ui-run
 
 # Public production hostnames of v1, which runs from the branch v1 until the
 # cutover, and the beta host, where every push that touches lane app rolls out (deploy-next.yml).
@@ -167,6 +167,9 @@ fmt: ## Format every file in place
 
 test-server: ## Server-tier tests: each starts its own Postgres from PG_BIN_DIR
 	@bun test --parallel=$(SERVER_WORKERS) --timeout=$(SERVER_TIMEOUT_MS) $(call JUNIT,server) server.test
+
+spec: ## Rewrite apps/api/openapi.json from the API's routes; `make check-fast` fails while it differs
+	@bun apps/api/scripts/spec.ts
 
 build: ## Build the room app (apps/room/dist) with its entry-size budget, and the API bundle
 	@bun run --filter '@fpp/room' build
