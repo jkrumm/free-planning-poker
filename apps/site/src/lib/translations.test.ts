@@ -99,6 +99,14 @@ describe('entriesIn', () => {
     expect(slugs(entriesIn(entries, 'en', german))).toEqual(['decks', 'deep/dive'])
   })
 
+  test('a translation of a draft entry is a draft, whatever its own frontmatter says', () => {
+    const withDraft = [
+      { id: 'new', data: { draft: true } },
+      { id: 'de/new', data: { draft: false } },
+    ]
+    expect(slugs(entriesIn(withDraft, 'de', german))).toEqual(['new (draft)'])
+  })
+
   test('a language holds its own entries by slug, all drafts while its content is one', () => {
     expect(slugs(entriesIn(entries, 'de', german))).toEqual(['decks', 'large (draft)'])
     expect(slugs(entriesIn(entries, 'de', drafts))).toEqual(['decks (draft)', 'large (draft)'])
@@ -111,6 +119,8 @@ describe('readPageIndex', () => {
     'content/guides/decks.md': entryFile({ published: '2026-11-22' }),
     'content/guides/de/decks.md': entryFile({ published: '2026-11-22', draft: 'true' }),
     'content/vs/parabol.md': entryFile({ published: '2026-11-22' }),
+    'content/vs/kollabe.md': entryFile({ published: '2026-11-22', draft: 'true' }),
+    'content/vs/de/kollabe.md': entryFile({ published: '2026-11-22' }),
     'pillar/guide.md': entryFile({ published: '2026-11-22' }),
     'pillar/fr/guide.md': entryFile({ published: '2026-11-22' }),
     'src/strings.pages.es.ts': 'export {}\n',
@@ -125,6 +135,8 @@ describe('readPageIndex', () => {
     expect(locales('/guides/decks')).toEqual(['en', 'de'])
     expect(index.get('/guides/decks')?.get('de')).toEqual({ draft: true })
     expect(locales('/vs/parabol')).toEqual(['en'])
+    // The English entry is a draft, so no translation of it is published before it.
+    expect(index.get('/vs/kollabe')?.get('de')).toEqual({ draft: true })
     expect(locales('/guide')).toEqual(['en', 'fr'])
   })
 
@@ -231,6 +243,11 @@ describe('driftProblems', () => {
 
   test('is empty for a faithful translation', () => {
     expect(driftProblems(english, german)).toEqual([])
+  })
+
+  test('asks for no draft line: the language switch is the draft flag of a translation', () => {
+    const published = { ...english, data: { ...english.data, draft: false } }
+    expect(driftProblems(published, german)).toEqual([])
   })
 
   test('names a moved date, a lost key, a changed link list, a lost URL and a lost figure', () => {
