@@ -153,6 +153,20 @@ describe('readPageIndex', () => {
   })
 })
 
+describe('a draft English guide', () => {
+  const site = tempSite({
+    'content/.keep': '',
+    'pillar/guide.md': entryFile({ published: '2026-11-22', draft: 'true' }),
+    'pillar/fr/guide.md': entryFile({ published: '2026-11-22' }),
+    'src/.keep': '',
+  })
+  afterAll(site.remove)
+
+  test('holds its translations back', () => {
+    expect(readPageIndex(site).get('/guide')?.get('fr')).toEqual({ draft: true })
+  })
+})
+
 describe('the section index pages', () => {
   const site = tempSite({
     'content/vs/parabol.md': entryFile({ published: '2026-11-22' }),
