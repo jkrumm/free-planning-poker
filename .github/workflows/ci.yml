@@ -4,7 +4,7 @@ name: CI
 # Branch protection of master requires `ci` and nothing else, so adding or renaming a job never blocks merges.
 #
 # Lanes by a file and a script, not by `paths:` here: a workflow a path filter skips leaves its required check pending
-# forever, while a job skipped by a condition counts as passed. `lanes` reads .github/lanes and the diff; a lane job
+# forever, while a job skipped by a condition counts as passed (the gate passes one only when `lanes` said `false`). `lanes` reads .github/lanes and the diff; a lane job
 # (image, e2e, polish, lab-room, site, arena, ui: added by their rows) runs when `needs.lanes.outputs.<lane> == 'true'` and goes into the
 # `needs` of `ci` and into `lane_of` of its script (.github/gate.sh), which is red when a lane said true and its job was
 # skipped. A lane job's `if` starts with `!cancelled()` and names the result of every job it needs: without a status
@@ -112,7 +112,7 @@ jobs:
 
   # make site: builds apps/site for production and beta, holds each page's JavaScript to its size budget (make size-site),
   # then tests the output (scripts, links, page budgets, the draft rule). Astro runs on Bun (bunx --bun); Node is set up
-  # only for Lighthouse. Runs only when lane site changed; the gate counts a skip as passed.
+  # only for Lighthouse. Runs only when lane site changed; the gate passes no other skip.
   site:
     needs: lanes
     if: ${{ !cancelled() && needs.lanes.result == 'success' && needs.lanes.outputs.site == 'true' }}
