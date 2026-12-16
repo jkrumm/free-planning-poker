@@ -15,6 +15,7 @@ import { buttonVariants } from 'basalt-ui/ui/button'
 import { SiteBand, SitePhoneFrame, SiteSection } from 'basalt-ui/static'
 import { inputVariants } from 'basalt-ui/ui/input'
 import { createFormat } from 'basalt-ui'
+import { DECKS } from '@fpp/room-core/types'
 import { landingMessages } from './catalogue.ts'
 import Chip from './chip.astro'
 import { demoFrames, gameTopics } from './frames.ts'
@@ -24,7 +25,7 @@ import Icon from './icon.astro'
 import { HERO_PLAYS } from './plays.ts'
 import { Shot } from './shot.tsx'
 import { Spotlight } from './spotlight.tsx'
-import { tableMessages } from './table-messages.ts'
+import { REACTIONS, tableMessages } from './table-messages.ts'
 import { warmTable } from './warm.tsx'
 import h from './home.module.css'
 import s from './landing.module.css'
@@ -66,14 +67,11 @@ const compared = (await sectionEntries('vs')).flatMap((entry) => {
   })
   return [{ id: entry.id, name: entry.data.tool.name, cells }]
 })
-/** The bento's pictures: the room's five reactions, a sample password and three of its decks, the cards of each. */
-const REACTIONS = ['👍', '🎉', '🤔', '☕', '🔥'] as const
+/** The bento's pictures: a sample password, and the first five cards of three of the room's decks. */
 const SAMPLE_PASSWORD = 'orbit-4821'
-const SAMPLE_DECKS = [
-  ['1', '2', '3', '5', '8'],
-  ['XS', 'S', 'M', 'L', 'XL'],
-  ['1', '2', '4', '8', '16'],
-] as const
+const SAMPLE_DECKS = (['fibonacci', 't-shirt', 'powers-of-two'] as const).map((id) =>
+  DECKS[id].cards.slice(0, 5).map((card) => card.label),
+)
 /** The deck that drifts behind the stage and the close: a planning poker deck's values. */
 const DECK = ['1', '2', '3', '5', '8', '13', '21', '?'] as const
 ---

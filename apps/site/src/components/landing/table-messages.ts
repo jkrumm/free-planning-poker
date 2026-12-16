@@ -9,7 +9,7 @@ import type { LandingMessages } from './catalogue.ts'
 import { formatMessage } from './icu.ts'
 
 /** The reactions the room offers; the demo tables throw none themselves. */
-const REACTIONS = ['👍', '🎉', '🤔', '☕', '🔥']
+export const REACTIONS = ['👍', '🎉', '🤔', '☕', '🔥']
 
 export function tableMessages(words: LandingMessages['app'], locale: string): TableMessages {
   const say = (template: string, values: Readonly<Record<string, string | number>> = {}) =>
