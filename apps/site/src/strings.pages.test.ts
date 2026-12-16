@@ -27,8 +27,9 @@ const files = readdirSync(import.meta.dir).filter(
   (name) => /^strings\.pages\..+\.ts$/.test(name) && !name.endsWith('.test.ts'),
 )
 
-test('German and Brazilian Portuguese have their page words', () => {
+test('German, Spanish and Brazilian Portuguese have their page words', () => {
   expect(files).toContain('strings.pages.de.ts')
+  expect(files).toContain('strings.pages.es.ts')
   expect(files).toContain('strings.pages.pt-br.ts')
 })
 
