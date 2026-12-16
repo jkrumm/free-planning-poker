@@ -40,7 +40,7 @@ Mountain Goat Software 定义故事点为实现一个条目的总工作量单位
 
 “一点八小时”看似方便。Mountain Goat Software 称这是错误：快手一点约 2 小时，新人 8，全队 3.2（[Mountain Goat Software](https://www.mountaingoatsoftware.com/blog/dont-equate-story-points-to-hours)）。一旦固定换算，估算又因人而异，点数只是取整的小时。
 
-它还招来经不起的算术：点数乘以比例，写进日期。点与小时是一组分散值，不是系数。
+它还招来经不起的算术：点数乘以比例，写进日期。点与小时是分散值，不是系数。
 
 ## Scrum 两者都不要求
 

@@ -15,8 +15,7 @@ questions:
     answer: "短一些。Atlassian 称大多数团队做一次待办列表梳理约需 30 分钟。到预订时间就停，剩下的先搁置。"
 ---
 
-远程规划扑克会议怎么开？会前发条目，暗中投票、一起亮牌，先听最低和最高，三轮仍不清就搁置。顺序比工具重要。
-
+远程规划扑克会议怎么开？会前发条目，暗中投票、一起亮牌，先听最低和最高，三轮仍不清就搁置。
 ## 通话之前
 
 **挑选条目。** 选近期要做的，确保产品负责人能答疑。提前一天发清单，免得会上才读工单。
@@ -48,8 +47,7 @@ questions:
 6. 定一个值，或重新投票。
 7. 三轮后仍无一致，搁置该条目并写下悬而未决的问题。
 
-Mountain Goat Software 描述了同样的循环：一到三轮通常就够，再多说明需澄清、拆分或由产品负责人决定（[Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)）。不需完全一致，够做决定即可。
-
+Mountain Goat Software 描述了同样的循环：一到三轮通常就够，再多说明需澄清、拆分或由产品负责人决定（[Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)）。
 讨论时让条目留在屏幕上：轮次栏显示议题，工单放另一窗口。
 
 ## 远程时容易出什么问题
