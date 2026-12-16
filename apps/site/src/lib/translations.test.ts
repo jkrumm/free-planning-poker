@@ -114,8 +114,8 @@ describe('readPageIndex', () => {
     'pillar/guide.md': entryFile({ published: '2026-11-22' }),
     'pillar/fr/guide.md': entryFile({ published: '2026-11-22' }),
     'src/strings.pages.es.ts': 'export {}\n',
-    'src/pages/zh/imprint.astro': '',
-    'src/pages/zh/privacy.astro': '',
+    'src/components/legal/imprint.zh.astro': '',
+    'src/components/legal/privacy.zh.astro': '',
   })
   afterAll(site.remove)
   const index = readPageIndex(site)

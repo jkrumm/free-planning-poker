@@ -15,6 +15,15 @@ function constantOf(source: string, name: string): string | undefined {
     .trim()
 }
 
+// A figure that is a number and a unit (30 MB) reads the same in German; every other one is worded again.
+const sameInGerman = new Set(['accessLogCap'])
+
+test.each(facts)('the figure %s has its German words', (name, fact) => {
+  expect(fact.de.trim()).not.toBe('')
+  if (sameInGerman.has(name)) expect(fact.de).toBe(fact.words)
+  else expect(fact.de).not.toBe(fact.words)
+})
+
 test.each(facts.filter(([, fact]) => fact.constant !== undefined))(
   'the figure %s is the named constant',
   (_, fact) => {

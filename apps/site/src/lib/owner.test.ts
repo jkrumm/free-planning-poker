@@ -33,6 +33,14 @@ describe('imprintBlock', () => {
     })
   })
 
+  test('in German the town fallback is German and the responsible line is the same', () => {
+    expect(imprintBlock([], '', 'de').lines).toEqual(['Johannes Krumm', 'München, Deutschland'])
+    expect(imprintBlock(address, 'kontakt@example.com', 'de')).toEqual(
+      imprintBlock(address, 'kontakt@example.com'),
+    )
+    expect(imprintBlock([], '', 'en').lines).toEqual(['Johannes Krumm', 'Munich, Germany'])
+  })
+
   test("the owner's constants are address lines and an e-mail address, or empty", () => {
     expect(ownerAddress.every((line) => line.trim() !== '')).toBe(true)
     expect(ownerEmail).toMatch(/^$|^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i)

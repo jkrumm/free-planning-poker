@@ -7,6 +7,7 @@ import standIn from './fixtures/owner.json'
 import { v1ImprintSections } from './fixtures/v1-imprint.ts'
 import {
   fieldOf,
+  idsOf,
   listFiles,
   outputRoot,
   readText,
@@ -207,4 +208,72 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
         .toSorted(),
     ).toEqual(['analytics.html', 'contact.html', 'index.html'])
   })
+})
+
+// The German pages (fold-seo-legal): the English pages' sections, ids and facts, in German; a draft with the language.
+const germanBanned = /DSGVO-konform|keine personenbezogenen Daten|\banonym|keine Cookies?\b/gi
+
+/** The ids inside <main>: the frame's own (header, footer) differ by language, the page's do not. */
+const mainIds = (html: string) => idsOf(/<main[^>]*>([\s\S]*)<\/main>/.exec(html)?.[1] ?? '')
+
+describe.each(['fixture-production', 'fixture-beta', 'beta'] as const)(
+  'the German legal pages, build %s',
+  (output) => {
+    const root = outputRoot(output)
+    const fixture = output.startsWith('fixture')
+    const owner = fixture ? standIn : { address: ownerAddress, email: ownerEmail }
+
+    test('/de/privacy has the English page ids and every figure in German', async () => {
+      const html = await readText(root, 'de/privacy.html')
+      const english = await readText(root, 'privacy.html')
+      expect([...mainIds(html)]).toEqual([...mainIds(english)])
+      const text = textOf(html)
+      for (const fact of Object.values(privacyFacts)) expect(text).toContain(fact.de)
+      for (const part of [
+        '/api/u',
+        '/room/:slug',
+        'fpp:v9:',
+        'basalt:scheme',
+        'umami.disabled',
+        'Art. 6 Abs. 1 lit. f DSGVO',
+        'wir setzen kein Cookie',
+      ])
+        expect(text).toContain(part)
+      expect(html.match(germanBanned) ?? []).toEqual([])
+      expect(html).toContain('href="/de/contact"')
+      expect(html).toContain('href="/de/imprint"')
+      expect(html).toContain('<html lang="de"')
+      expect(html).not.toContain('lang="en"')
+    })
+
+    test('/de/privacy names the controller and, where set, the owner', async () => {
+      const html = await readText(root, 'de/privacy.html')
+      const controller = new Map(sectionsOf(html)).get('Wer verantwortlich ist')
+      expect(controller).toContain(identity.author)
+      for (const line of [...owner.address, owner.email]) expect(controller).toContain(line)
+    })
+
+    test('/de/imprint has the English page ids, the § 5 DDG block and the owner', async () => {
+      const html = await readText(root, 'de/imprint.html')
+      const english = await readText(root, 'imprint.html')
+      expect([...mainIds(html)]).toEqual([...mainIds(english)])
+      expect(html).toContain('<h1>Impressum</h1>')
+      const block = imprintBlock(owner.address, owner.email, 'de')
+      const text = visibleText(html)
+      expect(text).toContain('Impressum Angaben gemäß § 5 DDG und § 18 Abs. 1 MStV')
+      for (const line of block.lines) expect(text).toContain(line)
+      if (block.responsible) expect(text).toContain(block.responsible)
+      expect(mailtoLinks(html)).toEqual(owner.email ? [owner.email] : [])
+      expect(sectionsOf(html).map(([heading]) => heading)).toHaveLength(5)
+      expect(html).toContain('href="/de/contact"')
+      expect(html).toContain('href="/de/privacy"')
+      expect(html).toContain('(2011/83/EU)')
+      expect(html).not.toContain('lang="en"')
+    })
+  },
+)
+
+test('production builds no German legal page while German content is a draft', async () => {
+  const files = await listFiles(outputRoot('production'))
+  expect(files.filter((file) => /^de\/(imprint|privacy)\.html$/.test(file))).toEqual([])
 })
