@@ -10,8 +10,9 @@ import { docsIndexWords } from '../../strings.docs-index.ts'
 import { frameWords } from '../../strings.frame.ts'
 
 // /docs and /docs/<slug>, and the same under a language's prefix (the thin pages/[lang]/docs/[...slug].astro imports this
-// page). The Markdown twins stay with the other sections' (pages/[section]/[...slug].md.ts). A translated documentation
-// has no search: the index is English (astro.config.ts), so no page of it links one.
+// page). The Markdown twins stay with the other sections' (pages/[section]/[...slug].md.ts). A translated page stays out of
+// the search index, which is English (astro.config.ts): it carries no data-pagefind-body, though the header's palette is still
+// on it, as on every translated page.
 export const getStaticPaths = (async () => docsPaths('en')) satisfies GetStaticPaths
 
 const { locale, entry, entries } = Astro.props
