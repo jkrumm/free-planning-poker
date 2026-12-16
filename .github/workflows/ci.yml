@@ -5,8 +5,10 @@ name: CI
 #
 # Lanes by a file and a script, not by `paths:` here: a workflow a path filter skips leaves its required check pending
 # forever, while a job skipped by a condition counts as passed. `lanes` reads .github/lanes and the diff; a lane job
-# (image, e2e, polish, lab-room, site, arena, ui: added by their rows) runs with `if: needs.lanes.outputs.<lane> == 'true'` and goes into the
-# `needs` of `ci`, whose script (.github/gate.sh) reads every needed job without a change.
+# (image, e2e, polish, lab-room, site, arena, ui: added by their rows) runs when `needs.lanes.outputs.<lane> == 'true'` and goes into the
+# `needs` of `ci` and into `lane_of` of its script (.github/gate.sh), which is red when a lane said true and its job was
+# skipped. A lane job's `if` starts with `!cancelled()` and names the result of every job it needs: without a status
+# function GitHub adds success() over the whole `needs` chain, and `proven`, skipped on a pull request, skips the job.
 on:
   pull_request:
   push:
@@ -113,7 +115,7 @@ jobs:
   # only for Lighthouse. Runs only when lane site changed; the gate counts a skip as passed.
   site:
     needs: lanes
-    if: needs.lanes.outputs.site == 'true'
+    if: ${{ !cancelled() && needs.lanes.result == 'success' && needs.lanes.outputs.site == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -147,7 +149,7 @@ jobs:
   # (UI_SHARD), so each job stays within 1 s per case it runs (docs/development.md, Budgets). Runs only when lane app changed.
   ui:
     needs: lanes
-    if: needs.lanes.outputs.app == 'true'
+    if: ${{ !cancelled() && needs.lanes.result == 'success' && needs.lanes.outputs.app == 'true' }}
     runs-on: ubuntu-24.04-arm
     # Past its budget the job is red, not slow: the language sweep is nightly.yml's.
     timeout-minutes: 10
@@ -186,7 +188,7 @@ jobs:
   # bundled headless shell; the scorecards are an artifact. Playwright runs on the runner's Node (20, which it needs at least).
   arena:
     needs: lanes
-    if: needs.lanes.outputs.arena == 'true'
+    if: ${{ !cancelled() && needs.lanes.result == 'success' && needs.lanes.outputs.arena == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -224,7 +226,7 @@ jobs:
   # No registry push: the beta host is rolled by deploy-next.yml, which builds its own image. Runs only when lane app changed.
   image:
     needs: lanes
-    if: needs.lanes.outputs.app == 'true'
+    if: ${{ !cancelled() && needs.lanes.result == 'success' && needs.lanes.outputs.app == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -272,7 +274,7 @@ jobs:
   # fails a test that needed it. Runs only when lane app changed.
   e2e:
     needs: [lanes, image]
-    if: needs.lanes.outputs.app == 'true'
+    if: ${{ !cancelled() && needs.lanes.result == 'success' && needs.image.result == 'success' && needs.lanes.outputs.app == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -326,7 +328,7 @@ jobs:
   # lane app changed.
   polish:
     needs: [lanes, image]
-    if: needs.lanes.outputs.app == 'true'
+    if: ${{ !cancelled() && needs.lanes.result == 'success' && needs.image.result == 'success' && needs.lanes.outputs.app == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -376,7 +378,7 @@ jobs:
   # from deploy/compose.yml. A job of its own, so it waits for nothing but the image. Runs only when lane app changed.
   lab-room:
     needs: [lanes, image]
-    if: needs.lanes.outputs.app == 'true'
+    if: ${{ !cancelled() && needs.lanes.result == 'success' && needs.image.result == 'success' && needs.lanes.outputs.app == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
