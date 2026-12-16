@@ -6,6 +6,7 @@ import {
   type Section,
   type SectionEntry,
 } from './entries.ts'
+import { inReadingOrder } from './docs.ts'
 import { guideClusters } from './entry-schema.ts'
 import { landingLanguage } from './landing.ts'
 import { localePath } from './translations.ts'
@@ -28,6 +29,31 @@ export type BlogProps = {
   locale: LandingLocale
   entry: SectionEntry<'blog'> | undefined
   entries: SectionEntry<'blog'>[]
+}
+
+/** What a page of the docs route gets: the page (none on the index) and the pages the language shows, in reading order. */
+export type DocsProps = {
+  locale: LandingLocale
+  entry: SectionEntry<'docs'> | undefined
+  entries: SectionEntry<'docs'>[]
+}
+
+/**
+ * The paths of the documentation in one language: the index and one path per page, in the language's reading order, or
+ * nothing while the language shows no page. `slug` is the address's part, never the collection id.
+ */
+export async function docsPaths(
+  locale: LandingLocale = 'en',
+): Promise<{ params: { slug: string | undefined }; props: DocsProps }[]> {
+  const entries = inReadingOrder(await sectionEntries('docs', locale), landingLanguage(locale).tag)
+  if (entries.length === 0) return []
+  return [
+    { params: { slug: undefined }, props: { locale, entry: undefined, entries } },
+    ...entries.map((entry) => ({
+      params: { slug: entry.slug },
+      props: { locale, entry, entries },
+    })),
+  ]
 }
 
 /**

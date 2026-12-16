@@ -3,21 +3,30 @@
  * The documentation index at /docs: the first page as a card of its own, then four groups by what a reader came to
  * do, each with its pages and their one-line descriptions. Titles and descriptions come from the docs collection
  * (the entries, in reading order); strings.docs-index.ts only says which group a page is in, and a page in no group
- * lands in the last one, so a new page is never lost.
+ * lands in the last one, so a new page is never lost. A language has its own words and its own pages (the addresses
+ * keep the slug under the language's prefix), and its index has no search.
  */
-import type { CollectionEntry } from 'astro:content'
+import type { LandingLocale } from '../../data/landing-languages.ts'
+import type { SectionEntry } from '../../lib/entries.ts'
 import { Prose } from 'basalt-ui/static'
 import Base from '../../layouts/base.astro'
-import { docsIndex as words } from '../../strings.docs-index.ts'
-import { strings } from '../../strings.en.ts'
+import { localePath } from '../../lib/translations.ts'
+import type { DocsIndexWords } from '../../strings.docs-index.ts'
+import { frameWords } from '../../strings.frame.ts'
 import s from './index-page.module.css'
 
 interface Props {
-  entries: CollectionEntry<'docs'>[]
+  entries: SectionEntry<'docs'>[]
+  words: DocsIndexWords
+  locale: LandingLocale
 }
 
-const { entries } = Astro.props
-const byId = new Map(entries.map((entry) => [entry.id, entry]))
+const { entries, words, locale } = Astro.props
+const draftLine = frameWords(locale).draftLine
+// A translated index is a draft while every page it lists is one; an English one never carries the line.
+const listDraft = locale !== 'en' && entries.every((entry) => entry.data.draft)
+const href = (slug: string) => localePath(locale, `/docs/${slug}`)
+const byId = new Map(entries.map((entry) => [entry.slug, entry]))
 const first = entries[0]
 const grouped = new Set(words.groups.flatMap((group) => [...group.pages]))
 const groups = words.groups.map((group, nth) => ({
@@ -25,7 +34,7 @@ const groups = words.groups.map((group, nth) => ({
   entries: [
     ...group.pages.flatMap((id) => byId.get(id) ?? []),
     ...(nth === words.groups.length - 1
-      ? entries.filter((entry) => entry !== first && !grouped.has(entry.id))
+      ? entries.filter((entry) => entry !== first && !grouped.has(entry.slug))
       : []),
   ],
 }))
@@ -37,7 +46,7 @@ const ICONS: Record<string, string[]> = {
 }
 ---
 
-<Base title={words.title} description={words.description} article>
+<Base title={words.title} description={words.description} draft={listDraft} locale={locale} article>
   <div class={s.page}>
     <header class={s.head}>
       <h1 class={s.title}>{words.title}</h1>
@@ -45,11 +54,11 @@ const ICONS: Record<string, string[]> = {
     </header>
 
     {first && (
-      <a href={`/docs/${first.id}`} class={`${s.first} focus-ring`}>
+      <a href={href(first.slug)} class={`${s.first} focus-ring`}>
         <span class={s.kicker}>{words.start.label}</span>
         <span class={s.firstTitle}>
           {first.data.title}
-          {first.data.draft && ` (${strings.draftLine})`}
+          {first.data.draft && ` (${draftLine})`}
         </span>
         <span class={s.firstText}>{first.data.description}</span>
         <span class={s.firstMore}>{words.start.more}</span>
@@ -70,10 +79,10 @@ const ICONS: Record<string, string[]> = {
           <ul class={s.list}>
             {group.entries.map((entry) => (
               <li>
-                <a href={`/docs/${entry.id}`} class={`${s.item} focus-ring`}>
+                <a href={href(entry.slug)} class={`${s.item} focus-ring`}>
                   <b>
                     {entry.data.title}
-                    {entry.data.draft && ` (${strings.draftLine})`}
+                    {entry.data.draft && ` (${draftLine})`}
                   </b>
                   <span>{entry.data.description}</span>
                 </a>

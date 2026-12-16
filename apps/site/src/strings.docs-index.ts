@@ -1,6 +1,10 @@
-// Every visible word of the documentation index at /docs (components/docs/index-page.astro), English only like the
-// documentation. The pages' own titles and descriptions come from the docs collection; this file only groups them.
+// Every visible word of the documentation index at /docs (components/docs/index-page.astro) in English, and docsIndexWords
+// for a language: strings.docs-index.<locale>.ts with a named export `words`, found by file name like strings.frame.ts, with
+// the same groups and slugs. The pages' own titles and descriptions come from the docs collection; the words only group them.
+// No bun test may call docsIndexWords for a translation: import.meta.glob exists only in the Astro build.
+import type { LandingLocale } from './data/landing-languages.ts'
 import { strings } from './strings.en.ts'
+import type { Words } from './strings.words.ts'
 
 export const docsIndex = {
   title: 'Documentation',
@@ -42,3 +46,19 @@ export const docsIndex = {
     },
   ],
 } as const
+
+/** The words of the index in any language: every literal widened, `pages` the plural of the count. */
+export type DocsIndexWords = Words<Omit<typeof docsIndex, 'pages'>> & {
+  pages: (count: number) => string
+}
+
+export function docsIndexWords(locale: LandingLocale): DocsIndexWords {
+  if (locale === 'en') return docsIndex
+  const files = import.meta.glob<{ words: DocsIndexWords }>(
+    ['./strings.docs-index.*.ts', '!./strings.docs-index.test.ts'],
+    { eager: true },
+  )
+  const file = files[`./strings.docs-index.${locale}.ts`]
+  if (file === undefined) throw new Error(`no documentation index words for ${locale}`)
+  return file.words
+}

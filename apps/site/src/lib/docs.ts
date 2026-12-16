@@ -1,9 +1,10 @@
-/** The documentation's reading order: by `order`, then by title. */
+/** The documentation's reading order: by `order`, then by title in the order of the language (`tag`, English by default). */
 export function inReadingOrder<E extends { data: { order: number; title: string } }>(
   entries: readonly E[],
+  tag = 'en',
 ): E[] {
   return entries.toSorted(
-    (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title, 'en'),
+    (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title, tag),
   )
 }
 
