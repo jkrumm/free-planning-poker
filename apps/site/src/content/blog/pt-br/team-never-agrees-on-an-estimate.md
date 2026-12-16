@@ -61,7 +61,7 @@ Um time que concorda em tudo logo na primeira votação pode estar ancorado. As 
 
 A pesquisa dá apoio à conversa, com um limite. Em um projeto de software, as estimativas que um grupo acordou com Planning Poker foram menos otimistas e mais precisas do que a média das estimativas individuais para as mesmas tarefas ([Moløkken-Østvold, Haugen e Benestad, 2008](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058)). Um estudo com equipes de estudantes encontrou o efeito contrário entre os estudantes: o Planning Poker piorou o excesso de otimismo deles. Especialistas no mesmo estudo se saíram melhor com ele do que com uma média simples, e os autores concluem que o viés cai com a experiência ([Mahnič e Hovelja, 2012](https://dl.acm.org/doi/10.1016/j.jss.2012.04.005)).
 
-São dois estudos isolados. Minha leitura: a discussão ajuda mais quando quem conversa conhece o trabalho. Se o seu time é novo em uma base de código, nenhuma regra de votação vai criar esse conhecimento. Gaste uma hora em um spike e depois estime.
+A discussão ajuda mais quando quem conversa conhece o trabalho. Em uma base de código nova, nenhuma regra de votação cria esse conhecimento. Faça um spike antes de estimar.
 
 ## Confira se funcionou
 

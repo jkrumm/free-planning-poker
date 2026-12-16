@@ -72,7 +72,7 @@ That is what hours cannot do. A senior developer and a new colleague need differ
 
 Points are not cut off from time: effort is about how long something takes. What a point is not is a fixed number of hours. Once "one point is eight hours" is a rule, the estimate depends on who does the work again, and [the benefit of relative estimation is gone](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker).
 
-Here is an example of reference values for the default deck. Write your own with stories your team has finished; the words matter less than the examples behind them.
+Here is an example of reference values for the default deck. Write your own with stories your team has finished.
 
 | Story Points | What it usually means |
 |-|-|
@@ -141,7 +141,7 @@ One room takes up to 30 players, with spectators beside the table who never bloc
 
 The best evidence is modest. In a [study of one software project](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058), published in 2008, half of the tasks were estimated with planning poker. The group's agreed estimates were less optimistic and more accurate than the average of the same people's individual estimates. Experts who estimated other tasks of the project on their own reached similar accuracy.
 
-So do not expect a forecast machine. The same study also found that more effort went into the planning poker tasks, because their changes were more complex, possibly because of what the group discussion brought up.
+So do not expect a forecast machine. The same study also found that more effort went into the planning poker tasks.
 
 ## Sources
 
