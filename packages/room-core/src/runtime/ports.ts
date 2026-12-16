@@ -180,6 +180,10 @@ export type RuntimeTelemetry = {
   /** A socket came back with its seat token. */
   readonly resumed: () => void
   readonly event: (event: RuntimeEvent) => void
+  /**
+   * Runs the work that no command covers inside a span: the logs and the database work it starts are its children.
+   */
+  readonly scope: <T>(kind: 'hello' | 'release' | 'hold', room: RoomKey, run: () => T) => T
   /** A room left this process, with the seats it had. */
   readonly roomEnded: (seats: number) => void
   /** Draining took this many milliseconds on the runtime's clock. */

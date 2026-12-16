@@ -132,6 +132,8 @@ export type TelemetryRecorder = RuntimeTelemetry & {
   readonly resumes: { count: number }
   readonly ended: number[]
   readonly handoffs: number[]
+  /** Every scope opened, in order. */
+  readonly scopes: { readonly kind: 'hello' | 'release' | 'hold'; readonly room: RoomKey }[]
 }
 
 export function telemetryRecorder(): TelemetryRecorder {
@@ -143,7 +145,13 @@ export function telemetryRecorder(): TelemetryRecorder {
   const resumes = { count: 0 }
   const ended: number[] = []
   const handoffs: number[] = []
+  const scopes: TelemetryRecorder['scopes'] = []
   return {
+    scopes,
+    scope: (kind, room, run) => {
+      scopes.push({ kind, room })
+      return run()
+    },
     failures,
     closes,
     commands,

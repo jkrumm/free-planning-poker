@@ -53,8 +53,13 @@ export type CommandSpan = {
 
 export type CommandResult = { readonly ok: true } | { readonly ok: false; readonly reason: string }
 
+/** The work outside a command that has a span of its own. */
+export type ScopeKind = 'hello' | 'release' | 'hold'
+
 export type ServerTelemetry = {
   readonly exporting: boolean
+  /** Runs `run` inside a span that ends when its result settles; logs and database work it starts are children. */
+  readonly scope: <T>(kind: ScopeKind, room: string, run: () => T) => T
   /** Runs one command inside its span, continued from the frame's `traceparent`; times it and counts a refusal. */
   readonly command: (info: CommandSpan, run: () => CommandResult) => void
   readonly fanout: (run: () => void) => void
@@ -85,6 +90,12 @@ const SEVERITY = {
   high: { number: SeverityNumber.ERROR, text: 'ERROR' },
   critical: { number: SeverityNumber.FATAL, text: 'FATAL' },
 } as const satisfies Record<Severity, { number: SeverityNumber; text: string }>
+
+const SCOPE_SPANS: Record<ScopeKind, string> = {
+  hello: SPAN.HELLO,
+  release: SPAN.ROOM_RELEASE,
+  hold: SPAN.SEAT_HOLD,
+}
 
 const WARNING_EVENTS: ReadonlySet<EventName> = new Set([EVENT.ROOM_LOST])
 
@@ -241,8 +252,42 @@ export function createServerTelemetry(config: ServerTelemetryConfig): ServerTele
     }
   }
 
+  function scope<T>(kind: ScopeKind, room: string, run: () => T): T {
+    if (!exporting) return run()
+    const span = tracer.startSpan(
+      SCOPE_SPANS[kind],
+      { attributes: { [ATTR.ROOM_ID]: room } },
+      context.active(),
+    )
+    const fail = () => span.setStatus({ code: SpanStatusCode.ERROR })
+    let result: T
+    try {
+      result = context.with(trace.setSpan(context.active(), span), run)
+    } catch (error) {
+      fail()
+      span.end()
+      throw error
+    }
+    if (!(result instanceof Promise)) {
+      span.end()
+      return result
+    }
+    return result.then(
+      (value: unknown) => {
+        span.end()
+        return value
+      },
+      (error: unknown) => {
+        fail()
+        span.end()
+        throw error
+      },
+    ) as T
+  }
+
   return {
     exporting,
+    scope,
     command,
     fanout(run) {
       const began = performance.now()

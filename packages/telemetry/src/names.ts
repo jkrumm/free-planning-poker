@@ -90,6 +90,12 @@ export const JOB = {
 export const SPAN = {
   /** One per command, continued from the frame's `traceparent` when it has one. */
   COMMAND: 'fpp.command',
+  /** The work of a socket's first frame: the room's claim and load, the join or the reconnect. */
+  HELLO: 'fpp.hello',
+  /** A room leaving this process, its last snapshot written. */
+  ROOM_RELEASE: 'fpp.room.release',
+  /** A lost seat's hold ending. */
+  SEAT_HOLD: 'fpp.seat.hold',
   /** One per run of a background job, a trace of its own, made by basalt-server's job runner. */
   JOB_EXPIRY: `job.${JOB.EXPIRY}`,
   JOB_ROLLUP: `job.${JOB.ROLLUP}`,

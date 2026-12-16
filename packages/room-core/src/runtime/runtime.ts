@@ -361,13 +361,15 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
     })
     const gone = clock.schedule(clock.now() + RUNTIME_LIMITS.holdMs, () => {
       if (rooms.get(room.key) !== room) return
-      room.holds.delete(seat)
-      const result = serverStep(room, {
-        type: 'seat.setConnection',
-        payload: { seat, presence: 'gone' },
+      telemetry.scope('hold', room.key, () => {
+        room.holds.delete(seat)
+        const result = serverStep(room, {
+          type: 'seat.setConnection',
+          payload: { seat, presence: 'gone' },
+        })
+        if (result !== 'internal' && result.ok && result.events.length > 0)
+          telemetry.event('seat_left')
       })
-      if (result !== 'internal' && result.ok && result.events.length > 0)
-        telemetry.event('seat_left')
     })
     room.holds.set(seat, { grace, gone })
   }
@@ -525,18 +527,20 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
   }
 
   function release(room: Live): Promise<unknown> {
-    rooms.delete(room.key)
-    stopTimers(room)
-    telemetry.roomEnded(room.state.seats.length)
-    telemetry.event('room_released')
-    const done = store
-      .release(room.key, exportSnapshot(room))
-      .catch((error: unknown) => failed(error, 'store'))
-      .finally(() => {
-        if (releasing.get(room.key) === done) releasing.delete(room.key)
-      })
-    releasing.set(room.key, done)
-    return done
+    return telemetry.scope('release', room.key, () => {
+      rooms.delete(room.key)
+      stopTimers(room)
+      telemetry.roomEnded(room.state.seats.length)
+      telemetry.event('room_released')
+      const done = store
+        .release(room.key, exportSnapshot(room))
+        .catch((error: unknown) => failed(error, 'store'))
+        .finally(() => {
+          if (releasing.get(room.key) === done) releasing.delete(room.key)
+        })
+      releasing.set(room.key, done)
+      return done
+    })
   }
 
   function idle(room: Live) {
@@ -749,7 +753,12 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
     welcomeSeat(room, conn, index, mint(room, index, null))
   }
 
-  async function onHello(conn: Conn, raw: Record<string, unknown>) {
+  /** A socket's first frame, in one span: the room's claim and load, and the join or the reconnect. */
+  function onHello(conn: Conn, raw: Record<string, unknown>) {
+    return telemetry.scope('hello', conn.room, () => greet(conn, raw))
+  }
+
+  async function greet(conn: Conn, raw: Record<string, unknown>) {
     if (raw['v'] !== PROTOCOL_VERSION) return refuse(conn, CLOSE_CODES.version_unsupported)
     const parsed = HelloFrameSchema.safeParse(raw)
     if (!parsed.success) return refuse(conn, SOCKET_CLOSE.policy)

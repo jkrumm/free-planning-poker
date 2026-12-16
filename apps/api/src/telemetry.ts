@@ -75,6 +75,7 @@ export function createApiTelemetry(
       server.recordError(error, { component: 'room-runtime', action }, 'high'),
     closed: server.closed,
     command: server.command,
+    scope: server.scope,
     fanout: server.fanout,
     rejected: server.rejected,
     resumed: server.resumed,
