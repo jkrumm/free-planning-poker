@@ -64,7 +64,7 @@ function editedFiles() {
   return files.map((file) => resolve(typeof input.cwd === 'string' ? input.cwd : process.cwd(), file))
 }
 
-const CHART = /basalt-ui\/(?:charts|astro\/mdx\/Chart)|<(?:CartesianChart|Lines|Bars|Sparkline|MiniBars|Heatmap|BandStrip|IntervalTrack|Treemap|Waterfall|RangeNavigator)\b/
+const CHART = /basalt-ui\/(?:charts|astro\/mdx\/Chart)|<(?:CartesianChart|Lines|Bars|Sparkline|MiniBars|Heatmap|BandStrip|IntervalTrack|Treemap|Sankey|Waterfall|RangeNavigator)\b/
 
 /** Names the skills to load, on the first edit of a UI file under a declared root. */
 function route() {

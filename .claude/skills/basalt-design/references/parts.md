@@ -73,6 +73,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `Fact` (`basalt-ui/cards`): a card footer states a fact beside its figure: a source, a time, an id
 - `FlowCanvas` (`basalt-ui/cards`): a workflow or a pipeline is a few stages of configured steps with connectors between them (a builder), edited in place, with a workflow-level panel
 - `FlowChecklist` (`basalt-ui/cards`): a `FlowCanvas` carries issues and its `PageAside` lists what to fix before the flow runs
+- `FocusReadout` (`basalt-ui/cards`): a chart or hand-drawn marks bind useChartFocus and the page prints the focused datum in a box that must not move
 - `FootFacts` (`basalt-ui/cards`): a card's `footer` prop takes one or two facts
 - `KanbanCard` (`basalt-ui/cards`): a board column lists work items that move between states
 - `MailList` (`basalt-ui/cards`): a list of conversations or notifications read newest first, opened into a reader beside it (a mailbox, an inbox, a support queue)
@@ -107,6 +108,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `Lines` (`basalt-ui/charts`): a metric over time or an ordered axis reads as one or more lines
 - `MiniBars` (`basalt-ui/charts`): a card, a table row or a strip shows a state or a count per item: runs, hosts, days
 - `RangeNavigator` (`basalt-ui/charts`): a series spans far more time than one plot can show (years of daily data) and the reader picks the window
+- `Sankey` (`basalt-ui/charts`): a total flows through stages into many groups and the sizes of the flows, not their order, are the answer
 - `Sparkline` (`basalt-ui/charts`): a card, a table row or a strip shows the trend of one metric in a small box
 - `Treemap` (`basalt-ui/charts`): parts of one whole are many (a few dozen) and their sizes, not their order, are the answer
 - `Waterfall` (`basalt-ui/charts`): a total is explained by signed contributions in order: a budget's line items, a quarter's income bridge, a release's size by package
