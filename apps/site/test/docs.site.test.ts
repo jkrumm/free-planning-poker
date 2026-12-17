@@ -79,8 +79,9 @@ const openSearch = async (root: string) => {
         type === undefined ? undefined : { filters: { type } },
       )
       const hits = await Promise.all(results.map((result) => result.data()))
+      // A hit carries the served address (`/docs/rounds`, basalt-ui 3.33); the build's file for it ends in .html.
       return hits.map((hit) => ({
-        file: new URL(hit.url, server.url).pathname.slice(1),
+        file: `${new URL(hit.url, server.url).pathname.slice(1).replace(/\.html$/, '') || 'index'}.html`,
         types: hit.filters.type,
       }))
     },
