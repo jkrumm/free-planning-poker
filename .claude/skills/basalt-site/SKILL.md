@@ -1,7 +1,7 @@
 ---
 name: basalt-site
 description: Build a content site on Astro with basalt-ui: set it up with `init --profile site`, pick the page type (landing, guide or article, docs), add an island only where a part needs one, and verify a static page ships no script.
-when_to_use: Any edit to an .astro, .tsx or .css file under a basalt-ui site root, fixes included; also when adding basalt-ui or Starlight to an Astro site, or a build names a part outside an island. Not for other sites or reports (/dataviz).
+when_to_use: Any edit to an .astro, .tsx or .css file under a basalt-ui site root, fixes included; also when adding basalt-ui to an Astro site, or a build names a part outside an island. Not for other sites or reports (/dataviz).
 ---
 
 Procedure only. The law is the `basalt-site` and `basalt-tokens` rules; parts and props are in `node_modules/basalt-ui/docs/<name>.md`.
@@ -17,7 +17,7 @@ Procedure only. The law is the `basalt-site` and `basalt-tokens` rules; parts an
 - **Landing, product or campaign page**: the `basalt-landing` skill, which takes it from the brief to the reviewed render and names the part for each section.
 - **Guide**: an MDX file in a `guides` collection and one `[...slug].astro`: `SiteArticle`, `SiteNav` as its `nav`, `siteMdxComponents(labels)`, `SitePager` from the collection order.
 - **Article, blog post**: a `posts` collection in `SiteArticle`; the list is `SitePostList`; before writing one, read `references/article.md`. **Changelog**: `SiteChangelog` over release rows.
-- **Docs**: `SiteArticle` pages with `siteDocsNav` (`docs/astro.md`, section Docs).
+- **Docs**: `SiteArticle` over a `docs` collection with `siteDocsNav`: `references/docs.md`.
 - **A table or chart inside MDX**: the tags `basalt-ui/astro/mdx/DataTable.astro` and `Chart.astro`; they choose their directive by `load` and take `locale`. A table only scanned is `SiteDataTable` ([site-data-table](node_modules/basalt-ui/docs/site-data-table.md)), not a hand-built `<table>`.
 - **Charts on a page**: `Sparkline`, `StatCard`, `BarList` take no directive. A chart kind takes `client:only="react"` (cartesian: or `client:visible` + `initialSize` at a known size, else blank until hydrated): one island per page.
 
