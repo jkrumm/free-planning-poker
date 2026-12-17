@@ -123,7 +123,10 @@ test('after SIGTERM the listener serves and answers 503 for DRAIN_LINGER_MS, so 
   processes.push(a)
   const signalled = Date.now()
   const exited = a.kill('SIGTERM').then((code) => ({ code, after: Date.now() - signalled }))
-  await Bun.sleep(linger / 2)
+  await until(
+    async () => (await a.http('/health')).status === 503,
+    'the draining listener answers 503',
+  )
   expect((await a.http('/health')).status).toBe(503)
   expect((await a.http('/version')).status).toBe(200)
   const { code, after } = await exited
