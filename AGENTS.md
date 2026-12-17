@@ -34,7 +34,7 @@ Full text: `docs/v9/ARCHITECTURE.md`, section Invariants. Changing one is a plan
 ## Before your first edit: what an agent never does here
 
 - **Start no dev server.** `bun run dev` is the owner's; prove a change with tests.
-- **Listen on no fixed port and touch no shared database**, because many leads run their suites on one host: a port from `freePort()`, a database from `startTestDatabase()`, both `basalt-server/test`. A test that needs Postgres is named `*.server.test.ts` and runs in `make check`, not `check-fast`.
+- **Listen on no fixed port and touch no shared database**, because many leads run their suites on one host: a port from `freePort()`, a database from `startTestDatabase()`, both `basalt-server/test`. A test that needs Postgres is named `*.server.test.ts` and runs in `make check`, not `check-fast`. No test sleeps: oxlint bans Bun.sleep in test code (.oxlintrc.base.json); wait with `until`.
 - **`packages/room-core` is pure.** No `node:*`, `bun` or `bun:*` import, no `fetch`, `WebSocket`, timers, `Date.now`, `Math.random`, `process` or `Bun`: time, chance and I/O arrive as arguments or ports.
 - **Elysia** only in `apps/api/src/http` and `src/ws` (a pinned release candidate), **Effect** only in `apps/api/src/app`, `src/db` and `src/jobs` (and the API's tests, and `infra`, where Alchemy needs it), nothing from `effect/unstable/*`. oxlint and the boundaries check refuse the rest.
 - **Install by version, never by npm tag**, pinned exactly in the package that uses it (the isolated linker resolves nothing undeclared); check it with `agw web package npm <name>` on the day. `bunfig.toml` refuses versions younger than 3 days, except the owner's `basalt-config`, `basalt-server` and `basalt-ui`.

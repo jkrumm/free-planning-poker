@@ -240,6 +240,24 @@
           }
         ]
       }
+    },
+    {
+      "files": ["**/test/**", "**/*.test.ts", "**/*.test.tsx"],
+      "rules": {
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "Bun",
+            "property": "sleep",
+            "message": "No test sleeps: wait on a condition with until (basalt-server/test), advance a fake clock, or inject time."
+          },
+          {
+            "object": "Bun",
+            "property": "sleepSync",
+            "message": "No test sleeps: wait on a condition with until (basalt-server/test), advance a fake clock, or inject time."
+          }
+        ]
+      }
     }
   ],
   "settings": {

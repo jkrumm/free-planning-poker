@@ -75,7 +75,12 @@ test(
     // An address this process never resolved cannot be looked up now: the upgrade says try again.
     expect(await upgradeStatus(api.port, '/api/ws/900002', ORIGIN)).toBe(503)
 
-    await Bun.sleep(Math.max(0, OUTAGE_MS - (Date.now() - halted)))
+    // The outage length is what this test exercises (the nightly sets FPP_OUTAGE_MS higher), so the wait is on the clock.
+    await until(
+      () => Date.now() - halted >= OUTAGE_MS,
+      'the outage has lasted OUTAGE_MS',
+      OUTAGE_MS + 5_000,
+    )
     await cluster.resume()
 
     const latest = lastSeq(alice.client)
