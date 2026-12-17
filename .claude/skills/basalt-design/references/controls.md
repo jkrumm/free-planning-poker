@@ -9,7 +9,7 @@ Every control has a home; the home draws it and the handle holds its state. Prop
 - A view switch of the same data is [ViewTabs](node_modules/basalt-ui/docs/view-tabs.md) bound to an enum handle, with `history: 'push'` when Back should walk the tabs. A list of sections beside the page is an inner nav.
 - A control in a surface that is not a slot of a composite (an aside, a sheet, a toolbar) goes inside [ControlHome](node_modules/basalt-ui/docs/control-home.md) with a `home` name; the home sets the look, never a prop.
 - A control that sends a request and stores nothing (a volume, a lamp switch) goes inside `<ControlHome home="command">`: name the control itself, show the reported value or the pick until the request answers, send once per choice (a slider on `onValueCommitted`, a switch on `onCheckedChange`).
-- A card head holds at most two controls through [filterSlot](node_modules/basalt-ui/docs/filter-slot.md); a `DataPanel` `toolbar` takes the rest, any number of widget fields on one widget, and `useReset({ only })` clears them. A global control lives in the shell's global controls or the page bar; a global handle in a card slot is a type error.
+- A card head holds at most two controls through [filterSlot](node_modules/basalt-ui/docs/filter-slot.md); a `DataPanel` `toolbar` takes the rest, any number of widget fields on one widget, and `useReset({ only })` clears them. A static site's card with segmented views and switches alone takes [toggleSlot](node_modules/basalt-ui/docs/toggle-slot.md), which loads no other input. A global control lives in the shell's global controls or the page bar; a global handle in a card slot is a type error.
 
 ## Handles and cues
 
