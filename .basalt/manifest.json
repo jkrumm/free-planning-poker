@@ -1,7 +1,7 @@
 {
   "format": 1,
   "profile": "app",
-  "version": "3.33.0",
+  "version": "3.34.0",
   "roots": {
     "apps/arena": "tokens",
     "apps/room/src": "app",
@@ -48,10 +48,10 @@
     ".claude/skills/basalt-design/references/copy.md": "a922eeeecc67f59822a0b705593d7bd9666cc7c4df404a721773c961ebc3ecd1",
     ".claude/skills/basalt-design/references/encoding.md": "dd05a36bb4795804306f35e702819ef6130bbfb5562128538518364becfbe1f4",
     ".claude/skills/basalt-design/references/forms.md": "0dc168c8ff2a9d897606ef6a82fc36b06a5b60d73b58faeae20484c1950f8ceb",
-    ".claude/skills/basalt-design/references/gaps.md": "0e8575085e0ec974af153b767864aaf1930f89c5a44a385d5a41563e31a3218d",
+    ".claude/skills/basalt-design/references/gaps.md": "1d6b82d3029ae5c2244aacba04a51e70d9b07954071f064981d9aa4c9cb99bc1",
     ".claude/skills/basalt-design/references/ladder.md": "c5bdd6d81213782814fe008242ffb4a74bf7b7811ddb46cd7a9db5a49ebfe99c",
     ".claude/skills/basalt-design/references/motion.md": "0e163935a0c61780f842f927bcc33bce6d82dcdb3106c53bbaac15886efc458e",
-    ".claude/skills/basalt-design/references/parts.md": "82497cbe374d10997bbf2b8a287abd1567b315aaa3f24d0439c24d416e978595",
+    ".claude/skills/basalt-design/references/parts.md": "75da1cb80459eb2df1accfe65fe258c0195134818e92efd28d3aa66483202743",
     ".claude/skills/basalt-design/references/phone.md": "3cd2a2dc403dbf20759217c6cbf987e55f341bc36087ec45a7b9f3144e487ed6",
     ".claude/skills/basalt-design/references/state.md": "5656a8e50b0a551ba5c02d67a86b8057fc0ac7eb46a95028c9fbdc04ee9a9e68",
     ".claude/skills/basalt-design/references/states.md": "d6a406366cf882820dcf711a73ad051affb808de4324567e6700a2dc15a9ee3a",
