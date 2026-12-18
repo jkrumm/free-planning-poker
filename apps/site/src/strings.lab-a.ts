@@ -8,18 +8,18 @@ import { landing } from './strings.landing.en.ts'
 const SOURCE = 'https://github.com/jkrumm/free-planning-poker'
 
 export const labA = {
-  // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row
+  // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row; no basalt-ui gap
   title: 'Nobody sees a vote before the reveal',
   description:
     "Free planning poker where nobody sees a vote before the reveal: not even your browser gets the others' cards until they turn. No account, no round limits.",
   start: strings.start,
   hero: {
     // Two sentences, each a line of its own on a wide page.
-    // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row
+    // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row; no basalt-ui gap
     title: 'Free planning poker.',
     claim: 'Nobody sees a vote before the reveal.',
     description:
-      // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row
+      // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row; no basalt-ui gap
       "Not even your browser gets the others' cards until they turn. For your next refinement, with no account and no round limits.",
     note: 'For remote refinement: no sign-up, no ads, no cookie banner, and no card reaches a browser before the reveal.',
   },
@@ -46,7 +46,7 @@ export const labA = {
     licenceLink: { label: 'licence', href: '/imprint#license' },
   },
   code: {
-    // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row
+    // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row; no basalt-ui gap
     title: 'Two functions decide what leaves the server.',
     text: 'publish strips the card from every vote before it is sent. project gives each seat its own card and nobody else’s, the host included.',
     points: [
@@ -62,10 +62,10 @@ export const labA = {
     gap: '…',
   },
   result: {
-    // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row
+    // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row; no basalt-ui gap
     title: 'At the reveal, the spread comes first.',
     points: [
-      // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row
+      // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row; no basalt-ui gap
       'A bar per card, so a split shows at a glance.',
       'Who voted what, beside each card.',
       'The average under the spread, never instead of it.',
@@ -73,13 +73,13 @@ export const labA = {
     text: 'Every card turns at once, and the result builds beside the table: how the votes fall, how far apart they are, who voted what.',
   },
   phone: {
-    // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row
+    // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row; no basalt-ui gap
     title: 'The same table on every phone.',
-    // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row
+    // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row; no basalt-ui gap
     text: 'The table stands upright, your hand waits under your thumb, and nobody installs an app or makes an account.',
   },
   open: {
-    // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row
+    // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row; no basalt-ui gap
     title: 'Open source, so you can check every line.',
     text: 'The room, the server and this page are public under the AGPLv3.',
     licence: {
@@ -138,7 +138,7 @@ export const labA = {
     },
   ],
   close: {
-    // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row
+    // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row; no basalt-ui gap
     title: 'Your next estimate starts here.',
     text: 'One click, one link to share, and no card shows before the reveal.',
   },
