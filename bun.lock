@@ -12,7 +12,7 @@
         "@shadcn/lint": "0.2.5",
         "@types/bun": "1.4.5",
         "basalt-config": "1.1.2",
-        "basalt-ui": "3.34.0",
+        "basalt-ui": "3.35.0",
         "changie": "1.26.0",
         "lefthook": "2.2.4",
         "oxfmt": "0.81.0",
@@ -64,7 +64,7 @@
       "dependencies": {
         "@fpp/room-core": "workspace:*",
         "@fpp/table": "workspace:*",
-        "basalt-ui": "3.34.0",
+        "basalt-ui": "3.35.0",
         "react": "19.3.1",
         "react-dom": "19.3.1",
         "tailwindcss": "4.3.5",
@@ -90,7 +90,7 @@
         "@lingui/react": "6.12.0",
         "@tanstack/react-query": "5.108.7",
         "@tanstack/react-router": "1.170.46",
-        "basalt-ui": "3.34.0",
+        "basalt-ui": "3.35.0",
         "lucide-react": "1.84.0",
         "motion": "14.14.0",
         "react": "19.3.1",
@@ -139,7 +139,7 @@
         "@fpp/telemetry": "workspace:*",
         "@resvg/resvg-js": "2.6.2",
         "astro": "7.5.0",
-        "basalt-ui": "3.34.0",
+        "basalt-ui": "3.35.0",
         "react": "19.3.1",
         "react-dom": "19.3.1",
         "satori": "0.63.2",
@@ -162,7 +162,7 @@
       "dependencies": {
         "@fpp/room-core": "workspace:*",
         "@fpp/table": "workspace:*",
-        "basalt-ui": "3.34.0",
+        "basalt-ui": "3.35.0",
         "motion": "14.14.0",
         "react": "19.3.1",
       },
@@ -239,7 +239,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@fpp/room-core": "workspace:*",
-        "basalt-ui": "3.34.0",
+        "basalt-ui": "3.35.0",
         "canvas-confetti": "1.9.4",
         "lucide-react": "1.84.0",
         "react": "19.3.1",
@@ -271,7 +271,7 @@
       "devDependencies": {
         "@happy-dom/global-registrator": "21.0.4",
         "@playwright/test": "1.65.1",
-        "basalt-ui": "3.34.0",
+        "basalt-ui": "3.35.0",
       },
     },
   },
@@ -1439,7 +1439,7 @@
 
     "basalt-server": ["basalt-server@3.4.1", "", { "dependencies": { "@opentelemetry/api": "1.10.0" }, "peerDependencies": { "@effect/opentelemetry": "4.2.0", "@effect/sql-pg": "4.2.0", "@elysia/openapi": "2.0.0-rc.1", "@opentelemetry/context-async-hooks": "3.1.2", "@opentelemetry/core": "3.1.2", "@opentelemetry/exporter-logs-otlp-proto": "0.302.0", "@opentelemetry/exporter-metrics-otlp-proto": "0.302.0", "@opentelemetry/exporter-trace-otlp-proto": "0.302.0", "@opentelemetry/resources": "3.1.2", "@opentelemetry/sdk-logs": "3.1.2", "@opentelemetry/sdk-metrics": "3.1.2", "@opentelemetry/sdk-trace": "3.1.2", "basalt-config": "^1.1.1", "drizzle-orm": "1.0.0-rc.6", "effect": "4.2.0", "elysia": "2.0.0-rc.5", "typebox": "1.4.7" }, "optionalPeers": ["@effect/opentelemetry", "@effect/sql-pg", "@elysia/openapi", "@opentelemetry/context-async-hooks", "@opentelemetry/core", "@opentelemetry/exporter-logs-otlp-proto", "@opentelemetry/exporter-metrics-otlp-proto", "@opentelemetry/exporter-trace-otlp-proto", "@opentelemetry/resources", "@opentelemetry/sdk-logs", "@opentelemetry/sdk-metrics", "@opentelemetry/sdk-trace", "drizzle-orm", "effect", "elysia", "typebox"], "bin": { "basalt-server": "src/cli.ts" } }, "sha512-2XYh1TWYJ6R512ly2LGxfcn+Tv00sAo+rBqt05nL6S6mTasCNCk7UxvKGB0KHloQUYbnS3HtNJoCB2FHNNnklg=="],
 
-    "basalt-ui": ["basalt-ui@3.34.0", "", { "dependencies": { "@atlaskit/pragmatic-drag-and-drop": "^4.0.0", "@base-ui/react": "~1.9.0", "@headless-tree/core": "~1.8.1", "@shikijs/langs": "^4.5.0", "@shikijs/themes": "^4.5.0", "@shikijs/transformers": "^4.5.0", "@tanstack/charts": "~1.5.0", "@tanstack/react-hotkeys": "0.29.1", "@tanstack/react-table": "~9.3.1", "@tanstack/react-virtual": ">=3.14.0 <4", "class-variance-authority": "^0.7.1", "clsx": "^2.1.1", "d3-hierarchy": "3.1.2", "d3-scale": "^4.0.2", "eventsource-parser": "^4.1.3", "pdfjs-dist": "^6.5.438", "pele": "^1.13.0", "react-day-picker": "^10.0.2", "react-markdown": "^10.1.0", "react-resizable-panels": "^4.22.1", "rehype-sanitize": "^6.0.0", "remark-gfm": "^4.0.1", "remend": "^1.4.0", "shiki": "^4.5.0", "yaml": "^2.9.1" }, "peerDependencies": { "@astrojs/react": "^7.0.1", "@axe-core/playwright": "^4.14.0", "@resvg/resvg-js": "^2.6.2", "@shadcn/lint": "0.2.5", "@tailwindcss/vite": "^4.3.5", "@tanstack/react-form": "^1.33.0", "@tanstack/react-query": "^5.104.0", "@tanstack/react-router": "^1.170.19", "ai": "^7.0.137", "astro": "^7.5.0", "basalt-config": "^1.1.1", "motion": "^14.1.0", "oxlint": "1.96.0", "pagefind": ">=1.6.0", "postcss-html": "^2.0.0", "react": "^19.3.0", "react-dom": "^19.3.0", "satori": ">=0.63.2 <1", "stylelint": "^18.0.0", "tailwindcss": "^4.3.5", "vite": "^8", "vite-plugin-pwa": "^1.3.0 || ^2.0.0" }, "optionalPeers": ["@astrojs/react", "@axe-core/playwright", "@resvg/resvg-js", "@shadcn/lint", "@tailwindcss/vite", "@tanstack/react-form", "@tanstack/react-query", "@tanstack/react-router", "ai", "astro", "basalt-config", "motion", "oxlint", "pagefind", "postcss-html", "react", "react-dom", "satori", "stylelint", "tailwindcss", "vite", "vite-plugin-pwa"], "bin": { "basalt-ui": "bin/basalt-ui.mjs" } }, "sha512-0Wxt14MG0WF+5036I86PQuJj5r6TEJ8N5ZgRpoh+iiqds8yU8HI1IooM5Z0oUqwxQGxAZtESuSHS6Cp9ZC/gfw=="],
+    "basalt-ui": ["basalt-ui@3.35.0", "", { "dependencies": { "@atlaskit/pragmatic-drag-and-drop": "^4.0.0", "@base-ui/react": "~1.9.0", "@headless-tree/core": "~1.8.1", "@shikijs/langs": "^4.5.0", "@shikijs/themes": "^4.5.0", "@shikijs/transformers": "^4.5.0", "@tanstack/charts": "~1.5.0", "@tanstack/react-hotkeys": "0.29.1", "@tanstack/react-table": "~9.3.1", "@tanstack/react-virtual": ">=3.14.0 <4", "class-variance-authority": "^0.7.1", "clsx": "^2.1.1", "d3-hierarchy": "3.1.2", "d3-scale": "^4.0.2", "eventsource-parser": "^4.1.3", "pdfjs-dist": "^6.5.438", "pele": "^1.13.0", "react-day-picker": "^10.0.2", "react-markdown": "^10.1.0", "react-resizable-panels": "^4.22.1", "rehype-sanitize": "^6.0.0", "remark-gfm": "^4.0.1", "remend": "^1.4.0", "shiki": "^4.5.0", "yaml": "^2.9.1" }, "peerDependencies": { "@astrojs/react": "^7.0.1", "@axe-core/playwright": "^4.14.0", "@resvg/resvg-js": "^2.6.2", "@shadcn/lint": "0.2.5", "@tailwindcss/vite": "^4.3.5", "@tanstack/react-form": "^1.33.0", "@tanstack/react-query": "^5.104.0", "@tanstack/react-router": "^1.170.19", "ai": "^7.0.137", "astro": "^7.5.0", "basalt-config": "^1.1.1", "motion": "^14.1.0", "oxlint": "1.96.0", "pagefind": ">=1.6.0", "postcss-html": "^2.0.0", "react": "^19.3.0", "react-dom": "^19.3.0", "satori": ">=0.63.2 <1", "stylelint": "^18.0.0", "tailwindcss": "^4.3.5", "vite": "^8", "vite-plugin-pwa": "^1.3.0 || ^2.0.0" }, "optionalPeers": ["@astrojs/react", "@axe-core/playwright", "@resvg/resvg-js", "@shadcn/lint", "@tailwindcss/vite", "@tanstack/react-form", "@tanstack/react-query", "@tanstack/react-router", "ai", "astro", "basalt-config", "motion", "oxlint", "pagefind", "postcss-html", "react", "react-dom", "satori", "stylelint", "tailwindcss", "vite", "vite-plugin-pwa"], "bin": { "basalt-ui": "bin/basalt-ui.mjs" } }, "sha512-+AVypn55mL07apKfZ0Ys/824ihHvF/XYBZUVySbCh+8AUvuNq3r846KKPmtD7cB0QMZE5S2WavqLNYA+z/PgWw=="],
 
     "base64-js": ["base64-js@0.0.8", "", {}, "sha512-3XSA2cR/h/73EzlXXdU6YNycmYI7+kicTxks4eJg2g39biHR84slg2+des+p7iHYhbRg/udIS4TD53WabcOUkw=="],
 

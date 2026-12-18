@@ -1,7 +1,7 @@
 {
   "format": 1,
   "profile": "app",
-  "version": "3.34.0",
+  "version": "3.35.0",
   "roots": {
     "apps/arena": "tokens",
     "apps/room/src": "app",
@@ -14,14 +14,14 @@
   },
   "ejected": {},
   "managed": {
-    ".claude/agents/basalt-design-reviewer.md": "9999ab7dcd0c471a912efbfebae12922b45eb51433d40cef5f116488aecfec3f",
-    ".claude/agents/basalt-site-reviewer.md": "dc5fa79e4c31283f3c0b7a8af2732dfc58b284f76d11028c41a919dccd7e3e8b",
+    ".claude/agents/basalt-design-reviewer.md": "38ec6f8550e51bde5ea242b3f55532ddb28bf5cb7e95a92fc72710b0b0ccb8d1",
+    ".claude/agents/basalt-site-reviewer.md": "715e95ceffdb0697bde4891807fbb6dcaf7e97af7e80aef7ee7530fa323408b1",
     ".claude/rules/basalt-charts.md": "f77a8a3497a36e590f470a5ed79ec4b60746a7da9a403fda2b927ebc35a2cad1",
     ".claude/rules/basalt-page.md": "91ab24602464cb0eb63abde6365e49e3ddabc450ebd83a8b75d02c7e6f6712ba",
     ".claude/rules/basalt-site.md": "245ed5cafa4df3d3767c4a552cde2da88ab22dd82193048af3f2c77e2576ed8a",
     ".claude/rules/basalt-state.md": "028ff16924494be46cca976c1f08ccc9812ff44cd995563172448b5510f53da4",
     ".claude/rules/basalt-tokens.md": "cae96b2a003870dfb2b5561ab72ac58c7790bf5b69976858c0217d2150522fa4",
-    ".claude/rules/basalt-ui.md": "543ffb45137d3dba4505ea39324a56fd8a09e44fb00d44b4eb1acc8fb7cf5c56",
+    ".claude/rules/basalt-ui.md": "86fba64bca3fb11e017aef00dbe6a6a294d8e3e110dbf1bdc986fba9f9f8b59f",
     ".claude/skills/basalt-app/references/gate.md": "fe35d7dae40f6a86d7e558cf838388f98f95d1ffcd450a2dfbc2dfc8b8336269",
     ".claude/skills/basalt-app/references/live.md": "e9e776dff7803b99ceef58e4cf1fbcb004a0a1288c0cf5165c44dc31d9870aa0",
     ".claude/skills/basalt-app/references/migrate.md": "02bfd2f29ed7527bac20c6d0e7c7e92b1fe892ba8c47fec64cb8943c4c0f1c19",
