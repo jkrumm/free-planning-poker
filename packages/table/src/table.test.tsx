@@ -47,7 +47,7 @@ function render(
     />,
   )
   const page = new Window()
-  // oxlint-disable-next-line basalt/untrusted-markdown -- parses this test's own server render of the table, no outside text
+  // oxlint-disable-next-line basalt/untrusted-markdown -- parses this test's own server render of the table, no outside text; no basalt-ui gap
   return new page.DOMParser().parseFromString(html, 'text/html')
 }
 

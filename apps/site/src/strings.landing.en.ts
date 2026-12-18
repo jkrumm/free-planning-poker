@@ -34,7 +34,7 @@ export const landing = {
   // The header's call to action, so the page and the header name and link it alike.
   start: strings.start,
   join: {
-    // oxlint-disable-next-line basalt/site-copy -- a heading the six translations and the page tests share; reworded with the landing round, not by a dependency bump
+    // oxlint-disable-next-line basalt/site-copy -- a heading the six translations and the page tests share; reworded with the landing round, not by a dependency bump; no basalt-ui gap
     heading: 'Have an invite? Join a room',
     label: 'Link, number or name',
     hint: "Paste an invite link, or type the room's six-digit number or its name.",

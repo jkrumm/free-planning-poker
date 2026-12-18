@@ -31,22 +31,22 @@ export const labB = {
   game: landing.game,
   demo: landing.demo,
   story: {
-    // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row
+    // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row; no basalt-ui gap
     title: 'One link seats the whole team.',
     description:
       'What your refinement meeting looks like after the click, drawn by the real table.',
     open: {
-      // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row
+      // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row; no basalt-ui gap
       title: 'You open a room.',
       text: 'Start planning opens a table with you in the first seat and the invite link in the middle of the felt. There is nothing to fill in.',
     },
     join: {
-      // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row
+      // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row; no basalt-ui gap
       title: 'They open the link.',
       text: 'Each person types a name and sits down, on a laptop or a phone. Nobody signs up, and nobody installs anything.',
     },
     vote: {
-      // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row
+      // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row; no basalt-ui gap
       title: 'Everyone votes, then the cards turn.',
       text: 'No card shows before the reveal. Then the spread comes first: how the votes fall, how far apart they are, and who voted what.',
     },
@@ -59,7 +59,7 @@ export const labB = {
     play: landing.play,
   },
   free: {
-    // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row
+    // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row; no basalt-ui gap
     title: 'Free means no account and no round limit.',
     text: 'There is no paid plan to upgrade to. The code is public under the AGPLv3, and one compose file runs it on your own server.',
     facts: {
@@ -113,7 +113,7 @@ export const labB = {
     },
   ],
   close: {
-    // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row
+    // oxlint-disable-next-line basalt/site-copy -- a /lab landing challenger the owner rejected on 2026-12-14, beta-only and removed with its plan rock row; no basalt-ui gap
     title: 'Your next estimate is one link away.',
     text: 'Open a room, send the link, vote. No account, no round limit.',
   },
