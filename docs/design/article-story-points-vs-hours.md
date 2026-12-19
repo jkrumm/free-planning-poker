@@ -29,6 +29,6 @@ The top results are explainers that assert points are better and cite no evidenc
 ## Known limits of the evidence
 
 - Jørgensen and Escott: the abstract reports the direction (relative estimates less accurate and slower, and developer-dependent), not an effect size.
-- The 55-project study (HICSS 2016 manuscript): the page read does not state its authors, so the post names it by title. It finds throughput (story counts) "essentially identical" to velocity, with large uncertainty bands.
+- The 55-project study (HICSS 2016 manuscript): the page read does not state its authors, so the post names it by title. Its text says the data came from nine organizations (read 2026-12-19, the abstract and section 2). It finds throughput (story counts) "essentially identical" to velocity, with large uncertainty bands.
 - The worked example (Ana, Ben, the sprint velocities) is invented and says so in the data file and the caption.
 - The Atlassian page shows no publication date; the post cites it by the day it was read.
