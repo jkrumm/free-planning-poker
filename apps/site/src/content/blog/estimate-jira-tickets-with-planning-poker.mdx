@@ -1,0 +1,120 @@
+---
+title: How to estimate Jira tickets with planning poker
+description: 'Paste the ticket lines or drop the CSV export into a room, estimate as a team, and copy the values back from the summary: an integration adds only the write-back.'
+published: 2026-12-16
+updated: 2026-12-16
+figure: voting
+draft: true
+questions:
+  - question: Does it write the estimate back to Jira?
+    answer: 'No. Copy the summary as Markdown or export it as CSV, and put the values into the tracker yourself.'
+  - question: Which exports can I drop in?
+    answer: 'The CSV export of Jira, Linear and Azure DevOps, and the tab-separated view data of GitHub Projects, as a CSV or TSV file of at most 5 MB.'
+  - question: How many tickets fit in a room?
+    answer: 'The queue holds 200 topics that are waiting or being estimated.'
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import { createFormat } from 'basalt-ui'
+import post from '../../data/posts/estimate-jira-tickets-with-planning-poker.json'
+
+export const fmt = createFormat({ locale: 'en' })
+export const { limits, linearCap } = post
+export const [jira, linear, github, azure] = post.trackers
+
+<Lead>
+  You do not need an integration to estimate Jira tickets with planning poker. Paste the ticket
+  lines or drop the CSV export into a room, estimate as a team, and copy the values back from the
+  summary. What an integration adds is the write-back, and for a weekly refinement that is one copy
+  and one paste.
+</Lead>
+
+## Bring the tickets in
+
+There are two ways in, and neither connects to your tracker. Paste one ticket per line. A line that starts with a key such as `SHOP-123` keeps it as the topic's reference. A link from Jira, Linear, GitHub, GitLab or Azure DevOps also fills the provider and the site. The room reads the text and makes no request.
+
+Or drop the tracker's export. The room finds each column by its header and shows what the file holds before it adds anything. The file ends in <code>{limits.extensions[0]}</code> or <code>{limits.extensions[1]}</code> and is at most {limits.megabytes} MB. A pasted list suits a handful of tickets; the export suits a whole backlog view.
+
+<SiteDataTable
+  label="Tracker exports the room reads"
+  locale="en"
+  columns={[
+    { key: 'tracker', label: 'Tracker', rowHeader: true },
+    { key: 'menu', label: 'Export entry' },
+    { key: 'columns', label: 'Columns the room reads', wrap: true },
+  ]}
+  rows={post.trackers.map((row) => ({
+    tracker: row.tracker,
+    menu: { value: row.menu, href: row.help },
+    columns: row.columns,
+  }))}
+/>
+
+<Figure caption="Three pasted lines: two keys and a Jira link.">
+  <pre>
+    <code>{post.paste.lines.join('\n')}</code>
+  </pre>
+</Figure>
+
+Linear caps its export at {linearCap.members} issues for members and {fmt.number(linearCap.admins)} for admins. The queue holds {limits.topics} topics, so filter the export to the refinement first.
+
+## Estimate them together
+
+Run the round as you always do: open the room, share the link, everyone picks a card, then reveal. Each ticket is a topic in the queue, and **Next topic** takes the next waiting one. When the cards split, the lowest and the highest voter explain before anyone moves. The [remote estimation guide](/guides/remote-estimation) covers running the session on a call.
+
+The tracker keeps the ticket and the room keeps the conversation about it. A 3 beside a 13 usually means two people picture different work, and finding that out is the point of the round. Set the final value on the topic when the team agrees, then move on to the next ticket.
+
+<SiteCallout tone="neutral">
+  The ticket key and link stay on the topic through the round, so nobody votes on a bare title.
+  Everyone sees which ticket the number belongs to.
+</SiteCallout>
+
+<Figure caption="The queue: tickets with their references, one being estimated.">
+  <img
+    src="/docs/img/topics.webp"
+    alt="Five topics in the queue, one done with the final value 5, one skipped, one being estimated and two queued, with ticket references"
+    width="384"
+    height="372"
+    loading="lazy"
+  />
+</Figure>
+
+## Copy the values back
+
+The [summary](/docs/summary) lists every topic with its final value, the spread, the rounds and the time. **Copy as Markdown** puts a table on your clipboard. **Export as CSV** saves a file named after the room and the day. **Refresh summary** reads the summary again after a late change.
+
+<Figure caption="The Markdown the summary copies, for three topics.">
+  <pre>
+    <code>{post.summary.lines.join('\n')}</code>
+  </pre>
+</Figure>
+
+Paste the table into the sprint ticket as a comment, or open the CSV and copy `final_value` next to your tickets. The export lists each topic's title and, for a pasted link, the link. It leaves the key out, so keep titles you can search for in Jira. A topic without a final value reads open.
+
+The CSV opens in a spreadsheet, where a column of final values pastes in one move. Add the reason beside each number in your comment, for example "8: the export job is new". The next refinement starts from your doubt.
+
+## When you need write-back
+
+Write-back is the one thing this route lacks. A team that estimates hundreds of tickets a sprint, or must keep a field in step with no human step, is better off with a tool that writes back. My line is the copy itself: while pasting a refinement's values takes less time than the round, the integration is one more thing to maintain. Ten values a week are a paste. Four hundred values a sprint, checked by a script, are a job for software. Pick that tool without regret: the comparison pages below name what each one connects to.
+
+<SiteCallout tone="warn" title="What v9 lacks">
+  v9, the version this post describes, has no connection to a tracker and no write-back. The room
+  reads what you paste or drop and writes nothing back.
+</SiteCallout>
+
+<SiteDataTable
+  label="Tools that connect to a tracker"
+  locale="en"
+  columns={[
+    { key: 'tool', label: 'Tool', rowHeader: true },
+    { key: 'connects', label: 'Tracker connection', wrap: true },
+    { key: 'page', label: 'Compared' },
+  ]}
+  rows={post.tools.map((row) => ({
+    tool: row.tool,
+    connects: row.connects,
+    page: { value: 'Free Planning Poker vs ' + row.tool, href: row.page },
+  }))}
+/>
+
+Each page says where that tool is ahead. To try the other path, [open a room](/room/new) and paste your next refinement's tickets.

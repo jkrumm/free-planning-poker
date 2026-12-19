@@ -1,0 +1,87 @@
+{
+  "read": "2026-12-19",
+  "trackers": [
+    {
+      "tracker": "Jira",
+      "menu": "Export CSV - all fields",
+      "help": "https://support.atlassian.com/jira/kb/how-to-export-issues-from-jira-cloud-in-csv-format",
+      "columns": "Issue key, Summary",
+      "file": ".csv",
+      "room": "packages/room-core/src/csv.ts:7"
+    },
+    {
+      "tracker": "Linear",
+      "menu": "Export issues as CSV",
+      "help": "https://linear.app/docs/exporting-data",
+      "columns": "ID, Team, Title",
+      "file": ".csv",
+      "room": "packages/room-core/src/csv.ts:8"
+    },
+    {
+      "tracker": "GitHub Projects",
+      "menu": "Export view data",
+      "help": "https://docs.github.com/en/issues/planning-and-tracking-with-projects/managing-your-project/exporting-your-projects-data",
+      "columns": "URL, Title",
+      "file": ".tsv",
+      "room": "packages/room-core/src/csv.ts:9"
+    },
+    {
+      "tracker": "Azure DevOps",
+      "menu": "Export to CSV",
+      "help": "https://learn.microsoft.com/en-us/azure/devops/boards/work-items/email-work-items?view=azure-devops",
+      "columns": "ID, Work Item Type, Title",
+      "file": ".csv",
+      "room": "packages/room-core/src/csv.ts:10"
+    }
+  ],
+  "limits": {
+    "topics": 200,
+    "megabytes": 5,
+    "extensions": [".csv", ".tsv"],
+    "source": "apps/site/src/content/docs/topics.md:22 and :24"
+  },
+  "linearCap": {
+    "members": 250,
+    "admins": 2000,
+    "source": "https://linear.app/docs/exporting-data"
+  },
+  "paste": {
+    "source": "packages/room-core/src/paste.ts:4 and :105-128 (parseTopicLine)",
+    "lines": [
+      "SHOP-123 Checkout redesign",
+      "SHOP-124 Fix coupon rounding",
+      "https://acme.atlassian.net/browse/SHOP-125 Export invoices"
+    ]
+  },
+  "summary": {
+    "source": "apps/api/src/http/history.format.ts:160 (markdownOfSummary); apps/site/src/content/docs/summary.md:22",
+    "lines": [
+      "| Topic | Final | Spread | Rounds | Duration |",
+      "| - | - | - | - | - |",
+      "| Checkout redesign | 8 | 5–13 | 2 | 6m 12s |",
+      "| Fix coupon rounding | 3 | 3 | 1 | 1m 4s |",
+      "| Export invoices | 5 (open) | 3–8 | 1 | 2m 30s |",
+      "| Total: 2 of 3 decided | 11 |  | 4 | 9m 46s |"
+    ]
+  },
+  "tools": [
+    {
+      "tool": "Kollabe",
+      "connects": "Jira, GitHub, Azure DevOps and Linear, estimates synced back",
+      "page": "/vs/kollabe",
+      "source": "apps/site/src/content/vs/kollabe.md:60-68"
+    },
+    {
+      "tool": "Planning Poker Online",
+      "connects": "Linear natively, Jira through a plugin",
+      "page": "/vs/planning-poker-online",
+      "source": "apps/site/src/content/vs/planning-poker-online.md:54"
+    },
+    {
+      "tool": "PlanningPoker.live",
+      "connects": "Jira and Linear, estimates pushed back",
+      "page": "/vs/planningpoker-live",
+      "source": "apps/site/src/content/vs/planningpoker-live.md:44"
+    }
+  ]
+}
