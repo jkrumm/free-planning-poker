@@ -1,0 +1,129 @@
+---
+title: How to estimate a story you do not understand
+description: 'Do not, yet: a number makes an unclear story look ready, so name what is unknown, split or spike it, and vote on what you learned.'
+published: 2026-12-19
+updated: 2026-12-19
+figure: split
+draft: true
+questions:
+  - question: Isn't a ? card just a way to dodge the estimate?
+    answer: 'Only if nothing follows it. The card starts a question that someone answers, and the vote comes back once it is answered.'
+  - question: Can we put a spike in the sprint?
+    answer: 'Yes, as a budget of hours with a question and a deliverable. It carries no story points, and it ends with a decision, not with shipped code.'
+  - question: What if the product owner needs a number today?
+    answer: 'Give a rough size and say how wide it is. Do not let it stand in for clarity once the story is up for the next sprint.'
+  - question: Should every unclear story get a spike?
+    answer: 'No. Mountain Goat Software calls overuse a common mistake: a spike delays the value, so keep it for excessive uncertainty.'
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import { createFormat } from 'basalt-ui'
+import ArticleShot from '../../components/article-shot.astro'
+import post from '../../data/posts/how-to-estimate-a-story-you-do-not-understand.json'
+
+export const fmt = createFormat({ locale: 'en' })
+export const { low, high } = post.rough.cone
+
+<Lead>
+  Do not estimate it yet. A number makes an unclear story look ready, and the plan then treats it as
+  ready. Name what is unknown first, then ask, split or spike it. Vote once the team pictures the
+  same work. A planning poker round helps with the first step: a ? card is a vote too.
+</Lead>
+
+## Why a number hurts here
+
+Mountain Goat Software says it in one line: a number can make an unclear item look more ready than it is. A 5 on the board gets added into the sprint, and the doubt that came with the guess does not travel with it. Two weeks later nobody remembers that the 5 meant "probably, if the API behaves".
+The honest reply to a story you do not understand is a card that says so. A round gives you three signals, and each names the next step.
+
+<SiteDataTable
+  label="What an odd card in a round tells you"
+  locale="en"
+  columns={[
+    { key: 'card', label: 'Card', rowHeader: true },
+    { key: 'says', label: 'It says', wrap: true },
+    { key: 'next', label: 'Next step', wrap: true },
+  ]}
+  rows={post.cards.map((row) => ({
+    card: { value: row.card, href: row.url },
+    says: row.says,
+    next: row.next,
+  }))}
+/>
+
+## Name the unknown
+
+Not every gap needs the same cure, so ask which kind you have, out loud, before the second vote. The answer decides who moves next: the product owner, the team, or one developer with a clock. Ask it as a plain question: is the gap in what we want, in how we build it, or in how big it is?
+
+More detail rarely fixes it. TeamRetro's verdict is blunt: you get a longer ticket, not a sharper estimate. Splitting does the work. If nobody knows how to do it, split off a spike. If the scope is too wide, cut vertical slices. A story that hides several outcomes is several stories, and you can size one of them today.
+
+<SiteDataTable
+  label="What is unknown, and what to do about it"
+  locale="en"
+  columns={[
+    { key: 'unknown', label: 'What is unknown', rowHeader: true, wrap: true },
+    { key: 'fix', label: 'What to do', wrap: true },
+  ]}
+  rows={post.unknowns.map((row) => ({
+    unknown: { value: row.unknown, href: row.url },
+    fix: row.fix,
+  }))}
+/>
+
+## Give a spike a clock
+
+A spike is research with a fixed budget. The team picks a question and a number of hours. The aim is to estimate the real story honestly afterwards. A spike is a time-box, not a story, so the number on it is a budget, not a forecast.
+
+TeamRetro names the two signs of a fake one: no specific question, or a deliverable that reads "the feature is built". Mike Cohn adds the limit: use spikes for excessive uncertainty, never for the ordinary kind, and never to remove uncertainty altogether. When the clock runs out, write down what you learned and what is still open. Then the story goes back into the next round, now with something to vote on.
+
+<SiteCallout tone="neutral">
+  <ul>
+    {post.spike.rows.map((row) => (
+      <li key={row.label}>
+        <a href={row.url}>{row.label}</a>: {row.text}
+      </li>
+    ))}
+  </ul>
+</SiteCallout>
+
+## Then vote on what you learned
+
+Once the question has an answer, vote on the real story. If the cards are still far apart, two people may picture different work. Let the lowest and the highest voter say what they see, then vote again. I would take that conversation over any formula, and over any number the team does not believe. Do not expect the old number back. A 13 that drops to a 5 may mean the unknown was the cost. Note it.
+
+Run it like any round: cards face down, reveal together. [Open a room](/room/new) with the next story nobody can size at a glance. A story that is still unclear stays parked, with its question written next to it.
+
+<Figure caption="A round that splits, as the room shows it.">
+  <ArticleShot id="split" />
+</Figure>
+
+## When a rough number is fine
+
+Here is the case against waiting. A product owner who orders a roadmap needs sizes before anything is clear, and Mountain Goat Software allows large, rough ones for that. It asks only that a rough number does not stand in for clarity on near-term work.
+
+Mind the width, too. McConnell writes that a first estimate can be off by a factor of {high} in either direction: {low}x to {high}x. He calls that the best case for skilled estimators. The cone narrows only as decisions remove variability, not as days pass. So give a range and say how wide it is.
+
+<SiteDataTable
+  label="When a rough number is enough"
+  locale="en"
+  columns={[
+    { key: 'when', label: 'When', rowHeader: true, wrap: true },
+    { key: 'fine', label: 'What to do', wrap: true },
+  ]}
+  rows={post.rough.rows.map((row) => ({
+    when: { value: row.when, href: row.url },
+    fine: row.fine,
+  }))}
+/>
+
+## Sources
+
+Read on {post.read}. McConnell's cone describes whole projects, not single stories, so take it as a warning about width, not a conversion factor.
+
+<SiteCallout tone="neutral">
+  <ul>
+    {post.sources.map((row) => (
+      <li key={row.url}>
+        <a href={row.url}>{row.label}</a>
+      </li>
+    ))}
+  </ul>
+</SiteCallout>

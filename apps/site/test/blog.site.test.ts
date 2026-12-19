@@ -13,6 +13,7 @@ const itemsIn = (xml: string) => (xml.match(/<item>/g) ?? []).length
 const betaPosts = [
   'estimate-jira-tickets-with-planning-poker',
   'how-long-should-a-planning-poker-round-take',
+  'how-to-estimate-a-story-you-do-not-understand',
   'is-agile-dead',
   'team-never-agrees-on-an-estimate',
   'what-is-new-in-9-0-0',
@@ -78,7 +79,7 @@ describe('fixture content, beta build', () => {
 })
 
 describe('real content', () => {
-  // Two posts are published; the release note waits for its release, "Is Agile dead?" and the tracker how-to for the owner's read, all drafts.
+  // Two posts are published; the release note waits for its release and the argued posts and the tracker how-to for the owner's read, all drafts.
   const publishedPosts = [
     'how-long-should-a-planning-poker-round-take',
     'team-never-agrees-on-an-estimate',
@@ -87,6 +88,7 @@ describe('real content', () => {
     'what-is-new-in-9-0-0',
     'is-agile-dead',
     'estimate-jira-tickets-with-planning-poker',
+    'how-to-estimate-a-story-you-do-not-understand',
   ]
 
   test('production has the published posts, their index entries and feed items, and no draft', async () => {
