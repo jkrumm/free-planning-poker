@@ -1,0 +1,33 @@
+---
+// Bars for an article, ranked as given: each row says its label and value in text and draws the same number as a bar, which a
+// screen reader skips. The numbers come from the post's data file (src/data/posts/), the words from the post.
+interface Row {
+  label: string
+  value: number
+  text: string
+}
+
+interface Props {
+  rows: Row[]
+  max?: number
+}
+
+const { rows, max = Math.max(...rows.map((row) => row.value)) } = Astro.props
+const width = (value: number) => Math.round((value / max) * 1000) / 10
+---
+
+<div role="list" class="flex flex-col gap-4">
+  {
+    rows.map((row) => (
+      <div role="listitem" class="flex flex-col gap-1.5">
+        <span class="flex items-baseline justify-between gap-3 text-sm text-foreground">
+          <span>{row.label}</span>
+          <span class="font-semibold">{row.text}</span>
+        </span>
+        <span aria-hidden="true" class="block h-2 rounded-full bg-inset">
+          <span class="block h-full rounded-full bg-brand" style={`width:${width(row.value)}%`} />
+        </span>
+      </div>
+    ))
+  }
+</div>

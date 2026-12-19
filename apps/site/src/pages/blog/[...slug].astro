@@ -2,13 +2,14 @@
 import { render } from 'astro:content'
 import type { GetStaticPaths } from 'astro'
 import IndexFrame from '../../components/index-frame.astro'
-import { SitePostList } from 'basalt-ui/static'
+import { SitePostList, siteMdxComponents } from 'basalt-ui/static'
 import Post from '../../layouts/post.astro'
 import Base from '../../layouts/base.astro'
 import { figureCover } from '../../lib/figures.ts'
 import { readingMinutes } from '../../lib/reading-time.ts'
 import { blogPaths } from '../../lib/section-paths.ts'
 import { localePath } from '../../lib/translations.ts'
+import { strings as english } from '../../strings.en.ts'
 import { frameWords } from '../../strings.frame.ts'
 
 // /blog is the index and /blog/<slug> a post, and the same under a language's prefix (the thin pages/[lang]/blog/[...slug].astro
@@ -36,7 +37,10 @@ const posts = entries.map((item) => ({
 {
   entry && rendered ? (
     <Post section="blog" entry={entry} headings={rendered.headings}>
-      <rendered.Content />
+      {/* An .mdx post takes the parts (Lead, Pull, Figure, the callout) from this map; the .md posts ignore it. */}
+      <rendered.Content
+        components={siteMdxComponents({ copyLabel: english.code.copy, copiedLabel: english.code.copied })}
+      />
     </Post>
   ) : (
     <Base title={strings.article.blogTitle} description={strings.article.blogDescription} draft={listDraft} locale={locale} article>

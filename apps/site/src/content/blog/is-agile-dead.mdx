@@ -1,0 +1,126 @@
+---
+title: Is Agile dead?
+description: 'The label is tired and its rituals are fading, but small batches, fast feedback and sizing work together are not: keep the one conversation that finds hidden work.'
+published: 2026-12-19
+updated: 2026-12-19
+figure: split
+draft: true
+questions:
+  - question: Isn't planning poker just a Scrum ritual?
+    answer: 'No. James Grenning described it in 2002 for release planning. It needs one story and a few cards, not sprints or roles.'
+  - question: If every item is small, why estimate at all?
+    answer: 'You may not need to. A round earns its time on items that are not small yet, or that nobody can size at a glance.'
+  - question: Is one small experiment enough?
+    answer: 'No. It shows a mechanism, forgotten work surfacing in a group, not its size. Try a round and see what your team finds.'
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import { createFormat } from 'basalt-ui'
+import ArticleBars from '../../components/article-bars.astro'
+import ArticleShot from '../../components/article-shot.astro'
+import post from '../../data/posts/is-agile-dead.json'
+
+export const fmt = createFormat({ locale: 'en' })
+export const percent = (value) => `${value}%`
+export const hours = (value) => `${fmt.number(value)} h`
+export const [scrumThen, scrumNow, hybrid] = post.adoption.rows.map((row) => row.value)
+export const [alone, together] = post.estimates.rows.map((row) => row.hours)
+export const groupSize = post.estimates.participants / post.estimates.groups
+
+<Lead>
+  Agile as a label is tired, and the ceremonies built around it are dying. Agile as an idea is not.
+  Small batches, fast feedback and a team that sizes work together still hold up. Drop the rituals
+  nobody uses. Keep the one conversation that finds hidden work, which is what a planning poker
+  round is.
+</Lead>
+
+## The label is worn out
+
+"Agile is dead" has been written at least since 2014. Dave Thomas, who signed the Manifesto, wrote it then: keep the values, drop the word, "take a small step towards your goal". Read the five posts below and the pattern repeats: the brand belongs to consultants and certificates, the practice belongs to teams. None of them argues that working in small steps stopped working. They argue about who owns a word, and a team can leave that fight without losing a single practice. Stefan Wolpers even names where the ideas went: product discovery and continuous delivery.
+
+<SiteDataTable
+  label="Five posts that say Agile is dead"
+  locale="en"
+  columns={[
+    { key: 'author', label: 'Author', rowHeader: true },
+    { key: 'published', label: 'Published' },
+    { key: 'claim', label: 'What it argues', wrap: true },
+  ]}
+  rows={post.debate.map((row) => ({
+    author: { value: row.author, href: row.url },
+    published: row.published,
+    claim: row.claim,
+  }))}
+/>
+
+## The surveys against Scrum
+
+This is the strongest case against my claim. Between the 2022 and 2024 State of Agile reports, Scrum use fell from {scrumThen}% to {scrumNow}%. In the 18th report, {hybrid}% say they run a hybrid, blended or homegrown model. Some teams are trimming Scrum into something of their own. I would cut first the ceremony kept only because the framework lists it.
+
+Read the numbers with care. The {scrumThen}% and {scrumNow}% come from Maarten Dalmijn's commentary on the reports, not from a like-for-like test. The 18th survey has nearly {post.adoption.respondents} respondents, mostly coaches and consultants at large firms, and Digital.ai did not ask about team-level frameworks, so it cannot count teams that quit. These surveys record the names teams give their method, not whether they still work in small steps and ask for feedback.
+
+<Figure caption="Share of respondents. Three different questions, so read each bar alone.">
+  <ArticleBars
+    rows={post.adoption.rows.map((row) => ({
+      label: row.label,
+      value: row.value,
+      text: percent(row.value),
+    }))}
+    max={100}
+  />
+</Figure>
+
+## The ideas hold up
+
+The practices underneath have better evidence than the label. DORA's 2019 report found that elite teams get a change from commit to production in under a day, and low performers in one to six months. On the report's own midpoint estimate, that is {post.leadTime.ratio} times faster. It compares survey categories and starts the clock at the commit, so it shows an association, not a cause.
+
+DORA still tells teams to finish work in hours to a couple of days. It says small batches, together with visible work and customer feedback, predict delivery and organisational performance. A small batch also limits the damage of a bad guess: two days lost, not two months.
+
+<SiteDataTable
+  label="Lead time for changes, DORA 2019"
+  locale="en"
+  columns={[
+    { key: 'group', label: 'Group', rowHeader: true },
+    { key: 'leadTime', label: 'Lead time, hours used for the ratio', wrap: true },
+  ]}
+  rows={post.leadTime.rows.map((row) => ({
+    group: row.group,
+    leadTime: `${row.reported} (${hours(row.hours)})`,
+  }))}
+/>
+
+## Sizing together finds hidden work
+
+One more number. In a 2003 experiment, {post.estimates.participants} professionals estimated a project alone and averaged {fmt.number(alone)} hours. {post.estimates.groups} groups of {groupSize} then estimated it together and averaged {fmt.number(together)}. {post.estimates.forgotten} participants wrote that forgotten activities were the main reason their own numbers were lower. The groups talked freely, so this was not planning poker, and {post.estimates.participants} people is a small sample. What carries over is the mechanism. In a round the cards stay face down until everyone has one, so a 3 next to a 13 shows up before anybody can anchor the room. Somebody may have seen work the others did not, and the argument that follows is the useful part. Work that surfaces after the plan is made is what breaks the plan.
+
+<Figure caption="One project, estimated alone and in groups of four, in hours.">
+  <ArticleBars
+    rows={post.estimates.rows.map((row) => ({
+      label: row.label,
+      value: row.hours,
+      text: hours(row.hours),
+    }))}
+  />
+</Figure>
+
+## Run one round this week
+
+Take the next ticket nobody can size at a glance, open a room, share the link and vote at the same time. If the cards split, let the lowest and the highest voter explain before anyone moves. A split often means two people picture different work, and you learn that before the sprint starts. Write down what the split was about: that note is your refinement list. I would not run it for every ticket: an item you can finish in a day or two needs no round. [Open a room](/room/new) with the next unclear ticket.
+
+<Figure caption="The result of a round: the lowest and the highest card stand out.">
+  <ArticleShot id="result" />
+</Figure>
+
+## Sources
+
+Read on {post.read}. The five posts above link themselves.
+
+<SiteCallout tone="neutral">
+  <ul>
+    {post.sources.map((row) => (
+      <li key={row.url}>
+        <a href={row.url}>{row.label}</a>
+      </li>
+    ))}
+  </ul>
+</SiteCallout>

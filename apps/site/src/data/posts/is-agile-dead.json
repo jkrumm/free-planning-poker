@@ -1,0 +1,134 @@
+{
+  "read": "2026-12-19",
+  "debate": [
+    {
+      "author": "Dave Thomas",
+      "published": "2014-03-04",
+      "claim": "Keeps the values, drops the word.",
+      "url": "https://pragdave.me/thoughts/active/2014-03-04-time-to-kill-agile.html"
+    },
+    {
+      "author": "Al Tenhundfeld",
+      "published": "2021-07-23",
+      "claim": "Won as a label, failed in practice.",
+      "url": "https://www.simplethread.com/agile-at-20-the-failed-rebellion/"
+    },
+    {
+      "author": "Fred Racapé",
+      "published": "2024-08-18",
+      "claim": "Process came before people; reclaim the word.",
+      "url": "https://www.agilenative.com/2024/08/agile-industry-cynicism-and-idealism/"
+    },
+    {
+      "author": "Adam Sandman",
+      "published": "2025-08-01",
+      "claim": "AI changes tools, not the need to adapt.",
+      "url": "https://sdtimes.com/agile/is-agile-dead-in-the-age-of-ai/"
+    },
+    {
+      "author": "Stefan Wolpers",
+      "published": "2025-12-07",
+      "claim": "The ideas live on under other names.",
+      "url": "https://berlin-product-people.com/agile-is-dead/"
+    }
+  ],
+  "adoption": {
+    "source": {
+      "label": "Maarten Dalmijn, Sayonara to the Golden Age of Scrum",
+      "url": "https://mdalmijn.com/p/sayonara-to-the-golden-age-of-scrum",
+      "published": "2024-11-12"
+    },
+    "rows": [
+      {
+        "label": "Teams using Scrum, State of Agile 2022",
+        "value": 87,
+        "note": "quoted by Dalmijn"
+      },
+      {
+        "label": "Teams using Scrum, State of Agile 2024",
+        "value": 63,
+        "note": "quoted by Dalmijn"
+      },
+      {
+        "label": "Hybrid, blended or homegrown models, 18th report",
+        "value": 74,
+        "note": "Digital.ai, 28 October 2025"
+      }
+    ],
+    "respondents": 350,
+    "respondentsSource": "https://digital.ai/press-releases/digital-ais-18th-state-of-agile-report-marks-the-start-of-the-fourth-wave-of-software-delivery/",
+    "noFrameworkQuestion": {
+      "label": "Scrum.org: the 18th report did not ask about team-level frameworks",
+      "url": "https://www.scrum.org/resources/blog/18th-state-agile-report",
+      "published": "2025-11-21"
+    }
+  },
+  "leadTime": {
+    "source": {
+      "label": "DORA, 2019 Accelerate State of DevOps report",
+      "url": "https://dora.dev/research/2019/dora-report/2019-dora-accelerate-state-of-devops-report.pdf"
+    },
+    "rows": [
+      {
+        "group": "Elite performers",
+        "reported": "Less than one day",
+        "hours": 24
+      },
+      {
+        "group": "Low performers",
+        "reported": "One to six months",
+        "hours": 2555
+      }
+    ],
+    "ratio": 106,
+    "batches": {
+      "label": "DORA, working in small batches",
+      "url": "https://dora.dev/capabilities/working-in-small-batches/"
+    }
+  },
+  "estimates": {
+    "source": {
+      "label": "Moløkken and Jørgensen: Software effort estimation, unstructured group discussion as a method to reduce individual biases (2003)",
+      "url": "https://ppig.org/files/2003-PPIG-15th-molokken.pdf"
+    },
+    "rows": [
+      {
+        "label": "Average of 20 individual estimates",
+        "hours": 1088
+      },
+      {
+        "label": "Average of 5 group estimates",
+        "hours": 1548
+      }
+    ],
+    "participants": 20,
+    "groups": 5,
+    "forgotten": 5
+  },
+  "sources": [
+    {
+      "label": "Maarten Dalmijn, Sayonara to the Golden Age of Scrum",
+      "url": "https://mdalmijn.com/p/sayonara-to-the-golden-age-of-scrum"
+    },
+    {
+      "label": "Digital.ai: 18th State of Agile report",
+      "url": "https://digital.ai/press-releases/digital-ais-18th-state-of-agile-report-marks-the-start-of-the-fourth-wave-of-software-delivery/"
+    },
+    {
+      "label": "Scrum.org: 18th State of Agile report",
+      "url": "https://www.scrum.org/resources/blog/18th-state-agile-report"
+    },
+    {
+      "label": "DORA, 2019 Accelerate State of DevOps report",
+      "url": "https://dora.dev/research/2019/dora-report/2019-dora-accelerate-state-of-devops-report.pdf"
+    },
+    {
+      "label": "DORA, working in small batches",
+      "url": "https://dora.dev/capabilities/working-in-small-batches/"
+    },
+    {
+      "label": "Moløkken and Jørgensen: Software effort estimation, unstructured group discussion as a method to reduce individual biases (2003)",
+      "url": "https://ppig.org/files/2003-PPIG-15th-molokken.pdf"
+    }
+  ]
+}
