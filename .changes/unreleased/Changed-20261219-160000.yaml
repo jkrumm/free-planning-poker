@@ -1,0 +1,3 @@
+kind: Changed
+body: The room says less and plainer. The auto-reveal switch reads "Auto-reveal when all voted", its delay "Delay before auto-reveal", the lock option "Others re-enter the code", the room name field "Room name (optional)", the insights cards "Wins per card" and "Total time to reveal", and the vote command "Vote by typed value". All six languages follow.
+time: 2026-12-19T16:00:00.000+01:00

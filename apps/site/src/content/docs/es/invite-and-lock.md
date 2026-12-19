@@ -27,4 +27,4 @@ A partir de ese momento:
 
 <figure><img src="/docs/img/invite-locked.webp" alt="El panel de invitación de una sala bloqueada: el enlace que termina en la contraseña, un botón Compartir enlace y la contraseña para leerla en voz alta" width="1280" height="800" loading="lazy" /></figure>
 
-Para cambiar la contraseña o **Desbloquear la sala**, vuelve a los ajustes. Activa **Los demás vuelven a entrar con la nueva contraseña** para dejar fuera a quien tenía la antigua.
+Para cambiar la contraseña o **Desbloquear la sala**, vuelve a los ajustes. Activa **Los demás vuelven a introducir el código** para dejar fuera a quien tenía la antigua.

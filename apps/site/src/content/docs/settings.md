@@ -22,7 +22,7 @@ The settings stand in three groups. Each opens with what you need often; the res
 | Setting | Choices |
 |-|-|
 | Deck | Fibonacci (default), modified Fibonacci, T-shirt sizes, powers of two, or your own |
-| Reveal automatically | Off by default; waits 0, 1, 3, 5 or 10 seconds |
+| Auto-reveal when all voted | Off by default; waits 0, 1, 3, 5 or 10 seconds |
 | Round timer | Off, 30, 60 or 120 seconds, from the next round on |
 | Reactions | Whether seats may throw emoji |
 

@@ -27,4 +27,4 @@ Dès lors :
 
 <figure><img src="/docs/img/invite-locked.webp" alt="Le panneau d’invitation d’une salle verrouillée : le lien terminé par le mot de passe, un bouton Partager le lien et le mot de passe à dicter" width="1280" height="800" loading="lazy" /></figure>
 
-Pour changer le mot de passe ou **Déverrouiller la salle**, revenez aux réglages. Activez **Les autres reviennent avec le nouveau mot de passe** pour écarter quiconque avait l’ancien.
+Pour changer le mot de passe ou **Déverrouiller la salle**, revenez aux réglages. Activez **Les autres ressaisissent le code** pour écarter quiconque avait l’ancien.

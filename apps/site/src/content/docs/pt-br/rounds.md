@@ -25,7 +25,7 @@ Depois de 20 segundos, quando alguém já votou, a barra mostra quem ainda falta
 
 **Revelar cartas** funciona assim que houver uma carta na mesa. Se ainda houver jogadores pensando, a sala pergunta se é para revelar mesmo assim.
 
-Com **Revelar automaticamente quando todos votarem** ativado nas configurações, uma contagem regressiva começa depois do último voto. Qualquer pessoa pode usar **Cancelar a revelação**. A espera é de 3 segundos, a não ser que a sala escolha outro tempo. Jogadores ausentes não seguram a revelação.
+Com **Revelar quando todos votarem** ativado nas configurações, uma contagem regressiva começa depois do último voto. Qualquer pessoa pode usar **Cancelar a revelação**. A espera é de 3 segundos, a não ser que a sala escolha outro tempo. Jogadores ausentes não seguram a revelação.
 
 <figure><img src="/docs/img/round-countdown.webp" alt="A contagem de uma revelação automática: Revelando em 2 segundos, com o botão Cancelar a revelação" width="876" height="850" loading="lazy" /></figure>
 

@@ -25,7 +25,7 @@ Après 20 secondes, dès que quelqu’un a voté, la barre nomme les personnes q
 
 **Révéler les cartes** fonctionne dès qu’une carte est sur la table. Si des joueurs réfléchissent encore, la salle demande s’il faut révéler quand même.
 
-Avec **Révéler automatiquement quand tout le monde a voté** activé dans les réglages, un compte à rebours démarre après le dernier vote. Chacun peut **Annuler la révélation**. Le délai est de 3 secondes, sauf si la salle en choisit un autre. Les joueurs absents ne le retardent pas.
+Avec **Révéler quand tous ont voté** activé dans les réglages, un compte à rebours démarre après le dernier vote. Chacun peut **Annuler la révélation**. Le délai est de 3 secondes, sauf si la salle en choisit un autre. Les joueurs absents ne le retardent pas.
 
 <figure><img src="/docs/img/round-countdown.webp" alt="Le compte à rebours d’une révélation automatique : Révélation dans 2 secondes, avec le bouton Annuler la révélation" width="876" height="850" loading="lazy" /></figure>
 

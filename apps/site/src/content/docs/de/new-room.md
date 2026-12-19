@@ -9,7 +9,7 @@ questions:
     answer: "Nein. Räume und Runden sind unbegrenzt und kostenlos."
 ---
 
-Wähle **Planung starten** in [deinen Räumen](/room). Der neue Raum bekommt eine sechsstellige Nummer. Möchtest du stattdessen einen Namen, gib ihn vorher in **Name für den Raum (optional)** ein. Die [Regeln für Namen](/docs/room-names) sind dieselben wie beim späteren Buchen.
+Wähle **Planung starten** in [deinen Räumen](/room). Der neue Raum bekommt eine sechsstellige Nummer. Möchtest du stattdessen einen Namen, gib ihn vorher in **Raumname (optional)** ein. Die [Regeln für Namen](/docs/room-names) sind dieselben wie beim späteren Buchen.
 
 <figure><img src="/docs/img/new-room.webp" alt="Die Raumübersicht beim ersten Besuch: die Karte Neuer Raum mit einem optionalen Namensfeld und dem Button Planung starten" width="1280" height="800" loading="lazy" /></figure>
 
