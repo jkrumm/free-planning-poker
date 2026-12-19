@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { readdir } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { translatedLocales } from '../src/lib/content-index.ts'
 import { allOutputs, listFiles, outputRoot, readText } from './output.ts'
@@ -12,6 +12,7 @@ const itemsIn = (xml: string) => (xml.match(/<item>/g) ?? []).length
 /** The posts of src/content/blog that the beta build shows. */
 const betaPosts = [
   'how-long-should-a-planning-poker-round-take',
+  'is-agile-dead',
   'team-never-agrees-on-an-estimate',
   'what-is-new-in-9-0-0',
 ]
@@ -76,12 +77,12 @@ describe('fixture content, beta build', () => {
 })
 
 describe('real content', () => {
-  // Two posts are published; the release note waits for its release and stays a draft.
+  // Two posts are published; the release note waits for its release and "Is Agile dead?" for the owner's read, both drafts.
   const publishedPosts = [
     'how-long-should-a-planning-poker-round-take',
     'team-never-agrees-on-an-estimate',
   ]
-  const draftPosts = ['what-is-new-in-9-0-0']
+  const draftPosts = ['what-is-new-in-9-0-0', 'is-agile-dead']
 
   test('production has the published posts, their index entries and feed items, and no draft', async () => {
     const root = outputRoot('production')
@@ -89,10 +90,10 @@ describe('real content', () => {
     expect(files).toContain('blog.html')
     expect(files).toContain('blog/rss.xml')
     for (const slug of publishedPosts) expect(files).toContain(`blog/${slug}.html`)
-    expect(files).not.toContain(`blog/${draftPosts[0]}.html`)
+    for (const slug of draftPosts) expect(files).not.toContain(`blog/${slug}.html`)
     const index = await readText(root, 'blog.html')
     for (const slug of publishedPosts) expect(index).toContain(`href="/blog/${slug}"`)
-    expect(index).not.toContain(draftPosts[0] ?? '')
+    for (const slug of draftPosts) expect(index).not.toContain(slug)
     expect(itemsIn(await readText(root, 'blog/rss.xml'))).toBe(publishedPosts.length)
     expect(await readText(root, 'index.html')).toContain('href="/blog"')
   })
@@ -147,5 +148,84 @@ describe.each([
     expect(sources.length).toBeGreaterThan(0)
     for (const slug of sources) expect(slug).toMatch(slugShape)
     expect(builtSlugs(await listFiles(outputRoot(output)))).toEqual(sources)
+  })
+})
+
+/** A post from this day on is held to the article reference (.claude/skills/basalt-site/references/article.md). */
+const articleReferenceDay = '2026-12-14'
+const blogDir = join(import.meta.dir, '..', 'src', 'content', 'blog')
+
+const wordsOf = (text: string) =>
+  text.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length
+
+/** The prose of a built post: its lead, paragraphs and list items, with no table, caption, quote or frame part. */
+const proseWords = (html: string) =>
+  [...html.matchAll(/<(p|li)(?: data-lead="")?>([\s\S]*?)<\/\1>/g)]
+    .map((match) => match[2]?.replace(/<[^>]*>/g, ' ') ?? '')
+    .reduce((sum, text) => sum + wordsOf(text), 0)
+
+/** The post's own body: from its prose container to the questions (else the frame's related list). */
+function bodyOf(html: string): string {
+  const start = html.indexOf('data-slot="prose"')
+  const end = [html.indexOf('<h2>Questions'), html.indexOf('data-slot="article-related"')].find(
+    (index) => index > start,
+  )
+  return html.slice(start, end ?? html.length)
+}
+
+/** The posts at or after the reference day, read from their source: slug, title and the number of questions. */
+async function referencePosts(): Promise<{ slug: string; title: string; questions: number }[]> {
+  const posts = []
+  for (const name of (await readdir(blogDir)).toSorted()) {
+    if (!/^[^_].*\.mdx?$/.test(name)) continue
+    const front = (await readFile(join(blogDir, name), 'utf8')).split('---')[1] ?? ''
+    if ((/^published: (\S+)/m.exec(front)?.[1] ?? '') < articleReferenceDay) continue
+    const title = /^title: (.*)$/m.exec(front)?.[1]?.replace(/^"|"$/g, '') ?? ''
+    posts.push({
+      slug: name.replace(/\.mdx?$/, ''),
+      title,
+      questions: (front.match(/^ {2}- question:/gm) ?? []).length,
+    })
+  }
+  return posts
+}
+
+describe('posts written to the article reference', () => {
+  const root = outputRoot('beta')
+
+  test('there is at least one', async () => {
+    expect((await referencePosts()).length).toBeGreaterThan(0)
+  })
+
+  test('each has a title of at most 10 words and three or four questions', async () => {
+    for (const post of await referencePosts()) {
+      expect(wordsOf(post.title), post.slug).toBeLessThanOrEqual(10)
+      expect(post.questions, post.slug).toBeGreaterThanOrEqual(3)
+      expect(post.questions, post.slug).toBeLessThanOrEqual(4)
+    }
+  })
+
+  test('each h2 is at most 6 words and holds a visual, and no section runs past 150 words', async () => {
+    for (const post of await referencePosts()) {
+      const html = await readText(root, `blog/${post.slug}.html`)
+      const sections = bodyOf(html).split(/<h2[\s>]/)
+      expect(sections.length, post.slug).toBeGreaterThan(4)
+      for (const section of sections.slice(1)) {
+        const heading = /^[^>]*>([\s\S]*?)<\/h2>/.exec(section)?.[1]?.replace(/<[^>]*>/g, '') ?? ''
+        // A visual is a table, svg, img, figure or a basalt-ui part (data-slot); the frame's own action is none.
+        const visual = /<table|<svg|<img|<figure|data-slot="(?!article-action)/.test(section)
+        expect(wordsOf(heading), `${post.slug}: ${heading}`).toBeLessThanOrEqual(6)
+        expect(visual, `${post.slug}: no visual under "${heading}"`).toBe(true)
+        expect(proseWords(section), `${post.slug}: ${heading}`).toBeLessThanOrEqual(150)
+      }
+    }
+  })
+
+  test('each has 600 to 900 words of prose', async () => {
+    for (const post of await referencePosts()) {
+      const words = proseWords(bodyOf(await readText(root, `blog/${post.slug}.html`)))
+      expect(words, post.slug).toBeGreaterThanOrEqual(600)
+      expect(words, post.slug).toBeLessThanOrEqual(900)
+    }
   })
 })
