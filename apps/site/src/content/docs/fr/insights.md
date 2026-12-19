@@ -24,12 +24,12 @@ Le panneau s’ouvre sur quatre chiffres :
 | Temps jusqu’à la révélation | Le temps médian entre le début d’un tour et sa révélation |
 | Tours | Tous les tours révélés, et en combien de séances |
 
-**Cartes, historique et participation** montre le reste :
+**Cartes, historique et participants** montre le reste :
 
 | Chiffre | Ce qu’il compte |
 |-|-|
-| Fréquence de victoire de chaque carte | Les valeurs finales des sujets décidés |
+| Victoires par carte | Les valeurs finales des sujets décidés |
 | Tours par séance | Les tours révélés chaque jour |
 | Votes par tour | Le nombre moyen de votes |
 | Spectateurs par tour | Le nombre moyen de spectateurs |
-| Temps total jusqu’à la révélation | Le temps de tous les tours additionné |
+| Temps total avant révélation | Le temps de tous les tours additionné |

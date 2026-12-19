@@ -24,12 +24,12 @@ Oben stehen vier Kennzahlen:
 | Zeit bis zur Aufdeckung | Die Median-Zeit vom Start einer Runde bis zum Aufdecken |
 | Runden | Jede aufgedeckte Runde und in wie vielen Sitzungen |
 
-**Karten, Verlauf und Teilnahme** zeigt den Rest:
+**Karten, Verlauf und Personen** zeigt den Rest:
 
 | Kennzahl | Was sie zählt |
 |-|-|
-| Wie oft jede Karte gewinnt | Die Endwerte der entschiedenen Themen |
+| Siege pro Karte | Die Endwerte der entschiedenen Themen |
 | Runden pro Sitzung | Aufgedeckte Runden an jedem Tag |
 | Stimmen pro Runde | Die durchschnittliche Zahl der Stimmen |
 | Zuschauer pro Runde | Die durchschnittliche Zahl der Zuschauer |
-| Zeit bis zur Aufdeckung insgesamt | Die Zeit aller Runden zusammen |
+| Gesamte Zeit bis zur Aufdeckung | Die Zeit aller Runden zusammen |

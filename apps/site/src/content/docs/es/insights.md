@@ -24,11 +24,11 @@ El panel empieza con cuatro cifras:
 | Tiempo hasta revelar | El tiempo mediano desde el inicio de una ronda hasta su revelación |
 | Rondas | Todas las rondas reveladas y en cuántas sesiones |
 
-**Cartas, historial y participación** muestra el resto:
+**Cartas, historial y personas** muestra el resto:
 
 | Cifra | Qué cuenta |
 |-|-|
-| Cuántas veces gana cada carta | Los valores finales de los temas decididos |
+| Victorias por carta | Los valores finales de los temas decididos |
 | Rondas por sesión | Las rondas reveladas de cada día |
 | Votos por ronda | El número medio de votos |
 | Espectadores por ronda | El número medio de espectadores |

@@ -24,11 +24,11 @@ O painel abre com quatro números:
 | Tempo até revelar | O tempo mediano do início de uma rodada até a revelação |
 | Rodadas | Todas as rodadas reveladas e em quantas sessões |
 
-**Cartas, histórico e participação** mostra o restante:
+**Cartas, histórico e participantes** mostra o restante:
 
 | Número | O que conta |
 |-|-|
-| Quantas vezes cada carta vence | Os valores finais dos tópicos decididos |
+| Vitórias por carta | Os valores finais dos tópicos decididos |
 | Rodadas por sessão | Rodadas reveladas em cada dia |
 | Votos por rodada | O número médio de votos |
 | Espectadores por rodada | O número médio de espectadores |

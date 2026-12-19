@@ -27,4 +27,4 @@ A partir daí:
 
 <figure><img src="/docs/img/invite-locked.webp" alt="O painel de convite de uma sala bloqueada: o link terminando com a senha, o botão Compartilhar link e a senha para ditar" width="1280" height="800" loading="lazy" /></figure>
 
-Para trocar a senha ou usar **Desbloquear a sala**, volte às configurações. Ative **Os demais entram de novo com a nova senha** para deixar de fora quem tinha a antiga.
+Para trocar a senha ou usar **Desbloquear a sala**, volte às configurações. Ative **Os outros digitam o código de novo** para deixar de fora quem tinha a antiga.
