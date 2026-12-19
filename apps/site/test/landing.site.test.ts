@@ -6,9 +6,10 @@
  * e2e/site/landing.e2e.ts.
  */
 import { describe, expect, test } from 'bun:test'
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { LANDING_LANGUAGES } from '../src/data/landing-languages.ts'
+import { landingStrings } from '../src/strings.landing.ts'
 import { landing } from '../src/strings.landing.en.ts'
 import { islands, outputRoot, readText, realOutputs } from './output.ts'
 
@@ -95,6 +96,19 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
     expect(html).toMatch(/<form[^>]*action="\/room"[^>]*>[\s\S]*name="join"/)
     expect(html).toContain(`href="${landing.back.href}"`)
     expect(textOf(html)).toContain(landing.join.label)
+  })
+
+  test('the hero has one pause control, pressed off, labelled in every built language', async () => {
+    const html = await readText(outputRoot(output), 'index.html')
+    const controls = html.match(/<button[^>]*data-motion-toggle[^>]*>/g) ?? []
+    expect(controls).toHaveLength(1)
+    expect(controls[0]).toContain('aria-pressed="false"')
+    expect(html).toContain(landing.motion.pause)
+    for (const { locale } of LANDING_LANGUAGES) {
+      if (locale === 'en' || !existsSync(join(outputRoot(output), `${locale}.html`))) continue
+      const page = await readText(outputRoot(output), `${locale}.html`)
+      expect(page).toContain(landingStrings[locale].landing.motion.pause)
+    }
   })
 
   test('the games, the result shot and the bento light are islands that wait, their HTML the table', async () => {

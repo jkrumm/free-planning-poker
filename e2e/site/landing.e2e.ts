@@ -172,6 +172,28 @@ test.describe('motion', () => {
   })
 })
 
+test.describe('pause motion', () => {
+  test('a click stops the loops below the stage, and a second click starts them again', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await serve(page, away)
+    await page.goto(`${origin}/`)
+    const toggle = page.locator('[data-motion-toggle]')
+    const chip = page.locator('[aria-labelledby="hero-title"] > [aria-hidden="true"] > span')
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    await expect(chip).not.toHaveCSS('animation-name', 'none')
+    await toggle.click()
+    await expect(page.locator('main')).toHaveAttribute('data-motion', 'reduced')
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    await expect(chip).toHaveCSS('animation-name', 'none')
+    await toggle.click()
+    await expect(page.locator('main')).not.toHaveAttribute('data-motion', 'reduced')
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    await expect(chip).not.toHaveCSS('animation-name', 'none')
+  })
+})
+
 test.describe('Join a room', () => {
   const cases = [
     [
