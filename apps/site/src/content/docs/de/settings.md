@@ -22,7 +22,7 @@ Die Einstellungen stehen in drei Gruppen. Jede beginnt mit dem, was du oft brauc
 | Einstellung | Auswahl |
 |-|-|
 | Kartensatz | Fibonacci (Standard), modifizierte Fibonacci, T-Shirt-Größen, Zweierpotenzen oder dein eigener |
-| Automatisch aufdecken | Standardmäßig aus; wartet 0, 1, 3, 5 oder 10 Sekunden |
+| Automatisch aufdecken, wenn alle abgestimmt haben | Standardmäßig aus; wartet 0, 1, 3, 5 oder 10 Sekunden |
 | Rundentimer | Aus, 30, 60 oder 120 Sekunden, ab der nächsten Runde |
 | Reaktionen | Ob Plätze Emojis werfen dürfen |
 

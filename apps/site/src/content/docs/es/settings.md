@@ -22,7 +22,7 @@ Los ajustes se dividen en tres grupos. Cada uno abre con lo que necesitas a menu
 | Ajuste | Opciones |
 |-|-|
 | Baraja | Fibonacci (predeterminada), Fibonacci modificada, tallas de camiseta, potencias de dos o la tuya |
-| Revelación automática | Desactivada por defecto; espera 0, 1, 3, 5 o 10 segundos |
+| Revelar al votar todos | Desactivada por defecto; espera 0, 1, 3, 5 o 10 segundos |
 | Temporizador de ronda | Desactivado, 30, 60 o 120 segundos, desde la próxima ronda |
 | Reacciones | Si los asientos pueden lanzar emojis |
 
