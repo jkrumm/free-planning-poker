@@ -17,6 +17,15 @@ ship:
 checks: { fast: make check-fast, full: make check, ci: true }
 budgets:
   fast: 80s # docs/development.md Budgets: 45 ms per unit test warm on the mini, here at 1,700 tests; raise it with the suite
+# The weekly hygiene pass judges tracked Markdown; these pages also make claims about the code: the landing and the docs.
+hygiene:
+  pages:
+    - { glob: 'apps/site/src/pages/index.astro' } # the landing page
+    - { glob: 'apps/site/src/components/landing/page.astro' } # the landing page's body
+    - { glob: 'apps/site/src/strings.landing.en.ts' } # the landing page's English words
+    - { glob: 'apps/site/src/pages/docs/*.astro' } # the docs page (*: the brackets of [...slug] are a glob class)
+    - { glob: 'apps/site/src/pages/*/docs/*.astro' } # the docs page under a language prefix
+    - { glob: 'apps/site/src/components/docs/index-page.astro' } # the docs index
 steps:
   # The marketing site: builds production, beta and the fixture content with Astro on Bun, then tests the output (lane site in .github/lanes).
   # Not remote yet: the step image is unproven for Astro 7; add remote: true once a run there is green.
