@@ -1,0 +1,111 @@
+{
+  "read": "2026-12-19",
+  "cards": [
+    {
+      "card": "A ? card",
+      "says": "I do not understand this well enough to estimate.",
+      "next": "Ask what is missing. If it stays open, record the question and leave the story unestimated.",
+      "url": "https://www.mountaingoatsoftware.com/agile/story-points/planning-poker"
+    },
+    {
+      "card": "A very large card",
+      "says": "Too big to estimate usefully right now.",
+      "next": "Split it, run a spike, or wait until the product owner has clarified the scope.",
+      "url": "https://www.mountaingoatsoftware.com/agile/story-points/planning-poker"
+    },
+    {
+      "card": "Cards far apart",
+      "says": "The team may be voting on different stories.",
+      "next": "Send it back and split by cause or by scope.",
+      "url": "https://www.teamretro.com/guides/agile-estimation-guide/splitting-user-stories/"
+    }
+  ],
+  "unknowns": [
+    {
+      "unknown": "The goal, the scope or the assumptions",
+      "fix": "Ask the product owner to decide, or refine the story.",
+      "url": "https://www.mountaingoatsoftware.com/agile/story-points/common-story-point-problems"
+    },
+    {
+      "unknown": "What done means",
+      "fix": "Ask what must be true for the story to count as complete, and write it down.",
+      "url": "https://www.mountaingoatsoftware.com/agile/story-points/common-story-point-problems"
+    },
+    {
+      "unknown": "The scope: it hides several outcomes",
+      "fix": "Split it into vertical slices.",
+      "url": "https://www.teamretro.com/guides/agile-estimation-guide/splitting-user-stories/"
+    },
+    {
+      "unknown": "The cause or the size: nobody has done this before",
+      "fix": "Run a time-boxed spike, then estimate the real story.",
+      "url": "https://www.teamretro.com/guides/agile-estimation-guide/splitting-user-stories/"
+    }
+  ],
+  "spike": {
+    "rows": [
+      {
+        "label": "A question",
+        "text": "The one thing the team does not know. No question means it is an unestimated story with extra steps.",
+        "url": "https://www.teamretro.com/guides/agile-estimation-guide/splitting-user-stories/"
+      },
+      {
+        "label": "A clock",
+        "text": "A fixed number of hours. When it runs out someone decides, and the decision may be more hours.",
+        "url": "https://www.mountaingoatsoftware.com/agile/what-are-agile-spikes"
+      },
+      {
+        "label": "A deliverable",
+        "text": "Knowledge: a note, a prototype, a recommendation or a measurement. Not the shipped feature.",
+        "url": "https://www.teamretro.com/guides/agile-estimation-guide/splitting-user-stories/"
+      }
+    ]
+  },
+  "rough": {
+    "rows": [
+      {
+        "when": "Ordering a roadmap or a backlog",
+        "fine": "A large, rough number is enough.",
+        "url": "https://www.mountaingoatsoftware.com/agile/story-points/common-story-point-problems"
+      },
+      {
+        "when": "Work for the next sprint",
+        "fine": "Clear the story first; a rough number does not replace that.",
+        "url": "https://www.mountaingoatsoftware.com/agile/story-points/common-story-point-problems"
+      },
+      {
+        "when": "Everyday, garden-variety uncertainty",
+        "fine": "Vote and go on. A spike is for extreme uncertainty only.",
+        "url": "https://www.mountaingoatsoftware.com/agile/what-are-agile-spikes"
+      }
+    ],
+    "cone": {
+      "low": 0.25,
+      "high": 4,
+      "label": "McConnell, The Cone of Uncertainty (2010)",
+      "url": "https://www.construx.com/wp-content/uploads/2019/02/CxWhitePaper_ConeOfUncertainty.pdf"
+    }
+  },
+  "sources": [
+    {
+      "label": "Mountain Goat Software: Common story point problems (updated 2026-08-05)",
+      "url": "https://www.mountaingoatsoftware.com/agile/story-points/common-story-point-problems"
+    },
+    {
+      "label": "Mountain Goat Software: Planning poker (updated 2026-08-10)",
+      "url": "https://www.mountaingoatsoftware.com/agile/story-points/planning-poker"
+    },
+    {
+      "label": "Mountain Goat Software: Agile spikes (updated 2024-08-06)",
+      "url": "https://www.mountaingoatsoftware.com/agile/what-are-agile-spikes"
+    },
+    {
+      "label": "TeamRetro: Splitting user stories that won't fit a sprint",
+      "url": "https://www.teamretro.com/guides/agile-estimation-guide/splitting-user-stories/"
+    },
+    {
+      "label": "McConnell: The Cone of Uncertainty (2010)",
+      "url": "https://www.construx.com/wp-content/uploads/2019/02/CxWhitePaper_ConeOfUncertainty.pdf"
+    }
+  ]
+}
