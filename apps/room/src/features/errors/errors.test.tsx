@@ -110,10 +110,10 @@ test('a basalt-ui part renders in the plain room: the error screen names itself 
         </AppEnvProvider>,
       )
     })
-    expect(container.textContent).toContain('Something went wrong')
+    expect(container.textContent).toContain('Page did not load')
     // basalt-ui's page bar names the screen once, its empty state carries the retry; both are found by data-slot, never by class.
     expect(container.querySelector('[data-slot="page-bar"] h1')?.textContent).toBe(
-      'Something went wrong',
+      'Page did not load',
     )
     expect(container.querySelector('[data-slot="empty-state-action"]')?.textContent).toBe(
       'Try again',

@@ -107,6 +107,10 @@ msgstr "房间"
 msgid "Votes per card"
 msgstr "每张牌的票数"
 
+#: ../../apps/room/src/shell/bar.tsx
+msgid "Saved on this device only"
+msgstr "仅保存在此设备上"
+
 #: ../../apps/room/src/table-entry.ts
 msgid "Take back my vote"
 msgstr "撤回我的投票"
@@ -157,10 +161,6 @@ msgstr "{count} × {label}"
 msgid "Become a spectator"
 msgstr "改为观众"
 
-#: ../../apps/room/src/shell/bar.tsx
-msgid "All the rooms on this device"
-msgstr "此设备上的所有房间"
-
 #: ../../apps/room/src/shell/status.tsx
 msgid "Reconnecting"
 msgstr "重新连接中"
@@ -184,6 +184,10 @@ msgstr "帮助"
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "Change name"
 msgstr "修改名字"
+
+#: ../../apps/room/src/components/route-error.tsx
+msgid "Page did not load"
+msgstr "页面未能加载"
 
 #: ../../apps/room/src/shell/bar.tsx
 msgid "Shortcuts"
@@ -438,13 +442,13 @@ msgstr "服务器正在重启"
 msgid "Decided"
 msgstr "已决定"
 
+#: ../../apps/room/src/components/route-error.tsx
+msgid "This page did not load. Try again."
+msgstr "此页面未能加载。请重试。"
+
 #: ../../apps/room/src/shell/phone-frame.tsx
 msgid "People: {present}/{seated}"
 msgstr "成员：{present}/{seated}"
-
-#: ../../apps/room/src/components/route-error.tsx
-msgid "Something went wrong"
-msgstr "出错了"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Suggested"
@@ -469,10 +473,6 @@ msgstr "你的个人资料"
 #: ../../apps/room/src/shell/bar.tsx
 msgid "Your rooms"
 msgstr "你的房间"
-
-#: ../../apps/room/src/components/route-error.tsx
-msgid "Something went wrong loading this page. Try again."
-msgstr "加载此页面时出错。请重试。"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "This page is out of date"

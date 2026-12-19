@@ -107,6 +107,10 @@ msgstr "Sala"
 msgid "Votes per card"
 msgstr "Votos por carta"
 
+#: ../../apps/room/src/shell/bar.tsx
+msgid "Saved on this device only"
+msgstr "Salvo somente neste dispositivo"
+
 #: ../../apps/room/src/table-entry.ts
 msgid "Take back my vote"
 msgstr "Retirar meu voto"
@@ -157,10 +161,6 @@ msgstr "{count} × {label}"
 msgid "Become a spectator"
 msgstr "Virar espectador"
 
-#: ../../apps/room/src/shell/bar.tsx
-msgid "All the rooms on this device"
-msgstr "Todas as salas deste dispositivo"
-
 #: ../../apps/room/src/shell/status.tsx
 msgid "Reconnecting"
 msgstr "Reconectando"
@@ -184,6 +184,10 @@ msgstr "Ajuda"
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "Change name"
 msgstr "Mudar nome"
+
+#: ../../apps/room/src/components/route-error.tsx
+msgid "Page did not load"
+msgstr "A página não carregou"
 
 #: ../../apps/room/src/shell/bar.tsx
 msgid "Shortcuts"
@@ -438,13 +442,13 @@ msgstr "O servidor está reiniciando"
 msgid "Decided"
 msgstr "Decidido"
 
+#: ../../apps/room/src/components/route-error.tsx
+msgid "This page did not load. Try again."
+msgstr "Esta página não carregou. Tente novamente."
+
 #: ../../apps/room/src/shell/phone-frame.tsx
 msgid "People: {present}/{seated}"
 msgstr "Pessoas: {present}/{seated}"
-
-#: ../../apps/room/src/components/route-error.tsx
-msgid "Something went wrong"
-msgstr "Algo deu errado"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Suggested"
@@ -469,10 +473,6 @@ msgstr "Seu perfil"
 #: ../../apps/room/src/shell/bar.tsx
 msgid "Your rooms"
 msgstr "Suas salas"
-
-#: ../../apps/room/src/components/route-error.tsx
-msgid "Something went wrong loading this page. Try again."
-msgstr "Algo deu errado ao carregar esta página. Tente de novo."
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "This page is out of date"

@@ -28,16 +28,16 @@ msgid "Rounds"
 msgstr "Runden"
 
 #: ../../apps/room/src/features/insights/cards.tsx
-msgid "The final value of each decided topic"
-msgstr "Der Endwert jedes entschiedenen Themas"
-
-#: ../../apps/room/src/features/insights/cards.tsx
 msgid "Time to reveal in all"
 msgstr "Zeit bis zur Aufdeckung insgesamt"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Rounds per session"
 msgstr "Runden pro Sitzung"
+
+#: ../../apps/room/src/features/insights/cards.tsx
+msgid "Final value per decided topic"
+msgstr "Endwert je entschiedenem Thema"
 
 #. placeholder {0}: figures.sessions.length
 #: ../../apps/room/src/features/insights/cards.tsx

@@ -217,7 +217,6 @@ function SessionsCard(props: { readonly figures: Figures }) {
   return (
     <ChartCard
       title={t`Rounds per session`}
-      subtitle={t`One session is one day.`}
       chart={linesOf({
         label: t`Rounds per session`,
         name: t`Rounds`,
@@ -318,7 +317,7 @@ function WinsCard(props: { readonly figures: Figures }) {
   return (
     <ChartCard
       title={t`How often each card wins`}
-      subtitle={t`The final value of each decided topic`}
+      subtitle={t`Final value per decided topic`}
       phase="ready"
       empty={
         wins.length === 0

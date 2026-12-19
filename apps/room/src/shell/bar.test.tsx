@@ -86,9 +86,9 @@ describe("the room's bar (docs/v9/UX.md, The frame and its look)", () => {
     const { ann } = await open('192.0.2.201')
     jest.useFakeTimers()
     for (const [id, tip] of [
-      ['home', ['Your rooms', 'All the rooms on this device', '']],
+      ['home', ['Your rooms', 'Saved on this device only', '']],
       ['invite', ['Invite', 'Copy the link to this room', '']],
-      ['switcher', ['Switch room', 'Jump to another room of this device', '']],
+      ['switcher', ['Switch room', undefined, '']],
       ['help', ['Help', 'Shortcuts and feedback', '?']],
     ] as const) {
       await point(ann.byId(id), 'pointerover')
