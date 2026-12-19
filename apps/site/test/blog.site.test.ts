@@ -15,6 +15,7 @@ const betaPosts = [
   'how-long-should-a-planning-poker-round-take',
   'how-to-estimate-a-story-you-do-not-understand',
   'is-agile-dead',
+  'story-points-vs-hours',
   'team-never-agrees-on-an-estimate',
   'what-is-new-in-9-0-0',
   'why-still-estimate',
@@ -91,6 +92,7 @@ describe('real content', () => {
     'estimate-jira-tickets-with-planning-poker',
     'how-to-estimate-a-story-you-do-not-understand',
     'why-still-estimate',
+    'story-points-vs-hours',
   ]
 
   test('production has the published posts, their index entries and feed items, and no draft', async () => {
