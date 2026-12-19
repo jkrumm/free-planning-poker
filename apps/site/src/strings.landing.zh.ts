@@ -95,6 +95,7 @@ export const chromeZh: ChromeStrings = {
 export const landingZh: LandingWords = {
   description:
     '面向敏捷团队的免费规划扑克：开房间、发链接、暗中投票、一起亮牌。无需账号，轮数不限，开源。',
+  motion: { pause: '暂停动效', play: '播放动效' },
   hero: {
     title: 'Free Planning Poker',
     text: '几秒钟内和团队估算故事点。无需注册，没有广告，开源。',

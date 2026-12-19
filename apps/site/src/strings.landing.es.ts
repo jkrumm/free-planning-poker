@@ -95,6 +95,7 @@ export const chromeEs: ChromeStrings = {
 export const landingEs: LandingWords = {
   description:
     'Planning poker gratis para equipos ágiles: abre una sala, comparte el enlace, vota en secreto y revela a la vez. Sin cuenta, sin límite de rondas y de código abierto.',
+  motion: { pause: 'Pausar el movimiento', play: 'Reanudar el movimiento' },
   hero: {
     title: 'Free Planning Poker',
     text: 'Estima puntos de historia con tu equipo en segundos. Sin registro, sin anuncios y de código abierto.',

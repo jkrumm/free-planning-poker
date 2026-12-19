@@ -979,3 +979,14 @@
     animation: sweep calc(var(--basalt-dur-slow) * 10) var(--basalt-ease) infinite;
   }
 }
+
+/* The pause control: a visitor who asked for reduced motion has no loops to pause, so the control is not offered. */
+.motion[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion {
+    display: none;
+  }
+}

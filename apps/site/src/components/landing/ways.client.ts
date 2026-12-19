@@ -101,6 +101,27 @@ function wireBack(page: Document) {
   for (const shown of page.querySelectorAll<HTMLElement>('[data-back-rooms]')) shown.hidden = false
 }
 
+/**
+ * The pause control in the hero: a click sets `data-motion="reduced"` on the page's `main`, which stops the CSS loops
+ * below it. It stores nothing and stays hidden until this script runs, so a page without JavaScript shows none.
+ */
+function wireMotion(page: Document) {
+  const toggle = page.querySelector<HTMLButtonElement>('[data-motion-toggle]')
+  const main = page.querySelector('main')
+  if (!toggle || !main) return
+  const pause = toggle.textContent ?? ''
+  const play = toggle.dataset['play'] ?? ''
+  toggle.hidden = false
+  toggle.addEventListener('click', () => {
+    const paused = toggle.getAttribute('aria-pressed') !== 'true'
+    if (paused) main.setAttribute('data-motion', 'reduced')
+    else main.removeAttribute('data-motion')
+    toggle.setAttribute('aria-pressed', String(paused))
+    toggle.textContent = paused ? play : pause
+  })
+}
+
 wireStart(document)
 wireJoin(document)
 wireBack(document)
+wireMotion(document)

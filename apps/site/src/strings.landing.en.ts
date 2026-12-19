@@ -7,6 +7,7 @@ import type { Words } from './strings.words.ts'
 export const landing = {
   description:
     'Free planning poker for agile teams: open a room, share the link, vote in secret and reveal together. No account, no cap on rounds, open source.',
+  motion: { pause: 'Pause motion', play: 'Play motion' },
   hero: {
     title: 'Free Planning Poker',
     text: 'Estimate story points with your team in seconds. No sign-up, no ads, open source.',

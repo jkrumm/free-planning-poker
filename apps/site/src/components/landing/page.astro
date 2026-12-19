@@ -110,6 +110,14 @@ const DECK = ['1', '2', '3', '5', '8', '13', '21', '?'] as const
           <p id="join-error" class={s.error} role="alert" data-join-error hidden>{words.join.invalid}</p>
           <p id="join-hint" class={s.hint}>{words.join.hint}</p>
         </details>
+        <button
+          type="button"
+          class={`${buttonVariants({ variant: 'secondary', size: 'md' })} ${h.motion}`}
+          aria-pressed="false"
+          data-motion-toggle
+          data-play={words.motion.play}
+          hidden
+        >{words.motion.pause}</button>
       </div>
       <nav class={s.back} data-back data-back-rooms hidden aria-label={words.back.heading}>
         <h2 class={s.backHeading}>{words.back.heading}</h2>
