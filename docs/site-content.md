@@ -12,7 +12,7 @@ Read on reach from `apps/site/AGENTS.md`: the rules for the site's comparisons, 
 
 ## The guides
 
-`src/content/pillar/guide.md` is the one entry of the `pillar` collection, read through `pillarEntry`; `guide.astro` keeps v1's anchor `master-the-art-of-planning-poker`. Cluster pages are drafts, `src/content/guides/<slug>.md` at `/guides/<slug>`; the slugs are `guideClusters`, and renaming one loses links. Pages link each other through `visibleEntry`, never in a Markdown body; `guide.astro` lists the glossary terms under the text. A cluster page asks its question in the title, follows `docs/v9/UX.md` and dates its sources.
+`src/content/pillar/guide.md` is the one entry of the `pillar` collection, read through `pillarEntry`; `guide.astro` keeps v1's anchor `master-the-art-of-planning-poker`. Cluster pages are drafts, `src/content/guides/<slug>.md` at `/guides/<slug>`; the slugs are `guideClusters`, and renaming one loses links. Pages link each other through `visibleEntry`, never in a Markdown body; `guide.astro` lists the glossary terms under the text. A cluster page follows `docs/v9/UX.md` and dates its sources.
 
 ## Documentation (`src/content/docs`)
 
