@@ -22,7 +22,7 @@ Les réglages sont en trois groupes. Chacun s’ouvre sur ce dont vous avez souv
 | Réglage | Choix |
 |-|-|
 | Jeu de cartes | Fibonacci (par défaut), Fibonacci modifiée, tailles de T-shirt, puissances de deux ou les vôtres |
-| Révélation automatique | Désactivée par défaut ; attend 0, 1, 3, 5 ou 10 secondes |
+| Révéler quand tous ont voté | Désactivée par défaut ; attend 0, 1, 3, 5 ou 10 secondes |
 | Minuteur de tour | Désactivé, 30, 60 ou 120 secondes, à partir du tour suivant |
 | Réactions | Autoriser ou non les emojis entre participants |
 
