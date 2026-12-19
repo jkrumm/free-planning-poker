@@ -28,16 +28,16 @@ msgid "Rounds"
 msgstr "轮次"
 
 #: ../../apps/room/src/features/insights/cards.tsx
-msgid "The final value of each decided topic"
-msgstr "每个已决定议题的最终值"
-
-#: ../../apps/room/src/features/insights/cards.tsx
 msgid "Time to reveal in all"
 msgstr "亮牌前总用时"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Rounds per session"
 msgstr "每场轮数"
+
+#: ../../apps/room/src/features/insights/cards.tsx
+msgid "Final value per decided topic"
+msgstr "每个已决定主题的最终值"
 
 #. placeholder {0}: figures.sessions.length
 #: ../../apps/room/src/features/insights/cards.tsx

@@ -16,7 +16,7 @@ export function Switcher() {
   const { slug, view } = useRoomContext()
   const [open, setOpen] = useState(false)
   return (
-    <RichTooltip title={t`Switch room`} description={t`Jump to another room of this device`}>
+    <RichTooltip title={t`Switch room`}>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           render={

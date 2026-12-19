@@ -16,9 +16,9 @@ export function RouteError({ reset }: { readonly reset: () => void }) {
   }
   return (
     <Page>
-      <PageBar title={t`Something went wrong`} />
+      <PageBar title={t`Page did not load`} />
       <EmptyState
-        cause={t`Something went wrong loading this page. Try again.`}
+        cause={t`This page did not load. Try again.`}
         action={{ label: t`Try again`, onClick: retry }}
       />
     </Page>

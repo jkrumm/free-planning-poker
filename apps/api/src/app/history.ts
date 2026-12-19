@@ -1,6 +1,6 @@
 /**
  * A room's stored history as the result contract (docs/v9/ARCHITECTURE.md, Built for what comes next): each round and
- * each decided topic is assembled by room-core's builders from the counts stored with it, and the summary is
+ * each topic once decided is assembled by room-core's builders from the counts stored with it, and the summary is
  * computed from that. Nothing here names a participant or a seat: a round holds counts per card, and the votes are
  * never read.
  */

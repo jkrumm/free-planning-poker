@@ -23,7 +23,7 @@ export function HomeButton() {
   const { t } = useLingui()
   const leaveForHome = useMaybeRoomContext()?.leaveForHome ?? null
   return (
-    <RichTooltip title={t`Your rooms`} description={t`All the rooms on this device`}>
+    <RichTooltip title={t`Your rooms`} description={t`Saved on this device only`}>
       <Button
         shape="icon"
         variant="ghost"
