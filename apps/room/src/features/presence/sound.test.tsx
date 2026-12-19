@@ -4,7 +4,7 @@
  */
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, jest, test } from 'bun:test'
 import { act } from 'react'
-import { registerDom, unregisterDom } from '@fpp/test-kit/dom'
+import { registerDom, unregisterDom, useFakeTimers } from '@fpp/test-kit/dom'
 
 registerDom()
 const { ADDRESS, createWorld, joinGuest, openSeat } = await import('../../../test/harness.tsx')
@@ -43,7 +43,7 @@ class FakeAudio {
 const BLOCK = 40
 const opened: { unmount: () => Promise<void> }[] = []
 beforeEach(() => {
-  jest.useFakeTimers()
+  useFakeTimers()
   played.length = 0
   contexts.length = 0
   // The sample's bytes are its name, so a started source says which file it holds.
