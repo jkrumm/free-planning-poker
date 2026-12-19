@@ -1,3 +1,3 @@
 kind: Changed
-body: The room's tooltips and page errors say less and plainer. The rooms button reads "Saved on this device only", a page that fails to load says "Page did not load", and the translations follow in all six languages.
+body: The room says less and plainer. The rooms button reads "Saved on this device only", the room switcher and the rounds-per-session chart lose a line that repeated their label, the winning-cards subtitle reads "Final value per decided topic", and a page that fails to load says "Page did not load". All six languages follow.
 time: 2026-12-19T14:30:00.000+01:00
