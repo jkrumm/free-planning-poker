@@ -72,6 +72,7 @@
         "DialogDescription": "div",
         "DialogTitle": "div",
         "DialogTrigger": "DialogTrigger",
+        "DocumentTabs": "div",
         "EntityChip": "div",
         "EntityTitle": "div",
         "Field": "div",
@@ -112,10 +113,12 @@
         "QuickPicks": "div",
         "Radio": "Radio",
         "RadioGroup": "div",
+        "RecentList": "div",
         "RemotePad": "div",
         "ResizableHandle": "ResizableHandle",
         "ResizablePanel": "div",
         "ResizablePanelGroup": "div",
+        "RevisionList": "div",
         "RichTooltip": "div",
         "Ring": "div",
         "ScrollArea": "div",
@@ -205,6 +208,7 @@
     "basalt/inert-control": "off",
     "basalt/native-title": "off",
     "basalt/site-copy": "off",
+    "basalt/app-copy": "off",
     "shadcn/no-raw-colors": "off",
     "shadcn/no-arbitrary-values": "off",
     "shadcn/no-unknown-classes": "off",
@@ -267,6 +271,7 @@
         "basalt/inert-control": "warn",
         "basalt/native-title": "warn",
         "basalt/site-copy": "off",
+        "basalt/app-copy": "warn",
         "shadcn/no-raw-colors": [
           "error",
           {
@@ -1707,6 +1712,7 @@
         "basalt/inert-control": "warn",
         "basalt/native-title": "warn",
         "basalt/site-copy": "error",
+        "basalt/app-copy": "off",
         "shadcn/no-raw-colors": [
           "error",
           {
@@ -2012,6 +2018,7 @@
         "basalt/inert-control": "off",
         "basalt/native-title": "off",
         "basalt/site-copy": "off",
+        "basalt/app-copy": "off",
         "shadcn/no-raw-colors": "off",
         "shadcn/no-arbitrary-values": "off",
         "shadcn/no-unknown-classes": "off",
@@ -2065,6 +2072,7 @@
         "basalt/inert-control": "warn",
         "basalt/native-title": "warn",
         "basalt/site-copy": "off",
+        "basalt/app-copy": "off",
         "shadcn/no-raw-colors": [
           "error",
           {

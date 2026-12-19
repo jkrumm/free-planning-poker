@@ -16,15 +16,15 @@ What basalt-ui does not ship, and what to build in its place. Take the fallback 
 
 ## Tables and planning
 
-| Missing                                                   | Build instead                                                                                                                        |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Spreadsheet editing (range selection, fill handle, paste) | Row edit in the table's `detail`; one inline `c.select`                                                                              |
-| A filter rule builder with and/or groups                  | One control per field in a [FilterSet](node_modules/basalt-ui/docs/filter-set.md), named views for the common combinations           |
-| Row drag in the table layout                              | The board layout, or [SortableList](node_modules/basalt-ui/docs/sortable-list.md)                                                    |
-| Tile counts that follow the table's header filters        | Filter by the page's own controls and count with `facetCounts` over the rows they keep; leave that column's header filter off        |
-| Gantt, resource timeline                                  | An [IntervalTrack](node_modules/basalt-ui/docs/interval-track.md) of spans, or a [Schedule](node_modules/basalt-ui/docs/schedule.md) |
-| A dated axis under your own cards                         | [dated-axis](node_modules/basalt-ui/docs/recipes/dated-axis.md); points and labels alone are an IntervalTrack                        |
-| Whiteboard, free nodes                                    | Not planned. A [FlowCanvas](node_modules/basalt-ui/docs/flow-canvas.md) places stages in columns                                     |
+| Missing                                                   | Build instead                                                                                                                                                                           |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spreadsheet editing (range selection, fill handle, paste) | Row edit in the table's `detail`; one inline `c.select`                                                                                                                                 |
+| A filter rule builder with and/or groups                  | One control per field in a [FilterSet](node_modules/basalt-ui/docs/filter-set.md), named views for the common combinations                                                              |
+| Row drag in the table layout                              | The board layout, or [SortableList](node_modules/basalt-ui/docs/sortable-list.md)                                                                                                       |
+| Tile counts that follow the table's header filters        | Filter by the page's own controls and count with `facetCounts` over the rows they keep; leave that column's header filter off                                                           |
+| Gantt, resource timeline                                  | An [IntervalTrack](node_modules/basalt-ui/docs/interval-track.md) of spans, or a [Schedule](node_modules/basalt-ui/docs/schedule.md)                                                    |
+| A dated axis under your own cards                         | [dated-axis](node_modules/basalt-ui/docs/recipes/dated-axis.md); points and labels alone are an IntervalTrack                                                                           |
+| Whiteboard, free nodes                                    | The sibling package basalt-ui-draw: [the guide](node_modules/basalt-ui/docs/third-party-editor.md). A [FlowCanvas](node_modules/basalt-ui/docs/flow-canvas.md) places stages in columns |
 
 ## Controls
 
