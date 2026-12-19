@@ -20,6 +20,10 @@ msgid "Insights"
 msgstr "统计分析"
 
 #: ../../apps/room/src/features/insights/cards.tsx
+msgid "Total time to reveal"
+msgstr "揭示所用的总时间"
+
+#: ../../apps/room/src/features/insights/cards.tsx
 msgid "Rounds with consensus"
 msgstr "达成共识的轮次"
 
@@ -28,12 +32,12 @@ msgid "Rounds"
 msgstr "轮次"
 
 #: ../../apps/room/src/features/insights/cards.tsx
-msgid "Time to reveal in all"
-msgstr "亮牌前总用时"
-
-#: ../../apps/room/src/features/insights/cards.tsx
 msgid "Rounds per session"
 msgstr "每场轮数"
+
+#: ../../apps/room/src/features/insights/cards.tsx
+msgid "Cards, history and people"
+msgstr "卡牌、历史与参与者"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Final value per decided topic"
@@ -81,6 +85,10 @@ msgstr "每场达成共识的轮次占比，{from} 至 {to}"
 msgid "Typical spread"
 msgstr "典型跨度"
 
+#: ../../apps/room/src/features/insights/cards.tsx
+msgid "Wins per card"
+msgstr "每张卡牌的胜出次数"
+
 #: ../../apps/room/src/features/insights/panel.tsx
 msgid "The room did not accept your seat, so its history could not be read. Reload the page and try again."
 msgstr "房间未接受你的座位，因此无法读取历史。请重新加载页面后重试。"
@@ -88,14 +96,6 @@ msgstr "房间未接受你的座位，因此无法读取历史。请重新加载
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Topics"
 msgstr "议题"
-
-#: ../../apps/room/src/features/insights/cards.tsx
-msgid "How often each card wins"
-msgstr "每张牌胜出的次数"
-
-#: ../../apps/room/src/features/insights/cards.tsx
-msgid "Cards, history and who took part"
-msgstr "卡牌、历史与参与情况"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Votes per round"

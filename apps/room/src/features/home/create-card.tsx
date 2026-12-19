@@ -66,7 +66,7 @@ export function CreateCard() {
           void create(name === '' ? undefined : name)
         }}
       >
-        <FormField label={t`Name for the room (optional)`} control={nameControl}>
+        <FormField label={t`Room name (optional)`} control={nameControl}>
           {(bind) => (
             <Input
               {...bind}

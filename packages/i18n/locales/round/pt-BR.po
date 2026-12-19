@@ -86,10 +86,6 @@ msgstr "Votar de novo"
 msgid "Untitled topic"
 msgstr "Tópico sem título"
 
-#: ../../apps/room/src/features/round/feature.tsx
-msgid "Vote a card by its value (type 5, or 1 then 3 for 13)"
-msgstr "Votar pelo valor (5, ou 1 depois 3 para 13)"
-
 #: ../../apps/room/src/features/round/table-result.tsx
 msgid "Set the final value"
 msgstr "Definir o valor final"
@@ -175,6 +171,10 @@ msgstr "Título do tópico"
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "Cards revealed. Everyone played {low}."
 msgstr "Cartas reveladas. Todos jogaram {low}."
+
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Vote by typed value"
+msgstr "Votar pelo valor digitado"
 
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "{name} is waiting for your card"

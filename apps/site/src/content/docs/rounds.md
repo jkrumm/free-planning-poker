@@ -25,7 +25,7 @@ After 20 seconds, once somebody has voted, the bar names who is still missing. S
 
 **Reveal cards** works as soon as one card is on the table. If players are still thinking, the room asks whether to reveal anyway.
 
-With **Reveal automatically when everyone has voted** switched on in the settings, a countdown starts after the last vote. Anyone can **Cancel the reveal**. The wait is 3 seconds unless the room picks another. Away players do not hold it up.
+With **Auto-reveal when all voted** switched on in the settings, a countdown starts after the last vote. Anyone can **Cancel the reveal**. The wait is 3 seconds unless the room picks another. Away players do not hold it up.
 
 <figure><img src="/docs/img/round-countdown.webp" alt="The countdown of an automatic reveal: Revealing in 2 seconds, with the button Cancel the reveal" width="876" height="850" loading="lazy" /></figure>
 

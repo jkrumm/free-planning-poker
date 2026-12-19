@@ -86,10 +86,6 @@ msgstr "重新投票"
 msgid "Untitled topic"
 msgstr "无标题议题"
 
-#: ../../apps/room/src/features/round/feature.tsx
-msgid "Vote a card by its value (type 5, or 1 then 3 for 13)"
-msgstr "按数值投牌（按 5，或 1 再 3 投 13）"
-
 #: ../../apps/room/src/features/round/table-result.tsx
 msgid "Set the final value"
 msgstr "设定最终值"
@@ -175,6 +171,10 @@ msgstr "议题标题"
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "Cards revealed. Everyone played {low}."
 msgstr "已亮牌。所有人都出了 {low}。"
+
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Vote by typed value"
+msgstr "按输入的数值投票"
 
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "{name} is waiting for your card"

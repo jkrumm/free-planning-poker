@@ -7,10 +7,6 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
-#: ../../apps/room/src/features/settings/room-settings.tsx
-msgid "Reveal automatically when everyone has voted"
-msgstr "Reveal automatically when everyone has voted"
-
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "T-shirt sizes"
 msgstr "T-shirt sizes"
@@ -30,6 +26,10 @@ msgstr "Name"
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Custom"
 msgstr "Custom"
+
+#: ../../apps/room/src/features/settings/room-settings.tsx
+msgid "Delay before auto-reveal"
+msgstr "Delay before auto-reveal"
 
 #: ../../apps/room/src/features/settings/profile-settings.tsx
 msgid "Save name"
@@ -87,6 +87,10 @@ msgstr "No reactions, no confetti, no sound, and no movement."
 msgid "Sound"
 msgstr "Sound"
 
+#: ../../apps/room/src/features/settings/room-settings.tsx
+msgid "Auto-reveal when all voted"
+msgstr "Auto-reveal when all voted"
+
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Type at least one card."
 msgstr "Type at least one card."
@@ -135,10 +139,6 @@ msgstr "Modified Fibonacci"
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "“{entry}” is no card. Use a number, or a name of up to 8 characters with its number, such as S=2."
 msgstr "“{entry}” is no card. Use a number, or a name of up to 8 characters with its number, such as S=2."
-
-#: ../../apps/room/src/features/settings/room-settings.tsx
-msgid "Wait before an automatic reveal"
-msgstr "Wait before an automatic reveal"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Card values"

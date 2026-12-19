@@ -24,12 +24,12 @@ The panel opens with four figures:
 | Time to reveal | The median time from the start of a round to its reveal |
 | Rounds | Every revealed round, and in how many sessions |
 
-**Cards, history and who took part** shows the rest:
+**Cards, history and people** shows the rest:
 
 | Figure | What it counts |
 |-|-|
-| How often each card wins | The final values of the decided topics |
+| Wins per card | The final values of the decided topics |
 | Rounds per session | Revealed rounds on each day |
 | Votes per round | The average number of votes |
 | Spectators per round | The average number of spectators |
-| Time to reveal in all | The time of every round together |
+| Total time to reveal | The time of every round together |

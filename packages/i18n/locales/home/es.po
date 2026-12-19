@@ -93,15 +93,15 @@ msgstr "Ir a tus salas"
 msgid "Create the room {free}"
 msgstr "Crear la sala {free}"
 
-#: ../../apps/room/src/features/home/create-card.tsx
-msgid "Name for the room (optional)"
-msgstr "Nombre de la sala (opcional)"
-
 #: ../../apps/room/src/features/home/switcher-list.tsx
 #: ../../apps/room/src/features/home/switcher.tsx
 #: ../../apps/room/src/features/home/your-rooms.tsx
 msgid "Your rooms"
 msgstr "Tus salas"
+
+#: ../../apps/room/src/features/home/create-card.tsx
+msgid "Room name (optional)"
+msgstr "Nombre de la sala (opcional)"
 
 #: ../../apps/room/src/features/home/your-rooms.tsx
 msgid "Unpin {name}"

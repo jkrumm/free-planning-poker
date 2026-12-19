@@ -20,6 +20,10 @@ msgid "Insights"
 msgstr "Statistiques"
 
 #: ../../apps/room/src/features/insights/cards.tsx
+msgid "Total time to reveal"
+msgstr "Temps total avant révélation"
+
+#: ../../apps/room/src/features/insights/cards.tsx
 msgid "Rounds with consensus"
 msgstr "Tours avec consensus"
 
@@ -28,12 +32,12 @@ msgid "Rounds"
 msgstr "Tours"
 
 #: ../../apps/room/src/features/insights/cards.tsx
-msgid "Time to reveal in all"
-msgstr "Temps total jusqu’à la révélation"
-
-#: ../../apps/room/src/features/insights/cards.tsx
 msgid "Rounds per session"
 msgstr "Tours par séance"
+
+#: ../../apps/room/src/features/insights/cards.tsx
+msgid "Cards, history and people"
+msgstr "Cartes, historique et participants"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Final value per decided topic"
@@ -81,6 +85,10 @@ msgstr "Part des tours avec consensus à chaque séance, du {from} au {to}"
 msgid "Typical spread"
 msgstr "Écart typique"
 
+#: ../../apps/room/src/features/insights/cards.tsx
+msgid "Wins per card"
+msgstr "Victoires par carte"
+
 #: ../../apps/room/src/features/insights/panel.tsx
 msgid "The room did not accept your seat, so its history could not be read. Reload the page and try again."
 msgstr "La salle n’a pas accepté votre place : son historique n’a pas pu être lu. Rechargez la page et réessayez."
@@ -88,14 +96,6 @@ msgstr "La salle n’a pas accepté votre place : son historique n’a pas pu �
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Topics"
 msgstr "Sujets"
-
-#: ../../apps/room/src/features/insights/cards.tsx
-msgid "How often each card wins"
-msgstr "Fréquence de victoire de chaque carte"
-
-#: ../../apps/room/src/features/insights/cards.tsx
-msgid "Cards, history and who took part"
-msgstr "Cartes, historique et participation"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Votes per round"

@@ -7,10 +7,6 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: zh\n"
 
-#: ../../apps/room/src/features/settings/room-settings.tsx
-msgid "Reveal automatically when everyone has voted"
-msgstr "所有人投票后自动亮牌"
-
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "T-shirt sizes"
 msgstr "T 恤尺码"
@@ -30,6 +26,10 @@ msgstr "名称"
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Custom"
 msgstr "自定义"
+
+#: ../../apps/room/src/features/settings/room-settings.tsx
+msgid "Delay before auto-reveal"
+msgstr "自动揭示前的等待时间"
 
 #: ../../apps/room/src/features/settings/profile-settings.tsx
 msgid "Save name"
@@ -87,6 +87,10 @@ msgstr "没有表情回应、彩纸、声音和动画。"
 msgid "Sound"
 msgstr "声音"
 
+#: ../../apps/room/src/features/settings/room-settings.tsx
+msgid "Auto-reveal when all voted"
+msgstr "全员投票后自动揭示"
+
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Type at least one card."
 msgstr "请至少输入一张牌。"
@@ -135,10 +139,6 @@ msgstr "修正斐波那契"
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "“{entry}” is no card. Use a number, or a name of up to 8 characters with its number, such as S=2."
 msgstr "“{entry}”不是有效的牌。请使用数字，或最多 8 个字符的名称加数值，例如 S=2。"
-
-#: ../../apps/room/src/features/settings/room-settings.tsx
-msgid "Wait before an automatic reveal"
-msgstr "自动亮牌前的等待时间"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Card values"

@@ -11,6 +11,10 @@ msgstr ""
 msgid "New password"
 msgstr "New password"
 
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Others re-enter the code"
+msgstr "Others re-enter the code"
+
 #: ../../apps/room/src/features/access/locked-screen.tsx
 msgid "That password is not right. Check it and try again."
 msgstr "That password is not right. Check it and try again."
@@ -103,10 +107,6 @@ msgstr "This room is locked"
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "Only people seated in this room can change this."
 msgstr "Only people seated in this room can change this."
-
-#: ../../apps/room/src/features/access/lock-section.tsx
-msgid "Everyone else enters again with the new password"
-msgstr "Everyone else enters again with the new password"
 
 #: ../../apps/room/src/features/access/invite-button.tsx
 msgid "Copying did not work. Select the link and copy it."

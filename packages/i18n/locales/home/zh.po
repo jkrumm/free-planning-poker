@@ -93,15 +93,15 @@ msgstr "前往你的房间"
 msgid "Create the room {free}"
 msgstr "创建房间 {free}"
 
-#: ../../apps/room/src/features/home/create-card.tsx
-msgid "Name for the room (optional)"
-msgstr "房间名称（选填）"
-
 #: ../../apps/room/src/features/home/switcher-list.tsx
 #: ../../apps/room/src/features/home/switcher.tsx
 #: ../../apps/room/src/features/home/your-rooms.tsx
 msgid "Your rooms"
 msgstr "你的房间"
+
+#: ../../apps/room/src/features/home/create-card.tsx
+msgid "Room name (optional)"
+msgstr "房间名称（可选）"
 
 #: ../../apps/room/src/features/home/your-rooms.tsx
 msgid "Unpin {name}"
