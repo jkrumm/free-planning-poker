@@ -286,6 +286,7 @@ export async function openSeat(
 ): Promise<Seat> {
   // What the room fetches on its own after the first seat is here already: no test waits for a file.
   await loadDeferred()
+  await import('@fpp/table')
   // A window of the expanded size class, so an open panel docks by the room's width alone, as in a browser.
   ;(
     globalThis as { happyDOM?: { setViewport(size: { width: number }): void } }

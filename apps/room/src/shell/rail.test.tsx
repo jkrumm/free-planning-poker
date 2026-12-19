@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, jest, test } from 'bun:test'
 import { act as flush } from 'react'
-import { registerDom, unregisterDom } from '@fpp/test-kit/dom'
+import { registerDom, unregisterDom, useFakeTimers } from '@fpp/test-kit/dom'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
@@ -214,7 +214,7 @@ describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
     const ann = await openSeat(world, { path, ip: '192.0.2.130', profile: 'Ann', panel: null })
     for (const button of buttons(ann)) expect(button.hasAttribute('title')).toBe(false)
     // The part's tip waits on the page's own timers.
-    jest.useFakeTimers()
+    useFakeTimers()
     const wait = () => flush(async () => void jest.advanceTimersByTime(700))
     const hover = async (panel: string, type: 'pointerover' | 'pointerout') => {
       await flush(async () => {

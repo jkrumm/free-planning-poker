@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, jest, test } from 'bun:test'
 import { act as flush } from 'react'
-import { registerDom, unregisterDom } from '@fpp/test-kit/dom'
+import { registerDom, unregisterDom, useFakeTimers } from '@fpp/test-kit/dom'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
@@ -84,7 +84,7 @@ describe("the room's bar (docs/v9/UX.md, The frame and its look)", () => {
 
   test('hovering an icon shows its name, a line and its key; leaving ends it', async () => {
     const { ann } = await open('192.0.2.201')
-    jest.useFakeTimers()
+    useFakeTimers()
     for (const [id, tip] of [
       ['home', ['Your rooms', 'Saved on this device only', '']],
       ['invite', ['Invite', 'Copy the link to this room', '']],
@@ -102,7 +102,7 @@ describe("the room's bar (docs/v9/UX.md, The frame and its look)", () => {
 
   test('a press runs the action and leaves no tip; focus shows the tip and Escape ends it', async () => {
     const { world, ann } = await open('192.0.2.202')
-    jest.useFakeTimers()
+    useFakeTimers()
     await point(ann.byId('invite'), 'pointerover')
     await tap(ann, world, ann.byId('invite'))
     expect(found('invite-panel') === null).toBe(false)

@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, jest, test } from 'bun:test'
 import { act } from 'react'
-import { registerDom, unregisterDom } from '@fpp/test-kit/dom'
+import { registerDom, unregisterDom, useFakeTimers } from '@fpp/test-kit/dom'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
@@ -11,7 +11,7 @@ afterAll(unregisterDom)
 
 const opened: { unmount: () => Promise<void> }[] = []
 // The toast host counts a toast's five seconds on the page's own timers, which the world's clock does not move.
-beforeEach(() => void jest.useFakeTimers())
+beforeEach(useFakeTimers)
 afterEach(async () => {
   for (const seat of opened.splice(0)) await seat.unmount()
   jest.useRealTimers()

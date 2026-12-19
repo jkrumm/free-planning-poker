@@ -34,8 +34,8 @@ test('reads the activity of the session with that screen', async () => {
   expect(asked).toEqual(['/api/websites/w/sessions', '/api/websites/w/sessions/s1/activity'])
 })
 
-test('a refusal names the status only', () => {
-  expect(
+test('a refusal names the status only', async () => {
+  await expect(
     sessionActivity(umami, '1x1', 0, () => Promise.resolve(new Response('', { status: 401 }))),
   ).rejects.toThrow("Umami's API answered 401")
 })
