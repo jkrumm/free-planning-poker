@@ -1,6 +1,6 @@
 # Article: How to estimate Jira tickets with planning poker
 
-Record of the topic and research behind `apps/site/src/content/blog/estimate-jira-tickets-with-planning-poker.mdx`, as `.claude/skills/basalt-site/references/article.md` asks. Searched and read on 2026-12-19 with `agw web search` and `agw web read`. Search results are candidates, not verified facts: only the snippets were read, not the pages behind them. The figures the post uses are in `apps/site/src/data/posts/estimate-jira-tickets-with-planning-poker.json`, each with its source and day. No search volume was available or is claimed.
+Record of the topic and research behind `apps/site/src/content/blog/estimate-jira-tickets-with-planning-poker.mdx`, as `.claude/skills/basalt-site/references/article.md` asks. Searched and read on 2026-12-19 with `agw web search` and `agw web read`. The tracker help pages behind the menu names and the Linear caps were read in full; the competitors' results below are search snippets, not read pages, and are candidates, not verified facts. The figures the post uses are in `apps/site/src/data/posts/estimate-jira-tickets-with-planning-poker.json`, each with its source and day. No search volume was available or is claimed.
 
 ## Candidate titles
 
