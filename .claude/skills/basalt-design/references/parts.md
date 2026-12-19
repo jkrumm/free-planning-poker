@@ -171,6 +171,8 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `basalt-ui/ui/copy-button` (`CopyButton`): a value the user copies elsewhere: an API key, an id, a URL, a command
 - `basalt-ui/ui/date-picker` (`DatePicker`, `DateRangePicker`): the user picks one calendar day (a due date, a birthday, a report day)
 - `basalt-ui/ui/dialog` (`AlertDialog`, `Dialog`): a modal decision or a short form interrupts the page; a destructive confirm is `AlertDialog` (modal decision: `Dialog`, edit beside the page: `Sheet`, name an icon: `Tooltip`, anywhere else: `Popover`)
+- `basalt-ui/ui/document-list` (`RecentList`, `RevisionList`): the reader wants to get back to the documents they opened last (a notes reader, a drawing app, a dashboard of saved views); or the reader browses the saved revisions of one document and restores one
+- `basalt-ui/ui/document-tabs` (`DocumentTabs`): the reader keeps several documents open at once (a notes reader, a drawing app, a dashboard of saved views) and switches, closes, pins and orders them
 - `basalt-ui/ui/entity` (`EntityChip`, `EntityTitle`): a record, a person or a company is named with a face, a type line or tags: a record header, a person cell, a list row
 - `basalt-ui/ui/field` (`Field`, `Form`): a control needs a label, a description and an error that screen readers connect to it
 - `basalt-ui/ui/file-upload` (`FileUpload`): the user attaches files from disk (a document, an image, an import)

@@ -10,11 +10,11 @@ At most 10 words. It names the question or the claim and holds the phrase a read
 
 ## Argument
 
-One claim in the first 60 words. At most three reasons. One honest counter-case, and where it holds. Order: claim, evidence, counter, what to do.
+One claim in the first 60 words.
 
-## A visual per section
+## Figures
 
-Every `h2` carries one real visual: a `<Chart>`, a `<DataTable>` or `SiteDataTable`, a `SiteTranscript`, a rendered part, a `SitePicture` shot, or a `<Figure caption="…">`. Read its data at build from a file or the repository; never type it in. Merge or cut a section without one. An article with parts is `.mdx`.
+An article uses a real figure wherever data or a result can be shown: a `<Chart>`, a `<DataTable>` or `SiteDataTable`, a `SiteTranscript`, a rendered part, a `SitePicture` shot, or a `<Figure caption="…">`. Read its data at build from a file or the repository; never type it in. An article with parts is `.mdx`.
 
 ## Article parts
 
@@ -26,7 +26,7 @@ MDX takes them from `siteMdxComponents(labels)`; plain `.md` needs `basaltAstro(
 
 ## Word rhythm
 
-600 to 900 words, a section at most 150, a paragraph at most four lines. Sentences average at most 20 words, with a short one now and then. Headings have at most 6 words and name the thing. No eyebrow labels.
+600 to 900 words, a paragraph at most four lines. Sentences average at most 20 words, with a short one now and then. Headings have at most 6 words and name the thing. No eyebrow labels.
 
 ## End with an action
 

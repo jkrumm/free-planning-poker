@@ -145,7 +145,10 @@
         "CardLink": "div",
         "RemotePad": "div",
         "Lightbox": "div",
-        "RichTooltip": "div"
+        "RichTooltip": "div",
+        "DocumentTabs": "div",
+        "RecentList": "div",
+        "RevisionList": "div"
       }
     }
   },
