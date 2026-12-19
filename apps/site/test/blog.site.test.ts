@@ -17,6 +17,7 @@ const betaPosts = [
   'is-agile-dead',
   'team-never-agrees-on-an-estimate',
   'what-is-new-in-9-0-0',
+  'why-still-estimate',
 ]
 
 /** The post slugs the build wrote: blog/<slug>.html, the feed and the index excluded. */
@@ -89,6 +90,7 @@ describe('real content', () => {
     'is-agile-dead',
     'estimate-jira-tickets-with-planning-poker',
     'how-to-estimate-a-story-you-do-not-understand',
+    'why-still-estimate',
   ]
 
   test('production has the published posts, their index entries and feed items, and no draft', async () => {

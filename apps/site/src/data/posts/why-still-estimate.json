@@ -1,0 +1,96 @@
+{
+  "read": "2026-12-19",
+  "quotes": [
+    {
+      "who": "Ron Jeffries",
+      "where": "Against Estimate-Commitment",
+      "said": "Having done this, it’s almost impossible to resist turning these estimates into commitments. And that is harmful to the team’s collaboration.",
+      "url": "https://ronjeffries.com/articles/015-aug/relationship-changing/"
+    },
+    {
+      "who": "Ron Jeffries",
+      "where": "Story Points Revisited",
+      "said": "Because estimates are at least implicated in the application of undue pressure, I’d prefer to avoid them.",
+      "url": "https://ronjeffries.com/articles/019-01ff/story-points/Index.html"
+    },
+    {
+      "who": "The Scrum Guide, 2020",
+      "where": "Product Backlog refinement",
+      "said": "The Developers who will be doing the work are responsible for the sizing.",
+      "url": "https://scrumguides.org/scrum-guide.html"
+    }
+  ],
+  "forecast": {
+    "countVersusPoints": {
+      "projects": 55,
+      "ratio": 0.94,
+      "rangeP90P10": 3.5,
+      "url": "https://toddlittleweb.com/Papers/Estimates%20or%20NoEstimates%20HICSS%202016-06-15.pdf"
+    },
+    "correlation": {
+      "projects": 32,
+      "issues": 28608,
+      "spearman": 0.4,
+      "url": "https://discovery.ucl.ac.uk/id/eprint/10151116/1/tawosi2022esem.pdf"
+    }
+  },
+  "anchors": {
+    "source": "https://web-backend.simula.no/sites/default/files/publications/SE.4.Joergensen.2004.b.pdf",
+    "professionals": 12,
+    "rows": [
+      {
+        "label": "Told the customer expects 50 hours",
+        "hours": 77
+      },
+      {
+        "label": "Told nothing",
+        "hours": 176
+      },
+      {
+        "label": "Told the customer expects 1,000 hours",
+        "hours": 632
+      }
+    ],
+    "teams": {
+      "count": 13,
+      "url": "https://dl.acm.org/doi/10.1016/j.jss.2012.04.005"
+    },
+    "consensus": {
+      "url": "https://dl.acm.org/doi/10.1109/ASWEC.2007.15"
+    }
+  },
+  "sources": [
+    {
+      "label": "Ron Jeffries, Against Estimate-Commitment",
+      "url": "https://ronjeffries.com/articles/015-aug/relationship-changing/"
+    },
+    {
+      "label": "Ron Jeffries, Story Points Revisited",
+      "url": "https://ronjeffries.com/articles/019-01ff/story-points/Index.html"
+    },
+    {
+      "label": "The Scrum Guide, 2020",
+      "url": "https://scrumguides.org/scrum-guide.html"
+    },
+    {
+      "label": "Little and Verhoef, Estimates or #NoEstimates (2016)",
+      "url": "https://toddlittleweb.com/Papers/Estimates%20or%20NoEstimates%20HICSS%202016-06-15.pdf"
+    },
+    {
+      "label": "Tawosi and others, story points and in-progress time (2022)",
+      "url": "https://discovery.ucl.ac.uk/id/eprint/10151116/1/tawosi2022esem.pdf"
+    },
+    {
+      "label": "Jørgensen and Sjøberg, anchoring in software estimation (2004)",
+      "url": "https://web-backend.simula.no/sites/default/files/publications/SE.4.Joergensen.2004.b.pdf"
+    },
+    {
+      "label": "Moløkken-Østvold and Haugen, combining estimates with planning poker (2007)",
+      "url": "https://dl.acm.org/doi/10.1109/ASWEC.2007.15"
+    },
+    {
+      "label": "Mahnič and Hovelja, planning poker for user stories (2012)",
+      "url": "https://dl.acm.org/doi/10.1016/j.jss.2012.04.005"
+    }
+  ]
+}
