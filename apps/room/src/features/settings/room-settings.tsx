@@ -33,7 +33,7 @@ export function RoomSettings() {
       <DeckField deck={settings.deck} roundDeck={currentRound(room.view).deck} set={set} />
       <FormField
         layout="row"
-        label={t`Reveal automatically when everyone has voted`}
+        label={t`Auto-reveal when all voted`}
         control={{
           useValue: () => [settings.autoReveal, (autoReveal: boolean) => set({ autoReveal })],
         }}
@@ -58,7 +58,7 @@ export function RoomMoreSettings() {
     <>
       <FormField
         layout="stack"
-        label={t`Wait before an automatic reveal`}
+        label={t`Delay before auto-reveal`}
         disabled={!settings.autoReveal}
         control={{
           useValue: () => [

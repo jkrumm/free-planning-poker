@@ -66,7 +66,7 @@ export const feature = defineFeature({
   commands: [
     {
       id: 'vote',
-      label: msg`Vote a card by its value (type 5, or 1 then 3 for 13)`,
+      label: msg`Vote by typed value`,
       run: () => {},
     },
     { id: 'abstain', label: msg`Abstain`, chord: 'Q', run: voteSpecial(ABSTAIN) },

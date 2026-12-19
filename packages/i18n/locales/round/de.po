@@ -86,10 +86,6 @@ msgstr "Noch einmal abstimmen"
 msgid "Untitled topic"
 msgstr "Thema ohne Titel"
 
-#: ../../apps/room/src/features/round/feature.tsx
-msgid "Vote a card by its value (type 5, or 1 then 3 for 13)"
-msgstr "Karte nach Wert wählen (5, 1 dann 3 für 13)"
-
 #: ../../apps/room/src/features/round/table-result.tsx
 msgid "Set the final value"
 msgstr "Endwert festlegen"
@@ -175,6 +171,10 @@ msgstr "Titel des Themas"
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "Cards revealed. Everyone played {low}."
 msgstr "Karten aufgedeckt. Alle haben {low} gewählt."
+
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Vote by typed value"
+msgstr "Per getippten Wert abstimmen"
 
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "{name} is waiting for your card"

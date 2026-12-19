@@ -56,7 +56,7 @@ export function InsightCards(props: { readonly figures: Figures }) {
         </Cell>
       </Ruled>
       <Fold
-        label={t`Cards, history and who took part`}
+        label={t`Cards, history and people`}
         trigger={
           <Pressable size="none" className="w-full rounded-ctrl" data-testid="insights-more" />
         }
@@ -316,7 +316,7 @@ function WinsCard(props: { readonly figures: Figures }) {
   )
   return (
     <ChartCard
-      title={t`How often each card wins`}
+      title={t`Wins per card`}
       subtitle={t`Final value per decided topic`}
       phase="ready"
       empty={
@@ -325,7 +325,7 @@ function WinsCard(props: { readonly figures: Figures }) {
           : null
       }
       chart={barsOf({
-        label: t`How often each card wins`,
+        label: t`Wins per card`,
         name: t`Topics`,
         summary,
         wins,
@@ -361,7 +361,7 @@ function TimeCell(props: { readonly figures: Figures }) {
   const f = useFormat()
   return (
     <StatCell
-      title={t`Time to reveal in all`}
+      title={t`Total time to reveal`}
       value={f.duration(props.figures.seconds * 1000, 'compact')}
     />
   )

@@ -27,4 +27,4 @@ From then on:
 
 <figure><img src="/docs/img/invite-locked.webp" alt="The invite panel of a locked room: the link ending in the password, a Share link button and the password to read out" width="1280" height="800" loading="lazy" /></figure>
 
-To change the password or **Unlock the room**, go back to the settings. Switch on **Everyone else enters again with the new password** to shut out whoever had the old one.
+To change the password or **Unlock the room**, go back to the settings. Switch on **Others re-enter the code** to shut out whoever had the old one.

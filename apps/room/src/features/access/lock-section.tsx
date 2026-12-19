@@ -69,11 +69,7 @@ export function LockSection() {
         <FormField label={locked ? t`New password` : t`Password`} control={passwordControl}>
           {(bind) => <Input {...bind} data-testid="lock-code" autoComplete="off" />}
         </FormField>
-        <FormField
-          label={t`Everyone else enters again with the new password`}
-          control={signOutControl}
-          layout="row"
-        >
+        <FormField label={t`Others re-enter the code`} control={signOutControl} layout="row">
           {(bind) => <Switch {...bind} data-testid="sign-out" />}
         </FormField>
         <Button type="submit" variant="primary" data-testid="lock-typed" disabled={sending}>
