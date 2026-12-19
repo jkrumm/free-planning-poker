@@ -9,9 +9,9 @@ questions:
   - question: Can we say one point is eight hours?
     answer: 'No. Mike Cohn warns that teams who fix the conversion end up with inaccurate plans, and the point stops being relative to the other stories.'
   - question: Do points predict better than hours?
-    answer: 'No. In a randomized experiment with 102 developers, work-hour estimates were more accurate than story points. Points earn their place as a size the team shares.'
+    answer: 'No. In a randomized experiment with professional developers, work-hour estimates were more accurate than story points. Points earn their place as a size the team shares.'
   - question: Do we need either?
-    answer: 'Not always. Scrum does not require points, and a study of 55 projects found that counting stories forecast about as well as summing points.'
+    answer: 'Not always. Scrum does not require points, and a study of agile projects found that counting stories forecast about as well as summing points.'
 ---
 
 import { SiteDataTable } from 'basalt-ui/static'
@@ -92,7 +92,7 @@ Hours still have a job under a story. In this invented plan, once the team has s
 
 ## Dates come from your history
 
-A point is not a number of hours, but it still turns into a date. Add up what the team finished in each recent sprint. Divide what is left by the fastest and by the slowest of them, rounding up. With {remaining} points left and sprints of {slowest} to {fastest} points, the answer is {range}. Quote the range, never one date. Never fix "one point is eight hours" either: Cohn says teams that do "{post.quote.conversion}".
+A point is not a number of hours, but it still turns into a date. Add up what the team finished in each recent sprint. Divide what is left by the fastest and by the slowest of them, rounding up. In this invented example, {remaining} points are left and the sprints ran {slowest} to {fastest} points, so the answer is {range}. Quote the range, never one date. Never fix "one point is eight hours" either: Cohn says teams that do "{post.quote.conversion}".
 
 Do not credit the unit for the forecast. A study of {post.forecast.projects} agile projects in {post.forecast.organizations} organizations found that counting stories predicted about as well as summing points, and the uncertainty bands were wide for both. The forecast rests on your own history, not on the unit. Points buy the shared size, not the precision.
 
