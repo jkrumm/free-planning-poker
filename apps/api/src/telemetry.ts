@@ -11,7 +11,11 @@ import {
   dropErrorMessages,
   type ServerTelemetry,
 } from '@fpp/telemetry/server'
-import type { SpanProcessor, TelemetryOptions } from 'basalt-server/telemetry'
+import {
+  dropLogErrorMessages,
+  type SpanProcessor,
+  type TelemetryOptions,
+} from 'basalt-server/telemetry'
 import type { Env } from './env.ts'
 
 /** What a runtime event is called in telemetry. */
@@ -54,6 +58,7 @@ export function telemetryOptions(env: Env): TelemetryOptions | undefined {
     hostName: '',
     endpoint: env.otlpEndpoint,
     spanProcessors: [scrubErrors],
+    logRecordProcessors: [dropLogErrorMessages],
     metricLabels: METRIC_LABELS,
   }
 }
