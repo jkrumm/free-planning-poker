@@ -11,7 +11,7 @@ For an app already on 3.x; the rest of this file is the move from 2.x. A minor c
 3. Install the target exact, then `basalt-ui sync`.
 4. Run `./node_modules/.bin/basalt-ui migrate --from <old version> --profile <profile>`: only newer rows your app uses. A prop row's `at` is the import; the prop is on that component's tags there.
 5. Apply each row ([Applying a row](#applying-a-row)).
-6. Verify: `tsc`, `lint`, `doctor` and that command with `--check` pass. Commit the bump with its edits.
+6. Verify: `bun check --no-script`, `lint`, `doctor` and that command with `--check` pass. Commit the bump with its edits.
 
 ## The four shapes
 
@@ -35,8 +35,8 @@ In a sibling app, import nothing from the old app into the new one; the new app'
 3. List the rows: `./node_modules/.bin/basalt-ui migrate --from <version> --profile <profile>`. Read-only; rows of every declared profile count. `--json` gives the same report as data (`schema: 1`: `rows`, `tokens`, `storage`, `urls`, `attrs`, `rules`, `unmapped`, `unknownKeys`, `failures`, `lostClasses`, `movedBreakpoints`). Each row's `at` lists its `file:line` sites.
 4. Keep a ledger in the app, `MIGRATION.md` at its root. It has one line per row id: `<id>  done`, `<id>  waived: <why>` or `<id>  n/a: <why>`. Commit it with each area and delete it in the cutover PR; a port that a basalt-ui verdict will judge keeps it until the verdict has read it.
 5. Work the areas in this order, because an earlier area's errors cascade into every later one: specifier moves and renames, tokens, wiring (vite, router, shell), removed exports, then components, controls and forms, charts, tables, content and state.
-6. After each area, run `tsc`, `basalt-ui lint`, `basalt-ui doctor` and `./node_modules/.bin/basalt-ui migrate --from <version> --profile <profile> --check`, then commit the area. Run that check before every push: it exits 1 while a removed symbol is still imported, a legacy scheme selector remains, or a legacy storage or URL key has no row.
-7. Done means `migrate --check` exits 0, `doctor` passes, lint and `tsc` are clean and the ledger has no open line. Regenerate each visual baseline once, in the cutover PR.
+6. After each area, run `bun check --no-script`, `basalt-ui lint`, `basalt-ui doctor` and `./node_modules/.bin/basalt-ui migrate --from <version> --profile <profile> --check`, then commit the area. Run that check before every push: it exits 1 while a removed symbol is still imported, a legacy scheme selector remains, or a legacy storage or URL key has no row.
+7. Done means `migrate --check` exits 0, `doctor` passes, lint and `bun check` are clean and the ledger has no open line. Regenerate each visual baseline once, in the cutover PR.
 
 ## From a 2.x install to a 3.x one
 
@@ -47,7 +47,7 @@ On the branch, in this order. The 2.x version is the `--from` of every `migrate`
 3. At the repo root: `<app>/node_modules/.bin/basalt-ui init --profile <profile>`; with no `--root` it takes the 2.x `basalt.roots`. It removes each file 2.x placed that nobody edited (agent files, the seeded `.oxlintrc.json` and `DESIGN.md`), even with `.basalt/` deleted (then not `DESIGN.md`), drops its `guard-hook` entry, writes the 3.x manifest and prints `retired` or `kept`. Your lefthook, CI, scripts and sources stay.
 4. Run the [doctor loop](setup.md#2-the-doctor-loop) until it passes; each line names its step.
 
-The wiring lines need three files and no page: the Vite config (`basaltViteConfig` and `basaltAppPlugin` give way to the plugin list; keep your server, proxy and PWA options, by their rows), the stylesheet entry (your rules under the four imports) and the router (the 2.x router factory gives way to `createRouter`, by its row). A 2.x scaffold you never edited (`main.tsx`, `routes/__root.tsx`, `lib/nav.tsx`, `routeTree.gen.ts`) is not ported: delete it, restore create-vite's `vite.config.ts` and `main.tsx`, run `init` again. `doctor` reads text, so it passes while pages import 2.x; `tsc` and the build need the areas below.
+The wiring lines need three files and no page: the Vite config (`basaltViteConfig` and `basaltAppPlugin` give way to the plugin list; keep your server, proxy and PWA options, by their rows), the stylesheet entry (your rules under the four imports) and the router (the 2.x router factory gives way to `createRouter`, by its row). A 2.x scaffold you never edited (`main.tsx`, `routes/__root.tsx`, `lib/nav.tsx`, `routeTree.gen.ts`) is not ported: delete it, restore create-vite's `vite.config.ts` and `main.tsx`, run `init` again. `doctor` reads text, so it passes while pages import 2.x; `bun check` and the build need the areas below.
 
 ## The sibling app
 
@@ -60,7 +60,7 @@ For an app too large for one step. The old app keeps its path and install; the n
 | Root `package.json`          | `"basalt": { "app": "<old app dir>" }` | Names the old app as the root-owned install, for the 2.x CLI and the 3.x one. Without it the root `sync --check` refuses two Vite apps |
 | `<new app dir>/package.json` | `"basalt": { "sibling": true }`        | Makes it an install of its own. An undeclared second install is refused                                                                |
 
-Then run `init` in the new app with its own bin. Its manifest, presets and AGENTS block stay in its directory; its rules, skills and reviewer go to the repo root as `basalt-v3-*`, so the old app's `basalt-*` files are untouched. It registers no hook, lefthook or CI file: add its `sync --check`, `doctor`, lint, `tsc`, build and test to the repo's own gate. The repo's root lint must skip the new app: its `oxlint` loads the old app's `basalt` plugin and fails on the new one's with "already registered", and an `ignorePatterns` entry in the root config does not help. Pass the flag in the root script, `oxlint --ignore-pattern '<new app dir>/**' …`; the new app lints through its own `basalt-ui lint`. It also registers no edit hook, and the root's hook belongs to the old app: while both run, nothing reports an off-law class in the new app at edit time, so run `basalt-ui lint --changed` there after each edit. In the root `AGENTS.md`, add one line above `<!-- basalt:begin -->` that scopes the managed block to the old app; a line inside the block counts as drift. Link the new app's files there too ([setup](setup.md#root-links)).
+Then run `init` in the new app with its own bin. Its manifest, presets and AGENTS block stay in its directory; its rules, skills and reviewer go to the repo root as `basalt-v3-*`, so the old app's `basalt-*` files are untouched. It registers no hook, lefthook or CI file: add its `sync --check`, `doctor`, lint, `bun check`, build and test to the repo's own gate. The root lint must skip the new app: it loads the old app's `basalt` plugin and fails on the new one's with "already registered", and a root `ignorePatterns` entry does not help. Pass the flag in the root script, `bun lint --no-script --ignore-pattern '<new app dir>/**' …`; the new app lints through its own `basalt-ui lint`. It registers no edit hook either; the root's belongs to the old app: while both run, no edit-time check sees the new app, so run `basalt-ui lint --changed` there after each edit. In the root `AGENTS.md`, add one line above `<!-- basalt:begin -->` that scopes the managed block to the old app; a line inside the block counts as drift. Link the new app's files there too ([setup](setup.md#root-links)).
 
 **Serve it under a path of the same origin**, such as `/v3/`: Vite `base: '/v3/'` and the router's `basepath: '/v3'`, so the API and the sign-in keep working.
 
@@ -114,7 +114,7 @@ Keep a redirect from `/v3/`. From here run `basalt-ui` at the repo root, `shot` 
 
 | Kind                                            | What you do at each `at` site                                                                                      |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `moved`, `renamed`                              | Change the import specifier or the name; `tsc` proves it                                                           |
+| `moved`, `renamed`                              | Change the import specifier or the name; `bun check` proves it                                                     |
 | `renamed-prop`, `removed-prop`, `required-prop` | Edit the attribute on the component's own tag                                                                      |
 | `replace`                                       | Swap in `to` and read `note`, which is the one-to-one map                                                          |
 | `rewrite`                                       | Read `to`, `note` and `example` (before and after), apply the same change to the site, then run the row's `verify` |

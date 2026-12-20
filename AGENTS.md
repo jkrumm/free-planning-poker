@@ -48,7 +48,7 @@ Full text: `docs/v9/ARCHITECTURE.md`, section Invariants. Changing one is a plan
 | Command | Runs | Budget, when |
 |-|-|-|
 | `bun install --frozen-lockfile` | the workspace; Bun pinned in `package.json` | after a pull |
-| `make check-fast` | tool pins, format, type-aware oxlint, basalt-ui (lint, sync), messages, Effect lint, `tsc`, boundaries, public scan, e2e journey cap, release notes, unit tests (50 simulator seeds; outside CI the render tests only where a change reaches them, `scripts/render-tests.ts`), with the per-file coverage floor (`bunfig.toml`) enforced in CI only, and a limit per test file of 40 ms per test, 3 s at least (`scripts/unit-times.ts`; `docs/development.md`), the factory files | 45 ms per unit test (`budgets.fast`: 80 s); before every push and after every change you author |
+| `make check-fast` | the static checks first, outside the slot (tool pins, `bun fmt`, type-aware `bun lint`, Effect lint, messages, basalt-ui lint and sync, `bun check`); then in the slot boundaries, public scan, e2e journey cap, release notes, unit tests (50 simulator seeds; outside CI the render tests only where a change reaches them, `scripts/render-tests.ts`), with the per-file coverage floor (`bunfig.toml`) enforced in CI only, and a limit per test file of 40 ms per test, 3 s at least (`scripts/unit-times.ts`; `docs/development.md`), the factory files | 45 ms per unit test (`budgets.fast`: 80 s); before every push and after every change you author |
 | `make check` | `check-fast`, `basalt-ui doctor`, the server tier, the build | CI on every pull request; locally only to reproduce a CI failure, as `factory slot run -- make test-server` |
 | `make site`, `make arena-score ENTRY=<name>`, `make e2e`, `make e2e-polish` | the site builds; one arena scorecard; the end-to-end and polish suites in a slot | lanes `site`, `arena`; CI jobs `e2e`, `polish` |
 
@@ -60,11 +60,11 @@ Component tests are `bun test` on happy-dom; layout, axe and screenshots are `ma
 
 ## Gotchas
 
-- oxfmt skips Markdown; write tables with the minimal `|-|-|` separator.
+- `bun fmt` skips Markdown (`oxfmt.config.ts`); write tables with the minimal `|-|-|` separator.
 - `factory plan check` and `factory project check` run inside `check-fast` only where the factory CLI exists; run `make check-fast` locally after editing `docs/plan/` or `project.yaml`.
 - Time lost to something these files did not say: add the line to the nearest `AGENTS.md` or rule (this file: 12,000 bytes, basalt's block included).
 
-<!-- basalt:begin 3.36.0 -->
+<!-- basalt:begin 3.37.0 -->
 
 ## basalt-ui (managed — do not hand-edit)
 

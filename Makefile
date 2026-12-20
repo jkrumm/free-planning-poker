@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help load check-fast check-fast-steps check-fast-lint-lane check-fast-types-lane check fmt fmt-check lint types boundaries test test-server spec build site site-run site-browser size-room size-site budget-browser lab-site lab-room budgets budgets-run arena arena-score e2e e2e-polish e2e-beta parity site-deploy site-destroy indexnow site-bot-probe factory-files bun-version lanes deploy verify verify-production verify-next logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size ui-test ui-shots ui-shots-update ui-image ui-run
+.PHONY: help load check-fast check-fast-static check-fast-steps check fmt fmt-check lint types boundaries test test-server spec build site site-run site-browser size-room size-site budget-browser lab-site lab-room budgets budgets-run arena arena-score e2e e2e-polish e2e-beta parity site-deploy site-destroy indexnow site-bot-probe factory-files bun-version lanes deploy verify verify-production verify-next logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size ui-test ui-shots ui-shots-update ui-image ui-run
 
 # Public production hostnames of v1, which runs from the branch v1 until the
 # cutover, and the beta host, where every push that touches lane app rolls out (deploy-next.yml).
@@ -50,7 +50,7 @@ CI_RUN = $(if $(FACTORY_STEP_CORES),,$(CI))
 # from coverage/lcov.info.
 UNIT_COVERAGE = $(if $(CI_RUN),--coverage)
 UNIT_FLOOR = $(if $(CI_RUN),bun scripts/coverage-floor.ts;)
-# Many unit tests spawn a CLI (lingui, drizzle-kit, changie, oxlint): bun's 5 s default fails them on a loaded host.
+# Many unit tests spawn a CLI (lingui, drizzle-kit, changie, the linter): bun's 5 s default fails them on a loaded host.
 UNIT_TIMEOUT_MS = 30000
 
 # The unit tier always writes JUnit: scripts/unit-times.ts reads each file's time from it. The factory's directory where it
@@ -70,7 +70,7 @@ SERVER_TESTS = **/*.server.test.ts
 SERVER_WORKERS = 4
 SERVER_TIMEOUT_MS = 30000
 
-# Effect's type-aware lint rules (effecttsgo/*) run only through effect-tsgo's patched oxlint, from apps/api (the Effect tool set its package.json pins), over the services folders and the plain core.
+# Effect's type-aware lint rules (effecttsgo/*) run only through effect-tsgo's patched linter, from apps/api (the Effect tool set its package.json pins), over the services folders and the plain core.
 EFFECT_DIRS = src/app src/db src/jobs src/core
 
 # The v9 stack (deploy/compose.yml, the file users self-host with, and deploy/compose.build.yml, which builds the image from
@@ -112,37 +112,32 @@ help: ## List available targets
 		| awk 'BEGIN {FS = ":.*## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
 
 check-fast: ## Before every push: format, lint (and basalt-server's preset over apps/api), basalt-ui, basalt-server doctor, messages, Effect lint, types, boundaries, public scan, e2e journey cap, release notes, unit tests, factory files (budget: docs/development.md, Budgets)
-	@t0=$$($(clock)); $(call slot,check-fast) $(MAKE) --no-print-directory check-fast-steps && $(MAKE) --no-print-directory factory-files && echo "==> check-fast passed ($$($(took)) s)"
+	@t0=$$($(clock)); $(MAKE) --no-print-directory check-fast-static && $(call slot,check-fast) $(MAKE) --no-print-directory check-fast-steps && $(MAKE) --no-print-directory factory-files && echo "==> check-fast passed ($$($(took)) s)"
 
-# Every type-aware lint runs on 2 threads. oxlint takes every core of the host otherwise, and the two lints with a JS plugin
-# then fail to spawn tsgolint with "Cannot allocate memory" in the factory's amd64 step container on the MacBook, with no
-# memory limit reached. The base lint holds 1.6 to 2.0 GiB on the mini on 2 threads and 1.9 to 2.2 GiB, past the budget, on all, in the same time.
+# The Effect lint runs on 2 threads: it takes every core of the host otherwise, and a lint with a JS plugin then fails to
+# spawn its type checker with "Cannot allocate memory" in the factory's amd64 step container on the MacBook, with no memory
+# limit reached.
 LINT_THREADS = --threads 2
 
-# The slower static checks run as two lanes side by side, so their time is the longer lane's and not the sum. The base
-# lint is not in a lane: alone it takes up to 2.0 GiB of check-fast's budget of 2048 MiB, and the lanes together about
-# 1.1 GiB.
-
-# `tsc` keeps what it read and found per project, so a second run checks only what a change reaches. CI starts without it.
+# One `bun check` per project (--no-script: the root manifest has a check script of its own). Nothing is cached: a full run
+# takes seconds.
 TSC_PROJECTS = tsconfig.json tsconfig.dom.json apps/api/tsconfig.json e2e/tsconfig.json load/k6/tsconfig.json infra/tsconfig.json
-TSC_CHECK = $(foreach p,$(TSC_PROJECTS),bunx --no-install tsc --noEmit --incremental --tsBuildInfoFile node_modules/.cache/fpp-tsc/$(subst /,-,$(p)).tsbuildinfo -p $(p) &&) true
+TYPE_CHECK = $(foreach p,$(TSC_PROJECTS),bun check --no-script -p $(p) &&) true
 
-check-fast-lint-lane:
-	@$(call step,lint (oxlint, basalt-server preset over apps/api),bunx --no-install oxlint --type-aware --deny-warnings $(LINT_THREADS) -c apps/api/.oxlintrc.json apps/api)
-	@$(call step,effect lint (effect-tsgo oxlint),cd apps/api && node_modules/.bin/effect-tsgo oxlint --type-aware $(LINT_THREADS) -c oxlint.effect.json --deny-warnings $(EFFECT_DIRS))
-	@$(call step,messages (packages/i18n/scripts/messages.ts),bun packages/i18n/scripts/messages.ts)
-
-check-fast-types-lane:
-	@$(call step,basalt-ui (lint, sync --check),bunx --no-install basalt-ui lint && bunx --no-install basalt-ui sync --check >/dev/null)
-	@$(call step,types (tsc),$(TSC_CHECK))
-
-# The steps of check-fast, run inside one slot named `free-planning-poker check-fast`: the throughput record measures the budget on that name.
-check-fast-steps:
+# The static half of check-fast. It runs first and outside the test slot, which holds the tests and the doctor.
+check-fast-static:
 	@$(MAKE) --no-print-directory bun-version
 	@$(call step,tool pins (basalt-config),bun node_modules/basalt-config/src/pins.ts)
-	@$(call step,format (oxfmt --check),bunx --no-install oxfmt --check >/dev/null || bunx --no-install oxfmt --check)
-	@$(call step,lint (oxlint, basalt-config base),bunx --no-install oxlint --type-aware --deny-warnings $(LINT_THREADS) -c .oxlintrc.base.json)
-	@$(MAKE) --no-print-directory -j2 check-fast-lint-lane check-fast-types-lane
+	@$(call step,format (bun fmt --check),bun fmt --no-script --check)
+	@$(call step,lint (bun lint, basalt-config base),bun lint --no-script --type-aware --deny-warnings -c .oxlintrc.base.json)
+	@$(call step,lint (bun lint, basalt-server preset over apps/api),bun lint --no-script --type-aware --deny-warnings -c apps/api/.oxlintrc.json apps/api)
+	@$(call step,effect lint (effect-tsgo oxlint),cd apps/api && node_modules/.bin/effect-tsgo oxlint --type-aware $(LINT_THREADS) -c oxlint.effect.json --deny-warnings $(EFFECT_DIRS))
+	@$(call step,messages (packages/i18n/scripts/messages.ts),bun packages/i18n/scripts/messages.ts)
+	@$(call step,basalt-ui (lint, sync --check),bunx --no-install basalt-ui lint && bunx --no-install basalt-ui sync --check >/dev/null)
+	@$(call step,types (bun check),$(TYPE_CHECK))
+
+# The rest of check-fast, run inside one slot named `free-planning-poker check-fast`: the throughput record measures the budget on that name.
+check-fast-steps:
 	@$(call step,boundaries (scripts/boundaries.ts),bun scripts/boundaries.ts)
 	@$(call step,public scan (scripts/public-scan.ts),bun scripts/public-scan.ts)
 	@$(call step,e2e journey cap (e2e/suite/cap.ts),bun e2e/suite/cap.ts)
@@ -163,7 +158,7 @@ check: check-fast ## The full gate: check-fast, the server tests against Postgre
 	@echo "==> check passed"
 
 fmt: ## Format every file in place
-	@bunx --no-install oxfmt
+	@bun fmt --no-script
 
 test-server: ## Server-tier tests: each starts its own Postgres from PG_BIN_DIR
 	@bun test --parallel=$(SERVER_WORKERS) --timeout=$(SERVER_TIMEOUT_MS) $(call JUNIT,server) server.test

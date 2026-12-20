@@ -28,7 +28,7 @@
     "bots": "bun packages/room-client/scripts/bots.ts",
     "i18n": "bun --filter @fpp/i18n extract",
     "lint": "basalt-ui lint",
-    "format": "oxfmt .",
+    "format": "bun fmt --no-script",
     "check": "bun run lint"
   },
   "devDependencies": {
@@ -37,14 +37,11 @@
     "@lhci/cli": "0.16.1",
     "@release-it/conventional-changelog": "12.0.2",
     "@shadcn/lint": "0.2.5",
-    "@types/bun": "1.4.5",
-    "basalt-config": "1.1.2",
-    "basalt-ui": "3.36.0",
+    "@types/bun": "1.5.0",
+    "basalt-config": "2.0.0",
+    "basalt-ui": "3.37.0",
     "changie": "1.26.0",
     "lefthook": "2.2.4",
-    "oxfmt": "0.81.0",
-    "oxlint": "1.96.0",
-    "oxlint-tsgolint": "7.0.2009",
     "postcss-html": "2.0.1",
     "release-it": "21.1.3",
     "stylelint": "18.1.0",
@@ -53,7 +50,7 @@
   "overrides": {
     "@effect/sql-d1": "4.2.0"
   },
-  "packageManager": "bun@1.4.4",
+  "packageManager": "bun@1.5.0",
   "basalt": {
     "app": "apps/room"
   },

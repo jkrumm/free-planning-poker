@@ -39,7 +39,7 @@ test('literal text in JSX fails basalt-ui lint in the room app', () => {
     const run = (name: string, source: string) => {
       const path = join('apps/room/src', name)
       writeFileSync(join(dir, path), source)
-      return Bun.spawnSync(['bunx', '--no-install', 'oxlint', '-c', '.oxlintrc.json', path], {
+      return Bun.spawnSync(['bun', 'lint', '--no-script', '-c', '.oxlintrc.json', path], {
         cwd: dir,
         stdout: 'pipe',
         stderr: 'pipe',

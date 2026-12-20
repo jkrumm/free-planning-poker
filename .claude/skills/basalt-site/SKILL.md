@@ -14,7 +14,7 @@ Procedure only. The law is the `basalt-site` and `basalt-tokens` rules; parts an
 
 ## Pick the page type
 
-- **Landing, product or campaign page**: the `basalt-landing` skill, which takes it from the brief to the reviewed render and names the part for each section.
+- **Landing, product or campaign page**: the `basalt-landing` skill.
 - **Guide**: an MDX file in a `guides` collection and one `[...slug].astro`: `SiteArticle`, `SiteNav` as its `nav`, `siteMdxComponents(labels)`, `SitePager` from the collection order.
 - **Article, blog post**: a `posts` collection in `SiteArticle`; the list is `SitePostList`; before writing one, read `references/article.md`. **Changelog**: `SiteChangelog` over release rows.
 - **Docs**: `SiteArticle` over a `docs` collection with `siteDocsNav`: `references/docs.md`.

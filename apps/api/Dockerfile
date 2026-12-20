@@ -3,7 +3,7 @@
 # repository root: `docker build -f apps/api/Dockerfile .` (make v9-image).
 
 # The Bun of package.json's packageManager; docs/development.md, Image, says how to move it.
-ARG BUN_VERSION=1.4.4
+ARG BUN_VERSION=1.5.0
 
 FROM oven/bun:${BUN_VERSION}-alpine AS build
 WORKDIR /app

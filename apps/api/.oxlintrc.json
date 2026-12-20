@@ -1,5 +1,5 @@
 {
-  "$schema": "../../node_modules/oxlint/configuration_schema.json",
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
   "extends": ["./node_modules/basalt-server/oxlint.json"],
   "ignorePatterns": ["node_modules", "dist", "coverage"],
   "rules": { "typescript/no-base-to-string": "error" },
