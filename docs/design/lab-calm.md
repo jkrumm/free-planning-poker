@@ -37,7 +37,7 @@ Not claimed: "the only", "GDPR compliant", "no personal data", "anonymous", "no 
 - `basalt-ui shot /lab/calm.html --dist dist/beta --out shots-calm --landing /lab/calm.html --film`: 46 shots, 0 failed.
 - `basalt-ui shot detect --out shots-calm`: no findings, score 100. Two rounds before it: the game's votes table at the 0.9 zoom step put its sort buttons under the 24 px hit floor (fixed by widening the page to 82.5rem, so the lying table draws at zoom 1 from 1440 wide), the GitHub link stood 19.5 px tall, and the frame's radius sat within 3 px of the tray's (the frame's padding is now at least the radius, and on a phone the tray stands alone).
 - Film: three load animations, none looping; nothing moves on scroll.
-- Word counts: headline 6 words, lead 22.
+- Word counts: headline 6 words, lead 24.
 
 ## Upstream
 
