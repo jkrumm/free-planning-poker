@@ -55,6 +55,7 @@ test('every allowlist entry names its page and gives a reason', () => {
       'board-layout',
       'gallery-layout',
       'object-menu-popup',
+      'card-menu-popup',
       'rich-tooltip-popup',
       'overlay-sheet',
       'overlay-presenter',
