@@ -13,10 +13,20 @@ the flags recorded in `.basalt/manifest.json`, so this region names no value. Si
 - **Accent hue:** blue (one accent, spent where a decision turns on it)
 - **Palette flags:** none set. Record a non-default `--accent`, `--neutral`, `--vibrancy` or `--accents` here, with its reason.
 - **Density:** the `data-density` default (`dense`, `normal` or `comfortable`) if not `normal`, with its reason. Radius has no knob and the three faces ship in `fonts.css`.
+- **Mark:** the white poker chip of version 1, the owner's choice of 2026-12-20 ("logo, yes").
+- **Instead of:** a free planning poker tool that stops after a few rounds or players (Planning Poker Online caps a free game at 9 rounds and 5 issues, `apps/site/src/content/vs/planning-poker-online.md`), or an old interface that is hard to use.
+- **Their words:** not yet sourced from a user. The owner's account of them: "was die Leute halt nervt, ist, dass sie nach ein paar Votes dann nicht mehr weitermachen können".
+- **Taken:** no sign-up, one shared link, and a poker table that is fun to play at; free, with no cap on rounds or rooms.
+- **checked:** 2026-12-20, against `docs/v9/UX.md` (30 players a room, no account, no cookie) and `src/content/vs`.
+- **References:** P-06 (Linear) and P-07 (Kizupi) on `docs/design/shelf.md`.
+
+The owner's verdicts on this product's look and words are in `docs/design/verdicts.md`. No agent writes a rule from one note.
 
 ## Direction
 
-_A person writes this: what the app is for, who reads it, the tone it keeps. Agents leave it empty._
+Drafted on 2026-12-20 from the owner's dictation (his words in `docs/design/verdicts.md`); he corrects it.
+
+Free Planning Poker is the simplest way for an agile team to run planning poker: no sign-up, share a link, and everyone sits at a gamified poker table that is fun to use. It does one job and does it well, and it stays free. A page that sells it is straight: it shows the room working, explains the features plainly, and claims nothing it cannot back. The room is the product; the site keeps its tone simple and never overcomplicated.
 
 ## Series
 
