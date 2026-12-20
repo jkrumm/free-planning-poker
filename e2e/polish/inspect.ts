@@ -32,6 +32,9 @@ export type Variant = {
 export const nameOf = (state: string, variant: Variant) =>
   [state, variant.container, variant.language, variant.theme, variant.motion].join('~')
 
+/** The width class the room takes at each container's width (docs/v9/UX.md, Layout by size). */
+const LAYOUTS = { phone: 'narrow', laptop: 'wide', wall: 'wide' } as const
+
 const sizeOf = (container: Variant['container']) => {
   const found = CONTAINERS.find((candidate) => candidate.id === container)!
   return { width: found.width, height: found.height }
@@ -53,6 +56,8 @@ export async function dress(page: Page, variant: Variant): Promise<void> {
     colorScheme: variant.theme,
     reducedMotion: variant.motion === 'reduced' ? 'reduce' : 'no-preference',
   })
+  // The room lays itself out a frame or more after the resize: what is read before that belongs to the last screen.
+  await expect(page.getByTestId('room')).toHaveAttribute('data-layout', LAYOUTS[variant.container])
 }
 
 /** The names of the people list that would be cut instead of wrapping. */
