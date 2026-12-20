@@ -1,6 +1,9 @@
 ---
 product: free-planning-poker
 title: "v9: Free Planning Poker rewritten as release 9.0.0 and cut over from v1"
+name: Planning Poker v9
+about: [free-planning-poker]
+outcome: "Free Planning Poker runs as release 9.0.0, cut over from v1 in one reversible step, with v1 archived and removed."
 concept: docs/v9/
 chunks:
   Core rules: [core, presence, client, multitab, server, kick]
