@@ -205,6 +205,7 @@ describe('the content of what the API exports', () => {
       endpoint: 'http://127.0.0.1:4318',
       // The one that takes a failed span's error message off (span-errors.test.ts).
       spanProcessors: [expect.anything()],
+      logRecordProcessors: [expect.anything()],
       metricLabels: METRIC_LABELS,
     })
     expect(telemetryOptions(env)).toBeUndefined()
