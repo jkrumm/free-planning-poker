@@ -111,7 +111,8 @@ try {
       'echo "peak memory of the container: $(( $(cat /sys/fs/cgroup/memory.peak) / 1048576 )) MiB"; exit $code',
   ])
   must(['cp', `${staged}/.`, `${container}:/work`])
-  code = docker(['start', '--attach', container], false).exitCode
+  // A client killed by a signal has no exit code: the run failed.
+  code = docker(['start', '--attach', container], false).exitCode ?? 1
 
   const back = (from: string, to: string) => {
     mkdirSync(to, { recursive: true })

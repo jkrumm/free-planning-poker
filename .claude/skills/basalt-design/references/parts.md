@@ -200,6 +200,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `basalt-ui/ui/sheet` (`Sheet`): a record is edited or inspected beside the page and the page behind stays in view (modal decision: `Dialog`)
 - `basalt-ui/ui/skeleton` (`Skeleton`, `Spinner`): a placeholder holds the place of loading text or a block in a hand-built layout
 - `basalt-ui/ui/slider` (`Slider`): a number or a low-high range is picked on a bounded scale and approximate is fine
+- `basalt-ui/ui/smart-input` (`SmartInput`): one line the app parses as it is typed (a quick add with a list, a priority and a date) and the recognised words should read differently inside the field
 - `basalt-ui/ui/sortable-list` (`SortableList`): the user sets an order by hand: a settings list, the order of tabs or columns
 - `basalt-ui/ui/status` (`Status`, `Swatch`): one entity has a verdict word with a dot (Healthy, Degraded) in a row or a header
 - `basalt-ui/ui/swatch-picker` (`SwatchPicker`): the user tags a record with one color of the palette: a stage, a label, a calendar

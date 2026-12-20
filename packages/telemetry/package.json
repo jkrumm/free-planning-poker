@@ -16,6 +16,6 @@
     "@opentelemetry/core": "3.1.2"
   },
   "devDependencies": {
-    "basalt-server": "3.4.1"
+    "basalt-server": "4.0.0"
   }
 }

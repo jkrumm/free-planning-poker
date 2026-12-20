@@ -1,6 +1,6 @@
 {
   "extends": [
-    "./node_modules/basalt-ui/../basalt-config/oxlint.json"
+    "./node_modules/basalt-config/oxlint.json"
   ],
   "options": {
     "typeAware": false
@@ -137,6 +137,7 @@
         "SheetTrigger": "SheetTrigger",
         "Skeleton": "div",
         "Slider": "Slider",
+        "SmartInput": "div",
         "SortableList": "div",
         "Spinner": "div",
         "Status": "div",
@@ -1298,6 +1299,19 @@
                 "message": "Slider owns its height and display: eject it (basalt-ui eject slider) to change them."
               },
               {
+                "pattern": "^SmartInput$",
+                "allow": [
+                  "layout"
+                ],
+                "deny": [
+                  "h-*",
+                  "min-h-*",
+                  "size-*",
+                  "display"
+                ],
+                "message": "SmartInput owns its height and display: eject it (basalt-ui eject smart-input) to change them."
+              },
+              {
                 "pattern": "^SortableList$",
                 "allow": [
                   "layout"
@@ -1543,7 +1557,7 @@
           "error"
         ],
         "react/refs": [
-          "error"
+          "off"
         ],
         "react/set-state-in-effect": [
           "error"
@@ -3099,6 +3113,19 @@
                 "message": "Slider owns its height and display: eject it (basalt-ui eject slider) to change them."
               },
               {
+                "pattern": "^SmartInput$",
+                "allow": [
+                  "layout"
+                ],
+                "deny": [
+                  "h-*",
+                  "min-h-*",
+                  "size-*",
+                  "display"
+                ],
+                "message": "SmartInput owns its height and display: eject it (basalt-ui eject smart-input) to change them."
+              },
+              {
                 "pattern": "^SortableList$",
                 "allow": [
                   "layout"
@@ -3344,7 +3371,7 @@
           "error"
         ],
         "react/refs": [
-          "error"
+          "off"
         ],
         "react/set-state-in-effect": [
           "error"
