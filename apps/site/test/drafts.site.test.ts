@@ -63,8 +63,8 @@ describe('beta build of the fixture content', () => {
   })
 })
 
-// The landing challengers (plan rows land-fpp-a, land-fpp-b) live on the beta host only, outside every index.
-describe('the lab challengers', () => {
+// The lab slots (lib/lab.ts) live on the beta host only, outside every index.
+describe('the lab slots', () => {
   test('no production file is under /lab or names it', async () => {
     for (const output of ['production', 'fixture-production'] as const) {
       const root = outputRoot(output)
@@ -80,7 +80,7 @@ describe('the lab challengers', () => {
     }
   })
 
-  test('the beta build serves every challenger, noindex and outside the sitemap and llms.txt', async () => {
+  test('the beta build serves every slot, noindex and outside the sitemap and llms.txt', async () => {
     const root = outputRoot('beta')
     for (const variant of labVariants)
       expect(metaOf(await readText(root, `lab/${variant}.html`), 'robots')).toBe(

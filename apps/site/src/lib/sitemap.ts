@@ -13,7 +13,7 @@ import type { Target } from './target.ts'
 import { contentDraft, localePath, type PageIndex } from './translations.ts'
 
 // The room app and the API share the origin (ARCHITECTURE.md, invariant 1); the sitemap never lists them, nor the landing
-// challengers under /lab (lib/lab.ts), which only the beta build holds.
+// lab slots under /lab (lib/lab.ts), which only the beta build holds.
 const notTheSite = /^\/(?:room|_room|api|lab)(?:\/|$)/
 
 const addressOf = (entry: IndexedEntry) => localePath(entry.locale, `/${entry.section}/${entry.id}`)

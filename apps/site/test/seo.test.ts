@@ -318,7 +318,7 @@ describe('the sitemap', () => {
   })
 
   test('the 404 page or a lab page fails, on beta too', () => {
-    for (const file of ['404.html', 'lab/a.html']) {
+    for (const file of ['404.html', 'lab/calm.html']) {
       const facts = page({ file, robots: 'noindex, nofollow' })
       expect(problems(entry(urlOf(file), ''), [facts], { beta: true })).toEqual([
         `${urlOf(file)}: listed, but not indexable`,

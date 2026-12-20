@@ -77,11 +77,8 @@ test('every allowlist entry names its page and gives a reason', () => {
       'menu',
       'frame-regions',
       'button',
-      'arrive',
-      'stage',
     ].map((name) => `_astro/${name}.`),
-    // Challenger A's hero at /lab/a.
-    '_astro/reveal.',
+    '_astro/dist.',
     '_astro/page.astro_astro_type_script_index_0_lang.',
     '_astro/umami.',
     '_astro/article-frame.astro_astro_type_script_index_0_lang.',

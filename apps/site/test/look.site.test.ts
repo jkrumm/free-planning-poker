@@ -57,7 +57,7 @@ describe.each(realOutputs)('the look, build %s', (output) => {
     }
   })
 
-  // The landing page and its challengers under /lab are built from basalt-ui's landing blocks, which set their own type
+  // The landing page and its lab slots under /lab are built from basalt-ui's landing blocks, which set their own type
   // and measure.
   test('every page but the landing page sets its words in the prose sheet', async () => {
     for (const page of await pages())

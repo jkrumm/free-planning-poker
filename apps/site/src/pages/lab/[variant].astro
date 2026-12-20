@@ -1,8 +1,9 @@
 ---
-// The landing challengers on the beta host (plan rows land-fpp-a, land-fpp-b): a production build has no path here
-// (lib/lab.ts), so no production output holds one. Each is noindex and outside the sitemap, llms.txt and the navigation.
-import LabA from '../../components/landing-a/page.astro'
-import LabB from '../../components/landing-b/page.astro'
+// The three lab slots on the beta host (lib/lab.ts): a production build has no path here, so no production output holds
+// one. Each is noindex and outside the sitemap, llms.txt and the navigation.
+import LabCalm from '../../components/lab-calm/page.astro'
+import LabMix from '../../components/lab-mix/page.astro'
+import LabPlay from '../../components/lab-play/page.astro'
 import { labPaths } from '../../lib/lab.ts'
 import { target } from '../../lib/target.ts'
 
@@ -13,5 +14,6 @@ export function getStaticPaths() {
 const { variant } = Astro.params
 ---
 
-{variant === 'a' && <LabA />}
-{variant === 'b' && <LabB />}
+{variant === 'calm' && <LabCalm />}
+{variant === 'mix' && <LabMix />}
+{variant === 'play' && <LabPlay />}
