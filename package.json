@@ -32,8 +32,8 @@
     "check": "bun run lint"
   },
   "devDependencies": {
-    "@commitlint/cli": "21.2.4",
-    "@commitlint/config-conventional": "21.2.4",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
     "@lhci/cli": "0.17.0",
     "@release-it/conventional-changelog": "12.0.2",
     "@shadcn/lint": "0.2.5",
