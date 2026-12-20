@@ -62,6 +62,8 @@ const landingChunks = [
   'board-layout',
   'gallery-layout',
   'object-menu-popup',
+  // The popup of a card's menu, which basalt-ui's card frames load on demand.
+  'card-menu-popup',
   'rich-tooltip-popup',
   'overlay-sheet',
   'overlay-presenter',
