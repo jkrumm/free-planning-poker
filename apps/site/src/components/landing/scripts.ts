@@ -37,8 +37,7 @@ const setup = (demo: Demo, seats: number, title: string): ScriptStep => ({
 
 /**
  * One round: seven people vote one by one and the cards turn on a spread of 3 to 13.
- * Frame 0 is the seated table, frames 1 to 7 the votes, 8 the reveal. The captured server messages are this
- * round (apps/api/test/contract/reveal-capture.ts).
+ * Frame 0 is the seated table, frames 1 to 7 the votes, 8 the reveal.
  */
 export const roundScript = (demo: Demo): Script => ({
   seed: 9001,

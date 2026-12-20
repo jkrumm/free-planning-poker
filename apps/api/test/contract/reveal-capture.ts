@@ -1,8 +1,7 @@
 /**
- * The landing page's proof that a vote cannot be seen before the reveal: one round in a real room of this server, over
- * real sockets, read as one seat's browser reads it. The seven voters, their cards and their order are the round the
- * page's table plays (apps/site/src/components/landing/scripts.ts, `roundScript`; the site's test holds both together).
- * `apps/api/scripts/capture-reveal.ts` writes what it returns into the site.
+ * The proof that a vote cannot be seen before the reveal: one round in a real room of this server, over real sockets,
+ * read as one seat's browser reads it. The seven voters, their cards and their order are the landing page's round
+ * (apps/site/src/components/landing/scripts.ts, `roundScript`).
  */
 import { DEFAULT_SETTINGS } from '@fpp/room-core/server'
 import { parseSlug, type ServerFrame } from '@fpp/room-core/types'
