@@ -1,0 +1,422 @@
+/*
+ * Lab slot calm (page.astro): the page's own canvas in both schemes, one large headline set flush left with its promise
+ * and the action, the real table at full width in a quiet frame, and one bento under it. No band, no gradient, no loop:
+ * the copy and the frame rise once on load inside prefers-reduced-motion: no-preference, and the resting style is the
+ * finished page. Every value a basalt token; container queries key on <main> (base.astro).
+ */
+
+.hero,
+.stage,
+.features {
+  inline-size: 100%;
+  max-inline-size: 82.5rem;
+  margin-inline: auto;
+  padding-inline: calc(var(--basalt-space) * 4);
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--basalt-space) * 5);
+  padding-block: calc(var(--basalt-space) * 10) calc(var(--basalt-space) * 8);
+}
+
+/* Version 1's white poker chip, drawn as the landing page draws it (landing/home.module.css): a mask in the ink. */
+.chip,
+.chipSmall {
+  background: var(--basalt-ink);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M202.2 200.8a103.8 103.8 0 0 0 0-145.6 2.3 2.3 0 0 0-.7-.7 2.3 2.3 0 0 0-.7-.7 103.8 103.8 0 0 0-145.6 0 2.3 2.3 0 0 0-.7.7 2.3 2.3 0 0 0-.7.7 103.8 103.8 0 0 0 0 145.6l.7.7a2.3 2.3 0 0 0 .7.7 103.8 103.8 0 0 0 145.6 0 2.3 2.3 0 0 0 .7-.7 2.3 2.3 0 0 0 .7-.7ZM40.4 136h24.1a63.6 63.6 0 0 0 13 31.2l-17.1 17.1a87.5 87.5 0 0 1-20-48.3Zm20-64.3 17.1 17.1a63.6 63.6 0 0 0-13 31.2H40.4a87.5 87.5 0 0 1 20-48.3ZM215.6 120h-24.1a63.6 63.6 0 0 0-13-31.2l17.1-17.1a87.5 87.5 0 0 1 20 48.3Zm-48.4-42.5a63.6 63.6 0 0 0-31.2-13V40.4a87.5 87.5 0 0 1 48.3 20Zm-47.2-13a63.6 63.6 0 0 0-31.2 13L71.7 60.4a87.5 87.5 0 0 1 48.3-20Zm-31.2 114a63.6 63.6 0 0 0 31.2 13v24.1a87.5 87.5 0 0 1-48.3-20Zm47.2 13a63.6 63.6 0 0 0 31.2-13l17.1 17.1a87.5 87.5 0 0 1-48.3 20Zm42.5-24.3a63.6 63.6 0 0 0 13-31.2h24.1a87.5 87.5 0 0 1-20 48.3Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.chip {
+  inline-size: calc(var(--basalt-space) * 10);
+  block-size: calc(var(--basalt-space) * 10);
+}
+
+.chipSmall {
+  inline-size: calc(var(--basalt-space) * 8);
+  block-size: calc(var(--basalt-space) * 8);
+}
+
+.title {
+  max-inline-size: 11em;
+  margin: 0;
+  font-family: var(--basalt-font-sans);
+  font-size: var(--text-headline);
+  line-height: var(--basalt-text-display-lh);
+  font-weight: var(--basalt-weight-strong);
+  letter-spacing: var(--basalt-tracking-head);
+  color: var(--basalt-ink);
+  text-wrap: balance;
+}
+
+.lead {
+  max-inline-size: 38rem;
+  margin: 0;
+  font-size: var(--basalt-text-lg);
+  line-height: var(--basalt-text-lg-lh);
+  color: var(--basalt-ink-muted);
+  text-wrap: pretty;
+}
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--basalt-space) * 4) calc(var(--basalt-space) * 8);
+  inline-size: 100%;
+  padding-block-start: calc(var(--basalt-space) * 3);
+}
+
+/* What the action costs, quiet beside it: the three facts a visitor weighs before the first click. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--basalt-space) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-muted);
+
+  & li {
+    padding: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 3);
+    border: 1px solid var(--basalt-hairline);
+    border-radius: var(--basalt-radius-chip);
+  }
+}
+
+/*
+ * The table: the game draws its own tray (landing/game.module.css); this frame sets it off the page as a product. The
+ * page's 82.5rem leave the tray 1230 px inside the frame on a laptop, so the lying table draws at its design size: at
+ * the 0.9 zoom step the votes table's sort buttons fall under the 24 px hit floor.
+ */
+.stage {
+  padding-block-end: calc(var(--basalt-space) * 4);
+}
+
+/* On a phone the tray stands alone, with its own shadow; the frame comes where there is room for it. */
+.frame {
+  border-radius: var(--basalt-radius-card);
+  box-shadow: var(--basalt-shadow-overlay);
+}
+
+/* What the room does: one bento, the result card large, the rest one claim a tile. */
+.features {
+  padding-block: calc(var(--basalt-space) * 24) calc(var(--basalt-space) * 24);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--basalt-space) * 3);
+  margin-block-end: calc(var(--basalt-space) * 10);
+}
+
+.h2 {
+  margin: 0;
+  font-family: var(--basalt-font-sans);
+  font-size: var(--text-title);
+  line-height: var(--basalt-text-display-lh);
+  font-weight: var(--basalt-weight-strong);
+  letter-spacing: var(--basalt-tracking-head);
+  color: var(--basalt-ink);
+}
+
+.sub {
+  max-inline-size: 36rem;
+  margin: 0;
+  font-size: var(--basalt-text-lg);
+  line-height: var(--basalt-text-lg-lh);
+  color: var(--basalt-ink-muted);
+}
+
+.bento {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--basalt-space) * 4);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: calc(var(--basalt-space) * 1.5);
+  padding: calc(var(--basalt-space) * 6);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-surface);
+
+  & h3 {
+    margin: 0;
+    font-size: var(--basalt-text-base);
+    line-height: var(--basalt-text-base-lh);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+  }
+
+  & > p:last-of-type {
+    margin: 0;
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
+    color: var(--basalt-ink-muted);
+  }
+
+  /* A link of one line still offers a target 24 px tall. */
+  & > a {
+    display: inline-block;
+    padding-block: calc(var(--basalt-space) * 1);
+    align-self: flex-start;
+    font-size: var(--basalt-text-sm);
+    color: var(--basalt-ink);
+    text-decoration-line: underline;
+    text-decoration-color: var(--basalt-ink-faint);
+    text-underline-offset: 0.2em;
+  }
+
+  & > a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* A tile's picture stands above its words, with room to breathe. */
+.picture,
+.address,
+.figure,
+.topics,
+.decks,
+.reactions,
+.lock,
+.formats,
+.languages,
+.chipSmall {
+  margin: 0 0 calc(var(--basalt-space) * 4);
+}
+
+/* A column, so the shot's table and its button take the tile's width (landing/shot.module.css). */
+.picture {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--basalt-space) * 3);
+  flex: 1;
+  align-self: center;
+  inline-size: 100%;
+  max-inline-size: calc(var(--basalt-space) * 105);
+  overflow: clip;
+}
+
+.address {
+  padding: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 3);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-ctrl);
+  background: var(--basalt-canvas);
+  font-family: var(--basalt-font-mono);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-muted);
+  display: flex;
+  flex-wrap: wrap;
+
+  & b {
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+  }
+}
+
+.figure {
+  font-family: var(--basalt-font-sans);
+  font-size: var(--text-masthead);
+  line-height: var(--basalt-text-display-lh);
+  letter-spacing: var(--basalt-tracking-head);
+  font-weight: var(--basalt-weight-strong);
+  color: var(--basalt-ink);
+}
+
+.topics,
+.decks,
+.reactions,
+.formats,
+.languages {
+  padding: 0;
+  list-style: none;
+}
+
+.topics {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 1.5);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink);
+
+  & li {
+    display: flex;
+    gap: calc(var(--basalt-space) * 3);
+    padding-block-end: calc(var(--basalt-space) * 1.5);
+    border-block-end: 1px solid var(--basalt-hairline);
+  }
+
+  & span {
+    font-family: var(--basalt-font-mono);
+    color: var(--basalt-ink-faint);
+  }
+}
+
+.decks {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 2);
+
+  & li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--basalt-space) * 1.5);
+  }
+
+  & span {
+    inline-size: 100%;
+    font-size: var(--basalt-text-xs);
+    line-height: var(--basalt-text-xs-lh);
+    color: var(--basalt-ink-muted);
+  }
+
+  & b {
+    display: grid;
+    place-items: center;
+    inline-size: calc(var(--basalt-space) * 7);
+    block-size: calc(var(--basalt-space) * 9);
+    border: 1px solid var(--basalt-hairline);
+    border-radius: var(--basalt-radius-ctrl);
+    background: var(--basalt-canvas);
+    font-family: var(--basalt-font-mono);
+    font-size: var(--basalt-text-sm);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+  }
+}
+
+.reactions {
+  display: flex;
+  gap: calc(var(--basalt-space) * 3);
+  font-size: var(--basalt-text-display);
+  line-height: var(--basalt-text-display-lh);
+}
+
+.lock {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 1);
+  font-size: var(--basalt-text-xs);
+  line-height: var(--basalt-text-xs-lh);
+  color: var(--basalt-ink-muted);
+
+  & code {
+    font-family: var(--basalt-font-mono);
+    font-size: var(--basalt-text-display);
+    line-height: var(--basalt-text-display-lh);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+  }
+}
+
+.formats,
+.languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--basalt-space) * 2);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink);
+
+  & li {
+    padding: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 3);
+    border: 1px solid var(--basalt-hairline);
+    border-radius: var(--basalt-radius-chip);
+    background: var(--basalt-canvas);
+  }
+}
+
+.formats li {
+  font-family: var(--basalt-font-mono);
+}
+
+@container (width >= 40rem) {
+  .hero,
+  .stage,
+  .features {
+    padding-inline: calc(var(--basalt-space) * 6);
+  }
+  /* Its padding is at least the tray's radius, so the two corners read as one frame, not as a step. */
+  .frame {
+    padding: calc(var(--basalt-space) * 4);
+    border: 1px solid var(--basalt-hairline);
+    background: var(--basalt-surface);
+  }
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tile[data-tile='result'],
+  .tile[data-tile='languages'],
+  .tile[data-tile='free'] {
+    grid-column: span 2;
+  }
+}
+
+@container (width >= 64rem) {
+  .hero {
+    padding-block: calc(var(--basalt-space) * 16) calc(var(--basalt-space) * 12);
+  }
+  .chip {
+    inline-size: calc(var(--basalt-space) * 12);
+    block-size: calc(var(--basalt-space) * 12);
+  }
+  /* Greedy, not balanced: the name stays whole on the first line and the promise takes the second. */
+  .title {
+    max-inline-size: 8.5em;
+    text-wrap: wrap;
+    font-size: var(--text-masthead);
+    line-height: var(--basalt-text-display-lh);
+    letter-spacing: var(--basalt-tracking-head);
+  }
+  .h2 {
+    font-size: var(--text-headline);
+    line-height: var(--basalt-text-display-lh);
+  }
+  .bento {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .tile[data-tile='result'] {
+    grid-row: span 2;
+  }
+}
+
+/* Motion: the copy rises, then the table arrives; once, on load. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--basalt-space) * 6);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero > * {
+    animation: rise calc(var(--basalt-dur-slow) * 2) var(--basalt-ease-enter) both;
+  }
+  .hero > :nth-child(2) {
+    animation-delay: var(--basalt-dur-fast);
+  }
+  .hero > :nth-child(n + 3) {
+    animation-delay: var(--basalt-dur-base);
+  }
+  .frame {
+    animation: rise calc(var(--basalt-dur-slow) * 3) var(--basalt-ease-enter) both;
+    animation-delay: var(--basalt-dur-slow);
+  }
+}
