@@ -7,7 +7,7 @@
 import type { RoomRuntime } from '@fpp/room-core/server'
 import { SPAN } from '@fpp/telemetry/names'
 import { HttpClientLive, bootRuntime } from 'basalt-server/effect'
-import { tracingLayer } from 'basalt-server/effect/tracing'
+import { loggingLayer, tracingLayer } from 'basalt-server/effect/tracing'
 import { createHealth, type Health, type Lifecycle } from 'basalt-server/lifecycle'
 import * as Context from 'effect/Context'
 import * as Effect from 'effect/Effect'
@@ -154,7 +154,7 @@ const compose = (env: Env, deps: Deps, health: Health) =>
  * Effect's side of the telemetry `main.ts` started, so it is built after that. `dropLogErrorMessages` in
  * `src/telemetry.ts` takes every error's message off the log records.
  */
-export const effectTelemetryLayer = tracingLayer
+export const effectTelemetryLayer = Layer.merge(tracingLayer, loggingLayer)
 
 /** The room server's options on Postgres, with the pool, the transactions and the telemetry they need. */
 export const apiLayer = (env: Env, deps: Deps) => {
