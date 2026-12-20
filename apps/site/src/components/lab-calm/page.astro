@@ -1,0 +1,13 @@
+---
+/**
+ * Lab slot calm (/lab/calm), beta only (lib/lab.ts): an empty first screen for one builder of the 2026-12-20 design
+ * sitting. The slot is this directory and src/strings.lab-calm.ts; nothing else is shared with the other two slots.
+ * Noindex, outside the sitemap, llms.txt and the navigation.
+ */
+import Base from '../../layouts/base.astro'
+import { labCalm as words } from '../../strings.lab-calm.ts'
+---
+
+<Base title={words.title} description={words.description} noindex landing>
+  <h1>{words.title}</h1>
+</Base>

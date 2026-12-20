@@ -236,7 +236,7 @@ export function sitemapUrls(xml: string): SitemapUrl[] {
   })
 }
 
-/** Pages no sitemap lists: the 404 page and the landing challengers. */
+/** Pages no sitemap lists: the 404 page and the lab slots. */
 const unlisted = (file: string) => file === '404.html' || file.startsWith('lab/')
 
 export type SitemapBuild = {

@@ -2,7 +2,7 @@
 
 The record of plan row land-fpp-jury, run on 2026-12-11 over the beta build (next.free-planning-poker.com). It follows
 `basalt-ui/docs/landing/CONCEPT.md` (Choosing between variants without traffic) and scores by `rubric.md` of the same
-folder. Nothing here touches production: the champion stays at `/`, the challengers stay at `/lab/a` and `/lab/b`.
+folder. Nothing here touches production: the champion stays at `/`; the challengers were at `/lab/a` and `/lab/b` and were removed on 2026-12-20.
 
 ## Verdict
 
@@ -102,4 +102,4 @@ Also named: the hero holds two links beside the action ("Join a room", "Skip the
 
 - The champion wins a tie (the plan's). B's pairwise is a tie by position: every judge chose the page it saw second.
 - The challengers' questions and close beat the champion's in both orders; the champion takes B's two added questions and keeps its own heading, close and band. Neither ending was taken whole: A's heading names the hidden vote only, B's close drops the language links the champion's close holds.
-- No `/lab` index page: the losers stay at `/lab/a` and `/lab/b` and the champion at `/`.
+- No `/lab` index page: the losers were at `/lab/a` and `/lab/b` (removed 2026-12-20) and the champion at `/`.

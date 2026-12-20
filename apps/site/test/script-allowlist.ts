@@ -50,7 +50,7 @@ const landingChunks = [
   'shot',
   // The bento light on the landing page (components/landing/spotlight.tsx).
   'spotlight',
-  // The room's formatting, which the shots share with challenger A's hero (/lab/a).
+  // The room's formatting, which the shots share with a lab slot's islands.
   'format',
   'table-messages',
   'useLabelableId',
@@ -92,13 +92,6 @@ const landingChunks = [
   reason: `v9-site-landing: a file of the landing page's product shots (${name}), imported when a visitor first reaches one.`,
 }))
 
-// Landing challenger B at /lab/b (land-fpp-b), on the beta build only: the champion's islands, and one of its own that
-// plays the team arriving at the table (components/landing-b/arrive.tsx), loaded the same way.
-const labChunks = ['arrive', 'stage'].map((name) => ({
-  match: `_astro/${name}.`,
-  reason: `land-fpp-b: a file of challenger B's islands (${name}), imported when a visitor first reaches one on /lab/b.`,
-}))
-
 // The landing page and its translations, which are the same page.
 const landingPages = [
   'index.html',
@@ -108,11 +101,10 @@ const landingPages = [
 export const allowlist: readonly AllowedScript[] = [
   ...islandChunks,
   ...landingChunks,
-  ...labChunks,
   {
-    match: '_astro/reveal.',
+    match: '_astro/dist.',
     reason:
-      "land-fpp-a: challenger A's hero (src/components/landing-a/reveal.tsx), the table beside the messages one seat received, imported when a visitor first reaches it (client:interaction).",
+      "v9-site-stats: basalt-ui's shared formatting and context (createFormat, the locale it reads), one chunk the statistics islands and the landing page's product shots both import; loaded with the first island that needs it.",
   },
   {
     match: '_astro/page.astro_astro_type_script_index_0_lang.',
@@ -153,10 +145,10 @@ export const allowlist: readonly AllowedScript[] = [
         'v9-site-landing: the ways in (src/components/landing/ways.client.ts): the join field opens the room it names or says what to type, Back to lists the last rooms of this device, and each way counts one landing_cta. Without it the join form goes to /room and Back to stays hidden.',
     },
   ]),
-  // The landing challengers under /lab (lib/lab.ts, beta only) hold the landing page's islands: the same two scripts.
+  // The lab slots under /lab (lib/lab.ts, beta only) hold the landing page's islands: the same two scripts.
   ...labLandings.map((variant) => ({
     match: `lab/${variant}.html: <script>(function(){let e=[\`pointerover\`,\`focusin\`,\`touchstart\`]`,
-    reason: `land-fpp-${variant}: the challenger's client:interaction directive, inlined by Astro as on the landing page: each island loads its files on the first pointer, focus or touch that reaches it.`,
+    reason: `lab/${variant}: the slot's client:interaction directive, inlined by Astro as on the landing page: each island loads its files on the first pointer, focus or touch that reaches it.`,
   })),
   {
     match: '.html: <script>(function(){var d=document.documentElement,a="data-theme",c=null,v;',

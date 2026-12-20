@@ -1,7 +1,7 @@
 /*
- * The parts the landing page (page.astro) shares with challenger A (/lab/a): the join field and "Back to", the table of
- * the free plans, the languages and a product shot's frame. The page's own look is home.module.css. Container queries
- * key on <main> (base.astro), never on the viewport.
+ * The ways in, the free plans and the languages of the landing page (page.astro): the join field and "Back to", the table
+ * of the free plans, the languages. A lab slot may share these parts. The page's own look is home.module.css. Container
+ * queries key on <main> (base.astro), never on the viewport.
  */
 
 .hidden {
@@ -35,22 +35,6 @@
 .table a:hover,
 .languages a:hover {
   text-decoration-color: currentColor;
-}
-
-/* A product shot: a part of the table and, under it, the button that plays it (shot.module.css). It stands on the page's
-   own canvas with no frame of its own: the table's felt and result card are its surfaces, as in the room. */
-.featureShot {
-  container-type: inline-size;
-  inline-size: 100%;
-  max-inline-size: 28rem;
-  margin-inline: auto;
-  position: relative;
-  display: grid;
-  grid-template-areas:
-    'shot'
-    'play';
-  gap: calc(var(--basalt-space) * 3);
-  margin: 0;
 }
 
 /* The hero: the one action with its friction line, and the quiet way in as a second button, beside it on a wide page. */

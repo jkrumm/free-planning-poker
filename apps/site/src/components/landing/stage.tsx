@@ -39,7 +39,7 @@ export type StageProps = {
   readonly center?: ReactNode
   /** Leave the round's strip out, as a table docked in the room does: the film's captions say what it would. */
   readonly docked?: boolean
-  /** A table a visitor may use (challenger A's hero, which reveals): it is no longer inert or hidden. */
+  /** A table a visitor may use (the hero's game, which reveals): it is no longer inert or hidden. */
   readonly onIntent?: (intent: Intent) => void
 }
 

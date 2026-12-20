@@ -196,7 +196,7 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
     expect(articles).toContain('guide.html')
     expect(withArticleScript).toEqual(articles)
     // analytics.html and the landing page: the loaders of their islands; the landing page also the ways in
-    // (script-allowlist.ts). Its translations are the same page, and so are its challengers under /lab (beta only).
+    // (script-allowlist.ts). Its translations are the same page, and so are its lab slots under /lab (beta only).
     // The contact page in a language is the same page: its script is the form's, wherever the language prefix puts it.
     const ownContact = (page: string) =>
       prefixOf(page) !== undefined && page.endsWith('/contact.html')

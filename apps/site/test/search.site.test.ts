@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { allOutputs, landingFile, listFiles, outputRoot, readText } from './output.ts'
 
 // The header's search (basalt-ui's SiteSearch, layouts/base.astro) is on every English page. The landing page, its
-// translations and its challengers under /lab have none.
+// translations and its lab slots under /lab have none.
 const isLanding = (file: string) => landingFile.test(file) || file.startsWith('lab/')
 
 const headerOf = (html: string) => /<header[\s\S]*?<\/header>/.exec(html)?.[0] ?? ''
