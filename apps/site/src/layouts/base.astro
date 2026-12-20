@@ -74,6 +74,14 @@ const links = headerLinks(visible, path, chrome, locale, target)
 const groups = footerGroups(visible, donationUrl, chrome, locale, target)
 // The site's description in the structured data: a translated page says it in its own language.
 const translated = locale === 'en' ? {} : { description, language: language.tag }
+// Dev only: Astro's source attributes, renamed to the repo-relative path the marks toolbar reads.
+const sourceMirror = import.meta.env.DEV ? `
+for (const e of document.querySelectorAll('[data-astro-source-file]')) {
+  const f = e.getAttribute('data-astro-source-file'), i = f.indexOf('/apps/')
+  e.setAttribute('data-src-file', i < 0 ? f : f.slice(i + 1))
+  e.setAttribute('data-src-loc', e.getAttribute('data-astro-source-loc'))
+}
+` : ''
 ---
 
 <!doctype html>
@@ -139,5 +147,7 @@ const translated = locale === 'en' ? {} : { description, language: language.tag 
       <p>{chrome.credit}</p>
       <p><a href="#top">{chrome.backToTop}</a></p>
     </SiteFooter>
+    {import.meta.env.DEV && <script is:inline set:html={sourceMirror} />}
+    {import.meta.env.DEV && <script is:inline src="/marks/toolbar.js" data-repo="free-planning-poker"></script>}
   </body>
 </html>

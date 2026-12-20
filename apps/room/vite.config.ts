@@ -41,6 +41,21 @@ function shellForRooms(): Plugin {
   }
 }
 
+/** The factory's marks toolbar: one dev-only script tag in the shell (`apply: 'serve'`), none in the build. */
+function marksToolbar(): Plugin {
+  return {
+    name: 'marks-toolbar',
+    apply: 'serve',
+    transformIndexHtml: () => [
+      {
+        tag: 'script',
+        attrs: { src: '/marks/toolbar.js', 'data-repo': 'free-planning-poker' },
+        injectTo: 'body',
+      },
+    ],
+  }
+}
+
 export default defineConfig({
   base: '/_room/',
   plugins: [
@@ -54,11 +69,18 @@ export default defineConfig({
     }),
     babel({ presets: [reactCompilerPreset()] }),
     shellForRooms(),
+    marksToolbar(),
     umami(),
   ],
   // basalt-ui too: Bun installs one copy per optional-peer set, and the room and packages/table can get different ones.
   resolve: { dedupe: ['react', 'react-dom', 'basalt-ui'] },
-  server: { port: 7739, proxy: { '/api': { target: 'http://localhost:7740', ws: true } } },
+  server: {
+    port: 7739,
+    proxy: {
+      '/api': { target: 'http://localhost:7740', ws: true },
+      '/marks': 'http://127.0.0.1:7796',
+    },
+  },
   build: {
     outDir: 'dist',
     emptyOutDir: true,

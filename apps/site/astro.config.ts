@@ -34,7 +34,11 @@ export default defineConfig({
   compressHTML: true,
   // A CSS module's class is a short hash, not its name, file and line: the landing page names about a hundred of them
   // and its HTML has 13 kB gzip, slot content included (test/budget.site.test.ts).
-  vite: { css: { modules: { generateScopedName: '_[hash:base64:6]' } } },
+  // Dev only: the factory's marks listener (the toolbar and its submit path), same origin through the dev server.
+  vite: {
+    css: { modules: { generateScopedName: '_[hash:base64:6]' } },
+    server: { proxy: { '/marks': 'http://127.0.0.1:7796' } },
+  },
   // Code colours follow the scheme with no script: basalt's two Shiki themes, picked by the prose sheet.
   markdown: { shikiConfig: basaltShiki },
   // @astrojs/sitemap (pinned in package.json): its filter and lastmod come from src/lib/sitemap.ts, read at build start.
