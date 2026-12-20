@@ -214,7 +214,19 @@
   text-align: center;
 }
 
-/* The white chip of version 1 (home.module.css draws it); small over the promise on a phone, the moon on a laptop. */
+/*
+ * Version 1's white poker chip (public/favicon.svg's glyph) in the ink of the band it sits on, drawn as the landing draws
+ * it (components/landing/home.module.css, .chip). The rules are carried here, not imported: a lab slot importing the
+ * landing's module makes the build share that stylesheet differently, and the landing pages went over their 13 kB.
+ * Small over the promise on a phone, the moon on a laptop.
+ */
+.chip,
+.chipTile {
+  background: var(--basalt-ink);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M202.2 200.8a103.8 103.8 0 0 0 0-145.6 2.3 2.3 0 0 0-.7-.7 2.3 2.3 0 0 0-.7-.7 103.8 103.8 0 0 0-145.6 0 2.3 2.3 0 0 0-.7.7 2.3 2.3 0 0 0-.7.7 103.8 103.8 0 0 0 0 145.6l.7.7a2.3 2.3 0 0 0 .7.7 103.8 103.8 0 0 0 145.6 0 2.3 2.3 0 0 0 .7-.7 2.3 2.3 0 0 0 .7-.7ZM40.4 136h24.1a63.6 63.6 0 0 0 13 31.2l-17.1 17.1a87.5 87.5 0 0 1-20-48.3Zm20-64.3 17.1 17.1a63.6 63.6 0 0 0-13 31.2H40.4a87.5 87.5 0 0 1 20-48.3ZM215.6 120h-24.1a63.6 63.6 0 0 0-13-31.2l17.1-17.1a87.5 87.5 0 0 1 20 48.3Zm-48.4-42.5a63.6 63.6 0 0 0-31.2-13V40.4a87.5 87.5 0 0 1 48.3 20Zm-47.2-13a63.6 63.6 0 0 0-31.2 13L71.7 60.4a87.5 87.5 0 0 1 48.3-20Zm-31.2 114a63.6 63.6 0 0 0 31.2 13v24.1a87.5 87.5 0 0 1-48.3-20Zm47.2 13a63.6 63.6 0 0 0 31.2-13l17.1 17.1a87.5 87.5 0 0 1-48.3 20Zm42.5-24.3a63.6 63.6 0 0 0 13-31.2h24.1a87.5 87.5 0 0 1-20 48.3Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
 .stage .chip {
   inline-size: calc(var(--basalt-space) * 14);
   block-size: calc(var(--basalt-space) * 14);
@@ -650,7 +662,26 @@
 }
 
 /* Motion: the cards deal into the sky and then float, the stars twinkle, the word lands on its card, the bubbles pop in
-   once the table has arrived. The chip's spin and turn are home.module.css's. */
+   once the table has arrived. The chip spins in and then turns like a dealt chip. */
+
+@keyframes spin-in {
+  from {
+    opacity: 0;
+    rotate: -120deg;
+    scale: 0.8;
+  }
+}
+
+@keyframes turn {
+  0%,
+  55% {
+    rotate: 0deg;
+  }
+  85%,
+  100% {
+    rotate: 360deg;
+  }
+}
 
 @keyframes deal {
   from {
@@ -701,6 +732,12 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .chip {
+    animation:
+      spin-in calc(var(--basalt-dur-slow) * 3) var(--basalt-ease-enter) both,
+      turn calc(var(--basalt-dur-slow) * 16) var(--basalt-ease) calc(var(--basalt-dur-slow) * 6)
+        infinite;
+  }
   .cards li {
     animation:
       deal calc(var(--basalt-dur-slow) * 2) var(--basalt-ease-enter) both,

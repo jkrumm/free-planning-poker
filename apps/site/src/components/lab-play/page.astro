@@ -20,7 +20,6 @@ import { Game } from '../landing/game.tsx'
 import Icon from '../landing/icon.astro'
 import { HERO_PLAYS } from '../landing/plays.ts'
 import { REACTIONS } from '../landing/table-messages.ts'
-import h from '../landing/home.module.css'
 import p from './play.module.css'
 import Base from '../../layouts/base.astro'
 import { LANDING_LANGUAGES } from '../../data/landing-languages.ts'
@@ -56,7 +55,7 @@ const FAN = DECKS.fibonacci.cards.slice(0, 5).map((card) => card.label)
         </ul>
       </div>
       <section class={p.stage} aria-labelledby="play-title">
-        <span class={`${h.chip} ${p.chip}`} aria-hidden="true"></span>
+        <span class={p.chip} aria-hidden="true"></span>
         <h1 id="play-title" class={p.title}>
           <span>{words.hero.name}.</span> <span>{words.hero.rest} <span class={p.word}>{words.hero.word}</span>.</span>
         </h1>
@@ -145,7 +144,7 @@ const FAN = DECKS.fibonacci.cards.slice(0, 5).map((card) => card.label)
           <p>{tiles.languages.text}</p>
         </article>
         <article data-tile="free">
-          <div class={p.picture}><span class={`${h.chipSmall} ${p.chipTile}`} aria-hidden="true"></span></div>
+          <div class={p.picture}><span class={p.chipTile} aria-hidden="true"></span></div>
           <h3>{tiles.free.title}</h3>
           <p>{tiles.free.text}</p>
           <a href={tiles.free.link.href}>{tiles.free.link.text}</a>
