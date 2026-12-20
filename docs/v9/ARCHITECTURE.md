@@ -451,7 +451,7 @@ The simulator is also the engine of the landing page's demo table and of the are
 - CI is one workflow with lanes chosen by changed paths and one required gate job. The pipeline, its timings and the local loop are in `ENGINEERING.md`.
 - **v1 is not on `master`.** It deploys from the branch `v1`, by that branch's own workflow and by Vercel. Nothing merged to `master` reaches production before the cutover (`ENGINEERING.md`, "Where v1 lives").
 - Every push to `master` that touches the app (lane `app`) builds the API image and rolls it out to the beta host through RollHook; one that touches the site deploys `apps/site` to Cloudflare Workers through Alchemy, and a pull request that touches it gets a preview. `make verify` probes the beta host and, until the cutover, v1 in production.
-- Local development: `bun run dev` starts site, room app and API against the mini's Postgres (database `fpp`, declared in dotfiles `config/postgres/cluster.yaml`). One host, `https://fpp-next.test`, splits paths the way production does: `/room*` and `/_room/*` to the Vite dev server on 7739, `/api/*` to the API on 7740, everything else to Astro on 7738. Agents never start dev servers.
+- Local development: one command per process, `bun run dev` for the API, `bun run dev:site` for the site and `bunx vite` in `apps/room` for the room app. The API uses the mini's Postgres (database `fpp`, declared in dotfiles `config/postgres/cluster.yaml`). One host, `https://fpp-next.test`, splits paths the way production does: `/room*` and `/_room/*` to the Vite dev server on 7739, `/api/*` to the API on 7740, everything else to Astro on 7738. Agents never start dev servers.
 
 ## Cutover
 
