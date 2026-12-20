@@ -366,6 +366,16 @@
   display: none;
 }
 
+/*
+ * The bubbles tell the table of the HTML: the bots' cards down, waiting for the visitor's. They hold only until the
+ * visitor reaches the table: Astro drops the island's ssr attribute when it wakes (client:interaction, on the first
+ * pointer, focus or touch), and every move follows that, so from then on the table and its own line speak. Hidden,
+ * not removed, so the phone's table does not move up.
+ */
+.ground:has(astro-island:not([ssr])) .bubble {
+  visibility: hidden;
+}
+
 .bubble[data-bubble='turn'] {
   order: -1;
 }
