@@ -141,7 +141,7 @@ Test files are exempt from the class rules, not from the arrows. `scripts/bounda
 
 | Port | What |
 |-|-|
-| 7738 | the Astro site (from stage 3) |
+| 7738 | the Astro site in dev: `bun run dev:site` (the beta target, so `/lab/<variant>` exists) |
 | 7739 | the room app (Vite) |
 | 7740 | the API; `bun run dev` starts it with `--watch` |
 

@@ -22,6 +22,9 @@ const target = resolveTarget(process.env.FPP_SITE_TARGET)
 // /data changed when its entry did, or when its figures were computed again.
 const reportDate = modifiedOn(readEntryDate(join(reportRoot, 'data.md')), figures.generatedOn)
 
+// Dev only: the doors that front the dev server; Vite refuses any other Host.
+const allowedHosts = ['.test', '.mini.jkrumm.com']
+
 export default defineConfig({
   // Every build names production, so canonical links never point at the beta host (its noindex header is _headers').
   site: siteOrigin,
@@ -32,12 +35,13 @@ export default defineConfig({
   build: { format: 'file' },
   // Astro 7 defaults to 'jsx', which removes the space in "a <em>b</em>". 'true' collapses white space to one space.
   compressHTML: true,
+  server: { port: 7738, allowedHosts },
   // A CSS module's class is a short hash, not its name, file and line: the landing page names about a hundred of them
   // and its HTML has 13 kB gzip, slot content included (test/budget.site.test.ts).
   // Dev only: the factory's marks listener (the toolbar and its submit path), same origin through the dev server.
   vite: {
     css: { modules: { generateScopedName: '_[hash:base64:6]' } },
-    server: { proxy: { '/marks': 'http://127.0.0.1:7796' } },
+    server: { strictPort: true, allowedHosts, proxy: { '/marks': 'http://127.0.0.1:7796' } },
   },
   // Code colours follow the scheme with no script: basalt's two Shiki themes, picked by the prose sheet.
   markdown: { shikiConfig: basaltShiki },

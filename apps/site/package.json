@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "FPP_SITE_TARGET=beta bunx --bun astro dev",
     "build": "bun run build:production && bun run build:beta && bun run build:fixtures",
     "build:production": "FPP_SITE_TARGET=production bunx --bun astro build",
     "build:beta": "FPP_SITE_TARGET=beta bunx --bun astro build",

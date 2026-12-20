@@ -76,6 +76,9 @@ export default defineConfig({
   resolve: { dedupe: ['react', 'react-dom', 'basalt-ui'] },
   server: {
     port: 7739,
+    strictPort: true,
+    // Dev only: the doors that front the dev server; Vite refuses any other Host.
+    allowedHosts: ['.test', '.mini.jkrumm.com'],
     proxy: {
       '/api': { target: 'http://localhost:7740', ws: true },
       '/marks': 'http://127.0.0.1:7796',

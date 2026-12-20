@@ -22,6 +22,7 @@
     "prepare": "lefthook install",
     "release": "release-it",
     "dev": "bun --filter @fpp/api dev",
+    "dev:site": "bun run --filter '@fpp/site' dev",
     "alchemy": "bun --bun infra/node_modules/.bin/alchemy",
     "db:migrate": "bun --filter @fpp/api db:migrate",
     "sim": "bun packages/room-core/scripts/sim.ts",
