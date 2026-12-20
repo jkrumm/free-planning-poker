@@ -1,7 +1,7 @@
 # Design shelf: free-planning-poker
 
 A shelf is the set of finds (screenshots, pages, references) a builder of this product's screens looks at before he draws one. One row per find: his words, verbatim; German stays German; no agent rewrites a row.
-A find is shot with `basalt-ui shot / --base <address> --out ~/.local/state/design-shelf/free-planning-poker/<id> --landing /`.
+A find is shot with `./node_modules/.bin/basalt-ui shot / --base <address> --out .claude/e2e-shots/<id> --states rest --landing /` (`--out` must resolve inside the project, the directory it runs in, and takes a fresh directory). Then move it out: `mv .claude/e2e-shots/<id> ~/.local/state/design-shelf/free-planning-poker/<id>`, so the shots sit outside every worktree. `--states rest` is enough for a find: the full state matrix takes minutes a site, `rest` about 30 s.
 
 |id|date|address|his words|surface|shots|
 |-|-|-|-|-|-|
