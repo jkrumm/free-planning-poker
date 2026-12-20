@@ -1,5 +1,5 @@
 /* @generated basalt-ui — do not edit; regenerate with the command on the next line */
-/* basalt-ui 3.37.0 — `basalt-ui tokens:css` */
+/* basalt-ui 3.38.0 — `basalt-ui tokens:css` */
 :root,
 :root[data-theme='light'] {
   color-scheme: light;
@@ -80,7 +80,7 @@
     --basalt-chart-1: #4374a6;
     --basalt-chart-2: #ca864d;
     --basalt-chart-3: #cb6c69;
-    --basalt-chart-4: #729d9a;
+    --basalt-chart-4: #76b7b2;
     --basalt-chart-5: #6b9c64;
     --basalt-seq-1: #394351;
     --basalt-seq-2: #485b73;
@@ -128,7 +128,7 @@
       --basalt-chart-1: #4374a6;
       --basalt-chart-2: #ca864d;
       --basalt-chart-3: #cb6c69;
-      --basalt-chart-4: #729d9a;
+      --basalt-chart-4: #76b7b2;
       --basalt-chart-5: #6b9c64;
       --basalt-seq-1: #394351;
       --basalt-seq-2: #485b73;

@@ -1,6 +1,6 @@
 # AI
 
-What a model produced is data, never markup the app trusts. The parts own the safe path; you own which one a surface takes and what it says. Docs: [partView](node_modules/basalt-ui/docs/part-view.md), [defineBlock](node_modules/basalt-ui/docs/define-block.md), [defineCatalog](node_modules/basalt-ui/docs/define-catalog.md), [expectCatalog](node_modules/basalt-ui/docs/expect-catalog.md), [Composer](node_modules/basalt-ui/docs/composer.md), [ModelPicker](node_modules/basalt-ui/docs/model-picker.md), [ReasoningTrace](node_modules/basalt-ui/docs/reasoning-trace.md), [Message](node_modules/basalt-ui/docs/message.md), [MessageActions](node_modules/basalt-ui/docs/message-actions.md), [CodeBlock](node_modules/basalt-ui/docs/code-block.md), [mdxComponents](node_modules/basalt-ui/docs/mdx-components.md).
+What a model produced is data, never markup the app trusts. The parts own the safe path; you own which one a surface takes and what it says. Docs: [partView](node_modules/basalt-ui/docs/part-view.md), [defineBlock](node_modules/basalt-ui/docs/define-block.md), [defineCatalog](node_modules/basalt-ui/docs/define-catalog.md), [expectCatalog](node_modules/basalt-ui/docs/expect-catalog.md), [Composer](node_modules/basalt-ui/docs/composer.md), [ModelPicker](node_modules/basalt-ui/docs/model-picker.md), [ReasoningTrace](node_modules/basalt-ui/docs/reasoning-trace.md), [ApprovalCard](node_modules/basalt-ui/docs/approval-card.md), [Message](node_modules/basalt-ui/docs/message.md), [MessageActions](node_modules/basalt-ui/docs/message-actions.md), [CodeBlock](node_modules/basalt-ui/docs/code-block.md), [mdxComponents](node_modules/basalt-ui/docs/mdx-components.md).
 
 ## Pick the renderer
 
@@ -13,6 +13,7 @@ What a model produced is data, never markup the app trusts. The parts own the sa
 
 - A thread is `Message` per turn around `partView(m.parts)`: the person's turn is a capped bubble, the reply takes the full measure with no bubble. Never hand-roll a bubble or a hover toolbar.
 - Reasoning and tool calls are one `ReasoningTrace` inside `partView`, folded to "2 tools used" once settled and open while anything streams or waits for approval. Draw it yourself only for steps another runtime reports.
+- A tool that asks first is an `ApprovalCard` from `toolRenderers`, never two bare buttons (recipe `ai-approvals-sources`).
 - The box is `Composer`: pass `status` and `stop` from `useChat` as they are, and throw or reject from `onSend` when the send failed so the draft comes back. It owns Enter, Shift+Enter and IME; never wrap it in a form with its own Enter handler.
 - A mention is data: `onSend` gets `{ value, label, start, end }` beside the text. Send the values as metadata the server resolves; never parse `@` back out of the text.
 - Message actions are typed data (`copy`, `regenerate`, `feedback`, `edit`), never buttons you place. The model choice is `ModelPicker` (`model` on the composer), its models `ListOption`s you pass.
