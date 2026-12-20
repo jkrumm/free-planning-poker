@@ -17,4 +17,4 @@ Decided by this plan (owner away; each reverts in one commit):
 - No consent banner and Umami's cookieless script stay (owner, 2026-11-19); the privacy page changes words, not mechanisms.
 - An `/about` page with a ProfilePage for the maintainer (name and public profiles, no address or e-mail): it is not what the imprint withholds.
 - Drafts are published by one row after the content rows, since nothing of the v9 production build is served before the cutover.
-- Content follows `~/SourceRoot/brain/voice.md` and runs through `agw prose`; no page is written for a keyword alone (r29: doorway risk).
+- Content follows `~/SourceRoot/brain/voice.md` and runs through the `prose` skill (a sheet, the `writer` agent, then `agw prose-gate`); no page is written for a keyword alone (r29: doorway risk).
