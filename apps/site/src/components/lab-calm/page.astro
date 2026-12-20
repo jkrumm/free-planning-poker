@@ -1,13 +1,146 @@
 ---
 /**
- * Lab slot calm (/lab/calm), beta only (lib/lab.ts): an empty first screen for one builder of the 2026-12-20 design
- * sitting. The slot is this directory and src/strings.lab-calm.ts; nothing else is shared with the other two slots.
- * Noindex, outside the sitemap, llms.txt and the navigation.
+ * Lab slot calm (/lab/calm), beta only (lib/lab.ts), for the 2026-12-20 design sitting; record docs/design/lab-calm.md.
+ * The calm end of the axis, after Linear (shelf P-06): the white chip, one large headline with its promise and the one
+ * action on the page's own canvas, and the real table under it at full width in a quiet frame, already in the first
+ * screen. Below it one bento of what the room does, and nothing else. Noindex, outside the sitemap, llms.txt and the
+ * navigation. English only, every word in src/strings.lab-calm.ts.
+ *
+ * Loading order as on the landing page: HTML and CSS at first paint, no module script. The game and the result card are
+ * the landing's islands (components/landing, imported, never copied), each loading its code only when a pointer, the
+ * keyboard or a finger reaches it (client:interaction). Motion runs once on load, so no loop needs a pause.
  */
+import { buttonVariants } from 'basalt-ui/ui/button'
+import { DECKS } from '@fpp/room-core/types'
+import { landingMessages } from '../landing/catalogue.ts'
+import { demoFrames, gameTopics } from '../landing/frames.ts'
+import { Game } from '../landing/game.tsx'
+import { HERO_PLAYS } from '../landing/plays.ts'
+import { Shot } from '../landing/shot.tsx'
+import { REACTIONS, tableMessages } from '../landing/table-messages.ts'
+import { warmTable } from '../landing/warm.tsx'
+import c from './calm.module.css'
 import Base from '../../layouts/base.astro'
+import { LANDING_LANGUAGES } from '../../data/landing-languages.ts'
+import { landingLanguage } from '../../lib/landing.ts'
 import { labCalm as words } from '../../strings.lab-calm.ts'
+
+const language = landingLanguage('en')
+const locale = language.tag
+const app = landingMessages(language.catalogue).app
+const frames = demoFrames(words.demo)
+const topics = gameTopics(words.demo, HERO_PLAYS)
+// Before any island renders: the result card's code has loaded, so the server draws it into the HTML (landing/warm.tsx).
+await warmTable(frames.result.at(-1)!, tableMessages(app, locale))
+const { hero, features } = words
+const shot = { words: app, locale, play: words.play }
+/** The bento's pictures: the demo room's address, a sample password, the first five cards of three of the room's decks. */
+const ROOM = 'team-alpha'
+const SAMPLE_PASSWORD = 'orbit-4821'
+const SAMPLE_DECKS = (['fibonacci', 't-shirt', 'powers-of-two'] as const).map((id) =>
+  DECKS[id].cards.slice(0, 5).map((card) => card.label),
+)
 ---
 
 <Base title={words.title} description={words.description} noindex landing>
-  <h1>{words.title}</h1>
+  <section class={c.hero} aria-labelledby="hero-title">
+    <span class={c.chip} aria-hidden="true"></span>
+    <h1 id="hero-title" class={c.title}>{hero.title}</h1>
+    <p class={c.lead}>{hero.text}</p>
+    <div class={c.ways} data-density="comfortable">
+      <a href={words.start.href} class={buttonVariants({ variant: 'primary', size: 'md' })}>{words.start.text}</a>
+      <ul class={c.facts}>
+        {hero.facts.map((fact) => (<li>{fact}</li>))}
+      </ul>
+    </div>
+  </section>
+
+  <section class={c.stage} aria-label={hero.table}>
+    <div class={c.frame} data-hero>
+      <Game client:interaction topics={topics} table={app} words={words.game} locale={locale} />
+    </div>
+  </section>
+
+  <section class={c.features} id="features" aria-labelledby="features-title">
+    <div class={c.head}>
+      <h2 id="features-title" class={c.h2}>{features.title}</h2>
+      <p class={c.sub}>{features.text}</p>
+    </div>
+    <div class={c.bento}>
+      <article class={c.tile} data-tile="result">
+        <div class={c.picture} data-shot="result">
+          <Shot client:interaction frames={frames.result} size="card" part="card" {...shot} />
+        </div>
+        <h3>{features.result.title}</h3>
+        <p>{features.result.text}</p>
+      </article>
+      <article class={c.tile} data-tile="link">
+        <p class={c.address} dir="ltr"><span>{features.link.host}</span><span>{features.link.path}<b>{ROOM}</b></span></p>
+        <h3>{features.link.title}</h3>
+        <p>{features.link.text}</p>
+      </article>
+      <article class={c.tile} data-tile="players">
+        <p class={c.figure}>{features.players.figure}</p>
+        <h3>{features.players.title}</h3>
+        <p>{features.players.text}</p>
+      </article>
+      <article class={c.tile} data-tile="topics">
+        <ol class={c.topics}>
+          {features.topics.items.map((item) => (
+            <li><span>{item.split(' ')[0]}</span>{item.split(' ').slice(1).join(' ')}</li>
+          ))}
+        </ol>
+        <h3>{features.topics.title}</h3>
+        <p>{features.topics.text}</p>
+      </article>
+      <article class={c.tile} data-tile="decks">
+        <ul class={c.decks}>
+          {SAMPLE_DECKS.map((cards, row) => (
+            <li>
+              <span>{features.decks.names[row]}</span>
+              {cards.map((card) => (<b>{card}</b>))}
+            </li>
+          ))}
+        </ul>
+        <h3>{features.decks.title}</h3>
+        <p>{features.decks.text}</p>
+      </article>
+      <article class={c.tile} data-tile="reactions">
+        <ul class={c.reactions} aria-hidden="true">
+          {REACTIONS.map((emoji) => (<li>{emoji}</li>))}
+        </ul>
+        <h3>{features.reactions.title}</h3>
+        <p>{features.reactions.text}</p>
+      </article>
+      <article class={c.tile} data-tile="lock">
+        <p class={c.lock}><span>{features.lock.label}</span><code>{SAMPLE_PASSWORD}</code></p>
+        <h3>{features.lock.title}</h3>
+        <p>{features.lock.text}</p>
+      </article>
+      <article class={c.tile} data-tile="summary">
+        <ul class={c.formats}>
+          {features.summary.formats.map((format) => (<li>{format}</li>))}
+        </ul>
+        <h3>{features.summary.title}</h3>
+        <p>{features.summary.text}</p>
+      </article>
+      <article class={c.tile} data-tile="seats">
+        <h3>{features.seats.title}</h3>
+        <p>{features.seats.text}</p>
+      </article>
+      <article class={c.tile} data-tile="languages">
+        <ul class={c.languages}>
+          {LANDING_LANGUAGES.map((other) => (<li lang={other.tag}>{other.name}</li>))}
+        </ul>
+        <h3>{features.languages.title}</h3>
+        <p>{features.languages.text}</p>
+      </article>
+      <article class={c.tile} data-tile="free">
+        <span class={c.chipSmall} aria-hidden="true"></span>
+        <h3>{features.free.title}</h3>
+        <p>{features.free.text}</p>
+        <a href={features.free.link.href}>{features.free.link.text}</a>
+      </article>
+    </div>
+  </section>
 </Base>
