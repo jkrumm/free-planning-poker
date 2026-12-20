@@ -1,0 +1,736 @@
+/*
+ * Lab slot play (page.astro): a night sky with the white chip as its moon and the deck's cards floating in it, a skyline
+ * of chip stacks on the band's lower edge, the landing's table standing on it with two speech bubbles, then the bento.
+ * Every colour a basalt token (the stacks take the table's own felt and rail); the band is SiteBand's night tone, the
+ * table and the bento the page's own scheme. Container queries key on <main>. Motion runs inside
+ * prefers-reduced-motion: no-preference, the resting style is the finished page, and the loops (the moon's turn, the
+ * floating cards, the twinkle) stop while the pause control is checked.
+ */
+
+.play {
+  position: relative;
+}
+
+.band {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-block: calc(var(--basalt-space) * 10) calc(var(--basalt-space) * 36);
+}
+
+/* The sky: two fields of stars, the floating cards and the skyline, all behind the copy. */
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 7% 13%, var(--basalt-ink) 1px, transparent 2px),
+      radial-gradient(circle at 31% 41%, var(--basalt-ink-faint) 1px, transparent 1.5px),
+      radial-gradient(circle at 53% 9%, var(--basalt-ink-faint) 1px, transparent 1.5px),
+      radial-gradient(circle at 71% 63%, var(--basalt-ink) 1px, transparent 2px),
+      radial-gradient(circle at 89% 27%, var(--basalt-ink-faint) 1px, transparent 1.5px),
+      radial-gradient(circle at 17% 79%, var(--basalt-ink-faint) 1px, transparent 1.5px),
+      radial-gradient(circle at 43% 87%, var(--basalt-ink) 1px, transparent 2px),
+      radial-gradient(circle at 63% 31%, var(--basalt-ink-faint) 1px, transparent 1.5px),
+      radial-gradient(circle at 97% 71%, var(--basalt-ink-faint) 1px, transparent 1.5px);
+    background-size: calc(var(--basalt-space) * 83) calc(var(--basalt-space) * 61);
+    mask: linear-gradient(var(--basalt-ink) 50%, transparent 90%);
+  }
+
+  &::after {
+    background-size: calc(var(--basalt-space) * 59) calc(var(--basalt-space) * 43);
+    background-position: calc(var(--basalt-space) * 23) calc(var(--basalt-space) * 17);
+    opacity: 0.7;
+  }
+}
+
+.cards {
+  display: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    position: absolute;
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    inline-size: calc(var(--basalt-space) * 14);
+    block-size: calc(var(--basalt-space) * 20);
+    padding: calc(var(--basalt-space) * 1.5) calc(var(--basalt-space) * 2);
+    border: 1px solid var(--basalt-hairline);
+    border-radius: var(--basalt-radius-ctrl);
+    background: var(--basalt-raised);
+    box-shadow: var(--basalt-shadow-overlay);
+    font-family: var(--basalt-font-mono);
+    font-size: var(--basalt-text-lg);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+    rotate: var(--tilt, 0deg);
+  }
+  & li:nth-child(1) {
+    inset-block-start: 14%;
+    inset-inline-end: 10%;
+    --tilt: 14deg;
+  }
+  & li:nth-child(2) {
+    inset-block-start: 58%;
+    inset-inline-start: 6%;
+    --tilt: -18deg;
+  }
+  & li:nth-child(3) {
+    inset-block-start: 48%;
+    inset-inline-end: 4%;
+    --tilt: -8deg;
+  }
+  & li:nth-child(4) {
+    inset-block-start: 8%;
+    inset-inline-start: 26%;
+    --tilt: 10deg;
+    scale: 0.6;
+  }
+  & li:nth-child(5) {
+    inset-block-start: 30%;
+    inset-inline-end: 22%;
+    --tilt: -6deg;
+    scale: 0.7;
+  }
+  & li:nth-child(6) {
+    inset-block-start: 78%;
+    inset-inline-start: 22%;
+    --tilt: 20deg;
+    scale: 0.55;
+  }
+}
+
+/* The skyline: towers of chips on both sides of the table, in the table's colours and the page's ink, on a rail-brown floor. */
+.stacks {
+  position: absolute;
+  inset-block-end: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--basalt-space) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    --chip: var(--basalt-ink);
+
+    position: relative;
+    inline-size: calc(var(--basalt-space) * 9);
+    block-size: calc(var(--basalt-space) * 3 * var(--n, 4));
+    border-radius: var(--basalt-radius-ctrl) var(--basalt-radius-ctrl) 0 0;
+    background: repeating-linear-gradient(
+      to top,
+      var(--chip) 0 calc(var(--basalt-space) * 2.5),
+      var(--basalt-canvas) calc(var(--basalt-space) * 2.5) calc(var(--basalt-space) * 3)
+    );
+  }
+  & li:nth-child(1) {
+    --n: 5;
+    --chip: var(--basalt-brand);
+  }
+  & li:nth-child(2) {
+    --n: 9;
+  }
+  & li:nth-child(3) {
+    --n: 4;
+    --chip: var(--basalt-table-felt);
+  }
+  & li:nth-child(4) {
+    --n: 7;
+    --chip: var(--basalt-warn);
+  }
+  & li:nth-child(5) {
+    --n: 3;
+    --chip: var(--basalt-brand);
+  }
+}
+
+.stacks[data-side='start'] {
+  inset-inline-start: calc(var(--basalt-space) * 4);
+}
+
+.stacks[data-side='end'] {
+  inset-inline-end: calc(var(--basalt-space) * 4);
+  flex-direction: row-reverse;
+}
+
+.stacks[data-side='end'] li:nth-child(1) {
+  --n: 6;
+  --chip: var(--basalt-table-felt);
+}
+.stacks[data-side='end'] li:nth-child(2) {
+  --n: 4;
+  --chip: var(--basalt-ink);
+}
+.stacks[data-side='end'] li:nth-child(3) {
+  --n: 8;
+  --chip: var(--basalt-brand);
+}
+.stacks[data-side='end'] li:nth-child(4) {
+  --n: 3;
+  --chip: var(--basalt-warn);
+}
+.stacks[data-side='end'] li:nth-child(5) {
+  --n: 5;
+  --chip: var(--basalt-ink);
+}
+
+/* The floor the towers and the table stand on. */
+.band::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: -1;
+  block-size: calc(var(--basalt-space) * 2);
+  background: var(--basalt-table-rail);
+}
+
+/* On a phone two towers stand each side: the table covers the rest. */
+.stacks li:nth-child(n + 3) {
+  display: none;
+}
+
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 5);
+  inline-size: 100%;
+  max-inline-size: 76rem;
+  margin-inline: auto;
+  padding-inline: calc(var(--basalt-space) * 4);
+  text-align: center;
+}
+
+/* The white chip of version 1 (home.module.css draws it); small over the promise on a phone, the moon on a laptop. */
+.stage .chip {
+  inline-size: calc(var(--basalt-space) * 14);
+  block-size: calc(var(--basalt-space) * 14);
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 3);
+  margin: 0;
+  max-inline-size: 60rem;
+  font-family: var(--basalt-font-sans);
+  font-size: var(--text-headline);
+  line-height: var(--basalt-text-display-lh);
+  font-weight: var(--basalt-weight-strong);
+  letter-spacing: var(--basalt-tracking-head);
+  color: var(--basalt-ink);
+  text-wrap: balance;
+}
+
+/* The highlighted word, dealt on a card: the raised surface, an ink edge, the word in the brand's ink. */
+.word {
+  display: inline-block;
+  padding: 0 calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 1);
+  border: calc(var(--basalt-space) * 1) solid var(--basalt-ink);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-raised);
+  box-shadow: var(--basalt-shadow-overlay);
+  color: var(--basalt-brand);
+  rotate: -3deg;
+}
+
+.lead {
+  margin: 0;
+  max-inline-size: 42rem;
+  font-size: var(--basalt-text-lg);
+  line-height: var(--basalt-text-lg-lh);
+  color: var(--basalt-ink-muted);
+  text-wrap: balance;
+}
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--basalt-space) * 3);
+}
+
+.icon,
+.down {
+  inline-size: calc(var(--basalt-space) * 4);
+  block-size: calc(var(--basalt-space) * 4);
+}
+
+.down {
+  rotate: 90deg;
+}
+
+.pill {
+  margin: 0;
+  padding: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 3);
+  border-radius: var(--basalt-radius-chip);
+  background: var(--basalt-raised);
+  font-size: var(--basalt-text-sm);
+  color: var(--basalt-ink-muted);
+}
+
+/* The pill and the pause control share a row. The control is a checkbox inside its label, so it works with no
+   script; it is hidden where nothing moves. */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 3);
+}
+
+.pause {
+  gap: calc(var(--basalt-space) * 2);
+  cursor: pointer;
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--basalt-ink);
+    outline-offset: 2px;
+  }
+}
+
+.pauseBox {
+  inline-size: calc(var(--basalt-space) * 4);
+  block-size: calc(var(--basalt-space) * 4);
+  margin: 0;
+  accent-color: var(--basalt-ink);
+}
+
+/* The table stands on the skyline: its top half in the band, its foot on the page. */
+.shelf {
+  overflow-x: clip;
+}
+
+.ground {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--basalt-space) * 3);
+  inline-size: 100%;
+  max-inline-size: 64rem;
+  margin: calc(var(--basalt-space) * -28) auto 0;
+  padding-inline: calc(var(--basalt-space) * 4);
+  scroll-margin-block-start: calc(var(--basalt-space) * 20);
+}
+
+.table {
+  inline-size: 100%;
+  border-radius: var(--basalt-radius-card);
+  box-shadow: var(--basalt-shadow-overlay);
+  text-align: start;
+}
+
+/* A speech bubble with its tail, in the page's raised surface. On a phone only the turn shows, under the table. */
+.bubble {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 4);
+  border: calc(var(--basalt-space) * 0.5) solid var(--basalt-ink);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-raised);
+  box-shadow: var(--basalt-shadow-overlay);
+  font-size: var(--basalt-text-md);
+  font-weight: var(--basalt-weight-strong);
+  color: var(--basalt-ink);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block-end: calc(var(--basalt-space) * -2);
+    inset-inline-start: calc(var(--basalt-space) * 6);
+    inline-size: calc(var(--basalt-space) * 3.5);
+    block-size: calc(var(--basalt-space) * 3.5);
+    border-block-end: calc(var(--basalt-space) * 0.5) solid var(--basalt-ink);
+    border-inline-end: calc(var(--basalt-space) * 0.5) solid var(--basalt-ink);
+    background: var(--basalt-raised);
+    rotate: 45deg;
+  }
+}
+
+.bubble[data-bubble='voted'] {
+  display: none;
+}
+
+.bubble[data-bubble='turn'] {
+  order: -1;
+}
+
+/* The bento: what the room does, one claim a tile, each with a picture drawn in HTML and CSS. */
+.features {
+  inline-size: 100%;
+  max-inline-size: 72rem;
+  margin-inline: auto;
+  padding: calc(var(--basalt-space) * 20) calc(var(--basalt-space) * 4)
+    calc(var(--basalt-space) * 16);
+}
+
+.h2 {
+  margin: 0 0 calc(var(--basalt-space) * 8);
+  font-family: var(--basalt-font-sans);
+  font-size: var(--text-title);
+  line-height: var(--basalt-text-display-lh);
+  font-weight: var(--basalt-weight-strong);
+  letter-spacing: var(--basalt-tracking-head);
+  color: var(--basalt-ink);
+  text-align: center;
+}
+
+.bento {
+  display: grid;
+  grid-auto-flow: dense;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--basalt-space) * 4);
+
+  & article {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--basalt-space) * 1.5);
+    padding: calc(var(--basalt-space) * 5);
+    border: 1px solid var(--basalt-hairline);
+    border-block-end-width: calc(var(--basalt-space) * 1);
+    border-radius: var(--basalt-radius-card);
+    background: var(--basalt-surface);
+  }
+
+  & h3 {
+    margin: 0;
+    font-size: var(--basalt-text-md);
+    line-height: var(--basalt-text-md-lh);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+  }
+
+  & p {
+    margin: 0;
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
+    color: var(--basalt-ink-muted);
+  }
+
+  & article > a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: calc(var(--basalt-space) * 10);
+    font-size: var(--basalt-text-sm);
+    color: var(--basalt-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.picture {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-block-size: calc(var(--basalt-space) * 28);
+  margin-block-end: calc(var(--basalt-space) * 3);
+
+  & code {
+    padding: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 3);
+    border: 1px solid var(--basalt-hairline);
+    border-radius: var(--basalt-radius-ctrl);
+    background: var(--basalt-surface);
+    font-family: var(--basalt-font-mono);
+    font-size: var(--basalt-text-sm);
+    color: var(--basalt-ink);
+    overflow-wrap: anywhere;
+  }
+
+  & b {
+    font-family: var(--basalt-font-sans);
+    font-size: var(--text-masthead);
+    line-height: var(--basalt-text-display-lh);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+  }
+}
+
+.glyph {
+  inline-size: calc(var(--basalt-space) * 12);
+  block-size: calc(var(--basalt-space) * 12);
+  color: var(--basalt-ink-muted);
+}
+
+.chipTile {
+  inline-size: calc(var(--basalt-space) * 16);
+  block-size: calc(var(--basalt-space) * 16);
+}
+
+/* The deck's fan: five cards turned out from one corner. */
+.fan {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    display: grid;
+    place-items: center;
+    inline-size: calc(var(--basalt-space) * 11);
+    block-size: calc(var(--basalt-space) * 16);
+    margin-inline-start: calc(var(--basalt-space) * -3);
+    border: 1px solid var(--basalt-hairline);
+    border-radius: var(--basalt-radius-ctrl);
+    background: var(--basalt-raised);
+    box-shadow: var(--basalt-shadow-raised);
+    font-family: var(--basalt-font-mono);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+    rotate: calc((var(--i) - 2) * 9deg);
+    transform-origin: 50% 120%;
+  }
+  & li:nth-child(1) {
+    --i: 0;
+  }
+  & li:nth-child(2) {
+    --i: 1;
+  }
+  & li:nth-child(3) {
+    --i: 2;
+  }
+  & li:nth-child(4) {
+    --i: 3;
+  }
+  & li:nth-child(5) {
+    --i: 4;
+  }
+}
+
+.list {
+  display: grid;
+  gap: calc(var(--basalt-space) * 1.5);
+  inline-size: 100%;
+  margin: 0;
+  padding: calc(var(--basalt-space) * 3);
+  list-style: none;
+  font-size: var(--basalt-text-sm);
+  color: var(--basalt-ink-muted);
+  text-align: start;
+
+  & li {
+    padding: calc(var(--basalt-space) * 1.5) calc(var(--basalt-space) * 3);
+    border: 1px solid var(--basalt-hairline);
+    border-radius: var(--basalt-radius-ctrl);
+    background: var(--basalt-surface);
+  }
+  & span {
+    font-family: var(--basalt-font-mono);
+    color: var(--basalt-ink-faint);
+  }
+}
+
+.emoji,
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--basalt-space) * 2);
+  margin: 0;
+  padding: calc(var(--basalt-space) * 3);
+  list-style: none;
+}
+
+.emoji li {
+  display: grid;
+  place-items: center;
+  inline-size: calc(var(--basalt-space) * 11);
+  block-size: calc(var(--basalt-space) * 11);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: 50%;
+  background: var(--basalt-surface);
+  font-size: var(--basalt-text-lg);
+}
+
+.names {
+  gap: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 5);
+  font-size: var(--basalt-text-lg);
+  font-weight: var(--basalt-weight-strong);
+  color: var(--basalt-ink);
+}
+
+@container (width >= 48rem) {
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bento article[data-tile='link'],
+  .bento article[data-tile='free'] {
+    grid-column: span 2;
+  }
+}
+
+@container (width >= 64rem) {
+  .band {
+    padding-block: calc(var(--basalt-space) * 14) calc(var(--basalt-space) * 44);
+  }
+  .cards {
+    display: block;
+  }
+  .stacks {
+    gap: calc(var(--basalt-space) * 3);
+  }
+  .stacks[data-side='start'] {
+    inset-inline-start: calc(var(--basalt-space) * 8);
+  }
+  .stacks[data-side='end'] {
+    inset-inline-end: calc(var(--basalt-space) * 8);
+  }
+  .stacks li {
+    inline-size: calc(var(--basalt-space) * 12);
+    block-size: calc(var(--basalt-space) * 4 * var(--n, 4));
+  }
+  .stacks li:nth-child(n + 3) {
+    display: block;
+  }
+  .stage .chip {
+    position: absolute;
+    inset-block-start: calc(var(--basalt-space) * 6);
+    inset-inline-start: calc(var(--basalt-space) * 4);
+    inline-size: calc(var(--basalt-space) * 36);
+    block-size: calc(var(--basalt-space) * 36);
+  }
+  .title {
+    font-size: var(--text-masthead);
+  }
+  .ground {
+    grid-template-columns: minmax(0, 1fr);
+    margin-block-start: calc(var(--basalt-space) * -40);
+  }
+  .bubble {
+    position: absolute;
+  }
+  .bubble[data-bubble='voted'] {
+    display: block;
+    inset-block-start: calc(var(--basalt-space) * -8);
+    inset-inline-start: calc(var(--basalt-space) * -6);
+    rotate: -3deg;
+  }
+  .bubble[data-bubble='turn'] {
+    inset-block-end: calc(var(--basalt-space) * 28);
+    inset-inline-end: calc(var(--basalt-space) * -10);
+    rotate: 3deg;
+  }
+  .bento {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .bento article {
+    grid-column: span 2;
+  }
+  .bento article[data-tile='link'],
+  .bento article[data-tile='topics'] {
+    grid-column: span 4;
+  }
+  .bento article[data-tile='free'] {
+    grid-column: span 6;
+  }
+}
+
+/* Motion: the cards deal into the sky and then float, the stars twinkle, the word lands on its card, the bubbles pop in
+   once the table has arrived. The chip's spin and turn are home.module.css's. */
+
+@keyframes deal {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--basalt-space) * 12);
+    rotate: 0deg;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: var(--tilt, 0deg);
+  }
+  50% {
+    translate: 0 calc(var(--basalt-space) * -4);
+    rotate: calc(var(--tilt, 0deg) + 6deg);
+  }
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes land {
+  from {
+    rotate: -18deg;
+    scale: 1.4;
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--basalt-space) * 8);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cards li {
+    animation:
+      deal calc(var(--basalt-dur-slow) * 2) var(--basalt-ease-enter) both,
+      float calc(var(--basalt-dur-slow) * 14) var(--basalt-ease) calc(var(--basalt-dur-slow) * 2)
+        infinite;
+  }
+  .cards li:nth-child(2n) {
+    animation-duration: calc(var(--basalt-dur-slow) * 2), calc(var(--basalt-dur-slow) * 18);
+  }
+  .cards li:nth-child(3n) {
+    animation-duration: calc(var(--basalt-dur-slow) * 2), calc(var(--basalt-dur-slow) * 22);
+  }
+  .sky::after {
+    animation: twinkle calc(var(--basalt-dur-slow) * 12) var(--basalt-ease) infinite;
+  }
+  .word {
+    animation: land calc(var(--basalt-dur-slow) * 2) var(--basalt-ease-enter)
+      calc(var(--basalt-dur-slow) * 1.5) both;
+  }
+  .table {
+    animation: rise calc(var(--basalt-dur-slow) * 3) var(--basalt-ease-enter)
+      calc(var(--basalt-dur-slow)) both;
+  }
+  .bubble {
+    animation: pop var(--basalt-dur-slow) var(--basalt-ease-enter) calc(var(--basalt-dur-slow) * 2)
+      both;
+  }
+  .bubble[data-bubble='turn'] {
+    animation-delay: calc(var(--basalt-dur-slow) * 2.5);
+  }
+}
+
+/* Paused: every loop stands still where it is. */
+.play:has(.pauseBox:checked) :is(.cards li, .chip),
+.play:has(.pauseBox:checked) .sky::after {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pause {
+    display: none;
+  }
+}

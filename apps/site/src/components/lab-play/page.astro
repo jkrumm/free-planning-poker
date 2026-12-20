@@ -1,13 +1,155 @@
 ---
 /**
- * Lab slot play (/lab/play), beta only (lib/lab.ts): an empty first screen for one builder of the 2026-12-20 design
- * sitting. The slot is this directory and src/strings.lab-play.ts; nothing else is shared with the other two slots.
+ * Lab slot play (/lab/play), beta only (lib/lab.ts): the playful end of the 2026-12-20 design sitting's axis, after
+ * Kizupi (shelf P-07). A night sky with the white chip as its moon and the deck's cards floating in it; one promise
+ * with its last word dealt on a card; the landing's real table standing on a skyline of chip stacks, with two speech
+ * bubbles that say whose turn it is; then one bento of what the room does. Every word is in the HTML, from
+ * src/strings.lab-play.ts; the table speaks the room's catalogue. The game is the landing's island, imported as it is.
+ *
+ * Loading order: HTML and CSS at first paint; the game loads its code on the first pointer, focus or touch that reaches
+ * it (client:interaction). The pause control is a checkbox the stylesheet reads, so it works with no script.
  * Noindex, outside the sitemap, llms.txt and the navigation.
  */
+import { buttonVariants } from 'basalt-ui/ui/button'
+import { SiteBand } from 'basalt-ui/static'
+import { DECKS } from '@fpp/room-core/types'
+import { landingMessages } from '../landing/catalogue.ts'
+import { gameTopics } from '../landing/frames.ts'
+import { Game } from '../landing/game.tsx'
+import Icon from '../landing/icon.astro'
+import { HERO_PLAYS } from '../landing/plays.ts'
+import { REACTIONS } from '../landing/table-messages.ts'
+import h from '../landing/home.module.css'
+import p from './play.module.css'
 import Base from '../../layouts/base.astro'
+import { LANDING_LANGUAGES } from '../../data/landing-languages.ts'
+import { landingLanguage } from '../../lib/landing.ts'
+import { landingStrings } from '../../strings.landing.ts'
 import { labPlay as words } from '../../strings.lab-play.ts'
+
+const language = landingLanguage('en')
+const { landing } = landingStrings.en
+const app = landingMessages(language.catalogue).app
+const topics = gameTopics(landing.demo, HERO_PLAYS)
+const tiles = words.features.tiles
+/** The cards that float in the sky: a planning poker deck's values. */
+const SKY = ['8', '3', '13', '?', '5', '1'] as const
+/** The skyline: five towers of chips on each side of the table (their heights and colours are the stylesheet's). */
+const STACKS = Array.from({ length: 10 }, (_, nth) => nth)
+/** The deck tile's fan: the first five cards of Fibonacci. */
+const FAN = DECKS.fibonacci.cards.slice(0, 5).map((card) => card.label)
 ---
 
 <Base title={words.title} description={words.description} noindex landing>
-  <h1>{words.title}</h1>
+  <div class={p.play}>
+    <SiteBand tone="night" className={p.band}>
+      <div class={p.sky} aria-hidden="true">
+        <ul class={p.cards}>
+          {SKY.map((value) => (<li>{value}</li>))}
+        </ul>
+        <ul class={p.stacks} data-side="start">
+          {STACKS.slice(0, 5).map(() => (<li></li>))}
+        </ul>
+        <ul class={p.stacks} data-side="end">
+          {STACKS.slice(5).map(() => (<li></li>))}
+        </ul>
+      </div>
+      <section class={p.stage} aria-labelledby="play-title">
+        <span class={`${h.chip} ${p.chip}`} aria-hidden="true"></span>
+        <h1 id="play-title" class={p.title}>
+          <span>{words.hero.name}.</span> <span>{words.hero.rest} <span class={p.word}>{words.hero.word}</span>.</span>
+        </h1>
+        <p class={p.lead}>{words.hero.text}</p>
+        <div class={p.ways} data-density="comfortable">
+          <a href={words.hero.start.href} class={buttonVariants({ variant: 'primary', size: 'md' })}>
+            <Icon name="arrow" class={p.icon} />{words.hero.start.text}
+          </a>
+          <a href={words.hero.try.href} class={buttonVariants({ variant: 'secondary', size: 'md' })}>
+            <Icon name="arrow" class={p.down} />{words.hero.try.text}
+          </a>
+        </div>
+        <div class={p.meta}>
+          <p class={p.pill}>{words.hero.pill}</p>
+          <label class={`${buttonVariants({ variant: 'ghost', size: 'sm' })} ${p.pause}`}>
+            <input type="checkbox" class={p.pauseBox} />{words.hero.pause}
+          </label>
+        </div>
+      </section>
+    </SiteBand>
+    <div class={p.shelf}>
+      <div class={p.ground} id="play">
+        <p class={p.bubble} data-bubble="voted">{words.table.voted}</p>
+        <div class={p.table}>
+          <Game client:interaction topics={topics} table={app} words={landing.game} locale={language.tag} />
+        </div>
+        <p class={p.bubble} data-bubble="turn">{words.table.turn}</p>
+      </div>
+    </div>
+
+    <section class={p.features} aria-labelledby="features-title">
+      <h2 id="features-title" class={p.h2}>{words.features.title}</h2>
+      <div class={p.bento}>
+        <article data-tile="link">
+          <div class={p.picture}><code>{tiles.link.sample}</code></div>
+          <h3>{tiles.link.title}</h3>
+          <p>{tiles.link.text}</p>
+        </article>
+        <article data-tile="seats">
+          <div class={p.picture}><b>{tiles.seats.figure}</b></div>
+          <h3>{tiles.seats.title}</h3>
+          <p>{tiles.seats.text}</p>
+        </article>
+        <article data-tile="rounds">
+          <div class={p.picture}><b aria-hidden="true">{tiles.rounds.figure}</b></div>
+          <h3>{tiles.rounds.title}</h3>
+          <p>{tiles.rounds.text}</p>
+        </article>
+        <article data-tile="decks">
+          <div class={p.picture}><ul class={p.fan} aria-hidden="true">{FAN.map((card) => (<li>{card}</li>))}</ul></div>
+          <h3>{tiles.decks.title}</h3>
+          <p>{tiles.decks.text}</p>
+        </article>
+        <article data-tile="topics">
+          <div class={p.picture}>
+            <ol class={p.list}>
+              {tiles.topics.items.map((item) => (<li><span>{item.split(' ')[0]}</span> {item.split(' ').slice(1).join(' ')}</li>))}
+            </ol>
+          </div>
+          <h3>{tiles.topics.title}</h3>
+          <p>{tiles.topics.text}</p>
+        </article>
+        <article data-tile="reactions">
+          <div class={p.picture}><ul class={p.emoji} aria-hidden="true">{REACTIONS.map((emoji) => (<li>{emoji}</li>))}</ul></div>
+          <h3>{tiles.reactions.title}</h3>
+          <p>{tiles.reactions.text}</p>
+        </article>
+        <article data-tile="lock">
+          <div class={p.picture}><code>{tiles.lock.sample}</code></div>
+          <h3>{tiles.lock.title}</h3>
+          <p>{tiles.lock.text}</p>
+        </article>
+        <article data-tile="spectators">
+          <div class={p.picture}><Icon name="eye" class={p.glyph} /></div>
+          <h3>{tiles.spectators.title}</h3>
+          <p>{tiles.spectators.text}</p>
+        </article>
+        <article data-tile="summary">
+          <div class={p.picture}><Icon name="book" class={p.glyph} /></div>
+          <h3>{tiles.summary.title}</h3>
+          <p>{tiles.summary.text}</p>
+        </article>
+        <article data-tile="languages">
+          <div class={p.picture}><ul class={p.names}>{LANDING_LANGUAGES.map((other) => (<li lang={other.tag}>{other.name}</li>))}</ul></div>
+          <h3>{tiles.languages.title}</h3>
+          <p>{tiles.languages.text}</p>
+        </article>
+        <article data-tile="free">
+          <div class={p.picture}><span class={`${h.chipSmall} ${p.chipTile}`} aria-hidden="true"></span></div>
+          <h3>{tiles.free.title}</h3>
+          <p>{tiles.free.text}</p>
+          <a href={tiles.free.link.href}>{tiles.free.link.text}</a>
+        </article>
+      </div>
+    </section>
+  </div>
 </Base>
