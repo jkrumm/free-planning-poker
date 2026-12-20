@@ -10,7 +10,7 @@
     "build:fixtures": "FPP_UMAMI_WEBSITE_ID=123e4567-e89b-42d3-a456-426614174000 FPP_UMAMI_DOMAINS=next.example.com FPP_SITE_CONTENT=./test/fixtures/content FPP_STATS_URL=./test/fixtures/stats.json FPP_SITE_TARGET=production FPP_SITE_OUT=dist/fixture-production FPP_SITE_PUBLISH=de FPP_SITE_OWNER=./test/fixtures/owner.json bunx --bun astro build && FPP_UMAMI_WEBSITE_ID=123e4567-e89b-42d3-a456-426614174000 FPP_UMAMI_DOMAINS=next.example.com FPP_SITE_CONTENT=./test/fixtures/content FPP_STATS_URL=./test/fixtures/stats.json FPP_SITE_TARGET=beta FPP_SITE_OUT=dist/fixture-beta FPP_SITE_OWNER=./test/fixtures/owner.json bunx --bun astro build"
   },
   "dependencies": {
-    "@astrojs/mdx": "8.1.6",
+    "@astrojs/mdx": "8.2.0",
     "@astrojs/react": "7.1.10",
     "@astrojs/rss": "4.0.20",
     "@astrojs/sitemap": "3.7.8",
@@ -24,7 +24,7 @@
     "basalt-ui": "3.37.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "satori": "0.63.2",
+    "satori": "0.65.0",
     "tailwindcss": "4.3.5"
   },
   "devDependencies": {

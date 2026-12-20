@@ -35,7 +35,7 @@
     "@lingui/cli": "6.12.0",
     "@lingui/conf": "6.12.0",
     "@lingui/vite-plugin": "6.12.0",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.66.0",
     "@rolldown/plugin-babel": "0.3.2",
     "@size-limit/file": "14.3.0",
     "@tailwindcss/vite": "4.3.5",
