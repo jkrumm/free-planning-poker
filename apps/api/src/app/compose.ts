@@ -150,13 +150,19 @@ const compose = (env: Env, deps: Deps, health: Health) =>
     return options
   })
 
-/** The room server's options on Postgres, with the pool, the transactions and the tracing they need. */
+/**
+ * Effect's side of the telemetry `main.ts` started, so it is built after that. `dropLogErrorMessages` in
+ * `src/telemetry.ts` takes every error's message off the log records.
+ */
+export const effectTelemetryLayer = tracingLayer
+
+/** The room server's options on Postgres, with the pool, the transactions and the telemetry they need. */
 export const apiLayer = (env: Env, deps: Deps) => {
   const health = deps.health ?? createHealth(env.commit)
   return Layer.effect(ApiOptions, compose(env, deps, health)).pipe(
     Layer.provideMerge(databaseLayer({ url: env.databaseUrl })),
     Layer.provideMerge(HttpClientLive({ key: 'fpp-upstreams', retries: 0 })),
-    Layer.provideMerge(tracingLayer),
+    Layer.provideMerge(effectTelemetryLayer),
   )
 }
 
