@@ -111,6 +111,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `Sankey` (`basalt-ui/charts`): a total flows through stages into many groups and the sizes of the flows, not their order, are the answer
 - `Sparkline` (`basalt-ui/charts`): a card, a table row or a strip shows the trend of one metric in a small box
 - `Treemap` (`basalt-ui/charts`): parts of one whole are many (a few dozen) and their sizes, not their order, are the answer
+- `Waffle` (`basalt-ui/charts`): a few parts of one total should be countable, such as who holds what of a hundred
 - `Waterfall` (`basalt-ui/charts`): a total is explained by signed contributions in order: a budget's line items, a quarter's income bridge, a release's size by package
 
 ## Let the reader filter, pick or step through
@@ -142,6 +143,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 
 ## Show a conversation with a model
 
+- `ApprovalCard` (`basalt-ui/ai`): a model's tool call must not run until the person says yes
 - `Composer` (`basalt-ui/ai`): a person writes a message that is sent: a chat prompt, a reply, a mail body
 - `Message` (`basalt-ui/ai`): one turn of a chat thread, the person's or the assistant's
 - `MessageActions` (`basalt-ui/ai`): the copy, regenerate, feedback and edit buttons of a message the app draws itself

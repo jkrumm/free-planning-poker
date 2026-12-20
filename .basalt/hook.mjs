@@ -15,6 +15,8 @@ const project = dirname(dirname(fileURLToPath(import.meta.url)))
 let roots = []
 let profiles = []
 let agents = true // Pi reads no subagent file, so its install names no reviewer
+let marketing = [] // paths inside a site root whose pages sell
+let design = 'DESIGN.md'
 let input = {}
 const notes = []
 
@@ -64,7 +66,7 @@ function editedFiles() {
   return files.map((file) => resolve(typeof input.cwd === 'string' ? input.cwd : process.cwd(), file))
 }
 
-const CHART = /basalt-ui\/(?:charts|astro\/mdx\/Chart)|<(?:CartesianChart|Lines|Bars|Sparkline|MiniBars|Heatmap|BandStrip|IntervalTrack|Treemap|Sankey|Waterfall|RangeNavigator)\b/
+const CHART = /basalt-ui\/(?:charts|astro\/mdx\/Chart)|<(?:CartesianChart|Lines|Bars|Sparkline|MiniBars|Heatmap|BandStrip|IntervalTrack|Treemap|Sankey|Waffle|Waterfall|RangeNavigator)\b/
 
 /** Names the skills to load, on the first edit of a UI file under a declared root. */
 function route() {
@@ -76,9 +78,15 @@ function route() {
       .map((root, i) => [root, profiles[i]])
       .filter(([root]) => root === '.' || rel.startsWith(`${root}/`))
       .toSorted((a, b) => b[0].length - a[0].length)[0]
-    return owner === undefined || owner[1] === 'tokens' ? [] : [{ abs, profile: owner[1] }]
+    if (owner === undefined || owner[1] === 'tokens') return []
+    const sells = owner[1] === 'site' && marketing.some((path) => rel === path || rel.startsWith(`${path}/`))
+    return [{ abs, profile: owner[1], sells }]
   })
   if (ui.length === 0) return
+  // Its own key: the note a content page got must not swallow it.
+  if (ui.some((f) => f.sells)) {
+    tell('landing', `basalt hook: this path sells (\`marketing\` in .basalt/manifest.json). Load the basalt-landing skill before writing it. Where sources disagree the order is ${design}, then the owner's verdicts and the reference pages the brief names, then the basalt rules. The owner's verdict passes the page.`)
+  }
   // A site-only install places the site skill and reviewer alone, so it names no other.
   if (profiles.every((p) => p === 'site' || p === 'tokens')) {
     return tell('route', `basalt hook: this is a basalt-ui site. Load the basalt-site skill before writing UI. The page is done when its Verify list passes${agents ? ' and basalt-site-reviewer has scored the shot frames' : ''}.`)
@@ -113,6 +121,8 @@ try {
   roots = declared.map(([r]) => r.replace(/^(?:\.\/)+|\/+$/g, '') || '.')
   profiles = declared.map(([, profile]) => profile)
   agents = (manifest.harnesses ?? ['claude-code']).some((h) => h !== 'pi')
+  marketing = (manifest.marketing ?? []).map((path) => path.replace(/^(?:\.\/)+|\/+$/g, ''))
+  if (typeof manifest.design === 'string') design = manifest.design
 } catch (error) {
   allow(`the manifest could not be read (${error instanceof Error ? error.message : String(error)})`)
 }
