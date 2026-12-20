@@ -30,6 +30,7 @@ export const labCalm = {
       text: 'No account and no sign-up. Open a room, send the link, everyone is in.',
       host: 'free-planning-poker.com',
       path: '/room/',
+      room: 'team-alpha',
     },
     players: {
       figure: '30',
@@ -54,6 +55,7 @@ export const labCalm = {
       title: 'Password-protected rooms',
       text: 'Lock a room with a password. The invite link carries it.',
       label: 'Password',
+      sample: 'orbit-4821',
     },
     summary: {
       title: 'Markdown and CSV',

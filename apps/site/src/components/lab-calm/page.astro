@@ -34,9 +34,7 @@ const topics = gameTopics(words.demo, HERO_PLAYS)
 await warmTable(frames.result.at(-1)!, tableMessages(app, locale))
 const { hero, features } = words
 const shot = { words: app, locale, play: words.play }
-/** The bento's pictures: the demo room's address, a sample password, the first five cards of three of the room's decks. */
-const ROOM = 'team-alpha'
-const SAMPLE_PASSWORD = 'orbit-4821'
+/** The decks tile's picture: the first five cards of three of the room's decks. */
 const SAMPLE_DECKS = (['fibonacci', 't-shirt', 'powers-of-two'] as const).map((id) =>
   DECKS[id].cards.slice(0, 5).map((card) => card.label),
 )
@@ -75,7 +73,7 @@ const SAMPLE_DECKS = (['fibonacci', 't-shirt', 'powers-of-two'] as const).map((i
         <p>{features.result.text}</p>
       </article>
       <article class={c.tile} data-tile="link">
-        <p class={c.address} dir="ltr"><span>{features.link.host}</span><span>{features.link.path}<b>{ROOM}</b></span></p>
+        <p class={c.address} dir="ltr"><span>{features.link.host}</span><span>{features.link.path}<b>{features.link.room}</b></span></p>
         <h3>{features.link.title}</h3>
         <p>{features.link.text}</p>
       </article>
@@ -113,7 +111,7 @@ const SAMPLE_DECKS = (['fibonacci', 't-shirt', 'powers-of-two'] as const).map((i
         <p>{features.reactions.text}</p>
       </article>
       <article class={c.tile} data-tile="lock">
-        <p class={c.lock}><span>{features.lock.label}</span><code>{SAMPLE_PASSWORD}</code></p>
+        <p class={c.lock}><span>{features.lock.label}</span><code>{features.lock.sample}</code></p>
         <h3>{features.lock.title}</h3>
         <p>{features.lock.text}</p>
       </article>
