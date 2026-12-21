@@ -3,6 +3,8 @@ kind: chore
 seat:
   role: light
   moveUp: true
+issue: 8944
+outcome: done
 facts:
   why: |-
     The row v9-mat-hotkey-noise closed with 'Cause owner: basalt-ui' and no code, no reproduction and no signal on record. The maturation review (docs/archive/2026-12-maturation/review.md, row 5) counts 670 such lines in a check-fast log at the end commit and on master (1,740 at the baseline). The target was 0 or a reproduction filed upstream; neither exists.
