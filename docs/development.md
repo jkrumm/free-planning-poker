@@ -2,6 +2,28 @@
 
 How the v9 workspace is built and checked. The rules every change follows are in `AGENTS.md` and, by concern, in `.claude/rules/`; the code patterns and the reasons behind the pipeline in `docs/v9/ENGINEERING.md`.
 
+## Contributing
+
+Bug reports and ideas are welcome as [issues](https://github.com/jkrumm/free-planning-poker/issues). Open one before a larger change: the rewrite follows a plan ([plan/v9](plan/v9/plan.md)), mostly built by coding agents.
+
+[AGENTS.md](../AGENTS.md) holds the repo map and the rules, for people as much as for agents. [README.md](README.md) lists every other document.
+
+```bash
+bun install --frozen-lockfile   # Bun version: "packageManager" in package.json
+make check-fast                 # format, lint, types, boundaries, unit tests
+```
+
+CI runs the full gate, `make check`, which adds the server tests, the build and the interface tests ([Check tiers](#check-tiers)).
+
+A change ships like this:
+
+1. A pull request into `master`, filled from the [template](../.github/pull_request_template.md).
+2. Commits as `<type>: <subject>` ([Conventional Commits](https://www.conventionalcommits.org/)).
+3. A release note if a user or self-hoster will notice: `bunx changie new`.
+4. A green `ci` check, then a rebase merge.
+
+**Version 1**, the app in production today, lives on the branch [`v1`](https://github.com/jkrumm/free-planning-poker/tree/v1). Fixes for the live site go there, not to `master`.
+
 ## Toolchain
 
 Every version is pinned exactly; the number is in the file the middle column names (Bun: `packageManager`).
