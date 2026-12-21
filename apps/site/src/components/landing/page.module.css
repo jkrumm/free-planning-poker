@@ -207,9 +207,10 @@
 .cards {
   display: none;
 
+  /* Below the headline in both gutters: a runner's fonts set the wordmark almost as wide as a 1280 px screen. */
   & li:nth-child(1) {
-    inset-block-start: 4%;
-    inset-inline-end: 3%;
+    inset-block-start: 40%;
+    inset-inline-end: 2%;
     --tilt: 14deg;
   }
   & li:nth-child(2) {
@@ -218,19 +219,19 @@
     --tilt: -18deg;
   }
   & li:nth-child(3) {
-    inset-block-start: 44%;
+    inset-block-start: 62%;
     inset-inline-end: 4%;
     --tilt: -8deg;
   }
   & li:nth-child(4) {
-    inset-block-start: 24%;
-    inset-inline-start: 2%;
+    inset-block-start: 34%;
+    inset-inline-start: 1%;
     --tilt: 10deg;
     scale: 0.7;
   }
   & li:nth-child(5) {
-    inset-block-start: 66%;
-    inset-inline-end: 12%;
+    inset-block-start: 78%;
+    inset-inline-end: 14%;
     --tilt: -6deg;
     scale: 0.6;
   }
