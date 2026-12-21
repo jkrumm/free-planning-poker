@@ -186,7 +186,7 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
           !found.includes('data-theme') &&
           !found.includes('basalt:scheme') &&
           // The header search's island, on every page but the landing pages (search.site.test.ts).
-          !(!landingFile.test(page) && !page.startsWith('lab/') && isSearchIsland(found)),
+          !(!landingFile.test(page) && isSearchIsland(found)),
       )
       // An article's one script counts article_cta (src/scripts/article-cta.ts).
       const rest = own.filter((found) => !found.includes('/_astro/article-frame.astro_'))
@@ -196,13 +196,12 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
     expect(articles).toContain('guide.html')
     expect(withArticleScript).toEqual(articles)
     // analytics.html and the landing page: the loaders of their islands; the landing page also the ways in
-    // (script-allowlist.ts). Its translations are the same page, and so are its lab slots under /lab (beta only).
+    // (script-allowlist.ts). Its translations are the same page.
     // The contact page in a language is the same page: its script is the form's, wherever the language prefix puts it.
     const ownContact = (page: string) =>
       prefixOf(page) !== undefined && page.endsWith('/contact.html')
     expect(
       withScript
-        .filter((page) => !page.startsWith('lab/'))
         .filter((page) => page === 'index.html' || !landingFile.test(page))
         .filter((page) => !ownContact(page))
         .toSorted(),
