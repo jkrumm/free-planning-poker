@@ -1,17 +1,24 @@
 // Every word of lab slot play at /lab/play (components/lab-play), English only. Tour 2 (2026-12-21) made it the whole
-// page; each claim's source: docs/design/lab-play.md.
+// page, tour 3 (the same day) finished it; each claim's source: docs/design/lab-play.md.
 import { landing } from './strings.landing.en.ts'
 import { strings } from './strings.en.ts'
 
 export const labPlay = {
   title: 'Free Planning Poker',
   description:
-    'Free-Planning-Poker.com: the simplest way to estimate with your team. Share a link and play. No sign-up, unlimited rounds, open source.',
+    'Free-Planning-Poker.com: the simplest way to estimate story points with your team. Share a link and play. No sign-up, unlimited rounds, open source.',
   hero: {
-    // The owner's words of 2026-12-21: the wordmark, then the promise, then how.
+    // The owner's words of 2026-12-21: the wordmark, then the promise ("estimate your story points", v23), then how.
     mark: 'Free-Planning-Poker.com',
-    line: 'The simplest way to estimate with your team.',
+    line: 'The simplest way to estimate story points with your team.',
     text: 'Share a link and play. No sign-up, unlimited rounds.',
+  },
+  // The totals /analytics prints, from the same build snapshot (lib/stats-snapshot.ts), counted up in the hero (v32).
+  proof: {
+    votes: 'votes',
+    rounds: 'rounds',
+    rooms: 'rooms created',
+    asOf: 'All time, as of',
   },
   start: strings.start,
   demo: {
@@ -75,23 +82,32 @@ export const labPlay = {
       text: "The room follows each player's browser language.",
     },
   },
+  // A custom deck as the room's settings take it (docs/settings.md): the two examples are typed, not offered decks.
+  deck: {
+    title: 'Make your own deck',
+    text: 'Type up to 20 cards. Each card is a number, or a name of up to 8 characters with its number. The number is what the statistics compare.',
+    field: 'Your own deck',
+    examples: [
+      { name: 'Fruit', typed: '🫐=1 🍒=2 🍎=3 🥥=5 🍍=8 🍉=13' },
+      { name: 'Buildings', typed: 'Shed=1 House=2 Office=3 Tower=5 Highrise=8' },
+    ],
+    note: 'Every deck also has ? and the break card.',
+  },
   devices: {
     title: 'Works on every device',
     text: 'Phone, tablet or laptop: the table fits the screen, for up to 30 players in one room.',
     figure: '30',
     figureText: 'players at one table',
-    facts: [
-      'Phone, tablet, laptop',
-      'Opens in the browser, nothing to install',
-      'Light or dark, as each person picks',
-    ],
   },
   tickets: {
-    title: 'Tickets in, estimates out',
-    text: 'Bring your backlog and take the results back, or skip topics altogether.',
+    title: 'Use it with your planning tool',
+    text: 'Bring the tickets in from Jira, Linear, Azure DevOps or GitHub, and take the estimates back.',
+    // The tools the tickets come from: paste and CSV import, not a connection (the "Planned" line says so).
+    from: 'Tickets from',
+    tools: ['Jira', 'Linear', 'Azure DevOps', 'GitHub'],
     in: {
       title: 'Paste or import',
-      text: 'Paste ticket keys or links, one per line, or drop the CSV export of Jira, Linear, GitHub or Azure DevOps. Each key and link stays with its topic.',
+      text: 'Paste ticket keys or links, one per line, or drop the CSV export of your tool. Each key and link stays with its topic.',
       items: landing.features.tracker.items,
     },
     out: {
@@ -127,8 +143,9 @@ export const labPlay = {
       { text: 'Privacy policy', href: '/privacy' },
     ],
   },
+  // The owner's own words (v23, v30), not a slogan.
   close: {
-    title: 'Your next estimate starts here',
-    text: 'One link, and the table is set.',
+    title: 'Estimate your story points',
+    text: 'Open a room, send the link, and the team is in.',
   },
 }

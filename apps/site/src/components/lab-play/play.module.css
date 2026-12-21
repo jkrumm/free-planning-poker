@@ -1,10 +1,10 @@
 /*
- * Lab slot play, tour 2 (page.astro): one page with one motif, the card. A night sky of the deck's cards over a skyline
- * of chip stacks holds the wordmark on the white chip; the demo stands on the band's rail like a table on its floor;
- * every tile and panel below is a card with its value in two corners, dealt in as it scrolls into view. Every colour
- * is a basalt token (the felt and the rail are the site's table tokens); the bands are SiteBand's night tone, the rest
- * the page's own scheme. Container queries key on <main>. Motion runs inside prefers-reduced-motion: no-preference,
- * the resting style is the finished page, and every load animation ends within five seconds: the demo is the only loop.
+ * Lab slot play, tour 3 (page.astro): one page with one motif, the card. The night bands are lit from above in the
+ * brand's blue over a faint grid (v1's, quieter); real cards, the value in the middle and in two corners, float in them;
+ * chip towers on the rail stand as a result, one block a vote; cards lie round the demo; the bento's tiles light their
+ * edge under the pointer (landing/spotlight.tsx) and move a little inside. Every colour is a basalt token (the felt and
+ * the rail are the site's table tokens). Container queries key on <main>. Motion runs inside prefers-reduced-motion:
+ * no-preference; the resting style is the finished page.
  */
 
 .play {
@@ -18,63 +18,76 @@
   padding-block: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 36);
 }
 
-/* The sky: two fields of stars, the floating cards and the skyline, all behind the copy. */
+/* The sky: basalt's mesh-field (the brand's light, drifting) with a grid over it that fades out from the top. */
 .sky {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
 
-  &::before,
-  &::after {
+  &::before {
     content: '';
     position: absolute;
     inset: 0;
     background-image:
-      radial-gradient(circle at 7% 13%, var(--basalt-ink) 1px, transparent 2px),
-      radial-gradient(circle at 31% 41%, var(--basalt-ink-faint) 1px, transparent 1.5px),
-      radial-gradient(circle at 53% 9%, var(--basalt-ink-faint) 1px, transparent 1.5px),
-      radial-gradient(circle at 71% 63%, var(--basalt-ink) 1px, transparent 2px),
-      radial-gradient(circle at 89% 27%, var(--basalt-ink-faint) 1px, transparent 1.5px),
-      radial-gradient(circle at 17% 79%, var(--basalt-ink-faint) 1px, transparent 1.5px),
-      radial-gradient(circle at 43% 87%, var(--basalt-ink) 1px, transparent 2px),
-      radial-gradient(circle at 63% 31%, var(--basalt-ink-faint) 1px, transparent 1.5px),
-      radial-gradient(circle at 97% 71%, var(--basalt-ink-faint) 1px, transparent 1.5px);
-    background-size: calc(var(--basalt-space) * 83) calc(var(--basalt-space) * 61);
-    mask: linear-gradient(var(--basalt-ink) 50%, transparent 90%);
+      linear-gradient(var(--basalt-grid) 1px, transparent 1px),
+      linear-gradient(to right, var(--basalt-grid) 1px, transparent 1px);
+    background-position: center top;
+    background-size: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 12);
+    mask: radial-gradient(ellipse 75% 85% at 50% 0%, var(--basalt-ink) 20%, transparent 80%);
+  }
+}
+
+/* A real card: its value in the middle and in two corners, the second turned as on a playing card. */
+.cards li,
+.round li,
+.hand li {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inline-size: calc(var(--basalt-space) * 14);
+  block-size: calc(var(--basalt-space) * 20);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-ctrl);
+  background: var(--basalt-raised);
+  box-shadow: var(--basalt-shadow-overlay);
+  font-family: var(--basalt-font-mono);
+  font-size: var(--basalt-text-display);
+  line-height: var(--basalt-text-display-lh);
+  font-weight: var(--basalt-weight-strong);
+  color: var(--basalt-ink);
+  rotate: var(--tilt, 0deg);
+
+  &::before,
+  &::after {
+    content: attr(data-card) / '';
+    position: absolute;
+    inset-block-start: calc(var(--basalt-space) * 1);
+    inset-inline-start: calc(var(--basalt-space) * 1.5);
+    font-family: var(--basalt-font-mono);
+    font-size: var(--basalt-text-xs);
+    line-height: var(--basalt-text-xs-lh);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink-muted);
   }
 
   &::after {
-    background-size: calc(var(--basalt-space) * 59) calc(var(--basalt-space) * 43);
-    background-position: calc(var(--basalt-space) * 23) calc(var(--basalt-space) * 17);
-    opacity: 0.7;
+    inset: auto calc(var(--basalt-space) * 1.5) calc(var(--basalt-space) * 1) auto;
+    rotate: 180deg;
   }
+}
+
+.cards,
+.round,
+.hand {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .cards {
   display: none;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 
-  & li {
-    position: absolute;
-    display: grid;
-    align-content: start;
-    justify-items: start;
-    inline-size: calc(var(--basalt-space) * 14);
-    block-size: calc(var(--basalt-space) * 20);
-    padding: calc(var(--basalt-space) * 1.5) calc(var(--basalt-space) * 2);
-    border: 1px solid var(--basalt-hairline);
-    border-radius: var(--basalt-radius-ctrl);
-    background: var(--basalt-raised);
-    box-shadow: var(--basalt-shadow-overlay);
-    font-family: var(--basalt-font-mono);
-    font-size: var(--basalt-text-lg);
-    font-weight: var(--basalt-weight-strong);
-    color: var(--basalt-ink);
-    rotate: var(--tilt, 0deg);
-  }
   & li:nth-child(1) {
     inset-block-start: 12%;
     inset-inline-end: 9%;
@@ -110,79 +123,66 @@
   }
 }
 
-/* The skyline: towers of chips on both sides of the table, in the table's colours and the page's ink, on a rail-brown floor. */
+/*
+ * The towers: a result on the rail, one block a vote and the card on top, lowest card at the start. The most-played
+ * card is the ink, the others the felt and the muted ink.
+ */
 .stacks {
   position: absolute;
-  inset-block-end: 0;
-  display: flex;
+  inset-block-end: calc(var(--basalt-space) * 2);
+  display: none;
   align-items: flex-end;
-  gap: calc(var(--basalt-space) * 2);
+  gap: calc(var(--basalt-space) * 3);
   margin: 0;
   padding: 0;
   list-style: none;
 
   & li {
-    --chip: var(--basalt-ink);
+    --tower: var(--basalt-table-felt);
 
-    position: relative;
-    inline-size: calc(var(--basalt-space) * 9);
-    block-size: calc(var(--basalt-space) * 3 * var(--n, 4));
-    border-radius: var(--basalt-radius-ctrl) var(--basalt-radius-ctrl) 0 0;
-    background: repeating-linear-gradient(
-      to top,
-      var(--chip) 0 calc(var(--basalt-space) * 2.5),
-      var(--basalt-canvas) calc(var(--basalt-space) * 2.5) calc(var(--basalt-space) * 3)
-    );
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: calc(var(--basalt-space) * 1);
+    inline-size: calc(var(--basalt-space) * 12);
   }
-  & li:nth-child(1) {
-    --n: 5;
-    --chip: var(--basalt-brand);
+
+  & li::after {
+    content: attr(data-card) / '';
+    padding-block-end: calc(var(--basalt-space) * 1);
+    font-family: var(--basalt-font-mono);
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink-muted);
+    text-align: center;
   }
-  & li:nth-child(2) {
-    --n: 9;
-  }
-  & li:nth-child(3) {
-    --n: 4;
-    --chip: var(--basalt-table-felt);
-  }
-  & li:nth-child(4) {
-    --n: 7;
-    --chip: var(--basalt-warn);
-  }
-  & li:nth-child(5) {
-    --n: 3;
-    --chip: var(--basalt-brand);
+
+  & i {
+    block-size: calc(var(--basalt-space) * 3.5);
+    border-radius: var(--basalt-radius-inset);
+    background: var(--tower);
   }
 }
 
 .stacks[data-side='start'] {
-  inset-inline-start: calc(var(--basalt-space) * 4);
+  inset-inline-start: calc(var(--basalt-space) * 8);
+
+  & li:nth-child(2) {
+    --tower: var(--basalt-ink-muted);
+  }
+  & li:nth-child(3) {
+    --tower: var(--basalt-ink);
+  }
 }
 
 .stacks[data-side='end'] {
-  inset-inline-end: calc(var(--basalt-space) * 4);
+  inset-inline-end: calc(var(--basalt-space) * 8);
   flex-direction: row-reverse;
-}
 
-.stacks[data-side='end'] li:nth-child(1) {
-  --n: 6;
-  --chip: var(--basalt-table-felt);
-}
-.stacks[data-side='end'] li:nth-child(2) {
-  --n: 4;
-  --chip: var(--basalt-ink);
-}
-.stacks[data-side='end'] li:nth-child(3) {
-  --n: 8;
-  --chip: var(--basalt-brand);
-}
-.stacks[data-side='end'] li:nth-child(4) {
-  --n: 3;
-  --chip: var(--basalt-warn);
-}
-.stacks[data-side='end'] li:nth-child(5) {
-  --n: 5;
-  --chip: var(--basalt-ink);
+  & li:nth-child(1) {
+    --tower: var(--basalt-ink-muted);
+  }
 }
 
 /* The floor the towers and the table stand on. */
@@ -196,12 +196,7 @@
   background: var(--basalt-table-rail);
 }
 
-/* On a phone two towers stand each side: the table covers the rest. */
-.stacks li:nth-child(n + 3) {
-  display: none;
-}
-
-/* The hero: the wordmark on its chip, the promise, how, and the one action. */
+/* The hero: the wordmark on its chip, the promise, how, the one action and what has been played. */
 .stage {
   position: relative;
   display: flex;
@@ -271,6 +266,63 @@
   text-wrap: balance;
 }
 
+/* The call to action: the largest control on the screen, in capitals. */
+.cta {
+  min-block-size: calc(var(--basalt-space) * 14);
+  padding-inline: calc(var(--basalt-space) * 10);
+  font-size: var(--basalt-text-md);
+  line-height: var(--basalt-text-md-lh);
+  font-weight: var(--basalt-weight-strong);
+  letter-spacing: var(--basalt-tracking-label);
+  text-transform: uppercase;
+  box-shadow: var(--basalt-shadow-overlay);
+}
+
+/* What has been played: the totals of /analytics, counting up once (basalt's count-up). */
+.proof {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--basalt-space) * 2);
+
+  & dl {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 10);
+    margin: 0;
+  }
+
+  & dl > div {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+  }
+
+  & dt {
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
+    color: var(--basalt-ink-muted);
+  }
+
+  & dd {
+    position: relative;
+    margin: 0;
+    font-family: var(--basalt-font-mono);
+    font-size: var(--text-title);
+    line-height: var(--basalt-text-display-lh);
+    font-weight: var(--basalt-weight-strong);
+    font-variant-numeric: tabular-nums;
+    color: var(--basalt-ink);
+  }
+
+  & p {
+    margin: 0;
+    font-size: var(--basalt-text-xs);
+    line-height: var(--basalt-text-xs-lh);
+    color: var(--basalt-ink-faint);
+  }
+}
+
 /* The demo stands on the rail: its top in the band, its foot on the page; a tag on its edge says it plays. */
 .shelf {
   overflow-x: clip;
@@ -280,6 +332,7 @@
 /* The game's own tray is the frame: one edge, lifted off the rail by its shadow. */
 .frame {
   position: relative;
+  isolation: isolate;
   inline-size: 100%;
   max-inline-size: 81rem;
   margin: calc(var(--basalt-space) * -28) auto 0;
@@ -289,10 +342,45 @@
   scroll-margin-block-start: calc(var(--basalt-space) * 20);
 }
 
+/* The cards that lie round the demo, half under its tray. */
+.round {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: none;
+  pointer-events: none;
+
+  & li:nth-child(1) {
+    inset-block-start: calc(var(--basalt-space) * -8);
+    inset-inline-start: 28%;
+    --tilt: -14deg;
+  }
+  & li:nth-child(2) {
+    inset-block-start: calc(var(--basalt-space) * -10);
+    inset-inline-end: 18%;
+    --tilt: 10deg;
+  }
+  & li:nth-child(3) {
+    inset-block-start: 30%;
+    inset-inline-end: calc(var(--basalt-space) * -8);
+    --tilt: 16deg;
+  }
+  & li:nth-child(4) {
+    inset-block-end: calc(var(--basalt-space) * -10);
+    inset-inline-start: calc(var(--basalt-space) * -6);
+    --tilt: -10deg;
+  }
+  & li:nth-child(5) {
+    inset-block-end: calc(var(--basalt-space) * -8);
+    inset-inline-end: calc(var(--basalt-space) * -6);
+    --tilt: 8deg;
+  }
+}
+
 .tag {
   position: absolute;
   z-index: 1;
-  inset-block-start: calc(var(--basalt-space) * -5);
+  inset-block-start: calc(var(--basalt-space) * -8);
   inset-inline-start: calc(var(--basalt-space) * 6);
   display: inline-flex;
   align-items: center;
@@ -357,51 +445,20 @@
   text-wrap: balance;
 }
 
-/*
- * A card of the page: the surface, a heavier lower edge like a card on a stack, and its value in two corners, the
- * second turned as on a playing card. Read out as nothing: the value is a picture.
- */
+/* A card of the page: the surface and a hairline, as the landing's tiles; a tile lights its edge under the pointer (basalt's border-light). */
 .bento > article,
 .flow > article,
-.copy,
+.custom,
 .open {
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: calc(var(--basalt-space) * 2);
-  padding: calc(var(--basalt-space) * 10) calc(var(--basalt-space) * 6)
-    calc(var(--basalt-space) * 6);
+  padding: calc(var(--basalt-space) * 6);
   border: 1px solid var(--basalt-hairline);
-  border-block-end-width: calc(var(--basalt-space) * 1);
   border-radius: var(--basalt-radius-card);
   background: var(--basalt-surface);
-}
-
-.bento > article::before,
-.flow > article::before,
-.copy::before,
-.open::before,
-.bento > article::after,
-.flow > article::after,
-.copy::after,
-.open::after {
-  content: attr(data-card) / '';
-  position: absolute;
-  inset-block-start: calc(var(--basalt-space) * 3);
-  inset-inline-start: calc(var(--basalt-space) * 4);
-  font-family: var(--basalt-font-mono);
-  font-size: var(--basalt-text-md);
-  line-height: var(--basalt-text-md-lh);
-  font-weight: var(--basalt-weight-strong);
-  color: var(--basalt-ink-muted);
-}
-
-.bento > article::after,
-.flow > article::after,
-.copy::after,
-.open::after {
-  inset: auto calc(var(--basalt-space) * 4) calc(var(--basalt-space) * 2) auto;
-  rotate: 180deg;
 }
 
 .bento {
@@ -460,7 +517,7 @@
   padding: calc(var(--basalt-space) * 3);
 }
 
-/* The room's address, as a browser's bar shows it. */
+/* The room's address, as a browser's bar shows it, the caret after the room's name. */
 .address {
   flex-direction: column;
   gap: calc(var(--basalt-space) * 1);
@@ -481,6 +538,17 @@
   & b {
     color: var(--basalt-ink);
   }
+}
+
+.address b::after,
+.field code::after {
+  content: '';
+  display: inline-block;
+  inline-size: calc(var(--basalt-space) * 0.5);
+  block-size: 1em;
+  margin-inline-start: calc(var(--basalt-space) * 0.5);
+  vertical-align: text-bottom;
+  background: var(--basalt-ink);
 }
 
 /* A small playing card: the decks, the summary's values, the seats. */
@@ -643,20 +711,95 @@
   font-size: var(--basalt-text-lg);
   line-height: var(--basalt-text-lg-lh);
   font-weight: var(--basalt-weight-strong);
-  color: var(--basalt-ink);
+  color: var(--basalt-ink-faint);
 }
 
-/* Works on every device: the phone with a live table, and the claim beside it as a card. */
-.devices {
+/* Make your own deck: what a person types into the room's settings, and the hand it deals on the felt. */
+.decks {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: calc(var(--basalt-space) * 8);
+  gap: calc(var(--basalt-space) * 4);
+}
+
+.custom {
+  gap: calc(var(--basalt-space) * 4);
+  margin: 0;
+
+  & figcaption {
+    font-size: var(--basalt-text-lg);
+    line-height: var(--basalt-text-lg-lh);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+  }
+}
+
+.field {
+  display: grid;
+  gap: calc(var(--basalt-space) * 1.5);
+  margin: 0;
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-muted);
+
+  & code {
+    padding: calc(var(--basalt-space) * 2.5) calc(var(--basalt-space) * 3);
+    border: 1px solid var(--basalt-hairline);
+    border-radius: var(--basalt-radius-ctrl);
+    background: var(--basalt-canvas);
+    font-family: var(--basalt-font-mono);
+    font-size: var(--basalt-text-md);
+    line-height: var(--basalt-text-md-lh);
+    color: var(--basalt-ink);
+    overflow-wrap: anywhere;
+  }
+}
+
+.hand {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--basalt-space) * 2);
+  padding: calc(var(--basalt-space) * 6) calc(var(--basalt-space) * 3);
+  border: calc(var(--basalt-space) * 1.5) solid var(--basalt-table-rail);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-table-felt);
+
+  & li {
+    position: relative;
+    inline-size: calc(var(--basalt-space) * 18);
+    block-size: calc(var(--basalt-space) * 24);
+    font-family: var(--basalt-font-sans);
+    font-size: var(--basalt-text-md);
+    line-height: var(--basalt-text-md-lh);
+    box-shadow: var(--basalt-shadow-raised);
+  }
+
+  & li[data-kind='emoji'] {
+    font-size: var(--basalt-text-display);
+    line-height: var(--basalt-text-display-lh);
+  }
+}
+
+.note {
+  margin: calc(var(--basalt-space) * 6) 0 0;
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-muted);
+  text-align: center;
+}
+
+/* Works on every device: the claim over a laptop whose table seats thirty, and the phone with a live table before it. */
+.devices {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--basalt-space) * 10);
 }
 
 .copy {
-  gap: calc(var(--basalt-space) * 4);
-  padding: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 8)
-    calc(var(--basalt-space) * 10);
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--basalt-space) * 3);
+  text-align: center;
 }
 
 .copy > .figure {
@@ -677,10 +820,67 @@
   }
 }
 
+.scene {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  inline-size: 100%;
+  max-inline-size: 60rem;
+}
+
+.laptop {
+  display: none;
+  inline-size: 100%;
+  max-inline-size: 50rem;
+
+  &::after {
+    content: '';
+    display: block;
+    inline-size: 112%;
+    block-size: calc(var(--basalt-space) * 4);
+    margin-inline: -6%;
+    border-radius: 0 0 var(--basalt-radius-card) var(--basalt-radius-card);
+    background: var(--basalt-ink-muted);
+  }
+}
+
+.screen {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  padding: calc(var(--basalt-space) * 14);
+  border: calc(var(--basalt-space) * 3) solid var(--basalt-ink);
+  border-block-end-width: calc(var(--basalt-space) * 4);
+  border-radius: var(--basalt-radius-card) var(--basalt-radius-card) 0 0;
+  background: var(--basalt-canvas);
+}
+
+/* The table: the felt on its rail and thirty seats round it, a card at each. */
+.table {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  container-type: size;
+  border: calc(var(--basalt-space) * 2) solid var(--basalt-table-rail);
+  border-radius: 50%;
+  background: var(--basalt-table-felt);
+
+  & i {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: calc(var(--basalt-space) * 4);
+    block-size: calc(var(--basalt-space) * 5);
+    border-radius: var(--basalt-radius-inset);
+    background: var(--basalt-ink-muted);
+    translate: calc(-50% + cos(var(--seat) * 12deg) * 54cqi)
+      calc(-50% + sin(var(--seat) * 12deg) * 58cqb);
+  }
+}
+
 .phone {
   display: grid;
   place-items: center;
-  justify-self: center;
   inline-size: 100%;
   max-inline-size: 24rem;
 }
@@ -690,74 +890,45 @@
   text-align: start;
 }
 
-/* A phone, a tablet and a laptop, each with the table's felt on its screen. */
-.screens {
-  display: flex;
-  flex: 1;
-  align-items: flex-end;
-  justify-content: center;
-  gap: calc(var(--basalt-space) * 4);
-  min-block-size: calc(var(--basalt-space) * 56);
-  margin-block: calc(var(--basalt-space) * 2);
-  padding: calc(var(--basalt-space) * 8);
-  border-radius: var(--basalt-radius-ctrl);
-  background: var(--basalt-canvas);
-
-  & i {
-    display: grid;
-    place-items: center;
-    flex-shrink: 1;
-    min-inline-size: 0;
-    inline-size: calc(var(--basalt-space) * 18);
-    block-size: calc(var(--basalt-space) * 34);
-    padding: calc(var(--basalt-space) * 2);
-    border: calc(var(--basalt-space) * 1) solid var(--basalt-ink);
-    border-radius: var(--basalt-radius-card);
-    background: var(--basalt-surface);
-  }
-
-  & i:nth-child(2) {
-    inline-size: calc(var(--basalt-space) * 34);
-    block-size: calc(var(--basalt-space) * 44);
-  }
-
-  & i:nth-child(3) {
-    inline-size: calc(var(--basalt-space) * 64);
-    block-size: calc(var(--basalt-space) * 40);
-    border-block-end-width: calc(var(--basalt-space) * 3);
-    border-radius: var(--basalt-radius-ctrl);
-  }
-
-  & i::before {
-    content: '';
-    inline-size: 80%;
-    block-size: 60%;
-    border: calc(var(--basalt-space) * 1) solid var(--basalt-table-rail);
-    border-radius: 9999px;
-    background: var(--basalt-table-felt);
-  }
-}
-
-.copy ul {
+/* Use it with your planning tool: the tools, then the backlog, the table and the summary. */
+.tools {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: calc(var(--basalt-space) * 2);
-  margin: 0;
+  margin: calc(var(--basalt-space) * 2) 0 0;
   padding: 0;
   list-style: none;
 
-  & li {
-    padding: calc(var(--basalt-space) * 1.5) calc(var(--basalt-space) * 3);
-    border: 1px solid var(--basalt-hairline);
-    border-radius: var(--basalt-radius-chip);
-    background: var(--basalt-canvas);
+  & ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: calc(var(--basalt-space) * 2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  & span {
+    align-self: center;
     font-size: var(--basalt-text-sm);
     line-height: var(--basalt-text-sm-lh);
+    color: var(--basalt-ink-muted);
+  }
+
+  & li {
+    padding: calc(var(--basalt-space) * 1.5) calc(var(--basalt-space) * 4);
+    border: 1px solid var(--basalt-hairline);
+    border-radius: var(--basalt-radius-chip);
+    background: var(--basalt-surface);
+    font-size: var(--basalt-text-md);
+    line-height: var(--basalt-text-md-lh);
+    font-weight: var(--basalt-weight-strong);
     color: var(--basalt-ink);
   }
 }
 
-/* Tickets in, estimates out: the backlog, the table, the summary. */
 .flow {
   display: grid;
   gap: calc(var(--basalt-space) * 4);
@@ -846,15 +1017,12 @@
   }
 }
 
-/* Open source and privacy: one large card, the clone line and the ways to read on, then six promises. */
+/* Open source and privacy: one card of the page, the clone line and the ways to read on, then six promises. */
 .open {
   display: grid;
   gap: calc(var(--basalt-space) * 8);
-  padding: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 6)
+  padding: calc(var(--basalt-space) * 10) calc(var(--basalt-space) * 6)
     calc(var(--basalt-space) * 8);
-  border: calc(var(--basalt-space) * 1) solid var(--basalt-ink);
-  border-block-end-width: calc(var(--basalt-space) * 2);
-  background: var(--basalt-raised);
 }
 
 .openHead {
@@ -888,10 +1056,11 @@
   gap: calc(var(--basalt-space) * 2);
 }
 
+/* The promises: an icon on the canvas and two lines, on the card itself. */
 .promises {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: calc(var(--basalt-space) * 3);
+  gap: calc(var(--basalt-space) * 6) calc(var(--basalt-space) * 8);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -900,16 +1069,16 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: 0 calc(var(--basalt-space) * 3);
-    padding: calc(var(--basalt-space) * 4);
-    border: 1px solid var(--basalt-hairline);
-    border-radius: var(--basalt-radius-ctrl);
-    background: var(--basalt-surface);
   }
 
   & svg {
     grid-row: span 2;
-    inline-size: calc(var(--basalt-space) * 6);
-    block-size: calc(var(--basalt-space) * 6);
+    box-sizing: content-box;
+    inline-size: calc(var(--basalt-space) * 5);
+    block-size: calc(var(--basalt-space) * 5);
+    padding: calc(var(--basalt-space) * 2.5);
+    border-radius: var(--basalt-radius-ctrl);
+    background: var(--basalt-canvas);
     color: var(--basalt-ink);
   }
 
@@ -926,14 +1095,10 @@
   }
 }
 
-/* The close: the wordmark again, the last word and the action, under the same sky. */
+/* The close: the wordmark again, his words and the action, under the same light. */
 .close {
   margin-block-start: calc(var(--basalt-space) * 24);
   padding-block: calc(var(--basalt-space) * 20);
-}
-
-.screens {
-  display: none;
 }
 
 @container (width >= 30rem) {
@@ -943,16 +1108,23 @@
 }
 
 @container (width >= 48rem) {
-  .screens {
-    display: flex;
-  }
   .mark {
     font-size: var(--text-hero);
   }
   .line {
     font-size: var(--text-headline);
   }
+  .cta {
+    min-block-size: calc(var(--basalt-space) * 16);
+    padding-inline: calc(var(--basalt-space) * 12);
+    font-size: var(--basalt-text-lg);
+    line-height: var(--basalt-text-lg-lh);
+  }
+  .proof dd {
+    font-size: var(--basalt-text-display);
+  }
   .bento,
+  .decks,
   .promises {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -961,11 +1133,21 @@
   .bento > [data-tile='decks'] {
     grid-column: span 2;
   }
-  .devices {
-    grid-template-columns: auto minmax(0, 1fr);
+  .laptop {
+    display: block;
+    justify-self: end;
+    max-inline-size: 40rem;
+    margin-block-end: calc(var(--basalt-space) * 6);
+  }
+  .scene {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
   }
   .phone {
-    inline-size: 24rem;
+    position: relative;
+    z-index: 1;
+    inline-size: 20rem;
+    margin-inline-start: calc(var(--basalt-space) * -8);
   }
 }
 
@@ -976,24 +1158,8 @@
   .close {
     padding-block: calc(var(--basalt-space) * 24);
   }
-  .cards {
-    display: block;
-  }
-  .stacks {
-    display: none;
-    gap: calc(var(--basalt-space) * 3);
-  }
-  .stacks[data-side='start'] {
-    inset-inline-start: calc(var(--basalt-space) * 8);
-  }
-  .stacks[data-side='end'] {
-    inset-inline-end: calc(var(--basalt-space) * 8);
-  }
-  .stacks li {
-    inline-size: calc(var(--basalt-space) * 12);
-    block-size: calc(var(--basalt-space) * 4 * var(--n, 4));
-  }
-  .stacks li:nth-child(n + 3) {
+  .cards,
+  .round {
     display: block;
   }
   .mark {
@@ -1020,6 +1186,12 @@
   .bento > [data-tile='decks'] {
     grid-column: span 3;
   }
+  .laptop {
+    max-inline-size: 44rem;
+  }
+  .phone {
+    inline-size: 22rem;
+  }
   .flow {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: stretch;
@@ -1040,15 +1212,60 @@
   }
 }
 
-@container (width >= 96rem) {
+/* From 88 rem the towers fit in the gutter beside the demo, small; from 96 rem at full size. */
+@container (width >= 88rem) {
   .stacks {
     display: flex;
+    gap: calc(var(--basalt-space) * 1);
+  }
+  .stacks[data-side='start'] {
+    inset-inline-start: calc(var(--basalt-space) * 1);
+  }
+  .stacks[data-side='end'] {
+    inset-inline-end: calc(var(--basalt-space) * 1);
+  }
+  .stacks li {
+    gap: calc(var(--basalt-space) * 0.5);
+    inline-size: calc(var(--basalt-space) * 5);
+  }
+  .stacks li::after {
+    font-size: var(--basalt-text-xs);
+    line-height: var(--basalt-text-xs-lh);
+  }
+  .stacks i {
+    block-size: calc(var(--basalt-space) * 2.5);
   }
 }
 
-/* Motion. The cards deal into the sky and float once; the chip spins in under the wordmark and turns once more; the
-   demo rises onto the rail; a card of the page is dealt in as it scrolls into view; a tile lifts a little under the
-   pointer. */
+@container (width >= 96rem) {
+  .stacks {
+    gap: calc(var(--basalt-space) * 3);
+  }
+  .stacks[data-side='start'] {
+    inset-inline-start: calc(var(--basalt-space) * 8);
+  }
+  .stacks[data-side='end'] {
+    inset-inline-end: calc(var(--basalt-space) * 8);
+  }
+  .stacks li {
+    gap: calc(var(--basalt-space) * 1);
+    inline-size: calc(var(--basalt-space) * 12);
+  }
+  .stacks li::after {
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
+  }
+  .stacks i {
+    block-size: calc(var(--basalt-space) * 3.5);
+  }
+}
+
+/*
+ * Motion. The cards deal into the sky and float once; the chip spins in and turns once more; the totals count up once
+ * (basalt's count-up); the demo rises onto the rail and the cards round it drift. Inside the tiles and the hands the
+ * room moves a little: a topic and a deck's card come up in turn, reactions rise, the timer's arc sweeps, a language
+ * lights, a caret blinks.
+ */
 
 @keyframes spin-in {
   from {
@@ -1086,11 +1303,49 @@
   }
 }
 
-@keyframes dealt {
-  from {
+@keyframes now {
+  0%,
+  22% {
+    border-color: var(--basalt-ink-muted);
+    color: var(--basalt-ink);
+  }
+  30%,
+  100% {
+    border-color: var(--basalt-hairline);
+  }
+}
+
+@keyframes lit {
+  0%,
+  14% {
+    color: var(--basalt-ink);
+  }
+  20%,
+  100% {
+    color: var(--basalt-ink-faint);
+  }
+}
+
+@keyframes up {
+  0%,
+  14%,
+  100% {
+    translate: 0 0;
+  }
+  7% {
+    translate: 0 calc(var(--basalt-space) * -3);
+  }
+}
+
+@keyframes sweep {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes blink {
+  50% {
     opacity: 0;
-    translate: 0 calc(var(--basalt-space) * 10);
-    rotate: -2deg;
   }
 }
 
@@ -1112,25 +1367,94 @@
     animation: rise calc(var(--basalt-dur-slow) * 3) var(--basalt-ease-enter) var(--basalt-dur-slow)
       both;
   }
-  .bento > article,
-  .flow > article,
-  .copy,
-  .open {
-    transition: translate var(--basalt-dur-base) var(--basalt-ease);
+  .round li {
+    animation: float calc(var(--basalt-dur-slow) * 14) var(--basalt-ease) infinite;
   }
-  .bento > article:hover,
-  .flow > article:hover {
-    translate: 0 calc(var(--basalt-space) * -1);
+  .round li:nth-child(2n) {
+    animation-duration: calc(var(--basalt-dur-slow) * 18);
+    animation-delay: calc(var(--basalt-dur-slow) * -4);
   }
-
-  @supports (animation-timeline: view()) {
-    .bento > article,
-    .flow > article,
-    .copy,
-    .open {
-      animation: dealt var(--basalt-dur-slow) var(--basalt-ease-enter) both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 70%;
-    }
+  .round li:nth-child(3n) {
+    animation-duration: calc(var(--basalt-dur-slow) * 22);
+    animation-delay: calc(var(--basalt-dur-slow) * -9);
+  }
+  [data-tile='topics'] li {
+    animation: now calc(var(--basalt-dur-slow) * 15) var(--basalt-ease) infinite;
+  }
+  [data-tile='topics'] li:nth-child(2) {
+    animation-delay: calc(var(--basalt-dur-slow) * 5);
+  }
+  [data-tile='topics'] li:nth-child(3) {
+    animation-delay: calc(var(--basalt-dur-slow) * 10);
+  }
+  [data-tile='reactions'] li {
+    animation: up calc(var(--basalt-dur-slow) * 25) var(--basalt-ease) infinite;
+  }
+  [data-tile='reactions'] li:nth-child(2) {
+    animation-delay: calc(var(--basalt-dur-slow) * 5);
+  }
+  [data-tile='reactions'] li:nth-child(3) {
+    animation-delay: calc(var(--basalt-dur-slow) * 10);
+  }
+  [data-tile='reactions'] li:nth-child(4) {
+    animation-delay: calc(var(--basalt-dur-slow) * 15);
+  }
+  [data-tile='reactions'] li:nth-child(5) {
+    animation-delay: calc(var(--basalt-dur-slow) * 20);
+  }
+  [data-tile='decks'] li b {
+    animation: now calc(var(--basalt-dur-slow) * 40) var(--basalt-ease) infinite;
+  }
+  [data-tile='decks'] li:nth-child(2) b {
+    animation-delay: calc(var(--basalt-dur-slow) * 10);
+  }
+  [data-tile='decks'] li:nth-child(3) b {
+    animation-delay: calc(var(--basalt-dur-slow) * 20);
+  }
+  [data-tile='decks'] li:nth-child(4) b {
+    animation-delay: calc(var(--basalt-dur-slow) * 30);
+  }
+  .timer span::before {
+    animation: sweep calc(var(--basalt-dur-slow) * 10) var(--basalt-ease) infinite;
+  }
+  [data-tile='languages'] li {
+    animation: lit calc(var(--basalt-dur-slow) * 30) var(--basalt-ease) infinite;
+  }
+  [data-tile='languages'] li:nth-child(2) {
+    animation-delay: calc(var(--basalt-dur-slow) * 5);
+  }
+  [data-tile='languages'] li:nth-child(3) {
+    animation-delay: calc(var(--basalt-dur-slow) * 10);
+  }
+  [data-tile='languages'] li:nth-child(4) {
+    animation-delay: calc(var(--basalt-dur-slow) * 15);
+  }
+  [data-tile='languages'] li:nth-child(5) {
+    animation-delay: calc(var(--basalt-dur-slow) * 20);
+  }
+  [data-tile='languages'] li:nth-child(6) {
+    animation-delay: calc(var(--basalt-dur-slow) * 25);
+  }
+  .address b::after,
+  .field code::after {
+    animation: blink calc(var(--basalt-dur-slow) * 3) var(--basalt-ease) infinite;
+  }
+  .hand li {
+    animation: up calc(var(--basalt-dur-slow) * 21) var(--basalt-ease) infinite;
+  }
+  .hand li:nth-child(2) {
+    animation-delay: calc(var(--basalt-dur-slow) * 3);
+  }
+  .hand li:nth-child(3) {
+    animation-delay: calc(var(--basalt-dur-slow) * 6);
+  }
+  .hand li:nth-child(4) {
+    animation-delay: calc(var(--basalt-dur-slow) * 9);
+  }
+  .hand li:nth-child(5) {
+    animation-delay: calc(var(--basalt-dur-slow) * 12);
+  }
+  .hand li:nth-child(6) {
+    animation-delay: calc(var(--basalt-dur-slow) * 15);
   }
 }
