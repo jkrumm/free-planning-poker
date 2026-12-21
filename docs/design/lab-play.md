@@ -1,49 +1,76 @@
 # Lab slot play
 
-The playful end of the design sitting of 2026-12-20, at `/lab/play` on the beta build only (`apps/site/src/lib/lab.ts`). Its words are `apps/site/src/strings.lab-play.ts`, its page and look `apps/site/src/components/lab-play/`.
+The landing page of tour 2 (2026-12-21), at `/lab/play` on the beta build only (`apps/site/src/lib/lab.ts`). Tour 1 (2026-12-20) built it as the playful first screen; the owner made it the base of the whole page ("ganz cool so, wie sie ist. Bisschen verspielter, bisschen mutiger") and asked for one identity across it (verdicts v10 to v19 in `docs/design/verdicts.md`). Its words are `apps/site/src/strings.lab-play.ts`, its page and look `apps/site/src/components/lab-play/`. `/lab/calm` and `/lab/mix` stay as they were, to compare.
 
-## Position and reference
+## The identity
 
-- Axis: how playful the first screen is. This slot is the far end: the table in a game world, one highlighted word, "try it" in the hero.
-- Reference: Kizupi (shelf P-07, `sheet/O-kizupi`). Taken from it: a night sky across the whole first screen, a very large two-line promise centred over it with one word set on its own block, two buttons and a small pill under them, a world object (its planet: here the white chip) beside the promise, and the scene's ground at the first screen's foot. Not taken: its words, marks, characters, pixel art or pictures.
+The card is the page's one motif: the wordmark Free-Planning-Poker.com turns in on the white chip under a night sky of the deck's cards, and every tile and panel below is a card with its value in two corners, dealt in as it scrolls into view.
+The table is the stage: the demo is the room's own table standing on the band's rail and playing rounds by itself until the visitor reaches for it, and the felt, the rail and the chip stacks carry its colours into the hero, the devices and the tickets.
 
-## What the first screen holds
+## The page, top to bottom
 
-- SiteBand's night tone with two irregular star fields, the white chip of version 1 as the moon (home.module.css draws it), six cards of the deck floating in the sky (from 64 rem).
-- The h1 "Free planning poker. Share a link and play." with "play" dealt on a tilted card: the raised surface, an ink edge, the word in the brand's ink (stylelint refuses a brand fill as a background).
-- "Start planning" to `/room/new`, "Try a round" to the table (`#play`), and the pill "No ads, no banner, open source".
-- The landing's game island (`components/landing/game.tsx`, imported unchanged, `HERO_PLAYS`) standing on a skyline of chip towers in the table's felt and rail, the brand and the page's ink, with two speech bubbles: "Three teammates have voted" and "Your turn: pick a card". Both are true of the HTML's table: the bots' cards are down and it waits for the visitor's. They hide once the visitor reaches the table (the island wakes and drops its `ssr` attribute, before any move), so they never speak over a later state; with no script the table stays as the HTML has it and so do they.
-- Below it one bento of eleven tiles, each a claim with a picture in HTML and CSS. Nothing else below.
-- Motion: the cards deal in and float, the stars twinkle, the word lands on its card, the bubbles pop in; the chip spins in and turns. All inside `prefers-reduced-motion: no-preference`. A "Pause motion" control (a checkbox in a label, so it works with no script) stops every loop; it is hidden where nothing moves.
+- **Hero** (SiteBand night): the h1 is the wordmark "Free-Planning-Poker.com" (the owner's spelling, v12) on the v1 white chip, then "The simplest way to estimate with your team."; under it "Share a link and play. No sign-up, unlimited rounds." and one button, "Start planning" to `/room/new`. No "Always free", no second button, no pill, no "Pause motion". Tour 1's emphasis on "play" is gone ("es ist ja kein Spiel"). Six cards of the deck in the sky, chip towers on both sides of the rail.
+- **Demo** (`#demo`): the landing's game (`components/landing/game.tsx`, imported) at full width, 81 rem, so the lying table draws at zoom 1 from 1440 px; a "Live demo" tag on its edge. It is `client:idle` here, so it wakes without a reach and plays by itself (below).
+- **What the room does** (`#features`): calm's content in play's boldness, nine card tiles on six columns with no hole: the result card (two rows), one link, decks, topics (optional), reactions, password, spectators, timer and auto reveal, six languages.
+- **Works on every device** (`#devices`): a second live game in basalt-ui's `SitePhoneFrame` (`client:interaction`) beside a card with a phone, a tablet and a laptop drawn with the felt on their screens, "30 players at one table" and three facts.
+- **Tickets in, estimates out** (`#tickets`): paste or import on the left, the felt in the middle, copy or export on the right, and a dashed "Planned" flag for Jira and Linear connections, with no date.
+- **Open source and privacy** (`#open`): one bold card with the clone line, the ways to read on (GitHub, self-hosting, privacy policy) and six promises.
+- **Close** (SiteBand night): the wordmark again, "Your next estimate starts here" and "Start planning".
+
+## The demo
+
+- **It plays by itself** (v11): from the moment it is awake it picks the visitor's card (`NEAR_PICKS`), the bots answer, the countdown runs out, the cards turn and it rests on the outcome; after a first split it votes again once, else it opens the next topic, round after round. The line under the table says "Demo. It plays by itself until you reach for it." with a "Take a seat" button.
+- **It stops when the visitor reaches for it**: a pointer over it, focus in it or a touch hands it over; the topic it was voting on opens fresh, waiting for the visitor's card. "Take a seat" does the same and puts the focus on the hand. It never starts again on its own. With `prefers-reduced-motion: reduce` it never plays by itself.
+- **While it plays it counts nothing** (no `demo_round_done`) and says nothing to a screen reader; the sound switch shows only after the visitor's own round.
+- **Bots vote near the visitor** (v10): on the first topic the bots' cards are down before the page loads, a spread around a typo's estimate (2, 1, 2). On the others they wait for the visitor's card and vote within two deck places of it (`plays.ts` `NEAR_PLAYS`, `dealer.ts` `answer`): the second topic lands near, the third splits, and on the vote after the split they meet the visitor's card. A `?` or a break leaves each bot its own card. Held by `dealer.test.ts`; a browser run on 2026-12-21: a 13 on the second topic drew 13, 21 and 13.
+- The landing page `/` is unchanged: it passes neither `auto` nor leaning plays.
+
+## Taken from each
+
+- **calm**: the bento's content and its claims, tile by tile (result card, one link, decks, topics, reactions, password, spectators, six languages). Not its "Play" tile ("overwhelming"); its "Free and open source" tile grew into the open-source section, its summary and 30-player tiles into the tickets and devices sections.
+- **mix**: the denser grid with one large tile over two rows. Not its content ("viel weaker") and not its top-right chip (v16).
+- **beta `/`**: the bento's finish (each picture on a canvas well, the words lined up at the foot of each tile, element-styled tiles inside the page budget), its privacy panel and the phone with a live table, its night close with the one action. Not its centred logo, its "Pause motion" button, its deck tool or its strong hover light (a 4 px lift here) (v18).
+- **play (tour 1)**: the night band, the stars, the floating cards, the chip towers on the rail, the turning chip, the table standing on the rail.
 
 ## Claims and their sources
 
 | Claim on the page | Source |
 |-|-|
-| Free; free, and it stays free | docs/v9/UX.md:12 ("nothing paid"); the owner, 2026-12-20: "wir sind und bleiben kostenlos" |
-| The simplest way to run planning poker | the owner's promise, docs/design/verdicts.md v1 |
-| No sign-up; nobody signs up or makes an account | docs/v9/UX.md:11, :14 ("no account") |
-| Share a link and play; one link seats the team | docs/v9/UX.md:11 ("one click, one name field"); docs/v9/UX.md:37 ("the same link is the invitation") |
-| No cap on rounds; as many rounds and rooms as you need | docs/v9/UX.md:12 ("unlimited rounds and rooms") |
-| 30 players a room | docs/v9/UX.md:12 ("30 players per room") |
-| No ads | docs/v9/UX.md:12 ("No cap on rounds or rooms, no ads") |
-| No banner; we do not set a cookie | docs/v9/UX.md:14 ("No account, no cookie, no banner") |
-| Open source; Source on GitHub | the repository, https://github.com/jkrumm/free-planning-poker |
-| Fibonacci, T-shirt sizes, powers of two or your own cards | apps/site/src/content/docs/settings.md:24; the fan's cards are `DECKS.fibonacci` (packages/room-core) |
-| Topics by paste or CSV of Jira, Linear, GitHub or Azure DevOps | apps/site/src/content/docs/topics.md:3, :22 |
-| Reactions: throw an emoji at a teammate | apps/site/src/content/docs/settings.md:27; docs/v9/UX.md:125; the emoji are `REACTIONS` (components/landing/table-messages.ts) |
-| Lock with a password; the invite link carries it | apps/site/src/content/docs/invite-and-lock.md:3 |
-| Spectators; remove a seat that left | docs/v9/UX.md:37 ("may … remove someone … A spectator does all of that without a card") |
-| Summary as Markdown or CSV | apps/site/src/content/docs/summary.md:3, :22 |
-| Six languages; the room follows each player's browser language | packages/i18n/locales/*/ (en, de, es, fr, zh, pt-BR); .claude/rules/strings.md ("else the browser's") |
-| Three teammates have voted; your turn | the game's first topic: its HTML holds the bots' cards down, waiting for the visitor's (components/landing/AGENTS.md, The game) |
+| Free-Planning-Poker.com; the simplest way to estimate with your team; share a link and play | the owner, 2026-12-21, verdicts v12 |
+| No sign-up; no account; open a room and share the link | docs/v9/UX.md:11, :14 |
+| Unlimited rounds | docs/v9/UX.md:12 ("unlimited rounds and rooms") |
+| It plays by itself until you reach for it | components/landing/game.tsx (`auto`) |
+| The result card: who played which card, the average, who explains first | the landing's result tile (strings.landing.en.ts, `features.result`), drawn by the room's own table |
+| One link seats the team | docs/v9/UX.md:11; apps/site/src/content/docs/invite-and-lock.md:3 |
+| Fibonacci, modified Fibonacci, T-shirt sizes, powers of two or your own values; ? and a break card in every deck | docs/v9/UX.md:171; apps/site/src/content/docs/settings.md:24, :31; the cards are `DECKS` (packages/room-core) |
+| A round needs no topic ("Untitled topic"); type one or paste a list | apps/site/src/content/docs/topics.md:14, :20 |
+| Reactions | apps/site/src/content/docs/settings.md:27 |
+| Password-protected rooms; the invite link carries it | apps/site/src/content/docs/invite-and-lock.md:3 |
+| Spectators; play again in one step | docs/v9/UX.md:54 |
+| Timer and auto reveal | apps/site/src/content/docs/settings.md:25-26; docs/v9/UX.md:173 |
+| Six languages; the room follows the browser's language | packages/i18n/locales (en, de, es, fr, zh, pt-BR); .claude/rules/strings.md |
+| Works on every device: phone, tablet, laptop; the table fits the screen | docs/v9/UX.md:92-93 (the room's layout by width, a phone on its side included) |
+| 30 players at one table | docs/v9/UX.md:12 ("30 players per room") |
+| Opens in the browser, nothing to install | the room is the web app at `/room/<slug>` (AGENTS.md, Repo map: apps/room) |
+| Light or dark, as each person picks | apps/site/src/content/docs/light-and-dark.md:12 |
+| Paste ticket keys or links, or drop the CSV export of Jira, Linear, GitHub or Azure DevOps; each key and link stays | apps/site/src/content/docs/topics.md:21-22; packages/room-core/src/paste.ts, csv.ts |
+| Every topic with its final value, copied as Markdown or exported as CSV | apps/site/src/content/docs/summary.md:3 |
+| Planned: connections to Jira and Linear after the launch (no date) | docs/v9/STRATEGY.md:221-227 |
+| Open source under the AGPL-3.0 license; Source on GitHub; the clone line | LICENSE; https://github.com/jkrumm/free-planning-poker |
+| Run it yourself | apps/site/src/pages/self-hosting.astro, run by .github/workflows/selfhost.yml |
+| We do not set a cookie, so no banner | docs/v9/UX.md:14 |
+| Hidden votes: no card leaves the server before the reveal | docs/v9/ARCHITECTURE.md, Invariants ("a vote leaves it only after the reveal") |
+| No ads | docs/v9/UX.md:12 |
 
-Never claimed: a user count, rating, logo or testimonial; "the only"; "anonymous", "no tracking", "no personal data", "GDPR compliant"; 100 players; a competitor's name.
+Never claimed: "the only", "GDPR compliant", "no personal data", "anonymous", "no tracking", 100 players, a user count, a rating, a logo or a testimonial, v1's figures, "latest release", a competitor's name, a date for a connection. The decks the owner wished for (fruit, skyscrapers, money, a deck switch on the page, v17) are a room feature not built: not shown, not claimed.
 
-## Floors
+## Floors (2026-12-21)
 
-Run on 2026-12-20 over the beta build (`basalt-ui shot /lab/play.html --dist dist/beta --landing /lab/play.html --film`, then `shot detect`):
+- `basalt-ui shot /lab/play.html --dist dist/beta --out shots-t2f --landing /lab/play.html --film`: 72 shots, 0 failed.
+- `shot detect`: one P1, `craft-1/off-scale-radius` on basalt-ui's own `SitePhoneFrame` (44 px and 36 px, not a radius step), filed upstream. Fixed on the way: a 92 px overflow at 390 (the devices picture), the wordmark's glyphs 3 px over the hero's box, two nested radii without a padding of their radius.
+- Film: the copy and the frame are in place from the first frame; the chip spins in and turns once, the cards deal in and float once, all within five seconds; the cards of the page deal in on scroll. Nothing else loops: the demo is the one loop, stopped by its button and by any reach.
+- Page budget: `lab/play.html` 10.1 kB of 13 kB gzip outside its islands; the landing pages unchanged (index 12,258, zh 12,944 bytes).
 
-- `shot detect`: 3 findings, none in this slot's own markup. Two P0 shot errors are the game island's two design sizes: the wide table is `display: none` at 390 px and the tall one has no anchor at 1800 px (game.module.css shows one per width). One P1 hit-floor is the island's Votes table sort buttons, 24 px tall less a fraction (`@fpp/table`). An overlap of the h1's two lines was fixed with a gap between them.
-- `--film`: the copy and the table are in their place from the first frame; the cards deal in within 0.8 s, the word lands on its card and the bubbles pop in by about 1 s. The loops (the chip's turn, the floating cards, the twinkle) run 4.8 to 8.8 s each, so the hero offers "Pause motion"; with reduced motion nothing moves and the control is hidden.
-- Page budget: `make site` passes (the 13 kB HTML budget, the script allowlist, links and the SEO audit cover `lab/play.html`).
+## Upstream
+
+- basalt-ui: `SitePhoneFrame`'s radii (2.75 rem and 2.25 rem) fail basalt's own `shot detect` radius steps (5, 8, 10, 14), on the landing page too.

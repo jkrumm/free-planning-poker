@@ -1,73 +1,134 @@
-// Every word of lab slot play at /lab/play (components/lab-play), English only. The slot's builder edits this file and
-// its directory, nothing else (lib/lab.ts). Each claim's source is in docs/design/lab-play.md.
+// Every word of lab slot play at /lab/play (components/lab-play), English only. Tour 2 (2026-12-21) made it the whole
+// page; each claim's source: docs/design/lab-play.md.
+import { landing } from './strings.landing.en.ts'
+import { strings } from './strings.en.ts'
+
 export const labPlay = {
-  title: 'Free planning poker',
+  title: 'Free Planning Poker',
   description:
-    'Free planning poker: open a room, share the link and play. No sign-up, no cap on rounds, and free for good.',
+    'Free-Planning-Poker.com: the simplest way to estimate with your team. Share a link and play. No sign-up, unlimited rounds, open source.',
   hero: {
-    // The h1 reads "Free planning poker. Share a link and play." The last word sits on a dealt card.
-    name: 'Free planning poker',
-    rest: 'Share a link and',
-    word: 'play',
-    // A non-breaking hyphen in sign‑up: the line breaks between words, never inside one.
-    text: 'The simplest way to run planning poker. No sign\u2011up, no cap on rounds, and free, for good.',
-    start: { text: 'Start planning', href: '/room/new' },
-    try: { text: 'Try a round', href: '#play' },
-    pill: 'No ads, no banner, open source',
-    pause: 'Pause motion',
+    // The owner's words of 2026-12-21: the wordmark, then the promise, then how.
+    mark: 'Free-Planning-Poker.com',
+    line: 'The simplest way to estimate with your team.',
+    text: 'Share a link and play. No sign-up, unlimited rounds.',
   },
-  // The two speech bubbles at the table: in the HTML its three bots have voted and wait for the visitor's card.
-  table: {
-    voted: 'Three teammates have voted',
-    turn: 'Your turn: pick a card',
+  start: strings.start,
+  demo: {
+    tag: 'Live demo',
+    // The line under the table while the game plays by itself (components/landing/game.tsx, `auto`).
+    auto: {
+      label: 'Demo',
+      line: 'It plays by itself until you reach for it.',
+      take: 'Take a seat',
+    },
   },
+  // The game's own words and the demo room: the landing page's, so the island says what it says there.
+  game: landing.game,
+  room: landing.demo,
+  play: landing.play,
   features: {
     title: 'What the room does',
-    tiles: {
-      link: {
-        title: 'One link seats the team',
-        text: 'Open a room and share its link. Nobody signs up or makes an account.',
-        sample: 'free-planning-poker.com/room/team-alpha',
-      },
-      seats: {
-        title: '30 players a room',
-        text: 'Big refinements fit at one table.',
-        figure: '30',
-      },
-      rounds: {
-        title: 'No cap on rounds',
-        text: 'Play as many rounds and rooms as you need.',
-        figure: '∞',
-      },
-      decks: {
-        title: 'Your deck',
-        text: 'Fibonacci, T-shirt sizes, powers of two or your own cards.',
-      },
-      topics: {
-        title: 'Topics by paste or CSV',
-        text: 'Paste ticket keys, or drop the CSV export of Jira, Linear, GitHub or Azure DevOps.',
-        items: ['FPP-214 Checkout retries', 'FPP-215 Invoice PDF', 'FPP-216 SSO login'],
-      },
-      reactions: { title: 'Reactions', text: 'Throw an emoji at a teammate.' },
-      lock: {
-        title: 'Lock with a password',
-        text: 'The invite link carries it.',
-        sample: 'orbit-4821',
-      },
-      spectators: {
-        title: 'Spectators',
-        text: 'Run the meeting without a card, and remove a seat that left.',
-      },
-      summary: { title: 'Summary to copy', text: 'Take every result with you as Markdown or CSV.' },
-      languages: {
-        title: 'Six languages',
-        text: "The room follows each player's browser language.",
-      },
-      free: {
-        title: 'Free, and it stays free',
-        text: 'No ads, and we do not set a cookie. The code is open source.',
-        link: { text: 'Source on GitHub', href: 'https://github.com/jkrumm/free-planning-poker' },
-      },
+    text: 'One table, everything a refinement needs, nothing to set up.',
+    result: {
+      title: 'The result card',
+      text: 'Who played which card, the average, and who should explain first.',
     },
+    link: {
+      title: 'One link seats the team',
+      text: 'No account. Open a room, send the link, everyone is in.',
+      host: 'free-planning-poker.com',
+      path: '/room/',
+      room: 'team-alpha',
+    },
+    decks: {
+      title: 'Decks for every team',
+      text: 'Fibonacci, modified Fibonacci, T-shirt sizes, powers of two or your own values. Every deck has ? and a break card.',
+      names: ['Fibonacci', 'Modified', 'T-shirt', 'Powers of two'],
+    },
+    topics: {
+      title: 'Topics, if you want them',
+      text: 'A round needs no topic. Type one, or paste a list.',
+      items: ['Checkout retries', 'Invoice PDF', 'Untitled topic'],
+    },
+    reactions: {
+      title: 'Reactions',
+      text: 'Throw an emoji at a teammate or at the table.',
+    },
+    lock: {
+      title: 'Password-protected rooms',
+      text: 'Lock a room with a password. The invite link carries it.',
+      label: 'Password',
+      sample: 'orbit-4821',
+    },
+    spectators: {
+      title: 'Spectators',
+      text: 'Watch the table without a card. Play again in one step.',
+    },
+    timer: {
+      title: 'Timer and auto reveal',
+      text: 'Rounds end on time, cards turn by themselves.',
+      time: '0:42',
+    },
+    languages: {
+      title: 'Six languages',
+      text: "The room follows each player's browser language.",
+    },
+  },
+  devices: {
+    title: 'Works on every device',
+    text: 'Phone, tablet or laptop: the table fits the screen, for up to 30 players in one room.',
+    figure: '30',
+    figureText: 'players at one table',
+    facts: [
+      'Phone, tablet, laptop',
+      'Opens in the browser, nothing to install',
+      'Light or dark, as each person picks',
+    ],
+  },
+  tickets: {
+    title: 'Tickets in, estimates out',
+    text: 'Bring your backlog and take the results back, or skip topics altogether.',
+    in: {
+      title: 'Paste or import',
+      text: 'Paste ticket keys or links, one per line, or drop the CSV export of Jira, Linear, GitHub or Azure DevOps. Each key and link stays with its topic.',
+      items: landing.features.tracker.items,
+    },
+    out: {
+      title: 'Copy or export',
+      text: 'Every topic with its final value: copy it as Markdown or export it as CSV.',
+      formats: ['Markdown', 'CSV'],
+      rows: [
+        { key: 'FPP-214', value: '5' },
+        { key: 'FPP-215', value: '3' },
+        { key: 'FPP-216', value: '8' },
+      ],
+    },
+    planned: {
+      flag: 'Planned',
+      text: 'Connections to Jira and Linear come after the launch.',
+    },
+  },
+  open: {
+    title: 'Open source and privacy',
+    text: 'Every line is public on GitHub, and you play without an account.',
+    clone: 'git clone https://github.com/jkrumm/free-planning-poker',
+    items: [
+      { title: 'Open source', text: 'The code is on GitHub under the AGPL-3.0 license.' },
+      { title: 'Run it yourself', text: 'Host your own copy on your own server.' },
+      { title: 'No account', text: 'Open a room and share the link.' },
+      { title: 'We do not set a cookie', text: 'Nothing to accept, so no banner.' },
+      { title: 'Hidden votes', text: 'No card leaves the server before the reveal.' },
+      { title: 'No ads', text: 'Nothing on the page sells your attention.' },
+    ],
+    links: [
+      { text: 'Source on GitHub', href: 'https://github.com/jkrumm/free-planning-poker' },
+      { text: 'Self-hosting', href: '/self-hosting' },
+      { text: 'Privacy policy', href: '/privacy' },
+    ],
+  },
+  close: {
+    title: 'Your next estimate starts here',
+    text: 'One link, and the table is set.',
   },
 }
