@@ -276,8 +276,8 @@ test('floor: with reduced motion the reveal reaches its end state without moveme
     const first = await page
       .locator('.arena-stage')
       .screenshot({ animations: 'allow', caret: 'hide' })
-    // The one wait on the wall clock: the 1.6 s a reveal may take, measured against what the first paint showed.
-    await page.waitForTimeout(1600)
+    // A reveal is at rest once no animation of it runs: settle waits for that (at most 4 s), then the shot must match.
+    await settle(page)
     const later = await page
       .locator('.arena-stage')
       .screenshot({ animations: 'allow', caret: 'hide' })
@@ -372,17 +372,10 @@ test('the picked table: the consensus and its celebration, light and dark', asyn
       },
       hashAt(scenario, reveal, 'full', theme),
     )
-    // Pieces on the canvas: the burst starts 0.9 s after the reveal and lasts well under a second.
-    await page.waitForFunction(() => {
-      const canvas = document.querySelector<HTMLCanvasElement>('canvas[data-confetti]')
-      if (canvas === null || canvas.width === 0) return false
-      const pixels = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data
-      let painted = 0
-      for (let at = 3; at < pixels.length; at += 4) if (pixels[at]! > 0) painted += 1
-      return painted > 500
-    })
-    // Recorded on the wall clock on purpose: a moment into the burst, where the pieces have spread.
-    await page.waitForTimeout(180)
+    // The burst starts 0.9 s after the reveal and lasts well under a second. Its first pieces are on the canvas once
+    // 500 pixels paint; the shot waits until they cover twice the area of that first frame, a moment in where they spread.
+    const start = await burstArea(page, 0)
+    await burstArea(page, start)
     const file = `shots/celebration/${theme}.png`
     await page
       .locator('.arena-stage')
@@ -393,6 +386,41 @@ test('the picked table: the consensus and its celebration, light and dark', asyn
 })
 
 type Timing = FrameTimes & { scenario: string; container: ContainerId }
+
+/**
+ * The area the painted pixels of the celebration canvas cover, once more than 500 paint and they cover at least `from`
+ * times 2. `from` 0 waits for the first pieces. Read each frame, so the wait is on the canvas, not the clock.
+ */
+async function burstArea(page: Page, from: number): Promise<number> {
+  const handle = await page.waitForFunction(
+    (grownFrom) => {
+      const canvas = document.querySelector<HTMLCanvasElement>('canvas[data-confetti]')
+      if (canvas === null || canvas.width === 0) return false
+      const { width, height } = canvas
+      const pixels = canvas.getContext('2d')!.getImageData(0, 0, width, height).data
+      let painted = 0
+      let left = width
+      let right = -1
+      let top = height
+      let bottom = -1
+      for (let at = 0; at < pixels.length; at += 4) {
+        if (pixels[at + 3] === 0) continue
+        const x = (at / 4) % width
+        const y = Math.floor(at / 4 / width)
+        painted += 1
+        left = Math.min(left, x)
+        right = Math.max(right, x)
+        top = Math.min(top, y)
+        bottom = Math.max(bottom, y)
+      }
+      const area = (right - left + 1) * (bottom - top + 1)
+      return painted > 500 && area >= 2 * grownFrom ? area : false
+    },
+    from,
+    { polling: 'raf' },
+  )
+  return (await handle.jsonValue()) as number
+}
 
 /** Plays the reveal with the CPU slowed four times and records every frame's duration for 2 s. */
 async function timeReveal(page: Page, scenario: string, container: ContainerId): Promise<Timing> {
@@ -430,8 +458,8 @@ test('recordings of the split reveal at 9 and 30 seats', async ({ browser }) => 
       (await scenarios(page)).find((candidate) => candidate.id === scenario)?.reveal ?? 0
     await show(page, { scenario, container: 'laptop', frame: reveal - 1 })
     await show(page, { scenario, container: 'laptop', frame: reveal })
-    // Recorded on the wall clock on purpose: the reveal as a person sees it, with its 1.6 s and a margin.
-    await page.waitForTimeout(2000)
+    // The reveal is CSS animations: once settle returns none runs, so the recording ends on the end state.
+    await settle(page)
     const video = page.video()
     await context.close()
     const file = `reveal-${scenario}.webm`
