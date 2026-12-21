@@ -25,6 +25,7 @@ Every metric is named in `apps/api/src/core/stat-metrics.ts` with its dimension 
 | `cohort_active` | cohort month, `YYYY-MM` | devices | devices of the cohort (month of their earliest `visitor_day` row) with a row from the first of the day's month to the day; only the 12 months before it and its own |
 | `card_votes` | `<deck>/<label>` | votes | votes per card from the stored distributions; a custom deck is `custom/`, no label |
 | `page_views`, `events` | route, event name | views, events | reserved for v9-importer's v1 rows; the job never writes or replaces them |
+| `v1_users` | none | devices | a level: the rows of v1's `fpp_users`, on the imported dump's last day; only the importer writes it, and `totals.users` adds `estimators_new` of the days after it |
 
 ## Decisions
 

@@ -2,7 +2,8 @@
  * A streaming reader of a `mariadb-dump` file, the form in which v1's database leaves production (docs/v9/ARCHITECTURE.md,
  * Cutover, step 2). It splits the stream into statements, reads each `CREATE TABLE` for its column order and each
  * `INSERT` of a table it was asked for into rows of values, in the column order the caller asked for. A table it was not
- * asked for is skipped unread (v1's `fpp_users` holds devices and places, and never leaves this file as a value).
+ * asked for is skipped unread; a table asked for with no columns is only counted (v1's `fpp_users` holds devices and places,
+ * and none of them leaves this file as a value).
  *
  * It refuses a dump whose last line is not `-- Dump completed` (a transfer that stopped early would import fewer days
  * and report success), and a dump not written in UTC: `mariadb-dump` writes `SET TIME_ZONE='+00:00'` and every TIMESTAMP in UTC

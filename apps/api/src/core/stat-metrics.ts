@@ -46,6 +46,7 @@ export const METRIC = {
   tablesOpenPeak: 'tables_open_peak',
   pageViews: 'page_views',
   events: 'events',
+  v1Users: 'v1_users',
 } as const
 
 export type MetricName = (typeof METRIC)[keyof typeof METRIC]
@@ -197,6 +198,14 @@ const METRICS: readonly MetricSpec[] = [
     unit: 'events',
     owner: 'importer',
     means: "v1's events per name and day; only the importer writes it",
+  },
+  {
+    name: METRIC.v1Users,
+    dimension: null,
+    unit: 'devices',
+    owner: 'importer',
+    means:
+      "a level, not a delta: the rows of v1's `fpp_users` (one per device that opened v1), counted on the last day of the imported dump; only the count is read",
   },
 ]
 

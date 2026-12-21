@@ -1,7 +1,8 @@
 /**
  * v1's tables as the importer needs them, read from a dump in one pass (schema: origin/v1:packages/db/src/schema.ts).
  * Rooms and votes are kept as rows; estimations, page views and events only as counts per UTC day, and the user ids of
- * estimations only for the days they voted. `fpp_users` (device, browser, place) and `fpp_feature_flags` are never read.
+ * estimations only for the days they voted. `fpp_users` (device, browser, place) is only counted, no column of it kept;
+ * `fpp_feature_flags` is never read.
  */
 import { readDump, type DumpValue, utcTimestamp } from './dump.ts'
 import { utcDay } from '../visitor.ts'
@@ -75,6 +76,8 @@ export async function readV1(stream: ReadableStream<Uint8Array>): Promise<V1Data
     notVotes: 0,
   }
   const summary = await readDump(stream, {
+    // No columns: a row is counted and its values are dropped (`read.fpp_users`).
+    fpp_users: { columns: [], row: () => {} },
     fpp_rooms: {
       columns: ['id', 'number', 'name', 'first_used_at', 'last_used_at'],
       row: ([id, number, name, first, last]) =>

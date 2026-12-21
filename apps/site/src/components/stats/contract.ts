@@ -13,9 +13,7 @@ export type StatsSpan = Omit<Span, 'from' | 'to' | 'estimatorsNew'> & {
 
 type WeekOverWeek = StatsBody['weekOverWeek']
 
-export type Stats = Omit<StatsBody, 'weekOverWeek' | 'totals'> & {
-  /** users: all-time, v1's count and the new devices since (docs/plan/analytics/an-users-total.yaml); absent until the API answers it. */
-  totals: StatsBody['totals'] & { users?: number }
+export type Stats = Omit<StatsBody, 'weekOverWeek'> & {
   weekOverWeek: {
     workingDays: WeekOverWeek['workingDays']
     current: StatsSpan
