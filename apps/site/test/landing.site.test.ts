@@ -49,6 +49,25 @@ const headings = [
   landing.close.title,
 ]
 
+// The beta build holds all six languages, drafts included.
+test.each([...LANDING_LANGUAGES])(
+  '$tag counts its totals up with its own separator',
+  async (language) => {
+    const file = language.locale === 'en' ? 'index.html' : `${language.locale}.html`
+    const html = await readText(outputRoot('beta'), file)
+    const separator = new Intl.NumberFormat(language.tag).format(1_000_000).charAt(1)
+    // basalt's counter-style draws a comma; a page with another separator redefines it.
+    const drawn = /@counter-style basalt-count-separator\s*\{[^}]*symbols:\s*"([^"]*)"/.exec(
+      html,
+    )?.[1]
+    expect(drawn ?? ',').toBe(separator)
+    for (const [, count, text] of html.matchAll(/class="count-up" style="--count:(\d+)">([^<]+)</g))
+      expect(text).toBe(
+        new Intl.NumberFormat(language.tag, { useGrouping: 'always' }).format(Number(count)),
+      )
+  },
+)
+
 describe.each(realOutputs)('the landing page, build %s', (output) => {
   test('every heading, claim and card is text in the HTML', async () => {
     const html = await readText(outputRoot(output), 'index.html')
@@ -106,17 +125,19 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
     expect(textOf(html)).not.toMatch(/no cookies?\b/i)
   })
 
-  test("the totals are the snapshot's, every digit counting up and its separators standing", async () => {
+  test("the totals are the snapshot's, each one count-up over its whole figure", async () => {
     const html = await readText(outputRoot(output), 'index.html')
     const proof = /<dl>[\s\S]*?<\/dl>/.exec(html)?.[0] ?? ''
     // Users shows once the API answers it; no snapshot of a build here carries it yet.
     expect(textOf(proof)).not.toContain(landing.proof.users)
     expect(textOf(proof)).toContain(landing.proof.estimates)
-    const figure = textOf(/<dd>[\s\S]*?<\/dd>/.exec(proof)?.[0] ?? '').replaceAll(' ', '')
-    expect(figure).toMatch(/^\d{1,3}(?:,\d{3})+$/)
-    const counted = [...proof.matchAll(/<span class="count-up" style="--count:(\d)">(\d)<\/span>/g)]
-    expect(counted.map((m) => m[2]).join('')).toBe(figure.replaceAll(',', ''))
-    for (const m of counted) expect(m[1]).toBe(m[2])
+    const figures = [...proof.matchAll(/<dd>([\s\S]*?)<\/dd>/g)].map((m) => m[1] ?? '')
+    expect(figures.length).toBeGreaterThan(0)
+    for (const figure of figures) {
+      const counted = /^<span class="count-up" style="--count:(\d+)">([^<]+)<\/span>$/.exec(figure)
+      expect(counted?.[2], figure).toMatch(/^\d{1,3}(?:,\d{3})+$/)
+      expect(counted?.[2]?.replaceAll(',', '')).toBe(counted?.[1] ?? '')
+    }
   })
 
   test('the ways in are in the HTML: Start planning and the join field, which goes to /room', async () => {
