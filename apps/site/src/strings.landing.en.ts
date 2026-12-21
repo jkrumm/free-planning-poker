@@ -240,7 +240,7 @@ export const landing = {
         rounds: '10 meetings a month',
         ads: 'None seen outside meetings',
         cookies: 'Yes, third-party tracking',
-        seats: 'Unlimited users',
+        seats: 'Unlimited users a team',
       },
       planitpoker: {
         account: 'Optional',

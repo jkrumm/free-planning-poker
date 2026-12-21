@@ -1,10 +1,9 @@
 /*
- * The landing page (page.astro), as the owner's design sitting left it. The night bands carry two beams of light, falling
- * in from above in the hero and rising from below at the close (basalt's mesh-field, cut to a cone and softened: v48);
- * subtle cards drift in them, their value in the middle only (v49); the band ends on a grey edge the vote stacks stand
+ * The landing page (page.astro), as the owner's design sitting left it. Both night bands, the hero and the close, carry
+ * v1's spotlights over its faint grid (v56, .lights and .sky below); subtle cards drift in them, their value in the middle only (v49); the band ends on a grey edge the vote stacks stand
  * on (v50); the bento's tiles lie open on the page and light their edge under the pointer (basalt's border-light, which
  * its site script follows through data-basalt-follow; no island) and move a little inside. Every colour is a basalt
- * token. Container queries key on <main>. Motion runs inside prefers-reduced-motion: no-preference, and the pause control
+ * token but the spotlights' brand ink, waived until basalt-ui issue_9228. Container queries key on <main>. Motion runs inside prefers-reduced-motion: no-preference, and the pause control
  * stops every loop (WCAG 2.2.2) through basalt's data-motion="reduced", which sets every duration token to zero; the
  * resting style is the finished page.
  */

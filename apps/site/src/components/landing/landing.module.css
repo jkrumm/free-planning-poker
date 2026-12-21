@@ -80,7 +80,7 @@
   display: none;
 }
 
-/* A room, and the way to all of them, is a chip (v52): a target 32 px tall, never a bare underlined link. */
+/* A room is a chip (v52): a target 32 px tall, never a bare underlined link. */
 .back a {
   display: inline-flex;
   align-items: center;

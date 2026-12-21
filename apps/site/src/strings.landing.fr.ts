@@ -329,7 +329,7 @@ export const landingFr: LandingWords = {
         rounds: '10 réunions par mois',
         ads: 'Aucune vue hors réunions',
         cookies: 'Oui, suivi par des tiers',
-        seats: 'Utilisateurs illimités',
+        seats: 'Utilisateurs illimités par équipe',
       },
       planitpoker: {
         account: 'Facultatif',
