@@ -29,12 +29,6 @@ interface Props {
   draft?: boolean
   /** Keep the page out of every index (the 404 page). */
   noindex?: boolean
-  /**
-   * The Open Graph type a page asks for. SiteHead writes og:type website for every page: its `article` type also writes an
-   * Article JSON-LD, a second one beside the site's own (components/schema/article.astro, which has the three image crops and the
-   * author's url, and exactly one is the contract of test/schema.site.test.ts). Pages keep passing it for the fix upstream (basalt-ui issue_6964).
-   */
-  type?: 'website' | 'article'
   /** The landing page: basalt-ui's landing blocks bring their own width, gutters and measure, so the body is neither boxed nor wrapped in `Prose`. */
   landing?: boolean
   /** A page with its own frame: an article (basalt-ui's SiteArticle), an index of cards (components/index-frame.astro), the documentation index or the analytics dashboard brings its own width, gutters and prose, as the landing blocks do. */

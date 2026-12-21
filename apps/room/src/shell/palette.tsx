@@ -15,11 +15,10 @@ const CLOSE_PANEL = msg`Close the panel`
 
 /**
  * A feature's key that is no command (`RoomFeature.keys`); a held key does not repeat. Two seats in one document (the
- * tests) bind the same digits, and both bindings fire as they would under the engine's warning. The warning is
- * basalt-ui's upstream gap (basalt-ui issue_8952); a later row deletes the option when basalt-ui allows it by default.
+ * tests) bind the same digits, and both bindings fire.
  */
 function Key({ chord, onPress }: KeyProps) {
-  useHotkey(chord, onPress, { ignoreInputs: true, requireReset: true, conflictBehavior: 'allow' })
+  useHotkey(chord, onPress, { ignoreInputs: true, requireReset: true })
   return null
 }
 

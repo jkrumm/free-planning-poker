@@ -22,7 +22,7 @@ const { data } = entry
 const related = await relatedPosts({ section, id: entry.id }, localeOfPath(Astro.url.pathname))
 ---
 
-<Base title={data.title} description={data.description} draft={data.draft} type="article" article>
+<Base title={data.title} description={data.description} draft={data.draft} article>
   <Article
     slot="structured-data"
     headline={data.title}
