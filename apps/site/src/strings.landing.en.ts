@@ -7,14 +7,14 @@ import type { Words } from './strings.words.ts'
 
 export const landing = {
   description:
-    'Free-Planning-Poker.com: simply estimate your story points. Share a link and estimate. No sign-up, unlimited rounds, open source.',
+    'Free-Planning-Poker.com: estimate your story points. Share a link and plan. No sign-up, unlimited rounds, open source.',
   // The quiet control that stops the page's loops (WCAG 2.2.2).
   motion: { pause: 'Pause motion', play: 'Resume motion' },
   hero: {
     // The owner's words of 2026-12-21: the wordmark, then the promise (v47), then how (v34).
     mark: 'Free-Planning-Poker.com',
-    line: 'Simply estimate your story points',
-    text: 'Share a link and estimate. No sign-up, unlimited rounds.',
+    line: 'Estimate your story points',
+    text: 'Share a link and plan. No sign-up, unlimited rounds.',
   },
   // The totals /analytics prints, from the same build snapshot (lib/stats-snapshot.ts), counted up in the hero (v53);
   // the caption is v1's.
@@ -26,8 +26,7 @@ export const landing = {
   // The header's call to action, so the page and the header name and link it alike.
   start: strings.start,
   join: {
-    // oxlint-disable-next-line basalt/site-copy -- a heading the six translations and the page tests share; reworded with the landing round, not by a dependency bump; no basalt-ui gap
-    heading: 'Have an invite? Join a room',
+    heading: 'Join existing room',
     label: 'Link, number or name',
     hint: "Paste an invite link, or type the room's six-digit number or its name.",
     submit: 'Join room',
@@ -35,21 +34,13 @@ export const landing = {
   },
   back: {
     heading: 'Back to …',
-    all: 'The rooms you opened on this device',
     href: '/room',
   },
-  // The badge on the demo and the line under it while the game runs by itself (components/landing/game.tsx, `auto`).
+  // The badge on the demo, which runs by itself until a visitor reaches for it (components/landing/game.tsx, `auto`).
   live: {
     tag: 'Live demo',
-    auto: {
-      label: 'Demo',
-      line: 'It runs by itself until you reach for it.',
-      take: 'Take a seat',
-    },
   },
   game: {
-    topicOf: 'Topic {no} of {count}',
-    pick: 'Pick your card to vote.',
     agreed: 'That is a whole round.',
     agreedNext: 'Your team gets this same table, from any browser.',
     near: 'Nearly agreed.',
@@ -58,17 +49,13 @@ export const landing = {
     splitNext: 'The lowest and the highest card explain, then everyone votes again.',
     noEstimate: 'No estimate this round.',
     talkNext: 'Talk it through, then vote again.',
-    start: { text: 'Start a real table', href: strings.start.href },
-    skip: 'Skip the round: start a real table',
-    sound: 'Sound',
   },
   // The button of the result card's shot: it runs the round the still frame ends on.
   play: { first: 'Run the round', again: 'Run it again' },
   // The label of the list of published languages.
   languages: 'Language',
   features: {
-    title: 'What the room does',
-    text: 'One table, everything a refinement needs, nothing to set up.',
+    title: 'Feature-packed',
     result: {
       title: 'The result card',
       text: 'Who voted which card, the average, and who should explain first.',
@@ -222,7 +209,7 @@ export const landing = {
   },
   // The free plans, without a column of what the others do better and without a dated note (v44).
   compare: {
-    heading: 'Free plans compared',
+    heading: 'Planning poker compared',
     columns: {
       tool: 'Tool',
       account: 'Account',
@@ -251,21 +238,21 @@ export const landing = {
       parabol: {
         account: 'Sign-up to start',
         rounds: '10 meetings a month',
-        ads: 'Not stated',
+        ads: 'None seen outside meetings',
         cookies: 'Yes, third-party tracking',
-        seats: 'Not stated per room',
+        seats: 'Unlimited users',
       },
       planitpoker: {
         account: 'Optional',
         rounds: 'No cap',
-        ads: 'Not stated',
+        ads: 'None seen',
         cookies: 'Session cookies',
         seats: '7',
       },
       'planning-poker-online': {
         account: 'None',
         rounds: '9 rounds a game',
-        ads: 'Not stated',
+        ads: 'None seen; ad trackers',
         cookies: 'Yes, with a banner',
         seats: 'Unlimited',
       },
@@ -279,14 +266,14 @@ export const landing = {
       scrumpokerplay: {
         account: 'None',
         rounds: 'No cap stated',
-        ads: 'Not stated',
+        ads: 'None seen',
         cookies: 'A cookie per room',
         seats: '50',
       },
       theplanningpoker: {
         account: 'None',
         rounds: 'No cap',
-        ads: 'Not stated',
+        ads: 'None seen',
         cookies: 'Google Analytics, if accepted',
         seats: '30, watchers included',
       },
@@ -312,7 +299,7 @@ export const landing = {
   },
   // The hero again, simpler (v43); the line is the owner's (v34), not the subtitle word for word.
   close: {
-    title: 'Share a link and estimate',
+    title: 'Share a link and plan',
     text: 'No sign-up, unlimited rounds, open source.',
   },
 } as const

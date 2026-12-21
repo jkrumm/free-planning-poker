@@ -95,12 +95,12 @@ export const chromePtBr: ChromeStrings = {
 
 export const landingPtBr: LandingWords = {
   description:
-    'Free-Planning-Poker.com: estime seus story points sem complicação. Compartilhe um link e estime. Sem cadastro, rodadas ilimitadas, código aberto.',
+    'Free-Planning-Poker.com: estime seus story points. Compartilhe um link e planeje. Sem cadastro, rodadas ilimitadas, código aberto.',
   motion: { pause: 'Pausar movimento', play: 'Retomar movimento' },
   hero: {
     mark: 'Free-Planning-Poker.com',
-    line: 'Estime seus story points sem complicação',
-    text: 'Compartilhe um link e estime. Sem cadastro, rodadas ilimitadas.',
+    line: 'Estime seus story points',
+    text: 'Compartilhe um link e planeje. Sem cadastro, rodadas ilimitadas.',
   },
   proof: {
     users: 'Usuários',
@@ -109,7 +109,7 @@ export const landingPtBr: LandingWords = {
   },
   start: chromePtBr.start,
   join: {
-    heading: 'Tem convite? Entre em uma sala',
+    heading: 'Entrar em uma sala existente',
     label: 'Link, número ou nome',
     hint: 'Cole um link de convite, ou digite o número de seis dígitos da sala ou o nome dela.',
     submit: 'Entrar na sala',
@@ -117,20 +117,12 @@ export const landingPtBr: LandingWords = {
   },
   back: {
     heading: 'Voltar para …',
-    all: 'As salas que você abriu neste dispositivo',
     href: '/room',
   },
   live: {
     tag: 'Demo ao vivo',
-    auto: {
-      label: 'Demo',
-      line: 'Ela roda sozinha até você entrar na mesa.',
-      take: 'Ocupe um lugar',
-    },
   },
   game: {
-    topicOf: 'Tópico {no} de {count}',
-    pick: 'Escolha sua carta para votar.',
     agreed: 'Essa é uma rodada completa.',
     agreedNext: 'Seu time terá esta mesma mesa, em qualquer navegador.',
     near: 'Quase de acordo.',
@@ -139,15 +131,11 @@ export const landingPtBr: LandingWords = {
     splitNext: 'A carta mais baixa e a mais alta explicam primeiro, depois todos votam de novo.',
     noEstimate: 'Sem estimativa nesta rodada.',
     talkNext: 'Converse e vote de novo.',
-    start: { text: 'Começar uma mesa de verdade', href: chromePtBr.start.href },
-    skip: 'Pular a rodada: começar uma mesa de verdade',
-    sound: 'Som',
   },
   play: { first: 'Executar a rodada', again: 'Executar de novo' },
   languages: 'Idioma',
   features: {
-    title: 'O que a sala faz',
-    text: 'Uma mesa, tudo que um refinamento precisa, nada para configurar.',
+    title: 'Repleto de recursos',
     result: {
       title: 'O cartão de resultado',
       text: 'Quem votou em cada carta, a média e quem deve explicar primeiro.',
@@ -308,7 +296,7 @@ export const landingPtBr: LandingWords = {
     ],
   },
   compare: {
-    heading: 'Planos grátis comparados',
+    heading: 'Planning poker comparado',
     columns: {
       tool: 'Ferramenta',
       account: 'Conta',
@@ -335,21 +323,21 @@ export const landingPtBr: LandingWords = {
       parabol: {
         account: 'Cadastro para começar',
         rounds: '10 reuniões por mês',
-        ads: 'Não informado',
+        ads: 'Nenhum visto fora de reuniões',
         cookies: 'Sim, rastreamento de terceiros',
-        seats: 'Não informado por sala',
+        seats: 'Usuários ilimitados',
       },
       planitpoker: {
         account: 'Opcional',
         rounds: 'Sem limite',
-        ads: 'Não informado',
+        ads: 'Nenhum visto',
         cookies: 'Cookies de sessão',
         seats: '7',
       },
       'planning-poker-online': {
         account: 'Nenhuma',
         rounds: '9 rodadas por partida',
-        ads: 'Não informado',
+        ads: 'Nenhum visto; rastreadores de anúncios',
         cookies: 'Sim, com aviso',
         seats: 'Sem limite',
       },
@@ -363,14 +351,14 @@ export const landingPtBr: LandingWords = {
       scrumpokerplay: {
         account: 'Nenhuma',
         rounds: 'Nenhum limite informado',
-        ads: 'Não informado',
+        ads: 'Nenhum visto',
         cookies: 'Um cookie por sala',
         seats: '50',
       },
       theplanningpoker: {
         account: 'Nenhuma',
         rounds: 'Sem limite',
-        ads: 'Não informado',
+        ads: 'Nenhum visto',
         cookies: 'Google Analytics, se aceito',
         seats: '30, com espectadores',
       },
@@ -392,7 +380,7 @@ export const landingPtBr: LandingWords = {
     },
   },
   close: {
-    title: 'Compartilhe um link e estime',
+    title: 'Compartilhe um link e planeje',
     text: 'Sem cadastro, rodadas ilimitadas, código aberto.',
   },
 }

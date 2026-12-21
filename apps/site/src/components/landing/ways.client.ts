@@ -1,8 +1,7 @@
 /**
  * The ways in, wired in the browser (docs/v9/UX.md, The marketing site): the join field opens the room it names or
  * says what to type, "Back to" lists this device's last rooms, and every way in counts one `landing_cta` through the
- * telemetry facade with where it was clicked and which way it took (no slug, no password); the way past the game's
- * round also counts `demo_skip_to_room`. Without JavaScript the join
+ * telemetry facade with where it was clicked and which way it took (no slug, no password). Without JavaScript the join
  * form goes to `/room`, where the room's own join field is, and the "Back to" block stays hidden.
  * Astro emits it as a module file the page loads at first paint, sharing the room's value parsers with the islands;
  * it is no island (test/script-allowlist.ts lists it).
@@ -33,10 +32,7 @@ function stored(): string | null {
   }
 }
 
-/**
- * One listener for every start link, so the one the game shows after its round counts too. The game's way past its
- * round counts `demo_skip_to_room` besides: here, because a tap can follow it before the game's island is awake.
- */
+/** One listener for every start link: the header's, the hero's and the close's. */
 function wireStart(page: Document) {
   page.addEventListener('click', (event) => {
     const link =
@@ -45,7 +41,6 @@ function wireStart(page: Document) {
         : null
     if (link === null) return
     track(UMAMI_EVENT.landingCta, { location: whereOf(link), way: 'start' })
-    if (link.hasAttribute('data-demo-skip')) track(UMAMI_EVENT.demoSkipToRoom, {})
   })
 }
 
@@ -80,7 +75,7 @@ function wireJoin(page: Document) {
 }
 
 /**
- * "Back to …", its rooms and the link to all of them show only on a device that has rooms; a first visit and a page
+ * "Back to …" and its rooms show only on a device that has rooms; a first visit and a page
  * without JavaScript show none of the block.
  */
 function wireBack(page: Document) {

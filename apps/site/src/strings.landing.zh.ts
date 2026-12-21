@@ -95,12 +95,12 @@ export const chromeZh: ChromeStrings = {
 
 export const landingZh: LandingWords = {
   description:
-    'Free-Planning-Poker.com：简单估算故事点。分享链接即可估算，无需注册，轮数不限，开源。',
+    'Free-Planning-Poker.com：估算你的故事点。分享链接即可规划，无需注册，轮数不限，开源。',
   motion: { pause: '暂停动效', play: '恢复动效' },
   hero: {
     mark: 'Free-Planning-Poker.com',
-    line: '简单估算你的故事点',
-    text: '分享链接即可估算。无需注册，轮数不限。',
+    line: '估算你的故事点',
+    text: '分享链接即可规划。无需注册，轮数不限。',
   },
   proof: {
     users: '用户',
@@ -109,7 +109,7 @@ export const landingZh: LandingWords = {
   },
   start: chromeZh.start,
   join: {
-    heading: '收到邀请？加入房间',
+    heading: '加入已有房间',
     label: '链接、房间号或名称',
     hint: '粘贴邀请链接，或输入房间的六位号码或名称。',
     submit: '加入房间',
@@ -117,20 +117,12 @@ export const landingZh: LandingWords = {
   },
   back: {
     heading: '返回 …',
-    all: '你在此设备上打开过的房间',
     href: '/room',
   },
   live: {
     tag: '实时演示',
-    auto: {
-      label: '演示',
-      line: '它会自行运行，直到你动手为止。',
-      take: '入座',
-    },
   },
   game: {
-    topicOf: '第 {no} 个议题，共 {count} 个',
-    pick: '选一张牌来投票。',
     agreed: '这就是完整的一轮。',
     agreedNext: '你的团队在任何浏览器里都能进入这同一张牌桌。',
     near: '几乎达成一致。',
@@ -139,15 +131,11 @@ export const landingZh: LandingWords = {
     splitNext: '先由出最低牌和最高牌的人说明理由，然后大家重新投票。',
     noEstimate: '这一轮没有估算。',
     talkNext: '讨论之后重新投票。',
-    start: { text: '开一张真正的牌桌', href: chromeZh.start.href },
-    skip: '跳过这一轮：开一张真正的牌桌',
-    sound: '声音',
   },
   play: { first: '重放这一轮', again: '再重放一次' },
   languages: '语言',
   features: {
-    title: '房间能做什么',
-    text: '一张牌桌，细化所需的一切，无需设置。',
+    title: '功能齐全',
     result: {
       title: '结果卡片',
       text: '谁出了哪张牌、平均值，以及谁先说明。',
@@ -287,7 +275,7 @@ export const landingZh: LandingWords = {
     ],
   },
   compare: {
-    heading: '免费版对比',
+    heading: '规划扑克工具对比',
     columns: {
       tool: '工具',
       account: '账号',
@@ -314,21 +302,21 @@ export const landingZh: LandingWords = {
       parabol: {
         account: '开始需注册',
         rounds: '每月 10 次会议',
-        ads: '未说明',
+        ads: '会议外未见广告',
         cookies: '有，第三方跟踪',
-        seats: '未说明每房间人数',
+        seats: '用户数不限',
       },
       planitpoker: {
         account: '可选',
         rounds: '不限',
-        ads: '未说明',
+        ads: '未见广告',
         cookies: '会话 Cookie',
         seats: '7',
       },
       'planning-poker-online': {
         account: '不需要',
         rounds: '每局 9 轮',
-        ads: '未说明',
+        ads: '未见广告；有广告追踪器',
         cookies: '有，带提示条',
         seats: '不限',
       },
@@ -342,14 +330,14 @@ export const landingZh: LandingWords = {
       scrumpokerplay: {
         account: '不需要',
         rounds: '未说明上限',
-        ads: '未说明',
+        ads: '未见广告',
         cookies: '每个房间一个 Cookie',
         seats: '50',
       },
       theplanningpoker: {
         account: '不需要',
         rounds: '不限',
-        ads: '未说明',
+        ads: '未见广告',
         cookies: '同意后启用 Google Analytics',
         seats: '30，含观众',
       },
@@ -367,7 +355,7 @@ export const landingZh: LandingWords = {
     },
   },
   close: {
-    title: '分享链接，开始估算',
+    title: '分享链接，开始规划',
     text: '无需注册，轮数不限，开源。',
   },
 }

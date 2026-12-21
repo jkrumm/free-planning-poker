@@ -3,13 +3,13 @@
  * bar, the felt, the result card and the hand) on one short topic. The bots vote blind (on the first topic before the
  * page loads), the visitor picks a card, the countdown runs out, the cards turn and, on an agreement, gather, and the
  * result card fills. The table's own next
- * steps work as in the room (vote again, decide on a card, the next topic); the line under the table says how the
- * round came out and leads to a real table. The room's rules are the dealer's (dealer.ts), on views the room's reducer
+ * steps work as in the room (vote again, decide on a card, the next topic); a screen reader hears how the round came
+ * out. No bar under the table (the owner, 2026-12-21): the table is the whole demo. The room's rules are the dealer's (dealer.ts), on views the room's reducer
  * played at build time (frames.ts).
  *
  * A page may hand it `auto` (the landing page): from the moment it is awake it then plays by itself, the visitor's card included
  * (`GameTopic.pick`), voting again once after a split and moving on to the next topic, until a pointer, focus or touch
- * reaches it or its button hands it over; then the topic it was voting on opens fresh for the visitor. With reduced
+ * reaches it; then the topic it was voting on opens fresh for the visitor. With reduced
  * motion it never plays by itself, and while it does it counts nothing and says nothing to a screen reader.
  *
  * No shift: the HTML holds the first topic's table waiting for the visitor's card, drawn at a fixed design size per width (the laptop's
@@ -23,12 +23,9 @@ import type { View } from '@fpp/room-core/types'
 import { currentRound, summarize } from '@fpp/room-core/view'
 import { Table } from '@fpp/table'
 import type { Intent, Preferences, TableSize } from '@fpp/table/contract'
-import { Button, buttonVariants } from 'basalt-ui/ui/button'
-import { Switch } from 'basalt-ui/ui/switch'
 import type { LandingMessages } from './catalogue.ts'
 import { answer, opened, play, type Deal, type GameTopic, type Move } from './dealer.ts'
 import styles from './game.module.css'
-import { formatMessage } from './icu.ts'
 import { tableMessages } from './table-messages.ts'
 
 /**
@@ -37,7 +34,7 @@ import { tableMessages } from './table-messages.ts'
  * `WIDE_FROM` px of the game's width, at the zoom steps of game.module.css.
  */
 export const GAME_SIZES = {
-  wide: { width: 1230, height: 520 },
+  wide: { width: 1230, height: 580 },
   tall: { width: 356, height: 640 },
 } as const satisfies Record<string, TableSize>
 
@@ -46,7 +43,7 @@ type GameSize = keyof typeof GAME_SIZES
 /** The least width of the game that shows the wide table: its design width at the smallest zoom step, 0.7. */
 export const WIDE_FROM = 861
 
-/** How long the reveal takes before the line under the table says how it came out (the reveal ends within 1.6 s). */
+/** How long the reveal takes before a screen reader hears how it came out (the reveal ends within 1.6 s). */
 const SETTLE_MS = 1700
 const TICK_MS = 100
 /** While it plays by itself: the wait before it picks the visitor's card, and its rest on an outcome before it moves on. */
@@ -55,8 +52,6 @@ const AUTO_REST_MS = 1800
 
 /** The game's own words (strings.landing.<locale>.ts, `game`); the table's come from the room's catalogue. */
 export type GameWords = {
-  readonly topicOf: string
-  readonly pick: string
   readonly agreed: string
   readonly agreedNext: string
   readonly near: string
@@ -65,16 +60,6 @@ export type GameWords = {
   readonly splitNext: string
   readonly noEstimate: string
   readonly talkNext: string
-  readonly start: { readonly text: string; readonly href: string }
-  readonly skip: string
-  readonly sound: string
-}
-
-/** The line under the table while the game plays by itself, and its button that hands the game to the visitor. */
-export type GameAuto = {
-  readonly label: string
-  readonly line: string
-  readonly take: string
 }
 
 export type GameProps = {
@@ -83,15 +68,11 @@ export type GameProps = {
   readonly words: GameWords
   readonly locale: string
   /** Play by itself until the visitor reaches for the game (the landing page's demo). */
-  readonly auto?: GameAuto
+  readonly auto?: boolean
 }
 
 /** Before the island knows the reader's motion setting, playing by itself, or the visitor's. */
 type Mode = 'wait' | 'auto' | 'own'
-
-/** Whether an event's target is the button that hands the game over: reaching for it is not taking a seat yet. */
-const isTake = (target: EventTarget) =>
-  target instanceof Element && target.closest('[data-demo-take]') !== null
 
 const NO_EFFECTS: never[] = []
 
@@ -113,12 +94,10 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
   const [deal, setDeal] = useState<Deal>(() => opened(topic))
   const [now, setNow] = useState(topic.now)
   const [shown, setShown] = useState(false)
-  const [played, setPlayed] = useState(0)
-  const [sound, setSound] = useState(false)
   const [still, setStill] = useState(false)
   // Every table the game opens, a topic reopened included: the bots' timers of the table before it end with it.
   const [dealt, setDealt] = useState(0)
-  const [mode, setMode] = useState<Mode>(auto === undefined ? 'own' : 'wait')
+  const [mode, setMode] = useState<Mode>(auto === true ? 'wait' : 'own')
   const modeRef = useRef(mode)
   // Both tables until the island knows its width, as the HTML has them; then the one the stylesheet shows.
   const [size, setSize] = useState<GameSize | null>(null)
@@ -157,7 +136,7 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
 
   // Awake, a game handed `auto` starts playing by itself, unless the reader asked for reduced motion or paused the page.
   useEffect(() => {
-    if (auto === undefined || modeRef.current !== 'wait') return
+    if (auto !== true || modeRef.current !== 'wait') return
     const paused = root.current?.closest('main')?.getAttribute('data-motion') === 'reduced'
     const next =
       paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'own' : 'auto'
@@ -240,16 +219,10 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
     if (revealed && modeRef.current === 'own') track(UMAMI_EVENT.demoRoundDone, {})
   }, [revealed])
 
-  // Once the cards have turned, the line under the table says how the round came out.
+  // Once the cards have turned, a screen reader hears how the round came out.
   useEffect(() => {
     if (!revealed) return
-    const timer = setTimeout(
-      () => {
-        setShown(true)
-        setPlayed((count) => (modeRef.current === 'own' ? count + 1 : count))
-      },
-      still ? 0 : SETTLE_MS,
-    )
+    const timer = setTimeout(() => setShown(true), still ? 0 : SETTLE_MS)
     return () => clearTimeout(timer)
   }, [revealed, still])
 
@@ -293,32 +266,19 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
   }, [playing, shown, revealed, tell, open, nth])
 
   // The visitor reaches for the game: it stops playing by itself, and a round it was voting on opens fresh.
-  const takeOver = useCallback(
-    (toHand: boolean) => {
-      if (modeRef.current !== 'auto') return
-      modeRef.current = 'own'
-      setMode('own')
-      if (currentRound(current.current.view).state === 'voting') open(nth)
-      if (toHand)
-        requestAnimationFrame(() =>
-          root.current?.querySelector<HTMLElement>('[data-size] [aria-pressed]')?.focus(),
-        )
-    },
-    [open, nth],
-  )
-  const reach = useCallback(
-    (event: { readonly target: EventTarget }) => {
-      if (!isTake(event.target)) takeOver(false)
-    },
-    [takeOver],
-  )
+  const takeOver = useCallback(() => {
+    if (modeRef.current !== 'auto') return
+    modeRef.current = 'own'
+    setMode('own')
+    if (currentRound(current.current.view).state === 'voting') open(nth)
+  }, [open, nth])
   // The page's pause control (data-motion="reduced" on <main>, WCAG 2.2.2) hands the demo over as a reach does: it stops
   // playing by itself for good, and nothing on the table moves until the visitor does.
   useEffect(() => {
     const main = root.current?.closest('main') ?? null
-    if (auto === undefined || main === null) return
+    if (auto !== true || main === null) return
     const pause = () => {
-      if (main.getAttribute('data-motion') === 'reduced') takeOver(false)
+      if (main.getAttribute('data-motion') === 'reduced') takeOver()
     }
     const observer = new MutationObserver(pause)
     observer.observe(main, { attributes: true, attributeFilter: ['data-motion'] })
@@ -350,7 +310,12 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
     [tell, open, self, nth],
   )
 
-  const preferences: Preferences = { calm: !sound, reducedMotion: still, sound, theme: 'light' }
+  const preferences: Preferences = {
+    calm: true,
+    reducedMotion: still,
+    sound: false,
+    theme: 'light',
+  }
   const outcome = shown && revealed && !playing ? outcomeOf(deal.view, words) : null
   const sizes: readonly GameSize[] = size === null ? ['wide', 'tall'] : [size]
 
@@ -362,9 +327,9 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
       data-topic={nth}
       data-step={outcome === null ? round.state : 'outcome'}
       data-auto={playing ? '' : undefined}
-      onPointerOver={auto === undefined ? undefined : reach}
-      onFocus={auto === undefined ? undefined : reach}
-      onTouchStart={auto === undefined ? undefined : reach}
+      onPointerOver={auto === true ? takeOver : undefined}
+      onFocus={auto === true ? takeOver : undefined}
+      onTouchStart={auto === true ? takeOver : undefined}
     >
       {sizes.map((key) => (
         <div key={key} className={styles[key]} data-size={key}>
@@ -382,54 +347,7 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
           </div>
         </div>
       ))}
-      <div className={styles.foot}>
-        {playing && auto !== undefined ? (
-          <>
-            <p className={styles.say}>
-              <strong className={styles.headline}>{auto.label}</strong>
-              <span>{auto.line}</span>
-            </p>
-            <Button variant="secondary" size="sm" data-demo-take onClick={() => takeOver(true)}>
-              {auto.take}
-            </Button>
-          </>
-        ) : outcome === null ? (
-          <>
-            <p className={styles.say}>
-              <span className={styles.count}>
-                {formatMessage(words.topicOf, { no: nth + 1, count: topics.length }, locale)}
-              </span>
-              <span>{words.pick}</span>
-            </p>
-            <a
-              className={buttonVariants({ variant: 'secondary', size: 'sm' })}
-              href={words.start.href}
-              data-demo-skip
-            >
-              {words.skip}
-            </a>
-          </>
-        ) : (
-          <>
-            <p className={styles.say}>
-              <strong className={styles.headline}>{outcome.headline}</strong>
-              <span>{outcome.line}</span>
-            </p>
-            <div className={styles.actions}>
-              {played < 1 ? null : (
-                <label className={styles.sound}>
-                  <Switch checked={sound} onCheckedChange={setSound} />
-                  {words.sound}
-                </label>
-              )}
-              <Button variant="primary" render={<a href={words.start.href} />}>
-                {words.start.text}
-              </Button>
-            </div>
-          </>
-        )}
-      </div>
-      <p className={styles.said} aria-live="polite">
+      <p className={styles.said} aria-live="polite" data-said>
         {outcome === null ? '' : `${outcome.headline} ${outcome.line}`}
       </p>
     </div>
