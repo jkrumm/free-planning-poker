@@ -288,6 +288,31 @@ describe('the public figures', () => {
     })
   })
 
+  test("totals.users is v1's count and the new devices of the days after v1's last imported day", async () => {
+    const users = async () => (await client.run(readStats({ today: '2026-06-10' }))).totals.users
+    // No import: there is no v1 count, so there is no figure.
+    expect(await users()).toBeUndefined()
+
+    const newDevices = async (from: string) =>
+      (await statRows(sql`metric = ${METRIC.estimatorsNew} AND day > ${from}::date`)).reduce(
+        (sum, row) => sum + row.value,
+        0,
+      )
+    // The fixture's days are rolled: some have new devices up to 2026-06-03 and some after it.
+    const after = await newDevices('2026-06-03')
+    expect(after).toBeGreaterThan(0)
+    expect(await newDevices('1970-01-01')).toBeGreaterThan(after)
+
+    await client.run(upsertDailyStat({ day: '2026-06-03', metric: METRIC.v1Users, value: 20_000 }))
+    expect(await users()).toBe(20_000 + after)
+
+    // A later import counts again: the latest day's count stands, and only the days after it are added.
+    await client.run(upsertDailyStat({ day: '2026-06-09', metric: METRIC.v1Users, value: 20_100 }))
+    expect(await users()).toBe(20_100 + (await newDevices('2026-06-09')))
+
+    await client.db.execute(sql`DELETE FROM fpp.stat_daily WHERE metric = ${METRIC.v1Users}`)
+  })
+
   test('week over week is null where the previous span has nothing', async () => {
     const stats = await client.run(readStats({ today: '2026-06-02' }))
     expect(stats.weekOverWeek.previous.rounds).toBe(0)
