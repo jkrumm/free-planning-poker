@@ -52,7 +52,7 @@ UNIT_COVERAGE = $(if $(CI_RUN),--coverage)
 UNIT_FLOOR = $(if $(CI_RUN),bun scripts/coverage-floor.ts;)
 # Many unit tests spawn a CLI (lingui, drizzle-kit, changie, the linter): bun's 5 s default fails them on a loaded host.
 UNIT_TIMEOUT_MS = 30000
-# Outside CI a red unit or site run stops after 3 failures per worker process: a broken mount or a loaded host fails each test after
+# Outside CI a red unit run stops after 3 failures per worker process, a red site run after 3 in all: a broken mount or a loaded host fails each test after
 # its 30 s timeout, and the whole tier ran to the end (11.4 min of one slot on 2026-12-21, against 25 s green). A green run is the
 # same run. CI keeps the whole list of failures, and a step host (FACTORY_STEP_CORES) is outside CI.
 TEST_BAIL = $(if $(CI_RUN),,--bail=3)
