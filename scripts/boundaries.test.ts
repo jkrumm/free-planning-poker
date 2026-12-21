@@ -201,6 +201,17 @@ describe('checkBoundaries', () => {
     expect(await rules({ ...CLEAN, 'apps/web/vercel.json': '{}\n' })).toEqual([])
   })
 
+  test('a nested AGENTS.md over 8,000 bytes fails with its path and size', async () => {
+    expect(
+      await rules({
+        ...CLEAN,
+        'AGENTS.md': 'x'.repeat(9000),
+        'apps/room/AGENTS.md': 'x'.repeat(8001),
+        'packages/table/AGENTS.md': 'x'.repeat(8000),
+      }),
+    ).toEqual(['apps/room/AGENTS.md: a nested AGENTS.md is at most 8000 bytes (8001 bytes)'])
+  })
+
   test('a module directory the table does not list fails', async () => {
     expect(
       await rules({ ...CLEAN, 'packages/stray/src/index.ts': 'export const x = 1\n' }),
