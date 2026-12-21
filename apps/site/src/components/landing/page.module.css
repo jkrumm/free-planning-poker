@@ -722,8 +722,10 @@
   }
 
   & span {
+    flex: none;
     font-family: var(--basalt-font-mono);
     color: var(--basalt-ink-faint);
+    white-space: nowrap;
   }
 }
 

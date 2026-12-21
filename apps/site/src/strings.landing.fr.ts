@@ -383,7 +383,7 @@ export const landingFr: LandingWords = {
     room: 'Équipe Alpha',
     you: 'Vous',
     game: [
-      'Corriger la coquille de l’e-mail de bienvenue',
+      'Coquille dans l’e-mail d’accueil',
       'Exporter le rapport de sprint en CSV',
       'Se connecter avec un compte Google',
     ],

@@ -391,7 +391,7 @@ export const landingDe: LandingWords = {
     room: 'Team Alpha',
     you: 'Du',
     game: [
-      'Tippfehler in der Willkommens-E-Mail beheben',
+      'Tippfehler in der Begrüßungsmail',
       'Sprintbericht als CSV exportieren',
       'Anmeldung mit einem Google-Konto',
     ],

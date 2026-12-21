@@ -382,7 +382,7 @@ export const landingEs: LandingWords = {
     room: 'Equipo Alfa',
     you: 'Tú',
     game: [
-      'Corregir la errata del correo de bienvenida',
+      'Errata en el correo de bienvenida',
       'Exportar el informe del sprint como CSV',
       'Iniciar sesión con una cuenta de Google',
     ],
