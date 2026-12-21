@@ -3,6 +3,8 @@ kind: feature
 seat:
   role: lead
 repo: free-planning-poker
+issue: 9118
+outcome: done
 facts:
   why: "The owner wants the landing's counter to show Users beside Estimates, as v1's page does (USERS, about 21,000; his tour of 2026-12-21, docs/design/verdicts.md v53). /api/stats has no all-time users figure: the v1 importer never reads fpp_users, and the sum of estimatorsNew (7,455) recounts a device after 13 months and is not the number v1 shows."
   what: "apps/api/src/core/import-v1 and src/jobs/import-v1 (count only), apps/api/src/http/stats.ts and its stats rollup, apps/site/src/components/stats/contract.ts, docs/v9/evidence/import-rehearsal.md and the importer's AGENTS.md."
