@@ -2,8 +2,8 @@
 title: "Alternative à PlanITpoker : Free Planning Poker"
 description: "PlanITpoker est gratuit pour 7 participants, puis 20 $ par mois. Free Planning Poker en accueille 30 pour rien. Faits datés et liés à leur source."
 published: 2026-11-22
-updated: 2026-12-16
-checked: 2026-12-11
+updated: 2026-12-21
+checked: 2026-12-21
 verdict: "Free Planning Poker réunit de 8 à 30 joueurs sans rien payer ; prenez PlanITpoker si votre équipe compte moins de 7 personnes, si vous importez du XML Jira ou s’il vous faut une salle sans limite de joueurs et que vous êtes prêt à la payer."
 tool:
   name: "PlanITpoker"
@@ -64,9 +64,9 @@ facts:
     column: rounds
     ours: "Aucune limite de salles ni de tours."
   - topic: "Publicité"
-    claim: "La page de tarifs ne dit rien de la publicité, pour aucune des deux offres."
-    source: "https://planitpoker.com/pricing/"
-    read: 2026-12-11
+    claim: "Une salle gratuite ouverte le 2026-12-21 n’a montré aucune publicité ni chargé de régie publicitaire. Sa politique de confidentialité ne nomme que Plausible pour les statistiques."
+    source: "https://planitpoker.com/privacy/"
+    read: 2026-12-21
     ahead: even
     column: ads
     ours: "Aucune publicité."

@@ -2,8 +2,8 @@
 title: "Free Planning Poker vs Scrum Poker Online (scrumpokerplay.com)"
 description: "Scrum Poker Online (scrumpokerplay.com) es gratis y sin cuenta para 50 personas, con chat. Free Planning Poker es código abierto y sin cookies. Datos fechados."
 published: 2026-12-11
-updated: 2026-12-16
-checked: 2026-12-11
+updated: 2026-12-21
+checked: 2026-12-21
 verdict: "Free Planning Poker te deja leer el código, alojarlo tú y conservar cada ronda con su sala; elige Scrum Poker Online (scrumpokerplay.com) si tu sala supera las 30 personas o quieres chatear dentro."
 tool:
   name: "Scrum Poker Online (scrumpokerplay.com)"
@@ -27,9 +27,9 @@ facts:
     column: rounds
     ours: "Sin límite de salas ni de rondas."
   - topic: "Anuncios"
-    claim: "La página de precios no dice nada sobre anuncios."
+    claim: "Una sala gratuita abierta el 2026-12-21 solo cargó sus propios hosts y no mostró anuncios. Su página de precios dice «100% Free» y «Do you sell my data? No.»"
     source: "https://scrumpokerplay.com/pricing"
-    read: 2026-12-11
+    read: 2026-12-21
     ahead: even
     column: ads
     ours: "Sin anuncios."

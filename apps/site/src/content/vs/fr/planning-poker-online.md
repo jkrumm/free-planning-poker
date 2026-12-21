@@ -2,8 +2,8 @@
 title: "Alternative à Planning Poker Online : sans limite"
 description: "Planning Poker Online limite une partie gratuite à 9 tours et 5 tickets et vend l’historique. Free Planning Poker n’a aucune limite. Faits datés et liés."
 published: 2026-11-22
-updated: 2026-12-16
-checked: 2026-12-11
+updated: 2026-12-21
+checked: 2026-12-21
 verdict: "Free Planning Poker fait tourner un long backlog dans une seule salle, gratuitement ; prenez Planning Poker Online si vos estimations doivent arriver dans Linear ou Jira par une intégration, ou s’il vous faut une salle de plus de 30 joueurs."
 tool:
   name: "Planning Poker Online"
@@ -70,9 +70,9 @@ facts:
     column: account
     ours: "Il n’existe aucun compte."
   - topic: "Publicité"
-    claim: "La page de tarifs ne dit rien de la publicité, pour aucune offre."
-    source: "https://planningpokeronline.com/pricing/"
-    read: 2026-12-11
+    claim: "Une partie gratuite ouverte le 2026-12-21 n’a montré aucune publicité. Une fois sa bannière de cookies acceptée, elle charge des balises Google Ads et LinkedIn, que sa politique de cookies appelle cookies publicitaires."
+    source: "https://planningpokeronline.com/cookie-policy/"
+    read: 2026-12-21
     ahead: even
     column: ads
     ours: "Aucune publicité."

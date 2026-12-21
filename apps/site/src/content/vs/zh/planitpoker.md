@@ -2,8 +2,8 @@
 title: "Free Planning Poker 与 PlanITpoker 对比"
 description: "PlanITpoker 免费版限 7 人，更多人需每月 20 美元。Free Planning Poker 免费容纳 30 人。每条事实附日期和来源链接。"
 published: 2026-11-22
-updated: 2026-12-16
-checked: 2026-12-11
+updated: 2026-12-21
+checked: 2026-12-21
 verdict: "团队 8 到 30 人、不想花钱，用 Free Planning Poker；团队不超过 7 人、需要从 Jira XML 导入，或者需要人数不限的房间且愿意付费，选 PlanITpoker。"
 tool:
   name: "PlanITpoker"
@@ -64,9 +64,9 @@ facts:
     column: rounds
     ours: "房间和轮数都不设上限。"
   - topic: "广告"
-    claim: "定价页对两个套餐是否有广告只字未提。"
-    source: "https://planitpoker.com/pricing/"
-    read: 2026-12-11
+    claim: "2026-12-21 打开的免费房间没有显示广告，也没有加载任何广告网络。其隐私政策只提到用 Plausible 做统计。"
+    source: "https://planitpoker.com/privacy/"
+    read: 2026-12-21
     ahead: even
     column: ads
     ours: "没有广告。"

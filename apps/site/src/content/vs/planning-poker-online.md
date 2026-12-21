@@ -2,9 +2,9 @@
 title: "Free Planning Poker vs Planning Poker Online"
 description: "Planning Poker Online caps a free game at 9 rounds and 5 issues and sells history. Free Planning Poker has no cap. Every fact dated and linked."
 published: 2026-11-22
-updated: 2026-12-11
+updated: 2026-12-21
 draft: false
-checked: 2026-12-11
+checked: 2026-12-21
 verdict: "Free Planning Poker runs a long backlog in one room for nothing; take Planning Poker Online if your estimates must land in Linear or Jira through an integration, or you need a room above 30 players."
 tool:
   name: "Planning Poker Online"
@@ -71,9 +71,9 @@ facts:
     column: account
     ours: "No account exists."
   - topic: "Ads"
-    claim: "The pricing page says nothing about ads on any plan."
-    source: "https://planningpokeronline.com/pricing/"
-    read: 2026-12-11
+    claim: "A free game opened on 2026-12-21 showed no ad. Once its cookie banner is accepted it loads Google Ads and LinkedIn tags, which its cookie policy calls advertising cookies."
+    source: "https://planningpokeronline.com/cookie-policy/"
+    read: 2026-12-21
     ahead: even
     column: ads
     ours: "No ads."

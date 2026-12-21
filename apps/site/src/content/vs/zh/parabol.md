@@ -2,8 +2,8 @@
 title: "Free Planning Poker 与 Parabol 对比"
 description: "Parabol 是会议套件，支持 Jira、GitHub、GitLab 同步，2 个团队内免费。Free Planning Poker 只要一个房间，无需账号。事实附日期和链接。"
 published: 2026-11-22
-updated: 2026-12-16
-checked: 2026-12-11
+updated: 2026-12-21
+checked: 2026-12-21
 verdict: "想要快速估点、零配置、什么都不用数，就选 Free Planning Poker；如果估点必须流入 Jira、GitHub 或 GitLab，或者团队想在同一个工具里做回顾会，就选 Parabol。"
 tool:
   name: "Parabol"
@@ -70,9 +70,9 @@ facts:
     column: account
     ours: "根本没有账号。"
   - topic: "广告"
-    claim: "定价页对任何套餐是否有广告只字未提。"
-    source: "https://www.parabol.co/pricing/"
-    read: 2026-12-11
+    claim: "2026-12-21 访问其网站和登录页时未见广告。其追踪器（Google Tag Manager、Google Analytics、DoubleClick）按其隐私政策所述，用于在其他网站投放它自己的广告。会议需要账号，未打开。"
+    source: "https://www.parabol.co/privacy/"
+    read: 2026-12-21
     ahead: even
     column: ads
     ours: "没有广告。"

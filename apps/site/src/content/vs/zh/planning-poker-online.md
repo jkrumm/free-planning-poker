@@ -2,8 +2,8 @@
 title: "Free Planning Poker 与 Planning Poker Online 对比"
 description: "Planning Poker Online 免费局限 9 轮、5 个事项，历史记录要付费。Free Planning Poker 不设上限。每条事实附日期和链接。"
 published: 2026-11-22
-updated: 2026-12-16
-checked: 2026-12-11
+updated: 2026-12-21
+checked: 2026-12-21
 verdict: "想在一个房间里免费跑完很长的待办列表，用 Free Planning Poker；如果估点必须通过集成写入 Linear 或 Jira，或者需要超过 30 人的房间，选 Planning Poker Online。"
 tool:
   name: "Planning Poker Online"
@@ -70,9 +70,9 @@ facts:
     column: account
     ours: "根本没有账号。"
   - topic: "广告"
-    claim: "定价页对任何套餐是否有广告只字未提。"
-    source: "https://planningpokeronline.com/pricing/"
-    read: 2026-12-11
+    claim: "2026-12-21 打开的免费游戏没有显示广告。接受其 Cookie 横幅后，它会加载 Google Ads 和 LinkedIn 标签，其 Cookie 政策称之为广告 Cookie。"
+    source: "https://planningpokeronline.com/cookie-policy/"
+    read: 2026-12-21
     ahead: even
     column: ads
     ours: "没有广告。"

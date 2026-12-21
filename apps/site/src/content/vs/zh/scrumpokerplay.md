@@ -2,8 +2,8 @@
 title: "对比 Scrum Poker Online（scrumpokerplay.com）"
 description: "Scrum Poker Online（scrumpokerplay.com）免费、无账号、可容 50 人、带聊天。Free Planning Poker 开源且不设 Cookie。事实附日期和链接。"
 published: 2026-12-11
-updated: 2026-12-16
-checked: 2026-12-11
+updated: 2026-12-21
+checked: 2026-12-21
 verdict: "想读代码、自己部署、让每一轮都随房间保留，用 Free Planning Poker；房间超过 30 人或想在房间里聊天，选 Scrum Poker Online（scrumpokerplay.com）。"
 tool:
   name: "Scrum Poker Online (scrumpokerplay.com)"
@@ -27,9 +27,9 @@ facts:
     column: rounds
     ours: "房间和轮数都不设上限。"
   - topic: "广告"
-    claim: "定价页对广告只字未提。"
+    claim: "2026-12-21 打开的免费房间只加载了它自己的主机，没有显示广告。其价格页写着“100% Free”和“Do you sell my data? No.”"
     source: "https://scrumpokerplay.com/pricing"
-    read: 2026-12-11
+    read: 2026-12-21
     ahead: even
     column: ads
     ours: "没有广告。"
