@@ -1,11 +1,9 @@
 import { expect, test } from 'bun:test'
 import { outputRoot, listFiles, readText, realOutputs } from './output.ts'
 
-// The cards to decide on are one joined group. basalt-ui's ButtonGroup rules never reach the site's stylesheet (the
-// site's profile may not import the part: basalt-ui issue_7307), so packages/table repeats them for .decide
-// (table.module.css). No page draws the group in its HTML now: the landing page's games draw it only once a round is
-// revealed, and challenger A at /lab/a, which drew it, is gone. A lab slot that draws it adds a test that follows the
-// hashed class from its markup into the css.
+// The cards to decide on are one joined group: basalt-ui's ButtonGroup, which packages/table renders. The site imports no
+// ButtonGroup itself, so its rules reach the stylesheet only because basaltAstro() reads the subpaths a workspace library
+// imports; this fails if the group's fuse rule drops out of the build.
 const styles = async (root: string) =>
   (
     await Promise.all(
@@ -15,12 +13,12 @@ const styles = async (root: string) =>
     )
   ).join('\n')
 
-const fused = (name: string) =>
-  new RegExp(`\\.${name}>fieldset>:not\\(:first-child\\)\\{[^}]*border-start-start-radius:0`)
+const fused =
+  /\.\\\[\\&\\>\\\*\\:not\\\(\\:first-child\\\)\\\]\\:rounded-s-none>:not\(:first-child\)\{[^}]*border-start-start-radius:0/
 
 test.each(realOutputs)(
   'the cards to decide on are fused by the stylesheet, build %s',
   async (output) => {
-    expect(await styles(outputRoot(output))).toMatch(fused('[\\w-]+'))
+    expect(await styles(outputRoot(output))).toMatch(fused)
   },
 )
