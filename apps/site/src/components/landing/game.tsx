@@ -7,6 +7,11 @@
  * round came out and leads to a real table. The room's rules are the dealer's (dealer.ts), on views the room's reducer
  * played at build time (frames.ts).
  *
+ * A page may hand it `auto` (lab/play): from the moment it is awake it then plays by itself, the visitor's card included
+ * (`GameTopic.pick`), voting again once after a split and moving on to the next topic, until a pointer, focus or touch
+ * reaches it or its button hands it over; then the topic it was voting on opens fresh for the visitor. With reduced
+ * motion it never plays by itself, and while it does it counts nothing and says nothing to a screen reader.
+ *
  * No shift: the HTML holds the first topic's table waiting for the visitor's card, drawn at a fixed design size per width (the laptop's
  * lying table, the phone's standing one) and fitted by the stylesheet's zoom steps, never by measuring. Once awake
  * the island keeps only the table its width shows, so one table plays its sound.
@@ -21,7 +26,7 @@ import type { Intent, Preferences, TableSize } from '@fpp/table/contract'
 import { Button, buttonVariants } from 'basalt-ui/ui/button'
 import { Switch } from 'basalt-ui/ui/switch'
 import type { LandingMessages } from './catalogue.ts'
-import { opened, play, type Deal, type GameTopic, type Move } from './dealer.ts'
+import { answer, opened, play, type Deal, type GameTopic, type Move } from './dealer.ts'
 import styles from './game.module.css'
 import { formatMessage } from './icu.ts'
 import { tableMessages } from './table-messages.ts'
@@ -44,6 +49,9 @@ export const WIDE_FROM = 861
 /** How long the reveal takes before the line under the table says how it came out (the reveal ends within 1.6 s). */
 const SETTLE_MS = 1700
 const TICK_MS = 100
+/** While it plays by itself: the wait before it picks the visitor's card, and its rest on an outcome before it moves on. */
+const AUTO_PICK_MS = 1600
+const AUTO_REST_MS = 3600
 
 /** The game's own words (strings.landing.<locale>.ts, `game`); the table's come from the room's catalogue. */
 export type GameWords = {
@@ -62,12 +70,28 @@ export type GameWords = {
   readonly sound: string
 }
 
+/** The line under the table while the game plays by itself, and its button that hands the game to the visitor. */
+export type GameAuto = {
+  readonly label: string
+  readonly line: string
+  readonly take: string
+}
+
 export type GameProps = {
   readonly topics: readonly GameTopic[]
   readonly table: LandingMessages['app']
   readonly words: GameWords
   readonly locale: string
+  /** Play by itself until the visitor reaches for the game (lab/play). */
+  readonly auto?: GameAuto
 }
+
+/** Before the island knows the reader's motion setting, playing by itself, or the visitor's. */
+type Mode = 'wait' | 'auto' | 'own'
+
+/** Whether an event's target is the button that hands the game over: reaching for it is not taking a seat yet. */
+const isTake = (target: EventTarget) =>
+  target instanceof Element && target.closest('[data-demo-take]') !== null
 
 const NO_EFFECTS: never[] = []
 
@@ -82,7 +106,7 @@ function outcomeOf(view: View, words: GameWords) {
   return { headline: words.noEstimate, line: words.talkNext }
 }
 
-export function Game({ topics, table, words, locale }: GameProps) {
+export function Game({ topics, table, words, locale, auto }: GameProps) {
   const root = useRef<HTMLDivElement>(null)
   const [nth, setNth] = useState(0)
   const topic = topics[nth]!
@@ -92,6 +116,8 @@ export function Game({ topics, table, words, locale }: GameProps) {
   const [played, setPlayed] = useState(0)
   const [sound, setSound] = useState(false)
   const [still, setStill] = useState(false)
+  const [mode, setMode] = useState<Mode>(auto === undefined ? 'own' : 'wait')
+  const modeRef = useRef(mode)
   // Both tables until the island knows its width, as the HTML has them; then the one the stylesheet shows.
   const [size, setSize] = useState<GameSize | null>(null)
   // The dealer's table as the timers read it: a bot whose card is down already does not vote again.
@@ -109,6 +135,8 @@ export function Game({ topics, table, words, locale }: GameProps) {
   const messages = useMemo(() => tableMessages(table, locale), [table, locale])
   const round = currentRound(deal.view)
   const revealed = round.state === 'revealed'
+  const self = topic.view.self
+  const playing = mode === 'auto' && !still
 
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -117,6 +145,14 @@ export function Game({ topics, table, words, locale }: GameProps) {
     query.addEventListener('change', update)
     return () => query.removeEventListener('change', update)
   }, [])
+
+  // Awake, a game handed `auto` starts playing by itself, unless the reader asked for reduced motion.
+  useEffect(() => {
+    if (auto === undefined || modeRef.current !== 'wait') return
+    const next = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'own' : 'auto'
+    modeRef.current = next
+    setMode(next)
+  }, [auto])
 
   useEffect(() => {
     const element = root.current
@@ -144,7 +180,7 @@ export function Game({ topics, table, words, locale }: GameProps) {
   useEffect(() => {
     if (opening === null) return
     const timers = topic.bots
-      .filter((bot) => !current.current.cards.has(bot.seat))
+      .filter((bot) => bot.lean === null && !current.current.cards.has(bot.seat))
       .map((bot) =>
         setTimeout(
           () => tell({ type: 'vote', seat: bot.seat, card: again ? bot.again : bot.card }),
@@ -155,6 +191,25 @@ export function Game({ topics, table, words, locale }: GameProps) {
       for (const timer of timers) clearTimeout(timer)
     }
   }, [opening, again, topic, tell])
+
+  // A bot that leans waits for the visitor's card and votes near it (dealer.ts, `answer`); on a vote again it meets it.
+  const mine = opening === null ? undefined : deal.cards.get(self)?.label
+  useEffect(() => {
+    const pick = current.current.cards.get(self)
+    if (opening === null || mine === undefined || pick === undefined) return
+    const deck = currentRound(current.current.view).deck
+    const timers = topic.bots
+      .filter((bot) => bot.lean !== null && !current.current.cards.has(bot.seat))
+      .map((bot) => {
+        const card = again
+          ? answer({ deck, pick, lean: 0, own: bot.again })
+          : answer({ deck, pick, lean: bot.lean ?? 0, own: bot.card })
+        return setTimeout(() => tell({ type: 'vote', seat: bot.seat, card }), bot.after)
+      })
+    return () => {
+      for (const timer of timers) clearTimeout(timer)
+    }
+  }, [opening, again, mine, self, topic, tell])
 
   // The countdown runs on the room's clock: tick while it counts, and let it run out.
   const endsAt = round.state === 'voting' ? (round.countdown?.endsAt ?? null) : null
@@ -170,7 +225,7 @@ export function Game({ topics, table, words, locale }: GameProps) {
 
   // One `demo_round_done` each time the cards turn: deciding on a card keeps them up, voting again turns them anew.
   useEffect(() => {
-    if (revealed) track(UMAMI_EVENT.demoRoundDone, {})
+    if (revealed && modeRef.current === 'own') track(UMAMI_EVENT.demoRoundDone, {})
   }, [revealed])
 
   // Once the cards have turned, the line under the table says how the round came out.
@@ -179,7 +234,7 @@ export function Game({ topics, table, words, locale }: GameProps) {
     const timer = setTimeout(
       () => {
         setShown(true)
-        setPlayed((count) => count + 1)
+        setPlayed((count) => (modeRef.current === 'own' ? count + 1 : count))
       },
       still ? 0 : SETTLE_MS,
     )
@@ -199,7 +254,52 @@ export function Game({ topics, table, words, locale }: GameProps) {
     [topics],
   )
 
-  const self = topic.view.self
+  // Playing by itself: the visitor's card a moment after a round opens; after the outcome a vote again on a first
+  // split, else the next topic.
+  const autoPick = topic.pick
+  useEffect(() => {
+    if (!playing || opening === null || mine !== undefined || autoPick === undefined) return
+    const timer = setTimeout(() => tell({ type: 'vote', seat: self, card: autoPick }), AUTO_PICK_MS)
+    return () => clearTimeout(timer)
+  }, [playing, opening, mine, autoPick, self, tell])
+
+  useEffect(() => {
+    if (!playing || !shown || !revealed) return
+    const timer = setTimeout(() => {
+      const view = current.current.view
+      const now = currentRound(view)
+      const decided = view.topics.find((each) => each.id === now.topic)?.final?.round === now.id
+      if (!decided && now.attempt === 1 && summarize(now).outcome === 'split') {
+        setShown(false)
+        tell({ type: 'revote' })
+        return
+      }
+      open(nth + 1)
+    }, AUTO_REST_MS)
+    return () => clearTimeout(timer)
+  }, [playing, shown, revealed, tell, open, nth])
+
+  // The visitor reaches for the game: it stops playing by itself, and a round it was voting on opens fresh.
+  const takeOver = useCallback(
+    (toHand: boolean) => {
+      if (modeRef.current !== 'auto') return
+      modeRef.current = 'own'
+      setMode('own')
+      if (currentRound(current.current.view).state === 'voting') open(nth)
+      if (toHand)
+        requestAnimationFrame(() =>
+          root.current?.querySelector<HTMLElement>('[data-size] [aria-pressed]')?.focus(),
+        )
+    },
+    [open, nth],
+  )
+  const reach = useCallback(
+    (event: { readonly target: EventTarget }) => {
+      if (!isTake(event.target)) takeOver(false)
+    },
+    [takeOver],
+  )
+
   const onIntent = useCallback(
     (intent: Intent) => {
       switch (intent.type) {
@@ -226,7 +326,7 @@ export function Game({ topics, table, words, locale }: GameProps) {
   )
 
   const preferences: Preferences = { calm: !sound, reducedMotion: still, sound, theme: 'light' }
-  const outcome = shown && revealed ? outcomeOf(deal.view, words) : null
+  const outcome = shown && revealed && !playing ? outcomeOf(deal.view, words) : null
   const sizes: readonly GameSize[] = size === null ? ['wide', 'tall'] : [size]
 
   return (
@@ -236,6 +336,10 @@ export function Game({ topics, table, words, locale }: GameProps) {
       data-game
       data-topic={nth}
       data-step={outcome === null ? round.state : 'outcome'}
+      data-auto={playing ? '' : undefined}
+      onPointerOver={auto === undefined ? undefined : reach}
+      onFocus={auto === undefined ? undefined : reach}
+      onTouchStart={auto === undefined ? undefined : reach}
     >
       {sizes.map((key) => (
         <div key={key} className={styles[key]} data-size={key}>
@@ -254,7 +358,17 @@ export function Game({ topics, table, words, locale }: GameProps) {
         </div>
       ))}
       <div className={styles.foot}>
-        {outcome === null ? (
+        {playing && auto !== undefined ? (
+          <>
+            <p className={styles.say}>
+              <strong className={styles.headline}>{auto.label}</strong>
+              <span>{auto.line}</span>
+            </p>
+            <Button variant="secondary" size="sm" data-demo-take onClick={() => takeOver(true)}>
+              {auto.take}
+            </Button>
+          </>
+        ) : outcome === null ? (
           <>
             <p className={styles.say}>
               <span className={styles.count}>
