@@ -337,7 +337,7 @@ export const landingDe: LandingWords = {
         rounds: '10 Meetings im Monat',
         ads: 'Keine außerhalb von Meetings gesehen',
         cookies: 'Ja, Tracking durch Dritte',
-        seats: 'Unbegrenzte Nutzer',
+        seats: 'Unbegrenzte Nutzer je Team',
       },
       planitpoker: {
         account: 'Optional',

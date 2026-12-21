@@ -304,7 +304,7 @@ export const landingZh: LandingWords = {
         rounds: '每月 10 次会议',
         ads: '会议外未见广告',
         cookies: '有，第三方跟踪',
-        seats: '用户数不限',
+        seats: '每个团队用户数不限',
       },
       planitpoker: {
         account: '可选',
