@@ -1,7 +1,7 @@
 /*
  * The ways in, the free plans and the languages of the landing page (page.astro): the join field and "Back to", the table
- * of the free plans, the languages. A lab slot may share these parts. The page's own look is home.module.css. Container
- * queries key on <main> (base.astro), never on the viewport.
+ * of the free plans, the languages. The page's own look is page.module.css. Container queries key on <main> (base.astro),
+ * never on the viewport.
  */
 
 .hidden {
@@ -13,15 +13,7 @@
   white-space: nowrap;
 }
 
-.more {
-  margin: 0;
-  font-size: var(--basalt-text-sm);
-  color: var(--basalt-ink-muted);
-}
-
 /* A link is underlined at rest, not told apart by its colour alone. */
-.more a,
-.back a,
 .table a,
 .languages a {
   color: var(--basalt-ink);
@@ -30,14 +22,12 @@
   text-underline-offset: 0.2em;
 }
 
-.more a:hover,
-.back a:hover,
 .table a:hover,
 .languages a:hover {
   text-decoration-color: currentColor;
 }
 
-/* The hero: the one action with its friction line, and the quiet way in as a second button, beside it on a wide page. */
+/* The invite: a second button whose field opens under it. */
 .join[open] {
   display: grid;
   gap: calc(var(--basalt-space) * 2);
@@ -81,8 +71,8 @@
 .back {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 3);
+  align-items: center;
+  gap: calc(var(--basalt-space) * 2);
   font-size: var(--basalt-text-sm);
 }
 
@@ -90,16 +80,28 @@
   display: none;
 }
 
-/* A link of one line still offers a target 24 px tall. */
+/* A room, and the way to all of them, is a chip (v52): a target 32 px tall, never a bare underlined link. */
 .back a {
-  display: inline-block;
-  padding-block: calc(var(--basalt-space) * 1);
+  display: inline-flex;
+  align-items: center;
+  min-block-size: calc(var(--basalt-space) * 8);
+  padding-inline: calc(var(--basalt-space) * 3);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-chip);
+  background: var(--basalt-raised);
+  color: var(--basalt-ink);
+  text-decoration: none;
+  transition: background var(--basalt-dur-fast) var(--basalt-ease);
+}
+
+.back a:hover {
+  background: var(--basalt-hover);
 }
 
 .backList {
   display: flex;
   flex-wrap: wrap;
-  gap: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 4);
+  gap: calc(var(--basalt-space) * 2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -183,10 +185,6 @@
     display: inline-flex;
     align-items: center;
     min-block-size: calc(var(--basalt-space) * 10);
-  }
-
-  .table td:empty {
-    display: none;
   }
 
   .table td::before {

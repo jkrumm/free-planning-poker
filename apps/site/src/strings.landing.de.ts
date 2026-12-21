@@ -94,35 +94,19 @@ export const chromeDe: ChromeStrings = {
 
 export const landingDe: LandingWords = {
   description:
-    'Kostenloses Planning Poker für agile Teams: Raum öffnen, Link teilen, geheim abstimmen und gemeinsam aufdecken. Ohne Konto, ohne Begrenzung der Runden, Open Source.',
+    'Free-Planning-Poker.com: Storypoints einfach schätzen. Teile einen Link und schätze. Ohne Anmeldung, unbegrenzte Runden, Open Source.',
   motion: { pause: 'Bewegung pausieren', play: 'Bewegung fortsetzen' },
   hero: {
-    title: 'Free Planning Poker',
-    text: 'Schätze Storypoints mit deinem Team in Sekunden. Ohne Anmeldung, ohne Werbung, Open Source.',
-    hint: 'Wähle unten eine Karte und spiel eine Runde mit drei Teammitgliedern.',
+    mark: 'Free-Planning-Poker.com',
+    line: 'Schätze deine Storypoints einfach',
+    text: 'Teile einen Link und schätze. Ohne Anmeldung, unbegrenzte Runden.',
   },
-  game: {
-    topicOf: 'Thema {no} von {count}',
-    pick: 'Wähle deine Karte und spiel die Runde.',
-    agreed: 'Das ist eine ganze Runde.',
-    agreedNext: 'Dein Team spielt an genau diesem Tisch, in jedem Browser.',
-    near: 'Fast einig.',
-    nearNext: 'Entscheidet euch für eine Karte oder stimmt noch einmal ab.',
-    split: 'Noch keine Einigkeit.',
-    splitNext:
-      'Zuerst erklären die niedrigste und die höchste Karte, dann stimmen alle noch einmal ab.',
-    noEstimate: 'In dieser Runde gibt es keine Schätzung.',
-    talkNext: 'Sprecht darüber und stimmt dann noch einmal ab.',
-    start: { text: 'Echten Tisch starten', href: chromeDe.start.href },
-    skip: 'Runde überspringen: echten Tisch starten',
-    sound: 'Ton',
+  proof: {
+    users: 'Nutzer',
+    estimates: 'Schätzungen',
+    caption: 'Beliebt bei agilen Teams weltweit',
   },
-  play: { first: 'Runde abspielen', again: 'Noch einmal abspielen' },
-  languages: 'Sprache',
-  start: {
-    text: 'Planung starten',
-    href: '/room/new',
-  },
+  start: chromeDe.start,
   join: {
     heading: 'Eingeladen? Einem Raum beitreten',
     label: 'Link, Nummer oder Name',
@@ -136,28 +120,55 @@ export const landingDe: LandingWords = {
     all: 'Die Räume, die du auf diesem Gerät geöffnet hast',
     href: '/room',
   },
+  live: {
+    tag: 'Live-Demo',
+    auto: {
+      label: 'Demo',
+      line: 'Die Demo läuft von allein, bis du eingreifst.',
+      take: 'Platz nehmen',
+    },
+  },
+  game: {
+    topicOf: 'Thema {no} von {count}',
+    pick: 'Wähle deine Karte zum Abstimmen.',
+    agreed: 'Das ist eine ganze Runde.',
+    agreedNext: 'Dein Team bekommt genau diesen Tisch, aus jedem Browser.',
+    near: 'Fast einig.',
+    nearNext: 'Entscheide dich für eine Karte oder stimme noch einmal ab.',
+    split: 'Noch keine Einigkeit.',
+    splitNext:
+      'Zuerst erklären die niedrigste und die höchste Karte, dann stimmen alle noch einmal ab.',
+    noEstimate: 'In dieser Runde gibt es keine Schätzung.',
+    talkNext: 'Sprich darüber und stimme dann noch einmal ab.',
+    start: { text: 'Echten Tisch starten', href: chromeDe.start.href },
+    skip: 'Runde überspringen: echten Tisch starten',
+    sound: 'Ton',
+  },
+  play: { first: 'Runde durchlaufen', again: 'Noch einmal durchlaufen' },
+  languages: 'Sprache',
   features: {
     title: 'Was der Raum kann',
-    text: 'Alles, was ein Refinement braucht, von der ersten Karte bis zum CSV-Export.',
+    text: 'Ein Tisch, alles, was ein Refinement braucht, nichts zum Einrichten.',
     result: {
       title: 'Die Ergebniskarte',
-      text: 'Wer welche Karte gespielt hat, der Durchschnitt und wer zuerst erklären sollte.',
+      text: 'Wer welche Karte gewählt hat, der Durchschnitt und wer zuerst erklären sollte.',
     },
-    phone: {
-      title: 'Fürs Handy gemacht',
-      text: 'Ein echter Tisch im Handy: Wähle eine Karte und spiel gleich hier eine Runde.',
+    link: {
+      title: 'Ein Link für das ganze Team',
+      text: 'Kein Konto. Raum öffnen, Link schicken, alle sind dabei.',
+      host: 'free-planning-poker.com',
+      path: '/room/',
+      room: 'team-alpha',
     },
-    tracker: {
-      title: 'Themen aus deinem Tracker',
-      text: 'Füge Ticket-Schlüssel oder Links ein oder importiere den CSV-Export aus Jira, Linear, GitHub oder Azure DevOps. Der Raum behält Schlüssel und Link.',
-      items: [
-        'FPP-214 Checkout-Wiederholungen',
-        'FPP-215 Rechnung als PDF',
-        'FPP-216 SSO-Anmeldung',
-        'FPP-217 Dunkelmodus',
-      ],
-      note: 'Ergebnisse nimmst du als Markdown oder CSV mit.',
-      link: { text: 'So kommen Themen in den Raum', href: '/docs/topics' },
+    decks: {
+      title: 'Kartensätze für jedes Team',
+      text: 'Fibonacci, modifizierte Fibonacci, T-Shirt-Größen, Zweierpotenzen oder eigene Werte. Jeder Kartensatz hat eine ?-Karte und eine Pausenkarte.',
+      names: ['Fibonacci', 'Modifiziert', 'T-Shirt-Größen', 'Zweierpotenzen'],
+    },
+    topics: {
+      title: 'Themen, wenn du willst',
+      text: 'Eine Runde braucht kein Thema. Tippe eins ein oder füge eine Liste ein.',
+      items: ['Checkout-Wiederholungen', 'Rechnung als PDF', 'Unbenanntes Thema'],
     },
     reactions: {
       title: 'Reaktionen',
@@ -167,51 +178,102 @@ export const landingDe: LandingWords = {
       title: 'Räume mit Passwort',
       text: 'Sperre einen Raum mit einem Passwort. Der Einladungslink enthält es.',
       label: 'Passwort',
+      sample: 'orbit-4821',
     },
-    decks: {
-      title: 'Flexible Kartensätze',
-      text: 'Fibonacci, T-Shirt-Größen, Zweierpotenzen oder eigene Karten.',
-      names: ['Fibonacci', 'T-Shirt-Größen', 'Zweierpotenzen'],
+    spectators: {
+      title: 'Zuschauer',
+      text: 'Schau dem Tisch ohne Karte zu. Mit einem Schritt wieder abstimmen.',
     },
-    more: [
-      {
-        time: '0:42',
-        title: 'Timer und Auto-Aufdecken',
-        text: 'Runden enden pünktlich, die Karten drehen sich von selbst.',
-      },
-      { title: 'Zuschauer', text: 'Dem Tisch ohne Karte zusehen.' },
-      { title: 'Wert festlegen', text: 'Die Schätzung zum Thema abschließen.' },
-      { title: 'Auswertung', text: 'Runden, Einigkeit und Streuung je Sitzung.' },
-      {
-        title: 'Export und Kopieren',
-        text: 'Kopiere die Zusammenfassung als Markdown oder exportiere sie als CSV.',
-      },
-    ],
-    languages: { title: 'Sechs Sprachen', text: 'Der Raum folgt der Browsersprache jeder Person.' },
+    timer: {
+      title: 'Timer und Auto-Aufdecken',
+      text: 'Runden enden pünktlich, die Karten drehen sich von selbst.',
+      time: '0:42',
+    },
+    languages: {
+      title: 'Sechs Sprachen',
+      text: 'Der Raum folgt der Browsersprache jeder Person.',
+    },
   },
-  privacy: {
-    title: 'Deine Privatsphäre ist geschützt',
-    text: 'Ohne Konto, ohne Werbung, wir setzen keine Cookies, und keine Karte verlässt den Server vor dem Aufdecken.',
-    policy: { text: 'Datenschutzerklärung', href: '/privacy' },
-    source: { text: 'Quellcode auf GitHub', href: 'https://github.com/jkrumm/free-planning-poker' },
+  deck: {
+    title: 'Erstelle deinen eigenen Kartensatz',
+    text: 'Tippe bis zu 20 Karten ein. Jede Karte ist eine Zahl oder ein Name von bis zu 8 Zeichen mit seiner Zahl. Die Zahl ist das, was die Statistik vergleicht.',
+    field: 'Dein eigener Kartensatz',
+    examples: [
+      { name: 'Früchte', typed: '🫐=1 🍒=2 🍎=3 🥥=5 🍍=8 🍉=13' },
+      { name: 'Tiere', typed: '🐭=1 🐰=2 🐶=3 🐴=5 🐘=8 🐋=13' },
+    ],
+  },
+  devices: {
+    title: 'Funktioniert auf jedem Gerät',
+    text: 'Handy, Tablet oder Laptop: Der Tisch passt auf den Bildschirm, für bis zu 30 Personen in einem Raum.',
+    figure: '30',
+    figureText: 'Personen an einem Tisch',
+  },
+  tickets: {
+    title: 'Dein Planungstool anbinden',
+    text: 'Hol die Tickets aus Jira, Linear, Azure DevOps oder GitHub und bring die Schätzungen zurück.',
+    from: 'Tickets aus',
+    tools: ['Jira', 'Linear', 'Azure DevOps', 'GitHub'],
+    in: {
+      title: 'Einfügen oder importieren',
+      text: 'Füge Ticket-Schlüssel oder Links ein, je Zeile einen, oder ziehe den CSV-Export deines Tools hinein. Jeder Schlüssel und Link bleibt bei seinem Thema.',
+      items: [
+        'FPP-214 Checkout-Wiederholungen',
+        'FPP-215 Rechnung als PDF',
+        'FPP-216 SSO-Anmeldung',
+        'FPP-217 Dunkelmodus',
+      ],
+    },
+    out: {
+      title: 'Kopieren oder exportieren',
+      text: 'Jedes Thema mit seinem Endwert: als Markdown kopieren oder als CSV exportieren.',
+      formats: ['Markdown', 'CSV'],
+      rows: [
+        { key: 'FPP-214', value: '5' },
+        { key: 'FPP-215', value: '3' },
+        { key: 'FPP-216', value: '8' },
+      ],
+    },
+    planned: {
+      flag: 'Geplant',
+      text: 'Verbindungen zu Jira und Linear kommen nach dem Start.',
+    },
+  },
+  open: {
+    title: 'Open Source und Datenschutz',
+    text: 'Jede Zeile ist öffentlich auf GitHub. Ohne Konto, ohne Werbung, wir setzen keine Cookies, und keine Karte verlässt den Server vor dem Aufdecken.',
     items: [
-      { icon: 'user', title: 'Ohne Anmeldung', text: 'Raum öffnen und den Link teilen.' },
+      {
+        icon: 'code',
+        title: 'Open Source',
+        text: 'Der Code liegt auf GitHub unter der Lizenz AGPL-3.0.',
+      },
+      {
+        icon: 'map',
+        title: 'Selbst betreiben',
+        text: 'Betreibe deine eigene Kopie auf deinem eigenen Server.',
+      },
+      { icon: 'user', title: 'Ohne Konto', text: 'Raum öffnen und den Link teilen.' },
       {
         icon: 'cookie',
         title: 'Wir setzen keine Cookies',
         text: 'Nichts zu bestätigen, also kein Banner.',
       },
       {
-        icon: 'ban',
-        title: 'Ohne Werbung',
-        text: 'Nichts auf der Seite verkauft deine Aufmerksamkeit.',
-      },
-      {
         icon: 'eye',
         title: 'Verdeckte Stimmen',
         text: 'Keine Karte verlässt den Server vor dem Aufdecken.',
       },
-      { icon: 'code', title: 'Open Source', text: 'Jede Zeile ist auf GitHub öffentlich.' },
+      {
+        icon: 'ban',
+        title: 'Ohne Werbung',
+        text: 'Nichts auf der Seite verkauft deine Aufmerksamkeit.',
+      },
+    ],
+    links: [
+      { text: 'Quellcode auf GitHub', href: 'https://github.com/jkrumm/free-planning-poker' },
+      { text: 'Selbst hosten', href: '/self-hosting' },
+      { text: 'Datenschutzerklärung', href: '/privacy' },
     ],
   },
   guide: {
@@ -233,13 +295,13 @@ export const landingDe: LandingWords = {
     ],
   },
   contact: {
-    title: 'Schreib uns',
-    text: 'Feedback, eine Frage oder eine fehlende Funktion: Wir lesen jede Nachricht.',
+    title: 'Melde dich bei mir',
+    text: 'Feedback, eine Frage oder eine fehlende Funktion: Ich lese jede Nachricht.',
     ways: [
       {
         icon: 'mail',
-        text: 'Nachricht senden',
-        note: 'Das Kontaktformular, ein Mensch antwortet',
+        text: 'Schreib mir',
+        note: 'Das Kontaktformular, von mir beantwortet',
         href: '/contact',
       },
       {
@@ -258,7 +320,6 @@ export const landingDe: LandingWords = {
   },
   compare: {
     heading: 'Kostenlose Tarife im Vergleich',
-    caption: 'Kostenlose Tarife im Vergleich',
     columns: {
       tool: 'Tool',
       account: 'Konto',
@@ -266,14 +327,13 @@ export const landingDe: LandingWords = {
       ads: 'Werbung',
       cookies: 'Cookies',
       seats: 'Personen je Raum',
-      ahead: 'Uns voraus bei',
     },
     ours: {
       account: 'Keines',
       rounds: 'Unbegrenzt',
       ads: 'Keine',
       cookies: 'Wir setzen keine',
-      seats: '30 Spieler',
+      seats: '30 Personen',
     },
     tools: {
       kollabe: {
@@ -282,7 +342,6 @@ export const landingDe: LandingWords = {
         ads: 'Keine Werbung',
         cookies: 'Ja, Microsoft Clarity',
         seats: '10',
-        ahead: 'Jira, GitHub, Azure DevOps und Linear',
       },
       parabol: {
         account: 'Anmeldung zum Start',
@@ -290,7 +349,6 @@ export const landingDe: LandingWords = {
         ads: 'Keine Angabe',
         cookies: 'Ja, Tracking durch Dritte',
         seats: 'Je Raum keine Angabe',
-        ahead: 'Jira, GitHub, GitLab',
       },
       planitpoker: {
         account: 'Optional',
@@ -298,15 +356,13 @@ export const landingDe: LandingWords = {
         ads: 'Keine Angabe',
         cookies: 'Sitzungs-Cookies',
         seats: '7',
-        ahead: 'Keine Spielerbegrenzung im Premium-Tarif',
       },
       'planning-poker-online': {
         account: 'Keines',
-        rounds: '9 Runden je Spiel',
+        rounds: '9 Runden pro Partie',
         ads: 'Keine Angabe',
         cookies: 'Ja, mit Banner',
         seats: 'Unbegrenzt',
-        ahead: 'Linear, Jira-Plugin',
       },
       'planningpoker-live': {
         account: 'Keines',
@@ -314,7 +370,6 @@ export const landingDe: LandingWords = {
         ads: 'Bei Start-Credits',
         cookies: 'Ja, Google Analytics',
         seats: 'Unbegrenzt',
-        ahead: 'Apps für Zoom, Teams, Meet, Webex',
       },
       scrumpokerplay: {
         account: 'Keines',
@@ -322,18 +377,15 @@ export const landingDe: LandingWords = {
         ads: 'Keine Angabe',
         cookies: 'Ein Cookie je Raum',
         seats: '50',
-        ahead: 'Team-Chat',
       },
       theplanningpoker: {
         account: 'Keines',
         rounds: 'Unbegrenzt',
         ads: 'Keine Angabe',
-        cookies: 'Google Analytics nach Zustimmung',
-        seats: '30, mit Zuschauern',
-        ahead: 'Titel nach der Sitzung',
+        cookies: 'Google Analytics, bei Zustimmung',
+        seats: '30, Zuschauer inklusive',
       },
     },
-    footnote: 'Jede Zelle verlinkt die Seite, von der sie stammt, Stand {day}.',
   },
   demo: {
     room: 'Team Alpha',
@@ -351,7 +403,7 @@ export const landingDe: LandingWords = {
     },
   },
   close: {
-    title: 'Deine nächste Schätzung beginnt hier',
-    text: 'Ein Klick, ein Link zum Teilen.',
+    title: 'Teile einen Link und schätze',
+    text: 'Ohne Anmeldung, unbegrenzte Runden, Open Source.',
   },
 }

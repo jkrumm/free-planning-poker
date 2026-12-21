@@ -233,7 +233,10 @@ test('every translation fills the English words, and none repeats an English sen
       locale,
     ).toEqual([])
     expect(
-      translated.filter((text) => text.split(' ').length > 3 && english.includes(text)),
+      // A typed deck is the room's notation, not English: the same in every language.
+      translated.filter(
+        (text) => text.split(' ').length > 3 && /\p{L}/u.test(text) && english.includes(text),
+      ),
       locale,
     ).toEqual([])
   }

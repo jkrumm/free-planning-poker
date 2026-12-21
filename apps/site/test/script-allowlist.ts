@@ -1,6 +1,5 @@
 import { BEFORE_SEND_GLOBAL, UMAMI_SCRIPT_SRC } from '@fpp/telemetry/umami-script'
 import { LANDING_LANGUAGES } from '../src/data/landing-languages.ts'
-import { labLandings } from '../src/lib/lab.ts'
 import { idleDirective, islandElement, type AllowedScript } from './scripts.ts'
 
 // The site ships no JavaScript of its own beyond what is listed here. An entry names a script or an emitted file and says
@@ -48,9 +47,7 @@ const islandChunks = [
 const landingChunks = [
   'game',
   'shot',
-  // The bento light on the landing page (components/landing/spotlight.tsx).
-  'spotlight',
-  // The room's formatting, which the shots share with a lab slot's islands.
+  // The room's formatting, which the shots share with the games.
   'format',
   'table-messages',
   'useLabelableId',
@@ -145,22 +142,6 @@ export const allowlist: readonly AllowedScript[] = [
         'v9-site-landing: the ways in (src/components/landing/ways.client.ts): the join field opens the room it names or says what to type, Back to lists the last rooms of this device, and each way counts one landing_cta. Without it the join form goes to /room and Back to stays hidden.',
     },
   ]),
-  // The lab slots under /lab (lib/lab.ts, beta only) hold the landing page's islands: the same two scripts.
-  ...labLandings.map((variant) => ({
-    match: `lab/${variant}.html: <script>(function(){let e=[\`pointerover\`,\`focusin\`,\`touchstart\`]`,
-    reason: `lab/${variant}: the slot's client:interaction directive, inlined by Astro as on the landing page: each island loads its files on the first pointer, focus or touch that reaches it.`,
-  })),
-  {
-    match: '_astro/ways.client.',
-    reason:
-      "lab/play: the ways in (components/landing/ways.client.ts) as a chunk of their own, because the landing page and the lab slot both import them; each page's script imports it at first paint. Goes when the lab slot does.",
-  },
-  {
-    match:
-      'lab/play.html: <script type="module" src="/_astro/page.astro_astro_type_script_index_0_lang.',
-    reason:
-      "lab/play: the landing page's ways in (components/landing/ways.client.ts), imported by the slot for its join field and this device's rooms (v45). Without it the join form goes to /room and Back to stays hidden.",
-  },
   {
     match: '.html: <script>(function(){var d=document.documentElement,a="data-theme",c=null,v;',
     reason:

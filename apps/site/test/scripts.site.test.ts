@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test'
 import { allOutputs, outputRoot } from './output.ts'
-import { labLandings } from '../src/lib/lab.ts'
 import { allowlist } from './script-allowlist.ts'
 import { notAllowed, scriptsIn } from './scripts.ts'
 
@@ -43,7 +42,6 @@ test('every allowlist entry names its page and gives a reason', () => {
     ...[
       'game',
       'shot',
-      'spotlight',
       'format',
       'table-messages',
       'useLabelableId',
@@ -89,12 +87,6 @@ test('every allowlist entry names its page and gives a reason', () => {
       `${page}.html: <script>(function(){let e=[\`pointerover\`,\`focusin\`,\`touchstart\`]`,
       `${page}.html: <script type="module" src="/_astro/page.astro_astro_type_script_index_0_lang.`,
     ]),
-    ...labLandings.map(
-      (variant) =>
-        `lab/${variant}.html: <script>(function(){let e=[\`pointerover\`,\`focusin\`,\`touchstart\`]`,
-    ),
-    '_astro/ways.client.',
-    'lab/play.html: <script type="module" src="/_astro/page.astro_astro_type_script_index_0_lang.',
     '.html: <script>(function(){var d=document.documentElement,a="data-theme",c=null,v;',
     '.html: <script>(function(){var d=document,r=d.documentElement,k="basalt:scheme"',
     'contact.html: <script type="module">',

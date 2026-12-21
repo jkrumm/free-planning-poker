@@ -7,7 +7,7 @@
  * round came out and leads to a real table. The room's rules are the dealer's (dealer.ts), on views the room's reducer
  * played at build time (frames.ts).
  *
- * A page may hand it `auto` (lab/play): from the moment it is awake it then plays by itself, the visitor's card included
+ * A page may hand it `auto` (the landing page): from the moment it is awake it then plays by itself, the visitor's card included
  * (`GameTopic.pick`), voting again once after a split and moving on to the next topic, until a pointer, focus or touch
  * reaches it or its button hands it over; then the topic it was voting on opens fresh for the visitor. With reduced
  * motion it never plays by itself, and while it does it counts nothing and says nothing to a screen reader.
@@ -82,7 +82,7 @@ export type GameProps = {
   readonly table: LandingMessages['app']
   readonly words: GameWords
   readonly locale: string
-  /** Play by itself until the visitor reaches for the game (lab/play). */
+  /** Play by itself until the visitor reaches for the game (the landing page's demo). */
   readonly auto?: GameAuto
 }
 

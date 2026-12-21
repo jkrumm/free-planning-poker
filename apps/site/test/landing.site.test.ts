@@ -1,9 +1,8 @@
 /**
  * The landing page as the HTML a reader with JavaScript off, or a crawler that runs none, receives (docs/v9/UX.md,
- * Being found): every heading, claim, step and answer is text in the page, the ways in are there, the hero's game is the
- * real table waiting for the visitor's card, and every product shot is the real table's still frame. What needs a browser
- * (loading on reach, the round played, motion, the join field, Back to, landing_cta) is
- * e2e/site/landing.e2e.ts.
+ * Being found): every heading and claim is text in the page, the ways in are there, the demo is the real table, the
+ * result card its still frame, and the totals are the snapshot's. What needs a browser (loading on reach, the round
+ * played, motion, the join field, Back to, landing_cta) is e2e/site/landing.e2e.ts.
  */
 import { describe, expect, test } from 'bun:test'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
@@ -15,11 +14,11 @@ import { islands, outputRoot, readText, realOutputs } from './output.ts'
 
 const vsDir = join(import.meta.dir, '..', 'src', 'content', 'vs')
 
-/** The sources of a comparison page's facts that answer a column of the landing page's table. */
+/** The sources of a comparison page's facts that answer a column of the landing page's table (not "ahead", v44). */
 const cellSources = (id: string): string[] =>
   readFileSync(join(vsDir, `${id}.md`), 'utf8')
     .split('\n  - topic: ')
-    .filter((fact) => /\n {4}column: /.test(fact))
+    .filter((fact) => /\n {4}column: /.test(fact) && !/\n {4}column: ahead\b/.test(fact))
     .map((fact) => /\n {4}source: "([^"]+)"/.exec(fact)?.[1] ?? '')
 
 const compareTable = (html: string) =>
@@ -37,30 +36,40 @@ const textOf = (html: string) =>
     .replace(/\s+/g, ' ')
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-const { title: featuresTitle, text: featuresText, more, ...tiles } = landing.features
+const { title: featuresTitle, text: featuresText, ...tiles } = landing.features
+const headings = [
+  featuresTitle,
+  landing.deck.title,
+  landing.devices.title,
+  landing.tickets.title,
+  landing.open.title,
+  landing.guide.title,
+  landing.contact.title,
+  landing.compare.heading,
+  landing.close.title,
+]
 
 describe.each(realOutputs)('the landing page, build %s', (output) => {
   test('every heading, claim and card is text in the HTML', async () => {
     const html = await readText(outputRoot(output), 'index.html')
     const text = textOf(html)
-    const headings = [
-      featuresTitle,
-      landing.privacy.title,
-      landing.guide.title,
-      landing.contact.title,
-      landing.compare.heading,
-      landing.close.title,
-    ]
     const expected = [
-      landing.hero.title,
       landing.hero.text,
-      landing.hero.hint,
+      landing.proof.caption,
+      landing.live.tag,
       landing.game.pick,
       landing.game.skip,
       featuresText,
       ...Object.values(tiles).flatMap((tile) => [tile.title, tile.text]),
-      ...more.flatMap((item) => [item.title, item.text]),
-      landing.privacy.text,
+      landing.deck.text,
+      landing.devices.text,
+      landing.tickets.text,
+      landing.tickets.in.title,
+      landing.tickets.out.title,
+      landing.tickets.planned.text,
+      landing.open.text,
+      ...landing.open.items.map((item) => item.title),
+      landing.close.text,
       ...headings,
     ]
     for (const words of expected) expect(text, words).toContain(words)
@@ -69,25 +78,48 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
       expect(heading.split(' ').length, heading).toBeLessThanOrEqual(6)
       expect(heading.endsWith('.'), heading).toBe(false)
     }
+    // The app icon leads the wordmark, then the promise.
     const h1 = /<h1[^>]*>[\s\S]*?<\/h1>/.exec(html)?.[0] ?? ''
-    expect(textOf(h1).trim()).toBe(landing.hero.title)
+    expect(h1).toContain('src="/favicon.svg"')
+    expect(textOf(h1).trim()).toBe(`${landing.hero.mark} ${landing.hero.line}`)
+  })
+
+  test('no copy says "play" (v34)', async () => {
+    const html = await readText(outputRoot(output), 'index.html')
+    // The page outside its islands, whose tables speak the room's own catalogue.
+    const page = html.replace(/<astro-island\b[\s\S]*?<\/astro-island>/g, ' ')
+    expect(textOf(page)).not.toMatch(/\bplay/i)
   })
 
   test('the first screen has one action and joining stays quiet', async () => {
     const html = await readText(outputRoot(output), 'index.html')
-    // The join field is behind its link, and "Back to" waits for a device that has rooms.
+    // The join field is behind its button, and "Back to" waits for a device that has rooms.
     expect(html).toMatch(/<details[^>]*data-join[\s\S]*?<summary/)
     expect(html).toMatch(/<nav[^>]*data-back-rooms[^>]*hidden/)
     expect(html).toContain('<title>Free Planning Poker Online | No Sign-Up</title>')
   })
 
-  // The owner cut the questions and the open-source tile (2026-12-16) and, before, version 1's figures.
-  test('the sections of the page, with no questions, no figures and no cookie claim', async () => {
+  test('the sections of the page, with no questions and no cookie claim', async () => {
     const html = await readText(outputRoot(output), 'index.html')
-    for (const id of ['features', 'result', 'phone']) expect(html).toContain(`id="${id}"`)
-    for (const gone of ['FAQPage', 'data-slot="site-facts"', '20,450', '170,444', '/api/ws'])
+    // #features and #privacy are v1's anchors.
+    for (const id of ['features', 'deck', 'devices', 'tickets', 'privacy'])
+      expect(html).toContain(`id="${id}"`)
+    for (const gone of ['FAQPage', 'data-slot="site-facts"', '/api/ws', 'spotlight'])
       expect(html).not.toContain(gone)
     expect(textOf(html)).not.toMatch(/no cookies?\b/i)
+  })
+
+  test("the totals are the snapshot's, every digit counting up and its separators standing", async () => {
+    const html = await readText(outputRoot(output), 'index.html')
+    const proof = /<dl>[\s\S]*?<\/dl>/.exec(html)?.[0] ?? ''
+    // Users shows once the API answers it; no snapshot of a build here carries it yet.
+    expect(textOf(proof)).not.toContain(landing.proof.users)
+    expect(textOf(proof)).toContain(landing.proof.estimates)
+    const figure = textOf(/<dd>[\s\S]*?<\/dd>/.exec(proof)?.[0] ?? '').replaceAll(' ', '')
+    expect(figure).toMatch(/^\d{1,3}(?:,\d{3})+$/)
+    const counted = [...proof.matchAll(/<span class="count-up" style="--count:(\d)">(\d)<\/span>/g)]
+    expect(counted.map((m) => m[2]).join('')).toBe(figure.replaceAll(',', ''))
+    for (const m of counted) expect(m[1]).toBe(m[2])
   })
 
   test('the ways in are in the HTML: Start planning, the join field, and a link to /room', async () => {
@@ -98,11 +130,12 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
     expect(textOf(html)).toContain(landing.join.label)
   })
 
-  test('the hero has one pause control, pressed off, labelled in every built language', async () => {
+  test('one quiet pause control, pressed off, labelled in every built language', async () => {
     const html = await readText(outputRoot(output), 'index.html')
     const controls = html.match(/<button[^>]*data-motion-toggle[^>]*>/g) ?? []
     expect(controls).toHaveLength(1)
     expect(controls[0]).toContain('aria-pressed="false"')
+    expect(controls[0]).toContain(' hidden')
     expect(html).toContain(landing.motion.pause)
     for (const { locale } of LANDING_LANGUAGES) {
       if (locale === 'en' || !existsSync(join(outputRoot(output), `${locale}.html`))) continue
@@ -111,53 +144,52 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
     }
   })
 
-  test('the games, the result shot and the bento light are islands that wait, their HTML the table', async () => {
+  test('the demo runs when the page is idle; the result card and the phone wait for a visitor', async () => {
     const html = await readText(outputRoot(output), 'index.html')
-    // The bento light wraps the bento's tiles, so its island holds the two inside it.
     const names = [...html.matchAll(/<astro-island\b[^>]*>/gi)].map((m) => m[0])
-    expect(names).toHaveLength(4)
-    for (const [index, name] of ['game', 'spotlight', 'shot', 'game'].entries())
+    expect(names).toHaveLength(3)
+    for (const [index, [name, client]] of [
+      ['game', 'idle'],
+      ['shot', 'interaction'],
+      ['game', 'interaction'],
+    ].entries()) {
       expect(names[index]).toContain(`/_astro/${name}.`)
-    for (const island of names) expect(island).toContain('client="interaction"')
-    // The game: the first topic's table, the bots' cards down, the hand ready, and a way to skip the round.
+      expect(names[index]).toContain(`client="${client}"`)
+    }
+    // The demo: the first topic's table, the bots' cards down, the hand ready, and a way to skip the round.
     const game = islands(html)[0] ?? ''
-    expect(html).toMatch(/data-hero[\s\S]*?<astro-island[^>]*client="interaction"[\s\S]*?data-game/)
+    expect(html).toMatch(/data-hero[\s\S]*?<astro-island[^>]*client="idle"[\s\S]*?data-game/)
     expect(game).toContain('data-step="voting"')
     expect(game.match(/data-testid="card"/g)?.length).toBeGreaterThanOrEqual(9)
     expect(game).toContain(`href="${landing.game.start.href}"`)
-    // The Spotlight is read whole: its last tile comes after the islands it holds.
-    expect(islands(html)[1]).toContain('data-tile="languages"')
+    expect(html).toMatch(
+      /data-shot="phone"[\s\S]*?<astro-island[^>]*client="interaction"[\s\S]*?data-game/,
+    )
   })
 
-  test('the bento: twelve tiles under the pointer light, claiming only what v9 ships', async () => {
+  test('the bento: nine tiles under the pointer light, claiming only what v9 ships', async () => {
     const html = await readText(outputRoot(output), 'index.html')
-    const start = html.search(/<astro-island\b[^>]*component-url="\/_astro\/spotlight\./)
-    expect(start).toBeGreaterThan(-1)
-    const bento = html.slice(start, html.indexOf('id="privacy"'))
-    expect([...bento.matchAll(/data-tile="([a-z]+)"/g)].map((m) => m[1])).toEqual([
+    const bento = /<div[^>]*data-basalt-follow[\s\S]*?id="deck"/.exec(html)?.[0] ?? ''
+    expect(
+      [...bento.matchAll(/<article class="border-light" data-tile="([a-z]+)"/g)].map((m) => m[1]),
+    ).toEqual([
       'result',
-      'phone',
-      'tracker',
+      'link',
+      'decks',
+      'topics',
       'reactions',
       'lock',
-      'decks',
-      'more',
-      'more',
-      'more',
-      'more',
-      'more',
+      'spectators',
+      'timer',
       'languages',
     ])
     const text = textOf(bento)
-    const { tracker, lock, decks } = landing.features
-    const titles = [...Object.values(tiles), ...more].map((tile) => tile.title)
-    for (const words of [...titles, tracker.note, lock.label, ...decks.names])
+    for (const words of [...Object.values(tiles).map((tile) => tile.title), ...tiles.decks.names])
       expect(text, words).toContain(words)
-    for (const gone of ['Vote again', 'Sound on reveal', 'write back', 'writes back', 'synced'])
+    for (const gone of ['Sound on reveal', 'write back', 'writes back', 'synced'])
       expect(text).not.toContain(gone)
     const tile = (name: string) =>
       new RegExp(`data-tile="${name}"[\\s\\S]*?</article>`).exec(bento)?.[0] ?? ''
-    expect(tile('tracker')).toContain('href="/docs/topics"')
     // The six languages in their own scripts, with no link: a draft translation has no production page.
     const names = [...tile('languages').matchAll(/<li\b[^>]*\blang="([^"]+)"[^>]*>([^<]+)</g)]
     expect(names.map((m) => [m[1], m[2]?.trim()])).toEqual(
@@ -166,19 +198,22 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
     expect(tile('languages')).not.toContain('href')
   })
 
-  test("the result shot draws the card alone, and the phone's game sits inside the phone frame", async () => {
+  test('the own decks are typed as the room takes them, each one family of emoji', async () => {
     const html = await readText(outputRoot(output), 'index.html')
-    const result = /data-shot="result"[\s\S]*?<\/astro-island>/.exec(html)?.[0] ?? ''
-    expect(result).toMatch(/data-playing="false"/)
-    expect([...new Set([...result.matchAll(/data-size="(\w+)"/g)].map((m) => m[1]))]).toEqual([
-      'card',
-    ])
-    expect(html).toMatch(/data-shot="phone"[\s\S]*?data-slot="site-phone-frame"[\s\S]*?data-game/)
+    const section = /<section[^>]*id="deck"[\s\S]*?<\/section>/.exec(html)?.[0] ?? ''
+    for (const example of landing.deck.examples) {
+      expect(textOf(section)).toContain(example.typed)
+      for (const label of example.typed.split(' ').map((entry) => entry.split('=')[0] ?? ''))
+        expect(label.length, label).toBeLessThanOrEqual(8)
+    }
   })
 
   test('the result card is drawn into the HTML, with no script that would move it there', async () => {
     const html = await readText(outputRoot(output), 'index.html')
-    const result = /data-shot="result"[\s\S]*?<\/astro-island>/.exec(html)?.[0] ?? ''
+    // The island itself: Astro writes the interaction directive's script just before the first such island.
+    const result =
+      /data-shot="result"[\s\S]*?(<astro-island[\s\S]*?<\/astro-island>)/.exec(html)?.[1] ?? ''
+    expect(result).toMatch(/data-playing="false"/)
     expect(result).toContain('data-slot="data-panel"')
     // The still chart is drawn at its box's width: scaled down from 640 its axis labels cannot be read.
     expect(result).toContain('viewBox="0 0 312 72"')
@@ -194,8 +229,7 @@ describe('the free plans compared', () => {
   // A comparison page is a draft until the owner has read it: a build shows a tool's row only beside its page.
   test('production lists a tool only where it builds its comparison page', async () => {
     const root = outputRoot('production')
-    const html = await readText(root, 'index.html')
-    const table = compareTable(html)
+    const table = compareTable(await readText(root, 'index.html'))
     for (const id of Object.keys(landing.compare.tools)) {
       const built = await Bun.file(`${root}/vs/${id}.html`).exists()
       expect(table.includes(`href="/vs/${id}"`), id).toBe(built)
@@ -203,8 +237,7 @@ describe('the free plans compared', () => {
   })
 
   test('beta lists every comparison page, each cell a link to the page it was read from', async () => {
-    const html = await readText(outputRoot('beta'), 'index.html')
-    const table = compareTable(html)
+    const table = compareTable(await readText(outputRoot('beta'), 'index.html'))
     const text = textOf(table)
     // The folder also holds one folder of translations per language.
     const ids = readdirSync(vsDir)
@@ -218,8 +251,9 @@ describe('the free plans compared', () => {
       expect(sources).toHaveLength(Object.keys(said).length)
       for (const source of sources) expect(table, id).toContain(`href="${source}"`)
     }
-    // No cell of the table stands without a link: ours included.
+    // No cell of the table stands without a link, ours included, and no column says what the others do better.
     const cells = [...table.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map((m) => m[1] ?? '')
-    expect(cells.filter((cell) => cell.trim() !== '' && !cell.includes('<a '))).toEqual([])
+    expect(cells.filter((cell) => !cell.includes('<a '))).toEqual([])
+    expect(table).not.toContain('Ahead of us on')
   })
 })

@@ -1,11 +1,12 @@
 /*
- * Lab slot play, tour 4 (page.astro): calm, nearer v1 and the landing page. The night bands carry two spotlights from
- * above (basalt's mesh-field on two leaning beams, v1's light) and fade into the page; subtle cards drift in them; the
- * app icon leads the wordmark; the vote stacks stand in the result card's tones; cards lie round the demo; the bento's
- * tiles lie open on the page and light their edge under the pointer (basalt's border-light, which its site script
- * follows through data-basalt-follow; no island) and move a little inside. Every colour is a basalt token (the felt and
- * the rail are the site's table tokens). Container queries key on <main>. Motion runs inside prefers-reduced-motion:
- * no-preference; the resting style is the finished page.
+ * The landing page (page.astro), as the owner's design sitting left it. The night bands carry two beams of light, falling
+ * in from above in the hero and rising from below at the close (basalt's mesh-field, cut to a cone and softened: v48);
+ * subtle cards drift in them, their value in the middle only (v49); the band ends on a grey edge the vote stacks stand
+ * on (v50); the bento's tiles lie open on the page and light their edge under the pointer (basalt's border-light, which
+ * its site script follows through data-basalt-follow; no island) and move a little inside. Every colour is a basalt
+ * token. Container queries key on <main>. Motion runs inside prefers-reduced-motion: no-preference, and the pause control
+ * stops every loop (WCAG 2.2.2) through basalt's data-motion="reduced", which sets every duration token to zero; the
+ * resting style is the finished page.
  */
 
 .play {
@@ -17,41 +18,67 @@
   isolation: isolate;
   overflow: clip;
   padding-block: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 36);
-  mask: linear-gradient(var(--basalt-ink) calc(100% - calc(var(--basalt-space) * 24)), transparent);
+  border-block-end: calc(var(--basalt-space) * 1) solid var(--basalt-hairline);
 }
 
 /*
- * The sky: two spotlights from above, as v1 had them: basalt's mesh-field (the brand's light, drifting) on two beams
- * that lean in from the top corners, each faded out to its edges. basalt-ui issue_9066 asks for a spotlight of its own.
+ * The sky: two beams of light falling in from the top corners towards the middle, as stage lights do (v48). Each beam is
+ * basalt's mesh-field (the brand's light; a brand background of our own is refused) twice over, its light held at the
+ * apex, cut to a cone and softened by a blur, fading out along its length. basalt-ui issue_9066 asks for a spotlight of
+ * its own.
  */
 .sky {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
+}
+
+.beam {
+  position: absolute;
+  inset-block-start: calc(var(--basalt-space) * -4);
+  inline-size: 36%;
+  block-size: 110%;
+  filter: blur(calc(var(--basalt-space) * 5));
+  mask: linear-gradient(var(--basalt-ink) 20%, transparent 90%);
+  transform-origin: 50% 0;
 
   & > i {
     position: absolute;
-    inset-block-start: -25%;
-    inline-size: 40%;
-    block-size: 120%;
-    mask: radial-gradient(closest-side, var(--basalt-ink) 35%, transparent);
+    inset: 0;
+    clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+    /* Stretched so that its first light (at 20% of its width) sits on the apex; held still. */
+    background-size: 250% 100%;
+    background-position: 0 0;
+    animation: none;
   }
 
-  & > i:first-child {
-    inset-inline-start: 6%;
-    rotate: -30deg;
+  &:first-child {
+    inset-inline-start: 4%;
+    rotate: -28deg;
   }
 
-  /* The second beam is the first one mirrored. */
-  & > i:nth-child(2) {
-    inset-inline-end: 6%;
-    scale: -1 1;
-    rotate: 30deg;
+  &:nth-child(2) {
+    inset-inline-end: 4%;
+    rotate: 28deg;
   }
 }
 
-/* A real card: its value in the middle and in two corners, the second turned as on a playing card. */
+/* At the close the beams rise from below: the same cones, turned over in place and leaning in. */
+.close .beam {
+  inset-block: auto calc(var(--basalt-space) * -16);
+  transform-origin: 50% 50%;
+
+  &:first-child {
+    rotate: 208deg;
+  }
+
+  &:nth-child(2) {
+    rotate: 152deg;
+  }
+}
+
+/* A card: its value in the middle, as the game's cards (v49); a custom deck's card adds its number in two corners. */
 .cards li,
 .round li,
 .hand li {
@@ -70,7 +97,9 @@
   font-weight: var(--basalt-weight-strong);
   color: var(--basalt-ink);
   rotate: var(--tilt, 0deg);
+}
 
+.hand li {
   &::before,
   &::after {
     content: attr(data-card) / '';
@@ -149,7 +178,7 @@
  */
 .stacks {
   position: absolute;
-  inset-block-end: calc(var(--basalt-space) * 26);
+  inset-block-end: 0;
   display: none;
   align-items: flex-end;
   gap: calc(var(--basalt-space) * 3);
@@ -177,10 +206,15 @@
   }
 }
 
-/* A vote: basalt's swatch in its tone, drawn as a block of the stack. */
+/* A stack's votes: one basalt swatch in its tone, cut into a block a vote (--votes). */
 .vote {
   inline-size: auto;
-  block-size: calc(var(--basalt-space) * 3.5);
+  block-size: calc(var(--basalt-space) * 4 * var(--votes));
+  mask: repeating-linear-gradient(
+    to top,
+    var(--basalt-ink) 0 calc(var(--basalt-space) * 3),
+    transparent 0 calc(var(--basalt-space) * 4)
+  );
 }
 
 .stacks[data-side='start'] {
@@ -261,48 +295,59 @@
 }
 
 /*
- * The call to action: the largest control on the screen, in capitals. On hover it lifts, its arrow steps on and
- * basalt's beam turns round its edge (border-beam-hover); without motion the beam stands and nothing moves. A richer
- * hover within the tokens is basalt-ui issue_9065.
+ * The call to action: the largest control on the screen, in capitals. It neither lifts nor changes its fill on hover
+ * (v51): basalt's beam turns round its edge (border-beam-hover) and its arrow steps on; without motion the beam stands.
+ * A richer hover within the tokens is basalt-ui issue_9065.
  */
 .cta {
   gap: calc(var(--basalt-space) * 3);
   min-block-size: calc(var(--basalt-space) * 14);
   padding-inline: calc(var(--basalt-space) * 10);
-  transition: translate var(--basalt-dur-base) var(--basalt-ease);
 
-  & svg {
+  & [data-icon] {
     inline-size: calc(var(--basalt-space) * 5);
     block-size: calc(var(--basalt-space) * 5);
     transition: translate var(--basalt-dur-base) var(--basalt-ease);
   }
 
   &:hover {
-    translate: 0 calc(var(--basalt-space) * -0.5);
+    background-color: var(--color-primary);
   }
 
-  &:hover svg {
+  &:hover [data-icon] {
     translate: calc(var(--basalt-space) * 1) 0;
   }
 }
 
-/* An invite: the quiet way in under the action, its field opening below; and this device's rooms, when it has any. */
+/*
+ * The ways in: the action, and an invite as a second button beside it (v52), its field opening under both; this
+ * device's rooms, when it has any, as chips under them.
+ */
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--basalt-space) * 3);
+}
+
 .join {
   justify-items: center;
-  font-size: var(--basalt-text-sm);
-  line-height: var(--basalt-text-sm-lh);
 
   & summary {
-    padding-block: calc(var(--basalt-space) * 1);
-    color: var(--basalt-ink-muted);
-    text-decoration-line: underline;
-    text-decoration-color: var(--basalt-ink-faint);
-    text-underline-offset: 0.2em;
+    min-block-size: calc(var(--basalt-space) * 14);
+    padding-inline: calc(var(--basalt-space) * 6);
+    font-size: var(--basalt-text-md);
+    line-height: var(--basalt-text-md-lh);
     list-style: none;
   }
 
   & summary::-webkit-details-marker {
     display: none;
+  }
+
+  &[open] {
+    flex-basis: 100%;
   }
 
   & form {
@@ -313,6 +358,7 @@
 
 .back {
   justify-content: center;
+  align-items: center;
   color: var(--basalt-ink-muted);
 }
 
@@ -424,6 +470,7 @@
   }
 }
 
+/* The badge on the demo's edge, tilted as a sticker (v50: the tour 2 and 3 badge). */
 .tag {
   position: absolute;
   z-index: 1;
@@ -433,20 +480,50 @@
   align-items: center;
   gap: calc(var(--basalt-space) * 2);
   padding: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 3);
-  border: 1px solid var(--basalt-hairline);
+  border: calc(var(--basalt-space) * 0.5) solid var(--basalt-ink);
   border-radius: var(--basalt-radius-chip);
   background: var(--basalt-raised);
   font-size: var(--basalt-text-sm);
   line-height: var(--basalt-text-sm-lh);
-  font-weight: var(--basalt-weight-medium);
-  color: var(--basalt-ink-muted);
+  font-weight: var(--basalt-weight-strong);
+  color: var(--basalt-ink);
+  rotate: -2deg;
 
   &::before {
     content: '';
     inline-size: calc(var(--basalt-space) * 2);
     block-size: calc(var(--basalt-space) * 2);
     border-radius: 50%;
-    background: var(--basalt-ink-muted);
+    background: var(--basalt-ink);
+  }
+}
+
+/* The pause control: small, under the bento, at its end (v18: never prominent). */
+.motion {
+  display: flex;
+  min-block-size: calc(var(--basalt-space) * 6);
+  margin: calc(var(--basalt-space) * 4) 0 0 auto;
+  padding-inline: calc(var(--basalt-space) * 2);
+  border: 0;
+  border-radius: var(--basalt-radius-ctrl);
+  background: none;
+  font-size: var(--basalt-text-xs);
+  line-height: var(--basalt-text-xs-lh);
+  color: var(--basalt-ink-muted);
+  align-items: center;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--basalt-hover);
+    color: var(--basalt-ink);
+  }
+
+  &[hidden] {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
   }
 }
 
@@ -593,7 +670,7 @@
 /* A small playing card: the decks, the summary's values, the seats. */
 [data-tile='decks'] b,
 .flow b,
-.seats i,
+.seats i:not([data-icon]),
 .felt i {
   display: grid;
   place-items: center;
@@ -691,7 +768,7 @@
 }
 
 /* Three players' cards down and an empty seat that watches. */
-.seats i,
+.seats i:not([data-icon]),
 .felt i {
   background: repeating-linear-gradient(
     45deg,
@@ -714,7 +791,7 @@
     rotate: 5deg;
   }
 
-  & svg {
+  & [data-icon] {
     inline-size: calc(var(--basalt-space) * 12);
     block-size: calc(var(--basalt-space) * 17);
     padding: calc(var(--basalt-space) * 2.5);
@@ -817,18 +894,11 @@
     box-shadow: var(--basalt-shadow-raised);
   }
 
-  & li[data-kind='emoji'] {
+  /* The examples are emoji: each card's face is large. */
+  & li {
     font-size: var(--basalt-text-display);
     line-height: var(--basalt-text-display-lh);
   }
-}
-
-.note {
-  margin: calc(var(--basalt-space) * 6) 0 0;
-  font-size: var(--basalt-text-sm);
-  line-height: var(--basalt-text-sm-lh);
-  color: var(--basalt-ink-muted);
-  text-align: center;
 }
 
 /* Works on every device: the claim beside a phone, one bezel round the live table and nothing inside it (v42). */
@@ -1066,7 +1136,7 @@
     border-radius: var(--basalt-radius-card);
   }
 
-  & svg {
+  & [data-icon] {
     inline-size: calc(var(--basalt-space) * 8);
     block-size: calc(var(--basalt-space) * 8);
     color: var(--basalt-ink-muted);
@@ -1100,7 +1170,7 @@
   border: 1px solid var(--basalt-hairline);
   border-radius: var(--basalt-radius-card);
 
-  & > svg {
+  & > [data-icon] {
     inline-size: calc(var(--basalt-space) * 8);
     block-size: calc(var(--basalt-space) * 8);
     color: var(--basalt-ink-muted);
@@ -1123,6 +1193,7 @@
   }
 }
 
+/* The guide's chapters and the ways to reach me: a row each, the chapter's number and the arrow drawn by CSS. */
 .list {
   display: flex;
   flex-direction: column;
@@ -1141,6 +1212,7 @@
     align-items: center;
     gap: calc(var(--basalt-space) * 3);
     padding: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 2);
+    font-weight: var(--basalt-weight-medium);
     color: var(--basalt-ink);
     text-decoration: none;
     transition: background var(--basalt-dur-fast) var(--basalt-ease);
@@ -1150,19 +1222,20 @@
     background: var(--basalt-hover);
   }
 
-  & a > span:first-child {
-    inline-size: calc(var(--basalt-space) * 6);
-    font-family: var(--basalt-font-mono);
-    font-size: var(--basalt-text-sm);
-    color: var(--basalt-ink-faint);
+  & a::after {
+    content: '';
+    flex: none;
+    inline-size: calc(var(--basalt-space) * 4);
+    block-size: calc(var(--basalt-space) * 4);
+    margin-inline-start: auto;
+    background: var(--basalt-ink-faint);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E")
+      center / contain no-repeat;
   }
 
-  & a > span:not(:first-child),
-  & a > svg + span {
+  & a > span {
     display: flex;
-    flex: 1;
     flex-direction: column;
-    font-weight: var(--basalt-weight-medium);
   }
 
   & small {
@@ -1171,28 +1244,24 @@
     color: var(--basalt-ink-muted);
   }
 
-  & svg {
-    flex: none;
+  & [data-icon] {
     inline-size: calc(var(--basalt-space) * 5);
     block-size: calc(var(--basalt-space) * 5);
     color: var(--basalt-ink-muted);
   }
-
-  & svg:last-child {
-    inline-size: calc(var(--basalt-space) * 4);
-    block-size: calc(var(--basalt-space) * 4);
-    color: var(--basalt-ink-faint);
-  }
 }
 
-/* The close: the hero again, simpler: the icon and the wordmark, his line, the action, under the same light. */
+ol.list a::before {
+  content: counter(list-item);
+  inline-size: calc(var(--basalt-space) * 6);
+  font-family: var(--basalt-font-mono);
+  font-size: var(--basalt-text-sm);
+  font-weight: var(--basalt-weight-body);
+  color: var(--basalt-ink-faint);
+}
+
+/* The close: the hero again, simpler: the icon and the wordmark, his line, the action, under light from below. */
 .close {
-  mask: linear-gradient(
-    transparent,
-    var(--basalt-ink) calc(var(--basalt-space) * 24),
-    var(--basalt-ink) calc(100% - calc(var(--basalt-space) * 24)),
-    transparent
-  );
   margin-block-start: calc(var(--basalt-space) * 24);
   padding-block: calc(var(--basalt-space) * 20);
 }
@@ -1209,6 +1278,9 @@
   }
   .line {
     font-size: var(--text-headline);
+  }
+  .join summary {
+    min-block-size: calc(var(--basalt-space) * 16);
   }
   .cta {
     min-block-size: calc(var(--basalt-space) * 16);
@@ -1319,7 +1391,12 @@
     line-height: var(--basalt-text-xs-lh);
   }
   .vote {
-    block-size: calc(var(--basalt-space) * 2.5);
+    block-size: calc(var(--basalt-space) * 3 * var(--votes));
+    mask: repeating-linear-gradient(
+      to top,
+      var(--basalt-ink) 0 calc(var(--basalt-space) * 2),
+      transparent 0 calc(var(--basalt-space) * 3)
+    );
   }
 }
 
@@ -1342,7 +1419,12 @@
     line-height: var(--basalt-text-sm-lh);
   }
   .vote {
-    block-size: calc(var(--basalt-space) * 3.5);
+    block-size: calc(var(--basalt-space) * 4 * var(--votes));
+    mask: repeating-linear-gradient(
+      to top,
+      var(--basalt-ink) 0 calc(var(--basalt-space) * 3),
+      transparent 0 calc(var(--basalt-space) * 4)
+    );
   }
 }
 
