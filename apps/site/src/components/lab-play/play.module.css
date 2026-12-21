@@ -1,10 +1,10 @@
 /*
- * Lab slot play (page.astro): a night sky with the white chip as its moon and the deck's cards floating in it, a skyline
- * of chip stacks on the band's lower edge, the landing's table standing on it with two speech bubbles, then the bento.
- * Every colour a basalt token (the stacks take the table's own felt and rail); the band is SiteBand's night tone, the
- * table and the bento the page's own scheme. Container queries key on <main>. Motion runs inside
- * prefers-reduced-motion: no-preference, the resting style is the finished page, and the loops (the moon's turn, the
- * floating cards, the twinkle) stop while the pause control is checked.
+ * Lab slot play, tour 2 (page.astro): one page with one motif, the card. A night sky of the deck's cards over a skyline
+ * of chip stacks holds the wordmark on the white chip; the demo stands on the band's rail like a table on its floor;
+ * every tile and panel below is a card with its value in two corners, dealt in as it scrolls into view. Every colour
+ * is a basalt token (the felt and the rail are the site's table tokens); the bands are SiteBand's night tone, the rest
+ * the page's own scheme. Container queries key on <main>. Motion runs inside prefers-reduced-motion: no-preference,
+ * the resting style is the finished page, and every load animation ends within five seconds: the demo is the only loop.
  */
 
 .play {
@@ -15,7 +15,7 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
-  padding-block: calc(var(--basalt-space) * 10) calc(var(--basalt-space) * 36);
+  padding-block: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 36);
 }
 
 /* The sky: two fields of stars, the floating cards and the skyline, all behind the copy. */
@@ -76,35 +76,35 @@
     rotate: var(--tilt, 0deg);
   }
   & li:nth-child(1) {
-    inset-block-start: 14%;
-    inset-inline-end: 10%;
+    inset-block-start: 12%;
+    inset-inline-end: 9%;
     --tilt: 14deg;
   }
   & li:nth-child(2) {
-    inset-block-start: 58%;
-    inset-inline-start: 6%;
+    inset-block-start: 52%;
+    inset-inline-start: 5%;
     --tilt: -18deg;
   }
   & li:nth-child(3) {
-    inset-block-start: 48%;
+    inset-block-start: 44%;
     inset-inline-end: 4%;
     --tilt: -8deg;
   }
   & li:nth-child(4) {
     inset-block-start: 8%;
-    inset-inline-start: 26%;
+    inset-inline-start: 14%;
     --tilt: 10deg;
-    scale: 0.6;
-  }
-  & li:nth-child(5) {
-    inset-block-start: 30%;
-    inset-inline-end: 22%;
-    --tilt: -6deg;
     scale: 0.7;
   }
+  & li:nth-child(5) {
+    inset-block-start: 4%;
+    inset-inline-end: 30%;
+    --tilt: -6deg;
+    scale: 0.6;
+  }
   & li:nth-child(6) {
-    inset-block-start: 78%;
-    inset-inline-start: 22%;
+    inset-block-start: 4%;
+    inset-inline-start: 34%;
     --tilt: 20deg;
     scale: 0.55;
   }
@@ -201,46 +201,60 @@
   display: none;
 }
 
+/* The hero: the wordmark on its chip, the promise, how, and the one action. */
 .stage {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(var(--basalt-space) * 5);
+  gap: calc(var(--basalt-space) * 6);
   inline-size: 100%;
   max-inline-size: 76rem;
   margin-inline: auto;
-  padding-inline: calc(var(--basalt-space) * 4);
+  padding: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 4) 0;
   text-align: center;
-}
-
-/*
- * Version 1's white poker chip (public/favicon.svg's glyph) in the ink of the band it sits on, drawn as the landing draws
- * it (components/landing/home.module.css, .chip). The rules are carried here, not imported: a lab slot importing the
- * landing's module makes the build share that stylesheet differently, and the landing pages went over their 13 kB.
- * Small over the promise on a phone, the moon on a laptop.
- */
-.chip,
-.chipTile {
-  background: var(--basalt-ink);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M202.2 200.8a103.8 103.8 0 0 0 0-145.6 2.3 2.3 0 0 0-.7-.7 2.3 2.3 0 0 0-.7-.7 103.8 103.8 0 0 0-145.6 0 2.3 2.3 0 0 0-.7.7 2.3 2.3 0 0 0-.7.7 103.8 103.8 0 0 0 0 145.6l.7.7a2.3 2.3 0 0 0 .7.7 103.8 103.8 0 0 0 145.6 0 2.3 2.3 0 0 0 .7-.7 2.3 2.3 0 0 0 .7-.7ZM40.4 136h24.1a63.6 63.6 0 0 0 13 31.2l-17.1 17.1a87.5 87.5 0 0 1-20-48.3Zm20-64.3 17.1 17.1a63.6 63.6 0 0 0-13 31.2H40.4a87.5 87.5 0 0 1 20-48.3ZM215.6 120h-24.1a63.6 63.6 0 0 0-13-31.2l17.1-17.1a87.5 87.5 0 0 1 20 48.3Zm-48.4-42.5a63.6 63.6 0 0 0-31.2-13V40.4a87.5 87.5 0 0 1 48.3 20Zm-47.2-13a63.6 63.6 0 0 0-31.2 13L71.7 60.4a87.5 87.5 0 0 1 48.3-20Zm-31.2 114a63.6 63.6 0 0 0 31.2 13v24.1a87.5 87.5 0 0 1-48.3-20Zm47.2 13a63.6 63.6 0 0 0 31.2-13l17.1 17.1a87.5 87.5 0 0 1-48.3 20Zm42.5-24.3a63.6 63.6 0 0 0 13-31.2h24.1a87.5 87.5 0 0 1-20 48.3Z'/%3E%3C/svg%3E")
-    center / contain no-repeat;
-}
-
-.stage .chip {
-  inline-size: calc(var(--basalt-space) * 14);
-  block-size: calc(var(--basalt-space) * 14);
 }
 
 .title {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(var(--basalt-space) * 3);
+  gap: calc(var(--basalt-space) * 4);
   margin: 0;
-  max-inline-size: 60rem;
   font-family: var(--basalt-font-sans);
-  font-size: var(--text-headline);
+  font-weight: var(--basalt-weight-strong);
+  letter-spacing: var(--basalt-tracking-head);
+  color: var(--basalt-ink);
+}
+
+/* The wordmark: Free-Planning-Poker.com on one line, the chip at its start. */
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 2);
+  margin: 0;
+  font-family: var(--basalt-font-sans);
+  font-size: var(--text-title);
+  line-height: var(--basalt-text-display-lh);
+  font-weight: var(--basalt-weight-strong);
+  letter-spacing: var(--basalt-tracking-head);
+  white-space: nowrap;
+  color: var(--basalt-ink);
+}
+
+.chip {
+  flex: none;
+  inline-size: 1.1em;
+  block-size: 1.1em;
+  background: var(--basalt-ink);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M202.2 200.8a103.8 103.8 0 0 0 0-145.6 2.3 2.3 0 0 0-.7-.7 2.3 2.3 0 0 0-.7-.7 103.8 103.8 0 0 0-145.6 0 2.3 2.3 0 0 0-.7.7 2.3 2.3 0 0 0-.7.7 103.8 103.8 0 0 0 0 145.6l.7.7a2.3 2.3 0 0 0 .7.7 103.8 103.8 0 0 0 145.6 0 2.3 2.3 0 0 0 .7-.7 2.3 2.3 0 0 0 .7-.7ZM40.4 136h24.1a63.6 63.6 0 0 0 13 31.2l-17.1 17.1a87.5 87.5 0 0 1-20-48.3Zm20-64.3 17.1 17.1a63.6 63.6 0 0 0-13 31.2H40.4a87.5 87.5 0 0 1 20-48.3ZM215.6 120h-24.1a63.6 63.6 0 0 0-13-31.2l17.1-17.1a87.5 87.5 0 0 1 20 48.3Zm-48.4-42.5a63.6 63.6 0 0 0-31.2-13V40.4a87.5 87.5 0 0 1 48.3 20Zm-47.2-13a63.6 63.6 0 0 0-31.2 13L71.7 60.4a87.5 87.5 0 0 1 48.3-20Zm-31.2 114a63.6 63.6 0 0 0 31.2 13v24.1a87.5 87.5 0 0 1-48.3-20Zm47.2 13a63.6 63.6 0 0 0 31.2-13l17.1 17.1a87.5 87.5 0 0 1-48.3 20Zm42.5-24.3a63.6 63.6 0 0 0 13-31.2h24.1a87.5 87.5 0 0 1-20 48.3Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.line {
+  max-inline-size: 60rem;
+  margin: 0;
+  font-size: var(--basalt-text-display);
   line-height: var(--basalt-text-display-lh);
   font-weight: var(--basalt-weight-strong);
   letter-spacing: var(--basalt-tracking-head);
@@ -248,168 +262,148 @@
   text-wrap: balance;
 }
 
-/* The highlighted word, dealt on a card: the raised surface, an ink edge, the word in the brand's ink. */
-.word {
-  display: inline-block;
-  padding: 0 calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 1);
-  border: calc(var(--basalt-space) * 1) solid var(--basalt-ink);
-  border-radius: var(--basalt-radius-card);
-  background: var(--basalt-raised);
-  box-shadow: var(--basalt-shadow-overlay);
-  color: var(--basalt-brand);
-  rotate: -3deg;
-}
-
 .lead {
   margin: 0;
-  max-inline-size: 42rem;
+  max-inline-size: 40rem;
   font-size: var(--basalt-text-lg);
   line-height: var(--basalt-text-lg-lh);
   color: var(--basalt-ink-muted);
   text-wrap: balance;
 }
 
-.ways {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: calc(var(--basalt-space) * 3);
-}
-
-.icon,
-.down {
-  inline-size: calc(var(--basalt-space) * 4);
-  block-size: calc(var(--basalt-space) * 4);
-}
-
-.down {
-  rotate: 90deg;
-}
-
-.pill {
-  margin: 0;
-  padding: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 3);
-  border-radius: var(--basalt-radius-chip);
-  background: var(--basalt-raised);
-  font-size: var(--basalt-text-sm);
-  color: var(--basalt-ink-muted);
-}
-
-/* The pill and the pause control share a row. The control is a checkbox inside its label, so it works with no
-   script; it is hidden where nothing moves. */
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 3);
-}
-
-.pause {
-  gap: calc(var(--basalt-space) * 2);
-  cursor: pointer;
-
-  &:has(:focus-visible) {
-    outline: 2px solid var(--basalt-ink);
-    outline-offset: 2px;
-  }
-}
-
-.pauseBox {
-  inline-size: calc(var(--basalt-space) * 4);
-  block-size: calc(var(--basalt-space) * 4);
-  margin: 0;
-  accent-color: var(--basalt-ink);
-}
-
-/* The table stands on the skyline: its top half in the band, its foot on the page. */
+/* The demo stands on the rail: its top in the band, its foot on the page; a tag on its edge says it plays. */
 .shelf {
   overflow-x: clip;
+  padding-inline: calc(var(--basalt-space) * 3);
 }
 
-.ground {
+.frame {
   position: relative;
-  display: grid;
-  justify-items: center;
-  gap: calc(var(--basalt-space) * 3);
   inline-size: 100%;
-  max-inline-size: 64rem;
+  max-inline-size: 81rem;
   margin: calc(var(--basalt-space) * -28) auto 0;
-  padding-inline: calc(var(--basalt-space) * 4);
+  padding: calc(var(--basalt-space) * 4);
+  border: calc(var(--basalt-space) * 1) solid var(--basalt-ink);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-raised);
+  box-shadow: var(--basalt-shadow-overlay);
+  text-align: start;
   scroll-margin-block-start: calc(var(--basalt-space) * 20);
 }
 
-.table {
-  inline-size: 100%;
-  border-radius: var(--basalt-radius-card);
-  box-shadow: var(--basalt-shadow-overlay);
-  text-align: start;
-}
-
-/* A speech bubble with its tail, in the page's raised surface. On a phone only the turn shows, under the table. */
-.bubble {
-  position: relative;
+.tag {
+  position: absolute;
   z-index: 1;
-  margin: 0;
-  padding: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 4);
+  inset-block-start: calc(var(--basalt-space) * -5);
+  inset-inline-start: calc(var(--basalt-space) * 6);
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 2);
+  padding: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 3);
   border: calc(var(--basalt-space) * 0.5) solid var(--basalt-ink);
-  border-radius: var(--basalt-radius-card);
+  border-radius: var(--basalt-radius-chip);
   background: var(--basalt-raised);
-  box-shadow: var(--basalt-shadow-overlay);
-  font-size: var(--basalt-text-md);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
   font-weight: var(--basalt-weight-strong);
   color: var(--basalt-ink);
+  rotate: -2deg;
 
-  &::after {
+  &::before {
     content: '';
-    position: absolute;
-    inset-block-end: calc(var(--basalt-space) * -2);
-    inset-inline-start: calc(var(--basalt-space) * 6);
-    inline-size: calc(var(--basalt-space) * 3.5);
-    block-size: calc(var(--basalt-space) * 3.5);
-    border-block-end: calc(var(--basalt-space) * 0.5) solid var(--basalt-ink);
-    border-inline-end: calc(var(--basalt-space) * 0.5) solid var(--basalt-ink);
-    background: var(--basalt-raised);
-    rotate: 45deg;
+    inline-size: calc(var(--basalt-space) * 2);
+    block-size: calc(var(--basalt-space) * 2);
+    border-radius: 50%;
+    background: var(--basalt-ink);
   }
 }
 
-.bubble[data-bubble='voted'] {
-  display: none;
-}
-
-/*
- * The bubbles tell the table of the HTML: the bots' cards down, waiting for the visitor's. They hold only until the
- * visitor reaches the table: Astro drops the island's ssr attribute when it wakes (client:interaction, on the first
- * pointer, focus or touch), and every move follows that, so from then on the table and its own line speak. Hidden,
- * not removed, so the phone's table does not move up.
- */
-.ground:has(astro-island:not([ssr])) .bubble {
-  visibility: hidden;
-}
-
-.bubble[data-bubble='turn'] {
-  order: -1;
-}
-
-/* The bento: what the room does, one claim a tile, each with a picture drawn in HTML and CSS. */
-.features {
+/* A section: a centred head over its cards. */
+.section {
   inline-size: 100%;
-  max-inline-size: 72rem;
+  max-inline-size: 76rem;
   margin-inline: auto;
-  padding: calc(var(--basalt-space) * 20) calc(var(--basalt-space) * 4)
-    calc(var(--basalt-space) * 16);
+  padding: calc(var(--basalt-space) * 24) calc(var(--basalt-space) * 4) 0;
+  scroll-margin-block-start: calc(var(--basalt-space) * 16);
 }
 
-.h2 {
-  margin: 0 0 calc(var(--basalt-space) * 8);
+.head {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--basalt-space) * 3);
+  margin-block-end: calc(var(--basalt-space) * 10);
+  text-align: center;
+}
+
+.head h2,
+.copy h2,
+.openHead h2 {
+  margin: 0;
   font-family: var(--basalt-font-sans);
-  font-size: var(--text-title);
+  font-size: var(--basalt-text-display);
   line-height: var(--basalt-text-display-lh);
   font-weight: var(--basalt-weight-strong);
   letter-spacing: var(--basalt-tracking-head);
   color: var(--basalt-ink);
-  text-align: center;
+  text-wrap: balance;
+}
+
+.head p,
+.copy > p,
+.openHead > p {
+  margin: 0;
+  max-inline-size: 38rem;
+  font-size: var(--basalt-text-lg);
+  line-height: var(--basalt-text-lg-lh);
+  color: var(--basalt-ink-muted);
+  text-wrap: balance;
+}
+
+/*
+ * A card of the page: the surface, a heavier lower edge like a card on a stack, and its value in two corners, the
+ * second turned as on a playing card. Read out as nothing: the value is a picture.
+ */
+.bento > article,
+.flow > article,
+.copy,
+.open {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 2);
+  padding: calc(var(--basalt-space) * 10) calc(var(--basalt-space) * 6)
+    calc(var(--basalt-space) * 6);
+  border: 1px solid var(--basalt-hairline);
+  border-block-end-width: calc(var(--basalt-space) * 1);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-surface);
+}
+
+.bento > article::before,
+.flow > article::before,
+.copy::before,
+.open::before,
+.bento > article::after,
+.flow > article::after,
+.copy::after,
+.open::after {
+  content: attr(data-card) / '';
+  position: absolute;
+  inset-block-start: calc(var(--basalt-space) * 3);
+  inset-inline-start: calc(var(--basalt-space) * 4);
+  font-family: var(--basalt-font-mono);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  font-weight: var(--basalt-weight-strong);
+  color: var(--basalt-ink-faint);
+}
+
+.bento > article::after,
+.flow > article::after,
+.copy::after,
+.open::after {
+  inset: auto calc(var(--basalt-space) * 4) calc(var(--basalt-space) * 2) auto;
+  rotate: 180deg;
 }
 
 .bento {
@@ -417,187 +411,572 @@
   grid-auto-flow: dense;
   grid-template-columns: minmax(0, 1fr);
   gap: calc(var(--basalt-space) * 4);
+}
 
-  & article {
-    display: flex;
-    flex-direction: column;
-    gap: calc(var(--basalt-space) * 1.5);
-    padding: calc(var(--basalt-space) * 5);
+.bento h3,
+.flow h3 {
+  margin: 0;
+  font-size: var(--basalt-text-lg);
+  line-height: var(--basalt-text-lg-lh);
+  font-weight: var(--basalt-weight-strong);
+  color: var(--basalt-ink);
+}
+
+.bento > article > p,
+.flow > article > p {
+  margin: 0;
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-muted);
+}
+
+/* Each tile's picture fills what its words leave, on the page's canvas, so tiles of a row line up their words. */
+.bento > article > :first-child,
+.flow > article > :first-child {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  gap: calc(var(--basalt-space) * 2);
+  min-block-size: calc(var(--basalt-space) * 36);
+  margin: 0 0 calc(var(--basalt-space) * 4);
+  padding: calc(var(--basalt-space) * 5);
+  border-radius: var(--basalt-radius-ctrl);
+  background: var(--basalt-canvas);
+  list-style: none;
+}
+
+[data-tile='topics'] > ol,
+[data-tile='decks'] > ul,
+.flow > article > :first-child {
+  flex-wrap: nowrap;
+}
+
+.bento > article > .picture {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  min-block-size: calc(var(--basalt-space) * 60);
+  padding: calc(var(--basalt-space) * 3);
+}
+
+/* The room's address, as a browser's bar shows it. */
+.address {
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 1);
+  font-family: var(--basalt-font-mono);
+  font-size: var(--basalt-text-lg);
+  line-height: var(--basalt-text-lg-lh);
+  color: var(--basalt-ink-faint);
+  overflow-wrap: anywhere;
+
+  & span:last-child {
+    padding: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 4);
     border: 1px solid var(--basalt-hairline);
-    border-block-end-width: calc(var(--basalt-space) * 1);
-    border-radius: var(--basalt-radius-card);
+    border-radius: var(--basalt-radius-chip);
     background: var(--basalt-surface);
-  }
-
-  & h3 {
-    margin: 0;
-    font-size: var(--basalt-text-md);
-    line-height: var(--basalt-text-md-lh);
-    font-weight: var(--basalt-weight-strong);
-    color: var(--basalt-ink);
-  }
-
-  & p {
-    margin: 0;
-    font-size: var(--basalt-text-sm);
-    line-height: var(--basalt-text-sm-lh);
     color: var(--basalt-ink-muted);
   }
 
-  & article > a {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: calc(var(--basalt-space) * 10);
-    font-size: var(--basalt-text-sm);
+  & b {
     color: var(--basalt-ink);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
   }
 }
 
-.picture {
+/* A small playing card: the decks, the summary's values, the seats. */
+[data-tile='decks'] b,
+.flow b,
+.seats i,
+.felt i {
   display: grid;
   place-items: center;
-  flex: 1;
-  min-block-size: calc(var(--basalt-space) * 28);
-  margin-block-end: calc(var(--basalt-space) * 3);
+  min-inline-size: calc(var(--basalt-space) * 10);
+  block-size: calc(var(--basalt-space) * 13);
+  padding-inline: calc(var(--basalt-space) * 2);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-ctrl);
+  background: var(--basalt-raised);
+  box-shadow: var(--basalt-shadow-raised);
+  font-family: var(--basalt-font-mono);
+  font-size: var(--basalt-text-md);
+  font-weight: var(--basalt-weight-strong);
+  color: var(--basalt-ink);
+}
 
-  & code {
+[data-tile='decks'] ul {
+  flex-direction: column;
+  align-items: stretch;
+  gap: calc(var(--basalt-space) * 3);
+
+  & li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--basalt-space) * 1.5);
+  }
+
+  & span {
+    flex-basis: 100%;
+    font-size: var(--basalt-text-md);
+    color: var(--basalt-ink-muted);
+  }
+}
+
+[data-tile='topics'] ol,
+.flow ol {
+  flex-direction: column;
+  align-items: stretch;
+  font-size: var(--basalt-text-md);
+  color: var(--basalt-ink);
+
+  & li {
+    display: flex;
+    gap: calc(var(--basalt-space) * 2);
     padding: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 3);
     border: 1px solid var(--basalt-hairline);
     border-radius: var(--basalt-radius-ctrl);
     background: var(--basalt-surface);
-    font-family: var(--basalt-font-mono);
-    font-size: var(--basalt-text-sm);
-    color: var(--basalt-ink);
-    overflow-wrap: anywhere;
   }
 
-  & b {
-    font-family: var(--basalt-font-sans);
-    font-size: var(--text-masthead);
-    line-height: var(--basalt-text-display-lh);
-    font-weight: var(--basalt-weight-strong);
-    color: var(--basalt-ink);
-  }
-}
-
-.glyph {
-  inline-size: calc(var(--basalt-space) * 12);
-  block-size: calc(var(--basalt-space) * 12);
-  color: var(--basalt-ink-muted);
-}
-
-.chipTile {
-  inline-size: calc(var(--basalt-space) * 16);
-  block-size: calc(var(--basalt-space) * 16);
-}
-
-/* The deck's fan: five cards turned out from one corner. */
-.fan {
-  display: flex;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  & li {
-    display: grid;
-    place-items: center;
-    inline-size: calc(var(--basalt-space) * 11);
-    block-size: calc(var(--basalt-space) * 16);
-    margin-inline-start: calc(var(--basalt-space) * -3);
-    border: 1px solid var(--basalt-hairline);
-    border-radius: var(--basalt-radius-ctrl);
-    background: var(--basalt-raised);
-    box-shadow: var(--basalt-shadow-raised);
-    font-family: var(--basalt-font-mono);
-    font-weight: var(--basalt-weight-strong);
-    color: var(--basalt-ink);
-    rotate: calc((var(--i) - 2) * 9deg);
-    transform-origin: 50% 120%;
-  }
-  & li:nth-child(1) {
-    --i: 0;
-  }
-  & li:nth-child(2) {
-    --i: 1;
-  }
-  & li:nth-child(3) {
-    --i: 2;
-  }
-  & li:nth-child(4) {
-    --i: 3;
-  }
-  & li:nth-child(5) {
-    --i: 4;
-  }
-}
-
-.list {
-  display: grid;
-  gap: calc(var(--basalt-space) * 1.5);
-  inline-size: 100%;
-  margin: 0;
-  padding: calc(var(--basalt-space) * 3);
-  list-style: none;
-  font-size: var(--basalt-text-sm);
-  color: var(--basalt-ink-muted);
-  text-align: start;
-
-  & li {
-    padding: calc(var(--basalt-space) * 1.5) calc(var(--basalt-space) * 3);
-    border: 1px solid var(--basalt-hairline);
-    border-radius: var(--basalt-radius-ctrl);
-    background: var(--basalt-surface);
-  }
   & span {
     font-family: var(--basalt-font-mono);
     color: var(--basalt-ink-faint);
   }
 }
 
-.emoji,
-.names {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: calc(var(--basalt-space) * 2);
-  margin: 0;
-  padding: calc(var(--basalt-space) * 3);
-  list-style: none;
+/* The topic a round takes when it has none. */
+[data-tile='topics'] li:last-child {
+  border-style: dashed;
+  color: var(--basalt-ink-faint);
 }
 
-.emoji li {
+[data-tile='reactions'] li {
   display: grid;
   place-items: center;
-  inline-size: calc(var(--basalt-space) * 11);
-  block-size: calc(var(--basalt-space) * 11);
+  inline-size: calc(var(--basalt-space) * 14);
+  block-size: calc(var(--basalt-space) * 14);
   border: 1px solid var(--basalt-hairline);
   border-radius: 50%;
   background: var(--basalt-surface);
-  font-size: var(--basalt-text-lg);
+  font-size: var(--basalt-text-display);
+  line-height: var(--basalt-text-display-lh);
 }
 
-.names {
-  gap: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 5);
+.lock {
+  flex-direction: column;
+  font-size: var(--basalt-text-sm);
+  color: var(--basalt-ink-muted);
+
+  & code {
+    padding: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 4);
+    border: 1px solid var(--basalt-hairline);
+    border-radius: var(--basalt-radius-ctrl);
+    background: var(--basalt-surface);
+    font-family: var(--basalt-font-mono);
+    font-size: var(--basalt-text-display);
+    line-height: var(--basalt-text-display-lh);
+    color: var(--basalt-ink);
+  }
+}
+
+/* Three players' cards down and an empty seat that watches. */
+.seats i,
+.felt i {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--basalt-raised) 0 calc(var(--basalt-space) * 1),
+    var(--basalt-hairline) calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 1.5)
+  );
+}
+
+.seats {
+  & i {
+    inline-size: calc(var(--basalt-space) * 12);
+    block-size: calc(var(--basalt-space) * 17);
+  }
+
+  & i:nth-child(2) {
+    rotate: -4deg;
+  }
+
+  & i:nth-child(3) {
+    rotate: 5deg;
+  }
+
+  & svg {
+    inline-size: calc(var(--basalt-space) * 12);
+    block-size: calc(var(--basalt-space) * 17);
+    padding: calc(var(--basalt-space) * 2.5);
+    border: 1px dashed var(--basalt-ink-faint);
+    border-radius: var(--basalt-radius-ctrl);
+    color: var(--basalt-ink-muted);
+  }
+}
+
+.timer span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: calc(var(--basalt-space) * 32);
+  block-size: calc(var(--basalt-space) * 32);
+  border: calc(var(--basalt-space) * 2) solid var(--basalt-hairline);
+  border-radius: 50%;
+  font-family: var(--basalt-font-mono);
+  font-size: var(--basalt-text-display);
+  line-height: var(--basalt-text-display-lh);
+  font-weight: var(--basalt-weight-strong);
+  color: var(--basalt-ink);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--basalt-space) * -2);
+    border: calc(var(--basalt-space) * 2) solid transparent;
+    border-block-start-color: var(--basalt-ink);
+    border-inline-end-color: var(--basalt-ink);
+    border-radius: 50%;
+  }
+}
+
+[data-tile='languages'] ul {
+  gap: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 4);
   font-size: var(--basalt-text-lg);
+  line-height: var(--basalt-text-lg-lh);
   font-weight: var(--basalt-weight-strong);
   color: var(--basalt-ink);
 }
 
+/* Works on every device: the phone with a live table, and the claim beside it as a card. */
+.devices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--basalt-space) * 8);
+}
+
+.copy {
+  gap: calc(var(--basalt-space) * 4);
+  padding: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 8)
+    calc(var(--basalt-space) * 10);
+}
+
+.copy > .figure {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--basalt-space) * 3);
+  margin: 0;
+  font-size: var(--basalt-text-lg);
+  line-height: var(--basalt-text-lg-lh);
+  color: var(--basalt-ink-muted);
+
+  & b {
+    font-size: var(--text-masthead);
+    line-height: var(--basalt-text-display-lh);
+    font-weight: var(--basalt-weight-strong);
+    letter-spacing: var(--basalt-tracking-head);
+    color: var(--basalt-ink);
+  }
+}
+
+.phone {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  inline-size: 100%;
+  max-inline-size: 24rem;
+}
+
+.phoneRoom {
+  inline-size: 100%;
+  text-align: start;
+}
+
+/* A phone, a tablet and a laptop, each with the table's felt on its screen. */
+.screens {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  gap: calc(var(--basalt-space) * 4);
+  min-block-size: calc(var(--basalt-space) * 36);
+  margin-block: calc(var(--basalt-space) * 2);
+  padding: calc(var(--basalt-space) * 6);
+  border-radius: var(--basalt-radius-ctrl);
+  background: var(--basalt-canvas);
+
+  & i {
+    display: grid;
+    place-items: center;
+    flex-shrink: 1;
+    min-inline-size: 0;
+    inline-size: calc(var(--basalt-space) * 12);
+    block-size: calc(var(--basalt-space) * 22);
+    padding: calc(var(--basalt-space) * 1.5);
+    border: calc(var(--basalt-space) * 1) solid var(--basalt-ink);
+    border-radius: var(--basalt-radius-card);
+    background: var(--basalt-surface);
+  }
+
+  & i:nth-child(2) {
+    inline-size: calc(var(--basalt-space) * 24);
+    block-size: calc(var(--basalt-space) * 30);
+  }
+
+  & i:nth-child(3) {
+    inline-size: calc(var(--basalt-space) * 44);
+    block-size: calc(var(--basalt-space) * 28);
+    border-block-end-width: calc(var(--basalt-space) * 3);
+    border-radius: var(--basalt-radius-ctrl);
+  }
+
+  & i::before {
+    content: '';
+    inline-size: 80%;
+    block-size: 60%;
+    border: calc(var(--basalt-space) * 1) solid var(--basalt-table-rail);
+    border-radius: 9999px;
+    background: var(--basalt-table-felt);
+  }
+}
+
+.copy ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--basalt-space) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    padding: calc(var(--basalt-space) * 1.5) calc(var(--basalt-space) * 3);
+    border: 1px solid var(--basalt-hairline);
+    border-radius: var(--basalt-radius-chip);
+    background: var(--basalt-canvas);
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
+    color: var(--basalt-ink);
+  }
+}
+
+/* Tickets in, estimates out: the backlog, the table, the summary. */
+.flow {
+  display: grid;
+  gap: calc(var(--basalt-space) * 4);
+}
+
+.felt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--basalt-space) * 2);
+  justify-self: center;
+  inline-size: calc(var(--basalt-space) * 44);
+  block-size: calc(var(--basalt-space) * 24);
+  border: calc(var(--basalt-space) * 2) solid var(--basalt-table-rail);
+  border-radius: 9999px;
+  background: var(--basalt-table-felt);
+
+  & i {
+    min-inline-size: calc(var(--basalt-space) * 7);
+    block-size: calc(var(--basalt-space) * 10);
+  }
+}
+
+.flow > article > :first-child {
+  align-items: stretch;
+}
+
+.flow li b {
+  block-size: calc(var(--basalt-space) * 9);
+}
+
+.flow ul {
+  flex-direction: column;
+  align-items: stretch;
+
+  & li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--basalt-space) * 3);
+    padding: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 2)
+      calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 3);
+    border: 1px solid var(--basalt-hairline);
+    border-radius: var(--basalt-radius-ctrl);
+    background: var(--basalt-surface);
+    font-family: var(--basalt-font-mono);
+    font-size: var(--basalt-text-sm);
+    color: var(--basalt-ink-muted);
+  }
+}
+
+.formats {
+  display: flex;
+  gap: calc(var(--basalt-space) * 2);
+  margin: 0;
+
+  & span {
+    padding: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 3);
+    border: 1px solid var(--basalt-hairline);
+    border-radius: var(--basalt-radius-chip);
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
+    color: var(--basalt-ink);
+  }
+}
+
+.planned {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 3);
+  margin: calc(var(--basalt-space) * 6) 0 0;
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-muted);
+  text-align: center;
+
+  /* Dashed: not built yet. */
+  & span {
+    padding: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 3);
+    border: 1px dashed var(--basalt-ink-faint);
+    border-radius: var(--basalt-radius-chip);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+  }
+}
+
+/* Open source and privacy: one large card, the clone line and the ways to read on, then six promises. */
+.open {
+  display: grid;
+  gap: calc(var(--basalt-space) * 8);
+  padding: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 6)
+    calc(var(--basalt-space) * 8);
+  border: calc(var(--basalt-space) * 1) solid var(--basalt-ink);
+  border-block-end-width: calc(var(--basalt-space) * 2);
+  background: var(--basalt-raised);
+}
+
+.openHead {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--basalt-space) * 4);
+}
+
+.clone {
+  margin: 0;
+  padding: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 4);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-ctrl);
+  background: var(--basalt-canvas);
+  font-family: var(--basalt-font-mono);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+
+  &::before {
+    content: '$ ' / '';
+    color: var(--basalt-ink-faint);
+  }
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--basalt-space) * 2);
+}
+
+.promises {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--basalt-space) * 3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 calc(var(--basalt-space) * 3);
+    padding: calc(var(--basalt-space) * 4);
+    border: 1px solid var(--basalt-hairline);
+    border-radius: var(--basalt-radius-ctrl);
+    background: var(--basalt-surface);
+  }
+
+  & svg {
+    grid-row: span 2;
+    inline-size: calc(var(--basalt-space) * 6);
+    block-size: calc(var(--basalt-space) * 6);
+    color: var(--basalt-ink);
+  }
+
+  & b {
+    font-size: var(--basalt-text-md);
+    line-height: var(--basalt-text-md-lh);
+    color: var(--basalt-ink);
+  }
+
+  & span {
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
+    color: var(--basalt-ink-muted);
+  }
+}
+
+/* The close: the wordmark again, the last word and the action, under the same sky. */
+.close {
+  margin-block-start: calc(var(--basalt-space) * 24);
+  padding-block: calc(var(--basalt-space) * 20);
+}
+
+.screens i:nth-child(2) {
+  display: none;
+}
+
+@container (width >= 30rem) {
+  .mark {
+    font-size: var(--basalt-text-display);
+  }
+  .screens i:nth-child(2) {
+    display: grid;
+  }
+}
+
 @container (width >= 48rem) {
-  .bento {
+  .mark {
+    font-size: var(--text-hero);
+  }
+  .line {
+    font-size: var(--text-headline);
+  }
+  .bento,
+  .promises {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .bento article[data-tile='link'],
-  .bento article[data-tile='free'] {
+  .bento > [data-tile='result'],
+  .bento > [data-tile='link'],
+  .bento > [data-tile='decks'] {
     grid-column: span 2;
+  }
+  .devices {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .phone {
+    inline-size: 24rem;
   }
 }
 
 @container (width >= 64rem) {
   .band {
-    padding-block: calc(var(--basalt-space) * 14) calc(var(--basalt-space) * 44);
+    padding-block: calc(var(--basalt-space) * 16) calc(var(--basalt-space) * 48);
+  }
+  .close {
+    padding-block: calc(var(--basalt-space) * 24);
   }
   .cards {
     display: block;
@@ -618,67 +997,64 @@
   .stacks li:nth-child(n + 3) {
     display: block;
   }
-  .stage .chip {
-    position: absolute;
-    inset-block-start: calc(var(--basalt-space) * 6);
-    inset-inline-start: calc(var(--basalt-space) * 4);
-    inline-size: calc(var(--basalt-space) * 36);
-    block-size: calc(var(--basalt-space) * 36);
-  }
-  .title {
+  .mark {
     font-size: var(--text-masthead);
   }
-  .ground {
-    grid-template-columns: minmax(0, 1fr);
+  .frame {
     margin-block-start: calc(var(--basalt-space) * -40);
-  }
-  .bubble {
-    position: absolute;
-  }
-  .bubble[data-bubble='voted'] {
-    display: block;
-    inset-block-start: calc(var(--basalt-space) * -8);
-    inset-inline-start: calc(var(--basalt-space) * -6);
-    rotate: -3deg;
-  }
-  .bubble[data-bubble='turn'] {
-    inset-block-end: calc(var(--basalt-space) * 28);
-    inset-inline-end: calc(var(--basalt-space) * -10);
-    rotate: 3deg;
   }
   .bento {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  .bento article {
+  [data-tile='decks'] span {
+    flex-basis: auto;
+    min-inline-size: calc(var(--basalt-space) * 28);
+  }
+  .bento > article {
     grid-column: span 2;
   }
-  .bento article[data-tile='link'],
-  .bento article[data-tile='topics'] {
-    grid-column: span 4;
+  .bento > [data-tile='result'] {
+    grid-column: span 3;
+    grid-row: span 2;
   }
-  .bento article[data-tile='free'] {
-    grid-column: span 6;
+  .bento > [data-tile='link'],
+  .bento > [data-tile='decks'] {
+    grid-column: span 3;
+  }
+  .flow {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .felt {
+    align-self: center;
+    inline-size: calc(var(--basalt-space) * 28);
+    block-size: calc(var(--basalt-space) * 44);
+    flex-direction: column;
+  }
+  .open {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    padding: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 10)
+      calc(var(--basalt-space) * 10);
+  }
+  .promises {
+    align-content: center;
   }
 }
 
-/* Motion: the cards deal into the sky and then float, the stars twinkle, the word lands on its card, the bubbles pop in
-   once the table has arrived. The chip spins in and then turns like a dealt chip. */
+/* Motion. The cards deal into the sky and float once; the chip spins in under the wordmark and turns once more; the
+   demo rises onto the rail; a card of the page is dealt in as it scrolls into view; a tile lifts a little under the
+   pointer. */
 
 @keyframes spin-in {
   from {
     opacity: 0;
-    rotate: -120deg;
-    scale: 0.8;
+    rotate: -180deg;
+    scale: 0.6;
   }
 }
 
 @keyframes turn {
-  0%,
-  55% {
-    rotate: 0deg;
-  }
-  85%,
-  100% {
+  to {
     rotate: 360deg;
   }
 }
@@ -692,35 +1068,9 @@
 }
 
 @keyframes float {
-  0%,
-  100% {
-    translate: 0 0;
-    rotate: var(--tilt, 0deg);
-  }
   50% {
     translate: 0 calc(var(--basalt-space) * -4);
     rotate: calc(var(--tilt, 0deg) + 6deg);
-  }
-}
-
-@keyframes twinkle {
-  50% {
-    opacity: 0.35;
-  }
-}
-
-@keyframes land {
-  from {
-    rotate: -18deg;
-    scale: 1.4;
-    opacity: 0;
-  }
-}
-
-@keyframes pop {
-  from {
-    scale: 0.4;
-    opacity: 0;
   }
 }
 
@@ -731,53 +1081,51 @@
   }
 }
 
+@keyframes dealt {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--basalt-space) * 10);
+    rotate: -2deg;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .chip {
     animation:
       spin-in calc(var(--basalt-dur-slow) * 3) var(--basalt-ease-enter) both,
-      turn calc(var(--basalt-dur-slow) * 16) var(--basalt-ease) calc(var(--basalt-dur-slow) * 6)
-        infinite;
+      turn calc(var(--basalt-dur-slow) * 3) var(--basalt-ease) calc(var(--basalt-dur-slow) * 6) both;
   }
   .cards li {
     animation:
       deal calc(var(--basalt-dur-slow) * 2) var(--basalt-ease-enter) both,
-      float calc(var(--basalt-dur-slow) * 14) var(--basalt-ease) calc(var(--basalt-dur-slow) * 2)
-        infinite;
+      float calc(var(--basalt-dur-slow) * 6) var(--basalt-ease) calc(var(--basalt-dur-slow) * 2) 1;
   }
   .cards li:nth-child(2n) {
-    animation-duration: calc(var(--basalt-dur-slow) * 2), calc(var(--basalt-dur-slow) * 18);
+    animation-delay: var(--basalt-dur-base), calc(var(--basalt-dur-slow) * 3);
   }
-  .cards li:nth-child(3n) {
-    animation-duration: calc(var(--basalt-dur-slow) * 2), calc(var(--basalt-dur-slow) * 22);
-  }
-  .sky::after {
-    animation: twinkle calc(var(--basalt-dur-slow) * 12) var(--basalt-ease) infinite;
-  }
-  .word {
-    animation: land calc(var(--basalt-dur-slow) * 2) var(--basalt-ease-enter)
-      calc(var(--basalt-dur-slow) * 1.5) both;
-  }
-  .table {
-    animation: rise calc(var(--basalt-dur-slow) * 3) var(--basalt-ease-enter)
-      calc(var(--basalt-dur-slow)) both;
-  }
-  .bubble {
-    animation: pop var(--basalt-dur-slow) var(--basalt-ease-enter) calc(var(--basalt-dur-slow) * 2)
+  .frame {
+    animation: rise calc(var(--basalt-dur-slow) * 3) var(--basalt-ease-enter) var(--basalt-dur-slow)
       both;
   }
-  .bubble[data-bubble='turn'] {
-    animation-delay: calc(var(--basalt-dur-slow) * 2.5);
+  .bento > article,
+  .flow > article,
+  .copy,
+  .open {
+    transition: translate var(--basalt-dur-base) var(--basalt-ease);
   }
-}
+  .bento > article:hover,
+  .flow > article:hover {
+    translate: 0 calc(var(--basalt-space) * -1);
+  }
 
-/* Paused: every loop stands still where it is. */
-.play:has(.pauseBox:checked) :is(.cards li, .chip),
-.play:has(.pauseBox:checked) .sky::after {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pause {
-    display: none;
+  @supports (animation-timeline: view()) {
+    .bento > article,
+    .flow > article,
+    .copy,
+    .open {
+      animation: dealt var(--basalt-dur-slow) var(--basalt-ease-enter) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
   }
 }
