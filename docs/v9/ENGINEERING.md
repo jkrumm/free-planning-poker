@@ -96,7 +96,7 @@ A rule that can be checked is a check, not a sentence. All of these run in `make
 
 | Check | Enforces |
 |-|-|
-| `scripts/boundaries.ts` over `boundaries.toml` | the dependency arrows of the repo map, `exports` maps, and a class per module (`pure`, `adapter`, `shell`); each rule: `../development.md`, Boundaries. The pattern is software-factory's `scripts/boundaries.ts` and weatherorb's `class-lint` |
+| `scripts/boundaries.ts` over `boundaries.toml` | the dependency arrows of the repo map, `exports` maps, a class per module (`pure`, `adapter`, `shell`), and the 8,000-byte budget of each nested AGENTS.md; each rule: `../development.md`, Boundaries. The pattern is software-factory's `scripts/boundaries.ts` and weatherorb's `class-lint` |
 | oxlint | restricted imports (OpenTelemetry APIs outside `packages/telemetry`, `@fpp/room-client` inside `packages/table`, `elysia` and `@elysia/*` outside `apps/api/src/http` and `apps/api/src/ws`, `effect` and `@effect/*` outside `apps/api/src/app`, `src/db`, `src/jobs` and `infra`, anything under `effect/unstable`), no explicit `any`, the React hook rules, type-only imports, unused code; a second pass over `apps/api` with basalt-server's preset (no `console` outside `src/main.ts` and `scripts/`, no `mock.module`) |
 | `basalt-server doctor` over `apps/api` | no signal handling, OpenTelemetry setup or test helper of its own, `startTelemetry` and the lifecycle in the entry file, Elysia at the version of basalt-server's `versions.json`; an exception is named with its reason in `apps/api/package.json` |
 | Effect lint (`effect-tsgo oxlint`) | Effect's type-aware rules (`effecttsgo/*`: floating effects, missing context, v3 APIs in a v4 program) from `apps/api` over `src/app`, `src/db`, `src/jobs` and `src/core` |

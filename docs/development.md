@@ -133,6 +133,7 @@ This repository is public, so `scripts/public-scan.ts` (a step of `make check-fa
 - an import of `@fpp/<x>` only where the table draws the arrow, type-only where it says `types`, and only through `<x>`'s `exports` map; no relative path into another module; no module directory the table does not list
 - a pure file: no `node:*`, `bun` or `bun:*` import, relative imports only to pure files, and no `fetch`, `WebSocket`, timers, `Date.now`, `new Date()`, `performance.now`, `Math.random`, crypto randomness, `process` or `Bun`
 - an adapter: no `process.env`, `Bun.env` or `import.meta.env`
+- a nested `AGENTS.md` at most 8,000 bytes; the three over it today keep their size as a ceiling (`NESTED_AGENTS_OVER_BUDGET`, trimmed by their own rows)
 - `elysia` and `@elysia/*` only in `apps/api/src/http` and `src/ws`; `effect` and `@effect/*` only in `apps/api/src/app`, `src/db`, `src/jobs`, `apps/api/test` and `infra`; `effect/unstable` nowhere
 
 Test files are exempt from the class rules, not from the arrows. `scripts/boundaries.test.ts` plants one violation of each kind. oxlint repeats the Elysia and Effect restrictions so an editor shows them as you type.
