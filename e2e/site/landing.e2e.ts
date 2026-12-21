@@ -204,13 +204,15 @@ test.describe('pause motion', () => {
     await expect(toggle).toHaveText('Resume motion')
     // basalt's data-motion="reduced" sets every duration to zero: the loops end on their resting frame.
     await expect(loop).toHaveCSS('animation-name', 'none')
-    // The demo that runs by itself rests too.
+    // The demo stops running by itself.
     await expect(game(page)).not.toHaveAttribute('data-auto', '')
     await toggle.click()
     await expect(page.locator('main')).not.toHaveAttribute('data-motion', 'reduced')
     await expect(toggle).toHaveAttribute('aria-pressed', 'false')
     await expect(loop).not.toHaveCSS('animation-name', 'none')
-    await expect(game(page)).toHaveAttribute('data-auto', '')
+    // The pause handed the demo over, as a reach does: it waits for the visitor's card from now on.
+    await expect(game(page)).not.toHaveAttribute('data-auto', '')
+    await expect(game(page)).toHaveAttribute('data-step', 'voting')
   })
 
   test('with reduced motion there is nothing to pause, and no control', async ({ page }) => {

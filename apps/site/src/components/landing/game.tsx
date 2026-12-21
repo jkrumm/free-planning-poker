@@ -153,10 +153,12 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
     }
   }, [])
 
-  // Awake, a game handed `auto` starts playing by itself, unless the reader asked for reduced motion.
+  // Awake, a game handed `auto` starts playing by itself, unless the reader asked for reduced motion or paused the page.
   useEffect(() => {
     if (auto === undefined || modeRef.current !== 'wait') return
-    const next = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'own' : 'auto'
+    const paused = root.current?.closest('main')?.getAttribute('data-motion') === 'reduced'
+    const next =
+      paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'own' : 'auto'
     modeRef.current = next
     setMode(next)
   }, [auto])
@@ -184,10 +186,8 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
   // their cards down, none is left to play.
   const opening = round.state === 'voting' ? round.id : null
   const again = round.attempt > 1
-  // A demo that runs by itself and is paused (reduced motion or the pause control) holds its bots too.
-  const paused = mode === 'auto' && still
   useEffect(() => {
-    if (opening === null || paused) return
+    if (opening === null) return
     const timers = topic.bots
       .filter((bot) => bot.lean === null && !current.current.cards.has(bot.seat))
       .map((bot) =>
@@ -199,13 +199,13 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
     return () => {
       for (const timer of timers) clearTimeout(timer)
     }
-  }, [opening, again, paused, topic, tell])
+  }, [opening, again, topic, tell])
 
   // A bot that leans waits for the visitor's card and votes near it (dealer.ts, `answer`); on a vote again it meets it.
   const mine = opening === null ? undefined : deal.cards.get(self)?.label
   useEffect(() => {
     const pick = current.current.cards.get(self)
-    if (opening === null || paused || mine === undefined || pick === undefined) return
+    if (opening === null || mine === undefined || pick === undefined) return
     const deck = currentRound(current.current.view).deck
     const timers = topic.bots
       .filter((bot) => bot.lean !== null && !current.current.cards.has(bot.seat))
@@ -218,7 +218,7 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
     return () => {
       for (const timer of timers) clearTimeout(timer)
     }
-  }, [opening, again, paused, mine, self, topic, tell])
+  }, [opening, again, mine, self, topic, tell])
 
   // The countdown runs on the room's clock: tick while it counts, and let it run out.
   const endsAt = round.state === 'voting' ? (round.countdown?.endsAt ?? null) : null
@@ -308,6 +308,18 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
     },
     [takeOver],
   )
+  // The page's pause control (data-motion="reduced" on <main>, WCAG 2.2.2) hands the demo over as a reach does: it stops
+  // playing by itself for good, and nothing on the table moves until the visitor does.
+  useEffect(() => {
+    const main = root.current?.closest('main') ?? null
+    if (auto === undefined || main === null) return
+    const pause = () => {
+      if (main.getAttribute('data-motion') === 'reduced') takeOver(false)
+    }
+    const observer = new MutationObserver(pause)
+    observer.observe(main, { attributes: true, attributeFilter: ['data-motion'] })
+    return () => observer.disconnect()
+  }, [auto, takeOver])
 
   const onIntent = useCallback(
     (intent: Intent) => {
