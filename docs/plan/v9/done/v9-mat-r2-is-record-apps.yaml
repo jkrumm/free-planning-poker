@@ -3,6 +3,8 @@ kind: chore
 seat:
   role: light
   moveUp: true
+issue: 8945
+outcome: done
 facts:
   why: |-
     The row v9-mat-is-record-once met its target (`rg -n 'const isRecord' packages` prints one line) and left four copies in apps: apps/api/src/app/history.ts:28, apps/room/src/features/summary/summary-api.ts:24, apps/room/src/features/insights/insights.rules.ts:41 and apps/site/src/components/landing/ways.ts:78. The maturation review (docs/archive/2026-12-maturation/review.md, row 10) counts 5 definitions in the whole tree (10 at the baseline).
