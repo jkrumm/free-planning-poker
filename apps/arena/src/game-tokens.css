@@ -1,26 +1,13 @@
 /*
- * The table's own tokens (`--fpp-*`), derived from basalt-ui's (`--basalt-*`, apps/arena/src/tokens.css, generated). Felt, rail,
- * card face, card back and glow are this repo's; the theme is the `data-theme` of the page, which the gallery sets from its
- * selection. An entry uses these variables only: the scorecard's colour rule.
+ * The table's own tokens (`--fpp-*`), aliases of the room's table tokens (`--basalt-table-*`, apps/arena/src/basalt.tokens.css,
+ * generated from apps/room/src/basalt.tokens.ts, where the colours are authored once). The page's `data-theme` selects
+ * the scheme and those tokens follow it, so this file writes no colour and no scheme selector. An entry uses these
+ * variables only: the scorecard's colour rule.
  */
-/* stylelint-disable-next-line selector-disallowed-list -- the arena sets the scheme per page from its selection, and the table tokens follow it */
-:root[data-theme='light'] {
-  /* stylelint-disable-next-line color-no-hex -- the table's own felt colour, the one authored colour of the arena */
-  --fpp-felt: #2f6b4f;
-  /* stylelint-disable-next-line color-no-hex -- the table's own rail colour, a quiet walnut beside the felt */
-  --fpp-rail: #8a6950;
-  --fpp-card-face: var(--basalt-inset);
-  --fpp-card-back: color-mix(in srgb, var(--basalt-brand-fill) 44%, var(--basalt-ink));
-  --fpp-glow: color-mix(in srgb, var(--basalt-on-brand) 34%, transparent);
-}
-
-/* stylelint-disable-next-line selector-disallowed-list -- the arena sets the scheme per page from its selection, and the table tokens follow it */
-:root[data-theme='dark'] {
-  /* stylelint-disable-next-line color-no-hex -- the table's own felt colour, the one authored colour of the arena */
-  --fpp-felt: #1f4a37;
-  /* stylelint-disable-next-line color-no-hex -- the table's own rail colour, a quiet walnut beside the felt */
-  --fpp-rail: #5f4838;
-  --fpp-card-face: var(--basalt-raised);
-  --fpp-card-back: color-mix(in srgb, var(--basalt-brand-fill) 52%, var(--basalt-canvas));
-  --fpp-glow: color-mix(in srgb, var(--basalt-on-brand) 22%, transparent);
+:root {
+  --fpp-felt: var(--basalt-table-felt);
+  --fpp-rail: var(--basalt-table-rail);
+  --fpp-card-face: var(--basalt-table-cardFace);
+  --fpp-card-back: var(--basalt-table-cardBack);
+  --fpp-glow: var(--basalt-table-glow);
 }
