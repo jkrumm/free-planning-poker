@@ -11,6 +11,21 @@ const { anywhere, found } = await import('../../test/helpers.ts')
 beforeAll(registerDom)
 afterAll(unregisterDom)
 
+/** The palette's rows: its dialog is a chunk basalt-ui loads on the first opening, later than the click on a busy host. */
+// Outside `act`: inside it React holds the chunk's render back until the callback ends.
+const paletteDrawn = () =>
+  new Promise<void>((resolve) => {
+    const drawn = () =>
+      document.querySelector('[role="dialog"]')?.textContent?.includes('Open people') === true
+    if (drawn()) return resolve()
+    const observer = new MutationObserver(() => {
+      if (!drawn()) return
+      observer.disconnect()
+      resolve()
+    })
+    observer.observe(document.body, { childList: true, subtree: true })
+  })
+
 /** Every element with this id in the document: a sheet and the palette render outside the seat's container. */
 const inDocument = (id: string) => document.querySelectorAll(`[data-testid="${id}"]`).length
 
@@ -66,6 +81,7 @@ describe('the room shell and its registry', () => {
       await ann.click(ann.byId('help'))
       const palette = document.querySelector<HTMLElement>('[data-testid="help-shortcuts"]')
       if (palette !== null) await ann.click(palette)
+      await paletteDrawn()
       shown.command = document.body.textContent?.includes('Ping the sample') ?? false
       await ben.click(
         ben.allById('kick').find((button) => button.closest('[data-self="false"]') !== null)!,
