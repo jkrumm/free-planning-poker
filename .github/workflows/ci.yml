@@ -110,12 +110,24 @@ jobs:
           # The interface harness has its own job (ui), on the architecture its baselines are rendered on.
           SKIP_UI: '1'
 
-  # make site: builds apps/site for production and beta, holds each page's JavaScript to its size budget (make size-site),
-  # then tests the output (scripts, links, page budgets, the draft rule). Astro runs on Bun (bunx --bun); Node is set up
-  # only for Lighthouse. Runs only when lane site changed.
+  # apps/site in two parts, each on its own runner with its own build, so the job takes the longer part, not the sum.
+  # `browser`: make site builds apps/site for production and beta, holds each page's JavaScript to its size budget (make
+  # size-site) and tests the output (scripts, links, page budgets, the draft rule), then the statistics and landing pages
+  # run in a browser (e2e/site). `lab`: the beta build alone, the one Lighthouse measures, then the lab budgets. Astro
+  # runs on Bun (bunx --bun); Node is set up only for Lighthouse. Runs only when lane site changed.
   site:
     needs: lanes
     if: ${{ !cancelled() && needs.lanes.result == 'success' && needs.lanes.outputs.site == 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: browser
+            build: site
+            test: site-browser
+          - part: lab
+            build: site-beta
+            test: lab-site
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -126,8 +138,8 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
-      - run: make site
-      # The statistics page in a browser (e2e/site). The bundled headless shell, cached per Playwright version.
+      - run: make ${{ matrix.build }}
+      # Both parts run the bundled headless shell, cached per Playwright version; their make target installs it.
       - id: playwright
         run: echo "version=$(jq -r '.devDependencies["@playwright/test"]' e2e/package.json)" >> "$GITHUB_OUTPUT"
       - id: browser
@@ -135,13 +147,12 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: ms-playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-headless-shell
-      - run: make site-browser
-      # The site's lab budgets: Lighthouse CI over the beta build in the same headless shell; it prints LCP, CLS and TBT.
-      # Lighthouse needs Node 22.19 or newer.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      # The site's lab budgets (Lighthouse CI; it prints LCP, CLS and TBT) need Node 22.19 or newer.
+      - if: matrix.part == 'lab'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24.24.0
-      - run: make lab-site
+      - run: make ${{ matrix.test }}
 
   # The interface harness (apps/room/test/ui): the room's screens in Chromium inside the pinned Playwright image, with axe,
   # the overflow check and the screenshot comparison (docs/development.md, Interface tests). On arm64, as the mini renders
