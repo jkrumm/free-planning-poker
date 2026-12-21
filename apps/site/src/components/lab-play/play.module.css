@@ -1,8 +1,9 @@
 /*
- * Lab slot play, tour 3 (page.astro): one page with one motif, the card. The night bands are lit from above in the
- * brand's blue over a faint grid (v1's, quieter); real cards, the value in the middle and in two corners, float in them;
+ * Lab slot play, tour 3 (page.astro): one page with one motif, the card. The night bands carry basalt's mesh-field
+ * light (the brand's blue, drifting) under a faint grid (v1's, quieter); real cards, the value in the middle and in two corners, float in them;
  * chip towers on the rail stand as a result, one block a vote; cards lie round the demo; the bento's tiles light their
- * edge under the pointer (landing/spotlight.tsx) and move a little inside. Every colour is a basalt token (the felt and
+ * edge under the pointer (basalt's border-light, which its site script follows through data-basalt-follow; no island)
+ * and move a little inside. Every colour is a basalt token (the felt and
  * the rail are the site's table tokens). Container queries key on <main>. Motion runs inside prefers-reduced-motion:
  * no-preference; the resting style is the finished page.
  */
