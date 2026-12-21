@@ -83,3 +83,31 @@ steps:
 lanes:
   browser: 2 # v9 rows that run Playwright (docs/plan/v9: end-to-end suite, table arena); two Chromium suites beside other leads is what the mini's memory carries
   ui: 2 # v9 rows of the room's interface (make ui-test and ui-shots: one Playwright container, one worker). Measured on the mini on 2026-12-05 through make ui-run: one worker in a 1280 MiB container (run.ts), the whole suite of 319 cases green in 6.8 min, printed peak 990 MiB. Two workers reached 2.15 GiB (incident 2026-12-04), so the ceiling holds one; two containers at 1280 MiB beside the VM's guest (about 400 MiB) fit its 3.5 GiB
+
+about:
+  title: 'Free Planning Poker'
+  line: 'Straightforward sprint planning poker. No sign-up, unlimited votes.'
+  text: 'Open a room, share the link, everyone picks a card and all turn at once. Free, open source, no ads.'
+  state: live
+  group: product
+  site: https://free-planning-poker.com
+  topics: [planning-poker, scrum-poker, scrum, agile, storypoints]
+  uses: [basalt-ui, rollhook]
+  facts:
+    - 'A room seats 30 players and 20 spectators.'
+    - 'The server holds every card back until the reveal.'
+    - 'The main address runs version 1; the rewrite is in beta.'
+  figures:
+    - {
+        label: users,
+        url: 'https://free-planning-poker.com/api/trpc/landingpage.getAnalytics',
+        path: result.data.json.user_count,
+        floor: 1000,
+      }
+    - {
+        label: votes,
+        url: 'https://free-planning-poker.com/api/trpc/landingpage.getAnalytics',
+        path: result.data.json.estimation_count,
+        floor: 1000,
+      }
+  show: true
