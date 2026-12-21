@@ -8,6 +8,7 @@
  */
 import { appendFileSync, mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { freePort } from 'basalt-server/test'
 import { PROFILES, THRESHOLDS, type ProfileName } from './k6/profile.ts'
 import {
   fixed,
@@ -39,14 +40,6 @@ const ORIGIN = 'http://load.test'
 const project = `fpp-load-${Math.random().toString(36).slice(2, 8)}`
 // One image per commit, shared by runs: the layers are cached, and another lead's `fpp-api:local` is never overwritten.
 const image = `fpp-api:load-${Bun.env['OTEL_SERVICE_VERSION'] ?? 'local'}`
-
-/** A port the OS hands out; the base compose file publishes the API on one, and nothing here connects to it. */
-async function freePort(): Promise<number> {
-  const server = Bun.listen({ hostname: '127.0.0.1', port: 0, socket: { data() {} } })
-  const { port } = server
-  server.stop(true)
-  return port
-}
 
 /** The self-hosting file has no default for its two secrets; every run gets its own, as a self-hoster's .env does. */
 const secret = (bytes: number) =>
