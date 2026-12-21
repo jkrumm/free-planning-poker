@@ -1,0 +1,20 @@
+title: "Count all-time users in /api/stats, as v1's page shows them"
+kind: feature
+seat:
+  role: lead
+repo: free-planning-poker
+facts:
+  why: "The owner wants the landing's counter to show Users beside Estimates, as v1's page does (USERS, about 21,000; his tour of 2026-12-21, docs/design/verdicts.md v53). /api/stats has no all-time users figure: the v1 importer never reads fpp_users, and the sum of estimatorsNew (7,455) recounts a device after 13 months and is not the number v1 shows."
+  what: "apps/api/src/core/import-v1 and src/jobs/import-v1 (count only), apps/api/src/http/stats.ts and its stats rollup, apps/site/src/components/stats/contract.ts, docs/v9/evidence/import-rehearsal.md and the importer's AGENTS.md."
+  change: |-
+    1. The importer counts the rows of fpp_users in the dump and stores that one number, keyed so a second apply writes nothing (a new table goes into WIPE_ORDER). No column of fpp_users is parsed or kept. The rehearsal doc and the importer's AGENTS.md, which say fpp_users is never read, say it is read as a count only.
+    2. totals.users = that v1 count + the sum of estimators_new over the days after v1's last imported day; stats.ts says in one line that a device back after 13 months counts again.
+    3. users joins the stats contract in the API and, optional, in the site's contract, so an older snapshot still parses.
+    4. Refresh the beta host's import (import-v1 --replace --apply in a one-off container of the service image, as the importer's AGENTS.md says), so the beta answers with it.
+  acceptance: |-
+    - The importer's server test proves the stored count equals the fixture's fpp_users rows and a second apply writes nothing.
+    - A stats test proves totals.users is the v1 count plus the new devices after the import.
+    - curl https://next.free-planning-poker.com/api/stats shows totals.users within 1 % of v1's SELECT COUNT(*) FROM fpp_users on that day (20,619 on 2026-12-21); quote both.
+    - make check passes.
+  decided: "Users is v1's definition, one fpp_users row per device that opened the app (8,036 devices ever voted), because the owner asked for the number v1 shows: the plan's, 2026-12-21. Only a count crosses from fpp_users; no device, place or id."
+  not: "The landing page's markup and words: the landing already renders totals.users when the answer carries it. Telemetry. Any new personal data."
