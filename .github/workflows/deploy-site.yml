@@ -16,6 +16,7 @@ name: Deploy site
 # cannot read that file, so a change to either lane goes here too (but scripts/budgets, which no deployed artefact holds).
 # Lane arena is here because make site-deploy copies the arena's gallery into the beta build at /arena/
 # (docs/v9/ARENA.md). No required check lives in this workflow, so a filter is safe.
+# project.yaml is here too: /llms.txt and the structured data read its about record.
 on:
   push:
     branches: [master]
@@ -34,6 +35,7 @@ on:
       - Makefile
       - bun.lock
       - package.json
+      - project.yaml
       - bunfig.toml
       - tsconfig.base.json
       - .github/workflows/deploy-site.yml

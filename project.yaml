@@ -93,6 +93,7 @@ about:
   site: https://free-planning-poker.com
   topics: [planning-poker, scrum-poker, scrum, agile, storypoints]
   uses: [basalt-ui, rollhook]
+  credit: apps/site/src/strings.en.ts # the footer's names and links (stack) and its label (builtWith)
   facts:
     - 'A room seats 30 players and 20 spectators.'
     - 'The server holds every card back until the reveal.'

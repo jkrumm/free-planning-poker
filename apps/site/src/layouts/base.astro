@@ -9,7 +9,7 @@ import Organization from '../components/schema/organization.astro'
 import WebSite from '../components/schema/web-site.astro'
 import { breadcrumbs } from '../lib/breadcrumbs.ts'
 import { canonicalPath } from '../lib/canonical.ts'
-import { footerGroups, headerLinks } from '../lib/chrome.ts'
+import { builtWithParts, footerGroups, headerLinks } from '../lib/chrome.ts'
 import type { LandingLocale } from '../data/landing-languages.ts'
 import { alternatesOf, landingLanguage } from '../lib/landing.ts'
 import { shownSections } from '../lib/entries.ts'
@@ -145,6 +145,13 @@ for (const e of document.querySelectorAll('[data-astro-source-file]')) {
         <a href={chrome.license.href}>{chrome.license.text}</a>
       </p>
       <p>{chrome.credit}</p>
+      <p>
+        {
+          builtWithParts(chrome.builtWith, strings.stack).map((part) =>
+            part.href === undefined ? part.text : <a href={part.href}>{part.text}</a>,
+          )
+        }
+      </p>
       <p><a href="#top">{chrome.backToTop}</a></p>
     </SiteFooter>
     {import.meta.env.DEV && <script is:inline set:html={sourceMirror} />}

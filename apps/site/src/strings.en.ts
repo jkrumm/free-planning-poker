@@ -79,9 +79,13 @@ export const strings = {
   releases: { text: 'Releases', href: 'https://github.com/jkrumm/free-planning-poker/releases' },
   license: { text: 'AGPLv3', href: '/imprint#license' },
   credit: 'Created by Johannes Krumm',
+  // The footer's stack line: {basalt} and {rollhook} take the names of `stack`, each a link; the words around them are translated.
+  builtWith: 'Built with {basalt} and {rollhook}',
+  stack: {
+    basalt: { text: 'Basalt UI', href: 'https://basalt-ui.com' },
+    rollhook: { text: 'RollHook', href: 'https://rollhook.com' },
+  },
   llms: {
-    summary:
-      'Free Planning Poker is a free, open-source planning poker app for agile teams: open a room, share the link, estimate together, no account.',
     startHeading: 'Start here',
     sections: sectionNames,
   },
@@ -163,6 +167,7 @@ export type ChromeStrings = Words<
     | 'releases'
     | 'license'
     | 'credit'
+    | 'builtWith'
     | 'backToTop'
   > & { vs: Pick<(typeof strings)['vs'], 'indexTitle' | 'href'> }
 >
