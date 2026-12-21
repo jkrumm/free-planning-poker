@@ -235,7 +235,7 @@ site: ## Build apps/site for production and beta, then test the output (lane sit
 site-run:
 	@$(call step,site build (production, beta, fixtures),ASTRO_TELEMETRY_DISABLED=1 bun run --filter '@fpp/site' build)
 	@$(MAKE) --no-print-directory size-site
-	@$(call step,site tests,bun test apps/site $(TEST_BAIL) $(call JUNIT,site))
+	@$(call step,site tests,bun test apps/site $(TEST_BAIL) --timeout=$(UNIT_TIMEOUT_MS) $(call JUNIT,site))
 
 # The statistics page and the landing page in a browser (e2e/site), over make site's fixture-production build: which
 # scripts load when, what the islands show, the landing page's ways in. Apart from `site` because the deploy needs no browser.

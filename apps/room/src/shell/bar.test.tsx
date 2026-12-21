@@ -6,7 +6,9 @@ import { registerDom, unregisterDom, useFakeTimers } from '@fpp/test-kit/dom'
 registerDom()
 const { ADDRESS, createWorld, openSeat } = await import('../../test/harness.tsx')
 const { anywhere, found, press, railPanel } = await import('../../test/helpers.ts')
+// The tip is a chunk of its own: loaded before any clock is faked, or it never arrives, and outside any test's timeout.
 const { preloadRichTooltip } = await import('basalt-ui/ui/tooltip')
+await preloadRichTooltip()
 
 beforeAll(registerDom)
 afterAll(unregisterDom)
@@ -85,8 +87,6 @@ describe("the room's bar (docs/v9/UX.md, The frame and its look)", () => {
 
   test('hovering an icon shows its name, a line and its key; leaving ends it', async () => {
     const { ann } = await open('192.0.2.201')
-    // The tip is a chunk of its own: loaded before the clock is faked, or it never arrives.
-    await preloadRichTooltip()
     useFakeTimers()
     for (const [id, tip] of [
       ['home', ['Your rooms', 'Saved on this device only', '']],
@@ -105,8 +105,6 @@ describe("the room's bar (docs/v9/UX.md, The frame and its look)", () => {
 
   test('a press runs the action and leaves no tip; focus shows the tip and Escape ends it', async () => {
     const { world, ann } = await open('192.0.2.202')
-    // The tip is a chunk of its own: loaded before the clock is faked, or it never arrives.
-    await preloadRichTooltip()
     useFakeTimers()
     await point(ann.byId('invite'), 'pointerover')
     await tap(ann, world, ann.byId('invite'))
