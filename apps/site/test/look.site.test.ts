@@ -57,11 +57,10 @@ describe.each(realOutputs)('the look, build %s', (output) => {
     }
   })
 
-  // The landing page and its lab slots under /lab are built from basalt-ui's landing blocks, which set their own type
-  // and measure.
+  // The landing page is built from basalt-ui's landing blocks, which set their own type and measure.
   test('every page but the landing page sets its words in the prose sheet', async () => {
     for (const page of await pages())
-      if (page !== 'index.html' && !page.startsWith('lab/') && !landingFile.test(page))
+      if (page !== 'index.html' && !landingFile.test(page))
         expect(await readText(root, page), page).toContain('data-slot="prose"')
   })
 })

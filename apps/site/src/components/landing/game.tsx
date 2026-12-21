@@ -138,12 +138,19 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
   const self = topic.view.self
   const playing = mode === 'auto' && !still
 
+  // Still under reduced motion, or while the page's pause control holds data-motion="reduced" on <main> (WCAG 2.2.2).
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const update = () => setStill(query.matches)
+    const main = root.current?.closest('main') ?? null
+    const update = () => setStill(query.matches || main?.getAttribute('data-motion') === 'reduced')
     update()
     query.addEventListener('change', update)
-    return () => query.removeEventListener('change', update)
+    const paused = new MutationObserver(update)
+    if (main !== null) paused.observe(main, { attributes: true, attributeFilter: ['data-motion'] })
+    return () => {
+      query.removeEventListener('change', update)
+      paused.disconnect()
+    }
   }, [])
 
   // Awake, a game handed `auto` starts playing by itself, unless the reader asked for reduced motion.
