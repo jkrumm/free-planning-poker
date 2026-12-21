@@ -2,8 +2,8 @@
 title: "Alternative à The Planning Poker : historique gardé"
 description: "The Planning Poker est gratuit, sans compte, pour 30 personnes et décerne des titres. Free Planning Poker est open source et sans cookie. Faits datés."
 published: 2026-12-11
-updated: 2026-12-16
-checked: 2026-12-11
+updated: 2026-12-21
+checked: 2026-12-21
 verdict: "Free Planning Poker garde l’historique de vos estimations et vous laisse héberger l’outil vous-même ; prenez The Planning Poker si les titres décernés après une séance comptent pour votre équipe."
 tool:
   name: "The Planning Poker"
@@ -26,9 +26,9 @@ facts:
     column: rounds
     ours: "Aucune limite de salles ni de tours."
   - topic: "Publicité"
-    claim: "Sa politique de confidentialité indique « No advertising cookies are used. » Elle ne dit rien d’autre sur la publicité."
+    claim: "Sa politique de confidentialité dit « No advertising cookies are used. » Une salle gratuite ouverte le 2026-12-21 n’a chargé que ses propres hôtes et n’a montré aucune publicité."
     source: "https://theplanningpoker.com/en/privacy"
-    read: 2026-12-11
+    read: 2026-12-21
     ahead: even
     column: ads
     ours: "Aucune publicité."

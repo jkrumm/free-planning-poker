@@ -2,9 +2,9 @@
 title: "Free Planning Poker vs PlanITpoker"
 description: "PlanITpoker is free for 7 participants and charges $20 a month for more. Free Planning Poker seats 30 for nothing. Every fact dated and linked to its source."
 published: 2026-11-22
-updated: 2026-12-17
+updated: 2026-12-21
 draft: false
-checked: 2026-12-11
+checked: 2026-12-21
 verdict: "Free Planning Poker seats 8 to 30 players at no cost; take PlanITpoker if your team is 7 or fewer, you import from Jira XML, or you need a room with no player limit and will pay for it."
 tool:
   name: "PlanITpoker"
@@ -65,9 +65,9 @@ facts:
     column: rounds
     ours: "No cap on rooms or rounds."
   - topic: "Ads"
-    claim: "The pricing page says nothing about ads on either plan."
-    source: "https://planitpoker.com/pricing/"
-    read: 2026-12-11
+    claim: "A free room opened on 2026-12-21 showed no ad and loaded no ad network. Its privacy policy names only Plausible for analytics."
+    source: "https://planitpoker.com/privacy/"
+    read: 2026-12-21
     ahead: even
     column: ads
     ours: "No ads."

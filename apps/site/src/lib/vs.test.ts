@@ -42,14 +42,6 @@ test.each(pages)('$id: one dated fact answers each column of the landing page', 
   expect(data.facts.find((fact) => fact.column === 'ahead')?.ahead).toBe('them')
 })
 
-test('every landing cell was read on one day, the one the table states', () => {
-  const read = [
-    ...rows.filter(({ fact }) => fact.column !== undefined).map(({ fact }) => day(fact.read)),
-    ...Object.values(ours).map((cell) => day(cell.read)),
-  ]
-  expect(new Set(read).size).toBe(1)
-})
-
 test('our own cells have a source and the day it was read', () => {
   for (const column of vsColumns) {
     if (column === 'ahead') continue

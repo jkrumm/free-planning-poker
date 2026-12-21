@@ -2,9 +2,9 @@
 title: "Free Planning Poker vs The Planning Poker"
 description: "The Planning Poker is free with no account for 30 people and awards titles after a session. Free Planning Poker is open source and sets no cookie. Dated facts."
 published: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-21
 draft: true
-checked: 2026-12-11
+checked: 2026-12-21
 verdict: "Free Planning Poker keeps the history of your estimates and lets you host the tool yourself; take The Planning Poker if the titles it gives after a session matter to your team."
 tool:
   name: "The Planning Poker"
@@ -27,9 +27,9 @@ facts:
     column: rounds
     ours: "No cap on rooms or rounds."
   - topic: "Ads"
-    claim: "Its privacy policy says \"No advertising cookies are used.\" It says nothing else about ads."
+    claim: "Its privacy policy says \"No advertising cookies are used.\" A free room opened on 2026-12-21 loaded only its own hosts and showed no ad."
     source: "https://theplanningpoker.com/en/privacy"
-    read: 2026-12-11
+    read: 2026-12-21
     ahead: even
     column: ads
     ours: "No ads."

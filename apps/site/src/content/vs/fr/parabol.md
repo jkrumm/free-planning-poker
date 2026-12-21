@@ -2,8 +2,8 @@
 title: "Alternative à Parabol : Free Planning Poker"
 description: "Parabol est une suite de réunions, avec Jira, GitHub et GitLab, gratuite pour 2 équipes. Free Planning Poker : une salle, aucun compte. Faits datés et liés."
 published: 2026-11-22
-updated: 2026-12-16
-checked: 2026-12-11
+updated: 2026-12-21
+checked: 2026-12-21
 verdict: "Free Planning Poker, c’est l’estimation rapide, sans configuration et sans rien à compter ; prenez Parabol si les estimations doivent arriver dans Jira, GitHub ou GitLab, ou si votre équipe veut des rétrospectives dans le même outil."
 tool:
   name: "Parabol"
@@ -70,9 +70,9 @@ facts:
     column: account
     ours: "Il n’existe aucun compte."
   - topic: "Publicité"
-    claim: "La page de tarifs ne dit rien de la publicité, pour aucune offre."
-    source: "https://www.parabol.co/pricing/"
-    read: 2026-12-11
+    claim: "Une visite le 2026-12-21 n’a trouvé aucune publicité sur son site ni sur sa page de connexion. Ses traceurs (Google Tag Manager, Google Analytics, DoubleClick) diffusent ses propres publicités sur d’autres sites, comme le dit sa politique de confidentialité. Une réunion demande un compte et n’a pas été ouverte."
+    source: "https://www.parabol.co/privacy/"
+    read: 2026-12-21
     ahead: even
     column: ads
     ours: "Aucune publicité."

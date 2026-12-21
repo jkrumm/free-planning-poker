@@ -2,9 +2,9 @@
 title: "Free Planning Poker vs Scrum Poker Online (scrumpokerplay.com)"
 description: "Scrum Poker Online (scrumpokerplay.com) is free with no account for 50 people and has a team chat. Free Planning Poker is open source and sets no cookie. Every fact dated and linked."
 published: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-21
 draft: true
-checked: 2026-12-11
+checked: 2026-12-21
 verdict: "Free Planning Poker lets you read the code, host it yourself and keep every round with its room; take Scrum Poker Online (scrumpokerplay.com) if your room is larger than 30 or you want to chat inside it."
 tool:
   name: "Scrum Poker Online (scrumpokerplay.com)"
@@ -28,9 +28,9 @@ facts:
     column: rounds
     ours: "No cap on rooms or rounds."
   - topic: "Ads"
-    claim: "The pricing page says nothing about ads."
+    claim: "A free room opened on 2026-12-21 loaded only its own hosts and showed no ad. Its pricing page says \"100% Free\" and \"Do you sell my data? No.\""
     source: "https://scrumpokerplay.com/pricing"
-    read: 2026-12-11
+    read: 2026-12-21
     ahead: even
     column: ads
     ours: "No ads."

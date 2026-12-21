@@ -2,8 +2,8 @@
 title: "Free Planning Poker vs Planning Poker Online"
 description: "Planning Poker Online limita una partida gratis a 9 rondas y 5 incidencias y cobra por el historial. Aquí no hay límite. Cada dato con fecha y enlace."
 published: 2026-11-22
-updated: 2026-12-16
-checked: 2026-12-11
+updated: 2026-12-21
+checked: 2026-12-21
 verdict: "Free Planning Poker lleva un backlog largo en una sola sala sin pagar; elige Planning Poker Online si tus estimaciones deben llegar a Linear o Jira mediante una integración, o necesitas una sala de más de 30 jugadores."
 tool:
   name: "Planning Poker Online"
@@ -70,9 +70,9 @@ facts:
     column: account
     ours: "No existen cuentas."
   - topic: "Anuncios"
-    claim: "La página de precios no dice nada sobre anuncios en ningún plan."
-    source: "https://planningpokeronline.com/pricing/"
-    read: 2026-12-11
+    claim: "Una partida gratuita abierta el 2026-12-21 no mostró anuncios. Una vez aceptado su banner de cookies carga etiquetas de Google Ads y LinkedIn, que su política de cookies llama cookies publicitarias."
+    source: "https://planningpokeronline.com/cookie-policy/"
+    read: 2026-12-21
     ahead: even
     column: ads
     ours: "Sin anuncios."

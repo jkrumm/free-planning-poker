@@ -2,8 +2,8 @@
 title: "Free Planning Poker vs Parabol Sprint Poker: comparação"
 description: "O Parabol é uma suíte de reuniões com Jira, GitHub e GitLab, grátis para 2 times. O Free Planning Poker é só uma sala, sem cadastro. Fatos com data e link."
 published: 2026-11-22
-updated: 2026-12-16
-checked: 2026-12-11
+updated: 2026-12-21
+checked: 2026-12-21
 verdict: "O Free Planning Poker é estimativa rápida, sem configuração e sem cotas para contar; fique com o Parabol se as estimativas precisam ir para o Jira, GitHub ou GitLab, ou se o time quer retrospectivas na mesma ferramenta."
 tool:
   name: "Parabol"
@@ -70,9 +70,9 @@ facts:
     column: account
     ours: "Não existe conta."
   - topic: "Anúncios"
-    claim: "A página de preços não diz nada sobre anúncios em nenhum plano."
-    source: "https://www.parabol.co/pricing/"
-    read: 2026-12-11
+    claim: "Uma visita em 2026-12-21 não encontrou anúncios no site nem na página de login. Seus rastreadores (Google Tag Manager, Google Analytics, DoubleClick) exibem os próprios anúncios em outros sites, como diz a política de privacidade. Uma reunião exige conta e não foi aberta."
+    source: "https://www.parabol.co/privacy/"
+    read: 2026-12-21
     ahead: even
     column: ads
     ours: "Sem anúncios."
