@@ -106,6 +106,7 @@ describe('the import', () => {
       expect(printed).toContain(`${skip.table} ${skip.id} ${skip.part}: ${skip.reason}`)
     expect(dry.source).toEqual({
       fpp_rooms: 13,
+      fpp_users: 4,
       fpp_votes: 12,
       fpp_estimations: 25,
       fpp_page_views: 5,
@@ -133,6 +134,14 @@ describe('the import', () => {
     )
     expect(await tables()).toEqual(once)
     expect(second.skips).toEqual(first.skips)
+  })
+
+  test("v1's users are one stored number, the dump's fpp_users rows, on v1's last day", async () => {
+    const rows = await query(
+      db,
+      sql`SELECT day::text AS day, dimension, value FROM fpp.stat_daily WHERE metric = ${METRIC.v1Users}`,
+    )
+    expect(rows).toEqual([{ day: '2026-11-20', dimension: '', value: USERS.length }])
   })
 
   test('a room with a name gets two addresses, released at its last use plus each hold; a name the rule refuses is a skip with its reason', async () => {
@@ -443,6 +452,8 @@ describe('the API over the imported database', () => {
         votes: 17,
         roomsCreated: 13 + 1,
         consensusRounds: 9,
+        // v1's four users; the v9 vote above is on v1's last day, which v1's count already covers.
+        users: USERS.length,
       })
     } finally {
       await api.stop()

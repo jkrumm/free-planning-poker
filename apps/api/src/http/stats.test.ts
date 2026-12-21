@@ -20,7 +20,7 @@ const figures = { rounds: 3, votes: 5, roomsCreated: 0, estimatorsNew: 1 }
 const body: StatsBody = {
   version: STATS_VERSION,
   computedAt: '2026-06-10T12:00:00.000Z',
-  totals: { rounds: 10, votes: 30, roomsCreated: 2, consensusRounds: 5 },
+  totals: { rounds: 10, votes: 30, roomsCreated: 2, consensusRounds: 5, users: 20_000 },
   consensusRate: 0.5,
   weeks: [{ week: '2026-06-08', rounds: 3, consensus: 2 }],
   cards: [{ deck: 'fibonacci', label: '5', votes: 9 }],
