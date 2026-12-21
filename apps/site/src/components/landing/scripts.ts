@@ -102,6 +102,8 @@ export type Play = {
   readonly card: string
   readonly again: string
   readonly after: number
+  /** A bot that waits for the visitor's card and answers this many deck places from it (dealer.ts, `answer`). */
+  readonly lean?: number
 }
 
 /**
