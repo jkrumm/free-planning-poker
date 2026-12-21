@@ -2,6 +2,8 @@ title: "The unit step of check-fast back to the time of the end commit: 135 to 1
 kind: chore
 seat:
   role: lead
+issue: 8948
+outcome: done
 facts:
   why: |-
     The maturation review (docs/archive/2026-12-maturation/review.md, The table, rows 1 and 2) measured `make check-fast` on the mini at 1-minute load 4 to 9: 152 s and 174 s on master fd53c9f3 (unit step 134.9 s and 159.7 s for 1,973 tests in 184 files, Bun 1.5.0), against 41.0 s and 39.3 s at the cycle's end commit d6ebe7ce (unit step 32.5 s and 31.7 s for 1,733 tests in 164 files, Bun 1.4.4). The tests grew 14 %, the step 4 to 5 times. `bun test apps/room/src/shell/rail.test.tsx` alone takes 2.0 to 3.3 s (both Bun versions); inside the unit step the same file's tests add up to 19 s, and the per-test times of all 184 files add up to 294 s over 2 workers. The cause is not read yet: candidates are the 1 GiB `BUN_JSC_forceRAMSize` heap cap (Makefile UNIT_HEAP), the memory-guard preload, a worker that keeps what earlier files left, and Bun 1.5.0.
