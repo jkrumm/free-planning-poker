@@ -7,7 +7,7 @@
  * `createLocalStore` writes under `fpp:v9:recent` by itself. `recent.fixture.json` is a value written by the room
  * client's own code (`packages/room-client/test/landing-recent.test.ts` proves it), and `ways.test.ts` reads it here.
  */
-import { parseSlug, parseV1Address, type Slug } from '@fpp/room-core/types'
+import { isRecord, parseSlug, parseV1Address, type Slug } from '@fpp/room-core/types'
 
 /** The storage key of the rooms this device visited (docs/v9/ARCHITECTURE.md, Client). */
 export const RECENT_KEY = 'fpp:v9:recent'
@@ -74,9 +74,6 @@ type StoredRoom = {
   pinned: boolean
   visitedAt: number
 }
-
-const isRecord = (input: unknown): input is Record<string, unknown> =>
-  typeof input === 'object' && input !== null && !Array.isArray(input)
 
 function roomOf(raw: unknown): StoredRoom | undefined {
   if (!isRecord(raw)) return undefined
