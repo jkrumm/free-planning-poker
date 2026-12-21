@@ -17,7 +17,7 @@
  */
 import { buttonVariants } from 'basalt-ui/ui/button'
 import { inputVariants } from 'basalt-ui/ui/input'
-import { SiteBand } from 'basalt-ui/static'
+import { SiteBand, SitePhoneFrame } from 'basalt-ui/static'
 import { Swatch } from 'basalt-ui/ui/status'
 import { createFormat } from 'basalt-ui'
 import { DECKS, parseDeck } from '@fpp/room-core/types'
@@ -275,9 +275,11 @@ const ROUND = ['3', '5', '8', '?', '21'] as const
           <p>{devices.text}</p>
           <p class={p.figure}><b>{devices.figure}</b>{devices.figureText}</p>
         </div>
-        <div class={p.phone} data-shot="phone">
-          <Game client:interaction topics={topics} table={app} words={words.game} locale={tag} />
-        </div>
+        <SitePhoneFrame flush className={p.phone}>
+          <div class="overflow-hidden rounded-[2rem] border border-border" data-shot="phone">
+            <Game client:interaction topics={topics} table={app} words={words.game} locale={tag} />
+          </div>
+        </SitePhoneFrame>
       </div>
     </section>
 
