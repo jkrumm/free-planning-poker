@@ -47,8 +47,8 @@ The table is the stage: the demo is the room's own table under the hero, running
 | The vote stacks' tones | the result card's (`packages/table/src/voters.tsx`, `toneOf` and `BAR`: talk is warn, offer is the accent), through basalt-ui's `Swatch` |
 | No sign-up; no account; open a room and share the link | docs/v9/UX.md:11, :14 |
 | Unlimited rounds | docs/v9/UX.md:12 ("unlimited rounds and rooms") |
-| It plays by itself until you reach for it | components/landing/game.tsx (`auto`) |
-| The result card: who played which card, the average, who explains first | the landing's result tile (strings.landing.en.ts, `features.result`), drawn by the room's own table |
+| It runs by itself until you reach for it | components/landing/game.tsx (`auto`) |
+| The result card: who voted which card, the average, who explains first | the landing's result tile (strings.landing.en.ts, `features.result`), drawn by the room's own table |
 | One link seats the team | docs/v9/UX.md:11; apps/site/src/content/docs/invite-and-lock.md:3 |
 | Fibonacci, modified Fibonacci, T-shirt sizes, powers of two or your own values; ? and a break card in every deck | docs/v9/UX.md:171; apps/site/src/content/docs/settings.md:24, :31; the cards are `DECKS` (packages/room-core) |
 | A round needs no topic ("Untitled topic"); type one or paste a list | apps/site/src/content/docs/topics.md:14, :20 |
