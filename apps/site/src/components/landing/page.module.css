@@ -138,8 +138,8 @@
   display: none;
 
   & li:nth-child(1) {
-    inset-block-start: 12%;
-    inset-inline-end: 9%;
+    inset-block-start: 4%;
+    inset-inline-end: 3%;
     --tilt: 14deg;
   }
   & li:nth-child(2) {
@@ -259,7 +259,7 @@
   gap: calc(var(--basalt-space) * 2);
   margin: 0;
   font-family: var(--basalt-font-sans);
-  font-size: var(--text-title);
+  font-size: var(--basalt-text-lg);
   line-height: var(--basalt-text-display-lh);
   font-weight: var(--basalt-weight-strong);
   letter-spacing: var(--basalt-tracking-head);
@@ -1266,6 +1266,13 @@ ol.list a::before {
 .close {
   margin-block-start: calc(var(--basalt-space) * 24);
   padding-block: calc(var(--basalt-space) * 20);
+}
+
+/* The wordmark keeps to one line: at a phone's 360 px it steps down, as the runner's fonts set it wider than a Mac's. */
+@container (width >= 24rem) {
+  .mark {
+    font-size: var(--text-title);
+  }
 }
 
 @container (width >= 30rem) {
