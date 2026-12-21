@@ -167,6 +167,8 @@ describe('the room shell and its registry', () => {
 
   test('an unknown path under a room is the not-found page, which connects to nothing', async () => {
     const world = createWorld()
+    // The page loads lazily: its module is awaited first, so the seat's first render shows it.
+    await import('../features/lobby/not-found.tsx')
     const ann = await openSeat(world, {
       path: `/room/${ADDRESS}/nothing`,
       ip: '203.0.113.7',
