@@ -500,6 +500,13 @@ test('the table’s static imports reach no basalt-ui table, chart or card panel
   expect(heavy).toEqual([])
 })
 
+// basalt's higher-contrast dark scheme turns on-brand dark, and the felt stays green.
+test('the chalk on the felt is the table’s own, never the ink of a brand fill', () => {
+  const sheet = readFileSync(join(import.meta.dir, 'table.module.css'), 'utf8')
+  expect(sheet).not.toContain('var(--basalt-on-brand)')
+  expect(sheet).toContain('--chalk: var(--basalt-table-chalk)')
+})
+
 test('table production sources have no repeated card predicate', () => {
   const sources = readdirSync(import.meta.dir).filter(
     (file) => /\.tsx?$/.test(file) && !file.includes('.test.'),
