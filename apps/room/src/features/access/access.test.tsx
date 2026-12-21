@@ -181,6 +181,8 @@ test('a refused password and a refused name say different things; an unknown pag
     '[data-testid="access-outcome"]',
   )
   expect(lockOutcome?.dataset['outcome']).toBe('invalid-code')
+  // The not-found page loads lazily: its module is awaited first, so the navigation renders it.
+  await import('../lobby/not-found.tsx')
   await ann.navigate('/room/a/b/c')
   expect(ann.byId('back-to-rooms')).toBeDefined()
   expect(document.title).toBe('This page does not exist')
