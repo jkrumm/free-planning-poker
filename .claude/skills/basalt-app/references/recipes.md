@@ -48,6 +48,8 @@ A recipe is the shipped answer to a pattern basalt composes but does not export:
 - [trend-line](node_modules/basalt-ui/docs/recipes/trend-line.md): a dashed linear trend through a series, with its slope as a footer fact
 - [area-fill](node_modules/basalt-ui/docs/recipes/area-fill.md): a chart's area filled with dots or stripes instead of a flat tint, on a site
 - [entry-sweep](node_modules/basalt-ui/docs/recipes/entry-sweep.md): a chart on a site that draws in from the left once when the page loads
+- [context-meter](node_modules/basalt-ui/docs/recipes/context-meter.md): a model's context window as a field of cells, one per thousand tokens, each kind of content filling its own band
+- [horizon](node_modules/basalt-ui/docs/recipes/horizon.md): one long series folded into stacked bands in a short row, for a dense run of values (load, traffic) read at a glance
 - [cursor-table](node_modules/basalt-ui/docs/recipes/cursor-table.md): a server table pages with a cursor, keeps its filters in the URL and loads more rows
 - [optimistic-list](node_modules/basalt-ui/docs/recipes/optimistic-list.md): a list adds and removes a row at once, and the delete undoes itself from its toast
 - [loader-suspense](node_modules/basalt-ui/docs/recipes/loader-suspense.md): a route loader fills the query cache, and the page reads it with useSuspenseQuery
