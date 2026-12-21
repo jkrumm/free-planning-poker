@@ -3,6 +3,8 @@ kind: docs
 seat:
   role: light
   moveUp: true
+issue: 8943
+outcome: done
 facts:
   why: |-
     The maturation review (docs/archive/2026-12-maturation/review.md, row 30) measured the reading path (measure.sh `reading`) at 329,139 bytes at the end commit, under the 330,000 target, and 370,752 on master. Of the 41,613 bytes that came back, 35,510 are docs/design (the site design sitting's notes, another program) and 5,920 are docs/development.md (41,978 at the end commit, 47,898 now).
