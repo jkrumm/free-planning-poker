@@ -1,0 +1,113 @@
+# check-fast, step lines, 2026-12-21 (the host's 1-minute load before each run is in the heading)
+
+## end commit d6ebe7ce, Bun 1.4.4 (the pin of that commit), run 1: load 4.77, wall 41 s
+==> tool pins (basalt-config) (0.0 s)
+==> format (oxfmt --check) (0.2 s)
+==> lint (oxlint, basalt-config base) (2.4 s)
+==> lint (oxlint, basalt-server preset over apps/api) (1.0 s)
+==> effect lint (effect-tsgo oxlint) (1.0 s)
+==> messages (packages/i18n/scripts/messages.ts) (0.8 s)
+==> basalt-ui (lint, sync --check) (3.2 s)
+==> types (tsc) (1.1 s)
+==> boundaries (scripts/boundaries.ts) (0.1 s)
+==> public scan (scripts/public-scan.ts) (0.3 s)
+==> e2e journey cap (e2e/suite/cap.ts) (0.0 s)
+==> basalt-server doctor (apps/api) (0.0 s)
+==> release notes (scripts/check-fragment.sh) (0.0 s)
+==> changie fragments parse (changie batch --dry-run) (0.1 s)
+ 1733 pass
+ 0 fail
+Ran 1733 tests across 164 files. [32.50s]
+==> unit tests (bun test with the coverage floor) (32.5 s)
+==> unit test times (scripts/unit-times.ts) (0.0 s)
+==> factory files (plan + project) (0.2 s)
+==> check-fast passed (41.0 s)
+
+## end commit d6ebe7ce, Bun 1.4.4, run 2: load 5.54, wall 39 s
+==> tool pins (basalt-config) (0.0 s)
+==> format (oxfmt --check) (0.2 s)
+==> lint (oxlint, basalt-config base) (1.9 s)
+==> lint (oxlint, basalt-server preset over apps/api) (0.9 s)
+==> effect lint (effect-tsgo oxlint) (0.8 s)
+==> messages (packages/i18n/scripts/messages.ts) (0.7 s)
+==> basalt-ui (lint, sync --check) (2.9 s)
+==> types (tsc) (1.2 s)
+==> boundaries (scripts/boundaries.ts) (0.1 s)
+==> public scan (scripts/public-scan.ts) (0.3 s)
+==> e2e journey cap (e2e/suite/cap.ts) (0.0 s)
+==> basalt-server doctor (apps/api) (0.0 s)
+==> release notes (scripts/check-fragment.sh) (0.0 s)
+==> changie fragments parse (changie batch --dry-run) (0.1 s)
+ 1733 pass
+ 0 fail
+Ran 1733 tests across 164 files. [31.68s]
+==> unit tests (bun test with the coverage floor) (31.7 s)
+==> unit test times (scripts/unit-times.ts) (0.0 s)
+==> factory files (plan + project) (0.2 s)
+==> check-fast passed (39.3 s)
+
+## end commit d6ebe7ce, Bun 1.5.0 (the mini's own Bun, first try), run 1: load 7.87, rc 2 after 38 s: three tooltip tests fail
+==> tool pins (basalt-config) (0.0 s)
+==> format (oxfmt --check) (0.2 s)
+==> lint (oxlint, basalt-config base) (2.2 s)
+==> lint (oxlint, basalt-server preset over apps/api) (1.0 s)
+==> effect lint (effect-tsgo oxlint) (1.0 s)
+==> messages (packages/i18n/scripts/messages.ts) (0.9 s)
+==> basalt-ui (lint, sync --check) (3.2 s)
+==> types (tsc) (3.1 s)
+==> boundaries (scripts/boundaries.ts) (0.1 s)
+==> public scan (scripts/public-scan.ts) (0.3 s)
+==> e2e journey cap (e2e/suite/cap.ts) (0.0 s)
+==> basalt-server doctor (apps/api) (0.0 s)
+==> release notes (scripts/check-fragment.sh) (0.0 s)
+==> changie fragments parse (changie batch --dry-run) (0.1 s)
+ 1730 pass
+ 3 fail
+Ran 1733 tests across 164 files. [27.41s]
+==> FAILED: unit tests (bun test with the coverage floor) (27.4 s)
+
+## master fd53c9f3, Bun 1.5.0 (its pin), run 1: load 8.97, wall 152 s
+==> tool pins (basalt-config) (0.0 s)
+==> format (bun fmt --check) (0.2 s)
+==> lint (bun lint, basalt-config base) (1.3 s)
+==> lint (bun lint, basalt-server preset over apps/api) (0.3 s)
+==> effect lint (effect-tsgo oxlint) (0.8 s)
+==> messages (packages/i18n/scripts/messages.ts) (1.1 s)
+==> basalt-ui (lint, sync --check) (4.2 s)
+==> types (bun check) (1.2 s)
+==> boundaries (scripts/boundaries.ts) (0.8 s)
+==> public scan (scripts/public-scan.ts) (1.0 s)
+==> e2e journey cap (e2e/suite/cap.ts) (0.0 s)
+==> basalt-server doctor (apps/api) (0.1 s)
+==> release notes (scripts/check-fragment.sh) (0.0 s)
+==> changie fragments parse (changie batch --dry-run) (0.2 s)
+ 1973 pass
+ 0 fail
+Ran 1973 tests across 184 files. [134.90s]
+==> unit tests (bun test with the coverage floor) (134.9 s)
+==> unit test times (scripts/unit-times.ts) (0.0 s)
+==> factory files (plan + project) (0.2 s)
+==> check-fast passed (151.9 s)
+
+## master fd53c9f3, Bun 1.5.0, run 2: load 5.09, wall 174 s
+==> tool pins (basalt-config) (0.0 s)
+==> format (bun fmt --check) (0.1 s)
+==> lint (bun lint, basalt-config base) (1.0 s)
+==> lint (bun lint, basalt-server preset over apps/api) (0.3 s)
+==> effect lint (effect-tsgo oxlint) (0.8 s)
+==> messages (packages/i18n/scripts/messages.ts) (0.9 s)
+==> basalt-ui (lint, sync --check) (3.5 s)
+==> types (bun check) (0.8 s)
+==> boundaries (scripts/boundaries.ts) (0.4 s)
+==> public scan (scripts/public-scan.ts) (1.0 s)
+==> e2e journey cap (e2e/suite/cap.ts) (0.0 s)
+==> basalt-server doctor (apps/api) (0.2 s)
+==> release notes (scripts/check-fragment.sh) (0.0 s)
+==> changie fragments parse (changie batch --dry-run) (0.1 s)
+ 1973 pass
+ 0 fail
+Ran 1973 tests across 184 files. [159.74s]
+==> unit tests (bun test with the coverage floor) (159.8 s)
+==> unit test times (scripts/unit-times.ts) (0.0 s)
+==> factory files (plan + project) (0.2 s)
+==> check-fast passed (173.8 s)
