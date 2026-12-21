@@ -7,7 +7,7 @@
  * - Each day a v1 user id voted is a `visitor_day` row, inside the 13 months the table keeps.
  * - Each v1 day gets every `stat_daily` metric v1's rows can fill, under the rollup job's names; the retention ones are
  *   counted over all of v1's history (`retention.ts`), the cohorts on the last day of each month and on the dump's last day.
- * - v1's user count (the rows of `fpp_users`) is one `stat_daily` row on the dump's last day.
+ * - v1's user count (the rows of `fpp_users`) is one `stat_daily` row on v1's last imported day.
  */
 import { createHash } from 'node:crypto'
 import { DECKS, DEFAULT_DECK_ID, parseSlug, parseV1Address } from '@fpp/room-core/types'
@@ -363,7 +363,7 @@ function planStats(data: V1Data): { stats: PlannedStat[]; days: Plan['days'] } {
     push(day, METRIC.roomsReturning30d, '', room?.returning30d ?? 0)
     push(day, METRIC.estimatorsWtd, '', device?.wtd ?? 0)
     push(day, METRIC.estimatorsWtdReturning, '', device?.wtdReturning ?? 0)
-    // v1's users as its page counted them: one row per device, on the dump's last day.
+    // v1's users as its page counted them: one row per device, on v1's last imported day.
     if (day === to) push(day, METRIC.v1Users, '', data.read['fpp_users'] ?? 0)
     for (const [cohort, value] of device?.cohorts ?? [])
       push(day, METRIC.cohortActive, cohort, value)
