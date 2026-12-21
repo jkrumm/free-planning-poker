@@ -1,7 +1,6 @@
 import { createRouter, lazyRouteComponent, type RouterHistory } from '@tanstack/react-router'
 import { routerDefaults } from 'basalt-ui/router'
 import { RoutePending } from './components/route-pending.tsx'
-import { NotFound } from './features/lobby/not-found.tsx'
 import { routeTree } from './routeTree.gen.ts'
 
 /**
@@ -19,12 +18,15 @@ export function createAppRouter(options: {
     ...defaults.options,
     defaultOnCatch: (error) => caught(error),
     defaultPendingComponent: RoutePending,
-    // Lazy: its basalt-ui page parts are not part of the entry, which the budget counts.
+    // Lazy: their basalt-ui page parts are not part of the entry, which the budget counts.
     defaultErrorComponent: lazyRouteComponent(
       () => import('./components/route-error.tsx'),
       'RouteError',
     ),
-    defaultNotFoundComponent: NotFound,
+    defaultNotFoundComponent: lazyRouteComponent(
+      () => import('./features/lobby/not-found.tsx'),
+      'NotFound',
+    ),
     // An unknown path under a room is the app's not-found page, never one inside the room's frame (which would connect).
     notFoundMode: 'root',
     ...(history === undefined ? {} : { history }),
