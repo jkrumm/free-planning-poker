@@ -1,19 +1,20 @@
 ---
 /**
- * Lab slot play (/lab/play), beta only (lib/lab.ts): the whole landing page of tour 2 (2026-12-21), built on tour 1's
- * playful first screen; record docs/design/lab-play.md. Its one motif is the card: the wordmark turns in on the white
- * chip under a night sky of the deck's cards, the demo is the room's own table on the band's rail, and every tile and
- * panel below is a card with its value in two corners. Noindex, outside the sitemap, llms.txt and the navigation.
- * English only, every word in src/strings.lab-play.ts.
+ * Lab slot play (/lab/play), beta only (lib/lab.ts): the whole landing page, built on tour 1's playful first screen in
+ * tour 2 and finished in tour 3 (2026-12-21); record docs/design/lab-play.md. Its one motif is the card: real cards
+ * float over a blue-lit grid round the wordmark on the white chip, chip towers on the rail stand as a result (one block a
+ * vote), cards lie round the demo, the room's own table, and the bento's tiles light their edge under the pointer (basalt's border-light).
+ * Noindex, outside the sitemap, llms.txt and the navigation. English only, every word in src/strings.lab-play.ts.
  *
  * Loading order: HTML and CSS at first paint, no module script. The demo is the landing's game (components/landing,
  * imported, never copied), loaded when the page is idle (client:idle) so that it can play by itself until the visitor
  * reaches for it; the phone's game and the result card load on the first pointer, focus or touch (client:interaction).
- * Load motion ends within five seconds, so only the demo loops, and its own button and any reach stop it.
+ * The tiles' light follows the pointer through basalt's site script (data-basalt-follow); the totals count up in CSS.
  */
 import { buttonVariants } from 'basalt-ui/ui/button'
 import { SiteBand, SitePhoneFrame } from 'basalt-ui/static'
-import { DECKS } from '@fpp/room-core/types'
+import { createFormat } from 'basalt-ui'
+import { DECKS, parseDeck } from '@fpp/room-core/types'
 import { landingMessages } from '../landing/catalogue.ts'
 import { demoFrames, gameTopics } from '../landing/frames.ts'
 import { Game } from '../landing/game.tsx'
@@ -26,34 +27,72 @@ import p from './play.module.css'
 import Base from '../../layouts/base.astro'
 import { LANDING_LANGUAGES } from '../../data/landing-languages.ts'
 import { landingLanguage } from '../../lib/landing.ts'
+import { buildSnapshot } from '../../lib/stats-snapshot.ts'
 import { labPlay as words } from '../../strings.lab-play.ts'
 
 const language = landingLanguage('en')
 const locale = language.tag
+const format = createFormat({ locale, timeZone: 'UTC' })
 const app = landingMessages(language.catalogue).app
 const frames = demoFrames(words.room)
 // The bots answer near the visitor's card (plays.ts, NEAR_PLAYS); the demo plays NEAR_PICKS while it plays by itself.
 const topics = gameTopics(words.room, NEAR_PLAYS, NEAR_PICKS)
 // Before any island renders: the result card's code has loaded, so the server draws it into the HTML (landing/warm.tsx).
 await warmTable(frames.result.at(-1)!, tableMessages(app, locale))
-const { hero, demo, features: f, devices, tickets, open, close } = words
+const { hero, proof, demo, features: f, deck, devices, tickets, open, close } = words
 const shot = { words: app, locale, play: words.play }
+/** The totals /analytics prints, from the build's one snapshot: never a figure of our own. */
+const { stats } = await buildSnapshot()
+const TOTALS = [
+  { value: stats.totals.votes, label: proof.votes },
+  { value: stats.totals.rounds, label: proof.rounds },
+  { value: stats.totals.roomsCreated, label: proof.rooms },
+]
 /** The decks tile: the first five cards of each built-in deck. */
 const SAMPLE_DECKS = (['fibonacci', 'modified-fibonacci', 't-shirt', 'powers-of-two'] as const).map((id) =>
   DECKS[id].cards.slice(0, 5).map((card) => card.label),
 )
-/** The cards in the sky, and the value each card of the page carries in its corners: the Fibonacci deck in order. */
+/** The typed examples, read as the room reads a custom deck: a deck the room would refuse fails the build. */
+const EXAMPLES = deck.examples.map((example) => {
+  const cards = example.typed.split(' ').map((entry) => {
+    const at = entry.lastIndexOf('=')
+    return { label: entry.slice(0, at), value: Number(entry.slice(at + 1)) }
+  })
+  const parsed = parseDeck({ id: 'custom', cards })
+  if (parsed === undefined) throw new Error(`strings.lab-play.ts: the room refuses the deck ${example.name}`)
+  return { ...example, cards: parsed.cards }
+})
+/** The cards in the sky: the Fibonacci deck. */
 const SKY = ['1', '2', '3', '5', '8', '13'] as const
+/** The chip towers: a result, one block a vote, its most-played card in the middle of each side. */
+const TOWERS = {
+  start: [
+    { card: '2', votes: 1 },
+    { card: '3', votes: 3 },
+    { card: '5', votes: 6 },
+  ],
+  end: [
+    { card: '13', votes: 2 },
+    { card: '8', votes: 4 },
+  ],
+} as const
+/** The cards that lie round the demo. */
+const ROUND = ['3', '5', '8', '?', '21'] as const
 const ICONS = ['code', 'map', 'user', 'cookie', 'eye', 'ban'] as const
 ---
 
 <Base title={words.title} description={words.description} noindex landing>
   <div class={p.play}>
     <SiteBand tone="night" className={p.band}>
-      <div class={p.sky} aria-hidden="true">
-        <ul class={p.cards}>{SKY.map((value) => (<li>{value}</li>))}</ul>
-        <ul class={p.stacks} data-side="start"><li></li><li></li><li></li><li></li><li></li></ul>
-        <ul class={p.stacks} data-side="end"><li></li><li></li><li></li><li></li><li></li></ul>
+      <div class={`${p.sky} mesh-field`} aria-hidden="true">
+        <ul class={p.cards}>{SKY.map((value) => (<li data-card={value}>{value}</li>))}</ul>
+        {(['start', 'end'] as const).map((side) => (
+          <ul class={p.stacks} data-side={side}>
+            {TOWERS[side].map((tower) => (
+              <li data-card={tower.card}>{Array.from({ length: tower.votes }, () => (<i></i>))}</li>
+            ))}
+          </ul>
+        ))}
       </div>
       <section class={p.stage} aria-labelledby="hero-title">
         <h1 id="hero-title" class={p.title}>
@@ -61,12 +100,24 @@ const ICONS = ['code', 'map', 'user', 'cookie', 'eye', 'ban'] as const
           <span class={p.line}>{hero.line}</span>
         </h1>
         <p class={p.lead}>{hero.text}</p>
-        <a href={words.start.href} class={buttonVariants({ variant: 'primary', size: 'md' })} data-density="comfortable">{words.start.text}</a>
+        <a href={words.start.href} class={`${buttonVariants({ variant: 'primary', size: 'md' })} ${p.cta}`}>{words.start.text}</a>
+        <div class={p.proof}>
+          <dl>
+            {TOTALS.map((total) => (
+              <div>
+                <dt>{total.label}</dt>
+                <dd><span class="count-up" style={`--count: ${total.value}`}>{format.number(total.value)}</span></dd>
+              </div>
+            ))}
+          </dl>
+          <p>{`${proof.asOf} `}<time datetime={stats.computedAt}>{format.date(new Date(stats.computedAt))}</time></p>
+        </div>
       </section>
     </SiteBand>
 
     <section class={p.shelf} id="demo" aria-label={demo.tag}>
       <div class={p.frame}>
+        <ul class={p.round} aria-hidden="true">{ROUND.map((value) => (<li data-card={value}>{value}</li>))}</ul>
         <span class={p.tag}>{demo.tag}</span>
         <Game client:idle topics={topics} table={app} words={words.game} locale={locale} auto={demo.auto} />
       </div>
@@ -77,20 +128,20 @@ const ICONS = ['code', 'map', 'user', 'cookie', 'eye', 'ban'] as const
         <h2 id="features-title">{f.title}</h2>
         <p>{f.text}</p>
       </header>
-      <div class={p.bento}>
-        <article data-tile="result" data-card="8">
+      <div class={p.bento} data-basalt-follow>
+        <article class="border-light" data-tile="result">
           <div class={p.picture}>
             <Shot client:interaction frames={frames.result} size="card" part="card" {...shot} />
           </div>
           <h3>{f.result.title}</h3>
           <p>{f.result.text}</p>
         </article>
-        <article data-tile="link" data-card="1">
+        <article class="border-light" data-tile="link">
           <p class={p.address} dir="ltr"><span>{f.link.host}</span><span>{f.link.path}<b>{f.link.room}</b></span></p>
           <h3>{f.link.title}</h3>
           <p>{f.link.text}</p>
         </article>
-        <article data-tile="decks" data-card="13">
+        <article class="border-light" data-tile="decks">
           <ul>
             {SAMPLE_DECKS.map((cards, row) => (
               <li><span>{f.decks.names[row]}</span>{cards.map((card) => (<b>{card}</b>))}</li>
@@ -99,54 +150,80 @@ const ICONS = ['code', 'map', 'user', 'cookie', 'eye', 'ban'] as const
           <h3>{f.decks.title}</h3>
           <p>{f.decks.text}</p>
         </article>
-        <article data-tile="topics" data-card="?">
+        <article class="border-light" data-tile="topics">
           <ol>{f.topics.items.map((item) => (<li>{item}</li>))}</ol>
           <h3>{f.topics.title}</h3>
           <p>{f.topics.text}</p>
         </article>
-        <article data-tile="reactions" data-card="2">
+        <article class="border-light" data-tile="reactions">
           <ul aria-hidden="true">{REACTIONS.map((emoji) => (<li>{emoji}</li>))}</ul>
           <h3>{f.reactions.title}</h3>
           <p>{f.reactions.text}</p>
         </article>
-        <article data-tile="lock" data-card="3">
+        <article class="border-light" data-tile="lock">
           <p class={p.lock}><span>{f.lock.label}</span><code>{f.lock.sample}</code></p>
           <h3>{f.lock.title}</h3>
           <p>{f.lock.text}</p>
         </article>
-        <article data-tile="spectators" data-card="5">
+        <article class="border-light" data-tile="spectators">
           <div class={p.seats} aria-hidden="true"><i></i><i></i><i></i><Icon name="eye" /></div>
           <h3>{f.spectators.title}</h3>
           <p>{f.spectators.text}</p>
         </article>
-        <article data-tile="timer" data-card="21">
+        <article class="border-light" data-tile="timer">
           <div class={p.timer} aria-hidden="true"><span>{f.timer.time}</span></div>
           <h3>{f.timer.title}</h3>
           <p>{f.timer.text}</p>
         </article>
-        <article data-tile="languages" data-card="☕">
+        <article class="border-light" data-tile="languages">
           <ul>{LANDING_LANGUAGES.map((other) => (<li lang={other.tag}>{other.name}</li>))}</ul>
           <h3>{f.languages.title}</h3>
           <p>{f.languages.text}</p>
         </article>
+    </div>
+    </section>
+
+    <section class={p.section} id="deck" aria-labelledby="deck-title">
+      <header class={p.head}>
+        <h2 id="deck-title">{deck.title}</h2>
+        <p>{deck.text}</p>
+      </header>
+      <div class={p.decks}>
+        {EXAMPLES.map((example) => (
+          <figure class={p.custom}>
+            <figcaption>{example.name}</figcaption>
+            <p class={p.field}><span>{deck.field}</span><code>{example.typed}</code></p>
+            <ul class={p.hand} aria-hidden="true">
+              {example.cards.map((card) => (
+                <li data-card={card.value} data-kind={/\p{Extended_Pictographic}/u.test(card.label) ? 'emoji' : undefined}>{card.label}</li>
+              ))}
+            </ul>
+          </figure>
+        ))}
       </div>
+      <p class={p.note}>{deck.note}</p>
     </section>
 
     <section class={p.section} id="devices" aria-labelledby="devices-title">
       <div class={p.devices}>
-        <div class={p.phone}>
-          <SitePhoneFrame>
-            <div class={p.phoneRoom}>
-              <Game client:interaction topics={topics} table={app} words={words.game} locale={locale} />
-            </div>
-          </SitePhoneFrame>
-        </div>
-        <div class={p.copy} data-card="13">
+        <div class={p.copy}>
           <h2 id="devices-title">{devices.title}</h2>
           <p>{devices.text}</p>
-          <div class={p.screens} aria-hidden="true"><i></i><i></i><i></i></div>
           <p class={p.figure}><b>{devices.figure}</b>{devices.figureText}</p>
-          <ul>{devices.facts.map((fact) => (<li>{fact}</li>))}</ul>
+        </div>
+        <div class={p.scene}>
+          <div class={p.laptop} aria-hidden="true">
+            <div class={p.screen}>
+              <div class={p.table}>{Array.from({ length: 30 }, (_, seat) => (<i style={`--seat: ${seat}`}></i>))}</div>
+            </div>
+          </div>
+          <div class={p.phone}>
+            <SitePhoneFrame>
+              <div class={p.phoneRoom}>
+                <Game client:interaction topics={topics} table={app} words={words.game} locale={locale} />
+              </div>
+            </SitePhoneFrame>
+          </div>
         </div>
       </div>
     </section>
@@ -155,9 +232,10 @@ const ICONS = ['code', 'map', 'user', 'cookie', 'eye', 'ban'] as const
       <header class={p.head}>
         <h2 id="tickets-title">{tickets.title}</h2>
         <p>{tickets.text}</p>
+        <div class={p.tools}><span>{tickets.from}</span><ul>{tickets.tools.map((tool) => (<li>{tool}</li>))}</ul></div>
       </header>
       <div class={p.flow}>
-        <article data-card="5">
+        <article>
           <ol>
             {tickets.in.items.map((item) => (
               <li><span>{item.split(' ')[0]}</span>{item.split(' ').slice(1).join(' ')}</li>
@@ -167,7 +245,7 @@ const ICONS = ['code', 'map', 'user', 'cookie', 'eye', 'ban'] as const
           <p>{tickets.in.text}</p>
         </article>
         <div class={p.felt} aria-hidden="true"><i></i><i></i><i></i></div>
-        <article data-card="8">
+        <article>
           <ul>{tickets.out.rows.map((row) => (<li><span>{row.key}</span><b>{row.value}</b></li>))}</ul>
           <p class={p.formats}>{tickets.out.formats.map((format) => (<span>{format}</span>))}</p>
           <h3>{tickets.out.title}</h3>
@@ -178,7 +256,7 @@ const ICONS = ['code', 'map', 'user', 'cookie', 'eye', 'ban'] as const
     </section>
 
     <section class={p.section} id="open" aria-labelledby="open-title">
-      <div class={p.open} data-card="21">
+      <div class={p.open}>
         <div class={p.openHead}>
           <h2 id="open-title">{open.title}</h2>
           <p>{open.text}</p>
@@ -198,14 +276,14 @@ const ICONS = ['code', 'map', 'user', 'cookie', 'eye', 'ban'] as const
     </section>
 
     <SiteBand tone="night" className={`${p.band} ${p.close}`}>
-      <div class={p.sky} aria-hidden="true">
-        <ul class={p.cards}>{SKY.map((value) => (<li>{value}</li>))}</ul>
+      <div class={`${p.sky} mesh-field`} aria-hidden="true">
+        <ul class={p.cards}>{SKY.map((value) => (<li data-card={value}>{value}</li>))}</ul>
       </div>
       <section class={p.stage} aria-labelledby="close-title">
         <p class={p.mark}><span class={p.chip} aria-hidden="true"></span>{hero.mark}</p>
         <h2 id="close-title" class={p.line}>{close.title}</h2>
         <p class={p.lead}>{close.text}</p>
-        <a href={words.start.href} class={buttonVariants({ variant: 'primary', size: 'md' })} data-density="comfortable">{words.start.text}</a>
+        <a href={words.start.href} class={`${buttonVariants({ variant: 'primary', size: 'md' })} ${p.cta}`}>{words.start.text}</a>
       </section>
     </SiteBand>
   </div>
