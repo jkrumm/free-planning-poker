@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help load check-fast check-fast-static check-fast-steps check fmt fmt-check lint types boundaries test test-server spec build site site-run site-browser size-room size-site budget-browser lab-site lab-room budgets budgets-run arena arena-score e2e e2e-polish e2e-beta parity site-deploy site-destroy indexnow site-bot-probe factory-files bun-version lanes deploy verify verify-production verify-next logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size ui-test ui-shots ui-shots-update ui-image ui-run
+.PHONY: help load check-fast check-fast-static check-fast-steps check fmt fmt-check lint types boundaries test test-server spec build site site-run site-beta site-browser size-room size-site budget-browser lab-site lab-room budgets budgets-run arena arena-score e2e e2e-polish e2e-beta parity site-deploy site-destroy indexnow site-bot-probe factory-files bun-version lanes deploy verify verify-production verify-next logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size ui-test ui-shots ui-shots-update ui-image ui-run
 
 # Public production hostnames of v1, which runs from the branch v1 until the
 # cutover, and the beta host, where every push that touches lane app rolls out (deploy-next.yml).
@@ -236,6 +236,9 @@ site-run:
 	@$(call step,site build (production, beta, fixtures),ASTRO_TELEMETRY_DISABLED=1 bun run --filter '@fpp/site' build)
 	@$(MAKE) --no-print-directory size-site
 	@$(call step,site tests,bun test apps/site $(TEST_BAIL) --timeout=$(UNIT_TIMEOUT_MS) $(call JUNIT,site))
+
+site-beta: ## Build apps/site's beta target only, what lab-site measures (CI's site job, part lab)
+	@$(call step,site build (beta),$(call slot,site) env ASTRO_TELEMETRY_DISABLED=1 bun run --filter '@fpp/site' build:beta)
 
 # The statistics page and the landing page in a browser (e2e/site), over make site's fixture-production build: which
 # scripts load when, what the islands show, the landing page's ways in. Apart from `site` because the deploy needs no browser.
