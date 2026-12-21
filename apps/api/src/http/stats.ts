@@ -40,8 +40,9 @@ const StatsBody = t.Object({
     roomsCreated: t.Number(),
     consensusRounds: t.Number(),
     /**
-     * All-time users: v1's count of its devices plus the new devices since the import (`estimators_new`), where a device
-     * back after 13 months counts again. Absent until an import has stored v1's count.
+     * All-time users: v1's count of its devices plus the new devices since the import (`estimators_new`). A device counts
+     * twice when it comes back after 13 months, or when it opened v1 without voting (`fpp_users` counts every device that
+     * opened the app). Absent until an import has stored v1's count.
      */
     users: t.Optional(t.Number()),
   }),
