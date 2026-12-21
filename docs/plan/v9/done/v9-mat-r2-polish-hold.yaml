@@ -3,6 +3,8 @@ kind: chore
 seat:
   role: light
   moveUp: true
+issue: 8946
+outcome: done
 facts:
   why: |-
     The row v9-mat-polish-thumb-pr shipped at 254 s (CI run 48437143413, 2026-12-10). The maturation review (docs/archive/2026-12-maturation/review.md, row 6) read the polish job of the 25 latest pull-request CI runs (2026-12-18 to 2026-12-20, `gh run view <id> --json jobs`): median 284 s, 266 to 307 s. The polish job is the critical path of CI (the check job is 172 s). Nothing held the 254 s.
