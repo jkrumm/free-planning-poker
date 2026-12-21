@@ -49,7 +49,9 @@
     "typescript": "7.0.2"
   },
   "overrides": {
-    "@effect/sql-d1": "4.2.0"
+    "@effect/sql-d1": "4.2.0",
+    "@shuding/opentype.js/fflate": "0.7.5",
+    "css-what": "8.1.0"
   },
   "packageManager": "bun@1.5.0",
   "basalt": {
