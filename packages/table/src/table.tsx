@@ -135,7 +135,10 @@ const Panel = memo(
     before.ring === after.ring,
 )
 
-/** The countdown to an automatic reveal as a ring on the reveal button: how much of it is left, 0 to 1. */
+/**
+ * The countdown to an automatic reveal as a ring on the reveal button: how much of it is left, 0 to 1.
+ * upstream:issue_9251 - basalt-ui Ring always draws its label and has no arc-only mode; replace this with Ring when it does.
+ */
 function CountdownRing({ left }: { readonly left: number }) {
   return (
     <svg className={styles.ring} viewBox="0 0 16 16" aria-hidden="true">
