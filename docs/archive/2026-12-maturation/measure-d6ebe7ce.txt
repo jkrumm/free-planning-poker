@@ -1,0 +1,124 @@
+## TS lines: src, test (files)
+src 52343 (473) test 38987 (319)
+## TS lines by area: src test
+packages/room-core	7296	4527
+packages/room-client	1778	2491
+packages/telemetry	995	684
+packages/table	4002	1638
+packages/i18n	236	151
+packages/test-kit	0	247
+apps/api	7234	7052
+apps/room	10156	9538
+apps/site	7057	4982
+apps/arena	1223	52
+arena	11077	0
+scripts	1209	933
+e2e	0	5385
+load	0	1297
+infra	80	10
+## TS lines, the cycle's scope: src test
+27459 24292
+## ten largest src files (lines)
+    1250 packages/table/src/table.tsx
+    1011 packages/room-client/src/client.ts
+    1010 packages/room-core/src/runtime/runtime.ts
+     836 arena/entries/table-fable/table.tsx
+     836 arena/entries/table-fable-dash/table.tsx
+     836 arena/entries/table-fable-chart/table.tsx
+     801 packages/table/src/layout.ts
+     587 arena/entries/felt/table.tsx
+     534 arena/entries/table-fable/layout.ts
+     534 arena/entries/table-fable-dash/layout.ts
+## ten largest test files (lines)
+    1359 packages/room-client/test/client.test.ts
+    1208 packages/room-core/test/runtime.test.ts
+     866 packages/room-core/test/room.test.ts
+     777 apps/api/test/db/store.server.test.ts
+     756 packages/room-core/test/properties.test.ts
+     520 apps/room/test/ui/fixtures.ts
+     500 apps/room/test/ui/cases.ts
+     487 apps/room/test/harness.tsx
+     483 e2e/arena/scorecard.e2e.ts
+     480 packages/table/src/table.test.tsx
+## room-core: protocol commands and events (distinct quoted names 'poker.*' and kernel names in protocol/names.ts)
+      29
+## ports: object types exported from */ports.ts, and their members (two-space-indented member lines; misses members written on one line)
+packages/room-client/src/ports.ts	5 types	28 members
+packages/room-core/src/runtime/ports.ts	11 types	48 members
+## Effect in apps/api/src, non-test: service classes (Context.Service|Context.Tag|Effect.Service), tagged errors, Layer.* calls, files importing effect
+services 1 errors 7 layer-calls 7 files 22
+## HTTP routes in apps/api/src/http (Elysia .get/.post/.put/.patch/.delete calls, chained or inline; non-test)
+11
+## Postgres: tables (pgTable), migrations, migrations that drop
+tables 8 migrations 4 dropping 0
+## jobs: entries under apps/api/src/jobs
+data-figures expiry.ts import-v1 job.test.ts job.ts rollup.ts tables-open.server.test.ts tables-open.ts 
+## env names FPP_* / VITE_* / PUBLIC_* in non-test code, config and deploy (distinct)
+13
+## env names parsed by apps/*/src/env.ts (distinct)
+      23
+## import-v1 (cutover, still owed): lines in src and test
+2276
+## test files by tier: unit server site planted ui-case-files e2e-specs
+unit 164 server 17 site 29 planted 1 e2e 23
+## unit-time ceilings (EXEMPT entries in scripts/unit-times.ts)
+0
+## check-fast steps ($(call step,...) lines in the check-fast-steps recipe; factory-files runs after it)
+11
+## Makefile targets, Makefile lines
+55
+420
+## scripts/ files and lines (non-test)
+11 1209
+## dependencies declared (dependencies + devDependencies) per package.json
+package.json	17
+apps/api/package.json	16
+apps/arena/package.json	11
+apps/room/package.json	39
+apps/site/package.json	24
+packages/i18n/package.json	6
+packages/room-client/package.json	2
+packages/room-core/package.json	2
+packages/table/package.json	12
+packages/telemetry/package.json	3
+packages/test-kit/package.json	3
+e2e/package.json	5
+load/package.json	1
+## agent surface: bytes of AGENTS.md (root, all), .claude/rules (all, non-basalt), .claude/skills (all)
+root 9493 all 90989
+rules 57845 non-basalt 29233 skills 303998
+## nested AGENTS.md in the cycle's scope (bytes)
+packages/room-client/AGENTS.md	4543
+packages/room-core/AGENTS.md	4748
+apps/room/AGENTS.md	8401
+apps/api/src/ws/AGENTS.md	2173
+packages/telemetry/AGENTS.md	3358
+apps/api/src/jobs/data-figures/AGENTS.md	1414
+apps/api/src/jobs/import-v1/AGENTS.md	1538
+apps/api/src/db/AGENTS.md	4978
+## documents: md bytes under docs (all, minus docs/plan, docs/v9/evidence, docs/v9/research, docs/research)
+all 1579892 reading 329139
+## ten largest md under docs (bytes)
+   69597 docs/v9/ARCHITECTURE.md
+   43356 docs/v9/evidence/room-verdict-2.md
+   41978 docs/development.md
+   41133 docs/research/2026-12-maturation/audit-client.md
+   40607 docs/v9/STRATEGY.md
+   40284 docs/research/2026-12-maturation/audit-docs.md
+   39974 docs/v9/research/r17-integrations-embed-webhooks.md
+   37996 docs/v9/UX.md
+   32868 docs/research/2026-12-maturation/audit-core.md
+   32816 docs/research/2026-12-maturation/audit-server.md
+## plan rows v9: open done
+9 166
+## fallow (version, config .fallowrc.jsonc at this commit)
+fallow 3.38.1
+{"total":98,"summary":{"total_issues":98,"unused_files":13,"unused_exports":50,"unused_types":24,"private_type_leaks":0,"deprecated_exports_in_use":0,"unused_dependencies":3,"unused_enum_members":0,"unused_class_members":0,"unused_store_members":0,"unprovided_injects":0,"unrendered_components":0,"unused_component_props":0,"absent_component_props":0,"unused_component_emits":0,"unused_component_inputs":0,"unused_component_outputs":0,"unused_svelte_events":0,"unused_effect_layers":0,"unused_tagged_errors":0,"unproduced_catch_tags":0,"unused_server_actions":0,"unused_load_data_keys":0,"unresolved_imports":1,"unlisted_dependencies":1,"duplicate_exports":5,"type_only_dependencies":0,"test_only_dependencies":0,"dev_dependencies_in_production":1,"circular_dependencies":0,"re_export_cycles":0,"package_cycles":0,"boundary_violations":0,"boundary_coverage_violations":0,"boundary_call_violations":0,"policy_violations":0,"stale_suppressions":0,"unused_catalog_entries":0,"empty_catalog_groups":0,"unresolved_catalog_references":0,"unused_dependency_overrides":0,"misconfigured_dependency_overrides":0,"invalid_client_exports":0,"mixed_client_server_barrels":0,"misplaced_directives":0,"route_collisions":0,"dynamic_segment_name_conflicts":0}}
+{"total_files":577,"files_with_clones":102,"total_lines":78357,"duplicated_lines":15279,"total_tokens":450687,"duplicated_tokens":104869,"clone_groups":178,"clone_families":93,"clone_instances":597,"duplication_percentage":19.499215130747732}
+## fallow dupes, the cycle's scope (findings narrowed to each path; the corpus is the whole project)
+packages/room-core	{"groups":4,"lines":52}
+packages/room-client	{"groups":1,"lines":10}
+packages/telemetry	{"groups":0,"lines":0}
+apps/api	{"groups":3,"lines":41}
+apps/room	{"groups":10,"lines":447}
+{"summary":{"files_analyzed":888,"functions_analyzed":9317,"functions_above_threshold":286,"max_cyclomatic_threshold":20,"max_cognitive_threshold":15,"max_crap_threshold":30.0,"max_unit_size_threshold":60,"files_scored":751,"average_maintainability":89.9,"coverage_model":"static_estimated","coverage_source_consistency":"uniform","severity_critical_count":89,"severity_high_count":74,"severity_moderate_count":123},"health_score":{"formula_version":3,"score":74.3,"grade":"B","penalties":{"dead_files":0.3,"dead_exports":0.6,"complexity":0.4,"p90_complexity":0.0,"maintainability":0.8,"hotspots":0.0,"unused_deps":1.7,"circular_deps":0.0,"unit_size":10.0,"coupling":1.9,"duplication":10.0}},"vital_signs":{"dead_file_pct":1.5,"dead_export_pct":2.8,"avg_cyclomatic":2.1,"critical_complexity_pct":0.1,"p90_cyclomatic":4,"cyclomatic_population":{"functions":{"count":9296,"sum":19010,"max":125},"modules":{"count":88,"sum":486,"max":27},"templates":{"count":21,"sum":151,"max":29}},"duplication_pct":19.5,"hotspot_count":0,"hotspot_top_pct_count":0,"maintainability_avg":89.9,"maintainability_low_pct":0.5,"unused_dep_count":3,"unused_deps_per_k_files":3.4,"circular_dep_count":0,"circular_deps_per_k_files":0.0,"counts":{"total_files":888,"total_exports":2856,"dead_files":13,"dead_exports":79,"duplicated_lines":15279,"total_lines":106679,"files_scored":751,"total_deps":0},"unit_size_profile":{"low_risk":83.6,"medium_risk":9.2,"high_risk":4.4,"very_high_risk":2.8},"functions_over_60_loc_per_k":28.0,"unit_interfacing_profile":{"low_risk":96.9,"medium_risk":3.0,"high_risk":0.1,"very_high_risk":0.0},"p95_fan_in":9,"coupling_high_pct":3.7,"p95_render_fan_in":2,"render_fan_in_high_pct":0.0,"max_render_fan_in":10,"top_render_fan_in":[{"component":"StatusCard","path":"apps/room/src/shell/status.tsx","render_sites":10,"distinct_parents":10},{"component":"ReadAt","path":"apps/site/src/components/stats/read-at.tsx","render_sites":4,"distinct_parents":4},{"component":"Panel","path":"packages/table/src/table.tsx","render_sites":3,"distinct_parents":3},{"component":"Watching","path":"packages/table/src/table.tsx","render_sites":3,"distinct_parents":3},{"component":"Cell","path":"apps/room/src/features/insights/cards.tsx","render_sites":8,"distinct_parents":2},{"component":"Line","path":"apps/room/src/features/home/room-list.tsx","render_sites":4,"distinct_parents":2},{"component":"Invitation","path":"apps/room/src/features/access/invitation.tsx","render_sites":2,"distinct_parents":2},{"component":"Password","path":"apps/room/src/features/access/invitation.tsx","render_sites":2,"distinct_parents":2},{"component":"RoomList","path":"apps/room/src/features/home/room-list.tsx","render_sites":2,"distinct_parents":2},{"component":"RevealConfirm","path":"apps/room/src/features/round/reveal-confirm.tsx","render_sites":2,"distinct_parents":2},{"component":"Elapsed","path":"apps/room/src/features/round/round-clocks.tsx","render_sites":2,"distinct_parents":2},{"component":"TopicTitle","path":"apps/room/src/features/round/topic-title.tsx","render_sites":2,"distinct_parents":2},{"component":"BarFrame","path":"apps/room/src/shell/bar.tsx","render_sites":2,"distinct_parents":2},{"component":"Help","path":"apps/room/src/shell/bar.tsx","render_sites":2,"distinct_parents":2},{"component":"HomeButton","path":"apps/room/src/shell/bar.tsx","render_sites":2,"distinct_parents":2},{"component":"Fold","path":"apps/room/src/shell/fold.tsx","render_sites":2,"distinct_parents":2},{"component":"Hand","path":"apps/room/src/shell/phone-table.tsx","render_sites":2,"distinct_parents":2},{"component":"People","path":"apps/room/src/shell/sheets.tsx","render_sites":2,"distinct_parents":2},{"component":"RoomSheet","path":"apps/room/src/shell/sheets.tsx","render_sites":2,"distinct_parents":2},{"component":"Rejoin","path":"apps/room/src/shell/status.tsx","render_sites":2,"distinct_parents":2}],"total_loc":106679}}
