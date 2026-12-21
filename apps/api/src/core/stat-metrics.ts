@@ -205,7 +205,7 @@ const METRICS: readonly MetricSpec[] = [
     unit: 'devices',
     owner: 'importer',
     means:
-      "a level, not a delta: the rows of v1's `fpp_users` (one per device that opened v1), counted on the last day of the imported dump; only the count is read",
+      "a level, not a delta: the rows of v1's `fpp_users` (one per device that opened v1), counted on v1's last imported day; only the count is read",
   },
 ]
 

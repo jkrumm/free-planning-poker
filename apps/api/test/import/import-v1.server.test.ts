@@ -136,7 +136,7 @@ describe('the import', () => {
     expect(second.skips).toEqual(first.skips)
   })
 
-  test("v1's users are one stored number, the dump's fpp_users rows, on v1's last day", async () => {
+  test("v1's users are one stored number, the dump's fpp_users rows, on v1's last imported day", async () => {
     const rows = await query(
       db,
       sql`SELECT day::text AS day, dimension, value FROM fpp.stat_daily WHERE metric = ${METRIC.v1Users}`,
