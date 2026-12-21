@@ -35,7 +35,7 @@ const english = {
     },
     contribute: {
       heading: 'Contributing',
-      text: 'Report a bug or suggest something in a [GitHub issue](https://github.com/jkrumm/free-planning-poker/issues). Open one before a larger change. The [README](https://github.com/jkrumm/free-planning-poker#contributing) lists the steps a change goes through.',
+      text: 'Report a bug or suggest something in a [GitHub issue](https://github.com/jkrumm/free-planning-poker/issues). Open one before a larger change. The [development guide](https://github.com/jkrumm/free-planning-poker/blob/master/docs/development.md#contributing) lists the steps a change goes through.',
     },
   },
   contact: {

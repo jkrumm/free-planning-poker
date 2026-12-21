@@ -31,7 +31,7 @@ export const page: PageWords = {
     },
     contribute: {
       heading: '参与贡献',
-      text: '在 [GitHub issue](https://github.com/jkrumm/free-planning-poker/issues) 中报告错误或提出建议。较大的改动先开一个 issue。[README](https://github.com/jkrumm/free-planning-poker#contributing) 列出了改动要经过的步骤。',
+      text: '在 [GitHub issue](https://github.com/jkrumm/free-planning-poker/issues) 中报告错误或提出建议。较大的改动先开一个 issue。[开发指南](https://github.com/jkrumm/free-planning-poker/blob/master/docs/development.md#contributing) 列出了改动要经过的步骤。',
     },
   },
   contact: {

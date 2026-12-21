@@ -31,7 +31,7 @@ export const page: PageWords = {
     },
     contribute: {
       heading: 'Como contribuir',
-      text: 'Relate um erro ou dê uma sugestão em uma [issue no GitHub](https://github.com/jkrumm/free-planning-poker/issues). Abra uma antes de uma mudança maior. O [README](https://github.com/jkrumm/free-planning-poker#contributing) lista as etapas pelas quais uma mudança passa.',
+      text: 'Relate um erro ou dê uma sugestão em uma [issue no GitHub](https://github.com/jkrumm/free-planning-poker/issues). Abra uma antes de uma mudança maior. O [guia de desenvolvimento](https://github.com/jkrumm/free-planning-poker/blob/master/docs/development.md#contributing) lista as etapas pelas quais uma mudança passa.',
     },
   },
   contact: {
