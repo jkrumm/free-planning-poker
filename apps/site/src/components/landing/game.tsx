@@ -116,6 +116,8 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
   const [played, setPlayed] = useState(0)
   const [sound, setSound] = useState(false)
   const [still, setStill] = useState(false)
+  // Every table the game opens, a topic reopened included: the bots' timers of the table before it end with it.
+  const [dealt, setDealt] = useState(0)
   const [mode, setMode] = useState<Mode>(auto === undefined ? 'own' : 'wait')
   const modeRef = useRef(mode)
   // Both tables until the island knows its width, as the HTML has them; then the one the stylesheet shows.
@@ -184,7 +186,8 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
 
   // The bots vote blind as a round opens, their second card when the table votes again; on a table that opened with
   // their cards down, none is left to play.
-  const opening = round.state === 'voting' ? round.id : null
+  // A table reopened (`dealt`) is a new opening even on the same round id, so the timers of the one before end with it.
+  const opening = round.state === 'voting' ? `${dealt}:${round.id}` : null
   const again = round.attempt > 1
   useEffect(() => {
     if (opening === null) return
@@ -257,6 +260,7 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
       clock.current = { base: fresh.now, at: null }
       setNth(next % topics.length)
       setDeal(opened(fresh))
+      setDealt((count) => count + 1)
       setNow(fresh.now)
       setShown(false)
     },
