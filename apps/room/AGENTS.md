@@ -1,6 +1,6 @@
 # apps/room
 
-The room app: a Vite SPA, client only, served by the API under `/room` and `/_room` (`docs/v9/ARCHITECTURE.md`, Topology and Client), on basalt-ui 3 (profile `app`, root `apps/room/src`). A room is one screen under one bar, drawn as a game (`docs/v9/UX.md`, The frame and its look). `src/shell` is that frame and draws what the features registered in `src/features/index.ts` contribute. Its `data-testid`s outlive every redesign: `e2e/TESTIDS.md`.
+The room app: a Vite SPA, client only, served by the API under `/room` and `/_room` (`docs/v9/ARCHITECTURE.md`, Topology and Client). A room is one screen under one bar, drawn as a game (`docs/v9/UX.md`, The frame and its look). `src/shell` is that frame and draws what the features registered in `src/features/index.ts` contribute. Its `data-testid`s outlive every redesign: `e2e/TESTIDS.md`.
 
 ## Where things are
 
@@ -18,9 +18,9 @@ The room app: a Vite SPA, client only, served by the API under `/room` and `/_ro
 ## Adding a feature
 
 1. `src/features/<name>/feature.tsx`: `export const feature = defineFeature({ id: '<name>', ... })`. It may contribute header items, a panel, a settings section, screens by connection status, commands, `keys`, a `dock`, the table's `center` and an `observer`; `src/shell/feature.ts` documents each.
-2. One line in `src/features/index.ts`, in directory order. Two features that claim one id, status screen or command fail at load.
+2. One line in `src/features/index.ts`, in directory order. Duplicate ids fail at load.
 3. `bun run i18n` gives the directory its catalogue, `packages/i18n/locales/<name>/`; fill `de`, `es`, `fr`, `zh` and `pt-BR`. A feature with no message goes in `WITHOUT_STRINGS` (`packages/i18n/lingui.config.ts`).
-4. Components take `useRoomContext()` (`src/shell/room-context.tsx`: view, own seat, `run`, prefs, `announce`, layout) and never open a client. `addGate` (`room-shell.tsx`) takes a command over before `run` sends it; `showNotice` shows a line over the table's top margin.
+4. Components take `useRoomContext()` (`src/shell/room-context.tsx`) and never open a client. `addGate` (`room-shell.tsx`) takes a command over before `run` sends it; `showNotice` shows a line over the table's top margin.
 
 ## Conventions
 
@@ -35,16 +35,15 @@ The room app: a Vite SPA, client only, served by the API under `/room` and `/_ro
 
 ## Rules
 
-- The entry JavaScript is at most 180 kB gzip, and at most 300 kB gzip loads before the first seat (`make size-room`, run by `make build`, not by `check-fast`; `apps/room/scripts/budget.ts`, `docs/v9/evidence/budgets.md`). Report the entry number in the pull request. The route is a chunk of its own: a module the entry imports (a route's `beforeLoad`, `main.tsx`, `basalt-root.tsx`) must not import the shell or the registry statically.
+- The entry JavaScript is at most 180 kB gzip, and at most 300 kB gzip loads before the first seat (`make size-room`, run by `make build`, not by `check-fast`; `apps/room/scripts/budget.ts`). Report the entry number in the pull request. The route is a chunk of its own: a module the entry imports (a route's `beforeLoad`, `main.tsx`, `basalt-root.tsx`) must not import the shell or the registry statically.
 - Declare what the first seat does not draw with `deferred` (`src/shell/deferred.tsx`).
 - Errors are captured once, by `main.tsx`'s global handlers and the router's `defaultOnCatch` (`src/features/errors`). Nothing else catches to log; a failure whose frames are all a browser extension's is dropped; `AppEnv.telemetry` never takes user input.
-- Umami's tags come from `FPP_UMAMI_WEBSITE_ID` and `FPP_UMAMI_DOMAINS` (`vite.config.ts`); unset, there is no tag. `src/shell/funnel.test.tsx` holds every `track` call to the registry: extend its markers when a new kind of user input reaches an event.
+- Umami's tags come from `vite.config.ts` (unset, none). `src/shell/funnel.test.tsx` holds every `track` call to the registry: extend its markers when a new kind of user input reaches an event.
 - The error and pending screens are the entry's: `src/components/route-pending.tsx` imports nothing from basalt-ui; `route-error.tsx` loads lazily.
-- No dev server (`bun run dev` is the owner's).
 
 ## Proving a screen
 
-A row that touches the interface adds each screen's state to `test/ui/cases.ts` (fixtures in `fixtures.ts`) and its screenshot cases to `SHOTS`, runs `make ui-shots STATES=<pattern>`, looks at the PNGs in `ui-shots/`, then runs `make ui-shots-update STATES=<pattern>` and commits the baselines. A change that can move any screen (the frame, tokens, a basalt-ui bump) runs `make ui-shots-update` whole. Locally, `make ui-test STATES=<pattern>` compares what you touched. A new state joins CI's language sweep only through `PR_LANGUAGE_STATES`; the nightly runs every case. Baselines are written in the pinned container only. The three cuts the overflow check allows are described in `packages/test-kit/src/overflow.ts`. Details: `docs/development.md`, Interface tests. A change to the frame, the round dock or the table also passes `make e2e-polish` (`e2e/AGENTS.md`) at 360 by 640.
+A row that touches the interface adds each screen's state to `test/ui/cases.ts` (fixtures in `fixtures.ts`) and its screenshot cases to `SHOTS`, runs `make ui-shots STATES=<pattern>`, looks at the PNGs in `ui-shots/`, then runs `make ui-shots-update STATES=<pattern>` and commits the baselines. A change that can move any screen (the frame, tokens, a basalt-ui bump) runs `make ui-shots-update` whole. Locally, `make ui-test STATES=<pattern>` compares what you touched. A new state joins CI's language sweep only through `PR_LANGUAGE_STATES`; the nightly runs every case. Baselines are written in the pinned container only. Details: `docs/development.md`, Interface tests. A change to the frame, the round dock or the table also passes `make e2e-polish` (`e2e/AGENTS.md`) at 360 by 640.
 
 A design review of a named state (`basalt-design-reviewer`): `cd apps/room && bunx --no-install vite build -c test/ui/vite.config.ts && bunx --no-install basalt-ui shot "/test/ui/?state=room--kick" --dist test/ui/dist --out ui-shots/design-review`. It writes `metrics.json` and `png/` there.
 
