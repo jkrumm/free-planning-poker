@@ -32,7 +32,7 @@ test('the collection holds between one and seven comparisons', () => {
   expect(pages.length).toBeLessThanOrEqual(7)
 })
 
-// The landing page's table takes the source and the day of each cell from these facts.
+// The landing page's table links each cell to the source of one of these facts; the comparison pages show its day.
 test.each(pages)('$id: one dated fact answers each column of the landing page', ({ data }) => {
   for (const column of vsColumns)
     expect(
