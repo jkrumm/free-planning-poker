@@ -128,11 +128,15 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
   test("the totals are the snapshot's, each one count-up over its whole figure", async () => {
     const html = await readText(outputRoot(output), 'index.html')
     const proof = /<dl>[\s\S]*?<\/dl>/.exec(html)?.[0] ?? ''
-    // Users shows once the API answers it; no snapshot of a build here carries it yet.
-    expect(textOf(proof)).not.toContain(landing.proof.users)
+    const snapshot = JSON.parse(await readText(outputRoot(output), 'analytics.json')) as {
+      totals: { users?: number }
+    }
+    // Users shows once the API answers it, so it follows the snapshot of the build.
+    const answered = snapshot.totals.users !== undefined
+    expect(textOf(proof).includes(landing.proof.users)).toBe(answered)
     expect(textOf(proof)).toContain(landing.proof.estimates)
     const figures = [...proof.matchAll(/<dd>([\s\S]*?)<\/dd>/g)].map((m) => m[1] ?? '')
-    expect(figures.length).toBeGreaterThan(0)
+    expect(figures).toHaveLength(answered ? 2 : 1)
     for (const figure of figures) {
       const counted = /^<span class="count-up" style="--count:(\d+)">([^<]+)<\/span>$/.exec(figure)
       expect(counted?.[2], figure).toMatch(/^\d{1,3}(?:,\d{3})+$/)
