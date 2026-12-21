@@ -327,10 +327,23 @@ jobs:
   # The polish suite (e2e/polish, docs/v9/evidence/room-polish.md): the arena's scenarios in the real room over the image of
   # the `image` job: the screens of 5 and 30 seats, one thumb at 360 px, the overlays, the keyboard round and the reveal's
   # frame times. The whole matrix runs nightly. A job of its own, so the end-to-end job keeps its time. Runs only when
-  # lane app changed.
+  # lane app changed. Three shards, each on its own runner with its own stack, so the job takes the longest of them, not the
+  # sum: the thumb cases (selected by title), the rest (every other case of the polish project, so a new file lands in it
+  # without a list to edit), and the frame times alone (`--no-deps`: the frames project's dependency would pull the whole
+  # suite back in).
   polish:
     needs: [lanes, image]
     if: ${{ !cancelled() && needs.lanes.result == 'success' && needs.image.result == 'success' && needs.lanes.outputs.app == 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: thumb
+            args: '--project polish --grep "thumb: "'
+          - part: rest
+            args: '--project polish --grep-invert "thumb: "'
+          - part: frames
+            args: --no-deps --project frames
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -360,7 +373,7 @@ jobs:
           key: ms-playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-headless-shell
       - if: steps.browser.outputs.cache-hit != 'true'
         run: e2e/node_modules/.bin/playwright install --only-shell chromium
-      - run: bun e2e/suite/run.ts
+      - run: bun e2e/suite/run.ts ${{ matrix.args }}
         env:
           E2E_CONFIG: e2e/polish/playwright.config.ts
           E2E_MODE: image
@@ -369,7 +382,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: polish-results
+          name: polish-results-${{ matrix.part }}
           path: |
             e2e/polish/results
             e2e/polish/blob-report
