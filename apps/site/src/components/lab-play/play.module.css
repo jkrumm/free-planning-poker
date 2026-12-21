@@ -277,15 +277,13 @@
   padding-inline: calc(var(--basalt-space) * 3);
 }
 
+/* The game's own tray is the frame: one edge, lifted off the rail by its shadow. */
 .frame {
   position: relative;
   inline-size: 100%;
   max-inline-size: 81rem;
   margin: calc(var(--basalt-space) * -28) auto 0;
-  padding: calc(var(--basalt-space) * 4);
-  border: calc(var(--basalt-space) * 1) solid var(--basalt-ink);
   border-radius: var(--basalt-radius-card);
-  background: var(--basalt-raised);
   box-shadow: var(--basalt-shadow-overlay);
   text-align: start;
   scroll-margin-block-start: calc(var(--basalt-space) * 20);
@@ -392,10 +390,10 @@
   inset-block-start: calc(var(--basalt-space) * 3);
   inset-inline-start: calc(var(--basalt-space) * 4);
   font-family: var(--basalt-font-mono);
-  font-size: var(--basalt-text-sm);
-  line-height: var(--basalt-text-sm-lh);
+  font-size: var(--basalt-text-md);
+  line-height: var(--basalt-text-md-lh);
   font-weight: var(--basalt-weight-strong);
-  color: var(--basalt-ink-faint);
+  color: var(--basalt-ink-muted);
 }
 
 .bento > article::after,
@@ -699,9 +697,9 @@
   align-items: flex-end;
   justify-content: center;
   gap: calc(var(--basalt-space) * 4);
-  min-block-size: calc(var(--basalt-space) * 36);
+  min-block-size: calc(var(--basalt-space) * 56);
   margin-block: calc(var(--basalt-space) * 2);
-  padding: calc(var(--basalt-space) * 6);
+  padding: calc(var(--basalt-space) * 8);
   border-radius: var(--basalt-radius-ctrl);
   background: var(--basalt-canvas);
 
@@ -710,22 +708,22 @@
     place-items: center;
     flex-shrink: 1;
     min-inline-size: 0;
-    inline-size: calc(var(--basalt-space) * 12);
-    block-size: calc(var(--basalt-space) * 22);
-    padding: calc(var(--basalt-space) * 1.5);
+    inline-size: calc(var(--basalt-space) * 18);
+    block-size: calc(var(--basalt-space) * 34);
+    padding: calc(var(--basalt-space) * 2);
     border: calc(var(--basalt-space) * 1) solid var(--basalt-ink);
     border-radius: var(--basalt-radius-card);
     background: var(--basalt-surface);
   }
 
   & i:nth-child(2) {
-    inline-size: calc(var(--basalt-space) * 24);
-    block-size: calc(var(--basalt-space) * 30);
+    inline-size: calc(var(--basalt-space) * 34);
+    block-size: calc(var(--basalt-space) * 44);
   }
 
   & i:nth-child(3) {
-    inline-size: calc(var(--basalt-space) * 44);
-    block-size: calc(var(--basalt-space) * 28);
+    inline-size: calc(var(--basalt-space) * 64);
+    block-size: calc(var(--basalt-space) * 40);
     border-block-end-width: calc(var(--basalt-space) * 3);
     border-radius: var(--basalt-radius-ctrl);
   }
@@ -934,7 +932,7 @@
   padding-block: calc(var(--basalt-space) * 20);
 }
 
-.screens i:nth-child(2) {
+.screens {
   display: none;
 }
 
@@ -942,12 +940,12 @@
   .mark {
     font-size: var(--basalt-text-display);
   }
-  .screens i:nth-child(2) {
-    display: grid;
-  }
 }
 
 @container (width >= 48rem) {
+  .screens {
+    display: flex;
+  }
   .mark {
     font-size: var(--text-hero);
   }
@@ -982,6 +980,7 @@
     display: block;
   }
   .stacks {
+    display: none;
     gap: calc(var(--basalt-space) * 3);
   }
   .stacks[data-side='start'] {
@@ -1038,6 +1037,12 @@
   }
   .promises {
     align-content: center;
+  }
+}
+
+@container (width >= 96rem) {
+  .stacks {
+    display: flex;
   }
 }
 
