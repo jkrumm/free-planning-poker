@@ -3,6 +3,8 @@ kind: docs
 seat:
   role: light
   moveUp: true
+issue: 8947
+outcome: done
 facts:
   why: |-
     The row v9-mat-room-agents shipped 7,925 bytes (2026-12-10). The maturation review (docs/archive/2026-12-maturation/review.md, row 29) measured 8,401 bytes at the end commit and 8,339 on master: it grew back within two days because no check holds the nested 8,000-byte budget. The first cycle's lesson (sizes held by no test grow back within ten days) applies.
