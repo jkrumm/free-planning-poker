@@ -258,7 +258,7 @@ test('floor: every intent is reachable by keyboard', async ({ page }) => {
   expect(missing, 'intents no Tab, Enter or Space reaches').toEqual([])
 })
 
-test('floor: with reduced motion the reveal reaches its end state without movement', async ({
+test("floor: with reduced motion the reveal's CSS animations reach their end state without movement", async ({
   browser,
 }) => {
   const results: { scenario: string; still: boolean }[] = []
