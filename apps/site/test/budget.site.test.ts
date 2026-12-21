@@ -38,6 +38,8 @@ const ownBudgetBytes: Record<string, number> = {
   // The guide translated whole: the same budget as the guide it translates.
   'zh/guide.html': 15 * 1024,
   'de/privacy.html': 14 * 1024,
+  // The Chinese landing page, the heaviest one, with both totals (Users and Estimates): 13,347 B on 2026-12-21.
+  'zh.html': 14 * 1024,
 }
 
 test('the language links of a page are left out of its size, nothing else', () => {
