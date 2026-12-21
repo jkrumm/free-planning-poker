@@ -1,0 +1,19 @@
+title: "The 670 '[hotkeys] already registered' lines of a check-fast log: the reproduction the closed row left out"
+kind: chore
+seat:
+  role: light
+  moveUp: true
+facts:
+  why: |-
+    The row v9-mat-hotkey-noise closed with 'Cause owner: basalt-ui' and no code, no reproduction and no signal on record. The maturation review (docs/archive/2026-12-maturation/review.md, row 5) counts 670 such lines in a check-fast log at the end commit and on master (1,740 at the baseline). The target was 0 or a reproduction filed upstream; neither exists.
+  what: |-
+    The room's render tests that mount basalt-ui's shell twice (apps/room/test/harness.tsx and the tests that name hotkeys), basalt-ui's hotkey registration.
+  change: |-
+    Read the cause the closed row named (two basalt-ui shells mounted at once), reduce it to a minimal file that prints the warning, and file it with `factory signal file --repo basalt-ui`. If the cause is this repo's harness mounting twice, fix the harness instead.
+  acceptance: |-
+    - `make check-fast > /tmp/cf.log; grep -c 'already registered' /tmp/cf.log` prints 0, or the ship names the signal with its reproduction.
+    - `make check-fast` passes.
+  decided: |-
+    - Filed by the maturation review (v9-mat-review) on 2026-12-21; the numbers are in docs/archive/2026-12-maturation/review.md, section Second round. The stance of the cycle stands: remove mechanisms, add none.
+  not: |-
+    Patching basalt-ui or silencing console output globally. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail, apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.
