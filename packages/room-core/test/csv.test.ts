@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+import * as fc from 'fast-check'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseCsv, topicsFromCsv } from '../src/csv.ts'
@@ -90,6 +91,31 @@ describe('parseCsv', () => {
       ['1', ''],
       ['2', '3'],
     ])
+  })
+
+  test('generated fields with delimiters, quotes and line breaks read back as their rows', () => {
+    const field = fc.oneof(
+      fc.string({ unit: 'grapheme' }),
+      fc
+        .array(fc.constantFrom(',', ';', '\t', '"', '\r', '\n', 'x', ' '))
+        .map((chars) => chars.join('')),
+    )
+    const row = fc.record({
+      fields: fc.array(field, { minLength: 1, maxLength: 4 }),
+      eol: fc.constantFrom('\n', '\r\n', '\r'),
+    })
+    fc.assert(
+      fc.property(fc.array(row, { maxLength: 8 }), (rows) => {
+        const quote = (value: string) => `"${value.replaceAll('"', '""')}"`
+        const text = rows.map(({ fields, eol }) => fields.map(quote).join(',') + eol).join('')
+        // An empty line is dropped; a row of one empty field is an empty line.
+        const expected = rows
+          .map(({ fields }) => fields)
+          .filter((fields) => fields.length > 1 || fields[0] !== '')
+        expect(parseCsv(text)).toEqual(expected)
+      }),
+      { numRuns: 300 },
+    )
   })
 })
 
