@@ -215,24 +215,31 @@ describe("the bots that vote after the visitor answer near the visitor's card", 
     }
   })
 
-  test("a 13 on the last topic: the bots answer near it, the room's reducer agrees, and the round splits", () => {
-    const pick = '13'
-    const answered = NEAR_PLAYS.map((plays) =>
-      plays.map((bot) =>
-        bot.lean === undefined
-          ? bot
-          : { ...bot, card: answer({ deck, pick: card(pick), lean: bot.lean, own: card(bot.card) }).label },
-      ),
-    )
-    const last = answered.length - 1
-    const deal = both(last, round(last, pick, answered), answered)
-    const done = currentRound(deal.view)
-    expect(done.state).toBe('revealed')
-    const places = done.votes.flatMap((vote) => {
-      const label = deal.cards.get(vote.seat)?.label
-      return label === undefined ? [] : [deck.cards.findIndex((each) => each.label === label)]
+  // At the deck's top the leans fold onto 21, so a 13 lands near; from a 5 the same bots split.
+  for (const [pick, outcome] of [
+    ['13', 'near'],
+    ['5', 'split'],
+  ] as const)
+    test(`a ${pick} on the last topic: the bots answer near it, the room's reducer agrees, ${outcome}`, () => {
+      const answered = NEAR_PLAYS.map((plays) =>
+        plays.map((bot) =>
+          bot.lean === undefined
+            ? bot
+            : {
+                ...bot,
+                card: answer({ deck, pick: card(pick), lean: bot.lean, own: card(bot.card) }).label,
+              },
+        ),
+      )
+      const last = answered.length - 1
+      const deal = both(last, round(last, pick, answered), answered)
+      const done = currentRound(deal.view)
+      expect(done.state).toBe('revealed')
+      const places = done.votes.flatMap((vote) => {
+        const label = deal.cards.get(vote.seat)?.label
+        return label === undefined ? [] : [deck.cards.findIndex((each) => each.label === label)]
+      })
+      expect(Math.max(...places) - Math.min(...places)).toBeLessThanOrEqual(2)
+      expect(summarize(done).outcome).toBe(outcome)
     })
-    expect(Math.max(...places) - Math.min(...places)).toBeLessThanOrEqual(2)
-    expect(summarize(done).outcome).toBe('split')
-  })
 })

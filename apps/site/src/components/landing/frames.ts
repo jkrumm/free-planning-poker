@@ -48,11 +48,13 @@ const withoutReactions = (view: View): View => ({
 
 /**
  * The hero's game: each topic's table as it opens, from the room's reducer, and what the bots then play on it. A page
- * may deal the bots other cards (`plays`, one list per topic): the landing page deals `HERO_PLAYS` (plays.ts).
+ * may deal the bots other cards (`plays`, one list per topic): the landing page deals `HERO_PLAYS` (plays.ts). `picks`
+ * are the visitor's cards, one per topic, that a game playing by itself plays.
  */
 export function gameTopics(
   demo: LandingWords['demo'],
   every: readonly (readonly Play[])[] = PLAYS,
+  picks: readonly string[] = [],
 ): GameTopic[] {
   return every.map((plays, nth) => {
     const frame = playScript(gameScript(demo, nth, every)).at(-1)
@@ -65,8 +67,18 @@ export function gameTopics(
       const again = findCard(deck, play.again)
       if (seat === undefined || card === undefined || again === undefined)
         throw new Error(`the game's topic ${nth} has a bot play the deck lacks: ${play.card}`)
-      return { seat, card, again, after: play.after }
+      return { seat, card, again, after: play.after, lean: play.lean ?? null }
     })
-    return { view, now: frame.now, bots, voted: votedFirst(nth) }
+    const label = picks[nth]
+    const pick = label === undefined ? undefined : findCard(deck, label)
+    if (label !== undefined && pick === undefined)
+      throw new Error(`the game's topic ${nth} picks a card the deck lacks: ${label}`)
+    return {
+      view,
+      now: frame.now,
+      bots,
+      voted: votedFirst(nth),
+      ...(pick === undefined ? {} : { pick }),
+    }
   })
 }

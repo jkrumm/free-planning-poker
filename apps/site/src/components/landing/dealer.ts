@@ -5,7 +5,7 @@
  * client's own `evolveView`. So the browser carries no reducer, no protocol schemas and no simulator (AGENTS.md);
  * dealer.test.ts plays the same moves through the room's reducer (`playScript`) and holds that both reach the same view.
  */
-import type { Card, Event, SeatIndex, View } from '@fpp/room-core/types'
+import type { Card, Deck, Event, SeatIndex, View } from '@fpp/room-core/types'
 import {
   buildDecidedResult,
   buildRevealedResult,
@@ -26,8 +26,13 @@ export type BotPlay = {
   readonly seat: SeatIndex
   readonly card: Card
   readonly again: Card
-  /** Milliseconds after the round opens. */
+  /** Milliseconds after the round opens; for a bot that leans, after the visitor's card is down. */
   readonly after: number
+  /**
+   * `null` for a bot that votes blind as the round opens; else it waits for the visitor's card and votes `lean` places
+   * from it (`answer`), and on a vote again it meets the visitor's card.
+   */
+  readonly lean: number | null
 }
 
 /** One topic of the game: the table as the round opens, from the room's reducer (frames.ts), and what the bots play. */
@@ -37,6 +42,29 @@ export type GameTopic = {
   readonly bots: readonly BotPlay[]
   /** The bots' cards are down already as the topic opens (scripts.ts, `votedFirst`). */
   readonly voted: boolean
+  /** The card the demo plays for the visitor while it plays by itself (game.tsx, `auto`). */
+  readonly pick?: Card
+}
+
+/**
+ * A leaning bot's card once the visitor's is down: `lean` places from it along the deck, held inside the deck, so the
+ * table answers near the visitor and still spreads (the owner, 2026-12-21: a 13 met by 1s and 2s reads as random). A
+ * card that is no estimate (`?`, the break) leaves the bot its own card.
+ */
+export function answer({
+  deck,
+  pick,
+  lean,
+  own,
+}: {
+  readonly deck: Deck
+  readonly pick: Card
+  readonly lean: number
+  readonly own: Card
+}): Card {
+  const place = deck.cards.findIndex((card) => card.label === pick.label)
+  if (place === -1) return own
+  return deck.cards[Math.min(Math.max(place + lean, 0), deck.cards.length - 1)] ?? own
 }
 
 /** What a seat does at the table, or the countdown running out (`elapse`). */
