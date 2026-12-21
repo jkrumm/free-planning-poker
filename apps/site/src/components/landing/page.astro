@@ -62,14 +62,21 @@ const { hero, proof, join, back, live, features: f, deck, devices, tickets, open
 const shot = { words: app, locale: tag, play: words.play }
 /**
  * The totals /analytics prints, from the build's one snapshot: never a figure of our own. Users shows once the API
- * answers it (docs/plan/analytics/an-users-total.yaml). basalt's count-up drops the thousands separator while it counts
- * (basalt-ui issue_9063), so each digit counts up on its own and the separators stand between them: every group moves.
+ * answers it (docs/plan/analytics/an-users-total.yaml).
  */
 const { stats } = await buildSnapshot()
 const TOTALS = [
   { label: proof.users, value: stats.totals.users },
   { label: proof.estimates, value: stats.totals.votes },
-].flatMap(({ label, value }) => (value === undefined ? [] : [{ label, figure: format.number(value) }]))
+].flatMap(({ label, value }) =>
+  value === undefined ? [] : [{ label, value, figure: format.number(value, { useGrouping: 'always' }) }],
+)
+// basalt's count-up draws a comma while it counts; a language with another separator redefines the counter-style whole.
+const separator = format.number(1000, { useGrouping: 'always' }).charAt(1)
+const countSeparator =
+  separator === ','
+    ? undefined
+    : `@counter-style basalt-count-separator{system:cyclic;symbols:"${separator}";range:1 infinite;fallback:basalt-count-blank}`
 /** The free plans, less a column of what the others do better (v44). */
 const COLUMNS = vsColumns.filter((column): column is Exclude<VsColumn, 'ahead'> => column !== 'ahead')
 const compared = (await sectionEntries('vs')).flatMap((entry) => {
@@ -168,11 +175,12 @@ const ROUND = ['3', '5', '8', '?', '21'] as const
         </div>
         <div class={p.proof}>
           <p>{proof.caption}</p>
+          {countSeparator && <style is:inline set:html={countSeparator}></style>}
           <dl>
             {TOTALS.map((total) => (
               <div>
                 <dt>{total.label}</dt>
-                <dd>{[...total.figure].map((char) => (/\d/.test(char) ? <span class="count-up" style={`--count:${char}`}>{char}</span> : char))}</dd>
+                <dd><span class="count-up" style={`--count:${total.value}`}>{total.figure}</span></dd>
               </div>
             ))}
           </dl>
