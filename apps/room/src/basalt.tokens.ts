@@ -25,6 +25,8 @@ export default {
       rail: { light: '#8a6950', dark: '#5f4838' },
       cardFace: { light: '#ececf0', dark: '#38383b' },
       cardBack: { light: '#334860', dark: '#364f6a' },
+      // White on the felt in both schemes: basalt's on-brand turns dark under a higher-contrast dark scheme.
+      chalk: { light: '#ffffff', dark: '#ffffff' },
       glow: { light: '#ffffff57', dark: '#ffffff38' },
     },
   },

@@ -1,6 +1,6 @@
 /*
  * The card table. The felt, the rail, the card face and back are the arena's tokens, the name plates and the bar
- * basalt's surfaces, and --basalt-on-brand is the chalk white that reads on felt in both schemes. The felt carries
+ * basalt's surfaces, and the chalk is the table's own white, which reads on felt in every scheme. The felt carries
  * one soft light that falls off towards the rail; every other surface is one flat colour (the card's back draws its
  * lattice in hard lines), and depth is a hairline or one soft shadow. Every length that depends on the box
  * arrives as a custom property from layout.ts, every time and easing as a role from motion.ts (--m-*), every delay
@@ -16,9 +16,9 @@
   --fpp-card-face: var(--basalt-table-cardFace);
   --fpp-card-back: var(--basalt-table-cardBack);
   --fpp-glow: var(--basalt-table-glow);
-  --chalk: var(--basalt-on-brand);
-  --chalk-soft: color-mix(in srgb, var(--basalt-on-brand) 74%, transparent);
-  --chalk-line: color-mix(in srgb, var(--basalt-on-brand) 34%, transparent);
+  --chalk: var(--basalt-table-chalk);
+  --chalk-soft: color-mix(in srgb, var(--chalk) 74%, transparent);
+  --chalk-line: color-mix(in srgb, var(--chalk) 34%, transparent);
   --edge: color-mix(in srgb, var(--basalt-ink) 14%, transparent);
 
   color: var(--basalt-ink);
@@ -238,11 +238,7 @@
   border: 1px solid color-mix(in srgb, var(--basalt-scrim) 36%, transparent);
   border-radius: 9999px;
   background:
-    radial-gradient(
-      closest-side,
-      color-mix(in srgb, var(--basalt-on-brand) 9%, transparent),
-      transparent
-    ),
+    radial-gradient(closest-side, color-mix(in srgb, var(--chalk) 9%, transparent), transparent),
     var(--fpp-felt);
 }
 
@@ -475,7 +471,7 @@
 
 .self .plate {
   background: var(--fpp-card-back);
-  color: var(--basalt-on-brand);
+  color: var(--chalk);
   font-weight: var(--basalt-weight-strong);
 }
 
@@ -653,12 +649,12 @@
   background-image:
     repeating-linear-gradient(
       45deg,
-      color-mix(in srgb, var(--basalt-on-brand) 26%, transparent) 0 1px,
+      color-mix(in srgb, var(--chalk) 26%, transparent) 0 1px,
       transparent 1px var(--lat)
     ),
     repeating-linear-gradient(
       -45deg,
-      color-mix(in srgb, var(--basalt-on-brand) 26%, transparent) 0 1px,
+      color-mix(in srgb, var(--chalk) 26%, transparent) 0 1px,
       transparent 1px var(--lat)
     );
 }
@@ -667,7 +663,7 @@
   position: relative;
   inline-size: 38%;
   aspect-ratio: 1;
-  border: 1.5px solid color-mix(in srgb, var(--basalt-on-brand) 85%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--chalk) 85%, transparent);
   background: var(--fpp-card-back);
   transform: rotate(45deg);
 }
@@ -676,7 +672,7 @@
   content: '';
   position: absolute;
   inset: 30%;
-  background: color-mix(in srgb, var(--basalt-on-brand) 85%, transparent);
+  background: color-mix(in srgb, var(--chalk) 85%, transparent);
 }
 
 /* A card that landed while the table watched: from the hand or from its plate, its shadow closing in under it. */
