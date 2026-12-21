@@ -66,11 +66,12 @@ Never claimed: "the only", "GDPR compliant", "no personal data", "anonymous", "n
 
 ## Floors (2026-12-21)
 
-- `basalt-ui shot /lab/play.html --dist dist/beta --out shots-t2f --landing /lab/play.html --film`: 72 shots, 0 failed.
+- `basalt-ui shot /lab/play.html --dist dist/beta --out shots-t2h --landing /lab/play.html --film`: 72 shots, 0 failed.
 - `shot detect`: one P1, `craft-1/off-scale-radius` on basalt-ui's own `SitePhoneFrame` (44 px and 36 px, not a radius step), filed upstream. Fixed on the way: a 92 px overflow at 390 (the devices picture), the wordmark's glyphs 3 px over the hero's box, two nested radii without a padding of their radius.
 - Film: the copy and the frame are in place from the first frame; the chip spins in and turns once, the cards deal in and float once, all within five seconds; the cards of the page deal in on scroll. Nothing else loops: the demo is the one loop, stopped by its button and by any reach.
-- Page budget: `lab/play.html` 10.1 kB of 13 kB gzip outside its islands; the landing pages unchanged (index 12,258, zh 12,944 bytes).
+- Page budget: `lab/play.html` 10170 bytes of 13,312 gzip outside its islands; the landing pages unchanged (index 12,258, zh 12,944 bytes).
+- basalt-site-reviewer on round shots-t2g (1800 and 390, light and dark, and both first-screen crops): taken, the demo's double frame (the game's own tray is the frame now), the devices picture too small over a void (larger, and shown from 48 rem), the chip towers clipped to slivers beside the 81 rem demo (shown from 96 rem), the corner values too faint. Not taken: the rail under the bands (the table's floor, part of the identity), the result card's coloured row edges (`@fpp/table`'s own), the phone frame's radii (upstream).
 
 ## Upstream
 
-- basalt-ui: `SitePhoneFrame`'s radii (2.75 rem and 2.25 rem) fail basalt's own `shot detect` radius steps (5, 8, 10, 14), on the landing page too.
+- basalt-ui issue_9001: `SitePhoneFrame`'s radii (2.75 rem and 2.25 rem) fail basalt's own `shot detect` radius steps (5, 8, 10, 14), on the landing page too.
