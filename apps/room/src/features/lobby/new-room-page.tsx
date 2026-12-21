@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro'
 import { useNavigate } from '@tanstack/react-router'
+import { Button } from 'basalt-ui/ui/button'
 import { useEffect, useRef, useState } from 'react'
 import { useAppEnv } from '../../app-env.tsx'
 import { createRoom } from '../home/create-room.ts'
@@ -35,8 +36,7 @@ export function NewRoomPage() {
           <p role="alert" data-testid="new-failed">
             {t`The room could not be created. Check your connection and try again.`}
           </p>
-          {/* oxlint-disable-next-line basalt/primitive-bypass -- plain room until v9-room-shell replaces this screen; no basalt-ui gap */}
-          <button
+          <Button
             type="button"
             data-testid="new-retry"
             onClick={() => {
@@ -45,7 +45,7 @@ export function NewRoomPage() {
             }}
           >
             {t`Try again`}
-          </button>
+          </Button>
         </>
       ) : (
         <output data-testid="new-creating">{t`Creating your room…`}</output>
