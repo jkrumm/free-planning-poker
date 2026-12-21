@@ -47,7 +47,14 @@ export type StatsBody = {
   version: 1
   /** ISO 8601: when the figures were read from the rollups. */
   computedAt: string
-  totals: { rounds: number; votes: number; roomsCreated: number; consensusRounds: number }
+  totals: {
+    rounds: number
+    votes: number
+    roomsCreated: number
+    consensusRounds: number
+    /** All-time users, v1's count and the new devices since; absent where no v1 import has run. */
+    users?: number
+  }
   /** Rounds with consensus over rounds; null before the first round. */
   consensusRate: number | null
   /** The last 52 weeks, oldest first; `week` is the Monday (UTC). */

@@ -253,6 +253,8 @@ export type WeekOverWeek = {
 export type RolledStats = {
   readonly totals: Pick<WeekFigures, 'rounds' | 'votes' | 'roomsCreated'> & {
     readonly consensusRounds: number
+    /** Absent until an import has stored v1's count. */
+    readonly users?: number
   }
   readonly consensusRate: number | null
   readonly weeks: { week: string; rounds: number; consensus: number }[]
@@ -294,6 +296,13 @@ export const readStats = (args: { readonly today: string }) =>
     SELECT metric, sum(value) AS value FROM fpp.stat_daily
     WHERE dimension = '' AND metric IN (${METRIC.rounds}, ${METRIC.votes}, ${METRIC.roomsCreated}, ${METRIC.roundsConsensus})
     GROUP BY metric`)
+    // v1's count of its users and the new devices of the days after the import's last one. Without an import there is no
+    // row and no figure.
+    const [users] = yield* query(sql`
+    SELECT v.value + (SELECT coalesce(sum(n.value), 0) FROM fpp.stat_daily n
+                      WHERE n.metric = ${METRIC.estimatorsNew} AND n.dimension = '' AND n.day > v.day) AS users
+    FROM fpp.stat_daily v WHERE v.metric = ${METRIC.v1Users} AND v.dimension = ''
+    ORDER BY v.day DESC LIMIT 1`)
     const weekly = yield* query(sql`
     SELECT to_char(date_trunc('week', day::timestamp), 'YYYY-MM-DD') AS week, metric, sum(value) AS value
     FROM fpp.stat_daily
@@ -350,6 +359,7 @@ export const readStats = (args: { readonly today: string }) =>
         votes: total(METRIC.votes),
         roomsCreated: total(METRIC.roomsCreated),
         consensusRounds,
+        ...(users === undefined ? {} : { users: num(users['users']) }),
       },
       consensusRate: rounds === 0 ? null : consensusRounds / rounds,
       weeks,

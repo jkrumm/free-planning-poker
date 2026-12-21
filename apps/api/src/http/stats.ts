@@ -39,6 +39,11 @@ const StatsBody = t.Object({
     votes: t.Number(),
     roomsCreated: t.Number(),
     consensusRounds: t.Number(),
+    /**
+     * All-time users: v1's count of its devices plus the new devices since the import (`estimators_new`), where a device
+     * back after 13 months counts again. Absent until an import has stored v1's count.
+     */
+    users: t.Optional(t.Number()),
   }),
   /** Rounds with consensus over rounds; null before the first round. */
   consensusRate: Change,

@@ -1789,6 +1789,9 @@
                         },
                         "consensusRounds": {
                           "type": "number"
+                        },
+                        "users": {
+                          "type": "number"
                         }
                       },
                       "required": [
