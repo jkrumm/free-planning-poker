@@ -7,6 +7,7 @@
 import { buildDecidedFromCounts, buildRevealedFromCounts } from '@fpp/room-core/server'
 import {
   BUILT_IN_DECK_IDS,
+  isRecord,
   parseTopicRef,
   type DeckId,
   type ResultCount,
@@ -24,9 +25,6 @@ import type {
   TopicsBody,
   V1Summary,
 } from '../http/history.ts'
-
-const isRecord = (input: unknown): input is Record<string, unknown> =>
-  typeof input === 'object' && input !== null && !Array.isArray(input)
 
 const isNumber = (input: unknown): input is number =>
   typeof input === 'number' && Number.isFinite(input)

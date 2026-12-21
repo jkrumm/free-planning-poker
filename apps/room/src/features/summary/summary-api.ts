@@ -1,4 +1,5 @@
 import type { SummaryBody, SummaryTopic as TopicLine, Unread } from '@fpp/room-core/http'
+import { isRecord } from '@fpp/room-core/types'
 import type { AppEnv } from '../../app-env.tsx'
 
 /** The query value of `GET /api/rooms/:slug/summary?format=` (docs/v9/ARCHITECTURE.md, HTTP API). */
@@ -20,9 +21,6 @@ export type Summary = {
 export type SummaryOutcome<Body> =
   | { readonly ok: true; readonly body: Body }
   | { readonly ok: false; readonly reason: 'refused' | 'unavailable' }
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null
 
 const isTopic = (value: unknown): value is SummaryTopic => {
   if (!isRecord(value)) return false

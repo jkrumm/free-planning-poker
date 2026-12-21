@@ -10,7 +10,7 @@
  *   rounds are measured against the room's current custom deck, and left out where a card is not in it.
  * - "Typical" is the median, so one round that ran to a coffee break does not move it.
  */
-import { DECKS, type DeckId, type Deck } from '@fpp/room-core/types'
+import { DECKS, isRecord, type DeckId, type Deck } from '@fpp/room-core/types'
 import { zonedDay } from 'basalt-ui/core/zoned'
 
 /** One revealed round, as far as the figures read it. */
@@ -37,9 +37,6 @@ export type Round = {
 export type Final = { readonly label: string; readonly value: number }
 
 export type History = { readonly rounds: readonly Round[]; readonly finals: readonly Final[] }
-
-const isRecord = (input: unknown): input is Record<string, unknown> =>
-  typeof input === 'object' && input !== null && !Array.isArray(input)
 
 const finite = (input: unknown): number | null =>
   typeof input === 'number' && Number.isFinite(input) ? input : null
