@@ -51,7 +51,7 @@ const SETTLE_MS = 1700
 const TICK_MS = 100
 /** While it plays by itself: the wait before it picks the visitor's card, and its rest on an outcome before it moves on. */
 const AUTO_PICK_MS = 1600
-const AUTO_REST_MS = 3600
+const AUTO_REST_MS = 1800
 
 /** The game's own words (strings.landing.<locale>.ts, `game`); the table's come from the room's catalogue. */
 export type GameWords = {
