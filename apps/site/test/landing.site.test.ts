@@ -36,7 +36,7 @@ const textOf = (html: string) =>
     .replace(/\s+/g, ' ')
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-const { title: featuresTitle, text: featuresText, ...tiles } = landing.features
+const { title: featuresTitle, ...tiles } = landing.features
 const headings = [
   featuresTitle,
   landing.deck.title,
@@ -57,9 +57,6 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
       landing.hero.text,
       landing.proof.caption,
       landing.live.tag,
-      landing.game.pick,
-      landing.game.skip,
-      featuresText,
       ...Object.values(tiles).flatMap((tile) => [tile.title, tile.text]),
       landing.deck.text,
       landing.devices.text,
@@ -93,7 +90,7 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
 
   test('the first screen has one action and joining stays quiet', async () => {
     const html = await readText(outputRoot(output), 'index.html')
-    // The join field is behind its button, and "Back to" waits for a device that has rooms.
+    // The join field is behind its button, and "Back to" waits for a device that has rooms, its line held open.
     expect(html).toMatch(/<details[^>]*data-join[\s\S]*?<summary/)
     expect(html).toMatch(/<nav[^>]*data-back-rooms[^>]*hidden/)
     expect(html).toContain('<title>Free Planning Poker Online | No Sign-Up</title>')
@@ -122,11 +119,10 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
     for (const m of counted) expect(m[1]).toBe(m[2])
   })
 
-  test('the ways in are in the HTML: Start planning, the join field, and a link to /room', async () => {
+  test('the ways in are in the HTML: Start planning and the join field, which goes to /room', async () => {
     const html = await readText(outputRoot(output), 'index.html')
     expect(html).toContain(`href="${landing.start.href}"`)
     expect(html).toMatch(/<form[^>]*action="\/room"[^>]*>[\s\S]*name="join"/)
-    expect(html).toContain(`href="${landing.back.href}"`)
     expect(textOf(html)).toContain(landing.join.label)
   })
 
@@ -156,12 +152,12 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
       expect(names[index]).toContain(`/_astro/${name}.`)
       expect(names[index]).toContain(`client="${client}"`)
     }
-    // The demo: the first topic's table, the bots' cards down, the hand ready, and a way to skip the round.
+    // The demo: the first topic's table, the bots' cards down, the hand ready, and no bar under it.
     const game = islands(html)[0] ?? ''
     expect(html).toMatch(/data-hero[\s\S]*?<astro-island[^>]*client="idle"[\s\S]*?data-game/)
     expect(game).toContain('data-step="voting"')
     expect(game.match(/data-testid="card"/g)?.length).toBeGreaterThanOrEqual(9)
-    expect(game).toContain(`href="${landing.game.start.href}"`)
+    expect(game).not.toContain('href="/room/new"')
     expect(html).toMatch(
       /data-shot="phone"[\s\S]*?<astro-island[^>]*client="interaction"[\s\S]*?data-game/,
     )

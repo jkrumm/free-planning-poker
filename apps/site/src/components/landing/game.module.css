@@ -27,7 +27,7 @@
 
 .wide .table {
   inline-size: 1230px;
-  block-size: 520px;
+  block-size: 580px;
 }
 
 .tall .table {
@@ -91,60 +91,7 @@
   }
 }
 
-/* One line under the table, one way out at a time; it keeps its height when its words change. */
-.foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 6);
-  min-block-size: calc(var(--basalt-space) * 14);
-  padding: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 6);
-  border-block-start: 1px solid var(--basalt-hairline);
-  font-size: var(--basalt-text-sm);
-  line-height: var(--basalt-text-sm-lh);
-  color: var(--basalt-ink-muted);
-}
-
-.say {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--basalt-space) calc(var(--basalt-space) * 3);
-  margin: 0;
-  text-wrap: pretty;
-}
-
-.count,
-.headline {
-  font-weight: var(--basalt-weight-strong);
-  color: var(--basalt-ink);
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 6);
-}
-
-/* The way out wraps where its words are wider than the tray: how wide they set is the reader's font. */
-.foot a {
-  max-inline-size: 100%;
-  block-size: auto;
-  min-block-size: calc(var(--basalt-space) * 6);
-  padding-block: var(--basalt-space);
-  white-space: normal;
-  text-align: center;
-}
-
-.sound {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(var(--basalt-space) * 2);
-}
-
-/* Read out, not shown: the line under the table says it for the eye already. */
+/* Read out, not shown: the table shows the eye how the round came out. */
 .said {
   position: absolute;
   overflow: hidden;
@@ -152,10 +99,4 @@
   block-size: 1px;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-@container (width < 40rem) {
-  .foot {
-    padding-inline: calc(var(--basalt-space) * 4);
-  }
 }

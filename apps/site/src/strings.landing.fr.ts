@@ -95,12 +95,12 @@ export const chromeFr: ChromeStrings = {
 
 export const landingFr: LandingWords = {
   description:
-    'Free-Planning-Poker.com\u00a0: estimez simplement vos story points. Partagez un lien et estimez. Sans inscription, tours illimités, open source.',
+    'Free-Planning-Poker.com\u00a0: estimez vos story points. Partagez un lien et planifiez. Sans inscription, tours illimités, open source.',
   motion: { pause: 'Mettre le mouvement en pause', play: 'Reprendre le mouvement' },
   hero: {
     mark: 'Free-Planning-Poker.com',
-    line: 'Estimez simplement vos story points',
-    text: 'Partagez un lien et estimez. Sans inscription, tours illimités.',
+    line: 'Estimez vos story points',
+    text: 'Partagez un lien et planifiez. Sans inscription, tours illimités.',
   },
   proof: {
     users: 'Utilisateurs',
@@ -109,7 +109,7 @@ export const landingFr: LandingWords = {
   },
   start: chromeFr.start,
   join: {
-    heading: 'Une invitation\u00a0? Rejoignez une salle',
+    heading: 'Rejoindre une salle existante',
     label: 'Lien, numéro ou nom',
     hint: 'Collez un lien d’invitation, ou saisissez le numéro à six chiffres de la salle ou son nom.',
     submit: 'Rejoindre la salle',
@@ -117,20 +117,12 @@ export const landingFr: LandingWords = {
   },
   back: {
     heading: 'Revenir à …',
-    all: 'Les salles que vous avez ouvertes sur cet appareil',
     href: '/room',
   },
   live: {
     tag: 'Démo en direct',
-    auto: {
-      label: 'Démo',
-      line: 'La démo tourne seule jusqu’à ce que vous interveniez.',
-      take: 'Prendre place',
-    },
   },
   game: {
-    topicOf: 'Sujet {no} sur {count}',
-    pick: 'Choisissez votre carte pour voter.',
     agreed: 'Voilà un tour complet.',
     agreedNext: 'Votre équipe retrouve cette même table, depuis n’importe quel navigateur.',
     near: 'Presque d’accord.',
@@ -140,15 +132,11 @@ export const landingFr: LandingWords = {
       'La carte la plus basse et la plus haute s’expliquent d’abord, puis tout le monde revote.',
     noEstimate: 'Pas d’estimation à ce tour.',
     talkNext: 'On en discute, puis on revote.',
-    start: { text: 'Lancer une vraie table', href: chromeFr.start.href },
-    skip: 'Passer le tour\u00a0: lancer une vraie table',
-    sound: 'Son',
   },
   play: { first: 'Lancer le tour', again: 'Relancer le tour' },
   languages: 'Langue',
   features: {
-    title: 'Ce que fait la salle',
-    text: 'Une seule table, tout ce qu’un affinage demande, rien à configurer.',
+    title: 'Riche en fonctionnalités',
     result: {
       title: 'La carte de résultat',
       text: 'Qui a voté quelle carte, la moyenne, et qui doit s’expliquer en premier.',
@@ -312,7 +300,7 @@ export const landingFr: LandingWords = {
     ],
   },
   compare: {
-    heading: 'Offres gratuites comparées',
+    heading: 'Planning poker comparé',
     columns: {
       tool: 'Outil',
       account: 'Compte',
@@ -339,21 +327,21 @@ export const landingFr: LandingWords = {
       parabol: {
         account: 'Inscription pour commencer',
         rounds: '10 réunions par mois',
-        ads: 'Non précisé',
+        ads: 'Aucune vue hors réunions',
         cookies: 'Oui, suivi par des tiers',
-        seats: 'Non précisé par salle',
+        seats: 'Utilisateurs illimités',
       },
       planitpoker: {
         account: 'Facultatif',
         rounds: 'Sans limite',
-        ads: 'Non précisé',
+        ads: 'Aucune vue',
         cookies: 'Cookies de session',
         seats: '7',
       },
       'planning-poker-online': {
         account: 'Aucun',
         rounds: '9 tours par partie',
-        ads: 'Non précisé',
+        ads: 'Aucune vue ; traceurs publicitaires',
         cookies: 'Oui, avec bandeau',
         seats: 'Sans limite',
       },
@@ -367,14 +355,14 @@ export const landingFr: LandingWords = {
       scrumpokerplay: {
         account: 'Aucun',
         rounds: 'Aucune limite indiquée',
-        ads: 'Non précisé',
+        ads: 'Aucune vue',
         cookies: 'Un cookie par salle',
         seats: '50',
       },
       theplanningpoker: {
         account: 'Aucun',
         rounds: 'Sans limite',
-        ads: 'Non précisé',
+        ads: 'Aucune vue',
         cookies: 'Google Analytics, si accepté',
         seats: '30, observateurs compris',
       },
@@ -396,7 +384,7 @@ export const landingFr: LandingWords = {
     },
   },
   close: {
-    title: 'Partagez un lien et estimez',
+    title: 'Partagez un lien et planifiez',
     text: 'Sans inscription, tours illimités, open source.',
   },
 }

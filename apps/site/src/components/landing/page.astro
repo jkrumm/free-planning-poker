@@ -1,12 +1,12 @@
 ---
 /**
  * The landing page (docs/v9/UX.md, The marketing site) in one of its languages, as the owner's design sitting left it
- * (2026-12-20 to 2026-12-21; record docs/design/landing.md). A night band with two beams of light falling in from above
- * and subtle cards drifting in it; the app icon leads the wordmark, then the promise, how, the one action, the ways back
+ * (2026-12-20 to 2026-12-21; record docs/design/landing.md). A night band under v1's spotlights and faint grid (v56)
+ * with subtle cards drifting in it; the app icon leads the wordmark, then the promise, how, the one action, the ways back
  * in and the totals counting up; the vote stacks in the result card's tones stand on the band's edge. The live demo
  * runs by itself under it, cards lying round it; a bento of what the room does (its tiles light their edge under the
  * pointer, basalt's border-light); your own deck; every device; the tickets; open source and privacy; the guide and the
- * contact; the free plans; and a close under beams rising from below. Every word is in src/strings.landing.<locale>.ts;
+ * contact; the comparison; and a close under the same spotlights. Every word is in src/strings.landing.<locale>.ts;
  * the islands' tables speak the room's catalogue (catalogue.ts).
  *
  * Loading order: HTML and CSS at first paint, with one module script, the ways in (ways.client.ts: join field, this
@@ -123,7 +123,7 @@ const ROUND = ['3', '5', '8', '?', '21'] as const
   <div class={p.play}>
     <SiteBand tone="night" className={p.band}>
       <div class={p.sky} aria-hidden="true">
-        <i class={p.beam}><i class="mesh-field"></i><i class="mesh-field"></i></i><i class={p.beam}><i class="mesh-field"></i><i class="mesh-field"></i></i>
+        <div class={p.lights}><i><b></b><b></b><b></b></i><i><b></b><b></b><b></b></i></div>
         <ul class={p.cards} data-deck="stage">{SKY.map((value) => (<li>{value}</li>))}</ul>
         {(['start', 'end'] as const).map((side) => (
           <ul class={p.stacks} data-side={side}>
@@ -160,12 +160,14 @@ const ROUND = ['3', '5', '8', '?', '21'] as const
             <p id="join-hint" class={s.hint}>{join.hint}</p>
           </details>
         </div>
-        <nav class={`${s.back} ${p.back}`} data-back data-back-rooms hidden aria-label={back.heading}>
-          <h2 class={s.backHeading}>{back.heading}</h2>
-          <ul class={s.backList} data-back-list></ul>
-          <a href={back.href}>{back.all}</a>
-        </nav>
+        <div class={p.backSlot}>
+          <nav class={`${s.back} ${p.back}`} data-back data-back-rooms hidden aria-label={back.heading}>
+            <h2 class={s.backHeading}>{back.heading}</h2>
+            <ul class={s.backList} data-back-list></ul>
+          </nav>
+        </div>
         <div class={p.proof}>
+          <p>{proof.caption}</p>
           <dl>
             {TOTALS.map((total) => (
               <div>
@@ -174,7 +176,6 @@ const ROUND = ['3', '5', '8', '?', '21'] as const
               </div>
             ))}
           </dl>
-          <p>{proof.caption}</p>
         </div>
       </section>
     </SiteBand>
@@ -183,14 +184,13 @@ const ROUND = ['3', '5', '8', '?', '21'] as const
       <div class={p.frame} data-hero>
         <ul class={p.round} aria-hidden="true">{ROUND.map((value) => (<li>{value}</li>))}</ul>
         <span class={p.tag}>{live.tag}</span>
-        <Game client:idle topics={topics} table={app} words={words.game} locale={tag} auto={live.auto} />
+        <Game client:idle topics={topics} table={app} words={words.game} locale={tag} auto />
       </div>
     </section>
 
     <section class={p.section} id="features" aria-labelledby="features-title">
       <header class={p.head}>
         <h2 id="features-title">{f.title}</h2>
-        <p>{f.text}</p>
       </header>
       <div class={p.bento} data-basalt-follow>
         <article class="border-light" data-tile="result">
@@ -253,9 +253,9 @@ const ROUND = ['3', '5', '8', '?', '21'] as const
         <h2 id="deck-title">{deck.title}</h2>
         <p>{deck.text}</p>
       </header>
-      <div class={p.decks}>
+      <div class={p.decks} data-basalt-follow>
         {EXAMPLES.map((example) => (
-          <figure class={p.custom}>
+          <figure class={`${p.custom} border-light`}>
             <figcaption>{example.name}</figcaption>
             <p class={p.field}><span>{deck.field}</span><code>{example.typed}</code></p>
             <ul class={p.hand} aria-hidden="true">
@@ -287,8 +287,8 @@ const ROUND = ['3', '5', '8', '?', '21'] as const
         <p>{tickets.text}</p>
         <div class={p.tools}><span>{tickets.from}</span><ul>{tickets.tools.map((tool) => (<li>{tool}</li>))}</ul></div>
       </header>
-      <div class={p.flow}>
-        <article>
+      <div class={p.flow} data-basalt-follow>
+        <article class="border-light">
           <ol>
             {tickets.in.items.map((item) => (
               <li><span>{item.split(' ')[0]}</span>{item.split(' ').slice(1).join(' ')}</li>
@@ -297,8 +297,7 @@ const ROUND = ['3', '5', '8', '?', '21'] as const
           <h3>{tickets.in.title}</h3>
           <p>{tickets.in.text}</p>
         </article>
-        <div class={p.felt} aria-hidden="true"><i></i><i></i><i></i></div>
-        <article>
+        <article class="border-light">
           <ul>{tickets.out.rows.map((row) => (<li><span>{row.key}</span><b>{row.value}</b></li>))}</ul>
           <p class={p.formats}>{tickets.out.formats.map((format) => (<span>{format}</span>))}</p>
           <h3>{tickets.out.title}</h3>
@@ -394,7 +393,7 @@ const ROUND = ['3', '5', '8', '?', '21'] as const
 
     <SiteBand tone="night" className={`${p.band} ${p.close}`}>
       <div class={p.sky} aria-hidden="true">
-        <i class={p.beam}><i class="mesh-field"></i><i class="mesh-field"></i></i><i class={p.beam}><i class="mesh-field"></i><i class="mesh-field"></i></i>
+        <div class={p.lights}><i><b></b><b></b><b></b></i><i><b></b><b></b><b></b></i></div>
         <ul class={p.cards}>{SKY.map((value) => (<li>{value}</li>))}</ul>
       </div>
       <section class={p.stage} aria-labelledby="close-title" data-cta="footer">

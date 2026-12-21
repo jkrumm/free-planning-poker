@@ -17,64 +17,135 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
-  padding-block: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 36);
+  padding-block: calc(var(--basalt-space) * 4) calc(var(--basalt-space) * 36);
   border-block-end: calc(var(--basalt-space) * 1) solid var(--basalt-hairline);
 }
 
 /*
- * The sky: two beams of light falling in from the top corners towards the middle, as stage lights do (v48). Each beam is
- * basalt's mesh-field (the brand's light; a brand background of our own is refused) twice over, its light held at the
- * apex, cut to a cone and softened by a blur, fading out along its length. basalt-ui issue_9066 asks for a spotlight of
- * its own.
+ * The sky: v1's spotlights, as free-planning-poker.com draws them (the owner, 2026-12-21: "exactly those"; v1's
+ * components/index/sportlight.tsx with index.tsx's gradients). Two groups hang from the top corners, each three soft
+ * radial beams turned 45 degrees towards the middle: they fade in once and sway sideways in opposite phase. v1's light
+ * is a pale blue at 1 to 4 percent; here it is the night band's brand ink (#a2c3f0, v1's hsl(210 100% 85%) within a
+ * few degrees) at the same percentages. Under them v1's faint grid, the band's ink at 1.2 percent on 8 steps, fading
+ * out towards the foot. basalt-ui's spotlight (3.41.0) is a different, stronger recipe: issue_9228 asks for this one;
+ * until it ships, the beams paint the brand ink behind the waivers below, which name it.
  */
 .sky {
   position: absolute;
   inset: 0;
   z-index: -1;
+  overflow: hidden;
   pointer-events: none;
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--basalt-ink) 1.2%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--basalt-ink) 1.2%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: calc(var(--basalt-space) * 8) calc(var(--basalt-space) * 8);
+  mask: linear-gradient(var(--basalt-ink) 20%, transparent);
 }
 
-.beam {
+.lights {
   position: absolute;
-  inset-block-start: calc(var(--basalt-space) * -4);
-  inline-size: 36%;
-  block-size: 110%;
-  filter: blur(calc(var(--basalt-space) * 5));
-  mask: linear-gradient(var(--basalt-ink) 20%, transparent 90%);
-  transform-origin: 50% 0;
+  inset: 0;
 
   & > i {
     position: absolute;
-    inset: 0;
-    clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
-    /* Stretched so that its first light (at 20% of its width) sits on the apex; held still. */
-    background-size: 250% 100%;
-    background-position: 0 0;
-    animation: none;
+    inset-block-start: 0;
+    inline-size: 100%;
+    block-size: 100%;
   }
 
-  &:first-child {
-    inset-inline-start: 4%;
-    rotate: -28deg;
+  & > i:first-child {
+    inset-inline-start: 0;
   }
 
-  &:nth-child(2) {
-    inset-inline-end: 4%;
-    rotate: 28deg;
-  }
-}
-
-/* At the close the beams rise from below: the same cones, turned over in place and leaning in. */
-.close .beam {
-  inset-block: auto calc(var(--basalt-space) * -16);
-  transform-origin: 50% 50%;
-
-  &:first-child {
-    rotate: 208deg;
+  & > i:last-child {
+    inset-inline-end: 0;
   }
 
-  &:nth-child(2) {
-    rotate: 152deg;
+  & b {
+    position: absolute;
+    inset-block-start: 0;
+    block-size: 1794px;
+  }
+
+  /* The wide beam: 728 by 1794 px, lifted 500 px. */
+  & b:nth-child(1) {
+    inline-size: 728px;
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- v1's spotlight, the owner's "exactly those" (2026-12-21); upstream:issue_9228 */
+    background: radial-gradient(
+      68.54% 68.72% at 55.02% 31.46%,
+      color-mix(in srgb, var(--basalt-brand) 4%, transparent) 0,
+      color-mix(in srgb, var(--basalt-brand-fill) 1%, transparent) 50%,
+      transparent 80%
+    );
+  }
+
+  /* The two narrow ones, 288 px wide, turned about their top corner. */
+  & b:nth-child(2) {
+    inline-size: 288px;
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- v1's spotlight, the owner's "exactly those" (2026-12-21); upstream:issue_9228 */
+    background: radial-gradient(
+      50% 50% at 50% 50%,
+      color-mix(in srgb, var(--basalt-brand) 2.5%, transparent) 0,
+      color-mix(in srgb, var(--basalt-brand-fill) 1%, transparent) 80%,
+      transparent 100%
+    );
+  }
+
+  & b:nth-child(3) {
+    inline-size: 288px;
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- v1's spotlight, the owner's "exactly those" (2026-12-21); upstream:issue_9228 */
+    background: radial-gradient(
+      50% 50% at 50% 50%,
+      color-mix(in srgb, var(--basalt-brand) 1.2%, transparent) 0,
+      color-mix(in srgb, var(--basalt-brand-fill) 1%, transparent) 80%,
+      transparent 100%
+    );
+  }
+
+  /* Physical sides on purpose, as v1's: the pair is symmetric, and a mirrored page would turn the beams outward. */
+  & > i:first-child b {
+    left: 0;
+  }
+
+  & > i:first-child b:nth-child(1) {
+    transform: translateY(-500px) rotate(-45deg);
+  }
+
+  & > i:first-child b:nth-child(2) {
+    transform-origin: top left;
+    transform: rotate(-45deg) translate(5%, -50%);
+  }
+
+  & > i:first-child b:nth-child(3) {
+    transform-origin: top left;
+    transform: rotate(-45deg) translate(-180%, -70%);
+  }
+
+  & > i:last-child b {
+    right: 0;
+  }
+
+  & > i:last-child b:nth-child(1) {
+    transform: translateY(-500px) rotate(45deg);
+  }
+
+  & > i:last-child b:nth-child(2) {
+    transform-origin: top right;
+    transform: rotate(45deg) translate(-5%, -50%);
+  }
+
+  & > i:last-child b:nth-child(3) {
+    transform-origin: top right;
+    transform: rotate(45deg) translate(180%, -70%);
   }
 }
 
@@ -153,20 +224,20 @@
     --tilt: -8deg;
   }
   & li:nth-child(4) {
-    inset-block-start: 8%;
-    inset-inline-start: 14%;
+    inset-block-start: 24%;
+    inset-inline-start: 2%;
     --tilt: 10deg;
     scale: 0.7;
   }
   & li:nth-child(5) {
-    inset-block-start: 4%;
-    inset-inline-end: 30%;
+    inset-block-start: 66%;
+    inset-inline-end: 12%;
     --tilt: -6deg;
     scale: 0.6;
   }
   & li:nth-child(6) {
-    inset-block-start: 4%;
-    inset-inline-start: 34%;
+    inset-block-start: 74%;
+    inset-inline-start: 13%;
     --tilt: 20deg;
     scale: 0.55;
   }
@@ -371,11 +442,14 @@
   box-shadow: var(--basalt-shadow-overlay);
 }
 
-/* What has been estimated: the total of /analytics, counting up once (basalt's count-up). */
+/*
+ * What has been estimated, as v1's start page shows it: its caption over the totals, each a small label in capitals over
+ * its figure, counting up once (basalt's count-up).
+ */
 .proof {
   display: grid;
   justify-items: center;
-  gap: calc(var(--basalt-space) * 2);
+  gap: calc(var(--basalt-space) * 1);
 
   & dl {
     display: flex;
@@ -387,13 +461,16 @@
 
   & dl > div {
     display: flex;
-    flex-direction: column-reverse;
+    flex-direction: column;
     align-items: center;
+    padding: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 4);
   }
 
   & dt {
-    font-size: var(--basalt-text-sm);
-    line-height: var(--basalt-text-sm-lh);
+    font-size: var(--basalt-text-xs);
+    line-height: var(--basalt-text-xs-lh);
+    font-weight: var(--basalt-weight-strong);
+    text-transform: uppercase;
     color: var(--basalt-ink-muted);
   }
 
@@ -401,19 +478,27 @@
     position: relative;
     margin: 0;
     font-family: var(--basalt-font-mono);
-    font-size: var(--text-title);
-    line-height: var(--basalt-text-display-lh);
-    font-weight: var(--basalt-weight-strong);
+    font-size: var(--basalt-text-lg);
+    line-height: var(--basalt-text-lg-lh);
+    font-weight: var(--basalt-weight-medium);
     font-variant-numeric: tabular-nums;
     color: var(--basalt-ink);
   }
 
   & p {
     margin: 0;
-    font-size: var(--basalt-text-xs);
-    line-height: var(--basalt-text-xs-lh);
-    color: var(--basalt-ink-faint);
+    font-size: var(--basalt-text-md);
+    line-height: var(--basalt-text-md-lh);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
   }
+}
+
+/* This device's rooms come in after the first paint: their line is held open, so nothing under it moves. */
+.backSlot {
+  display: grid;
+  place-items: center;
+  min-block-size: calc(var(--basalt-space) * 8);
 }
 
 /* The demo stands on the rail: its top in the band, its foot on the page; a tag on its edge says it plays. */
@@ -670,8 +755,7 @@
 /* A small playing card: the decks, the summary's values, the seats. */
 [data-tile='decks'] b,
 .flow b,
-.seats i:not([data-icon]),
-.felt i {
+.seats i:not([data-icon]) {
   display: grid;
   place-items: center;
   min-inline-size: calc(var(--basalt-space) * 10);
@@ -770,8 +854,7 @@
 }
 
 /* Three players' cards down and an empty seat that watches. */
-.seats i:not([data-icon]),
-.felt i {
+.seats i:not([data-icon]) {
   background: repeating-linear-gradient(
     45deg,
     var(--basalt-raised) 0 calc(var(--basalt-space) * 1),
@@ -903,7 +986,14 @@
   }
 }
 
-/* Works on every device: the claim beside a phone, one bezel round the live table and nothing inside it (v42). */
+/*
+ * Works on every device: the claim beside a phone, close together. The phone has a phone's bezel again, its notch over the
+ * live table, and nothing inside it (v42). On a phone the section is left out: the demo above already runs on it.
+ */
+#devices {
+  display: none;
+}
+
 .devices {
   display: grid;
   justify-items: center;
@@ -912,6 +1002,7 @@
 
 .copy {
   display: grid;
+  max-inline-size: 28rem;
   justify-items: center;
   gap: calc(var(--basalt-space) * 3);
   text-align: center;
@@ -940,12 +1031,35 @@
  * and nothing sits between the two: SitePhoneFrame's inner frame and padding (basalt-ui issue_9064) are not used.
  */
 .phone {
+  position: relative;
   inline-size: 100%;
   max-inline-size: 24rem;
-  margin: calc(var(--basalt-space) * 2.5);
-  border-radius: var(--basalt-radius-card);
-  outline: calc(var(--basalt-space) * 2.5) solid var(--basalt-raised);
+  padding: calc(var(--basalt-space) * 10) calc(var(--basalt-space) * 3)
+    calc(var(--basalt-space) * 6);
+  border: 1px solid var(--basalt-hairline);
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- a phone's corner; SitePhoneFrame carries one but its inner frame is fixed only in 3.41.0, upstream:issue_9064 */
+  border-radius: calc(var(--basalt-radius-card) * 3);
+  background: var(--basalt-raised);
+  box-shadow: var(--basalt-shadow-overlay);
   text-align: start;
+
+  & [data-game] {
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- a phone's corner; SitePhoneFrame carries one but its inner frame is fixed only in 3.41.0, upstream:issue_9064 */
+    border-radius: calc(var(--basalt-radius-card) * 2);
+  }
+
+  /* The notch, in the bezel over the screen. */
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(var(--basalt-space) * 3);
+    inset-inline-start: 50%;
+    inline-size: calc(var(--basalt-space) * 22);
+    block-size: calc(var(--basalt-space) * 4);
+    border-radius: 9999px;
+    background: var(--basalt-canvas);
+    translate: -50% 0;
+  }
 }
 
 /* Integrate your planning tool: the tools, then the backlog, the table and the summary. */
@@ -989,24 +1103,6 @@
 .flow {
   display: grid;
   gap: calc(var(--basalt-space) * 4);
-}
-
-.felt {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: calc(var(--basalt-space) * 2);
-  justify-self: center;
-  inline-size: calc(var(--basalt-space) * 44);
-  block-size: calc(var(--basalt-space) * 24);
-  border: calc(var(--basalt-space) * 2) solid var(--basalt-table-rail);
-  border-radius: 9999px;
-  background: var(--basalt-table-felt);
-
-  & i {
-    min-inline-size: calc(var(--basalt-space) * 7);
-    block-size: calc(var(--basalt-space) * 10);
-  }
 }
 
 .flow > article > :first-child {
@@ -1298,10 +1394,11 @@ ol.list a::before {
     line-height: var(--basalt-text-lg-lh);
   }
   .proof dd {
-    font-size: var(--basalt-text-display);
+    font-size: var(--text-title);
   }
   .bento,
   .decks,
+  .flow,
   .pair {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1313,9 +1410,14 @@ ol.list a::before {
   .bento > [data-tile='decks'] {
     grid-column: span 2;
   }
+  #devices {
+    display: block;
+  }
   .devices {
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: flex;
+    justify-content: center;
     align-items: center;
+    gap: calc(var(--basalt-space) * 16);
   }
   .copy {
     justify-items: start;
@@ -1328,7 +1430,7 @@ ol.list a::before {
 
 @container (width >= 64rem) {
   .band {
-    padding-block: calc(var(--basalt-space) * 16) calc(var(--basalt-space) * 48);
+    padding-block: calc(var(--basalt-space) * 6) calc(var(--basalt-space) * 48);
   }
   .close {
     padding-block: calc(var(--basalt-space) * 24);
@@ -1360,16 +1462,6 @@ ol.list a::before {
   .bento > [data-tile='link'],
   .bento > [data-tile='decks'] {
     grid-column: span 3;
-  }
-  .flow {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: stretch;
-  }
-  .felt {
-    align-self: center;
-    inline-size: calc(var(--basalt-space) * 28);
-    block-size: calc(var(--basalt-space) * 44);
-    flex-direction: column;
   }
   .open {
     padding: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 10);
@@ -1466,6 +1558,31 @@ ol.list a::before {
   }
 }
 
+@keyframes edge {
+  from {
+    border-block-end-color: transparent;
+  }
+}
+
+/* v1's spotlights: a 5 s fade in, then a 9 s sway of 170 px there and back, the two sides in opposite phase. */
+@keyframes dawn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sway {
+  50% {
+    translate: 170px 0;
+  }
+}
+
+@keyframes sway-back {
+  50% {
+    translate: -170px 0;
+  }
+}
+
 @keyframes now {
   0%,
   22% {
@@ -1521,9 +1638,22 @@ ol.list a::before {
   .cards li:nth-child(2n) {
     animation-delay: var(--basalt-dur-base), calc(var(--basalt-dur-slow) * 3);
   }
-  .frame {
-    animation: rise calc(var(--basalt-dur-slow) * 3) var(--basalt-ease-enter) var(--basalt-dur-slow)
-      both;
+  .proof {
+    animation: rise calc(var(--basalt-dur-slow) * 3) var(--basalt-ease-enter)
+      calc(var(--basalt-dur-slow) * 2) both;
+  }
+  .band:not(.close) {
+    animation: edge calc(var(--basalt-dur-slow) * 3) var(--basalt-ease-enter)
+      calc(var(--basalt-dur-slow) * 2) both;
+  }
+  .lights {
+    animation: dawn calc(var(--basalt-dur-slow) * 12.5) var(--basalt-ease) both;
+  }
+  .lights > i {
+    animation: sway calc(var(--basalt-dur-slow) * 22.5) var(--basalt-ease) infinite alternate;
+  }
+  .lights > i:last-child {
+    animation-name: sway-back;
   }
   .round li {
     animation: float calc(var(--basalt-dur-slow) * 14) var(--basalt-ease) infinite;

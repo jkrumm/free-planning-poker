@@ -95,12 +95,12 @@ export const chromeDe: ChromeStrings = {
 
 export const landingDe: LandingWords = {
   description:
-    'Free-Planning-Poker.com: Storypoints einfach schätzen. Teile einen Link und schätze. Ohne Anmeldung, unbegrenzte Runden, Open Source.',
+    'Free-Planning-Poker.com: Schätze deine Storypoints. Teile einen Link und plane. Ohne Anmeldung, unbegrenzte Runden, Open Source.',
   motion: { pause: 'Bewegung pausieren', play: 'Bewegung fortsetzen' },
   hero: {
     mark: 'Free-Planning-Poker.com',
-    line: 'Schätze deine Storypoints einfach',
-    text: 'Teile einen Link und schätze. Ohne Anmeldung, unbegrenzte Runden.',
+    line: 'Schätze deine Storypoints',
+    text: 'Teile einen Link und plane. Ohne Anmeldung, unbegrenzte Runden.',
   },
   proof: {
     users: 'Nutzer',
@@ -109,7 +109,7 @@ export const landingDe: LandingWords = {
   },
   start: chromeDe.start,
   join: {
-    heading: 'Eingeladen? Einem Raum beitreten',
+    heading: 'Bestehendem Raum beitreten',
     label: 'Link, Nummer oder Name',
     hint: 'Füge einen Einladungslink ein oder tippe die sechsstellige Raumnummer oder den Raumnamen.',
     submit: 'Beitreten',
@@ -118,20 +118,12 @@ export const landingDe: LandingWords = {
   },
   back: {
     heading: 'Zurück zu …',
-    all: 'Die Räume, die du auf diesem Gerät geöffnet hast',
     href: '/room',
   },
   live: {
     tag: 'Live-Demo',
-    auto: {
-      label: 'Demo',
-      line: 'Die Demo läuft von allein, bis du eingreifst.',
-      take: 'Platz nehmen',
-    },
   },
   game: {
-    topicOf: 'Thema {no} von {count}',
-    pick: 'Wähle deine Karte zum Abstimmen.',
     agreed: 'Das ist eine ganze Runde.',
     agreedNext: 'Dein Team bekommt genau diesen Tisch, aus jedem Browser.',
     near: 'Fast einig.',
@@ -141,15 +133,11 @@ export const landingDe: LandingWords = {
       'Zuerst erklären die niedrigste und die höchste Karte, dann stimmen alle noch einmal ab.',
     noEstimate: 'In dieser Runde gibt es keine Schätzung.',
     talkNext: 'Sprich darüber und stimme dann noch einmal ab.',
-    start: { text: 'Echten Tisch starten', href: chromeDe.start.href },
-    skip: 'Runde überspringen: echten Tisch starten',
-    sound: 'Ton',
   },
   play: { first: 'Runde durchlaufen', again: 'Noch einmal durchlaufen' },
   languages: 'Sprache',
   features: {
-    title: 'Was der Raum kann',
-    text: 'Ein Tisch, alles, was ein Refinement braucht, nichts zum Einrichten.',
+    title: 'Vollgepackt mit Funktionen',
     result: {
       title: 'Die Ergebniskarte',
       text: 'Wer welche Karte gewählt hat, der Durchschnitt und wer zuerst erklären sollte.',
@@ -320,7 +308,7 @@ export const landingDe: LandingWords = {
     ],
   },
   compare: {
-    heading: 'Kostenlose Tarife im Vergleich',
+    heading: 'Planning Poker im Vergleich',
     columns: {
       tool: 'Tool',
       account: 'Konto',
@@ -347,21 +335,21 @@ export const landingDe: LandingWords = {
       parabol: {
         account: 'Anmeldung zum Start',
         rounds: '10 Meetings im Monat',
-        ads: 'Keine Angabe',
+        ads: 'Keine außerhalb von Meetings gesehen',
         cookies: 'Ja, Tracking durch Dritte',
-        seats: 'Je Raum keine Angabe',
+        seats: 'Unbegrenzte Nutzer',
       },
       planitpoker: {
         account: 'Optional',
         rounds: 'Unbegrenzt',
-        ads: 'Keine Angabe',
+        ads: 'Keine gesehen',
         cookies: 'Sitzungs-Cookies',
         seats: '7',
       },
       'planning-poker-online': {
         account: 'Keines',
         rounds: '9 Runden pro Partie',
-        ads: 'Keine Angabe',
+        ads: 'Keine gesehen; Werbe-Tracker',
         cookies: 'Ja, mit Banner',
         seats: 'Unbegrenzt',
       },
@@ -375,14 +363,14 @@ export const landingDe: LandingWords = {
       scrumpokerplay: {
         account: 'Keines',
         rounds: 'Keine Grenze genannt',
-        ads: 'Keine Angabe',
+        ads: 'Keine gesehen',
         cookies: 'Ein Cookie je Raum',
         seats: '50',
       },
       theplanningpoker: {
         account: 'Keines',
         rounds: 'Unbegrenzt',
-        ads: 'Keine Angabe',
+        ads: 'Keine gesehen',
         cookies: 'Google Analytics, bei Zustimmung',
         seats: '30, Zuschauer inklusive',
       },
@@ -404,7 +392,7 @@ export const landingDe: LandingWords = {
     },
   },
   close: {
-    title: 'Teile einen Link und schätze',
+    title: 'Teile einen Link und plane',
     text: 'Ohne Anmeldung, unbegrenzte Runden, Open Source.',
   },
 }

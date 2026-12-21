@@ -22,10 +22,12 @@ const RECENT = readFileSync(
 )
 const NOW = 1_800_000_000_000
 
-const joinLink = (page: Page) => page.getByText('Have an invite? Join a room', { exact: true })
+const joinLink = (page: Page) => page.getByText('Join existing room', { exact: true })
 
 /** The demo's game, and its table as the wide layout draws it (the page is 1280 px wide). */
 const game = (page: Page) => page.locator('[data-hero] [data-game]')
+/** What a screen reader hears once a round has come out: the demo has no bar under its table. */
+const said = (page: Page) => game(page).locator('[data-said]')
 const card = (page: Page, label: string) =>
   page.locator(`[data-hero] [data-size="wide"] [data-testid="card"][data-card="${label}"]`)
 const wake = (page: Page) => page.locator('[data-hero]').hover()
@@ -81,12 +83,9 @@ test.describe('without JavaScript', () => {
     await joinLink(page).click()
     await expect(page.getByLabel('Link, number or name')).toBeVisible()
     await expect(page.locator('[data-back]')).toBeHidden()
-    // The game's table stands in the HTML as the round opens, with a way past it.
+    // The game's table stands in the HTML as the round opens.
     await expect(game(page)).toHaveAttribute('data-step', 'voting')
     await expect(card(page, '5')).toBeVisible()
-    await expect(
-      game(page).getByRole('link', { name: 'Skip the round: start a real table' }),
-    ).toHaveAttribute('href', '/room/new')
     await page.locator('[data-ways]').getByRole('link', { name: 'Start planning' }).click()
     await expect(page).toHaveURL(`${origin}/room/new`)
   })
@@ -111,13 +110,9 @@ test.describe('motion', () => {
     await page.clock.runFor(6_000)
     await expect(game(page)).toHaveAttribute('data-step', 'outcome')
     // The bots answer near the visitor's card (plays.ts, NEAR_PLAYS): 1, 1, 2 and 2.
-    await expect(game(page).getByText('Nearly agreed.', { exact: true })).toBeVisible()
+    await expect(said(page)).toContainText('Nearly agreed.')
     await game(page).getByRole('button', { name: 'Settle on 2' }).click()
-    await expect(game(page).getByText('That is a whole round.', { exact: true })).toBeVisible()
-    await expect(game(page).getByRole('link', { name: 'Start a real table' })).toHaveAttribute(
-      'href',
-      '/room/new',
-    )
+    await expect(said(page)).toContainText('That is a whole round.')
     expect(calls).toEqual([['demo_round_done', {}]])
     // The table's own next step opens the next topic, fresh.
     await game(page).getByRole('button', { name: 'Next topic' }).click()
@@ -145,7 +140,7 @@ test.describe('motion', () => {
     await card(page, '3').click()
     await page.clock.runFor(6_000)
     await expect(game(page)).toHaveAttribute('data-step', 'outcome')
-    await expect(game(page).getByText('No agreement yet.', { exact: true })).toBeVisible()
+    await expect(said(page)).toContainText('No agreement yet.')
     expect(calls).toHaveLength(3)
     await game(page).getByRole('button', { name: 'Vote again' }).click()
     await expect(game(page)).toHaveAttribute('data-step', 'voting')
@@ -289,7 +284,6 @@ test.describe('Back to', () => {
 })
 
 test('one landing_cta per click, with where it was and which way it took', async ({ page }) => {
-  // With reduced motion the demo shows its way past the round instead of running by itself.
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const calls = await recordUmami(page)
   await page.clock.install({ time: NOW })
@@ -324,25 +318,6 @@ test('one landing_cta per click, with where it was and which way it took', async
       location: 'footer',
       way: 'start',
     },
-  )
-  await click(
-    () =>
-      page
-        .locator('[data-hero] [data-game]')
-        .getByRole('link', { name: 'Skip the round: start a real table' })
-        .click(),
-    { location: 'hero', way: 'start' },
-    ['demo_skip_to_room', {}],
-  )
-  await click(
-    () =>
-      page
-        .locator('[data-shot="phone"]')
-        .getByRole('link', { name: 'Skip the round: start a real table' })
-        .filter({ visible: true })
-        .click(),
-    { location: 'features', way: 'start' },
-    ['demo_skip_to_room', {}],
   )
   await click(
     async () => {
