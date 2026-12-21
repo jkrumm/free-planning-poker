@@ -244,14 +244,16 @@ The room speaks its visitor's language from the first release: English, German, 
 
 Static pages whose JavaScript is the 4 kB analytics script and a few small scripts of the site's own, each listed with its reason in `apps/site/test/script-allowlist.ts` (an article's counts the click into the app), plus islands that load when a visitor reaches for them. Light and dark follow the system and can be switched, on the site and in the room; both paint the theme's own canvas. The site is laid out for a desktop first (judged at 1440 and 1920 px wide), and a phone gets the same page stacked.
 
-**The landing page**, top to bottom (the design session's page, which the owner judged on 2026-12-16):
+**The landing page**, top to bottom (the design sitting's page, which the owner made the landing page on 2026-12-21; its sources and verdicts: `docs/design/landing.md`):
 
-1. **The stage with the real table.** "Free Planning Poker", one sentence (estimate in seconds; no sign-up, no ads, open source) and the ways in: "Start planning" (one click, you are seated and the invite link is copied), a second, secondary button that opens the join field, and on a device that has been here "Back to …" with its last rooms. Under it the room's own table with the visitor and three bots on a short topic. Pick a card, the bots vote blind, the countdown turns the cards and the result card fills; the table's own next steps work (vote again, decide, the next topic). Sound is off and offered after the first round; a button skips the round.
-2. **What the room does**, as a bento: the result card, a second live table in a phone, topics from a tracker, the timer, then five small features.
-3. **Privacy**: no account, no ads, "we do not set a cookie", nothing leaves the server before the reveal.
-4. **The guide and the contact**, as two cards.
-5. **Where the free plans stop**: one row per published comparison page: account, rounds, ads, cookies, people a room and where the tool is ahead, every cell a link to the page it was read from.
-6. **A close** with one call to start and the published languages.
+1. **The night band.** The app icon and "Free-Planning-Poker.com", "Simply estimate your story points", one sentence (share a link and estimate; no sign-up, unlimited rounds) and the ways in: "Start planning" (one click, you are seated and the invite link is copied), a second button that opens the join field, and on a device that has been here "Back to …" with its last rooms. Under them the totals `/analytics` prints: the estimates, and the users once the API counts them.
+2. **The live demo.** The room's own table with the visitor and three bots. It runs by itself until the visitor reaches for it; then they pick a card, the bots vote near it, the countdown turns the cards and the result card fills, and the table's own next steps work (vote again, decide, the next topic). Sound is off and offered after the first round; a button skips the round.
+3. **What the room does**, as a bento of nine tiles: the result card, one link, the decks, topics, reactions, the password, spectators, the timer and the six languages.
+4. **Your own deck, every device and your planning tool**: the custom deck as a person types it, the live table in a phone for up to 30 people, and tickets pasted or imported from a tracker with the estimates copied or exported back (connections are flagged as planned).
+5. **Open source and privacy**: the code on GitHub, run it yourself, no account, "we do not set a cookie", nothing leaves the server before the reveal, no ads.
+6. **The guide and the contact**, as two cards.
+7. **The free plans compared**: one row per published comparison page: account, rounds, ads, cookies and people a room, every cell a link to the page it was read from.
+8. **A close** repeating the hero with one call to start, and the published languages.
 
 | Page | Job |
 |-|-|
