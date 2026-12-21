@@ -151,6 +151,17 @@ export const allowlist: readonly AllowedScript[] = [
     reason: `lab/${variant}: the slot's client:interaction directive, inlined by Astro as on the landing page: each island loads its files on the first pointer, focus or touch that reaches it.`,
   })),
   {
+    match: '_astro/ways.client.',
+    reason:
+      "lab/play: the ways in (components/landing/ways.client.ts) as a chunk of their own, because the landing page and the lab slot both import them; each page's script imports it at first paint. Goes when the lab slot does.",
+  },
+  {
+    match:
+      'lab/play.html: <script type="module" src="/_astro/page.astro_astro_type_script_index_0_lang.',
+    reason:
+      "lab/play: the landing page's ways in (components/landing/ways.client.ts), imported by the slot for its join field and this device's rooms (v45). Without it the join form goes to /room and Back to stays hidden.",
+  },
+  {
     match: '.html: <script>(function(){var d=document.documentElement,a="data-theme",c=null,v;',
     reason:
       "v9-site-look: basalt-ui's theme boot (themeScript(), inlined in every head by basaltAstro()). It stamps data-theme from the stored choice (basalt:scheme) before the first paint, so a visitor who picked dark never sees a light flash; with none stored it stamps nothing and the system scheme applies. 0.5 kB gzip on every page.",

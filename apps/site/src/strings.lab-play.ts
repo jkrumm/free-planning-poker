@@ -1,45 +1,50 @@
 // Every word of lab slot play at /lab/play (components/lab-play), English only. Tour 2 (2026-12-21) made it the whole
-// page, tour 3 (the same day) finished it; each claim's source: docs/design/lab-play.md.
+// page, tours 3 and 4 (the same day) finished it; each claim's source: docs/design/lab-play.md. No copy says "play"
+// (v34): the owner reads it as unprofessional.
 import { landing } from './strings.landing.en.ts'
 import { strings } from './strings.en.ts'
 
 export const labPlay = {
   title: 'Free Planning Poker',
   description:
-    'Free-Planning-Poker.com: the simplest way to estimate story points with your team. Share a link and play. No sign-up, unlimited rounds, open source.',
+    'Free-Planning-Poker.com: simply estimate your story points. Share a link and estimate. No sign-up, unlimited rounds, open source.',
   hero: {
-    // The owner's words of 2026-12-21: the wordmark, then the promise ("estimate your story points", v23), then how.
+    // The owner's words of 2026-12-21: the wordmark, then the promise (v47), then how (v34).
     mark: 'Free-Planning-Poker.com',
-    line: 'The simplest way to estimate story points with your team.',
-    text: 'Share a link and play. No sign-up, unlimited rounds.',
+    line: 'Simply estimate your story points',
+    text: 'Share a link and estimate. No sign-up, unlimited rounds.',
   },
-  // The totals /analytics prints, from the same build snapshot (lib/stats-snapshot.ts), counted up in the hero (v32).
+  // The total /analytics prints, from the same build snapshot (lib/stats-snapshot.ts), counted up in the hero (v37).
   proof: {
-    votes: 'votes',
-    rounds: 'rounds',
-    rooms: 'rooms created',
-    asOf: 'All time, as of',
+    estimates: 'estimates',
   },
   start: strings.start,
+  // The ways back in, as on the landing page (components/landing/ways.client.ts wires them).
+  join: landing.join,
+  back: landing.back,
   demo: {
     tag: 'Live demo',
-    // The line under the table while the game plays by itself (components/landing/game.tsx, `auto`).
+    // The line under the table while the game runs by itself (components/landing/game.tsx, `auto`).
     auto: {
       label: 'Demo',
-      line: 'It plays by itself until you reach for it.',
+      line: 'It runs by itself until you reach for it.',
       take: 'Take a seat',
     },
   },
-  // The game's own words and the demo room: the landing page's, so the island says what it says there.
-  game: landing.game,
+  // The game's own words and the demo room: the landing page's, less the word "play".
+  game: {
+    ...landing.game,
+    pick: 'Pick your card to vote.',
+    agreedNext: 'Your team gets this same table, from any browser.',
+  },
   room: landing.demo,
-  play: landing.play,
+  play: { first: 'Run the round', again: 'Run it again' },
   features: {
     title: 'What the room does',
     text: 'One table, everything a refinement needs, nothing to set up.',
     result: {
       title: 'The result card',
-      text: 'Who played which card, the average, and who should explain first.',
+      text: 'Who voted which card, the average, and who should explain first.',
     },
     link: {
       title: 'One link seats the team',
@@ -70,7 +75,7 @@ export const labPlay = {
     },
     spectators: {
       title: 'Spectators',
-      text: 'Watch the table without a card. Play again in one step.',
+      text: 'Watch the table without a card. Vote again in one step.',
     },
     timer: {
       title: 'Timer and auto reveal',
@@ -79,7 +84,7 @@ export const labPlay = {
     },
     languages: {
       title: 'Six languages',
-      text: "The room follows each player's browser language.",
+      text: "The room follows each person's browser language.",
     },
   },
   // A custom deck as the room's settings take it (docs/settings.md): the two examples are typed, not offered decks.
@@ -89,18 +94,18 @@ export const labPlay = {
     field: 'Your own deck',
     examples: [
       { name: 'Fruit', typed: '🫐=1 🍒=2 🍎=3 🥥=5 🍍=8 🍉=13' },
-      { name: 'Buildings', typed: 'Shed=1 House=2 Office=3 Tower=5 Highrise=8' },
+      { name: 'Buildings', typed: '🛖=1 🏠=2 🏢=3 🏬=5 🏙️=8 🏰=13' },
     ],
     note: 'Every deck also has ? and the break card.',
   },
   devices: {
     title: 'Works on every device',
-    text: 'Phone, tablet or laptop: the table fits the screen, for up to 30 players in one room.',
+    text: 'Phone, tablet or laptop: the table fits the screen, for up to 30 people in one room.',
     figure: '30',
-    figureText: 'players at one table',
+    figureText: 'people at one table',
   },
   tickets: {
-    title: 'Use it with your planning tool',
+    title: 'Integrate your planning tool',
     text: 'Bring the tickets in from Jira, Linear, Azure DevOps or GitHub, and take the estimates back.',
     // The tools the tickets come from: paste and CSV import, not a connection (the "Planned" line says so).
     from: 'Tickets from',
@@ -125,17 +130,21 @@ export const labPlay = {
       text: 'Connections to Jira and Linear come after the launch.',
     },
   },
+  // In the style of the landing page's privacy panel (v44).
   open: {
     title: 'Open source and privacy',
-    text: 'Every line is public on GitHub, and you play without an account.',
-    clone: 'git clone https://github.com/jkrumm/free-planning-poker',
+    text: 'Every line is public on GitHub. No account, no ads, we do not set a cookie, and no card leaves the server before the reveal.',
     items: [
-      { title: 'Open source', text: 'The code is on GitHub under the AGPL-3.0 license.' },
-      { title: 'Run it yourself', text: 'Host your own copy on your own server.' },
-      { title: 'No account', text: 'Open a room and share the link.' },
-      { title: 'We do not set a cookie', text: 'Nothing to accept, so no banner.' },
-      { title: 'Hidden votes', text: 'No card leaves the server before the reveal.' },
-      { title: 'No ads', text: 'Nothing on the page sells your attention.' },
+      {
+        icon: 'code',
+        title: 'Open source',
+        text: 'The code is on GitHub under the AGPL-3.0 license.',
+      },
+      { icon: 'map', title: 'Run it yourself', text: 'Host your own copy on your own server.' },
+      { icon: 'user', title: 'No account', text: 'Open a room and share the link.' },
+      { icon: 'cookie', title: 'We do not set a cookie', text: 'Nothing to accept, so no banner.' },
+      { icon: 'eye', title: 'Hidden votes', text: 'No card leaves the server before the reveal.' },
+      { icon: 'ban', title: 'No ads', text: 'Nothing on the page sells your attention.' },
     ],
     links: [
       { text: 'Source on GitHub', href: 'https://github.com/jkrumm/free-planning-poker' },
@@ -143,9 +152,26 @@ export const labPlay = {
       { text: 'Privacy policy', href: '/privacy' },
     ],
   },
-  // The owner's own words (v23, v30), not a slogan.
+  guide: landing.guide,
+  // One developer answers: "me", never "us" (v44).
+  contact: {
+    title: 'Reach out',
+    text: 'Feedback, a question or a feature you miss: I read every message.',
+    ways: [
+      {
+        icon: 'mail',
+        text: 'Write me',
+        note: 'The contact form, answered by me',
+        href: '/contact',
+      },
+      ...landing.contact.ways.slice(1),
+    ],
+  },
+  // The landing page's table of free plans, without the column of what the others do better and without its dated note.
+  compare: landing.compare,
+  // The hero again, simpler (v43); the line is his (v34), not the subtitle word for word.
   close: {
-    title: 'Estimate your story points',
-    text: 'Open a room, send the link, and the team is in.',
+    title: 'Share a link and estimate',
+    text: 'No sign-up, unlimited rounds, open source.',
   },
 }

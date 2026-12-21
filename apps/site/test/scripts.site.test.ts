@@ -93,6 +93,8 @@ test('every allowlist entry names its page and gives a reason', () => {
       (variant) =>
         `lab/${variant}.html: <script>(function(){let e=[\`pointerover\`,\`focusin\`,\`touchstart\`]`,
     ),
+    '_astro/ways.client.',
+    'lab/play.html: <script type="module" src="/_astro/page.astro_astro_type_script_index_0_lang.',
     '.html: <script>(function(){var d=document.documentElement,a="data-theme",c=null,v;',
     '.html: <script>(function(){var d=document,r=d.documentElement,k="basalt:scheme"',
     'contact.html: <script type="module">',

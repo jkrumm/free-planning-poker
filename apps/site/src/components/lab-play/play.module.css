@@ -1,9 +1,9 @@
 /*
- * Lab slot play, tour 3 (page.astro): one page with one motif, the card. The night bands carry basalt's mesh-field
- * light (the brand's blue, drifting) under a faint grid (v1's, quieter); real cards, the value in the middle and in two corners, float in them;
- * chip towers on the rail stand as a result, one block a vote; cards lie round the demo; the bento's tiles light their
- * edge under the pointer (basalt's border-light, which its site script follows through data-basalt-follow; no island)
- * and move a little inside. Every colour is a basalt token (the felt and
+ * Lab slot play, tour 4 (page.astro): calm, nearer v1 and the landing page. The night bands carry two spotlights from
+ * above (basalt's mesh-field on two leaning beams, v1's light) and fade into the page; subtle cards drift in them; the
+ * app icon leads the wordmark; the vote stacks stand in the result card's tones; cards lie round the demo; the bento's
+ * tiles lie open on the page and light their edge under the pointer (basalt's border-light, which its site script
+ * follows through data-basalt-follow; no island) and move a little inside. Every colour is a basalt token (the felt and
  * the rail are the site's table tokens). Container queries key on <main>. Motion runs inside prefers-reduced-motion:
  * no-preference; the resting style is the finished page.
  */
@@ -17,25 +17,37 @@
   isolation: isolate;
   overflow: clip;
   padding-block: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 36);
+  mask: linear-gradient(var(--basalt-ink) calc(100% - calc(var(--basalt-space) * 24)), transparent);
 }
 
-/* The sky: basalt's mesh-field (the brand's light, drifting) with a grid over it that fades out from the top. */
+/*
+ * The sky: two spotlights from above, as v1 had them: basalt's mesh-field (the brand's light, drifting) on two beams
+ * that lean in from the top corners, each faded out to its edges. basalt-ui issue_9066 asks for a spotlight of its own.
+ */
 .sky {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
 
-  &::before {
-    content: '';
+  & > i {
     position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(var(--basalt-grid) 1px, transparent 1px),
-      linear-gradient(to right, var(--basalt-grid) 1px, transparent 1px);
-    background-position: center top;
-    background-size: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 12);
-    mask: radial-gradient(ellipse 75% 85% at 50% 0%, var(--basalt-ink) 20%, transparent 80%);
+    inset-block-start: -25%;
+    inline-size: 40%;
+    block-size: 120%;
+    mask: radial-gradient(closest-side, var(--basalt-ink) 35%, transparent);
+  }
+
+  & > i:first-child {
+    inset-inline-start: 6%;
+    rotate: -30deg;
+  }
+
+  /* The second beam is the first one mirrored. */
+  & > i:nth-child(2) {
+    inset-inline-end: 6%;
+    scale: -1 1;
+    rotate: 30deg;
   }
 }
 
@@ -76,6 +88,13 @@
     inset: auto calc(var(--basalt-space) * 1.5) calc(var(--basalt-space) * 1) auto;
     rotate: 180deg;
   }
+}
+
+/* The cards in the sky and round the demo lie back, as on the landing page: faint ink, half seen. */
+.cards li,
+.round li {
+  color: var(--basalt-ink-faint);
+  opacity: 0.5;
 }
 
 .cards,
@@ -125,12 +144,12 @@
 }
 
 /*
- * The towers: a result on the rail, one block a vote and the card on top, lowest card at the start. The most-played
- * card is the ink, the others the felt and the muted ink.
+ * The vote stacks: a result, one block a vote and the card on top, lowest card at the start, in the result card's tones
+ * (packages/table voters.tsx): the card to offer, the lowest and the highest who explain first, the rest neutral.
  */
 .stacks {
   position: absolute;
-  inset-block-end: calc(var(--basalt-space) * 2);
+  inset-block-end: calc(var(--basalt-space) * 26);
   display: none;
   align-items: flex-end;
   gap: calc(var(--basalt-space) * 3);
@@ -139,8 +158,6 @@
   list-style: none;
 
   & li {
-    --tower: var(--basalt-table-felt);
-
     display: flex;
     flex-direction: column-reverse;
     align-items: stretch;
@@ -158,46 +175,24 @@
     color: var(--basalt-ink-muted);
     text-align: center;
   }
+}
 
-  & i {
-    block-size: calc(var(--basalt-space) * 3.5);
-    border-radius: var(--basalt-radius-inset);
-    background: var(--tower);
-  }
+/* A vote: basalt's swatch in its tone, drawn as a block of the stack. */
+.vote {
+  inline-size: auto;
+  block-size: calc(var(--basalt-space) * 3.5);
 }
 
 .stacks[data-side='start'] {
   inset-inline-start: calc(var(--basalt-space) * 8);
-
-  & li:nth-child(2) {
-    --tower: var(--basalt-ink-muted);
-  }
-  & li:nth-child(3) {
-    --tower: var(--basalt-ink);
-  }
 }
 
 .stacks[data-side='end'] {
   inset-inline-end: calc(var(--basalt-space) * 8);
   flex-direction: row-reverse;
-
-  & li:nth-child(1) {
-    --tower: var(--basalt-ink-muted);
-  }
 }
 
-/* The floor the towers and the table stand on. */
-.band::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: 0;
-  z-index: -1;
-  block-size: calc(var(--basalt-space) * 2);
-  background: var(--basalt-table-rail);
-}
-
-/* The hero: the wordmark on its chip, the promise, how, the one action and what has been played. */
+/* The hero: the app icon and the wordmark, the promise, how, the one action, the ways back in and what has been estimated. */
 .stage {
   position: relative;
   display: flex;
@@ -223,7 +218,7 @@
   color: var(--basalt-ink);
 }
 
-/* The wordmark: Free-Planning-Poker.com on one line, the chip at its start. */
+/* The wordmark: Free-Planning-Poker.com on one line, the app icon at its start (public/favicon.svg). */
 .mark {
   display: inline-flex;
   align-items: center;
@@ -238,23 +233,21 @@
   color: var(--basalt-ink);
 }
 
-.chip {
+.icon {
   flex: none;
-  inline-size: 1.1em;
-  block-size: 1.1em;
-  background: var(--basalt-ink);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M202.2 200.8a103.8 103.8 0 0 0 0-145.6 2.3 2.3 0 0 0-.7-.7 2.3 2.3 0 0 0-.7-.7 103.8 103.8 0 0 0-145.6 0 2.3 2.3 0 0 0-.7.7 2.3 2.3 0 0 0-.7.7 103.8 103.8 0 0 0 0 145.6l.7.7a2.3 2.3 0 0 0 .7.7 103.8 103.8 0 0 0 145.6 0 2.3 2.3 0 0 0 .7-.7 2.3 2.3 0 0 0 .7-.7ZM40.4 136h24.1a63.6 63.6 0 0 0 13 31.2l-17.1 17.1a87.5 87.5 0 0 1-20-48.3Zm20-64.3 17.1 17.1a63.6 63.6 0 0 0-13 31.2H40.4a87.5 87.5 0 0 1 20-48.3ZM215.6 120h-24.1a63.6 63.6 0 0 0-13-31.2l17.1-17.1a87.5 87.5 0 0 1 20 48.3Zm-48.4-42.5a63.6 63.6 0 0 0-31.2-13V40.4a87.5 87.5 0 0 1 48.3 20Zm-47.2-13a63.6 63.6 0 0 0-31.2 13L71.7 60.4a87.5 87.5 0 0 1 48.3-20Zm-31.2 114a63.6 63.6 0 0 0 31.2 13v24.1a87.5 87.5 0 0 1-48.3-20Zm47.2 13a63.6 63.6 0 0 0 31.2-13l17.1 17.1a87.5 87.5 0 0 1-48.3 20Zm42.5-24.3a63.6 63.6 0 0 0 13-31.2h24.1a87.5 87.5 0 0 1-20 48.3Z'/%3E%3C/svg%3E")
-    center / contain no-repeat;
+  inline-size: 1.15em;
+  block-size: 1.15em;
 }
 
+/* The promise steps back from the wordmark: the muted ink, as v1's lines (v38). */
 .line {
   max-inline-size: 60rem;
   margin: 0;
   font-size: var(--basalt-text-display);
   line-height: var(--basalt-text-display-lh);
-  font-weight: var(--basalt-weight-strong);
+  font-weight: var(--basalt-weight-medium);
   letter-spacing: var(--basalt-tracking-head);
-  color: var(--basalt-ink);
+  color: var(--basalt-ink-muted);
   text-wrap: balance;
 }
 
@@ -267,10 +260,63 @@
   text-wrap: balance;
 }
 
-/* The call to action: the largest control on the screen, in capitals. */
+/*
+ * The call to action: the largest control on the screen, in capitals. On hover it lifts, its arrow steps on and
+ * basalt's beam turns round its edge (border-beam-hover); without motion the beam stands and nothing moves. A richer
+ * hover within the tokens is basalt-ui issue_9065.
+ */
 .cta {
+  gap: calc(var(--basalt-space) * 3);
   min-block-size: calc(var(--basalt-space) * 14);
   padding-inline: calc(var(--basalt-space) * 10);
+  transition: translate var(--basalt-dur-base) var(--basalt-ease);
+
+  & svg {
+    inline-size: calc(var(--basalt-space) * 5);
+    block-size: calc(var(--basalt-space) * 5);
+    transition: translate var(--basalt-dur-base) var(--basalt-ease);
+  }
+
+  &:hover {
+    translate: 0 calc(var(--basalt-space) * -0.5);
+  }
+
+  &:hover svg {
+    translate: calc(var(--basalt-space) * 1) 0;
+  }
+}
+
+/* An invite: the quiet way in under the action, its field opening below; and this device's rooms, when it has any. */
+.join {
+  justify-items: center;
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+
+  & summary {
+    padding-block: calc(var(--basalt-space) * 1);
+    color: var(--basalt-ink-muted);
+    text-decoration-line: underline;
+    text-decoration-color: var(--basalt-ink-faint);
+    text-underline-offset: 0.2em;
+    list-style: none;
+  }
+
+  & summary::-webkit-details-marker {
+    display: none;
+  }
+
+  & form {
+    inline-size: 100%;
+    max-inline-size: 28rem;
+  }
+}
+
+.back {
+  justify-content: center;
+  color: var(--basalt-ink-muted);
+}
+
+.cta {
   font-size: var(--basalt-text-md);
   line-height: var(--basalt-text-md-lh);
   font-weight: var(--basalt-weight-strong);
@@ -279,7 +325,7 @@
   box-shadow: var(--basalt-shadow-overlay);
 }
 
-/* What has been played: the totals of /analytics, counting up once (basalt's count-up). */
+/* What has been estimated: the total of /analytics, counting up once (basalt's count-up). */
 .proof {
   display: grid;
   justify-items: center;
@@ -387,21 +433,20 @@
   align-items: center;
   gap: calc(var(--basalt-space) * 2);
   padding: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 3);
-  border: calc(var(--basalt-space) * 0.5) solid var(--basalt-ink);
+  border: 1px solid var(--basalt-hairline);
   border-radius: var(--basalt-radius-chip);
   background: var(--basalt-raised);
   font-size: var(--basalt-text-sm);
   line-height: var(--basalt-text-sm-lh);
-  font-weight: var(--basalt-weight-strong);
-  color: var(--basalt-ink);
-  rotate: -2deg;
+  font-weight: var(--basalt-weight-medium);
+  color: var(--basalt-ink-muted);
 
   &::before {
     content: '';
     inline-size: calc(var(--basalt-space) * 2);
     block-size: calc(var(--basalt-space) * 2);
     border-radius: 50%;
-    background: var(--basalt-ink);
+    background: var(--basalt-ink-muted);
   }
 }
 
@@ -423,8 +468,7 @@
 }
 
 .head h2,
-.copy h2,
-.openHead h2 {
+.copy h2 {
   margin: 0;
   font-family: var(--basalt-font-sans);
   font-size: var(--basalt-text-display);
@@ -436,8 +480,7 @@
 }
 
 .head p,
-.copy > p,
-.openHead > p {
+.copy > p {
   margin: 0;
   max-inline-size: 38rem;
   font-size: var(--basalt-text-lg);
@@ -446,11 +489,10 @@
   text-wrap: balance;
 }
 
-/* A card of the page: the surface and a hairline, as the landing's tiles; a tile lights its edge under the pointer (basalt's border-light). */
+/* A card of the page: a hairline on the page itself, no grey (v40); a tile lights its edge under the pointer (basalt's border-light). */
 .bento > article,
 .flow > article,
-.custom,
-.open {
+.custom {
   position: relative;
   isolation: isolate;
   display: flex;
@@ -459,7 +501,6 @@
   padding: calc(var(--basalt-space) * 6);
   border: 1px solid var(--basalt-hairline);
   border-radius: var(--basalt-radius-card);
-  background: var(--basalt-surface);
 }
 
 .bento {
@@ -486,7 +527,7 @@
   color: var(--basalt-ink-muted);
 }
 
-/* Each tile's picture fills what its words leave, on the page's canvas, so tiles of a row line up their words. */
+/* Each tile's picture fills what its words leave, so tiles of a row line up their words. */
 .bento > article > :first-child,
 .flow > article > :first-child {
   display: flex;
@@ -499,8 +540,6 @@
   min-block-size: calc(var(--basalt-space) * 36);
   margin: 0 0 calc(var(--basalt-space) * 4);
   padding: calc(var(--basalt-space) * 5);
-  border-radius: var(--basalt-radius-ctrl);
-  background: var(--basalt-canvas);
   list-style: none;
 }
 
@@ -532,7 +571,6 @@
     padding: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 4);
     border: 1px solid var(--basalt-hairline);
     border-radius: var(--basalt-radius-chip);
-    background: var(--basalt-surface);
     color: var(--basalt-ink-muted);
   }
 
@@ -604,7 +642,6 @@
     padding: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 3);
     border: 1px solid var(--basalt-hairline);
     border-radius: var(--basalt-radius-ctrl);
-    background: var(--basalt-surface);
   }
 
   & span {
@@ -619,16 +656,22 @@
   color: var(--basalt-ink-faint);
 }
 
+/* The five reactions on one line (v40), each in its ring. */
+[data-tile='reactions'] ul {
+  flex-wrap: nowrap;
+  gap: calc(var(--basalt-space) * 1.5);
+}
+
 [data-tile='reactions'] li {
   display: grid;
+  flex: none;
   place-items: center;
-  inline-size: calc(var(--basalt-space) * 14);
-  block-size: calc(var(--basalt-space) * 14);
+  inline-size: calc(var(--basalt-space) * 10);
+  block-size: calc(var(--basalt-space) * 10);
   border: 1px solid var(--basalt-hairline);
   border-radius: 50%;
-  background: var(--basalt-surface);
-  font-size: var(--basalt-text-display);
-  line-height: var(--basalt-text-display-lh);
+  font-size: var(--basalt-text-lg);
+  line-height: var(--basalt-text-lg-lh);
 }
 
 .lock {
@@ -640,7 +683,6 @@
     padding: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 4);
     border: 1px solid var(--basalt-hairline);
     border-radius: var(--basalt-radius-ctrl);
-    background: var(--basalt-surface);
     font-family: var(--basalt-font-mono);
     font-size: var(--basalt-text-display);
     line-height: var(--basalt-text-display-lh);
@@ -789,7 +831,7 @@
   text-align: center;
 }
 
-/* Works on every device: the claim over a laptop whose table seats thirty, and the phone with a live table before it. */
+/* Works on every device: the claim beside a phone, one bezel round the live table and nothing inside it (v42). */
 .devices {
   display: grid;
   justify-items: center;
@@ -821,77 +863,20 @@
   }
 }
 
-.scene {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  inline-size: 100%;
-  max-inline-size: 60rem;
-}
-
-.laptop {
-  display: none;
-  inline-size: 100%;
-  max-inline-size: 50rem;
-
-  &::after {
-    content: '';
-    display: block;
-    inline-size: 112%;
-    block-size: calc(var(--basalt-space) * 4);
-    margin-inline: -6%;
-    border-radius: 0 0 var(--basalt-radius-card) var(--basalt-radius-card);
-    background: var(--basalt-ink-muted);
-  }
-}
-
-.screen {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 16 / 10;
-  padding: calc(var(--basalt-space) * 14);
-  border: calc(var(--basalt-space) * 3) solid var(--basalt-ink);
-  border-block-end-width: calc(var(--basalt-space) * 4);
-  border-radius: var(--basalt-radius-card) var(--basalt-radius-card) 0 0;
-  background: var(--basalt-canvas);
-}
-
-/* The table: the felt on its rail and thirty seats round it, a card at each. */
-.table {
-  position: relative;
-  inline-size: 100%;
-  block-size: 100%;
-  container-type: size;
-  border: calc(var(--basalt-space) * 2) solid var(--basalt-table-rail);
-  border-radius: 50%;
-  background: var(--basalt-table-felt);
-
-  & i {
-    position: absolute;
-    inset-block-start: 50%;
-    inset-inline-start: 50%;
-    inline-size: calc(var(--basalt-space) * 4);
-    block-size: calc(var(--basalt-space) * 5);
-    border-radius: var(--basalt-radius-inset);
-    background: var(--basalt-ink-muted);
-    translate: calc(-50% + cos(var(--seat) * 12deg) * 54cqi)
-      calc(-50% + sin(var(--seat) * 12deg) * 58cqb);
-  }
-}
-
+/*
+ * The game's own edge is the screen's; the bezel is an outline flush on it, so its curve runs on from the game's corner
+ * and nothing sits between the two: SitePhoneFrame's inner frame and padding (basalt-ui issue_9064) are not used.
+ */
 .phone {
-  display: grid;
-  place-items: center;
   inline-size: 100%;
   max-inline-size: 24rem;
-}
-
-.phoneRoom {
-  inline-size: 100%;
+  margin: calc(var(--basalt-space) * 2.5);
+  border-radius: var(--basalt-radius-card);
+  outline: calc(var(--basalt-space) * 2.5) solid var(--basalt-raised);
   text-align: start;
 }
 
-/* Use it with your planning tool: the tools, then the backlog, the table and the summary. */
+/* Integrate your planning tool: the tools, then the backlog, the table and the summary. */
 .tools {
   display: flex;
   flex-wrap: wrap;
@@ -922,7 +907,6 @@
     padding: calc(var(--basalt-space) * 1.5) calc(var(--basalt-space) * 4);
     border: 1px solid var(--basalt-hairline);
     border-radius: var(--basalt-radius-chip);
-    background: var(--basalt-surface);
     font-size: var(--basalt-text-md);
     line-height: var(--basalt-text-md-lh);
     font-weight: var(--basalt-weight-strong);
@@ -974,7 +958,6 @@
       calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 3);
     border: 1px solid var(--basalt-hairline);
     border-radius: var(--basalt-radius-ctrl);
-    background: var(--basalt-surface);
     font-family: var(--basalt-font-mono);
     font-size: var(--basalt-text-sm);
     color: var(--basalt-ink-muted);
@@ -1018,86 +1001,198 @@
   }
 }
 
-/* Open source and privacy: one card of the page, the clone line and the ways to read on, then six promises. */
+/* Open source and privacy, as the landing page's privacy panel: one framed block, centred, the promises in a row. */
 .open {
-  display: grid;
-  gap: calc(var(--basalt-space) * 8);
-  padding: calc(var(--basalt-space) * 10) calc(var(--basalt-space) * 6)
-    calc(var(--basalt-space) * 8);
-}
-
-.openHead {
-  display: grid;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: calc(var(--basalt-space) * 4);
+  padding: calc(var(--basalt-space) * 10) calc(var(--basalt-space) * 6);
+  border: calc(var(--basalt-space) * 1) solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-card);
+  text-align: center;
+
+  & h2 {
+    margin: 0;
+    font-family: var(--basalt-font-sans);
+    font-size: var(--basalt-text-display);
+    line-height: var(--basalt-text-display-lh);
+    font-weight: var(--basalt-weight-strong);
+    letter-spacing: var(--basalt-tracking-head);
+    color: var(--basalt-ink);
+  }
+
+  & > p {
+    margin: 0;
+    max-inline-size: 38rem;
+    font-size: var(--basalt-text-lg);
+    line-height: var(--basalt-text-lg-lh);
+    color: var(--basalt-ink-muted);
+    text-wrap: balance;
+  }
 }
 
-.clone {
-  margin: 0;
-  padding: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 4);
-  border: 1px solid var(--basalt-hairline);
-  border-radius: var(--basalt-radius-ctrl);
-  background: var(--basalt-canvas);
-  font-family: var(--basalt-font-mono);
-  font-size: var(--basalt-text-sm);
-  line-height: var(--basalt-text-sm-lh);
-  color: var(--basalt-ink);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-
-  &::before {
-    content: '$ ' / '';
-    color: var(--basalt-ink-faint);
-  }
+.shield {
+  inline-size: calc(var(--basalt-space) * 14);
+  block-size: calc(var(--basalt-space) * 14);
+  color: var(--basalt-ink-muted);
 }
 
 .links {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: calc(var(--basalt-space) * 2);
 }
 
-/* The promises: an icon on the canvas and two lines, on the card itself. */
 .promises {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: calc(var(--basalt-space) * 6) calc(var(--basalt-space) * 8);
-  margin: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--basalt-space) * 4);
+  inline-size: 100%;
+  margin: calc(var(--basalt-space) * 6) 0 0;
   padding: 0;
   list-style: none;
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
 
   & li {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 0 calc(var(--basalt-space) * 3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--basalt-space) * 1.5);
+    padding: calc(var(--basalt-space) * 5) calc(var(--basalt-space) * 3);
+    border: 1px solid var(--basalt-hairline);
+    border-radius: var(--basalt-radius-card);
   }
 
   & svg {
-    grid-row: span 2;
-    box-sizing: content-box;
-    inline-size: calc(var(--basalt-space) * 5);
-    block-size: calc(var(--basalt-space) * 5);
-    padding: calc(var(--basalt-space) * 2.5);
-    border-radius: var(--basalt-radius-ctrl);
-    background: var(--basalt-canvas);
-    color: var(--basalt-ink);
+    inline-size: calc(var(--basalt-space) * 8);
+    block-size: calc(var(--basalt-space) * 8);
+    color: var(--basalt-ink-muted);
   }
 
   & b {
-    font-size: var(--basalt-text-md);
-    line-height: var(--basalt-text-md-lh);
+    margin-block-start: calc(var(--basalt-space) * 1.5);
+    font-weight: var(--basalt-weight-strong);
     color: var(--basalt-ink);
   }
 
   & span {
+    color: var(--basalt-ink-muted);
+    text-wrap: balance;
+  }
+}
+
+/* The guide and the contact, as the landing page's two cards. */
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--basalt-space) * 6);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--basalt-space) * 3);
+  padding: calc(var(--basalt-space) * 8);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-card);
+
+  & > svg {
+    inline-size: calc(var(--basalt-space) * 8);
+    block-size: calc(var(--basalt-space) * 8);
+    color: var(--basalt-ink-muted);
+  }
+
+  & h2 {
+    margin: 0;
+    font-family: var(--basalt-font-sans);
+    font-size: var(--basalt-text-lg);
+    line-height: var(--basalt-text-lg-lh);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+  }
+
+  & > p {
+    margin: 0;
     font-size: var(--basalt-text-sm);
     line-height: var(--basalt-text-sm-lh);
     color: var(--basalt-ink-muted);
   }
 }
 
-/* The close: the wordmark again, his words and the action, under the same light. */
+.list {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  margin: calc(var(--basalt-space) * 2) 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--basalt-hairline);
+
+  & li {
+    border-block-end: 1px solid var(--basalt-hairline);
+  }
+
+  & a {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--basalt-space) * 3);
+    padding: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 2);
+    color: var(--basalt-ink);
+    text-decoration: none;
+    transition: background var(--basalt-dur-fast) var(--basalt-ease);
+  }
+
+  & a:hover {
+    background: var(--basalt-hover);
+  }
+
+  & a > span:first-child {
+    inline-size: calc(var(--basalt-space) * 6);
+    font-family: var(--basalt-font-mono);
+    font-size: var(--basalt-text-sm);
+    color: var(--basalt-ink-faint);
+  }
+
+  & a > span:not(:first-child),
+  & a > svg + span {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    font-weight: var(--basalt-weight-medium);
+  }
+
+  & small {
+    font-size: var(--basalt-text-sm);
+    font-weight: var(--basalt-weight-body);
+    color: var(--basalt-ink-muted);
+  }
+
+  & svg {
+    flex: none;
+    inline-size: calc(var(--basalt-space) * 5);
+    block-size: calc(var(--basalt-space) * 5);
+    color: var(--basalt-ink-muted);
+  }
+
+  & svg:last-child {
+    inline-size: calc(var(--basalt-space) * 4);
+    block-size: calc(var(--basalt-space) * 4);
+    color: var(--basalt-ink-faint);
+  }
+}
+
+/* The close: the hero again, simpler: the icon and the wordmark, his line, the action, under the same light. */
 .close {
+  mask: linear-gradient(
+    transparent,
+    var(--basalt-ink) calc(var(--basalt-space) * 24),
+    var(--basalt-ink) calc(100% - calc(var(--basalt-space) * 24)),
+    transparent
+  );
   margin-block-start: calc(var(--basalt-space) * 24);
   padding-block: calc(var(--basalt-space) * 20);
 }
@@ -1126,29 +1221,27 @@
   }
   .bento,
   .decks,
-  .promises {
+  .pair {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .promises {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .bento > [data-tile='result'],
   .bento > [data-tile='link'],
   .bento > [data-tile='decks'] {
     grid-column: span 2;
   }
-  .laptop {
-    display: block;
-    justify-self: end;
-    max-inline-size: 40rem;
-    margin-block-end: calc(var(--basalt-space) * 6);
-  }
-  .scene {
+  .devices {
     grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
+    align-items: center;
+  }
+  .copy {
+    justify-items: start;
+    text-align: start;
   }
   .phone {
-    position: relative;
-    z-index: 1;
-    inline-size: 20rem;
-    margin-inline-start: calc(var(--basalt-space) * -8);
+    inline-size: 24rem;
   }
 }
 
@@ -1187,12 +1280,6 @@
   .bento > [data-tile='decks'] {
     grid-column: span 3;
   }
-  .laptop {
-    max-inline-size: 44rem;
-  }
-  .phone {
-    inline-size: 22rem;
-  }
   .flow {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: stretch;
@@ -1204,12 +1291,10 @@
     flex-direction: column;
   }
   .open {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    padding: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 10)
-      calc(var(--basalt-space) * 10);
+    padding: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 10);
   }
   .promises {
-    align-content: center;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
 
@@ -1233,7 +1318,7 @@
     font-size: var(--basalt-text-xs);
     line-height: var(--basalt-text-xs-lh);
   }
-  .stacks i {
+  .vote {
     block-size: calc(var(--basalt-space) * 2.5);
   }
 }
@@ -1256,31 +1341,17 @@
     font-size: var(--basalt-text-sm);
     line-height: var(--basalt-text-sm-lh);
   }
-  .stacks i {
+  .vote {
     block-size: calc(var(--basalt-space) * 3.5);
   }
 }
 
 /*
- * Motion. The cards deal into the sky and float once; the chip spins in and turns once more; the totals count up once
- * (basalt's count-up); the demo rises onto the rail and the cards round it drift. Inside the tiles and the hands the
+ * Motion. The cards deal into the sky and float once; the total counts up once
+ * (basalt's count-up); the demo rises and the cards round it drift. Inside the tiles and the hands the
  * room moves a little: a topic and a deck's card come up in turn, reactions rise, the timer's arc sweeps, a language
  * lights, a caret blinks.
  */
-
-@keyframes spin-in {
-  from {
-    opacity: 0;
-    rotate: -180deg;
-    scale: 0.6;
-  }
-}
-
-@keyframes turn {
-  to {
-    rotate: 360deg;
-  }
-}
 
 @keyframes deal {
   from {
@@ -1351,11 +1422,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .chip {
-    animation:
-      spin-in calc(var(--basalt-dur-slow) * 3) var(--basalt-ease-enter) both,
-      turn calc(var(--basalt-dur-slow) * 3) var(--basalt-ease) calc(var(--basalt-dur-slow) * 6) both;
-  }
   .cards li {
     animation:
       deal calc(var(--basalt-dur-slow) * 2) var(--basalt-ease-enter) both,
@@ -1458,4 +1524,9 @@
   .hand li:nth-child(6) {
     animation-delay: calc(var(--basalt-dur-slow) * 15);
   }
+}
+
+/* A cell's link is at least 24 px wide, a short figure too. */
+.compare td a {
+  min-inline-size: calc(var(--basalt-space) * 6);
 }
