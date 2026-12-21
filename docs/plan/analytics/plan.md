@@ -1,5 +1,8 @@
 ---
 product: free-planning-poker
+name: Analytics
+about: [free-planning-poker]
+outcome: "/analytics shows this week, the history and retention on v1's real data, as v1 drew them."
 title: "Analytics like v1's on v1's real data: the beta host holds v1's history, refreshed by a replace import, and /analytics shows this week, the accumulated two-axis history and retention"
 decided:
   - {date: 2026-12-15, words: "Owner: 'I think we want to have votes this week and new users. On the old Free Planning Poker I was always mostly looking at the history and accumulated: accumulated new users and accumulated estimations, and accumulated votes; those were the best. Then we had these amazing visualizations where we saw if we keep users: the sustainment rate, the recurring users.'"}
