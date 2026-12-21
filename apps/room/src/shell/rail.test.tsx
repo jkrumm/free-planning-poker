@@ -6,7 +6,9 @@ import { registerDom, unregisterDom, useFakeTimers } from '@fpp/test-kit/dom'
 registerDom()
 const { ADDRESS, createWorld, openSeat } = await import('../../test/harness.tsx')
 const { anywhere, press, railButton, railPanel, STRIP } = await import('../../test/helpers.ts')
+// The tip is a chunk of its own: loaded before any clock is faked, or it never arrives, and outside any test's timeout.
 const { preloadRichTooltip } = await import('basalt-ui/ui/tooltip')
+await preloadRichTooltip()
 
 beforeAll(registerDom)
 afterAll(unregisterDom)
@@ -215,8 +217,6 @@ describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
     const ann = await openSeat(world, { path, ip: '192.0.2.130', profile: 'Ann', panel: null })
     for (const button of buttons(ann)) expect(button.hasAttribute('title')).toBe(false)
     // The part's tip waits on the page's own timers.
-    // The tip is a chunk of its own: loaded before the clock is faked, or it never arrives.
-    await preloadRichTooltip()
     useFakeTimers()
     const wait = () => flush(async () => void jest.advanceTimersByTime(700))
     const hover = async (panel: string, type: 'pointerover' | 'pointerout') => {

@@ -34,6 +34,11 @@ import { FEATURES, FeaturesProvider } from '../src/shell/registry.ts'
 MotionGlobalConfig.skipAnimations = true
 
 export const ADDRESS = SIM_ADDRESS
+
+// What the room fetches on its own after the first seat, and the table's chunk, load with this module: a file's first mount then
+// costs a test's own work, not the cold load of some hundred modules, which a starved host stretched past the test timeout.
+await loadDeferred()
+await import('@fpp/table')
 const LOCALES = resolve(import.meta.dirname, '../../../packages/i18n/locales')
 
 /** The catalogue files of the package as lazy imports, as `import.meta.glob` hands them to the app. */
@@ -284,9 +289,6 @@ export async function openSeat(
     readonly features?: readonly RoomFeature[]
   },
 ): Promise<Seat> {
-  // What the room fetches on its own after the first seat is here already: no test waits for a file.
-  await loadDeferred()
-  await import('@fpp/table')
   // A window of the expanded size class, so an open panel docks by the room's width alone, as in a browser.
   ;(
     globalThis as { happyDOM?: { setViewport(size: { width: number }): void } }
