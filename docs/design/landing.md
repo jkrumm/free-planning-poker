@@ -77,7 +77,11 @@ Never claimed: "the only", "GDPR compliant", "no personal data", "anonymous", "n
 
 ## Floors (2026-12-21, final round)
 
-FLOORS_PLACEHOLDER
+- Shots: `basalt-ui shot / --dist dist/beta --out shots-f2 --landing /` and `shot /de.html … --out shots-f2-de`: 114 shots each, 0 failed (1440 and 1800, 390, light and dark).
+- Page budget, gzip outside islands (`test/budget.site.test.ts`, 13,312): beta build en 12,433, de 12,890, es 12,822, fr 12,981, zh 13,250, pt-BR 12,763; fixture-production en 12,101, de 12,481. To fit, the icons became masks in `icon.module.css`, the guide's numbers and the arrows CSS, a stack one swatch cut into blocks, the table's caption its heading (`aria-labelledby`), and the deck's note (the decks tile says it) went; zh's longest lines were tightened. Users adds about 50 bytes in zh when the API answers it.
+- Lighthouse (`make lab-site`, median of 3): `/` mobile LCP 1,505 ms, CLS 0, TBT 117 ms; desktop LCP 366 ms, CLS 0, TBT 0 ms. The demo hydrates on idle, inside the TBT budget.
+- Motion: the cards deal in and float once, the totals count up once, the beam turns round the action on hover; loops (the demo until reached, the cards round the demo, the small loops in the tiles and the hands) are slow, none flashing, all off under `prefers-reduced-motion: reduce`, and the "Pause motion" control under the bento rests them all (WCAG 2.2.2).
+- basalt-site-reviewer on shots-f2 and shots-f2-de: taken, the German, Spanish, French and Portuguese first demo topics shortened (cut at 390) and a ticket key kept on one line. Not taken: the free plans' links and missing lead-in (v44: the owner dropped the dated note; each cell links its source), the privacy panel's frame (`/`'s, v44), the custom deck's corner numbers (an emoji card needs its value; v49 is the floating cards), the grey mouse and elephant on a dark card (the brief's family), the result card's stripes (the room's own card), the call to action's hover beam not caught by the hover shot (basalt's `border-beam-hover`), the monospaced comma.
 
 ## Upstream
 

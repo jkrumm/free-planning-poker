@@ -379,7 +379,7 @@ export const landingPtBr: LandingWords = {
     room: 'Time Alfa',
     you: 'Você',
     game: [
-      'Corrigir o erro de digitação no e-mail de boas-vindas',
+      'Erro no e-mail de boas-vindas',
       'Exportar o relatório da sprint em CSV',
       'Entrar com uma conta Google',
     ],
