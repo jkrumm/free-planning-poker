@@ -1,5 +1,7 @@
 # Maturation cycle, 2026-12: the room's core
 
+Archived 2026-12-21 with its review: the measured result is `review.md` in this folder. Paths below are as the cycle ran them; the folder was `docs/research/2026-12-maturation/` until then.
+
 **Verdict.** The core is sound: room-core is pure, a vote costs the reducer 3 to 5 µs, no projection runs per recipient, there is no circular import, and duplication inside the cycle's scope is small (691 lines in 25 clone groups). What has accreted sits around it:
 
 - **The gate costs more than the code it guards.** `make check-fast` took 44 s on a quiet mini against a 30 s target and 76 to 92 s at load 31 to 34; its unit step alone 26 s against 15 s. A coverage floor that holds 4 % of a file's lines, a doctor that takes 10 to 17 s, and a load-scaled 3 s file gate that turned check-fast red three times in two days on untouched files carry most of the friction.
@@ -186,7 +188,7 @@ Commit `6987e004168d3c338615364a3f420142e5ce7e18`, measured 2026-12-09 18:42 UTC
 Tags in the table resolve to the section of `measure.sh` with the same words (size, scope, areas, largest, protocol, ports, effect, routes, postgres, jobs, env, importer, tiers, exempt, steps, makefile, deps, agents, docs, plan, fallow-*). The script prints all of them:
 
 ```bash
-out=$(mktemp -d) && git archive 6987e004168d | tar -x -C "$out" && (cd "$out" && bun install --frozen-lockfile --ignore-scripts) && bash docs/research/2026-12-maturation/measure.sh "$out"
+out=$(mktemp -d) && git archive 6987e004168d | tar -x -C "$out" && (cd "$out" && bun install --frozen-lockfile --ignore-scripts) && bash docs/archive/2026-12-maturation/measure.sh "$out"
 ```
 
 - **cf-live:** a clean worktree at the commit (`git worktree add --detach <dir> <commit>`, `bun install --frozen-lockfile`), then `make check-fast` twice with the wall clock and `sysctl -n vm.loadavg`; the unit step is its `Ran N tests across M files. [s]` line. The main checkout fails `check-fast`'s format step on untracked `apps/web/.next` left from v1, so it is not the place to measure.

@@ -76,8 +76,8 @@ printf "rules %s non-basalt %s skills %s\n" "$(cat .claude/rules/*.md | wc -c | 
 echo "## nested AGENTS.md in the cycle's scope (bytes)"
 for f in $(rg --files -g 'AGENTS.md' packages/room-core packages/room-client packages/telemetry apps/api apps/room -g '!**/node_modules/**'); do printf "%s\t%s\n" "$f" "$(wc -c < "$f" | tr -d ' ')"; done
 
-echo "## documents: md bytes under docs (all, minus docs/plan, docs/v9/evidence, docs/v9/research, docs/research)"
-printf "all %s reading %s\n" "$(find docs -name '*.md' -type f -print0 | xargs -0 cat | wc -c | tr -d ' ')" "$(find docs -name '*.md' -type f -not -path 'docs/plan/*' -not -path 'docs/v9/evidence/*' -not -path 'docs/v9/research/*' -not -path 'docs/research/*' -print0 | xargs -0 cat | wc -c | tr -d ' ')"
+echo "## documents: md bytes under docs (all, minus docs/plan, docs/v9/evidence, docs/v9/research, docs/research, docs/archive)"
+printf "all %s reading %s\n" "$(find docs -name '*.md' -type f -print0 | xargs -0 cat | wc -c | tr -d ' ')" "$(find docs -name '*.md' -type f -not -path 'docs/plan/*' -not -path 'docs/v9/evidence/*' -not -path 'docs/v9/research/*' -not -path 'docs/research/*' -not -path 'docs/archive/*' -print0 | xargs -0 cat | wc -c | tr -d ' ')"
 echo "## ten largest md under docs (bytes)"; find docs -name '*.md' -type f -print0 | xargs -0 wc -c | grep -v ' total$' | sort -rn | head -10
 echo "## plan rows v9: open done"; printf "%s %s\n" "$(ls docs/plan/v9/*.yaml | wc -l | tr -d ' ')" "$(ls docs/plan/v9/done/*.yaml | wc -l | tr -d ' ')"
 

@@ -46,4 +46,4 @@
 | `v9/research/` | the research runs, one file each; its `README.md` is the index with status. `STRATEGY.md` and `ARCHITECTURE.md` win where a report disagrees |
 | `v9/evidence/` | the measured claims, one file each; code that depends on one names it |
 | `v9/diagrams/`, `v9/img/` | the SVG figures that `ARCHITECTURE.md` and `UX.md` embed |
-| `research/` | dated research cycles outside the v9 contract, e.g. `research/2026-12-maturation/` |
+| `archive/` | finished dated work, read only: `archive/2026-12-maturation/` holds the maturation cycle, its audits and its `review.md` |
