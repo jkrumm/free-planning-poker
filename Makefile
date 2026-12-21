@@ -52,6 +52,10 @@ UNIT_COVERAGE = $(if $(CI_RUN),--coverage)
 UNIT_FLOOR = $(if $(CI_RUN),bun scripts/coverage-floor.ts;)
 # Many unit tests spawn a CLI (lingui, drizzle-kit, changie, the linter): bun's 5 s default fails them on a loaded host.
 UNIT_TIMEOUT_MS = 30000
+# Outside CI a red unit or site run stops after 3 failures per worker process: a broken mount or a loaded host fails each test after
+# its 30 s timeout, and the whole tier ran to the end (11.4 min of one slot on 2026-12-21, against 25 s green). A green run is the
+# same run. CI keeps the whole list of failures, and a step host (FACTORY_STEP_CORES) is outside CI.
+TEST_BAIL = $(if $(CI_RUN),,--bail=3)
 
 # The unit tier always writes JUnit: scripts/unit-times.ts reads each file's time from it. The factory's directory where it
 # asks for the file, else coverage/ (git-ignored).
@@ -144,7 +148,7 @@ check-fast-steps:
 	@$(call step,basalt-server doctor (apps/api),apps/api/node_modules/.bin/basalt-server doctor apps/api --entry src/main.ts)
 	@$(call step,release notes (scripts/check-fragment.sh),bash scripts/check-fragment.sh)
 	@$(call step,changie fragments parse (changie batch --dry-run),bunx --no-install changie batch 999.0.0 --dry-run >/dev/null)
-	@$(call step,unit tests (bun test with the coverage floor),$(UNIT_HEAP) bun test $(UNIT_COVERAGE) --parallel=$(UNIT_WORKERS) --timeout=$(UNIT_TIMEOUT_MS) --reporter=junit --reporter-outfile=$(UNIT_JUNIT) --path-ignore-patterns='$(SERVER_TESTS)' --path-ignore-patterns='$(SITE_TESTS)' --path-ignore-patterns='$(ARENA_TESTS)' --path-ignore-patterns='$(PLANTED_TESTS)' $(RENDER_SKIP) || { $(UNIT_FLOOR) false; })
+	@$(call step,unit tests (bun test with the coverage floor),$(UNIT_HEAP) bun test $(UNIT_COVERAGE) --parallel=$(UNIT_WORKERS) $(TEST_BAIL) --timeout=$(UNIT_TIMEOUT_MS) --reporter=junit --reporter-outfile=$(UNIT_JUNIT) --path-ignore-patterns='$(SERVER_TESTS)' --path-ignore-patterns='$(SITE_TESTS)' --path-ignore-patterns='$(ARENA_TESTS)' --path-ignore-patterns='$(PLANTED_TESTS)' $(RENDER_SKIP) || { $(UNIT_FLOOR) false; })
 	@$(call step,unit test times (scripts/unit-times.ts),bun scripts/unit-times.ts $(UNIT_JUNIT))
 
 # CI runs the interface harness in its own job (ui, on arm64), so its check job sets SKIP_UI=1.
@@ -231,7 +235,7 @@ site: ## Build apps/site for production and beta, then test the output (lane sit
 site-run:
 	@$(call step,site build (production, beta, fixtures),ASTRO_TELEMETRY_DISABLED=1 bun run --filter '@fpp/site' build)
 	@$(MAKE) --no-print-directory size-site
-	@$(call step,site tests,bun test apps/site $(call JUNIT,site))
+	@$(call step,site tests,bun test apps/site $(TEST_BAIL) $(call JUNIT,site))
 
 # The statistics page and the landing page in a browser (e2e/site), over make site's fixture-production build: which
 # scripts load when, what the islands show, the landing page's ways in. Apart from `site` because the deploy needs no browser.
