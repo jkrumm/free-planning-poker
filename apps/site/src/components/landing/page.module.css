@@ -1027,25 +1027,25 @@
 }
 
 /*
- * The game's own edge is the screen's; the bezel is an outline flush on it, so its curve runs on from the game's corner
- * and nothing sits between the two: SitePhoneFrame's inner frame and padding (basalt-ui issue_9064) are not used.
+ * SitePhoneFrame flush: the game is the screen, clipped by the one element around it, so the bezel is an outline flush on
+ * the game and nothing sits between the two. The part draws the body's corner; here are its size, ground and notch.
  */
 .phone {
   position: relative;
-  inline-size: 100%;
+  /* Without the part's auto margins, which would take the free space of the row beside the text. */
+  margin-inline: 0;
   max-inline-size: 24rem;
   padding: calc(var(--basalt-space) * 10) calc(var(--basalt-space) * 3)
     calc(var(--basalt-space) * 6);
-  border: 1px solid var(--basalt-hairline);
-  /* stylelint-disable-next-line declaration-property-value-allowed-list -- a phone's corner; SitePhoneFrame carries one but its inner frame is fixed only in 3.41.0, upstream:issue_9064 */
-  border-radius: calc(var(--basalt-radius-card) * 3);
+  border-color: var(--basalt-hairline);
   background: var(--basalt-raised);
   box-shadow: var(--basalt-shadow-overlay);
   text-align: start;
 
+  /* The screen's corner and edge are the wrapper's, so the game inside drops its own. */
   & [data-game] {
-    /* stylelint-disable-next-line declaration-property-value-allowed-list -- a phone's corner; SitePhoneFrame carries one but its inner frame is fixed only in 3.41.0, upstream:issue_9064 */
-    border-radius: calc(var(--basalt-radius-card) * 2);
+    border: 0;
+    border-radius: 0;
   }
 
   /* The notch, in the bezel over the screen. */

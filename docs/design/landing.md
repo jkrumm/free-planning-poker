@@ -85,7 +85,6 @@ Never claimed: "the only", "GDPR compliant", "no personal data", "anonymous", "n
 
 ## Upstream
 
-- basalt-ui issue_9063: `count-up` drops the thousands separator while it counts; the page counts each digit on its own, the separators standing between them (page.astro names the seam).
-- basalt-ui issue_9064: `SitePhoneFrame` has no flush variant (an inner frame and 24 px of padding); the page draws one bezel as an outline instead. Its radii are issue_9001.
-- basalt-ui issue_9065: no animated call to action within the tokens; the page uses `border-beam-hover` and the arrow.
-- basalt-ui issue_9066: `mesh-field` cannot be aimed; the beams are `mesh-field` stretched so its first light sits on a cone's apex, cut by `clip-path` and blurred.
+- basalt-ui issue_9063 (fixed in 3.41.0): `count-up` dropped the thousands separator while it counted; the page still counts each digit on its own, the separators standing between them (page.astro names the seam), until issue_9262.
+- basalt-ui issue_9065 (fixed in 3.41.0 as `cta-shine`, not used): the page uses `border-beam-hover` and the arrow.
+- basalt-ui issue_9066 (3.41.0 ships `spotlight`, not v1's recipe, see issue_9228): `mesh-field` cannot be aimed; the beams are `mesh-field` stretched so its first light sits on a cone's apex, cut by `clip-path` and blurred.
