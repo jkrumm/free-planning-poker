@@ -8,16 +8,17 @@
 import { describe, expect, test } from 'bun:test'
 import { playScript, type Script, type ScriptAction, type ScriptStep } from '@fpp/room-core/sim'
 import {
+  DECKS,
   findCard,
   parseSeatIndex,
   SPECIAL_CARDS,
   type SeatIndex,
   type View,
 } from '@fpp/room-core/types'
-import { currentRound } from '@fpp/room-core/view'
+import { currentRound, summarize } from '@fpp/room-core/view'
 import { landing } from '../../strings.landing.en.ts'
-import { dealt, play, type Deal, type Move } from './dealer.ts'
-import { HERO_PLAYS } from './plays.ts'
+import { answer, dealt, play, type Deal, type Move } from './dealer.ts'
+import { HERO_PLAYS, NEAR_PLAYS } from './plays.ts'
 import { COUNTDOWN_S, gameScript, PLAYS, votedFirst } from './scripts.ts'
 
 const seat = (index: number): SeatIndex => {
@@ -184,5 +185,54 @@ describe("the dealer plays the room's rules", () => {
     // A consensus has decided the topic: no vote again on that round.
     const agreed = both(0, round(0, '1'))
     expect(play(agreed, { type: 'revote' }, 0)).toBe(agreed)
+  })
+})
+
+// The owner, 2026-12-21: "Wenn ich jetzt da 13 votete und die dann alle 1 und 2, dann ist das irgendwie Quatsch."
+describe("the bots that vote after the visitor answer near the visitor's card", () => {
+  const deck = DECKS.fibonacci
+  const card = (label: string) => findCard(deck, label)!
+  const own = card('2')
+
+  test('a bot lands as many places from the card as it leans, inside the deck', () => {
+    expect(answer({ deck, pick: card('13'), lean: -1, own }).label).toBe('8')
+    expect(answer({ deck, pick: card('13'), lean: 0, own }).label).toBe('13')
+    expect(answer({ deck, pick: card('5'), lean: 2, own }).label).toBe('13')
+    expect(answer({ deck, pick: card('21'), lean: 2, own }).label).toBe('21')
+    expect(answer({ deck, pick: card('1'), lean: -1, own }).label).toBe('1')
+  })
+
+  test('a card that is no estimate leaves the bot its own card', () => {
+    for (const label of SPECIAL_CARDS.map((special) => special.label))
+      expect(answer({ deck, pick: card(label), lean: 1, own }).label).toBe('2')
+  })
+
+  test('every bot that answers stays within two places, and each topic still spreads', () => {
+    for (const plays of NEAR_PLAYS) {
+      const leans = plays.flatMap((bot) => (bot.lean === undefined ? [] : [bot.lean]))
+      for (const lean of leans) expect(Math.abs(lean)).toBeLessThanOrEqual(2)
+      if (leans.length > 0) expect(leans.some((lean) => lean !== 0)).toBe(true)
+    }
+  })
+
+  test("a 13 on the last topic: the bots answer near it, the room's reducer agrees, and the round splits", () => {
+    const pick = '13'
+    const answered = NEAR_PLAYS.map((plays) =>
+      plays.map((bot) =>
+        bot.lean === undefined
+          ? bot
+          : { ...bot, card: answer({ deck, pick: card(pick), lean: bot.lean, own: card(bot.card) }).label },
+      ),
+    )
+    const last = answered.length - 1
+    const deal = both(last, round(last, pick, answered), answered)
+    const done = currentRound(deal.view)
+    expect(done.state).toBe('revealed')
+    const places = done.votes.flatMap((vote) => {
+      const label = deal.cards.get(vote.seat)?.label
+      return label === undefined ? [] : [deck.cards.findIndex((each) => each.label === label)]
+    })
+    expect(Math.max(...places) - Math.min(...places)).toBeLessThanOrEqual(2)
+    expect(summarize(done).outcome).toBe('split')
   })
 })
