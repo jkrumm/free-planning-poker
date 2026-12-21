@@ -184,8 +184,10 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
   // their cards down, none is left to play.
   const opening = round.state === 'voting' ? round.id : null
   const again = round.attempt > 1
+  // A demo that runs by itself and is paused (reduced motion or the pause control) holds its bots too.
+  const paused = mode === 'auto' && still
   useEffect(() => {
-    if (opening === null) return
+    if (opening === null || paused) return
     const timers = topic.bots
       .filter((bot) => bot.lean === null && !current.current.cards.has(bot.seat))
       .map((bot) =>
@@ -197,13 +199,13 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
     return () => {
       for (const timer of timers) clearTimeout(timer)
     }
-  }, [opening, again, topic, tell])
+  }, [opening, again, paused, topic, tell])
 
   // A bot that leans waits for the visitor's card and votes near it (dealer.ts, `answer`); on a vote again it meets it.
   const mine = opening === null ? undefined : deal.cards.get(self)?.label
   useEffect(() => {
     const pick = current.current.cards.get(self)
-    if (opening === null || mine === undefined || pick === undefined) return
+    if (opening === null || paused || mine === undefined || pick === undefined) return
     const deck = currentRound(current.current.view).deck
     const timers = topic.bots
       .filter((bot) => bot.lean !== null && !current.current.cards.has(bot.seat))
@@ -216,7 +218,7 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
     return () => {
       for (const timer of timers) clearTimeout(timer)
     }
-  }, [opening, again, mine, self, topic, tell])
+  }, [opening, again, paused, mine, self, topic, tell])
 
   // The countdown runs on the room's clock: tick while it counts, and let it run out.
   const endsAt = round.state === 'voting' ? (round.countdown?.endsAt ?? null) : null
