@@ -103,6 +103,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `Bars` (`basalt-ui/charts`): values are counts or amounts per category or per period, or parts of a whole stack
 - `CartesianChart` (`basalt-ui/charts`): a metric needs a time or category chart, or a mix of lines, bars and dots
 - `ChartCard` (`basalt-ui/charts`): a metric needs a chart with a title, a headline figure, controls or a footer around it
+- `Gauge` (`basalt-ui/charts`): one reading against a fixed scale is a card's whole answer, such as a score or a load
 - `Heatmap` (`basalt-ui/charts`): two ordered categories cross (weekday by hour, service by day) and the cell value is the answer
 - `IntervalTrack` (`basalt-ui/charts`): spans or dated points sit on rows over time: a calendar week by the hour, the steps of a run, outages by day, shifts by person, items that wait for a date (no `getEnd`, no value)
 - `Lines` (`basalt-ui/charts`): a metric over time or an ordered axis reads as one or more lines
