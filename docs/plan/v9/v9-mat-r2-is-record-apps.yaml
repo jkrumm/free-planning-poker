@@ -1,0 +1,19 @@
+title: "The four isRecord copies in apps use room-core's"
+kind: chore
+seat:
+  role: light
+  moveUp: true
+facts:
+  why: |-
+    The row v9-mat-is-record-once met its target (`rg -n 'const isRecord' packages` prints one line) and left four copies in apps: apps/api/src/app/history.ts:28, apps/room/src/features/summary/summary-api.ts:24, apps/room/src/features/insights/insights.rules.ts:41 and apps/site/src/components/landing/ways.ts:78. The maturation review (docs/archive/2026-12-maturation/review.md, row 10) counts 5 definitions in the whole tree (10 at the baseline).
+  what: |-
+    The four files above; the export is `isRecord` of packages/room-core/src/values.ts, reachable through `@fpp/room-core/types`.
+  change: |-
+    Import it and delete the local definitions. If an app may not import it (boundaries.toml), say so in the ship and keep that one.
+  acceptance: |-
+    - `rg -n 'const isRecord' apps packages` prints one line, or the ship names the app boundaries.toml refuses.
+    - `make check-fast` passes.
+  decided: |-
+    - Filed by the maturation review (v9-mat-review) on 2026-12-21; the numbers are in docs/archive/2026-12-maturation/review.md, section Second round. The stance of the cycle stands: remove mechanisms, add none.
+  not: |-
+    A parse rule; a new shared package. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail, apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.

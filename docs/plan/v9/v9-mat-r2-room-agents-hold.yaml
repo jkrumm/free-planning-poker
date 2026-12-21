@@ -1,0 +1,20 @@
+title: "apps/room/AGENTS.md back to at most 8,000 bytes, and one line in boundaries.ts that holds it"
+kind: docs
+seat:
+  role: light
+  moveUp: true
+facts:
+  why: |-
+    The row v9-mat-room-agents shipped 7,925 bytes (2026-12-10). The maturation review (docs/archive/2026-12-maturation/review.md, row 29) measured 8,401 bytes at the end commit and 8,339 on master: it grew back within two days because no check holds the nested 8,000-byte budget. The first cycle's lesson (sizes held by no test grow back within ten days) applies.
+  what: |-
+    apps/room/AGENTS.md, scripts/boundaries.ts and its test.
+  change: |-
+    Trim 340 bytes by replacing what the code or docs/v9/UX.md already say with a pointer. Add one rule to scripts/boundaries.ts (the check that already walks the module directories): a nested AGENTS.md over 8,000 bytes fails, listing the file and its size; the root file keeps its own 12,000.
+  acceptance: |-
+    - `wc -c apps/room/AGENTS.md` prints at most 8000.
+    - scripts/boundaries.test.ts has a red-first case: a nested AGENTS.md of 8,001 bytes fails with its path and size.
+    - `make check-fast` passes.
+  decided: |-
+    - Filed by the maturation review (v9-mat-review) on 2026-12-21; the numbers are in docs/archive/2026-12-maturation/review.md, section Second round. The stance of the cycle stands: remove mechanisms, add none.
+  not: |-
+    Raising the budget; another script for this one number. The room's look (the owner's third verdict, v9-room-verdict-3, decides it), apps/room/src/shell/panel-rail, apps/site's landing, SEO and legal pages (docs/plan/site-night/), the invariants of docs/v9/ARCHITECTURE.md.
