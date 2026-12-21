@@ -1,4 +1,5 @@
 import { strings } from '../../strings.en.ts'
+import { about } from '../../lib/about.ts'
 import { siteOrigin } from '../../lib/site.ts'
 
 /**
@@ -10,7 +11,7 @@ export const identity = {
   name: 'Free Planning Poker',
   alternateName: strings.siteName,
   origin: siteOrigin,
-  description: strings.llms.summary,
+  description: about.line,
   sameAs: ['https://github.com/jkrumm/free-planning-poker'],
   author: 'Johannes Krumm',
   authorUrl: `${siteOrigin}${strings.pages.about.href}`,

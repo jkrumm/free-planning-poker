@@ -45,6 +45,26 @@ export function headerLinks(
   ]
 }
 
+export interface StackPart {
+  text: string
+  href?: string
+}
+
+/** The footer's stack line: `template` split at {basalt} and {rollhook}, each replaced by its link, the words kept as text. */
+export function builtWithParts(
+  template: string,
+  names: Record<'basalt' | 'rollhook', { text: string; href: string }>,
+): StackPart[] {
+  return template
+    .split(/(\{basalt\}|\{rollhook\})/)
+    .filter((token) => token !== '')
+    .map((token) => {
+      if (token === '{basalt}') return names.basalt
+      if (token === '{rollhook}') return names.rollhook
+      return { text: token }
+    })
+}
+
 /** The footer's columns. The donation link is there only while `donation` is not empty. */
 export function footerGroups(
   visible: Visible,

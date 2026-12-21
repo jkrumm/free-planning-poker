@@ -1,7 +1,12 @@
 import { expect, test } from 'bun:test'
+import { strings } from '../strings.en.ts'
 import { article } from '../strings.frame.de.ts'
 import { chromeDe } from '../strings.landing.de.ts'
-import { footerGroups, headerLinks } from './chrome.ts'
+import { chromeEs } from '../strings.landing.es.ts'
+import { chromeFr } from '../strings.landing.fr.ts'
+import { chromePtBr } from '../strings.landing.pt-br.ts'
+import { chromeZh } from '../strings.landing.zh.ts'
+import { builtWithParts, footerGroups, headerLinks } from './chrome.ts'
 import type { PageIndex } from './translations.ts'
 
 const none = { blog: false, docs: false, vs: false }
@@ -88,4 +93,20 @@ test('a German page marks its item current, on the German link and on the Englis
     )
   expect(marked('/de/guide')).toEqual(['/de/guide'])
   expect(marked('/de/docs/rooms')).toEqual(['/docs'])
+})
+
+test('the stack line links both names where its template puts them', () => {
+  expect(builtWithParts('Built with {basalt} and {rollhook}', strings.stack)).toEqual([
+    { text: 'Built with ' },
+    { text: 'Basalt UI', href: 'https://basalt-ui.com' },
+    { text: ' and ' },
+    { text: 'RollHook', href: 'https://rollhook.com' },
+  ])
+})
+
+test('every language carries both names exactly once in its stack line', () => {
+  for (const words of [strings, chromeDe, chromeEs, chromeFr, chromePtBr, chromeZh]) {
+    expect(words.builtWith.match(/\{basalt\}/g)).toHaveLength(1)
+    expect(words.builtWith.match(/\{rollhook\}/g)).toHaveLength(1)
+  }
 })

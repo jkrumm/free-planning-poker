@@ -1,3 +1,4 @@
+import { aboutSummary } from '../lib/about.ts'
 import { pillarEntry, sectionEntries, sections } from '../lib/entries.ts'
 import { type LlmsSection, llmsTxt } from '../lib/llms.ts'
 import { siteOrigin } from '../lib/site.ts'
@@ -29,7 +30,7 @@ export async function GET(): Promise<Response> {
       })),
     })
   }
-  return new Response(llmsTxt(strings.llms.summary, groups), {
+  return new Response(llmsTxt(aboutSummary, groups), {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },
   })
 }

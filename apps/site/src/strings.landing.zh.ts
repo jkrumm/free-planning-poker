@@ -85,6 +85,7 @@ export const chromeZh: ChromeStrings = {
     href: '/imprint#license',
   },
   credit: '由 Johannes Krumm 创建',
+  builtWith: '构建于 {basalt} 与 {rollhook}',
   backToTop: '返回顶部',
   vs: {
     indexTitle: '产品对比',

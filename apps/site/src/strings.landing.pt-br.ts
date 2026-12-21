@@ -85,6 +85,7 @@ export const chromePtBr: ChromeStrings = {
     href: '/imprint#license',
   },
   credit: 'Criado por Johannes Krumm',
+  builtWith: 'Feito com {basalt} e {rollhook}',
   backToTop: 'Voltar ao topo',
   vs: {
     indexTitle: 'Comparações',
