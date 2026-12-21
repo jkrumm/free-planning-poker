@@ -193,6 +193,9 @@
     "load": {
       "name": "@fpp/load",
       "version": "0.0.0",
+      "dependencies": {
+        "basalt-server": "4.1.0",
+      },
       "devDependencies": {
         "@types/k6": "2.4.1",
       },
