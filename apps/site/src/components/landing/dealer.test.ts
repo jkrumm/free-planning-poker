@@ -18,7 +18,7 @@ import {
 import { currentRound, summarize } from '@fpp/room-core/view'
 import { landing } from '../../strings.landing.en.ts'
 import { answer, dealt, play, type Deal, type Move } from './dealer.ts'
-import { HERO_PLAYS, NEAR_PLAYS } from './plays.ts'
+import { NEAR_PLAYS } from './plays.ts'
 import { COUNTDOWN_S, gameScript, PLAYS, votedFirst } from './scripts.ts'
 
 const seat = (index: number): SeatIndex => {
@@ -113,11 +113,11 @@ describe("the dealer plays the room's rules", () => {
       }
     })
 
-  // The landing page deals its own spread (plays.ts).
-  for (const nth of HERO_PLAYS.keys())
-    test(`topic ${nth + 1} of the landing page's spread: every card of the hand`, () => {
+  // The landing page deals its own plays (plays.ts).
+  for (const nth of NEAR_PLAYS.keys())
+    test(`topic ${nth + 1} of the landing page's plays: every card of the hand`, () => {
       for (const card of HAND) {
-        const deal = both(nth, round(nth, card, HERO_PLAYS), HERO_PLAYS)
+        const deal = both(nth, round(nth, card, NEAR_PLAYS), NEAR_PLAYS)
         expect(currentRound(deal.view).state).toBe('revealed')
       }
     })

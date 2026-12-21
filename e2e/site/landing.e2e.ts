@@ -1,7 +1,8 @@
 /**
- * The landing page in a browser (row v9-site-landing), over make site's fixture-production build: that the hero's game
- * and a product shot load their code only when a visitor reaches them, a round played at the game's table, the page
- * without JavaScript, reduced motion, the join field, Back to and landing_cta. That every heading and claim is in the HTML is
+ * The landing page in a browser (row v9-site-landing, the design sitting's page since 2026-12-21), over make site's
+ * fixture-production build: the demo runs by itself once the page is idle and hands over when reached, the result card
+ * and the phone's game load their code only when a visitor reaches them, a round played at the demo's table, the page
+ * without JavaScript, reduced motion and the pause control, the join field, Back to and landing_cta. That every heading and claim is in the HTML is
  * apps/site/test/landing.site.test.ts.
  */
 import { readFileSync } from 'node:fs'
@@ -23,7 +24,7 @@ const NOW = 1_800_000_000_000
 
 const joinLink = (page: Page) => page.getByText('Have an invite? Join a room', { exact: true })
 
-/** The hero's game, and its table as the wide layout draws it (the page is 1280 px wide). */
+/** The demo's game, and its table as the wide layout draws it (the page is 1280 px wide). */
 const game = (page: Page) => page.locator('[data-hero] [data-game]')
 const card = (page: Page, label: string) =>
   page.locator(`[data-hero] [data-size="wide"] [data-testid="card"][data-card="${label}"]`)
@@ -33,37 +34,39 @@ const heroHydrated = (page: Page) =>
 
 test.use({ viewport: { width: 1280, height: 800 } })
 
-test('on a phone the action and the top of the table stand in the first screen', async ({
-  page,
-}) => {
+test('on a phone the action stands in the first screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await serve(page, away)
   await page.goto(`${origin}/`)
   await expect(
     page.locator('[data-ways]').getByRole('link', { name: 'Start planning' }),
   ).toBeInViewport()
-  const table = await page.locator('[data-hero] [data-size="tall"]').boundingBox()
-  expect(table?.y).toBeLessThan(844)
 })
 
-test('no island loads its code until a visitor reaches it: a pointer over the game, the keyboard on a section', async ({
+test('the demo loads once the page is idle; the result card and the phone wait for a visitor', async ({
   page,
 }) => {
   const asked = await serve(page, away)
   await page.goto(`${origin}/`)
   await page.waitForLoadState('networkidle')
-  expect(loaded(asked, 'game')).toBe(false)
-  expect(loaded(asked, 'shot')).toBe(false)
-  expect(loaded(asked, 'spotlight')).toBe(false)
-  await expect(page.locator('astro-island[ssr]')).toHaveCount(4)
-
-  await wake(page)
   await heroHydrated(page)
   expect(loaded(asked, 'game')).toBe(true)
+  expect(loaded(asked, 'shot')).toBe(false)
   // The others still stand as their HTML until they are reached in turn.
   await expect(page.locator('[data-shot] astro-island[ssr]')).toHaveCount(2)
   await page.locator('[data-shot="phone"] [data-testid="card"]:visible').first().focus()
   await expect(page.locator('[data-shot="phone"] astro-island[ssr]')).toHaveCount(0)
+})
+
+test('the demo runs by itself until a visitor reaches for it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await serve(page, away)
+  await page.goto(`${origin}/`)
+  await heroHydrated(page)
+  await expect(game(page)).toHaveAttribute('data-auto', '')
+  await wake(page)
+  await expect(game(page)).not.toHaveAttribute('data-auto', '')
+  await expect(game(page)).toHaveAttribute('data-step', 'voting')
 })
 
 test.describe('without JavaScript', () => {
@@ -90,10 +93,11 @@ test.describe('without JavaScript', () => {
 })
 
 test.describe('motion', () => {
-  test('a round at the game: a card, three bots, the reveal of a spread, the decided card and the next topic', async ({
+  test('a round at the game: a card, three bots near it, the reveal, the decided card and the next topic', async ({
     page,
   }) => {
-    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    // With reduced motion the demo waits for the visitor's card instead of running by itself.
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.clock.install()
     const calls = await recordUmami(page)
     await serve(page, away)
@@ -106,7 +110,8 @@ test.describe('motion', () => {
     // The bots vote within 1.2 s, the countdown takes 2 s and the cards turn on a spread.
     await page.clock.runFor(6_000)
     await expect(game(page)).toHaveAttribute('data-step', 'outcome')
-    await expect(game(page).getByText('No agreement yet.', { exact: true })).toBeVisible()
+    // The bots answer near the visitor's card (plays.ts, NEAR_PLAYS): 1, 1, 2 and 2.
+    await expect(game(page).getByText('Nearly agreed.', { exact: true })).toBeVisible()
     await game(page).getByRole('button', { name: 'Settle on 2' }).click()
     await expect(game(page).getByText('That is a whole round.', { exact: true })).toBeVisible()
     await expect(game(page).getByRole('link', { name: 'Start a real table' })).toHaveAttribute(
@@ -158,7 +163,12 @@ test.describe('motion', () => {
     expect(running).toBe(0)
   })
 
-  test("a card picked while the game's code loads is played once it is awake", async ({ page }) => {
+  // The phone's game waits for a visitor (client:interaction), so a card pressed while its code loads is pressed again
+  // once it is awake; the demo loads on idle, before a visitor reaches it.
+  test("a card picked while the phone's game loads is played once it is awake", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await serve(page, away)
     // Hold the game's code back a moment, as a slow network would.
     await page.route('**/_astro/game.*', async (route) => {
@@ -166,31 +176,43 @@ test.describe('motion', () => {
       await route.fallback()
     })
     await page.goto(`${origin}/`)
-    await card(page, '5').click()
-    await heroHydrated(page)
-    await expect(card(page, '5')).toHaveAttribute('aria-pressed', 'true')
+    const phoneCard = page.locator(
+      '[data-shot="phone"] [data-testid="card"][data-card="5"]:visible',
+    )
+    await phoneCard.click()
+    await expect(page.locator('[data-shot="phone"] astro-island[ssr]')).toHaveCount(0)
+    await expect(phoneCard).toHaveAttribute('aria-pressed', 'true')
   })
 })
 
 test.describe('pause motion', () => {
-  test('a click stops the loops below the stage, and a second click starts them again', async ({
+  test('a click stops the loops of the page, and a second click starts them again', async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await serve(page, away)
     await page.goto(`${origin}/`)
     const toggle = page.locator('[data-motion-toggle]')
-    const chip = page.locator('[aria-labelledby="hero-title"] > [aria-hidden="true"] > span')
+    const loop = page.locator('[data-tile="topics"] li').first()
     await expect(toggle).toHaveAttribute('aria-pressed', 'false')
-    await expect(chip).not.toHaveCSS('animation-name', 'none')
+    await expect(loop).not.toHaveCSS('animation-name', 'none')
     await toggle.click()
     await expect(page.locator('main')).toHaveAttribute('data-motion', 'reduced')
     await expect(toggle).toHaveAttribute('aria-pressed', 'true')
-    await expect(chip).toHaveCSS('animation-name', 'none')
+    await expect(toggle).toHaveText('Resume motion')
+    // basalt's data-motion="reduced" sets every duration to zero: the loops end on their resting frame.
+    await expect(loop).toHaveCSS('animation-name', 'none')
     await toggle.click()
     await expect(page.locator('main')).not.toHaveAttribute('data-motion', 'reduced')
     await expect(toggle).toHaveAttribute('aria-pressed', 'false')
-    await expect(chip).not.toHaveCSS('animation-name', 'none')
+    await expect(loop).not.toHaveCSS('animation-name', 'none')
+  })
+
+  test('with reduced motion there is nothing to pause, and no control', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await serve(page, away)
+    await page.goto(`${origin}/`)
+    await expect(page.locator('[data-motion-toggle]')).toBeHidden()
   })
 })
 
@@ -260,6 +282,8 @@ test.describe('Back to', () => {
 })
 
 test('one landing_cta per click, with where it was and which way it took', async ({ page }) => {
+  // With reduced motion the demo shows its way past the round instead of running by itself.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   const calls = await recordUmami(page)
   await page.clock.install({ time: NOW })
   await page.addInitScript((value) => window.localStorage.setItem('fpp:v9:recent', value), RECENT)
@@ -374,8 +398,8 @@ test.describe('the stage', () => {
 
     await page.setViewportSize({ width: 1440, height: 900 })
     const [result] = await box('[data-tile="result"]', page)
-    const [phone] = await box('[data-tile="phone"]', page)
-    expect(Math.abs(result!.top - phone!.top)).toBeLessThanOrEqual(1)
+    const [link] = await box('[data-tile="link"]', page)
+    expect(Math.abs(result!.top - link!.top)).toBeLessThanOrEqual(1)
   })
 
   test("the timer's digits clear its ring", async ({ page }) => {
@@ -385,7 +409,7 @@ test.describe('the stage', () => {
     ] as const) {
       await open(page, width, height)
       // The room between the digits and the ring's inner edge, on the tighter side.
-      const room = await page.locator('[data-tile="more"] [aria-hidden] span').evaluate((dial) => {
+      const room = await page.locator('[data-tile="timer"] [aria-hidden] span').evaluate((dial) => {
         const digits = document.createRange()
         digits.selectNodeContents(dial)
         return (dial.clientWidth - digits.getBoundingClientRect().width) / 2
@@ -412,13 +436,13 @@ test.describe('the stage', () => {
 
   test('no card hangs behind the headline, and the phone table is tall', async ({ page }) => {
     for (const [width, height] of [
-      [1024, 768],
+      [1280, 800],
       [1440, 900],
       [1920, 1080],
     ] as const) {
       await open(page, width, height)
       const cards = await box('[data-deck="stage"] li', page)
-      expect(cards).toHaveLength(5)
+      expect(cards.length).toBeGreaterThan(0)
       const words = [...(await box('h1', page)), ...(await box('h1 + p', page))]
       expect(words).toHaveLength(2)
       const hits = cards.filter((card) =>

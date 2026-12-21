@@ -14,14 +14,15 @@ import { joinHref, parseJoin, RECENT_KEY, recentRooms } from './ways.ts'
 
 type Where = 'hero' | 'header' | 'features' | 'footer'
 
+/** The header, the close, the hero (its ways in and the demo), or the page's sections below them. */
 const whereOf = (element: Element): Where =>
   element.closest('header') !== null
     ? 'header'
     : element.closest('[data-cta="footer"]') !== null
       ? 'footer'
-      : element.closest('#features') !== null
-        ? 'features'
-        : 'hero'
+      : element.closest('[data-ways], [data-hero]') !== null
+        ? 'hero'
+        : 'features'
 
 /** A browser in private mode may refuse storage: then this device has no rooms to show. */
 function stored(): string | null {
@@ -102,8 +103,8 @@ function wireBack(page: Document) {
 }
 
 /**
- * The pause control in the hero: a click sets `data-motion="reduced"` on the page's `main`, which stops the CSS loops
- * below it. It stores nothing and stays hidden until this script runs, so a page without JavaScript shows none.
+ * The pause control under the bento: a click sets `data-motion="reduced"` on the page's `main`, which stops every CSS
+ * loop of the page (WCAG 2.2.2). It stores nothing and stays hidden until this script runs, so a page without JavaScript shows none.
  */
 function wireMotion(page: Document) {
   const toggle = page.querySelector<HTMLButtonElement>('[data-motion-toggle]')

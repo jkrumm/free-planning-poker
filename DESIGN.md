@@ -13,11 +13,12 @@ the flags recorded in `.basalt/manifest.json`, so this region names no value. Si
 - **Accent hue:** blue (one accent, spent where a decision turns on it)
 - **Palette flags:** none set. Record a non-default `--accent`, `--neutral`, `--vibrancy` or `--accents` here, with its reason.
 - **Density:** the `data-density` default (`dense`, `normal` or `comfortable`) if not `normal`, with its reason. Radius has no knob and the three faces ship in `fonts.css`.
-- **Mark:** the white poker chip of version 1, the owner's choice of 2026-12-20 ("logo, yes").
+- **Mark:** the app icon leads: `public/favicon.svg` (the coloured chip on black) stands at the start of the wordmark Free-Planning-Poker.com, in the hero and the close of the landing page (verdicts v12, v33). Version 1's white chip was the owner's choice of 2026-12-20 ("logo, yes"); the app icon is that chip in its colours.
+- **Motif:** the card. A planning poker card with its value in the middle only, as the game's cards (v49): drifting in the night bands, lying round the demo, stacked as votes in the result card's tones (v21, v39) and dealt as your own deck. The night bands take two beams of the brand's light, from above at the top and from below at the close (v48).
 - **Instead of:** a free planning poker tool that stops after a few rounds or players (Planning Poker Online caps a free game at 9 rounds and 5 issues, `apps/site/src/content/vs/planning-poker-online.md`), or an old interface that is hard to use.
 - **Their words:** not yet sourced from a user. The owner's account of them: "was die Leute halt nervt, ist, dass sie nach ein paar Votes dann nicht mehr weitermachen können".
 - **Taken:** no sign-up, one shared link, and a poker table that is fun to play at; free, with no cap on rounds or rooms.
-- **checked:** 2026-12-20, against `docs/v9/UX.md` (30 players a room, no account, no cookie) and `src/content/vs`.
+- **checked:** 2026-12-21 (the landing page of the design sitting, `docs/design/landing.md`); 2026-12-20, against `docs/v9/UX.md` (30 players a room, no account, no cookie) and `src/content/vs`.
 - **References:** P-06 (Linear) and P-07 (Kizupi) on `docs/design/shelf.md`.
 
 The owner's verdicts on this product's look and words are in `docs/design/verdicts.md`. No agent writes a rule from one note.

@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test'
 import { canonicalOf, listFiles, metaOf, outputRoot, readText, realOutputs } from './output.ts'
-import { labVariants } from '../src/lib/lab.ts'
 
 const draftPage = 'guides/draft-guide.html'
 const productionRoot = outputRoot('fixture-production')
@@ -63,34 +62,12 @@ describe('beta build of the fixture content', () => {
   })
 })
 
-// The lab slots (lib/lab.ts) live on the beta host only, outside every index.
-describe('the lab slots', () => {
-  test('no production file is under /lab or names it', async () => {
-    for (const output of ['production', 'fixture-production'] as const) {
-      const root = outputRoot(output)
-      const files = await listFiles(root)
-      expect(files.filter((rel) => rel.startsWith('lab/') || rel.startsWith('lab.'))).toEqual([])
-      for (const rel of files) {
-        if (!/\.(?:html|xml|txt|md|json|js|css)$/.test(rel)) continue
-        expect({ rel, named: (await readText(root, rel)).includes('/lab/') }).toEqual({
-          rel,
-          named: false,
-        })
-      }
-    }
-  })
-
-  test('the beta build serves every slot, noindex and outside the sitemap and llms.txt', async () => {
-    const root = outputRoot('beta')
-    for (const variant of labVariants)
-      expect(metaOf(await readText(root, `lab/${variant}.html`), 'robots')).toBe(
-        'noindex, nofollow',
-      )
-    expect(await readText(root, 'sitemap-0.xml')).not.toContain('/lab/')
-    expect(await readText(root, 'llms.txt')).not.toContain('/lab/')
-    for (const output of realOutputs) {
-      const home = await readText(outputRoot(output), 'index.html')
-      expect(home).not.toContain('href="/lab')
-    }
-  })
+// The design sitting's lab slots (/lab/calm, /lab/mix, /lab/play) became the landing page on 2026-12-21: no build holds one.
+test('no build holds a lab slot or links one', async () => {
+  for (const output of realOutputs) {
+    const root = outputRoot(output)
+    const files = await listFiles(root)
+    expect(files.filter((rel) => rel.startsWith('lab/') || rel.startsWith('lab.'))).toEqual([])
+    expect(await readText(root, 'index.html')).not.toContain('href="/lab')
+  }
 })
