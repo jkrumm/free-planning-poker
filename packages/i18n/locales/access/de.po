@@ -68,10 +68,6 @@ msgstr "Mit erzeugtem Passwort sperren"
 msgid "Everyone at the table can see the password, so do not type one you use elsewhere."
 msgstr "Alle am Tisch können das Passwort sehen. Gib also keines ein, das du anderswo verwendest."
 
-#: ../../apps/room/src/features/access/invite-qr.tsx
-msgid "Others can scan it to join"
-msgstr "Andere können ihn zum Beitreten scannen"
-
 #: ../../apps/room/src/features/access/invite-center.tsx
 msgid "Whoever opens this link takes a seat at your table."
 msgstr "Wer diesen Link öffnet, setzt sich an deinen Tisch."

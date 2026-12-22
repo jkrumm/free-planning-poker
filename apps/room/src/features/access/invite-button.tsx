@@ -6,7 +6,6 @@ import { RichTooltip } from 'basalt-ui/ui/tooltip'
 import { Check, Share2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useAppEnv } from '../../app-env.tsx'
-import { deferred } from '../../shell/deferred.tsx'
 import { useRoomContext } from '../../shell/room-context.tsx'
 import { OPEN_STATUSES } from '../../shell/status.tsx'
 import { Invitation, inviteCopied } from './invitation.tsx'
@@ -14,9 +13,6 @@ import { inviteLink } from './link.ts'
 
 /** How long the button's icon says that the link was copied. */
 const COPIED_MS = 1_500
-
-/** The encoder comes with the panel's first opening. */
-const InviteQr = deferred(() => import('./invite-qr.tsx'), 'InviteQr', { ahead: false })
 
 /** The share sign, which turns into a check while the copy is fresh. Both lie in one place, so nothing moves. */
 function InviteIcon(props: { readonly copied: boolean }) {
@@ -95,10 +91,6 @@ export function InviteButton() {
               </output>
             )}
             <Invitation link={link} code={code} />
-            {/* The code's height and its line, held while it loads. */}
-            <div className="min-h-47">
-              <InviteQr link={link} />
-            </div>
           </div>
         </PopoverContent>
       </Popover>

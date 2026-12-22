@@ -193,7 +193,6 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `invite` | button in the bar: copies the invite link and opens the panel |
 | `invite-icon` | the button's icon; `data-copied` is `true` for a moment after a copy, as a check |
 | `invite-panel` | the panel the button opens |
-| `invite-qr` | the link as a QR code, in the panel |
 | `invite-outcome` | status in the panel: the link was copied or not; `data-outcome` is `copied` or `failed` |
 | `invite-center` | the invitation at the table's centre, while a person sits alone |
 | `invite-link` | readonly field, in the panel and at the centre: the link; in a locked room it ends in `#<password>` (`encodeURIComponent`) |

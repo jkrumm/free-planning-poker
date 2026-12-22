@@ -68,10 +68,6 @@ msgstr "Verrouiller avec un mot de passe généré"
 msgid "Everyone at the table can see the password, so do not type one you use elsewhere."
 msgstr "Tout le monde à la table voit le mot de passe : n’en utilisez pas un qui sert ailleurs."
 
-#: ../../apps/room/src/features/access/invite-qr.tsx
-msgid "Others can scan it to join"
-msgstr "D’autres peuvent le scanner pour entrer"
-
 #: ../../apps/room/src/features/access/invite-center.tsx
 msgid "Whoever opens this link takes a seat at your table."
 msgstr "Qui ouvre ce lien prend place à votre table."

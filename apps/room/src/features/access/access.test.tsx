@@ -95,11 +95,10 @@ test('Invite copies the link at once and says so; alone, the invitation is at th
   expect(anywhere('invite-outcome').dataset['outcome']).toBe('copied')
   expect(anywhere('invite-panel').querySelector<HTMLInputElement>('input')?.value).toBe(link)
   expect(anywhere('invite-panel').querySelector('[data-testid="access-code"]')).toBeNull()
-  // The icon says it for a moment, and the panel holds the link for a camera.
+  // The icon says it for a moment.
   expect(ann.byId('invite-icon').dataset['copied']).toBe('true')
   await world.advance(1_500)
   expect(ann.byId('invite-icon').dataset['copied']).toBe('false')
-  expect(anywhere('invite-qr').querySelector('path')?.getAttribute('d')).not.toBe('')
   await ann.click(anywhere('invite-share'))
   expect(shared).toEqual([link])
 

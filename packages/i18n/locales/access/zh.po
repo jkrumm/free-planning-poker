@@ -68,10 +68,6 @@ msgstr "用生成的密码锁定"
 msgid "Everyone at the table can see the password, so do not type one you use elsewhere."
 msgstr "牌桌上的所有人都能看到密码，请不要使用你在别处用过的密码。"
 
-#: ../../apps/room/src/features/access/invite-qr.tsx
-msgid "Others can scan it to join"
-msgstr "其他人可以扫码加入"
-
 #: ../../apps/room/src/features/access/invite-center.tsx
 msgid "Whoever opens this link takes a seat at your table."
 msgstr "打开此链接的人会在你的牌桌上入座。"
