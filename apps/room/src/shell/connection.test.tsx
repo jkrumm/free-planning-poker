@@ -123,7 +123,9 @@ describe('a vote on a lost line', () => {
     world.restore()
     for (let wait = 0; wait < 160 && ann.maybeById('notice') === null; wait += 1)
       await world.advance(100)
-    expect(ann.byId('notice').textContent).toBe('The room did not accept that. Try again.')
+    expect(ann.byId('notice').textContent).toBe(
+      'That did not go through. Try again, or reload the page.',
+    )
     expect(ann.maybeById('unsent-card')).toBeNull()
     await end()
   })
