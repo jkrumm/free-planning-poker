@@ -5,7 +5,8 @@
 import { describe, expect, test } from 'bun:test'
 import { claims, OPENING_SESSION, sources, story as figures } from '../src/data/story.ts'
 import { story as words } from '../src/strings.story.en.ts'
-import { figureText, filled, sourceUrl } from '../src/components/story/words.ts'
+import { sourceUrl } from '../src/components/story/source-url.ts'
+import { figureText, filled } from '../src/components/story/words.ts'
 import { allOutputs, listFiles, outputRoot, readText, textOf } from './output.ts'
 
 const file = 'how-it-is-built.html'
