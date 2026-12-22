@@ -7,6 +7,7 @@ The speed targets that fail a pull request. `make budgets` runs all of them and 
 | Budget | Limit | Tool and config | Runs in CI |
 |-|-|-|-|
 | Room entry JavaScript | 180 kB gzip | size-limit, `apps/room/.size-limit.js` (`make size-room`) | job `check`, inside `make check`'s build |
+| Room JavaScript before the name field | 200 kB gzip | the same | the same |
 | Room JavaScript before the first seat | 300 kB gzip | the same | the same |
 | A site page's JavaScript outside islands | 12 kB gzip | size-limit, `apps/site/.size-limit.js` (`make size-site`) | job `site`, inside `make site` |
 | Site lab run: `/`, `/guide`, `/self-hosting` (mobile), `/` (desktop) | LCP 2000 ms, CLS 0.1, TBT 200 ms | Lighthouse CI, `scripts/budgets/lighthouserc.cjs` (`make lab-site`) | `nightly.yml`, job `lab-site` |
@@ -42,7 +43,9 @@ Measured on 2026-12-07 on the development host.
 | Budget | Now | Limit | Headroom |
 |-|-|-|-|
 | Room entry JavaScript (2026-12-22, modules shared by 16 and more merged, the room's rules and basalt-ui's first-seat parts one chunk each, `apps/room/vite.config.ts`) | 162.99 kB | 180 kB | 17.01 kB |
-| Room JavaScript before the first seat (2026-12-22, the same build, the join screen's table included; 308.33 kB with the groups as they were) | 294.07 kB | 300 kB | 5.93 kB |
+| Room JavaScript before the name field of a room link (2026-12-22, the frame and table now load after the join screen has mounted; 242 kB with the groups as they were) | 186.28 kB | 200 kB | 13.72 kB |
+| Room JavaScript before the first seat (2026-12-22, the same build) | 299.07 kB | 300 kB | 0.93 kB |
+| Before that: room JavaScript before the first seat (2026-12-22, the join screen's table included; 308.33 kB with the groups as they were) | 294.07 kB | 300 kB | 5.93 kB |
 | Before that: room entry JavaScript (2026-12-11, modules shared by 15 and more merged and the popup libraries one chunk, `apps/room/vite.config.ts`; one catalogue chunk per language) | 162.89 kB | 180 kB | 17.11 kB |
 | Before that: room JavaScript before the first seat (2026-12-11, the same build; 298.63 kB with a chunk per catalogue file and popup module, 295.24 kB with the catalogues alone merged) | 291.22 kB | 300 kB | 8.78 kB |
 | Site JavaScript, largest page (landing, with analytics) | 7.42 kB | 12 kB | 4.58 kB |

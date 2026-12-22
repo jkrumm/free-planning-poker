@@ -56,6 +56,11 @@ export function deferred<
   }
 }
 
+/** A part that fetches itself (room-parts.ts), loaded with the others. */
+export function addPart(fetchPart: () => Promise<void>): void {
+  parts.push(fetchPart)
+}
+
 /** Fetches every part. */
 export function prefetchDeferred(): void {
   for (const fetchPart of parts) void fetchPart()
