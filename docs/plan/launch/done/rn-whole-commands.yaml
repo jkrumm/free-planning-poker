@@ -1,7 +1,9 @@
 title: "The table draws a command once: the client tells its subscribers after all events of a tick, so nothing flashes at Next topic or a consensus"
 kind: bug
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: free-planning-poker
+issue: 9372
+outcome: done
 facts:
   why: "The runtime publishes each event of a command as a frame, and the client renders each: \"Vote again\" flashes at every consensus, and the topic's title vanishes for a frame or two at Next topic (recorded on the beta host, 2026-12-22)."
   what: "packages/room-client/src/client.ts and its tests, the simulator."
