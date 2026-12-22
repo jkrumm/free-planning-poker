@@ -27,8 +27,7 @@ describe('the clocks', () => {
 
 const viewOf = (state: 'voting' | 'revealed', decided: string | null = null) =>
   ({
-    activeRound: 'r',
-    rounds: [{ ...round, state }],
+    activity: { current: 'r', rounds: [{ ...round, state }] },
     topics: [{ final: decided === null ? null : { round: decided } }],
   }) as unknown as View
 

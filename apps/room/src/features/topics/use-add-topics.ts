@@ -3,7 +3,7 @@ import { plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { useState } from 'react'
 import { useRoomContext } from '../../shell/room-context.tsx'
-import { batches, placesLeft } from './topics.rules.ts'
+import { batches, placesLeft, sendInTurn } from './topics.rules.ts'
 
 export type Added = {
   /** How many of the list's first topics the room took. */
@@ -28,17 +28,9 @@ export function useAddTopics() {
     const overflow = topics.length - fitting.length
     setSending(true)
     setOutcome(null)
-    let added = 0
-    let failed = false
-    for (const batch of batches(fitting)) {
-      // In turn: the queue keeps the list's order, and a refusal stops the rest.
-      const result = await room.send({ type: 'topic.add', payload: { topics: batch } })
-      if (!result.ok) {
-        failed = true
-        break
-      }
-      added += batch.length
-    }
+    const { added, failed } = await sendInTurn(batches(fitting), (batch) =>
+      room.send({ type: 'topic.add', payload: { topics: batch } }),
+    )
     setSending(false)
     setOutcome(failed || overflow > 0 ? { overflow, failed } : null)
     if (added > 0) announce(plural(added, { one: '# topic added', other: '# topics added' }))

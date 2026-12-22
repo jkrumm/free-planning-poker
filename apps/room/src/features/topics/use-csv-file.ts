@@ -1,6 +1,7 @@
 import type { TopicInput } from '@fpp/room-core/types'
 import { topicsFromCsv, type CsvTopics } from '@fpp/room-core/view'
 import { useState } from 'react'
+import { afterSend } from './topics.rules.ts'
 
 /** The largest export read: a few thousand issues with their descriptions. */
 export const CSV_MAX_BYTES = 5 * 1024 * 1024
@@ -25,19 +26,11 @@ export function useCsvFile() {
       refuse('unreadable')
     }
   }
-  /**
-   * Leaves out the first `count` topics of `sent`, once the room has taken them, so adding again sends the rest. A
-   * file chosen while that send ran is another list and stays whole.
-   */
+  /** Leaves out the first `count` topics of `sent`, once the room has taken them, so adding again sends the rest. */
   const taken = (sent: readonly TopicInput[], count: number) =>
-    setRead((current) =>
-      current?.ok === true && current.topics === sent
-        ? { ok: true, topics: sent.slice(count) }
-        : current,
-    )
-  /** Drops the preview of `sent` once the room has all of it; a file chosen meanwhile stays. */
-  const done = (sent: readonly TopicInput[]) =>
-    setRead((current) => (current?.ok === true && current.topics === sent ? null : current))
+    setRead((current) => afterSend(current, sent, sent.slice(count)))
+  /** Drops the preview of `sent` once the room has all of it. */
+  const done = (sent: readonly TopicInput[]) => setRead((current) => afterSend(current, sent, null))
   return { read, choose, refuse, taken, done, clear: () => setRead(null) }
 }
 

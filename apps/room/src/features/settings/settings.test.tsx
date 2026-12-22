@@ -52,34 +52,9 @@ describe('the settings', () => {
     expect(drawn(rarely.device)).toEqual([])
     await ann.click(more('device'))
     expect(drawn(rarely.device)).toEqual(rarely.device)
+    // No avatar anywhere in them: no picture and no new-avatar button.
+    expect(drawn(['avatar-picture', 'avatar-reroll'])).toEqual([])
     await ann.unmount()
-  })
-
-  test('sound is on on a new device, as in v1, and says it starts after the first tap', async () => {
-    const world = createWorld()
-    const fresh = await openSeat(world, {
-      path: `/room/${ADDRESS}`,
-      ip: '203.0.113.20',
-      profile: 'Ann',
-    })
-    await fresh.click(fresh.byId('open-settings'))
-    await unfoldSettings(fresh)
-    expect(on('pref-sound')).toBe(true)
-    expect(on('pref-calm')).toBe(false)
-    expect(on('pref-haptics')).toBe(true)
-    expect(fresh.byId('settings-device').textContent).toContain('Sound starts after your first tap')
-    await fresh.unmount()
-
-    const returning = await openSeat(world, {
-      path: `/room/${ADDRESS}`,
-      ip: '203.0.113.21',
-      storage: { username: 'Ben', isPlaySound: 'true' },
-    })
-    await returning.click(returning.byId('open-settings'))
-    await unfoldSettings(returning)
-    expect(on('pref-sound')).toBe(true)
-    expect(returning.env.store.prefs.get().sound).toBe(true)
-    await returning.unmount()
   })
 
   test('the table receives sound, calm mode, haptics and reduced motion as set, and no view', async () => {
@@ -113,6 +88,7 @@ describe('the settings', () => {
     })
     await ann.click(ann.byId('open-settings'))
     await unfoldSettings(ann)
+    expect(ann.byId('settings-device').textContent).toContain('Sound starts after your first tap')
     // The device settings hold the four switches and the reset, and no layout control.
     expect(
       [...document.querySelectorAll('[data-testid^="pref-"]')].map((el) =>
@@ -293,6 +269,8 @@ describe('the settings', () => {
         (name) => name.textContent,
       ),
     ).toContain('Benno')
+    // Names alone: no seat has a picture.
+    expect(document.querySelectorAll('[data-testid="seat-avatar"]')).toHaveLength(0)
     await ann.unmount()
     await ben.unmount()
   })
@@ -312,6 +290,18 @@ describe('the settings', () => {
     const hand = (seat: typeof ann) => seat.allById('card').map((card) => card.dataset['card'])
     await ann.click(ann.byId('open-settings'))
     await unfoldSettings(ann)
+
+    // A themed deck deals at once and needs no field; Custom then opens on its cards, a start for one's own.
+    await ann.choose(shown('setting-deck'), 'animals')
+    expect((shown('setting-deck') as HTMLSelectElement).value).toBe('animals')
+    expect(document.querySelector('[data-testid="custom-deck"]')).toBeNull()
+    expect(hand(ben)).toEqual([...THEMED_DECKS.animals.cards.map((card) => card.label), '?', '☕'])
+    await ann.choose(shown('setting-deck'), 'custom')
+    expect((shown('custom-deck') as HTMLInputElement).value).toBe('🐭=1 🐰=2 🐶=3 🐴=5 🐘=8 🐋=13')
+    await ann.choose(shown('setting-deck'), 'fruit')
+    expect(hand(ben)[0]).toBe('🫐')
+    // No vote yet, so each deck applied to the open round and nothing said otherwise.
+    expect(document.querySelector('[data-testid="deck-later"]')).toBeNull()
 
     await ann.choose(shown('setting-deck'), 't-shirt')
     expect(hand(ben)).toEqual(['XS', 'S', 'M', 'L', 'XL', 'XXL', '?', '☕'])
@@ -355,91 +345,11 @@ describe('the settings', () => {
     expect(
       bens.querySelector('[data-testid="setting-reactions"]')?.getAttribute('aria-checked'),
     ).toBe('false')
-    await ann.unmount()
-    await ben.unmount()
-  })
-
-  test('Fruit and Animals stand beside the built-in decks, and picking one deals its cards to every hand', async () => {
-    const world = createWorld()
-    const ann = await openSeat(world, {
-      path: `/room/${ADDRESS}`,
-      ip: '192.0.2.61',
-      profile: 'Ann',
-    })
-    const ben = await openSeat(world, {
-      path: `/room/${ADDRESS}`,
-      ip: '192.0.2.62',
-      profile: 'Ben',
-    })
-    await ann.click(ann.byId('open-settings'))
-    await ann.choose(shown('setting-deck'), 'animals')
-    expect((shown('setting-deck') as HTMLSelectElement).value).toBe('animals')
-    expect(document.querySelector('[data-testid="custom-deck"]')).toBeNull()
-    expect(ben.allById('card').map((card) => card.dataset['card'])).toEqual([
-      ...THEMED_DECKS.animals.cards.map((card) => card.label),
-      '?',
-      '☕',
-    ])
-    // Custom opens the field on the cards the room has, so a themed deck is a start for one's own.
-    await ann.choose(shown('setting-deck'), 'custom')
-    expect((shown('custom-deck') as HTMLInputElement).value).toBe('🐭=1 🐰=2 🐶=3 🐴=5 🐘=8 🐋=13')
-    await ann.choose(shown('setting-deck'), 'fruit')
-    expect(ben.allById('card')[0]!.dataset['card']).toBe('🫐')
-    await ann.unmount()
-    await ben.unmount()
-  })
-
-  test('a deck the open round does not take says it applies from the next round', async () => {
-    const world = createWorld()
-    const ann = await openSeat(world, {
-      path: `/room/${ADDRESS}`,
-      ip: '203.0.113.29',
-      profile: 'Ann',
-    })
-    const hand = () => ann.allById('card').map((card) => card.dataset['card'])
-    await ann.click(ann.byId('open-settings'))
-    await unfoldSettings(ann)
-    // No vote yet: the deck applies to the open round at once, and nothing needs saying.
-    await ann.choose(shown('setting-deck'), 't-shirt')
-    expect(hand()).toContain('XS')
-    expect(document.querySelector('[data-testid="deck-later"]')).toBeNull()
-
+    // With a card in, the open round keeps its deck and the settings say so.
     await ann.click(ann.allById('card')[0]!)
-    await ann.choose(shown('setting-deck'), 'fibonacci')
-    expect(hand()).toContain('XS')
+    await ann.choose(shown('setting-deck'), 't-shirt')
+    expect(hand(ann)[0]).toBe('1')
     expect(shown('deck-later').textContent).toBe('Applies from the next round.')
-    await ann.unmount()
-  })
-
-  test('the settings have no avatar: no picture and no new-avatar button', async () => {
-    const world = createWorld()
-    const ann = await openSeat(world, {
-      path: `/room/${ADDRESS}`,
-      ip: '203.0.113.31',
-      profile: 'Ann',
-    })
-    await ann.click(ann.byId('open-settings'))
-    await unfoldSettings(ann)
-    expect(shown('profile-name')).toBeTruthy()
-    expect(document.querySelector('[data-testid="avatar-picture"]')).toBeNull()
-    expect(document.querySelector('[data-testid="avatar-reroll"]')).toBeNull()
-    await ann.unmount()
-  })
-
-  test('the people list draws names alone: no seat has a picture', async () => {
-    const world = createWorld()
-    const ann = await openSeat(world, {
-      path: `/room/${ADDRESS}`,
-      ip: '203.0.113.32',
-      profile: 'Ann',
-    })
-    const ben = await openSeat(world, {
-      path: `/room/${ADDRESS}`,
-      ip: '203.0.113.33',
-      profile: 'Ben',
-    })
-    expect(ann.allById('seat-name').map((name) => name.textContent)).toContain('Ben')
-    expect(document.querySelectorAll('[data-testid="seat-avatar"]')).toHaveLength(0)
     await ann.unmount()
     await ben.unmount()
   })

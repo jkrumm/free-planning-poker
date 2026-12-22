@@ -1,16 +1,10 @@
 import type { ClientPorts } from '@fpp/room-client'
 import type { RoundId } from '@fpp/room-core/types'
-import { cardForKeys, currentRound, KEY_CHAIN_MS } from '@fpp/room-core/view'
+import { cardForKeys, KEY_CHAIN_MS } from '@fpp/room-core/view'
 import { type RefObject, useEffect, useRef } from 'react'
 import { useAppEnv } from '../../app-env.tsx'
 import { type RoomContextValue, useRoomContext } from '../../shell/room-context.tsx'
-
-/** The round a key may vote in: the current one while it is voting, and only for a player. */
-export function votingRound(room: RoomContextValue) {
-  if (room.view === null || room.self?.role !== 'player') return undefined
-  const round = currentRound(room.view)
-  return round.state === 'voting' ? round : undefined
-}
+import { votingRound } from './round.rules.ts'
 
 export const vote = (room: RoomContextValue, round: RoundId, card: string) =>
   void room.run({ type: 'poker.vote', payload: { round, card } })
@@ -55,7 +49,7 @@ export function useKeyedVote(): (digit: string) => void {
 
   return (digit) => {
     const waiting = drop(timers, typed)
-    const round = votingRound(room)
+    const round = votingRound(room.view, room.self)
     if (round === undefined) return
     let keys = (waiting?.round === round.id ? waiting.keys : '') + digit
     let named = cardForKeys(round.deck, keys)
@@ -71,7 +65,8 @@ export function useKeyedVote(): (digit: string) => void {
     const handle = timers.setTimeout(() => {
       typed.current = null
       const now = latest.current
-      if (card !== undefined && votingRound(now)?.id === round.id) vote(now, round.id, card.label)
+      if (card !== undefined && votingRound(now.view, now.self)?.id === round.id)
+        vote(now, round.id, card.label)
     }, KEY_CHAIN_MS)
     typed.current = { keys, round: round.id, handle }
   }

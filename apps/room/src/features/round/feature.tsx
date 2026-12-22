@@ -7,7 +7,8 @@ import type { RoomContextValue } from '../../shell/room-context.tsx'
 import { RoundBar } from './round-bar.tsx'
 import { RoundMissing, RoundMore, RoundPrimary, RoundResult, RoundStrip } from './round-phone.tsx'
 import { editTopic } from './topic-editor.ts'
-import { useKeyedVote, vote, votingRound } from './use-keyed-vote.ts'
+import { resetCommand, votingRound } from './round.rules.ts'
+import { useKeyedVote, vote } from './use-keyed-vote.ts'
 
 /**
  * Runs with the room's current round where there is one in this state. A command is always listed (the shortcut list
@@ -35,7 +36,7 @@ function VoteKeys({ Key }: KeysProps) {
 
 /** Q and C vote the two special cards every deck offers. */
 const voteSpecial = (card: Card) => (room: RoomContextValue) => {
-  const round = votingRound(room)
+  const round = votingRound(room.view, room.self)
   if (round !== undefined) vote(room, round.id, card.label)
 }
 
@@ -109,15 +110,9 @@ export const feature = defineFeature({
       id: 'reset',
       label: msg`Reset the round`,
       chord: 'R',
-      // While voting it throws the votes away; after the reveal it is Vote again, unless the topic is decided.
       run: (room) => {
-        const { view } = room
-        if (view === null) return
-        const round = currentRound(view)
-        if (round.state === 'voting')
-          void room.run({ type: 'poker.reset', payload: { round: round.id } })
-        else if (!view.topics.some((topic) => topic.final?.round === round.id))
-          void room.run({ type: 'poker.revote', payload: { round: round.id } })
+        const command = resetCommand(room.view)
+        if (command !== null) void room.run(command)
       },
     },
     {
