@@ -1,8 +1,10 @@
 title: "A budget that sees what delays the first paint: HTML, blocking styles and preloaded fonts together, measured on a truly slow line at night"
 kind: chore
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: free-planning-poker
-after: [co-counts, ci-lean]
+after: [ co-counts, ci-lean ]
+issue: 9410
+outcome: done
 facts:
   why: "The 13 kB HTML budget cut sentences from translations and never saw 277 kB of preloaded fonts, which delay every page by about a second on a phone. The lab simulates the slow line and reports 909 ms for the guide; with the line really slowed it is 1.7 s."
   what: "apps/site/test/budget.site.test.ts or a new site test, lighthouserc.cjs, the nightly workflow, docs/v9/evidence/budgets.md."
