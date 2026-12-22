@@ -9,6 +9,8 @@ export const WAITS = {
   drainMaxMs: 2_000,
   /** The status says `reconnecting` only after this long without a connection. */
   reconnectingAfterMs: 3_000,
+  /** A lookup with no answer after this long is skipped, as a failed one is: the socket says what the room is. */
+  lookupMs: 5_000,
   /** A socket with no `welcome` after this long is given up. */
   connectTimeoutMs: 10_000,
   /** A welcomed socket is pinged this often (the server pings every 25 s on its own). */

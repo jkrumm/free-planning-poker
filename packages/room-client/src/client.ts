@@ -1032,10 +1032,20 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
 
   if (slug === undefined) stop('no-room')
   else if (ports.lookup === undefined) proceed()
-  else
-    ports.lookup(slug).then(decide, () => {
-      if (!disposed) proceed()
-    })
+  else {
+    let waiting = true
+    const answered = (next: () => void) => {
+      if (!waiting || disposed) return
+      waiting = false
+      clear(giveUp)
+      next()
+    }
+    const giveUp = timers.setTimeout(() => answered(proceed), WAITS.lookupMs)
+    ports.lookup(slug).then(
+      (result) => answered(() => decide(result)),
+      () => answered(proceed),
+    )
+  }
 
   return {
     state: {

@@ -5,9 +5,13 @@ import { type Live, liveOf, lookUp } from '../features/home/lookup.ts'
 /** How often the join screen asks again who is there. */
 const REFRESH_MS = 10_000
 
+/** How long the first answer may take before the screen says that there is none; a later one still counts. */
+const SILENT_MS = 3_000
+
 /**
  * What stands behind an address, to a device that has no seat there yet: `asking` until the first answer, `silent` while
- * the server gives none. Of a locked room it says that it is locked and nothing else (docs/v9/UX.md, A locked room).
+ * the server gives none (a refusal, a failure, or nothing at all). Of a locked room it says that it is locked and nothing
+ * else (docs/v9/UX.md, A locked room).
  */
 export type Door =
   | Live
@@ -35,10 +39,15 @@ export function useDoor(slug: string | null, asks: boolean): Door {
       timer = timers.setTimeout(() => void ask(), REFRESH_MS)
     }
     void ask()
+    const unanswered = timers.setTimeout(
+      () => setAnswer((last) => (last?.slug === slug ? last : { slug, door: { kind: 'silent' } })),
+      SILENT_MS,
+    )
     const off = signals.onOnline(() => void ask())
     return () => {
       stopped = true
       off()
+      timers.clearTimeout(unanswered)
       if (timer !== null) timers.clearTimeout(timer)
     }
   }, [env, slug, asks])
