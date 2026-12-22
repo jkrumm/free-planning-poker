@@ -299,8 +299,10 @@ function hasWatchers(item: Case): boolean {
   if (item.state.feature !== 'round') return false
   // The narrow layout (a phone, held upright or on its side) draws no watchers' card in the table.
   if (layoutFor(item.width, HEIGHTS[item.width]) === 'narrow') return false
-  const scenario = ROUND_STATES[item.state.name]?.scenario
-  return (SCENARIOS.find((one) => one.id === scenario)?.people.spectators.length ?? 0) > 0
+  const round = ROUND_STATES[item.state.name]
+  // A watching viewer is a spectator of the room, so the card stands whatever the scenario seats.
+  if (round?.watching === true) return true
+  return (SCENARIOS.find((one) => one.id === round?.scenario)?.people.spectators.length ?? 0) > 0
 }
 
 /**
