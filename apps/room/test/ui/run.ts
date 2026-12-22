@@ -9,6 +9,7 @@ import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
+import { pruneBaselines } from './prune.ts'
 
 const mode = process.argv[2]
 if (mode !== 'test' && mode !== 'shots' && mode !== 'update')
@@ -58,8 +59,8 @@ function stage(into: string): void {
     filter: (path) => path !== baselines,
   })
   mkdirSync(join(into, 'apps/room/test/ui/baselines'))
-  // A whole update starts empty, so a baseline whose case is gone goes with it.
-  if (mode === 'test' || (mode === 'update' && states !== ''))
+  // An update takes them too: it rewrites only the ones that differ.
+  if (mode !== 'shots')
     cpSync(baselines, join(into, 'apps/room/test/ui/baselines'), { recursive: true })
   mkdirSync(join(into, 'apps/room/ui-shots'))
   mkdirSync(join(into, 'apps/room/ui-results'))
@@ -123,8 +124,11 @@ try {
     back(`apps/room/${out}`, join(app, out))
   }
   if (mode === 'update') {
-    if (states === '' && code === 0) rmSync(baselines, { recursive: true, force: true })
     back('apps/room/test/ui/baselines', baselines)
+    // Only a green run of every case knows which baselines lost theirs.
+    if (states === '' && !process.env['UI_SHARD'] && code === 0)
+      for (const file of pruneBaselines(baselines, join(app, 'ui-results/seen')))
+        console.log(`deleted ${file}: no case compares it`)
   }
   if (junit !== '') back('junit', junit)
 } finally {
