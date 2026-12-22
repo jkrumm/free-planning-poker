@@ -1,8 +1,10 @@
 title: "The statistics tell the truth at midnight and say how closely teams agree: series end at the last rolled day, seven complete days are compared, and rounds are counted by voters and by spread"
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 prio: 75
 repo: free-planning-poker
+issue: 9347
+outcome: done
 facts:
   why: "workingWeeks counts the running day as a whole one: at 23:57 UTC on a Monday rounds showed -69 %, at 00:09 on Tuesday -75 %, with no change in use. Returning users and rooms fall to 0 every night until the hourly job has run (485, then 0, at 00:12 UTC). The best story is missing: in 68 % of rounds the lowest and highest card are the same or neighbours. /analytics counts one-voter rounds as consensus (21 %), /data does not (18 %)."
   what: "apps/api/src/core/stat-metrics.ts, apps/api/src/db/rollups.ts (readHistory), the calendar helper behind workingWeeks (stat-calendar.ts), apps/api/src/http/stats.ts, apps/api/src/jobs/import-v1, docs/v9/evidence/stats-rollups.md."
