@@ -8,4 +8,4 @@ app: apps/site/public/favicon.svg scripts/budgets packages/room-core packages/ro
 # built from (the landing page's tables and their words), because the site's budgets are measured on them; project.yaml
 # and the Makefile, because the site reads the one and is built, tested and deployed by the other, and deploy-site.yml
 # trusts a green ci.yml run to have tested it.
-site: scripts/budgets project.yaml Makefile apps/site infra e2e/site CHANGELOG.md .changes/unreleased packages/table packages/room-core packages/telemetry packages/i18n/locales
+site: scripts/budgets project.yaml Makefile apps/site infra e2e/site CHANGELOG.md .changes/unreleased/lead.md packages/table packages/room-core packages/telemetry packages/i18n/locales

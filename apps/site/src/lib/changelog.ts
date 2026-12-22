@@ -118,58 +118,28 @@ export function parseChangelog(text: string): Release[] {
   return releases
 }
 
-/** The changie kinds a fragment may carry, in the order the page prints them, with the words it prints. */
-const fragmentKinds = [
-  ['Added', 'New'],
-  ['Changed', 'Improved'],
-  ['Fixed', 'Fixed'],
-  ['Removed', 'Removed'],
-  ['Security', 'Security'],
-] as const
-
-export interface PendingNotes {
-  lead: string[]
-  sections: ChangelogSection[]
-}
-
-function parseFragment(name: string, raw: string): { kind: string; text: string; time: number } {
-  const data = Bun.YAML.parse(raw) as { kind?: unknown; body?: unknown; time?: unknown } | null
-  const kind = String(data?.kind)
-  if (!fragmentKinds.some(([known]) => known === kind)) {
-    throw new Error(`${name}: unknown kind "${kind}"`)
-  }
-  const text = typeof data?.body === 'string' ? plainText(data.body.replace(/\s+/g, ' ')) : ''
-  if (text === '') throw new Error(`${name}: no body`)
-  return { kind, text, time: Date.parse(String(data?.time)) || 0 }
+/** The first `limit` notes of a release, under their own section titles, and how many are left out. */
+export function firstNotes(
+  sections: ChangelogSection[],
+  limit: number,
+): { sections: ChangelogSection[]; more: number } {
+  let left = limit
+  let more = 0
+  const shown = sections.flatMap(({ title, items }) => {
+    const taken = items.slice(0, left)
+    left -= taken.length
+    more += items.length - taken.length
+    return taken.length > 0 ? [{ title, items: taken }] : []
+  })
+  return { sections: shown, more }
 }
 
 /** The lead's paragraphs. Its `# <title>` first line names the release (scripts/release-notes.ts) and is not prose. */
-function leadParagraphs(raw: string): string[] {
+export function leadParagraphs(raw: string): string[] {
   return raw
     .trim()
     .replace(/^# .+/, '')
     .split(/\n\s*\n/)
     .map((paragraph) => plainText(paragraph.replace(/\s+/g, ' ')))
     .filter(Boolean)
-}
-
-/**
- * What the next release will say, from the text of each pending file in .changes/unreleased, keyed by path: the changie
- * fragments grouped by kind, newest first, and the lead if one is pending. A fragment that cannot be read fails with
- * its file name.
- */
-export function parseFragments(files: Record<string, string>): PendingNotes {
-  let lead: string[] = []
-  const fragments: ReturnType<typeof parseFragment>[] = []
-  for (const [path, raw] of Object.entries(files)) {
-    const name = path.slice(path.lastIndexOf('/') + 1)
-    if (name === 'lead.md') lead = leadParagraphs(raw)
-    else fragments.push(parseFragment(name, raw))
-  }
-  fragments.sort((a, b) => b.time - a.time)
-  const sections = fragmentKinds.flatMap(([kind, title]) => {
-    const items = fragments.filter((entry) => entry.kind === kind).map(({ text }) => ({ text }))
-    return items.length > 0 ? [{ title, items }] : []
-  })
-  return { lead, sections }
 }
