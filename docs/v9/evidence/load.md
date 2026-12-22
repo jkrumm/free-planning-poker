@@ -2,7 +2,7 @@
 
 Row `v9-load`, 2026-11-22. The scale target of `docs/v9/ARCHITECTURE.md` (Server, Scale target: one process, 500 rooms, 5,000 sockets, p99 from command to fan-out under 100 ms) and the claim that a deploy loses no acknowledged vote, measured. Method: `research/r09-testing-ci.md` section 6 and `research/r10-deploy-topology.md` section 6. How to rerun: `load/AGENTS.md`.
 
-**Result: every threshold is met in both runs.** 5,000 sockets held, 15,000 acknowledged votes each found in the reveal that followed, no failed operation, p99 fan-out 4 ms outside the handoff. During the 20 s of the handoff the latency is seconds, which the row excepts; the number is recorded below. The latest runs are [the rerun of 2026-12-10](#rerun-on-the-effect-api-30-seat-rooms-included-2026-12-10): rooms of 30 included, one of three handoff runs at 10 seats missed the p99 threshold.
+**Result: every threshold is met in both runs.** 5,000 sockets held, 15,000 acknowledged votes each found in the reveal that followed, no failed operation, p99 fan-out 4 ms outside the handoff. During the 20 s of the handoff the latency is seconds, which the row excepts; the number is recorded below. The latest runs are [the rerun of 2026-12-10](#rerun-on-the-effect-api-30-seat-rooms-included-2026-12-10): rooms of 30 included, one of three handoff runs at 10 seats missed the p99 threshold. Where the threshold is judged since 2026-12-22: [a hosted runner](#the-host-not-the-server-2026-12-22).
 
 ## What was measured
 
@@ -149,6 +149,20 @@ What changed, and what it means for the cutover:
 - **Steady CPU and memory** (500 rooms of 10): the API peaked at 56 % of one core, mean 13 %, 124 MiB (2026-11-22: 29 %, 9 %, 111 MiB). The host was busier, so the difference is not the port's alone.
 - **Still not measured:** the HTTP routes beyond creating a room, and a database outage under load.
 
+## The host, not the server, 2026-12-22
+
+The p99 misses of `make load` on the mini on 2026-12-22 came from the host's load, not from a slower server. It missed the 100 ms threshold (137 and 220 ms; 511 ms on cb7eef8, before the change under test) while the factory kept the host busy (1-minute load average 32 to 62 that midday). No vote was missing and no operation failed. The same day, six full-profile (500 rooms) runs on idle hosted ubuntu-24.04 runners, two each of ef8942d (the code measured 2026-12-10), cb7eef8 and master (4c49a69), met every threshold, with no missing votes, failed operations or load-generator throttling.
+
+The threshold stays at 100 ms. The nightly `load` job now runs the full profile, with and without a handoff (first run: 18 ms and 10 ms outside the handoff window). Measure a branch with `gh workflow run nightly.yml --ref <branch>`.
+
+| Commit | p99, run 1 | p99, run 2 | p95, both runs |
+|-|-|-|-|
+| `ef8942d` | 32 ms | 32 ms | 4, 4 ms |
+| `cb7eef8` | 29 ms | 9 ms | 5, 2 ms |
+| `4c49a69` | 21 ms | 19 ms | 5, 4 ms |
+
+Runs 51054696574 (the six) and 51056286345 (the nightly job).
+
 ## Found, not fixed
 
 - The API answers 500 to a request with no `Host` header (HTTP/1.0 health checks), `issue_3056`. The proxy's check sends HTTP/1.1 with a `Host`.
@@ -156,4 +170,4 @@ What changed, and what it means for the cutover:
 
 ## The nightly guard
 
-`nightly.yml` job `load`: 50 rooms on a hosted `ubuntu-24.04` runner, steady and with a handoff, the same thresholds, the results kept as an artifact for 14 days. It passed by dispatch on the branch of this row, twice, the second time on the final files: run 45069970342 at `1d9555b`, both profiles, no failed operation (0 of 4,107 and 0 of 4,604) and a p99 of 2 ms outside the handoff, 4.8 s inside it. It guards against regressions, not capacity.
+Since 2026-12-22 the job runs the full profile ([above](#the-host-not-the-server-2026-12-22)). Until then `nightly.yml` job `load` ran 50 rooms on a hosted `ubuntu-24.04` runner, steady and with a handoff, the same thresholds, the results kept as an artifact for 14 days. It passed by dispatch on the branch of this row, twice, the second time on the final files: run 45069970342 at `1d9555b`, both profiles, no failed operation (0 of 4,107 and 0 of 4,604) and a p99 of 2 ms outside the handoff, 4.8 s inside it. It guards against regressions, not capacity.

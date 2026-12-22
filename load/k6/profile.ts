@@ -53,7 +53,7 @@ export const PROFILES = {
     handoffAtS: 95,
     reconnectPerMinute: 0.01,
   },
-  /** The nightly guard on a hosted runner: a tenth of the rooms, the same shape. Not a capacity claim. */
+  /** A tenth of the rooms, the same shape: a quick local run. Not a capacity claim. */
   nightly: {
     rooms: 50,
     seats: 10,
