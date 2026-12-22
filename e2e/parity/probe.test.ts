@@ -31,11 +31,12 @@ const serving =
     if (location !== undefined)
       return Promise.resolve(new Response('', { status: 301, headers: { location } }))
     const body = pages[pathname]
-    const type = pathname.endsWith('.jpg') ? { 'content-type': 'image/jpeg' } : {}
+    const answered = new Headers(headers)
+    if (pathname.endsWith('.jpg')) answered.set('content-type', 'image/jpeg')
     return Promise.resolve(
       new Response(body ?? '', {
         status: body === undefined ? 404 : 200,
-        headers: { ...headers, ...type },
+        headers: answered,
       }),
     )
   }
