@@ -4,11 +4,11 @@ import { useLingui } from '@lingui/react/macro'
 import { Button } from 'basalt-ui/ui/button'
 import { Card } from 'basalt-ui/ui/card'
 import { Meter } from 'basalt-ui/ui/meter'
+import { RichTooltip } from 'basalt-ui/ui/tooltip'
 import { ArrowRight, Eye, Undo2 } from 'lucide-react'
 import { useRoomContext } from '../../shell/room-context.tsx'
 import { tableView } from '../../own-view.ts'
 import { useRoomClock } from '../../shell/use-room-clock.ts'
-import { MissingSeats } from './after-the-first-seat.ts'
 import { RevealConfirm } from './reveal-confirm.tsx'
 import { Elapsed, RevealCountdown, RoundTimer } from './round-clocks.tsx'
 import { TopicTitle } from './topic-title.tsx'
@@ -40,79 +40,87 @@ function Bar(props: { readonly view: View }) {
   usePoked()
   const roundNo = round.no
   const id = round.id
-  const hasSteps = voting ? own?.voted === true || !feltSteps.reveal : !feltSteps.next
-  const next = !hasSteps ? null : (
-    <div className="ms-auto flex flex-wrap items-center justify-end gap-2 pointer-coarse:gap-y-4">
-      {voting ? (
-        <>
-          {own?.voted === true ? (
-            <Button
-              variant="ghost"
-              data-testid="clear-vote"
-              onClick={() => void run({ type: 'poker.clearVote', payload: { round: id } })}
-            >
-              {t`Take back my vote`}
-            </Button>
-          ) : null}
-          {feltSteps.reveal ? null : (
-            <Button
-              variant="primary"
-              data-testid="reveal"
-              disabled={!status.canReveal}
-              onClick={() => void run({ type: 'poker.reveal', payload: { round: id } })}
-            >
-              <Eye aria-hidden className="size-icon" />
-              {t`Reveal cards`}
-            </Button>
-          )}
-        </>
-      ) : (
-        <>
-          {status.canRevote ? (
-            <Button
-              data-testid="revote"
-              onClick={() => void run({ type: 'poker.revote', payload: { round: id } })}
-            >
-              <Undo2 aria-hidden className="size-icon" />
-              {t`Vote again`}
-            </Button>
-          ) : null}
-          <Button
-            variant="primary"
-            data-testid="next-topic"
-            onClick={() => void run({ type: 'topic.next', payload: { round: id } })}
-          >
-            {t`Next topic`}
-            <ArrowRight aria-hidden className="size-icon" />
-          </Button>
-        </>
-      )}
-    </div>
-  )
+  const clear = () => void run({ type: 'poker.clearVote', payload: { round: id } })
   return (
-    // As wide as the round's column it heads. Buttons that wrap under each other stand 16 px apart under a finger, so
-    // their 44 px hit areas do not overlap.
+    // As wide as the round's column it heads, and one height in every state of the round, so the card under it never
+    // moves: a line for the clocks, the topic, and one row that holds the votes and then the steps (layout.ui.ts).
     <div className="w-full">
       <Card>
         <section
           aria-label={t`Round ${roundNo}`}
           data-testid="round"
           data-state={round.state}
-          className="flex flex-col gap-2 px-4 py-3"
+          className="flex flex-col gap-2"
         >
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <div className="flex min-w-0 flex-1 basis-48 flex-col items-start">
-              <p className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+          <div className="flex flex-col">
+            <div className="flex h-5 items-center justify-between gap-3">
+              <p className="text-xs text-muted-foreground">
                 <Elapsed round={round} now={now} />
               </p>
+              {voting ? <RoundTimer round={round} now={now} /> : null}
+            </div>
+            <div className="flex min-h-8 min-w-0 items-center">
               {topic === undefined ? null : <TopicTitle topic={topic} />}
             </div>
-            {voting && round.countdown === null ? <RoundTimer round={round} now={now} /> : null}
-            {voting ? <VoteMeter voters={voters} progress={progress} /> : null}
-            {voting ? <RevealCountdown round={round} now={now} /> : null}
-            {next}
           </div>
-          {status.missing ? <MissingSeats voters={voters} /> : null}
+          <div className="flex min-h-8 flex-wrap items-center justify-end gap-x-3 gap-y-2 pointer-coarse:gap-y-4">
+            {!voting ? (
+              <>
+                {status.canRevote ? (
+                  <Button
+                    data-testid="revote"
+                    onClick={() => void run({ type: 'poker.revote', payload: { round: id } })}
+                  >
+                    <Undo2 aria-hidden className="size-icon" />
+                    {t`Vote again`}
+                  </Button>
+                ) : null}
+                <Button
+                  variant="primary"
+                  data-testid="next-topic"
+                  onClick={() => void run({ type: 'topic.next', payload: { round: id } })}
+                >
+                  {t`Next topic`}
+                  <ArrowRight aria-hidden className="size-icon" />
+                </Button>
+              </>
+            ) : round.countdown !== null ? (
+              // The felt beside it holds the way to stop the countdown, unless the invitation stands there.
+              <RevealCountdown round={round} now={now} cancels={!feltSteps.reveal} />
+            ) : (
+              <>
+                <VoteMeter voters={voters} progress={progress} />
+                {own?.voted !== true ? null : feltSteps.reveal ? (
+                  <Button variant="ghost" data-testid="clear-vote" onClick={clear}>
+                    {t`Take back my vote`}
+                  </Button>
+                ) : (
+                  <RichTooltip title={t`Take back my vote`}>
+                    <Button
+                      variant="ghost"
+                      shape="icon"
+                      data-testid="clear-vote"
+                      aria-label={t`Take back my vote`}
+                      onClick={clear}
+                    >
+                      <Undo2 aria-hidden />
+                    </Button>
+                  </RichTooltip>
+                )}
+                {feltSteps.reveal ? null : (
+                  <Button
+                    variant="primary"
+                    data-testid="reveal"
+                    disabled={!status.canReveal}
+                    onClick={() => void run({ type: 'poker.reveal', payload: { round: id } })}
+                  >
+                    <Eye aria-hidden className="size-icon" />
+                    {t`Reveal cards`}
+                  </Button>
+                )}
+              </>
+            )}
+          </div>
         </section>
         <RevealConfirm round={round} thinking={status.thinking} />
       </Card>
@@ -124,7 +132,7 @@ function Bar(props: { readonly view: View }) {
 function VoteMeter(props: { readonly voters: readonly Voter[]; readonly progress: string }) {
   const { t } = useLingui()
   return (
-    <div className="min-w-40 flex-1 basis-48">
+    <div className="min-w-0 flex-1">
       {props.voters.length === 0 ? (
         <p data-testid="vote-meter" className="text-sm text-muted-foreground">
           {t`No players at the table`}

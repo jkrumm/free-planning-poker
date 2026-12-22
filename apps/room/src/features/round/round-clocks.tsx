@@ -4,6 +4,7 @@ import { useLingui } from '@lingui/react/macro'
 import { useFormat } from 'basalt-ui'
 import { Button } from 'basalt-ui/ui/button'
 import { Ring } from 'basalt-ui/ui/progress'
+import { RichTooltip } from 'basalt-ui/ui/tooltip'
 import { X } from 'lucide-react'
 import { useRoomContext } from '../../shell/room-context.tsx'
 import { elapsedOf, secondsUntil } from './round.rules.ts'
@@ -72,8 +73,12 @@ export function StripClock(props: { readonly round: RoundView; readonly now: num
   )
 }
 
-/** The countdown to an automatic reveal, which any seat may stop. */
-export function RevealCountdown(props: { readonly round: RoundView; readonly now: number }) {
+/** The countdown to an automatic reveal, and the way any seat stops it where no other part on screen holds one. */
+export function RevealCountdown(props: {
+  readonly round: RoundView
+  readonly now: number
+  readonly cancels: boolean
+}) {
   const { t } = useLingui()
   const { view, run } = useRoomContext()
   const { countdown, id } = props.round
@@ -81,8 +86,8 @@ export function RevealCountdown(props: { readonly round: RoundView; readonly now
   const left = secondsUntil(countdown.endsAt, props.now)
   const sentence = plural(left, { one: 'Revealing in # second', other: 'Revealing in # seconds' })
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <div role="timer" data-testid="countdown">
+    <>
+      <div role="timer" data-testid="countdown" className="min-w-0 flex-1">
         <Ring
           value={left}
           max={Math.max(1, view.room.settings.revealCountdown)}
@@ -90,13 +95,18 @@ export function RevealCountdown(props: { readonly round: RoundView; readonly now
           beside={{ value: sentence }}
         />
       </div>
-      <Button
-        data-testid="cancel-reveal"
-        onClick={() => void run({ type: 'poker.cancelReveal', payload: { round: id } })}
-      >
-        <X aria-hidden className="size-icon" />
-        {t`Cancel the reveal`}
-      </Button>
-    </div>
+      {props.cancels ? (
+        <RichTooltip title={t`Cancel the reveal`}>
+          <Button
+            shape="icon"
+            data-testid="cancel-reveal"
+            aria-label={t`Cancel the reveal`}
+            onClick={() => void run({ type: 'poker.cancelReveal', payload: { round: id } })}
+          >
+            <X aria-hidden />
+          </Button>
+        </RichTooltip>
+      ) : null}
+    </>
   )
 }

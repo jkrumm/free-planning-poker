@@ -206,6 +206,38 @@ async function cardPlace(page: Page) {
   }
 }
 
+/** The round from its start to its decision, one topic all along; `spectating` is it with no own card in. */
+const ROUND = [
+  'round--spectating',
+  'round--voting-9',
+  'round--timer',
+  'round--missing',
+  'round--auto-reveal',
+  'round--revealed',
+  'round--decided',
+]
+
+// German has the longest steps: the row that holds them never becomes two.
+for (const [width, locale] of [
+  ...MATRIX.filter((one) => layoutFor(one, HEIGHTS[one as Width]) !== 'narrow').map(
+    (one) => [one, 'en'] as const,
+  ),
+  [1280, 'de'] as const,
+])
+  test(`layout round at ${width} in ${locale}: the card's top edge stands still from the first vote to the decision`, async ({
+    page,
+  }) => {
+    test.slow()
+    const tops: Record<string, number | undefined> = {}
+    for (const name of ROUND) {
+      await mount(page, { state: stateOf(name), width, theme: 'light', locale })
+      tops[name] = (await cardPlace(page))?.top
+    }
+    const [first] = Object.values(tops)
+    expect(first).toBeDefined()
+    expect(tops).toEqual(Object.fromEntries(ROUND.map((name) => [name, first])))
+  })
+
 for (const width of MATRIX) {
   const height = HEIGHTS[width as Width]
   const railed = layoutFor(width, height) !== 'narrow'
