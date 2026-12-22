@@ -28,13 +28,20 @@ function render(
   keyHints?: ReadonlyMap<string, string>,
   hostCounts = false,
   emphasizeReveal = false,
+  quiet = false,
 ) {
   const html = renderToStaticMarkup(
     <PokerTable
       view={view}
       now={now}
       size={size}
-      preferences={{ calm: false, reducedMotion: true, sound: false, theme: 'light' }}
+      preferences={{
+        calm: false,
+        reducedMotion: true,
+        sound: false,
+        theme: 'light',
+        ...(quiet ? { quiet } : {}),
+      }}
       messages={messages}
       onIntent={() => undefined}
       effects={[]}
@@ -328,6 +335,47 @@ describe('a table says a thing once', () => {
     expect(spoken?.textContent).toStartWith('Revealing in ')
     expect(buttons(document, MESSAGES.reveal)).toHaveLength(1)
     expect(buttons(document, MESSAGES.cancel)).toHaveLength(1)
+  })
+
+  test('quiet takes the live lines away: a count and a reveal are read to no one', () => {
+    const { view, now } = lastFrames.get('9-countdown')!
+    expect(render(view, now, CONTAINERS[1]).querySelectorAll('[aria-live]').length).toBeGreaterThan(
+      0,
+    )
+    expect(
+      render(
+        view,
+        now,
+        CONTAINERS[1],
+        false,
+        MESSAGES,
+        undefined,
+        undefined,
+        undefined,
+        false,
+        false,
+        true,
+      ).querySelectorAll('[aria-live]'),
+    ).toHaveLength(0)
+    const revealed = lastFrames.get('9-unanimous-reveal')!
+    expect(
+      render(revealed.view, revealed.now, CONTAINERS[1]).querySelectorAll('[aria-live]').length,
+    ).toBeGreaterThan(0)
+    expect(
+      render(
+        revealed.view,
+        revealed.now,
+        CONTAINERS[1],
+        false,
+        MESSAGES,
+        undefined,
+        undefined,
+        undefined,
+        false,
+        false,
+        true,
+      ).querySelectorAll('[aria-live]'),
+    ).toHaveLength(0)
   })
 
   test('where the host counts the votes (a phone) the felt says the count to a reader only', () => {
