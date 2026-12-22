@@ -8,6 +8,10 @@ import { sql } from 'drizzle-orm'
 import * as Context from 'effect/Context'
 import * as Effect from 'effect/Effect'
 import * as Tracer from 'effect/Tracer'
+import { DEFAULT_SETTINGS, type RoomKey } from '@fpp/room-core/server'
+import type { Topic, TopicId } from '@fpp/room-core/types'
+import { postgresHistory } from '../../src/db/history.ts'
+import { listHistory } from '../../src/db/rounds.ts'
 import { createRoom } from '../../src/db/rooms.ts'
 import { transact } from '../../src/db/run.ts'
 import { rowsOf } from '../../src/db/sql.ts'
@@ -150,5 +154,34 @@ describe('a queue change', () => {
     await db.run(Effect.withTracer(program, tracer))
     expect(controlsOf(spans).filter((operation) => operation.includes('SAVEPOINT'))).toEqual([])
     expect((await storedTopics(roomId)).map((row) => row.id)).toEqual([kept])
+  })
+})
+
+describe("the order of a room's history", () => {
+  const topic = (id: string, state: Topic['state']): Topic => ({
+    id: id as TopicId,
+    title: id,
+    url: null,
+    ref: null,
+    state,
+  })
+
+  test('a removal ahead of a topic the room let go of leaves queue order', async () => {
+    const roomId = await db.run(createRoom())
+    const history = postgresHistory({ run: db.run, visitorKey: 'key', now: () => new Date() })
+    const write = (topics: readonly Topic[]) =>
+      history.room(String(roomId) as RoomKey, {
+        room: { name: '', settings: DEFAULT_SETTINGS, access: 'open', code: null },
+        accessEpoch: 0,
+        topics,
+      })
+    const queuedOne = topic(crypto.randomUUID(), 'queued')
+    const evicted = topic(crypto.randomUUID(), 'done')
+    const later = topic(crypto.randomUUID(), 'done')
+    await write([queuedOne, evicted, later])
+    await write([queuedOne, later])
+    await write([later])
+    const rows = await db.run(listHistory({ roomId }))
+    expect(rows.map((row) => row.id)).toEqual([evicted.id, later.id])
   })
 })
