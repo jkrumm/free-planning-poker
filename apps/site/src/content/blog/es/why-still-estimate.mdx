@@ -6,7 +6,7 @@ updated: 2026-12-22
 figure: voting
 questions:
   - question: '¿No acaba la estimación convirtiéndose en una fecha límite?'
-    answer: 'Puede pasar, y ese es el daño que señala #NoEstimates. Que el número se quede en el equipo, no lo sumes nunca hasta una fecha y trata el desacuerdo como el resultado.'
+    answer: 'Puede pasar, y ese es el daño que señala #NoEstimates. Que el número se quede en el equipo, no lo sumes nunca para convertirlo en una fecha y trata el desacuerdo como el resultado.'
   - question: '¿Por qué no contar tickets?'
     answer: 'Para una fecha, cuéntalos: los estudios de arriba hallaron poca diferencia. Un recuento no muestra que dos personas imaginan un trabajo distinto, y para eso sirve una ronda.'
   - question: '¿Y si el voto de la persona con más experiencia arrastra a la sala?'
@@ -23,6 +23,11 @@ import post from '../../../data/posts/why-still-estimate.json'
 
 export const fmt = createFormat({ locale: 'es' })
 export const hours = (value) => `${fmt.number(value)} h`
+export const quotes = [
+  'Una vez hecho esto, es casi imposible resistirse a convertir estas estimaciones en compromisos. Y eso perjudica la colaboración del equipo.',
+  'Como las estimaciones están como mínimo implicadas en el ejercicio de una presión indebida, preferiría evitarlas.',
+  'Los desarrolladores que harán el trabajo son responsables de estimar su tamaño.',
+]
 export const { countVersusPoints, correlation } = post.forecast
 export const [lowAnchor, noAnchor, highAnchor] = post.anchors.rows.map((row) => row.hours)
 export const barLabels = [
@@ -32,17 +37,17 @@ export const barLabels = [
 ]
 
 <Lead>
-  Una estimación vale por la conversación que obliga a tener, no por el número que imprime.
+  Una estimación vale por la conversación que obliga a tener, no por el número que arroja.
   #NoEstimates tiene razón en que un número convertido en promesa hace daño. Se equivoca al decir
-  que un equipo deba dejar de preguntar quién ve qué. Quédate con la versión más barata: un voto a
-  ciegas por historia y luego cinco minutos para la mayor dispersión.
+  que un equipo debe dejar de preguntar quién ve qué. Quédate con la versión más barata: un solo
+  voto a ciegas por historia y luego cinco minutos para la mayor dispersión.
 </Lead>
 
 ## Un número se vuelve promesa
 
-Ron Jeffries nombra el riesgo real. Cuando un equipo tiene estimaciones, es «almost impossible to resist turning these estimates into commitments», y eso perjudica la colaboración del equipo. El número era una suposición hecha en un momento tranquilo. Una fecha límite lo trata como un hecho. Jeffries preferiría evitar las estimaciones del todo, porque están «implicated in the application of undue pressure».
+Ron Jeffries nombra el riesgo real. Cuando un equipo tiene estimaciones, es «casi imposible resistirse a convertir estas estimaciones en compromisos», y eso perjudica la colaboración del equipo. El número era una suposición hecha en un momento tranquilo. Una fecha límite lo trata como un hecho. Jeffries preferiría evitar las estimaciones del todo, porque están «implicadas en el ejercicio de una presión indebida».
 
-La Guía de Scrum tampoco pide puntos. Solo dice que los desarrolladores que hacen el trabajo son responsables del dimensionamiento, y el compromiso de un sprint es su objetivo, no un total de puntos de historia. Así que el número es opcional. Lo que pierdes al quitar con él el dimensionamiento es otra pregunta, y de eso trata el resto de este artículo.
+La Guía de Scrum tampoco pide puntos. Solo dice que los desarrolladores que hacen el trabajo son responsables del dimensionamiento, y el compromiso de un sprint es su objetivo, no un total de puntos de historia. Así que el número es opcional. Qué pierdes si además dejas de dimensionar es otra cuestión, y de eso trata el resto de este artículo.
 
 <SiteDataTable
   label="Qué dicen los críticos y la Guía de Scrum sobre las estimaciones"
@@ -51,15 +56,15 @@ La Guía de Scrum tampoco pide puntos. Solo dice que los desarrolladores que hac
     { key: 'who', label: 'Quién', rowHeader: true },
     { key: 'said', label: 'Qué dice', wrap: true },
   ]}
-  rows={post.quotes.map((row) => ({
+  rows={post.quotes.map((row, at) => ({
     who: { value: row.who, href: row.url },
-    said: row.said,
+    said: quotes[at],
   }))}
 />
 
 ## Contar historias pronostica igual
 
-Este es el mejor argumento contra las rondas. Little y Verhoef compararon dos pronósticos en {countVersusPoints.projects} proyectos ágiles: uno a partir de historias terminadas por iteración y otro a partir de puntos de historia. El rango del pronóstico por recuento fue {fmt.number(countVersusPoints.ratio)} veces el rango por puntos, así que contar fue apenas mejor, con ambos rangos amplios. Tawosi y sus colegas hallaron que los puntos siguen de lejos el tiempo en curso: una correlación media de {fmt.number(correlation.spearman)} en {correlation.projects} proyectos de código abierto. Si quieres una fecha, cuenta historias terminadas y sáltate el dimensionamiento.
+Este es el mejor argumento contra las rondas. Little y Verhoef compararon dos pronósticos en {countVersusPoints.projects} proyectos ágiles: uno a partir de historias terminadas por iteración y otro a partir de puntos de historia. El rango del pronóstico por recuento fue {fmt.number(countVersusPoints.ratio)} veces el rango por puntos, así que contar fue apenas mejor, con ambos rangos amplios. Tawosi y sus colegas hallaron que los puntos guardan poca relación con el tiempo en curso: una correlación media de {fmt.number(correlation.spearman)} en {correlation.projects} proyectos de código abierto. Si quieres una fecha, cuenta historias terminadas y sáltate el dimensionamiento.
 
 Lee ambos con cuidado. El primero miraba hacia atrás, con los totales finales de cada proyecto, así que no probó un pronóstico hecho antes del final. El segundo mide tiempo transcurrido, con las esperas incluidas, no esfuerzo. Ninguno pregunta qué hace una ronda con la imagen que el equipo tiene del trabajo. Una fecha necesita un recuento. Una imagen compartida necesita una conversación.
 
@@ -103,11 +108,11 @@ Hablar no elimina el sesgo por sí solo. Los {post.anchors.teams.count} equipos 
 
 ## Cinco minutos para la dispersión
 
-Haz una votación a ciegas por historia y revelad juntos. Si las cartas se separan, el voto más bajo y el más alto dicen qué imaginan y se vota una vez más. Apuntad de qué iba el desacuerdo: esa nota es vuestra lista de refinamiento. Una dispersión que sobrevive a dos rondas es una historia que hay que partir, no un número por el que discutir. Un 3 junto a un 13 en una historia suele significar que dos personas imaginan un trabajo distinto. Descubridlo ahora, no el cuarto día del sprint.
+Haz una votación a ciegas por historia y revela a la vez con el equipo. Si las cartas se separan, el voto más bajo y el más alto dicen qué imaginan y se vota una vez más. Apunta de qué iba el desacuerdo: esa nota es tu lista de refinamiento. Una dispersión que sobrevive a dos rondas es una historia que hay que partir, no un número por el que discutir. Un 3 junto a un 13 en una historia suele significar que dos personas imaginan un trabajo distinto. Descúbrelo ahora, no el cuarto día del sprint.
 
-Sáltate la ronda para el trabajo que puedes terminar en uno o dos días. Ahí basta con contar. Que el número se quede en el equipo y no lo sumes nunca hasta formar una promesa. [Abre una sala](/room/new) con la próxima historia que nadie sepa dimensionar de un vistazo.
+Sáltate la ronda para el trabajo que puedes terminar en uno o dos días. Ahí basta con contar. Que el número se quede en el equipo y no lo sumes nunca para convertirlo en una promesa. [Abre una sala](/room/new) con la próxima historia que nadie sepa dimensionar de un vistazo.
 
-<Figure caption="Una ronda dividida: escuchad primero la carta más baja y la más alta.">
+<Figure caption="Una ronda sin acuerdo: escucha primero la carta más baja y la más alta.">
   <ArticleShot id="split" />
 </Figure>
 

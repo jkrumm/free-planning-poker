@@ -1,6 +1,6 @@
 ---
-title: "Dispersión"
-description: "La dispersión es el intervalo entre la carta más baja y la más alta de una ronda, y el resultado más útil del planning poker."
+title: "Dispersión de votos"
+description: "La distancia entre la carta más baja y la más alta, y qué indica."
 published: 2026-11-22
 figure: split
 updated: 2026-12-16

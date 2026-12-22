@@ -1,6 +1,6 @@
 ---
-title: "Anclaje"
-description: "El anclaje es el sesgo por el que la primera cifra que oye un grupo arrastra las estimaciones posteriores; el planning poker oculta las cartas para evitarlo."
+title: "Sesgo de anclaje al estimar"
+description: "Cómo la primera cifra arrastra las demás y por qué las cartas van ocultas."
 published: 2026-11-22
 figure: voting
 updated: 2026-12-16
@@ -14,7 +14,7 @@ Las reuniones de estimación están llenas de cifras así. Alguien dice «esta e
 
 ## Ejemplo
 
-Un equipo mira una historia para añadir pagos con tarjeta. Si la persona desarrolladora con más experiencia empieza con «más o menos un 5», el resto tiende a quedarse cerca del 5. Con las cartas ocultas, las mismas cinco personas muestran 3, 5, 5, 8 y 13. El 13 es de alguien que sabe que el proveedor de pagos necesita un webhook nuevo, y eso sale a la luz antes de que cueste un sprint.
+Un equipo mira una historia para añadir pagos con tarjeta. Si quien tiene más experiencia en desarrollo empieza con «más o menos un 5», el resto tiende a quedarse cerca del 5. Con las cartas ocultas, las mismas cinco personas muestran 3, 5, 5, 8 y 13. El 13 es de alguien que sabe que el proveedor de pagos necesita un webhook nuevo, y eso sale a la luz antes de que cueste un sprint.
 
 ## En la sala
 

@@ -1,6 +1,6 @@
 ---
-title: "Planning poker con equipos grandes: de 10 a 30 personas"
-description: "Una sala admite hasta 30 jugadores. Qué hace Free Planning Poker con tantos asientos y cómo llevar la sesión para que el grupo no espere a una sola persona."
+title: "Planning poker en equipos grandes"
+description: "Estimar con 10 a 30 personas: quién vota, quién revela, cómo seguir el ritmo."
 published: 2026-11-22
 figure: agreement
 updated: 2026-12-22
@@ -8,42 +8,44 @@ questions:
   - question: "¿Cuántas personas pueden entrar en una sala?"
     answer: "Hasta 30 jugadores. Los espectadores miran desde una columna junto a la mesa y nunca bloquean una revelación."
   - question: "¿Deben votar las 30 personas?"
-    answer: "No necesariamente. Mountain Goat Software dice que deben estimar quienes harán el trabajo y que todo el equipo participa en la conversación de cada estimación, aunque no tenga carta. En la sala, el resto puede entrar como espectador."
+    answer: "No necesariamente. Deben estimar quienes van a hacer el trabajo, y todo el equipo puede participar en la conversación sin carta. En la sala, los demás entran como espectadores."
   - question: "¿Qué pasa cuando alguien se ausenta?"
     answer: "Un asiento cuya pestaña del navegador lleva 30 segundos oculta se atenúa y no bloquea la revelación automática. Un asiento ausente que ya ha votado conserva su carta boca abajo."
   - question: "¿Qué pasa con la mesa cuando la sala se llena?"
-    answer: "Los asientos se hacen más pequeños y, en el teléfono, la mesa se desplaza cuando ya no caben. Sigue siendo una sola mesa ovalada; no hay una segunda vista que elegir."
+    answer: "Los asientos se hacen más pequeños y, en el móvil, la mesa se desplaza cuando ya no caben. Sigue siendo una sola mesa ovalada, así que no hay una segunda vista que elegir."
   - question: "¿Quién pulsa revelar?"
-    answer: "Cualquiera. La sala no tiene dueño y cualquier jugador puede revelar, fijar y avanzar. Acuerda antes de la sesión quién lo hace, normalmente quien la dirige."
+    answer: "Cualquiera. Una sala no tiene dueño, y cada jugador puede revelar, decidir y pasar a lo siguiente. Antes de la sesión, acuerda quién lo hace, normalmente quien la dirige."
 ---
 
-¿Cómo se hace una sesión de [planning poker](/glossary/planning-poker) con 10 a 30 personas? Divide el grupo en equipos de unas diez o menos cuando puedas y deja que cada equipo estime su propio trabajo. Cuando todo el grupo deba estimar junto, una sala admite hasta 30 jugadores y una persona ausente no frena la revelación automática.
+¿Cómo se hace una sesión de [planning poker](/glossary/planning-poker) con 10 a 30 personas? Divide el grupo en equipos de unas diez cuando puedas y deja que cada equipo estime su propio trabajo. Cuando todos deban estimar juntos, una sala admite hasta 30 jugadores.
 
 ## Antes de abrir la sala
 
-**Divide primero, si el trabajo lo permite.** La Guía de Scrum describe un equipo Scrum de «típicamente 10 personas o menos» y dice que los equipos pequeños se comunican mejor y son más productivos. Un equipo que crece demasiado debería reorganizarse en varios equipos que compartan un objetivo de producto, un product backlog y un product owner ([Guía de Scrum](https://scrumguides.org/scrum-guide.html)). Un grupo de 25 está muy por encima de ese tamaño, así que plantéate que cada equipo estime lo que va a construir.
+**Divide primero, si el trabajo lo permite.** Un equipo Scrum suele tener 10 personas o menos, y un equipo que crece demasiado debería reorganizarse en varios equipos con un mismo objetivo de producto y un mismo backlog ([Guía de Scrum](https://scrumguides.org/scrum-guide.html)).
 
-**Que estimen quienes hacen el trabajo.** Mountain Goat Software lo llama una práctica consolidada: estima quien hará el trabajo, y añade que todo el equipo debería participar en la conversación de cada estimación, incluso quien no tenga carta ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating)). El product owner describe cada elemento y responde preguntas, y en general no enseña cartas. La Scrum Master dirige la sesión ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/3-roles-that-need-to-be-involved-in-agile-estimating-with-planning-poker)). En una sala grande esto puede significar pocas personas con cartas y muchos espectadores. La sala lo permite: los espectadores se sientan en una columna junto a la mesa y nunca bloquean una revelación.
+**Deja que estimen quienes hacen el trabajo.** Todo el equipo puede participar en la conversación, también quien no tenga carta ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating)). El product owner describe cada historia y responde preguntas, y el Scrum Master dirige la sesión ([roles](https://www.mountaingoatsoftware.com/agile/3-roles-that-need-to-be-involved-in-agile-estimating-with-planning-poker)). El resto entra como espectadores, en una columna junto a la mesa que nunca bloquea una revelación.
 
-**Elige quién pulsa revelar.** La sala no tiene dueño. Cualquier jugador puede revelar, fijar un valor final, avanzar, cambiar los ajustes, sacar a alguien y bloquear la sala. La sala mantiene la regla de la v1, pensada para un equipo pequeño que confía en sí mismo. En un grupo de 30, nombra a una persona que revele antes de empezar.
+**Nombra a quien pulsa revelar.** Una sala no tiene dueño: cualquier jugador puede revelar, decidir un valor, avanzar, cambiar los ajustes, quitar a alguien y bloquear la sala. En un grupo de 30, acuerda un nombre antes de empezar.
 
-**Bloquea la sala si el enlace va a circular.** Una sala se puede bloquear con contraseña. A partir de ese momento el enlace de invitación la lleva, así que quien tiene el enlace entra, y quien solo tiene el número tiene que escribirla una vez.
+**Bloquea la sala si el enlace va a circular.** El enlace de invitación lleva entonces la contraseña. A quien solo tenga el número de la sala se le pide.
 
 ## Qué hace la sala con 10 a 30 asientos
 
-La disposición sigue el tamaño de la sala. Los asientos se hacen más pequeños a medida que entran jugadores y, en el teléfono, la mesa se desplaza cuando ya no caben. Tú siempre te sientas abajo, en el centro.
+Los asientos se hacen más pequeños a medida que entran jugadores y, en el móvil, la mesa se desplaza cuando ya no caben. Tú siempre te sientas abajo, en el centro.
 
-La barra de ronda muestra «Han votado 7 de 9». La tarjeta de votos junto a la mesa nombra a quien falta y, a los 20 segundos, cualquier jugador puede darle un toque. Un asiento cuya pestaña lleva 30 segundos oculta se atenúa y no bloquea la revelación automática. Cuando vota el último jugador activo, la revelación automática inicia un anillo de tres segundos que cualquier jugador puede cancelar. Como ignora los asientos ausentes, una persona ausente nunca detiene a las otras 29.
+La barra de la ronda muestra cuántos han votado, por ejemplo «7 de 9». La tarjeta de votos nombra a quien falta y, pasados 20 segundos, cualquier jugador puede darle un toque. Un asiento cuya pestaña lleva 30 segundos oculta se atenúa y no bloquea la revelación automática. La revelación automática inicia una cuenta atrás de tres segundos, en forma de anillo, cuando ha votado el último jugador activo, y cualquier jugador puede cancelarla. Una persona ausente nunca frena a los demás.
 
 ## Mantener el ritmo
 
-Con 30 personas, acortar cada conversación importa más. La sala tiene una cuenta atrás opcional de 30, 60 o 120 segundos en forma de anillo en la barra de ronda. Si se agota con la revelación automática desactivada, no pasa nada. Si está activada, inicia el mismo anillo de tres segundos cancelable que el último voto.
+Una discusión larga cuesta el tiempo de 30 personas. La sala tiene una cuenta atrás opcional de 30, 60 o 120 segundos. Si termina con la revelación automática desactivada, no pasa nada. Con la revelación automática activada, inicia el mismo anillo cancelable que el último voto.
 
-Cuando las cartas difieran, escucha primero la más baja y la más alta, como recomienda Mountain Goat Software ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating)). Al final de la sesión, el resumen enumera cada tema con su valor final, [dispersión](/glossary/spread), número de rondas y duración, con opción de copiar como Markdown y exportar como CSV.
+Cuando las cartas difieran, escucha primero la más baja y la más alta y decide después si los demás tienen algo que añadir. Corta la discusión cuando la respuesta ya no cambie el orden del backlog. El resumen enumera cada tema con su valor, [dispersión](/glossary/spread), rondas y duración, para copiar como Markdown o exportar como CSV.
+
+Para la próxima sesión grande, envía antes el reparto: qué equipo estima qué historias. La sala de 30 queda para lo que sobre.
 
 ## Fuentes
 
-Consultadas el 2026-12-09.
+Leídas el 2026-12-22.
 
 - [The Scrum Guide (2020)](https://scrumguides.org/scrum-guide.html)
 - [Mountain Goat Software: Why the whole team should participate when estimating](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating)

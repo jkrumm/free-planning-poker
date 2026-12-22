@@ -133,7 +133,7 @@ msgstr "Guardar nombre visible"
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "Use 3 to 30 characters: a to z, 0 to 9 and hyphens, with at least one letter."
-msgstr "Usa de 3 a 30 caracteres: de la a a la z, del 0 al 9 y guiones, con al menos una letra."
+msgstr "Usa de 3 a 30 caracteres: de la «a» a la «z», del 0 al 9 y guiones, con al menos una letra."
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "Too many tries just now, so wait a few minutes and try again."

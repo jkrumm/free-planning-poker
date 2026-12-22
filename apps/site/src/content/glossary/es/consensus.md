@@ -1,6 +1,6 @@
 ---
-title: "Consenso"
-description: "En planning poker, consenso significa acuerdo suficiente para usar la estimación, no que todas las cartas coincidan."
+title: "Consenso en planning poker"
+description: "Qué acuerdo basta para dar una estimación por buena."
 published: 2026-11-22
 figure: agreement
 updated: 2026-12-16
@@ -17,7 +17,7 @@ Cinco developers votan un nuevo filtro de búsqueda y muestran 5, 5, 5, 8 y 8. N
 
 ## En la sala
 
-Cuando todas las cartas son iguales, ese valor pasa a ser al instante el valor final del tema y la sala lo celebra. Las cartas contiguas en la baraja cuentan como casi consenso, y cualquier distancia mayor es sin acuerdo. Tras un desacuerdo, la sala ofrece las cartas cercanas al centro para decidir, y con un clic se fija el valor final. También puedes elegir cualquier otra carta de la baraja o votar de nuevo.
+Cuando todas las cartas son iguales, ese valor pasa a ser al instante el valor final del tema y la sala lo celebra. Las cartas contiguas en la baraja cuentan como casi consenso, y cualquier distancia mayor cuenta como sin acuerdo. Tras un desacuerdo, la sala ofrece las cartas cercanas al centro para decidir, y con un clic se fija el valor final. También puedes elegir cualquier otra carta de la baraja o votar de nuevo.
 
 ## Fuentes
 

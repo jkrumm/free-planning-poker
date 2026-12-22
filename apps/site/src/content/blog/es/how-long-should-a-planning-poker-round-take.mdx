@@ -1,0 +1,174 @@
+---
+title: '¿Cuánto dura un planning poker?'
+description: 'Ninguna norma fija el tiempo: qué dicen las fuentes y cómo medir el tuyo.'
+published: 2026-12-09
+updated: 2026-12-22
+figure: agreement
+questions:
+  - question: '¿Hay un límite de tiempo oficial para el planning poker?'
+    answer: 'No. La Guía de Scrum acota la planificación del sprint en su conjunto y no fija tiempo para estimar una sola historia. El planning poker viene de fuera de Scrum.'
+  - question: '¿Cuándo debe un equipo dejar de discutir una historia?'
+    answer: 'Cuando la respuesta ya no cambiaría el orden del backlog. Si no, vota una vez más y aparca la historia si las cartas siguen separadas.'
+  - question: '¿Debemos usar un temporizador?'
+    answer: 'Úsalo para cerrar una conversación que ya no aporta información nueva, no para meter prisa a quien elige carta. Un temporizador que corta a la única persona que vio un riesgo cuesta más de lo que ahorra.'
+  - question: '¿Cuánto debe durar toda la sesión?'
+    answer: 'Multiplica las historias por tus minutos habituales por historia y añade margen para las largas. Si sale más de una hora, reserva una segunda sesión.'
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import { createFormat } from 'basalt-ui'
+import ArticleBars from '../../../components/article-bars.astro'
+import ArticleShot from '../../../components/article-shot.astro'
+import { cellOf, figureOf } from '../../../lib/data-figures.ts'
+import { duration, figuresIn } from '../../../lib/guide-figures.ts'
+
+export const fmt = createFormat({ locale: 'es' })
+export const { guidePeriod } = figuresIn('es', { period: (from, to) => `del ${from} al ${to}` })
+export const rounds = fmt.number(cellOf(figureOf('duration'), 'median').count)
+export const bands = [
+  ['under-30s', 'menos de 30 segundos'],
+  ['30s-1m', 'de 30 segundos a 1 minuto'],
+  ['1m-2m', 'de 1 a 2 minutos'],
+  ['2m-5m', 'de 2 a 5 minutos'],
+  ['5m-15m', 'de 5 a 15 minutos'],
+  ['15m-1h', 'de 15 minutos a 1 hora'],
+]
+export const durationShares = bands.map(([id, label]) => {
+  const cell = cellOf(figureOf('duration-bands'), id)
+  const share = cell.count / cell.total
+  return { label, value: share, text: fmt.percent(share, { maximumFractionDigits: 0 }) }
+})
+
+<Lead>
+  La mitad de nuestras rondas cronometradas llegó a la revelación en {duration.median}. Eso es la
+  votación, no la historia entera. Calcula de dos a tres minutos por historia, discusión incluida, y
+  aparca la que pase de cinco o seis.
+</Lead>
+
+## Qué muestran nuestras rondas
+
+El tiempo va del inicio de una ronda a su revelación, en {rounds} rondas jugadas en Free Planning
+Poker {guidePeriod.text}. Una cuarta parte no tardó más de {duration.p25}. Otra cuarta parte tardó
+más de {duration.p75}. Las rondas de menos de un segundo o de más de una hora no cuentan, porque una
+mesa olvidada abierta no es una discusión.
+
+<Figure caption={`Rondas cronometradas según su duración, ${guidePeriod.text}.`}>
+  <ArticleBars rows={durationShares} />
+</Figure>
+
+El hallazgo está en el reparto. La mayoría de las votaciones son rápidas, y una cola larga reúne las
+historias que abrieron una conversación, o una pestaña que nadie cerró. Una mediana no puede decirte
+cuál de tus historias se alargará, solo qué es lo normal. La [página de datos](/data) explica el método.
+
+Una mediana corta no es motivo para meter prisa al equipo. Una ronda rápida significa que la historia
+se entendió antes de sacar las cartas, que es para lo que sirve el refinamiento. Una larga suele
+significar lo contrario: alguien está leyendo el ticket por primera vez, o dos personas entienden cosas
+distintas con la misma frase. Ambas cosas salen más baratas de arreglar antes de la sesión que dentro
+de ella.
+
+## Qué dicen otros
+
+James Grenning describió el planning poker en 2002, después de una reunión en la que dos personas con
+experiencia discutían mientras el resto dormitaba. Su artículo no fija un límite de tiempo y cuenta que
+la mayoría de las estimaciones llevaron «a minute or so» (alrededor de un minuto) en lugar de 10 a 30
+([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)). La [Guía de
+Scrum](https://scrumguides.org/scrum-guide.html) acota la planificación del sprint en su conjunto y no
+dice nada sobre una sola estimación. Para el refinamiento,
+[Atlassian](https://www.atlassian.com/agile/scrum/backlog-refinement) propone un tiempo estricto: dos
+horas para la primera sesión y una para cada una de las siguientes.
+
+## Un presupuesto para probar
+
+<SiteDataTable
+  label="Presupuesto de tiempo para una historia"
+  locale="es"
+  columns={[
+    { key: 'step', label: 'Paso', rowHeader: true, wrap: true },
+    { key: 'time', label: 'Tiempo' },
+  ]}
+  rows={[
+    { step: 'El product owner presenta la historia', time: '1 minuto' },
+    { step: 'Preguntas y después cada persona elige una carta', time: '1 minuto' },
+    { step: 'Revelación y decisión si las cartas están cerca', time: '30 segundos' },
+    { step: 'Si no, explican la más baja y la más alta y se vota de nuevo', time: '2 minutos' },
+  ]}
+/>
+
+Una historia fácil lleva unos dos minutos y medio; una disputada, unos cuatro y medio. Tras una tercera
+votación, anota la pregunta abierta y pasa a la siguiente historia. Para la sesión, multiplica: doce
+historias a tres minutos son 36, así que reserva 45. Reparte 40 historias en dos sesiones.
+
+Toma estas cifras como un primer borrador. Tras dos sesiones, cámbialas por las tuyas: lo que tarda una
+historia desde la primera frase del product owner hasta el valor decidido.
+
+## Adónde van los minutos
+
+Elegir carta lleva segundos cuando la historia se entiende. El resto se va en otra parte, y cada causa
+tiene su remedio.
+
+<SiteDataTable
+  label="Por qué una ronda se alarga"
+  locale="es"
+  columns={[
+    { key: 'cause', label: 'Causa', rowHeader: true, wrap: true },
+    { key: 'fix', label: 'Remedio', wrap: true },
+  ]}
+  rows={[
+    { cause: 'La gente lee el ticket por primera vez', fix: 'Envía la lista un día antes' },
+    {
+      cause: 'Una pregunta que nadie puede responder',
+      fix: 'Anótala, salta la historia y retómala',
+    },
+    {
+      cause: 'El equipo diseña la solución',
+      fix: 'Para cuando las opciones tengan nombre y tamaño',
+    },
+    { cause: 'La historia es demasiado grande', fix: 'Divídela en lugar de discutir más' },
+  ]}
+/>
+
+## Para qué sirve un temporizador
+
+Un temporizador permite a cualquiera cerrar una conversación que ya no aporta nada nuevo sin resultar
+brusco. Una prueba útil mientras corre: ¿la respuesta cambiaría el orden del backlog? Si el product
+owner ordena la historia igual con un 5 que con un 8, el equipo no necesita decidir cuál. Para la
+votación es mala herramienta: quien necesita más tiempo quizá ha visto un riesgo. En Free Planning
+Poker el temporizador de la ronda está desactivado o en 30, 60 o 120 segundos. Cuando se agota, no pasa
+nada salvo que la revelación automática esté activada. Una votación lenta tampoco necesita temporizador:
+pasados 20 segundos, si alguien ya ha votado, la sala nombra a quien falta y puedes darle un toque.
+
+<Figure caption="El temporizador cierra una discusión, no el pensamiento.">
+  <ArticleShot id="voting" />
+</Figure>
+
+## Mide las tuyas
+
+El panel de estadísticas de la sala muestra la mediana del tiempo hasta revelar en las rondas que se han
+jugado en ella. El resumen de la sesión enumera cada tema con su número de rondas y su duración. Tras
+dos o tres sesiones, lee las descripciones de las historias que necesitaron más rondas. Si eran poco
+claras, arregla cómo se escriben los tickets antes de recortar nada. Después cronometra tu próxima
+sesión y compara su mediana con {duration.median}.
+
+## Fuentes
+
+Nuestras cifras: rondas {guidePeriod.text}, ver [la página de datos](/data). Grenning leído el 2026-12-09;
+Atlassian y la Guía de Scrum, el 2026-12-22.
+
+<SiteCallout tone="neutral">
+  <ul>
+    <li>
+      <a href="https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf">
+        James Grenning: Planning Poker, or how to avoid analysis paralysis while release planning
+        (2002)
+      </a>
+    </li>
+    <li>
+      <a href="https://www.atlassian.com/agile/scrum/backlog-refinement">
+        Atlassian: Backlog refinement
+      </a>
+    </li>
+    <li>
+      <a href="https://scrumguides.org/scrum-guide.html">The Scrum Guide (2020)</a>
+    </li>
+  </ul>
+</SiteCallout>

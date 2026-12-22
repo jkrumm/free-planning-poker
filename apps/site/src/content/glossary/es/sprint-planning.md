@@ -1,6 +1,6 @@
 ---
-title: "Planificación del sprint"
-description: "La planificación del sprint es el evento de Scrum que abre un sprint: todo el equipo decide el trabajo que se hará en él."
+title: "Sprint planning (planificación)"
+description: "Qué es la planificación del sprint en scrum, quién participa y qué se decide."
 published: 2026-11-22
 figure: agreement
 updated: 2026-12-16
@@ -18,7 +18,7 @@ Los tres últimos sprints de un equipo terminaron en 21, 18 y 24 puntos, una med
 
 ## En la sala
 
-La mayor parte del trabajo ocurre antes de la reunión: refina y estima los temas en una sala y lleva después el resumen. Enumera cada tema con su valor final y se puede copiar como Markdown o exportar como CSV. Para los elementos que llegan sin tamaño el mismo día, cualquiera puede añadirlos a la cola y hacer una ronda al momento.
+La mayor parte del trabajo ocurre antes de la reunión: refina y estima los temas en una sala y lleva después el resumen. El resumen enumera cada tema con su valor final y se puede copiar como Markdown o exportar como CSV. Para los elementos que llegan sin tamaño el mismo día, cualquiera puede añadirlos a la cola y hacer una ronda al momento.
 
 ## Fuentes
 

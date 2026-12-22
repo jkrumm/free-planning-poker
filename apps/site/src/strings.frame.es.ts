@@ -87,7 +87,7 @@ export const article: ArticleWords = {
   glossaryIndex: {
     title: 'Glosario',
     description:
-      'Definiciones breves de los términos que un equipo consulta al estimar: puntos de historia, sucesión de Fibonacci, dispersión, consenso y más.',
+      'Definiciones breves de los términos que un equipo consulta al estimar: puntos de historia, secuencia de Fibonacci, dispersión, consenso y más.',
   },
   feed: {
     title: 'Blog de Free Planning Poker',

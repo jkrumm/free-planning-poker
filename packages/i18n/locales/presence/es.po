@@ -9,7 +9,7 @@ msgstr ""
 
 #: ../../apps/room/src/features/presence/presence-notices.tsx
 msgid "{others, plural, =0 {{name} was removed} one {{name} and # other were removed} other {{name} and # others were removed}}"
-msgstr "{others, plural, =0 {Han sacado a {name}} one {Han sacado a {name} y a # persona más} many {Han sacado a {name} y a # de personas más} other {Han sacado a {name} y a # personas más}}"
+msgstr "{others, plural, =0 {Han quitado a {name}} one {Han quitado a {name} y a # persona más} many {Han quitado a {name} y a # de personas más} other {Han quitado a {name} y a # personas más}}"
 
 #: ../../apps/room/src/features/presence/presence-notices.tsx
 msgid "{others, plural, =0 {{name} left} one {{name} and # other left} other {{name} and # others left}}"

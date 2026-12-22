@@ -1,7 +1,7 @@
 ---
-title: "¿Qué es el Planning Poker?"
-term: Planning Poker
-description: "Planning poker online: cada persona elige una carta en privado, se revelan a la vez y el equipo habla de la diferencia."
+title: "¿Qué es el planning poker?"
+term: "Planning poker"
+description: "El planning poker o scrum poker es una técnica de estimación ágil: cartas en secreto, reveladas a la vez."
 published: 2026-11-22
 figure: split
 updated: 2026-12-22
@@ -15,7 +15,7 @@ Funciona porque combina el pensamiento independiente con la conversación. Cada 
 
 ## Ejemplo
 
-El elemento es «Como clienta, puedo guardar una tarjeta para pagar más rápido». Cinco developers revelan 3, 5, 5, 8 y 13. El 13 suponía que el equipo guardaría los números de tarjeta él mismo; el 3, que lo haría el proveedor de pagos. Cuando el product owner confirma que el almacenamiento es del proveedor, la segunda votación queda en 5.
+El elemento es «Como clienta, puedo guardar una tarjeta para pagar más rápido». Cinco developers revelan 3, 5, 5, 8 y 13. Quien jugó el 13 suponía que el equipo guardaría los números de tarjeta él mismo; quien jugó el 3, que lo haría el proveedor de pagos. Cuando el product owner confirma que el almacenamiento es del proveedor, la segunda votación queda en 5.
 
 ## En la sala
 

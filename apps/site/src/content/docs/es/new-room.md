@@ -1,6 +1,6 @@
 ---
 title: "Crear una sala"
-description: "Abre una sala desde tus salas o con un solo enlace, con un número o el nombre que quieras. Gratis y sin registro."
+description: "Abre una sala desde tus salas o con un solo enlace, con un número o el nombre que quieras."
 published: 2026-12-07
 order: 10
 feature: lobby

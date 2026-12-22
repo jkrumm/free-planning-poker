@@ -1,6 +1,6 @@
 ---
-title: "Nueva votación"
-description: "Una nueva votación es una segunda ronda sobre el mismo elemento, después de que el equipo haya comentado las cartas reveladas la primera vez."
+title: "Volver a votar una estimación"
+description: "Cuándo repetir la votación y cuándo parar."
 published: 2026-11-22
 figure: split
 updated: 2026-12-16
@@ -8,7 +8,7 @@ guide: when-a-spread-means-split
 related: [spread, consensus, planning-poker]
 ---
 
-Una nueva votación es una segunda ronda de planning poker sobre el mismo elemento, que se juega cuando el equipo ya ha comentado la primera revelación. Quienes jugaron las cartas más altas y más bajas explican lo que vieron, el equipo comparte lo aprendido y cada persona vuelve a elegir desde cero. La idea es que la información nueva pueda cambiar las cifras, así que nadie tiene que sentirse atado a su primera carta.
+Votar de nuevo es jugar una segunda ronda de planning poker sobre el mismo elemento, cuando el equipo ya ha comentado la primera revelación. Quienes jugaron las cartas más altas y más bajas explican lo que vieron, el equipo comparte lo aprendido y cada persona vuelve a elegir desde cero. La idea es que la información nueva pueda cambiar las cifras, así que nadie tiene que sentirse atado a su primera carta.
 
 No toda diferencia merece una segunda ronda. Si las cartas están cerca, anota una estimación y sigue. Si están muy separadas, primero habla y luego vota de nuevo. De una a tres rondas suelen bastar. Un elemento que sigue dividiendo al equipo después necesita a menudo una descripción más clara, dividirse en elementos más pequeños o una decisión.
 

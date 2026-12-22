@@ -1,6 +1,6 @@
 ---
-title: "Estimación relativa"
-description: "La estimación relativa calcula el tamaño de un trabajo comparándolo con otro que el equipo ya conoce, en lugar de predecir horas."
+title: "Estimación relativa en scrum"
+description: "Estimar comparando con trabajo conocido, en lugar de predecir horas."
 published: 2026-11-22
 figure: result
 updated: 2026-12-16

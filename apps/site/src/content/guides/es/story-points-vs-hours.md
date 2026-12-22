@@ -1,6 +1,6 @@
 ---
-title: "Puntos de historia o horas"
-description: "Estima el backlog en puntos de historia, da en horas las fechas fijas y el trabajo facturable, y nunca conviertas unos en otras con una tasa fija. Por qué, y qué hacer."
+title: "¿Story points u horas para estimar?"
+description: "Cuándo usar puntos de historia y cuándo horas, y por qué no conviene una tasa de conversión."
 published: 2026-12-09
 figure: result
 updated: 2026-12-22
@@ -43,7 +43,7 @@ Piensa en dos desarrolladores inventados que dimensionan tres historias. El más
 
 Sus horas nunca coinciden. Su orden sí: restablecer es el doble que el formulario de inicio de sesión, y el inicio de sesión único, cinco veces. Ese orden es lo que un equipo puede votar.
 
-Los puntos no son más precisos. En un experimento de 2022, 102 desarrolladores profesionales fueron asignados al azar a estimar las mismas tareas en puntos o en horas de trabajo. Los puntos fueron menos precisos y tardaron más en obtenerse ([Jørgensen y Escott](https://dl.acm.org/doi/abs/10.1016/j.infsof.2021.106782)). Su utilidad está en que el equipo puede declarar un tamaño en común.
+Los puntos no son más precisos. En un experimento de 2022, 102 desarrolladores profesionales fueron asignados al azar a estimar las mismas tareas en puntos o en horas de trabajo. Los puntos fueron menos precisos y tardaron más en obtenerse ([Jørgensen y Escott](https://dl.acm.org/doi/abs/10.1016/j.infsof.2021.106782)). Su utilidad está en que el equipo puede acordar un tamaño común.
 
 ## Las horas van dentro de una historia
 
@@ -53,11 +53,11 @@ Una vez dimensionada la historia, quien la toma puede dividirla en tareas y plan
 
 «Un punto son ocho horas» suena inofensivo. Para un desarrollador rápido un punto pueden ser 2 horas, para un júnior, 8 ([Don't equate story points to hours](https://www.mountaingoatsoftware.com/blog/dont-equate-story-points-to-hours)). Una tasa fija vuelve a hacer depender la estimación de quién hace el trabajo, y un jefe la multiplicará hasta sacar una fecha.
 
-## Las fechas salen de vuestro historial
+## Las fechas salen de tu historial
 
-Los puntos se convierten en fecha a través de la velocidad, los puntos que un equipo termina en un sprint. Divide lo que queda entre tu sprint reciente más rápido y el más lento y di las dos cifras. En un ejemplo inventado quedan 120 puntos y los sprints hicieron entre 17 y 23, así que la respuesta es de seis a ocho sprints. Las reuniones y las interrupciones ya están dentro de ese número.
+Los puntos se convierten en fecha a través de la velocidad, los puntos que un equipo termina en un sprint. Divide lo que queda entre los puntos de tu sprint reciente más rápido y del más lento y di las dos cifras. En un ejemplo inventado quedan 120 puntos y los sprints hicieron entre 17 y 23, así que la respuesta es de seis a ocho sprints. Las reuniones y las interrupciones ya están dentro de ese número.
 
-El pronóstico se apoya en vuestro historial, no en la unidad. Un estudio de 55 proyectos halló que contar historias pronosticaba casi tan bien como sumar puntos, con mucha incertidumbre en ambos casos ([Little y Verhoef](https://toddlittleweb.com/Papers/Estimates%20or%20NoEstimates%20HICSS%202016-06-15.pdf)). Si cambia la gente o las historias de referencia, mide de nuevo.
+El pronóstico se apoya en tu historial, no en la unidad. Un estudio de 55 proyectos halló que contar historias pronosticaba casi tan bien como sumar puntos, con mucha incertidumbre en ambos casos ([Little y Verhoef](https://toddlittleweb.com/Papers/Estimates%20or%20NoEstimates%20HICSS%202016-06-15.pdf)). Si cambia la gente o las historias de referencia, mide de nuevo.
 
 ## Cuándo usar horas
 
@@ -65,14 +65,14 @@ El pronóstico se apoya en vuestro historial, no en la unidad. Un estudio de 55 
 - **La fecha es fija.** Los presupuestos, los contratos con clientes y los lanzamientos con fecha suelen pedir estimaciones en tiempo, a otro nivel que el dimensionamiento del sprint ([Atlassian](https://www.atlassian.com/agile/project-management/estimation)).
 - **Una sola persona hace el trabajo.** Los puntos existen para salvar distintas velocidades, y aquí no hay nada que salvar.
 
-Si casi todas las historias llevan menos de un día, salta la estimación y cuenta lo que termináis por semana. Scrum tampoco pide puntos: la [Guía de Scrum](https://scrumguides.org/scrum-guide.html) deja la unidad a los desarrolladores que hacen el trabajo.
+Si casi todas las historias llevan menos de un día, sáltate la estimación y cuenta lo que termina el equipo por semana. Scrum tampoco pide puntos: la [Guía de Scrum](https://scrumguides.org/scrum-guide.html) deja la unidad a los desarrolladores que hacen el trabajo.
 
 ## Pasar de horas a puntos
 
-1. Elegid dos o tres historias terminadas que todos recuerden. A la pequeña llamadla 2 y a la grande, 8.
-2. Estimad las historias nuevas contra esas, no contra un reloj.
-3. No publiquéis una tabla de conversión. La gente la usará.
-4. Medid la velocidad durante algunos sprints antes de prometer nada con ella.
+1. Elige dos o tres historias terminadas que todos recuerden. A la pequeña llámala 2 y a la grande, 8.
+2. Estima las historias nuevas contra esas, no contra un reloj.
+3. No publiques una tabla de conversión. La gente la usará.
+4. Mide la velocidad durante algunos sprints antes de prometer nada con ella.
 
 Ron Jeffries, que quizá inventó los puntos de historia, aconseja abandonar las estimaciones que no aportan valor al equipo ([Story points revisited](https://ronjeffries.com/articles/019-01ff/story-points/Index.html)). Usa eso como prueba: nombra una decisión que haya cambiado por el valor de unos puntos. Si no puedes, la unidad no es tu problema.
 

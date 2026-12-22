@@ -19,6 +19,6 @@ questions:
 
 Dentro de una sala, el nombre de la sala en la barra superior abre la misma lista. En el móvil, el botón de arriba a la izquierda te devuelve a ella.
 
-## Unirse a una sala
+## Entrar en una sala
 
-Pega un enlace, o escribe un número o un nombre, en **Entrar en una sala existente** y pulsa **Unirse a la sala**. Si no hay ninguna sala en esa dirección, puedes crearla.
+Pega un enlace, o escribe un número o un nombre, en **Entrar en una sala existente** y pulsa **Entrar en la sala**. Si no hay ninguna sala en esa dirección, puedes crearla.

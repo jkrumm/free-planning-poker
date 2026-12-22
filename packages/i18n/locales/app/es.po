@@ -146,7 +146,7 @@ msgstr "Hay una versión más nueva de la sala. Recarga la página para continua
 
 #: ../../apps/room/src/shell/status-screens.tsx
 msgid "Someone at the table removed you. You can take a seat again."
-msgstr "Alguien de la mesa te ha retirado. Puedes volver a tomar asiento."
+msgstr "Alguien de la mesa te ha quitado. Puedes volver a tomar asiento."
 
 #: ../../apps/room/src/shell/status-screens.tsx
 msgid "You were removed from the room"
@@ -163,7 +163,7 @@ msgstr "Sin sala"
 
 #: ../../apps/room/src/shell/join.tsx
 msgid "Quiet for a while, and still open"
-msgstr "Lleva un tiempo en calma y sigue abierta"
+msgstr "Hace rato que no pasa nada, pero sigue abierta"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Connecting"
@@ -203,7 +203,7 @@ msgstr "Cambiar nombre"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Decide on {label}"
-msgstr "Decidir por {label}"
+msgstr "Decidir {label}"
 
 #: ../../apps/room/src/components/route-error.tsx
 msgid "Page did not load"
@@ -276,7 +276,7 @@ msgstr "No hay ninguna sala en esta dirección."
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Removed"
-msgstr "Retirado"
+msgstr "Fuera de la sala"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Not voted yet"
@@ -362,7 +362,7 @@ msgstr "No tienes conexión. Inténtalo de nuevo cuando vuelva."
 #: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/table-entry.ts
 msgid "Remove {name}"
-msgstr "Sacar a {name}"
+msgstr "Quitar a {name}"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{count} of {total} on {label}"
@@ -570,7 +570,7 @@ msgstr "La cola y el resumen de la sesión"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Most common {value}"
-msgstr "Más repetida {value}"
+msgstr "La más repetida: {value}"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Cancel the reveal"

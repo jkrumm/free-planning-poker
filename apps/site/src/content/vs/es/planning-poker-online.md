@@ -1,6 +1,6 @@
 ---
 title: "Free Planning Poker vs Planning Poker Online"
-description: "Planning Poker Online limita una partida gratis a 9 rondas y 5 incidencias y cobra por el historial. Aquí no hay límite. Cada dato con fecha y enlace."
+description: "Alternativa a Planning Poker Online: según su página, 9 rondas y 5 incidencias por partida gratis. Cada dato con fecha y fuente."
 published: 2026-11-22
 updated: 2026-12-22
 checked: 2026-12-21
@@ -93,8 +93,8 @@ questions:
 
 ## En qué es mejor Planning Poker Online
 
-Llega a tu gestor de tareas. Linear es una integración nativa y hay un plugin de Jira en Atlassian Marketplace. Free Planning Poker no tiene integración con gestores de tareas en el lanzamiento: pegas una lista o sueltas una exportación CSV y copias el resultado. Su plan gratuito no limita los jugadores, mientras que nuestra sala admite 30. Muestra los sellos ISO 27001 y GDPR, y nosotros no tenemos ningún certificado.
+Se conecta con tu gestor de tareas. Linear es una integración nativa y hay un plugin de Jira en Atlassian Marketplace. Free Planning Poker no tiene integración con gestores de tareas en el lanzamiento: pegas una lista o sueltas una exportación CSV y copias el resultado. Su plan gratuito no limita los jugadores, mientras que nuestra sala admite 30. Muestra los sellos ISO 27001 y GDPR, y nosotros no tenemos ningún certificado.
 
 ## En qué es mejor Free Planning Poker
 
-Nada se agota. El plan gratuito de Planning Poker Online se queda en 9 rondas de votación y 5 incidencias votadas por partida, y un backlog largo supera ambas enseguida. Aquí no hay límite de rondas ni plan de pago al que pasar. El historial es una función Premium allí; aquí se guarda cada ronda.
+No hay cupos. El plan gratuito de Planning Poker Online se queda en 9 rondas de votación y 5 incidencias votadas por partida, y un backlog largo supera ambas enseguida. Aquí no hay límite de rondas ni plan de pago al que pasar. El historial es una función Premium allí; aquí se guarda cada ronda.
