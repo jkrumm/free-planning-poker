@@ -26,6 +26,8 @@ Solange du allein sitzt, steht der Einladungslink in der Mitte des Tisches. Dana
 
 <figure><img src="/docs/img/invite-your-team.webp" alt="Ein neuer Raum mit einem Spieler: In der Tischmitte steht Lade dein Team ein, darunter der Link mit dem Button Link teilen" width="660" height="720" loading="lazy" /></figure>
 
+Ein Raum hat Platz für 30 Spieler und 20 Zuschauer. Die 31. Person schaut als Zuschauer zu, bis ein Platz frei ist, und wählt dann unter **Personen** **Spieler werden**.
+
 ## 3. Abstimmen
 
 Wähle eine Karte aus deiner Hand. Du kannst sie ändern, bis die Karten aufgedeckt sind. Bis dahin sehen die anderen nur, dass du abgestimmt hast, nicht welche Karte.

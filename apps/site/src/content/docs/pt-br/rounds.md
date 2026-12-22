@@ -55,3 +55,10 @@ A sala pode usar um cronômetro de 30, 60 ou 120 segundos. Ele vale a partir da 
 | `N` | Próximo tópico |
 | `E` | Edita o tópico |
 | `Cmd K` ou `Ctrl K` | Lista todos os comandos |
+| `P` | Abrir pessoas |
+| `T` | Abrir tópicos |
+| `I` | Abrir análises |
+| `S` | Abrir configurações |
+| `\` | Fechar o painel |
+| `W` | Alternar entre jogador e espectador |
+| `?` | Mostrar a lista de teclas |

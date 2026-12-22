@@ -628,6 +628,10 @@ msgid "Creating your room…"
 msgstr "Dein Raum wird erstellt …"
 
 #: ../../apps/room/src/shell/bar.tsx
+msgid "Documentation"
+msgstr "Dokumentation"
+
+#: ../../apps/room/src/shell/bar.tsx
 #: ../../apps/room/src/shell/phone-frame.tsx
 #: ../../apps/room/src/shell/sheets.tsx
 #: ../../apps/room/src/shell/use-rail.tsx

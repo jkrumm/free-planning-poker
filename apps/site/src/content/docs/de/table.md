@@ -34,9 +34,13 @@ Die Karten drehen sich dort um, wo sie liegen. Bei einem Kartensatz mit Zahlen z
 
 <figure><img src="/docs/img/table-split.webp" alt="Eine aufgedeckte Runde mit acht Spielern: offene Karten rund um den Tisch, der Durchschnitt in der Mitte und eine Karte Ergebnis, die auflistet, wer 3, 5, 8 und 13 gespielt hat" width="1125" height="720" loading="lazy" /></figure>
 
-## Reaktionen und Plätze entfernen
+## Reaktionen
 
-Die Emojis neben deiner Hand werfen eine Reaktion. Klicke auf den Namen eines anderen Spielers, um ihm eine zuzuwerfen oder seinen Platz zu entfernen. Eine Reaktion alle zwei Sekunden.
+Die Emojis neben deiner Hand werfen eine Reaktion. Klicke auf den Namen eines anderen Spielers, um eine auf ihn zu werfen. Alle zwei Sekunden eine Reaktion.
+
+## Jemanden entfernen
+
+Klicke am Tisch auf den Namen der Person und wähle **… entfernen**, oder nutze den Entfernen-Button neben ihrem Namen unter **Personen**. Der Raum fragt vorher nach. Mit dem Link kann die Person wieder Platz nehmen.
 
 ## Große Teams und kleine Bildschirme
 

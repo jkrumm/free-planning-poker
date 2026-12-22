@@ -38,7 +38,7 @@ Your **name** is kept on this device and shown at your seat.
 
 ## This device
 
-- **Sound:** short sounds for a card, the reveal, consensus, a poke and a new arrival, and two very quiet ones: somebody else voted, and everyone has voted.
+- **Sound:** short sounds for a card, the reveal, consensus, a low tone when a value is decided, a poke and a new arrival, and two very quiet ones: somebody else voted, and everyone has voted.
 - **Colour scheme** and **language:** see [Light and dark](/docs/light-and-dark) and [Languages](/docs/languages).
 - **Calm mode:** no reactions, no confetti, no sound and no movement.
 - **Vibration:** a short tick when your card lands. Not on iPhone.

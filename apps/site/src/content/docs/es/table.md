@@ -34,9 +34,13 @@ Las cartas se giran donde están. Con una baraja de números, el centro de la me
 
 <figure><img src="/docs/img/table-split.webp" alt="Una ronda revelada con ocho jugadores: cartas boca arriba alrededor de la mesa, la media en el centro y una tarjeta Resultado que enumera quién jugó 3, 5, 8 y 13" width="1125" height="720" loading="lazy" /></figure>
 
-## Reacciones y sacar un asiento
+## Reacciones
 
-Los emojis junto a tu mano lanzan una reacción. Haz clic en el nombre de otro jugador para lanzarle una o para sacar su asiento. Una reacción cada dos segundos.
+Los emojis junto a tu mano lanzan una reacción. Haz clic en el nombre de otro jugador para lanzarle una. Una reacción cada dos segundos.
+
+## Quitar a alguien
+
+Haz clic en el nombre de la persona en la mesa y elige **Quitar a …**, o usa el botón de quitar que está junto a ella en **Personas**. La sala te pide confirmación. La persona puede volver a sentarse con el enlace.
 
 ## Equipos grandes y pantallas pequeñas
 

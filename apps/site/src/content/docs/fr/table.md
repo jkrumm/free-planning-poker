@@ -34,9 +34,13 @@ Les cartes se retournent là où elles sont. Avec un jeu de nombres, le milieu d
 
 <figure><img src="/docs/img/table-split.webp" alt="Un tour révélé avec huit joueurs : les cartes face visible autour de la table, la moyenne au milieu et une carte Résultat listant qui a joué 3, 5, 8 et 13" width="1125" height="720" loading="lazy" /></figure>
 
-## Réactions et retrait d’une place
+## Réactions
 
-Les emojis à côté de votre main lancent une réaction. Cliquez sur le nom d’un autre joueur pour lui en lancer une, ou pour retirer sa place. Une réaction toutes les deux secondes.
+Les emojis à côté de votre main lancent une réaction. Cliquez sur le nom d’un autre joueur pour lui en lancer une. Une réaction toutes les deux secondes.
+
+## Retirer quelqu’un
+
+Cliquez sur le nom de la personne à la table et choisissez **Retirer …**, ou utilisez le bouton de retrait à côté d’elle sous **Personnes**. La salle vous demande d’abord de confirmer. La personne peut reprendre une place avec le lien.
 
 ## Grandes équipes et petits écrans
 

@@ -38,7 +38,7 @@ Votre **nom** est gardé sur cet appareil et affiché à votre place.
 
 ## Cet appareil
 
-- **Son :** de courts sons pour une carte, la révélation, le consensus, un signe et une nouvelle arrivée, et deux très discrets : quelqu’un d’autre a voté, et tout le monde a voté.
+- **Son :** de courts sons pour une carte, la révélation, le consensus, un son grave quand une valeur est décidée, un signe et une nouvelle arrivée, et deux très discrets : quelqu’un d’autre a voté, et tout le monde a voté.
 - **Palette** et **langue :** voyez [Clair et sombre](/docs/light-and-dark) et [Langues](/docs/languages).
 - **Mode calme :** ni réactions, ni confettis, ni son, ni mouvement.
 - **Vibration :** une brève vibration quand votre carte se pose. Pas sur iPhone.

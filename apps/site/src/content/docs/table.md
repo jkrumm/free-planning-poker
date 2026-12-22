@@ -34,9 +34,13 @@ The cards turn over where they lie. With a number deck the middle of the table s
 
 <figure><img src="/docs/img/table-split.webp" alt="A revealed round with eight players: cards face up around the table, the average in the middle, and a Result card listing who played 3, 5, 8 and 13" width="1125" height="720" loading="lazy" /></figure>
 
-## Reactions and removing a seat
+## Reactions
 
-The emoji beside your hand throw a reaction. Click another player's name to throw one at them, or to remove their seat. One reaction every two seconds.
+The emoji beside your hand throw a reaction. Click another player’s name to throw one at them. One reaction every two seconds.
+
+## Remove someone
+
+Click the person’s name at the table and select **Remove** followed by their name, or use the remove button beside them under **People**. The room asks you first. The person can take a seat again with the link.
 
 ## Big teams and small screens
 
