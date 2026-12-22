@@ -17,6 +17,13 @@ export const WAITS = {
   pongWithinMs: 8_000,
   /** A page that becomes visible after this much silence replaces its socket without waiting. */
   staleMs: 30_000,
+  /**
+   * Subscribers hear of a room's events once none has followed for this long: the frames of one command are one
+   * change of the screen.
+   */
+  notifyQuietMs: 4,
+  /** The most an event waits for that, however many follow it: under one animation frame. */
+  notifyWithinMs: 16,
   /** A page hidden this long says its seat is away. */
   awayAfterMs: 30_000,
 } as const

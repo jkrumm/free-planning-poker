@@ -1,0 +1,3 @@
+kind: Fixed
+body: The table no longer flickers at a consensus or at Next topic; one action is drawn in one step.
+time: 2026-12-22T04:00:00+01:00

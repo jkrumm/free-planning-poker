@@ -187,6 +187,11 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
 
   const listeners = new Set<() => void>()
   let state: RoomClientState = INITIAL
+  /** What subscribers last heard of: `state`, but for the events still waiting for the rest of their command. */
+  let published: RoomClientState = INITIAL
+  let publishTimer: unknown = null
+  /** When the first event not yet published arrived. */
+  let unpublishedSince = 0
   let disposed = false
   /** No socket is wanted until somebody decides (a code, a new room, a new seat) or for good (a terminal status). */
   let halted = false
@@ -267,10 +272,35 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     return { round: round.id, card: confirmed.card, pending: false }
   }
 
-  function set(change: Partial<RoomClientState>) {
+  function apply(change: Partial<RoomClientState>) {
     state = { ...state, ...change }
     state = { ...state, ownVote: ownVoteOf(state) }
+  }
+
+  function publish() {
+    clear(publishTimer)
+    publishTimer = null
+    published = state
     for (const listener of Array.from(listeners)) listener()
+  }
+
+  /** A change that is whole by itself: subscribers hear it now, with any event still waiting. */
+  function set(change: Partial<RoomClientState>) {
+    apply(change)
+    publish()
+  }
+
+  /**
+   * A change one event made. A command's events come one frame each, so it is published once no other follows: a
+   * screen never shows half of a command.
+   */
+  function setFromEvent(change: Partial<RoomClientState>) {
+    apply(change)
+    const now = timers.now()
+    if (publishTimer === null) unpublishedSince = now
+    clear(publishTimer)
+    const latest = unpublishedSince + WAITS.notifyWithinMs - now
+    publishTimer = timers.setTimeout(publish, Math.max(0, Math.min(WAITS.notifyQuietMs, latest)))
   }
 
   function publishPending() {
@@ -747,8 +777,8 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     if (rest.type === 'poker.voted' && rest.payload.seat === next.self)
       next = ownCard(next, rest.payload.round)
     lastSeq = frame.seq
-    if (next === view) return set({ seq: lastSeq })
-    set({
+    if (next === view) return setFromEvent({ seq: lastSeq })
+    setFromEvent({
       view: next,
       seq: lastSeq,
       ...(rest.type === 'seat.kicked'
@@ -976,6 +1006,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     effectTimers.clear()
     failPending('offline')
     listeners.clear()
+    clear(publishTimer)
   }
 
   // The way in (figure entry.svg): look the address up, then join.
@@ -1014,7 +1045,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
           listeners.delete(listener)
         }
       },
-      getSnapshot: () => state,
+      getSnapshot: () => published,
     },
     send,
     sendFx,
