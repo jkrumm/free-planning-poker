@@ -32,7 +32,7 @@ Clique em uma carta para votar. Ou digite o número dela: `5` joga o 5, `1` e de
 
 As cartas viram onde estão. Com um baralho numérico, o meio da mesa mostra a média. O cartão **Resultado** conta os votos por carta, destaca a mais baixa e a mais alta e lista quem jogou o quê. Quando todos concordam, as cartas se juntam em uma única pilha e o confete estoura uma vez.
 
-<figure><img src="/docs/img/table-split.webp" alt="Uma rodada revelada com oito jogadores: cartas viradas para cima em volta da mesa, a média no meio e um cartão Resultado listando quem jogou 3, 5, 8 e 13" width="1260" height="648" loading="lazy" /></figure>
+<figure><img src="/docs/img/table-split.webp" alt="Uma rodada revelada com oito jogadores: cartas viradas para cima em volta da mesa, a média no meio e um cartão Resultado listando quem jogou 3, 5, 8 e 13" width="1125" height="720" loading="lazy" /></figure>
 
 ## Reações e remoção de um lugar
 

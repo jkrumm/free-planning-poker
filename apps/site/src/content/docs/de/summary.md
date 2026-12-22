@@ -11,7 +11,7 @@ questions:
 
 Die Zusammenfassung listet jedes Thema des Raums. Sie steht in der Seitenleiste **Themen** unter der Warteschlange: Öffne sie über das Themen-Symbol rechts im Raum oder drücke T. Auf dem Handy tippst du auf den Personen-Button unten links und wählst den Tab **Themen**.
 
-<figure><img src="/docs/img/summary.webp" alt="Eine Zusammenfassung von drei Themen: zwei mit Endwert, Streuung, Runden und Dauer, eines als offen markiert mit seiner häufigsten Karte" width="384" height="336" loading="lazy" /></figure>
+<figure><img src="/docs/img/summary.webp" alt="Eine Zusammenfassung von drei Themen: zwei mit Endwert, Streuung, Runden und Dauer, eines als offen markiert mit seiner häufigsten Karte" width="384" height="347" loading="lazy" /></figure>
 
 Jedes Thema zeigt:
 

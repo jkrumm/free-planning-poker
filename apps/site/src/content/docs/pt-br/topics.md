@@ -23,7 +23,7 @@ A fila é o painel **Tópicos**: o segundo ícone no lado direito da sala, ou pr
 
 A fila comporta 200 tópicos em espera ou em estimativa.
 
-<figure><img src="/docs/img/topics.webp" alt="Cinco tópicos na fila, um concluído com o valor final 5, um pulado, um em estimativa e dois na fila, com referências de tickets" width="384" height="372" loading="lazy" /></figure>
+<figure><img src="/docs/img/topics.webp" alt="Cinco tópicos na fila, um concluído com o valor final 5, um pulado, um em estimativa e dois na fila, com referências de tickets" width="384" height="342" loading="lazy" /></figure>
 
 ## Trabalhar com a fila
 

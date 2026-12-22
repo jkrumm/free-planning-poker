@@ -56,6 +56,13 @@ describe('fixture content, production build', () => {
     expect(xml).not.toContain('draft-post')
   })
 
+  test('/blog lists rows with no picture', async () => {
+    const index = await readText(root, 'blog.html')
+    const main = /<main[^>]*>([\s\S]*)<\/main>/.exec(index)?.[1] ?? ''
+    expect(main).toContain('href="/blog/')
+    expect(main).not.toMatch(/<(img|picture)\b/)
+  })
+
   test('the footer links /blog', async () => {
     expect(await readText(root, 'index.html')).toContain('href="/blog"')
   })

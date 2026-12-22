@@ -486,11 +486,26 @@ const SHOTS: readonly Case[] = [
   ),
 ].filter((item) => item.width !== 360 || item.state.phone !== null)
 
-const taken = new Set(SHOTS.map(nameOf))
+/**
+ * Screens the site's documentation pictures need and no baseline holds (apps/site/scripts/docs-pictures.ts). With no
+ * baseline they are not compared, but `make ui-shots` writes their PNG like every case's.
+ */
+const DOCS_CASES: readonly Case[] = (
+  [
+    ['settings--room', 360],
+    ['settings--appearance', 360],
+    ['settings--appearance', 1280],
+  ] as const
+).flatMap(([name, width]) =>
+  THEMES.map((theme): Case => ({ ...shot(name, width, theme, 'en'), shot: false })),
+)
+
+const taken = new Set([...SHOTS, ...DOCS_CASES].map(nameOf))
 
 /** Every shot, then every state in every swept language on the narrowest container, for the overflow check. */
 export const ALL_CASES: readonly Case[] = [
   ...SHOTS,
+  ...DOCS_CASES,
   ...STATES.filter((state) => state.press === undefined && state.phone !== null)
     .flatMap((state) =>
       SWEPT.map((locale): Case => ({ state, width: 360, theme: 'light', locale, shot: false })),

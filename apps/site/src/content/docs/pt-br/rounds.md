@@ -19,7 +19,7 @@ A barra da rodada mostra o tópico, o tempo e quantas pessoas votaram. Clique no
 
 O cartão ao lado da mesa mostra quem ainda não votou. Depois de 20 segundos, quando alguém já votou, selecione ali um nome para cutucar essa pessoa (no celular, em Pessoas).
 
-<figure><img src="/docs/img/round-voting.webp" alt="Uma rodada em andamento: quatro de oito jogadores jogaram uma carta virada para baixo, a barra da rodada mostra 4 de 8 votaram e o botão Revelar cartas" width="876" height="810" loading="lazy" /></figure>
+<figure><img src="/docs/img/round-voting.webp" alt="Uma rodada em andamento: quatro de oito jogadores jogaram uma carta virada para baixo, a barra da rodada mostra 4 de 8 votaram e o botão Revelar cartas" width="1125" height="752" loading="lazy" /></figure>
 
 ## Revelar
 
@@ -27,7 +27,7 @@ O cartão ao lado da mesa mostra quem ainda não votou. Depois de 20 segundos, q
 
 Com **Revelar quando todos votarem** ativado nas configurações, uma contagem regressiva começa depois do último voto. Qualquer pessoa pode usar **Cancelar a revelação**. A espera é de 3 segundos, a não ser que a sala escolha outro tempo. Jogadores ausentes não seguram a revelação.
 
-<figure><img src="/docs/img/round-countdown.webp" alt="A contagem de uma revelação automática: Revelando em 2 segundos, com o botão Cancelar a revelação" width="876" height="850" loading="lazy" /></figure>
+<figure><img src="/docs/img/round-countdown.webp" alt="A contagem de uma revelação automática: Revelando em 2 segundos, com o botão Cancelar a revelação" width="1125" height="752" loading="lazy" /></figure>
 
 ## Cronômetro
 

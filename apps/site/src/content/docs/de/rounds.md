@@ -19,7 +19,7 @@ Die Rundenleiste zeigt das Thema, die Zeit und wie viele abgestimmt haben. Klick
 
 Die Karte neben dem Tisch listet, wer noch nicht gewählt hat. Nach 20 Sekunden, sobald jemand abgestimmt hat, wähle dort einen Namen, um diese Person anzustupsen (auf dem Handy unter Personen).
 
-<figure><img src="/docs/img/round-voting.webp" alt="Eine laufende Runde: Vier von acht Spielern haben eine verdeckte Karte gespielt, die Rundenleiste zeigt, dass 4 von 8 abgestimmt haben, und den Button Karten aufdecken" width="876" height="810" loading="lazy" /></figure>
+<figure><img src="/docs/img/round-voting.webp" alt="Eine laufende Runde: Vier von acht Spielern haben eine verdeckte Karte gespielt, die Rundenleiste zeigt, dass 4 von 8 abgestimmt haben, und den Button Karten aufdecken" width="1125" height="752" loading="lazy" /></figure>
 
 ## Aufdecken
 
@@ -27,7 +27,7 @@ Die Karte neben dem Tisch listet, wer noch nicht gewählt hat. Nach 20 Sekunden,
 
 Ist in den Einstellungen **Automatisch aufdecken, wenn alle abgestimmt haben** eingeschaltet, startet nach der letzten Stimme ein Countdown. Alle können **Aufdecken abbrechen** wählen. Gewartet werden 3 Sekunden, sofern der Raum nichts anderes einstellt. Abwesende Spieler halten das Aufdecken nicht auf.
 
-<figure><img src="/docs/img/round-countdown.webp" alt="Der Countdown beim automatischen Aufdecken: Aufdecken in 2 Sekunden, mit dem Button Aufdecken abbrechen" width="876" height="850" loading="lazy" /></figure>
+<figure><img src="/docs/img/round-countdown.webp" alt="Der Countdown beim automatischen Aufdecken: Aufdecken in 2 Sekunden, mit dem Button Aufdecken abbrechen" width="1125" height="752" loading="lazy" /></figure>
 
 ## Timer
 

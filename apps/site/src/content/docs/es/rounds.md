@@ -19,7 +19,7 @@ La barra de ronda muestra el tema, el tiempo y cuántos han votado. Haz clic en 
 
 La tarjeta junto a la mesa muestra quién no ha votado todavía. A los 20 segundos, una vez que alguien ha votado, pulsa allí un nombre para darle un toque (en el móvil, en Personas).
 
-<figure><img src="/docs/img/round-voting.webp" alt="Una ronda en curso: cuatro de ocho jugadores han puesto una carta boca abajo, la barra de ronda muestra Han votado 4 de 8 y el botón Revelar cartas" width="876" height="810" loading="lazy" /></figure>
+<figure><img src="/docs/img/round-voting.webp" alt="Una ronda en curso: cuatro de ocho jugadores han puesto una carta boca abajo, la barra de ronda muestra Han votado 4 de 8 y el botón Revelar cartas" width="1125" height="752" loading="lazy" /></figure>
 
 ## Revelar
 
@@ -27,7 +27,7 @@ La tarjeta junto a la mesa muestra quién no ha votado todavía. A los 20 segund
 
 Con **Revelar al votar todos** activado en los ajustes, tras el último voto empieza una cuenta atrás. Cualquiera puede **Cancelar la revelación**. La espera es de 3 segundos salvo que la sala elija otra. Quien está ausente no la frena.
 
-<figure><img src="/docs/img/round-countdown.webp" alt="La cuenta atrás de una revelación automática: Se revela en 2 segundos, con el botón Cancelar la revelación" width="876" height="850" loading="lazy" /></figure>
+<figure><img src="/docs/img/round-countdown.webp" alt="La cuenta atrás de una revelación automática: Se revela en 2 segundos, con el botón Cancelar la revelación" width="1125" height="752" loading="lazy" /></figure>
 
 ## Temporizador
 

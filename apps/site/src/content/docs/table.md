@@ -32,7 +32,7 @@ Click a card to vote. Or type its number: `5` plays the 5, `1` then `3` plays th
 
 The cards turn over where they lie. With a number deck the middle of the table shows the average. The **Result** card counts the votes per card, marks the lowest and the highest, and lists who played what. When everyone agrees, the cards gather into one stack and confetti fires once.
 
-<figure><img src="/docs/img/table-split.webp" alt="A revealed round with eight players: cards face up around the table, the average in the middle, and a Result card listing who played 3, 5, 8 and 13" width="1260" height="648" loading="lazy" /></figure>
+<figure><img src="/docs/img/table-split.webp" alt="A revealed round with eight players: cards face up around the table, the average in the middle, and a Result card listing who played 3, 5, 8 and 13" width="1125" height="720" loading="lazy" /></figure>
 
 ## Reactions and removing a seat
 

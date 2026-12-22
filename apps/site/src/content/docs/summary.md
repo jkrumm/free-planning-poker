@@ -11,7 +11,7 @@ questions:
 
 The summary lists every topic of the room. It sits in the **Topics** panel, under the queue: open it with the Topics icon on the right of the room, or press T. On a phone, tap the people button at the bottom left and choose the **Topics** tab.
 
-<figure><img src="/docs/img/summary.webp" alt="A summary of three topics: two with a final value, spread, rounds and duration, one marked open with its most common card" width="384" height="336" loading="lazy" /></figure>
+<figure><img src="/docs/img/summary.webp" alt="A summary of three topics: two with a final value, spread, rounds and duration, one marked open with its most common card" width="384" height="347" loading="lazy" /></figure>
 
 Each topic shows:
 

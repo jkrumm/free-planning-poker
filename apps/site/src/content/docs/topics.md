@@ -23,7 +23,7 @@ The queue is the **Topics** panel: the second icon on the right of the room, or 
 
 The queue holds 200 topics that are waiting or being estimated.
 
-<figure><img src="/docs/img/topics.webp" alt="Five topics in the queue, one done with the final value 5, one skipped, one being estimated and two queued, with ticket references" width="384" height="372" loading="lazy" /></figure>
+<figure><img src="/docs/img/topics.webp" alt="Five topics in the queue, one done with the final value 5, one skipped, one being estimated and two queued, with ticket references" width="384" height="342" loading="lazy" /></figure>
 
 ## Work through the queue
 

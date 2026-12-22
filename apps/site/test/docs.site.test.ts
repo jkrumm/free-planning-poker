@@ -16,6 +16,10 @@ const imagesOf = (html: string) =>
     }),
   )
 
+/** The files a page offers a narrow screen. */
+const sourcesOf = (html: string) =>
+  [...html.matchAll(/<source\b[^>]*\ssrcset="([^"]*)"/gi)].map((match) => match[1] ?? '')
+
 /** The words of what the search indexes of a page: its article without the parts it marks as ignored. */
 const indexedWords = (html: string) => {
   const article = /<article[^>]*data-pagefind-body[^>]*>([\s\S]*)<\/article>/.exec(html)?.[1] ?? ''
@@ -143,7 +147,10 @@ describe.each(realOutputs)('documentation, build %s', (output) => {
   test('every image exists and has alt text', async () => {
     let seen = 0
     for (const slug of slugs) {
-      for (const image of imagesOf(await readText(root, `docs/${slug}.html`))) {
+      const html = await readText(root, `docs/${slug}.html`)
+      for (const src of sourcesOf(html))
+        expect(existsSync(join(root, src)), `${slug}: ${src}`).toBe(true)
+      for (const image of imagesOf(html)) {
         seen += 1
         expect(image.alt.length, `${slug}: ${image.src}`).toBeGreaterThan(20)
         expect(existsSync(join(root, image.src)), `${slug}: ${image.src}`).toBe(true)
@@ -155,7 +162,15 @@ describe.each(realOutputs)('documentation, build %s', (output) => {
   test('no committed screenshot is left unused', () => {
     const used = slugs.map((slug) => readFileSync(join(content, `${slug}.md`), 'utf8')).join('')
     for (const name of readdirSync(join(import.meta.dir, '../public/docs/img')))
-      expect(used).toContain(`/docs/img/${name}`)
+      // The dark and phone files of a picture are named after the file the Markdown shows (scripts/docs-pictures.ts).
+      expect(used).toContain(`/docs/img/${name.replace(/(-phone)?(-dark)?\.webp$/, '.webp')}`)
+  })
+
+  test('a picture follows the scheme, and a wide one gives a phone its own screen', async () => {
+    const html = await readText(root, 'docs/rounds.html')
+    expect(html).toContain('src="/docs/img/round-voting-dark.webp"')
+    expect(sourcesOf(html)).toContain('/docs/img/round-voting-phone.webp')
+    expect(sourcesOf(html)).toContain('/docs/img/round-voting-phone-dark.webp')
   })
 
   test('only the search runtime and the index are shipped from Pagefind', async () => {

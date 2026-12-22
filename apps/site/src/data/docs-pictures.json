@@ -1,0 +1,118 @@
+{
+  "feedback": {
+    "width": 400,
+    "height": 340
+  },
+  "insights": {
+    "width": 400,
+    "height": 755
+  },
+  "invite-locked": {
+    "width": 1280,
+    "height": 800,
+    "phone": {
+      "width": 360,
+      "height": 640
+    }
+  },
+  "invite-your-team": {
+    "width": 660,
+    "height": 720,
+    "phone": {
+      "width": 360,
+      "height": 640
+    }
+  },
+  "join": {
+    "width": 360,
+    "height": 500
+  },
+  "lock-settings": {
+    "width": 1280,
+    "height": 800,
+    "phone": {
+      "width": 360,
+      "height": 640
+    }
+  },
+  "new-room": {
+    "width": 1280,
+    "height": 800,
+    "phone": {
+      "width": 360,
+      "height": 640
+    }
+  },
+  "reconnecting": {
+    "width": 1280,
+    "height": 660,
+    "phone": {
+      "width": 360,
+      "height": 640
+    }
+  },
+  "room-address": {
+    "width": 1280,
+    "height": 800,
+    "phone": {
+      "width": 360,
+      "height": 640
+    }
+  },
+  "round-countdown": {
+    "width": 1125,
+    "height": 752,
+    "phone": {
+      "width": 360,
+      "height": 640
+    }
+  },
+  "round-voting": {
+    "width": 1125,
+    "height": 752,
+    "phone": {
+      "width": 360,
+      "height": 640
+    }
+  },
+  "settings-device": {
+    "width": 1280,
+    "height": 800,
+    "phone": {
+      "width": 360,
+      "height": 640
+    }
+  },
+  "settings": {
+    "width": 1280,
+    "height": 800,
+    "phone": {
+      "width": 360,
+      "height": 640
+    }
+  },
+  "summary": {
+    "width": 384,
+    "height": 347
+  },
+  "table-split": {
+    "width": 1125,
+    "height": 720,
+    "phone": {
+      "width": 360,
+      "height": 640
+    }
+  },
+  "topics": {
+    "width": 384,
+    "height": 342
+  },
+  "your-rooms": {
+    "width": 1280,
+    "height": 804,
+    "phone": {
+      "width": 360,
+      "height": 727
+    }
+  }
+}

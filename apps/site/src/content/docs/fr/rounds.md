@@ -19,7 +19,7 @@ La barre du tour montre le sujet, le temps et le nombre de personnes ayant voté
 
 La carte à côté de la table indique qui n’a pas encore voté. Après 20 secondes, dès que quelqu’un a voté, choisissez-y un nom pour faire signe à cette personne (sur téléphone, sous Personnes).
 
-<figure><img src="/docs/img/round-voting.webp" alt="Un tour en cours : quatre joueurs sur huit ont posé une carte face cachée, la barre du tour indique que 4 sur 8 ont voté, avec le bouton Révéler les cartes" width="876" height="810" loading="lazy" /></figure>
+<figure><img src="/docs/img/round-voting.webp" alt="Un tour en cours : quatre joueurs sur huit ont posé une carte face cachée, la barre du tour indique que 4 sur 8 ont voté, avec le bouton Révéler les cartes" width="1125" height="752" loading="lazy" /></figure>
 
 ## Révéler
 
@@ -27,7 +27,7 @@ La carte à côté de la table indique qui n’a pas encore voté. Après 20 sec
 
 Avec **Révéler quand tous ont voté** activé dans les réglages, un compte à rebours démarre après le dernier vote. Chacun peut **Annuler la révélation**. Le délai est de 3 secondes, sauf si la salle en choisit un autre. Les joueurs absents ne le retardent pas.
 
-<figure><img src="/docs/img/round-countdown.webp" alt="Le compte à rebours d’une révélation automatique : Révélation dans 2 secondes, avec le bouton Annuler la révélation" width="876" height="850" loading="lazy" /></figure>
+<figure><img src="/docs/img/round-countdown.webp" alt="Le compte à rebours d’une révélation automatique : Révélation dans 2 secondes, avec le bouton Annuler la révélation" width="1125" height="752" loading="lazy" /></figure>
 
 ## Minuteur
 

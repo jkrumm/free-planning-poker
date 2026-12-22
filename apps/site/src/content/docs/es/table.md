@@ -32,7 +32,7 @@ Haz clic en una carta para votar. O escribe su número: `5` juega el 5, `1` y lu
 
 Las cartas se giran donde están. Con una baraja de números, el centro de la mesa muestra la media. La tarjeta **Resultado** cuenta los votos por carta, marca la más baja y la más alta y enumera quién jugó qué. Cuando todos coinciden, las cartas se juntan en un montón y sale confeti una vez.
 
-<figure><img src="/docs/img/table-split.webp" alt="Una ronda revelada con ocho jugadores: cartas boca arriba alrededor de la mesa, la media en el centro y una tarjeta Resultado que enumera quién jugó 3, 5, 8 y 13" width="1260" height="648" loading="lazy" /></figure>
+<figure><img src="/docs/img/table-split.webp" alt="Una ronda revelada con ocho jugadores: cartas boca arriba alrededor de la mesa, la media en el centro y una tarjeta Resultado que enumera quién jugó 3, 5, 8 y 13" width="1125" height="720" loading="lazy" /></figure>
 
 ## Reacciones y sacar un asiento
 

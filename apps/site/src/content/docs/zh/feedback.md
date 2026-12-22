@@ -11,7 +11,7 @@ questions:
 
 **发送反馈**位于房间右上角的 **?** 按钮下，手机上也一样。填一个标题，需要的话加上详情。
 
-<figure><img src="/docs/img/feedback.webp" alt="发送反馈表单：标题 Tiles overlap、两行详情、字数统计和发送按钮" width="384" height="350" loading="lazy" /></figure>
+<figure><img src="/docs/img/feedback.webp" alt="发送反馈表单：标题 Tiles overlap、两行详情、字数统计和发送按钮" width="400" height="340" loading="lazy" /></figure>
 
 消息只带上你的文字，不带房间地址或任何人的名字。标题最多 200 个字符，详情最多 2,000 个。
 

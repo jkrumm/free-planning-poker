@@ -23,7 +23,7 @@ questions:
 
 队列最多容纳 200 个待估或估算中的议题。
 
-<figure><img src="/docs/img/topics.webp" alt="队列里的五个议题：一个已完成且最终值为 5、一个跳过、一个估算中、两个排队中，带工单引用" width="384" height="372" loading="lazy" /></figure>
+<figure><img src="/docs/img/topics.webp" alt="队列里的五个议题：一个已完成且最终值为 5、一个跳过、一个估算中、两个排队中，带工单引用" width="384" height="342" loading="lazy" /></figure>
 
 ## 处理队列
 

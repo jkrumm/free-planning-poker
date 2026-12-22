@@ -19,7 +19,7 @@ The round bar shows the topic, the time and how many have voted. Click the topic
 
 The card beside the table lists who has not voted yet. After 20 seconds, once somebody has voted, select a name there to poke that person (on a phone, under People).
 
-<figure><img src="/docs/img/round-voting.webp" alt="A round in progress: four of eight players have played a face-down card, the round bar shows 4 of 8 voted and the button Reveal cards" width="876" height="810" loading="lazy" /></figure>
+<figure><img src="/docs/img/round-voting.webp" alt="A round in progress: four of eight players have played a face-down card, the round bar shows 4 of 8 voted and the button Reveal cards" width="1125" height="752" loading="lazy" /></figure>
 
 ## Reveal
 
@@ -27,7 +27,7 @@ The card beside the table lists who has not voted yet. After 20 seconds, once so
 
 With **Auto-reveal when all voted** switched on in the settings, a countdown starts after the last vote. Anyone can **Cancel the reveal**. The wait is 3 seconds unless the room picks another. Away players do not hold it up.
 
-<figure><img src="/docs/img/round-countdown.webp" alt="The countdown of an automatic reveal: Revealing in 2 seconds, with the button Cancel the reveal" width="876" height="850" loading="lazy" /></figure>
+<figure><img src="/docs/img/round-countdown.webp" alt="The countdown of an automatic reveal: Revealing in 2 seconds, with the button Cancel the reveal" width="1125" height="752" loading="lazy" /></figure>
 
 ## Timer
 

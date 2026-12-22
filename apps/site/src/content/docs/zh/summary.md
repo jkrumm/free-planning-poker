@@ -11,7 +11,7 @@ questions:
 
 总结列出房间的每个议题。它在**议题**面板里队列下方：用房间右侧的议题图标打开，或按 T。手机上点左下角的成员按钮，选**议题**标签。
 
-<figure><img src="/docs/img/summary.webp" alt="三个议题的总结：两个带最终值、跨度、轮数和用时，一个标为未定并显示最多人选的牌" width="384" height="336" loading="lazy" /></figure>
+<figure><img src="/docs/img/summary.webp" alt="三个议题的总结：两个带最终值、跨度、轮数和用时，一个标为未定并显示最多人选的牌" width="384" height="347" loading="lazy" /></figure>
 
 每个议题显示：
 

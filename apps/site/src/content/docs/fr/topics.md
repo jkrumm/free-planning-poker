@@ -23,7 +23,7 @@ La file est dans le panneau **Sujets** : la deuxième icône à droite de la sa
 
 La file contient 200 sujets en attente ou en cours d’estimation.
 
-<figure><img src="/docs/img/topics.webp" alt="Cinq sujets dans la file, un terminé avec la valeur finale 5, un ignoré, un en cours d’estimation et deux en file, avec des références de tickets" width="384" height="372" loading="lazy" /></figure>
+<figure><img src="/docs/img/topics.webp" alt="Cinq sujets dans la file, un terminé avec la valeur finale 5, un ignoré, un en cours d’estimation et deux en file, avec des références de tickets" width="384" height="342" loading="lazy" /></figure>
 
 ## Avancer dans la file
 

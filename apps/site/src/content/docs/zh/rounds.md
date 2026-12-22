@@ -19,7 +19,7 @@ questions:
 
 牌桌旁的卡片列出还没投票的人。有人投票 20 秒后，在那里选一个名字可以戳一下对方（手机上在“人员”里）。
 
-<figure><img src="/docs/img/round-voting.webp" alt="进行中的一轮：八名玩家中四人打出背面朝上的牌，轮次栏显示 8 人中 4 人已投票和亮牌按钮" width="876" height="810" loading="lazy" /></figure>
+<figure><img src="/docs/img/round-voting.webp" alt="进行中的一轮：八名玩家中四人打出背面朝上的牌，轮次栏显示 8 人中 4 人已投票和亮牌按钮" width="1125" height="752" loading="lazy" /></figure>
 
 ## 亮牌
 
@@ -27,7 +27,7 @@ questions:
 
 在设置里开启**全员投票后自动揭示**，最后一票后开始倒计时。任何人都可以**取消亮牌**。默认等待 3 秒，房间可以另选。暂离的玩家不会拖住它。
 
-<figure><img src="/docs/img/round-countdown.webp" alt="自动亮牌倒计时：2 秒后亮牌，旁边有取消亮牌按钮" width="876" height="850" loading="lazy" /></figure>
+<figure><img src="/docs/img/round-countdown.webp" alt="自动亮牌倒计时：2 秒后亮牌，旁边有取消亮牌按钮" width="1125" height="752" loading="lazy" /></figure>
 
 ## 计时器
 

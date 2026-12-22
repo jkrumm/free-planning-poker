@@ -18,13 +18,13 @@ Eine Runde Planning Poker hat fünf Schritte. Niemand braucht ein Konto.
 
 Öffne [deine Räume](/room) und wähle **Planung starten**. Der Raum bekommt eine sechsstellige Nummer, und der Einladungslink wird kopiert, wenn der Browser es erlaubt. Beim ersten Besuch wirst du nach deinem Namen gefragt, ein Vorschlag steht schon da. Drücke die Eingabetaste, um Platz zu nehmen.
 
-<figure><img src="/docs/img/join.webp" alt="Der Beitritt auf einem Handy: der Tisch des Raums mit einer Karte je Person darin, das Feld Dein Name samt Vorschlag und der Button Platz nehmen" width="360" height="470" loading="lazy" /></figure>
+<figure><img src="/docs/img/join.webp" alt="Der Beitritt auf einem Handy: der Tisch des Raums mit einer Karte je Person darin, das Feld Dein Name samt Vorschlag und der Button Platz nehmen" width="360" height="500" loading="lazy" /></figure>
 
 ## 2. Team einladen
 
 Solange du allein sitzt, steht der Einladungslink in der Mitte des Tisches. Danach findest du ihn hinter **Einladen** in der oberen Leiste. Wer den Link öffnet, gibt einen Namen an und nimmt Platz.
 
-<figure><img src="/docs/img/invite-your-team.webp" alt="Ein neuer Raum mit einem Spieler: In der Tischmitte steht Lade dein Team ein, darunter der Link mit dem Button Link teilen" width="876" height="640" loading="lazy" /></figure>
+<figure><img src="/docs/img/invite-your-team.webp" alt="Ein neuer Raum mit einem Spieler: In der Tischmitte steht Lade dein Team ein, darunter der Link mit dem Button Link teilen" width="660" height="720" loading="lazy" /></figure>
 
 ## 3. Abstimmen
 

@@ -23,7 +23,7 @@ Die Warteschlange ist die Seitenleiste **Themen**: das zweite Symbol rechts im R
 
 Die Warteschlange fasst 200 Themen, die warten oder gerade geschätzt werden.
 
-<figure><img src="/docs/img/topics.webp" alt="Fünf Themen in der Warteschlange, eines erledigt mit dem Endwert 5, eines übersprungen, eines wird geschätzt und zwei warten, mit Ticket-Verweisen" width="384" height="372" loading="lazy" /></figure>
+<figure><img src="/docs/img/topics.webp" alt="Fünf Themen in der Warteschlange, eines erledigt mit dem Endwert 5, eines übersprungen, eines wird geschätzt und zwei warten, mit Ticket-Verweisen" width="384" height="342" loading="lazy" /></figure>
 
 ## Die Warteschlange abarbeiten
 

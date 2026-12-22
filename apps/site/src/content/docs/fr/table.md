@@ -32,7 +32,7 @@ Cliquez sur une carte pour voter. Ou tapez son nombre : `5` joue le 5, `1` puis
 
 Les cartes se retournent là où elles sont. Avec un jeu de nombres, le milieu de la table affiche la moyenne. La carte **Résultat** compte les votes par carte, marque la plus basse et la plus haute et liste qui a joué quoi. Quand tout le monde est d’accord, les cartes se rassemblent en une pile et les confettis tombent une fois.
 
-<figure><img src="/docs/img/table-split.webp" alt="Un tour révélé avec huit joueurs : les cartes face visible autour de la table, la moyenne au milieu et une carte Résultat listant qui a joué 3, 5, 8 et 13" width="1260" height="648" loading="lazy" /></figure>
+<figure><img src="/docs/img/table-split.webp" alt="Un tour révélé avec huit joueurs : les cartes face visible autour de la table, la moyenne au milieu et une carte Résultat listant qui a joué 3, 5, 8 et 13" width="1125" height="720" loading="lazy" /></figure>
 
 ## Réactions et retrait d’une place
 

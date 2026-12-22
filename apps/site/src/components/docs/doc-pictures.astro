@@ -1,0 +1,48 @@
+---
+import { SitePicture } from 'basalt-ui/static'
+import sizes from '../../data/docs-pictures.json'
+
+// A documentation page is Markdown, which has no components: each `<figure><img …></figure>` of its text becomes the
+// picture in both schemes, with the phone's own screen on a narrow one (scripts/docs-pictures.ts writes the files).
+// The Markdown keeps the plain image, which its twin and every language share.
+const manifest: Record<string, { width: number; height: number; phone?: { width: number; height: number } }> = sizes
+const figure = /<figure><img src="\/docs\/img\/([\w-]+)\.webp" alt="([^"]*)"[^>]*><\/figure>/
+// split keeps the two groups: text, name, alt, text, name, alt, …, text.
+const parts = (await Astro.slots.render('default')).split(new RegExp(figure, 'g'))
+const blocks = Array.from({ length: Math.ceil(parts.length / 3) }, (_, index) => {
+  const [html, name, alt] = parts.slice(index * 3, index * 3 + 3)
+  if (html!.includes('/docs/img/')) throw new Error('doc-pictures: a picture is not written as a plain <figure><img>')
+  if (name === undefined) return { html: html! }
+  const size = manifest[name]
+  if (!size) throw new Error(`doc-pictures: ${name} is not in data/docs-pictures.json`)
+  const pair = (base: string, { width, height }: { width: number; height: number }) => ({
+    light: { src: `/docs/img/${base}.webp`, width, height },
+    dark: { src: `/docs/img/${base}-dark.webp`, width, height },
+  })
+  return {
+    html: html!,
+    picture: {
+      alt: alt!,
+      ...pair(name, size),
+      narrow: size.phone && pair(`${name}-phone`, size.phone),
+    },
+    width: size.width,
+  }
+})
+---
+
+{
+  blocks.map(({ html, picture, width }) => (
+    <>
+      <Fragment set:html={html} />
+      {picture && (
+        <figure>
+          {/* The picture fills its box: a small one is not blown up past its own width. */}
+          <div style={`max-width:${width}px`}>
+            <SitePicture {...picture} className="overflow-clip rounded-card border border-border" />
+          </div>
+        </figure>
+      )}
+    </>
+  ))
+}

@@ -11,7 +11,7 @@ questions:
 
 **Feedback senden** findest du unter dem Button **?** oben rechts im Raum, auch auf dem Handy. Gib einen Titel an und, wenn du magst, Details.
 
-<figure><img src="/docs/img/feedback.webp" alt="Das Formular Feedback senden mit dem Titel Tiles overlap, zwei Zeilen Details, einer Zeichenzählung und dem Senden-Button" width="384" height="350" loading="lazy" /></figure>
+<figure><img src="/docs/img/feedback.webp" alt="Das Formular Feedback senden mit dem Titel Tiles overlap, zwei Zeilen Details, einer Zeichenzählung und dem Senden-Button" width="400" height="340" loading="lazy" /></figure>
 
 Die Nachricht enthält deinen Text, nicht die Adresse des Raums und keine Namen. Der Titel fasst bis zu 200 Zeichen, die Details bis zu 2.000.
 

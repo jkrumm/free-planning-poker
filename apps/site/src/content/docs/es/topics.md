@@ -23,7 +23,7 @@ La cola es el panel **Temas**: el segundo icono a la derecha de la sala, o la te
 
 La cola admite 200 temas en espera o en estimación.
 
-<figure><img src="/docs/img/topics.webp" alt="Cinco temas en la cola: uno hecho con valor final 5, uno omitido, uno en estimación y dos en cola, con referencias de tickets" width="384" height="372" loading="lazy" /></figure>
+<figure><img src="/docs/img/topics.webp" alt="Cinco temas en la cola: uno hecho con valor final 5, uno omitido, uno en estimación y dos en cola, con referencias de tickets" width="384" height="342" loading="lazy" /></figure>
 
 ## Recorrer la cola
 
