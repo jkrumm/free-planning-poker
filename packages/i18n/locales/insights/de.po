@@ -54,7 +54,7 @@ msgstr "{0, plural, one {in # Sitzung} other {in # Sitzungen}}"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Typical spread of the cards in each session, in deck positions, from {from} to {to}"
-msgstr "Typische Streuung der Karten in jeder Sitzung, in Positionen des Kartensatzes, vom {from} bis zum {to}"
+msgstr "Typische Streuung der Karten in jeder Sitzung, in Positionen des Kartensets, vom {from} bis zum {to}"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Start of a round to reveal"

@@ -36,7 +36,7 @@ Der Raum kann einen Timer von 30, 60 oder 120 Sekunden laufen lassen. Er gilt ab
 ## Den Wert entscheiden
 
 - **Alle sind sich einig:** Diese Karte ist sofort der Endwert.
-- **Die Stimmen gehen auseinander:** **Entscheiden** bietet die Karten nahe der Mitte an, und die Rundenleiste enthält jede Karte des Kartensatzes (auf dem Handy tippst du auf das Ergebnis über dem Tisch). Wähle den Wert, auf den sich das Team entscheidet.
+- **Die Stimmen gehen auseinander:** **Entscheiden** bietet die Karten nahe der Mitte an, und die Rundenleiste enthält jede Karte des Kartensets (auf dem Handy tippst du auf das Ergebnis über dem Tisch). Wähle den Wert, auf den sich das Team entscheidet.
 - **Noch nicht entschieden:** **Neu abstimmen** räumt die Karten ab und behält das Thema. Der Button verschwindet, sobald ein Wert entschieden ist.
 
 **Nächstes Thema** schließt die Runde und startet die nächste.

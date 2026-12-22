@@ -1,7 +1,8 @@
 ---
-title: "Was ist Planning Poker?"
+title: "Was ist Planning Poker (Scrum Poker)?"
+heading: "Was ist Planning Poker?"
 term: Planning Poker
-description: "Planning Poker online und am Tisch: Alle wählen verdeckt eine Karte, decken gemeinsam auf und besprechen den Abstand. So schätzt ein Team."
+description: "Definition: das Schätzverfahren, bei dem alle verdeckt wählen und gemeinsam aufdecken."
 published: 2026-11-22
 figure: split
 updated: 2026-12-22

@@ -91,7 +91,9 @@ export async function sectionPaths(
     const found = await sectionEntries(section, locale)
     const entries =
       section === 'glossary'
-        ? found.toSorted((a, b) => a.data.title.localeCompare(b.data.title, tag))
+        ? found.toSorted((a, b) =>
+            (a.data.heading ?? a.data.title).localeCompare(b.data.heading ?? b.data.title, tag),
+          )
         : found
     if (entries.length === 0) continue
     // The guides have no index: the guide's own end lists them, and /guides redirects to it (lib/redirects.ts).
@@ -118,7 +120,7 @@ export async function sectionPaths(
           const target = await visibleEntry('glossary', id, locale)
           if (target)
             related.push({
-              title: target.data.title,
+              title: target.data.heading ?? target.data.title,
               href: localePath(locale, `/glossary/${id}`),
               description: target.data.description,
             })
@@ -127,7 +129,7 @@ export async function sectionPaths(
         const guide = guideId ? await visibleEntry('guides', guideId, locale) : undefined
         if (guide)
           cluster = {
-            title: guide.data.title,
+            title: guide.data.heading ?? guide.data.title,
             href: localePath(locale, `/guides/${guide.slug}`),
             description: guide.data.description,
           }
@@ -137,7 +139,7 @@ export async function sectionPaths(
           const sibling = id === entry.slug ? undefined : await visibleEntry('guides', id, locale)
           if (sibling)
             siblings.push({
-              title: sibling.data.title,
+              title: sibling.data.heading ?? sibling.data.title,
               href: localePath(locale, `/guides/${id}`),
               description: sibling.data.description,
             })

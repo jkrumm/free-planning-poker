@@ -1,6 +1,7 @@
 ---
-title: Story Points
-description: "Story Points sind eine Einheit für den relativen Aufwand einer User Story: Sie gewichten Komplexität, Risiko und Arbeitsmenge statt Stunden."
+title: "Was sind Story Points? Erklärung"
+heading: "Story Points"
+description: "Die Einheit für relativen Aufwand: Komplexität, Risiko und Menge statt Stunden."
 published: 2026-11-22
 figure: result
 updated: 2026-12-16
@@ -19,7 +20,7 @@ Ein Team gibt einem Tippfehler in einer E-Mail 1 Point und nimmt eine fertige Ei
 
 ## Im Raum
 
-Der Standard-Kartensatz ist Fibonacci, eine Runde liefert dir also sofort Points. Hinter der Beschriftung jeder Karte steht eine Zahl, damit sich Ergebnisse und Statistiken über Kartensätze hinweg vergleichen lassen. Sobald das Team einen Wert festlegt, behält ihn die Themenliste, und du kannst ihn später korrigieren. Die Zusammenfassung der Sitzung zeigt den Endwert jedes Themas, und du kannst sie als CSV exportieren, um die Points in deinen Tracker zu übertragen.
+Das Standard-Kartenset ist Fibonacci, eine Runde liefert dir also sofort Points. Jeder Karte ist intern eine Zahl zugeordnet, damit sich Ergebnisse und Statistiken über Kartensets hinweg vergleichen lassen. Sobald das Team einen Wert festlegt, behält ihn die Themenliste, und du kannst ihn später korrigieren. Die Zusammenfassung der Sitzung zeigt den Endwert jedes Themas, und du kannst sie als CSV exportieren, um die Points in deinen Tracker zu übertragen.
 
 ## Quellen
 

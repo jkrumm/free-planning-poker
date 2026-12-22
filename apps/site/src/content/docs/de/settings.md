@@ -1,6 +1,6 @@
 ---
 title: "Einstellungen"
-description: "Kartensätze, automatisches Aufdecken, Timer und Reaktionen für den Raum; Name, Töne und Ansicht für dich."
+description: "Kartensets, automatisches Aufdecken, Timer und Reaktionen für den Raum; Name, Töne und Ansicht für dich."
 published: 2026-12-07
 order: 11
 feature: settings
@@ -13,7 +13,7 @@ questions:
 
 Der Zahnrad-Button öffnet die Einstellungen: das letzte Symbol rechts im Raum, oder drücke S. Auf dem Handy steht er im Menü unten rechts (die drei Punkte); während der Raum verbindet oder gesperrt ist, sitzt er in der oberen Leiste. Du kannst sie mitten in der Runde ändern.
 
-<figure><img src="/docs/img/settings.webp" alt="Die Einstellungen neben dem Tisch in drei Gruppen: dieser Raum mit Kartensatz und automatischem Aufdecken, dein Profil mit deinem Namen, dieses Gerät mit Tönen" width="1280" height="800" loading="lazy" /></figure>
+<figure><img src="/docs/img/settings.webp" alt="Die Einstellungen neben dem Tisch in drei Gruppen: dieser Raum mit Kartenset und automatischem Aufdecken, dein Profil mit deinem Namen, dieses Gerät mit Tönen" width="1280" height="800" loading="lazy" /></figure>
 
 Die Einstellungen stehen in drei Gruppen. Jede beginnt mit dem, was du oft brauchst; der Rest ist einen Schritt weiter, für den Raum hinter **Timer, Sperre, Adresse und mehr** und für dein Gerät hinter **Farben, Sprache und mehr**.
 
@@ -21,16 +21,16 @@ Die Einstellungen stehen in drei Gruppen. Jede beginnt mit dem, was du oft brauc
 
 | Einstellung | Auswahl |
 |-|-|
-| Kartensatz | Fibonacci (Standard), modifizierte Fibonacci, T-Shirt-Größen, Zweierpotenzen, Früchte, Tiere oder dein eigener |
+| Kartenset | Fibonacci (Standard), modifizierte Fibonacci, T-Shirt-Größen, Zweierpotenzen, Früchte, Tiere oder dein eigener |
 | Automatisch aufdecken, wenn alle abgestimmt haben | Standardmäßig aus; wartet 0, 1, 3, 5 oder 10 Sekunden |
 | Rundentimer | Aus, 30, 60 oder 120 Sekunden, ab der nächsten Runde |
 | Reaktionen | Ob Spieler Emojis werfen dürfen |
 
-Ein neuer Kartensatz gilt nur dann für die offene Runde, wenn noch keine Karte liegt; sonst steht in den Einstellungen unter dem Kartensatz „Gilt ab der nächsten Runde.“.
+Ein neues Kartenset gilt nur dann für die offene Runde, wenn noch keine Karte liegt; sonst steht in den Einstellungen unter dem Kartenset „Gilt ab der nächsten Runde.“.
 
-Jeder Kartensatz hat außerdem `?` (ich kann das nicht schätzen) und die Pausenkarte.
+Jedes Kartenset hat außerdem `?` (ich kann das nicht schätzen) und die Pausenkarte.
 
-Ein eigener Kartensatz hat bis zu 20 Karten, getrennt durch Leerzeichen oder Kommas. Jede Karte ist eine Zahl oder ein Name mit bis zu 8 Zeichen und seiner Zahl, etwa `S=2`. Die Zahl ist das, was die Statistik vergleicht.
+Ein eigenes Kartenset hat bis zu 20 Karten, getrennt durch Leerzeichen oder Kommas. Jede Karte ist eine Zahl oder ein Name mit bis zu 8 Zeichen und seiner Zahl, etwa `S=2`. Die Zahl ist das, was die Statistik vergleicht.
 
 ## Dein Profil
 

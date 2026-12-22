@@ -1,6 +1,7 @@
 ---
-title: Velocity
-description: "Velocity ist die Arbeit, die ein Team in einem Sprint abschließt, meist in Story Points. Sie dient der Prognose, nicht der Bewertung."
+title: "Velocity in Scrum berechnen"
+heading: "Velocity"
+description: "Bedeutung, Rechenbeispiel und warum Teams sie nicht vergleichen sollten."
 published: 2026-11-22
 figure: result
 updated: 2026-12-16
@@ -19,7 +20,7 @@ Ein Team schließt 18, 26 und 19 Points ab. Der Durchschnitt ist 21, eine sinnvo
 
 ## Im Raum
 
-Free Planning Poker berechnet keine Velocity, weil es nicht weiß, welche Stories fertig wurden. Es liefert dir die Eingabe: den Endwert jedes Themas, aufgelistet in der Zusammenfassung der Sitzung und als CSV exportierbar, sodass du die fertigen in deinem Tracker addieren kannst. Die Auswertung zeigt, wie das Schätzen selbst läuft, etwa die Runden pro Sitzung und den Anteil der Runden mit Einigkeit.
+Free Planning Poker berechnet keine Velocity, weil es nicht weiß, welche Storys fertig wurden. Es liefert dir die Eingabe: den Endwert jedes Themas, aufgelistet in der Zusammenfassung der Sitzung und als CSV exportierbar, sodass du die fertigen in deinem Tracker addieren kannst. Die Auswertung zeigt, wie das Schätzen selbst läuft, etwa die Runden pro Sitzung und den Anteil der Runden mit Einigkeit.
 
 ## Quellen
 

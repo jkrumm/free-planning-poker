@@ -47,7 +47,7 @@ const guideCards: LinkCard[] = [
 // The index of a section: a glossary's terms as cards; the comparisons are one row per tool (components/comparison-index.astro). The guides have none.
 const glossaryCards: LinkCard[] = entries.map((item) => ({
   href: localePath(locale, `/glossary/${item.slug}`),
-  title: item.data.title,
+  title: item.data.heading ?? item.data.title,
   description: item.data.description,
   eyebrow: item.data.draft ? strings.article.draft : undefined,
 }))
@@ -57,7 +57,7 @@ const relatedList = vs && entry ? await relatedPosts({ section: 'vs', id: entry.
 // A term leads up to the glossary on every build; a draft's beta copy shows the trail too, and its BreadcrumbList is left out with the page (base.astro).
 const trail =
   section === 'glossary' && entry
-    ? breadcrumbs(Astro.url.pathname, entry.data.title, strings, locale).map((crumb, index, all) => ({
+    ? breadcrumbs(Astro.url.pathname, entry.data.heading ?? entry.data.title, strings, locale).map((crumb, index, all) => ({
         label: crumb.name,
         href: crumb.path,
         current: index === all.length - 1,
@@ -71,7 +71,7 @@ const readBody = [entry?.body ?? '', ...(vs?.facts.flatMap((fact) => [fact.claim
     <Base title={entry.data.title} description={entry.data.description} draft={entry.data.draft} locale={locale} article framed>
       <Article
         slot="structured-data"
-        headline={entry.data.title}
+        headline={entry.data.heading ?? entry.data.title}
         description={entry.data.description}
         published={entry.data.published}
         updated={entry.data.updated}
@@ -79,14 +79,14 @@ const readBody = [entry?.body ?? '', ...(vs?.facts.flatMap((fact) => [fact.claim
       {section === 'glossary' && (
         <DefinedTerm
           slot="structured-data"
-          name={(entry.data as GlossaryData).term ?? entry.data.title}
+          name={(entry.data as GlossaryData).term ?? entry.data.heading ?? entry.data.title}
           description={entry.data.description}
           path={localePath(locale, `/glossary/${entry.slug}`)}
           setPath={localePath(locale, '/glossary')}
         />
       )}
       <ArticleFrame
-        title={entry.data.title}
+        title={entry.data.heading ?? entry.data.title}
         lead={section === 'glossary' ? undefined : entry.data.description}
         published={entry.data.published}
         updated={vs && entry.data.updated && isoDay(entry.data.updated) === isoDay(vs.checked) ? undefined : entry.data.updated}
@@ -130,7 +130,7 @@ const readBody = [entry?.body ?? '', ...(vs?.facts.flatMap((fact) => [fact.claim
         description={glossaryIndex.description}
         path={localePath(locale, '/glossary')}
         terms={entries.map((item) => ({
-          name: (item.data as GlossaryData).term ?? item.data.title,
+          name: (item.data as GlossaryData).term ?? item.data.heading ?? item.data.title,
           description: item.data.description,
           path: localePath(locale, `/glossary/${item.slug}`),
         }))}

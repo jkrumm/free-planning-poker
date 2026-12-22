@@ -13,7 +13,7 @@ msgstr "T-Shirt-Größen"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Deck"
-msgstr "Kartensatz"
+msgstr "Kartenset"
 
 #: ../../apps/room/src/features/settings/profile-settings.tsx
 msgid "Name"
@@ -73,7 +73,7 @@ msgstr "{count, plural, one {# Sekunde} other {# Sekunden}}"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Separate cards with spaces or commas. Every deck also offers “?” and the break card."
-msgstr "Karten mit Leerzeichen oder Kommas trennen. Jeder Kartensatz hat außerdem „?“ und die Pausenkarte."
+msgstr "Karten mit Leerzeichen oder Kommas trennen. Jedes Kartenset hat außerdem „?“ und die Pausenkarte."
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "A short tick when your card lands. Not on iPhone."
@@ -150,7 +150,7 @@ msgstr "„{entry}“ geht nicht als Karte. Nimm eine Zahl oder einen Namen mit 
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "A deck holds at most {max} cards. Remove some."
-msgstr "Ein Kartensatz hat höchstens {max} Karten. Entferne einige."
+msgstr "Ein Kartenset hat höchstens {max} Karten. Entferne einige."
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Modified Fibonacci"

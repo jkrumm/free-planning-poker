@@ -1,6 +1,7 @@
 ---
-title: "PlanITpoker-Alternative: Free Planning Poker im Vergleich"
-description: "PlanITpoker ist für 7 Teilnehmer kostenlos, mehr kosten 20 $ im Monat. Free Planning Poker bietet 30 Spielern kostenlos Platz. Alle Angaben mit datierter Quelle."
+title: "PlanITpoker-Alternative: Free Planning Poker"
+heading: "PlanITpoker und Free Planning Poker im Vergleich"
+description: "Grenzen, Konto, Cookies und Preise von PlanITpoker, mit Quelle und Lesedatum."
 published: 2026-11-22
 updated: 2026-12-22
 draft: false
@@ -46,7 +47,7 @@ facts:
     read: 2026-12-09
     ahead: them
     ours: "Eine eingefügte Liste oder der CSV-Export eines Trackers füllt die Themen-Warteschlange."
-  - topic: "Kartensätze"
+  - topic: "Kartensets"
     claim: "„Multiple decks for estimation“ im kostenlosen Tarif."
     source: "https://planitpoker.com/pricing/"
     read: 2026-12-09

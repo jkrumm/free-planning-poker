@@ -23,7 +23,7 @@ const rendered = entry ? await render(entry) : undefined
 // Newest first, a row per post: its title, the one claim it makes (the description) and its day, no picture; a draft says so (beta only).
 const posts = entries.map((item) => ({
   href: localePath(locale, `/blog/${item.slug}`),
-  title: item.data.title,
+  title: item.data.heading ?? item.data.title,
   description: item.data.description,
   date: item.data.published,
   tags: item.data.draft ? [strings.article.draft] : undefined,

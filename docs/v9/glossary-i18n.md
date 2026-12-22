@@ -7,14 +7,16 @@ Address: German `du`, Spanish `tú` (neutral, no `vosotros`), French `vous`, Chi
 |en|de|es|fr|zh-Hans|pt-BR|note|
 |-|-|-|-|-|-|-|
 |planning poker|Planning Poker|planning poker|planning poker|计划扑克|planning poker|es, fr, pt-BR keep the English name; "Free Planning Poker" is a product name and stays|
-|story points|Story Points|puntos de historia|story points|故事点|story points|French and Brazilian teams say it in English|
+|story points|Story Points|puntos de historia|story points|故事点|story points|German, French and Brazilian teams say it in English|
+|story|Story, plural Storys|historia|story|故事|história|what articles call the estimated item|
+|T-shirt sizes|T-Shirt-Größen|tallas de camiseta|tailles de T-shirt|T 恤尺码|tamanhos de camiseta|German adds "T-Shirt Sizing" as the method's name in the glossary page's title|
 |room|Raum|sala|salle|房间|sala||
 |table|Tisch|mesa|table|牌桌|mesa|the people seated, and the drawing of them|
 |seat|Platz|asiento|place|座位|lugar||
 |player|Spieler|jugador|joueur|玩家|jogador|a seat that votes|
 |spectator|Zuschauer|espectador|spectateur|观众|espectador||
 |card|Karte|carta|carte|牌|carta||
-|deck|Kartensatz|baraja|jeu de cartes|牌组|baralho|German never says "Deck" in a sentence|
+|deck|Kartenset|baraja|jeu de cartes|牌组|baralho|German never says "Deck" in a sentence; "das Kartenset", not "Kartensatz"|
 |round|Runde|ronda|tour|轮|rodada||
 |topic|Thema|tema|sujet|议题|tópico|what is estimated; never "ticket" or "issue"|
 |queue|Warteschlange|cola|file|队列|fila|the topics waiting|
@@ -24,7 +26,7 @@ Address: German `du`, Spanish `tú` (neutral, no `vosotros`), French `vous`, Chi
 |final value|Endwert|valor final|valeur finale|最终值|valor final||
 |decide (set the final value)|entscheiden|decidir|décider|决定|decidir|the outcome is the final value; never "settle" or "estimate"|
 |spread|Streuung|dispersión|écart|跨度|dispersão|the distance between the lowest and the highest card|
-|consensus|Einigkeit|consenso|consensus|共识, 一致|consenso||
+|consensus|Einigkeit|consenso|consensus|共识, 一致|consenso|German search titles also say "Konsens" (the glossary page: "Einigkeit (Konsens)")|
 |split (no consensus)|uneinig|sin acuerdo|désaccord|分歧|divididos||
 |median, average, most common|Median, Durchschnitt, am häufigsten|mediana, media, más repetida|médiane, moyenne, la plus jouée|中位数, 平均值, 最多人选|mediana, média, mais votada||
 |abstain|Enthaltung|abstención|abstention|弃权|abstenção|the "?" card|

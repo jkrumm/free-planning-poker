@@ -30,11 +30,11 @@ const ordered: { slug: string; data: { title: string } }[] =
     : section === 'guides'
       ? (await sectionEntries('guides', locale)).toSorted((a, b) => rank(a.slug) - rank(b.slug))
       : section === 'glossary'
-        ? (await sectionEntries('glossary', locale)).toSorted((a, b) => a.data.title.localeCompare(b.data.title, tag))
+        ? (await sectionEntries('glossary', locale)).toSorted((a, b) => (a.data.heading ?? a.data.title).localeCompare(b.data.heading ?? b.data.title, tag))
         : await sectionEntries(section, locale)
 const links = ordered.map((entry) => {
   const href = localePath(locale, `/${section}/${entry.slug}`)
-  return { href, label: entry.data.title, current: href === current }
+  return { href, label: entry.data.heading ?? entry.data.title, current: href === current }
 })
 if (section === 'guides') {
   // A language without the pillar links the English one, under its English title.

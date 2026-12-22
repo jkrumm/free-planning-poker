@@ -1,6 +1,7 @@
 ---
-title: "Parabol-Alternative: Free Planning Poker im Vergleich"
-description: "Parabol ist eine Meeting-Suite mit Jira-, GitHub- und GitLab-Sync, kostenlos für 2 Teams. Free Planning Poker ist ein Raum ohne Konto. Mit datierten Quellen."
+title: "Parabol-Alternative: Free Planning Poker"
+heading: "Parabol und Free Planning Poker im Vergleich"
+description: "Grenzen, Konto, Cookies und Preise von Parabol, mit Quelle und Lesedatum."
 published: 2026-11-22
 updated: 2026-12-22
 draft: false

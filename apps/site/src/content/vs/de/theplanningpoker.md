@@ -1,6 +1,7 @@
 ---
 title: "Alternative zu The Planning Poker: Free Planning Poker"
-description: "The Planning Poker ist kostenlos, ohne Konto, für 30 Personen und vergibt Titel. Free Planning Poker ist Open Source und setzt kein Cookie. Mit Quellen."
+heading: "The Planning Poker und Free Planning Poker im Vergleich"
+description: "Grenzen, Konto, Cookies von The Planning Poker, mit Quelle und Lesedatum."
 published: 2026-12-11
 updated: 2026-12-22
 draft: false

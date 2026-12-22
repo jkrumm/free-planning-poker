@@ -19,7 +19,7 @@ export const getStaticPaths = (async () => {
 export const GET: APIRoute = ({ props }) => {
   const { section, entry } = props as { section: Section; entry: SectionEntry<Section> }
   const body = twinMarkdown({
-    title: entry.data.title,
+    title: entry.data.heading ?? entry.data.title,
     address: `${siteOrigin}/${section}/${entry.id}`,
     updated: entry.data.updated ?? entry.data.published,
     body:

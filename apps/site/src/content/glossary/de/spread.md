@@ -1,6 +1,7 @@
 ---
-title: Streuung
-description: "Die Streuung ist der Abstand zwischen der niedrigsten und der höchsten Karte einer Runde und das Nützlichste, was Planning Poker liefert."
+title: "Streuung der Schätzungen"
+heading: "Streuung"
+description: "Was der Abstand zwischen niedrigster und höchster Karte verrät."
 published: 2026-11-22
 figure: split
 updated: 2026-12-16
@@ -19,7 +20,7 @@ Vier Developer schätzen eine Änderung am Rechnungslayout und spielen 2, 3, 3 u
 
 ## Im Raum
 
-Die Ergebniskarte zählt die Stimmen pro Karte, markiert die niedrigste und die höchste und zeigt, wer sie gespielt hat. Bei einem Zahlen-Kartensatz steht daneben in der Tischmitte der Durchschnitt. Die Zusammenfassung der Sitzung listet die Streuung jedes Themas auf, von der niedrigsten bis zur höchsten Karte. Die Auswertung zeigt die typische Streuung des Raums, also den typischen Abstand zwischen beiden Enden, gezählt in Positionen des Kartensatzes, damit sich T-Shirt-Größen mit Zahlen vergleichen lassen.
+Die Ergebniskarte zählt die Stimmen pro Karte, markiert die niedrigste und die höchste und zeigt, wer sie gespielt hat. Bei einem Zahlen-Kartenset steht daneben in der Tischmitte der Durchschnitt. Die Zusammenfassung der Sitzung listet die Streuung jedes Themas auf, von der niedrigsten bis zur höchsten Karte. Die Auswertung zeigt die typische Streuung des Raums, also den typischen Abstand zwischen beiden Enden, gezählt in Positionen des Kartensets, damit sich T-Shirt-Größen mit Zahlen vergleichen lassen.
 
 ## Quellen
 
