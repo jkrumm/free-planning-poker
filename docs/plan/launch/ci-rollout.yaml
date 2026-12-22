@@ -1,0 +1,14 @@
+title: "After each rollout of the beta somebody plays a round: the deploy waits for the new version and runs the short journey over a real socket"
+kind: chore
+seat: {role: light, moveUp: true}
+repo: free-planning-poker
+after: [ln-verify-v9]
+facts:
+  why: "deploy-next.yml ends with the rollout, and verify-next asks for /api/health and three pages. A broken socket would stay green. make e2e-beta plays a round in 7 s, and no workflow calls it."
+  what: ".github/workflows/deploy-next.yml, Makefile (e2e-beta), e2e/AGENTS.md."
+  change: "After the rollout the workflow waits until `/api/version` names the commit, at most three minutes, then runs `make e2e-beta`. Its rooms use a fixed prefix."
+  acceptance: |-
+    - A run on master shows the version wait and the journey; quote its id.
+    - A dispatch run against a wrong commit fails with the version it saw.
+    - `make check-fast` passes.
+  not: "A journey on production, which would leave a trace in the statistics (v9-cutover-runbook)."

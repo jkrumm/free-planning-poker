@@ -1,0 +1,13 @@
+title: "The room's render tests prove wiring, not rules: four files thinned, a third of the unit time gone"
+kind: chore
+seat: {role: lead, moveUp: true}
+repo: free-planning-poker
+after: [ci-check]
+facts:
+  why: "233 render tests take 71 of the unit tier's 97 summed seconds, and some repeat what room-core's tests prove in milliseconds."
+  what: "apps/room tests of round-timer, round-keys-commands, topics-import and settings; packages/room-core tests where a rule has none."
+  change: "Per wiring one render test stays. For each removed one the commit names the lower test that holds the rule, or adds it first."
+  acceptance: |-
+    - Summed render time of the room under 45 s in CI, before and after in the pull request.
+    - No rule loses its only test: a table in the pull request, removed test beside holding test.
+    - `make check` passes.
