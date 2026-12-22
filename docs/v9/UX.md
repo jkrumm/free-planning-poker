@@ -185,7 +185,7 @@ Not at launch, in the order they are likely to come:
 - languages beyond the six of 9.0.0, Japanese and Korean first in line, chosen by the browser languages Umami records
 - an AI seat
 
-Dropped on 2026-12-22: the owner's silent observer seat for support. A seat nobody can see contradicts a room where everybody sees who is there.
+Off the public roadmap since 2026-12-22, and still a plan until the owner drops it: his silent observer seat for support, which needs a line in the privacy page before it exists. Against it: a seat nobody can see contradicts a room where everybody sees who is there.
 
 None of these changes a table or the protocol when it arrives: the topic already carries its tracker reference, every result already leaves the room in one shape, and every command already names its activity (`ARCHITECTURE.md`, "Built for what comes next").
 
