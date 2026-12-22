@@ -419,13 +419,15 @@ const SHOTS: readonly Case[] = [
     .filter(
       (name) =>
         ROUND_READY[name]?.press === undefined &&
-        !['keys', 'decide-other', 'spectating'].includes(name),
+        !['keys', 'decide-other', 'spectating', 'second-revealed'].includes(name),
     )
     .flatMap((name) =>
       ([360, 1280] as const).flatMap((width) =>
         THEMES.map((theme) => shot(`round--${name}`, width, theme, 'en')),
       ),
     ),
+  /** The round before in the result card's foot: once, for a phone says it in the sheet and the set is full. */
+  shot('round--second-revealed', 1280, 'light', 'en'),
   /** A spectator's "Play" where the cards would be: one theme a width, as the pull request's set is full. */
   ...([360, 1280] as const).map((width) => shot('round--spectating', width, 'light', 'en')),
   ...['new-creating', 'new-failed', 'not-found'].map((name) =>
