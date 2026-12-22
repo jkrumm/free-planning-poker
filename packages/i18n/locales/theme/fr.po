@@ -21,4 +21,4 @@ msgstr "Sombre"
 
 #: ../../apps/room/src/features/theme/theme-section.tsx
 msgid "Colour scheme"
-msgstr "Palette"
+msgstr "Thème"

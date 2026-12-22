@@ -137,7 +137,7 @@ export const landingFr: LandingWords = {
     nearNext: 'Décidez d’une carte, ou revotez.',
     split: 'Pas encore d’accord.',
     splitNext:
-      'La carte la plus basse et la plus haute s’expliquent d’abord, puis tout le monde revote.',
+      'Les votes le plus bas et le plus haut s’expliquent d’abord, puis tout le monde revote.',
     noEstimate: 'Pas d’estimation à ce tour.',
     talkNext: 'On en discute, puis on revote.',
   },
@@ -178,7 +178,7 @@ export const landingFr: LandingWords = {
     },
     spectators: {
       title: 'Spectateurs',
-      text: 'Suivez sans carte. Votez en un clic.',
+      text: 'Suivez sans carte. Rejoignez le vote en un clic.',
     },
     timer: {
       title: 'Minuteur et révélation automatique',

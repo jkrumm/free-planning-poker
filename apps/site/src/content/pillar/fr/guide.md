@@ -30,7 +30,7 @@ James Grenning raconte [ses débuts](https://wingman-sw.com/articles/planning-po
 
 Son jeu comptait les valeurs 1, 2, 3, 5, 7 et 10 jours, plus l’infini pour une story trop grosse à estimer. Le but : faire participer toute l’équipe. Grenning rapporte que la plupart des stories prenaient alors une minute environ, au lieu de 10 à 30.
 
-Mike Cohn l’a popularisée avec [Agile Estimating and Planning](https://www.mountaingoatsoftware.com/books/agile-estimating-and-planning), paru en 2005. [Wikipédia](https://en.wikipedia.org/wiki/Planning_poker) décrit le planning poker comme une variante de la méthode Wideband Delphi.
+Mike Cohn l’a popularisé avec [Agile Estimating and Planning](https://www.mountaingoatsoftware.com/books/agile-estimating-and-planning), paru en 2005. [Wikipédia](https://en.wikipedia.org/wiki/Planning_poker) décrit le planning poker comme une variante de la méthode Wideband Delphi.
 ## Un tour de planning poker, pas à pas
 
 Une personne mène la séance. Le product owner apporte les éléments et répond aux questions. Ceux qui feront le travail estiment.
@@ -80,7 +80,7 @@ Un exemple de références pour le jeu par défaut. Écrivez les vôtres avec de
 | 3 | Des étapes claires, mais un vrai travail ou un peu de soin |
 | 5 | Des questions ouvertes sur la façon de faire |
 | 8 | Un gros morceau, avec de l’incertitude ou du risque |
-| 13 | Si gros ou flou qu’il vaut un découpage |
+| 13 | Si gros ou flou qu’il mérite d’être découpé |
 | 21 | Trop gros à planifier : à découper avant un sprint |
 
 Une date sort tout de même des points, par la vélocité : les points que l’équipe termine en un sprint. Divisez les points restants par la vélocité des derniers sprints. Vous obtenez le nombre de sprints restants, à donner de préférence en fourchette. Les heures restent utiles quand [de l’argent ou une date ferme en dépendent](https://www.atlassian.com/agile/project-management/estimation), comme un contrat client ou un lancement.

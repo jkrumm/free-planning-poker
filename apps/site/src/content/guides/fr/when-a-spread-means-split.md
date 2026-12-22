@@ -24,7 +24,7 @@ Quand une équipe doit-elle découper une story au lieu de la [revoter](/glossar
 Après le retournement, les cartes restent face visible à leur place, et une ligne de résumé indique laquelle des trois situations s’est produite :
 
 - **[Consensus](/glossary/consensus).** Toutes les cartes sont identiques. Cette valeur devient aussitôt la valeur finale du sujet, et la salle fête cela.
-- **Quasi-consensus.** Les cartes occupent seulement des positions voisines du jeu.
+- **Presque d’accord.** Les cartes occupent seulement des positions voisines du jeu.
 - **Désaccord.** Les cartes sont plus éloignées. La ligne indique « Désaccord : de 3 à 13 », et la carte Résultat nomme la place la plus basse et la plus haute : « Vote le plus bas : Anna ; le plus haut : Ben. »
 
 La distance se mesure en positions dans le jeu, les règles valent donc aussi bien pour les [tailles de T-shirt](/glossary/t-shirt-sizing) que pour les nombres. Avec un jeu de nombres, le milieu de la table affiche la moyenne. La carte Résultat compte les votes par carte, marque la plus basse et la plus haute et liste qui a joué quoi.
