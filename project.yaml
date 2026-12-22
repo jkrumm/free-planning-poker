@@ -13,7 +13,7 @@ deploy:
 plan: { filing: merge }
 ship:
   - { via: pr } # master branch protection requires a PR and the check `ci`, see AGENTS.md §Deploy
-# A lead runs check-fast before each push; CI's `check` job runs `make check` on the pull request head (hosted runners: the repo is public).
+# A lead runs check-fast before each push; CI's `check` job runs `make check` on the pull request head, less the parts its lanes do not reach (hosted runners: the repo is public).
 checks: { fast: make check-fast, full: make check, ci: true }
 budgets:
   fast: 80s # docs/development.md Budgets: 45 ms per unit test warm on the mini, here at 1,700 tests; raise it with the suite

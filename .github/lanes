@@ -4,8 +4,9 @@
 every: .github bun.lock package.json bunfig.toml tsconfig.base.json
 # i18n: no job of its own; the check job runs the planted message tests only where it changed.
 i18n: packages/i18n
-# app: the core, the API, the client, the table, the room app, the end-to-end suite that drives them and the budget scripts.
-app: apps/site/public/favicon.svg scripts/budgets packages/room-core packages/room-client packages/table packages/telemetry packages/test-kit packages/i18n apps/api apps/room e2e deploy .dockerignore
+# app: the core, the API, the client, the table, the room app, the end-to-end suite that drives them, the budget scripts and the
+# Makefile, which holds how each of them is tested.
+app: apps/site/public/favicon.svg scripts/budgets packages/room-core packages/room-client packages/table packages/telemetry packages/test-kit packages/i18n apps/api apps/room e2e deploy .dockerignore Makefile
 # site: the marketing site, its content, the changelog that /roadmap reads at build time, and the packages its pages are
 # built from (the landing page's tables and their words), because the site's budgets are measured on them; project.yaml
 # and the Makefile, because the site reads the one and is built, tested and deployed by the other, and deploy-site.yml
