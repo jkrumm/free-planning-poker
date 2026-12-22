@@ -1,18 +1,18 @@
 ---
-title: "Como estimar uma história que você não entende"
-description: "Ainda não: um número faz uma história confusa parecer pronta. Nomeie o desconhecido, quebre-a ou faça um spike e vote no que aprendeu."
+title: 'Como estimar uma história que você não entende'
+description: 'Ainda não: um número faz uma história confusa parecer pronta. Nomeie o desconhecido, quebre-a ou faça um spike e vote no que aprendeu.'
 published: 2026-12-19
 updated: 2026-12-22
 figure: split
 questions:
-  - question: "A carta ? não é só um jeito de fugir da estimativa?"
-    answer: "Só se nada vier depois. A carta abre uma pergunta que alguém responde, e a votação volta quando ela for respondida."
-  - question: "Dá para colocar um spike no sprint?"
-    answer: "Sim, como um orçamento de horas com uma pergunta e um entregável. Ele não leva story points e termina com uma decisão, não com código entregue."
-  - question: "E se o product owner precisar de um número hoje?"
-    answer: "Dê um tamanho aproximado e diga quanto pode variar. Não deixe que ele faça as vezes de clareza quando a história for para o próximo sprint."
-  - question: "Toda história confusa precisa de um spike?"
-    answer: "Não. A Mountain Goat Software chama o exagero de erro comum: um spike atrasa o valor, então guarde-o para incerteza excessiva."
+  - question: 'A carta ? não é só um jeito de fugir da estimativa?'
+    answer: 'Só se nada vier depois. A carta abre uma pergunta que alguém responde, e a votação volta quando ela for respondida.'
+  - question: 'Dá para colocar um spike no sprint?'
+    answer: 'Sim, como um orçamento de horas com uma pergunta e um entregável. Ele não leva story points e termina com uma decisão, não com código entregue.'
+  - question: 'E se o product owner precisar de um número hoje?'
+    answer: 'Dê um tamanho aproximado e diga quanto pode variar. Não deixe que ele faça as vezes de clareza quando a história for para o próximo sprint.'
+  - question: 'Toda história confusa precisa de um spike?'
+    answer: 'Não. A Mountain Goat Software chama o exagero de erro comum: um spike atrasa o valor, então guarde-o para incerteza excessiva.'
 ---
 
 import { SiteDataTable } from 'basalt-ui/static'
@@ -22,18 +22,51 @@ import post from '../../../data/posts/how-to-estimate-a-story-you-do-not-underst
 
 export const fmt = createFormat({ locale: 'pt-BR' })
 export const { low, high } = post.rough.cone
-export const cardNames = ["Uma carta ?","Uma carta muito grande","Cartas muito distantes"]
-export const cardSays = ["Não entendo isto o bastante para estimar.","Grande demais para estimar de forma útil agora.","O time pode estar votando em histórias diferentes."]
-export const cardNext = ["Pergunte o que falta. Se continuar em aberto, registre a dúvida e deixe a história sem estimativa.","Quebre-a, faça um spike ou espere o product owner esclarecer o escopo.","Devolva a história e quebre por causa ou por escopo."]
-export const unknowns = ["O objetivo, o escopo ou as premissas","O que significa \"pronto\"","O escopo: ela esconde vários resultados","A causa ou o tamanho: ninguém fez isso antes"]
-export const unknownFix = ["Peça ao product owner que decida, ou refine a história.","Pergunte o que precisa ser verdade para a história contar como concluída e escreva.","Quebre em fatias verticais.","Faça um spike com tempo limitado e depois estime a história de verdade."]
-export const spikeLabels = ["Uma pergunta","Um relógio","Um entregável"]
-export const spikeTexts = ["A única coisa que o time não sabe. Sem pergunta, é uma história sem estimativa com passos a mais.","Um número fixo de horas. Quando acaba, alguém decide, e a decisão pode ser mais horas.","Conhecimento: uma nota, um protótipo, uma recomendação ou uma medição. Não a funcionalidade entregue."]
-export const roughWhen = ["Ordenar um roadmap ou um backlog","Trabalho do próximo sprint","Incerteza comum do dia a dia"]
-export const roughFine = ["Um número grande e aproximado basta.","Esclareça a história primeiro; um número aproximado não substitui isso.","Votem e sigam. Spike é só para incerteza extrema."]
+export const cardNames = ['Uma carta ?', 'Uma carta muito grande', 'Cartas muito distantes']
+export const cardSays = [
+  'Não entendo isto o bastante para estimar.',
+  'Grande demais para estimar de forma útil agora.',
+  'O time pode estar votando em histórias diferentes.',
+]
+export const cardNext = [
+  'Pergunte o que falta. Se continuar em aberto, registre a dúvida e deixe a história sem estimativa.',
+  'Quebre-a, faça um spike ou espere o product owner esclarecer o escopo.',
+  'Devolva a história e quebre por causa ou por escopo.',
+]
+export const unknowns = [
+  'O objetivo, o escopo ou as premissas',
+  'O que significa "pronto"',
+  'O escopo: ela esconde vários resultados',
+  'A causa ou o tamanho: ninguém fez isso antes',
+]
+export const unknownFix = [
+  'Peça ao product owner que decida, ou refine a história.',
+  'Pergunte o que precisa ser verdade para a história contar como concluída e escreva.',
+  'Quebre em fatias verticais.',
+  'Faça um spike com tempo limitado e depois estime a história de verdade.',
+]
+export const spikeLabels = ['Uma pergunta', 'Um relógio', 'Um entregável']
+export const spikeTexts = [
+  'A única coisa que o time não sabe. Sem pergunta, é uma história sem estimativa com passos a mais.',
+  'Um número fixo de horas. Quando acaba, alguém decide, e a decisão pode ser mais horas.',
+  'Conhecimento: uma nota, um protótipo, uma recomendação ou uma medição. Não a funcionalidade entregue.',
+]
+export const roughWhen = [
+  'Ordenar um roadmap ou um backlog',
+  'Trabalho do próximo sprint',
+  'Incerteza comum do dia a dia',
+]
+export const roughFine = [
+  'Um número grande e aproximado basta.',
+  'Esclareça a história primeiro; um número aproximado não substitui isso.',
+  'Votem e sigam. Spike é só para incerteza extrema.',
+]
 
 <Lead>
-  Não estime ainda. Um número faz uma história confusa parecer pronta, e o plano a trata como pronta. Primeiro nomeie o que não se sabe, depois pergunte, quebre ou faça um spike. Vote quando o time imaginar o mesmo trabalho. Uma rodada de planning poker ajuda no primeiro passo: a carta ? também é um voto.
+  Não estime ainda. Um número faz uma história confusa parecer pronta, e o plano a trata como
+  pronta. Primeiro nomeie o que não se sabe, depois pergunte, quebre ou faça um spike. Vote quando o
+  time imaginar o mesmo trabalho. Uma rodada de planning poker ajuda no primeiro passo: a carta ?
+  também é um voto.
 </Lead>
 
 ## Por que um número atrapalha aqui
@@ -46,9 +79,9 @@ A resposta honesta a uma história que você não entende é uma carta que diz i
   label="O que uma carta fora do comum diz numa rodada"
   locale="pt-BR"
   columns={[
-    { key: 'card', label: "Carta", rowHeader: true },
-    { key: 'says', label: "Ela diz", wrap: true },
-    { key: 'next', label: "Próximo passo", wrap: true },
+    { key: 'card', label: 'Carta', rowHeader: true },
+    { key: 'says', label: 'Ela diz', wrap: true },
+    { key: 'next', label: 'Próximo passo', wrap: true },
   ]}
   rows={post.cards.map((row, at) => ({
     card: { value: cardNames[at], href: row.url },
@@ -67,8 +100,8 @@ Mais detalhe raramente resolve. O veredito da TeamRetro é direto: você ganha u
   label="O que não se sabe e o que fazer"
   locale="pt-BR"
   columns={[
-    { key: 'unknown', label: "O que não se sabe", rowHeader: true, wrap: true },
-    { key: 'fix', label: "O que fazer", wrap: true },
+    { key: 'unknown', label: 'O que não se sabe', rowHeader: true, wrap: true },
+    { key: 'fix', label: 'O que fazer', wrap: true },
   ]}
   rows={post.unknowns.map((row, at) => ({
     unknown: { value: unknowns[at], href: row.url },
@@ -112,8 +145,8 @@ Cuide também da margem. McConnell escreve que uma primeira estimativa pode erra
   label="Quando um número aproximado basta"
   locale="pt-BR"
   columns={[
-    { key: 'when', label: "Quando", rowHeader: true, wrap: true },
-    { key: 'fine', label: "O que fazer", wrap: true },
+    { key: 'when', label: 'Quando', rowHeader: true, wrap: true },
+    { key: 'fine', label: 'O que fazer', wrap: true },
   ]}
   rows={post.rough.rows.map((row, at) => ({
     when: { value: roughWhen[at], href: row.url },

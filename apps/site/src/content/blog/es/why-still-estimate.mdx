@@ -1,18 +1,18 @@
 ---
-title: "¿Para qué seguir estimando?"
-description: "Una estimación vale por la conversación que obliga a tener, no por el número: voto a ciegas por historia y cinco minutos para la mayor dispersión."
+title: '¿Para qué seguir estimando?'
+description: 'Una estimación vale por la conversación que obliga a tener, no por el número: voto a ciegas por historia y cinco minutos para la mayor dispersión.'
 published: 2026-12-19
 updated: 2026-12-22
 figure: voting
 questions:
-  - question: "¿No acaba la estimación convirtiéndose en una fecha límite?"
-    answer: "Puede pasar, y ese es el daño que señala #NoEstimates. Que el número se quede en el equipo, no lo sumes nunca hasta una fecha y trata el desacuerdo como el resultado."
-  - question: "¿Por qué no contar tickets?"
-    answer: "Para una fecha, cuéntalos: los estudios de arriba hallaron poca diferencia. Un recuento no muestra que dos personas imaginan un trabajo distinto, y para eso sirve una ronda."
-  - question: "¿Y si el voto de la persona con más experiencia arrastra a la sala?"
-    answer: "Por eso las cartas permanecen boca abajo. Todos se comprometen antes de ver un número, así que la primera voz no puede fijar el ancla."
-  - question: "¿Toda historia necesita una ronda?"
-    answer: "No. El trabajo que puedes terminar en uno o dos días no la necesita. Dedica los cinco minutos a una historia que nadie sepa dimensionar de un vistazo."
+  - question: '¿No acaba la estimación convirtiéndose en una fecha límite?'
+    answer: 'Puede pasar, y ese es el daño que señala #NoEstimates. Que el número se quede en el equipo, no lo sumes nunca hasta una fecha y trata el desacuerdo como el resultado.'
+  - question: '¿Por qué no contar tickets?'
+    answer: 'Para una fecha, cuéntalos: los estudios de arriba hallaron poca diferencia. Un recuento no muestra que dos personas imaginan un trabajo distinto, y para eso sirve una ronda.'
+  - question: '¿Y si el voto de la persona con más experiencia arrastra a la sala?'
+    answer: 'Por eso las cartas permanecen boca abajo. Todos se comprometen antes de ver un número, así que la primera voz no puede fijar el ancla.'
+  - question: '¿Toda historia necesita una ronda?'
+    answer: 'No. El trabajo que puedes terminar en uno o dos días no la necesita. Dedica los cinco minutos a una historia que nadie sepa dimensionar de un vistazo.'
 ---
 
 import { SiteDataTable } from 'basalt-ui/static'
@@ -26,13 +26,16 @@ export const hours = (value) => `${fmt.number(value)} h`
 export const { countVersusPoints, correlation } = post.forecast
 export const [lowAnchor, noAnchor, highAnchor] = post.anchors.rows.map((row) => row.hours)
 export const barLabels = [
-  "Les dijeron que el cliente esperaba 50 horas",
-  "No les dijeron nada",
-  "Les dijeron que el cliente esperaba 1.000 horas",
+  'Les dijeron que el cliente esperaba 50 horas',
+  'No les dijeron nada',
+  'Les dijeron que el cliente esperaba 1.000 horas',
 ]
 
 <Lead>
-  Una estimación vale por la conversación que obliga a tener, no por el número que imprime. #NoEstimates tiene razón en que un número convertido en promesa hace daño. Se equivoca al decir que un equipo deba dejar de preguntar quién ve qué. Quédate con la versión más barata: un voto a ciegas por historia y luego cinco minutos para la mayor dispersión.
+  Una estimación vale por la conversación que obliga a tener, no por el número que imprime.
+  #NoEstimates tiene razón en que un número convertido en promesa hace daño. Se equivoca al decir
+  que un equipo deba dejar de preguntar quién ve qué. Quédate con la versión más barata: un voto a
+  ciegas por historia y luego cinco minutos para la mayor dispersión.
 </Lead>
 
 ## Un número se vuelve promesa
@@ -45,8 +48,8 @@ La Guía de Scrum tampoco pide puntos. Solo dice que los desarrolladores que hac
   label="Qué dicen los críticos y la Guía de Scrum sobre las estimaciones"
   locale="es"
   columns={[
-    { key: 'who', label: "Quién", rowHeader: true },
-    { key: 'said', label: "Qué dice", wrap: true },
+    { key: 'who', label: 'Quién', rowHeader: true },
+    { key: 'said', label: 'Qué dice', wrap: true },
   ]}
   rows={post.quotes.map((row) => ({
     who: { value: row.who, href: row.url },
@@ -64,20 +67,20 @@ Lee ambos con cuidado. El primero miraba hacia atrás, con los totales finales d
   label="Dos estudios detrás de #NoEstimates"
   locale="es"
   columns={[
-    { key: 'study', label: "Estudio", rowHeader: true },
-    { key: 'found', label: "Hallazgo", wrap: true },
-    { key: 'limit', label: "Límite", wrap: true },
+    { key: 'study', label: 'Estudio', rowHeader: true },
+    { key: 'found', label: 'Hallazgo', wrap: true },
+    { key: 'limit', label: 'Límite', wrap: true },
   ]}
   rows={[
     {
       study: { value: 'Little y Verhoef', href: countVersusPoints.url },
       found: `Recuentos y puntos pronostican igual en ${countVersusPoints.projects} proyectos (razón ${fmt.number(countVersusPoints.ratio)})`,
-      limit: "Retrospectivo, con totales finales",
+      limit: 'Retrospectivo, con totales finales',
     },
     {
-      study: { value: "Tawosi y otros", href: correlation.url },
+      study: { value: 'Tawosi y otros', href: correlation.url },
       found: `Puntos y tiempo se correlacionan en ${fmt.number(correlation.spearman)} sobre ${fmt.number(correlation.issues)} incidencias`,
-      limit: "Tiempo transcurrido, proyectos de código abierto",
+      limit: 'Tiempo transcurrido, proyectos de código abierto',
     },
   ]}
 />

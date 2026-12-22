@@ -1,18 +1,18 @@
 ---
-title: "Por que ainda estimar?"
-description: "Uma estimativa vale a conversa que ela força, não o número: um voto às cegas por história e cinco minutos para a maior dispersão."
+title: 'Por que ainda estimar?'
+description: 'Uma estimativa vale a conversa que ela força, não o número: um voto às cegas por história e cinco minutos para a maior dispersão.'
 published: 2026-12-19
 updated: 2026-12-22
 figure: voting
 questions:
-  - question: "A estimativa não acaba virando um prazo?"
-    answer: "Pode virar, e é esse o dano que o #NoEstimates aponta. Deixe o número dentro do time, nunca o some até virar uma data e trate a divergência como o resultado."
-  - question: "Por que não contar tickets?"
-    answer: "Para uma data, conte: os estudos acima acharam pouca diferença. Uma contagem não mostra que duas pessoas imaginam um trabalho diferente, e é para isso que serve uma rodada."
-  - question: "E se o voto da pessoa mais experiente influenciar a sala?"
-    answer: "Por isso as cartas ficam viradas para baixo. Todos se comprometem antes de ver um número, então a primeira voz não consegue fixar a âncora."
-  - question: "Toda história precisa de uma rodada?"
-    answer: "Não. Trabalho que você termina em um ou dois dias não precisa. Gaste os cinco minutos numa história que ninguém consegue dimensionar de cara."
+  - question: 'A estimativa não acaba virando um prazo?'
+    answer: 'Pode virar, e é esse o dano que o #NoEstimates aponta. Deixe o número dentro do time, nunca o some até virar uma data e trate a divergência como o resultado.'
+  - question: 'Por que não contar tickets?'
+    answer: 'Para uma data, conte: os estudos acima acharam pouca diferença. Uma contagem não mostra que duas pessoas imaginam um trabalho diferente, e é para isso que serve uma rodada.'
+  - question: 'E se o voto da pessoa mais experiente influenciar a sala?'
+    answer: 'Por isso as cartas ficam viradas para baixo. Todos se comprometem antes de ver um número, então a primeira voz não consegue fixar a âncora.'
+  - question: 'Toda história precisa de uma rodada?'
+    answer: 'Não. Trabalho que você termina em um ou dois dias não precisa. Gaste os cinco minutos numa história que ninguém consegue dimensionar de cara.'
 ---
 
 import { SiteDataTable } from 'basalt-ui/static'
@@ -26,13 +26,16 @@ export const hours = (value) => `${fmt.number(value)} h`
 export const { countVersusPoints, correlation } = post.forecast
 export const [lowAnchor, noAnchor, highAnchor] = post.anchors.rows.map((row) => row.hours)
 export const barLabels = [
-  "Souberam que o cliente esperava 50 horas",
-  "Não souberam nada",
-  "Souberam que o cliente esperava 1.000 horas",
+  'Souberam que o cliente esperava 50 horas',
+  'Não souberam nada',
+  'Souberam que o cliente esperava 1.000 horas',
 ]
 
 <Lead>
-  Uma estimativa vale a conversa que ela força, não o número que imprime. O #NoEstimates está certo: um número transformado em promessa faz mal. Está errado ao dizer que o time deve parar de perguntar quem vê o quê. Fique com a versão mais barata: um voto às cegas por história e depois cinco minutos para a maior dispersão.
+  Uma estimativa vale a conversa que ela força, não o número que imprime. O #NoEstimates está certo:
+  um número transformado em promessa faz mal. Está errado ao dizer que o time deve parar de
+  perguntar quem vê o quê. Fique com a versão mais barata: um voto às cegas por história e depois
+  cinco minutos para a maior dispersão.
 </Lead>
 
 ## Um número vira promessa
@@ -45,8 +48,8 @@ O Guia do Scrum também não pede pontos. Ele só diz que os developers que faze
   label="O que os críticos e o Guia do Scrum dizem sobre estimativas"
   locale="pt-BR"
   columns={[
-    { key: 'who', label: "Quem", rowHeader: true },
-    { key: 'said', label: "O que diz", wrap: true },
+    { key: 'who', label: 'Quem', rowHeader: true },
+    { key: 'said', label: 'O que diz', wrap: true },
   ]}
   rows={post.quotes.map((row) => ({
     who: { value: row.who, href: row.url },
@@ -64,20 +67,20 @@ Leia os dois com cuidado. O primeiro olhou para trás, usando os totais finais d
   label="Dois estudos por trás do #NoEstimates"
   locale="pt-BR"
   columns={[
-    { key: 'study', label: "Estudo", rowHeader: true },
-    { key: 'found', label: "Achado", wrap: true },
-    { key: 'limit', label: "Limite", wrap: true },
+    { key: 'study', label: 'Estudo', rowHeader: true },
+    { key: 'found', label: 'Achado', wrap: true },
+    { key: 'limit', label: 'Limite', wrap: true },
   ]}
   rows={[
     {
       study: { value: 'Little e Verhoef', href: countVersusPoints.url },
       found: `Contagens e pontos preveem igual em ${countVersusPoints.projects} projetos (razão ${fmt.number(countVersusPoints.ratio)})`,
-      limit: "Retrospectivo, com totais finais",
+      limit: 'Retrospectivo, com totais finais',
     },
     {
-      study: { value: "Tawosi e outros", href: correlation.url },
+      study: { value: 'Tawosi e outros', href: correlation.url },
       found: `Pontos e tempo se correlacionam em ${fmt.number(correlation.spearman)} sobre ${fmt.number(correlation.issues)} issues`,
-      limit: "Tempo decorrido, projetos de código aberto",
+      limit: 'Tempo decorrido, projetos de código aberto',
     },
   ]}
 />

@@ -1,18 +1,18 @@
 ---
-title: "Pourquoi estimer encore ?"
-description: "Une estimation vaut la conversation qu’elle impose, pas son nombre : un vote à l’aveugle par story, puis cinq minutes sur le plus grand écart."
+title: 'Pourquoi estimer encore ?'
+description: 'Une estimation vaut la conversation qu’elle impose, pas son nombre : un vote à l’aveugle par story, puis cinq minutes sur le plus grand écart.'
 published: 2026-12-19
 updated: 2026-12-22
 figure: voting
 questions:
-  - question: "Une estimation ne devient-elle pas simplement une échéance ?"
-    answer: "Cela peut arriver, et c’est le tort que dénonce #NoEstimates. Gardez le nombre dans l’équipe, ne l’additionnez jamais pour en tirer une date et traitez le désaccord comme le résultat."
-  - question: "Pourquoi ne pas plutôt compter les tickets ?"
-    answer: "Pour une date, comptez-les : les études ci-dessus ont trouvé peu de différence. Un décompte ne montre pas que deux personnes imaginent un travail différent, et c’est à cela que sert un tour."
-  - question: "Et si le vote de la personne la plus expérimentée influence la salle ?"
-    answer: "C’est pour cela que les cartes restent face cachée. Chacun s’engage avant de voir un nombre, la première voix ne peut donc pas poser l’ancre."
-  - question: "Chaque story a-t-elle besoin d’un tour ?"
-    answer: "Non. Un travail faisable en un ou deux jours n’en a pas besoin. Consacrez les cinq minutes à une story que personne ne sait dimensionner d’un coup d’œil."
+  - question: 'Une estimation ne devient-elle pas simplement une échéance ?'
+    answer: 'Cela peut arriver, et c’est le tort que dénonce #NoEstimates. Gardez le nombre dans l’équipe, ne l’additionnez jamais pour en tirer une date et traitez le désaccord comme le résultat.'
+  - question: 'Pourquoi ne pas plutôt compter les tickets ?'
+    answer: 'Pour une date, comptez-les : les études ci-dessus ont trouvé peu de différence. Un décompte ne montre pas que deux personnes imaginent un travail différent, et c’est à cela que sert un tour.'
+  - question: 'Et si le vote de la personne la plus expérimentée influence la salle ?'
+    answer: 'C’est pour cela que les cartes restent face cachée. Chacun s’engage avant de voir un nombre, la première voix ne peut donc pas poser l’ancre.'
+  - question: 'Chaque story a-t-elle besoin d’un tour ?'
+    answer: 'Non. Un travail faisable en un ou deux jours n’en a pas besoin. Consacrez les cinq minutes à une story que personne ne sait dimensionner d’un coup d’œil.'
 ---
 
 import { SiteDataTable } from 'basalt-ui/static'
@@ -26,13 +26,16 @@ export const hours = (value) => `${fmt.number(value)} h`
 export const { countVersusPoints, correlation } = post.forecast
 export const [lowAnchor, noAnchor, highAnchor] = post.anchors.rows.map((row) => row.hours)
 export const barLabels = [
-  "Le client attend 50 heures, leur dit-on",
-  "On ne leur dit rien",
-  "Le client attend 1 000 heures, leur dit-on",
+  'Le client attend 50 heures, leur dit-on',
+  'On ne leur dit rien',
+  'Le client attend 1 000 heures, leur dit-on',
 ]
 
 <Lead>
-  Une estimation vaut la conversation qu’elle impose, pas le nombre qu’elle produit. #NoEstimates a raison : un nombre transformé en promesse fait du tort. Il a tort de dire qu’une équipe doit cesser de demander qui voit quoi. Gardez la version la moins coûteuse : un vote à l’aveugle par story, puis cinq minutes sur le plus grand écart.
+  Une estimation vaut la conversation qu’elle impose, pas le nombre qu’elle produit. #NoEstimates a
+  raison : un nombre transformé en promesse fait du tort. Il a tort de dire qu’une équipe doit
+  cesser de demander qui voit quoi. Gardez la version la moins coûteuse : un vote à l’aveugle par
+  story, puis cinq minutes sur le plus grand écart.
 </Lead>
 
 ## Un nombre devient une promesse
@@ -45,8 +48,8 @@ Le Guide Scrum ne demande pas non plus de points. Il dit seulement que les déve
   label="Ce que les critiques et le Guide Scrum disent des estimations"
   locale="fr"
   columns={[
-    { key: 'who', label: "Qui", rowHeader: true },
-    { key: 'said', label: "Ce qui est dit", wrap: true },
+    { key: 'who', label: 'Qui', rowHeader: true },
+    { key: 'said', label: 'Ce qui est dit', wrap: true },
   ]}
   rows={post.quotes.map((row) => ({
     who: { value: row.who, href: row.url },
@@ -64,20 +67,20 @@ Lisez les deux avec prudence. La première regardait en arrière, avec les totau
   label="Deux études derrière #NoEstimates"
   locale="fr"
   columns={[
-    { key: 'study', label: "Étude", rowHeader: true },
-    { key: 'found', label: "Résultat", wrap: true },
-    { key: 'limit', label: "Limite", wrap: true },
+    { key: 'study', label: 'Étude', rowHeader: true },
+    { key: 'found', label: 'Résultat', wrap: true },
+    { key: 'limit', label: 'Limite', wrap: true },
   ]}
   rows={[
     {
       study: { value: 'Little et Verhoef', href: countVersusPoints.url },
       found: `Décomptes et points prévoient pareil sur ${countVersusPoints.projects} projets (rapport ${fmt.number(countVersusPoints.ratio)})`,
-      limit: "Rétrospective, à partir des totaux finaux",
+      limit: 'Rétrospective, à partir des totaux finaux',
     },
     {
-      study: { value: "Tawosi et autres", href: correlation.url },
+      study: { value: 'Tawosi et autres', href: correlation.url },
       found: `Points et temps sont corrélés à ${fmt.number(correlation.spearman)} sur ${fmt.number(correlation.issues)} tickets`,
-      limit: "Temps écoulé, projets open source",
+      limit: 'Temps écoulé, projets open source',
     },
   ]}
 />

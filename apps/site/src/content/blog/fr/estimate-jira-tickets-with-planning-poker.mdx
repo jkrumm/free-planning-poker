@@ -1,16 +1,16 @@
 ---
-title: "Estimer des tickets Jira au planning poker"
-description: "Collez les tickets ou déposez le CSV dans une salle, estimez en équipe et recopiez les valeurs : une intégration n’ajoute que la réécriture."
+title: 'Estimer des tickets Jira au planning poker'
+description: 'Collez les tickets ou déposez le CSV dans une salle, estimez en équipe et recopiez les valeurs : une intégration n’ajoute que la réécriture.'
 published: 2026-12-16
 updated: 2026-12-22
 figure: voting
 questions:
-  - question: "L’estimation est-elle réécrite dans Jira ?"
-    answer: "Non. Copiez le récapitulatif en Markdown ou exportez-le en CSV et reportez vous-même les valeurs dans l’outil de suivi."
-  - question: "Quels exports puis-je déposer ?"
-    answer: "L’export CSV de Jira, Linear et Azure DevOps, et les données de vue séparées par des tabulations de GitHub Projects, en fichier CSV ou TSV de 5 Mo au plus."
-  - question: "Combien de tickets tiennent dans une salle ?"
-    answer: "La file contient 200 sujets en attente ou en cours d’estimation."
+  - question: 'L’estimation est-elle réécrite dans Jira ?'
+    answer: 'Non. Copiez le récapitulatif en Markdown ou exportez-le en CSV et reportez vous-même les valeurs dans l’outil de suivi.'
+  - question: 'Quels exports puis-je déposer ?'
+    answer: 'L’export CSV de Jira, Linear et Azure DevOps, et les données de vue séparées par des tabulations de GitHub Projects, en fichier CSV ou TSV de 5 Mo au plus.'
+  - question: 'Combien de tickets tiennent dans une salle ?'
+    answer: 'La file contient 200 sujets en attente ou en cours d’estimation.'
 ---
 
 import { SiteDataTable } from 'basalt-ui/static'
@@ -21,13 +21,16 @@ export const fmt = createFormat({ locale: 'fr' })
 export const { limits, linearCap } = post
 export const [jira, linear, github, azure] = post.trackers
 export const connects = [
-  "Jira, GitHub, Azure DevOps, Linear ; réécrit",
-  "Linear en natif, Jira via un plugin",
-  "Jira et Linear ; renvoie les valeurs",
+  'Jira, GitHub, Azure DevOps, Linear ; réécrit',
+  'Linear en natif, Jira via un plugin',
+  'Jira et Linear ; renvoie les valeurs',
 ]
 
 <Lead>
-  Pas besoin d’intégration pour estimer des tickets Jira au planning poker. Collez les lignes de tickets ou déposez l’export CSV dans une salle, estimez en équipe et recopiez les valeurs depuis le récapitulatif. Une intégration ajoute la réécriture, et pour un affinage hebdomadaire, cela fait un copier et un coller.
+  Pas besoin d’intégration pour estimer des tickets Jira au planning poker. Collez les lignes de
+  tickets ou déposez l’export CSV dans une salle, estimez en équipe et recopiez les valeurs depuis
+  le récapitulatif. Une intégration ajoute la réécriture, et pour un affinage hebdomadaire, cela
+  fait un copier et un coller.
 </Lead>
 
 ## Faire entrer les tickets
@@ -40,9 +43,9 @@ Ou déposez l’export de l’outil. La salle trouve chaque colonne par son en-t
   label="Les exports que la salle sait lire"
   locale="fr"
   columns={[
-    { key: 'tracker', label: "Outil", rowHeader: true },
-    { key: 'menu', label: "Entrée d’export" },
-    { key: 'columns', label: "Colonnes lues par la salle", wrap: true },
+    { key: 'tracker', label: 'Outil', rowHeader: true },
+    { key: 'menu', label: 'Entrée d’export' },
+    { key: 'columns', label: 'Colonnes lues par la salle', wrap: true },
   ]}
   rows={post.trackers.map((row) => ({
     tracker: row.tracker,
@@ -66,7 +69,8 @@ Menez le tour comme d’habitude : ouvrez la salle, partagez le lien, chacun ch
 L’outil de suivi garde le ticket et la salle garde la conversation à son sujet. Un 3 à côté d’un 13 signifie généralement que deux personnes imaginent un travail différent, et le découvrir est le but du tour. Fixez la valeur finale du sujet quand l’équipe est d’accord, puis passez au ticket suivant.
 
 <SiteCallout tone="neutral">
-  La clé et le lien du ticket restent sur le sujet pendant tout le tour : personne ne vote sur un titre nu. Chacun voit à quel ticket appartient le nombre.
+  La clé et le lien du ticket restent sur le sujet pendant tout le tour : personne ne vote sur un
+  titre nu. Chacun voit à quel ticket appartient le nombre.
 </SiteCallout>
 
 <Figure caption="La file.">
@@ -98,16 +102,17 @@ Le CSV s’ouvre dans un tableur, où une colonne de valeurs finales se colle d�
 La réécriture est la seule chose qui manque à cette voie. Une équipe qui estime des centaines de tickets par sprint, ou qui doit tenir un champ à jour sans intervention humaine, sera mieux servie par un outil qui réécrit. Tracez la limite à la copie elle-même : tant que coller les valeurs d’un affinage prend moins de temps que le tour, l’intégration est une chose de plus à maintenir. Quatre cents valeurs par sprint, vérifiées par un script, c’est un travail pour un logiciel. Les pages ci-dessous précisent à quoi chacun se connecte.
 
 <SiteCallout tone="warn" title="Ce qui manque à v9">
-  v9, la version décrite dans cet article, n’a aucune connexion à un outil de suivi et ne réécrit rien. La salle lit ce que vous collez ou déposez et ne renvoie rien.
+  v9, la version décrite dans cet article, n’a aucune connexion à un outil de suivi et ne réécrit
+  rien. La salle lit ce que vous collez ou déposez et ne renvoie rien.
 </SiteCallout>
 
 <SiteDataTable
   label="Les outils connectés à un outil de suivi"
   locale="fr"
   columns={[
-    { key: 'tool', label: "Outil", rowHeader: true },
-    { key: 'connects', label: "Connexion", wrap: true },
-    { key: 'page', label: "Comparatif" },
+    { key: 'tool', label: 'Outil', rowHeader: true },
+    { key: 'connects', label: 'Connexion', wrap: true },
+    { key: 'page', label: 'Comparatif' },
   ]}
   rows={post.tools.map((row, at) => ({
     tool: row.tool,

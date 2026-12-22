@@ -1,18 +1,18 @@
 ---
-title: "Warum überhaupt noch schätzen?"
-description: "Eine Schätzung ist das Gespräch wert, das sie erzwingt, nicht die Zahl: einmal pro Story verdeckt abstimmen, fünf Minuten auf die größte Streuung."
+title: 'Warum überhaupt noch schätzen?'
+description: 'Eine Schätzung ist das Gespräch wert, das sie erzwingt, nicht die Zahl: einmal pro Story verdeckt abstimmen, fünf Minuten auf die größte Streuung.'
 published: 2026-12-19
 updated: 2026-12-22
 figure: voting
 questions:
-  - question: "Wird aus einer Schätzung nicht einfach eine Deadline?"
-    answer: "Das kann passieren, und das ist der Schaden, den #NoEstimates benennt. Behaltet die Zahl im Team, addiert sie nie zu einem Termin und behandelt die Uneinigkeit als das Ergebnis."
-  - question: "Warum nicht stattdessen Tickets zählen?"
-    answer: "Für einen Termin: zählt sie, die Studien oben fanden wenig Unterschied. Eine Zählung zeigt aber nicht, dass sich zwei Leute verschiedene Arbeit vorstellen, und dafür ist eine Runde da."
-  - question: "Und wenn die Stimme der Senior-Person den Raum beeinflusst?"
-    answer: "Deshalb bleiben die Karten verdeckt. Alle legen sich fest, bevor jemand eine Zahl sieht, also kann die erste Stimme keinen Anker setzen."
-  - question: "Braucht jede Story eine Runde?"
-    answer: "Nein. Arbeit, die du in ein, zwei Tagen erledigst, braucht keine. Steckt die fünf Minuten in eine Story, die niemand auf einen Blick einschätzen kann."
+  - question: 'Wird aus einer Schätzung nicht einfach eine Deadline?'
+    answer: 'Das kann passieren, und das ist der Schaden, den #NoEstimates benennt. Behaltet die Zahl im Team, addiert sie nie zu einem Termin und behandelt die Uneinigkeit als das Ergebnis.'
+  - question: 'Warum nicht stattdessen Tickets zählen?'
+    answer: 'Für einen Termin: zählt sie, die Studien oben fanden wenig Unterschied. Eine Zählung zeigt aber nicht, dass sich zwei Leute verschiedene Arbeit vorstellen, und dafür ist eine Runde da.'
+  - question: 'Und wenn die Stimme der Senior-Person den Raum beeinflusst?'
+    answer: 'Deshalb bleiben die Karten verdeckt. Alle legen sich fest, bevor jemand eine Zahl sieht, also kann die erste Stimme keinen Anker setzen.'
+  - question: 'Braucht jede Story eine Runde?'
+    answer: 'Nein. Arbeit, die du in ein, zwei Tagen erledigst, braucht keine. Steckt die fünf Minuten in eine Story, die niemand auf einen Blick einschätzen kann.'
 ---
 
 import { SiteDataTable } from 'basalt-ui/static'
@@ -26,13 +26,16 @@ export const hours = (value) => `${fmt.number(value)} h`
 export const { countVersusPoints, correlation } = post.forecast
 export const [lowAnchor, noAnchor, highAnchor] = post.anchors.rows.map((row) => row.hours)
 export const barLabels = [
-  "Gesagt, der Kunde erwarte 50 Stunden",
-  "Nichts gesagt",
-  "Gesagt, der Kunde erwarte 1.000 Stunden",
+  'Gesagt, der Kunde erwarte 50 Stunden',
+  'Nichts gesagt',
+  'Gesagt, der Kunde erwarte 1.000 Stunden',
 ]
 
 <Lead>
-  Eine Schätzung ist das Gespräch wert, das sie erzwingt, nicht die Zahl, die sie ausgibt. #NoEstimates hat recht, dass eine Zahl, die zum Versprechen wird, schadet. Falsch ist, dass ein Team aufhören soll zu fragen, wer was sieht. Behaltet die billigste Variante: eine verdeckte Abstimmung pro Story, dann fünf Minuten auf die größte Streuung.
+  Eine Schätzung ist das Gespräch wert, das sie erzwingt, nicht die Zahl, die sie ausgibt.
+  #NoEstimates hat recht, dass eine Zahl, die zum Versprechen wird, schadet. Falsch ist, dass ein
+  Team aufhören soll zu fragen, wer was sieht. Behaltet die billigste Variante: eine verdeckte
+  Abstimmung pro Story, dann fünf Minuten auf die größte Streuung.
 </Lead>
 
 ## Aus einer Zahl wird ein Versprechen
@@ -45,8 +48,8 @@ Auch der Scrum Guide verlangt keine Punkte. Er sagt nur, dass die Entwickler, di
   label="Was die Kritiker und der Scrum Guide über Schätzungen sagen"
   locale="de"
   columns={[
-    { key: 'who', label: "Wer", rowHeader: true },
-    { key: 'said', label: "Wortlaut", wrap: true },
+    { key: 'who', label: 'Wer', rowHeader: true },
+    { key: 'said', label: 'Wortlaut', wrap: true },
   ]}
   rows={post.quotes.map((row) => ({
     who: { value: row.who, href: row.url },
@@ -64,20 +67,20 @@ Lies beide mit Vorsicht. Die erste blickte zurück und nutzte die Endsummen jede
   label="Zwei Studien hinter #NoEstimates"
   locale="de"
   columns={[
-    { key: 'study', label: "Studie", rowHeader: true },
-    { key: 'found', label: "Befund", wrap: true },
-    { key: 'limit', label: "Grenze", wrap: true },
+    { key: 'study', label: 'Studie', rowHeader: true },
+    { key: 'found', label: 'Befund', wrap: true },
+    { key: 'limit', label: 'Grenze', wrap: true },
   ]}
   rows={[
     {
       study: { value: 'Little und Verhoef', href: countVersusPoints.url },
       found: `Zählungen und Punkte sagen über ${countVersusPoints.projects} Projekte gleich gut voraus (Verhältnis ${fmt.number(countVersusPoints.ratio)})`,
-      limit: "Rückblickend, aus Endsummen",
+      limit: 'Rückblickend, aus Endsummen',
     },
     {
-      study: { value: "Tawosi und andere", href: correlation.url },
+      study: { value: 'Tawosi und andere', href: correlation.url },
       found: `Punkte und Zeit korrelieren mit ${fmt.number(correlation.spearman)} über ${fmt.number(correlation.issues)} Issues`,
-      limit: "Verstrichene Zeit, Open-Source-Projekte",
+      limit: 'Verstrichene Zeit, Open-Source-Projekte',
     },
   ]}
 />

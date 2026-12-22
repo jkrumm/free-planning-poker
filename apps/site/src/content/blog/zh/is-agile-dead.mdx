@@ -1,16 +1,16 @@
 ---
-title: "敏捷已死吗？"
-description: "标签疲了，仪式在褪色，但小批量、快速反馈和一起估大小没有过时：保留那场能发现隐藏工作的对话。"
+title: '敏捷已死吗？'
+description: '标签疲了，仪式在褪色，但小批量、快速反馈和一起估大小没有过时：保留那场能发现隐藏工作的对话。'
 published: 2026-12-19
 updated: 2026-12-22
 figure: split
 questions:
-  - question: "计划扑克不就是个 Scrum 仪式吗？"
-    answer: "不是。James Grenning 在 2002 年为发布规划描述了它。它只需要一个故事和几张牌，不需要冲刺或角色。"
-  - question: "如果每个故事都很小，为什么还要估算？"
-    answer: "也许不需要。一轮投票的时间值得花在还不够小、或没人能一眼估出大小的故事上。"
-  - question: "一个小实验够吗？"
-    answer: "不够。它展示了一个机制（被遗忘的工作在小组里浮出水面），而不是它有多大。试一轮，看看你的团队会发现什么。"
+  - question: '计划扑克不就是个 Scrum 仪式吗？'
+    answer: '不是。James Grenning 在 2002 年为发布规划描述了它。它只需要一个故事和几张牌，不需要冲刺或角色。'
+  - question: '如果每个故事都很小，为什么还要估算？'
+    answer: '也许不需要。一轮投票的时间值得花在还不够小、或没人能一眼估出大小的故事上。'
+  - question: '一个小实验够吗？'
+    answer: '不够。它展示了一个机制（被遗忘的工作在小组里浮出水面），而不是它有多大。试一轮，看看你的团队会发现什么。'
 ---
 
 import { SiteDataTable } from 'basalt-ui/static'
@@ -26,29 +26,20 @@ export const [scrumThen, scrumNow, hybrid] = post.adoption.rows.map((row) => row
 export const [alone, together] = post.estimates.rows.map((row) => row.hours)
 export const groupSize = post.estimates.participants / post.estimates.groups
 export const claims = [
-  "保留价值观，丢掉这个词。",
-  "作为标签赢了，在实践中输了。",
-  "流程跑到了人前面，把这个词拿回来。",
-  "AI 改变工具，改变不了适应的需要。",
-  "这些理念换了名字继续活着。",
+  '保留价值观，丢掉这个词。',
+  '作为标签赢了，在实践中输了。',
+  '流程跑到了人前面，把这个词拿回来。',
+  'AI 改变工具，改变不了适应的需要。',
+  '这些理念换了名字继续活着。',
 ]
 export const adoption = [
-  "使用 Scrum 的团队，State of Agile 2022",
-  "使用 Scrum 的团队，State of Agile 2024",
-  "混合、拼合或自创模式，第 18 期报告",
+  '使用 Scrum 的团队，State of Agile 2022',
+  '使用 Scrum 的团队，State of Agile 2024',
+  '混合、拼合或自创模式，第 18 期报告',
 ]
-export const groups = [
-  "精英团队",
-  "低绩效团队",
-]
-export const reported = [
-  "不到一天",
-  "一到六个月",
-]
-export const estimates = [
-  "20 份个人估算的平均值",
-  "5 份小组估算的平均值",
-]
+export const groups = ['精英团队', '低绩效团队']
+export const reported = ['不到一天', '一到六个月']
+export const estimates = ['20 份个人估算的平均值', '5 份小组估算的平均值']
 
 <Lead>
   作为标签的敏捷已经疲了，围绕它搭起来的仪式正在消亡。作为理念的敏捷没有。小批量、快速反馈、一起估大小的团队，这些依然站得住。扔掉没人用的仪式。保留那一场能发现隐藏工作的对话，而一轮计划扑克正是如此。
@@ -62,9 +53,9 @@ export const estimates = [
   label="五篇宣称敏捷已死的文章"
   locale="zh-CN"
   columns={[
-    { key: 'author', label: "作者", rowHeader: true },
-    { key: 'published', label: "发布日期" },
-    { key: 'claim', label: "观点", wrap: true },
+    { key: 'author', label: '作者', rowHeader: true },
+    { key: 'published', label: '发布日期' },
+    { key: 'claim', label: '观点', wrap: true },
   ]}
   rows={post.debate.map((row, at) => ({
     author: { value: row.author, href: row.url },
@@ -100,8 +91,8 @@ DORA 至今仍建议团队在几小时到一两天内完成工作。它说小批
   label="变更前置时间，DORA 2019"
   locale="zh-CN"
   columns={[
-    { key: 'group', label: "组别", rowHeader: true },
-    { key: 'leadTime', label: "前置时间，计算比值所用小时", wrap: true },
+    { key: 'group', label: '组别', rowHeader: true },
+    { key: 'leadTime', label: '前置时间，计算比值所用小时', wrap: true },
   ]}
   rows={post.leadTime.rows.map((row, at) => ({
     group: groups[at],

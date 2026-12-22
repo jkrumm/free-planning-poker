@@ -1,16 +1,16 @@
 ---
-title: "Agile est-il mort ?"
-description: "L’étiquette est usée et ses rituels s’effacent, pas les petits lots, le feedback rapide ni l’estimation à plusieurs : gardez la conversation."
+title: 'Agile est-il mort ?'
+description: 'L’étiquette est usée et ses rituels s’effacent, pas les petits lots, le feedback rapide ni l’estimation à plusieurs : gardez la conversation.'
 published: 2026-12-19
 updated: 2026-12-22
 figure: split
 questions:
-  - question: "Le planning poker n’est-il pas qu’un rituel Scrum ?"
-    answer: "Non. James Grenning l’a décrit en 2002 pour la planification de versions. Il lui faut une story et quelques cartes, ni sprints ni rôles."
-  - question: "Si toutes les stories sont petites, pourquoi estimer ?"
-    answer: "Peut-être inutile. Un tour vaut son temps sur les stories qui ne sont pas encore petites, ou que personne ne sait dimensionner d’un coup d’œil."
-  - question: "Une petite expérience suffit-elle ?"
-    answer: "Non. Elle montre un mécanisme, le travail oublié qui remonte en groupe, pas son ampleur. Essayez un tour et voyez ce que votre équipe trouve."
+  - question: 'Le planning poker n’est-il pas qu’un rituel Scrum ?'
+    answer: 'Non. James Grenning l’a décrit en 2002 pour la planification de versions. Il lui faut une story et quelques cartes, ni sprints ni rôles.'
+  - question: 'Si toutes les stories sont petites, pourquoi estimer ?'
+    answer: 'Peut-être inutile. Un tour vaut son temps sur les stories qui ne sont pas encore petites, ou que personne ne sait dimensionner d’un coup d’œil.'
+  - question: 'Une petite expérience suffit-elle ?'
+    answer: 'Non. Elle montre un mécanisme, le travail oublié qui remonte en groupe, pas son ampleur. Essayez un tour et voyez ce que votre équipe trouve.'
 ---
 
 import { SiteDataTable } from 'basalt-ui/static'
@@ -26,32 +26,30 @@ export const [scrumThen, scrumNow, hybrid] = post.adoption.rows.map((row) => row
 export const [alone, together] = post.estimates.rows.map((row) => row.hours)
 export const groupSize = post.estimates.participants / post.estimates.groups
 export const claims = [
-  "Garde les valeurs, abandonne le mot.",
-  "A gagné comme étiquette, échoué en pratique.",
-  "Le processus est passé avant les personnes ; reprenez le mot.",
-  "L’IA change les outils, pas le besoin de s’adapter.",
-  "Les idées survivent sous d’autres noms.",
+  'Garde les valeurs, abandonne le mot.',
+  'A gagné comme étiquette, échoué en pratique.',
+  'Le processus est passé avant les personnes ; reprenez le mot.',
+  'L’IA change les outils, pas le besoin de s’adapter.',
+  'Les idées survivent sous d’autres noms.',
 ]
 export const adoption = [
-  "Équipes utilisant Scrum, State of Agile 2022",
-  "Équipes utilisant Scrum, State of Agile 2024",
-  "Modèles hybrides, mélangés ou maison, 18e rapport",
+  'Équipes utilisant Scrum, State of Agile 2022',
+  'Équipes utilisant Scrum, State of Agile 2024',
+  'Modèles hybrides, mélangés ou maison, 18e rapport',
 ]
-export const groups = [
-  "Équipes d’élite",
-  "Équipes peu performantes",
-]
-export const reported = [
-  "Moins d’un jour",
-  "Un à six mois",
-]
+export const groups = ['Équipes d’élite', 'Équipes peu performantes']
+export const reported = ['Moins d’un jour', 'Un à six mois']
 export const estimates = [
-  "Moyenne de 20 estimations individuelles",
-  "Moyenne de 5 estimations de groupe",
+  'Moyenne de 20 estimations individuelles',
+  'Moyenne de 5 estimations de groupe',
 ]
 
 <Lead>
-  Agile, comme étiquette, est usé, et les cérémonies bâties autour sont en train de mourir. Agile comme idée, non. Les petits lots, le feedback rapide et une équipe qui dimensionne le travail ensemble tiennent toujours. Supprimez les rituels que personne n’utilise. Gardez la seule conversation qui fait surgir le travail caché, et c’est exactement ce qu’est un tour de planning poker.
+  Agile, comme étiquette, est usé, et les cérémonies bâties autour sont en train de mourir. Agile
+  comme idée, non. Les petits lots, le feedback rapide et une équipe qui dimensionne le travail
+  ensemble tiennent toujours. Supprimez les rituels que personne n’utilise. Gardez la seule
+  conversation qui fait surgir le travail caché, et c’est exactement ce qu’est un tour de planning
+  poker.
 </Lead>
 
 ## L’étiquette est usée
@@ -62,9 +60,9 @@ export const estimates = [
   label="Cinq billets qui annoncent la mort d’Agile"
   locale="fr"
   columns={[
-    { key: 'author', label: "Auteur", rowHeader: true },
-    { key: 'published', label: "Publié" },
-    { key: 'claim', label: "Thèse", wrap: true },
+    { key: 'author', label: 'Auteur', rowHeader: true },
+    { key: 'published', label: 'Publié' },
+    { key: 'claim', label: 'Thèse', wrap: true },
   ]}
   rows={post.debate.map((row, at) => ({
     author: { value: row.author, href: row.url },
@@ -100,8 +98,8 @@ DORA conseille toujours de terminer le travail en quelques heures à quelques jo
   label="Délai de livraison des changements, DORA 2019"
   locale="fr"
   columns={[
-    { key: 'group', label: "Groupe", rowHeader: true },
-    { key: 'leadTime', label: "Délai, heures retenues pour le rapport", wrap: true },
+    { key: 'group', label: 'Groupe', rowHeader: true },
+    { key: 'leadTime', label: 'Délai, heures retenues pour le rapport', wrap: true },
   ]}
   rows={post.leadTime.rows.map((row, at) => ({
     group: groups[at],

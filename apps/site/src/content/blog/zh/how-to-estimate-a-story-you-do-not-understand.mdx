@@ -1,18 +1,18 @@
 ---
-title: "看不懂的故事怎么估？"
-description: "先别估：一个数字会让模糊的故事看起来准备好了。先点明未知，拆分或做探路，再对学到的东西投票。"
+title: '看不懂的故事怎么估？'
+description: '先别估：一个数字会让模糊的故事看起来准备好了。先点明未知，拆分或做探路，再对学到的东西投票。'
 published: 2026-12-19
 updated: 2026-12-22
 figure: split
 questions:
-  - question: "? 牌不就是回避估算的办法吗？"
-    answer: "只有在它之后什么都没发生时才是。这张牌开启一个由某人回答的问题，回答之后投票照样进行。"
-  - question: "能把探路任务放进冲刺吗？"
-    answer: "可以，把它当作带着问题和交付物的小时预算。它不带故事点，结束时得到的是决定，而不是发布的代码。"
-  - question: "如果产品负责人今天就要一个数字呢？"
-    answer: "给一个粗略的大小，并说明浮动范围。等这个故事要进下一个冲刺时，别让它顶替清晰。"
-  - question: "每个模糊的故事都需要探路吗？"
-    answer: "不需要。Mountain Goat Software 认为滥用是常见错误：探路会推迟价值，只留给过度的不确定性。"
+  - question: '? 牌不就是回避估算的办法吗？'
+    answer: '只有在它之后什么都没发生时才是。这张牌开启一个由某人回答的问题，回答之后投票照样进行。'
+  - question: '能把探路任务放进冲刺吗？'
+    answer: '可以，把它当作带着问题和交付物的小时预算。它不带故事点，结束时得到的是决定，而不是发布的代码。'
+  - question: '如果产品负责人今天就要一个数字呢？'
+    answer: '给一个粗略的大小，并说明浮动范围。等这个故事要进下一个冲刺时，别让它顶替清晰。'
+  - question: '每个模糊的故事都需要探路吗？'
+    answer: '不需要。Mountain Goat Software 认为滥用是常见错误：探路会推迟价值，只留给过度的不确定性。'
 ---
 
 import { SiteDataTable } from 'basalt-ui/static'
@@ -22,18 +22,45 @@ import post from '../../../data/posts/how-to-estimate-a-story-you-do-not-underst
 
 export const fmt = createFormat({ locale: 'zh-CN' })
 export const { low, high } = post.rough.cone
-export const cardNames = ["? 牌","很大的牌","牌面相差很远"]
-export const cardSays = ["我对它理解得不够，估不了。","现在太大了，估了也没用。","团队可能在给不同的故事投票。"]
-export const cardNext = ["问清缺什么。如果仍未解决，记下问题，让故事保持未估算。","拆分它、做一次探路，或等产品负责人澄清范围。","退回去，按原因或范围拆分。"]
-export const unknowns = ["目标、范围或假设","“完成”意味着什么","范围：里面藏着好几个结果","原因或大小：没人做过"]
-export const unknownFix = ["请产品负责人决定，或梳理这个故事。","问清要满足什么才算完成，并写下来。","把它拆成纵向切片。","做一次限时探路，然后估算真正的故事。"]
-export const spikeLabels = ["一个问题","一个时钟","一个交付物"]
-export const spikeTexts = ["团队唯一不知道的事。没有问题，它就只是一个多了几步的未估算故事。","固定的小时数。时间到了由某人拍板，拍板结果可以是追加小时。","知识：一份笔记、一个原型、一条建议或一次测量。不是发布出去的功能。"]
-export const roughWhen = ["给路线图或待办列表排序","下一个冲刺的工作","日常的普通不确定性"]
-export const roughFine = ["一个大而粗略的数字就够了。","先把故事弄清楚，粗略数字代替不了这一步。","投票然后继续。探路只留给极端的不确定性。"]
+export const cardNames = ['? 牌', '很大的牌', '牌面相差很远']
+export const cardSays = [
+  '我对它理解得不够，估不了。',
+  '现在太大了，估了也没用。',
+  '团队可能在给不同的故事投票。',
+]
+export const cardNext = [
+  '问清缺什么。如果仍未解决，记下问题，让故事保持未估算。',
+  '拆分它、做一次探路，或等产品负责人澄清范围。',
+  '退回去，按原因或范围拆分。',
+]
+export const unknowns = [
+  '目标、范围或假设',
+  '“完成”意味着什么',
+  '范围：里面藏着好几个结果',
+  '原因或大小：没人做过',
+]
+export const unknownFix = [
+  '请产品负责人决定，或梳理这个故事。',
+  '问清要满足什么才算完成，并写下来。',
+  '把它拆成纵向切片。',
+  '做一次限时探路，然后估算真正的故事。',
+]
+export const spikeLabels = ['一个问题', '一个时钟', '一个交付物']
+export const spikeTexts = [
+  '团队唯一不知道的事。没有问题，它就只是一个多了几步的未估算故事。',
+  '固定的小时数。时间到了由某人拍板，拍板结果可以是追加小时。',
+  '知识：一份笔记、一个原型、一条建议或一次测量。不是发布出去的功能。',
+]
+export const roughWhen = ['给路线图或待办列表排序', '下一个冲刺的工作', '日常的普通不确定性']
+export const roughFine = [
+  '一个大而粗略的数字就够了。',
+  '先把故事弄清楚，粗略数字代替不了这一步。',
+  '投票然后继续。探路只留给极端的不确定性。',
+]
 
 <Lead>
-  先别估。数字会让模糊的故事看起来准备好了，计划就会当它准备好了。先点明不知道什么，然后去问、去拆或去探路。等团队设想的是同一件工作再投票。一轮计划扑克能帮上第一步：? 牌也是一票。
+  先别估。数字会让模糊的故事看起来准备好了，计划就会当它准备好了。先点明不知道什么，然后去问、去拆或去探路。等团队设想的是同一件工作再投票。一轮计划扑克能帮上第一步：?
+  牌也是一票。
 </Lead>
 
 ## 这里为什么数字有害
@@ -46,9 +73,9 @@ Mountain Goat Software 一句话说清了：数字会让模糊的故事显得比
   label="一轮里不寻常的牌告诉你什么"
   locale="zh-CN"
   columns={[
-    { key: 'card', label: "牌", rowHeader: true },
-    { key: 'says', label: "它在说", wrap: true },
-    { key: 'next', label: "下一步", wrap: true },
+    { key: 'card', label: '牌', rowHeader: true },
+    { key: 'says', label: '它在说', wrap: true },
+    { key: 'next', label: '下一步', wrap: true },
   ]}
   rows={post.cards.map((row, at) => ({
     card: { value: cardNames[at], href: row.url },
@@ -67,8 +94,8 @@ Mountain Goat Software 一句话说清了：数字会让模糊的故事显得比
   label="不知道什么，以及怎么办"
   locale="zh-CN"
   columns={[
-    { key: 'unknown', label: "不知道什么", rowHeader: true, wrap: true },
-    { key: 'fix', label: "怎么办", wrap: true },
+    { key: 'unknown', label: '不知道什么', rowHeader: true, wrap: true },
+    { key: 'fix', label: '怎么办', wrap: true },
   ]}
   rows={post.unknowns.map((row, at) => ({
     unknown: { value: unknowns[at], href: row.url },
@@ -112,8 +139,8 @@ TeamRetro 指出假探路的两个特征：没有具体问题，或者交付物�
   label="什么时候粗略数字就够了"
   locale="zh-CN"
   columns={[
-    { key: 'when', label: "何时", rowHeader: true, wrap: true },
-    { key: 'fine', label: "怎么办", wrap: true },
+    { key: 'when', label: '何时', rowHeader: true, wrap: true },
+    { key: 'fine', label: '怎么办', wrap: true },
   ]}
   rows={post.rough.rows.map((row, at) => ({
     when: { value: roughWhen[at], href: row.url },
