@@ -281,6 +281,7 @@ function planStats(data: V1Data): { stats: PlannedStat[]; days: Plan['days'] } {
   type Day = {
     rounds: number
     votes: number
+    spectators: number
     consensus: number
     created: number
     rooms: Set<number>
@@ -297,6 +298,7 @@ function planStats(data: V1Data): { stats: PlannedStat[]; days: Plan['days'] } {
         (of = {
           rounds: 0,
           votes: 0,
+          spectators: 0,
           consensus: 0,
           created: 0,
           rooms: new Set(),
@@ -312,6 +314,7 @@ function planStats(data: V1Data): { stats: PlannedStat[]; days: Plan['days'] } {
     const day = dayOf(utcDay(vote.votedAt))
     day.rounds += 1
     day.votes += vote.count
+    day.spectators += vote.spectators
     if (vote.lowest === vote.highest) day.consensus += 1
     day.rooms.add(vote.roomId)
     const hour = hourDimension(vote.votedAt.getUTCHours())
@@ -385,6 +388,7 @@ function planStats(data: V1Data): { stats: PlannedStat[]; days: Plan['days'] } {
     for (const user of voters) seen.add(user)
     push(day, METRIC.rounds, '', of?.rounds ?? 0)
     push(day, METRIC.votes, '', of?.votes ?? 0)
+    push(day, METRIC.spectatorSeats, '', of?.spectators ?? 0)
     push(day, METRIC.roundsConsensus, '', of?.consensus ?? 0)
     push(day, METRIC.roomsCreated, '', of?.created ?? 0)
     push(day, METRIC.roomsActivated, '', activatedOn.get(day) ?? 0)

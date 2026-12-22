@@ -101,11 +101,15 @@ export function Figures({
             const previous = weekOverWeek.previous[key]
             const delta = weekChange(current, previous)
             const sameDays = count(previous)
+            // All time, the votes card counts everybody at the table and says so; an older answer has votes only.
+            const estimates = key === 'votes' ? totals.estimates : undefined
             const footer = footerOf([
               sameDays === undefined ? undefined : { label: words.sameDays, value: sameDays },
               key === 'estimatorsNew'
                 ? undefined
-                : { label: words.allTime, value: format.number(totals[key]) },
+                : estimates === undefined
+                  ? { label: words.allTime, value: format.number(totals[key]) }
+                  : { label: words.estimates.allTime, value: format.number(estimates) },
             ])
             return (
               <StatCard
@@ -116,6 +120,7 @@ export function Figures({
                 {...(delta !== undefined && {
                   delta: { value: delta, polarity: 'up-good', label: words.comparison.change },
                 })}
+                {...(estimates !== undefined && { sub: words.estimates.counted })}
                 {...(footer !== undefined && { footer })}
               />
             )

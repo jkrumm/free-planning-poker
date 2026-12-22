@@ -65,6 +65,19 @@ Skips: 41, every one an address, no room and no round. 32 numbers that are not s
 
 v1's two own counts of votes differ: the estimations hold 142,531 votes, the votes rows sum to 142,331. `totals.votes` follows the rounds, so that history and totals agree; card votes follow the estimations (142,518 after the 13 off the deck).
 
+### The estimates total (2026-12-22)
+
+v1's start page counts the rows of `fpp_estimations`, a spectator's included. v9's `totals.estimates` is `votes` plus `spectator_seats`. Both from one dump of production of 2026-12-22 (28,741 votes rows), the importer's plan run over it without a database:
+
+| Figure | Count |
+|-|-|
+| v1: rows of `fpp_estimations` | 173,639 |
+| v9: `votes`, the sum of `amount_of_estimations` | 149,913 |
+| v9: `spectator_seats`, the sum of `amount_of_spectators` | 23,407 |
+| v9: `estimates` | 173,320 |
+
+v9 is 319 (0.18 %) lower. It counts what each reveal recorded: `fpp_votes` holds 211 fewer votes than v1 kept estimation rows with a value, and 108 fewer spectators than rows that were no vote (a spectator's, or empty).
+
 ## Replace on the beta host
 
 The beta host holds about 813 test rooms. Importing v1 into it as it is loses v1 rooms: with `--allow-other-origins` a v1 id or an address that a test room holds is a skip. A refresh therefore starts from an empty schema, and the importer does that itself with `--replace` (`make import-v1 DUMP=<file> APPLY=1 REPLACE=1`).

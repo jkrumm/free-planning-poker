@@ -51,6 +51,8 @@ const StatsBody = t.Object({
     votes: t.Number(),
     roomsCreated: t.Number(),
     consensusRounds: t.Number(),
+    /** Everybody at the table in a revealed round: `votes` plus the spectators, as v1 counted its estimations. */
+    estimates: t.Number(),
     /**
      * All-time users: v1's count of its devices plus the new devices since the import (`estimators_new`). A device counts
      * twice when it comes back after 13 months, or when it opened v1 without voting (`fpp_users` counts every device that

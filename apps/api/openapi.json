@@ -1847,6 +1847,9 @@
                         "consensusRounds": {
                           "type": "number"
                         },
+                        "estimates": {
+                          "type": "number"
+                        },
                         "users": {
                           "type": "number"
                         }
@@ -1855,7 +1858,8 @@
                         "rounds",
                         "votes",
                         "roomsCreated",
-                        "consensusRounds"
+                        "consensusRounds",
+                        "estimates"
                       ]
                     },
                     "consensusRate": {
