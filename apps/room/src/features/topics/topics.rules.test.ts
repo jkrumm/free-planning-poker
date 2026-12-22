@@ -50,10 +50,14 @@ test('batches go in turn, and a refused one stops the rest', async () => {
 test('after a send the file keeps what did not go, and a file chosen meanwhile stays whole', () => {
   const sent = [input('One'), input('Two'), input('Three')]
   const read = { ok: true, topics: sent } as const
-  expect(afterSend(read, sent, sent.slice(1))).toEqual({ ok: true, topics: sent.slice(1) })
-  expect(afterSend(read, sent, null)).toBeNull()
+  const stopped = { added: 1, failed: true }
+  const all = { added: 3, failed: false }
+  expect(afterSend(read, sent, stopped)).toEqual({ ok: true, topics: sent.slice(1) })
+  expect(afterSend(read, sent, all)).toBeNull()
+  // Topics beyond the queue's places are no refusal: the preview goes.
+  expect(afterSend(read, sent, { added: 2, failed: false })).toBeNull()
   const other = { ok: true, topics: [input('Four')] } as const
-  expect(afterSend(other, sent, sent.slice(1))).toBe(other)
-  expect(afterSend(other, sent, null)).toBe(other)
-  expect(afterSend(null, sent, null)).toBeNull()
+  expect(afterSend(other, sent, stopped)).toBe(other)
+  expect(afterSend(other, sent, all)).toBe(other)
+  expect(afterSend(null, sent, all)).toBeNull()
 })

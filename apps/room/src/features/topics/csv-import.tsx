@@ -13,7 +13,7 @@ const PREVIEW_LINES = 5
 /** A tracker's export: a drop zone that is a button too, then what the file holds before anything is added. */
 export function CsvImport(props: { readonly file: CsvFile; readonly add: AddTopics }) {
   const { t } = useLingui()
-  const { read, choose, refuse, taken, done, clear } = props.file
+  const { read, choose, refuse, settle, clear } = props.file
   const refusal: Readonly<Record<CsvProblem | 'no_title' | 'no_topics', string>> = {
     type: t`That is no CSV file. Choose a file ending in .csv or .tsv.`,
     size: t`That file is larger than 5 MB. Choose a smaller one.`,
@@ -35,13 +35,7 @@ export function CsvImport(props: { readonly file: CsvFile; readonly add: AddTopi
         />
       </div>
       {read === null ? null : read.ok ? (
-        <Preview
-          topics={read.topics}
-          add={props.add}
-          onTaken={taken}
-          onAdded={done}
-          onCancel={clear}
-        />
+        <Preview topics={read.topics} add={props.add} onSettled={settle} onCancel={clear} />
       ) : (
         <Alert tone="bad" data-testid="csv-error" data-reason={read.reason}>
           {refusal[read.reason]}
@@ -54,8 +48,7 @@ export function CsvImport(props: { readonly file: CsvFile; readonly add: AddTopi
 function Preview(props: {
   readonly topics: readonly TopicInput[]
   readonly add: AddTopics
-  readonly onTaken: (sent: readonly TopicInput[], count: number) => void
-  readonly onAdded: (sent: readonly TopicInput[]) => void
+  readonly onSettled: CsvFile['settle']
   readonly onCancel: () => void
 }) {
   const { t } = useLingui()
@@ -108,11 +101,7 @@ function Preview(props: {
           data-testid="csv-add"
           disabled={fitting === 0}
           loading={sending}
-          onClick={() =>
-            void add(topics).then(({ added, failed }) =>
-              failed ? props.onTaken(topics, added) : props.onAdded(topics),
-            )
-          }
+          onClick={() => void add(topics).then((added) => props.onSettled(topics, added))}
         >
           {plural(fitting, { one: 'Add # topic', other: 'Add # topics' })}
         </Button>

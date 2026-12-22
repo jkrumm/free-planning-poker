@@ -45,14 +45,14 @@ export async function sendInTurn(
 }
 
 /**
- * What a read file shows once a send of `sent` is over: `left` of it, or nothing where `left` is null. A file chosen
- * while that send ran is another list and stays whole.
+ * What a read file shows once a send of `sent` is over: what did not go after a refusal, so adding again sends the
+ * rest, else nothing. A file chosen while that send ran is another list and stays whole.
  */
 export const afterSend = <Read extends CsvTopics | { readonly ok: false }>(
   current: Read | null,
   sent: readonly TopicInput[],
-  left: readonly TopicInput[] | null,
+  { added, failed }: { readonly added: number; readonly failed: boolean },
 ): Read | { readonly ok: true; readonly topics: readonly TopicInput[] } | null => {
   if (current === null || !current.ok || current.topics !== sent) return current
-  return left === null ? null : { ...current, topics: left }
+  return failed ? { ...current, topics: sent.slice(added) } : null
 }
