@@ -15,7 +15,10 @@ const site: Record<string, string> = {
   '/sitemap-index.xml': `<sitemapindex><sitemap><loc>${PRODUCTION_ORIGIN}/sitemap-0.xml</loc></sitemap></sitemapindex>`,
   '/sitemap-0.xml': `<urlset><url><loc>${PRODUCTION_ORIGIN}/guide</loc></url></urlset>`,
   '/llms.txt': '# Free Planning Poker\n',
+  '/free-planning-poker.jpg': 'jpeg',
 }
+
+const moved: Record<string, string> = { '/en': '/', '/en/guide': '/guide' }
 
 const serving =
   (
@@ -23,9 +26,17 @@ const serving =
     headers: Record<string, string> = { 'x-robots-tag': 'noindex' },
   ): Fetch =>
   (url) => {
-    const body = pages[new URL(url).pathname]
+    const { pathname } = new URL(url)
+    const location = moved[pathname]
+    if (location !== undefined)
+      return Promise.resolve(new Response('', { status: 301, headers: { location } }))
+    const body = pages[pathname]
+    const type = pathname.endsWith('.jpg') ? { 'content-type': 'image/jpeg' } : {}
     return Promise.resolve(
-      new Response(body ?? '', { status: body === undefined ? 404 : 200, headers }),
+      new Response(body ?? '', {
+        status: body === undefined ? 404 : 200,
+        headers: { ...headers, ...type },
+      }),
     )
   }
 
@@ -44,7 +55,7 @@ test('a removed v1 page fails with its path', async () => {
 })
 
 test('the beta host without noindex fails everywhere, another host does not ask for it', async () => {
-  expect(await failed(BETA, serving(site, {}))).toHaveLength(7)
+  expect(await failed(BETA, serving(site, {}))).toHaveLength(8)
   expect(await failed('http://127.0.0.1:9', serving(site, {}))).toEqual([])
 })
 
@@ -72,5 +83,17 @@ test('a wrong canonical, an indexed room and a robots.txt that blocks the room f
     `/guide: canonical is ${PRODUCTION_ORIGIN}/guides, not ${PRODUCTION_ORIGIN}/guide`,
     `/robots.txt: disallows ${ROOM}, so no crawler reads its noindex`,
     `/sitemap-0.xml: lists room addresses: ${ROOM}`,
+  ])
+})
+
+test('a v1 address that is neither redirected nor served fails', async () => {
+  const { '/free-planning-poker.jpg': _gone, ...rest } = site
+  const fetcher: Fetch = (url, init) =>
+    new URL(url).pathname === '/en'
+      ? Promise.resolve(new Response('', { status: 404 }))
+      : serving(rest)(url, init)
+  expect(await failed(BETA, fetcher)).toEqual([
+    '/en: answered 404, not 301 to /',
+    '/free-planning-poker.jpg: answered 404, not 200',
   ])
 })
