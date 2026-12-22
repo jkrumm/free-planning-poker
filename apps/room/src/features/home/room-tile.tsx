@@ -41,18 +41,24 @@ export function RoomTile(props: {
       </div>
       <div className="flex min-w-0 flex-1 items-center gap-2 @regular:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="flex min-w-0 items-center gap-2">
-            {/* The link's box is the whole tile; the menu beside it lies over it. */}
+          <span className="min-w-0 break-words">
+            {/* The link's box is the whole tile; the menu beside it lies over it. The pin follows the last word. */}
             <Link
               to="/room/$slug"
               params={{ slug: room.slug }}
               data-testid="recent-open"
-              className="min-w-0 truncate rounded-ctrl font-semibold focus-ring after:absolute after:inset-0"
+              className="rounded-ctrl font-semibold focus-ring after:absolute after:inset-0"
             >
               {name}
             </Link>
             {room.pinned ? (
-              <Pin aria-label={t`Pinned`} className="size-icon shrink-0 text-muted-foreground" />
+              <>
+                {' '}
+                <Pin
+                  aria-label={t`Pinned`}
+                  className="inline size-icon align-text-bottom text-muted-foreground"
+                />
+              </>
             ) : null}
           </span>
           <span className="flex min-h-5 min-w-0 flex-wrap gap-x-3 text-sm text-muted-foreground">
