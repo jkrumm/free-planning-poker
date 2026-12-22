@@ -34,9 +34,13 @@ As cartas viram onde estão. Com um baralho numérico, o meio da mesa mostra a m
 
 <figure><img src="/docs/img/table-split.webp" alt="Uma rodada revelada com oito jogadores: cartas viradas para cima em volta da mesa, a média no meio e um cartão Resultado listando quem jogou 3, 5, 8 e 13" width="1125" height="720" loading="lazy" /></figure>
 
-## Reações e remoção de um lugar
+## Reações
 
-Os emojis ao lado da sua mão jogam uma reação. Clique no nome de outro jogador para jogar uma nele ou para retirar o lugar dele. Uma reação a cada dois segundos.
+Os emojis ao lado da sua mão jogam uma reação. Clique no nome de outro jogador para jogar uma nele. Uma reação a cada dois segundos.
+
+## Remover alguém
+
+Clique no nome da pessoa na mesa e escolha **Remover …**, ou use o botão de remover ao lado dela em **Pessoas**. A sala pede confirmação antes. A pessoa pode voltar a ocupar um lugar com o link.
 
 ## Times grandes e telas pequenas
 

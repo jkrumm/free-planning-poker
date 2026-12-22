@@ -5,6 +5,7 @@ import { Button } from 'basalt-ui/ui/button'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from 'basalt-ui/ui/menu'
 import { RichTooltip } from 'basalt-ui/ui/tooltip'
 import {
+  BookOpen,
   CircleQuestionMark,
   Command,
   Ellipsis,
@@ -60,6 +61,21 @@ export function Slot(props: { readonly slot: HeaderSlot }) {
   return items.map(({ feature, Item }) => <Item key={feature} />)
 }
 
+/** The documentation of the site, in a new tab, so this one keeps its seat. */
+function DocsItem() {
+  const { t } = useLingui()
+  return (
+    <MenuItem
+      data-testid="help-docs"
+      className="justify-start"
+      render={<a href="/docs" target="_blank" rel="noopener" />}
+    >
+      <BookOpen aria-hidden />
+      {t`Documentation`}
+    </MenuItem>
+  )
+}
+
 export type PanelLink = { readonly feature: string; readonly title: string }
 
 /** The help button, from 700 px and in the phone frame: the keys (the command palette lists every chord) and the feedback form, which no rail icon opens. */
@@ -88,6 +104,7 @@ export function Help(props: {
             <Command aria-hidden />
             {t`Shortcuts`}
           </MenuItem>
+          <DocsItem />
           {feedback === null ? null : (
             <MenuItem
               data-testid="help-feedback"
@@ -173,6 +190,7 @@ export function RoomBar(props: {
                 <Command aria-hidden />
                 {t`All commands`}
               </MenuItem>
+              <DocsItem />
             </MenuContent>
           </Menu>
         ) : (

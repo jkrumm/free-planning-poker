@@ -38,7 +38,7 @@ Tu **nombre** se guarda en este dispositivo y aparece en tu asiento.
 
 ## Este dispositivo
 
-- **Sonido:** sonidos breves para una carta, la revelación, el consenso, un toque y una nueva llegada, y dos muy suaves: otra persona ha votado y todos han votado.
+- **Sonido:** sonidos breves para una carta, la revelación, el consenso, un tono grave cuando se decide un valor, un toque y una nueva llegada, y dos muy suaves: otra persona ha votado y todos han votado.
 - **Esquema de color** e **idioma:** mira [Claro y oscuro](/docs/light-and-dark) e [Idiomas](/docs/languages).
 - **Modo tranquilo:** sin reacciones, sin confeti, sin sonido y sin movimiento.
 - **Vibración:** una breve vibración cuando pones tu carta. No en el iPhone.

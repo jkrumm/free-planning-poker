@@ -38,7 +38,7 @@ Dein **Name** wird auf diesem Gerät gespeichert und an deinem Platz angezeigt.
 
 ## Dieses Gerät
 
-- **Töne:** kurze Klänge für eine Karte, das Aufdecken, Einigkeit, ein Anstupsen und eine neue Person, und zwei sehr leise: Jemand anderes hat abgestimmt, und alle haben abgestimmt.
+- **Töne:** kurze Klänge für eine Karte, das Aufdecken, Einigkeit, ein tiefer Ton bei einem festgelegten Wert, ein Anstupsen und eine neue Person, und zwei sehr leise: Jemand anderes hat abgestimmt, und alle haben abgestimmt.
 - **Farbschema** und **Sprache:** siehe [Hell und Dunkel](/docs/light-and-dark) und [Sprachen](/docs/languages).
 - **Ruhemodus:** keine Reaktionen, kein Konfetti, kein Ton und keine Bewegung.
 - **Vibration:** ein kurzes Vibrieren, wenn du deine Karte legst. Nicht auf dem iPhone.

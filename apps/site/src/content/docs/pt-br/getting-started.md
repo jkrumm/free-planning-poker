@@ -26,6 +26,8 @@ Enquanto você está sozinho, o link de convite fica no meio da mesa. Depois, el
 
 <figure><img src="/docs/img/invite-your-team.webp" alt="Uma sala nova com um jogador: o meio da mesa diz Convide seu time e mostra o link com o botão Compartilhar link" width="660" height="720" loading="lazy" /></figure>
 
+Uma sala comporta 30 jogadores e 20 espectadores. A 31ª pessoa assiste como espectador até surgir um lugar livre e então escolhe **Virar jogador** em **Pessoas**.
+
 ## 3. Vote
 
 Escolha uma carta da sua mão. Você pode trocá-la até as cartas serem reveladas. Até a revelação, os outros veem que você votou, mas não qual carta escolheu.

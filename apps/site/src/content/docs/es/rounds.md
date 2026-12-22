@@ -55,3 +55,10 @@ La sala puede usar un temporizador de 30, 60 o 120 segundos. Se aplica desde la 
 | `N` | Siguiente tema |
 | `E` | Edita el tema |
 | `Cmd K` o `Ctrl K` | Muestra todos los comandos |
+| `P` | Abrir personas |
+| `T` | Abrir temas |
+| `I` | Abrir estadísticas |
+| `S` | Abrir ajustes |
+| `\` | Cerrar el panel |
+| `W` | Cambiar entre jugador y espectador |
+| `?` | Mostrar la lista de teclas |

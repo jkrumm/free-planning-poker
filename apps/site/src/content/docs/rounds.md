@@ -55,3 +55,10 @@ The room can run a timer of 30, 60 or 120 seconds. It applies from the next roun
 | `N` | Next topic |
 | `E` | Edit the topic |
 | `Cmd K` or `Ctrl K` | List every command |
+| `P` | Open people |
+| `T` | Open topics |
+| `I` | Open insights |
+| `S` | Open settings |
+| `\` | Close the panel |
+| `W` | Switch between player and spectator |
+| `?` | Show the list of keys |

@@ -22,11 +22,11 @@ AI agents: read [AGENTS.md](AGENTS.md).
 
 ## Five promises you can check
 
-- **A seat in under 10 seconds.** From the landing page: one click, one name field, no account, no dialog.
-- **Free without caps.** No cap on rounds or rooms, no ads.
-- **Hidden votes until reveal.** Not even the browser's network tab shows another player's card.
-- **No name in any record.** No cookie, no banner; history knows seats by number. Names live only in the running room, which expires.
-- **Your seat and vote survive.** A reload, a sleeping phone or a new server version never costs you either.
+- **A seat in one click and one name.** From the landing page: no account, no dialog. [Try it](https://next.free-planning-poker.com/room/new).
+- **Free without caps.** No cap on rounds or rooms, no ads. [Every limit a room has](packages/room-core/src/protocol/names.ts).
+- **Hidden votes until reveal.** Not even the browser's network tab shows another player's card. [The test that reads every frame](e2e/suite/votes.e2e.ts).
+- **No name in any record.** No cookie, no banner; history knows seats by number. Names live only in the running room, which expires. [The database schema](apps/api/src/db/schema.ts).
+- **Your seat and vote survive.** A reload, a sleeping phone or a new server version never costs you either. [The reload test](e2e/suite/votes.e2e.ts) and [the server swap test](e2e/suite/restart.e2e.ts).
 
 [How it is built](https://next.free-planning-poker.com/how-it-is-built) shows how a hidden vote stays hidden and what became of the votes when we replaced the server, with the rules and the room simulator to run in your browser.
 

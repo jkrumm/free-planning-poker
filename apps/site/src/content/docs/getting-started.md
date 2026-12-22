@@ -26,6 +26,8 @@ While you sit alone, the invite link stands in the middle of the table. Later it
 
 <figure><img src="/docs/img/invite-your-team.webp" alt="A new room with one player: the middle of the table says Invite your team and shows the link with a Share link button" width="660" height="720" loading="lazy" /></figure>
 
+A room seats 30 players and 20 spectators. Person 31 watches as a spectator until a seat is free, then selects **Become a player** under **People**.
+
 ## 3. Vote
 
 Pick a card from your hand. You can change it until the cards are revealed. Until the reveal, the others see that you have voted, not which card.

@@ -34,6 +34,7 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `help` | button in the bar from 700 px of room width and in the phone frame: open Shortcuts and Send feedback |
 | `help-shortcuts` | its item: open the command palette |
 | `help-feedback` | its item: open the feedback panel |
+| `help-docs` | in the help menu and the room menu: the documentation, in a new tab |
 | `open-panel` | a rail button that opens a panel, from 700 px of room width; `data-panel` is the panel, `aria-pressed` while it is open |
 | `open-palette` | menu item: open the command palette |
 | `panel-sheet` | below 700 px the Room sheet (`data-rests`: the points it was given, `data-opens`: the one it opens at), or the feedback form's sheet |

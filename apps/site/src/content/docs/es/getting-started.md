@@ -26,6 +26,8 @@ Mientras estés solo, el enlace de invitación ocupa el centro de la mesa. Despu
 
 <figure><img src="/docs/img/invite-your-team.webp" alt="Una sala nueva con un jugador: el centro de la mesa dice Invita a tu equipo y muestra el enlace con un botón Compartir enlace" width="660" height="720" loading="lazy" /></figure>
 
+En una sala caben 30 jugadores y 20 espectadores. La persona número 31 mira como espectador hasta que queda un asiento libre; entonces elige **Pasar a jugador** en **Personas**.
+
 ## 3. Vota
 
 Elige una carta de tu mano. Puedes cambiarla hasta que se revelen las cartas. Hasta entonces, los demás ven que has votado, pero no qué carta.

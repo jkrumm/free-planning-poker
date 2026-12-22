@@ -45,7 +45,10 @@ const coded = (cell: string): string[] => [...cell.matchAll(/`([^`]+)`/g)].map((
 test('rounds.md lists every key the room binds', () => {
   const listed = keyColumn('').flatMap((cell) => (coded(cell).length > 0 ? coded(cell) : [cell]))
   // The digits are one row: "a card's number".
-  const expected = [...bound(), ...PALETTE_CHORDS].flatMap((chord) => WRITTEN[chord] ?? [chord])
+  const expected = [...bound(), ...PALETTE_CHORDS]
+    // A digit is typed as part of a card's number, the table's first row.
+    .filter((chord) => !/^\d$/.test(chord))
+    .flatMap((chord) => WRITTEN[chord] ?? [chord])
   const extra = listed.filter((key) => !/^\d$/.test(key) && !expected.includes(key))
   expect(expected.filter((key) => !listed.includes(key))).toEqual([])
   expect(extra).toEqual([])

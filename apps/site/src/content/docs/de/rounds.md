@@ -55,3 +55,10 @@ Der Raum kann einen Timer von 30, 60 oder 120 Sekunden laufen lassen. Er gilt ab
 | `N` | Nächstes Thema |
 | `E` | Thema bearbeiten |
 | `Cmd K` oder `Strg K` | Alle Befehle auflisten |
+| `P` | Personen öffnen |
+| `T` | Themen öffnen |
+| `I` | Auswertung öffnen |
+| `S` | Einstellungen öffnen |
+| `\` | Seitenleiste schließen |
+| `W` | Zwischen Spieler und Zuschauer wechseln |
+| `?` | Die Tastenliste anzeigen |

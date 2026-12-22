@@ -55,3 +55,10 @@ La salle peut lancer un minuteur de 30, 60 ou 120 secondes. Il s’applique à p
 | `N` | Sujet suivant |
 | `E` | Modifier le sujet |
 | `Cmd K` ou `Ctrl K` | Lister toutes les commandes |
+| `P` | Ouvrir les personnes |
+| `T` | Ouvrir les sujets |
+| `I` | Ouvrir les statistiques |
+| `S` | Ouvrir les réglages |
+| `\` | Fermer le panneau |
+| `W` | Passer de joueur à spectateur et inversement |
+| `?` | Afficher la liste des touches |

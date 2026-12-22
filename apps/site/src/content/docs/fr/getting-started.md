@@ -26,6 +26,8 @@ Tant que vous êtes seul, le lien d’invitation s’affiche au milieu de la tab
 
 <figure><img src="/docs/img/invite-your-team.webp" alt="Une nouvelle salle avec un joueur : le milieu de la table affiche Invitez votre équipe et montre le lien avec un bouton Partager le lien" width="660" height="720" loading="lazy" /></figure>
 
+Une salle accueille 30 joueurs et 20 spectateurs. La 31e personne regarde en spectateur jusqu’à ce qu’une place se libère, puis choisit **Devenir joueur** sous **Personnes**.
+
 ## 3. Voter
 
 Choisissez une carte dans votre main. Vous pouvez la changer jusqu’à la révélation. Jusque-là, les autres voient que vous avez voté, pas quelle carte.
