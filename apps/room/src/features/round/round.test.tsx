@@ -31,9 +31,12 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
     expect((ann.byId('centre-reveal') as HTMLButtonElement).disabled).toBe(true)
     await ann.click(cardOf(ann, '5'))
     await ben.click(cardOf(ben, '5'))
+    const takeBack = ann.byId('clear-vote')
     await ann.click(ann.byId('centre-reveal'))
     expect(stateOf(ann)).toBe('revealed')
     expect(ben.byId('announcer').textContent?.trim()).toBe('Cards revealed. Everyone played 5.')
+    // A button of its own: "Take back my vote" would fade into it, dark words on a darkening face.
+    expect(ann.byId('next-topic')).not.toBe(takeBack)
 
     // A unanimous reveal decided the topic, so there is nothing to vote on again.
     expect(ann.maybeById('revote')).toBeNull()
