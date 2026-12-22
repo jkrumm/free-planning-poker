@@ -3,6 +3,7 @@
  * acceptance 2): when it says reconnecting, what each close code ends in, and how a vote waits and returns.
  */
 import { describe, expect, test } from 'bun:test'
+import { WAITS } from '../src/backoff.ts'
 import { createRoomClient, EFFECT_TTL_MS, type ClientPorts, type RoomLookup } from '../src/index.ts'
 import { fakeClock, fakeSockets, portsOf, signalsOf, SLUG, table, welcomeFrame } from './support.ts'
 import { memoryStorage, type MemoryStorage } from '@fpp/test-kit/storage'
@@ -256,6 +257,7 @@ describe('losing the connection', () => {
     const target = t.room.indexes[1]!
     const [event] = t.room.run(0, { type: 'seat.kick', payload: { seat: target } })
     t.sockets.last.serve({ frame: 'evt', seq: 2, ...event })
+    t.clock.advance(WAITS.notifyQuietMs)
     expect(kicked()).toEqual([target])
     expect(t.client.state.getSnapshot().view?.seats.map((seat) => seat.index)).not.toContain(target)
     t.sockets.last.end(1006)
@@ -493,6 +495,7 @@ describe('close codes', () => {
     t.join(1)
     const seat = t.room.view(0).self
     t.sockets.last.serve({ frame: 'evt', seq: 2, type: 'seat.left', payload: { seat } })
+    t.clock.advance(WAITS.notifyQuietMs)
     t.sockets.last.end(1000)
     expect(t.status()).toBe('gone')
     expect(t.storage.items.has(`fpp:v9:seat:${SLUG}`)).toBe(false)
@@ -863,6 +866,7 @@ describe('commands', () => {
     expect(acked.view!.activity.rounds[0]!.votes).toEqual([])
     const event = t.room.run(0, vote(round))[0]!
     t.sockets.last.serve({ frame: 'evt', seq: 2, ...event })
+    t.clock.advance(WAITS.notifyQuietMs)
     expect(t.client.state.getSnapshot().view!.activity.rounds[0]!.votes).toEqual([
       { seat: t.room.indexes[0]!, card: expect.objectContaining({ label: '5' }) },
     ])
@@ -876,6 +880,7 @@ describe('commands', () => {
     expect(t.client.state.getSnapshot().ownVote).toEqual({ round, card: '8', pending: true })
     const event = t.room.run(0, vote(round, '8'))[0]!
     t.sockets.last.serve({ frame: 'evt', seq: 2, ...event })
+    t.clock.advance(WAITS.notifyQuietMs)
     expect(t.client.state.getSnapshot().view!.activity.rounds[0]!.votes[0]!.card).toMatchObject({
       label: '8',
     })
@@ -884,6 +889,38 @@ describe('commands', () => {
     const state = t.client.state.getSnapshot()
     expect(state.ownVote).toEqual({ round, card: '8', pending: false })
     expect(state.view!.activity.rounds[0]!.votes[0]!.card).toMatchObject({ label: '8' })
+  })
+
+  test('subscribers hear the events of one tick once, with all of them applied', () => {
+    const t = start({ room: table(['Ada', 'Bo']) })
+    t.join()
+    const seqs: number[] = []
+    t.client.state.subscribe(() => seqs.push(t.client.state.getSnapshot().seq))
+    const events = [
+      ...t.room.run(1, vote(t.room.round().id, '3')),
+      ...t.room.run(0, vote(t.room.round().id, '5')),
+    ]
+    for (const [n, event] of events.entries())
+      t.sockets.last.serve({ frame: 'evt', seq: n + 2, ...event })
+    expect(seqs).toEqual([])
+    expect(t.client.state.getSnapshot().seq).toBe(1)
+    t.clock.advance(WAITS.notifyQuietMs)
+    expect(seqs).toEqual([events.length + 1])
+  })
+
+  test('the vote of this seat shows as its own card in the view within 50 ms of its event', () => {
+    const t = start()
+    t.join()
+    const round = t.room.round().id
+    void t.client.send(vote(round))
+    // The card in the hand is there at once; the card at the table follows the event.
+    expect(t.client.state.getSnapshot().ownVote).toMatchObject({ card: '5' })
+    t.sockets.last.serve({ frame: 'evt', seq: 2, ...t.room.run(0, vote(round))[0]! })
+    t.clock.advance(WAITS.notifyQuietMs)
+    t.clock.advance(49)
+    expect(t.client.state.getSnapshot().view!.activity.rounds[0]!.votes[0]!.card).toMatchObject({
+      label: '5',
+    })
   })
 
   test('a nack comes back as the result with its reason', async () => {
@@ -1034,6 +1071,7 @@ describe('the own vote after events', () => {
     await result
     const voted = t.room.run(0, vote(round, '3'))[0]!
     t.sockets.last.serve({ frame: 'evt', seq: 2, ...voted })
+    t.clock.advance(WAITS.notifyQuietMs)
     expect(t.client.state.getSnapshot().ownVote).toMatchObject({ card: '3' })
     // The seat becomes a spectator, which drops its vote, and a player again.
     const spectator = t.room.run(0, {
@@ -1041,12 +1079,14 @@ describe('the own vote after events', () => {
       payload: { seat: t.room.indexes[0]!, role: 'spectator' },
     })[0]!
     t.sockets.last.serve({ frame: 'evt', seq: 3, ...spectator })
+    t.clock.advance(WAITS.notifyQuietMs)
     expect(t.client.state.getSnapshot().ownVote).toBeNull()
     const player = t.room.run(0, {
       type: 'seat.setRole',
       payload: { seat: t.room.indexes[0]!, role: 'player' },
     })[0]!
     t.sockets.last.serve({ frame: 'evt', seq: 4, ...player })
+    t.clock.advance(WAITS.notifyQuietMs)
     expect(t.client.state.getSnapshot().ownVote).toBeNull()
     t.sockets.last.end(1006)
     t.clock.advance(500)
@@ -1063,8 +1103,10 @@ describe('the own vote after events', () => {
     t.sockets.last.serve({ frame: 'ack', id: t.sockets.last.commands()[0]!['id'] })
     await first
     t.sockets.last.serve({ frame: 'evt', seq: 2, ...t.room.run(0, vote(round, '3'))[0]! })
+    t.clock.advance(WAITS.notifyQuietMs)
     const second = t.client.send(vote(round, '8'))
     t.sockets.last.serve({ frame: 'evt', seq: 3, ...t.room.run(0, vote(round, '8'))[0]! })
+    t.clock.advance(WAITS.notifyQuietMs)
     expect(t.client.state.getSnapshot().view!.activity.rounds[0]!.votes[0]!.card).toMatchObject({
       label: '8',
     })
@@ -1086,12 +1128,14 @@ describe('two tabs, one seat', () => {
     t.join(1)
     const round = t.room.round().id
     t.sockets.last.serve({ frame: 'evt', seq: 2, ...t.room.run(0, vote(round, '5'))[0]! })
+    t.clock.advance(WAITS.notifyQuietMs)
     expect(cardOf(t)).toBeNull()
     t.sockets.last.serve(own(round, '5'))
     expect(cardOf(t)).toBe('5')
     expect(t.client.state.getSnapshot().ownVote).toEqual({ round, card: '5', pending: false })
     // The other tab changes it.
     t.sockets.last.serve({ frame: 'evt', seq: 3, ...t.room.run(0, vote(round, '8'))[0]! })
+    t.clock.advance(WAITS.notifyQuietMs)
     t.sockets.last.serve(own(round, '8'))
     expect(cardOf(t)).toBe('8')
 
@@ -1101,6 +1145,7 @@ describe('two tabs, one seat', () => {
     early.sockets.last.serve(own(id, '3'))
     expect(cardOf(early)).toBeNull()
     early.sockets.last.serve({ frame: 'evt', seq: 2, ...early.room.run(0, vote(id, '3'))[0]! })
+    early.clock.advance(WAITS.notifyQuietMs)
     expect(cardOf(early)).toBe('3')
   })
 
@@ -1110,6 +1155,7 @@ describe('two tabs, one seat', () => {
     const round = t.room.round().id
     const result = t.client.send(vote(round, '8'))
     t.sockets.last.serve({ frame: 'evt', seq: 2, ...t.room.run(0, vote(round, '5'))[0]! })
+    t.clock.advance(WAITS.notifyQuietMs)
     t.sockets.last.serve(own(round, '5'))
     expect(cardOf(t)).toBe('8')
     expect(t.client.state.getSnapshot().ownVote).toEqual({ round, card: '8', pending: true })
@@ -1278,7 +1324,9 @@ describe('events', () => {
     const events = t.room.run(1, { type: 'seat.rename', payload: { name: 'Bob' } })
     const event = events[0]!
     t.sockets.last.serve({ frame: 'evt', seq: 2, ...event })
+    t.clock.advance(WAITS.notifyQuietMs)
     t.sockets.last.serve({ frame: 'evt', seq: 2, ...event })
+    t.clock.advance(WAITS.notifyQuietMs)
     const state = t.client.state.getSnapshot()
     expect(state.seq).toBe(2)
     expect(state.view!.seats.find((seat) => seat.index === t.room.indexes[1])!.name).toBe('Bob')
@@ -1289,6 +1337,7 @@ describe('events', () => {
     t.join(1)
     const events = t.room.run(1, { type: 'room.setTitle', payload: { name: 'Sprint 12' } })
     t.sockets.last.serve({ frame: 'evt', seq: 2, ...events[0]! })
+    t.clock.advance(WAITS.notifyQuietMs)
     const recent = JSON.parse(t.storage.items.get('fpp:v9:recent')!) as {
       rooms: { name: string }[]
     }

@@ -8,6 +8,7 @@ import { PROFILES } from '@fpp/room-core/sim'
 import { project } from '@fpp/room-core/server'
 import { parseAccessCode } from '@fpp/room-core/types'
 import { startBots } from '../src/bots.ts'
+import { WAITS } from '../src/backoff.ts'
 import { createRoomClient, EFFECT_TTL_MS, type ClientPorts } from '../src/index.ts'
 import { ADDRESS, playBots, world } from './sim-harness.ts'
 import { memoryStorage } from '@fpp/test-kit/storage'
@@ -62,6 +63,106 @@ describe('the client on the simulator', () => {
     first.bots.stop()
     second.bots.stop()
   })
+})
+
+// Every frame takes the same time, so the events of one command arrive 1 ms apart: one tick. Connections are cut often.
+const ONE_TICK = {
+  name: 'one-tick',
+  drop: 0,
+  duplicate: 0,
+  reorder: 0,
+  delay: [20, 20],
+  spike: 0,
+  spikeDelay: [0, 0],
+  cut: 0.005,
+} as const
+
+describe('a command reaches the screen whole', () => {
+  test(
+    'no subscriber sees the topic closed and the next round not started, when both arrived in one tick',
+    async () => {
+      let commands = 0
+      let cuts = 0
+      const halves: string[] = []
+      for (let seed = 1; seed <= 20; seed += 1) {
+        const w = world(seed, ONE_TICK, (line) => {
+          if (line.includes(' cut')) cuts += 1
+        })
+        /** What each client's socket received, by its number. */
+        const arrived: { readonly at: number; readonly type: string; readonly seq: number }[][] = []
+        const portsFor = (n: number): ClientPorts => {
+          const ports = w.portsFor(n)
+          const frames = (arrived[n] ??= [])
+          const Socket = ports.WebSocket
+          const tapped = function (url: string) {
+            const socket = new Socket(url)
+            let handle: typeof socket.onmessage = null
+            Object.defineProperty(socket, 'onmessage', {
+              get: () =>
+                handle === null
+                  ? null
+                  : (message: { readonly data: unknown }) => {
+                      const { type, seq } = JSON.parse(String(message.data))
+                      frames.push({ at: w.clock.now(), type, seq })
+                      handle?.(message)
+                    },
+              set: (run: typeof handle) => {
+                handle = run
+              },
+            })
+            return socket
+          }
+          return { ...ports, WebSocket: tapped as unknown as typeof Socket }
+        }
+        const bots = startBots({
+          origin: 'http://sim.test',
+          room: ADDRESS,
+          seats: 4,
+          behaviour: 'mixed',
+          speed: 4,
+          portsFor,
+          random: w.rng.next,
+          until: w.clock.now() + 30_000,
+        })
+        /** Every view a subscriber saw with the current topic closed: between the two events of a command. */
+        const seen: { readonly n: number; readonly seq: number }[] = []
+        const subscribed = new Set<unknown>()
+        for (let slice = 0; slice < 300; slice += 1) {
+          await w.advance(100)
+          for (const [n, client] of bots.clients.entries()) {
+            if (subscribed.has(client)) continue
+            subscribed.add(client)
+            client.state.subscribe(() => {
+              const { view, seq } = client.state.getSnapshot()
+              if (view === null) return
+              const current = view.activity.rounds.find(({ id }) => id === view.activity.current)
+              const topic = view.topics.find(({ id }) => id === current?.topic)
+              if (topic?.state === 'done' || topic?.state === 'skipped') seen.push({ n, seq })
+            })
+          }
+        }
+        for (const [n, frames] of arrived.entries())
+          for (const closed of frames.filter(({ type }) => type === 'topic.closed')) {
+            const started = frames.find(
+              (frame) =>
+                frame.type === 'poker.roundStarted' &&
+                frame.at - closed.at < WAITS.notifyQuietMs &&
+                frame.seq > closed.seq,
+            )
+            if (started === undefined) continue
+            commands += 1
+            for (const view of seen)
+              if (view.n === n && view.seq >= closed.seq && view.seq < started.seq)
+                halves.push(`seed ${seed}, client ${n}, seq ${view.seq}`)
+          }
+        bots.stop()
+      }
+      expect(halves).toEqual([])
+      expect(commands).toBeGreaterThan(20)
+      expect(cuts).toBeGreaterThan(20)
+    },
+    HANG_GUARD_MS,
+  )
 })
 
 describe('effects through the runtime', () => {
