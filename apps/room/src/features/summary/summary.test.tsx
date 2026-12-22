@@ -231,34 +231,56 @@ describe('the session summary (docs/v9/UX.md, Flows: Ending a session)', () => {
     await ann.unmount()
   })
 
-  test('the summary is offered when the last queued topic is taken, and not before', async () => {
+  /** Two seats, Ann with the Topics panel open; `round` plays one topic to its end and takes the next. */
+  const pair = async (block: number) => {
     const world = createWorld()
-    const ann = await openSeat(world, {
-      panel: 'topics',
-      path,
-      ip: '192.0.2.56',
-      profile: 'Ann',
-      fetch: route(),
-    })
-    const ben = await openSeat(world, {
-      panel: 'topics',
-      path,
-      ip: '192.0.2.57',
-      profile: 'Ben',
-      fetch: route(),
-    })
+    const open = (profile: string, host: number, panel?: string) =>
+      openSeat(world, {
+        path,
+        ip: `198.51.${block}.${host}`,
+        profile,
+        fetch: route(),
+        ...(panel === undefined ? {} : { panel }),
+      })
+    const ann = await open('Ann', 1, 'topics')
+    const ben = await open('Ben', 2)
+    const round = async () => {
+      for (const seat of [ann, ben])
+        await seat.click(seat.allById('card').find((card) => card.dataset['card'] === '5')!)
+      await ann.click(ann.byId('centre-reveal'))
+      expect(ann.maybeById('room-notice')).toBeNull()
+      await ann.click(ann.byId('next-topic'))
+    }
+    const close = async () => {
+      await ann.unmount()
+      await ben.unmount()
+    }
+    return { ann, ben, round, close }
+  }
+
+  test('a room that never had a queue hears nothing at Next topic', async () => {
+    const { ann, ben, round, close } = await pair(101)
+    await round()
+    expect(ann.maybeById('room-notice')).toBeNull()
+    expect(ben.maybeById('room-notice')).toBeNull()
+    await close()
+  })
+
+  test('once the last queued topic is estimated the room says so, and its button opens the summary', async () => {
+    const { ann, ben, round, close } = await pair(102)
     await ann.type(ann.byId('topic-paste'), 'Second')
     await ann.submit(ann.byId('topic-paste'))
     expect(ann.maybeById('room-notice')).toBeNull()
-    for (const seat of [ann, ben])
-      await seat.click(seat.allById('card').find((card) => card.dataset['card'] === '5')!)
-    await ann.click(ann.byId('centre-reveal'))
+    await round()
+    // The last one is taken, not estimated.
+    expect(ann.byId('round-topic').textContent).toContain('Second')
     expect(ann.maybeById('room-notice')).toBeNull()
-    await ann.click(ann.byId('next-topic'))
-    expect(ann.byId('room-notice').textContent).toBe(
-      'No topic is waiting. The summary is in the Topics panel.',
-    )
-    await ann.unmount()
-    await ben.unmount()
+    await round()
+    expect(ben.byId('room-notice').textContent).toContain('All topics estimated')
+    await ben.click(ben.byId('notice-action'))
+    expect(railPanel(ben).dataset['panel']).toBe('topics')
+    expect(ben.byId('summary')).toBeDefined()
+    expect(ben.maybeById('room-notice')).toBeNull()
+    await close()
   })
 })
