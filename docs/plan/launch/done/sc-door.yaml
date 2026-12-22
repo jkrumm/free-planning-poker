@@ -1,8 +1,10 @@
 title: "The door has limits that people never meet: different addresses asked per client, open sockets per client, and time to say hello"
 kind: feature
-seat: {tier: opus, effort: high, why: "Limits on the join path of a live product: too tight locks teams out, too loose protects nobody, and the load test must still run."}
+seat: { tier: opus, effort: high, why: "Limits on the join path of a live product: too tight locks teams out, too loose protects nobody, and the load test must still run." }
 repo: free-planning-poker
-after: [ln-room-limit]
+after: [ ln-room-limit ]
+issue: 9413
+outcome: done
 facts:
   why: "Lookups and socket upgrades have no limit of their own, a socket that never says hello stays open for over a minute, a few wrong passwords pause a locked room for everybody, and an upgrade alone renews the hold of an address nobody uses."
   what: "apps/api/src/app/rate-limit.ts, apps/api/src/http/rooms.ts, apps/api/src/ws (edge.ts, bun.transport.ts), packages/room-core/src/runtime/limits.ts and runtime.ts, apps/api/src/app/rooms.ts, load/, docs/v9/protocol.md."
