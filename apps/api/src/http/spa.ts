@@ -2,7 +2,9 @@
  * The room app, served by the API that carries its server (docs/v9/ARCHITECTURE.md, Topology): `/room` and
  * `/room/*` answer the shell, `/_room/*` the built files. A hashed file never changes, so it is cached for good;
  * the shell names the current hashes, so it is never cached. The two icons answer at the origin root, for an install
- * that has no site beside it. Everything else is not this module's.
+ * that has no site beside it. The room links to
+ * `/docs`, which the site serves and this image does not: where no edge takes it first, it redirects to the public site.
+ * Everything else is not this module's.
  *
  * A chat reads a pasted room link's head and no script, so the shell names the room it is asked for: from the address
  * alone, never from a lookup, which would tell any stranger what a room is called.
@@ -15,6 +17,10 @@ export type Spa = (request: Request) => Promise<Response | undefined>
 
 const ASSET_PREFIX = '/_room/'
 const SHELL = /^\/room(\/.*)?$/
+const DOCS = /^\/docs(\/.*)?$/
+
+/** The public site until the cutover; the release row moves it to the apex with every other such address. */
+const PUBLIC_SITE = 'https://next.free-planning-poker.com'
 
 /** The site's icons, which the image copies beside the shell (apps/api/Dockerfile). */
 const ICONS = new Set(['/favicon.ico', '/favicon.svg'])
@@ -76,6 +82,7 @@ export function createSpa(dir: string, origin?: string): Spa | undefined {
   return async (request) => {
     if (request.method !== 'GET' && request.method !== 'HEAD') return undefined
     const { pathname } = new URL(request.url)
+    if (DOCS.test(pathname)) return Response.redirect(PUBLIC_SITE + pathname, 302)
     if (SHELL.test(pathname)) {
       const page =
         request.method === 'HEAD' ? null : shellFor(await Bun.file(shell).text(), pathname, origin)

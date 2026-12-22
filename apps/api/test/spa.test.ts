@@ -124,6 +124,15 @@ test('the two icons answer at the origin root, as images that are not cached for
   }
 })
 
+test('the docs the room links to are on the public site, where an install with none of its own sends the reader', async () => {
+  for (const path of ['/docs', '/docs/topics']) {
+    const response = await fetch(base + path, { redirect: 'manual' })
+    expect(response.status).toBe(302)
+    expect(response.headers.get('location')).toBe(`https://next.free-planning-poker.com${path}`)
+  }
+  expect((await fetch(`${base}/docsy`, { redirect: 'manual' })).status).toBe(404)
+})
+
 test('other paths are left to the API, and a write to a room address is not the shell', async () => {
   expect((await fetch(`${base}/api/health`)).status).toBe(200)
   expect((await fetch(`${base}/roomy`)).status).toBe(404)
