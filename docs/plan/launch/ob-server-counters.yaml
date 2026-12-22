@@ -1,0 +1,14 @@
+title: "A counter counts from its first event: counters and histograms are exported as changes, and a planned drain wait is no warning"
+kind: bug
+seat: {role: lead, moveUp: true}
+repo: basalt-server
+facts:
+  why: "Counters go out as running totals (telemetry/temporality.ts), and the store reads growth between two samples, so the first value of every new process counts as nothing. In one product 276 handoffs and 152 closes were stored and 0 shown. The same service logs 46 warnings in 14 days for a drain step that is meant to take 7 s."
+  what: "packages or src telemetry/temporality.ts, the lifecycle's drain steps, their tests, the changelog fragment."
+  change: "Counters and histograms use delta temporality; up-down counters and gauges stay. A drain step may declare its expected duration, and warns only beyond it."
+  acceptance: |-
+    - A test with one increment before the first export: the export holds 1, and the next holds 0 or nothing.
+    - A test: a step within its declared time logs no warning, beyond it logs one.
+    - One dashboard tile of another consumer is compared before and after on its own data; quote both.
+    - `make check` passes; release as the repo's documents say.
+  not: "Bumping the consumers (ob-api-signals for Free Planning Poker)."
