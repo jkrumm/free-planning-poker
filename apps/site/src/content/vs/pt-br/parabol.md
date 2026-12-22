@@ -83,7 +83,7 @@ facts:
     read: 2026-12-11
     ahead: us
     column: cookies
-    ours: "Não definimos cookies, e nenhum rastreador de terceiros é executado."
+    ours: "Não gravamos cookies, e nenhum rastreador de terceiros é executado."
   - topic: "Jogadores no plano grátis"
     claim: "\"Unlimited Users\". A página conta os usuários de um time, não as pessoas em uma reunião."
     source: "https://www.parabol.co/pricing/"

@@ -10,12 +10,12 @@ questions:
   - question: Devemos tirar a média dos votos?
     answer: "Melhor não. A Mountain Goat Software aconselha mais uma rodada e depois perguntar quem consegue apoiar um número sugerido. Se o time fizer questão de uma conta, ela recomenda a mediana em vez da média."
   - question: O que fazemos com um item em que ninguém concorda?
-    answer: "Estacione-o com a pergunta em aberto por escrito, quebre-o ou peça ao product owner que decida o que está no escopo. O artigo de James Grenning também permite ficar com a estimativa mais baixa."
+    answer: "Deixe-o para depois com a pergunta em aberto por escrito, quebre-o ou peça ao product owner que decida o que está no escopo. O artigo de James Grenning também permite ficar com a estimativa mais baixa."
   - question: Por que discordamos em quase todos os itens?
     answer: "Geralmente porque o time compara com coisas diferentes: faltam histórias de referência em comum, falta uma definição de pronto compartilhada ou os itens chegam sem preparo."
 ---
 
-O que um time deve fazer quando nunca concorda em uma estimativa? Primeiro, veja se é um item ou a maioria deles. Um item travado tem uma saída curta: mais uma rodada, um valor que todos consigam apoiar ou estacioná-lo. Desacordo na maioria dos itens raramente é problema de votação: o time mede coisas diferentes, e mais rodadas não resolvem isso.
+O que um time deve fazer quando nunca concorda em uma estimativa? Primeiro, veja se é um item ou a maioria deles. Um item travado tem uma saída curta: mais uma rodada, um valor que todos consigam apoiar ou deixá-lo para depois. Desacordo na maioria dos itens raramente é problema de votação: o time mede coisas diferentes, e mais rodadas não resolvem isso.
 
 ## É mesmo um desacordo?
 
@@ -31,7 +31,7 @@ Se a sua retrospectiva diz “a gente nunca concorda”, conte primeiro. Nas dua
 
 **Vote mais uma vez.** Que seja a segunda ou terceira votação do item, e a última. Se as cartas ainda divergirem, sugira um valor e pergunte se todos conseguem apoiá-lo. Apoiar é menos do que concordar: significa que as preocupações foram ouvidas e que o número é bom o bastante para a decisão. A Mountain Goat Software prefere isso a tirar a média e diz que, se o time insiste em uma fórmula, a mediana é melhor. ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/dont-average-during-planning-poker)).
 
-**Ou estacione.** O artigo original de Grenning é tranquilo quanto a isso: se não houver consenso, não se desgaste, é uma história entre muitas. Adie, quebre ou fique com a estimativa baixa ([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)). Eu deixaria de lado a terceira opção em qualquer coisa que tenha prazo. Um item estacionado com uma pergunta por escrito é honesto. Um número em que ninguém acredita vai parar em um plano.
+**Ou deixe para depois.** O artigo original de Grenning é tranquilo quanto a isso: se não houver consenso, não se desgaste, é uma história entre muitas. Adie, quebre ou fique com a estimativa baixa ([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)). Eu deixaria de lado a terceira opção em qualquer coisa que tenha prazo. Um item deixado para depois com uma pergunta por escrito é honesto. Um número em que ninguém acredita vai parar em um plano.
 
 ## Desacordo na maioria dos itens
 
@@ -59,13 +59,13 @@ Encontre a linha que se parece com a sua última sessão.
 
 Um time que concorda em tudo logo na primeira votação pode estar ancorado. As cartas ficam escondidas justamente para que as opiniões se formem antes de alguém falar, e uma dispersão grande é informação sobre o trabalho. A Agile Alliance lista como armadilha transformar a convergência em obrigação, em vez de resultado natural da conversa ([Agile Alliance](https://agilealliance.org/glossary/planning-poker/)).
 
-A pesquisa dá apoio à conversa, com um limite. Em um projeto de software, as estimativas que um grupo acordou com Planning Poker foram menos otimistas e mais precisas do que a média das estimativas individuais para as mesmas tarefas ([Moløkken-Østvold, Haugen e Benestad, 2008](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058)). Um estudo com equipes de estudantes encontrou o efeito contrário entre os estudantes: o Planning Poker piorou o excesso de otimismo deles. Especialistas no mesmo estudo se saíram melhor com ele do que com uma média simples, e os autores concluem que o viés cai com a experiência ([Mahnič e Hovelja, 2012](https://dl.acm.org/doi/10.1016/j.jss.2012.04.005)).
+A pesquisa dá apoio à conversa, com um limite. Em um projeto de software, as estimativas que um grupo acordou com Planning Poker foram menos otimistas e mais precisas do que a média das estimativas individuais para as mesmas tarefas ([Moløkken-Østvold, Haugen e Benestad, 2008](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058)). Um estudo com times de estudantes encontrou o efeito contrário entre os estudantes: o Planning Poker piorou o excesso de otimismo deles. Especialistas no mesmo estudo se saíram melhor com ele do que com uma média simples, e os autores concluem que o viés cai com a experiência ([Mahnič e Hovelja, 2012](https://dl.acm.org/doi/10.1016/j.jss.2012.04.005)).
 
-Foram só dois estudos. A discussão ajuda mais quando quem conversa conhece o trabalho. Em código novo, nenhuma regra de votação o cria. Faça um spike antes de estimar.
+Foram só dois estudos. A discussão ajuda mais quando quem conversa conhece o trabalho. Em código novo, nenhuma regra de votação cria esse conhecimento. Faça um spike antes de estimar.
 
 ## Confira se funcionou
 
-Depois da sessão, liste os itens estacionados e o motivo de cada um. Essa lista é a sua pauta de refinamento.
+Depois da sessão, liste os itens deixados para depois e o motivo de cada um. Essa lista é a sua pauta de refinamento.
 
 O Free Planning Poker cuida do resto:
 

@@ -70,7 +70,7 @@ Story point é uma unidade para o [esforço de um item comparado a outro](https:
 
 É isso que as horas não fazem. Um dev sênior e um colega novo levam tempos diferentes na mesma tarefa, então discutem sobre horas. Mas podem concordar que ela tem o dobro do tamanho da tela de login que os dois conhecem.
 
-Os pontos não são desligados do tempo: esforço tem a ver com quanto algo demora. Um ponto só não é um número fixo de horas. Quando "um ponto são oito horas" vira regra, a estimativa volta a depender de quem faz o trabalho e [o benefício da estimativa relativa se perde](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker).
+Os pontos não são desligados do tempo: esforço tem a ver com quanto algo demora. Só que um ponto não é um número fixo de horas. Quando "um ponto são oito horas" vira regra, a estimativa volta a depender de quem faz o trabalho e [o benefício da estimativa relativa se perde](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker).
 
 Valores de referência para o baralho padrão. Escreva os seus com histórias já entregues pelo time.
 

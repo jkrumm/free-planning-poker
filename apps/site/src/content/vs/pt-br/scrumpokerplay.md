@@ -39,7 +39,7 @@ facts:
     read: 2026-12-11
     ahead: us
     column: cookies
-    ours: "Não definimos cookies, e nenhum rastreador de terceiros é executado."
+    ours: "Não gravamos cookies, e nenhum rastreador de terceiros é executado."
   - topic: "Pessoas por sala"
     claim: "\"Share a link or QR code with up to 50 people.\""
     source: "https://scrumpokerplay.com/"
@@ -48,7 +48,7 @@ facts:
     difference: true
     column: seats
     ours: "30 jogadores por sala."
-  - topic: "Chat da equipe"
+  - topic: "Chat do time"
     claim: "\"Team chat & nudge\": \"Discuss in the built-in chat, react with emoji and nudge a teammate who has not voted yet.\""
     source: "https://scrumpokerplay.com/"
     read: 2026-12-11
@@ -70,8 +70,8 @@ questions:
 
 ## Onde o Scrum Poker Online (scrumpokerplay.com) é melhor
 
-Cabe mais gente: 50 pessoas em uma sala, enquanto a nossa para em 30 jogadores. Ele tem um chat de equipe integrado, e nós temos reações, mas não chat.
+Cabe mais gente: 50 pessoas em uma sala, enquanto a nossa para em 30 jogadores. Ele tem um chat de time integrado, e nós temos reações, mas não chat.
 
 ## Onde o Free Planning Poker é melhor
 
-O código é aberto. O Free Planning Poker é AGPL-3.0, e o time pode rodá-lo no próprio servidor. Não definimos cookie nenhum, enquanto o Scrum Poker Online (scrumpokerplay.com) define um para cada sala em que você entra.
+O código é aberto. O Free Planning Poker é AGPL-3.0, e o time pode rodá-lo no próprio servidor. Não gravamos cookie nenhum, enquanto o Scrum Poker Online (scrumpokerplay.com) define um para cada sala em que você entra.

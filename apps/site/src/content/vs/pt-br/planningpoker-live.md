@@ -65,7 +65,7 @@ facts:
     read: 2026-12-11
     ahead: us
     column: cookies
-    ours: "Não definimos cookies, e nenhum rastreador de terceiros é executado."
+    ours: "Não gravamos cookies, e nenhum rastreador de terceiros é executado."
 questions:
   - question: "O PlanningPoker.live é grátis?"
     answer: "Entrar em uma sala é grátis. Criar uma custa um crédito: a página de preços lida em 2026-12-09 dá 5 créditos no início e 1 crédito grátis por mês após o registro, e vende pacotes a partir de US$ 9."
