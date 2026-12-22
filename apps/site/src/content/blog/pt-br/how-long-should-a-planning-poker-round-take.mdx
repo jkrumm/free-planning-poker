@@ -38,14 +38,6 @@ export const words = {
 export const { duration, durationShares } = durationIn('pt-BR', words)
 export const { guidePeriod } = figuresIn('pt-BR', { period: (from, to) => `${from} a ${to}` })
 export const timedRounds = duration.rounds
-export const bandLabels = [
-  'Menos de 30 segundos',
-  '30 segundos a 1 minuto',
-  '1 a 2 minutos',
-  '2 a 5 minutos',
-  '5 a 15 minutos',
-  '15 minutos a 1 hora',
-]
 
 <Lead>
   Metade das nossas rodadas cronometradas chegou à revelação em até {duration.median}. Isso é o
@@ -62,8 +54,8 @@ deixada aberta não é uma discussão.
 
 <Figure caption={`Rodadas cronometradas por duração, ${guidePeriod.text}.`}>
   <ArticleBars
-    rows={durationShares.map((row, index) => ({
-      label: bandLabels[index],
+    rows={durationShares.map((row) => ({
+      label: row.label,
       value: row.share,
       text: fmt.percent(row.share, { maximumFractionDigits: 0 }),
     }))}
