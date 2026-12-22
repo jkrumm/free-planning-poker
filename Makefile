@@ -416,6 +416,7 @@ site-deploy: ## Deploy apps/site: SITE_STAGE=prod (the beta host, then the produ
 	@$(SITE_CREDENTIALS)
 	@test -f apps/site/dist/beta/_headers || { echo "==> no beta build at apps/site/dist/beta: build it first"; exit 2; }
 	@if [ "$(SITE_STAGE)" = prod ]; then \
+		test -f apps/site/dist/production/_headers && \
 		grep -q 'data-domains="free-planning-poker.com"' apps/site/dist/production/index.html && \
 		! grep -q 'noindex' apps/site/dist/production/index.html && \
 		! awk '/^[^ ]/{all=($$0=="/*")} all' apps/site/dist/production/_headers | grep -qi noindex && \
@@ -435,8 +436,8 @@ site-destroy: ## Remove a preview: make site-destroy SITE_STAGE=pr-<n> (CI only;
 
 # The production URLs new or changed since the last deploy go to IndexNow (apps/site/scripts/indexnow.ts). The beta
 # target skips; DRY_RUN=1 prints the list and sends nothing.
-indexnow: ## Ping IndexNow with the URLs changed since the last deploy (lane site; DRY_RUN=1 lists them)
-	@bun apps/site/scripts/indexnow.ts $(if $(DRY_RUN),--dry-run)
+indexnow: ## Ping IndexNow with the URLs changed since the last deploy (lane site; DRY_RUN=1 lists them, SNAPSHOT=/SINCE=<file>)
+	@bun apps/site/scripts/indexnow.ts $(if $(SNAPSHOT),--snapshot "$(SNAPSHOT)") $(if $(SINCE),--since "$(SINCE)") $(if $(DRY_RUN),--dry-run)
 
 # The crawlers' access to /guide (r29 section 10; apps/site/scripts/bot-probe.ts): each must get 200. Defaults to the beta
 # host; deploy-site.yml runs it after the beta deploy. URL=<origin> probes another host.
