@@ -84,8 +84,8 @@ export function Simulator({ opening, words }: SimulatorProps) {
     ask({ kind: 'one', id: asked.current, seed, bug: withBug })
   }
 
-  function playHundred(withBug: boolean) {
-    const from = Math.min(parseSeed(text) ?? session.seed, LAST_SEED - HUNDRED + 1)
+  function playHundred(withBug: boolean, first = parseSeed(text) ?? session.seed) {
+    const from = Math.min(first, LAST_SEED - HUNDRED + 1)
     const id = (batch?.id ?? 0) + 1
     setFocused(0)
     setBatch({ id, from, bug: withBug, verdicts: [], startedAt: performance.now(), took: null })
@@ -95,7 +95,7 @@ export function Simulator({ opening, words }: SimulatorProps) {
   function switchBug(on: boolean) {
     setBug(on)
     play(parseSeed(text) ?? session.seed, on)
-    if (batch !== null) playHundred(on)
+    if (batch !== null) playHundred(on, batch.from)
   }
 
   /** The grid is one stop of the tab key; the arrows move inside it. */
