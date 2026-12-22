@@ -373,7 +373,9 @@ test('thumb: at 390 px the next step reads from its first frame, after the revea
     // What is painted, not only what is computed: the words' lightest pixel against the face's darkest.
     const png = (await page.getByTestId('next-topic').screenshot()).toString('base64')
     const painted = await page.evaluate(async (data) => {
-      const image = await createImageBitmap(await (await fetch(data)).blob())
+      // Decoded here: the room's content policy refuses a fetch, of a data URL too.
+      const bytes = Uint8Array.from(atob(data), (letter) => letter.charCodeAt(0))
+      const image = await createImageBitmap(new Blob([bytes], { type: 'image/png' }))
       const canvas = Object.assign(document.createElement('canvas'), {
         width: image.width,
         height: image.height,
@@ -394,7 +396,7 @@ test('thumb: at 390 px the next step reads from its first frame, after the revea
         high = Math.max(high, parts[at]!)
       }
       return high - low
-    }, `data:image/png;base64,${png}`)
+    }, png)
     expect(painted, 'the painted words against their face, of 255').toBeGreaterThan(150)
     await settle(page)
     const frames = await page.evaluate(
