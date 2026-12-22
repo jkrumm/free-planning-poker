@@ -101,14 +101,14 @@ about:
   figures:
     - {
         label: users,
-        url: 'https://free-planning-poker.com/api/trpc/landingpage.getAnalytics',
-        path: result.data.json.user_count,
+        url: 'https://next.free-planning-poker.com/api/stats',
+        path: totals.users,
         floor: 1000,
       }
     - {
         label: votes,
-        url: 'https://free-planning-poker.com/api/trpc/landingpage.getAnalytics',
-        path: result.data.json.estimation_count,
+        url: 'https://next.free-planning-poker.com/api/stats',
+        path: totals.votes,
         floor: 1000,
       }
   show: true
