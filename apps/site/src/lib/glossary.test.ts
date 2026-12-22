@@ -9,6 +9,7 @@ const dir = join(import.meta.dir, '..', 'content', 'glossary')
 type Term = {
   id: string
   title: string
+  heading: string | undefined
   description: string
   published: Date
   updated: Date | undefined
@@ -25,6 +26,7 @@ function parse(file: string): Term {
   return {
     id: file.replace(/\.md$/, ''),
     title: String(data.title),
+    heading: data.heading === undefined ? undefined : String(data.heading),
     description: String(data.description),
     published: new Date(String(data.published)),
     // Front matter values are YAML scalars: a date or a string.
@@ -50,7 +52,10 @@ test('the glossary holds at most fifteen terms', () => {
 })
 
 test.each(terms)('$id: the first sentence holds the term', (term) => {
-  expect(firstSentence(term.body).toLowerCase()).toContain(term.title.toLowerCase())
+  // The term is the heading, else the title (docs/site-content.md).
+  expect(firstSentence(term.body).toLowerCase()).toContain(
+    (term.heading ?? term.title).toLowerCase(),
+  )
 })
 
 test.each(terms)('$id: a description, dates, a cluster page and sources', (term) => {
