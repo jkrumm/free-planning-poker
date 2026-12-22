@@ -232,6 +232,8 @@ export function RoomShell(props: {
   const leaveFor =
     status === 'live' && view !== null && held === null
       ? async (to: string | null) => {
+          // An old address of this room leads to the seat the person has.
+          if (to !== null && room.serves(to)) return go(to, false)
           let gaveUp = false
           const bound = Promise.withResolvers<void>()
           const handle = timers.setTimeout(bound.resolve, to === null ? LEAVE_MS : HOLD_MS)
