@@ -59,4 +59,4 @@ Before changing `src/components/schema`, `src/layouts/base.astro` or `src/integr
 
 ## Content collections
 
-Before changing `src/content/vs`, `glossary`, `guides`, `pillar` or `docs` (with `public/docs/img` and the search), Read `docs/site-content.md`: the rules for each.
+Before changing `src/components/story`, `src/content/vs`, `glossary`, `guides`, `pillar` or `docs` (with `public/docs/img` and the search), Read `docs/site-content.md`: the rules for each.

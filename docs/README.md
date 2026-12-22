@@ -36,7 +36,7 @@
 | File | Holds |
 |-|-|
 | `site-look.md` | how `apps/site` takes basalt-ui's site profile: layout, header and footer, tokens, theme, scripts |
-| `site-content.md` | the rules for the site's comparisons, glossary and guides |
+| `site-content.md` | the rules for the site's comparisons, glossary, guides and the page on how it is built |
 | `site-stats.md` | the analytics page: its layout, build-time snapshot, islands and browser test |
 
 ## Folders
