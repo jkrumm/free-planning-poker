@@ -32,8 +32,26 @@ test('the game loads on a reach, and the team votes 3, 5 and 13 whatever the rea
   await page.clock.runFor(6_000)
   await expect(game(page)).toHaveAttribute('data-step', 'outcome')
   const result = game(page).locator('table:visible')
-  for (const vote of [/3.*Friederike-Charlotte/, /5.*Mara/, /8.*You/, /13.*Pål/])
+  for (const vote of [/3.*Friederike/, /5.*Mara/, /8.*You/, /13.*Pål/])
     await expect(result.getByRole('row').filter({ hasText: vote })).toHaveCount(1)
+})
+
+test('the round is one table beside the steps, and with reduced motion a row of named cards beside each', async ({
+  page,
+}) => {
+  await serve(page, away)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto(`${origin}/guide`)
+  const step = page.locator('[data-step="3"]')
+  const table = step.locator('[data-size="story"]')
+  const named = step.getByText('Friederike', { exact: true }).last()
+  await page.getByRole('heading', { name: 'All cards turn together' }).scrollIntoViewIfNeeded()
+  expect(await table.evaluate((element) => element.getClientRects().length)).toBe(1)
+  expect(await named.evaluate((element) => element.getClientRects().length)).toBe(0)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(table).toBeHidden()
+  await expect(named).toBeVisible()
+  expect((await step.boundingBox())!.height).toBeLessThanOrEqual(260)
 })
 
 test('a link to a heading of the earlier guide lands in the chapter that took its subject', async ({
@@ -77,7 +95,9 @@ test.describe('without JavaScript', () => {
     await serve(page, away)
     await page.goto(`${origin}/guide`)
     await expect(page.getByText('From 3 to 13.')).toBeVisible()
-    await page.getByRole('radio', { name: 'Mara said 5' }).check()
+    // The label is what a pointer reaches; the radio button itself is out of sight.
+    await page.getByText('Mara said 5', { exact: true }).click()
+    await expect(page.getByRole('radio', { name: 'Mara said 5' })).toBeChecked()
     await expect(page.getByText('From 5 to 8.')).toBeVisible()
     await expect(page.getByText('From 3 to 13.')).toBeHidden()
     const sources = page.getByRole('link', { name: 'The Scrum Guide (2020)' })
