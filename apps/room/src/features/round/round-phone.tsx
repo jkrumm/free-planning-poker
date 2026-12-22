@@ -65,7 +65,7 @@ function Strip(props: { readonly view: View }) {
       className="relative z-1 flex h-10 shrink-0 items-center gap-3 border-b border-border px-3"
     >
       <div className="flex min-w-0 flex-1">
-        {topic === undefined ? null : <TopicTitle topic={topic} compact />}
+        <TopicTitle topic={topic} compact />
       </div>
       <p className="shrink-0 text-xs text-muted-foreground">
         <StripClock round={round} now={now} />
@@ -161,7 +161,7 @@ export function RoundResult() {
     if (was && !revealed) closePanel()
   }, [revealed, closePanel])
   if (view === null || round === null || !revealed) return null
-  return <TableResult round={round} topic={activeTopicOf(view)} />
+  return <TableResult round={round} />
 }
 
 /** In the sheet's footer the button is the footer's: the ids of the next step stay with the dock's. */

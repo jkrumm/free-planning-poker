@@ -16,7 +16,7 @@ import { usePoked, useRoundVoice } from './use-round-voice.ts'
 
 /**
  * The round bar at the head of the round's column, over the result card (docs/v9/UX.md, Flows, A round; Layout by
- * size): the topic, the meter, who is missing and, where the felt on screen does not hold them, the reveal and what
+ * size): the topic, the meter and, where the felt on screen does not hold them, the reveal and what
  * follows it. The card under it names the round, so the bar does not. Every seat runs it, a spectator's included.
  */
 export function RoundBar() {
@@ -60,7 +60,7 @@ function Bar(props: { readonly view: View }) {
               {voting ? <RoundTimer round={round} now={now} /> : null}
             </div>
             <div className="flex min-h-8 min-w-0 items-center">
-              {topic === undefined ? null : <TopicTitle topic={topic} />}
+              <TopicTitle topic={topic} />
             </div>
           </div>
           <div className="flex min-h-8 flex-wrap items-center justify-end gap-x-3 gap-y-2 pointer-coarse:gap-y-4">

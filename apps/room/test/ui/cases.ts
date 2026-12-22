@@ -113,7 +113,8 @@ export type State = {
 
 /**
  * The round bar's states: an arena scenario, and what the fixture changes on it (`after`: this long since the round
- * started; `timer`: a round timer with this many seconds left; `watching`: the own seat is a spectator).
+ * started; `timer`: a round timer with this many seconds left; `watching`: the own seat is a spectator;
+ * `turned`: the round's cards are up, though the scenario ends before its reveal).
  */
 export const ROUND_STATES: Readonly<
   Record<
@@ -123,6 +124,7 @@ export const ROUND_STATES: Readonly<
       readonly after?: number
       readonly timer?: number
       readonly watching?: boolean
+      readonly turned?: boolean
     }
   >
 > = {
@@ -139,6 +141,8 @@ export const ROUND_STATES: Readonly<
   revealed: { scenario: '9-split-reveal' },
   /** The split round decided on 8. */
   decided: { scenario: '9-settled' },
+  /** A second vote on the topic, revealed: the result names the round before. */
+  'second-revealed': { scenario: '9-second-vote', turned: true },
   'revealed-expanded': { scenario: '9-split-reveal' },
   'decide-other': { scenario: '9-split-reveal' },
 }
@@ -161,6 +165,7 @@ const ROUND_READY: Readonly<
   timer: { ready: 'timer' },
   revealed: { ready: 'result', phone: { ready: 'phone-outcome' } },
   decided: { ready: 'final-value-result', phone: { ready: 'phone-outcome' } },
+  'second-revealed': { ready: 'result', phone: { ready: 'phone-outcome' } },
   'revealed-expanded': { ready: 'result', press: 'Expand the result' },
   // The rest of the deck, in the menu behind "Other…"; on a phone the dock's.
   'decide-other': { ready: 'decide-card', click: 'decide-other' },

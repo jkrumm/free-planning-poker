@@ -215,6 +215,7 @@ const ROUND = [
   'round--auto-reveal',
   'round--revealed',
   'round--decided',
+  'round--second-revealed',
 ]
 
 // German has the longest steps: the row that holds them never becomes two.

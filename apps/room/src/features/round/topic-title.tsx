@@ -13,7 +13,8 @@ import { onEditTopic } from './topic-editor.ts'
  * gives up. An empty field makes the topic untitled again.
  */
 export function TopicTitle(props: {
-  readonly topic: Topic
+  /** `undefined` for the moment between two topics. */
+  readonly topic: Topic | undefined
   /** The phone's strip: one line, cut where it is longer. The Topics panel holds it whole. */
   readonly compact?: boolean
 }) {
@@ -21,7 +22,15 @@ export function TopicTitle(props: {
   const { room } = useRoomContext()
   const [editing, setEditing] = useState<Topic['id'] | null>(null)
   const { topic } = props
-  useEffect(() => onEditTopic(room.send, () => setEditing(topic.id)), [room.send, topic.id])
+  // The next topic's title fades in; the first one a person sees stands.
+  const id = topic?.id
+  const [shown, setShown] = useState({ id, changed: false })
+  if (id !== undefined && shown.id !== id) setShown({ id, changed: shown.id !== undefined })
+  useEffect(
+    () => (id === undefined ? undefined : onEditTopic(room.send, () => setEditing(id))),
+    [room.send, id],
+  )
+  if (topic === undefined) return null
   const title = topic.title ?? t`Untitled topic`
   if (editing === topic.id)
     return <TitleField key={topic.id} topic={topic} onDone={() => setEditing(null)} />
@@ -34,11 +43,13 @@ export function TopicTitle(props: {
     >
       <span className="flex min-w-0 items-center gap-2 text-start">
         <span
+          key={topic.id}
           data-cut={props.compact === true ? '' : undefined}
           className={cn(
             'min-w-0 font-semibold',
             props.compact === true ? 'truncate text-sm' : 'text-lg break-words',
             topic.title === null && 'text-muted-foreground',
+            shown.changed && 'animate-enter-item',
           )}
         >
           {title}
