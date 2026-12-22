@@ -673,8 +673,7 @@
     color: var(--basalt-ink);
   }
 
-  & .text,
-  & .questions {
+  & .fold {
     padding-block-end: calc(var(--basalt-space) * 6);
   }
 }

@@ -400,16 +400,16 @@ const more = (slug: string) => pages.get(slug)
       {['where-it-comes-from', 'does-it-work'].map((id) => (
         <details id={id}>
           <summary>{formerAnchorsOf(id).map((former) => (<span id={former} class={s.anchor} />))}<h3>{foldOf(id).title}</h3></summary>
-          <Prose className={f.text}><Fragment set:html={foldOf(id).html} /></Prose>
+          <Prose className={`${f.text} ${s.fold}`}><Fragment set:html={foldOf(id).html} /></Prose>
         </details>
       ))}
       <details>
         <summary><h3>{words.questions}</h3></summary>
-        <div class={s.questions}><Questions questions={data.questions} list="bare" /></div>
+        <div class={`${s.questions} ${s.fold}`}><Questions questions={data.questions} list="bare" /></div>
       </details>
       <details id="sources">
         <summary><h3>{foldOf('sources').title}</h3></summary>
-        <Prose className={f.text}><Fragment set:html={foldOf('sources').html} /></Prose>
+        <Prose className={`${f.text} ${s.fold}`}><Fragment set:html={foldOf('sources').html} /></Prose>
       </details>
     </div>
   </section>
