@@ -11,7 +11,7 @@ questions:
 
 [Vos salles](/room) liste les salles que cet appareil a visitées, les plus récentes d’abord. La liste est enregistrée dans votre navigateur, pas dans un compte.
 
-<figure><img src="/docs/img/your-rooms.webp" alt="La page des salles : chaque salle visitée comme une petite table avec une carte par personne présente, une épinglée et une verrouillée, et au-dessus un champ pour rejoindre une salle" width="1280" height="1131" loading="lazy" /></figure>
+<figure><img src="/docs/img/your-rooms.webp" alt="La page des salles : chaque salle visitée comme une petite table avec une carte par personne présente, une épinglée et une verrouillée, et au-dessus un champ pour rejoindre une salle" width="1280" height="804" loading="lazy" /></figure>
 
 - Une salle ouverte montre une carte pour chaque personne présente. Une salle verrouillée dit seulement qu’elle est verrouillée.
 - **Épingler en haut**, dans le menu d’une salle, la garde en premier.

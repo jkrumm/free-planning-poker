@@ -18,7 +18,7 @@ questions:
 
 打开[你的房间](/room)，选择**开始估算**。房间获得一个六位编号，浏览器允许时邀请链接会自动复制。首次访问会请你填名字，并已预填一个建议。按回车入座。
 
-<figure><img src="/docs/img/join.webp" alt="手机上的加入房间卡片，你的名字一栏已填好建议，并有入座按钮" width="360" height="236" loading="lazy" /></figure>
+<figure><img src="/docs/img/join.webp" alt="手机上的加入页面：房间的牌桌上每人一张牌，你的名字一栏已填好建议，并有入座按钮" width="360" height="470" loading="lazy" /></figure>
 
 ## 2. 邀请你的团队
 

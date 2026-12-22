@@ -11,7 +11,7 @@ questions:
 
 [Tus salas](/room) enumera las salas que este dispositivo ha visitado, las más recientes primero. La lista se guarda en tu navegador, no en una cuenta.
 
-<figure><img src="/docs/img/your-rooms.webp" alt="La página de salas: cada sala visitada como una mesa pequeña con una carta por persona, una fijada y otra bloqueada, y encima un campo para entrar en una sala" width="1280" height="1131" loading="lazy" /></figure>
+<figure><img src="/docs/img/your-rooms.webp" alt="La página de salas: cada sala visitada como una mesa pequeña con una carta por persona, una fijada y otra bloqueada, y encima un campo para entrar en una sala" width="1280" height="804" loading="lazy" /></figure>
 
 - Una sala abierta muestra una carta por cada persona que hay ahora. Una sala bloqueada solo dice que está bloqueada.
 - **Fijar arriba**, en el menú de una sala, la mantiene al principio.

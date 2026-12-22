@@ -18,7 +18,7 @@ A round of planning poker takes five steps. Nobody needs an account.
 
 Open [your rooms](/room) and select **Start planning**. The room gets a six-digit number, and the invite link is copied where the browser allows it. A first visit asks for your name, with a suggestion already filled in. Press Enter to take your seat.
 
-<figure><img src="/docs/img/join.webp" alt="The Join the room card on a phone, with the field Your name filled with a suggestion and the button Take a seat" width="360" height="236" loading="lazy" /></figure>
+<figure><img src="/docs/img/join.webp" alt="The join screen on a phone: the room’s table with a card for each person inside, the field Your name filled with a suggestion and the button Take a seat" width="360" height="470" loading="lazy" /></figure>
 
 ## 2. Invite your team
 
