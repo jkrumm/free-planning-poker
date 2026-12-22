@@ -1,8 +1,10 @@
 title: "robots.txt lets crawlers read the room's noindex: /room is no longer disallowed, so a shared room link cannot stay in search results"
 kind: bug
-seat: {role: light, moveUp: true}
+seat: { role: light, moveUp: true }
 prio: 80
 repo: free-planning-poker
+issue: 9328
+outcome: done
 facts:
   why: "/room answers X-Robots-Tag: noindex, but robots.txt disallows /room, so a crawler never sees the header and a linked room address can still be listed (Google, Block search indexing with noindex). v1 allowed the crawl. 69 % of v1's new devices arrive on a room link, so such links are everywhere."
   what: "apps/site/src/lib/robots.ts, apps/site/test/robots.site.test.ts, e2e/parity/probe.ts."
