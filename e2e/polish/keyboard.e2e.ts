@@ -157,7 +157,7 @@ test('a whole round with the keyboard alone', async ({ page, context }) => {
     await expectVoting(page)
 
     const stage = page.getByTestId('stage')
-    const reaction = stage.getByRole('button', { name: /^Throw .* at the table/ }).first()
+    const reaction = stage.getByRole('button', { name: /^Throw \S+$/ }).first()
     await tabTo(page, reaction, 'a reaction')
     await expectFocusSeen(page, 'a reaction')
     await page.keyboard.press('Enter')
@@ -168,8 +168,12 @@ test('a whole round with the keyboard alone', async ({ page, context }) => {
     await tabTo(page, plate, "Cleo's plate")
     await expectFocusSeen(page, "Cleo's plate")
     await page.keyboard.press('Enter')
-    await expect(page.getByRole('menu')).toBeVisible()
-    await page.keyboard.press('End')
+    // The menu takes the focus a frame after it shows.
+    const removal = page.getByRole('menuitem', { name: 'Remove Cleo' })
+    await expect(async () => {
+      await page.keyboard.press('End')
+      await expect(removal).toBeFocused({ timeout: 500 })
+    }).toPass()
     await page.keyboard.press('Enter')
     const remove = page.getByTestId('kick-confirm')
     await tabTo(page, remove, 'Remove')
