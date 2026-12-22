@@ -47,24 +47,38 @@ test('the production build keeps every Markdown twin and llms.txt out of search'
     expect(headersFor(rules, `/${file}`), file).toContain('X-Robots-Tag: noindex')
 })
 
-test('the beta build points every path at its speculation rules, served as such, and the rules keep the other apps out', async () => {
-  const root = outputRoot('beta')
-  const rules = rulesOf(await readText(root, '_headers'))
-  expect(headersFor(rules, '/guide')).toContain('Speculation-Rules: "/speculationrules.json"')
-  expect(headersFor(rules, '/speculationrules.json')).toContain(
-    'Content-Type: application/speculationrules+json',
-  )
-  const file = await readText(root, 'speculationrules.json')
-  const written = JSON.parse(file) as { prefetch: { eagerness: string }[] }
+test('both builds point every path at the same speculation rules, served as such, and the rules keep the other apps out', async () => {
+  const files: string[] = []
+  for (const target of ['beta', 'production'] as const) {
+    const root = outputRoot(target)
+    const rules = rulesOf(await readText(root, '_headers'))
+    expect(headersFor(rules, '/guide'), target).toContain(
+      'Speculation-Rules: "/speculationrules.json"',
+    )
+    expect(headersFor(rules, '/speculationrules.json'), target).toContain(
+      'Content-Type: application/speculationrules+json',
+    )
+    files.push(await readText(root, 'speculationrules.json'))
+  }
+  const [beta, production] = files as [string, string]
+  expect(production).toBe(beta)
+  const written = JSON.parse(beta) as { prefetch: { eagerness: string }[] }
   expect(written.prefetch.map((rule) => rule.eagerness)).toEqual(['moderate'])
-  for (const path of ['/room*', '/_room/*', '/api/*']) expect(file).toContain(`"${path}"`)
-  expect(file).toContain('"/*.*"')
-  expect(file).toContain('"/demo*"')
-  expect(file).not.toContain('prerender')
+  for (const path of ['/room*', '/_room/*', '/api/*']) expect(beta).toContain(`"${path}"`)
+  expect(beta).toContain('"/*.*"')
+  expect(beta).toContain('"/demo*"')
+  expect(beta).not.toContain('prerender')
 })
 
-test('the production build sends no speculation rules and holds no file of them', async () => {
-  const root = outputRoot('production')
-  expect(await readText(root, '_headers')).not.toContain('Speculation-Rules')
-  expect(await listFiles(root)).not.toContain('speculationrules.json')
+test('both builds cache the files Astro hashed under _astro for a year, immutable', async () => {
+  for (const target of ['beta', 'production'] as const) {
+    const root = outputRoot(target)
+    const rules = rulesOf(await readText(root, '_headers'))
+    const hashed = (await listFiles(root)).filter((file) => file.startsWith('_astro/'))
+    expect(hashed.length, target).toBeGreaterThan(0)
+    for (const file of hashed)
+      expect(headersFor(rules, `/${file}`), `${target} ${file}`).toContain(
+        'Cache-Control: public, max-age=31536000, immutable',
+      )
+  }
 })

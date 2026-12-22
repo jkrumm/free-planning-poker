@@ -55,15 +55,14 @@ export default defineConfig({
     // into the HTML. Streamed, the table's result card arrives after the shell with an inline script that moves it into
     // place (a script the page may not carry); components/landing/warm.tsx resolves the card's lazy parts first.
     react({ experimentalDisableStreaming: true }),
-    // Beta prefetches same-origin pages at moderate eagerness, never prerender. The other apps sit behind this origin, so
-    // their paths are excluded. Production sends no rules (lib/headers.ts sets the header on beta only).
+    // Both builds prefetch same-origin pages at moderate eagerness, never prerender. The other apps sit behind this origin, so
+    // their paths are excluded. lib/headers.ts sends the header on every path of both builds.
     basaltAstro({
       // robots.txt: every known crawler allowed but the other apps' paths, and the sitemap index named. llms.txt stays
       // src/pages/llms.txt.ts (drafts and twins, lib/llms.ts); no Markdown twins here.
       crawl: { disallow: blocked },
       markdown: { copyLabel: strings.code.copy, copiedLabel: strings.code.copied },
-      speculation:
-        target === 'beta' ? { prefetch: { exclude: ['/room*', '/_room/*', '/api/*'] } } : false,
+      speculation: { prefetch: { exclude: ['/room*', '/_room/*', '/api/*'] } },
     }),
     mdx(),
     sitemap(sitemapOptions(target, readContentIndex(), readEntryDate(), reportDate)),

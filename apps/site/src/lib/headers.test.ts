@@ -11,6 +11,8 @@ describe('headersFile', () => {
     const production = headersFile('production')
     expect(production.split('\n').filter((line) => line !== '' && !line.startsWith(' '))).toEqual([
       '/*',
+      '/speculationrules.json',
+      '/_astro/*',
       '/*.md',
       '/llms.txt',
     ])
@@ -19,15 +21,23 @@ describe('headersFile', () => {
     expect(production.split('/*.md')[0]).not.toContain('X-Robots-Tag')
   })
 
-  test('beta points every path at the speculation rules and serves them as such', () => {
-    const beta = headersFile('beta')
-    expect(beta.split('\n/speculationrules.json\n')[0]).toContain(
-      '  Speculation-Rules: "/speculationrules.json"',
-    )
-    expect(beta.split('\n/speculationrules.json\n')[1]).toContain(
-      '  Content-Type: application/speculationrules+json\n',
-    )
-    expect(headersFile('production')).not.toContain('Speculation-Rules')
+  test('both builds point every path at the speculation rules and serve them as such', () => {
+    for (const target of ['beta', 'production'] as const) {
+      const text = headersFile(target)
+      expect(text.split('\n/speculationrules.json\n')[0]).toContain(
+        '  Speculation-Rules: "/speculationrules.json"',
+      )
+      expect(text.split('\n/speculationrules.json\n')[1]).toContain(
+        '  Content-Type: application/speculationrules+json\n',
+      )
+    }
+  })
+
+  test('both builds cache the hashed files under _astro for a year, immutable', () => {
+    for (const target of ['beta', 'production'] as const)
+      expect(headersFile(target).split('\n/_astro/*\n')[1]).toContain(
+        '  Cache-Control: public, max-age=31536000, immutable\n',
+      )
   })
 
   test('both carry every security header of the API route', () => {

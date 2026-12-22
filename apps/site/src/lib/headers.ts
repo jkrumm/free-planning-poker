@@ -20,23 +20,26 @@ export const speculationFile = 'speculationrules.json'
 
 const speculation = { 'Speculation-Rules': `"/${speculationFile}"` } as const
 
+type Rule = [path: string, headers: Record<string, string>]
+
+/** Astro names each file of a build by its content hash: the name changes with the bytes, so a browser may keep one for a year. */
+const immutable = { 'Cache-Control': 'public, max-age=31536000, immutable' } as const
+
 /**
- * The rules of a build, one path each. The beta host is kept out of search on every path. Production keeps its pages in
- * search, and keeps its Markdown twins and llms.txt out: a twin repeats its page, and a text file cannot carry the
- * canonical link element that would say so (docs/v9/research/r29, checks 13 and 15).
+ * The rules of a build, one path each. Both builds send the speculation rules on every path, so a visitor's next page is
+ * prefetched in production as on beta, and the rules leave the room out. The beta host is kept out of search on every path.
+ * Production keeps its pages in search, and keeps its Markdown twins and llms.txt out: a twin repeats its page, and a text
+ * file cannot carry the canonical link element that would say so (docs/v9/research/r29, checks 13 and 15).
  */
-function rulesOf(target: Target): [path: string, headers: Record<string, string>][] {
-  if (target === 'beta')
-    return [
-      ['/*', { ...securityHeaders, ...noindex, ...speculation }],
-      // Chrome ignores a rules file served as anything else.
-      [`/${speculationFile}`, { 'Content-Type': 'application/speculationrules+json' }],
-    ]
-  return [
-    ['/*', securityHeaders],
-    ['/*.md', noindex],
-    ['/llms.txt', noindex],
+function rulesOf(target: Target): Rule[] {
+  const beta = target === 'beta'
+  const rules: Rule[] = [
+    ['/*', { ...securityHeaders, ...(beta ? noindex : {}), ...speculation }],
+    // Chrome ignores a rules file served as anything else.
+    [`/${speculationFile}`, { 'Content-Type': 'application/speculationrules+json' }],
+    ['/_astro/*', immutable],
   ]
+  return beta ? rules : [...rules, ['/*.md', noindex], ['/llms.txt', noindex]]
 }
 
 /**
