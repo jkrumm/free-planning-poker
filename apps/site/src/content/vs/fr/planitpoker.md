@@ -16,6 +16,7 @@ facts:
     source: "https://planitpoker.com/pricing/"
     read: 2026-12-11
     ahead: us
+    difference: true
     column: seats
     ours: "30 joueurs par salle. Aucune limite de salles ni de tours."
   - topic: "Prix de l’offre payante"

@@ -17,6 +17,7 @@ facts:
     source: "https://www.parabol.co/pricing/"
     read: 2026-12-11
     ahead: us
+    difference: true
     column: rounds
     ours: "Aucune limite de salles, de séances ou de tours, et aucune limite au nombre de jours où une salle est conservée."
   - topic: "Prix de l’offre payante"

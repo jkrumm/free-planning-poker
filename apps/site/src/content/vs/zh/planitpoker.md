@@ -16,6 +16,7 @@ facts:
     source: "https://planitpoker.com/pricing/"
     read: 2026-12-11
     ahead: us
+    difference: true
     column: seats
     ours: "每个房间 30 名玩家。房间和轮数都不设上限。"
   - topic: "付费套餐价格"

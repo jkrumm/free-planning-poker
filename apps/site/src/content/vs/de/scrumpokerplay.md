@@ -46,6 +46,7 @@ facts:
     source: "https://scrumpokerplay.com/"
     read: 2026-12-11
     ahead: them
+    difference: true
     column: seats
     ours: "30 Spieler je Raum."
   - topic: "Team-Chat"

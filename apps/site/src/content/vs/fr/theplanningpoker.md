@@ -58,6 +58,7 @@ facts:
     source: "https://theplanningpoker.com/en"
     read: 2026-12-11
     ahead: us
+    difference: true
     ours: "Chaque tour est conservé avec sa salle."
 questions:
   - question: "The Planning Poker est-il gratuit ?"

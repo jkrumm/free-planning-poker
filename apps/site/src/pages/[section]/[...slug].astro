@@ -1,5 +1,5 @@
 ---
-import { render } from 'astro:content'
+import { render, type CollectionEntry } from 'astro:content'
 import type { GetStaticPaths } from 'astro'
 import ArticleFrame from '../../components/article-frame.astro'
 import ArticleVerdict from '../../components/article-verdict.astro'
@@ -12,6 +12,7 @@ import Article from '../../components/schema/article.astro'
 import DefinedTerm from '../../components/schema/defined-term.astro'
 import DefinedTermSet from '../../components/schema/defined-term-set.astro'
 import Base from '../../layouts/base.astro'
+import ComparisonIndex from '../../components/comparison-index.astro'
 import ComparisonTable from '../../components/comparison-table.astro'
 import Questions from '../../components/schema/questions.astro'
 import type { GlossaryData, VsData } from '../../lib/entry-schema.ts'
@@ -78,16 +79,6 @@ const guidePosts: SitePost[] =
             image: item.data.figure ? figureCover(item.data.figure) : undefined,
           })),
       ]
-    : []
-const vsPosts: SitePost[] =
-  section === 'vs'
-    ? entries.map((item) => ({
-        href: localePath(locale, `/vs/${item.slug}`),
-        title: item.data.title,
-        description: item.data.description,
-        meta: strings.vs.checked.replace('{day}', isoDay((item.data as VsData).checked)),
-        tags: item.data.draft ? [strings.article.draft] : undefined,
-      }))
     : []
 const vs = section === 'vs' && entry ? (entry.data as VsData) : undefined
 // A comparison is mostly its table, which is frontmatter: its cells are read too.
@@ -180,7 +171,7 @@ const readBody = [entry?.body ?? '', ...(vs?.facts.flatMap((fact) => [fact.claim
   ) : section === 'vs' ? (
     <Base title={strings.vs.indexTitle} description={strings.vs.indexDescription} draft={listDraft} locale={locale} article>
       <IndexFrame title={strings.article.vsHeading} lead={strings.vs.indexDescription}>
-        <SitePostList layout="cards" label={strings.article.vsHeading} posts={vsPosts} headingLevel={2} />
+        <ComparisonIndex locale={locale} entries={entries as CollectionEntry<'vs'>[]} />
       </IndexFrame>
     </Base>
   ) : (

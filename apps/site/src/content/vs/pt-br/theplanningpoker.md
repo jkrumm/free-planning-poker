@@ -58,6 +58,7 @@ facts:
     source: "https://theplanningpoker.com/en"
     read: 2026-12-11
     ahead: us
+    difference: true
     ours: "Cada rodada fica guardada junto com a sala."
 questions:
   - question: "O The Planning Poker é grátis?"

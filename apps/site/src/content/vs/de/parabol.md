@@ -18,6 +18,7 @@ facts:
     source: "https://www.parabol.co/pricing/"
     read: 2026-12-11
     ahead: us
+    difference: true
     column: rounds
     ours: "Keine Grenze für Räume, Sitzungen oder Runden und keine dafür, wie viele Tage ein Raum erhalten bleibt."
   - topic: "Preis des bezahlten Tarifs"

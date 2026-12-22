@@ -17,6 +17,7 @@ facts:
     source: "https://planningpoker.live/pricing"
     read: 2026-12-11
     ahead: us
+    difference: true
     column: rounds
     ours: "No credits. A room costs nothing, and there is no limit on how many you open."
   - topic: "Ads"

@@ -17,6 +17,7 @@ facts:
     source: "https://www.parabol.co/pricing/"
     read: 2026-12-11
     ahead: us
+    difference: true
     column: rounds
     ours: "房间、场次和轮数都不设上限，房间保留天数也不限。"
   - topic: "付费套餐价格"

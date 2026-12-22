@@ -1,0 +1,53 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import type { LandingLocale } from '../data/landing-languages.ts'
+import type { VsData } from '../lib/entry-schema.ts'
+import { differenceOf, sourceLabel } from '../lib/vs.ts'
+import { localePath } from '../lib/translations.ts'
+import { frameWords } from '../strings.frame.ts'
+
+interface Props {
+  locale: LandingLocale
+  entries: readonly CollectionEntry<'vs'>[]
+}
+
+const { locale, entries } = Astro.props
+const strings = frameWords(locale)
+const isoDay = (date: Date) => date.toISOString().slice(0, 10)
+const rows = entries.map((entry) => ({
+  href: localePath(locale, `/vs/${entry.id.split('/').at(-1)}`),
+  data: entry.data as VsData,
+  fact: differenceOf(entry.data as VsData),
+}))
+---
+
+<ul class="m-0 list-none p-0">
+  {
+    rows.map(({ href, data, fact }) => (
+      <li class="@container border-t border-border py-5">
+        <h2 class="text-lg font-semibold">
+          <a class="underline underline-offset-4" href={href}>{data.tool.name}</a>
+        </h2>
+        <p class="text-sm text-muted-foreground">
+          {fact.topic}
+          {data.draft && ` · ${strings.article.draft}`}
+        </p>
+        <dl class="grid gap-3 pt-2 @regular:grid-cols-2 @regular:gap-6">
+          <div>
+            <dt class="sr-only">{data.tool.name}</dt>
+            <dd class="m-0">
+              {fact.claim}
+              <p class="text-sm text-muted-foreground">
+                {strings.vs.readOn} <time datetime={isoDay(fact.read)}>{isoDay(fact.read)}</time>{', '}<a class="underline underline-offset-4" href={fact.source}>{sourceLabel(fact.source)}</a>
+              </p>
+            </dd>
+          </div>
+          <div>
+            <dt class="font-medium">{strings.vs.here}</dt>
+            <dd class="m-0">{fact.ours}</dd>
+          </div>
+        </dl>
+      </li>
+    ))
+  }
+</ul>

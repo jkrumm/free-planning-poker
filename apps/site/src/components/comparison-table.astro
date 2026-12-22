@@ -14,39 +14,50 @@ const strings = frameWords(localeOfPath(Astro.url.pathname))
 const isoDay = (date: Date) => date.toISOString().slice(0, 10)
 const ahead = { them: tool.name, us: strings.vs.ourName, even: strings.vs.even }
 // `data-wide`: from 80 rem SiteArticle lets the table take the width of the empty rail beside the text.
+// Below the regular width of this box each fact is a block: the topic, then both answers under the product's name.
+// The roles are written out because a browser drops them from a table that no longer displays as one.
+const cell = '@max-regular:block @max-regular:border-0 @max-regular:py-1'
+const label = 'font-medium @regular:hidden'
 ---
 
-<div data-wide>
+<div data-wide class="@container">
   <p id="comparison-caption" class="pb-2 text-start text-sm text-muted-foreground">{strings.vs.caption.replace('{tool}', tool.name)}</p>
   <div class="overflow-x-auto">
-    <table aria-labelledby="comparison-caption" class="[&_td]:align-top [&_th]:align-top">
+    <table role="table" aria-labelledby="comparison-caption" class="@max-regular:block [&_td]:align-top [&_th]:align-top">
       <colgroup>
         <col class="w-1/6" />
         <col class="w-1/3" />
         <col class="w-1/3" />
         <col class="w-1/6" />
       </colgroup>
-      <thead>
-        <tr>
-          <th scope="col">{strings.vs.topicHeading}</th>
-          <th scope="col">{tool.name}</th>
-          <th scope="col">{strings.vs.ourName}</th>
-          <th scope="col">{strings.vs.aheadHeading}</th>
+      <thead role="rowgroup" class="@max-regular:sr-only">
+        <tr role="row">
+          <th role="columnheader" scope="col">{strings.vs.topicHeading}</th>
+          <th role="columnheader" scope="col">{tool.name}</th>
+          <th role="columnheader" scope="col">{strings.vs.ourName}</th>
+          <th role="columnheader" scope="col">{strings.vs.aheadHeading}</th>
         </tr>
       </thead>
-      <tbody>
+      <tbody role="rowgroup" class={cell}>
         {
           facts.map((fact) => (
-            <tr>
-              <th scope="row">{fact.topic}</th>
-              <td>
+            <tr role="row" class="@max-regular:block @max-regular:border-b @max-regular:border-border @max-regular:py-3">
+              <th role="rowheader" scope="row" class={cell}>{fact.topic}</th>
+              <td role="cell" class={cell}>
+                <p class={label}>{tool.name}</p>
                 {fact.claim}
                 <p class="text-sm text-muted-foreground">
                   {strings.vs.readOn} <time datetime={isoDay(fact.read)}>{isoDay(fact.read)}</time>{', '}<a href={fact.source}>{sourceLabel(fact.source)}</a>
                 </p>
               </td>
-              <td>{fact.ours}</td>
-              <td>{ahead[fact.ahead]}</td>
+              <td role="cell" class={cell}>
+                <p class={label}>{strings.vs.ourName}</p>
+                {fact.ours}
+              </td>
+              <td role="cell" class={cell}>
+                <span class={label}>{strings.vs.aheadHeading}: </span>
+                {ahead[fact.ahead]}
+              </td>
             </tr>
           ))
         }

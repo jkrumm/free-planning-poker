@@ -16,6 +16,7 @@ facts:
     source: "https://planningpoker.live/pricing"
     read: 2026-12-11
     ahead: us
+    difference: true
     column: rounds
     ours: "Sin créditos. Una sala no cuesta nada y no hay límite de cuántas abres."
   - topic: "Anuncios"

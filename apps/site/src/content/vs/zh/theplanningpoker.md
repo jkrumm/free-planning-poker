@@ -58,6 +58,7 @@ facts:
     source: "https://theplanningpoker.com/en"
     read: 2026-12-11
     ahead: us
+    difference: true
     ours: "每一轮都随房间一起保存。"
 questions:
   - question: "The Planning Poker 是免费的吗？"

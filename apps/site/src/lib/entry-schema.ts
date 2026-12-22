@@ -56,6 +56,8 @@ const vsFactSchema = z.object({
   ours: z.string(),
   ahead: z.enum(vsAhead),
   column: z.enum(vsColumns).optional(),
+  /** The one difference that matters: the /vs index shows this fact and no other. */
+  difference: z.boolean().optional(),
 })
 
 /**
@@ -67,7 +69,12 @@ export const vsSchema = entrySchema.extend({
   checked: z.coerce.date(),
   /** One sentence above the table: who should take Free Planning Poker, and who should take the other tool. */
   verdict: z.string(),
-  facts: z.array(vsFactSchema).min(1),
+  facts: z
+    .array(vsFactSchema)
+    .min(1)
+    .refine((facts) => facts.filter((fact) => fact.difference).length === 1, {
+      message: 'mark exactly one fact with difference: true',
+    }),
 })
 
 export type VsData = z.infer<typeof vsSchema>

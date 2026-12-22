@@ -17,6 +17,7 @@ facts:
     source: "https://planningpokeronline.com/pricing/"
     read: 2026-12-11
     ahead: us
+    difference: true
     column: rounds
     ours: "Keine Grenze für Runden oder Räume."
   - topic: "Themen je Spiel"

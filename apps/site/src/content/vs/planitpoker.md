@@ -17,6 +17,7 @@ facts:
     source: "https://planitpoker.com/pricing/"
     read: 2026-12-11
     ahead: us
+    difference: true
     column: seats
     ours: "30 players per room. No cap on rooms or rounds."
   - topic: "Price of the paid plan"

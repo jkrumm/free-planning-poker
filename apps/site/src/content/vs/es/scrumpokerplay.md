@@ -45,6 +45,7 @@ facts:
     source: "https://scrumpokerplay.com/"
     read: 2026-12-11
     ahead: them
+    difference: true
     column: seats
     ours: "30 jugadores por sala."
   - topic: "Chat del equipo"

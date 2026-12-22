@@ -69,11 +69,12 @@ export const article: ArticleWords = {
   },
   vs: {
     ourName: 'Free Planning Poker',
+    here: '本站',
     toolSite: '{tool} 官方网站',
     href: '/vs',
     indexTitle: '产品对比',
     indexDescription:
-      'Free Planning Poker 与团队常拿来比较的工具：各自官网怎么说，附读取日期和页面链接。',
+      '团队常拿来与本站比较的工具：每个工具列出一项限制，引自其官方页面，注明读取日期和链接，并附上本站的做法。',
     checked: '核对日期：{day}',
     checkedNote:
       '以下关于 {tool} 的每一项，都在标注日期从 {tool} 自己的页面读取，每行附该页面链接。Free Planning Poker 一栏描述 9.0.0 版。',

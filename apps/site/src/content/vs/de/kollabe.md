@@ -17,6 +17,7 @@ facts:
     source: "https://kollabe.com/pricing"
     read: 2026-12-11
     ahead: us
+    difference: true
     column: seats
     ours: "30 Spieler je Raum."
   - topic: "Mehr Spieler"
