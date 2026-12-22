@@ -1,8 +1,10 @@
 title: "The docs answer three questions they miss, and the room links to them: every key in one list, person 31"
 kind: docs
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: free-planning-poker
-after: [tx-true]
+after: [ tx-true ]
+issue: 9370
+outcome: done
 facts:
   why: "Of ten tasks tried with the docs three fail: all keyboard shortcuts (P, I, W, backslash and ? are in no list), what person 31 sees, and what to do when a company network blocks the connection. No link to /docs or /guide exists in apps/room/src."
   what: "apps/site/src/content/docs/{rounds,table,getting-started}.md with their translations, apps/room/src/shell/bar.tsx (the ? menu and the phone menu), packages/i18n, README.md, docs/v9/diagrams/topology.svg."
