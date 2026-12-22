@@ -24,9 +24,17 @@ const serving =
   (
     pages: Record<string, string>,
     headers: Record<string, string> = { 'x-robots-tag': 'noindex' },
+    www = 301,
   ): Fetch =>
   (url) => {
-    const { pathname } = new URL(url)
+    const { pathname, hostname } = new URL(url)
+    if (hostname.startsWith('www.'))
+      return Promise.resolve(
+        new Response('', {
+          status: www,
+          headers: { location: url.replace('//www.', '//') },
+        }),
+      )
     const location = moved[pathname]
     if (location !== undefined)
       return Promise.resolve(new Response('', { status: 301, headers: { location } }))
@@ -96,5 +104,78 @@ test('a v1 address that is neither redirected nor served fails', async () => {
   expect(await failed(BETA, fetcher)).toEqual([
     '/en: answered 404, not 301 to /',
     '/free-planning-poker.jpg: answered 404, not 200',
+    ])
+  })
+
+/** A production host: only the room answers noindex. */
+const production =
+  (pages: Record<string, string>, www?: number): Fetch =>
+  (url, init) =>
+    serving(
+      pages,
+      new URL(url).pathname === ROOM ? { 'x-robots-tag': 'noindex' } : {},
+      www,
+    )(url, init)
+
+/** A listed page in two languages, each naming the set it is given. */
+const bilingual = (
+  english: Record<string, string>,
+  german: Record<string, string>,
+  robots = 'index, follow',
+) => {
+  const inSet = (path: string, set: Record<string, string>) =>
+    page(path).replace(
+      '</head>',
+      `<meta name="robots" content="${robots}">${Object.entries(set)
+        .map(
+          ([lang, to]) =>
+            `<link rel="alternate" hreflang="${lang}" href="${PRODUCTION_ORIGIN}${to}">`,
+        )
+        .join('')}</head>`,
+    )
+  return {
+    ...site,
+    '/guide': inSet('/guide', english),
+    '/de/guide': inSet('/de/guide', german),
+    '/sitemap-0.xml': `<urlset>${['/guide', '/de/guide']
+      .map((path) => `<url><loc>${PRODUCTION_ORIGIN}${path}</loc></url>`)
+      .join('')}</urlset>`,
+  }
+}
+const closed = { en: '/guide', de: '/de/guide', 'x-default': '/guide' }
+
+test('a production host with closed hreflang sets and www moved passes', async () => {
+  expect(await failed(PRODUCTION_ORIGIN, production(bilingual(closed, closed)))).toEqual([])
+})
+
+test('a sitemap page with a noindex meta tag, a foreign canonical or no answer fails', async () => {
+  expect(
+    await failed(PRODUCTION_ORIGIN, production(bilingual(closed, closed, 'noindex, nofollow'))),
+  ).toEqual([
+    '/guide: <meta name="robots"> noindex on production',
+    '/de/guide: <meta name="robots"> noindex on production',
+  ])
+  const pages = bilingual({}, {})
+  pages['/de/guide'] = page('/guide')
+  expect(await failed(PRODUCTION_ORIGIN, production(pages))).toEqual([
+    `/de/guide: canonical is ${PRODUCTION_ORIGIN}/guide, not ${PRODUCTION_ORIGIN}/de/guide`,
+  ])
+  const { '/de/guide': _gone, ...rest } = bilingual({}, {})
+  expect(await failed(PRODUCTION_ORIGIN, production(rest))).toEqual([
+    '/de/guide: answered 404, not 200',
+  ])
+})
+
+test('an open hreflang set fails: no name back, no x-default, a sibling that is gone', async () => {
+  const open = bilingual(closed, { de: '/de/guide', fr: '/fr/guide' })
+  expect(await failed(PRODUCTION_ORIGIN, production(open))).toEqual([
+    `/guide: hreflang names ${PRODUCTION_ORIGIN}/de/guide, which does not name it back`,
+    `/de/guide: hreflang has no x-default; hreflang names ${PRODUCTION_ORIGIN}/fr/guide, which answered 404`,
+  ])
+})
+
+test('www that does not answer 301 to the bare domain fails', async () => {
+  expect(await failed(PRODUCTION_ORIGIN, production(site, 308))).toEqual([
+    `https://www.free-planning-poker.com/guide: answered 308 to ${PRODUCTION_ORIGIN}/guide, not 301 to ${PRODUCTION_ORIGIN}/guide`,
   ])
 })
