@@ -1,8 +1,10 @@
 title: "The room page has a content policy, and the self-hosted image runs with fewer rights and is scanned each week"
 kind: chore
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: free-planning-poker
-after: [sc-door]
+after: [ sc-door ]
+issue: 9414
+outcome: done
 facts:
   why: "The room's policy covers framing only. The compose file for self-hosting keeps rights the API does not use, and no scan looks at the published image."
   what: "apps/api/src/http/spa.ts, deploy/compose.yml, .github/workflows/security.yml, docs for self-hosting if a step changes."
