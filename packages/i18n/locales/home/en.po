@@ -23,6 +23,10 @@ msgstr "Invite link copied."
 msgid "Free Planning Poker"
 msgstr "Free Planning Poker"
 
+#: ../../apps/room/src/features/home/start-form.tsx
+msgid "Start planning opens the room under this name."
+msgstr "Start planning opens the room under this name."
+
 #: ../../apps/room/src/features/home/your-rooms.tsx
 msgid "Undo"
 msgstr "Undo"

@@ -457,7 +457,10 @@ export function RoomShell(props: {
                     {roundColumn === null ? dockList : createPortal(dockList, roundColumn)}
                   </>
                 ) : (
-                  <div className="flex min-h-96 flex-1 items-center justify-center">
+                  // The screen's table stands where the join screen's does, so neither jumps as one follows the other.
+                  <div
+                    className={cn('flex min-h-96 flex-1 justify-center', railed ? 'pt-20' : 'pt-6')}
+                  >
                     {/* A box of its own keeps the screen's card as tall as its words: beside the rail the stage has a
                       height, and basalt's only-child card would fill it. */}
                     <div className="flex w-full justify-center">

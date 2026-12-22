@@ -21,8 +21,9 @@
   box-shadow: var(--basalt-shadow-raised);
 }
 
+/* Out of use, not see-through: the words on the felt stay as legible as on any other. */
 .dimmed .drawing {
-  opacity: 0.45;
+  filter: grayscale(0.8);
 }
 
 .rail {

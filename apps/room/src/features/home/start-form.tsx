@@ -125,13 +125,15 @@ export function StartForm(props: {
                   data-state={name === '' ? undefined : answer}
                   className="min-h-5 text-sm text-muted-foreground"
                 >
-                  {name === '' || answer === null
-                    ? null
-                    : answer === 'free'
-                      ? t`That name is free.`
-                      : answer === 'taken'
-                        ? taken
-                        : rule}
+                  {name === ''
+                    ? t`Start planning opens the room under this name.`
+                    : answer === null
+                      ? null
+                      : answer === 'free'
+                        ? t`That name is free.`
+                        : answer === 'taken'
+                          ? taken
+                          : rule}
                 </output>
               </div>
             ) : null}

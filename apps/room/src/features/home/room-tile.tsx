@@ -47,7 +47,7 @@ export function RoomTile(props: {
               to="/room/$slug"
               params={{ slug: room.slug }}
               data-testid="recent-open"
-              className="min-w-0 rounded-ctrl font-semibold break-words focus-ring after:absolute after:inset-0"
+              className="min-w-0 truncate rounded-ctrl font-semibold focus-ring after:absolute after:inset-0"
             >
               {name}
             </Link>
