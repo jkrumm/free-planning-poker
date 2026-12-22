@@ -10,7 +10,7 @@ beforeAll(registerDom)
 afterAll(unregisterDom)
 
 describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibility)', () => {
-  test('after 20 s the bar names who is still thinking, and a poke reaches that seat as a notice, one per 2 s', async () => {
+  test('after 20 s the Votes card offers a poke for everyone still thinking, and the bar repeats none of them; a poke reaches that seat as a notice, one per 2 s', async () => {
     const { world, seats, close } = await table(['Ann', 'Ben', 'Cleo'], 1)
     const [ann, ben, cleo] = seats as [Tab, Tab, Tab]
     await ann.click(cardOf(ann, '5'))
@@ -20,7 +20,12 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
     const missing = (seat: Tab) =>
       seat.allById('missing-seat').map((item) => item.textContent?.trim())
     expect(missing(ann)).toEqual(['Ben', 'Cleo'])
-    expect(missing(ben)).toEqual(['You', 'Cleo'])
+    expect(missing(ben)).toEqual(['Ben', 'Cleo'])
+    // One's own name is there and is no button.
+    expect(ben.allById('poke').map((button) => button.textContent?.trim())).toEqual(['Cleo'])
+    expect(ann.byId('table-result').contains(ann.byId('missing'))).toBe(true)
+    expect(ann.byId('round').textContent).not.toContain('Ben')
+    expect(ann.byId('round').textContent).not.toContain('Not voted yet')
 
     const pokes = () => ann.allById('poke') as HTMLButtonElement[]
     const resting = () => pokes().map((button) => button.getAttribute('aria-disabled') === 'true')

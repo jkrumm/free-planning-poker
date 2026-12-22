@@ -39,7 +39,7 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
     await world.advance(31_000)
     expect(ben.byId('countdown').textContent).toContain('Revealing in')
     expect(ben.byId('elapsed').textContent).toContain('00:30')
-    await ben.click(ben.byId('cancel-reveal'))
+    await ben.click(ben.byId('centre-cancel'))
     expect(ann.maybeById('countdown')).toBeNull()
     expect(stateOf(ann)).toBe('voting')
     await close()
