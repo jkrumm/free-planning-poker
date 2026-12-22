@@ -108,13 +108,19 @@ test('a spectator edits the topic, reveals, re-votes, settles on the table and m
   })
 })
 
-/** The serious and critical axe findings of the page, once the dialog has finished fading in. */
+/**
+ * The serious and critical axe findings of the page, once nothing on it is still fading in: the dialog, and what the
+ * reveal brought in behind it, which axe reads too. An endless animation never finishes and a cancelled one rejects.
+ */
 const accessible = async (page: Page) => {
-  await page
-    .locator('[role=dialog][aria-labelledby]')
-    .evaluate((dialog) =>
-      Promise.all(dialog.getAnimations({ subtree: true }).map((animation) => animation.finished)),
-    )
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+        .map((animation) => animation.finished),
+    ),
+  )
   const { violations } = await new AxeBuilder({ page }).analyze()
   return violations
     .filter((finding) => finding.impact === 'serious' || finding.impact === 'critical')
