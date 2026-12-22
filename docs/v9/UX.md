@@ -12,7 +12,7 @@ Free, no-signup planning poker is a crowded category: about ten new entrants in 
 | No cap on rounds or rooms, no ads | unlimited rounds and rooms, 30 players per room where free tiers elsewhere stop at 7 to 10, nothing paid |
 | Nobody sees a vote before the reveal, not even in the network tab | the server withholds values until the reveal |
 | No account, no cookie, no banner, and no name in any record | visits are counted by cookieless Umami; an anonymous device id counts the days you estimated and is never stored with a room or a vote. History knows seats by number, not by name |
-| A reload, a sleeping phone or a deploy never costs you your seat or your vote | seat tokens, resume, handoff between server versions |
+| A reload, a sleeping phone or a deploy never costs you your seat or your vote | seat tokens, resume, handoff between server versions; a browser that blocks site data keeps no token, so a reload there does cost the seat, and the room says so once |
 
 Beyond the five claims, the result view is where v9 differs in use. Estimation practice has moved from "what is the number" to "where do we disagree": the spread is the useful output, the average is not. v9's result view leads with the spread and names who should talk.
 
