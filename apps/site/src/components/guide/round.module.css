@@ -143,7 +143,7 @@
 /* One table that stays in view and changes with the step, under the conditions of basalt-ui's sticky stage (site-story). */
 @container (width >= 64rem) {
   @media screen and (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) and (timeline-scope: all) {
+    @supports (animation-timeline: view()) {
       .table {
         display: block;
       }
