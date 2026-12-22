@@ -1,15 +1,19 @@
-title: "The languages the owner names go live: their beta marks and draft flags fall"
+title: "All five translations go live together: no draft, no noindex, no beta mark"
 kind: feature
-checkpoint: gate
-seat: {role: light, moveUp: true}
+seat: {role: lead, moveUp: true}
+prio: 60
 repo: free-planning-poker
-after: [la-publish]
+after: [la-words-de, la-words-es, la-words-fr, la-words-pt-br, la-words-zh, la-publish]
 facts:
-  why: "All translated pages are noindex drafts, and the room marks four languages as beta. The owner wants every language fully enabled (2026-12-22) and ruled earlier that a translation goes live when somebody who speaks it has read it, German when he has (2026-11-21, docs/v9/STRATEGY.md). Which of the two holds is his."
-  what: "apps/site/src/data/landing-languages.ts, apps/room/src/features/language/beta.ts, content/docs/languages.md in six languages, docs/v9/STRATEGY.md, docs/v9/UX.md section Languages."
+  why: "The owner, 2026-12-22: 'which languages go live? All of them go live. I don't know even why we would need to mark the other ones as beta.' This replaces his ruling of 2026-11-21 that a speaker reads first."
+  what: "apps/site/src/data/landing-languages.ts, apps/room/src/features/language/ (beta.ts and its users), content/docs/languages.md in six languages, apps/site/AGENTS.md, the sitemap and hreflang tests."
   change: |-
-    1. The one page for the owner: per language the count of errors found and fixed (docs/v9/evidence/languages-reading.md), three sample lines, and the question which languages go live now: all five, or German after his own reading and the others when a speaker has read them.
-    2. For each language he names, the beta mark and both draft flags fall. STRATEGY.md gets his answer with its date.
+    1. Lift both draft flags of all five languages. The beta mark and its code go. The settings keep one quiet line, "Suggest a better word", with the link to the files.
+    2. Every published page is in the sitemap with its alternates; canonical, hreflang, lang and og:locale agree; llms.txt lists the languages.
+    3. IndexNow gets the new addresses with the first production deploy after the switch, not before.
   acceptance: |-
-    - Only the languages he named have lost their flags: a test names them.
+    - The production build holds every translated page, none with noindex; its sitemap lists them all. Quote the count per language.
+    - The SEO audit passes over the production build; no alternate points at a missing page.
+    - git grep finds no beta mark in the language switch.
     - `make site` and `make check-fast` pass.
+  decided: "No gate: the owner gave the word."

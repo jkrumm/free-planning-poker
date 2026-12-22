@@ -6,6 +6,7 @@ outcome: "Free Planning Poker v9 is ready for the owner's sign-off: the switch i
 title: "Launch polish: what fifteen lenses found before the release of v9, queued so the owner only signs the release"
 decided:
   - {date: 2026-12-22, words: "Owner: 'run multiple lenses that then automatically plan and queue obvious issues. So I want you to really independently work towards a highly optimized free planning poker.com before ... I will do the final sign-off of the release.'"}
+  - {date: 2026-12-22, words: "Owner on the languages: 'All of them go live.' On newcomers removing others: 'everybody can do everything.' On the observer seat: 'you can drop that.' On the date of the switch: 'I will do that spontaneously.' On v1's data: 'a full clean transition and really carry on the data that we can.'"}
   - {date: 2026-12-22, words: "Owner: 'make best choices on your own for most things that will be obvious.'"}
 chunks:
   Switch: [ln]

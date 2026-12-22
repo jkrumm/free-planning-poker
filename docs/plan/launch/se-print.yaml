@@ -1,0 +1,13 @@
+title: "Planning poker cards to print: one page with a real PDF, in six languages"
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: free-planning-poker
+after: [la-live]
+facts:
+  why: "People search for cards to print in German, French and Spanish ('planning poker karten pdf', 'cartes planning poker à imprimer', 'cartas planning poker'), and no page of ours has any (docs/v9/evidence/search-words/)."
+  what: "apps/site/src/content/guides/printable-cards.md and its five translations, a build script for the sheets, the links from /guides/decks."
+  change: "A guide page with sheets for A4 and Letter, in Fibonacci and T-shirt sizes, black on white with cut lines, the ? and the break card included. The PDFs are built from room-core's DECKS, never drawn by hand. The page says when paper is enough and when a room is quicker."
+  acceptance: |-
+    - Each PDF opens, has the deck's cards once per person for four people, and prints without a cut edge: render it and look.
+    - A test fails when a deck changes and its sheet does not.
+    - `make site` passes, page budget included.

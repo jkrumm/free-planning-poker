@@ -1,0 +1,13 @@
+title: "Which estimation method when: planning poker beside affinity estimation, Magic Estimation, T-shirt sizes and Wideband Delphi, in six languages"
+kind: docs
+seat: {role: lead, moveUp: true}
+repo: free-planning-poker
+after: [la-live]
+facts:
+  why: "Spanish, German and Chinese searches ask for the methods side by side ('tecnicas de estimacion agil', 'magic estimation vs planning poker', '计划扑克和宽带德尔菲的区别'), and no page of ours compares them (docs/v9/evidence/search-words/)."
+  what: "apps/site/src/content/guides/estimation-methods.md and its five translations, links from the guide and the glossary."
+  change: "One guide: a table by backlog size, group size, time and result, then a section each with its steps and when it beats planning poker. Each claim has its source. In German the title names Magic Estimation."
+  acceptance: |-
+    - The page says at least once per other method when to prefer it to ours.
+    - Every claim links its source; the prose gate passes.
+    - `make site` passes.

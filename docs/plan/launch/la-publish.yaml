@@ -1,18 +1,13 @@
-title: "Every translation is read once more by an independent reader, its major errors are gone, and every page offers its languages in the header"
+title: "Every page offers its languages in the header, by name, one tap away"
 kind: feature
 seat: {role: lead, moveUp: true}
 repo: free-planning-poker
 after: [la-lines, la-articles, la-guide, se-titles, se-switch-gate]
 facts:
-  why: "All 267 translated pages are noindex drafts and production would build English only; the landing and index pages show no language switch; the room marks four languages as beta until a native speaker reads them, which nobody is assigned to do."
-  what: "apps/site/src/data/landing-languages.ts, apps/room/src/features/language/beta.ts, content/docs/languages.md in six languages, the site header, docs/v9/UX.md section Languages, docs/v9/evidence/languages-reading.md (new)."
-  change: |-
-    1. Per language a reader in a fresh context, of another model family if one is on the subscription, reads the room, the landing page and ten articles without the English, then with it, and logs each error with its weight. Major errors are fixed; the log is the evidence file.
-    2. The beta marks and draft flags stay: the owner ruled on 2026-11-21 that a translation goes live when somebody who speaks it has read it, German when he has. The row la-live lifts them on his word, one flag per language. The settings keep "Translated with AI. Suggest a correction." with its link.
-    3. Every site page lists its languages in the header, by name in the language itself, one tap away; on a phone inside the menu.
+  why: "The landing and index pages show no language switch, so a visitor who lands on the wrong language has no way out but the address bar."
+  what: "The site header, its strings in six languages, docs/v9/UX.md section Languages."
+  change: "Every site page lists the languages it exists in, by name in the language itself; on a phone inside the menu. Nothing redirects by browser language. The reading of the translations is the rows la-words-*, the flags are la-live."
   acceptance: |-
-    - The evidence file has a count of major and minor errors per language, and none open that is major.
     - A production build with all flags lifted in a test holds the translated pages with closed hreflang sets (the gate of se-switch-gate).
     - A browser test switches from /guide to /de/guide by the header at 1440 and at 390.
     - `make site` and `make check-fast` pass.
-  decided: "The independent reading is a preparation, not a replacement for a speaker (corrected 2026-12-22)."

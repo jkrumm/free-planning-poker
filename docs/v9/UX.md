@@ -210,7 +210,7 @@ Not at launch, in the order they are likely to come:
 - languages beyond the six of 9.0.0, Japanese and Korean first in line, chosen by the browser languages Umami records
 - an AI seat
 
-Off the public roadmap since 2026-12-22, and still a plan until the owner drops it: his silent observer seat for support, which needs a line in the privacy page before it exists. Against it: a seat nobody can see contradicts a room where everybody sees who is there.
+Dropped by the owner on 2026-12-22: the silent observer seat for support. A seat nobody can see contradicts a room where everybody sees who is there.
 
 None of these changes a table or the protocol when it arrives: the topic already carries its tracker reference, every result already leaves the room in one shape, and every command already names its activity (`ARCHITECTURE.md`, "Built for what comes next").
 
@@ -262,9 +262,9 @@ The room speaks its visitor's language from the first release: English, German, 
 - Nothing a person reads is written into a component. Counts, dates and numbers follow the language's rules, and the layout holds German's longer labels and a right-to-left script.
 - Room numbers and generated passwords use digits and Latin letters only, so they can be read out in any language.
 - Translations are files in the repository. All six are complete in every change and the checks insist on all of them. Spanish, French, Chinese and Portuguese were filled in one pass when the room was whole, against a glossary of the fixed terms, and each was checked by translating it back.
-- A language nobody who speaks it has read yet is marked "beta" in the switch, with a link to its file, so a native speaker who spots a wrong word can correct it in the repository. The mark goes when one has read it through.
-- The landing page exists in all six languages, each a whole page at its own address under a language prefix (`/de/`, `/es/`, `/fr/`, `/zh/` and one for Portuguese), each listing the others for search engines. A translated landing page goes live when someone who speaks the language has read it; until then it is a draft that only the beta host shows. Nothing redirects by browser language: the page offers the other languages as links.
-- Guides, the glossary, the comparisons, the blog and the documentation are to be translated into the five languages (the owner's expectation, 2026-12-16), as drafts that only the beta host builds until a speaker has read them. Whether translated content is published at launch is open, one switch per language. An article is translated whole or not at all, and a missing translation is a missing page, never an English page under a translated address (`research/r25`).
+- No language is marked "beta" (the owner, 2026-12-22): each is read through by independent readers before 9.0.0 (`docs/v9/evidence/search-words/`, the rows la-words-*). The settings link to the files, so somebody who spots a wrong word can correct it.
+- The landing page exists in all six languages, each a whole page at its own address under a language prefix (`/de/`, `/es/`, `/fr/`, `/zh/` and one for Portuguese), each listing the others for search engines. All of them go live with 9.0.0 (the owner, 2026-12-22, in place of "when a speaker has read it"); until the row la-live has landed they are drafts that only the beta host shows. Nothing redirects by browser language: the page offers the other languages as links.
+- Guides, the glossary, the comparisons, the blog and the documentation are to be translated into the five languages (the owner's expectation, 2026-12-16) and go live with them, one switch per language in the code. An article is translated whole or not at all, and a missing translation is a missing page, never an English page under a translated address (`research/r25`).
 
 ## The marketing site
 

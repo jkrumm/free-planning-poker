@@ -15,7 +15,7 @@ facts:
     3. Write both to the backup storage this repository already uses, apart from the rolling backups so that no lifecycle rule of theirs can delete them; read the stored objects' checksums back and compare.
     4. Restore proof: through a make target (this repository runs every container through its Makefile), start a scratch MariaDB container with the image v1's MariaDB service pins, on no network production uses; load the dump downloaded back from the storage; compare SELECT COUNT(*) per table with the source database. Then remove the scratch container and its volume. This repository's own restore procedure for production is not used: it overwrites production.
     5. Compare the counts with those free-planning-poker's docs/v9/evidence/cutover.md recorded. A table that grew after the cutover means v1 took writes after the switch: list each such table with its difference, because those rows are not in v9.
-    6. This repository's documents state where the archive is, its checksums and how long it is kept. No document names the period: decide it and record why, and make sure no lifecycle rule deletes it earlier.
+    6. This repository's documents state where the archive is, its checksums and how long it is kept. The period: the whole dump for 90 days, then a copy without the columns that hold places, devices and addresses of visitors, kept for good (the owner left it to the plan, 2026-12-22; what v9 imported stays in v9). Make sure no lifecycle rule deletes it earlier.
   acceptance: |-
     - Both archive objects exist in the backup storage and their checksums match the recorded ones.
     - The comparison shows every table of the source with an equal count in the scratch container; the table is in the evidence.
