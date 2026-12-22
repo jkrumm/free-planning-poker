@@ -2,7 +2,7 @@ name: Nightly
 
 # What is too slow for every pull request (docs/v9/ENGINEERING.md, CI): from v9-room-runtime on, 10,000 simulator
 # seeds and 2000 seeds of the client on the simulator. A scheduled run is best effort on GitHub and nothing waits for it; a red nightly is a signal to the factory,
-# not a merge blocker. The reduced load profile is the job `load`; later rows add the arm64 build here.
+# not a merge blocker. The load test at full scale is the job `load`; later rows add the arm64 build here.
 on:
   schedule:
     # Not on the hour, when every scheduled workflow on GitHub starts at once.
@@ -62,9 +62,9 @@ jobs:
           PG_BIN_DIR: /usr/lib/postgresql/18/bin
           SKIP_UI: '1'
 
-  # The load test at a tenth of the scale (load/AGENTS.md): 50 rooms of 10 seats, then the same with the API container
-  # replaced halfway. A guard against regressions of the thresholds, not a capacity claim: the runner is not the VPS, and
-  # the claim is measured on the mini (docs/v9/evidence/load.md). Each run builds the image and starts docker compose.
+  # The load test at full scale (load/AGENTS.md): 500 rooms of 10 seats, then the same with the API container replaced
+  # halfway. Where the latency threshold is judged (docs/v9/evidence/load.md): the runner has the host to itself, which
+  # the mini has not. It is not the VPS. About five minutes a run; each builds or reuses the image and starts compose.
   load:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -75,9 +75,9 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
-      - run: make load LOAD_SCALE=nightly
+      - run: make load
       - if: ${{ !cancelled() }}
-        run: make load LOAD_SCALE=nightly HANDOFF=1 NO_BUILD=1
+        run: make load HANDOFF=1 NO_BUILD=1
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
