@@ -1,8 +1,10 @@
 title: "POST /api/rooms gets a rate limit: 20 rooms per client in ten minutes, answered 429 with a message in six languages"
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: free-planning-poker
-after: [sc-client-key]
+after: [ sc-client-key ]
+issue: 9311
+outcome: done
 facts:
   why: "apps/api/src/http/rooms.ts creates a room for every request; contact, feedback and browser logs have createRateLimit, rooms have none. One machine could claim the pool of 900,000 numbers, and each stays held for three months."
   what: "apps/api/src/http/rooms.ts, apps/api/src/app (where RoomsApi is composed), apps/api/src/app/rate-limit.ts (reuse, no second one), packages/room-core http bodies, apps/room/src/features/home/create-room.ts, the catalogue in packages/i18n, docs/v9/ARCHITECTURE.md section HTTP API."
