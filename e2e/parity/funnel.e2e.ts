@@ -76,7 +76,8 @@ test('the funnel of one session is in Umami', async ({ browser }) => {
   await page.locator('[data-testid=card][data-card="5"]').click()
   await arrived('vote_cast')
   await joiner.locator('[data-testid=card][data-card="5"]').click()
-  await page.getByTestId('reveal').click()
+  // The desktop table holds the reveal on its felt; the bar's own reveal button is not rendered there.
+  await page.getByRole('button', { name: 'Reveal cards', exact: true }).click()
   await expect(page.getByTestId('round')).toHaveAttribute('data-state', 'revealed')
   await arrived('round_finished')
   expect(dropped, 'requests Umami refused or dropped as a bot').toEqual([])
