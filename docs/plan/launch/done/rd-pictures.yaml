@@ -1,8 +1,10 @@
 title: "Docs pictures follow the dark scheme, and the blog list says what a post claims instead of repeating three pictures"
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: free-planning-poker
-after: [tx-articles]
+after: [ tx-articles ]
+issue: 9407
+outcome: done
 facts:
   why: "On the dark canvas the docs pictures are white slabs (docs/site-content.md prescribes light), and the labels inside table pictures cannot be read at 390 px. /blog shows three pictures on eight cards."
   what: "apps/site/src/content/docs pictures and the part that shows them, docs/site-content.md, the index branch for blog in apps/site/src/pages/[section]/[...slug].astro."
