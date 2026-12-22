@@ -1,0 +1,171 @@
+---
+title: 'Combien de temps doit durer un tour de planning poker ?'
+description: 'Ce que les tours chronométrés de Free Planning Poker montrent sur la durée d’un vote, un budget de temps à essayer et comment mesurer votre équipe.'
+published: 2026-12-09
+figure: agreement
+updated: 2026-12-22
+draft: false
+questions:
+  - question: 'Existe-t-il une limite de temps officielle pour le planning poker ?'
+    answer: 'Non. Le Guide Scrum limite la durée du Sprint Planning dans son ensemble et n’en fixe aucune pour l’estimation d’une story. Le planning poker vient d’ailleurs que de Scrum.'
+  - question: 'Quand une équipe doit-elle cesser de discuter d’une story ?'
+    answer: 'Quand la réponse ne changerait plus l’ordre du backlog. Sinon, votez encore une fois et mettez la story de côté si les cartes restent éloignées.'
+  - question: 'Faut-il utiliser un minuteur ?'
+    answer: 'Servez-vous-en pour clore une discussion qui n’apporte plus rien, pas pour presser le choix de la carte. Un minuteur qui coupe la seule personne ayant vu un risque coûte plus qu’il ne rapporte.'
+  - question: 'Combien de temps doit durer toute la séance ?'
+    answer: 'Multipliez les stories par vos minutes habituelles par story et ajoutez une marge pour les longues. Si le total dépasse une heure, réservez une seconde séance.'
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import ArticleBars from '../../../components/article-bars.astro'
+import ArticleShot from '../../../components/article-shot.astro'
+import { durationIn, figuresIn } from '../../../lib/guide-figures.ts'
+
+export const words = {
+  minutes: 'min',
+  seconds: 's',
+  bands: {
+    'under-30s': 'moins de 30 secondes',
+    '30s-1m': 'de 30 secondes à 1 minute',
+    '1m-2m': 'de 1 à 2 minutes',
+    '2m-5m': 'de 2 à 5 minutes',
+    '5m-15m': 'de 5 à 15 minutes',
+    '15m-1h': 'de 15 minutes à 1 heure',
+  },
+}
+export const { duration, durationShares } = durationIn('fr', words)
+export const { guidePeriod } = figuresIn('fr', { period: (from, to) => `du ${from} au ${to}` })
+
+<Lead>
+  La moitié de nos tours chronométrés atteignait la révélation en {duration.median}. C’est le vote,
+  pas toute la story. Comptez deux à trois minutes par story, discussion comprise, et mettez de côté
+  une story qui dépasse cinq ou six.
+</Lead>
+
+## Ce que montrent nos tours
+
+Le temps court du début d’un tour à sa révélation, sur {duration.rounds} tours joués sur Free Planning
+Poker {guidePeriod.text}. Un quart n’a pas dépassé {duration.p25}. Un quart a duré plus de
+{duration.p75}. Les tours de moins d’une seconde ou de plus d’une heure sont écartés, car une table
+restée ouverte n’est pas une discussion.
+
+<Figure caption={`Tours chronométrés par durée, ${guidePeriod.text}.`}>
+  <ArticleBars
+    rows={durationShares.map((row) => ({ label: row.label, value: row.share, text: row.text }))}
+  />
+</Figure>
+
+La dispersion est le résultat. La plupart des votes sont rapides, et une longue traîne rassemble les
+stories qui ont ouvert une conversation, ou un onglet que personne n’a fermé. Une médiane ne peut pas
+dire lesquelles de vos stories seront longues, seulement à quoi ressemble la normale. La [page des
+données](/data) explique la méthode.
+
+Une médiane courte n’est pas une raison de presser l’équipe. Un tour rapide signifie que la story était
+comprise avant que les cartes sortent, et c’est à cela que sert le raffinement. Un long signifie souvent
+le contraire : quelqu’un lit le ticket pour la première fois, ou deux personnes entendent des choses
+différentes dans la même phrase. Les deux se corrigent à moindre coût avant la séance que pendant.
+
+## Ce qu’en disent d’autres
+
+James Grenning a décrit le planning poker en 2002, après une réunion où deux personnes expérimentées se
+disputaient pendant que les autres somnolaient. Son article ne fixe aucune limite de temps et rapporte que
+la plupart des estimations prenaient « environ une minute » au lieu de 10 à 30
+([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)). Le [Guide Scrum](https://scrumguides.org/scrum-guide.html) limite la durée du Sprint Planning dans son ensemble et
+ne dit rien d’une estimation isolée. Pour le raffinement,
+[Atlassian](https://www.atlassian.com/agile/scrum/backlog-refinement) suggère une durée stricte : deux heures pour la première séance et une pour chacune
+des suivantes.
+
+## Un budget à essayer
+
+<SiteDataTable
+  label="Budget de temps pour une story"
+  locale="fr"
+  columns={[
+    { key: 'step', label: 'Étape', rowHeader: true, wrap: true },
+    { key: 'time', label: 'Temps' },
+  ]}
+  rows={[
+    { step: 'Le product owner présente la story', time: '1 minute' },
+    { step: 'Questions, puis chacun choisit une carte', time: '1 minute' },
+    { step: 'Révéler et décider si les cartes sont proches', time: '30 secondes' },
+    { step: 'Sinon, la plus basse et la plus haute expliquent, puis on revote', time: '2 minutes' },
+  ]}
+/>
+
+Une story facile prend environ deux minutes et demie, une story disputée environ quatre et demie. Après un
+troisième vote, notez la question ouverte et passez à la story suivante. Pour la séance, multipliez :
+douze stories à trois minutes font 36, réservez donc 45. Répartissez 40 stories sur deux séances.
+
+Prenez ces chiffres pour un premier brouillon. Après deux séances, remplacez-les par les vôtres : ce que
+prend une story entre la première phrase du product owner et la valeur décidée.
+
+## Où passent les minutes
+
+Choisir une carte prend des secondes une fois la story comprise. Le reste part ailleurs, et chaque cause a
+son propre remède.
+
+<SiteDataTable
+  label="Pourquoi un tour s’allonge"
+  locale="fr"
+  columns={[
+    { key: 'cause', label: 'Cause', rowHeader: true, wrap: true },
+    { key: 'fix', label: 'Remède', wrap: true },
+  ]}
+  rows={[
+    { cause: 'On lit le ticket pour la première fois', fix: 'Envoyer la liste la veille' },
+    {
+      cause: 'Une question à laquelle personne ne peut répondre',
+      fix: 'La noter, sauter la story, la reprendre',
+    },
+    {
+      cause: 'L’équipe conçoit la solution',
+      fix: 'Arrêter quand les options sont nommées et dimensionnées',
+    },
+    { cause: 'La story est trop grosse', fix: 'La découper au lieu de discuter plus longtemps' },
+  ]}
+/>
+
+## À quoi sert un minuteur
+
+Un minuteur permet à chacun de clore une discussion qui ne produit plus rien de neuf, sans être impoli. Un
+test utile pendant qu’il tourne : la réponse changerait-elle l’ordre du backlog ? Si le product owner
+classe la story de la même façon qu’elle vaille 5 ou 8, l’équipe n’a pas besoin de trancher. Pour le vote,
+c’est un mauvais outil : qui a besoin de plus de temps a peut-être vu un risque. Dans Free Planning Poker,
+le minuteur de tour est désactivé ou réglé sur 30, 60 ou 120 secondes. Quand il s’écoule, rien ne se passe
+sauf si la révélation automatique est activée. Un vote lent n’a pas non plus besoin de minuteur : après 20
+secondes, dès qu’une personne a voté, la salle nomme les absents et vous pouvez leur faire signe.
+
+<Figure caption="Le minuteur clôt une discussion, pas la réflexion.">
+  <ArticleShot id="voting" />
+</Figure>
+
+## Mesurez le vôtre
+
+Les statistiques de la salle affichent le temps médian jusqu’à la révélation sur les tours qu’elle a joués.
+Le récapitulatif de la séance liste chaque sujet avec son nombre de tours et leur durée. Après deux ou
+trois séances, relisez les descriptions des stories qui ont demandé le plus de tours. Si elles n’étaient
+pas claires, corrigez la rédaction des tickets avant de raccourcir quoi que ce soit. Chronométrez ensuite
+la séance suivante et comparez sa médiane à {duration.median}.
+
+## Sources
+
+Nos chiffres : tours {guidePeriod.text}, voir [la page des données](/data). Grenning consulté le 2026-12-09, Atlassian et le Guide Scrum le 2026-12-22.
+
+<SiteCallout tone="neutral">
+  <ul>
+    <li>
+      <a href="https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf">
+        James Grenning: Planning Poker, or how to avoid analysis paralysis while release planning
+        (2002)
+      </a>
+    </li>
+    <li>
+      <a href="https://www.atlassian.com/agile/scrum/backlog-refinement">
+        Atlassian: Backlog refinement
+      </a>
+    </li>
+    <li>
+      <a href="https://scrumguides.org/scrum-guide.html">The Scrum Guide (2020)</a>
+    </li>
+  </ul>
+</SiteCallout>

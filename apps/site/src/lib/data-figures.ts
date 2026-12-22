@@ -65,8 +65,11 @@ export function totalOf(figure: Figure, series = ''): number | undefined {
 }
 
 /** A duration as /data and the posts print it: "28 s", "2 min", "3 min 55 s". */
-export function durationText(seconds: number): string {
-  const { minutes, seconds: unit } = dataStrings.duration
+export function durationText(
+  seconds: number,
+  units: { readonly minutes: string; readonly seconds: string } = dataStrings.duration,
+): string {
+  const { minutes, seconds: unit } = units
   const whole = Math.floor(seconds / 60)
   const rest = seconds % 60
   if (whole === 0) return `${rest} ${unit}`

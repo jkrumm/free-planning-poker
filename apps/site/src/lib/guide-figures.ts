@@ -97,26 +97,37 @@ export const {
   withGuideFigures,
 } = figuresIn('en')
 
-/** The English page's formats, for the figures only it prints. */
-const format = createFormat({ locale: 'en', timeZone: 'UTC' })
-const percent = (share: number) => format.percent(share, { maximumFractionDigits: 0 })
-
-const secondsAt = (cell: string) => durationText(valueOf(published('duration', cell)))
-
-/** From the start of a round to its reveal: the quartiles, and how many rounds they count. */
-export const duration = {
-  p25: secondsAt('p25'),
-  median: secondsAt('median'),
-  p75: secondsAt('p75'),
-  rounds: format.number(published('duration', 'median').count),
+/** The words of a round's duration in one language: the two units and a name for each band. */
+export type DurationWords = {
+  readonly minutes: string
+  readonly seconds: string
+  readonly bands: Readonly<Record<string, string>>
 }
 
-/** The share of the timed rounds in each band of length. */
-export const durationShares: readonly Share[] = Object.entries(dataStrings.duration.bands).map(
-  ([id, name]) => {
+/**
+ * From the start of a round to its reveal, as a post prints it in one language: the quartiles, how many rounds they
+ * count, and the share of those rounds in each band of length.
+ */
+export function durationIn(locale: string, words: DurationWords) {
+  const format = createFormat({ locale, timeZone: 'UTC' })
+  const secondsAt = (cell: string) => durationText(valueOf(published('duration', cell)), words)
+  const shares: readonly Share[] = Object.keys(dataStrings.duration.bands).map((id) => {
+    const name = words.bands[id]
+    if (name === undefined) throw new Error(`no words for the duration band ${id}`)
     const label = name.charAt(0).toUpperCase() + name.slice(1)
     const cell = published('duration-bands', id)
     const share = cell.count / cell.total
-    return { label, share, text: percent(share) }
-  },
-)
+    return { label, share, text: format.percent(share, { maximumFractionDigits: 0 }) }
+  })
+  return {
+    duration: {
+      p25: secondsAt('p25'),
+      median: secondsAt('median'),
+      p75: secondsAt('p75'),
+      rounds: format.number(published('duration', 'median').count),
+    },
+    durationShares: shares,
+  }
+}
+
+export const { duration, durationShares } = durationIn('en', dataStrings.duration)
