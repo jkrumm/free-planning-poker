@@ -15,7 +15,7 @@ Read on reach from `apps/site/AGENTS.md`: the rules for the site's comparisons, 
 `src/content/pillar/guide.md` is the one entry of the `pillar` collection, read through `pillarEntry`; `guide.astro` keeps v1's anchor `master-the-art-of-planning-poker`. Its `layout` field picks the page: `chapters` (English) is `components/guide/chapters.astro`, `article` (the default, the five translations) the article frame. The chapters' plan and claims are `docs/design/guide.md`. In a `chapters` text:
 
 - Each h2 is a chapter, and `<!-- stage:<name> -->` ends the part above it and says which stage stands with it (`lib/guide-chapters.ts` splits the rendered HTML, `chapters.astro` draws the stage). Every sentence stays in the Markdown, so the twin `/guide.md` has it; the words inside a picture are `src/strings.guide.en.ts`.
-- One of our own figures is a token, `{{agree-7}}`, filled from `src/data/figures.json` by `lib/guide-figures.ts`; an unknown token fails the build.
+- One of our own figures is a token, `{{agree-7}}`, filled from `src/data/figures.json` by `lib/guide-figures.ts`; an unknown token fails the build. A deck's cards are `{{deck-t-shirt}}` and its like: the last line of the deck's text, which the page draws as cards.
 - An h2 that is renamed or dropped goes into `formerGuideAnchors` with the chapter that now holds its subject: v1, the landing page and the translations link the old ids.
 - Chapter 1's game is the landing page's (`client:interaction`), chapter 2's table its `Stage` in the size `story`: a change to either shows on both pages.
 
