@@ -61,8 +61,12 @@ export const railPanel = (seat: Tab) => inSeat(seat, '[data-slot="panel-rail-pan
 /** Opens a panel with its icon on the rail. */
 export const railTo = (seat: Tab, panel: string) => seat.click(railButton(seat, panel))
 
-export const table = async (names: readonly string[], block: number) => {
-  const world = createWorld()
+export const table = async (
+  names: readonly string[],
+  block: number,
+  room: Parameters<typeof createWorld>[0] = {},
+) => {
+  const world = createWorld(room)
   const seats: Tab[] = []
   for (const [index, name] of names.entries())
     seats.push(

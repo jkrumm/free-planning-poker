@@ -28,7 +28,6 @@ function render(
   keyHints?: ReadonlyMap<string, string>,
   hostCounts = false,
   emphasizeReveal = false,
-  quiet = false,
   unsent?: string,
 ) {
   const html = renderToStaticMarkup(
@@ -41,7 +40,6 @@ function render(
         reducedMotion: true,
         sound: false,
         theme: 'light',
-        ...(quiet ? { quiet } : {}),
       }}
       messages={messages}
       onIntent={() => undefined}
@@ -329,7 +327,7 @@ describe('a table says a thing once', () => {
 
   test('during the countdown the reveal button carries it; the felt counts votes and says it to a reader only', () => {
     const document = frame('9-countdown')
-    const line = document.querySelector('[aria-live="polite"]')!
+    const line = document.querySelector('[data-progress]')!
     const [counted, spoken] = Array.from(line.childNodes)
     expect(counted?.textContent).toBe(MESSAGES.progress({ voted: 7, players: 8 }))
     // An element of its own, hidden by the stylesheet, which this tier does not load.
@@ -339,45 +337,11 @@ describe('a table says a thing once', () => {
     expect(buttons(document, MESSAGES.cancel)).toHaveLength(1)
   })
 
-  test('quiet takes the live lines away: a count and a reveal are read to no one', () => {
-    const { view, now } = lastFrames.get('9-countdown')!
-    expect(render(view, now, CONTAINERS[1]).querySelectorAll('[aria-live]').length).toBeGreaterThan(
-      0,
-    )
-    expect(
-      render(
-        view,
-        now,
-        CONTAINERS[1],
-        false,
-        MESSAGES,
-        undefined,
-        undefined,
-        undefined,
-        false,
-        false,
-        true,
-      ).querySelectorAll('[aria-live]'),
-    ).toHaveLength(0)
-    const revealed = lastFrames.get('9-unanimous-reveal')!
-    expect(
-      render(revealed.view, revealed.now, CONTAINERS[1]).querySelectorAll('[aria-live]').length,
-    ).toBeGreaterThan(0)
-    expect(
-      render(
-        revealed.view,
-        revealed.now,
-        CONTAINERS[1],
-        false,
-        MESSAGES,
-        undefined,
-        undefined,
-        undefined,
-        false,
-        false,
-        true,
-      ).querySelectorAll('[aria-live]'),
-    ).toHaveLength(0)
+  test('a table announces nothing: a count and a reveal are left to its host to say', () => {
+    for (const scenario of ['9-countdown', '9-unanimous-reveal']) {
+      const { view, now } = lastFrames.get(scenario)!
+      expect(render(view, now, CONTAINERS[1]).querySelectorAll('[aria-live]')).toHaveLength(0)
+    }
   })
 
   test('where the host counts the votes (a phone) the felt says the count to a reader only', () => {
@@ -393,7 +357,7 @@ describe('a table says a thing once', () => {
         'felt',
         undefined,
         hostCounts,
-      ).querySelector('[aria-live="polite"]')!.childNodes[0]!
+      ).querySelector('[data-progress]')!.childNodes[0]!
     expect(counted(true).textContent).toBe(MESSAGES.progress({ voted: 7, players: 8 }))
     // An element of its own, hidden by the stylesheet, which this tier does not load; a tablet's felt shows the words.
     expect(counted(true).nodeName).toBe('SPAN')
@@ -412,7 +376,7 @@ describe('a table says a thing once', () => {
         seat === left ? { ...seat, presence: 'gone' as const } : seat,
       ),
     }
-    const line = render(without, now, CONTAINERS[1]).querySelector('[aria-live="polite"]')!
+    const line = render(without, now, CONTAINERS[1]).querySelector('[data-progress]')!
     expect(line.childNodes[0]!.textContent).toBe(
       MESSAGES.progress({ voted: voted.size, players: players.length - 1 }),
     )
@@ -534,7 +498,6 @@ test('a card that has not left lies as an outline with its word, its choice show
       undefined,
       false,
       false,
-      false,
       unsent,
     )
   const chosen = (document: ReturnType<typeof render>) =>
@@ -565,7 +528,6 @@ test('a card that has not left lies as an outline with its word, its choice show
     undefined,
     'all',
     undefined,
-    false,
     false,
     false,
     '13',

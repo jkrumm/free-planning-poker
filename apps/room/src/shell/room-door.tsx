@@ -7,6 +7,7 @@ import { NEW, useNewRoom } from '../features/lobby/use-new-room.ts'
 import { usePrefs } from '../prefs.ts'
 import { type Entry, JoinScreen } from './join.tsx'
 import { loadRoom, RoomShell } from './room-parts.ts'
+import { useRoundFocus } from './use-round-focus.ts'
 
 /** How long the join screen takes to go once the room is there: basalt's base duration, as its class says. */
 const FADE_MS = 250
@@ -28,6 +29,7 @@ export function RoomDoor(props: {
   const env = useAppEnv()
   const [prefs] = usePrefs()
   const { slug, panel } = props
+  useRoundFocus()
   const [named, setNamed] = useState(() => env.store.profile.get() !== null)
   // Whether this visit to the join screen asks for a name: it keeps its field until it has gone, so nothing moves.
   const [asks, setAsks] = useState(!named)

@@ -34,6 +34,10 @@ msgstr "absent"
 msgid "Edit the topic"
 msgstr "Modifier le sujet"
 
+#: ../../apps/room/src/features/round/use-round-voice.ts
+msgid "Cards revealed. Spread from {low} to {high}, average {average}."
+msgstr "Cartes révélées. Écart de {low} à {high}, moyenne {average}."
+
 #: ../../apps/room/src/features/round/round-bar.tsx
 msgid "No players yet. Become a player to vote."
 msgstr "Pas encore de joueurs. Devenez joueur pour voter."
@@ -91,6 +95,10 @@ msgstr "Sujet sans titre"
 msgid "Set the final value"
 msgstr "Fixer la valeur finale"
 
+#: ../../apps/room/src/features/round/use-round-voice.ts
+msgid "New topic: {title}"
+msgstr "Nouveau sujet : {title}"
+
 #: ../../apps/room/src/features/round/feature.tsx
 #: ../../apps/room/src/features/round/round-bar.tsx
 #: ../../apps/room/src/features/round/round-phone.tsx
@@ -104,6 +112,10 @@ msgstr "Le temps est écoulé"
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "{players, plural, one {{voted} of # voted} other {{voted} of # voted}}"
 msgstr "{players, plural, one {{voted} sur # a voté} many {{voted} sur # ont voté} other {{voted} sur # ont voté}}"
+
+#: ../../apps/room/src/features/round/use-round-voice.ts
+msgid "New topic."
+msgstr "Nouveau sujet."
 
 #: ../../apps/room/src/features/round/missing-seats.tsx
 msgid "Poke {name}"
