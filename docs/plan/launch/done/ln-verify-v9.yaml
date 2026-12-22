@@ -1,8 +1,10 @@
 title: "make verify-v9 proves v9 on a given origin, and the cutover uses it: today make verify asks only v1 for a 200"
 kind: feature
-seat: {role: light, moveUp: true}
+seat: { role: light, moveUp: true }
 prio: 80
 repo: free-planning-poker
+issue: 9315
+outcome: done
 facts:
   why: "verify-production in the Makefile asks v1's server, v1's analytics and the apex for any 200. It passes with v9 broken and fails with v9 healthy once v1's server is stopped, yet v9-cutover names it as its proof."
   what: "Makefile (verify-next, a new verify-v9), docs/shipping.md section verify and monitor."
