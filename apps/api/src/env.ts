@@ -5,7 +5,10 @@ export type Env = {
   readonly port: number
   readonly version: string
   readonly commit: string
-  /** Origins that may open a room socket (`ALLOWED_ORIGINS`, comma-separated); local development's by default. */
+  /**
+   * Origins that may open a room socket (`ALLOWED_ORIGINS`, comma-separated); local development's by default. The first
+   * is the public one: the preview picture of a room link names it (`http/spa.ts`).
+   */
   readonly origins: readonly string[]
   /**
    * The single-valued header the edge overwrites with the client's address (`CLIENT_IP_HEADER`, e.g.

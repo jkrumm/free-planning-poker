@@ -8,7 +8,7 @@ facts:
   what: "apps/fpp/compose.yml, compose.monitoring.yml (the tracker router of Umami), the tunnel ingress as AGENTS.md describes it, apps/fpp/AGENTS.md."
   change: |-
     1. Routers for Host free-planning-poker.com on /api, /room, /_room and /api/u, beside the beta's. The apex routers for /api and /api/u carry no noindex header; the one for /room and /_room keeps the middleware fpp-api-noindex, because neither apps/api nor apps/room sets the header itself and v1 kept rooms out of search too.
-    2. https://free-planning-poker.com joins ALLOWED_ORIGINS of fpp-api.
+    2. https://free-planning-poker.com joins ALLOWED_ORIGINS of fpp-api. Its first entry is also the origin of a room link's preview picture, so the apex must stand first once it is the public address.
     3. The tunnel gets an entry for the apex (the wildcard does not cover it) and the redirect from www to the apex is prepared. DNS records do not change.
   acceptance: |-
     - A request to the proxy on the host with Host: free-planning-poker.com answers /api/version with 200 and no X-Robots-Tag, and /room/x with 200 and X-Robots-Tag: noindex; the beta host still shows noindex on both. Quote the commands.
