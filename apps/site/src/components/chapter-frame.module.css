@@ -75,7 +75,7 @@
     white-space: nowrap;
   }
 
-  & li:not(:last-child) a::before {
+  & li:not([data-plain]) a::before {
     content: counter(entry);
     font-family: var(--basalt-font-mono);
     font-size: var(--basalt-text-xs);

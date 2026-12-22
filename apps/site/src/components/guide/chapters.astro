@@ -166,7 +166,7 @@ const more = (slug: string) => pages.get(slug)
 
   <nav class={f.bar} aria-label={strings.onThisPage} data-pagefind-ignore>
     <ol>
-      {chapters.map((chapter) => (<li><a href={`#${chapter.id}`} class="focus-ring">{chapter.title}</a></li>))}
+      {chapters.map((chapter) => (<li data-plain={chapter.id === 'background' ? '' : undefined}><a href={`#${chapter.id}`} class="focus-ring">{chapter.title}</a></li>))}
     </ol>
   </nav>
 

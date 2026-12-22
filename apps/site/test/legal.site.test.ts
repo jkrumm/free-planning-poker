@@ -170,7 +170,7 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
   })
 
   // JSON-LD blocks are data, not scripts (scripts.ts), so a page with structured data still has none.
-  test('only the contact, statistics, landing and article pages carry a script of their own', async () => {
+  test('only the contact, statistics, landing and article pages and how it is built carry a script of their own', async () => {
     const withScript: string[] = []
     const withArticleScript: string[] = []
     const articles: string[] = []
@@ -197,7 +197,7 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
     }
     expect(articles).toContain('guide.html')
     expect(withArticleScript).toEqual(articles)
-    // analytics.html, the guide and the landing page: the loaders of their islands; the landing page also the ways in
+    // analytics.html, the guide, how it is built and the landing page: the loaders of their islands; the landing page also the ways in
     // (script-allowlist.ts). Its translations are the same page.
     // The contact page in a language is the same page: its script is the form's, wherever the language prefix puts it.
     const ownContact = (page: string) =>
@@ -207,7 +207,13 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
         .filter((page) => page === 'index.html' || !landingFile.test(page))
         .filter((page) => !ownContact(page))
         .toSorted(),
-    ).toEqual(['analytics.html', 'contact.html', 'guide.html', 'index.html'])
+    ).toEqual([
+      'analytics.html',
+      'contact.html',
+      'guide.html',
+      'how-it-is-built.html',
+      'index.html',
+    ])
   })
 })
 

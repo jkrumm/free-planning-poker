@@ -159,7 +159,7 @@ export const story = {
       oldShort: 'old',
       nextShort: 'new',
       cards: 'Cards',
-      oldStates: ['runs the room', 'runs the room', 'saves, then closes', 'stops', 'writes with 7'],
+      oldStates: ['runs the room', 'runs the room', 'closes, then saves', 'stops', 'writes with 7'],
       nextStates: ['', 'ready', 'ready', 'runs the room', 'runs the room'],
       refused: '7 is not 8: nothing written',
     },
