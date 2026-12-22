@@ -233,7 +233,7 @@ for (const seats of SEAT_COUNTS) {
     }
   })
 
-  test(`thumb: after the reveal at ${seats} seats`, async ({ room }) => {
+  test(`thumb: after the reveal at ${seats} seats`, async ({ room, browserName }) => {
     const set = await stage(room, scenario(`${seats}-voting`), { contextOptions: TOUCH })
     try {
       const { page } = set.viewer
@@ -264,7 +264,9 @@ for (const seats of SEAT_COUNTS) {
               0,
             ),
           )
-          expect.soft(shift, `${name}: layout shift of the reveal`).toBe(0)
+          // WebKit records no `layout-shift` entries: there the places above alone hold the reveal still.
+          if (browserName === 'chromium')
+            expect.soft(shift, `${name}: layout shift of the reveal`).toBe(0)
 
           await whole(page, name)
           // The votes are apart, so the values to decide on stand in the dock, each a tap target like the rest.
