@@ -10,7 +10,7 @@ guide: decks
 related: [relative-estimation, fibonacci-sequence, velocity]
 ---
 
-Story Points sind eine Einheit für den relativen Aufwand einer User Story, wobei Komplexität, Risiko, Abhängigkeiten und Arbeitsmenge einfließen statt Stunden oder Tage. Eine Story mit 5 Points ist größer als eine mit 3 und kleiner als eine mit 8. Die Zahl allein sagt nichts darüber, wie lange es dauert.
+Story Points sind eine Einheit für den relativen Aufwand einer User Story, wobei Komplexität, Risiko, Abhängigkeiten und Arbeitsmenge einfließen statt Stunden oder Tage. Eine Story mit 5 Points ist größer als eine mit 3 und kleiner als eine mit 8. Die Zahl allein sagt nichts darüber, wie lange die Story dauert.
 
 Jedes Team baut seine eigene Skala, die 5 eines Teams ist also nicht die 5 eines anderen. Deshalb vergleicht man Points nicht zwischen Teams, und deshalb sagt die Velocity nur dem eigenen Team etwas. Das ganze Team einigt sich auf die Points, wodurch unterschiedliche Sichten auf dieselbe Story zum Vorschein kommen. Meetings und Unterbrechungen fließen nie in einen Point ein: Sie zeigen sich in der Velocity.
 

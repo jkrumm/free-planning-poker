@@ -101,7 +101,7 @@ questions:
 
 ## Wo Kollabe besser ist
 
-Kollabe ist mit deinem Tracker verbunden. Bezahlte Tarife importieren Themen aus Jira, GitHub, Azure DevOps und Linear und schreiben die Schätzungen zurück, und Premium bringt zusätzlich eine öffentliche API und einen MCP-Server. Nichts davon haben wir zum Start. Kollabe sagt außerdem, ein Raum fasse bis zu 500 Nutzer; bei uns ist bei 30 Spielern Schluss. Die bezahlten Tarife nennen unbegrenzt viele Teilnehmer und Teammitglieder, und der Satz über 500 Nutzer nennt keinen Tarif. Frag also nach, bevor du einen großen Raum damit planst.
+Kollabe lässt sich mit deinem Tracker verbinden. Bezahlte Tarife importieren Themen aus Jira, GitHub, Azure DevOps und Linear und schreiben die Schätzungen zurück, und Premium bringt zusätzlich eine öffentliche API und einen MCP-Server. Nichts davon haben wir zum Start. Kollabe sagt außerdem, ein Raum fasse bis zu 500 Nutzer; bei uns ist bei 30 Spielern Schluss. Die bezahlten Tarife nennen unbegrenzt viele Teilnehmer und Teammitglieder, und der Satz über 500 Nutzer nennt keinen Tarif. Frag also nach, bevor du einen großen Raum damit planst.
 
 ## Wo Free Planning Poker besser ist
 

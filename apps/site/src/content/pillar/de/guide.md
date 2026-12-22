@@ -6,13 +6,13 @@ published: 2026-11-22
 updated: 2026-12-22
 questions:
   - question: "Was ist Planning Poker?"
-    answer: "So schätzt ein Team Arbeit gemeinsam. Alle wählen verdeckt eine Karte, alle Karten werden gleichzeitig aufgedeckt, und die Personen mit der niedrigsten und der höchsten Karte begründen ihre Wahl, bevor neu abgestimmt wird."
+    answer: "Eine Methode, mit der ein Team Arbeit gemeinsam schätzt. Alle wählen verdeckt eine Karte, alle Karten werden gleichzeitig aufgedeckt, und die Personen mit der niedrigsten und der höchsten Karte begründen ihre Wahl, bevor neu abgestimmt wird."
   - question: "Warum folgen die Karten der Fibonacci-Folge?"
     answer: "Die Abstände wachsen mit der Größe der Arbeit, genau wie die Unsicherheit. Niemand muss zwischen einer 6 und einer 7 wählen."
   - question: "Was tun wir, wenn die Stimmen weit auseinanderliegen?"
     answer: "Die Personen mit der niedrigsten und der höchsten Karte erklären, warum, dann wird neu abgestimmt. Nach drei Runden die Story klären oder teilen."
   - question: "Wann ist eine Story zu groß zum Schätzen?"
-    answer: "Wenn niemand sagen kann, wann sie fertig ist, oder wenn sie nicht in einen Sprint passt. Teilt sie und schätzt die Teile."
+    answer: "Wenn niemand sagen kann, was „fertig“ heißt, oder wenn sie nicht in einen Sprint passt. Teilt sie und schätzt die Teile."
   - question: "Braucht jeder ein Konto zum Schätzen?"
     answer: "Bei Free Planning Poker nicht. Öffne einen Raum und teile den Link. Ein Cookie-Banner gibt es auch nicht."
 ---
@@ -132,7 +132,7 @@ Diese Tabelle ist ein Anfang. Ersetzt jede Zeile durch eine Story, die euer Team
 | 1 | Schon oft gemacht, an einer Stelle |
 | 2 | Routine, mit ein paar Stellen mehr |
 | 3 | Klare Schritte, die etwas Sorgfalt brauchen |
-| 5 | Wie ein Teil davon geht, ist noch zu klären |
+| 5 | Bei einem Teil ist noch offen, wie man ihn baut |
 | 8 | Ein großes Stück mit echtem Risiko |
 | 13 | So groß oder unklar, dass ihr es teilen solltet |
 | 21 | Zu groß für einen Sprint: erst teilen |
@@ -145,7 +145,7 @@ Verträge und feste Starttermine [verlangen weiterhin Stunden](https://www.atlas
 
 <!-- stage:dates -->
 
-Gebt die Spanne als Antwort und aktualisiert sie nach jedem Sprint.
+Antwortet mit der Spanne und aktualisiert sie nach jedem Sprint.
 
 ## Wenn es schiefgeht
 
@@ -155,7 +155,7 @@ Acht Sätze aus Schätzrunden und was ihr tut, wenn ihr einen davon hört.
 |-|-|
 | „Das ist eine Fünf, oder?“ | Erst die Karten. Zahlen fallen nach dem Aufdecken. |
 | „Nehmen wir einfach den Durchschnitt.“ | Die niedrigste und die höchste Karte anhören, dann neu abstimmen. |
-| „Na gut, dann nehme ich auch die 8.“ | Abstimmen beenden. Offene Frage notieren, Story parken. |
+| „Na gut, dann nehme ich auch die 8.“ | Die Abstimmung beenden. Offene Frage notieren, Story parken. |
 | „Ich habe keine Ahnung, was das ist.“ | Heute weglassen. Der Product Owner klärt es zuerst. |
 | „Kann das nicht eine 3 sein?“ | Der Product Owner entscheidet, was gebaut wird. Wer es baut, entscheidet, wie groß es ist. |
 | „Wie viele Stunden sind denn eine 5?“ | Nenne eine fertige Story, die eine 5 war. |

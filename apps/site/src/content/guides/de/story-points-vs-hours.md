@@ -48,7 +48,7 @@ Genauer sind Punkte nicht. In einem Experiment von 2022 wurden 102 professionell
 
 ## Stunden gehören in die Story
 
-Ist eine Story bemessen, kann die Person, die sie übernimmt, sie in Aufgaben teilen und diese für die Woche in Stunden planen. Der Plan prüft, ob die Story in den Sprint passt. Niemand summiert ihn zu einer Story-Summe oder teilt ihn in Punkte. Ergeben die Aufgaben zwei Wochen, ist die Story zu groß.
+Ist eine Story bemessen, kann die Person, die sie übernimmt, sie in Aufgaben teilen und diese für die Woche in Stunden planen. Der Plan prüft, ob die Story in den Sprint passt. Niemand addiert ihn zu einer Summe für die Story oder rechnet ihn in Punkte um. Ergeben die Aufgaben zwei Wochen, ist die Story zu groß.
 
 ## Warum ein Umrechnungsfaktor nicht trägt
 
@@ -62,7 +62,7 @@ Die Prognose ruht auf eurer Historie, nicht auf der Einheit. Eine Studie über 5
 
 ## Wann du Stunden nimmst
 
-- **Jemand bezahlt pro Stunde.** Wer nach Zeit abgerechnet wird, will Zeit.
+- **Jemand bezahlt pro Stunde.** Wer nach Zeit bezahlt, will Zeitangaben.
 - **Der Termin steht fest.** Budgets, Kundenverträge und feste Launches verlangen meist Zeitschätzungen, auf einer anderen Ebene als die Sprint-Schätzung ([Atlassian](https://www.atlassian.com/agile/project-management/estimation)).
 - **Eine Person macht die Arbeit.** Punkte überbrücken unterschiedliches Tempo, und hier gibt es nichts zu überbrücken.
 
@@ -72,14 +72,14 @@ Dauert fast jede Story unter einem Tag, lass die Schätzung weg und zähle, was 
 
 1. Wählt zwei oder drei fertige Storys, an die sich alle erinnern. Die kleine ist eine 2, die große eine 8.
 2. Schätzt neue Storys gegen diese, nicht gegen die Uhr.
-3. Veröffentlicht keine Umrechnungstabelle. Sie wird benutzt.
+3. Veröffentlicht keine Umrechnungstabelle. Sonst wird sie auch benutzt.
 4. Messt die Velocity über ein paar Sprints, bevor ihr damit etwas versprecht.
 
 Ron Jeffries, der die Story Points vielleicht erfunden hat, rät, Schätzungen wegzulassen, die einem Team nichts bringen ([Story points revisited](https://ronjeffries.com/articles/019-01ff/story-points/Index.html)). Nimm das als Test: Nenne eine Entscheidung, die sich wegen eines Punktwerts geändert hat. Gelingt dir das nicht, ist die Einheit nicht dein Problem.
 
 ## Im Raum
 
-Fibonacci ist das Standard-Kartenset. Ein Team, das in Stunden schätzt, kann einen eigenen anlegen, etwa `1 2 4 8 16 24 40`, mit bis zu 20 Karten. Der Raum berechnet keine Velocity und rechnet keine Einheiten um. Seine Zusammenfassung listet jedes Thema mit Endwert, zum Kopieren als Markdown oder Exportieren als CSV.
+Fibonacci ist das Standard-Kartenset. Ein Team, das in Stunden schätzt, kann ein eigenes anlegen, etwa `1 2 4 8 16 24 40`, mit bis zu 20 Karten. Der Raum berechnet keine Velocity und rechnet keine Einheiten um. Seine Zusammenfassung listet jedes Thema mit Endwert, zum Kopieren als Markdown oder Exportieren als CSV.
 
 ## Quellen
 
