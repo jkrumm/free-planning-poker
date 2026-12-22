@@ -56,7 +56,7 @@ Component tests are `bun test` on happy-dom; layout, axe and screenshots are `ma
 
 ## Deploy
 
-`make check-fast` before each push. Open a pull request into `master` from `.github/pull_request_template.md`: each acceptance line met or not met with its command and output, decisions, documents updated. CI's job `ci` is the only required check; merge is rebase-only through `factory land`. Commits: `<type>(<scope>): <subject>`, header at most 80 characters, no AI attribution; a change a user notices adds a changie fragment. Production is v1; a push touching lane `app` rolls the beta host (`docs/shipping.md`).
+`make check-fast` before each push. Open a pull request into `master` from `.github/pull_request_template.md`: each acceptance line met or not met with its command and output, decisions, documents updated. CI's job `ci` is the only required check; merge is rebase-only through `factory land`. Commits: `<type>(<scope>): <subject>`, header at most 80 characters, no AI attribution; a change a user notices adds a changie fragment, written for a user of the released version (`docs/shipping.md`, Releases). Production is v1; a push touching lane `app` rolls the beta host (`docs/shipping.md`).
 
 ## Gotchas
 
