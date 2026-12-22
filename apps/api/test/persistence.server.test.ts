@@ -85,11 +85,13 @@ describe('a room in play', () => {
     const slug = await createRoom(api)
     const roomId = await roomIdOf(db, slug)
     const alice = track(await join(api.ws(slug), { name: 'Alice' }))
+    const bob = track(await join(api.ws(slug), { name: 'Bob' }))
     const round = alice.welcome.view.activity.current
     await cmd(alice.client, 'topic.add', {
       topics: ['First', 'Second', 'Third'].map((title) => ({ title, url: null, ref: null })),
     })
     await cmd(alice.client, 'poker.vote', { round, card: '8' })
+    await cmd(bob.client, 'poker.vote', { round, card: '8' })
     await cmd(alice.client, 'poker.reveal', { round })
     await event(alice.client, 'topic.decided')
     await until(
@@ -102,6 +104,7 @@ describe('a room in play', () => {
     )
     // The room is given up once nobody is in it; its snapshot row is then deleted, as the expiry would.
     alice.client.close()
+    bob.client.close()
     await until(async () => (await storedSeq(db, roomId)) >= 0, 'a stored snapshot', 10_000)
     const restarted = await startApi(cluster.url, await freePort())
     try {

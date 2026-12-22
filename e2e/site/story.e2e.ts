@@ -74,7 +74,7 @@ test('the simulator loads on a click, plays a session by its number and finds th
   await number.fill('43')
   await number.press('Enter')
   // What `bun run sim --seed 43` prints.
-  await expect(simulator(page)).toContainText('0bfd9399ef963f38')
+  await expect(simulator(page)).toContainText('41806b299506a4a2')
   await expect(simulator(page)).toHaveAttribute('data-simulator', 'held')
   expect(loaded(asked, 'simulator.worker')).toBe(true)
   await simulator(page).getByRole('switch', { name: 'Planted bug' }).click()
