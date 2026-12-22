@@ -331,6 +331,71 @@ describe('losing the connection', () => {
     expect(t.sockets.sockets).toHaveLength(2)
   })
 
+  test('a room whose socket never answers says that it is slow after 10 s, until it answers', () => {
+    const t = start()
+    const slow = () => t.client.state.getSnapshot().slow
+    // Every socket opens and nothing comes back, as behind a proxy that swallows the upgrade.
+    for (let second = 0; second < 9; second += 1) t.clock.advance(1000)
+    expect(slow()).toBe(false)
+    t.clock.advance(1000)
+    expect(slow()).toBe(true)
+    expect(t.status()).toBe('connecting')
+    t.clock.advance(60_000)
+    expect(slow()).toBe(true)
+    expect(t.sockets.sockets.length).toBeGreaterThan(2)
+    t.join()
+    expect(t.client.state.getSnapshot()).toMatchObject({ status: 'live', slow: false })
+  })
+
+  test('a proxy that closes every socket counts as slow too, and a room that ends is not', () => {
+    const t = start()
+    for (let quarter = 0; quarter < 40; quarter += 1) {
+      t.sockets.last.end(1006)
+      t.clock.advance(250)
+    }
+    expect(t.client.state.getSnapshot()).toMatchObject({ status: 'connecting', slow: true })
+    const ended = start()
+    ended.sockets.last.end(4004)
+    ended.clock.advance(20_000)
+    expect(ended.client.state.getSnapshot()).toMatchObject({ status: 'no-room', slow: false })
+  })
+
+  test('the offline signal is a loss at once, without the 3 s, and online ends it', () => {
+    const t = start()
+    t.join()
+    const dead = t.sockets.last
+    t.signal.goOffline()
+    expect(t.status()).toBe('reconnecting')
+    expect(dead.closedWith).toBe(1000)
+    t.signal.goOnline()
+    t.join(1)
+    expect(t.statuses).toEqual(['live', 'reconnecting', 'live'])
+  })
+
+  test('the offline signal ends the 3 s of a loss under way, and it keeps trying: the signal can be wrong', () => {
+    const t = start()
+    t.join()
+    t.sockets.last.end(1006)
+    t.clock.advance(100)
+    const sockets = t.sockets.sockets.length
+    t.signal.goOffline()
+    expect(t.status()).toBe('reconnecting')
+    t.clock.advance(1000)
+    expect(t.sockets.sockets.length).toBeGreaterThan(sockets)
+  })
+
+  test('the offline signal changes nothing before the first welcome or after the end', () => {
+    const t = start()
+    t.signal.goOffline()
+    expect(t.status()).toBe('connecting')
+    t.clock.advance(500)
+    t.join()
+    t.sockets.last.end(4003)
+    t.signal.goOffline()
+    t.clock.advance(60_000)
+    expect(t.status()).toBe('kicked')
+  })
+
   test('online reconnects at once, and a page that shows after a silence does too', () => {
     const t = start()
     t.join()
@@ -870,12 +935,22 @@ describe('commands', () => {
     const result = t.client.send(vote(round))
     const sent = t.sockets.last.commands()
     expect(sent).toHaveLength(1)
-    expect(t.client.state.getSnapshot().ownVote).toEqual({ round, card: '5', pending: true })
+    expect(t.client.state.getSnapshot().ownVote).toEqual({
+      round,
+      card: '5',
+      pending: true,
+      unsent: false,
+    })
     expect(t.client.state.getSnapshot().pending).toHaveLength(1)
     t.sockets.last.serve({ frame: 'ack', id: sent[0]!['id'] })
     expect(await result).toEqual({ ok: true })
     const acked = t.client.state.getSnapshot()
-    expect(acked.ownVote).toEqual({ round, card: '5', pending: false })
+    expect(acked.ownVote).toEqual({
+      round,
+      card: '5',
+      pending: false,
+      unsent: false,
+    })
     // The event of the vote has not come yet: the view keeps the server's order and holds no vote.
     expect(acked.view!.activity.rounds[0]!.votes).toEqual([])
     const event = t.room.run(0, vote(round))[0]!
@@ -891,7 +966,12 @@ describe('commands', () => {
     t.join()
     const round = t.room.round().id
     const result = t.client.send(vote(round, '8'))
-    expect(t.client.state.getSnapshot().ownVote).toEqual({ round, card: '8', pending: true })
+    expect(t.client.state.getSnapshot().ownVote).toEqual({
+      round,
+      card: '8',
+      pending: true,
+      unsent: false,
+    })
     const event = t.room.run(0, vote(round, '8'))[0]!
     t.sockets.last.serve({ frame: 'evt', seq: 2, ...event })
     t.clock.advance(WAITS.notifyQuietMs)
@@ -901,7 +981,12 @@ describe('commands', () => {
     t.sockets.last.serve({ frame: 'ack', id: t.sockets.last.commands()[0]!['id'] })
     await result
     const state = t.client.state.getSnapshot()
-    expect(state.ownVote).toEqual({ round, card: '8', pending: false })
+    expect(state.ownVote).toEqual({
+      round,
+      card: '8',
+      pending: false,
+      unsent: false,
+    })
     expect(state.view!.activity.rounds[0]!.votes[0]!.card).toMatchObject({ label: '8' })
   })
 
@@ -971,6 +1056,50 @@ describe('commands', () => {
     t.clock.advance(500)
     t.join(1)
     expect(t.sockets.last.commands()).toHaveLength(1)
+  })
+
+  test('a vote without an answer for 2 s is unsent, and no longer once it is acknowledged', () => {
+    const t = start()
+    t.join()
+    const own = () => t.client.state.getSnapshot().ownVote
+    void t.client.send(vote(t.room.round().id))
+    t.clock.advance(1999)
+    expect(own()).toMatchObject({ pending: true, unsent: false })
+    t.clock.advance(1)
+    expect(own()).toMatchObject({ card: '5', pending: true, unsent: true })
+    t.sockets.last.serve({ frame: 'ack', id: t.sockets.last.commands()[0]!['id'] })
+    expect(own()).toMatchObject({ pending: false, unsent: false })
+  })
+
+  test('another card in the meantime does not start the 2 s over', () => {
+    const t = start()
+    t.join()
+    const round = t.room.round().id
+    void t.client.send(vote(round, '3'))
+    t.clock.advance(1500)
+    void t.client.send(vote(round, '8'))
+    t.clock.advance(500)
+    expect(t.client.state.getSnapshot().ownVote).toMatchObject({ card: '8', unsent: true })
+  })
+
+  test('a vote is unsent at once while the line is not live, and a card the room holds never is', () => {
+    const t = start()
+    t.join()
+    const round = t.room.round().id
+    const own = () => t.client.state.getSnapshot().ownVote
+    void t.client.send(vote(round, '3'))
+    t.sockets.last.serve({ frame: 'ack', id: t.sockets.last.commands()[0]!['id'] })
+    t.signal.goOffline()
+    expect(own()).toMatchObject({ card: '3', unsent: false })
+    void t.client.send(vote(round, '8'))
+    expect(own()).toMatchObject({ card: '8', unsent: true })
+    t.signal.goOnline()
+    t.join(1)
+    // The line is back and the vote is on its way: it has 2 s for its answer, as any other.
+    expect(t.sockets.last.commands()).toHaveLength(1)
+    expect(own()).toMatchObject({ card: '8', pending: true, unsent: false })
+    t.clock.advance(2000)
+    expect(own()).toMatchObject({ unsent: true })
   })
 
   test('another command is refused while offline and when its connection ended before the answer', async () => {
@@ -1126,7 +1255,12 @@ describe('the own vote after events', () => {
     })
     t.sockets.last.serve({ frame: 'ack', id: t.sockets.last.commands()[1]!['id'] })
     await second
-    expect(t.client.state.getSnapshot().ownVote).toEqual({ round, card: '8', pending: false })
+    expect(t.client.state.getSnapshot().ownVote).toEqual({
+      round,
+      card: '8',
+      pending: false,
+      unsent: false,
+    })
   })
 })
 
@@ -1146,7 +1280,12 @@ describe('two tabs, one seat', () => {
     expect(cardOf(t)).toBeNull()
     t.sockets.last.serve(own(round, '5'))
     expect(cardOf(t)).toBe('5')
-    expect(t.client.state.getSnapshot().ownVote).toEqual({ round, card: '5', pending: false })
+    expect(t.client.state.getSnapshot().ownVote).toEqual({
+      round,
+      card: '5',
+      pending: false,
+      unsent: false,
+    })
     // The other tab changes it.
     t.sockets.last.serve({ frame: 'evt', seq: 3, ...t.room.run(0, vote(round, '8'))[0]! })
     t.clock.advance(WAITS.notifyQuietMs)
@@ -1172,10 +1311,20 @@ describe('two tabs, one seat', () => {
     t.clock.advance(WAITS.notifyQuietMs)
     t.sockets.last.serve(own(round, '5'))
     expect(cardOf(t)).toBe('8')
-    expect(t.client.state.getSnapshot().ownVote).toEqual({ round, card: '8', pending: true })
+    expect(t.client.state.getSnapshot().ownVote).toEqual({
+      round,
+      card: '8',
+      pending: true,
+      unsent: false,
+    })
     t.sockets.last.serve({ frame: 'ack', id: t.sockets.last.commands()[0]!['id'] })
     await result
-    expect(t.client.state.getSnapshot().ownVote).toEqual({ round, card: '8', pending: false })
+    expect(t.client.state.getSnapshot().ownVote).toEqual({
+      round,
+      card: '8',
+      pending: false,
+      unsent: false,
+    })
   })
 
   test("a welcome's card replaces what this tab last knew", async () => {
@@ -1190,7 +1339,12 @@ describe('two tabs, one seat', () => {
     t.sockets.last.end(1006)
     t.clock.advance(500)
     t.join(2)
-    expect(t.client.state.getSnapshot().ownVote).toEqual({ round, card: '8', pending: false })
+    expect(t.client.state.getSnapshot().ownVote).toEqual({
+      round,
+      card: '8',
+      pending: false,
+      unsent: false,
+    })
   })
 
   test('a card only learnt is dropped when the welcome of its round lacks it', () => {
@@ -1217,7 +1371,12 @@ describe('two tabs, one seat', () => {
     t.sockets.last.serve({ frame: 'ack', id: t.sockets.last.commands()[0]!['id'] })
     t.sockets.last.serve(own(round, '8'))
     await result
-    expect(t.client.state.getSnapshot().ownVote).toEqual({ round, card: '8', pending: false })
+    expect(t.client.state.getSnapshot().ownVote).toEqual({
+      round,
+      card: '8',
+      pending: false,
+      unsent: false,
+    })
     expect(cardOf(t)).toBe('8')
     // Or none at all: the other tab cleared it.
     t.sockets.last.serve({ frame: 'own', round, card: null })

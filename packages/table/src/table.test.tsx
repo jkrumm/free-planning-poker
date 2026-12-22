@@ -29,6 +29,7 @@ function render(
   hostCounts = false,
   emphasizeReveal = false,
   quiet = false,
+  unsent?: string,
 ) {
   const html = renderToStaticMarkup(
     <PokerTable
@@ -51,6 +52,7 @@ function render(
       {...(keyHints === undefined ? {} : { keyHints })}
       {...(hostCounts ? { hostCounts } : {})}
       {...(emphasizeReveal ? { emphasizeReveal } : {})}
+      {...(unsent === undefined ? {} : { unsent })}
     />,
   )
   const page = new Window()
@@ -516,6 +518,59 @@ test('keyHints draws one hidden badge per hand card that has a key, in no access
   }
   expect(names(hinted)).toEqual(names(draw()))
   expect(badges(draw())).toEqual([])
+})
+
+test('a card that has not left lies as an outline with its word, its choice shown in the hand alone', () => {
+  const { view, now } = lastFrames.get('9-voting')!
+  const draw = (unsent?: string) =>
+    render(
+      view,
+      now,
+      CONTAINERS[1],
+      true,
+      MESSAGES,
+      undefined,
+      'all',
+      undefined,
+      false,
+      false,
+      false,
+      unsent,
+    )
+  const chosen = (document: ReturnType<typeof render>) =>
+    [...document.querySelectorAll('[data-testid="card"][aria-pressed="true"]')].map((card) =>
+      card.getAttribute('data-card'),
+    )
+  const own = (document: ReturnType<typeof render>) =>
+    document.querySelector(`[data-seat="${view.self}"]`)!
+  const waiting = draw('13')
+  expect(own(waiting).querySelector('[data-testid="unsent-card"]')?.textContent).toBe(
+    'Not sent yet',
+  )
+  // The card the room holds of an earlier vote gives way to the outline: it is not the one that was chosen.
+  expect(own(waiting).querySelector('figure')).toBeNull()
+  expect(chosen(waiting)).toEqual(['13'])
+  expect(own(waiting).textContent).not.toContain('13')
+  expect(own(draw()).querySelector('figure')).not.toBeNull()
+  expect(draw().querySelector('[data-testid="unsent-card"]')).toBeNull()
+
+  // After the reveal nothing waits: the outline and its word are for people voting.
+  const revealed = lastFrames.get('9-split-reveal')!
+  const after = render(
+    revealed.view,
+    revealed.now,
+    CONTAINERS[1],
+    true,
+    MESSAGES,
+    undefined,
+    'all',
+    undefined,
+    false,
+    false,
+    false,
+    '13',
+  )
+  expect(after.querySelector('[data-testid="unsent-card"]')).toBeNull()
 })
 
 test('a host with no words for the result and Decide gets plain tallies and each card as a sentence', () => {
