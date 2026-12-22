@@ -43,10 +43,57 @@ describe.each([
   test('a page that is no room keeps its path and loses its query and fragment', () => {
     expect(send('/')).toBe('/')
     expect(send('/guide?utm=x#top')).toBe('/guide')
+    expect(send('/guide#top?utm_source=x')).toBe('/guide')
     expect(send('/room')).toBe('/room')
     expect(send('/room/new')).toBe('/room/new')
     expect(send('/roommate/x')).toBe('/roommate/x')
     expect(send('/rooms/x')).toBe('/rooms/x')
+  })
+
+  test('the three campaign fields are kept, in one order, and nothing else of the query', () => {
+    expect(
+      send('/?utm_campaign=spring-1&x=1&utm_medium=cpc&gclid=Cj0abc&utm_source=google_ads#top'),
+    ).toBe('/?utm_source=google_ads&utm_medium=cpc&utm_campaign=spring-1')
+    expect(send('https://next.example/guide?utm_medium=cpc&utm_term=poker')).toBe(
+      'https://next.example/guide?utm_medium=cpc',
+    )
+  })
+
+  test("v1's ?source= arrives as utm_source, unless utm_source is there", () => {
+    expect(send('/?source=google_ads')).toBe('/?utm_source=google_ads')
+    expect(send('/?source=google_ads&utm_source=newsletter')).toBe('/?utm_source=newsletter')
+    expect(send('/?source=google_ads&utm_source=Not+Valid')).toBe('/')
+  })
+
+  test('a gclid, an e-mail address, an upper-case or a long value leave nothing', () => {
+    expect(send('/?gclid=Cj0abc')).toBe('/')
+    expect(send('/?utm_source=someone@example.com')).toBe('/')
+    expect(send('/?source=someone%40example.com')).toBe('/')
+    expect(send('/?utm_campaign=Spring')).toBe('/')
+    expect(send(`/?utm_medium=${'a'.repeat(41)}`)).toBe('/')
+    expect(send(`/?utm_medium=${'a'.repeat(40)}`)).toBe(`/?utm_medium=${'a'.repeat(40)}`)
+    expect(send('/?utm_source=')).toBe('/')
+  })
+
+  test('no room address keeps a query', () => {
+    for (const path of ['/room', '/room/new']) {
+      expect(send(`${path}?utm_source=google_ads`)).toBe(path)
+      expect(send(`https://next.example${path}?source=google_ads`)).toBe(
+        `https://next.example${path}`,
+      )
+    }
+    expect(send('/room/team-alpha?utm_source=google_ads#code')).toBe('/room/:slug')
+    expect(send('/Room/team-alpha?utm_source=google_ads')).toBe('/room/:slug')
+  })
+
+  test('a performance payload is cleaned like a view, and never cancelled', () => {
+    const payload = () => ({ url: '/room/team-alpha#code', title: 'Team Alpha', lcp: 900 })
+    for (let i = 0; i < 2; i++)
+      expect(hook('performance', payload())).toMatchObject({
+        url: '/room/:slug',
+        title: 'Room',
+        lcp: 900,
+      })
   })
 
   test('a page view that repeats the last one with the same referrer is cancelled; an event never is', () => {
@@ -112,7 +159,7 @@ describe('the script tags', () => {
     const tags = umamiScriptTags({ websiteId: ID, domains: 'next.example, www.example' })
     expect(tags.startsWith(`<script>window.${BEFORE_SEND_GLOBAL}=`)).toBe(true)
     expect(tags).toContain(
-      `<script defer src="/api/u/p.js" data-website-id="${ID}" data-tag="v9" data-domains="next.example,www.example" data-exclude-search="true" data-exclude-hash="true" data-before-send="${BEFORE_SEND_GLOBAL}"></script>`,
+      `<script defer src="/api/u/p.js" data-website-id="${ID}" data-tag="v9" data-domains="next.example,www.example" data-exclude-hash="true" data-performance="true" data-before-send="${BEFORE_SEND_GLOBAL}"></script>`,
     )
     expect(tags.indexOf('window.')).toBeLessThan(tags.indexOf('defer'))
     expect(tags).not.toContain('</script><script></script>')
