@@ -261,13 +261,11 @@ describe('the history of a played room', () => {
       }
   })
 
-  test('a malformed address is 400, an unknown one 404, an unknown format 400', async () => {
+  test('a malformed address is 400, an unknown format 400', async () => {
     const token = played.zed.welcome.seatToken
     for (const route of ['topics', 'summary'] as const) {
       const bad = await api.http(`/rooms/Not%20A%20Slug/${route}`, { headers: auth(token) })
       expect([bad.status, await bad.json()]).toEqual([400, { error: 'invalid_slug' }])
-      const unknown = await api.http(`/rooms/900002/${route}`, { headers: auth(token) })
-      expect([unknown.status, await unknown.json()]).toEqual([404, { error: 'unknown_room' }])
       const format = await read(played.slug, route, 'xml', token)
       expect([format.status, await format.json()]).toEqual([400, { error: 'invalid_format' }])
     }
@@ -302,6 +300,30 @@ describe('who may read', () => {
           { error: 'not_seated' },
         ])
       }
+  })
+})
+
+describe('what a stranger learns of an address', () => {
+  test('every route that wants a seat answers a free address and a room alike', async () => {
+    const slug = await createRoom(api)
+    const put = (body: Record<string, unknown>) => ({ method: 'PUT', body: JSON.stringify(body) })
+    const routes: [string, RequestInit][] = [
+      ['access', put({ access: 'locked' })],
+      ['name', put({ name: 'taken-by-nobody' })],
+      ['topics', {}],
+      ['summary', {}],
+    ]
+    for (const [route, init] of routes)
+      for (const headers of [{}, auth('no-such-seat')])
+        for (const address of [slug, '900002']) {
+          const answer = await api.http(`/rooms/${address}/${route}`, { ...init, headers })
+          expect([route, address, answer.status, await answer.json()]).toEqual([
+            route,
+            address,
+            403,
+            { error: 'not_seated' },
+          ])
+        }
   })
 })
 
