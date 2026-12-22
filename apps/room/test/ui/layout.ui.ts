@@ -218,25 +218,59 @@ const ROUND = [
   'round--second-revealed',
 ]
 
-// German has the longest steps: the row that holds them never becomes two.
-for (const [width, locale] of [
+/** Those of them whose row holds other words: the votes and "Take back my vote", then one step or two. */
+const STEPS = ['round--spectating', 'round--voting-9', 'round--revealed', 'round--decided']
+const TRANSLATED = ['de', 'es', 'fr', 'zh', 'pt-BR'] as const
+
+// The row that holds the steps never becomes two, whatever the language calls them.
+for (const [width, locale, names] of [
   ...MATRIX.filter((one) => layoutFor(one, HEIGHTS[one as Width]) !== 'narrow').map(
-    (one) => [one, 'en'] as const,
+    (one) => [one, 'en', ROUND] as const,
   ),
-  [1280, 'de'] as const,
+  ...TRANSLATED.map((locale) => [1280, locale, STEPS] as const),
 ])
   test(`layout round at ${width} in ${locale}: the card's top edge stands still from the first vote to the decision`, async ({
     page,
   }) => {
     test.slow()
     const tops: Record<string, number | undefined> = {}
-    for (const name of ROUND) {
+    for (const name of names) {
       await mount(page, { state: stateOf(name), width, theme: 'light', locale })
       tops[name] = (await cardPlace(page))?.top
     }
     const [first] = Object.values(tops)
     expect(first).toBeDefined()
-    expect(tops).toEqual(Object.fromEntries(ROUND.map((name) => [name, first])))
+    expect(tops).toEqual(Object.fromEntries(names.map((name) => [name, first])))
+  })
+
+for (const locale of ['en', ...TRANSLATED] as const)
+  test(`layout round at 390 in ${locale}: the strip's words and the next step stand on one line each`, async ({
+    page,
+  }) => {
+    test.slow()
+    for (const name of STEPS) {
+      await mount(page, { state: stateOf(name), width: 390, theme: 'light', locale })
+      const lines = await page.evaluate(() => {
+        const of = (selector: string) => {
+          const element = document.querySelector(selector)
+          if (element === null) return 0
+          const words = document.createRange()
+          words.selectNodeContents(element)
+          // An icon beside the words stands on the same line: a second line starts under the first one's foot.
+          const boxes = [...words.getClientRects()].filter((box) => box.width > 0)
+          const foot = Math.min(...boxes.map((box) => box.bottom))
+          return boxes.some((box) => box.top >= foot - 1) ? 2 : 1
+        }
+        return {
+          strip: document.querySelector('[data-testid=round]')?.getBoundingClientRect().height,
+          votes: of('[data-testid=vote-meter], [data-testid=phone-outcome]'),
+          step: of(
+            '[data-testid=phone-dock] [data-testid=reveal], [data-testid=phone-dock] [data-testid=next-topic]',
+          ),
+        }
+      })
+      expect.soft(lines, `${name} in ${locale}`).toEqual({ strip: 40, votes: 1, step: 1 })
+    }
   })
 
 for (const width of MATRIX) {

@@ -311,6 +311,100 @@ for (const seats of SEAT_COUNTS) {
   })
 }
 
+/** The contrast of two colours as the browser paints them, whatever notation they are written in. Runs in the page. */
+const CONTRAST = `(front, back) => {
+  const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d')
+  const light = (colour) => {
+    pen.fillStyle = colour
+    pen.fillRect(0, 0, 1, 1)
+    const [r, g, b] = [...pen.getImageData(0, 0, 1, 1).data].map((part) => {
+      const share = part / 255
+      return share <= 0.04045 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+  const [low, high] = [light(front), light(back)].sort((a, b) => a - b)
+  return (high + 0.05) / (low + 0.05)
+}`
+
+test('thumb: at 390 px the next step reads from its first frame, after the reveal and after the decision', async ({
+  room,
+}) => {
+  const { seats, slug } = await room(1, {
+    contextOptions: { ...TOUCH, viewport: { width: 390, height: 844 } },
+  })
+  const { page } = seats[0]!
+  const operator = await joinBySocket({
+    baseURL: process.env['E2E_BASE_URL'] ?? '',
+    slug,
+    name: 'Operator',
+  })
+  try {
+    await expect(page.getByTestId('phone-people')).toHaveAttribute('data-seated', '2')
+    await operator.vote('5')
+    // Every frame that shows the button, from the first: its words against its face.
+    await page.evaluate(`(() => {
+      const contrast = ${CONTRAST}
+      window.frames390 = []
+      const look = () => {
+        const button = document.querySelector('[data-testid=phone-dock] [data-testid=next-topic]')
+        if (button !== null) {
+          const { color, backgroundColor } = getComputedStyle(button)
+          window.frames390.push(contrast(color, backgroundColor))
+        }
+        requestAnimationFrame(look)
+      }
+      look()
+    })()`)
+    // The last vote and the reveal in one breath, as two people do it: the step's emphasis comes while its words change.
+    // From inside the page, because a tap from outside takes longer than the change.
+    await page.evaluate(async () => {
+      const press = (selector: string) => document.querySelector<HTMLElement>(selector)!.click()
+      const frame = () => new Promise((done) => requestAnimationFrame(done))
+      press('[data-testid=card][data-card="8"]')
+      await frame()
+      await frame()
+      press('[data-testid=phone-dock] [data-testid=reveal]')
+    })
+    await expectRevealed(page)
+    await page.getByTestId('decide-card').first().tap()
+    // What is painted, not only what is computed: the words' lightest pixel against the face's darkest.
+    const png = (await page.getByTestId('next-topic').screenshot()).toString('base64')
+    const painted = await page.evaluate(async (data) => {
+      const image = await createImageBitmap(await (await fetch(data)).blob())
+      const canvas = Object.assign(document.createElement('canvas'), {
+        width: image.width,
+        height: image.height,
+      })
+      const pen = canvas.getContext('2d')!
+      pen.drawImage(image, 0, 0)
+      // Inside its rounded corners, where the page behind it would count as a word.
+      const inset = 10
+      const { data: parts } = pen.getImageData(
+        inset,
+        inset,
+        image.width - 2 * inset,
+        image.height - 2 * inset,
+      )
+      let [low, high] = [255, 0]
+      for (let at = 0; at < parts.length; at += 4) {
+        low = Math.min(low, parts[at]!)
+        high = Math.max(high, parts[at]!)
+      }
+      return high - low
+    }, `data:image/png;base64,${png}`)
+    expect(painted, 'the painted words against their face, of 255').toBeGreaterThan(150)
+    await settle(page)
+    const frames = await page.evaluate(
+      () => (window as unknown as { frames390: number[] }).frames390,
+    )
+    expect(frames.length).toBeGreaterThan(2)
+    expect(Math.min(...frames), 'the weakest frame').toBeGreaterThanOrEqual(4.5)
+  } finally {
+    operator.close()
+  }
+})
+
 /**
  * Scrolls the element into view as a finger can: only the nearest box that scrolls moves. `scrollIntoView` also moves a
  * box that merely hides what does not fit, which no person can.

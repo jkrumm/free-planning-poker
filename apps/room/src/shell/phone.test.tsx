@@ -99,9 +99,12 @@ describe('below 700 px the room is a bar, a strip, the table and a dock', () => 
     await phone.click(cardOf(phone, '5'))
     await ben.click(cardOf(ben, '8'))
     expect(phone.byId('vote-meter').textContent).toBe('2 of 2')
-    await phone.click(phone.byId('reveal'))
+    const reveal = phone.byId('reveal')
+    await phone.click(reveal)
     expect(stateOf(phone)).toBe('revealed')
     expect(phone.maybeById('reveal')).toBeNull()
+    // A button of its own, readable from its first frame: no fade of the reveal's goes on under its words.
+    expect(phone.byId('next-topic')).not.toBe(reveal)
     expect(phone.maybeById('vote-meter')).toBeNull()
     await phone.click(phone.byId('phone-outcome'))
     expect(anywhere('result').textContent).toContain('5')
