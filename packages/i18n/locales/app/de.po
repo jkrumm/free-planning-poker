@@ -39,7 +39,7 @@ msgstr "Niedrigste"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Restarting"
-msgstr "Neustart"
+msgstr "Startet neu"
 
 #: ../../apps/room/src/shell/join.tsx
 msgid "Take a seat"
@@ -179,7 +179,7 @@ msgstr "Zuschauer werden"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Reconnecting"
-msgstr "Verbindett neu"
+msgstr "Verbindet neu"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Reveal the cards to see who voted what."
@@ -448,7 +448,7 @@ msgstr "Spieler"
 
 #: ../../apps/room/src/shell/name-rule.tsx
 msgid "Use letters, digits, spaces, apostrophes, hyphens and dots only."
-msgstr "Nur Buchstaben, Ziffern, Leerzeichen, Apostrophe, Bindestriche und Punkte verwenden."
+msgstr "Verwende nur Buchstaben, Ziffern, Leerzeichen, Apostrophe, Bindestriche und Punkte."
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Next topic"
@@ -802,7 +802,7 @@ msgstr "{name}, {state}"
 
 #: ../../apps/room/src/shell/join.tsx
 msgid "Too many tries just now, so wait a few minutes and try again."
-msgstr "Gerade waren es zu viele Versuche, warte also ein paar Minuten und versuche es erneut."
+msgstr "Zu viele Versuche in kurzer Zeit. Warte ein paar Minuten und versuche es erneut."
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "You were removed from the room."

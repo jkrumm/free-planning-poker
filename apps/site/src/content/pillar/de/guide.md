@@ -77,7 +77,7 @@ Die Streuung ist der Abstand zwischen der niedrigsten und der höchsten Karte. D
 
 ### Ein Ausreißer
 
-**Die Person ihre Karte begründen lassen.** Sie weiß etwas, das die anderen übersehen haben, oder umgekehrt. Dann neu abstimmen.
+**Diese Person ihre Karte begründen lassen.** Sie weiß etwas, das die anderen übersehen haben, oder umgekehrt. Dann neu abstimmen.
 
 ### Zwei Lager
 
@@ -158,7 +158,7 @@ Acht Sätze aus Schätzrunden und was ihr tut, wenn ihr einen davon hört.
 | „Na gut, dann nehme ich auch die 8.“ | Die Abstimmung beenden. Offene Frage notieren, Story parken. |
 | „Ich habe keine Ahnung, was das ist.“ | Heute weglassen. Der Product Owner klärt es zuerst. |
 | „Kann das nicht eine 3 sein?“ | Der Product Owner entscheidet, was gebaut wird. Wer es baut, entscheidet, wie groß es ist. |
-| „Wie viele Stunden sind denn eine 5?“ | Nenne eine fertige Story, die eine 5 war. |
+| „Wie viele Stunden sind denn eine 5?“ | Nennt eine fertige Story, die eine 5 war. |
 | „Das andere Team macht 40 Punkte.“ | Jedes Team hat seine eigene Skala. Vergleicht eure Zahlen mit euren eigenen letzten Sprints. |
 | „Wir brauchen eine Zahl an jedem Ticket.“ | Schätzt, womit jemand planen will, und überspringt den Rest. |
 
@@ -200,7 +200,7 @@ Lass einen Sprachkanal offen: Die Karten zeigen, dass ihr uneins seid, und die L
 
 ### Mehr als zehn Leute
 
-Der Scrum Guide beschreibt ein Team mit [meist höchstens 10 Personen](https://scrumguides.org/scrum-guide.html), fragt also, ob zwei Teams getrennt schätzen können. Sonst stimmt ab, wer die Arbeit macht, und die anderen schauen zu. Ein Raum fasst 30 Spieler.
+Laut Scrum Guide hat ein Team [meist höchstens 10 Personen](https://scrumguides.org/scrum-guide.html). Fragt euch also, ob zwei Teams getrennt schätzen können. Sonst stimmt ab, wer die Arbeit macht, und die anderen schauen zu. Ein Raum fasst 30 Spieler.
 
 <!-- stage:notes -->
 

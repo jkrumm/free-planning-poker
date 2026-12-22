@@ -175,7 +175,7 @@ msgstr "Titel des Themas"
 
 #: ../../apps/room/src/features/round/feature.tsx
 msgid "Type a card's value to vote"
-msgstr "Kartenwert eintippen und abstimmen"
+msgstr "Zum Abstimmen Kartenwert eintippen"
 
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "Cards revealed. Everyone played {low}."
