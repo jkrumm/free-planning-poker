@@ -1,42 +1,69 @@
 /* @generated basalt-ui — do not edit; regenerate with the command on the next line */
-/* basalt-ui 3.42.0 — `basalt-ui tokens:css --extra <file>` */
+/* basalt-ui 3.44.0 — `basalt-ui tokens:css --extra <file>` */
 :root,
 :root[data-theme='light'] {
   --basalt-counts-users: #2871c7;
+  --basalt-counts-users-ink: #0062b6;
   --basalt-counts-estimates: #1f7a63;
+  --basalt-counts-estimates-ink: #0d6f59;
   --basalt-counts-rooms: #ca6e00;
+  --basalt-counts-rooms-ink: #9e4a00;
   --basalt-table-felt: #2f6b4f;
+  --basalt-table-felt-ink: #2f6b4f;
   --basalt-table-rail: #8a6950;
+  --basalt-table-rail-ink: #7b5b43;
   --basalt-table-cardFace: #ececf0;
+  --basalt-table-cardFace-ink: #616164;
   --basalt-table-cardBack: #334860;
+  --basalt-table-cardBack-ink: #334860;
   --basalt-table-chalk: #ffffff;
+  --basalt-table-chalk-ink: #616161;
   --basalt-table-glow: #ffffff57;
+  --basalt-table-glow-ink: #616161;
 }
 @media not print {
   :root[data-theme='dark'] {
     --basalt-counts-users: #5190f7;
+    --basalt-counts-users-ink: #89adff;
     --basalt-counts-estimates: #4cc3a3;
+    --basalt-counts-estimates-ink: #4cc3a3;
     --basalt-counts-rooms: #ca864d;
+    --basalt-counts-rooms-ink: #e69e64;
     --basalt-table-felt: #1f4a37;
+    --basalt-table-felt-ink: #8ab8a1;
     --basalt-table-rail: #5f4838;
+    --basalt-table-rail-ink: #c5a996;
     --basalt-table-cardFace: #38383b;
+    --basalt-table-cardFace-ink: #aeaeb1;
     --basalt-table-cardBack: #364f6a;
+    --basalt-table-cardBack-ink: #98b0cf;
     --basalt-table-chalk: #ffffff;
+    --basalt-table-chalk-ink: #ffffff;
     --basalt-table-glow: #ffffff38;
+    --basalt-table-glow-ink: #ffffff;
   }
 }
 @media not print {
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme]) {
       --basalt-counts-users: #5190f7;
+      --basalt-counts-users-ink: #89adff;
       --basalt-counts-estimates: #4cc3a3;
+      --basalt-counts-estimates-ink: #4cc3a3;
       --basalt-counts-rooms: #ca864d;
+      --basalt-counts-rooms-ink: #e69e64;
       --basalt-table-felt: #1f4a37;
+      --basalt-table-felt-ink: #8ab8a1;
       --basalt-table-rail: #5f4838;
+      --basalt-table-rail-ink: #c5a996;
       --basalt-table-cardFace: #38383b;
+      --basalt-table-cardFace-ink: #aeaeb1;
       --basalt-table-cardBack: #364f6a;
+      --basalt-table-cardBack-ink: #98b0cf;
       --basalt-table-chalk: #ffffff;
+      --basalt-table-chalk-ink: #ffffff;
       --basalt-table-glow: #ffffff38;
+      --basalt-table-glow-ink: #ffffff;
     }
   }
 }

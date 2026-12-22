@@ -659,10 +659,6 @@
     border-radius: var(--basalt-radius-chip);
     color: var(--basalt-ink-muted);
   }
-
-  & b {
-    color: var(--basalt-ink);
-  }
 }
 
 .address b::after,
@@ -693,6 +689,11 @@
   font-size: var(--basalt-text-md);
   font-weight: var(--basalt-weight-strong);
   color: var(--basalt-ink);
+}
+
+/* In a tile of the bento its title is the one phrase in the full ink; what the picture says is muted. */
+[data-tile='decks'] b {
+  color: var(--basalt-ink-muted);
 }
 
 [data-tile='decks'] ul {
@@ -737,6 +738,10 @@
   }
 }
 
+[data-tile='topics'] ol {
+  color: var(--basalt-ink-muted);
+}
+
 /* The topic a round takes when it has none. */
 [data-tile='topics'] li:last-child {
   border-style: dashed;
@@ -773,7 +778,7 @@
     font-family: var(--basalt-font-mono);
     font-size: var(--basalt-text-display);
     line-height: var(--basalt-text-display-lh);
-    color: var(--basalt-ink);
+    color: var(--basalt-ink-muted);
   }
 }
 
@@ -822,7 +827,7 @@
   font-size: var(--basalt-text-display);
   line-height: var(--basalt-text-display-lh);
   font-weight: var(--basalt-weight-strong);
-  color: var(--basalt-ink);
+  color: var(--basalt-ink-muted);
 
   &::before {
     content: '';
@@ -1124,10 +1129,11 @@
   }
 }
 
+/* The brand ink marks the lead icon: the shield here, and each card's below. */
 .shield {
   inline-size: calc(var(--basalt-space) * 14);
   block-size: calc(var(--basalt-space) * 14);
-  color: var(--basalt-ink-muted);
+  color: var(--basalt-brand);
 }
 
 .links {
@@ -1195,7 +1201,7 @@
   & > [data-icon] {
     inline-size: calc(var(--basalt-space) * 8);
     block-size: calc(var(--basalt-space) * 8);
-    color: var(--basalt-ink-muted);
+    color: var(--basalt-brand);
   }
 
   & h2 {
