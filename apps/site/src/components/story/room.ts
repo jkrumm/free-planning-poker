@@ -11,7 +11,11 @@ export type Pane = Pick<RoundView, 'state' | 'votes'>
 export const YOU = 0
 export const OTHER = 1
 
-export type StoryRoom = { readonly state: RoomState; readonly commands: number }
+export type StoryRoom = {
+  readonly names: readonly [string, string]
+  readonly state: RoomState
+  readonly commands: number
+}
 
 const START = 1_767_225_600_000
 
@@ -30,7 +34,7 @@ function run(room: StoryRoom, input: Parameters<typeof step>[1]): StoryRoom {
   })
   if (!result.ok)
     throw new Error(`the room of the page refused ${input.command.type}: ${result.reason}`)
-  return { state: result.state, commands }
+  return { ...room, state: result.state, commands }
 }
 
 const seat = (index: number) => index as SeatIndex
@@ -39,7 +43,7 @@ const seat = (index: number) => index as SeatIndex
 function send(
   room: StoryRoom,
   by: number,
-  type: 'poker.vote' | 'poker.reveal' | 'poker.revote',
+  type: 'poker.vote' | 'poker.reveal',
   card?: string,
 ): StoryRoom {
   const round = room.state.activity.current
@@ -56,6 +60,7 @@ export function openRoom(names: readonly [string, string], otherCard: string): S
   const slug = parseSlug('482913')
   if (slug === undefined) throw new Error('the address of the page room is no address')
   let room: StoryRoom = {
+    names,
     state: initialState(
       { slug, name: 'Team Alpha' },
       { now: START, newId: () => idOf((made += 1)) },
@@ -73,9 +78,8 @@ export function openRoom(names: readonly [string, string], otherCard: string): S
 export const pick = (room: StoryRoom, card: string) => send(room, YOU, 'poker.vote', card)
 export const reveal = (room: StoryRoom) => send(room, YOU, 'poker.reveal')
 
-/** The same two people with a new round, and the other's card down again. */
-export const again = (room: StoryRoom, otherCard: string) =>
-  send(send(room, YOU, 'poker.revote'), OTHER, 'poker.vote', otherCard)
+/** The same two people in a new room: an agreed reveal decides the topic, and a decided topic takes no second round. */
+export const again = (room: StoryRoom, otherCard: string) => openRoom(room.names, otherCard)
 
 /** The part of a seat's view that holds the round: its state, and the votes in the order of the seats. */
 export function paneOf(room: StoryRoom, self: number): Pane {

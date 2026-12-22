@@ -178,7 +178,7 @@ export const story = {
     heading: 'The WebSocket bake-off',
     text: [
       'We built the part of the server that holds the WebSocket connections three times and gave each version the same test: {burst} simulated players vote at the same moment. A bar shows how long it took until 99 of 100 votes and reveals had reached everybody in their room.',
-      'These {bakeRuns} runs were too noisy to decide between Bun and Elysia. So the two ran {pairedRuns} more times in pairs, and Bun’s own handler was faster in {pairedWins} of those. The next commit deleted the other two.',
+      'These {bakeRuns} runs were too noisy to decide between Bun and Elysia. So the two ran {pairedRuns} more times in pairs, and Bun’s own handler was faster in {pairedWins} of those. We then deleted the other two.',
     ],
     label: 'Time until 99 of 100 had arrived',
     unit: '{ms} ms',
