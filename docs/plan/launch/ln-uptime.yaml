@@ -1,0 +1,11 @@
+title: "Uptime Kuma watches v9's health address: the paused monitor runs, and the apex one is ready for the switch"
+kind: chore
+repo: homelab
+facts:
+  why: "uptime-kuma/monitors.yaml declares the monitor of https://next.free-planning-poker.com/api/health paused, and the apex monitor will see only a static page after the switch. A dead API would look healthy."
+  what: "uptime-kuma/monitors.yaml."
+  change: "Unpause the monitor of next's /api/health. Add a paused monitor for https://free-planning-poker.com/api/health with a comment that the cutover turns it on and turns v1's server and analytics monitors off."
+  acceptance: |-
+    - The sync the repo uses for monitors applies the file, and Kuma shows the beta monitor up; quote the read.
+    - `make check` passes, or the check this repo has.
+  not: "Alerts in ClickStack, and turning the apex monitor on (v9-cutover)."

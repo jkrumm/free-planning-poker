@@ -1,0 +1,19 @@
+title: "The production build and Worker of the site exist beside the beta, with no route: infra, workflow and make target, ready for the cutover"
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: free-planning-poker
+facts:
+  why: "infra/alchemy.run.ts declares the beta host only (HOST is next.), and .github/workflows/deploy-site.yml builds only the beta with a tracker. No row builds the production target, so a lead in the cutover window would find no Worker to switch to."
+  what: "infra/alchemy.run.ts, infra/edge-routes.ts and their tests, .github/workflows/deploy-site.yml, the site-deploy target in Makefile, docs/shipping.md section Site."
+  change: |-
+    1. A second Worker, fpp-site, serves apps/site/dist/production. A push to master deploys it after the beta. It has no workers.dev address, no version URL and no route.
+    2. Its four routes on free-planning-poker.com (the three of bypassPatterns with no Worker, then /*) are created only when the deploy gets an explicit switch, off by default. The cutover sets it; docs/shipping.md names the command and its reverse.
+    3. The production build gets the Umami website id and data-domains free-planning-poker.com from the workflow, as the beta build gets its own; the room's image accepts both hosts as its Umami domains.
+    4. IndexNow stays off for production until the switch is set.
+  acceptance: |-
+    - An infra test proves that the stack without the switch declares no route on the apex, and with it exactly the four.
+    - After the merge deploy: curl -sI https://free-planning-poker.com/ still answers from v1 (compare the server header before and after; quote both), and `make verify-next` passes.
+    - The production build in CI holds the tracker tag with data-domains="free-planning-poker.com" and no noindex.
+    - `make check` passes.
+  decided: "No route before the switch, although a route on a DNS-only record should be inert: nobody has proven it, and production is the wrong place to learn it. This plan's, 2026-12-22."
+  not: "DNS and the tunnel (ln-vps-apex, repo vps). Setting the switch (v9-cutover)."

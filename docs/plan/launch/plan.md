@@ -1,0 +1,16 @@
+---
+product: free-planning-poker
+name: Launch polish
+about: [free-planning-poker]
+outcome: "Free Planning Poker v9 is ready for the owner's sign-off: the switch is prepared, and site, room, languages, search and measuring are polished."
+title: "Launch polish: what fifteen lenses found before the release of v9, queued so the owner only signs the release"
+decided:
+  - {date: 2026-12-22, words: "Owner: 'run multiple lenses that then automatically plan and queue obvious issues. So I want you to really independently work towards a highly optimized free planning poker.com before ... I will do the final sign-off of the release.'"}
+  - {date: 2026-12-22, words: "Owner: 'make best choices on your own for most things that will be obvious.'"}
+chunks:
+  Switch: [ln]
+---
+
+Fifteen lenses and two challengers read v9 on 2026-12-22. Each row names what it fixes and the check that proves it. The production switch stays with plan v9 (v9-cutover-runbook carries the owner's go); this plan prepares it so that nothing is missing in the window.
+
+Bounds: no row changes the words or the concept of the landing page's first screen (docs/design/verdicts.md v55 to v66), the room's accepted layout (docs/v9/evidence/room-verdict-4.md), or production. A gap in basalt-ui is filed there.
