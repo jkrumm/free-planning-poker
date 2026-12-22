@@ -59,13 +59,31 @@ function watched(view: View): View {
   }
 }
 
+/** The round with its cards up: the seats on 5 and 8 in turn. */
+function turned(view: View): View {
+  const { current, rounds } = view.activity
+  return {
+    ...view,
+    activity: {
+      ...view.activity,
+      rounds: rounds.map((round) => {
+        if (round.id !== current) return round
+        const cards = round.deck.cards.filter((card) => card.value === 5 || card.value === 8)
+        const votes = round.votes.map((vote, nth) => ({ ...vote, card: cards[nth % 2]! }))
+        return { ...round, state: 'revealed', votes }
+      }),
+    },
+  }
+}
+
 /** A round state's frame: its scenario, moved on in time or given a timer as the state says. */
 function roundFrame(name: string): { readonly view: View; readonly now: number } {
   const state = ROUND_STATES[name]
   if (state === undefined) throw new Error(`no round state ${name}`)
   const frame = lastFrame(state.scenario)
   const { now } = frame
-  const view = state.watching === true ? watched(frame.view) : frame.view
+  const seen = state.watching === true ? watched(frame.view) : frame.view
+  const view = state.turned === true ? turned(seen) : seen
   const current = view.activity.rounds.find((round) => round.id === view.activity.current)!
   const at = state.after === undefined ? now : current.startedAt + state.after
   if (state.timer === undefined) return { view, now: at }

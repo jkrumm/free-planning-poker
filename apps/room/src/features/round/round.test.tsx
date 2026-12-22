@@ -39,7 +39,11 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
     expect(ann.maybeById('revote')).toBeNull()
     expect(ann.maybeById('centre-revote')).toBeNull()
     expect(ann.maybeById('centre-reset')).toBeNull()
+    // The next topic's title fades in; the one a person came in on stands.
+    const title = () => ann.byId('round-topic').querySelector('.font-semibold')!.className
+    expect(title()).not.toContain('animate-enter-item')
     await ann.click(ann.byId('next-topic'))
+    expect(title()).toContain('animate-enter-item')
     await ann.click(cardOf(ann, '3'))
     expect(ben.byId('announcer').textContent?.trim()).toBe('1 of 2 voted')
     await ben.click(cardOf(ben, '8'))

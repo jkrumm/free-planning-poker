@@ -100,10 +100,6 @@ msgstr "你"
 msgid "Next topic"
 msgstr "下一个议题"
 
-#: ../../apps/room/src/features/round/table-result.tsx
-msgid "Final value {finalLabel}"
-msgstr "最终值 {finalLabel}"
-
 #: ../../apps/room/src/features/round/round-clocks.tsx
 msgid "Time is up"
 msgstr "时间到"
