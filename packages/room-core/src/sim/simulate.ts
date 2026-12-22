@@ -46,6 +46,8 @@ export type SimResult = {
     readonly steps: number
     readonly probes: number
     readonly deploys: number
+    /** Sockets that opened and never said hello. */
+    readonly silent: number
   }
   /** The trace's hash, 16 hex digits: equal for equal traces. */
   readonly hash: string
@@ -255,6 +257,19 @@ export async function simulate(options: SimOptions): Promise<SimResult> {
     })
   }
 
+  // Sockets that open and never say hello. Drawn from a source of their own, so they move no other draw of the seed.
+  let silent = 0
+  const quiet = random(options.seed ^ 0x51_1e47)
+  if (quiet.chance(0.2))
+    for (let count = quiet.int(1, 3); count > 0; count -= 1)
+      clock.at(EPOCH + quiet.int(0, duration), () => {
+        silent += 1
+        net.connect(
+          { frame: () => {}, close: () => {} },
+          { room: ROOM, ip: '203.0.113.10', perfect: true },
+        )
+      })
+
   await clock.run(end + 30_000, check.step, () => check.violations.length > 0)
 
   return {
@@ -263,7 +278,7 @@ export async function simulate(options: SimOptions): Promise<SimResult> {
     violations: check.violations,
     profile: profile.name,
     bots: bots.map((bot) => bot.kind),
-    stats: { ...check.stats, steps: clock.steps(), probes, deploys },
+    stats: { ...check.stats, steps: clock.steps(), probes, deploys, silent },
     hash: hash.map((lane) => (lane >>> 0).toString(16).padStart(8, '0')).join(''),
     trace: lines,
   }

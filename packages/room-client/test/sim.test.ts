@@ -4,7 +4,7 @@
  * is the server's projection whenever it is caught up, and once the network calms every client is.
  */
 import { describe, expect, test } from 'bun:test'
-import { PROFILES } from '@fpp/room-core/sim'
+import { PROFILES, SIM_ROOM } from '@fpp/room-core/sim'
 import { project } from '@fpp/room-core/server'
 import { parseAccessCode } from '@fpp/room-core/types'
 import { currentRound } from '@fpp/room-core/view'
@@ -414,16 +414,16 @@ describe('the pause after wrong passwords', () => {
     const w = world(14, PROFILES.calm)
     const row = w.store.rows.get('1')!
     w.store.rows.set('1', { ...row, access: 'locked', code: parseAccessCode('blue-sky')! })
-    // Five wrong passwords from each of two devices: ten in a minute pause the room for every address.
-    for (const [n, name] of ['Ada', 'Bo'].entries()) {
-      const client = withCode(name, w.portsFor(n), 'wrong-1')
-      await w.advance(500)
-      for (let attempt = 2; attempt <= 5; attempt += 1) {
-        client.submitCode(`wrong-${attempt}`)
-        await w.advance(500)
-      }
-      client.dispose()
+    // A wrong password from each of sixty addresses within a minute pauses the room for every address.
+    for (let n = 1; n <= 60; n += 1) {
+      const link = w.net.connect(
+        { frame: () => {}, close: () => {} },
+        { room: SIM_ROOM, ip: `198.51.100.${n}`, perfect: true },
+      )
+      const hello = { frame: 'hello', v: 1, build: 'sim', name: 'Ada', avatar: 'a', code: 'wrong' }
+      w.net.send(link, hello)
     }
+    await w.advance(500)
 
     const cleo = withCode('Cleo', w.portsFor(2), 'blue-sky')
     await w.advance(500)

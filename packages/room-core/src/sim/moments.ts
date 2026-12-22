@@ -44,6 +44,7 @@ export function watcher(
   return {
     swapped: () => tell({ at: now(), kind: 'swapped' }),
     observer: {
+      opened: inner.opened,
       received: inner.received,
       sent(conn, frame, text) {
         inner.sent(conn, frame, text)

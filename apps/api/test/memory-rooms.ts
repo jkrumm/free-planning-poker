@@ -43,7 +43,7 @@ export function memoryRooms(): MemoryRooms {
   }
 
   return {
-    directory: { resolve: async (slug) => keys.get(slug) ?? put(slug) },
+    directory: { resolve: async (slug) => keys.get(slug) ?? put(slug), seated: () => {} },
     store,
     history,
     put,

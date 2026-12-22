@@ -10,6 +10,7 @@
  * - every acknowledged vote is in the view after a resume in the same round;
  * - a reclaimed seat never yields a vote cast before the reclaim;
  * - a seat turns reconnecting only 3 s or more after its last socket was lost (the grace);
+ * - no socket stays open for more than 10 s without its `hello`;
  * - the limits hold: the token bucket per socket, one fx per seat in 2 s, the table's size;
  * - no frame, snapshot or telemetry carries a device id, and no frame to an unseated socket carries an access code;
  * - a socket a reseat removes was not sent the change of the lock;
@@ -120,6 +121,9 @@ const withoutOwnCard = (view: View): View => ({
 /** The protocol's grace: a seat turns reconnecting this long after its last socket is lost (docs/v9/protocol.md). Its own figure, not the runtime's, so a change to the runtime's grace is seen here. */
 const PRESENCE_GRACE_MS = 3_000
 
+/** How long a socket may stay open without a `hello` (docs/v9/protocol.md): its own figure, as the grace above. */
+const HELLO_WAIT_MS = 10_000
+
 /** Where two JSON texts first part, with a little context: enough to read a failure without the trace. */
 const differ = (a: string, b: string): string => {
   let at = 0
@@ -156,6 +160,8 @@ export function checker(world: {
   /** The latest accepted vote of each seat, by round. */
   const tracked = new Map<string, Map<SeatIndex, Tracked>>()
   const reclaimed = new Map<SeatIndex, number>()
+  /** The sockets the runtime holds that have sent no `hello`, by when they opened. */
+  const unheard = new Map<ConnectionId, number>()
   const known = new Set<SeatIndex>()
   const fxAt = new Map<SeatIndex, number>()
   let current: { conn: ConnectionId; frame: Record<string, unknown> } | null = null
@@ -339,8 +345,12 @@ export function checker(world: {
     violations,
     stats,
     published,
+    opened(conn) {
+      unheard.set(conn, world.now())
+    },
     lost(conn) {
       mark += 1
+      unheard.delete(conn)
       dropped(conn)
     },
     received(conn, frame) {
@@ -348,7 +358,9 @@ export function checker(world: {
       const record =
         typeof frame === 'object' && frame !== null ? (frame as Record<string, unknown>) : {}
       current = { conn, frame: record }
-      if (record['frame'] === 'hello') socket(conn).resume = typeof record['seatToken'] === 'string'
+      if (record['frame'] !== 'hello') return
+      unheard.delete(conn)
+      socket(conn).resume = typeof record['seatToken'] === 'string'
     },
     sent(conn, frame, text) {
       stats.frames += 1
@@ -385,6 +397,7 @@ export function checker(world: {
     },
     closed(conn, code) {
       stats.closes[code] = (stats.closes[code] ?? 0) + 1
+      unheard.delete(conn)
       dropped(conn)
       // A reseat closes in the instant it changes the lock.
       if (code === CLOSE_CODES.access_required && sockets.get(conn)?.toldAccess === world.now())
@@ -408,6 +421,12 @@ export function checker(world: {
     },
     step() {
       current = null
+      for (const [conn, at] of unheard) {
+        // In the order they opened: the first within its time ends the search.
+        if (world.now() - at <= HELLO_WAIT_MS) break
+        unheard.delete(conn)
+        fail(`${conn} is still open ${world.now() - at} ms after it opened, without a hello`)
+      }
       const room = world.inspect()
       if (room !== undefined && room.state !== lastState) {
         lastState = room.state
