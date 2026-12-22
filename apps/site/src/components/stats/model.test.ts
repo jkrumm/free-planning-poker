@@ -184,7 +184,7 @@ describe('history chart rows', () => {
     // A Wednesday: five days of a first week, seven whole ones, one day of a last.
     const weeks = historyRows(daysOf('2026-01-07', 5 + 49 + 1), 'votes', 'all')
     expect(weeks).toHaveLength(9)
-    expect(weeks[0]).toMatchObject({ date: new Date('2026-01-05'), bar: null, accumulated: 15 })
+    expect(weeks[0]).toMatchObject({ date: new Date('2026-01-07'), bar: null, accumulated: 15 })
     expect(weeks[1]).toMatchObject({ date: new Date('2026-01-12'), bar: 63, average: null })
     expect(weeks[5]?.average).toBeNull()
     expect(weeks[6]?.average).toBe(

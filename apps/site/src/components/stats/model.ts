@@ -138,7 +138,7 @@ export type HistoryRange = (typeof historyRanges)[number]
 
 /** One bar of the history chart: a day, or under `all` a week. */
 export type HistoryRow = {
-  /** Midnight UTC of the day, or of the week's Monday. */
+  /** Midnight UTC of the day, or of the week's Monday; of the first day in a first week cut short. */
   date: Date
   /** The day's figure on a working day (Monday to Friday, UTC), null on a weekend; the week's, null while it is not whole. */
   bar: number | null
@@ -216,7 +216,8 @@ function weekRows(days: StatsHistory['days'], metric: HistoryMetric): HistoryRow
     .map((week, index) => {
       const whole = week.days === 7
       return {
-        date: new Date(first + (index * 7 - lead) * DAY_MS),
+        // The first week starts no earlier than the history does.
+        date: new Date(first + Math.max(0, index * 7 - lead) * DAY_MS),
         bar: whole ? week.sum : null,
         average: whole ? mean(week.sum) : null,
         accumulated: week.sum,
