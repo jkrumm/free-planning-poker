@@ -257,6 +257,8 @@ describe('the import', () => {
       { metric: 'events', dimension: 'CHANGED_ROOM_NAME', value: 1 },
       { metric: 'events', dimension: 'COPIED_ROOM_LINK', value: 2 },
       { metric: 'page_views', dimension: 'GUIDE', value: 1 },
+      // The five rooms of the day have no round two voted in.
+      { metric: 'rooms_activated', dimension: '', value: 0 },
       { metric: 'rooms_active', dimension: '', value: 2 },
       { metric: 'rooms_created', dimension: '', value: 5 },
       { metric: 'rounds', dimension: '', value: 2 },
@@ -279,13 +281,14 @@ describe('the import', () => {
     const stored = await query<{ metric: string; dimension: string; value: number }>(
       db,
       sql`SELECT metric, dimension, value FROM fpp.stat_daily WHERE day = '2024-03-04'
-          AND metric IN ('rounds', 'votes', 'rounds_consensus', 'rooms_active', 'rounds_by_hour', 'rounds_by_voters', 'rounds_by_spread') ORDER BY metric, dimension`,
+          AND metric IN ('rounds', 'votes', 'rounds_consensus', 'rooms_activated', 'rooms_active', 'rounds_by_hour', 'rounds_by_voters', 'rounds_by_spread') ORDER BY metric, dimension`,
     )
     const rolled = (await db.run(computeDay('2024-03-04'))).filter((row) =>
       [
         'rounds',
         'votes',
         'rounds_consensus',
+        'rooms_activated',
         'rooms_active',
         'rounds_by_hour',
         'rounds_by_voters',
