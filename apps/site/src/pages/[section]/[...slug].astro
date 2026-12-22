@@ -51,7 +51,7 @@ const guideCards: LinkCard[] = [
 ]
 const order: readonly string[] = guideClusters
 const rank = (id: string) => order.indexOf(id) + 1 || order.length + 1
-// The index of a section: a glossary's terms as cards; the guides as post cards with the picture of the room that opens each, the guide's own first, and the comparisons as text cards (a comparison opens with its table).
+// The index of a section: a glossary's terms as cards; the guides as post cards with the picture of the room that opens each, the guide's own first; the comparisons are one row per tool (components/comparison-index.astro).
 const glossaryCards: LinkCard[] = entries.map((item) => ({
   href: localePath(locale, `/glossary/${item.slug}`),
   title: item.data.title,
