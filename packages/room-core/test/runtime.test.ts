@@ -88,7 +88,7 @@ function harness(
   )
   let count = 0
 
-  async function connect(hello: Record<string, unknown> = {}, ip = '192.0.2.1') {
+  async function connect(hello: Record<string, unknown> = {}, ip: string | null = '192.0.2.1') {
     count += 1
     const conn = `c${count}`
     runtime.open(conn, { room: ROOM, ip })
@@ -550,6 +550,14 @@ describe('the lock', () => {
     await room.advance(RUNTIME_LIMITS.attemptBlockMs)
     const later = await room.connect({ name: 'Bo', code: 'Kröte' }, '192.0.2.9')
     expect(room.welcome(later).seat).toBe(1 as SeatIndex)
+  })
+
+  test('a socket with no client address counts against the room alone', async () => {
+    const room = harness({ code: 'Kröte' })
+    for (let attempt = 0; attempt < RUNTIME_LIMITS.addressAttempts; attempt += 1)
+      await room.connect({ code: 'guess' }, null)
+    const right = await room.connect({ code: 'Kröte' }, null)
+    expect(room.welcome(right).seat).toBe(0 as SeatIndex)
   })
 
   test('ten wrong codes in a minute pause the room for every address', async () => {
