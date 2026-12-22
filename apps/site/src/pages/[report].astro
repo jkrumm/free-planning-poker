@@ -7,7 +7,7 @@ import Article from '../components/schema/article.astro'
 import Dataset from '../components/schema/dataset.astro'
 import { format, percent } from '../components/stats/model.ts'
 import Base from '../layouts/base.astro'
-import { cellOf, figureOf, figures, totalOf, type Figure } from '../lib/data-figures.ts'
+import { cellOf, durationText, figureOf, figures, totalOf, type Figure } from '../lib/data-figures.ts'
 import { reportEntry } from '../lib/entries.ts'
 import { modifiedOn } from '../lib/modified-on.ts'
 import { dataStrings as words } from '../strings.data.en.ts'
@@ -28,11 +28,7 @@ const date = (day: string) => format.date(day as `${number}-${number}-${number}`
 const count = (value: number | undefined) => (value === undefined ? words.tooFew : format.number(value))
 const share = (part: number | undefined, of: number | undefined) =>
   part === undefined || of === undefined ? words.tooFew : percent(part / of)
-const seconds = (value: number | undefined) => {
-  if (value === undefined) return words.tooFew
-  const rest = `${value % 60} ${words.duration.seconds}`
-  return value < 60 ? rest : `${Math.floor(value / 60)} ${words.duration.minutes} ${rest}`
-}
+const seconds = (value: number | undefined) => (value === undefined ? words.tooFew : durationText(value))
 
 const consensus = figureOf('consensus')
 const byVoters = figureOf('consensus-by-voters')
