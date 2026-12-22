@@ -47,6 +47,7 @@ test('every allowlist entry names its page and gives a reason', () => {
       'useLabelableId',
       'types.entry',
       'values',
+      'decks',
       'card',
       'card-tick',
       'sheet',
