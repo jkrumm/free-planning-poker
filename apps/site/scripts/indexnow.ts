@@ -33,14 +33,18 @@ const option = (name: string): string | undefined => {
 /** The sitemap the apex serves now, empty when it has none. */
 async function liveSitemap(): Promise<string> {
   const live = await fetch(`${siteOrigin}/sitemap-0.xml`)
-  if (!live.ok && live.status !== 404)
-    fail(`the live sitemap answered ${live.status}; nothing sent`)
+  if (!live.ok && live.status !== 404) throw new Error(`the live sitemap answered ${live.status}`)
   return live.ok ? live.text() : ''
 }
 
 const snapshot = option('--snapshot')
 if (snapshot !== undefined) {
-  await writeFile(snapshot, await liveSitemap())
+  // Never holds a deploy, which may be the fix for an apex that does not answer: an empty baseline sends every URL.
+  const saved = await liveSitemap().catch((error: unknown) => {
+    console.warn(`indexnow: ${String(error)}; saved an empty baseline, every URL will be sent`)
+    return ''
+  })
+  await writeFile(snapshot, saved)
   console.log(`indexnow: saved the live sitemap to ${snapshot}`)
   process.exit(0)
 }
@@ -54,7 +58,9 @@ const current = sitemapEntries(
 
 const since = option('--since')
 const previous = sitemapEntries(
-  since === undefined ? await liveSitemap() : await readFile(since, 'utf8'),
+  since === undefined
+    ? await liveSitemap().catch((error: unknown) => fail(`${String(error)}; nothing sent`))
+    : await readFile(since, 'utf8'),
 )
 
 const urls = changedUrls(previous, current)
