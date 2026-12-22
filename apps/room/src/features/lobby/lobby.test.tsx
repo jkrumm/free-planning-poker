@@ -321,6 +321,18 @@ describe('/room/new', () => {
     await ann.unmount()
   })
 
+  test('a room refused for too many of them says to wait a few minutes', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path: '/room/new',
+      ip: '192.0.2.44',
+      fetch: async () => reply(429, { error: 'rate_limited' }),
+    })
+    expect(ann.byId('new-failed').textContent).toContain('wait a few minutes')
+    expect(ann.byId('new-retry')).toBeDefined()
+    await ann.unmount()
+  })
+
   test('a room that could not be made says so and is tried again on a press', async () => {
     const world = createWorld()
     let up = false

@@ -423,6 +423,19 @@ describe('/room, the way back (docs/v9/UX.md, Flows: coming back)', () => {
     await seat.unmount()
   })
 
+  test('Start planning refused for too many rooms says to wait a few minutes', async () => {
+    const world = createWorld()
+    const seat = await openSeat(world, {
+      path: '/room',
+      ip: '192.0.2.68',
+      fetch: async () => reply(429, { error: 'rate_limited' }),
+    })
+    await seat.submit(seat.byId('start'))
+    expect(seat.byId('create-failed').textContent).toContain('wait a few minutes')
+    expect(seat.address()).toBe('/room')
+    await seat.unmount()
+  })
+
   test('a browser that refuses the copy opens the room without claiming one', async () => {
     const world = createWorld()
     const seat = await openSeat(world, {
