@@ -65,6 +65,8 @@ On hosted CI runners (`ubuntu-24.04`) the same day, the unchanged build gave the
 
 **An address no room holds is not measured.** Until 2026-12-22 the second room URL was one, because every address drew the same join screen. Now the lookup's answer replaces that screen with "No room here", whose sentence is the larger paint, and Lighthouse's simulated line then counts every script of the page before it: LCP 8559 ms (run 50952840644), where a first paint that nothing larger follows reads as 1.8 s with the same scripts. The gate therefore opens a room it has just made, the join screen that nearly every guest meets.
 
+**A frame that is no content.** The frame `index.html` draws before any file has come is made of plain boxes. It was drawn in SVG until 2026-12-22, which made it the first contentful paint, ahead of the first text. The simulated largest paint then counted every file that had arrived by the time the text showed, the room's chunks and both fonts among them: 6.0 to 8.4 s on `/room` and `/room/<slug>` (nightly run 51005803814), against 1.8 s with the boxes. `apps/room/test/head.test.ts` keeps SVG and images out of the frame and CSS images out of the page, because the lab runs only nightly.
+
 The thinnest margins are the room shell's: LCP 195 ms, CLS 0.014 on `/room`, and for TBT the 113 ms of run 47983422626.
 
 ## Proof that each gate fails
