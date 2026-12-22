@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { createBrowserTelemetry, type BrowserRequest } from '../src/facade.browser.ts'
+import { createBrowserTelemetry, type BrowserRequest } from '../src/facade.reporter.ts'
 import { ATTR, SERVICE } from '../src/names.ts'
 import { BROWSER_ATTRS, LOG_LIMITS, logsPayload, readLogs } from '../src/otlp.ts'
 import { framesOf, typeOf } from '../src/scrub.ts'
@@ -9,6 +9,9 @@ function start() {
   const due: (() => void)[] = []
   const telemetry = createBrowserTelemetry({
     endpoint: 'https://room.test/api/otel',
+    service: SERVICE.room,
+    build: '2a4c146f00ba4',
+    route: () => '/room/:slug',
     fetch: async (_url, init) => void sent.push(init),
     now: () => 1_700_000_000_000,
     schedule: (run) => void due.push(run),
@@ -124,6 +127,9 @@ describe('the browser facade', () => {
     const due: (() => void)[] = []
     const off = createBrowserTelemetry({
       endpoint: undefined,
+      service: SERVICE.room,
+      build: undefined,
+      route: () => 'other',
       fetch: async (_url, init) => void sent.push(init),
       now: () => 0,
       schedule: (run) => void due.push(run),
@@ -144,6 +150,9 @@ describe('the browser facade', () => {
     ]) {
       const telemetry = createBrowserTelemetry({
         endpoint: '/api/otel',
+        service: SERVICE.room,
+        build: undefined,
+        route: () => 'other',
         fetch,
         now: () => 0,
         schedule: () => {},
@@ -179,6 +188,7 @@ describe('what the route reads of a request', () => {
         severity: 'critical',
         body: 'x'.repeat(LOG_LIMITS.text),
         attributes: { [ATTR.COMPONENT]: 'y'.repeat(LOG_LIMITS.text), [ATTR.CLOSE_CODE]: 4001 },
+        service: SERVICE.room,
       },
     ])
   })
@@ -188,7 +198,7 @@ describe('what the route reads of a request', () => {
     const record = { time: 1, severity: 'low', body: 'b', attributes: {}, traceId } as const
     const body = logsPayload([record], {}, 'scope')
     expect(JSON.parse(body).resourceLogs[0].scopeLogs[0].logRecords[0].traceId).toBe(traceId)
-    expect(readLogs(body, 0)).toEqual([record])
+    expect(readLogs(body, 0)).toEqual([{ ...record, service: SERVICE.room }])
   })
 
   test('a trace id that is not 32 lowercase hex characters is dropped and the record kept', () => {
@@ -215,5 +225,24 @@ describe('what the route reads of a request', () => {
   test('a body that is no OTLP logs JSON with a record is refused', () => {
     for (const body of ['', 'nope', '[]', '{}', '{"resourceLogs":[{"scopeLogs":[{}]}]}'])
       expect(readLogs(body, 0)).toBeUndefined()
+  })
+})
+
+test('every record carries the tab’s build, cut short, and the route pattern, and names the site as itself', () => {
+  const sent: string[] = []
+  const telemetry = createBrowserTelemetry({
+    endpoint: '/api/otel',
+    service: SERVICE.site,
+    build: '2a4c146f00ba4d',
+    route: () => '/:lang/guide',
+    fetch: async (_url, init) => void sent.push(init.body),
+    now: () => 0,
+    schedule: () => {},
+  })
+  telemetry.recordError(new Error('x'), at, 'high')
+  telemetry.flush()
+  expect(readLogs(sent[0]!, 0)?.[0]).toMatchObject({
+    service: SERVICE.site,
+    attributes: { [ATTR.BUILD]: '2a4c146', [ATTR.ROUTE]: '/:lang/guide' },
   })
 })

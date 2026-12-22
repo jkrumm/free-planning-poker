@@ -61,7 +61,7 @@ const inChapters = new Set(order.map((slug) => localePath(locale, `/guides/${slu
 const alone = deeper.filter((link) => !inChapters.has(link.href)).map(({ title, href }) => ({ title, href }))
 ---
 
-<Base title={entry.data.title} description={entry.data.description} draft={locale !== 'en' && entry.data.draft} locale={locale} article>
+<Base title={entry.data.title} description={entry.data.description} draft={locale !== 'en' && entry.data.draft} locale={locale} article framed>
   <Article
     slot="structured-data"
     headline={entry.data.title}

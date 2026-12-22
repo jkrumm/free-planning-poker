@@ -200,11 +200,13 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
           // The header search's island, on every page but the landing pages (search.site.test.ts).
           !(!landingFile.test(page) && isSearchIsland(found)),
       )
-      // An article's one script counts article_cta (src/scripts/article-cta.ts).
+      // An article's one script counts article_cta (src/scripts/article-cta.ts), and every other page carries the
+      // error listeners' (src/scripts/error-capture.ts).
       const rest = own.filter(
-        (found) => !/\/_astro\/(?:article-frame|chapters)\.astro_/.test(found),
+        (found) => !/\/_astro\/(?:article-frame|chapters|error-capture)\.astro_/.test(found),
       )
-      if (rest.length < own.length) withArticleScript.push(page)
+      if (own.some((found) => /\/_astro\/(?:article-frame|chapters)\.astro_/.test(found)))
+        withArticleScript.push(page)
       if (rest.length > 0) withScript.push(page)
     }
     expect(articles).toContain('guide.html')

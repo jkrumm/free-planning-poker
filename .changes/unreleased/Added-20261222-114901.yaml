@@ -1,0 +1,3 @@
+kind: Added
+body: Script errors on the website, the playable demo included, are reported to our own server. A report from the room or the website names the kind of page, your browser's family and version and the build you run, never the address.
+time: 2026-12-22T11:49:01+01:00

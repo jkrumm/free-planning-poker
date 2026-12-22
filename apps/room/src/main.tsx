@@ -4,7 +4,8 @@
  */
 import { createLocalStore, createRoomClient, httpLookup, type ClientPorts } from '@fpp/room-client'
 import { pickLanguage } from '@fpp/i18n'
-import { createBrowserTelemetry } from '@fpp/telemetry/browser'
+import { SERVICE } from '@fpp/telemetry/names'
+import { createBrowserTelemetry } from '@fpp/telemetry/reporter'
 import { I18nProvider } from '@lingui/react'
 import { RouterProvider } from '@tanstack/react-router'
 import { setScheme } from 'basalt-ui'
@@ -29,6 +30,11 @@ const SIDE_HEIGHT = 430
 // First, so that what fails while the page starts is reported too.
 const telemetry = createBrowserTelemetry({
   endpoint: `${origin}/api/otel`,
+  service: SERVICE.room,
+  // The commit the image was built from (apps/api/Dockerfile); none in a local build.
+  build: import.meta.env.VITE_FPP_BUILD,
+  // The room's two patterns of @fpp/telemetry/page, without the site's list in the entry.
+  route: () => (/^\/room\/./.test(window.location.pathname) ? '/room/:slug' : '/room'),
   fetch: (url, init) => window.fetch(url, init),
   now: Date.now,
   schedule: (run, ms) => void window.setTimeout(run, ms),

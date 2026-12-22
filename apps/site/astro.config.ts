@@ -41,6 +41,11 @@ export default defineConfig({
   // Dev only: the factory's marks listener (the toolbar and its submit path), same origin through the dev server.
   vite: {
     css: { modules: { generateScopedName: '_[hash:base64:6]' } },
+    // The commit of a deployed build, for the error reports (src/scripts/error-report.ts). Only deploy-site.yml sets it:
+    // a value that changes with every commit would change the script names, and with them a page's size under test.
+    define: {
+      'import.meta.env.PUBLIC_FPP_BUILD': JSON.stringify(process.env.FPP_SITE_BUILD ?? ''),
+    },
     server: { strictPort: true, allowedHosts, proxy: { '/marks': 'http://127.0.0.1:7796' } },
   },
   // Code colours follow the scheme with no script: basalt's two Shiki themes, picked by the prose sheet.

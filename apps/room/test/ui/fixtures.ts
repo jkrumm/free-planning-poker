@@ -14,7 +14,8 @@ import {
   type RoomClient,
   type RoomClientState,
 } from '@fpp/room-client'
-import { createBrowserTelemetry } from '@fpp/telemetry/browser'
+import { SERVICE } from '@fpp/telemetry/names'
+import { createBrowserTelemetry } from '@fpp/telemetry/reporter'
 import { playScript } from '@fpp/room-core/sim'
 import {
   DECKS,
@@ -619,6 +620,9 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
     // No endpoint: the harness records and sends nothing.
     telemetry: createBrowserTelemetry({
       endpoint: undefined,
+      service: SERVICE.room,
+      build: undefined,
+      route: () => 'other',
       fetch: () => Promise.resolve(),
       now: () => now,
       schedule: () => {},

@@ -24,7 +24,7 @@ const docs = section === 'docs'
 const related = docs ? undefined : await relatedPosts({ section, id: entry.id }, localeOfPath(Astro.url.pathname))
 ---
 
-<Base title={data.title} description={data.description} draft={data.draft} article>
+<Base title={data.title} description={data.description} draft={data.draft} article framed>
   <Article
     slot="structured-data"
     headline={data.title}

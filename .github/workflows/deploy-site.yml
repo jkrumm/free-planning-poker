@@ -101,6 +101,7 @@ jobs:
           ASTRO_TELEMETRY_DISABLED: '1'
           FPP_UMAMI_WEBSITE_ID: 2c456a08-9a68-41e9-aece-b59250f9b6e6
           FPP_UMAMI_DOMAINS: next.free-planning-poker.com
+          FPP_SITE_BUILD: ${{ github.sha }}
         run: bun run --filter '@fpp/site' build:beta
       - name: Build the production site with Umami's tag
         if: github.event_name != 'pull_request'
@@ -108,6 +109,7 @@ jobs:
           ASTRO_TELEMETRY_DISABLED: '1'
           FPP_UMAMI_WEBSITE_ID: 2c456a08-9a68-41e9-aece-b59250f9b6e6
           FPP_UMAMI_DOMAINS: free-planning-poker.com
+          FPP_SITE_BUILD: ${{ github.sha }}
         run: bun run --filter '@fpp/site' build:production
       # IndexNow is told what changed against the sitemap the apex served before this deploy.
       - name: Save the live sitemap

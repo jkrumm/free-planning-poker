@@ -18,6 +18,9 @@ test('every allowlist entry names its page and gives a reason', () => {
     )
   }
   expect(allowlist.map((entry) => entry.match)).toEqual([
+    '_astro/error-capture.',
+    '.html: <script type="module" src="/_astro/error-capture.astro_astro_type_script_index_0_lang.',
+    '_astro/error-report.',
     '_astro/figures.',
     '_astro/cards.',
     '_astro/when.',
@@ -69,6 +72,7 @@ test('every allowlist entry names its page and gives a reason', () => {
       'error-dot',
       'phase-boundary',
       'rolldown-runtime',
+      'size-classes',
       'confetti.module',
       'voters',
       'panel',

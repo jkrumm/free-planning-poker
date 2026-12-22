@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
-import { createBrowserTelemetry } from '@fpp/telemetry/browser'
-import { ATTR } from '@fpp/telemetry/names'
+import { createBrowserTelemetry } from '@fpp/telemetry/reporter'
+import { ATTR, SERVICE } from '@fpp/telemetry/names'
 import { readLogs } from '@fpp/telemetry/otlp'
 import { captureGlobalErrors } from './capture.ts'
 
@@ -8,6 +8,9 @@ function page() {
   const sent: string[] = []
   const telemetry = createBrowserTelemetry({
     endpoint: '/api/otel',
+    service: SERVICE.room,
+    build: undefined,
+    route: () => '/room/:slug',
     fetch: async (_url, init) => void sent.push(init.body),
     now: () => 0,
     schedule: () => {},

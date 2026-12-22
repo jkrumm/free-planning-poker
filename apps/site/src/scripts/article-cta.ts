@@ -5,8 +5,11 @@
  */
 import { track } from '@fpp/telemetry/browser'
 import { UMAMI_EVENT, type UmamiData } from '@fpp/telemetry/umami'
+import { captureErrors } from './error-capture.ts'
 
 type PageType = UmamiData<'article_cta'>['page_type']
+
+captureErrors()
 
 document.addEventListener('click', (event) => {
   if (!(event.target instanceof Element)) return

@@ -122,7 +122,6 @@ const compose = (env: Env, deps: Deps, health: Health) =>
     const browserLogs = createBrowserLogs({
       collector: env.otlpEndpoint,
       environment: env.environment,
-      version: env.commit === 'unknown' ? undefined : env.commit,
       now: deps.now,
       failed: (error) =>
         server.recordError(error, { component: 'browser-logs', action: 'forward' }, 'medium'),

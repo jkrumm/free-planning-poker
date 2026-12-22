@@ -15,7 +15,9 @@ import {
 import { DEFAULT_SETTINGS } from '@fpp/room-core/server'
 import { PROFILES, random, SIM_ADDRESS, SIM_ROOM, simSocket, simWorld } from '@fpp/room-core/sim'
 import { parseAccessCode, parseSlug, type Deck } from '@fpp/room-core/types'
-import { createBrowserTelemetry } from '@fpp/telemetry/browser'
+import { SERVICE } from '@fpp/telemetry/names'
+import { routeOf } from '@fpp/telemetry/page'
+import { createBrowserTelemetry } from '@fpp/telemetry/reporter'
 import { I18nProvider } from '@lingui/react'
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { readdirSync } from 'node:fs'
@@ -338,6 +340,9 @@ export async function openSeat(
   const sent: Seat['sent'] = []
   const telemetry = createBrowserTelemetry({
     endpoint: 'http://test.example/api/otel',
+    service: SERVICE.room,
+    build: '0123abc',
+    route: () => routeOf(history.location.pathname),
     fetch: async (_url, init) => void sent.push(init.body),
     now: world.clock.now,
     schedule: (run, ms) => void world.clock.schedule(world.clock.now() + ms, run),

@@ -78,6 +78,8 @@ const landingChunks = [
   'error-dot',
   'phase-boundary',
   'rolldown-runtime',
+  // basalt-ui's breakpoints, a file of their own since the chunk graph holds the error reporter's entry too.
+  'size-classes',
   // packages/table's celebration on a consensus (canvas-confetti), loaded with the table.
   'confetti.module',
   // The result card, which the table loads lazily: in the HTML already (warm.tsx), its code loads with the shot.
@@ -122,7 +124,28 @@ const landingPages = [
   ...LANDING_LANGUAGES.slice(1).map((language) => `${language.locale}.html`),
 ]
 
+// Script errors on the site (ob-browser-errors): the two listeners, and the reporter the first failure loads.
+const errorScripts = [
+  {
+    match: '_astro/error-capture.',
+    reason:
+      "ob-browser-errors: the two error listeners (src/scripts/error-capture.ts), on every page: in this file and the article script's own.",
+  },
+  {
+    match:
+      '.html: <script type="module" src="/_astro/error-capture.astro_astro_type_script_index_0_lang.',
+    reason:
+      'ob-browser-errors: its tag, on every page with no article script (components/error-capture.astro).',
+  },
+  {
+    match: '_astro/error-report.',
+    reason:
+      'ob-browser-errors: the reporter (src/scripts/error-report.ts, telemetry facade), loaded by the first script error and by nothing else.',
+  },
+]
+
 export const allowlist: readonly AllowedScript[] = [
+  ...errorScripts,
   ...islandChunks,
   ...landingChunks,
   ...wordPacks,

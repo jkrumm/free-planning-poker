@@ -39,7 +39,9 @@ COPY apps/room apps/room
 ARG FPP_UMAMI_WEBSITE_ID=""
 ARG FPP_UMAMI_DOMAINS=""
 ENV NODE_ENV=production
-RUN bun run --filter '@fpp/room' build \
+# The commit, again below for the server: the room's error reports name the build of the tab that sends them.
+ARG OTEL_SERVICE_VERSION=local
+RUN VITE_FPP_BUILD="$OTEL_SERVICE_VERSION" bun run --filter '@fpp/room' build \
  && bun run --filter '@fpp/api' build
 # The v1 importer (apps/api/scripts/import-v1.ts) as a second file beside main.js, for the beta host's refresh (a one-off
 # `bun /app/import-v1.js --dump <file>` in this image); main.js and the server start do not touch it.
