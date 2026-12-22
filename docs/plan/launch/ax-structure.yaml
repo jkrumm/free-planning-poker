@@ -3,9 +3,6 @@ kind: feature
 seat: {role: lead, moveUp: true}
 repo: free-planning-poker
 after: [ax-voice]
-# Until the design branches have landed: they edit the same files.
-gates:
-  - date: '2026-12-23'
 facts:
   why: "From Reset to the end of the page a keyboard passes 21 stops, 9 of them in the hand. R resets everybody's round and N closes the topic by a single key that cannot be switched off (WCAG 2.1.4, level A). Felt text in light reads at 3.7:1."
   what: "packages/table (hand, --chalk-soft), apps/room/src/shell/palette.tsx, apps/room/src/features/settings, the panels' headings and landmarks, apps/room/test/ui/axe.ts, docs/v9/UX.md section Accessibility, packages/i18n."

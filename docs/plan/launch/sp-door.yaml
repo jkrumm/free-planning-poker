@@ -2,9 +2,6 @@ title: "A guest sees the room's frame at once: header and card are drawn in the 
 kind: feature
 seat: {role: lead, moveUp: true}
 repo: free-planning-poker
-# Until the design branches have landed: they edit the same files.
-gates:
-  - date: '2026-12-23'
 facts:
   why: "69 % of new devices arrive on a room link. On a phone with a slow line they see nothing for 2.3 s and can type their name after 3.1 s; with a frame drawn in the HTML the first paint comes after 0.3 s (measured on the beta host, 2026-12-22). Preloading the scripts from the HTML made it worse."
   what: "apps/room/index.html, apps/room/src/main.tsx, apps/room/src/routes/room.$slug.tsx and room.$slug.index.tsx, apps/room/.size-limit.js, apps/room/AGENTS.md."

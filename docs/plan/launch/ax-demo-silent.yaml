@@ -3,9 +3,6 @@ kind: bug
 seat: {role: light, moveUp: true}
 prio: 40
 repo: free-planning-poker
-# Until the branches design/entry and design/round have landed: they edit the same files.
-gates:
-  - date: '2026-12-23'
 facts:
   why: "The demo changes visible live regions 34 times in its first minute (\"1 of 4 players voted\", \"Revealing in 2 seconds\") without being asked, although docs/design/landing.md says it is silent. The live line of packages/table/src/table.tsx:794 does it."
   what: "packages/table/src/table.tsx and contract.ts, apps/site/src/components/landing/game.tsx, e2e/site."
