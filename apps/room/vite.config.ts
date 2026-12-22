@@ -96,7 +96,19 @@ export default defineConfig({
       output: {
         codeSplitting: {
           groups: [
-            { name: 'common', minShareCount: 15, maxModuleSize: 8_000 },
+            // The number of parts that share a module moves with every chunk added: the menu joins `common`, and with it the
+            // entry, at one share less, and at two more it is pulled in whole by `popups`.
+            { name: 'common', minShareCount: 16, maxModuleSize: 8_000 },
+            // The room's own rules and client, less what only the topic queue reads.
+            {
+              name: 'core',
+              test: /packages\/(room-core|room-client)\/src\/(?!csv|paste|sim|bots)/,
+            },
+            // The parts of basalt-ui that every first seat draws: one file compresses to 12 kB less than their thirty.
+            {
+              name: 'seat',
+              test: /basalt-ui\/dist\/(ui\/(card|menu|badge|meter|status|scroll-area|control-group|progress|popover)|core\/(card-menu|frame-head|info-hint|context-trigger|rich-tooltip|phase|retry-owner|focus-store|mark-focus)|page\/(bar-title|heading|panel-rail))\.js|lucide-react/,
+            },
             {
               name: 'popups',
               test: /@base-ui\/react\/(menu|popover|floating-ui-react)\/|@floating-ui\/|useAnchorPositioning/,
