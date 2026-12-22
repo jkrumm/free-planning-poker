@@ -1,10 +1,10 @@
 ---
-title: "Free Planning Poker 与 Planning Poker Online 对比"
-description: "Planning Poker Online 免费局限 9 轮、5 个事项，历史记录要付费。Free Planning Poker 不设上限。每条事实附日期和链接。"
+title: 'Planning Poker Online 替代工具对比'
+description: 'Planning Poker Online 的限制与价格，对照 Free Planning Poker 的做法，每条事实附日期和链接。'
 published: 2026-11-22
 updated: 2026-12-22
 checked: 2026-12-21
-verdict: "想在一个房间里免费跑完很长的待办列表，用 Free Planning Poker；如果估点必须通过集成写入 Linear 或 Jira，或者需要超过 30 人的房间，选 Planning Poker Online。"
+verdict: "想在一个房间里免费跑完很长的待办列表，用 Free Planning Poker；如果估算结果必须通过集成写入 Linear 或 Jira，或者需要超过 30 人的房间，选 Planning Poker Online。"
 tool:
   name: "Planning Poker Online"
   url: "https://planningpokeronline.com/"
@@ -93,8 +93,8 @@ questions:
 
 ## Planning Poker Online 更强的地方
 
-它够得着你的项目工具。Linear 是原生集成，Atlassian Marketplace 上还有 Jira 插件。Free Planning Poker 上线时没有工具集成：你粘贴清单或拖入 CSV 导出文件，再把结果复制出来。它的免费版不限玩家人数，我们的房间限 30 人。它展示 ISO 27001 和 GDPR 徽章，我们没有任何证书。
+它能直接对接你的项目工具。Linear 是原生集成，Atlassian Marketplace 上还有 Jira 插件。Free Planning Poker 上线时没有工具集成：你粘贴清单或拖入 CSV 导出文件，再把结果复制出来。它的免费版不限玩家人数，我们的房间限 30 人。它展示 ISO 27001 和 GDPR 徽章，我们没有任何证书。
 
 ## Free Planning Poker 更强的地方
 
-什么都用不完。Planning Poker Online 免费版每局止于 9 轮投票和 5 个已投票事项，长一点的待办列表很快就会超出这两项。这里轮数没有上限，也没有要升级的付费套餐。历史记录在那边是 Premium 功能，在这里每一轮都保留。
+没有任何额度会用完。Planning Poker Online 免费版每局最多只有 9 轮投票和 5 个已投票事项，长一点的待办列表很快就会超出这两项。这里轮数没有上限，也没有要升级的付费套餐。历史记录在那边是 Premium 功能，在这里每一轮都保留。

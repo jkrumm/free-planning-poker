@@ -17,7 +17,7 @@ msgstr "主导航"
 
 #: ../../apps/room/src/features/language/language-section.tsx
 msgid "Suggest a correction in the {file} catalogues"
-msgstr "在 {file} 目录文件中提出更正"
+msgstr "在 {file} 翻译文件中提交更正"
 
 #: ../../apps/room/src/features/language/language-options.ts
 msgid "{name} (beta)"

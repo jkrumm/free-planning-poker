@@ -1,6 +1,7 @@
 ---
-title: "相对估算"
-description: "相对估算通过与团队熟悉的工作作比较来衡量大小，而不是预测小时数。"
+title: '敏捷相对估算是什么？'
+term: '相对估算'
+description: '和团队熟悉的工作作比较来定大小，而不是预测要花多少小时。'
 published: 2026-11-22
 figure: result
 updated: 2026-12-16
@@ -24,7 +25,7 @@ related: [story-points, t-shirt-sizing, fibonacci-sequence]
 
 ## 来源
 
-读取日期：2026-12-09。
+访问日期：2026-12-09。
 
 - [Atlassian: Estimation and story points](https://www.atlassian.com/agile/project-management/estimation)
 - [Atlassian: Fibonacci story points](https://www.atlassian.com/agile/project-management/fibonacci-story-points)

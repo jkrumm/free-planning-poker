@@ -1,6 +1,7 @@
 ---
-title: "故事点"
-description: "故事点是衡量用户故事相对工作量的单位，综合复杂度、风险和工作总量，而非小时。"
+title: '故事点是什么意思？'
+term: '故事点'
+description: '故事点（Story Point）衡量用户故事的相对工作量，综合复杂度、风险和工作总量。'
 published: 2026-11-22
 figure: result
 updated: 2026-12-16
@@ -22,7 +23,7 @@ related: [relative-estimation, fibonacci-sequence, velocity]
 
 ## 来源
 
-读取日期：2026-12-09。
+访问日期：2026-12-09。
 
 - [Atlassian: Estimation and story points](https://www.atlassian.com/agile/project-management/estimation)
 - [Atlassian: Fibonacci story points](https://www.atlassian.com/agile/project-management/fibonacci-story-points)

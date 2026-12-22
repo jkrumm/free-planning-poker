@@ -20,7 +20,7 @@ export const page: PageWords = {
       heading: '撰写与核对',
       text: 'AI 编程代理编写了大部分代码，并起草了本站大部分文字。方向由我决定，这里发布的内容由我负责。',
       items: [
-        '术语表条目和产品对比列出来源，并注明各来源的读取日期。',
+        '术语表条目和产品对比列出来源，并注明各来源的访问日期。',
         '每次改动都会运行自动化测试，其中一项会在本站页面之间出现坏链接时失败。',
         '如果有错误，请[通过联系表单告诉我](/contact)，我会更正。',
       ],
@@ -39,7 +39,7 @@ export const page: PageWords = {
     description:
       '关于 Free Planning Poker 的问题、建议或反馈：用本表单写给维护者，或在 GitHub 上开一个 issue。',
     heading: '联系我',
-    intro: '有问题、建议或反馈吗？很期待听到你的声音！',
+    intro: '有问题、建议或反馈吗？欢迎随时告诉我！',
     contribute:
       'Free Planning Poker 是开源项目，欢迎社区贡献。如果想帮忙，请联系我，或在 GitHub 上创建 issue。',
     issue: '创建 GitHub Issue',
@@ -64,7 +64,7 @@ export const page: PageWords = {
       '用一个 compose 文件在自己的机器上运行 Free Planning Poker：已发布的镜像加 PostgreSQL，几条命令即可启动。',
     heading: '自行部署',
     intro:
-      'Free Planning Poker 是开源的（AGPLv3）。房间、API 和数据库由一个 compose 文件运行：应用的已发布镜像，加一个带数据卷的 PostgreSQL 18 容器。每晚有一个工作流在干净机器上照本页操作，所以下面的命令是可用的。',
+      'Free Planning Poker 是开源的（AGPLv3）。房间、API 和数据库由一个 compose 文件运行：应用的已发布镜像，加一个带数据卷的 PostgreSQL 18 容器。每晚有一个工作流在干净机器上照本页操作，所以下面的命令是实际跑得通的。',
     needs: {
       heading: '需要准备',
       items: [
@@ -100,7 +100,7 @@ export const page: PageWords = {
         '**TLS 代理。** 应用使用明文 HTTP。请在前面放 Caddy、nginx、Traefik 或云厂商的负载均衡器，并保持 WebSocket 升级开启。',
         '**统计分析工具。** 镜像不向 Umami 或任何其他统计主机发送数据，也不在旁边运行一个。',
         '**遥测。** 默认关闭，直到你把 `OTEL_EXPORTER_OTLP_ENDPOINT` 指向自己运行的 OpenTelemetry collector。',
-        '**联系表单的邮件。** 在 `.env` 中设置邮件网关之前，表单会回应不可用。',
+        '**联系表单的邮件。** 在 `.env` 中设置邮件网关之前，表单会提示功能不可用。',
         '**arm64 镜像。** 发布的镜像只支持 amd64。',
       ],
     },

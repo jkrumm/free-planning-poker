@@ -1,6 +1,7 @@
 ---
-title: "共识"
-description: "计划扑克里的共识，是团队一致到足以使用这个估算，而不是每张牌都一样。"
+title: '计划扑克里的“共识”指什么？'
+term: '共识'
+description: '团队一致到足以使用这个估算就够了，不要求每张牌都一样。'
 published: 2026-11-22
 figure: agreement
 updated: 2026-12-16
@@ -21,7 +22,7 @@ related: [spread, re-vote, planning-poker]
 
 ## 来源
 
-读取日期：2026-12-09。
+访问日期：2026-12-09。
 
 - [Mountain Goat Software: Planning Poker](https://www.mountaingoatsoftware.com/agile/planning-poker)
 - [Wikipedia: Planning poker](https://en.wikipedia.org/wiki/Planning_poker)

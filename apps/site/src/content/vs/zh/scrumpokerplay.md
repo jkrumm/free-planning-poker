@@ -1,6 +1,6 @@
 ---
-title: "对比 Scrum Poker Online（scrumpokerplay.com）"
-description: "Scrum Poker Online（scrumpokerplay.com）免费、无账号、可容 50 人、带聊天。Free Planning Poker 开源且不设 Cookie。事实附日期和链接。"
+title: 'Scrum Poker Online（scrumpokerplay.com）替代工具对比'
+description: 'Scrum Poker Online（scrumpokerplay.com）的限制与价格，对照 Free Planning Poker 的做法，每条事实附日期和链接。'
 published: 2026-12-11
 updated: 2026-12-22
 checked: 2026-12-22
@@ -70,7 +70,7 @@ questions:
 
 ## Scrum Poker Online (scrumpokerplay.com) 更强的地方
 
-它坐得下更多人：一个房间 50 人，我们最多 30 名玩家。它内置团队聊天，我们只有表情回应，没有聊天。
+它能容纳更多人：一个房间 50 人，我们最多 30 名玩家。它内置团队聊天，我们只有表情回应，没有聊天。
 
 ## Free Planning Poker 更强的地方
 

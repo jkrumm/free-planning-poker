@@ -5,8 +5,8 @@ import { article } from './strings.frame.zh.ts'
 import type { DocsIndexWords } from './strings.docs-index.ts'
 
 export const words: DocsIndexWords = {
-  title: '文档',
-  description: 'Free Planning Poker 的使用说明：开房间、玩一轮、管理房间，以及出问题时怎么办。',
+  title: '使用文档',
+  description: '开房间、玩一轮、管理房间，以及出问题时怎么办，一个功能一页。',
   lead: 'Free Planning Poker 怎么用，一个功能一页。初次使用？先读第一页，再读你需要的那一组。',
   start: { label: '从这里开始', more: '阅读第一页' },
   pages: (count) => `${count} 页`,

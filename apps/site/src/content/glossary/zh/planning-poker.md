@@ -1,7 +1,7 @@
 ---
-title: "计划扑克"
-term: "计划扑克"
-description: "计划扑克是团队估算方法：每人私下选牌、同时亮牌，再讨论其中的差距。"
+title: '什么是计划扑克？'
+term: '计划扑克'
+description: '计划扑克（Planning Poker）是敏捷估算方法：每人私下选牌、同时亮牌，再讨论差距。'
 published: 2026-11-22
 figure: split
 updated: 2026-12-16
@@ -23,7 +23,7 @@ related: [story-points, consensus, spread, anchoring]
 
 ## 来源
 
-读取日期：2026-12-09。
+访问日期：2026-12-09。
 
 - [Mountain Goat Software: Planning Poker](https://www.mountaingoatsoftware.com/agile/planning-poker)
 - [Wikipedia: Planning poker](https://en.wikipedia.org/wiki/Planning_poker)

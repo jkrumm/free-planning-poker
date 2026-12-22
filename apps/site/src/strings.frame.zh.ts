@@ -19,7 +19,7 @@ export const article: ArticleWords = {
   relatedTerms: '相关术语',
   inTheGuide: '指南中的相关内容',
   moreGuides: '延伸阅读',
-  pillarGuide: '计划扑克详解：完整指南',
+  pillarGuide: '计划扑克怎么玩：完整指南',
   article: {
     guideNav: '指南',
     draft: '草稿',
@@ -70,16 +70,16 @@ export const article: ArticleWords = {
     href: '/vs',
     indexTitle: '产品对比',
     indexDescription:
-      '团队常拿来与本站比较的工具：每个工具列出一项限制，引自其官方页面，注明读取日期和链接，并附上本站的做法。',
+      '团队常拿来与本站比较的工具：每个工具列出一项限制，引自其官方页面，注明访问日期和链接，并附上本站的做法。',
     checked: '核对日期：{day}',
     checkedNote:
       '以下关于 {tool} 的每一项，都在标注日期从 {tool} 自己的页面读取，每行附该页面链接。Free Planning Poker 一栏描述 9.0.0 版。',
     caption: '{tool} 的自述，以及 Free Planning Poker 在同一点上的做法',
-    topicHeading: '项目',
+    topicHeading: '对比项',
     aheadHeading: '领先',
     aheadLabel: '领先：',
     even: '持平',
-    readOn: '读取日期',
+    readOn: '访问日期',
   },
   languages: '语言',
   glossaryIndex: {

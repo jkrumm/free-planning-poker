@@ -1,19 +1,19 @@
 ---
-title: '团队估算总也谈不拢怎么办？'
-description: '一个卡住的故事很正常，多数故事都卡住则是另一个问题。回合多久能达成一致，以及如何找出分歧的原因。'
+title: '团队估算总是不一致怎么办？'
+description: '单个条目卡住就再投一轮或搁置；多数条目分歧，先查参照故事和完成定义。'
 published: 2026-12-09
-figure: split
 updated: 2026-12-22
+figure: split
 draft: false
 questions:
-  - question: '一定要对一个数字达成一致吗？'
-    answer: '不必。把共识当成义务，会抹掉大跨度所携带的信息。团队需要的是一个对眼下的决定可以接受的值，或一个需要先回答的待解问题。'
-  - question: '应该对投票取平均吗？'
-    answer: '最好不要。再投一轮，然后问谁能支持某个建议的数字。团队坚持要算的话，中位数比平均值好。'
-  - question: '没人能达成一致的故事怎么办？'
-    answer: '带着写下的待解问题搁置、拆分，或请产品负责人决定哪些在范围内。'
+  - question: '必须就一个数字达成一致吗？'
+    answer: '不必。把共识当成义务，会抹掉大跨度带来的信息。团队需要的是一个能接受、可用于当下决定的值，或者一个得先回答的悬而未决的问题。'
+  - question: '应该对投票结果取平均吗？'
+    answer: '最好不要。再投一轮，然后问谁能支持某个建议值。如果团队坚持用算术，中位数比均值好。'
+  - question: '谁都不同意的故事怎么处理？'
+    answer: '写下悬而未决的问题后搁置、拆分，或请产品负责人决定范围。'
   - question: '为什么几乎每个故事都有分歧？'
-    answer: '通常是因为团队在拿不同的东西做比较：没有共同的参照故事，没有共同的完成定义，或故事没有准备好就拿来了。'
+    answer: '通常因为团队对照的东西不同：没有共享的参照故事、没有共享的完成定义，或故事没准备好就上会。'
 ---
 
 import { SiteDataTable } from 'basalt-ui/static'
@@ -27,14 +27,14 @@ export const { agreementByVoters, countedRounds, guidePeriod } = figuresIn('zh',
 })
 
 <Lead>
-  第一次投票不一致很正常，投票的人越多越是如此。讨论之后仍几乎每个故事都有分歧的团队，问题在别处：大家在拿不同的东西做衡量。
+  第一次投票不一致很正常，投票的人越多越常见。讨论之后几乎每个故事仍有分歧的团队，问题在别处：大家对照的标准不同。
 </Lead>
 
-## 回合多久能达成一致
+## 轮次达成一致的频率
 
-以下是{guidePeriod.text}在 Free Planning Poker 上至少有两票的 {countedRounds} 个回合中，所有人选同一张牌的比例。人数越多的组达成一致的频率低得多，所以要按团队自身的规模来评判，而不是以鸦雀无声为标准。
+在 {guidePeriod.text} 期间，Free Planning Poker 上至少有两票的 {countedRounds} 轮中，下面是所有人出同一张牌的频率。人越多，一致的比例就越低，而且差距明显，所以要按自己团队的人数来评判，而不是拿完全一致当标准。
 
-<Figure caption={`按投票人数划分的全员同牌回合，${guidePeriod.text}。`}>
+<Figure caption={`所有人出同一张牌的轮次占比，按投票人数，${guidePeriod.text}。`}>
   <ArticleBars
     rows={agreementByVoters.map((row) => ({
       label: `${row.label} 人投票`,
@@ -44,76 +44,76 @@ export const { agreementByVoters, countedRounds, guidePeriod } = figuresIn('zh',
   />
 </Figure>
 
-一致是指完全相同的牌。5 挨着 8 在这里算不一致，尽管两者相邻、用哪个都行。3 挨着 13 就不同了：两个人想的是不同的工作。方法见[数据页面](/data)。
+这里的一致指完全同一张牌。5 和 8 在这里也算不一致，尽管两张相邻，选哪张都行。3 挨着 13 就不同了：两个人设想的是不同的工作。统计方法见[数据页](/data)。
 
-## 了结一个卡住的故事
+## 解决一个卡住的故事
 
-**让两端解释。** 投得最低和最高的人先讲。高牌常常藏着风险，低牌藏着捷径。问他们看到了什么，而不是把谁劝到某个数字上。
+**让两头的人解释。** 出最低和最高牌的人先说。高牌常藏着风险，低牌藏着捷径。别劝谁改数字，问他们看到了什么。
 
-**说出假设。** 要成立什么它才是 3，什么情况下是 13？答案通常是可以核实的事实，核实一下往往比第三次投票更快结束争论。也问一问答案是否重要：如果是 5 还是 8 待办顺序都一样，就停。
+**点明假设。** 要满足什么条件，它才算 3？什么情况下才算 13？答案通常是有人能核实的事实，核实一下往往比投第三次更快结束争论。也问问答案要不要紧：如果 5 和 8 对待办列表的排序没有区别，就停下。
 
-**再投一次，然后打住。** 牌面仍不同时，提一个值，问谁能支持它。支持比同意弱：顾虑已被听到，这个数字对决定来说够用了。
+**再投一次，然后停。** 牌仍不同，就提一个值，问大家能否支持。支持比同意要求低：顾虑已被听到，这个数字够做决定。
 
-**或者搁置。** Grenning 的原文说不要为众多故事中的一个死磕：推迟、拆分，或采用低估值（[Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)）。当故事背后有截止日期时，不要用低估值。带着书面问题搁置是诚实的做法。
+**或者搁置。** Grenning 的原论文说，不必为众多故事里的一个费神：推后、拆分，或取较低的估算（[Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)）。有截止日期压着的故事，别取低值。写明问题再搁置，是诚实的做法。
 
 <Figure caption="结果标出最低和最高的牌。">
   <ArticleShot id="result" />
 </Figure>
 
-## 多数故事都卡住
+## 大多数故事都有分歧
 
 <SiteDataTable
-  label="反复出现分歧的原因"
+  label="反复分歧的原因和解法"
   locale="zh"
   columns={[
-    { key: 'see', label: '你看到的', rowHeader: true, wrap: true },
-    { key: 'cause', label: '可能的原因', wrap: true },
+    { key: 'see', label: '现象', rowHeader: true, wrap: true },
+    { key: 'cause', label: '可能原因', wrap: true },
     { key: 'fix', label: '解法', wrap: true },
   ]}
   rows={[
     {
-      see: '数字偏高偏低因人而异',
-      cause: '没有共同的参照故事',
+      see: '有人总偏高、有人总偏低',
+      cause: '没有共享的参照故事',
       fix: '给两个已完成的故事定下数值',
     },
     {
-      see: '“完成”各有各的理解',
+      see: '“完成”对各人含义不同',
       cause: '没有完成定义',
-      fix: '写下来，并据此估算',
+      fix: '写下来，按它估算',
     },
     {
-      see: '提问占掉大半个会',
-      cause: '故事没准备好就拿来了',
-      fix: '先梳理再估算',
+      see: '提问占了大半场会议',
+      cause: '故事没准备就上会',
+      fix: '估算前先梳理',
     },
     {
-      see: '各专长的人投得分开',
-      cause: '每人只评估自己那部分',
-      fix: '估算整个故事',
+      see: '专家们的投票各不相同',
+      cause: '每人只估自己那部分',
+      fix: '估整个故事',
     },
-    { see: '在争论小时数', cause: '有人按时间想，有人按规模想', fix: '统一一个单位' },
+    { see: '为小时数争论', cause: '有人按时间想，有人按大小想', fix: '只选一种单位' },
   ]}
 />
 
-**参照故事**最先见效。把一个已完成的小故事定为 2，给下面留出余地，把明显更大的定为 8。投票时让两者一直可见（[Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/story-point-baselines)）。问题就变成“更像那个 2 还是那个 8？”。
+**参照故事**最先见效。拿一个已完成的小故事记为 2（给更小的故事留出余地），再拿一个明显更大的记为 8，投票时都摆在眼前（[Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/story-point-baselines)）。问题就变成“更像 2 还是 8？”。
 
-**完成定义**解决测试、评审和部署是否算在数字里。Scrum Guide 要求每个团队都有一份（[Scrum Guide](https://scrumguides.org/scrum-guide.html)）。一屏就够，团队投票时应该打开着。
+**完成定义**决定测试、评审和部署算不算进数字里。Scrum 指南要求每个团队都有（[Scrum Guide](https://scrumguides.org/scrum-guide.html)）。一屏就够，投票时应该打开着。
 
-**整个故事**才是数字所覆盖的范围。测试者的 8 和开发者的 2 可能描述的是同一张工单，所以即使不由自己做，测试也要算进去。
+数字应该覆盖**整个故事**。测试人员给的 8 和开发人员给的 2，说的可能是同一张工单，所以即使是不做测试的人，估算时也要把测试算进去。
 
-## 当分歧才是意义所在
+## 当分歧本身就有价值时
 
-第一次投票就事事一致的团队可能被锚定了。牌是暗的，正是为了让意见在任何人开口之前形成。Agile Alliance 把强行求同列为一个陷阱（[Agile Alliance](https://agilealliance.org/glossary/planning-poker/)）。
+第一次投票就事事一致的团队，可能被锚定了。扣着牌，意见才能在开口之前形成。敏捷联盟（Agile Alliance）把强求收敛列为陷阱（[Agile Alliance](https://agilealliance.org/glossary/planning-poker/)）。
 
-研究支持讨论，但有限度。在一个软件项目中，计划扑克得出的小组估算比个人估算的平均值更准确（[Moløkken-Østvold、Haugen 和 Benestad](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058)）。学生团队变得过于乐观，而专家比单纯取平均做得更好（[Mahnič 和 Hovelja](https://dl.acm.org/doi/10.1016/j.jss.2012.04.005)）。发言者熟悉工作时，讨论帮助最大。如果代码库对所有人都是新的，花一个小时做一次探针。
+研究支持讨论，但有限度。在一个软件项目中，用计划扑克得出的小组估算比个人估算的平均值更准（[Moløkken-Østvold, Haugen and Benestad](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058)）。学生团队变得过于乐观，专家则比直接取平均做得好（[Mahnič and Hovelja](https://dl.acm.org/doi/10.1016/j.jss.2012.04.005)）。讨论的人懂这项工作时，讨论最有用。如果代码库对所有人都陌生，花一个小时做技术预研（spike）。
 
 ## 会后检查
 
-列出搁置的故事及原因：这就是你们的梳理议程。房间的统计分析显示达成共识的回合占比和典型跨度。如果参照故事就位后它们没有变化，接下来就看工单，因为牌只是在反映工单没说清的东西。
+列出搁置的故事和原因：这就是你们的梳理议程。房间的统计分析面板显示达成共识的轮次占比和典型跨度。参照故事用上之后这两个数还是不动，接下来就看工单，因为牌只是如实反映了工单没写清的东西。
 
 ## 来源
 
-我们的数据：{guidePeriod.text}的回合，见[数据页面](/data)。其余阅读于 2026-12-09。
+本站数字：{guidePeriod.text} 的轮次，见[数据页](/data)。其余资料访问于 2026-12-09。
 
 <SiteCallout tone="neutral">
   <ul>

@@ -1,6 +1,7 @@
 ---
-title: "待办列表梳理"
-description: "待办列表梳理是持续拆分和细化待办事项的工作，直到它们小而清晰、可以排进计划。"
+title: '需求梳理会（Backlog Refinement）'
+term: '需求梳理会'
+description: '持续拆分和细化待办事项，直到它们小而清晰、可以排进冲刺。'
 published: 2026-11-22
 figure: result
 updated: 2026-12-16
@@ -8,9 +9,9 @@ guide: when-a-spread-means-split
 related: [story-points, relative-estimation, sprint-planning]
 ---
 
-待办列表梳理是一项持续的工作：把产品待办列表里的事项拆分并进一步定义成更小、更精确的条目。过程中每个条目都会补上描述、排序和大小等细节。Scrum 指南把估大小交给将要做这项工作的开发者，产品负责人可以帮助他们理解条目并权衡取舍。团队能在一个冲刺内完成的条目，才算准备好进入冲刺规划。
+需求梳理会（Backlog Refinement，也叫待办列表梳理）指的是一项持续的工作：把产品待办列表里的事项拆分并进一步定义成更小、更精确的条目。过程中每个条目都会补上描述、排序和大小等细节。Scrum 指南把估大小交给将要做这项工作的开发者，产品负责人可以帮助他们理解条目并权衡取舍。团队能在一个冲刺内完成的条目，才算准备好进入冲刺规划。
 
-估算正是梳理暴露不清楚之处的地方。大到无法有把握估算的故事要拆分，这常常会挖出没人提过的依赖。如果未知太多根本估不出来，就写下悬而未决的问题，而不是写一个数字。数字会让一个模糊的条目看起来比实际更就绪。
+估算正是梳理暴露不清楚之处的地方。大到无法有把握估算的故事要拆分，这常常会挖出没人提过的依赖。如果未知太多根本估不出来，就写下悬而未决的问题，而不是写一个数字。数字会让一个模糊的条目看起来比实际上更可以开工。
 
 ## 示例
 
@@ -22,7 +23,7 @@ related: [story-points, relative-estimation, sprint-planning]
 
 ## 来源
 
-读取日期：2026-12-09。
+访问日期：2026-12-09。
 
 - [The Scrum Guide (2020)](https://scrumguides.org/scrum-guide.html)
 - [Mountain Goat Software: Planning Poker](https://www.mountaingoatsoftware.com/agile/planning-poker)

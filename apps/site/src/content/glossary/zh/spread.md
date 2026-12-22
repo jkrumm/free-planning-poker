@@ -1,6 +1,7 @@
 ---
-title: "跨度"
-description: "跨度是一轮中最低牌与最高牌之间的范围，也是计划扑克最有用的产出。"
+title: '估算跨度：最低牌与最高牌'
+term: '跨度'
+description: '跨度是一轮里最低牌到最高牌的范围，指出谁应该先开口。'
 published: 2026-11-22
 figure: split
 updated: 2026-12-16
@@ -22,7 +23,7 @@ related: [consensus, re-vote, planning-poker]
 
 ## 来源
 
-读取日期：2026-12-09。
+访问日期：2026-12-09。
 
 - [Mountain Goat Software: Planning Poker](https://www.mountaingoatsoftware.com/agile/planning-poker)
 - [Wikipedia: Planning poker](https://en.wikipedia.org/wiki/Planning_poker)

@@ -1,6 +1,7 @@
 ---
-title: "锚定效应"
-description: "锚定效应指团队先听到的数字会把后面的估算拉过去；计划扑克用暗中出牌来避免它。"
+title: '估算中的锚定效应'
+term: '锚定效应'
+description: '先听到的数字会拉偏后面的估算，计划扑克用暗中出牌来避免。'
 published: 2026-11-22
 figure: voting
 updated: 2026-12-16
@@ -8,7 +9,7 @@ guide: large-rooms
 related: [planning-poker, re-vote]
 ---
 
-锚定效应是一种认知偏差：先听到的数字会把之后的估算拉向它，哪怕它和问题几乎无关。Amos Tversky 和 Daniel Kahneman 在 1974 年描述了它。在其中一项研究里，受试者先看一个幸运轮停在 10 或 65 上，然后猜非洲国家在联合国中所占的比例。看到 10 的那组平均猜 25%，看到 65 的那组平均猜 45%。
+锚定效应是一种认知偏差：先听到的数字会把之后的估算拉向它，哪怕它和问题几乎无关。Amos Tversky 和 Daniel Kahneman 在 1974 年描述了它。在其中一项研究里，受试者先看着幸运转盘停在 10 或 65 上，然后猜非洲国家在联合国中所占的比例。看到 10 的那组平均猜 25%，看到 65 的那组平均猜 45%。
 
 估算会议里到处是这样的数字。有人说一句“这个很快，大概 3 吧”，其他人就会拿自己的答案和 3 比。计划扑克的办法是让每个人私下选牌、同时亮牌，这样每个估算都在看到别人之前就已形成。投票前的讨论也一样：聊范围和风险，别提大小。
 
@@ -22,7 +23,7 @@ Free Planning Poker 在亮牌之前把每一票都留在服务器上。此前其
 
 ## 来源
 
-读取日期：2026-12-09。
+访问日期：2026-12-09。
 
 - [Wikipedia: Anchoring effect](https://en.wikipedia.org/wiki/Anchoring_effect)
 - [Wikipedia: Planning poker](https://en.wikipedia.org/wiki/Planning_poker)

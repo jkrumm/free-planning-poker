@@ -1,6 +1,6 @@
 ---
-title: "Free Planning Poker 与 PlanITpoker 对比"
-description: "PlanITpoker 免费版限 7 人，更多人需每月 20 美元。Free Planning Poker 免费容纳 30 人。每条事实附日期和来源链接。"
+title: 'PlanITpoker 替代工具对比'
+description: 'PlanITpoker 的限制与价格，对照 Free Planning Poker 的做法，每条事实附日期和链接。'
 published: 2026-11-22
 updated: 2026-12-22
 checked: 2026-12-21
@@ -91,4 +91,4 @@ questions:
 
 ## Free Planning Poker 更强的地方
 
-免费房间容得下更多人。PlanITpoker 免费版限 7 名参与者，再多一个座位就要做每月 20 美元的决定。在这里 30 名玩家免费加入，也没有付费套餐。
+免费房间容得下更多人。PlanITpoker 免费版限 7 名参与者，只要再多一个人，就得考虑每月 20 美元的付费套餐。在这里 30 名玩家免费加入，也没有付费套餐。

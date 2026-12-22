@@ -75,7 +75,7 @@ msgstr "还没有议题有最终值。设定一个，它的牌就会显示在这
 #. placeholder {0}: figures.spread ?? 0
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "{0, plural, one {position} other {positions}}"
-msgstr "{0, plural, other {位置}}"
+msgstr "{0, plural, other {个位置}}"
 
 #: ../../apps/room/src/features/insights/panel.tsx
 msgid "The history did not load. Reload the page."

@@ -1,10 +1,10 @@
 ---
-title: "Free Planning Poker 与 PlanningPoker.live 对比"
-description: "PlanningPoker.live 开源且无需注册，但开房间要花积分。Free Planning Poker 没有积分。每条事实附日期和链接。"
+title: 'PlanningPoker.live 替代工具对比'
+description: 'PlanningPoker.live 的限制与价格，对照 Free Planning Poker 的做法，每条事实附日期和链接。'
 published: 2026-11-22
 updated: 2026-12-22
 checked: 2026-12-11
-verdict: "每次梳理会都想开新房间又不想数着用，选 Free Planning Poker；如果在视频会议里估点或要把估点写回 Jira、Linear，而且很少开房间，选 PlanningPoker.live。"
+verdict: "每次梳理会都想开新房间又不想算着次数用，选 Free Planning Poker；如果在视频会议里做估算或要把结果写回 Jira、Linear，而且很少开房间，选 PlanningPoker.live。"
 tool:
   name: "PlanningPoker.live"
   url: "https://planningpoker.live/"
@@ -12,7 +12,7 @@ tool:
     - "https://planningpoker.live/"
 facts:
   - topic: "创建房间"
-    claim: "“Create rooms”：“1 credit per room”。欢迎礼包给“5 credits when you start and 1 free credit after registration every month”。付费礼包：7 积分 9 美元，15 积分 17 美元，50 积分 50 美元。"
+    claim: "“Create rooms”：“1 credit per room”。欢迎礼包给“5 credits when you start and 1 free credit after registration every month”。付费套餐：7 积分 9 美元，15 积分 17 美元，50 积分 50 美元。"
     source: "https://planningpoker.live/pricing"
     read: 2026-12-11
     ahead: us
@@ -20,7 +20,7 @@ facts:
     column: rounds
     ours: "没有积分。开房间不花钱，开多少个都不限。"
   - topic: "广告"
-    claim: "欢迎礼包的积分“expire after two months & contains ads”。付费礼包标注“no ads”。"
+    claim: "欢迎礼包的积分“expire after two months & contains ads”。付费套餐标注“no ads”。"
     source: "https://planningpoker.live/pricing"
     read: 2026-12-11
     ahead: us
@@ -68,14 +68,14 @@ facts:
     ours: "我们不设置 Cookie，也没有任何第三方跟踪脚本。"
 questions:
   - question: "PlanningPoker.live 是免费的吗？"
-    answer: "加入房间免费。创建房间要花一个积分：其定价页（2026-12-09）注明开始时给 5 积分，注册后每月送 1 个免费积分，礼包 9 美元起。"
+    answer: "加入房间免费。创建房间要花一个积分：其定价页（2026-12-09）注明开始时给 5 积分，注册后每月送 1 个免费积分，付费套餐 9 美元起。"
   - question: "PlanningPoker.live 是开源的吗？"
     answer: "其首页（2026-12-09）称应用是开源的，但没有写许可证名称。Free Planning Poker 是 AGPL-3.0。"
 ---
 
 ## PlanningPoker.live 更强的地方
 
-它去团队工作的地方找团队。它能在 Zoom、Teams、Meet 和 Webex 里运行，从 Jira 和 Linear 导入并把估点推回去，还支持 Slack 命令。这些我们上线时一样也没有。任何人都能加入房间，投票人数不限；我们的房间限 30 人。它还列出了 Microsoft、Google、Zoom 和 Cisco Webex 的安全审查，我们没有可列的。
+团队在哪里办公，它就能用到哪里。它能在 Zoom、Teams、Meet 和 Webex 里运行，从 Jira 和 Linear 导入并把估算结果推回去，还支持 Slack 命令。这些我们上线时一样也没有。任何人都能加入房间，投票人数不限；我们的房间限 30 人。它还列出了 Microsoft、Google、Zoom 和 Cisco Webex 的安全审查，我们没有可列的。
 
 ## Free Planning Poker 更强的地方
 
