@@ -1,9 +1,11 @@
 title: "Simplified Chinese reads as if written by a team that estimates in it, and every page aims at the words people search with"
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 prio: 60
 repo: free-planning-poker
-after: [la-lines, la-articles, la-guide, se-titles]
+after: [ la-lines, la-articles, la-guide, se-titles ]
+issue: 9602
+outcome: done
 facts:
   why: "The owner, 2026-12-22: 'give it a full run and check and improve on all the translations and really think about the relevant expressions in the different languages', so that people find the site with the words they use. docs/v9/evidence/search-words/zh.md holds what they type, a page map and lines that fail a native ear."
   what: "apps/site/src/strings.*.zh.ts, apps/site/src/content/*/zh/, packages/i18n/locales/*/zh.po, the Simplified Chinese column of docs/v9/glossary-i18n.md. No English text and no other language."
