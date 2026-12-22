@@ -24,7 +24,7 @@ Decided by this plan (each reverts in one commit; the owner said yes to all on 2
 - The history chart is v1's: one metric at a time (votes first; rounds, new users, rooms), daily bars Monday to Friday and a trailing moving average over 30 working days on the left axis, the accumulated line over every day on the right axis, from 2024-01-19. No stacked mixed units.
 - Retention is v1's definition over every day, weekends included: a device or room that voted on two or more distinct days is returning, summed over the history; a switch shows only those active in the last 30 days. Plus the weekly returning share and a monthly cohort grid.
 - Metrics are stored per day in stat_daily, deltas or levels, so a re-rolled day loses no history; visitor_day keeps its 13 months, and the importer computes v1's part from the dump over all history.
-- The history and retention series come from their own route, read by their islands when visible; only the top row refetches every 30 s; the snapshot keeps the top row only, so the 13 kB HTML budget holds.
+- The history and retention series come from their own route, read by their islands when visible; only the top row refetches every 30 s; the snapshot keeps the top row only, so the 20 kB HTML budget holds.
 - The replace import refuses unless the process has FPP_BETA=1, and refuses a dump without mariadb-dump's completion line. The cutover runs the refresh once more and then removes FPP_BETA from the service.
 - The page stays public, as v1's was. No prose is added.
 
