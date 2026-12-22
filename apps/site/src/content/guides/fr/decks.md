@@ -3,7 +3,7 @@ title: "Planning poker : quel jeu de cartes choisir pour votre équipe ?"
 description: "Fibonacci, Fibonacci modifiée, tailles de T-shirt, puissances de deux ou vos propres valeurs : à quoi sert chaque jeu de cartes et comment les comparer."
 published: 2026-11-22
 figure: result
-updated: 2026-12-16
+updated: 2026-12-22
 questions:
   - question: "Avec quel jeu une nouvelle équipe doit-elle commencer ?"
     answer: "Fibonacci, le jeu par défaut de la salle. Changez de jeu quand le travail le demande, par exemple les tailles de T-shirt pour un premier passage rapide sur un backlog."
@@ -17,7 +17,7 @@ questions:
     answer: "Oui, la salle accepte des valeurs personnalisées. Gardez la liste courte et assurez-vous que chacun sait dire ce que représentent la plus petite et la plus grande."
 ---
 
-Avec quel jeu de cartes votre équipe doit-elle estimer ? Prenez Fibonacci tant que vous n’avez pas de raison d’en changer. Prenez les tailles de T-shirt pour un passage rapide et grossier sur un travail que personne n’a encore dimensionné, et passez aux nombres pour les stories que vous allez engager.
+Avec quel jeu de cartes votre équipe doit-elle estimer ? Prenez [Fibonacci](/glossary/fibonacci-sequence) tant que vous n’avez pas de raison d’en changer. Prenez les [tailles de T-shirt](/glossary/t-shirt-sizing) pour un passage rapide et grossier sur un travail que personne n’a encore dimensionné, et passez aux nombres pour les stories que vous allez engager.
 
 ## Les jeux de la salle
 
@@ -43,7 +43,7 @@ Trois faits valables pour tous :
 
 **Fibonacci modifiée.** Mountain Goat Software décrit un jeu type avec 0, 1, 2, 3, 5, 8, 13, 20, 40 et 100 ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)). Au-delà de 13, les valeurs sont arrondies : une équipe qui joue 21 prétend à plus de précision qu’une estimation d’un élément aussi gros n’en a ([Wikipédia](https://en.wikipedia.org/wiki/Planning_poker)). Utilisez-le quand de gros éléments font partie de la séance.
 
-**Tailles de T-shirt.** TeamRetro le dit clairement : le T-shirt sizing sert à dégrossir et à aller vite, pas à engager un sprint ([TeamRetro](https://www.teamretro.com/guides/agile-estimation-guide/t-shirt-sizing/)). Prenez-le quand le travail est en amont et encore flou : un backlog que personne n’a dimensionné, une feuille de route, un premier passage pour repérer les éléments clairement trop gros. Convenez d’abord d’une petite et d’une grande référence, sinon les tailles dérivent. TeamRetro rappelle aussi que les tailles ne s’additionnent pas (un S plus un M ne fait pas un L) : elles ne donnent donc pas de vélocité, à la différence des story points. Réestimez avec des nombres les stories à court terme.
+**Tailles de T-shirt.** TeamRetro le dit clairement : le T-shirt sizing sert à dégrossir et à aller vite, pas à engager un sprint ([TeamRetro](https://www.teamretro.com/guides/agile-estimation-guide/t-shirt-sizing/)). Prenez-le quand le travail est en amont et encore flou : un backlog que personne n’a dimensionné, une feuille de route, un premier passage pour repérer les éléments clairement trop gros. Convenez d’abord d’une petite et d’une grande référence, sinon les tailles dérivent. TeamRetro rappelle aussi que les tailles ne s’additionnent pas (un S plus un M ne fait pas un L) : elles ne donnent donc pas de [vélocité](/glossary/velocity), à la différence des story points. Réestimez avec des nombres les stories à court terme.
 
 **Puissances de deux.** Wikipédia cite, à côté de Fibonacci, des jeux au rapport fixe entre les valeurs, comme 1, 2, 4, 8 ([Wikipédia](https://en.wikipedia.org/wiki/Planning_poker)). Ils ont les mêmes grands écarts et une montée plus raide. La même page plaide pour Fibonacci plutôt que le simple doublement : choisissez les puissances de deux pour une raison que votre équipe peut énoncer.
 

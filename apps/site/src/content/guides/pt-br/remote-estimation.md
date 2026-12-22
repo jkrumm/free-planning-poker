@@ -3,7 +3,7 @@ title: Como fazer estimativa ágil com o time remoto?
 description: "Envie os itens antes, votem em segredo, revelem juntos, ouçam os extremos e deixem de lado o que não está claro. Planning Poker remoto, passo a passo."
 published: 2026-12-09
 figure: voting
-updated: 2026-12-16
+updated: 2026-12-22
 questions:
   - question: Ainda precisamos de uma chamada de vídeo?
     answer: "Sim. A sala mostra as cartas e o resultado, não a conversa. O motivo de uma estimativa está na discussão sobre a dispersão, e para isso é preciso voz."
@@ -15,13 +15,13 @@ questions:
     answer: "Pouco. A Atlassian diz que a maioria dos times precisa de cerca de 30 minutos para percorrer o refinamento do backlog. Parem no horário marcado e deixem o resto para depois."
 ---
 
-Como fazer uma sessão remota de planning poker? Compartilhe os itens antes da chamada. Votem em segredo e revelem de uma vez. Ouçam primeiro quem deu o voto mais baixo e o mais alto e deixem de lado o que continuar sem clareza depois de três rodadas. A ordem importa mais que a ferramenta.
+Como fazer uma sessão remota de [planning poker](/glossary/planning-poker)? Compartilhe os itens antes da chamada. Votem em segredo e revelem de uma vez. Ouçam primeiro quem deu o voto mais baixo e o mais alto e deixem de lado o que continuar sem clareza depois de três rodadas. A ordem importa mais que a ferramenta.
 
 ## Antes da chamada
 
 **Escolha os itens.** Pegue o que o time vai fazer em breve e garanta que o product owner consiga responder perguntas sobre cada um. Envie a lista um dia antes, para ninguém ler um ticket pela primeira vez enquanto os outros esperam.
 
-**Marque um horário curto.** A Atlassian diz que a maioria dos times precisa de cerca de 30 minutos para o refinamento do backlog ([Atlassian](https://www.atlassian.com/agile/scrum/backlog-refinement)). Parem no horário marcado e deixem o resto para depois.
+**Marque um horário curto.** A Atlassian diz que a maioria dos times precisa de cerca de 30 minutos para o [refinamento](/glossary/backlog-refinement) do backlog ([Atlassian](https://www.atlassian.com/agile/scrum/backlog-refinement)). Parem no horário marcado e deixem o resto para depois.
 
 **Prepare a sala.** Uma sala nova leva um clique e não pede conta, e o link de convite é copiado quando o navegador permite. Um time que volta pode reservar um nome para a sala, que fica com ela por seis meses após a última visita. Uma sala nova está aberta a quem tiver o link ou o número. Bloqueie-a com uma senha se gente de fora puder topar com o número. O link de convite passa a levar a senha, então envie esse link só para o time.
 
@@ -74,7 +74,7 @@ Uma sessão ao vivo precisa de um horário em que todos possam. Se não houver, 
 
 ## Depois da chamada
 
-O resumo lista cada tópico com o valor final, a dispersão, o número de rodadas e quanto tempo elas levaram. Copie como Markdown ou exporte como CSV e leve os valores para o seu tracker: a sala não escreve de volta nele. Os tópicos ficam na sala, então um item deixado de lado continua lá na semana seguinte.
+O resumo lista cada tópico com o valor final, a [dispersão](/glossary/spread), o número de rodadas e quanto tempo elas levaram. Copie como Markdown ou exporte como CSV e leve os valores para o seu tracker: a sala não escreve de volta nele. Os tópicos ficam na sala, então um item deixado de lado continua lá na semana seguinte.
 
 Se as sessões se arrastam, olhe o painel Análises da sala. Ele mostra a dispersão típica e a mediana do tempo até a revelação. Dispersão grande em muitos itens é motivo para rever como os tickets são escritos.
 

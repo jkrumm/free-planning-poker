@@ -16,13 +16,13 @@ questions:
     answer: "Short and time-boxed. Atlassian suggests two hours for a first refinement session and one hour for each after it. Stop at the booked time and park what is left."
 ---
 
-How do you run a remote planning poker session? Share the stories before the call. Vote in private and reveal at once. Hear the lowest and the highest voter first, and park what is still unclear after a second vote.
+How do you run a remote [planning poker](/glossary/planning-poker) session? Share the stories before the call. Vote in private and reveal at once. Hear the lowest and the highest voter first, and park what is still unclear after a second vote.
 
 ## Before the call
 
 **Pick the stories.** Take what the team will work on soon, make sure the product owner can answer questions about each, and send the list a day ahead.
 
-**Book a fixed slot.** One hour is enough after the first refinement session, which may need two ([Atlassian](https://www.atlassian.com/agile/scrum/backlog-refinement)). Stop at the booked time and park what is left.
+**Book a fixed slot.** One hour is enough after the first [refinement session](/glossary/backlog-refinement), which may need two ([Atlassian](https://www.atlassian.com/agile/scrum/backlog-refinement)). Stop at the booked time and park what is left.
 
 **Set up the room.** A new room needs no account. A returning team can book a name, which stays with it for six months after the last visit. Anyone with the link or number can join, so lock the room with a password if outsiders could find it, and send that invite link to the team only.
 
@@ -73,7 +73,7 @@ A live session needs an hour everybody can make. If there is none, split the est
 
 ## After the call
 
-The summary lists every topic with its value, spread, rounds and duration. Copy it as Markdown or export it as CSV into your tracker: the room does not write back. The topics stay with the room, so a parked story is still there next week.
+The summary lists every topic with its value, [spread](/glossary/spread), rounds and duration. Copy it as Markdown or export it as CSV into your tracker: the room does not write back. The topics stay with the room, so a parked story is still there next week.
 
 If sessions drag, check the room's Insights panel for the typical spread and the median time to reveal. A wide spread on many stories points at how the tickets are written, not at the call.
 

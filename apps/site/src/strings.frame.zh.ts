@@ -22,14 +22,10 @@ export const article: ArticleWords = {
   pillarGuide: '规划扑克详解：完整指南',
   article: {
     guideNav: '指南',
-    startHere: '从这里开始',
     draft: '草稿',
-    guidesDescription:
-      '规划扑克指南及深入页面：用哪种牌组、故事点还是小时、跨度大意味着什么、远程团队和大团队怎么估。',
     blogTitle: '博客',
     blogDescription: '关于团队怎么玩规划扑克，以及 Free Planning Poker 有哪些变化的文章。',
     blogHeading: '团队估算笔记',
-    guidesHeading: '规划扑克指南',
     glossaryHeading: '规划扑克术语表',
     vsHeading: 'Free Planning Poker 产品对比',
     action: '开房间、发链接、投票。',

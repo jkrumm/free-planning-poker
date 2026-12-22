@@ -22,15 +22,11 @@ export const article: ArticleWords = {
   pillarGuide: 'Planning Poker en ligne : le guide',
   article: {
     guideNav: 'Guide',
-    startHere: 'Commencer ici',
     draft: 'Brouillon',
-    guidesDescription:
-      'Le guide du planning poker et ses pages détaillées : jeux de cartes, story points ou heures, sens d’un grand écart, grandes équipes à distance.',
     blogTitle: 'Blog',
     blogDescription:
       'Des articles sur la façon de jouer au planning poker en équipe et sur ce qui change dans Free Planning Poker.',
     blogHeading: 'Notes sur l’estimation en équipe',
-    guidesHeading: 'Guides du planning poker',
     glossaryHeading: 'Glossaire du planning poker',
     vsHeading: 'Free Planning Poker comparé',
     action: 'Ouvrez une salle, envoyez le lien, votez.',

@@ -249,9 +249,10 @@ describe('the cluster guides', () => {
     }
   })
 
-  test('the production guides index lists every cluster guide', async () => {
-    const index = await readText(production, 'guides.html')
-    for (const id of guideClusters) expect(index).toContain(`href="/guides/${id}"`)
+  test('have no index of their own: /guide lists them', async () => {
+    const [prodFiles, betaFiles] = await Promise.all([listFiles(production), listFiles(beta)])
+    expect(prodFiles).not.toContain('guides.html')
+    expect(betaFiles).not.toContain('guides.html')
   })
   test('are linked from the pillar on beta, through the helper', async () => {
     const html = await readText(beta, 'guide.html')

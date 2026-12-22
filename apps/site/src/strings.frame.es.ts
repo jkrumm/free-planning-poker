@@ -22,15 +22,11 @@ export const article: ArticleWords = {
   pillarGuide: 'Planning poker explicado: la guía',
   article: {
     guideNav: 'Guía',
-    startHere: 'Empieza aquí',
     draft: 'Borrador',
-    guidesDescription:
-      'La guía de planning poker y las páginas que profundizan: qué baraja usar, puntos de historia u horas, qué significa una dispersión amplia, equipos remotos y grandes.',
     blogTitle: 'Blog',
     blogDescription:
       'Artículos sobre cómo jugar al planning poker en equipo y sobre lo que cambia en Free Planning Poker.',
     blogHeading: 'Notas sobre estimar en equipo',
-    guidesHeading: 'Guías de planning poker',
     glossaryHeading: 'Glosario de planning poker',
     vsHeading: 'Free Planning Poker en comparación',
     action: 'Abre una sala, envía el enlace y vota.',

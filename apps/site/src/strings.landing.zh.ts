@@ -31,6 +31,10 @@ export const chromeZh: ChromeStrings = {
       text: '文档',
       href: '/docs',
     },
+    glossary: {
+      text: '术语表',
+      href: '/glossary',
+    },
     analytics: {
       text: 'Analytics',
       href: '/analytics',

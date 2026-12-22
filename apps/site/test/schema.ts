@@ -16,7 +16,7 @@ import { visibleText } from './output.ts'
  * an aggregateRating or a review, which is left out on purpose until real ratings exist.
  */
 const requiredProperties: Record<string, string[]> = {
-  Organization: ['name', 'url'],
+  Organization: ['name', 'url', 'logo'],
   WebSite: ['name', 'url'],
   SoftwareApplication: ['name', 'applicationCategory', 'operatingSystem', 'offers.price'],
   Article: [

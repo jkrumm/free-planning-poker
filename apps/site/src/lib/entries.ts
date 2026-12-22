@@ -59,9 +59,11 @@ export function shownSections(locale: LandingLocale = 'en'): Promise<Shown> {
     sectionEntries('blog', locale),
     sectionEntries('docs', locale),
     sectionEntries('vs', locale),
-  ]).then(([blog, docs, vs]) => ({
+    sectionEntries('glossary', locale),
+  ]).then(([blog, docs, vs, glossary]) => ({
     blog: blog.length > 0,
     docs: docs.length > 0,
+    glossary: glossary.length > 0,
     vs: vs.length > 0,
   }))
   shown.set(locale, reading)

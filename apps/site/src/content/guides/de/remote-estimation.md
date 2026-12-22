@@ -3,7 +3,7 @@ title: "Remote schätzen: Wie läuft eine Planning-Poker-Sitzung ab?"
 description: "Themen vorab schicken, verdeckt abstimmen, gleichzeitig aufdecken, zuerst Höchste und Niedrigste hören, Unklares parken. Remote Planning Poker Schritt für Schritt."
 published: 2026-12-09
 figure: voting
-updated: 2026-12-16
+updated: 2026-12-22
 draft: false
 questions:
   - question: Brauchen wir noch einen Videocall?
@@ -16,13 +16,13 @@ questions:
     answer: "Kurz. Laut Atlassian brauchen die meisten Teams etwa 30 Minuten für das Backlog Refinement. Hört zur gebuchten Zeit auf und parkt den Rest."
 ---
 
-Wie läuft eine Planning-Poker-Sitzung remote ab? Teile die Themen vor dem Call. Stimmt verdeckt ab und deckt gleichzeitig auf. Hört zuerst die niedrigste und die höchste Stimme und parkt, was nach drei Runden noch unklar ist.
+Wie läuft eine [Planning-Poker-Sitzung](/glossary/planning-poker) remote ab? Teile die Themen vor dem Call. Stimmt verdeckt ab und deckt gleichzeitig auf. Hört zuerst die niedrigste und die höchste Stimme und parkt, was nach drei Runden noch unklar ist.
 
 ## Vor dem Call
 
 **Wähle die Themen aus.** Nimm, woran das Team bald arbeitet, und stelle sicher, dass der Product Owner Fragen zu jedem beantworten kann. Schick die Liste einen Tag vorher, damit niemand etwas zum ersten Mal liest, während die anderen warten.
 
-**Buche einen kurzen Termin.** Laut Atlassian brauchen die meisten Teams etwa 30 Minuten für das Backlog Refinement ([Atlassian](https://www.atlassian.com/agile/scrum/backlog-refinement)). Hört zur gebuchten Zeit auf und parkt den Rest.
+**Buche einen kurzen Termin.** Laut Atlassian brauchen die meisten Teams etwa 30 Minuten für das [Backlog Refinement](/glossary/backlog-refinement) ([Atlassian](https://www.atlassian.com/agile/scrum/backlog-refinement)). Hört zur gebuchten Zeit auf und parkt den Rest.
 
 **Richte den Raum ein.** Ein neuer Raum braucht einen Klick und kein Konto, und der Einladungslink wird kopiert, wenn der Browser es erlaubt. Ein Team, das wiederkommt, kann einen Namen für den Raum buchen. Er bleibt ihm sechs Monate nach dem letzten Besuch erhalten. Ein neuer Raum steht allen offen, die Link oder Nummer haben. Sperre ihn mit einem Passwort, falls Außenstehende auf die Nummer stoßen könnten. Der Einladungslink trägt dann das Passwort, also schick ihn nur ans Team.
 
@@ -74,7 +74,7 @@ Remote Schätzen scheitert, wenn alle nebenbei anderes tun oder eine Person das 
 Eine Live-Sitzung braucht eine Stunde, die alle schaffen. Gibt es keine, hilft auch ein gemeinsamer Raum nicht. Teilt das Schätzen nach Regionen auf, jedes Team bemisst seine eigenen Themen, oder lasst die Entwickler schriftlich im Tracker kommentieren und klärt es in der nächsten gemeinsamen Zeit.
 ## Nach dem Call
 
-Die Zusammenfassung listet jedes Thema mit Endwert, Streuung, Rundenzahl und Dauer. Kopiere sie als Markdown oder CSV in deinen Tracker: Der Raum schreibt nichts zurück. Die Themen bleiben beim Raum, ein geparktes ist nächste Woche noch da.
+Die Zusammenfassung listet jedes Thema mit Endwert, [Streuung](/glossary/spread), Rundenzahl und Dauer. Kopiere sie als Markdown oder CSV in deinen Tracker: Der Raum schreibt nichts zurück. Die Themen bleiben beim Raum, ein geparktes ist nächste Woche noch da.
 
 Ziehen sich die Sitzungen, zeigt die Auswertung des Raums die typische Streuung und den Median bis zum Aufdecken. Streuen viele Themen stark, prüf die Beschreibungen.
 

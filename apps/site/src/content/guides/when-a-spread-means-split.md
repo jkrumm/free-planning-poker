@@ -18,17 +18,17 @@ questions:
     answer: "The room calls that near consensus. A team needs enough agreement for the decision the estimate is for, not identical cards. It picks a final value under Decide, or votes again."
 ---
 
-When should a team split a story instead of voting on it again? Split it when the lowest and the highest voter describe different amounts of work, when a second vote leaves them apart, or when the estimate is above the largest size your team commits to.
+When should a team split a story instead of voting on it again? Split it when the lowest and the highest voter describe different amounts of work, when a [second vote](/glossary/re-vote) leaves them apart, or when the estimate is above the largest size your team commits to.
 
 ## What the room shows
 
 After the flip a summary line says which of three things happened:
 
-- **Consensus.** Every card is the same, and that value becomes the topic's final value.
+- **[Consensus](/glossary/consensus).** Every card is the same, and that value becomes the topic's final value.
 - **Near consensus.** The cards sit on neighbouring positions of the deck.
 - **Split.** The cards are further apart. The line reads "Split: 3 to 13", and the Result card names both ends: "Anna voted lowest, Ben highest."
 
-Distance counts in deck positions, so this works for T-shirt sizes too. A split describes the votes, not the story: whether to cut it is the team's call. **Decide** under the table offers up to three cards between the median and the average, and one click decides the value. **Vote again** keeps the topic and clears the cards.
+Distance counts in deck positions, so this works for [T-shirt sizes](/glossary/t-shirt-sizing) too. A split describes the votes, not the story: whether to cut it is the team's call. **Decide** under the table offers up to three cards between the median and the average, and one click decides the value. **Vote again** keeps the topic and clears the cards.
 
 ## Three signs that the story is too big
 

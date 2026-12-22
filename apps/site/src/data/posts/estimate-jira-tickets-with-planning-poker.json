@@ -67,7 +67,7 @@
   "tools": [
     {
       "tool": "Kollabe",
-      "connects": "Jira, GitHub, Azure DevOps and Linear, estimates synced back",
+      "connects": "Jira, GitHub, Azure DevOps, Linear; syncs back",
       "page": "/vs/kollabe",
       "source": "apps/site/src/content/vs/kollabe.md:60-68"
     },
@@ -79,7 +79,7 @@
     },
     {
       "tool": "PlanningPoker.live",
-      "connects": "Jira and Linear, estimates pushed back",
+      "connects": "Jira and Linear; pushes back",
       "page": "/vs/planningpoker-live",
       "source": "apps/site/src/content/vs/planningpoker-live.md:44"
     }

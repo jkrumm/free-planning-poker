@@ -3,7 +3,7 @@ title: Como fazer Planning Poker com 10 a 30 pessoas?
 description: "Uma sala comporta até 30 jogadores. Veja o que o Free Planning Poker faz com tantos lugares e como conduzir a sessão sem travar o grupo."
 published: 2026-11-22
 figure: agreement
-updated: 2026-12-16
+updated: 2026-12-22
 questions:
   - question: Quantas pessoas podem entrar em uma sala?
     answer: "Até 30 jogadores. Os espectadores acompanham de uma faixa ao lado da mesa e nunca travam uma revelação."
@@ -17,7 +17,7 @@ questions:
     answer: "Qualquer pessoa. A sala não tem dono, e todo jogador pode revelar, definir o valor e seguir em frente. Combinem antes da sessão quem faz isso, em geral quem a conduz."
 ---
 
-Como fazer uma sessão de planning poker com 10 a 30 pessoas? Quando der, divida o grupo em times de cerca de dez pessoas ou menos e deixe cada time estimar o próprio trabalho. Quando o grupo todo precisa estimar junto, uma sala comporta até 30 jogadores, e uma pessoa ausente não segura a revelação automática.
+Como fazer uma sessão de [planning poker](/glossary/planning-poker) com 10 a 30 pessoas? Quando der, divida o grupo em times de cerca de dez pessoas ou menos e deixe cada time estimar o próprio trabalho. Quando o grupo todo precisa estimar junto, uma sala comporta até 30 jogadores, e uma pessoa ausente não segura a revelação automática.
 
 ## Antes de abrir a sala
 
@@ -39,7 +39,7 @@ A barra da rodada mostra "7 de 9 votaram". O cartão de votos ao lado da mesa di
 
 Com 30 pessoas, manter cada discussão curta pesa ainda mais. A sala tem uma contagem regressiva opcional de 30, 60 ou 120 segundos, em forma de anel na barra da rodada. Quando ela acaba com a revelação automática desligada, nada acontece. Com a revelação automática ligada, começa o mesmo anel cancelável de três segundos do último voto.
 
-Quando as cartas diferem, ouça primeiro a mais baixa e a mais alta, como recomenda a Mountain Goat Software ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating)). No fim da sessão, o resumo lista cada tópico com o valor final, a dispersão, o número de rodadas e a duração, para copiar como Markdown ou exportar como CSV.
+Quando as cartas diferem, ouça primeiro a mais baixa e a mais alta, como recomenda a Mountain Goat Software ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating)). No fim da sessão, o resumo lista cada tópico com o valor final, a [dispersão](/glossary/spread), o número de rodadas e a duração, para copiar como Markdown ou exportar como CSV.
 
 ## Fontes
 

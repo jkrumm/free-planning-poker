@@ -3,7 +3,7 @@ title: "Story points ou heures : comment estimer en équipe ?"
 description: "Dimensionnez le backlog en story points, annoncez dates fermes et travail facturable en heures, sans taux de conversion fixe. Pourquoi, et que faire à la place."
 published: 2026-12-09
 figure: result
-updated: 2026-12-16
+updated: 2026-12-22
 questions:
   - question: "Peut-on convertir des story points en heures ?"
     answer: "Pas à un taux fixe. Mountain Goat Software juge mauvaise l’idée d’assimiler un point à un nombre d’heures, car l’estimation dépend alors de la personne qui fait le travail. Pour obtenir une date, divisez les points restants par les points que l’équipe termine par sprint."
@@ -15,7 +15,7 @@ questions:
     answer: "Oui. Définissez un jeu personnalisé avec les valeurs en heures que votre équipe utilise. Chaque carte est un nombre, ou un nom court avec son nombre, comme 1d=8."
 ---
 
-Votre équipe doit-elle estimer en story points ou en heures ? Dimensionnez le backlog et planifiez les sprints en story points. Utilisez les heures quand de l’argent ou une date dépendent de la réponse : un ticket facturable, un devis au forfait, un lancement. Ne convertissez pas l’un en l’autre à un taux fixe.
+Votre équipe doit-elle estimer en [story points](/glossary/story-points) ou en heures ? Dimensionnez le backlog et planifiez les sprints en story points. Utilisez les heures quand de l’argent ou une date dépendent de la réponse : un ticket facturable, un devis au forfait, un lancement. Ne convertissez pas l’un en l’autre à un taux fixe.
 
 ## La différence
 
@@ -23,8 +23,8 @@ Votre équipe doit-elle estimer en story points ou en heures ? Dimensionnez le 
 |-|-|-|
 | La question | Quelle est la taille de ceci à côté de cela ? | Combien de temps cela prendra-t-il ? |
 | Dépend de | L’échelle partagée par l’équipe | La personne qui fait le travail |
-| Réunions et interruptions | Absorbées dans la vélocité avec le temps | Souvent oubliées |
-| Convient à | La planification de sprint et l’ordre du backlog | Échéances fixes, budgets, travail facturable |
+| Réunions et interruptions | Absorbées dans la [vélocité](/glossary/velocity) avec le temps | Souvent oubliées |
+| Convient à | La [planification de sprint](/glossary/sprint-planning) et l’ordre du backlog | Échéances fixes, budgets, travail facturable |
 
 Le tableau suit la [comparaison d’Atlassian](https://www.atlassian.com/agile/project-management/estimation).
 

@@ -8,6 +8,7 @@ export type OrganizationData = {
   name: string
   alternateName: string
   url: string
+  logo: string
   description: string
   sameAs: readonly string[]
 }
@@ -34,6 +35,7 @@ export function organization({
     name: identity.name,
     alternateName: identity.alternateName,
     url: identity.origin,
+    logo: identity.logo,
     description,
     sameAs: identity.sameAs,
   }

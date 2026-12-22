@@ -29,9 +29,9 @@ test('an entry is Home, its section and itself, however deep its id', () => {
 })
 
 test('a section index page is named like the section', () => {
-  expect(breadcrumbs('/guides.html', 'guides')).toEqual([
+  expect(breadcrumbs('/glossary.html', 'glossary')).toEqual([
     { name: 'Home', path: '/' },
-    { name: 'Guides', path: '/guides' },
+    { name: 'Glossary', path: '/glossary' },
   ])
 })
 
@@ -42,7 +42,7 @@ test('a nesting that is no section fails the build', () => {
 test('a German page has a German trail below /de', () => {
   expect(breadcrumbs('/de/guides/decks.html', 'Kartensätze', article, 'de')).toEqual([
     { name: 'Startseite', path: '/de' },
-    { name: 'Leitfäden', path: '/de/guides' },
+    { name: 'Leitfäden', path: '/de/guide' },
     { name: 'Kartensätze', path: '/de/guides/decks' },
   ])
   expect(breadcrumbs('/de', 'Startseite', article, 'de')).toEqual([])

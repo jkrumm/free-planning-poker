@@ -5,7 +5,7 @@ import type { Target } from './target.ts'
 import { localizedHref, withoutLocale, type PageIndex } from './translations.ts'
 
 /** What this build shows: each of these has a page only while its collection has an entry to show. */
-export type Visible = { blog: boolean; docs: boolean; vs: boolean }
+export type Visible = { blog: boolean; docs: boolean; glossary: boolean; vs: boolean }
 
 // Compared in the English form: a translated page whose section has no page in its language marks the English link.
 function isCurrent(href: string, path: string): boolean {
@@ -82,6 +82,7 @@ export function footerGroups(
       links: [
         local(pages.guide),
         ...(visible.docs ? [local(pages.docs)] : []),
+        ...(visible.glossary ? [local(pages.glossary)] : []),
         local(pages.analytics),
         local(pages.roadmap),
         ...(visible.vs ? [local({ text: words.vs.indexTitle, href: words.vs.href })] : []),

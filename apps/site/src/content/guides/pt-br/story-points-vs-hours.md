@@ -3,7 +3,7 @@ title: O time deve estimar em story points ou em horas?
 description: "Dimensione o backlog em story points, cote datas fixas e trabalho faturável em horas sem nunca converter por taxa fixa. Entenda o porquê e o que fazer."
 published: 2026-12-09
 figure: result
-updated: 2026-12-16
+updated: 2026-12-22
 questions:
   - question: Dá para converter story points em horas?
     answer: "Não por uma taxa fixa. A Mountain Goat Software considera má ideia equiparar um ponto a um número definido de horas, porque a estimativa passa a depender de quem faz o trabalho. Para chegar a uma data, divida os pontos restantes pelos pontos que o time conclui por sprint."
@@ -15,7 +15,7 @@ questions:
     answer: "Sim. Monte um baralho personalizado com os valores em horas que o time usa. Cada carta é um número ou um nome curto com seu número, como 1d=8."
 ---
 
-O time deve estimar em story points ou em horas? Dimensione o backlog e planeje as sprints em story points. Use horas quando dinheiro ou uma data dependem da resposta: um ticket faturável, um orçamento de preço fechado, um lançamento. Não converta um no outro por uma taxa fixa.
+O time deve estimar em [story points](/glossary/story-points) ou em horas? Dimensione o backlog e planeje as sprints em story points. Use horas quando dinheiro ou uma data dependem da resposta: um ticket faturável, um orçamento de preço fechado, um lançamento. Não converta um no outro por uma taxa fixa.
 
 ## A diferença
 
@@ -23,8 +23,8 @@ O time deve estimar em story points ou em horas? Dimensione o backlog e planeje 
 |-|-|-|
 | A pergunta | Qual o tamanho disto perto daquilo? | Quanto tempo vai levar? |
 | Depende de | A escala compartilhada do time | Quem faz o trabalho |
-| Reuniões e interrupções | Absorvidas pela velocidade com o tempo | Muitas vezes ficam de fora |
-| Serve para | Planejamento de sprint e ordem do backlog | Prazos fixos, orçamentos, trabalho faturável |
+| Reuniões e interrupções | Absorvidas pela [velocidade](/glossary/velocity) com o tempo | Muitas vezes ficam de fora |
+| Serve para | [Planejamento de sprint](/glossary/sprint-planning) e ordem do backlog | Prazos fixos, orçamentos, trabalho faturável |
 
 Tabela baseada na [comparação da Atlassian](https://www.atlassian.com/agile/project-management/estimation).
 

@@ -1,6 +1,6 @@
 ---
 title: How to estimate Jira tickets with planning poker
-description: 'Paste the ticket lines or drop the CSV export into a room, estimate as a team, and copy the values back from the summary: an integration adds only the write-back.'
+description: 'Paste ticket lines or drop the CSV into a room, estimate as a team and copy the values from the summary: an integration adds only write-back.'
 published: 2026-12-16
 updated: 2026-12-22
 figure: voting
@@ -31,7 +31,7 @@ export const [jira, linear, github, azure] = post.trackers
 
 ## Bring the tickets in
 
-There are two ways in, and neither connects to your tracker. Paste one ticket per line. A line that starts with a key such as `SHOP-123` keeps it as the topic's reference. A link from Jira, Linear, GitHub, GitLab or Azure DevOps also fills the provider and the site. The room reads the text and makes no request.
+Neither way in connects to your tracker. Paste one ticket per line. A line that starts with a key such as `SHOP-123` keeps it as the topic's reference. A link from Jira, Linear, GitHub, GitLab or Azure DevOps also fills the provider and the site. The room reads the text and makes no request.
 
 Or drop the tracker's export. The room finds each column by its header and shows what the file holds before it adds anything. The file ends in <code>{limits.extensions[0]}</code> or <code>{limits.extensions[1]}</code> and is at most {limits.megabytes} MB. A pasted list suits a handful of tickets; the export suits a whole backlog view.
 
@@ -69,10 +69,10 @@ The tracker keeps the ticket and the room keeps the conversation about it. A 3 b
   Everyone sees which ticket the number belongs to.
 </SiteCallout>
 
-<Figure caption="The queue: tickets with their references, one being estimated.">
+<Figure caption="The queue, with ticket references.">
   <img
     src="/docs/img/topics.webp"
-    alt="Five topics in the queue, one done with the final value 5, one skipped, one being estimated and two queued, with ticket references"
+    alt="Five queued topics with ticket references: one done at 5, one skipped, one being estimated, two waiting"
     width="384"
     height="372"
     loading="lazy"
@@ -113,8 +113,8 @@ Write-back is the one thing this route lacks. A team that estimates hundreds of 
   rows={post.tools.map((row) => ({
     tool: row.tool,
     connects: row.connects,
-    page: { value: 'Free Planning Poker vs ' + row.tool, href: row.page },
+    page: { value: 'vs ' + row.tool, href: row.page },
   }))}
 />
 
-Each page says where that tool is ahead. To try the other path, [open a room](/room/new) and paste your next refinement's tickets.
+Each page says where that tool is ahead. [Open a room](/room/new) and paste your next refinement's tickets.
