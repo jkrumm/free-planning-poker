@@ -73,7 +73,7 @@ Die geparkten Themen samt Gründen sind eure Refinement-Agenda.
 Den Rest liefert Free Planning Poker:
 
 - Das Ergebnis einer Runde markiert die niedrigste und die höchste Karte und listet auf, wer was gespielt hat.
-- **Noch einmal abstimmen** behält das Thema und leert die Karten.
+- **Neu abstimmen** behält das Thema und leert die Karten.
 - Die Auswertung zeigt den Anteil der Runden mit Einigkeit und die typische Streuung.
 
 Beobachtet die letzten beiden Werte über einige Sitzungen. Bewegen sie sich trotz Referenz-Storys nicht, schaut als Nächstes auf die Beschreibungen.

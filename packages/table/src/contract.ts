@@ -316,6 +316,12 @@ export type TableProps = {
    * `ready`, or `resting` while the host takes none. Absent, or without that word: the list is names alone.
    */
   readonly pokes?: 'ready' | 'resting'
+  /**
+   * What the topic's round before this one ran from and to, named by the result once this one is revealed
+   * (`messages.result.before`). The room's view drops that round with the reveal, so the host keeps it. Absent or
+   * `null`: a first round, and nothing is said.
+   */
+  readonly before?: { readonly low: string; readonly high: string } | null
   /** No sound, tick or confetti before this, on the clock of `now`: the host sets it after its own reconnect. */
   readonly quietUntil?: number
 }

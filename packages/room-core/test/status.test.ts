@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { DECKS } from '../src/decks.ts'
 import type { Presence, Role, RoundView, Seat, View } from '../src/protocol/types.ts'
 import type { SeatIndex } from '../src/values.ts'
-import { MISSING_AFTER_MS, roundStatus, seatStatus } from '../src/view.ts'
+import { MISSING_AFTER_MS, roundBefore, roundStatus, seatStatus } from '../src/view.ts'
 
 const seat = (index: number, role: Role = 'player', presence: Presence = 'active'): Seat =>
   ({ index: index as SeatIndex, name: `S${index}`, avatar: 'a', role, presence }) as Seat
@@ -156,5 +156,34 @@ describe('what a round waits for', () => {
     expect(roundStatus(viewOf(countdown, table), 1_000).phase).toBe('countdown')
     expect(roundStatus(meeting(), 1_000).phase).toBe('voting')
     expect(roundStatus(revealed(), 2_000).phase).toBe('revealed')
+  })
+})
+
+describe('the round before', () => {
+  const before = (patch: Partial<RoundView>, card: string) =>
+    roundOf({
+      id: 'before' as RoundView['id'],
+      state: 'revealed',
+      votes: [
+        vote(0),
+        {
+          seat: 1 as SeatIndex,
+          card: DECKS.fibonacci.cards.find((one) => one.label === card)!,
+        },
+      ],
+      ...patch,
+    })
+  const viewWith = (...earlier: RoundView[]): View => {
+    const view = viewOf(roundOf({ no: 3 }), table)
+    return {
+      ...view,
+      activity: { ...view.activity, rounds: [...earlier, ...view.activity.rounds] },
+    }
+  }
+
+  test('ran from its lowest to its highest card, on this topic alone', () => {
+    expect(roundBefore(viewWith())).toBeNull()
+    expect(roundBefore(viewWith(before({}, '21')))).toEqual({ low: '5', high: '21' })
+    expect(roundBefore(viewWith(before({ topic: 'other' as RoundView['topic'] }, '21')))).toBeNull()
   })
 })

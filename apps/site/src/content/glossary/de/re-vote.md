@@ -19,7 +19,7 @@ Die erste Runde zu einem Berichtsexport zeigt 2, 3, 3 und 13. Der Developer mit 
 
 ## Im Raum
 
-„Noch einmal abstimmen“ behält das Thema und räumt die Karten ab. Nach dem Aufdecken macht die Taste R dasselbe. Der Button verschwindet, sobald ein Endwert entschieden ist, du kannst den Wert aber noch in der Themenliste korrigieren. Die Zusammenfassung der Sitzung zählt die Runden pro Thema, und die Auswertung zeigt die Runden pro Sitzung und den Anteil der Runden mit Einigkeit.
+„Neu abstimmen“ behält das Thema und räumt die Karten ab. Nach dem Aufdecken macht die Taste R dasselbe. Der Button verschwindet, sobald ein Endwert entschieden ist, du kannst den Wert aber noch in der Themenliste korrigieren. Die Zusammenfassung der Sitzung zählt die Runden pro Thema, und die Auswertung zeigt die Runden pro Sitzung und den Anteil der Runden mit Einigkeit.
 
 ## Quellen
 

@@ -30,7 +30,7 @@ Nach dem Umdrehen bleiben die Karten aufgedeckt an ihren Plätzen, und eine Zeil
 
 Der Abstand wird in Positionen des Kartensatzes gemessen, die Regeln gelten also für T-Shirt-Größen wie für Zahlen. Bei einem Zahlen-Kartensatz zeigt die Tischmitte den Durchschnitt. Die Ergebniskarte zählt die Stimmen pro Karte, markiert die niedrigste und die höchste und listet auf, wer was gespielt hat.
 
-Die Entscheidung bietet der Raum selbst an. Unter **Entscheiden** unter dem Tisch stehen bis zu drei Karten zwischen Median und Durchschnitt, die höchste davon als Vorschlag markiert, und **Andere…** öffnet die übrigen Zahlenkarten des Kartensatzes. Ein Klick legt den Endwert fest. Die andere Aktion heißt **Noch einmal abstimmen**: Das Thema bleibt, die Karten werden geleert. Der Endwert erscheint in der Themenliste und lässt sich dort korrigieren.
+Die Entscheidung bietet der Raum selbst an. Unter **Entscheiden** unter dem Tisch stehen bis zu drei Karten zwischen Median und Durchschnitt, die höchste davon als Vorschlag markiert, und **Andere…** öffnet die übrigen Zahlenkarten des Kartensatzes. Ein Klick legt den Endwert fest. Die andere Aktion heißt **Neu abstimmen**: Das Thema bleibt, die Karten werden geleert. Der Endwert erscheint in der Themenliste und lässt sich dort korrigieren.
 
 ## Drei Zeichen, dass die Story zu groß ist
 

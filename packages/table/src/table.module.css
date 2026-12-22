@@ -851,7 +851,7 @@
 }
 
 .leaving {
-  animation: leave var(--m-enter) forwards;
+  animation: leave var(--m-fast) forwards;
 }
 
 @keyframes leave {

@@ -80,7 +80,7 @@ msgstr "Rundentimer, noch {time}"
 #: ../../apps/room/src/features/round/round-bar.tsx
 #: ../../apps/room/src/features/round/round-phone.tsx
 msgid "Vote again"
-msgstr "Noch einmal abstimmen"
+msgstr "Neu abstimmen"
 
 #: ../../apps/room/src/features/round/topic-title.tsx
 msgid "Untitled topic"

@@ -74,6 +74,7 @@ export function useTable(): Shared | null {
     },
     effects: tableEffects(state.effects),
     docked: true,
+    before: room.roundBefore,
     ...(keyboard && round !== null ? { keyHints: tableKeyHints(round.deck) } : {}),
     ...(quietUntil === null ? {} : { quietUntil }),
     ...(Center === undefined ? {} : { center: <Center /> }),

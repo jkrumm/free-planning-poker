@@ -2,6 +2,7 @@ import type { Prefs, RoomClientState } from '@fpp/room-client'
 import type { Command, Seat, View } from '@fpp/room-core/types'
 import { createContext, useContext } from 'react'
 import type { UseRoom } from './use-room.ts'
+import type { RoundEnds } from './use-round-before.ts'
 
 /** The room container's width class (docs/v9/UX.md, Layout by size): 1100 px and more, 700 to 1099 px, under 700 px. */
 export type RoomLayout = 'wide' | 'regular' | 'narrow'
@@ -36,6 +37,8 @@ export type RoomContextValue = {
   /** What this seat sees; `null` until the room has sent it. */
   readonly view: View | null
   readonly self: Seat | undefined
+  /** What the topic's round before this one ran from and to (use-round-before.ts); no page shows it before the reveal. */
+  readonly roundBefore: RoundEnds | null
   /** The room client: `submitCode`, `acceptNewRoom`, `rejoin`, and `send` with its answer. */
   readonly room: UseRoom
   /** Sends a command; a refusal or an offline send shows the shell's notice. */

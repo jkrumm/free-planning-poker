@@ -219,7 +219,9 @@ export function ResultPanel({
     split && result.average !== null ? messages.average(number.format(result.average)) : undefined
   const facts = [average, before].filter((fact) => fact !== undefined)
   const footer: FrameFooter | undefined =
-    facts.length === 0 ? undefined : { line: facts.length === 1 ? facts[0]! : facts }
+    facts[0] === undefined
+      ? undefined
+      : { line: facts.length === 1 ? facts[0] : [facts[0], ...facts.slice(1)] }
   // Only a revealed result is worth widening, and the icon's path holds a 21, which no page may hold before the reveal
   // (the room's privacy check).
   const { expand, collapse } = words
