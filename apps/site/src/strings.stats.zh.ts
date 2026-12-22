@@ -95,7 +95,7 @@ export const stats: StatsWords = {
   },
   retention: {
     text: '再次使用的用户和房间',
-    sub: '最近 30 天内使用过',
+    sub: '每天统计此前 30 天',
     subAll: '从第一天起累计',
     info: '用户或房间在两天或更多天使用过，就算再次使用。',
     reduce: '按 30 天滚动计数',

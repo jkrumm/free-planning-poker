@@ -290,7 +290,7 @@ test('the returning users and rooms are two panes over one history read, and the
   const asked = await answered(page)
   await readAll(page)
   const card = page.locator('[data-stats="retention"]')
-  await expect(card).toContainText('Active in the last 30 days')
+  await expect(card).toContainText('Each day counts the 30 days before it')
   await expect.poll(() => chartText(page, 'retention')).toContain('Nov 2026: 512')
   await expect.poll(() => chartText(page, 'retention')).toContain('Nov 2026: 64')
   const reduce = card.getByRole('switch', { name: 'Rolling 30-day count' })

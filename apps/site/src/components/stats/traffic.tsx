@@ -43,7 +43,7 @@ const trafficChart =
         summary={`${perMonth(words.visits, days.visits)}. ${perMonth(words.pageViews, days.pageViews)}`}
         data={trafficRows(answer)}
         x={{ value: (row: TrafficRow) => row.date, format: (date: Date) => f.date(date) }}
-        y={{ domain: { floor: 0 }, gutter: LINE_GUTTER }}
+        y={{ domain: { floor: 0 }, format: whole, gutter: LINE_GUTTER }}
         // End labels need a leader here, which reads as a spike on the last day.
         naming="legend"
         events={switchedOn === null ? [] : [{ at: new Date(switchedOn), label: words.counter }]}
