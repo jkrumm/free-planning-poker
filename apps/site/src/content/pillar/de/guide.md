@@ -1,18 +1,18 @@
 ---
-title: "Planning Poker Anleitung: Ablauf"
+title: "Planning-Poker-Anleitung: Ablauf"
 heading: "Planning Poker: Ablauf und Regeln"
 description: "Schritt für Schritt: Karten, Story Points, Streuung, verteilte und große Teams, typische Fehler."
 published: 2026-11-22
 updated: 2026-12-22
 questions:
   - question: "Was ist Planning Poker?"
-    answer: "So schätzt ein Team Arbeit gemeinsam. Alle wählen verdeckt eine Karte, alle Karten werden gleichzeitig aufgedeckt, und wer die niedrigste und die höchste Karte gelegt hat, erklärt sich, bevor neu abgestimmt wird."
+    answer: "So schätzt ein Team Arbeit gemeinsam. Alle wählen verdeckt eine Karte, alle Karten werden gleichzeitig aufgedeckt, und die Personen mit der niedrigsten und der höchsten Karte begründen ihre Wahl, bevor neu abgestimmt wird."
   - question: "Warum folgen die Karten der Fibonacci-Folge?"
     answer: "Die Abstände wachsen mit der Größe der Arbeit, genau wie die Unsicherheit. Niemand muss zwischen einer 6 und einer 7 wählen."
   - question: "Was tun wir, wenn die Stimmen weit auseinanderliegen?"
-    answer: "Wer die niedrigste und die höchste Karte gelegt hat, erklärt, warum, dann wird neu abgestimmt. Nach drei Runden die Story klären oder teilen."
+    answer: "Die Personen mit der niedrigsten und der höchsten Karte erklären, warum, dann wird neu abgestimmt. Nach drei Runden die Story klären oder teilen."
   - question: "Wann ist eine Story zu groß zum Schätzen?"
-    answer: "Wenn niemand sagen kann, wann sie fertig ist, oder wenn sie nicht in einen Sprint passt. Teile sie und schätzt die Teile."
+    answer: "Wenn niemand sagen kann, wann sie fertig ist, oder wenn sie nicht in einen Sprint passt. Teilt sie und schätzt die Teile."
   - question: "Braucht jeder ein Konto zum Schätzen?"
     answer: "Bei Free Planning Poker nicht. Öffne einen Raum und teile den Link. Ein Cookie-Banner gibt es auch nicht."
 ---
@@ -23,7 +23,7 @@ Mit Planning Poker, auch Scrum Poker genannt, schätzt ein Team Arbeit gemeinsam
 
 <!-- stage:try -->
 
-In unseren Räumen ist die Hälfte aller Runden nach höchstens {{median}} Sekunden beim Aufdecken.
+In unseren Räumen wird jede zweite Runde nach höchstens {{median}} Sekunden aufgedeckt.
 
 ## So läuft eine Runde
 
@@ -61,7 +61,7 @@ Friederike rückt dann auf die 5 hoch und Pål auf die 8 herunter. Das Team wirk
 
 <!-- stage:hidden -->
 
-Das nennt man Ankereffekt. In einem Versuch von 1974 wurde vor den Teilnehmenden ein Glücksrad gedreht, danach schätzten sie, wie viel Prozent der Länder in den Vereinten Nationen afrikanisch sind. [Die Zahl auf dem Rad zog ihre Antworten mit](https://stanford.edu/~jlmcc/Presentations/tversky_kahneman_1974.pdf), obwohl sie nichts mit der Frage zu tun hatte.
+Das nennt man Ankereffekt. In einem Versuch von 1974 wurde vor den Teilnehmenden ein Glücksrad gedreht, danach schätzten sie, wie viel Prozent der UN-Mitgliedstaaten in Afrika liegen. [Die Zahl auf dem Rad zog die Antworten in ihre Richtung](https://stanford.edu/~jlmcc/Presentations/tversky_kahneman_1974.pdf), obwohl sie nichts mit der Frage zu tun hatte.
 
 <!-- stage:wheel -->
 
@@ -73,15 +73,15 @@ Die Streuung ist der Abstand zwischen der niedrigsten und der höchsten Karte. D
 
 ### Eng beieinander
 
-**Eine aufschreiben.** Alle sehen ungefähr dieselbe Arbeit. Einigt euch auf eine der beiden Karten und nehmt die nächste Story.
+**Eine der Zahlen aufschreiben.** Alle sehen ungefähr dieselbe Arbeit. Einigt euch auf eine der beiden Karten und nehmt die nächste Story.
 
 ### Ein Ausreißer
 
-**Diese Person erklären lassen.** Sie weiß etwas, das die anderen übersehen haben, oder umgekehrt. Dann neu abstimmen.
+**Die Person ihre Karte begründen lassen.** Sie weiß etwas, das die anderen übersehen haben, oder umgekehrt. Dann neu abstimmen.
 
 ### Zwei Lager
 
-**Fragen, was jede Seite mitgedacht hat.** Das Team schätzt zwei verschiedene Storys. Klärt, welche gemeint ist, oder teilt sie.
+**Fragen, was jede Seite eingerechnet hat.** Das Team schätzt zwei verschiedene Storys. Klärt, welche gemeint ist, oder teilt sie.
 
 <!-- stage:shapes -->
 
@@ -95,13 +95,13 @@ Bei sieben bis neun Abstimmenden, wie im Team oben, wählten in {{agree-7}} der 
 
 ## Welche Karten ihr nehmt
 
-Fangt mit Fibonacci an ({{deck-fibonacci}}), dem Standard in unseren Räumen, außer euer Team hat schon eine Skala, die es mag. Die Zahlen rücken weiter auseinander, je größer die Arbeit wird, denn [eine 2 und eine 3 lassen sich leicht unterscheiden, eine 20 und eine 21 nicht](https://www.atlassian.com/agile/project-management/estimation).
+Fangt mit Fibonacci an ({{deck-fibonacci}}), dem Standard in unseren Räumen, außer euer Team hat schon eine Skala, mit der es gern arbeitet. Die Zahlen rücken weiter auseinander, je größer die Arbeit wird, denn [eine 2 und eine 3 lassen sich leicht unterscheiden, eine 20 und eine 21 nicht](https://www.atlassian.com/agile/project-management/estimation).
 
 <!-- stage:cards -->
 
 ### Modifizierte Fibonacci
 
-Oben runder, für Sitzungen mit großen, frühen Ideen.
+Nach oben hin rundere Zahlen, für Sitzungen mit großen, noch unausgereiften Ideen.
 
 {{deck-modified-fibonacci}}
 
@@ -123,11 +123,11 @@ Jedes Kartenset hat außerdem ein ? für „Weiß ich noch nicht“ und eine Kaf
 
 ## Punkte, Stunden, Termine
 
-Ein Story Point sagt, wie groß eine Story neben einer anderen ist. Er deckt [Arbeitsmenge, Komplexität und Unbekanntes](https://www.mountaingoatsoftware.com/blog/what-are-story-points) ab. Eine neue Kollegin braucht für die gespeicherte Karte länger als Mara, und beide können sagen, dass sie größer ist als ein Login-Formular.
+Ein Story Point sagt, wie groß eine Story im Vergleich zu einer anderen ist. Er deckt [Arbeitsmenge, Komplexität und Unbekanntes](https://www.mountaingoatsoftware.com/blog/what-are-story-points) ab. Eine neue Kollegin braucht für die Story mit der gespeicherten Karte länger als Mara, und beide können sagen, dass sie größer ist als ein Login-Formular.
 
 Diese Tabelle ist ein Anfang. Ersetzt jede Zeile durch eine Story, die euer Team schon fertig hat.
 
-| Story Points | Was es meist heißt |
+| Story Points | Was das meist bedeutet |
 |-|-|
 | 1 | Schon oft gemacht, an einer Stelle |
 | 2 | Routine, mit ein paar Stellen mehr |
@@ -141,7 +141,7 @@ Diese Tabelle ist ein Anfang. Ersetzt jede Zeile durch eine Story, die euer Team
 
 Irgendwer fragt nach einem Termin. Zählt die offenen Punkte zusammen und teilt sie durch das, was das Team in den letzten Sprints geschafft hat. Der langsamste und der schnellste Sprint ergeben eine Spanne.
 
-Verträge und feste Starttermine [verlangen weiterhin Stunden](https://www.atlassian.com/agile/project-management/estimation). Eine feste Stundenzahl pro Punkt hilft dabei nicht: [Dann sind die Punkte kein Vergleich mehr](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker).
+Verträge und feste Starttermine [verlangen weiterhin Stunden](https://www.atlassian.com/agile/project-management/estimation). Eine feste Stundenzahl pro Punkt hilft dabei nicht: [Dann sind die Punkte kein relatives Maß mehr](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker).
 
 <!-- stage:dates -->
 
@@ -149,9 +149,9 @@ Gebt die Spanne als Antwort und aktualisiert sie nach jedem Sprint.
 
 ## Wenn es schiefgeht
 
-Acht Sätze aus Schätzrunden und was ihr tut, wenn ihr einen hört.
+Acht Sätze aus Schätzrunden und was ihr tut, wenn ihr einen davon hört.
 
-| Was du hörst | Was du tust |
+| Was ihr hört | Was ihr tut |
 |-|-|
 | „Das ist eine Fünf, oder?“ | Erst die Karten. Zahlen fallen nach dem Aufdecken. |
 | „Nehmen wir einfach den Durchschnitt.“ | Die niedrigste und die höchste Karte anhören, dann neu abstimmen. |
@@ -159,7 +159,7 @@ Acht Sätze aus Schätzrunden und was ihr tut, wenn ihr einen hört.
 | „Ich habe keine Ahnung, was das ist.“ | Heute weglassen. Der Product Owner klärt es zuerst. |
 | „Kann das nicht eine 3 sein?“ | Der Product Owner entscheidet, was gebaut wird. Wer es baut, entscheidet, wie groß es ist. |
 | „Wie viele Stunden sind denn eine 5?“ | Nenne eine fertige Story, die eine 5 war. |
-| „Das andere Team macht 40 Punkte.“ | Jedes Team hat seine eigene Skala. Vergleiche eure mit euren letzten Sprints. |
+| „Das andere Team macht 40 Punkte.“ | Jedes Team hat seine eigene Skala. Vergleicht eure Zahlen mit euren eigenen letzten Sprints. |
 | „Wir brauchen eine Zahl an jedem Ticket.“ | Schätzt, womit jemand planen will, und überspringt den Rest. |
 
 <!-- stage:phrases -->
@@ -228,6 +228,6 @@ Gelesen am 2026-12-22.
 - [Mountain Goat Software: What are story points?](https://www.mountaingoatsoftware.com/blog/what-are-story-points)
 - [The Scrum Guide (2020)](https://scrumguides.org/scrum-guide.html)
 - [Atlassian: Estimation and story points](https://www.atlassian.com/agile/project-management/estimation)
-- [Tversky and Kahneman: Judgment under Uncertainty (1974)](https://stanford.edu/~jlmcc/Presentations/tversky_kahneman_1974.pdf)
-- [Moløkken-Østvold, Haugen and Benestad: Using planning poker for combining expert estimates (2008)](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058)
+- [Tversky und Kahneman: Judgment under Uncertainty (1974)](https://stanford.edu/~jlmcc/Presentations/tversky_kahneman_1974.pdf)
+- [Moløkken-Østvold, Haugen und Benestad: Using planning poker for combining expert estimates (2008)](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058)
 - [Ron Jeffries: Story points revisited](https://ronjeffries.com/articles/019-01ff/story-points/Index.html)

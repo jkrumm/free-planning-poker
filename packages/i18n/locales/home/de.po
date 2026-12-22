@@ -52,7 +52,7 @@ msgstr "Unter /room/{free} gibt es keinen Raum."
 
 #: ../../apps/room/src/features/home/join-form.tsx
 msgid "Paste its link, or type its number or name."
-msgstr "Füge den Link ein oder tippe Nummer oder Namen."
+msgstr "Füge den Link ein oder gib die Nummer oder den Namen ein."
 
 #: ../../apps/room/src/features/home/join-form.tsx
 #: ../../apps/room/src/features/home/no-room.tsx
@@ -73,7 +73,7 @@ msgstr "Planung starten"
 
 #: ../../apps/room/src/features/home/room-tile.tsx
 msgid "More for {name}"
-msgstr "Mehr zu {name}"
+msgstr "Weitere Aktionen für {name}"
 
 #: ../../apps/room/src/features/home/switcher-list.tsx
 msgid "Start or join a room and it shows up here."

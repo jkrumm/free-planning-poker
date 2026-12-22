@@ -16,7 +16,7 @@ Eine große Streuung ist eine Information. Meist heißt sie, dass das Team versc
 
 ## Beispiel
 
-Vier Developer schätzen eine Änderung am Rechnungslayout und spielen 2, 3, 3 und 13. Die 13 weiß, dass Rechnungen auch von einem alten PDF-Dienst erzeugt werden. Die anderen wussten das nicht. Zwei Minuten Gespräch sind hier mehr wert als jede Zahl, und die nächste Runde zeigt 8, 8, 8 und 13.
+Vier Developer schätzen eine Änderung am Rechnungslayout und spielen 2, 3, 3 und 13. Wer die 13 gespielt hat, weiß, dass Rechnungen auch von einem alten PDF-Dienst erzeugt werden. Die anderen wussten das nicht. Zwei Minuten Gespräch sind hier mehr wert als jede Zahl, und die nächste Runde zeigt 8, 8, 8 und 13.
 
 ## Im Raum
 

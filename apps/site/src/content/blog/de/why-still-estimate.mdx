@@ -7,10 +7,10 @@ updated: 2026-12-22
 figure: voting
 questions:
   - question: 'Wird aus einer Schätzung nicht einfach eine Deadline?'
-    answer: 'Das kann passieren, und das ist der Schaden, den #NoEstimates benennt. Behaltet die Zahl im Team, addiert sie nie zu einem Termin und behandelt die Uneinigkeit als das Ergebnis.'
+    answer: 'Das kann passieren, und das ist der Schaden, den #NoEstimates benennt. Behaltet die Zahl im Team, rechnet daraus nie einen Termin hoch und behandelt die Uneinigkeit als das Ergebnis.'
   - question: 'Warum nicht stattdessen Tickets zählen?'
-    answer: 'Für einen Termin: zählt sie, die Studien oben fanden wenig Unterschied. Eine Zählung zeigt aber nicht, dass sich zwei Leute verschiedene Arbeit vorstellen, und dafür ist eine Runde da.'
-  - question: 'Und wenn die Stimme der Senior-Person den Raum beeinflusst?'
+    answer: 'Für einen Termin reicht Zählen, die Studien oben fanden wenig Unterschied. Eine Zählung zeigt aber nicht, dass sich zwei Leute verschiedene Arbeit vorstellen, und dafür ist eine Runde da.'
+  - question: 'Und wenn die Stimme der erfahrensten Person den Raum beeinflusst?'
     answer: 'Deshalb bleiben die Karten verdeckt. Alle legen sich fest, bevor jemand eine Zahl sieht, also kann die erste Stimme keinen Anker setzen.'
   - question: 'Braucht jede Story eine Runde?'
     answer: 'Nein. Arbeit, die du in ein, zwei Tagen erledigst, braucht keine. Steckt die fünf Minuten in eine Story, die niemand auf einen Blick einschätzen kann.'
@@ -33,7 +33,7 @@ export const barLabels = [
 ]
 
 <Lead>
-  Eine Schätzung ist das Gespräch wert, das sie erzwingt, nicht die Zahl, die sie ausgibt.
+  Eine Schätzung ist das Gespräch wert, das sie erzwingt, nicht die Zahl, die dabei herauskommt.
   #NoEstimates hat recht, dass eine Zahl, die zum Versprechen wird, schadet. Falsch ist, dass ein
   Team aufhören soll zu fragen, wer was sieht. Behaltet die billigste Variante: eine verdeckte
   Abstimmung pro Story, dann fünf Minuten auf die größte Streuung.
@@ -62,7 +62,7 @@ Auch der Scrum Guide verlangt keine Punkte. Er sagt nur, dass die Entwickler, di
 
 Das stärkste Argument gegen Runden: Little und Verhoef verglichen zwei Prognosen in {countVersusPoints.projects} agilen Projekten, eine aus fertigen Storys pro Iteration, eine aus Story Points. Die Prognosespanne aus Zählungen war das {fmt.number(countVersusPoints.ratio)}-Fache der Spanne aus Punkten, Zählen war also eine Spur besser, beide Spannen waren breit. Tawosi und Kollegen fanden, dass Punkte die Zeit in Bearbeitung nur lose abbilden: eine mittlere Korrelation von {fmt.number(correlation.spearman)} über {correlation.projects} Open-Source-Projekte. Willst du einen Termin, zähle fertige Storys und lass das Schätzen weg.
 
-Lies beide mit Vorsicht. Die erste blickte zurück und nutzte die Endsummen jedes Projekts, sie prüfte also keine Prognose, die vor dem Ende gemacht wurde. Die zweite misst verstrichene Zeit samt Warten, nicht den Aufwand. Keine fragt, was eine Runde mit dem Bild des Teams von der Arbeit macht. Ein Termin braucht eine Zählung. Ein gemeinsames Bild braucht ein Gespräch.
+Lies beide Studien mit Vorsicht. Die erste blickte zurück und nutzte die Endsummen jedes Projekts, sie prüfte also keine Prognose, die vor dem Ende gemacht wurde. Die zweite misst verstrichene Zeit samt Warten, nicht den Aufwand. Keine fragt, was eine Runde mit dem Bild des Teams von der Arbeit macht. Ein Termin braucht eine Zählung. Ein gemeinsames Bild braucht ein Gespräch.
 
 <SiteDataTable
   label="Zwei Studien hinter #NoEstimates"
@@ -90,7 +90,7 @@ Lies beide mit Vorsicht. Die erste blickte zurück und nutzte die Endsummen jede
 
 Eine laut ausgesprochene Zahl zieht die anderen zu sich. In einem Experiment von Jørgensen und Sjøberg schätzten {post.anchors.professionals} Fachleute dieselbe Spezifikation unter drei Bedingungen. Wer hörte, der Kunde erwarte 50 Stunden, lag im Median bei {fmt.number(lowAnchor)} Stunden. Ohne Hinweis waren es {fmt.number(noAnchor)}. Wer 1.000 Stunden hörte, lag bei {fmt.number(highAnchor)}. Alle sollten den Hinweis ignorieren. In einer Planning-Poker-Runde bleibt jede Karte verdeckt, bis alle liegen, die 3 einer Senior-Person liegt also nicht auf dem Tisch, um die 13 eines Neulings zu sich zu ziehen. Karten zu verdecken kostet keine zusätzliche Zeit.
 
-Reden allein nimmt die Verzerrung nicht. Die {post.anchors.teams.count} Studierendenteams von Mahnič und Hovelja wurden nach der Diskussion optimistischer. Moløkken-Østvold und Haugen fanden in einem realen Projekt das Gegenteil: Konsensschätzungen waren weniger optimistisch und genauer als eine mechanische Verrechnung der Zahlen derselben Leute. Behandle das Gespräch als das Produkt und den Durchschnitt als Nebenprodukt.
+Reden allein beseitigt die Verzerrung nicht. Die {post.anchors.teams.count} Studierendenteams von Mahnič und Hovelja wurden nach der Diskussion optimistischer. Moløkken-Østvold und Haugen fanden in einem realen Projekt das Gegenteil: gemeinsam vereinbarte Schätzungen waren weniger optimistisch und genauer als eine mechanische Verrechnung der Zahlen derselben Leute. Behandle das Gespräch als das Produkt und den Durchschnitt als Nebenprodukt.
 
 <Figure caption="Median-Schätzung in Stunden für dieselbe Spezifikation, je nach Hinweis, den die Fachleute bekamen und ignorieren sollten.">
   <ArticleBars
@@ -104,9 +104,9 @@ Reden allein nimmt die Verzerrung nicht. Die {post.anchors.teams.count} Studiere
 
 ## Fünf Minuten für die größte Streuung
 
-Stimmt pro Story einmal verdeckt ab und deckt gemeinsam auf. Gehen die Karten auseinander, sagen die niedrigste und die höchste Stimme, was sie sich vorstellen, dann wird noch einmal abgestimmt. Notiert, worum es beim Unterschied ging: Diese Notiz ist eure Refinement-Liste. Eine Streuung, die zwei Runden übersteht, ist eine Story zum Teilen, keine Zahl zum Streiten. Eine 3 neben einer 13 bei einer Story heißt oft, dass sich zwei Leute verschiedene Arbeit vorstellen. Erfahrt das jetzt, nicht am vierten Tag des Sprints.
+Stimmt pro Story einmal verdeckt ab und deckt gemeinsam auf. Gehen die Karten auseinander, sagen die niedrigste und die höchste Stimme, was sie sich vorstellen, dann wird noch einmal abgestimmt. Notiert, woran der Unterschied lag: Diese Notiz ist eure Refinement-Liste. Eine Streuung, die zwei Runden übersteht, ist eine Story zum Teilen, keine Zahl, über die man streitet. Eine 3 neben einer 13 bei einer Story heißt oft, dass sich zwei Leute verschiedene Arbeit vorstellen. Erfahrt das jetzt, nicht am vierten Tag des Sprints.
 
-Lasst die Runde bei Arbeit weg, die du in ein, zwei Tagen erledigst. Dort reicht Zählen. Behaltet die Zahl im Team und addiert sie nie zu einem Versprechen. [Öffne einen Raum](/room/new) mit der nächsten Story, die niemand auf einen Blick einschätzen kann.
+Lasst die Runde bei Arbeit weg, die du in ein, zwei Tagen erledigst. Dort reicht Zählen. Behaltet die Zahl im Team und macht daraus nie ein Versprechen. [Öffne einen Raum](/room/new) mit der nächsten Story, die niemand auf einen Blick einschätzen kann.
 
 <Figure caption="Eine uneinige Runde: Zuerst die niedrigste und die höchste Karte anhören.">
   <ArticleShot id="split" />

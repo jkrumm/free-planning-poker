@@ -10,7 +10,7 @@ guide: decks
 related: [story-points, t-shirt-sizing, fibonacci-sequence]
 ---
 
-Relative Schätzung bestimmt die Größe einer Arbeit, indem sie sie mit Arbeit vergleicht, die das Team schon kennt, statt vorherzusagen, wie viele Stunden sie dauert. Story Points und T-Shirt-Größen sind beide relativ: Ein M ist ein M, weil es klar größer als das S daneben und klar kleiner als das L ist.
+Relative Schätzung bestimmt die Größe einer Arbeit, indem man sie mit Arbeit vergleicht, die das Team schon kennt, statt vorherzusagen, wie viele Stunden sie dauert. Story Points und T-Shirt-Größen sind beide relativ: Ein M ist ein M, weil es klar größer als das S daneben und klar kleiner als das L ist.
 
 Stunden hängen davon ab, wer die Arbeit macht und wie die Woche läuft. Ein Vergleich hängt von beidem viel weniger ab. So kann sich ein Team schnell einigen und ehrlich antworten, ohne einen Termin zu versprechen. Für Budgets, Verträge und feste Launch-Termine behalten Stunden ihren Platz.
 
@@ -22,7 +22,7 @@ Die Referenz 5 ist der CSV-Import vom letzten Monat. Das neue Thema ist ein CSV-
 
 ## Im Raum
 
-Planning Poker ist relative Schätzung mit Karten, und der Raum bietet dafür mehrere Skalen. Jeder Karte ist intern eine Zahl zugeordnet, und die Statistik bringt eine T-Shirt-Runde und eine Fibonacci-Runde auf diese eine Skala. Der Abstand zwischen zwei Karten zählt in Positionen des Kartensets: Bei Fibonacci liegen 3 und 8 zwei Positionen auseinander, so wie S und L bei den T-Shirt-Größen.
+Planning Poker ist relative Schätzung mit Karten, und der Raum bietet dafür mehrere Skalen. Jeder Karte ist intern eine Zahl zugeordnet, und die Statistik bringt eine T-Shirt-Runde und eine Fibonacci-Runde auf diese eine Skala. Der Abstand zwischen zwei Karten wird in Positionen des Kartensets: Bei Fibonacci liegen 3 und 8 zwei Positionen auseinander, so wie S und L bei den T-Shirt-Größen.
 
 ## Quellen
 

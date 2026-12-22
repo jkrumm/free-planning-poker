@@ -1,79 +1,83 @@
 ---
-title: 'Wie lange sollte eine Planning-Poker-Runde dauern?'
-description: 'Was die gestoppten Runden auf Free Planning Poker über die Dauer einer Abstimmung zeigen, ein Zeitbudget zum Ausprobieren und wie du dein Team misst.'
+title: 'Wie lange dauert Planning Poker?'
+heading: 'Wie lange sollte eine Runde dauern?'
+description: 'Ein Zeitbudget zum Ausprobieren und wie du deine Runden misst.'
 published: 2026-12-09
-figure: agreement
 updated: 2026-12-22
+figure: agreement
 draft: false
 questions:
-  - question: 'Gibt es ein offizielles Zeitlimit für Planning Poker?'
-    answer: 'Nein. Der Scrum Guide gibt dem Sprint Planning als Ganzem eine Timebox und keine Zeit für das Schätzen einer einzelnen Story. Planning Poker selbst stammt nicht aus Scrum.'
-  - question: 'Wann sollte ein Team aufhören, über eine Story zu diskutieren?'
-    answer: 'Wenn die Antwort die Reihenfolge des Backlogs nicht mehr ändern würde. Sonst stimmt noch einmal ab und parkt die Story, wenn die Karten weiter auseinanderliegen.'
-  - question: 'Sollten wir einen Timer nutzen?'
-    answer: 'Nutze ihn, um eine Diskussion zu beenden, die nichts Neues mehr bringt, nicht, um zur Karte zu drängen. Ein Timer, der die eine Person abschneidet, die ein Risiko gesehen hat, kostet mehr, als er spart.'
-  - question: 'Wie lang sollte die ganze Sitzung sein?'
-    answer: 'Multipliziere die Storys mit deinen typischen Minuten pro Story und plane einen Puffer für die langen ein. Kommt mehr als eine Stunde heraus, buche eine zweite Sitzung.'
+  - question: Gibt es ein offizielles Zeitlimit für Planning Poker?
+    answer: 'Nein. Der Scrum Guide gibt dem Sprint Planning als Ganzem eine Timebox und legt keine Zeit für das Schätzen einer einzelnen Story fest. Planning Poker selbst stammt nicht aus Scrum.'
+  - question: Wann sollte ein Team aufhören, über eine Story zu diskutieren?
+    answer: 'Wenn die Antwort an der Reihenfolge im Backlog nichts mehr ändern würde. Sonst stimmt noch einmal ab und parkt die Story, wenn die Karten dann immer noch auseinanderliegen.'
+  - question: Sollten wir einen Timer nutzen?
+    answer: 'Nutze ihn, um eine Diskussion zu beenden, die nichts Neues mehr bringt, nicht, um jemanden zur Kartenwahl zu drängen. Ein Timer, der die eine Person abschneidet, die ein Risiko gesehen hat, kostet mehr, als er spart.'
+  - question: Wie lang sollte die ganze Sitzung sein?
+    answer: 'Multipliziert die Zahl der Storys mit euren üblichen Minuten pro Story und plant einen Puffer für die langen ein. Kommt dabei mehr als eine Stunde heraus, bucht einen zweiten Termin.'
 ---
 
 import { SiteDataTable } from 'basalt-ui/static'
 import ArticleBars from '../../../components/article-bars.astro'
 import ArticleShot from '../../../components/article-shot.astro'
-import { durationIn, figuresIn } from '../../../lib/guide-figures.ts'
+import { dataStrings } from '../../../strings.data.en.ts'
+import { duration, durationShares, figuresIn } from '../../../lib/guide-figures.ts'
 
-export const words = {
-  minutes: 'Min.',
-  seconds: 's',
-  bands: {
-    'under-30s': 'unter 30 Sekunden',
-    '30s-1m': '30 Sekunden bis 1 Minute',
-    '1m-2m': '1 bis 2 Minuten',
-    '2m-5m': '2 bis 5 Minuten',
-    '5m-15m': '5 bis 15 Minuten',
-    '15m-1h': '15 Minuten bis 1 Stunde',
-  },
+export const figures = figuresIn('de', { period: (from, to) => `${from} bis ${to}` })
+// The bands and their order are the English chart's (lib/guide-figures.ts); only the words are written here, by band id.
+export const bandLabels = {
+  'under-30s': 'unter 30 Sekunden',
+  '30s-1m': '30 Sekunden bis 1 Minute',
+  '1m-2m': '1 bis 2 Minuten',
+  '2m-5m': '2 bis 5 Minuten',
+  '5m-15m': '5 bis 15 Minuten',
+  '15m-1h': '15 Minuten bis 1 Stunde',
 }
-export const { duration, durationShares } = durationIn('de', words)
-export const { guidePeriod } = figuresIn('de', { period: (from, to) => `${from} bis ${to}` })
+export const bandIds = Object.keys(dataStrings.duration.bands)
+export const bars = durationShares.map((row, at) => ({
+  label: bandLabels[bandIds[at]],
+  value: row.share,
+  text: figures.percent(row.share),
+}))
 
 <Lead>
-  Die Hälfte unserer gestoppten Runden war nach {duration.median} aufgedeckt. Das ist die
-  Abstimmung, nicht die ganze Story. Plane zwei bis drei Minuten pro Story ein, Diskussion
-  eingerechnet, und parke eine Story, die fünf oder sechs überschreitet.
+  Die Hälfte unserer gemessenen Runden war nach höchstens {duration.median} aufgedeckt. Das ist die
+  Abstimmung, nicht die ganze Story. Plane pro Story zwei bis drei Minuten samt Diskussion ein und
+  parke eine Story, die fünf oder sechs Minuten überschreitet.
 </Lead>
 
 ## Was unsere Runden zeigen
 
-Gemessen wird vom Start einer Runde bis zum Aufdecken, über {duration.rounds} Runden auf Free
-Planning Poker vom {guidePeriod.text}. Ein Viertel dauerte höchstens {duration.p25}. Ein Viertel
-dauerte länger als {duration.p75}. Runden unter einer Sekunde oder über einer Stunde zählen nicht,
-denn ein offen gelassener Tisch ist keine Diskussion.
+Gemessen wird die Zeit vom Start einer Runde bis zum Aufdecken, über{' '}
+{duration.rounds.replace(',', '.')} Runden auf Free Planning Poker vom {figures.guidePeriod.text}. Ein
+Viertel dauerte höchstens {duration.p25}. Ein Viertel dauerte länger als {duration.p75}. Runden unter
+einer Sekunde oder über einer Stunde bleiben außen vor, denn ein offen gelassener Tisch ist keine
+Diskussion.
 
-<Figure caption={`Gestoppte Runden nach Dauer, ${guidePeriod.text}.`}>
-  <ArticleBars
-    rows={durationShares.map((row) => ({ label: row.label, value: row.share, text: row.text }))}
-  />
+<Figure caption={`Gemessene Runden nach Dauer, ${figures.guidePeriod.text}.`}>
+  <ArticleBars rows={bars} />
 </Figure>
 
-Die Streuung ist der Befund. Die meisten Abstimmungen sind schnell, und ein langer Schwanz enthält die
-Storys, die ein Gespräch ausgelöst haben, oder einen Tab, den niemand geschlossen hat. Ein Median sagt
-nicht, welche deiner Storys lang werden, nur, was normal ist. Die [Datenseite](/data) erklärt die
-Methode.
+Die Spanne ist der eigentliche Befund. Die meisten Abstimmungen gehen schnell, und am langen Ende
+stehen die Storys, die ein Gespräch ausgelöst haben, oder ein Tab, den niemand geschlossen hat. Ein
+Median kann nicht sagen, welche eurer Storys lange dauern wird, nur, was normal ist. Die Methode steht
+auf der [Datenseite](/data).
 
-Ein kurzer Median ist kein Grund, das Team zu hetzen. Eine schnelle Runde heißt, die Story war
-verstanden, bevor die Karten kamen, und dafür ist Refinement da. Eine lange heißt oft das Gegenteil:
-Jemand liest das Ticket zum ersten Mal, oder zwei Leute meinen mit demselben Satz Verschiedenes. Beides
-lässt sich vor der Sitzung billiger beheben als in ihr.
+Ein kurzer Median ist kein Grund, das Team zu hetzen. Eine schnelle Runde heißt, dass die Story schon
+verstanden war, bevor die Karten ins Spiel kamen, und genau dafür ist das Refinement da. Eine lange
+heißt oft das Gegenteil: Jemand liest das Ticket zum ersten Mal, oder zwei Leute meinen mit demselben
+Satz Verschiedenes. Beides lässt sich vor der Sitzung billiger klären als in ihr.
 
 ## Was andere sagen
 
-James Grenning beschrieb Planning Poker 2002, nach einem Meeting, in dem zwei erfahrene Leute stritten,
-während alle anderen dösten. Sein Papier setzt kein Zeitlimit und berichtet, dass die meisten
-Schätzungen „etwa eine Minute“ dauerten statt 10 bis 30 ([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)).
-Der [Scrum Guide](https://scrumguides.org/scrum-guide.html) gibt dem Sprint Planning als Ganzem eine Timebox und sagt nichts über
-eine einzelne Schätzung. Für das Refinement schlägt
-[Atlassian](https://www.atlassian.com/agile/scrum/backlog-refinement) eine strikte Timebox vor: zwei Stunden für die erste Sitzung und eine für jede
-weitere.
+James Grenning hat Planning Poker 2002 beschrieben, nach einem Meeting, in dem sich zwei erfahrene
+Leute stritten, während alle anderen dösten. Sein Artikel nennt kein Zeitlimit und berichtet, dass die
+meisten Schätzungen „etwa eine Minute“ brauchten statt 10 bis 30
+([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)). Der
+[Scrum Guide](https://scrumguides.org/scrum-guide.html) gibt dem Sprint Planning als Ganzem eine
+Timebox und sagt nichts über eine einzelne Schätzung. Für das Refinement schlägt
+[Atlassian](https://www.atlassian.com/agile/scrum/backlog-refinement) eine strikte Timebox vor: zwei
+Stunden für die erste Sitzung und eine für jede weitere.
 
 ## Ein Budget zum Ausprobieren
 
@@ -86,72 +90,79 @@ weitere.
   ]}
   rows={[
     { step: 'Der Product Owner stellt die Story vor', time: '1 Minute' },
-    { step: 'Fragen, dann wählen alle eine Karte', time: '1 Minute' },
-    { step: 'Aufdecken und entscheiden, wenn die Karten nah liegen', time: '30 Sekunden' },
-    { step: 'Sonst erklären Niedrigste und Höchste, dann neu abstimmen', time: '2 Minuten' },
+    { step: 'Rückfragen, dann wählt jede Person eine Karte', time: '1 Minute' },
+    {
+      step: 'Aufdecken und entscheiden, wenn die Karten nah beieinander liegen',
+      time: '30 Sekunden',
+    },
+    {
+      step: 'Sonst begründen die Personen mit der niedrigsten und der höchsten Karte ihre Wahl, dann wird neu abgestimmt',
+      time: '2 Minuten',
+    },
   ]}
 />
 
-Eine leichte Story braucht etwa zweieinhalb Minuten, eine umstrittene etwa viereinhalb. Nach einer
-dritten Abstimmung schreibt die offene Frage auf und nehmt die nächste Story. Für die Sitzung
-multipliziere: zwölf Storys zu je drei Minuten sind 36, buche also 45. Teile 40 Storys auf zwei
-Sitzungen auf.
+Eine einfache Story braucht so etwa zweieinhalb Minuten, eine umstrittene etwa viereinhalb. Nach der
+dritten Abstimmung schreibt die offene Frage auf und nehmt die nächste Story. Für die Sitzung rechnet
+ihr hoch: Zwölf Storys zu je drei Minuten sind 36, also bucht 45. Verteilt 40 Storys auf zwei
+Sitzungen.
 
-Nimm diese Zahlen als ersten Entwurf. Ersetze sie nach zwei Sitzungen durch deine eigenen: was eine
-Story vom ersten Satz des Product Owners bis zum entschiedenen Wert braucht.
+Nimm diese Zahlen als ersten Entwurf. Ersetze sie nach zwei Sitzungen durch deine eigenen: wie lange
+eine Story vom ersten Satz des Product Owners bis zum Endwert braucht.
 
 ## Wohin die Minuten gehen
 
-Die Kartenwahl dauert Sekunden, sobald die Story verstanden ist. Der Rest geht anderswo hin, und jede
-Ursache hat ihre eigene Abhilfe.
+Eine Karte zu wählen dauert Sekunden, sobald die Story verstanden ist. Die übrige Zeit geht für anderes
+drauf, und jede Ursache hat ihre eigene Abhilfe.
 
 <SiteDataTable
-  label="Warum eine Runde lang wird"
+  label="Warum eine Runde lange dauert"
   locale="de"
   columns={[
     { key: 'cause', label: 'Ursache', rowHeader: true, wrap: true },
     { key: 'fix', label: 'Abhilfe', wrap: true },
   ]}
   rows={[
-    { cause: 'Das Ticket wird zum ersten Mal gelesen', fix: 'Die Liste einen Tag vorher schicken' },
+    { cause: 'Alle lesen das Ticket zum ersten Mal', fix: 'Die Liste einen Tag vorher schicken' },
     {
       cause: 'Eine Frage, die niemand beantworten kann',
-      fix: 'Aufschreiben, überspringen, wiederholen',
+      fix: 'Aufschreiben, die Story überspringen, später wieder vornehmen',
     },
     {
       cause: 'Das Team entwirft die Lösung',
-      fix: 'Aufhören, sobald die Optionen benannt und bemessen sind',
+      fix: 'Aufhören, sobald die Optionen benannt und eingeschätzt sind',
     },
-    { cause: 'Die Story ist zu groß', fix: 'Teilen statt länger diskutieren' },
+    { cause: 'Die Story ist zu groß', fix: 'Aufteilen statt länger diskutieren' },
   ]}
 />
 
 ## Wozu ein Timer gut ist
 
-Ein Timer lässt jede Person eine Diskussion beenden, die nichts Neues mehr bringt, ohne unhöflich zu
-sein. Ein nützlicher Test, während er läuft: Würde die Antwort die Reihenfolge des Backlogs ändern?
-Ordnet der Product Owner die Story als 5 oder 8 gleich ein, muss das Team nicht klären, welche es ist.
-Für die Abstimmung taugt er wenig: Wer länger braucht, hat vielleicht ein Risiko gesehen. In Free
-Planning Poker ist der Rundentimer aus, 30, 60 oder 120 Sekunden. Läuft er ab, passiert nichts, außer
-das automatische Aufdecken ist an. Eine langsame Abstimmung braucht auch keinen Timer: Nach 20
-Sekunden, sobald jemand abgestimmt hat, nennt der Raum, wer fehlt, und du kannst diese Person
-anstupsen.
+Mit einem Timer kann jeder eine Diskussion beenden, die nichts Neues mehr bringt, ohne unhöflich zu
+sein. Ein nützlicher Test, während er läuft: Würde die Antwort die Reihenfolge im Backlog ändern? Wenn
+der Product Owner die Story als 5 genauso einreiht wie als 8, muss das Team nicht entscheiden, was
+davon es ist. Für die Abstimmung selbst taugt er wenig: Wer länger braucht, hat vielleicht ein Risiko
+gesehen. In Free Planning Poker ist der Runden-Timer aus oder steht auf 30, 60 oder 120 Sekunden. Läuft
+er ab, passiert nichts, außer das automatische Aufdecken ist an. Eine langsame Abstimmung braucht auch
+keinen Timer: Nach 20 Sekunden, sobald jemand abgestimmt hat, nennt der Raum, wer noch fehlt, und du
+kannst die Person anstupsen.
 
 <Figure caption="Der Timer beendet eine Diskussion, nicht das Nachdenken.">
   <ArticleShot id="voting" />
 </Figure>
 
-## Miss deine eigenen Runden
+## Miss selbst
 
-Die Auswertung des Raums zeigt die mittlere Zeit (Median) bis zum Aufdecken über die Runden, die der
-Raum gespielt hat. Die Zusammenfassung der Sitzung listet jedes Thema mit Rundenzahl und Dauer auf. Lies
-nach zwei oder drei Sitzungen die Beschreibungen der Storys, die die meisten Runden brauchten. Waren sie
-unklar, ändert, wie Tickets geschrieben werden, bevor ihr irgendetwas kürzt. Stoppt dann die nächste
-Sitzung und vergleicht ihren Median mit {duration.median}.
+Die Auswertung im Raum zeigt den Median der Zeit bis zum Aufdecken über die Runden, die in diesem Raum
+gespielt wurden. Die Zusammenfassung der Sitzung listet jedes Thema mit der Zahl seiner Runden und
+deren Dauer. Lies nach zwei oder drei Sitzungen die Beschreibungen der Storys, die die meisten Runden
+gebraucht haben. Waren sie unklar, verbessere erst, wie Tickets geschrieben werden, bevor du irgendwo
+kürzt. Dann miss deine nächste Sitzung und vergleiche ihren Median mit {duration.median}.
 
 ## Quellen
 
-Unsere Zahlen: Runden vom {guidePeriod.text}, siehe [die Datenseite](/data). Grenning gelesen am 2026-12-09, Atlassian und der Scrum Guide am 2026-12-22.
+Unsere Zahlen: Runden vom {figures.guidePeriod.text}, siehe [die Datenseite](/data). Grenning gelesen
+am 2026-12-09, Atlassian und der Scrum Guide am 2026-12-22.
 
 <SiteCallout tone="neutral">
   <ul>

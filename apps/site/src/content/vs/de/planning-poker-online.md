@@ -6,7 +6,7 @@ published: 2026-11-22
 updated: 2026-12-22
 draft: false
 checked: 2026-12-21
-verdict: "Mit Free Planning Poker arbeitet ihr ein langes Backlog kostenlos in einem Raum ab. Nimm Planning Poker Online, wenn deine Schätzungen über eine Integration in Linear oder Jira landen müssen oder du einen Raum mit mehr als 30 Spielern brauchst."
+verdict: "Mit Free Planning Poker arbeitest du ein langes Backlog kostenlos in einem Raum ab. Nimm Planning Poker Online, wenn deine Schätzungen über eine Integration in Linear oder Jira landen müssen oder du einen Raum mit mehr als 30 Spielern brauchst."
 tool:
   name: "Planning Poker Online"
   url: "https://planningpokeronline.com/"
@@ -51,7 +51,7 @@ facts:
     source: "https://planningpokeronline.com/pricing/"
     read: 2026-12-09
     ahead: us
-    ours: "Jede Runde bleibt bei ihrem Raum gespeichert. Die Auswertung des Raums zeigt Runden pro Sitzung, den Anteil mit Einigkeit und die typische Streuung."
+    ours: "Jede Runde bleibt im Raum gespeichert. Die Auswertung des Raums zeigt Runden pro Sitzung, den Anteil mit Einigkeit und die typische Streuung."
   - topic: "Integrationen"
     claim: "„Integrate natively with Linear, or with any other project management tool by importing a CSV or pasting from your clipboard.“ „For Jira, check out our dedicated plugin available on the Atlassian Marketplace.“"
     source: "https://planningpokeronline.com/pricing/"
@@ -88,15 +88,15 @@ facts:
     ours: "Wir setzen kein Cookie, und es läuft kein Tracker von Dritten."
 questions:
   - question: "Ist Planning Poker Online kostenlos?"
-    answer: "Der Tarif Basic kostet 0 $ und hat Grenzen: 9 Abstimmrunden und 5 abgestimmte Themen je Spiel, und Spiele bleiben sechs Wochen. Premium kostet 30 $ pro Moderator und Monat, Stand 2026-12-09."
+    answer: "Der Tarif Basic kostet 0 $ und hat Grenzen: 9 Abstimmrunden und 5 abgestimmte Themen je Spiel, und Spiele bleiben sechs Wochen erhalten. Premium kostet 30 $ pro Moderator und Monat, Stand 2026-12-09."
   - question: "Begrenzt Free Planning Poker Runden oder Themen?"
     answer: "Weder Runden noch Räume sind begrenzt. Ein Raum fasst 30 Spieler, und seine Themen-Warteschlange bis zu 200 Themen."
 ---
 
 ## Wo Planning Poker Online besser ist
 
-Es reicht bis in deinen Tracker. Linear ist nativ angebunden, und im Atlassian Marketplace gibt es ein Jira-Plugin. Free Planning Poker hat zum Start keine Tracker-Integration: Du fügst eine Liste ein oder lädst einen CSV-Export hoch und kopierst das Ergebnis heraus. Der kostenlose Tarif dort hat keine Spielergrenze, während unser Raum 30 Spieler fasst. Es zeigt Siegel für ISO 27001 und DSGVO, und wir haben kein Zertifikat.
+Planning Poker Online ist mit deinem Tracker verbunden. Linear ist nativ angebunden, und im Atlassian Marketplace gibt es ein Jira-Plugin. Free Planning Poker hat zum Start keine Tracker-Integration: Du fügst eine Liste ein oder lädst einen CSV-Export hoch und kopierst das Ergebnis heraus. Der kostenlose Tarif dort hat keine Spielergrenze, während unser Raum 30 Spieler fasst. Es zeigt Siegel für ISO 27001 und DSGVO, und wir haben kein Zertifikat.
 
 ## Wo Free Planning Poker besser ist
 
-Nichts geht zur Neige. Der kostenlose Tarif von Planning Poker Online endet bei 9 Abstimmrunden und 5 abgestimmten Themen je Spiel, und ein langes Backlog überschreitet beides schnell. Hier gibt es keine Grenze für Runden und keinen bezahlten Tarif, in den du wechseln müsstest. Der Verlauf ist dort eine Premium-Funktion; hier bleibt jede Runde gespeichert.
+Hier geht dir nichts aus. Der kostenlose Tarif von Planning Poker Online endet bei 9 Abstimmrunden und 5 abgestimmten Themen je Spiel, und ein langes Backlog überschreitet beides schnell. Hier gibt es keine Grenze für Runden und keinen bezahlten Tarif, in den du wechseln müsstest. Der Verlauf ist dort eine Premium-Funktion; hier bleibt jede Runde gespeichert.

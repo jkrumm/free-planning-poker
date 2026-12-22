@@ -7,7 +7,7 @@ questions:
   - question: "Braucht jemand ein Konto?"
     answer: "Nein. Link öffnen und einen Namen angeben, mehr ist nicht nötig."
   - question: "Wer leitet den Raum?"
-    answer: "Der Raum gehört niemandem. Jeder Platz kann aufdecken, den Wert entscheiden, Einstellungen ändern, einen Platz entfernen und den Raum sperren."
+    answer: "Der Raum gehört niemandem. Jede Person am Tisch kann aufdecken, den Wert entscheiden, Einstellungen ändern, andere entfernen und den Raum sperren."
   - question: "Wie viele Leute passen hinein?"
     answer: "30 Spieler und 20 Zuschauer."
 ---
@@ -22,11 +22,11 @@ Eine Runde Planning Poker hat fünf Schritte. Niemand braucht ein Konto.
 
 ## 2. Team einladen
 
-Solange du allein sitzt, steht der Einladungslink in der Mitte des Tisches. Danach findest du ihn hinter **Einladen** in der oberen Leiste. Wer den Link öffnet, gibt einen Namen an und nimmt Platz.
+Solange du allein am Tisch sitzt, steht der Einladungslink in der Mitte des Tisches. Danach findest du ihn hinter **Einladen** in der oberen Leiste. Wer den Link öffnet, gibt einen Namen an und nimmt Platz.
 
 <figure><img src="/docs/img/invite-your-team.webp" alt="Ein neuer Raum mit einem Spieler: In der Tischmitte steht Lade dein Team ein, darunter der Link mit dem Button Link teilen" width="660" height="720" loading="lazy" /></figure>
 
-Ein Raum hat Platz für 30 Spieler und 20 Zuschauer. Die 31. Person schaut als Zuschauer zu, bis ein Platz frei ist, und wählt dann unter **Personen** **Spieler werden**.
+Ein Raum hat Platz für 30 Spieler und 20 Zuschauer. Die 31. Person ist zunächst Zuschauer, bis ein Platz frei ist, und wählt dann unter **Personen** **Spieler werden**.
 
 ## 3. Abstimmen
 

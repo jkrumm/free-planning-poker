@@ -20,14 +20,14 @@ export const guideDe: GuideWords = {
   },
   hidden: {
     legend: 'Wie die Runde beginnt',
-    hidden: 'Niemand nannte eine Zahl',
-    said: 'Mara sagte 5',
+    hidden: 'Niemand hat eine Zahl genannt',
+    said: 'Mara hat „5“ gesagt',
     hiddenResult: 'Von 3 bis 13. Zwei haben etwas zu erklären.',
     saidResult: 'Von 5 bis 8. Es sieht aus, als wären sich alle einig.',
     note: 'Ein Beispiel mit erfundenen Stimmen.',
   },
   wheel: {
-    label: 'Median der Antworten nach zwei Zahlen auf dem Rad',
+    label: 'Mittlere Antwort (Median) je nach Zahl auf dem Glücksrad',
     stopped: 'Rad',
     answer: 'Median',
     note: 'Zwei Gruppen, zwei Zahlen auf dem Rad',

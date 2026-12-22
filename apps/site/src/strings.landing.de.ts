@@ -120,10 +120,10 @@ export const landingDe: LandingWords = {
   join: {
     heading: 'Bestehendem Raum beitreten',
     label: 'Link, Nummer oder Name',
-    hint: 'Füge einen Einladungslink ein oder tippe die sechsstellige Raumnummer oder den Raumnamen.',
+    hint: 'Füge einen Einladungslink ein oder gib die sechsstellige Raumnummer oder den Raumnamen ein.',
     submit: 'Beitreten',
     invalid:
-      'Das ist weder Raumlink noch Nummer noch Name. Prüfe die Eingabe und versuche es erneut.',
+      'Das ist weder ein Raum-Link noch eine Raumnummer oder ein Raumname. Prüfe die Eingabe und versuche es erneut.',
   },
   back: {
     heading: 'Zurück zu …',
@@ -139,7 +139,7 @@ export const landingDe: LandingWords = {
     nearNext: 'Entscheide dich für eine Karte oder stimme noch einmal ab.',
     split: 'Noch keine Einigkeit.',
     splitNext:
-      'Wer am niedrigsten und höchsten liegt, erklärt zuerst, dann stimmen alle noch einmal ab.',
+      'Wer am niedrigsten und am höchsten liegt, begründet zuerst die eigene Wahl, dann stimmen alle noch einmal ab.',
     noEstimate: 'In dieser Runde gibt es keine Schätzung.',
     talkNext: 'Sprecht darüber und stimmt noch einmal ab.',
   },
@@ -149,7 +149,7 @@ export const landingDe: LandingWords = {
     title: 'Alles drin',
     result: {
       title: 'Die Ergebniskarte',
-      text: 'Wer welche Karte gewählt hat, der Durchschnitt und wer zuerst erklären sollte.',
+      text: 'Wer welche Karte gewählt hat, der Durchschnitt und wer die eigene Karte zuerst begründen sollte.',
     },
     link: {
       title: 'Ein Einladungslink',
@@ -166,7 +166,7 @@ export const landingDe: LandingWords = {
     topics: {
       title: 'Themen sind optional',
       text: 'Eine Runde braucht kein Thema. Tippe eins ein oder füge eine Liste ein.',
-      items: ['Checkout-Wiederholungen', 'Rechnung als PDF', 'Unbenanntes Thema'],
+      items: ['Checkout-Wiederholungen', 'Rechnung als PDF', 'Thema ohne Titel'],
     },
     reactions: {
       title: 'Reaktionen',
@@ -180,7 +180,7 @@ export const landingDe: LandingWords = {
     },
     spectators: {
       title: 'Zuschauer',
-      text: 'Schau ohne Karte zu und stimm mit einem Klick mit.',
+      text: 'Schau ohne Karte zu und steig mit einem Klick in die Abstimmung ein.',
     },
     timer: {
       title: 'Timer und Auto-Aufdecken',
@@ -189,7 +189,7 @@ export const landingDe: LandingWords = {
     },
     languages: {
       title: 'Sechs Sprachen',
-      text: 'Der Raum folgt der Browsersprache jeder Person.',
+      text: 'Jede Person sieht den Raum in der Sprache ihres Browsers.',
     },
   },
   deck: {
@@ -206,7 +206,7 @@ export const landingDe: LandingWords = {
   },
   tickets: {
     title: 'Tickets aus deinem Tool übernehmen',
-    text: 'Füge Tickets ein oder importiere eine CSV aus Jira, Linear, Azure DevOps oder GitHub. Kopiere die Schätzungen zurück.',
+    text: 'Füge Tickets ein oder importiere eine CSV-Datei aus Jira, Linear, Azure DevOps oder GitHub. Kopiere die Schätzungen zurück.',
     from: 'Tickets aus',
     tools: ['Jira', 'Linear', 'Azure DevOps', 'GitHub'],
     in: {
@@ -231,7 +231,7 @@ export const landingDe: LandingWords = {
     },
     planned: {
       flag: 'Geplant',
-      text: 'Verbindungen zu Jira und Linear kommen nach dem Start.',
+      text: 'Die direkte Anbindung an Jira und Linear kommt nach dem Start.',
     },
   },
   open: {
@@ -273,7 +273,7 @@ export const landingDe: LandingWords = {
   },
   guide: {
     title: 'Leitfaden zum Planning Poker',
-    text: 'Wie eine Runde läuft, welches Kartenset passt und was tun, wenn die Stimmen auseinandergehen.',
+    text: 'Wie eine Runde läuft, welches Kartenset passt und was zu tun ist, wenn die Stimmen auseinandergehen.',
     link: { text: 'Leitfaden lesen', href: '/guide' },
     chapters: [
       {
@@ -296,7 +296,7 @@ export const landingDe: LandingWords = {
       {
         icon: 'mail',
         text: 'Schreib mir',
-        note: 'Das Kontaktformular, von mir beantwortet',
+        note: 'Kontaktformular, ich antworte selbst',
         href: '/contact',
       },
       {
@@ -339,11 +339,11 @@ export const landingDe: LandingWords = {
         seats: '10',
       },
       parabol: {
-        account: 'Anmeldung zum Start',
+        account: 'Zum Starten nötig',
         rounds: '10 Meetings im Monat',
         ads: 'Keine außerhalb von Meetings gesehen',
         cookies: 'Ja, Tracking durch Dritte',
-        seats: 'Unbegrenzte Nutzer je Team',
+        seats: 'Unbegrenzt viele Nutzer je Team',
       },
       planitpoker: {
         account: 'Optional',
@@ -362,7 +362,7 @@ export const landingDe: LandingWords = {
       'planningpoker-live': {
         account: 'Keines',
         rounds: '1 Credit je Raum',
-        ads: 'Bei Start-Credits',
+        ads: 'Während der Start-Credits',
         cookies: 'Ja, Google Analytics',
         seats: 'Unbegrenzt',
       },
@@ -390,7 +390,7 @@ export const landingDe: LandingWords = {
       'Sprintbericht als CSV exportieren',
       'Anmeldung mit einem Google-Konto',
     ],
-    topic: 'Checkout: Mit gespeicherter Karte zahlen',
+    topic: 'Checkout: mit gespeicherter Karte bezahlen',
     queue: ['Sprintbericht als CSV exportieren', 'Dunkelmodus für die Einstellungen'],
     topics: {
       result: 'Suche nach Kundennummer',

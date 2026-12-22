@@ -11,7 +11,7 @@ questions:
     answer: "Unter Personen, mit Raum verlassen."
 ---
 
-Der Zahnrad-Button öffnet die Einstellungen: das letzte Symbol rechts im Raum, oder drücke S. Auf dem Handy steht er im Menü unten rechts (die drei Punkte); während der Raum verbindet oder gesperrt ist, sitzt er in der oberen Leiste. Du kannst sie mitten in der Runde ändern.
+Der Zahnrad-Button öffnet die Einstellungen: das letzte Symbol rechts im Raum (oder drücke S). Auf dem Handy steht er im Menü unten rechts (die drei Punkte); während der Raum verbindet oder gesperrt ist, sitzt er in der oberen Leiste. Du kannst sie mitten in der Runde ändern.
 
 <figure><img src="/docs/img/settings.webp" alt="Die Einstellungen neben dem Tisch in drei Gruppen: dieser Raum mit Kartenset und automatischem Aufdecken, dein Profil mit deinem Namen, dieses Gerät mit Tönen" width="1280" height="800" loading="lazy" /></figure>
 
@@ -21,12 +21,12 @@ Die Einstellungen stehen in drei Gruppen. Jede beginnt mit dem, was du oft brauc
 
 | Einstellung | Auswahl |
 |-|-|
-| Kartenset | Fibonacci (Standard), modifizierte Fibonacci, T-Shirt-Größen, Zweierpotenzen, Früchte, Tiere oder dein eigener |
+| Kartenset | Fibonacci (Standard), modifizierte Fibonacci, T-Shirt-Größen, Zweierpotenzen, Früchte, Tiere oder dein eigenes |
 | Automatisch aufdecken, wenn alle abgestimmt haben | Standardmäßig aus; wartet 0, 1, 3, 5 oder 10 Sekunden |
 | Rundentimer | Aus, 30, 60 oder 120 Sekunden, ab der nächsten Runde |
 | Reaktionen | Ob Spieler Emojis werfen dürfen |
 
-Ein neues Kartenset gilt nur dann für die offene Runde, wenn noch keine Karte liegt; sonst steht in den Einstellungen unter dem Kartenset „Gilt ab der nächsten Runde.“.
+Ein neues Kartenset gilt nur dann für die offene Runde, wenn noch keine Karte liegt; sonst steht in den Einstellungen unter dem Kartenset „Gilt ab der nächsten Runde“.
 
 Jedes Kartenset hat außerdem `?` (ich kann das nicht schätzen) und die Pausenkarte.
 
@@ -43,5 +43,5 @@ Dein **Name** wird auf diesem Gerät gespeichert und an deinem Platz angezeigt.
 - **Ruhemodus:** keine Reaktionen, kein Konfetti, kein Ton und keine Bewegung.
 - **Vibration:** ein kurzes Vibrieren, wenn du deine Karte legst. Nicht auf dem iPhone.
 - **Hinweise bei Kommen und Gehen:** standardmäßig an; eine [Meldung, wenn jemand beitritt, geht oder entfernt wird](/docs/join-and-leave).
-- **Tastenkürzel:** standardmäßig an; aus tun einzelne Tasten wie `R` und `N` nichts. `Cmd K`, Eingabe und Esc bleiben.
+- **Tastenkürzel:** standardmäßig an; ausgeschaltet bewirken einzelne Tasten wie `R` und `N` nichts. `Cmd K`, Eingabe und Esc bleiben.
 - **Auf Standard zurücksetzen:** setzt Töne, Ruhemodus, Vibration, Hinweise und Tastenkürzel nach einer Rückfrage auf den Stand eines neuen Geräts. Die Einstellungen des Raums bleiben, wie sie sind.
