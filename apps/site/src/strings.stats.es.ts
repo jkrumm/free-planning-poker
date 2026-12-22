@@ -3,7 +3,7 @@ import type { StatsWords } from './strings.stats.en.ts'
 
 export const stats: StatsWords = {
   page: {
-    heading: 'Analytics',
+    heading: 'Analítica',
     description:
       'Cuánto se usa Free Planning Poker: votos, rondas y salas, de dónde llegan las visitas, cuánto coinciden los equipos y quién vuelve.',
     asOf: 'Datos del',
@@ -71,7 +71,7 @@ export const stats: StatsWords = {
       direct: 'Directo o desconocido',
       other: 'Otros',
     },
-    deviceNames: { desktop: 'Ordenador', mobile: 'Móvil', tablet: 'Tableta', other: 'Otros' },
+    deviceNames: { desktop: 'Escritorio', mobile: 'Móvil', tablet: 'Tableta', other: 'Otros' },
   },
   agreement: {
     text: 'Cuánto coinciden los equipos',
