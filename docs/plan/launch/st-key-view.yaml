@@ -1,0 +1,13 @@
+title: "fpp-api holds a view-only Umami key instead of an admin's"
+kind: chore
+seat: {role: lead, moveUp: true}
+repo: vps
+after: [st-key]
+facts:
+  why: "The key in common/umami answers /api/me as an admin. fpp-api is reached from the internet and only reads statistics."
+  what: "Umami's users and keys through its API, .env.tpl, apps/fpp/.env.tpl, apps/fpp/AGENTS.md."
+  change: "Create a user that may only view the website of Free Planning Poker, and its key. Store it with secrets-run put as op://vps/umami/READ_API_KEY and pass that one as UMAMI_API_KEY. No value in a file, a log or the Issue."
+  acceptance: |-
+    - From the running container: the website's statistics answer 200, and creating a report or reading /api/admin/users is refused. Quote the status codes.
+    - make check and make verify pass.
+  not: "The key in common/umami: agents and the owner keep using it."
