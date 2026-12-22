@@ -9,7 +9,7 @@ import { type FunctionComponent, type ReactNode, useEffect, useSyncExternalStore
  */
 const parts: (() => Promise<void>)[] = []
 
-// By the part's own fetch, or by the event of a chunk Vite announced (watchChunkFailures).
+// By the chunk's own loader (tracked), or by the event of a chunk Vite announced (watchChunkFailures).
 const failures = new Map<object, unknown>()
 const watchers = new Set<() => void>()
 const changed = () => {
@@ -27,7 +27,7 @@ const firstFailure = (): unknown => failures.values().next().value
  */
 export function watchChunkFailures(page: EventTarget): void {
   page.addEventListener('vite:preloadError', (event) => {
-    // By the error itself: a part that asked for the chunk takes the entry over, and drops it when a later try succeeds.
+    // By the error itself: the chunk's loader, if it has one, takes the entry over and drops it when a later try succeeds.
     const { payload } = event as Event & { readonly payload: object }
     failures.set(payload, payload)
     changed()
@@ -40,6 +40,28 @@ export const partFailure = firstFailure
 /** Why a part is missing, while one is. */
 export const usePartFailure = (): unknown => useSyncExternalStore(watch, firstFailure)
 
+/**
+ * A chunk's loader that owns its failure: a failed try is a missing part, and a later try that succeeds ends it. Every
+ * part that can be asked for again loads through one.
+ */
+export function tracked<Module>(load: () => Promise<Module>): () => Promise<Module> {
+  const self = {}
+  return async () => {
+    try {
+      const module = await load()
+      failures.delete(self)
+      changed()
+      return module
+    } catch (error) {
+      // Takes over the entry Vite's announcement made (watchChunkFailures).
+      failures.delete(error as object)
+      failures.set(self, error)
+      changed()
+      throw error
+    }
+  }
+}
+
 type PropsOf<Part> = Part extends (props: infer Props) => ReactNode ? Props : never
 
 export function deferred<
@@ -48,20 +70,17 @@ export function deferred<
 >(load: () => Promise<Module>, name: Name): (props: PropsOf<Module[Name]>) => ReactNode {
   let loaded: FunctionComponent<object> | undefined
   let loading: Promise<void> | undefined
-  const take = async (self: () => Promise<void>): Promise<void> => {
+  const chunk = tracked(load)
+  const take = async (): Promise<void> => {
     try {
-      loaded = (await load())[name] as unknown as FunctionComponent<object>
-      failures.delete(self)
+      loaded = (await chunk())[name] as unknown as FunctionComponent<object>
       changed()
-    } catch (error) {
+    } catch {
       // The next one to want it asks again.
       loading = undefined
-      failures.delete(error as object)
-      failures.set(self, error)
-      changed()
     }
   }
-  const fetchPart = (): Promise<void> => (loading ??= take(fetchPart))
+  const fetchPart = (): Promise<void> => (loading ??= take())
   const current = () => loaded
   parts.push(fetchPart)
   return function Deferred(props: PropsOf<Module[Name]>) {
