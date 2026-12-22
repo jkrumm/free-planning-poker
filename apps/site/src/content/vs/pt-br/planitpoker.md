@@ -16,6 +16,7 @@ facts:
     source: "https://planitpoker.com/pricing/"
     read: 2026-12-11
     ahead: us
+    difference: true
     column: seats
     ours: "30 jogadores por sala. Sem limite de salas ou de rodadas."
   - topic: "Preço do plano pago"

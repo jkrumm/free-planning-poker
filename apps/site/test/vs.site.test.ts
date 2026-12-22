@@ -62,7 +62,12 @@ describe('beta build', () => {
       const html = await readText(root, `vs/${page.id}.html`)
       expect(html.indexOf(`Checked on ${page.checked}`)).toBeGreaterThan(-1)
       expect(html.indexOf(`Checked on ${page.checked}`)).toBeLessThan(html.indexOf('<table'))
-      const rows = html.split('<tbody>')[1]?.split('</tbody>')[0]?.split('<tr>').slice(1) ?? []
+      const rows =
+        html
+          .split(/<tbody[^>]*>/)[1]
+          ?.split('</tbody>')[0]
+          ?.split(/<tr[\s>]/)
+          .slice(1) ?? []
       expect(rows).toHaveLength(page.sources.length)
       for (const row of rows) {
         expect(row).toMatch(/<time datetime="\d{4}-\d{2}-\d{2}">\d{4}-\d{2}-\d{2}<\/time>/)

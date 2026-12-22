@@ -133,11 +133,12 @@ export const strings = {
   },
   vs: {
     ourName: 'Free Planning Poker',
+    here: 'Here',
     toolSite: "{tool}'s own site",
     href: '/vs',
     indexTitle: 'Comparisons',
     indexDescription:
-      'Free Planning Poker next to the tools teams weigh it against: what each one says on its own pages, with the day it was read and a link to the page.',
+      'The tools teams weigh against this one: for each, one limit as its own page states it, with the day it was read and a link, next to ours.',
     checked: 'Checked on {day}',
     checkedNote:
       "Every fact about {tool} below was read on the day given, from {tool}'s own page, and each row links that page. The column for Free Planning Poker describes release 9.0.0.",

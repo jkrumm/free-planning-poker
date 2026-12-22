@@ -16,6 +16,7 @@ facts:
     source: "https://planningpokeronline.com/pricing/"
     read: 2026-12-11
     ahead: us
+    difference: true
     column: rounds
     ours: "Aucune limite de tours ni de salles."
   - topic: "Tickets par partie"

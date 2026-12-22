@@ -205,7 +205,7 @@ export type ParsedEntry = { data: Record<string, unknown>; body?: string }
 // What a translation keeps from its English source as it is: the links between entries, the pictures, the order and, for a
 // comparison, the tool and the day it was checked.
 const sharedFields = ['guide', 'related', 'figure', 'order', 'feature', 'tool', 'checked'] as const
-const factFields = ['source', 'read', 'ahead', 'column'] as const
+const factFields = ['source', 'read', 'ahead', 'column', 'difference'] as const
 
 /**
  * Where a translation has drifted from its English entry: empty when it has the same `published` date, the same

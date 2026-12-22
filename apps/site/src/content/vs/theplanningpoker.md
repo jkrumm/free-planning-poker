@@ -59,6 +59,7 @@ facts:
     source: "https://theplanningpoker.com/en"
     read: 2026-12-22
     ahead: us
+    difference: true
     ours: "Every round is kept with its room."
 questions:
   - question: "Is The Planning Poker free?"

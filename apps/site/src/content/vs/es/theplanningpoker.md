@@ -58,6 +58,7 @@ facts:
     source: "https://theplanningpoker.com/en"
     read: 2026-12-11
     ahead: us
+    difference: true
     ours: "Cada ronda se guarda con su sala."
 questions:
   - question: "¿The Planning Poker es gratis?"

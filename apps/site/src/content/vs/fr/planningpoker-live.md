@@ -16,6 +16,7 @@ facts:
     source: "https://planningpoker.live/pricing"
     read: 2026-12-11
     ahead: us
+    difference: true
     column: rounds
     ours: "Aucun crédit. Une salle ne coûte rien, et le nombre de salles ouvertes n’est pas limité."
   - topic: "Publicité"

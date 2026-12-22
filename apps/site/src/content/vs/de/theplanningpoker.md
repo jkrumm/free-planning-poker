@@ -59,6 +59,7 @@ facts:
     source: "https://theplanningpoker.com/en"
     read: 2026-12-11
     ahead: us
+    difference: true
     ours: "Jede Runde bleibt bei ihrem Raum gespeichert."
 questions:
   - question: "Ist The Planning Poker kostenlos?"

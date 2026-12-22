@@ -16,6 +16,7 @@ facts:
     source: "https://kollabe.com/pricing"
     read: 2026-12-11
     ahead: us
+    difference: true
     column: seats
     ours: "每个房间 30 名玩家。"
   - topic: "超过这个人数"

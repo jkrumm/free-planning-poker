@@ -17,6 +17,7 @@ facts:
     source: "https://planitpoker.com/pricing/"
     read: 2026-12-11
     ahead: us
+    difference: true
     column: seats
     ours: "30 Spieler je Raum. Keine Grenze für Räume oder Runden."
   - topic: "Preis des bezahlten Tarifs"

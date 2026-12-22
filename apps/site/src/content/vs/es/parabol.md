@@ -17,6 +17,7 @@ facts:
     source: "https://www.parabol.co/pricing/"
     read: 2026-12-11
     ahead: us
+    difference: true
     column: rounds
     ours: "Sin límite de salas, sesiones ni rondas, y sin límite de días que se conserva una sala."
   - topic: "Precio del plan de pago"

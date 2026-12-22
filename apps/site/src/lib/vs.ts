@@ -1,5 +1,5 @@
 import { strings } from '../strings.en.ts'
-import type { VsData } from './entry-schema.ts'
+import type { VsData, VsFact } from './entry-schema.ts'
 
 const isoDay = (date: Date) => date.toISOString().slice(0, 10)
 
@@ -7,6 +7,13 @@ const isoDay = (date: Date) => date.toISOString().slice(0, 10)
 export function sourceLabel(source: string): string {
   const url = new URL(source)
   return `${url.host}${url.pathname}`.replace(/\/$/, '')
+}
+
+/** The one fact the /vs index shows for a comparison; the schema wants exactly one marked. */
+export function differenceOf(data: VsData): VsFact {
+  const fact = data.facts.find((found) => found.difference)
+  if (fact === undefined) throw new Error(`no difference marked for ${data.tool.name}`)
+  return fact
 }
 
 /** The facts of a comparison as Markdown, for the page's twin: the same rows as the table, each with its day and source. */

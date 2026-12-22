@@ -18,6 +18,7 @@ facts:
     source: "https://www.parabol.co/pricing/"
     read: 2026-12-11
     ahead: us
+    difference: true
     column: rounds
     ours: "No cap on rooms, sessions or rounds, and no limit on the days a room is kept."
   - topic: "Price of the paid plan"

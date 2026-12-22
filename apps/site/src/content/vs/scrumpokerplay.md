@@ -46,6 +46,7 @@ facts:
     source: "https://scrumpokerplay.com/"
     read: 2026-12-22
     ahead: them
+    difference: true
     column: seats
     ours: "30 players per room."
   - topic: "Team chat"

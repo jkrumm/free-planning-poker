@@ -16,6 +16,7 @@ facts:
     source: "https://planningpokeronline.com/pricing/"
     read: 2026-12-11
     ahead: us
+    difference: true
     column: rounds
     ours: "Sem limite de rodadas ou de salas."
   - topic: "Issues por jogo"

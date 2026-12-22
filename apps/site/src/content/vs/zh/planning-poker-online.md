@@ -16,6 +16,7 @@ facts:
     source: "https://planningpokeronline.com/pricing/"
     read: 2026-12-11
     ahead: us
+    difference: true
     column: rounds
     ours: "轮数和房间都不设上限。"
   - topic: "每局事项数"

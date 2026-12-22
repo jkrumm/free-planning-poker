@@ -16,6 +16,7 @@ facts:
     source: "https://planningpoker.live/pricing"
     read: 2026-12-11
     ahead: us
+    difference: true
     column: rounds
     ours: "没有积分。开房间不花钱，开多少个都不限。"
   - topic: "广告"

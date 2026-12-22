@@ -71,11 +71,12 @@ export const article: ArticleWords = {
   },
   vs: {
     ourName: 'Free Planning Poker',
+    here: 'Hier',
     toolSite: 'Die eigene Website von {tool}',
     href: '/vs',
     indexTitle: 'Vergleiche',
     indexDescription:
-      'Free Planning Poker neben den Tools, mit denen Teams es vergleichen: was jedes auf seinen eigenen Seiten sagt, mit dem Tag, an dem es gelesen wurde, und einem Link zur Seite.',
+      'Die Tools, mit denen Teams uns vergleichen: je eine Grenze, wie die eigene Seite sie nennt, mit Lesedatum und Link, daneben unsere.',
     checked: 'Geprüft am {day}',
     checkedNote:
       'Alle folgenden Angaben zu {tool} wurden am genannten Tag auf der eigenen Seite von {tool} gelesen, und jede Zeile verlinkt diese Seite. Die Spalte zu Free Planning Poker beschreibt das Release 9.0.0.',
