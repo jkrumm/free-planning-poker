@@ -176,6 +176,7 @@ function CountdownRing({ left }: { readonly left: number }) {
 function SeatMenu({
   seat,
   name,
+  keys,
   playful,
   messages,
   onIntent,
@@ -183,11 +184,12 @@ function SeatMenu({
   readonly seat: SeatIndex
   readonly name: string
   readonly playful: boolean
+  readonly keys: ReturnType<ReturnType<typeof useRovingKeys>>
 }) {
   const { remove, react, reactions } = messages
   return (
     <Menu>
-      <MenuTrigger render={<Pressable className="w-full" aria-label={name} />} />
+      <MenuTrigger render={<Pressable className="w-full" aria-label={name} {...keys} />} />
       <MenuContent>
         {playful ? (
           <div className="grid grid-flow-col auto-cols-fr gap-1">
@@ -489,6 +491,13 @@ function Felt(
     unsent ?? mine?.label ?? null,
   )
   const reactionKeys = useRovingKeys(messages.reactions, null)
+  // The plates of the others are one row too, in the list's order.
+  const plateKeys = useRovingKeys(
+    view.seats
+      .filter((seat) => seat.index !== view.self && orderOf.has(seat.index))
+      .map((seat) => String(seat.index)),
+    null,
+  )
   const format = useMemo(() => createFormat({ locale: messages.locale }), [messages.locale])
   const decideId = useId()
   const words = messages.result
@@ -767,7 +776,7 @@ function Felt(
   }
 
   const seats = (
-    <ul className={styles.seats}>
+    <ul className={styles.seats} data-roving>
       {view.seats.map((seat) => {
         const vote = votes.get(seat.index)
         const status = seatStatus(view, seat).status
@@ -827,6 +836,7 @@ function Felt(
                     seat={seat.index}
                     name={seat.name}
                     playful={playful}
+                    keys={plateKeys(String(seat.index))}
                     messages={messages}
                     onIntent={onIntent}
                   />
