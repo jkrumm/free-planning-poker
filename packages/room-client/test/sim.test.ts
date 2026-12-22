@@ -7,9 +7,16 @@ import { describe, expect, test } from 'bun:test'
 import { PROFILES } from '@fpp/room-core/sim'
 import { project } from '@fpp/room-core/server'
 import { parseAccessCode } from '@fpp/room-core/types'
+import { currentRound } from '@fpp/room-core/view'
 import { startBots } from '../src/bots.ts'
 import { WAITS } from '../src/backoff.ts'
-import { createRoomClient, EFFECT_TTL_MS, type ClientPorts } from '../src/index.ts'
+import {
+  createRoomClient,
+  EFFECT_TTL_MS,
+  type ClientPorts,
+  type RoomClient,
+  type SocketLike,
+} from '../src/index.ts'
 import { ADDRESS, playBots, world } from './sim-harness.ts'
 import { memoryStorage } from '@fpp/test-kit/storage'
 
@@ -225,7 +232,12 @@ describe('a round through the runtime', () => {
       ada.send({ type: 'poker.vote', payload: { round, card: '5' } }),
       bo.send({ type: 'poker.vote', payload: { round, card: '8' } }),
     ])
-    expect(ada.state.getSnapshot().ownVote).toEqual({ round, card: '5', pending: true })
+    expect(ada.state.getSnapshot().ownVote).toEqual({
+      round,
+      card: '5',
+      pending: true,
+      unsent: false,
+    })
     await w.advance(1000)
     expect(await voted).toEqual([{ ok: true }, { ok: true }])
 
@@ -233,7 +245,12 @@ describe('a round through the runtime', () => {
     expect(hidden.state).toBe('voting')
     // oxlint-disable-next-line typescript/require-array-sort-compare -- labels sort as strings
     expect(hidden.votes.map((vote) => vote.card?.label ?? null).toSorted()).toEqual(['5', null])
-    expect(ada.state.getSnapshot().ownVote).toEqual({ round, card: '5', pending: false })
+    expect(ada.state.getSnapshot().ownVote).toEqual({
+      round,
+      card: '5',
+      pending: false,
+      unsent: false,
+    })
 
     const revealed = ada.send({ type: 'poker.reveal', payload: { round } })
     await w.advance(1000)
@@ -278,6 +295,108 @@ describe('a round through the runtime', () => {
     expect(view.activity.rounds[0]!.votes[0]).toMatchObject({ seat, card: { label: '3' } })
     expect(w.violations).toEqual([])
     ada.dispose()
+  })
+})
+
+/** A socket port whose line can be cut: from then on nothing crosses it, and only a loud cut tells the client. */
+function cuttable(ports: ClientPorts) {
+  const Socket = ports.WebSocket
+  let down = false
+  const open = new Set<SocketLike>()
+  const tapped = function (url: string): SocketLike {
+    if (down)
+      return {
+        onopen: null,
+        onmessage: null,
+        onclose: null,
+        onerror: null,
+        send: () => {},
+        close: () => {},
+      }
+    const socket = new Socket(url)
+    open.add(socket)
+    const send = socket.send.bind(socket)
+    let handle: SocketLike['onmessage'] = null
+    socket.send = (data) => (down ? undefined : send(data))
+    Object.defineProperty(socket, 'onmessage', {
+      get: () =>
+        handle === null ? null : (message: never) => (down ? undefined : handle?.(message)),
+      set: (run: typeof handle) => {
+        handle = run
+      },
+    })
+    return socket
+  }
+  return {
+    ports: { ...ports, WebSocket: tapped as unknown as typeof Socket },
+    cut: (loud: boolean) => {
+      down = true
+      if (loud) for (const socket of open) socket.onclose?.({ code: 1006 })
+      open.clear()
+    },
+    restore: () => {
+      down = false
+    },
+  }
+}
+
+/** How many cards a client shows on the table in the open round, its own one included unless it says it is unsent. */
+function countOf(client: RoomClient): number {
+  const { view, ownVote } = client.state.getSnapshot()
+  if (view === null) return 0
+  const { votes, id } = currentRound(view)
+  const held = votes.some((vote) => vote.seat === view.self)
+  return votes.length + (ownVote?.round === id && !ownVote.unsent && !held ? 1 : 0)
+}
+
+describe('a vote on a cut line', () => {
+  const SEEDS_CUT = 20
+  test(`${SEEDS_CUT} seeds: the voter counts no more cards than the others see for over 2 s`, async () => {
+    const STEP_MS = 50
+    let votesHeldBack = 0
+    for (let seed = 1; seed <= SEEDS_CUT; seed += 1) {
+      const w = world(seed, PROFILES.calm)
+      const line = cuttable(w.portsFor(0))
+      const ask = (ports: ClientPorts, name: string) =>
+        createRoomClient({
+          slug: ADDRESS,
+          profile: { name, avatar: name },
+          origin: 'http://sim.test',
+          ports,
+        })
+      const ada = ask(line.ports, 'Ada')
+      const bo = ask(w.portsFor(1), 'Bo')
+      const cy = ask(w.portsFor(2), 'Cy')
+      await w.advance(1000)
+      const round = bo.state.getSnapshot().view!.activity.current
+      void bo.send({ type: 'poker.vote', payload: { round, card: '5' } })
+      await w.advance(500)
+      expect(countOf(ada)).toBe(1)
+
+      line.cut(w.rng.int(0, 1) === 1)
+      if (w.rng.int(0, 1) === 1) w.signals[0]!.goOffline()
+      // The vote comes right after the cut or well into it, and some people try a second card.
+      const voteAt = w.rng.pick([0, 1000, 2500, 4000])
+      const again = w.rng.int(0, 1) === 1 ? voteAt + 1500 : null
+      let ahead = 0
+      for (let at = 0; at < 40_000; at += STEP_MS) {
+        if (at === voteAt) void ada.send({ type: 'poker.vote', payload: { round, card: '8' } })
+        if (at === again) void ada.send({ type: 'poker.vote', payload: { round, card: '3' } })
+        await w.advance(STEP_MS)
+        ahead = countOf(ada) > countOf(bo) ? ahead + STEP_MS : 0
+        if (ahead > 2000) throw new Error(`seed ${seed}: ahead for ${ahead} ms at ${at} ms`)
+      }
+      if (ada.state.getSnapshot().ownVote?.unsent === true) votesHeldBack += 1
+
+      line.restore()
+      w.signals[0]!.goOnline()
+      await w.advance(2000)
+      expect([countOf(ada), countOf(bo), countOf(cy)]).toEqual([2, 2, 2])
+      expect(ada.state.getSnapshot().ownVote).toMatchObject({ pending: false, unsent: false })
+      expect(w.check.violations).toEqual([])
+      for (const client of [ada, bo, cy]) client.dispose()
+    }
+    expect(votesHeldBack).toBe(SEEDS_CUT)
   })
 })
 

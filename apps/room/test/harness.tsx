@@ -78,18 +78,24 @@ export function createWorld(
       },
     },
   })
-  /** The open sockets' ends, and whether the way to the server is down. */
-  const line = { down: false, open: new Set<() => void>() }
+  /** The open sockets' ends by their device, and whether the way to the server is down: for everybody, or for one device. */
+  const line: { down: boolean | string; readonly open: Map<() => void, string> } = {
+    down: false,
+    open: new Map(),
+  }
   return {
     clock,
     net,
     line,
-    /** Loses every connection (close code 1006) and refuses new ones until `restore`. */
-    cut: () =>
+    /** Loses every connection (close code 1006), or one device's, and refuses new ones until `restore`. */
+    cut: (ip?: string) =>
       act(async () => {
-        line.down = true
-        for (const drop of line.open) drop()
-        line.open.clear()
+        line.down = ip ?? true
+        for (const [drop, device] of line.open) {
+          if (ip !== undefined && device !== ip) continue
+          line.open.delete(drop)
+          drop()
+        }
       }),
     restore: () => {
       line.down = false
@@ -118,8 +124,9 @@ export type World = ReturnType<typeof createWorld>
 function socketsOf(world: World, ip: string, opened: string[]): ClientPorts['WebSocket'] {
   return function (this: unknown, url: string) {
     opened.push(url)
-    const { socket, drop } = simSocket(world.net, { room: SIM_ROOM, ip, down: world.line.down })
-    world.line.open.add(drop)
+    const down = world.line.down === true || world.line.down === ip
+    const { socket, drop } = simSocket(world.net, { room: SIM_ROOM, ip, down })
+    world.line.open.set(drop, ip)
     return socket
   } as unknown as ClientPorts['WebSocket']
 }

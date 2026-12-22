@@ -109,6 +109,7 @@ export function fakeSockets() {
 
 export function signalsOf() {
   const online = new Set<() => void>()
+  const offline = new Set<() => void>()
   const visible = new Set<() => void>()
   const hidden = new Set<() => void>()
   return {
@@ -116,6 +117,10 @@ export function signalsOf() {
       onOnline: (listener: () => void) => {
         online.add(listener)
         return () => void online.delete(listener)
+      },
+      onOffline: (listener: () => void) => {
+        offline.add(listener)
+        return () => void offline.delete(listener)
       },
       onVisible: (listener: () => void) => {
         visible.add(listener)
@@ -127,6 +132,7 @@ export function signalsOf() {
       },
     },
     goOnline: () => online.forEach((listener) => listener()),
+    goOffline: () => offline.forEach((listener) => listener()),
     show: () => visible.forEach((listener) => listener()),
     hide: () => hidden.forEach((listener) => listener()),
   }
