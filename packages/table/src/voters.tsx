@@ -428,7 +428,7 @@ export const Spectators = memo(function Spectators({
 }) {
   return (
     <Card flush fill={false} data-testid="spectators">
-      <CardBand title={title} badge={{ label: count }} />
+      <CardBand title={title} headingLevel={2} badge={{ label: count }} />
       <Inset>
         <p className={styles.watching}>{names}</p>
       </Inset>

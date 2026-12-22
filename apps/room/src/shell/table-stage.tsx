@@ -22,6 +22,7 @@ import { besideOf, COLUMN_PX, useBoxSize } from './layout.ts'
 import { NO_FELT_STEPS, useDockSlot, useRoomContext } from './room-context.tsx'
 import { useFeatures } from './registry.ts'
 import { useKeyboardInUse } from './use-keyboard-in-use.ts'
+import { useShortcuts } from './use-shortcuts.ts'
 import { usePoke } from './use-poke.ts'
 import { useRoomClock } from './use-room-clock.ts'
 
@@ -48,6 +49,7 @@ export function useTable(): Shared | null {
   const now = useRoomClock(stageClockCounts(round) ? TICK_MS : null)
   // The hand's cards show their keys only to a person who is using the keyboard.
   const keyboard = useKeyboardInUse()
+  const shortcuts = useShortcuts()
   // Nothing sounds right after the person's own welcome: what the view brings then is not news. On the room's clock.
   const quietUntil =
     state.welcomedAt === null ? null : state.welcomedAt + NOTICE_QUIET_MS + state.clockOffset
@@ -76,7 +78,7 @@ export function useTable(): Shared | null {
     docked: true,
     before: room.roundBefore,
     unsent: unsentCard(view, state.ownVote),
-    ...(keyboard && round !== null ? { keyHints: tableKeyHints(round.deck) } : {}),
+    ...(shortcuts && keyboard && round !== null ? { keyHints: tableKeyHints(round.deck) } : {}),
     ...(quietUntil === null ? {} : { quietUntil }),
     ...(Center === undefined ? {} : { center: <Center /> }),
   }

@@ -442,7 +442,8 @@ describe('a table split into parts', () => {
   test('the card draws the result and who watches, and no seat, no hand and no step', () => {
     for (const scenario of ['9-voting', '9-split-reveal']) {
       const card = part(scenario, 'card')
-      expect(card.querySelector('section')).not.toBeNull()
+      // One region: the scroll area the card stands in.
+      expect(card.querySelectorAll('[role="region"][data-slot="scroll-area"]')).toHaveLength(1)
       expect(card.querySelector('li[data-seat]')).toBeNull()
       expect(card.querySelector('[data-testid="deck"]')).toBeNull()
       expect(decides(card)).toHaveLength(0)

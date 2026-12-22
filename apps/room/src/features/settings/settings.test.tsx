@@ -41,7 +41,15 @@ describe('the settings', () => {
     const often = ['setting-deck', 'auto-reveal', 'profile-name', 'pref-sound']
     const rarely = {
       room: ['setting-countdown', 'setting-timer', 'setting-reactions', 'lock-typed', 'book-name'],
-      device: ['theme', 'language', 'pref-calm', 'pref-haptics', 'pref-notices', 'pref-reset'],
+      device: [
+        'theme',
+        'language',
+        'pref-calm',
+        'pref-haptics',
+        'pref-notices',
+        'pref-shortcuts',
+        'pref-reset',
+      ],
     }
     expect(drawn(often)).toEqual(often)
     expect(drawn([...rarely.room, ...rarely.device])).toEqual([])
@@ -94,7 +102,14 @@ describe('the settings', () => {
       [...document.querySelectorAll('[data-testid^="pref-"]')].map((el) =>
         el.getAttribute('data-testid'),
       ),
-    ).toEqual(['pref-sound', 'pref-calm', 'pref-haptics', 'pref-notices', 'pref-reset'])
+    ).toEqual([
+      'pref-sound',
+      'pref-calm',
+      'pref-haptics',
+      'pref-notices',
+      'pref-shortcuts',
+      'pref-reset',
+    ])
     await ann.click(shown('pref-sound'))
     await ann.click(shown('pref-haptics'))
     expect(received()).toEqual({
@@ -114,7 +129,7 @@ describe('the settings', () => {
     await ann.unmount()
   })
 
-  test("Reset to defaults restores this device's four preferences after a confirmation, and leaves the room alone", async () => {
+  test("Reset to defaults restores this device's preferences after a confirmation, and leaves the room alone", async () => {
     const world = createWorld()
     const ann = await openSeat(world, {
       path: `/room/${ADDRESS}`,

@@ -62,3 +62,5 @@ Der Raum kann einen Timer von 30, 60 oder 120 Sekunden laufen lassen. Er gilt ab
 | `\` | Seitenleiste schließen |
 | `W` | Zwischen Spieler und Zuschauer wechseln |
 | `?` | Die Tastenliste anzeigen |
+
+Auf deinem eigenen Gerät kannst du die einzelnen Tasten abschalten: **Einstellungen**, **Dieses Gerät**, **Tastenkürzel**. `Cmd K`, Eingabe und Esc bleiben.

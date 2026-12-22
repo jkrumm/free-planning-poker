@@ -59,6 +59,8 @@ export type FeatureCommand = {
   readonly id: string
   readonly label: MessageDescriptor
   readonly chord?: string
+  /** The entry only names keys the feature binds itself (`RoomFeature.keys`), so it goes when single keys are off. */
+  readonly keysOnly?: boolean
   readonly run: (room: RoomContextValue) => void
 }
 

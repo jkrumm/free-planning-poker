@@ -250,6 +250,7 @@ export function ResultPanel({
       <div>
         <DataPanel
           title={full ? words.title : words.votes}
+          headingLevel={2}
           actions={actions}
           subtitle={elapsed === null ? messages.round(roundNo) : [messages.round(roundNo), elapsed]}
           footer={footer}

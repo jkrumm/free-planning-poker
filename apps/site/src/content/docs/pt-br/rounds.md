@@ -62,3 +62,5 @@ A sala pode usar um cronômetro de 30, 60 ou 120 segundos. Ele vale a partir da 
 | `\` | Fechar o painel |
 | `W` | Alternar entre jogador e espectador |
 | `?` | Mostrar a lista de teclas |
+
+No seu dispositivo, você pode desligar as teclas isoladas: **Configurações**, **Este dispositivo**, **Atalhos de teclado**. `Cmd K`, Enter e Esc continuam.

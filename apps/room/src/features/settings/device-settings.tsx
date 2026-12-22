@@ -33,8 +33,8 @@ export function DeviceMoreSettings() {
   const { t } = useLingui()
   const [asking, setAsking] = useState(false)
   const reset = () => {
-    const { sound, haptics, notices } = DEFAULT_PREFS
-    writePrefs(store, { sound, calm: DEFAULT_PREFS.calm, haptics, notices })
+    const { sound, haptics, notices, shortcuts } = DEFAULT_PREFS
+    writePrefs(store, { sound, calm: DEFAULT_PREFS.calm, haptics, notices, shortcuts })
     setAsking(false)
   }
   return (
@@ -62,10 +62,18 @@ export function DeviceMoreSettings() {
       >
         {(bind) => <Switch {...bind} data-testid="pref-notices" />}
       </FormField>
+      <FormField
+        layout="row"
+        label={t`Keyboard shortcuts`}
+        description={t`Single keys such as R and N. Cmd+K, Enter and Escape always work.`}
+        control={prefField(store, 'shortcuts')}
+      >
+        {(bind) => <Switch {...bind} data-testid="pref-shortcuts" />}
+      </FormField>
       {asking ? (
         <div className="flex flex-col gap-2">
           <p className="text-muted-foreground" data-testid="pref-reset-ask">
-            {t`Reset sound, calm mode, vibration and notices? The room's settings stay.`}
+            {t`Reset this device's settings to their defaults? The room's settings stay.`}
           </p>
           <div className="flex gap-2">
             <Button variant="danger" data-testid="pref-reset-confirm" onClick={reset}>

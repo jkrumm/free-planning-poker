@@ -70,7 +70,7 @@ describe('the result card beside a felt', () => {
     const sheet = readFileSync(join(import.meta.dir, 'panel.module.css'), 'utf8')
     const read = [...new Set([...sheet.matchAll(/var\((--m-[a-z]+)\)/g)].map(([, name]) => name!))]
     expect(read.length).toBeGreaterThan(0)
-    const box = host.querySelector<HTMLElement>('section')!
+    const box = host.querySelector<HTMLElement>('[class*="beside"]')!
     expect(read.filter((name) => box.style.getPropertyValue(name) === '')).toEqual([])
   })
 

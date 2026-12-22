@@ -62,3 +62,5 @@ La sala puede usar un temporizador de 30, 60 o 120 segundos. Se aplica desde la 
 | `\` | Cerrar el panel |
 | `W` | Cambiar entre jugador y espectador |
 | `?` | Mostrar la lista de teclas |
+
+En tu propio dispositivo puedes desactivar las teclas sueltas: **Ajustes**, **Este dispositivo**, **Atajos de teclado**. `Cmd K`, Intro y Esc siguen funcionando.

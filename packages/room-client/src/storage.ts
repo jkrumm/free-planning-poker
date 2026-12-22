@@ -43,6 +43,8 @@ export type Prefs = {
   readonly panel: string | null
   /** A toast when somebody joins, leaves or is removed. */
   readonly notices: boolean
+  /** The single-character keys of the room; off, only Cmd+K, Enter, Escape and chords with a modifier work. */
+  readonly shortcuts: boolean
 }
 
 /** What a new device starts with: sound is on, as in v1; the page can only play it after the person's first tap. */
@@ -54,6 +56,7 @@ export const DEFAULT_PREFS: Prefs = {
   language: null,
   panel: null,
   notices: true,
+  shortcuts: true,
 }
 
 export type RecentRoom = {
@@ -128,6 +131,7 @@ const parsePrefs = (raw: Raw): Prefs => ({
   language: typeof raw['language'] === 'string' ? raw['language'] : null,
   panel: typeof raw['panel'] === 'string' ? raw['panel'] : null,
   notices: typeof raw['notices'] === 'boolean' ? raw['notices'] : DEFAULT_PREFS.notices,
+  shortcuts: typeof raw['shortcuts'] === 'boolean' ? raw['shortcuts'] : DEFAULT_PREFS.shortcuts,
 })
 
 const parseRecentRoom = (raw: unknown): RecentRoom | undefined => {

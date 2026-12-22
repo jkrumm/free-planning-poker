@@ -743,6 +743,10 @@ msgstr "La salle n’a pas pu être créée. Vérifiez votre connexion et réess
 msgid "Loading this page."
 msgstr "Chargement de la page."
 
+#: ../../apps/room/src/shell/phone-frame.tsx
+msgid "Your controls"
+msgstr "Vos commandes"
+
 #: ../../apps/room/src/shell/status-screens.tsx
 msgid "Connection lost"
 msgstr "Connexion perdue"

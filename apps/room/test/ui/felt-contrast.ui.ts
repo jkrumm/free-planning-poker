@@ -12,9 +12,9 @@ const roundState = (name: string) =>
   STATES.find((item) => item.feature === 'round' && item.name === name)!
 
 const WORDS = [
-  { name: 'the progress line', state: 'voting-9', on: '[data-testid=stage] [data-felt-progress]' },
+  { name: 'the progress line', state: 'voting-9', on: '[data-testid=stage] [data-progress]' },
   { name: 'Reset', state: 'voting-9', on: '[data-testid=centre-reset]' },
-  { name: 'the average', state: 'revealed', on: '[data-testid=stage] [data-felt-figures]' },
+  { name: 'the average', state: 'revealed', on: '[data-testid=stage] [data-figures]' },
 ] as const
 
 async function contrastOf(page: Page, words: Locator) {

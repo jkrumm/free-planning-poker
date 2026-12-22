@@ -192,8 +192,8 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `setting-timer` | select: the round timer |
 | `setting-reactions` | switch: reactions for everyone |
 | `profile-name`, `profile-name-save` | field and button: your name, kept on this device and shown at your seat |
-| `pref-sound`, `pref-calm`, `pref-haptics`, `pref-notices` | switches: sound, calm mode, vibration, join and leave notices |
-| `pref-reset` | button: ask to set this device's four preferences back to their defaults |
+| `pref-sound`, `pref-calm`, `pref-haptics`, `pref-notices`, `pref-shortcuts` | switches: sound, calm mode, vibration, join and leave notices, single-key shortcuts |
+| `pref-reset` | button: ask to set this device's preferences back to their defaults |
 | `pref-reset-ask`, `pref-reset-confirm`, `pref-reset-cancel` | the question, and its two buttons |
 | **Inviting** | |
 | `invite` | button in the bar: copies the invite link and opens the panel |

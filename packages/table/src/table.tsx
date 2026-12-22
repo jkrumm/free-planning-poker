@@ -41,6 +41,7 @@ import type { TableMessages, TableProps } from './contract.ts'
 import { Back, Face, cardVars } from './card.tsx'
 import { Celebration } from './celebration.tsx'
 import { useFeel } from './feel.ts'
+import { useHandKeys } from './hand-keys.ts'
 import { dockRow, handCountsOf, layoutOf, playfulOf, type Point, type TextStep } from './layout.ts'
 import { useMarks, type Marks } from './memory.ts'
 import { DELAY, lineAt, motionVars, type Vars } from './motion.ts'
@@ -362,8 +363,9 @@ function Beside(props: TableProps & { readonly round: RoundView; readonly turnin
       : format.duration(Math.max(0, (round.revealedAt ?? now) - round.startedAt))
   const width = expanded ? Math.min(640, size.width * 2) : size.width
   const roles = motionVars(preferences.reducedMotion)
+  // One region, the scroll area, which takes the focus where the card is taller than the box.
   return (
-    <section
+    <div
       className={cx(styles.alone, styles.beside)}
       style={
         {
@@ -374,7 +376,6 @@ function Beside(props: TableProps & { readonly round: RoundView; readonly turnin
           '--h': px(size.height),
         } as Vars
       }
-      aria-label={words?.title ?? messages.table}
     >
       <ScrollArea className="max-h-full" fit="wrap" aria-label={words?.title ?? messages.table}>
         <div className={styles.side}>
@@ -398,7 +399,7 @@ function Beside(props: TableProps & { readonly round: RoundView; readonly turnin
           <Watching messages={messages} format={format} names={watchers.map((seat) => seat.name)} />
         </div>
       </ScrollArea>
-    </section>
+    </div>
   )
 }
 
@@ -483,6 +484,10 @@ function Felt(
   const { ring, orderOf, watchers } = seating(view)
   const hand: readonly Card[] = [...round.deck.cards, ...SPECIAL_CARDS]
   const handShown = !revealed && me?.role === 'player'
+  const handKeys = useHandKeys(
+    hand.map((card) => card.label),
+    unsent ?? mine?.label ?? null,
+  )
   const format = useMemo(() => createFormat({ locale: messages.locale }), [messages.locale])
   const decideId = useId()
   const words = messages.result
@@ -873,7 +878,9 @@ function Felt(
           ) : consensus && result.outcome !== null ? (
             <span className={styles.outcome}>{messages.outcome(result.outcome)}</span>
           ) : result.average === null ? null : (
-            <span className={styles.figures}>{messages.average(figure(result.average))}</span>
+            <span className={styles.figures} data-figures>
+              {messages.average(figure(result.average))}
+            </span>
           )}
         </p>
       </>
@@ -1088,6 +1095,7 @@ function Felt(
                 className="w-full rounded-ctrl"
                 data-testid="card"
                 data-card={card.label}
+                {...handKeys(card.label)}
                 aria-pressed={selected}
                 aria-label={messages.voteFor({ card, selected })}
                 onClick={() => onIntent(selected ? { type: 'clear' } : { type: 'vote', card })}

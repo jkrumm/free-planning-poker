@@ -62,3 +62,5 @@ The room can run a timer of 30, 60 or 120 seconds. It applies from the next roun
 | `\` | Close the panel |
 | `W` | Switch between player and spectator |
 | `?` | Show the list of keys |
+
+On your own device you can switch the single keys off: **Settings**, **This device**, **Keyboard shortcuts**. `Cmd K`, Enter and Esc stay.

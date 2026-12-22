@@ -367,7 +367,7 @@ function Group(props: { readonly id: SettingsGroup; readonly parts: readonly Par
   if (own.length === 0) return null
   return (
     <Card>
-      <CardBand title={i18n._(group.title)} />
+      <CardBand title={i18n._(group.title)} headingLevel={2} />
       <div className="flex flex-col gap-3 px-4 pb-4">
         {group.hint === undefined ? null : (
           <p className="text-sm text-muted-foreground">{i18n._(group.hint)}</p>
