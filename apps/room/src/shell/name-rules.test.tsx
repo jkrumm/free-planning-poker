@@ -6,6 +6,7 @@ import { unfoldSettings } from '../../test/unfold.ts'
 registerDom()
 const { ADDRESS, createWorld, openSeat } = await import('../../test/harness.tsx')
 const { anywhere } = await import('../../test/helpers.ts')
+type World = ReturnType<typeof createWorld>
 
 beforeAll(registerDom)
 afterAll(unregisterDom)
@@ -16,6 +17,19 @@ const CONTROL = 'Ann\u0007'
 const TOO_LONG = 'A'.repeat(25)
 
 const rule = () => document.querySelector<HTMLElement>('[data-testid="name-rule"]')
+
+/** Lets the room deliver until the seat list shows `names`: the first render follows the join, not the submit. Simulated time only, no sleep. */
+const untilSeatNames = async (
+  world: World,
+  seat: { allById: (id: string) => HTMLElement[] },
+  names: string[],
+) => {
+  for (let step = 0; step < 50; step++) {
+    const shown = seat.allById('seat-name').map((name) => name.textContent)
+    if (shown.join('|') === names.join('|')) return
+    await world.advance(100)
+  }
+}
 
 describe('names in the forms (docs/v9/evidence/room-verdict-2.md, Name rules)', () => {
   test.each([
@@ -42,6 +56,7 @@ describe('names in the forms (docs/v9/evidence/room-verdict-2.md, Name rules)', 
     await ann.type(ann.byId('name-input'), '  ann   lee ')
     expect(rule()).toBeNull()
     await ann.submit(ann.byId('join-room'))
+    await untilSeatNames(world, ann, ['Ann lee'])
     expect(ann.byId('status').dataset['status']).toBe('live')
     expect(ann.allById('seat-name').map((name) => name.textContent)).toEqual(['Ann lee'])
     expect(ann.env.store.profile.get()?.name).toBe('Ann lee')
