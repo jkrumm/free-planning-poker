@@ -15,6 +15,7 @@ import Base from '../../layouts/base.astro'
 import ComparisonTable from '../../components/comparison-table.astro'
 import Questions from '../../components/schema/questions.astro'
 import type { GlossaryData, VsData } from '../../lib/entry-schema.ts'
+import { breadcrumbs } from '../../lib/breadcrumbs.ts'
 import { linkedPillar } from '../../lib/entries.ts'
 import { guideClusters } from '../../lib/entry-schema.ts'
 import { figureCover } from '../../lib/figures.ts'
@@ -91,6 +92,15 @@ const vsPosts: SitePost[] =
 const vs = section === 'vs' && entry ? (entry.data as VsData) : undefined
 // A comparison is mostly its table, which is frontmatter: its cells are read too.
 const relatedList = vs && entry ? await relatedPosts({ section: 'vs', id: entry.id, tool: vs.tool }, locale, strings) : undefined
+// A term leads up to the glossary; the same trail as the page's BreadcrumbList.
+const trail =
+  section === 'glossary' && entry
+    ? breadcrumbs(Astro.url.pathname, entry.data.title, strings, locale).map((crumb, index, all) => ({
+        label: crumb.name,
+        href: crumb.path,
+        current: index === all.length - 1,
+      }))
+    : undefined
 const readBody = [entry?.body ?? '', ...(vs?.facts.flatMap((fact) => [fact.claim, fact.ours]) ?? [])].join(' ')
 ---
 
@@ -121,7 +131,8 @@ const readBody = [entry?.body ?? '', ...(vs?.facts.flatMap((fact) => [fact.claim
         body={readBody}
         headings={rendered.headings}
         section={section}
-        action
+        action={section === 'glossary' ? 'end' : true}
+        breadcrumb={trail}
         figure={entry.data.figure}
         related={relatedList}
       >

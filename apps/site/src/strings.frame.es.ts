@@ -35,6 +35,7 @@ export const article: ArticleWords = {
     vsHeading: 'Free Planning Poker en comparación',
     action: 'Abre una sala, envía el enlace y vota.',
     readNext: 'Sigue leyendo',
+    breadcrumb: 'Ruta de navegación',
     figures: {
       split: 'Una ronda sin acuerdo: 3, 5, 8 y 13 revelados.',
       agreement: 'Consenso: los 24 jugadores jugaron el 8.',

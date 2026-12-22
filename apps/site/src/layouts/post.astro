@@ -19,7 +19,9 @@ interface Props {
 
 const { section, entry, headings } = Astro.props
 const { data } = entry
-const related = await relatedPosts({ section, id: entry.id }, localeOfPath(Astro.url.pathname))
+// A documentation page is read from inside the room: it ends in its pager alone, with no author and no further reading.
+const docs = section === 'docs'
+const related = docs ? undefined : await relatedPosts({ section, id: entry.id }, localeOfPath(Astro.url.pathname))
 ---
 
 <Base title={data.title} description={data.description} draft={data.draft} article>
@@ -38,8 +40,9 @@ const related = await relatedPosts({ section, id: entry.id }, localeOfPath(Astro
     body={entry.body ?? ''}
     headings={headings}
     section={section}
-    action={section !== 'docs'}
-    figure={section === 'docs' ? undefined : data.figure}
+    action={!docs}
+    byline={!docs}
+    figure={docs ? undefined : data.figure}
     related={related}
   >
     <slot name="before" slot="before" />

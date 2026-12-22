@@ -93,6 +93,7 @@ export const page: PageWords = {
       text: '备份要用数据库转储，而不是复制卷：PostgreSQL 运行时复制出来的副本可能无法读取。转储是一个压缩文件。',
       restore: '恢复时先停止应用，载入转储，再启动应用。',
     },
+    more: '房间的每项功能都在[文档](/docs)中有说明。代码在 [GitHub 仓库](https://github.com/jkrumm/free-planning-poker)中。',
     notIncluded: {
       heading: '不包含的内容',
       items: [

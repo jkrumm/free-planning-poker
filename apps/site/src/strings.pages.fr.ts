@@ -94,6 +94,7 @@ export const page: PageWords = {
       text: 'Sauvegardez avec un dump de la base de données, pas une copie du volume : une copie faite pendant que PostgreSQL tourne peut être illisible. Le dump est un seul fichier compressé.',
       restore: 'Pour restaurer, arrêtez l’application, chargez le dump et redémarrez-la.',
     },
+    more: 'Chaque fonction de la salle est décrite dans la [documentation](/docs). Le code se trouve dans le [dépôt GitHub](https://github.com/jkrumm/free-planning-poker).',
     notIncluded: {
       heading: 'Ce qui n’est pas inclus',
       items: [

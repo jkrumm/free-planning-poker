@@ -83,9 +83,8 @@
 }
 
 .groups {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
+  display: flex;
+  flex-direction: column;
   gap: calc(var(--basalt-space) * 6);
 }
 
@@ -175,8 +174,23 @@
 }
 
 @container (width >= 64rem) {
+  /*
+   * Two stacked columns, groups 1 and 3 at the start, 2 and 4 at the end, in the order of the markup: a grid would share
+   * its row heights and leave holes. Floats hold while the second group is the taller of the first two.
+   */
   .groups {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flow-root;
+  }
+  .group {
+    float: inline-start;
+    clear: inline-start;
+    inline-size: calc(50% - var(--basalt-space) * 3);
+    margin-block-end: calc(var(--basalt-space) * 6);
+
+    &:nth-child(even) {
+      float: inline-end;
+      clear: inline-end;
+    }
   }
   .title {
     font-size: var(--text-hero);

@@ -35,6 +35,7 @@ export const article: ArticleWords = {
     vsHeading: 'Free Planning Poker comparé',
     action: 'Ouvrez une salle, envoyez le lien, votez.',
     readNext: 'À lire ensuite',
+    breadcrumb: 'Fil d’Ariane',
     figures: {
       split: 'Un tour en désaccord : 3, 5, 8 et 13 révélés.',
       agreement: 'Consensus : les 24 joueurs ont tous joué le 8.',
