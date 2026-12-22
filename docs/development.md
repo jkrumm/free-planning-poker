@@ -13,7 +13,7 @@ bun install --frozen-lockfile   # Bun version: "packageManager" in package.json
 make check-fast                 # format, lint, types, boundaries, unit tests
 ```
 
-CI runs the full gate, `make check`, which adds the server tests, the build and the interface tests ([Check tiers](#check-tiers)).
+CI runs `make check`, which adds the server tests, the build and the interface tests; a pull request skips the parts its lanes do not reach, and `nightly.yml` runs all of it ([Check tiers](#check-tiers)).
 
 A change ships like this:
 
