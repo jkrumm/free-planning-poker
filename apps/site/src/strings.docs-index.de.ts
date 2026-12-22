@@ -6,8 +6,7 @@ import type { DocsIndexWords } from './strings.docs-index.ts'
 
 export const words: DocsIndexWords = {
   title: 'Dokumentation',
-  description:
-    'So funktioniert Free Planning Poker: einen Raum öffnen, eine Runde spielen, den Raum verwalten und was du tust, wenn etwas schiefgeht.',
+  description: 'Raum öffnen, Runde spielen, Raum verwalten, Fehler beheben.',
   lead: 'So funktioniert Free Planning Poker, eine Seite pro Funktion. Neu hier? Beginne mit der ersten Seite und lies dann die Gruppe, die du brauchst.',
   start: { label: 'Hier beginnen', more: 'Die erste Seite lesen' },
   pages: (count) => (count === 1 ? '1 Seite' : `${count} Seiten`),
