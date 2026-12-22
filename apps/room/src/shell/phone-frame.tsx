@@ -25,7 +25,8 @@ const PhoneSegments = deferred(() => import('./phone-segments.tsx'), 'PhoneSegme
  * The room below 700 px of its width, and on a phone held on its side (docs/v9/UX.md, Layout by size): a 48 px bar, the
  * dock's 40 px strip, the table's felt in a box of its own, and a bottom dock under the thumb with the hand and an action
  * bar (people, the next step, the rest). Nothing here moves with the round, and the page itself never scrolls. On its
- * side the dock is a column at the right. `notices` lie over the strip, so the table never moves for them.
+ * side the dock is a column at the right. `notices` lie over the felt's top, so the table never moves for them and the
+ * strip still says how many have voted.
  */
 export function PhoneFrame(props: {
   readonly title: string
@@ -66,7 +67,7 @@ export function PhoneFrame(props: {
         <div
           data-testid="notices"
           className={cn(
-            'pointer-events-none absolute inset-x-2 top-12 z-sticky flex flex-col gap-2 *:pointer-events-auto *:rounded-inset *:bg-background',
+            'pointer-events-none absolute inset-x-2 top-24 z-sticky flex flex-col gap-2 *:pointer-events-auto *:rounded-inset *:bg-background',
             props.side && styles.inset,
           )}
         >
