@@ -917,7 +917,7 @@ describe('commands', () => {
     expect(t.client.state.getSnapshot().ownVote).toMatchObject({ card: '5' })
     t.sockets.last.serve({ frame: 'evt', seq: 2, ...t.room.run(0, vote(round))[0]! })
     t.clock.advance(WAITS.notifyQuietMs)
-    t.clock.advance(49)
+    t.clock.advance(45)
     expect(t.client.state.getSnapshot().view!.activity.rounds[0]!.votes[0]!.card).toMatchObject({
       label: '5',
     })
