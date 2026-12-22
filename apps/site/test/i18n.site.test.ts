@@ -114,6 +114,7 @@ describe('a build with German published', () => {
     'blog/published-post',
     'docs',
     'about',
+    'analytics',
     'contact',
     'self-hosting',
     'imprint',
