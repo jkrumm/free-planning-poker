@@ -7,6 +7,7 @@ registerDom()
 const { ADDRESS, createWorld, openSeat } = await import('../../../test/harness.tsx')
 const { press, shown } = await import('../../../test/helpers.ts')
 const { DEFAULT_PREFS } = await import('@fpp/room-client')
+const { THEMED_DECKS } = await import('@fpp/room-core/types')
 
 beforeAll(registerDom)
 afterAll(unregisterDom)
@@ -354,6 +355,28 @@ describe('the settings', () => {
     expect(
       bens.querySelector('[data-testid="setting-reactions"]')?.getAttribute('aria-checked'),
     ).toBe('false')
+    await ann.unmount()
+    await ben.unmount()
+  })
+
+  test('Fruit and Animals stand beside the built-in decks, and picking one deals its cards to every hand', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '192.0.2.61', profile: 'Ann' })
+    const ben = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '192.0.2.62', profile: 'Ben' })
+    await ann.click(ann.byId('open-settings'))
+    await ann.choose(shown('setting-deck'), 'animals')
+    expect((shown('setting-deck') as HTMLSelectElement).value).toBe('animals')
+    expect(document.querySelector('[data-testid="custom-deck"]')).toBeNull()
+    expect(ben.allById('card').map((card) => card.dataset['card'])).toEqual([
+      ...THEMED_DECKS.animals.cards.map((card) => card.label),
+      '?',
+      '☕',
+    ])
+    // Custom opens the field on the cards the room has, so a themed deck is a start for one's own.
+    await ann.choose(shown('setting-deck'), 'custom')
+    expect((shown('custom-deck') as HTMLInputElement).value).toBe('🐭=1 🐰=2 🐶=3 🐴=5 🐘=8 🐋=13')
+    await ann.choose(shown('setting-deck'), 'fruit')
+    expect(ben.allById('card')[0]!.dataset['card']).toBe('🫐')
     await ann.unmount()
     await ben.unmount()
   })
