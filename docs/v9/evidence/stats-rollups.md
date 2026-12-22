@@ -53,7 +53,7 @@ Every metric is named in `apps/api/src/core/stat-metrics.ts` with its dimension 
 ## Activation (me-activated, 2026-12-22)
 
 - **Why.** Umami cannot compare v1 and v9, as v1 sends it no events. Both write rounds to a database.
-- **Window.** The creation day and the six after, UTC. The rollup rolls a day whole while it runs and once after it ends, then counts `rooms_activated` alone again until its window has closed (the seven days before today). The importer counts v1's days from the dump by the same rule. `/api/stats` serves the last eight weeks as `activationByDay`.
+- **Window.** The creation day and the six after, UTC. The rollup rolls a day whole while it runs and once after it ends, then counts `rooms_activated` alone again until its window has closed (the seven days before the last rolled day). The importer counts v1's days from the dump by the same rule. `/api/stats` serves the last eight weeks as `activationByDay`.
 - **A day holds every room created on it.** `rooms_created` counted v9's rooms only, so rolling the dump's last day again dropped v1's rooms from it; it now counts both, which is what the importer writes.
 - **Days rolled before the metric have none** outside the seven-day re-count, as with retention; v1's days come with a replace import.
 - **v1, 24 November to 21 December 2026:** 67 of 133 new rooms (50 %), read on v1's MariaDB on 2026-12-22. The same figure comes out with no window at all, with 7 or 8 calendar days and with 168 hours.
