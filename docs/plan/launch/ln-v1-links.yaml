@@ -1,12 +1,13 @@
 title: "Old v1 links keep working: /room/Team_A opens teama, /en answers the English page, and the share picture v1 named exists"
 kind: feature
+seat: {role: lead, moveUp: true}
 repo: free-planning-poker
 facts:
   why: "v1 stripped every symbol from a room name, so /room/team_a opened teama. v9 refuses team_a. /en answers 404 on v9 (v1 serves it as the English page with 200), and so does /free-planning-poker.jpg, the picture in every v1 link preview."
   what: "apps/room/src/routes or the module that reads the slug from the path (parseSlug), packages/room-core parseV1Address, apps/site/public (_redirects and the picture; git show origin/v1 for it), e2e/parity."
   change: |-
     1. A room address v9 refuses is tried once with every symbol removed and in lower case, as v1 did, and the browser's address is replaced by the result. A name that v9 accepts (my-team) stays what it is.
-    2. /en and /en/* redirect with 301 to the page without the prefix.
+    2. /en and /en/* redirect with 301 to the page without the prefix. The _redirects file is written beside _headers in apps/site/src/integrations/headers.ts; apps/site/test/sitemap-xml.site.test.ts forbids that file today and changes with it.
     3. /free-planning-poker.jpg is served.
     4. The three cases join e2e/parity.
   acceptance: |-

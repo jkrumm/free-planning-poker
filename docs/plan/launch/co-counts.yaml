@@ -1,0 +1,18 @@
+title: "Free Planning Poker takes the basalt-ui release: users, estimates and rooms each have one hue on site and room, the grey steps show, and v1's spotlights lose their three waivers"
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: free-planning-poker
+needs: [co-basalt-release]
+facts:
+  why: "apps/site/src/components/stats/series.ts gives blue to votes and to returning users and orange to totals and to returning rooms, so a hue means nothing. The landing page draws v1's light beams behind three lint waivers until basalt-ui's spotlight matches them (issue_9228, on its master)."
+  what: "package pins of basalt-ui, apps/room/src/basalt.tokens.ts, apps/site/src/components/stats/series.ts, DESIGN.md section Series, apps/site/src/components/landing/page.module.css (.lights), .basalt/record.txt."
+  change: |-
+    1. Bump basalt-ui exactly to the release of co-basalt-release and run basalt-ui sync.
+    2. A series group counts: users blue, estimates teal, rooms orange. series.ts points at it. Amber stays with "explain first" on the result card, green with the felt and the good status.
+    3. Hero and close use basalt's spotlight when a shot beside today's shows the same beams; if they differ to the eye, the waivers stay and the row says how they differ.
+  acceptance: |-
+    - `basalt-ui sync --check` and `make check-fast` pass; the browser's font report names the declared body face on the landing page, the guide and the room.
+    - Shots of the landing page, the guide, /analytics, the docs and the room home in both schemes at 1440 and 390, read by the lead: nothing unreadable, no text overflow, no layout moved.
+    - The room's interface baselines are renewed where only ink and face changed.
+  decided: "Three hues, one per counted thing. This plan's, 2026-12-22; verdict v38 asks for colour differences in text, v40 and v56 refuse them in backgrounds."
+  not: "Colouring the landing figures (co-landing) and the charts (the analytics rows)."

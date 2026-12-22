@@ -1,0 +1,13 @@
+title: "One left edge and one heading size across the site: contact, self-hosting, data and roadmap move into the article frame"
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: free-planning-poker
+after: [rd-contact, rd-onward, rd-compare-phone]
+facts:
+  why: "14 pages measured at 1440 px have seven left edges for the h1 (96 to 376 px) and three sizes (30, 40, 52 px), which makes browsing feel like several sites."
+  what: "apps/site/src/components/article-frame.astro, apps/site/src/pages/{contact,self-hosting,roadmap}.astro, apps/site/src/pages/[report].astro, apps/site/src/components/docs/index-page.astro."
+  change: "Contact, self-hosting, data and roadmap use ArticleFrame; the docs overview takes the shared h1. The landing page, the guide and /analytics keep their own frame."
+  acceptance: |-
+    - A browser check over those pages at 1440 px finds one h1 size and at most two left edges (with and without the side list).
+    - Shots before and after of the four pages.
+    - `make site` passes.

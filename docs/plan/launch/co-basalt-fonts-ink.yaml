@@ -1,0 +1,19 @@
+title: "The site's body and code faces reach the page beside an app's token sheet, and dark muted ink is visibly quieter than ink"
+kind: bug
+seat: {role: lead, moveUp: true}
+repo: basalt-ui
+facts:
+  why: "Two faults make a dark basalt site read \"all plain white\" (the owner on Free Planning Poker, 2026-12-21 and 2026-12-22). First, BasaltFonts.astro writes --basalt-font-sans on :root in an inline style, and an app's token sheet writes the same name later and wins with a family the page never declares: a consumer site draws its text in the system font (the browser's font report on five pages of next.free-planning-poker.com, 2026-12-22). The heading face survives, because it is mapped through a second variable. Second, INK_TONE.dark puts muted at 84.91 beside ink at 90.94; in light the pair is 34.88 beside 15.16."
+  what: "packages/basalt-ui/src/astro/BasaltFonts.astro, packages/basalt-ui/src/astro/fonts.ts, packages/basalt-ui/src/tokens/derive.ts (INK_TONE), the golden sheets and gates.test.ts."
+  change: |-
+    1. Map the body and code faces through a second variable, as the heading face is.
+    2. INK_TONE.dark: muted 74, faint 66; light stays. Regenerate the golden sheets.
+    3. A gate: at least 12 tones between ink and muted in both schemes, and every ink at 4.5:1 or more on every text surface.
+    4. Look at the playground and the marketing site in dark before and after, and fix a part that used muted where it needs ink.
+  acceptance: |-
+    - A test builds a page with BasaltFonts and an app token sheet and proves that the sans variable names the family the page declares; it fails before the change.
+    - The new gate fails on today's tones and passes after.
+    - Before and after shots of three playground pages and the marketing landing page, no text part unreadable.
+    - `make check` passes. A changie fragment names both changes for an app's reader.
+  decided: "The default for every app, not a flag: the owner asked basalt-ui to allow more shades (2026-12-22). Tones 74 and 66 were overlaid on four live pages and read well."
+  not: "Coloured figures (co-basalt-series-ink)."

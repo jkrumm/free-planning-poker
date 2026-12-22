@@ -1,0 +1,19 @@
+title: "One guide index and a reachable glossary: /guides goes and redirects to /guide, Glossary joins the footer, guides link the terms they use, and Organization data gets a logo"
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: free-planning-poker
+after: [ln-v1-links]
+facts:
+  why: "None of the other 62 English pages links /guides or /glossary, though the breadcrumb data names both. /guides lists the same five pages as the guide's own end. Guides, glossary and comparisons have no link inside their text. Organization data has no logo, which Google shows in results."
+  what: "apps/site/src/pages/[section]/[...slug].astro, apps/site/src/lib/chrome.ts (footer), the breadcrumbs, the build step that renders Markdown, apps/site/src/components/schema/organization.ts, apps/site/test/links.site.test.ts, apps/site/test/schema.ts, apps/site/src/integrations/headers.ts (_redirects)."
+  change: |-
+    1. Drop the /guides index in every language; it answers 301 to /guide, and breadcrumbs of a guide page name /guide.
+    2. Footer, column Product: Glossary, in all six languages.
+    3. At build, the first mention of a published glossary term in a guide or a post links to it, never inside a heading or a link, never a term to itself, five at most per page.
+    4. Organization gets logo, the square PNG of the mark with at least 112 px.
+  acceptance: |-
+    - A test fails when an index page has no inbound link from another page than its own entries; it fails on today's build.
+    - A test: each guide links at least two terms, no draft term is linked.
+    - After the deploy `curl -sI https://next.free-planning-poker.com/guides` answers 301 to /guide, and /guides/decks still 200.
+    - `make site` and `make check-fast` pass, page budgets included.
+  not: "The guide itself, which a design session rebuilds (docs/plan/launch/plan.md)."

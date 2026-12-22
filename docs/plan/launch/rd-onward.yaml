@@ -1,0 +1,16 @@
+title: "Every page ends with one way onward: docs pages keep previous and next only, a glossary term asks once, and the docs overview loses its holes"
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: free-planning-poker
+facts:
+  why: "A docs page shows previous and next, then \"Read next\" repeats the previous page, under an author and a date nobody needs there. A 330-word glossary term asks twice within 520 px to open a room. The docs overview, which the owner likes, has holes of about 205 and 250 px between its cards."
+  what: "apps/site/src/layouts/post.astro, apps/site/src/components/article-frame.astro, apps/site/src/lib/related-posts.ts, apps/site/src/components/docs/index-page.astro and index-page.module.css, apps/site/src/pages/self-hosting.astro."
+  change: |-
+    1. Docs pages: the pager only, no "Read next", no author line.
+    2. Glossary terms: one call to act, and a link up to the glossary.
+    3. Docs overview: two stacked columns, groups 1 and 3 left, 2 and 4 right; on a phone the order stays 1 to 4.
+    4. Self-hosting links the docs and the repository.
+  acceptance: |-
+    - Tests count one call to act on a term and no repeated link at the end of a docs page.
+    - A browser check at 1440: no gap over 24 px between cards of one column on /docs.
+    - `make site` passes.

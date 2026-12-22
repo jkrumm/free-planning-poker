@@ -1,0 +1,13 @@
+title: "The worst lines of each language are replaced and the Chinese and German terms are the ones teams use"
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: free-planning-poker
+after: [tx-lines]
+facts:
+  why: "A reading of the room, the landing page and three articles in each language found 15 lines each that a native reader would stumble over, a mistranslated spectator tile in four languages, 规划扑克 where Chinese articles write 计划扑克, and \"Storypoints\" where German writes Story Points."
+  what: "docs/v9/evidence/launch-texts.md (section \"Translated lines\"), packages/i18n/locales, apps/site/src/strings.*.ts, apps/site/src/content/**/{de,es,fr,pt-br,zh}, docs/v9/glossary-i18n.md."
+  change: "Apply the tables language by language, one commit each. Replace 规划扑克 by 计划扑克 everywhere (the glossary entry names the other once) and Storypoint by Story Point. Where an English line has changed since, translate the new one."
+  acceptance: |-
+    - rg finds no left column of the tables any more, apart from quoted sources.
+    - The term check of tx-lines passes.
+    - `make site` and `make check-fast` pass.
