@@ -57,6 +57,24 @@ export async function mount(
     const frame = document.querySelector('[data-testid=room]')
     return frame === null || frame.getAttribute('data-layout') === want
   }, layout)
+  // The room measures its boxes after the layout lands (ResizeObserver), and an open rail moves them over the next frames:
+  // wait until the room's boxes hold still for three frames, so a shot never catches one mid-measure.
+  await page.waitForFunction(() => {
+    const boxes = JSON.stringify(
+      [
+        ...document.querySelectorAll(
+          '[data-testid=room] [data-testid], [data-slot="panel-rail-panel"]',
+        ),
+      ].map((element) => {
+        const box = element.getBoundingClientRect()
+        return [box.x, box.y, box.width, box.height]
+      }),
+    )
+    const held = window as unknown as { boxes?: string; held?: number }
+    held.held = boxes === held.boxes ? (held.held ?? 0) + 1 : 0
+    held.boxes = boxes
+    return held.held >= 3
+  })
   if (item.state.feature === 'insights' && item.state.name !== 'loading')
     await page.waitForFunction(
       () => document.querySelector('[data-testid=insights][data-phase=loading]') === null,
