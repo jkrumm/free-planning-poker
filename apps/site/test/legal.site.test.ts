@@ -95,6 +95,7 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
     for (const page of ['imprint.html', 'privacy.html']) {
       const html = await readText(root, page)
       expect(html).toMatch(/<h1 class="[^"]*@\[64rem\]:text-headline[^"]*"/)
+      expect(html).toContain('<main class="@container')
     }
   })
 
