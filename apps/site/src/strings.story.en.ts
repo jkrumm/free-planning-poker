@@ -6,7 +6,7 @@ export const story = {
   description:
     'One vote from click to reveal while the network fails and the server is replaced. With the real rules and the room simulator to run in your browser.',
   heading: 'How it is built',
-  lead: 'We replaced the server in the middle of a round and counted the votes at the reveal. The players were simulated, the server and its database were the real ones. This page follows one vote.',
+  lead: 'We replaced the server in the middle of the second of {rounds:word} rounds and counted the votes at every reveal. The players were simulated, the server and its database were the software we ship. This page follows one vote.',
   figures: [
     { figure: 'votes', label: 'votes confirmed' },
     { figure: 'swaps', label: 'servers replaced mid-round' },
@@ -178,7 +178,7 @@ export const story = {
     heading: 'The WebSocket bake-off',
     text: [
       'We built the part of the server that holds the WebSocket connections three times and gave each version the same test: {burst} simulated players vote at the same moment. A bar shows how long it took until 99 of 100 votes and reveals had reached everybody in their room.',
-      'These {bakeRuns} runs were too noisy to decide between Bun and Elysia. So the two ran {pairedRuns} more times in pairs, and Bun’s own handler was faster in {pairedWins}. The next commit deleted the other two.',
+      'These {bakeRuns} runs were too noisy to decide between Bun and Elysia. So the two ran {pairedRuns} more times in pairs, and Bun’s own handler was faster in {pairedWins} of those. The next commit deleted the other two.',
     ],
     label: 'Time until 99 of 100 had arrived',
     unit: '{ms} ms',
@@ -201,22 +201,22 @@ export const story = {
       {
         mark: '{fullRoom}',
         unit: 'ms',
-        text: 'In full rooms of {fullRoomSeats}, 99 of 100 messages arrived within this time. Our limit is {limit} ms, so there is little to spare.',
+        text: 'In full rooms of {fullRoomSeats} and with no swap, 99 of 100 messages reached everybody within this time. Our limit is {limit} ms, so there is little to spare.',
       },
       {
         mark: '{missed}',
         unit: 'ms',
-        text: 'One of the {swaps:word} server swaps took this long and missed the limit of {limit} ms. We never found out why. Two repeats stayed under it.',
+        text: 'In one of the {swaps:word} runs, 99 of 100 messages outside the swap took up to this long, over the limit of {limit} ms. We never found out why. Two repeats of the run stayed under it.',
       },
       {
         mark: '{unsaved}',
         unit: 'ms',
-        text: 'A server that crashes cannot save first and may lose this much. The browser that cast a lost vote sends it again.',
+        text: 'A room is saved this long after a change, so a server that crashes may lose what came last. The browser that cast a lost vote sends it again.',
       },
       {
         mark: '0',
         unit: 'runs on the live server',
-        text: 'Every time on this page comes from a virtual machine that shared its host with other work. {spoiled:Word} runs were spoiled by that work and repeated.',
+        text: 'No time on this page was measured on the live server. The load tests ran on a virtual machine, where other work spoiled {spoiled:word} runs, which we repeated.',
       },
     ],
   },

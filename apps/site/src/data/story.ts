@@ -35,6 +35,8 @@ export const story = {
   },
   swaps: { value: SWAPS.length, file: LOAD, says: swapRows },
   missing: { value: 0, file: LOAD, says: swapRows },
+  /** The rounds of each run; the votes are those of all of them, and the swap falls into the second (claims.midRound). */
+  rounds: { value: 3, file: LOAD, says: ['Each room plays three rounds'] },
   /** Seconds without a connection after a swap: the lowest and the highest median of the seven runs. */
   waitFrom: {
     value: 3.5,
@@ -43,11 +45,22 @@ export const story = {
   },
   waitTo: { value: 5.6, file: LOAD, says: ['| 1,076 | 5,622, 6,919 ms (5,117 seats) |'] },
   /** The slowest hundredth of deliveries to a full room, no swap, in ms. */
-  fullRoom: { value: 93, file: LOAD, says: ['| steady, 30 seats | 3 | 31 | 93 |'] },
+  fullRoom: {
+    value: 93,
+    file: LOAD,
+    says: ['| steady, 30 seats | 3 | 31 | 93 |', 'p99 93 ms without a handoff'],
+  },
   fullRoomSeats: { value: 30, file: LOAD, says: ['30 is the most players a room takes'] },
   sockets: { value: 5_010, file: LOAD, says: ['167 rooms of 30 seats, 5,010 sockets'] },
-  /** The one run over the limit of 100 ms, never explained. */
-  missed: { value: 137, file: LOAD, says: ["**Run A's 137 ms is not explained.**"] },
+  /** The slowest hundredth of deliveries outside the swap's 20 s, in the one run over the limit of 100 ms; never explained. */
+  missed: {
+    value: 137,
+    file: LOAD,
+    says: [
+      'p99 outside the handoff stayed under 100 ms in five; one handoff run measured 137 ms',
+      "**Run A's 137 ms is not explained.**",
+    ],
+  },
   limit: { value: 100, file: LOAD, says: ['p99 from command to fan-out under 100 ms'] },
   spoiled: {
     value: 3,
@@ -91,6 +104,9 @@ export const story = {
 /** What the page says without a number, each where the repository says or does it. */
 export const claims = {
   oneProcess: { file: LOAD, says: ['one process, 500 rooms, 5,000 sockets'] },
+  /** The swap comes while the second round is voting. */
+  midRound: { file: LOAD, says: ["while round 2's votes are coming in"] },
+  /** The load tests; the bake-off ran elsewhere, and neither on the live server. */
   notProduction: { file: LOAD, says: ["**They are not the VPS's.**"] },
   repeated: { file: LOAD, says: ['two repeats of it measured 19 and 32 ms'] },
   /** The line that hides a card, printed on the page as it stands. */
@@ -125,8 +141,11 @@ export const sources = {
   rules: 'packages/room-core/src/room.ts',
   purity: 'packages/room-core/test/purity.test.ts',
   simulator: 'packages/room-core/src/sim',
+  found: 'packages/room-core/test/sim.test.ts',
+  nightly: '.github/workflows/nightly.yml',
   rooms: 'apps/api/src/db/rooms.ts',
   transport: TRANSPORT,
   load: LOAD,
+  saved: LIMITS,
   agents: 'AGENTS.md',
 } as const

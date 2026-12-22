@@ -118,7 +118,7 @@ const source = (name: keyof typeof sources) => ({ href: sourceUrl(sources[name])
       <div class={s.columns}>
         <Prose><h3>{simulator.note.title}</h3><p>{filled(simulator.note.text)}</p></Prose>
       </div>
-      <p class={s.source}>{words.source} <a href={source('simulator').href}>{source('simulator').text}</a></p>
+      <p class={s.source}>{words.source} <a href={source('simulator').href}>{source('simulator').text}</a>, <a href={source('found').href}>{source('found').text}</a>, <a href={source('nightly').href}>{source('nightly').text}</a></p>
     </section>
 
     <section class={g.chapter} aria-labelledby={swap.id}>
@@ -126,7 +126,7 @@ const source = (name: keyof typeof sources) => ({ href: sourceUrl(sources[name])
       <Prose className={g.text}><p>{swap.text}</p></Prose>
       <Swap words={swap} />
       <div class={g.end}><p>{filled(swap.end)}</p></div>
-      <p class={s.source}>{words.source} <a href={source('rooms').href}>{source('rooms').text}</a></p>
+      <p class={s.source}>{words.source} <a href={source('rooms').href}>{source('rooms').text}</a>, <a href={source('load').href}>{source('load').text}</a></p>
     </section>
 
     <section class={g.chapter} aria-labelledby={measured.id}>
@@ -154,7 +154,7 @@ const source = (name: keyof typeof sources) => ({ href: sourceUrl(sources[name])
       <ul class={s.limits}>
         {limits.items.map((item) => (<li><p class={s.mark}><b>{filled(item.mark)}</b> {item.unit}</p><p>{filled(item.text)}</p></li>))}
       </ul>
-      <p class={s.source}>{words.source} <a href={source('load').href}>{source('load').text}</a></p>
+      <p class={s.source}>{words.source} <a href={source('load').href}>{source('load').text}</a>, <a href={source('saved').href}>{source('saved').text}</a></p>
     </section>
 
     <section class={g.chapter} aria-labelledby={who.id}>
