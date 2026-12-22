@@ -174,12 +174,28 @@ const round = (name: string): State => ({
 const room = (name: string, ready = 'status'): State => ({ feature: 'room', name, ready })
 const lobby = (name: string, ready: string): State => ({ feature: 'lobby', name, ready })
 const access = (name: string): State => ({ feature: 'access', name, ready: 'status' })
-/** `/room` empty and with a list, and the same list in a room's switcher. */
+/** `/room` with no room (and the name's field open), with five and with twelve, and the same list behind a room's name. */
 const HOME_STATES: readonly State[] = [
   { feature: 'home', name: 'empty', ready: 'recent-empty' },
+  { feature: 'home', name: 'naming', ready: 'recent-empty', click: 'create-name-open' },
   { feature: 'home', name: 'list', ready: 'recent-count' },
+  { feature: 'home', name: 'many', ready: 'recent-all' },
   { feature: 'home', name: 'switcher', ready: 'status', click: 'switcher', phone: null },
 ]
+
+/**
+ * The join screen before a seat, by what the room's address answers: people inside, thirty of them, nobody, a lock, no
+ * room, one nobody visited for long, and no answer at all.
+ */
+export const DOOR_STATES = [
+  'open',
+  'crowd',
+  'nobody',
+  'locked',
+  'unknown',
+  'released',
+  'silent',
+] as const
 
 /** The phone frame's menu and the Room sheet's segments (room.ui.ts switches to the last two). */
 const PHONE_STATES: readonly State[] = [
@@ -258,6 +274,7 @@ export const STATES: readonly State[] = [
   ...SCENARIOS.map((scenario) => room(scenario.id)),
   ...Object.keys(ROUND_STATES).map(round),
   ...HOME_STATES,
+  ...DOOR_STATES.map((name) => lobby(name, name === 'unknown' ? 'no-room-create' : 'name-input')),
   lobby('new-creating', 'new-creating'),
   lobby('new-failed', 'new-failed'),
   lobby('not-found', 'back-to-rooms'),
@@ -409,13 +426,28 @@ const SHOTS: readonly Case[] = [
   ...['new-creating', 'new-failed', 'not-found'].map((name) =>
     shot(`lobby--${name}`, 360, 'light', 'pseudo'),
   ),
+  shot('lobby--not-found', 1280, 'dark', 'en'),
+  /** The join screen: what most people meet first, in both themes; its rarer answers once each. */
+  ...([360, 1280] as const).flatMap((width) =>
+    THEMES.map((theme) => shot('lobby--open', width, theme, 'en')),
+  ),
+  shot('lobby--open', 360, 'light', 'pseudo'),
+  shot('lobby--locked', 360, 'light', 'en'),
+  shot('lobby--locked', 1280, 'dark', 'en'),
+  ...(['crowd', 'unknown', 'silent'] as const).map((name) =>
+    shot(`lobby--${name}`, 1280, 'dark', 'en'),
+  ),
   /** The home page and the switcher at both widths and in both themes, and with the longest strings. */
-  ...HOME_STATES.flatMap(({ name }) => [
+  ...HOME_STATES.filter(({ name }) => name !== 'naming' && name !== 'many').flatMap(({ name }) => [
     ...([360, 1280] as const).flatMap((width) =>
       THEMES.map((theme) => shot(`home--${name}`, width, theme, 'en')),
     ),
     shot(`home--${name}`, 360, 'light', 'pseudo'),
   ]),
+  shot('home--naming', 360, 'light', 'en'),
+  shot('home--naming', 1280, 'dark', 'en'),
+  shot('home--many', 360, 'dark', 'en'),
+  shot('home--many', 1280, 'light', 'en'),
   /** Every section of the settings sheet in German and the pseudo-locale, and Spanish's beta mark. */
   ...SETTINGS_STATES.filter(({ name }) => name !== 'deck-later').flatMap(({ name }) =>
     ([360, 1280] as const).flatMap((width) =>

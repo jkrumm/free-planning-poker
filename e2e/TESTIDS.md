@@ -47,8 +47,9 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `notice` | a command the room refused or that went nowhere offline |
 | `room-notice` | a passing line a feature shows above the table, such as a poke aimed at you |
 | **Home (/room)** | |
-| `start` | button: create a room and open it |
-| `create-name` | field: a name to book with the new room, optional |
+| `start` | button: create a room and open it; on the empty table while the device knows no room |
+| `create-name-open` | button: show or hide the field for a name (`aria-expanded`) |
+| `create-name` | field: a name to book with the new room, optional; there after `create-name-open` |
 | `create-name-state` | what the typed name is; `data-state` is `invalid`, `free` or `taken` |
 | `create-failed` | alert: no room was created; `data-reason` is `invalid`, `taken` or `failed` |
 | `join-address` | field: a room link, number or name |
@@ -56,27 +57,32 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `join-invalid` | alert: no link, number or name |
 | `join-free` | alert: there is no room at that address |
 | `join-create` | button beside it: create one |
-| `recent` | list of rooms this device visited, on /room and in the switcher |
+| `recent` | list of rooms this device visited, on /room (as tables) and in the switcher |
 | `recent-room` | one of them; `data-slug`, `data-pinned` |
 | `recent-open` | its link; `aria-current` is `page` for the room you are in |
 | `recent-count` | the people in an open room now; `data-count` |
+| `recent-visit` | when this device was last there, for a room with nobody in it or no answer |
 | `recent-state` | a room with no count; `data-state` is `locked`, `free` or `changed` |
-| `recent-pin` | button: pin to the top, or unpin |
-| `recent-remove` | button: drop it from the list |
+| `recent-menu` | button on a room on /room: open its menu |
+| `recent-pin` | menu item: pin to the top, or unpin |
+| `recent-remove` | menu item: drop it from the list |
+| `recent-all` | button under the first six rooms: show them all |
 | `recent-removed` | the line after a removal |
 | `recent-undo` | its button: bring the room back |
-| `recent-empty` | the line where there is no room yet |
-| `switcher` | button in the room's bar from 700 px, and over a status screen: the same list; the phone frame has none |
+| `recent-empty` | the page while the device knows no room: an empty table to start at |
+| `switcher` | the room's name in its bar from 700 px, and over a status screen: a button that opens the same list; the phone frame has none |
 | `switcher-panel` | the panel it opens |
 | `back-to-rooms` | link on the page for an address the app has no page for |
 | **Creating (/room/new)** | |
-| `new-creating` | status while the room is created |
+| `new-creating` | status on the join screen while the room is created |
 | `new-failed` | alert: it failed |
 | `new-retry` | button: try again |
 | **Entering a room** | |
+| `join-screen` | the screen before a seat, on a device without a name |
+| `door` | its line under the room's name; `data-state` is `asking`, `open`, `locked`, `released`, `changed`, `silent` or `own` (a room this page has just made), `data-people` the people inside |
 | `name-input` | field: your name (a device without one) |
 | `join-room` | button: take a seat |
-| `code-input` | field: the room password (status `locked`) |
+| `code-input` | field: the room password (on the join screen, or status `locked`) |
 | `code-submit` | button: enter the room |
 | `code-refused` | alert: wrong password |
 | `code-paused` | alert: too many wrong passwords, with the seconds until the next try |
@@ -185,7 +191,9 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `pref-reset-ask`, `pref-reset-confirm`, `pref-reset-cancel` | the question, and its two buttons |
 | **Inviting** | |
 | `invite` | button in the bar: copies the invite link and opens the panel |
+| `invite-icon` | the button's icon; `data-copied` is `true` for a moment after a copy, as a check |
 | `invite-panel` | the panel the button opens |
+| `invite-qr` | the link as a QR code, in the panel |
 | `invite-outcome` | status in the panel: the link was copied or not; `data-outcome` is `copied` or `failed` |
 | `invite-center` | the invitation at the table's centre, while a person sits alone |
 | `invite-link` | readonly field, in the panel and at the centre: the link; in a locked room it ends in `#<password>` (`encodeURIComponent`) |

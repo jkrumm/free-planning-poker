@@ -12,16 +12,20 @@ import {
   PanelRight,
   Settings,
 } from 'lucide-react'
-import type { ReactNode } from 'react'
+import type { MouseEvent } from 'react'
 import type { HeaderSlot } from './feature.ts'
 import { contributions, useFeatures } from './registry.ts'
-import { useMaybeRoomContext, useRoomContext } from './room-context.tsx'
+import { useRoomContext } from './room-context.tsx'
 import { StatusChip } from './status.tsx'
+
+/** Whether a press on a link moves this page: a new tab, a new window or a download is no leave from it. */
+export const movesThisPage = (event: MouseEvent): boolean =>
+  event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
 
 /** The way back to your rooms. */
 export function HomeButton() {
   const { t } = useLingui()
-  const leaveForHome = useMaybeRoomContext()?.leaveForHome ?? null
+  const { leaveFor } = useRoomContext()
   return (
     <RichTooltip title={t`Your rooms`} description={t`Saved on this device only`}>
       <Button
@@ -34,11 +38,9 @@ export function HomeButton() {
             to="/room"
             data-testid="home"
             onClick={(event) => {
-              // A new tab, a new window or a download is no leave from this page.
-              if (leaveForHome === null || event.button !== 0) return
-              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+              if (leaveFor === null || !movesThisPage(event)) return
               event.preventDefault()
-              void leaveForHome()
+              void leaveFor(null)
             }}
           />
         }
@@ -46,19 +48,6 @@ export function HomeButton() {
         <LayoutGrid aria-hidden />
       </Button>
     </RichTooltip>
-  )
-}
-
-/** The one bar over the table (docs/v9/UX.md, The frame and its look): the way home, the room's name, then the rest. */
-export function BarFrame(props: { readonly title: string; readonly children?: ReactNode }) {
-  return (
-    // Under a finger the bar is tighter: Invite takes 8 px more to itself (below), and a room's number stays on one line
-    // at 360 px beside the longest word for the connection.
-    <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-background px-4 py-2 pointer-coarse:gap-x-2 pointer-coarse:px-3">
-      <HomeButton />
-      <BarTitle title={props.title} className="min-w-12 flex-1" />
-      {props.children}
-    </header>
   )
 }
 
@@ -115,9 +104,11 @@ export function Help(props: {
   )
 }
 
-/** The bar of a room: its name, the invite and switcher slots, the connection, then settings and the menu, or help. */
+/**
+ * The one bar over the table (docs/v9/UX.md, The frame and its look): the way home, the room's name, which a feature may
+ * make a way to the other rooms (slot `title`), Invite, the connection, then settings and the menu, or help.
+ */
 export function RoomBar(props: {
-  readonly title: string
   /**
    * Below 700 px of room width, where the rail does not stand: the bar's menu in place of the help button. An open room
    * is the phone frame there (phone-frame.tsx), so this bar then stands over a status screen, with no panel to open.
@@ -130,15 +121,20 @@ export function RoomBar(props: {
   readonly onOpenPalette: () => void
 }) {
   const { t } = useLingui()
-  const { openSettings } = useRoomContext()
+  const { openSettings, title } = useRoomContext()
+  const features = useFeatures()
+  const named = features.some((feature) => feature.header?.some((item) => item.slot === 'title'))
   return (
-    <BarFrame title={props.title}>
+    // Under a finger the bar is tighter: Invite takes 8 px more to itself (below), and a room's number stays on one line
+    // at 360 px beside the longest word for the connection.
+    <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-background px-4 py-2 pointer-coarse:gap-x-2 pointer-coarse:px-3">
+      <HomeButton />
+      {named ? <Slot slot="title" /> : <BarTitle title={title} className="min-w-12 flex-1" />}
       <div className="flex flex-wrap items-center gap-2">
         {/* A finger needs 44 px of its own: the neighbour's hit area would reach into Invite's across the usual gap. */}
         <div className="flex empty:hidden pointer-coarse:pe-2">
           <Slot slot="invite" />
         </div>
-        <Slot slot="switcher" />
         {/* Below 700 px an open room is the phone frame, so this bar stands over status screens only. */}
         <StatusChip steady={!props.narrow} />
         {props.settings ? (
@@ -187,6 +183,6 @@ export function RoomBar(props: {
           />
         )}
       </div>
-    </BarFrame>
+    </header>
   )
 }

@@ -45,7 +45,7 @@ msgstr "Reiniciando"
 msgid "Take a seat"
 msgstr "Tomar asiento"
 
-#: ../../apps/room/src/shell/status.tsx
+#: ../../apps/room/src/shell/status-screens.tsx
 msgid "The room you remember is no longer at this address."
 msgstr "La sala que recuerdas ya no está en esta dirección."
 
@@ -99,6 +99,10 @@ msgstr "Consenso"
 msgid "(you)"
 msgstr "(tú)"
 
+#: ../../apps/room/src/shell/join.tsx
+msgid "You are the first one here"
+msgstr "Eres la primera persona aquí"
+
 #: ../../apps/room/src/shell/sheets.tsx
 msgid "Room"
 msgstr "Sala"
@@ -115,6 +119,10 @@ msgstr "Guardado solo en este dispositivo"
 msgid "Take back my vote"
 msgstr "Retirar mi voto"
 
+#: ../../apps/room/src/shell/join.tsx
+msgid "Take a seat anyway: you are in as soon as the room answers."
+msgstr "Toma asiento igualmente: entras en cuanto la sala responda."
+
 #: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/table-entry.ts
 msgid "away"
@@ -128,11 +136,11 @@ msgstr "Comprueba tu conexión y vuelve a cargar la página."
 msgid "For everyone at the table."
 msgstr "Para todos en la mesa."
 
-#: ../../apps/room/src/shell/status.tsx
+#: ../../apps/room/src/shell/status-screens.tsx
 msgid "A newer version of the room is running. Reload the page to continue."
 msgstr "Hay una versión más nueva de la sala. Recarga la página para continuar."
 
-#: ../../apps/room/src/shell/status.tsx
+#: ../../apps/room/src/shell/status-screens.tsx
 msgid "You were removed from the room"
 msgstr "Te han sacado de la sala"
 
@@ -144,6 +152,10 @@ msgstr "observando"
 #: ../../apps/room/src/shell/status.tsx
 msgid "No room"
 msgstr "Sin sala"
+
+#: ../../apps/room/src/shell/join.tsx
+msgid "Quiet for a while, and still open"
+msgstr "Lleva un tiempo en calma y sigue abierta"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Connecting"
@@ -201,7 +213,7 @@ msgstr "Esta dirección ahora lleva a una sala distinta de la que recuerdas."
 msgid "Break"
 msgstr "Descanso"
 
-#: ../../apps/room/src/shell/status.tsx
+#: ../../apps/room/src/shell/status-screens.tsx
 msgid "The table appears in a moment."
 msgstr "La mesa aparece en un momento."
 
@@ -221,7 +233,7 @@ msgstr "Decidir"
 msgid "thinking"
 msgstr "pensando"
 
-#: ../../apps/room/src/shell/status.tsx
+#: ../../apps/room/src/shell/status-screens.tsx
 msgid "This address leads to a different room now"
 msgstr "Esta dirección ahora lleva a otra sala"
 
@@ -242,7 +254,7 @@ msgid "Spectate"
 msgstr "Observar"
 
 #: ../../apps/room/src/shell/room-shell.tsx
-#: ../../apps/room/src/shell/status.tsx
+#: ../../apps/room/src/shell/status-screens.tsx
 msgid "There is no room at this address."
 msgstr "No hay ninguna sala en esta dirección."
 
@@ -262,9 +274,17 @@ msgstr "El servidor se está reiniciando. Reconectando…"
 msgid "Connected."
 msgstr "Conectado."
 
+#: ../../apps/room/src/shell/join.tsx
+msgid "Your new room"
+msgstr "Tu nueva sala"
+
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "spectator"
 msgstr "espectador"
+
+#: ../../apps/room/src/shell/join.tsx
+msgid "Nobody is at the table yet"
+msgstr "Aún no hay nadie en la mesa"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/shell/seat-switch.tsx
@@ -344,7 +364,11 @@ msgstr "Una parte de la sala no se ha cargado"
 msgid "Throw {emoji}"
 msgstr "Lanzar {emoji}"
 
-#: ../../apps/room/src/shell/status.tsx
+#: ../../apps/room/src/shell/join.tsx
+msgid "Room {roomName}"
+msgstr "Sala {roomName}"
+
+#: ../../apps/room/src/shell/status-screens.tsx
 msgid "You are back at the table in a moment. Your seat and your vote are kept."
 msgstr "Volverás a la mesa en un momento. Se conservan tu asiento y tu voto."
 
@@ -374,6 +398,7 @@ msgid "Untitled topic"
 msgstr "Tema sin título"
 
 #: ../../apps/room/src/components/route-error.tsx
+#: ../../apps/room/src/shell/join.tsx
 msgid "Try again"
 msgstr "Intentar de nuevo"
 
@@ -414,6 +439,10 @@ msgid "{name} (you), {state}"
 msgstr "{name} (tú), {state}"
 
 #: ../../apps/room/src/shell/join.tsx
+msgid "Someone at the table can read it to you."
+msgstr "Alguien de la mesa puede leértela."
+
+#: ../../apps/room/src/shell/join.tsx
 msgid "Guest {number}"
 msgstr "Invitado {number}"
 
@@ -434,7 +463,7 @@ msgstr "Conexión perdida. Reconectando…"
 msgid "Split: {low} to {high}"
 msgstr "Sin acuerdo: de {low} a {high}"
 
-#: ../../apps/room/src/shell/status.tsx
+#: ../../apps/room/src/shell/status-screens.tsx
 msgid "The server is restarting"
 msgstr "El servidor se está reiniciando"
 
@@ -474,7 +503,7 @@ msgstr "Tu perfil"
 msgid "Your rooms"
 msgstr "Tus salas"
 
-#: ../../apps/room/src/shell/status.tsx
+#: ../../apps/room/src/shell/status-screens.tsx
 msgid "This page is out of date"
 msgstr "Esta página está desactualizada"
 
@@ -490,7 +519,7 @@ msgstr "Abrir personas"
 msgid "This device"
 msgstr "Este dispositivo"
 
-#: ../../apps/room/src/shell/status.tsx
+#: ../../apps/room/src/shell/status-screens.tsx
 msgid "Someone at the table removed your seat."
 msgstr "Alguien de la mesa ha retirado tu asiento."
 
@@ -540,7 +569,8 @@ msgstr "Abstención"
 msgid "no vote"
 msgstr "sin voto"
 
-#: ../../apps/room/src/shell/status.tsx
+#: ../../apps/room/src/shell/join.tsx
+#: ../../apps/room/src/shell/status-screens.tsx
 msgid "This room is locked"
 msgstr "Esta sala está bloqueada"
 
@@ -573,13 +603,17 @@ msgid "Play"
 msgstr "Jugar"
 
 #: ../../apps/room/src/shell/room-shell.tsx
-#: ../../apps/room/src/shell/status.tsx
+#: ../../apps/room/src/shell/status-screens.tsx
 msgid "Reload page"
 msgstr "Recargar página"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Face-down card"
 msgstr "Carta boca abajo"
+
+#: ../../apps/room/src/shell/join.tsx
+msgid "Creating your room…"
+msgstr "Creando tu sala…"
 
 #: ../../apps/room/src/shell/bar.tsx
 #: ../../apps/room/src/shell/phone-frame.tsx
@@ -592,10 +626,6 @@ msgstr "Ajustes"
 msgid "All commands"
 msgstr "Todos los comandos"
 
-#: ../../apps/room/src/shell/join.tsx
-msgid "Join the room"
-msgstr "Unirse a la sala"
-
 #: ../../apps/room/src/table-entry.ts
 msgid "Your cards"
 msgstr "Tus cartas"
@@ -604,20 +634,24 @@ msgstr "Tus cartas"
 msgid "This room"
 msgstr "Esta sala"
 
+#: ../../apps/room/src/shell/join.tsx
+msgid "{people, plural, one {# person at the table} other {# people at the table}}"
+msgstr "{people, plural, one {# persona en la mesa} many {# de personas en la mesa} other {# personas en la mesa}}"
+
 #: ../../apps/room/src/table-entry.ts
 msgid "{lowest} voted lowest, {highest} highest"
 msgstr "Voto más bajo: {lowest}; más alto: {highest}"
 
-#: ../../apps/room/src/shell/status.tsx
+#: ../../apps/room/src/shell/status-screens.tsx
 msgid "Take a seat again"
 msgstr "Volver a tomar asiento"
 
-#: ../../apps/room/src/shell/status.tsx
+#: ../../apps/room/src/shell/status-screens.tsx
 msgid "No room here"
 msgstr "Aquí no hay ninguna sala"
 
 #: ../../apps/room/src/shell/room-shell.tsx
-#: ../../apps/room/src/shell/status.tsx
+#: ../../apps/room/src/shell/status-screens.tsx
 msgid "Connecting to the room…"
 msgstr "Conectando con la sala…"
 
@@ -637,15 +671,23 @@ msgstr "{present}/{seated}"
 msgid "Out of date"
 msgstr "Desactualizada"
 
-#: ../../apps/room/src/shell/status.tsx
+#: ../../apps/room/src/shell/status-screens.tsx
 msgid "Your seat and your vote are kept."
 msgstr "Se conservan tu asiento y tu voto."
+
+#: ../../apps/room/src/shell/join.tsx
+msgid "Free, no sign-up"
+msgstr "Gratis, sin registro"
+
+#: ../../apps/room/src/shell/join.tsx
+msgid "The room does not answer yet"
+msgstr "La sala aún no responde"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Distribution"
 msgstr "Distribución"
 
-#: ../../apps/room/src/shell/status.tsx
+#: ../../apps/room/src/shell/status-screens.tsx
 msgid "Your seat was given up while you were away. Take a seat again to join the table."
 msgstr "Tu asiento se liberó mientras no estabas. Vuelve a tomar asiento para unirte a la mesa."
 
@@ -653,7 +695,7 @@ msgstr "Tu asiento se liberó mientras no estabas. Vuelve a tomar asiento para u
 msgid "You have no seat in this room."
 msgstr "No tienes asiento en esta sala."
 
-#: ../../apps/room/src/shell/status.tsx
+#: ../../apps/room/src/shell/status-screens.tsx
 msgid "Ask someone at the table for the link."
 msgstr "Pide el enlace a alguien de la mesa."
 
@@ -665,11 +707,15 @@ msgstr "Abrir temas"
 msgid "New room here"
 msgstr "Nueva sala aquí"
 
+#: ../../apps/room/src/shell/join.tsx
+msgid "The room could not be created. Check your connection and try again."
+msgstr "No se pudo crear la sala. Comprueba tu conexión e inténtalo de nuevo."
+
 #: ../../apps/room/src/components/route-pending.tsx
 msgid "Loading this page."
 msgstr "Cargando la página."
 
-#: ../../apps/room/src/shell/status.tsx
+#: ../../apps/room/src/shell/status-screens.tsx
 msgid "Connection lost"
 msgstr "Conexión perdida"
 
@@ -705,9 +751,13 @@ msgstr "Esta página está desactualizada. Recárgala para continuar."
 msgid "Other…"
 msgstr "Otra…"
 
-#: ../../apps/room/src/shell/status.tsx
+#: ../../apps/room/src/shell/status-screens.tsx
 msgid "You have no seat in this room"
 msgstr "No tienes asiento en esta sala"
+
+#: ../../apps/room/src/shell/join.tsx
+msgid "Room password"
+msgstr "Contraseña de la sala"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{name}, {state}"

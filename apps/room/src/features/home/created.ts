@@ -1,6 +1,6 @@
 import type { AppEnv } from '../../app-env.tsx'
 
-/** The room whose invite link the create click copied, until the room has said so. One per app. */
+/** The room whose invite link a press copied, until the room has said so. One per app. */
 const copied = new WeakMap<AppEnv, string>()
 
 export const noteCopied = (env: AppEnv, slug: string): void => void copied.set(env, slug)
@@ -11,3 +11,10 @@ export function takeCopied(env: AppEnv, slug: string): boolean {
   copied.delete(env)
   return true
 }
+
+/** The room this page made last: its maker is the first one there, and the press on "Take a seat" copies its link. */
+const made = new WeakMap<AppEnv, string>()
+
+export const noteMade = (env: AppEnv, slug: string): void => void made.set(env, slug)
+
+export const isMade = (env: AppEnv, slug: string): boolean => made.get(env) === slug

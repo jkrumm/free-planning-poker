@@ -12,6 +12,7 @@ test(
     const name = `home-${slug}`
 
     await page.goto('/room')
+    await page.getByTestId('create-name-open').click()
     await page.getByTestId('create-name').fill(name)
     await expect(page.getByTestId('create-name-state')).toHaveAttribute('data-state', 'free')
     await page.getByTestId('start').click()

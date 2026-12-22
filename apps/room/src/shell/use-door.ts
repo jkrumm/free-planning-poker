@@ -1,0 +1,54 @@
+import { useEffect, useState } from 'react'
+import { useAppEnv } from '../app-env.tsx'
+import { type Live, liveOf, lookUp } from '../features/home/lookup.ts'
+
+/** How often the join screen asks again who is there. */
+const REFRESH_MS = 10_000
+
+/**
+ * What stands behind an address, to a device that has no seat there yet: `asking` until the first answer, `silent` while
+ * the server gives none. Of a locked room it says that it is locked and nothing else (docs/v9/UX.md, A locked room).
+ */
+export type Door =
+  | Live
+  | { readonly kind: 'asking' }
+  | { readonly kind: 'silent' }
+  | { readonly kind: 'released'; readonly name: string | null }
+
+/**
+ * Asks what the address answers, again while the page stands there and when the device is back online; never for `null`.
+ * Once the person takes a seat (`asks` false) it asks no more, and the last answer stays.
+ */
+export function useDoor(slug: string | null, asks: boolean): Door {
+  const env = useAppEnv()
+  const [answer, setAnswer] = useState<{ readonly slug: string; readonly door: Door } | null>(null)
+  useEffect(() => {
+    if (slug === null || !asks) return
+    const { timers, signals } = env.ports
+    let stopped = false
+    let timer: unknown = null
+    const ask = async () => {
+      if (timer !== null) timers.clearTimeout(timer)
+      const found = await lookUp(env, slug)
+      if (stopped) return
+      setAnswer({ slug, door: doorOf(found, env.store.recent.get(slug)?.createdAt ?? null) })
+      timer = timers.setTimeout(() => void ask(), REFRESH_MS)
+    }
+    void ask()
+    const off = signals.onOnline(() => void ask())
+    return () => {
+      stopped = true
+      off()
+      if (timer !== null) timers.clearTimeout(timer)
+    }
+  }, [env, slug, asks])
+  return answer !== null && answer.slug === slug ? answer.door : { kind: 'asking' }
+}
+
+function doorOf(found: Awaited<ReturnType<typeof lookUp>>, remembered: number | null): Door {
+  if (found === undefined) return { kind: 'silent' }
+  const live = liveOf(found, remembered)
+  if (live.kind === 'open' && found.kind === 'room' && found.released === true && !live.people)
+    return { kind: 'released', name: live.name }
+  return live
+}

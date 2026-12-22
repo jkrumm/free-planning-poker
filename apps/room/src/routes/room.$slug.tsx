@@ -1,8 +1,6 @@
+import { parseV1Address } from '@fpp/room-core/types'
 import { createFileRoute, Outlet } from '@tanstack/react-router'
-import { useState } from 'react'
-import { useAppEnv } from '../app-env.tsx'
-import { JoinScreen } from '../shell/join.tsx'
-import { RoomShell } from '../shell/room-shell.tsx'
+import { RoomDoor } from '../shell/room-door.tsx'
 
 export const Route = createFileRoute('/room/$slug')({
   component: RoomRoute,
@@ -11,25 +9,15 @@ export const Route = createFileRoute('/room/$slug')({
     typeof search['panel'] === 'string' ? { panel: search['panel'] } : {},
 })
 
-/** `/room/<slug>`: a name first, on a device without one, then the room's frame around the table. */
+/** `/room/<slug>`, and `/room/new`, which is the same page while its room is made. */
 function RoomRoute() {
-  const env = useAppEnv()
-  const { slug } = Route.useParams()
+  const { slug: typed } = Route.useParams()
+  // Read once, as the server reads it for the link's preview: in lower case, a v1 name mapped to the one it has now.
+  const slug = parseV1Address(typed) ?? typed.toLowerCase()
   const { panel } = Route.useSearch()
-  const [named, setNamed] = useState(() => env.store.profile.get() !== null)
-  if (!named)
-    return (
-      <JoinScreen
-        slug={slug}
-        onJoin={(name) => {
-          env.store.profile.set({ name, avatar: env.newAvatar() })
-          setNamed(true)
-        }}
-      />
-    )
   return (
-    <RoomShell slug={slug} panel={panel ?? null}>
+    <RoomDoor slug={slug} panel={panel ?? null}>
       <Outlet />
-    </RoomShell>
+    </RoomDoor>
   )
 }

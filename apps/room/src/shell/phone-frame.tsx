@@ -16,6 +16,7 @@ import { phoneDocks, useFeatures } from './registry.ts'
 import { DockSlotProvider, useRoomContext } from './room-context.tsx'
 import { TONE, WORD } from './status.tsx'
 import styles from './phone-frame.module.css'
+import place from './place.module.css'
 
 // The Room sheet's segments in the dock's menu are a part of their own, with the sheets (deferred.tsx).
 const PhoneSegments = deferred(() => import('./phone-segments.tsx'), 'PhoneSegments')
@@ -51,7 +52,7 @@ export function PhoneFrame(props: {
     return () => void root?.style.removeProperty('--basalt-phone-bar-h')
   }, [height, side])
   return (
-    <div className={cn('flex h-dvh', props.side ? 'flex-row' : 'flex-col')}>
+    <div className={cn('flex h-dvh', place.arrive, props.side ? 'flex-row' : 'flex-col')}>
       <div
         className={cn('relative flex min-h-0 min-w-0 flex-1 flex-col', props.side && styles.inset)}
       >

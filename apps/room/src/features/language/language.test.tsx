@@ -34,6 +34,6 @@ test('the way home carries the site’s poker chip and is named by its text alon
   const chip = home.querySelector('img')
   expect(chip?.getAttribute('src')).toBe('/favicon.svg')
   expect(chip?.getAttribute('alt')).toBe('')
-  expect(home.textContent).toBe('Free Planning Poker')
+  expect(home.textContent).toBe('Free-Planning-Poker.com')
   await ann.unmount()
 })

@@ -1,8 +1,9 @@
 import { useLingui } from '@lingui/react/macro'
-import { Button } from 'basalt-ui/ui/button'
+import { Heading } from 'basalt-ui/page'
+import { Pressable } from 'basalt-ui/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from 'basalt-ui/ui/popover'
 import { RichTooltip } from 'basalt-ui/ui/tooltip'
-import { ChevronsUpDown } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 import { deferred } from '../../shell/deferred.tsx'
 import { useRoomContext } from '../../shell/room-context.tsx'
@@ -10,32 +11,39 @@ import { useRoomContext } from '../../shell/room-context.tsx'
 // The list is inside the popover, which the first seat does not draw.
 const SwitcherList = deferred(() => import('./switcher-list.tsx'), 'SwitcherList')
 
-/** The rooms of `/room` in the room's bar: open it, press the other room. */
+/** The room's name in its bar, which opens the rooms of `/room`: press the other room. */
 export function Switcher() {
   const { t } = useLingui()
-  const { slug, view } = useRoomContext()
+  const { slug, view, title } = useRoomContext()
   const [open, setOpen] = useState(false)
   return (
-    <RichTooltip title={t`Switch room`}>
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger
-          render={
-            <Button
-              shape="icon"
-              variant="ghost"
-              aria-label={t`Switch room`}
-              data-testid="switcher"
-            />
-          }
-        >
-          <ChevronsUpDown aria-hidden />
-        </PopoverTrigger>
-        <PopoverContent aria-label={t`Your rooms`} align="end" className="w-80">
-          <div data-testid="switcher-panel">
-            <SwitcherList current={view?.room.slug ?? slug} onOpen={() => setOpen(false)} />
-          </div>
-        </PopoverContent>
-      </Popover>
-    </RichTooltip>
+    <Heading level={1} size="headline" className="flex min-w-12 flex-1">
+      <RichTooltip title={t`Switch room`}>
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger
+            render={
+              <Pressable
+                aria-label={t`${title}, switch room`}
+                data-testid="switcher"
+                className="group rounded-ctrl"
+              />
+            }
+          >
+            <span className="flex items-center gap-1 text-start">
+              <span className="min-w-0">{title}</span>
+              <ChevronDown
+                aria-hidden
+                className="size-icon shrink-0 text-muted-foreground transition-transform duration-fast ease-standard group-hover:text-foreground group-data-popup-open:rotate-180"
+              />
+            </span>
+          </PopoverTrigger>
+          <PopoverContent aria-label={t`Your rooms`} align="start" className="w-80">
+            <div data-testid="switcher-panel">
+              <SwitcherList current={view?.room.slug ?? slug} onOpen={() => setOpen(false)} />
+            </div>
+          </PopoverContent>
+        </Popover>
+      </RichTooltip>
+    </Heading>
   )
 }

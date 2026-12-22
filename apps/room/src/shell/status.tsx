@@ -1,13 +1,10 @@
 import type { ClientStatus } from '@fpp/room-client'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
-import { Alert } from 'basalt-ui/ui/alert'
-import { Button } from 'basalt-ui/ui/button'
 import { cn } from 'basalt-ui/core/cn'
-import { Card, CardBand } from 'basalt-ui/ui/card'
 import { Status } from 'basalt-ui/ui/status'
-import type { ComponentType, ReactNode } from 'react'
-import { useAppEnv } from '../app-env.tsx'
+import type { ComponentType } from 'react'
+import { deferred } from './deferred.tsx'
 import { useRoomContext } from './room-context.tsx'
 
 /** The status in one word or two, for the chip in the bar. */
@@ -69,127 +66,20 @@ export function StatusChip({ steady }: { readonly steady: boolean }) {
   )
 }
 
-/** The frame of a screen that covers the table: a card with a title, a line and the one thing to do. */
-export function StatusCard(props: {
-  readonly title: string
-  readonly children: ReactNode
-  readonly action?: ReactNode
-}) {
-  return (
-    <Card className="w-full max-w-md" data-testid="status-screen">
-      <CardBand title={props.title} headingLevel={2} wrap />
-      <div className="flex flex-col gap-4 px-(--basalt-card-edge) pt-2 pb-4">
-        <div className="flex flex-col gap-3 text-muted-foreground">{props.children}</div>
-        {props.action === undefined ? null : (
-          <div className="flex flex-wrap gap-2">{props.action}</div>
-        )}
-      </div>
-    </Card>
-  )
-}
+const screens = () => import('./status-screens.tsx')
 
-function Connecting() {
-  const { t } = useLingui()
-  return (
-    <StatusCard title={t`Connecting to the room…`}>{t`The table appears in a moment.`}</StatusCard>
-  )
-}
-
-function Reconnecting() {
-  const { t } = useLingui()
-  return (
-    <Alert tone="warn" title={t`Connection lost`}>
-      {t`Your seat and your vote are kept.`}
-    </Alert>
-  )
-}
-
-function Draining() {
-  const { t } = useLingui()
-  return (
-    <Alert tone="info" title={t`The server is restarting`}>
-      {t`You are back at the table in a moment. Your seat and your vote are kept.`}
-    </Alert>
-  )
-}
-
-function ReloadRequired() {
-  const { t } = useLingui()
-  const env = useAppEnv()
-  return (
-    <StatusCard
-      title={t`This page is out of date`}
-      action={
-        <Button variant="primary" data-testid="reload" onClick={env.reload}>
-          {t`Reload page`}
-        </Button>
-      }
-    >
-      {t`A newer version of the room is running. Reload the page to continue.`}
-    </StatusCard>
-  )
-}
-
-function Rejoin() {
-  const { t } = useLingui()
-  const { room } = useRoomContext()
-  return (
-    <Button variant="primary" data-testid="rejoin" onClick={room.rejoin}>
-      {t`Take a seat again`}
-    </Button>
-  )
-}
-
-function Kicked() {
-  const { t } = useLingui()
-  return (
-    <StatusCard title={t`You were removed from the room`} action={<Rejoin />}>
-      {t`Someone at the table removed your seat.`}
-    </StatusCard>
-  )
-}
-
-function Gone() {
-  const { t } = useLingui()
-  return (
-    <StatusCard title={t`You have no seat in this room`} action={<Rejoin />}>
-      {t`Your seat was given up while you were away. Take a seat again to join the table.`}
-    </StatusCard>
-  )
-}
-
-function NoRoom() {
-  const { t } = useLingui()
-  return <StatusCard title={t`No room here`}>{t`There is no room at this address.`}</StatusCard>
-}
-
-function Locked() {
-  const { t } = useLingui()
-  return (
-    <StatusCard
-      title={t`This room is locked`}
-    >{t`Ask someone at the table for the link.`}</StatusCard>
-  )
-}
-
-function ChangedHands() {
-  const { t } = useLingui()
-  return (
-    <StatusCard title={t`This address leads to a different room now`}>
-      {t`The room you remember is no longer at this address.`}
-    </StatusCard>
-  )
-}
-
-/** The shell's own screen of each status; a feature's screen for a status replaces it. `live` has none. */
+/**
+ * The shell's own screen of each status, a chunk of its own as the first seat draws none; a feature's screen for a status
+ * replaces it. `live` has none.
+ */
 export const SHELL_SCREENS: Readonly<Partial<Record<ClientStatus, ComponentType>>> = {
-  connecting: Connecting,
-  locked: Locked,
-  'changed-hands': ChangedHands,
-  reconnecting: Reconnecting,
-  draining: Draining,
-  'reload-required': ReloadRequired,
-  kicked: Kicked,
-  gone: Gone,
-  'no-room': NoRoom,
+  connecting: deferred(screens, 'Connecting'),
+  locked: deferred(screens, 'Locked'),
+  'changed-hands': deferred(screens, 'ChangedHands'),
+  reconnecting: deferred(screens, 'Reconnecting'),
+  draining: deferred(screens, 'Draining'),
+  'reload-required': deferred(screens, 'ReloadRequired'),
+  kicked: deferred(screens, 'Kicked'),
+  gone: deferred(screens, 'Gone'),
+  'no-room': deferred(screens, 'NoRoom'),
 }

@@ -2,8 +2,9 @@ import { useLingui } from '@lingui/react/macro'
 import { Link } from '@tanstack/react-router'
 import { useFormat } from 'basalt-ui'
 import { Button } from 'basalt-ui/ui/button'
+import { Shuffle } from 'lucide-react'
 import { useRoomContext } from '../../shell/room-context.tsx'
-import { StatusCard } from '../../shell/status.tsx'
+import { StatusCard } from '../../shell/status-screens.tsx'
 
 /**
  * Before anyone is seated: the address now leads to a different room than the one this device visited
@@ -17,6 +18,7 @@ export function ChangedHandsScreen() {
   const date = changedHands === null ? null : format.date(changedHands.remembered)
   return (
     <StatusCard
+      icon={Shuffle}
       title={t`This address leads to a different room now`}
       action={
         <>

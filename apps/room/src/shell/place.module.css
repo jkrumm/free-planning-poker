@@ -1,0 +1,16 @@
+/* The room coming up: a fade, as the join screen over it goes and as a switch brings the next table. */
+.arrive {
+  animation: arrive var(--basalt-dur-base) var(--basalt-ease-enter) backwards;
+}
+
+/* A screen that is mostly gone before anyone could read it: it waits two beats, so a quick connection never shows it. */
+.late {
+  animation: arrive var(--basalt-dur-fast) var(--basalt-ease-enter) backwards;
+  animation-delay: calc(var(--basalt-dur-fast) * 2);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
