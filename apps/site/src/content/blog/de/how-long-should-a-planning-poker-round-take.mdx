@@ -21,7 +21,7 @@ import { SiteDataTable } from 'basalt-ui/static'
 import ArticleBars from '../../../components/article-bars.astro'
 import ArticleShot from '../../../components/article-shot.astro'
 import { dataStrings } from '../../../strings.data.en.ts'
-import { duration, durationShares, figuresIn } from '../../../lib/guide-figures.ts'
+import { durationIn, figuresIn } from '../../../lib/guide-figures.ts'
 
 export const figures = figuresIn('de', { period: (from, to) => `${from} bis ${to}` })
 // The bands and their order are the English chart's (lib/guide-figures.ts); only the words are written here, by band id.
@@ -33,6 +33,12 @@ export const bandLabels = {
   '5m-15m': '5 bis 15 Minuten',
   '15m-1h': '15 Minuten bis 1 Stunde',
 }
+export const words = {
+  minutes: 'Min.',
+  seconds: 's',
+  bands: bandLabels,
+}
+export const { duration, durationShares } = durationIn('de', words)
 export const bandIds = Object.keys(dataStrings.duration.bands)
 export const bars = durationShares.map((row, at) => ({
   label: bandLabels[bandIds[at]],
@@ -49,7 +55,7 @@ export const bars = durationShares.map((row, at) => ({
 ## Was unsere Runden zeigen
 
 Gemessen wird die Zeit vom Start einer Runde bis zum Aufdecken, über{' '}
-{duration.rounds.replace(',', '.')} Runden auf Free Planning Poker vom {figures.guidePeriod.text}. Ein
+{duration.rounds} Runden auf Free Planning Poker vom {figures.guidePeriod.text}. Ein
 Viertel dauerte höchstens {duration.p25}. Ein Viertel dauerte länger als {duration.p75}. Runden unter
 einer Sekunde oder über einer Stunde bleiben außen vor, denn ein offen gelassener Tisch ist keine
 Diskussion.
