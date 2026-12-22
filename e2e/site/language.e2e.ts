@@ -44,3 +44,22 @@ test('a stored English choice keeps the room English', async ({ page }) => {
   await start(page)
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 })
+
+test('a room joined from the field on /de is German', async ({ page }) => {
+  await serveBoth(page)
+  await page.goto(`${origin}/de`)
+  await page.locator('[data-join] summary').click()
+  await page.locator('input[name="join"]').fill('771204')
+  await page.locator('input[name="join"]').press('Enter')
+  await expect(page).toHaveURL(`${origin}/room/771204`)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de')
+})
+
+test('a middle click, which opens a new tab, carries the language too', async ({ page }) => {
+  await serveBoth(page)
+  await page.goto(`${origin}/de`)
+  await page.locator('main a[href="/room/new"]').first().click({ button: 'middle' })
+  await expect
+    .poll(() => page.evaluate(() => window.localStorage.getItem('fpp:v9:prefs')))
+    .toBe('{"v":5,"language":"de"}')
+})

@@ -10,7 +10,7 @@
  * the islands' tables speak the room's catalogue (catalogue.ts).
  *
  * Loading order: HTML and CSS at first paint, with one module script, the ways in (ways.client.ts: join field, this
- * device's rooms, landing_cta, the pause control). The demo loads when the page is idle (client:idle) so that it can run
+ * device's rooms, landing_cta, the pause control), plus scripts/room-language.ts on a translated page. The demo loads when the page is idle (client:idle) so that it can run
  * by itself until the visitor reaches for it; the phone's game and the result card load on the first pointer, focus or
  * touch (client:interaction). The tiles' light follows the pointer through basalt's site script (data-basalt-follow);
  * the totals count up in CSS.
