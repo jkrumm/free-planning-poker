@@ -49,7 +49,7 @@ steps:
   check-fast: { make: check-fast, remote: true }
   # The room's interface tests (make ui-test): Playwright's pinned image with bun on top (apps/room/test/ui/step.Dockerfile), the
   # tests run in it directly, so the step needs no Docker daemon. remote: true because nothing later reads what it writes
-  # (ui-shots, ui-results); a red there reruns on the mini, which keeps them. Only arm64 is named: an amd64 run (the VPS step host) went red and then green on the mini three times on 2026-12-10 (Issues 6319, 6409, 6456: a rail-feel timing, a late result card, three pixel diffs), and it takes about 1000 s there against 430 s on the mini. The earlier claim that the arm64 baselines also match on amd64 was checked under emulation only.
+  # (ui-shots, ui-results); a red there reruns on the mini, which keeps them. A run that names states is `ui-states` below. Only arm64 is named: an amd64 run (the VPS step host) went red and then green on the mini three times on 2026-12-10 (Issues 6319, 6409, 6456: a rail-feel timing, a late result card, three pixel diffs), and it takes about 1000 s there against 430 s on the mini. The earlier claim that the arm64 baselines also match on amd64 was checked under emulation only.
   ui-test:
     {
       make: ui-test,
@@ -67,11 +67,35 @@ steps:
       dockerfile: e2e/step.Dockerfile,
       platforms: [linux/amd64, linux/arm64],
     }
-  # `make ui-test STATES=<pattern>` or `UI_SWEEP=full`: neither variable reaches a step host, which would run the pull request's set instead. The mini alone.
-  ui-states: { make: ui-test, remote: false }
-  # The screenshot modes write files a step host does not return (the screenshots, the rewritten baselines): the mini alone.
-  ui-shots: { make: ui-shots, remote: false }
-  ui-shots-update: { make: ui-shots-update, remote: false }
+  # The same harness for named states or the full sweep, and its two modes that write files: a host is handed the variables
+  # named in `vars` and copies `returns` back into the worktree. arm64 alone, as ui-test.
+  ui-states:
+    {
+      make: ui-test,
+      remote: true,
+      vars: [STATES, UI_SWEEP],
+      returns: [apps/room/ui-shots, apps/room/ui-results],
+      dockerfile: apps/room/test/ui/step.Dockerfile,
+      platforms: [linux/arm64],
+    }
+  ui-shots:
+    {
+      make: ui-shots,
+      remote: true,
+      vars: [STATES],
+      returns: [apps/room/ui-shots, apps/room/ui-results],
+      dockerfile: apps/room/test/ui/step.Dockerfile,
+      platforms: [linux/arm64],
+    }
+  ui-shots-update:
+    {
+      make: ui-shots-update,
+      remote: true,
+      vars: [STATES],
+      returns: [apps/room/ui-shots, apps/room/ui-results, apps/room/test/ui/baselines],
+      dockerfile: apps/room/test/ui/step.Dockerfile,
+      platforms: [linux/arm64],
+    }
   # The polish suite on the same image as e2e. Green twice on the MacBook (arm64) and once on the VPS (amd64). Its results
   # (e2e/polish/results, git-ignored pictures and measurements) stay on the step host: nothing reads them, and a red reruns on the mini, which keeps them.
   e2e-polish:
@@ -85,9 +109,17 @@ steps:
   site-browser: { make: site-browser, remote: false }
   # Lighthouse CI over the built site: Chromium, installed outside the slot (make lab-site).
   lab-site: { make: lab-site, remote: false }
-  # The table arena's scorecard: ENTRY is a variable of the call, which a step host does not get (it would run `make arena-score`
-  # with none and fail), and the scorecard is written to arena/scores, which it does not return: the mini alone.
-  arena-score: { make: arena-score, remote: false }
+  # The table arena's scorecard, gallery build included, in the Playwright image; the scorecard comes back. arm64 alone:
+  # it compares pixels and times frames.
+  arena-score:
+    {
+      make: arena-score,
+      remote: true,
+      vars: [ENTRY],
+      returns: [arena/scores],
+      dockerfile: apps/room/test/ui/step.Dockerfile,
+      platforms: [linux/arm64],
+    }
   # `measure` is no step: it is the name leads give their one-off measurement scripts, which name paths outside the worktree.
 lanes:
   browser: 2 # v9 rows that run Playwright (docs/plan/v9: end-to-end suite, table arena); two Chromium suites beside other leads is what the mini's memory carries
