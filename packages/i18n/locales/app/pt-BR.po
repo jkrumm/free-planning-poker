@@ -501,7 +501,7 @@ msgstr "Decidido"
 
 #: ../../apps/room/src/components/route-error.tsx
 msgid "This page did not load. Try again."
-msgstr "Esta página não carregou. Tente novamente."
+msgstr "Esta página não carregou. Tente de novo."
 
 #: ../../apps/room/src/shell/phone-frame.tsx
 msgid "People: {present}/{seated}"

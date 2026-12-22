@@ -78,7 +78,7 @@ export const chromePtBr: ChromeStrings = {
   footerColumns: {
     product: 'Produto',
     project: 'Projeto',
-    legal: 'Jurídico',
+    legal: 'Legal',
   },
   blog: {
     text: 'Blog',
@@ -140,7 +140,7 @@ export const landingPtBr: LandingWords = {
     noEstimate: 'Sem estimativa nesta rodada.',
     talkNext: 'Converse e vote de novo.',
   },
-  play: { first: 'Executar a rodada', again: 'Executar de novo' },
+  play: { first: 'Ver a rodada', again: 'Ver de novo' },
   languages: 'Idioma',
   features: {
     title: 'Repleto de recursos',
@@ -171,13 +171,13 @@ export const landingPtBr: LandingWords = {
     },
     lock: {
       title: 'Salas com senha',
-      text: 'Bloqueie uma sala com uma senha. O link de convite já a leva.',
+      text: 'Bloqueie uma sala com uma senha. O link de convite já inclui a senha.',
       label: 'Senha',
       sample: 'orbit-4821',
     },
     spectators: {
       title: 'Espectadores',
-      text: 'Acompanhe sem carta. Vote com um clique.',
+      text: 'Acompanhe sem carta. Entre na votação com um clique.',
     },
     timer: {
       title: 'Cronômetro e revelação automática',
@@ -248,7 +248,7 @@ export const landingPtBr: LandingWords = {
       { icon: 'user', title: 'Sem conta', text: 'Abra uma sala e compartilhe o link.' },
       {
         icon: 'cookie',
-        title: 'Não definimos cookies',
+        title: 'Não gravamos cookies',
         text: 'Nada para aceitar, então não há aviso.',
       },
       {
@@ -314,7 +314,7 @@ export const landingPtBr: LandingWords = {
       account: 'Nenhuma',
       rounds: 'Sem limite',
       ads: 'Nenhum',
-      cookies: 'Não definimos nenhum',
+      cookies: 'Não gravamos nenhum',
       seats: '30 pessoas',
     },
     tools: {

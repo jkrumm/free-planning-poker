@@ -38,7 +38,7 @@ facts:
     read: 2026-12-11
     ahead: us
     column: cookies
-    ours: "Não definimos cookies, e nenhum rastreador de terceiros é executado."
+    ours: "Não gravamos cookies, e nenhum rastreador de terceiros é executado."
   - topic: "Pessoas por sala"
     claim: "\"A room holds up to 30 participants, voters and observers included.\""
     source: "https://theplanningpoker.com/en"

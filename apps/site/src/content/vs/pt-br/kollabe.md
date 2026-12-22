@@ -89,7 +89,7 @@ facts:
     read: 2026-12-11
     ahead: us
     column: cookies
-    ours: "Não definimos cookies, e nenhum rastreador de terceiros é executado."
+    ours: "Não gravamos cookies, e nenhum rastreador de terceiros é executado."
 questions:
   - question: "O Kollabe é grátis?"
     answer: "Ele tem um plano grátis sem cadastro: até 10 participantes por sala, até 4 reuniões de planning poker por mês e 7 dias de histórico, conforme lido em 2026-12-09. Os planos pagos começam em US$ 12 por espaço por mês."

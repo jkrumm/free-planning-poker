@@ -77,7 +77,7 @@ facts:
     read: 2026-12-11
     ahead: us
     column: cookies
-    ours: "Não definimos cookies, e nenhum rastreador de terceiros é executado."
+    ours: "Não gravamos cookies, e nenhum rastreador de terceiros é executado."
 questions:
   - question: "Quantas pessoas podem entrar em uma sala grátis do PlanITpoker?"
     answer: "A página de preços lida em 2026-12-09 diz que o plano grátis é para 7 participantes. O Premium custa US$ 20 por mês e remove o limite."

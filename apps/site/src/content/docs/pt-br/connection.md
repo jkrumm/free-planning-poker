@@ -30,7 +30,7 @@ Se a barra superior ficar em **Conectando**, tente estes passos em ordem.
 
 1. Recarregue a página.
 2. Tente outra rede, por exemplo o ponto de acesso do seu celular.
-3. Se a sala abrir ali, sua primeira rede bloqueia WebSockets, a conexão ao vivo de que uma sala precisa. Peça à equipe de TI para permitir conexões WebSocket com free-planning-poker.com.
+3. Se a sala abrir ali, sua primeira rede bloqueia WebSockets, a conexão ao vivo de que uma sala precisa. Peça ao time de TI para permitir conexões WebSocket com free-planning-poker.com.
 
 ## Relatórios de erro
 

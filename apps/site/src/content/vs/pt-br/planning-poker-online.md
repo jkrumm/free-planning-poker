@@ -83,7 +83,7 @@ facts:
     read: 2026-12-11
     ahead: us
     column: cookies
-    ours: "Não definimos cookies, e nenhum rastreador de terceiros é executado."
+    ours: "Não gravamos cookies, e nenhum rastreador de terceiros é executado."
 questions:
   - question: "O Planning Poker Online é grátis?"
     answer: "O plano Basic custa US$ 0, com limites: 9 rodadas de votação e 5 issues votadas por jogo, e os jogos duram seis semanas. O Premium custa US$ 30 por facilitador por mês, conforme lido em 2026-12-09."
