@@ -45,3 +45,11 @@ test('a documentation or test commit publishes nothing', () => {
   ]
   expect(others.filter(publishes)).toEqual([])
 })
+
+test("a publish takes Alpine's fixed packages, not the layer cache's", async () => {
+  const runtime = (await read('apps/api/Dockerfile')).split(/^FROM .* AS runtime$/m)[1] ?? ''
+  expect(runtime).toMatch(/^RUN apk upgrade --no-cache$/m)
+  expect(await read('.github/workflows/publish-image.yml')).toMatch(
+    /^ +no-cache-filters: runtime$/m,
+  )
+})
