@@ -1,6 +1,7 @@
 ---
-title: Backlog Refinement
-description: "Backlog Refinement ist die laufende Arbeit, Backlog-Einträge aufzuteilen und zu schärfen, bis sie klein und genau genug für die Planung sind."
+title: "Backlog Refinement: Definition"
+heading: "Backlog Refinement"
+description: "Was im Refinement passiert und wer die Größen schätzt."
 published: 2026-11-22
 figure: result
 updated: 2026-12-16

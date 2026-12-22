@@ -1,6 +1,7 @@
 ---
-title: Noch einmal abstimmen
-description: "Noch einmal abstimmen ist eine zweite Runde zum selben Thema, nachdem das Team über das erste Aufdecken gesprochen hat."
+title: "Erneut schätzen: zweite Abstimmung"
+heading: "Noch einmal abstimmen"
+description: "Wann sich eine zweite Runde zum selben Thema lohnt."
 published: 2026-11-22
 figure: split
 updated: 2026-12-16

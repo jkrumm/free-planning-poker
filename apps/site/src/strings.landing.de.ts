@@ -5,7 +5,7 @@ import type { ChromeStrings } from './strings.en.ts'
 import type { LandingWords } from './strings.landing.en.ts'
 
 export const chromeDe: ChromeStrings = {
-  homeTitle: 'Free Planning Poker Online | Scrum Poker ohne Anmeldung',
+  homeTitle: 'Planning Poker online kostenlos | Scrum Poker ohne Anmeldung',
   navLabel: 'Hauptnavigation',
   footerLabel: 'Fußzeile',
   draftLine: 'Entwurf: Diese Seite ist noch nicht veröffentlicht.',
@@ -104,12 +104,12 @@ export const chromeDe: ChromeStrings = {
 
 export const landingDe: LandingWords = {
   description:
-    'Free-Planning-Poker.com: Scrum Poker für deine Story Points. Teile einen Link und plane. Ohne Anmeldung, unbegrenzte Runden, Open Source.',
+    'Kostenloses Scrum Poker: Link teilen, verdeckt abstimmen, gemeinsam aufdecken. Ohne Anmeldung, Open Source.',
   motion: { pause: 'Bewegung pausieren', play: 'Bewegung fortsetzen' },
   hero: {
     mark: 'Free-Planning-Poker.com',
     line: 'Schätze deine Story Points',
-    text: 'Teile einen Link und plane. Ohne Anmeldung, unbegrenzte Runden.',
+    text: 'Link teilen, losschätzen. Ohne Anmeldung, unbegrenzte Runden.',
   },
   proof: {
     users: 'Nutzer',
@@ -133,13 +133,13 @@ export const landingDe: LandingWords = {
     tag: 'Live-Demo',
   },
   game: {
-    agreed: 'Das ist eine ganze Runde.',
-    agreedNext: 'Dein Team bekommt genau diesen Tisch, aus jedem Browser.',
+    agreed: 'So schnell geht eine Runde.',
+    agreedNext: 'Dein Team bekommt genau diesen Tisch, in jedem Browser.',
     near: 'Fast einig.',
     nearNext: 'Entscheide dich für eine Karte oder stimme noch einmal ab.',
     split: 'Noch keine Einigkeit.',
     splitNext:
-      'Zuerst erklären die niedrigste und die höchste Karte, dann stimmen alle noch einmal ab.',
+      'Wer am niedrigsten und höchsten liegt, erklärt zuerst, dann stimmen alle noch einmal ab.',
     noEstimate: 'In dieser Runde gibt es keine Schätzung.',
     talkNext: 'Sprecht darüber und stimmt noch einmal ab.',
   },
@@ -159,8 +159,8 @@ export const landingDe: LandingWords = {
       room: 'team-alpha',
     },
     decks: {
-      title: 'Kartensätze für jedes Team',
-      text: 'Fibonacci, modifizierte Fibonacci, T-Shirt-Größen, Zweierpotenzen oder eigene Werte. Jeder Kartensatz hat eine ?-Karte und eine Pausenkarte.',
+      title: 'Kartensets für jedes Team',
+      text: 'Fibonacci, modifizierte Fibonacci, T-Shirt-Größen, Zweierpotenzen oder eigene Werte. Jedes Kartenset hat eine ?-Karte und eine Pausenkarte.',
       names: ['Fibonacci', 'Modifiziert', 'T-Shirt-Größen', 'Zweierpotenzen'],
     },
     topics: {
@@ -170,7 +170,7 @@ export const landingDe: LandingWords = {
     },
     reactions: {
       title: 'Reaktionen',
-      text: 'Wirf ein Emoji zu jemandem im Team oder auf den Tisch.',
+      text: 'Wirf jemandem aus dem Team ein Emoji zu oder eins auf den Tisch.',
     },
     lock: {
       title: 'Räume mit Passwort',
@@ -180,11 +180,11 @@ export const landingDe: LandingWords = {
     },
     spectators: {
       title: 'Zuschauer',
-      text: 'Schau ohne Karte zu. Mit einem Klick mitstimmen.',
+      text: 'Schau ohne Karte zu und stimm mit einem Klick mit.',
     },
     timer: {
       title: 'Timer und Auto-Aufdecken',
-      text: 'Stellt einen Countdown ein oder deckt auf, sobald alle abgestimmt haben.',
+      text: 'Stell einen Countdown ein oder lass automatisch aufdecken, sobald alle abgestimmt haben.',
       time: '0:42',
     },
     languages: {
@@ -193,9 +193,9 @@ export const landingDe: LandingWords = {
     },
   },
   deck: {
-    title: 'Erstelle deinen eigenen Kartensatz',
-    text: 'Tippe bis zu 20 Karten ein. Jede Karte ist eine Zahl oder ein Name von bis zu 8 Zeichen mit seiner Zahl.',
-    field: 'Dein eigener Kartensatz',
+    title: 'Erstelle dein eigenes Kartenset',
+    text: 'Tippe bis zu 20 Karten ein. Jede Karte ist eine Zahl oder ein Kürzel (bis 8 Zeichen) mit zugehöriger Zahl.',
+    field: 'Dein eigenes Kartenset',
     examples: { fruit: 'Früchte', animals: 'Tiere' },
   },
   devices: {
@@ -205,7 +205,7 @@ export const landingDe: LandingWords = {
     figureText: 'Personen an einem Tisch',
   },
   tickets: {
-    title: 'Dein Planungstool anbinden',
+    title: 'Tickets aus deinem Tool übernehmen',
     text: 'Füge Tickets ein oder importiere eine CSV aus Jira, Linear, Azure DevOps oder GitHub. Kopiere die Schätzungen zurück.',
     from: 'Tickets aus',
     tools: ['Jira', 'Linear', 'Azure DevOps', 'GitHub'],
@@ -273,14 +273,14 @@ export const landingDe: LandingWords = {
   },
   guide: {
     title: 'Leitfaden zum Planning Poker',
-    text: 'Wie eine Runde läuft, welcher Kartensatz passt und was tun, wenn die Stimmen auseinandergehen.',
+    text: 'Wie eine Runde läuft, welches Kartenset passt und was tun, wenn die Stimmen auseinandergehen.',
     link: { text: 'Leitfaden lesen', href: '/guide' },
     chapters: [
       {
         text: 'Eine Runde, Schritt für Schritt',
         href: '/guide#a-planning-poker-round-step-by-step',
       },
-      { text: 'Kartensätze und Skalen', href: '/guide#decks-and-scales' },
+      { text: 'Kartensets und Skalen', href: '/guide#decks-and-scales' },
       {
         text: 'Story Points, und warum nicht Stunden',
         href: '/guide#story-points-and-why-not-hours',
@@ -398,7 +398,7 @@ export const landingDe: LandingWords = {
     },
   },
   close: {
-    title: 'Teile einen Link und plane',
+    title: 'Link teilen, losschätzen',
     text: 'Ohne Anmeldung, unbegrenzte Runden, Open Source.',
   },
 }

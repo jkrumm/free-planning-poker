@@ -27,13 +27,13 @@ const related = docs ? undefined : await relatedPosts({ section, id: entry.id },
 <Base title={data.title} description={data.description} draft={data.draft} article framed>
   <Article
     slot="structured-data"
-    headline={data.title}
+    headline={data.heading ?? data.title}
     description={data.description}
     published={data.published}
     updated={data.updated}
   />
   <ArticleFrame
-    title={data.title}
+    title={data.heading ?? data.title}
     lead={data.description}
     published={data.published}
     updated={data.updated}

@@ -28,7 +28,7 @@ export async function GET(context: APIContext) {
       ? {}
       : { customData: `<language>${landingLanguage(locale).tag}</language>` }),
     items: entries.map((entry) => ({
-      title: entry.data.title,
+      title: entry.data.heading ?? entry.data.title,
       link: localePath(locale, `/blog/${entry.slug}`),
       pubDate: entry.data.published,
       description: entry.data.description,

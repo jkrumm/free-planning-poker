@@ -1,7 +1,7 @@
 ---
-title: "Planning Poker online: der Leitfaden"
-heading: "Planning Poker online: Ablauf und Praxis"
-description: "So funktioniert Planning Poker in acht kurzen Kapiteln: eine Runde ausprobieren, verstehen, warum die Karten verdeckt bleiben, und loslegen."
+title: "Planning Poker Anleitung: Ablauf"
+heading: "Planning Poker: Ablauf und Regeln"
+description: "Schritt für Schritt: Karten, Story Points, Streuung, verteilte und große Teams, typische Fehler."
 published: 2026-11-22
 updated: 2026-12-22
 questions:
@@ -119,7 +119,7 @@ Ganz ohne Zahlen. Gut für einen ersten Durchgang durch ein langes Backlog.
 
 <!-- stage:decks -->
 
-Jeder Kartensatz hat außerdem ein ? für „Weiß ich noch nicht“ und eine Kaffeetasse für eine Pause.
+Jedes Kartenset hat außerdem ein ? für „Weiß ich noch nicht“ und eine Kaffeetasse für eine Pause.
 
 ## Punkte, Stunden, Termine
 

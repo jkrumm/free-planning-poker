@@ -1,6 +1,7 @@
 ---
-title: Ankereffekt
-description: "Der Ankereffekt: Die erste Zahl, die eine Gruppe hört, zieht spätere Schätzungen an. Planning Poker verdeckt die Karten, um ihn zu vermeiden."
+title: "Ankereffekt beim Schätzen"
+heading: "Ankereffekt"
+description: "Warum die erste genannte Zahl alle anderen zieht."
 published: 2026-11-22
 figure: voting
 updated: 2026-12-16

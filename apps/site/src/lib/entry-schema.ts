@@ -3,7 +3,10 @@ import { figureIds } from './figures.ts'
 
 /** The one schema of every collection: guides, glossary, vs, blog and docs. */
 export const entrySchema = z.object({
+  /** Names the page in the tab, in search results and on its social image. */
   title: z.string(),
+  /** The h1 and the name in the site's own lists and trails, where a searcher's title reads badly there; else the title. */
+  heading: z.string().optional(),
   description: z.string(),
   published: z.coerce.date(),
   updated: z.coerce.date().optional(),
@@ -15,7 +18,7 @@ export const entrySchema = z.object({
 
 export type EntryData = z.infer<typeof entrySchema>
 
-/** The pillar guide: `heading` is its h1, which the page writes above the byline; `title` names it in tabs and trails. */
+/** The pillar guide: its h1 is always written out above the byline, so `heading` is required; `title` names it in tabs and trails. */
 export const pillarSchema = entrySchema.extend({
   heading: z.string(),
 })
@@ -89,9 +92,9 @@ export const guideClusters = [
 ] as const
 export type GuideCluster = (typeof guideClusters)[number]
 
-/** A glossary entry: the shared fields, the title is the term, plus its related terms and one cluster page. */
+/** A glossary entry: the shared fields (the heading, else the title, is the term), plus its related terms and one cluster page. */
 export const glossarySchema = entrySchema.extend({
-  /** The name of the term where the title is not the term itself (a question about it, or a translation's own wording): the DefinedTerm takes it. A translation may name its own term where its title differs from the English term. */
+  /** The name of the term where the heading is a question or a phrase about it: the DefinedTerm takes it. */
   term: z.string().optional(),
   /** Entry ids of other terms that explain this one; shown as links only where the target is visible in the build. */
   related: z.array(z.string()).default([]),

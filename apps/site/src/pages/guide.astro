@@ -24,22 +24,22 @@ const order: readonly string[] = guideClusters
 const rank = (id: string) => order.indexOf(id) + 1 || order.length + 1
 const deeper: { title: string; href: string }[] = (await sectionEntries('guides', locale))
   .toSorted((a, b) => rank(a.slug) - rank(b.slug))
-  .map((page) => ({ title: page.data.title, href: localePath(locale, `/guides/${page.slug}`) }))
+  .map((page) => ({ title: page.data.heading ?? page.data.title, href: localePath(locale, `/guides/${page.slug}`) }))
 for (const section of ['glossary', 'vs', 'blog', 'docs'] as const) {
   const [first, ...others] = await sectionEntries(section, locale)
   if (first && others.length === 0)
-    deeper.push({ title: first.data.title, href: localePath(locale, `/${section}/${first.slug}`) })
+    deeper.push({ title: first.data.heading ?? first.data.title, href: localePath(locale, `/${section}/${first.slug}`) })
 }
 const related: { title: string; href: string }[] = []
 for (const id of terms) {
   const term = await visibleEntry('glossary', id, locale)
-  if (term) related.push({ title: term.data.title, href: localePath(locale, `/glossary/${id}`) })
+  if (term) related.push({ title: term.data.heading ?? term.data.title, href: localePath(locale, `/glossary/${id}`) })
 }
 // The chapters link each guide page under the part it goes deeper into; a page no chapter names (a single one) goes to the end.
 const guidePages = new Map(
   (await sectionEntries('guides', locale)).map((page) => [
     page.slug,
-    { href: localePath(locale, `/guides/${page.slug}`), title: page.data.title },
+    { href: localePath(locale, `/guides/${page.slug}`), title: page.data.heading ?? page.data.title },
   ]),
 )
 const inChapters = new Set(order.map((slug) => localePath(locale, `/guides/${slug}`)))

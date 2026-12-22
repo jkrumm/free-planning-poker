@@ -1,6 +1,7 @@
 ---
-title: Sprint Planning
-description: "Das Sprint Planning ist das Scrum-Event, das einen Sprint startet: Das ganze Team plant, welche Arbeit darin erledigt wird."
+title: "Sprint Planning: Ablauf in Kürze"
+heading: "Sprint Planning"
+description: "Wer mitmacht und wie Sprint-Ziel und Auswahl entstehen."
 published: 2026-11-22
 figure: agreement
 updated: 2026-12-16

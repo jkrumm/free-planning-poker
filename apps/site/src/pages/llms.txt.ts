@@ -24,7 +24,7 @@ export async function GET(): Promise<Response> {
     groups.push({
       heading: strings.llms.sections[section],
       pages: entries.map((entry) => ({
-        title: entry.data.title,
+        title: entry.data.heading ?? entry.data.title,
         address: `${siteOrigin}/${section}/${entry.id}`,
         description: entry.data.description,
       })),

@@ -1,48 +1,49 @@
 ---
-title: "Große Streuung beim Planning Poker: Wann die Story teilen?"
-description: "Eine große Streuung ist Information, kein Versagen. Drei Zeichen, dass eine Story geteilt gehört, und was Free Planning Poker beim Aufdecken zeigt."
+title: "User Story aufteilen: wann?"
+heading: "Große Streuung: Wann die Story teilen?"
+description: "Drei Zeichen beim Planning Poker, dass eine Story zu groß ist."
 published: 2026-11-22
 figure: split
 updated: 2026-12-22
 draft: false
 questions:
-  - question: "Was meint der Raum mit uneinig?"
-    answer: "Eine uneinige Runde ist eine, in der die Karten weiter auseinanderliegen als Nachbarkarten im Kartensatz. Die Ergebniszeile lautet dann „Uneinig: 3 bis 13“, und die Ergebniskarte nennt den niedrigsten und den höchsten Platz, zum Beispiel „Anna am niedrigsten, Ben am höchsten.“ Das beschreibt die Stimmen. Ob die Story geteilt wird, entscheidet das Team."
-  - question: "Wie viele neue Abstimmungen sind zu viele?"
-    answer: "Eine zweite Abstimmung, nachdem beide Enden gesprochen haben, reicht meist. Ein Team, das nach der dritten noch auseinanderliegt, hat eine Story, die geklärt, geteilt oder vom Product Owner entschieden werden muss."
-  - question: "Sollten wir nach dem Durchschnitt entscheiden?"
-    answer: "Nein. Ein Durchschnitt wirkt effizient und verbirgt die Uneinigkeit, die Information über die Story ist. Bei einem Zahlen-Kartensatz zeigt der Raum den Durchschnitt in der Tischmitte, neben den Karten."
-  - question: "Wer erklärt zuerst, wenn die Karten auseinandergehen?"
-    answer: "Die beiden, die die niedrigste und die höchste Karte gespielt haben. Der Raum nennt beide im Ergebnis. Die hohe Schätzung zeigt oft versteckte Arbeit oder Risiken, die niedrige eine Abkürzung, die die anderen nicht gesehen haben."
-  - question: "Was, wenn die Streuung nur zwei Nachbarkarten sind?"
-    answer: "Der Raum nennt das fast Einigkeit. Ein Team braucht genug Einigkeit für die Entscheidung, für die die Schätzung da ist, nicht identische Karten. Es wählt unter Entscheiden einen Endwert oder stimmt neu ab."
+  - question: Was meint der Raum mit „Uneinig“?
+    answer: "Uneinig ist eine Runde, in der die Karten weiter auseinanderliegen als benachbarte Karten des Kartensets. Die Zusammenfassungszeile lautet dann „Uneinig: 3 bis 13“, und die Ergebniskarte nennt den niedrigsten und den höchsten Platz, zum Beispiel „Anna am niedrigsten, Ben am höchsten.“ Sie beschreibt die Stimmen. Ob die Story geteilt werden soll, entscheidet das Team."
+  - question: Wie viele Neuabstimmungen sind zu viel?
+    answer: "Meist reicht eine zweite Abstimmung, nachdem die beiden Ausreißer gesprochen haben. Ist ein Team nach der dritten immer noch uneinig, muss die Story geklärt, geteilt oder vom Product Owner entschieden werden."
+  - question: Sollten wir den Durchschnitt festlegen?
+    answer: "Nein. Ein Durchschnitt wirkt effizient und verdeckt die Uneinigkeit, die etwas über die Story sagt. Bei einem Zahlen-Kartenset zeigt der Raum den Durchschnitt in der Tischmitte neben den Karten."
+  - question: Wer erklärt zuerst, wenn sich die Karten unterscheiden?
+    answer: "Die beiden mit der niedrigsten und der höchsten Karte. Der Raum nennt beide im Ergebnis. Die hohe Schätzung weist oft auf versteckte Arbeit oder ein Risiko hin, die niedrige auf eine Abkürzung, die die anderen nicht gesehen haben."
+  - question: Was, wenn die Streuung nur zwei benachbarte Karten umfasst?
+    answer: "Das nennt der Raum fast einig. Ein Team braucht genug Einigkeit für die Entscheidung, der die Schätzung dient, keine gleichen Karten. Es wählt unter „Entscheiden“ einen Endwert oder stimmt noch einmal ab."
 ---
 
-Wann sollte ein Team eine Story teilen, statt neu abzustimmen? Teilt sie, wenn die niedrigste und die höchste Stimme unterschiedlich viel Arbeit beschreiben, wenn eine [zweite Abstimmung](/glossary/re-vote) sie nicht zusammenbringt oder wenn die Schätzung über der größten Größe liegt, die dein Team zusagt.
+Wann sollte ein Team eine Story aufteilen, statt noch einmal darüber abzustimmen? Teilt sie, wenn die Personen mit der niedrigsten und der höchsten Karte unterschiedlich viel Arbeit beschreiben, wenn selbst eine [zweite Abstimmung](/glossary/re-vote) sie nicht zusammenbringt oder wenn die Schätzung über dem größten Wert liegt, die dein Team noch in einen Sprint nimmt.
 
 ## Was der Raum beim Aufdecken zeigt
 
-Nach dem Umdrehen sagt eine Ergebniszeile, welcher von drei Fällen vorliegt:
+Nach dem Aufdecken sagt eine Zusammenfassungszeile, was von drei Dingen passiert ist:
 
-- **[Einigkeit](/glossary/consensus).** Alle Karten sind gleich, und dieser Wert wird der Endwert des Themas.
-- **Fast Einigkeit.** Die Karten liegen auf Nachbarpositionen des Kartensatzes.
+- **[Einig](/glossary/consensus).** Alle Karten sind gleich, und dieser Wert wird zum Endwert des Themas.
+- **Fast einig.** Die Karten liegen auf benachbarten Positionen des Kartensets.
 - **Uneinig.** Die Karten liegen weiter auseinander. Die Zeile lautet „Uneinig: 3 bis 13“, und die Ergebniskarte nennt beide Enden: „Anna am niedrigsten, Ben am höchsten.“
 
-Der Abstand zählt in Positionen des Kartensatzes, das gilt also auch für [T-Shirt-Größen](/glossary/t-shirt-sizing). Uneinig beschreibt die Stimmen, nicht die Story: Ob sie geschnitten wird, entscheidet das Team. **Entscheiden** unter dem Tisch bietet bis zu drei Karten zwischen Median und Durchschnitt an, und ein Klick entscheidet den Wert. **Neu abstimmen** behält das Thema und räumt die Karten ab.
+Der Abstand wird in Positionen des Kartensets gemessen, das gilt also auch für [T-Shirt-Größen](/glossary/t-shirt-sizing). „Uneinig“ beschreibt die Stimmen, nicht die Story: Ob sie geschnitten wird, entscheidet das Team. **Entscheiden** unter dem Tisch bietet bis zu drei Karten zwischen Median und Durchschnitt an, und ein Klick legt den Wert fest. **Neu abstimmen** behält das Thema und räumt die Karten ab.
 
 ## Drei Zeichen, dass die Story zu groß ist
 
-**Die beiden Enden beschreiben verschiedene Arbeit.** Lass beide erklären. Die hohe Karte zeigt oft versteckte Arbeit oder Risiken, die niedrige eine Abkürzung ([Atlassian](https://www.atlassian.com/agile/project-management/fibonacci-story-points)). Enthält die Erklärung der höchsten Stimme einen Teil, den die niedrigste nicht mitgerechnet hat, stecken wahrscheinlich zwei Storys darin.
+**Die beiden Ausreißer beschreiben verschiedene Arbeit.** Lasst beide erklären. Die hohe Karte deckt oft versteckte Arbeit oder ein Risiko auf, die niedrige eine Abkürzung ([Atlassian](https://www.atlassian.com/agile/project-management/fibonacci-story-points)). Nennt die Person mit der höchsten Karte einen Teil, den die mit der niedrigsten nicht mitgerechnet hat, stecken wahrscheinlich zwei Storys darin.
 
-**Die Stimmen nähern sich nicht an.** Eine neue Abstimmung kostet im Raum wenig, eine dritte bringt selten noch etwas. Eine Story, die dann noch auseinanderliegt, muss geklärt, geteilt oder vom Product Owner entschieden werden ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)).
+**Die Stimmen nähern sich nicht an.** Noch einmal abzustimmen kostet im Raum wenig, ein drittes Mal bringt selten etwas. Liegt eine Story dann noch auseinander, muss sie geklärt, geteilt oder vom Product Owner entschieden werden ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)).
 
-**Die Schätzung liegt über eurer Obergrenze.** Refinement heißt, Backlog-Einträge in kleinere, genauere zu zerlegen, und die Entwickler, die die Arbeit machen, sind für die Größe verantwortlich ([Scrum Guide](https://scrumguides.org/scrum-guide.html)). Setzt eine Obergrenze und teilt, was darüber liegt. Eine so große Story passt selten als ein Stück in einen Sprint.
+**Die Schätzung liegt über eurer Obergrenze.** Refinement heißt, Backlog-Einträge in kleinere, genauere zu zerlegen, und die Größe schätzen die Entwickler, die die Arbeit machen ([Scrum Guide](https://scrumguides.org/scrum-guide.html)). Legt eine Obergrenze fest und teilt, was darüber liegt. So eine große Story passt selten in einem Stück in einen Sprint.
 
 ## Nach der Entscheidung
 
-Wird die Story geteilt, füg die kleineren Storys als Themen in den Raum ein, eins pro Zeile, und schätzt sie nacheinander. Bleibt sie ganz, entscheidet unter **Entscheiden** einen Wert. Greift nicht zum Durchschnitt: Er wirkt effizient und verbirgt die Uneinigkeit, die Information ist ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)).
+Wird die Story geteilt, fügt die kleineren Storys als Themen in den Raum ein, eine pro Zeile, und schätzt sie einzeln. Bleibt sie ganz, legt unter **Entscheiden** einen Wert fest. Greift nicht zum Durchschnitt: Er wirkt effizient und verdeckt die Uneinigkeit, und die ist eine Information ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)).
 
-Auch eine Rückfrage oder eine Produktentscheidung kann eine festgefahrene Runde beenden, fragt also zuerst danach. Teilen ist für den Fall, dass die Story zwei Aufgaben enthält. Lässt sich keine der beiden Hälften benennen, weiß das Team noch nicht genug: Schreibt auf, was fehlt, und nehmt die nächste Story.
+Auch eine Rückfrage oder eine Produktentscheidung kann eine festgefahrene Runde beenden, probiert das also zuerst. Aufteilen ist für den Fall, dass in der Story zwei Aufgaben stecken. Lässt sich keine Hälfte benennen, weiß das Team noch nicht genug: Schreibt auf, was fehlt, und nehmt die nächste Story.
 
 ## Quellen
 

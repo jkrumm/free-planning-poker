@@ -211,7 +211,7 @@ const factFields = ['source', 'read', 'ahead', 'column', 'difference'] as const
 
 /**
  * Where a translation has drifted from its English entry: empty when it has the same `published` date, the same
- * frontmatter keys (`draft` and an added `term` aside), the same shared fields, every https URL, every stage and figure marker and every `{{figure}}` of the English body, and for a
+ * frontmatter keys (`draft` and `heading` aside, and a `term` the English entry lacks: each language names its page for its own search words), the same shared fields, every https URL, every stage and figure marker and every `{{figure}}` of the English body, and for a
  * comparison the same facts by source, read date, verdict and column. One line per problem.
  */
 export function driftProblems(english: ParsedEntry, translated: ParsedEntry): string[] {
@@ -226,7 +226,7 @@ export function driftProblems(english: ParsedEntry, translated: ParsedEntry): st
   // of its own, where its title is the question people search and the English title is the term itself.
   const keys = (data: Record<string, unknown>) =>
     Object.keys(data)
-      .filter((key) => key !== 'draft' && (key !== 'term' || 'term' in english.data))
+      .filter((key) => key !== 'draft' && key !== 'heading' && (key !== 'term' || 'term' in english.data))
       .toSorted()
   differs('published', english.data.published, translated.data.published)
   differs('the frontmatter keys', keys(english.data), keys(translated.data))

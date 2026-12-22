@@ -5,8 +5,8 @@ published: 2026-12-07
 order: 6
 feature: insights
 questions:
-  - question: "Was ist eine Position im Kartensatz?"
-    answer: "Ein Schritt im Kartensatz. Bei Fibonacci liegen 3 und 8 zwei Positionen auseinander."
+  - question: "Was ist eine Position im Kartenset?"
+    answer: "Ein Schritt im Kartenset. Bei Fibonacci liegen 3 und 8 zwei Positionen auseinander."
   - question: "Gehören Namen zum Verlauf?"
     answer: "Nein. Der Verlauf kennt Plätze nur als Nummer. Namen gibt es nur im laufenden Raum."
 ---
@@ -20,7 +20,7 @@ Oben stehen vier Kennzahlen:
 | Kennzahl | Was sie zählt |
 |-|-|
 | Runden mit Einigkeit | Den Anteil, in dem alle dieselbe Karte gespielt haben |
-| Typische Streuung | Den Median-Abstand von der niedrigsten zur höchsten Karte, in Positionen des Kartensatzes |
+| Typische Streuung | Den Median-Abstand von der niedrigsten zur höchsten Karte, in Positionen des Kartensets |
 | Zeit bis zur Aufdeckung | Die Median-Zeit vom Start einer Runde bis zum Aufdecken |
 | Runden | Jede aufgedeckte Runde und in wie vielen Sitzungen |
 

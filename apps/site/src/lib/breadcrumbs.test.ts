@@ -40,10 +40,10 @@ test('a nesting that is no section fails the build', () => {
 })
 
 test('a German page has a German trail below /de', () => {
-  expect(breadcrumbs('/de/guides/decks.html', 'Kartensätze', article, 'de')).toEqual([
+  expect(breadcrumbs('/de/guides/decks.html', 'Kartensets', article, 'de')).toEqual([
     { name: 'Startseite', path: '/de' },
     { name: 'Leitfäden', path: '/de/guide' },
-    { name: 'Kartensätze', path: '/de/guides/decks' },
+    { name: 'Kartensets', path: '/de/guides/decks' },
   ])
   expect(breadcrumbs('/de', 'Startseite', article, 'de')).toEqual([])
 })

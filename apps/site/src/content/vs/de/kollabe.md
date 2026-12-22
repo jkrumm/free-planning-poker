@@ -1,6 +1,7 @@
 ---
-title: "Kollabe-Alternative: Free Planning Poker im Vergleich"
-description: "Kollabe ist ohne Anmeldung kostenlos, für 10 Personen je Raum und 4 Planning-Poker-Meetings im Monat. Free Planning Poker hat beide Grenzen nicht. Mit Quellen."
+title: "Kollabe-Alternative: Free Planning Poker"
+heading: "Kollabe und Free Planning Poker im Vergleich"
+description: "Grenzen, Konto, Cookies und Preise von Kollabe, mit Quelle und Lesedatum."
 published: 2026-11-22
 updated: 2026-12-22
 draft: false

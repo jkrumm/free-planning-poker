@@ -31,7 +31,7 @@ export async function relatedPosts(
   return [
     ...siblings.map((entry) => ({
       href: localePath(locale, `/${section}/${entry.slug}`),
-      title: entry.data.title,
+      title: entry.data.heading ?? entry.data.title,
       description: entry.data.description,
       meta: words.sectionNames[section],
     })),

@@ -1,6 +1,7 @@
 ---
 title: "Alternative zu Planning Poker Online: Free Planning Poker"
-description: "Planning Poker Online begrenzt Gratis-Spiele auf 9 Runden und 5 Themen und verkauft den Verlauf. Free Planning Poker hat keine Grenze. Mit datierten Quellen."
+heading: "Planning Poker Online und Free Planning Poker im Vergleich"
+description: "Grenzen, Konto, Cookies und Preise von Planning Poker Online, mit Quelle und Lesedatum."
 published: 2026-11-22
 updated: 2026-12-22
 draft: false
@@ -65,7 +66,7 @@ facts:
     ahead: them
     ours: "Kein Zertifikat. Der Raum setzt kein Cookie und speichert keinen Namen im Rundenverlauf."
   - topic: "Anmeldung"
-    claim: "Die Seite für ein neues Spiel fragt nach „Game name“ und Kartensatz, nach keinem Konto."
+    claim: "Die Seite für ein neues Spiel fragt nach „Game name“ und Kartenset, nach keinem Konto."
     source: "https://planningpokeronline.com/new-game/"
     read: 2026-12-11
     ahead: even

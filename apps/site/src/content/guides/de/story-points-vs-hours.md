@@ -1,6 +1,7 @@
 ---
-title: "Story Points oder Stunden?"
-description: "Backlog in Story Points schätzen, Festtermine und Abrechenbares in Stunden, und nie mit festem Faktor umrechnen. Warum, und was du stattdessen tust."
+title: "Story Points in Stunden umrechnen?"
+heading: "Story Points oder Stunden?"
+description: "Warum ein fester Faktor nicht trägt und wie ihr trotzdem zu einem Termin kommt."
 published: 2026-12-09
 figure: result
 updated: 2026-12-22
@@ -13,7 +14,7 @@ questions:
   - question: "Können zwei Teams ihre Velocity vergleichen?"
     answer: "Nein. Jedes Team eicht seine Skala selbst, eine 5 in einem Team ist also keine 5 in einem anderen. Die Velocity eines Teams sagt nur etwas über dieses Team."
   - question: "Kann man im Raum in Stunden schätzen?"
-    answer: "Ja. Lege einen eigenen Kartensatz mit den Stundenwerten deines Teams an. Jede Karte ist eine Zahl oder ein Kurzname mit Zahl, etwa 1d=8."
+    answer: "Ja. Lege ein eigenes Kartenset mit den Stundenwerten deines Teams an. Jede Karte ist eine Zahl oder ein Kurzname mit Zahl, etwa 1d=8."
 ---
 
 [Story Points](/glossary/story-points) oder Stunden? Schätze das Backlog in Story Points. Nimm Stunden für eine Aufgabe, die eine Person diese Woche erledigt, und überall dort, wo Geld oder ein fester Termin dranhängt. Rechne nie mit festem Faktor um.
@@ -78,7 +79,7 @@ Ron Jeffries, der die Story Points vielleicht erfunden hat, rät, Schätzungen w
 
 ## Im Raum
 
-Fibonacci ist der Standard-Kartensatz. Ein Team, das in Stunden schätzt, kann einen eigenen anlegen, etwa `1 2 4 8 16 24 40`, mit bis zu 20 Karten. Der Raum berechnet keine Velocity und rechnet keine Einheiten um. Seine Zusammenfassung listet jedes Thema mit Endwert, zum Kopieren als Markdown oder Exportieren als CSV.
+Fibonacci ist das Standard-Kartenset. Ein Team, das in Stunden schätzt, kann einen eigenen anlegen, etwa `1 2 4 8 16 24 40`, mit bis zu 20 Karten. Der Raum berechnet keine Velocity und rechnet keine Einheiten um. Seine Zusammenfassung listet jedes Thema mit Endwert, zum Kopieren als Markdown oder Exportieren als CSV.
 
 ## Quellen
 

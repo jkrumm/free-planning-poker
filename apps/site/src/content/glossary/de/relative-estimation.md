@@ -1,6 +1,7 @@
 ---
-title: Relative Schätzung
-description: "Relative Schätzung misst den Aufwand im Vergleich mit Arbeit, die das Team schon kennt, statt Stunden vorherzusagen."
+title: "Relative Schätzung: Erklärung"
+heading: "Relative Schätzung"
+description: "Aufwand im Vergleich zu bekannter Arbeit schätzen statt in Stunden."
 published: 2026-11-22
 figure: result
 updated: 2026-12-16
@@ -13,7 +14,7 @@ Relative Schätzung bestimmt die Größe einer Arbeit, indem sie sie mit Arbeit 
 
 Stunden hängen davon ab, wer die Arbeit macht und wie die Woche läuft. Ein Vergleich hängt von beidem viel weniger ab. So kann sich ein Team schnell einigen und ehrlich antworten, ohne einen Termin zu versprechen. Für Budgets, Verträge und feste Launch-Termine behalten Stunden ihren Platz.
 
-Damit der Vergleich stabil bleibt, wähle ein paar fertige Stories, an die sich alle erinnern, etwa eine einfache Änderung mit 1 Point, ein mittleres Feature mit 5 und ein komplexes mit 13. Behalte sie beim Schätzen im Blick und schau sie wieder an, wenn jemand Neues dazukommt.
+Damit der Vergleich stabil bleibt, wähle ein paar fertige Storys, an die sich alle erinnern, etwa eine einfache Änderung mit 1 Point, ein mittleres Feature mit 5 und ein komplexes mit 13. Behalte sie beim Schätzen im Blick und schau sie wieder an, wenn jemand Neues dazukommt.
 
 ## Beispiel
 
@@ -21,7 +22,7 @@ Die Referenz 5 ist der CSV-Import vom letzten Monat. Das neue Thema ist ein CSV-
 
 ## Im Raum
 
-Planning Poker ist relative Schätzung mit Karten, und der Raum bietet dafür mehrere Skalen. Hinter der Beschriftung jeder Karte steht eine Zahl, und die Statistik bringt eine T-Shirt-Runde und eine Fibonacci-Runde auf diese eine Skala. Der Abstand zwischen zwei Karten zählt in Positionen des Kartensatzes: Bei Fibonacci liegen 3 und 8 zwei Positionen auseinander, so wie S und L bei den T-Shirt-Größen.
+Planning Poker ist relative Schätzung mit Karten, und der Raum bietet dafür mehrere Skalen. Jeder Karte ist intern eine Zahl zugeordnet, und die Statistik bringt eine T-Shirt-Runde und eine Fibonacci-Runde auf diese eine Skala. Der Abstand zwischen zwei Karten zählt in Positionen des Kartensets: Bei Fibonacci liegen 3 und 8 zwei Positionen auseinander, so wie S und L bei den T-Shirt-Größen.
 
 ## Quellen
 
