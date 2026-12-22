@@ -1,8 +1,10 @@
 title: "The notes of 9.0.0 say what a user of v1 meets: at most twelve notes and a lead paragraph instead of 154 fragments"
 kind: docs
-seat: {role: lead}
+seat: { role: lead }
 repo: free-planning-poker
-needs: [dc-roadmap, tx-lines, ax-offline, me-events]
+needs: [ dc-roadmap, tx-lines, ax-offline, me-events ]
+issue: 9373
+outcome: done
 facts:
   why: "About 150 pending fragments record the rewrite's own iterations (\"The room says less and plainer\", twice) and one offers a grid view that was never built. They would become the release section a v1 user reads."
   what: ".changes/unreleased, the lead file the release-fpp skill names, docs/shipping.md if it states the rule for fragments, AGENTS.md section Deploy."
