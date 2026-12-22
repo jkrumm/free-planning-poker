@@ -251,7 +251,7 @@ export const allowlist: readonly AllowedScript[] = [
   {
     match: `.html: <script>window.${BEFORE_SEND_GLOBAL}=function`,
     reason:
-      'v9-umami-events: defines the hook Umami calls before every send. It rewrites a room path to /room/:slug and drops query strings, fragments and a room title, so no room name or access code reaches analytics (ARCHITECTURE.md, Measurement). Defined inline because the tracker reads it from window when it loads; the text is beforeSend in packages/telemetry. On every page, and only in a build that has a website id.',
+      'v9-umami-events: defines the hook Umami calls before every send. It rewrites a room path to /room/:slug and drops fragments, every query parameter but the three campaign fields and a room title, so no room name or access code reaches analytics (ARCHITECTURE.md, Measurement). Defined inline because the tracker reads it from window when it loads; the text is beforeSend in packages/telemetry. On every page, and only in a build that has a website id.',
   },
   {
     match: `.html: <script defer src="${UMAMI_SCRIPT_SRC}" data-website-id=`,
