@@ -16,7 +16,7 @@ questions:
     answer: "Yes. Set a custom deck with the hour values your team uses. Each card is a number, or a short name with its number, such as 1d=8."
 ---
 
-Story points or hours? Size the backlog in story points. Use hours for a task one person will finish this week, and wherever money or a fixed date hangs on the answer. Never convert one into the other at a fixed rate.
+Story points or hours? Size the whole backlog in story points. Use hours for a task one person will finish this week, and wherever money or a fixed date hangs on the answer. Never convert one into the other at a fixed rate.
 
 ## The difference
 
