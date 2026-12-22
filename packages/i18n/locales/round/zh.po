@@ -82,6 +82,7 @@ msgstr "本轮计时器，剩余 {time}"
 msgid "Vote again"
 msgstr "重新投票"
 
+#: ../../apps/room/src/features/round/title-field.tsx
 #: ../../apps/room/src/features/round/topic-title.tsx
 msgid "Untitled topic"
 msgstr "无标题议题"
@@ -160,7 +161,7 @@ msgstr "本轮用时"
 msgid "Everyone has voted. Reveal the cards?"
 msgstr "所有人都已投票。现在亮牌吗？"
 
-#: ../../apps/room/src/features/round/topic-title.tsx
+#: ../../apps/room/src/features/round/title-field.tsx
 msgid "Topic title"
 msgstr "议题标题"
 

@@ -82,6 +82,7 @@ msgstr "Cronômetro da rodada, restam {time}"
 msgid "Vote again"
 msgstr "Votar de novo"
 
+#: ../../apps/room/src/features/round/title-field.tsx
 #: ../../apps/room/src/features/round/topic-title.tsx
 msgid "Untitled topic"
 msgstr "Tópico sem título"
@@ -160,7 +161,7 @@ msgstr "Tempo nesta rodada"
 msgid "Everyone has voted. Reveal the cards?"
 msgstr "Todos votaram. Revelar as cartas?"
 
-#: ../../apps/room/src/features/round/topic-title.tsx
+#: ../../apps/room/src/features/round/title-field.tsx
 msgid "Topic title"
 msgstr "Título do tópico"
 
