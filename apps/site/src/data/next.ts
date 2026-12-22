@@ -1,5 +1,5 @@
 // What is next, for a visitor, in three groups without dates, each in the order docs/v9/PLAN.md "After launch" gives
-// it. Left out on purpose: the smoke round against production (an operator's monitor, not a feature), the Search Console
+// it, except that the installable app sits in Later after asynchronous rounds. Left out on purpose: the smoke round against production (an operator's monitor, not a feature), the Search Console
 // and Bing figures (the site's own search data, not a room feature) and the Elysia and Drizzle upgrades (dependencies a
 // visitor never sees).
 

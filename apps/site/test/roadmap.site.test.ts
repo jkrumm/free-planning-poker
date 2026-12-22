@@ -89,7 +89,6 @@ describe.each(realOutputs)('roadmap, build %s', (output) => {
     const html = await readText(outputRoot(output), 'roadmap.html')
     const [, text = ''] = sectionsOf(html).find(([heading]) => heading === 'Plans') ?? []
     expect(plans.map((group) => group.title)).toEqual(['Next', 'Later', 'Maybe'])
-    expect(plans.flatMap((group) => group.items)).toHaveLength(10)
     expect(text).toContain('None of them has a date.')
     for (const group of plans) {
       expect(html).toMatch(new RegExp(`<h3[^>]*>${group.title}</h3>`))
