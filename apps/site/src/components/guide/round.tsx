@@ -1,7 +1,8 @@
 /**
  * Chapter 2: the round in five steps, the text scrolling beside one table that changes with it (basalt-ui's SiteStory: CSS
- * scroll timelines, no script; stacked without them and under reduced motion). Rendered at build time, never hydrated. A wide
- * page shows the room's table, a phone the same cards in one row, since the table's names are too small to read there.
+ * scroll timelines, no script). Rendered at build time, never hydrated. On a phone, under reduced motion and without scroll
+ * timelines the steps stack, and each shows the same cards in one row on felt: five whole tables in a column would be either
+ * too small to read or a screen high.
  */
 import type { ReactNode } from 'react'
 import { SiteStory, SiteStoryStep } from 'basalt-ui/static'
@@ -20,8 +21,8 @@ export type RoundProps = {
   readonly words: GuideWords['round']
   /** The story's title, which lies on the felt before anybody has voted. */
   readonly topic: string
-  /** The cards of the row a phone shows at each step, low to high: a label, `null` a card face down; none before the vote. */
-  readonly rows: readonly (readonly (string | null)[])[]
+  /** The cards of the row at each step where the steps stack, low to high, with who picked them: `null` a card face down; none before the vote. */
+  readonly rows: readonly (readonly { readonly name: string; readonly label: string | null }[])[]
 }
 
 const Story = ({ title }: { readonly title: string }) => <span className={s.topic}>{title}</span>
@@ -53,8 +54,11 @@ export function Round({ steps, frames, messages, words, topic, rows }: RoundProp
               </div>
               <div className={s.row} aria-hidden="true">
                 {rows[nth]!.length === 0 ? <Story title={topic} /> : null}
-                {rows[nth]!.map((label, at) => (
-                  <PlayingCard key={at} label={label} />
+                {rows[nth]!.map(({ name, label }) => (
+                  <span key={name}>
+                    <PlayingCard label={label} />
+                    <i>{name}</i>
+                  </span>
                 ))}
               </div>
               {nth === EXPLAINS ? (

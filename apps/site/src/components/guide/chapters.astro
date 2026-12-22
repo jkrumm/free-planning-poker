@@ -75,9 +75,18 @@ const app = landingMessages('en').app
 const messages = tableMessages(app, 'en')
 
 const story = guideSteps(part('how-a-round-runs', 'round'))
-const cast = FIRST_VOTE.toSorted((a, b) => Number(a) - Number(b))
-const down = cast.map(() => null)
-const rows = [[], down, cast, cast, cast.map(() => '5')]
+/** The votes from the lowest to the highest, each with who picked it. */
+const votes = words.team
+  .map((name, seat) => ({ name, label: FIRST_VOTE[seat]! }))
+  .toSorted((a, b) => Number(a.label) - Number(b.label))
+const cast = votes.map((vote) => vote.label)
+const rows = [
+  [],
+  votes.map(({ name }) => ({ name, label: null })),
+  votes,
+  votes,
+  votes.map(({ name }) => ({ name, label: '5' })),
+]
 
 /**
  * Chapter 3: each card's place on the felt, column and place in its pile, when the cards stay hidden and after somebody said 5.
@@ -90,7 +99,7 @@ const PILES = [
   { from: ['5', 2], to: ['5', 2] },
   { from: ['8', 0], to: ['8', 0] },
   { from: ['8', 1], to: ['5', 3] },
-  { from: ['3', 0], to: ['5', 4], name: words.team[0] },
+  { from: ['3', 0], to: ['5', 4], name: words.team[1] },
   { from: ['13', 0], to: ['8', 1], name: words.team[4] },
 ] as const
 

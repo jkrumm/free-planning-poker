@@ -7,6 +7,21 @@
   }
 }
 
+/* Where the steps stack (reduced motion, no scroll timelines), the text stays on one side and the cards on the other. */
+@container (width >= 64rem) {
+  .story > section > div > div {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+
+    & > :nth-child(odd) {
+      grid-column: 1;
+    }
+
+    & > :nth-child(even) {
+      grid-column: 2;
+    }
+  }
+}
+
 .stage {
   display: grid;
   gap: calc(var(--basalt-space) * 4);
@@ -16,7 +31,7 @@
   display: none;
 }
 
-/* The row of cards on felt that stands for the table on a phone. */
+/* The cards on felt, from the lowest to the highest: the table on a phone and wherever the steps stack. */
 .row {
   --card: calc(var(--basalt-space) * 9.5);
 
@@ -30,6 +45,20 @@
   border: calc(var(--basalt-space) * 1.5) solid var(--basalt-table-rail);
   border-radius: 9999px;
   background: var(--basalt-table-felt);
+
+  & > span:has(i) {
+    display: grid;
+    justify-items: center;
+    gap: calc(var(--basalt-space) * 1);
+  }
+
+  & i {
+    display: none;
+    font-size: var(--basalt-text-xs);
+    line-height: var(--basalt-text-xs-lh);
+    font-style: normal;
+    color: var(--basalt-table-chalk);
+  }
 }
 
 /* The story as a ticket on the felt. */
@@ -88,21 +117,40 @@
 /* While the two ends explain, the others wait. */
 .stage[data-step='4'] {
   & .row > :not(:first-child, :last-child),
-  & [data-seat]:not([data-seat='0'], [data-seat='4']) {
+  & [data-seat]:not([data-seat='1'], [data-seat='4']) {
     opacity: 0.4;
   }
 }
 
 @container (width >= 40rem) {
-  .table {
-    display: block;
-  }
-
   .row {
-    display: none;
+    gap: 0;
+
+    & > span:has(i) {
+      inline-size: calc(var(--basalt-space) * 20);
+    }
+
+    & i {
+      display: block;
+    }
   }
 
   .quotes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* One table that stays in view and changes with the step, under the conditions of basalt-ui's sticky stage (site-story). */
+@container (width >= 64rem) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) and (timeline-scope: all) {
+      .table {
+        display: block;
+      }
+
+      .row {
+        display: none;
+      }
+    }
   }
 }

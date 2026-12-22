@@ -73,7 +73,7 @@ describe.each(realOutputs)('every v1 page, build %s', (output) => {
   test('the page text is in the HTML', async () => {
     const root = outputRoot(output)
     expect(await readText(root, 'guide.html')).toContain(
-      '<td>Open questions about how to build it</td>',
+      '<td>You still have to find out how to build a part of it</td>',
     )
     expect(await readText(root, 'privacy.html')).toContain(
       'Bayerisches Landesamt für Datenschutzaufsicht',

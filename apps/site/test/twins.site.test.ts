@@ -28,8 +28,11 @@ describe.each(realOutputs)('the /guide twin, build %s', (output) => {
     const twin = await readText(outputRoot(output), 'guide.md')
     expect(twin).toContain(pillarBody.trim())
     const page = await readText(outputRoot(output), 'guide.html')
-    // The footer has headings of its own (its columns), so only the main part is read.
-    const html = /<main[\s\S]*<\/main>/.exec(page)?.[0] ?? ''
+    // The footer has headings of its own (its columns), so only the main part is read, without chapter 1's game.
+    const html = (/<main[\s\S]*<\/main>/.exec(page)?.[0] ?? '').replace(
+      /<astro-island[\s\S]*?<\/astro-island>/g,
+      '',
+    )
     // The headings of Markdown carry an anchor link (basalt-ui's Markdown option), so the tags inside are cut.
     const pageHeadings = [...html.matchAll(/<h([1-3])[^>]*>(.*?)<\/h\1>/g)].map((match) =>
       (match[2] ?? '').replace(/<[^>]*>/g, ''),

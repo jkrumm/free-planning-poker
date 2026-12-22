@@ -10,7 +10,7 @@ import { gameTopics } from '../landing/frames.ts'
 import type { Play } from '../landing/scripts.ts'
 
 /** The first vote by seat, in the order of the team, and the card everybody picks in the second. */
-export const FIRST_VOTE = ['3', '5', '5', '8', '13', '8', '5'] as const
+export const FIRST_VOTE = ['5', '3', '5', '8', '13', '8', '5'] as const
 const SECOND_VOTE = '5'
 /** The order the cards land in: nobody waits for a seat's turn. */
 const ORDER = [1, 4, 0, 6, 3, 2, 5]
@@ -53,4 +53,4 @@ const STORY: readonly Play[] = [
 ]
 
 export const tryTopics = (demo: LandingWords['demo'], words: GuideWords): GameTopic[] =>
-  gameTopics({ ...demo, game: [words.topic] }, [STORY], [], ['Mara', 'Friederike-Charlotte', 'Pål'])
+  gameTopics({ ...demo, game: [words.topic] }, [STORY], [], ['Mara', 'Friederike', 'Pål'])
