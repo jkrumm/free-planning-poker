@@ -109,6 +109,7 @@ describe('the unit step of make check-fast', () => {
     const {
       CI: _ci,
       FACTORY_STEP_CORES: _cores,
+      LANE_APP: _app,
       MAKEFLAGS: _flags,
       MAKELEVEL: _level,
       ...rest
@@ -126,15 +127,20 @@ describe('the unit step of make check-fast', () => {
     return line
   }
 
-  test('runs every test with coverage in CI', () => {
-    const line = unitStep({ CI: 'true' })
-    expect(line).toContain('--coverage')
-    expect(line).not.toContain('--render-left-out')
+  test('runs every test in CI', () => {
+    expect(unitStep({ CI: 'true' })).not.toContain('--render-left-out')
+    expect(unitStep({ CI: 'true', LANE_APP: 'true' })).not.toContain('--render-left-out')
   })
 
-  test('selects render tests and measures no coverage on a step host, as on the mini', () => {
-    const line = unitStep({ CI: 'true', FACTORY_STEP_CORES: '10' })
-    expect(line).not.toContain('--coverage')
-    expect(line).toContain('--render-left-out')
+  test('selects render tests in CI without lane app', () => {
+    expect(unitStep({ CI: 'true', LANE_APP: 'false' })).toContain('--render-left-out')
+  })
+
+  test('selects render tests on a step host, as on the mini', () => {
+    expect(unitStep({ CI: 'true', FACTORY_STEP_CORES: '10' })).toContain('--render-left-out')
+  })
+
+  test('measures no coverage anywhere', () => {
+    expect(unitStep({ CI: 'true' })).not.toContain('--coverage')
   })
 })

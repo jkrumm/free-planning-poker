@@ -84,7 +84,9 @@ jobs:
           BEFORE: ${{ github.event.before }}
 
   # make check: check-fast, the server tests against a private PostgreSQL 18 cluster per test, the build with the room's
-  # entry-size budget (make size-room).
+  # entry-size budget (make size-room). A pull request without lane app skips Postgres, the server tests and the render
+  # tests, one without lane i18n the planted message tests (Makefile, LANE_APP); nightly.yml runs the whole `make check`.
+  # The lanes are read in this job, so it does not wait for job `lanes`; a master push runs everything.
   # No dependency cache: a restored cache did not make bun install --frozen-lockfile faster (docs/development.md, CI).
   check:
     needs: proven
@@ -101,10 +103,18 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
-      - run: .github/postgres.sh 18
+      - id: lanes
+        if: github.event_name == 'pull_request'
+        run: .github/lanes.sh
+        env:
+          EVENT: ${{ github.event_name }}
+      - if: steps.lanes.outputs.app != 'false'
+        run: .github/postgres.sh 18
       - run: bun install --frozen-lockfile
       - run: make check
         env:
+          LANE_APP: ${{ steps.lanes.outputs.app }}
+          LANE_I18N: ${{ steps.lanes.outputs.i18n }}
           PG_BIN_DIR: /usr/lib/postgresql/18/bin
           # The interface harness has its own job (ui), on the architecture its baselines are rendered on.
           SKIP_UI: '1'

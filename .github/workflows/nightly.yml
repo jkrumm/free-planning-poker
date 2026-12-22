@@ -41,6 +41,27 @@ jobs:
         env:
           CLIENT_SIM_SEEDS: '2000'
 
+  # The whole gate with every test, of which a pull request runs what its lanes reach (ci.yml, job check). The interface
+  # harness is the job `ui` below.
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # Full history, as ci.yml's job check.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: .github/postgres.sh 18
+      - run: bun install --frozen-lockfile
+      - run: make check
+        env:
+          PG_BIN_DIR: /usr/lib/postgresql/18/bin
+          SKIP_UI: '1'
+
   # The load test at a tenth of the scale (load/AGENTS.md): 50 rooms of 10 seats, then the same with the API container
   # replaced halfway. A guard against regressions of the thresholds, not a capacity claim: the runner is not the VPS, and
   # the claim is measured on the mini (docs/v9/evidence/load.md). Each run builds the image and starts docker compose.

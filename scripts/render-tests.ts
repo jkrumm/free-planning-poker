@@ -1,7 +1,7 @@
 /**
  * Which render tests the unit tier of a local `make check-fast` runs. They are most of its time, and they read nothing but
  * the room app, the packages and the root's configuration: where no change reaches any of those, they cannot answer
- * otherwise than on `origin/master`, so they are left out. CI runs every test on every pull request head. Prints the
+ * otherwise than on `origin/master`, so they are left out; CI does so only on a pull request without lane `app`. Prints the
  * `bun test` flags that leave them out, or nothing, and nothing is what every doubt gets.
  *
  * Not `bun test --changed`: it does not follow an import into another package of the workspace, so a change in
@@ -45,6 +45,8 @@ export function changedFiles(cwd: string): string[] | null {
 }
 
 if (import.meta.main && leaveOut(changedFiles(process.cwd()))) {
-  console.error('render tests left out: no change since origin/master reaches them (CI runs them)')
+  console.error(
+    'render tests left out: no change since origin/master reaches them (nightly.yml runs them)',
+  )
   console.log(RENDER_TESTS.map((pattern) => `--path-ignore-patterns='${pattern}'`).join(' '))
 }

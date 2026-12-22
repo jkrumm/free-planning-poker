@@ -100,8 +100,10 @@ for (const size of SIZES)
             animations: 'disabled',
             caret: 'hide',
           })
-          if (shot && MODE !== 'shots')
+          if (shot && MODE !== 'shots') {
+            markBaseline(`${name}.png`)
             expect.soft(png).toMatchSnapshot(`${name}.png`, { threshold: 0.2, maxDiffPixels: 0 })
+          }
           await expectAccessible(page, name)
         }
         // The lists scroll sideways only when their names do not fit, never for want of the columns' floor.

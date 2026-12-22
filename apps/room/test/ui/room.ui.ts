@@ -307,7 +307,7 @@ async function waitForResultCard(page: Page) {
 }
 
 // Only a comparison is cut to the pull request's set: a named state wants its whole overflow sweep, the nightly asks for
-// all of it (UI_SWEEP=full), and a whole update starts without baselines, so it must write every one (run.ts).
+// all of it (UI_SWEEP=full), and a whole update deletes every baseline no case compared, so it must run every one (prune.ts).
 const sweep = process.env['UI_SWEEP'] ?? ''
 if (sweep !== '' && sweep !== 'full') throw new Error(`UI_SWEEP=${sweep}: unset or full`)
 /** Settings and Insights open with less than a screen of content: their panel's body does not scroll before a fold is opened. */
@@ -345,7 +345,10 @@ for (const item of selected) {
     await waitForResultCard(page)
     if (item.shot || MODE === 'shots') {
       const png = await capture(page, item, join(SHOTS_DIR, `${name}.png`))
-      if (item.shot && MODE !== 'shots') expect.soft(png).toMatchSnapshot(`${name}.png`, COMPARISON)
+      if (item.shot && MODE !== 'shots') {
+        markBaseline(`${name}.png`)
+        expect.soft(png).toMatchSnapshot(`${name}.png`, COMPARISON)
+      }
     }
     // A language changes the words, not the structure: axe runs on the shots and the pseudo-locale.
     if (item.shot || item.locale === 'pseudo') await expectAccessible(page, name)

@@ -2,6 +2,8 @@
 # Read by .github/lanes.sh: CI's `lanes` job and `make lanes`. A job of a lane runs only when one of its inputs changed.
 # `every` is not a lane: a change to one of its paths runs every lane, because the toolchain or the pipeline moved.
 every: .github bun.lock package.json bunfig.toml tsconfig.base.json
+# i18n: no job of its own; the check job runs the planted message tests only where it changed.
+i18n: packages/i18n
 # app: the core, the API, the client, the table, the room app, the end-to-end suite that drives them and the budget scripts.
 app: apps/site/public/favicon.svg scripts/budgets packages/room-core packages/room-client packages/table packages/telemetry packages/test-kit packages/i18n apps/api apps/room e2e deploy .dockerignore
 # site: the marketing site, its content, the changelog that /roadmap reads at build time, and the packages its pages are

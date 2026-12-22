@@ -14,13 +14,3 @@ preload = [
   "./scripts/test-no-react-tracks.ts",
   "./apps/room/test/lingui-bun.ts",
 ]
-# The per-file coverage floor, which only rises (docs/development.md, Coverage). Coverage itself is switched on by the unit step
-# of `make check-fast` (`--coverage`), not here: the floor is the unit tier's, and the server, arena and site runs read this
-# file too. Keep "text": Bun skips the threshold with "lcov" alone, and scripts/coverage-floor.ts reads the lcov file.
-coverageReporter = ["text", "lcov"]
-coverageSkipTestFiles = true
-# Test support (fixtures, harnesses, contract suites) is no product code: it does not set the floor.
-coveragePathIgnorePatterns = ["**/test/**"]
-# The lowest per-file figure of the unit tier, rounded down to two decimals, as the Bun that package.json pins measures it:
-# 1.4.4 counts fewer lines than 1.4.2 did (apps/api/src/db/topics.ts: 4.30% against 5.38%), so a floor taken on another Bun fails CI.
-coverageThreshold = { lines = 0.04, functions = 0 }

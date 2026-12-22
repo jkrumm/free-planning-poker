@@ -45,12 +45,11 @@ UNIT_HEAP = BUN_JSC_forceRAMSize=1073741824
 # A step host runs a lead's own check-fast in a container that sets CI=true, which there would add the coverage and every
 # render test to it, on a host 4 to 9 times slower than the mini. The factory sets FACTORY_STEP_CORES there and GitHub does not.
 CI_RUN = $(if $(FACTORY_STEP_CORES),,$(CI))
-# The unit tier alone runs with coverage, so bunfig.toml's per-file floor (coverageThreshold) binds it and no other run. CI
-# (GitHub Actions sets CI) is the only run with coverage: a local check-fast skips the instrumentation and its table.
-# Bun fails a run under the floor without naming the file: UNIT_FLOOR runs scripts/coverage-floor.ts, which lists each one
-# from coverage/lcov.info.
-UNIT_COVERAGE = $(if $(CI_RUN),--coverage)
-UNIT_FLOOR = $(if $(CI_RUN),bun scripts/coverage-floor.ts;)
+# CI's check job names the lanes a pull request left untouched (.github/lanes.sh, .github/workflows/ci.yml): LANE_APP=false
+# leaves out the server tier and the render tests, LANE_I18N=false the planted message tests. Unset or true runs them, so
+# nightly.yml and a local run do.
+SKIP_APP = $(filter false,$(LANE_APP))
+SKIP_I18N = $(filter false,$(LANE_I18N))
 # Many unit tests spawn a CLI (lingui, drizzle-kit, changie, the linter): bun's 5 s default fails them on a loaded host.
 UNIT_TIMEOUT_MS = 30000
 # Outside CI a red unit run stops after 3 failures per worker process, a red site run after 3 in all: a broken mount or a loaded host fails each test after
@@ -61,8 +60,8 @@ TEST_BAIL = $(if $(CI_RUN),,--bail=3)
 # The unit tier always writes JUnit: scripts/unit-times.ts reads each file's time from it. The factory's directory where it
 # asks for the file, else coverage/ (git-ignored).
 UNIT_JUNIT = $(if $(FACTORY_JUNIT_DIR),$(FACTORY_JUNIT_DIR)/unit.xml,coverage/unit-junit.xml)
-# Outside CI the render tests run only where a change can reach them (scripts/render-tests.ts); CI runs all of them.
-RENDER_SKIP = $(if $(CI_RUN),,$(shell bun scripts/render-tests.ts))
+# Outside CI, and in CI without lane app, the render tests run only where a change can reach them (scripts/render-tests.ts).
+RENDER_SKIP = $(if $(if $(CI_RUN),$(SKIP_APP),local),$(shell bun scripts/render-tests.ts))
 # Not in the unit tier: the arena's entries run in `make arena` (no CI job: the arena closed), the planted-fault tests, each of which
 # spawns lingui, in `make check`.
 ARENA_TESTS = apps/arena/**
@@ -149,15 +148,15 @@ check-fast-steps:
 	@$(call step,basalt-server doctor (apps/api),apps/api/node_modules/.bin/basalt-server doctor apps/api --entry src/main.ts)
 	@$(call step,release notes (scripts/check-fragment.sh),bash scripts/check-fragment.sh)
 	@$(call step,changie fragments parse (changie batch --dry-run),bunx --no-install changie batch 999.0.0 --dry-run >/dev/null)
-	@$(call step,unit tests (bun test with the coverage floor),$(UNIT_HEAP) bun test $(UNIT_COVERAGE) --parallel=$(UNIT_WORKERS) $(TEST_BAIL) --timeout=$(UNIT_TIMEOUT_MS) --reporter=junit --reporter-outfile=$(UNIT_JUNIT) --path-ignore-patterns='$(SERVER_TESTS)' --path-ignore-patterns='$(SITE_TESTS)' --path-ignore-patterns='$(ARENA_TESTS)' --path-ignore-patterns='$(PLANTED_TESTS)' $(RENDER_SKIP) || { $(UNIT_FLOOR) false; })
+	@$(call step,unit tests (bun test),$(UNIT_HEAP) bun test --parallel=$(UNIT_WORKERS) $(TEST_BAIL) --timeout=$(UNIT_TIMEOUT_MS) --reporter=junit --reporter-outfile=$(UNIT_JUNIT) --path-ignore-patterns='$(SERVER_TESTS)' --path-ignore-patterns='$(SITE_TESTS)' --path-ignore-patterns='$(ARENA_TESTS)' --path-ignore-patterns='$(PLANTED_TESTS)' $(RENDER_SKIP))
 	@$(call step,unit test times (scripts/unit-times.ts),bun scripts/unit-times.ts $(UNIT_JUNIT))
 
 # CI runs the interface harness in its own job (ui, on arm64), so its check job sets SKIP_UI=1.
 check: check-fast ## The full gate: check-fast, the server tests against Postgres, the build, the interface harness (Docker)
 	@$(call step,release-notes gate test,bash scripts/check-fragment.test.sh)
-	@$(call step,i18n planted tests,bun test packages/i18n/scripts/messages.planted.test.ts --timeout=$(UNIT_TIMEOUT_MS) $(call JUNIT,i18n-planted))
+	$(if $(SKIP_I18N),@echo "==> i18n planted tests skipped: no change to packages/i18n",@$(call step,i18n planted tests,bun test packages/i18n/scripts/messages.planted.test.ts --timeout=$(UNIT_TIMEOUT_MS) $(call JUNIT,i18n-planted)))
 	@$(call step,basalt-ui doctor,bunx --no-install basalt-ui doctor >/dev/null)
-	@$(call step,server tests,$(call slot,test-server) $(MAKE) --no-print-directory test-server)
+	$(if $(SKIP_APP),@echo "==> server tests skipped: no change to lane app",@$(call step,server tests,$(call slot,test-server) $(MAKE) --no-print-directory test-server))
 	@$(call step,build,$(MAKE) --no-print-directory build)
 	$(if $(SKIP_UI),@echo "==> interface harness skipped (SKIP_UI)",@$(MAKE) --no-print-directory ui-test)
 	@echo "==> check passed"

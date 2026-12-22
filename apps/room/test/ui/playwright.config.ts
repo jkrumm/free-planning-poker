@@ -28,7 +28,8 @@ export default defineConfig({
   testMatch: '*.ui.ts',
   outputDir: RESULTS_DIR,
   snapshotPathTemplate: '{testDir}/baselines/{arg}{ext}',
-  updateSnapshots: MODE === 'update' ? 'all' : 'none',
+  // 'changed' leaves a baseline that still passes its comparison as it is.
+  updateSnapshots: MODE === 'update' ? 'changed' : 'none',
   // A pattern or the screenshot mode runs the cases alone; the helpers' own tests belong to the whole run.
   testIgnore: MODE === 'shots' || process.env['STATES'] ? 'checks.ui.ts' : [],
   workers: asked || (stepMemory < 1536 ? 1 : 2),
@@ -41,7 +42,7 @@ export default defineConfig({
   // A whole run takes minutes on a loaded host, and a red one is the same minutes: a broken mount fails every case after its
   // 30 s timeout, and a changed header turns every baseline red. After this many failures the rest cannot tell the lead more
   // (ui-shots-update rewrites the baselines, and the first failures name the cause), so the run stops and reports the cases it did not reach.
-  // The update mode too: it compares nothing, so a failure there is a real fault (a mount, an axe or contrast check), and a run past
+  // The update mode too: it writes what differs and passes, so a failure there is a real fault (a mount, an axe or contrast check), and a run past
   // it cost 20 slot-minutes of timeouts (issue 7004). Not the screenshot mode: it promises the PNG of every case, a red one included.
   maxFailures: MODE === 'shots' ? 0 : MAX_FAILURES,
   retries: 0,

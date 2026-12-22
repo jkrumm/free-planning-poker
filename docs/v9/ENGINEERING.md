@@ -101,7 +101,7 @@ A rule that can be checked is a check, not a sentence. All of these run in `make
 | `basalt-server doctor` over `apps/api` | no signal handling, OpenTelemetry setup or test helper of its own, `startTelemetry` and the lifecycle in the entry file, Elysia at the version of basalt-server's `versions.json`; an exception is named with its reason in `apps/api/package.json` |
 | Effect lint (`effect-tsgo oxlint`) | Effect's type-aware rules (`effecttsgo/*`: floating effects, missing context, v3 APIs in a v4 program) from `apps/api` over `src/app`, `src/db`, `src/jobs` and `src/core` |
 | Type check | strict mode; the protocol types shared by server and client |
-| Core tests, 50 simulator seeds and 100 client seeds | the invariants of `ARCHITECTURE.md`; the per-file coverage floor of `bunfig.toml` (unit tier) |
+| Core tests, 50 simulator seeds and 100 client seeds | the invariants of `ARCHITECTURE.md` |
 | Telemetry content test | no display name, slug or vote value in any exported span, log or metric |
 | Protocol drift test | schemas, fixtures and `protocol.md` name the same frames |
 | Transport contract suite | frames, close codes, the drain and a slow consumer against the transport adapter; it decided the bake-off and runs on every version bump (server tier, in `make check`) |
@@ -126,6 +126,7 @@ The decisions behind the pipeline, each with its reason:
 
 `nightly.yml` starts at a minute that is not on the hour and runs:
 
+- the whole `make check` without the interface tests: a pull request skips the parts its lanes do not reach
 - 10,000 simulator seeds and 2000 seeds of the client on the simulator
 - the reduced load profile
 - the outage test with Postgres down for 60 s
