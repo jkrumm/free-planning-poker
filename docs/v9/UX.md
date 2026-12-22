@@ -61,11 +61,11 @@ Avatars are generated from a random seed in a few shapes and token colours, re-r
 
 ## Flows
 
-**First visit.** Landing page → "Start planning" → one name field, focused and prefilled with a suggestion, under the room's number → Enter → the table with your seat. A device that already has a name skips the field. That first click also copies the invite link where the browser allows it, and the centre of the empty table says so and shows the link. No modal opens over the table.
+**First visit.** Landing page → "Start planning" → the join screen ("Before the seat" below) → Enter → the table with your seat. A device that already has a name skips it. "Take a seat" also copies the invite link of a room this person has just made, where the browser allows it, and the centre of the empty table says so and shows the link. No modal opens over the table.
 
-**Joining by link.** A single name field; the table follows. A returning visitor is seated at once with the stored name. Someone who joins mid-round sees who has voted and votes in that round.
+**Joining by link.** The join screen; the table follows. A returning visitor is seated at once with the stored name. Someone who joins mid-round sees who has voted and votes in that round.
 
-**Inviting.** One button, always in the header. It copies the link at once and opens a small panel with the link and, where the device has one, the system's share sheet. In a locked room the link includes the password, and the panel shows it for reading aloud. While you are alone, the invitation is the centre of the table until the cards are revealed; the revealed cards gather there in its place.
+**Inviting.** One button, always in the header. It copies the link at once, its icon turns into a check for a moment, and it opens a small panel with the link, the same link as a QR code for a phone in the meeting room and, where the device has one, the system's share sheet. In a locked room the link includes the password, and the panel shows it for reading aloud. While you are alone, the invitation is the centre of the table until the cards are revealed; the revealed cards gather there in its place.
 
 **A round.** The topic sits in the round bar and is editable in place. Players choose a card with a click, with the arrow keys and Enter, or by typing its value: `5` votes the 5, `1` then `3` within 600 ms votes the 13, `q` votes `?` and `c` the break card. A deck of letters has no value keys. `X` takes the vote back, `R` resets the round (after the reveal: vote again), `N` goes to the next topic, `E` edits the topic and `Esc` cancels the countdown. The bar shows "7 of 9 voted" as a segmented meter, and it repeats no step the table holds: it offers Reveal, Vote again and Next topic only where the table on screen does not (from 700 px after the reveal, where the felt says how the round came out, and the invitation to a person alone). On a phone it is the other way round: the dock and its menu hold Reveal and Reset, and the felt draws neither; after the reveal the dock holds Results under Decide, which opens the Room sheet at Result as the strip's outcome does. After 20 seconds it names who is missing, and anyone at the table, a spectator included, can poke them. Reveal with the button or Enter; with auto reveal on, a three-second ring starts when the last active player votes, and anyone at the table can cancel it.
 
@@ -73,13 +73,34 @@ Avatars are generated from a random seed in a few shapes and token colours, re-r
 
 **Disagreement.** The result card counts the votes per card, marks the lowest and the highest and names who played what. "Decide" under the table offers up to three cards between the median and the average, the highest of them marked as the suggestion, and "Other…" beside them opens every other card of the deck with a number; one click settles the final value. Until then the other action is a re-vote, which keeps the topic and clears the cards. The final value shows in the topic list and can be corrected there.
 
-**A locked room.** With the full link there is nothing to do: the password is in it. With only the room's number or name, a visitor gives a name and then meets one password field. A wrong password says so and nothing else; the room's display name and who is in it stay hidden until it is right. Anyone at the table locks, unlocks or changes the password in the room's settings and decides whether the people already seated stay. The device remembers the password with the room, so a bookmark without it opens the room without a question.
+**A locked room.** With the full link there is nothing to do: the password is in it. With only the room's number or name, a visitor gives a name and the password on the same screen; one who has a name already meets the password field alone. A wrong password says so and nothing else; the room's display name and who is in it stay hidden until it is right. Anyone at the table locks, unlocks or changes the password in the room's settings and decides whether the people already seated stay. The device remembers the password with the room, so a bookmark without it opens the room without a question.
 
 **A large room.** The table steps down to smaller seats, and on a phone it scrolls (rules under "Layout by size"). There is no grid. Spectators stay in the rail. Auto reveal ignores away seats, so one absent person never stalls 29.
 
-**Coming back.** `/room` lists the rooms this device has visited, newest first, each with its name and, for an open room, how many people are in it right now. A room can be pinned to stay on top, or removed; an unpinned one drops off after six months without a visit. The same list opens from the room's header as a switcher, so moving between two teams' rooms is two clicks. The landing page shows the top three as "Back to …", which works because site and room share one origin. v1's jump from the home page into the last room is dropped: it surprised people who wanted the home page. If a remembered address has been handed to another room in the meantime, the device notices and says so before it seats you. The browser tab is titled with the room's name.
+**Coming back.** `/room` shows the rooms this device has visited as small tables, newest first, each with a card for everyone who is in it right now, its name and one line: who is there, that it is locked, or the last visit. Six stand on the page, the rest behind "Show all". A room can be pinned to stay on top, or removed, in its menu; an unpinned one drops off after six months without a visit. A device that knows no room gets one empty table with "Start planning" on it. The field for a room's own name is behind "Choose a name", because few book one; the field to join by link, number or name is always in the first 900 px. The same list opens from the room's name in its bar, so moving between two teams' rooms is two clicks: the seat in the old room is given up as Home does (another tab of that room keeps it), and the old table stands, out of reach, until the new one answers, three seconds at most. The landing page shows the top three as "Back to …", which works because site and room share one origin. v1's jump from the home page into the last room is dropped: it surprised people who wanted the home page. If a remembered address has been handed to another room in the meantime, the device notices and says so before it seats you. The browser tab is titled with the room's name.
 
 **Ending a session.** The summary lists every topic with its final value, spread, number of rounds and duration, with copy as Markdown and export as CSV. A topic without a final value shows its most common card, marked as open.
+
+## Before the seat
+
+Every screen without a table is one picture: the room's table in small, `@fpp/table/small`, on the page itself with no card round it.
+
+- **The join screen** is that table with the room's name on the felt, a card face down for each person inside, a line that counts them, and the reader's own place at the bottom with the name they type on its plate. It counts and never names: names are for the people at the table. Under it stand the name field, focused and prefilled, "Take a seat" and "Free, no sign-up". The field works before the address has answered, and an answer changes the line and moves nothing.
+- **What the address may answer**: people, nobody yet, quiet for a while and still open, locked (that and nothing else; the password field joins the name's), no room (an offer to make one), or no answer yet, which stops nobody. The table stands at the same height in every one of them.
+- **`/room/new`** is the same screen on the same page while the room is made: the address changes, the text and the focus stay, and "Take a seat" may be pressed before the room is there.
+- **Into the room**: the screen lies over the room until it has answered, then fades as the table comes up. A connection shows its own screen only after 300 ms, so a quick one is never seen.
+- **A state that covers the table** (removed, seat given up, locked, out of date, no such page) is the empty table with the state's sign on it, the words and the one next step under it.
+- **A pasted link** unfurls as "Join team-alpha" or "Join room 482913", from the address alone: a lookup would tell a stranger what the room is called. The picture is one for every room (`apps/room/public/link-preview.png`).
+
+| Motion | What | How long |
+|-|-|-|
+| cards land | one after the other, when the count arrives | 250 ms each, over in half a second |
+| own card | lands as the seat is taken | a spring |
+| join screen to table | a fade of each | 250 ms |
+| copied | the share sign turns into a check | 150 ms, back after 1.5 s |
+| a room under the pointer | the light over its table turns up; nothing moves | 150 ms |
+
+Calm mode and reduced motion show the end state at once.
 
 ## Layout by size
 
@@ -100,7 +121,7 @@ Seats are spaced by arc length around the table edge, with the viewer always at 
 
 ## The frame and its look
 
-The room is one screen and draws itself as a game, so its frame is one bar above the table: the room's name, Invite, the room switcher and a `?` button holding Shortcuts and Send feedback (a menu with the panels in its place under 700 px). Resting on one of them, or reaching it by keyboard, shows a tip with its name, a line of what it does and its key. There is no app shell with a sidebar or a tab bar. Panels open from the rail or as sheets by the rules above; settings are the rail's Settings panel (a sheet under 700 px), so they change mid-round without leaving the table.
+The room is one screen and draws itself as a game, so its frame is one bar above the table: the room's name, which opens your other rooms, Invite and a `?` button holding Shortcuts and Send feedback (a menu with the panels in its place under 700 px). Resting on one of them, or reaching it by keyboard, shows a tip with its name, a line of what it does and its key. There is no app shell with a sidebar or a tab bar. Panels open from the rail or as sheets by the rules above; settings are the rail's Settings panel (a sheet under 700 px), so they change mid-round without leaving the table.
 
 The look is basalt-ui's, held to a high bar: the room should be beautiful, not merely tidy. Its tokens, type, motion and primitives are used everywhere, and its shipped parts where they fit. Where the game needs something no shipped part does, the room builds its own part from those primitives, or draws it as a bespoke surface the way the table is drawn. A gap that another app would want too goes back into basalt-ui.
 
