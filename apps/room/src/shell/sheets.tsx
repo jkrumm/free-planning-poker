@@ -233,7 +233,8 @@ function SegmentedSheet(props: {
                 </TabsList>
               </div>
               {/* Less room at the end: the scroll area keeps its bar's width there. */}
-              <div className="min-h-0 flex-1 ps-3 pe-1.5 pt-2">
+              {/* A flex column: WebKit resolves `max-h-full` against no height here, and shrinking is what bounds the scroll. */}
+              <div className="flex min-h-0 flex-1 flex-col ps-3 pe-1.5 pt-2">
                 <ScrollArea className="max-h-full">
                   {held === null ? null : (
                     <TabsContent value={held.segment}>
