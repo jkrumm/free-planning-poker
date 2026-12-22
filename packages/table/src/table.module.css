@@ -571,6 +571,24 @@
   border-radius: var(--basalt-radius-chip);
 }
 
+/* The person's own card that has not reached the room: its outline in full chalk, and the word over it. */
+.unsent {
+  border: 2px dashed var(--chalk);
+}
+
+/* Wider than the card in every language, so it is a piece of its own over the middle of the outline. */
+.unsentWord {
+  z-index: 1;
+  padding-inline: calc(var(--basalt-space) * 1.5);
+  border-radius: var(--basalt-radius-chip);
+  background: var(--basalt-card);
+  color: var(--basalt-ink);
+  font-size: var(--basalt-text-xs);
+  font-weight: var(--basalt-weight-medium);
+  line-height: var(--basalt-text-xs-lh);
+  white-space: nowrap;
+}
+
 /* Cards. */
 
 .card {

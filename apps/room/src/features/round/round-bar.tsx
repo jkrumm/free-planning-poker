@@ -7,7 +7,7 @@ import { Meter } from 'basalt-ui/ui/meter'
 import { RichTooltip } from 'basalt-ui/ui/tooltip'
 import { ArrowRight, Eye, Undo2 } from 'lucide-react'
 import { useRoomContext } from '../../shell/room-context.tsx'
-import { tableView } from '../../own-view.ts'
+import { holdsCard, tableView } from '../../own-view.ts'
 import { useRoomClock } from '../../shell/use-room-clock.ts'
 import { RevealConfirm } from './reveal-confirm.tsx'
 import { Elapsed, RevealCountdown, RoundTimer } from './round-clocks.tsx'
@@ -93,7 +93,7 @@ function Bar(props: { readonly view: View }) {
               <>
                 <VoteMeter voters={voters} progress={progress} />
                 {/* A player's place for it is kept before their card is in, so the count beside it never moves. */}
-                {own === undefined ? null : !own.voted ? (
+                {own === undefined ? null : !holdsCard(view, state.ownVote) ? (
                   <span aria-hidden className="size-ctl" />
                 ) : (
                   <RichTooltip title={t`Take back my vote`}>

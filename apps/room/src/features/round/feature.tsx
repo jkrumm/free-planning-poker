@@ -1,8 +1,8 @@
 import { ABSTAIN, BREAK, type Card, type View } from '@fpp/room-core/types'
-import { currentRound, ownSeat, roundStatus, seatStatus } from '@fpp/room-core/view'
+import { currentRound, roundStatus } from '@fpp/room-core/view'
 import { msg } from '@lingui/core/macro'
 import { defineFeature, type KeysProps } from '../../shell/feature.ts'
-import { tableView } from '../../own-view.ts'
+import { holdsCard, tableView } from '../../own-view.ts'
 import type { RoomContextValue } from '../../shell/room-context.tsx'
 import { RoundBar } from './round-bar.tsx'
 import { RoundMissing, RoundMore, RoundPrimary, RoundResult, RoundStrip } from './round-phone.tsx'
@@ -100,9 +100,7 @@ export const feature = defineFeature({
       label: msg`Take back my vote`,
       chord: 'X',
       run: inRound('voting', (room, view, round) => {
-        const shown = tableView(view, room.state.ownVote)
-        const me = ownSeat(shown)
-        if (me !== undefined && seatStatus(shown, me).voted)
+        if (holdsCard(view, room.state.ownVote))
           void room.run({ type: 'poker.clearVote', payload: { round: round.id } })
       }),
     },

@@ -66,6 +66,10 @@ msgstr "房间菜单"
 msgid "People"
 msgstr "成员"
 
+#: ../../apps/room/src/shell/status-screens.tsx
+msgid "This is taking longer than usual. Some company networks block live connections."
+msgstr "花费的时间比平时长。有些公司网络会阻止实时连接。"
+
 #: ../../apps/room/src/shell/phone-frame.tsx
 msgid "More"
 msgstr "更多"
@@ -260,6 +264,10 @@ msgstr "离开房间"
 #: ../../apps/room/src/shell/seat-switch.tsx
 msgid "Spectate"
 msgstr "观战"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Not sent yet"
+msgstr "尚未发送"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 #: ../../apps/room/src/shell/status-screens.tsx
@@ -483,6 +491,10 @@ msgstr "分歧：{low} 到 {high}"
 msgid "The server is restarting"
 msgstr "服务器正在重启"
 
+#: ../../apps/room/src/shell/status-screens.tsx
+msgid "Go to your rooms"
+msgstr "前往你的房间"
+
 #: ../../apps/room/src/table-entry.ts
 msgid "Decided"
 msgstr "已决定"
@@ -666,6 +678,10 @@ msgstr "重新入座"
 msgid "No room here"
 msgstr "这里没有房间"
 
+#: ../../apps/room/src/shell/status-screens.tsx
+msgid "Your vote is sent when the connection is back."
+msgstr "恢复连接后会发送你的投票。"
+
 #: ../../apps/room/src/shell/room-shell.tsx
 #: ../../apps/room/src/shell/status-screens.tsx
 msgid "Connecting to the room…"
@@ -759,6 +775,10 @@ msgstr "第 {no} 轮"
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "This page is out of date. Reload it to continue."
 msgstr "此页面已过期。请重新加载以继续。"
+
+#: ../../apps/room/src/shell/room-shell.tsx
+msgid "The cards were revealed before your vote arrived."
+msgstr "你的投票送达之前已经亮牌。"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Other…"

@@ -182,6 +182,8 @@ export type TableMessages = {
   readonly card: (card: Card) => string
   /** A face-down card on a seat. */
   readonly cardBack: string
+  /** "Not sent yet": the word on the outline of `TableProps.unsent`. Optional: without it the outline stands alone. */
+  readonly unsent?: string
   /** The person's hand of cards. */
   readonly hand: string
   /** A card in the hand: "Vote 5", with `selected` when it is the person's vote. */
@@ -266,6 +268,12 @@ export type TableProps = {
    * docked table draws no Reveal or Reset beside it: the host's strip still reveals.
    */
   readonly center?: ReactNode
+  /**
+   * The label of a card the person chose that has not reached the room, while people vote: the view leaves it out, so
+   * nobody is counted with it. The hand marks it as chosen; on the felt the person's spot is an outline with
+   * `messages.unsent`, in place of a card the room may still hold of an earlier vote. Absent or `null`: none waits.
+   */
+  readonly unsent?: string | null
   /** Reactions and pokes in flight, oldest first. */
   readonly effects: readonly TableEffect[]
   /**

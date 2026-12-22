@@ -1,5 +1,6 @@
 import { SmallTable } from '@fpp/table/small'
 import { useLingui } from '@lingui/react/macro'
+import { Link } from '@tanstack/react-router'
 import type { IconComponent } from 'basalt-ui'
 import { cn } from 'basalt-ui/core/cn'
 import { Heading } from 'basalt-ui/page'
@@ -8,6 +9,7 @@ import { Button } from 'basalt-ui/ui/button'
 import { DoorOpen, Hourglass, Lock, MapPinned, RefreshCw, Shuffle, UserMinus } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useAppEnv } from '../app-env.tsx'
+import { unsentCard } from '../own-view.ts'
 import { useRoomContext } from './room-context.tsx'
 import styles from './place.module.css'
 
@@ -57,31 +59,70 @@ export function StatusCard(props: {
   )
 }
 
+/** A room that has not answered for a while (`slow`): a network may block it for good, so the screen offers a way on. */
 export function Connecting() {
   const { t } = useLingui()
+  const env = useAppEnv()
+  const { slow } = useRoomContext().state
   return (
-    <StatusCard icon={Hourglass} title={t`Connecting to the room…`} late>
-      {t`The table appears in a moment.`}
+    <StatusCard
+      icon={Hourglass}
+      title={t`Connecting to the room…`}
+      late
+      action={
+        slow ? (
+          <>
+            <Button variant="primary" data-testid="reload" onClick={env.reload}>
+              {t`Reload page`}
+            </Button>
+            <Button nativeButton={false} render={<Link to="/room" data-testid="to-rooms" />}>
+              {t`Go to your rooms`}
+            </Button>
+          </>
+        ) : undefined
+      }
+    >
+      <output>
+        {slow
+          ? t`This is taking longer than usual. Some company networks block live connections.`
+          : t`The table appears in a moment.`}
+      </output>
     </StatusCard>
   )
 }
 
+/** Whether a vote waits for the line, and what a banner then says in place of a vote that is kept. */
+function useUnsent(): string | null {
+  const { t } = useLingui()
+  const { view, state } = useRoomContext()
+  if (view === null || unsentCard(view, state.ownVote) === null) return null
+  return t`Your vote is sent when the connection is back.`
+}
+
 export function Reconnecting() {
   const { t } = useLingui()
+  const unsent = useUnsent()
   return (
     <Alert tone="warn" title={t`Connection lost`}>
-      {t`Your seat and your vote are kept.`}
+      {unsent ?? t`Your seat and your vote are kept.`}
     </Alert>
   )
 }
 
 export function Draining() {
   const { t } = useLingui()
+  const unsent = useUnsent()
   return (
     <Alert tone="info" title={t`The server is restarting`}>
-      {t`You are back at the table in a moment. Your seat and your vote are kept.`}
+      {unsent ?? t`You are back at the table in a moment. Your seat and your vote are kept.`}
     </Alert>
   )
+}
+
+/** A vote that waits while the room still reads as live: the loss is not known yet, only that no answer came. */
+export function Unsent() {
+  const unsent = useUnsent()
+  return unsent === null ? null : <Alert tone="warn">{unsent}</Alert>
 }
 
 export function ReloadRequired() {

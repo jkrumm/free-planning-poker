@@ -461,6 +461,7 @@ function Felt(
     keyHints,
     seatSwitch,
     before,
+    unsent = null,
     round,
     playful,
     consensus,
@@ -608,10 +609,29 @@ function Felt(
     if (spot === undefined) return null
     const rest = { x: px(spot.card.x - spot.x), y: px(spot.card.y - spot.y), tilt: '0deg' }
     const print = cardVars(step.cardW, revealed ? (vote?.card?.label ?? null) : null)
+    const outline: Vars = { '--x': rest.x, '--y': rest.y }
+    if (!revealed && unsent !== null && seat.index === view.self)
+      return (
+        <>
+          <span
+            className={cx(styles.atMid, styles.slot, styles.unsent)}
+            style={outline}
+            aria-hidden="true"
+          />
+          {messages.unsent === undefined ? null : (
+            <span
+              className={cx(styles.atMid, styles.unsentWord)}
+              style={outline}
+              data-testid="unsent-card"
+            >
+              {messages.unsent}
+            </span>
+          )}
+        </>
+      )
     if (vote === undefined) {
-      const style: Vars = { '--x': rest.x, '--y': rest.y }
       return !revealed && seat.presence === 'active' ? (
-        <span className={cx(styles.atMid, styles.slot)} style={style} aria-hidden="true" />
+        <span className={cx(styles.atMid, styles.slot)} style={outline} aria-hidden="true" />
       ) : null
     }
     const self = seat.index === view.self
@@ -1040,7 +1060,7 @@ function Felt(
         {hand.map((card, nth) => {
           const place = layout.hand.cards[nth]
           if (place === undefined) return null
-          const selected = mine?.label === card.label
+          const selected = (unsent ?? mine?.label) === card.label
           const print = cardVars(layout.hand.face.w, card.label)
           const style: Vars = {
             '--x': px(place.x),

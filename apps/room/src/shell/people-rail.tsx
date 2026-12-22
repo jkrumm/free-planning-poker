@@ -84,7 +84,8 @@ function SeatRow(props: { readonly seat: Seat }) {
   const mine = seat.index === view.self
   const name = seat.name
   const cast = round.votes.find((vote) => vote.seat === seat.index)
-  const card = mine ? (state.ownVote?.card ?? cast?.card?.label) : cast?.card?.label
+  // Read after the reveal alone, when the round holds every card that counts: an own vote still on its way is none.
+  const card = cast?.card?.label
   const { voted, absent } = seatStatus(tableView(view, state.ownVote), seat)
   const voteState =
     seat.role === 'spectator'

@@ -98,6 +98,7 @@ export function tableMessages(locale: string): TableMessages {
     status: statusText,
     card: cardName,
     cardBack: t`Face-down card`,
+    unsent: t`Not sent yet`,
     hand: t`Your cards`,
     voteFor: ({ card: chosen, selected }) => {
       const label = cardName(chosen)

@@ -262,6 +262,22 @@ const RAIL_STATES = ['closed', 'people', 'topics', 'insights', 'settings'] as co
 /** One object for the state, in the shots and the sweep alike: a case's state is compared by identity. */
 const KICK: State = { ...room('kick', 'kick'), phone: { click: 'phone-people', ready: 'kick' } }
 
+/**
+ * A line that fails (fixtures.ts): slow to connect at all; lost, with a vote that waits and a refusal over the banner;
+ * and back, with the vote refused because the cards were up before it came.
+ */
+export const LINE_STATES = ['slow', 'lost-line', 'late-vote'] as const
+
+const LINE: readonly State[] = [
+  room('slow', 'reload'),
+  {
+    ...room('lost-line', 'notice'),
+    click: 'hand-role',
+    phone: { ready: 'notice', click: 'hand-role' },
+  },
+  { ...room('late-vote', 'notice'), press: 'Vote 5' },
+]
+
 export const STATES: readonly State[] = [
   /** The name field a device without a name sees. */
   room('name', 'name-input'),
@@ -275,6 +291,7 @@ export const STATES: readonly State[] = [
   room('bar-tip'),
   /** The room in every connection status of `@fpp/room-client`, with the view of `9-voting` where the status keeps one. */
   ...STATUSES.map((status) => room(`status-${status}`)),
+  ...LINE,
   /** The seat list of every scenario of the arena, live. */
   ...SCENARIOS.map((scenario) => room(scenario.id)),
   ...Object.keys(ROUND_STATES).map(round),
@@ -344,6 +361,10 @@ const SHOTS: readonly Case[] = [
     WIDTHS.flatMap((width) => THEMES.map((theme) => shot(`room--${name}`, width, theme, 'en'))),
   ),
   ...['name', ...STATUS_STATES].map((name) => shot(`room--${name}`, 360, 'light', 'pseudo')),
+  /** What a person reads of a failing line, on a phone and on a laptop. */
+  ...LINE_STATES.flatMap((name) =>
+    ([390, 1280] as const).map((width) => shot(`room--${name}`, width, 'light', 'en')),
+  ),
   shot('room--name', 360, 'light', 'en'),
   shot('room--name', 1280, 'dark', 'en'),
   /** The removal question, asked of the seat that removes, beside the people list (kick-confirm.tsx). */
@@ -531,11 +552,13 @@ export const PR_LANGUAGE_STATES: readonly string[] = [
 ]
 
 /**
- * The connection statuses at 1920 px (20 shots) and the higher-contrast table: the nightly compares them, so that the pull
- * request's job keeps its time.
+ * The connection statuses at 1920 px (20 shots), the higher-contrast table and a failing line but for its fullest picture,
+ * the lost line on a phone: the nightly compares them, so that the pull request's job keeps its time.
  */
 const nightlyShot = (item: Case): boolean =>
-  item.contrast !== undefined || (item.width === 1920 && item.state.name.startsWith('status-'))
+  item.contrast !== undefined ||
+  (item.width === 1920 && item.state.name.startsWith('status-')) ||
+  (LINE.includes(item.state) && !(item.state.name === 'lost-line' && item.width === 390))
 
 /** Every other screenshot case, and `PR_LANGUAGE_STATES` in the translated languages. */
 export function pullRequestCases(all: readonly Case[]): readonly Case[] {

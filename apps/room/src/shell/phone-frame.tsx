@@ -64,6 +64,7 @@ export function PhoneFrame(props: {
           <DockSlotProvider value={slot}>{props.children}</DockSlotProvider>
         </main>
         <div
+          data-testid="notices"
           className={cn(
             'pointer-events-none absolute inset-x-2 top-12 z-sticky flex flex-col gap-2 *:pointer-events-auto *:rounded-inset *:bg-background',
             props.side && styles.inset,

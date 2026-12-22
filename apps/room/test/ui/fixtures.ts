@@ -6,8 +6,10 @@
 import { memoryStorage } from '@fpp/test-kit/storage'
 import {
   createLocalStore,
+  NO_SIGNALS,
   type ClientPorts,
   type ClientStatus,
+  type CommandResult,
   type LocalStore,
   type RoomClient,
   type RoomClientState,
@@ -26,7 +28,7 @@ import { scenarioById } from '@fpp/table/scenarios'
 import type { AppEnv } from '../../src/app-env.tsx'
 import history from '../insights-history.json' with { type: 'json' }
 import { oneSessionHistory } from '../one-session.ts'
-import { DOOR_STATES, ROUND_STATES, STATUSES, type State } from './cases.ts'
+import { DOOR_STATES, LINE_STATES, ROUND_STATES, STATUSES, type State } from './cases.ts'
 
 /** The room a status state shows where the status keeps a view. */
 const STATUS_SCENARIO = '9-voting'
@@ -107,6 +109,7 @@ export function clientState(status: ClientStatus, view: View): RoomClientState {
     kickedSeats: [],
     clockOffset: 0,
     build: null,
+    slow: false,
     codeRefused: false,
     pausedUntil: null,
     changedHands: null,
@@ -135,10 +138,10 @@ export function clientState(status: ClientStatus, view: View): RoomClientState {
   }
 }
 
-/** A room client that never changes: what it was given, and every command accepted. */
-const fixedClient = (state: RoomClientState): RoomClient => ({
+/** A room client that never changes: what it was given, and one answer to every command, accepted if none is named. */
+const fixedClient = (state: RoomClientState, answer: CommandResult = { ok: true }): RoomClient => ({
   state: { subscribe: () => () => {}, getSnapshot: () => state },
-  send: async () => ({ ok: true }),
+  send: async () => answer,
   sendFx: () => true,
   submitCode: () => {},
   acceptNewRoom: () => {},
@@ -386,7 +389,36 @@ function topicsView(name: string, view: View): View {
   }
 }
 
+const isLine = (state: State): boolean =>
+  state.feature === 'room' && (LINE_STATES as readonly string[]).includes(state.name)
+
+/** The own seat before its vote reached the room: the view holds none of it. */
+const unvoted = (view: View): View => ({
+  ...view,
+  activity: {
+    ...view.activity,
+    rounds: view.activity.rounds.map((round) => ({
+      ...round,
+      votes: round.votes.filter((vote) => vote.seat !== view.self),
+    })),
+  },
+})
+
+/** The room of a line that fails: every command of it is answered as the client answers there. */
+function lineClient(name: string, view: View): RoomClient {
+  if (name === 'slow') return fixedClient({ ...clientState('connecting', view), slow: true })
+  const seen = unvoted(view)
+  if (name === 'late-vote')
+    return fixedClient(clientState('live', seen), { ok: false, reason: 'round_closed' })
+  const ownVote = { round: view.activity.current, card: '5', pending: true, unsent: true }
+  return fixedClient(
+    { ...clientState('reconnecting', seen), ownVote },
+    { ok: false, reason: 'offline' },
+  )
+}
+
 function clientOf(state: State, view: View, now: number): RoomClient {
+  if (isLine(state)) return lineClient(state.name, view)
   if (state.feature === 'topics')
     return fixedClient(clientState('live', topicsView(state.name, view)))
   // The Topics panel of the rail lists the five topics of every state.
@@ -455,6 +487,7 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
             state.feature === 'insights' ||
             state.feature === 'rail' ||
             status ||
+            isLine(state) ||
             state.name === 'name' ||
             state.name === 'bar-tip' ||
             state.name.startsWith('feedback-')
@@ -486,7 +519,7 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
             clearTimeout: (handle) => window.clearTimeout(handle as number),
           }
         : { now: () => now, setTimeout: () => 0, clearTimeout: () => {} },
-    signals: { onOnline: () => () => {}, onVisible: () => () => {}, onHidden: () => () => {} },
+    signals: NO_SIGNALS,
     random: () => 0.5,
   }
   const store = createLocalStore({ storage, now: () => now, random: ports.random })
