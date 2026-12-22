@@ -42,7 +42,7 @@ export const strings = {
     guidesHeading: 'Planning poker guides',
     glossaryHeading: 'Planning poker glossary',
     vsHeading: 'Free Planning Poker compared',
-    // What every article offers after its answer and again at its end (components/article-action.astro): the button is `start`.
+    // What an article offers to lead into the room (components/article-action.astro): the button is `start`.
     action: 'Open a room, send the link, vote.',
     readNext: 'Read next',
     breadcrumb: 'Breadcrumb',

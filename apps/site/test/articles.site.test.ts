@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test'
 import { strings } from '../src/strings.en.ts'
 import { allOutputs, listFiles, outputRoot, readText, realOutputs, type Output } from './output.ts'
 
-// Every article (the guide and each entry): the byline under its h1 (and its lead, where it has one), and "On this page" at
-// four or more h2.
+// Every article (the guide and each entry): the byline under its h1 (and its lead, where it has one; a documentation page
+// has none), the way into the room, and "On this page" at four or more h2.
 
 // The guide and each entry. /data is a report with its own dates.
 const articlePage = /^(?:guide|(?:guides|glossary|vs|blog|docs)\/[^/]+)\.html$/
