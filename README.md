@@ -28,7 +28,7 @@ AI agents: read [AGENTS.md](AGENTS.md).
 - **No name in any record.** No cookie, no banner; history knows seats by number. Names live only in the running room, which expires.
 - **Your seat and vote survive.** A reload, a sleeping phone or a new server version never costs you either.
 
-[How it is built](https://next.free-planning-poker.com/how-it-is-built) shows how the last three are kept and measured, with the rules and the room simulator to run in your browser.
+[How it is built](https://next.free-planning-poker.com/how-it-is-built) shows how a hidden vote stays hidden and what became of the votes when we replaced the server, with the rules and the room simulator to run in your browser.
 
 ## Run it yourself
 

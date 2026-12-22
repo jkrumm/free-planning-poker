@@ -20,7 +20,8 @@ One vote runs through it: an 8, from the click to the reveal, while the server i
 ## Claims
 
 - Every figure and quoted line is in `apps/site/src/data/story.ts` with its evidence, held by `story.test.ts`.
-- 105,030 votes is the sum of the seven handoff runs in `docs/v9/evidence/load.md`. They were simulated players on a virtual machine; the page says both.
+- 105,030 votes is the sum of the seven handoff runs in `docs/v9/evidence/load.md`. Each run has three rounds, and the swap falls into the second. The page says that, that the players were simulated and that the load tests ran on a virtual machine.
+- 93 and 137 ms are deliveries with no swap and outside the swap. The bake-off ran on another machine than the load tests, so a sentence about where a time comes from names the test it speaks of.
 - Session 303 opens the page: a hostile network, a server swap at 1:29, and with the planted bug a broken rule at 1:16. Its hash is the one `bun run sim --seed 303` prints.
 - Session 2035 is the real fault, found by the simulator and fixed in `234f1d8a`.
 

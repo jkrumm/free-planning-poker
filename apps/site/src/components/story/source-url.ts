@@ -1,5 +1,5 @@
-const REPOSITORY = 'https://github.com/jkrumm/free-planning-poker'
+/** A file or folder of the repository on GitHub. Apart from words.ts, which an island loads: the site's strings stay out of it. */
+import { strings } from '../../strings.en.ts'
 
-/** A file or folder of the repository on GitHub. */
 export const sourceUrl = (path: string) =>
-  `${REPOSITORY}/${/\.\w+$/.test(path) ? 'blob' : 'tree'}/master/${path}`
+  `${strings.repository.href}/${/\.\w+$/.test(path) ? 'blob' : 'tree'}/master/${path}`
