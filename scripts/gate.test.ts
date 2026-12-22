@@ -6,8 +6,8 @@ const gate = new URL('../.github/gate.sh', import.meta.url).pathname
 type Result = 'success' | 'failure' | 'cancelled' | 'skipped'
 type Needs = Record<string, { result: Result; outputs?: Record<string, string> }>
 
-const JOBS = ['lanes', 'check', 'site', 'arena', 'ui', 'image', 'e2e', 'polish', 'lab-room']
-const LANES = ['app', 'site', 'arena']
+const JOBS = ['lanes', 'check', 'site', 'ui', 'image', 'e2e', 'polish']
+const LANES = ['app', 'site']
 
 type Workflow = { jobs: Record<string, { needs?: string | string[]; if?: string }> }
 const workflow = Bun.YAML.parse(
@@ -64,9 +64,14 @@ describe('gate.sh on a pull request (proven is skipped)', () => {
     const fixture = needs('success', {
       lanes: said('app'),
       site: { result: 'skipped' },
-      arena: { result: 'skipped' },
     })
     expect(run(fixture).code).toBe(0)
+  })
+
+  test('the jobs the fixtures name are the ones ci needs', () => {
+    expect([workflow.jobs.ci?.needs ?? []].flat().toSorted()).toEqual(
+      ['proven', ...JOBS].toSorted(),
+    )
   })
 
   test('a job skipped although its lane said true is red', () => {
