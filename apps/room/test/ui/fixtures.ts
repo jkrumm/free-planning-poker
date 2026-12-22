@@ -408,8 +408,26 @@ const unvoted = (view: View): View => ({
 function lineClient(name: string, view: View): RoomClient {
   if (name === 'slow') return fixedClient({ ...clientState('connecting', view), slow: true })
   const seen = unvoted(view)
-  if (name === 'late-vote')
-    return fixedClient(clientState('live', seen), { ok: false, reason: 'round_closed' })
+  if (name === 'late-vote') {
+    // The vote meets a round whose cards are up: the answer brings the revealed table with it.
+    let state = clientState('live', seen)
+    const listeners = new Set<() => void>()
+    return {
+      ...fixedClient(state),
+      state: {
+        subscribe: (listener) => {
+          listeners.add(listener)
+          return () => void listeners.delete(listener)
+        },
+        getSnapshot: () => state,
+      },
+      send: async () => {
+        state = clientState('live', turned(seen))
+        for (const listener of listeners) listener()
+        return { ok: false, reason: 'round_closed' }
+      },
+    }
+  }
   const ownVote = { round: view.activity.current, card: '5', pending: true, unsent: true }
   return fixedClient(
     { ...clientState('reconnecting', seen), ownVote },
