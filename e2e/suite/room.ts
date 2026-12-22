@@ -54,6 +54,8 @@ export type Fixtures = {
 }
 
 const BASE = process.env['E2E_BASE_URL'] ?? ''
+// make e2e-beta books its rooms under this prefix (a name of a-z, 0-9 and -), so the statistics can leave them out.
+const ROOM_PREFIX = process.env['E2E_ROOM_PREFIX'] ?? ''
 
 /** What a browser with site data blocked does: the read of `window.localStorage` itself throws. */
 const blockStorage = () => {
@@ -163,10 +165,26 @@ export const test = base.extend<Fixtures>({
       const nameOf = (index: number) => names?.[index] ?? `Seat ${index + 1}`
       const first = await seatFor(browser, opened, nameOf(0), baseURL, contextOptions)
       // The first seat creates the room the way a person does: /room/new, which replaces itself with the room's address.
-      await first.page.goto('/room/new')
-      await first.page.waitForURL(
-        (url) => /^\/room\/[^/]+$/.test(url.pathname) && url.pathname !== '/room/new',
-      )
+      // With a prefix it books a name under it instead, from /room.
+      if (ROOM_PREFIX === '') {
+        await first.page.goto('/room/new')
+        await first.page.waitForURL(
+          (url) => /^\/room\/[^/]+$/.test(url.pathname) && url.pathname !== '/room/new',
+        )
+      } else {
+        const name = `${ROOM_PREFIX}${Math.floor(Math.random() * 36 ** 8)
+          .toString(36)
+          .padStart(8, '0')}`
+        await first.page.goto('/room')
+        await first.page.getByTestId('create-name-open').click()
+        await first.page.getByTestId('create-name').fill(name)
+        await expect(first.page.getByTestId('create-name-state')).toHaveAttribute(
+          'data-state',
+          'free',
+        )
+        await first.page.getByTestId('start').click()
+        await first.page.waitForURL(new RegExp(`/room/${name}$`))
+      }
       const slug = new URL(first.page.url()).pathname.split('/').pop() ?? ''
       await take(first)
       const seats: Seat[] = [first]

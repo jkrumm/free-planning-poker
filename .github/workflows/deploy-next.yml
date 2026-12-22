@@ -8,7 +8,7 @@ name: Deploy next
 # (vps apps/fpp/compose.yml), which allows this repository's master only. No secrets in CI.
 #
 # The paths are lane app of .github/lanes plus the files the image is built from outside it: a path filter cannot read
-# that file, so a change to the lane goes here too (but scripts/budgets and the Makefile, which no deployed artefact holds). No required
+# that file, so a change to the lane goes here too (but scripts/budgets, which no deployed artefact holds). No required
 # check lives in this workflow, so a filter is safe.
 on:
   push:
@@ -30,6 +30,7 @@ on:
       - bunfig.toml
       - tsconfig.base.json
       - .github/workflows/deploy-next.yml
+      - Makefile
   workflow_dispatch:
 
 permissions:
@@ -63,3 +64,28 @@ jobs:
             FPP_UMAMI_DOMAINS=next.free-planning-poker.com,free-planning-poker.com
           dockerfile: apps/api/Dockerfile
           context: .
+
+      # The rollout returns before the new container serves: wait until the beta names this commit, then play one round
+      # over a real socket (make e2e-beta, its rooms booked under E2E_ROOM_PREFIX).
+      - name: Wait until the beta names this commit
+        run: |
+          want=$(echo "$GITHUB_SHA" | cut -c1-7)
+          deadline=$((SECONDS + 180))
+          seen=
+          until [ "$SECONDS" -ge "$deadline" ]; do
+            seen=$(curl -fsS --max-time 10 https://next.free-planning-poker.com/api/version || true)
+            case "$seen" in *"\"commit\":\"$want\""*) echo "==> beta names $want"; exit 0;; esac
+            sleep 5
+          done
+          echo "==> beta did not name $want within 3 min; /api/version answered: ${seen:-nothing}"
+          exit 1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      # Playwright's workers run on Node; the socket seats (e2e/suite/socket.ts) need Node 22 or newer.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.24.0
+      - run: bun install --frozen-lockfile
+      - name: Play one round on the beta
+        run: make e2e-beta E2E_BASE_URL=https://next.free-planning-poker.com
