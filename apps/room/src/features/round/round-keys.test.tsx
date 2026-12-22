@@ -204,6 +204,39 @@ describe('the reactions by keyboard', () => {
   })
 })
 
+describe('the plates by keyboard', () => {
+  test('the other seats are one tab stop, and the arrows, Home and End move between them', async () => {
+    const { world, seats, close } = await table(['Ann', 'Bob', 'Cleo', 'Dan'], 76)
+    const [ann] = seats as unknown as [Tab]
+    const plates = () => [
+      ...ann.byId('stage').querySelectorAll<HTMLElement>('[data-seat] [data-roving-item]'),
+    ]
+    const names = () => plates().map((plate) => plate.getAttribute('aria-label'))
+    const stops = () => plates().map((plate) => plate.tabIndex)
+    const at = () => document.activeElement?.getAttribute('aria-label')
+    expect(names()).toEqual(['Bob', 'Cleo', 'Dan'])
+    expect(stops()).toEqual([0, -1, -1])
+
+    await flush(async () => plates()[0]!.focus())
+    await press(world, 'ArrowRight')
+    expect(at()).toBe('Cleo')
+    expect(stops()).toEqual([-1, 0, -1])
+    await press(world, 'ArrowDown')
+    expect(at()).toBe('Dan')
+    await press(world, 'ArrowDown')
+    expect(at()).toBe('Bob')
+    await press(world, 'ArrowUp')
+    expect(at()).toBe('Dan')
+    await press(world, 'Home')
+    expect(at()).toBe('Bob')
+    await press(world, 'End')
+    expect(at()).toBe('Dan')
+    // Moving opens no menu.
+    expect(document.querySelector('[role="menu"]')).toBeNull()
+    await close()
+  })
+})
+
 describe('the single keys, switched off (WCAG 2.1.4)', () => {
   test('R, N, the letters and the digits do nothing; Enter still reveals', async () => {
     const { world, seats, close } = await table(['Ann'], 74)
