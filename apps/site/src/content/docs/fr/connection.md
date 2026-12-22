@@ -5,7 +5,7 @@ published: 2026-12-07
 order: 14
 feature: errors
 questions:
-  - question: "La salle ne l’a pas accepté. Que faire ?"
+  - question: "L’action n’a pas abouti. Que faire ?"
     answer: "Réessayez l’action. Si cela se répète, rechargez la page."
 ---
 
