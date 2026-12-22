@@ -279,6 +279,9 @@ describe('in a sheet of its own', () => {
   test('a decided round names its card in the lead', async () => {
     const { host, unmount } = await mount(phone, { part: 'result', round: settled })
     expect(summary(host)!.textContent).toContain('Decided: 8')
+    // The chosen row alone keeps its bar: the others' would be the loudest thing in the card.
+    const tones = [...host.querySelectorAll<HTMLElement>('[data-row-tone]')]
+    expect(tones.map((row) => row.dataset['rowTone'])).toEqual(['accent'])
     await unmount()
   })
 

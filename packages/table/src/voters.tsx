@@ -190,8 +190,8 @@ function PokeList({ poked, messages }: { poked: Row['poked'] & {}; messages: Tab
 }
 
 /**
- * Who voted what: one row per played card, low to high. The row starts with a bar (the people who should talk, a
- * card the room is offered or has decided on, or a quiet one), then the card as a small card with its count; the
+ * Who voted what: one row per played card, low to high. The row starts with a bar (the people who should talk, or a
+ * card the room is offered or has decided on; none for the others), then the card as a small card with its count; the
  * names stand beside it and wrap where a group is large. While the reveal plays each row arrives with its first
  * card. Before the reveal there are two lists of one row each, an empty one not drawn: a card's back, how many lie on
  * the table and who played them; then an empty place, how many are missing and who they are, under a head of its own.
@@ -292,7 +292,8 @@ export function useVoters({
     label: words?.whoVotedWhat ?? messages.table,
     columns,
     data: rows,
-    rowTone: (row) => (row.tone === null ? undefined : BAR[row.tone]),
+    // A row without a role has no bar: the card's own colour for "neutral" is louder than the chosen row's.
+    rowTone: (row) => (row.tone === null || row.tone === 'none' ? undefined : BAR[row.tone]),
     enterDelay: delayOf === null ? undefined : (row) => delayOf(row.id),
     empty:
       rows.length > 0 || words === undefined ? null : { cause: words.waiting, when: () => true },

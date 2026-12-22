@@ -15,7 +15,11 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
     const { seats, close } = await table(['Ann', 'Ben'], 2)
     const [ann, ben] = seats as [Tab, Tab]
     expect((ann.byId('centre-reveal') as HTMLButtonElement).disabled).toBe(true)
+    // The way to take a vote back has its place before there is a vote, so the count beside it stands still.
+    const besideCount = () => ann.byId('vote-meter').parentElement!.nextElementSibling!
+    expect(besideCount().className).toBe('size-ctl')
     await ann.click(cardOf(ann, '5'))
+    expect(besideCount().querySelector('[data-testid=clear-vote]')).not.toBeNull()
 
     await ann.click(ann.byId('centre-reveal'))
     expect(found('confirm-reveal')?.textContent).toContain('1 still thinking. Reveal anyway?')
