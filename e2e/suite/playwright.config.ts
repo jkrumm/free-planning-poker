@@ -16,6 +16,11 @@ if (!/^https?:\/\/[^/]+\/?$/.test(base))
 if (/^https?:\/\/(www\.)?free-planning-poker\.com\/?$/.test(base))
   throw new Error('the end-to-end suite never runs against production')
 
+// Every pull request runs Chromium. The night adds Playwright's WebKit, the engine of an iPhone's browser (nightly.yml).
+const engine = process.env['E2E_BROWSER'] ?? 'chromium'
+if (engine !== 'chromium' && engine !== 'webkit')
+  throw new Error(`E2E_BROWSER is "chromium" or "webkit", got "${engine}"`)
+
 const junit = process.env['FACTORY_JUNIT_DIR']
 const ci = process.env['CI'] !== undefined
 
@@ -43,6 +48,7 @@ export default defineConfig({
   ],
   use: {
     baseURL: base,
+    browserName: engine,
     headless: true,
     locale: 'en-US',
     timezoneId: 'UTC',
@@ -53,7 +59,7 @@ export default defineConfig({
   // network changes make Chrome fail an in-flight navigation of any other test with ERR_NETWORK_CHANGED. It runs alone,
   // after the tests that share the suite's stack.
   projects: [
-    { name: 'chromium', testIgnore: /restart\.e2e\.ts$/ },
-    { name: 'restart', testMatch: /restart\.e2e\.ts$/, dependencies: ['chromium'] },
+    { name: engine, testIgnore: /restart\.e2e\.ts$/ },
+    { name: 'restart', testMatch: /restart\.e2e\.ts$/, dependencies: [engine] },
   ],
 })
