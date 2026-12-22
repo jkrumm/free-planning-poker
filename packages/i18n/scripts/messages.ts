@@ -59,11 +59,40 @@ const filesUnder = (dir: string, accept: (name: string) => boolean): string[] =>
     .filter((entry) => entry.isFile() && accept(entry.name))
     .map((entry) => join(entry.parentPath, entry.name))
 
+/**
+ * The words the glossary rules out (docs/v9/glossary-i18n.md), by catalogue language. A Latin word counts whole, with its
+ * plural; Chinese has no word boundary, so there the characters count wherever they stand.
+ */
+const RULED_OUT: Readonly<Record<string, readonly string[]>> = {
+  en: ['access codes?'],
+  de: ['Storypoints?'],
+  fr: ['Réessaie'],
+  'pt-BR': ['aparelhos?', 'equipes?'],
+  zh: ['揭示', '卡牌'],
+}
+
+/** The ruled-out words a text of a language holds, as written. */
+export const ruledOut = (language: string, text: string): string[] =>
+  (RULED_OUT[language] ?? []).flatMap((word) => {
+    const whole = language === 'zh' ? word : `(?<!\\p{L})(?:${word})(?!\\p{L})`
+    return [...text.matchAll(new RegExp(whole, 'giu'))].map((match) => match[0])
+  })
+
+/** The language of a site strings file, by the suffix of its name (`strings.landing.pt-br.ts`); none is English. */
+export const languageOfStrings = (name: string): string => {
+  const suffix = name.split('.').at(-2)?.toLowerCase()
+  return LANGUAGES.find(({ code }) => code.toLowerCase() === suffix)?.code ?? 'en'
+}
+
+const COMMENT_LINE = /^\s*(\/\/|\/\*|\*).*$/gm
+
 export type MessageCheck = {
   /** The package directory: `lingui.config.ts`, `locales`. */
   readonly packageDir: string
   /** The sources whose JSX is scanned. */
   readonly sourceDir: string
+  /** The directory of the site's `strings*.ts`; left out, only the catalogues are read for ruled-out words. */
+  readonly siteDir?: string
 }
 
 /** Every problem found, each a line; empty when the catalogue is true. */
@@ -112,6 +141,23 @@ export function checkMessages(check: MessageCheck): string[] {
     }
   }
 
+  for (const file of files) {
+    const language = file.slice(file.lastIndexOf('/') + 1, -'.po'.length)
+    for (const { text } of parsePo(before.get(file) ?? ''))
+      for (const word of ruledOut(language, text))
+        problems.push(`${relative(locales, file)}: "${word}" is ruled out, in "${text}"`)
+  }
+  if (check.siteDir !== undefined) {
+    const names = readdirSync(check.siteDir).filter((name) =>
+      /^strings\..*(?<!\.test)\.ts$/.test(name),
+    )
+    for (const name of names.toSorted()) {
+      const source = readFileSync(join(check.siteDir, name), 'utf8').replace(COMMENT_LINE, '')
+      for (const word of ruledOut(languageOfStrings(name), source))
+        problems.push(`${name}: "${word}" is ruled out (docs/v9/glossary-i18n.md)`)
+    }
+  }
+
   for (const file of filesUnder(check.sourceDir, (name) => name.endsWith('.tsx'))) {
     for (const found of literalAttributes(readFileSync(file, 'utf8')))
       problems.push(`${relative(check.sourceDir, file)}: literal text in ${found}: use a message`)
@@ -121,7 +167,11 @@ export function checkMessages(check: MessageCheck): string[] {
 
 if (import.meta.main) {
   const packageDir = join(import.meta.dirname, '..')
-  const problems = checkMessages({ packageDir, sourceDir: join(packageDir, '../../apps/room/src') })
+  const problems = checkMessages({
+    packageDir,
+    sourceDir: join(packageDir, '../../apps/room/src'),
+    siteDir: join(packageDir, '../../apps/site/src'),
+  })
   for (const problem of problems) console.error(problem)
   if (problems.length > 0) process.exit(1)
 }
