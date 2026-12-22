@@ -1,6 +1,7 @@
 ---
 import { readFile } from 'node:fs/promises'
 import { identity } from '../schema/identity.ts'
+import { SiteArticle } from 'basalt-ui/static'
 import Base from '../../layouts/base.astro'
 import { ownerAddress, ownerEmail } from '../../lib/owner.ts'
 import { privacyFacts as f } from '../../lib/privacy-facts.ts'
@@ -21,8 +22,9 @@ const href = (path: string) => localizedHref('de', path, target)
   description="Was Free Planning Poker über dein Team speichert, was es misst und wie, wer Daten erhält, wie lange sie gespeichert bleiben und wie du sie löschen lässt."
   locale="de"
   draft={contentDraft('de')}
+  article
 >
-  <h1>Datenschutz</h1>
+  <SiteArticle title="Datenschutz">
   <p>
     Diese Seite sagt in einfachen Worten, was Free Planning Poker speichert, was es misst, wer Daten erhält und wie
     lange sie gespeichert bleiben. Es gibt kein Konto und kein Einwilligungsbanner, und wir setzen kein Cookie. Der
@@ -314,4 +316,5 @@ const href = (path: string) => localizedHref('de', path, target)
       auch an die Behörde an deinem gewöhnlichen Aufenthaltsort wenden.
     </p>
   </section>
+  </SiteArticle>
 </Base>

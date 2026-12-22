@@ -70,7 +70,7 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
 
   test("/imprint opens with the § 5 DDG block and keeps v1's licence and donation words", async () => {
     const html = await readText(root, 'imprint.html')
-    expect(html).toContain('<h1>Imprint (Impressum)</h1>')
+    expect(html).toMatch(/<h1[^>]*>Imprint \(Impressum\)<\/h1>/)
     expect(visibleText(html)).toContain(
       'Imprint (Impressum) Angaben gemäß § 5 DDG und § 18 Abs. 1 MStV Operated by',
     )
@@ -89,6 +89,13 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
     expect(sections.get('Privacy')).toBe(
       'What Free Planning Poker stores and measures, and for how long, is described on the privacy page.',
     )
+  })
+
+  test('the legal pages take the article frame: its h1 size at 64 rem and up', async () => {
+    for (const page of ['imprint.html', 'privacy.html']) {
+      const html = await readText(root, page)
+      expect(html).toMatch(/<h1 class="[^"]*@\[64rem\]:text-headline[^"]*"/)
+    }
   })
 
   test("/imprint publishes no e-mail address but the owner's own", async () => {
@@ -268,7 +275,7 @@ describe.each(['fixture-production', 'fixture-beta', 'beta'] as const)(
       const html = await readText(root, 'de/imprint.html')
       const english = await readText(root, 'imprint.html')
       expect([...mainIds(html)]).toEqual([...mainIds(english)])
-      expect(html).toContain('<h1>Impressum</h1>')
+      expect(html).toMatch(/<h1[^>]*>Impressum<\/h1>/)
       const block = imprintBlock(owner.address, owner.email, 'de')
       const text = visibleText(html)
       expect(text).toContain('Impressum Angaben gemäß § 5 DDG und § 18 Abs. 1 MStV')

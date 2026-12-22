@@ -1,5 +1,6 @@
 ---
 import { readFile } from 'node:fs/promises'
+import { SiteArticle } from 'basalt-ui/static'
 import Base from '../../layouts/base.astro'
 import { imprintBlock, ownerAddress, ownerEmail } from '../../lib/owner.ts'
 import { target } from '../../lib/target.ts'
@@ -20,8 +21,9 @@ const href = (path: string) => localizedHref('de', path, target)
   description="Wer Free Planning Poker betreibt, wie du den Maintainer erreichst, die Projektlizenz und Spenden."
   locale="de"
   draft={contentDraft('de')}
+  article
 >
-  <h1>Impressum</h1>
+  <SiteArticle title="Impressum">
   <p>Angaben gemäß § 5 DDG und § 18 Abs. 1 MStV</p>
   <section>
     <h2>Betrieben von</h2>
@@ -49,4 +51,5 @@ const href = (path: string) => localizedHref('de', path, target)
     <p>Der Spendenlink ist ausschließlich ein Angebot für alle, die den Betrieb und die Weiterentwicklung dieses Werkzeugs freiwillig finanziell unterstützen möchten. Eingehende Beträge sind keine förmlichen, steuerlich absetzbaren Spenden und auch kein kommerzielles Geschäft, bei dem Waren oder Dienstleistungen getauscht werden. Sie sind unterstützende Beiträge zur Weiterentwicklung des Werkzeugs. Daher unterliegen diese Vereinbarungen weder dem Bürgerlichen Gesetzbuch (BGB) noch der Verbraucherrechterichtlinie (2011/83/EU). Der Begriff Spende ist hier die auf Online-Plattformen übliche Bezeichnung und knüpft nicht an die Gesetze und Vorschriften zu förmlichen, eingetragenen gemeinnützigen Spenden an.</p>
     <p><a target="_blank" rel="noopener noreferrer" href="https://paypal.me/johanneskrum">Spenden</a></p>
   </section>
+  </SiteArticle>
 </Base>
