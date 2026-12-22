@@ -140,12 +140,12 @@ export const landingDe: LandingWords = {
     splitNext:
       'Zuerst erklären die niedrigste und die höchste Karte, dann stimmen alle noch einmal ab.',
     noEstimate: 'In dieser Runde gibt es keine Schätzung.',
-    talkNext: 'Sprich darüber und stimme dann noch einmal ab.',
+    talkNext: 'Sprecht darüber und stimmt noch einmal ab.',
   },
-  play: { first: 'Runde durchlaufen', again: 'Noch einmal durchlaufen' },
+  play: { first: 'Runde abspielen', again: 'Noch einmal abspielen' },
   languages: 'Sprache',
   features: {
-    title: 'Vollgepackt mit Funktionen',
+    title: 'Alles drin',
     result: {
       title: 'Die Ergebniskarte',
       text: 'Wer welche Karte gewählt hat, der Durchschnitt und wer zuerst erklären sollte.',
@@ -285,7 +285,7 @@ export const landingDe: LandingWords = {
         href: '/guide#story-points-and-why-not-hours',
       },
       { text: 'Was eine Streuung bedeutet', href: '/guide#what-a-spread-means' },
-      { text: 'Planning Poker aus der Ferne', href: '/guide#remote-planning-poker' },
+      { text: 'Planning Poker remote', href: '/guide#remote-planning-poker' },
     ],
   },
   contact: {

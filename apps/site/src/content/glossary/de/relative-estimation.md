@@ -9,7 +9,7 @@ guide: decks
 related: [story-points, t-shirt-sizing, fibonacci-sequence]
 ---
 
-Relative Schätzung bestimmt die Größe einer Arbeit, indem sie sie mit Arbeit vergleicht, die das Team schon kennt, statt vorherzusagen, wie viele Stunden sie dauert. Storypoints und T-Shirt-Größen sind beide relativ: Ein M ist ein M, weil es klar größer als das S daneben und klar kleiner als das L ist.
+Relative Schätzung bestimmt die Größe einer Arbeit, indem sie sie mit Arbeit vergleicht, die das Team schon kennt, statt vorherzusagen, wie viele Stunden sie dauert. Story Points und T-Shirt-Größen sind beide relativ: Ein M ist ein M, weil es klar größer als das S daneben und klar kleiner als das L ist.
 
 Stunden hängen davon ab, wer die Arbeit macht und wie die Woche läuft. Ein Vergleich hängt von beidem viel weniger ab. So kann sich ein Team schnell einigen und ehrlich antworten, ohne einen Termin zu versprechen. Für Budgets, Verträge und feste Launch-Termine behalten Stunden ihren Platz.
 

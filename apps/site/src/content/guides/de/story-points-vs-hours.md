@@ -1,14 +1,14 @@
 ---
 title: "Story Points schätzen oder in Stunden? Aufwandsschätzung"
-description: "Backlog in Storypoints schätzen, Termine und Abrechnung in Stunden, nie mit festem Faktor umrechnen. Warum, und was du stattdessen tust."
+description: "Backlog in Story Points schätzen, Termine und Abrechnung in Stunden, nie mit festem Faktor umrechnen. Warum, und was du stattdessen tust."
 published: 2026-12-09
 figure: result
 updated: 2026-12-22
 draft: false
 questions:
-  - question: Lassen sich Storypoints in Stunden umrechnen?
+  - question: Lassen sich Story Points in Stunden umrechnen?
     answer: "Nicht mit festem Faktor. Mountain Goat Software rät davon ab, weil die Schätzung dann an der Person hängt. Für einen Termin teilst du die offenen Punkte durch die Punkte pro Sprint."
-  - question: Verlangt Scrum Storypoints?
+  - question: Verlangt Scrum Story Points?
     answer: "Nein. Der Scrum Guide von 2020 erwähnt sie nicht. Es schätzen die Entwickler, die die Arbeit machen, die Einheit wählt das Team."
   - question: Können zwei Teams ihre Velocity vergleichen?
     answer: "Nein. Jedes Team eicht seine Skala selbst, eine 5 hier ist keine 5 dort. Velocity sagt nur etwas über das eigene Team."
@@ -16,11 +16,11 @@ questions:
     answer: "Ja. Lege einen eigenen Kartensatz mit euren Stundenwerten an. Jede Karte ist eine Zahl oder ein Kurzname mit Zahl, etwa 1d=8."
 ---
 
-[Storypoints](/glossary/story-points) oder Stunden? Schätze Backlog und Sprints in Storypoints. Nimm Stunden, wo Geld oder ein Termin dranhängt: eine abrechenbare Aufgabe, ein Festpreisangebot, ein Launch. Rechne nie mit festem Faktor um.
+[Story Points](/glossary/story-points) oder Stunden? Schätze Backlog und Sprints in Story Points. Nimm Stunden, wo Geld oder ein Termin dranhängt: eine abrechenbare Aufgabe, ein Festpreisangebot, ein Launch. Rechne nie mit festem Faktor um.
 
 ## Der Unterschied
 
-| | Storypoints | Stunden |
+| | Story Points | Stunden |
 |-|-|-|
 | Die Frage | Wie groß ist das im Vergleich zu dem? | Wie lange dauert das? |
 | Hängt ab von | Der gemeinsamen Skala des Teams | Der Person, die die Arbeit macht |
@@ -29,9 +29,9 @@ questions:
 
 Nach dem [Vergleich von Atlassian](https://www.atlassian.com/agile/project-management/estimation).
 
-## Ein Storypoint ist Aufwand, keine Uhr
+## Ein Story Point ist Aufwand, keine Uhr
 
-Mountain Goat Software definiert Storypoints als Einheit für den Gesamtaufwand eines Backlog-Eintrags: Menge, Komplexität und Risiko oder Unsicherheit ([Mountain Goat Software](https://www.mountaingoatsoftware.com/blog/what-are-story-points)).
+Mountain Goat Software definiert Story Points als Einheit für den Gesamtaufwand eines Backlog-Eintrags: Menge, Komplexität und Risiko oder Unsicherheit ([Mountain Goat Software](https://www.mountaingoatsoftware.com/blog/what-are-story-points)).
 
 Punkte sind nicht von Zeit losgelöst. Laut derselben Seite ist Aufwand eine Frage der Zeit: wie lange etwas dauert. Ein Punkt ist nur keine *feste* Stundenzahl. Nur die Verhältnisse zählen: Eine 2 ist doppelt so viel Aufwand wie eine 1, egal wer sie übernimmt.
 
@@ -45,7 +45,7 @@ Zudem verleitet es zu Rechnungen, die die Zahlen nicht tragen. Eine Führungskra
 
 ## Scrum verlangt keines von beiden
 
-Der [Scrum Guide](https://scrumguides.org/scrum-guide.html) erwähnt Storypoints nicht. Die Größen schätzen laut ihm die Entwickler, die die Arbeit erledigen. Im Sprint Planning werden laut ihm auch Einträge in Arbeit von höchstens einem Tag zerlegt. Das plant die Arbeit, legt aber keine Einheit fürs Backlog fest.
+Der [Scrum Guide](https://scrumguides.org/scrum-guide.html) erwähnt Story Points nicht. Die Größen schätzen laut ihm die Entwickler, die die Arbeit erledigen. Im Sprint Planning werden laut ihm auch Einträge in Arbeit von höchstens einem Tag zerlegt. Das plant die Arbeit, legt aber keine Einheit fürs Backlog fest.
 
 ## Wann Stunden die bessere Einheit sind
 
@@ -65,7 +65,7 @@ Das geht nur bei stabiler Skala. Ändern sich Leute oder Referenz-Storys, miss n
 
 ## Der Einwand, den man hören sollte
 
-Ron Jeffries schreibt, er habe die Storypoints vielleicht erfunden, und falls ja, tue es ihm heute leid. In XP schätzten Teams Storys erst in Zeit, dann in „idealen Tagen“, etwa drei echte Tage je Stück, und nannten diese dann Punkte. Er beklagt ihren Missbrauch: Mit ihnen vorherzusagen, „wann wir fertig sind“, ist bestenfalls schwach, und Teams nach Velocity zu vergleichen schädlich. Sein Rat: Lasst Schätzungen weg, die dem Team nichts nützen ([Ron Jeffries](https://ronjeffries.com/articles/019-01ff/story-points/Index.html)).
+Ron Jeffries schreibt, er habe die Story Points vielleicht erfunden, und falls ja, tue es ihm heute leid. In XP schätzten Teams Storys erst in Zeit, dann in „idealen Tagen“, etwa drei echte Tage je Stück, und nannten diese dann Punkte. Er beklagt ihren Missbrauch: Mit ihnen vorherzusagen, „wann wir fertig sind“, ist bestenfalls schwach, und Teams nach Velocity zu vergleichen schädlich. Sein Rat: Lasst Schätzungen weg, die dem Team nichts nützen ([Ron Jeffries](https://ronjeffries.com/articles/019-01ff/story-points/Index.html)).
 
 Der Test: Hat ein Punktwert je eine Entscheidung geändert, behaltet die Punkte. Wenn nicht, ist die Einheit nicht euer Problem.
 

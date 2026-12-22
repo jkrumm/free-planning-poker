@@ -717,7 +717,7 @@ msgstr "Verteilung"
 
 #: ../../apps/room/src/shell/status-screens.tsx
 msgid "Your seat was given up while you were away. Take a seat again to join the table."
-msgstr "Dein Platz wurde frei gegeben, während du weg warst. Nimm wieder Platz, um mitzumachen."
+msgstr "Dein Platz wurde freigegeben, während du weg warst. Nimm wieder Platz, um mitzumachen."
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "You have no seat in this room."

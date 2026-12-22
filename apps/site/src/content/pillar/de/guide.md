@@ -1,7 +1,7 @@
 ---
 title: "Planning Poker online: der Leitfaden"
 heading: "Planning Poker online: Ablauf und Praxis"
-description: "So funktioniert Planning Poker: Runde, Kartensätze, Storypoints, Streuung, verteilte und große Teams, Fehler."
+description: "So funktioniert Planning Poker: Runde, Kartensätze, Story Points, Streuung, verteilte und große Teams, Fehler."
 published: 2026-11-22
 updated: 2026-12-16
 verdict: "Alle wählen verdeckt eine Karte, decken gleichzeitig auf und sprechen über den Abstand."
@@ -66,9 +66,9 @@ Warum Fibonacci und nicht jede Zahl von 1 bis 21? Feine Stufen, feiner Streit: 6
 
 Wichtiger als der Kartensatz ist, ihn gleich zu nutzen: Wer die Skala wechselt, verliert die Historie für Prognosen.
 
-## Storypoints, und warum nicht Stunden
+## Story Points, und warum nicht Stunden
 
-Ein Storypoint misst den [Aufwand eines Themas im Vergleich zu einem anderen](https://www.mountaingoatsoftware.com/blog/what-are-story-points): Arbeitsmenge, Komplexität und Risiko. Eine 2 ist etwa doppelt so groß wie eine 1, egal wer sie übernimmt.
+Ein Story Point misst den [Aufwand eines Themas im Vergleich zu einem anderen](https://www.mountaingoatsoftware.com/blog/what-are-story-points): Arbeitsmenge, Komplexität und Risiko. Eine 2 ist etwa doppelt so groß wie eine 1, egal wer sie übernimmt.
 
 Stunden können das nicht: Ein erfahrener Developer und eine neue Kollegin brauchen verschieden lang und streiten darüber. Doch sie sind sich einig, dass etwas doppelt so groß ist wie das Login-Formular, das beide kennen.
 
@@ -76,7 +76,7 @@ Points haben mit Zeit zu tun: Aufwand heißt, wie lange etwas dauert. Ein Point 
 
 Beispiele zum Standard-Kartensatz. Schreib eigene mit fertigen Stories; sie zählen mehr als Worte.
 
-| Storypoints | Was es meist bedeutet |
+| Story Points | Was es meist bedeutet |
 |-|-|
 | 1 | Oft gemachte Änderung an einer Stelle |
 | 2 | Routine an ein paar Stellen mehr |
@@ -88,7 +88,7 @@ Beispiele zum Standard-Kartensatz. Schreib eigene mit fertigen Stories; sie zäh
 
 Ein Termin folgt trotzdem über die Velocity, die Points pro Sprint. Offene Points durch die letzte Velocity ergibt die restlichen Sprints, am besten als Spanne. Stunden zählen, wo [Geld oder ein fester Termin daran hängen](https://www.atlassian.com/agile/project-management/estimation), etwa Kundenvertrag oder Launch.
 
-Selbst Ron Jeffries, nah an ihrem Ursprung, schreibt, er habe [Storypoints vielleicht erfunden – wenn ja, tue es ihm leid](https://ronjeffries.com/articles/019-01ff/story-points/Index.html). Für ihn taugen sie kaum für Terminprognosen und schaden beim Teamvergleich. Sein Rat: Lass Schätzungen weg, die deinem Team nichts bringen.
+Selbst Ron Jeffries, nah an ihrem Ursprung, schreibt, er habe [Story Points vielleicht erfunden – wenn ja, tue es ihm leid](https://ronjeffries.com/articles/019-01ff/story-points/Index.html). Für ihn taugen sie kaum für Terminprognosen und schaden beim Teamvergleich. Sein Rat: Lass Schätzungen weg, die deinem Team nichts bringen.
 
 ## Was eine Streuung bedeutet
 
@@ -98,20 +98,20 @@ Streuung ist der Abstand zwischen niedrigster und höchster Karte. Klein heißt:
 - **Die niedrige Karte** zeigt vielleicht eine Abkürzung: vorhandene Komponente oder einfacheres Design.
 - **Ein `?`** heißt: Das Thema ist nicht bereit. Frag den Product Owner.
 
-Mittle sie nicht weg. Aus 5 und 13 eine 8 zu machen, wirkt fair und [verwirft die Uneinigkeit](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker), bevor jemand den Grund kennt.
+Bilde keinen Durchschnitt. Aus 5 und 13 eine 8 zu machen, wirkt fair und [verwirft die Uneinigkeit](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker), bevor jemand den Grund kennt.
 
 Bei Free Planning Poker drehen sich die Karten an ihren Plätzen um, die Tischmitte zeigt den Durchschnitt der Zahlenkarten. Lies erst die Ergebniskarte: Stimmen pro Karte, niedrigste, höchste, wer was gespielt hat. Sind alle einig, sammeln sich die Karten zum Stapel.
 
 <!-- figure:spread -->
 
-## Planning Poker aus der Ferne
+## Planning Poker remote
 
 Verteilt läuft es gleich, nur siehst du nicht, wer den Faden verloren hat, abgelenkt ist oder wartet.
 
 - **Schick die Themen vorab,** damit niemand sie erst liest, während andere warten.
 - **Lass einen Sprachanruf offen.** Karten zeigen Uneinigkeit, nicht den Grund.
 - **Setz ein Zeitlimit.** Zur gebuchten Zeit Schluss, den Rest parken.
-- **Sprich Stille namentlich an.** Verdeckte Karten schützen ihre Stimme, nicht ihr Rederecht.
+- **Sprich stille Leute mit Namen an.** Verdeckte Karten schützen ihre Stimme, nicht ihr Rederecht.
 
 Ein Raum ersetzt echte Karten: öffnen, Link verschicken, per Laptop oder Handy beitreten. Themen fügst du als Liste oder CSV-Export aus Jira, Linear, GitHub oder Azure DevOps ein; Ergebnisse gibt es als Markdown oder CSV. Der Link enthält keine Sprache, jede Person liest in ihrer.
 
@@ -124,7 +124,7 @@ Schätzen doch alle zusammen:
 - **Lass abstimmen, wer die Arbeit erledigt.** Die anderen können [ohne Karte mitreden](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating).
 - **Gewichte Wissen, nicht Stimmen.** Das Team nimmt nicht die beliebteste Zahl. Wer den Code geschrieben hat, [zählt mehr](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating) als jemand, der ihn nie gesehen hat.
 - **Bestimme, wer aufdeckt.** So wartet niemand.
-- **Hör nur die Enden.** Zwei Stimmen, neu abstimmen. Dreißig Erklärungen sind ein anderes Meeting.
+- **Lass nur die beiden Enden erklären.** Zwei Stimmen, neu abstimmen. Dreißig Erklärungen sind ein anderes Meeting.
 
 Ein Raum fasst bis zu 30 Spieler plus Zuschauer, die nie das Aufdecken blockieren.
 
@@ -143,7 +143,7 @@ Ein Raum fasst bis zu 30 Spieler plus Zuschauer, die nie das Aufdecken blockiere
 
 Die Belege sind bescheiden. Eine [Studie zu einem Softwareprojekt](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058) (2008) ließ die Hälfte der Aufgaben mit Planning Poker schätzen. Die Gruppe schätzte weniger optimistisch und genauer als der Durchschnitt ihrer Einzelwerte. Fachleute, die allein andere Projektaufgaben schätzten, waren ähnlich genau.
 
-Also kein Orakel. In die Planning-Poker-Aufgaben floss laut Studie mehr Aufwand, da ihre Änderungen komplexer waren, womöglich wegen der Diskussion.
+Erwarte also keine Prognosemaschine. In die Planning-Poker-Aufgaben floss laut Studie mehr Aufwand, da ihre Änderungen komplexer waren, womöglich wegen der Diskussion.
 
 ## Quellen
 

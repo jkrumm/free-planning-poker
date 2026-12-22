@@ -26,7 +26,7 @@ Sagt eure Retrospektive „Wir sind nie einig“, zählt zuerst nach. Bei wie vi
 
 ## Ein festgefahrenes Thema
 
-**Lasst die Enden erklären.** Die niedrigste und die höchste Stimme sprechen zuerst. Die hohe Karte verbirgt oft ein Risiko, die niedrige eine Abkürzung. Redet niemanden zu einer Zahl: Fragt, was die Person gesehen hat.
+**Lasst die Enden erklären.** Die niedrigste und die höchste Stimme sprechen zuerst. Hinter der hohen Karte steckt oft ein Risiko, die niedrige eine Abkürzung. Überredet niemanden zu einer Zahl: Fragt, was die Person gesehen hat.
 
 **Nennt die Annahme.** Fragt: Was müsste wahr sein für eine 3, was für eine 13? Genau das schlägt Mountain Goat Software vor ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/getting-better-story-point-estimates)). Die Antworten sind meist prüfbare Fakten.
 

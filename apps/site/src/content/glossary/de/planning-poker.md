@@ -12,7 +12,7 @@ related: [story-points, consensus, spread, anchoring]
 
 Planning Poker ist ein Schätzverfahren für Teams: Jedes Mitglied wählt verdeckt eine Karte, und alle Karten werden gleichzeitig aufgedeckt. Unterscheiden sie sich, erklären die Personen mit der niedrigsten und der höchsten Karte ihre Gründe, das Team spricht darüber und stimmt noch einmal ab. James Grenning hat es 2002 erfunden, als ein Planungsmeeting feststeckte: Die beiden erfahrensten Leute tauschten Ideen aus, während die anderen warteten. Mike Cohn hat es später bekannt gemacht.
 
-Es funktioniert, weil es unabhängiges Denken mit Diskussion verbindet. Alle legen sich auf eine Sicht fest, bevor sie eine andere hören, und über den Abstand zwischen den Sichten spricht das Team. Meist wird mit Storypoints gespielt, aber ideale Tage oder jede andere Einheit gehen auch. Es schätzen die, die die Arbeit erledigen. Der Product Owner erklärt das Thema und beantwortet Fragen, spielt aber keine Karte.
+Es funktioniert, weil es unabhängiges Denken mit Diskussion verbindet. Alle legen sich auf eine Sicht fest, bevor sie eine andere hören, und über den Abstand zwischen den Sichten spricht das Team. Meist wird mit Story Points gespielt, aber ideale Tage oder jede andere Einheit gehen auch. Es schätzen die, die die Arbeit erledigen. Der Product Owner erklärt das Thema und beantwortet Fragen, spielt aber keine Karte.
 
 ## Beispiel
 
