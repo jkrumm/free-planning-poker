@@ -34,6 +34,10 @@ msgstr "暂离"
 msgid "Edit the topic"
 msgstr "编辑议题"
 
+#: ../../apps/room/src/features/round/use-round-voice.ts
+msgid "Cards revealed. Spread from {low} to {high}, average {average}."
+msgstr "已亮牌。跨度从 {low} 到 {high}，平均值 {average}。"
+
 #: ../../apps/room/src/features/round/round-bar.tsx
 msgid "No players yet. Become a player to vote."
 msgstr "还没有玩家。改为玩家即可投票。"
@@ -91,6 +95,10 @@ msgstr "无标题议题"
 msgid "Set the final value"
 msgstr "设定最终值"
 
+#: ../../apps/room/src/features/round/use-round-voice.ts
+msgid "New topic: {title}"
+msgstr "新议题：{title}"
+
 #: ../../apps/room/src/features/round/feature.tsx
 #: ../../apps/room/src/features/round/round-bar.tsx
 #: ../../apps/room/src/features/round/round-phone.tsx
@@ -104,6 +112,10 @@ msgstr "时间到"
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "{players, plural, one {{voted} of # voted} other {{voted} of # voted}}"
 msgstr "{players, plural, other {已投票 {voted}/#}}"
+
+#: ../../apps/room/src/features/round/use-round-voice.ts
+msgid "New topic."
+msgstr "新议题。"
 
 #: ../../apps/room/src/features/round/missing-seats.tsx
 msgid "Poke {name}"

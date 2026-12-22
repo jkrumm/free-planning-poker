@@ -7,6 +7,9 @@ import type { Tab } from '../../../test/helpers.ts'
 registerDom()
 const { found, table, cardOf, pressed, stateOf, railTo } = await import('../../../test/helpers.ts')
 
+/** Every line the live region holds, oldest first. */
+const heardBy = (seat: Tab) => [...seat.byId('announcer').children].map((line) => line.textContent)
+
 beforeAll(registerDom)
 afterAll(unregisterDom)
 
@@ -38,7 +41,7 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
     const takeBack = ann.byId('clear-vote')
     await ann.click(ann.byId('centre-reveal'))
     expect(stateOf(ann)).toBe('revealed')
-    expect(ben.byId('announcer').textContent?.trim()).toBe('Cards revealed. Everyone played 5.')
+    expect(heardBy(ben)).toContain('Cards revealed. Everyone played 5.')
     // A button of its own: "Take back my vote" would fade into it, dark words on a darkening face.
     expect(ann.byId('next-topic')).not.toBe(takeBack)
 
@@ -52,17 +55,17 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
     await ann.click(ann.byId('next-topic'))
     expect(title()).toContain('animate-enter-item')
     await ann.click(cardOf(ann, '3'))
-    expect(ben.byId('announcer').textContent?.trim()).toBe('1 of 2 voted')
+    expect(heardBy(ben)).toContain('1 of 2 voted')
     await ben.click(cardOf(ben, '8'))
     await ben.click(ben.byId('centre-reveal'))
     expect(found('confirm-reveal')).toBeNull()
     expect(stateOf(ben)).toBe('revealed')
-    expect(ann.byId('announcer').textContent?.trim()).toBe('Cards revealed. Spread from 3 to 8.')
+    expect(heardBy(ann)).toContain('Cards revealed. Spread from 3 to 8, average 5.5.')
     await ann.click(ann.byId('next-topic'))
     await ann.click(cardOf(ann, '5'))
     await ben.click(cardOf(ben, '?'))
     await ben.click(ben.byId('centre-reveal'))
-    expect(ann.byId('announcer').textContent?.trim()).toBe('Cards revealed. Every estimate is 5.')
+    expect(heardBy(ann)).toContain('Cards revealed. Every estimate is 5.')
     await close()
   })
 
@@ -73,7 +76,7 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
     await ann.click(ann.byId('centre-reveal'))
     await ann.click(found('reveal-confirm')!)
     expect(stateOf(ann)).toBe('revealed')
-    expect(ben.byId('announcer').textContent?.trim()).toBe('Cards revealed. Every estimate is 3.')
+    expect(heardBy(ben)).toContain('Cards revealed. Every estimate is 3.')
     await close()
   })
 })

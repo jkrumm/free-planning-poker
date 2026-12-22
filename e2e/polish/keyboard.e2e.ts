@@ -36,6 +36,16 @@ async function tabTo(page: Page, target: Locator, name: string) {
   throw new Error(`Tab never reaches ${name}`)
 }
 
+/** A step keeps the focus on a control: its successor's where the one pressed has left the page. */
+async function expectFocusKept(page: Page, step: string, on?: Locator) {
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement !== document.body), {
+      message: `${step}: the focus fell to the page`,
+    })
+    .toBe(true)
+  if (on !== undefined) await expect(on, `${step}: the successor has the focus`).toBeFocused()
+}
+
 /** The focused control looks different from itself without the focus, ring included. */
 async function expectFocusSeen(page: Page, name: string) {
   const active = page.locator('*:focus')
@@ -80,6 +90,7 @@ test('a whole round with the keyboard alone', async ({ page, context }) => {
   await page.keyboard.type('Keys')
   await page.keyboard.press('Enter')
   await expect(page.getByTestId('status')).toHaveAttribute('data-status', 'live')
+  await expectFocusKept(page, 'joined', page.getByTestId('card').first())
 
   // Ben votes another card, so there is something to decide; Cleo is still thinking, so the reveal asks first.
   const ben = await joinBySocket({ baseURL: BASE, slug, name: 'Ben' })
@@ -114,6 +125,7 @@ test('a whole round with the keyboard alone', async ({ page, context }) => {
     await expectFocusSeen(page, 'Reset')
     await page.keyboard.press('Enter')
     await expect(card(page, '5')).toHaveAttribute('aria-pressed', 'false')
+    await expectFocusKept(page, 'reset')
     // Ben's socket may not have heard of the new round yet.
     await expect(() => ben.vote('8')).toPass()
     await page.keyboard.press('5')
@@ -129,12 +141,15 @@ test('a whole round with the keyboard alone', async ({ page, context }) => {
     await expectFocusSeen(page, 'the confirmation')
     await page.keyboard.press('Enter')
     await expectRevealed(page)
+    const offered = page.getByTestId('decide').getByRole('button').first()
+    await expectFocusKept(page, 'revealed', offered)
 
     const again = roundStep(page, 'revote')
     await tabTo(page, again, 'Vote again')
     await expectFocusSeen(page, 'Vote again')
     await page.keyboard.press('Enter')
     await expectVoting(page)
+    await expectFocusKept(page, 'vote again', page.getByTestId('card').first())
 
     // Everyone votes in a room that reveals by itself: the countdown can be cancelled.
     await cleo.send('room.setSettings', { autoReveal: true, revealCountdown: 10 })
@@ -147,22 +162,26 @@ test('a whole round with the keyboard alone', async ({ page, context }) => {
     await page.keyboard.press('Enter')
     await expect(cancel).toHaveCount(0)
     await expectVoting(page)
+    await expectFocusKept(page, 'cancel')
     await cleo.send('room.setSettings', { autoReveal: false, revealCountdown: 10 })
     await tabTo(page, reveal, 'Reveal')
     await page.keyboard.press('Enter')
     await expectRevealed(page)
+    await expectFocusKept(page, 'revealed again', offered)
 
     const decide = page.getByTestId('decide').getByRole('button', { name: 'Decide on 5' })
     await tabTo(page, decide, 'Decide in the hand')
     await expectFocusSeen(page, 'Decide in the hand')
     await page.keyboard.press('Enter')
     await expect(page.getByTestId('final-value-result')).toHaveAttribute('data-card', '5')
+    await expectFocusKept(page, 'decided', roundStep(page, 'next'))
 
     const next = roundStep(page, 'next')
     await tabTo(page, next, 'Next topic')
     await expectFocusSeen(page, 'Next topic')
     await page.keyboard.press('Enter')
     await expectVoting(page)
+    await expectFocusKept(page, 'next topic', page.getByTestId('card').first())
 
     const stage = page.getByTestId('stage')
     const reaction = stage.getByRole('button', { name: /^Throw \S+$/ }).first()
@@ -192,6 +211,7 @@ test('a whole round with the keyboard alone', async ({ page, context }) => {
     await expectFocusSeen(page, 'Remove')
     await page.keyboard.press('Enter')
     await expect(page.getByTestId('seat')).toHaveCount(2)
+    await expectFocusKept(page, 'removed')
 
     const invite = page.getByTestId('invite')
     await tabTo(page, invite, 'Invite')

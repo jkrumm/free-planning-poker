@@ -243,7 +243,7 @@ Installing the room as an app and embedding it in another page come after launch
 
 ## Accessibility
 
-Seats are a list in DOM order with arrow-key movement; the ring is presentation. A live region announces progress ("7 of 9 voted") and the result, never anything that would hint at a vote before the reveal. A voted seat is marked by shape, not colour alone. Every action has a key, listed in the command palette (`Cmd+K`). Contrast comes from basalt-ui's derived tokens. Reduced motion is honoured by the system setting and by calm mode.
+Seats are a list in DOM order with arrow-key movement; the ring is presentation. One live region, the room's, queues its lines: progress ("7 of 9 voted", at most every 3 s and when all have voted), the countdown, the result, the decision and the new topic, never anything that would hint at a vote before the reveal; the table announces nothing. When the focused control leaves the page, focus goes to its successor (the first card, the first Decide button, Next topic, else the table), and a held Enter does not press it. A voted seat is marked by shape, not colour alone. Every action has a key, listed in the command palette (`Cmd+K`). Contrast comes from basalt-ui's derived tokens. Reduced motion is honoured by the system setting and by calm mode.
 
 ## Copy
 

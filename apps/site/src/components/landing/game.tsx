@@ -311,15 +311,23 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
     [tell, open, self, nth],
   )
 
-  // Playing by itself the demo announces nothing: its table's lines stay quiet until a visitor takes over.
   const preferences: Preferences = {
     calm: true,
     reducedMotion: still,
-    quiet: auto === true && mode !== 'own',
     sound: false,
     theme: 'light',
   }
   const outcome = shown && revealed && !playing ? outcomeOf(deal.view, words) : null
+  // The demo's one voice (its table announces nothing): the count once a visitor plays, then how it came out. Playing by
+  // itself it says nothing.
+  const voted = round.votes.length
+  const players = deal.view.seats.filter((seat) => seat.role === 'player').length
+  const said =
+    outcome !== null
+      ? `${outcome.headline} ${outcome.line}`
+      : mode === 'own' && !revealed && voted > 0
+        ? messages.progress({ voted, players })
+        : ''
   const sizes: readonly GameSize[] = size === null ? ['wide', 'tall'] : [size]
 
   return (
@@ -353,7 +361,7 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
         ))}
       </BasaltWords>
       <p className={styles.said} aria-live="polite" data-said>
-        {outcome === null ? '' : `${outcome.headline} ${outcome.line}`}
+        {said}
       </p>
     </div>
   )
