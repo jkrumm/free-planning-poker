@@ -7,37 +7,36 @@ import { adopt } from 'alchemy/AdoptPolicy'
 import * as Output from 'alchemy/Output'
 import * as RemovalPolicy from 'alchemy/RemovalPolicy'
 import * as Effect from 'effect/Effect'
-import { bypassPatterns } from './edge-routes.ts'
-
-const ZONE = 'free-planning-poker.com'
-// The beta host until the cutover, which adds the production Worker on the apex.
-const HOST = `next.${ZONE}`
+import { routePatterns, siteDeployment, ZONE } from './edge-routes.ts'
 
 export default Alchemy.Stack(
   'fpp-site',
   { providers: Cloudflare.providers(), state: Cloudflare.state() },
   Effect.gen(function* () {
-    const stage = yield* Alchemy.Stage
-    // `prod` is what master deploys and the only stage with routes. Every other stage is a preview on workers.dev,
-    // with no API behind it.
-    const prod = stage === 'prod'
+    // `prod` (the beta host) and `apex` (production) are what master deploys; every other stage is a preview on
+    // workers.dev, with no API behind it. SITE_APEX_ROUTES is the cutover's switch (edge-routes.ts).
+    const { worker, directory, host, preview, retainRoutes } = siteDeployment(
+      yield* Alchemy.Stage,
+      process.env.SITE_APEX_ROUTES,
+    )
 
     const site = yield* Cloudflare.Worker('Site', {
-      name: prod ? 'fpp-site-beta' : `fpp-site-${stage}`,
-      // The beta build: its _headers set noindex on every path, previews included.
+      name: worker,
+      // The beta build's _headers set noindex on every path, previews included; the production build's do not.
       assets: {
-        directory: 'apps/site/dist/beta',
+        directory,
         // guide.html answers /guide with no redirect, index.html answers /; /guide.html redirects to /guide.
         htmlHandling: 'auto-trailing-slash',
         // An unknown path gets the site's 404.html with status 404.
         notFoundHandling: '404-page',
       },
       compatibility: { date: '2026-11-18' },
-      // On the beta host the routes are the only way in: no workers.dev address and no version URLs.
-      workersDev: prod ? false : { enabled: true, previewsEnabled: false },
-    }).pipe(adopt(prod), RemovalPolicy.retain(prod))
+      // Outside a preview the routes are the only way in: no workers.dev address and no version URLs.
+      workersDev: preview ? { enabled: true, previewsEnabled: false } : false,
+    }).pipe(adopt(!preview), RemovalPolicy.retain(!preview))
 
-    if (!prod) return { url: site.url }
+    if (preview) return { url: site.url }
+    if (host === null) return { url: undefined }
 
     const { accountId } = yield* yield* Cloudflare.CloudflareEnvironment
     const zone = yield* Cloudflare.Zone.findZoneByName({ accountId, name: ZONE }).pipe(Effect.orDie)
@@ -45,11 +44,11 @@ export default Alchemy.Stack(
 
     // Routes with no Worker: the most specific route wins, so these paths reach the tunnel and the API. A deploy
     // with --force also detaches a Worker somebody set on one.
-    const [room, roomAssets, api] = bypassPatterns(HOST)
+    const [room, roomAssets, api, everything] = routePatterns(host)
     const bypass = (id: string, pattern: string) =>
       Cloudflare.Workers.WorkerRoute(id, { zoneId: zone.id, pattern }).pipe(
         adopt(),
-        RemovalPolicy.retain(),
+        RemovalPolicy.retain(retainRoutes),
       )
     const routes = [
       yield* bypass('RoomRoute', room),
@@ -58,15 +57,15 @@ export default Alchemy.Stack(
     ]
 
     // The Worker takes everything else. Its script name depends on the three route ids, so this route is never
-    // made before they exist.
+    // made before they exist, and is removed before them.
     yield* Cloudflare.Workers.WorkerRoute('SiteRoute', {
       zoneId: zone.id,
-      pattern: `${HOST}/*`,
+      pattern: everything,
       script: Output.all(site.workerName, ...routes.map((route) => route.routeId)).pipe(
         Output.map(([workerName]) => workerName),
       ),
-    }).pipe(adopt(), RemovalPolicy.retain())
+    }).pipe(adopt(), RemovalPolicy.retain(retainRoutes))
 
-    return { url: `https://${HOST}` }
+    return { url: `https://${host}` }
   }),
 )
