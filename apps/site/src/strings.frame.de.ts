@@ -22,15 +22,11 @@ export const article: ArticleWords = {
   pillarGuide: 'Planning Poker erklärt: der Leitfaden',
   article: {
     guideNav: 'Leitfaden',
-    startHere: 'Hier beginnen',
     draft: 'Entwurf',
-    guidesDescription:
-      'Der Leitfaden zu Planning Poker und die vertiefenden Seiten: welchen Kartensatz du nimmst, Story Points oder Stunden, was eine große Streuung bedeutet, verteilte und große Teams.',
     blogTitle: 'Blog',
     blogDescription:
       'Artikel darüber, wie man Planning Poker im Team spielt, und darüber, was sich in Free Planning Poker ändert.',
     blogHeading: 'Notizen zum Schätzen im Team',
-    guidesHeading: 'Leitfäden zu Planning Poker',
     glossaryHeading: 'Glossar zu Planning Poker',
     vsHeading: 'Free Planning Poker im Vergleich',
     action: 'Raum öffnen, Link verschicken, abstimmen.',

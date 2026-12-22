@@ -75,7 +75,7 @@ export async function blogPaths(
 }
 
 /**
- * The paths of the collections in one language: /guides/x, /glossary/x, /vs/x and their index pages, or /de/guides/x and so on.
+ * The paths of the collections in one language: /guides/x, /glossary/x, /vs/x and the index pages of the glossary and the comparisons, or /de/guides/x and so on.
  * The blog and the docs have their own routes. A section with nothing to show in this build and language gets no index page
  * either (an empty list is a thin page), and a draft has a route on beta only. `slug` is the address's part, never the
  * collection id, which carries the locale folder of a translation.
@@ -94,18 +94,20 @@ export async function sectionPaths(
         ? found.toSorted((a, b) => a.data.title.localeCompare(b.data.title, tag))
         : found
     if (entries.length === 0) continue
-    paths.push({
-      params: { section, slug: undefined },
-      props: {
-        section,
-        locale,
-        entry: undefined,
-        entries,
-        related: [],
-        cluster: undefined,
-        siblings: [],
-      },
-    })
+    // The guides have no index: the guide's own end lists them, and /guides redirects to it (lib/redirects.ts).
+    if (section !== 'guides')
+      paths.push({
+        params: { section, slug: undefined },
+        props: {
+          section,
+          locale,
+          entry: undefined,
+          entries,
+          related: [],
+          cluster: undefined,
+          siblings: [],
+        },
+      })
     for (const entry of entries) {
       // Links between entries are built only for targets this build shows, so no published page links a draft.
       const related: Link[] = []

@@ -125,7 +125,8 @@ function pageIndex({ content, pillar, src }: PageRoots): PageIndex {
   for (const entry of readPillarIndex(pillar)) add('/guide', entry.locale, entry.data.draft)
   for (const { section, id, locale, data } of readContentIndex(content)) {
     add(`/${section}/${id}`, locale, data.draft)
-    // The section's index page: in a language that has an entry of it, and a draft while all of those are.
+    // The section's index page: in a language that has an entry of it, and a draft while all of those are. The guides have none.
+    if (section === 'guides') continue
     const list = `/${section}`
     add(list, locale, data.draft && (index.get(list)?.get(locale)?.draft ?? true))
   }

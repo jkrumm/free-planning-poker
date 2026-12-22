@@ -21,7 +21,7 @@ Read on reach from `apps/site/AGENTS.md`: the rules for the site's comparisons, 
 
 A guide or post never types a figure of `figures.json` (`test/figures.site.test.ts`): an `.mdx` imports it from `src/lib/guide-figures.ts` and prints `guidePeriod` with it, the pillar guide names it as a token (above), and a `.md` cluster page or post cannot show one.
 
-Cluster pages are `src/content/guides/<slug>.md` at `/guides/<slug>`; the slugs are `guideClusters`, and renaming one loses links. Pages link each other through `visibleEntry`, never in a Markdown body; `guide.astro` lists the glossary terms under the text. A cluster page follows `docs/v9/UX.md` and dates its sources.
+Cluster pages are `src/content/guides/<slug>.md` at `/guides/<slug>`; the slugs are `guideClusters`, and renaming one loses links. Pages link each other through `visibleEntry`; the one link in a Markdown body is a cluster page's two to four glossary terms, where it first uses them, in every language (`](/glossary/<id>)`, `src/lib/guides.test.ts`); `guide.astro` lists the glossary terms under the text. A cluster page follows `docs/v9/UX.md` and dates its sources.
 
 ## How it is built (`/how-it-is-built`)
 

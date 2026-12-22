@@ -3,7 +3,7 @@ title: "团队该用哪种规划扑克牌组？"
 description: "斐波那契、修正斐波那契、T 恤尺码、2 的幂或自定义数值：各牌组适合什么场景，在 Free Planning Poker 里如何对应。"
 published: 2026-11-22
 figure: result
-updated: 2026-12-16
+updated: 2026-12-22
 questions:
   - question: "新团队应该从哪种牌组开始？"
     answer: "斐波那契，也是房间的默认牌组。工作需要时再换，比如对待办列表做第一遍粗筛时换成 T 恤尺码。"
@@ -17,7 +17,7 @@ questions:
     answer: "能，房间支持自定义数值。清单保持简短，并确保每个人都说得出最小和最大的值代表什么。"
 ---
 
-你的团队该用哪种牌组估算？在有理由改变之前用斐波那契。需要对还没人估过的工作做快速粗筛时用 T 恤尺码，即将承诺的故事再换成数字。
+你的团队该用哪种牌组估算？在有理由改变之前用[斐波那契](/glossary/fibonacci-sequence)。需要对还没人估过的工作做快速粗筛时用 [T 恤尺码](/glossary/t-shirt-sizing)，即将承诺的故事再换成数字。
 
 ## 房间里的牌组
 
@@ -43,7 +43,7 @@ Free Planning Poker 有五类牌组：
 
 **修正斐波那契。** Mountain Goat Software 描述的典型牌组是 0、1、2、3、5、8、13、20、40 和 100（[Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)）。13 之后的值做了取整：出 21 的团队声称的精度，超过了对这么大条目估算实际能有的精度（[Wikipedia](https://en.wikipedia.org/wiki/Planning_poker)）。当大条目也在本场范围内时用它。
 
-**T 恤尺码。** TeamRetro 说得很直白：T 恤尺码用于轮廓和速度，不用于冲刺承诺（[TeamRetro](https://www.teamretro.com/guides/agile-estimation-guide/t-shirt-sizing/)）。工作还处于早期、很粗糙时用它：没人估过的待办列表、路线图、为找出明显过大的条目做的第一遍筛选。先约定一个小参照和一个大参照，否则尺码会漂移。TeamRetro 还指出尺码不能相加（一个 S 加一个 M 不等于 L），所以它给不出速率，故事点可以。近期要做的故事用数字重新估。
+**T 恤尺码。** TeamRetro 说得很直白：T 恤尺码用于轮廓和速度，不用于冲刺承诺（[TeamRetro](https://www.teamretro.com/guides/agile-estimation-guide/t-shirt-sizing/)）。工作还处于早期、很粗糙时用它：没人估过的待办列表、路线图、为找出明显过大的条目做的第一遍筛选。先约定一个小参照和一个大参照，否则尺码会漂移。TeamRetro 还指出尺码不能相加（一个 S 加一个 M 不等于 L），所以它给不出[速率](/glossary/velocity)，故事点可以。近期要做的故事用数字重新估。
 
 **2 的幂。** Wikipedia 在斐波那契旁边列出了数值之间比例固定的牌组，比如 1、2、4、8（[Wikipedia](https://en.wikipedia.org/wiki/Planning_poker)）。它们同样有大间隔，而且爬升更陡。同一页面主张斐波那契优于简单翻倍，所以选 2 的幂要有团队说得出的理由。
 

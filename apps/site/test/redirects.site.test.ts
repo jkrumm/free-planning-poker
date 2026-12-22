@@ -31,6 +31,14 @@ describe.each(realOutputs)('v1 addresses, build %s', (output) => {
     }
   })
 
+  test('the guides index is sent to the guide, in each language, and its pages stay', async () => {
+    const rules = await readText(outputRoot(output), '_redirects')
+    expect(redirected(rules, '/guides')).toBe('/guide')
+    expect(redirected(rules, '/guides/')).toBe('/guide')
+    expect(redirected(rules, '/de/guides')).toBe('/de/guide')
+    expect(redirected(rules, '/guides/decks')).toBeUndefined()
+  })
+
   test('no address under /en leads to another host', async () => {
     const rules = await readText(outputRoot(output), '_redirects')
     expect(redirected(rules, '/en//example.com')).toBeUndefined()

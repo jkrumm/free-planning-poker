@@ -29,8 +29,8 @@ describe('production build of the fixture content', () => {
     }
   })
 
-  test('the index lists the published entry', async () => {
-    const index = await readText(productionRoot, 'guides.html')
+  test("the section's list names the published entry", async () => {
+    const index = await readText(productionRoot, 'guides/published-guide.html')
     expect(index).toContain('href="/guides/published-guide"')
     expect(index).not.toContain('Draft guide')
   })
@@ -57,7 +57,9 @@ describe('beta build of the fixture content', () => {
   })
 
   test('the lists show the draft, marked', async () => {
-    expect(await readText(betaRoot, 'guides.html')).toContain('href="/guides/draft-guide"')
+    expect(await readText(betaRoot, 'guides/published-guide.html')).toContain(
+      'href="/guides/draft-guide"',
+    )
     expect(await listFiles(betaRoot)).toContain('glossary/draft-term.html')
   })
 })

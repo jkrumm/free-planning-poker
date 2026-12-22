@@ -3,7 +3,7 @@ title: "10 到 30 人怎么玩规划扑克？"
 description: "一个房间最多容纳 30 名玩家。Free Planning Poker 如何处理这么多座位，以及怎样开会才不让大家干等一个人。"
 published: 2026-11-22
 figure: agreement
-updated: 2026-12-16
+updated: 2026-12-22
 questions:
   - question: "一个房间能进多少人？"
     answer: "最多 30 名玩家。观众在牌桌旁的侧栏观看，从不阻止亮牌。"
@@ -17,7 +17,7 @@ questions:
     answer: "任何人。房间没有主人，每个玩家都能亮牌、定值和进入下一项。开会前约定好由谁来做，通常是主持会议的人。"
 ---
 
-10 到 30 人怎么开规划扑克？能拆就把大组拆成十人左右或更少的团队，让每个团队估自己的工作。整组必须一起估算时，一个房间最多容纳 30 名玩家，缺席的人也不会拖住自动亮牌。
+10 到 30 人怎么开[规划扑克](/glossary/planning-poker)？能拆就把大组拆成十人左右或更少的团队，让每个团队估自己的工作。整组必须一起估算时，一个房间最多容纳 30 名玩家，缺席的人也不会拖住自动亮牌。
 
 ## 开房间之前
 
@@ -39,7 +39,7 @@ questions:
 
 30 个人时，让每轮讨论保持简短更重要。房间提供可选的 30、60 或 120 秒倒计时，以圆环显示在轮次栏上。自动亮牌关闭时，时间到了什么也不会发生。自动亮牌开启时，它会启动和最后一票相同的、可取消的三秒圆环。
 
-牌面不一致时，像 Mountain Goat Software 建议的那样，先听出最低和最高牌的人（[Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating)）。会议结束时，总结列出每个议题的最终值、跨度、轮数和用时，可复制为 Markdown 或导出为 CSV。
+牌面不一致时，像 Mountain Goat Software 建议的那样，先听出最低和最高牌的人（[Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating)）。会议结束时，总结列出每个议题的最终值、[跨度](/glossary/spread)、轮数和用时，可复制为 Markdown 或导出为 CSV。
 
 ## 来源
 

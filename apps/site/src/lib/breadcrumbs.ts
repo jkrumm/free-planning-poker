@@ -27,7 +27,8 @@ export function breadcrumbs(
   if (rest.length > 0) {
     const name = sectionNames[first]
     if (name === undefined) throw new Error(`${path}: no section named ${first} for its breadcrumb`)
-    trail.push({ name, path: localePath(locale, `/${first}`) })
+    // The guides have no index page: their trail leads to the guide.
+    trail.push({ name, path: localePath(locale, first === 'guides' ? '/guide' : `/${first}`) })
   }
   // A section's index page carries the section's name, the same one its entries' trails give it.
   const sectionName = rest.length === 0 ? sectionNames[first] : undefined

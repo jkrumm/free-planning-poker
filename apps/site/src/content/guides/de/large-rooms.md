@@ -3,7 +3,7 @@ title: "Wie spielt man Planning Poker mit 10 bis 30 Personen?"
 description: "Ein Raum fasst bis zu 30 Spieler. Was Free Planning Poker bei so vielen Plätzen tut und wie du die Sitzung leitest, damit die Gruppe nicht auf eine Person wartet."
 published: 2026-11-22
 figure: agreement
-updated: 2026-12-16
+updated: 2026-12-22
 draft: false
 questions:
   - question: Wie viele Personen können einem Raum beitreten?
@@ -18,7 +18,7 @@ questions:
     answer: "Alle können das. Ein Raum hat keinen Besitzer, und jeder Spieler darf aufdecken, festlegen und weitergehen. Klärt vor der Sitzung, wer es macht, meist die Person, die die Sitzung leitet."
 ---
 
-Wie leitest du eine Planning-Poker-Sitzung mit 10 bis 30 Personen? Teile die Gruppe möglichst in Teams von etwa zehn oder weniger auf und lass jedes Team seine eigene Arbeit schätzen. Muss die ganze Gruppe gemeinsam schätzen, fasst ein Raum bis zu 30 Spieler, und eine abwesende Person hält das automatische Aufdecken nicht auf.
+Wie leitest du eine [Planning-Poker-Sitzung](/glossary/planning-poker) mit 10 bis 30 Personen? Teile die Gruppe möglichst in Teams von etwa zehn oder weniger auf und lass jedes Team seine eigene Arbeit schätzen. Muss die ganze Gruppe gemeinsam schätzen, fasst ein Raum bis zu 30 Spieler, und eine abwesende Person hält das automatische Aufdecken nicht auf.
 
 ## Bevor du den Raum öffnest
 
@@ -40,7 +40,7 @@ Die Rundenleiste zeigt „7 von 9 abgestimmt“. Die Stimmenkarte neben dem Tisc
 
 Bei 30 Personen zählt es noch mehr, jede Diskussion kurz zu halten. Der Raum hat einen optionalen Countdown von 30, 60 oder 120 Sekunden als Ring auf der Rundenleiste. Läuft er bei ausgeschaltetem automatischem Aufdecken ab, passiert nichts. Ist es eingeschaltet, startet derselbe abbrechbare Ring von drei Sekunden wie nach der letzten Stimme.
 
-Wenn die Karten auseinanderliegen, hört zuerst die niedrigste und die höchste, wie Mountain Goat Software empfiehlt ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating)). Am Ende der Sitzung listet die Zusammenfassung jedes Thema mit Endwert, Streuung, Rundenzahl und Dauer auf. Du kannst sie als Markdown kopieren und als CSV exportieren.
+Wenn die Karten auseinanderliegen, hört zuerst die niedrigste und die höchste, wie Mountain Goat Software empfiehlt ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating)). Am Ende der Sitzung listet die Zusammenfassung jedes Thema mit Endwert, [Streuung](/glossary/spread), Rundenzahl und Dauer auf. Du kannst sie als Markdown kopieren und als CSV exportieren.
 
 ## Quellen
 

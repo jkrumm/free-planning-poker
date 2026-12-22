@@ -61,7 +61,9 @@ const icons = { ico: '/favicon.ico', svg: '/favicon.svg', appleTouch: '/apple-to
 const year = new Date().getFullYear()
 // /blog, /docs and /vs exist only while this build shows an entry of them (src/pages/blog, the generic [section] route), so the
 // header and the footer link them on the same condition. A translated page links them too: in its language, else in English.
-const visible = await shownSections()
+const english = await shownSections()
+// A translated page links the glossary of its language even where English shows no term yet.
+const visible = { ...english, glossary: english.glossary || (await shownSections(locale)).glossary }
 // The feed exists while /blog does (pages/blog/[feed].xml.ts), so the head names it on the same condition: the feed of the
 // page's language once that has a post, else the English one.
 const feedLocale = locale !== 'en' && (await shownSections(locale)).blog ? locale : 'en'

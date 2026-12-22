@@ -68,6 +68,24 @@ describe.each(allOutputs)('pillar and cluster links, build %s', (output) => {
   })
 })
 
+// An index page (/glossary, /de/vs) is found by the pages that are not its own: a reader of the rest of the site reaches it.
+const indexPage = /^(?:(?:de|es|fr|zh|pt-br)\/)?(?:blog|docs|glossary|guides|vs)\.html$/
+
+describe.each(allOutputs)('index pages, build %s', (output) => {
+  test('every index page is linked from a page that is not one of its own entries', async () => {
+    const root = outputRoot(output)
+    const files = (await listFiles(root)).filter((rel) => rel.endsWith('.html'))
+    const indexes = files.filter((rel) => indexPage.test(rel))
+    expect(indexes.length).toBeGreaterThan(0)
+    const linked = new Set<string>()
+    for (const rel of files)
+      for (const [, href] of (await readText(root, rel)).matchAll(/<a\s[^>]*?href="(\/[^"#?]*)/g))
+        if (rel !== `${href?.slice(1)}.html` && !rel.startsWith(`${href?.slice(1)}/`))
+          linked.add(href ?? '')
+    expect(indexes.filter((rel) => !linked.has(`/${rel.slice(0, -'.html'.length)}`))).toEqual([])
+  })
+})
+
 describe.each(allOutputs)('links of a translated page, build %s', (output) => {
   // The language switch is the one link to another language; it says so with hreflang.
   test('link no English page that the build holds in their language', async () => {

@@ -3,7 +3,7 @@ title: "Planning poker en grand groupe : comment faire à 10 ou 30 ?"
 description: "Une salle accueille jusqu’à 30 joueurs. Ce que fait Free Planning Poker avec autant de places, et comment mener la séance sans que le groupe attende une personne."
 published: 2026-11-22
 figure: agreement
-updated: 2026-12-16
+updated: 2026-12-22
 questions:
   - question: "Combien de personnes peuvent rejoindre une salle ?"
     answer: "Jusqu’à 30 joueurs. Les spectateurs regardent depuis une bande à côté de la table et ne bloquent jamais une révélation."
@@ -17,7 +17,7 @@ questions:
     answer: "N’importe qui. Une salle n’a pas de propriétaire, et chaque joueur peut révéler, fixer une valeur et passer à la suite. Convenez avant la séance de qui le fait, en général la personne qui mène la séance."
 ---
 
-Comment mener une séance de planning poker à 10 ou 30 personnes ? Quand c’est possible, divisez le groupe en équipes d’environ dix au plus et laissez chaque équipe estimer son propre travail. Quand tout le groupe doit estimer ensemble, une salle accueille jusqu’à 30 joueurs, et une personne absente ne retarde pas la révélation automatique.
+Comment mener une séance de [planning poker](/glossary/planning-poker) à 10 ou 30 personnes ? Quand c’est possible, divisez le groupe en équipes d’environ dix au plus et laissez chaque équipe estimer son propre travail. Quand tout le groupe doit estimer ensemble, une salle accueille jusqu’à 30 joueurs, et une personne absente ne retarde pas la révélation automatique.
 
 ## Avant d’ouvrir la salle
 
@@ -39,7 +39,7 @@ La barre du tour indique « 7 sur 9 ont voté ». La carte des votes à côté
 
 À 30, il compte encore plus de garder chaque discussion courte. La salle propose un compte à rebours facultatif de 30, 60 ou 120 secondes, sous forme d’anneau sur la barre du tour. Quand il se termine alors que la révélation automatique est désactivée, rien ne se passe. Si elle est activée, il lance le même anneau annulable de trois secondes que le dernier vote.
 
-Quand les cartes diffèrent, écoutez d’abord la plus basse et la plus haute, comme le recommande Mountain Goat Software ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating)). À la fin de la séance, le récapitulatif liste chaque sujet avec sa valeur finale, son écart, son nombre de tours et sa durée, avec la copie en Markdown et l’export en CSV.
+Quand les cartes diffèrent, écoutez d’abord la plus basse et la plus haute, comme le recommande Mountain Goat Software ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating)). À la fin de la séance, le récapitulatif liste chaque sujet avec sa valeur finale, son [écart](/glossary/spread), son nombre de tours et sa durée, avec la copie en Markdown et l’export en CSV.
 
 ## Sources
 

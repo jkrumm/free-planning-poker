@@ -109,7 +109,6 @@ describe('a build with German published', () => {
     '',
     // The pillar guide is the real one in every build, the fixture builds included (lib/content-root.ts).
     'guide',
-    'guides',
     'guides/published-guide',
     'blog',
     'blog/published-post',

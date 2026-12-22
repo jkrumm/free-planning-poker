@@ -6,7 +6,6 @@ import ArticleVerdict from '../../components/article-verdict.astro'
 import CardNav from '../../components/card-nav.astro'
 import IndexFrame from '../../components/index-frame.astro'
 import LinkCards, { type LinkCard } from '../../components/link-cards.astro'
-import { SitePostList, type SitePost } from 'basalt-ui/static'
 import ReadingBand from '../../components/reading-band.astro'
 import Article from '../../components/schema/article.astro'
 import DefinedTerm from '../../components/schema/defined-term.astro'
@@ -18,9 +17,6 @@ import Questions from '../../components/schema/questions.astro'
 import type { GlossaryData, VsData } from '../../lib/entry-schema.ts'
 import { breadcrumbs } from '../../lib/breadcrumbs.ts'
 import { linkedPillar } from '../../lib/entries.ts'
-import { guideClusters } from '../../lib/entry-schema.ts'
-import { figureCover } from '../../lib/figures.ts'
-import { readingMinutes } from '../../lib/reading-time.ts'
 import { relatedPosts } from '../../lib/related-posts.ts'
 import { sectionPaths } from '../../lib/section-paths.ts'
 import { target } from '../../lib/target.ts'
@@ -39,7 +35,6 @@ const glossaryIndex = strings.glossaryIndex
 const listDraft = locale !== 'en' && entries.every((item) => item.data.draft)
 const rendered = entry ? await render(entry) : undefined
 const isoDay = (date: Date) => date.toISOString().slice(0, 10)
-const minutes = (body: string | undefined) => strings.byline.readingTime.replace('{minutes}', String(readingMinutes(body ?? '')))
 // A language without its own pillar guide links the English one, under its English title (section-nav.astro).
 const pillar = await linkedPillar(locale)
 const pillarHref = localizedHref(locale, '/guide', target)
@@ -49,37 +44,13 @@ const guideCards: LinkCard[] = [
   ...siblings.map((link) => ({ ...link, eyebrow: strings.sectionNames.guides })),
   pillarCard,
 ]
-const order: readonly string[] = guideClusters
-const rank = (id: string) => order.indexOf(id) + 1 || order.length + 1
-// The index of a section: a glossary's terms as cards; the guides as post cards with the picture of the room that opens each, the guide's own first; the comparisons are one row per tool (components/comparison-index.astro).
+// The index of a section: a glossary's terms as cards; the comparisons are one row per tool (components/comparison-index.astro). The guides have none.
 const glossaryCards: LinkCard[] = entries.map((item) => ({
   href: localePath(locale, `/glossary/${item.slug}`),
   title: item.data.title,
   description: item.data.description,
   eyebrow: item.data.draft ? strings.article.draft : undefined,
 }))
-const guidePosts: SitePost[] =
-  section === 'guides'
-    ? [
-        {
-          href: pillarHref,
-          title: pillar.data.title,
-          description: pillar.data.description,
-          meta: `${strings.article.startHere} · ${minutes(pillar.body)}`,
-          image: figureCover('split'),
-        },
-        ...entries
-          .toSorted((a, b) => rank(a.slug) - rank(b.slug))
-          .map((item) => ({
-            href: localePath(locale, `/guides/${item.slug}`),
-            title: item.data.title,
-            description: item.data.description,
-            meta: minutes(item.body),
-            tags: item.data.draft ? [strings.article.draft] : undefined,
-            image: item.data.figure ? figureCover(item.data.figure) : undefined,
-          })),
-      ]
-    : []
 const vs = section === 'vs' && entry ? (entry.data as VsData) : undefined
 // A comparison is mostly its table, which is frontmatter: its cells are read too.
 const relatedList = vs && entry ? await relatedPosts({ section: 'vs', id: entry.id, tool: vs.tool }, locale, strings) : undefined
@@ -168,16 +139,10 @@ const readBody = [entry?.body ?? '', ...(vs?.facts.flatMap((fact) => [fact.claim
         <LinkCards cards={glossaryCards} headingLevel={2} />
       </IndexFrame>
     </Base>
-  ) : section === 'vs' ? (
+  ) : (
     <Base title={strings.vs.indexTitle} description={strings.vs.indexDescription} draft={listDraft} locale={locale} article>
       <IndexFrame title={strings.article.vsHeading} lead={strings.vs.indexDescription}>
         <ComparisonIndex locale={locale} entries={entries as CollectionEntry<'vs'>[]} />
-      </IndexFrame>
-    </Base>
-  ) : (
-    <Base title={strings.sectionNames.guides} description={strings.article.guidesDescription} draft={listDraft} locale={locale} article>
-      <IndexFrame title={strings.article.guidesHeading} lead={strings.article.guidesDescription}>
-        <SitePostList layout="cards" featured label={strings.article.guidesHeading} posts={guidePosts} headingLevel={2} />
       </IndexFrame>
     </Base>
   )

@@ -31,6 +31,10 @@ export const chromeEs: ChromeStrings = {
       text: 'Documentación',
       href: '/docs',
     },
+    glossary: {
+      text: 'Glosario',
+      href: '/glossary',
+    },
     analytics: {
       text: 'Analytics',
       href: '/analytics',

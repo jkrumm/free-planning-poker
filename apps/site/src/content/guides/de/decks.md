@@ -3,7 +3,7 @@ title: "Planning-Poker-Karten: Welcher Kartensatz passt zum Team?"
 description: "Fibonacci, modifizierte Fibonacci, T-Shirt-Größen, Zweierpotenzen oder eigene Werte: wofür jeder Kartensatz gut ist und wie sie in Free Planning Poker zusammenhängen."
 published: 2026-11-22
 figure: result
-updated: 2026-12-16
+updated: 2026-12-22
 draft: false
 questions:
   - question: Mit welchem Kartensatz sollte ein neues Team anfangen?
@@ -18,7 +18,7 @@ questions:
     answer: "Ja, der Raum unterstützt eigene Werte. Haltet die Liste kurz und sorgt dafür, dass alle sagen können, wofür der kleinste und der größte Wert stehen."
 ---
 
-Mit welchem Kartensatz sollte dein Team schätzen? Nimm Fibonacci, bis du einen Grund zum Wechseln hast. Nimm T-Shirt-Größen, wenn du einen schnellen, groben Durchgang durch Arbeit brauchst, die noch niemand bemessen hat, und wechsle für die Storys, die ihr gleich zusagt, auf Zahlen.
+Mit welchem Kartensatz sollte dein Team schätzen? Nimm [Fibonacci](/glossary/fibonacci-sequence), bis du einen Grund zum Wechseln hast. Nimm [T-Shirt-Größen](/glossary/t-shirt-sizing), wenn du einen schnellen, groben Durchgang durch Arbeit brauchst, die noch niemand bemessen hat, und wechsle für die Storys, die ihr gleich zusagt, auf Zahlen.
 
 ## Die Kartensätze im Raum
 
@@ -44,7 +44,7 @@ Drei Dinge gelten für alle:
 
 **Modifizierte Fibonacci.** Mountain Goat Software beschreibt einen typischen Kartensatz als 0, 1, 2, 3, 5, 8, 13, 20, 40 und 100 ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)). Über 13 sind die Werte gerundet: Ein Team, das 21 spielt, gibt mehr Genauigkeit vor, als die Schätzung eines so großen Themas hat ([Wikipedia](https://en.wikipedia.org/wiki/Planning_poker)). Nimm ihn, wenn große Themen zur Sitzung gehören.
 
-**T-Shirt-Größen.** TeamRetro sagt es klar: T-Shirt-Größen sind für Form und Tempo da, nicht für die Sprint-Zusage ([TeamRetro](https://www.teamretro.com/guides/agile-estimation-guide/t-shirt-sizing/)). Greif dazu, wenn die Arbeit früh und grob ist: ein Backlog, das noch niemand bemessen hat, eine Roadmap, ein erster Durchgang, um die klar zu großen Einträge zu finden. Einigt euch zuerst auf ein kleines und ein großes Referenzbeispiel, sonst driften die Größen. TeamRetro weist auch darauf hin, dass sich Größen nicht addieren lassen (S plus M ist kein L). Sie ergeben also keine Velocity, Storypoints schon. Schätze die nahen Storys noch einmal mit Zahlen.
+**T-Shirt-Größen.** TeamRetro sagt es klar: T-Shirt-Größen sind für Form und Tempo da, nicht für die Sprint-Zusage ([TeamRetro](https://www.teamretro.com/guides/agile-estimation-guide/t-shirt-sizing/)). Greif dazu, wenn die Arbeit früh und grob ist: ein Backlog, das noch niemand bemessen hat, eine Roadmap, ein erster Durchgang, um die klar zu großen Einträge zu finden. Einigt euch zuerst auf ein kleines und ein großes Referenzbeispiel, sonst driften die Größen. TeamRetro weist auch darauf hin, dass sich Größen nicht addieren lassen (S plus M ist kein L). Sie ergeben also keine [Velocity](/glossary/velocity), Storypoints schon. Schätze die nahen Storys noch einmal mit Zahlen.
 
 **Zweierpotenzen.** Wikipedia führt neben Fibonacci auch Kartensätze mit festem Verhältnis zwischen den Werten auf, etwa 1, 2, 4, 8 ([Wikipedia](https://en.wikipedia.org/wiki/Planning_poker)). Sie haben dieselben weiten Lücken und steigen steiler. Dieselbe Seite spricht sich für Fibonacci statt einfacher Verdopplung aus. Wähle Zweierpotenzen also aus einem Grund, den dein Team nennen kann.
 

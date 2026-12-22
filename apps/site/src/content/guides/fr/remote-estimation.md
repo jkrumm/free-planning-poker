@@ -3,7 +3,7 @@ title: "Comment mener une estimation agile à distance ?"
 description: "Envoyez les éléments avant, votez en secret, révélez ensemble, écoutez la plus haute et la plus basse, mettez le flou de côté. Le planning poker à distance, pas à pas."
 published: 2026-12-09
 figure: voting
-updated: 2026-12-16
+updated: 2026-12-22
 questions:
   - question: "A-t-on encore besoin d’un appel vidéo ?"
     answer: "Oui. La salle montre les cartes et le résultat, pas la conversation. La raison d’une estimation tient à la discussion sur l’écart, et elle demande des voix."
@@ -15,13 +15,13 @@ questions:
     answer: "Peu. Atlassian indique que la plupart des équipes ont besoin d’environ 30 minutes pour parcourir l’affinage du backlog. Arrêtez à l’heure réservée et mettez le reste de côté."
 ---
 
-Comment mener un planning poker à distance ? Partagez les éléments avant l’appel. Votez en secret et révélez tous ensemble. Écoutez d’abord les personnes au vote le plus bas et le plus haut, et mettez de côté ce qui reste flou après trois tours. L’ordre compte plus que l’outil.
+Comment mener un [planning poker](/glossary/planning-poker) à distance ? Partagez les éléments avant l’appel. Votez en secret et révélez tous ensemble. Écoutez d’abord les personnes au vote le plus bas et le plus haut, et mettez de côté ce qui reste flou après trois tours. L’ordre compte plus que l’outil.
 
 ## Avant l’appel
 
 **Choisissez les éléments.** Prenez ce sur quoi l’équipe travaillera bientôt, et vérifiez que le product owner peut répondre aux questions sur chacun. Envoyez la liste la veille : personne ne doit découvrir un ticket pendant que les autres attendent.
 
-**Réservez un créneau court.** Atlassian indique que la plupart des équipes ont besoin d’environ 30 minutes pour l’affinage du backlog ([Atlassian](https://www.atlassian.com/agile/scrum/backlog-refinement)). Arrêtez à l’heure prévue et mettez le reste de côté.
+**Réservez un créneau court.** Atlassian indique que la plupart des équipes ont besoin d’environ 30 minutes pour l’[affinage](/glossary/backlog-refinement) du backlog ([Atlassian](https://www.atlassian.com/agile/scrum/backlog-refinement)). Arrêtez à l’heure prévue et mettez le reste de côté.
 
 **Préparez la salle.** Elle se crée en un clic sans compte, et le lien d’invitation est copié quand le navigateur le permet. Une nouvelle salle est ouverte à quiconque a son lien ou son numéro. Verrouillez-la par un mot de passe si des personnes extérieures risquent de tomber sur le numéro. Le lien d’invitation contient alors le mot de passe : ne l’envoyez qu’à l’équipe.
 
@@ -69,7 +69,7 @@ Une séance en direct demande une heure où tout le monde est disponible. S’il
 
 ## Après l’appel
 
-Le récapitulatif liste chaque sujet avec sa valeur finale, l’écart, le nombre de tours et le temps pris. Copiez-le en Markdown ou exportez-le en CSV et reportez les valeurs dans votre outil de suivi : la salle n’y écrit rien. Les sujets restent dans la salle : un élément mis de côté y sera encore la semaine suivante.
+Le récapitulatif liste chaque sujet avec sa valeur finale, l’[écart](/glossary/spread), le nombre de tours et le temps pris. Copiez-le en Markdown ou exportez-le en CSV et reportez les valeurs dans votre outil de suivi : la salle n’y écrit rien. Les sujets restent dans la salle : un élément mis de côté y sera encore la semaine suivante.
 
 Si les séances traînent, le panneau Statistiques montre l’écart typique et le temps médian jusqu’à la révélation. Des écarts larges partout ? Regardez comment les tickets sont écrits.
 

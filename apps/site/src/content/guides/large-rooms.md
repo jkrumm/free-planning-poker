@@ -18,7 +18,7 @@ questions:
     answer: "Anyone. A room has no owner, and every player may reveal, decide and move on. Agree before the session who does it, usually the person who leads the session."
 ---
 
-How do you run planning poker with 10 to 30 people? Split the group into teams of about ten where you can, and let each team estimate its own work. Where everyone has to estimate together, one room takes up to 30 players.
+How do you run [planning poker](/glossary/planning-poker) with 10 to 30 people? Split the group into teams of about ten where you can, and let each team estimate its own work. Where everyone has to estimate together, one room takes up to 30 players.
 
 ## Before you open the room
 
@@ -40,7 +40,7 @@ The round bar shows "7 of 9 voted". The votes card names who is missing, and aft
 
 A long discussion costs 30 people's time. The room has an optional countdown of 30, 60 or 120 seconds. When it runs out with auto reveal off, nothing happens. With auto reveal on, it starts the same cancellable ring as the last vote.
 
-When the cards differ, hear the lowest and the highest first, then decide whether the rest has anything to add. Stop discussing once the answer would not change the order of the backlog. The summary lists every topic with its value, spread, rounds and duration, to copy as Markdown or export as CSV.
+When the cards differ, hear the lowest and the highest first, then decide whether the rest has anything to add. Stop discussing once the answer would not change the order of the backlog. The summary lists every topic with its value, [spread](/glossary/spread), rounds and duration, to copy as Markdown or export as CSV.
 
 For the next large session, send the split first: which team sizes which stories. The room for 30 is for what is left.
 

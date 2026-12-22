@@ -16,7 +16,7 @@ questions:
     answer: "Yes. Set a custom deck with the hour values your team uses. Each card is a number, or a short name with its number, such as 1d=8."
 ---
 
-Story points or hours? Size the backlog in story points. Use hours for a task one person will finish this week, and wherever money or a fixed date hangs on the answer. Never convert one into the other at a fixed rate.
+[Story points](/glossary/story-points) or hours? Size the backlog in story points. Use hours for a task one person will finish this week, and wherever money or a fixed date hangs on the answer. Never convert one into the other at a fixed rate.
 
 ## The difference
 
@@ -24,8 +24,8 @@ Story points or hours? Size the backlog in story points. Use hours for a task on
 |-|-|-|
 | The question | How big is this next to that? | How long will this take? |
 | Depends on | The team's shared scale | The person doing the work |
-| Interruptions | Absorbed into velocity over time | Often left out |
-| Fits | Sprint planning and backlog order | Deadlines, budgets, billable work |
+| Interruptions | Absorbed into [velocity](/glossary/velocity) over time | Often left out |
+| Fits | [Sprint planning](/glossary/sprint-planning) and backlog order | Deadlines, budgets, billable work |
 
 The table follows [Atlassian's comparison](https://www.atlassian.com/agile/project-management/estimation).
 

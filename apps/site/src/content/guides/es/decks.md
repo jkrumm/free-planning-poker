@@ -3,7 +3,7 @@ title: "¿Qué baraja de planning poker usar en tu equipo?"
 description: "Fibonacci, Fibonacci modificada, tallas de camiseta, potencias de dos o valores propios: para qué sirve cada baraja y cómo se relacionan entre sí."
 published: 2026-11-22
 figure: result
-updated: 2026-12-16
+updated: 2026-12-22
 questions:
   - question: "¿Con qué baraja debe empezar un equipo nuevo?"
     answer: "Con Fibonacci, la predeterminada en la sala. Cambia de baraja cuando el trabajo lo pida, por ejemplo a tallas de camiseta para una primera pasada rápida por un backlog."
@@ -17,7 +17,7 @@ questions:
     answer: "Sí, la sala admite valores personalizados. Mantén la lista corta y asegúrate de que todos sepan qué significan el valor más pequeño y el más grande."
 ---
 
-¿Con qué baraja debería estimar tu equipo? Usa Fibonacci hasta que tengas un motivo para cambiar. Usa las tallas de camiseta cuando necesites una pasada rápida y aproximada por trabajo que nadie ha dimensionado, y pasa a los números en las historias que vayas a comprometer.
+¿Con qué baraja debería estimar tu equipo? Usa [Fibonacci](/glossary/fibonacci-sequence) hasta que tengas un motivo para cambiar. Usa las [tallas de camiseta](/glossary/t-shirt-sizing) cuando necesites una pasada rápida y aproximada por trabajo que nadie ha dimensionado, y pasa a los números en las historias que vayas a comprometer.
 
 ## Las barajas de la sala
 
@@ -43,7 +43,7 @@ Tres cosas valen para todas:
 
 **Fibonacci modificada.** Mountain Goat Software describe una baraja típica como 0, 1, 2, 3, 5, 8, 13, 20, 40 y 100 ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)). A partir del 13 los valores se redondean: un equipo que juega 21 presume de más precisión de la que tiene una estimación de un elemento tan grande ([Wikipedia](https://en.wikipedia.org/wiki/Planning_poker)). Úsala cuando la sesión incluya elementos grandes.
 
-**Tallas de camiseta.** TeamRetro lo dice sin rodeos: las tallas de camiseta son para dar forma e ir rápido, no para comprometer un sprint ([TeamRetro](https://www.teamretro.com/guides/agile-estimation-guide/t-shirt-sizing/)). Recurre a ellas cuando el trabajo sea temprano y vago: un backlog que nadie ha dimensionado, un roadmap, una primera pasada para localizar lo que es claramente demasiado grande. Acuerda antes una referencia pequeña y una grande, o las tallas se desviarán. TeamRetro señala además que las tallas no se suman (una S más una M no es una L), así que no dan velocidad, y los puntos de historia sí. Vuelve a estimar con números las historias cercanas.
+**Tallas de camiseta.** TeamRetro lo dice sin rodeos: las tallas de camiseta son para dar forma e ir rápido, no para comprometer un sprint ([TeamRetro](https://www.teamretro.com/guides/agile-estimation-guide/t-shirt-sizing/)). Recurre a ellas cuando el trabajo sea temprano y vago: un backlog que nadie ha dimensionado, un roadmap, una primera pasada para localizar lo que es claramente demasiado grande. Acuerda antes una referencia pequeña y una grande, o las tallas se desviarán. TeamRetro señala además que las tallas no se suman (una S más una M no es una L), así que no dan [velocidad](/glossary/velocity), y los puntos de historia sí. Vuelve a estimar con números las historias cercanas.
 
 **Potencias de dos.** Wikipedia menciona, junto a Fibonacci, barajas con una razón fija entre valores, como 1, 2, 4, 8 ([Wikipedia](https://en.wikipedia.org/wiki/Planning_poker)). Tienen huecos igual de amplios y una subida más empinada. La misma página defiende Fibonacci frente a duplicar sin más, así que elige potencias de dos por una razón que tu equipo pueda explicar.
 

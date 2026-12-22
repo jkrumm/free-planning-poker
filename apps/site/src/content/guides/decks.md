@@ -18,7 +18,7 @@ questions:
     answer: "Yes, the room supports custom values. Keep the list short and make sure everyone can say what the smallest and the largest value stand for."
 ---
 
-Which deck should your team estimate with? Use Fibonacci until you have a reason to change. Use T-shirt sizes for a rough pass over work nobody has sized, and switch to numbers for the stories you are about to commit to.
+Which deck should your team estimate with? Use [Fibonacci](/glossary/fibonacci-sequence) until you have a reason to change. Use [T-shirt sizes](/glossary/t-shirt-sizing) for a rough pass over work nobody has sized, and switch to numbers for the stories you are about to commit to.
 
 ## The decks in the room
 
@@ -38,7 +38,7 @@ Every deck has a `?` card and a break card. Every card also carries a number, an
 
 **Modified Fibonacci.** A typical version reads 0, 1, 2, 3, 5, 8, 13, 20, 40 and 100 ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)). Past 13 the values are rounded, because a large story cannot be estimated that precisely ([Wikipedia](https://en.wikipedia.org/wiki/Planning_poker)). Use it when large stories are part of the session.
 
-**T-shirt sizes.** They are for shape and speed, not for sprint commitment ([TeamRetro](https://www.teamretro.com/guides/agile-estimation-guide/t-shirt-sizing/)). Reach for them for an unsized backlog, a roadmap or a first pass for stories that are clearly too big. Agree on a small and a large reference first. Sizes do not add up, so re-estimate near-term stories with numbers if you want velocity.
+**T-shirt sizes.** They are for shape and speed, not for sprint commitment ([TeamRetro](https://www.teamretro.com/guides/agile-estimation-guide/t-shirt-sizing/)). Reach for them for an unsized backlog, a roadmap or a first pass for stories that are clearly too big. Agree on a small and a large reference first. Sizes do not add up, so re-estimate near-term stories with numbers if you want [velocity](/glossary/velocity).
 
 **Powers of two.** Wikipedia lists decks such as 1, 2, 4, 8 next to Fibonacci ([Wikipedia](https://en.wikipedia.org/wiki/Planning_poker)). They climb faster. Choose them for a reason your team can state.
 

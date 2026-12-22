@@ -11,6 +11,8 @@ export const identity = {
   name: 'Free Planning Poker',
   alternateName: strings.siteName,
   origin: siteOrigin,
+  // The square PNG of the mark (public/, 512 px); Google asks for at least 112.
+  logo: `${siteOrigin}/icon-512.png`,
   description: about.line,
   sameAs: ['https://github.com/jkrumm/free-planning-poker'],
   author: 'Johannes Krumm',

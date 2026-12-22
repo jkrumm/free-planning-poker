@@ -3,7 +3,7 @@ title: "¿Estimar en puntos de historia o en horas?"
 description: "Puntos de historia para el backlog y horas para fechas fijas y trabajo facturable, sin convertir unos en otras con una tasa fija. Por qué y qué hacer."
 published: 2026-12-09
 figure: result
-updated: 2026-12-16
+updated: 2026-12-22
 questions:
   - question: "¿Se pueden convertir los puntos de historia en horas?"
     answer: "No con una tasa fija. Mountain Goat Software considera mala idea equiparar un punto a un número de horas, porque entonces la estimación depende de quién haga el trabajo. Para obtener una fecha, divide los puntos pendientes entre los puntos que el equipo termina por sprint."
@@ -15,7 +15,7 @@ questions:
     answer: "Sí. Define una baraja personalizada con los valores en horas de tu equipo. Cada carta es un número o un nombre corto con su número, como 1d=8."
 ---
 
-¿Debe tu equipo estimar en puntos de historia o en horas? Dimensiona el backlog y planifica los sprints en puntos de historia. Usa horas cuando de la respuesta dependan dinero o una fecha: un ticket facturable, un presupuesto cerrado, un lanzamiento. No conviertas unos en otras con una tasa fija.
+¿Debe tu equipo estimar en [puntos de historia](/glossary/story-points) o en horas? Dimensiona el backlog y planifica los sprints en puntos de historia. Usa horas cuando de la respuesta dependan dinero o una fecha: un ticket facturable, un presupuesto cerrado, un lanzamiento. No conviertas unos en otras con una tasa fija.
 
 ## La diferencia
 
@@ -23,8 +23,8 @@ questions:
 |-|-|-|
 | La pregunta | ¿Qué tamaño tiene frente a aquello? | ¿Cuánto tardará? |
 | Depende de | La escala compartida del equipo | La persona que hace el trabajo |
-| Reuniones e interrupciones | La velocidad las absorbe con el tiempo | A menudo se olvidan |
-| Encaja en | Planificación del sprint y orden del backlog | Plazos fijos, presupuestos, trabajo facturable |
+| Reuniones e interrupciones | La [velocidad](/glossary/velocity) las absorbe con el tiempo | A menudo se olvidan |
+| Encaja en | [Planificación del sprint](/glossary/sprint-planning) y orden del backlog | Plazos fijos, presupuestos, trabajo facturable |
 
 La tabla sigue [la comparación de Atlassian](https://www.atlassian.com/agile/project-management/estimation).
 

@@ -3,7 +3,7 @@ title: "Story Points schätzen oder in Stunden? Aufwandsschätzung"
 description: "Backlog in Storypoints schätzen, Termine und Abrechnung in Stunden, nie mit festem Faktor umrechnen. Warum, und was du stattdessen tust."
 published: 2026-12-09
 figure: result
-updated: 2026-12-16
+updated: 2026-12-22
 draft: false
 questions:
   - question: Lassen sich Storypoints in Stunden umrechnen?
@@ -16,7 +16,7 @@ questions:
     answer: "Ja. Lege einen eigenen Kartensatz mit euren Stundenwerten an. Jede Karte ist eine Zahl oder ein Kurzname mit Zahl, etwa 1d=8."
 ---
 
-Storypoints oder Stunden? Schätze Backlog und Sprints in Storypoints. Nimm Stunden, wo Geld oder ein Termin dranhängt: eine abrechenbare Aufgabe, ein Festpreisangebot, ein Launch. Rechne nie mit festem Faktor um.
+[Storypoints](/glossary/story-points) oder Stunden? Schätze Backlog und Sprints in Storypoints. Nimm Stunden, wo Geld oder ein Termin dranhängt: eine abrechenbare Aufgabe, ein Festpreisangebot, ein Launch. Rechne nie mit festem Faktor um.
 
 ## Der Unterschied
 
@@ -24,8 +24,8 @@ Storypoints oder Stunden? Schätze Backlog und Sprints in Storypoints. Nimm Stun
 |-|-|-|
 | Die Frage | Wie groß ist das im Vergleich zu dem? | Wie lange dauert das? |
 | Hängt ab von | Der gemeinsamen Skala des Teams | Der Person, die die Arbeit macht |
-| Meetings und Unterbrechungen | Gehen mit der Zeit in die Velocity ein | Fehlen oft |
-| Passt zu | Sprint Planning und Backlog-Reihenfolge | Festen Terminen, Budgets, abrechenbarer Arbeit |
+| Meetings und Unterbrechungen | Gehen mit der Zeit in die [Velocity](/glossary/velocity) ein | Fehlen oft |
+| Passt zu | [Sprint Planning](/glossary/sprint-planning) und Backlog-Reihenfolge | Festen Terminen, Budgets, abrechenbarer Arbeit |
 
 Nach dem [Vergleich von Atlassian](https://www.atlassian.com/agile/project-management/estimation).
 

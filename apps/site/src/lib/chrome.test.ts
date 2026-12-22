@@ -9,7 +9,7 @@ import { chromeZh } from '../strings.landing.zh.ts'
 import { builtWithParts, footerGroups, headerLinks } from './chrome.ts'
 import type { PageIndex } from './translations.ts'
 
-const none = { blog: false, docs: false, vs: false }
+const none = { blog: false, docs: false, glossary: false, vs: false }
 const items = (visible: typeof none) =>
   headerLinks(visible, '/').map((item) => ('href' in item ? item.href : ''))
 const current = (path: string) =>
@@ -43,13 +43,13 @@ test('the footer always links the legal pages, the repository and the licence', 
   )
 })
 
-test('the blog, the docs and the comparisons are linked only while the build shows one', () => {
+test('the blog, the docs, the glossary and the comparisons are linked only while the build shows one', () => {
   const hidden = hrefs(footerGroups(none, ''))
-  for (const href of ['/blog', '/docs', '/vs']) expect(hidden).not.toContain(href)
-  const shown = hrefs(footerGroups({ blog: true, docs: true, vs: true }, ''))
-  for (const href of ['/blog', '/docs', '/vs']) expect(shown).toContain(href)
+  for (const href of ['/blog', '/docs', '/glossary', '/vs']) expect(hidden).not.toContain(href)
+  const shown = hrefs(footerGroups({ blog: true, docs: true, glossary: true, vs: true }, ''))
+  for (const href of ['/blog', '/docs', '/glossary', '/vs']) expect(shown).toContain(href)
   expect(items(none)).toEqual(['/guide', '/analytics', '/roadmap'])
-  expect(items({ blog: true, docs: true, vs: false })).toEqual([
+  expect(items({ blog: true, docs: true, glossary: true, vs: false })).toEqual([
     '/guide',
     '/docs',
     '/analytics',
@@ -66,7 +66,9 @@ test('how it is built is in the footer beside About, and not in the header', () 
     '/about',
     '/how-it-is-built',
   ])
-  expect(items({ blog: true, docs: true, vs: true })).not.toContain('/how-it-is-built')
+  expect(items({ blog: true, docs: true, glossary: true, vs: true })).not.toContain(
+    '/how-it-is-built',
+  )
 })
 
 test('the header marks the page the reader is on, and a page below it', () => {

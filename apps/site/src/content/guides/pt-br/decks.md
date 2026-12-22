@@ -3,7 +3,7 @@ title: Qual baralho de Planning Poker o time deve usar?
 description: "Fibonacci, Fibonacci modificada, tamanhos de camiseta, potências de dois ou cartas próprias: quando usar cada baralho no Free Planning Poker."
 published: 2026-11-22
 figure: result
-updated: 2026-12-16
+updated: 2026-12-22
 questions:
   - question: Com qual baralho um time novo deve começar?
     answer: "Fibonacci, o padrão da sala. Troque de baralho quando o trabalho pedir, por exemplo para tamanhos de camiseta em uma primeira passada pelo backlog."
@@ -17,7 +17,7 @@ questions:
     answer: "Sim, a sala aceita valores personalizados. Mantenha a lista curta e garanta que todos saibam dizer o que o menor e o maior valor representam."
 ---
 
-Com qual baralho o time deve estimar? Use Fibonacci até ter um motivo para mudar. Use tamanhos de camiseta quando precisar de uma passada rápida e aproximada em um trabalho que ninguém dimensionou, e passe para números nas histórias com que vocês vão se comprometer.
+Com qual baralho o time deve estimar? Use [Fibonacci](/glossary/fibonacci-sequence) até ter um motivo para mudar. Use [tamanhos de camiseta](/glossary/t-shirt-sizing) quando precisar de uma passada rápida e aproximada em um trabalho que ninguém dimensionou, e passe para números nas histórias com que vocês vão se comprometer.
 
 ## Os baralhos da sala
 
@@ -43,7 +43,7 @@ Três fatos sobre todos eles:
 
 **Fibonacci modificada.** A Mountain Goat Software descreve um baralho típico como 0, 1, 2, 3, 5, 8, 13, 20, 40 e 100 ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)). Depois do 13, os valores são arredondados: um time que joga 21 alega mais precisão do que a estimativa de um item tão grande tem ([Wikipedia](https://en.wikipedia.org/wiki/Planning_poker)). Use quando houver itens grandes na sessão.
 
-**Tamanhos de camiseta.** A TeamRetro é direta: o T-shirt sizing serve para dar forma e ganhar velocidade, não para o compromisso da sprint ([TeamRetro](https://www.teamretro.com/guides/agile-estimation-guide/t-shirt-sizing/)). Recorra a ele quando o trabalho ainda é cru: um backlog que ninguém dimensionou, um roadmap, uma primeira triagem para achar os itens claramente grandes demais. Combinem antes um item pequeno e um grande de referência, ou os tamanhos se deslocam com o tempo. A TeamRetro também lembra que tamanhos não se somam (um P mais um M não dá um G), então não geram velocidade, como os story points geram. Reestime com números as histórias de curto prazo.
+**Tamanhos de camiseta.** A TeamRetro é direta: o T-shirt sizing serve para dar forma e ganhar velocidade, não para o compromisso da sprint ([TeamRetro](https://www.teamretro.com/guides/agile-estimation-guide/t-shirt-sizing/)). Recorra a ele quando o trabalho ainda é cru: um backlog que ninguém dimensionou, um roadmap, uma primeira triagem para achar os itens claramente grandes demais. Combinem antes um item pequeno e um grande de referência, ou os tamanhos se deslocam com o tempo. A TeamRetro também lembra que tamanhos não se somam (um P mais um M não dá um G), então não geram [velocidade](/glossary/velocity), como os story points geram. Reestime com números as histórias de curto prazo.
 
 **Potências de dois.** A Wikipedia lista, ao lado da Fibonacci, baralhos com uma razão fixa entre os valores, como 1, 2, 4, 8 ([Wikipedia](https://en.wikipedia.org/wiki/Planning_poker)). Têm os mesmos intervalos largos e uma subida mais íngreme. A mesma página defende a Fibonacci em vez da simples duplicação, então escolha potências de dois por um motivo que o time saiba explicar.
 
