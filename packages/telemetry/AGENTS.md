@@ -10,7 +10,9 @@ The names every telemetry signal carries, and the facades that send them. Rule `
 | `src/umami.ts` | pure: the registry of Umami's events and their properties; a property is a boolean or a closed list |
 | `src/umami-script.ts` | pure: the two script tags (the `data-before-send` hook, then the tracker from `/api/u/p.js`) that the site's base layout and the room's `vite.config.ts` both render; `beforeSend` is shipped as its own text, so it stays one self-contained function |
 | `src/facade.server.ts` | `createServerTelemetry`: spans, metrics, log records, `recordError`, `recordEvent` through the global OpenTelemetry API; the SDK is basalt-server's `startTelemetry`, called in `apps/api/src/main.ts` |
-| `src/facade.browser.ts` | `track(event, data)` for `window.umami`; `createBrowserTelemetry`: `recordError` and connection state as OTLP logs to `/api/otel` (row `v9-room-errors`), a small exporter in place of the OpenTelemetry web SDK (13.8 kB gzip) |
+| `src/facade.browser.ts` | `track(event, data)` for `window.umami` |
+| `src/facade.reporter.ts` | `createBrowserTelemetry`: `recordError` and connection state as OTLP logs to `/api/otel`, a small exporter in place of the OpenTelemetry web SDK (13.8 kB gzip); `reportGlobal` for the two global error events. A file of its own, so a page that only counts loads none of it |
+| `src/page.ts` | pure: the closed values a record says about its page: route pattern, build, browser family. A new page kind of the site is added here (`apps/site/test/routes.site.test.ts`) |
 | `src/otlp.ts`, `src/scrub.ts` | pure: the browser's wire format, which the API reads with `BROWSER_ATTRS` and length caps; a browser error's type and frames without origin, query, fragment or slug |
 
 ## Rules that are easy to miss
@@ -22,4 +24,4 @@ The names every telemetry signal carries, and the facades that send them. Rule `
 - **A metric label comes from `METRIC_LABELS`**: the SDK view that `startTelemetry` builds from `metricLabels` (`apps/api/src/telemetry.ts`) drops any other attribute before export; the content test checks the label keys of the metrics its scenario records. A room is its numeric id and a seat its index, on spans only, never on a metric.
 - **A test reads telemetry through basalt-server's `recordingTelemetry`**, started before the facade is created: an instrument made earlier stays silent.
 - **The content test is `apps/api/test/telemetry/content.test.ts`**: it plays a round with markers as names, slug, votes, topic, key, code and device id and fails on any in an export. Extend its markers when a new kind of user input reaches the runtime. The browser's counterpart is the block "what the browser reports" of `apps/room/src/features/errors/errors.test.tsx`.
-- **A new browser attribute** goes into `BROWSER_ATTRS` too, or `/api/otel` drops it. A record's trace id is the one field besides them: the log record's own `traceId`, validated in `readLogs`.
+- **A new browser attribute** goes into `BROWSER_ATTRS` too, or `/api/otel` drops it. A record's trace id is the one field besides them: the log record's own `traceId`, validated in `readLogs`. An attribute with a closed set of values is checked there too (`CLOSED` in `otlp.ts`).

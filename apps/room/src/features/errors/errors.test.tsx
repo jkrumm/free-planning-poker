@@ -304,6 +304,11 @@ describe('what the browser reports (docs/v9/ARCHITECTURE.md, Measurement; invari
         'unhandledrejection',
       ])
       expect(JSON.stringify(all)).toContain('/room/:slug:1:2')
+      for (const record of all)
+        expect(record.attributes).toMatchObject({
+          [ATTR.ROUTE]: '/room/:slug',
+          [ATTR.BUILD]: '0123abc',
+        })
       const sent = [...ann.sent, ...ben.sent].join('\n')
       expect(Object.values(MARK).filter((marker) => sent.includes(marker))).toEqual([])
       await ann.unmount()

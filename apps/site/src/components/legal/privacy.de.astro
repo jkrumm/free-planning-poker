@@ -156,10 +156,12 @@ const href = (path: string) => localizedHref('de', path, target)
       funktioniert ohne das genauso.
     </p>
     <p>
-      <strong>Fehlerberichte.</strong> Die Raum-App meldet unbehandelte Fehler und Änderungen der Raumverbindung (etwa
-      ein erneutes Verbinden) an unseren eigenen Server, mit einer zufälligen Sitzungs-ID, die für {f.errorSession.de} im
-      Arbeitsspeicher liegt. Sie enthalten keine Stimme, keinen Anzeigenamen, keinen Raumnamen, keinen Themen-Titel,
-      keinen Tracker-Schlüssel und kein Passwort. Es gibt keine Bildschirmaufzeichnung. Sie werden nach {f.errorReportRetention.de} gelöscht.
+      <strong>Fehlerberichte.</strong> Die Raum-App meldet unbehandelte Fehler und Änderungen der Raumverbindung (etwa ein erneutes Verbinden) an
+      unseren eigenen Server, und diese Seiten melden dort ihre Skriptfehler. Jeder Bericht nennt die Art der Seite
+      (eine Raumseite oder den Leitfaden, nie ihre Adresse), die Familie und Hauptversion deines Browsers, den Stand
+      der App, den dein Tab ausführt, und eine zufällige Sitzungs-ID, die für {f.errorSession.de} im Arbeitsspeicher
+      liegt. Ein Bericht enthält keine Stimme, keinen Anzeigenamen, keinen Raumnamen, keinen Themen-Titel, keinen
+      Tracker-Schlüssel und kein Passwort. Es gibt keine Bildschirmaufzeichnung. Die Berichte werden nach {f.errorReportRetention.de} gelöscht.
     </p>
   </section>
 

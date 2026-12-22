@@ -4,6 +4,7 @@ import { buttonVariants } from 'basalt-ui/ui/button'
 import { Prose, SiteFooter, SiteHeader, ThemeSwitch } from 'basalt-ui/static'
 import BasaltFonts from 'basalt-ui/astro/BasaltFonts.astro'
 import SiteHead from 'basalt-ui/astro/SiteHead.astro'
+import ErrorCapture from '../components/error-capture.astro'
 import RoomLanguage from '../components/room-language.astro'
 import BreadcrumbList from '../components/schema/breadcrumb-list.astro'
 import Organization from '../components/schema/organization.astro'
@@ -34,6 +35,8 @@ interface Props {
   landing?: boolean
   /** A page with its own frame: an article (basalt-ui's SiteArticle), an index of cards (components/index-frame.astro), the documentation index or the analytics dashboard brings its own width, gutters and prose, as the landing blocks do. */
   article?: boolean
+  /** The page renders components/article-frame.astro, whose script listens for errors already. */
+  framed?: boolean
   /** The page's language; without one, the language of its path. */
   locale?: LandingLocale
   /** The words of the header, the footer and the head; without them, the frame words of the language (a landing page passes its own). */
@@ -41,7 +44,7 @@ interface Props {
 }
 
 const path = canonicalPath(Astro.url.pathname)
-const { title, description, draft = false, noindex = false, landing = false, article = false, locale = localeOfPath(path), chrome = frameWords(locale) } = Astro.props
+const { title, description, draft = false, noindex = false, landing = false, article = false, framed = false, locale = localeOfPath(path), chrome = frameWords(locale) } = Astro.props
 const language = landingLanguage(locale)
 // The page's subject comes first and the name last, left out where the title holds it already (test/seo.ts).
 const suffix = /free[ -]planning[ -]poker/i.test(title ?? '') ? '' : frameWords(locale).titleSuffix
@@ -153,8 +156,7 @@ for (const e of document.querySelectorAll('[data-astro-source-file]')) {
       </p>
       <p><a href="#top">{chrome.backToTop}</a></p>
     </SiteFooter>
-    {locale !== 'en' && <RoomLanguage />}
-    {import.meta.env.DEV && <script is:inline set:html={sourceMirror} />}
+    {locale !== 'en' && <RoomLanguage />}{!framed && <ErrorCapture />}    {import.meta.env.DEV && <script is:inline set:html={sourceMirror} />}
     {import.meta.env.DEV && <script is:inline src="/marks/toolbar.js" data-repo="free-planning-poker"></script>}
   </body>
 </html>

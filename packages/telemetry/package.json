@@ -9,6 +9,8 @@
     "./umami": "./src/umami.ts",
     "./umami-script": "./src/umami-script.ts",
     "./browser": "./src/facade.browser.ts",
+    "./reporter": "./src/facade.reporter.ts",
+    "./page": "./src/page.ts",
     "./server": "./src/facade.server.ts"
   },
   "dependencies": {

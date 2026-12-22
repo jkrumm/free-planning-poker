@@ -20,10 +20,16 @@ describe('the route pattern of a path', () => {
     expect(isRoute(route)).toBe(true)
   })
 
-  test.each(['/room/zq7-slug', '/blog/zq7-post', '/:lang/zq7', '/docs/:page/zq7', 'zq7'])(
-    'the API keeps no path: %s',
-    (value) => expect(isRoute(value)).toBe(false),
-  )
+  test.each([
+    '/room/zq7-slug',
+    '/blog/zq7-post',
+    '/:lang/zq7',
+    '/docs/:page/zq7',
+    'zq7',
+    'zq7-slug/guide',
+    'zq7-slug/blog/:page',
+    '/:langzq7/guide',
+  ])('the API keeps no path: %s', (value) => expect(isRoute(value)).toBe(false))
 })
 
 test('a build is a short commit hash', () => {
@@ -34,11 +40,11 @@ test('a build is a short commit hash', () => {
 const UA = 'Mozilla/5.0 (X) AppleWebKit/537.36 (KHTML, like Gecko)'
 
 test.each([
-  [`${UA} Chrome/141.0.0.0 Safari/537.36`, 'chrome', 141],
-  [`${UA} HeadlessChrome/141.0.0.0 Safari/537.36`, 'chrome', 141],
-  [`${UA} Chrome/141.0.0.0 Safari/537.36 Edg/141.0.0.0`, 'edge', 141],
-  [`${UA} Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0`, 'opera', 115],
-  [`${UA} SamsungBrowser/28.0 Chrome/130.0.0.0 Mobile Safari/537.36`, 'samsung', 28],
+  [`${UA} Chrome/141.0 Safari/537.36`, 'chrome', 141],
+  [`${UA} HeadlessChrome/141.0 Safari/537.36`, 'chrome', 141],
+  [`${UA} Chrome/141.0 Safari/537.36 Edg/141.0`, 'edge', 141],
+  [`${UA} Chrome/130.0 Safari/537.36 OPR/115.0`, 'opera', 115],
+  [`${UA} SamsungBrowser/28.0 Chrome/130.0 Mobile Safari/537.36`, 'samsung', 28],
   [`${UA} CriOS/141.0.1 Mobile/15E148 Safari/604.1`, 'chrome', 141],
   [`${UA} Version/18.5 Mobile/15E148 Safari/604.1`, 'safari', 18],
   ['Mozilla/5.0 (X; rv:145.0) Gecko/20100101 Firefox/145.0', 'firefox', 145],

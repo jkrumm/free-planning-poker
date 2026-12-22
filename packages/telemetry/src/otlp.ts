@@ -3,7 +3,8 @@
  * The route is public, so what it forwards is rebuilt from what `readLogs` returns: the attributes of
  * `BROWSER_ATTRS` only, every string cut to its limit, and a resource of the server's own.
  */
-import { ATTR, type AttrKey, type Severity } from './names.ts'
+import { ATTR, RESOURCE, SERVICE, type AttrKey, type Severity } from './names.ts'
+import { isBuild, isRoute } from './page.ts'
 
 export type LogValue = string | number | boolean
 
@@ -15,6 +16,8 @@ export type BrowserRecord = {
   readonly attributes: Partial<Record<AttrKey, LogValue>>
   /** The trace the record belongs to, the log record's own `traceId`: 32 lowercase hex characters. */
   readonly traceId?: string | undefined
+  /** The app the sender named, read back by `readLogs`: the room or the site. */
+  readonly service?: typeof SERVICE.room | typeof SERVICE.site | undefined
 }
 
 /** What a browser record may carry: no room name, no slug and no free-text key (invariant 11). */
@@ -30,7 +33,15 @@ export const BROWSER_ATTRS: readonly AttrKey[] = [
   ATTR.CONNECTION_TO,
   ATTR.CLOSE_CODE,
   ATTR.SEAT_INDEX,
+  ATTR.ROUTE,
+  ATTR.BUILD,
 ]
+
+/** The attributes with a closed set of values: anything else under these keys is dropped. */
+const CLOSED: Partial<Record<AttrKey, (value: string) => boolean>> = {
+  [ATTR.ROUTE]: isRoute,
+  [ATTR.BUILD]: isBuild,
+}
 
 export const LOG_LIMITS = {
   /** The largest request the route reads. */
@@ -110,6 +121,16 @@ function attributeOf(key: AttrKey, value: unknown): LogValue | undefined {
 /** A W3C trace id; all zeros names no trace. The route is public, so this is the whole validation. */
 const TRACE_ID = /^(?!0{32})[0-9a-f]{32}$/
 
+/** The service a resource of the request names: the site, or else the room. */
+function serviceOf(resource: Raw): BrowserRecord['service'] {
+  const named = isRaw(resource['resource']) ? listOf(resource['resource']['attributes']) : []
+  const site = named.some(
+    ({ key, value }) =>
+      key === RESOURCE.SERVICE_NAME && isRaw(value) && value['stringValue'] === SERVICE.site,
+  )
+  return site ? SERVICE.site : SERVICE.room
+}
+
 function recordOf(raw: Raw, now: number): BrowserRecord | undefined {
   const body = isRaw(raw['body']) ? raw['body']['stringValue'] : undefined
   if (typeof body !== 'string') return undefined
@@ -118,7 +139,7 @@ function recordOf(raw: Raw, now: number): BrowserRecord | undefined {
     const known = BROWSER_ATTRS.find((name) => name === key)
     if (known === undefined) continue
     const read = attributeOf(known, value)
-    if (read !== undefined) attributes[known] = read
+    if (read !== undefined && (CLOSED[known]?.(String(read)) ?? true)) attributes[known] = read
   }
   const traceId = raw['traceId']
   const nanos = raw['timeUnixNano']
@@ -143,9 +164,16 @@ export function readLogs(text: string, now: number): BrowserRecord[] | undefined
   }
   if (!isRaw(input)) return undefined
   const records = listOf(input['resourceLogs'])
-    .flatMap((resource) => listOf(resource['scopeLogs']))
-    .flatMap((scope) => listOf(scope['logRecords']))
+    .flatMap((resource) => {
+      const service = serviceOf(resource)
+      return listOf(resource['scopeLogs'])
+        .flatMap((scope) => listOf(scope['logRecords']))
+        .map((raw) => ({ raw, service }))
+    })
     .slice(0, LOG_LIMITS.records)
-    .flatMap((raw) => recordOf(raw, now) ?? [])
+    .flatMap(({ raw, service }) => {
+      const record = recordOf(raw, now)
+      return record === undefined ? [] : [{ ...record, service }]
+    })
   return records.length === 0 ? undefined : records
 }

@@ -1,6 +1,6 @@
 import type { ClientPorts, LocalStore, RoomClient, RoomClientOptions } from '@fpp/room-client'
 import type { Language } from '@fpp/i18n'
-import type { BrowserTelemetry } from '@fpp/telemetry/browser'
+import type { BrowserTelemetry } from '@fpp/telemetry/reporter'
 import { createContext, useContext } from 'react'
 
 /** What `fetch` returns of a response, as far as this app reads one. */

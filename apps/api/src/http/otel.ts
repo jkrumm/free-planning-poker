@@ -1,5 +1,5 @@
 /**
- * `POST /api/otel`: the room's browser telemetry as OTLP/HTTP JSON logs (docs/v9/ARCHITECTURE.md, Measurement). The
+ * `POST /api/otel`: the browser telemetry of the room and the site as OTLP/HTTP JSON logs (docs/v9/ARCHITECTURE.md, Measurement). The
  * body is read here, up to its limit, and only what `readLogs` understands goes on. What happens to it lives behind
  * `BrowserLogsApi`, which the composition root implements. A body is never logged.
  */
@@ -11,7 +11,7 @@ export type BrowserLogsApi = {
   /** Seconds until the client may send again, or undefined and the request is counted. */
   readonly take: (client: string | null) => number | undefined
   readonly now: () => number
-  readonly forward: (records: readonly BrowserRecord[]) => Promise<void>
+  readonly forward: (records: readonly BrowserRecord[], userAgent: string) => Promise<void>
 }
 
 type Deps = {
@@ -37,7 +37,7 @@ export function otelRoutes({ api, origins, client }: Deps) {
       if (body.byteLength > LOG_LIMITS.bytes) return status(413, { error: 'too_large' as const })
       const records = readLogs(new TextDecoder().decode(body), api.now())
       if (records === undefined) return status(400, { error: 'invalid_body' as const })
-      await api.forward(records)
+      await api.forward(records, request.headers.get('user-agent') ?? '')
       return new Response(null, { status: 204 })
     },
   )

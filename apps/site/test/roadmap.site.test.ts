@@ -79,6 +79,7 @@ describe.each(realOutputs)('roadmap, build %s', (output) => {
         (found) =>
           !found.includes('var d=document') &&
           !isSearchIsland(found) &&
+          !found.includes('/_astro/error-capture.') &&
           !found.includes(BEFORE_SEND_GLOBAL) &&
           !found.includes(UMAMI_SCRIPT_SRC),
       ),

@@ -41,6 +41,11 @@ export const ATTR = {
   ACTION: 'fpp.action',
   SEVERITY: 'fpp.severity',
   EVENT_NAME: 'event.name',
+  /** A browser record's page: the route pattern, the tab's build, and the browser the API read (page.ts). */
+  ROUTE: 'fpp.route',
+  BUILD: 'fpp.build',
+  BROWSER_FAMILY: 'fpp.browser.family',
+  BROWSER_MAJOR: 'fpp.browser.major',
   /** What the day just closed brought, as counts: `fpp.day.closed` and `fpp.day.low`. */
   DAY_ROOMS: 'fpp.day.rooms',
   DAY_ROUNDS: 'fpp.day.rounds',

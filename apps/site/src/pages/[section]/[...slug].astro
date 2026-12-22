@@ -68,7 +68,7 @@ const readBody = [entry?.body ?? '', ...(vs?.facts.flatMap((fact) => [fact.claim
 
 {
   entry && rendered ? (
-    <Base title={entry.data.title} description={entry.data.description} draft={entry.data.draft} locale={locale} article>
+    <Base title={entry.data.title} description={entry.data.description} draft={entry.data.draft} locale={locale} article framed>
       <Article
         slot="structured-data"
         headline={entry.data.title}
