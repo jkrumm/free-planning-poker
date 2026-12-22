@@ -82,7 +82,7 @@ describe('real content', () => {
   const publishedPosts = betaPosts
   const draftPosts: string[] = []
 
-  test('production has the published posts, their index entries and feed items, and no draft', async () => {
+  test('production has exactly the published posts, in its index and its feed', async () => {
     const root = outputRoot('production')
     const files = await listFiles(root)
     expect(files).toContain('blog.html')
