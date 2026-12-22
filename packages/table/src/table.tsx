@@ -41,12 +41,12 @@ import type { TableMessages, TableProps } from './contract.ts'
 import { Back, Face, cardVars } from './card.tsx'
 import { Celebration } from './celebration.tsx'
 import { useFeel } from './feel.ts'
-import { useHandKeys } from './hand-keys.ts'
 import { dockRow, handCountsOf, layoutOf, playfulOf, type Point, type TextStep } from './layout.ts'
 import { useMarks, type Marks } from './memory.ts'
 import { DELAY, lineAt, motionVars, type Vars } from './motion.ts'
 import { Plain } from './plain.tsx'
 import { joinNames, resultOf, type PanelProps, type Pokes } from './result.ts'
+import { useRovingKeys } from './roving-keys.ts'
 import styles from './table.module.css'
 
 /** A name is measured in what a person sees as one letter. */
@@ -484,10 +484,11 @@ function Felt(
   const { ring, orderOf, watchers } = seating(view)
   const hand: readonly Card[] = [...round.deck.cards, ...SPECIAL_CARDS]
   const handShown = !revealed && me?.role === 'player'
-  const handKeys = useHandKeys(
+  const handKeys = useRovingKeys(
     hand.map((card) => card.label),
     unsent ?? mine?.label ?? null,
   )
+  const reactionKeys = useRovingKeys(messages.reactions, null)
   const format = useMemo(() => createFormat({ locale: messages.locale }), [messages.locale])
   const decideId = useId()
   const words = messages.result
@@ -1063,7 +1064,7 @@ function Felt(
   const handView =
     handShown && part !== 'felt' ? (
       // The room's end-to-end suite finds the hand and its cards by these ids (e2e/TESTIDS.md): every table carries them.
-      <fieldset className={styles.hand} aria-label={messages.hand} data-testid="deck">
+      <fieldset className={styles.hand} aria-label={messages.hand} data-testid="deck" data-roving>
         {hand.map((card, nth) => {
           const place = layout.hand.cards[nth]
           if (place === undefined) return null
@@ -1114,13 +1115,14 @@ function Felt(
     ) : null
 
   const reactions = !playful ? null : (
-    <div className={styles.reactions}>
+    <div className={styles.reactions} data-roving>
       {messages.reactions.map((emoji) => (
         <span key={emoji} className={styles.reaction}>
           <Pressable
             className="w-full"
             aria-label={messages.react({ emoji, name: null })}
             onClick={() => onIntent({ type: 'react', emoji, to: null })}
+            {...reactionKeys(emoji)}
           >
             {emoji}
           </Pressable>
