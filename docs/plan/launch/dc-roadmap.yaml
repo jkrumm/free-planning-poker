@@ -1,0 +1,17 @@
+title: "The roadmap page is short and true: plans in three groups without dates, one lead for 9.0, the newest release, and no observer seat"
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: free-planning-poker
+facts:
+  why: "/roadmap has 5,226 words: 154 pending notes about changes to a version no visitor has used, and 475 bytes of its 20 kB budget left, so any row with a note can turn CI red. It announces \"a silent observer seat\" in words that hide its purpose (support looking into a room), which contradicts what the product promises."
+  what: "apps/site/src/pages/roadmap.astro, apps/site/src/data/next.ts, apps/site/src/lib/changelog.ts, their translations, docs/v9/UX.md:187 (the observer seat), the budget test."
+  change: |-
+    1. The observer seat leaves the page and the plan; UX.md says it was dropped and why.
+    2. The ten other plans stand in three groups, Next, Later and Maybe, with one line that none has a date.
+    3. "Coming in 9.0" prints the release's lead paragraph, not the pending fragments.
+    4. The newest release shows its lead and at most twelve notes; older ones are one line with a link to GitHub.
+  acceptance: |-
+    - A site test: no "observer" on /roadmap, under 700 words, the shared page budget holds.
+    - A planted pending fragment does not change the page.
+    - `make site` passes.
+  decided: "The observer seat is dropped: this plan's, 2026-12-22. A silent seat contradicts a room where everybody sees who is there."
