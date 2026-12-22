@@ -106,7 +106,7 @@ msgstr "Die Zeit ist um"
 
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "{players, plural, one {{voted} of # voted} other {{voted} of # voted}}"
-msgstr "{players, plural, one {{voted} von # hat abgestimmt} other {{voted} von # haben abgestimmt}}"
+msgstr "{players, plural, one {{voted} von # abgestimmt} other {{voted} von # abgestimmt}}"
 
 #: ../../apps/room/src/features/round/missing-seats.tsx
 msgid "Poke {name}"

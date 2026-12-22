@@ -134,7 +134,8 @@ function Bar(props: { readonly view: View }) {
 function VoteMeter(props: { readonly voters: readonly Voter[]; readonly progress: string }) {
   const { t } = useLingui()
   return (
-    <div className="min-w-0 flex-1">
+    // Never narrower than its sentence: where the button beside it leaves too little, the button takes the next line.
+    <div className="flex-auto">
       {props.voters.length === 0 ? (
         <p data-testid="vote-meter" className="text-sm text-muted-foreground">
           {t`No players at the table`}
