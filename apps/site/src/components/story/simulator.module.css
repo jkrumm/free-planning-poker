@@ -131,9 +131,9 @@
   display: grid;
   padding: 0;
   overflow: clip;
-  border: 1px solid var(--basalt-hairline);
+  border: 1px solid color-mix(in srgb, var(--basalt-ink-faint) 45%, transparent);
   border-radius: var(--basalt-radius-chip);
-  background: transparent;
+  background: var(--basalt-inset);
 
   &:focus-visible {
     outline: 2px solid var(--basalt-ink);

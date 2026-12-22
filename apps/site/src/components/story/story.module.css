@@ -320,6 +320,9 @@
 
   /* A line from each thing to the function, and from the function to each thing it returns. */
   & ul li {
+    --card: calc(var(--basalt-space) * 5);
+    --value: var(--basalt-text-xs);
+
     display: flex;
     align-items: center;
     gap: calc(var(--basalt-space) * 2);

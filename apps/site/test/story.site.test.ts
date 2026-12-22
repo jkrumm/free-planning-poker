@@ -104,8 +104,10 @@ describe.each(allOutputs)('how it is built, build %s', (output) => {
 })
 
 test('the opening leads with the measurement, and nobody says I', () => {
-  expect(filled(words.lead)).toStartWith('In seven load tests')
-  expect(filled(words.lead)).toContain(figureText('votes'))
+  expect(words.lead).toStartWith(
+    'We replaced the server in the middle of a round and counted the votes',
+  )
+  expect(words.figures[0].figure).toBe('votes')
   expect(figures.votes.value).toBe(105_030)
   expect(JSON.stringify(words)).not.toMatch(/\bI\b/)
 })

@@ -74,6 +74,9 @@ function Picture({
           d={`M${SERVER[writer]} 0C${SERVER[writer]} 60 50 40 50 100`}
           data-wire={writes === 'refused' ? 'refused' : 'live'}
         />
+        {writes === 'refused' ? (
+          <path d={`M${SERVER.next} 0C${SERVER.next} 60 50 40 50 100`} data-wire="live" />
+        ) : null}
       </svg>
       <div className={s.record} data-refused={writes === 'refused' ? '' : undefined}>
         <b>{words.record}</b>
