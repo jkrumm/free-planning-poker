@@ -1,5 +1,8 @@
+import { deferred } from '../../shell/deferred.tsx'
 import { defineFeature } from '../../shell/feature.ts'
-import { SummaryOffer } from './offer.tsx'
+
+// A queue ends long after the first seat (scripts/budget.ts, what loads to it).
+const SummaryOffer = deferred(() => import('./offer.tsx'), 'SummaryOffer')
 
 /**
  * The session summary (docs/v9/UX.md, Flows: Ending a session): every topic with its final value, spread, rounds and

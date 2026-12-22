@@ -7,6 +7,7 @@
   "exports": {
     "./protocol": "./src/protocol.entry.ts",
     "./types": "./src/types.entry.ts",
+    "./themed-decks": "./src/themed-decks.ts",
     "./view": "./src/view.entry.ts",
     "./http": "./src/http.entry.ts",
     "./rules": "./src/rules.entry.ts",

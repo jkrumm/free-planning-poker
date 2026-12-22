@@ -1,3 +1,4 @@
+import { THEMED_DECK_IDS, THEMED_DECKS, type ThemedDeckId } from '@fpp/room-core/themed-decks'
 import {
   BUILT_IN_DECK_IDS,
   DECKS,
@@ -5,9 +6,6 @@ import {
   type Deck,
   type DeckId,
   MAX_CARDS,
-  THEMED_DECK_IDS,
-  THEMED_DECKS,
-  type ThemedDeckId,
 } from '@fpp/room-core/types'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'

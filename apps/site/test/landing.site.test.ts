@@ -7,7 +7,7 @@
 import { describe, expect, test } from 'bun:test'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { THEMED_DECK_IDS, THEMED_DECKS } from '@fpp/room-core/types'
+import { THEMED_DECK_IDS, THEMED_DECKS } from '@fpp/room-core/themed-decks'
 import { LANDING_LANGUAGES } from '../src/data/landing-languages.ts'
 import { landingStrings } from '../src/strings.landing.ts'
 import { landing } from '../src/strings.landing.en.ts'

@@ -7,7 +7,7 @@ registerDom()
 const { ADDRESS, createWorld, openSeat } = await import('../../../test/harness.tsx')
 const { press, shown } = await import('../../../test/helpers.ts')
 const { DEFAULT_PREFS } = await import('@fpp/room-client')
-const { THEMED_DECKS } = await import('@fpp/room-core/types')
+const { THEMED_DECKS } = await import('@fpp/room-core/themed-decks')
 
 beforeAll(registerDom)
 afterAll(unregisterDom)
