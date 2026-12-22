@@ -1,0 +1,261 @@
+/*
+ * The frame of a page of chapters: its opening, the bar that lists them, the chapters with their numbers, text beside its stage, and
+ * a drawn figure on a panel. /guide (guide/chapters.astro) and /how-it-is-built stand in it; what stands on a stage is each
+ * page's own. The width and the headings are the landing page's, text and stage side by side from 64 rem, the stages open on the
+ * page behind a hairline (v40). Tokens only; container queries key on <main>. A chapter named "background" takes no number.
+ */
+.guide {
+  counter-reset: chapter;
+  padding-block-end: calc(var(--basalt-space) * 24);
+}
+
+.opening,
+.chapter {
+  inline-size: 100%;
+  max-inline-size: 76rem;
+  margin-inline: auto;
+  padding-inline: calc(var(--basalt-space) * 4);
+}
+
+.opening {
+  display: grid;
+  gap: calc(var(--basalt-space) * 4);
+  padding-block: calc(var(--basalt-space) * 10) calc(var(--basalt-space) * 8);
+
+  & h1 {
+    margin: 0;
+    font-family: var(--basalt-font-sans);
+    font-size: var(--text-headline);
+    line-height: var(--basalt-text-display-lh);
+    font-weight: var(--basalt-weight-strong);
+    letter-spacing: var(--basalt-tracking-head);
+    color: var(--basalt-ink);
+  }
+
+  & > p {
+    margin: 0;
+    max-inline-size: 44rem;
+    font-size: var(--basalt-text-lg);
+    line-height: var(--basalt-text-lg-lh);
+    color: var(--basalt-ink-muted);
+  }
+}
+
+/* The chapters: a list under the title on a narrow page, one line that stays under the header where all of it fits. */
+.bar {
+  inline-size: 100%;
+  max-inline-size: 76rem;
+  margin-inline: auto;
+  padding-inline: calc(var(--basalt-space) * 4);
+
+  & ol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: calc(var(--basalt-space) * 6);
+    margin: 0;
+    padding: calc(var(--basalt-space) * 3) 0;
+    border-block: 1px solid var(--basalt-hairline);
+    list-style: none;
+    counter-reset: entry;
+  }
+
+  & li {
+    counter-increment: entry;
+  }
+
+  & a {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--basalt-space) * 1.5);
+    min-block-size: calc(var(--basalt-space) * 9);
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
+    color: var(--basalt-ink-muted);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  & li:not(:last-child) a::before {
+    content: counter(entry);
+    font-family: var(--basalt-font-mono);
+    font-size: var(--basalt-text-xs);
+    color: var(--basalt-ink-faint);
+  }
+
+  & a:hover {
+    color: var(--basalt-ink);
+  }
+}
+
+.chapter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--basalt-space) * 8);
+  padding-block-start: calc(var(--basalt-space) * 20);
+}
+
+.guide > .chapter:not(footer, [data-chapter='background']) {
+  counter-increment: chapter;
+}
+
+.title {
+  margin: 0 0 calc(var(--basalt-space) * -3);
+  font-family: var(--basalt-font-sans);
+  font-size: var(--basalt-text-display);
+  line-height: var(--basalt-text-display-lh);
+  font-weight: var(--basalt-weight-strong);
+  letter-spacing: var(--basalt-tracking-head);
+  color: var(--basalt-ink);
+  scroll-margin-block-start: calc(var(--basalt-space) * 32);
+}
+
+.chapter:not([data-chapter='background']) > .title::before {
+  content: counter(chapter) / '';
+  display: inline-block;
+  min-inline-size: calc(var(--basalt-space) * 9);
+  font-family: var(--basalt-font-mono);
+  font-weight: var(--basalt-weight-body);
+  color: var(--basalt-ink-faint);
+}
+
+.text {
+  max-inline-size: 40rem;
+
+  & > :first-child {
+    margin-block-start: 0;
+  }
+
+  & > :last-child {
+    margin-block-end: 0;
+  }
+}
+
+.unseen {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The line a chapter ends in. */
+.end {
+  max-inline-size: 48rem;
+
+  & p {
+    margin: 0;
+    font-size: var(--basalt-text-lg);
+    line-height: var(--basalt-text-lg-lh);
+    font-weight: var(--basalt-weight-medium);
+    color: var(--basalt-ink);
+  }
+}
+
+/* Text beside its stage. */
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--basalt-space) * 8);
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 6);
+  margin: 0;
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-faint);
+
+  & b {
+    font-weight: var(--basalt-weight-medium);
+    color: var(--basalt-ink-muted);
+  }
+}
+
+/* A drawn figure with its caption on one panel. */
+.chart {
+  display: grid;
+  gap: calc(var(--basalt-space) * 5);
+  margin: 0;
+  padding: calc(var(--basalt-space) * 6);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-card-face);
+}
+
+.end a {
+  color: var(--basalt-brand);
+  text-decoration-line: underline;
+  text-underline-offset: 0.2em;
+}
+
+@container (width >= 48rem) {
+  .bar ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (width >= 64rem) {
+  .opening {
+    padding-block: calc(var(--basalt-space) * 14) calc(var(--basalt-space) * 8);
+
+    & h1 {
+      font-size: var(--text-hero);
+    }
+  }
+
+  .chapter {
+    gap: calc(var(--basalt-space) * 10);
+    padding-block-start: calc(var(--basalt-space) * 28);
+  }
+
+  .bar + .chapter {
+    padding-block-start: calc(var(--basalt-space) * 12);
+  }
+
+  .pair {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: calc(var(--basalt-space) * 16);
+    align-items: start;
+  }
+}
+
+/* The whole list of chapters fits on one line: it stays under the header, and marks the chapter being read where the browser can. */
+@container (width >= 80rem) {
+  .opening {
+    position: relative;
+  }
+
+  .bar {
+    position: sticky;
+    inset-block-start: calc(var(--basalt-space) * 14);
+    z-index: var(--basalt-z-sticky);
+    max-inline-size: none;
+    padding-inline: 0;
+    border-block: 1px solid var(--basalt-hairline);
+    background: var(--basalt-canvas);
+
+    & ol {
+      display: flex;
+      justify-content: space-between;
+      gap: calc(var(--basalt-space) * 2);
+      max-inline-size: 76rem;
+      margin-inline: auto;
+      padding: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 4);
+      border: 0;
+      scroll-target-group: auto;
+    }
+
+    & a {
+      border-block: calc(var(--basalt-space) * 0.5) solid transparent;
+    }
+
+    & a:target-current {
+      border-block-end-color: var(--basalt-ink);
+      color: var(--basalt-ink);
+    }
+  }
+}
