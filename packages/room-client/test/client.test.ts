@@ -7,6 +7,7 @@ import { createRoomClient, EFFECT_TTL_MS, type ClientPorts, type RoomLookup } fr
 import { WAITS } from '../src/backoff.ts'
 import { fakeClock, fakeSockets, portsOf, signalsOf, SLUG, table, welcomeFrame } from './support.ts'
 import { memoryStorage, type MemoryStorage } from '@fpp/test-kit/storage'
+import type { Command, RoundId } from '@fpp/room-core/types'
 
 type Start = {
   readonly storage?: MemoryStorage
@@ -1101,6 +1102,118 @@ describe('commands', () => {
     expect(own()).toMatchObject({ card: '8', pending: true, unsent: false })
     t.clock.advance(2000)
     expect(own()).toMatchObject({ unsent: true })
+  })
+
+  const clearVote = (round: RoundId): Command => ({ type: 'poker.clearVote', payload: { round } })
+
+  /** A vote or clear of this tab, acknowledged and applied by the room. */
+  async function held(t: ReturnType<typeof start>, card: string) {
+    const command = vote(t.room.round().id, card)
+    const result = t.client.send(command)
+    t.sockets.last.serve({ frame: 'ack', id: t.sockets.last.commands().at(-1)!['id'] })
+    await result
+    t.room.run(0, command)
+  }
+
+  /** The line comes back and the room welcomes the seat with what it holds; returns what was sent after that. */
+  function back(t: ReturnType<typeof start>) {
+    t.clock.advance(500)
+    t.sockets.last.open()
+    t.sockets.last.serve(welcomeFrame(t.room.view(0), 2))
+    return t.sockets.last.commands()
+  }
+
+  test('a card picked and taken back while offline is never sent, and neither promise is refused', async () => {
+    const t = start()
+    t.join()
+    const round = t.room.round().id
+    t.sockets.last.end(1006)
+    const picked = t.client.send(vote(round, '8'))
+    const taken = t.client.send(clearVote(round))
+    expect(t.client.state.getSnapshot().ownVote).toBeNull()
+    expect(back(t)).toEqual([])
+    expect(await picked).toEqual({ ok: true })
+    expect(await taken).toEqual({ ok: true })
+    expect(t.client.state.getSnapshot().pending).toEqual([])
+    expect(t.client.state.getSnapshot().ownVote).toBeNull()
+  })
+
+  test('of two cards picked while offline only the last is sent', async () => {
+    const t = start()
+    t.join()
+    const round = t.room.round().id
+    t.sockets.last.end(1006)
+    const first = t.client.send(vote(round, '5'))
+    void t.client.send(vote(round, '8'))
+    expect(await first).toEqual({ ok: true })
+    expect(back(t)).toEqual([
+      expect.objectContaining({ type: 'poker.vote', payload: { round, card: '8' } }),
+    ])
+  })
+
+  test('a choice that ends at the card the room holds sends nothing', async () => {
+    const t = start()
+    t.join()
+    const round = t.room.round().id
+    await held(t, '3')
+    t.sockets.last.end(1006)
+    void t.client.send(vote(round, '8'))
+    const last = t.client.send(vote(round, '3'))
+    expect(back(t)).toEqual([])
+    expect(await last).toEqual({ ok: true })
+    expect(t.client.state.getSnapshot().ownVote).toMatchObject({ card: '3', pending: false })
+  })
+
+  test('a card the room holds is still taken back after picking another while offline', async () => {
+    const t = start()
+    t.join()
+    const round = t.room.round().id
+    await held(t, '3')
+    t.sockets.last.end(1006)
+    void t.client.send(vote(round, '8'))
+    void t.client.send(clearVote(round))
+    expect(back(t)).toEqual([expect.objectContaining({ type: 'poker.clearVote' })])
+  })
+
+  test('a clear the room has nothing for is dropped, and the lost card is not asserted again', async () => {
+    const t = start()
+    t.join()
+    const round = t.room.round().id
+    // The room's welcome lacks the acknowledged card: a snapshot older than the acknowledgement.
+    const result = t.client.send(vote(round, '3'))
+    t.sockets.last.serve({ frame: 'ack', id: t.sockets.last.commands()[0]!['id'] })
+    await result
+    t.sockets.last.end(1006)
+    void t.client.send(clearVote(round))
+    expect(back(t)).toEqual([])
+    expect(t.client.state.getSnapshot().ownVote).toBeNull()
+  })
+
+  test('a vote a socket carried is sent again with its id, and the clear after it', () => {
+    const t = start()
+    t.join()
+    const round = t.room.round().id
+    void t.client.send(vote(round, '8'))
+    const id = t.sockets.last.commands()[0]!['id']
+    t.sockets.last.end(1006)
+    void t.client.send(clearVote(round))
+    expect(back(t)).toEqual([
+      expect.objectContaining({ id, type: 'poker.vote' }),
+      expect.objectContaining({ type: 'poker.clearVote' }),
+    ])
+  })
+
+  test('a replaced card does not start the 2 s of an unsent one over', () => {
+    const t = start()
+    t.join()
+    const round = t.room.round().id
+    t.sockets.last.end(1006)
+    void t.client.send(vote(round, '3'))
+    t.clock.advance(1500)
+    void t.client.send(vote(round, '8'))
+    expect(t.client.state.getSnapshot().pending).toEqual([
+      expect.objectContaining({ sentAt: t.clock.now() - 1500 }),
+    ])
   })
 
   test('another command is refused while offline and when its connection ended before the answer', async () => {
