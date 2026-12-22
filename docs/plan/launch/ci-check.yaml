@@ -1,0 +1,15 @@
+title: "A text change is green in three minutes: check follows the lanes, the empty coverage floor goes, and a screenshot update writes only what differs"
+kind: chore
+seat: {role: lead, moveUp: true}
+prio: 50
+repo: free-planning-poker
+after: [ci-lean]
+facts:
+  why: "The check job has no lanes: one new sentence in a guide waits for Postgres, the server tests, the planted tests and the render tests, about half of 2.8 minutes. The coverage floor is 4 % of a file's lines and guards nothing, yet the unit step runs instrumented for it. 12 % of rewritten screenshots changed nothing the test can see."
+  what: ".github/workflows/ci.yml and nightly.yml, Makefile (UNIT_COVERAGE, UNIT_FLOOR), bunfig.toml, scripts/coverage-floor.ts and its test, apps/room/test/ui/playwright.config.ts and run.ts, docs/development.md."
+  change: "1. Without lane app a pull request skips Postgres, server and render tests; without packages/i18n the planted message tests. The night runs the full `make check`. 2. Coverage leaves the unit step. 3. make ui-shots-update hands the old baselines in and writes only changed ones; orphans are still deleted."
+  acceptance: |-
+    - A pull request with one changed sentence has its check job under 100 s; quote the run.
+    - `make ui-shots-update` on a clean tree changes no file.
+    - The unit step's time before and after in the pull request.
+    - `make check` passes.

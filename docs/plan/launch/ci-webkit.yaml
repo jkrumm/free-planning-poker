@@ -1,0 +1,13 @@
+title: "An iPhone's browser runs the room every night: the smoke journeys and the thumb tests in WebKit, and one picture with higher contrast"
+kind: chore
+seat: {role: lead, moveUp: true}
+repo: free-planning-poker
+after: [ci-lean]
+facts:
+  why: "Every browser test names Chromium only. An iPhone runs WebKit. No test sets prefers-contrast, where the felt's text once turned dark on green."
+  what: ".github/workflows/nightly.yml, e2e/suite/playwright.config.ts, apps/room/test/ui."
+  change: "The night runs the @smoke journeys and the thumb tests in Playwright's WebKit, and one table shot with prefers-contrast: more. What the first run finds is fixed here when it is small, else filed with a signal per finding."
+  acceptance: |-
+    - A dispatch run of the nightly workflow with WebKit is green, or lists the filed findings; quote its id.
+    - The pull request path stays Chromium only.
+    - `make check-fast` passes.

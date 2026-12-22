@@ -1,0 +1,19 @@
+title: "CI proves a change once: the closed arena leaves it, Lighthouse runs at night, the image is published only when it changed, and polish starts at once"
+kind: chore
+seat: {role: lead, moveUp: true}
+prio: 60
+repo: free-planning-poker
+facts:
+  why: "The arena closed on 2026-12-07 and still scores every change of the table (46 of 121 runs, 180 s each). The two Lighthouse jobs took 339 minutes in 30 days and were red only for planted faults. publish-image runs on every documentation commit. Polish was the last job in 50 of 87 green runs because it waits for an image it does not use."
+  what: ".github/workflows/ci.yml, nightly.yml and publish-image.yml, .github/arena.sh, .github/lanes, .github/gate.sh and gate.test.ts, e2e/polish/keyboard.e2e.ts, docs/development.md."
+  change: |-
+    1. The arena's CI job goes, with its script and lane. First every action by keyboard is covered in e2e/polish/keyboard.e2e.ts, as the arena's keyboard floor did.
+    2. lab-room and lab-site move to the nightly workflow; the size budgets stay in CI.
+    3. publish-image gets paths: the inputs of the image, plus apps/site/public/favicon.*.
+    4. Polish starts without the image job, in native mode with .github/postgres.sh; e2e keeps proving the image.
+  acceptance: |-
+    - `gate.test.ts` passes, and a skipped lane job still turns the gate red.
+    - On this pull request no arena job runs, though packages/table's lane is planted once to prove it.
+    - A planted slow page turns the nightly lab job red in a dispatch run; quote its id.
+    - `make check` passes.
+  decided: "The arena stays in the repository as a gallery; deleting it is the owner's question."

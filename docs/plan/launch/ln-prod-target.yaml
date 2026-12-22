@@ -10,6 +10,7 @@ facts:
     2. Its four routes on free-planning-poker.com (the three of bypassPatterns with no Worker, then /*) are created only when the deploy gets an explicit switch, off by default. The cutover sets it; docs/shipping.md names the command and its reverse.
     3. The production build gets the Umami website id and data-domains free-planning-poker.com from the workflow, as the beta build gets its own; the room's image accepts both hosts as its Umami domains.
     4. IndexNow stays off for production until the switch is set.
+    5. The workflow builds the site once: a preview runs only build:beta with the tracker, and master the same when scripts/ci-proven.ts names a green run of the tree, else make site first. Today the same tree is built and tested three times.
   acceptance: |-
     - An infra test proves that the stack without the switch declares no route on the apex, and with it exactly the four.
     - After the merge deploy: curl -sI https://free-planning-poker.com/ still answers from v1 (compare the server header before and after; quote both), and `make verify-next` passes.
