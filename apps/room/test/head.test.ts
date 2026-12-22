@@ -53,8 +53,11 @@ const frame = /<div id="root">([\s\S]*)<\/div>\s*<script type="module"/.exec(htm
 test('the page draws the header bar and the join card before the app, without a word', () => {
   expect(frame).toContain('class="frame-bar"')
   expect(frame).toContain('class="frame-card"')
-  expect(frame).toContain('<svg')
   expect(frame).toContain('aria-hidden="true"')
+  // Shapes are plain boxes: an SVG, an image or a canvas is a first contentful paint, and the lab's simulated LCP then
+  // counts every file that came before the first text (docs/v9/evidence/budgets.md, A frame that is no content).
+  expect(frame).not.toMatch(/<(svg|img|canvas|video|picture)\b/)
+  expect(html).not.toMatch(/\burl\(|gradient\(/)
   expect(
     frame
       .replace(/<!--[\s\S]*?-->/g, '')
