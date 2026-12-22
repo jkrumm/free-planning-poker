@@ -1,4 +1,5 @@
 ---
+import PageFrame from '../components/page-frame.astro'
 import Base from '../layouts/base.astro'
 import { inlineMarkup } from '../lib/inline-markup.ts'
 import { target } from '../lib/target.ts'
@@ -9,6 +10,16 @@ import { pageWords } from '../strings.pages.ts'
 const locale = localeOfPath(Astro.url.pathname)
 const words = pageWords(locale).selfHosting
 const html = (text: string) => inlineMarkup(text, locale, target)
+const headings = (
+  [
+    ['needs', words.needs],
+    ['start', words.start],
+    ['domain', words.domain],
+    ['update', words.update],
+    ['backup', words.backup],
+    ['not-included', words.notIncluded],
+  ] as const
+).map(([slug, { heading }]) => ({ depth: 2, slug, text: heading }))
 ---
 
 <!--
@@ -16,46 +27,55 @@ const html = (text: string) => inlineMarkup(text, locale, target)
   apps/site/scripts/page-commands.ts: change one here and the workflow runs the change. Write no braces and no opening angle
   bracket inside a block (Astro reads them).
 -->
-<Base title={words.title} description={words.description} locale={locale} draft={contentDraft(locale)}>
-  <h1>{words.heading}</h1>
-  <p set:html={html(words.intro)} />
+<Base title={words.title} description={words.description} locale={locale} draft={contentDraft(locale)} article>
+  <PageFrame title={words.heading} headings={headings}>
+    <p set:html={html(words.intro)} />
 
-  <h2 id="needs">{words.needs.heading}</h2>
-  <ul>
-    {words.needs.items.map((item) => <li set:html={html(item)} />)}
-  </ul>
+    <h2 id="needs">{words.needs.heading}</h2>
+    <ul>
+      {words.needs.items.map((item) => <li set:html={html(item)} />)}
+    </ul>
 
-  <h2 id="start">{words.start.heading}</h2>
-  <p set:html={html(words.start.intro)} />
-  <pre data-commands="start"><code>mkdir free-planning-poker
+    <h2 id="start">{words.start.heading}</h2>
+    <p set:html={html(words.start.intro)} />
+    <div data-wide>
+      <pre data-commands="start"><code>mkdir free-planning-poker
 cd free-planning-poker
 curl -fsSLO https://raw.githubusercontent.com/jkrumm/free-planning-poker/master/deploy/compose.yml
 curl -fsSL https://raw.githubusercontent.com/jkrumm/free-planning-poker/master/deploy/.env.example -o .env
 sed -i.bak "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -hex 24)|; s|^VISITOR_KEY=.*|VISITOR_KEY=$(openssl rand -hex 32)|" .env
 rm .env.bak
 docker compose up -d --wait</code></pre>
-  <p set:html={html(words.start.open)} />
-  <p set:html={html(words.start.secrets)} />
+    </div>
+    <p set:html={html(words.start.open)} />
+    <p set:html={html(words.start.secrets)} />
 
-  <h2 id="domain">{words.domain.heading}</h2>
-  <p set:html={html(words.domain.text)} />
+    <h2 id="domain">{words.domain.heading}</h2>
+    <p set:html={html(words.domain.text)} />
 
-  <h2 id="update">{words.update.heading}</h2>
-  <p set:html={html(words.update.text)} />
-  <pre data-commands="update"><code>docker compose pull
+    <h2 id="update">{words.update.heading}</h2>
+    <p set:html={html(words.update.text)} />
+    <div data-wide>
+      <pre data-commands="update"><code>docker compose pull
 docker compose up -d --wait</code></pre>
+    </div>
 
-  <h2 id="backup">{words.backup.heading}</h2>
-  <p set:html={html(words.backup.text)} />
-  <pre data-commands="backup"><code>docker compose exec -T postgres pg_dump -U fpp --clean --if-exists fpp | gzip > fpp-backup.sql.gz</code></pre>
-  <p set:html={html(words.backup.restore)} />
-  <pre data-commands="restore"><code>docker compose stop api
+    <h2 id="backup">{words.backup.heading}</h2>
+    <p set:html={html(words.backup.text)} />
+    <div data-wide>
+      <pre data-commands="backup"><code>docker compose exec -T postgres pg_dump -U fpp --clean --if-exists fpp | gzip > fpp-backup.sql.gz</code></pre>
+    </div>
+    <p set:html={html(words.backup.restore)} />
+    <div data-wide>
+      <pre data-commands="restore"><code>docker compose stop api
 gunzip -c fpp-backup.sql.gz | docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U fpp -d fpp
 docker compose up -d --wait</code></pre>
+    </div>
 
-  <h2 id="not-included">{words.notIncluded.heading}</h2>
-  <ul>
-    {words.notIncluded.items.map((item) => <li set:html={html(item)} />)}
-  </ul>
-  <p set:html={html(words.more)} />
+    <h2 id="not-included">{words.notIncluded.heading}</h2>
+    <ul>
+      {words.notIncluded.items.map((item) => <li set:html={html(item)} />)}
+    </ul>
+    <p set:html={html(words.more)} />
+  </PageFrame>
 </Base>

@@ -1,5 +1,6 @@
 ---
 import { SiteField, SiteForm, SiteSubmit } from 'basalt-ui/static'
+import PageFrame from '../components/page-frame.astro'
 import Base from '../layouts/base.astro'
 import { contactEndpoint, contactLimits as limit } from '../lib/contact.ts'
 import { inlineMarkup } from '../lib/inline-markup.ts'
@@ -12,67 +13,68 @@ const locale = localeOfPath(Astro.url.pathname)
 const words = pageWords(locale).contact
 ---
 
-<Base title={words.title} description={words.description} locale={locale} draft={contentDraft(locale)}>
-  <h1>{words.heading}</h1>
-  <p>{words.intro}</p>
-  <p>{words.contribute}</p>
-  <p>
-    <a href="https://github.com/jkrumm/free-planning-poker/issues/new" target="_blank" rel="noopener noreferrer">
-      {words.issue}
-    </a>
-  </p>
-  <div data-contact>
-    <SiteForm action={contactEndpoint}>
-      <SiteField
-        label={words.name.label}
-        name="name"
-        autoComplete="name"
-        placeholder={words.name.placeholder}
-        maxLength={limit.name.max}
-      />
-      <SiteField
-        label={words.email.label}
-        name="email"
-        type="email"
-        autoComplete="email"
-        placeholder={words.email.placeholder}
-        required
-        maxLength={limit.email.max}
-      />
-      <SiteField
-        label={words.subject.label}
-        name="subject"
-        autoComplete="off"
-        placeholder={words.subject.placeholder}
-        required
-        minLength={limit.subject.min}
-        maxLength={limit.subject.max}
-      />
-      <SiteField
-        label={words.message.label}
-        name="message"
-        type="textarea"
-        rows={6}
-        autoComplete="off"
-        placeholder={words.message.placeholder}
-        maxLength={limit.message.max}
-      />
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <SiteSubmit className="self-center disabled:opacity-50">{words.send}</SiteSubmit>
-        <p
-          role="status"
-          class="m-0 min-w-0 flex-1 basis-60 text-sm text-muted-foreground data-[state=failed]:text-bad data-[state=sent]:text-good"
-          data-contact-status
-          data-sending={words.status.sending}
-          data-sent={words.status.sent}
-          data-invalid={words.status.invalid}
-          data-busy={words.status.busy}
-          data-unavailable={words.status.unavailable}
-        >
-        </p>
-      </div>
-    </SiteForm>
-  </div>
-  <p set:html={inlineMarkup(words.privacy, locale, target)} />
-  <script src="../scripts/contact-form.ts"></script>
+<Base title={words.title} description={words.description} locale={locale} draft={contentDraft(locale)} article>
+  <PageFrame title={words.heading}>
+    <p>{words.intro}</p>
+    <p>{words.contribute}</p>
+    <p>
+      <a href="https://github.com/jkrumm/free-planning-poker/issues/new" target="_blank" rel="noopener noreferrer">
+        {words.issue}
+      </a>
+    </p>
+    <div data-contact>
+      <SiteForm action={contactEndpoint}>
+        <SiteField
+          label={words.name.label}
+          name="name"
+          autoComplete="name"
+          placeholder={words.name.placeholder}
+          maxLength={limit.name.max}
+        />
+        <SiteField
+          label={words.email.label}
+          name="email"
+          type="email"
+          autoComplete="email"
+          placeholder={words.email.placeholder}
+          required
+          maxLength={limit.email.max}
+        />
+        <SiteField
+          label={words.subject.label}
+          name="subject"
+          autoComplete="off"
+          placeholder={words.subject.placeholder}
+          required
+          minLength={limit.subject.min}
+          maxLength={limit.subject.max}
+        />
+        <SiteField
+          label={words.message.label}
+          name="message"
+          type="textarea"
+          rows={6}
+          autoComplete="off"
+          placeholder={words.message.placeholder}
+          maxLength={limit.message.max}
+        />
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <SiteSubmit className="self-center disabled:opacity-50">{words.send}</SiteSubmit>
+          <p
+            role="status"
+            class="m-0 min-w-0 flex-1 basis-60 text-sm text-muted-foreground data-[state=failed]:text-bad data-[state=sent]:text-good"
+            data-contact-status
+            data-sending={words.status.sending}
+            data-sent={words.status.sent}
+            data-invalid={words.status.invalid}
+            data-busy={words.status.busy}
+            data-unavailable={words.status.unavailable}
+          >
+          </p>
+        </div>
+      </SiteForm>
+    </div>
+    <p set:html={inlineMarkup(words.privacy, locale, target)} />
+    <script src="../scripts/contact-form.ts"></script>
+  </PageFrame>
 </Base>

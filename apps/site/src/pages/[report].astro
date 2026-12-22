@@ -3,6 +3,7 @@ import { DECKS, SPECIAL_CARDS, type BuiltInDeckId } from '@fpp/room-core/types'
 import { render } from 'astro:content'
 import { SiteDataTable } from 'basalt-ui/static'
 import type { GetStaticPaths } from 'astro'
+import PageFrame from '../components/page-frame.astro'
 import Article from '../components/schema/article.astro'
 import Dataset from '../components/schema/dataset.astro'
 import { format, percent } from '../components/stats/model.ts'
@@ -20,7 +21,7 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths
 
 const { entry } = Astro.props
-const { Content } = await render(entry)
+const { Content, headings: contentHeadings } = await render(entry)
 const { title, description, published, updated, draft } = entry.data
 const modified = modifiedOn(updated ?? published, figures.generatedOn)
 
@@ -54,13 +55,23 @@ const decks = (Object.keys(DECKS) as BuiltInDeckId[]).flatMap((deck) => {
     : [{ deck, labels, total: totalOf(cards, deck), text: statsStrings.decks[deck] ?? deck }]
 })
 
+// The h2 of the page in their order, for "On this page": four figures, the entry's own, the download.
+const headings = [
+  { depth: 2, slug: 'agreement', text: words.agreement.heading },
+  { depth: 2, slug: 'cards', text: words.cards.heading },
+  { depth: 2, slug: 'duration', text: words.duration.heading },
+  { depth: 2, slug: 'years', text: words.years.heading },
+  ...contentHeadings,
+  { depth: 2, slug: 'download', text: words.download.heading },
+]
+
 const source = (figure: Figure) => ({
   href: words.repository + figure.query,
   name: figure.query.slice(figure.query.lastIndexOf('/') + 1),
 })
 ---
 
-<Base title={title} description={description} draft={draft}>
+<Base title={title} description={description} draft={draft} article>
   <Article slot="structured-data" headline={title} description={description} published={published} updated={modified} />
   <Dataset
     slot="structured-data"
@@ -71,107 +82,108 @@ const source = (figure: Figure) => ({
     license={words.download.licenceUrl}
   />
   <article>
-    <h1>{title}</h1>
-    <p>
-      {words.period} <time datetime={figures.period.from}>{date(figures.period.from)}</time> {words.to}{' '}
-      <time datetime={figures.period.to}>{date(figures.period.to)}</time>. {words.computed}{' '}
-      <time datetime={figures.generatedOn}>{date(figures.generatedOn)}</time>.
-    </p>
+    <PageFrame title={title} headings={headings}>
+      <p>
+        {words.period} <time datetime={figures.period.from}>{date(figures.period.from)}</time> {words.to}{' '}
+        <time datetime={figures.period.to}>{date(figures.period.to)}</time>. {words.computed}{' '}
+        <time datetime={figures.generatedOn}>{date(figures.generatedOn)}</time>.
+      </p>
 
-    <h2>{words.agreement.heading}</h2>
-    <p>
-      <strong>{words.agreement.before} {share(agreed?.value, agreed?.count)} {words.agreement.after}</strong>
-    </p>
-    <p>
-      {words.agreement.measured} {count(agreed?.count)}.{' '}
-      {words.query}: <a href={source(consensus).href}>{source(consensus).name}</a>, <a href={source(byVoters).href}>{source(byVoters).name}</a>
-    </p>
-    <SiteDataTable
-      label={words.agreement.caption}
-      columns={[
-        { key: 'voters', label: words.agreement.voters },
-        { key: 'rounds', label: words.agreement.rounds, kind: 'number' },
-        { key: 'agreed', label: words.agreement.agreed, kind: 'number' },
-      ]}
-      rows={voterRows.map(({ size, cell }) => ({ voters: size, rounds: count(cell?.count), agreed: share(cell?.value, cell?.count) }))}
-    />
+      <h2 id="agreement">{words.agreement.heading}</h2>
+      <p>
+        <strong>{words.agreement.before} {share(agreed?.value, agreed?.count)} {words.agreement.after}</strong>
+      </p>
+      <p>
+        {words.agreement.measured} {count(agreed?.count)}.{' '}
+        {words.query}: <a href={source(consensus).href}>{source(consensus).name}</a>, <a href={source(byVoters).href}>{source(byVoters).name}</a>
+      </p>
+      <SiteDataTable
+        label={words.agreement.caption}
+        columns={[
+          { key: 'voters', label: words.agreement.voters },
+          { key: 'rounds', label: words.agreement.rounds, kind: 'number' },
+          { key: 'agreed', label: words.agreement.agreed, kind: 'number' },
+        ]}
+        rows={voterRows.map(({ size, cell }) => ({ voters: size, rounds: count(cell?.count), agreed: share(cell?.value, cell?.count) }))}
+      />
 
-    <h2>{words.cards.heading}</h2>
-    <p>
-      {words.query}: <a href={source(cards).href}>{source(cards).name}</a>
-    </p>
-    {
-      decks.map(({ deck, labels, total, text }) => (
-        <>
-          <h3>{text}</h3>
-          {total !== undefined && <p>{words.cards.counted} {count(total)}</p>}
-          <SiteDataTable
-            label={words.cards.caption.replace('{deck}', text)}
-            columns={[
-              { key: 'card', label: words.cards.card },
-              { key: 'votes', label: words.cards.votes, kind: 'number' },
-              { key: 'share', label: words.cards.share, kind: 'number' },
-            ]}
-            rows={labels.map((label) => ({
-              card: label,
-              votes: count(cellOf(cards, label, deck)?.count),
-              share: share(cellOf(cards, label, deck)?.count, total),
-            }))}
-          />
-        </>
-      ))
-    }
+      <h2 id="cards">{words.cards.heading}</h2>
+      <p>
+        {words.query}: <a href={source(cards).href}>{source(cards).name}</a>
+      </p>
+      {
+        decks.map(({ deck, labels, total, text }) => (
+          <>
+            <h3>{text}</h3>
+            {total !== undefined && <p>{words.cards.counted} {count(total)}</p>}
+            <SiteDataTable
+              label={words.cards.caption.replace('{deck}', text)}
+              columns={[
+                { key: 'card', label: words.cards.card },
+                { key: 'votes', label: words.cards.votes, kind: 'number' },
+                { key: 'share', label: words.cards.share, kind: 'number' },
+              ]}
+              rows={labels.map((label) => ({
+                card: label,
+                votes: count(cellOf(cards, label, deck)?.count),
+                share: share(cellOf(cards, label, deck)?.count, total),
+              }))}
+            />
+          </>
+        ))
+      }
 
-    <h2>{words.duration.heading}</h2>
-    <p>
-      <strong>{words.duration.half} {seconds(median?.value)}.</strong> {words.duration.quarters}{' '}
-      {seconds(cellOf(duration, 'p25')?.value)}, {words.duration.longest} {seconds(cellOf(duration, 'p75')?.value)}.
-    </p>
-    <p>
-      {words.duration.measured} {count(median?.count)}. {words.duration.leftOut}{' '}
-      {count(median && median.total - median.count)}. {words.query}: <a href={source(duration).href}>{source(duration).name}</a>,{' '}
-      <a href={source(bands).href}>{source(bands).name}</a>
-    </p>
-    <SiteDataTable
-      label={words.duration.caption}
-      columns={[
-        { key: 'length', label: words.duration.length },
-        { key: 'rounds', label: words.duration.rounds, kind: 'number' },
-        { key: 'share', label: words.duration.share, kind: 'number' },
-      ]}
-      rows={Object.entries(words.duration.bands).map(([band, text]) => ({
-        length: text,
-        rounds: count(cellOf(bands, band)?.count),
-        share: share(cellOf(bands, band)?.count, totalOf(bands)),
-      }))}
-    />
+      <h2 id="duration">{words.duration.heading}</h2>
+      <p>
+        <strong>{words.duration.half} {seconds(median?.value)}.</strong> {words.duration.quarters}{' '}
+        {seconds(cellOf(duration, 'p25')?.value)}, {words.duration.longest} {seconds(cellOf(duration, 'p75')?.value)}.
+      </p>
+      <p>
+        {words.duration.measured} {count(median?.count)}. {words.duration.leftOut}{' '}
+        {count(median && median.total - median.count)}. {words.query}: <a href={source(duration).href}>{source(duration).name}</a>,{' '}
+        <a href={source(bands).href}>{source(bands).name}</a>
+      </p>
+      <SiteDataTable
+        label={words.duration.caption}
+        columns={[
+          { key: 'length', label: words.duration.length },
+          { key: 'rounds', label: words.duration.rounds, kind: 'number' },
+          { key: 'share', label: words.duration.share, kind: 'number' },
+        ]}
+        rows={Object.entries(words.duration.bands).map(([band, text]) => ({
+          length: text,
+          rounds: count(cellOf(bands, band)?.count),
+          share: share(cellOf(bands, band)?.count, totalOf(bands)),
+        }))}
+      />
 
-    <h2>{words.years.heading}</h2>
-    <p>
-      {words.period} <time datetime={years.span.from}>{date(years.span.from)}</time> {words.to}{' '}
-      <time datetime={years.span.to}>{date(years.span.to)}</time>. {words.query}: <a href={source(years).href}>{source(years).name}</a>
-    </p>
-    <SiteDataTable
-      label={words.years.caption}
-      columns={[
-        { key: 'year', label: words.years.year },
-        { key: 'rounds', label: words.years.rounds, kind: 'number' },
-      ]}
-      rows={years.cells.map(({ cell }) => ({ year: cell, rounds: count(cellOf(years, cell)?.count) }))}
-    />
+      <h2 id="years">{words.years.heading}</h2>
+      <p>
+        {words.period} <time datetime={years.span.from}>{date(years.span.from)}</time> {words.to}{' '}
+        <time datetime={years.span.to}>{date(years.span.to)}</time>. {words.query}: <a href={source(years).href}>{source(years).name}</a>
+      </p>
+      <SiteDataTable
+        label={words.years.caption}
+        columns={[
+          { key: 'year', label: words.years.year },
+          { key: 'rounds', label: words.years.rounds, kind: 'number' },
+        ]}
+        rows={years.cells.map(({ cell }) => ({ year: cell, rounds: count(cellOf(years, cell)?.count) }))}
+      />
 
-    <p>
-      {words.method.dated} <time datetime={(updated ?? published).toISOString()}>{format.date(updated ?? published)}</time>.
-    </p>
-    <Content />
-    <p>
-      {words.minimum.before} {figures.minimum.count} {words.minimum.between} {figures.minimum.rooms} {words.minimum.after}
-    </p>
+      <p>
+        {words.method.dated} <time datetime={(updated ?? published).toISOString()}>{format.date(updated ?? published)}</time>.
+      </p>
+      <Content />
+      <p>
+        {words.minimum.before} {figures.minimum.count} {words.minimum.between} {figures.minimum.rooms} {words.minimum.after}
+      </p>
 
-    <h2>{words.download.heading}</h2>
-    <p>
-      <a href="/data.json">{words.download.file}</a>. {words.download.before}{' '}
-      <a href={words.download.licenceUrl} rel="license">{words.download.licence}</a> {words.download.after}
-    </p>
+      <h2 id="download">{words.download.heading}</h2>
+      <p>
+        <a href="/data.json">{words.download.file}</a>. {words.download.before}{' '}
+        <a href={words.download.licenceUrl} rel="license">{words.download.licence}</a> {words.download.after}
+      </p>
+    </PageFrame>
   </article>
 </Base>

@@ -3,6 +3,7 @@ import type { MarkdownHeading } from 'astro'
 import { SiteArticle, type SiteLink, type SitePost } from 'basalt-ui/static'
 import type { FigureId } from '../lib/figures.ts'
 import type { Section } from '../lib/sections.ts'
+import { pageToc } from '../lib/toc.ts'
 import { localeOfPath } from '../lib/translations.ts'
 import { frameWords } from '../strings.frame.ts'
 import ArticleAction from './article-action.astro'
@@ -38,11 +39,10 @@ interface Props {
 
 const { title, lead, published, updated, body, headings, section, id, action = false, byline = true, breadcrumb, figure, related } =
   Astro.props
-// "On this page" lists the h2 of the text, and only on a page with four or more: a short page needs no list. It sits in a
+// "On this page" (lib/toc.ts) sits in a
 // rail beside the text on a wide screen and in a disclosure above it on a narrow one; no script, the browser's own jump
 // to an anchor moves the reader.
-const toc = headings.filter((heading) => heading.depth === 2).map((heading) => ({ id: heading.slug, label: heading.text, level: 2 }))
-const listed = toc.length >= 4
+const toc = pageToc(headings)
 const current = Astro.url.pathname.replace(/\.html$/, '')
 const locale = localeOfPath(current)
 const strings = frameWords(locale)
@@ -58,8 +58,8 @@ const pageType = section === undefined || section === 'guides' ? 'guide' : secti
     description={lead}
     breadcrumb={breadcrumb}
     breadcrumbLabel={breadcrumb === undefined ? undefined : strings.article.breadcrumb}
-    toc={listed ? toc : undefined}
-    tocLabel={listed ? strings.onThisPage : undefined}
+    toc={toc}
+    tocLabel={toc === undefined ? undefined : strings.onThisPage}
     tocDepth={2}
     navLabel={section === undefined ? undefined : section === 'guides' ? strings.article.guideNav : strings.sectionNames[section]}
     related={related}
