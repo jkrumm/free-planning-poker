@@ -1462,25 +1462,6 @@
               }
             }
           },
-          "404": {
-            "description": "Response for status 404",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string",
-                      "const": "unknown_room"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
           "429": {
             "description": "Response for status 429",
             "content": {
@@ -1783,25 +1764,6 @@
                     "error": {
                       "type": "string",
                       "const": "not_seated"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Response for status 404",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string",
-                      "const": "unknown_room"
                     }
                   },
                   "required": [

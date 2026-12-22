@@ -17,7 +17,7 @@ export type Outcome<T, E extends string> = ({ readonly ok: true } & T) | Failure
 export type SeatError = 'unknown_room' | 'not_seated'
 
 /** Who may read a room's history: any seat of that room, a spectator's included. */
-export type ReadError = 'invalid_slug' | 'unknown_room' | 'not_seated' | 'unavailable'
+export type ReadError = 'invalid_slug' | 'not_seated' | 'unavailable'
 
 /** Too many rooms made or named, or too many addresses asked for: the seconds until the client may try again. */
 export type Limited = {
