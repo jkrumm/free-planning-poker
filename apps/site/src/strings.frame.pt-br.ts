@@ -77,7 +77,7 @@ export const article: ArticleWords = {
     href: '/vs',
     indexTitle: 'Comparações',
     indexDescription:
-      'As ferramentas que as equipes comparam com a nossa: um limite de cada uma, como a própria página diz, com data e link, ao lado do nosso.',
+      'As ferramentas que os times comparam com a nossa: um limite de cada uma, como a própria página diz, com data e link, ao lado do nosso.',
     checked: 'Verificado em {day}',
     checkedNote:
       'Todos os fatos sobre {tool} abaixo foram lidos na data indicada, na própria página do {tool}, e cada linha tem o link dessa página. A coluna do Free Planning Poker descreve a versão 9.0.0.',
