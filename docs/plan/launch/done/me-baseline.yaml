@@ -1,7 +1,9 @@
 title: "docs/v9/evidence/launch-baseline.md freezes v1's figures before the switch, with the queries that made them"
 kind: docs
-seat: {role: lead}
+seat: { role: lead }
 repo: free-planning-poker
+issue: 9322
+outcome: done
 facts:
   why: "v1's database is archived after the cutover, and without its baseline nobody can say whether v9 does better."
   what: "docs/v9/evidence/launch-baseline.md."
