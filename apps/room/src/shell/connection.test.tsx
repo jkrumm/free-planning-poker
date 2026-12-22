@@ -114,6 +114,19 @@ describe('a vote on a lost line', () => {
     await recover()
     await end()
   })
+
+  test('for a round that was reset meanwhile names no reveal', async () => {
+    const { world, ann, ben, round, lose, card, end } = await atTheTable()
+    await lose()
+    await ann.click(card('5'))
+    void ben.client.send({ type: 'poker.reset', payload: { round } })
+    world.restore()
+    for (let wait = 0; wait < 160 && ann.maybeById('notice') === null; wait += 1)
+      await world.advance(100)
+    expect(ann.byId('notice').textContent).toBe('The room did not accept that. Try again.')
+    expect(ann.maybeById('unsent-card')).toBeNull()
+    await end()
+  })
 })
 
 for (const width of [1280, 390])

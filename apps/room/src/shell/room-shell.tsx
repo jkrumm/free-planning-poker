@@ -1,4 +1,5 @@
 import { INITIAL, type ClientStatus, type RoomClientState } from '@fpp/room-client'
+import type { RoundId } from '@fpp/room-core/types'
 import { ownSeat } from '@fpp/room-core/view'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
@@ -136,7 +137,9 @@ export function RoomShell(props: {
   // The session the refusal answers: a result that lands after a switch is not the new room's. `under`: the connection's
   // banner came after it and lies on top.
   const [notice, setNotice] = useState<{
-    readonly kind: 'offline' | 'refused' | 'late'
+    readonly kind: 'offline' | 'refused'
+    /** The closed round a refused vote was for: revealed since, or started again by a reset. */
+    readonly closed?: RoundId
     readonly session: number
     readonly under?: boolean
   } | null>(null)
@@ -238,9 +241,11 @@ export function RoomShell(props: {
     }
     setLeaving(false)
     if (result.ok) return setNotice(null)
-    const late = command.type === 'poker.vote' && result.reason === 'round_closed'
     setNotice({
-      kind: late ? 'late' : result.reason === 'offline' ? 'offline' : 'refused',
+      kind: result.reason === 'offline' ? 'offline' : 'refused',
+      ...(command.type === 'poker.vote' && result.reason === 'round_closed'
+        ? { closed: command.payload.round }
+        : {}),
       session,
     })
   }
@@ -410,11 +415,15 @@ export function RoomShell(props: {
         <Banner />
       </div>
     )
+  // The room keeps a revealed round and drops one a reset threw away: only the first has shown its cards.
+  const late =
+    notice?.closed !== undefined &&
+    view?.activity.rounds.some(({ id, state }) => id === notice.closed && state === 'revealed')
   const refusal =
     notice === null || notice.session !== room.session ? null : (
       <div key="refusal">
         <Alert tone="warn" data-testid="notice">
-          {notice.kind === 'late'
+          {late
             ? t`The cards were revealed before your vote arrived.`
             : notice.kind === 'offline'
               ? t`You are offline. Try again when the connection is back.`
