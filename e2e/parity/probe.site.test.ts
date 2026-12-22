@@ -29,11 +29,34 @@ function headersOf(file: string, path: string): Record<string, string> {
   return headers
 }
 
-/** The build as the production origin: its files and headers, a room shell in the API's place, and www moved. */
+/** The target of the first `_redirects` line that answers `path` with a 301, its `:placeholder` segments filled from the path. */
+function redirectOf(file: string, path: string): string | undefined {
+  const segments = path.split('/')
+  for (const line of file.split('\n')) {
+    const [from, to, status] = line.trim().split(/\s+/)
+    if (from === undefined || to === undefined || status !== '301') continue
+    const pattern = from.split('/')
+    if (pattern.length !== segments.length) continue
+    const values = new Map<string, string>()
+    const matched = pattern.every((part, index) => {
+      const segment = segments[index]!
+      if (part.startsWith(':')) {
+        values.set(part, segment)
+        return segment.length > 0
+      }
+      return part === segment
+    })
+    if (matched) return to.replace(/:p\d+/g, (name) => values.get(name) ?? name)
+  }
+  return undefined
+}
+
+/** The build as the production origin: its files and headers, its redirects, a room shell in the API's place, and www moved. */
 async function served(build: 'production' | 'beta'): Promise<Fetch> {
   const root = join(import.meta.dir, '../../apps/site/dist', build)
   if (!existsSync(root)) throw new Error(`no build at ${root}: run make site`)
   const rules = readFileSync(join(root, '_headers'), 'utf8')
+  const redirects = readFileSync(join(root, '_redirects'), 'utf8')
   const server = Bun.serve({
     port: await freePort(),
     hostname: '127.0.0.1',
@@ -47,9 +70,11 @@ async function served(build: 'production' | 'beta'): Promise<Fetch> {
       const file = [path === '/' ? '/index.html' : path, `${path}.html`]
         .map((name) => join(root, name))
         .find((name) => existsSync(name) && statSync(name).isFile())
-      return file
-        ? new Response(Bun.file(file), { headers: headersOf(rules, path) })
-        : new Response('', { status: 404 })
+      if (file) return new Response(Bun.file(file), { headers: headersOf(rules, path) })
+      const location = redirectOf(redirects, path)
+      return location === undefined
+        ? new Response('', { status: 404 })
+        : new Response('', { status: 301, headers: { location } })
     },
   })
   servers.push(server)
