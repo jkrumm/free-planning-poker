@@ -229,18 +229,20 @@ describe.each(Object.keys(ADAPTERS) as AdapterName[])('transport contract: %s', 
     expect(other.welcome.view.room.access).toBe('locked')
   })
 
-  test('the 201st socket of one client is refused with 429, another client is not, and a closed one makes room', async () => {
+  test('of 210 upgrades at once one client gets 200 sockets, another client is served, and a closed one makes room', async () => {
     await room.stop()
     room = await startServer(adapter, await freePort(), { clientIpHeader: 'cf-connecting-ip' })
     const office = '203.0.113.8'
     const upgrade = (ip: string) =>
       upgradeStatus(room.server.port, `/api/ws/${ROOM}`, ORIGIN, from(ip))
-    const held = await Promise.all(
-      Array.from({ length: SOCKETS_PER_CLIENT }, () =>
+    const asked = await Promise.allSettled(
+      Array.from({ length: SOCKETS_PER_CLIENT + 10 }, () =>
         TestClient.open(room.url(ROOM), from(office)),
       ),
     )
+    const held = asked.flatMap((one) => (one.status === 'fulfilled' ? [one.value] : []))
     open.push(...held)
+    expect(held).toHaveLength(SOCKETS_PER_CLIENT)
     expect(await upgrade(office)).toBe(429)
     expect(await upgrade('198.51.100.9')).toBe(101)
     held[0]!.close()

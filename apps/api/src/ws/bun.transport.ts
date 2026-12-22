@@ -20,6 +20,7 @@ import {
   encode,
   MAX_BODY_BYTES,
   peers,
+  refused,
   type RoomServer,
   type RoomServerOptions,
   slugOfPath,
@@ -99,7 +100,6 @@ export async function serveBun(options: RoomServerOptions): Promise<RoomServer> 
           const admission = await admit(request, {
             origins,
             rooms: options.rooms,
-            sockets: perClient,
             clientIpHeader: options.clientIpHeader,
             peer: bun.requestIP(incoming)?.address ?? '',
           })
@@ -108,6 +108,11 @@ export async function serveBun(options: RoomServerOptions): Promise<RoomServer> 
             return admission.response
           }
           const { room: key, slug, ip } = admission
+          // Nothing is awaited from here to `open`, which counts the socket: upgrades side by side cannot pass together.
+          if (perClient.full(ip)) {
+            answered(429)
+            return refused(429).response
+          }
           const data: Data = { id: crypto.randomUUID(), room: key, slug, ip }
           if (outside(() => bun.upgrade(incoming, { data }))) {
             answered(101)
