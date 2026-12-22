@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "exports": {
     "./protocol": "./src/protocol.entry.ts",
     "./types": "./src/types.entry.ts",
