@@ -129,6 +129,27 @@ export const DECKS: Readonly<Record<BuiltInDeckId, Deck>> = {
   'powers-of-two': builtInDeck('powers-of-two'),
 }
 
+export const THEMED_DECK_IDS = ['fruit', 'animals'] as const
+export type ThemedDeckId = (typeof THEMED_DECK_IDS)[number]
+
+const themedDeck = (cards: Readonly<Record<string, number>>): Deck =>
+  orThrow(
+    parseDeck({
+      id: 'custom',
+      cards: Object.entries(cards).map(([label, value]) => ({ label, value })),
+    }),
+    'themed deck',
+  )
+
+/**
+ * Two decks to pick as they are, each one family of emoji on the Fibonacci numbers, small to large. On the wire each is
+ * a `custom` deck, so no protocol knows them; the room's settings and the landing page read them from here.
+ */
+export const THEMED_DECKS: Readonly<Record<ThemedDeckId, Deck>> = {
+  fruit: themedDeck({ '🫐': 1, '🍒': 2, '🍎': 3, '🥥': 5, '🍍': 8, '🍉': 13 }),
+  animals: themedDeck({ '🐭': 1, '🐰': 2, '🐶': 3, '🐴': 5, '🐘': 8, '🐋': 13 }),
+}
+
 export const DEFAULT_DECK_ID: BuiltInDeckId = 'fibonacci'
 
 /** The card a label names in this deck, a special card included; `undefined` for a label the deck does not hold. */

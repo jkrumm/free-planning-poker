@@ -189,10 +189,7 @@ export const landingZh: LandingWords = {
     title: '制作你自己的牌组',
     text: '最多 20 张牌。每张牌是一个数字，或不超过 8 个字符的名称加数字。统计只比较数字。',
     field: '你自己的牌组',
-    examples: [
-      { name: '水果', typed: '🫐=1 🍒=2 🍎=3 🥥=5 🍍=8 🍉=13' },
-      { name: '动物', typed: '🐭=1 🐰=2 🐶=3 🐴=5 🐘=8 🐋=13' },
-    ],
+    examples: { fruit: '水果', animals: '动物' },
   },
   devices: {
     title: '每种设备都能用',

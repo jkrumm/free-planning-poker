@@ -1,11 +1,13 @@
 import {
   BUILT_IN_DECK_IDS,
   DECKS,
-  type BuiltInDeckId,
   type Command,
   type Deck,
   type DeckId,
   MAX_CARDS,
+  THEMED_DECK_IDS,
+  THEMED_DECKS,
+  type ThemedDeckId,
 } from '@fpp/room-core/types'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
@@ -23,12 +25,22 @@ const DECK_NAMES = {
   'modified-fibonacci': msg`Modified Fibonacci`,
   't-shirt': msg`T-shirt sizes`,
   'powers-of-two': msg`Powers of two`,
+  fruit: msg`Fruit`,
+  animals: msg`Animals`,
   custom: msg`Custom`,
 } as const
 
+/** The decks on offer, in the list's order: each one a pick deals as it is. */
+const OFFERED = { ...DECKS, ...THEMED_DECKS }
+const isOffered = (id: string): id is keyof typeof OFFERED => id in OFFERED
+
+/** What the list calls a deck: a themed one is a custom deck on the wire, known by its cards. */
+const offeredAs = (deck: Deck): DeckId | ThemedDeckId =>
+  THEMED_DECK_IDS.find((id) => deckText(THEMED_DECKS[id]) === deckText(deck)) ?? deck.id
+
 type SetDeck = (payload: Extract<Command, { type: 'room.setSettings' }>['payload']) => void
 
-/** The deck: a built-in one at once, a custom one once its cards are typed and saved. */
+/** The deck: a built-in or a themed one at once, a custom one once its cards are typed and saved. */
 export function DeckField(props: {
   readonly deck: Deck
   /** The deck the open round plays: it keeps its own while a card is in, so a change waits for the next round. */
@@ -43,12 +55,12 @@ export function DeckField(props: {
   const cards = deckText(deck)
   const [over, setOver] = useState<string | null>(null)
   if (over !== null && over !== cards) setOver(null)
-  const shown: DeckId = over === cards ? 'custom' : deck.id
+  const offered = offeredAs(deck)
+  const shown = over === cards ? 'custom' : offered
   const choose = (id: string) => {
-    if (id === 'custom') return setOver(deck.id === 'custom' ? null : cards)
+    if (id === 'custom') return setOver(offered === 'custom' ? null : cards)
     setOver(null)
-    if ((BUILT_IN_DECK_IDS as readonly string[]).includes(id))
-      set({ deck: DECKS[id as BuiltInDeckId] })
+    if (isOffered(id)) set({ deck: OFFERED[id] })
   }
   return (
     <>
@@ -73,7 +85,7 @@ export function DeckField(props: {
           <NativeSelect
             {...bind}
             data-testid="setting-deck"
-            options={[...BUILT_IN_DECK_IDS, 'custom' as const].map((id) => ({
+            options={[...BUILT_IN_DECK_IDS, ...THEMED_DECK_IDS, 'custom' as const].map((id) => ({
               value: id,
               label: i18n._(DECK_NAMES[id]),
             }))}

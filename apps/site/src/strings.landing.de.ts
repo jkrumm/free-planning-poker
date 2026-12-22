@@ -191,10 +191,7 @@ export const landingDe: LandingWords = {
     title: 'Erstelle deinen eigenen Kartensatz',
     text: 'Tippe bis zu 20 Karten ein. Jede Karte ist eine Zahl oder ein Name von bis zu 8 Zeichen mit seiner Zahl. Die Zahl ist das, was die Statistik vergleicht.',
     field: 'Dein eigener Kartensatz',
-    examples: [
-      { name: 'Früchte', typed: '🫐=1 🍒=2 🍎=3 🥥=5 🍍=8 🍉=13' },
-      { name: 'Tiere', typed: '🐭=1 🐰=2 🐶=3 🐴=5 🐘=8 🐋=13' },
-    ],
+    examples: { fruit: 'Früchte', animals: 'Tiere' },
   },
   devices: {
     title: 'Funktioniert auf jedem Gerät',

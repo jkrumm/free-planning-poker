@@ -7,6 +7,7 @@
 import { describe, expect, test } from 'bun:test'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { THEMED_DECK_IDS, THEMED_DECKS } from '@fpp/room-core/types'
 import { LANDING_LANGUAGES } from '../src/data/landing-languages.ts'
 import { landingStrings } from '../src/strings.landing.ts'
 import { landing } from '../src/strings.landing.en.ts'
@@ -222,10 +223,11 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
   test('the own decks are typed as the room takes them, each one family of emoji', async () => {
     const html = await readText(outputRoot(output), 'index.html')
     const section = /<section[^>]*id="deck"[\s\S]*?<\/section>/.exec(html)?.[0] ?? ''
-    for (const example of landing.deck.examples) {
-      expect(textOf(section)).toContain(example.typed)
-      for (const label of example.typed.split(' ').map((entry) => entry.split('=')[0] ?? ''))
-        expect(label.length, label).toBeLessThanOrEqual(8)
+    for (const id of THEMED_DECK_IDS) {
+      expect(textOf(section)).toContain(landing.deck.examples[id])
+      expect(textOf(section)).toContain(
+        THEMED_DECKS[id].cards.map((card) => `${card.label}=${card.value}`).join(' '),
+      )
     }
   })
 

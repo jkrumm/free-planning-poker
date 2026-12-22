@@ -21,7 +21,7 @@ As configurações são divididas em três grupos. Cada um abre com o que você 
 
 | Configuração | Opções |
 |-|-|
-| Baralho | Fibonacci (padrão), Fibonacci modificada, tamanhos de camiseta, potências de dois ou o seu próprio |
+| Baralho | Fibonacci (padrão), Fibonacci modificada, tamanhos de camiseta, potências de dois, frutas, animais ou o seu próprio |
 | Revelar quando todos votarem | Desligado por padrão; espera 0, 1, 3, 5 ou 10 segundos |
 | Cronômetro da rodada | Desligado, 30, 60 ou 120 segundos, a partir da próxima rodada |
 | Reações | Se quem está na mesa pode jogar emojis |

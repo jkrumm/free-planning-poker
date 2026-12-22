@@ -20,7 +20,7 @@ import { inputVariants } from 'basalt-ui/ui/input'
 import { SiteBand, SitePhoneFrame } from 'basalt-ui/static'
 import { Swatch } from 'basalt-ui/ui/status'
 import { createFormat } from 'basalt-ui'
-import { DECKS, parseDeck } from '@fpp/room-core/types'
+import { DECKS, THEMED_DECK_IDS, THEMED_DECKS } from '@fpp/room-core/types'
 import { landingMessages } from './catalogue.ts'
 import { demoFrames, gameTopics } from './frames.ts'
 import { Game } from './game.tsx'
@@ -93,15 +93,14 @@ const compared = (await sectionEntries('vs')).flatMap((entry) => {
 const SAMPLE_DECKS = (['fibonacci', 'modified-fibonacci', 't-shirt', 'powers-of-two'] as const).map((id) =>
   DECKS[id].cards.slice(0, 5).map((card) => card.label),
 )
-/** The typed examples, read as the room reads a custom deck: a deck the room would refuse fails the build. */
-const EXAMPLES = deck.examples.map((example) => {
-  const cards = example.typed.split(' ').map((entry) => {
-    const at = entry.lastIndexOf('=')
-    return { label: entry.slice(0, at), value: Number(entry.slice(at + 1)) }
-  })
-  const parsed = parseDeck({ id: 'custom', cards })
-  if (parsed === undefined) throw new Error(`strings.landing.${locale}.ts: the room refuses the deck ${example.name}`)
-  return { ...example, cards: parsed.cards }
+/** The typed examples: the decks the room's settings offer to pick, as a person would type them there. */
+const EXAMPLES = THEMED_DECK_IDS.map((id) => {
+  const { cards } = THEMED_DECKS[id]
+  return {
+    name: deck.examples[id],
+    typed: cards.map((card) => `${card.label}=${card.value}`).join(' '),
+    cards,
+  }
 })
 /** The cards in the sky: the Fibonacci deck, the value in the middle only, as the game's cards (v49). */
 const SKY = ['1', '2', '3', '5', '8', '13'] as const

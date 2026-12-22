@@ -190,10 +190,7 @@ export const landingFr: LandingWords = {
     title: 'Créez votre jeu de cartes',
     text: 'Saisissez jusqu’à 20 cartes. Chaque carte est un nombre, ou un nom de 8 caractères au plus suivi de son nombre. Le nombre est ce que comparent les statistiques.',
     field: 'Votre jeu de cartes',
-    examples: [
-      { name: 'Fruits', typed: '🫐=1 🍒=2 🍎=3 🥥=5 🍍=8 🍉=13' },
-      { name: 'Animaux', typed: '🐭=1 🐰=2 🐶=3 🐴=5 🐘=8 🐋=13' },
-    ],
+    examples: { fruit: 'Fruits', animals: 'Animaux' },
   },
   devices: {
     title: 'Fonctionne sur tous les appareils',
