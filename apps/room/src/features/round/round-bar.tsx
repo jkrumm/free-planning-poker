@@ -92,10 +92,9 @@ function Bar(props: { readonly view: View }) {
             ) : (
               <>
                 <VoteMeter voters={voters} progress={progress} />
-                {own?.voted !== true ? null : feltSteps.reveal ? (
-                  <Button variant="ghost" data-testid="clear-vote" onClick={clear}>
-                    {t`Take back my vote`}
-                  </Button>
+                {/* A player's place for it is kept before their card is in, so the count beside it never moves. */}
+                {own === undefined ? null : !own.voted ? (
+                  <span aria-hidden className="size-ctl" />
                 ) : (
                   <RichTooltip title={t`Take back my vote`}>
                     <Button
