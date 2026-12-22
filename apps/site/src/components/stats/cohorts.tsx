@@ -1,75 +1,77 @@
 import type { BoxSlot } from 'basalt-ui'
-import { ChartCard, Heatmap } from 'basalt-ui/charts'
-import { statsStrings as words } from '../../strings.stats.en.ts'
-import { useHistory, type HistoryState } from './live.ts'
-import {
-  COHORT_LATER,
-  cohortCells,
-  cohortMonths,
-  format,
-  monthLabel,
-  percent,
-  type CohortCell,
-} from './model.ts'
+import { CartesianChart, ChartCard } from 'basalt-ui/charts'
+import type { StatsWords } from '../../strings.stats.en.ts'
+import { Island, type IslandProps } from './island.tsx'
+import { phaseOf, useHistory } from './live.ts'
+import { formatFor, loyalty, percent, type Loyalty, type LoyaltyRow } from './model.ts'
+import { faintInk, LINE_GUTTER, mutedInk, usersColor } from './series.ts'
 import './stats.css'
 
-const monthOf = (cell: CohortCell) => cell.cohort
-const laterOf = (cell: CohortCell) => String(cell.later)
-const shareOf = (cell: CohortCell) => cell.share
-const later = Array.from({ length: COHORT_LATER + 1 }, (_, month) => String(month))
-const share = [0, 1] as const
+type Words = StatsWords['cohorts']
 
-/** The card's phase for the state of the history read. */
-const phaseOf = (state: HistoryState, retry: () => void) =>
-  state.status === 'ready'
-    ? ('ready' as const)
-    : state.status === 'loading'
-      ? ('loading' as const)
-      : { tag: 'error' as const, retry, message: words.cohorts.failed }
+/** From the newest year back: it wears the hue of users, the years before it recede in ink. */
+const yearColors = [usersColor, mutedInk, faintInk]
 
-/** The chart slot is made outside the island so no component is declared while it renders. */
-const cohortChart =
-  (cells: CohortCell[], rows: string[]): BoxSlot =>
-  (box) => (
-    <Heatmap
-      height={box.height}
-      label={`${words.cohorts.text}: ${words.cohorts.sub}`}
-      data={cells}
-      x={{ value: laterOf, order: later, ticks: later }}
-      y={{ value: monthOf, order: rows, format: monthLabel }}
-      value={shareOf}
-      domain={share}
-      format={percent}
-      tooltip={{
-        valueLabel: words.cohorts.value,
-        rows: (cell) => [
-          { label: words.cohorts.active, value: format.number(cell.active) },
-          { label: words.cohorts.size, value: format.number(cell.size) },
-        ],
-      }}
-    />
-  )
+const loyaltyChart =
+  ({ years, rows }: Loyalty, words: Words, locale: string): BoxSlot =>
+  (box) => {
+    const share = (value: number) => percent(value, formatFor(locale))
+    const monthOf = (value: number) => String(value)
+    return (
+      <CartesianChart
+        height={box.height}
+        label={`${words.text}: ${words.sub}`}
+        table
+        data={rows}
+        x={{
+          value: (row: LoyaltyRow) => row.later,
+          format: monthOf,
+          title: words.later,
+          ticks: rows.map((row) => row.later),
+        }}
+        y={{ domain: { floor: 0 }, format: share, gutter: LINE_GUTTER }}
+        // Two years end so close that their end labels change places.
+        naming="legend"
+        series={years.map((year, index) => {
+          const back = years.length - 1 - index
+          return {
+            mark: 'line' as const,
+            key: year,
+            label: year,
+            color: yearColors[back] ?? faintInk,
+            // Two inks are close on a phone, so the year before last is dashed too.
+            dash: back > 1,
+            weight: back === 0 ? ('strong' as const) : ('quiet' as const),
+            y: (row: LoyaltyRow) => row.shares[year] ?? null,
+            format: share,
+          }
+        })}
+      />
+    )
+  }
 
-/**
- * Whether the people of a month keep voting: a triangle of the last 24 months of first votes against the months after
- * them, each cell the share of the cohort still voting, from the history the page already holds.
- */
-export function Cohorts() {
+/** Whether the people of a year keep voting: a line per year over the months after the first vote. */
+function CohortsCard({ words, locale }: IslandProps<Words>) {
   const { state, retry } = useHistory()
   const ready = state.status === 'ready'
-  const cells = ready ? cohortCells(state.history.months) : []
-  const rows = ready ? cohortMonths(state.history.months) : []
+  const shown: Loyalty = ready ? loyalty(state.data) : { years: [], rows: [] }
   return (
-    <div className="w-full" data-stats="cohorts">
-      <ChartCard
-        headingLevel={2}
-        title={words.cohorts.text}
-        subtitle={words.cohorts.sub}
-        height="tall"
-        phase={phaseOf(state, retry)}
-        empty={ready && cells.length === 0 ? { cause: words.cohorts.empty } : null}
-        chart={cohortChart(cells, rows)}
-      />
-    </div>
+    <ChartCard
+      headingLevel={2}
+      title={words.text}
+      subtitle={words.sub}
+      info={words.info}
+      phase={phaseOf(state, retry, words.failed)}
+      empty={ready && shown.years.length === 0 ? { cause: words.empty } : null}
+      chart={loyaltyChart(shown, words, locale)}
+    />
+  )
+}
+
+export function Cohorts({ words, locale }: IslandProps<Words>) {
+  return (
+    <Island locale={locale} name="cohorts">
+      <CohortsCard words={words} locale={locale} />
+    </Island>
   )
 }

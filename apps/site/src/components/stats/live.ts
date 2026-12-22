@@ -1,9 +1,19 @@
 import { useSyncExternalStore } from 'react'
-import { parseStats, parseStatsHistory, type Stats, type StatsHistory } from './contract.ts'
+import type { Phase } from 'basalt-ui/cards'
+import { shotState } from 'basalt-ui/data'
+import {
+  parseStats,
+  parseStatsHistory,
+  parseTraffic,
+  type Stats,
+  type StatsHistory,
+  type Traffic,
+} from './contract.ts'
 
 /** Same origin as the page (invariant 1): the edge sends `/api/*` to the API. */
 const STATS_PATH = '/api/stats'
 const HISTORY_PATH = '/api/stats/history'
+const TRAFFIC_PATH = '/api/stats/traffic?days=365'
 const TIMEOUT_MS = 10_000
 export const REFRESH_MS = 30_000
 
@@ -102,28 +112,26 @@ export function useStats<Slice extends Partial<Stats> & Pick<Stats, 'computedAt'
   )
 }
 
-export type HistoryState =
-  | { status: 'loading' }
-  | { status: 'ready'; history: StatsHistory }
-  | { status: 'error' }
+/** What an island knows of a series it reads in the browser: the build holds none of it. */
+export type Read<T> = { status: 'loading' } | { status: 'ready'; data: T } | { status: 'error' }
 
-const LOADING: HistoryState = { status: 'loading' }
-const FAILED: HistoryState = { status: 'error' }
+const LOADING = { status: 'loading' } as const
+const FAILED = { status: 'error' } as const
 
 /**
- * The daily history, read once when the first island subscribes: it changes by a day at most, so it has no timer and no
- * refresh. A failed read is an error state until `retry` asks again.
+ * A series read once when the first island subscribes: it changes by a day at most, so it has no timer and no refresh. A
+ * failed read is an error state until `retry` asks again.
  */
-export function createLiveHistory({ ask }: { ask: () => Promise<StatsHistory | undefined> }) {
+export function createLiveRead<T>({ ask }: { ask: () => Promise<T | undefined> }) {
   const listeners = new Set<() => void>()
-  let state: HistoryState = LOADING
+  let state: Read<T> = LOADING
   let asking = false
 
   const load = async () => {
     asking = true
-    const history = await ask()
+    const data = await ask()
     asking = false
-    state = history === undefined ? FAILED : { status: 'ready', history }
+    state = data === undefined ? FAILED : { status: 'ready', data }
     for (const listener of listeners) listener()
   }
 
@@ -143,17 +151,48 @@ export function createLiveHistory({ ask }: { ask: () => Promise<StatsHistory | u
   }
 }
 
-const history = createLiveHistory({
-  ask: () =>
-    fetch(HISTORY_PATH, { signal: AbortSignal.timeout(TIMEOUT_MS) })
-      .then(async (response) =>
-        response.ok ? parseStatsHistory(await response.json()) : undefined,
-      )
-      .catch(() => undefined),
-})
+const askFor =
+  <T>(path: string, parse: (value: unknown) => T | undefined) =>
+  () =>
+    fetch(path, { signal: AbortSignal.timeout(TIMEOUT_MS) })
+      .then(async (response) => (response.ok ? parse(await response.json()) : undefined))
+      .catch(() => undefined)
+
+const history = createLiveRead({ ask: askFor(HISTORY_PATH, parseStatsHistory) })
+const traffic = createLiveRead({ ask: askFor(TRAFFIC_PATH, parseTraffic) })
+
+/** A read as it is, or in the state a `basalt-ui shot` run asks for. */
+function shown<T>(state: Read<T>): Read<T> {
+  // The first render is the build's loading card, or React finds another page than the one it hydrates.
+  if (state.status === 'loading') return state
+  const { data, isPending, isError } = shotState({
+    data: state.status === 'ready' ? state.data : undefined,
+    isPending: false,
+    isError: state.status === 'error',
+    error: null as unknown,
+  })
+  if (isError) return FAILED
+  return isPending || data === undefined ? LOADING : { status: 'ready', data }
+}
 
 /** The history, loading until the answer arrives: the build and the first render are always loading. */
-export function useHistory(): { state: HistoryState; retry: () => void } {
-  const state = useSyncExternalStore<HistoryState>(history.subscribe, history.read, () => LOADING)
-  return { state, retry: history.retry }
+export function useHistory(): { state: Read<StatsHistory>; retry: () => void } {
+  const state = useSyncExternalStore<Read<StatsHistory>>(
+    history.subscribe,
+    history.read,
+    () => LOADING,
+  )
+  return { state: shown(state), retry: history.retry }
+}
+
+/** Who visited in the last 12 months, read as the history is. */
+export function useTraffic(): { state: Read<Traffic>; retry: () => void } {
+  const state = useSyncExternalStore<Read<Traffic>>(traffic.subscribe, traffic.read, () => LOADING)
+  return { state: shown(state), retry: traffic.retry }
+}
+
+/** The phase of a card that draws a series: `message` is its line when the read failed. */
+export function phaseOf(state: Read<unknown>, retry: () => void, message: string): Phase {
+  if (state.status === 'error') return { tag: 'error', retry, message }
+  return state.status
 }

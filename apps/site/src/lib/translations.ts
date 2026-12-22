@@ -96,7 +96,7 @@ let builtIndex: PageIndex | undefined
 /**
  * Which page exists in which language: every collection entry and the pillar guide by its file, a section's index
  * ('/vs', '/blog') where the language has an entry of that section, '/about', '/contact' and
- * '/self-hosting' in a language when src/strings.pages.<locale>.ts exists, '/imprint' and '/privacy' when
+ * '/self-hosting' in a language when src/strings.pages.<locale>.ts exists, '/analytics' when src/strings.stats.<locale>.ts does, '/imprint' and '/privacy' when
  * src/components/legal/imprint.<locale>.astro and privacy.<locale>.astro do (a component, so a route can leave it out of a production build), and '/' in every language. English has every static page. Read
  * once per build; the tests pass their own roots.
  */
@@ -118,6 +118,7 @@ function pageIndex({ content, pillar, src }: PageRoots): PageIndex {
     const english = locale === 'en'
     if (english || existsSync(join(src, `strings.pages.${locale}.ts`)))
       for (const path of ['/about', '/contact', '/self-hosting']) add(path, locale)
+    if (english || existsSync(join(src, `strings.stats.${locale}.ts`))) add('/analytics', locale)
     for (const page of ['imprint', 'privacy'])
       if (english || existsSync(join(src, 'components', 'legal', `${page}.${locale}.astro`)))
         add(`/${page}`, locale)

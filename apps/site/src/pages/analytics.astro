@@ -1,45 +1,60 @@
 ---
 import Article from '../components/schema/article.astro'
 import { Prose } from 'basalt-ui/static'
-import { Cards } from '../components/stats/cards.tsx'
+import { loadBasaltWords } from '../components/landing/basalt-words.tsx'
+import { Agreement } from '../components/stats/agreement.tsx'
 import { Cohorts } from '../components/stats/cohorts.tsx'
 import { Figures } from '../components/stats/figures.tsx'
 import { History } from '../components/stats/history.tsx'
 import { Retention } from '../components/stats/retention.tsx'
+import { Traffic } from '../components/stats/traffic.tsx'
 import { When } from '../components/stats/when.tsx'
 import Base from '../layouts/base.astro'
 import { reportEntry } from '../lib/entries.ts'
+import { landingLanguage } from '../lib/landing.ts'
 import { buildSnapshot } from '../lib/stats-snapshot.ts'
+import { contentDraft, localeOfPath } from '../lib/translations.ts'
 import { dataStrings } from '../strings.data.en.ts'
-import { statsStrings as words } from '../strings.stats.en.ts'
+import { statsWords } from '../strings.stats.ts'
+
+// A language has its own words (strings.stats.<locale>.ts) and the same page; its route is pages/[lang]/[page].astro.
+const language = localeOfPath(Astro.url.pathname)
+const words = statsWords(language)
+const locale = landingLanguage(language).tag
+// The islands are rendered with basalt-ui's words in the language, so they must be there first.
+await loadBasaltWords(locale)
 
 const { stats } = await buildSnapshot()
-const { computedAt, totals, consensusRate, cards, heatmap, tablesOpen, tablesOpenByDay, weekOverWeek } = stats
+const { computedAt, totals, agreement, last7, cards, heatmap, tablesOpen, tablesOpenByDay, weekOverWeek } = stats
 
-// Linked only where this build shows the page, so production links no draft.
-const report = await reportEntry()
-const description = 'Public analytics of Free Planning Poker.'
+// Linked only where this build shows the page, so production links no draft; the page is in English only.
+const report = language === 'en' ? await reportEntry() : undefined
+const { heading, description, asOf } = words.page
 const published = new Date('2026-12-03T00:00:00Z')
 // The figures are the page's content: it was modified when they were read, never before it was published.
 const updated = new Date(Math.max(published.getTime(), Date.parse(computedAt)))
 ---
 
-<Base title={words.heading} description={description} article>
-  <Article slot="structured-data" headline={words.heading} description={description} published={published} updated={updated} />
+<Base title={heading} description={description} locale={language} draft={contentDraft(language)} article>
+  <Article slot="structured-data" headline={heading} description={description} published={published} updated={updated} />
   {/* A dashboard: the first island puts the time of the figures on the heading's line, then everything is full width. */}
   <div class="mx-auto flex w-full max-w-[75rem] flex-wrap items-baseline gap-4 px-4 py-8 @regular:px-6">
     <Prose className="me-auto" measure={false}>
-      <h1 class="font-head text-display font-semibold text-foreground">{words.heading}</h1>
+      <h1 class="font-head text-display font-semibold text-foreground">{heading}</h1>
     </Prose>
     <Figures
       client:visible
-      snapshot={{ computedAt, totals, consensusRate, tablesOpen, tablesOpenByDay, weekOverWeek }}
+      snapshot={{ computedAt, totals, last7, tablesOpen, tablesOpenByDay, weekOverWeek }}
+      locale={locale}
+      words={words.figures}
+      asOf={asOf}
       reportLink={report ? dataStrings.link : undefined}
     />
-    <History client:visible />
-    <Cards client:visible snapshot={{ computedAt, cards }} />
-    <Retention client:visible />
-    <Cohorts client:visible />
-    <When client:visible snapshot={{ computedAt, heatmap }} />
+    <History client:visible locale={locale} words={words.history} />
+    <Traffic client:visible locale={locale} words={words.traffic} />
+    <Agreement client:visible snapshot={{ computedAt, agreement, cards }} locale={locale} words={words.agreement} />
+    <Retention client:visible locale={locale} words={words.retention} />
+    <Cohorts client:visible locale={locale} words={words.cohorts} />
+    <When client:visible snapshot={{ computedAt, heatmap }} locale={locale} words={words.when} />
   </div>
 </Base>
