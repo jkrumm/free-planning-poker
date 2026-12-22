@@ -1,17 +1,17 @@
 # Chart color
 
-Neutral by default, one accent, one status hue. Series colors come from the app's series file; the code is step 2 of the `basalt-charts` skill.
+Neutral by default, one accent, one status hue. Series colors come from the series file: step 2 of the `basalt-charts` skill.
 
 ## Color separates
 
 - A lone series draws in neutral ink: leave `color` out of a one-series chart and it takes the muted ink. The accent marks the answer (a bar series' `highlight`) and the rest stays in ink.
-- A pair from the series file goes on each of several series a reader must tell apart; an explicit `color` always wins over the neutral default.
-- The shipped series colors are muted hues, calmer in dark than in light, and the first stays the accent.
+- A pair from the series file goes on each of several series a reader must tell apart; an explicit `color` wins over the neutral default.
+- The shipped series colors are muted, calmer in dark; the first is the accent.
 
 ## The accent
 
 - The accent marks the one series or mark class the question is about. A second series in the accent needs a second meaning named in a word on the surface (the legend or the card's context line, beyond `DESIGN.md`); otherwise it takes an ink step. One measure drawn at two grains (a heat ramp and its detail zone, a running total and its daily bars) counts as two classes.
-- The accent goes to the item that answers, chosen from the data so it follows whichever item that is. The rest of that series stays in ink. Today alone gets an ink label.
+- The accent goes to the item that answers, chosen from the data so it follows whichever item that is. Today alone gets an ink label.
 - A bar series puts the accent on its answering bars with `highlight: (d) => boolean`, inside the one series.
 - Two accent lines told apart by `dash` alone take a name at each end through `chartLabels`, or a legend entry.
 
@@ -33,4 +33,5 @@ Neutral by default, one accent, one status hue. Series colors come from the app'
 - A part of a whole or a category split is read from position, order and a direct label; a hue per part is a rainbow.
 - A state has one color in every linked view: the legend swatches, a table's status dots and the marks match, and a rise is one hue in the chart and in the pill.
 - Kinds told apart by color take the series file's pairs. An HTML mark (a [Meter](node_modules/basalt-ui/docs/meter.md) bar, a track `div`, a dot) reads the same pair as a CSS variable: `groupTokens('<group>', tokens.series.<group>)` from `basalt-ui/tokens` gives `var(--basalt-<group>-<key>)`, so a kind keeps one color in the chart, the list and the track. Kinds drawn as close greys fail; give them distinct ink steps or a direct label.
+- A figure wears its charted series' hue through `series`; at most three hues a page.
 - Before the shot is done, name each hue's meaning across the cards and the table columns of the 1800 frame together: a hue with two meanings, or one fact in two hues, is cut to an ink step or a word.

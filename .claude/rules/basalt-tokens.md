@@ -23,7 +23,7 @@ Every value is a token and the palette is derived, never authored; each bullet n
 - Never fork a color with `dark:`; tokens switch per scheme, so add the token. [lint:dark-fork]
 - A status color is a fill or a tone prop, never text; text takes `text-good` or `text-brand`. [lint:status-fill-as-text]
 - App code takes color from the status components, never an arbitrary or raw color class. [lint:tw-off-law]
-- A series color is a `{ light, dark }` pair, authored once in the series file. [type:SeriesColor]
+- A series color is a `{ light, dark }` pair, authored once in the series file. It is a fill, never text: a figure wears its hue through the `series` prop of `StatCard`, `StatCell` or a `SiteFacts` fact, which reads the generated `--basalt-<group>-<key>-ink`. Prose, headings and surfaces stay neutral, and a page shows at most three hues of figures. [type:SeriesColor] [type:StatCellProps] [lint:tw-off-law]
 
 ## Spacing and classes
 
