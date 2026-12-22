@@ -10,7 +10,7 @@ The speed targets that fail a pull request. `make budgets` runs all of them and 
 | Room JavaScript before the first seat | 300 kB gzip | the same | the same |
 | A site page's JavaScript outside islands | 12 kB gzip | size-limit, `apps/site/.size-limit.js` (`make size-site`) | job `site`, inside `make site` |
 | Site lab run: `/`, `/guide`, `/self-hosting` (mobile), `/` (desktop) | LCP 2000 ms, CLS 0.1, TBT 200 ms | Lighthouse CI, `scripts/budgets/lighthouserc.cjs` (`make lab-site`) | `nightly.yml`, job `lab-site` |
-| Room shell lab run: `/room`, `/room/<fresh slug>` (mobile) | the same | the same (`make lab-room`) | `nightly.yml`, job `lab-room` |
+| Room shell lab run: `/room`, `/room/<a room just made>` (mobile) | the same | the same (`make lab-room`) | `nightly.yml`, job `lab-room` |
 
 kB are thousands of bytes.
 
@@ -59,6 +59,8 @@ Measured on 2026-12-07 on the development host.
 | Limit | 2000 ms | 0.1 | 200 ms |
 
 On hosted CI runners (`ubuntu-24.04`) the same day, the unchanged build gave the same LCP within 10 ms and CLS exactly, and TBT as in the section above.
+
+**An address no room holds is not measured.** Until 2026-12-22 the second room URL was one, because every address drew the same join screen. Now the lookup's answer replaces that screen with "No room here", whose sentence is the larger paint, and Lighthouse's simulated line then counts every script of the page before it: LCP 8559 ms (run 50952840644), where a first paint that nothing larger follows reads as 1.8 s with the same scripts. The gate therefore opens a room it has just made, the join screen that nearly every guest meets.
 
 The thinnest margins are the room shell's: LCP 195 ms, CLS 0.014 on `/room`, and for TBT the 113 ms of run 47983422626.
 
