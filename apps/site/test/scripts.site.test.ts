@@ -46,6 +46,7 @@ test('every allowlist entry names its page and gives a reason', () => {
       'table-messages',
       'useLabelableId',
       'types.entry',
+      'values',
       'card',
       'card-tick',
       'sheet',

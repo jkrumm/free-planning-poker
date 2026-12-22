@@ -52,6 +52,8 @@ const landingChunks = [
   'table-messages',
   'useLabelableId',
   'types.entry',
+  // The part of the room's types that carries code (names, cards, limits), a file of its own since room-core declares no side effects.
+  'values',
   'card',
   'card-tick',
   'sheet',
