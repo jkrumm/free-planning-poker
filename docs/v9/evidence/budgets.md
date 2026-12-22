@@ -44,7 +44,7 @@ Ten runs on hosted runners (`ubuntu-24.04`, run 51152183521, 2026-12-22), each t
 | `/room` | 7823 to 7868 ms | 0.011 | 8500 ms |
 | `/room/<fresh slug>` | 6559 to 6592 ms | 0.001 | 8500 ms |
 
-The room's figures are far above the site's because its lab serves the image as users self-host it, which compresses nothing.
+The room's figures were taken before the room lab gzipped its text (`asEdge` in `scripts/budgets/lighthouse.ts`), so its 8500 ms limit is not yet measured on the gzipped lab; re-measure before tightening it.
 
 ## The CPU slowdown
 

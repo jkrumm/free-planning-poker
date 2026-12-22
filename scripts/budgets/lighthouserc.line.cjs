@@ -14,7 +14,7 @@ const { ci } = require('./lighthouserc.cjs')
 module.exports = {
   ci: {
     collect: { ...ci.collect, settings: { ...ci.collect.settings, throttlingMethod: 'devtools' } },
-    // The room's files go uncompressed here (deploy/compose.yml compresses nothing), so its paint is far later.
+    // The room's figures were taken before the room lab gzipped its text (asEdge in lighthouse.ts): not yet measured on the gzipped lab.
     assert: {
       assertMatrix: [
         paint('^http://[^/]+/room(/|$)', 8500),
