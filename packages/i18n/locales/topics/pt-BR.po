@@ -46,7 +46,7 @@ msgstr "{0, plural, one {# tópico não coube: a fila está cheia.} many {# tóp
 
 #: ../../apps/room/src/features/topics/add-form.tsx
 msgid "One per line. Enter adds them, Shift and Enter start a new line."
-msgstr "Um por linha. Enter adiciona; Shift e Enter começam uma nova linha."
+msgstr "Um por linha. Enter adiciona; Shift+Enter começa uma nova linha."
 
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "skipped"
@@ -70,7 +70,7 @@ msgstr "Esse arquivo tem mais de 5 MB. Escolha um menor."
 
 #: ../../apps/room/src/features/topics/panel.tsx
 msgid "No topic is waiting. Type one, paste a list or drop a CSV export."
-msgstr "Nenhum tópico na espera. Digite um, cole uma lista ou solte uma exportação CSV."
+msgstr "Nenhum tópico em espera. Digite um, cole uma lista ou solte uma exportação CSV."
 
 #: ../../apps/room/src/features/topics/add-form.tsx
 msgid "New topics"
@@ -107,7 +107,7 @@ msgstr "Tópico sem título"
 
 #: ../../apps/room/src/features/topics/panel.tsx
 msgid "The queue is full. Remove a queued topic to make room."
-msgstr "A fila está cheia. Remova um tópico da espera para abrir espaço."
+msgstr "A fila está cheia. Remova um tópico em espera para abrir espaço."
 
 #: ../../apps/room/src/features/topics/topic-editor.tsx
 msgid "Title"
@@ -127,7 +127,7 @@ msgstr "O que o arquivo contém"
 
 #: ../../apps/room/src/features/topics/panel.tsx
 msgid "No topic is waiting. Type one or paste a list."
-msgstr "Nenhum tópico na espera. Digite um ou cole uma lista."
+msgstr "Nenhum tópico em espera. Digite um ou cole uma lista."
 
 #: ../../apps/room/src/features/topics/csv-import.tsx
 msgid "{fitting, plural, one {Add # topic} other {Add # topics}}"

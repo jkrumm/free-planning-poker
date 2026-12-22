@@ -38,10 +38,10 @@ Seu **nome** fica salvo neste dispositivo e aparece no seu lugar.
 
 ## Este dispositivo
 
-- **Som:** sons curtos para uma carta, a revelação, o consenso, um tom grave quando um valor é definido, uma cutucada e a chegada de alguém, além de dois bem discretos: outra pessoa votou e todos votaram.
+- **Som:** sons curtos para uma carta, a revelação, o consenso, um tom grave quando um valor é definido, e sons para uma cutucada e a chegada de alguém, além de dois bem discretos: outra pessoa votou e todos votaram.
 - **Esquema de cores** e **idioma:** veja [Claro e escuro](/pt-br/docs/light-and-dark) e [Idiomas](/pt-br/docs/languages).
 - **Modo calmo:** sem reações, sem confete, sem som e sem movimento.
 - **Vibração:** uma vibração curta quando sua carta chega à mesa. Não no iPhone.
 - **Avisos de entrada e saída:** ativados por padrão; uma [mensagem quando alguém entra, sai ou é removido](/pt-br/docs/join-and-leave).
 - **Atalhos de teclado:** ativados por padrão; desativados, teclas isoladas como `R` e `N` não fazem nada. `Cmd K`, Enter e Esc continuam.
-- **Restaurar padrões:** volta som, modo calmo, vibração, avisos e atalhos de teclado ao estado de um dispositivo novo, depois de uma pergunta de confirmação. As configurações da sala não mudam.
+- **Restaurar padrões:** faz som, modo calmo, vibração, avisos e atalhos de teclado voltarem ao estado de um dispositivo novo, depois de uma pergunta de confirmação. As configurações da sala não mudam.

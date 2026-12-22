@@ -1,6 +1,6 @@
 ---
-title: "Free Planning Poker vs PlanITpoker: comparação"
-description: "O PlanITpoker é grátis para 7 participantes e cobra US$ 20 por mês para mais. O Free Planning Poker tem 30 lugares grátis. Cada fato tem data e link da fonte."
+title: "Alternativa ao PlanITpoker: Free Planning Poker"
+description: "PlanITpoker ou Free Planning Poker? Limites, cadastro, anúncios e cookies comparados, cada fato com data e fonte."
 published: 2026-11-22
 updated: 2026-12-22
 checked: 2026-12-21
@@ -50,7 +50,7 @@ facts:
     source: "https://planitpoker.com/pricing/"
     read: 2026-12-09
     ahead: even
-    ours: "Fibonacci, Fibonacci modificado, tamanhos de camiseta, potências de dois e valores personalizados, com \"?\" para abstenção."
+    ours: "Fibonacci, Fibonacci modificada, tamanhos de camiseta, potências de dois e valores personalizados, com \"?\" para abstenção."
   - topic: "Comunidade consolidada"
     claim: "\"Join over 90,000 developers using PlanITPoker.\" Um número que a própria página declara sobre si."
     source: "https://planitpoker.com/"
@@ -91,4 +91,4 @@ Ele declara uma comunidade de 90.000 desenvolvedores, pela própria contagem. A 
 
 ## Onde o Free Planning Poker é melhor
 
-Uma sala grátis comporta mais gente. O plano grátis do PlanITpoker é para 7 participantes, e cada lugar a mais vira uma decisão de US$ 20 por mês. Aqui, 30 jogadores entram de graça e não existe plano pago.
+Uma sala grátis comporta mais gente. O plano grátis do PlanITpoker é para 7 participantes, e para passar disso, é preciso decidir pagar US$ 20 por mês. Aqui, 30 jogadores entram de graça e não existe plano pago.

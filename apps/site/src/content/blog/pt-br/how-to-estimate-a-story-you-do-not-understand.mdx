@@ -7,7 +7,7 @@ figure: split
 questions:
   - question: 'A carta ? não é só um jeito de fugir da estimativa?'
     answer: 'Só se nada vier depois. A carta abre uma pergunta que alguém responde, e a votação volta quando ela for respondida.'
-  - question: 'Dá para colocar um spike no sprint?'
+  - question: 'Dá para colocar um spike na sprint?'
     answer: 'Sim, como um orçamento de horas com uma pergunta e um entregável. Ele não leva story points e termina com uma decisão, não com código entregue.'
   - question: 'E se o product owner precisar de um número hoje?'
     answer: 'Dê um tamanho aproximado e diga quanto pode variar. Não deixe que ele faça as vezes de clareza quando a história for para o próximo sprint.'
@@ -45,15 +45,15 @@ export const unknownFix = [
   'Quebre em fatias verticais.',
   'Faça um spike com tempo limitado e depois estime a história de verdade.',
 ]
-export const spikeLabels = ['Uma pergunta', 'Um relógio', 'Um entregável']
+export const spikeLabels = ['Uma pergunta', 'Um limite de tempo', 'Um entregável']
 export const spikeTexts = [
-  'A única coisa que o time não sabe. Sem pergunta, é uma história sem estimativa com passos a mais.',
+  'A única coisa que o time não sabe. Sem pergunta, é só uma história sem estimativa, com mais burocracia.',
   'Um número fixo de horas. Quando acaba, alguém decide, e a decisão pode ser mais horas.',
   'Conhecimento: uma nota, um protótipo, uma recomendação ou uma medição. Não a funcionalidade entregue.',
 ]
 export const roughWhen = [
   'Ordenar um roadmap ou um backlog',
-  'Trabalho do próximo sprint',
+  'Trabalho da próxima sprint',
   'Incerteza comum do dia a dia',
 ]
 export const roughFine = [
@@ -71,7 +71,7 @@ export const roughFine = [
 
 ## Por que um número atrapalha aqui
 
-A Mountain Goat Software diz em uma linha: um número pode fazer uma história confusa parecer mais pronta do que está. Um 5 no quadro é somado ao sprint, e a dúvida que veio com o palpite não vai junto. Duas semanas depois ninguém lembra que o 5 queria dizer "provavelmente, se a API se comportar".
+A Mountain Goat Software diz em uma linha: um número pode fazer uma história confusa parecer mais pronta do que está. Um 5 no quadro é somado à sprint, e a dúvida que veio com o palpite não vai junto. Duas semanas depois ninguém lembra que o 5 queria dizer "provavelmente, se a API se comportar".
 
 A resposta honesta a uma história que você não entende é uma carta que diz isso. Uma rodada dá três sinais, e cada um nomeia o próximo passo.
 
@@ -92,9 +92,9 @@ A resposta honesta a uma história que você não entende é uma carta que diz i
 
 ## Nomeie o desconhecido
 
-Nem toda lacuna pede o mesmo remédio, então perguntem em voz alta qual é a de vocês, antes da segunda votação. A resposta decide quem age a seguir: o product owner, o time ou um desenvolvedor com relógio. Perguntem sem rodeios: a lacuna está no que queremos, em como construir ou no tamanho?
+Nem toda lacuna pede o mesmo remédio, então perguntem em voz alta qual é a lacuna de vocês, antes da segunda votação. A resposta decide quem age a seguir: o product owner, o time ou um desenvolvedor com prazo marcado. Perguntem sem rodeios: a lacuna está no que queremos, em como construir ou no tamanho?
 
-Mais detalhe raramente resolve. O veredito da TeamRetro é direto: você ganha um ticket mais longo, não uma estimativa mais afiada. O que funciona é quebrar. Se ninguém sabe como fazer, separe um spike. Se o escopo é largo demais, corte fatias verticais. Uma história que esconde vários resultados são várias histórias, e hoje dá para dimensionar uma delas.
+Mais detalhe raramente resolve. O veredito da TeamRetro é direto: você ganha um ticket mais longo, não uma estimativa mais precisa. O que funciona é quebrar. Se ninguém sabe como fazer, separe um spike. Se o escopo é largo demais, corte fatias verticais. Uma história que esconde vários resultados são várias histórias, e hoje dá para dimensionar uma delas.
 
 <SiteDataTable
   label="O que não se sabe e o que fazer"
@@ -109,11 +109,11 @@ Mais detalhe raramente resolve. O veredito da TeamRetro é direto: você ganha u
   }))}
 />
 
-## Dê um relógio ao spike
+## Dê um limite de tempo ao spike
 
-Um spike é pesquisa com orçamento fixo. O time escolhe uma pergunta e um número de horas. O objetivo é estimar a história de verdade com honestidade depois. Um spike é um bloco de tempo, não uma história, então o número nele é um orçamento, não uma previsão.
+Um spike é pesquisa com orçamento fixo. O time escolhe uma pergunta e um número de horas. O objetivo é poder depois estimar a história de verdade com honestidade. Um spike é um bloco de tempo, não uma história, então o número nele é um orçamento, não uma previsão.
 
-A TeamRetro aponta os dois sinais de um spike falso: nenhuma pergunta específica, ou um entregável que diz "a funcionalidade está construída". Mike Cohn acrescenta o limite: use spikes para incerteza excessiva, nunca para a comum, e nunca para eliminar a incerteza de vez. Quando o relógio acabar, anote o que aprenderam e o que continua em aberto. Então a história volta para a próxima rodada, agora com algo em que votar.
+A TeamRetro aponta os dois sinais de um spike falso: nenhuma pergunta específica, ou um entregável que diz "a funcionalidade está construída". Mike Cohn acrescenta o limite: use spikes para incerteza excessiva, nunca para a comum, e nunca para eliminar a incerteza de vez. Quando o tempo acabar, anote o que aprenderam e o que continua em aberto. Então a história volta para a próxima rodada, agora com algo em que votar.
 
 <SiteCallout tone="neutral">
   <ul>
@@ -129,7 +129,7 @@ A TeamRetro aponta os dois sinais de um spike falso: nenhuma pergunta específic
 
 Com a pergunta respondida, votem na história de verdade. Se as cartas continuarem distantes, talvez duas pessoas imaginem um trabalho diferente. Deixem quem votou mais baixo e mais alto dizer o que vê, e votem de novo. Essa conversa vale mais que qualquer fórmula, e mais que um número em que o time não acredita. Não esperem o número antigo de volta. Um 13 que cai para 5 pode querer dizer que o desconhecido era o custo. Anotem.
 
-Faça como qualquer rodada: cartas viradas para baixo, revelação juntos. [Abra uma sala](/room/new) com a próxima história que ninguém consegue dimensionar de cara. Uma história que continua confusa fica estacionada, com a pergunta escrita ao lado.
+Faça como em qualquer rodada: cartas viradas para baixo, revelação juntos. [Abra uma sala](/room/new) com a próxima história que ninguém consegue dimensionar de cara. Uma história que continua confusa fica de lado, com a pergunta escrita ao lado.
 
 <Figure caption="Uma rodada dividida, como a sala mostra.">
   <ArticleShot id="split" />

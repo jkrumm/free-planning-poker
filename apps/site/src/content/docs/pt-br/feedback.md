@@ -1,6 +1,6 @@
 ---
 title: "Enviar feedback"
-description: "Relate um erro ou peça um recurso de dentro da própria sala, sem precisar informar seu endereço."
+description: "Relate um erro ou peça um recurso de dentro da própria sala."
 published: 2026-12-07
 order: 15
 feature: feedback

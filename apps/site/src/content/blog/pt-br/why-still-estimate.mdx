@@ -6,7 +6,7 @@ updated: 2026-12-22
 figure: voting
 questions:
   - question: 'A estimativa não acaba virando um prazo?'
-    answer: 'Pode virar, e é esse o dano que o #NoEstimates aponta. Deixe o número dentro do time, nunca o some até virar uma data e trate a divergência como o resultado.'
+    answer: 'Pode virar, e é esse o dano que o #NoEstimates aponta. Deixe o número dentro do time, nunca o some com outros para chegar a uma data e trate a divergência como o resultado.'
   - question: 'Por que não contar tickets?'
     answer: 'Para uma data, conte: os estudos acima acharam pouca diferença. Uma contagem não mostra que duas pessoas imaginam um trabalho diferente, e é para isso que serve uma rodada.'
   - question: 'E se o voto da pessoa mais experiente influenciar a sala?'
@@ -32,8 +32,8 @@ export const barLabels = [
 ]
 
 <Lead>
-  Uma estimativa vale a conversa que ela força, não o número que imprime. O #NoEstimates está certo:
-  um número transformado em promessa faz mal. Está errado ao dizer que o time deve parar de
+  Uma estimativa vale a conversa que ela força, não o número que sai dela. O #NoEstimates está
+  certo: um número transformado em promessa faz mal. Está errado ao dizer que o time deve parar de
   perguntar quem vê o quê. Fique com a versão mais barata: um voto às cegas por história e depois
   cinco minutos para a maior dispersão.
 </Lead>
@@ -42,10 +42,10 @@ export const barLabels = [
 
 Ron Jeffries nomeia o risco real. Depois que um time tem estimativas, é "almost impossible to resist turning these estimates into commitments", e isso prejudica a colaboração do time. O número era um palpite feito num momento calmo. Um prazo o trata como fato. Jeffries preferiria evitar as estimativas de vez, porque elas estão "implicated in the application of undue pressure".
 
-O Guia do Scrum também não pede pontos. Ele só diz que os developers que fazem o trabalho são responsáveis pelo dimensionamento, e o compromisso de um sprint é o seu objetivo, não um total de story points. Então o número é opcional. O que se perde ao abandonar junto o dimensionamento é outra pergunta, e é dela que trata o resto deste post.
+O Scrum Guide também não pede pontos. Ele só diz que os developers que fazem o trabalho são responsáveis pelo dimensionamento, e o compromisso de uma sprint é o seu objetivo, não um total de story points. Então o número é opcional. O que se perde ao abandonar junto o dimensionamento é outra pergunta, e é dela que trata o resto deste post.
 
 <SiteDataTable
-  label="O que os críticos e o Guia do Scrum dizem sobre estimativas"
+  label="O que os críticos e o Scrum Guide dizem sobre estimativas"
   locale="pt-BR"
   columns={[
     { key: 'who', label: 'Quem', rowHeader: true },
@@ -57,9 +57,9 @@ O Guia do Scrum também não pede pontos. Ele só diz que os developers que faze
   }))}
 />
 
-## Contar histórias prevê igualmente bem
+## Contar as histórias concluídas prevê tão bem quanto
 
-Este é o melhor argumento contra as rodadas. Little e Verhoef compararam duas previsões em {countVersusPoints.projects} projetos ágeis: uma a partir de histórias concluídas por iteração, outra a partir de story points. A faixa de previsão por contagem foi {fmt.number(countVersusPoints.ratio)} vezes a faixa por pontos, então contar saiu um fio melhor, com as duas faixas largas. Tawosi e colegas viram que os pontos acompanham só de longe o tempo em andamento: correlação média de {fmt.number(correlation.spearman)} em {correlation.projects} projetos de código aberto. Se você quer uma data, conte histórias concluídas e pule o dimensionamento.
+Este é o melhor argumento contra as rodadas. Little e Verhoef compararam duas previsões em {countVersusPoints.projects} projetos ágeis: uma a partir de histórias concluídas por iteração, outra a partir de story points. A faixa de previsão por contagem foi {fmt.number(countVersusPoints.ratio)} vezes a faixa por pontos, então a contagem saiu um pouquinho melhor, com as duas faixas largas. Tawosi e colegas viram que os pontos acompanham só de longe o tempo em andamento: correlação média de {fmt.number(correlation.spearman)} em {correlation.projects} projetos de código aberto. Se você quer uma data, conte histórias concluídas e pule o dimensionamento.
 
 Leia os dois com cuidado. O primeiro olhou para trás, usando os totais finais de cada projeto, então não testou uma previsão feita antes do fim. O segundo mede tempo decorrido, com as esperas, não esforço. Nenhum pergunta o que uma rodada faz com a imagem que o time tem do trabalho. Uma data pede contagem. Uma imagem compartilhada pede conversa.
 
@@ -103,9 +103,9 @@ Conversar não remove o viés por si só. Os {post.anchors.teams.count} times de
 
 ## Cinco minutos na maior dispersão
 
-Faça um voto às cegas por história e revelem juntos. Se as cartas divergirem, quem deu o voto mais baixo e o mais alto diz o que imagina, e vota-se de novo. Anotem sobre o que era a divergência: essa nota é a lista de refinamento de vocês. Uma dispersão que sobrevive a duas rodadas é uma história para quebrar, não um número para discutir. Um 3 ao lado de um 13 numa história muitas vezes quer dizer que duas pessoas imaginam um trabalho diferente. Descubram isso agora, não no quarto dia do sprint.
+Faça um voto às cegas por história e revelem juntos. Se as cartas divergirem, quem deu o voto mais baixo e o mais alto diz o que imagina, e vota-se de novo. Anotem sobre o que era a divergência: essa nota é a lista de refinamento de vocês. Uma dispersão que sobrevive a duas rodadas é uma história para quebrar em duas, não um número para discutir. Um 3 ao lado de um 13 numa história muitas vezes quer dizer que duas pessoas imaginam um trabalho diferente. Descubram isso agora, não no quarto dia da sprint.
 
-Pule a rodada para trabalho que você termina em um ou dois dias. Ali basta contar. Deixe o número dentro do time e nunca o some até virar promessa. [Abra uma sala](/room/new) com a próxima história que ninguém consegue dimensionar de cara.
+Pule a rodada em trabalhos que você termina em um ou dois dias. Ali basta contar. Deixe o número dentro do time e nunca some os números para transformá-los em promessa. [Abra uma sala](/room/new) com a próxima história que ninguém consegue dimensionar de cara.
 
 <Figure caption="Uma rodada dividida: ouçam primeiro a carta mais baixa e a mais alta.">
   <ArticleShot id="split" />

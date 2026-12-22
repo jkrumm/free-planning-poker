@@ -15,7 +15,7 @@ O resumo lista todos os tópicos da sala. Ele fica no painel **Tópicos**, abaix
 
 Cada tópico mostra:
 
-- o **valor final** ou a carta mais votada, marcado como **aberto**
+- o **valor final** ou, se o tópico estiver **aberto**, a carta mais votada
 - a **dispersão**, da carta mais baixa à mais alta
 - o número de **rodadas** e o tempo que elas levaram
 

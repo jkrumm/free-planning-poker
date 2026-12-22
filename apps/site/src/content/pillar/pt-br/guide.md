@@ -1,7 +1,7 @@
 ---
-title: "Planning Poker online: o guia completo"
-heading: "Planning Poker online: como funciona e como jogar"
-description: "Como funciona o planning poker em oito capítulos curtos: experimente uma rodada, veja por que as cartas ficam escondidas e comece."
+title: "Planning poker: como funciona"
+heading: "Planning poker: como funciona e como jogar"
+description: "Como funciona o planning poker: a rodada passo a passo, baralhos, story points, dispersão, times remotos e grandes e os erros a evitar."
 published: 2026-11-22
 updated: 2026-12-22
 questions:
@@ -10,7 +10,7 @@ questions:
   - question: "Por que as cartas seguem a sequência de Fibonacci?"
     answer: "Os intervalos crescem com o tamanho do trabalho, assim como a incerteza. Ninguém precisa escolher entre 6 e 7."
   - question: "O que fazer quando os votos ficam muito distantes?"
-    answer: "Peça à carta mais baixa e à mais alta que expliquem e votem de novo. Depois de três rodadas, esclareçam a história ou quebrem-na."
+    answer: "Peça à carta mais baixa e à mais alta que expliquem e votem de novo. Depois de três rodadas, esclareçam a história ou a dividam."
   - question: "Quando uma história é grande demais para estimar?"
     answer: "Quando ninguém sabe dizer o que é estar pronta, ou quando ela não cabe em uma sprint. Quebrem-na e estimem as partes."
   - question: "Todos precisam de uma conta para estimar?"
@@ -51,7 +51,7 @@ Agora os sete escolhem um 5. Alguém anota e lê a próxima história.
 
 <!-- stage:round -->
 
-Para uma história costumam bastar [de um a três votos](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker).
+Para uma história costumam bastar [de uma a três votações](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker).
 
 ## Por que as cartas ficam escondidas
 
@@ -61,7 +61,7 @@ Friederike então sobe para o 5 e Pål desce para o 8. O time parece quase de ac
 
 <!-- stage:hidden -->
 
-Esse efeito se chama ancoragem. Em um experimento de 1974, uma roda da fortuna foi girada na frente das pessoas, que depois estimaram qual porcentagem dos países das Nações Unidas é africana. [O número da roda puxou as respostas](https://stanford.edu/~jlmcc/Presentations/tversky_kahneman_1974.pdf), embora não tivesse nada a ver com a pergunta.
+Esse efeito se chama ancoragem. Em um experimento de 1974, uma roda da fortuna foi girada na frente das pessoas, que depois estimaram que porcentagem dos países das Nações Unidas são africanos. [O número da roda puxou as respostas](https://stanford.edu/~jlmcc/Presentations/tversky_kahneman_1974.pdf), embora não tivesse nada a ver com a pergunta.
 
 <!-- stage:wheel -->
 
@@ -73,7 +73,7 @@ A dispersão é a distância entre a carta mais baixa e a mais alta. Três forma
 
 ### Juntas
 
-**Anote uma.** Todos veem mais ou menos o mesmo trabalho. Fiquem com uma das duas cartas e passem para a próxima história.
+**Anotem o valor.** Todos veem mais ou menos o mesmo trabalho. Fiquem com uma das duas cartas e passem para a próxima história.
 
 ### Um ponto fora da curva
 
@@ -87,7 +87,7 @@ A dispersão é a distância entre a carta mais baixa e a mais alta. Três forma
 
 A média esconde tudo isso. Entre um 5 e um 13, um 8 parece justo, e [ninguém descobre por que os dois estavam tão longe](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker).
 
-Acordo total é raro, e ainda mais raro em um time grande. Contamos em {{rounds}} rodadas nas nossas salas.
+Acordo total é raro, e ainda mais raro em um time grande. Medimos isso em {{rounds}} rodadas nas nossas salas.
 
 <!-- stage:agreement -->
 
@@ -123,18 +123,18 @@ Todo baralho também tem um ? para “ainda não sei” e uma xícara de café p
 
 ## Pontos, horas, datas
 
-Um story point diz o tamanho de uma história ao lado de outra. Ele abrange [a quantidade de trabalho, a complexidade e o quanto ainda é desconhecido](https://www.mountaingoatsoftware.com/blog/what-are-story-points). Uma colega nova leva mais tempo no cartão salvo do que Mara, e as duas podem dizer que ele é maior que um formulário de login.
+Um story point diz o tamanho de uma história ao lado de outra. Ele abrange [a quantidade de trabalho, a complexidade e o quanto ainda é desconhecido](https://www.mountaingoatsoftware.com/blog/what-are-story-points). Uma colega nova leva mais tempo que Mara na história do cartão salvo, e as duas podem dizer que essa história é maior que um formulário de login.
 
 Esta tabela é um começo. Troquem cada linha por uma história que o time já terminou.
 
 | Story points | O que costuma significar |
 |-|-|
 | 1 | Você já fez muitas vezes, em um só lugar |
-| 2 | Rotina, com mais alguns pontos para mexer |
+| 2 | Rotina, com alguns lugares a mais para mexer |
 | 3 | Passos claros que pedem algum cuidado |
 | 5 | Ainda falta descobrir como construir uma parte |
 | 8 | Um pedaço grande com risco de verdade |
-| 13 | Tão grande ou confusa que vale tentar quebrar |
+| 13 | Tão grande ou confuso que vale tentar quebrar |
 | 21 | Grande demais para uma sprint: quebre antes |
 
 <!-- stage:points -->
@@ -158,7 +158,7 @@ Oito frases de reuniões de estimativa e o que fazer quando você ouvir uma.
 | “Tá bom, eu também boto o 8.” | Parem de votar. Anotem a pergunta em aberto e deixem a história de lado. |
 | “Não faço ideia do que é isso.” | Deixem de fora hoje. O product owner esclarece antes. |
 | “Não dá pra ser um três?” | O product owner decide o que se constrói. Quem constrói decide o tamanho. |
-| “Então um 5 são quantas horas?” | Cite uma história terminada que foi um 5. |
+| “Então um 5 são quantas horas?” | Citem uma história concluída que foi um 5. |
 | “O outro time faz 40 pontos.” | Cada time tem a própria escala. Compare a sua com as suas últimas sprints. |
 | “Precisamos de um número em cada ticket.” | Estimem o que alguém vai usar para planejar e pulem o resto. |
 
@@ -168,13 +168,13 @@ Se você ouve a mesma frase toda semana, leve-a para a retrospectiva.
 
 ## Sua primeira sessão
 
-Cinco histórias e meia hora bastam para começar. Copie esta folha no convite.
+Cinco histórias e meia hora bastam para começar. Copie esta folha para o convite.
 
 **Antes**
 
 - Escolham cinco histórias que podem começar em breve
 - Mandem para o time um dia antes
-- Combinem uma história terminada que foi um 3
+- Combinem uma história já terminada que tenha sido um 3
 - Abram uma sala e compartilhem o link
 
 **Para cada história**
@@ -187,7 +187,7 @@ Cinco histórias e meia hora bastam para começar. Copie esta folha no convite.
 
 **Quando travar**
 
-- Três votos e ainda divididos: deixem a história de lado
+- Três votações e ainda divididos: deixem a história de lado
 - Dois grupos: quebrem a história
 - Um ponto de interrogação: perguntem ao product owner
 - Acabou o tempo: parem, o resto pode esperar
@@ -196,7 +196,7 @@ Cinco histórias e meia hora bastam para começar. Copie esta folha no convite.
 
 ### Em uma chamada
 
-Deixe um canal de voz aberto: as cartas mostram que vocês discordam, e as pessoas dizem por quê. Pergunte pelo nome a quem fala pouco.
+Deixe um canal de voz aberto: as cartas mostram que vocês discordam, e as pessoas dizem por quê. Chame pelo nome quem fala pouco.
 
 ### Mais de dez pessoas
 
@@ -219,7 +219,7 @@ No [estudo de 2008](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058), metade da
 
 ### Fontes
 
-Lidas em 2026-12-22.
+Consultadas em 22/12/2026.
 
 - [James Grenning: Planning Poker, how it started](https://wingman-sw.com/articles/planning-poker)
 - [James Grenning: Planning Poker, the 2002 paper](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)

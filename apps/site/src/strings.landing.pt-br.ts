@@ -5,7 +5,7 @@ import type { ChromeStrings } from './strings.en.ts'
 import type { LandingWords } from './strings.landing.en.ts'
 
 export const chromePtBr: ChromeStrings = {
-  homeTitle: 'Free Planning Poker online | Scrum poker sem cadastro',
+  homeTitle: 'Free Planning Poker online e grátis | Scrum poker',
   navLabel: 'Navegação principal',
   footerLabel: 'Rodapé',
   draftLine: 'Rascunho: esta página ainda não foi publicada.',
@@ -104,7 +104,7 @@ export const chromePtBr: ChromeStrings = {
 
 export const landingPtBr: LandingWords = {
   description:
-    'Free-Planning-Poker.com: scrum poker para seus story points. Compartilhe um link e planeje. Sem cadastro, rodadas ilimitadas, código aberto.',
+    'Planning poker online grátis: crie uma sala, envie o link e estime com o time. Sem cadastro, rodadas ilimitadas, código aberto.',
   motion: { pause: 'Pausar movimento', play: 'Retomar movimento' },
   hero: {
     mark: 'Free-Planning-Poker.com',
@@ -114,7 +114,7 @@ export const landingPtBr: LandingWords = {
   proof: {
     users: 'Usuários',
     estimates: 'Estimativas',
-    caption: 'Adorado por times ágeis do mundo todo',
+    caption: 'Adorado por times ágeis no mundo todo',
   },
   start: chromePtBr.start,
   join: {
@@ -132,19 +132,19 @@ export const landingPtBr: LandingWords = {
     tag: 'Demo ao vivo',
   },
   game: {
-    agreed: 'Essa é uma rodada completa.',
+    agreed: 'Pronto, essa foi uma rodada completa.',
     agreedNext: 'Seu time terá esta mesma mesa, em qualquer navegador.',
     near: 'Quase de acordo.',
     nearNext: 'Decida por uma carta ou vote de novo.',
     split: 'Ainda sem acordo.',
-    splitNext: 'A carta mais baixa e a mais alta explicam primeiro, depois todos votam de novo.',
+    splitNext: 'Quem jogou a menor e a maior carta explica primeiro, depois todos votam de novo.',
     noEstimate: 'Sem estimativa nesta rodada.',
     talkNext: 'Converse e vote de novo.',
   },
   play: { first: 'Ver a rodada', again: 'Ver de novo' },
   languages: 'Idioma',
   features: {
-    title: 'Repleto de recursos',
+    title: 'O que a sala faz',
     result: {
       title: 'O cartão de resultado',
       text: 'Quem votou em cada carta, a média e quem deve explicar primeiro.',
@@ -203,13 +203,13 @@ export const landingPtBr: LandingWords = {
     figureText: 'pessoas em uma mesa',
   },
   tickets: {
-    title: 'Integre sua ferramenta de planejamento',
+    title: 'Traga os tickets da sua ferramenta',
     text: 'Cole os tickets ou importe um CSV do Jira, Linear, Azure DevOps ou GitHub. Copie as estimativas de volta.',
     from: 'Tickets vindos de',
     tools: ['Jira', 'Linear', 'Azure DevOps', 'GitHub'],
     in: {
       title: 'Cole ou importe',
-      text: 'Cole chaves ou links de tickets, uma por linha, ou solte a exportação CSV da sua ferramenta. Cada chave e cada link fica com o seu tópico.',
+      text: 'Cole chaves ou links de tickets, um por linha, ou arraste para cá a exportação CSV da sua ferramenta. Cada chave e cada link fica com o seu tópico.',
       items: [
         'FPP-214 Novas tentativas de pagamento',
         'FPP-215 Fatura em PDF',
@@ -243,21 +243,21 @@ export const landingPtBr: LandingWords = {
       },
       {
         icon: 'map',
-        title: 'Rode por conta própria',
-        text: 'Hospede a sua própria cópia no seu servidor.',
+        title: 'Hospede você mesmo',
+        text: 'Rode a sua própria cópia no seu servidor.',
       },
       { icon: 'user', title: 'Sem conta', text: 'Abra uma sala e compartilhe o link.' },
       {
         icon: 'cookie',
         title: 'Não gravamos cookies',
-        text: 'Nada para aceitar, então não há aviso.',
+        text: 'Nada para aceitar, nenhum banner.',
       },
       {
         icon: 'eye',
         title: 'Votos ocultos',
         text: 'Nenhuma carta sai do servidor antes da revelação.',
       },
-      { icon: 'ban', title: 'Sem anúncios', text: 'Nenhum no site, nenhum na sala.' },
+      { icon: 'ban', title: 'Sem anúncios', text: 'Nem no site, nem na sala.' },
     ],
     links: [
       { text: 'Código no GitHub', href: 'https://github.com/jkrumm/free-planning-poker' },
@@ -329,42 +329,42 @@ export const landingPtBr: LandingWords = {
       parabol: {
         account: 'Cadastro para começar',
         rounds: '10 reuniões por mês',
-        ads: 'Nenhum visto fora de reuniões',
+        ads: 'Não vimos anúncios fora das reuniões',
         cookies: 'Sim, rastreamento de terceiros',
         seats: 'Usuários ilimitados por time',
       },
       planitpoker: {
         account: 'Opcional',
         rounds: 'Sem limite',
-        ads: 'Nenhum visto',
+        ads: 'Não vimos anúncios',
         cookies: 'Cookies de sessão',
         seats: '7',
       },
       'planning-poker-online': {
         account: 'Nenhuma',
         rounds: '9 rodadas por partida',
-        ads: 'Nenhum visto; rastreadores de anúncios',
+        ads: 'Não vimos anúncios; há rastreadores de publicidade',
         cookies: 'Sim, com aviso',
         seats: 'Sem limite',
       },
       'planningpoker-live': {
         account: 'Nenhuma',
         rounds: '1 crédito por sala',
-        ads: 'Nos créditos iniciais',
+        ads: 'Sim, com os créditos grátis iniciais',
         cookies: 'Sim, Google Analytics',
         seats: 'Sem limite',
       },
       scrumpokerplay: {
         account: 'Nenhuma',
         rounds: 'Nenhum limite informado',
-        ads: 'Nenhum visto',
+        ads: 'Não vimos anúncios',
         cookies: 'Um cookie por sala',
         seats: '50',
       },
       theplanningpoker: {
         account: 'Nenhuma',
         rounds: 'Sem limite',
-        ads: 'Nenhum visto',
+        ads: 'Não vimos anúncios',
         cookies: 'Google Analytics, se aceito',
         seats: '30, com espectadores',
       },
@@ -374,7 +374,7 @@ export const landingPtBr: LandingWords = {
     room: 'Time Alfa',
     you: 'Você',
     game: [
-      'Erro no e-mail de boas-vindas',
+      'Corrigir o erro no e-mail de boas-vindas',
       'Exportar o relatório da sprint em CSV',
       'Entrar com uma conta Google',
     ],

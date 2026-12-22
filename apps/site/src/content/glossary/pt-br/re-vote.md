@@ -1,6 +1,6 @@
 ---
-title: Votar de novo
-description: "Votar de novo é fazer uma segunda rodada no mesmo item, depois que o time conversou sobre a primeira revelação."
+title: "Votar de novo no planning poker"
+description: "Quando fazer uma segunda votação no mesmo item e quando parar."
 published: 2026-11-22
 figure: split
 updated: 2026-12-16
@@ -8,7 +8,7 @@ guide: when-a-spread-means-split
 related: [spread, consensus, planning-poker]
 ---
 
-Votar de novo é jogar uma segunda rodada de Planning Poker no mesmo item, depois que o time conversou sobre a primeira revelação. Quem jogou as cartas alta e baixa explica o que enxergou, o time compartilha o que aprendeu e todos escolhem outra vez, do zero. A ideia é deixar que a informação nova mude os números, então ninguém deve se sentir preso à primeira carta.
+Votar de novo é jogar uma segunda rodada de planning poker no mesmo item, depois que o time conversou sobre a primeira revelação. Quem jogou as cartas alta e baixa explica o que enxergou, o time compartilha o que aprendeu e todos escolhem outra vez, do zero. A ideia é deixar que a informação nova mude os números, então ninguém deve se sentir preso à primeira carta.
 
 Nem toda diferença merece uma segunda rodada. Se as cartas estiverem próximas, registre uma estimativa e siga adiante. Se estiverem muito distantes, conversem primeiro e votem de novo depois. De uma a três rodadas costumam bastar. Um item que ainda divide o time depois disso geralmente precisa de uma descrição mais clara, de ser quebrado em itens menores ou de uma decisão.
 
@@ -22,7 +22,7 @@ O botão “Votar de novo” mantém o tópico e limpa as cartas; a tecla R faz 
 
 ## Fontes
 
-Lido em 2026-12-09.
+Consultado em 2026-12-09.
 
 - [Mountain Goat Software: Planning Poker](https://www.mountaingoatsoftware.com/agile/planning-poker)
 - [Wikipedia: Planning poker](https://en.wikipedia.org/wiki/Planning_poker)

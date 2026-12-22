@@ -1,6 +1,6 @@
 ---
-title: "Free Planning Poker vs PlanningPoker.live: comparação"
-description: "O PlanningPoker.live é open source e sem cadastro, mas criar uma sala custa um crédito. O Free Planning Poker não tem créditos. Fatos com data e link."
+title: "Alternativa ao PlanningPoker.live: Free Planning Poker"
+description: "PlanningPoker.live ou Free Planning Poker? Limites, cadastro, anúncios e cookies comparados, cada fato com data e fonte."
 published: 2026-11-22
 updated: 2026-12-22
 checked: 2026-12-11

@@ -1,6 +1,6 @@
 ---
-title: Story points
-description: "Story points medem o esforço relativo de uma história de usuário, pesando complexidade, risco e volume de trabalho em vez de horas."
+title: "O que são story points?"
+description: "Story points medem o esforço relativo de uma história: complexidade, risco e volume, não horas."
 published: 2026-11-22
 figure: result
 updated: 2026-12-16
@@ -22,7 +22,7 @@ O baralho padrão é Fibonacci, então uma rodada já entrega os pontos. Cada ca
 
 ## Fontes
 
-Lido em 2026-12-09.
+Consultado em 2026-12-09.
 
 - [Atlassian: Estimation and story points](https://www.atlassian.com/agile/project-management/estimation)
 - [Atlassian: Fibonacci story points](https://www.atlassian.com/agile/project-management/fibonacci-story-points)

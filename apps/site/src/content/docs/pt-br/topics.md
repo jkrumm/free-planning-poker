@@ -17,7 +17,7 @@ A fila é o painel **Tópicos**: o segundo ícone no lado direito da sala, ou pr
 
 ## Adicionar tópicos
 
-- Digite um tópico por linha em **Novos tópicos**. Enter os adiciona; Shift e Enter começam uma nova linha.
+- Digite um tópico por linha em **Novos tópicos**. Enter os adiciona; Shift+Enter começa uma nova linha.
 - Uma linha que começa com a chave de um ticket, como `SHOP-123 Checkout redesign`, ou com um link para um ticket mantém essa referência.
 - Solte a exportação CSV do Jira, Linear, GitHub ou Azure DevOps. O arquivo precisa de uma coluna **Title** ou **Summary**, termina em `.csv` ou `.tsv` e tem no máximo 5 MB. Você vê o que ele contém antes de qualquer coisa ser adicionada.
 

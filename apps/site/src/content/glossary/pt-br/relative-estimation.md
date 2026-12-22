@@ -1,6 +1,6 @@
 ---
-title: Estimativa relativa
-description: "A estimativa relativa dimensiona o trabalho comparando-o com outro que o time já conhece, em vez de tentar prever quantas horas ele leva."
+title: "Estimativa relativa: o que é"
+description: "Dimensionar o trabalho comparando com histórias conhecidas, em vez de prever horas."
 published: 2026-11-22
 figure: result
 updated: 2026-12-16
@@ -20,11 +20,11 @@ A referência de 5 é a importação de CSV do mês passado. O item novo é uma 
 
 ## Na sala
 
-O Planning Poker é estimativa relativa jogada com cartas, e a sala aceita várias escalas para isso. Cada carta carrega um número por trás do rótulo, e as estatísticas colocam uma rodada com camisetas e uma com Fibonacci nessa mesma escala. A distância entre duas cartas é contada em posições do baralho: em Fibonacci, 3 e 8 estão a duas posições, assim como S e L no baralho de camisetas.
+O planning poker é estimativa relativa jogada com cartas, e a sala aceita várias escalas para isso. Cada carta carrega um número por trás do rótulo, e as estatísticas colocam uma rodada com tamanhos de camiseta e uma com Fibonacci nessa mesma escala. A distância entre duas cartas é contada em posições do baralho: em Fibonacci, 3 e 8 estão a duas posições, assim como S e L no baralho de camisetas.
 
 ## Fontes
 
-Lido em 2026-12-09.
+Consultado em 2026-12-09.
 
 - [Atlassian: Estimation and story points](https://www.atlassian.com/agile/project-management/estimation)
 - [Atlassian: Fibonacci story points](https://www.atlassian.com/agile/project-management/fibonacci-story-points)

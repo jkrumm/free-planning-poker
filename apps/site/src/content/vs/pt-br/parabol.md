@@ -1,6 +1,6 @@
 ---
-title: "Free Planning Poker vs Parabol Sprint Poker: comparação"
-description: "O Parabol é uma suíte de reuniões com Jira, GitHub e GitLab, grátis para 2 times. O Free Planning Poker é só uma sala, sem cadastro. Fatos com data e link."
+title: "Alternativa ao Parabol Sprint Poker: Free Planning Poker"
+description: "Parabol Sprint Poker ou Free Planning Poker? Limites, cadastro, anúncios e cookies comparados, cada fato com data e fonte."
 published: 2026-11-22
 updated: 2026-12-22
 checked: 2026-12-21
@@ -38,7 +38,7 @@ facts:
     source: "https://www.parabol.co/agile/sprint-poker/"
     read: 2026-12-09
     ahead: them
-    ours: "Fibonacci, Fibonacci modificado, tamanhos de camiseta, potências de dois e valores personalizados, com \"?\" para abstenção."
+    ours: "Fibonacci, Fibonacci modificada, tamanhos de camiseta, potências de dois e valores personalizados, com \"?\" para abstenção."
   - topic: "Resumo da sessão"
     claim: "\"An automated summary of your meeting when it's over, including each story, the final estimate for that story, the total story points estimated and the team's velocity\", que pode ser compartilhado ou exportado \"as a CSV\"."
     source: "https://www.parabol.co/agile/sprint-poker/"
@@ -50,7 +50,7 @@ facts:
     source: "https://www.parabol.co/pricing/"
     read: 2026-12-09
     ahead: them
-    ours: "Somente estimativa. Quadros de retrospectiva não estão nos planos."
+    ours: "Somente estimativa. Não pretendemos oferecer quadros de retrospectiva."
   - topic: "Licença"
     claim: "\"Business Source License 1.1\", que \"is not an Open Source license\"; cada versão passa para a \"GNU Affero General Public License, Version 3.0\" quatro anos depois de publicada. \"Additional Use Grant: None\"."
     source: "https://raw.githubusercontent.com/ParabolInc/parabol/master/LICENSE"
@@ -100,7 +100,7 @@ questions:
 
 ## Onde o Parabol é melhor
 
-É uma suíte completa. O Sprint Poker puxa histórias do Jira, GitHub e GitLab já no plano grátis e grava a estimativa de volta na issue. Ele acrescenta uma segunda dimensão à escala, para o time pontuar valor e esforço no WSJF. Também faz retrospectivas e verificações de saúde do time. O Free Planning Poker faz apenas estimativa, e nada disso no lançamento.
+É uma suíte. O Sprint Poker puxa histórias do Jira, GitHub e GitLab já no plano grátis e grava a estimativa de volta na issue. Ele acrescenta uma segunda dimensão à escala, para o time pontuar valor e esforço no WSJF. Também faz retrospectivas e verificações de saúde do time. O Free Planning Poker faz apenas estimativa, e nada disso no lançamento.
 
 ## Onde o Free Planning Poker é melhor
 

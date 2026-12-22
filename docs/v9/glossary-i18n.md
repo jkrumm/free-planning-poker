@@ -82,6 +82,21 @@ From `evidence/search-words/zh.md`. The room keeps the words of the table; title
 |T-shirt sizes|T 恤尺码, T 恤尺码估算法|
 |velocity|速率（Velocity）; never bare 速率 in a title|
 |facilitator|主持人|
+## Brazilian Portuguese: further terms
+
+What a Brazilian team types and says (`docs/v9/evidence/search-words/pt-br.md`). "planning poker", "scrum poker", "story points", "Sprint Planning" and "velocity" stay English inside a Portuguese sentence.
+
+|en|pt-BR|never|
+|-|-|-|
+|planning poker (mid-sentence lower case)|planning poker|"pôquer de planejamento"|
+|scrum poker (second name)|scrum poker|"pôquer do Scrum"|
+|story points|story points ("pontos de história" once, as a gloss)|"pontos" alone as the first mention|
+|estimate, estimation|estimar, estimativa|"orçar", "chutar"|
+|backlog refinement|refinamento do backlog; "refinamento de backlog" in a title|"afinação"|
+|sprint planning|Sprint Planning (the event's name), planejamento da sprint|"planeamento"|
+|T-shirt sizes|tamanhos de camiseta (T-shirt sizing), PP to GG|"t-shirts"|
+|velocity|velocity ("velocidade do time" once, as a gloss)|"rapidez"|
+|facilitator|quem conduz, facilitador|"moderador"|
 
 ## Words ruled out
 

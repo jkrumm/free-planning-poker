@@ -7,7 +7,7 @@ questions:
   - question: "Alguém precisa de conta?"
     answer: "Não. Basta abrir o link e informar um nome."
   - question: "Quem comanda a sala?"
-    answer: "A sala não tem dono. Qualquer pessoa na mesa pode revelar, decidir o valor, mudar as configurações, retirar o lugar de alguém e bloquear a sala."
+    answer: "A sala não tem dono. Qualquer pessoa na mesa pode revelar, decidir o valor, mudar as configurações, remover alguém da mesa e bloquear a sala."
   - question: "Quantas pessoas cabem?"
     answer: "30 jogadores e 20 espectadores."
 ---

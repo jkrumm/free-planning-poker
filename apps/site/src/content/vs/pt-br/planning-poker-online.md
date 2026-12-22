@@ -1,6 +1,6 @@
 ---
-title: "Free Planning Poker vs Planning Poker Online: comparação"
-description: "O Planning Poker Online limita o jogo grátis a 9 rodadas e 5 issues e vende o histórico. O Free Planning Poker não tem esses limites. Fatos com data e link."
+title: "Alternativa ao Planning Poker Online: Free Planning Poker"
+description: "Planning Poker Online ou Free Planning Poker? Limites, cadastro, anúncios e cookies comparados, cada fato com data e fonte."
 published: 2026-11-22
 updated: 2026-12-22
 checked: 2026-12-21
@@ -37,7 +37,7 @@ facts:
     source: "https://planningpokeronline.com/pricing/"
     read: 2026-12-09
     ahead: even
-    ours: "Um número de sala continua com a sala por três meses após a última visita, e um nome reservado por seis. Depois disso, a sala ainda abre até que o endereço passe para uma sala nova."
+    ours: "O número de uma sala continua reservado para ela por três meses após a última visita, e um nome reservado por seis. Depois disso, a sala ainda abre até que o endereço passe para uma sala nova."
   - topic: "Preço do plano pago"
     claim: "O Premium custa \"$30\" \"per facilitator / month\", ou \"$300 billed yearly\", e remove os limites de rodadas e de issues."
     source: "https://planningpokeronline.com/pricing/"
@@ -93,8 +93,8 @@ questions:
 
 ## Onde o Planning Poker Online é melhor
 
-Ele chega até o seu tracker. A integração com o Linear é nativa, e há um plugin para Jira no Atlassian Marketplace. O Free Planning Poker não tem integração com trackers no lançamento: você cola uma lista ou solta uma exportação CSV e depois copia o resultado. O plano grátis deles não tem limite de jogadores, enquanto a nossa sala vai até 30. Ele exibe selos ISO 27001 e GDPR, e nós não temos certificado nenhum.
+Ele se integra ao seu tracker. A integração com o Linear é nativa, e há um plugin para Jira no Atlassian Marketplace. O Free Planning Poker não tem integração com trackers no lançamento: você cola uma lista ou solta uma exportação CSV e depois copia o resultado. O plano grátis deles não tem limite de jogadores, enquanto a nossa sala vai até 30. Ele exibe selos ISO 27001 e GDPR, e nós não temos certificado nenhum.
 
 ## Onde o Free Planning Poker é melhor
 
-Nada acaba. O plano grátis do Planning Poker Online para em 9 rodadas de votação e 5 issues votadas por jogo, e um backlog longo estoura os dois rapidinho. Aqui não há limite de rodadas nem plano pago para onde migrar. Lá o histórico é um recurso Premium; aqui todas as rodadas ficam guardadas.
+Aqui nada se esgota. O plano grátis do Planning Poker Online para em 9 rodadas de votação e 5 issues votadas por jogo, e um backlog longo estoura os dois rapidamente. Aqui não há limite de rodadas nem plano pago para onde migrar. Lá o histórico é um recurso Premium; aqui todas as rodadas ficam guardadas.
