@@ -44,11 +44,11 @@ Nimm zwei erfundene Entwickler, die drei Storys schätzen. Der neuere braucht f�
 
 Ihre Stunden stimmen nie überein. Ihre Rangfolge schon: Das Zurücksetzen ist doppelt so groß wie das Login-Formular, Single Sign-on fünfmal so groß. Über diese Rangfolge kann ein Team abstimmen.
 
-Genauer sind Punkte nicht. In einem Experiment von 2022 wurden 102 professionelle Entwickler zufällig eingeteilt, dieselben Aufgaben in Punkten oder in Arbeitsstunden zu schätzen. Die Punkte waren ungenauer und dauerten länger ([Jørgensen und Escott](https://dl.acm.org/doi/abs/10.1016/j.infsof.2021.106782)). Ihr Nutzen: Das Team kann sich gemeinsam auf eine Größe festlegen.
+Genauer sind Punkte nicht. In einem Experiment von 2022 wurden 102 professionelle Entwickler zufällig eingeteilt, dieselben Aufgaben in Punkten oder in Arbeitsstunden zu schätzen. Die Schätzungen in Punkten waren ungenauer und dauerten länger ([Jørgensen und Escott](https://dl.acm.org/doi/abs/10.1016/j.infsof.2021.106782)). Ihr Nutzen: Das Team kann sich gemeinsam auf eine Größe festlegen.
 
 ## Stunden gehören in die Story
 
-Ist eine Story bemessen, kann die Person, die sie übernimmt, sie in Aufgaben teilen und diese für die Woche in Stunden planen. Der Plan prüft, ob die Story in den Sprint passt. Niemand addiert ihn zu einer Summe für die Story oder rechnet ihn in Punkte um. Ergeben die Aufgaben zwei Wochen, ist die Story zu groß.
+Ist eine Story bemessen, kann die Person, die sie übernimmt, sie in Aufgaben teilen und diese für die Woche in Stunden planen. Der Plan prüft, ob die Story in den Sprint passt. Niemand addiert diese Stunden zu einer Summe für die Story oder rechnet sie in Punkte um. Ergeben die Aufgaben zwei Wochen, ist die Story zu groß.
 
 ## Warum ein Umrechnungsfaktor nicht trägt
 
@@ -56,9 +56,9 @@ Ist eine Story bemessen, kann die Person, die sie übernimmt, sie in Aufgaben te
 
 ## Termine kommen aus eurer Historie
 
-Aus Punkten wird ein Datum durch die Velocity, die Punkte, die ein Team pro Sprint schafft. Teile den Rest durch deinen schnellsten und deinen langsamsten Sprint der letzten Zeit und nenne beide Werte. In einem erfundenen Beispiel sind 120 Punkte offen und die Sprints schafften 17 bis 23, die Antwort ist also sechs bis acht Sprints. Meetings und Unterbrechungen stecken schon in dieser Zahl.
+Aus Punkten wird ein Datum durch die Velocity, die Punkte, die ein Team pro Sprint schafft. Teile den Rest durch deinen schnellsten und deinen langsamsten Sprint der letzten Zeit und nenne beide Werte. In einem erfundenen Beispiel sind 120 Punkte offen und in den Sprints wurden 17 bis 23 geschafft, die Antwort ist also sechs bis acht Sprints. Meetings und Unterbrechungen stecken schon in dieser Zahl.
 
-Die Prognose ruht auf eurer Historie, nicht auf der Einheit. Eine Studie über 55 Projekte fand, dass gezählte Storys etwa so gut vorhersagen wie summierte Punkte, beides mit großer Unsicherheit ([Little und Verhoef](https://toddlittleweb.com/Papers/Estimates%20or%20NoEstimates%20HICSS%202016-06-15.pdf)). Ändern sich die Leute oder die Referenz-Storys, miss neu.
+Die Prognose ruht auf eurer Historie, nicht auf der Einheit. Eine Studie über 55 Projekte ergab, dass gezählte Storys etwa so gut vorhersagen wie summierte Punkte, beides mit großer Unsicherheit ([Little und Verhoef](https://toddlittleweb.com/Papers/Estimates%20or%20NoEstimates%20HICSS%202016-06-15.pdf)). Ändern sich die Leute oder die Referenz-Storys, miss neu.
 
 ## Wann du Stunden nimmst
 

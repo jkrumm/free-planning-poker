@@ -31,7 +31,7 @@ Hier ist dieselbe Story mit dem ganzen Team aus sieben Leuten.
 
 ### Eine Story auf dem Tisch
 
-Der Product Owner liest die Story vor und sagt, warum Kunden sie wollen. Das Team fragt nach, bis alle wissen, was fertig heißt.
+Der Product Owner liest die Story vor und sagt, warum Kunden sie wollen. Das Team fragt nach, bis alle wissen, was „fertig“ heißt.
 
 ### Alle wählen verdeckt
 
@@ -123,7 +123,7 @@ Jedes Kartenset hat außerdem ein ? für „Weiß ich noch nicht“ und eine Kaf
 
 ## Punkte, Stunden, Termine
 
-Ein Story Point sagt, wie groß eine Story im Vergleich zu einer anderen ist. Er deckt [Arbeitsmenge, Komplexität und Unbekanntes](https://www.mountaingoatsoftware.com/blog/what-are-story-points) ab. Eine neue Kollegin braucht für die Story mit der gespeicherten Karte länger als Mara, und beide können sagen, dass sie größer ist als ein Login-Formular.
+Ein Story Point sagt, wie groß eine Story im Vergleich zu einer anderen ist. Er deckt [Arbeitsmenge, Komplexität und Unbekanntes](https://www.mountaingoatsoftware.com/blog/what-are-story-points) ab. Eine neue Kollegin braucht für die Story mit der gespeicherten Karte länger als Mara, und beide können sagen, dass die Story größer ist als ein Login-Formular.
 
 Diese Tabelle ist ein Anfang. Ersetzt jede Zeile durch eine Story, die euer Team schon fertig hat.
 
@@ -153,7 +153,7 @@ Acht Sätze aus Schätzrunden und was ihr tut, wenn ihr einen davon hört.
 
 | Was ihr hört | Was ihr tut |
 |-|-|
-| „Das ist eine Fünf, oder?“ | Erst die Karten. Zahlen fallen nach dem Aufdecken. |
+| „Das ist eine Fünf, oder?“ | Erst die Karten. Zahlen fallen erst nach dem Aufdecken. |
 | „Nehmen wir einfach den Durchschnitt.“ | Die niedrigste und die höchste Karte anhören, dann neu abstimmen. |
 | „Na gut, dann nehme ich auch die 8.“ | Die Abstimmung beenden. Offene Frage notieren, Story parken. |
 | „Ich habe keine Ahnung, was das ist.“ | Heute weglassen. Der Product Owner klärt es zuerst. |
@@ -208,7 +208,7 @@ Laut Scrum Guide hat ein Team [meist höchstens 10 Personen](https://scrumguides
 
 ### Woher es kommt
 
-- **2002:** James Grenning sitzt in einem Planungsmeeting in American Fork, Utah. Zwei Erfahrene debattieren, die anderen dösen, und [er verteilt Karteikarten](https://wingman-sw.com/articles/planning-poker). [Sein Paper](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf) beschreibt das Spiel.
+- **2002:** James Grenning sitzt in einem Planungsmeeting in American Fork, Utah. Zwei erfahrene Kollegen debattieren, die anderen dösen, und [er verteilt Karteikarten](https://wingman-sw.com/articles/planning-poker). [Sein Paper](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf) beschreibt das Spiel.
 - **2005:** Mike Cohn veröffentlicht [Agile Estimating and Planning](https://www.mountaingoatsoftware.com/books/agile-estimating-and-planning) mit einem Kapitel über Story Points.
 - **2008:** Forschende testen Planning Poker in einem echten Softwareprojekt.
 - **Seitdem:** Ron Jeffries schreibt, er habe [Story Points vielleicht erfunden und bereue es jetzt](https://ronjeffries.com/articles/019-01ff/story-points/Index.html).

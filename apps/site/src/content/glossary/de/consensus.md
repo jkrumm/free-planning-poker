@@ -20,7 +20,7 @@ Fünf Developer stimmen über einen neuen Suchfilter ab und zeigen 5, 5, 5, 8 un
 
 ## Im Raum
 
-Sind alle Karten gleich, wird dieser Wert sofort der Endwert des Themas, und der Raum feiert. Karten, die im Kartenset nebeneinander liegen, gelten als „fast einig“, alles weiter Auseinanderliegende ist uneinig. Nach einer uneinigen Runde bietet der Raum die Karten nahe der Mitte zur Entscheidung an, und ein Klick legt den Endwert fest. Du kannst auch jede andere Karte des Kartensets wählen oder noch einmal abstimmen.
+Sind alle Karten gleich, wird dieser Wert sofort der Endwert des Themas, und der Raum feiert. Karten, die im Kartenset nebeneinanderliegen, gelten als „fast einig“, alles weiter Auseinanderliegende ist uneinig. Nach einer uneinigen Runde bietet der Raum die Karten nahe der Mitte zur Entscheidung an, und ein Klick legt den Endwert fest. Du kannst auch jede andere Karte des Kartensets wählen oder noch einmal abstimmen.
 
 ## Quellen
 

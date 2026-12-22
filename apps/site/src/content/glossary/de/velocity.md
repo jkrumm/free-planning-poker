@@ -16,7 +16,7 @@ Velocity beschreibt, was passiert ist, und ist kein Ziel. An Boni oder Beurteilu
 
 ## Beispiel
 
-Ein Team schließt 18, 26 und 19 Points ab. Der Durchschnitt ist 21, eine sinnvolle Menge für den nächsten Plan, nicht 26. Im vierten Sprint sind zwei Leute im Urlaub, also nimmt das Team etwa 14. In der Retrospektive bemerkt es, dass die 26 von mehreren kleinen Einträgen kamen, die gewartet hatten, und nimmt diesen Sprint nicht als neuen Normalfall.
+Ein Team schließt 18, 26 und 19 Points ab. Der Durchschnitt ist 21, eine sinnvolle Menge für den nächsten Plan, nicht 26. Im vierten Sprint sind zwei Leute im Urlaub, also plant das Team etwa 14 ein. In der Retrospektive bemerkt es, dass die 26 von mehreren kleinen Einträgen kamen, die gewartet hatten, und nimmt diesen Sprint nicht als neuen Normalfall.
 
 ## Im Raum
 
