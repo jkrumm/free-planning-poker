@@ -125,6 +125,22 @@ export const allowlist: readonly AllowedScript[] = [
       'land-fpp-events: the tag of that script, on every page components/article-frame.astro renders. Without it the links work and nothing is counted.',
   },
   {
+    match: '_astro/chapters.astro_astro_type_script_index_0_lang.',
+    reason:
+      "The guide's copy of the article pages' script (src/scripts/article-cta.ts), under the name of the component that renders its chapters.",
+  },
+  {
+    match:
+      'guide.html: <script type="module" src="/_astro/chapters.astro_astro_type_script_index_0_lang.',
+    reason:
+      'The tag of that script on the guide. Without it the links work and no article_cta is counted.',
+  },
+  {
+    match: 'guide.html: <script>(function(){let e=[`pointerover`,`focusin`,`touchstart`]',
+    reason:
+      "The guide's client:interaction directive, as on the landing page: the game of chapter 1 loads its files on the first pointer, focus or touch that reaches it, never at first paint.",
+  },
+  {
     match:
       'analytics.html: <script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()}',
     reason:

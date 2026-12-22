@@ -1,0 +1,1045 @@
+/*
+ * The guide's chapters (chapters.astro): the width and the headings of the landing page, text and stage side by side from 64 rem,
+ * the stages open on the page behind a hairline (v40). Tokens only; container queries key on <main>. Motion runs on basalt's
+ * duration tokens, which are zero under reduced motion: every stage then stands in its finished state.
+ */
+.guide {
+  counter-reset: chapter;
+  padding-block-end: calc(var(--basalt-space) * 24);
+}
+
+.opening,
+.chapter {
+  inline-size: 100%;
+  max-inline-size: 76rem;
+  margin-inline: auto;
+  padding-inline: calc(var(--basalt-space) * 4);
+}
+
+.opening {
+  display: grid;
+  gap: calc(var(--basalt-space) * 4);
+  padding-block: calc(var(--basalt-space) * 10) calc(var(--basalt-space) * 8);
+
+  & h1 {
+    margin: 0;
+    font-family: var(--basalt-font-sans);
+    font-size: var(--text-headline);
+    line-height: var(--basalt-text-display-lh);
+    font-weight: var(--basalt-weight-strong);
+    letter-spacing: var(--basalt-tracking-head);
+    color: var(--basalt-ink);
+  }
+
+  & > p {
+    margin: 0;
+    max-inline-size: 44rem;
+    font-size: var(--basalt-text-lg);
+    line-height: var(--basalt-text-lg-lh);
+    color: var(--basalt-ink-muted);
+  }
+}
+
+/* The chapters: a list under the title on a narrow page, one line that stays under the header where all of it fits. */
+.bar {
+  inline-size: 100%;
+  max-inline-size: 76rem;
+  margin-inline: auto;
+  padding-inline: calc(var(--basalt-space) * 4);
+
+  & ol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: calc(var(--basalt-space) * 6);
+    margin: 0;
+    padding: calc(var(--basalt-space) * 3) 0;
+    border-block: 1px solid var(--basalt-hairline);
+    list-style: none;
+    counter-reset: entry;
+  }
+
+  & li {
+    counter-increment: entry;
+  }
+
+  & a {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--basalt-space) * 1.5);
+    min-block-size: calc(var(--basalt-space) * 9);
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
+    color: var(--basalt-ink-muted);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  & li:not(:last-child) a::before {
+    content: counter(entry);
+    font-family: var(--basalt-font-mono);
+    font-size: var(--basalt-text-xs);
+    color: var(--basalt-ink-faint);
+  }
+
+  & a:hover {
+    color: var(--basalt-ink);
+  }
+}
+
+.chapter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--basalt-space) * 8);
+  padding-block-start: calc(var(--basalt-space) * 20);
+}
+
+.guide > .chapter:not(footer, .background) {
+  counter-increment: chapter;
+}
+
+/* An earlier address of the chapter: it has no box, only a place. */
+.anchor {
+  position: absolute;
+  scroll-margin-block-start: calc(var(--basalt-space) * 32);
+}
+
+.title {
+  margin: 0 0 calc(var(--basalt-space) * -3);
+  font-family: var(--basalt-font-sans);
+  font-size: var(--basalt-text-display);
+  line-height: var(--basalt-text-display-lh);
+  font-weight: var(--basalt-weight-strong);
+  letter-spacing: var(--basalt-tracking-head);
+  color: var(--basalt-ink);
+  scroll-margin-block-start: calc(var(--basalt-space) * 32);
+}
+
+.chapter:not(.background) > .title::before {
+  content: counter(chapter) / '';
+  display: inline-block;
+  min-inline-size: calc(var(--basalt-space) * 9);
+  font-family: var(--basalt-font-mono);
+  font-weight: var(--basalt-weight-body);
+  color: var(--basalt-ink-faint);
+}
+
+.text {
+  max-inline-size: 40rem;
+
+  & > :first-child {
+    margin-block-start: 0;
+  }
+
+  & > :last-child {
+    margin-block-end: 0;
+  }
+}
+
+.unseen {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The line a chapter ends in. */
+.end {
+  max-inline-size: 48rem;
+
+  & p {
+    margin: 0;
+    font-size: var(--basalt-text-lg);
+    line-height: var(--basalt-text-lg-lh);
+    font-weight: var(--basalt-weight-medium);
+    color: var(--basalt-ink);
+  }
+}
+
+.more {
+  margin: 0;
+  font-size: var(--basalt-text-md);
+  line-height: var(--basalt-text-md-lh);
+}
+
+.end a,
+.more a {
+  color: var(--basalt-brand);
+  text-decoration-line: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Text beside its stage. */
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--basalt-space) * 8);
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 6);
+  margin: 0;
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-faint);
+
+  & b {
+    font-weight: var(--basalt-weight-medium);
+    color: var(--basalt-ink-muted);
+  }
+}
+
+/* 1: the landing page's game, a little wider than the text as there. */
+.game {
+  border-radius: var(--basalt-radius-card);
+  box-shadow: var(--basalt-shadow-overlay);
+}
+
+/* 3: the cards on the felt, in the column of their value; :has() moves them when somebody has said a number. */
+.hidden {
+  display: grid;
+  gap: calc(var(--basalt-space) * 4);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  & [data-when='said'] {
+    display: none;
+  }
+
+  &:has(input[value='said']:checked) {
+    & [data-when='hidden'] {
+      display: none;
+    }
+
+    & [data-when='said'] {
+      display: inline;
+    }
+
+    & .pile li {
+      --c: var(--c1);
+      --r: var(--r1);
+    }
+
+    & .pile li > span:nth-child(2):not(.name) {
+      opacity: 1;
+    }
+  }
+}
+
+.switch {
+  display: inline-flex;
+  justify-self: start;
+  gap: calc(var(--basalt-space) * 1);
+  padding: calc(var(--basalt-space) * 1);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-ctrl);
+
+  & label {
+    display: grid;
+    place-items: center;
+    min-block-size: calc(var(--basalt-space) * 9);
+    padding-inline: calc(var(--basalt-space) * 4);
+    border-radius: var(--basalt-radius-chip);
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
+    font-weight: var(--basalt-weight-medium);
+    color: var(--basalt-ink-muted);
+    cursor: pointer;
+    transition: background var(--basalt-dur-fast) var(--basalt-ease);
+  }
+
+  & label:hover {
+    color: var(--basalt-ink);
+  }
+
+  & label:has(:checked) {
+    background: var(--basalt-raised);
+    box-shadow: var(--basalt-shadow-raised);
+    color: var(--basalt-ink);
+  }
+
+  & label:has(:focus-visible) {
+    outline: 2px solid var(--basalt-ink);
+    outline-offset: 2px;
+  }
+
+  & input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.felt {
+  --card: calc(var(--basalt-space) * 9);
+  --value: var(--basalt-text-lg);
+  --rise: calc(var(--basalt-space) * 3.5);
+
+  container-type: inline-size;
+  overflow: clip;
+  border: calc(var(--basalt-space) * 1.5) solid var(--basalt-table-rail);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-table-felt);
+}
+
+.pile {
+  position: relative;
+  block-size: calc(var(--rise) * 4 + var(--basalt-space) * 32);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    --c: var(--c0);
+    --r: var(--r0);
+
+    position: absolute;
+    inset-block-end: calc(var(--basalt-space) * 3);
+    inset-inline-start: 0;
+    z-index: var(--r);
+    display: grid;
+    justify-items: center;
+    inline-size: calc(100cqi / 7);
+    translate: calc(var(--c) * 100cqi / 7) calc(var(--r) * var(--rise) * -1);
+    transition: translate calc(var(--basalt-dur-slow) * 1.75) var(--basalt-ease);
+  }
+
+  & li > * {
+    grid-area: 1 / 1;
+  }
+
+  /* The card's other value: what its owner picks after hearing the 5. */
+  & li > span:nth-child(2):not(.name) {
+    opacity: 0;
+    transition: opacity calc(var(--basalt-dur-slow) * 1.75) var(--basalt-ease);
+  }
+}
+
+/* The plate of the two who change their minds, over their card; a phone's columns are too narrow for a name. */
+.name {
+  position: absolute;
+  inset-block-start: 0;
+  display: none;
+  padding: calc(var(--basalt-space) * 0.5) calc(var(--basalt-space) * 1.5);
+  border-radius: var(--basalt-radius-chip);
+  background: var(--basalt-card);
+  box-shadow: var(--basalt-shadow-raised);
+  font-size: var(--basalt-text-xs);
+  line-height: var(--basalt-text-xs-lh);
+  font-weight: var(--basalt-weight-medium);
+  white-space: nowrap;
+  color: var(--basalt-ink);
+  translate: 0 calc(-100% - var(--basalt-space) * 1.5);
+}
+
+@container (width >= 30rem) {
+  .name {
+    display: block;
+  }
+}
+
+.axis {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 0;
+  padding: calc(var(--basalt-space) * 2) 0 calc(var(--basalt-space) * 3);
+  border-block-start: 1px solid color-mix(in srgb, var(--basalt-table-chalk) 22%, transparent);
+  list-style: none;
+  font-family: var(--basalt-font-mono);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  text-align: center;
+  color: var(--basalt-table-chalk);
+}
+
+/* The wheel's number as a ring on the track, the answer as the bar it pulled. */
+/* Two bars per spin on one scale: the number on the wheel and what people then answered. */
+.wheel {
+  display: grid;
+  gap: calc(var(--basalt-space) * 6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 4);
+    font-size: var(--basalt-text-md);
+    line-height: var(--basalt-text-md-lh);
+    color: var(--basalt-ink-muted);
+  }
+
+  & b {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--basalt-space) * 3);
+    font-weight: var(--basalt-weight-strong);
+    font-variant-numeric: tabular-nums;
+    color: var(--basalt-ink);
+
+    & i {
+      inline-size: calc(var(--long) * 1.25%);
+      block-size: calc(var(--basalt-space) * 5);
+      border-radius: 0 var(--basalt-radius-chip) var(--basalt-radius-chip) 0;
+    }
+
+    & i:not([class]) {
+      background: var(--basalt-ink-faint);
+    }
+  }
+}
+
+/* 4: three small results, each on the whole deck, so that the distance between two cards is seen. */
+.shapes,
+.decks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--basalt-space) * 4);
+
+  & > section {
+    display: grid;
+    align-content: start;
+    gap: calc(var(--basalt-space) * 2);
+    padding: calc(var(--basalt-space) * 6);
+    border: 1px solid var(--basalt-hairline);
+    border-radius: var(--basalt-radius-card);
+    background: var(--basalt-card-face);
+  }
+
+  & h3 {
+    margin: 0;
+    font-size: var(--basalt-text-lg);
+    line-height: var(--basalt-text-lg-lh);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+  }
+
+  & p {
+    margin: 0;
+    font-size: var(--basalt-text-md);
+    line-height: var(--basalt-text-md-lh);
+    color: var(--basalt-ink-muted);
+  }
+
+  & strong {
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+  }
+}
+
+.votes {
+  --card: calc(var(--basalt-space) * 8);
+  --value: var(--basalt-text-md);
+
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: end;
+  min-block-size: calc(var(--basalt-space) * 36);
+  margin: 0 0 calc(var(--basalt-space) * 4);
+  padding: 0;
+  list-style: none;
+
+  & li {
+    display: grid;
+    justify-items: center;
+    gap: calc(var(--basalt-space) * 2);
+  }
+
+  & [data-empty] {
+    opacity: 0.35;
+  }
+}
+
+/* The opening's cards: the votes of the story every chapter tells. */
+.fan {
+  display: none;
+}
+
+.blocks {
+  inline-size: calc(var(--basalt-space) * 8);
+  block-size: calc(var(--basalt-space) * 5 * var(--votes));
+  border-radius: 0;
+  mask: repeating-linear-gradient(
+    to top,
+    var(--basalt-ink) 0 calc(var(--basalt-space) * 4),
+    transparent 0 calc(var(--basalt-space) * 5)
+  );
+}
+
+/* A drawn figure with its caption on one panel. */
+.chart {
+  display: grid;
+  gap: calc(var(--basalt-space) * 5);
+  margin: 0;
+  padding: calc(var(--basalt-space) * 6);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-card-face);
+}
+
+.columns,
+.scale {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+
+  & b {
+    font-size: var(--basalt-text-md);
+    line-height: var(--basalt-text-md-lh);
+    font-weight: var(--basalt-weight-strong);
+    font-variant-numeric: tabular-nums;
+    color: var(--basalt-ink);
+  }
+
+  & i {
+    border-radius: var(--basalt-radius-chip) var(--basalt-radius-chip) 0 0;
+  }
+
+  & li {
+    display: grid;
+    align-content: end;
+    justify-items: center;
+    gap: calc(var(--basalt-space) * 2);
+  }
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: calc(var(--basalt-space) * 3);
+  block-size: calc(var(--basalt-space) * 64);
+
+  & i {
+    inline-size: 100%;
+    block-size: calc(var(--share) * var(--basalt-space) * 48);
+  }
+
+  & span {
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
+    color: var(--basalt-ink-muted);
+  }
+
+  /* The bar of a team as large as the story's, which the chapter ends on. */
+  & li:not([data-ours]) i {
+    opacity: 0.45;
+  }
+
+  & [data-ours] span {
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+  }
+}
+
+/* 5: the share of each card, standing on the card; from 64 rem the cards stand as far apart as their numbers. */
+.scale {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: end;
+
+  & i {
+    inline-size: var(--card, calc(var(--basalt-space) * 10));
+    block-size: calc(var(--share) * var(--basalt-space) * 40);
+  }
+}
+
+.decks {
+  /* Few cards with wide labels: they have the room. */
+  & [data-deck='t-shirt'] {
+    --card: calc(var(--basalt-space) * 9);
+  }
+
+  & section > div {
+    --card: calc(var(--basalt-space) * 6);
+    --value: var(--basalt-text-sm);
+
+    display: grid;
+    align-content: start;
+    gap: calc(var(--basalt-space) * 5);
+    padding-block-start: calc(var(--basalt-space) * 4);
+  }
+
+  & ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--basalt-space) * 1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+/* Cards as marks on one straight scale from the deck's first number to its last. */
+.ruler {
+  position: relative;
+  block-size: calc(var(--basalt-space) * 3);
+  margin: 0 calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 5);
+  padding: 0;
+  border-block-end: 1px solid var(--basalt-ink-faint);
+  list-style: none;
+
+  & li {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: var(--at);
+    inline-size: 1px;
+    block-size: 100%;
+    background: var(--basalt-ink-muted);
+    translate: -50% 0;
+  }
+
+  /* The scale's two ends are named; the marks between stand for the cards above. */
+  & [data-end]::after {
+    content: attr(data-end) / '';
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: 50%;
+    padding-block-start: calc(var(--basalt-space) * 1);
+    font-family: var(--basalt-font-mono);
+    font-size: var(--basalt-text-xs);
+    line-height: var(--basalt-text-xs-lh);
+    color: var(--basalt-ink-faint);
+    translate: -50% 0;
+  }
+}
+
+/* 6: the reference stories, and the points running out between two speeds. */
+.points,
+.phrases {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--basalt-text-md);
+  line-height: var(--basalt-text-md-lh);
+
+  & th,
+  & td {
+    padding: calc(var(--basalt-space) * 2.5) calc(var(--basalt-space) * 4)
+      calc(var(--basalt-space) * 2.5) 0;
+    border-block-end: 1px solid var(--basalt-hairline);
+    text-align: start;
+    color: var(--basalt-ink-muted);
+  }
+
+  & thead th {
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
+    font-weight: var(--basalt-weight-medium);
+    color: var(--basalt-ink-faint);
+  }
+
+  & tbody th {
+    font-weight: var(--basalt-weight-medium);
+    color: var(--basalt-ink);
+  }
+}
+
+.points {
+  --card: calc(var(--basalt-space) * 7);
+  --value: var(--basalt-text-md);
+
+  & tbody :is(th, td) {
+    padding-block: calc(var(--basalt-space) * 2);
+  }
+
+  & thead th:first-child {
+    white-space: nowrap;
+  }
+
+  & td {
+    color: var(--basalt-ink);
+  }
+}
+
+.dates {
+  position: relative;
+  block-size: calc(var(--basalt-space) * 64);
+  padding-block-end: calc(var(--basalt-space) * 8);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-muted);
+
+  & svg {
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    border-block-end: 1px solid var(--basalt-ink-faint);
+    border-inline-start: 1px solid var(--basalt-ink-faint);
+  }
+
+  & path {
+    fill-opacity: 0.18;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  & b {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc(var(--basalt-space) * 30);
+    font-size: var(--basalt-text-md);
+    line-height: var(--basalt-text-md-lh);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+  }
+
+  & [data-line] {
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  & [data-line='fast'] {
+    inset-block-start: 56%;
+    inset-inline-end: var(--fast);
+  }
+
+  & [data-line='slow'] {
+    inset-block-start: 32%;
+    inset-inline-start: var(--slow);
+  }
+
+  & ol {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    text-align: center;
+    color: var(--basalt-ink-faint);
+  }
+
+  & [data-end] {
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+  }
+}
+
+/* 7: what is said, large, and the answer to it. */
+.phrases {
+  & tbody th {
+    font-size: var(--basalt-text-lg);
+    line-height: var(--basalt-text-lg-lh);
+
+    /* A sentence somebody says: a bubble, its corner at the speaker's side. */
+    & > span {
+      display: inline-block;
+      padding: calc(var(--basalt-space) * 2.5) calc(var(--basalt-space) * 4);
+      border: 1px solid var(--basalt-hairline);
+      border-radius: var(--basalt-radius-card);
+      border-end-start-radius: 0;
+      background: var(--basalt-raised);
+    }
+  }
+
+  & thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  & tr {
+    display: grid;
+    gap: calc(var(--basalt-space) * 1);
+    padding-block: calc(var(--basalt-space) * 4);
+    border-block-end: 1px solid var(--basalt-hairline);
+  }
+
+  & th,
+  & td {
+    padding: 0;
+    border: 0;
+  }
+}
+
+/* 8 */
+.start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--basalt-space) * 4);
+
+  & p {
+    display: grid;
+    gap: calc(var(--basalt-space) * 1);
+    margin: 0;
+    font-size: var(--basalt-text-md);
+    line-height: var(--basalt-text-md-lh);
+    color: var(--basalt-ink-muted);
+  }
+
+  & b {
+    font-size: var(--basalt-text-lg);
+    line-height: var(--basalt-text-lg-lh);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+  }
+}
+
+.notes {
+  display: grid;
+  gap: calc(var(--basalt-space) * 8);
+  padding-block-start: calc(var(--basalt-space) * 8);
+  border-block-start: 1px solid var(--basalt-hairline);
+
+  & h3 {
+    margin: 0 0 calc(var(--basalt-space) * 2);
+    font-size: var(--basalt-text-lg);
+    line-height: var(--basalt-text-lg-lh);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+    scroll-margin-block-start: calc(var(--basalt-space) * 32);
+  }
+}
+
+/* The background, folded. */
+.folds {
+  border-block-start: 1px solid var(--basalt-hairline);
+
+  & details {
+    border-block-end: 1px solid var(--basalt-hairline);
+    scroll-margin-block-start: calc(var(--basalt-space) * 32);
+  }
+
+  & summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: calc(var(--basalt-space) * 4);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  & summary::-webkit-details-marker {
+    display: none;
+  }
+
+  & summary::after {
+    content: '+' / '';
+    font-family: var(--basalt-font-mono);
+    font-size: var(--basalt-text-lg);
+    line-height: var(--basalt-text-lg-lh);
+    color: var(--basalt-ink-faint);
+  }
+
+  & [open] > summary::after {
+    content: '−' / '';
+  }
+
+  & h3 {
+    margin: 0;
+    font-size: var(--basalt-text-lg);
+    line-height: var(--basalt-text-lg-lh);
+    font-weight: var(--basalt-weight-medium);
+    color: var(--basalt-ink);
+  }
+
+  & .text,
+  & .questions {
+    padding-block-end: calc(var(--basalt-space) * 6);
+  }
+}
+
+.questions {
+  max-inline-size: 40rem;
+
+  & dl {
+    margin: 0;
+  }
+
+  & dt {
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+  }
+
+  & dd {
+    margin: calc(var(--basalt-space) * 1) 0 calc(var(--basalt-space) * 5);
+    color: var(--basalt-ink-muted);
+  }
+}
+
+@keyframes deal {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--basalt-space) * 12);
+    rotate: 0deg;
+  }
+}
+
+@container (width >= 48rem) {
+  .bar ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .shapes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .decks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    & > section {
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+    }
+  }
+
+  .notes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .phrases {
+    & thead {
+      position: static;
+      clip-path: none;
+    }
+
+    & tr {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: calc(var(--basalt-space) * 8);
+      align-items: center;
+    }
+  }
+}
+
+@container (width >= 64rem) {
+  .opening {
+    padding-block: calc(var(--basalt-space) * 14) calc(var(--basalt-space) * 8);
+
+    & h1 {
+      font-size: var(--text-hero);
+    }
+  }
+
+  .chapter {
+    gap: calc(var(--basalt-space) * 10);
+    padding-block-start: calc(var(--basalt-space) * 28);
+  }
+
+  .bar + .chapter {
+    padding-block-start: calc(var(--basalt-space) * 12);
+  }
+
+  .pair {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: calc(var(--basalt-space) * 16);
+    align-items: start;
+  }
+
+  .felt {
+    --card: calc(var(--basalt-space) * 14);
+    --value: var(--basalt-text-display);
+    --rise: calc(var(--basalt-space) * 6);
+  }
+
+  .pile {
+    block-size: calc(var(--rise) * 4 + var(--basalt-space) * 36);
+  }
+
+  .distance {
+    display: none;
+  }
+
+  .scale {
+    --card: calc(var(--basalt-space) * 12);
+    --value: var(--text-title);
+
+    position: relative;
+    display: block;
+    block-size: calc(var(--basalt-space) * 68);
+
+    & li {
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline-start: var(--at);
+      /* The first card stands at the start and the last at the end, inside the panel. */
+      translate: calc(var(--at) * -1) 0;
+    }
+  }
+
+  .background {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: calc(var(--basalt-space) * 16);
+  }
+}
+
+/* The whole list of chapters fits on one line: it stays under the header, and marks the chapter being read where the browser can. */
+@container (width >= 80rem) {
+  .opening {
+    position: relative;
+  }
+
+  .fan {
+    --card: calc(var(--basalt-space) * 21);
+    --value: var(--text-headline);
+
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: calc(var(--basalt-space) * 16);
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    /* Cut at the bar only: the cards stand behind it. */
+    clip-path: inset(calc(var(--basalt-space) * -40) calc(var(--basalt-space) * -40) 0);
+
+    & li {
+      --turn: calc((sibling-index() - 4) * 5deg);
+
+      margin-block-end: calc(var(--basalt-space) * -4);
+      rotate: var(--turn);
+      transform-origin: 50% 220%;
+
+      &:not(:first-child) {
+        margin-inline-start: calc(var(--basalt-space) * -10);
+      }
+
+      animation: deal calc(var(--basalt-dur-slow) * 1.5) var(--basalt-ease-enter) backwards;
+      animation-delay: calc(var(--basalt-dur-fast) * 0.5 * sibling-index());
+    }
+  }
+
+  .bar {
+    position: sticky;
+    inset-block-start: calc(var(--basalt-space) * 14);
+    z-index: var(--basalt-z-sticky);
+    max-inline-size: none;
+    padding-inline: 0;
+    border-block: 1px solid var(--basalt-hairline);
+    background: var(--basalt-canvas);
+
+    & ol {
+      display: flex;
+      justify-content: space-between;
+      gap: calc(var(--basalt-space) * 3);
+      max-inline-size: 76rem;
+      margin-inline: auto;
+      padding: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 4);
+      border: 0;
+      scroll-target-group: auto;
+    }
+
+    & a {
+      border-block: calc(var(--basalt-space) * 0.5) solid transparent;
+    }
+
+    & a:target-current {
+      border-block-end-color: var(--basalt-ink);
+      color: var(--basalt-ink);
+    }
+  }
+}

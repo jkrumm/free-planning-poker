@@ -26,10 +26,13 @@ const pageBudgetBytes = 13 * 1024
 // and the island element, 2 kB gzip) to every page, which only the guide has no room for.
 // /de/privacy: the English page's words and ids in German, which runs about a tenth longer; at the shared budget it
 // fits only until the owner's address and e-mail are printed in it (the fixture builds already print them).
+// /guide (English) shows what it says: eight chapters with a table drawn in five states, rows of cards, three charts and
+// a sheet, all of it HTML so that it reads without JavaScript. The five drawn tables alone are about 4 kB of it. The
+// translations are still the one article, on the article's 15 kB, until they are translated anew.
 const ownBudgetBytes: Record<string, number> = {
   'roadmap.html': 20 * 1024,
-  'guide.html': 15 * 1024,
-  // The same page in German.
+  'guide.html': 20 * 1024,
+  // The earlier guide in German.
   'de/guide.html': 15 * 1024,
   // The same page in Brazilian Portuguese.
   'pt-br/guide.html': 15 * 1024,
@@ -54,7 +57,7 @@ test('the language links of a page are left out of its size, nothing else', () =
 })
 
 describe.each(allOutputs)('page budget, build %s', (output) => {
-  test('every page is at most 13 kB gzip, the guide 15 kB, the roadmap 20 kB', async () => {
+  test('every page is at most 13 kB gzip, a translated guide 15 kB, the guide and the roadmap 20 kB', async () => {
     const root = outputRoot(output)
     const over: string[] = []
     for (const rel of await listFiles(root)) {

@@ -81,6 +81,9 @@ test('every allowlist entry names its page and gives a reason', () => {
     '_astro/umami.',
     '_astro/article-frame.astro_astro_type_script_index_0_lang.',
     '.html: <script type="module" src="/_astro/article-frame.astro_astro_type_script_index_0_lang.',
+    '_astro/chapters.astro_astro_type_script_index_0_lang.',
+    'guide.html: <script type="module" src="/_astro/chapters.astro_astro_type_script_index_0_lang.',
+    'guide.html: <script>(function(){let e=[`pointerover`,`focusin`,`touchstart`]',
     'analytics.html: <script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()}',
     // The landing page and each translation of it: the same two scripts.
     ...['index', 'de', 'es', 'fr', 'zh', 'pt-br'].flatMap((page) => [

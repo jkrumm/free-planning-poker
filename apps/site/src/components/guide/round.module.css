@@ -1,0 +1,108 @@
+/* Chapter 2 (round.tsx). The story's grid, its sticky stage and its steps are basalt-ui's; here is what stands on the stage. */
+.story {
+  /* The page sets the chapter's edges, so the block brings none of its own. */
+  & > section > div {
+    max-inline-size: none;
+    padding: 0;
+  }
+}
+
+.stage {
+  display: grid;
+  gap: calc(var(--basalt-space) * 4);
+}
+
+.table {
+  display: none;
+}
+
+/* The row of cards on felt that stands for the table on a phone. */
+.row {
+  --card: calc(var(--basalt-space) * 9.5);
+
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--basalt-space) * 1.5);
+  min-block-size: calc(var(--basalt-space) * 28);
+  align-items: center;
+  margin: 0;
+  padding: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 2);
+  border: calc(var(--basalt-space) * 1.5) solid var(--basalt-table-rail);
+  border-radius: 9999px;
+  background: var(--basalt-table-felt);
+}
+
+/* The story as a ticket on the felt. */
+.topic {
+  display: block;
+  max-inline-size: calc(var(--basalt-space) * 48);
+  padding: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 4);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-ctrl);
+  background: var(--basalt-table-cardFace);
+  box-shadow: var(--basalt-shadow-raised);
+  font-size: var(--basalt-text-md);
+  line-height: var(--basalt-text-md-lh);
+  font-weight: var(--basalt-weight-medium);
+  color: var(--basalt-ink);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* What the two ends say: their card, their words, their name. */
+.quotes {
+  display: grid;
+  gap: calc(var(--basalt-space) * 4);
+
+  & figure {
+    --card: calc(var(--basalt-space) * 9);
+
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 3);
+    margin: 0;
+    padding: calc(var(--basalt-space) * 4);
+    border: 1px solid var(--basalt-hairline);
+    border-radius: var(--basalt-radius-card);
+  }
+
+  & figure > span {
+    grid-row: span 2;
+  }
+
+  & blockquote {
+    margin: 0;
+    font-size: var(--basalt-text-md);
+    line-height: var(--basalt-text-md-lh);
+    color: var(--basalt-ink);
+  }
+
+  & figcaption {
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
+    color: var(--basalt-ink-faint);
+  }
+}
+
+/* While the two ends explain, the others wait. */
+.stage[data-step='4'] {
+  & .row > :not(:first-child, :last-child),
+  & [data-seat]:not([data-seat='0'], [data-seat='4']) {
+    opacity: 0.4;
+  }
+}
+
+@container (width >= 40rem) {
+  .table {
+    display: block;
+  }
+
+  .row {
+    display: none;
+  }
+
+  .quotes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

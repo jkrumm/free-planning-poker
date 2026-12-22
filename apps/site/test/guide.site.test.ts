@@ -2,6 +2,13 @@ import { describe, expect, test } from 'bun:test'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { guideClusters } from '../src/lib/entry-schema.ts'
+import { formerGuideAnchors } from '../src/lib/guide-chapters.ts'
+import {
+  agreementByVoters,
+  fibonacciShares,
+  guidePeriod,
+  withGuideFigures,
+} from '../src/lib/guide-figures.ts'
 import { strings } from '../src/strings.en.ts'
 import {
   canonicalOf,
@@ -69,11 +76,19 @@ describe.each(realOutputs)('the pillar guide, build %s', (output) => {
     for (const id of ids) expect(idsOf(html).has(id), id).toBe(true)
   })
 
+  test('keeps every heading of the earlier guide as an anchor, for the links to it', async () => {
+    const ids = idsOf(await readText(outputRoot(output), 'guide.html'))
+    for (const id of Object.keys(formerGuideAnchors)) expect(ids.has(id), id).toBe(true)
+  })
+
   test("keeps v1's Fibonacci table as a table", async () => {
     const html = await readText(outputRoot(output), 'guide.html')
-    expect(html).toContain('<th>Story Points</th>')
+    const table = /<table[^>]*>(?:(?!<\/table>)[\s\S])*Story points<\/th>[\s\S]*?<\/table>/.exec(
+      html,
+    )?.[0]
+    expect(table).toBeDefined()
     // The header and one row per card of the default deck, 1 to 21.
-    expect(html.match(/<tr>/g)?.length).toBe(8)
+    expect(table?.match(/<tr/g)?.length).toBe(8)
     // Points are not hours, so the table maps no card to a duration.
     expect(html).not.toContain('Completion Time')
   })
@@ -109,15 +124,69 @@ describe.each(realOutputs)('the pillar guide, build %s', (output) => {
   })
 })
 
+/** The page's article without its island (chapter 1's game, which waits for a touch) and without what only a picture says. */
+const articleOf = (html: string) =>
+  (/<article[\s\S]*<\/article>/.exec(html)?.[0] ?? '').replace(
+    /<astro-island[\s\S]*?<\/astro-island>/g,
+    '',
+  )
+
+describe.each(realOutputs)('the chapters of the guide, build %s', (output) => {
+  const read = () => readText(outputRoot(output), 'guide.html')
+
+  test('are eight and the background, each with a stage of its own', async () => {
+    const chapters = (await read()).split(/data-chapter="/).slice(1)
+    expect(chapters.map((chapter) => chapter.slice(0, chapter.indexOf('"')))).toEqual([
+      'try-a-round',
+      'how-a-round-runs',
+      'why-cards-stay-hidden',
+      'what-a-spread-tells-you',
+      'which-cards-to-use',
+      'points-hours-dates',
+      'when-it-goes-wrong',
+      'your-first-session',
+      'background',
+    ])
+    for (const chapter of chapters)
+      expect(chapter).toMatch(/<astro-island|<figure|<fieldset|<table|<ol|<details/)
+  })
+
+  test('hold one island, which loads the table only when a reader reaches for it', async () => {
+    const article = /<article[\s\S]*<\/article>/.exec(await read())?.[0] ?? ''
+    const islands = [...article.matchAll(/<astro-island[^>]*>/g)].map((match) => match[0])
+    expect(islands).toHaveLength(1)
+    expect(islands[0]).toContain('client="interaction"')
+  })
+
+  test('print our own figures from figures.json with their period, and no figure is left unfilled', async () => {
+    const html = await read()
+    const article = textOf(articleOf(html))
+    for (const { text } of [...agreementByVoters, ...fibonacciShares])
+      expect(article).toContain(text)
+    expect(article.split(guidePeriod.text).length - 1).toBe(2)
+    expect(html).not.toMatch(/\{\{|<!-- stage:/)
+    const source = readFileSync(pillarFile, 'utf8')
+    for (const { text } of agreementByVoters) expect(source).not.toContain(text)
+  })
+
+  test('hold the sheet as one text to copy', async () => {
+    const sheet = /<pre[^>]*>([\s\S]*?)<\/pre>/.exec(await read())?.[1] ?? ''
+    for (const title of ['Before', 'For each story', 'When you are stuck'])
+      expect(textOf(sheet)).toContain(title)
+    expect(sheet.match(/☐/g)?.length).toBe(13)
+  })
+})
+
 describe("the pillar guide's text", () => {
   const body = bodyOf(pillarFile)
-  const parts = body.split(/^## /m)
-  const sources = parts.at(-1) ?? ''
+  const [text = '', sources = ''] = body.split(/^### Sources$/m)
 
-  test('is a complete guide: at least 1,500 words under at least six headings, sources apart', () => {
-    const text = parts.slice(0, -1)
-    expect(wordsOf(text.join('\n'))).toBeGreaterThanOrEqual(1500)
-    expect(text.length - 1).toBeGreaterThanOrEqual(6)
+  // The owner's measure of 2026-12-22: 1,400 to 1,700 words in all. The stages and the questions add about 350.
+  test('is short: at most 1,350 words under eight chapters and the background, sources apart', () => {
+    const words = wordsOf(withGuideFigures(text).replace(/<!--[\s\S]*?-->/g, ''))
+    expect(words).toBeGreaterThanOrEqual(1000)
+    expect(words).toBeLessThanOrEqual(1350)
+    expect(text.match(/^## /gm)?.length).toBe(9)
   })
 
   test('names scrum poker once, as the other name', () => {
@@ -125,7 +194,6 @@ describe("the pillar guide's text", () => {
   })
 
   test('ends with its sources, each an https link, with the day they were read', () => {
-    expect(sources.startsWith('Sources\n')).toBe(true)
     const updated = dayOf(readFileSync(pillarFile, 'utf8'), 'updated')
     expect(sources).toContain(`Read on ${updated}.`)
     const items = sources.split('\n').filter((line) => line.startsWith('- '))

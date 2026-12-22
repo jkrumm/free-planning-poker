@@ -5,6 +5,7 @@ import ArticleVerdict from '../components/article-verdict.astro'
 import ArticleShot from '../components/article-shot.astro'
 import ChipNav from '../components/chip-nav.astro'
 import FigureSlots from '../components/figure-slots.astro'
+import GuideChapters from '../components/guide/chapters.astro'
 import Article from '../components/schema/article.astro'
 import Questions from '../components/schema/questions.astro'
 import Base from '../layouts/base.astro'
@@ -23,6 +24,8 @@ const strings = frameWords(locale)
 const entry = locale === 'en' ? await pillarEntry() : await translatedPillar(locale)
 if (!entry) throw new Error(`no pillar guide shown in ${locale}`)
 const { Content, headings } = await render(entry)
+// The English guide is eight chapters; a translation keeps the one text until it is translated anew (`layout`).
+const chapters = entry.data.layout === 'chapters'
 
 // Links go only where this build shows their target, so no published page links a draft: every guide page, the cluster
 // pages first, and the only page of another section, which has no sibling to link it; then the terms the text is about.
@@ -47,6 +50,15 @@ for (const id of terms) {
   const term = await visibleEntry('glossary', id, locale)
   if (term) related.push({ title: term.data.title, href: localePath(locale, `/glossary/${id}`) })
 }
+// The chapters link each guide page under the part it goes deeper into; a page no chapter names (a single one) goes to the end.
+const guidePages = new Map(
+  (await sectionEntries('guides', locale)).map((page) => [
+    page.slug,
+    { href: localePath(locale, `/guides/${page.slug}`), title: page.data.title },
+  ]),
+)
+const inChapters = new Set(order.map((slug) => localePath(locale, `/guides/${slug}`)))
+const alone = deeper.filter((link) => !inChapters.has(link.href)).map(({ title, href }) => ({ title, href }))
 ---
 
 <Base title={entry.data.title} description={entry.data.description} draft={locale !== 'en' && entry.data.draft} locale={locale} article>
@@ -57,7 +69,12 @@ for (const id of terms) {
     published={entry.data.published}
     updated={entry.data.updated}
   />
-  <ArticleFrame
+  {chapters && (
+    <GuideChapters data={entry.data} body={entry.body ?? ''} pages={guidePages} related={[...alone, ...related]}>
+      <Content />
+    </GuideChapters>
+  )}
+  {!chapters && (<ArticleFrame
     {...(locale === 'en' ? { id: 'master-the-art-of-planning-poker' } : {})}
     title={entry.data.heading}
     lead={entry.data.description}
@@ -81,5 +98,5 @@ for (const id of terms) {
       <ChipNav label={strings.moreGuides} links={deeper} />
       <ChipNav label={strings.relatedTerms} links={related} chips />
     </Fragment>
-  </ArticleFrame>
+  </ArticleFrame>)}
 </Base>
