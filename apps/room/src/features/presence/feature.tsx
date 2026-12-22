@@ -1,3 +1,4 @@
+import { useAppEnv } from '../../app-env.tsx'
 import { deferred } from '../../shell/deferred.tsx'
 import { defineFeature } from '../../shell/feature.ts'
 import { useRoomContext } from '../../shell/room-context.tsx'
@@ -8,10 +9,11 @@ const PresenceNotices = deferred(() => import('./presence-notices.tsx'), 'Presen
 const StorageNotice = deferred(() => import('./storage-notice.tsx'), 'StorageNotice')
 
 function Presence() {
+  const { keepsStorage } = useAppEnv()
   return useRoomContext().drawn ? (
     <>
       <PresenceNotices />
-      <StorageNotice />
+      {keepsStorage ? null : <StorageNotice />}
     </>
   ) : null
 }

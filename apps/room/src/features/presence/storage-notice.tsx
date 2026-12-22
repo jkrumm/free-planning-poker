@@ -15,7 +15,7 @@ export function StorageNotice() {
   const message = t`This browser keeps nothing for this site. If you reload, you lose your seat.`
   const seated = view !== null
   useEffect(() => {
-    if (env.keepsStorage || !seated || told.has(env)) return
+    if (!seated || told.has(env)) return
     told.add(env)
     notify('info', { message, key: 'storage-blocked' })
   }, [env, seated, message])
