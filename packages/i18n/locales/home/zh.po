@@ -23,6 +23,10 @@ msgstr "邀请链接已复制。"
 msgid "Free Planning Poker"
 msgstr "Free Planning Poker"
 
+#: ../../apps/room/src/features/home/start-form.tsx
+msgid "Start planning opens the room under this name."
+msgstr "“开始估算”会以此名称打开房间。"
+
 #: ../../apps/room/src/features/home/your-rooms.tsx
 msgid "Undo"
 msgstr "撤销"

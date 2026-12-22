@@ -43,7 +43,9 @@ export function StatusCard(props: {
           <Heading level={props.level ?? 2} size="headline">
             {props.title}
           </Heading>
-          <div className="flex w-full flex-col gap-3 text-muted-foreground">{props.children}</div>
+          <div className="flex w-full flex-col gap-3 text-balance text-muted-foreground">
+            {props.children}
+          </div>
         </div>
         {props.action === undefined ? null : (
           <div className="flex flex-wrap justify-center gap-2 pointer-coarse:gap-5">

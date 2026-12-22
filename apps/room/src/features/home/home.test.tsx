@@ -348,8 +348,10 @@ describe('/room, the way back (docs/v9/UX.md, Flows: coming back)', () => {
       fetch: () => new Promise(() => {}),
     })
     await seat.click(seat.byId('create-name-open'))
-    // The line has its place from the start and is empty until something is typed.
-    expect(seat.byId('create-name-state').textContent).toBe('')
+    // The line has its place from the start and says what the name is for until something is typed.
+    expect(seat.byId('create-name-state').textContent).toBe(
+      'Start planning opens the room under this name.',
+    )
     await seat.type(seat.byId('create-name'), 'team-alpha')
     await world.advance(500)
     expect(seat.requests.at(-1)?.url).toContain('/api/rooms/team-alpha')
