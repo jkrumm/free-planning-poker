@@ -30,7 +30,9 @@ async function mount(
     pokes,
     before = null,
     onIntent = () => undefined,
+    locale = MESSAGES.locale,
   }: {
+    locale?: string
     part?: 'result' | 'card'
     round?: { view: typeof view; now: number }
     pokes?: 'ready' | 'resting'
@@ -51,7 +53,7 @@ async function mount(
           size={size}
           {...(part === undefined ? {} : { part })}
           preferences={{ calm: false, reducedMotion: true, sound: false, theme: 'light' }}
-          messages={MESSAGES}
+          messages={{ ...MESSAGES, locale }}
           onIntent={onIntent}
           effects={[]}
         />,
@@ -177,6 +179,27 @@ describe('beside the table', () => {
     expect(named(host, expand!)!.getAttribute('aria-pressed')).toBe('false')
     await unmount()
   })
+})
+
+describe('read out in a translated page', () => {
+  test('the chart adds no sentence of its own: the list under it says the votes', async () => {
+    const { host, unmount } = await mount(laptop)
+    expect(host.querySelector('[data-basalt-chart]')).not.toBeNull()
+    expect(host.querySelector('[data-basalt-chart-summary]')).toBeNull()
+    await unmount()
+  })
+
+  test.each(['es', 'fr', 'pt-BR'])(
+    'a card’s tally and mark join with a comma in %s',
+    async (locale) => {
+      const { host, unmount } = await mount(laptop, { locale })
+      const reads = [...host.querySelectorAll('tbody tr td:first-child')].map(
+        (cell) => cell.textContent!,
+      )
+      expect(reads.some((read) => read.endsWith(', Lowest'))).toBe(true)
+      await unmount()
+    },
+  )
 })
 
 describe('under the table', () => {

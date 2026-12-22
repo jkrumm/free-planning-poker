@@ -11,6 +11,12 @@ describe('reading time', () => {
     expect(readingMinutes(words(1000))).toBe(5)
   })
 
+  test('Chinese characters at 400 a minute, beside the words around them', () => {
+    expect(readingMinutes('估'.repeat(400))).toBe(1)
+    expect(readingMinutes('估'.repeat(401))).toBe(2)
+    expect(readingMinutes(`${'估，'.repeat(800)}${words(200)}`)).toBe(3)
+  })
+
   test('counts what is read: no Markdown marks, no link addresses, no tags', () => {
     const marked =
       '## [word](https://example.com/a/b/c) - **word** <em class="x y">word</em> | --- |'

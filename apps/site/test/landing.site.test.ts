@@ -69,6 +69,21 @@ test.each([...LANDING_LANGUAGES])(
   },
 )
 
+test.each(LANDING_LANGUAGES.filter((language) => language.locale !== 'en'))(
+  'the islands of $tag say no English word of basalt-ui, and no chart sentence',
+  async (language) => {
+    const html = await readText(outputRoot('beta'), `${language.locale}.html`)
+    const drawn = islands(html).join('')
+    expect(drawn).toContain('<table')
+    const english = [
+      'aria-roledescription="chart"',
+      'aria-label="Resize ',
+      'data-basalt-chart-summary',
+    ]
+    expect(english.filter((word) => drawn.includes(word))).toEqual([])
+  },
+)
+
 describe.each(realOutputs)('the landing page, build %s', (output) => {
   test('every heading, claim and card is text in the HTML', async () => {
     const html = await readText(outputRoot(output), 'index.html')
