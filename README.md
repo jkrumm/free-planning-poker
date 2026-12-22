@@ -28,6 +28,8 @@ AI agents: read [AGENTS.md](AGENTS.md).
 - **No name in any record.** No cookie, no banner; history knows seats by number. Names live only in the running room, which expires.
 - **Your seat and vote survive.** A reload, a sleeping phone or a new server version never costs you either.
 
+[How it is built](https://next.free-planning-poker.com/how-it-is-built) shows how the last three are kept and measured, with the rules and the room simulator to run in your browser.
+
 ## Run it yourself
 
 Paste one block to host it yourself with one compose file: the app's published image and PostgreSQL. You need Docker with Compose v2 on Linux (amd64), plus curl and openssl.

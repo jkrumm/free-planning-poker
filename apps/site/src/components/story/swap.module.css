@@ -1,0 +1,190 @@
+/* The picture of a server swap (swap.tsx): browsers over two servers over the room's record. The story's grid is basalt-ui's. */
+.story {
+  & > section > div {
+    max-inline-size: none;
+    padding: 0;
+  }
+}
+
+.picture {
+  display: grid;
+  inline-size: 100%;
+  padding: calc(var(--basalt-space) * 4);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-card-face);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-muted);
+
+  & b {
+    font-size: var(--basalt-text-md);
+    line-height: var(--basalt-text-md-lh);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+  }
+}
+
+.browsers {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  justify-items: center;
+
+  /* A browser window: its bar, then the felt. */
+  & i {
+    inline-size: calc(var(--basalt-space) * 11);
+    block-size: calc(var(--basalt-space) * 8);
+    border: 1px solid var(--basalt-line);
+    border-block-start-width: calc(var(--basalt-space) * 1.5);
+    border-radius: var(--basalt-radius-chip);
+    background: var(--basalt-table-felt);
+  }
+
+  &[data-cut] i {
+    opacity: 0.45;
+  }
+}
+
+.wires {
+  inline-size: 100%;
+  block-size: calc(var(--basalt-space) * 8);
+  overflow: visible;
+
+  & path {
+    fill: none;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  & [data-wire='live'] {
+    stroke: var(--basalt-brand);
+  }
+
+  & [data-wire='cut'] {
+    stroke: var(--basalt-ink-faint);
+    stroke-dasharray: 2 8;
+  }
+
+  & [data-wire='refused'] {
+    stroke: var(--basalt-bad);
+    stroke-dasharray: 6 6;
+  }
+}
+
+.servers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  & > div {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    min-block-size: calc(var(--basalt-space) * 14);
+    margin-inline: calc(var(--basalt-space) * 2);
+    padding: calc(var(--basalt-space) * 2);
+    border: 1px solid var(--basalt-line);
+    border-radius: var(--basalt-radius-ctrl);
+    background: var(--basalt-raised);
+    box-shadow: var(--basalt-shadow-raised);
+    text-align: center;
+  }
+
+  & [data-server='off'],
+  & [data-server='none'] {
+    border-style: dashed;
+    background: transparent;
+    box-shadow: none;
+
+    & b {
+      font-weight: var(--basalt-weight-medium);
+      color: var(--basalt-ink-faint);
+    }
+  }
+
+  & [data-server='none'] {
+    visibility: hidden;
+  }
+}
+
+.record {
+  display: grid;
+  justify-self: center;
+  gap: calc(var(--basalt-space) * 3);
+  inline-size: 100%;
+  max-inline-size: calc(var(--basalt-space) * 104);
+  padding: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 4);
+  border: 1px solid var(--basalt-line);
+  border-radius: var(--basalt-radius-ctrl);
+  background: var(--basalt-inset);
+
+  & dl {
+    display: grid;
+    grid-template-columns: calc(var(--basalt-space) * 16) calc(var(--basalt-space) * 10) minmax(
+        0,
+        1fr
+      );
+    gap: calc(var(--basalt-space) * 2);
+    margin: 0;
+  }
+
+  & dt {
+    color: var(--basalt-ink-faint);
+  }
+
+  & dd {
+    margin: 0;
+    font-family: var(--basalt-font-mono);
+    font-size: var(--basalt-text-lg);
+    line-height: var(--basalt-text-lg-lh);
+    color: var(--basalt-ink);
+  }
+
+  & p {
+    margin: 0;
+    font-weight: var(--basalt-weight-medium);
+    color: var(--basalt-ink);
+  }
+}
+
+.cards {
+  --card: calc(var(--basalt-space) * 6);
+  --value: var(--basalt-text-sm);
+
+  display: flex;
+  gap: calc(var(--basalt-space) * 1);
+}
+
+@container (width >= 48rem) {
+  .picture {
+    padding: calc(var(--basalt-space) * 8);
+  }
+
+  .wires {
+    block-size: calc(var(--basalt-space) * 12);
+  }
+
+  .servers > div {
+    min-block-size: calc(var(--basalt-space) * 18);
+  }
+
+  .cards {
+    --card: calc(var(--basalt-space) * 7);
+
+    gap: calc(var(--basalt-space) * 1.5);
+  }
+}
+
+/* Where the steps stack on a wide page, the text stays on one side and the picture on the other. */
+@container (width >= 64rem) {
+  .story > section > div > div {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+
+    & > :nth-child(odd) {
+      grid-column: 1;
+    }
+
+    & > :nth-child(even) {
+      grid-column: 2;
+    }
+  }
+}

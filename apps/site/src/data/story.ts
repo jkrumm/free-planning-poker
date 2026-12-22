@@ -54,7 +54,6 @@ export const story = {
     file: LOAD,
     says: ['two handoff runs and one steady run were lost to it'],
   },
-  notProduction: { value: 0, file: LOAD, says: ["**They are not the VPS's.**"] },
   /** The bake-off: the slowest hundredth of 2,000 votes cast at once, medians of 12 runs. */
   bun: {
     value: 234,
@@ -87,9 +86,35 @@ export const story = {
   },
   /** What a crash may lose: the wait before a change is saved, in ms. */
   unsaved: { value: 250, file: LIMITS, says: ['snapshotDebounceMs: 250'] },
-  /** The live rooms' table, which PostgreSQL empties when it crashes itself. */
-  unlogged: { value: 0, file: 'docs/v9/ARCHITECTURE.md', says: ['`room_snapshot` (UNLOGGED)'] },
 } as const satisfies Record<string, Figure>
+
+/** What the page says without a number, each where the repository says or does it. */
+export const claims = {
+  oneProcess: { file: LOAD, says: ['one process, 500 rooms, 5,000 sockets'] },
+  notProduction: { file: LOAD, says: ["**They are not the VPS's.**"] },
+  repeated: { file: LOAD, says: ['two repeats of it measured 19 and 32 ms'] },
+  /** The line that hides a card, printed on the page as it stands. */
+  hides: {
+    file: 'packages/room-core/src/project.ts',
+    says: ['card: vote.seat === self ? vote.card : null,'],
+  },
+  /** What the rules may not touch, as the test lists it. */
+  forbidden: {
+    file: 'packages/room-core/test/purity.test.ts',
+    says: ['Date.now', 'Math.random', 'setTimeout', 'setInterval', 'WebSocket', 'fetch'],
+  },
+  /** The late write of a server that lost the room changes no row. */
+  fenced: {
+    file: 'apps/api/src/db/rooms.ts',
+    says: ['WHERE room_id = ${args.roomId} AND epoch = ${args.epoch} AND owner = ${args.owner}'],
+  },
+  /** A browser that cast a vote the room no longer has sends it again. */
+  resent: {
+    file: 'packages/room-client/src/client.ts',
+    says: ['alone asserts it again when a welcome of the same round lacks it'],
+  },
+  agents: { file: 'AGENTS.md', says: ['A change starts with its failing test at the lowest tier'] },
+} as const satisfies Record<string, Evidence>
 
 /** The session the page opens with: a hostile network, a server swap, and a vote the planted bug miscounts before it. */
 export const OPENING_SESSION = 303

@@ -15,6 +15,7 @@ export const docsIndex = {
   pages: (count: number) => (count === 1 ? '1 page' : `${count} pages`),
   contributors: strings.docs.contributors,
   contributorsHref: strings.docs.contributorsHref,
+  built: 'How the room is built, with its rules and simulator to try.',
   groups: [
     {
       id: 'start',

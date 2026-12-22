@@ -2,14 +2,19 @@
 import { describe, expect, test } from 'bun:test'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { sources, story, type Figure } from './story.ts'
+import { claims, sources, story, type Evidence, type Figure } from './story.ts'
 
 const ROOT = join(import.meta.dir, '..', '..', '..', '..')
 const text = (file: string) => readFileSync(join(ROOT, file), 'utf8')
 const figures = Object.entries(story as Record<string, Figure>)
+const said = Object.entries({ ...story, ...claims } as Record<string, Evidence>)
 
 describe('the figures of /how-it-is-built', () => {
-  test.each(figures)('%s is in its evidence', (_name, figure) => {
+  test('are numbers', () => {
+    for (const [name, figure] of figures) expect(Number.isFinite(figure.value), name).toBe(true)
+  })
+
+  test.each(said)('%s is in its evidence', (_name, figure) => {
     const file = text(figure.file)
     expect(figure.says.length).toBeGreaterThan(0)
     for (const says of figure.says) expect(file).toContain(says)

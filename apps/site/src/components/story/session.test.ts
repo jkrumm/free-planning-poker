@@ -5,7 +5,8 @@
 import { describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
 import { OPENING_SESSION } from '../../data/story.ts'
-import { checkSession, clockOf, countsOf, failureOf, parseSeed, playSession } from './session.ts'
+import { checkSession, failureOf, playSession } from './play-session.ts'
+import { clockOf, countsOf, parseSeed } from './session.ts'
 
 const ROOT = join(import.meta.dir, '..', '..', '..', '..', '..')
 

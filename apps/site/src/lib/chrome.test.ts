@@ -58,6 +58,17 @@ test('the blog, the docs and the comparisons are linked only while the build sho
   ])
 })
 
+test('how it is built is in the footer beside About, and not in the header', () => {
+  const project = footerGroups(none, '').find(
+    (group) => group.title === strings.footerColumns.project,
+  )
+  expect(project?.links.map((link) => link.href).slice(0, 2)).toEqual([
+    '/about',
+    '/how-it-is-built',
+  ])
+  expect(items({ blog: true, docs: true, vs: true })).not.toContain('/how-it-is-built')
+})
+
 test('the header marks the page the reader is on, and a page below it', () => {
   expect(current('/guide')).toEqual(['/guide'])
   expect(current('/roadmap')).toEqual(['/roadmap'])

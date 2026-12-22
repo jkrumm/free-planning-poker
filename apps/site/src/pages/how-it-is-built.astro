@@ -1,0 +1,171 @@
+---
+/**
+ * How the room is built, told along one vote (docs/design/how-it-is-built.md): eight sections, each with a part that shows it.
+ * The words are strings.story.en.ts, every figure data/story.ts with its evidence. The frame of a chapter page (opening, bar,
+ * chapters, text beside its stage) is chapter-frame.module.css, as in the guide; what stands on the stages is components/story.
+ *
+ * Scripts: two islands that load their code on the first reach (client:interaction): the panes with the room's rules, and the
+ * simulator's controls, whose worker with the whole simulator starts on the first click. All of it reads with JavaScript off:
+ * the HTML holds a round before its reveal and the opening session, played by the same code at build time.
+ */
+import { buttonVariants } from 'basalt-ui/ui/button'
+import { Prose } from 'basalt-ui/static'
+import g from '../components/chapter-frame.module.css'
+import { PlayingCard } from '../components/guide/playing-card.tsx'
+import { Panes } from '../components/story/panes.tsx'
+import { playSession } from '../components/story/play-session.ts'
+import { Simulator } from '../components/story/simulator.tsx'
+import s from '../components/story/story.module.css'
+import { Swap } from '../components/story/swap.tsx'
+import { figureText, filled, sourceUrl } from '../components/story/words.ts'
+import { claims, OPENING_SESSION, sources, story as figures } from '../data/story.ts'
+import Base from '../layouts/base.astro'
+import { inlineMarkup } from '../lib/inline-markup.ts'
+import { target } from '../lib/target.ts'
+import { strings } from '../strings.en.ts'
+import { story as words } from '../strings.story.en.ts'
+
+const html = (text: string) => inlineMarkup(filled(text), 'en', target)
+const opening = await playSession(OPENING_SESSION, false)
+const { journey, receive, rules, simulator, swap, measured, limits, who } = words
+const sections = [receive, rules, simulator, swap, measured, limits, who]
+const slowest = Math.max(...measured.rows.map((row) => figures[row.figure].value))
+/** The table the vote ends on: everybody's card, the reader's in the middle. */
+const table = ['5', '5', journey.card, '3', '8']
+const source = (name: keyof typeof sources) => ({ href: sourceUrl(sources[name]), text: sources[name] })
+---
+
+<Base title={words.title} description={words.description} article>
+  <article class={g.guide}>
+    <header class={g.opening}>
+      <div class={s.lead}>
+        <h1>{words.heading}</h1>
+      <p>{filled(words.lead)}</p>
+      <dl class={s.figures}>
+        {words.figures.map(({ figure, label }) => (<div><dt>{label}</dt><dd>{figureText(figure)}</dd></div>))}
+      </dl>
+      </div>
+      <ol class={s.journey} aria-label={journey.label}>
+        <li>
+          <div class={s.stop} aria-hidden="true"><span class={s.hand}><PlayingCard label="5" /><PlayingCard label={journey.card} /><PlayingCard label="13" /></span></div>
+          <h2>{journey.stops[0].title}</h2><p>{journey.stops[0].text}</p>
+        </li>
+        <li>
+          <div class={s.stop} aria-hidden="true"><span class={s.server}><b>{journey.server}</b><PlayingCard label={journey.card} /></span></div>
+          <h2>{journey.stops[1].title}</h2><p>{journey.stops[1].text}</p>
+        </li>
+        <li>
+          <div class={s.stop} aria-hidden="true">
+            <span class={s.server} data-gone><b>{journey.old}</b></span>
+            <span class={s.server}><b>{journey.next}</b><PlayingCard label={journey.card} /></span>
+          </div>
+          <h2>{journey.stops[2].title}</h2><p>{journey.stops[2].text}</p>
+        </li>
+        <li>
+          <div class={s.stop} aria-hidden="true"><span class={s.table}>{table.map((label, nth) => (<span data-yours={nth === 2 ? '' : undefined}><PlayingCard label={null} /><PlayingCard label={label} /></span>))}</span></div>
+          <h2>{journey.stops[3].title}</h2><p>{journey.stops[3].text}</p>
+        </li>
+      </ol>
+    </header>
+
+    <nav class={g.bar} aria-label={strings.onThisPage}>
+      <ol>{sections.map((section) => (<li><a href={`#${section.id}`} class="focus-ring">{section.heading}</a></li>))}</ol>
+    </nav>
+
+    <section class={g.chapter} aria-labelledby={receive.id}>
+      <h2 id={receive.id} class={g.title}>{receive.heading}</h2>
+      <div class={g.pair}>
+        <Prose className={g.text}>{receive.text.map((text) => (<p>{text}</p>))}</Prose>
+        <figure class={s.code}>
+          <pre><code>{claims.hides.says[0]}</code></pre>
+          <figcaption>{words.source} <a href={source('project').href}>{source('project').text}</a></figcaption>
+        </figure>
+      </div>
+      <Panes client:interaction words={receive} />
+    </section>
+
+    <section class={g.chapter} aria-labelledby={rules.id}>
+      <h2 id={rules.id} class={g.title}>{rules.heading}</h2>
+      <div class={g.pair}>
+        <div class={s.beside}>
+          <Prose className={g.text}>{rules.text.map((text) => (<p>{text}</p>))}</Prose>
+          <div class={s.forbidden}>
+            <p>{rules.forbidden}</p>
+            <ul>{claims.forbidden.says.map((name) => (<li><s>{name}</s></li>))}</ul>
+          </div>
+          <p class={s.source}>{words.source} <a href={source('rules').href}>{source('rules').text}</a>, <a href={source('purity').href}>{source('purity').text}</a></p>
+        </div>
+        <ul class={s.machine}>
+          {rules.machine.map((part) => (
+            <li>
+              <ul aria-label={rules.takes}>{part.takes.map((one) => (<li>{one}</li>))}</ul>
+              <b>{part.name}</b>
+              <ul aria-label={rules.gives}>{part.gives.map((one) => (<li>{one}</li>))}</ul>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class={g.chapter} aria-labelledby={simulator.id}>
+      <h2 id={simulator.id} class={g.title}>{simulator.heading}</h2>
+      <div class={s.columns}>{simulator.text.map((text) => (<Prose><p>{filled(text)}</p></Prose>))}</div>
+      <Simulator client:interaction opening={opening} words={simulator} />
+      <div class={s.columns}>
+        {simulator.notes.map((note) => (<Prose><h3>{note.title}</h3><p>{filled(note.text)}</p></Prose>))}
+      </div>
+      <p class={s.source}>{words.source} <a href={source('simulator').href}>{source('simulator').text}</a></p>
+    </section>
+
+    <section class={g.chapter} aria-labelledby={swap.id}>
+      <h2 id={swap.id} class={g.title}>{swap.heading}</h2>
+      <Prose className={g.text}><p>{swap.text}</p></Prose>
+      <Swap words={swap} />
+      <div class={g.end}><p>{filled(swap.end)}</p></div>
+      <p class={s.source}>{words.source} <a href={source('rooms').href}>{source('rooms').text}</a></p>
+    </section>
+
+    <section class={g.chapter} aria-labelledby={measured.id}>
+      <h2 id={measured.id} class={g.title}>{measured.heading}</h2>
+      <div class={g.pair}>
+        <div class={s.beside}>
+          <Prose className={g.text}>{measured.text.map((text) => (<p>{filled(text)}</p>))}</Prose>
+          <p class={s.source}>{words.source} <a href={source('transport').href}>{source('transport').text}</a></p>
+        </div>
+        <figure class={g.chart}>
+          <ul class={s.bars} aria-label={measured.label}>
+            {measured.rows.map((row, nth) => (
+              <li style={`--share:${Math.round((figures[row.figure].value / slowest) * 1000) / 10}%`}>
+                <span><b>{row.name}</b> {row.note}</span><b>{filled(measured.unit, { ms: figures[row.figure].value })}</b><i class={nth === 0 ? 'bg-brand-fill' : undefined} aria-hidden="true" />
+              </li>
+            ))}
+          </ul>
+          <figcaption class={g.caption}><b>{measured.label}</b><span>{filled(measured.caption)}</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class={g.chapter} aria-labelledby={limits.id}>
+      <h2 id={limits.id} class={g.title}>{limits.heading}</h2>
+      <ul class={s.limits}>
+        {limits.items.map((item) => (<li><p class={s.mark}><b>{filled(item.mark)}</b> {item.unit}</p><p>{filled(item.text)}</p></li>))}
+      </ul>
+      <p class={s.source}>{words.source} <a href={source('load').href}>{source('load').text}</a></p>
+    </section>
+
+    <section class={g.chapter} aria-labelledby={who.id}>
+      <h2 id={who.id} class={g.title}>{who.heading}</h2>
+      <div class={g.pair}>
+        <Prose className={g.text}>
+          <p set:html={html(who.text)} />
+          <ul>{who.links.map((link) => (<li><a href={'source' in link ? source(link.source).href : link.href}>{link.text}</a></li>))}</ul>
+        </Prose>
+        <div class={s.start}>
+          <p>{who.start}</p>
+          <a href={strings.start.href} class={buttonVariants({ variant: 'primary' })}>{strings.start.text}</a>
+          <a href={strings.repository.href} class={buttonVariants({ variant: 'secondary' })}>{strings.repository.text}</a>
+        </div>
+      </div>
+    </section>
+  </article>
+</Base>

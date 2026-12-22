@@ -29,6 +29,7 @@
     "load/k6",
     "apps/site/src/components/stats/*.tsx",
     "apps/site/src/components/landing/*.tsx",
-    "apps/site/src/components/guide/*.tsx"
+    "apps/site/src/components/guide/*.tsx",
+    "apps/site/src/components/story/*.tsx"
   ]
 }

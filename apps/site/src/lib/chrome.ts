@@ -92,6 +92,7 @@ export function footerGroups(
       title: words.footerColumns.project,
       links: [
         local(pages.about),
+        local(pages.built),
         local(pages.selfHosting),
         link(words.repository),
         local(pages.contact),

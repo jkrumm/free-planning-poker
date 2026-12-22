@@ -31,7 +31,7 @@ const english = {
     },
     code: {
       heading: 'The repository',
-      text: 'The room, the API and this site are in one repository, [jkrumm/free-planning-poker](https://github.com/jkrumm/free-planning-poker), licensed under the [AGPLv3](/imprint#license). You can [run it yourself](/self-hosting).',
+      text: 'The room, the API and this site are in one repository, [jkrumm/free-planning-poker](https://github.com/jkrumm/free-planning-poker), licensed under the [AGPLv3](/imprint#license). You can [run it yourself](/self-hosting). [How it is built](/how-it-is-built) shows the rules and the simulator at work.',
     },
     contribute: {
       heading: 'Contributing',

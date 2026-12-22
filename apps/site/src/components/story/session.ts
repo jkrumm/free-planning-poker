@@ -1,9 +1,8 @@
 /**
- * A session of the room simulator as the page draws it: `simulate` with a listener on its moments, folded into a lane per person.
- * Runs at build time for the session the page opens with, and in simulator.worker.ts for the ones a reader asks for. The session is
- * the one `bun run sim --seed <n>` plays, down to its hash.
+ * A session of the room simulator as the page draws it: the moments of a run folded into a lane per person. Only types come from the
+ * simulator here, because the page's island imports this file; what runs it is play-session.ts.
  */
-import { EPOCH, simulate, type Moment } from '@fpp/room-core/sim'
+import type { Moment } from '@fpp/room-core/sim'
 
 /** What happened to one person at one time: they voted, or the network lost, doubled or cut. */
 export type Mark = { readonly at: number; readonly kind: 'voted' | 'lost' | 'doubled' | 'cut' }
@@ -50,19 +49,6 @@ export function parseSeed(text: string): number | null {
   return seed <= LAST_SEED ? seed : null
 }
 
-const faultsOf = (bug: boolean) => (bug ? { faults: { voteAnyRound: true } } : {})
-
-/** A check's line is `t=<time> <what>`; its ids are cut to their last digits, which is where they differ. */
-export function failureOf(violation: string, step: number): Failure {
-  const found = /^t=(\d+) (.*)$/s.exec(violation)
-  if (found === null) throw new Error(`not a violation: ${violation}`)
-  const message = found[2]!.replaceAll(
-    /\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{8}([0-9a-f]{4})\b/g,
-    '…$1',
-  )
-  return { step, at: Number(found[1]) - EPOCH, message }
-}
-
 export function lanesOf(moments: readonly Moment[], end: number): Lane[] {
   const lanes = new Map<
     number,
@@ -88,33 +74,8 @@ export function lanesOf(moments: readonly Moment[], end: number): Lane[] {
     )
 }
 
-export async function playSession(seed: number, bug: boolean): Promise<Session> {
-  const moments: Moment[] = []
-  const result = await simulate({ seed, ...faultsOf(bug), watch: (moment) => moments.push(moment) })
-  const violation = result.violations[0]
-  const failure = violation === undefined ? null : failureOf(violation, result.stats.steps)
-  const times = (kind: Moment['kind']) =>
-    moments.filter((one) => one.kind === kind).map((one) => one.at)
-  return {
-    seed,
-    bug,
-    steps: result.stats.steps,
-    hash: result.hash,
-    length: SESSION_MS,
-    lanes: lanesOf(moments, failure?.at ?? SESSION_MS),
-    reveals: times('revealed'),
-    swaps: times('swapped'),
-    failure,
-  }
-}
-
 /** One of a hundred: only whether it held, and how many steps were checked. */
 export type Verdict = { readonly seed: number; readonly ok: boolean; readonly steps: number }
-
-export async function checkSession(seed: number, bug: boolean): Promise<Verdict> {
-  const { ok, stats } = await simulate({ seed, ...faultsOf(bug) })
-  return { seed, ok, steps: stats.steps }
-}
 
 /** How often each kind of mark is on the drawing. */
 export function countsOf(session: Session): Record<Mark['kind'], number> {

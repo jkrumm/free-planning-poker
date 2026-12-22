@@ -13,6 +13,7 @@ export const words: DocsIndexWords = {
   pages: (count) => (count === 1 ? '1 Seite' : `${count} Seiten`),
   contributors: article.docs.contributors,
   contributorsHref: article.docs.contributorsHref,
+  built: 'Wie der Raum gebaut ist, mit Regeln und Simulator zum Ausprobieren (auf Englisch).',
   groups: [
     {
       id: 'start',

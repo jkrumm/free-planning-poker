@@ -51,6 +51,10 @@ export const chromeDe: ChromeStrings = {
       text: 'Über das Projekt',
       href: '/about',
     },
+    built: {
+      text: 'So ist es gebaut',
+      href: '/how-it-is-built',
+    },
     privacy: {
       text: 'Datenschutz',
       href: '/privacy',
