@@ -1,0 +1,3 @@
+kind: Security
+body: The published Docker image ships the current Alpine security fixes for OpenSSL, zlib and BusyBox.
+time: 2026-12-22T20:45:25.417795+01:00

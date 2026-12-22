@@ -59,6 +59,10 @@ RUN chmod -R u=rwX,go=rX apps/api/dist/main.js apps/api/dist/import-v1.js apps/a
 FROM oven/bun:${BUN_VERSION}-alpine AS runtime
 WORKDIR /app
 
+# Alpine's fixed packages the Bun base image does not carry yet. publish-image.yml builds this stage without its layer
+# cache, so every publish takes what Alpine has that day.
+RUN apk upgrade --no-cache
+
 # DRAIN_LINGER_MS: after SIGTERM the server answers 503 on /api/health but keeps serving this long, so a proxy that
 # checks it every 5 s (Traefik on the beta host) has dropped the container before it goes.
 ENV NODE_ENV=production \
