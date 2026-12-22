@@ -1,0 +1,15 @@
+title: "The notes of 9.0.0 say what a user of v1 meets: at most twelve notes and a lead paragraph instead of 154 fragments"
+kind: docs
+seat: {role: lead}
+repo: free-planning-poker
+needs: [dc-roadmap, st-page, la-publish, tx-lines]
+facts:
+  why: "About 150 pending fragments record the rewrite's own iterations (\"The room says less and plainer\", twice) and one offers a grid view that was never built. They would become the release section a v1 user reads."
+  what: ".changes/unreleased, the lead file the release-fpp skill names, docs/shipping.md if it states the rule for fragments, AGENTS.md section Deploy."
+  change: "Compare v1 with the beta as a user meets them. Keep or write at most twelve notes: what is new, what works differently, what is gone. Delete the rest. Draft the lead: three plain sentences, no superlative. A rule in the documents: a fragment is written for a user of the released version."
+  acceptance: |-
+    - `changie batch 9.0.0 --dry-run` prints at most twelve notes and none about the beta.
+    - Each note names something that can be seen on the beta host; the pull request says where.
+    - `agw prose-gate` passes on lead and notes.
+    - `make check-fast` passes.
+  not: "Cutting the release (v9-release-9)."

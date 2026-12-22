@@ -1,0 +1,16 @@
+title: "The docs answer three questions they miss, and the room links to them: every key in one list, person 31, a connection that stays on Connecting"
+kind: docs
+seat: {role: lead, moveUp: true}
+repo: free-planning-poker
+after: [tx-true]
+facts:
+  why: "Of ten tasks tried with the docs three fail: all keyboard shortcuts (P, I, W, backslash and ? are in no list), what person 31 sees, and what to do when a company network blocks the connection. No link to /docs or /guide exists in apps/room/src."
+  what: "apps/site/src/content/docs/{rounds,table,getting-started,connection}.md with their translations, apps/room/src/shell/bar.tsx (the ? menu and the phone menu), packages/i18n, README.md, docs/v9/diagrams/topology.svg."
+  change: |-
+    1. rounds.md lists every key; table.md gets the heading "Remove someone"; getting-started.md says that person 31 watches as a spectator until a seat is free; connection.md says what to try when Connecting stays: reload, another network, ask IT to allow WebSockets.
+    2. "Documentation" in the room's ? menu and phone menu opens /docs in a new tab, so the seat stays.
+    3. README: each promise links its proof, and "under 10 seconds" becomes "one click and one name" until it is measured. topology.svg loses the word installable.
+  acceptance: |-
+    - A test compares the key list of rounds.md with the room's bindings; it fails today.
+    - A component test finds the link and its target.
+    - `readme.test.ts`, `make site` and `make check-fast` pass.

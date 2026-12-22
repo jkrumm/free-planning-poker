@@ -17,8 +17,12 @@ chunks:
   Texts: [tx]
   Analytics: [st]
   Observing: [ob]
+  Round: [rn]
+  Docs: [dc]
 ---
 
 Fifteen lenses and two challengers read v9 on 2026-12-22. Each row names what it fixes and the check that proves it. The production switch stays with plan v9 (v9-cutover-runbook carries the owner's go); this plan prepares it so that nothing is missing in the window.
 
 Bounds: no row changes the words or the concept of the landing page's first screen (docs/design/verdicts.md v55 to v66), the room's accepted layout (docs/v9/evidence/room-verdict-4.md), or production. A gap in basalt-ui is filed there.
+
+Three parts are built in design sessions of the same night, not as rows, because each is a look: the guide (branch design/guide), entering a room (design/entry) and the moments of a round (design/round). They land through pull requests of their own.

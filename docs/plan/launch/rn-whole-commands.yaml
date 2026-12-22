@@ -1,0 +1,14 @@
+title: "A command reaches the table whole: the frames of one command carry an additive more flag, and the client draws after the last"
+kind: feature
+seat: {tier: opus, effort: high, why: "It changes the wire protocol and the client's render rule, which every later feature builds on; an error shows as lost or stuck state."}
+repo: free-planning-poker
+facts:
+  why: "The runtime publishes each event of a command as a frame, and the client renders each: \"Vote again\" flashes at every consensus, and the topic's title vanishes for a frame or two at Next topic (recorded on the beta host, 2026-12-22)."
+  what: "packages/room-core/src (protocol, runtime.ts), packages/room-client, docs/v9/protocol.md, the simulator."
+  change: "Event frames of one command carry an optional more: true on all but the last. The client applies each at once and notifies its subscribers after the last, or after 50 ms if the last does not come. An older client ignores the flag; an older server sends none, and everything works as today."
+  acceptance: |-
+    - A simulator seed proves that no subscriber sees a view between topic.closed and poker.roundStarted, also with a cut connection in between.
+    - A compatibility test in both directions, old client and old server.
+    - docs/v9/protocol.md describes the flag.
+    - `make check` passes.
+  not: "The 300 ms timer before a decision is reported, which me-events removes."
