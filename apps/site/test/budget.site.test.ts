@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import { gzipSync } from 'bun'
+import { randomBytes } from 'node:crypto'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { allOutputs, listFiles, outputRoot, readText, withoutLanguageLinks } from './output.ts'
 import { outsideIslands } from '../scripts/page-scripts.ts'
@@ -58,6 +61,39 @@ test('blocking stylesheets and preloaded fonts delay the first paint, nothing el
   expect(firstPaintFiles(html)).toEqual(['/a.css', '/b.woff2'])
 })
 
+/** The pages of a build whose first paint is over the budget, each with its bytes. */
+export async function firstPaintOver(root: string): Promise<string[]> {
+  const sizes = new Map<string, number>()
+  const sizeOf = async (href: string) => {
+    const size = sizes.get(href) ?? gzipSync(await Bun.file(join(root, href)).bytes()).length
+    sizes.set(href, size)
+    return size
+  }
+  const over: string[] = []
+  for (const rel of await listFiles(root)) {
+    if (!rel.endsWith('.html')) continue
+    const html = await readText(root, rel)
+    let size = gzipSync(html).length
+    for (const href of firstPaintFiles(html)) size += await sizeOf(href)
+    if (size > firstPaintBudgetBytes) over.push(`${rel}: ${size} bytes`)
+  }
+  return over
+}
+
+test('a preloaded font counts into the first paint of its page', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'fpp-first-paint-'))
+  try {
+    // Random bytes, which gzip cannot shrink: the font alone is over the budget.
+    const font = new Uint8Array(randomBytes(firstPaintBudgetBytes + 1))
+    await Bun.write(join(root, 'face.woff2'), font)
+    await Bun.write(join(root, 'plain.html'), '<p>a</p>')
+    await Bun.write(join(root, 'heavy.html'), '<link rel="preload" as="font" href="/face.woff2">')
+    expect(await firstPaintOver(root)).toEqual([expect.stringContaining('heavy.html: ')])
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
 describe.each(allOutputs)('page budget, build %s', (output) => {
   test('the statistics page is at most 30 kB gzip with its islands, in every language', async () => {
     const root = outputRoot(output)
@@ -70,22 +106,7 @@ describe.each(allOutputs)('page budget, build %s', (output) => {
   })
 
   test('HTML, blocking stylesheets and preloaded fonts of a page are at most 100 kB gzip', async () => {
-    const root = outputRoot(output)
-    const sizes = new Map<string, number>()
-    const sizeOf = async (href: string) => {
-      const size = sizes.get(href) ?? gzipSync(await Bun.file(join(root, href)).bytes()).length
-      sizes.set(href, size)
-      return size
-    }
-    const over: string[] = []
-    for (const rel of await listFiles(root)) {
-      if (!rel.endsWith('.html')) continue
-      const html = await readText(root, rel)
-      let size = gzipSync(html).length
-      for (const href of firstPaintFiles(html)) size += await sizeOf(href)
-      if (size > firstPaintBudgetBytes) over.push(`${rel}: ${size} bytes`)
-    }
-    expect(over).toEqual([])
+    expect(await firstPaintOver(outputRoot(output))).toEqual([])
   })
 
   test('every page is at most 21 kB gzip', async () => {
