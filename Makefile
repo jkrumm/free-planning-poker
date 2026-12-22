@@ -243,9 +243,10 @@ site-beta: ## Build apps/site's beta target only, what lab-site measures (nightl
 
 # The statistics page and the landing page in a browser (e2e/site), over make site's fixture-production build: which
 # scripts load when, what the islands show, the landing page's ways in. Apart from `site` because the deploy needs no browser.
-site-browser: ## The statistics and landing pages in the headless shell, after make site (lane site; CI's site job)
+site-browser: ## The statistics and landing pages, and the way into the room, in the headless shell, after make site (lane site; CI's site job)
 	@test -f apps/site/dist/fixture-production/analytics.html || { echo "==> no fixture build: run make site first"; exit 2; }
 	@$(call step,site browser (headless shell),e2e/node_modules/.bin/playwright install --only-shell chromium >/dev/null)
+	@$(call step,site browser (room build),bun run --filter '@fpp/room' build)
 	@$(call step,site browser tests (playwright),$(call slot,site-browser) e2e/node_modules/.bin/playwright test -c e2e/site/playwright.config.ts)
 
 load: ## Load test with k6: make load [LOAD_SCALE=full|nightly] [LOAD_ROOMS=n] [LOAD_SEATS=n] [HANDOFF=1] [NO_BUILD=1]; exits non-zero when a threshold fails
