@@ -1,8 +1,10 @@
 title: "The texts describe the room that exists: no grid view, no sorted columns, no clickable bars, and three claims the product contradicts are corrected"
 kind: bug
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 prio: 70
 repo: free-planning-poker
+issue: 9331
+outcome: done
 facts:
   why: "Four pages describe a grid view, cards that sort into columns and bars that settle on a click; packages/table/src/layout.ts has one oval and the bars take no click. The landing page says rounds end on time, vs/planitpoker says we state no user number, vs/planning-poker-online says no record stores a name."
   what: "docs/v9/evidence/launch-texts.md (the list), apps/site/src/content/docs/table.md, guides/large-rooms.md, guides/when-a-spread-means-split.md, blog/what-is-new-in-9-0-0.md, vs/planitpoker.md, vs/planning-poker-online.md with their translations, apps/site/src/strings.landing.*.ts (the timer tile), docs/v9/UX.md, the pending fragment that promises a grid."
