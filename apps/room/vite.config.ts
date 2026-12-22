@@ -122,7 +122,7 @@ export default defineConfig({
               // What the join screen draws of the seat's parts, with the small modules on its way: its own file, so the name
               // field waits for none of the rest, and so the parts that became files of their own cost no extra requests.
               name: 'door',
-              test: /basalt-ui\/dist\/(page\/heading|core\/(use-control|control-scope|clipboard|local-control))\.js|lucide-react\/dist\/esm\/(Icon|createLucideIcon|defaultAttributes|context|shared|icons\/lock\.)|src\/(features\/home\/(lookup|created|create-room)|shell\/(deferred|room-parts|role|use-poke|use-room-clock|use-door))|packages\/telemetry\/src\/(facade\.|names|otlp|scrub|umami\.)/,
+              test: /basalt-ui\/dist\/(page\/heading|core\/(use-control|control-scope|clipboard|local-control))\.js|lucide-react\/dist\/esm\/(Icon|createLucideIcon|defaultAttributes|context|shared|icons\/lock\.)|src\/(features\/home\/(lookup|created|create-room)|shell\/(deferred|room-parts|role|use-poke|use-room-clock|use-door))|packages\/telemetry\/src\/(facade\.|names|otlp|scrub|funnel-registry\.)/,
               priority: 1,
             },
             // The parts of basalt-ui that every first seat draws: one file compresses to 12 kB less than their thirty.

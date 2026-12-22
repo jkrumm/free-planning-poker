@@ -4,6 +4,7 @@
  * check with its gzip size and its limit, and exits 1 over a limit. `bun scripts/budgets/size.ts apps/room`.
  */
 import { join, resolve } from 'node:path'
+import { blockedNames } from './blocked-names.ts'
 
 type Check = { name: string; passed?: boolean; size: number; sizeLimit?: number }
 
@@ -30,4 +31,6 @@ for (const check of checks) {
       : ` / limit ${kB(check.sizeLimit)}  ${check.passed === true ? 'ok' : 'OVER'}`
   console.log(`  ${check.name}: ${kB(check.size)}${limit}`)
 }
-process.exit(code)
+const blocked = blockedNames([...new Bun.Glob('dist/**/*.js').scanSync(directory)].toSorted())
+for (const file of blocked) console.log(`  ${file}: a content blocker refuses this file name  FAIL`)
+process.exit(blocked.length > 0 ? 1 : code)

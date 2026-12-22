@@ -3,7 +3,7 @@
  * file that spell a registered name, and its imports of OpenTelemetry. Shared by the guard test and its own proof.
  */
 import { ATTR, EVENT, METRIC, SERVICE, SPAN } from '../src/names.ts'
-import { UMAMI } from '../src/umami.ts'
+import { UMAMI } from '../src/funnel-registry.ts'
 
 export const REGISTERED: ReadonlySet<string> = new Set([
   ...Object.values(ATTR),

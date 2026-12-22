@@ -7,7 +7,7 @@ The names every telemetry signal carries, and the facades that send them. Rule `
 | Path | Holds |
 |-|-|
 | `src/names.ts` | pure: services, resource attributes, `ATTR`, `EVENT`, `SPAN`, `METRIC` and `METRIC_LABELS` (the labels each metric may carry) |
-| `src/umami.ts` | pure: the registry of Umami's events and their properties; a property is a boolean or a closed list |
+| `src/funnel-registry.ts` | pure: the registry of Umami's events (export `./umami`) and their properties; a property is a boolean or a closed list. A bundler names a chunk after the file, and a content blocker refuses a script named `umami` (`scripts/budgets/blocked-names.ts`), so the file is not |
 | `src/umami-script.ts` | pure: the two script tags (the `data-before-send` hook, then the tracker from `/api/u/p.js`) that the site's base layout and the room's `vite.config.ts` both render; `beforeSend` is shipped as its own text, so it stays one self-contained function |
 | `src/facade.server.ts` | `createServerTelemetry`: spans, metrics, log records, `recordError`, `recordEvent` through the global OpenTelemetry API; the SDK is basalt-server's `startTelemetry`, called in `apps/api/src/main.ts` |
 | `src/facade.browser.ts` | `track(event, data)` for `window.umami` |
