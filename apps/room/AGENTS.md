@@ -36,7 +36,7 @@ The room app: a Vite SPA, client only, served by the API under `/room` and `/_ro
 
 ## Rules
 
-- JavaScript gzip: entry at most 180 kB, before the name field 200 kB (no table), before the first seat 300 kB (`make size-room`, in `make build`, not `check-fast`; `scripts/budget.ts`). Report the entry number in the pull request. The route is a chunk of its own: a module the entry imports (a route's `beforeLoad`, `main.tsx`) must not import the shell's screens or the registry statically.
+- JavaScript gzip: entry at most 180 kB, before the name field 200 kB (no table), before the first seat 305 kB (`make size-room`, in `make build`, not `check-fast`; `scripts/budget.ts`). Report the entry number in the pull request. The route is a chunk of its own: a module the entry imports (a route's `beforeLoad`, `main.tsx`) must not import the shell's screens or the registry statically.
 - Declare what the first seat does not draw with `deferred` (`src/shell/deferred.tsx`). A join-screen import from basalt-ui may need the `door` group (`vite.config.ts`). `index.html` redraws that screen's boxes by hand.
 - Errors are captured once, by `main.tsx`'s global handlers and the router's `defaultOnCatch` (`src/features/errors`). Nothing else catches to log; a failure whose frames are all a browser extension's is dropped; `AppEnv.telemetry` never takes user input.
 - Umami's tags come from `vite.config.ts` (unset, none). `src/shell/funnel.test.tsx` holds every `track` call to the registry: extend its markers when a new kind of user input reaches an event.

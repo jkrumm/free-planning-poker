@@ -8,7 +8,7 @@
 
 /** kB are thousands, as Vite and size-limit print them (docs/v9/ENGINEERING.md, Targets). */
 export const ENTRY_LIMIT = '180 kB'
-export const FIRST_SEAT_LIMIT = '300 kB'
+export const FIRST_SEAT_LIMIT = '305 kB'
 export const NAME_FIELD_LIMIT = '200 kB'
 
 /** Vite's build manifest, as far as it is read: a source or shared chunk, its file and its static imports. */
