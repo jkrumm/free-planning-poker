@@ -1,0 +1,149 @@
+---
+title: How long should a planning poker round take?
+description: 'What the timed rounds on Free Planning Poker show about the length of a vote, a time budget to try and how to measure your own team.'
+published: 2026-12-09
+updated: 2026-12-22
+figure: agreement
+draft: false
+questions:
+  - question: Is there an official time limit for planning poker?
+    answer: 'No. The Scrum Guide time-boxes Sprint Planning as a whole and sets no time for estimating a single item. Planning poker itself comes from outside Scrum.'
+  - question: When should a team stop discussing an item?
+    answer: 'When the answer would no longer change the order of the backlog. Otherwise vote once more, and park the item if the cards are still apart.'
+  - question: Should we use a timer?
+    answer: 'Use it to end a discussion that has stopped producing new information, not to rush the card. A timer that cuts off the one person who saw a risk costs more than it saves.'
+  - question: How long should the whole session be?
+    answer: 'Multiply the items by your typical minutes per item and add a margin for the long ones. If that comes to more than an hour, book a second session.'
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import ArticleBars from '../../components/article-bars.astro'
+import ArticleShot from '../../components/article-shot.astro'
+import { duration, durationShares, guidePeriod } from '../../lib/guide-figures.ts'
+
+<Lead>
+  Half of our timed rounds reached the reveal within {duration.median}. That is the vote, not the
+  whole item. Plan two to three minutes per item, discussion included, and park an item that passes
+  five or six.
+</Lead>
+
+## What our rounds show
+
+The time runs from the start of a round to its reveal, over {duration.rounds} rounds played on Free
+Planning Poker from {guidePeriod.text}. A quarter took no more than {duration.p25}. A quarter took
+longer than {duration.p75}. Rounds under a second or over an hour are left out, since a table left
+open is not a discussion.
+
+<Figure caption={`Timed rounds by length, ${guidePeriod.text}.`}>
+  <ArticleBars
+    rows={durationShares.map((row) => ({ label: row.label, value: row.share, text: row.text }))}
+  />
+</Figure>
+
+The spread is the finding. Most votes are quick, and a long tail holds the items that started a
+conversation, or a tab nobody closed. A median cannot say which of your items will run long, only
+what normal looks like. The [data page](/data) has the method.
+
+A short median is no reason to hurry the team. A quick round means the item was understood before the
+cards came out, which is what refinement is for. A long one often means the opposite: somebody is
+reading the ticket for the first time, or two people mean different things by the same sentence. Both
+are cheaper to fix before the session than inside it.
+
+## What others say
+
+James Grenning described planning poker in 2002, after a meeting in which two senior people argued
+while everyone else dozed. His paper sets no time limit, and reports that most estimates took "a
+minute or so" instead of 10 to 30 ([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)).
+The [Scrum Guide](https://scrumguides.org/scrum-guide.html) time-boxes Sprint Planning as a whole and
+says nothing about a single estimate. For refinement,
+[Atlassian](https://www.atlassian.com/agile/scrum/backlog-refinement) suggests a strict timebox: two
+hours for the first session and one for each after it.
+
+## A budget to try
+
+<SiteDataTable
+  label="Time budget for one item"
+  locale="en"
+  columns={[
+    { key: 'step', label: 'Step', rowHeader: true, wrap: true },
+    { key: 'time', label: 'Time' },
+  ]}
+  rows={[
+    { step: 'The product owner presents the item', time: '1 minute' },
+    { step: 'Questions, then everyone picks a card', time: '1 minute' },
+    { step: 'Reveal, and settle if the cards are close', time: '30 seconds' },
+    { step: 'If not, the lowest and highest explain, then vote again', time: '2 minutes' },
+  ]}
+/>
+
+An easy item takes about two and a half minutes, a contested one about four and a half. After a third
+vote, write down the open question and take the next item. For the session, multiply: twelve items
+at three minutes is 36, so book 45. Split 40 items over two sessions.
+
+Treat these numbers as a first draft. After two sessions, replace them with your own: what one item
+takes from the first sentence of the product owner to the settled value.
+
+## Where the minutes go
+
+Picking a card takes seconds once the item is understood. The rest goes elsewhere, and each cause has
+its own fix.
+
+<SiteDataTable
+  label="Why a round runs long"
+  locale="en"
+  columns={[
+    { key: 'cause', label: 'Cause', rowHeader: true, wrap: true },
+    { key: 'fix', label: 'Fix', wrap: true },
+  ]}
+  rows={[
+    { cause: 'People read the ticket for the first time', fix: 'Send the list a day ahead' },
+    { cause: 'A question nobody can answer', fix: 'Write it down, skip the item, bring it back' },
+    { cause: 'The team designs the solution', fix: 'Stop once the options are named and sized' },
+    { cause: 'The item is too big', fix: 'Split it instead of discussing longer' },
+  ]}
+/>
+
+## What a timer is for
+
+A timer lets anyone end a discussion that has stopped producing anything new, without being rude. A
+useful test while it runs: would the answer change the order of the backlog? If the product owner
+ranks the item the same as a 5 or an 8, the team does not need to settle which. It
+is a poor tool for the vote: somebody who needs longer may have seen a risk. In Free Planning Poker
+the round timer is off, 30, 60 or 120 seconds. When it runs out, nothing happens unless automatic
+reveal is on. A slow vote needs no timer either: after 20 seconds, once somebody has voted, the room
+names who is missing and you can poke them.
+
+<Figure caption="The timer ends a discussion, not the thinking.">
+  <ArticleShot id="voting" />
+</Figure>
+
+## Measure your own
+
+The room's Insights panel shows the median time to reveal over the rounds that room has played. The
+session summary lists each topic with its number of rounds and their time. After two or three
+sessions, read the descriptions of the items that took the most rounds. If they were unclear, fix how
+tickets are written before you shorten anything. Then time your next session and compare its median
+with {duration.median}.
+
+## Sources
+
+Our figures: rounds from {guidePeriod.text}, see [the data page](/data). Grenning read on 2026-12-09, Atlassian and the Scrum Guide on 2026-12-22.
+
+<SiteCallout tone="neutral">
+  <ul>
+    <li>
+      <a href="https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf">
+        James Grenning: Planning Poker, or how to avoid analysis paralysis while release planning
+        (2002)
+      </a>
+    </li>
+    <li>
+      <a href="https://www.atlassian.com/agile/scrum/backlog-refinement">
+        Atlassian: Backlog refinement
+      </a>
+    </li>
+    <li>
+      <a href="https://scrumguides.org/scrum-guide.html">The Scrum Guide (2020)</a>
+    </li>
+  </ul>
+</SiteCallout>

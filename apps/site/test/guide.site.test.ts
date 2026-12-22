@@ -277,7 +277,8 @@ describe('the cluster guides', () => {
       const beside = html.replace(marked, '').replace(/<nav [^>]*data-languages[\s\S]*?<\/nav>/, '')
       expect(beside).not.toContain(`href="/guides/${id}"`)
       const title = /^title: (.*)$/m.exec(source)?.[1] ?? ''
-      expect(title.endsWith('?')).toBe(true)
+      // A comparison is the question as a reader types it, without the mark.
+      expect(title.endsWith('?') || title.includes(' vs ')).toBe(true)
       const firstParagraph =
         /<h1[^>]*>[^<]*<\/h1>[\s\S]*?<p>([\s\S]*?)<\/p>[\s\S]*?<p>([\s\S]*?)<\/p>/.exec(html)
       // The first paragraph of the body after the date line states the question the page answers.

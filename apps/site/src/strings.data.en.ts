@@ -55,16 +55,6 @@ export const dataStrings = {
     minutes: 'min',
     seconds: 's',
   },
-  when: {
-    heading: 'When rounds happen',
-    weekdayCaption: 'Rounds by weekday',
-    hourCaption: 'Rounds by hour of the day',
-    weekday: 'Weekday (UTC)',
-    hour: 'Hour of the day (UTC)',
-    rounds: 'Rounds',
-    share: 'Share',
-    counted: 'Rounds counted:',
-  },
   years: {
     heading: 'Rounds over the years',
     caption: 'Rounds by year',

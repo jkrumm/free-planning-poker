@@ -19,7 +19,9 @@ Read on reach from `apps/site/AGENTS.md`: the rules for the site's comparisons, 
 - An h2 that is renamed or dropped goes into `formerGuideAnchors` with the chapter that now holds its subject: v1, the landing page and the translations link the old ids.
 - Chapter 1's game is the landing page's (`client:interaction`), chapter 2's table its `Stage` in the size `story`: a change to either shows on both pages.
 
-Cluster pages are drafts, `src/content/guides/<slug>.md` at `/guides/<slug>`; the slugs are `guideClusters`, and renaming one loses links. Pages link each other through `visibleEntry`, never in a Markdown body; `guide.astro` lists the glossary terms under the text. A cluster page follows `docs/v9/UX.md` and dates its sources.
+A guide or post never types a figure of `figures.json`: an `.mdx` imports it from `src/lib/guide-figures.ts` and prints `guidePeriod` with it (`test/figures.site.test.ts`).
+
+Cluster pages are `src/content/guides/<slug>.md` at `/guides/<slug>`; the slugs are `guideClusters`, and renaming one loses links. Pages link each other through `visibleEntry`, never in a Markdown body; `guide.astro` lists the glossary terms under the text. A cluster page follows `docs/v9/UX.md` and dates its sources.
 
 ## How it is built (`/how-it-is-built`)
 
