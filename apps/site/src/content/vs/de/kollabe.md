@@ -2,7 +2,7 @@
 title: "Kollabe-Alternative: Free Planning Poker im Vergleich"
 description: "Kollabe ist ohne Anmeldung kostenlos, für 10 Personen je Raum und 4 Planning-Poker-Meetings im Monat. Free Planning Poker hat beide Grenzen nicht. Mit Quellen."
 published: 2026-11-22
-updated: 2026-12-16
+updated: 2026-12-22
 draft: false
 checked: 2026-12-11
 verdict: "Free Planning Poker passt zu einem Team mit bis zu 30 Personen, das kostenlos jede Woche schätzt und seinen Verlauf behält. Nimm Kollabe, wenn deine Schätzungen in Jira, GitHub, Azure DevOps oder Linear landen müssen und ein bezahlter Tarif in Ordnung ist."
@@ -104,7 +104,3 @@ Es ist mit deinem Tracker verbunden. Bezahlte Tarife importieren Themen aus Jira
 ## Wo Free Planning Poker besser ist
 
 Kostenlos gibt es mehr Platz. Der kostenlose Tarif von Kollabe endet bei 10 Spielern und 4 Planning-Poker-Meetings im Monat, mit 7 Tagen Verlauf. Hier fasst ein Raum 30 Spieler, die Zahl der Sitzungen ist nicht begrenzt, und der Verlauf bleibt.
-
-## Welches du nehmen solltest
-
-Nimm Kollabe, wenn die Schätzungen in Jira, GitHub, Azure DevOps oder Linear landen müssen und ein bezahlter Tarif in Ordnung ist. Nimm Free Planning Poker, wenn dein Team bis zu 30 Personen hat, jede Woche kostenlos schätzt und seinen Verlauf behalten will.

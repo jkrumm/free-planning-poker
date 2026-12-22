@@ -2,7 +2,7 @@
 title: "Alternative à Kollabe : Free Planning Poker"
 description: "Kollabe est gratuit sans inscription : 10 personnes par salle, 4 réunions par mois. Free Planning Poker n’a ni l’une ni l’autre limite. Faits datés et liés."
 published: 2026-11-22
-updated: 2026-12-16
+updated: 2026-12-22
 checked: 2026-12-11
 verdict: "Free Planning Poker convient à une équipe gratuite de 30 personnes au plus qui estime chaque semaine et garde son historique ; prenez Kollabe si vos estimations doivent arriver dans Jira, GitHub, Azure DevOps ou Linear et qu’une offre payante vous convient."
 tool:
@@ -103,7 +103,3 @@ Il est relié à votre outil de suivi. Les offres payantes importent les tickets
 ## Ce que Free Planning Poker fait mieux
 
 L’offre gratuite est plus large. Celle de Kollabe s’arrête à 10 joueurs et 4 réunions de planning poker par mois, avec 7 jours d’historique. Ici, une salle accueille 30 personnes, le nombre de séances n’est pas limité et l’historique reste.
-
-## Lequel choisir
-
-Prenez Kollabe si les estimations doivent arriver dans Jira, GitHub, Azure DevOps ou Linear et qu’une offre payante vous convient. Prenez Free Planning Poker pour une équipe gratuite de 30 personnes au plus qui estime chaque semaine et garde son historique.

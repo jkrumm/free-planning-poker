@@ -17,7 +17,6 @@ const betaPosts = [
   'is-agile-dead',
   'story-points-vs-hours',
   'team-never-agrees-on-an-estimate',
-  'what-is-new-in-9-0-0',
   'why-still-estimate',
 ]
 
@@ -81,13 +80,12 @@ describe('fixture content, beta build', () => {
 })
 
 describe('real content', () => {
-  // Two posts are published; the release note waits for its release and the argued posts and the tracker how-to for the owner's read, all drafts.
+  // Two posts are published; the argued posts and the tracker how-to wait for the owner's read, all drafts.
   const publishedPosts = [
     'how-long-should-a-planning-poker-round-take',
     'team-never-agrees-on-an-estimate',
   ]
   const draftPosts = [
-    'what-is-new-in-9-0-0',
     'is-agile-dead',
     'estimate-jira-tickets-with-planning-poker',
     'how-to-estimate-a-story-you-do-not-understand',
@@ -109,7 +107,7 @@ describe('real content', () => {
     expect(await readText(root, 'index.html')).toContain('href="/blog"')
   })
 
-  test('beta has the index, the feed and every post: the release note noindex, the others indexed', async () => {
+  test('beta has the index, the feed and every post: drafts noindex, the others indexed', async () => {
     const root = outputRoot('beta')
     const files = await listFiles(root)
     expect(files).toContain('blog.html')

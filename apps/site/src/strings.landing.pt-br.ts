@@ -177,7 +177,7 @@ export const landingPtBr: LandingWords = {
     },
     timer: {
       title: 'Cronômetro e revelação automática',
-      text: 'As rodadas acabam na hora, as cartas viram sozinhas.',
+      text: 'Defina uma contagem regressiva ou revele quando todos tiverem votado.',
       time: '0:42',
     },
     languages: {

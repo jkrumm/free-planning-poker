@@ -2,7 +2,7 @@
 title: "Free Planning Poker vs Planning Poker Online"
 description: "Planning Poker Online limita una partida gratis a 9 rondas y 5 incidencias y cobra por el historial. Aquí no hay límite. Cada dato con fecha y enlace."
 published: 2026-11-22
-updated: 2026-12-21
+updated: 2026-12-22
 checked: 2026-12-21
 verdict: "Free Planning Poker lleva un backlog largo en una sola sala sin pagar; elige Planning Poker Online si tus estimaciones deben llegar a Linear o Jira mediante una integración, o necesitas una sala de más de 30 jugadores."
 tool:
@@ -61,7 +61,7 @@ facts:
     source: "https://planningpokeronline.com/"
     read: 2026-12-09
     ahead: them
-    ours: "Sin certificado. La sala no pone ninguna cookie y no guarda ningún nombre en ningún registro."
+    ours: "Sin certificado. La sala no instala cookies y no guarda ningún nombre en el historial de rondas."
   - topic: "Registro"
     claim: "Su página de partida nueva pide un \"Game name\" y una baraja, y ninguna cuenta."
     source: "https://planningpokeronline.com/new-game/"
@@ -97,7 +97,3 @@ Llega a tu gestor de tareas. Linear es una integración nativa y hay un plugin d
 ## En qué es mejor Free Planning Poker
 
 Nada se agota. El plan gratuito de Planning Poker Online se queda en 9 rondas de votación y 5 incidencias votadas por partida, y un backlog largo supera ambas enseguida. Aquí no hay límite de rondas ni plan de pago al que pasar. El historial es una función Premium allí; aquí se guarda cada ronda.
-
-## Cuál elegir
-
-Elige Planning Poker Online si tus estimaciones deben llegar a Linear o Jira mediante una integración, o si necesitas una sala de más de 30 jugadores. Elige Free Planning Poker si quieres repasar un backlog largo en una sola sala sin pagar nada.

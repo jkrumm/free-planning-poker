@@ -40,4 +40,4 @@ Los emojis junto a tu mano lanzan una reacción. Haz clic en el nombre de otro j
 
 ## Equipos grandes y pantallas pequeñas
 
-En una pantalla estrecha, y cuando el anillo se llena demasiado, la mesa se convierte en una cuadrícula de asientos. La disposición la elige la sala; no hay interruptor.
+Con más jugadores, los asientos se hacen más pequeños. En el teléfono, la mesa se desplaza cuando los asientos ya no caben. La sala lo ajusta sola; no hay interruptor.

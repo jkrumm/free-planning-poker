@@ -2,7 +2,7 @@
 title: "Free Planning Poker vs Planning Poker Online"
 description: "Planning Poker Online caps a free game at 9 rounds and 5 issues and sells history. Free Planning Poker has no cap. Every fact dated and linked."
 published: 2026-11-22
-updated: 2026-12-21
+updated: 2026-12-22
 draft: false
 checked: 2026-12-21
 verdict: "Free Planning Poker runs a long backlog in one room for nothing; take Planning Poker Online if your estimates must land in Linear or Jira through an integration, or you need a room above 30 players."
@@ -62,7 +62,7 @@ facts:
     source: "https://planningpokeronline.com/"
     read: 2026-12-09
     ahead: them
-    ours: "No certificate. The room sets no cookie and stores no name in any record."
+    ours: "No certificate. The room sets no cookie and keeps no name in its round history."
   - topic: "Sign-up"
     claim: "Its new-game page asks for a \"Game name\" and a deck, and for no account."
     source: "https://planningpokeronline.com/new-game/"
@@ -98,7 +98,3 @@ It reaches your tracker. Linear is a native integration, and a Jira plugin sits 
 ## Where Free Planning Poker is better
 
 Nothing runs out. Planning Poker Online's free plan stops at 9 voting rounds and 5 voted issues per game, and a long backlog passes both quickly. There is no cap on rounds here, and no paid plan to move to. History is a Premium feature there; here every round is kept.
-
-## Which one to pick
-
-Pick Planning Poker Online if your estimates must land in Linear or Jira through an integration, or if you need a room above 30 players. Pick Free Planning Poker if you want to run a long backlog in one room and pay nothing.

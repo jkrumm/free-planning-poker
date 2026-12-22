@@ -2,7 +2,7 @@
 title: "PlanITpoker-Alternative: Free Planning Poker im Vergleich"
 description: "PlanITpoker ist für 7 Teilnehmer kostenlos, mehr kosten 20 $ im Monat. Free Planning Poker bietet 30 Spielern kostenlos Platz. Alle Angaben mit datierter Quelle."
 published: 2026-11-22
-updated: 2026-12-21
+updated: 2026-12-22
 draft: false
 checked: 2026-12-21
 verdict: "Bei Free Planning Poker schätzen 8 bis 30 Spieler kostenlos. Nimm PlanITpoker, wenn dein Team höchstens 7 Personen hat, du aus Jira-XML importierst oder du einen Raum ohne Spielergrenze brauchst und dafür zahlst."
@@ -87,12 +87,8 @@ questions:
 
 ## Wo PlanITpoker besser ist
 
-Es nennt eine Community von 90.000 Entwicklern, nach eigener Zählung. Wir nennen keine solche Zahl. Es übernimmt Themen auch aus einem Jira-XML-Export, nicht nur aus CSV; bei uns sind es eine eingefügte Liste oder eine CSV-Datei. Der bezahlte Tarif hebt die Teilnehmergrenze ganz auf, während unser Raum bei 30 Spielern endet.
+Es nennt eine Community von 90.000 Entwicklern, nach eigener Zählung. Unsere eigene Nutzerzahl steht auf der [Startseite](/). Es übernimmt Themen auch aus einem Jira-XML-Export, nicht nur aus CSV; bei uns sind es eine eingefügte Liste oder eine CSV-Datei. Der bezahlte Tarif hebt die Teilnehmergrenze ganz auf, während unser Raum bei 30 Spielern endet.
 
 ## Wo Free Planning Poker besser ist
 
 Ein kostenloser Raum fasst mehr Personen. Der kostenlose Tarif von PlanITpoker gilt für 7 Teilnehmer, und jeder Platz darüber hinaus ist eine Entscheidung über 20 $ im Monat. Hier machen 30 Spieler kostenlos mit, und es gibt keinen bezahlten Tarif.
-
-## Welches du nehmen solltest
-
-Nimm PlanITpoker, wenn dein Team höchstens 7 Personen hat, du aus Jira-XML importierst oder du einen Raum ohne Spielergrenze brauchst und dafür zahlst. Nimm Free Planning Poker für 8 bis 30 Spieler, kostenlos.

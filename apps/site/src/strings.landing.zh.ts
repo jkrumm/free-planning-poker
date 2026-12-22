@@ -177,7 +177,7 @@ export const landingZh: LandingWords = {
     },
     timer: {
       title: '计时器与自动亮牌',
-      text: '一轮按时结束，牌自行翻开。',
+      text: '可以设置倒计时，或在所有人投票后亮牌。',
       time: '0:42',
     },
     languages: {

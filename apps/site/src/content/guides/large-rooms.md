@@ -12,8 +12,8 @@ questions:
     answer: "Not necessarily. Mountain Goat Software says the people who will do the work should estimate, and that everyone on the team takes part in the discussion of every estimate, even without a card. In the room, the others can join as spectators."
   - question: What happens when someone steps away?
     answer: "A seat whose browser tab has been hidden for 30 seconds is dimmed, and it does not block auto reveal. An away seat that has already voted keeps its face-down card."
-  - question: Table or grid?
-    answer: "The room picks for you. The grid replaces the ring of seats when the room has 25 or more players or the container is under 700 px wide."
+  - question: "What happens to the table when the room fills up?"
+    answer: "The seats get smaller, and on a phone the table scrolls once they no longer fit. It stays one oval table, so there is no second layout to choose."
   - question: Who presses reveal?
     answer: "Anyone. A room has no owner, and every player may reveal, settle and move on. Agree before the session who does it, usually the person who leads the session."
 ---
@@ -32,7 +32,7 @@ How do you run a planning poker session with 10 to 30 people? Split the group in
 
 ## What the room does at 10 to 30 seats
 
-The layout follows the width of the room container. Seat size steps down at 9 and at 17 players. The grid replaces the ring of seats when the container is under 700 px wide or the room has 25 or more players. Seats are spaced by arc length around the table edge, and you always sit at the bottom centre.
+The layout follows the size of the room. The seats get smaller as more players join, and on a phone the table scrolls once they no longer fit. You always sit at the bottom centre.
 
 The round bar shows "7 of 9 voted". After 20 seconds it names who is missing, and any player can poke them. A seat whose tab has been hidden for 30 seconds is dimmed and does not block auto reveal. Auto reveal starts a three-second ring when the last active player has voted, and any player can cancel it. Because auto reveal ignores away seats, one absent person never stalls the other 29.
 

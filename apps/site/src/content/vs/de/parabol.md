@@ -2,7 +2,7 @@
 title: "Parabol-Alternative: Free Planning Poker im Vergleich"
 description: "Parabol ist eine Meeting-Suite mit Jira-, GitHub- und GitLab-Sync, kostenlos für 2 Teams. Free Planning Poker ist ein Raum ohne Konto. Mit datierten Quellen."
 published: 2026-11-22
-updated: 2026-12-21
+updated: 2026-12-22
 draft: false
 checked: 2026-12-21
 verdict: "Free Planning Poker ist schnelles Schätzen ohne Einrichtung und ohne Mitzählen. Nimm Parabol, wenn die Schätzungen in Jira, GitHub oder GitLab landen müssen oder dein Team Retrospektiven im selben Tool will."
@@ -105,7 +105,3 @@ Es ist eine Suite. Sprint Poker holt schon im kostenlosen Tarif Themen aus Jira,
 ## Wo Free Planning Poker besser ist
 
 Es ist ein Raum und sonst nichts. Der kostenlose Tarif von Parabol endet bei 2 Teams, 10 Meetings im Monat und 30 Tagen Verlauf, die nächste Stufe kostet 8 $ pro aktivem Nutzer und Monat. Hier gibt es keinen Tarif, aus dem du herauswachsen kannst. Parabol steht unter Business Source 1.1, laut der eigenen Lizenzdatei keine Open-Source-Lizenz, bis jede Version nach vier Jahren in die AGPL-3.0 übergeht; unser Code steht jetzt unter AGPL-3.0. Bei Free Planning Poker musst du kein Konto anlegen.
-
-## Welches du nehmen solltest
-
-Nimm Parabol, wenn die Schätzungen in Jira, GitHub oder GitLab landen müssen oder das Team Retrospektiven im selben Tool will. Nimm Free Planning Poker für schnelles Schätzen ohne Einrichtung und ohne Mitzählen.

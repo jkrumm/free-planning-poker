@@ -40,4 +40,4 @@ Die Emojis neben deiner Hand werfen eine Reaktion. Klicke auf den Namen eines an
 
 ## Große Teams und kleine Bildschirme
 
-Auf einem schmalen Bildschirm und wenn der Kreis zu voll wird, wird aus dem Tisch ein Raster von Plätzen. Der Raum wählt die Anordnung; einen Schalter dafür gibt es nicht.
+Mit mehr Spielern werden die Plätze kleiner. Auf dem Handy lässt sich der Tisch scrollen, wenn die Plätze nicht mehr hineinpassen. Das stellt der Raum selbst ein; einen Schalter dafür gibt es nicht.

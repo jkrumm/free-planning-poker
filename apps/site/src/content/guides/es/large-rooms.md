@@ -11,8 +11,8 @@ questions:
     answer: "No necesariamente. Mountain Goat Software dice que deben estimar quienes harán el trabajo y que todo el equipo participa en la conversación de cada estimación, aunque no tenga carta. En la sala, el resto puede entrar como espectador."
   - question: "¿Qué pasa cuando alguien se ausenta?"
     answer: "Un asiento cuya pestaña del navegador lleva 30 segundos oculta se atenúa y no bloquea la revelación automática. Un asiento ausente que ya ha votado conserva su carta boca abajo."
-  - question: "¿Mesa o cuadrícula?"
-    answer: "La sala elige por ti. La cuadrícula sustituye al anillo de asientos cuando hay 25 jugadores o más o cuando el contenedor mide menos de 700 px de ancho."
+  - question: "¿Qué pasa con la mesa cuando la sala se llena?"
+    answer: "Los asientos se hacen más pequeños y, en el teléfono, la mesa se desplaza cuando ya no caben. Sigue siendo una sola mesa ovalada; no hay una segunda vista que elegir."
   - question: "¿Quién pulsa revelar?"
     answer: "Cualquiera. La sala no tiene dueño y cualquier jugador puede revelar, fijar y avanzar. Acuerda antes de la sesión quién lo hace, normalmente quien la dirige."
 ---
@@ -31,7 +31,7 @@ questions:
 
 ## Qué hace la sala con 10 a 30 asientos
 
-La disposición sigue el ancho del contenedor de la sala. El tamaño de los asientos se reduce a partir de 9 y de 17 jugadores. La cuadrícula sustituye al anillo de asientos cuando el contenedor mide menos de 700 px o la sala tiene 25 jugadores o más. Los asientos se reparten por longitud de arco alrededor del borde de la mesa y tú siempre te sientas abajo, en el centro.
+La disposición sigue el tamaño de la sala. Los asientos se hacen más pequeños a medida que entran jugadores y, en el teléfono, la mesa se desplaza cuando ya no caben. Tú siempre te sientas abajo, en el centro.
 
 La barra de ronda muestra «Han votado 7 de 9». A los 20 segundos nombra a quien falta y cualquier jugador puede darle un toque. Un asiento cuya pestaña lleva 30 segundos oculta se atenúa y no bloquea la revelación automática. Cuando vota el último jugador activo, la revelación automática inicia un anillo de tres segundos que cualquier jugador puede cancelar. Como ignora los asientos ausentes, una persona ausente nunca detiene a las otras 29.
 

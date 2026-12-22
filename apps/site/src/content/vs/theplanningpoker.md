@@ -2,7 +2,7 @@
 title: "Free Planning Poker vs The Planning Poker"
 description: "The Planning Poker is free with no account for 30 people and awards titles after a session. Free Planning Poker is open source and sets no cookie. Dated facts."
 published: 2026-12-11
-updated: 2026-12-21
+updated: 2026-12-22
 draft: true
 checked: 2026-12-21
 verdict: "Free Planning Poker keeps the history of your estimates and lets you host the tool yourself; take The Planning Poker if the titles it gives after a session matter to your team."
@@ -74,7 +74,3 @@ It makes a session end with something to laugh about: each person gets a title f
 ## Where Free Planning Poker is better
 
 A room stays. The Planning Poker deletes a room after 24 hours without activity, and ours keeps every round with it. Our room also has no cookie banner, because there is no cookie to ask about, and the code is AGPL-3.0.
-
-## Which one to pick
-
-Pick The Planning Poker if the session titles matter to your team. Pick Free Planning Poker if you want the history of your estimates, or to host the tool yourself.

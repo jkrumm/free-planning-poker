@@ -93,7 +93,7 @@ export const landing = {
     },
     timer: {
       title: 'Timer and auto reveal',
-      text: 'Rounds end on time, cards turn by themselves.',
+      text: 'Set a countdown, or reveal once everyone has voted.',
       time: '0:42',
     },
     languages: {

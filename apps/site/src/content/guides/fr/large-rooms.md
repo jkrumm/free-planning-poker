@@ -11,8 +11,8 @@ questions:
     answer: "Pas forcément. Mountain Goat Software indique que les personnes qui feront le travail doivent estimer, et que toute l’équipe participe à la discussion de chaque estimation, même sans carte. Dans la salle, les autres peuvent rejoindre en spectateurs."
   - question: "Que se passe-t-il quand quelqu’un s’absente ?"
     answer: "Une place dont l’onglet du navigateur est masqué depuis 30 secondes est grisée et ne bloque pas la révélation automatique. Une place absente qui a déjà voté garde sa carte face cachée."
-  - question: "Table ou grille ?"
-    answer: "La salle choisit pour vous. La grille remplace le cercle de places quand la salle compte 25 joueurs ou plus ou que le conteneur fait moins de 700 px de large."
+  - question: "Que devient la table quand la salle se remplit ?"
+    answer: "Les places rétrécissent et, sur un téléphone, la table défile quand elles ne tiennent plus. Elle reste une seule table ovale, sans seconde vue à choisir."
   - question: "Qui appuie sur révéler ?"
     answer: "N’importe qui. Une salle n’a pas de propriétaire, et chaque joueur peut révéler, fixer une valeur et passer à la suite. Convenez avant la séance de qui le fait, en général la personne qui mène la séance."
 ---
@@ -31,7 +31,7 @@ Comment mener une séance de planning poker à 10 ou 30 personnes ? Quand c’e
 
 ## Ce que fait la salle de 10 à 30 places
 
-La disposition suit la largeur du conteneur de la salle. La taille des places diminue à 9 et à 17 joueurs. La grille remplace le cercle de places quand le conteneur fait moins de 700 px de large ou que la salle compte 25 joueurs ou plus. Les places sont réparties selon la longueur d’arc autour du bord de la table, et vous êtes toujours en bas au centre.
+La disposition suit la taille de la salle. Les places rétrécissent à mesure que les joueurs arrivent et, sur un téléphone, la table défile quand elles ne tiennent plus. Vous êtes toujours en bas au centre.
 
 La barre du tour indique « 7 sur 9 ont voté ». Après 20 secondes, elle nomme les personnes qui manquent, et chaque joueur peut leur faire signe. Une place dont l’onglet est masqué depuis 30 secondes est grisée et ne bloque pas la révélation automatique. Celle-ci lance un anneau de trois secondes quand la dernière personne active a voté, et chaque joueur peut l’annuler. Comme la révélation automatique ignore les places absentes, une seule personne absente ne bloque jamais les 29 autres.
 

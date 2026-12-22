@@ -2,7 +2,7 @@
 title: "Free Planning Poker 与 Planning Poker Online 对比"
 description: "Planning Poker Online 免费局限 9 轮、5 个事项，历史记录要付费。Free Planning Poker 不设上限。每条事实附日期和链接。"
 published: 2026-11-22
-updated: 2026-12-21
+updated: 2026-12-22
 checked: 2026-12-21
 verdict: "想在一个房间里免费跑完很长的待办列表，用 Free Planning Poker；如果估点必须通过集成写入 Linear 或 Jira，或者需要超过 30 人的房间，选 Planning Poker Online。"
 tool:
@@ -61,7 +61,7 @@ facts:
     source: "https://planningpokeronline.com/"
     read: 2026-12-09
     ahead: them
-    ours: "没有任何证书。房间不设置 Cookie，任何记录里都不保存姓名。"
+    ours: "没有任何证书。房间不设置 Cookie，轮次历史里不保存姓名。"
   - topic: "注册"
     claim: "新建游戏页面只要求填“Game name”和选牌组，不要求账号。"
     source: "https://planningpokeronline.com/new-game/"
@@ -97,7 +97,3 @@ questions:
 ## Free Planning Poker 更强的地方
 
 什么都用不完。Planning Poker Online 免费版每局止于 9 轮投票和 5 个已投票事项，长一点的待办列表很快就会超出这两项。这里轮数没有上限，也没有要升级的付费套餐。历史记录在那边是 Premium 功能，在这里每一轮都保留。
-
-## 该选哪个
-
-如果估点必须通过集成进入 Linear 或 Jira，或者需要超过 30 人的房间，就选 Planning Poker Online。如果想在一个房间里跑完很长的待办列表且分文不花，就选 Free Planning Poker。

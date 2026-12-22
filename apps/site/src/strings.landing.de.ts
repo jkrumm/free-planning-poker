@@ -179,7 +179,7 @@ export const landingDe: LandingWords = {
     },
     timer: {
       title: 'Timer und Auto-Aufdecken',
-      text: 'Runden enden pünktlich, die Karten drehen sich von selbst.',
+      text: 'Stellt einen Countdown ein oder deckt auf, sobald alle abgestimmt haben.',
       time: '0:42',
     },
     languages: {

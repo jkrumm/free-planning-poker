@@ -2,7 +2,7 @@
 title: "Alternative zu The Planning Poker: Free Planning Poker"
 description: "The Planning Poker ist kostenlos, ohne Konto, für 30 Personen und vergibt Titel. Free Planning Poker ist Open Source und setzt kein Cookie. Mit Quellen."
 published: 2026-12-11
-updated: 2026-12-21
+updated: 2026-12-22
 draft: false
 checked: 2026-12-21
 verdict: "Free Planning Poker behält den Verlauf deiner Schätzungen und lässt sich selbst hosten. Nimm The Planning Poker, wenn deinem Team die Titel nach einer Sitzung wichtig sind."
@@ -74,7 +74,3 @@ Eine Sitzung endet mit etwas zum Lachen: Jede Person bekommt für ihre Art abzus
 ## Wo Free Planning Poker besser ist
 
 Ein Raum bleibt. The Planning Poker löscht einen Raum nach 24 Stunden ohne Aktivität, unserer behält jede Runde. Außerdem hat unser Raum kein Cookie-Banner, weil es kein Cookie gibt, nach dem man fragen müsste, und der Code steht unter AGPL-3.0.
-
-## Welches du nehmen solltest
-
-Nimm The Planning Poker, wenn deinem Team die Titel nach der Sitzung wichtig sind. Nimm Free Planning Poker, wenn du den Verlauf deiner Schätzungen behalten oder das Tool selbst hosten willst.

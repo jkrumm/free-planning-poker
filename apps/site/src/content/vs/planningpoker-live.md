@@ -2,7 +2,7 @@
 title: "Free Planning Poker vs PlanningPoker.live"
 description: "PlanningPoker.live is open source with no signup, but creating a room costs a credit. Free Planning Poker has no credits. Every fact dated and linked."
 published: 2026-11-22
-updated: 2026-12-11
+updated: 2026-12-22
 draft: false
 checked: 2026-12-11
 verdict: "Free Planning Poker opens a room for every refinement without counting them; take PlanningPoker.live if you estimate inside a video call or write estimates back to Jira or Linear, and open few rooms."
@@ -80,7 +80,3 @@ It meets the team where it works. It runs inside Zoom, Teams, Meet and Webex, im
 ## Where Free Planning Poker is better
 
 Opening a room costs nothing. On PlanningPoker.live every new room costs a credit: five to start, one more a month after registering, and $9 to $50 for more. The starter credits come with ads. Here a room is free, as many as you want, with no credits and no ads.
-
-## Which one to pick
-
-Pick PlanningPoker.live if you estimate inside a video call or write estimates back to Jira or Linear, and you open few rooms. Pick Free Planning Poker if you open a room for every refinement and do not want to count them.

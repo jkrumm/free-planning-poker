@@ -2,7 +2,7 @@
 title: "Alternative à PlanningPoker.live : sans crédits"
 description: "PlanningPoker.live est open source et sans inscription, mais créer une salle coûte un crédit. Free Planning Poker n’a aucun crédit. Faits datés et liés."
 published: 2026-11-22
-updated: 2026-12-16
+updated: 2026-12-22
 checked: 2026-12-11
 verdict: "Free Planning Poker ouvre une salle pour chaque affinage sans les compter ; prenez PlanningPoker.live si vous estimez dans un appel vidéo ou si vous renvoyez les estimations vers Jira ou Linear, et que vous ouvrez peu de salles."
 tool:
@@ -79,7 +79,3 @@ Il rejoint l’équipe là où elle travaille. Il fonctionne dans Zoom, Teams, M
 ## Ce que Free Planning Poker fait mieux
 
 Ouvrir une salle ne coûte rien. Sur PlanningPoker.live, chaque nouvelle salle coûte un crédit : cinq au départ, un de plus par mois après inscription, et de 9 $ à 50 $ pour en avoir davantage. Les crédits de départ s’accompagnent de publicité. Ici, une salle est gratuite, autant que vous voulez, sans crédits et sans publicité.
-
-## Lequel choisir
-
-Prenez PlanningPoker.live si vous estimez dans un appel vidéo ou si vous renvoyez les estimations vers Jira ou Linear, et que vous ouvrez peu de salles. Prenez Free Planning Poker si vous ouvrez une salle à chaque affinage et ne voulez pas les compter.

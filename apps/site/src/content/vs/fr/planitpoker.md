@@ -2,7 +2,7 @@
 title: "Alternative à PlanITpoker : Free Planning Poker"
 description: "PlanITpoker est gratuit pour 7 participants, puis 20 $ par mois. Free Planning Poker en accueille 30 pour rien. Faits datés et liés à leur source."
 published: 2026-11-22
-updated: 2026-12-21
+updated: 2026-12-22
 checked: 2026-12-21
 verdict: "Free Planning Poker réunit de 8 à 30 joueurs sans rien payer ; prenez PlanITpoker si votre équipe compte moins de 7 personnes, si vous importez du XML Jira ou s’il vous faut une salle sans limite de joueurs et que vous êtes prêt à la payer."
 tool:
@@ -86,12 +86,8 @@ questions:
 
 ## Ce que PlanITpoker fait mieux
 
-Il annonce une communauté de 90 000 développeurs, selon son propre compte. Nous n’avançons aucun chiffre de ce genre. Il lit les stories d’un export XML de Jira en plus du CSV, là où nous prenons une liste collée ou un CSV. Son offre payante supprime complètement la limite de participants, alors que notre salle s’arrête à 30.
+Il annonce une communauté de 90 000 développeurs, selon son propre compte. Notre propre décompte d’utilisateurs figure sur la [page d’accueil](/). Il lit les stories d’un export XML de Jira en plus du CSV, là où nous prenons une liste collée ou un CSV. Son offre payante supprime complètement la limite de participants, alors que notre salle s’arrête à 30.
 
 ## Ce que Free Planning Poker fait mieux
 
 Une salle gratuite accueille plus de monde. L’offre gratuite de PlanITpoker est prévue pour 7 participants, et chaque place supplémentaire relève d’une décision à 20 $ par mois. Ici, 30 joueurs rejoignent gratuitement et il n’y a pas d’offre payante.
-
-## Lequel choisir
-
-Prenez PlanITpoker si votre équipe compte moins de 7 personnes, si vous importez du XML Jira ou s’il vous faut une salle sans limite de joueurs et que vous êtes prêt à la payer. Prenez Free Planning Poker pour 8 à 30 joueurs sans rien payer.
