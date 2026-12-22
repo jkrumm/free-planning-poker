@@ -8,8 +8,7 @@ WEB_URL ?= https://free-planning-poker.com/
 SERVER_URL ?= https://server.free-planning-poker.com/health
 ANALYTICS_URL ?= https://analytics.free-planning-poker.com/health
 NEXT_ORIGIN ?= https://next.free-planning-poker.com
-NEXT_URL ?= $(NEXT_ORIGIN)/api/health
-# The site's pages verify-next probes on the beta host: each answers 200 from the Worker with the noindex header.
+# The site's pages verify-v9 probes on any origin: each answers 200 from the Worker; noindex only on the beta host.
 NEXT_SITE_PATHS ?= / /guide /arena/
 
 # Compose service whose logs `make logs` tails. v1's server by default; override for
@@ -394,17 +393,30 @@ verify-production: ## Probe production health (v1: web + server + analytics)
 # The probes retry every error for about 50 s, not only 5xx (curl's --retry skips a 404): the site's deploy runs beside the
 # API's rollout, whose old container answers 503 until Traefik's next health check drops it, and a route the deploy has just
 # moved answers 404 for a while.
-verify-next: ## Probe the beta host (v9): /api/health answers 200; /, /guide and /arena/ answer 200 with X-Robots-Tag noindex
-	@curl -fsS --retry 10 --retry-delay 5 --retry-all-errors $(NEXT_URL) >/dev/null
-	@for path in $(NEXT_SITE_PATHS); do \
-		curl -fsS --retry 10 --retry-delay 5 --retry-all-errors -o /dev/null "$(NEXT_ORIGIN)$$path" || exit 1; \
-		headers=$$(curl -fsS -o /dev/null -D - "$(NEXT_ORIGIN)$$path") || exit 1; \
-		status=$$(printf '%s\n' "$$headers" | head -n1 | tr -d '\r'); \
-		case "$$status" in *" 200"*) ;; *) echo "==> $(NEXT_ORIGIN)$$path answered $$status, not 200"; exit 1;; esac; \
-		printf '%s\n' "$$headers" | grep -qi '^x-robots-tag: *noindex' || { echo "==> $(NEXT_ORIGIN)$$path has no X-Robots-Tag: noindex"; exit 1; }; \
-	done
-	@echo "beta host healthy: $(NEXT_URL), site $(NEXT_SITE_PATHS) noindex"
+PROBE_RETRY = --retry 10 --retry-delay 5 --retry-all-errors
 
+# The v9 proof on one origin, the cutover's check and the beta host's (verify-next). /api/version names a v9 build by its commit
+# (v1 has no such route); /room/* carries noindex on every host; a site page is noindex exactly on the beta host, which is kept out of search.
+verify-v9: ## Probe a v9 origin (ORIGIN=<origin>): /api/health and /api/version (a v9 build); /room, and /room/x with noindex; the site pages 200, noindex only on the beta host
+	@test -n "$(ORIGIN)" || { echo "==> ORIGIN=<origin> is required, e.g. make verify-v9 ORIGIN=$(NEXT_ORIGIN)"; exit 2; }
+	@origin=$(patsubst %/,%,$(ORIGIN)); \
+	beta=no; [ "$$origin" = "$(NEXT_ORIGIN)" ] && beta=yes; \
+	probe() { \
+	  headers=$$(curl -fsS $(PROBE_RETRY) -o /dev/null -D - "$$origin$$1") || { echo "==> $$origin$$1 did not answer"; exit 1; }; \
+	  status=$$(printf '%s\n' "$$headers" | head -n1 | tr -d '\r'); \
+	  case "$$status" in *" 200"*) ;; *) echo "==> $$origin$$1 answered $$status, not 200"; exit 1;; esac; \
+	  noindex=no; printf '%s\n' "$$headers" | grep -qi '^x-robots-tag: *noindex' && noindex=yes; \
+	  [ "$$noindex" = "$$2" ] || { echo "==> $$origin$$1 has X-Robots-Tag noindex: $$noindex, want $$2"; exit 1; }; \
+	}; \
+	curl -fsS $(PROBE_RETRY) -o /dev/null "$$origin/api/health" || { echo "==> $$origin/api/health did not answer 200"; exit 1; }; \
+	curl -fsS $(PROBE_RETRY) "$$origin/api/version" | grep -Eq '"commit":"[0-9a-f]{7,40}"' || { echo "==> $$origin/api/version does not name a v9 build"; exit 1; }; \
+	curl -fsS $(PROBE_RETRY) -o /dev/null "$$origin/room" || { echo "==> $$origin/room did not answer 200"; exit 1; }; \
+	probe /room/x yes; \
+	for path in $(NEXT_SITE_PATHS); do probe "$$path" "$$beta" || exit 1; done; \
+	echo "v9 healthy: $$origin (site noindex: $$beta)"
+
+verify-next: ## Probe the beta host (v9): verify-v9 on $(NEXT_ORIGIN)
+	@$(MAKE) --no-print-directory verify-v9 ORIGIN=$(NEXT_ORIGIN)
 # The site's deploy (docs/shipping.md, Site): Alchemy (infra/alchemy.run.ts) puts make site's beta build on a Worker.
 # Stage prod is the beta host with its routes, any pr-<n> stage a preview on workers.dev. CI runs both targets
 # (deploy-site.yml) with CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID; a checkout has neither. --force: an unchanged
