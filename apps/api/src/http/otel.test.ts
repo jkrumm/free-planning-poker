@@ -32,7 +32,6 @@ function appWith(url: string | undefined) {
     browserLogs: createBrowserLogs({
       collector: url,
       environment: 'prod',
-      version: 'abc1234',
       now: () => 5000,
       failed: (error) => failures.push(error),
     }),
@@ -43,11 +42,13 @@ function appWith(url: string | undefined) {
   })
 }
 
+const FIREFOX = 'Mozilla/5.0 (X; rv:145.0) Gecko/20100101 Firefox/145.0 zq7-agent'
+
 const post = (app: ReturnType<typeof appWith>, body: string, origin = ORIGIN) =>
   app.handle(
     new Request('http://localhost/api/otel', {
       method: 'POST',
-      headers: { origin, 'content-type': 'application/json' },
+      headers: { origin, 'content-type': 'application/json', 'user-agent': FIREFOX },
       body,
     }),
   )
@@ -59,7 +60,12 @@ const BODY = logsPayload(
       time: 1000,
       severity: 'high',
       body: 'window error failed',
-      attributes: { [ATTR.COMPONENT]: 'window', [ATTR.ROOM_ID]: 'zq7-slug' },
+      attributes: {
+        [ATTR.COMPONENT]: 'window',
+        [ATTR.ROOM_ID]: 'zq7-slug',
+        [ATTR.ROUTE]: '/room/zq7-slug',
+        [ATTR.BUILD]: 'zq7-build',
+      },
     },
   ],
   { 'service.name': 'zq7-somebody', 'host.name': 'zq7-host' },
@@ -78,9 +84,36 @@ describe('POST /api/otel', () => {
     expect(sent?.body).not.toContain('zq7')
     const resource = JSON.parse(sent!.body).resourceLogs[0].resource.attributes
     expect(resource).toContainEqual({ key: 'service.name', value: { stringValue: SERVICE.room } })
-    expect(resource).toContainEqual({ key: 'service.version', value: { stringValue: 'abc1234' } })
+    // No build of its own: the server's commit (abc1234) is not this tab's.
+    expect(resource.map((pair: { key: string }) => pair.key)).not.toContain('service.version')
+    // The browser's family and version are read here, and are not among what `readLogs` takes from a sender.
+    expect(sent!.body).toContain('"fpp.browser.family","value":{"stringValue":"firefox"}')
+    expect(sent!.body).toContain('"fpp.browser.major","value":{"intValue":145}')
     expect(readLogs(sent!.body, 0)?.[0]?.attributes).toEqual({ [ATTR.COMPONENT]: 'window' })
   })
+
+  test.each([SERVICE.room, SERVICE.site])(
+    'an error sent with an older build keeps that build (%s)',
+    async (service) => {
+      const upstream = await collector()
+      const body = logsPayload(
+        [
+          {
+            time: 1,
+            severity: 'high',
+            body: 'window error failed',
+            attributes: { [ATTR.BUILD]: '0ad0001', [ATTR.ROUTE]: '/room/:slug' },
+          },
+        ],
+        { 'service.name': service },
+        'scope',
+      )
+      expect((await post(appWith(upstream.url), body)).status).toBe(204)
+      const resource = JSON.parse(upstream.received[0]!.body).resourceLogs[0].resource.attributes
+      expect(resource).toContainEqual({ key: 'service.name', value: { stringValue: service } })
+      expect(resource).toContainEqual({ key: 'service.version', value: { stringValue: '0ad0001' } })
+    },
+  )
 
   test('a record’s trace id reaches the collector, one that is no trace id does not', async () => {
     const upstream = await collector()
