@@ -16,6 +16,10 @@ test('the header switches the guide to German at 1440', async ({ page }) => {
   await header(page).getByRole('link', { name: 'Deutsch' }).click()
   await expect(page).toHaveURL(`${origin}/de/guide`)
   await expect(page.locator('html')).toHaveAttribute('lang', 'de')
+  // And back: the build must not point the menu of a translated page at itself.
+  await header(page).getByRole('button', { name: 'DE', exact: true }).click()
+  await header(page).getByRole('link', { name: 'English' }).click()
+  await expect(page).toHaveURL(`${origin}/guide`)
 })
 
 test('the menu switches the guide to German at 390', async ({ page }) => {
