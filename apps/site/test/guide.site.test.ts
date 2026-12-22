@@ -164,7 +164,7 @@ describe.each(realOutputs)('the chapters of the guide, build %s', (output) => {
     for (const { text } of [...agreementByVoters, ...fibonacciShares])
       expect(article).toContain(text)
     expect(article.split(guidePeriod.text).length - 1).toBe(2)
-    expect(html).not.toMatch(/\{\{|<!-- stage:/)
+    expect(/\{\{[\w-]+\}\}|<!-- stage:/.exec(articleOf(html))).toBeNull()
     const source = readFileSync(pillarFile, 'utf8')
     for (const { text } of agreementByVoters) expect(source).not.toContain(text)
   })

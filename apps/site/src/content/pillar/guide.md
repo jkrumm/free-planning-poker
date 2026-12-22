@@ -20,7 +20,7 @@ questions:
 
 ## Try a round
 
-Planning poker, also called scrum poker, is a way for a team to estimate work together. The story on this table is "Checkout: pay with a saved card". Mara, Pål and Friederike-Charlotte have already put a card down. Pick yours.
+Planning poker, also called scrum poker, is a way for a team to estimate work together. The story on this table is "Checkout: pay with a saved card". Mara, Pål and Friederike-Charlotte, called Friederike, have already put a card down. Pick yours.
 
 <!-- stage:try -->
 
@@ -44,11 +44,11 @@ Seven people estimate, because they are the ones [who will do the work](https://
 
 ### The lowest and the highest explain
 
-Pål thinks the team has to store card numbers itself. Friederike-Charlotte knows that the payment provider does that. The product owner confirms it.
+Pål thinks the team has to store card numbers itself. Friederike knows that the payment provider does that. The product owner confirms it.
 
 ### The team votes again
 
-Now all seven pick a 5. Somebody writes it down and reads out the next story.
+Now all seven pick a 5. Somebody writes it down and reads the next story.
 
 <!-- stage:round -->
 
@@ -58,7 +58,7 @@ Now all seven pick a 5. Somebody writes it down and reads out the next story.
 
 Imagine Mara had said "that's a five" before anyone picked. Switch to that round and watch the cards.
 
-Friederike-Charlotte then moves up to the 5 and Pål comes down to the 8. The team looks almost agreed, and nobody asks who stores the card numbers.
+Friederike then moves up to the 5 and Pål comes down to the 8. The team looks almost agreed, and nobody asks who stores the card numbers.
 
 <!-- stage:hidden -->
 
@@ -195,7 +195,7 @@ Keep a voice channel open: the cards show that you disagree, and people say why.
 
 ### More than ten people
 
-The Scrum Guide describes a team as [typically 10 or fewer people](https://scrumguides.org/scrum-guide.html), so ask first whether two teams could estimate apart. Otherwise the people who do the work vote and the others watch. A room holds 30 players.
+The Scrum Guide describes a team as [typically 10 or fewer people](https://scrumguides.org/scrum-guide.html), so ask whether two teams could estimate apart. Otherwise the people who do the work vote and the others watch. A room holds 30 players.
 
 <!-- stage:notes -->
 

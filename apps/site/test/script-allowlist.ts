@@ -125,6 +125,11 @@ export const allowlist: readonly AllowedScript[] = [
       'land-fpp-events: the tag of that script, on every page components/article-frame.astro renders. Without it the links work and nothing is counted.',
   },
   {
+    match: '_astro/article-cta.',
+    reason:
+      "The articles' script (src/scripts/article-cta.ts) itself, a chunk of its own since both the article frame and the guide's chapters import it.",
+  },
+  {
     match: '_astro/chapters.astro_astro_type_script_index_0_lang.',
     reason:
       "The guide's copy of the article pages' script (src/scripts/article-cta.ts), under the name of the component that renders its chapters.",

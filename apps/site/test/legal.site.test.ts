@@ -189,13 +189,15 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
           !(!landingFile.test(page) && isSearchIsland(found)),
       )
       // An article's one script counts article_cta (src/scripts/article-cta.ts).
-      const rest = own.filter((found) => !found.includes('/_astro/article-frame.astro_'))
+      const rest = own.filter(
+        (found) => !/\/_astro\/(?:article-frame|chapters)\.astro_/.test(found),
+      )
       if (rest.length < own.length) withArticleScript.push(page)
       if (rest.length > 0) withScript.push(page)
     }
     expect(articles).toContain('guide.html')
     expect(withArticleScript).toEqual(articles)
-    // analytics.html and the landing page: the loaders of their islands; the landing page also the ways in
+    // analytics.html, the guide and the landing page: the loaders of their islands; the landing page also the ways in
     // (script-allowlist.ts). Its translations are the same page.
     // The contact page in a language is the same page: its script is the form's, wherever the language prefix puts it.
     const ownContact = (page: string) =>
@@ -205,7 +207,7 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
         .filter((page) => page === 'index.html' || !landingFile.test(page))
         .filter((page) => !ownContact(page))
         .toSorted(),
-    ).toEqual(['analytics.html', 'contact.html', 'index.html'])
+    ).toEqual(['analytics.html', 'contact.html', 'guide.html', 'index.html'])
   })
 })
 

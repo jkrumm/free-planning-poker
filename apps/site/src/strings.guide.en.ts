@@ -3,14 +3,15 @@
 // beside it (components/guide/chapters.astro reads this one).
 export const guide = {
   topic: 'Checkout: pay with a saved card',
-  // The team of the story, in seat order from the middle of the near side, where the longest name has room.
-  team: ['Friederike-Charlotte', 'Mara', 'Aiko', 'Jonas', 'Pål', 'Luis', 'Zoë'],
+  // The team of the story, in seat order from the middle of the near side. Friederike-Charlotte is Friederike on every plate:
+  // a small table cuts the whole name.
+  team: ['Mara', 'Friederike', 'Aiko', 'Jonas', 'Pål', 'Luis', 'Zoë'],
   round: {
     label: 'The table at each step of the round',
     // What the two ends say once the cards have turned, by the card each picked.
     quotes: [
       {
-        name: 'Friederike-Charlotte',
+        name: 'Friederike',
         card: '3',
         text: 'The payment provider keeps the card. We add a button.',
       },

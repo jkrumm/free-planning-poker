@@ -36,19 +36,19 @@
 
 /* The guide's table is drawn small and zoomed up, so that its names and cards are read beside the text. */
 .story {
-  inline-size: 480px;
-  block-size: 390px;
+  inline-size: 420px;
+  block-size: 350px;
 }
 
-@container (width >= 576px) {
+@container (width >= 504px) {
   .story {
     zoom: 1.2;
   }
 }
 
-@container (width >= 648px) {
+@container (width >= 588px) {
   .story {
-    zoom: 1.35;
+    zoom: 1.4;
   }
 }
 

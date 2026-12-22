@@ -199,6 +199,14 @@
   box-shadow: var(--basalt-shadow-overlay);
 }
 
+/* The small tables' plates are a few pixels too narrow for "Friederike" at packages/table's own padding (--pp). */
+.game,
+.chapter[data-chapter='how-a-round-runs'] {
+  & [data-seat] {
+    --pp: calc(var(--basalt-space) * 1);
+  }
+}
+
 /* 3: the cards on the felt, in the column of their value; :has() moves them when somebody has said a number. */
 .hidden {
   display: grid;
@@ -1025,7 +1033,7 @@
     & ol {
       display: flex;
       justify-content: space-between;
-      gap: calc(var(--basalt-space) * 3);
+      gap: calc(var(--basalt-space) * 2);
       max-inline-size: 76rem;
       margin-inline: auto;
       padding: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 4);

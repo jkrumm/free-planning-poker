@@ -21,7 +21,7 @@ export const LAPTOP = { width: 1200, height: 640 } as const
 export const SIZES = {
   felt: { width: 420, height: 560 },
   lying: { width: 640, height: 400 },
-  story: { width: 480, height: 390 },
+  story: { width: 420, height: 350 },
   card: { width: 336, height: 420 },
   phone: { width: 380, height: 760 },
 } as const satisfies Record<string, TableSize>
