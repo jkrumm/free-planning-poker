@@ -79,24 +79,22 @@ describe('fixture content, beta build', () => {
 })
 
 describe('real content', () => {
+  // Every post is published today: a new draft goes into betaPosts and is left out of this list.
   const publishedPosts = betaPosts
-  const draftPosts: string[] = []
 
   test('production has exactly the published posts, in its index and its feed', async () => {
     const root = outputRoot('production')
     const files = await listFiles(root)
     expect(files).toContain('blog.html')
     expect(files).toContain('blog/rss.xml')
-    for (const slug of publishedPosts) expect(files).toContain(`blog/${slug}.html`)
-    for (const slug of draftPosts) expect(files).not.toContain(`blog/${slug}.html`)
+    expect(builtSlugs(files)).toEqual(publishedPosts.toSorted())
     const index = await readText(root, 'blog.html')
     for (const slug of publishedPosts) expect(index).toContain(`href="/blog/${slug}"`)
-    for (const slug of draftPosts) expect(index).not.toContain(slug)
     expect(itemsIn(await readText(root, 'blog/rss.xml'))).toBe(publishedPosts.length)
     expect(await readText(root, 'index.html')).toContain('href="/blog"')
   })
 
-  test('beta has the index, the feed and every post: drafts noindex, the others indexed', async () => {
+  test('beta has the index, the feed and every post, each indexed', async () => {
     const root = outputRoot('beta')
     const files = await listFiles(root)
     expect(files).toContain('blog.html')
@@ -106,8 +104,7 @@ describe('real content', () => {
       expect(files).toContain(`blog/${slug}.html`)
       expect(index).toContain(`href="/blog/${slug}"`)
       const page = await readText(root, `blog/${slug}.html`)
-      const robots = draftPosts.includes(slug) ? 'noindex, nofollow' : 'index, follow'
-      expect(page).toContain(`<meta name="robots" content="${robots}"`)
+      expect(page).toContain('<meta name="robots" content="index, follow"')
       expect(page).toContain('"@type":"Article"')
     }
     expect(itemsIn(await readText(root, 'blog/rss.xml'))).toBe(betaPosts.length)
