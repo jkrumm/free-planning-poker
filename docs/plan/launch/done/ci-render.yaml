@@ -3,6 +3,8 @@ kind: chore
 seat: {role: lead, moveUp: true}
 repo: free-planning-poker
 after: [ci-check]
+issue: 9383
+outcome: done
 facts:
   why: "233 render tests take 71 of the unit tier's 97 summed seconds, and some repeat what room-core's tests prove in milliseconds."
   what: "apps/room tests of round-timer, round-keys-commands, topics-import and settings; packages/room-core tests where a rule has none."
