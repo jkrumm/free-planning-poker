@@ -1,12 +1,12 @@
 // size-limit's checks for the site (make size-site, after its build): one per page and distinct script text, over all
-// four outputs of the build. The fixture builds carry Umami's tags, as a production deploy with analytics does.
+// five outputs of the build. The fixture builds carry Umami's tags, as a production deploy with analytics does.
 // What counts: scripts/page-scripts.ts.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { pageScripts, SCRIPT_LIMIT } from './scripts/page-scripts.ts'
 
 const dist = join(import.meta.dirname, 'dist')
-const OUTPUTS = ['production', 'beta', 'fixture-production', 'fixture-beta']
+const OUTPUTS = ['production', 'beta', 'published', 'fixture-production', 'fixture-beta']
 const work = join(dist, '.budget')
 rmSync(work, { recursive: true, force: true })
 mkdirSync(work, { recursive: true })

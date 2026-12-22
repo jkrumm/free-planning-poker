@@ -70,8 +70,14 @@ describe.each(allOutputs)('the SEO audit, build %s', (output) => {
     expect(urls.length).toBeGreaterThan(0)
     const problems = sitemapProblems(urls, await pagesOf(output), {
       beta: output.endsWith('beta'),
-      // As package.json's build:fixtures publishes them.
-      languages: withPublished(output === 'fixture-production' ? 'de' : undefined),
+      // As package.json's build:published and build:fixtures publish them.
+      languages: withPublished(
+        output === 'published'
+          ? 'de,es,fr,zh,pt-br'
+          : output === 'fixture-production'
+            ? 'de'
+            : undefined,
+      ),
       days: contentDays(output),
     })
     expect(problems).toEqual([])
