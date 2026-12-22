@@ -233,6 +233,20 @@ describe('sound', () => {
     expect(played.toSorted()).toEqual(['consensus', 'reveal'])
   })
 
+  test('a decision plays its own low sample once and fires no confetti; the one of a consensus plays none', async () => {
+    const settled = frames('9-settled')
+    const [before, after] = [settled.at(-2)!.view, settled.at(-1)!.view]
+    await show(before, SOUND)
+    await touch()
+    await show(after, SOUND)
+    await show(after, SOUND)
+    await settle()
+    expect(played).toEqual(['decided'])
+    expect(confettiShown()).toBe(0)
+    const again = frames('5-unanimous-reveal')
+    expect(again.at(-1)!.view.topics.some((topic) => topic.final !== null)).toBe(true)
+  })
+
   test('the own card landing, a newcomer and a poke each have their sample', async () => {
     const others = { ...voting, seats: voting.seats.slice(0, -1) }
     await show(without(others), SOUND)
@@ -372,6 +386,7 @@ describe('the cues of a vote', () => {
     }
     expect(peak('voted')).toBeLessThan(peak('placed') / 2)
     expect(peak('ready')).toBeLessThan(peak('placed'))
+    expect(peak('decided')).toBeLessThan(peak('consensus'))
   })
 })
 

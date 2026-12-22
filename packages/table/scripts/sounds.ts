@@ -1,5 +1,5 @@
 /**
- * Makes the table's seven samples, so each is this repository's own work and carries no third party's licence
+ * Makes the table's eight samples, so each is this repository's own work and carries no third party's licence
  * (packages/table/src/sounds/README.md). Pure arithmetic with a fixed noise seed: a second run writes the same bytes.
  *
  *   bun packages/table/scripts/sounds.ts
@@ -75,6 +75,8 @@ const SAMPLES = {
       note(783.99, 0.18, 0.24, 0.14),
       note(1046.5, 0.29, 0.28, 0.12),
     ]),
+  // The room has decided: one low, soft note, under the chime of a consensus.
+  decided: () => wav(0.42, [note(261.63, 0, 0.13, 0.12)]),
   poke: () => wav(0.28, [note(880, 0, 0.04, 0.24), note(880, 0.12, 0.05, 0.22)]),
   joined: () => wav(0.32, [note(440, 0, 0.08, 0.17), note(659.25, 0.09, 0.1, 0.15)]),
   // Somebody else's card: the own card's brush, further off.

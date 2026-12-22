@@ -140,6 +140,8 @@ const en: TableMessages = {
     agreementOn: ({ count, total, label }) => `${count} of ${total} on ${label}`,
     extremes: ({ lowest, highest }) => `${lowest} voted lowest, ${highest} highest`,
     decided: 'Decided',
+    before: ({ low, high }) =>
+      low === high ? `Round before: ${low}` : `Round before: ${low} to ${high}`,
     missing: 'Not voted yet',
     spectators: 'Spectators',
     expand: 'Expand the result',
@@ -214,6 +216,8 @@ const de: TableMessages = {
     agreementOn: ({ count, total, label }) => `${count} von ${total} für ${label}`,
     extremes: ({ lowest, highest }) => `${lowest} am niedrigsten, ${highest} am höchsten`,
     decided: 'Entschieden',
+    before: ({ low, high }) =>
+      low === high ? `Runde davor: ${low}` : `Runde davor: ${low} bis ${high}`,
     missing: 'Noch nicht gewählt',
     spectators: 'Zuschauer',
     expand: 'Ergebnis vergrößern',

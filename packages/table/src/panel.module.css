@@ -215,7 +215,7 @@ td:has(> .cardLine) {
   line-height: var(--basalt-text-xs-lh);
 }
 
-/* Under the table on a narrow box: who should talk, or what the room decided, in words. */
+/* Under the table on a narrow box: what the round before ran from and to. */
 .foot,
 .footIn {
   margin: 0;

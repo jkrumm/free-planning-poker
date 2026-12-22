@@ -98,6 +98,49 @@ describe('the result card beside a felt', () => {
   })
 })
 
+describe('a decision on the felt', () => {
+  const frames = playScript(SCENARIOS.find((one) => one.id === '9-settled')!.script)
+  const [split, settled] = [frames.at(-2)!.view, frames.at(-1)!.view]
+  const card = () => host.querySelector<HTMLElement>('[data-testid="decided-card"]')
+  const verdict = () => host.querySelector('[data-testid="final-value-result"]')!.closest('p')!
+
+  test('lands the chosen card in the middle over the one word, and takes the average away', async () => {
+    await show(split, 'felt')
+    expect(card()).toBeNull()
+    expect(host.textContent).toContain('Average')
+    await show(settled, 'felt')
+    expect(card()!.className).toContain('landing')
+    expect(card()!.querySelector('[data-label]')!.getAttribute('data-label')).toBe('8')
+    expect(host.textContent).not.toContain('Average')
+    // The word a person sees; the whole sentence is a reader's.
+    const [spoken, word] = [...verdict().children]
+    expect(spoken!.className).toContain('unseen')
+    expect(spoken!.textContent).toBe('Decided: 8')
+    expect(word!.textContent).toBe('Decided')
+    // The votes stay where they were played.
+    expect(host.querySelectorAll('[data-card-of]')).toHaveLength(
+      split.activity.rounds.find((round) => round.id === split.activity.current)!.votes.length,
+    )
+  })
+
+  test('stands at once for who comes later, with reduced motion and in calm mode', async () => {
+    await show(settled, 'felt')
+    expect(card()!.className).not.toContain('landing')
+    await act(async () => root.unmount())
+    root = createRoot(host)
+    const still = { ...MOVING, reducedMotion: true }
+    await show(split, 'felt', still)
+    await show(settled, 'felt', still)
+    expect(card()!.className).not.toContain('landing')
+  })
+
+  test('is not drawn over the stack of a consensus, which is the same picture', async () => {
+    const { revealed } = turnOf('5-unanimous-reveal')
+    await show(revealed, 'felt')
+    expect(card()).toBeNull()
+  })
+})
+
 describe('the own card on the felt', () => {
   const own = (view: View) =>
     host.querySelector<HTMLElement>(`li[data-seat="${view.self}"] > figure`)

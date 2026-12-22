@@ -204,6 +204,57 @@ describe('under the table', () => {
   })
 })
 
+describe('a second vote on the topic', () => {
+  const again = playScript(SCENARIOS.find((one) => one.id === '9-second-vote')!.script).at(-1)!
+  const current = again.view.activity.current
+  /** The second round with its cards up: everybody on `labels`, in turn. */
+  const shown = (labels: readonly string[]) => ({
+    ...again,
+    view: {
+      ...again.view,
+      activity: {
+        ...again.view.activity,
+        rounds: again.view.activity.rounds.map((round) =>
+          round.id !== current
+            ? round
+            : {
+                ...round,
+                state: 'revealed' as const,
+                votes: round.votes.map((vote, nth) => ({
+                  ...vote,
+                  card: round.deck.cards.find(
+                    (card) => card.label === labels[nth % labels.length],
+                  )!,
+                })),
+              },
+        ),
+      },
+    },
+  })
+  const before = /Round before: 3 to 13/
+
+  test('names the ends of the round before in the foot, only once its own cards are up', async () => {
+    const { host, unmount, draw } = await mount(laptop, { part: 'card', round: again })
+    expect(host.textContent).not.toContain('Round before')
+    await draw(shown(['5', '8']))
+    expect(host.textContent).toMatch(before)
+    expect(host.textContent).toContain('Average')
+    // A room that found together reads it too: that is the moment it matters.
+    await draw(shown(['5']))
+    expect(host.textContent).toMatch(before)
+    await unmount()
+  })
+
+  test('names it in the phone’s summary line, and a first round names none', async () => {
+    const { host, unmount } = await mount(phone, { part: 'result', round: shown(['5', '8']) })
+    expect(host.querySelector('[data-testid="result-summary"]')!.textContent).toMatch(before)
+    await unmount()
+    const first = await mount(laptop, { part: 'card' })
+    expect(first.host.textContent).not.toContain('Round before')
+    await first.unmount()
+  })
+})
+
 describe('in a sheet of its own', () => {
   const summary = (host: Element) => host.querySelector('[data-testid="result-summary"]')
 

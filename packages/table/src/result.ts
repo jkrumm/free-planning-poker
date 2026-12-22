@@ -96,8 +96,8 @@ export type Result = {
   readonly candidates: readonly Card[]
   /** The highest candidate of a split: when in doubt a team takes the higher one. */
   readonly suggested: Card | null
-  /** Every revealed round the view holds, oldest first, this one included. */
-  readonly history: readonly RoundFigures[]
+  /** The ends of the topic's round before this one, once this one is revealed; `null` for a first round. */
+  readonly before: RoundSummary['ends']
 }
 
 /** The table's model of a round: groups and names from the votes, the figures from `summarize` once revealed. */
@@ -195,11 +195,18 @@ export function resultOf(input: {
     figures: summary?.figures ?? { no: round.no, voters: 0, agreement: 0, apart: 0 },
     candidates: summary?.candidates ?? [],
     suggested: summary?.suggested ?? null,
-    history: rounds
-      .filter((candidate) => candidate.state === 'revealed')
-      .toSorted((a, b) => a.no - b.no)
-      .map((candidate) => summarize(candidate).figures),
+    before: revealed ? endsBefore(round, rounds) : null,
   }
+}
+
+/** What the topic's last revealed round before this one ran from and to. Rounds of other topics are none of its business. */
+function endsBefore(round: RoundView, rounds: readonly RoundView[]): RoundSummary['ends'] {
+  const earlier = rounds
+    .filter(
+      ({ topic, state, no }) => topic === round.topic && state === 'revealed' && no < round.no,
+    )
+    .toSorted((a, b) => b.no - a.no)[0]
+  return earlier === undefined ? null : summarize(earlier).ends
 }
 
 /** The outcome with the labels of its ends, which the words of a range read. */

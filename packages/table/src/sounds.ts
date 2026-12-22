@@ -1,5 +1,5 @@
 /**
- * The table's seven samples through Web Audio (a leave plays the joined one lower). Nothing is created or fetched until
+ * The table's eight samples through Web Audio (a leave plays the joined one lower). Nothing is created or fetched until
  * a person who has sound on touches the page: the context is made (or resumed) inside that gesture, a sample is fetched
  * and decoded on its first use. Nothing loops, and a sound that cannot play is dropped, never queued for later.
  */
@@ -9,6 +9,7 @@ const SOURCES = {
   ready: new URL('./sounds/ready.wav', import.meta.url).href,
   reveal: new URL('./sounds/reveal.wav', import.meta.url).href,
   consensus: new URL('./sounds/consensus.wav', import.meta.url).href,
+  decided: new URL('./sounds/decided.wav', import.meta.url).href,
   poke: new URL('./sounds/poke.wav', import.meta.url).href,
   joined: new URL('./sounds/joined.wav', import.meta.url).href,
 }

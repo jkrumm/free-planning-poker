@@ -51,7 +51,16 @@ export type PokeNotice = {
 
 export type Notice = SeatNotice | PokeNotice
 
-export type Cue = 'placed' | 'voted' | 'ready' | 'reveal' | 'consensus' | 'poke' | 'joined' | 'left'
+export type Cue =
+  | 'placed'
+  | 'voted'
+  | 'ready'
+  | 'reveal'
+  | 'consensus'
+  | 'decided'
+  | 'poke'
+  | 'joined'
+  | 'left'
 
 const quiet = ({ now, quietUntil }: NoticeContext): boolean =>
   quietUntil !== null && now < quietUntil
@@ -59,6 +68,13 @@ const quiet = ({ now, quietUntil }: NoticeContext): boolean =>
 const roundNow = (view: View) => roundOf(view.activity, view.activity.current)
 
 const ownVote = (view: View) => roundNow(view)?.votes.find((vote) => vote.seat === view.self)
+
+/** The card a person decided the current round on; `null` for none and for the one a consensus settles by itself. */
+const settledOn = (view: View): string | null => {
+  const { current } = view.activity
+  const final = view.topics.find((topic) => topic.final?.round === current)?.final
+  return final?.decidedBy === 'settled' ? final.label : null
+}
 
 const arrived = (prev: View, next: View): readonly Seat[] =>
   next.seats.filter((seat) => !prev.seats.some((before) => before.index === seat.index))
@@ -133,7 +149,8 @@ export function mergeNotice(open: Notice | null, incoming: Notice, now: number):
 
 /**
  * Nothing without a previous view: what is on screen when a page opens is not news. `voted` is another seat's card
- * landing, `ready` the round reaching `allActiveVoted`, by a vote or by the last one missing leaving.
+ * landing, `ready` the round reaching `allActiveVoted`, by a vote or by the last one missing leaving, `decided` a
+ * person settling the revealed round (a consensus has its own cue).
  */
 export function cuesBetween(
   prev: View | null,
@@ -161,6 +178,9 @@ export function cuesBetween(
   } else if (before.state !== 'revealed') {
     cues.push('reveal')
     if (isConsensus(distribution(round.deck, round.votes))) cues.push('consensus')
+  } else {
+    const card = settledOn(next)
+    if (card !== null && card !== settledOn(prev)) cues.push('decided')
   }
   return cues
 }

@@ -227,6 +227,11 @@ export function PokerTable(props: TableProps) {
     ? effects.filter((effect) => effect.kind === 'reaction' || effect.to === view.self).slice(-8)
     : NO_EFFECTS
   const revealed = round?.state === 'revealed'
+  const consensus = round !== undefined && revealed && summarize(round).consensus
+  // The card in the middle: the room's decision, unless the stack of a consensus already is that card.
+  const final = view.topics.find((candidate) => candidate.final?.round === round?.id)?.final ?? null
+  const agreedOn = consensus ? round.votes.find((vote) => vote.card !== null)?.card?.label : null
+  const middleCard = revealed && final !== null && final.label !== agreedOn ? final.label : null
   const marks = useMarks({
     round: round?.id ?? '',
     revealed,
@@ -238,9 +243,9 @@ export function PokerTable(props: TableProps) {
             vote.card === null ? [] : [{ seat: vote.seat, label: vote.card.label }],
           )
         : [],
+      decided: middleCard,
     },
   })
-  const consensus = round !== undefined && revealed && summarize(round).consensus
   // A table in parts is one table: the felt alone sounds, ticks and celebrates.
   const felt =
     props.part === 'dock' || props.part === 'result' || props.part === 'card'
@@ -262,7 +267,8 @@ export function PokerTable(props: TableProps) {
       {...props}
       round={round}
       playful={playful}
-      consensus={consensus}
+      consensus={consensus && middleCard === null}
+      middleCard={middleCard}
       cheer={cheer}
       thrown={thrown}
       marks={marks}
@@ -425,7 +431,10 @@ function Felt(
     readonly round: RoundView
     /** Reactions are offered and drawn. */
     readonly playful: boolean
+    /** The round agreed, and its cards gather into the one stack in the middle. */
     readonly consensus: boolean
+    /** The card the room decided on, where it lies in the middle of the felt; `null` where none does. */
+    readonly middleCard: string | null
     /** The round to celebrate. */
     readonly cheer: string | null
     readonly thrown: TableProps['effects']
@@ -451,6 +460,7 @@ function Felt(
     round,
     playful,
     consensus,
+    middleCard,
     cheer,
     thrown,
     marks,
@@ -519,24 +529,30 @@ function Felt(
   const { table, rail, step, pot, box } = layout
   const middle = { x: table.x + table.w / 2, y: table.y + table.h / 2 }
 
-  // The one stack of a consensus already shows its card: a "Decided" line naming the same card would say it twice.
-  const decidedLine =
-    decided === null || (consensus && decided.label === result.groups[0]?.label)
-      ? null
-      : messages.decided(decided.label)
-
-  // What the middle of the felt holds once the cards are up: the stack of a consensus over how the round came out.
-  // Each has a height known here, so the stack has its place before a card leaves for it.
-  const potOf = (agreed: boolean, settled: boolean) => {
-    const stackH = agreed ? step.cardH + 28 : 0
-    const verdictH = (wide ? (agreed ? 44 : 30) : 24) + (settled ? (wide ? 30 : 22) : 0)
+  // What the middle of the felt holds once the cards are up: the average of a split, or a card over its word, the stack
+  // of a consensus or the one the room decided on. Each has a height known here, so a card has its place before it leaves
+  // for it. A decided card is a quarter larger than a seat's, and no larger than the middle holds.
+  const wordH = wide ? 44 : 24
+  const potOf = (card: 'stack' | 'decided' | null) => {
+    const verdictH = card === null ? (wide ? 30 : 24) : wordH
+    const scale =
+      card === 'decided' ? Math.max(0.8, Math.min(1.25, (pot.h - wordH - 8) / step.cardH)) : 1
+    const cardRoom = card === null ? 0 : card === 'stack' ? step.cardH + 28 : step.cardH * scale + 8
     return {
       verdictH,
-      stack: { x: middle.x, y: pot.y + (pot.h - (stackH + verdictH)) / 2 + stackH / 2 },
+      scale,
+      cardRoom,
+      at: { x: middle.x, y: pot.y + (pot.h - (cardRoom + verdictH)) / 2 + cardRoom / 2 },
     }
   }
-  const { verdictH, stack } = potOf(consensus, decidedLine !== null)
+  const {
+    verdictH,
+    cardRoom,
+    at: stack,
+  } = potOf(consensus ? 'stack' : middleCard === null ? null : 'decided')
   const lastVoter = round.votes.reduce((last, vote) => Math.max(last, vote.seat), -1)
+
+  const landing = play && marks.landed
 
   // The cards of the round that just ended, on their way back to their seats.
   const swept = play && !revealed && marks.turn === 'fresh' ? marks.swept : null
@@ -545,9 +561,10 @@ function Felt(
   }))
   const sweptStacked =
     sweptVotes !== undefined &&
+    swept?.decided === null &&
     !sweptVotes.some(({ card }) => card === null) &&
     summarize({ no: round.no, deck: round.deck, votes: sweptVotes }).consensus
-  const sweptStack = potOf(true, false).stack
+  const sweptStack = potOf('stack').at
   const sweptLast = swept === null ? -1 : Math.max(-1, ...swept.cards.map((card) => card.seat))
 
   const roles = motionVars(!play)
@@ -557,6 +574,7 @@ function Felt(
     '--m-flip': roles.flip,
     '--m-lift': roles.lift,
     '--m-enter': roles.enter,
+    '--m-rise': roles.rise,
     '--m-fast': roles.fast,
     '--bw': px(box.w),
     '--bh': px(box.h),
@@ -689,6 +707,34 @@ function Felt(
     )
   }
 
+  /** The card of the decision over the middle: it lands, or leaves with the round that ended. */
+  const decidedFace = (label: string, motion: string | false | undefined, testId?: string) => {
+    const { scale, at } = potOf('decided')
+    const width = step.cardW * scale
+    const print = cardVars(width, label)
+    const style: Vars = {
+      '--x': px(at.x),
+      '--y': px(at.y),
+      '--cw': px(width),
+      '--ch': px(step.cardH * scale),
+      '--fv': print.fv,
+      '--lat': print.lat,
+      '--ci': print.ci,
+    }
+    return (
+      <span
+        key={label}
+        className={cx(styles.atMid, styles.middleCard, motion)}
+        style={style}
+        data-testid={testId}
+        aria-hidden="true"
+      >
+        <span className={styles.cardShadow} />
+        <Face label={label} />
+      </span>
+    )
+  }
+
   const seats = (
     <ul className={styles.seats}>
       {view.seats.map((seat) => {
@@ -764,26 +810,40 @@ function Felt(
   if (revealed) {
     potBody = (
       <>
-        {consensus ? <span className={styles.stackRoom} aria-hidden="true" /> : null}
+        {cardRoom === 0 ? null : (
+          <span
+            className={styles.stackRoom}
+            style={{ '--room': px(cardRoom) } as Vars}
+            aria-hidden="true"
+          />
+        )}
         <p
           className={cx(styles.verdict, turning && styles.fadeIn)}
           style={{ '--lines': px(verdictH), '--d': turning ? DELAY.outcome : DELAY.none } as Vars}
           aria-live="polite"
         >
-          {consensus && result.outcome !== null ? (
-            <span className={styles.outcome}>{messages.outcome(result.outcome)}</span>
-          ) : result.average === null ? null : (
-            <span className={styles.figures}>{messages.average(figure(result.average))}</span>
-          )}
-          {/* The one stack of a consensus shows its card: there the line is empty and only marks the decision. */}
+          {/* The card in the middle shows the value: the words say it to a reader only. */}
           {decided === null ? null : (
             <span
-              className={decidedLine === null ? styles.unseen : styles.decided}
+              className={styles.unseen}
               data-testid="final-value-result"
               data-card={decided.label}
             >
-              {decidedLine}
+              {middleCard === null ? null : messages.decided(decided.label)}
             </span>
+          )}
+          {middleCard !== null ? (
+            <span
+              className={cx(styles.outcome, landing && styles.fadeIn)}
+              style={{ '--d': landing ? DELAY.word : DELAY.none } as Vars}
+              aria-hidden="true"
+            >
+              {words?.decided ?? messages.decided(middleCard)}
+            </span>
+          ) : consensus && result.outcome !== null ? (
+            <span className={styles.outcome}>{messages.outcome(result.outcome)}</span>
+          ) : result.average === null ? null : (
+            <span className={styles.figures}>{messages.average(figure(result.average))}</span>
           )}
         </p>
       </>
@@ -1102,7 +1162,7 @@ function Felt(
         styles.root,
         wide ? styles.wide : styles.tall,
         part === 'dock' && styles.dock,
-        consensus && styles.agreed,
+        (consensus || middleCard !== null) && styles.agreed,
         !play && styles.still,
       )}
       style={rootVars}
@@ -1162,6 +1222,12 @@ function Felt(
           </div>
 
           {seats}
+          {middleCard === null
+            ? null
+            : decidedFace(middleCard, landing && styles.landing, 'decided-card')}
+          {swept === null || swept.decided === null
+            ? null
+            : decidedFace(swept.decided, styles.leaving)}
         </>
       )}
       {row === null ? null : (
