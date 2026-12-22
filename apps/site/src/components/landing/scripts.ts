@@ -142,8 +142,9 @@ export const gameScript = (
   demo: Demo,
   nth: number,
   plays: readonly (readonly Play[])[] = PLAYS,
+  bots: readonly string[] = BOTS,
 ): Script => {
-  const seated: ScriptAction[] = [demo.you, ...BOTS].map((name) => ({ do: 'join', name }))
+  const seated: ScriptAction[] = [demo.you, ...bots].map((name) => ({ do: 'join', name }))
   const voted: ScriptAction[] = (plays[nth] ?? []).map((play) => ({
     do: 'vote',
     seat: play.seat,

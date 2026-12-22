@@ -49,19 +49,21 @@ const withoutReactions = (view: View): View => ({
 /**
  * The hero's game: each topic's table as it opens, from the room's reducer, and what the bots then play on it. A page
  * may deal the bots other cards (`plays`, one list per topic): the landing page deals `NEAR_PLAYS` (plays.ts). `picks`
- * are the visitor's cards, one per topic, that a game playing by itself plays.
+ * are the visitor's cards, one per topic, that a game playing by itself plays; `bots` other people at the table (the
+ * guide's team).
  */
 export function gameTopics(
   demo: LandingWords['demo'],
   every: readonly (readonly Play[])[] = PLAYS,
   picks: readonly string[] = [],
+  bots?: readonly string[],
 ): GameTopic[] {
   return every.map((plays, nth) => {
-    const frame = playScript(gameScript(demo, nth, every)).at(-1)
+    const frame = playScript(gameScript(demo, nth, every, bots)).at(-1)
     if (frame === undefined) throw new Error(`the game's topic ${nth} plays no frame`)
     const view = withoutReactions(frame.view)
     const deck = currentRound(view).deck
-    const bots = plays.map((play) => {
+    const dealt = plays.map((play) => {
       const seat = parseSeatIndex(play.seat)
       const card = findCard(deck, play.card)
       const again = findCard(deck, play.again)
@@ -76,7 +78,7 @@ export function gameTopics(
     return {
       view,
       now: frame.now,
-      bots,
+      bots: dealt,
       voted: votedFirst(nth),
       ...(pick === undefined ? {} : { pick }),
     }

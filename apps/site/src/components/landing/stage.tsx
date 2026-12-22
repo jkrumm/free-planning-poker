@@ -14,12 +14,14 @@ import styles from './stage.module.css'
 export const LAPTOP = { width: 1200, height: 640 } as const
 
 /**
- * The design sizes: `felt` a standing table without the hand; `lying` the same felt lying, for a wide box; `card` the
+ * The design sizes: `felt` a standing table without the hand; `lying` the same felt lying, for a wide box; `story` the
+ * round table beside the guide's text, drawn small and zoomed up; `card` the
  * result card alone, drawn narrow and zoomed large; `phone` the phone's, the hand at the bottom.
  */
 export const SIZES = {
   felt: { width: 420, height: 560 },
   lying: { width: 640, height: 400 },
+  story: { width: 480, height: 390 },
   card: { width: 336, height: 420 },
   phone: { width: 380, height: 760 },
 } as const satisfies Record<string, TableSize>
