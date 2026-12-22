@@ -17,7 +17,7 @@ import {
 } from './cases.ts'
 import { mount } from './mount.ts'
 import { overflowFindings } from '@fpp/test-kit/overflow'
-import { MODE, SHOTS_DIR } from './paths.ts'
+import { markBaseline, MODE, SHOTS_DIR } from './paths.ts'
 
 /**
  * The comparison: a pixel differs when its colour is off by more than 0.2 (pixelmatch's YIQ distance, Playwright's

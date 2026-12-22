@@ -10,7 +10,7 @@ import { expectAccessible } from './axe.ts'
 import { STATES } from './cases.ts'
 import { CHECKED, resultName, SCENARIOS, shotOf, SIZES } from './result-cases.ts'
 import { mount } from './mount.ts'
-import { MODE, SHOTS_DIR } from './paths.ts'
+import { markBaseline, MODE, SHOTS_DIR } from './paths.ts'
 
 type Box = { readonly top: number; readonly bottom: number; readonly right: number }
 
