@@ -54,7 +54,7 @@ function send(
 export function openRoom(names: readonly [string, string], otherCard: string): StoryRoom {
   let made = 0
   const slug = parseSlug('482913')
-  if (slug === null) throw new Error('the address of the page room is no address')
+  if (slug === undefined) throw new Error('the address of the page room is no address')
   let room: StoryRoom = {
     state: initialState(
       { slug, name: 'Team Alpha' },

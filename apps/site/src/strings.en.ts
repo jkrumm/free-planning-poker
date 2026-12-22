@@ -69,6 +69,7 @@ export const strings = {
     selfHosting: { text: 'Self-hosting', href: '/self-hosting' },
     contact: { text: 'Contact', href: '/contact' },
     about: { text: 'About', href: '/about' },
+    built: { text: 'How it is built', href: '/how-it-is-built' },
     privacy: { text: 'Privacy', href: '/privacy' },
     imprint: { text: 'Imprint', href: '/imprint' },
   },

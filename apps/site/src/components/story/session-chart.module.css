@@ -1,0 +1,244 @@
+/* A session on its clock (session-chart.tsx). Every mark stands at --at, its place in the session. */
+.chart {
+  display: grid;
+  gap: calc(var(--basalt-space) * 5);
+  margin: 0;
+}
+
+.drawing {
+  --name: calc(var(--basalt-space) * 12);
+
+  position: relative;
+  padding-block-start: calc(var(--basalt-space) * 8);
+
+  &[data-fresh] {
+    animation: sweep calc(var(--basalt-dur-slow) * 3) var(--basalt-ease);
+  }
+}
+
+@keyframes sweep {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.lanes {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    display: grid;
+    grid-template-columns: var(--name) minmax(0, 1fr);
+    align-items: center;
+    block-size: calc(var(--basalt-space) * 9);
+    border-block-start: 1px solid var(--basalt-hairline);
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
+    font-weight: var(--basalt-weight-medium);
+    color: var(--basalt-ink-muted);
+  }
+}
+
+.track {
+  position: relative;
+  block-size: 100%;
+
+  & i {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: var(--at);
+    translate: -50% -50%;
+  }
+
+  /* The connection: a line while it stands, nothing while it does not. */
+  & .span {
+    inline-size: var(--long);
+    block-size: calc(var(--basalt-space) * 0.5);
+    border-radius: var(--basalt-radius-chip);
+    background: color-mix(in srgb, var(--basalt-ink-faint) 60%, transparent);
+    translate: 0 -50%;
+  }
+}
+
+/* A vote: a small card. The colours are the chart's Swatch, which fills each mark. */
+.voted,
+.lost,
+.doubled,
+.cut {
+  display: grid;
+  overflow: clip;
+
+  /* The swatch has round corners of its own: grown past the mark, it fills the mark's shape. */
+  & > * {
+    scale: 2;
+  }
+}
+
+.voted {
+  inline-size: calc(var(--basalt-space) * 2);
+  block-size: calc(var(--basalt-space) * 3);
+  outline: 1px solid var(--basalt-card);
+}
+
+/* What the network did stands above and below the line, so that it never covers a vote. */
+.lost,
+.doubled {
+  inline-size: calc(var(--basalt-space) * 1.5);
+  block-size: calc(var(--basalt-space) * 1.5);
+}
+
+.lost {
+  border-radius: 9999px;
+}
+
+.track .lost {
+  inset-block-start: 20%;
+}
+
+/* Two bars: the same message twice. */
+.doubled {
+  mask: linear-gradient(
+    to right,
+    var(--basalt-ink) 0 33%,
+    transparent 33% 66%,
+    var(--basalt-ink) 66%
+  );
+}
+
+.track .doubled {
+  inset-block-start: 80%;
+}
+
+.cut {
+  inline-size: calc(var(--basalt-space) * 0.5);
+  block-size: calc(var(--basalt-space) * 5);
+}
+
+.over {
+  position: absolute;
+  inset-block: calc(var(--basalt-space) * 8) calc(var(--basalt-space) * 7);
+  inset-inline: var(--name) 0;
+  pointer-events: none;
+
+  & > * {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--at);
+  }
+
+  & b {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: 0;
+    padding-block-end: calc(var(--basalt-space) * 1.5);
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
+    font-weight: var(--basalt-weight-strong);
+    white-space: nowrap;
+    color: var(--basalt-ink);
+  }
+
+  & [data-late] b {
+    inset-inline: auto 0;
+  }
+}
+
+.reveal {
+  inline-size: 1px;
+  background: color-mix(in srgb, var(--basalt-ink) 28%, transparent);
+}
+
+.swap,
+.broken {
+  inline-size: calc(var(--basalt-space) * 0.5);
+}
+
+.swap {
+  background: var(--basalt-ink);
+}
+
+.clock {
+  position: relative;
+  block-size: calc(var(--basalt-space) * 7);
+  margin: 0;
+  margin-inline-start: var(--name);
+  padding: 0;
+  border-block-start: 1px solid var(--basalt-ink-faint);
+  list-style: none;
+
+  & li {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: var(--at);
+    font-family: var(--basalt-font-mono);
+    font-size: var(--basalt-text-xs);
+    line-height: var(--basalt-text-xs-lh);
+    color: var(--basalt-ink-faint);
+    translate: -50% 0;
+  }
+
+  & li:last-child {
+    translate: -100% 0;
+  }
+
+  & [data-odd] {
+    display: none;
+  }
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink-muted);
+
+  & li {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--basalt-space) * 2);
+  }
+
+  & .reveal,
+  & .cut {
+    block-size: calc(var(--basalt-space) * 4);
+  }
+}
+
+@container (width >= 48rem) {
+  .drawing {
+    --name: calc(var(--basalt-space) * 20);
+  }
+
+  .lanes li {
+    block-size: calc(var(--basalt-space) * 11);
+    font-size: var(--basalt-text-md);
+  }
+
+  .voted {
+    inline-size: calc(var(--basalt-space) * 2.5);
+    block-size: calc(var(--basalt-space) * 3.5);
+  }
+
+  .clock [data-odd] {
+    display: block;
+  }
+}
+
+.unseen {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

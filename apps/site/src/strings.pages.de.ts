@@ -27,7 +27,7 @@ export const page: PageWords = {
     },
     code: {
       heading: 'Das Repository',
-      text: 'Der Raum, die API und diese Website liegen in einem Repository, [jkrumm/free-planning-poker](https://github.com/jkrumm/free-planning-poker), unter der Lizenz [AGPLv3](/imprint#license). Du kannst es [selbst betreiben](/self-hosting).',
+      text: 'Der Raum, die API und diese Website liegen in einem Repository, [jkrumm/free-planning-poker](https://github.com/jkrumm/free-planning-poker), unter der Lizenz [AGPLv3](/imprint#license). Du kannst es [selbst betreiben](/self-hosting). [So ist es gebaut](/how-it-is-built) zeigt die Regeln und den Simulator bei der Arbeit, auf Englisch.',
     },
     contribute: {
       heading: 'Mitmachen',

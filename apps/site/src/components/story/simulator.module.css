@@ -1,0 +1,185 @@
+/* "Break it yourself" (simulator.tsx): the controls, the drawing, what the check said, and a hundred sessions as squares. */
+.simulator {
+  display: grid;
+  gap: calc(var(--basalt-space) * 6);
+  padding: calc(var(--basalt-space) * 4);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-card-face);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: calc(var(--basalt-space) * 3);
+}
+
+.number {
+  display: grid;
+  gap: calc(var(--basalt-space) * 1.5);
+
+  & label {
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
+    font-weight: var(--basalt-weight-medium);
+    color: var(--basalt-ink-muted);
+  }
+}
+
+.bug {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 2.5);
+  min-block-size: var(--basalt-ctl-h);
+  font-size: var(--basalt-text-md);
+  line-height: var(--basalt-text-md-lh);
+  font-weight: var(--basalt-weight-medium);
+  color: var(--basalt-ink);
+  cursor: pointer;
+}
+
+.problem {
+  margin: 0;
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  color: var(--basalt-ink);
+}
+
+/* What came of it on one side, how to get the same in the repository on the other. */
+.verdict {
+  display: grid;
+  gap: calc(var(--basalt-space) * 4);
+  padding-block-start: calc(var(--basalt-space) * 5);
+  border-block-start: 1px solid var(--basalt-hairline);
+
+  & p {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: calc(var(--basalt-space) * 1);
+    margin: 0;
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
+    color: var(--basalt-ink-muted);
+    overflow-wrap: anywhere;
+  }
+
+  & b {
+    font-size: var(--basalt-text-lg);
+    line-height: var(--basalt-text-lg-lh);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+  }
+
+  & code {
+    font-family: var(--basalt-font-mono);
+    font-size: var(--basalt-text-sm);
+    color: var(--basalt-ink);
+  }
+}
+
+.hundred {
+  display: grid;
+  gap: calc(var(--basalt-space) * 4);
+  padding-block-start: calc(var(--basalt-space) * 5);
+  border-block-start: 1px solid var(--basalt-hairline);
+}
+
+.batch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 5);
+
+  & p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 4);
+    margin: 0;
+    font-size: var(--basalt-text-md);
+    line-height: var(--basalt-text-md-lh);
+    color: var(--basalt-ink-muted);
+  }
+
+  & b {
+    font-weight: var(--basalt-weight-medium);
+    color: var(--basalt-ink);
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: calc(var(--basalt-space) * 1);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  & legend {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+.cell {
+  block-size: calc(var(--basalt-space) * 7);
+  display: grid;
+  padding: 0;
+  overflow: clip;
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-chip);
+  background: transparent;
+
+  &:focus-visible {
+    outline: 2px solid var(--basalt-ink);
+    outline-offset: 2px;
+  }
+
+  &:not([data-state='idle']) {
+    cursor: pointer;
+  }
+
+  &:not([data-state='idle']) {
+    border-color: transparent;
+  }
+
+  &[data-state='ok'] > span {
+    opacity: 0.55;
+  }
+
+  /* A broken rule is told by its cut too, for eyes that do not tell the two colours apart. */
+  &[data-state='broken'] > span {
+    opacity: 0.8;
+    mask: linear-gradient(
+      to top right,
+      var(--basalt-ink) calc(50% - 1px),
+      transparent calc(50% - 1px) calc(50% + 1px),
+      var(--basalt-ink) calc(50% + 1px)
+    );
+  }
+
+  &[data-shown] {
+    outline: 2px solid var(--basalt-ink);
+    outline-offset: 1px;
+  }
+}
+
+@container (width >= 48rem) {
+  .simulator {
+    padding: calc(var(--basalt-space) * 8);
+  }
+
+  .verdict {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(var(--basalt-space) * 8);
+  }
+
+  .grid {
+    grid-template-columns: repeat(20, minmax(0, 1fr));
+  }
+}

@@ -13,6 +13,7 @@ export const words: DocsIndexWords = {
   pages: (count) => (count === 1 ? '1 página' : `${count} páginas`),
   contributors: article.docs.contributors,
   contributorsHref: article.docs.contributorsHref,
+  built: 'Como a sala é feita, com as regras e um simulador para testar (em inglês).',
   groups: [
     {
       id: 'start',

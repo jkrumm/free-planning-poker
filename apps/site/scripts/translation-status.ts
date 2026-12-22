@@ -1,6 +1,7 @@
 /**
  * How far the translations are: one line per language, `<locale>: <n> of <total>`, counting the English entries (the five
  * sections and the pillar guide) that have a file under `<collection>/<locale>/`.
+ * A page of its own that stays in English is listed with its reason (`englishOnly`), so it never reads as forgotten.
  *
  *   bun apps/site/scripts/translation-status.ts                      every language
  *   bun apps/site/scripts/translation-status.ts --complete <locale>  exit 1 while an entry is missing or has drifted
@@ -9,6 +10,15 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { readContentIndex, readPillarIndex, translatedLocales } from '../src/lib/content-index.ts'
 import { driftProblems, type ParsedEntry } from '../src/lib/translations.ts'
+
+/** Pages outside the collections that no language translates, and why. */
+export const englishOnly = [
+  {
+    path: '/how-it-is-built',
+    reason:
+      'its readers read the code, which is English, and a translated technical text goes stale first',
+  },
+] as const
 
 export type Status = {
   locale: string
@@ -67,7 +77,14 @@ const counted = ({ locale, total, missing }: Status) =>
 
 /** What the command prints and exits with. */
 export function report(statuses: Status[], args: string[]): { lines: string[]; code: number } {
-  if (args.length === 0) return { lines: statuses.map(counted), code: 0 }
+  if (args.length === 0)
+    return {
+      lines: [
+        ...statuses.map(counted),
+        ...englishOnly.map(({ path, reason }) => `English only: ${path} (${reason})`),
+      ],
+      code: 0,
+    }
   const [flag, locale] = args
   const status = statuses.find((found) => found.locale === locale)
   if (flag !== '--complete' || args.length !== 2 || status === undefined)

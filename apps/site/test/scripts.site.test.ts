@@ -14,7 +14,7 @@ test('every allowlist entry names its page and gives a reason', () => {
     expect(entry.reason.length).toBeGreaterThan(40)
     // A script of a named page, one emitted file named by its chunk, or a file of the search runtime.
     expect(entry.match).toMatch(
-      /^[\w./-]*\.html: <script|^_astro\/[\w.-]+\.$|^pagefind\/[\w-]+\.js: emitted JavaScript file$/,
+      /^[\w./-]*\.html: <script|^_astro\/[\w.-]+[.-]$|^pagefind\/[\w-]+\.js: emitted JavaScript file$/,
     )
   }
   expect(allowlist.map((entry) => entry.match)).toEqual([
@@ -76,6 +76,11 @@ test('every allowlist entry names its page and gives a reason', () => {
       'frame-regions',
       'button',
     ].map((name) => `_astro/${name}.`),
+    ...['panes', 'simulator', 'result', 'input', 'status', 'useValueChanged'].map(
+      (name) => `_astro/${name}.`,
+    ),
+    '_astro/simulator.worker-',
+    'how-it-is-built.html: <script>(function(){let e=[`pointerover`,`focusin`,`touchstart`]',
     '_astro/dist.',
     '_astro/page.astro_astro_type_script_index_0_lang.',
     '_astro/umami.',

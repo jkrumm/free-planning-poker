@@ -27,7 +27,7 @@ export const page: PageWords = {
     },
     code: {
       heading: '代码仓库',
-      text: '房间、API 和本站在同一个仓库 [jkrumm/free-planning-poker](https://github.com/jkrumm/free-planning-poker) 中，采用 [AGPLv3](/imprint#license) 许可证。你可以[自己运行它](/self-hosting)。',
+      text: '房间、API 和本站在同一个仓库 [jkrumm/free-planning-poker](https://github.com/jkrumm/free-planning-poker) 中，采用 [AGPLv3](/imprint#license) 许可证。你可以[自己运行它](/self-hosting)。[构建方式](/how-it-is-built)一页展示规则和模拟器的实际运行（英文）。',
     },
     contribute: {
       heading: '参与贡献',

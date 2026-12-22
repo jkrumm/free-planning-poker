@@ -1,8 +1,9 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { existsSync } from 'node:fs'
 import { mkdtemp, mkdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { report, translationStatus } from './translation-status.ts'
+import { englishOnly, report, translationStatus } from './translation-status.ts'
 
 const entry = (published = '2026-11-01', body = 'See https://example.com/source.') =>
   `---\ntitle: A title\ndescription: A description.\npublished: ${published}\n---\n\n${body}\n`
@@ -37,10 +38,23 @@ const run = (...args: string[]) => report(translationStatus(root), args)
 
 describe('translation-status', () => {
   test('counts the English entries each language has a file for', () => {
-    expect(run()).toEqual({
-      lines: ['de: 3 of 3', 'es: 1 of 3', 'fr: 3 of 3', 'zh: 0 of 3', 'pt-br: 0 of 3'],
-      code: 0,
-    })
+    const { lines, code } = run()
+    expect(lines.slice(0, 5)).toEqual([
+      'de: 3 of 3',
+      'es: 1 of 3',
+      'fr: 3 of 3',
+      'zh: 0 of 3',
+      'pt-br: 0 of 3',
+    ])
+    expect(code).toBe(0)
+  })
+
+  test('names each page that stays in English with its reason, and the page exists', () => {
+    expect(run().lines.slice(5)).toEqual(
+      englishOnly.map(({ path, reason }) => `English only: ${path} (${reason})`),
+    )
+    for (const { path } of englishOnly)
+      expect(existsSync(join(import.meta.dir, '..', 'src', 'pages', `${path}.astro`))).toBe(true)
   })
 
   test('a whole language passes --complete', () => {

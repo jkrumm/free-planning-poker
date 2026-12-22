@@ -12,6 +12,7 @@ import { Prose } from 'basalt-ui/static'
 import Base from '../../layouts/base.astro'
 import { localePath } from '../../lib/translations.ts'
 import type { DocsIndexWords } from '../../strings.docs-index.ts'
+import { strings } from '../../strings.en.ts'
 import { frameWords } from '../../strings.frame.ts'
 import s from './index-page.module.css'
 
@@ -94,7 +95,8 @@ const ICONS: Record<string, string[]> = {
     </div>
 
     <Prose className={s.foot}>
-      <a href={words.contributorsHref}>{words.contributors}</a>
+      <p><a href={strings.pages.built.href}>{words.built}</a></p>
+      <p><a href={words.contributorsHref}>{words.contributors}</a></p>
     </Prose>
   </div>
 </Base>

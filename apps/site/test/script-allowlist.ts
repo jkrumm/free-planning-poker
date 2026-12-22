@@ -89,6 +89,22 @@ const landingChunks = [
   reason: `v9-site-landing: a file of the landing page's product shots (${name}), imported when a visitor first reaches one.`,
 }))
 
+// How it is built: the two islands of /how-it-is-built, on the first reach (client:interaction), and the simulator's worker, on
+// the first click (e2e/site/story.e2e.ts checks both). The rules run in the panes, the whole simulator only in the worker.
+const storyChunks = [
+  'panes',
+  'simulator',
+  // The room's result builders, which the panes' rules share with the landing page's game.
+  'result',
+  // basalt-ui's parts of the two islands.
+  'input',
+  'status',
+  'useValueChanged',
+].map((name) => ({
+  match: `_astro/${name}.`,
+  reason: `How it is built: a file of its two islands (${name}), imported when a reader first reaches for one.`,
+}))
+
 // The landing page and its translations, which are the same page.
 const landingPages = [
   'index.html',
@@ -98,6 +114,17 @@ const landingPages = [
 export const allowlist: readonly AllowedScript[] = [
   ...islandChunks,
   ...landingChunks,
+  ...storyChunks,
+  {
+    match: '_astro/simulator.worker-',
+    reason:
+      "The room simulator of /how-it-is-built with the room's server and rules (components/story/simulator.worker.ts, 49 kB gzip), started by the first click on Run, Next session, Run a hundred or the switch.",
+  },
+  {
+    match: 'how-it-is-built.html: <script>(function(){let e=[`pointerover`,`focusin`,`touchstart`]',
+    reason:
+      "How it is built's client:interaction directive, as on the landing page: the panes and the simulator's controls load on the first pointer, focus or touch that reaches them.",
+  },
   {
     match: '_astro/dist.',
     reason:

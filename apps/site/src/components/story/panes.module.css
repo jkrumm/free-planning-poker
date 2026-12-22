@@ -1,0 +1,198 @@
+/* "What the others receive" (panes.tsx): a hand over two browsers, each its felt and the message it holds. */
+.receive {
+  display: grid;
+  gap: calc(var(--basalt-space) * 6);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: calc(var(--basalt-space) * 5);
+}
+
+.hand {
+  --card: calc(var(--basalt-space) * 9);
+  --value: var(--basalt-text-lg);
+
+  display: flex;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  gap: calc(var(--basalt-space) * 1.5);
+  border: 0;
+
+  & legend {
+    padding: 0 0 calc(var(--basalt-space) * 5);
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
+    font-weight: var(--basalt-weight-medium);
+    color: var(--basalt-ink-muted);
+  }
+}
+
+.pick {
+  display: grid;
+  padding: 0;
+  border: 0;
+  border-radius: var(--basalt-radius-chip);
+  background: transparent;
+  cursor: pointer;
+  transition: translate var(--basalt-dur-base) var(--basalt-ease);
+
+  & > span {
+    transition: border-color var(--basalt-dur-fast) var(--basalt-ease);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--basalt-ink);
+    outline-offset: 2px;
+  }
+
+  &:hover:not(:disabled) {
+    translate: 0 calc(var(--basalt-space) * -1);
+  }
+
+  &[aria-pressed='true'] {
+    translate: 0 calc(var(--basalt-space) * -3);
+
+    & > span {
+      border-color: var(--basalt-ink);
+      box-shadow: var(--basalt-shadow-overlay);
+    }
+  }
+}
+
+.panes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--basalt-space) * 4);
+}
+
+.pane {
+  display: grid;
+  overflow: clip;
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-card-face);
+
+  & h3 {
+    margin: 0;
+    padding: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 5);
+    font-size: var(--basalt-text-md);
+    line-height: var(--basalt-text-md-lh);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+  }
+}
+
+.felt {
+  --card: calc(var(--basalt-space) * 14);
+  --value: var(--basalt-text-display);
+
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--basalt-space) * 10);
+  margin: 0;
+  padding: calc(var(--basalt-space) * 6) calc(var(--basalt-space) * 4) calc(var(--basalt-space) * 5);
+  border-block: calc(var(--basalt-space) * 1) solid var(--basalt-table-rail);
+  background: var(--basalt-table-felt);
+  list-style: none;
+  perspective: 40rem;
+
+  & li {
+    display: grid;
+    justify-items: center;
+    gap: calc(var(--basalt-space) * 2);
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
+    font-weight: var(--basalt-weight-medium);
+    color: var(--basalt-table-chalk);
+
+    & > :first-child {
+      display: grid;
+    }
+  }
+}
+
+/* A place with no card yet. */
+.empty {
+  inline-size: var(--card);
+  aspect-ratio: 5 / 7;
+  border: 1px dashed color-mix(in srgb, var(--basalt-table-chalk) 40%, transparent);
+  border-radius: var(--basalt-radius-chip);
+}
+
+.unseen {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A card that has just turned; without motion it lies there turned. */
+.face {
+  animation: turn var(--basalt-dur-slow) var(--basalt-ease-enter);
+}
+
+@keyframes turn {
+  from {
+    rotate: y 90deg;
+  }
+}
+
+.message {
+  margin: 0;
+  padding: calc(var(--basalt-space) * 4) calc(var(--basalt-space) * 3);
+  overflow-x: auto;
+  font-family: var(--basalt-font-mono);
+  font-size: var(--basalt-text-xs);
+  line-height: var(--basalt-text-lg-lh);
+  color: var(--basalt-ink-faint);
+
+  & [data-card] {
+    border-radius: var(--basalt-radius-chip);
+    font-weight: var(--basalt-weight-medium);
+  }
+
+  & [data-card='hidden'] {
+    color: var(--basalt-brand);
+  }
+
+  & [data-card='open'] {
+    color: var(--basalt-ink);
+  }
+}
+
+.says {
+  margin: 0;
+  font-size: var(--basalt-text-lg);
+  line-height: var(--basalt-text-lg-lh);
+  font-weight: var(--basalt-weight-medium);
+  color: var(--basalt-ink);
+}
+
+@container (width >= 48rem) {
+  .hand {
+    --card: calc(var(--basalt-space) * 12);
+    --value: var(--text-title);
+
+    gap: calc(var(--basalt-space) * 2);
+  }
+
+  .panes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .message {
+    padding-inline: calc(var(--basalt-space) * 5);
+    font-size: var(--basalt-text-md);
+  }
+}

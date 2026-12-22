@@ -12,6 +12,7 @@ export const words: DocsIndexWords = {
   pages: (count) => `${count} 页`,
   contributors: article.docs.contributors,
   contributorsHref: article.docs.contributorsHref,
+  built: '房间的构建方式，规则和模拟器都可以动手试（英文）。',
   groups: [
     {
       id: 'start',
