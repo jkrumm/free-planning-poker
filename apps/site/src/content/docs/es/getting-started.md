@@ -7,7 +7,7 @@ questions:
   - question: "¿Alguien necesita una cuenta?"
     answer: "No. Basta con abrir el enlace y escribir un nombre."
   - question: "¿Quién dirige la sala?"
-    answer: "Nadie es su dueño. Cualquier asiento puede revelar, decidir, cambiar los ajustes, sacar un asiento y bloquear la sala."
+    answer: "Nadie es su dueño. Cualquiera con asiento puede revelar, decidir, cambiar los ajustes, quitar a alguien y bloquear la sala."
   - question: "¿Cuántas personas caben?"
     answer: "30 jugadores y 20 espectadores."
 ---

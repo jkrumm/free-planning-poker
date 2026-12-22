@@ -1,6 +1,6 @@
 ---
 title: "Free Planning Poker vs PlanningPoker.live"
-description: "PlanningPoker.live es de código abierto y sin registro, pero crear una sala cuesta un crédito. Aquí no hay créditos. Cada dato con fecha y enlace."
+description: "Alternativa a PlanningPoker.live: según su página, crear una sala cuesta un crédito. Cada dato con fecha y fuente."
 published: 2026-11-22
 updated: 2026-12-22
 checked: 2026-12-11
@@ -26,7 +26,7 @@ facts:
     ahead: us
     column: ads
     ours: "Sin anuncios."
-  - topic: "Unirse a una sala"
+  - topic: "Entrar en una sala"
     claim: "\"Join any room and vote — no account or payment needed. Unlimited participants, all features included.\""
     source: "https://planningpoker.live/pricing"
     read: 2026-12-11
@@ -68,15 +68,15 @@ facts:
     ours: "No ponemos ninguna cookie y no se ejecuta ningún rastreador de terceros."
 questions:
   - question: "¿PlanningPoker.live es gratis?"
-    answer: "Unirse a una sala es gratis. Crear una cuesta un crédito: su página de precios del 2026-12-09 da 5 créditos al empezar y 1 crédito gratis al mes tras registrarse, y vende paquetes desde 9 $."
+    answer: "Entrar en una sala es gratis. Crear una cuesta un crédito: su página de precios del 2026-12-09 da 5 créditos al empezar y 1 crédito gratis al mes tras registrarse, y vende paquetes desde 9 $."
   - question: "¿PlanningPoker.live es de código abierto?"
     answer: "Su página de inicio del 2026-12-09 dice que la aplicación es de código abierto y no nombra ninguna licencia. Free Planning Poker es AGPL-3.0."
 ---
 
 ## En qué es mejor PlanningPoker.live
 
-Va donde trabaja el equipo. Funciona dentro de Zoom, Teams, Meet y Webex, importa desde Jira y Linear y devuelve las estimaciones, y admite comandos de Slack. Nosotros no tenemos nada de eso en el lanzamiento. Cualquiera puede unirse a una sala sin límite de votantes; la nuestra se queda en 30. Además, cita revisiones de seguridad de Microsoft, Google, Zoom y Cisco Webex, y nosotros no tenemos ninguna que nombrar.
+Se integra donde ya trabaja el equipo. Funciona dentro de Zoom, Teams, Meet y Webex, importa desde Jira y Linear y devuelve las estimaciones, y admite comandos de Slack. Nosotros no tenemos nada de eso en el lanzamiento. Sus salas admiten votantes sin límite: cualquiera puede entrar; la nuestra se queda en 30. Además, cita revisiones de seguridad de Microsoft, Google, Zoom y Cisco Webex, y nosotros no tenemos ninguna que nombrar.
 
 ## En qué es mejor Free Planning Poker
 
-Abrir una sala no cuesta nada. En PlanningPoker.live cada sala nueva cuesta un crédito: cinco para empezar, uno más al mes tras registrarse y de 9 $ a 50 $ por más. Los créditos iniciales traen anuncios. Aquí una sala es gratis, todas las que quieras, sin créditos ni anuncios.
+Abrir una sala no cuesta nada. En PlanningPoker.live cada sala nueva cuesta un crédito: cinco para empezar, uno más al mes tras registrarse y, si necesitas más, paquetes de 9 $ a 50 $. Los créditos iniciales traen anuncios. Aquí una sala es gratis, todas las que quieras, sin créditos ni anuncios.

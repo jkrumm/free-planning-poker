@@ -46,7 +46,7 @@ msgstr "Invita a tu equipo"
 
 #: ../../apps/room/src/features/access/invite-center.tsx
 msgid "Anyone with this link can join."
-msgstr "Cualquiera con este enlace puede unirse."
+msgstr "Cualquiera con este enlace puede entrar."
 
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "Take a seat in this room to change this."

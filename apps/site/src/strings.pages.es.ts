@@ -13,7 +13,7 @@ export const page: PageWords = {
     intro:
       'Soy Johannes Krumm y construyo y mantengo Free Planning Poker. Es gratis, de código abierto y sin ánimo de lucro, y lo llevo como particular. Mi código está en [github.com/jkrumm](https://github.com/jkrumm).',
     why: {
-      heading: 'La idea detrás',
+      heading: 'La idea de fondo',
       text: 'Un equipo que quiere estimar en conjunto debería necesitar un enlace y no un registro. Abres una sala, compartes el enlace y estimas: sin cuenta, sin anuncios y sin límite de rondas ni de salas. El proyecto empezó en febrero de 2023.',
     },
     writing: {
@@ -39,7 +39,7 @@ export const page: PageWords = {
     description:
       'Preguntas, sugerencias o comentarios sobre Free Planning Poker: escribe al mantenedor con este formulario o abre un issue en GitHub.',
     heading: 'Contacto',
-    intro: '¿Tienes preguntas, sugerencias o comentarios? ¡Me encantará saber de ti!',
+    intro: '¿Tienes preguntas, sugerencias o comentarios? ¡Escríbeme!',
     contribute:
       'Free Planning Poker es un proyecto de código abierto y las contribuciones de la comunidad son bienvenidas. Si quieres ayudar, escríbeme o crea un issue en GitHub.',
     issue: 'Crear un issue en GitHub',
@@ -65,7 +65,7 @@ export const page: PageWords = {
       'Ejecuta Free Planning Poker en tu propia máquina con un archivo compose: la imagen publicada y PostgreSQL, en marcha con unos pocos comandos.',
     heading: 'Autoalojamiento',
     intro:
-      'Free Planning Poker es de código abierto (AGPLv3). La sala, la API y la base de datos se ejecutan desde un archivo compose: la imagen publicada de la aplicación y un contenedor PostgreSQL 18 con un volumen para sus datos. Un flujo de trabajo sigue esta página en una máquina limpia cada noche, así que los comandos de abajo son los que funcionan.',
+      'Free Planning Poker es de código abierto (AGPLv3). La sala, la API y la base de datos se ejecutan desde un archivo compose: la imagen publicada de la aplicación y un contenedor PostgreSQL 18 con un volumen para sus datos. Cada noche, un flujo de trabajo ejecuta los pasos de esta página en una máquina limpia, así que los comandos de abajo son los que funcionan.',
     needs: {
       heading: 'Qué necesitas',
       items: [
@@ -79,7 +79,7 @@ export const page: PageWords = {
         'Los comandos descargan el archivo compose y los ajustes de ejemplo, escriben dos secretos generados en `.env` y arrancan ambos contenedores. Esperan hasta que los dos estén sanos.',
       open: 'Después abre [http://localhost:7740/room](http://localhost:7740/room), crea una sala y comparte su enlace. Las salas viven en el volumen de Docker `free-planning-poker_postgres-data`, así que sobreviven a un reinicio de la máquina.',
       secrets:
-        'Sin los dos secretos, `docker compose up` se detiene y nombra el que falta. Cualquier otro ajuste tiene un valor predeterminado; `.env.example` enumera cada uno con lo que pasa si no está definido. Los archivos están en la [carpeta deploy](https://github.com/jkrumm/free-planning-poker/tree/master/deploy) del repositorio.',
+        'Sin los dos secretos, `docker compose up` se detiene y nombra el que falta. Los demás ajustes tienen un valor predeterminado; `.env.example` enumera cada uno con lo que pasa si no está definido. Los archivos están en la [carpeta deploy](https://github.com/jkrumm/free-planning-poker/tree/master/deploy) del repositorio.',
     },
     domain: {
       heading: 'Tu propio dominio',
@@ -98,7 +98,7 @@ export const page: PageWords = {
     notIncluded: {
       heading: 'Qué no está incluido',
       items: [
-        '**Un proxy TLS.** La aplicación habla HTTP sin cifrar. Pon delante Caddy, nginx, Traefik o el balanceador de tu nube y deja activadas las actualizaciones a WebSocket.',
+        '**Un proxy TLS.** La aplicación habla HTTP sin cifrar. Pon delante Caddy, nginx, Traefik o el balanceador de tu nube y permite el cambio de protocolo (upgrade) a WebSocket.',
         '**Analítica.** La imagen no envía nada a Umami ni a ningún otro servidor de analítica, y ninguno se ejecuta a su lado.',
         '**Telemetría.** Desactivada hasta que definas `OTEL_EXPORTER_OTLP_ENDPOINT` con tu propio colector de OpenTelemetry, que ejecutas tú.',
         '**Correo para el formulario de contacto.** El formulario responde que no está disponible hasta que definas una pasarela de correo en `.env`.',

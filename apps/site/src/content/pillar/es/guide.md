@@ -1,18 +1,18 @@
 ---
-title: "Planning Poker online: la guía completa"
-heading: "Planning Poker online: cómo jugarlo"
-description: "Cómo funciona el planning poker en ocho capítulos cortos: prueba una ronda, descubre por qué las cartas van boca abajo y empieza."
+title: "Planning poker: cómo funciona"
+heading: "Cómo se hace un planning poker"
+description: "La ronda paso a paso, las cartas, qué hacer si los votos difieren y los errores habituales."
 published: 2026-11-22
 updated: 2026-12-22
 questions:
   - question: "¿Qué es el planning poker?"
     answer: "Una forma de estimar trabajo en equipo. Cada persona elige una carta en privado, todas se descubren a la vez y quienes tienen la más baja y la más alta lo explican antes de volver a votar."
-  - question: "¿Por qué las cartas siguen la sucesión de Fibonacci?"
+  - question: "¿Por qué las cartas siguen la secuencia de Fibonacci?"
     answer: "Los saltos crecen con el tamaño del trabajo, igual que la incertidumbre. Nadie tiene que elegir entre un 6 y un 7."
   - question: "¿Qué hacemos cuando los votos están muy separados?"
-    answer: "Pide a la carta más baja y a la más alta que lo expliquen y volved a votar. Tras tres rondas, aclarad la historia o divididla."
+    answer: "Pide a quienes tengan la carta más baja y la más alta que lo expliquen y vuelve a votar. Tras tres rondas, aclara la historia o divídela."
   - question: "¿Cuándo es una historia demasiado grande para estimarla?"
-    answer: "Cuando nadie sabe decir qué significa terminarla o no cabe en un sprint. Divididla y estimad las partes."
+    answer: "Cuando nadie sabe decir qué significa terminarla o no cabe en un sprint. Divídela y estima las partes."
   - question: "¿Todo el mundo necesita una cuenta para estimar?"
     answer: "En Free Planning Poker no. Abre una sala y comparte el enlace. Tampoco hay aviso de cookies."
 ---
@@ -61,7 +61,7 @@ Friederike sube al 5 y Pål baja al 8. El equipo parece casi de acuerdo y nadie 
 
 <!-- stage:hidden -->
 
-Este efecto se llama anclaje. En un experimento de 1974 se hizo girar una rueda de la fortuna delante de las personas, que después estimaron qué porcentaje de los países de las Naciones Unidas son africanos. [El número de la rueda arrastró sus respuestas](https://stanford.edu/~jlmcc/Presentations/tversky_kahneman_1974.pdf), aunque no tenía nada que ver con la pregunta.
+Este efecto se llama anclaje. En un experimento de 1974 se hizo girar una rueda de la fortuna delante de unas personas, que después estimaron qué porcentaje de los países de las Naciones Unidas son africanos. [El número de la rueda arrastró sus respuestas](https://stanford.edu/~jlmcc/Presentations/tversky_kahneman_1974.pdf), aunque no tenía nada que ver con la pregunta.
 
 <!-- stage:wheel -->
 
@@ -73,15 +73,15 @@ La dispersión es la distancia entre la carta más baja y la más alta. Hay tres
 
 ### Muy juntas
 
-**Apunta una.** Todos ven más o menos el mismo trabajo. Quedaos con una de las dos cartas y pasad a la siguiente historia.
+**Apunta una de las dos.** Todos ven más o menos el mismo trabajo. Quédate con una de ellas y pasa a la siguiente historia.
 
 ### Un caso aparte
 
-**Deja que esa persona lo explique.** Sabe algo que las demás pasaron por alto, o al revés. Después, votad otra vez.
+**Deja que esa persona lo explique.** Sabe algo que las demás pasaron por alto, o al revés. Después, vota otra vez.
 
 ### Dos bandos
 
-**Preguntad qué incluyó cada lado.** El equipo está estimando dos historias distintas. Aclarad cuál es, o divididla.
+**Pregunta qué incluyó cada lado.** El equipo está estimando dos historias distintas. Aclara cuál es, o divídela.
 
 <!-- stage:shapes -->
 
@@ -95,7 +95,7 @@ Con entre siete y nueve votantes, como en el equipo de arriba, todos eligieron l
 
 ## Qué cartas usar
 
-Empezad con Fibonacci ({{deck-fibonacci}}), la baraja por defecto en nuestras salas, salvo que vuestro equipo ya tenga una escala que le gusta. Los números se separan más cuanto mayor es el trabajo, porque [un 2 y un 3 se distinguen fácilmente y un 20 y un 21 no](https://www.atlassian.com/agile/project-management/estimation).
+Empieza con Fibonacci ({{deck-fibonacci}}), la baraja por defecto en nuestras salas, salvo que tu equipo ya tenga una escala que le gusta. Los números se separan más cuanto mayor es el trabajo, porque [un 2 y un 3 se distinguen fácilmente y un 20 y un 21 no](https://www.atlassian.com/agile/project-management/estimation).
 
 <!-- stage:cards -->
 
@@ -123,9 +123,9 @@ Todas las barajas tienen además un ? para «todavía no lo sé» y una taza de 
 
 ## Puntos, horas, fechas
 
-Un punto de historia dice cuánto de grande es una historia al lado de otra. Abarca [la cantidad de trabajo, su complejidad y cuánto se desconoce](https://www.mountaingoatsoftware.com/blog/what-are-story-points). Una compañera nueva tarda más en la tarjeta guardada que Mara, y las dos pueden decir que es mayor que un formulario de inicio de sesión.
+Un punto de historia dice lo grande que es una historia al lado de otra. Abarca [la cantidad de trabajo, su complejidad y cuánto se desconoce](https://www.mountaingoatsoftware.com/blog/what-are-story-points). Una compañera nueva tarda más en la tarjeta guardada que Mara, y las dos pueden decir que es mayor que un formulario de inicio de sesión.
 
-Esta tabla es un punto de partida. Cambiad cada línea por una historia que el equipo ya haya terminado.
+Esta tabla es un punto de partida. Cambia cada línea por una historia que el equipo ya haya terminado.
 
 | Puntos de historia | Lo que suele significar |
 |-|-|
@@ -139,7 +139,7 @@ Esta tabla es un punto de partida. Cambiad cada línea por una historia que el e
 
 <!-- stage:points -->
 
-La gente pedirá una fecha. Sumad los puntos que quedan y divididlos entre lo que el equipo terminó en sus últimos sprints. El más lento y el más rápido dan un intervalo.
+La gente pedirá una fecha. Suma los puntos que quedan y divídelos entre lo que el equipo terminó en sus últimos sprints. El más lento y el más rápido dan un intervalo.
 
 Los contratos y las fechas fijas de lanzamiento [siguen pidiendo horas](https://www.atlassian.com/agile/project-management/estimation). Fijar un número de horas por punto no ayuda: [los puntos dejan de ser una comparación](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker).
 
@@ -154,13 +154,13 @@ Ocho frases de reuniones de estimación y qué hacer cuando oigas una.
 | Lo que oyes | Qué hacer |
 |-|-|
 | «Esto es un cinco, ¿no?» | Primero las cartas. Los números se dicen tras la revelación. |
-| «Hagamos la media y ya.» | Escuchad la carta más baja y la más alta y votad otra vez. |
-| «Vale, yo también pongo el 8.» | Parad de votar. Apuntad la pregunta abierta y aparcad la historia. |
-| «No tengo ni idea de qué es esto.» | Dejadla fuera hoy. El product owner la aclara antes. |
-| «¿No puede ser un tres?» | El product owner decide qué se construye. Quienes lo construyen deciden cuánto de grande es. |
+| «Hagamos la media y ya.» | Escucha a quienes jugaron la más baja y la más alta, y vota otra vez. |
+| «Bueno, yo también pongo el 8.» | Deja de votar. Apunta la pregunta abierta y aparca la historia. |
+| «No tengo ni idea de qué es esto.» | Déjala fuera hoy. El product owner la aclara antes. |
+| «¿No puede ser un tres?» | El product owner decide qué se construye. Quienes lo construyen deciden lo grande que es. |
 | «¿Y cuántas horas es un 5?» | Nombra una historia terminada que fue un 5. |
-| «El otro equipo hace 40 puntos.» | Cada equipo tiene su escala. Compara la tuya con vuestros últimos sprints. |
-| «Necesitamos un número en cada ticket.» | Estimad lo que alguien vaya a usar para planificar y saltaos el resto. |
+| «El otro equipo hace 40 puntos.» | Cada equipo tiene su escala. Compara la tuya con sus propios últimos sprints. |
+| «Necesitamos un número en cada ticket.» | Estima lo que alguien vaya a usar para planificar y sáltate el resto. |
 
 <!-- stage:phrases -->
 
@@ -172,35 +172,35 @@ Cinco historias y media hora bastan para empezar. Copia esta hoja en la convocat
 
 **Antes**
 
-- Elegid cinco historias que puedan empezar pronto
-- Enviadlas al equipo un día antes
-- Acordad una historia terminada que fue un 3
-- Abrid una sala y compartid el enlace
+- Elige cinco historias que puedan empezar pronto
+- Envíalas al equipo un día antes
+- Acuerda una historia terminada que haya sido un 3
+- Abre una sala y comparte el enlace
 
 **Para cada historia**
 
-- Leedla en voz alta y responded preguntas
+- Léela en voz alta y responde preguntas
 - Cada persona elige una carta sin decir el número
-- Descubrid todas las cartas a la vez
+- Descubre todas las cartas a la vez
 - La más baja y la más alta lo explican
-- Votad otra vez y apuntad el número
+- Vota otra vez y apunta el número
 
-**Cuando os atascáis**
+**Cuando te atascas**
 
-- Tres votaciones y seguís separados: aparcad la historia
-- Dos bandos: dividid la historia
-- Un signo de interrogación: preguntad al product owner
-- Se acabó el tiempo: parad, lo demás puede esperar
+- Tres votaciones y siguen separados: aparca la historia
+- Dos bandos: divide la historia
+- Un signo de interrogación: pregunta al product owner
+- Se acabó el tiempo: para; lo demás puede esperar
 
 <!-- stage:sheet -->
 
 ### En una llamada
 
-Mantén un canal de voz abierto: las cartas muestran que no estáis de acuerdo y la gente dice por qué. Pregunta por su nombre a quienes hablan poco.
+Mantén un canal de voz abierto: las cartas muestran que no hay acuerdo y la gente dice por qué. Pregunta por su nombre a quienes hablan poco.
 
 ### Más de diez personas
 
-La Guía de Scrum describe un equipo de [normalmente 10 personas o menos](https://scrumguides.org/scrum-guide.html), así que preguntaos si dos equipos podrían estimar por separado. Si no, votan quienes hacen el trabajo y los demás miran. En una sala caben 30 jugadores.
+La Guía de Scrum describe un equipo de [normalmente 10 personas o menos](https://scrumguides.org/scrum-guide.html), así que pregúntate si dos equipos podrían estimar por separado. Si no, votan quienes hacen el trabajo y los demás miran. En una sala caben 30 jugadores.
 
 <!-- stage:notes -->
 
@@ -208,7 +208,7 @@ La Guía de Scrum describe un equipo de [normalmente 10 personas o menos](https:
 
 ### De dónde viene
 
-- **2002:** James Grenning está en una reunión de planificación en American Fork, Utah. Dos veteranos debaten, los demás dormitan y [reparte fichas](https://wingman-sw.com/articles/planning-poker). [Su artículo](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf) describe el juego.
+- **2002:** James Grenning está en una reunión de planificación en American Fork, Utah. Dos veteranos debaten, los demás dormitan, así que él [reparte tarjetas](https://wingman-sw.com/articles/planning-poker). [Su artículo](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf) describe el juego.
 - **2005:** Mike Cohn publica [Agile Estimating and Planning](https://www.mountaingoatsoftware.com/books/agile-estimating-and-planning), con un capítulo sobre puntos de historia.
 - **2008:** Investigadores prueban el planning poker en un proyecto de software real.
 - **Desde entonces:** Ron Jeffries escribe que [quizá inventó los puntos de historia, y ahora lo lamenta](https://ronjeffries.com/articles/019-01ff/story-points/Index.html).

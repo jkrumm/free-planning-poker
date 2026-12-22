@@ -1,11 +1,11 @@
 ---
 title: 'Cómo estimar tickets de Jira con planning poker'
-description: 'Pega los tickets o suelta el CSV en una sala, estimad en equipo y copiad los valores de vuelta: una integración solo ahorra la escritura de vuelta.'
+description: 'Pega los tickets o suelta el CSV en una sala, estima en equipo y copia los valores: una integración solo añade el envío automático.'
 published: 2026-12-16
 updated: 2026-12-22
 figure: voting
 questions:
-  - question: '¿Escribe la estimación de vuelta en Jira?'
+  - question: '¿Envía las estimaciones a Jira?'
     answer: 'No. Copia el resumen como Markdown o expórtalo como CSV y pon tú los valores en el gestor de tickets.'
   - question: '¿Qué exportaciones puedo soltar?'
     answer: 'La exportación CSV de Jira, Linear y Azure DevOps, y los datos de vista separados por tabuladores de GitHub Projects, como archivo CSV o TSV de 5 MB como máximo.'
@@ -21,21 +21,21 @@ export const fmt = createFormat({ locale: 'es' })
 export const { limits, linearCap } = post
 export const [jira, linear, github, azure] = post.trackers
 export const connects = [
-  'Jira, GitHub, Azure DevOps, Linear; sincroniza de vuelta',
+  'Jira, GitHub, Azure DevOps, Linear; devuelve las estimaciones',
   'Linear de forma nativa, Jira mediante un plugin',
   'Jira y Linear; envía de vuelta',
 ]
 
 <Lead>
   No necesitas una integración para estimar tickets de Jira con planning poker. Pega las líneas de
-  los tickets o suelta la exportación CSV en una sala, estimad en equipo y copiad los valores desde
-  el resumen. Lo que añade una integración es escribir de vuelta, y para un refinamiento semanal eso
-  es copiar una vez y pegar una vez.
+  los tickets o suelta la exportación CSV en una sala, estima en equipo y copia los valores desde el
+  resumen. Lo que añade una integración es escribir de vuelta, y para un refinamiento semanal eso es
+  copiar una vez y pegar una vez.
 </Lead>
 
-## Trae los tickets
+## Importa los tickets
 
-Hay dos formas de entrar, y ninguna se conecta a tu gestor. Pega un ticket por línea. Una línea que empieza con una clave como `SHOP-123` la guarda como referencia del tema. Un enlace de Jira, Linear, GitHub, GitLab o Azure DevOps rellena además el proveedor y el sitio. La sala lee el texto y no hace ninguna petición.
+Hay dos formas de añadirlos, y ninguna se conecta a tu gestor. Pega un ticket por línea. Una línea que empieza con una clave como `SHOP-123` la guarda como referencia del tema. Un enlace de Jira, Linear, GitHub, GitLab o Azure DevOps rellena además el proveedor y el sitio. La sala lee el texto y no hace ninguna petición.
 
 O suelta la exportación del gestor. La sala encuentra cada columna por su cabecera y muestra lo que contiene el archivo antes de añadir nada. El archivo termina en <code>{limits.extensions[0]}</code> o <code>{limits.extensions[1]}</code> y ocupa como máximo {limits.megabytes} MB. Una lista pegada va bien para unos pocos tickets; la exportación, para una vista entera del backlog.
 
@@ -60,11 +60,11 @@ O suelta la exportación del gestor. La sala encuentra cada columna por su cabec
   </pre>
 </Figure>
 
-Linear limita su exportación a {fmt.number(linearCap.members)} incidencias para miembros y {fmt.number(linearCap.admins)} para administradores. La cola admite {limits.topics} temas, así que filtra antes la exportación al refinamiento.
+Linear limita su exportación a {fmt.number(linearCap.members)} incidencias para miembros y {fmt.number(linearCap.admins)} para administradores. La cola admite {limits.topics} temas, así que filtra antes la exportación y deja solo lo que toque refinar.
 
-## Estimadlos juntos
+## Estímalos en equipo
 
-Haz la ronda como siempre: abre la sala, comparte el enlace, todos eligen carta y después se revela. Cada ticket es un tema de la cola, y **Siguiente tema** toma el siguiente en espera. Cuando las cartas se separan, el voto más bajo y el más alto explican antes de que nadie cambie. La [guía de estimación en remoto](/guides/remote-estimation) trata cómo llevar la sesión en una llamada.
+Haz la ronda como siempre: abre la sala, comparte el enlace, todos eligen carta y después se revela. Cada ticket es un tema de la cola, y **Siguiente tema** toma el siguiente en espera. Si los votos se dispersan, el voto más bajo y el más alto explican antes de que nadie cambie. La [guía de estimación en remoto](/guides/remote-estimation) trata cómo llevar la sesión en una llamada.
 
 El gestor guarda el ticket y la sala guarda la conversación sobre él. Un 3 junto a un 13 suele significar que dos personas imaginan un trabajo distinto, y descubrirlo es el objetivo de la ronda. Fija el valor final del tema cuando el equipo esté de acuerdo y pasa al siguiente ticket.
 
@@ -83,9 +83,9 @@ El gestor guarda el ticket y la sala guarda la conversación sobre él. Un 3 jun
   />
 </Figure>
 
-## Copia los valores de vuelta
+## Lleva los valores a tu gestor
 
-El [resumen](/docs/summary) lista cada tema con su valor final, la dispersión, las rondas y el tiempo. **Copiar como Markdown** deja una tabla en el portapapeles. **Exportar CSV** guarda un archivo con el nombre de la sala y el día. **Actualizar resumen** vuelve a leerlo tras un cambio tardío.
+El [resumen](/docs/summary) lista cada tema con su valor final, la dispersión, las rondas y el tiempo. **Copiar como Markdown** deja una tabla en el portapapeles. **Exportar como CSV** guarda un archivo con el nombre de la sala y el día. **Actualizar resumen** vuelve a leerlo tras un cambio tardío.
 
 <Figure caption="El Markdown que copia el resumen, para tres temas.">
   <pre>
@@ -95,15 +95,15 @@ El [resumen](/docs/summary) lista cada tema con su valor final, la dispersión, 
 
 Pega la tabla como comentario en el ticket del sprint, o abre el CSV y copia `final_value` junto a tus tickets. La exportación lista el título de cada tema y, si se pegó un enlace, el enlace. Deja fuera la clave, así que usa títulos que puedas buscar en Jira. Un tema sin valor final aparece como abierto.
 
-El CSV se abre en una hoja de cálculo, donde una columna de valores finales se pega de una vez. Añade en tu comentario el motivo junto a cada número, por ejemplo «8: el trabajo de exportación es nuevo». El próximo refinamiento empieza por vuestra duda.
+El CSV se abre en una hoja de cálculo, donde una columna de valores finales se pega de una vez. Añade en tu comentario el motivo junto a cada número, por ejemplo «8: el trabajo de exportación es nuevo». El próximo refinamiento empieza por tu duda.
 
-## Cuándo necesitas escritura de vuelta
+## Cuándo necesitas sincronizar con el gestor
 
-La escritura de vuelta es lo único que le falta a este camino. Un equipo que estima cientos de tickets por sprint, o que debe mantener un campo sincronizado sin pasos humanos, está mejor con una herramienta que escriba de vuelta. Traza la línea en la propia copia: mientras pegar los valores de un refinamiento lleve menos tiempo que la ronda, la integración es una cosa más que mantener. Cuatrocientos valores por sprint, comprobados por un script, son trabajo para software. Las páginas de abajo dicen a qué se conecta cada una.
+La sincronización es lo único que le falta a este camino. Un equipo que estima cientos de tickets por sprint, o que debe mantener un campo sincronizado sin pasos humanos, está mejor con una herramienta que escriba en el gestor. El límite lo marca el copiar y pegar: mientras pasar a mano los valores de un refinamiento lleve menos tiempo que la ronda, la integración es una cosa más que mantener. Cuatrocientos valores por sprint, comprobados por un script, son trabajo para software. Las páginas de abajo dicen a qué se conecta cada una.
 
 <SiteCallout tone="warn" title="Lo que le falta a v9">
   v9, la versión que describe este artículo, no tiene conexión con ningún gestor ni escritura de
-  vuelta. La sala lee lo que pegas o sueltas y no escribe nada de vuelta.
+  vuelta. La sala lee lo que pegas o sueltas y no envía nada a tu gestor.
 </SiteCallout>
 
 <SiteDataTable

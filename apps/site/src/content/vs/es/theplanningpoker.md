@@ -1,6 +1,6 @@
 ---
 title: "Free Planning Poker vs The Planning Poker"
-description: "The Planning Poker es gratis y sin cuenta para 30 personas y da títulos al acabar. Free Planning Poker es código abierto y sin cookies. Datos fechados."
+description: "Alternativa a The Planning Poker: según su página, gratis y sin cuenta para 30 personas. Cada dato con fecha y fuente."
 published: 2026-12-11
 updated: 2026-12-22
 checked: 2026-12-22
@@ -73,4 +73,4 @@ Hace que una sesión termine con algo de lo que reírse: cada persona recibe un 
 
 ## En qué es mejor Free Planning Poker
 
-La sala permanece. The Planning Poker borra una sala tras 24 horas sin actividad, y la nuestra conserva todas sus rondas. Nuestra sala tampoco tiene aviso de cookies, porque no hay cookie que preguntar, y el código es AGPL-3.0.
+La sala permanece. The Planning Poker borra una sala tras 24 horas sin actividad, y la nuestra conserva todas sus rondas. Nuestra sala tampoco tiene aviso de cookies, porque no hay ninguna cookie por la que preguntar, y el código es AGPL-3.0.

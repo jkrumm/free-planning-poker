@@ -77,7 +77,7 @@ msgstr "Más opciones de {name}"
 
 #: ../../apps/room/src/features/home/switcher-list.tsx
 msgid "Start or join a room and it shows up here."
-msgstr "Crea una sala o únete a una y aparecerá aquí."
+msgstr "Crea una sala o entra en una y aparecerá aquí."
 
 #: ../../apps/room/src/features/home/room-line.tsx
 msgid "Locked"
@@ -141,7 +141,7 @@ msgstr "Usa de 3 a 30 letras, cifras o guiones, con al menos una letra."
 
 #: ../../apps/room/src/features/home/join-form.tsx
 msgid "Join room"
-msgstr "Unirse a la sala"
+msgstr "Entrar en la sala"
 
 #: ../../apps/room/src/features/home/your-rooms.tsx
 msgid "Show all {count} rooms"

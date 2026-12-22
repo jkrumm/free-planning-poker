@@ -10,7 +10,7 @@ questions:
   - question: 'Si toda historia es pequeña, ¿para qué estimar?'
     answer: 'Quizá no haga falta. Una ronda compensa en historias que aún no son pequeñas o que nadie sabe dimensionar de un vistazo.'
   - question: '¿Basta con un experimento pequeño?'
-    answer: 'No. Muestra un mecanismo, que el trabajo olvidado aflora en grupo, no su magnitud. Probad una ronda y mirad qué encuentra tu equipo.'
+    answer: 'No. Muestra un mecanismo, que el trabajo olvidado aflora en grupo, no su magnitud. Prueba una ronda y mira qué encuentra tu equipo.'
 ---
 
 import { SiteDataTable } from 'basalt-ui/static'
@@ -28,7 +28,7 @@ export const groupSize = post.estimates.participants / post.estimates.groups
 export const claims = [
   'Conserva los valores, abandona la palabra.',
   'Ganó como etiqueta, fracasó en la práctica.',
-  'El proceso llegó antes que las personas; recuperad la palabra.',
+  'El proceso llegó antes que las personas; recupera la palabra.',
   'La IA cambia las herramientas, no la necesidad de adaptarse.',
   'Las ideas siguen vivas con otros nombres.',
 ]
@@ -47,13 +47,13 @@ export const estimates = [
 <Lead>
   Agile como etiqueta está gastado, y las ceremonias montadas a su alrededor se están muriendo.
   Agile como idea, no. Los lotes pequeños, el feedback rápido y un equipo que dimensiona el trabajo
-  junto siguen en pie. Quitad los rituales que nadie usa. Conservad la única conversación que
-  encuentra trabajo oculto, que es justo lo que es una ronda de planning poker.
+  junto siguen en pie. Quita los rituales que nadie usa. Conserva la única conversación que
+  encuentra trabajo oculto, y eso es justo una ronda de planning poker.
 </Lead>
 
 ## La etiqueta está gastada
 
-«Agile ha muerto» se escribe al menos desde 2014. Dave Thomas, firmante del Manifiesto, lo escribió entonces: conservad los valores, soltad la palabra, «take a small step towards your goal». Lee los cinco artículos de abajo y el patrón se repite: la marca pertenece a consultoras y certificados; la práctica, a los equipos. Ninguno sostiene que trabajar en pasos pequeños haya dejado de funcionar. Discuten de quién es una palabra, y un equipo puede abandonar esa pelea sin perder una sola práctica. Stefan Wolpers incluso dice adónde fueron las ideas: al product discovery y la entrega continua.
+«Agile ha muerto» se escribe al menos desde 2014. Dave Thomas, firmante del Manifiesto, lo escribió entonces: conserva los valores, suelta la palabra, «dar un pequeño paso hacia tu objetivo». Lee los cinco artículos de abajo y el patrón se repite: la marca pertenece a consultoras y certificados; la práctica, a los equipos. Ninguno sostiene que trabajar en pasos pequeños haya dejado de funcionar. Discuten de quién es una palabra, y un equipo puede abandonar esa pelea sin perder una sola práctica. Stefan Wolpers incluso dice adónde fueron las ideas: al product discovery y la entrega continua.
 
 <SiteDataTable
   label="Cinco artículos que dicen que Agile ha muerto"
@@ -74,7 +74,7 @@ export const estimates = [
 
 Este es el argumento más fuerte contra esa idea. Entre los informes State of Agile de 2022 y 2024, el uso de Scrum cayó del {scrumThen} % al {scrumNow} %. En el informe n.º 18, el {hybrid} % dice usar un modelo híbrido, mezclado o propio. Algunos equipos recortan Scrum hasta hacerlo suyo. Recorta primero la ceremonia que solo se mantiene porque el marco la enumera.
 
-Lee las cifras con cuidado. El {scrumThen} % y el {scrumNow} % vienen del comentario de Maarten Dalmijn sobre los informes, no de una comparación equivalente. La encuesta n.º 18 tiene casi {post.adoption.respondents} respuestas, sobre todo de coaches y consultores en grandes empresas, y Digital.ai no preguntó por los marcos a nivel de equipo, así que no puede contar equipos que lo hayan dejado. Estas encuestas registran cómo llaman los equipos a su método, no si siguen trabajando en pasos pequeños y pidiendo feedback.
+Lee las cifras con cuidado. El {scrumThen} % y el {scrumNow} % vienen del comentario de Maarten Dalmijn sobre los informes, no de una comparación equivalente. La encuesta n.º 18 tiene casi {post.adoption.respondents} respuestas, sobre todo de coaches y consultores en grandes empresas, y Digital.ai no preguntó por los marcos a nivel de equipo, así que no puede contar equipos que hayan dejado Scrum. Estas encuestas registran cómo llaman los equipos a su método, no si siguen trabajando en pasos pequeños y pidiendo feedback.
 
 <Figure caption="Proporción de quienes respondieron. Tres preguntas distintas, así que lee cada barra por separado.">
   <ArticleBars
@@ -122,7 +122,7 @@ Una cifra más. En un experimento de 2003, {post.estimates.participants} profesi
 
 ## Haz una ronda esta semana
 
-Toma el próximo ticket que nadie sepa dimensionar de un vistazo, abre una sala, comparte el enlace y votad a la vez. Si las cartas se separan, que el voto más bajo y el más alto se expliquen antes de que nadie cambie. Una división suele significar que dos personas imaginan un trabajo distinto, y lo sabéis antes de que empiece el sprint. Una historia que puedes terminar en uno o dos días no necesita ronda. [Abre una sala](/room/new) con el próximo ticket poco claro.
+Toma el próximo ticket que nadie sepa dimensionar de un vistazo, abre una sala, comparte el enlace y vota a la vez con tu equipo. Si las cartas se separan, que el voto más bajo y el más alto se expliquen antes de que nadie cambie. Una división suele significar que dos personas imaginan un trabajo distinto, y lo sabrás antes de que empiece el sprint. Una historia que puedes terminar en uno o dos días no necesita ronda. [Abre una sala](/room/new) con el próximo ticket poco claro.
 
 <Figure caption="El resultado de una ronda: destacan la carta más baja y la más alta.">
   <ArticleShot id="result" />

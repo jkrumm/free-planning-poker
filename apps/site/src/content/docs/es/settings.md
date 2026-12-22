@@ -38,10 +38,10 @@ Tu **nombre** se guarda en este dispositivo y aparece en tu asiento.
 
 ## Este dispositivo
 
-- **Sonido:** sonidos breves para una carta, la revelación, el consenso, un tono grave cuando se decide un valor, un toque y una nueva llegada, y dos muy suaves: otra persona ha votado y todos han votado.
+- **Sonido:** sonidos breves al poner una carta, al revelar, con el consenso, con un toque y con una nueva llegada; un tono grave al decidir un valor; y dos muy suaves: otra persona ha votado y todos han votado.
 - **Esquema de color** e **idioma:** mira [Claro y oscuro](/docs/light-and-dark) e [Idiomas](/docs/languages).
 - **Modo tranquilo:** sin reacciones, sin confeti, sin sonido y sin movimiento.
 - **Vibración:** una breve vibración cuando pones tu carta. No en el iPhone.
 - **Avisos de entradas y salidas:** activados por defecto; un [mensaje cuando alguien entra, sale o es expulsado](/docs/join-and-leave).
 - **Atajos de teclado:** activados por defecto; desactivados, las teclas sueltas como `R` y `N` no hacen nada. `Cmd K`, Intro y Esc siguen funcionando.
-- **Restablecer valores predeterminados:** devuelve sonido, modo tranquilo, vibración, avisos y atajos de teclado al estado de un dispositivo nuevo, tras una pregunta. Los ajustes de la sala no cambian.
+- **Restablecer valores predeterminados:** devuelve sonido, modo tranquilo, vibración, avisos y atajos de teclado al estado de un dispositivo nuevo, previa confirmación. Los ajustes de la sala no cambian.

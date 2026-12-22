@@ -1,6 +1,6 @@
 ---
-title: "Puntos de historia"
-description: "Los puntos de historia son una unidad de esfuerzo relativo de una historia de usuario: valoran complejidad, riesgo y volumen de trabajo, no horas."
+title: "Puntos de historia (story points)"
+description: "Qué son los puntos de historia en scrum: esfuerzo relativo, complejidad y riesgo, no horas."
 published: 2026-11-22
 figure: result
 updated: 2026-12-16
@@ -8,7 +8,7 @@ guide: decks
 related: [relative-estimation, fibonacci-sequence, velocity]
 ---
 
-Los puntos de historia son una unidad para el esfuerzo relativo de una historia de usuario, que valora la complejidad, el riesgo, las dependencias y el volumen de trabajo en lugar de horas o días. Una historia de 5 puntos es mayor que una de 3 y menor que una de 8. El número por sí solo no dice nada sobre cuánto tardará.
+Los puntos de historia (story points) son una unidad para el esfuerzo relativo de una historia de usuario, que valora la complejidad, el riesgo, las dependencias y el volumen de trabajo en lugar de horas o días. Una historia de 5 puntos es mayor que una de 3 y menor que una de 8. El número por sí solo no dice nada sobre cuánto tardará.
 
 Cada equipo construye su propia escala, así que el 5 de un equipo no es el 5 de otro. Por eso los puntos no se comparan entre equipos, y la velocidad de un equipo solo significa algo para ese equipo. El equipo entero los acuerda, y eso saca a la luz distintas visiones de la misma historia. Las reuniones e interrupciones nunca entran en un punto: se reflejan en la velocidad.
 

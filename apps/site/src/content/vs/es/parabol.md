@@ -1,10 +1,10 @@
 ---
 title: "Free Planning Poker vs Parabol Sprint Poker"
-description: "Parabol es una suite de reuniones con sincronización de Jira, GitHub y GitLab, gratis para 2 equipos. Aquí hay una sala sin cuentas. Datos enlazados."
+description: "Alternativa a Parabol: según su página, gratis para 2 equipos, con sincronización de Jira, GitHub y GitLab. Datos con fecha y fuente."
 published: 2026-11-22
 updated: 2026-12-22
 checked: 2026-12-21
-verdict: "Free Planning Poker es estimación rápida, sin configuración y sin nada que contar; elige Parabol si las estimaciones deben llegar a Jira, GitHub o GitLab, o tu equipo quiere retrospectivas en la misma herramienta."
+verdict: "Free Planning Poker es estimación rápida, sin configuración y sin cupos que vigilar; elige Parabol si las estimaciones deben llegar a Jira, GitHub o GitLab, o tu equipo quiere retrospectivas en la misma herramienta."
 tool:
   name: "Parabol"
   url: "https://www.parabol.co/"
@@ -19,7 +19,7 @@ facts:
     ahead: us
     difference: true
     column: rounds
-    ours: "Sin límite de salas, sesiones ni rondas, y sin límite de días que se conserva una sala."
+    ours: "Sin límite de salas, sesiones ni rondas, y sin límite de días de conservación de las salas."
   - topic: "Precio del plan de pago"
     claim: "Team: \"$8 per active user per month\"."
     source: "https://www.parabol.co/pricing/"
@@ -95,13 +95,13 @@ questions:
   - question: "¿Parabol Sprint Poker es gratis?"
     answer: "Su plan Starter es gratis para hasta 2 equipos, con hasta 10 reuniones al mes y 30 días de historial, según lo leído el 2026-12-09. Team cuesta 8 $ por usuario activo al mes."
   - question: "¿Parabol es de código abierto?"
-    answer: "Su repositorio está bajo la Business Source License 1.1, que el propio archivo dice que no es una licencia Open Source. Cada versión pasa a AGPL-3.0 cuatro años después de publicarse."
+    answer: "Su repositorio está bajo la Business Source License 1.1, que, según el propio archivo, no es una licencia Open Source. Cada versión pasa a AGPL-3.0 cuatro años después de publicarse."
 ---
 
 ## En qué es mejor Parabol
 
-Es una suite. Sprint Poker trae historias de Jira, GitHub y GitLab en el plan gratuito y escribe la estimación de vuelta en la incidencia. Añade una segunda dimensión a una escala, para que un equipo puntúe valor y esfuerzo para WSJF. También hace retrospectivas y comprobaciones de salud del equipo. Free Planning Poker solo hace estimación, y nada de esto en el lanzamiento.
+Es una suite. Sprint Poker trae historias de Jira, GitHub y GitLab en el plan gratuito y escribe la estimación de vuelta en la incidencia. Añade una segunda dimensión a una escala, para que un equipo puntúe valor y esfuerzo para WSJF. También hace retrospectivas y comprobaciones de salud del equipo. Free Planning Poker solo sirve para estimar y no ofrece nada de esto en el lanzamiento.
 
 ## En qué es mejor Free Planning Poker
 
-Es una sala y nada más. El plan gratuito de Parabol se queda en 2 equipos, 10 reuniones al mes y 30 días de historial, y el siguiente paso son 8 $ por usuario activo al mes. Aquí no hay plan que se te quede pequeño. La licencia de Parabol es Business Source 1.1, que su propio archivo dice que no es una licencia de código abierto hasta que cada versión pasa a AGPL-3.0 cuatro años después; la nuestra es AGPL-3.0 ya. En Free Planning Poker no hay cuenta que crear.
+Es una sala y nada más. El plan gratuito de Parabol se queda en 2 equipos, 10 reuniones al mes y 30 días de historial, y el siguiente paso son 8 $ por usuario activo al mes. Aquí no hay plan que se te quede pequeño. La licencia de Parabol es Business Source 1.1, que, según su propio archivo, no es de código abierto; cada versión pasa a AGPL-3.0 cuatro años después; la nuestra es AGPL-3.0 ya. En Free Planning Poker no hay cuenta que crear.

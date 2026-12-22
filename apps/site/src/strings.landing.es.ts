@@ -37,7 +37,7 @@ export const chromeEs: ChromeStrings = {
       href: '/glossary',
     },
     analytics: {
-      text: 'Analytics',
+      text: 'Analítica',
       href: '/analytics',
     },
     roadmap: {
@@ -104,24 +104,24 @@ export const chromeEs: ChromeStrings = {
 
 export const landingEs: LandingWords = {
   description:
-    'Free-Planning-Poker.com: scrum poker para tus puntos de historia. Comparte un enlace y planifica. Sin registro, rondas ilimitadas, código abierto.',
+    'Planning poker online gratis para tu equipo scrum. Comparte un enlace y a estimar: sin registro, rondas ilimitadas, código abierto.',
   motion: { pause: 'Pausar el movimiento', play: 'Reanudar el movimiento' },
   hero: {
     mark: 'Free-Planning-Poker.com',
     line: 'Estima tus puntos de historia',
-    text: 'Comparte un enlace y planifica. Sin registro, rondas ilimitadas.',
+    text: 'Comparte un enlace y a estimar. Sin registro, rondas ilimitadas.',
   },
   proof: {
     users: 'Usuarios',
     estimates: 'Estimaciones',
-    caption: 'Equipos ágiles de todo el mundo lo adoran',
+    caption: 'Lo usan equipos ágiles de todo el mundo',
   },
   start: chromeEs.start,
   join: {
-    heading: 'Unirse a una sala existente',
+    heading: 'Entrar en una sala existente',
     label: 'Enlace, número o nombre',
     hint: 'Pega un enlace de invitación, o escribe el número de seis cifras de la sala o su nombre.',
-    submit: 'Unirse a la sala',
+    submit: 'Entrar en la sala',
     invalid: 'Eso no es un enlace, número ni nombre de sala. Revísalo e inténtalo de nuevo.',
   },
   back: {
@@ -132,19 +132,20 @@ export const landingEs: LandingWords = {
     tag: 'Demo en vivo',
   },
   game: {
-    agreed: 'Esa es una ronda completa.',
+    agreed: 'Así es una ronda completa.',
     agreedNext: 'Tu equipo tendrá esta misma mesa, desde cualquier navegador.',
     near: 'Casi de acuerdo.',
     nearNext: 'Decide una carta o vota de nuevo.',
     split: 'Todavía no hay acuerdo.',
-    splitNext: 'Primero explican la carta más baja y la más alta, y luego todos votan de nuevo.',
+    splitNext:
+      'Primero explican quienes sacaron la carta más baja y la más alta, y luego todos votan de nuevo.',
     noEstimate: 'No hay estimación en esta ronda.',
     talkNext: 'Se habla del tema y se vota de nuevo.',
   },
   play: { first: 'Ver la ronda', again: 'Verla otra vez' },
   languages: 'Idioma',
   features: {
-    title: 'Con todo incluido',
+    title: 'Todo lo que incluye',
     result: {
       title: 'La tarjeta de resultado',
       text: 'Quién votó qué carta, la media y quién debe explicar primero.',
@@ -181,7 +182,7 @@ export const landingEs: LandingWords = {
       text: 'Mira sin carta. Súmate a la votación con un clic.',
     },
     timer: {
-      title: 'Temporizador y revelado automático',
+      title: 'Temporizador y revelación automática',
       text: 'Pon una cuenta atrás o revela cuando todos hayan votado.',
       time: '0:42',
     },
@@ -198,12 +199,12 @@ export const landingEs: LandingWords = {
   },
   devices: {
     title: 'Funciona en cualquier dispositivo',
-    text: 'Teléfono, tablet o laptop: la mesa se ajusta a la pantalla.',
+    text: 'Móvil, tableta o portátil: la mesa se ajusta a la pantalla.',
     figure: '30',
     figureText: 'personas en una mesa',
   },
   tickets: {
-    title: 'Integra tu herramienta de planificación',
+    title: 'Trae los tickets de tu gestor',
     text: 'Pega los tickets o importa un CSV de Jira, Linear, Azure DevOps o GitHub. Copia las estimaciones de vuelta.',
     from: 'Tickets de',
     tools: ['Jira', 'Linear', 'Azure DevOps', 'GitHub'],
@@ -332,7 +333,7 @@ export const landingEs: LandingWords = {
       parabol: {
         account: 'Registro para empezar',
         rounds: '10 reuniones al mes',
-        ads: 'Ninguno visto fuera de reuniones',
+        ads: 'Ninguno visto fuera de las reuniones',
         cookies: 'Sí, rastreo de terceros',
         seats: 'Usuarios ilimitados por equipo',
       },
@@ -369,7 +370,7 @@ export const landingEs: LandingWords = {
         rounds: 'Sin límite',
         ads: 'Ninguno visto',
         cookies: 'Google Analytics, si aceptas',
-        seats: '30, con observadores',
+        seats: '30, observadores incluidos',
       },
     },
   },
@@ -381,7 +382,7 @@ export const landingEs: LandingWords = {
       'Exportar el informe del sprint como CSV',
       'Iniciar sesión con una cuenta de Google',
     ],
-    topic: 'Pago: pagar con una tarjeta guardada',
+    topic: 'Checkout: pagar con una tarjeta guardada',
     queue: ['Exportar el informe del sprint como CSV', 'Modo oscuro para la página de ajustes'],
     topics: {
       result: 'Buscar por número de cliente',
@@ -389,7 +390,7 @@ export const landingEs: LandingWords = {
     },
   },
   close: {
-    title: 'Comparte un enlace y planifica',
+    title: 'Comparte un enlace y a estimar',
     text: 'Sin registro, rondas ilimitadas, código abierto.',
   },
 }

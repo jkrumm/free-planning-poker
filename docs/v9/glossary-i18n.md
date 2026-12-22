@@ -47,6 +47,25 @@ Address: German `du`, Spanish `tú` (neutral, no `vosotros`), French `vous`, Chi
 |beta|Beta|beta|bêta|测试版|beta|a language no native speaker has read|
 |CSV export, Markdown|CSV-Export, Markdown|exportación CSV, Markdown|export CSV, Markdown|CSV 导出文件, Markdown|exportação CSV, Markdown|"Title" and "Summary" are the column names a tracker writes and stay in English|
 
+## Spanish search words
+
+The words Spanish-speaking teams type (`docs/v9/evidence/search-words/es.md`), for Spanish only, room and site alike.
+
+|English|es|never|
+|-|-|-|
+|scrum poker|scrum poker|póker scrum|
+|planning poker (in titles)|planning poker|póker de planificación|
+|story points|puntos de historia, "(story points)" once on their own page|puntos de relato|
+|estimate, agile estimation|estimar, estimación ágil|cotizar, presupuestar|
+|join a room|entrar en una sala|unirse a una sala|
+|backlog refinement|refinamiento del backlog, "grooming" once|mantenimiento de la pila|
+|sprint planning|sprint planning, "planificación del sprint"|planeación|
+|T-shirt sizes|tallas de camiseta, "T-shirt sizing" once|tallas de polera|
+|velocity|velocidad del equipo|rapidez|
+|facilitator|facilitador, quien modera|animador|
+|Fibonacci sequence|secuencia de Fibonacci|sucesión de Fibonacci|
+|phone, tablet, laptop|móvil, tableta, portátil|laptop, ordenador|
+
 ## Words ruled out
 
 The message check (`packages/i18n/scripts/messages.ts`, `RULED_OUT`) refuses these whole words in the catalogues and in the site's `strings*.ts`: English "access code"; German Storypoint; French Réessaie (the address is `vous`); Brazilian Portuguese aparelho (say dispositivo) and equipe (say time); Chinese 揭示 (say 亮牌) and 卡牌 (say 牌).

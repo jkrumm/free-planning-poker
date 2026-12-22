@@ -13,7 +13,7 @@ La sala muestra un breve mensaje al borde de la pantalla cuando alguien se sient
 
 - **Entrada:** una persona nueva toma asiento.
 - **Salida:** alguien abandona la sala, o lleva ausente tanto tiempo que la sala libera su asiento.
-- **Expulsión:** alguien de la mesa ha sacado un asiento. Este mensaje permanece hasta que lo cierras.
+- **Expulsión:** alguien de la mesa ha quitado a una persona. Este mensaje permanece hasta que lo cierras.
 
 Justo después de abrir la sala o reconectar, no se anuncia nada durante unos segundos.
 

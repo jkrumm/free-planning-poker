@@ -1,6 +1,6 @@
 ---
 title: "Enviar comentarios"
-description: "Informa de un error o pide una función desde dentro de la sala, sin cuenta y sin dejar tu dirección."
+description: "Informa de un error o pide una función desde dentro de la sala."
 published: 2026-12-07
 order: 15
 feature: feedback

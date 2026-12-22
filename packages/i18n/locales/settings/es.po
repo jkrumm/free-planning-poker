@@ -117,7 +117,7 @@ msgstr "El sonido empieza después de tu primer toque."
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Reset"
-msgstr "Reiniciar"
+msgstr "Restablecer"
 
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Round timer"

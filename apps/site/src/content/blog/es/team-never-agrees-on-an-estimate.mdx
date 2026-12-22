@@ -1,0 +1,184 @@
+---
+title: 'Cuando el equipo no llega a un acuerdo'
+description: 'Cómo cerrar una historia atascada y encontrar la causa si pasa con casi todas.'
+published: 2026-12-09
+updated: 2026-12-22
+figure: split
+questions:
+  - question: '¿Tenemos que acordar un solo número?'
+    answer: 'No. Convertir el consenso en obligación puede borrar la información que lleva una dispersión amplia. El equipo necesita un valor con el que pueda convivir para la decisión en curso, o una pregunta abierta que responder primero.'
+  - question: '¿Deberíamos hacer la media de los votos?'
+    answer: 'Mejor no. Haz otra ronda y después pregunta quién puede respaldar un número propuesto. Si un equipo insiste en calcular, la mediana es mejor elección que la media.'
+  - question: '¿Qué hacemos con una historia en la que nadie coincide?'
+    answer: 'Apárcala con la pregunta abierta por escrito, divídela o pide al product owner que decida qué entra en el alcance.'
+  - question: '¿Por qué no coincidimos en casi ninguna historia?'
+    answer: 'Normalmente porque el equipo compara con cosas distintas: no hay historias de referencia compartidas, no hay una definición de terminado compartida o las historias llegan sin preparar.'
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import ArticleBars from '../../../components/article-bars.astro'
+import ArticleShot from '../../../components/article-shot.astro'
+import { figuresIn } from '../../../lib/guide-figures.ts'
+
+export const { agreementByVoters, countedRounds, guidePeriod } = figuresIn('es', {
+  voters: (from, to) => `${from} a ${to}`,
+  period: (from, to) => `del ${from} al ${to}`,
+})
+
+<Lead>
+  No coincidir en el primer voto es normal, y más cuanta más gente vota. Un equipo que sigue
+  separado en casi todas las historias después de hablar tiene otro problema: mide contra cosas
+  distintas.
+</Lead>
+
+## Cuántas veces coinciden las rondas
+
+En {countedRounds} rondas con al menos dos votos, jugadas en Free Planning Poker {guidePeriod.text},
+esta es la frecuencia con la que todos eligieron la misma carta. Los grupos grandes coinciden mucho menos, así que
+compara tu equipo con otros de su tamaño, no con el silencio.
+
+<Figure
+  caption={`Rondas en las que todos jugaron la misma carta, según el número de votantes, ${guidePeriod.text}.`}
+>
+  <ArticleBars
+    rows={agreementByVoters.map((row) => ({
+      label: `${row.label} votantes`,
+      value: row.share,
+      text: row.text,
+    }))}
+  />
+</Figure>
+
+Coincidir es sacar exactamente la misma carta. Un 5 junto a un 8 cuenta aquí como fallo, aunque son
+cartas vecinas y cualquiera de las dos sirve. Un 3 junto a un 13 es otra cosa: dos personas imaginan
+trabajos distintos. La [página de datos](/data) explica el método.
+
+## Cerrar una historia atascada
+
+**Que expliquen los extremos.** Hablan primero quienes votaron más bajo y más alto. La carta alta
+suele esconder un riesgo y la baja, un atajo. Pregunta qué vieron en vez de convencer a nadie de un
+número.
+
+**Nombra la suposición.** ¿Qué tendría que ser cierto para que fuera un 3, y qué para un 13? Las
+respuestas suelen ser hechos que alguien puede comprobar, y comprobar uno suele zanjar la discusión
+antes que una tercera votación. Pregunta también si la respuesta importa: si el orden del backlog es el
+mismo con un 5 que con un 8, para.
+
+**Vota una vez más y para.** Si las cartas siguen siendo distintas, propón un valor y pregunta quién
+puede respaldarlo. Respaldar es menos que estar de acuerdo: las preocupaciones se han escuchado y el
+número basta para la decisión.
+
+**O apárcala.** El artículo original de Grenning dice que no hay que sufrir por una historia entre
+muchas: aplázala, divídela o quédate con la estimación baja
+([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)). Descarta la estimación baja cuando
+de la historia dependa una fecha límite. Una historia aparcada con la pregunta escrita es honesta.
+
+<Figure caption="El resultado señala la carta más baja y la más alta.">
+  <ArticleShot id="result" />
+</Figure>
+
+## Atascados en casi todas las historias
+
+<SiteDataTable
+  label="Causas del desacuerdo repetido"
+  locale="es"
+  columns={[
+    { key: 'see', label: 'Qué ves', rowHeader: true, wrap: true },
+    { key: 'cause', label: 'Causa probable', wrap: true },
+    { key: 'fix', label: 'Remedio', wrap: true },
+  ]}
+  rows={[
+    {
+      see: 'Los números salen altos o bajos según la persona',
+      cause: 'No hay historias de referencia compartidas',
+      fix: 'Fija los valores de dos historias terminadas',
+    },
+    {
+      see: '«Terminado» significa cosas distintas',
+      cause: 'No hay definición de terminado',
+      fix: 'Escríbela y estima contra ella',
+    },
+    {
+      see: 'Las preguntas ocupan casi toda la reunión',
+      cause: 'Las historias llegan sin preparar',
+      fix: 'Refina antes de estimar',
+    },
+    {
+      see: 'Los especialistas votan distinto',
+      cause: 'Cada uno estima solo su parte',
+      fix: 'Estima la historia entera',
+    },
+    {
+      see: 'Se discute sobre horas',
+      cause: 'Unos piensan en tiempo y otros en tamaño',
+      fix: 'Elige una sola unidad',
+    },
+  ]}
+/>
+
+**Las historias de referencia** ayudan primero. Llama 2 a una historia pequeña terminada, para dejar
+sitio debajo, y 8 a una claramente mayor. Ten las dos a la vista mientras se vota
+([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/story-point-baselines)).
+La pregunta pasa a ser «¿se parece más al 2 o al 8?».
+
+**Una definición de terminado** zanja si las pruebas, la revisión y el despliegue entran en el número.
+La Guía de Scrum exige que todo equipo tenga una ([Guía de Scrum](https://scrumguides.org/scrum-guide.html)).
+Basta con una pantalla, y conviene tenerla abierta mientras el equipo vota.
+
+**La historia entera** es lo que cubre el número. El 8 de un tester y el 2 de un developer pueden
+describir el mismo ticket, así que las pruebas cuentan incluso para quien no las va a hacer.
+
+## Cuando el desacuerdo es lo bueno
+
+Un equipo que coincide en todo al primer voto puede estar anclado. Las cartas se ocultan para que cada
+opinión se forme antes de que nadie hable. La Agile Alliance señala como trampa forzar la convergencia
+([Agile Alliance](https://agilealliance.org/glossary/planning-poker/)).
+
+La investigación respalda hablar, con un límite. En un proyecto de software, las estimaciones en grupo
+del planning poker fueron más precisas que la media de las individuales
+([Moløkken-Østvold, Haugen y Benestad](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058)). Los equipos
+de estudiantes se volvieron demasiado optimistas, y a los expertos les fue mejor que con una simple
+media ([Mahnič y Hovelja](https://dl.acm.org/doi/10.1016/j.jss.2012.04.005)). La conversación ayuda más
+cuando quienes hablan conocen el trabajo. Si el código es nuevo para todos, dedica una hora a un spike.
+
+## Qué revisar después de la sesión
+
+Haz una lista de las historias aparcadas y del motivo: esa es tu agenda de refinamiento. El panel de
+estadísticas de la sala muestra la proporción de rondas con consenso y la dispersión típica. Si no
+cambian cuando ya hay historias de referencia, mira después los tickets, porque las cartas solo reflejan
+lo que los tickets dejaron abierto.
+
+## Fuentes
+
+Nuestras cifras: rondas {guidePeriod.text}, ver [la página de datos](/data). El resto, leído el 2026-12-09.
+
+<SiteCallout tone="neutral">
+  <ul>
+    <li>
+      <a href="https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf">
+        James Grenning: Planning Poker (2002)
+      </a>
+    </li>
+    <li>
+      <a href="https://www.mountaingoatsoftware.com/agile/story-points/story-point-baselines">
+        Mountain Goat Software: Story point baselines
+      </a>
+    </li>
+    <li>
+      <a href="https://agilealliance.org/glossary/planning-poker/">
+        Agile Alliance: Planning poker
+      </a>
+    </li>
+    <li>
+      <a href="https://scrumguides.org/scrum-guide.html">The Scrum Guide (2020)</a>
+    </li>
+    <li>
+      <a href="https://dl.acm.org/doi/10.1016/j.jss.2008.03.058">
+        Moløkken-Østvold, Haugen, Benestad (2008)
+      </a>
+    </li>
+    <li>
+      <a href="https://dl.acm.org/doi/10.1016/j.jss.2012.04.005">Mahnič, Hovelja (2012)</a>
+    </li>
+  </ul>
+</SiteCallout>

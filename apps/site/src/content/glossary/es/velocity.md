@@ -1,6 +1,6 @@
 ---
-title: "Velocidad"
-description: "La velocidad es el trabajo que un equipo termina en un sprint, normalmente contado en puntos de historia; sirve para prever, no para puntuar."
+title: "Velocidad del equipo en scrum"
+description: "Qué es la velocidad, cómo se calcula con varios sprints y para qué no sirve."
 published: 2026-11-22
 figure: result
 updated: 2026-12-16

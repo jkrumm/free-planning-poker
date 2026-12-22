@@ -1,6 +1,6 @@
 ---
-title: "Refinamiento del backlog"
-description: "El refinamiento del backlog es el trabajo continuo de dividir y definir elementos hasta que son lo bastante pequeños y claros para planificarlos."
+title: "Refinamiento del backlog (grooming)"
+description: "Qué es el backlog refinement: dividir y aclarar elementos antes de planificarlos."
 published: 2026-11-22
 figure: result
 updated: 2026-12-16
@@ -8,7 +8,7 @@ guide: when-a-spread-means-split
 related: [story-points, relative-estimation, sprint-planning]
 ---
 
-El refinamiento del backlog es el trabajo continuo de descomponer y definir mejor los elementos del product backlog en otros más pequeños y precisos. Por el camino, cada elemento gana detalles como una descripción, un orden y un tamaño. La Guía de Scrum deja la estimación a los developers que harán el trabajo. El product owner puede ayudarles a entender el elemento y a valorar las alternativas. Los elementos que el equipo puede terminar dentro de un sprint se consideran listos para la planificación del sprint.
+El refinamiento del backlog, o grooming, es el trabajo continuo de descomponer los elementos del product backlog en otros más pequeños y definirlos con más precisión. Por el camino, cada elemento gana detalles como una descripción, un orden y un tamaño. La Guía de Scrum deja la estimación a los developers que harán el trabajo. El product owner puede ayudarles a entender el elemento y a valorar las alternativas. Los elementos que el equipo puede terminar dentro de un sprint se consideran listos para la planificación del sprint.
 
 La estimación es donde el refinamiento deja ver qué sigue sin estar claro. Una historia demasiado grande para estimarla con algo de confianza se divide, y a menudo así aparecen dependencias que nadie había mencionado. Si no se puede estimar porque falta demasiada información, anota la pregunta abierta en lugar de un número. Un número puede hacer que un elemento difuso parezca más preparado de lo que está.
 
@@ -18,7 +18,7 @@ En el backlog está «Permitir que los clientes exporten sus datos». Los develo
 
 ## En la sala
 
-La cola de temas admite una lista pegada, un tema por línea, o una exportación CSV de Jira, Linear, GitHub o Azure DevOps. La clave de un ticket al principio de una línea, o un enlace a un ticket, se queda con el tema como referencia. La cola permanece en la sala entre sesiones y guarda hasta 200 temas en espera. Para devolver los valores finales a tu gestor de tareas, copia el resumen como Markdown o expórtalo como CSV.
+La cola de temas admite una lista pegada, un tema por línea, o una exportación CSV de Jira, Linear, GitHub o Azure DevOps. La clave de un ticket al principio de una línea, o un enlace a un ticket, se guarda con el tema como referencia. La cola permanece en la sala entre sesiones y guarda hasta 200 temas en espera. Para devolver los valores finales a tu gestor de tareas, copia el resumen como Markdown o expórtalo como CSV.
 
 ## Fuentes
 
