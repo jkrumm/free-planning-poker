@@ -1,7 +1,9 @@
 title: "Old v1 addresses keep working: /en answers the English page, and the share picture v1 named exists"
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: free-planning-poker
+issue: 9314
+outcome: done
 facts:
   why: "/en answers 404 on v9 (v1 serves it as the English page with 200), and so does /free-planning-poker.jpg, the picture in every v1 link preview."
   what: "apps/site/public (_redirects and the picture; git show origin/v1 for it), e2e/parity."
