@@ -1,0 +1,3 @@
+kind: Changed
+body: Repeat visits load the site's scripts and styles from the browser cache, and the next page is prefetched in production as it already was on the beta.
+time: 2026-12-22T03:03:05.124306+01:00
