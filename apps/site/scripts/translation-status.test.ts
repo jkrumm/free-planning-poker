@@ -96,6 +96,11 @@ describe('translation-status', () => {
     expect(run('--complete', 'zh').lines.join('\n')).not.toContain('% of the English text')
   })
 
+  test('a paragraph that starts with the word export is text', () => {
+    const body = 'export the summary as CSV.'
+    expect(textLength({ data: {}, body })).toBe(body.length)
+  })
+
   test('the export lines of an .mdx file are not text', () => {
     const table = "export const rows = [\n  'a long string of the table',\n]\n\nSame words."
     expect(textLength({ data: { title: 'T' }, body: table })).toBe(

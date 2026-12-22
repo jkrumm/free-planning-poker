@@ -38,6 +38,9 @@ export const excepted = [
 const minimumShare = 0.85
 const latinLocales = new Set(['de', 'es', 'fr', 'pt-br'])
 
+// An .mdx file's import lines and `export const` statements; one that opens a bracket ends where it closes.
+const mdxCode = /^(?:import .*|export const .*[[{(]\n[\s\S]*?\n[\]})].*|export const .*)$/gm
+
 const stringsIn = (value: unknown): string[] =>
   typeof value === 'string'
     ? [value]
@@ -50,7 +53,7 @@ const stringsIn = (value: unknown): string[] =>
  * and the import and export blocks of an .mdx file, which hold code and table data.
  */
 export function textLength({ data, body = '' }: ParsedEntry): number {
-  return [...stringsIn(data), body.replace(/^(import|export) [\s\S]*?(\n\n|$(?![\s\S]))/gm, '')]
+  return [...stringsIn(data), body.replace(mdxCode, '')]
     .join(' ')
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/\]\([^)]*\)/g, ']')
