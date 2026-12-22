@@ -238,6 +238,13 @@ export function nameLines(
   return lines
 }
 
+/** The lines the names of everybody the round counts take. */
+export const everyoneLines = (
+  voted: readonly string[],
+  missing: readonly string[],
+  room: { readonly first: number; readonly more: number },
+) => nameLines([...voted, ...missing], room).length
+
 /** The spread in words: the two ends and how far apart they are, or that nothing lies between them. */
 export function spreadOf(
   result: Result,

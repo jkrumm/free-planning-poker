@@ -15,6 +15,7 @@ import { BREAK } from '@fpp/room-core/types'
 import type { ResultMessages, TableMessages } from './contract.ts'
 import {
   joinLabels,
+  everyoneLines,
   joinNames,
   nameLines,
   type Group,
@@ -130,10 +131,6 @@ const CARD = 8
 const NAMES = 24
 /** As many letters of a name as a line of the names' column holds on average. */
 const LINE = { first: 27, more: 27 }
-
-/** The lines the names of everybody the round counts take. */
-const everyoneLines = (result: Result) =>
-  nameLines([...result.voted, ...result.missing], LINE).length
 
 /** A name with its bell takes the room of so many more letters, and stands on lines of 28 px. */
 const POKED = { letters: '······', line: 28 }
@@ -259,7 +256,9 @@ export function useVoters({
               reads: messages.tally({ label: messages.cardBack, count: result.cast }),
               names: list.format(result.voted),
               tone: null,
-              ...(poked === null ? {} : { keeps: everyoneLines(result) }),
+              ...(poked === null
+                ? {}
+                : { keeps: everyoneLines(result.voted, result.missing, LINE) }),
             },
           ]
     return result.groups.map((group) => {
@@ -393,7 +392,10 @@ export const votersHeight = (
   // empty state (basalt-ui's, 96 px high) with the sentence that says what will stand here.
   if (!result.revealed && namesMissing && poked.length > 0 && result.missing.length > 0) {
     const wide = poked.map(({ name, absent }) => name + (absent ?? '') + POKED.letters)
-    const cast = result.cast === 0 ? 0 : head + Math.max(40, everyoneLines(result) * 20 + 17)
+    const cast =
+      result.cast === 0
+        ? 0
+        : head + Math.max(40, everyoneLines(result.voted, result.missing, LINE) * 20 + 17)
     return cast + head + Math.max(40, nameLines(wide, LINE).length * POKED.line + 17)
   }
   if (!result.revealed) {
