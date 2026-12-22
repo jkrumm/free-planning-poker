@@ -1,9 +1,11 @@
 title: "Free Planning Poker takes the basalt-ui release: users, estimates and rooms each have one hue on site and room, the grey steps show, and v1's spotlights lose their three waivers"
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 prio: 80
 repo: free-planning-poker
-needs: [co-basalt-release]
+needs: [ co-basalt-release ]
+issue: 9340
+outcome: done
 facts:
   why: "apps/site/src/components/stats/series.ts gives blue to votes and to returning users and orange to totals and to returning rooms, so a hue means nothing. The landing page draws v1's light beams behind three lint waivers until basalt-ui's spotlight matches them (issue_9228, on its master)."
   what: "package pins of basalt-ui, apps/room/src/basalt.tokens.ts, apps/site/src/components/stats/series.ts, DESIGN.md section Series, apps/site/src/components/landing/page.module.css (.lights), .basalt/record.txt."
