@@ -120,7 +120,10 @@ export function Figures({
                 {...(delta !== undefined && {
                   delta: { value: delta, polarity: 'up-good', label: words.comparison.change },
                 })}
-                {...(estimates !== undefined && { sub: words.estimates.counted })}
+                {...(estimates !== undefined && {
+                  sub: words.estimates.counted,
+                  subLines: 3 as const,
+                })}
                 {...(footer !== undefined && { footer })}
               />
             )
