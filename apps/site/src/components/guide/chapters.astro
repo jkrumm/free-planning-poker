@@ -23,6 +23,7 @@ import {
 } from '../../lib/guide-chapters.ts'
 import {
   agreementByVoters,
+  deckLine,
   fibonacciShares,
   fibonacciVotes,
   guidePeriod,
@@ -121,6 +122,12 @@ const deckCards = (id: BuiltInDeckId) => {
   const cards = DECKS[id].cards
   const last = Math.max(...cards.map((card) => card.value ?? 0))
   return cards.map((card) => ({ label: card.label, at: id === 't-shirt' || card.value === null ? undefined : card.value / last }))
+}
+/** A deck's text without its last line, its cards, which the page draws. */
+const deckText = (html: string, id: BuiltInDeckId) => {
+  const line = `<p>${deckLine(id)}</p>`
+  if (!html.endsWith(line)) throw new Error(`the guide's deck ${id} does not end in its cards, {{deck-${id}}}`)
+  return html.slice(0, -line.length)
 }
 const most = Math.max(...fibonacciShares.map((card) => card.share))
 
@@ -277,7 +284,7 @@ const more = (slug: string) => pages.get(slug)
               <ol class={s.scale} aria-label={words.cards.label}>
                 {fibonacciShares.map((card) => (
                   <li style={`--at:${(Number(card.label) - 1) * 5}%;--share:${thousandths(card.share / most)}`}>
-                    <b>{card.text}</b><i class="bg-brand-fill" aria-hidden="true" /><PlayingCard label={card.label} />
+                    <span class={s.unseen}>{card.label}: </span><b>{card.text}</b><i class="bg-brand-fill" aria-hidden="true" /><PlayingCard label={card.label} />
                   </li>
                 ))}
               </ol>
@@ -293,9 +300,9 @@ const more = (slug: string) => pages.get(slug)
               {decks.steps.map((deck, nth) => (
                 <section class="border-light" aria-labelledby={deck.id}>
                   <h3 id={deck.id}>{deck.title}</h3>
-                  <Fragment set:html={deck.html} />
+                  <Fragment set:html={deckText(deck.html, DECK_OF[nth]!)} />
                   <div>
-                    <ul data-deck={DECK_OF[nth]}>{deckCards(DECK_OF[nth]!).map((card) => (<li><PlayingCard label={card.label} /></li>))}</ul>
+                    <ul data-deck={DECK_OF[nth]}>{deckCards(DECK_OF[nth]!).map((card) => (<li><PlayingCard label={card.label} /><span class={s.unseen}>{card.label}</span></li>))}</ul>
                     {DECK_OF[nth] !== 't-shirt' && (
                       <ol class={s.ruler} aria-hidden="true">
                         {deckCards(DECK_OF[nth]!).map((card, at, all) => (

@@ -1,9 +1,10 @@
 /**
  * Our own figures in the guide, read from src/data/figures.json at build and never typed: the Markdown names one as
- * `{{agree-7}}`, and the page, its Markdown twin and the reading time fill it in through `withGuideFigures`.
+ * `{{agree-7}}`, and the page, its Markdown twin and the reading time fill it in through `withGuideFigures`. A deck's cards are filled in the
+ * same way, `{{deck-t-shirt}}`, from the decks the rooms use.
  */
 import { createFormat } from 'basalt-ui'
-import { DECKS } from '@fpp/room-core/types'
+import { BUILT_IN_DECK_IDS, DECKS, type BuiltInDeckId } from '@fpp/room-core/types'
 import { cellOf, figureOf, figures, type PublishedCell } from './data-figures.ts'
 
 const format = createFormat({ locale: 'en', timeZone: 'UTC' })
@@ -50,7 +51,12 @@ export const guidePeriod = {
     .join(' to '),
 }
 
+/** The cards of a deck as the text lists them. */
+export const deckLine = (id: BuiltInDeckId): string =>
+  DECKS[id].cards.map((card) => card.label).join(', ')
+
 const tokens: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(BUILT_IN_DECK_IDS.map((id) => [`deck-${id}`, deckLine(id)])),
   median: format.number(valueOf(published('duration', 'median'))),
   rounds: countedRounds,
   'agree-7': agreementByVoters[3]!.text,

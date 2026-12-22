@@ -96,7 +96,7 @@ With seven to nine voters, as in the team above, everybody picked the same card 
 
 ## Which cards to use
 
-Start with Fibonacci, the default in our rooms, unless your team already has a scale it likes. The numbers move further apart as the work gets bigger, because [a 2 and a 3 are easy to tell apart and a 20 and a 21 are not](https://www.atlassian.com/agile/project-management/estimation).
+Start with Fibonacci ({{deck-fibonacci}}), the default in our rooms, unless your team already has a scale it likes. The numbers move further apart as the work gets bigger, because [a 2 and a 3 are easy to tell apart and a 20 and a 21 are not](https://www.atlassian.com/agile/project-management/estimation).
 
 <!-- stage:cards -->
 
@@ -104,13 +104,19 @@ Start with Fibonacci, the default in our rooms, unless your team already has a s
 
 Rounder numbers at the top, for sessions with large, early ideas.
 
+{{deck-modified-fibonacci}}
+
 ### Powers of two
 
 Every card is twice the one before it.
 
+{{deck-powers-of-two}}
+
 ### T-shirt sizes
 
 No numbers at all. Good for a first pass over a long backlog.
+
+{{deck-t-shirt}}
 
 <!-- stage:decks -->
 
