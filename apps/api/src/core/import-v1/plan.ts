@@ -24,6 +24,7 @@ import {
 import { hashVisitor, utcDay } from '../visitor.ts'
 import { countRetention } from './retention.ts'
 import type { DayCounts, V1Data, V1Room, V1Vote } from './v1-reader.ts'
+import { countVisits } from './visits.ts'
 
 export type Skip = {
   /** The v1 table and the id of its row. */
@@ -378,6 +379,7 @@ function planStats(data: V1Data): { stats: PlannedStat[]; days: Plan['days'] } {
     cohortDays: (day) => monthEnd(day) || day === to,
   })
   const roomCounts = countRetention({ active: roomDays, from, to })
+  const visits = countVisits(data)
   // A user is new on the first day of v1 they voted; v1 kept every day, so this looks further back than the job's 13 months.
   const seen = new Set<string>()
   for (let day = from; day <= to; day = addDays(day, 1)) {
@@ -414,6 +416,11 @@ function planStats(data: V1Data): { stats: PlannedStat[]; days: Plan['days'] } {
       if (V1_CARDS.has(card)) push(day, METRIC.cardVotes, cardDimension(V1_DECK, card), value)
     sparse(day, METRIC.pageViews, data.pageViews, (route) => route)
     sparse(day, METRIC.events, data.events, (event) => event)
+    const visited = visits.total.get(day)
+    if (visited !== undefined) push(day, METRIC.visits, '', visited)
+    sparse(day, METRIC.visitsByCountry, visits.countries, (country) => country)
+    sparse(day, METRIC.visitsByDevice, visits.devices, (device) => device)
+    sparse(day, METRIC.visitsBySource, visits.sources, (source) => source)
   }
   return { stats, days: { from, to } }
 }

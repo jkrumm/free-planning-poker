@@ -269,6 +269,11 @@ describe('the import', () => {
       { metric: 'rounds_by_voters', dimension: '2/split', value: 1 },
       { metric: 'rounds_consensus', dimension: '', value: 1 },
       { metric: 'spectator_seats', dimension: '', value: 0 },
+      // One view that day: one visit, by a device of an unknown type, from a source that is no search or ad.
+      { metric: 'visits', dimension: '', value: 1 },
+      { metric: 'visits_by_country', dimension: 'DE', value: 1 },
+      { metric: 'visits_by_device', dimension: 'other', value: 1 },
+      { metric: 'visits_by_source', dimension: 'sites', value: 1 },
       { metric: 'votes', dimension: '', value: 3 },
     ])
     const days = await one<{ first: string; last: string; n: bigint }>(
@@ -418,7 +423,7 @@ describe('the import', () => {
     }
   })
 
-  test('no column after the import holds a device, a place, a referrer or a raw user id of the fixture', async () => {
+  test('no column after the import holds a device, a place (but the country in the visit counts), a referrer or a raw user id of the fixture', async () => {
     const columns = await query<{ table_name: string; column_name: string }>(
       db,
       sql`SELECT table_name, column_name FROM information_schema.columns
@@ -428,13 +433,16 @@ describe('the import', () => {
     for (const { table_name, column_name } of columns) {
       const column = sql.raw(`"${column_name}"`)
       const table = sql.raw(`fpp."${table_name}"`)
+      // The visit counts name countries, never a person: that one dimension holds the fixture's `DE`.
+      const aggregate =
+        table_name === 'stat_daily' ? sql` AND metric <> 'visits_by_country'` : sql``
       const hits = await one<{ n: string }>(sql`
         SELECT count(*) AS n FROM ${table}
-        WHERE ${column}::text LIKE '%MARKER%' OR ${column}::text = 'DE'
+        WHERE (${column}::text LIKE '%MARKER%' OR ${column}::text = 'DE'
            OR ${column}::text LIKE ANY (ARRAY[${sql.join(
              USERS.map((user) => sql`${`%${user}%`}`),
              sql`, `,
-           )}])`)
+           )}]))${aggregate}`)
       expect({ column: `${table_name}.${column_name}`, hits: Number(hits?.n) }).toEqual({
         column: `${table_name}.${column_name}`,
         hits: 0,

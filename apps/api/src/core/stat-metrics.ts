@@ -19,9 +19,10 @@ export type MetricSpec = {
   readonly unit: string
   /**
    * `job` rows are replaced by the daily rollup; `sampler` rows hold what no table keeps, so the sampler raises them
-   * while the day runs and nothing rebuilds them; `importer` names are reserved for v9-importer's legacy rows.
+   * while the day runs and nothing rebuilds them; `importer` names are reserved for v9-importer's legacy rows;
+   * `umami` rows are replaced, a day at a time, by the job that reads Umami.
    */
-  readonly owner: 'job' | 'sampler' | 'importer'
+  readonly owner: 'job' | 'sampler' | 'importer' | 'umami'
   readonly means: string
 }
 
@@ -51,6 +52,15 @@ export const METRIC = {
   pageViews: 'page_views',
   events: 'events',
   v1Users: 'v1_users',
+  visits: 'visits',
+  visitsByCountry: 'visits_by_country',
+  visitsByDevice: 'visits_by_device',
+  visitsBySource: 'visits_by_source',
+  umamiPageViews: 'umami_page_views',
+  umamiVisits: 'umami_visits',
+  umamiVisitsByCountry: 'umami_visits_by_country',
+  umamiVisitsByDevice: 'umami_visits_by_device',
+  umamiVisitsBySource: 'umami_visits_by_source',
 } as const
 
 export type MetricName = (typeof METRIC)[keyof typeof METRIC]
@@ -244,10 +254,79 @@ const METRICS: readonly MetricSpec[] = [
     means:
       "a level, not a delta: the rows of v1's `fpp_users` (one per device that opened v1), counted on v1's last imported day; only the count is read",
   },
+  {
+    name: METRIC.visits,
+    dimension: null,
+    unit: 'visits',
+    owner: 'importer',
+    means:
+      "v1's visits that started on the day: a device's page views with no 30 minutes between two (`core/traffic.ts`)",
+  },
+  {
+    name: METRIC.visitsByCountry,
+    dimension: 'ISO 3166 country code, or `unknown`',
+    unit: 'visits',
+    owner: 'importer',
+    means: "v1's visits of the day by the country v1 stored for the device",
+  },
+  {
+    name: METRIC.visitsByDevice,
+    dimension: '`desktop`, `mobile`, `tablet`, `other`',
+    unit: 'visits',
+    owner: 'importer',
+    means: "v1's visits of the day by device class",
+  },
+  {
+    name: METRIC.visitsBySource,
+    dimension: '`search`, `ads`, `chat`, `sites`, `direct`',
+    unit: 'visits',
+    owner: 'importer',
+    means: "v1's visits of the day by the source of their first page view",
+  },
+  {
+    name: METRIC.umamiPageViews,
+    dimension: "page group, v1's route names and `other`",
+    unit: 'views',
+    owner: 'umami',
+    means: 'page views of the day that carry the tag `v9`, from Umami',
+  },
+  {
+    name: METRIC.umamiVisits,
+    dimension: null,
+    unit: 'visits',
+    owner: 'umami',
+    means: 'visits of the day from Umami; also the marker of a day read, a zero included',
+  },
+  {
+    name: METRIC.umamiVisitsByCountry,
+    dimension: 'ISO 3166 country code, or `unknown`',
+    unit: 'visits',
+    owner: 'umami',
+    means: "`visits_by_country` of Umami's visits",
+  },
+  {
+    name: METRIC.umamiVisitsByDevice,
+    dimension: '`desktop`, `mobile`, `tablet`, `other`',
+    unit: 'visits',
+    owner: 'umami',
+    means: "`visits_by_device` of Umami's visits",
+  },
+  {
+    name: METRIC.umamiVisitsBySource,
+    dimension: '`search`, `ads`, `chat`, `sites`, `direct`',
+    unit: 'visits',
+    owner: 'umami',
+    means: "`visits_by_source` of Umami's visits",
+  },
 ]
 
 /** The metrics the rollup job replaces for a day: it never touches a row of another owner. */
 export const JOB_METRICS: readonly string[] = METRICS.filter((m) => m.owner === 'job').map(
+  (m) => m.name,
+)
+
+/** The metrics the Umami job replaces for a day. */
+export const UMAMI_METRICS: readonly string[] = METRICS.filter((m) => m.owner === 'umami').map(
   (m) => m.name,
 )
 

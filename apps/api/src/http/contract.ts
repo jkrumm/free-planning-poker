@@ -39,6 +39,7 @@ const CONTRACT = {
     'GET /api/rooms/{slug}/summary 503',
     'GET /api/stats 503',
     'GET /api/stats/history 503',
+    'GET /api/stats/traffic 503',
     'POST /api/contact 400',
     'POST /api/contact 403',
     'POST /api/contact 429',

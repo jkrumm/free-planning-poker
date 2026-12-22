@@ -54,14 +54,14 @@ const body: StatsBody = {
 
 const unavailable = async () => ({ ok: false, error: 'unavailable' }) as const
 
-const appOf = (stats: StatsApi) =>
+const appOf = (stats: Omit<StatsApi, 'traffic'>) =>
   createApp({
     build: { version: '9.0.0', commit: 'abc123' },
     rooms: NO_ROOMS,
     messages: NO_MESSAGES,
     origins: new Set(),
     client: () => 'test',
-    stats,
+    stats: { traffic: async () => ({ ok: false, error: 'unavailable' }), ...stats },
     browserLogs: NO_BROWSER_LOGS,
     health: HEALTHY,
     failed: IGNORE_FAILURES,

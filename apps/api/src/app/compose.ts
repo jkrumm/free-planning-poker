@@ -24,6 +24,7 @@ import { clientOf } from '../ws/edge.ts'
 import { expiryJob } from '../jobs/expiry.ts'
 import { rollupJob } from '../jobs/rollup.ts'
 import { tablesOpenJob } from '../jobs/tables-open.ts'
+import { umamiJob } from '../jobs/umami.ts'
 import type { ApiTelemetry } from '../telemetry.ts'
 import { timerClock } from '../ws/clock.ts'
 import type { RoomServerOptions } from '../ws/edge.ts'
@@ -80,6 +81,8 @@ const compose = (env: Env, deps: Deps, health: Health) =>
     yield* Layer.build(
       rollupJob({ now, record: server.recordEvent, failed: failed('rollup', 'tick') }),
     )
+    if (env.umami === undefined) yield* Effect.logInfo('no Umami key: the traffic job does not run')
+    else yield* Layer.build(umamiJob({ now, umami: env.umami, failed: failed('umami', 'read') }))
     const clock = timerClock({
       now: deps.now,
       failed: (error) => telemetry.failure(error, { action: 'timer' }),

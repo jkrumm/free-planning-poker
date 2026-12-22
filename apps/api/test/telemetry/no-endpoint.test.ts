@@ -125,12 +125,21 @@ test('the API process with no endpoint starts, answers and writes its startup li
   try {
     const reader = child.stdout.getReader()
     let out = ''
-    while (!out.includes('\n')) {
+    while (!out.includes(' on port ')) {
       const chunk = await reader.read()
       if (chunk.done) break
       out += new TextDecoder().decode(chunk.value)
     }
-    expect(out).toBe(`fpp api dev (unknown) on port ${port}\n`)
+    // Without a Umami key the job says so once, before the startup line.
+    expect(
+      out
+        .trimEnd()
+        .split('\n')
+        .map((line) => line.replace(/^\[.*?\] INFO \(#\d+\): /, '')),
+    ).toEqual([
+      'no Umami key: the traffic job does not run',
+      `fpp api dev (unknown) on port ${port}`,
+    ])
     const health = await fetch(`http://127.0.0.1:${port}/api/health`)
     expect(health.status).toBe(200)
   } finally {
