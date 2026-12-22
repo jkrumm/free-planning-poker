@@ -4,6 +4,13 @@ import { commandsOf, selfHostingPage } from '../scripts/page-commands.ts'
 import { outputRoot, readText, realOutputs, textOf } from './output.ts'
 
 describe.each(realOutputs)('/self-hosting, build %s', (output) => {
+  test('the page links the documentation and the repository', async () => {
+    const html = await readText(outputRoot(output), 'self-hosting.html')
+    const main = /<main[^>]*>([\s\S]*)<\/main>/.exec(html)?.[1] ?? ''
+    expect(main).toContain('href="/docs"')
+    expect(main).toContain('href="https://github.com/jkrumm/free-planning-poker"')
+  })
+
   test('the page shows the commands the workflow runs, read from its source', async () => {
     const html = await readText(outputRoot(output), 'self-hosting.html')
     const source = readFileSync(selfHostingPage, 'utf8')

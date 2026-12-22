@@ -40,7 +40,9 @@ describe.each(allOutputs)('pillar and cluster links, build %s', (output) => {
     const entries = pages.filter((rel) => entryPage.test(rel))
     expect(entries.length).toBeGreaterThan(0)
     // Each language is its own cluster: its guide when the build has one, and links from its own pages only.
+    // A documentation page ends in its pager alone (articles.site.test.ts): its reader is in the room already.
     const noGuide = entries.filter((rel) => {
+      if (/(?:^|\/)docs\//.test(rel)) return false
       const prefix = prefixOf(rel)
       const guide = prefix === undefined ? 'guide.html' : `${prefix}/guide.html`
       return links.has(guide) && !links.get(rel)?.has(`/${guide.slice(0, -'.html'.length)}`)
