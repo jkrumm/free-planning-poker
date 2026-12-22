@@ -1,7 +1,9 @@
 /**
- * A whole round with the keyboard alone (docs/v9/UX.md, Accessibility): join, vote by digit, reveal with its
- * confirmation, decide in the hand, move on, copy the invite link, open and close the settings. At every step the
- * focused control shows that it is focused: its pixels differ from the same control without the focus.
+ * A whole round with the keyboard alone (docs/v9/UX.md, Accessibility): join, vote by digit, take the vote back,
+ * reset, reveal with its confirmation, vote again, cancel an automatic reveal, decide in the hand, move on, throw a
+ * reaction, remove a seat, copy the invite link, open and close the settings. Every action a table offers
+ * (@fpp/table's intents) is reached by Tab and pressed with Enter. At every step the focused control shows that it is
+ * focused: its pixels differ from the same control without the focus.
  */
 import type { Locator, Page } from '@playwright/test'
 import {
@@ -61,6 +63,11 @@ async function expectFocusSeen(page: Page, name: string) {
 }
 
 test('a whole round with the keyboard alone', async ({ page, context }) => {
+  // What the page sends: a reaction is an effect the server does not answer.
+  const sent: string[] = []
+  page.on('websocket', (socket) =>
+    socket.on('framesent', ({ payload }) => sent.push(String(payload))),
+  )
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/room/new')
   await page.waitForURL((url) => /^\/room\/(?!new)[^/]+$/.test(url.pathname))
@@ -86,6 +93,24 @@ test('a whole round with the keyboard alone', async ({ page, context }) => {
     await page.keyboard.press('5')
     await expect(card(page, '5')).toHaveAttribute('aria-pressed', 'true')
 
+    // Take the vote back on the card itself, and vote it again.
+    await tabTo(page, card(page, '5'), 'the voted card')
+    await expectFocusSeen(page, 'the voted card')
+    await page.keyboard.press('Enter')
+    await expect(card(page, '5')).toHaveAttribute('aria-pressed', 'false')
+    await page.keyboard.press('Enter')
+    await expect(card(page, '5')).toHaveAttribute('aria-pressed', 'true')
+
+    const reset = page.getByTestId('centre-reset')
+    await tabTo(page, reset, 'Reset')
+    await expectFocusSeen(page, 'Reset')
+    await page.keyboard.press('Enter')
+    await expect(card(page, '5')).toHaveAttribute('aria-pressed', 'false')
+    // Ben's socket may not have heard of the new round yet.
+    await expect(() => ben.vote('8')).toPass()
+    await page.keyboard.press('5')
+    await expect(card(page, '5')).toHaveAttribute('aria-pressed', 'true')
+
     const reveal = roundStep(page, 'reveal')
     await tabTo(page, reveal, 'Reveal')
     await expectFocusSeen(page, 'Reveal')
@@ -94,6 +119,28 @@ test('a whole round with the keyboard alone', async ({ page, context }) => {
     await expect(confirm).toBeVisible()
     await tabTo(page, confirm, 'the confirmation')
     await expectFocusSeen(page, 'the confirmation')
+    await page.keyboard.press('Enter')
+    await expectRevealed(page)
+
+    const again = roundStep(page, 'revote')
+    await tabTo(page, again, 'Vote again')
+    await expectFocusSeen(page, 'Vote again')
+    await page.keyboard.press('Enter')
+    await expectVoting(page)
+
+    // Everyone votes in a room that reveals by itself: the countdown can be cancelled.
+    await cleo.send('room.setSettings', { autoReveal: true, revealCountdown: 10 })
+    await expect(() => ben.vote('8')).toPass()
+    await cleo.vote('8')
+    await page.keyboard.press('5')
+    const cancel = page.getByTestId('centre-cancel')
+    await tabTo(page, cancel, 'Cancel')
+    await expectFocusSeen(page, 'Cancel')
+    await page.keyboard.press('Enter')
+    await expect(cancel).toHaveCount(0)
+    await expectVoting(page)
+    await cleo.send('room.setSettings', { autoReveal: false, revealCountdown: 10 })
+    await tabTo(page, reveal, 'Reveal')
     await page.keyboard.press('Enter')
     await expectRevealed(page)
 
@@ -108,6 +155,27 @@ test('a whole round with the keyboard alone', async ({ page, context }) => {
     await expectFocusSeen(page, 'Next topic')
     await page.keyboard.press('Enter')
     await expectVoting(page)
+
+    const stage = page.getByTestId('stage')
+    const reaction = stage.getByRole('button', { name: /^Throw .* at the table/ }).first()
+    await tabTo(page, reaction, 'a reaction')
+    await expectFocusSeen(page, 'a reaction')
+    await page.keyboard.press('Enter')
+    await expect.poll(() => sent.filter((frame) => frame.includes('"frame":"fx"'))).toHaveLength(1)
+
+    // Another person's plate opens their menu; removing them stands last in it, and asks first.
+    const plate = stage.getByRole('button', { name: 'Cleo', exact: true })
+    await tabTo(page, plate, "Cleo's plate")
+    await expectFocusSeen(page, "Cleo's plate")
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('menu')).toBeVisible()
+    await page.keyboard.press('End')
+    await page.keyboard.press('Enter')
+    const remove = page.getByTestId('kick-confirm')
+    await tabTo(page, remove, 'Remove')
+    await expectFocusSeen(page, 'Remove')
+    await page.keyboard.press('Enter')
+    await expect(page.getByTestId('seat')).toHaveCount(2)
 
     const invite = page.getByTestId('invite')
     await tabTo(page, invite, 'Invite')
