@@ -17,7 +17,7 @@ La cola es el panel **Temas**: el segundo icono a la derecha de la sala, o la te
 
 ## Añadir temas
 
-- Escribe un tema por línea en **Nuevos temas**. Intro los añade; Mayús e Intro empiezan una línea nueva.
+- Escribe un tema por línea en **Nuevos temas**. Enter los añade; Shift + Enter empieza una línea nueva.
 - Una línea que empiece por la clave de un ticket, como `SHOP-123 Rediseño del pago`, o un enlace a un ticket conserva esa referencia.
 - Arrastra la exportación CSV de Jira, Linear, GitHub o Azure DevOps. El archivo necesita una columna **Title** o **Summary**, termina en `.csv` o `.tsv` y ocupa como máximo 5 MB. Verás lo que contiene antes de añadir nada.
 

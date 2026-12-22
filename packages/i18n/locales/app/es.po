@@ -150,7 +150,7 @@ msgstr "Alguien de la mesa te ha retirado. Puedes volver a tomar asiento."
 
 #: ../../apps/room/src/shell/status-screens.tsx
 msgid "You were removed from the room"
-msgstr "Te han sacado de la sala"
+msgstr "Te quitaron de la sala"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/table-entry.ts
@@ -802,4 +802,4 @@ msgstr "Ha habido demasiados intentos en poco tiempo, así que espera unos minut
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "You were removed from the room."
-msgstr "Te han sacado de la sala."
+msgstr "Te quitaron de la sala."

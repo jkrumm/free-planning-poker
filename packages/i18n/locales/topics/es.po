@@ -46,7 +46,7 @@ msgstr "{0, plural, one {# tema no cabía: la cola está llena.} many {# temas n
 
 #: ../../apps/room/src/features/topics/add-form.tsx
 msgid "One per line. Enter adds them, Shift and Enter start a new line."
-msgstr "Uno por línea. Intro los añade; Mayús e Intro empiezan una línea nueva."
+msgstr "Uno por línea. Enter los añade; Shift + Enter empieza una línea nueva."
 
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "skipped"
