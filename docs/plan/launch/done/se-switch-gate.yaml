@@ -1,7 +1,9 @@
 title: "make parity refuses a production site that search engines may not read: no noindex, closed hreflang sets, every sitemap address 200"
 kind: feature
-seat: {role: lead}
+seat: { role: lead }
 repo: free-planning-poker
+issue: 9329
+outcome: done
 facts:
   why: "The one mistake that would lose the ranking v1 has is the beta build on the production domain: its _headers set noindex on every path. e2e/parity/probe.ts catches that header, but reads neither the robots meta tag nor any page beyond six v1 addresses."
   what: "e2e/parity/probe.ts and its data, the parity target in Makefile, docs/shipping.md."
