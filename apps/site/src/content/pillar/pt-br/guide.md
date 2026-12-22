@@ -1,7 +1,7 @@
 ---
 title: "Planning poker: como funciona"
 heading: "Planning poker: como funciona e como jogar"
-description: "Como funciona o planning poker: a rodada passo a passo, baralhos, story points, dispersão, times remotos e grandes e os erros a evitar."
+description: "A rodada passo a passo, baralhos, story points, dispersão, times remotos e grandes e os erros a evitar."
 published: 2026-11-22
 updated: 2026-12-22
 questions:

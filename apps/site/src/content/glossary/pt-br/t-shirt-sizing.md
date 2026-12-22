@@ -1,6 +1,6 @@
 ---
-title: "T-shirt size no Scrum: tamanhos de camiseta"
-description: "T-shirt sizing, a estimativa de PP a GG: quando usar, como mapear para pontos e onde ela falha."
+title: "T-shirt size no Scrum"
+description: "Estimativa de PP a GG: quando usar, como mapear para pontos e onde ela falha."
 published: 2026-11-22
 figure: result
 updated: 2026-12-16

@@ -1,5 +1,5 @@
 ---
-title: "Planning poker com time grande (10 a 30 pessoas)"
+title: "Planning poker com time grande"
 description: "Como conduzir a estimativa de 10 a 30 pessoas sem travar o grupo: quem vota, quem revela e o ritmo."
 published: 2026-11-22
 figure: agreement

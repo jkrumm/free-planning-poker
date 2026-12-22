@@ -1,5 +1,5 @@
 ---
-title: "Sequência de Fibonacci no Scrum: a escala"
+title: "Fibonacci no Scrum: a escala"
 description: "Por que o planning poker usa 1, 2, 3, 5, 8, 13 e 21 e como ler os intervalos."
 published: 2026-11-22
 figure: result
