@@ -155,6 +155,8 @@ type Entry = {
   readonly sentAt: number
   readonly traceparent: string
   readonly resolve: (result: CommandResult) => void
+  /** A socket has been handed the frame: the room may have it, so it goes again with its id. */
+  carried: boolean
 }
 
 type CodeSource = 'link' | 'recent' | 'typed'
@@ -178,7 +180,9 @@ export const INITIAL: RoomClientState = {
   effects: [],
 }
 
-const isVoteKind = (command: Command) =>
+type VoteCommand = Extract<Command, { type: 'poker.vote' | 'poker.clearVote' }>
+
+const isVoteKind = (command: Command): command is VoteCommand =>
   command.type === 'poker.vote' || command.type === 'poker.clearVote'
 
 export function createRoomClient(options: RoomClientOptions): RoomClient {
@@ -789,14 +793,43 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     confirmed = { round, card, sent }
   }
 
-  /** After a welcome: what was not acknowledged goes again with its id; the own vote is asserted if the view lacks it. */
+  /**
+   * A vote or clear no socket carried that asks for what the room already holds is not sent: a card picked and taken
+   * back without a line never reaches the room, where it could end the round.
+   */
+  function settleUnchanged(view: View, command: VoteCommand): boolean {
+    const round = view.activity.rounds.find((candidate) => candidate.id === command.payload.round)
+    if (round === undefined) return false
+    const card = command.type === 'poker.vote' ? command.payload.card : undefined
+    if (round.votes.find((vote) => vote.seat === view.self)?.card?.label !== card) return false
+    if (card !== undefined) confirmed = { round: round.id, card, sent: true }
+    else if (confirmed?.round === round.id) confirmed = null
+    return true
+  }
+
+  /**
+   * After a welcome: what was not acknowledged goes again with its id, unless no socket carried it and it changes
+   * nothing; the own vote is asserted if the view lacks it.
+   */
   function resume(view: View) {
+    /** Rounds with a vote or clear on the wire: what follows one there must follow it. */
+    const sending = new Set<RoundId>()
     for (const entry of Array.from(pending.values())) {
-      if (isVoteKind(entry.command)) transmitEntry(entry)
-      else {
+      const { command } = entry
+      if (!isVoteKind(command)) {
         pending.delete(entry.id)
         entry.resolve({ ok: false, reason: 'lost' })
+        continue
       }
+      const { round } = command.payload
+      if (!entry.carried && !sending.has(round) && settleUnchanged(view, command)) {
+        pending.delete(entry.id)
+        if (latestVote === entry.id) latestVote = null
+        entry.resolve({ ok: true })
+        continue
+      }
+      sending.add(round)
+      transmitEntry(entry)
     }
     publishPending()
     const mine = confirmed
@@ -909,7 +942,24 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
   }
 
   function transmitEntry(entry: Entry) {
+    entry.carried = true
     transmit({ frame: 'cmd', id: entry.id, ...entry.command, traceparent: entry.traceparent })
+  }
+
+  /**
+   * Of the votes and clears of one round that no socket carried, only the last counts: the ones before it are done
+   * with. Answers when the oldest of them was made, so that a new card does not start its wait over.
+   */
+  function replaceUnsent(round: RoundId): number | undefined {
+    let since: number | undefined
+    for (const entry of Array.from(pending.values())) {
+      const { command } = entry
+      if (entry.carried || !isVoteKind(command) || command.payload.round !== round) continue
+      since ??= entry.sentAt
+      pending.delete(entry.id)
+      entry.resolve({ ok: true })
+    }
+    return since
   }
 
   // What the interface calls.
@@ -922,12 +972,14 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     counter += 1
     const id = `${session}-${counter}`
     return new Promise<CommandResult>((resolve) => {
+      const since = isVoteKind(command) ? replaceUnsent(command.payload.round) : undefined
       const entry: Entry = {
         id,
         command,
-        sentAt: timers.now(),
+        sentAt: since ?? timers.now(),
         traceparent: newTraceparent(ports.random),
         resolve,
+        carried: false,
       }
       pending.set(id, entry)
       if (queued) latestVote = id

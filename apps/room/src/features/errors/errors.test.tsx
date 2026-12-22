@@ -219,8 +219,10 @@ describe('what the browser reports (docs/v9/ARCHITECTURE.md, Measurement; invari
     await world.cut()
     await world.advance(5_000)
     await ann.click(handCard(ann, '5'))
+    const [first] = waiting
     await ann.click(handCard(ann, '8'))
-    const [first, newest] = waiting
+    // The unsent 5 is replaced by the 8, so one vote waits.
+    const newest = waiting.at(-1)
     expect(newest).toMatch(/^[0-9a-f]{32}$/)
     expect(newest).not.toBe(first!)
     world.restore()
