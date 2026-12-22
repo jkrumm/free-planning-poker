@@ -226,7 +226,6 @@ function historyRoute<const Path extends string, Body>(
         200: t.Union([response, t.String()]),
         400: InvalidRead,
         403: Err('not_seated'),
-        404: Err('unknown_room'),
         429: Err('rate_limited'),
         503: Err('unavailable'),
       },
@@ -244,8 +243,6 @@ function historyRoute<const Path extends string, Body>(
             return status(400, { error: result.error })
           case 'not_seated':
             return status(403, { error: result.error })
-          case 'unknown_room':
-            return status(404, { error: result.error })
           case 'unavailable':
             return status(503, { error: result.error })
         }

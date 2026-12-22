@@ -46,7 +46,10 @@ function directoryOn() {
     ids: { bytes: (length) => new Uint8Array(length) } as IdSource,
     now: () => new Date(`${postgres.day}T12:00:00Z`),
     runtime: () =>
-      ({ inspect: (key: string) => (loaded.has(key) ? {} : undefined) }) as unknown as RoomRuntime,
+      ({
+        inspect: (key: string) => (loaded.has(key) ? {} : undefined),
+        seatOf: () => undefined,
+      }) as unknown as RoomRuntime,
     exhausted: () => {},
     failed: () => {},
   })
@@ -73,6 +76,22 @@ test('remembered addresses stay bounded, and a room in play is still reached whi
   expect(await visit(100_000)).toBe('1')
   expect(await visit(100_000 + others)).toBe(String(100_000 + others))
   expect(await visit(100_001)).toBe('unavailable')
+})
+
+test('while Postgres is away a stranger cannot tell a remembered address from any other', async () => {
+  const { postgres, rooms, visit } = directoryOn()
+  await visit(100_000)
+  postgres.away = true
+  for (const slug of ['100000', '100001']) {
+    for (const token of ['no-such-seat', undefined]) {
+      const error = token === undefined ? 'not_seated' : 'unavailable'
+      expect(await rooms.api.topics({ slug, token })).toEqual({ ok: false, error })
+      expect(await rooms.api.setAccess({ slug, token, access: 'open', signOut: false })).toEqual({
+        ok: false,
+        error,
+      })
+    }
+  }
 })
 
 test('a seat writes its address once a day, and an address only looked up is not written', async () => {

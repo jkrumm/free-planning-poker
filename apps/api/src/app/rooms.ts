@@ -10,7 +10,6 @@ import {
   parseRoomName,
   parseSlug,
   type AccessCode,
-  type SeatIndex,
   type Slug,
 } from '@fpp/room-core/types'
 import { sql } from 'drizzle-orm'
@@ -31,7 +30,7 @@ import { createRoom, setRoomName } from '../db/rooms.ts'
 import { listHistory } from '../db/rounds.ts'
 import { type DbServices, type Run, transact } from '../db/run.ts'
 import type { Health } from '../http/app.ts'
-import type { Failure, Limited, RoomsApi, SeatError } from '../http/rooms.ts'
+import type { Failure, Limited, RoomsApi } from '../http/rooms.ts'
 import { createAddressLimit, createRateLimit } from './rate-limit.ts'
 import type { RoomDirectory } from '../ws/edge.ts'
 
@@ -160,27 +159,32 @@ export function postgresRooms(deps: RoomsDeps): {
       found === 'unavailable' || found === null ? found : found.key,
     )
 
-  /** The seat a token proves in the live room, whatever its role. */
-  function proven(
-    key: RoomKey,
-    token: string | undefined,
-  ): { ok: true; seat: SeatIndex } | Failure<SeatError> {
-    const runtime = deps.runtime()
-    const seat =
-      token === undefined || runtime === undefined ? undefined : runtime.seatOf(key, token)
-    return seat === undefined ? { ok: false, error: 'not_seated' } : { ok: true, seat }
-  }
+  /**
+   * The seat a token proves at an address, whatever its role. A request that proves none learns nothing about the
+   * address: one that leads nowhere answers like a room, and like one remembered while Postgres is away.
+   */
+  const seatAt = (address: Slug, token: string | undefined) =>
+    Effect.gen(function* () {
+      const notSeated = { ok: false as const, error: 'not_seated' as const }
+      const away = { ok: false as const, error: 'unavailable' as const }
+      if (token === undefined) return notSeated
+      const found = yield* addressOf(address)
+      if (found === 'unavailable') return away
+      if (found === null) return notSeated
+      const { key, stored } = found
+      const runtime = deps.runtime()
+      const seat = runtime?.seatOf(key, token)
+      if (runtime === undefined || seat === undefined)
+        return stored === undefined ? away : notSeated
+      return { ok: true as const, key, seat, stored, runtime }
+    })
 
   const seatIn = (slug: string, token: string | undefined) =>
     Effect.gen(function* () {
       const address = parseSlug(slug)
       if (address === undefined || address !== slug)
         return { ok: false as const, error: 'unknown_room' as const }
-      const key = yield* keyOf(address)
-      if (key === 'unavailable') return { ok: false as const, error: 'unavailable' as const }
-      if (key === null) return { ok: false as const, error: 'unknown_room' as const }
-      const seat = proven(key, token)
-      return seat.ok ? { ok: true as const, key, seat: seat.seat } : seat
+      return yield* seatAt(address, token)
     })
 
   /** A room's history for a seat of that room: any role, proven by the token the live room knows. */
@@ -189,14 +193,9 @@ export function postgresRooms(deps: RoomsDeps): {
       const address = parseSlug(slug)
       if (address === undefined || address !== slug)
         return { ok: false as const, error: 'invalid_slug' as const }
-      const found = yield* addressOf(address)
-      if (found === 'unavailable') return { ok: false as const, error: 'unavailable' as const }
-      if (found === null) return { ok: false as const, error: 'unknown_room' as const }
-      const { key, stored } = found
-      const runtime = deps.runtime()
-      const seat = token === undefined ? undefined : runtime?.seatOf(key, token)
-      if (runtime === undefined || seat === undefined)
-        return { ok: false as const, error: 'not_seated' as const }
+      const seated = yield* seatAt(address, token)
+      if (!seated.ok) return seated
+      const { key, seat, stored, runtime } = seated
       const wait = reads.take(`${key}:${seat}`)
       if (wait !== undefined) return limited(wait)
       const read = yield* attempt(listHistory({ roomId: Number(key) }))
