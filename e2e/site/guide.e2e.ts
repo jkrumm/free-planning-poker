@@ -6,6 +6,7 @@
  */
 import { expect, test, type Page, type Route } from '@playwright/test'
 import { origin, serve } from './serve.ts'
+import { recordUmami } from './umami.ts'
 
 const away = (route: Route) => route.fulfill({ status: 503, body: '' })
 const loaded = (asked: readonly string[], name: string) =>
@@ -21,6 +22,7 @@ test('the game loads on a reach, and the team votes 3, 5 and 13 whatever the rea
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.clock.install()
+  const calls = await recordUmami(page)
   const asked = await serve(page, away)
   await page.goto(`${origin}/guide`)
   await page.waitForLoadState('networkidle')
@@ -31,6 +33,7 @@ test('the game loads on a reach, and the team votes 3, 5 and 13 whatever the rea
   await card(page, '8').click()
   await page.clock.runFor(6_000)
   await expect(game(page)).toHaveAttribute('data-step', 'outcome')
+  expect(calls).toEqual([['demo_round_done', {}]])
   const result = game(page).locator('table:visible')
   for (const vote of [/3.*Friederike/, /5.*Mara/, /8.*You/, /13.*Pål/])
     await expect(result.getByRole('row').filter({ hasText: vote })).toHaveCount(1)
