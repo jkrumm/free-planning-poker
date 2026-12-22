@@ -150,8 +150,8 @@ const Panel = memo(
 
 /**
  * The countdown to an automatic reveal as a ring on the reveal button: how much of it is left, 0 to 1.
- * Not basalt-ui's Ring (3.42.0's bare arc, issue_9251): its tone sets the arc's ink, so no arc takes the ink of the primary reveal button, and Base
- * UI's progress would join the first seat.
+ * Not basalt-ui's Ring: its `current` tone (3.45.0) inks the arc only, the track stays the neutral `stroke-selected`,
+ * which is no part of a primary button's ink, and Base UI's progress module would join the first seat.
  */
 function CountdownRing({ left }: { readonly left: number }) {
   return (

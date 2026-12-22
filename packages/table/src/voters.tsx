@@ -284,6 +284,8 @@ export function useVoters({
     phone: 'scroll',
     rowHeight: compact ? 'dense' : 'normal',
     contextMenu: false,
+    // A handle is a tab stop of its own, and nobody widens a column of two.
+    resizable: false,
     bodyRows: 1,
   } as const
   const played = useDataTable({
