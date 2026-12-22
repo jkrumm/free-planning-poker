@@ -101,15 +101,12 @@ export function Figures({
             const previous = weekOverWeek.previous[key]
             const delta = weekChange(current, previous)
             const sameDays = count(previous)
-            // All time, the votes card counts everybody at the table and says so; an older answer has votes only.
-            const estimates = key === 'votes' ? totals.estimates : undefined
             const footer = footerOf([
               sameDays === undefined ? undefined : { label: words.sameDays, value: sameDays },
-              key === 'estimatorsNew'
+              // The all-time estimates have their own card; an older answer has the votes only.
+              key === 'estimatorsNew' || (key === 'votes' && totals.estimates !== undefined)
                 ? undefined
-                : estimates === undefined
-                  ? { label: words.allTime, value: format.number(totals[key]) }
-                  : { label: words.estimates.allTime, value: format.number(estimates) },
+                : { label: words.allTime, value: format.number(totals[key]) },
             ])
             return (
               <StatCard
@@ -120,15 +117,21 @@ export function Figures({
                 {...(delta !== undefined && {
                   delta: { value: delta, polarity: 'up-good', label: words.comparison.change },
                 })}
-                {...(estimates !== undefined && {
-                  sub: words.estimates.counted,
-                  subLines: 3 as const,
-                })}
                 {...(footer !== undefined && { footer })}
               />
             )
           })}
         </div>
+        {totals.estimates !== undefined && (
+          <StatCard
+            headingLevel={2}
+            title={words.estimates.text}
+            subtitle={words.allTime}
+            value={format.number(totals.estimates)}
+            sub={words.estimates.counted}
+            subLines={2}
+          />
+        )}
         <StatCard
           headingLevel={2}
           title={words.consensusRate.text}

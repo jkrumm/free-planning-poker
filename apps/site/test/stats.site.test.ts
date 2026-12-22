@@ -27,7 +27,7 @@ describe.each(fixtureOutputs)('statistics page from the fixture snapshot, build 
     const figures = [
       format.number(totals.rounds),
       format.number(totals.estimates as number),
-      'Estimates, all time',
+      'Estimates',
       'spectators included',
       format.number(totals.consensusRounds),
       percent(consensusRate ?? 0),
