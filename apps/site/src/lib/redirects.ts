@@ -3,6 +3,7 @@
  * the root here. One rule per depth with `:placeholder` segments, never `/en/*`: Workers static assets match the raw path,
  * so a splat would turn `/en//host` into a redirect to another host, while a placeholder is one segment and never empty.
  */
+/** Twice the depth of the site's deepest page; v1 had none below one segment (e2e/parity/urls.json). */
 const DEPTH = 4
 
 /** The `_redirects` file of a build, `<from> <to> <status>` per line; the first matching line wins. */
