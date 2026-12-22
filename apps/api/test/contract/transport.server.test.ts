@@ -12,8 +12,9 @@ import {
   type ServerFrame,
 } from '@fpp/room-core/types'
 import { readdirSync, readFileSync } from 'node:fs'
-import { freePort } from 'basalt-server/test'
-import { join, plainStatus, statusOf, TestClient, hello, upgradeStatus } from './client.ts'
+import { freePort, until } from 'basalt-server/test'
+import { SOCKETS_PER_CLIENT } from '../../src/ws/edge.ts'
+import { hello, join, ORIGIN, plainStatus, statusOf, TestClient, upgradeStatus } from './client.ts'
 import { ADAPTERS, type AdapterName, SETTINGS, startServer, type Started } from './harness.ts'
 
 const ROOM = '482913'
@@ -228,6 +229,24 @@ describe.each(Object.keys(ADAPTERS) as AdapterName[])('transport contract: %s', 
     expect(other.welcome.view.room.access).toBe('locked')
   })
 
+  test('the 201st socket of one client is refused with 429, another client is not, and a closed one makes room', async () => {
+    await room.stop()
+    room = await startServer(adapter, await freePort(), { clientIpHeader: 'cf-connecting-ip' })
+    const office = '203.0.113.8'
+    const upgrade = (ip: string) =>
+      upgradeStatus(room.server.port, `/api/ws/${ROOM}`, ORIGIN, from(ip))
+    const held = await Promise.all(
+      Array.from({ length: SOCKETS_PER_CLIENT }, () =>
+        TestClient.open(room.url(ROOM), from(office)),
+      ),
+    )
+    open.push(...held)
+    expect(await upgrade(office)).toBe(429)
+    expect(await upgrade('198.51.100.9')).toBe(101)
+    held[0]!.close()
+    await until(async () => (await upgrade(office)) === 101, 'room for one more socket', 5_000)
+  })
+
   test('a slow consumer is closed at the backpressure limit, and the other seat receives every frame', async () => {
     const fast = track(await join(room.url(ROOM), { name: 'Fast' }))
     const slow = track(await join(room.url(ROOM), { name: 'Slow' }))
@@ -247,8 +266,7 @@ describe.each(Object.keys(ADAPTERS) as AdapterName[])('transport contract: %s', 
     await slow.client.next('evt', (frame) => frame.type === 'topic.added')
 
     slow.client.socket.pause()
-    const key = await room.rooms.directory.resolve(slug(ROOM))
-    if (key === null) throw new Error('the room has no key')
+    const key = room.rooms.put(slug(ROOM))
     const base = added.seq + 1_000_000
     // Events arrive over time, as a room makes them: ten per turn of the event loop, so a seat that reads keeps up.
     for (let index = 0; index < 1_000; index += 1) {

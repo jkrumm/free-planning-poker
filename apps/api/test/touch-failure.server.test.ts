@@ -1,6 +1,6 @@
 /**
- * The address touch of a room join (`directory.resolve`): a bug in it reaches `deps.failed` once, the answer of the
- * visit is the room's key all the same, and closing the scope at drain interrupts a touch still running.
+ * The address touch of a seat (`directory.seated`): a bug in it reaches `deps.failed` once and never the caller, the
+ * address still leads to its room, and closing the scope at drain interrupts a touch still running.
  */
 import { afterAll, beforeAll, expect, test } from 'bun:test'
 import type { SQL } from 'drizzle-orm'
@@ -69,7 +69,7 @@ function roomsOn(run: Run, scope: Scope.Scope, failed: (error: unknown) => void)
   })
 }
 
-test('a bug in the touch is reported once, the visit still answers the key, and a second visit of the day touches no more', async () => {
+test('a bug in the touch is reported once, the address still leads to its room, and a second seat of the day touches no more', async () => {
   const slug = (await createRoom(api)) as Slug
   const roomId = await roomIdOf(db, slug)
   const scope = Scope.makeUnsafe()
@@ -88,14 +88,15 @@ test('a bug in the touch is reported once, the visit still answers the key, and 
       reportedOnce()
     },
   )
-  expect(await rooms.directory.resolve(slug)).toBe(String(roomId))
+  rooms.directory.seated(slug, String(roomId))
   await first
   expect(reported).toHaveLength(1)
   expect(reported[0]).toBeInstanceOf(DbDefect)
 
-  // A second and a third visit: the second round trip leaves a touch forked by the first of them time to run.
-  expect(await rooms.directory.resolve(slug)).toBe(String(roomId))
-  expect(await rooms.directory.resolve(slug)).toBe(String(roomId))
+  // A second seat: the two round trips leave a touch it might fork time to run.
+  rooms.directory.seated(slug, String(roomId))
+  expect(await rooms.directory.resolve(slug, null)).toBe(String(roomId))
+  expect(await rooms.directory.resolve(slug, null)).toBe(String(roomId))
   expect(touches).toBe(1)
   expect(reported).toHaveLength(1)
   await Effect.runPromise(Scope.close(scope, Exit.void))
@@ -120,7 +121,7 @@ test('closing the scope at drain interrupts a touch still running, and reports n
     scope,
     (error) => reported.push(error),
   )
-  expect(await rooms.directory.resolve(slug)).toBe(String(roomId))
+  rooms.directory.seated(slug, String(roomId))
   await running
   await Effect.runPromise(Scope.close(scope, Exit.void))
   await ended

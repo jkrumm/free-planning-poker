@@ -80,6 +80,8 @@ export type Link = {
 
 /** What the invariant checker sees of the traffic, as the runtime sends and receives it. */
 export type Observer = {
+  /** A socket opened; the runtime is told next. */
+  readonly opened: (conn: ConnectionId) => void
   readonly received: (conn: ConnectionId, frame: unknown) => void
   readonly sent: (conn: ConnectionId, frame: ServerFrame, text: string) => void
   readonly published: (room: RoomKey, frame: ServerFrame) => void
@@ -275,6 +277,7 @@ export function network(world: {
       }
       links.set(conn, link)
       trace(`${now} ${conn} open`)
+      observer.opened(conn)
       runtime?.open(conn, { room: at.room, ip: at.ip })
       return link
     },

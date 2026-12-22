@@ -48,6 +48,13 @@ describe('the simulator', () => {
     expect(result.violations).toEqual([])
   })
 
+  test('seed 14: two sockets that never say hello are closed after 10 s, a deploy between them or not', async () => {
+    const result = await simulate({ seed: 14 })
+    expect(result.stats).toMatchObject({ silent: 2, deploys: 1 })
+    expect(result.stats.closes[1008]).toBe(2)
+    expect(result.violations).toEqual([])
+  })
+
   test('one seed gives one trace: hashed twice, the hashes match', async () => {
     const first = await traceOf42()
     expect(await traceOf42()).toEqual(first)

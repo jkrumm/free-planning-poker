@@ -516,6 +516,54 @@ describe('presence and the heartbeat', () => {
   })
 })
 
+describe('a socket that has not said hello', () => {
+  test('is closed with 1008 after 10 s, whatever room it asked for, and is no seat', async () => {
+    const room = harness()
+    room.runtime.open('mute', { room: ROOM, ip: null })
+    await room.advance(9_999)
+    expect(room.closes.has('mute')).toBe(false)
+    await room.advance(1)
+    expect(room.closes.get('mute')).toBe(1008)
+    expect(room.runtime.stats()).toEqual({ connections: 0, rooms: 0 })
+  })
+
+  test('a hello within the 10 s keeps it, and a socket that left is not closed again', async () => {
+    const room = harness()
+    const ada = await room.connect()
+    room.runtime.open('left', { room: ROOM, ip: null })
+    room.runtime.closed('left')
+    await room.advance(RUNTIME_LIMITS.helloMs)
+    expect(room.closes.size).toBe(0)
+    expect(room.welcome(ada).seat).toBe(0 as SeatIndex)
+  })
+
+  test('only a socket that takes a seat reports one: a join and a resume, no upgrade and no refusal', async () => {
+    const room = harness({ code: 'Kröte' })
+    const seated: string[] = []
+    const say = async (conn: string, hello?: Record<string, unknown>) => {
+      room.runtime.open(conn, { room: ROOM, ip: null, seated: () => seated.push(conn) })
+      if (hello !== undefined)
+        await room.runtime.receive(
+          conn,
+          JSON.stringify({
+            frame: 'hello',
+            v: 1,
+            build: 'test',
+            name: 'Ada',
+            avatar: 'a',
+            ...hello,
+          }),
+        )
+    }
+    await say('mute')
+    await say('stranger', { code: 'guess' })
+    expect(seated).toEqual([])
+    await say('join', { code: 'Kröte' })
+    await say('resume', { seatToken: room.welcome('join').seatToken })
+    expect(seated).toEqual(['join', 'resume'])
+  })
+})
+
 describe('the lock', () => {
   test('a missing and a wrong code are closed with 4005, and the unseated socket hears nothing', async () => {
     const room = harness({ code: 'Kröte' })
@@ -560,10 +608,12 @@ describe('the lock', () => {
     expect(room.welcome(right).seat).toBe(0 as SeatIndex)
   })
 
-  test('ten wrong codes in a minute pause the room for every address', async () => {
+  test('sixty wrong codes in a minute pause the room for every address', async () => {
     const room = harness({ code: 'Kröte' })
     for (let attempt = 0; attempt < RUNTIME_LIMITS.roomAttempts; attempt += 1)
-      await room.connect({ code: 'guess' }, `198.51.100.${attempt}`)
+      expect(room.reasons.get(await room.connect({ code: 'guess' }, `198.51.100.${attempt}`))).toBe(
+        attempt === 59 ? 'paused:60' : undefined,
+      )
     await room.advance(RUNTIME_LIMITS.attemptBlockMs - 41_500)
     const right = await room.connect({ code: 'Kröte' }, '192.0.2.21')
     expect(room.closes.get(right)).toBe(4005)

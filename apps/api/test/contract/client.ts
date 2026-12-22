@@ -157,6 +157,7 @@ export async function upgradeStatus(
   port: number,
   path: string,
   origin: string | null,
+  headers: Readonly<Record<string, string>> = {},
 ): Promise<number> {
   return statusOf(port, [
     `GET ${path} HTTP/1.1`,
@@ -166,6 +167,7 @@ export async function upgradeStatus(
     'Sec-WebSocket-Key: AAAAAAAAAAAAAAAAAAAAAA==',
     'Sec-WebSocket-Version: 13',
     ...(origin === null ? [] : [`Origin: ${origin}`]),
+    ...Object.entries(headers).map(([name, value]) => `${name}: ${value}`),
     '',
     '',
   ])

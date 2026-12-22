@@ -52,9 +52,13 @@ function directoryOn() {
   })
   const visit = (slug: number, room = slug) => {
     postgres.room = room
-    return rooms.directory.resolve(String(slug) as Slug)
+    return rooms.directory.resolve(String(slug) as Slug, null)
   }
-  return { postgres, loaded, rooms, visit }
+  const sit = async (slug: number) => {
+    const key = await visit(slug)
+    if (typeof key === 'string') rooms.directory.seated(String(slug) as Slug, key)
+  }
+  return { postgres, loaded, rooms, visit, sit }
 }
 
 test('remembered addresses stay bounded, and a room in play is still reached while Postgres is away', async () => {
@@ -71,13 +75,15 @@ test('remembered addresses stay bounded, and a room in play is still reached whi
   expect(await visit(100_001)).toBe('unavailable')
 })
 
-test("only today's visits are held to write each address once a day", async () => {
-  const { postgres, rooms, visit } = directoryOn()
-  for (const slug of [100_001, 100_002, 100_002]) await visit(slug)
+test('a seat writes its address once a day, and an address only looked up is not written', async () => {
+  const { postgres, rooms, visit, sit } = directoryOn()
+  await visit(100_004)
+  expect(rooms.remembered().touched).toBe(0)
+  for (const slug of [100_001, 100_002, 100_002]) await sit(slug)
   expect(rooms.remembered().touched).toBe(2)
 
   postgres.day = '2026-01-02'
-  await visit(100_003)
+  await sit(100_003)
   expect(rooms.remembered().touched).toBe(1)
 })
 
