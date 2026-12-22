@@ -87,7 +87,7 @@ describe.each(realOutputs)('roadmap, build %s', (output) => {
 
   test('names every plan of next.ts, in its group, and says none has a date', async () => {
     const html = await readText(outputRoot(output), 'roadmap.html')
-    const [, text = ''] = sectionsOf(html).find(([heading]) => heading === 'What is next') ?? []
+    const [, text = ''] = sectionsOf(html).find(([heading]) => heading === 'Plans') ?? []
     expect(plans.map((group) => group.title)).toEqual(['Next', 'Later', 'Maybe'])
     expect(plans.flatMap((group) => group.items)).toHaveLength(10)
     expect(text).toContain('None of them has a date.')
