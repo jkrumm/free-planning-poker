@@ -1,5 +1,6 @@
 ---
 title: Planning poker
+term: Planning poker
 description: "Planning poker is a team estimation technique: everyone picks a card in private, the cards turn over together, and the team talks about the gap."
 published: 2026-11-22
 figure: split
