@@ -31,7 +31,7 @@ describe.each(['fixture-production', 'fixture-beta'] as const)(
     test('the tracker is told the website, the host, no query, no fragment, and the hook', async () => {
       const html = await readText(root, 'index.html')
       expect(html).toContain(
-        `<script defer src="/api/u/p.js" data-website-id="${ID}" data-domains="next.example.com" data-exclude-search="true" data-exclude-hash="true" data-before-send="${BEFORE_SEND_GLOBAL}"></script>`,
+        `<script defer src="/api/u/p.js" data-website-id="${ID}" data-tag="v9" data-domains="next.example.com" data-exclude-search="true" data-exclude-hash="true" data-before-send="${BEFORE_SEND_GLOBAL}"></script>`,
       )
     })
 
