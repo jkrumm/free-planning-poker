@@ -226,7 +226,9 @@ export function driftProblems(english: ParsedEntry, translated: ParsedEntry): st
   // of its own, where its title is the question people search and the English title is the term itself.
   const keys = (data: Record<string, unknown>) =>
     Object.keys(data)
-      .filter((key) => key !== 'draft' && key !== 'heading' && (key !== 'term' || 'term' in english.data))
+      .filter(
+        (key) => key !== 'draft' && key !== 'heading' && (key !== 'term' || 'term' in english.data),
+      )
       .toSorted()
   differs('published', english.data.published, translated.data.published)
   differs('the frontmatter keys', keys(english.data), keys(translated.data))
