@@ -61,7 +61,7 @@ const SOCKET_CLOSE = {
   normal: 1000,
   /** No frame for 60 s: the socket is dead. */
   goingAway: 1001,
-  /** The first frame was not a valid `hello`. */
+  /** The first frame was not a valid `hello`, or none came in time. */
   policy: 1008,
   /** A frame above 16 KB. */
   tooBig: 1009,
@@ -97,10 +97,15 @@ export type AccessChange = {
 
 export type RoomRuntime = {
   /** A socket opened for a room; nothing is sent until its `hello`. */
-  /** `ip`: the client the address limits count, or null where the transport cannot tell one apart. */
   readonly open: (
     conn: ConnectionId,
-    at: { readonly room: RoomKey; readonly ip: string | null },
+    at: {
+      readonly room: RoomKey
+      /** The client the address limits count, or null where the transport cannot tell one apart. */
+      readonly ip: string | null
+      /** Called once, when the socket has taken a seat: an upgrade alone is no visit. */
+      readonly seated?: () => void
+    },
   ) => void
   /** A text frame arrived. Resolves when it has been handled, a claim of the room included. */
   readonly receive: (conn: ConnectionId, text: string) => Promise<void>
@@ -131,6 +136,9 @@ type Conn = {
   readonly id: ConnectionId
   readonly room: RoomKey
   readonly ip: string | null
+  readonly seated: (() => void) | undefined
+  /** Closes the socket when no `hello` has come; a socket that is gone or has said it cancels it. */
+  readonly unheard: TimerHandle
   phase: Phase
   seat: SeatIndex | null
   /** The device id of `hello`: handed to history with a seat's first vote of a day, and nowhere else. */
@@ -573,6 +581,7 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
   /** Forgets a socket. A seat that loses its last one is held, unless the room is draining. */
   function forget(conn: Conn) {
     conns.delete(conn.id)
+    clock.cancel(conn.unheard)
     const room = rooms.get(conn.room)
     if (room === undefined) return
     room.conns.delete(conn.id)
@@ -641,6 +650,7 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
       serverNow: clock.now(),
       ...(tookBack(room.state, index) ? { cleared: true as const } : {}),
     })
+    if (conn.seated !== undefined) detach('hello', conn.seated)
   }
 
   function mint(room: Live, index: SeatIndex, votedOn: string | null): string {
@@ -769,6 +779,7 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
     if (!parsed.success) return refuse(conn, SOCKET_CLOSE.policy)
     const frame = parsed.data
     conn.phase = 'joining'
+    clock.cancel(conn.unheard)
     let room: Live | null
     try {
       room = await load(conn.room)
@@ -942,6 +953,10 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
         id,
         room: at.room,
         ip: at.ip,
+        seated: at.seated,
+        unheard: clock.schedule(now + RUNTIME_LIMITS.helloMs, () =>
+          refuse(conn, SOCKET_CLOSE.policy),
+        ),
         phase: 'hello',
         seat: null,
         device: null,

@@ -15,6 +15,7 @@ const CONTRACT = {
     'POST /api/rooms 429',
     'POST /api/rooms 503',
     'GET /api/rooms/{slug} 400',
+    'GET /api/rooms/{slug} 429',
     'GET /api/rooms/{slug} 503',
     'PUT /api/rooms/{slug}/access 400',
     'PUT /api/rooms/{slug}/access 403',

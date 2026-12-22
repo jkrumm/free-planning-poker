@@ -78,11 +78,11 @@ export const privacyFacts = {
   },
   accessAttempts: {
     words:
-      'ten wrong attempts within a minute on one room, or five from one IP address (an IPv6 network counts as one)',
-    de: 'zehn falschen Versuchen innerhalb einer Minute in einem Raum oder fünf von einer IP-Adresse (ein IPv6-Netz zählt als eine)',
+      'sixty wrong attempts within a minute on one room, or five from one IP address (an IPv6 network counts as one)',
+    de: 'sechzig falschen Versuchen innerhalb einer Minute in einem Raum oder fünf von einer IP-Adresse (ein IPv6-Netz zählt als eine)',
     file: architecture,
     quote:
-      'After ten wrong attempts within a minute on one room, or five from one client, further attempts are refused for a minute.',
+      'After sixty wrong attempts within a minute on one room, or five from one client, further attempts are refused for a minute.',
     section: 'Room model (access)',
   },
   errorReportRetention: {
