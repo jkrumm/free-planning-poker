@@ -182,7 +182,7 @@ export const allowlist: readonly AllowedScript[] = [
       'la-visitor-language: the tag of that script, on every translated page. Without it the links work and the room follows the browser.',
   },
   {
-    match: '_astro/umami.',
+    match: '_astro/funnel-registry.',
     reason:
       "land-fpp-events: the registry of Umami's events and the track facade, one chunk shared by the landing page's scripts and the articles'.",
   },
