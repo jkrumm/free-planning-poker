@@ -24,7 +24,10 @@ for (const slug of slugs) {
     await page.goto(`${origin}/vs/${slug}`)
     const facts = page.locator('table tbody tr')
     expect(await facts.count()).toBeGreaterThan(0)
+    const rival = ((await page.locator('table thead th').nth(1).textContent()) ?? '').trim()
+    expect(rival).not.toBe('')
     for (const fact of await facts.all()) {
+      await expect(fact.getByText(rival, { exact: true })).toBeVisible()
       const name = fact.getByText('Free Planning Poker', { exact: true })
       await expect(name).toBeVisible()
       const box = await name.boundingBox()
