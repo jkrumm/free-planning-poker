@@ -33,7 +33,8 @@ describe.each(allOutputs)('articles, build %s', (output) => {
         const actions = article.split('data-slot="article-action"').slice(1)
         // A body of one section draws its action once, at the end; the guide's chapters end in one, under the sheet.
         const sections = [...article.matchAll(/<h2[^>]*\sid="[^"]+"/g)].length
-        expect(actions, rel).toHaveLength(rel === 'guide.html' || sections < 2 ? 1 : 2)
+        const once = rel === 'guide.html' || rel.startsWith('glossary/') || sections < 2
+        expect(actions, rel).toHaveLength(once ? 1 : 2)
         for (const action of actions)
           expect(action.slice(0, 1200), rel).toContain(`href="${strings.start.href}"`)
         expect(article, rel).toMatch(/data-slot="site-picture"|<table[\s>]/)
@@ -57,8 +58,8 @@ describe.each(allOutputs)('articles, build %s', (output) => {
     }
   })
 
-  test('every article h1 is followed by its byline: the author, the date and the reading time', async () => {
-    const articles = await articlesOf(output)
+  test('every article h1 but a documentation page is followed by its byline: the author, the date and the reading time', async () => {
+    const articles = (await articlesOf(output)).filter(([rel]) => leadsIntoRoom.test(rel))
     expect(articles.map(([rel]) => rel)).toContain('guide.html')
     for (const [rel, article] of articles) {
       const byline =
@@ -68,6 +69,32 @@ describe.each(allOutputs)('articles, build %s', (output) => {
       expect(byline, rel).toContain('By <a href="/about">Johannes Krumm</a>')
       expect(byline, rel).toMatch(/<time datetime="\d{4}-\d{2}-\d{2}/)
       expect(byline, rel).toMatch(/\d+ min read/)
+    }
+  })
+
+  test('a glossary term asks once and leads up to the glossary', async () => {
+    const terms = (await articlesOf(output)).filter(([rel]) => rel.startsWith('glossary/'))
+    if (realOutputs.includes(output)) expect(terms.length).toBeGreaterThan(0)
+    for (const [rel, article] of terms) {
+      expect(article.split('data-slot="article-action"'), rel).toHaveLength(2)
+      expect(article.match(/href="\/room(?:\/new)?"/g), rel).toHaveLength(1)
+      const crumbs = /<nav[^>]*data-slot="article-breadcrumb"[^>]*>([\s\S]*?)<\/nav>/.exec(
+        article,
+      )?.[1]
+      expect(crumbs, rel).toContain('href="/glossary"')
+    }
+  })
+
+  test('a documentation page ends with its pager alone: no further reading, no author, no link twice', async () => {
+    const pages = (await articlesOf(output)).filter(([rel]) => rel.startsWith('docs/'))
+    for (const [rel, article] of pages) {
+      expect(article, rel).not.toContain('data-slot="article-related"')
+      expect(article, rel).not.toContain('rel="author"')
+      expect(article, rel).not.toContain('href="/about"')
+      const end = article.slice(article.indexOf('aria-label="More pages"'))
+      const hrefs = [...end.matchAll(/\shref="([^"]+)"/g)].map((match) => match[1])
+      expect(hrefs.length, rel).toBeGreaterThan(1)
+      expect(hrefs, rel).toEqual([...new Set(hrefs)])
     }
   })
 
