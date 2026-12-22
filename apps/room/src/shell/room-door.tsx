@@ -1,4 +1,4 @@
-import { type ReactNode, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useAppEnv } from '../app-env.tsx'
 import { inviteLink } from '../features/access/link.ts'
 import { isMade, noteCopied } from '../features/home/created.ts'
@@ -10,10 +10,13 @@ import { RoomShell } from './room-shell.tsx'
 /** How long the join screen takes to go once the room is there: basalt's base duration, as its class says. */
 const FADE_MS = 250
 
+/** How long the join screen waits for the room; after it the room's own screen says that it is connecting. */
+const COVER_MS = 1_000
+
 /**
  * The way into a room: the join screen first, on a device without a name, then the room's frame around the table.
  * `/room/new` is the same page while its room is made, so the address changes under the person and nothing else does.
- * The join screen stays over the room until the room has answered, then fades.
+ * The join screen stays over the room until the room has answered, a second at most, then fades.
  */
 export function RoomDoor(props: {
   readonly slug: string
@@ -54,7 +57,7 @@ export function RoomDoor(props: {
     setEntry({ slug, ...(code === undefined ? {} : { code }) })
     setNamed(true)
   }
-  const answered = () => {
+  const lift = () => {
     if (cover !== 'open') return
     if (prefs.calm || env.prefersReducedMotion()) return setCover('gone')
     setCover('leaving')
@@ -63,6 +66,13 @@ export function RoomDoor(props: {
       FADE_MS,
     )
   }
+  const waits = inRoom && cover === 'open'
+  useEffect(() => {
+    if (!waits) return
+    const handle = env.ports.timers.setTimeout(lift, COVER_MS)
+    return () => env.ports.timers.clearTimeout(handle)
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- counted from the press, not from the last render
+  }, [waits])
   const seated = inRoom || (named && asks && !failed)
   return (
     <>
@@ -71,7 +81,7 @@ export function RoomDoor(props: {
           slug={slug}
           code={entry.slug === slug ? entry.code : undefined}
           panel={panel}
-          onAnswer={answered}
+          onAnswer={lift}
         >
           {props.children}
         </RoomShell>

@@ -211,7 +211,7 @@ describe('the join screen', () => {
         .closest('form')
         ?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
     })
-    expect(ann.byId('join-screen').hasAttribute('inert')).toBe(true)
+    expect(ann.byId('join-screen').querySelector('main')!.hasAttribute('inert')).toBe(true)
     // What the address had answered stays on it while the room comes up.
     expect(ann.byId('join-screen').querySelector('h1')?.textContent).toBe('Team Alpha')
     expect(ann.byId('door').textContent).toBe('3 people at the table')
@@ -220,6 +220,47 @@ describe('the join screen', () => {
     expect(ann.maybeById('join-screen')).toBeNull()
     await ann.unmount()
   })
+})
+
+test('a network that lets no socket open shows the connection after a second, and the header works throughout', async () => {
+  for (const reducedMotion of [true, false]) {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path,
+      ip: '192.0.2.70',
+      reducedMotion,
+      fetch: async () => held(),
+    })
+    // A proxy that swallows the upgrade: the socket neither opens nor closes.
+    Object.assign(ann.env.ports, {
+      WebSocket: function () {
+        return { close: () => {}, send: () => {} }
+      },
+    })
+    await ann.submit(ann.byId('name-input'))
+    const cover = ann.byId('join-screen')
+    expect(cover.querySelector('main')!.hasAttribute('inert')).toBe(true)
+    expect(cover.querySelector('header')!.closest('[inert]')).toBeNull()
+    // A second from the press, and the fade.
+    await world.advance(800)
+    expect(ann.maybeById('join-screen')).toBeNull()
+    expect(ann.byId('status').dataset['status']).toBe('connecting')
+    expect(ann.byId('status-screen').textContent).toContain('Connecting to the room…')
+    await ann.unmount()
+  }
+})
+
+test('an address no room can have says so without asking the server', async () => {
+  const world = createWorld()
+  const ann = await openSeat(world, {
+    path: '/room/ab',
+    ip: '192.0.2.71',
+    fetch: async () => reply(422, {}),
+  })
+  expect(ann.byId('status-screen').textContent).toContain('There is no room at /room/ab.')
+  expect(ann.maybeById('name-input')).toBeNull()
+  expect(ann.requests).toEqual([])
+  await ann.unmount()
 })
 
 describe('/room/new', () => {
