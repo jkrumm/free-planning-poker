@@ -30,7 +30,13 @@ export async function lookupName(
   }
 }
 
-export type BookingOutcome = 'saved' | 'invalid-name' | 'taken' | 'refused' | 'unavailable'
+export type BookingOutcome =
+  | 'saved'
+  | 'invalid-name'
+  | 'taken'
+  | 'limited'
+  | 'refused'
+  | 'unavailable'
 
 /** Books the name with the seat's secret. The room's events bring every seat the result; nothing here edits the view. */
 export async function putName(
@@ -51,6 +57,7 @@ export async function putName(
     // 400 is the rule of the value, 422 the route's own length limit: both are the same answer to a person.
     if (response.status === 400 || response.status === 422) return 'invalid-name'
     if (response.status === 409) return 'taken'
+    if (response.status === 429) return 'limited'
     if (response.status === 403 || response.status === 404) return 'refused'
     return 'unavailable'
   } catch {

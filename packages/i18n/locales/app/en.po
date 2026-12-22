@@ -775,6 +775,10 @@ msgstr "Room password"
 msgid "{name}, {state}"
 msgstr "{name}, {state}"
 
+#: ../../apps/room/src/shell/join.tsx
+msgid "Too many tries just now, so wait a few minutes and try again."
+msgstr "Too many tries just now, so wait a few minutes and try again."
+
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "You were removed from the room."
 msgstr "You were removed from the room."

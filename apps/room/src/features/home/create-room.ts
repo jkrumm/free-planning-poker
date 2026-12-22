@@ -5,7 +5,7 @@ import { track } from '@fpp/telemetry/browser'
 import { UMAMI_EVENT } from '@fpp/telemetry/umami'
 import type { AppEnv } from '../../app-env.tsx'
 
-export type CreateFailure = 'invalid' | 'taken' | 'failed'
+export type CreateFailure = 'invalid' | 'taken' | 'limited' | 'failed'
 
 /** A room under a drawn number, or under `name`, booked with it; its address, or why there is none. */
 export async function createRoom(
@@ -21,6 +21,7 @@ export async function createRoom(
     // 400 is the rule of the value, 422 the route's own length limit.
     if (response.status === 400 || response.status === 422) return 'invalid'
     if (response.status === 409) return 'taken'
+    if (response.status === 429) return 'limited'
     if (response.status !== 201) return 'failed'
     const body = await response.json()
     if (!isRecord(body)) return 'failed'

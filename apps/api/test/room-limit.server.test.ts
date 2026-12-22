@@ -5,6 +5,7 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { freePort, startTestDatabase, type TestDatabase } from 'basalt-server/test'
 import { type DbClient, prepare, startApi } from './api.ts'
+import { hello, TestClient } from './contract/client.ts'
 
 const MINUTE = 60_000
 
@@ -31,14 +32,29 @@ afterAll(async () => {
 const create = (client: string) =>
   api.http('/rooms', { method: 'POST', body: '{}', headers: { 'cf-connecting-ip': client } })
 
-test('the 21st creation of one client in ten minutes is refused, a naming included, and another client is served', async () => {
+const name = (client: string, slug: string, token: string, wanted: string) =>
+  api.http(`/rooms/${slug}/name`, {
+    method: 'PUT',
+    body: JSON.stringify({ name: wanted }),
+    headers: { 'cf-connecting-ip': client, authorization: `Bearer ${token}` },
+  })
+
+test('the 21st creation of one client in ten minutes is refused, a naming counted, and another client is served', async () => {
   const slugs: string[] = []
-  for (let made = 0; made < 20; made += 1) {
+  for (let made = 0; made < 19; made += 1) {
     const response = await create('203.0.113.1')
     expect(response.status).toBe(201)
     slugs.push(((await response.json()) as { slug: string }).slug)
   }
+  const slug = slugs[0]!
+  const seat = await TestClient.open(api.ws(slug))
+  seat.send(hello({ name: 'Ann' }))
+  const { seatToken } = await seat.next('welcome')
+  // Without a seat a naming spends nothing.
+  expect((await name('203.0.113.1', slug, 'stranger', 'team-stranger')).status).toBe(403)
+  expect((await name('203.0.113.1', slug, seatToken, 'team-alpha')).status).toBe(200)
 
+  expect((await name('203.0.113.1', slug, seatToken, 'team-beta')).status).toBe(429)
   const refused = await create('203.0.113.1')
   expect(refused.status).toBe(429)
   expect(refused.headers.get('retry-after')).toBe('600')
@@ -47,4 +63,5 @@ test('the 21st creation of one client in ten minutes is refused, a naming includ
 
   now += 10 * MINUTE
   expect((await create('203.0.113.1')).status).toBe(201)
+  seat.socket.close()
 })

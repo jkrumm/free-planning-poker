@@ -172,3 +172,9 @@ msgstr "无法创建房间。请检查网络连接后重试。"
 #: ../../apps/room/src/features/home/room-line.tsx
 msgid "{people, plural, one {# here now} other {# here now}}"
 msgstr "{people, plural, other {现在有 # 人}}"
+
+#: ../../apps/room/src/features/home/join-form.tsx
+#: ../../apps/room/src/features/home/no-room.tsx
+#: ../../apps/room/src/features/home/start-form.tsx
+msgid "Too many tries just now, so wait a few minutes and try again."
+msgstr "短时间内尝试次数过多，请等几分钟后再试。"
