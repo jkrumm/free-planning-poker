@@ -35,7 +35,7 @@ describe.each(realOutputs)('the look, build %s', (output) => {
   })
 
   test('the header marks the page the reader is on', async () => {
-    const header = headerOf(await readText(root, 'guide.html'))
+    const header = withoutLanguageLinks(headerOf(await readText(root, 'guide.html')))
     expect(header).toMatch(
       /href="\/guide"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/guide"/,
     )
