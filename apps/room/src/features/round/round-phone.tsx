@@ -190,6 +190,8 @@ export function RoundPrimary(props: { readonly sheet?: boolean }) {
     </Button>
   ) : (
     <Button
+      // A button of its own: the reveal's emphasis, still coming in with the last vote, would fade on under these words.
+      key="next"
       variant="primary"
       data-testid="next-topic"
       {...(props.sheet === true ? UNNAMED : {})}

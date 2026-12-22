@@ -76,6 +76,8 @@ function Bar(props: { readonly view: View }) {
                   </Button>
                 ) : null}
                 <Button
+                  // A button of its own: "Take back my vote" stood in this place and would fade into it, grey on grey.
+                  key="next"
                   variant="primary"
                   data-testid="next-topic"
                   onClick={() => void run({ type: 'topic.next', payload: { round: id } })}
