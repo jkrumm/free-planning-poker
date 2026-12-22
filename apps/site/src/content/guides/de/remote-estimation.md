@@ -57,7 +57,7 @@ Lasst das Thema auf dem Bildschirm, während ihr redet. Der Raum zeigt es in der
 
 Remote Schätzen scheitert, wenn alle nebenbei anderes tun oder eine Person das Team auf eine Zahl einschwört, bevor die anderen nachgedacht haben. Mountain Goat Software rät der Moderation, leisem Widerspruch Raum zu geben ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)). Verdeckte Karten erledigen die halbe Arbeit. Die andere Hälfte: die stille Person namentlich fragen.
 
-**Jemand hat nicht abgestimmt.** Nach 20 Sekunden, sobald eine Karte liegt, nennt die Rundenleiste, wer fehlt, und alle können diese Person anstupsen.
+**Jemand hat nicht abgestimmt.** Die Stimmenkarte neben dem Tisch nennt, wer fehlt. Nach 20 Sekunden, sobald eine Karte liegt, können alle diese Person anstupsen.
 
 **Jemand ist in einem anderen Tab.** Ist der Tab des Raums 30 Sekunden verborgen, wird dein Platz abgedunkelt: Du giltst als abwesend. Bei automatischem Aufdecken kann der Countdown ohne deine Stimme starten. Lass es aus, wenn dein Team Beschreibungen in einem anderen Tab liest. Lässt du es an, wähle eine Verzögerung, in der jemand noch abbrechen kann.
 

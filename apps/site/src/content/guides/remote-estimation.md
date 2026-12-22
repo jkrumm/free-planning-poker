@@ -55,7 +55,7 @@ Aim for enough agreement to make the decision the estimate is for, not for ident
 
 People multitask, or one person talks the team into a number before the others have thought. Hidden cards solve half of that. The other half is making space for quiet disagreement ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)): ask the quiet person by name.
 
-**Somebody has not voted.** After 20 seconds, once a card is in, the round bar names who is missing, and anyone can poke them.
+**Somebody has not voted.** The votes card beside the table names who is missing. After 20 seconds, once a card is in, anyone can poke them.
 
 **Somebody tabbed away.** A tab hidden for 30 seconds counts as away, and auto reveal can start without that vote. Leave auto reveal off if your team reads tickets in another tab.
 

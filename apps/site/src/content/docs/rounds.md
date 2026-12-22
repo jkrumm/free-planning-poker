@@ -17,7 +17,7 @@ A round is one attempt to estimate one topic. It is either voting or revealed.
 
 The round bar shows the topic, the time and how many have voted. Click the topic's title to edit it. **Take back my vote** removes your card. On a phone this is the line under the room's name; **Take back my vote** and **Vote again** are in the menu at the bottom right (the three dots), and the people button names who is missing.
 
-After 20 seconds, once somebody has voted, the bar names who is still missing. Select a name to poke that person.
+The card beside the table lists who has not voted yet. After 20 seconds, once somebody has voted, select a name there to poke that person (on a phone, under People).
 
 <figure><img src="/docs/img/round-voting.webp" alt="A round in progress: four of eight players have played a face-down card, the round bar shows 4 of 8 voted and the button Reveal cards" width="876" height="810" loading="lazy" /></figure>
 

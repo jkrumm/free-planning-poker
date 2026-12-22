@@ -122,7 +122,8 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `result-summary` | the average and the decision, the first line of the result card in the Room sheet (not under the table, where the felt says them) |
 | `final-values` | in the phone's Room sheet: the row of cards that can be the final value |
 | `final-value` | one of them; `data-card` |
-| `final-value-result` | the line on the felt once the topic is decided; `data-card` is the final value |
+| `decided-card` | the card the room decided on, over the middle of the felt; none over the stack of a consensus |
+| `final-value-result` | the line a reader hears on the felt once the topic is decided; `data-card` is the final value |
 | `revote` | button of the round bar or the phone's menu: vote again on the same topic, where the felt does not offer it (`centre-revote`) |
 | `next-topic` | button of the round bar or the phone's dock: close this topic and move on, where the felt does not offer it (`centre-next`) |
 | `centre-reveal` | button in the table's centre while people vote: reveal the cards; disabled with no vote in |

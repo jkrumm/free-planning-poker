@@ -17,7 +17,7 @@ Un tour est une tentative d’estimer un sujet. Il est soit en cours de vote, so
 
 La barre du tour montre le sujet, le temps et le nombre de personnes ayant voté. Cliquez sur le titre du sujet pour le modifier. **Retirer mon vote** enlève votre carte. Sur téléphone, c’est la ligne sous le nom de la salle ; **Retirer mon vote** et **Revoter** sont dans le menu en bas à droite (les trois points), et le bouton des personnes nomme celles qui manquent.
 
-Après 20 secondes, dès que quelqu’un a voté, la barre nomme les personnes qui manquent encore. Choisissez un nom pour faire signe à cette personne.
+La carte à côté de la table indique qui n’a pas encore voté. Après 20 secondes, dès que quelqu’un a voté, choisissez-y un nom pour faire signe à cette personne (sur téléphone, sous Personnes).
 
 <figure><img src="/docs/img/round-voting.webp" alt="Un tour en cours : quatre joueurs sur huit ont posé une carte face cachée, la barre du tour indique que 4 sur 8 ont voté, avec le bouton Révéler les cartes" width="876" height="810" loading="lazy" /></figure>
 

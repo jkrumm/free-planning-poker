@@ -17,7 +17,7 @@ Una ronda es un intento de estimar un tema. Está en votación o revelada.
 
 La barra de ronda muestra el tema, el tiempo y cuántos han votado. Haz clic en el título del tema para editarlo. **Retirar mi voto** quita tu carta. En el móvil es la línea bajo el nombre de la sala; **Retirar mi voto** y **Votar de nuevo** están en el menú de abajo a la derecha (los tres puntos), y el botón de personas nombra a quien falta.
 
-A los 20 segundos, una vez que alguien ha votado, la barra nombra a quien falta. Pulsa un nombre para darle un toque.
+La tarjeta junto a la mesa muestra quién no ha votado todavía. A los 20 segundos, una vez que alguien ha votado, pulsa allí un nombre para darle un toque (en el móvil, en Personas).
 
 <figure><img src="/docs/img/round-voting.webp" alt="Una ronda en curso: cuatro de ocho jugadores han puesto una carta boca abajo, la barra de ronda muestra Han votado 4 de 8 y el botón Revelar cartas" width="876" height="810" loading="lazy" /></figure>
 

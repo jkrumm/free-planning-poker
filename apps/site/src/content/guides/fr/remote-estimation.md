@@ -54,7 +54,7 @@ Un à trois tours suffisent en général. Au-delà, l’élément demande à êt
 
 L’estimation à distance échoue quand on fait autre chose en même temps, ou quand une personne impose un nombre avant que les autres aient réfléchi. Mountain Goat Software demande à la personne qui facilite de laisser de la place au désaccord discret ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)). Les cartes cachées font la moitié du travail. L’autre moitié : interpeller la personne qui se tait.
 
-**Quelqu’un n’a pas voté.** Après 20 secondes, dès qu’une carte est posée, la barre du tour nomme les personnes qui manquent, et chacun peut leur faire signe.
+**Quelqu’un n’a pas voté.** La carte des votes à côté de la table nomme les personnes qui manquent. Après 20 secondes, dès qu’une carte est posée, chacun peut leur faire signe.
 
 **Quelqu’un est passé sur un autre onglet.** Masquez l’onglet de la salle pendant 30 secondes et votre place est grisée : vous comptez comme absent. Avec la révélation automatique, le compte à rebours peut démarrer sans votre vote. Laissez-la désactivée si votre équipe lit les tickets dans un autre onglet. Si vous la gardez, choisissez un délai assez long pour que quelqu’un puisse annuler.
 

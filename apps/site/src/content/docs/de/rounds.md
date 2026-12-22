@@ -17,7 +17,7 @@ Eine Runde ist ein Versuch, ein Thema zu schätzen. Sie ist entweder in der Abst
 
 Die Rundenleiste zeigt das Thema, die Zeit und wie viele abgestimmt haben. Klicke auf den Titel des Themas, um ihn zu bearbeiten. **Stimme zurücknehmen** entfernt deine Karte. Auf dem Handy ist das die Zeile unter dem Namen des Raums; **Stimme zurücknehmen** und **Noch einmal abstimmen** stehen im Menü unten rechts (die drei Punkte), und der Personen-Button nennt, wer noch fehlt.
 
-Nach 20 Sekunden, sobald jemand abgestimmt hat, nennt die Leiste, wer noch fehlt. Wähle einen Namen, um diese Person anzustupsen.
+Die Karte neben dem Tisch listet, wer noch nicht gewählt hat. Nach 20 Sekunden, sobald jemand abgestimmt hat, wähle dort einen Namen, um diese Person anzustupsen (auf dem Handy unter Personen).
 
 <figure><img src="/docs/img/round-voting.webp" alt="Eine laufende Runde: Vier von acht Spielern haben eine verdeckte Karte gespielt, die Rundenleiste zeigt, dass 4 von 8 abgestimmt haben, und den Button Karten aufdecken" width="876" height="810" loading="lazy" /></figure>
 

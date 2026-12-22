@@ -34,7 +34,7 @@ How do you run planning poker with 10 to 30 people? Split the group into teams o
 
 The seats get smaller as players join, and on a phone the table scrolls once they no longer fit. You always sit at the bottom centre.
 
-The round bar shows "7 of 9 voted". After 20 seconds it names who is missing, and any player can poke them. A seat whose tab has been hidden for 30 seconds is dimmed and does not block auto reveal. Auto reveal starts a three-second ring when the last active player has voted, and any player can cancel it. One absent person never stalls the others.
+The round bar shows "7 of 9 voted". The votes card names who is missing, and after 20 seconds any player can poke them. A seat whose tab has been hidden for 30 seconds is dimmed and does not block auto reveal. Auto reveal starts a three-second ring when the last active player has voted, and any player can cancel it. One absent person never stalls the others.
 
 ## Keeping the pace
 

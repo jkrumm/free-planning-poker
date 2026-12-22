@@ -132,16 +132,18 @@ The reveal is the only choreographed sequence. It takes at most 1.6 seconds:
 ![The reveal as first drawn, in four frames: voting, flip, sort, result. The built table does not sort the cards.](img/reveal.svg)
 
 1. Cards flip in seat order, 320 ms each, the stagger scaled so that 30 seats finish as fast as 6.
-2. The cards stay at their seats, face up. The distribution is a bar per card in the result card beside the table, with who played what.
+2. The cards stay at their seats, face up. The distribution is a bar per card in the result card beside the table, with who played what; it rises once every value it draws has turned, so no result stands before its card. The own card turns at its seat like every other.
 3. The middle of the table shows the average for numeric decks. The spread is announced to screen readers.
 4. On consensus the cards gather into one stack and confetti fires once.
+
+A decision is the second moment: the chosen card rises into the middle of the table in 400 ms with "Decided" under it and one low, quiet tone, no confetti. So a decided round and a consensus end in the same picture, one card over one line; the average leaves the table with it. After a second vote on a topic the result also names what the round before ran from and to.
 
 Enter, Space or a click on the table skips to the end state. With reduced motion the cards swap faces without movement and the histogram simply appears. Distance between cards is measured in deck positions, so the rules work for T-shirt sizes as well as numbers.
 
 ## Motion, sound, touch
 
 - **Motion** runs on transform and opacity, with durations and easings from basalt-ui's motion tokens: 150 ms and 250 ms today, a slow step and spring presets on the list for basalt-ui 3. Whether CSS alone carries the table or the `motion` library basalt-ui already depends on, the arena decides. Nothing animates in a loop.
-- **Sound** is seven short samples: card placed, somebody else's vote, everyone has voted, reveal, consensus, poke, someone joined. On for new users as in v1, starting after the first tap on the page, one toggle, remembered on the device. Users who had sound off in v1 keep it off. A leave plays the joined sample lower. Somebody else's vote is quieter than one's own card and sounds at most once a second; "everyone has voted" sounds once per round, in place of the last vote. What is seen with them is already there and moves no layout: the card on its seat, the count on the felt, the reveal button emphasised (owner, third room verdict). Every sample plays at half its recorded level (owner, third room verdict).
+- **Sound** is eight short samples: card placed, somebody else's vote, everyone has voted, reveal, consensus, a decision, poke, someone joined. On for new users as in v1, starting after the first tap on the page, one toggle, remembered on the device. Users who had sound off in v1 keep it off. A leave plays the joined sample lower. Somebody else's vote is quieter than one's own card and sounds at most once a second; "everyone has voted" sounds once per round, in place of the last vote. What is seen with them is already there and moves no layout: the card on its seat, the count on the felt, the reveal button emphasised (owner, third room verdict). Every sample plays at half its recorded level (owner, third room verdict).
 - **Haptics** are a 10 ms tick on Android when a card lands. iOS offers none to web pages; nothing depends on it.
 - **Reactions** are emoji thrown at a seat: an arc, a small bounce, gone. One every two seconds per person, never stored. The same mechanism carries the poke. A competitor's operator calls throwing things their most loved feature; it costs one ephemeral message type.
 
@@ -189,7 +191,7 @@ The table's look is picked from competing entries, not designed once on paper. S
 
 ## Decks and facilitation
 
-- **Decks** are data: Fibonacci (default, as v1), modified Fibonacci, T-shirt, powers of two, and custom values; `?` (abstain) and a break card are available in each. Every card carries a number behind its label, and T-shirt sizes map onto the Fibonacci numbers, so history and statistics compare across decks.
+- **Decks** are data: Fibonacci (default, as v1), modified Fibonacci, T-shirt, powers of two, two themed decks (Fruit and Animals: emoji on Fibonacci numbers, custom decks on the wire, `THEMED_DECKS` in `packages/room-core/src/decks.ts`), and custom values; `?` (abstain) and a break card are available in each. Every card carries a number behind its label, and T-shirt sizes map onto the Fibonacci numbers, so history and statistics compare across decks.
 - **Topics.** Type a topic, paste a list, one per line, or drop a tracker's CSV export. A line that starts with a ticket key ("SHOP-123 Checkout redesign") or is a tracker link keeps that reference, so the result can find its way back later. The queue feeds the round bar, survives the weekend, and holds up to 200 topics.
 - **Timer.** Optional countdown of 30, 60 or 120 seconds as a ring on the round bar. When it runs out with auto reveal off, nothing happens. With auto reveal on, it starts the same cancellable three-second ring as the last vote does.
 
@@ -330,7 +332,7 @@ Visibility is measured with what is free: Search Console, Bing's AI performance 
 | Home (Your rooms) | a deliberate leave, like the People panel's button: the seat is given up before the page moves, so the others read "<name> left" and never a seat held as reconnecting; with another tab of the same device in the room the seat stays; a reload, a closed tab or Back keep the grace |
 | Table or card view | One table at every size, no switch |
 | Elapsed-time counter | kept, plus the optional countdown |
-| Four sounds, on by default | seven sounds, on by default, a leave sounds like a join, lower |
+| Four sounds, on by default | eight sounds, on by default, a leave sounds like a join, lower |
 | Confetti on a unanimous vote | kept |
 | Room statistics in the sidebar | the Insights panel |
 | Home page jumps into the last room | recent rooms at `/room`, on the landing page and as a switcher in the room |
