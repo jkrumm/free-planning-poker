@@ -60,7 +60,7 @@ The table is the stage: the demo is the room's own table under the hero, running
 | Works on every device: phone, tablet, laptop; the table fits the screen | docs/v9/UX.md:92-93 (the room's layout by width, a phone on its side included) |
 | 30 people at one table; 30 people a room (the free plans) | docs/v9/UX.md:12 ("30 players per room") |
 | Make your own deck: up to 20 cards, each a number or a name of up to 8 characters with its number; the number is what the statistics compare | apps/site/src/content/docs/settings.md:33; packages/room-core/src/decks.ts:42, :88-:112; apps/room/src/features/settings/custom-deck.ts |
-| The two typed decks (fruit, animals, each one family of emoji) | `THEMED_DECKS` (packages/room-core/src/decks.ts), which the room's settings offer too; each emoji is one code point, two of the 8 UTF-16 units |
+| The two typed decks (fruit, animals, each one family of emoji) | `THEMED_DECKS` (packages/room-core/src/themed-decks.ts), which the room's settings offer too; each emoji is one code point, two of the 8 UTF-16 units |
 | Jira, Linear, Azure DevOps, GitHub: paste keys or links, or drop the CSV export; each key and link stays | apps/site/src/content/docs/topics.md:21-22; packages/room-core/src/paste.ts:4, :50-:94 (links of all four), csv.ts |
 | Every topic with its final value, copied as Markdown or exported as CSV | apps/site/src/content/docs/summary.md:3 |
 | Planned: connections to Jira and Linear after the launch (no date) | docs/v9/STRATEGY.md:221-227 |
