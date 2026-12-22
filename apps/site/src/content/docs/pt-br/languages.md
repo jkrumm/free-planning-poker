@@ -6,7 +6,7 @@ order: 13
 feature: language
 questions:
   - question: "Estas páginas também são traduzidas?"
-    answer: "{documentationLanguages}"
+    answer: "Sim. A documentação também existe em português, além do inglês; o resto depende de cada página ter sido traduzida."
 ---
 
 Na primeira visita, a sala segue o idioma do seu navegador. Você pode mudá-lo no cabeçalho de [suas salas](/room) ou nas configurações da sala: em **Este dispositivo**, selecione **Cores, idioma e mais**.
