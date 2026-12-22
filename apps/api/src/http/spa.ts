@@ -6,6 +6,9 @@
  * `/docs`, which the site serves and this image does not: where no edge takes it first, it redirects to the public site.
  * Everything else is not this module's.
  *
+ * The shell carries the room's content policy: everything from this origin. Inline styles are allowed; of inline
+ * scripts only the build's own run, each named by its hash.
+ *
  * A chat reads a pasted room link's head and no script, so the shell names the room it is asked for: from the address
  * alone, never from a lookup, which would tell any stranger what a room is called.
  */
@@ -32,6 +35,25 @@ const IMMUTABLE = 'public, max-age=31536000, immutable'
 
 const notFound = () =>
   new Response('not found', { status: 404, headers: { 'cache-control': 'no-store' } })
+
+/** A script tag without a `src`, and the code in it. */
+const INLINE_SCRIPT = /<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g
+
+/** The policy for one shell: its inline scripts by hash, read from the very text that is sent. */
+function policyOf(html: string): string {
+  const hashes = [...html.matchAll(INLINE_SCRIPT)].map(
+    ([, code = '']) => `'sha256-${new Bun.CryptoHasher('sha256').update(code).digest('base64')}'`,
+  )
+  return [
+    "default-src 'self'",
+    ["script-src 'self'", ...hashes].join(' '),
+    // React and the table set styles on elements.
+    "style-src 'self' 'unsafe-inline'",
+    // The stylesheet draws small pictures as data URLs.
+    "img-src 'self' data:",
+    "frame-ancestors 'none'",
+  ].join('; ')
+}
 
 /** The name a room's address says, or undefined on a page that is no room's. */
 function inviteOf(pathname: string): string | undefined {
@@ -84,13 +106,12 @@ export function createSpa(dir: string, origin?: string): Spa | undefined {
     const { pathname } = new URL(request.url)
     if (DOCS.test(pathname)) return Response.redirect(PUBLIC_SITE + pathname, 302)
     if (SHELL.test(pathname)) {
-      const page =
-        request.method === 'HEAD' ? null : shellFor(await Bun.file(shell).text(), pathname, origin)
-      return new Response(page, {
+      const page = shellFor(await Bun.file(shell).text(), pathname, origin)
+      return new Response(request.method === 'HEAD' ? null : page, {
         headers: {
           'content-type': 'text/html; charset=utf-8',
           'cache-control': 'no-cache',
-          'content-security-policy': "frame-ancestors 'none'",
+          'content-security-policy': policyOf(page),
           'referrer-policy': 'no-referrer',
           'x-content-type-options': 'nosniff',
         },

@@ -1,6 +1,7 @@
 name: Security
 
-# The weekly dependency scan: OSV-Scanner over the lockfiles of the default branch. Scheduled and on demand only:
+# The weekly scans: OSV-Scanner over the lockfiles of the default branch, and Grype over the published image, which also holds
+# the base image's system packages. Scheduled and on demand only:
 # a push or a pull request does not wait for it, and a finding is a signal to the factory, not a merge blocker (as the nightly).
 
 on:
@@ -13,6 +14,18 @@ permissions:
   contents: read
 
 jobs:
+  image:
+    # The image people self-host, pulled with no login. A finding of severity high or critical fails the run; the log
+    # lists them with the version that fixes each.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: ghcr.io/jkrumm/free-planning-poker:latest
+          severity-cutoff: high
+          output-format: table
+
   scan:
     # OSV-Scanner's reusable workflow, pinned by commit (the tag in the comment). It uploads its SARIF to code scanning
     # and fails the run on a vulnerability.

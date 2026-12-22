@@ -1,0 +1,3 @@
+kind: Security
+body: The room page now loads scripts and connects only to its own address, and the self-hosting compose file runs the API without extra Linux capabilities.
+time: 2026-12-22T14:17:05.959827+01:00

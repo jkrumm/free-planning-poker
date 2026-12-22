@@ -11,8 +11,19 @@ import { freePort } from 'basalt-server/test'
 import { createSpa } from '../src/http/spa.ts'
 import { startServer, type Started } from './contract/harness.ts'
 
+const INLINE = 'window.frame = 1'
+const INLINE_HASH = `'sha256-${new Bun.CryptoHasher('sha256').update(INLINE).digest('base64')}'`
+const POLICY = [
+  "default-src 'self'",
+  `script-src 'self' ${INLINE_HASH}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "frame-ancestors 'none'",
+].join('; ')
 const SHELL =
-  '<!doctype html><title>Free Planning Poker</title><meta property="og:title" content="Planning poker room" /><meta property="og:image" content="https://free-planning-poker.com/_room/link-preview.png" /><script type="module" src="/_room/assets/index-AbCd1234.js"></script>'
+  '<!doctype html><title>Free Planning Poker</title><meta property="og:title" content="Planning poker room" /><meta property="og:image" content="https://free-planning-poker.com/_room/link-preview.png" /><script type="module" src="/_room/assets/index-AbCd1234.js"></script><script>' +
+  INLINE +
+  '</script>'
 const ORIGIN = 'https://rooms.example.com'
 const titled = (title: string) =>
   SHELL.replace('<title>Free Planning Poker', () => `<title>${title}`)
@@ -58,7 +69,8 @@ test('a room address answers the shell, which is never cached', async () => {
     expect(response.status).toBe(200)
     expect(response.headers.get('cache-control')).toBe('no-cache')
     expect(response.headers.get('content-type')).toContain('text/html')
-    expect(response.headers.get('content-security-policy')).toBe("frame-ancestors 'none'")
+    // Everything from the own origin; an inline script of the shell runs by its hash, no other does.
+    expect(response.headers.get('content-security-policy')).toBe(POLICY)
     // The room's address is its path: no request the page makes carries it as a Referer.
     expect(response.headers.get('referrer-policy')).toBe('no-referrer')
     expect(await response.text()).toBe(page)
@@ -88,7 +100,7 @@ test('nothing of a hostile address reaches the page', async () => {
     const [title, ...rest] = [...page.matchAll(/<title>([^<]*)<\/title>/g)].map((match) => match[1])
     expect(rest).toEqual([])
     expect(title).toMatch(/^(Free Planning Poker|Join [a-z0-9-]{3,30})$/)
-    expect(page.match(/<script/g)).toHaveLength(1)
+    expect(page.match(/<script/g)).toHaveLength(2)
     expect(page).not.toContain('<img')
     expect(page.length).toBeLessThan(SHELL.length + 100)
   }

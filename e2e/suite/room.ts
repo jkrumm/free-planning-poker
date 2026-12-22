@@ -22,6 +22,8 @@ export type Seat = {
   readonly page: Page
   /** Every frame this page received on any WebSocket, in order, as text. */
   readonly frames: string[]
+  /** What the content policy refused on this page. */
+  readonly violations: readonly string[]
   /** What went over this page's sockets, both ways, with the time of each: attached to a failed test. */
   readonly wire: string[]
 }
@@ -74,6 +76,17 @@ async function newSeat(
 ): Promise<Seat> {
   const context = await browser.newContext({ baseURL, ...contextOptions })
   opened.push(context)
+  // What the page's content policy refuses; no test may cause any.
+  const violations: string[] = []
+  await context.exposeBinding('fppPolicyViolation', (_source, violation: string) => {
+    violations.push(violation)
+  })
+  await context.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', (event) => {
+      const report = window as unknown as { fppPolicyViolation: (violation: string) => void }
+      report.fppPolicyViolation(`${event.violatedDirective} ${event.blockedURI}`)
+    })
+  })
   const page = await context.newPage()
   const frames: string[] = []
   const wire: string[] = []
@@ -93,7 +106,7 @@ async function newSeat(
     socket.on('close', () => note(`socket ${id} closed`))
   })
   page.on('console', (message) => note(`console ${message.type()}: ${message.text()}`))
-  return { name, context, page, frames, wire }
+  return { name, context, page, frames, wire, violations }
 }
 
 /** What a failed test's page said: the connection, the round and any notice or question, then what went over the wire. */
@@ -193,6 +206,7 @@ export const test = base.extend<Fixtures>({
     })
     if (testInfo.status !== testInfo.expectedStatus) await attachReports(testInfo, taken)
     await Promise.all(opened.map((context) => context.close()))
+    expect(taken.flatMap((seat) => seat.violations)).toEqual([])
   },
 })
 
