@@ -140,7 +140,8 @@ export type Session = {
   /** The day at its start in UTC, to draw an axis. */
   readonly date: Date
   readonly rounds: number
-  readonly consensusShare: number
+  /** Null on a day with no round two or more voted in. */
+  readonly consensusShare: number | null
   readonly spread: number | null
   readonly secondsToReveal: number | null
 }
@@ -155,7 +156,7 @@ export type Figures = {
   readonly seconds: number
   readonly spectators: number
   readonly spectatorsPerRound: number | null
-  /** Rounds with consensus over all rounds, 0 to 1. */
+  /** Rounds with consensus over the rounds two or more voted in, 0 to 1. */
   readonly consensusShare: number | null
   /** The median spread in deck positions. */
   readonly spread: number | null
@@ -169,6 +170,12 @@ export type Figures = {
 
 const average = (sum: number, count: number) => (count === 0 ? null : sum / count)
 
+/** One voter cannot disagree, so such a round says nothing about consensus. */
+function consensusShareOf(rounds: readonly Round[]): number | null {
+  const compared = rounds.filter((round) => round.voters >= 2)
+  return average(compared.filter((round) => round.consensus).length, compared.length)
+}
+
 /** `YYYY-MM-DD` of an instant in a time zone. */
 export const dayOf = (ms: number, timeZone: string): string => zonedDay(ms, timeZone).day
 
@@ -178,7 +185,7 @@ function sessionOf(day: string, rounds: readonly Round[], customDeck: Deck | und
     day,
     date: new Date(Date.UTC(year, month - 1, date)),
     rounds: rounds.length,
-    consensusShare: rounds.filter((round) => round.consensus).length / rounds.length,
+    consensusShare: consensusShareOf(rounds),
     spread: median(rounds.flatMap((round) => spreadOf(round, customDeck) ?? [])),
     secondsToReveal: median(rounds.flatMap((round) => secondsToReveal(round) ?? [])),
   }
@@ -215,7 +222,7 @@ export function figuresOf(
     seconds: durations.reduce((sum, seconds) => sum + seconds, 0),
     spectators,
     spectatorsPerRound: average(spectators, rounds.length),
-    consensusShare: average(rounds.filter((round) => round.consensus).length, rounds.length),
+    consensusShare: consensusShareOf(rounds),
     spread: median(rounds.flatMap((round) => spreadOf(round, customDeck) ?? [])),
     secondsToReveal: median(durations),
     wins: [...wins.values()].toSorted(

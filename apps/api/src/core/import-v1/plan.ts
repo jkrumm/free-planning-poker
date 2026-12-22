@@ -12,6 +12,7 @@
 import { createHash } from 'node:crypto'
 import { DECKS, DEFAULT_DECK_ID, parseSlug, parseV1Address } from '@fpp/room-core/types'
 import type { AddressKind } from '../address.ts'
+import { agreementOf } from '../stat-agreement.ts'
 import { addDays } from '../stat-calendar.ts'
 import { cardDimension, hourDimension, METRIC } from '../stat-metrics.ts'
 import { hashVisitor, utcDay } from '../visitor.ts'
@@ -278,6 +279,8 @@ function planStats(data: V1Data): { stats: PlannedStat[]; days: Plan['days'] } {
     created: number
     rooms: Set<number>
     hours: Map<string, number>
+    voters: Map<string, number>
+    spread: Map<string, number>
   }
   const days = new Map<string, Day>()
   const dayOf = (day: string): Day => {
@@ -292,6 +295,8 @@ function planStats(data: V1Data): { stats: PlannedStat[]; days: Plan['days'] } {
           created: 0,
           rooms: new Set(),
           hours: new Map(),
+          voters: new Map(),
+          spread: new Map(),
         }),
       )
     return of
@@ -305,6 +310,17 @@ function planStats(data: V1Data): { stats: PlannedStat[]; days: Plan['days'] } {
     day.rooms.add(vote.roomId)
     const hour = hourDimension(vote.votedAt.getUTCHours())
     day.hours.set(hour, (day.hours.get(hour) ?? 0) + 1)
+    const agreement = agreementOf({
+      deck: V1_DECK,
+      consensus: vote.lowest === vote.highest,
+      distribution: [],
+      summary:
+        vote.count > 0 ? { lowest: vote.lowest, highest: vote.highest, count: vote.count } : null,
+    })
+    if (agreement.voters !== null)
+      day.voters.set(agreement.voters, (day.voters.get(agreement.voters) ?? 0) + 1)
+    if (agreement.spread !== null)
+      day.spread.set(agreement.spread, (day.spread.get(agreement.spread) ?? 0) + 1)
   }
   for (const room of data.rooms) dayOf(utcDay(room.firstUsedAt)).created += 1
   const all = [
@@ -367,6 +383,8 @@ function planStats(data: V1Data): { stats: PlannedStat[]; days: Plan['days'] } {
     if (day === to) push(day, METRIC.v1Users, '', data.read['fpp_users'] ?? 0)
     for (const [cohort, value] of device?.cohorts ?? [])
       push(day, METRIC.cohortActive, cohort, value)
+    for (const [bucket, value] of of?.voters ?? []) push(day, METRIC.roundsByVoters, bucket, value)
+    for (const [bucket, value] of of?.spread ?? []) push(day, METRIC.roundsBySpread, bucket, value)
     for (const [hour, value] of of?.hours ?? []) push(day, METRIC.roundsByHour, hour, value)
     for (const [card, value] of data.cards.get(day) ?? [])
       if (V1_CARDS.has(card)) push(day, METRIC.cardVotes, cardDimension(V1_DECK, card), value)

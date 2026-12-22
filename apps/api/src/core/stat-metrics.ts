@@ -30,6 +30,8 @@ export const METRIC = {
   rounds: 'rounds',
   votes: 'votes',
   roundsConsensus: 'rounds_consensus',
+  roundsByVoters: 'rounds_by_voters',
+  roundsBySpread: 'rounds_by_spread',
   roundsByHour: 'rounds_by_hour',
   roomsCreated: 'rooms_created',
   roomsActive: 'rooms_active',
@@ -73,6 +75,23 @@ const METRICS: readonly MetricSpec[] = [
     unit: 'rounds',
     owner: 'job',
     means: 'rounds revealed on the day in which everyone who voted played the same estimate',
+  },
+  {
+    name: METRIC.roundsByVoters,
+    dimension:
+      'votes in the round and whether they agreed: `2`, `3-4`, `5-6`, `7-9`, `10+`, then `/agreed` or `/split`',
+    unit: 'rounds',
+    owner: 'job',
+    means:
+      'rounds revealed on the day with two or more votes, custom decks left out; the consensus rate is the agreed ones over all of them',
+  },
+  {
+    name: METRIC.roundsBySpread,
+    dimension: 'deck positions between the lowest and the highest card: `0`, `1`, `2`, `more`',
+    unit: 'rounds',
+    owner: 'job',
+    means:
+      'rounds revealed on the day with two or more votes for a card of a built-in deck (`core/stat-agreement.ts`)',
   },
   {
     name: METRIC.roundsByHour,
