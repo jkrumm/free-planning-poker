@@ -86,6 +86,8 @@ export type Observer = {
   readonly closed: (conn: ConnectionId, code: number) => void
   /** The socket was lost on the wire: the runtime is told next. */
   readonly lost: (conn: ConnectionId) => void
+  /** What the network did to one frame of the socket, for a watcher (`moments.ts`); the checks do not need it. */
+  readonly faulted?: (conn: ConnectionId, fault: 'lost' | 'doubled' | 'cut') => void
 }
 
 export type Network = {
@@ -153,9 +155,23 @@ export function network(world: {
 
   const lossy = (link: Link, p: number) => !link.perfect && rng.chance(p)
 
+  /** Whether the network loses this frame, and whether it delivers it twice: both drawn once per frame, in this order. */
+  function dropped(link: Link): boolean {
+    if (!lossy(link, profile.drop)) return false
+    observer.faulted?.(link.conn, 'lost')
+    return true
+  }
+
+  function copiesOf(link: Link): 1 | 2 {
+    if (!lossy(link, profile.duplicate)) return 1
+    observer.faulted?.(link.conn, 'doubled')
+    return 2
+  }
+
   function cut(link: Link) {
     const told = rng.chance(0.5)
     trace(`${clock.now()} ${link.conn} cut${told ? '' : ' silent'}`)
+    observer.faulted?.(link.conn, 'cut')
     if (!told) {
       link.asleep = true
       return
@@ -177,8 +193,8 @@ export function network(world: {
   }
 
   function down(link: Link, copy: ServerFrame) {
-    if (!link.serverOpen || link.asleep || lossy(link, profile.drop)) return
-    const copies = lossy(link, profile.duplicate) ? 2 : 1
+    if (!link.serverOpen || link.asleep || dropped(link)) return
+    const copies = copiesOf(link)
     for (let sent = 0; sent < copies; sent += 1) {
       const at = arrival(link, link.down)
       link.down = Math.max(link.down, at)
@@ -263,9 +279,9 @@ export function network(world: {
       return link
     },
     send(link, frame) {
-      if (!link.clientOpen || link.asleep || lossy(link, profile.drop)) return
+      if (!link.clientOpen || link.asleep || dropped(link)) return
       const text = JSON.stringify(frame)
-      const copies = lossy(link, profile.duplicate) ? 2 : 1
+      const copies = copiesOf(link)
       const target = runtime
       for (let sent = 0; sent < copies; sent += 1) {
         const at = arrival(link, link.up)

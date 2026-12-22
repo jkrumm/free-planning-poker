@@ -44,6 +44,13 @@ describe('bundles', () => {
     for (const pattern of SERVER_ONLY) expect(text).not.toMatch(pattern)
   })
 
+  test('the rules entry holds the rules, no zod and no runtime', async () => {
+    const text = await bundle('rules.entry.ts')
+    expect(text).toMatch(/\bfunction step\s*\(/)
+    expect(text.toLowerCase()).not.toContain('zod')
+    expect(text).not.toMatch(/\bcreateRoomRuntime\b/)
+  })
+
   test('the check sees decide where it is: the server entry', async () => {
     const text = await bundle('server.entry.ts')
     expect(text).toMatch(/\bfunction decide\w*\s*\(/)

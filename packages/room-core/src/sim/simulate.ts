@@ -18,6 +18,7 @@ import {
 import { type Bot, BOT_KINDS, type BotKind, createBot, WRONG_CODE } from './bots.ts'
 import { EPOCH } from './clock.ts'
 import { checker, type Stats } from './invariants.ts'
+import { type Moment, watcher } from './moments.ts'
 import { network, PROFILES, type Profile } from './network.ts'
 import { random } from './random.ts'
 import { scheduler } from './scheduler.ts'
@@ -31,6 +32,8 @@ export type SimOptions = {
   readonly probes?: number
   /** Keep every line of the trace (the hash is computed either way). */
   readonly trace?: boolean
+  /** Told each moment of the run as it happens, for a picture of it. Changes nothing of the run. */
+  readonly watch?: (moment: Moment) => void
 }
 
 export type SimResult = {
@@ -112,7 +115,11 @@ export async function simulate(options: SimOptions): Promise<SimResult> {
     store,
     telemetry,
   })
-  const net = network({ clock, rng, profile, observer: check, trace })
+  const watched =
+    options.watch === undefined
+      ? undefined
+      : watcher(check, () => clock.now() - EPOCH, options.watch)
+  const net = network({ clock, rng, profile, observer: watched?.observer ?? check, trace })
   const ports: RuntimePorts = {
     transport: net.transport,
     clock,
@@ -211,6 +218,7 @@ export async function simulate(options: SimOptions): Promise<SimResult> {
       if (old === undefined) return
       trace(`${clock.now()} ! deploy`)
       deploys += 1
+      watched?.swapped()
       await old.drain()
       runtime = createRoomRuntime(ports, runtimeOptions)
       net.bind(runtime)

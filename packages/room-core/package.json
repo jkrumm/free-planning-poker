@@ -8,6 +8,7 @@
     "./types": "./src/types.entry.ts",
     "./view": "./src/view.entry.ts",
     "./http": "./src/http.entry.ts",
+    "./rules": "./src/rules.entry.ts",
     "./server": "./src/server.entry.ts",
     "./sim": "./src/sim/sim.entry.ts"
   },
