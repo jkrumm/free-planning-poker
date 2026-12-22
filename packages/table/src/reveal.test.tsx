@@ -141,6 +141,35 @@ describe('a decision on the felt', () => {
   })
 })
 
+describe('a seat somebody takes', () => {
+  const all = playScript(SCENARIOS.find((one) => one.id === '9-settled')!.script)[0]!.view
+  const late = all.seats.findLast(
+    (seat) => seat.role === 'player' && seat.index !== all.self,
+  )!.index
+  const without = { ...all, seats: all.seats.filter((seat) => seat.index !== late) }
+  const seat = (index: number) => host.querySelector<HTMLElement>(`[data-seat="${index}"]`)!
+
+  test('rises from the rail while the others glide to their new places', async () => {
+    await show(without, 'felt')
+    expect(seat(all.self!).className).not.toContain('glides')
+    await show(all, 'felt')
+    expect(seat(late).className).toContain('seated')
+    expect(seat(all.self!).className).not.toContain('seated')
+    expect(seat(all.self!).className).toContain('glides')
+    await show(without, 'felt')
+    expect(seat(all.self!).className).toContain('glides')
+  })
+
+  test('stands at once for who comes later, and with reduced motion', async () => {
+    await show(all, 'felt')
+    expect(seat(late).className).not.toContain('seated')
+    const still = { ...MOVING, reducedMotion: true }
+    await show(without, 'felt', still)
+    await show(all, 'felt', still)
+    expect(seat(late).className).not.toContain('seated')
+  })
+})
+
 describe('the own card on the felt', () => {
   const own = (view: View) =>
     host.querySelector<HTMLElement>(`li[data-seat="${view.self}"] > figure`)

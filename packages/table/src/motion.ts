@@ -10,6 +10,9 @@
  * each turn, home by 1360) and plays its one celebration from 900 to 1500. The table, the names and the card spots
  * never move. Nothing moves after 1.5 s.
  *
+ * A seat somebody takes rises from the rail in 250 ms while the others glide to their new places; a box that changes
+ * its size moves them at once.
+ *
  * A decision: the chosen card rises 24 px into the middle of the felt in 400 ms, its word with it. The votes stay.
  *
  * A round that ends (vote again, next topic): its cards turn face down and go back to their seats in one short wave

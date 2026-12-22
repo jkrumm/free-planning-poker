@@ -245,6 +245,8 @@ export function PokerTable(props: TableProps) {
         : [],
       decided: middleCard,
     },
+    ring: [...seating(view).orderOf.keys()],
+    box: `${props.size.width}x${props.size.height}`,
   })
   // A table in parts is one table: the felt alone sounds, ticks and celebrates.
   const felt =
@@ -708,7 +710,7 @@ function Felt(
   }
 
   /** The card of the decision over the middle: it lands, or leaves with the round that ended. */
-  const decidedFace = (label: string, motion: string | false | undefined, testId?: string) => {
+  const decidedFace = (label: string, motion: string | false | undefined) => {
     const { scale, at } = potOf('decided')
     const width = step.cardW * scale
     const print = cardVars(width, label)
@@ -726,7 +728,7 @@ function Felt(
         key={label}
         className={cx(styles.atMid, styles.middleCard, motion)}
         style={style}
-        data-testid={testId}
+        data-testid="decided-card"
         aria-hidden="true"
       >
         <span className={styles.cardShadow} />
@@ -768,7 +770,13 @@ function Felt(
         return (
           <li
             key={seat.index}
-            className={cx(styles.at, styles.seat, self && styles.self)}
+            className={cx(
+              styles.at,
+              styles.seat,
+              self && styles.self,
+              play && marks.shifted && styles.glides,
+              play && marks.seated.has(seat.index) && styles.seated,
+            )}
             style={seatAt}
             data-seat={seat.index}
             data-status={status}
@@ -1222,9 +1230,7 @@ function Felt(
           </div>
 
           {seats}
-          {middleCard === null
-            ? null
-            : decidedFace(middleCard, landing && styles.landing, 'decided-card')}
+          {middleCard === null ? null : decidedFace(middleCard, landing && styles.landing)}
           {swept === null || swept.decided === null
             ? null
             : decidedFace(swept.decided, styles.leaving)}
