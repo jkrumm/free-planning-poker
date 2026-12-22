@@ -43,4 +43,5 @@ Votre **nom** est gardé sur cet appareil et affiché à votre place.
 - **Mode calme :** ni réactions, ni confettis, ni son, ni mouvement.
 - **Vibration :** une brève vibration quand votre carte se pose. Pas sur iPhone.
 - **Notifications d’arrivée et de départ :** activés par défaut ; un [message quand quelqu’un arrive, part ou est retiré](/docs/join-and-leave).
-- **Rétablir les réglages par défaut :** remet le son, le mode calme, la vibration et les notifications comme sur un nouvel appareil, après une question. Les réglages de la salle ne changent pas.
+- **Raccourcis clavier :** activés par défaut ; désactivés, les touches seules comme `R` et `N` ne font rien. `Cmd K`, Entrée et Échap restent.
+- **Rétablir les réglages par défaut :** remet le son, le mode calme, la vibration, les notifications et les raccourcis clavier comme sur un nouvel appareil, après une question. Les réglages de la salle ne changent pas.

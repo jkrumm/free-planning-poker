@@ -43,4 +43,5 @@ Tu **nombre** se guarda en este dispositivo y aparece en tu asiento.
 - **Modo tranquilo:** sin reacciones, sin confeti, sin sonido y sin movimiento.
 - **Vibración:** una breve vibración cuando pones tu carta. No en el iPhone.
 - **Avisos de entradas y salidas:** activados por defecto; un [mensaje cuando alguien entra, sale o es expulsado](/docs/join-and-leave).
-- **Restablecer valores predeterminados:** devuelve sonido, modo tranquilo, vibración y avisos al estado de un dispositivo nuevo, tras una pregunta. Los ajustes de la sala no cambian.
+- **Atajos de teclado:** activados por defecto; desactivados, las teclas sueltas como `R` y `N` no hacen nada. `Cmd K`, Intro y Esc siguen funcionando.
+- **Restablecer valores predeterminados:** devuelve sonido, modo tranquilo, vibración, avisos y atajos de teclado al estado de un dispositivo nuevo, tras una pregunta. Los ajustes de la sala no cambian.

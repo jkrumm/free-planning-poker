@@ -43,4 +43,5 @@ Your **name** is kept on this device and shown at your seat.
 - **Calm mode:** no reactions, no confetti, no sound and no movement.
 - **Vibration:** a short tick when your card lands. Not on iPhone.
 - **Join and leave notices:** on by default; a [message when somebody joins, leaves or is removed](/docs/join-and-leave).
-- **Reset to defaults:** sets sound, calm mode, vibration and notices back to how a new device starts, after one question. The room's settings stay as they are.
+- **Keyboard shortcuts:** on by default; off, single keys such as `R` and `N` do nothing. `Cmd K`, Enter and Esc stay.
+- **Reset to defaults:** sets sound, calm mode, vibration, notices and keyboard shortcuts back to how a new device starts, after one question. The room's settings stay as they are.
