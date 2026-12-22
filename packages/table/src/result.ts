@@ -27,6 +27,12 @@ export const joinNames = (locale: string, names: Iterable<string>): string =>
     ? [...names].join('、')
     : createFormat({ locale }).list(names, { style: 'short', type: 'unit' })
 
+/**
+ * A played card's tally and mark as one line a reader hears, "1 × 3, lowest": a comma in every language, since
+ * `Intl.ListFormat` joins two with the language's "and" ("1 × 3 y más baja").
+ */
+export const joinLabels = (labels: Iterable<string>): string => [...labels].join(', ')
+
 export type Group = {
   readonly label: string
   readonly card: Card | undefined
