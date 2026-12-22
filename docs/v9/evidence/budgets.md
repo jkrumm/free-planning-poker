@@ -24,7 +24,7 @@ kB are thousands of bytes.
 
 ## Lab profile
 
-Lighthouse's default mobile profile: a mid-range phone (412 x 823 px at 1.75 device pixels) on simulated slow 4G (150 ms round trip, 1.6 Mbit/s) with the CPU slowed four times on a host of benchmark index 3500 and in proportion on any other (below), in Playwright's headless shell. The landing page also runs with Lighthouse's desktop preset. Each URL runs three times and the median of each figure is held to its limit. The site is served from `apps/site/dist/beta`, text gzipped; the room from the API image and `deploy/compose.yml`, which compresses nothing (the beta host's edge does, so the lab is the harder case).
+Lighthouse's default mobile profile: a mid-range phone (412 x 823 px at 1.75 device pixels) on simulated slow 4G (150 ms round trip, 1.6 Mbit/s) with the CPU slowed four times on a host of benchmark index 3500 and in proportion on any other (below), in Playwright's headless shell. The landing page also runs with Lighthouse's desktop preset. Each URL runs three times and the median of each figure is held to its limit. The site is served from `apps/site/dist/beta`, the room from the API image and `deploy/compose.yml`. Both lab servers gzip text, as the public host's edge does (`scripts/budgets/edge.ts`): the API itself compresses nothing.
 
 ## The CPU slowdown
 
@@ -67,6 +67,8 @@ On hosted CI runners (`ubuntu-24.04`) the same day, the unchanged build gave the
 **An address no room holds is not measured.** Until 2026-12-22 the second room URL was one, because every address drew the same join screen. Now the lookup's answer replaces that screen with "No room here", whose sentence is the larger paint, and Lighthouse's simulated line then counts every script of the page before it: LCP 8559 ms (run 50952840644), where a first paint that nothing larger follows reads as 1.8 s with the same scripts. The gate therefore opens a room it has just made, the join screen that nearly every guest meets.
 
 **A frame that is no content.** The frame `index.html` draws before any file has come is made of plain boxes. It was drawn in SVG until 2026-12-22, which made it the first contentful paint, ahead of the first text. The simulated largest paint then counted every file that had arrived by the time the text showed, the room's chunks and both fonts among them: 6.0 to 8.4 s on `/room` and `/room/<slug>` (nightly run 51005803814), against 1.8 s with the boxes. `apps/room/test/head.test.ts` keeps SVG and images out of the frame and CSS images out of the page, because the lab runs only nightly.
+
+**The room's largest paint has two readings.** Lighthouse bills every script of the entry to the first paint in a run whose browser finishes parsing the page and evaluates the app's module in one task, which the stylesheet at the end of the body makes a matter of timing: about one run in eight on hosted runners (traces of run 51166420816). Uncompressed, the two readings were 1.95 s (stylesheet and fonts alone) and 3.8 to 4.0 s, so a median of three failed at random (run 51122814655). Gzipped, as visitors get it, they are about 0.9 and 1.9 s: 72 runs on 12 runners, none above 1871 ms (run 51167666313). The higher one is the figure to watch, with about 130 ms to the limit.
 
 The thinnest margins are the room shell's: LCP 195 ms, CLS 0.014 on `/room`, and for TBT the 113 ms of run 47983422626.
 
