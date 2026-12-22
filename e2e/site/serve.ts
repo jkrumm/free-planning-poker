@@ -38,7 +38,7 @@ export async function serve(
   page: Page,
   stats: (route: Route) => Promise<void>,
   /** Which of `make site`'s outputs: beta is the one that holds the draft translations. */
-  build: 'fixture-production' | 'beta' = 'fixture-production',
+  build: 'fixture-production' | 'beta' | 'published' = 'fixture-production',
   history?: (route: Route) => Promise<void>,
   traffic?: (route: Route) => Promise<void>,
 ): Promise<string[]> {

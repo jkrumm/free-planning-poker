@@ -52,7 +52,7 @@ function redirectOf(file: string, path: string): string | undefined {
 }
 
 /** The build as the production origin: its files and headers, its redirects, a room shell in the API's place, and www moved. */
-async function served(build: 'production' | 'beta'): Promise<Fetch> {
+async function served(build: 'production' | 'beta' | 'published'): Promise<Fetch> {
   const root = join(import.meta.dir, '../../apps/site/dist', build)
   if (!existsSync(root)) throw new Error(`no build at ${root}: run make site`)
   const rules = readFileSync(join(root, '_headers'), 'utf8')
@@ -87,7 +87,7 @@ async function served(build: 'production' | 'beta'): Promise<Fetch> {
   }
 }
 
-const failed = async (build: 'production' | 'beta') =>
+const failed = async (build: 'production' | 'beta' | 'published') =>
   (await probe(PRODUCTION_ORIGIN, urls, ROOM, await served(build))).filter(
     (check) => check.failures.length > 0,
   )
@@ -99,4 +99,16 @@ test('the production build passes as production', async () => {
 test('the beta build in its place fails and names the noindex', async () => {
   const home = (await failed('beta')).find((check) => check.path === '/')
   expect(home?.failures).toContain('X-Robots-Tag: noindex on production')
+}, 60_000)
+
+// Production as it will be once every language is published (row la-open lifts the flags).
+test('the production build with every language published passes, translations included', async () => {
+  const root = join(import.meta.dir, '../../apps/site/dist/published')
+  for (const locale of ['de', 'es', 'fr', 'zh', 'pt-br'])
+    for (const page of [`${locale}.html`, `${locale}/guide.html`])
+      expect(existsSync(join(root, page)), page).toBe(true)
+  expect(readFileSync(join(root, 'sitemap-0.xml'), 'utf8')).toContain(
+    'hreflang="pt-BR" href="https://free-planning-poker.com/pt-br/guide"',
+  )
+  expect(await failed('published')).toEqual([])
 }, 60_000)

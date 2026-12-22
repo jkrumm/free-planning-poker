@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "FPP_SITE_TARGET=beta bunx --bun astro dev",
-    "build": "bun run build:production && bun run build:beta && bun run build:fixtures",
+    "build": "bun run build:production && bun run build:beta && bun run build:published && bun run build:fixtures",
     "build:production": "FPP_SITE_TARGET=production bunx --bun astro build",
     "build:beta": "FPP_SITE_TARGET=beta bunx --bun astro build",
+    "build:published": "FPP_SITE_TARGET=production FPP_SITE_OUT=dist/published FPP_SITE_PUBLISH=de,es,fr,zh,pt-br bunx --bun astro build",
     "build:fixtures": "FPP_UMAMI_WEBSITE_ID=123e4567-e89b-42d3-a456-426614174000 FPP_UMAMI_DOMAINS=next.example.com FPP_SITE_CONTENT=./test/fixtures/content FPP_STATS_URL=./test/fixtures/stats.json FPP_SITE_TARGET=production FPP_SITE_OUT=dist/fixture-production FPP_SITE_PUBLISH=de FPP_SITE_OWNER=./test/fixtures/owner.json bunx --bun astro build && FPP_UMAMI_WEBSITE_ID=123e4567-e89b-42d3-a456-426614174000 FPP_UMAMI_DOMAINS=next.example.com FPP_SITE_CONTENT=./test/fixtures/content FPP_STATS_URL=./test/fixtures/stats.json FPP_SITE_TARGET=beta FPP_SITE_OUT=dist/fixture-beta FPP_SITE_OWNER=./test/fixtures/owner.json bunx --bun astro build"
   },
   "dependencies": {

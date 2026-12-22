@@ -2,7 +2,15 @@ import { describe, expect, test } from 'bun:test'
 import { donationUrl } from '../src/lib/site.ts'
 import { strings } from '../src/strings.en.ts'
 import { landingStrings } from '../src/strings.landing.ts'
-import { landingFile, linksPage, listFiles, outputRoot, readText, realOutputs } from './output.ts'
+import {
+  landingFile,
+  linksPage,
+  listFiles,
+  outputRoot,
+  readText,
+  realOutputs,
+  withoutLanguageLinks,
+} from './output.ts'
 
 // A translated page (the landing page, or a static page under its prefix) has its header and footer in its own language; every other page is English.
 const localeOf = (page: string) => /^(de|es|fr|zh|pt-br)(?:\.html$|\/)/.exec(page)?.[1]
@@ -31,7 +39,9 @@ describe.each(realOutputs)('the look, build %s', (output) => {
     expect(header).toMatch(
       /href="\/guide"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/guide"/,
     )
-    expect(headerOf(await readText(root, 'index.html'))).not.toContain('aria-current')
+    // Its own language, marked in the header's language menu, aside.
+    const home = headerOf(await readText(root, 'index.html'))
+    expect(withoutLanguageLinks(home)).not.toContain('aria-current')
   })
 
   test('every page has the theme switch with its three named options', async () => {

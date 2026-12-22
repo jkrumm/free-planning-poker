@@ -5,6 +5,26 @@ import { translatedLocales } from '../src/lib/content-index.ts'
 
 const locales = translatedLocales.join('|')
 
+// The header's language menu (basalt-ui's SiteHeader, the site's only menu): a panel in the bar, a disclosure on a phone.
+const menuPanel =
+  /<li><button[^>]*popoverTarget="basalt-site-menu-p[\s\S]*?<\/ul><\/div><\/div><\/div><\/li>/g
+const menuFold = /<li><details[^>]*class="group\/menu">[\s\S]*?<\/details><\/li>/g
+
+/**
+ * The page without what each published version of it adds: a `<link rel="alternate" hreflang>` and an
+ * `og:locale:alternate` meta in the head, the header's language menu and an entry in the landing page's
+ * language list. They grow by one with every language, so counting them would push a page over its budget whenever
+ * another language arrives, and the translated text would be cut for it.
+ */
+export function withoutLanguageLinks(html: string): string {
+  return html
+    .replace(/<link\b[^>]*\shreflang=[^>]*>/g, '')
+    .replace(/<meta property="og:locale:alternate"[^>]*>/g, '')
+    .replace(/<nav\b[^>]*\sdata-languages\b[\s\S]*?<\/nav>/g, '')
+    .replace(menuPanel, '')
+    .replace(menuFold, '')
+}
+
 /** The four builds `make site` writes: the real site for both targets, the fixture content for both targets. */
 export type Output = 'production' | 'beta' | 'fixture-production' | 'fixture-beta'
 
