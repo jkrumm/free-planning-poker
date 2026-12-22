@@ -1,13 +1,13 @@
 ---
 title: "Premiers pas"
-description: "Créez une salle, invitez votre équipe, votez, révélez et fixez une valeur. Sans compte, en cinq étapes."
+description: "Créez une salle, invitez votre équipe, votez, révélez et décidez une valeur. Sans compte, en cinq étapes."
 published: 2026-12-07
 order: 1
 questions:
   - question: "Faut-il un compte ?"
     answer: "Non. Il suffit d’ouvrir le lien et de donner un nom."
   - question: "Qui dirige la salle ?"
-    answer: "Elle n’a pas de propriétaire. Chaque place peut révéler, fixer une valeur, changer les réglages, retirer une place et verrouiller la salle."
+    answer: "Elle n’a pas de propriétaire. Chaque place peut révéler, décider une valeur, changer les réglages, retirer une place et verrouiller la salle."
   - question: "Combien de personnes tiennent dans une salle ?"
     answer: "30 joueurs et 20 spectateurs."
 ---
@@ -34,6 +34,6 @@ Choisissez une carte dans votre main. Vous pouvez la changer jusqu’à la rév�
 
 Choisissez **Révéler les cartes** ou appuyez sur Entrée. Si quelqu’un réfléchit encore, la salle demande confirmation avant de révéler.
 
-## 5. Fixer et passer à la suite
+## 5. Décider et passer à la suite
 
 Si tout le monde a joué la même carte, c’est la valeur finale. Sinon, discutez de la carte la plus haute et la plus basse, puis choisissez une valeur sous **Décider**, ou **Revoter**. **Sujet suivant** lance le tour suivant.

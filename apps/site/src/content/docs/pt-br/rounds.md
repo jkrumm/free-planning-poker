@@ -1,6 +1,6 @@
 ---
 title: "Rodadas"
-description: "Vote, revele manualmente ou automaticamente, use o cronômetro, cutuque quem falta, defina o valor final ou vote de novo."
+description: "Vote, revele manualmente ou automaticamente, use o cronômetro, cutuque quem falta, decida o valor final ou vote de novo."
 published: 2026-12-07
 order: 3
 feature: round
@@ -33,11 +33,11 @@ Com **Revelar quando todos votarem** ativado nas configurações, uma contagem r
 
 A sala pode usar um cronômetro de 30, 60 ou 120 segundos. Ele vale a partir da próxima rodada. Quando o tempo acaba, nada acontece, a não ser que a revelação automática esteja ativada; nesse caso, a contagem começa.
 
-## Definir o valor
+## Decidir o valor
 
 - **Todos concordam:** essa carta vira o valor final na hora.
-- **Os votos divergem:** **Decidir** oferece as cartas próximas do meio, e a barra da rodada traz todas as cartas do baralho (no celular, toque no resultado acima da mesa). Selecione o valor que o time definir.
-- **Sem definição:** **Votar de novo** limpa as cartas e mantém o tópico. O botão desaparece depois que um valor é decidido.
+- **Os votos divergem:** **Decidir** oferece as cartas próximas do meio, e a barra da rodada traz todas as cartas do baralho (no celular, toque no resultado acima da mesa). Selecione o valor que o time decidir.
+- **Sem decisão:** **Votar de novo** limpa as cartas e mantém o tópico. O botão desaparece depois que um valor é decidido.
 
 **Próximo tópico** encerra a rodada e começa a seguinte.
 

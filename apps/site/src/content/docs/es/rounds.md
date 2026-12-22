@@ -1,6 +1,6 @@
 ---
 title: "Rondas"
-description: "Vota, revela a mano o automáticamente, usa un temporizador, da un toque a quien falta, fija el valor final o vota de nuevo."
+description: "Vota, revela a mano o automáticamente, usa un temporizador, da un toque a quien falta, decide el valor final o vota de nuevo."
 published: 2026-12-07
 order: 3
 feature: round
@@ -33,11 +33,11 @@ Con **Revelar al votar todos** activado en los ajustes, tras el último voto emp
 
 La sala puede usar un temporizador de 30, 60 o 120 segundos. Se aplica desde la próxima ronda. Cuando se agota no pasa nada, salvo que la revelación automática esté activada; entonces empieza la cuenta atrás.
 
-## Fijar el valor
+## Decidir el valor
 
 - **Todos coinciden:** esa carta es el valor final al instante.
-- **Los votos difieren:** **Decidir** ofrece las cartas cercanas al centro, y la barra de ronda contiene todas las cartas de la baraja (en el móvil, toca el resultado sobre la mesa). Elige el valor que acuerde el equipo.
-- **Sin cerrar:** **Votar de nuevo** retira las cartas y mantiene el tema. El botón desaparece cuando ya hay un valor decidido.
+- **Los votos difieren:** **Decidir** ofrece las cartas cercanas al centro, y la barra de ronda contiene todas las cartas de la baraja (en el móvil, toca el resultado sobre la mesa). Elige el valor que decida el equipo.
+- **Sin decidir:** **Votar de nuevo** retira las cartas y mantiene el tema. El botón desaparece cuando ya hay un valor decidido.
 
 **Siguiente tema** cierra la ronda y abre la siguiente.
 
