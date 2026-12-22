@@ -11,6 +11,7 @@ import {
   historyRows,
   lastDays,
   loyalty,
+  rangeDays,
   rankedShares,
   retentionRows,
   tableShares,
@@ -191,6 +192,15 @@ describe('history chart rows', () => {
       weeks.slice(1, 7).reduce((sum, week) => sum + (week.bar ?? 0), 0) / 6,
     )
     expect(weeks[8]).toMatchObject({ bar: null, average: null, accumulated: (55 * 56) / 2 })
+  })
+
+  test('the days of a range are its own, also where a bar is a week that spans two months', () => {
+    // Thursday 29 January to Sunday 1 February, then a Monday.
+    const spanning = daysOf('2026-01-29', 5)
+    expect(byMonth(rangeDays(spanning, 'votes', 'all'), 'sum', formatFor('en'))).toBe(
+      'Jan 2026: 6; Feb 2026: 9',
+    )
+    expect(rangeDays(daysOf('2024-01-01', 800), 'votes', '3m')).toHaveLength(91)
   })
 
   test('each metric reads its own series', () => {
