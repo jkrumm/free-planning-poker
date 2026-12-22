@@ -1,7 +1,9 @@
 title: "The project's public figures read v9's statistics, not v1's tRPC address, which dies at the switch"
 kind: chore
-seat: {role: light, moveUp: true}
+seat: { role: light, moveUp: true }
 repo: free-planning-poker
+issue: 9309
+outcome: done
 facts:
   why: "project.yaml about.figures reads users and votes from v1's /api/trpc/landingpage.getAnalytics. That address ends with the cutover, and other pages render from these figures."
   what: "project.yaml (about.figures), docs/shipping.md if it names the address."
