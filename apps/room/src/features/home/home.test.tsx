@@ -273,8 +273,7 @@ describe('/room, the way back (docs/v9/UX.md, Flows: coming back)', () => {
         fetch: async () => held(),
       })
       if (slow === 'last')
-        (ann.env.tabs as { elsewhere: () => Promise<boolean> }).elsewhere = () =>
-          Promise.withResolvers<boolean>().promise
+        Object.assign(ann.env.tabs, { elsewhere: () => Promise.withResolvers<boolean>().promise })
       await ann.click(ann.byId('switcher'))
       const other = [...document.querySelectorAll<HTMLElement>('[data-testid="recent-open"]')].find(
         (link) => link.getAttribute('href') === '/room/other-team',

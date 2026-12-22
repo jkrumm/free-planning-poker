@@ -15,7 +15,8 @@ import { inviteLink } from './link.ts'
 /** How long the button's icon says that the link was copied. */
 const COPIED_MS = 1_500
 
-const InviteQr = deferred(() => import('./invite-qr.tsx'), 'InviteQr')
+/** The encoder comes with the panel's first opening. */
+const InviteQr = deferred(() => import('./invite-qr.tsx'), 'InviteQr', { ahead: false })
 
 /** The share sign, which turns into a check while the copy is fresh. Both lie in one place, so nothing moves. */
 function InviteIcon(props: { readonly copied: boolean }) {
@@ -94,7 +95,10 @@ export function InviteButton() {
               </output>
             )}
             <Invitation link={link} code={code} />
-            <InviteQr link={link} />
+            {/* The code's height and its line, held while it loads. */}
+            <div className="min-h-47">
+              <InviteQr link={link} />
+            </div>
           </div>
         </PopoverContent>
       </Popover>

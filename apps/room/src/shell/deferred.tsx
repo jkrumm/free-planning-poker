@@ -3,11 +3,12 @@ import { type FunctionComponent, type ReactNode, useEffect, useSyncExternalStore
 /**
  * A part of the room that is a chunk of its own, so it does not load before the first seat (scripts/budget.ts, what
  * loads to the first seat). Once the table is drawn the shell fetches every such part (`prefetchDeferred`), so opening
- * one waits for nothing, and an open room needs neither the network nor the same build on the server to open it. Until
+ * one waits for nothing, and an open room needs neither the network nor the same build on the server to open it; a part
+ * few people open is fetched when it is first drawn (`ahead: false`), in a place that is held for it. Until
  * a part has loaded, its place stays empty. A fetch that fails never throws into the room and never reloads it: the
  * shell says that a part is missing (`usePartFailure`) and the person reloads when it suits them.
  */
-const parts: (() => Promise<void>)[] = []
+const parts: { readonly fetchPart: () => Promise<void>; readonly ahead: boolean }[] = []
 
 const failures = new Map<() => Promise<void>, unknown>()
 const watchers = new Set<() => void>()
@@ -28,7 +29,11 @@ type PropsOf<Part> = Part extends (props: infer Props) => ReactNode ? Props : ne
 export function deferred<
   Name extends string,
   Module extends Readonly<Record<Name, (props: never) => ReactNode>>,
->(load: () => Promise<Module>, name: Name): (props: PropsOf<Module[Name]>) => ReactNode {
+>(
+  load: () => Promise<Module>,
+  name: Name,
+  { ahead = true }: { readonly ahead?: boolean } = {},
+): (props: PropsOf<Module[Name]>) => ReactNode {
   let loaded: FunctionComponent<object> | undefined
   let loading: Promise<void> | undefined
   const take = async (self: () => Promise<void>): Promise<void> => {
@@ -45,7 +50,7 @@ export function deferred<
   }
   const fetchPart = (): Promise<void> => (loading ??= take(fetchPart))
   const current = () => loaded
-  parts.push(fetchPart)
+  parts.push({ fetchPart, ahead })
   return function Deferred(props: PropsOf<Module[Name]>) {
     // A store, so every mounted one follows the arrival, whoever asked.
     const Part = useSyncExternalStore(watch, current)
@@ -56,11 +61,11 @@ export function deferred<
   }
 }
 
-/** Fetches every part. */
+/** Fetches every part that is wanted ahead of its first drawing. */
 export function prefetchDeferred(): void {
-  for (const fetchPart of parts) void fetchPart()
+  for (const { fetchPart, ahead } of parts) if (ahead) void fetchPart()
 }
 
 /** Every part, loaded: a component test starts from here, so nothing it opens waits for a file. */
 export const loadDeferred = (): Promise<unknown> =>
-  Promise.all(parts.map((fetchPart) => fetchPart()))
+  Promise.all(parts.map(({ fetchPart }) => fetchPart()))
