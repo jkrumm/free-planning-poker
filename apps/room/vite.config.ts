@@ -130,6 +130,11 @@ export default defineConfig({
               name: 'seat',
               test: /basalt-ui\/dist\/(ui\/(card|menu|badge|meter|status|scroll-area|control-group|progress|popover)|core\/(card-menu|frame-head|info-hint|context-trigger|rich-tooltip|phase|retry-owner|focus-store|mark-focus)|page\/(bar-title|heading|panel-rail))\.js|lucide-react/,
             },
+            // The table's own modules as one file: apart they compress worse, and the first seat had no room left at 3.42.0.
+            {
+              name: 'table',
+              test: /packages\/table\/src\/(table|seats?|hand|felt|layout)\b/,
+            },
             {
               name: 'popups',
               test: /@base-ui\/react\/(menu|popover|floating-ui-react)\/|@floating-ui\/|useAnchorPositioning/,
