@@ -9,9 +9,9 @@ questions:
     answer: "Non. Les salles et les tours sont illimités et gratuits."
 ---
 
-Choisissez **Commencer à estimer** dans [vos salles](/room). La nouvelle salle reçoit un numéro à six chiffres. Pour choisir plutôt un nom, saisissez-le d’abord dans **Nom de la salle**. Les [règles de nommage](/docs/room-names) sont les mêmes que pour en réserver un plus tard.
+Choisissez **Commencer à estimer** dans [vos salles](/room). La nouvelle salle reçoit un numéro à six chiffres. Pour choisir plutôt un nom, sélectionnez d’abord **Choisir un nom** et saisissez-le dans **Nom de la salle**. Les [règles de nommage](/docs/room-names) sont les mêmes que pour en réserver un plus tard.
 
-<figure><img src="/docs/img/new-room.webp" alt="La page des salles à la première visite : la carte Nouvelle salle avec un champ de nom facultatif et le bouton Commencer à estimer" width="1280" height="800" loading="lazy" /></figure>
+<figure><img src="/docs/img/new-room.webp" alt="La page des salles à la première visite : une table vide avec le bouton Commencer à estimer, en dessous Choisir un nom et un champ pour entrer par lien, numéro ou nom" width="1280" height="800" loading="lazy" /></figure>
 
 Le lien [free-planning-poker.com/room/new](/room/new) crée une salle dès son ouverture. Ajoutez-le à vos favoris pour démarrer une nouvelle salle en une étape.
 

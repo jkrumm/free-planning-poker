@@ -9,9 +9,9 @@ questions:
     answer: "Não. Salas e rodadas são ilimitadas e grátis."
 ---
 
-Selecione **Começar a estimar** em [suas salas](/room). A nova sala recebe um número de seis dígitos. Se preferir um nome, digite-o antes em **Nome da sala**. As [regras para nomes](/pt-br/docs/room-names) são as mesmas de quando você reserva um depois.
+Selecione **Começar a estimar** em [suas salas](/room). A nova sala recebe um número de seis dígitos. Se preferir um nome, selecione antes **Escolher um nome** e digite-o em **Nome da sala**. As [regras para nomes](/pt-br/docs/room-names) são as mesmas de quando você reserva um depois.
 
-<figure><img src="/docs/img/new-room.webp" alt="A página de salas em uma primeira visita: o cartão Nova sala com um campo opcional de nome e o botão Começar a estimar" width="1280" height="800" loading="lazy" /></figure>
+<figure><img src="/docs/img/new-room.webp" alt="A página de salas em uma primeira visita: uma mesa vazia com o botão Começar a estimar, abaixo Escolher um nome e um campo para entrar por link, número ou nome" width="1280" height="800" loading="lazy" /></figure>
 
 O link [free-planning-poker.com/room/new](/room/new) cria uma sala assim que é aberto. Salve-o nos favoritos para começar uma sala nova em um passo.
 

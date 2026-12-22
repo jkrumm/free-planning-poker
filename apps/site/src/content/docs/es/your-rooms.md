@@ -11,14 +11,14 @@ questions:
 
 [Tus salas](/room) enumera las salas que este dispositivo ha visitado, las más recientes primero. La lista se guarda en tu navegador, no en una cuenta.
 
-<figure><img src="/docs/img/your-rooms.webp" alt="La página de salas: una tarjeta Nueva sala, una lista de salas visitadas con cuántas personas hay en cada una, una fijada y otra bloqueada, y la tarjeta Unirse a una sala" width="1280" height="1131" loading="lazy" /></figure>
+<figure><img src="/docs/img/your-rooms.webp" alt="La página de salas: cada sala visitada como una mesa pequeña con una carta por persona, una fijada y otra bloqueada, y encima un campo para entrar en una sala" width="1280" height="1131" loading="lazy" /></figure>
 
-- Una sala abierta muestra cuántas personas hay ahora.
-- **Fijar arriba** mantiene una sala al principio.
-- **Quitar** la saca de la lista, con un **Deshacer**. Una sala sin fijar desaparece tras seis meses sin visitas.
+- Una sala abierta muestra una carta por cada persona que hay ahora. Una sala bloqueada solo dice que está bloqueada.
+- **Fijar arriba**, en el menú de una sala, la mantiene al principio.
+- **Quitar de tus salas**, en el mismo menú, la saca de la lista, con un **Deshacer**. Una sala sin fijar desaparece tras seis meses sin visitas.
 
-Dentro de una sala, el selector de la barra superior abre la misma lista. En el móvil, el botón de arriba a la izquierda te devuelve a ella.
+Dentro de una sala, el nombre de la sala en la barra superior abre la misma lista. En el móvil, el botón de arriba a la izquierda te devuelve a ella.
 
 ## Unirse a una sala
 
-Pega un enlace, o escribe un número o un nombre, en **Unirse a una sala**. Si no hay ninguna sala en esa dirección, puedes crearla.
+Pega un enlace, o escribe un número o un nombre, en **Entrar en una sala existente** y pulsa **Unirse a la sala**. Si no hay ninguna sala en esa dirección, puedes crearla.

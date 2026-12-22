@@ -11,14 +11,14 @@ questions:
 
 [Vos salles](/room) liste les salles que cet appareil a visitées, les plus récentes d’abord. La liste est enregistrée dans votre navigateur, pas dans un compte.
 
-<figure><img src="/docs/img/your-rooms.webp" alt="La page des salles : une carte Nouvelle salle, une liste des salles visitées avec le nombre de personnes présentes, une épinglée et une verrouillée, et une carte Rejoindre une salle" width="1280" height="1131" loading="lazy" /></figure>
+<figure><img src="/docs/img/your-rooms.webp" alt="La page des salles : chaque salle visitée comme une petite table avec une carte par personne présente, une épinglée et une verrouillée, et au-dessus un champ pour rejoindre une salle" width="1280" height="1131" loading="lazy" /></figure>
 
-- Une salle ouverte indique combien de personnes s’y trouvent.
-- **Épingler** garde une salle en haut.
-- **Retirer** l’enlève de la liste, avec un **Annuler**. Une salle non épinglée disparaît après six mois sans visite.
+- Une salle ouverte montre une carte pour chaque personne présente. Une salle verrouillée dit seulement qu’elle est verrouillée.
+- **Épingler en haut**, dans le menu d’une salle, la garde en premier.
+- **Retirer de vos salles**, dans le même menu, l’enlève de la liste, avec un **Annuler**. Une salle non épinglée disparaît après six mois sans visite.
 
-Dans une salle, le sélecteur de la barre du haut ouvre la même liste. Sur téléphone, le bouton en haut à gauche vous y ramène.
+Dans une salle, le nom de la salle dans la barre du haut ouvre la même liste. Sur téléphone, le bouton en haut à gauche vous y ramène.
 
 ## Rejoindre une salle
 
-Collez un lien, ou saisissez un numéro ou un nom, sous **Rejoindre une salle**. S’il n’y a pas de salle à cette adresse, vous pouvez la créer.
+Collez un lien, ou saisissez un numéro ou un nom, dans **Rejoindre une salle existante**, puis choisissez **Rejoindre la salle**. S’il n’y a pas de salle à cette adresse, vous pouvez la créer.

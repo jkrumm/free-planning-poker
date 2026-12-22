@@ -9,9 +9,9 @@ questions:
     answer: "No. Rooms and rounds are unlimited and free."
 ---
 
-Select **Start planning** on [your rooms](/room). The new room gets a six-digit number. To pick a name instead, type it into **Room name** first. The [rules for names](/docs/room-names) are the same as for booking one later.
+Select **Start planning** on [your rooms](/room). The new room gets a six-digit number. To pick a name instead, select **Choose a name** first and type it into **Room name**. The [rules for names](/docs/room-names) are the same as for booking one later.
 
-<figure><img src="/docs/img/new-room.webp" alt="The rooms page on a first visit: the New room card with an optional name field and the button Start planning" width="1280" height="800" loading="lazy" /></figure>
+<figure><img src="/docs/img/new-room.webp" alt="The rooms page on a first visit: an empty table with the button Start planning, Choose a name below it and a field to join by link, number or name" width="1280" height="800" loading="lazy" /></figure>
 
 The link [free-planning-poker.com/room/new](/room/new) creates a room as soon as it opens. Bookmark it to start a fresh room in one step.
 
