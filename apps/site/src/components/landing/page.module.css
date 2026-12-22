@@ -323,11 +323,15 @@
   color: var(--basalt-ink);
 }
 
-/* The wordmark: Free-Planning-Poker.com on one line, the app icon at its start (public/favicon.svg). */
+/*
+ * The wordmark: Free-Planning-Poker.com on one line under the app icon (public/favicon.svg), both on the page's middle
+ * axis, as v1 sets its chip and its name (v67).
+ */
 .mark {
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: calc(var(--basalt-space) * 2);
+  gap: calc(var(--basalt-space) * 4);
   margin: 0;
   font-family: var(--basalt-font-sans);
   font-size: var(--basalt-text-lg);
@@ -340,15 +344,33 @@
 
 .icon {
   flex: none;
-  inline-size: 1.15em;
-  block-size: 1.15em;
+  inline-size: calc(var(--basalt-space) * 16);
+  block-size: calc(var(--basalt-space) * 16);
+}
+
+/* The name falls from the full ink to the faint one, as v1's does (v67); forced colours get the plain ink.
+ * Against basalt's gradient-text rule on the owner's word; a class of its own is asked for in basalt-ui issue_9597. */
+.word {
+  /* Room for the g's tail: the ink is cut to the line box, which the wordmark's line height of 1 ends too early. */
+  padding-block-end: calc(var(--basalt-space) * 3);
+  margin-block-end: calc(var(--basalt-space) * -3);
+
+  @media (forced-colors: none) {
+    background-image: linear-gradient(
+      to bottom,
+      var(--basalt-ink) 35%,
+      var(--basalt-ink-faint) 95%
+    );
+    background-clip: text;
+    color: transparent;
+  }
 }
 
 /* The promise steps back from the wordmark: the muted ink, as v1's lines (v38). */
 .line {
   max-inline-size: 60rem;
   margin: 0;
-  font-size: var(--basalt-text-display);
+  font-size: var(--text-title);
   line-height: var(--basalt-text-display-lh);
   font-weight: var(--basalt-weight-medium);
   letter-spacing: var(--basalt-tracking-head);
@@ -356,12 +378,13 @@
   text-wrap: balance;
 }
 
+/* One step back again: name, promise, how and proof each take a quieter ink than the line above (v38, v67). */
 .lead {
   margin: 0;
   max-inline-size: 40rem;
   font-size: var(--basalt-text-lg);
   line-height: var(--basalt-text-lg-lh);
-  color: var(--basalt-ink-muted);
+  color: var(--basalt-ink-faint);
   text-wrap: balance;
 }
 
@@ -444,7 +467,8 @@
 
 /*
  * What has been estimated, as v1's start page shows it: its caption over the totals, each a small label in capitals over
- * its figure, counting up once (basalt's count-up).
+ * its figure, counting up once (basalt's count-up). All of it in the faint ink: it backs the action, it never competes
+ * with it (v67).
  */
 .proof {
   display: grid;
@@ -463,15 +487,17 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    gap: calc(var(--basalt-space) * 1);
     padding: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 4);
   }
 
   & dt {
     font-size: var(--basalt-text-xs);
     line-height: var(--basalt-text-xs-lh);
-    font-weight: var(--basalt-weight-strong);
+    font-weight: var(--basalt-weight-medium);
+    letter-spacing: var(--basalt-tracking-label);
     text-transform: uppercase;
-    color: var(--basalt-ink-muted);
+    color: var(--basalt-ink-faint);
   }
 
   & dd {
@@ -480,17 +506,17 @@
     font-family: var(--basalt-font-mono);
     font-size: var(--basalt-text-lg);
     line-height: var(--basalt-text-lg-lh);
-    font-weight: var(--basalt-weight-medium);
+    font-weight: var(--basalt-weight-body);
     font-variant-numeric: tabular-nums;
-    color: var(--basalt-ink);
+    color: var(--basalt-ink-faint);
   }
 
   & p {
     margin: 0;
     font-size: var(--basalt-text-md);
     line-height: var(--basalt-text-md-lh);
-    font-weight: var(--basalt-weight-strong);
-    color: var(--basalt-ink);
+    font-weight: var(--basalt-weight-medium);
+    color: var(--basalt-ink-faint);
   }
 }
 
@@ -1375,14 +1401,18 @@ ol.list a::before {
   .mark {
     font-size: var(--basalt-text-display);
   }
+  .line {
+    font-size: var(--basalt-text-display);
+  }
 }
 
 @container (width >= 48rem) {
   .mark {
     font-size: var(--text-hero);
   }
-  .line {
-    font-size: var(--text-headline);
+  .icon {
+    inline-size: calc(var(--basalt-space) * 26);
+    block-size: calc(var(--basalt-space) * 26);
   }
   .join summary {
     min-block-size: calc(var(--basalt-space) * 16);
@@ -1430,7 +1460,7 @@ ol.list a::before {
 
 @container (width >= 64rem) {
   .band {
-    padding-block: calc(var(--basalt-space) * 6) calc(var(--basalt-space) * 48);
+    padding-block: 0 calc(var(--basalt-space) * 48);
   }
   .close {
     padding-block: calc(var(--basalt-space) * 24);

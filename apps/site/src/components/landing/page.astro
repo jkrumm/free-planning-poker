@@ -144,7 +144,7 @@ const ROUND = ['3', '5', '8', '?', '21'] as const
       </div>
       <section class={p.stage} aria-labelledby="hero-title">
         <h1 id="hero-title" class={p.title}>
-          <span class={p.mark}><img src="/favicon.svg" alt="" width="64" height="64" class={p.icon} />{hero.mark}</span>
+          <span class={p.mark}><img src="/favicon.svg" alt="" width="64" height="64" class={p.icon} /><span class={p.word}>{hero.mark}</span></span>
           <span class={p.line}>{hero.line}</span>
         </h1>
         <p class={p.lead}>{hero.text}</p>
@@ -409,7 +409,7 @@ const ROUND = ['3', '5', '8', '?', '21'] as const
         <ul class={p.cards}>{SKY.map((value) => (<li>{value}</li>))}</ul>
       </div>
       <section class={p.stage} aria-labelledby="close-title" data-cta="footer">
-        <p class={p.mark}><img src="/favicon.svg" alt="" width="64" height="64" class={p.icon} />{hero.mark}</p>
+        <p class={p.mark}><img src="/favicon.svg" alt="" width="64" height="64" class={p.icon} /><span class={p.word}>{hero.mark}</span></p>
         <h2 id="close-title" class={p.line}>{close.title}</h2>
         <p class={p.lead}>{close.text}</p>
         <a href={words.start.href} class={`${buttonVariants({ variant: 'primary', size: 'md' })} border-beam-hover ${p.cta}`}>{words.start.text}<Icon name="arrow" /></a>
