@@ -11,7 +11,7 @@ questions:
 
 [你的房间](/room)列出本设备访问过的房间，最新的在前。列表保存在你的浏览器里，不在账号里。
 
-<figure><img src="/docs/img/your-rooms.webp" alt="房间页面：访问过的每个房间显示为一张小牌桌，每人一张牌（一个置顶、一个锁定），上方是加入房间的输入框" width="1280" height="1131" loading="lazy" /></figure>
+<figure><img src="/docs/img/your-rooms.webp" alt="房间页面：访问过的每个房间显示为一张小牌桌，每人一张牌（一个置顶、一个锁定），上方是加入房间的输入框" width="1280" height="804" loading="lazy" /></figure>
 
 - 开着的房间为现在在场的每个人显示一张牌。锁定的房间只说明它已锁定。
 - 房间菜单里的**置顶**让它保持在最前。

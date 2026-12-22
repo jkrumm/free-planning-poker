@@ -11,7 +11,7 @@ questions:
 
 [Deine Räume](/room) listet die Räume, die auf diesem Gerät besucht wurden, die neuesten zuerst. Die Liste ist in deinem Browser gespeichert, nicht in einem Konto.
 
-<figure><img src="/docs/img/your-rooms.webp" alt="Die Raumübersicht: jeder besuchte Raum als kleiner Tisch mit einer Karte je Person darin, einer angeheftet und einer gesperrt, darüber ein Feld zum Beitreten" width="1280" height="1131" loading="lazy" /></figure>
+<figure><img src="/docs/img/your-rooms.webp" alt="Die Raumübersicht: jeder besuchte Raum als kleiner Tisch mit einer Karte je Person darin, einer angeheftet und einer gesperrt, darüber ein Feld zum Beitreten" width="1280" height="804" loading="lazy" /></figure>
 
 - Ein offener Raum zeigt eine Karte für jede Person, die gerade darin ist. Ein gesperrter Raum sagt nur, dass er gesperrt ist.
 - **Oben anheften** im Menü eines Raums hält ihn ganz vorn.

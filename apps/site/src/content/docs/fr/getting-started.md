@@ -18,7 +18,7 @@ Un tour de planning poker se déroule en cinq étapes. Personne n’a besoin d�
 
 Ouvrez [vos salles](/room) et choisissez **Commencer à estimer**. La salle reçoit un numéro à six chiffres, et le lien d’invitation est copié quand le navigateur le permet. À la première visite, on vous demande votre nom, avec une suggestion déjà remplie. Appuyez sur Entrée pour prendre place.
 
-<figure><img src="/docs/img/join.webp" alt="La carte Rejoindre la salle sur un téléphone, avec le champ Votre nom prérempli et le bouton Prendre place" width="360" height="236" loading="lazy" /></figure>
+<figure><img src="/docs/img/join.webp" alt="L’écran pour rejoindre la salle sur un téléphone : la table avec une carte par personne présente, le champ Votre nom prérempli et le bouton Prendre place" width="360" height="470" loading="lazy" /></figure>
 
 ## 2. Inviter votre équipe
 

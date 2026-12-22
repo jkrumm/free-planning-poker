@@ -11,7 +11,7 @@ questions:
 
 [Your rooms](/room) lists the rooms this device has visited, the newest first. The list is stored in your browser, not in an account.
 
-<figure><img src="/docs/img/your-rooms.webp" alt="The rooms page: each visited room as a small table with a card for each person inside, one pinned and one locked, and a field to join a room above them" width="1280" height="1131" loading="lazy" /></figure>
+<figure><img src="/docs/img/your-rooms.webp" alt="The rooms page: each visited room as a small table with a card for each person inside, one pinned and one locked, and a field to join a room above them" width="1280" height="804" loading="lazy" /></figure>
 
 - An open room shows a card for each person in it now. A locked room says only that it is locked.
 - **Pin to the top**, in the menu of a room, keeps it first.
