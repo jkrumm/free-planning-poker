@@ -18,6 +18,7 @@ export {
   telemetryRecorder,
 } from './adapters.ts'
 export type { MemoryHistory, MemoryStore, TelemetryRecorder } from './adapters.ts'
+export type { Moment } from './moments.ts'
 export { network, PROFILES } from './network.ts'
 export type { Client, Link, Network, Observer, Profile } from './network.ts'
 export type { Bot, BotKind, BotWorld } from './bots.ts'
