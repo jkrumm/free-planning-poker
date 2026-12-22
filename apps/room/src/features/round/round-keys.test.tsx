@@ -147,3 +147,60 @@ describe('the key badges of the hand', () => {
     await close()
   })
 })
+
+describe('the hand by keyboard', () => {
+  test('is one tab stop on the own card, and the arrows, Home and End move in it', async () => {
+    const { world, seats, close } = await table(['Ann'], 73)
+    const [ann] = seats as [Tab]
+    const cards = () => ann.allById('card') as HTMLElement[]
+    const stops = () =>
+      cards().flatMap((card) => (card.tabIndex === 0 ? [card.dataset['card']] : []))
+    const first = cards()[0]!
+    const last = cards().at(-1)!
+    expect(stops()).toEqual([first.dataset['card']])
+    await press(world, '5')
+    expect(stops()).toEqual(['5'])
+
+    const at = () => (document.activeElement as HTMLElement).dataset['card']
+    await flush(async () => cardOf(ann, '5').focus())
+    await press(world, 'ArrowRight')
+    expect(at()).toBe('8')
+    expect(stops()).toEqual(['8'])
+    await press(world, 'ArrowUp')
+    expect(at()).toBe('5')
+    await press(world, 'End')
+    expect(at()).toBe(last.dataset['card'])
+    await press(world, 'ArrowDown')
+    expect(at()).toBe(first.dataset['card'])
+    await press(world, 'ArrowLeft')
+    expect(at()).toBe(last.dataset['card'])
+    await press(world, 'Home')
+    expect(at()).toBe(first.dataset['card'])
+    // Moving votes nothing, and leaving the hand gives its stop back to the own card.
+    expect(pressed(ann)).toEqual(['5'])
+    await flush(async () => (document.activeElement as HTMLElement).blur())
+    expect(stops()).toEqual(['5'])
+    await close()
+  })
+})
+
+describe('the single keys, switched off (WCAG 2.1.4)', () => {
+  test('R, N, the letters and the digits do nothing; Enter still reveals', async () => {
+    const { world, seats, close } = await table(['Ann'], 74)
+    const [ann] = seats as [Tab]
+    await press(world, '5')
+    await inSettings(world, ann, async () => {
+      await ann.click(found('pref-shortcuts')!)
+    })
+    ;(document.activeElement as HTMLElement).blur()
+    for (const key of ['r', '8', 'q', 'c', 'x', 'e']) await press(world, key, 1_000)
+    expect(pressed(ann)).toEqual(['5'])
+    expect(badges(ann)).toEqual([])
+    await press(world, 'Enter')
+    expect(stateOf(ann)).toBe('revealed')
+    await press(world, 'n')
+    await press(world, 'r')
+    expect(stateOf(ann)).toBe('revealed')
+    await close()
+  })
+})
