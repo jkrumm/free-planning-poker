@@ -133,7 +133,7 @@ export const landingDe: LandingWords = {
     tag: 'Live-Demo',
   },
   game: {
-    agreed: 'So schnell geht eine Runde.',
+    agreed: 'Das war schon eine ganze Runde.',
     agreedNext: 'Dein Team bekommt genau diesen Tisch, in jedem Browser.',
     near: 'Fast einig.',
     nearNext: 'Entscheide dich für eine Karte oder stimme noch einmal ab.',

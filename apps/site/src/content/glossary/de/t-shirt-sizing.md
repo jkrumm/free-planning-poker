@@ -11,7 +11,7 @@ guide: decks
 related: [relative-estimation, story-points, fibonacci-sequence]
 ---
 
-T-Shirt-Größen sind relative Schätzung ohne Zahlen: Das Team gibt jedem Thema XS, S, M, L oder XL, gemessen an den anderen Themen, die ihm vorliegen. Das passt für einen frühen, groben Durchgang durch ein Backlog, das noch niemand geschätzt hat, um die klar zu großen Einträge zu finden, die aufgeteilt werden müssen. Man einigt sich schneller darauf, dass etwas groß ist, als darauf, welche Zahl „groß“ wert ist.
+Mit T-Shirt-Größen schätzt man relativ und ohne Zahlen: Das Team gibt jedem Thema XS, S, M, L oder XL, gemessen an den anderen Themen, die ihm vorliegen. Das passt für einen frühen, groben Durchgang durch ein Backlog, das noch niemand geschätzt hat, um die klar zu großen Einträge zu finden, die aufgeteilt werden müssen. Man einigt sich schneller darauf, dass etwas groß ist, als darauf, welche Zahl „groß“ wert ist.
 
 Größen bedeuten nur mit gemeinsamen Referenzen etwas, lege also zu Beginn mit dem Team ein kleines und ein großes Beispiel fest. Sie lassen sich nicht addieren, denn S plus M ist kein L, und taugen deshalb nicht für die Velocity. Storys, die bald in einen Sprint kommen, schätze noch einmal mit Points. Eine übliche Ausgangszuordnung ist XS zu 1, S zu 2, M zu 3 oder 5, L zu 8 und XL zu 13 oder mehr. Sieh sie als groben Ausgangspunkt, nicht als Formel.
 
@@ -21,7 +21,7 @@ Die kleine Referenz eines Teams ist das Umbenennen eines Buttons, die große der
 
 ## Im Raum
 
-T-Shirt-Größen sind eines der eingebauten Kartensets, von XS bis XXL. Ihre Größen entsprechen den Zahlen 1, 2, 3, 5, 8 und 13. So lassen sich Verlauf und Statistik mit Fibonacci-Runden vergleichen, und die Streuung zählt wie bei Zahlen in Positionen des Kartensets. Ein Kartenset aus Buchstaben hat keine Zifferntasten: Wähle eine Karte per Klick oder mit den Pfeiltasten und der Eingabetaste.
+T-Shirt-Größen sind eines der eingebauten Kartensets, von XS bis XXL. Ihre Größen entsprechen den Zahlen 1, 2, 3, 5, 8 und 13. So lassen sich Verlauf und Statistik mit Fibonacci-Runden vergleichen, und die Streuung wird wie bei Zahlen in Positionen des Kartensets gezählt. Ein Kartenset aus Buchstaben hat keine Zifferntasten: Wähle eine Karte per Klick oder mit den Pfeiltasten und der Eingabetaste.
 
 ## Quellen
 

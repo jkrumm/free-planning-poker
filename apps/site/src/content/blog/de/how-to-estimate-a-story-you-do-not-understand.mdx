@@ -1,13 +1,13 @@
 ---
 title: 'Unklare User Story schätzen?'
 heading: 'Eine Story schätzen, die niemand versteht'
-description: 'Unbekanntes benennen, teilen oder Spike, dann abstimmen.'
+description: 'Unbekanntes benennen, Story teilen oder Spike einplanen, dann abstimmen.'
 published: 2026-12-19
 updated: 2026-12-22
 figure: split
 questions:
   - question: 'Ist eine ?-Karte nicht nur ein Weg, der Schätzung auszuweichen?'
-    answer: 'Nur, wenn nichts darauf folgt. Die Karte wirft eine Frage auf, die jemand beantwortet, und die Abstimmung kommt zurück, sobald sie beantwortet ist.'
+    answer: 'Nur, wenn nichts darauf folgt. Die Karte wirft eine Frage auf, die jemand beantwortet, und sobald sie beantwortet ist, wird erneut abgestimmt.'
   - question: 'Können wir einen Spike in den Sprint nehmen?'
     answer: 'Ja, als Stundenbudget mit einer Frage und einem Ergebnis. Er trägt keine Story Points und endet mit einer Entscheidung, nicht mit ausgeliefertem Code.'
   - question: 'Und wenn der Product Owner heute eine Zahl braucht?'
@@ -36,7 +36,7 @@ export const cardSays = [
 export const cardNext = [
   'Fragt, was fehlt. Bleibt es offen, notiert die Frage und lasst die Story ungeschätzt.',
   'Teilt sie, macht einen Spike oder wartet, bis der Product Owner den Umfang geklärt hat.',
-  'Schickt sie zurück und teilt nach Ursache oder Umfang.',
+  'Schickt die Story zurück und teilt nach Ursache oder Umfang.',
 ]
 export const unknowns = [
   'Ziel, Umfang oder Annahmen',
@@ -50,7 +50,7 @@ export const unknownFix = [
   'Teilt in vertikale Schnitte.',
   'Macht einen zeitlich begrenzten Spike und schätzt dann die eigentliche Story.',
 ]
-export const spikeLabels = ['Eine Frage', 'Eine Uhr', 'Ein Ergebnis']
+export const spikeLabels = ['Eine Frage', 'Eine Zeitgrenze', 'Ein Ergebnis']
 export const spikeTexts = [
   'Das eine, was das Team nicht weiß. Fehlt die Frage, ist es nur eine ungeschätzte Story mit Umweg.',
   'Ein festes Stundenbudget. Ist es aufgebraucht, entscheidet jemand, und die Entscheidung kann auch lauten: mehr Stunden.',
@@ -64,7 +64,7 @@ export const roughWhen = [
 export const roughFine = [
   'Eine große, grobe Zahl reicht.',
   'Klärt zuerst die Story; eine grobe Zahl ersetzt das nicht.',
-  'Stimmt ab und macht weiter. Ein Spike ist nur für extreme Unsicherheit.',
+  'Stimmt ab und macht weiter. Ein Spike ist nur bei extremer Unsicherheit sinnvoll.',
 ]
 
 <Lead>
@@ -97,9 +97,9 @@ Die ehrliche Antwort auf eine unverstandene Story ist eine Karte, die das sagt. 
 
 ## Benennt das Unbekannte
 
-Nicht jede Lücke braucht dieselbe Kur, also fragt laut, welche ihr habt, vor der zweiten Abstimmung. Die Antwort entscheidet, wer als Nächstes dran ist: der Product Owner, das Team oder eine Entwicklerin mit festem Zeitbudget. Fragt schlicht: Liegt die Lücke in dem, was wir wollen, wie wir es bauen oder wie groß es ist?
+Nicht jede Lücke braucht dieselbe Kur, also fragt vor der zweiten Abstimmung laut, welche ihr habt. Die Antwort entscheidet, wer als Nächstes dran ist: der Product Owner, das Team oder eine Entwicklerin mit festem Zeitbudget. Fragt schlicht: Liegt die Lücke darin, was wir wollen, wie wir es bauen oder wie groß es ist?
 
-Mehr Details lösen es selten. TeamRetros Urteil ist deutlich: Ihr bekommt ein längeres Ticket, keine schärfere Schätzung. Die Arbeit macht das Teilen. Weiß niemand, wie es geht, gliedert einen Spike aus. Ist der Umfang zu breit, schneidet die Story vertikal. Eine Story, in der mehrere Ergebnisse stecken, sind mehrere Storys, und eine davon könnt ihr heute schätzen.
+Mehr Details helfen selten. TeamRetros Urteil ist deutlich: Ihr bekommt ein längeres Ticket, keine schärfere Schätzung. Was wirklich hilft, ist das Teilen. Weiß niemand, wie es geht, gliedert einen Spike aus. Ist der Umfang zu breit, schneidet die Story vertikal. Eine Story, in der mehrere Ergebnisse stecken, sind mehrere Storys, und eine davon könnt ihr heute schätzen.
 
 <SiteDataTable
   label="Was unbekannt ist und was dagegen zu tun ist"
@@ -161,7 +161,7 @@ Achtet auch auf die Streubreite. McConnell schreibt, dass eine erste Schätzung 
 
 ## Quellen
 
-Gelesen am {post.read}. McConnells Kegel beschreibt ganze Projekte, keine einzelnen Storys, versteht ihn als Warnung, wie groß die Spanne sein kann, nicht als Umrechnungsfaktor.
+Gelesen am {post.read}. McConnells Kegel beschreibt ganze Projekte, keine einzelnen Storys. Versteht ihn also als Warnung, wie groß die Spanne sein kann, nicht als Umrechnungsfaktor.
 
 <SiteCallout tone="neutral">
   <ul>
