@@ -47,7 +47,7 @@ describe.each(allOutputs)('the yearly figures in %s', (output) => {
     )
     expect(linked.toSorted()).toEqual(
       figures.figures
-        .filter((figure) => figure.id !== 'hours')
+        .filter((figure) => !['hours', 'weekdays'].includes(figure.id))
         .map((figure) => figure.query)
         .toSorted(),
     )

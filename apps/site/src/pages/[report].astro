@@ -35,12 +35,10 @@ const byVoters = figureOf('consensus-by-voters')
 const cards = figureOf('cards')
 const duration = figureOf('duration')
 const bands = figureOf('duration-bands')
-const weekdays = figureOf('weekdays')
 const years = figureOf('years')
 
 const agreed = cellOf(consensus, 'all')
 const median = cellOf(duration, 'median')
-const revealed = totalOf(weekdays)
 
 const voterRows = ['2', '3-4', '5-6', '7-9', '10+'].map((size) => ({ size, cell: cellOf(byVoters, size) }))
 
@@ -85,9 +83,8 @@ const source = (figure: Figure) => ({
       <strong>{words.agreement.before} {share(agreed?.value, agreed?.count)} {words.agreement.after}</strong>
     </p>
     <p>
-      {words.agreement.measured} {count(agreed?.count)} {words.agreement.of} {count(revealed)} {words.agreement.revealed}{' '}
-      {words.query}: <a href={source(consensus).href}>{source(consensus).name}</a>, <a href={source(byVoters).href}>{source(byVoters).name}</a>,{' '}
-      <a href={source(figureOf('weekdays')).href}>{source(figureOf('weekdays')).name}</a>
+      {words.agreement.measured} {count(agreed?.count)}.{' '}
+      {words.query}: <a href={source(consensus).href}>{source(consensus).name}</a>, <a href={source(byVoters).href}>{source(byVoters).name}</a>
     </p>
     <SiteDataTable
       label={words.agreement.caption}

@@ -80,7 +80,10 @@ const tokens: Readonly<Record<string, string>> = {
   ...Object.fromEntries(BUILT_IN_DECK_IDS.map((id) => [`deck-${id}`, deckLine(id)])),
   median: format.number(valueOf(published('duration', 'median'))),
   rounds: countedRounds,
-  'agree-7': agreementByVoters[3]!.text,
+  'agree-7': percent(
+    valueOf(published('consensus-by-voters', '7-9')) /
+      published('consensus-by-voters', '7-9').count,
+  ),
 }
 
 /** The text with every `{{name}}` replaced by its figure; a name this module does not know fails the build. */
