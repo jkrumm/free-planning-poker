@@ -6,6 +6,7 @@ facts:
   why: "Four browser errors in 14 days came without a stack, page or browser; the build ships no source maps, and the version on a record is the server's, so an old tab's error blames the new release. A script error on the site, the playable demo included, is recorded nowhere."
   what: "packages/telemetry/src/facade.browser.ts, otlp.ts and names.ts, apps/api/src/app/browser-logs.ts, apps/room/vite.config.ts, the capture on site pages with an island, apps/site/src/lib/privacy-facts.ts, fpp-site in the vps repo's observability/services.yaml (named in the pull request)."
   change: |-
+    0. Find out first why the four errors carried no stack, and say it in the pull request; source maps come only if a stack arrives.
     1. A record carries the tab's build (short SHA, validated), the route pattern (never the path), browser family and major version from closed lists.
     2. The room's build publishes source maps, loaded by no visitor.
     3. Site pages with an island capture errors as fpp-site through /api/otel.

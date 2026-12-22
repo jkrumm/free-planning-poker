@@ -6,12 +6,12 @@ after: [st-metrics, st-traffic, co-counts]
 lane: browser
 facts:
   why: "The owner asked for experts in data visualisation and for the traffic v1 showed (2026-12-22). Today three red badges are the only hue on the first screen, two heat grids are grey on grey, one wide card holds one number, and the cohort grid puts 193 of 210 cells into two shades."
-  what: "apps/site/src/pages/analytics.astro, apps/site/src/components/stats/ (figures, history, when, cohorts, model, series), apps/site/src/strings.stats.*.ts, docs/site-stats.md, docs/design/analytics.md, docs/design/verdicts.md."
+  what: "apps/site/src/pages/analytics.astro, apps/site/src/components/stats/ (figures, history, when, cohorts, model, series), apps/site/src/strings.stats.en.ts and five new files beside it, apps/site/src/pages/[lang]/[page].astro and the header link, so the page exists in six languages, docs/site-stats.md, docs/design/analytics.md, docs/design/verdicts.md."
   change: |-
     Order and form, top to bottom:
-    1. Four figures: votes, rounds, new voters, rooms in the last seven complete days, change in a neutral tone, "This week so far" and "All time" below. The figure wears its series hue.
-    2. History: as today, with a range (3 months, 12 months by default, all) in the card header, weekly bars under "all", and page views as fifth metric.
-    3. Traffic: visits per day as a line with the counter's change marked, then three ranked bar lists: ten countries, sources, devices.
+    1. Four figures: votes, rounds, new voters, rooms in the last seven complete days, change in a neutral tone, "This week so far" and "All time" below. The figure wears its series ink when the installed basalt-ui has one.
+    2. History: as today, with a range (3 months, 12 months by default, all) in the card header, weekly bars under "all", in the hue of what it counts (votes and rounds share the estimates hue, new voters the users hue).
+    3. Traffic: page views and visits per day as neutral lines with the counter's change marked, then three ranked bar lists: ten countries, sources, devices.
     4. How teams estimate: "68 % of rounds end within one card" as the title's figure, four bars for the distance, five bars for agreement by table size with the value on the bar, and votes per card with its share. The consensus card goes.
     5. Who comes back: returning users and rooms as two stacked panes on one time axis, a true subtitle, and three lines for 2024, 2025 and 2026 over months 1 to 12 in place of the cohort grid.
     6. When teams play: the grid in the hue of rounds, empty cells blank, the peak named in words.

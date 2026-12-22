@@ -2,10 +2,13 @@ title: "POST /api/rooms gets a rate limit: 20 rooms per client in ten minutes, a
 kind: feature
 seat: {role: lead, moveUp: true}
 repo: free-planning-poker
+# Until the branches design/entry and design/round have landed: they edit the same files.
+gates:
+  - date: '2026-12-23'
 facts:
   why: "apps/api/src/http/rooms.ts creates a room for every request; contact, feedback and browser logs have createRateLimit, rooms have none. One machine could claim the pool of 900,000 numbers, and each stays held for three months."
   what: "apps/api/src/http/rooms.ts, apps/api/src/app (where RoomsApi is composed), apps/api/src/app/rate-limit.ts (reuse, no second one), packages/room-core http bodies, apps/room/src/features/home/create-room.ts, the catalogue in packages/i18n, docs/v9/ARCHITECTURE.md section HTTP API."
-  change: "Use createRateLimit with 20 per client and 600 overall in ten minutes. A refused request answers 429 with retry-after and { error: \"rate_limited\" }; the room home and /room/new show one sentence that says to wait a few minutes, in all six languages."
+  change: "Use createRateLimit with 20 per client and 600 overall in ten minutes. A refused request answers 429 with retry-after and { error: \"rate_limited\" }; the room home and the join screen, where /room/new lives since the branch design/entry, show one sentence that says to wait a few minutes, in all six languages."
   acceptance: |-
     - A test proves that the 21st creation of one client in ten minutes is refused with 429 and retry-after, and another client still gets a room.
     - A room test proves the message.

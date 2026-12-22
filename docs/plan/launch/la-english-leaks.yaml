@@ -1,13 +1,15 @@
-title: "No English left inside translated pages: screen-reader words in the landing demo and result card, the 404 page, and the reading time of Chinese texts"
+title: "No English left inside translated pages: screen-reader words in the landing demo and result card, and the reading time of Chinese texts"
 kind: bug
 seat: {role: lead, moveUp: true}
 repo: free-planning-poker
+# Until the branches design/entry and design/round have landed: they edit the same files.
+gates:
+  - date: '2026-12-23'
 facts:
-  why: "Screen readers hear English in every translated landing page (\"min 1, max 4, last 2\" from the result card) and \"1 x 3 and lowest\" in Spanish, French and Portuguese. /de/nope answers the English 404. reading-time.ts counts a run of Han characters as one word, so the long Chinese guide says 3 minutes."
-  what: "apps/site/src/components/landing (shot.tsx, game.tsx), packages/table/src/result.ts:25, apps/site/src/pages/[lang]/404.astro (new), apps/site/src/lib/reading-time.ts, and their tests."
-  change: "1. basalt-ui's language pack goes into the landing islands; the chart's sentence (min, max, last) goes where the vote list follows it, so it needs no translation. 2. A card's labels in result.ts join with a comma in every language. 3. A 404 page per language, if the Worker's 404-page handling picks the nearest one; if it does not, the one 404 page stays and the row says so. 4. Han characters count at 400 a minute."
+  why: "Screen readers hear English in every translated landing page (\"min 1, max 4, last 2\" from the result card) and \"1 x 3 and lowest\" in Spanish, French and Portuguese. reading-time.ts counts a run of Han characters as one word, so the long Chinese guide says 3 minutes."
+  what: "apps/site/src/components/landing (shot.tsx, game.tsx), packages/table/src/result.ts:25, apps/site/src/lib/reading-time.ts, and their tests."
+  change: "1. basalt-ui's language pack goes into the landing islands; the chart's sentence (min, max, last) goes where the vote list follows it, so it needs no translation. 2. A card's labels in result.ts join with a comma in every language. 3. Han characters count at 400 a minute."
   acceptance: |-
     - A test per point, red first.
-    - After the deploy `curl -s https://next.free-planning-poker.com/de/nope` holds the German text with status 404, or the finding of point 3 is recorded.
     - `make site` and `make check-fast` pass.
   not: "Wrong words in the translations (the line rows after the English texts settle)."

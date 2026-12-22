@@ -2,7 +2,7 @@ title: "One left edge and one heading size across the site: contact, self-hostin
 kind: feature
 seat: {role: lead, moveUp: true}
 repo: free-planning-poker
-after: [rd-contact, rd-onward, rd-compare-phone]
+after: [rd-contact, rd-onward, rd-compare-phone, dc-roadmap, tx-articles]
 facts:
   why: "14 pages measured at 1440 px have seven left edges for the h1 (96 to 376 px) and three sizes (30, 40, 52 px), which makes browsing feel like several sites."
   what: "apps/site/src/components/article-frame.astro, apps/site/src/pages/{contact,self-hosting,roadmap}.astro, apps/site/src/pages/[report].astro, apps/site/src/components/docs/index-page.astro."

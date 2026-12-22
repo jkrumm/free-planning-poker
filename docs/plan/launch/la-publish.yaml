@@ -2,7 +2,7 @@ title: "The five languages go live with the release: an independent reading repl
 kind: feature
 seat: {role: lead, moveUp: true}
 repo: free-planning-poker
-after: [la-lines, la-articles, se-titles]
+after: [la-lines, la-articles, se-titles, se-switch-gate]
 facts:
   why: "All 267 translated pages are noindex drafts and production would build English only; the landing and index pages show no language switch; the room marks four languages as beta until a native speaker reads them, which nobody is assigned to do."
   what: "apps/site/src/data/landing-languages.ts, apps/room/src/features/language/beta.ts, content/docs/languages.md in six languages, the site header, docs/v9/UX.md section Languages, docs/v9/evidence/languages-reading.md (new)."

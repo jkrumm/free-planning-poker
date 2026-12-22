@@ -3,22 +3,32 @@ kind: docs
 seat:
   role: lead
 needs:
-  - v9-room-verdict-2
-  - v9-room-verdict-3
   - v9-room-verdict-4
-  - v9-site-parity
   - ln-prod-target
   - ln-vps-apex
   - ln-verify-v9
   - ln-v1-freeze
   - se-switch-gate
   - dc-notes-9
+  - ln-v1-links
+  - ln-room-limit
+  - ln-uptime
+  - sp-cache
+  - se-robots-room
+  - me-campaign
+  - me-baseline
+  - st-traffic
+  - ob-alerts
+  - ob-api-signals
+  - ax-offline
+  - tx-true
+  - rd-contact
 # The date gate until 2027-03-01 went on 2026-12-22: the owner asked to prepare the production rollout and signs the release himself.
 facts:
   why: "Stages 2 to 4 were written as rows on 2026-11-21, before any v9 code existed (docs/v9/PLAN.md section Rules, the rule Planned ahead, corrected later). This is a correction row, not a planning row: it runs when the owner has given his verdict on the finished room (v9-room-verdict) and every v1 URL answers on the beta host (v9-site-parity), and it corrects the rows of stage 4 from what was built before the cutover runbook is written on top of them. kind docs with an explicit lead seat because a wrong correction misleads the cutover."
   what: "docs/plan/v9/ (one file per row: the rows v9-budgets, v9-cutover-runbook, v9-cutover, v9-release-9, v9-v1-hosting-end, v9-v1-archive and v9-v1-remove), docs/v9/PLAN.md section Stage 4, docs/v9/evidence/plan-launch.md. Nothing else."
   change: |-
-    0. Known on 2026-12-22, each to be checked and applied: DNS lifetimes are already 300 s and the site's HTML is max-age=0; the apex needs its routers for /api, /room, /_room and /api/u, an allowed origin and a tunnel entry (ln-vps-apex), and the production Worker its routes (ln-prod-target); v9 never deletes v1's storage keys, so a rollback loses none; make verify asks only v1, so the proof is make verify-v9 on the apex plus make parity (ln-verify-v9); v1's writes stop by fpp-v1-freeze, with v1's server stopped but startable (ln-v1-freeze), because an open v1 tab would play on and lose its rounds; no round was played on a Saturday (UTC) in 52 weeks, so the window is a Saturday; v9-release-9 also moves project.yaml's figures to the apex; the rehearsal breaks the beta once on purpose (API stopped, Postgres cut, an error thrown in a tab, a failing job, a feedback message) and records the minutes until each reaches this product's queue; the cutover turns on the alert for fpp.day.low.
+    0. Known on 2026-12-22, each to be checked and applied: DNS lifetimes are already 300 s and the site's HTML is max-age=0; the apex needs its routers for /api, /room, /_room and /api/u, an allowed origin and a tunnel entry (ln-vps-apex), and the production Worker its routes (ln-prod-target); v9 never deletes v1's storage keys, so a rollback loses none; make verify asks only v1, so the proof is make verify-v9 on the apex plus make parity (ln-verify-v9); v1's writes stop by fpp-v1-freeze, with v1's server stopped but startable (ln-v1-freeze), because an open v1 tab would play on and lose its rounds; no round was played on a Saturday (UTC) in 52 weeks, so the window is a Saturday; v9-release-9 also moves project.yaml's figures to the apex; the rehearsal breaks the beta once on purpose (API stopped, Postgres cut, an error thrown in a tab, a failing job, a feedback message) and records the minutes until each reaches this product's queue; the cutover turns on the alert for fpp.day.low; v1's countries, devices and sources must be in the window's import (st-traffic), because the replace mode is refused once FPP_BETA is gone; v9-release-9 no longer writes the lead or the fragments (dc-notes-9 does), points ci-rollout's journey at the beta host and leaves its rooms out of the statistics; the quiet weeks end on 3 January 2027.
     1. Read, from merged pull requests and evidence files only: the verdict of v9-room-verdict and its notes; docs/v9/evidence/site-parity.md; docs/v9/evidence/edge-routing.md (whether the split works without Worker code or the Worker proxies the app paths, how www is handled, the bot settings); the importer's pull request and report (the command and its flags as built, the dry run, the run time against a production dump, whether it refuses a target that already holds rows); docs/v9/evidence/load.md; docs/v9/evidence/budgets.md the pull requests of v9-site-crawl (how the noindex header and make indexnow switch between the beta host and production), v9-selfhost, v9-vps-observability (which of v1's dashboards and monitors it marked for removal) and the stage 2 row that adopts v1's storage keys (whether v1's keys stay readable after a v9 visit, which decides what a rollback costs returning users).
     2. List the rows of stage 4 with their state: factory project plan free-planning-poker --format plain.
     3. For every stage 4 row, compare each fact with what was built and edit in its row file only what no longer holds: a path, a make target, a command, a number, a step that has become unnecessary or impossible. The rows are filed: the server amends an open Issue from its changed row; confirm it with factory issue show, and send factory issue note <id> <text> where it did not.

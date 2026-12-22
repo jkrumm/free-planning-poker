@@ -1,11 +1,12 @@
 title: "make verify-v9 proves v9 on a given origin, and the cutover uses it: today make verify asks only v1 for a 200"
 kind: feature
 seat: {role: light, moveUp: true}
+prio: 80
 repo: free-planning-poker
 facts:
   why: "verify-production in the Makefile asks v1's server, v1's analytics and the apex for any 200. It passes with v9 broken and fails with v9 healthy once v1's server is stopped, yet v9-cutover names it as its proof."
   what: "Makefile (verify-next, a new verify-v9), docs/shipping.md section verify and monitor."
-  change: "Add make verify-v9 ORIGIN=<origin>: /api/health and /api/version answer 200 and the version is a v9 build, /room answers the room shell, the site pages of NEXT_SITE_PATHS answer 200, and X-Robots-Tag: noindex is present exactly when the origin is the beta host. verify-next calls it with the beta origin."
+  change: "Add make verify-v9 ORIGIN=<origin>: /api/health and /api/version answer 200 and the version is a v9 build, /room answers the room shell, the site pages of NEXT_SITE_PATHS answer 200, X-Robots-Tag: noindex is on a site page exactly when the origin is the beta host, and on /room/x on every host. verify-next calls it with the beta origin."
   acceptance: |-
     - make verify-v9 ORIGIN=https://next.free-planning-poker.com exits 0.
     - make verify-v9 ORIGIN=https://free-planning-poker.com exits non-zero today and names the first failing probe.

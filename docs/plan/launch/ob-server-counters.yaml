@@ -11,4 +11,4 @@ facts:
     - A test: a step within its declared time logs no warning, beyond it logs one.
     - One dashboard tile of another consumer is compared before and after on its own data; quote both.
     - `make check` passes; release as the repo's documents say.
-  not: "Bumping the consumers (ob-api-signals for Free Planning Poker)."
+  not: "Bumping the consumers: the weekly bump does it, and Free Planning Poker then declares 7 s for its drain step."

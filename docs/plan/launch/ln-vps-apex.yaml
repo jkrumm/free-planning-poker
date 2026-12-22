@@ -1,16 +1,17 @@
 title: "fpp-api answers for free-planning-poker.com behind the proxy before the DNS switch: apex routers for the API, the room and the tracker, allowed origin, tunnel entry"
 kind: feature
 seat: {role: lead, moveUp: true}
+prio: 85
 repo: vps
 facts:
   why: "The three routers of apps/fpp/compose.yml and compose.monitoring.yml name the beta host only. At the switch the apex would reach nothing."
   what: "apps/fpp/compose.yml, compose.monitoring.yml (the tracker router of Umami), the tunnel ingress as AGENTS.md describes it, apps/fpp/AGENTS.md."
   change: |-
-    1. Routers for Host free-planning-poker.com on /api, /room, /_room and /api/u, beside the beta's, without the noindex header.
+    1. Routers for Host free-planning-poker.com on /api, /room, /_room and /api/u, beside the beta's. The apex routers for /api and /api/u carry no noindex header; the one for /room and /_room keeps the middleware fpp-api-noindex, because neither apps/api nor apps/room sets the header itself and v1 kept rooms out of search too.
     2. https://free-planning-poker.com joins ALLOWED_ORIGINS of fpp-api.
     3. The tunnel gets an entry for the apex (the wildcard does not cover it) and the redirect from www to the apex is prepared. DNS records do not change.
   acceptance: |-
-    - A request to the proxy on the host with Host: free-planning-poker.com answers /api/version with 200 and /room with 200, neither with X-Robots-Tag; the same for the beta host still shows noindex. Quote the commands.
+    - A request to the proxy on the host with Host: free-planning-poker.com answers /api/version with 200 and no X-Robots-Tag, and /room/x with 200 and X-Robots-Tag: noindex; the beta host still shows noindex on both. Quote the commands.
     - A WebSocket upgrade with Origin https://free-planning-poker.com is accepted.
     - dig +short free-planning-poker.com is unchanged and https://free-planning-poker.com/ still answers from v1.
     - `make check` passes.

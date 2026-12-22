@@ -3,6 +3,9 @@ kind: bug
 seat: {role: lead, moveUp: true}
 prio: 70
 repo: free-planning-poker
+# Until the branches design/entry and design/round have landed: they edit the same files.
+gates:
+  - date: '2026-12-23'
 facts:
   why: "apps/room/src/main.tsx reads window.localStorage while it starts. A browser that blocks site data throws there and nothing is drawn (reproduced with a throwing getter: empty body, SecurityError). storage.ts already survives a failing store but is never reached."
   what: "apps/room/src/main.tsx, the storage module it hands the store to, the site scripts that read storage (apps/site/src/components/landing/ways.client.ts), their tests."

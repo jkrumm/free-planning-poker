@@ -2,11 +2,11 @@ title: "The landing page's greys and figures lead the eye: users and estimates i
 kind: feature
 seat: {role: lead, moveUp: true}
 repo: free-planning-poker
-needs: [co-counts]
+needs: [co-counts, co-basalt-release-2]
 facts:
   why: "\"I don't like that everything there, like users, estimates, and so on, are just all plain white\" (the owner, 2026-12-22). 94 % of the page's text is drawn in two tones only six steps apart."
   what: "apps/site/src/components/landing/page.module.css and page.astro, docs/design/landing.md, docs/design/verdicts.md (a row for his words)."
-  change: "Users and estimates take their series inks; their labels, units and dates the faint ink. In each bento tile one phrase stands in full ink and the rest in muted. The shield of the privacy block and one lead icon per section take the brand ink. No surface, border, light or motion changes."
+  change: "Bump basalt-ui to the release with the series ink. Users and estimates take their series inks; their labels, units and dates the faint ink. In each bento tile one phrase stands in full ink and the rest in muted. The shield of the privacy block and one lead icon per section take the brand ink. No surface, border, light or motion changes."
   acceptance: |-
     - Shots in both schemes at 1440 and 390 beside today's: the layout is the same to the pixel but for colour.
     - Every text at least 4.5:1 (the site's axe check).

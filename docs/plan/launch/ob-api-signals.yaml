@@ -2,16 +2,13 @@ title: "The API says when Postgres is away and what a day brought: one event at 
 kind: feature
 seat: {role: lead, moveUp: true}
 repo: free-planning-poker
-after: [me-activated]
-needs: [ob-server-counters]
 facts:
   why: "/api/health answers 200 with \"degraded\", writes retry without a record, and rooms.ts, stats.ts and tables-open.ts report defects only: a lost database reaches nobody while people read \"unavailable\". And no signal says that a working day was far below normal, the one sign that v9 does worse than v1."
-  what: "package pin of basalt-server, apps/api/src/app/compose.ts, apps/api/src/jobs/rollup.ts, packages/telemetry/src/names.ts, docs/v9/ARCHITECTURE.md section Measurement."
+  what: "apps/api/src/app/compose.ts, apps/api/src/jobs/rollup.ts, packages/telemetry/src/names.ts, docs/v9/ARCHITECTURE.md section Measurement."
   change: |-
-    1. Take the basalt-server release of ob-server-counters; the drain step declares 7 s.
-    2. One error-level event when health turns degraded, one info event when it returns.
-    3. The rollup's first tick of a UTC day emits fpp.day.closed with rooms, rooms activated, rounds and estimators as counts; fpp.day.low after two working days in a row below 19 estimators or 21 rounds, German public holidays and 24 December to 6 January left out.
-    4. The section Measurement names four service levels: room open p95 under 300 ms, vote to fan-out p99 under 100 ms, back after a deploy p95 under 5 s, no room lost to another process.
+    1. One error-level event when health turns degraded, one info event when it returns.
+    2. The rollup's first tick of a UTC day emits fpp.day.closed with rooms, rounds and estimators as counts; fpp.day.low after two working days in a row below 19 estimators or 21 rounds, the days from 24 December to 3 January left out.
+    3. The section Measurement names four service levels: room open p95 under 300 ms, vote to fan-out p99 under 100 ms, back after a deploy p95 under 5 s, no room lost to another process.
   acceptance: |-
     - The outage test sees exactly one event of each kind.
     - Server tests: one low day gives no fpp.day.low, two give one, a weekend gives none.
