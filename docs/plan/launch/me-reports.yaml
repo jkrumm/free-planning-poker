@@ -16,5 +16,5 @@ facts:
     - Tests against a fake Umami server: a first run creates everything, a second run changes nothing, a renamed step updates one report.
     - Without a key the dry run lists 3 funnels, 2 goals and 1 board.
     - `make check-fast` passes.
-  decided: "The key exists (common/umami in 1Password). The target takes it through e2e/parity/umami.env.tpl as make parity does, and the lead makes the first real run (the owner, 2026-12-22). No Errand."
+  decided: "The key exists (common/umami in 1Password). The target takes it through the Makefile's UMAMI_ENV as make parity does, and the lead makes the first real run (the owner, 2026-12-22). No Errand."
   not: "Revenue, replays, heatmaps, links and the public share address: no question needs them."

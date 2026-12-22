@@ -336,9 +336,10 @@ e2e-beta: ## Smoke tests against a running host: make e2e-beta E2E_BASE_URL=<ori
 
 # Stage 3's exit and the cutover's check (e2e/parity, docs/v9/evidence/site-parity.md): the v1 paths, the room paths and
 # the crawl files over HTTP, then one scripted funnel session read back from Umami (FUNNEL=0 leaves it out). Umami's address
-# and read key come from the environment, else from 1Password through secrets-run (e2e/parity/umami.env.tpl): agents run
-# these targets themselves (the owner, 2026-12-22).
-UMAMI_ENV = $(if $(UMAMI_API_KEY),,secrets-run run --env-file=e2e/parity/umami.env.tpl --)
+# and read key come from the environment, else from 1Password through secrets-run with a template of the
+# owner's private dotfiles, because this repository is public: agents run these targets themselves (the owner, 2026-12-22).
+UMAMI_ENV_TPL ?= $(HOME)/SourceRoot/dotfiles-private/templates/umami.env.tpl
+UMAMI_ENV = $(if $(UMAMI_API_KEY),,secrets-run run --env-file=$(UMAMI_ENV_TPL) --)
 UMAMI_WEBSITE_ID ?= $(shell sed -n 's/.*FPP_UMAMI_WEBSITE_ID: *//p' .github/workflows/deploy-site.yml | head -n 1)
 MINUTES ?= 30
 PARITY_BASE ?= $(NEXT_ORIGIN)
