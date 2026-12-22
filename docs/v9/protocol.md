@@ -109,7 +109,7 @@ A seat sends these in a `cmd` frame. Each type starts with its owner: `poker` (t
 
 ### `topic.next`
 
-`{ round, to? }`: move on from the current round's topic to `to` (a queued topic), or to the first queued one, or to a new untitled topic when the queue is empty. Publishes `topic.closed` (`done` if the topic had a reveal, else `skipped`), `topic.added` for an untitled one, `topic.activated` and `poker.roundStarted`. Example: [`commands/topic.next.json`](../../packages/room-core/fixtures/v1/commands/topic.next.json).
+`{ round, to? }`: move on from the current round's topic to `to` (a queued topic), or to the first queued one, or to a new untitled topic when the queue is empty. Publishes `topic.closed` (`done` if the topic had a reveal, else `skipped`), `topic.added` for an untitled one, `topic.activated` and `poker.roundStarted`, then `topic.removed` for each topic that leaves the room: the closed one if it has no title, link or reference and no reveal, and the closed topics past 500, those standing first in the queue. Example: [`commands/topic.next.json`](../../packages/room-core/fixtures/v1/commands/topic.next.json).
 
 ### `seat.rename`
 
@@ -269,7 +269,7 @@ Any seat may send either, a spectator's included. The server names the sender an
 
 ### `seat.react`
 
-`{ emoji, to }`: an emoji thrown at a seat, or at the table when `to` is `null`. Dropped while the room's `reactions` setting is `false`. Example: [`fx/seat.react.json`](../../packages/room-core/fixtures/v1/fx/seat.react.json).
+`{ emoji, to }`: `emoji` is one of the picker's list (👍 🎉 🤔 ☕ 🔥; anything else is a broken frame); it is thrown at a seat, or at the table when `to` is `null`. Dropped while the room's `reactions` setting is `false`. Example: [`fx/seat.react.json`](../../packages/room-core/fixtures/v1/fx/seat.react.json).
 
 ### `seat.poke`
 
@@ -351,6 +351,6 @@ The protocol version stays 1: the change narrows what a client may send and adds
 
 ## Limits
 
-30 players and 20 spectators at the table (a `gone` seat does not count), 200 open topics, a reveal countdown of 0 to 10 s, 256 remembered command ids per room for repeats.
+30 players and 20 spectators at the table (a `gone` seat does not count), 200 open topics, 500 closed topics kept, a reveal countdown of 0 to 10 s, 256 remembered command ids per room for repeats.
 
 Before a socket opens, per client (an IPv4 address or an IPv6 /64; a proxy that names none is no client): 200 open sockets, and 100 different addresses asked for within 10 minutes, lookups and upgrades counted together. An address asked for within the 10 minutes is free to ask for again and stays counted from the last time. An upgrade over either is answered 429, over the addresses with `retry-after`.

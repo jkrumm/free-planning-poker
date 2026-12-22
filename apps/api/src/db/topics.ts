@@ -46,7 +46,9 @@ const refKey = (
 
 /**
  * Writes a live room's queue inside its caller's transaction (`transact`), which it does not open itself: each topic by its id, as the room holds it, and the removed ones
- * deleted. Only a queued topic that no round names can be removed, which is the only kind a room removes. A topic
+ * deleted while they are open and no round names them: a queued topic a seat removed, or an untitled one nobody revealed.
+ * A removed topic that is closed keeps its row, as the room only let it leave its memory. `whole` says `topics` is the
+ * room's whole queue and nothing is known of what was written before: an open untitled row it lacks left unseen. A topic
  * whose tracker reference another topic of the room already holds is stored without the reference, as the reference
  * is unique per room; its title and link stay.
  */
@@ -54,6 +56,9 @@ export const writeQueue = (args: {
   readonly roomId: number
   readonly topics: readonly QueueTopic[]
   readonly removed: readonly string[]
+  readonly whole?: boolean
+  /** Topics written before whose position alone changed. */
+  readonly moved?: readonly { readonly id: string; readonly position: number }[]
 }) =>
   Effect.gen(function* () {
     const db = yield* Db
@@ -84,15 +89,40 @@ export const writeQueue = (args: {
               state = EXCLUDED.state
           WHERE fpp.topic.room_id = EXCLUDED.room_id`)
     }
-    if (args.removed.length === 0) return
-    const ids = sql.join(
-      args.removed.map((id) => sql`${id}`),
-      sql`, `,
-    )
-    yield* db.execute(sql`
-      DELETE FROM fpp.topic t
-      WHERE t.room_id = ${args.roomId} AND t.id IN (${ids}) AND t.state = 'queued'
-        AND NOT EXISTS (SELECT 1 FROM fpp.round r WHERE r.topic_id = t.id)`)
+    if (args.moved !== undefined && args.moved.length > 0) {
+      const places = sql.join(
+        args.moved.map((entry) => sql`(${entry.id}::uuid, ${entry.position}::int)`),
+        sql`, `,
+      )
+      yield* db.execute(sql`
+        UPDATE fpp.topic t SET position = v.position
+        FROM (VALUES ${places}) AS v (id, position)
+        WHERE t.id = v.id AND t.room_id = ${args.roomId}`)
+    }
+    const list = (ids: readonly string[]) =>
+      sql.join(
+        ids.map((id) => sql`${id}`),
+        sql`, `,
+      )
+    const gone = [
+      ...(args.removed.length === 0 ? [] : [sql`t.id IN (${list(args.removed)})`]),
+      ...(args.whole === true && args.topics.length > 0
+        ? [
+            sql`t.title = '' AND t.url IS NULL AND t.external_id IS NULL AND t.external_key IS NULL
+                AND t.id NOT IN (${list(args.topics.map((entry) => entry.id))})`,
+          ]
+        : []),
+    ]
+    for (const which of gone) {
+      yield* db.execute(sql`
+        DELETE FROM fpp.topic t
+        WHERE t.room_id = ${args.roomId} AND (${which}) AND t.state IN ('queued', 'active')
+          AND NOT EXISTS (SELECT 1 FROM fpp.round r WHERE r.topic_id = t.id)`)
+      // An open row that stays has rounds from before the room came back cold: it is closed, not resumed again.
+      yield* db.execute(sql`
+        UPDATE fpp.topic t SET state = 'done'
+        WHERE t.room_id = ${args.roomId} AND (${which}) AND t.state = 'active'`)
+    }
   }).pipe(Effect.orDie)
 
 /** Records the value a team settled on for a topic. A `null` value is a card with no number (`?`, break). */

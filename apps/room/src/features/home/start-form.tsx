@@ -24,7 +24,7 @@ function useNameState(typed: string): 'invalid' | 'free' | 'taken' | null {
     let current = true
     const check = async () => {
       // A room that does not exist yet has no primary address, so a held name is another room's.
-      const answer = await lookupName(env, { name, primary: '' })
+      const answer = await lookupName(env, { name, primary: '', locked: false })
       if (!current || (answer !== 'free' && answer !== 'taken')) return
       setChecked({ name, state: answer })
     }

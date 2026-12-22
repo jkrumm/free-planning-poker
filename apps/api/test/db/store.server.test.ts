@@ -89,15 +89,16 @@ describe('migrations', () => {
     expect(columns).toEqual([])
   })
 
-  test('no statement of the store deletes a room, a round or a vote, and a topic only while queued and unplayed', async () => {
+  test('no statement of the store deletes a room, a round or a vote, and a topic only while open and unplayed', async () => {
     const files = (await readdir(SRC_DB)).filter((f) => f.endsWith('.ts') && !f.includes('.test.'))
     for (const file of files) {
       const code = await readFile(`${SRC_DB}/${file}`, 'utf8')
       expect(code).not.toMatch(/DELETE\s+FROM\s+fpp\.(room|round|round_vote)\b/i)
       expect(code).not.toMatch(/\.delete\(\s*(room|round|roundVote|topic)\b/)
-      // A room removes only a queued topic, which no round names: the one topic deletion (writeQueue).
+      // A room removes an open topic no round names, a queued one or an untitled one nobody revealed: the one topic
+      // deletion (writeQueue). A closed topic it let go of keeps its row.
       for (const [statement] of code.matchAll(/DELETE\s+FROM\s+fpp\.topic\b[^`]*/gi)) {
-        expect(statement).toContain("state = 'queued'")
+        expect(statement).toContain("state IN ('queued', 'active')")
         expect(statement).toContain('NOT EXISTS (SELECT 1 FROM fpp.round')
       }
     }

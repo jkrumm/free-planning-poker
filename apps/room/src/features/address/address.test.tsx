@@ -13,6 +13,16 @@ const { parseSlug } = await import('@fpp/room-core/types')
 beforeAll(registerDom)
 afterAll(unregisterDom)
 
+test("a held locked address with no primary may be a locked room's own former one", async () => {
+  const { lookupName } = await import('./name.ts')
+  const held = { state: 'held', access: 'locked', createdAt: '2026-01-01T00:00:00Z' }
+  const env = { origin: '', fetch: async () => ({ status: 200, json: async () => held }) }
+  const ask = (locked: boolean) =>
+    lookupName(env as never, { name: 'quiet-name', primary: ADDRESS, locked })
+  expect(await ask(false)).toBe('taken')
+  expect(await ask(true)).toBe('unknown')
+})
+
 test('a spectator may book a name: the form is open and the name route takes the seat', async () => {
   const world = createWorld()
   const ben = await openSeat(world, {

@@ -53,11 +53,11 @@ export type RoomsApi = {
   readonly topics: (input: {
     readonly slug: string
     readonly token: string | undefined
-  }) => Promise<Outcome<{ body: TopicsBody }, ReadError>>
+  }) => Promise<Outcome<{ body: TopicsBody }, ReadError> | Limited>
   readonly summary: (input: {
     readonly slug: string
     readonly token: string | undefined
-  }) => Promise<Outcome<{ body: SummaryBody }, ReadError>>
+  }) => Promise<Outcome<{ body: SummaryBody }, ReadError> | Limited>
   readonly setName: (input: {
     readonly slug: string
     readonly token: string | undefined

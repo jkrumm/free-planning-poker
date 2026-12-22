@@ -25,6 +25,7 @@ import {
   FX_TYPES,
   NACK_REASONS,
   OWNERS,
+  REACTIONS,
   SERVER_COMMAND_TYPES,
 } from '../src/protocol/names.ts'
 
@@ -191,6 +192,15 @@ describe('fixtures of protocol version 1', () => {
   test('unknown fields are ignored, not refused', () => {
     const vote = fixture('commands', 'poker.vote') as Record<string, unknown>
     expect(CmdFrameSchema.safeParse({ ...vote, later: true }).success).toBe(true)
+  })
+
+  test('a reaction is one of the picker list, never a word', () => {
+    for (const emoji of REACTIONS)
+      expect(FxSchema.safeParse({ type: 'seat.react', payload: { emoji, to: null } }).success).toBe(
+        true,
+      )
+    const word = { type: 'seat.react', payload: { emoji: 'idiot', to: null } }
+    expect(FxSchema.safeParse(word).success).toBe(false)
   })
 
   test('a vote that names no round is refused', () => {

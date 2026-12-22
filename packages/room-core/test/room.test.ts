@@ -9,6 +9,7 @@ import { project, publish } from '../src/project.ts'
 import { LIMITS } from '../src/protocol/names.ts'
 import { step } from '../src/room.ts'
 import type { RoomState } from '../src/state.ts'
+import { evolveView } from '../src/view.ts'
 import { parseAccessCode, parseSlug, type SeatIndex } from '../src/values.ts'
 import {
   current,
@@ -448,16 +449,16 @@ describe('the topic queue', () => {
       'topic.closed',
       'topic.activated',
       'poker.roundStarted',
+      'topic.removed',
     ])
     expect(room.state.topics.map((t) => [t.title, t.state])).toEqual([
-      [null, 'skipped'],
       ['A', 'active'],
       ['B', 'queued'],
     ])
     vote(room, players[0]!, '5')
     reveal(room, players[0]!)
     next(room, players[0]!)
-    expect(room.state.topics.map((t) => t.state)).toEqual(['skipped', 'done', 'active'])
+    expect(room.state.topics.map((t) => t.state)).toEqual(['done', 'active'])
   })
 
   test('with an empty queue, moving on opens a new untitled topic', () => {
@@ -467,11 +468,9 @@ describe('the topic queue', () => {
       'topic.added',
       'topic.activated',
       'poker.roundStarted',
+      'topic.removed',
     ])
-    expect(room.state.topics.map((t) => [t.title, t.state])).toEqual([
-      [null, 'skipped'],
-      [null, 'active'],
-    ])
+    expect(room.state.topics.map((t) => [t.title, t.state])).toEqual([[null, 'active']])
   })
 
   test('move on to a chosen queued topic; a stale move on is refused', () => {
@@ -532,6 +531,51 @@ describe('the topic queue', () => {
     const v7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
     for (const topic of room.state.topics) expect(topic.id).toMatch(v7)
     expect(current(room).id).toMatch(v7)
+  })
+})
+
+describe('what a long session keeps', () => {
+  const closed = (room: Room) =>
+    room.state.topics.filter((topic) => topic.state === 'done' || topic.state === 'skipped')
+
+  test('an untitled topic nobody revealed leaves with its round, a revealed one stays', () => {
+    const { room, players } = table()
+    const by = players[0]!
+    const first = room.state.topics[0]!.id
+    expect(types(next(room, by))).toContain('topic.removed')
+    expect(room.state.topics.map((topic) => topic.id)).not.toContain(first)
+    expect(room.state.activity.rounds).toHaveLength(1)
+    vote(room, by, '5')
+    reveal(room, by)
+    expect(types(next(room, by))).not.toContain('topic.removed')
+    expect(closed(room)).toMatchObject([{ title: null, state: 'done' }])
+    expect(check(room.state)).toEqual([])
+  })
+
+  test('the latest 500 closed topics stay, and a view that applies the events agrees', () => {
+    const { room, players } = table()
+    const by = players[0]!
+    add(room, by, ...Array.from({ length: 200 }, (_, i) => `A${i}`))
+    const first = room.state.topics[0]!.id
+    vote(room, by, '5')
+    reveal(room, by)
+    let view = project(room.state, by)
+    let added = 0
+    for (let moved = 0; moved < LIMITS.closedTopics + 3; moved += 1) {
+      if (room.state.topics.filter((topic) => topic.state === 'queued').length === 0) {
+        added += 1
+        const more = add(room, by, ...Array.from({ length: 199 }, (_, i) => `B${added}-${i}`))
+        if (more.ok) view = more.events.reduce(evolveView, view)
+      }
+      const result = next(room, by)
+      if (!result.ok) throw new Error(result.reason)
+      view = result.events.reduce(evolveView, view)
+    }
+    expect(closed(room)).toHaveLength(LIMITS.closedTopics)
+    expect(room.state.topics.map((topic) => topic.id)).not.toContain(first)
+    expect(room.state.activity.rounds.map((round) => round.topic)).not.toContain(first)
+    expect(view).toEqual(project(room.state, by))
+    expect(check(room.state)).toEqual([])
   })
 })
 

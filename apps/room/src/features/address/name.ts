@@ -18,13 +18,16 @@ export type Availability = 'free' | 'mine' | 'taken' | 'unknown'
 export async function lookupName(
   env: AppEnv,
   /** `primary` is the room's address now: a held address that answers with it is a former one of this room. */
-  asked: { readonly name: string; readonly primary: string },
+  /** `locked` is whether this room is: a locked room's addresses answer with no primary. */
+  asked: { readonly name: string; readonly primary: string; readonly locked: boolean },
 ): Promise<Availability> {
   const lookup = httpLookup({ origin: env.origin, fetch: (url) => env.fetch(url) })
   try {
     const found = await lookup(asked.name)
     if (found.kind === 'free' || found.released === true) return 'free'
-    return found.primary === asked.primary ? 'mine' : 'taken'
+    if (found.primary === asked.primary) return 'mine'
+    // A held locked address may be a former one of this locked room: only the booking can say.
+    return asked.locked && found.access === 'locked' && found.primary === null ? 'unknown' : 'taken'
   } catch {
     return 'unknown'
   }

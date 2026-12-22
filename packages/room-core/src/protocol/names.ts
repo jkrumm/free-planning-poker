@@ -133,11 +133,16 @@ export function parsePauseReason(reason: string): number | null {
   return seconds === undefined ? null : Number(seconds)
 }
 
+/** The reactions of the picker, and the only ones a seat may throw. */
+export const REACTIONS = ['👍', '🎉', '🤔', '☕', '🔥'] as const
+
 export const LIMITS = {
   players: 30,
   spectators: 20,
   /** Queued and active topics in one room. */
   openTopics: 200,
+  /** Done and skipped topics a live room keeps; older ones leave it and stay in history. */
+  closedTopics: 500,
   /** Applied command ids a room remembers to answer a repeat without applying it again. */
   appliedLog: 256,
   revealCountdownMax: 10,

@@ -11,7 +11,7 @@ import { TRACKER_SOURCES } from '@fpp/room-core/types'
 import { Elysia, t } from 'elysia'
 import type { Static, TSchema, TUnsafe } from 'typebox'
 import { csvOfSummary, csvOfTopics, markdownOfSummary, markdownOfTopics } from './history.format.ts'
-import { bearer, Err, type Outcome, type ReadError, type RoomsApi } from './rooms.ts'
+import { bearer, Err, type Limited, type Outcome, type ReadError, type RoomsApi } from './rooms.ts'
 
 /** What v1 kept of a round it played: no distribution, only these four numbers (`round.summary`). */
 export type V1Summary = {
@@ -211,7 +211,7 @@ function historyRoute<const Path extends string, Body>(
   read: (input: {
     readonly slug: string
     readonly token: string | undefined
-  }) => Promise<Outcome<{ body: Body }, ReadError>>,
+  }) => Promise<Outcome<{ body: Body }, ReadError> | Limited>,
   forms: {
     readonly csv: (body: Body) => string
     readonly markdown: (body: Body) => string
@@ -227,6 +227,7 @@ function historyRoute<const Path extends string, Body>(
         400: InvalidRead,
         403: Err('not_seated'),
         404: Err('unknown_room'),
+        429: Err('rate_limited'),
         503: Err('unavailable'),
       },
     },
@@ -236,6 +237,9 @@ function historyRoute<const Path extends string, Body>(
       const result = await read({ slug: params.slug, token: bearer(headers['authorization']) })
       if (!result.ok) {
         switch (result.error) {
+          case 'rate_limited':
+            set.headers['retry-after'] = String(result.retryAfter)
+            return status(429, { error: result.error })
           case 'invalid_slug':
             return status(400, { error: result.error })
           case 'not_seated':

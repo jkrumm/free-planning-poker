@@ -1,0 +1,3 @@
+kind: Changed
+body: "A room now stays small in long sessions: it keeps its latest 500 finished topics, older ones stay in the history, and an untitled topic nobody revealed is dropped. A locked room's address lookup no longer tells outsiders its booked name."
+time: 2026-12-22T11:39:03+00:00

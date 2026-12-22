@@ -63,6 +63,9 @@ export const REMEMBERED_ADDRESSES = 1024
 const ROOMS_PER_CLIENT = 20
 const ROOMS_OVERALL = 600
 
+/** History reads of one seat within a minute: each reads every topic and round of the room. */
+const READS_PER_SEAT = 30
+
 const limited = (retryAfter: number): Limited => ({ ok: false, error: 'rate_limited', retryAfter })
 
 export type RoomsDeps = {
@@ -95,6 +98,12 @@ export function postgresRooms(deps: RoomsDeps): {
   })
   /** One count for lookups and upgrades: both say whether an address leads to a room. */
   const addresses = createAddressLimit({ now: () => now().getTime() })
+  const reads = createRateLimit({
+    now: () => now().getTime(),
+    perClient: READS_PER_SEAT,
+    overall: Number.POSITIVE_INFINITY,
+    windowMs: 60_000,
+  })
   /** Addresses resolved before, so a room in play is still reached while Postgres is away. */
   const known = new Map<Slug, RoomKey>()
   /** The addresses a seat held again on the UTC day `touchedDay`: one write per address and day. */
@@ -185,8 +194,11 @@ export function postgresRooms(deps: RoomsDeps): {
       if (found === null) return { ok: false as const, error: 'unknown_room' as const }
       const { key, stored } = found
       const runtime = deps.runtime()
-      if (token === undefined || runtime?.seatOf(key, token) === undefined)
+      const seat = token === undefined ? undefined : runtime?.seatOf(key, token)
+      if (runtime === undefined || seat === undefined)
         return { ok: false as const, error: 'not_seated' as const }
+      const wait = reads.take(`${key}:${seat}`)
+      if (wait !== undefined) return limited(wait)
       const read = yield* attempt(listHistory({ roomId: Number(key) }))
       if (Result.isFailure(read)) return unavailable(read.failure)
       const live = runtime.inspect(key)?.state.room
@@ -269,16 +281,17 @@ export function postgresRooms(deps: RoomsDeps): {
           state: resolved.released ? ('released' as const) : ('held' as const),
           access,
           createdAt: resolved.roomCreatedAt.toISOString(),
-          ...(resolved.primarySlug === null || resolved.primarySlug === slug
-            ? {}
-            : { primary: resolved.primarySlug }),
         }
+        // The primary address may be the booked name, which a locked room keeps to itself.
         if (access === 'locked') return { ok: true as const, room: base }
         const seated = (live?.seats ?? []).filter((seat) => seat.presence !== 'gone')
         return {
           ok: true as const,
           room: {
             ...base,
+            ...(resolved.primarySlug === null || resolved.primarySlug === slug
+              ? {}
+              : { primary: resolved.primarySlug }),
             name: live?.room.name ?? resolved.name,
             ...(live === undefined ? {} : { settings: live.room.settings }),
             seats: {

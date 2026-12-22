@@ -56,6 +56,8 @@ export function check(state: RoomState): string[] {
   if (topics.size !== state.topics.length) fail('two topics share an id')
   if (active !== 1) fail(`${active} active topics, not one`)
   if (openTopics(state) > LIMITS.openTopics) fail('more than 200 open topics')
+  // Every topic is either open or closed.
+  if (topics.size - openTopics(state) > LIMITS.closedTopics) fail('more than 500 closed topics')
 
   // Rounds.
   const { rounds, current } = state.activity
