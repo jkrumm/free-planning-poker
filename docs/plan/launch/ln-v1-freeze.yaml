@@ -1,0 +1,17 @@
+title: "Two targets stop and restore v1's writes without a push to the branch v1: fpp-v1-freeze and fpp-v1-thaw"
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: vps
+facts:
+  why: "The cutover must stop v1's writes. Its runbook row expects a change on the branch v1, which agents may not push. MariaDB's read_only refuses writes from every user without the admin privilege, and v1's user has rights on its own schema only. An open v1 tab also keeps its socket to v1's server, so a team would play on while its rounds are lost."
+  what: "apps/fpp/compose.yml or the file that runs v1's MariaDB and server, apps/fpp/scripts/, Makefile, apps/fpp/AGENTS.md."
+  change: |-
+    1. make fpp-v1-freeze sets MariaDB read-only so that a container restart keeps it, then stops v1's server. It prints the row counts of the v1 tables before and after.
+    2. make fpp-v1-thaw reverses both and proves a write works again.
+    3. Both refuse without an explicit confirmation variable, because they act on production.
+  acceptance: |-
+    - On a scratch MariaDB of the same version with a user that has v1's grants: after the freeze an INSERT is refused and mariadb-dump completes with its completion line; after the thaw the INSERT works. The transcript is in the pull request or the commit body.
+    - Without the confirmation variable both exit non-zero and change nothing.
+    - Neither target is run on production by this row.
+    - `make check` passes.
+  decided: "v1's server is stopped and kept startable for the 14 days, not left running. This plan's, 2026-12-22; the owner sees it in the runbook."

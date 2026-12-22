@@ -1,0 +1,13 @@
+title: "The project's public figures read v9's statistics, not v1's tRPC address, which dies at the switch"
+kind: chore
+repo: free-planning-poker
+facts:
+  why: "project.yaml about.figures reads users and votes from v1's /api/trpc/landingpage.getAnalytics. That address ends with the cutover, and other pages render from these figures."
+  what: "project.yaml (about.figures), docs/shipping.md if it names the address."
+  change: "Point both figures at https://next.free-planning-poker.com/api/stats with the paths totals.users and totals.votes. The row v9-release-9 moves the host to the apex."
+  acceptance: |-
+    - curl -s https://next.free-planning-poker.com/api/stats holds both paths; quote the numbers.
+    - git grep getAnalytics -- project.yaml finds nothing.
+    - factory project check passes, `make check-fast` passes.
+  decided: "Votes fall from about 173,500 to 149,800, because v1 also counted spectators; the landing page shows the same figure already. This plan's, 2026-12-22."
+  not: "The apex as host (v9-release-9). The figures on other sites (their own repos)."
