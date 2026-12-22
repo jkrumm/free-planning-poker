@@ -79,9 +79,10 @@ One memo line is deliberately not taken: "Adorado por times ágeis no mundo todo
 
 ### Deviations from the page map
 
-Titles and descriptions follow `search-words/pt-br.md`. These differ:
+Titles and descriptions follow `search-words/pt-br.md` exactly. Where the map gives a different H1, the title is the H1 too, because entries have one field for both:
 
-- Guide, large rooms: the title is "Planning poker com time grande (10 a 30 pessoas)". Title and H1 are one field.
-- Glossary, Fibonacci and T-shirt sizes: "Sequência de Fibonacci no Scrum: a escala" and "T-shirt size no Scrum: tamanhos de camiseta", for the same reason.
-- Documentation index: the H1 reads as the title, "Como usar o Free Planning Poker", for the same reason.
+- Guide, large rooms: not "Planning poker com 10 a 30 pessoas".
+- Glossary, Fibonacci: not "Sequência de Fibonacci no Scrum".
+- Glossary, T-shirt sizes: not "T-shirt sizing: tamanhos de camiseta".
+- Documentation index: the H1 reads "Como usar o Free Planning Poker", not "Documentação".
 - Start page: the H1 stays the wordmark with "Estime seus story points" under it (verdict v67).
