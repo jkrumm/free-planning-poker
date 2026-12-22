@@ -32,7 +32,8 @@ const option = (name: string): string | undefined => {
 
 /** The sitemap the apex serves now, empty when it has none. */
 async function liveSitemap(): Promise<string> {
-  const live = await fetch(`${siteOrigin}/sitemap-0.xml`)
+  // Bounded: an apex that accepts and never answers would hold the deploy until the job's timeout.
+  const live = await fetch(`${siteOrigin}/sitemap-0.xml`, { signal: AbortSignal.timeout(30_000) })
   if (!live.ok && live.status !== 404) throw new Error(`the live sitemap answered ${live.status}`)
   return live.ok ? live.text() : ''
 }
