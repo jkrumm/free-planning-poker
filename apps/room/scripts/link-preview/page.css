@@ -1,0 +1,27 @@
+/* 1200 by 630 at twice the page's own size, so a chat's thumbnail still reads. */
+.frame {
+  zoom: 1.75;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--basalt-space) * 4);
+  inline-size: calc(1200px / 1.75);
+  block-size: calc(630px / 1.75);
+  padding-inline: calc(var(--basalt-space) * 22);
+  background: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.site {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 2);
+  font-weight: var(--basalt-weight-strong);
+}
+
+.frame h1 {
+  font-family: var(--basalt-font-head);
+  font-stretch: var(--basalt-font-head-stretch);
+  font-weight: var(--basalt-weight-strong);
+}

@@ -117,7 +117,7 @@ const compose = (env: Env, deps: Deps, health: Health) =>
         server.recordError(error, { component: 'browser-logs', action: 'forward' }, 'medium'),
     })
     const origins = new Set(env.origins)
-    const spa = createSpa(env.roomAppDir)
+    const spa = createSpa(env.roomAppDir, env.origins[0])
     const options: RoomServerOptions = {
       port: env.port,
       ...(spa === undefined ? {} : { spa }),

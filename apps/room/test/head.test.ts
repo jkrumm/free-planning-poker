@@ -1,10 +1,10 @@
 /**
  * What a pasted room link unfurls as. The shell is one static file for every /room/* address (apps/api/src/http/spa.ts), so
- * its head carries the preview tags; a crawler reads no script. The site origin is spelled out because the room may not
+ * its head carries the preview tags, whose title and origin the API writes per address; a crawler reads no script. The site origin is spelled out because the room may not
  * import the site (boundaries.toml); it names the production site, as apps/site/src/lib/site.ts does.
  */
 import { expect, test } from 'bun:test'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const html = readFileSync(join(import.meta.dirname, '../index.html'), 'utf8')
@@ -32,8 +32,11 @@ test('the head carries every preview tag of a room link', () => {
   expect(content('name', 'twitter:card')).toBe('summary_large_image')
 })
 
-test('og:image is an absolute address on the site origin', () => {
-  expect(content('property', 'og:image')).toBe('https://free-planning-poker.com/og/index.png')
+test('og:image is an absolute address on the site origin, and the picture is in the build', () => {
+  expect(existsSync(join(import.meta.dirname, '../public/link-preview.png'))).toBe(true)
+  expect(content('property', 'og:image')).toBe(
+    'https://free-planning-poker.com/_room/link-preview.png',
+  )
 })
 
 test('no og:url: every room has its own address and the access code stays in the fragment', () => {

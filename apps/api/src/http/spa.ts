@@ -3,9 +3,13 @@
  * `/room/*` answer the shell, `/_room/*` the built files. A hashed file never changes, so it is cached for good;
  * the shell names the current hashes, so it is never cached. The two icons answer at the origin root, for an install
  * that has no site beside it. Everything else is not this module's.
+ *
+ * A chat reads a pasted room link's head and no script, so the shell names the room it is asked for: from the address
+ * alone, never from a lookup, which would tell any stranger what a room is called.
  */
 import { existsSync } from 'node:fs'
 import { join, normalize, resolve, sep } from 'node:path'
+import { parseV1Address } from '@fpp/room-core/types'
 
 export type Spa = (request: Request) => Promise<Response | undefined>
 
@@ -23,8 +27,36 @@ const IMMUTABLE = 'public, max-age=31536000, immutable'
 const notFound = () =>
   new Response('not found', { status: 404, headers: { 'cache-control': 'no-store' } })
 
-/** The built app in `dir` as a request handler, or undefined where no build is there. */
-export function createSpa(dir: string): Spa | undefined {
+/** The name a room's address says, or undefined on a page that is no room's. */
+function inviteOf(pathname: string): string | undefined {
+  const address = safeDecode(pathname.slice('/room/'.length))
+  const slug = address === undefined ? undefined : parseV1Address(address)
+  if (slug === undefined) return undefined
+  return /^\d+$/.test(slug) ? `Join room ${slug}` : `Join ${slug}`
+}
+
+/**
+ * The shell for one address: its title and the preview's name the room, the preview's picture is this origin's. An address
+ * is letters, digits and hyphens once it is parsed; it is escaped all the same, so a wider rule never opens a hole here.
+ */
+function shellFor(html: string, pathname: string, origin: string | undefined): string {
+  const pictured =
+    origin === undefined
+      ? html
+      : html.replace(
+          /(<meta property="og:image" content=")https:\/\/[^/"]+/,
+          (_, before: string) => before + Bun.escapeHTML(origin),
+        )
+  const invite = inviteOf(pathname)
+  if (invite === undefined) return pictured
+  const title = Bun.escapeHTML(invite)
+  return pictured
+    .replace(/(<title>)[^<]*/, (_, before: string) => before + title)
+    .replace(/(<meta property="og:title" content=")[^"]*/, (_, before: string) => before + title)
+}
+
+/** The built app in `dir` as a request handler, or undefined where no build is there; `origin` is where people reach it. */
+export function createSpa(dir: string, origin?: string): Spa | undefined {
   // Absolute and without a trailing separator, whatever the operator wrote in ROOM_APP_DIR.
   const base = resolve(dir)
   const shell = join(base, 'index.html')
@@ -45,7 +77,9 @@ export function createSpa(dir: string): Spa | undefined {
     if (request.method !== 'GET' && request.method !== 'HEAD') return undefined
     const { pathname } = new URL(request.url)
     if (SHELL.test(pathname)) {
-      return new Response(request.method === 'HEAD' ? null : Bun.file(shell), {
+      const page =
+        request.method === 'HEAD' ? null : shellFor(await Bun.file(shell).text(), pathname, origin)
+      return new Response(page, {
         headers: {
           'content-type': 'text/html; charset=utf-8',
           'cache-control': 'no-cache',
