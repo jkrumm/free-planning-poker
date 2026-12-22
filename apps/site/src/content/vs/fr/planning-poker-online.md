@@ -2,7 +2,7 @@
 title: "Alternative à Planning Poker Online : sans limite"
 description: "Planning Poker Online limite une partie gratuite à 9 tours et 5 tickets et vend l’historique. Free Planning Poker n’a aucune limite. Faits datés et liés."
 published: 2026-11-22
-updated: 2026-12-21
+updated: 2026-12-22
 checked: 2026-12-21
 verdict: "Free Planning Poker fait tourner un long backlog dans une seule salle, gratuitement ; prenez Planning Poker Online si vos estimations doivent arriver dans Linear ou Jira par une intégration, ou s’il vous faut une salle de plus de 30 joueurs."
 tool:
@@ -61,7 +61,7 @@ facts:
     source: "https://planningpokeronline.com/"
     read: 2026-12-09
     ahead: them
-    ours: "Aucun certificat. La salle ne pose aucun cookie et ne conserve aucun nom dans ses enregistrements."
+    ours: "Aucun certificat. La salle ne dépose aucun cookie et ne garde aucun nom dans l’historique des tours."
   - topic: "Inscription"
     claim: "Sa page de nouvelle partie demande un « Game name » et un jeu de cartes, et aucun compte."
     source: "https://planningpokeronline.com/new-game/"
@@ -97,7 +97,3 @@ Il rejoint votre outil de suivi. Linear est une intégration native, et un modul
 ## Ce que Free Planning Poker fait mieux
 
 Rien ne s’épuise. L’offre gratuite de Planning Poker Online s’arrête à 9 tours de vote et 5 tickets votés par partie, et un long backlog dépasse les deux très vite. Ici, il n’y a aucune limite de tours et aucune offre payante à prendre. Chez eux, l’historique est réservé à Premium ; ici, chaque tour est conservé.
-
-## Lequel choisir
-
-Prenez Planning Poker Online si vos estimations doivent arriver dans Linear ou Jira par une intégration, ou s’il vous faut une salle de plus de 30 joueurs. Prenez Free Planning Poker si vous voulez traiter un long backlog dans une seule salle sans rien payer.

@@ -14,14 +14,14 @@ questions:
   - question: "Qui parle en premier quand les cartes diffèrent ?"
     answer: "Les deux personnes qui ont joué la carte la plus basse et la plus haute. La salle les nomme dans le résultat. L’estimation haute désigne souvent un travail ou un risque caché, et la basse un raccourci que les autres n’ont pas vu."
   - question: "Que faire si l’écart ne porte que sur deux cartes voisines ?"
-    answer: "La salle appelle cela un quasi-consensus. Mountain Goat Software indique qu’une équipe n’a pas besoin d’un accord parfait, mais d’assez d’accord pour la décision à laquelle sert l’estimation. L’équipe fixe alors une valeur finale depuis la barre de répartition, ou revote."
+    answer: "La salle appelle cela un quasi-consensus. Mountain Goat Software indique qu’une équipe n’a pas besoin d’un accord parfait, mais d’assez d’accord pour la décision à laquelle sert l’estimation. L’équipe fixe alors une valeur finale sous Décider, ou revote."
 ---
 
 Quand une équipe doit-elle découper une story au lieu de la revoter ? Découpez-la quand l’écart reste ouvert après un à trois tours, quand les votes le plus bas et le plus haut décrivent des volumes de travail différents, ou quand l’estimation dépasse la plus grande taille que votre équipe s’engage à traiter. Préciser la story et demander au product owner de trancher sont les autres façons de sortir d’un tour bloqué.
 
 ## Ce que montre la salle à la révélation
 
-Après le retournement, les cartes se rangent en colonnes par valeur, et une ligne de résumé indique laquelle des trois situations s’est produite :
+Après le retournement, les cartes restent face visible à leur place, et une ligne de résumé indique laquelle des trois situations s’est produite :
 
 - **Consensus.** Toutes les cartes sont identiques. Cette valeur devient aussitôt la valeur finale du sujet, et la salle fête cela.
 - **Quasi-consensus.** Les cartes occupent seulement des positions voisines du jeu.
@@ -29,7 +29,7 @@ Après le retournement, les cartes se rangent en colonnes par valeur, et une lig
 
 La distance se mesure en positions dans le jeu, les règles valent donc aussi bien pour les tailles de T-shirt que pour les nombres. Avec un jeu de nombres, le milieu de la table affiche la moyenne. La carte Résultat compte les votes par carte, marque la plus basse et la plus haute et liste qui a joué quoi.
 
-La barre de répartition sert aussi à décider. La carte la plus proche du milieu est signalée comme suggestion, et un clic sur une barre fixe la valeur finale. L’autre action est le revote, qui garde le sujet et efface les cartes. La valeur finale apparaît dans la liste des sujets et peut y être corrigée.
+La salle propose elle-même la décision. **Décider**, sous la table, réunit jusqu’à trois cartes entre la médiane et la moyenne, la plus haute marquée comme suggestion, et **Autre…** ouvre les autres cartes chiffrées du jeu. Un clic fixe la valeur finale. L’autre action est **Revoter**, qui garde le sujet et efface les cartes. La valeur finale apparaît dans la liste des sujets et peut y être corrigée.
 
 ## Trois signes que la story est trop grosse
 
@@ -41,7 +41,7 @@ La barre de répartition sert aussi à décider. La carte la plus proche du mili
 
 ## Après la décision
 
-Si la story est découpée, saisissez ou collez les stories plus petites dans la salle comme sujets, une par ligne, et estimez-les une à une. Si elle reste entière, fixez une valeur depuis la barre de répartition. N’allez pas chercher la moyenne : Mountain Goat Software la juge tentante parce qu’elle paraît efficace et conseille de traiter le désaccord comme une information, pas comme un problème à supprimer ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)).
+Si la story est découpée, saisissez ou collez les stories plus petites dans la salle comme sujets, une par ligne, et estimez-les une à une. Si elle reste entière, fixez une valeur sous **Décider**. N’allez pas chercher la moyenne : Mountain Goat Software la juge tentante parce qu’elle paraît efficace et conseille de traiter le désaccord comme une information, pas comme un problème à supprimer ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)).
 
 ## Sources
 

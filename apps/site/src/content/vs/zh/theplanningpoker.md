@@ -2,7 +2,7 @@
 title: "Free Planning Poker 对比 The Planning Poker"
 description: "The Planning Poker 免费、无账号、30 人，场次结束颁发称号。Free Planning Poker 开源且不设置 Cookie。事实附日期。"
 published: 2026-12-11
-updated: 2026-12-21
+updated: 2026-12-22
 checked: 2026-12-21
 verdict: "想保留估点历史、还能自己部署工具，选 Free Planning Poker；如果团队在乎它场次结束后颁发的称号，选 The Planning Poker。"
 tool:
@@ -73,7 +73,3 @@ questions:
 ## Free Planning Poker 更强的地方
 
 房间会一直在。The Planning Poker 在 24 小时无活动后删除房间，我们的房间保留每一轮。我们的房间也没有 Cookie 提示条，因为没有 Cookie 可问，代码采用 AGPL-3.0。
-
-## 该选哪个
-
-如果团队在乎场次称号，就选 The Planning Poker。如果想保留估点历史，或者想自己部署工具，就选 Free Planning Poker。

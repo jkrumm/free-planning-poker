@@ -14,14 +14,14 @@ questions:
   - question: "¿Quién explica primero cuando las cartas difieren?"
     answer: "Las dos personas que jugaron la carta más baja y la más alta. La sala nombra a ambas en el resultado. La estimación alta suele señalar trabajo oculto o riesgo, y la baja un atajo que las demás no vieron."
   - question: "¿Y si la dispersión son solo dos cartas vecinas?"
-    answer: "La sala lo llama casi consenso. Mountain Goat Software dice que un equipo no necesita un acuerdo perfecto, sino el suficiente para la decisión a la que sirve la estimación. El equipo fija entonces un valor final en la barra de distribución o vota de nuevo."
+    answer: "La sala lo llama casi consenso. Mountain Goat Software dice que un equipo no necesita un acuerdo perfecto, sino el suficiente para la decisión a la que sirve la estimación. El equipo fija entonces un valor final en Decidir o vota de nuevo."
 ---
 
 ¿Cuándo debe un equipo dividir una historia en lugar de votarla de nuevo? Divídela cuando la dispersión siga abierta tras una a tres rondas, cuando quienes votaron más bajo y más alto describan cantidades de trabajo distintas, o cuando la estimación supere el tamaño máximo que tu equipo compromete. Aclarar la historia y pedir al product owner que decida son las otras salidas a una ronda atascada.
 
 ## Qué muestra la sala al revelar
 
-Tras el giro, las cartas se ordenan en columnas por valor y una línea de resumen dice cuál de tres cosas ha pasado:
+Tras el giro, las cartas se quedan boca arriba en sus asientos y una línea de resumen dice cuál de tres cosas ha pasado:
 
 - **Consenso.** Todas las cartas son iguales. Ese valor pasa a ser el valor final del tema al instante y la sala lo celebra.
 - **Casi consenso.** Las cartas solo ocupan posiciones vecinas de la baraja.
@@ -29,7 +29,7 @@ Tras el giro, las cartas se ordenan en columnas por valor y una línea de resume
 
 La distancia se mide en posiciones de la baraja, así que las reglas sirven igual para tallas y para números. Con una baraja de números, el centro de la mesa muestra la media. La tarjeta de resultado cuenta los votos por carta, marca la más baja y la más alta, y enumera quién jugó qué.
 
-La barra de distribución sirve también para decidir. La carta más cercana al centro aparece sugerida, y un clic en cualquier barra fija el valor final. La otra acción es votar de nuevo, que mantiene el tema y retira las cartas. El valor final aparece en la lista de temas y se puede corregir ahí.
+La propia sala ofrece la decisión. **Decidir**, debajo de la mesa, reúne hasta tres cartas entre la mediana y la media, con la más alta marcada como sugerida, y **Otra…** abre las demás cartas numéricas de la baraja. Un clic fija el valor final. La otra acción es **Votar de nuevo**, que mantiene el tema y retira las cartas. El valor final aparece en la lista de temas y se puede corregir ahí.
 
 ## Tres señales de que la historia es demasiado grande
 
@@ -41,7 +41,7 @@ La barra de distribución sirve también para decidir. La carta más cercana al 
 
 ## Después de decidir
 
-Si la historia se divide, escribe o pega las historias más pequeñas en la sala como temas, una por línea, y estímalas una a una. Si se queda entera, fija un valor en la barra de distribución. No recurras a la media: Mountain Goat Software dice que tienta porque parece eficiente y aconseja tratar el desacuerdo como información, no como un problema que eliminar ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)).
+Si la historia se divide, escribe o pega las historias más pequeñas en la sala como temas, una por línea, y estímalas una a una. Si se queda entera, fija un valor en **Decidir**. No recurras a la media: Mountain Goat Software dice que tienta porque parece eficiente y aconseja tratar el desacuerdo como información, no como un problema que eliminar ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)).
 
 ## Fuentes
 

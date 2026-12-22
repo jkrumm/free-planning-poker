@@ -11,8 +11,8 @@ questions:
     answer: "Não necessariamente. A Mountain Goat Software diz que quem vai fazer o trabalho deve estimar e que todos do time participam da discussão de cada estimativa, mesmo sem carta. Na sala, os demais podem entrar como espectadores."
   - question: O que acontece quando alguém se ausenta?
     answer: "Um lugar cuja aba do navegador está oculta há 30 segundos fica esmaecido e não trava a revelação automática. Um lugar ausente que já votou mantém sua carta virada para baixo."
-  - question: Mesa ou grade?
-    answer: "A sala escolhe por você. A grade substitui o anel de lugares quando a sala tem 25 jogadores ou mais, ou quando o contêiner tem menos de 700 px de largura."
+  - question: "O que acontece com a mesa quando a sala enche?"
+    answer: "Os lugares ficam menores e, no celular, a mesa rola quando eles já não cabem. Continua sendo uma única mesa oval; não há um segundo layout para escolher."
   - question: Quem aperta o botão de revelar?
     answer: "Qualquer pessoa. A sala não tem dono, e todo jogador pode revelar, definir o valor e seguir em frente. Combinem antes da sessão quem faz isso, em geral quem a conduz."
 ---
@@ -31,7 +31,7 @@ Como fazer uma sessão de planning poker com 10 a 30 pessoas? Quando der, divida
 
 ## O que a sala faz com 10 a 30 lugares
 
-O layout acompanha a largura do contêiner da sala. O tamanho dos lugares diminui a partir de 9 e de 17 jogadores. A grade substitui o anel de lugares quando o contêiner tem menos de 700 px de largura ou a sala tem 25 jogadores ou mais. Os lugares são distribuídos por comprimento de arco em volta da borda da mesa, e você sempre fica embaixo, no centro.
+O layout acompanha o tamanho da sala. Os lugares ficam menores conforme mais jogadores entram e, no celular, a mesa rola quando eles já não cabem. Você sempre fica embaixo, no centro.
 
 A barra da rodada mostra "7 de 9 votaram". Depois de 20 segundos, ela diz quem falta, e qualquer jogador pode cutucar essas pessoas. Um lugar cuja aba está oculta há 30 segundos fica esmaecido e não trava a revelação automática. A revelação automática inicia um anel de três segundos quando o último jogador ativo vota, e qualquer jogador pode cancelá-lo. Como ela ignora os lugares ausentes, uma pessoa ausente nunca trava as outras 29.
 

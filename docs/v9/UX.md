@@ -75,7 +75,7 @@ Avatars are generated from a random seed in a few shapes and token colours, re-r
 
 **A locked room.** With the full link there is nothing to do: the password is in it. With only the room's number or name, a visitor gives a name and then meets one password field. A wrong password says so and nothing else; the room's display name and who is in it stay hidden until it is right. Anyone at the table locks, unlocks or changes the password in the room's settings and decides whether the people already seated stay. The device remembers the password with the room, so a bookmark without it opens the room without a question.
 
-**A large room.** The table steps down to smaller seats and finally to a grid (rules under "Layout by size"). Spectators stay in the rail. Auto reveal ignores away seats, so one absent person never stalls 29.
+**A large room.** The table steps down to smaller seats, and on a phone it scrolls (rules under "Layout by size"). There is no grid. Spectators stay in the rail. Auto reveal ignores away seats, so one absent person never stalls 29.
 
 **Coming back.** `/room` lists the rooms this device has visited, newest first, each with its name and, for an open room, how many people are in it right now. A room can be pinned to stay on top, or removed; an unpinned one drops off after six months without a visit. The same list opens from the room's header as a switcher, so moving between two teams' rooms is two clicks. The landing page shows the top three as "Back to …", which works because site and room share one origin. v1's jump from the home page into the last room is dropped: it surprised people who wanted the home page. If a remembered address has been handed to another room in the meantime, the device notices and says so before it seats you. The browser tab is titled with the room's name.
 
@@ -94,7 +94,7 @@ One rule from 700 px, one frame below it; the matrix of viewports and round stat
 
 ![Room layout at three container widths](img/layouts.svg)
 
-The room is designed and polished for 3 to 9 players at a laptop's width: in v1, 92 % of the last year's rounds had 2 to 9 voters, 4.7 % had 10 to 16, and 36 rounds had more (28 at most). From 10 players the room may step down to smaller seats and to the grid, where the picked table draws the line; 10 to 30 must work, not shine. There is no switch: the layout follows the room's size alone, and v1's "prefer card view" is not carried over.
+The room is designed and polished for 3 to 9 players at a laptop's width: in v1, 92 % of the last year's rounds had 2 to 9 voters, 4.7 % had 10 to 16, and 36 rounds had more (28 at most). From 10 players the room may step down to smaller seats, and a phone’s table scrolls (`packages/table/src/layout.ts`); 10 to 30 must work, not shine. There is no switch: the layout follows the room's size alone, and v1's "prefer card view" is not carried over.
 
 Seats are spaced by arc length around the table edge, with the viewer always at the bottom centre. The geometry is therefore a pure function of seat count and container size, and it is tested without a browser.
 
@@ -306,7 +306,7 @@ Visibility is measured with what is free: Search Console, Bing's AI performance 
 | Auto flip exists on the server without a switch | a setting, with a cancellable countdown |
 | Spectator, kick, leave, rename | unchanged |
 | Home (Your rooms) | a deliberate leave, like the People panel's button: the seat is given up before the page moves, so the others read "<name> left" and never a seat held as reconnecting; with another tab of the same device in the room the seat stays; a reload, a closed tab or Back keep the grace |
-| Table or card view | Table or Grid, chosen automatically by size, no switch |
+| Table or card view | One table at every size, no switch |
 | Elapsed-time counter | kept, plus the optional countdown |
 | Four sounds, on by default | seven sounds, on by default, a leave sounds like a join, lower |
 | Confetti on a unanimous vote | kept |

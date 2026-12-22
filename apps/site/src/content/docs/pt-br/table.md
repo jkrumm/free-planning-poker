@@ -40,4 +40,4 @@ Os emojis ao lado da sua mão jogam uma reação. Clique no nome de outro jogado
 
 ## Times grandes e telas pequenas
 
-Em uma tela estreita, e quando a roda fica cheia demais, a mesa vira uma grade de lugares. A sala escolhe o layout; não há opção para trocar.
+Com mais jogadores, os lugares ficam menores. No celular, a mesa rola quando os lugares já não cabem. A sala ajusta isso sozinha; não há opção para trocar.

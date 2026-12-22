@@ -40,4 +40,4 @@ Les emojis à côté de votre main lancent une réaction. Cliquez sur le nom d�
 
 ## Grandes équipes et petits écrans
 
-Sur un écran étroit, et quand le cercle devient trop plein, la table se transforme en grille de places. La salle choisit la disposition ; il n’y a pas d’interrupteur.
+Plus il y a de joueurs, plus les places sont petites. Sur un téléphone, la table défile quand les places ne tiennent plus. La salle le règle elle-même ; il n’y a pas d’interrupteur.

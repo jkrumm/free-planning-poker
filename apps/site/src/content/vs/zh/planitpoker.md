@@ -2,7 +2,7 @@
 title: "Free Planning Poker 与 PlanITpoker 对比"
 description: "PlanITpoker 免费版限 7 人，更多人需每月 20 美元。Free Planning Poker 免费容纳 30 人。每条事实附日期和来源链接。"
 published: 2026-11-22
-updated: 2026-12-21
+updated: 2026-12-22
 checked: 2026-12-21
 verdict: "团队 8 到 30 人、不想花钱，用 Free Planning Poker；团队不超过 7 人、需要从 Jira XML 导入，或者需要人数不限的房间且愿意付费，选 PlanITpoker。"
 tool:
@@ -86,12 +86,8 @@ questions:
 
 ## PlanITpoker 更强的地方
 
-它自称拥有 9 万名开发者的社区，这是它自己的统计。我们不给出这样的数字。它除了 CSV 还能导入 Jira XML，我们只接受粘贴清单或 CSV。它的付费套餐完全取消人数限制，我们的房间最多 30 人。
+它自称拥有 9 万名开发者的社区，这是它自己的统计。我们自己的用户数显示在[首页](/)上。它除了 CSV 还能导入 Jira XML，我们只接受粘贴清单或 CSV。它的付费套餐完全取消人数限制，我们的房间最多 30 人。
 
 ## Free Planning Poker 更强的地方
 
 免费房间容得下更多人。PlanITpoker 免费版限 7 名参与者，再多一个座位就要做每月 20 美元的决定。在这里 30 名玩家免费加入，也没有付费套餐。
-
-## 该选哪个
-
-团队不超过 7 人、需要从 Jira XML 导入，或者需要人数不限的房间且愿意付费，就选 PlanITpoker。8 到 30 人、不想花钱，就选 Free Planning Poker。

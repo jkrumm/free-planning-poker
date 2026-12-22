@@ -2,7 +2,7 @@
 title: "Alternative à Scrum Poker Online (scrumpokerplay.com)"
 description: "Scrum Poker Online (scrumpokerplay.com) : gratuit, sans compte, 50 personnes et un chat. Free Planning Poker est open source et ne pose aucun cookie."
 published: 2026-12-11
-updated: 2026-12-21
+updated: 2026-12-22
 checked: 2026-12-21
 verdict: "Free Planning Poker vous laisse lire le code, l’héberger vous-même et garder chaque tour avec sa salle ; prenez Scrum Poker Online (scrumpokerplay.com) si votre salle dépasse 30 personnes ou si vous voulez discuter dedans."
 tool:
@@ -74,7 +74,3 @@ Il accueille plus de monde : 50 personnes dans une salle, là où la nôtre s�
 ## Ce que Free Planning Poker fait mieux
 
 Le code est ouvert. Free Planning Poker est sous AGPL-3.0, et une équipe peut l’exécuter sur son propre serveur. Nous ne posons aucun cookie, alors que Scrum Poker Online (scrumpokerplay.com) en pose un pour chaque salle que vous rejoignez.
-
-## Lequel choisir
-
-Prenez Scrum Poker Online (scrumpokerplay.com) si votre salle dépasse 30 personnes ou si vous voulez discuter dedans. Prenez Free Planning Poker si vous voulez lire le code, l’héberger vous-même ou garder chaque tour avec sa salle.

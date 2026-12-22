@@ -2,7 +2,7 @@
 title: "Free Planning Poker vs PlanningPoker.live: comparação"
 description: "O PlanningPoker.live é open source e sem cadastro, mas criar uma sala custa um crédito. O Free Planning Poker não tem créditos. Fatos com data e link."
 published: 2026-11-22
-updated: 2026-12-16
+updated: 2026-12-22
 checked: 2026-12-11
 verdict: "O Free Planning Poker abre uma sala para cada refinamento sem você ter que contar quantas; fique com o PlanningPoker.live se você estima dentro de uma videochamada ou grava as estimativas de volta no Jira ou no Linear, e abre poucas salas."
 tool:
@@ -79,7 +79,3 @@ Ele vai até onde o time trabalha. Roda dentro do Zoom, Teams, Meet e Webex, imp
 ## Onde o Free Planning Poker é melhor
 
 Abrir uma sala não custa nada. No PlanningPoker.live, cada sala nova custa um crédito: cinco para começar, mais um por mês depois do registro, e de US$ 9 a US$ 50 para ter mais. Os créditos iniciais vêm com anúncios. Aqui a sala é grátis, quantas você quiser, sem créditos e sem anúncios.
-
-## Qual escolher
-
-Escolha o PlanningPoker.live se você estima dentro de uma videochamada ou grava as estimativas de volta no Jira ou no Linear, e abre poucas salas. Escolha o Free Planning Poker se abre uma sala a cada refinamento e não quer ficar contando quantas.

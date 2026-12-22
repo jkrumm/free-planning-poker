@@ -177,7 +177,7 @@ export const landingEs: LandingWords = {
     },
     timer: {
       title: 'Temporizador y revelado automático',
-      text: 'Las rondas terminan a tiempo y las cartas se giran solas.',
+      text: 'Pon una cuenta atrás o revela cuando todos hayan votado.',
       time: '0:42',
     },
     languages: {

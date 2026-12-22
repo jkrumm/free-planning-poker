@@ -178,7 +178,7 @@ export const landingFr: LandingWords = {
     },
     timer: {
       title: 'Minuteur et révélation automatique',
-      text: 'Les tours finissent à l’heure, les cartes se retournent seules.',
+      text: 'Lancez un compte à rebours, ou révélez dès que tout le monde a voté.',
       time: '0:42',
     },
     languages: {

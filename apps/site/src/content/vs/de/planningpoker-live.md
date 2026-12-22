@@ -2,7 +2,7 @@
 title: "PlanningPoker.live-Alternative: Free Planning Poker"
 description: "PlanningPoker.live ist Open Source und ohne Anmeldung, doch jeder neue Raum kostet einen Credit. Free Planning Poker braucht keine Credits. Mit Quellen."
 published: 2026-11-22
-updated: 2026-12-16
+updated: 2026-12-22
 draft: false
 checked: 2026-12-11
 verdict: "Mit Free Planning Poker öffnest du für jedes Refinement einen Raum, ohne mitzuzählen. Nimm PlanningPoker.live, wenn du in einem Videocall schätzt oder Schätzungen nach Jira oder Linear zurückschreibst und nur wenige Räume öffnest."
@@ -80,7 +80,3 @@ Es kommt dorthin, wo das Team arbeitet. Es läuft in Zoom, Teams, Meet und Webex
 ## Wo Free Planning Poker besser ist
 
 Einen Raum zu öffnen kostet nichts. Bei PlanningPoker.live kostet jeder neue Raum einen Credit: fünf zum Start, nach der Registrierung einer pro Monat dazu, und 9 $ bis 50 $ für mehr. Die Start-Credits bringen Werbung mit. Hier ist ein Raum kostenlos, so viele du willst, ohne Credits und ohne Werbung.
-
-## Welches du nehmen solltest
-
-Nimm PlanningPoker.live, wenn du in einem Videocall schätzt oder Schätzungen nach Jira oder Linear zurückschreibst und nur wenige Räume öffnest. Nimm Free Planning Poker, wenn du für jedes Refinement einen Raum öffnest und nicht mitzählen willst.

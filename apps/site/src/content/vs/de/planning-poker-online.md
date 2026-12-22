@@ -2,7 +2,7 @@
 title: "Alternative zu Planning Poker Online: Free Planning Poker"
 description: "Planning Poker Online begrenzt Gratis-Spiele auf 9 Runden und 5 Themen und verkauft den Verlauf. Free Planning Poker hat keine Grenze. Mit datierten Quellen."
 published: 2026-11-22
-updated: 2026-12-21
+updated: 2026-12-22
 draft: false
 checked: 2026-12-21
 verdict: "Mit Free Planning Poker arbeitet ihr ein langes Backlog kostenlos in einem Raum ab. Nimm Planning Poker Online, wenn deine Schätzungen über eine Integration in Linear oder Jira landen müssen oder du einen Raum mit mehr als 30 Spielern brauchst."
@@ -62,7 +62,7 @@ facts:
     source: "https://planningpokeronline.com/"
     read: 2026-12-09
     ahead: them
-    ours: "Kein Zertifikat. Der Raum setzt kein Cookie und speichert in keinem Datensatz einen Namen."
+    ours: "Kein Zertifikat. Der Raum setzt kein Cookie und speichert keinen Namen im Rundenverlauf."
   - topic: "Anmeldung"
     claim: "Die Seite für ein neues Spiel fragt nach „Game name“ und Kartensatz, nach keinem Konto."
     source: "https://planningpokeronline.com/new-game/"
@@ -98,7 +98,3 @@ Es reicht bis in deinen Tracker. Linear ist nativ angebunden, und im Atlassian M
 ## Wo Free Planning Poker besser ist
 
 Nichts geht zur Neige. Der kostenlose Tarif von Planning Poker Online endet bei 9 Abstimmrunden und 5 abgestimmten Themen je Spiel, und ein langes Backlog überschreitet beides schnell. Hier gibt es keine Grenze für Runden und keinen bezahlten Tarif, in den du wechseln müsstest. Der Verlauf ist dort eine Premium-Funktion; hier bleibt jede Runde gespeichert.
-
-## Welches du nehmen solltest
-
-Nimm Planning Poker Online, wenn deine Schätzungen über eine Integration in Linear oder Jira landen müssen oder du einen Raum mit mehr als 30 Spielern brauchst. Nimm Free Planning Poker, wenn du ein langes Backlog in einem Raum abarbeiten und nichts bezahlen willst.

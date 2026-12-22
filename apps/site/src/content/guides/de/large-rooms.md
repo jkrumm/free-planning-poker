@@ -12,8 +12,8 @@ questions:
     answer: "Nicht unbedingt. Laut Mountain Goat Software sollten die schätzen, die die Arbeit machen, und alle im Team reden bei jeder Schätzung mit, auch ohne Karte. Im Raum können die anderen als Zuschauer beitreten."
   - question: Was passiert, wenn jemand kurz weg ist?
     answer: "Ein Platz, dessen Browser-Tab seit 30 Sekunden verborgen ist, wird abgedunkelt und blockiert das automatische Aufdecken nicht. Ein abwesender Platz, der schon abgestimmt hat, behält seine verdeckte Karte."
-  - question: Tisch oder Raster?
-    answer: "Der Raum entscheidet für dich. Das Raster ersetzt den Ring aus Plätzen, wenn der Raum 25 oder mehr Spieler hat oder der Container schmaler als 700 px ist."
+  - question: "Was passiert mit dem Tisch, wenn der Raum voll wird?"
+    answer: "Die Plätze werden kleiner, und auf dem Handy lässt sich der Tisch scrollen, wenn sie nicht mehr hineinpassen. Es bleibt ein ovaler Tisch, eine zweite Ansicht gibt es nicht."
   - question: Wer deckt auf?
     answer: "Alle können das. Ein Raum hat keinen Besitzer, und jeder Spieler darf aufdecken, festlegen und weitergehen. Klärt vor der Sitzung, wer es macht, meist die Person, die die Sitzung leitet."
 ---
@@ -32,7 +32,7 @@ Wie leitest du eine Planning-Poker-Sitzung mit 10 bis 30 Personen? Teile die Gru
 
 ## Was der Raum bei 10 bis 30 Plätzen tut
 
-Das Layout richtet sich nach der Breite des Raum-Containers. Die Plätze werden ab 9 und ab 17 Spielern kleiner. Das Raster ersetzt den Ring aus Plätzen, wenn der Container schmaler als 700 px ist oder der Raum 25 oder mehr Spieler hat. Die Plätze sind nach Bogenlänge entlang der Tischkante verteilt, und du sitzt immer unten in der Mitte.
+Das Layout richtet sich nach der Größe des Raums. Die Plätze werden kleiner, je mehr Spieler dazukommen, und auf dem Handy lässt sich der Tisch scrollen, wenn sie nicht mehr hineinpassen. Du sitzt immer unten in der Mitte.
 
 Die Rundenleiste zeigt „7 von 9 haben abgestimmt“. Nach 20 Sekunden nennt sie, wer fehlt, und jeder Spieler kann diese Person anstupsen. Ein Platz, dessen Tab seit 30 Sekunden verborgen ist, wird abgedunkelt und blockiert das automatische Aufdecken nicht. Das automatische Aufdecken startet einen Ring von drei Sekunden, sobald der letzte aktive Spieler abgestimmt hat, und jeder Spieler kann ihn abbrechen. Weil es abwesende Plätze ignoriert, bremst eine abwesende Person nie die anderen 29 aus.
 

@@ -15,14 +15,14 @@ questions:
   - question: Who explains first when the cards differ?
     answer: "The two people who played the lowest and the highest card. The room names both of them in the result. The high estimate often points at hidden work or risk, and the low one at a shortcut the others did not see."
   - question: What if the spread is only two neighbouring cards?
-    answer: "The room calls that near consensus. Mountain Goat Software says a team does not need perfect agreement, it needs enough to support the decision the estimate is for. The team then settles a final value from the distribution bar, or votes again."
+    answer: "The room calls that near consensus. Mountain Goat Software says a team does not need perfect agreement, it needs enough to support the decision the estimate is for. The team then settles a final value under Decide, or votes again."
 ---
 
 When should a team split a story instead of voting on it again? Split it when the spread is still open after one to three rounds, when the lowest and the highest voter describe different amounts of work, or when the estimate lands above the largest size your team commits to. Clarifying the story and asking the product owner to decide are the other ways out of a stuck round.
 
 ## What the room shows at the reveal
 
-After the flip the cards sort into columns by value, and a summary line says which of three things happened:
+After the flip the cards stay at their seats, face up, and a summary line says which of three things happened:
 
 - **Consensus.** Every card is the same. That value is the topic's final value at once, and the room celebrates.
 - **Near consensus.** The cards are only on neighbouring positions of the deck.
@@ -30,7 +30,7 @@ After the flip the cards sort into columns by value, and a summary line says whi
 
 Distance is measured in deck positions, so the rules work the same for T-shirt sizes and for numbers. With a number deck, the middle of the table shows the average. The Result card counts the votes per card, marks the lowest and the highest, and lists who played what.
 
-The distribution bar doubles as the decision. The card closest to the middle is marked as the suggestion, and a click on any bar settles the final value. The other action is a re-vote, which keeps the topic and clears the cards. The final value appears in the topic list and can be corrected there.
+The room offers the decision itself. **Decide** under the table holds up to three cards between the median and the average, the highest of them marked as the suggestion, and **Other…** opens the other numbered cards of the deck. One click settles the final value. The other action is **Vote again**, which keeps the topic and clears the cards. The final value appears in the topic list and can be corrected there.
 
 ## Three signs that the story is too big
 
@@ -42,7 +42,7 @@ The distribution bar doubles as the decision. The card closest to the middle is 
 
 ## After the decision
 
-If the story is split, type or paste the smaller stories into the room as topics, one per line, and estimate them one by one. If it stays whole, settle a value from the distribution bar. Do not reach for the average: Mountain Goat Software calls it tempting because it looks efficient, and advises treating disagreement as information, not as a problem to remove ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)).
+If the story is split, type or paste the smaller stories into the room as topics, one per line, and estimate them one by one. If it stays whole, settle a value under **Decide**. Do not reach for the average: Mountain Goat Software calls it tempting because it looks efficient, and advises treating disagreement as information, not as a problem to remove ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)).
 
 ## Sources
 
