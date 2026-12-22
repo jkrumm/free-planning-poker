@@ -1,8 +1,10 @@
 title: "Every article is whole in five languages: sentences cut for the page budget come back, the Spanish guide pages are complete, and a check holds it"
 kind: docs
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: free-planning-poker
-after: [tx-articles, la-lines]
+after: [ tx-articles, la-lines ]
+issue: 9342
+outcome: done
 facts:
   why: "Translations were cut until a page fitted 13 kB (the Spanish guide has 60 % of the English text), and five posts have no translation. Language links have since left that budget."
   what: "apps/site/src/content/**/{de,es,fr,pt-br,zh}, apps/site/scripts/translation-status.ts, apps/site/test/budget.site.test.ts."
