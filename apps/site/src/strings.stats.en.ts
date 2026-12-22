@@ -10,7 +10,8 @@ export const statsStrings = {
   allTime: 'All time',
   estimates: {
     allTime: 'Estimates, all time',
-    counted: 'Estimates count everybody at the table in a revealed round, spectators included',
+    counted:
+      'All-time estimates count everybody at the table in revealed rounds, spectators included',
   },
   consensusRate: {
     text: 'Consensus rate',
