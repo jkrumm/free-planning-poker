@@ -14,11 +14,11 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
     const world = createWorld()
     const ann = await openSeat(world, {
       path: `/room/${ADDRESS}`,
-      ip: '198.18.5.1',
+      ip: '192.0.2.51',
       profile: 'Ann',
     })
     // Ben never votes, so only the timer's end can start a countdown.
-    const ben = joinGuest(world, { name: 'Ben', ip: '198.18.5.2' })
+    const ben = joinGuest(world, { name: 'Ben', ip: '192.0.2.52' })
     await inSettings(world, ann, async () => {
       await ann.choose(found('setting-timer')!, '30')
       await ann.click(found('auto-reveal')!)
