@@ -39,7 +39,7 @@ describe.each(allOutputs)('how it is built, build %s', (output) => {
       ...words.measured.text,
       ...words.limits.items.map((item) => item.text),
     ])
-      expect(text).toContain(filled(sentence))
+      expect(text).toContain(squash(filled(sentence)))
     for (const name of [
       'votes',
       'bun',
